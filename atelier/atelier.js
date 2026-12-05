@@ -379,5 +379,28 @@ async function charger(){
 }
 $('garderBrouillon').onclick = () => { $('brouillon').hidden = true; };
 $('jeterBrouillon').onclick = () => { P = completer(JSON.parse(base)); oublierBrouillon(); toutRendre(); appliquer(); montrerEtat(); };
+/* ---------- l'atelier comme une application (écran d'accueil, sans la barre du navigateur) ---------- */
+const K_PLUS_TARD = 'valmont-atelier-installer-plus-tard';
+const installe = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let invite = null;
+function proposer(texte, bouton){
+  let tard = 0; try{ tard = +localStorage.getItem(K_PLUS_TARD) || 0; }catch(e){}
+  if(installe() || Date.now() - tard < 7*864e5) return;   // « Plus tard » : on n'en reparle pas avant une semaine
+  if(texte) $('installerTxt').textContent = texte;
+  $('installerBtn').hidden = !bouton; $('installer').hidden = false;
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; proposer('', true); });
+addEventListener('appinstalled', () => { $('installer').hidden = true; invite = null; });
+$('installerBtn').onclick = async () => {
+  if(!invite) return;
+  invite.prompt();
+  try{ const r = await invite.userChoice; if(r && r.outcome === 'accepted') $('installer').hidden = true; }catch(e){}
+  invite = null;
+};
+$('installerPlusTard').onclick = () => { try{ localStorage.setItem(K_PLUS_TARD, String(Date.now())); }catch(e){} $('installer').hidden = true; };
+if(/iP(hone|ad|od)/.test(navigator.userAgent) && !installe())   // l'iPhone ne propose pas d'installer : on dit comment faire
+  proposer('Pour l’avoir sur ton écran d’accueil : touche le bouton Partager de Safari, puis « Sur l’écran d’accueil ».', false);
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('../sw.js').catch(() => {});
+
 majCleBtn(); cadrer(); brancher(); charger();
 })();

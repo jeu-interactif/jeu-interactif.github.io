@@ -6,8 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Atelier — L'Héritage Valmont</title>
 <meta name="theme-color" content="#0b1513">
-<link rel="icon" type="image/png" href="../icone-192.png">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atelier">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -136,13 +141,14 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
 #cleMsg.err{color:var(--no)}
 .bandeau{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2412;border:1px solid #6a5420;color:#f3dfae;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px}
 .bandeau span{flex:1 1 200px}
+.bandeau.installer{background:#12302a;border-color:#2f6b5e;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.liste-fl{transition:none}}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <header class="tete">
-    <div class="marque"><b>Atelier <small>Valmont · V6</small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small>Valmont · V7</small></b><span id="etat" role="status">Chargement…</span></div>
     <button class="petit" id="cleBtn">Clé</button>
     <button class="principal" id="enregistrer">Enregistrer</button>
   </header>
@@ -168,6 +174,11 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
   </nav>
 
   <main class="panneau" id="panneau">
+    <div class="bandeau installer" id="installer" hidden>
+      <span id="installerTxt">Mets l'atelier sur ton écran d'accueil, comme une application.</span>
+      <button class="principal" id="installerBtn">Installer</button>
+      <button class="petit" id="installerPlusTard">Plus tard</button>
+    </div>
     <div class="bandeau" id="brouillon" hidden>
       <span>Tu as des changements pas encore enregistrés sur cet appareil.</span>
       <button class="petit" id="garderBrouillon">Les garder</button>
