@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V9) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V11) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -44,6 +44,9 @@ a{color:var(--acc)}
 #etat.ok{color:var(--acc)}
 #etat.err{color:var(--no)}
 #etat button{border:0;background:none;color:var(--acc);text-decoration:underline;padding:0;font-size:12.5px}
+.tete .rond{width:38px;padding:0;font-size:19px;line-height:1}
+.tete .rond:disabled{opacity:.3;cursor:default}
+@media (max-width:430px){.tete #pleinBtn{display:none}.tete .rond{width:34px}}
 
 .apercu{grid-area:apercu;height:42vh;height:42dvh;display:flex;flex-direction:column;background:#050b0a;border-bottom:1px solid var(--line)}
 .app.grand .apercu{height:72vh;height:72dvh}
@@ -172,6 +175,18 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
 .carte-jeu.nouveau{border-style:dashed;color:var(--soft);align-items:center;justify-content:center;text-align:center}
 .carte-jeu.nouveau b{color:var(--acc);font-size:24px;font-weight:400}
 .lien{display:block;word-break:break-all;font-weight:600;margin:4px 0}
+a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.en-ligne-titre{font-size:16px;font-weight:600;margin:6px 0 2px}
+.en-ligne-titre small{font-weight:400;color:var(--soft);font-size:13px}
+.qr{margin:14px 0 4px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.qr canvas{display:block;width:min(220px,62vw);height:auto;image-rendering:pixelated;border-radius:6px}
+.qr figcaption{color:var(--soft);font-size:13px}
+.sauv{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:8px 8px 8px 14px;margin:8px 0}
+.sauv .txt{flex:1}
+.sauv .txt b{display:block;font-size:14.5px}
+.sauv .txt small{color:var(--soft);font-size:12.5px}
+.sauv.securite{border-style:dashed}
+.encadre p{margin:6px 0}
 #pleinBtn{font-size:17px;padding:0 10px}
 :fullscreen #pleinBtn,:-webkit-full-screen #pleinBtn{background:var(--bg3)}
 .carte-image{position:relative;aspect-ratio:16/11;border-radius:12px;border:2px solid var(--line);background:#08100f center/cover no-repeat;overflow:hidden;padding:0;text-align:left}
@@ -274,10 +289,11 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span>V10</small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span>V11</small></b><span id="etat" role="status">Chargement…</span></div>
+    <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
+    <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
-    <button class="petit" id="cleBtn">Clé</button>
-    <button class="principal" id="enregistrer">Enregistrer</button>
+    <button class="principal" id="sauvegarder" title="Garder une copie de l'atelier tel qu'il est maintenant, pour pouvoir y revenir">Sauvegarder</button>
   </header>
 
   <section class="apercu" aria-label="Aperçu de la page">
@@ -312,11 +328,6 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
       <span id="installerTxt">Installe l'atelier comme une application : sa fenêtre aura une barre noire, sans le bleu de Windows.</span>
       <button class="principal" id="installerBtn">Installer</button>
       <button class="petit" id="installerPlusTard">Plus tard</button>
-    </div>
-    <div class="bandeau" id="brouillon" hidden>
-      <span>Tu as des changements pas encore enregistrés sur cet appareil.</span>
-      <button class="petit" id="garderBrouillon">Les garder</button>
-      <button class="petit" id="jeterBrouillon">Revenir à la version du site</button>
     </div>
     <div class="rangee retour-page" id="retourPage" hidden><button class="petit" id="retourPageBtn">← Revenir à la construction du jeu</button></div>
 
@@ -364,7 +375,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
       <div class="champ"><span class="lib" id="libJPersos">Ses personnages (galerie des personnages)</span><div class="seg" id="jPersos" role="group" aria-labelledby="libJPersos"></div></div>
       <div class="champ"><span class="lib" id="libJEnigmes">Ses énigmes (galerie des énigmes)</span><div class="seg" id="jEnigmes" role="group" aria-labelledby="libJEnigmes"></div></div>
       <h2>Le mettre en ligne</h2>
-      <div id="jEnLigne" class="aide"></div>
+      <div id="jEnLigne"></div>
       <button class="gros" id="finaliser">Mettre ce jeu en ligne</button>
       <div class="rangee"><button class="petit danger" id="jSuppr">Retirer ce jeu de l'atelier</button></div>
     </section>
@@ -412,6 +423,12 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
       <p class="aide">Les tableaux archivés : des idées gardées pour plus tard, pour n'importe quel jeu. Pour archiver un tableau : clic droit sur son nom (appui long sur le téléphone), dans la liste des pages.</p>
       <div id="tableaux"></div>
     </section>
+    <section id="p-sauvegardes" role="region" aria-labelledby="sTitre" hidden>
+      <h2 id="sTitre">Mes sauvegardes</h2>
+      <p class="aide">Ton travail s'enregistre tout seul, à chaque changement : tu n'as rien à faire. Le bouton « Sauvegarder », en haut, garde en plus une copie de l'atelier tel qu'il est à ce moment-là, comme une photo de fin de journée : tu peux y revenir quand tu veux. Et ↶ ↷, en haut, défont ou refont ce que tu viens de faire.</p>
+      <p class="aide" id="sOu"></p>
+      <div id="listeSauvegardes"></div>
+    </section>
   </main>
 </div>
 
@@ -426,6 +443,9 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
     </div>
     <h3>Les galeries</h3>
     <div id="mGaleries"></div>
+    <h3>L'atelier</h3>
+    <button type="button" class="menu-item" id="mSauvegardes"><i aria-hidden="true">💾</i>Mes sauvegardes</button>
+    <button type="button" class="menu-item" id="mCle"><i aria-hidden="true">🔑</i>Ta clé GitHub<small id="mCleEtat"></small></button>
   </nav>
 </div>
 <div class="ctx" id="menuCtx" role="menu" aria-label="Le menu" hidden></div>
@@ -434,7 +454,11 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="voile" id="cleVoile" hidden>
   <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="cleTitre">
     <h2 id="cleTitre">Ta clé GitHub</h2>
-    <p class="aide">Pour enregistrer et mettre tes jeux en ligne sur ton site, GitHub demande une clé que toi seul crées. Elle reste sur cet appareil : à faire une fois sur le téléphone, une fois sur l'ordinateur.</p>
+    <div class="encadre">
+      <p><b>À quoi elle sert ?</b> Sans clé, ton travail est gardé seulement sur cet appareil. Avec la clé, l'atelier écrit aussi sur ton site : il y garde ton travail (tu le retrouves sur ton téléphone et sur ton ordinateur), tes sauvegardes et tes photos, et c'est elle qui met tes jeux en ligne.</p>
+      <p><b>Pourquoi une clé ?</b> L'atelier est une page internet. Pour qu'une page ait le droit d'écrire sur ton site, GitHub demande la preuve que c'est bien toi : cette clé, que toi seul crées. (Quand Claude envoie des fichiers depuis ton ordinateur, il passe par la connexion que tu as faite une fois : tu ne vois pas cette étape.)</p>
+      <p>Elle reste sur cet appareil, personne d'autre ne la voit. À faire une seule fois par appareil : une fois sur le téléphone, une fois sur l'ordinateur.</p>
+    </div>
     <ol>
       <li>Ouvre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page de création de clé de GitHub</a> (connecté à ton compte LucMareel).</li>
       <li><b>Token name</b> : « Atelier ». <b>Expiration</b> : 1 an (ou ce que tu veux).</li>
@@ -456,6 +480,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 </div>
 
 <script src="../decors/manoir.js"></script>
+<script src="qr.js"></script>
 <script src="atelier.js"></script>
 </body>
 </html>

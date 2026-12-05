@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V9 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V11 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -6,7 +6,10 @@
    Le menu ☰ : les jeux (＋ Nouveau jeu), puis les galeries. À droite : Mise en page, Touches, Le jeu.
    Tout est dans atelier/atelier.json (format 3) ; les photos dans atelier/images/. « Mettre ce jeu en ligne » crée le jeu fini
    à son propre lien : jeux/<nom>/ (copie de moteur/index.html, projet.json, manifeste, icônes, ses photos), en un seul envoi.
-   Les joueurs n'ont que ce lien. Les envois se font avec la clé que Luc a créée lui-même, gardée seulement sur son appareil. */
+   Les joueurs n'ont que ce lien. Les envois se font avec la clé que Luc a créée lui-même, gardée seulement sur son appareil.
+   Le travail se garde tout seul (V11) : sur l'appareil à chaque changement, et, avec la clé, sur GitHub dans la branche
+   atelier-travail (un seul commit, remplacé à chaque fois : le site n'est pas reconstruit). « Sauvegarder » garde une copie
+   datée (atelier/sauvegardes/AAAA-MM-JJ_HHhMM.json sur le site ; sur l'appareil sans clé). ↶ ↷ : annuler, refaire. */
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
@@ -15,10 +18,12 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
-const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant';
+const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
+const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
+const AVANT_V11 = '2026-12-05T00:00:00.000Z';   // le travail gardé par la V10 n'a pas de date : il date d'avant la V11
 const REGLAGES_DEPART = {heure: '18h', penombre: 'va-et-vient', nuages: 'quelques', brume: 'legere', hiboux: 'quelques', perche: true};
 const DEFAUT = {   // l'atelier de départ : aucun jeu ; dans les galeries, le manoir dessiné par Claude
-  format: 3, enregistre: null, jeux: [],
+  format: 3, enregistre: null, modifie: null, jeux: [],
   images: [{id: 'manoir-crepuscule', nom: 'Le manoir au crépuscule', type: 'dessin', base: 'manoir', reglages: Object.assign({}, REGLAGES_DEPART)}],
   personnages: [], enigmes: [], tableaux: [], voix: {retenues: []}, idees: ''
 };
@@ -43,7 +48,7 @@ const COULEURS = ['#7cc4b0', '#e8b15a', '#d98a8a', '#9fa8e0', '#c9a6e0', '#a9c98
 const FORMATS = {tel: [390, 844], pc: [1280, 800]};
 const AUTRE = {tel: 'pc', pc: 'tel'}, NOM_FORMAT = {tel: 'téléphone', pc: 'ordinateur'};
 
-let P = clone(DEFAUT), base = JSON.stringify(P), cle = '', VOIX = [], onglet = 'bienvenue', format = 'tel', mode = 'modifier';
+let P = clone(DEFAUT), cle = '', VOIX = [], onglet = 'bienvenue', format = 'tel', mode = 'modifier';
 const sel = {jeu: '', page: '', el: null, image: ''};
 const apercuSrc = {}, vignettes = {};   // photos tout juste ajoutées (avant que le site soit à jour) ; vignettes des dessins
 try{ cle = localStorage.getItem(K_CLE) || localStorage.getItem('valmont-atelier-cle') || ''; sel.jeu = localStorage.getItem(K_COURANT) || ''; }catch(e){}
@@ -69,7 +74,7 @@ function completer(p){
   if(!p || typeof p !== 'object') return o;
   // les anciens ateliers (V8 et avant) contenaient l'essai « L'Héritage Valmont » : on n'en reprend rien
   if(p.format !== 3) return o;
-  o.enregistre = p.enregistre || null; o.idees = typeof p.idees === 'string' ? p.idees : '';
+  o.enregistre = p.enregistre || null; o.modifie = p.modifie || null; o.idees = typeof p.idees === 'string' ? p.idees : '';
   o.images = (tableau(p.images) || o.images).map(normImage);
   o.personnages = tableau(p.personnages) || [];
   o.enigmes = tableau(p.enigmes) || [];
@@ -125,25 +130,87 @@ function resoudre(j, enLigne){
           enigmes: j.enigmes.map(id => trouver(P.enigmes, id)).filter(Boolean).map(e => ({id: e.id, nom: e.nom, question: e.question || '', reponse: e.reponse || '', indice: e.indice || ''}))};
 }
 
-/* ---------- l'état : enregistré ou pas ---------- */
-function etat(texte, cls){ const e = $('etat'); e.className = cls || ''; e.textContent = texte; }
-const sale = () => JSON.stringify(P) !== base;
-function montrerEtat(){
-  if(sale()){
-    $('etat').className = 'sale';
-    $('etat').innerHTML = 'Pas encore enregistré · <button type="button" id="annuler">annuler</button>';
-    $('annuler').onclick = () => { P = completer(JSON.parse(base)); oublierBrouillon(); toutRendre(); montrerEtat(); };
-  } else etat(P.enregistre ? 'Tout est enregistré' : 'Ton atelier de départ', 'ok');
-  $('enregistrer').setAttribute('aria-disabled', String(!sale()));
+/* ---------- l'état : le travail se garde tout seul, à chaque changement (V11, demandé par Luc le 05/12) ---------- */
+let tMsg = 0, messageJusqua = 0, ennuiEnvoi = '';
+function etat(texte, cls){   // un message passager ; ensuite, l'état du travail revient
+  const e = $('etat'); e.className = cls || ''; e.textContent = texte; e.title = '';
+  const duree = cls === 'err' ? 9000 : cls === 'sale' ? 8000 : cls ? 4000 : 120000;
+  messageJusqua = Date.now() + duree; clearTimeout(tMsg); tMsg = setTimeout(() => { messageJusqua = 0; montrerEtat(); }, duree);
 }
-function oublierBrouillon(){ try{ localStorage.removeItem(K_BROUILLON); }catch(e){} $('brouillon').hidden = true; }
-let tApp = 0;
+function montrerEtat(){
+  if(Date.now() < messageJusqua) return;
+  const e = $('etat');
+  if(cle && ennuiEnvoi){ e.className = 'sale'; e.textContent = 'Gardé ici · pas encore sur le site'; e.title = ennuiEnvoi; }
+  else if(!P.modifie && !P.enregistre){ e.className = 'ok'; e.textContent = 'Ton atelier de départ'; e.title = ''; }
+  else {
+    e.className = 'ok'; e.textContent = 'Enregistré ✓';
+    e.title = cle ? 'Ton travail est gardé à chaque changement, sur cet appareil et sur ton site.' : 'Ton travail est gardé à chaque changement, sur cet appareil. Avec ta clé GitHub, il irait aussi sur ton site.';
+  }
+}
+const sansDates = o => JSON.stringify(Object.assign({}, o, {modifie: undefined, enregistre: undefined}));
+const temps = o => o ? (Date.parse(o.modifie || o.enregistre || '') || 0) : -1;
+function garderIci(){ try{ localStorage.setItem(K_BROUILLON, JSON.stringify(P)); return true; }catch(e){ etat('Cet appareil n\'a plus de place pour garder ton travail.', 'err'); return false; } }
+const lireVu = () => { try{ return localStorage.getItem(K_VU) || ''; }catch(e){ return ''; } };   // le dernier travail envoyé (ou repris) sur le site par cet appareil
+const marquerVu = m => { try{ localStorage.setItem(K_VU, m || ''); }catch(e){} };
+let tApp = 0, dernier = '';
 function changer(direct){
-  try{ if(sale()) localStorage.setItem(K_BROUILLON, JSON.stringify(P)); else localStorage.removeItem(K_BROUILLON); }catch(e){}
-  montrerEtat();
+  const s = sansDates(P);
+  if(s !== dernier){   // un vrai changement : gardé tout de suite sur l'appareil, puis envoyé sur le site
+    dernier = s; P.modifie = new Date().toISOString();
+    garderIci(); clearTimeout(tNote); tNote = setTimeout(noter, 700); majAnnuler(); prevoirEnvoi(); montrerEtat();
+  }
   if(direct === false) return;
   clearTimeout(tApp); tApp = setTimeout(appliquer, direct ? 0 : 150);
 }
+
+/* ---------- annuler, refaire : ↶ ↷ (Ctrl+Z, Ctrl+Y) ---------- */
+let histo = [], pos = -1, tNote = 0;
+function noter(){
+  clearTimeout(tNote); tNote = 0;
+  const s = sansDates(P);
+  if(histo[pos] !== s){ histo = histo.slice(0, pos + 1); histo.push(s); if(histo.length > 100) histo.shift(); pos = histo.length - 1; }
+  majAnnuler();
+}
+function majAnnuler(){
+  $('annulerBtn').disabled = !(pos > 0 || tNote);
+  $('refaireBtn').disabled = !!tNote || pos >= histo.length - 1;
+}
+const garderEnLigne = (q, depuis) => (q.jeux || []).forEach(j => {   // un jeu mis en ligne reste en ligne : ça ne se défait pas
+  const a = trouver(depuis.jeux, j.id);
+  if(a && a.enLigne && (!j.enLigne || a.enLigne > j.enLigne)){ j.adresse = a.adresse; j.enLigne = a.enLigne; }
+});
+function rafraichir(){
+  verifierSelection(); $('idees').value = P.idees || '';
+  if(!jeuCourant() && ONGLETS.includes(onglet)) choisirOnglet('bienvenue');
+  else { rendreCote(); rendreMenu(); rendrePanneau(); appliquer(); }
+}
+function aller(n){   // -1 : annuler ; +1 : refaire
+  const m = M(); if(m && m.ecrit && m.ecrit()) m.finirEcrire();
+  noter();
+  const i = pos + n; if(i < 0 || i >= histo.length) return;
+  pos = i;
+  const q = JSON.parse(histo[pos]); garderEnLigne(q, P); q.enregistre = P.enregistre;
+  P = completer(q); histo[pos] = dernier = sansDates(P);
+  P.modifie = new Date().toISOString(); garderIci(); prevoirEnvoi();
+  fermerCtx(); rafraichir(); majAnnuler(); montrerEtat();
+}
+function remplacer(o){   // un autre état de l'atelier (une sauvegarde, le travail de l'autre appareil) ; ↶ permet de revenir
+  const m = M(); if(m && m.ecrit && m.ecrit()) m.finirEcrire();
+  noter();
+  const q = completer(o); garderEnLigne(q, P); if(!q.enregistre) q.enregistre = P.enregistre;
+  P = q; dernier = sansDates(P); garderIci(); noter();
+  fermerCtx(); rafraichir(); montrerEtat();
+}
+$('annulerBtn').onclick = () => aller(-1);
+$('refaireBtn').onclick = () => aller(1);
+const champ = t => !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+function toucheAnnuler(e){
+  if(!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const k = (e.key || '').toLowerCase();
+  if(k === 'z' && !e.shiftKey){ e.preventDefault(); aller(-1); }
+  else if(k === 'y' || (k === 'z' && e.shiftKey)){ e.preventDefault(); aller(1); }
+}
+document.addEventListener('keydown', e => { if(!champ(e.target) && $('cleVoile').hidden) toucheAnnuler(e); });
 
 /* ---------- l'aperçu : le moteur des jeux ---------- */
 const jeu = $('jeu');
@@ -171,7 +238,7 @@ function brancher(){
   };
   m.quandMenu = (id, x, y) => { const r = jeu.getBoundingClientRect(), k = r.width/(jeu.offsetWidth || 1); menuElement(id, r.left + x*k, r.top + y*k); };
   m.quandStyle = (id, quoi) => { const p = pageCourante(), e = p && trouver(p.elements, id); if(e){ basculer(e, quoi); rendreFiche(); } };
-  try{ const w = jeu.contentWindow; w.addEventListener('pointerdown', fermerCtx, true); w.addEventListener('keydown', ev => { if(ev.key === 'Escape') fermerCtx(); }); }catch(er){}
+  try{ const w = jeu.contentWindow; w.addEventListener('pointerdown', fermerCtx, true); w.addEventListener('keydown', ev => { if(ev.key === 'Escape') fermerCtx(); else if(!(m.ecrit && m.ecrit()) && !champ(ev.target)) toucheAnnuler(ev); }); }catch(er){}
   appliquer();
 }
 jeu.addEventListener('load', brancher);
@@ -253,6 +320,7 @@ function rendreMenu(){
   $('mListe').querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { ouvrirJeu(b.dataset.j); fermerMenu(); }; });
   $('mGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="menu-item" data-g="${g}" aria-current="${onglet === g}"><i aria-hidden="true">${ic}</i>${nom}<small>${compte(g)}</small></button>`).join('');
   $('mGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { choisirOnglet(b.dataset.g); fermerMenu(); }; });
+  $('mSauvegardes').setAttribute('aria-current', String(onglet === 'sauvegardes'));
 }
 function ouvrirJeu(id){ sel.jeu = id; sel.page = ''; sel.el = null; verifierSelection(); rendreCote(); choisirOnglet('page'); }
 function nouveauJeu(){
@@ -262,10 +330,12 @@ function nouveauJeu(){
   etat('« ' + j.nom + ' » est créé : sa page d\'accueil est vierge.', 'ok'); setTimeout(montrerEtat, 3500);
 }
 $('mNouveau').onclick = () => { nouveauJeu(); fermerMenu(); };
+$('mSauvegardes').onclick = () => { choisirOnglet('sauvegardes'); fermerMenu(); };
+$('mCle').onclick = () => { fermerMenu(); ouvrirCle(); };
 $('bNouveau').onclick = nouveauJeu;
 
 /* ---------- les onglets (la construction du jeu) et les galeries ---------- */
-const ONGLETS = ['page', 'touches', 'jeu'], PANNEAUX = ['bienvenue', 'page', 'touches', 'jeu', 'images', 'persos', 'voix', 'enigmes', 'tableaux'];
+const ONGLETS = ['page', 'touches', 'jeu'], PANNEAUX = ['bienvenue', 'page', 'touches', 'jeu', 'images', 'persos', 'voix', 'enigmes', 'tableaux', 'sauvegardes'];
 function choisirOnglet(o){
   if(!jeuCourant() && ONGLETS.includes(o)) o = 'bienvenue';
   if(jeuCourant() && o === 'bienvenue') o = 'page';
@@ -279,7 +349,7 @@ function choisirOnglet(o){
   rendrePanneau(); appliquer();
 }
 function rendrePanneau(){
-  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, touches: rendreTouches, jeu: rendreJeu, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux})[onglet]();
+  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, touches: rendreTouches, jeu: rendreJeu, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux, sauvegardes: rendreSauvegardes})[onglet]();
 }
 ONGLETS.forEach(x => { $('o-' + x).onclick = () => choisirOnglet(x); });
 $('o-page').parentNode.addEventListener('keydown', e => {
@@ -687,20 +757,39 @@ function rendreJeu(){
   bascules($('jPersos'), P.personnages, j.personnages, 'La galerie des personnages est vide pour l\'instant (menu ☰).');
   bascules($('jEnigmes'), P.enigmes, j.enigmes, 'La galerie des énigmes est vide pour l\'instant (menu ☰).');
   const a = adresseDe(j);
+  const sujet = 'Un jeu pour toi : ' + j.nom, corps = 'Bonjour,\r\n\r\nJe t\'invite à jouer à « ' + j.nom + ' ».\r\nTouche ce lien pour l\'ouvrir, sur un téléphone ou un ordinateur :\r\n' + a + '\r\n\r\nBon jeu !\r\n';
+  const mail = 'mailto:?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
   $('jEnLigne').innerHTML = j.enLigne
-    ? `En ligne depuis le ${esc(dateCourte(j.enLigne))}. Son lien, à donner aux joueurs :<a class="lien" id="lienJeu" href="${esc(a)}" target="_blank" rel="noopener">${esc(a)}</a><button type="button" class="petit" id="copierLien">Copier le lien</button><br>Après un changement, touche encore le bouton pour mettre le jeu à jour.`
-    : 'Pas encore en ligne. Le bouton crée le jeu fini à son propre lien : les joueurs n\'auront que ce lien, jamais l\'atelier. Il pourra aussi s\'installer comme une application.';
-  const cp = $('copierLien');
-  if(cp) cp.onclick = async () => {
-    try{ await navigator.clipboard.writeText(a); cp.textContent = 'Lien copié ✓'; }
-    catch(e){ const r = document.createRange(); r.selectNodeContents($('lienJeu')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); cp.textContent = 'Lien sélectionné : copie-le'; }
-    setTimeout(() => { cp.textContent = 'Copier le lien'; }, 3000);
-  };
+    ? `<p class="en-ligne-titre">« ${esc(j.nom)} » est en ligne <small>depuis le ${esc(dateCourte(j.enLigne))}</small></p>
+       <p class="aide">Son lien, à donner aux joueurs :</p><a class="lien" id="lienJeu" href="${esc(a)}" target="_blank" rel="noopener">${esc(a)}</a>
+       <div class="rangee"><button type="button" class="petit" id="copierLien">Copier le lien</button><a class="petit bouton" id="mailJeu" href="${esc(mail)}">Envoyer par mail</a>${navigator.share ? '<button type="button" class="petit" id="partagerJeu">Partager…</button>' : ''}</div>
+       <figure class="qr"><canvas id="qrJeu" role="img" aria-label="Le QR code du lien du jeu"></canvas><figcaption>Son QR code : on le vise avec l'appareil photo d'un téléphone, et le jeu s'ouvre.</figcaption></figure>
+       <div class="rangee"><button type="button" class="petit" id="qrImage">Enregistrer l'image du QR code</button></div>
+       <p class="aide">Après un changement, touche encore le bouton ci-dessous pour mettre le jeu à jour.</p>`
+    : '<p class="aide">Pas encore en ligne. Le bouton crée le jeu fini à son propre lien, fait avec son nom : les joueurs n\'auront que ce lien, jamais l\'atelier. Ensuite, tu pourras copier le lien, l\'envoyer par mail ou montrer son QR code. Le jeu pourra aussi s\'installer comme une application.</p>';
+  if(j.enLigne) brancherPartage(j, a);
   $('finaliser').textContent = j.enLigne ? 'Mettre à jour le jeu en ligne' : 'Mettre ce jeu en ligne';
   confirmer($('jSuppr'), () => {
     P.jeux.splice(P.jeux.indexOf(j), 1); sel.jeu = ''; verifierSelection(); changer(true); rendreCote(); choisirOnglet('bienvenue');
     if(j.enLigne) etat('Retiré de l\'atelier. Sa page en ligne reste : demande à Claude de l\'effacer si tu veux.', 'sale');
   });
+}
+const nomFichier = t => String(t).replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'jeu';
+function brancherPartage(j, a){
+  const cp = $('copierLien');
+  cp.onclick = async () => {
+    try{ await navigator.clipboard.writeText(a); cp.textContent = 'Lien copié ✓'; }
+    catch(e){ const r = document.createRange(); r.selectNodeContents($('lienJeu')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); cp.textContent = 'Lien sélectionné : copie-le'; }
+    setTimeout(() => { cp.textContent = 'Copier le lien'; }, 3000);
+  };
+  const pt = $('partagerJeu');
+  if(pt) pt.onclick = async () => { try{ await navigator.share({title: j.nom, text: 'Je t\'invite à jouer à « ' + j.nom + ' » :', url: a}); }catch(e){} };
+  try{ QR.dessiner($('qrJeu'), a, {px: 6}); }catch(e){ $('qrJeu').closest('figure').hidden = true; $('qrImage').hidden = true; }
+  $('qrImage').onclick = () => {   // une image à imprimer ou à envoyer : le QR code, avec le nom du jeu dessous
+    const c = document.createElement('canvas'); QR.dessiner(c, a, {px: 16, titre: j.nom});
+    const l = document.createElement('a'); l.download = 'QR code - ' + nomFichier(j.nom) + '.png'; l.href = c.toDataURL('image/png');
+    document.body.appendChild(l); l.click(); l.remove();
+  };
 }
 $('jNom').oninput = () => { const j = jeuCourant(); if(!j) return; j.nom = $('jNom').value; changer(false); $('jeuNom').textContent = j.nom || 'Sans nom'; };
 
@@ -775,7 +864,7 @@ $('fichierPhoto').onchange = async ev => {
     const arbre = await envoyer([{chemin: 'atelier/' + fichier, b64: data.split(',')[1]}], 'Atelier : une photo ajoutée le ' + quand(new Date()));
     apercuSrc[id] = data;
     P.images.push({id, nom: (f.name || 'Photo').replace(/\.[^.]+$/, '').slice(0, 40) || 'Photo', type: 'photo', fichier, sha: arbre[0].sha});
-    sel.image = id; changer(true); rendreImages(); montrerEtat(); etat('Photo ajoutée ✓ Pense à enregistrer.', 'ok');
+    sel.image = id; changer(true); rendreImages(); montrerEtat(); etat('Photo ajoutée ✓', 'ok');
   }catch(r){ etat(r && typeof r.status === 'number' ? await raison(r) : 'Cette photo ne s\'ouvre pas ici (format inconnu ?).', 'err'); }
   finally{ enCours = false; }
 };
@@ -948,29 +1037,142 @@ async function envoyer(fichiers, message){   // un seul envoi (un seul « commit
 async function raison(r){
   if(!r || typeof r.status !== 'number') return 'Pas de réponse de GitHub : le réseau est-il là ?';
   let m = ''; try{ m = (await r.json()).message || ''; }catch(e){}
-  if(r.status === 401) return 'GitHub ne reconnaît pas la clé (fausse, ou expirée). Refais-en une : bouton « Clé ».';
+  if(r.status === 401) return 'GitHub ne reconnaît pas la clé (fausse, ou expirée). Refais-en une : menu ☰ → Ta clé GitHub.';
   if(r.status === 403 || r.status === 404){
-    if(/approv|pending/i.test(m)) return 'La clé attend ton approbation dans l\'organisation jeu-interactif (bouton « Clé » : la marche à suivre).';
+    if(/approv|pending/i.test(m)) return 'La clé attend ton approbation dans l\'organisation jeu-interactif (menu ☰ → Ta clé GitHub : la marche à suivre).';
     return 'La clé n\'a pas le droit d\'écrire sur le site. Vérifie : organisation jeu-interactif, dépôt jeu-interactif.github.io, « Contents » en Read and write.';
   }
   return 'GitHub refuse (' + r.status + (m ? ' : ' + m : '') + ').';
 }
 const quand = d => { const z = n => String(n).padStart(2, '0'); return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear() + ' à ' + z(d.getHours()) + ':' + z(d.getMinutes()); };
 let enCours = false;
-async function enregistrer(){
-  if(enCours) return;
-  if(!cle){ ouvrirCle('Pour enregistrer, il faut d\'abord ta clé GitHub (une fois sur cet appareil).'); return; }
-  if(!sale()){ etat('Rien de nouveau à enregistrer', 'ok'); setTimeout(montrerEtat, 2200); return; }
-  enCours = true; etat('Enregistrement…');
-  const nouveau = clone(P), d = new Date(); nouveau.enregistre = d.toISOString();
-  try{
-    await envoyer([{chemin: FICHIER, texte: JSON.stringify(nouveau, null, 2) + '\n'}], 'Atelier : enregistré le ' + quand(d));
-    P = nouveau; base = JSON.stringify(P); oublierBrouillon(); montrerEtat(); etat('Enregistré ✓', 'ok');
-    setTimeout(() => { if(!sale()) montrerEtat(); }, 6000);
-  }catch(r){ etat(await raison(r), 'err'); }
-  finally{ enCours = false; }
+
+/* ---------- le travail en cours sur le site : la branche atelier-travail ----------
+   Un seul commit, remplacé à chaque envoi (pas d'historique qui grossit) ; GitHub Pages ne publie que main : le site n'est pas reconstruit. */
+async function lireDistant(chemin, ref){   // un fichier du dépôt (avec la clé) ; null s'il n'existe pas
+  const r = await fetch('https://api.github.com/repos/' + DEPOT + '/contents/' + chemin + '?ref=' + encodeURIComponent(ref), {cache: 'no-store', headers: {'Authorization': 'Bearer ' + cle, 'Accept': 'application/vnd.github.raw+json'}});
+  if(r.status === 404) return null;
+  if(!r.ok) throw r;
+  let o = await r.json();
+  if(o && o.encoding === 'base64' && typeof o.content === 'string') o = JSON.parse(depuisB64(o.content));
+  return o;
 }
-$('enregistrer').onclick = enregistrer;
+let branche = null;   // la branche atelier-travail existe-t-elle ? (null : pas encore su)
+async function lireTravail(){   // le travail en cours gardé sur le site ; null s'il n'y en a pas encore
+  const l = await api('GET', '/git/matching-refs/heads/' + BRANCHE);
+  branche = Array.isArray(l) && l.some(x => x.ref === 'refs/heads/' + BRANCHE);
+  return branche ? lireDistant(FICHIER, BRANCHE) : null;
+}
+let envoye = '', tEnvoi = 0, envoiEnCours = false, dernierEnvoi = 0, tSynchro = 0;
+function prevoirEnvoi(vite){   // quelques secondes après le dernier changement (et pas plus d'un envoi toutes les 15 s)
+  if(!cle) return;
+  clearTimeout(tEnvoi);
+  tEnvoi = setTimeout(envoyerTravail, vite ? 0 : Math.max(4000, dernierEnvoi + 15000 - Date.now()));
+}
+async function envoyerTravail(){
+  if(!cle) return;
+  if(envoiEnCours){ prevoirEnvoi(); return; }
+  const copie = clone(P), s = sansDates(copie);
+  if(s === envoye){ if(ennuiEnvoi){ ennuiEnvoi = ''; montrerEtat(); } return; }
+  envoiEnCours = true; dernierEnvoi = Date.now();
+  try{
+    const t = await api('POST', '/git/trees', {tree: [{path: FICHIER, mode: '100644', type: 'blob', content: JSON.stringify(copie, null, 2) + '\n'}]});
+    const c = await api('POST', '/git/commits', {message: 'Atelier : le travail en cours, le ' + quand(new Date()), tree: t.sha, parents: [], author: MOI, committer: MOI});
+    if(branche === false) await api('POST', '/git/refs', {ref: 'refs/heads/' + BRANCHE, sha: c.sha});
+    else {
+      try{ await api('PATCH', '/git/refs/heads/' + BRANCHE, {sha: c.sha, force: true}); }
+      catch(r){ if(r && (r.status === 404 || r.status === 422)) await api('POST', '/git/refs', {ref: 'refs/heads/' + BRANCHE, sha: c.sha}); else throw r; }
+    }
+    branche = true; envoye = s; marquerVu(copie.modifie); ennuiEnvoi = '';
+  }catch(r){
+    const avant = ennuiEnvoi; ennuiEnvoi = await raison(r);
+    if(ennuiEnvoi !== avant) etat(ennuiEnvoi, 'err');
+    dernierEnvoi = Date.now() + 45000;   // on réessaie dans une minute
+  }finally{
+    envoiEnCours = false;
+    if(sansDates(P) !== envoye) prevoirEnvoi();
+    montrerEtat();
+  }
+}
+async function synchroniser(){   // au retour sur l'atelier, ou quand la clé arrive : l'autre appareil a-t-il avancé ?
+  if(!cle || envoiEnCours) return;
+  tSynchro = Date.now();
+  let o = null;
+  try{ o = await lireTravail(); }catch(r){ return; }
+  if(!o || o.format !== 3){ prevoirEnvoi(true); return; }
+  const q = completer(o), sq = sansDates(q), vu = lireVu();
+  if(sq === sansDates(P)){ envoye = sq; marquerVu(P.modifie); if(ennuiEnvoi){ ennuiEnvoi = ''; montrerEtat(); } return; }
+  if(temps(q) > temps(P)){   // le plus récent gagne ; l'autre est gardé dans « Mes sauvegardes »
+    if(P.modifie && P.modifie !== vu) garderSecurite(P, 'ton travail sur cet appareil, remplacé par celui de ton autre appareil (plus récent)');
+    remplacer(q); envoye = sq; marquerVu(q.modifie); if(sansDates(P) !== envoye) prevoirEnvoi();
+    etat('Repris le travail de ton autre appareil ✓', 'ok');
+  } else {
+    if(q.modifie && q.modifie !== vu) garderSecurite(q, 'le travail de ton autre appareil, remplacé par celui de cet appareil (plus récent)');
+    prevoirEnvoi(true);
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ if(cle && sansDates(P) !== envoye && !envoiEnCours){ clearTimeout(tEnvoi); envoyerTravail(); } }
+  else if(cle && Date.now() - tSynchro > 20000) synchroniser();
+});
+
+/* ---------- les sauvegardes : « Sauvegarder », comme une photo de l'atelier à ce moment-là ---------- */
+function copiesIci(){ try{ const l = JSON.parse(localStorage.getItem(K_SAUVEGARDES) || '[]'); return Array.isArray(l) ? l : []; }catch(e){ return []; } }
+function garderCopieIci(c){   // c : {nom, genre: 'sauvegarde' ou 'securite', note, quand, texte} ; les 20 dernières
+  let l = copiesIci().filter(x => x.texte !== c.texte && !(x.genre === c.genre && x.nom === c.nom));
+  l.unshift(c); l = l.slice(0, 20);
+  for(;;){ try{ localStorage.setItem(K_SAUVEGARDES, JSON.stringify(l)); return true; }catch(e){ if(l.length <= 1) return false; l.pop(); } }
+}
+const nomDate = d => { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + 'h' + z(d.getMinutes()); };
+const dateDuNom = nom => { const r = /^(\d{4})-(\d\d)-(\d\d)_(\d\d)h(\d\d)/.exec(nom); return r ? new Date(+r[1], r[2] - 1, +r[3], +r[4], +r[5]) : null; };
+function garderSecurite(o, note){ const d = new Date(); garderCopieIci({nom: nomDate(d), genre: 'securite', note, quand: d.toISOString(), texte: JSON.stringify(o)}); }
+let dernierSauve = '', listeSite = null;
+async function sauvegarder(){
+  if(enCours) return;
+  const m = M(); if(m && m.ecrit && m.ecrit()) m.finirEcrire();
+  noter();
+  if(sansDates(P) === dernierSauve){ etat('Déjà sauvegardé ✓', 'ok'); return; }
+  const d = new Date(), nom = nomDate(d);
+  P.enregistre = d.toISOString(); garderIci();
+  const texte = JSON.stringify(P, null, 2) + '\n', s = sansDates(P);
+  const ici = () => garderCopieIci({nom, genre: 'sauvegarde', quand: d.toISOString(), texte});
+  if(!cle){ ici(); dernierSauve = s; etat('Sauvegardé sur cet appareil ✓', 'ok'); if(onglet === 'sauvegardes') rendreSauvegardes(); return; }
+  enCours = true; etat('Sauvegarde…');
+  try{
+    await envoyer([{chemin: FICHIER, texte}, {chemin: SAUVEGARDES + nom + '.json', texte}], 'Atelier : sauvegarde du ' + quand(d));
+    dernierSauve = s; listeSite = null; etat('Sauvegardé ✓', 'ok');
+  }catch(r){ ici(); dernierSauve = s; etat('Sauvegardé sur cet appareil seulement. ' + await raison(r), 'err'); }
+  finally{ enCours = false; if(onglet === 'sauvegardes') rendreSauvegardes(); }
+}
+$('sauvegarder').onclick = sauvegarder;
+async function rendreSauvegardes(){
+  $('sOu').textContent = cle
+    ? 'Avec ta clé, ton travail et tes sauvegardes sont aussi sur ton site : tu les retrouves sur ton téléphone et sur ton ordinateur.'
+    : 'Sans clé GitHub, ton travail et tes sauvegardes restent seulement sur cet appareil. Avec la clé (menu ☰ → Ta clé GitHub), ils iraient aussi sur ton site : tu les retrouverais sur ton téléphone et sur ton ordinateur.';
+  const box = $('listeSauvegardes');
+  if(cle && !listeSite){
+    box.innerHTML = '<p class="aide">Lecture des sauvegardes de ton site…</p>';
+    try{
+      const l = await api('GET', '/contents/' + SAUVEGARDES.replace(/\/$/, '') + '?ref=main');
+      listeSite = (Array.isArray(l) ? l : []).filter(f => /\.json$/.test(f.name)).map(f => ({ou: 'site', nom: f.name.replace(/\.json$/, ''), chemin: f.path}));
+    }catch(r){ if(r && r.status === 404) listeSite = []; else { box.innerHTML = '<p class="aide">' + esc(await raison(r)) + '</p>'; return; } }
+    if(onglet !== 'sauvegardes') return;
+  }
+  const tout = (cle ? listeSite : []).map(x => Object.assign(x, {d: dateDuNom(x.nom)}))
+    .concat(copiesIci().map(c => ({ou: 'ici', nom: c.nom, genre: c.genre, note: c.note, texte: c.texte, d: new Date(c.quand)})))
+    .sort((a, b) => (b.d || 0) - (a.d || 0));
+  if(!tout.length){ box.innerHTML = '<p class="aide">Pas encore de sauvegarde. Touche « Sauvegarder », en haut, quand tu veux garder l\'état de ton atelier (le soir, par exemple).</p>'; return; }
+  const date = x => x.d && !isNaN(x.d) ? quand(x.d) : x.nom;
+  box.innerHTML = tout.map((x, i) => `<div class="sauv${x.genre === 'securite' ? ' securite' : ''}"><div class="txt"><b>${x.genre === 'securite' ? 'Copie de sécurité' : 'Sauvegarde'} du ${esc(date(x))}</b><small>${x.ou === 'site' ? 'sur ton site' : 'sur cet appareil'}${x.note ? ' · ' + esc(x.note) : ''}</small></div><button type="button" class="petit" data-i="${i}">Revenir à celle-ci</button></div>`).join('');
+  box.querySelectorAll('[data-i]').forEach(b => confirmer(b, () => revenirA(tout[+b.dataset.i], date(tout[+b.dataset.i]))));
+}
+async function revenirA(x, date){
+  let o = null;
+  try{ o = x.ou === 'ici' ? JSON.parse(x.texte) : await lireDistant(x.chemin, 'main'); }catch(e){}
+  if(!o || o.format !== 3){ etat('Cette sauvegarde ne s\'ouvre pas.', 'err'); return; }
+  remplacer(o); P.modifie = new Date().toISOString(); garderIci(); prevoirEnvoi();
+  etat('Revenu à la ' + (x.genre === 'securite' ? 'copie' : 'sauvegarde') + ' du ' + date + ' ✓ (↶ pour annuler)', 'ok');
+}
 
 /* ---------- mettre un jeu en ligne : le jeu fini, à son propre lien ---------- */
 const sansAccent = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -1022,9 +1224,10 @@ async function finaliser(){
       {chemin: FICHIER, texte: JSON.stringify(nouveau, null, 2) + '\n'}
     ].concat(photos.map(im => ({chemin: dossier + 'images/' + im.id + '.jpg', sha: im.sha})));
     await envoyer(fichiers, (j.enLigne ? 'Atelier : le jeu « ' + j.nom + ' » mis à jour' : 'Atelier : le jeu « ' + j.nom + ' » mis en ligne') + ' le ' + quand(d));
-    P = nouveau; base = JSON.stringify(P); oublierBrouillon(); montrerEtat(); rendreMenu();
+    const jc = trouver(P.jeux, j.id); if(jc){ jc.adresse = adr; jc.enLigne = d.toISOString(); }   // ce qui a changé pendant l'envoi reste
+    changer(false); prevoirEnvoi(true); rendreMenu();
     if(onglet === 'jeu') rendreJeu();
-    etat('« ' + j.nom + ' » est en ligne ✓ (son lien marche dans 1 à 2 minutes)', 'ok');
+    etat('Jeu en ligne ✓ (lien prêt dans 1 à 2 min)', 'ok');
   }catch(r){ m.edition(mode === 'modifier'); etat(r instanceof Error ? 'Le moteur des jeux ne se charge pas : le réseau est-il là ?' : await raison(r), 'err'); }
   finally{ enCours = false; }
 }
@@ -1037,11 +1240,10 @@ function ouvrirCle(msg){
   $('cleOublier').hidden = !cle;
   setTimeout(() => $('cleChamp').focus(), 50);
 }
-function fermerCle(){ $('cleVoile').hidden = true; $('cleBtn').focus(); }
-$('cleBtn').onclick = () => ouvrirCle();
+function fermerCle(){ $('cleVoile').hidden = true; $('menuBtn').focus(); }
 $('cleFermer').onclick = fermerCle;
 $('cleVoile').onclick = e => { if(e.target === $('cleVoile')) fermerCle(); };
-$('cleOublier').onclick = () => { cle = ''; try{ localStorage.removeItem(K_CLE); localStorage.removeItem('valmont-atelier-cle'); }catch(e){} $('cleOublier').hidden = true; $('cleMsg').className = ''; $('cleMsg').textContent = 'La clé est oubliée sur cet appareil.'; majCleBtn(); };
+$('cleOublier').onclick = () => { cle = ''; try{ localStorage.removeItem(K_CLE); localStorage.removeItem('valmont-atelier-cle'); }catch(e){} $('cleOublier').hidden = true; $('cleMsg').className = ''; $('cleMsg').textContent = 'La clé est oubliée sur cet appareil.'; clearTimeout(tEnvoi); ennuiEnvoi = ''; majCleBtn(); montrerEtat(); };
 $('cleGarder').onclick = async () => {
   const k = $('cleChamp').value.trim(), msg = $('cleMsg');
   if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(k)){ msg.className = 'err'; msg.textContent = 'Ça ne ressemble pas à une clé GitHub : elle commence par github_pat_.'; return; }
@@ -1050,12 +1252,12 @@ $('cleGarder').onclick = async () => {
   try{
     await api('GET', '/git/ref/heads/main');
     try{ localStorage.setItem(K_CLE, k); localStorage.removeItem('valmont-atelier-cle'); }catch(e){}
-    msg.className = 'ok'; msg.textContent = 'Clé gardée sur cet appareil ✓ Son droit d’écrire sera vérifié au premier enregistrement.'; $('cleChamp').value = ''; majCleBtn();
+    msg.className = 'ok'; msg.textContent = 'Clé gardée sur cet appareil ✓ Ton travail va maintenant aussi sur ton site.'; $('cleChamp').value = ''; majCleBtn(); dernierSauve = ''; listeSite = null; synchroniser();
     setTimeout(fermerCle, 2600);
   }catch(r){ cle = ancienne; msg.className = 'err'; msg.textContent = await raison(r); }
 };
 $('cleChamp').onkeydown = e => { if(e.key === 'Enter') $('cleGarder').click(); };
-function majCleBtn(){ $('cleBtn').textContent = cle ? 'Clé ✓' : 'Clé'; }
+function majCleBtn(){ $('mCleEtat').textContent = cle ? '✓ sur cet appareil' : 'pas encore'; }
 
 /* ---------- plein écran : pas de barre en haut (demandé par Luc le 05/12) ---------- */
 const installe = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
@@ -1109,19 +1311,41 @@ choisirMode('modifier');
 
 /* ---------- au démarrage ---------- */
 async function charger(){
-  let p = null;
-  if(cle){ try{ const r = await fetch('https://api.github.com/repos/' + DEPOT + '/contents/' + FICHIER + '?ref=main', {cache: 'no-store', headers: {'Authorization': 'Bearer ' + cle, 'Accept': 'application/vnd.github+json'}}); if(r.ok) p = JSON.parse(depuisB64((await r.json()).content)); }catch(e){} }
-  if(!p){ try{ const r = await fetch('atelier.json', {cache: 'no-store'}); if(r.ok) p = await r.json(); }catch(e){} }
-  p = completer(p); base = JSON.stringify(p); P = p;
-  let b = null; try{ b = localStorage.getItem(K_BROUILLON); localStorage.removeItem('valmont-atelier-brouillon'); }catch(e){}
-  if(b){ try{ const q = completer(JSON.parse(b)); if(JSON.stringify(q) !== base){ P = q; $('brouillon').hidden = false; try{ localStorage.setItem(K_BROUILLON, JSON.stringify(P)); }catch(e){} } }catch(e){} }
+  let ici = null, travail = null, site = null;
+  try{ const b = localStorage.getItem(K_BROUILLON); if(b) ici = JSON.parse(b); localStorage.removeItem('valmont-atelier-brouillon'); }catch(e){}
+  if(!ici || ici.format !== 3) ici = null;
+  else if(!ici.modifie) ici.modifie = AVANT_V11;   // gardé par la V10 : c'est le travail en cours de cet appareil
+  if(cle){
+    try{ travail = await lireTravail(); }catch(e){}
+    try{ site = await lireDistant(FICHIER, 'main'); }catch(e){}
+  }
+  if(!site){ try{ const r = await fetch('atelier.json', {cache: 'no-store'}); if(r.ok) site = await r.json(); }catch(e){} }
+  if(travail && travail.format !== 3) travail = null;
+  if(site && site.format !== 3) site = null;
+  // le plus récent gagne (à égalité : celui de cet appareil) ; ce qu'il remplace est gardé dans « Mes sauvegardes »
+  let choisi = ici || travail || site;
+  [travail, site].forEach(o => { if(o && temps(o) > temps(choisi)) choisi = o; });
+  P = completer(choisi); dernier = sansDates(P);
+  const vu = lireVu(), autre = o => !!o && o !== choisi && sansDates(completer(o)) !== dernier;
+  [ici, travail, site].forEach(o => { if(o) garderEnLigne(P, completer(o)); });   // un jeu mis en ligne (depuis n'importe quel appareil) reste en ligne
+  histo = []; let repris = false;
+  if(autre(ici)){
+    if(ici.modifie !== vu) garderSecurite(ici, 'ton travail sur cet appareil, remplacé par celui de ton site (plus récent)');
+    histo.push(sansDates(completer(ici))); repris = true;
+  }
+  if(autre(travail) && travail.modifie && travail.modifie !== vu) garderSecurite(travail, 'le travail de ton autre appareil, remplacé par celui de cet appareil (plus récent)');
+  envoye = travail ? sansDates(completer(travail)) : '';
+  if(envoye === dernier) marquerVu(P.modifie);
+  dernier = sansDates(P);
+  histo.push(dernier); pos = histo.length - 1;
+  garderIci(); tSynchro = Date.now();
+  if(cle && envoye !== dernier) prevoirEnvoi();
   try{ const r = await fetch('voix/voix.json', {cache: 'no-cache'}); if(r.ok) VOIX = await r.json(); }catch(e){}
   if(!VOIX.length) VOIX = [{id: 'siwis', nom: 'Siwis', groupe: 'jeu', fichier: null}];
   if(!sel.jeu && P.jeux.length) sel.jeu = P.jeux[0].id;
   verifierSelection(); onglet = jeuCourant() ? 'page' : 'bienvenue';
-  toutRendre(); montrerEtat();
+  toutRendre(); majAnnuler(); montrerEtat();
+  if(repris) etat('Repris ton travail le plus récent (fait sur ton autre appareil) ✓', 'ok');
 }
-$('garderBrouillon').onclick = () => { $('brouillon').hidden = true; };
-$('jeterBrouillon').onclick = () => { P = completer(JSON.parse(base)); oublierBrouillon(); toutRendre(); montrerEtat(); };
 majCleBtn(); cadrer(); brancher(); charger();
 })();
