@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V13 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V14 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -8,6 +8,7 @@
    qui grossissent sous la souris ; puis des onglets de dossier « Image 1, Image 2… » : le dossier choisi s'ouvre dessous,
    ses réglages dedans, les autres dépassent derrière. Clic droit sur un onglet : renommer, mettre de côté (gardé sur la page,
    mais ni dans l'aperçu ni pour les joueurs), mettre dans la galerie, supprimer. Le nom et la place de la page : à gauche.
+   Un titre, un texte (V14, Luc : « la police, la taille, la couleur d'écriture et son mode d'apparition ») : rien d'autre dans son dossier.
    Pas de textes d'explication (Luc, 05/12) : menu ☰ → « Mode d'emploi » (V13), une bulle explique chaque chose sous la souris.
    Tout est dans atelier/atelier.json (format 3) ; les photos dans atelier/images/. « Mettre ce jeu en ligne » crée le jeu fini
    à son propre lien : jeux/<nom>/ (copie de moteur/index.html, projet.json, manifeste, icônes, ses photos), en un seul envoi.
@@ -603,12 +604,18 @@ function rendreMiseEnPage(){
   $('pgTitre').textContent = p.nom || 'Sans nom';
   rendreCalques(); rendreFiche();   // la page elle-même (nom, fond, place…) : clic droit sur elle, dans la liste des pages
 }
+const POLICES = [['elegante', 'Élégante', '"Cormorant Garamond",Georgia,serif'], ['simple', 'Simple', 'Inter,system-ui,sans-serif'], ['gravee', 'Gravée', 'Cinzel,Georgia,serif'],
+                 ['manuscrite', 'Manuscrite', '"Dancing Script",cursive'], ['machine', 'Machine à écrire', '"Special Elite","Courier New",monospace'], ['gothique', 'Gothique', 'UnifrakturMaguntia,Georgia,serif']];
+const ENCRES = [['#ece4d6', 'Ivoire'], ['#ffffff', 'Blanc'], ['#e8c170', 'Or'], ['#b3261e', 'Rouge sang'], ['#7cc4b0', 'Vert d\'eau'], ['#9fc3e8', 'Bleu pâle'], ['#b9a3d6', 'Lilas'], ['#14201d', 'Noir']];
+const APPARITIONS = [['direct', 'Tout de suite'], ['fondu', 'En fondu'], ['gauche', 'De gauche à droite'], ['bas', 'En montant'], ['lettres', 'Lettre par lettre']];
+const DELAIS = [[0, 'Dès l\'arrivée'], [1, 'Après 1 s'], [2, 'Après 2 s'], [3, 'Après 3 s'], [5, 'Après 5 s']];
 const FAMILLES = {fond: ['Fond'], image: ['Images', 'une image', 'Image'], titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], touche: ['Touches', 'une touche', 'Touche']};
 let famille = 'fond', ficheOuverte = false, cleCalques = '';
 function sousTitre(p, e){
   const m = mise(p, format, e.id), t = [];
   if(e.type === 'image' && m.plein) t.push('en fond, sur tout l\'écran');
   if(e.type === 'touche'){ const o = optionsFonction(jeuCourant()).find(x => x[0] === valeurFonction(e)); if(o) t.push(o[1]); }
+  if(e.type === 'texte'){ const a = APPARITIONS.find(x => x[0] === e.apparition), d = +e.delai || 0; if(a && a[0] !== 'direct') t.push(a[1].toLowerCase()); if(d) t.push('après ' + d + ' s'); }
   if(m.cache) t.push('pas sur la version ' + NOM_FORMAT[format]);
   return t.join(' · ');
 }
@@ -684,12 +691,26 @@ function rendreFiche(){
         `<button type="button" role="radio" data-im="${esc(im.id)}" aria-checked="${im.id === e.image}" aria-label="${esc(im.nom)}" style="background-image:url('${esc(srcImage(im))}')"></button>`).join('')}</div></div>`;
   if(e.type === 'image') h += `<div class="oui-non"><span id="lfPlein">En fond, sur tout l'écran</span><div class="seg" id="fPlein" role="group" aria-labelledby="lfPlein"></div></div>`;
   const forme = `<div class="champ"><span class="lib" id="lfForme">Les lettres</span><div class="seg" id="fForme" role="group" aria-labelledby="lfForme"><button type="button" data-f="gras"><b>Gras</b></button><button type="button" data-f="italique"><em>Italique</em></button></div></div>`;
-  if(e.type === 'texte') h += `<label class="champ"><span class="lib">Le texte</span><textarea id="fTexte"></textarea></label>${forme}
-      <div class="champ"><span class="lib" id="lfStyle">Le style</span><div class="seg" id="fStyle" role="group" aria-labelledby="lfStyle"></div></div>
-      <div class="champ"><span class="lib" id="lfAlign">L'alignement</span><div class="seg" id="fAlign" role="group" aria-labelledby="lfAlign"></div></div>`;
   if(e.type === 'touche') h += `<label class="champ"><span class="lib">Son nom (écrit sur la touche)</span><input type="text" id="fTexte" autocomplete="off"></label>${forme}
       <div class="champ"><span class="lib" id="lfFct">Sa fonction</span><div id="fFonction" data-lab="lfFct"></div></div>
       <div class="champ"><span class="lib" id="lfStyle">Le style</span><div class="seg" id="fStyle" role="group" aria-labelledby="lfStyle"></div></div>`;
+  if(e.type === 'texte'){   // un titre, un texte : rien d'autre (sa place, sa largeur : dans l'aperçu ; le reste : clic droit)
+    const pol = e.police || (e.style === 'titre' ? 'elegante' : 'simple'), coul = e.couleur || '#ece4d6';
+    f.innerHTML = `<div class="champ"><span class="lib" id="lfPolice">La police</span><div class="polices" id="fPolice" role="group" aria-labelledby="lfPolice">${POLICES.map(([k, t, fam]) =>
+        `<button type="button" data-p="${k}" aria-pressed="${k === pol}" style="font-family:${esc(fam)}">${t}</button>`).join('')}</div></div>
+      <div class="champ"><span class="lib">La taille</span><div id="fTaille"></div></div>
+      <div class="champ"><span class="lib" id="lfCouleur">La couleur</span><div class="fonds" id="fCouleur" role="group" aria-labelledby="lfCouleur">${ENCRES.map(([c, t]) =>
+        `<button type="button" data-c="${c}" aria-pressed="${c === coul}" aria-label="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>
+      <div class="champ"><span class="lib" id="lfApp">L'apparition</span><div class="seg" id="fApparition" role="group" aria-labelledby="lfApp"></div></div>
+      <div class="champ"><span class="lib" id="lfDelai">Quand</span><div class="seg" id="fDelai" role="group" aria-labelledby="lfDelai"></div></div>`;
+    const montrer = () => { changer(false); appliquer(); rendreCalques(); const mo = M(); if(mo && mo.jouer) mo.jouer(e.id); };   // on la voit tout de suite dans l'aperçu
+    $('fPolice').onclick = ev => { const b = ev.target.closest('[data-p]'); if(!b) return; e.police = b.dataset.p; $('fPolice').querySelectorAll('[data-p]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true); };
+    $('fCouleur').onclick = ev => { const b = ev.target.closest('[data-c]'); if(!b) return; e.couleur = b.dataset.c; $('fCouleur').querySelectorAll('[data-c]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true); };
+    pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
+    seg($('fApparition'), APPARITIONS, () => e.apparition || 'direct', v => { e.apparition = v; montrer(); });
+    seg($('fDelai'), DELAIS, () => +e.delai || 0, v => { e.delai = v; montrer(); });
+    return;
+  }
   if(e.type !== 'image') h += `<div class="champ"><span class="lib">La taille du texte</span><div id="fTaille"></div></div>`;
   if(!plein) h += `<div class="grille2"><div class="champ"><span class="lib">La largeur</span><div id="fL"></div></div><div class="champ"><span class="lib">La hauteur</span><div id="fH"></div></div></div>`;
   h += `<div class="rangee"><button type="button" class="petit" id="fDevant">Mettre devant</button><button type="button" class="petit" id="fDerriere">Mettre derrière</button></div>
@@ -713,10 +734,6 @@ function rendreFiche(){
       b.setAttribute('aria-pressed', String(lire()));
       b.onclick = () => { basculer(e, b.dataset.f); b.setAttribute('aria-pressed', String(lire())); };
     });
-  }
-  if(e.type === 'texte'){
-    seg($('fStyle'), [['titre', 'Titre'], ['normal', 'Texte']], () => e.style === 'titre' ? 'titre' : 'normal', v => { e.style = v; maj(); });
-    seg($('fAlign'), [['left', 'À gauche'], ['center', 'Au centre'], ['right', 'À droite']], () => m.align || 'left', v => { m.align = v; changer(true); });
   }
   if(e.type === 'touche'){
     liste($('fFonction'), optionsFonction(jeuCourant()), valeurFonction(e), v => { ecrireFonction(e, v); changer(false); rendreCalques(); });
@@ -1530,10 +1547,13 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['.dos-tete', 'Le dossier ouvert', 'Son nom. Clic droit (appui long sur le téléphone) : renommer, mettre de côté, supprimer…'],
   ['#fImage', 'Changer d\'image', 'Touche une autre image de la galerie photos : elle prend la place de celle-ci, à la même place.'],
   ['#fPlein', 'En fond', 'Oui : l\'image couvre tout l\'écran, derrière tout le reste.'],
-  ['#fTexte', 'Le texte', () => typeCourant() === 'touche' ? 'Ce qui est écrit sur la touche. Tu peux aussi l\'écrire dans l\'aperçu : touche-la une 2e fois.' : 'Écris ici, ou directement dans l\'aperçu : touche le texte une 2e fois.'],
+  ['#fTexte', 'Son nom', 'Ce qui est écrit sur la touche. Tu peux aussi l\'écrire dans l\'aperçu : touche-la une 2e fois.'],
+  ['#fPolice', 'La police', 'La forme des lettres : chaque nom est écrit dans sa police. Pour écrire le texte : dans l\'aperçu, touche-le une 2e fois.'],
+  ['#fCouleur', 'La couleur', 'La couleur des lettres.'],
+  ['#fApparition', 'L\'apparition', 'Comment il arrive quand le joueur ouvre la page ; en le choisissant, tu le vois faire dans l\'aperçu. Lettre par lettre : comme une machine à écrire, pour montrer que c\'est à lire.'],
+  ['#fDelai', 'Quand', 'Dès l\'arrivée sur la page, ou quelques secondes après. « Essayer » (sous l\'aperçu) joue la page comme un joueur.'],
   ['#fForme', 'Gras, italique', 'Pour tout le texte de l\'élément. Dans l\'aperçu, en écrivant : Ctrl+B, Ctrl+I.'],
-  ['#fStyle', 'Le style', () => typeCourant() === 'touche' ? 'Pleine : une touche colorée. Contour : seulement son bord.' : 'Titre : de grandes lettres élégantes. Texte : des lettres simples, pour lire.'],
-  ['#fAlign', 'L\'alignement', 'Le texte à gauche, au centre ou à droite de son cadre.'],
+  ['#fStyle', 'Le style', 'Pleine : une touche colorée. Contour : seulement son bord.'],
   ['#fFonction', 'Sa fonction', 'Ce qui se passe quand le joueur la touche : démarrer le jeu, aller à une page, la page suivante, la page d\'avant, l\'accueil.'],
   ['#fTaille', 'La taille du texte', '− et + : des lettres plus petites ou plus grandes.'],
   ['#fL', 'La largeur', 'En % de la largeur de l\'écran. Dans l\'aperçu, tu peux aussi tirer le rond blanc.'],

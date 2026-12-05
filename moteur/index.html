@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V13). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V14). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -34,6 +34,18 @@ button{font:inherit;color:inherit}
 .el.texte .contenu{display:block;min-height:1em}
 .el.touche{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 .6em;border:0;border-radius:calc(var(--k)*14px);background:var(--acc);color:#06201a;font-weight:600;line-height:1.15;cursor:pointer}
 .el.touche.contour{background:rgba(11,21,19,.55);color:var(--ink);border:calc(var(--k)*1.5px) solid var(--acc)}
+/* l'apparition d'un titre ou d'un texte (V14) : tout de suite, en fondu, de gauche à droite, en montant, lettre par lettre ; tout de suite ou après quelques secondes */
+.el.texte.sombre{text-shadow:0 1px 2px rgba(255,255,255,.5)}
+.el[data-entree]{transition:opacity 1.2s ease,transform 1.1s ease,clip-path 1.6s ease-in-out}
+.el[data-entree="direct"]:not(.entre){visibility:hidden}
+.el[data-entree="fondu"]:not(.entre){opacity:0}
+.el[data-entree="bas"]:not(.entre){opacity:0;transform:translateY(calc(var(--k)*26px))}
+.el[data-entree="gauche"]{clip-path:inset(-30% -6% -30% -6%)}
+.el[data-entree="gauche"]:not(.entre){clip-path:inset(-30% 100% -30% -6%)}
+.el[data-entree="lettres"] .l{opacity:0}
+.el[data-entree="lettres"].entre .l{animation:lettre .06s linear forwards;animation-delay:calc(var(--i)*var(--vit))}
+@keyframes lettre{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.el[data-entree]{transition:opacity .6s ease}.el[data-entree="bas"]:not(.entre){transform:none}.el[data-entree="gauche"],.el[data-entree="gauche"]:not(.entre){clip-path:none}.el[data-entree="gauche"]:not(.entre){opacity:0}}
 .vide{position:absolute;inset:0;display:grid;place-items:center;padding:10%;text-align:center;color:var(--soft);font-size:calc(var(--k)*15px)}
 .ver{position:fixed;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:11px;letter-spacing:.04em;color:var(--soft);opacity:.55;pointer-events:none;z-index:5000}
 /* l'atelier : choisir, déplacer, agrandir */
@@ -53,7 +65,7 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V13</p>
+<p class="ver" id="ver">V14</p>
 <script src="/decors/manoir.js"></script>
 <script>
 (function(){
@@ -71,11 +83,14 @@ const jouables = () => pages().filter(p => !p.cote);   // dans l'atelier, les pa
 const pageCourante = () => pages().find(p => p.id === page) || pages()[0] || null;
 const miseDe = (p, id) => Object.assign({x: 5, y: 5, l: 50, h: 10, z: 0, taille: 18}, ((p.mises || {})[format()] || {})[id] || {});
 const couleur = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#0b1513';
+const POLICES = {elegante: '"Cormorant Garamond",Georgia,serif', simple: 'Inter,system-ui,sans-serif', gravee: 'Cinzel,Georgia,serif',
+                 manuscrite: '"Dancing Script",cursive', machine: '"Special Elite","Courier New",monospace', gothique: 'UnifrakturMaguntia,Georgia,serif'};
+const sombre = c => { const x = /^#([0-9a-f]{6})$/i.exec(c || ''); if(!x) return false; const v = parseInt(x[1], 16); return .299*(v >> 16) + .587*((v >> 8) & 255) + .114*(v & 255) < 90; };
 function unite(){ scene.style.setProperty('--k', (scene.clientWidth || innerWidth)/REF[format()]); }
 
 /* ---------- dessiner la page ---------- */
 const rappel = (nom, ...a) => { if(typeof window.Jeu[nom] === 'function') window.Jeu[nom](...a); };
-function vider(){ finirEcrire(); noeuds.forEach(o => { if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
+function vider(){ finirEcrire(); noeuds.forEach(o => { clearTimeout(o.tEntree); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
 function contenuImage(o, el){
   const im = (JEU.images || {})[el.image] || null;
   const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '']) : 'aucune';
@@ -99,9 +114,10 @@ function rendre(){
     const m = miseDe(p, el.id);
     if(m.cache) return;
     vus.add(el.id);
-    let o = noeuds.get(el.id);
-    if(o && o.type !== el.type){ if(o.manoir) o.manoir.arreter(); o.n.remove(); o = null; }
+    let o = noeuds.get(el.id), neuf = false;
+    if(o && o.type !== el.type){ clearTimeout(o.tEntree); if(o.manoir) o.manoir.arreter(); o.n.remove(); o = null; }
     if(!o){
+      neuf = true;
       const n = document.createElement(el.type === 'touche' ? 'button' : 'div');
       n.className = 'el ' + el.type; n.dataset.id = el.id;
       if(el.type === 'image') n.setAttribute('role', 'img');
@@ -116,18 +132,23 @@ function rendre(){
     s.zIndex = String((plein ? 0 : 1000) + (+m.z || 0));
     if(el.type === 'image') contenuImage(o, el);
     else {
-      if(ecrit !== el.id) n.firstChild.textContent = el.texte || '';
+      if(ecrit !== el.id && o.texte !== (el.texte || '')){ o.texte = el.texte || ''; if(n.dataset.entree === 'lettres') finEntree(o); n.firstChild.textContent = o.texte; }
       s.fontWeight = el.gras === true ? '700' : el.gras === false ? (el.type === 'touche' ? '400' : '500') : '';
       s.fontStyle = el.italique ? 'italic' : '';
       s.fontSize = 'calc(var(--k)*' + (+m.taille || 18) + 'px)';
       s.textAlign = el.type === 'texte' ? (m.align || 'left') : '';
-      if(el.type === 'texte'){ n.classList.toggle('titre', el.style === 'titre'); n.classList.toggle('normal', el.style !== 'titre'); }
+      if(el.type === 'texte'){
+        n.classList.toggle('titre', el.style === 'titre'); n.classList.toggle('normal', el.style !== 'titre');
+        s.fontFamily = POLICES[el.police] || ''; s.color = /^#[0-9a-f]{3,8}$/i.test(el.couleur || '') ? el.couleur : '';
+        n.classList.toggle('sombre', sombre(el.couleur));
+      }
       if(el.type === 'touche') n.classList.toggle('contour', el.style === 'contour');
     }
     n.classList.toggle('choisi', edition && choisi === el.id);
     let pg = n.querySelector('.poignee');
     if(edition && choisi === el.id && !plein && ecrit !== el.id){ if(!pg){ pg = document.createElement('span'); pg.className = 'poignee'; pg.title = 'Agrandir ou rétrécir'; n.appendChild(pg); } }
     else if(pg) pg.remove();
+    if(neuf && !edition) entree(o, el);   // un joueur arrive sur la page : chaque titre, chaque texte apparaît à sa façon
   });
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
   if(ecrit && !noeuds.has(ecrit)) ecrit = null;
@@ -138,6 +159,35 @@ function rendre(){
   if(!ATELIER && JEU.nom) document.title = JEU.nom;
 }
 function appliquer(j){ if(!j || typeof j !== 'object') return; JEU = j; rendre(); }
+function entree(o, el){
+  const a = el.apparition || 'direct', d = Math.max(0, +el.delai || 0)*1000, n = o.n;
+  finEntree(o);
+  if(!/^(fondu|gauche|bas|lettres)$/.test(a) && !d) return;
+  let duree = a === 'gauche' ? 1700 : 1300;
+  if(a === 'lettres'){
+    const t = el.texte || '', c = n.querySelector('.contenu'), ls = [...t];
+    if(c){
+      const vit = Math.round(Math.max(25, Math.min(70, 4500/Math.max(1, ls.length))));
+      n.style.setProperty('--vit', vit + 'ms'); c.textContent = '';
+      ls.forEach((ch, i) => { const s = document.createElement('span'); s.className = 'l'; s.style.setProperty('--i', i); s.textContent = ch; c.appendChild(s); });
+      duree = ls.length*vit + 150;
+    }
+  }
+  n.dataset.entree = /^(fondu|gauche|bas|lettres)$/.test(a) ? a : 'direct';
+  void n.offsetWidth;   // l'état de départ est posé avant de lancer
+  o.tEntree = setTimeout(() => { n.classList.add('entre'); o.tEntree = setTimeout(() => finEntree(o), duree); }, d + 40);
+}
+function finEntree(o){
+  clearTimeout(o.tEntree); o.tEntree = 0;
+  const n = o.n; if(!n.dataset.entree) return;
+  const lettres = n.dataset.entree === 'lettres';
+  delete n.dataset.entree; n.classList.remove('entre');
+  if(lettres){ const c = n.querySelector('.contenu'); if(c) c.textContent = o.texte || ''; }
+}
+function jouer(id){   // l'atelier : montrer l'apparition d'un élément dans l'aperçu
+  const o = noeuds.get(id), p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id);
+  if(o && el && ecrit !== id) entree(o, el);
+}
 function montrer(id){ finirEcrire(); if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
 if('ResizeObserver' in window) new ResizeObserver(() => { unite(); if(!formatForce && JEU && scene.dataset.format !== format()){ scene.dataset.format = format(); rendre(); } }).observe(scene);
 else addEventListener('resize', () => { unite(); if(JEU) rendre(); });
@@ -175,6 +225,7 @@ function ecrire(id){   // le texte devient modifiable, dans l'aperçu même
   if(ecrit && ecrit !== id) finirEcrire();
   if(choisi !== id){ choisi = id; rappel('quandSelection', id); }
   ecrit = id; rendre();
+  finEntree(o);
   const s = o.n.querySelector('.contenu');
   o.n.classList.add('ecrit');
   s.setAttribute('contenteditable', 'plaintext-only');
@@ -279,10 +330,12 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 13, appliquer, montrer, vignette,
+  version: 14, appliquer, montrer, vignette, jouer,
   page: () => pageCourante() && pageCourante().id,
   format(f){ formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
-  edition(on){ if(!on) finirEcrire(); edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null; rendre(); },
+  edition(on){ if(!on) finirEcrire(); const avant = edition; edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null;
+    if(avant && !edition) vider(); else if(edition) noeuds.forEach(finEntree);   // « Essayer » : la page repart, chaque titre, chaque texte apparaît
+    rendre(); },
   choisir: id => choisir(id, false),
   ecrire, finirEcrire, ecrit: () => ecrit,
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
