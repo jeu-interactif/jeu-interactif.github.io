@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V14 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V15 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
