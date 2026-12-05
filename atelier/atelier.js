@@ -1,9 +1,11 @@
-/* L'atelier des jeux interactifs (V11 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V12 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
      avec une mise en page pour le téléphone et une pour l'ordinateur (place, taille, ordre, montré ou non) ; chaque touche a une fonction.
-   Le menu ☰ : les jeux (＋ Nouveau jeu), puis les galeries. À droite : Mise en page, Touches, Le jeu.
+   Le menu ☰ : les jeux (＋ Nouveau jeu), puis les galeries. À droite : La page, Le jeu.
+   La page (V12, Luc le 05/12 : « que ce soit plus intuitif ») : un onglet par sorte d'élément (Images, Titres, Textes, Touches),
+   accroché à son cadre ; chaque élément est une carte qui s'ouvre, ses réglages dedans.
    Tout est dans atelier/atelier.json (format 3) ; les photos dans atelier/images/. « Mettre ce jeu en ligne » crée le jeu fini
    à son propre lien : jeux/<nom>/ (copie de moteur/index.html, projet.json, manifeste, icônes, ses photos), en un seul envoi.
    Les joueurs n'ont que ce lien. Les envois se font avec la clé que Luc a créée lui-même, gardée seulement sur son appareil.
@@ -227,14 +229,14 @@ function brancher(){
   if(!m || !m.edition){ setTimeout(brancher, 80); return; }
   m.format(format); m.edition(mode === 'modifier'); cadrer();
   m.quandChange = (id, patch) => { const p = pageCourante(); if(!p) return; Object.assign(mise(p, format, id), patch); changer(true); rendreFiche(); };
-  m.quandSelection = id => { sel.el = id; if(onglet !== 'page' && onglet !== 'touches') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); if(onglet === 'touches') rendreTouches(); } };
+  m.quandSelection = id => { sel.el = id; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); } };
   m.quandPage = id => { sel.page = id; sel.el = null; rendreCote(); rendrePanneau(); };
   m.quandTexte = (id, t, fini) => {   // le texte écrit directement dans l'aperçu
     const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
     e.texte = t; changer(false);
     const f = $('fTexte'); if(f && sel.el === id && document.activeElement !== f) f.value = t;
     rendreCalques();
-    if(fini){ changer(true); if(onglet === 'touches') rendreTouches(); }
+    if(fini) changer(true);
   };
   m.quandMenu = (id, x, y) => { const r = jeu.getBoundingClientRect(), k = r.width/(jeu.offsetWidth || 1); menuElement(id, r.left + x*k, r.top + y*k); };
   m.quandStyle = (id, quoi) => { const p = pageCourante(), e = p && trouver(p.elements, id); if(e){ basculer(e, quoi); rendreFiche(); } };
@@ -335,7 +337,7 @@ $('mCle').onclick = () => { fermerMenu(); ouvrirCle(); };
 $('bNouveau').onclick = nouveauJeu;
 
 /* ---------- les onglets (la construction du jeu) et les galeries ---------- */
-const ONGLETS = ['page', 'touches', 'jeu'], PANNEAUX = ['bienvenue', 'page', 'touches', 'jeu', 'images', 'persos', 'voix', 'enigmes', 'tableaux', 'sauvegardes'];
+const ONGLETS = ['page', 'jeu'], PANNEAUX = ['bienvenue', 'page', 'jeu', 'images', 'persos', 'voix', 'enigmes', 'tableaux', 'sauvegardes'];
 function choisirOnglet(o){
   if(!jeuCourant() && ONGLETS.includes(o)) o = 'bienvenue';
   if(jeuCourant() && o === 'bienvenue') o = 'page';
@@ -349,7 +351,7 @@ function choisirOnglet(o){
   rendrePanneau(); appliquer();
 }
 function rendrePanneau(){
-  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, touches: rendreTouches, jeu: rendreJeu, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux, sauvegardes: rendreSauvegardes})[onglet]();
+  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, jeu: rendreJeu, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux, sauvegardes: rendreSauvegardes})[onglet]();
 }
 ONGLETS.forEach(x => { $('o-' + x).onclick = () => choisirOnglet(x); });
 $('o-page').parentNode.addEventListener('keydown', e => {
@@ -530,7 +532,7 @@ function ecrireDans(id){   // écrire le texte directement dans l'aperçu
 }
 function supprimerEl(p, e){
   p.elements.splice(p.elements.indexOf(e), 1); delete p.mises.tel[e.id]; delete p.mises.pc[e.id];
-  sel.el = null; changer(true); rendreCalques(); rendreFiche(); if(onglet === 'touches') rendreTouches();
+  sel.el = null; changer(true); rendreCalques(); rendreFiche();
 }
 function menuElement(id, x, y){
   const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
@@ -554,7 +556,7 @@ function menuElement(id, x, y){
   ouvrirCtx(dessiner(), x, y, (a, b) => {
     const m = mise(p, format, e.id);
     if(a === 'ecrire'){ fermerCtx(); ecrireDans(e.id); return; }
-    if(a === 'reglages'){ fermerCtx(); if(onglet !== 'page') choisirOnglet('page'); $('pliFiche').open = true; $('pliFiche').scrollIntoView({block: 'start', behavior: RM ? 'auto' : 'smooth'}); return; }
+    if(a === 'reglages'){ fermerCtx(); ficheOuverte = true; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); } const c = $('calques').querySelector('.carte-el.ouverte'); if(c) c.scrollIntoView({block: 'start', behavior: RM ? 'auto' : 'smooth'}); return; }
     if(a === 'suppr'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.querySelector('span').textContent = 'Sûr ? Toucher encore'; return; } fermerCtx(); supprimerEl(p, e); return; }
     if(a === 'gras' || a === 'italique'){ basculer(e, a); rendreFiche(); redessinerCtx(dessiner(), a); return; }
     if(a.indexOf('align:') === 0) m.align = a.slice(6);
@@ -612,15 +614,58 @@ function rendreMiseEnPage(){
   $('pgSuppr').hidden = !peutPartir(j, p);
   confirmer($('pgSuppr'), () => supprimerPage(j, p));
 }
+const FAMILLES = {   // l'onglet, « ajouter … », la liste vide, l'ordre
+  image: ['Images', 'une image', 'Aucune image sur cette page.', 'La 1re de la liste est devant les autres.'],
+  titre: ['Titres', 'un titre', 'Aucun titre sur cette page.', 'Le 1er de la liste est devant les autres.'],
+  texte: ['Textes', 'un texte', 'Aucun texte sur cette page.', 'Le 1er de la liste est devant les autres.'],
+  touche: ['Touches', 'une touche', 'Aucune touche sur cette page.', 'La 1re de la liste est devant les autres.']
+};
+let famille = 'image', ficheOuverte = false, cleCalques = '';
+function sousTitre(p, e){
+  const m = mise(p, format, e.id), t = [];
+  if(e.type === 'image' && m.plein) t.push('en fond, sur tout l\'écran');
+  if(e.type === 'touche'){ const o = optionsFonction(jeuCourant()).find(x => x[0] === valeurFonction(e)); if(o) t.push(o[1]); }
+  if(m.cache) t.push('pas sur la version ' + NOM_FORMAT[format]);
+  return t.join(' · ');
+}
 function rendreCalques(){
   const p = pageCourante(); if(!p) return;
-  const els = parOrdre(p, format);
-  $('calques').innerHTML = els.length ? els.map(e => {
-    const m = mise(p, format, e.id), [ic, nm] = TYPES[genre(e)];
-    return `<div class="calque${m.cache ? ' cache' : ''}" aria-current="${e.id === sel.el}"><button type="button" class="choix" data-el="${esc(e.id)}"><i aria-hidden="true">${ic}</i><span>${esc(libelle(e))}<small>${nm}${m.plein && e.type === 'image' ? ' · en fond' : ''}${m.cache ? ' · pas sur cette version' : ''}</small></span></button><button type="button" class="oeil" data-oeil="${esc(e.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}">${m.cache ? 'Caché' : 'Montré'}</button></div>`;
-  }).join('') : '<p class="aide" style="margin:12px">Aucun élément : ajoute-en avec les boutons ci-dessus.</p>';
-  $('calques').querySelectorAll('[data-el]').forEach(b => { b.onclick = () => { sel.el = b.dataset.el; rendreCalques(); rendreFiche(); appliquer(); }; });
-  $('calques').querySelectorAll('[data-oeil]').forEach(b => { b.onclick = () => { const m = mise(p, format, b.dataset.oeil); m.cache = !m.cache; changer(true); rendreCalques(); rendreFiche(); }; });
+  const e0 = elCourant(); if(e0 && genre(e0) !== famille) famille = genre(e0);   // l'onglet suit l'élément choisi
+  const [, un, vide, ordreTxt] = FAMILLES[famille];
+  const tous = parOrdre(p, format), els = tous.filter(e => genre(e) === famille);
+  $('familles').querySelectorAll('[data-fam]').forEach(b => {
+    const n = tous.filter(e => genre(e) === b.dataset.fam).length, oui = b.dataset.fam === famille;
+    b.setAttribute('aria-selected', String(oui)); b.tabIndex = oui ? 0 : -1;
+    b.querySelector('.nb').textContent = n ? String(n) : '';
+  });
+  $('famAide').textContent = els.length ? 'Choisis ' + un + ' pour ouvrir ses réglages. ' + ordreTxt : vide;
+  $('ajoutFam').textContent = '＋ Ajouter ' + un; $('ajoutFam').dataset.ajout = famille;
+  const ouvert = ficheOuverte && e0 && genre(e0) === famille ? e0.id : '';
+  const box = $('calques'), cle = [p.id, format, famille, els.map(e => e.id).join(','), sel.el || '', ouvert].join('|');
+  if(cle !== cleCalques || box.childElementCount !== els.length){   // sinon on ne refait que les textes : on ne perd pas ce qu'on écrit dans la fiche
+    cleCalques = cle;
+    box.innerHTML = els.map(e => `<div class="carte-el${e.id === ouvert ? ' ouverte' : ''}" data-ligne="${esc(e.id)}" aria-current="${e.id === sel.el}">
+      <div class="entete-el"><button type="button" class="choix" data-el="${esc(e.id)}" aria-expanded="${e.id === ouvert}"><i aria-hidden="true"${famille === 'image' ? ' class="vign"' : ''}>${famille === 'image' ? '' : TYPES[famille][0]}</i><span><b class="nom"></b><small></small></span><em class="fleche" aria-hidden="true">▸</em></button><button type="button" class="oeil" data-oeil="${esc(e.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}"></button></div>
+      ${e.id === ouvert ? '<div class="fiche-el" id="elFiche"></div>' : ''}</div>`).join('');
+    box.hidden = !els.length;
+    box.querySelectorAll('[data-el]').forEach(b => { b.onclick = () => {
+      const id = b.dataset.el;
+      if(sel.el === id && ficheOuverte) ficheOuverte = false; else { sel.el = id; ficheOuverte = true; }   // toucher la carte ouverte la referme
+      rendreCalques(); rendreFiche(); appliquer();
+    }; });
+    box.querySelectorAll('[data-oeil]').forEach(b => { b.onclick = () => { const m = mise(p, format, b.dataset.oeil); m.cache = !m.cache; changer(true); rendreCalques(); rendreFiche(); }; });
+    if(ouvert) rendreFiche();
+  }
+  els.forEach(e => {
+    const c = box.querySelector(`[data-ligne="${CSS.escape(e.id)}"]`); if(!c) return;
+    const m = mise(p, format, e.id), s = sousTitre(p, e), sm = c.querySelector('small');
+    c.classList.toggle('cache', !!m.cache);
+    c.querySelector('.nom').textContent = libelle(e);
+    sm.textContent = s; sm.hidden = !s;
+    c.querySelector('.oeil').textContent = m.cache ? 'Caché' : 'Montré';
+    const v = c.querySelector('.vign'), im = v && trouver(P.images, e.image);   // la vignette de l'image choisie
+    if(v) v.style.backgroundImage = im ? `url('${srcImage(im)}')` : '';
+  });
 }
 function optionsFonction(j){
   return [['rien', 'Ne fait rien pour l\'instant'], ['demarrer', 'Démarrer le jeu', 'plein écran, puis la page suivante'], ['suivant', 'Aller à la page suivante'],
@@ -635,11 +680,9 @@ function ordre(p, e, devant){
   m.z = autres.length ? (devant ? Math.max(...autres) + 1 : Math.min(...autres) - 1) : 0;
 }
 function rendreFiche(){
-  const p = pageCourante(), e = elCourant(), f = $('elFiche');
-  if(!p || !e){ $('pliFiche').hidden = true; f.innerHTML = ''; return; }
-  $('pliFiche').hidden = false;
-  const m = mise(p, format, e.id), g = genre(e), plein = !!(m.plein && e.type === 'image');
-  $('ficheTitre').innerHTML = `<i aria-hidden="true">${TYPES[g][0]}</i>Les réglages : ${esc(libelle(e))}`;
+  const p = pageCourante(), e = elCourant(), f = $('elFiche');   // la fiche n'existe que dans la carte ouverte
+  if(!p || !e || !f) return;
+  const m = mise(p, format, e.id), plein = !!(m.plein && e.type === 'image');
   let h = '';
   if(e.type === 'image') h += `<div class="champ"><span class="lib" id="lfImg">Quelle image (galerie photos)</span><div id="fImage" data-lab="lfImg"></div></div>
       <div class="oui-non"><span id="lfPlein">En fond, sur tout l'écran</span><div class="seg" id="fPlein" role="group" aria-labelledby="lfPlein"></div></div>`;
@@ -679,7 +722,7 @@ function rendreFiche(){
     seg($('fAlign'), [['left', 'À gauche'], ['center', 'Au centre'], ['right', 'À droite']], () => m.align || 'left', v => { m.align = v; changer(true); });
   }
   if(e.type === 'touche'){
-    liste($('fFonction'), optionsFonction(jeuCourant()), valeurFonction(e), v => { ecrireFonction(e, v); changer(false); });
+    liste($('fFonction'), optionsFonction(jeuCourant()), valeurFonction(e), v => { ecrireFonction(e, v); changer(false); rendreCalques(); });
     seg($('fStyle'), [['plein', 'Pleine'], ['contour', 'Contour']], () => e.style === 'contour' ? 'contour' : 'plein', v => { e.style = v; changer(true); });
   }
   if(!plein){
@@ -708,36 +751,26 @@ function ajouter(g, image){
     m.y = Math.min(90, m.y + deja*(g === 'touche' ? 8 : 5));
     p.mises[f][e.id] = m;
   });
-  sel.el = e.id; changer(true);
+  sel.el = e.id; ficheOuverte = true; changer(true);
   return e;
 }
-$('ajouts').onclick = ev => { const b = ev.target.closest('[data-ajout]'); if(!b) return; const e = ajouter(b.dataset.ajout); rendreMiseEnPage(); if(e && e.type !== 'image') ecrireDans(e.id); };
+$('familles').onclick = ev => {
+  const b = ev.target.closest('[data-fam]'); if(!b || b.dataset.fam === famille) return;
+  famille = b.dataset.fam;
+  const e = elCourant(); if(e && genre(e) !== famille){ sel.el = null; appliquer(); }   // on ne garde pas choisi un élément d'un autre onglet
+  rendreCalques(); rendreFiche();
+};
+$('familles').onkeydown = ev => {
+  if(ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+  const fs = Object.keys(FAMILLES), i = (fs.indexOf(famille) + (ev.key === 'ArrowRight' ? 1 : fs.length - 1)) % fs.length;
+  ev.preventDefault(); $('familles').querySelector(`[data-fam="${fs[i]}"]`).click(); $('familles').querySelector(`[data-fam="${fs[i]}"]`).focus();
+};
+$('ajoutFam').onclick = () => { const e = ajouter(famille); rendreMiseEnPage(); if(e && e.type !== 'image') ecrireDans(e.id); };
 $('pgNom').oninput = () => { const p = pageCourante(); if(!p) return; p.nom = $('pgNom').value; changer(false); rendreCote(); $('pgTitre').textContent = p.nom + ' · version ' + NOM_FORMAT[format]; };
 $('pgCopier').onclick = () => { const p = pageCourante(); if(!p) return; p.mises[format] = clone(p.mises[AUTRE[format]] || {}); changer(true); rendreMiseEnPage(); };
 function deplacerPage(d){ const j = jeuCourant(), p = pageCourante(); if(j && p) bougerPage(j, p, d); }
 $('pgAvant').onclick = () => deplacerPage(-1);
 $('pgApres').onclick = () => deplacerPage(1);
-
-/* ---------- Touches ---------- */
-function rendreTouches(){
-  const p = pageCourante(); if(!p) return;
-  $('tTitre').textContent = 'Les touches de « ' + (p.nom || 'Sans nom') + ' »';
-  const ts = p.elements.filter(e => e.type === 'touche'), box = $('touches');
-  box.innerHTML = ts.length ? '' : '<p class="aide">Pas encore de touche sur cette page.</p>';
-  ts.forEach((e, i) => {
-    const c = document.createElement('div'); c.className = 'touche-carte';
-    if(e.id === sel.el) c.style.borderColor = 'var(--acc)';
-    c.innerHTML = `<label class="champ"><span class="lib">Son nom</span><input type="text" class="nom" autocomplete="off"></label>
-      <div class="champ"><span class="lib" id="ltf-${i}">Sa fonction</span><div class="lv" data-lab="ltf-${i}"></div></div>
-      <div class="rangee"><button type="button" class="petit voir">La voir dans l'aperçu</button></div>`;
-    box.appendChild(c);
-    const n = c.querySelector('.nom'); n.value = e.texte || '';
-    n.oninput = () => { e.texte = n.value; changer(); };
-    liste(c.querySelector('.lv'), optionsFonction(jeuCourant()), valeurFonction(e), v => { ecrireFonction(e, v); changer(false); });
-    c.querySelector('.voir').onclick = () => { sel.el = e.id; if(mode !== 'modifier') choisirMode('modifier'); appliquer(); rendreTouches(); };
-  });
-}
-$('ajouterTouche').onclick = () => { ajouter('touche'); rendreTouches(); };
 
 /* ---------- Le jeu ---------- */
 const adresseDe = j => j.adresse ? SITE + 'jeux/' + j.adresse + '/' : '';
@@ -1314,7 +1347,7 @@ async function charger(){
   let ici = null, travail = null, site = null;
   try{ const b = localStorage.getItem(K_BROUILLON); if(b) ici = JSON.parse(b); localStorage.removeItem('valmont-atelier-brouillon'); }catch(e){}
   if(!ici || ici.format !== 3) ici = null;
-  else if(!ici.modifie) ici.modifie = AVANT_V11;   // gardé par la V10 : c'est le travail en cours de cet appareil
+  else if(!('modifie' in ici)) ici.modifie = AVANT_V11;   // gardé par la V10 : c'est le travail en cours de cet appareil
   if(cle){
     try{ travail = await lireTravail(); }catch(e){}
     try{ site = await lireDistant(FICHIER, 'main'); }catch(e){}
@@ -1330,7 +1363,7 @@ async function charger(){
   [ici, travail, site].forEach(o => { if(o) garderEnLigne(P, completer(o)); });   // un jeu mis en ligne (depuis n'importe quel appareil) reste en ligne
   histo = []; let repris = false;
   if(autre(ici)){
-    if(ici.modifie !== vu) garderSecurite(ici, 'ton travail sur cet appareil, remplacé par celui de ton site (plus récent)');
+    if(ici.modifie && ici.modifie !== vu) garderSecurite(ici, 'ton travail sur cet appareil, remplacé par celui de ton site (plus récent)');
     histo.push(sansDates(completer(ici))); repris = true;
   }
   if(autre(travail) && travail.modifie && travail.modifie !== vu) garderSecurite(travail, 'le travail de ton autre appareil, remplacé par celui de cet appareil (plus récent)');
