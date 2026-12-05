@@ -1,11 +1,12 @@
-/* L'atelier des jeux interactifs (V8 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V9 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
-   - la bibliothèque de l'atelier : tous les décors, personnages, présentations et voix ;
-   - les jeux en préparation : pour chacun, les choix pris dans la bibliothèque (son décor, sa présentation, ses personnages, ses textes).
-   Tout est dans atelier/atelier.json. « Mettre ce jeu en ligne » crée le jeu fini à son propre lien : jeux/<nom>/
-   (une copie de moteur/index.html, son projet.json, son manifeste et ses icônes), en un seul envoi sur GitHub.
-   Les joueurs n'ont que ce lien : le jeu fini ne montre jamais l'atelier.
-   Les envois se font avec la clé que Luc a créée lui-même, gardée seulement sur son appareil. */
+   - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
+   - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
+     avec une mise en page pour le téléphone et une pour l'ordinateur (place, taille, ordre, montré ou non) ; chaque touche a une fonction.
+   Le menu ☰ : les jeux (＋ Nouveau jeu), puis les galeries. À droite : Mise en page, Touches, Le jeu.
+   Tout est dans atelier/atelier.json (format 3) ; les photos dans atelier/images/. « Mettre ce jeu en ligne » crée le jeu fini
+   à son propre lien : jeux/<nom>/ (copie de moteur/index.html, projet.json, manifeste, icônes, ses photos), en un seul envoi.
+   Les joueurs n'ont que ce lien. Les envois se font avec la clé que Luc a créée lui-même, gardée seulement sur son appareil. */
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
@@ -16,20 +17,11 @@ const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atel
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant';
 const REGLAGES_DEPART = {heure: '18h', penombre: 'va-et-vient', nuages: 'quelques', brume: 'legere', hiboux: 'quelques', perche: true};
-const DEFAUT = {   // l'atelier de départ : une petite bibliothèque, et un premier jeu d'essai pour la remplir
-  format: 2, enregistre: null,
-  jeux: [{id: 'j-valmont', nom: "L'Héritage Valmont", titre: "L'Héritage Valmont",
-          texte: "Une maison fermée depuis vingt ans, une clé ancienne, et quelqu'un qui en sait plus que toi.",
-          bouton: 'Commencer le jeu', decor: 'manoir-crepuscule', presentation: 'classique', personnages: ['inconnu'], adresse: null, enLigne: null}],
-  decors: [{id: 'manoir-crepuscule', nom: 'Le manoir au crépuscule', base: 'manoir', reglages: Object.assign({}, REGLAGES_DEPART)}],
-  personnages: [{id: 'inconnu', nom: "L'inconnu", affiche: 'Numéro masqué',
-                 role: "Il appelle le joueur en vidéo, parle à voix basse et donne le premier indice. On ne sait pas qui il est.",
-                 voix: 'siwis', couleur: '#7cc4b0'}],
-  presentations: [{id: 'classique', nom: 'Image en haut', disposition: 'carte', montrer: {texte: true, personnages: false}, positions: {}},
-                  {id: 'plein-ecran', nom: 'Image en plein écran', disposition: 'fond', montrer: {texte: true, personnages: true}, positions: {}}],
-  voix: {retenues: []}, idees: ''
+const DEFAUT = {   // l'atelier de départ : aucun jeu ; dans les galeries, le manoir dessiné par Claude
+  format: 3, enregistre: null, jeux: [],
+  images: [{id: 'manoir-crepuscule', nom: 'Le manoir au crépuscule', type: 'dessin', base: 'manoir', reglages: Object.assign({}, REGLAGES_DEPART)}],
+  personnages: [], enigmes: [], voix: {retenues: []}, idees: ''
 };
-const BASES = {manoir: 'le manoir (dessiné par Claude)'};
 const REGLAGES = [
   ['heure', "L'heure", [['17h', '17 h'], ['18h', '18 h'], ['19h', '19 h'], ['nuit', 'Nuit']]],
   ['penombre', 'La pénombre', [['va-et-vient', 'Va et vient'], ['fixe', 'Ne bouge pas']]],
@@ -38,68 +30,95 @@ const REGLAGES = [
   ['hiboux', 'Les hiboux qui passent', [['aucun', 'Aucun'], ['quelques', 'Quelques-uns'], ['beaucoup', 'Beaucoup']]],
   ['perche', 'Le hibou sur la tour', [[true, 'Oui'], [false, 'Non']]]
 ];
-const MONTRER = [['texte', "Le texte d'accueil"], ['personnages', 'Les personnages, sous le bouton']];
+const GALERIES = [['images', '🖼', 'Galerie photos'], ['persos', '🎭', 'Galerie des personnages'], ['voix', '🎙', 'Galerie des voix'], ['enigmes', '🗝', 'Galerie des énigmes']];
+const TYPES = {image: ['▣', 'Image'], titre: ['T', 'Titre'], texte: ['¶', 'Texte'], touche: ['◉', 'Touche']};
+const DEF = {   // la place d'un nouvel élément, en % de l'écran ; la taille du texte pour un écran de 390 px (téléphone) ou 1280 px (ordinateur)
+  image: {tel: {x: 5, y: 4, l: 90, h: 28}, pc: {x: 30, y: 8, l: 40, h: 42}},
+  titre: {tel: {x: 5, y: 35, l: 90, h: 7, taille: 40}, pc: {x: 10, y: 54, l: 80, h: 10, taille: 60}},
+  texte: {tel: {x: 5, y: 44, l: 90, h: 9, taille: 16}, pc: {x: 20, y: 66, l: 60, h: 8, taille: 20}},
+  touche: {tel: {x: 5, y: 56, l: 90, h: 6.5, taille: 18}, pc: {x: 38, y: 78, l: 24, h: 8, taille: 20}}
+};
+const FONDS = ['#0b1513', '#000000', '#16213a', '#2b1d2e', '#33261a', '#e9e1d3'];
 const COULEURS = ['#7cc4b0', '#e8b15a', '#d98a8a', '#9fa8e0', '#c9a6e0', '#a9c98a', '#e0c9a6'];
 const FORMATS = {tel: [390, 844], pc: [1280, 800]};
+const AUTRE = {tel: 'pc', pc: 'tel'}, NOM_FORMAT = {tel: 'téléphone', pc: 'ordinateur'};
 
-let P = clone(DEFAUT), base = JSON.stringify(P), cle = '', VOIX = [], onglet = 'jeux', format = 'tel', bougeOn = false, vignette = '';
-const sel = {jeu: '', decor: '', presentation: ''};
+let P = clone(DEFAUT), base = JSON.stringify(P), cle = '', VOIX = [], onglet = 'bienvenue', format = 'tel', mode = 'modifier';
+const sel = {jeu: '', page: '', el: null, image: ''};
+const apercuSrc = {}, vignettes = {};   // photos tout juste ajoutées (avant que le site soit à jour) ; vignettes des dessins
 try{ cle = localStorage.getItem(K_CLE) || localStorage.getItem('valmont-atelier-cle') || ''; sel.jeu = localStorage.getItem(K_COURANT) || ''; }catch(e){}
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
-const nouvelId = pre => pre + Date.now().toString(36) + Math.floor(Math.random()*1e3).toString(36);
-const trouver = (liste, id) => liste.find(x => x.id === id);
-const tableau = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : null;
+const nouvelId = pre => pre + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36);
+const trouver = (liste, id) => (liste || []).find(x => x.id === id);
+const tableau = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && x.id) : null;
+const pageVide = nom => ({id: nouvelId('pg'), nom, fond: FONDS[0], elements: [], mises: {tel: {}, pc: {}}});
+
+/* ---------- le fichier de l'atelier ---------- */
+function normImage(x){
+  return x.type === 'photo' ? {id: x.id, nom: x.nom || 'Photo', type: 'photo', fichier: x.fichier || 'images/' + x.id + '.jpg', sha: x.sha || null}
+                            : {id: x.id, nom: x.nom || 'Dessin', type: 'dessin', base: x.base || 'manoir', reglages: Object.assign({}, REGLAGES_DEPART, x.reglages || {})};
+}
+function normPage(p){
+  const m = p.mises || {};
+  return {id: p.id || nouvelId('pg'), nom: p.nom || 'Tableau', fond: p.fond || FONDS[0], elements: tableau(p.elements) || [],
+          mises: {tel: Object.assign({}, m.tel || {}), pc: Object.assign({}, m.pc || {})}};
+}
 function completer(p){
   const o = clone(DEFAUT);
   if(!p || typeof p !== 'object') return o;
-  if(p.format !== 2) return depuisAncien(p, o);
+  // les anciens ateliers (V8 et avant) contenaient l'essai « L'Héritage Valmont » : on n'en reprend rien
+  if(p.format !== 3) return o;
   o.enregistre = p.enregistre || null; o.idees = typeof p.idees === 'string' ? p.idees : '';
-  o.decors = (tableau(p.decors) || o.decors).map(d => Object.assign({base: 'manoir', nom: 'Décor'}, d, {reglages: Object.assign({}, REGLAGES_DEPART, d.reglages || {})}));
-  o.personnages = tableau(p.personnages) || o.personnages;
-  o.presentations = (tableau(p.presentations) || o.presentations).map(x => Object.assign({nom: 'Présentation', disposition: 'carte'}, x, {montrer: Object.assign({texte: true, personnages: false}, x.montrer || {}), positions: Object.assign({}, x.positions || {})}));
-  o.jeux = (tableau(p.jeux) || o.jeux).map(j => Object.assign({nom: 'Nouveau jeu', titre: '', texte: '', bouton: 'Commencer le jeu', adresse: null, enLigne: null}, j, {personnages: Array.isArray(j.personnages) ? j.personnages.slice() : []}));
+  o.images = (tableau(p.images) || o.images).map(normImage);
+  o.personnages = tableau(p.personnages) || [];
+  o.enigmes = tableau(p.enigmes) || [];
   o.voix = Object.assign({retenues: []}, p.voix || {}); if(!Array.isArray(o.voix.retenues)) o.voix.retenues = [];
+  o.jeux = (tableau(p.jeux) || []).map(j => {
+    const pages = (tableau(j.pages) || []).map(normPage);
+    return {id: j.id, nom: j.nom || 'Jeu', personnages: Array.isArray(j.personnages) ? j.personnages.slice() : [], enigmes: Array.isArray(j.enigmes) ? j.enigmes.slice() : [],
+            adresse: j.adresse || null, enLigne: j.enLigne || null, pages: pages.length ? pages : [pageVide('Accueil')]};
+  });
   return o;
 }
-function depuisAncien(p, o){   // le brouillon de la toute première version de l'atelier (V6-V7), qui ne réglait que le jeu d'essai
-  const a = p.accueil || {}, j = o.jeux[0], d = o.decors[0];
-  Object.assign(d.reglages, p.decor || {}); delete d.reglages.choisi; delete d.reglages.idees;
-  if(p.decor && p.decor.idees) o.idees = p.decor.idees;
-  ['titre', 'texte', 'bouton'].forEach(k => { if(typeof a[k] === 'string') j[k] = a[k]; });
-  if(a.disposition === 'fond' || (a.positions && Object.keys(a.positions).length)){
-    o.presentations.push({id: 'ma-presentation', nom: 'Ma présentation', disposition: a.disposition === 'fond' ? 'fond' : 'carte',
-                          montrer: {texte: !(a.montrer && a.montrer.texte === false), personnages: false}, positions: Object.assign({}, a.positions || {})});
-    j.presentation = 'ma-presentation';
-  }
-  if(tableau(p.personnages) && p.personnages.length){
-    o.personnages = p.personnages.map(x => { const y = Object.assign({}, x); delete y.appelle; return y; });
-    j.personnages = o.personnages.map(x => x.id);
-  }
-  if(p.voix && Array.isArray(p.voix.retenues)) o.voix.retenues = p.voix.retenues.slice();
-  return o;
-}
-const jeuCourant = () => trouver(P.jeux, sel.jeu) || P.jeux[0] || null;
+const jeuCourant = () => trouver(P.jeux, sel.jeu) || null;
+const pageCourante = () => { const j = jeuCourant(); return j ? (trouver(j.pages, sel.page) || j.pages[0]) : null; };
+const elCourant = () => { const p = pageCourante(); return p && sel.el ? trouver(p.elements, sel.el) || null : null; };
 function verifierSelection(){
-  if(!trouver(P.jeux, sel.jeu)) sel.jeu = P.jeux[0] ? P.jeux[0].id : '';
+  if(sel.jeu && !trouver(P.jeux, sel.jeu)) sel.jeu = '';
   const j = jeuCourant();
-  if(!trouver(P.decors, sel.decor)) sel.decor = (j && trouver(P.decors, j.decor) ? j.decor : (P.decors[0] || {}).id) || '';
-  if(!trouver(P.presentations, sel.presentation)) sel.presentation = (j && trouver(P.presentations, j.presentation) ? j.presentation : (P.presentations[0] || {}).id) || '';
+  if(!j){ sel.page = ''; sel.el = null; }
+  else {
+    if(!trouver(j.pages, sel.page)) sel.page = j.pages[0].id;
+    if(sel.el && !trouver(pageCourante().elements, sel.el)) sel.el = null;
+  }
+  if(!trouver(P.images, sel.image)) sel.image = (P.images[0] || {}).id || '';
   try{ localStorage.setItem(K_COURANT, sel.jeu); }catch(e){}
 }
-
-/* ---------- un jeu, tel que le moteur le montre (les choix du jeu, pris dans la bibliothèque) ---------- */
-function resoudre(j, opts){
-  opts = opts || {};
-  j = j || {nom: '', titre: 'Le titre du jeu', texte: "Ici, le texte d'accueil du jeu.", bouton: 'Commencer le jeu', personnages: []};
-  const d = (opts.decor && trouver(P.decors, opts.decor)) || trouver(P.decors, j.decor) || P.decors[0] || {base: 'manoir', reglages: REGLAGES_DEPART};
-  const pr = (opts.presentation && trouver(P.presentations, opts.presentation)) || trouver(P.presentations, j.presentation) || P.presentations[0] || {};
-  return {nom: j.nom, titre: j.titre, texte: j.texte, bouton: j.bouton,
-          decor: {id: d.id, nom: d.nom, base: d.base || 'manoir', reglages: clone(d.reglages || {})},
-          presentation: {id: pr.id, nom: pr.nom, disposition: pr.disposition || 'carte', montrer: clone(pr.montrer || {}), positions: clone(pr.positions || {})},
-          personnages: (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean).map(p => ({id: p.id, nom: p.nom, affiche: p.affiche || '', role: p.role || '', couleur: p.couleur, voix: p.voix}))};
+const genre = e => e.type === 'texte' ? (e.style === 'titre' ? 'titre' : 'texte') : e.type;
+function mise(p, f, id){
+  p.mises[f] = p.mises[f] || {};
+  if(!p.mises[f][id]){ const e = trouver(p.elements, id); p.mises[f][id] = Object.assign({z: 0}, DEF[e ? genre(e) : 'texte'][f]); }
+  return p.mises[f][id];
 }
-const vuApercu = () => resoudre(jeuCourant(), {decor: onglet === 'decors' ? sel.decor : '', presentation: onglet === 'pres' ? sel.presentation : ''});
+const zDe = (p, f, e) => { const m = mise(p, f, e.id); return (m.plein && e.type === 'image' ? 0 : 1000) + (+m.z || 0); };
+const parOrdre = (p, f) => p.elements.slice().sort((a, b) => zDe(p, f, b) - zDe(p, f, a));
+
+/* ---------- un jeu, tel que le moteur le montre ---------- */
+function resoudre(j, enLigne){
+  const imgs = {};
+  j.pages.forEach(p => p.elements.forEach(e => {
+    if(e.type !== 'image') return;
+    const im = trouver(P.images, e.image); if(!im) return;
+    imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + '.jpg' : (apercuSrc[im.id] || im.fichier)}
+                                      : {type: 'dessin', nom: im.nom, base: im.base, reglages: clone(im.reglages)};
+  }));
+  // dans l'aperçu, le moteur est dans moteur/ : les photos de l'atelier sont dans ../atelier/images/
+  if(!enLigne) Object.values(imgs).forEach(im => { if(im.type === 'photo' && !/^data:/.test(im.src)) im.src = '../atelier/' + im.src; });
+  return {nom: j.nom, pages: clone(j.pages), images: imgs,
+          personnages: j.personnages.map(id => trouver(P.personnages, id)).filter(Boolean).map(p => ({id: p.id, nom: p.nom, affiche: p.affiche || '', role: p.role || '', couleur: p.couleur, voix: p.voix})),
+          enigmes: j.enigmes.map(id => trouver(P.enigmes, id)).filter(Boolean).map(e => ({id: e.id, nom: e.nom, question: e.question || '', reponse: e.reponse || '', indice: e.indice || ''}))};
+}
 
 /* ---------- l'état : enregistré ou pas ---------- */
 function etat(texte, cls){ const e = $('etat'); e.className = cls || ''; e.textContent = texte; }
@@ -108,7 +127,7 @@ function montrerEtat(){
   if(sale()){
     $('etat').className = 'sale';
     $('etat').innerHTML = 'Pas encore enregistré · <button type="button" id="annuler">annuler</button>';
-    $('annuler').onclick = () => { P = completer(JSON.parse(base)); oublierBrouillon(); verifierSelection(); toutRendre(); appliquer(); montrerEtat(); };
+    $('annuler').onclick = () => { P = completer(JSON.parse(base)); oublierBrouillon(); toutRendre(); montrerEtat(); };
   } else etat(P.enregistre ? 'Tout est enregistré' : 'Ton atelier de départ', 'ok');
   $('enregistrer').setAttribute('aria-disabled', String(!sale()));
 }
@@ -124,32 +143,32 @@ function changer(direct){
 /* ---------- l'aperçu : le moteur des jeux ---------- */
 const jeu = $('jeu');
 const M = () => { try{ return jeu.contentWindow && jeu.contentWindow.Jeu; }catch(e){ return null; } };
-function appliquer(){ const m = M(); if(m) m.appliquer(vuApercu()); }
+function appliquer(){
+  const m = M(); if(!m) return;
+  const j = jeuCourant();
+  m.appliquer(j ? resoudre(j) : {pages: []});
+  if(j && m.page() !== sel.page) m.montrer(sel.page);
+  m.choisir(mode === 'modifier' ? sel.el : null);
+}
 function brancher(){
   const m = M();
-  if(!m){ setTimeout(brancher, 80); return; }
-  m.appliquer(vuApercu()); m.bouger(bougeOn);
-  m.quandDeplace = pos => { const pr = trouver(P.presentations, sel.presentation); if(pr){ pr.positions = pos; changer(false); } };
-  if(!vignette) setTimeout(prendreVignette, 1200);
+  if(!m || !m.edition){ setTimeout(brancher, 80); return; }
+  m.format(format); m.edition(mode === 'modifier'); cadrer();
+  m.quandChange = (id, patch) => { const p = pageCourante(); if(!p) return; Object.assign(mise(p, format, id), patch); changer(true); rendreFiche(); };
+  m.quandSelection = id => { sel.el = id; if(onglet !== 'page' && onglet !== 'touches') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); if(onglet === 'touches') rendreTouches(); } };
+  m.quandPage = id => { sel.page = id; sel.el = null; rendreCote(); rendrePanneau(); };
+  appliquer();
 }
 jeu.addEventListener('load', brancher);
-function toileDecor(){ try{ return jeu.contentDocument.getElementById('scene'); }catch(e){ return null; } }
-function carre(n){   // un carré du décor (le bas, au milieu : là où est le dessin principal)
-  const c = toileDecor(); if(!c || !c.width) return null;
-  const k = Math.min(c.width, c.height), o = document.createElement('canvas'); o.width = o.height = n;
-  o.getContext('2d').drawImage(c, (c.width - k)/2, c.height - k, k, k, 0, 0, n, n);
-  return o;
-}
-function prendreVignette(){ const o = carre(240); if(!o) return; try{ vignette = o.toDataURL('image/jpeg', .75); rendreVignettes(); }catch(e){} }
 function cadrer(){
   const [w, h] = FORMATS[format], b = $('boite').getBoundingClientRect();
   const k = Math.max(.1, Math.min((b.width - 20)/w, (b.height - 20)/h, 1)), c = $('cadre');
   c.style.width = Math.floor(w*k) + 'px'; c.style.height = Math.floor(h*k) + 'px'; c.classList.toggle('pc', format === 'pc');
   jeu.style.width = w + 'px'; jeu.style.height = h + 'px'; jeu.style.transform = 'scale(' + k + ')';
+  const m = M(); if(m && m.echelle) m.echelle(k);
 }
 if('ResizeObserver' in window) new ResizeObserver(cadrer).observe($('boite')); else addEventListener('resize', cadrer);
 $('agrandir').onclick = () => { const g = $('app').classList.toggle('grand'); $('agrandir').setAttribute('aria-pressed', String(g)); $('agrandir').textContent = g ? 'Réduire' : 'Agrandir'; };
-$('accueilBtn').onclick = () => { const m = M(); if(m) m.accueil(); };
 
 /* ---------- petites briques ---------- */
 function seg(el, opts, lire, ecrire){
@@ -184,6 +203,7 @@ document.addEventListener('click', e => document.querySelectorAll('.liste.ouvert
 document.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
   if(!$('cleVoile').hidden){ fermerCle(); return; }
+  if(!$('menu').hidden){ fermerMenu(); return; }
   document.querySelectorAll('.liste.ouverte').forEach(l => { l._close(); l.querySelector('.liste-btn').focus(); });
 });
 function confirmer(btn, action){   // deux touches pour supprimer
@@ -193,54 +213,249 @@ function confirmer(btn, action){   // deux touches pour supprimer
     clearTimeout(arme); arme = 0; btn.textContent = t0; action();
   };
 }
-const filtreHeure = h => h === 'nuit' ? 'brightness(.45) saturate(.8)' : h === '19h' ? 'brightness(.72)' : h === '17h' ? 'brightness(1.08)' : 'none';
-function fondVignette(d){
-  return (vignette ? `background-image:url(${vignette});` : 'background-image:linear-gradient(#3a3a66,#cf8670 70%,#262234 71%);') + `filter:${filtreHeure(d && d.reglages && d.reglages.heure)}`;
+function pas(el, lire, ecrire, {mini, maxi, saut, unite}){   // −  valeur  +
+  el.classList.add('pas');
+  el.innerHTML = `<button type="button" aria-label="Moins">−</button><output></output><button type="button" aria-label="Plus">+</button>`;
+  const out = el.querySelector('output'), maj = () => { out.textContent = String(Math.round(lire()*10)/10).replace('.', ',') + (unite || ''); };
+  const [moins, plus] = el.querySelectorAll('button');
+  moins.onclick = () => { ecrire(Math.max(mini, Math.round((lire() - saut)*10)/10)); maj(); };
+  plus.onclick = () => { ecrire(Math.min(maxi, Math.round((lire() + saut)*10)/10)); maj(); };
+  maj();
 }
 
-/* ---------- les onglets ---------- */
-const ONGLETS = ['jeux', 'decors', 'persos', 'pres', 'voix'];
+/* ---------- le menu ☰ : les jeux, puis les galeries ---------- */
+function ouvrirMenu(){ rendreMenu(); $('menu').hidden = false; $('menuBtn').setAttribute('aria-expanded', 'true'); setTimeout(() => $('mNouveau').focus(), 30); }
+function fermerMenu(){ $('menu').hidden = true; $('menuBtn').setAttribute('aria-expanded', 'false'); }
+$('menuBtn').onclick = () => $('menu').hidden ? ouvrirMenu() : fermerMenu();
+$('menuFermer').onclick = fermerMenu;
+$('menuFond').onclick = fermerMenu;
+$('mJeux').onclick = () => { const o = $('mJeux').getAttribute('aria-expanded') !== 'true'; $('mJeux').setAttribute('aria-expanded', String(o)); $('mJeuxListe').hidden = !o; };
+const dateCourte = iso => { const d = new Date(iso); if(isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' à ' + d.getHours() + ' h ' + z(d.getMinutes()); };
+const compte = g => g === 'images' ? P.images.length : g === 'persos' ? P.personnages.length : g === 'voix' ? VOIX.filter(v => !v.ecoute).length : P.enigmes.length;
+function rendreMenu(){
+  $('mListe').innerHTML = P.jeux.map(j => `<button type="button" class="menu-item" data-j="${esc(j.id)}" aria-current="${j.id === sel.jeu}"><i aria-hidden="true">•</i>${esc(j.nom || 'Sans nom')}${j.enLigne ? '<small class="en-ligne">en ligne</small>' : ''}</button>`).join('');
+  $('mListe').querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { ouvrirJeu(b.dataset.j); fermerMenu(); }; });
+  $('mGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="menu-item" data-g="${g}" aria-current="${onglet === g}"><i aria-hidden="true">${ic}</i>${nom}<small>${compte(g)}</small></button>`).join('');
+  $('mGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { choisirOnglet(b.dataset.g); fermerMenu(); }; });
+}
+function ouvrirJeu(id){ sel.jeu = id; sel.page = ''; sel.el = null; verifierSelection(); rendreCote(); choisirOnglet('page'); }
+function nouveauJeu(){
+  let n = P.jeux.length + 1; while(P.jeux.some(j => j.nom === 'Jeu ' + n)) n++;
+  const j = {id: nouvelId('j'), nom: 'Jeu ' + n, personnages: [], enigmes: [], adresse: null, enLigne: null, pages: [pageVide('Accueil')]};
+  P.jeux.push(j); changer(false); ouvrirJeu(j.id);
+  etat('« ' + j.nom + ' » est créé : sa page d\'accueil est vierge.', 'ok'); setTimeout(montrerEtat, 3500);
+}
+$('mNouveau').onclick = () => { nouveauJeu(); fermerMenu(); };
+$('bNouveau').onclick = nouveauJeu;
+
+/* ---------- les onglets (la construction du jeu) et les galeries ---------- */
+const ONGLETS = ['page', 'touches', 'jeu'], PANNEAUX = ['bienvenue', 'page', 'touches', 'jeu', 'images', 'persos', 'voix', 'enigmes'];
 function choisirOnglet(o){
+  if(!jeuCourant() && ONGLETS.includes(o)) o = 'bienvenue';
+  if(jeuCourant() && o === 'bienvenue') o = 'page';
   onglet = o;
-  ONGLETS.forEach(x => { $('o-' + x).setAttribute('aria-selected', String(x === o)); $('p-' + x).hidden = x !== o; });
-  if(o !== 'pres' && bougeOn) basculerBouger(false);
+  PANNEAUX.forEach(x => { $('p-' + x).hidden = x !== o; });
+  ONGLETS.forEach(x => $('o-' + x).setAttribute('aria-selected', String(x === o)));
+  $('retourPage').hidden = !(jeuCourant() && !ONGLETS.includes(o));
+  $('app').classList.toggle('sans-jeu', !jeuCourant());
   if(o !== 'voix' && o !== 'persos') arreter();
-  ({jeux: rendreJeux, decors: rendreDecors, persos: rendrePersos, pres: rendrePres, voix: rendreVoix})[o]();   // à jour des changements faits ailleurs
   $('panneau').scrollTop = 0;
-  appliquer();
+  rendrePanneau(); appliquer();
+}
+function rendrePanneau(){
+  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, touches: rendreTouches, jeu: rendreJeu, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes})[onglet]();
 }
 ONGLETS.forEach(x => { $('o-' + x).onclick = () => choisirOnglet(x); });
-$('o-jeux').parentNode.addEventListener('keydown', e => {
+$('o-page').parentNode.addEventListener('keydown', e => {
   if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-  const i = (ONGLETS.indexOf(onglet) + (e.key === 'ArrowRight' ? 1 : ONGLETS.length - 1)) % ONGLETS.length;
+  const i = (Math.max(0, ONGLETS.indexOf(onglet)) + (e.key === 'ArrowRight' ? 1 : ONGLETS.length - 1)) % ONGLETS.length;
   choisirOnglet(ONGLETS[i]); $('o-' + ONGLETS[i]).focus();
 });
+$('retourPageBtn').onclick = () => choisirOnglet('page');
+function rendreBienvenue(){
+  $('bGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="petit" data-g="${g}">${ic} ${nom}</button>`).join('');
+  $('bGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => choisirOnglet(b.dataset.g); });
+}
 
-/* ---------- Jeux en préparation ---------- */
+/* ---------- la barre des pages (accueil, tableau 1, 2…) ---------- */
+function rendreCote(){
+  const j = jeuCourant(); $('app').classList.toggle('sans-jeu', !j); if(!j) return;
+  $('jeuNom').textContent = j.nom || 'Sans nom';
+  $('pages').innerHTML = j.pages.map(p => `<button type="button" data-p="${esc(p.id)}" aria-pressed="${p.id === sel.page}">${esc(p.nom || 'Sans nom')}</button>`).join('');
+  $('pages').querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { sel.page = b.dataset.p; sel.el = null; rendreCote(); if(!ONGLETS.includes(onglet)) choisirOnglet('page'); else { rendrePanneau(); appliquer(); } }; });
+}
+$('jeuNom').onclick = () => choisirOnglet('jeu');
+$('ajouterPage').onclick = () => {
+  const j = jeuCourant(); if(!j) return;
+  let n = j.pages.length; while(j.pages.some(p => p.nom === 'Tableau ' + n)) n++;
+  const p = pageVide('Tableau ' + n); j.pages.push(p); sel.page = p.id; sel.el = null;
+  changer(true); rendreCote(); choisirOnglet('page');
+};
+
+/* ---------- Mise en page ---------- */
+function libelle(e){
+  if(e.type === 'image'){ const im = trouver(P.images, e.image); return im ? 'Image ' + (P.images.indexOf(im) + 1) + ' · ' + im.nom : 'Image (vide)'; }
+  return (e.texte || '').split('\n')[0].slice(0, 42) || TYPES[genre(e)][1];
+}
+function rendreMiseEnPage(){
+  const p = pageCourante(); if(!p) return;
+  $('pgTitre').textContent = p.nom + ' · version ' + NOM_FORMAT[format];
+  rendreCalques(); rendreFiche();
+  const j = jeuCourant(), i = j.pages.indexOf(p);
+  $('pgNom').value = p.nom || '';
+  $('pgFond').innerHTML = FONDS.map(c => `<button type="button" data-c="${c}" aria-label="Fond ${c}" aria-pressed="${c === p.fond}" style="background:${c}"></button>`).join('');
+  $('pgFond').onclick = e => { const b = e.target.closest('[data-c]'); if(!b) return; p.fond = b.dataset.c; $('pgFond').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); changer(true); };
+  $('pgCopier').textContent = 'Reprendre la mise en page de la version ' + NOM_FORMAT[AUTRE[format]];
+  $('pgCopier').hidden = !p.elements.length;
+  $('pgOrdre').hidden = i === 0 || j.pages.length < 3;
+  $('pgAvant').disabled = i <= 1; $('pgApres').disabled = i >= j.pages.length - 1;
+  $('pgSuppr').hidden = i === 0;
+  confirmer($('pgSuppr'), () => {
+    j.pages.splice(j.pages.indexOf(p), 1);
+    j.pages.forEach(q => q.elements.forEach(e => { if(e.fonction && e.fonction.type === 'page' && e.fonction.cible === p.id) e.fonction = {type: 'rien'}; }));
+    sel.page = j.pages[Math.max(0, i - 1)].id; sel.el = null; changer(true); rendreCote(); rendreMiseEnPage();
+  });
+}
+function rendreCalques(){
+  const p = pageCourante(); if(!p) return;
+  const els = parOrdre(p, format);
+  $('calques').innerHTML = els.length ? els.map(e => {
+    const m = mise(p, format, e.id), [ic, nm] = TYPES[genre(e)];
+    return `<div class="calque${m.cache ? ' cache' : ''}" aria-current="${e.id === sel.el}"><button type="button" class="choix" data-el="${esc(e.id)}"><i aria-hidden="true">${ic}</i><span>${esc(libelle(e))}<small>${nm}${m.plein && e.type === 'image' ? ' · en fond' : ''}${m.cache ? ' · pas sur cette version' : ''}</small></span></button><button type="button" class="oeil" data-oeil="${esc(e.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}">${m.cache ? 'Caché' : 'Montré'}</button></div>`;
+  }).join('') : '<p class="aide" style="margin:12px">Aucun élément : ajoute-en avec les boutons ci-dessus.</p>';
+  $('calques').querySelectorAll('[data-el]').forEach(b => { b.onclick = () => { sel.el = b.dataset.el; rendreCalques(); rendreFiche(); appliquer(); }; });
+  $('calques').querySelectorAll('[data-oeil]').forEach(b => { b.onclick = () => { const m = mise(p, format, b.dataset.oeil); m.cache = !m.cache; changer(true); rendreCalques(); rendreFiche(); }; });
+}
+function optionsFonction(j){
+  return [['rien', 'Ne fait rien pour l\'instant'], ['demarrer', 'Démarrer le jeu', 'plein écran, puis la page suivante'], ['suivant', 'Aller à la page suivante'],
+          ['retour', 'Revenir à la page précédente'], ['accueil', 'Revenir à l\'accueil']].concat(j.pages.map(p => ['page:' + p.id, 'Aller à « ' + (p.nom || 'Sans nom') + ' »']));
+}
+const valeurFonction = e => { const f = e.fonction || {}; return f.type === 'page' ? 'page:' + f.cible : (f.type || 'rien'); };
+const ecrireFonction = (e, v) => { e.fonction = v.indexOf('page:') === 0 ? {type: 'page', cible: v.slice(5)} : {type: v}; };
+function ordre(p, e, devant){
+  const m = mise(p, format, e.id), plein = !!(m.plein && e.type === 'image');
+  const autres = p.elements.filter(x => x !== e && !!(mise(p, format, x.id).plein && x.type === 'image') === plein).map(x => +mise(p, format, x.id).z || 0);
+  m.z = autres.length ? (devant ? Math.max(...autres) + 1 : Math.min(...autres) - 1) : 0;
+}
+function rendreFiche(){
+  const p = pageCourante(), e = elCourant(), f = $('elFiche');
+  if(!p || !e){ f.hidden = true; f.innerHTML = ''; return; }
+  f.hidden = false;
+  const m = mise(p, format, e.id), g = genre(e), plein = !!(m.plein && e.type === 'image');
+  let h = `<h3 class="titre-el"><span aria-hidden="true">${TYPES[g][0]}</span>${TYPES[g][1]} choisi(e)</h3>`;
+  if(e.type === 'image') h += `<div class="champ"><span class="lib" id="lfImg">Quelle image (galerie photos)</span><div id="fImage" data-lab="lfImg"></div></div>
+      <div class="oui-non"><span id="lfPlein">En fond, sur tout l'écran</span><div class="seg" id="fPlein" role="group" aria-labelledby="lfPlein"></div></div>`;
+  if(e.type === 'texte') h += `<label class="champ"><span class="lib">Le texte</span><textarea id="fTexte"></textarea></label>
+      <div class="champ"><span class="lib" id="lfStyle">Le style</span><div class="seg" id="fStyle" role="group" aria-labelledby="lfStyle"></div></div>
+      <div class="champ"><span class="lib" id="lfAlign">L'alignement</span><div class="seg" id="fAlign" role="group" aria-labelledby="lfAlign"></div></div>`;
+  if(e.type === 'touche') h += `<label class="champ"><span class="lib">Son nom (écrit sur la touche)</span><input type="text" id="fTexte" autocomplete="off"></label>
+      <div class="champ"><span class="lib" id="lfFct">Sa fonction</span><div id="fFonction" data-lab="lfFct"></div></div>
+      <div class="champ"><span class="lib" id="lfStyle">Le style</span><div class="seg" id="fStyle" role="group" aria-labelledby="lfStyle"></div></div>`;
+  if(e.type !== 'image') h += `<div class="champ"><span class="lib">La taille du texte</span><div id="fTaille"></div></div>`;
+  if(!plein) h += `<div class="grille2"><div class="champ"><span class="lib">La largeur</span><div id="fL"></div></div><div class="champ"><span class="lib">La hauteur</span><div id="fH"></div></div></div>`;
+  h += `<div class="rangee"><button type="button" class="petit" id="fDevant">Mettre devant</button><button type="button" class="petit" id="fDerriere">Mettre derrière</button></div>
+      <div class="oui-non"><span id="lfTel">Sur le téléphone</span><div class="seg" id="fTel" role="group" aria-labelledby="lfTel"></div></div>
+      <div class="oui-non"><span id="lfPc">Sur l'ordinateur</span><div class="seg" id="fPc" role="group" aria-labelledby="lfPc"></div></div>
+      <div class="rangee"><button type="button" class="petit" id="fCopier">Reprendre sa place de la version ${NOM_FORMAT[AUTRE[format]]}</button><button type="button" class="petit danger" id="fSuppr">Supprimer cet élément</button></div>`;
+  f.innerHTML = h;
+  const maj = () => { changer(true); rendreCalques(); };
+  if(e.type === 'image'){
+    liste($('fImage'), P.images.map((im, i) => [im.id, 'Image ' + (i + 1) + ' · ' + im.nom, im.type === 'photo' ? 'photo' : 'dessin animé']), e.image, v => { e.image = v; maj(); });
+    seg($('fPlein'), [[true, 'Oui'], [false, 'Non']], () => !!m.plein, v => { m.plein = v; maj(); rendreFiche(); });
+  }
+  if(e.type !== 'image'){
+    $('fTexte').value = e.texte || '';
+    $('fTexte').oninput = () => { e.texte = $('fTexte').value; changer(); rendreCalques(); };
+    pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
+  }
+  if(e.type === 'texte'){
+    seg($('fStyle'), [['titre', 'Titre'], ['normal', 'Texte']], () => e.style === 'titre' ? 'titre' : 'normal', v => { e.style = v; maj(); });
+    seg($('fAlign'), [['left', 'À gauche'], ['center', 'Au centre'], ['right', 'À droite']], () => m.align || 'left', v => { m.align = v; changer(true); });
+  }
+  if(e.type === 'touche'){
+    liste($('fFonction'), optionsFonction(jeuCourant()), valeurFonction(e), v => { ecrireFonction(e, v); changer(false); });
+    seg($('fStyle'), [['plein', 'Pleine'], ['contour', 'Contour']], () => e.style === 'contour' ? 'contour' : 'plein', v => { e.style = v; changer(true); });
+  }
+  if(!plein){
+    pas($('fL'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 3, maxi: 100, saut: 2, unite: ' %'});
+    pas($('fH'), () => +m.h, v => { m.h = v; changer(true); }, {mini: 2, maxi: 100, saut: 1, unite: ' %'});
+  }
+  $('fDevant').onclick = () => { ordre(p, e, true); maj(); };
+  $('fDerriere').onclick = () => { ordre(p, e, false); maj(); };
+  seg($('fTel'), [[true, 'Montré'], [false, 'Caché']], () => !mise(p, 'tel', e.id).cache, v => { mise(p, 'tel', e.id).cache = !v; maj(); });
+  seg($('fPc'), [[true, 'Montré'], [false, 'Caché']], () => !mise(p, 'pc', e.id).cache, v => { mise(p, 'pc', e.id).cache = !v; maj(); });
+  $('fCopier').onclick = () => { const a = mise(p, AUTRE[format], e.id); Object.assign(m, clone(a)); maj(); rendreFiche(); };
+  confirmer($('fSuppr'), () => {
+    p.elements.splice(p.elements.indexOf(e), 1); delete p.mises.tel[e.id]; delete p.mises.pc[e.id];
+    sel.el = null; changer(true); rendreCalques(); rendreFiche(); if(onglet === 'touches') rendreTouches();
+  });
+}
+function ajouter(g, image){
+  const p = pageCourante(); if(!p) return null;
+  const e = {id: nouvelId('e')};
+  if(g === 'image'){ e.type = 'image'; e.image = image || (trouver(P.images, sel.image) ? sel.image : (P.images[0] || {}).id || ''); }
+  else if(g === 'titre'){ e.type = 'texte'; e.style = 'titre'; e.texte = 'Un titre'; }
+  else if(g === 'texte'){ e.type = 'texte'; e.style = 'normal'; e.texte = 'Un texte.'; }
+  else { e.type = 'touche'; e.texte = 'Touche ' + (p.elements.filter(x => x.type === 'touche').length + 1); e.fonction = {type: 'rien'}; }
+  const deja = p.elements.filter(x => genre(x) === g).length;
+  p.elements.push(e);
+  ['tel', 'pc'].forEach(f => {
+    const zs = p.elements.filter(x => x !== e && !(mise(p, f, x.id).plein && x.type === 'image')).map(x => +mise(p, f, x.id).z || 0);
+    const m = Object.assign({}, DEF[g][f], {z: zs.length ? Math.max(...zs) + 1 : 0});
+    m.y = Math.min(90, m.y + deja*(g === 'touche' ? 8 : 5));
+    p.mises[f][e.id] = m;
+  });
+  sel.el = e.id; changer(true);
+  return e;
+}
+$('ajouts').onclick = ev => { const b = ev.target.closest('[data-ajout]'); if(!b) return; ajouter(b.dataset.ajout); rendreMiseEnPage(); };
+$('pgNom').oninput = () => { const p = pageCourante(); if(!p) return; p.nom = $('pgNom').value; changer(false); rendreCote(); $('pgTitre').textContent = p.nom + ' · version ' + NOM_FORMAT[format]; };
+$('pgCopier').onclick = () => { const p = pageCourante(); if(!p) return; p.mises[format] = clone(p.mises[AUTRE[format]] || {}); changer(true); rendreMiseEnPage(); };
+function deplacerPage(d){
+  const j = jeuCourant(), p = pageCourante(), i = j.pages.indexOf(p), k = i + d;
+  if(i < 1 || k < 1 || k >= j.pages.length) return;
+  j.pages.splice(i, 1); j.pages.splice(k, 0, p); changer(true); rendreCote(); rendreMiseEnPage();
+}
+$('pgAvant').onclick = () => deplacerPage(-1);
+$('pgApres').onclick = () => deplacerPage(1);
+
+/* ---------- Touches ---------- */
+function rendreTouches(){
+  const p = pageCourante(); if(!p) return;
+  $('tTitre').textContent = 'Les touches de « ' + (p.nom || 'Sans nom') + ' »';
+  const ts = p.elements.filter(e => e.type === 'touche'), box = $('touches');
+  box.innerHTML = ts.length ? '' : '<p class="aide">Pas encore de touche sur cette page.</p>';
+  ts.forEach((e, i) => {
+    const c = document.createElement('div'); c.className = 'touche-carte';
+    if(e.id === sel.el) c.style.borderColor = 'var(--acc)';
+    c.innerHTML = `<label class="champ"><span class="lib">Son nom</span><input type="text" class="nom" autocomplete="off"></label>
+      <div class="champ"><span class="lib" id="ltf-${i}">Sa fonction</span><div class="lv" data-lab="ltf-${i}"></div></div>
+      <div class="rangee"><button type="button" class="petit voir">La voir dans l'aperçu</button></div>`;
+    box.appendChild(c);
+    const n = c.querySelector('.nom'); n.value = e.texte || '';
+    n.oninput = () => { e.texte = n.value; changer(); };
+    liste(c.querySelector('.lv'), optionsFonction(jeuCourant()), valeurFonction(e), v => { ecrireFonction(e, v); changer(false); });
+    c.querySelector('.voir').onclick = () => { sel.el = e.id; if(mode !== 'modifier') choisirMode('modifier'); appliquer(); rendreTouches(); };
+  });
+}
+$('ajouterTouche').onclick = () => { ajouter('touche'); rendreTouches(); };
+
+/* ---------- Le jeu ---------- */
 const adresseDe = j => j.adresse ? SITE + 'jeux/' + j.adresse + '/' : '';
-function dateCourte(iso){ const d = new Date(iso); if(isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' à ' + d.getHours() + ' h ' + z(d.getMinutes()); }
-function rendreJeux(){
-  $('jeux').innerHTML = P.jeux.map(j => `<button type="button" class="carte-jeu" data-j="${esc(j.id)}" aria-pressed="${j.id === sel.jeu}"><b>${esc(j.nom || 'Sans nom')}</b>${j.enLigne ? `<small class="en-ligne">En ligne depuis le ${esc(dateCourte(j.enLigne))}</small>` : '<small>En préparation</small>'}</button>`).join('')
-    + '<button type="button" class="carte-jeu nouveau" id="nouveauJeu"><b>＋</b>Préparer un nouveau jeu</button>';
-  $('jeux').querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { sel.jeu = b.dataset.j; verifierSelection(); rendreJeux(); appliquer(); }; });
-  $('nouveauJeu').onclick = () => {
-    const j = {id: nouvelId('j'), nom: 'Nouveau jeu', titre: 'Nouveau jeu', texte: '', bouton: 'Commencer le jeu',
-               decor: (P.decors[0] || {}).id || '', presentation: (P.presentations[0] || {}).id || '', personnages: [], adresse: null, enLigne: null};
-    P.jeux.push(j); sel.jeu = j.id; verifierSelection(); rendreJeux(); changer(true);
-    $('jNom').focus(); $('jNom').select();
+function bascules(el, liste_, choisis, vide){
+  el.innerHTML = liste_.length ? liste_.map(x => `<button type="button" data-x="${esc(x.id)}" aria-pressed="${choisis.includes(x.id)}">${esc(x.nom || 'Sans nom')}</button>`).join('') : `<span class="aide">${vide}</span>`;
+  el.onclick = e => {
+    const b = e.target.closest('[data-x]'); if(!b) return;
+    const i = choisis.indexOf(b.dataset.x); if(i < 0) choisis.push(b.dataset.x); else choisis.splice(i, 1);
+    b.setAttribute('aria-pressed', String(i < 0)); changer(false);
   };
-  const j = jeuCourant();
-  $('jeuFiche').hidden = !j; if(!j) return;
-  $('jNom').value = j.nom || ''; $('jTitre').value = j.titre || ''; $('jTexte').value = j.texte || ''; $('jBouton').value = j.bouton || '';
-  $('jDecor').innerHTML = P.decors.map(d => `<button type="button" class="carte-decor" data-d="${esc(d.id)}" aria-pressed="${d.id === j.decor}" style="${fondVignette(d)}"><span>${esc(d.nom)}</span></button>`).join('');
-  $('jDecor').querySelectorAll('[data-d]').forEach(b => { b.onclick = () => { j.decor = b.dataset.d; $('jDecor').querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); changer(true); }; });
-  seg($('jPres'), P.presentations.map(p => [p.id, p.nom]), () => j.presentation, v => { j.presentation = v; changer(true); });
-  $('jPersos').innerHTML = P.personnages.length ? P.personnages.map(p => `<button type="button" data-p="${esc(p.id)}" aria-pressed="${j.personnages.includes(p.id)}">${esc(p.nom || 'Sans nom')}</button>`).join('') : '<span class="aide">La bibliothèque n\'a pas encore de personnage (onglet Personnages).</span>';
-  $('jPersos').onclick = e => {
-    const b = e.target.closest('[data-p]'); if(!b) return;
-    const i = j.personnages.indexOf(b.dataset.p); if(i < 0) j.personnages.push(b.dataset.p); else j.personnages.splice(i, 1);
-    b.setAttribute('aria-pressed', String(i < 0)); changer(true);
-  };
+}
+function rendreJeu(){
+  const j = jeuCourant(); if(!j) return;
+  $('jNom').value = j.nom || '';
+  $('jPages').textContent = j.pages.length + (j.pages.length > 1 ? ' pages : ' : ' page : ') + j.pages.map(p => p.nom).join(', ') + '.';
+  bascules($('jPersos'), P.personnages, j.personnages, 'La galerie des personnages est vide pour l\'instant (menu ☰).');
+  bascules($('jEnigmes'), P.enigmes, j.enigmes, 'La galerie des énigmes est vide pour l\'instant (menu ☰).');
   const a = adresseDe(j);
   $('jEnLigne').innerHTML = j.enLigne
     ? `En ligne depuis le ${esc(dateCourte(j.enLigne))}. Son lien, à donner aux joueurs :<a class="lien" id="lienJeu" href="${esc(a)}" target="_blank" rel="noopener">${esc(a)}</a><button type="button" class="petit" id="copierLien">Copier le lien</button><br>Après un changement, touche encore le bouton pour mettre le jeu à jour.`
@@ -253,48 +468,84 @@ function rendreJeux(){
   };
   $('finaliser').textContent = j.enLigne ? 'Mettre à jour le jeu en ligne' : 'Mettre ce jeu en ligne';
   confirmer($('jSuppr'), () => {
-    P.jeux.splice(P.jeux.indexOf(j), 1); verifierSelection(); rendreJeux(); changer(true);
+    P.jeux.splice(P.jeux.indexOf(j), 1); sel.jeu = ''; verifierSelection(); changer(true); rendreCote(); choisirOnglet('bienvenue');
     if(j.enLigne) etat('Retiré de l\'atelier. Sa page en ligne reste : demande à Claude de l\'effacer si tu veux.', 'sale');
   });
 }
-[['jNom', 'nom'], ['jTitre', 'titre'], ['jTexte', 'texte'], ['jBouton', 'bouton']].forEach(([id, k]) => {
-  $(id).oninput = () => { const j = jeuCourant(); if(!j) return; j[k] = $(id).value; if(k === 'nom'){ const c = $('jeux').querySelector(`[data-j="${CSS.escape(j.id)}"] b`); if(c) c.textContent = j.nom || 'Sans nom'; } changer(); };
-});
+$('jNom').oninput = () => { const j = jeuCourant(); if(!j) return; j.nom = $('jNom').value; changer(false); $('jeuNom').textContent = j.nom || 'Sans nom'; };
 
-/* ---------- Bibliothèque : décors ---------- */
-function rendreVignettes(){ document.querySelectorAll('.carte-decor[data-d]').forEach(b => { const d = trouver(P.decors, b.dataset.d); b.setAttribute('style', fondVignette(d)); }); }
-function rendreDecors(){
-  $('decors').innerHTML = P.decors.map(d => `<button type="button" class="carte-decor" data-d="${esc(d.id)}" aria-pressed="${d.id === sel.decor}" style="${fondVignette(d)}"><span>${esc(d.nom)}</span></button>`).join('')
-    + '<button type="button" class="carte-decor nouveau" id="nouveauDecor"><span style="position:static;background:none;padding:0;font-weight:500"><b>＋</b>Une autre version</span></button>';
-  $('decors').querySelectorAll('[data-d]').forEach(b => { b.onclick = () => { sel.decor = b.dataset.d; rendreDecors(); appliquer(); }; });
-  $('nouveauDecor').onclick = () => {
-    const src = trouver(P.decors, sel.decor) || P.decors[0] || {base: 'manoir', reglages: REGLAGES_DEPART};
-    const d = {id: nouvelId('d'), nom: (src.nom || 'Décor') + ' (autre version)', base: src.base || 'manoir', reglages: clone(src.reglages || REGLAGES_DEPART)};
-    P.decors.push(d); sel.decor = d.id; rendreDecors(); changer(true); $('dNom').focus(); $('dNom').select();
+/* ---------- Galerie photos ---------- */
+const filtreHeure = h => h === 'nuit' ? 'brightness(.45) saturate(.8)' : h === '19h' ? 'brightness(.72)' : h === '17h' ? 'brightness(1.08)' : 'none';
+function vignetteDessin(im){
+  const k = JSON.stringify(im.reglages);
+  if(vignettes[k]) return vignettes[k];
+  if(!window.Manoir || !window.Manoir.creer) return '';
+  const c = document.createElement('canvas'); c.style.cssText = 'width:320px;height:220px;display:block'; $('cachette').appendChild(c);
+  const m = window.Manoir.creer(c, im.reglages);
+  try{ vignettes[k] = c.toDataURL('image/jpeg', .72); }catch(e){ vignettes[k] = ''; }
+  if(m) m.arreter(); c.remove();
+  return vignettes[k];
+}
+const srcImage = im => im.type === 'photo' ? (apercuSrc[im.id] || im.fichier) : vignetteDessin(im);
+const usages = im => { const r = []; P.jeux.forEach(j => j.pages.forEach(p => { if(p.elements.some(e => e.type === 'image' && e.image === im.id)) r.push(j.nom + ' › ' + p.nom); })); return r; };
+function rendreImages(){
+  $('images').innerHTML = P.images.map((im, i) => `<button type="button" class="carte-image" data-i="${esc(im.id)}" aria-pressed="${im.id === sel.image}" style="background-image:url('${esc(srcImage(im))}')"><span class="num">Image ${i + 1}</span><span class="nom">${esc(im.nom)}</span></button>`).join('')
+    + '<button type="button" class="carte-image nouveau" id="nouvellePhoto"><span><b>＋</b>Une photo</span></button>'
+    + '<button type="button" class="carte-image nouveau" id="nouveauDessin"><span><b>＋</b>Une version du manoir</span></button>';
+  $('images').querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { sel.image = b.dataset.i; rendreImages(); }; });
+  $('nouvellePhoto').onclick = () => { if(!cle){ ouvrirCle('Pour ajouter une photo, il faut d\'abord ta clé GitHub (une fois sur cet appareil) : la photo est envoyée sur ton site.'); return; } $('fichierPhoto').click(); };
+  $('nouveauDessin').onclick = () => {
+    const src = trouver(P.images, sel.image), r = src && src.type === 'dessin' ? src.reglages : REGLAGES_DEPART;
+    const im = {id: nouvelId('i'), nom: 'Le manoir (autre version)', type: 'dessin', base: 'manoir', reglages: clone(r)};
+    P.images.push(im); sel.image = im.id; changer(true); rendreImages(); $('iNom').focus(); $('iNom').select();
   };
-  const d = trouver(P.decors, sel.decor);
-  $('decorFiche').hidden = !d; if(!d) return;
-  $('dNom').value = d.nom || '';
-  $('dBase').textContent = 'Le dessin : ' + (BASES[d.base] || d.base) + '.';
-  const r = $('reglagesDecor'); r.innerHTML = '';
-  REGLAGES.forEach(([k, lib, opts]) => {
+  const im = trouver(P.images, sel.image);
+  $('imageFiche').hidden = !im; if(!im) return;
+  $('iNom').value = im.nom || '';
+  $('iBase').textContent = im.type === 'photo' ? 'Une photo.' : 'Un dessin animé : le manoir, dessiné par Claude. Ses réglages :';
+  const r = $('reglagesImage'); r.innerHTML = '';
+  if(im.type === 'dessin') REGLAGES.forEach(([k, lib, opts]) => {
     const bloc = document.createElement('div'); bloc.className = 'champ';
     bloc.innerHTML = `<span class="lib" id="lib-${k}">${esc(lib)}</span><div class="seg" role="group" aria-labelledby="lib-${k}"></div>`;
     r.appendChild(bloc);
-    seg(bloc.lastChild, opts, () => d.reglages[k], v => { d.reglages[k] = v; if(k === 'heure') rendreVignettes(); changer(true); });
+    seg(bloc.lastChild, opts, () => im.reglages[k], v => { im.reglages[k] = v; changer(true); const b = $('images').querySelector(`[data-i="${CSS.escape(im.id)}"]`); if(b) b.style.backgroundImage = `url('${srcImage(im)}')`; });
   });
-  const qui = P.jeux.filter(j => j.decor === d.id).map(j => j.nom);
-  $('dUtilise').textContent = qui.length ? 'Choisi par : ' + qui.join(', ') + '.' : 'Aucun jeu ne l\'a choisi pour l\'instant.';
-  confirmer($('dSuppr'), () => {
-    if(qui.length){ etat('Ce décor est choisi par ' + qui.join(', ') + ' : donne-leur d\'abord un autre décor.', 'err'); return; }
-    if(P.decors.length < 2){ etat('Il faut garder au moins un décor.', 'err'); return; }
-    P.decors.splice(P.decors.indexOf(d), 1); sel.decor = ''; verifierSelection(); rendreDecors(); changer(true);
+  const p = pageCourante();
+  $('iPoser').hidden = !p;
+  if(p){ $('iPoser').textContent = 'Mettre cette image sur « ' + p.nom + ' »'; $('iPoser').onclick = () => { ajouter('image', im.id); choisirOnglet('page'); }; }
+  const u = usages(im);
+  $('iUtilise').textContent = u.length ? 'Utilisée dans : ' + u.join(' ; ') + '.' : 'Pas encore utilisée.';
+  confirmer($('iSuppr'), () => {
+    if(u.length){ etat('Cette image sert dans ' + u.join(' ; ') + ' : retire-la d\'abord de ces pages.', 'err'); return; }
+    P.images.splice(P.images.indexOf(im), 1); sel.image = ''; verifierSelection(); changer(false); rendreImages();
   });
 }
-$('dNom').oninput = () => { const d = trouver(P.decors, sel.decor); if(!d) return; d.nom = $('dNom').value; const c = $('decors').querySelector(`[data-d="${CSS.escape(d.id)}"] span`); if(c) c.textContent = d.nom; changer(false); };
+$('iNom').oninput = () => { const im = trouver(P.images, sel.image); if(!im) return; im.nom = $('iNom').value; const c = $('images').querySelector(`[data-i="${CSS.escape(im.id)}"] .nom`); if(c) c.textContent = im.nom; changer(); };
 $('idees').oninput = () => { P.idees = $('idees').value; changer(false); };
+async function reduirePhoto(f){   // au plus 1600 px de côté, en JPEG : assez beau, et léger pour le téléphone
+  const url = URL.createObjectURL(f), img = new Image();
+  try{ await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = url; }); }
+  finally{ setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  const k = Math.min(1, 1600/Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth*k)); c.height = Math.max(1, Math.round(img.naturalHeight*k));
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .85);
+}
+$('fichierPhoto').onchange = async ev => {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+  if(!f || enCours) return;
+  enCours = true; etat('Envoi de la photo sur ton site…');
+  try{
+    const data = await reduirePhoto(f), id = nouvelId('i'), fichier = 'images/' + id + '.jpg';
+    const arbre = await envoyer([{chemin: 'atelier/' + fichier, b64: data.split(',')[1]}], 'Atelier : une photo ajoutée le ' + quand(new Date()));
+    apercuSrc[id] = data;
+    P.images.push({id, nom: (f.name || 'Photo').replace(/\.[^.]+$/, '').slice(0, 40) || 'Photo', type: 'photo', fichier, sha: arbre[0].sha});
+    sel.image = id; changer(true); rendreImages(); montrerEtat(); etat('Photo ajoutée ✓ Pense à enregistrer.', 'ok');
+  }catch(r){ etat(r && typeof r.status === 'number' ? await raison(r) : 'Cette photo ne s\'ouvre pas ici (format inconnu ?).', 'err'); }
+  finally{ enCours = false; }
+};
 
-/* ---------- Bibliothèque : personnages ---------- */
+/* ---------- Galerie des personnages ---------- */
 const initiale = n => (String(n || '?').replace(/^(l'|l’|le |la |les )/i, '').trim().charAt(0) || '?').toUpperCase();
 function optionsVoix(){
   const g = {jeu: 'voix de synthèse libre', femme: 'femme, Mistral', homme: 'homme, Mistral (accent)', luc: 'à enregistrer'};
@@ -313,72 +564,58 @@ function rendrePersos(){
       <label class="champ"><span class="lib">Le nom qui s'affiche quand il appelle</span><input type="text" class="affiche" value="${esc(p.affiche || '')}" placeholder="Numéro masqué" autocomplete="off"></label>
       <div class="champ"><span class="lib" id="lv-${i}">Sa voix</span><div class="voix-choix"><div class="lv" data-lab="lv-${i}"></div><button type="button" class="petit ecoute">▶ Écouter</button></div></div>
       <div class="champ"><span class="lib">Sa couleur</span><div class="couleurs">${COULEURS.map(k => `<button type="button" data-k="${k}" aria-label="Couleur ${k}" aria-pressed="${k === p.couleur}" style="background:${k}"></button>`).join('')}</div></div>
-      <p class="aide">${dans.length ? 'Choisi par : ' + esc(dans.join(', ')) : 'Aucun jeu ne l\'a choisi pour l\'instant (onglet Jeux).'}</p>`;
+      <p class="aide">${dans.length ? 'Dans : ' + esc(dans.join(', ')) : 'Dans aucun jeu pour l\'instant (onglet Le jeu).'}</p>`;
     box.appendChild(c);
-    c.querySelector('.nom').oninput = e => { p.nom = e.target.value; c.querySelector('.pastille').textContent = initiale(p.nom); changer(); };
+    c.querySelector('.nom').oninput = e => { p.nom = e.target.value; c.querySelector('.pastille').textContent = initiale(p.nom); changer(false); };
     c.querySelector('.affiche').oninput = e => { p.affiche = e.target.value; changer(false); };
-    c.querySelector('.role').oninput = e => { p.role = e.target.value; changer(); };
+    c.querySelector('.role').oninput = e => { p.role = e.target.value; changer(false); };
     const ec = c.querySelector('.ecoute');
     const majEcoute = () => { const v = VOIX.find(x => x.id === p.voix); ec.disabled = !(v && v.fichier); ec.style.opacity = ec.disabled ? .4 : 1; };
-    liste(c.querySelector('.lv'), optionsVoix(), p.voix || 'siwis', v => { p.voix = v; changer(false); rendreVoix(); majEcoute(); });
+    liste(c.querySelector('.lv'), optionsVoix(), p.voix || 'siwis', v => { p.voix = v; changer(false); majEcoute(); });
     majEcoute();
     ec.onclick = () => jouer(p.voix, ec);
-    c.querySelector('.couleurs').onclick = e => { const b = e.target.closest('[data-k]'); if(!b) return; p.couleur = b.dataset.k; c.querySelectorAll('.couleurs button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); c.querySelector('.pastille').style.background = p.couleur; changer(true); };
+    c.querySelector('.couleurs').onclick = e => { const b = e.target.closest('[data-k]'); if(!b) return; p.couleur = b.dataset.k; c.querySelectorAll('.couleurs button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); c.querySelector('.pastille').style.background = p.couleur; changer(false); };
     confirmer(c.querySelector('.suppr'), () => {
       P.personnages.splice(P.personnages.indexOf(p), 1);
       P.jeux.forEach(j => { j.personnages = j.personnages.filter(x => x !== p.id); });
-      rendrePersos(); rendreJeux(); rendreVoix(); changer(true);
+      rendrePersos(); changer(false);
     });
   });
   if(!P.personnages.length) box.innerHTML = '<p class="aide">Aucun personnage pour l\'instant.</p>';
 }
 $('ajouterPerso').onclick = () => {
   const p = {id: nouvelId('p'), nom: 'Nouveau personnage', affiche: '', role: '', voix: 'siwis', couleur: COULEURS[P.personnages.length % COULEURS.length]};
-  P.personnages.push(p); rendrePersos(); rendreJeux(); changer(true);
+  P.personnages.push(p); rendrePersos(); changer(false);
   const champs = $('persos').querySelectorAll('.nom'), dernier = champs[champs.length - 1];
   if(dernier){ dernier.focus(); dernier.select(); dernier.scrollIntoView({block: 'center', behavior: RM ? 'auto' : 'smooth'}); }
 };
 
-/* ---------- Bibliothèque : présentations ---------- */
-function basculerBouger(on){
-  bougeOn = on;
-  $('bouger').setAttribute('aria-pressed', String(on));
-  $('bouger').textContent = on ? '✓ Fini de déplacer' : '✥ Déplacer les éléments';
-  $('conseil').hidden = !on;
-  const m = M(); if(m){ m.accueil(); m.bouger(on); }
-}
-$('bouger').onclick = () => basculerBouger(!bougeOn);
-$('replacer').onclick = () => { const pr = trouver(P.presentations, sel.presentation); if(pr){ pr.positions = {}; changer(true); } };
-function rendrePres(){
-  $('presListe').innerHTML = P.presentations.map(p => `<button type="button" data-pr="${esc(p.id)}" aria-pressed="${p.id === sel.presentation}">${esc(p.nom || 'Sans nom')}</button>`).join('') + '<button type="button" id="nouvellePres">＋ Nouvelle</button>';
-  $('presListe').querySelectorAll('[data-pr]').forEach(b => { b.onclick = () => { sel.presentation = b.dataset.pr; rendrePres(); appliquer(); }; });
-  $('nouvellePres').onclick = () => {
-    const src = trouver(P.presentations, sel.presentation) || {disposition: 'carte', montrer: {texte: true, personnages: false}, positions: {}};
-    const pr = {id: nouvelId('pr'), nom: 'Nouvelle présentation', disposition: src.disposition, montrer: clone(src.montrer), positions: clone(src.positions)};
-    P.presentations.push(pr); sel.presentation = pr.id; rendrePres(); changer(true); $('prNom').focus(); $('prNom').select();
-  };
-  const pr = trouver(P.presentations, sel.presentation);
-  $('presFiche').hidden = !pr; if(!pr) return;
-  $('prNom').value = pr.nom || '';
-  seg($('disposition'), [['carte', 'Image en haut'], ['fond', 'Image en fond (plein écran)']], () => pr.disposition, v => { pr.disposition = v; changer(true); });
-  const m = $('montrer'); m.innerHTML = '';
-  MONTRER.forEach(([k, lib]) => {
-    const l = document.createElement('div'); l.className = 'oui-non';
-    l.innerHTML = `<span id="m-${k}">${esc(lib)}</span><div class="seg" role="group" aria-labelledby="m-${k}"></div>`;
-    m.appendChild(l);
-    seg(l.lastChild, [[true, 'Oui'], [false, 'Non']], () => k === 'personnages' ? pr.montrer[k] === true : pr.montrer[k] !== false, v => { pr.montrer[k] = v; changer(true); });
+/* ---------- Galerie des énigmes ---------- */
+function rendreEnigmes(){
+  const box = $('enigmes'); box.innerHTML = '';
+  P.enigmes.forEach(q => {
+    const c = document.createElement('div'); c.className = 'enigme';
+    const dans = P.jeux.filter(j => j.enigmes.includes(q.id)).map(j => j.nom);
+    c.innerHTML = `<label class="champ"><span class="lib">Son nom</span><input type="text" class="nom" autocomplete="off"></label>
+      <label class="champ"><span class="lib">L'énigme (ce que lit le joueur)</span><textarea class="question"></textarea></label>
+      <label class="champ"><span class="lib">La réponse</span><input type="text" class="reponse" autocomplete="off"></label>
+      <label class="champ"><span class="lib">Un indice, si le joueur bloque</span><textarea class="indice"></textarea></label>
+      <p class="aide">${dans.length ? 'Dans : ' + esc(dans.join(', ')) : 'Dans aucun jeu pour l\'instant (onglet Le jeu).'}</p>
+      <div class="rangee"><button type="button" class="petit danger suppr">Supprimer cette énigme</button></div>`;
+    box.appendChild(c);
+    ['nom', 'question', 'reponse', 'indice'].forEach(k => { const x = c.querySelector('.' + k); x.value = q[k] || ''; x.oninput = () => { q[k] = x.value; changer(false); }; });
+    confirmer(c.querySelector('.suppr'), () => { P.enigmes.splice(P.enigmes.indexOf(q), 1); P.jeux.forEach(j => { j.enigmes = j.enigmes.filter(x => x !== q.id); }); rendreEnigmes(); changer(false); });
   });
-  const qui = P.jeux.filter(j => j.presentation === pr.id).map(j => j.nom);
-  $('prUtilise').textContent = qui.length ? 'Choisie par : ' + qui.join(', ') + '.' : 'Aucun jeu ne l\'a choisie pour l\'instant.';
-  confirmer($('prSuppr'), () => {
-    if(qui.length){ etat('Cette présentation est choisie par ' + qui.join(', ') + ' : donne-leur d\'abord une autre présentation.', 'err'); return; }
-    if(P.presentations.length < 2){ etat('Il faut garder au moins une présentation.', 'err'); return; }
-    P.presentations.splice(P.presentations.indexOf(pr), 1); sel.presentation = ''; verifierSelection(); rendrePres(); changer(true);
-  });
+  if(!P.enigmes.length) box.innerHTML = '<p class="aide">Aucune énigme pour l\'instant.</p>';
 }
-$('prNom').oninput = () => { const pr = trouver(P.presentations, sel.presentation); if(!pr) return; pr.nom = $('prNom').value; const b = $('presListe').querySelector(`[data-pr="${CSS.escape(pr.id)}"]`); if(b) b.textContent = pr.nom || 'Sans nom'; changer(false); };
+$('ajouterEnigme').onclick = () => {
+  const q = {id: nouvelId('q'), nom: 'Énigme ' + (P.enigmes.length + 1), question: '', reponse: '', indice: ''};
+  P.enigmes.push(q); rendreEnigmes(); changer(false);
+  const champs = $('enigmes').querySelectorAll('.nom'), dernier = champs[champs.length - 1];
+  if(dernier){ dernier.focus(); dernier.select(); dernier.scrollIntoView({block: 'center', behavior: RM ? 'auto' : 'smooth'}); }
+};
 
-/* ---------- Bibliothèque : voix ---------- */
+/* ---------- Galerie des voix ---------- */
 const lecteur = new Audio(); let boutonJoue = null;
 function arreter(){ try{ lecteur.pause(); }catch(e){} if(boutonJoue){ boutonJoue.classList.remove('joue'); boutonJoue.innerHTML = boutonJoue._txt; boutonJoue = null; } }
 function jouer(id, b){
@@ -413,7 +650,7 @@ function rendreVoix(){
   }; });
 }
 
-function toutRendre(){ verifierSelection(); $('idees').value = P.idees || ''; rendreJeux(); rendreDecors(); rendrePersos(); rendrePres(); rendreVoix(); }
+function toutRendre(){ verifierSelection(); $('idees').value = P.idees || ''; rendreCote(); rendreMenu(); choisirOnglet(onglet); }
 
 /* ---------- GitHub : lire, et envoyer plusieurs fichiers en une fois ---------- */
 const versB64 = t => { const u = new TextEncoder().encode(t); let s = ''; for(let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
@@ -427,19 +664,20 @@ async function api(methode, chemin, corps){
   if(!r.ok) throw r;
   return r.status === 204 ? null : r.json();
 }
-async function envoyer(fichiers, message){   // un seul envoi (un seul « commit ») pour tous les fichiers
+async function envoyer(fichiers, message){   // un seul envoi (un seul « commit ») pour tous les fichiers ; rend la liste des fichiers envoyés
   for(let essai = 0; ; essai++){
     try{
       const ref = await api('GET', '/git/ref/heads/main'), parent = ref.object.sha;
       const c = await api('GET', '/git/commits/' + parent), arbre = [];
       for(const f of fichiers){
+        if(f.sha){ arbre.push({path: f.chemin, mode: '100644', type: 'blob', sha: f.sha}); continue; }   // un fichier déjà sur GitHub (une photo) : rien à renvoyer
         const b = await api('POST', '/git/blobs', {content: f.b64 || versB64(f.texte), encoding: 'base64'});
         arbre.push({path: f.chemin, mode: '100644', type: 'blob', sha: b.sha});
       }
       const t = await api('POST', '/git/trees', {base_tree: c.tree.sha, tree: arbre});
       const n = await api('POST', '/git/commits', {message, tree: t.sha, parents: [parent], author: MOI, committer: MOI});
       await api('PATCH', '/git/refs/heads/main', {sha: n.sha});
-      return;
+      return arbre;
     }catch(r){
       if(essai < 1 && r && (r.status === 409 || r.status === 422)) continue;   // quelqu'un a envoyé entre-temps : on recommence une fois
       throw r;
@@ -482,23 +720,34 @@ function adresseLibre(j){
   return a;
 }
 const versHtml = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function iconeLettre(t, nom){   // si l'accueil n'a pas d'image : l'initiale du jeu
+  const c = document.createElement('canvas'); c.width = c.height = t; const g = c.getContext('2d');
+  g.fillStyle = '#12201d'; g.fillRect(0, 0, t, t); g.fillStyle = '#7cc4b0'; g.font = '700 ' + Math.round(t*.55) + 'px Georgia,serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initiale(nom), t/2, t*.54);
+  return c;
+}
 async function finaliser(){
   if(enCours) return;
   if(!cle){ ouvrirCle('Pour mettre un jeu en ligne, il faut d\'abord ta clé GitHub (une fois sur cet appareil).'); return; }
   const j = jeuCourant(); if(!j) return;
   if(!(j.nom || '').trim()){ etat('Donne d\'abord un nom au jeu.', 'err'); $('jNom').focus(); return; }
+  const photos = [];
+  for(const p of j.pages) for(const e of p.elements){ const im = e.type === 'image' && trouver(P.images, e.image); if(im && im.type === 'photo' && !photos.includes(im)) photos.push(im); }
+  const sansSha = photos.find(im => !im.sha);
+  if(sansSha){ etat('La photo « ' + sansSha.nom + ' » n\'est pas sur le site : remets-la dans la galerie.', 'err'); return; }
   enCours = true; etat('Mise en ligne de « ' + j.nom + ' »…');
+  const m = M();
   try{
-    if(onglet !== 'jeux') choisirOnglet('jeux');
-    appliquer(); await new Promise(r => setTimeout(r, 400));
-    const i192 = carre(192), i512 = carre(512);
+    m.edition(false); m.montrer(j.pages[0].id); await new Promise(r => setTimeout(r, 500));
+    const i192 = m.vignette(192) || iconeLettre(192, j.nom), i512 = m.vignette(512) || iconeLettre(512, j.nom);
+    m.montrer(sel.page); m.edition(mode === 'modifier');
     const r = await fetch('../moteur/index.html', {cache: 'no-store'}); if(!r.ok) throw new Error('moteur');
     const adr = j.adresse || adresseLibre(j), dossier = 'jeux/' + adr + '/', d = new Date();
     const court = (j.nom.length > 14 ? j.nom.replace(/^(l'|l’|le |la |les )/i, '').split(/\s+/).slice(-1)[0] : j.nom).slice(0, 14);
     let html = await r.text();
     html = html.replace(/<title>[^<]*<\/title>/, '<title>' + versHtml(j.nom) + '</title>')
                .replace('<!--MANIFESTE-->', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" type="image/png" href="icone-192.png">\n<link rel="apple-touch-icon" href="icone-192.png">\n<meta name="apple-mobile-web-app-title" content="' + versHtml(court) + '">');
-    const projet = Object.assign({format: 1, enLigne: d.toISOString()}, resoudre(j));
+    const projet = Object.assign({format: 3, enLigne: d.toISOString()}, resoudre(j, true));
     const manifeste = {name: j.nom, short_name: court, description: 'Un jeu interactif.', id: '/' + dossier, start_url: '/' + dossier, scope: '/' + dossier,
                        display: 'standalone', background_color: '#0b1513', theme_color: '#0b1513', lang: 'fr',
                        icons: [{src: 'icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any'}, {src: 'icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'any'}, {src: 'icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'}]};
@@ -507,13 +756,15 @@ async function finaliser(){
       {chemin: dossier + 'index.html', texte: html},
       {chemin: dossier + 'projet.json', texte: JSON.stringify(projet, null, 2) + '\n'},
       {chemin: dossier + 'manifest.webmanifest', texte: JSON.stringify(manifeste, null, 2) + '\n'},
+      {chemin: dossier + 'icone-192.png', b64: i192.toDataURL('image/png').split(',')[1]},
+      {chemin: dossier + 'icone-512.png', b64: i512.toDataURL('image/png').split(',')[1]},
       {chemin: FICHIER, texte: JSON.stringify(nouveau, null, 2) + '\n'}
-    ];
-    if(i192 && i512) fichiers.push({chemin: dossier + 'icone-192.png', b64: i192.toDataURL('image/png').split(',')[1]}, {chemin: dossier + 'icone-512.png', b64: i512.toDataURL('image/png').split(',')[1]});
+    ].concat(photos.map(im => ({chemin: dossier + 'images/' + im.id + '.jpg', sha: im.sha})));
     await envoyer(fichiers, (j.enLigne ? 'Atelier : le jeu « ' + j.nom + ' » mis à jour' : 'Atelier : le jeu « ' + j.nom + ' » mis en ligne') + ' le ' + quand(d));
-    P = nouveau; base = JSON.stringify(P); oublierBrouillon(); rendreJeux(); montrerEtat();
+    P = nouveau; base = JSON.stringify(P); oublierBrouillon(); montrerEtat(); rendreMenu();
+    if(onglet === 'jeu') rendreJeu();
     etat('« ' + j.nom + ' » est en ligne ✓ (son lien marche dans 1 à 2 minutes)', 'ok');
-  }catch(r){ etat(r instanceof Error ? 'Le moteur des jeux ne se charge pas : le réseau est-il là ?' : await raison(r), 'err'); }
+  }catch(r){ m.edition(mode === 'modifier'); etat(r instanceof Error ? 'Le moteur des jeux ne se charge pas : le réseau est-il là ?' : await raison(r), 'err'); }
   finally{ enCours = false; }
 }
 $('finaliser').onclick = finaliser;
@@ -582,20 +833,34 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent) && !installe())
   proposer('Pour l’avoir sur ton écran d’accueil : touche le bouton Partager de Safari, puis « Sur l’écran d’accueil ».', false);
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('../sw.js').catch(() => {});
 
+/* ---------- l'aperçu : la version, et modifier ou essayer ---------- */
+function choisirMode(v){
+  mode = v; if(v !== 'modifier') sel.el = null;
+  seg($('mode'), [['modifier', '✥ Modifier'], ['essayer', '▶ Essayer']], () => mode, choisirMode);
+  const m = M(); if(m && m.edition){ m.edition(mode === 'modifier'); appliquer(); }
+  if(onglet === 'page'){ rendreCalques(); rendreFiche(); }
+}
+seg($('format'), [['tel', 'Téléphone'], ['pc', 'Ordinateur']], () => format, v => {
+  format = v; cadrer(); const m = M(); if(m && m.format) m.format(format); appliquer();
+  if(ONGLETS.includes(onglet)) rendrePanneau();
+});
+choisirMode('modifier');
+
 /* ---------- au démarrage ---------- */
 async function charger(){
   let p = null;
   if(cle){ try{ const r = await fetch('https://api.github.com/repos/' + DEPOT + '/contents/' + FICHIER + '?ref=main', {cache: 'no-store', headers: {'Authorization': 'Bearer ' + cle, 'Accept': 'application/vnd.github+json'}}); if(r.ok) p = JSON.parse(depuisB64((await r.json()).content)); }catch(e){} }
   if(!p){ try{ const r = await fetch('atelier.json', {cache: 'no-store'}); if(r.ok) p = await r.json(); }catch(e){} }
   p = completer(p); base = JSON.stringify(p); P = p;
-  let b = null; try{ b = localStorage.getItem(K_BROUILLON) || localStorage.getItem('valmont-atelier-brouillon'); localStorage.removeItem('valmont-atelier-brouillon'); }catch(e){}
+  let b = null; try{ b = localStorage.getItem(K_BROUILLON); localStorage.removeItem('valmont-atelier-brouillon'); }catch(e){}
   if(b){ try{ const q = completer(JSON.parse(b)); if(JSON.stringify(q) !== base){ P = q; $('brouillon').hidden = false; try{ localStorage.setItem(K_BROUILLON, JSON.stringify(P)); }catch(e){} } }catch(e){} }
   try{ const r = await fetch('voix/voix.json', {cache: 'no-cache'}); if(r.ok) VOIX = await r.json(); }catch(e){}
   if(!VOIX.length) VOIX = [{id: 'siwis', nom: 'Siwis', groupe: 'jeu', fichier: null}];
-  toutRendre(); montrerEtat(); appliquer();
+  if(!sel.jeu && P.jeux.length) sel.jeu = P.jeux[0].id;
+  verifierSelection(); onglet = jeuCourant() ? 'page' : 'bienvenue';
+  toutRendre(); montrerEtat();
 }
 $('garderBrouillon').onclick = () => { $('brouillon').hidden = true; };
-$('jeterBrouillon').onclick = () => { P = completer(JSON.parse(base)); oublierBrouillon(); toutRendre(); appliquer(); montrerEtat(); };
-seg($('format'), [['tel', 'Téléphone'], ['pc', 'Ordinateur']], () => format, v => { format = v; cadrer(); });
+$('jeterBrouillon').onclick = () => { P = completer(JSON.parse(base)); oublierBrouillon(); toutRendre(); montrerEtat(); };
 majCleBtn(); cadrer(); brancher(); charger();
 })();

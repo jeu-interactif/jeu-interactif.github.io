@@ -4,18 +4,20 @@
    arbres qui bougent au vent, hiboux qui traversent le ciel, et un hibou perché sur la tour qui s'envole de temps en temps.
    Coordonnées : 640 × 440 (le format 16/11 de l'image), mises à l'échelle de l'écran. Rien ne bouge si l'appareil demande moins d'animations.
    Réglable depuis l'atelier (V6) : Manoir.regler({heure, penombre, nuages, brume, hiboux, perche}), voir projet.json.
+   Depuis la V9 : plusieurs manoirs à la fois (une image par toile) : const m = Manoir.creer(toile, reglages) ; m.regler(…) ; m.arreter().
    En « fond » (image plein écran), le cadre suit la forme de l'écran : sur un téléphone en hauteur, le ciel monte au-dessus du manoir. */
 (function(){
   'use strict';
-  const cv = document.getElementById('manoir') || document.querySelector('canvas[data-decor="manoir"]');   // le jeu Valmont, ou un jeu fait avec l'atelier
-  if(!cv || !cv.getContext) return;
+  function creer(cv, reglages){
+  if(!cv || !cv.getContext) return null;
   const cx = cv.getContext('2d');
+  let fini = false;
   const W = 640, H = 440, SOL = 362, CYCLE = 150, TOUR = {x: 470, y: 98};
   const CALME = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TAU = Math.PI*2;
   let S = 1, L = null, ARBRES = [], dernier = 0;
   let VX = 0, VY = 0, VW = W, VH = H;   // la partie visible du décor (tout, sauf en plein écran)
-  const R = Object.assign({heure: '18h', penombre: 'va-et-vient', nuages: 'quelques', brume: 'legere', hiboux: 'quelques', perche: true}, window.MANOIR_REGLAGES || {});
+  const R = Object.assign({heure: '18h', penombre: 'va-et-vient', nuages: 'quelques', brume: 'legere', hiboux: 'quelques', perche: true}, reglages || {});
   // l'heure : la pénombre va de p0 à p1 (0 = le couchant, 1 = la pénombre), et « nuit » assombrit le ciel en plus
   const HEURES = {'17h': [0, .3, 0], '18h': [0, 1, 0], '19h': [.55, 1, .3], 'nuit': [1, 1, 1]};
   const debut = performance.now();
@@ -363,22 +365,31 @@
     dessiner(performance.now());
   }
   function boucle(now){
+    if(fini) return;
     requestAnimationFrame(boucle);
     if(!L || document.hidden || !cv.getClientRects().length) return;   // seulement quand l'accueil est à l'écran
     if(now - dernier < 33) return;                          // environ 30 images par seconde : assez, et ça ménage la batterie
     dessiner(now);
   }
-  // les réglages de l'atelier (projet.json) : appliqués tout de suite
-  window.Manoir = {
+  // les réglages de l'atelier : appliqués tout de suite
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(taille) : null;
+  if(ro) ro.observe(cv); else addEventListener('resize', taille);
+  taille();
+  if(!CALME) requestAnimationFrame(boucle);
+  return {
+    toile: cv,
     regler(o){
       const avant = R.nuages;
       for(const c in R) if(o && o[c] !== undefined) R[c] = o[c];
       if(L && R.nuages !== avant) faireNuages();
       if(L) dessiner(performance.now());
     },
-    reglages: () => Object.assign({}, R)
+    reglages: () => Object.assign({}, R),
+    arreter(){ fini = true; if(ro) ro.disconnect(); else removeEventListener('resize', taille); }
   };
-  if('ResizeObserver' in window) new ResizeObserver(taille).observe(cv); else addEventListener('resize', taille);
-  taille();
-  if(!CALME) requestAnimationFrame(boucle);
+  }
+  // le jeu de démonstration (racine du site) : une seule toile, id="manoir"
+  window.Manoir = {creer};
+  const seul = creer(document.getElementById('manoir'), window.MANOIR_REGLAGES);
+  if(seul){ window.Manoir.regler = seul.regler; window.Manoir.reglages = seul.reglages; }
 })();

@@ -16,8 +16,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V8) : l'outil qui prépare les jeux interactifs. Des bibliothèques (décors, personnages, présentations, voix)
-   et des jeux qui les assemblent ; « Mettre ce jeu en ligne » crée le jeu à sa propre adresse (jeux/<nom>/).
+/* L'atelier de Luc (V9) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+   chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
+   « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
    Pensé d'abord pour le téléphone (aperçu en haut, réglages en dessous) ; sur ordinateur, l'aperçu à gauche. Jamais de liste native. */
 :root{color-scheme:dark;--bg:#0b1513;--bg2:#12201d;--bg3:#182a26;--ink:#ece4d6;--soft:#a9b3ad;--line:#24372f;--acc:#7cc4b0;--warn:#e8b15a;--no:#e5786d}
@@ -30,28 +31,38 @@ button{cursor:pointer}
 a{color:var(--acc)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 
-.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"tete" "apercu" "onglets" "panneau"}
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"tete" "apercu" "cote" "onglets" "panneau"}
 .tete{grid-area:tete;display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line);background:var(--bg)}
 .marque{margin-right:auto;line-height:1.15}
 .marque b{font:700 23px "Cormorant Garamond",Georgia,serif;letter-spacing:.01em}
 .marque b small{font:500 11px Inter,system-ui,sans-serif;color:var(--soft);margin-left:6px;vertical-align:middle}
-@media (max-width:430px){.marque .large{display:none}}
+.marque{min-width:0;flex:1 1 auto}
+.tete>button{flex:none}
+@media (max-width:430px){.marque .large{display:none}.tete{gap:6px;padding-left:10px;padding-right:10px}.tete .principal{padding-left:12px;padding-right:12px}}
 #etat{display:block;font-size:12.5px;color:var(--soft)}
 #etat.sale{color:var(--warn)}
 #etat.ok{color:var(--acc)}
 #etat.err{color:var(--no)}
 #etat button{border:0;background:none;color:var(--acc);text-decoration:underline;padding:0;font-size:12.5px}
 
-.apercu{grid-area:apercu;height:44vh;height:44dvh;display:flex;flex-direction:column;background:#050b0a;border-bottom:1px solid var(--line)}
-.app.grand .apercu{height:76vh;height:76dvh}
+.apercu{grid-area:apercu;height:42vh;height:42dvh;display:flex;flex-direction:column;background:#050b0a;border-bottom:1px solid var(--line)}
+.app.grand .apercu{height:72vh;height:72dvh}
 .boite{flex:1;position:relative;display:grid;place-items:center;overflow:hidden;min-height:0}
 .cadre{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 0 0 5px #1d2826,0 12px 32px rgba(0,0,0,.6);background:var(--bg)}
 .cadre.pc{border-radius:8px}
 .cadre iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:var(--bg)}
-.conseil{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(124,196,176,.95);color:#06201a;font-size:13px;font-weight:600;padding:5px 12px;border-radius:16px;pointer-events:none;white-space:nowrap;z-index:2}
 .barre{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;padding:5px 6px 7px}
 .barre .seg{gap:4px}
 .barre .seg button,.barre .petit{min-height:32px;padding:0 10px;border-radius:16px;font-size:13px}
+
+/* la barre des pages : à côté de l'aperçu sur ordinateur, en bande sous l'aperçu sur téléphone */
+.cote{grid-area:cote;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
+.cote h3{display:none;margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.cote .pages{display:flex;gap:6px}
+.cote button{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg2);white-space:nowrap;font-size:14px}
+.cote button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:600}
+.cote .ajout{border-style:dashed;color:var(--acc);background:transparent}
+.cote .jeu-nom{display:none}
 
 .onglets{grid-area:onglets;display:flex;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg);scrollbar-width:none}
 .onglets button{flex:1 0 auto;min-height:46px;border:0;background:none;color:var(--soft);border-bottom:2px solid transparent;padding:0 12px;font-weight:500}
@@ -61,9 +72,15 @@ a{color:var(--acc)}
 .panneau > section{max-width:560px}
 
 @media (min-width:900px){
-  .app{grid-template-columns:minmax(0,1fr) 480px;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"tete tete" "apercu onglets" "apercu panneau"}
+  .app{grid-template-columns:180px minmax(0,1fr) 470px;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"tete tete tete" "cote apercu onglets" "cote apercu panneau"}
   .apercu,.app.grand .apercu{height:auto;border-bottom:0;border-right:1px solid var(--line)}
+  .cote{flex-direction:column;align-items:stretch;overflow-x:hidden;overflow-y:auto;border-bottom:0;border-right:1px solid var(--line);padding:14px 10px;gap:8px}
+  .cote h3{display:block;margin:6px 4px 0}
+  .cote .pages{flex-direction:column}
+  .cote button{width:100%;text-align:left;border-radius:10px;white-space:normal;padding:8px 12px;line-height:1.25}
+  .cote .jeu-nom{display:block;font-weight:600}
   #agrandir{display:none}
+  .app.sans-jeu{grid-template-columns:0 minmax(0,1fr) 470px}
 }
 
 h2{font:700 25px/1.15 "Cormorant Garamond",Georgia,serif;margin:26px 0 6px}
@@ -157,37 +174,95 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
 .lien{display:block;word-break:break-all;font-weight:600;margin:4px 0}
 #pleinBtn{font-size:17px;padding:0 10px}
 :fullscreen #pleinBtn,:-webkit-full-screen #pleinBtn{background:var(--bg3)}
+.carte-image{position:relative;aspect-ratio:16/11;border-radius:12px;border:2px solid var(--line);background:#08100f center/cover no-repeat;overflow:hidden;padding:0;text-align:left}
+.carte-image[aria-pressed="true"]{border-color:var(--acc)}
+.carte-image .num{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.7);border-radius:8px;padding:1px 8px;font-size:12px;font-weight:600}
+.carte-image span.nom{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:13px;font-weight:600}
+.carte-image.nouveau{border-style:dashed;color:var(--soft);display:grid;place-items:center;text-align:center;padding:10px;font-size:14px}
+.carte-image.nouveau b{display:block;font-size:26px;font-weight:400;color:var(--acc)}
+.calques{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.calque{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.calque:last-child{border-bottom:0}
+.calque .choix{flex:1;display:flex;align-items:center;gap:10px;min-height:46px;border:0;background:none;text-align:left;padding:6px 12px}
+.calque .choix i{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-style:normal;background:var(--bg3);color:var(--acc);font-size:14px}
+.calque .choix small{display:block;color:var(--soft);font-size:12px}
+.calque[aria-current="true"]{background:#1b3530}
+.calque.cache .choix{opacity:.45}
+.calque .oeil{flex:none;min-height:36px;margin-right:6px;padding:0 10px;border-radius:18px;border:1px solid var(--line);background:transparent;font-size:12.5px;color:var(--soft)}
+.pas{display:inline-flex;align-items:center;gap:6px}
+.pas button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);font-size:20px;line-height:1;padding:0}
+.pas output{min-width:52px;text-align:center;font-weight:600}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.ajouts{display:flex;flex-wrap:wrap;gap:6px}
+.ajouts button{min-height:40px;padding:0 14px;border-radius:20px;border:1px dashed var(--acc);background:transparent;color:var(--acc);font-weight:600}
+.touche-carte{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:6px 14px;margin:10px 0}
+h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap:8px}
+.fonds{display:flex;gap:8px;flex-wrap:wrap}
+.fonds button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0}
+.fonds button[aria-pressed="true"]{border-color:#fff}
+
+/* le menu ☰ : les jeux, puis les galeries (le stock de l'atelier) */
+#menuBtn{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;padding:0}
+#menuBtn span,#menuBtn span::before,#menuBtn span::after{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink);position:relative;content:""}
+#menuBtn span::before{position:absolute;top:-6px}
+#menuBtn span::after{position:absolute;top:6px}
+.marque{margin-left:4px}
+.menu{position:fixed;inset:0;z-index:15}
+.menu-fond{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.menu-boite{position:absolute;left:0;top:0;bottom:0;width:min(320px,86vw);background:var(--bg);border-right:1px solid var(--line);overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px;box-shadow:8px 0 30px rgba(0,0,0,.5)}
+.menu-tete{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.menu-tete b{font:700 23px "Cormorant Garamond",Georgia,serif}
+.menu h3{margin:16px 6px 4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.menu-item{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;border:0;border-radius:10px;background:none;text-align:left;padding:8px 12px;font-size:15px}
+.menu-item:hover,.menu-item:focus-visible{background:var(--bg2)}
+.menu-item[aria-current="true"]{background:#1b3530;font-weight:600}
+.menu-item i{flex:none;width:26px;text-align:center;font-style:normal;color:var(--acc)}
+.menu-item small{margin-left:auto;color:var(--soft);font-size:12.5px}
+.menu-item .fl{margin-left:auto;color:var(--soft);transition:transform .15s ease}
+.menu-item[aria-expanded="false"] .fl{transform:rotate(-90deg)}
+.menu-sous{padding-left:14px;display:flex;flex-direction:column;gap:2px}
+.menu-sous .nouveau{color:var(--acc);font-weight:600}
+.menu-sous small.en-ligne{color:var(--acc)}
+.app.sans-jeu .cote,.app.sans-jeu .onglets{display:none!important}
+.retour-page{margin:0 0 6px}
+.enigme{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:8px 14px;margin:12px 0}
+#cachette{position:fixed;left:-10000px;top:0;width:320px;height:220px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.liste-fl{transition:none}}
 </style>
 </head>
 <body>
-<div class="app" id="app">
+<div class="app sans-jeu" id="app">
   <header class="tete">
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span>V8</small></b><span id="etat" role="status">Chargement…</span></div>
+    <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span>V9</small></b><span id="etat" role="status">Chargement…</span></div>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
     <button class="petit" id="cleBtn">Clé</button>
     <button class="principal" id="enregistrer">Enregistrer</button>
   </header>
 
-  <section class="apercu" aria-label="Aperçu du jeu">
+  <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="conseil" id="conseil" hidden>Fais glisser les éléments</div>
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu du jeu" src="../moteur/?atelier"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier"></iframe></div>
     </div>
     <div class="barre">
-      <div class="seg" id="format" role="group" aria-label="Taille de l'aperçu"></div>
-      <button class="petit" id="accueilBtn" title="Revenir à l'accueil du jeu dans l'aperçu">Accueil</button>
+      <div class="seg" id="format" role="group" aria-label="La version"></div>
+      <div class="seg" id="mode" role="group" aria-label="Modifier ou essayer"></div>
       <button class="petit" id="agrandir" aria-pressed="false">Agrandir</button>
     </div>
   </section>
 
-  <nav class="onglets" role="tablist" aria-label="Ce que tu prépares">
-    <button role="tab" id="o-jeux" aria-controls="p-jeux" aria-selected="true">Jeux</button>
-    <span class="sep" aria-hidden="true"></span>
-    <button role="tab" id="o-decors" aria-controls="p-decors" aria-selected="false">Décors</button>
-    <button role="tab" id="o-persos" aria-controls="p-persos" aria-selected="false">Personnages</button>
-    <button role="tab" id="o-pres" aria-controls="p-pres" aria-selected="false">Présentations</button>
-    <button role="tab" id="o-voix" aria-controls="p-voix" aria-selected="false">Voix</button>
+  <nav class="cote" id="cote" aria-label="Les pages du jeu">
+    <h3>Le jeu</h3>
+    <button type="button" class="jeu-nom" id="jeuNom" title="Le nom du jeu, ses personnages, le mettre en ligne"></button>
+    <h3>Les pages</h3>
+    <div class="pages" id="pages"></div>
+    <button type="button" class="ajout" id="ajouterPage">＋ Un tableau</button>
+  </nav>
+
+  <nav class="onglets" role="tablist" aria-label="La construction du jeu">
+    <button role="tab" id="o-page" aria-controls="p-page" aria-selected="true">Mise en page</button>
+    <button role="tab" id="o-touches" aria-controls="p-touches" aria-selected="false">Touches</button>
+    <button role="tab" id="o-jeu" aria-controls="p-jeu" aria-selected="false">Le jeu</button>
   </nav>
 
   <main class="panneau" id="panneau">
@@ -201,72 +276,110 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
       <button class="petit" id="garderBrouillon">Les garder</button>
       <button class="petit" id="jeterBrouillon">Revenir à la version du site</button>
     </div>
+    <div class="rangee retour-page" id="retourPage" hidden><button class="petit" id="retourPageBtn">← Revenir à la construction du jeu</button></div>
 
-    <section id="p-jeux" role="tabpanel" aria-labelledby="o-jeux">
-      <h2>Tes jeux en préparation</h2>
-      <p class="aide">Pour chaque jeu, ses choix à lui, pris dans la bibliothèque de l'atelier (les onglets Décors, Personnages, Présentations, Voix). Quand il est prêt, « Mettre ce jeu en ligne » crée le jeu fini, à son propre lien.</p>
-      <div class="cartes" id="jeux"></div>
-      <div class="fiche" id="jeuFiche">
-        <label class="champ"><span class="lib">Le nom du jeu</span><input type="text" id="jNom" autocomplete="off"></label>
-        <label class="champ"><span class="lib">Le titre sur l'accueil</span><input type="text" id="jTitre" autocomplete="off"></label>
-        <label class="champ"><span class="lib">Le texte d'accueil</span><textarea id="jTexte"></textarea></label>
-        <label class="champ"><span class="lib">Le bouton pour commencer</span><input type="text" id="jBouton" autocomplete="off"></label>
-        <div class="champ"><span class="lib" id="libJDecor">Son décor</span><div class="cartes petites" id="jDecor" role="group" aria-labelledby="libJDecor"></div></div>
-        <div class="champ"><span class="lib" id="libJPres">Sa présentation</span><div class="seg" id="jPres" role="group" aria-labelledby="libJPres"></div></div>
-        <div class="champ"><span class="lib" id="libJPersos">Ses personnages</span><div class="seg" id="jPersos" role="group" aria-labelledby="libJPersos"></div></div>
-        <h2>Le mettre en ligne</h2>
-        <div id="jEnLigne" class="aide"></div>
-        <button class="gros" id="finaliser">Mettre ce jeu en ligne</button>
-        <div class="rangee"><button class="petit danger" id="jSuppr">Retirer ce jeu de l'atelier</button></div>
-      </div>
+    <section id="p-bienvenue" role="region" aria-labelledby="bTitre" hidden>
+      <h2 id="bTitre">Bienvenue dans ton atelier</h2>
+      <p class="aide">L'atelier prépare tous tes jeux. Crée un jeu : il commence par une page d'accueil vierge, où tu poses les images, les textes et les touches pris dans les galeries. Puis ajoute des tableaux (tableau 1, tableau 2…).</p>
+      <button class="gros" id="bNouveau">＋ Nouveau jeu</button>
+      <h2>Les galeries</h2>
+      <p class="aide">Le stock de l'atelier, pour tous les jeux : elles sont aussi dans le menu ☰ en haut à gauche.</p>
+      <div class="rangee" id="bGaleries"></div>
     </section>
 
-    <section id="p-decors" role="tabpanel" aria-labelledby="o-decors" hidden>
-      <h2>Tous les décors</h2>
-      <p class="aide">La bibliothèque de l'atelier : les fonds pour tous les jeux. Chaque jeu choisit le sien (onglet Jeux). Pour l'instant un seul dessin, le manoir, en autant de versions que tu veux : la nuit, sous la brume…</p>
-      <div class="cartes" id="decors"></div>
-      <div class="fiche" id="decorFiche">
-        <label class="champ"><span class="lib">Le nom de ce décor</span><input type="text" id="dNom" autocomplete="off"></label>
-        <p class="aide" id="dBase"></p>
-        <div id="reglagesDecor"></div>
-        <p class="aide" id="dUtilise"></p>
-        <div class="rangee"><button class="petit danger" id="dSuppr">Supprimer ce décor</button></div>
+    <section id="p-page" role="tabpanel" aria-labelledby="o-page" hidden>
+      <h2 id="pgTitre"></h2>
+      <p class="aide">Chaque version (téléphone, ordinateur) a sa propre mise en page. Dans l'aperçu : touche un élément pour le choisir, fais-le glisser pour le déplacer, tire le rond blanc pour l'agrandir ou le rétrécir.</p>
+      <div class="ajouts" id="ajouts">
+        <button type="button" data-ajout="image">＋ Image</button>
+        <button type="button" data-ajout="titre">＋ Titre</button>
+        <button type="button" data-ajout="texte">＋ Texte</button>
+        <button type="button" data-ajout="touche">＋ Touche</button>
+      </div>
+      <h3 class="titre-el">Les éléments, du devant vers le fond</h3>
+      <div class="calques" id="calques"></div>
+      <div class="fiche" id="elFiche"></div>
+      <h2>La page</h2>
+      <label class="champ"><span class="lib">Son nom</span><input type="text" id="pgNom" autocomplete="off"></label>
+      <div class="champ"><span class="lib" id="libFond">La couleur du fond</span><div class="fonds" id="pgFond" role="group" aria-labelledby="libFond"></div></div>
+      <div class="rangee"><button class="petit" id="pgCopier"></button></div>
+      <div class="rangee" id="pgOrdre"><button class="petit" id="pgAvant">◀ Plus tôt dans le jeu</button><button class="petit" id="pgApres">Plus tard dans le jeu ▶</button></div>
+      <div class="rangee"><button class="petit danger" id="pgSuppr">Supprimer cette page</button></div>
+    </section>
+
+    <section id="p-touches" role="tabpanel" aria-labelledby="o-touches" hidden>
+      <h2 id="tTitre"></h2>
+      <p class="aide">Chaque touche a un nom (ce qui est écrit dessus) et une fonction (ce qu'elle fait quand on la touche). Pour les essayer : « Essayer » sous l'aperçu.</p>
+      <div id="touches"></div>
+      <button class="gros" id="ajouterTouche">＋ Une touche sur cette page</button>
+    </section>
+
+    <section id="p-jeu" role="tabpanel" aria-labelledby="o-jeu" hidden>
+      <h2>Le jeu</h2>
+      <label class="champ"><span class="lib">Son nom</span><input type="text" id="jNom" autocomplete="off"></label>
+      <p class="aide" id="jPages"></p>
+      <div class="champ"><span class="lib" id="libJPersos">Ses personnages (galerie des personnages)</span><div class="seg" id="jPersos" role="group" aria-labelledby="libJPersos"></div></div>
+      <div class="champ"><span class="lib" id="libJEnigmes">Ses énigmes (galerie des énigmes)</span><div class="seg" id="jEnigmes" role="group" aria-labelledby="libJEnigmes"></div></div>
+      <h2>Le mettre en ligne</h2>
+      <div id="jEnLigne" class="aide"></div>
+      <button class="gros" id="finaliser">Mettre ce jeu en ligne</button>
+      <div class="rangee"><button class="petit danger" id="jSuppr">Retirer ce jeu de l'atelier</button></div>
+    </section>
+
+    <section id="p-images" role="region" aria-labelledby="iTitre" hidden>
+      <h2 id="iTitre">Galerie photos</h2>
+      <p class="aide">Le stock de l'atelier : les images pour tous les jeux et toutes les pages (image 1, image 2…). Une même image peut servir partout, en plusieurs tailles. Les photos sont visibles par tous sur ton site, comme le reste du site.</p>
+      <div class="cartes" id="images"></div>
+      <input type="file" id="fichierPhoto" accept="image/*" hidden>
+      <div class="fiche" id="imageFiche">
+        <label class="champ"><span class="lib">Le nom de cette image</span><input type="text" id="iNom" autocomplete="off"></label>
+        <p class="aide" id="iBase"></p>
+        <div id="reglagesImage"></div>
+        <button class="gros" id="iPoser"></button>
+        <p class="aide" id="iUtilise"></p>
+        <div class="rangee"><button class="petit danger" id="iSuppr">Supprimer cette image</button></div>
       </div>
       <h2>Un tout nouveau dessin</h2>
-      <p class="aide">Un autre lieu (la forêt sous l'orage, le salon à la bougie, une gare sous la neige…) : décris-le ici, Claude le dessinera et il s'ajoutera à tes décors.</p>
+      <p class="aide">Un autre lieu (la forêt sous l'orage, le salon à la bougie, une gare sous la neige…) : décris-le ici, Claude le dessinera et il s'ajoutera à la galerie.</p>
       <textarea id="idees" placeholder="Décris le lieu, l'heure, l'ambiance, ce qui bouge…"></textarea>
     </section>
 
-    <section id="p-persos" role="tabpanel" aria-labelledby="o-persos" hidden>
-      <h2>Tous les personnages</h2>
-      <p class="aide">La bibliothèque de l'atelier : ta troupe pour tous les jeux. Chaque jeu choisit les siens (onglet Jeux). Plus tard, ils pourront se parler entre eux dans les scènes.</p>
+    <section id="p-persos" role="region" aria-labelledby="peTitre" hidden>
+      <h2 id="peTitre">Galerie des personnages</h2>
+      <p class="aide">Le stock de l'atelier : ta troupe pour tous les jeux. Chaque jeu choisit les siens (onglet Le jeu). Plus tard, ils pourront se parler entre eux dans les tableaux.</p>
       <div id="persos"></div>
       <button class="gros" id="ajouterPerso">＋ Ajouter un personnage</button>
     </section>
 
-    <section id="p-pres" role="tabpanel" aria-labelledby="o-pres" hidden>
-      <h2>Toutes les présentations</h2>
-      <p class="aide">La bibliothèque de l'atelier : les façons de présenter l'accueil d'un jeu (où sont l'image, le titre, le bouton…). Chaque jeu choisit la sienne (onglet Jeux).</p>
-      <div class="seg" id="presListe"></div>
-      <div class="fiche" id="presFiche">
-        <label class="champ"><span class="lib">Le nom de cette présentation</span><input type="text" id="prNom" autocomplete="off"></label>
-        <div class="champ"><span class="lib" id="libDispo">La disposition</span><div class="seg" id="disposition" role="group" aria-labelledby="libDispo"></div></div>
-        <div class="champ"><span class="lib">Déplacer les éléments</span>
-          <button class="gros" id="bouger" aria-pressed="false">✥ Déplacer les éléments</button>
-          <div class="rangee"><button class="petit" id="replacer">Tout remettre en place</button></div></div>
-        <div class="champ"><span class="lib">Ce qui est montré</span><div id="montrer"></div></div>
-        <p class="aide" id="prUtilise"></p>
-        <div class="rangee"><button class="petit danger" id="prSuppr">Supprimer cette présentation</button></div>
-      </div>
+    <section id="p-voix" role="region" aria-labelledby="vTitre" hidden>
+      <h2 id="vTitre">Galerie des voix</h2>
+      <p class="aide">Le stock de l'atelier : écoute-les, garde celles qui te plaisent (★), puis donne-les à tes personnages.</p>
+      <div id="listeVoix"></div>
     </section>
 
-    <section id="p-voix" role="tabpanel" aria-labelledby="o-voix" hidden>
-      <h2>Toutes les voix</h2>
-      <p class="aide">La bibliothèque de l'atelier : écoute-les, garde celles qui te plaisent (★), puis donne-les à tes personnages.</p>
-      <div id="listeVoix"></div>
+    <section id="p-enigmes" role="region" aria-labelledby="eTitre" hidden>
+      <h2 id="eTitre">Galerie des énigmes</h2>
+      <p class="aide">Le stock de l'atelier : une énigme peut servir dans un jeu, puis dans un autre. Chaque jeu choisit les siennes (onglet Le jeu) ; plus tard, on les posera dans les tableaux.</p>
+      <div id="enigmes"></div>
+      <button class="gros" id="ajouterEnigme">＋ Une énigme</button>
     </section>
   </main>
 </div>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu-fond" id="menuFond"></div>
+  <nav class="menu-boite" aria-label="Le menu de l'atelier">
+    <div class="menu-tete"><b>Atelier</b><button class="petit" id="menuFermer" aria-label="Fermer le menu">✕</button></div>
+    <button type="button" class="menu-item" id="mJeux" aria-expanded="true" aria-controls="mJeuxListe"><i aria-hidden="true">🎲</i>Jeux<span class="fl" aria-hidden="true">▾</span></button>
+    <div class="menu-sous" id="mJeuxListe">
+      <button type="button" class="menu-item nouveau" id="mNouveau"><i aria-hidden="true">＋</i>Nouveau jeu</button>
+      <div id="mListe" class="menu-sous" style="padding:0"></div>
+    </div>
+    <h3>Les galeries</h3>
+    <div id="mGaleries"></div>
+  </nav>
+</div>
+<div id="cachette" aria-hidden="true"></div>
 
 <div class="voile" id="cleVoile" hidden>
   <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="cleTitre">
@@ -292,6 +405,7 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
   </div>
 </div>
 
+<script src="../decors/manoir.js"></script>
 <script src="atelier.js"></script>
 </body>
 </html>

@@ -1,8 +1,10 @@
-// Service de l'application « L'Héritage Valmont » : il permet d'installer le jeu comme une application.
-// Il prend toujours la dernière version en ligne ; il ne garde une copie que pour rouvrir le jeu sans réseau.
-const CACHE = 'valmont';
+// Service commun du site (l'atelier et les jeux finis) : il permet de les installer comme des applications.
+// Il prend toujours la dernière version en ligne ; il ne garde une copie que pour rouvrir une page sans réseau.
+const CACHE = 'jeux';
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+));
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;

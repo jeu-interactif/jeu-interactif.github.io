@@ -13,139 +13,209 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V8). Chaque jeu finalisé dans l'atelier est une copie de cette page, dans jeux/<nom>/,
-   avec son projet.json (son décor, sa présentation, ses personnages). Dans l'atelier, elle sert d'aperçu (« ?atelier »).
-   Pour l'instant : l'accueil du jeu, puis ses personnages. Les éléments de jeu viendront ensuite. */
-:root{color-scheme:dark;--bg:#0b1513;--bg2:#12201d;--ink:#ece4d6;--soft:#a9b3ad;--line:#24372f;--acc:#7cc4b0}
+/* Le moteur des jeux de l'atelier (V9). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+   Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
+   placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
+   Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main. */
+:root{color-scheme:dark;--bg:#0b1513;--ink:#ece4d6;--soft:#a9b3ad;--acc:#7cc4b0;--k:1;--e:1}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
-button{font:inherit;color:inherit;cursor:pointer}
-[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
-.ecran{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) max(5vw,18px) max(28px,env(safe-area-inset-bottom))}
-.ecran.on{display:flex}
-.wrap{width:100%;max-width:560px;margin:0 auto;--u:5.6px}
-[data-bouge]{translate:calc(var(--dx,0)*var(--u)) calc(var(--dy,0)*var(--u))}
-.scene{width:100%;aspect-ratio:16/11;border-radius:18px;display:block;background:#08100f}
-h1{font:700 clamp(38px,9vw,52px)/1.05 "Cormorant Garamond",Georgia,serif;margin:22px 0 6px;text-wrap:balance}
-h2{font:700 clamp(30px,7vw,40px)/1.05 "Cormorant Garamond",Georgia,serif;margin:2px 0 10px}
-.texte{color:var(--soft);margin:0 0 20px;max-width:46ch;white-space:pre-line}
-.big{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--acc);color:#06201a;font-weight:600;font-size:18px}
-.persos{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.perso{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:22px;background:rgba(18,32,29,.82);border:1px solid var(--line);font-size:14px}
-.pastille{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#06201a;font-weight:700;font-size:14px}
-.ver{margin:18px 0 0;text-align:center;font-size:12px;letter-spacing:.04em;color:var(--soft);opacity:.75}
-.kicker{color:var(--acc);font-size:14px;margin:18px 0 0}
-.carte{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:14px 16px;margin-top:12px}
-.carte .pastille{width:40px;height:40px;font-size:17px}
-.carte h3{margin:0 0 4px;font-size:16px;font-weight:600}
-.carte p{margin:0;color:var(--soft);font-size:15px}
-.note{font-size:14px;color:var(--soft);margin-top:18px}
-.ghost{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:transparent;margin-top:12px}
-/* l'image en fond, plein écran */
-body.fond #scene{position:fixed;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;translate:none;z-index:-1}
-body.fond #accueil h1,body.fond #accueil .texte,body.fond #accueil .ver{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.75)}
-body.fond #accueil .texte{color:#dde3df}
-/* l'atelier : déplacer les éléments */
-body.bouger #accueil [data-bouge]{outline:2px dashed rgba(124,196,176,.8);outline-offset:3px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-body.bouger #accueil [data-bouge] *{pointer-events:none}
-body.bouger #accueil [data-bouge].saisi{cursor:grabbing;outline-color:#fff}
-body.bouger.fond #accueil #scene{outline:none;cursor:default}
+#scene{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+.el{position:absolute}
+.el.image{border-radius:calc(var(--k)*14px);background:#08100f}
+.el.image.plein{border-radius:0}
+.el.image canvas,.el.image img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.el.texte{white-space:pre-line;overflow-wrap:break-word;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.55)}
+.el.texte.titre{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance}
+.el.texte.normal{line-height:1.45;color:#dde3df}
+.el.touche{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 .6em;border:0;border-radius:calc(var(--k)*14px);background:var(--acc);color:#06201a;font-weight:600;line-height:1.15;cursor:pointer}
+.el.touche.contour{background:rgba(11,21,19,.55);color:var(--ink);border:calc(var(--k)*1.5px) solid var(--acc)}
+.vide{position:absolute;inset:0;display:grid;place-items:center;padding:10%;text-align:center;color:var(--soft);font-size:calc(var(--k)*15px)}
+.ver{position:fixed;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:11px;letter-spacing:.04em;color:var(--soft);opacity:.55;pointer-events:none;z-index:5000}
+/* l'atelier : choisir, déplacer, agrandir */
+body.edition .el{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+body.edition .el *{pointer-events:none}
+body.edition .el.plein{cursor:pointer}
+body.edition .el:not(.choisi):hover{outline:calc(1.5px/var(--e)) dashed rgba(124,196,176,.95)}
+.el.choisi{outline:calc(2px/var(--e)) solid #fff;box-shadow:0 0 0 calc(5px/var(--e)) rgba(124,196,176,.55)}
+.el.image.plein.choisi{outline-offset:calc(-4px/var(--e))}
+.poignee{position:absolute;right:calc(-13px/var(--e));bottom:calc(-13px/var(--e));width:calc(26px/var(--e));height:calc(26px/var(--e));border-radius:50%;background:#fff;border:calc(4px/var(--e)) solid var(--acc);cursor:nwse-resize;touch-action:none;pointer-events:auto!important;z-index:2}
 </style>
 </head>
 <body>
-<section class="ecran on" id="accueil"><div class="wrap">
-  <canvas class="scene" id="scene" data-decor="manoir" data-bouge="image" role="img" aria-label="Le décor du jeu"></canvas>
-  <h1 id="titre" data-bouge="titre">Nouveau jeu</h1>
-  <p class="texte" id="texte" data-bouge="texte"></p>
-  <button class="big" id="go" data-bouge="bouton">Commencer le jeu</button>
-  <div class="persos" id="persos" data-bouge="personnages"></div>
-  <p class="ver" data-bouge="version">V8</p>
-</div></section>
-
-<section class="ecran" id="suite"><div class="wrap">
-  <p class="kicker">Les personnages</p>
-  <h2 id="suiteTitre"></h2>
-  <div id="cartes"></div>
-  <p class="note">La suite arrive bientôt.</p>
-  <button class="ghost" id="retour">Revenir à l'accueil</button>
-</div></section>
-
+<div id="scene" role="main"></div>
+<p class="ver" id="ver">V9</p>
+<script src="/decors/manoir.js"></script>
 <script>
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const couleur = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#7cc4b0';
-const initiale = n => (String(n || '?').replace(/^(l'|l’|le |la |les )/i, '').trim().charAt(0) || '?').toUpperCase();
 const ATELIER = new URLSearchParams(location.search).has('atelier');
-const show = id => document.querySelectorAll('.ecran').forEach(s => s.classList.toggle('on', s.id === id));
-const wrap = document.querySelector('#accueil .wrap');
-const unite = () => { if(wrap.clientWidth) wrap.style.setProperty('--u', (wrap.clientWidth/100) + 'px'); };
-if('ResizeObserver' in window) new ResizeObserver(unite).observe(wrap); else addEventListener('resize', unite);
-const bouges = () => document.querySelectorAll('#accueil [data-bouge]');
+const REF = {tel: 390, pc: 1280};   // les tailles de texte sont données pour un écran de cette largeur
+const scene = $('scene');
+let JEU = null, page = '', formatForce = null, edition = false, choisi = null;
+const noeuds = new Map();   // id de l'élément → {n, type, cle, manoir}
 
-/* ---------- appliquer un jeu (son projet.json, ou l'atelier en direct) ---------- */
-function appliquer(j){
-  if(!j || typeof j !== 'object') return;
-  const d = j.decor || {}, p = j.presentation || {}, m = p.montrer || {}, pos = p.positions || {};
-  const persos = Array.isArray(j.personnages) ? j.personnages.filter(x => x && typeof x === 'object') : [];
-  window.MANOIR_REGLAGES = d.reglages || {}; if(window.Manoir) window.Manoir.regler(d.reglages || {});
-  document.body.classList.toggle('fond', p.disposition === 'fond');
-  $('titre').textContent = j.titre || j.nom || '';
-  $('texte').textContent = j.texte || ''; $('texte').hidden = m.texte === false || !j.texte;
-  $('go').textContent = j.bouton || 'Commencer le jeu';
-  $('persos').innerHTML = persos.map(x => `<span class="perso"><span class="pastille" style="background:${couleur(x.couleur)}">${esc(initiale(x.nom))}</span>${esc(x.nom)}</span>`).join('');
-  $('persos').hidden = m.personnages === false || !persos.length;
-  bouges().forEach(el => { const v = pos[el.dataset.bouge] || []; el.style.setProperty('--dx', +v[0] || 0); el.style.setProperty('--dy', +v[1] || 0); });
-  $('suiteTitre').textContent = j.nom || j.titre || '';
-  $('cartes').innerHTML = persos.length ? persos.map(x => `<div class="carte"><span class="pastille" style="background:${couleur(x.couleur)}">${esc(initiale(x.nom))}</span><div><h3>${esc(x.nom)}</h3><p>${esc(x.role || '')}</p></div></div>`).join('')
-                                        : '<p class="note">Pas encore de personnage dans ce jeu.</p>';
-  if(!ATELIER && j.nom) document.title = j.nom;
-  unite();
+const format = () => formatForce || (innerWidth > innerHeight ? 'pc' : 'tel');
+const pages = () => (JEU && Array.isArray(JEU.pages)) ? JEU.pages : [];
+const pageCourante = () => pages().find(p => p.id === page) || pages()[0] || null;
+const miseDe = (p, id) => Object.assign({x: 5, y: 5, l: 50, h: 10, z: 0, taille: 18}, ((p.mises || {})[format()] || {})[id] || {});
+const couleur = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#0b1513';
+function unite(){ scene.style.setProperty('--k', (scene.clientWidth || innerWidth)/REF[format()]); }
+
+/* ---------- dessiner la page ---------- */
+function vider(){ noeuds.forEach(o => { if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
+function contenuImage(o, el){
+  const im = (JEU.images || {})[el.image] || null;
+  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '']) : 'aucune';
+  if(o.cle !== cle){
+    if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
+    o.n.querySelectorAll('canvas,img').forEach(x => x.remove());
+    o.cle = cle;
+    if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
+    else if(im && im.type === 'dessin'){ const c = document.createElement('canvas'); o.n.prepend(c); if(window.Manoir) o.manoir = window.Manoir.creer(c, im.reglages || {}); }
+  } else if(o.manoir && im) o.manoir.regler(im.reglages || {});
+  o.n.setAttribute('aria-label', im ? (im.nom || 'Image') : 'Image vide');
 }
+function rendre(){
+  const p = pageCourante();
+  if(!p){ vider(); return; }
+  if(scene.dataset.page !== p.id){ vider(); scene.dataset.page = p.id; }
+  scene.style.background = couleur(p.fond);
+  unite();
+  const vus = new Set();
+  (p.elements || []).forEach(el => {
+    const m = miseDe(p, el.id);
+    if(m.cache) return;
+    vus.add(el.id);
+    let o = noeuds.get(el.id);
+    if(o && o.type !== el.type){ if(o.manoir) o.manoir.arreter(); o.n.remove(); o = null; }
+    if(!o){
+      const n = document.createElement(el.type === 'touche' ? 'button' : 'div');
+      n.className = 'el ' + el.type; n.dataset.id = el.id;
+      if(el.type === 'image') n.setAttribute('role', 'img');
+      if(el.type !== 'image'){ const s = document.createElement('span'); s.className = 'contenu'; n.appendChild(s); }
+      if(el.type === 'touche') n.type = 'button';
+      o = {n, type: el.type, cle: null, manoir: null}; noeuds.set(el.id, o); scene.appendChild(n);
+    }
+    const n = o.n, s = n.style, plein = !!m.plein && el.type === 'image';
+    n.classList.toggle('plein', plein);
+    if(plein){ s.left = s.top = '0'; s.width = s.height = '100%'; s.minHeight = ''; }
+    else { s.left = m.x + '%'; s.top = m.y + '%'; s.width = m.l + '%'; if(el.type === 'texte'){ s.height = 'auto'; s.minHeight = m.h + '%'; } else { s.height = m.h + '%'; s.minHeight = ''; } }
+    s.zIndex = String((plein ? 0 : 1000) + (+m.z || 0));
+    if(el.type === 'image') contenuImage(o, el);
+    else {
+      n.firstChild.textContent = el.texte || '';
+      s.fontSize = 'calc(var(--k)*' + (+m.taille || 18) + 'px)';
+      s.textAlign = el.type === 'texte' ? (m.align || 'left') : '';
+      if(el.type === 'texte'){ n.classList.toggle('titre', el.style === 'titre'); n.classList.toggle('normal', el.style !== 'titre'); }
+      if(el.type === 'touche') n.classList.toggle('contour', el.style === 'contour');
+    }
+    n.classList.toggle('choisi', edition && choisi === el.id);
+    let pg = n.querySelector('.poignee');
+    if(edition && choisi === el.id && !plein){ if(!pg){ pg = document.createElement('span'); pg.className = 'poignee'; pg.title = 'Agrandir ou rétrécir'; n.appendChild(pg); } }
+    else if(pg) pg.remove();
+  });
+  noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
+  let v = scene.querySelector('.vide');
+  if(ATELIER && !vus.size){ if(!v){ v = document.createElement('div'); v.className = 'vide'; scene.appendChild(v); } v.textContent = 'Page vide : ajoute une image, un texte ou une touche (onglet Mise en page).'; }
+  else if(v) v.remove();
+  $('ver').hidden = pages().indexOf(p) !== 0;
+  if(!ATELIER && JEU.nom) document.title = JEU.nom;
+}
+function appliquer(j){ if(!j || typeof j !== 'object') return; JEU = j; rendre(); }
+function montrer(id){ if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
+if('ResizeObserver' in window) new ResizeObserver(() => { unite(); if(!formatForce && JEU && scene.dataset.format !== format()){ scene.dataset.format = format(); rendre(); } }).observe(scene);
+else addEventListener('resize', () => { unite(); if(JEU) rendre(); });
 
-/* ---------- l'atelier : déplacer les éléments à la main ---------- */
-const positions = () => { const o = {}; bouges().forEach(el => { const x = +el.style.getPropertyValue('--dx') || 0, y = +el.style.getPropertyValue('--dy') || 0; if(x || y) o[el.dataset.bouge] = [x, y]; }); return o; };
-let saisi = null;
-const enBouge = () => document.body.classList.contains('bouger');
-document.addEventListener('pointerdown', e => {
-  if(!enBouge()) return;
-  const el = e.target.closest && e.target.closest('#accueil [data-bouge]');
-  if(!el || (el.id === 'scene' && document.body.classList.contains('fond'))) return;
-  e.preventDefault();
-  saisi = {el, id: e.pointerId, x: e.clientX, y: e.clientY, dx: +el.style.getPropertyValue('--dx') || 0, dy: +el.style.getPropertyValue('--dy') || 0, u: wrap.clientWidth/100 || 5.6};
-  try{ el.setPointerCapture(e.pointerId); }catch(er){}
-  el.classList.add('saisi');
-});
-document.addEventListener('pointermove', e => {
-  if(!saisi || e.pointerId !== saisi.id) return;
-  const r = v => Math.round(v*2)/2;
-  saisi.el.style.setProperty('--dx', r(saisi.dx + (e.clientX - saisi.x)/saisi.u));
-  saisi.el.style.setProperty('--dy', r(saisi.dy + (e.clientY - saisi.y)/saisi.u));
-});
-const lacher = e => {
-  if(!saisi || e.pointerId !== saisi.id) return;
-  saisi.el.classList.remove('saisi'); saisi = null;
-  if(typeof window.Jeu.quandDeplace === 'function') window.Jeu.quandDeplace(positions());
-};
-document.addEventListener('pointerup', lacher); document.addEventListener('pointercancel', lacher);
-document.addEventListener('click', e => { if(enBouge()){ e.preventDefault(); e.stopPropagation(); } }, true);
-
-/* ---------- le jeu ---------- */
-function pleinEcran(){   // cache la barre de Windows, celle du navigateur et celle du téléphone (pas sur iPhone)
+/* ---------- les touches ---------- */
+function pleinEcran(){   // cache les barres (pas sur iPhone)
   const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
   if(ATELIER || !f || document.fullscreenElement || document.webkitFullscreenElement) return;
-  try{ const p = f.call(d, {navigationUI: 'hide'}); if(p && p.catch) p.catch(() => {}); }catch(e){}
+  try{ const r = f.call(d, {navigationUI: 'hide'}); if(r && r.catch) r.catch(() => {}); }catch(e){}
 }
-$('go').onclick = () => { pleinEcran(); show('suite'); };
-$('retour').onclick = () => show('accueil');
+function aller(id){ montrer(id); if(typeof window.Jeu.quandPage === 'function') window.Jeu.quandPage(pageCourante() && pageCourante().id); }
+function agir(f){
+  f = f || {}; const ps = pages(), i = ps.indexOf(pageCourante());
+  if(f.type === 'demarrer'){ pleinEcran(); if(ps[1]) aller(ps[1].id); }
+  else if(f.type === 'page' && f.cible) aller(f.cible);
+  else if(f.type === 'suivant' && ps[i + 1]) aller(ps[i + 1].id);
+  else if(f.type === 'retour' && i > 0) aller(ps[i - 1].id);
+  else if(f.type === 'accueil' && ps[0]) aller(ps[0].id);
+}
+scene.addEventListener('click', e => {
+  if(edition) return;
+  const b = e.target.closest('.el.touche'); if(!b) return;
+  const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === b.dataset.id);
+  if(el) agir(el.fonction);
+});
 
-window.Jeu = {version: 8, appliquer, positions, quandDeplace: null, bouger: on => document.body.classList.toggle('bouger', !!on), accueil: () => show('accueil')};
+/* ---------- l'atelier : choisir, déplacer, agrandir à la main ---------- */
+let geste = null;
+const arrondi = v => Math.round(v*2)/2;
+scene.addEventListener('pointerdown', e => {
+  if(!edition) return;
+  const n = e.target.closest('.el');
+  if(!n){ choisir(null, true); return; }
+  e.preventDefault();
+  const id = n.dataset.id; if(choisi !== id) choisir(id, true);
+  const p = pageCourante(), m = miseDe(p, id), r = scene.getBoundingClientRect();
+  if(m.plein && n.classList.contains('image')) return;
+  geste = {n: noeuds.get(id).n, id, ptr: e.pointerId, x0: e.clientX, y0: e.clientY, W: r.width, H: r.height, m,
+           agrandir: e.target.classList.contains('poignee'), haut: n.getBoundingClientRect().height/r.height*100};
+  try{ scene.setPointerCapture(e.pointerId); }catch(er){}
+});
+scene.addEventListener('pointermove', e => {
+  if(!geste || e.pointerId !== geste.ptr) return;
+  const dx = (e.clientX - geste.x0)/geste.W*100, dy = (e.clientY - geste.y0)/geste.H*100, g = geste, s = g.n.style, txt = g.n.classList.contains('texte');
+  if(g.agrandir){
+    g.l = Math.max(3, arrondi(g.m.l + dx)); g.h = Math.max(2, arrondi((txt ? g.haut : g.m.h) + dy));
+    s.width = g.l + '%'; if(txt) s.minHeight = g.h + '%'; else s.height = g.h + '%';
+  } else {
+    g.x = arrondi(g.m.x + dx); g.y = arrondi(g.m.y + dy);
+    s.left = g.x + '%'; s.top = g.y + '%';
+  }
+  g.bouge = true;
+});
+const lacher = e => {
+  if(!geste || e.pointerId !== geste.ptr) return;
+  const g = geste; geste = null;
+  if(!g.bouge || typeof window.Jeu.quandChange !== 'function') return;
+  window.Jeu.quandChange(g.id, g.agrandir ? {l: g.l, h: g.h} : {x: g.x, y: g.y});
+};
+scene.addEventListener('pointerup', lacher); scene.addEventListener('pointercancel', lacher);
+function choisir(id, parLaMain){
+  choisi = id || null;
+  rendre();
+  if(parLaMain && typeof window.Jeu.quandSelection === 'function') window.Jeu.quandSelection(choisi);
+}
+
+/* ---------- une vignette carrée de la première image de l'accueil (les icônes du jeu) ---------- */
+function vignette(t){
+  const p = pages()[0]; if(!p) return null;
+  const el = (p.elements || []).filter(x => x.type === 'image' && noeuds.get(x.id) && noeuds.get(x.id).n.querySelector('canvas,img'))
+                               .sort((a, b) => (miseDe(p, a.id).plein ? 1 : 0) - (miseDe(p, b.id).plein ? 1 : 0))[0];
+  const src = el && noeuds.get(el.id).n.querySelector('canvas,img'); if(!src) return null;
+  const w = src.tagName === 'CANVAS' ? src.width : src.naturalWidth, h = src.tagName === 'CANVAS' ? src.height : src.naturalHeight; if(!w || !h) return null;
+  const k = Math.min(w, h), o = document.createElement('canvas'); o.width = o.height = t;
+  try{ o.getContext('2d').drawImage(src, (w - k)/2, src.tagName === 'CANVAS' ? h - k : (h - k)/2, k, k, 0, 0, t, t); }catch(e){ return null; }
+  return o;
+}
+
+window.Jeu = {
+  version: 9, appliquer, montrer, vignette,
+  page: () => pageCourante() && pageCourante().id,
+  format(f){ formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
+  edition(on){ edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null; rendre(); },
+  choisir: id => choisir(id, false),
+  echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
+  quandChange: null, quandSelection: null, quandPage: null
+};
 if(!ATELIER) fetch('projet.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(appliquer).catch(() => {});
 if(!ATELIER && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 })();
 </script>
-<script src="/decors/manoir.js"></script>
 </body>
 </html>
