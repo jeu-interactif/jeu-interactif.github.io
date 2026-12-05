@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mur augmenté</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Bebas+Neue&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#16171c;--soft:#5b5e6b;--line:#dcdde3;--acc:#2442d6;--wall:#ece9e4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#start{min-height:100%;padding:max(20px,env(safe-area-inset-top)) max(5vw,16px) 32px;max-width:560px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:8px 0 4px}
+.sub{color:var(--soft);margin:0 0 18px}
+.wall{background:var(--wall);border-radius:14px;height:210px;display:flex;align-items:center;justify-content:center;gap:22px;position:relative;overflow:hidden}
+.wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:#d8d2c8}
+.pv{position:relative;z-index:1;border:9px solid #1b1b1b;box-shadow:6px 10px 18px rgba(0,0,0,.28);background:#fff;max-width:58%}
+.pv img{display:block;max-height:130px;width:auto}
+.pvt{position:relative;z-index:1;font:700 34px/1 Caveat,cursive;max-width:38%;overflow-wrap:anywhere;text-align:center}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:16px 0 0;padding:12px 14px 14px}
+legend{font-weight:600;padding:0 6px}
+label{display:block;font-size:14px;color:var(--soft);margin-top:10px}
+input[type=text],select{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+input[type=file]{font-size:15px;margin-top:6px;width:100%}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.row{display:flex;gap:12px;align-items:end}
+.row>*{flex:1}
+input[type=color]{width:48px;height:44px;border:1px solid var(--line);border-radius:9px;padding:2px;flex:0 0 48px;background:none}
+#go{display:block;width:100%;margin-top:22px;padding:16px;font-size:18px;font-weight:600;border:0;border-radius:12px;background:var(--acc);color:#fff}
+#msg{color:#b3261e;font-size:15px}
+.note{color:var(--soft);font-size:14px;margin-top:14px}
+#hud{position:fixed;inset:0;pointer-events:none;font-family:system-ui,sans-serif}
+#hint{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;border-radius:20px;font-size:15px;white-space:nowrap}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:auto}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btns button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.5);background:rgba(20,20,24,.65);color:#fff;font-size:15px}
+.btns button.on{background:#fff;color:#111}
+#bar label{color:#fff;text-align:center;margin:4px 0 0}
+#bar input[type=range]{accent-color:#fff}
+canvas{position:fixed;inset:0}
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>Mur augmenté</h1>
+  <p class="sub">Accroche un cadre ou une inscription sur un vrai mur, puis approche-toi ou tourne autour.</p>
+  <div class="wall"><div class="pv"><img id="prev" alt="Aperçu"></div><div class="pvt" id="prevTxt">Bienvenue</div></div>
+
+  <fieldset><legend>Cadre</legend>
+    <label for="file">Image à encadrer</label>
+    <input type="file" id="file" accept="image/*">
+    <div class="row">
+      <div><label for="style">Moulure</label>
+        <select id="style"><option value="noir">Noir mat</option><option value="bois">Bois clair</option><option value="dore">Doré</option><option value="blanc">Blanc</option></select></div>
+      <div><label for="fw">Largeur : <b id="fwv">60</b> cm</label><input type="range" id="fw" min="20" max="160" value="60"></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Écriture</legend>
+    <label for="txt">Texte</label>
+    <input type="text" id="txt" value="Bienvenue" maxlength="60">
+    <div class="row">
+      <div><label for="font">Style</label>
+        <select id="font"><option value="Caveat">Manuscrit</option><option value="Bebas Neue">Affiche</option><option value="Playfair Display">Élégant</option></select></div>
+      <input type="color" id="col" value="#1a1a1a" aria-label="Couleur">
+    </div>
+    <label for="th">Hauteur des lettres : <b id="thv">20</b> cm</label>
+    <input type="range" id="th" min="5" max="80" value="20">
+  </fieldset>
+
+  <button id="go">Lancer la caméra AR</button>
+  <p id="msg"></p>
+  <p class="note">Fonctionne dans Chrome sur Android avec « Google Play Services for AR ». Vise un mur un peu texturé et bien éclairé : un mur blanc uni est difficile à détecter.</p>
+</div>
+
+<div id="hud" hidden>
+  <div id="hint">Balaye lentement le mur…</div>
+  <div id="bar">
+    <div class="btns">
+      <button id="mFrame" class="on">Cadre</button>
+      <button id="mText">Texte</button>
+      <button id="undo">Annuler</button>
+      <button id="quit">Quitter</button>
+    </div>
+    <label for="hs">Taille : <b id="hsv">60 cm</b></label>
+    <input type="range" id="hs" min="20" max="160" value="60">
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $ = id => document.getElementById(id);
+
+// ---------- Image par défaut (coucher de soleil) ----------
+function defaultArt(){
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 900;
+  const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0,0,0,600);
+  sky.addColorStop(0,'#1f3b8a'); sky.addColorStop(.6,'#f08a4b'); sky.addColorStop(1,'#ffd27a');
+  g.fillStyle = sky; g.fillRect(0,0,1200,900);
+  g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(780,560,110,0,Math.PI*2); g.fill();
+  g.fillStyle = '#123a6b'; g.fillRect(0,600,1200,300);
+  g.fillStyle = 'rgba(255,220,150,.5)';
+  for(let i=0;i<14;i++) g.fillRect(700-i*6, 620+i*18, 160+i*12, 5);
+  g.fillStyle = '#2b2440'; g.beginPath(); g.moveTo(0,620); g.quadraticCurveTo(250,420,520,610); g.lineTo(0,640); g.fill();
+  return c;
+}
+let img = defaultArt();
+$('prev').src = img.toDataURL('image/jpeg', .8);
+
+function shrink(im){
+  const k = Math.min(1, 2048 / Math.max(im.width, im.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  return c;
+}
+$('file').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const u = URL.createObjectURL(f), im = new Image();
+  im.onload = () => { img = shrink(im); $('prev').src = u; refreshGhost(); };
+  im.src = u;
+};
+
+// ---------- Réglages ----------
+let mode = 'frame';
+const sync = () => {
+  $('fwv').textContent = $('fw').value; $('thv').textContent = $('th').value;
+  $('prevTxt').textContent = $('txt').value || ' ';
+  $('prevTxt').style.fontFamily = `"${$('font').value}"`; $('prevTxt').style.color = $('col').value;
+  const s = STYLES[$('style').value]; document.querySelector('.pv').style.borderColor = s.css;
+};
+const STYLES = {
+  noir:{c:0x1b1b1b,r:.75,m:0,css:'#1b1b1b'}, bois:{c:0xc8995e,r:.7,m:0,css:'#c8995e',wood:true},
+  dore:{c:0xc9a23b,r:.32,m:.85,css:'#c9a23b'}, blanc:{c:0xf2f2f0,r:.6,m:0,css:'#f2f2f0'}
+};
+['fw','th','txt','font','col','style'].forEach(id => $(id).addEventListener('input', () => { sync(); refreshGhost(); }));
+sync();
+
+// ---------- Scène 3D ----------
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.xr.enabled = true;
+renderer.domElement.style.display = 'none';
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, .01, 40);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8478, 1.3));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(.4,1,.6); scene.add(sun);
+
+const reticle = new THREE.Mesh(new THREE.RingGeometry(.05,.065,40).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:0xffffff}));
+reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
+
+let ghost = null;
+function sizeOf(){
+  if(mode === 'frame'){
+    const W = $('fw').value/100, H = W*img.height/img.width, b = Math.max(.025, W*.06);
+    return [W+2*b, H+2*b];
+  }
+  const t = textCanvas(); const h = $('th').value/100;
+  return [h*t.width/t.height, h];
+}
+function refreshGhost(){
+  if(ghost){ scene.remove(ghost); ghost.geometry.dispose(); }
+  const [w,h] = sizeOf();
+  const pts = [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(p => new THREE.Vector3(p[0],p[1],.004));
+  ghost = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:0xffffff}));
+  ghost.matrixAutoUpdate = false; ghost.visible = false; scene.add(ghost);
+}
+
+// ---------- Fabrication des objets ----------
+function woodTexture(){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = '#c8995e'; g.fillRect(0,0,512,64);
+  let s = 7; const r = () => (s = s*16807 % 2147483647) / 2147483647;
+  for(let i=0;i<40;i++){ g.strokeStyle = `rgba(110,70,30,${.08+r()*.18})`; g.lineWidth = 1+r()*2;
+    g.beginPath(); const y = r()*64; g.moveTo(0,y); g.bezierCurveTo(170,y+r()*8-4,340,y+r()*8-4,512,y); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function softShadow(w,h){
+  const c = document.createElement('canvas'); c.width = 256; c.height = Math.max(32, Math.round(256*h/w)); const g = c.getContext('2d');
+  g.filter = 'blur(14px)'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(26,26,c.width-52,c.height-52);
+  const t = new THREE.CanvasTexture(c);
+  return new THREE.Mesh(new THREE.PlaneGeometry(w*1.18,h*1.18), new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false}));
+}
+function buildFrame(){
+  const W = $('fw').value/100, H = W*img.height/img.width, b = Math.max(.025, W*.06), d = .028;
+  const s = STYLES[$('style').value], grp = new THREE.Group();
+  const sh = softShadow(W+2*b, H+2*b); sh.position.set(.012,-.022,.002); grp.add(sh);
+  const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(W,H), new THREE.MeshStandardMaterial({map:tex, roughness:.55}));
+  pic.position.z = d*.45; grp.add(pic);
+  const mat = new THREE.MeshStandardMaterial({color: s.wood ? 0xffffff : s.c, map: s.wood ? woodTexture() : null, roughness:s.r, metalness:s.m});
+  const bars = [[W+2*b,b,0,H/2+b/2],[W+2*b,b,0,-H/2-b/2],[b,H,-W/2-b/2,0],[b,H,W/2+b/2,0]];
+  for(const [bw,bh,x,y] of bars){ const m = new THREE.Mesh(new THREE.BoxGeometry(bw,bh,d), mat); m.position.set(x,y,d/2); grp.add(m); }
+  return grp;
+}
+function textCanvas(){
+  const txt = $('txt').value || ' ', font = `${$('font').value === 'Caveat' ? '700' : '700'} 200px "${$('font').value}"`;
+  const c = document.createElement('canvas'), g = c.getContext('2d'); g.font = font;
+  c.width = Math.min(4096, Math.ceil(g.measureText(txt).width) + 60); c.height = 260;
+  g.font = font; g.textBaseline = 'middle'; g.fillStyle = $('col').value; g.fillText(txt, 30, 135);
+  return c;
+}
+function buildText(){
+  const c = textCanvas(), h = $('th').value/100, w = h*c.width/c.height;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshStandardMaterial({map:t, transparent:true, roughness:.9, depthWrite:false}));
+  m.position.z = .003; const grp = new THREE.Group(); grp.add(m); return grp;
+}
+
+// ---------- Orientation sur le mur ----------
+const camPos = new THREE.Vector3(), camFwd = new THREE.Vector3(), UP = new THREE.Vector3(0,1,0);
+// Repère d'un objet posé au point pos, face à la direction n (horizontale), toujours droit
+function basisFrom(pos, n){
+  n = n.clone(); n.y = 0;
+  if(n.lengthSq() < 1e-6) n.set(0,0,1);
+  n.normalize();
+  const right = new THREE.Vector3().crossVectors(UP,n).normalize();
+  return new THREE.Matrix4().makeBasis(right, UP, n).setPosition(pos);
+}
+// Analyse d'un point détecté : mur (normale horizontale), sol, ou point du mur sans normale fiable
+function classify(arr){
+  const m = new THREE.Matrix4().fromArray(arr);
+  const pos = new THREE.Vector3().setFromMatrixPosition(m);
+  const n = new THREE.Vector3().setFromMatrixColumn(m,1).normalize();
+  const toCam = camPos.clone().sub(pos);
+  if(Math.abs(n.y) < .6){                       // vraie surface verticale
+    if(n.dot(toCam) < 0) n.negate();
+    return {mat: basisFrom(pos, n), ok:true, kind:'mur'};
+  }
+  if(camPos.y - pos.y < .75)                    // point à hauteur de mur : on le tourne vers soi
+    return {mat: basisFrom(pos, toCam), ok:true, kind:'point'};
+  return {mat: basisFrom(pos, toCam), ok:false, kind:'sol'};
+}
+// Pose de secours : 1,2 m devant le téléphone, face à soi
+function freeBasis(){
+  const pos = camPos.clone().addScaledVector(camFwd, 1.2);
+  return {mat: basisFrom(pos, camFwd.clone().negate()), ok:true, kind:'libre'};
+}
+
+// ---------- Session AR ----------
+let hitSource = null, lastHit = null, lastBasis = null;
+const placed = [];
+const hint = t => { if($('hint').textContent !== t) $('hint').textContent = t; };
+
+$('go').onclick = async () => {
+  $('msg').textContent = '';
+  if(!navigator.xr || !(await navigator.xr.isSessionSupported('immersive-ar').catch(() => false))){
+    $('msg').textContent = "Réalité augmentée indisponible ici. Ouvre la page dans Chrome sur Android, depuis une adresse https, avec Google Play Services for AR installé.";
+    return;
+  }
+  try { await document.fonts.load(`700 200px "${$('font').value}"`); } catch(e){}
+  try {
+    const session = await navigator.xr.requestSession('immersive-ar', {
+      requiredFeatures:['hit-test'], optionalFeatures:['dom-overlay','anchors'], domOverlay:{root:$('hud')}
+    });
+    renderer.xr.setReferenceSpaceType('local');
+    await renderer.xr.setSession(session);
+    const viewer = await session.requestReferenceSpace('viewer');
+    hitSource = await session.requestHitTestSource({space:viewer, entityTypes:['plane','point']})
+      .catch(() => session.requestHitTestSource({space:viewer}));
+    session.addEventListener('select', place);
+    session.addEventListener('end', () => { hitSource = null; $('hud').hidden = true; $('start').hidden = false; renderer.domElement.style.display = 'none'; });
+    $('start').hidden = true; $('hud').hidden = false; renderer.domElement.style.display = 'block';
+    setMode(mode); refreshGhost();
+  } catch(e){ $('msg').textContent = "Impossible de démarrer la caméra AR : " + e.message; }
+};
+
+function place(){
+  if(!lastBasis || !lastBasis.ok) return;
+  const obj = mode === 'frame' ? buildFrame() : buildText();
+  obj.matrixAutoUpdate = false; obj.matrix.copy(lastBasis.mat);
+  scene.add(obj); placed.push(obj);
+  if(lastHit && lastPoseArr && lastHit.createAnchor){
+    const anchorMat0 = new THREE.Matrix4().fromArray(lastPoseArr);
+    const rel = anchorMat0.clone().invert().multiply(obj.matrix);   // position de l'objet par rapport à l'ancre
+    lastHit.createAnchor().then(a => { obj.userData.anchor = a; obj.userData.rel = rel; }).catch(() => {});
+  }
+}
+
+$('bar').addEventListener('beforexrselect', e => e.preventDefault());
+function setMode(m){
+  mode = m; $('mFrame').classList.toggle('on', m === 'frame'); $('mText').classList.toggle('on', m === 'text');
+  const src = m === 'frame' ? $('fw') : $('th');
+  $('hs').min = src.min; $('hs').max = src.max; $('hs').value = src.value; $('hsv').textContent = src.value + ' cm';
+  refreshGhost();
+}
+$('mFrame').onclick = () => setMode('frame');
+$('mText').onclick = () => setMode('text');
+$('hs').oninput = () => { const src = mode === 'frame' ? $('fw') : $('th'); src.value = $('hs').value; $('hsv').textContent = src.value + ' cm'; sync(); refreshGhost(); };
+$('undo').onclick = () => { const o = placed.pop(); if(!o) return; o.userData.anchor?.delete?.(); scene.remove(o); };
+$('quit').onclick = () => renderer.xr.getSession()?.end();
+
+let lastPoseArr = null, sinceHit = 0, lastT = 0;
+renderer.setAnimationLoop((t, frame) => {
+  const dt = lastT ? (t - lastT)/1000 : 0; lastT = t;
+  if(frame){
+    const ref = renderer.xr.getReferenceSpace();
+    const cm = renderer.xr.getCamera().matrixWorld;
+    camPos.setFromMatrixPosition(cm);
+    camFwd.setFromMatrixColumn(cm,2).negate(); camFwd.y = 0;
+    if(camFwd.lengthSq() < 1e-6) camFwd.set(0,0,-1); camFwd.normalize();
+    lastHit = null; lastBasis = null; lastPoseArr = null;
+    const hits = hitSource ? frame.getHitTestResults(hitSource) : [];
+    const p = hits.length ? hits[0].getPose(ref) : null;
+    if(p){
+      sinceHit = 0;
+      lastHit = hits[0]; lastPoseArr = p.transform.matrix; lastBasis = classify(lastPoseArr);
+      hint(lastBasis.ok ? "Touche l'écran pour poser" : "C'est le sol : vise plutôt le mur");
+    } else {
+      sinceHit += dt;
+      if(sinceHit > 3){ lastBasis = freeBasis(); hint("Mur non détecté : touche pour poser à 1,2 m"); }
+      else hint('Balaye lentement le mur…');
+    }
+    if(lastBasis){
+      reticle.matrix.copy(lastBasis.mat).multiply(new THREE.Matrix4().makeRotationX(Math.PI/2));
+      reticle.visible = true; reticle.material.color.set(lastBasis.ok ? 0xffffff : 0xffa040);
+      if(ghost){ ghost.matrix.copy(lastBasis.mat); ghost.visible = lastBasis.ok; }
+    } else { reticle.visible = false; if(ghost) ghost.visible = false; }
+    for(const o of placed){
+      const a = o.userData.anchor; if(!a) continue;
+      const ap = frame.getPose(a.anchorSpace, ref);
+      if(ap) o.matrix.fromArray(ap.transform.matrix).multiply(o.userData.rel);
+    }
+  }
+  renderer.render(scene, camera);
+});
+addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>
+</body>
+</html>

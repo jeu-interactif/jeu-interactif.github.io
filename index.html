@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Appel mystère — démo</title>
+<meta name="theme-color" content="#0b1513">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Valmont">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -146,7 +154,7 @@ h2{font:700 clamp(32px,7vw,42px)/1.05 "Cormorant Garamond",Georgia,serif;margin:
     <div class="liste" id="delay" data-lab="delayLab"></div>
   </details>
   <p class="note">Monte le volume et coupe le mode silencieux. Le personnage est dessiné en direct ; sa voix est enregistrée dans la page (voix de synthèse libre Piper « Siwis »).</p>
-  <p class="ver">V2</p>
+  <p class="ver">V3</p>
 </div></section>
 
 <section class="screen" id="s-game"><div class="wrap">
@@ -635,6 +643,8 @@ $('replay').onclick = () => { $('again').hidden = true; $('status').innerHTML = 
 $('restart').onclick = () => { clearTimeout(callTO); ringStop(); clearInterval(typeT); show('s-start'); };
 if(SS){ loadVoices(); if(SS.addEventListener) SS.addEventListener('voiceschanged', loadVoices); else SS.onvoiceschanged = loadVoices; }
 }
+// L'application installable (écran d'accueil, sans la barre du navigateur) : seulement sur le site, pas en fichier local.
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
