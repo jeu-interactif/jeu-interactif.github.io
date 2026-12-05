@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V12). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V13). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -53,7 +53,7 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V12</p>
+<p class="ver" id="ver">V13</p>
 <script src="/decors/manoir.js"></script>
 <script>
 (function(){
@@ -132,7 +132,7 @@ function rendre(){
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
   if(ecrit && !noeuds.has(ecrit)) ecrit = null;
   let v = scene.querySelector('.vide');
-  if(ATELIER && !vus.size){ if(!v){ v = document.createElement('div'); v.className = 'vide'; scene.appendChild(v); } v.textContent = 'Page vide : ajoute une image, un texte ou une touche (onglet Mise en page).'; }
+  if(ATELIER && !vus.size){ if(!v){ v = document.createElement('div'); v.className = 'vide'; scene.appendChild(v); } v.textContent = ''; }   // une page vide : rien d'écrit (Luc, V13 : pas de textes d'explication)
   else if(v) v.remove();
   $('ver').hidden = jouables().indexOf(p) !== 0;
   if(!ATELIER && JEU.nom) document.title = JEU.nom;
@@ -279,7 +279,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 12, appliquer, montrer, vignette,
+  version: 13, appliquer, montrer, vignette,
   page: () => pageCourante() && pageCourante().id,
   format(f){ formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
   edition(on){ if(!on) finirEcrire(); edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null; rendre(); },

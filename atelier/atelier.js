@@ -1,11 +1,14 @@
-/* L'atelier des jeux interactifs (V12 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V13 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
      avec une mise en page pour le téléphone et une pour l'ordinateur (place, taille, ordre, montré ou non) ; chaque touche a une fonction.
-   Le menu ☰ : les jeux (＋ Nouveau jeu), puis les galeries. À droite : La page, Le jeu.
-   La page (V12, Luc le 05/12 : « que ce soit plus intuitif ») : un onglet par sorte d'élément (Images, Titres, Textes, Touches),
-   accroché à son cadre ; chaque élément est une carte qui s'ouvre, ses réglages dedans.
+   Le menu ☰ : les jeux (＋ Nouveau jeu), puis les galeries. À droite (V13, plus d'onglets) : ce qu'on a touché à gauche, le jeu ou une page.
+   La page (V13, Luc : « épurer au maximum ») : sous son nom, de petites touches légères (Fond, Images, Titres, Textes, Touches)
+   qui grossissent sous la souris ; puis des onglets de dossier « Image 1, Image 2… » : le dossier choisi s'ouvre dessous,
+   ses réglages dedans, les autres dépassent derrière. Clic droit sur un onglet : renommer, mettre de côté (gardé sur la page,
+   mais ni dans l'aperçu ni pour les joueurs), mettre dans la galerie, supprimer. Le nom et la place de la page : à gauche.
+   Pas de textes d'explication (Luc, 05/12) : menu ☰ → « Mode d'emploi » (V13), une bulle explique chaque chose sous la souris.
    Tout est dans atelier/atelier.json (format 3) ; les photos dans atelier/images/. « Mettre ce jeu en ligne » crée le jeu fini
    à son propre lien : jeux/<nom>/ (copie de moteur/index.html, projet.json, manifeste, icônes, ses photos), en un seul envoi.
    Les joueurs n'ont que ce lien. Les envois se font avec la clé que Luc a créée lui-même, gardée seulement sur son appareil.
@@ -27,7 +30,7 @@ const REGLAGES_DEPART = {heure: '18h', penombre: 'va-et-vient', nuages: 'quelque
 const DEFAUT = {   // l'atelier de départ : aucun jeu ; dans les galeries, le manoir dessiné par Claude
   format: 3, enregistre: null, modifie: null, jeux: [],
   images: [{id: 'manoir-crepuscule', nom: 'Le manoir au crépuscule', type: 'dessin', base: 'manoir', reglages: Object.assign({}, REGLAGES_DEPART)}],
-  personnages: [], enigmes: [], tableaux: [], voix: {retenues: []}, idees: ''
+  personnages: [], enigmes: [], tableaux: [], voix: {retenues: []}, idees: '', corbeille: []
 };
 const REGLAGES = [
   ['heure', "L'heure", [['17h', '17 h'], ['18h', '18 h'], ['19h', '19 h'], ['nuit', 'Nuit']]],
@@ -82,12 +85,15 @@ function completer(p){
   o.enigmes = tableau(p.enigmes) || [];
   o.tableaux = (tableau(p.tableaux) || []).filter(t => t && t.page).map(t => ({id: t.id || nouvelId('t'), nom: t.nom || 'Tableau', depuis: t.depuis || '', page: normPage(t.page)}));
   o.voix = Object.assign({retenues: []}, p.voix || {}); if(!Array.isArray(o.voix.retenues)) o.voix.retenues = [];
-  o.jeux = (tableau(p.jeux) || []).map(j => {
+  const normJeu = j => {
     const pages = (tableau(j.pages) || []).map(normPage);
     return {id: j.id, nom: j.nom || 'Jeu', personnages: Array.isArray(j.personnages) ? j.personnages.slice() : [], enigmes: Array.isArray(j.enigmes) ? j.enigmes.slice() : [],
             adresse: j.adresse || null, enLigne: j.enLigne || null, pages: pages.length ? pages : [pageVide('Accueil')],
-            cote: (tableau(j.cote) || []).map(normPage)};
-  });
+            cote: (tableau(j.cote) || []).map(normPage),
+            concept: typeof j.concept === 'string' ? j.concept : '', joueurs: Math.max(1, Math.round(+j.joueurs || 1)), prix: j.prix === 'payant' ? 'payant' : 'gratuit'};
+  };
+  o.jeux = (tableau(p.jeux) || []).map(normJeu);
+  o.corbeille = (tableau(p.corbeille) || []).filter(x => x && x.jeu).map(x => ({quand: x.quand || null, jeu: normJeu(x.jeu)}));   // les jeux supprimés (V13)
   return o;
 }
 const jeuCourant = () => trouver(P.jeux, sel.jeu) || null;
@@ -118,7 +124,7 @@ const parOrdre = (p, f) => p.elements.slice().sort((a, b) => zDe(p, f, b) - zDe(
 function resoudre(j, enLigne){
   const imgs = {};
   (enLigne ? j.pages : toutes(j)).forEach(p => p.elements.forEach(e => {
-    if(e.type !== 'image') return;
+    if(e.type !== 'image' || e.cote) return;
     const im = trouver(P.images, e.image); if(!im) return;
     imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + '.jpg' : (apercuSrc[im.id] || im.fichier)}
                                       : {type: 'dessin', nom: im.nom, base: im.base, reglages: clone(im.reglages)};
@@ -126,7 +132,8 @@ function resoudre(j, enLigne){
   // dans l'aperçu, le moteur est dans moteur/ : les photos de l'atelier sont dans ../atelier/images/
   if(!enLigne) Object.values(imgs).forEach(im => { if(im.type === 'photo' && !/^data:/.test(im.src)) im.src = '../atelier/' + im.src; });
   // dans l'aperçu, les pages mises de côté sont là aussi (pour les modifier), mais le jeu ne passe pas par elles ; le jeu fini ne les a pas
-  const pages = enLigne ? clone(j.pages) : clone(j.pages).concat(clone(j.cote || []).map(p => Object.assign(p, {cote: true})));
+  const pages = (enLigne ? clone(j.pages) : clone(j.pages).concat(clone(j.cote || []).map(p => Object.assign(p, {cote: true}))))
+    .map(p => Object.assign(p, {elements: p.elements.filter(e => !e.cote)}));   // les éléments mis de côté restent dans l'atelier seulement
   return {nom: j.nom, pages, images: imgs,
           personnages: j.personnages.map(id => trouver(P.personnages, id)).filter(Boolean).map(p => ({id: p.id, nom: p.nom, affiche: p.affiche || '', role: p.role || '', couleur: p.couleur, voix: p.voix})),
           enigmes: j.enigmes.map(id => trouver(P.enigmes, id)).filter(Boolean).map(e => ({id: e.id, nom: e.nom, question: e.question || '', reponse: e.reponse || '', indice: e.indice || ''}))};
@@ -229,7 +236,7 @@ function brancher(){
   if(!m || !m.edition){ setTimeout(brancher, 80); return; }
   m.format(format); m.edition(mode === 'modifier'); cadrer();
   m.quandChange = (id, patch) => { const p = pageCourante(); if(!p) return; Object.assign(mise(p, format, id), patch); changer(true); rendreFiche(); };
-  m.quandSelection = id => { sel.el = id; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); } };
+  m.quandSelection = id => { sel.el = id; if(id) ficheOuverte = true; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); } };
   m.quandPage = id => { sel.page = id; sel.el = null; rendreCote(); rendrePanneau(); };
   m.quandTexte = (id, t, fini) => {   // le texte écrit directement dans l'aperçu
     const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
@@ -240,6 +247,7 @@ function brancher(){
   };
   m.quandMenu = (id, x, y) => { const r = jeu.getBoundingClientRect(), k = r.width/(jeu.offsetWidth || 1); menuElement(id, r.left + x*k, r.top + y*k); };
   m.quandStyle = (id, quoi) => { const p = pageCourante(), e = p && trouver(p.elements, id); if(e){ basculer(e, quoi); rendreFiche(); } };
+  try{ brancherAideApercu(jeu.contentWindow); }catch(er){}
   try{ const w = jeu.contentWindow; w.addEventListener('pointerdown', fermerCtx, true); w.addEventListener('keydown', ev => { if(ev.key === 'Escape') fermerCtx(); else if(!(m.ecrit && m.ecrit()) && !champ(ev.target)) toucheAnnuler(ev); }); }catch(er){}
   appliquer();
 }
@@ -287,6 +295,7 @@ document.addEventListener('click', e => document.querySelectorAll('.liste.ouvert
 document.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
   if(!$('menuCtx').hidden){ fermerCtx(); return; }
+  if(!$('confVoile').hidden){ fermerConf(); return; }
   if(!$('cleVoile').hidden){ fermerCle(); return; }
   if(!$('menu').hidden){ fermerMenu(); return; }
   document.querySelectorAll('.liste.ouverte').forEach(l => { l._close(); l.querySelector('.liste-btn').focus(); });
@@ -323,11 +332,12 @@ function rendreMenu(){
   $('mGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="menu-item" data-g="${g}" aria-current="${onglet === g}"><i aria-hidden="true">${ic}</i>${nom}<small>${compte(g)}</small></button>`).join('');
   $('mGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { choisirOnglet(b.dataset.g); fermerMenu(); }; });
   $('mSauvegardes').setAttribute('aria-current', String(onglet === 'sauvegardes'));
+  rendreCorbeille();
 }
 function ouvrirJeu(id){ sel.jeu = id; sel.page = ''; sel.el = null; verifierSelection(); rendreCote(); choisirOnglet('page'); }
 function nouveauJeu(){
   let n = P.jeux.length + 1; while(P.jeux.some(j => j.nom === 'Jeu ' + n)) n++;
-  const j = {id: nouvelId('j'), nom: 'Jeu ' + n, personnages: [], enigmes: [], adresse: null, enLigne: null, pages: [pageVide('Accueil')], cote: []};
+  const j = {id: nouvelId('j'), nom: 'Jeu ' + n, personnages: [], enigmes: [], adresse: null, enLigne: null, pages: [pageVide('Accueil')], cote: [], concept: '', joueurs: 1, prix: 'gratuit'};
   P.jeux.push(j); changer(false); ouvrirJeu(j.id);
   etat('« ' + j.nom + ' » est créé : sa page d\'accueil est vierge.', 'ok'); setTimeout(montrerEtat, 3500);
 }
@@ -343,22 +353,16 @@ function choisirOnglet(o){
   if(jeuCourant() && o === 'bienvenue') o = 'page';
   onglet = o;
   PANNEAUX.forEach(x => { $('p-' + x).hidden = x !== o; });
-  ONGLETS.forEach(x => $('o-' + x).setAttribute('aria-selected', String(x === o)));
   $('retourPage').hidden = !(jeuCourant() && !ONGLETS.includes(o));
   $('app').classList.toggle('sans-jeu', !jeuCourant());
   if(o !== 'voix' && o !== 'persos') arreter();
+  if(jeuCourant()) rendreCote();   // à gauche, ce qui est ouvert à droite : le jeu, ou une page
   $('panneau').scrollTop = 0;
   rendrePanneau(); appliquer();
 }
 function rendrePanneau(){
   ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, jeu: rendreJeu, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux, sauvegardes: rendreSauvegardes})[onglet]();
 }
-ONGLETS.forEach(x => { $('o-' + x).onclick = () => choisirOnglet(x); });
-$('o-page').parentNode.addEventListener('keydown', e => {
-  if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-  const i = (Math.max(0, ONGLETS.indexOf(onglet)) + (e.key === 'ArrowRight' ? 1 : ONGLETS.length - 1)) % ONGLETS.length;
-  choisirOnglet(ONGLETS[i]); $('o-' + ONGLETS[i]).focus();
-});
 $('retourPageBtn').onclick = () => choisirOnglet('page');
 function rendreBienvenue(){
   $('bGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="petit" data-g="${g}">${ic} ${nom}</button>`).join('');
@@ -368,15 +372,15 @@ function rendreBienvenue(){
 /* ---------- la barre des pages (accueil, tableau 1, 2…) ---------- */
 function rendreCote(){
   const j = jeuCourant(); $('app').classList.toggle('sans-jeu', !j); if(!j) return;
-  $('jeuNom').textContent = j.nom || 'Sans nom';
-  const bouton = p => `<button type="button" data-p="${esc(p.id)}" aria-pressed="${p.id === sel.page}">${esc(p.nom || 'Sans nom')}</button>`;
+  $('jeuNom').textContent = j.nom || 'Sans nom'; $('jeuNom').setAttribute('aria-pressed', String(onglet === 'jeu'));
+  const bouton = p => `<button type="button" data-p="${esc(p.id)}" aria-pressed="${onglet === 'page' && p.id === sel.page}">${esc(p.nom || 'Sans nom')}</button>`;
   $('pages').innerHTML = j.pages.map(bouton).join('');
   $('pagesCote').innerHTML = (j.cote || []).map(bouton).join('');
   $('coteTitre').hidden = $('pagesCote').hidden = !(j.cote || []).length;
   const c = $('cote'), b = c.querySelector('[data-p][aria-pressed="true"]');   // sur le téléphone, la page ouverte reste visible dans la bande
   if(b && c.scrollWidth > c.clientWidth + 2){ const r = b.getBoundingClientRect(), rc = c.getBoundingClientRect(); if(r.left < rc.left) c.scrollLeft += r.left - rc.left - 10; else if(r.right > rc.right) c.scrollLeft += r.right - rc.right + 10; }
 }
-function ouvrirPage(id){ sel.page = id; sel.el = null; rendreCote(); if(!ONGLETS.includes(onglet)) choisirOnglet('page'); else { rendrePanneau(); appliquer(); } }
+function ouvrirPage(id){ sel.page = id; sel.el = null; if(onglet !== 'page') choisirOnglet('page'); else { rendreCote(); rendrePanneau(); appliquer(); } }
 // toucher : ouvrir la page ; clic droit : son menu ; appui long : la saisir pour la glisser plus haut ou plus bas (sans bouger : son menu)
 let tirage = null, bloquerClic = 0;
 $('cote').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if(!b || Date.now() - bloquerClic < 500) return; ouvrirPage(b.dataset.p); });
@@ -481,9 +485,9 @@ function menuPage(id, x, y){
   const deCote = j.cote.includes(p), i = j.pages.indexOf(p), off = peutPartir(j, p) ? '' : ' disabled';
   const h = `<p class="ctx-titre">${esc(p.nom || 'Sans nom')}${deCote ? ' · mis de côté' : ''}</p>
     <button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Changer son nom</button>
-    ${deCote ? '' : `<button type="button" role="menuitem" data-a="haut"${i <= 0 ? ' disabled' : ''}><i aria-hidden="true">↑</i>Plus tôt dans le jeu</button>
-    <button type="button" role="menuitem" data-a="bas"${i >= j.pages.length - 1 ? ' disabled' : ''}><i aria-hidden="true">↓</i>Plus tard dans le jeu</button>
-    <p class="ctx-aide">Ou appui long sur la page, puis glisse-la.</p>`}
+    ${p.elements.length ? `<button type="button" role="menuitem" data-a="copier"><i aria-hidden="true">⇄</i>Reprendre la mise en page ${format === 'tel' ? 'de l\'ordinateur' : 'du téléphone'}</button>` : ''}
+    ${deCote ? '' : `<hr><button type="button" role="menuitem" data-a="haut"${i <= 0 ? ' disabled' : ''}><i aria-hidden="true">↑</i>Plus tôt dans le jeu</button>
+    <button type="button" role="menuitem" data-a="bas"${i >= j.pages.length - 1 ? ' disabled' : ''}><i aria-hidden="true">↓</i>Plus tard dans le jeu</button>`}
     <hr>
     ${deCote ? '<button type="button" role="menuitem" data-a="remettre"><i aria-hidden="true">↩</i>Remettre dans le jeu</button>'
              : `<button type="button" role="menuitem" data-a="cote"${off}><i aria-hidden="true">⇣</i>Mettre de côté</button>`}
@@ -493,6 +497,7 @@ function menuPage(id, x, y){
     if(a === 'suppr'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.querySelector('span').textContent = 'Sûr ? Toucher encore'; return; } fermerCtx(); supprimerPage(j, p); return; }
     fermerCtx();
     if(a === 'nom') renommerPage(id);
+    else if(a === 'copier'){ p.mises[format] = clone(p.mises[AUTRE[format]] || {}); changer(true); if(ONGLETS.includes(onglet)) rendrePanneau(); }
     else if(a === 'haut' || a === 'bas') bougerPage(j, p, a === 'haut' ? -1 : 1);
     else if(a === 'cote') mettreDeCote(j, p);
     else if(a === 'remettre') remettre(j, p);
@@ -556,7 +561,7 @@ function menuElement(id, x, y){
   ouvrirCtx(dessiner(), x, y, (a, b) => {
     const m = mise(p, format, e.id);
     if(a === 'ecrire'){ fermerCtx(); ecrireDans(e.id); return; }
-    if(a === 'reglages'){ fermerCtx(); ficheOuverte = true; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); } const c = $('calques').querySelector('.carte-el.ouverte'); if(c) c.scrollIntoView({block: 'start', behavior: RM ? 'auto' : 'smooth'}); return; }
+    if(a === 'reglages'){ fermerCtx(); ficheOuverte = true; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); } const c = $('calques').querySelector('.dossier'); if(c) c.scrollIntoView({block: 'start', behavior: RM ? 'auto' : 'smooth'}); return; }
     if(a === 'suppr'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.querySelector('span').textContent = 'Sûr ? Toucher encore'; return; } fermerCtx(); supprimerEl(p, e); return; }
     if(a === 'gras' || a === 'italique'){ basculer(e, a); rendreFiche(); redessinerCtx(dessiner(), a); return; }
     if(a.indexOf('align:') === 0) m.align = a.slice(6);
@@ -590,37 +595,16 @@ $('ajouterPage').onclick = () => {
 
 /* ---------- Mise en page ---------- */
 function libelle(e){
-  if(e.type === 'image'){ const im = trouver(P.images, e.image); return im ? 'Image ' + (P.images.indexOf(im) + 1) + ' · ' + im.nom : 'Image (vide)'; }
+  if(e.type === 'image'){ const im = trouver(P.images, e.image); return e.nom || (im ? im.nom : 'Image (vide)'); }
   return (e.texte || '').split('\n')[0].slice(0, 42) || TYPES[genre(e)][1];
 }
 function rendreMiseEnPage(){
   const p = pageCourante(); if(!p) return;
-  $('pgTitre').textContent = p.nom + ' · version ' + NOM_FORMAT[format];
-  rendreCalques(); rendreFiche();
-  const j = jeuCourant(), i = j.pages.indexOf(p), deCote = j.cote.includes(p);
-  if(deCote) $('pgTitre').textContent = p.nom + ' · mis de côté · version ' + NOM_FORMAT[format];
-  $('pgNom').value = p.nom || '';
-  $('pgFond').innerHTML = FONDS.map(c => `<button type="button" data-c="${c}" aria-label="Fond ${c}" aria-pressed="${c === p.fond}" style="background:${c}"></button>`).join('');
-  $('pgFond').onclick = e => { const b = e.target.closest('[data-c]'); if(!b) return; p.fond = b.dataset.c; $('pgFond').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); changer(true); };
-  $('pgCopier').textContent = 'Reprendre la mise en page de la version ' + NOM_FORMAT[AUTRE[format]];
-  $('pgCopier').hidden = !p.elements.length;
-  $('pgOrdre').hidden = deCote || j.pages.length < 2;
-  $('pgAvant').disabled = i <= 0; $('pgApres').disabled = i >= j.pages.length - 1;
-  $('pgCote').textContent = deCote ? '↩ Remettre dans le jeu' : '⇣ Mettre de côté';
-  $('pgCote').disabled = !deCote && j.pages.length < 2;
-  $('pgCote').onclick = () => deCote ? remettre(j, p) : mettreDeCote(j, p);
-  $('pgArchiver').disabled = !peutPartir(j, p);
-  $('pgArchiver').onclick = () => archiverPage(j, p);
-  $('pgSuppr').hidden = !peutPartir(j, p);
-  confirmer($('pgSuppr'), () => supprimerPage(j, p));
+  $('pgTitre').textContent = p.nom || 'Sans nom';
+  rendreCalques(); rendreFiche();   // la page elle-même (nom, fond, place…) : clic droit sur elle, dans la liste des pages
 }
-const FAMILLES = {   // l'onglet, « ajouter … », la liste vide, l'ordre
-  image: ['Images', 'une image', 'Aucune image sur cette page.', 'La 1re de la liste est devant les autres.'],
-  titre: ['Titres', 'un titre', 'Aucun titre sur cette page.', 'Le 1er de la liste est devant les autres.'],
-  texte: ['Textes', 'un texte', 'Aucun texte sur cette page.', 'Le 1er de la liste est devant les autres.'],
-  touche: ['Touches', 'une touche', 'Aucune touche sur cette page.', 'La 1re de la liste est devant les autres.']
-};
-let famille = 'image', ficheOuverte = false, cleCalques = '';
+const FAMILLES = {fond: ['Fond'], image: ['Images', 'une image', 'Image'], titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], touche: ['Touches', 'une touche', 'Touche']};
+let famille = 'fond', ficheOuverte = false, cleCalques = '';
 function sousTitre(p, e){
   const m = mise(p, format, e.id), t = [];
   if(e.type === 'image' && m.plein) t.push('en fond, sur tout l\'écran');
@@ -628,44 +612,56 @@ function sousTitre(p, e){
   if(m.cache) t.push('pas sur la version ' + NOM_FORMAT[format]);
   return t.join(' · ');
 }
+function rendreFond(p){   // l'onglet Fond : la couleur derrière la page
+  const box = $('pgFonds');
+  box.innerHTML = FONDS.map(c => `<button type="button" data-fond="${c}" aria-pressed="${c === p.fond}" aria-label="Fond ${c}" style="background:${c}"></button>`).join('');
+  box.onclick = ev => {
+    const b = ev.target.closest('[data-fond]'); if(!b) return;
+    p.fond = b.dataset.fond; box.querySelectorAll('[data-fond]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true);
+  };
+}
 function rendreCalques(){
   const p = pageCourante(); if(!p) return;
   const e0 = elCourant(); if(e0 && genre(e0) !== famille) famille = genre(e0);   // l'onglet suit l'élément choisi
-  const [, un, vide, ordreTxt] = FAMILLES[famille];
-  const tous = parOrdre(p, format), els = tous.filter(e => genre(e) === famille);
-  $('familles').querySelectorAll('[data-fam]').forEach(b => {
-    const n = tous.filter(e => genre(e) === b.dataset.fam).length, oui = b.dataset.fam === famille;
-    b.setAttribute('aria-selected', String(oui)); b.tabIndex = oui ? 0 : -1;
-    b.querySelector('.nb').textContent = n ? String(n) : '';
-  });
-  $('famAide').textContent = els.length ? 'Choisis ' + un + ' pour ouvrir ses réglages. ' + ordreTxt : vide;
-  $('ajoutFam').textContent = '＋ Ajouter ' + un; $('ajoutFam').dataset.ajout = famille;
+  $('familles').querySelectorAll('[data-fam]').forEach(b => { const oui = b.dataset.fam === famille; b.setAttribute('aria-selected', String(oui)); b.tabIndex = oui ? 0 : -1; });
+  $('titreFam').textContent = FAMILLES[famille][0];
+  const box = $('calques'), fond = famille === 'fond';
+  $('pgFonds').hidden = !fond; box.hidden = fond;
+  if(fond){ rendreFond(p); cleCalques = ''; return; }
+  const [nom, un, mot] = FAMILLES[famille];
+  const els = p.elements.filter(e => genre(e) === famille);   // numérotés dans l'ordre où on les a posés : « Image 1 » reste « Image 1 »
   const ouvert = ficheOuverte && e0 && genre(e0) === famille ? e0.id : '';
-  const box = $('calques'), cle = [p.id, format, famille, els.map(e => e.id).join(','), sel.el || '', ouvert].join('|');
-  if(cle !== cleCalques || box.childElementCount !== els.length){   // sinon on ne refait que les textes : on ne perd pas ce qu'on écrit dans la fiche
+  const cle = [p.id, format, famille, els.map(e => e.id + (e.cote ? '*' : '')).join(','), sel.el || '', ouvert].join('|');
+  if(cle !== cleCalques || !box.firstChild){   // sinon on ne refait que les textes : on ne perd pas ce qu'on écrit dans le dossier
     cleCalques = cle;
-    box.innerHTML = els.map(e => `<div class="carte-el${e.id === ouvert ? ' ouverte' : ''}" data-ligne="${esc(e.id)}" aria-current="${e.id === sel.el}">
-      <div class="entete-el"><button type="button" class="choix" data-el="${esc(e.id)}" aria-expanded="${e.id === ouvert}"><i aria-hidden="true"${famille === 'image' ? ' class="vign"' : ''}>${famille === 'image' ? '' : TYPES[famille][0]}</i><span><b class="nom"></b><small></small></span><em class="fleche" aria-hidden="true">▸</em></button><button type="button" class="oeil" data-oeil="${esc(e.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}"></button></div>
-      ${e.id === ouvert ? '<div class="fiche-el" id="elFiche"></div>' : ''}</div>`).join('');
-    box.hidden = !els.length;
-    box.querySelectorAll('[data-el]').forEach(b => { b.onclick = () => {
+    const x = ouvert ? trouver(p.elements, ouvert) : null;
+    const onglets = els.map((e, i) => `<button type="button" role="tab" class="dos${e.cote ? ' de-cote' : ''}${e.id === sel.el ? ' choisi' : ''}" data-el="${esc(e.id)}" aria-selected="${e.id === ouvert}">${mot} ${i + 1}</button>`).join('')
+      + `<button type="button" class="dos ajout" id="ajoutFam" aria-label="Ajouter ${un}">${els.length ? '＋' : '＋ Ajouter'}</button>`;
+    const dossier = x ? `<div class="dossier" data-ligne="${esc(x.id)}" role="tabpanel">
+        <div class="dos-tete">${famille === 'image' ? '<i class="vign" aria-hidden="true"></i>' : ''}<span><b class="nom"></b><small></small></span>${x.cote
+          ? `<button type="button" class="oeil" data-remettre="${esc(x.id)}">↩ Remettre</button>`
+          : `<button type="button" class="oeil" data-oeil="${esc(x.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}"></button>`}</div>
+        ${x.cote ? '' : '<div class="fiche-el" id="elFiche"></div>'}</div>` : '';
+    box.innerHTML = `<div class="onglets-dos${x ? ' ouvert' : ''}" role="tablist" aria-label="${esc(nom)}">${onglets}</div>${dossier}`;
+    box.querySelectorAll('.dos[data-el]').forEach(b => { b.onclick = () => {
+      if(Date.now() - sansClicCarte < 600) return;   // un appui long vient d'ouvrir son menu
       const id = b.dataset.el;
-      if(sel.el === id && ficheOuverte) ficheOuverte = false; else { sel.el = id; ficheOuverte = true; }   // toucher la carte ouverte la referme
+      if(sel.el === id && ficheOuverte) ficheOuverte = false; else { sel.el = id; ficheOuverte = true; }   // toucher l'onglet du dossier ouvert le referme
       rendreCalques(); rendreFiche(); appliquer();
     }; });
+    $('ajoutFam').onclick = () => { const e = ajouter(famille); rendreMiseEnPage(); if(e && e.type !== 'image') ecrireDans(e.id); };
     box.querySelectorAll('[data-oeil]').forEach(b => { b.onclick = () => { const m = mise(p, format, b.dataset.oeil); m.cache = !m.cache; changer(true); rendreCalques(); rendreFiche(); }; });
-    if(ouvert) rendreFiche();
+    box.querySelectorAll('[data-remettre]').forEach(b => { b.onclick = () => { const y = trouver(p.elements, b.dataset.remettre); if(y) elDeCote(p, y, false); }; });
+    if(x && !x.cote) rendreFiche();
   }
-  els.forEach(e => {
-    const c = box.querySelector(`[data-ligne="${CSS.escape(e.id)}"]`); if(!c) return;
-    const m = mise(p, format, e.id), s = sousTitre(p, e), sm = c.querySelector('small');
-    c.classList.toggle('cache', !!m.cache);
-    c.querySelector('.nom').textContent = libelle(e);
-    sm.textContent = s; sm.hidden = !s;
-    c.querySelector('.oeil').textContent = m.cache ? 'Caché' : 'Montré';
-    const v = c.querySelector('.vign'), im = v && trouver(P.images, e.image);   // la vignette de l'image choisie
-    if(v) v.style.backgroundImage = im ? `url('${srcImage(im)}')` : '';
-  });
+  const d = box.querySelector('.dossier'), e = d && trouver(p.elements, d.dataset.ligne); if(!e) return;
+  const m = mise(p, format, e.id), s = e.cote ? 'Mis de côté' : sousTitre(p, e), sm = d.querySelector('.dos-tete small'), nm = d.querySelector('.dos-tete .nom'), o = d.querySelector('[data-oeil]');
+  d.classList.toggle('cache', !e.cote && !!m.cache);
+  if(nm) nm.textContent = libelle(e);
+  if(sm){ sm.textContent = s; sm.hidden = !s; }
+  if(o) o.textContent = m.cache ? 'Caché' : 'Montré';
+  const v = d.querySelector('.vign'), im = v && trouver(P.images, e.image);   // la vignette de l'image choisie
+  if(v) v.style.backgroundImage = im ? `url('${srcImage(im)}')` : '';
 }
 function optionsFonction(j){
   return [['rien', 'Ne fait rien pour l\'instant'], ['demarrer', 'Démarrer le jeu', 'plein écran, puis la page suivante'], ['suivant', 'Aller à la page suivante'],
@@ -680,14 +676,14 @@ function ordre(p, e, devant){
   m.z = autres.length ? (devant ? Math.max(...autres) + 1 : Math.min(...autres) - 1) : 0;
 }
 function rendreFiche(){
-  const p = pageCourante(), e = elCourant(), f = $('elFiche');   // la fiche n'existe que dans la carte ouverte
+  const p = pageCourante(), e = elCourant(), f = $('elFiche');   // la fiche n'existe que dans le dossier ouvert
   if(!p || !e || !f) return;
   const m = mise(p, format, e.id), plein = !!(m.plein && e.type === 'image');
   let h = '';
-  if(e.type === 'image') h += `<div class="champ"><span class="lib" id="lfImg">Quelle image (galerie photos)</span><div id="fImage" data-lab="lfImg"></div></div>
-      <div class="oui-non"><span id="lfPlein">En fond, sur tout l'écran</span><div class="seg" id="fPlein" role="group" aria-labelledby="lfPlein"></div></div>`;
-  const forme = `<p class="aide">Tu peux aussi écrire directement dans l'aperçu : touche le texte une 2e fois.</p>
-      <div class="champ"><span class="lib" id="lfForme">Les lettres</span><div class="seg" id="fForme" role="group" aria-labelledby="lfForme"><button type="button" data-f="gras"><b>Gras</b></button><button type="button" data-f="italique"><em>Italique</em></button></div></div>`;
+  if(e.type === 'image' && P.images.length > 1) h += `<div class="champ"><span class="lib" id="lfImg">Changer d'image</span><div class="vignettes" id="fImage" role="radiogroup" aria-labelledby="lfImg">${P.images.map(im =>
+        `<button type="button" role="radio" data-im="${esc(im.id)}" aria-checked="${im.id === e.image}" aria-label="${esc(im.nom)}" style="background-image:url('${esc(srcImage(im))}')"></button>`).join('')}</div></div>`;
+  if(e.type === 'image') h += `<div class="oui-non"><span id="lfPlein">En fond, sur tout l'écran</span><div class="seg" id="fPlein" role="group" aria-labelledby="lfPlein"></div></div>`;
+  const forme = `<div class="champ"><span class="lib" id="lfForme">Les lettres</span><div class="seg" id="fForme" role="group" aria-labelledby="lfForme"><button type="button" data-f="gras"><b>Gras</b></button><button type="button" data-f="italique"><em>Italique</em></button></div></div>`;
   if(e.type === 'texte') h += `<label class="champ"><span class="lib">Le texte</span><textarea id="fTexte"></textarea></label>${forme}
       <div class="champ"><span class="lib" id="lfStyle">Le style</span><div class="seg" id="fStyle" role="group" aria-labelledby="lfStyle"></div></div>
       <div class="champ"><span class="lib" id="lfAlign">L'alignement</span><div class="seg" id="fAlign" role="group" aria-labelledby="lfAlign"></div></div>`;
@@ -703,7 +699,8 @@ function rendreFiche(){
   f.innerHTML = h;
   const maj = () => { changer(true); rendreCalques(); };
   if(e.type === 'image'){
-    liste($('fImage'), P.images.map((im, i) => [im.id, 'Image ' + (i + 1) + ' · ' + im.nom, im.type === 'photo' ? 'photo' : 'dessin animé']), e.image, v => { e.image = v; maj(); });
+    const fi = $('fImage');
+    if(fi) fi.onclick = ev => { const b = ev.target.closest('[data-im]'); if(!b || b.dataset.im === e.image) return; e.image = b.dataset.im; fi.querySelectorAll('[data-im]').forEach(x => x.setAttribute('aria-checked', String(x === b))); maj(); };
     seg($('fPlein'), [[true, 'Oui'], [false, 'Non']], () => !!m.plein, v => { m.plein = v; maj(); rendreFiche(); });
   }
   if(e.type !== 'image'){
@@ -765,12 +762,83 @@ $('familles').onkeydown = ev => {
   const fs = Object.keys(FAMILLES), i = (fs.indexOf(famille) + (ev.key === 'ArrowRight' ? 1 : fs.length - 1)) % fs.length;
   ev.preventDefault(); $('familles').querySelector(`[data-fam="${fs[i]}"]`).click(); $('familles').querySelector(`[data-fam="${fs[i]}"]`).focus();
 };
-$('ajoutFam').onclick = () => { const e = ajouter(famille); rendreMiseEnPage(); if(e && e.type !== 'image') ecrireDans(e.id); };
-$('pgNom').oninput = () => { const p = pageCourante(); if(!p) return; p.nom = $('pgNom').value; changer(false); rendreCote(); $('pgTitre').textContent = p.nom + ' · version ' + NOM_FORMAT[format]; };
-$('pgCopier').onclick = () => { const p = pageCourante(); if(!p) return; p.mises[format] = clone(p.mises[AUTRE[format]] || {}); changer(true); rendreMiseEnPage(); };
-function deplacerPage(d){ const j = jeuCourant(), p = pageCourante(); if(j && p) bougerPage(j, p, d); }
-$('pgAvant').onclick = () => deplacerPage(-1);
-$('pgApres').onclick = () => deplacerPage(1);
+
+/* ---------- clic droit sur un onglet de dossier (appui long sur le téléphone) : renommer, mettre de côté, mettre dans la galerie, supprimer (V13) ---------- */
+let appuiCarte = null, sansClicCarte = 0;
+function menuCarte(id, x, y){
+  const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
+  const g = genre(e), nommer = g === 'image' || g === 'touche';
+  const h = `<p class="ctx-titre">${esc(libelle(e))}${e.cote ? ' · mis de côté' : ''}</p>
+    ${nommer ? '<button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Renommer</button>'
+             : e.cote ? '' : '<button type="button" role="menuitem" data-a="ecrire"><i aria-hidden="true">✎</i>Écrire le texte</button>'}
+    ${e.cote ? '<button type="button" role="menuitem" data-a="remettre"><i aria-hidden="true">↩</i>Remettre sur la page</button>'
+             : '<button type="button" role="menuitem" data-a="cote"><i aria-hidden="true">⇣</i>Mettre de côté</button>'}
+    ${g === 'image' ? '<button type="button" role="menuitem" data-a="galerie"><i aria-hidden="true">🗂</i>Mettre dans la galerie</button>' : ''}
+    <hr><button type="button" role="menuitem" class="danger" data-a="suppr"><i aria-hidden="true">🗑</i><span>Supprimer</span></button>`;
+  ouvrirCtx(h, x, y, (a, b) => {
+    if(a === 'suppr'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.querySelector('span').textContent = 'Sûr ? Toucher encore'; return; } fermerCtx(); supprimerEl(p, e); return; }
+    fermerCtx();
+    if(a === 'nom') renommerEl(id);
+    else if(a === 'ecrire'){ sel.el = id; ficheOuverte = true; rendreCalques(); rendreFiche(); ecrireDans(id); }
+    else if(a === 'cote' || a === 'remettre') elDeCote(p, e, a === 'cote');
+    else if(a === 'galerie') versGalerie(p, e);
+  });
+}
+function elDeCote(p, e, oui){   // mis de côté : gardé sur la page (son onglet en pointillé), mais ni dans l'aperçu ni pour les joueurs
+  if(oui) e.cote = true; else delete e.cote;
+  sel.el = e.id; ficheOuverte = true; famille = genre(e); changer(true); rendreCalques(); rendreFiche();
+}
+function versGalerie(p, e){   // l'image quitte la page ; elle reste dans la galerie photos
+  const nom = libelle(e); supprimerEl(p, e);
+  etat('« ' + nom + ' » n\'est plus sur la page : elle reste dans la Galerie photos.', 'ok'); setTimeout(montrerEtat, 4000);
+}
+function renommerEl(id){   // le nom s'écrit en haut de son dossier (une touche : ce qui est écrit dessus)
+  const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
+  if(sel.el !== id || !ficheOuverte){ sel.el = id; ficheOuverte = true; rendreCalques(); rendreFiche(); appliquer(); }
+  const c = $('calques').querySelector(`.dossier[data-ligne="${CSS.escape(id)}"]`), b = c && c.querySelector('.dos-tete .nom'); if(!b) return;
+  const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'renommer'; inp.autocomplete = 'off'; inp.value = libelle(e);
+  inp.setAttribute('aria-label', e.type === 'touche' ? 'Ce qui est écrit sur la touche' : 'Le nom de l\'image');
+  b.replaceWith(inp); inp.focus(); inp.select();
+  let fini = false;
+  const finir = garder => {
+    if(fini) return; fini = true;
+    const v = inp.value.trim();
+    if(garder && v && v !== libelle(e)){
+      if(e.type === 'touche') e.texte = v;
+      else { const im = trouver(P.images, e.image); if(im && v === im.nom) delete e.nom; else e.nom = v; }   // le nom de cette image sur cette page
+      changer(true);
+    }
+    cleCalques = ''; rendreCalques(); rendreFiche();
+  };
+  inp.onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); finir(true); } else if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); finir(false); } };
+  inp.onblur = () => finir(true);
+}
+const visee = t => {   // l'élément d'un onglet de dossier, ou du haut du dossier ouvert
+  if(t.closest('.fiche-el, input, .oeil')) return null;
+  const b = t.closest('.dos[data-el]'); if(b) return {id: b.dataset.el, n: b};
+  const d = t.closest('.dos-tete'); return d ? {id: d.parentNode.dataset.ligne, n: d} : null;
+};
+$('calques').addEventListener('contextmenu', ev => {
+  const c = visee(ev.target); if(!c) return;   // dans ses réglages : le menu habituel (coller…)
+  ev.preventDefault();
+  if(ev.pointerType && ev.pointerType !== 'mouse') return;   // l'appui long s'en occupe
+  let x = ev.clientX, y = ev.clientY; if(!x && !y){ const r = c.n.getBoundingClientRect(); x = r.left + 24; y = r.bottom; }
+  menuCarte(c.id, x, y);
+});
+$('calques').addEventListener('pointerdown', ev => {
+  if(ev.pointerType === 'mouse' || ev.button > 0) return;
+  const c = visee(ev.target); if(!c) return;
+  const a = {id: c.id, x: ev.clientX, y: ev.clientY, pid: ev.pointerId};
+  a.t = setTimeout(() => { if(appuiCarte !== a) return; appuiCarte = null; sansClicCarte = Date.now(); try{ if(navigator.vibrate) navigator.vibrate(12); }catch(er){} menuCarte(a.id, a.x, a.y); }, 450);
+  appuiCarte = a;
+});
+$('calques').addEventListener('keydown', ev => {
+  if((ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') || !ev.target.closest('.onglets-dos')) return;
+  const bs = [...$('calques').querySelectorAll('.onglets-dos .dos')], i = bs.indexOf(ev.target); if(i < 0) return;
+  ev.preventDefault(); bs[(i + (ev.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length].focus();
+});
+$('calques').addEventListener('pointermove', ev => { const a = appuiCarte; if(a && ev.pointerId === a.pid && Math.hypot(ev.clientX - a.x, ev.clientY - a.y) > 8){ clearTimeout(a.t); appuiCarte = null; } });
+['pointerup', 'pointercancel'].forEach(t => $('calques').addEventListener(t, ev => { const a = appuiCarte; if(a && ev.pointerId === a.pid){ clearTimeout(a.t); appuiCarte = null; } }));
 
 /* ---------- Le jeu ---------- */
 const adresseDe = j => j.adresse ? SITE + 'jeux/' + j.adresse + '/' : '';
@@ -784,29 +852,62 @@ function bascules(el, liste_, choisis, vide){
 }
 function rendreJeu(){
   const j = jeuCourant(); if(!j) return;
+  $('jTitre').textContent = 'Le jeu : ' + (j.nom || 'Sans nom');
   $('jNom').value = j.nom || '';
-  $('jPages').textContent = j.pages.length + (j.pages.length > 1 ? ' pages : ' : ' page : ') + j.pages.map(p => p.nom).join(', ') + '.'
-    + (j.cote.length ? ' Mis de côté : ' + j.cote.map(p => p.nom).join(', ') + '.' : '');
-  bascules($('jPersos'), P.personnages, j.personnages, 'La galerie des personnages est vide pour l\'instant (menu ☰).');
-  bascules($('jEnigmes'), P.enigmes, j.enigmes, 'La galerie des énigmes est vide pour l\'instant (menu ☰).');
+  $('jConcept').value = j.concept || '';
+  pas($('jJoueurs'), () => j.joueurs || 1, v => { j.joueurs = v; changer(false); }, {mini: 1, maxi: 50, saut: 1, unite: ''});
+  seg($('jPrix'), [['gratuit', 'Gratuit'], ['payant', 'Payant']], () => j.prix === 'payant' ? 'payant' : 'gratuit', v => { j.prix = v; changer(false); });
+  bascules($('jPersos'), P.personnages, j.personnages, 'Aucun pour l\'instant.');
+  bascules($('jEnigmes'), P.enigmes, j.enigmes, 'Aucune pour l\'instant.');
   const a = adresseDe(j);
   const sujet = 'Un jeu pour toi : ' + j.nom, corps = 'Bonjour,\r\n\r\nJe t\'invite à jouer à « ' + j.nom + ' ».\r\nTouche ce lien pour l\'ouvrir, sur un téléphone ou un ordinateur :\r\n' + a + '\r\n\r\nBon jeu !\r\n';
   const mail = 'mailto:?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
   $('jEnLigne').innerHTML = j.enLigne
     ? `<p class="en-ligne-titre">« ${esc(j.nom)} » est en ligne <small>depuis le ${esc(dateCourte(j.enLigne))}</small></p>
-       <p class="aide">Son lien, à donner aux joueurs :</p><a class="lien" id="lienJeu" href="${esc(a)}" target="_blank" rel="noopener">${esc(a)}</a>
+       <a class="lien" id="lienJeu" href="${esc(a)}" target="_blank" rel="noopener">${esc(a)}</a>
        <div class="rangee"><button type="button" class="petit" id="copierLien">Copier le lien</button><a class="petit bouton" id="mailJeu" href="${esc(mail)}">Envoyer par mail</a>${navigator.share ? '<button type="button" class="petit" id="partagerJeu">Partager…</button>' : ''}</div>
-       <figure class="qr"><canvas id="qrJeu" role="img" aria-label="Le QR code du lien du jeu"></canvas><figcaption>Son QR code : on le vise avec l'appareil photo d'un téléphone, et le jeu s'ouvre.</figcaption></figure>
-       <div class="rangee"><button type="button" class="petit" id="qrImage">Enregistrer l'image du QR code</button></div>
-       <p class="aide">Après un changement, touche encore le bouton ci-dessous pour mettre le jeu à jour.</p>`
-    : '<p class="aide">Pas encore en ligne. Le bouton crée le jeu fini à son propre lien, fait avec son nom : les joueurs n\'auront que ce lien, jamais l\'atelier. Ensuite, tu pourras copier le lien, l\'envoyer par mail ou montrer son QR code. Le jeu pourra aussi s\'installer comme une application.</p>';
+       <figure class="qr"><canvas id="qrJeu" role="img" aria-label="Le QR code du lien du jeu"></canvas></figure>
+       <div class="rangee"><button type="button" class="petit" id="qrImage">Enregistrer l'image du QR code</button></div>`
+    : '';
   if(j.enLigne) brancherPartage(j, a);
   $('finaliser').textContent = j.enLigne ? 'Mettre à jour le jeu en ligne' : 'Mettre ce jeu en ligne';
-  confirmer($('jSuppr'), () => {
-    P.jeux.splice(P.jeux.indexOf(j), 1); sel.jeu = ''; verifierSelection(); changer(true); rendreCote(); choisirOnglet('bienvenue');
-    if(j.enLigne) etat('Retiré de l\'atelier. Sa page en ligne reste : demande à Claude de l\'effacer si tu veux.', 'sale');
-  });
+  $('jSuppr').onclick = () => demander('Es-tu sûr de retirer ce jeu de l\'atelier ?',
+    '« ' + (j.nom || 'Sans nom') + ' » sera gardé dans « Jeux supprimés », dans le menu ☰ : tu pourras le reprendre.' + (j.enLigne ? ' Sa page en ligne reste.' : ''),
+    'Oui, le retirer', () => retirerJeu(j));
 }
+/* ---------- les jeux supprimés (V13, Luc le 05/12) : « Retirer ce jeu » le range dans « Jeux supprimés » (menu ☰), d'où on peut le remettre ;
+   l'effacer de là l'efface pour de bon. Une question avant chacun des deux. ---------- */
+function retirerJeu(j){
+  const i = P.jeux.indexOf(j); if(i < 0) return;
+  P.jeux.splice(i, 1); P.corbeille.unshift({quand: new Date().toISOString(), jeu: j});
+  sel.jeu = ''; verifierSelection(); changer(true); rendreCote(); rendreMenu(); choisirOnglet('bienvenue');
+  etat('« ' + (j.nom || 'Sans nom') + ' » est dans « Jeux supprimés » (menu ☰).' + (j.enLigne ? ' Sa page en ligne reste.' : ''), 'ok'); setTimeout(montrerEtat, 5000);
+}
+function remettreJeu(x){
+  const i = P.corbeille.indexOf(x); if(i < 0) return;
+  P.corbeille.splice(i, 1); P.jeux.push(x.jeu); changer(false); fermerMenu(); ouvrirJeu(x.jeu.id); rendreMenu();
+}
+function effacerJeu(x){ const i = P.corbeille.indexOf(x); if(i < 0) return; P.corbeille.splice(i, 1); changer(false); rendreMenu(); }
+$('mCorbeille').onclick = () => { const o = $('mCorbeille').getAttribute('aria-expanded') !== 'true'; $('mCorbeille').setAttribute('aria-expanded', String(o)); $('mCorbeilleListe').hidden = !o; };
+function rendreCorbeille(){
+  const cb = P.corbeille || [], l = $('mCorbeilleListe');
+  $('mCorbeille').hidden = !cb.length; $('mCorbeilleNb').textContent = cb.length ? String(cb.length) : '';
+  l.hidden = !cb.length || $('mCorbeille').getAttribute('aria-expanded') !== 'true';
+  l.innerHTML = cb.map((x, i) => `<div class="menu-suppr"><span>${esc(x.jeu.nom || 'Sans nom')}<small>${x.quand ? 'retiré le ' + esc(dateCourte(x.quand)) : ''}</small></span><button type="button" class="petit" data-r="${i}">Remettre</button><button type="button" class="petit danger" data-x="${i}">Effacer</button></div>`).join('');
+  l.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => remettreJeu(cb[+b.dataset.r]); });
+  l.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { const x = cb[+b.dataset.x];
+    demander('Effacer « ' + (x.jeu.nom || 'Sans nom') + ' » pour de bon ?', 'Il ne sera plus dans « Jeux supprimés ».' + (x.jeu.enLigne ? ' Sa page en ligne reste.' : ''), 'Oui, l\'effacer', () => effacerJeu(x)); }; });
+}
+/* ---------- une question avant de retirer ou d'effacer ---------- */
+let confOui = null;
+function demander(titre, texte, oui, action){
+  $('confTitre').textContent = titre; $('confTexte').textContent = texte; $('confTexte').hidden = !texte;
+  $('confOui').textContent = oui; confOui = action; $('confVoile').hidden = false; setTimeout(() => $('confNon').focus(), 30);
+}
+function fermerConf(){ $('confVoile').hidden = true; confOui = null; }
+$('confNon').onclick = fermerConf;
+$('confVoile').addEventListener('click', e => { if(e.target === $('confVoile')) fermerConf(); });
+$('confOui').onclick = () => { const a = confOui; fermerConf(); if(a) a(); };
 const nomFichier = t => String(t).replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'jeu';
 function brancherPartage(j, a){
   const cp = $('copierLien');
@@ -824,7 +925,8 @@ function brancherPartage(j, a){
     document.body.appendChild(l); l.click(); l.remove();
   };
 }
-$('jNom').oninput = () => { const j = jeuCourant(); if(!j) return; j.nom = $('jNom').value; changer(false); $('jeuNom').textContent = j.nom || 'Sans nom'; };
+$('jNom').oninput = () => { const j = jeuCourant(); if(!j) return; j.nom = $('jNom').value; changer(false); $('jeuNom').textContent = j.nom || 'Sans nom'; $('jTitre').textContent = 'Le jeu : ' + (j.nom || 'Sans nom'); };
+$('jConcept').oninput = () => { const j = jeuCourant(); if(!j) return; j.concept = $('jConcept').value; changer(false); };
 
 /* ---------- Galerie photos ---------- */
 const filtreHeure = h => h === 'nuit' ? 'brightness(.45) saturate(.8)' : h === '19h' ? 'brightness(.72)' : h === '17h' ? 'brightness(1.08)' : 'none';
@@ -859,7 +961,7 @@ function rendreImages(){
   const im = trouver(P.images, sel.image);
   $('imageFiche').hidden = !im; if(!im) return;
   $('iNom').value = im.nom || '';
-  $('iBase').textContent = im.type === 'photo' ? 'Une photo.' : 'Un dessin animé : le manoir, dessiné par Claude. Ses réglages :';
+  $('iBase').textContent = im.type === 'photo' ? 'Une photo.' : 'Un dessin animé, fait par Claude.';
   const r = $('reglagesImage'); r.innerHTML = '';
   if(im.type === 'dessin') REGLAGES.forEach(([k, lib, opts]) => {
     const bloc = document.createElement('div'); bloc.className = 'champ';
@@ -921,7 +1023,7 @@ function rendrePersos(){
       <label class="champ"><span class="lib">Le nom qui s'affiche quand il appelle</span><input type="text" class="affiche" value="${esc(p.affiche || '')}" placeholder="Numéro masqué" autocomplete="off"></label>
       <div class="champ"><span class="lib" id="lv-${i}">Sa voix</span><div class="voix-choix"><div class="lv" data-lab="lv-${i}"></div><button type="button" class="petit ecoute">▶ Écouter</button></div></div>
       <div class="champ"><span class="lib">Sa couleur</span><div class="couleurs">${COULEURS.map(k => `<button type="button" data-k="${k}" aria-label="Couleur ${k}" aria-pressed="${k === p.couleur}" style="background:${k}"></button>`).join('')}</div></div>
-      <p class="aide">${dans.length ? 'Dans : ' + esc(dans.join(', ')) : 'Dans aucun jeu pour l\'instant (onglet Le jeu).'}</p>`;
+      <p class="aide">${dans.length ? 'Dans : ' + esc(dans.join(', ')) : 'Dans aucun jeu pour l\'instant.'}</p>`;
     box.appendChild(c);
     c.querySelector('.nom').oninput = e => { p.nom = e.target.value; c.querySelector('.pastille').textContent = initiale(p.nom); changer(false); };
     c.querySelector('.affiche').oninput = e => { p.affiche = e.target.value; changer(false); };
@@ -957,7 +1059,7 @@ function rendreEnigmes(){
       <label class="champ"><span class="lib">L'énigme (ce que lit le joueur)</span><textarea class="question"></textarea></label>
       <label class="champ"><span class="lib">La réponse</span><input type="text" class="reponse" autocomplete="off"></label>
       <label class="champ"><span class="lib">Un indice, si le joueur bloque</span><textarea class="indice"></textarea></label>
-      <p class="aide">${dans.length ? 'Dans : ' + esc(dans.join(', ')) : 'Dans aucun jeu pour l\'instant (onglet Le jeu).'}</p>
+      <p class="aide">${dans.length ? 'Dans : ' + esc(dans.join(', ')) : 'Dans aucun jeu pour l\'instant.'}</p>
       <div class="rangee"><button type="button" class="petit danger suppr">Supprimer cette énigme</button></div>`;
     box.appendChild(c);
     ['nom', 'question', 'reponse', 'indice'].forEach(k => { const x = c.querySelector('.' + k); x.value = q[k] || ''; x.oninput = () => { q[k] = x.value; changer(false); }; });
@@ -1017,14 +1119,10 @@ function rendreVoix(){
       <div class="txt"><b>${esc(v.nom)}</b><small>${esc(v.note || '')}${v.fichier || v.groupe === 'luc' ? '' : ' · pas d\'échantillon gratuit'}</small>${q.length ? `<em>Voix de : ${esc(q.join(', '))}</em>` : ''}</div>
       ${v.ecoute ? '' : `<button type="button" class="etoile" data-e="${esc(v.id)}" aria-pressed="${ret}" aria-label="Garder ${esc(v.nom)}">${ret ? '★' : '☆'}</button>`}</div>`;
   };
-  const groupe = (g, titre, aide) => { const l = VOIX.filter(v => v.groupe === g); return l.length ? `<h2>${titre}</h2>${aide ? `<p class="aide">${aide}</p>` : ''}${l.map(ligne).join('')}` : ''; };
+  const groupe = (g, titre) => { const l = VOIX.filter(v => v.groupe === g); return l.length ? `<h2 data-g="${g}">${titre}</h2>${l.map(ligne).join('')}` : ''; };
   box.innerHTML =
-    groupe('jeu', 'Voix libres, et un essai', 'Siwis, une voix de synthèse libre ; et un appel entier dit par une voix de Mistral.')
-    + groupe('femme', 'Voix de femmes, en français (Mistral)', 'Mistral n\'a pas encore de voix d\'homme en français.')
-    + groupe('homme', 'Voix d\'hommes (Mistral)', 'Leurs échantillons sont en anglais : en français, elles parleront avec un accent. Ça peut aller à un personnage étranger.')
-    + groupe('luc', 'Ta voix', 'Quand tu auras lu le texte (5 humeurs), Claude la fabrique et elle sert à tes personnages.')
-    + '<h2>Une vraie personne</h2><div class="encadre">Un proche peut aussi prêter sa voix, <b>avec son accord</b> : il lit le texte à voix haute, et Claude fabrique sa voix. Jamais la voix de quelqu\'un sans son accord.</div>'
-    + '<div class="encadre">Les voix « pas d\'échantillon gratuit » : Claude peut leur faire dire une phrase pour les écouter (environ 0,002 $ chacune, sur le compte Mistral). Demande-lui.</div>';
+    groupe('jeu', 'Voix libres, et un essai') + groupe('femme', 'Voix de femmes, en français (Mistral)')
+    + groupe('homme', 'Voix d\'hommes (Mistral)') + groupe('luc', 'Ta voix');
   box.querySelectorAll('[data-j]').forEach(b => { b.onclick = () => jouer(b.dataset.j, b); });
   box.querySelectorAll('[data-e]').forEach(b => { b.onclick = () => {
     const id = b.dataset.e, r = P.voix.retenues, i = r.indexOf(id);
@@ -1179,9 +1277,7 @@ async function sauvegarder(){
 }
 $('sauvegarder').onclick = sauvegarder;
 async function rendreSauvegardes(){
-  $('sOu').textContent = cle
-    ? 'Avec ta clé, ton travail et tes sauvegardes sont aussi sur ton site : tu les retrouves sur ton téléphone et sur ton ordinateur.'
-    : 'Sans clé GitHub, ton travail et tes sauvegardes restent seulement sur cet appareil. Avec la clé (menu ☰ → Ta clé GitHub), ils iraient aussi sur ton site : tu les retrouverais sur ton téléphone et sur ton ordinateur.';
+  $('sOu').textContent = cle ? 'Avec ta clé : sur ton site et sur cet appareil.' : 'Sans clé : seulement sur cet appareil.';
   const box = $('listeSauvegardes');
   if(cle && !listeSite){
     box.innerHTML = '<p class="aide">Lecture des sauvegardes de ton site…</p>';
@@ -1194,7 +1290,7 @@ async function rendreSauvegardes(){
   const tout = (cle ? listeSite : []).map(x => Object.assign(x, {d: dateDuNom(x.nom)}))
     .concat(copiesIci().map(c => ({ou: 'ici', nom: c.nom, genre: c.genre, note: c.note, texte: c.texte, d: new Date(c.quand)})))
     .sort((a, b) => (b.d || 0) - (a.d || 0));
-  if(!tout.length){ box.innerHTML = '<p class="aide">Pas encore de sauvegarde. Touche « Sauvegarder », en haut, quand tu veux garder l\'état de ton atelier (le soir, par exemple).</p>'; return; }
+  if(!tout.length){ box.innerHTML = '<p class="aide">Pas encore de sauvegarde.</p>'; return; }
   const date = x => x.d && !isNaN(x.d) ? quand(x.d) : x.nom;
   box.innerHTML = tout.map((x, i) => `<div class="sauv${x.genre === 'securite' ? ' securite' : ''}"><div class="txt"><b>${x.genre === 'securite' ? 'Copie de sécurité' : 'Sauvegarde'} du ${esc(date(x))}</b><small>${x.ou === 'site' ? 'sur ton site' : 'sur cet appareil'}${x.note ? ' · ' + esc(x.note) : ''}</small></div><button type="button" class="petit" data-i="${i}">Revenir à celle-ci</button></div>`).join('');
   box.querySelectorAll('[data-i]').forEach(b => confirmer(b, () => revenirA(tout[+b.dataset.i], date(tout[+b.dataset.i]))));
@@ -1228,7 +1324,7 @@ async function finaliser(){
   const j = jeuCourant(); if(!j) return;
   if(!(j.nom || '').trim()){ etat('Donne d\'abord un nom au jeu.', 'err'); $('jNom').focus(); return; }
   const photos = [];
-  for(const p of j.pages) for(const e of p.elements){ const im = e.type === 'image' && trouver(P.images, e.image); if(im && im.type === 'photo' && !photos.includes(im)) photos.push(im); }
+  for(const p of j.pages) for(const e of p.elements){ const im = e.type === 'image' && !e.cote && trouver(P.images, e.image); if(im && im.type === 'photo' && !photos.includes(im)) photos.push(im); }
   const sansSha = photos.find(im => !im.sha);
   if(sansSha){ etat('La photo « ' + sansSha.nom + ' » n\'est pas sur le site : remets-la dans la galerie.', 'err'); return; }
   enCours = true; etat('Mise en ligne de « ' + j.nom + ' »…');
@@ -1380,5 +1476,246 @@ async function charger(){
   toutRendre(); majAnnuler(); montrerEtat();
   if(repris) etat('Repris ton travail le plus récent (fait sur ton autre appareil) ✓', 'ok');
 }
+
+/* ---------- le mode d'emploi (V13, Luc le 05/12 : pas de textes d'explication dans l'atelier, « comme un mode d'emploi interactif
+   si un jour je ne sais plus comment ça marche ») : menu ☰ → L'atelier → « Mode d'emploi », un interrupteur à glisser.
+   Allumé : sous la souris, une bulle explique la chose visée ; au toucher (téléphone), la bulle vient à la place de l'action. ---------- */
+const K_AIDE = 'atelier-mode-emploi', BA = $('bulleAide');
+const GESTE_M = 'Touche-le pour le choisir, fais-le glisser pour le déplacer, tire le rond blanc pour l\'agrandir. Touche-le une 2e fois pour écrire dedans. Clic droit (appui long sur le téléphone) : ses réglages.';
+const GESTE_F = 'Touche-la pour la choisir, fais-la glisser pour la déplacer, tire le rond blanc pour l\'agrandir. Clic droit (appui long sur le téléphone) : ses réglages.';
+const GESTE_T = 'Touche-la pour la choisir, fais-la glisser pour la déplacer, tire le rond blanc pour l\'agrandir. Touche-la une 2e fois pour écrire son nom. Clic droit (appui long sur le téléphone) : ses réglages.';
+const typeCourant = () => (elCourant() || {}).type;
+const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une fonction qui la donne)] ; la chose la plus précise gagne
+  // en haut
+  ['#menuBtn', 'Le menu ☰', 'Tes jeux et « ＋ Nouveau jeu », les galeries, tes sauvegardes, ta clé GitHub, et ce mode d\'emploi.'],
+  ['#etat', 'Où en est ton travail', 'Il s\'enregistre tout seul, à chaque changement : « Enregistré ✓ » quand tout est gardé (sur cet appareil, et sur ton site avec ta clé GitHub).'],
+  ['.marque', 'L\'atelier', 'Son numéro de version, et où en est ton travail.'],
+  ['#annulerBtn', 'Annuler ↶', 'Défait ce que tu viens de faire, pas à pas. Sur l\'ordinateur : Ctrl+Z.'],
+  ['#refaireBtn', 'Refaire ↷', 'Refait ce que tu viens d\'annuler. Sur l\'ordinateur : Ctrl+Y.'],
+  ['#pleinBtn', 'Plein écran', 'Met l\'atelier sur tout l\'écran, ou en sort.'],
+  ['#sauvegarder', 'Sauvegarder', 'Ton travail s\'enregistre déjà tout seul. Ce bouton garde en plus une copie datée de tout l\'atelier, comme une photo de fin de journée : tu peux y revenir quand tu veux (menu ☰ → Mes sauvegardes).'],
+  ['#installer', 'Installer l\'atelier', 'L\'atelier devient une application, avec son icône et sa propre fenêtre.'],
+  // l'aperçu
+  ['#format', 'Téléphone ou ordinateur', 'Chaque page a deux mises en page : une pour le téléphone, une pour l\'ordinateur. Tu arranges celle que tu choisis ici, l\'autre ne bouge pas. Chaque joueur voit celle de son écran.'],
+  ['#mode', 'Modifier ou essayer', '✥ Modifier : tu arranges la page. ▶ Essayer : tu joues comme un joueur, les touches font ce qu\'elles doivent faire.'],
+  ['#agrandir', 'Agrandir', 'Donne plus de place à l\'aperçu (« Réduire » pour revenir).'],
+  ['#jeu', 'L\'aperçu', 'La page telle que les joueurs la verront. Touche un élément pour le choisir, fais-le glisser pour le déplacer, tire le rond blanc pour l\'agrandir.'],
+  // la liste des pages
+  ['#jeuNom', 'Le jeu ouvert', 'Touche-le : à droite, tout le jeu (son nom, son concept, ses personnages, ses énigmes, le mettre en ligne).'],
+  ['#pages [data-p]', 'Une page du jeu', 'Touche-la : tu travailles dessus, à droite et dans l\'aperçu. Clic droit (appui long sur le téléphone) : son nom, plus tôt ou plus tard, mettre de côté, archiver, supprimer. Appui long puis glisse : changer l\'ordre. Le jeu s\'ouvre sur la 1re page.'],
+  ['#pagesCote [data-p]', 'Une page mise de côté', 'Elle reste dans le jeu, au cas où : tu peux la modifier, mais les joueurs ne la voient pas. Clic droit : « Remettre dans le jeu ».'],
+  ['#coteTitre', 'Mis de côté', 'Les pages gardées au cas où : les joueurs ne les voient pas.'],
+  ['#ajouterPage', '＋ Un tableau', 'Ajoute une page vierge à la fin du jeu.'],
+  // à droite : La page
+  ['#pgTitre', 'La page ouverte', 'Celle que tu as touchée dans la liste des pages : tu travailles dessus. En dessous, ce qu\'il y a sur elle.'],
+  ['#jTitre', 'Le jeu', 'Le jeu entier : son nom, son concept, ses personnages, ses énigmes, et le mettre en ligne pour les joueurs.'],
+  ['#jConcept', 'Son concept', 'L\'histoire, le but, l\'ambiance : pour toi, les joueurs ne le voient pas.'],
+  ['#jJoueurs', 'Nombre de joueurs', 'Combien de joueurs peuvent jouer ensemble. Pour l\'instant, c\'est noté ; les parties à plusieurs viendront avec le serveur.'],
+  ['#jPrix', 'Gratuit ou payant', 'Pour l\'instant, c\'est noté ; le paiement viendra plus tard.'],
+  ['#mCorbeille', 'Jeux supprimés', 'Les jeux retirés de l\'atelier : rien n\'est perdu. « Remettre » le fait revenir ; « Effacer » l\'efface pour de bon (avec une question avant).'],
+  ['.menu-suppr [data-r]', 'Remettre', 'Le jeu revient dans l\'atelier, tel qu\'il était.'],
+  ['.menu-suppr [data-x]', 'Effacer', 'Pour de bon : il ne sera plus nulle part dans l\'atelier (une question avant).'],
+  ['#familles [data-fam=fond]', 'Fond', 'La couleur derrière la page, quand aucune image n\'est en fond.'],
+  ['#familles [data-fam=image]', 'Images', 'Les images de cette page, chacune dans son dossier : Image 1, Image 2…'],
+  ['#familles [data-fam=titre]', 'Titres', 'Les titres de cette page, chacun dans son dossier.'],
+  ['#familles [data-fam=texte]', 'Textes', 'Les textes de cette page, chacun dans son dossier.'],
+  ['#familles [data-fam=touche]', 'Touches', 'Les touches de cette page : ce que le joueur touche pour avancer (démarrer, aller à une page…).'],
+  ['#pgFonds [data-fond]', 'Le fond de la page', 'Touche une couleur : on la voit derrière, quand aucune image n\'est en fond.'],
+  ['#ajoutFam', 'Ajouter', 'Pose un nouvel élément sur la page, avec son dossier. Un titre, un texte ou une touche s\'écrit tout de suite, dans l\'aperçu.'],
+  ['.dos.de-cote', 'Mis de côté', n => { const p = pageCourante(), e = p && trouver(p.elements, n.dataset.el); return '« ' + (e ? libelle(e) : '') + ' » : gardé sur la page au cas où, mais ni dans l\'aperçu ni pour les joueurs. Clic droit (appui long sur le téléphone) : remettre, renommer, supprimer.'; }],
+  ['.dos[data-el]', 'Un dossier', n => { const p = pageCourante(), e = p && trouver(p.elements, n.dataset.el); return '« ' + (e ? libelle(e) : '') + ' ». Touche l\'onglet : son dossier s\'ouvre dessous, avec ses réglages ; touche-le encore pour le refermer. Clic droit (appui long sur le téléphone) : renommer, mettre de côté, supprimer…'; }],
+  ['.dossier [data-remettre]', 'Remettre', 'Le remet sur la page : il revient dans l\'aperçu.'],
+  ['.dossier [data-oeil]', 'Montré ou caché', 'Montre ou cache cet élément sur la version que tu regardes (téléphone ou ordinateur). L\'autre version ne change pas.'],
+  ['.dos-tete .renommer', 'Renommer', 'Écris le nouveau nom, puis Entrée. Échap : on garde l\'ancien.'],
+  ['.dos-tete', 'Le dossier ouvert', 'Son nom. Clic droit (appui long sur le téléphone) : renommer, mettre de côté, supprimer…'],
+  ['#fImage', 'Changer d\'image', 'Touche une autre image de la galerie photos : elle prend la place de celle-ci, à la même place.'],
+  ['#fPlein', 'En fond', 'Oui : l\'image couvre tout l\'écran, derrière tout le reste.'],
+  ['#fTexte', 'Le texte', () => typeCourant() === 'touche' ? 'Ce qui est écrit sur la touche. Tu peux aussi l\'écrire dans l\'aperçu : touche-la une 2e fois.' : 'Écris ici, ou directement dans l\'aperçu : touche le texte une 2e fois.'],
+  ['#fForme', 'Gras, italique', 'Pour tout le texte de l\'élément. Dans l\'aperçu, en écrivant : Ctrl+B, Ctrl+I.'],
+  ['#fStyle', 'Le style', () => typeCourant() === 'touche' ? 'Pleine : une touche colorée. Contour : seulement son bord.' : 'Titre : de grandes lettres élégantes. Texte : des lettres simples, pour lire.'],
+  ['#fAlign', 'L\'alignement', 'Le texte à gauche, au centre ou à droite de son cadre.'],
+  ['#fFonction', 'Sa fonction', 'Ce qui se passe quand le joueur la touche : démarrer le jeu, aller à une page, la page suivante, la page d\'avant, l\'accueil.'],
+  ['#fTaille', 'La taille du texte', '− et + : des lettres plus petites ou plus grandes.'],
+  ['#fL', 'La largeur', 'En % de la largeur de l\'écran. Dans l\'aperçu, tu peux aussi tirer le rond blanc.'],
+  ['#fH', 'La hauteur', 'En % de la hauteur de l\'écran. Dans l\'aperçu, tu peux aussi tirer le rond blanc.'],
+  ['#fDevant, #fDerriere', 'Devant, derrière', 'Quand deux éléments se chevauchent : lequel passe devant.'],
+  ['#fTel', 'Sur le téléphone', 'Montrer ou cacher cet élément sur la version téléphone.'],
+  ['#fPc', 'Sur l\'ordinateur', 'Montrer ou cacher cet élément sur la version ordinateur.'],
+  ['#fCopier', 'Reprendre sa place', 'Remet cet élément à la place et à la taille qu\'il a sur l\'autre version.'],
+  ['#fSuppr', 'Supprimer', 'Retire cet élément de la page (deux touches, pour être sûr). ↶ le fait revenir.'],
+  // à droite : Le jeu
+  ['#jNom', 'Le nom du jeu', 'Les joueurs le voient. La 1re fois que tu le mets en ligne, son lien est fait avec ce nom.'],
+  ['#jPersos', 'Ses personnages', 'Touche ceux de ce jeu. Ils viennent de la Galerie des personnages (menu ☰).'],
+  ['#jEnigmes', 'Ses énigmes', 'Touche celles de ce jeu. Elles viennent de la Galerie des énigmes (menu ☰).'],
+  ['.en-ligne-titre', 'En ligne', 'Les joueurs peuvent y jouer, avec son lien.'],
+  ['#lienJeu', 'Son lien', 'Le lien à donner aux joueurs : il ouvre le jeu, sur un téléphone ou un ordinateur. Les joueurs n\'ont que ce lien, jamais l\'atelier.'],
+  ['#copierLien', 'Copier le lien', 'Pour le coller dans un message.'],
+  ['#mailJeu', 'Envoyer par mail', 'Un mail tout prêt, avec le nom du jeu et son lien : tu choisis à qui l\'envoyer.'],
+  ['#partagerJeu', 'Partager', 'Envoie le lien avec ce que propose l\'appareil (messages, WhatsApp…).'],
+  ['#qrJeu', 'Le QR code', 'On le vise avec l\'appareil photo d\'un téléphone, et le jeu s\'ouvre.'],
+  ['#qrImage', 'L\'image du QR code', 'L\'enregistre en image, avec le nom du jeu dessous : pour l\'imprimer ou l\'envoyer.'],
+  ['#finaliser', 'Mettre en ligne', () => (jeuCourant() || {}).enLigne ? 'Après un changement, touche-le pour mettre à jour le jeu en ligne. Il garde le même lien.' : 'Crée le jeu fini à son propre lien, fait avec son nom : les joueurs n\'auront que ce lien, jamais l\'atelier. Ensuite : copier le lien, l\'envoyer par mail, son QR code. Il faut ta clé GitHub.'],
+  ['#jSuppr', 'Retirer ce jeu', 'Une question avant. Il n\'est pas effacé : il va dans « Jeux supprimés » (menu ☰), d\'où tu peux le remettre. S\'il est en ligne, sa page en ligne reste.'],
+  // l'accueil de l'atelier
+  ['#bNouveau', 'Nouveau jeu', 'Crée un jeu. Il commence par une page d\'accueil vierge, où tu poses images, titres, textes et touches. Puis ajoute des tableaux.'],
+  ['#bGaleries', 'Les galeries', 'Le stock de l\'atelier, pour tous les jeux. Elles sont aussi dans le menu ☰.'],
+  ['#bTitre', 'Ton atelier', 'Il prépare tous tes jeux. Crée un jeu, ou ouvre une galerie.'],
+  // les galeries
+  ['#iTitre', 'Galerie photos', 'Les images pour tous les jeux et toutes les pages. Une même image peut servir partout, en plusieurs tailles. Comme tout ton site, les photos sont visibles par tous.'],
+  ['#images [data-i]', 'Une image', 'Touche-la pour la régler, en dessous.'],
+  ['#nouvellePhoto', '＋ Une photo', 'Choisis une photo de ton appareil : elle va sur ton site (il faut ta clé GitHub).'],
+  ['#nouveauDessin', '＋ Une version du manoir', 'Un autre dessin du manoir, avec ses propres réglages : l\'heure, les nuages, la brume…'],
+  ['#iNom', 'Le nom de l\'image', 'C\'est lui qui apparaît en haut de son dossier, sur les pages.'],
+  ['#reglagesImage', 'Ses réglages', 'Le dessin change tout de suite, partout où il sert.'],
+  ['#iPoser', 'Mettre sur la page', 'Pose cette image sur la page ouverte du jeu.'],
+  ['#iUtilise', 'Où elle sert', 'Les pages qui utilisent cette image.'],
+  ['#iSuppr', 'Supprimer cette image', 'Seulement si aucune page ne l\'utilise.'],
+  ['#idees', 'Un tout nouveau dessin', 'Décris un autre lieu (la forêt sous l\'orage, le salon à la bougie, une gare sous la neige…) : Claude le dessinera et il s\'ajoutera à la galerie.'],
+  ['#peTitre', 'Galerie des personnages', 'Ta troupe, pour tous les jeux. Chaque jeu choisit les siens (onglet « Le jeu »). Plus tard, ils pourront se parler dans les tableaux.'],
+  ['.perso .affiche', 'Le nom affiché', 'Ce que voit le joueur quand ce personnage l\'appelle (par exemple « Numéro masqué »).'],
+  ['.perso .role', 'Son rôle', 'Qui il est, pour t\'en souvenir.'],
+  ['.perso .lv', 'Sa voix', 'Une voix de la Galerie des voix. « ▶ Écouter » pour l\'entendre.'],
+  ['.perso .couleurs', 'Sa couleur', 'La couleur de sa pastille.'],
+  ['#ajouterPerso', '＋ Un personnage', 'Ajoute un personnage à la galerie.'],
+  ['#vTitre', 'Galerie des voix', 'Écoute-les (▶), garde celles qui te plaisent (★), puis donne-les à tes personnages.'],
+  ['#listeVoix h2[data-g=jeu]', 'Voix libres', 'Siwis, une voix de synthèse libre ; et un appel entier dit par une voix de Mistral.'],
+  ['#listeVoix h2[data-g=femme]', 'Voix de femmes', 'En français, par Mistral. Mistral n\'a pas encore de voix d\'homme en français.'],
+  ['#listeVoix h2[data-g=homme]', 'Voix d\'hommes', 'Leurs échantillons sont en anglais : en français, elles parleront avec un accent. Ça peut aller à un personnage étranger.'],
+  ['#listeVoix h2[data-g=luc]', 'Ta voix', 'Quand tu auras lu le texte (5 humeurs), Claude fabrique ta voix pour tes personnages. Un proche peut aussi prêter la sienne, avec son accord : jamais la voix de quelqu\'un sans son accord.'],
+  ['#listeVoix .etoile', 'Garder', '★ : tu la gardes pour tes personnages.'],
+  ['#listeVoix .voix', 'Une voix', '▶ pour l\'écouter. « Pas d\'échantillon gratuit » : Claude peut lui faire dire une phrase pour l\'écouter (environ 0,002 $), demande-lui.'],
+  ['#eTitre', 'Galerie des énigmes', 'Une énigme peut servir dans un jeu, puis dans un autre. Chaque jeu choisit les siennes (onglet « Le jeu »).'],
+  ['#ajouterEnigme', '＋ Une énigme', 'Ajoute une énigme à la galerie.'],
+  ['#tbTitre', 'Galerie des tableaux', 'Les tableaux archivés : des idées gardées pour plus tard, pour n\'importe quel jeu. Pour archiver un tableau : clic droit sur son nom, dans la liste des pages.'],
+  ['#tableaux .prendre', 'En mettre une copie', 'Ajoute une copie de ce tableau à la fin du jeu ouvert. Il reste aussi dans la galerie.'],
+  ['#sTitre', 'Mes sauvegardes', 'Ton travail s\'enregistre tout seul, à chaque changement. « Sauvegarder », en haut, garde en plus une copie datée, comme une photo de fin de journée. ↶ ↷ défont ou refont ce que tu viens de faire.'],
+  ['#sOu', 'Où elles sont', 'Avec ta clé GitHub, ton travail et tes sauvegardes sont aussi sur ton site : tu les retrouves sur ton téléphone et sur ton ordinateur. Sans clé, seulement sur cet appareil.'],
+  ['#listeSauvegardes .sauv.securite', 'Copie de sécurité', 'Faite toute seule quand un travail plus récent (d\'un autre appareil) a pris la place de celui-ci.'],
+  ['#listeSauvegardes .sauv', 'Une sauvegarde', '« Revenir à celle-ci » remet tout l\'atelier dans cet état (deux touches ; ↶ pour annuler).'],
+  // le menu ☰
+  ['#mJeux', 'Jeux', 'Déplie ou replie la liste de tes jeux.'],
+  ['#mNouveau', 'Nouveau jeu', 'Crée un jeu, avec une page d\'accueil vierge.'],
+  ['#mListe [data-j]', 'Un jeu', 'Ouvre ce jeu. « en ligne » : les joueurs peuvent y jouer.'],
+  ['#mGaleries [data-g]', 'Une galerie', 'Le stock de l\'atelier, pour tous les jeux. Le chiffre : combien il y en a.'],
+  ['#mSauvegardes', 'Mes sauvegardes', 'Les copies de ton atelier : tu peux revenir à l\'une d\'elles.'],
+  ['#mCle', 'Ta clé GitHub', 'Avec elle, l\'atelier écrit sur ton site : ton travail te suit du téléphone à l\'ordinateur, et tes jeux se mettent en ligne. Une fois par appareil.'],
+  ['#mAide', 'Mode d\'emploi', 'Glissé à droite : une bulle explique chaque chose sous ta souris (sur le téléphone : au toucher, à la place de l\'action). Glissé à gauche : plus de bulles.'],
+  // les menus du clic droit
+  ['#menuCtx [data-a=copier]', 'Reprendre la mise en page', 'Met chaque élément à la place et à la taille qu\'il a sur l\'autre version (téléphone ou ordinateur).'],
+  ['#menuCtx [data-a=haut], #menuCtx [data-a=bas]', 'Plus tôt, plus tard', 'Change la place de la page dans le jeu. Tu peux aussi faire un appui long sur la page, dans la liste, puis la glisser.'],
+  ['#menuCtx [data-a=cote]', 'Mettre de côté', 'Gardé au cas où : ça reste dans le jeu, mais les joueurs ne le voient pas.'],
+  ['#menuCtx [data-a=archiver]', 'Archiver', 'La page quitte le jeu et va dans la Galerie des tableaux : une idée pour plus tard, pour n\'importe quel jeu.'],
+  ['#menuCtx [data-a=galerie]', 'Mettre dans la galerie', 'L\'image quitte la page ; elle reste dans la Galerie photos, pour plus tard.'],
+  ['#menuCtx [data-a=reglages]', 'Tous ses réglages', 'Ouvre son dossier, à droite, avec tous ses réglages.']
+];
+let aideOn = false, aideVise = null, tAide = 0, dernierType = 'mouse', clavier = false;
+function lireAide(n){   // la 1re explication en remontant depuis la chose visée
+  for(; n && n.nodeType === 1 && n !== document.body; n = n.parentElement)
+    for(const [s, t, x] of AIDES) if(n.matches(s)) return [n, t, typeof x === 'function' ? x(n) : x];
+  return null;
+}
+function montrerAide(cible, titre, texte, r, px, py){
+  if(aideVise && aideVise !== cible) aideVise.classList.remove('aide-vise');
+  aideVise = cible; if(cible.ownerDocument === document) cible.classList.add('aide-vise');
+  BA.querySelector('b').textContent = titre; BA.querySelector('p').textContent = texte;
+  BA.hidden = false;
+  const w = BA.offsetWidth, h = BA.offsetHeight, m = 8, grand = r.height > 160 && py != null;   // une grande zone : la bulle près de la souris
+  let x = grand ? px + 14 : r.left, y = grand ? py + 20 : r.bottom + m;
+  if(y + h > innerHeight - m) y = (grand ? py - 12 : r.top - m) - h;
+  BA.style.left = Math.round(Math.max(m, Math.min(x, innerWidth - w - m))) + 'px';
+  BA.style.top = Math.round(Math.max(m, Math.min(y, innerHeight - h - m))) + 'px';
+}
+function cacherAide(){ clearTimeout(tAide); BA.hidden = true; if(aideVise) aideVise.classList.remove('aide-vise'); aideVise = null; }
+function viser(ev, toutDeSuite){
+  const r = lireAide(ev.target); clearTimeout(tAide);
+  if(!r){ tAide = setTimeout(cacherAide, 150); return; }
+  if(r[0] === aideVise && !BA.hidden) return;
+  const x = ev.clientX, y = ev.clientY, go = () => { if(aideOn && r[0].isConnected) montrerAide(r[0], r[1], r[2], r[0].getBoundingClientRect(), x, y); };
+  if(toutDeSuite) go(); else tAide = setTimeout(go, 160);
+}
+document.addEventListener('pointerover', ev => { if(aideOn && ev.pointerType === 'mouse') viser(ev); });
+document.addEventListener('pointerdown', ev => { dernierType = ev.pointerType || 'mouse'; clavier = false; }, true);
+document.addEventListener('keydown', ev => {
+  if(ev.key === 'Tab' || ev.key.indexOf('Arrow') === 0) clavier = true;
+  if(ev.key === 'Escape' && !BA.hidden) cacherAide();
+}, true);
+document.addEventListener('focusin', ev => { if(aideOn && clavier) viser(ev, true); });
+addEventListener('scroll', () => { if(!BA.hidden) cacherAide(); }, true);
+addEventListener('resize', () => { if(!BA.hidden) cacherAide(); });
+// au toucher, la bulle vient à la place de l'action (sauf pour le menu ☰ et l'interrupteur, pour pouvoir l'éteindre)
+const LIBRES = '#menuBtn, #mAide, #menuFermer, #menuFond, #confVoile';
+function auDoigt(ev){
+  if(!aideOn || dernierType === 'mouse' || !ev.isTrusted) return;
+  if(ev.target.closest && ev.target.closest(LIBRES)) return;
+  ev.preventDefault(); ev.stopPropagation();
+  if(ev.type !== 'click') return;
+  const r = lireAide(ev.target);
+  if(r) montrerAide(r[0], r[1], r[2], r[0].getBoundingClientRect()); else cacherAide();
+}
+document.addEventListener('mousedown', auDoigt, true);
+document.addEventListener('click', auDoigt, true);
+// dans l'aperçu (le moteur, dans son cadre) : ce que la souris vise
+function aideApercu(t, d){
+  const ed = d.body.classList.contains('edition'), pg = t.closest && t.closest('.poignee'), el = t.closest && t.closest('.el');
+  if(pg) return [pg, 'Le rond blanc', 'Tire-le pour agrandir ou rétrécir l\'élément.'];
+  if(el && ed){
+    if(el.classList.contains('ecrit')) return [el, 'Tu écris dedans', 'Échap, ou touche ailleurs, pour finir ; Entrée finit une touche. Ctrl+B : gras, Ctrl+I : italique.'];
+    if(el.classList.contains('touche')) return [el, 'Une touche', GESTE_T];
+    if(el.classList.contains('image')) return el.classList.contains('plein')
+      ? [el, 'Une image en fond', 'Elle couvre tout l\'écran, derrière tout le reste. Touche-la pour la choisir ; clic droit (appui long sur le téléphone) : ses réglages.']
+      : [el, 'Une image', GESTE_F];
+    return [el, el.classList.contains('titre') ? 'Un titre' : 'Un texte', GESTE_M];
+  }
+  if(el && el.classList.contains('touche')) return [el, 'Une touche', 'Touche-la : elle fait ce que dit sa fonction, comme pour un joueur.'];
+  return [null, 'L\'aperçu', ed ? 'La page telle que les joueurs la verront. Touche un élément pour le choisir, fais-le glisser pour le déplacer. La page elle-même (son nom, son fond, sa place) : clic droit sur elle, dans la liste des pages.'
+                               : 'Tu joues comme un joueur. « ✥ Modifier », sous l\'aperçu, pour revenir arranger la page.'];
+}
+function brancherAideApercu(w){
+  if(!w || w.__aide) return; w.__aide = true;
+  const d = w.document;
+  const viserDedans = (ev, toutDeSuite) => {
+    const [n, t, x] = aideApercu(ev.target, d), f = jeu.getBoundingClientRect(), k = f.width/(jeu.offsetWidth || 1);
+    let r = f;
+    if(n){ const q = n.getBoundingClientRect(); r = {left: f.left + q.left*k, top: f.top + q.top*k, right: f.left + q.right*k, bottom: f.top + q.bottom*k, width: q.width*k, height: q.height*k}; }
+    const cible = n || jeu; clearTimeout(tAide);
+    if(cible === aideVise && !BA.hidden) return;
+    const go = () => { if(aideOn) montrerAide(cible, t, x, r, f.left + ev.clientX*k, f.top + ev.clientY*k); };
+    if(toutDeSuite) go(); else tAide = setTimeout(go, 160);
+  };
+  let doigt = false;
+  w.addEventListener('pointerover', ev => { if(aideOn && ev.pointerType === 'mouse') viserDedans(ev); });
+  w.addEventListener('pointerdown', ev => {
+    doigt = ev.pointerType !== 'mouse';
+    if(!aideOn || !doigt) return;
+    ev.preventDefault(); ev.stopPropagation(); viserDedans(ev, true);
+  }, true);
+  ['mousedown', 'click'].forEach(t => w.addEventListener(t, ev => { if(aideOn && doigt && ev.isTrusted){ ev.preventDefault(); ev.stopPropagation(); } }, true));
+}
+// l'interrupteur, en bas du menu ☰ : on le glisse (à droite : allumé), ou on le touche
+function modeAide(on, garder){
+  aideOn = !!on; $('mAide').setAttribute('aria-checked', String(aideOn));
+  if(!aideOn) cacherAide();
+  if(garder) try{ localStorage.setItem(K_AIDE, aideOn ? '1' : ''); }catch(e){}
+}
+(function(){
+  const b = $('mAide'), rond = b.querySelector('.glissiere span'); let g = null, glisse = 0;
+  const choisir = on => { modeAide(on, true); if(aideOn){ const r = lireAide(b); if(r) montrerAide(r[0], r[1], r[2], b.getBoundingClientRect()); } };
+  b.addEventListener('pointerdown', e => { if(e.button > 0) return; g = {x0: e.clientX, id: e.pointerId, bouge: false, v: aideOn ? 20 : 0}; });
+  b.addEventListener('pointermove', e => {
+    if(!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x0;
+    if(!g.bouge){ if(Math.abs(dx) < 6) return; g.bouge = true; try{ b.setPointerCapture(g.id); }catch(er){} rond.style.transition = 'none'; }
+    g.v = Math.max(0, Math.min(20, (aideOn ? 20 : 0) + dx)); rond.style.transform = 'translateX(' + g.v + 'px)';
+  });
+  const fin = e => {
+    if(!g || e.pointerId !== g.id) return;
+    const t = g; g = null; rond.style.transition = ''; rond.style.transform = '';
+    if(t.bouge){ glisse = Date.now(); if((t.v > 10) !== aideOn) choisir(t.v > 10); }
+  };
+  b.addEventListener('pointerup', fin); b.addEventListener('pointercancel', fin);
+  b.addEventListener('click', () => { if(Date.now() - glisse < 500) return; choisir(!aideOn); });
+})();
+try{ modeAide(localStorage.getItem(K_AIDE) === '1', false); }catch(e){}
+
 majCleBtn(); cadrer(); brancher(); charger();
 })();

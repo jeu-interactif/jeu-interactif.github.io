@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V12) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V13) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -65,7 +65,7 @@ a{color:var(--acc)}
 .cote button{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg2);white-space:nowrap;font-size:14px}
 .cote button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:600}
 .cote .ajout{border-style:dashed;color:var(--acc);background:transparent}
-.cote .jeu-nom{display:none}
+.cote .jeu-nom{font-weight:600}
 
 .onglets{grid-area:onglets;display:flex;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg);scrollbar-width:none}
 .onglets button{flex:1 0 auto;min-height:46px;border:0;background:none;color:var(--soft);border-bottom:2px solid transparent;padding:0 12px;font-weight:500}
@@ -180,7 +180,6 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .en-ligne-titre small{font-weight:400;color:var(--soft);font-size:13px}
 .qr{margin:14px 0 4px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .qr canvas{display:block;width:min(220px,62vw);height:auto;image-rendering:pixelated;border-radius:6px}
-.qr figcaption{color:var(--soft);font-size:13px}
 .sauv{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:8px 8px 8px 14px;margin:8px 0}
 .sauv .txt{flex:1}
 .sauv .txt b{display:block;font-size:14.5px}
@@ -195,35 +194,47 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .carte-image span.nom{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:13px;font-weight:600}
 .carte-image.nouveau{border-style:dashed;color:var(--soft);display:grid;place-items:center;text-align:center;padding:10px;font-size:14px}
 .carte-image.nouveau b{display:block;font-size:26px;font-weight:400;color:var(--acc)}
-/* « La page » (V12) : un onglet par sorte d'élément, accroché à son cadre ; chaque élément est une carte, ses réglages s'ouvrent dedans */
-.familles{display:flex;gap:4px;margin-top:16px}
-.familles button{flex:1 1 0;min-width:0;min-height:46px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--bg);color:var(--soft);font-weight:600;font-size:14.5px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:5px}
-.familles button i{font-style:normal;color:var(--acc);font-size:13px}
-.familles button .nb{font-weight:600;font-size:11.5px;color:var(--soft);background:var(--bg3);border-radius:9px;padding:0 6px;line-height:18px}
-.familles button .nb:empty{display:none}
-.familles button[aria-selected="true"]{background:var(--bg2);color:var(--ink);border-color:var(--acc);position:relative;z-index:1;margin-bottom:-1px;padding-bottom:1px}
-.familles button[aria-selected="true"] .nb{background:var(--acc);color:var(--bg)}
-.cadre-fam{border:1px solid var(--acc);border-radius:0 0 14px 14px;background:var(--bg2);padding:12px}
-.cadre-fam>.aide{margin:0 2px 10px}
-.cartes-el{display:flex;flex-direction:column;gap:8px}
-.carte-el{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
-.carte-el[aria-current="true"]{border-color:var(--acc)}
-.carte-el.ouverte{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.carte-el .entete-el{display:flex;align-items:center;gap:4px}
-.carte-el.ouverte .entete-el{background:#1b3530}
-.carte-el .choix{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;border:0;background:none;text-align:left;padding:6px 8px 6px 12px}
-.carte-el .choix i{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-style:normal;background:var(--bg3);color:var(--acc);font-size:14px}
-.carte-el .choix i.vign{width:46px;height:32px;border-radius:6px;background:var(--bg3) center/cover no-repeat}
-.carte-el .choix span{flex:1;min-width:0}
-.carte-el .choix b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.carte-el .choix small{display:block;color:var(--soft);font-size:12px}
-.carte-el .fleche{flex:none;font-style:normal;color:var(--soft);transition:transform .15s ease}
-.carte-el.ouverte .fleche{transform:rotate(90deg);color:var(--acc)}
-.carte-el.cache .choix{opacity:.5}
-.carte-el .oeil{flex:none;min-height:36px;margin-right:8px;padding:0 10px;border-radius:18px;border:1px solid var(--line);background:transparent;font-size:12.5px;color:var(--soft)}
-.carte-el .fiche-el{border-top:1px solid var(--acc);padding:4px 14px 14px;background:var(--bg2)}
-.ajout-fam{display:block;width:100%;margin-top:10px;min-height:46px;border-radius:12px;border:1px dashed var(--acc);background:transparent;color:var(--acc);font-weight:600}
-@media (max-width:430px){.familles button{font-size:13.5px}.familles button i{display:none}}
+/* « La page » (V13) : de petites touches légères (Fond, Images, Titres, Textes, Touches) qui grossissent sous la souris ;
+   puis des onglets de dossier « Image 1, Image 2… » : le dossier choisi s'ouvre dessous, les autres dépassent derrière */
+.familles{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 10px;margin-top:10px;padding:6px 0 2px}
+.familles button{min-height:30px;padding:0 13px;border-radius:15px;border:1px solid transparent;background:rgba(255,255,255,.045);color:var(--soft);font-size:13.5px;font-weight:500;transform-origin:50% 100%;transition:transform .16s ease,background .16s ease,color .16s ease}
+.familles button:hover{transform:scale(1.2);color:var(--ink);background:rgba(255,255,255,.09)}
+.familles button:hover + button,.familles button:has(+ button:hover){transform:scale(1.08)}
+.familles button[aria-selected="true"]{background:#1b3530;color:var(--acc);border-color:rgba(124,196,176,.45)}
+.titre-fam{margin:16px 0 10px;font:600 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.onglets-dos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 3px}
+.onglets-dos:not(.ouvert){border-bottom:1px solid var(--line)}
+.dos{flex:none;position:relative;min-height:31px;padding:0 13px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--bg3);color:var(--soft);font-size:13.5px;white-space:nowrap;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:min-height .12s ease,background .12s ease,color .12s ease}
+.dos:hover{color:var(--ink);background:#1f332e}
+.dos.choisi{color:var(--acc)}
+.dos.de-cote{border-style:dashed;opacity:.65}
+.dos[aria-selected="true"]{min-height:38px;z-index:1;margin-bottom:-1px;padding-bottom:1px;background:var(--bg2);color:var(--ink);border-color:var(--acc);font-weight:600;opacity:1}
+.dos.ajout{min-width:34px;padding:0 10px;border-style:dashed;background:transparent;color:var(--acc);font-size:15px}
+.dossier{border:1px solid var(--acc);border-radius:0 12px 12px 12px;background:var(--bg2);padding:10px 14px 12px}
+.dos-tete{display:flex;align-items:center;gap:10px;min-height:40px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.dos-tete i.vign{flex:none;width:58px;height:40px;border-radius:7px;background:var(--bg3) center/cover no-repeat}
+.dos-tete span{flex:1;min-width:0}
+.dos-tete b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dos-tete small{display:block;color:var(--soft);font-size:12px}
+.dossier.cache .dos-tete span{opacity:.55}
+.dos-tete input.renommer{min-height:38px;padding:6px 10px;font-size:15px;border-color:var(--acc)}
+.dos-tete .oeil{flex:none;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:transparent;font-size:12.5px;color:var(--soft)}
+.dossier .fiche-el{margin-top:8px;border-top:1px solid var(--line)}
+.vignettes{display:flex;flex-wrap:wrap;gap:8px}
+.vignettes button{width:66px;height:46px;padding:0;border-radius:8px;border:2px solid var(--line);background:var(--bg3) center/cover no-repeat}
+.vignettes button[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 2px rgba(124,196,176,.35)}
+/* le mode d'emploi (V13) : un interrupteur à glisser dans le menu ☰, puis une bulle sous la souris */
+.interrupteur{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.glissiere{margin-left:auto;flex:none;position:relative;width:46px;height:26px;border-radius:13px;background:var(--bg3);border:1px solid var(--line);transition:background .15s ease,border-color .15s ease}
+.glissiere span{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--soft);transition:transform .15s ease,background .15s ease}
+.interrupteur[aria-checked="true"] .glissiere{background:#1b3530;border-color:var(--acc)}
+.interrupteur[aria-checked="true"] .glissiere span{transform:translateX(20px);background:var(--acc)}
+.bulle-aide{position:fixed;z-index:60;left:0;top:0;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:9px 12px 10px;border-radius:12px;background:#f3ecdf;color:#14201d;font-size:14px;line-height:1.42;box-shadow:0 10px 30px rgba(0,0,0,.55);pointer-events:none}
+.bulle-aide b{display:block;font-weight:600;margin-bottom:2px}
+.bulle-aide p{margin:0}
+.aide-vise{outline:2px dashed var(--acc)!important;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.glissiere,.glissiere span,.familles button,.dos{transition:none}.familles button:hover,.familles button:hover + button,.familles button:has(+ button:hover){transform:none}}
+.fonds-page{margin-top:2px}
 .pas{display:inline-flex;align-items:center;gap:6px}
 .pas button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);font-size:20px;line-height:1;padding:0}
 .pas output{min-width:52px;text-align:center;font-weight:600}
@@ -264,7 +275,6 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 /* le menu du clic droit (appui long sur le téléphone) */
 .ctx{position:fixed;z-index:40;width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);box-shadow:0 14px 40px rgba(0,0,0,.6)}
 .ctx-titre{margin:4px 10px 6px;font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ctx-aide{margin:0 10px 4px;font-size:12.5px;color:var(--soft)}
 .ctx button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--ink);text-align:left;font-size:15px}
 .ctx button:hover:not(:disabled),.ctx button:focus-visible{background:var(--bg3);outline:none}
 .ctx button:disabled{opacity:.4}
@@ -294,6 +304,11 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 .menu-sous{padding-left:14px;display:flex;flex-direction:column;gap:2px}
 .menu-sous .nouveau{color:var(--acc);font-weight:600}
 .menu-sous small.en-ligne{color:var(--acc)}
+.menu-item small+.fl{margin-left:8px}
+.menu-suppr{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px}
+.menu-suppr>span{flex:1;min-width:0;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-suppr>span small{display:block;color:var(--soft);font-size:12px}
+.menu-suppr .petit{min-height:34px;padding:0 10px;font-size:13px}
 .app.sans-jeu .cote,.app.sans-jeu .onglets{display:none!important}
 .retour-page{margin:0 0 6px}
 .enigme{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:8px 14px;margin:12px 0}
@@ -305,11 +320,11 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span>V12</small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span>V13</small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
-    <button class="principal" id="sauvegarder" title="Garder une copie de l'atelier tel qu'il est maintenant, pour pouvoir y revenir">Sauvegarder</button>
+    <button class="principal" id="sauvegarder">Sauvegarder</button>
   </header>
 
   <section class="apercu" aria-label="Aperçu de la page">
@@ -325,7 +340,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <nav class="cote" id="cote" aria-label="Les pages du jeu">
     <h3>Le jeu</h3>
-    <button type="button" class="jeu-nom" id="jeuNom" title="Le nom du jeu, ses personnages, le mettre en ligne"></button>
+    <button type="button" class="jeu-nom" id="jeuNom"></button>
     <h3>Les pages</h3>
     <div class="pages" id="pages"></div>
     <button type="button" class="ajout" id="ajouterPage">＋ Un tableau</button>
@@ -333,10 +348,6 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
     <div class="pages de-cote" id="pagesCote" hidden></div>
   </nav>
 
-  <nav class="onglets" role="tablist" aria-label="La construction du jeu">
-    <button role="tab" id="o-page" aria-controls="p-page" aria-selected="true">La page</button>
-    <button role="tab" id="o-jeu" aria-controls="p-jeu" aria-selected="false">Le jeu</button>
-  </nav>
 
   <main class="panneau" id="panneau">
     <div class="bandeau installer" id="installer" hidden>
@@ -348,41 +359,32 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
     <section id="p-bienvenue" role="region" aria-labelledby="bTitre" hidden>
       <h2 id="bTitre">Bienvenue dans ton atelier</h2>
-      <p class="aide">L'atelier prépare tous tes jeux. Crée un jeu : il commence par une page d'accueil vierge, où tu poses les images, les textes et les touches pris dans les galeries. Puis ajoute des tableaux (tableau 1, tableau 2…).</p>
       <button class="gros" id="bNouveau">＋ Nouveau jeu</button>
       <h2>Les galeries</h2>
-      <p class="aide">Le stock de l'atelier, pour tous les jeux : elles sont aussi dans le menu ☰ en haut à gauche.</p>
       <div class="rangee" id="bGaleries"></div>
     </section>
 
-    <section id="p-page" role="tabpanel" aria-labelledby="o-page" hidden>
+    <section id="p-page" role="region" aria-labelledby="pgTitre" hidden>
       <h2 id="pgTitre"></h2>
-      <p class="aide">Chaque version (téléphone, ordinateur) a sa propre mise en page. Dans l'aperçu : touche un élément pour le choisir, fais-le glisser pour le déplacer, tire le rond blanc pour l'agrandir. Touche-le une 2e fois pour écrire dedans. Clic droit (appui long sur le téléphone) : ses réglages.</p>
       <div class="familles" id="familles" role="tablist" aria-label="Ce qu'il y a sur la page">
-        <button type="button" role="tab" data-fam="image" aria-controls="cadreFam" aria-selected="true"><i aria-hidden="true">▣</i>Images<span class="nb"></span></button>
-        <button type="button" role="tab" data-fam="titre" aria-controls="cadreFam" aria-selected="false" tabindex="-1"><i aria-hidden="true">T</i>Titres<span class="nb"></span></button>
-        <button type="button" role="tab" data-fam="texte" aria-controls="cadreFam" aria-selected="false" tabindex="-1"><i aria-hidden="true">¶</i>Textes<span class="nb"></span></button>
-        <button type="button" role="tab" data-fam="touche" aria-controls="cadreFam" aria-selected="false" tabindex="-1"><i aria-hidden="true">◉</i>Touches<span class="nb"></span></button>
+        <button type="button" role="tab" data-fam="fond" aria-controls="cadreFam" aria-selected="true">Fond</button>
+        <button type="button" role="tab" data-fam="image" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Images</button>
+        <button type="button" role="tab" data-fam="titre" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Titres</button>
+        <button type="button" role="tab" data-fam="texte" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Textes</button>
+        <button type="button" role="tab" data-fam="touche" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Touches</button>
       </div>
-      <div class="cadre-fam" id="cadreFam" role="tabpanel">
-        <p class="aide" id="famAide"></p>
-        <div class="cartes-el" id="calques"></div>
-        <button type="button" class="ajout-fam" id="ajoutFam" data-ajout="image">＋ Ajouter une image</button>
+      <div class="cadre-fam" id="cadreFam" role="tabpanel" aria-labelledby="titreFam">
+        <h3 class="titre-fam" id="titreFam">Fond</h3>
+        <div class="fonds fonds-page" id="pgFonds" role="group" aria-labelledby="titreFam"></div>
+        <div id="calques" hidden></div>
       </div>
-      <details class="pli" id="pliPage"><summary>Cette page : son nom, son fond, sa place</summary><div class="pli-corps">
-        <label class="champ"><span class="lib">Son nom</span><input type="text" id="pgNom" autocomplete="off"></label>
-        <div class="champ"><span class="lib" id="libFond">La couleur du fond</span><div class="fonds" id="pgFond" role="group" aria-labelledby="libFond"></div></div>
-        <div class="rangee"><button class="petit" id="pgCopier"></button></div>
-        <div class="rangee" id="pgOrdre"><button class="petit" id="pgAvant">◀ Plus tôt dans le jeu</button><button class="petit" id="pgApres">Plus tard dans le jeu ▶</button></div>
-        <div class="rangee"><button class="petit" id="pgCote"></button><button class="petit" id="pgArchiver">🗂 Archiver dans la galerie</button></div>
-        <div class="rangee"><button class="petit danger" id="pgSuppr">Supprimer cette page</button></div>
-      </div></details>
     </section>
 
-    <section id="p-jeu" role="tabpanel" aria-labelledby="o-jeu" hidden>
-      <h2>Le jeu</h2>
+    <section id="p-jeu" role="region" aria-labelledby="jTitre" hidden>
+      <h2 id="jTitre"></h2>
       <label class="champ"><span class="lib">Son nom</span><input type="text" id="jNom" autocomplete="off"></label>
-      <p class="aide" id="jPages"></p>
+      <label class="champ"><span class="lib">Son concept</span><textarea id="jConcept" placeholder="L'histoire, le but, l'ambiance…"></textarea></label>
+      <div class="grille2"><div class="champ"><span class="lib">Nombre de joueurs</span><div id="jJoueurs"></div></div><div class="champ"><span class="lib" id="libJPrix">Gratuit ou payant</span><div class="seg" id="jPrix" role="group" aria-labelledby="libJPrix"></div></div></div>
       <div class="champ"><span class="lib" id="libJPersos">Ses personnages (galerie des personnages)</span><div class="seg" id="jPersos" role="group" aria-labelledby="libJPersos"></div></div>
       <div class="champ"><span class="lib" id="libJEnigmes">Ses énigmes (galerie des énigmes)</span><div class="seg" id="jEnigmes" role="group" aria-labelledby="libJEnigmes"></div></div>
       <h2>Le mettre en ligne</h2>
@@ -393,7 +395,6 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
     <section id="p-images" role="region" aria-labelledby="iTitre" hidden>
       <h2 id="iTitre">Galerie photos</h2>
-      <p class="aide">Le stock de l'atelier : les images pour tous les jeux et toutes les pages (image 1, image 2…). Une même image peut servir partout, en plusieurs tailles. Les photos sont visibles par tous sur ton site, comme le reste du site.</p>
       <div class="cartes" id="images"></div>
       <input type="file" id="fichierPhoto" accept="image/*" hidden>
       <div class="fiche" id="imageFiche">
@@ -405,38 +406,32 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
         <div class="rangee"><button class="petit danger" id="iSuppr">Supprimer cette image</button></div>
       </div>
       <h2>Un tout nouveau dessin</h2>
-      <p class="aide">Un autre lieu (la forêt sous l'orage, le salon à la bougie, une gare sous la neige…) : décris-le ici, Claude le dessinera et il s'ajoutera à la galerie.</p>
       <textarea id="idees" placeholder="Décris le lieu, l'heure, l'ambiance, ce qui bouge…"></textarea>
     </section>
 
     <section id="p-persos" role="region" aria-labelledby="peTitre" hidden>
       <h2 id="peTitre">Galerie des personnages</h2>
-      <p class="aide">Le stock de l'atelier : ta troupe pour tous les jeux. Chaque jeu choisit les siens (onglet Le jeu). Plus tard, ils pourront se parler entre eux dans les tableaux.</p>
       <div id="persos"></div>
       <button class="gros" id="ajouterPerso">＋ Ajouter un personnage</button>
     </section>
 
     <section id="p-voix" role="region" aria-labelledby="vTitre" hidden>
       <h2 id="vTitre">Galerie des voix</h2>
-      <p class="aide">Le stock de l'atelier : écoute-les, garde celles qui te plaisent (★), puis donne-les à tes personnages.</p>
       <div id="listeVoix"></div>
     </section>
 
     <section id="p-enigmes" role="region" aria-labelledby="eTitre" hidden>
       <h2 id="eTitre">Galerie des énigmes</h2>
-      <p class="aide">Le stock de l'atelier : une énigme peut servir dans un jeu, puis dans un autre. Chaque jeu choisit les siennes (onglet Le jeu) ; plus tard, on les posera dans les tableaux.</p>
       <div id="enigmes"></div>
       <button class="gros" id="ajouterEnigme">＋ Une énigme</button>
     </section>
 
     <section id="p-tableaux" role="region" aria-labelledby="tbTitre" hidden>
       <h2 id="tbTitre">Galerie des tableaux</h2>
-      <p class="aide">Les tableaux archivés : des idées gardées pour plus tard, pour n'importe quel jeu. Pour archiver un tableau : clic droit sur son nom (appui long sur le téléphone), dans la liste des pages.</p>
       <div id="tableaux"></div>
     </section>
     <section id="p-sauvegardes" role="region" aria-labelledby="sTitre" hidden>
       <h2 id="sTitre">Mes sauvegardes</h2>
-      <p class="aide">Ton travail s'enregistre tout seul, à chaque changement : tu n'as rien à faire. Le bouton « Sauvegarder », en haut, garde en plus une copie de l'atelier tel qu'il est à ce moment-là, comme une photo de fin de journée : tu peux y revenir quand tu veux. Et ↶ ↷, en haut, défont ou refont ce que tu viens de faire.</p>
       <p class="aide" id="sOu"></p>
       <div id="listeSauvegardes"></div>
     </section>
@@ -452,15 +447,27 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
       <button type="button" class="menu-item nouveau" id="mNouveau"><i aria-hidden="true">＋</i>Nouveau jeu</button>
       <div id="mListe" class="menu-sous" style="padding:0"></div>
     </div>
+    <button type="button" class="menu-item" id="mCorbeille" aria-expanded="false" aria-controls="mCorbeilleListe" hidden><i aria-hidden="true">🗑</i>Jeux supprimés<small id="mCorbeilleNb"></small><span class="fl" aria-hidden="true">▾</span></button>
+    <div class="menu-sous" id="mCorbeilleListe" hidden></div>
     <h3>Les galeries</h3>
     <div id="mGaleries"></div>
     <h3>L'atelier</h3>
     <button type="button" class="menu-item" id="mSauvegardes"><i aria-hidden="true">💾</i>Mes sauvegardes</button>
     <button type="button" class="menu-item" id="mCle"><i aria-hidden="true">🔑</i>Ta clé GitHub<small id="mCleEtat"></small></button>
+    <button type="button" class="menu-item interrupteur" id="mAide" role="switch" aria-checked="false"><i aria-hidden="true">?</i>Mode d'emploi<span class="glissiere" aria-hidden="true"><span></span></span></button>
   </nav>
 </div>
 <div class="ctx" id="menuCtx" role="menu" aria-label="Le menu" hidden></div>
+<div class="bulle-aide" id="bulleAide" role="tooltip" hidden><b></b><p></p></div>
 <div id="cachette" aria-hidden="true"></div>
+
+<div class="voile" id="confVoile" hidden>
+  <div class="feuille" role="alertdialog" aria-modal="true" aria-labelledby="confTitre" aria-describedby="confTexte">
+    <h2 id="confTitre"></h2>
+    <p class="aide" id="confTexte"></p>
+    <div class="rangee"><button class="principal" id="confOui"></button><button class="second" id="confNon">Annuler</button></div>
+  </div>
+</div>
 
 <div class="voile" id="cleVoile" hidden>
   <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="cleTitre">
