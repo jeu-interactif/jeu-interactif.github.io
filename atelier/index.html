@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V17) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V18) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -197,6 +197,9 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 /* « La page » (V13) : de petites touches légères (Fond, Images, Titres, Textes, Touches) qui grossissent sous la souris ;
    puis des onglets de dossier « Image 1, Image 2… » : le dossier choisi s'ouvre dessous, les autres dépassent derrière */
 #pgTitre,#jTitre{font-size:40px;margin:14px 0 6px;text-align:center}
+#jNomTxt{outline:none;cursor:text;caret-color:var(--acc)}   /* V18 : le nom du jeu s'écrit dans le titre même, sans case */
+#jNomTxt:empty::before{content:"Sans nom";color:var(--soft)}
+#sauvegarder{margin:2px 0 14px}
 /* V16 : les petites touches serrées sur une seule ligne ; s'il y en a plus que la largeur, on les fait glisser (‹ › aux bords, et un fondu) */
 .familles-boite{display:flex;align-items:center;gap:2px;margin-top:6px}
 .familles{flex:1;display:flex;flex-wrap:nowrap;align-items:flex-end;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:9px 8px 6px;touch-action:pan-x;cursor:default}
@@ -349,6 +352,19 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 .menu-suppr>span small{display:block;color:var(--soft);font-size:12px}
 .menu-suppr .petit{min-height:34px;padding:0 10px;font-size:13px}
 .app.sans-jeu .cote,.app.sans-jeu .onglets{display:none!important}
+/* V18 : une galerie (ou Mes sauvegardes), c'est l'espace de l'atelier : ni les pages du jeu, ni son aperçu */
+.app.galerie .cote,.app.galerie .onglets{display:none!important}
+.app.galerie:not(.vue-image) .apercu{display:none}
+.app.galerie:not(.vue-image) .panneau > section{max-width:900px;margin-left:auto;margin-right:auto}
+.vue-grande{display:none}
+.app.vue-image .apercu .boite,.app.vue-image .apercu .barre{display:none}
+.app.vue-image .vue-grande{flex:1;display:grid;place-items:center;min-height:0;container-type:size}
+.vue-grande .vue{width:min(100cqw - 40px,(100cqh - 40px)*1.6);aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#08100f;box-shadow:0 0 0 1px var(--line),0 12px 32px rgba(0,0,0,.6)}
+.vue-grande canvas,.vue-grande img{display:block;width:100%;height:100%;object-fit:contain}
+@media (min-width:900px){
+  .app.galerie{grid-template-columns:0 0 minmax(0,1fr)}
+  .app.galerie.vue-image{grid-template-columns:0 minmax(0,1fr) 470px}
+}
 .retour-page{margin:0 0 6px}
 .enigme{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:8px 14px;margin:12px 0}
 #cachette{position:fixed;left:-10000px;top:0;width:320px;height:220px;pointer-events:none}
@@ -359,17 +375,17 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V17</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V18</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
-    <button class="principal" id="sauvegarder">Sauvegarder</button>
   </header>
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=17"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=18"></iframe></div>
     </div>
+    <div class="vue-grande" id="vueImage"></div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
       <div class="seg" id="mode" role="group" aria-label="Modifier ou essayer"></div>
@@ -394,7 +410,6 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
       <button class="principal" id="installerBtn">Installer</button>
       <button class="petit" id="installerPlusTard">Plus tard</button>
     </div>
-    <div class="rangee retour-page" id="retourPage" hidden><button class="petit" id="retourPageBtn">← Revenir à la construction du jeu</button></div>
 
     <section id="p-bienvenue" role="region" aria-labelledby="bTitre" hidden>
       <h2 id="bTitre">Bienvenue dans ton atelier</h2>
@@ -434,8 +449,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
     </section>
 
     <section id="p-jeu" role="region" aria-labelledby="jTitre" hidden>
-      <h2 id="jTitre"></h2>
-      <label class="champ"><span class="lib">Son nom</span><input type="text" id="jNom" autocomplete="off"></label>
+      <h2 id="jTitre">Le jeu : <span id="jNomTxt" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></h2>
       <label class="champ"><span class="lib">Son concept</span><textarea id="jConcept" placeholder="L'histoire, le but, l'ambiance…"></textarea></label>
       <div class="grille2"><div class="champ"><span class="lib">Nombre de joueurs</span><div id="jJoueurs"></div></div><div class="champ"><span class="lib" id="libJPrix">Gratuit ou payant</span><div class="seg" id="jPrix" role="group" aria-labelledby="libJPrix"></div></div></div>
       <div class="champ"><span class="lib" id="libJPersos">Ses personnages (galerie des personnages)</span><div class="seg" id="jPersos" role="group" aria-labelledby="libJPersos"></div></div>
@@ -486,6 +500,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
     <section id="p-sauvegardes" role="region" aria-labelledby="sTitre" hidden>
       <h2 id="sTitre">Mes sauvegardes</h2>
       <p class="aide" id="sOu"></p>
+      <button type="button" class="petit" id="sauvegarder">Faire une copie maintenant</button>
       <div id="listeSauvegardes"></div>
     </section>
   </main>
@@ -550,9 +565,9 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=17"></script>
-<script src="qr.js?v=17"></script>
-<!-- ?v= : à changer à chaque version (V17) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="atelier.js?v=17"></script>
+<script src="../decors/manoir.js?v=18"></script>
+<script src="qr.js?v=18"></script>
+<!-- ?v= : à changer à chaque version (V18) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
+<script src="atelier.js?v=18"></script>
 </body>
 </html>

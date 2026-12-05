@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V17 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V18 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -206,7 +206,7 @@ function changer(direct){
   const s = sansDates(P);
   if(s !== dernier){   // un vrai changement : gardé tout de suite sur l'appareil, puis envoyé sur le site
     dernier = s; P.modifie = new Date().toISOString();
-    garderIci(); clearTimeout(tNote); tNote = setTimeout(noter, 700); majAnnuler(); prevoirEnvoi(); montrerEtat();
+    garderIci(); clearTimeout(tNote); tNote = setTimeout(noter, 700); majAnnuler(); prevoirEnvoi(); montrerEtat(); copieDuJour();
   }
   if(direct === false) return;
   clearTimeout(tApp); tApp = setTimeout(appliquer, direct ? 0 : 150);
@@ -394,8 +394,11 @@ function choisirOnglet(o){
   if(jeuCourant() && o === 'bienvenue') o = 'page';
   onglet = o;
   PANNEAUX.forEach(x => { $('p-' + x).hidden = x !== o; });
-  $('retourPage').hidden = !(jeuCourant() && !ONGLETS.includes(o));
+  const galerie = o !== 'bienvenue' && !ONGLETS.includes(o);   // une galerie, Mes sauvegardes : l'espace de l'atelier, sans le jeu (ni ses pages, ni son aperçu)
   $('app').classList.toggle('sans-jeu', !jeuCourant());
+  $('app').classList.toggle('galerie', galerie);
+  $('app').classList.toggle('vue-image', o === 'images');   // la Galerie photos : l'image choisie, en grand, au milieu
+  if(o !== 'images') vueImage(null);
   if(o !== 'voix' && o !== 'persos') arreter();
   if(jeuCourant()) rendreCote();   // à gauche, ce qui est ouvert à droite : le jeu, ou une page
   $('panneau').scrollTop = 0;
@@ -404,7 +407,6 @@ function choisirOnglet(o){
 function rendrePanneau(){
   ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, jeu: rendreJeu, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux, sauvegardes: rendreSauvegardes})[onglet]();
 }
-$('retourPageBtn').onclick = () => choisirOnglet('page');
 function rendreBienvenue(){
   $('bGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="petit" data-g="${g}">${ic} ${nom}</button>`).join('');
   $('bGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => choisirOnglet(b.dataset.g); });
@@ -625,6 +627,27 @@ function menuElement(id, x, y){
   });
 })();
 $('jeuNom').onclick = () => choisirOnglet('jeu');
+$('jeuNom').addEventListener('contextmenu', e => {   // clic droit (appui long sur le téléphone) : son menu
+  e.preventDefault();
+  const j = jeuCourant(); if(!j) return;
+  let x = e.clientX, y = e.clientY; if(!x && !y){ const r = $('jeuNom').getBoundingClientRect(); x = r.left; y = r.bottom; }
+  ouvrirCtx(`<p class="ctx-titre">${esc(j.nom || 'Sans nom')}</p><button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Changer son nom</button>`, x, y, a => { fermerCtx(); if(a === 'nom') renommerJeu(); });
+});
+function renommerJeu(){   // le nom s'écrit à la place du bouton, comme pour une page
+  const j = jeuCourant(), b = $('jeuNom'); if(!j) return;
+  const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'renommer'; inp.id = 'jeuNomEcrit'; inp.value = j.nom || ''; inp.autocomplete = 'off';
+  inp.setAttribute('aria-label', 'Le nom du jeu');
+  b.hidden = true; b.after(inp); inp.focus(); inp.select();
+  let fini = false;
+  const finir = garder => {
+    if(fini) return; fini = true;
+    const v = inp.value.trim(); inp.remove(); b.hidden = false;
+    if(garder && v && v !== j.nom){ j.nom = v; changer(false); }
+    rendreCote(); if(onglet === 'jeu') rendreJeu();
+  };
+  inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); finir(true); } else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); finir(false); } };
+  inp.onblur = () => finir(true);
+}
 $('ajouterPage').onclick = () => {
   const j = jeuCourant(); if(!j) return;
   let n = j.pages.length; while(j.pages.some(p => p.nom === 'Tableau ' + n)) n++;
@@ -950,8 +973,7 @@ function bascules(el, liste_, choisis, vide){
 }
 function rendreJeu(){
   const j = jeuCourant(); if(!j) return;
-  $('jTitre').textContent = 'Le jeu : ' + (j.nom || 'Sans nom');
-  $('jNom').value = j.nom || '';
+  if(document.activeElement !== $('jNomTxt')) $('jNomTxt').textContent = j.nom || '';   // le nom s'écrit dans le titre même
   $('jConcept').value = j.concept || '';
   pas($('jJoueurs'), () => j.joueurs || 1, v => { j.joueurs = v; changer(false); }, {mini: 1, maxi: 50, saut: 1, unite: ''});
   seg($('jPrix'), [['gratuit', 'Gratuit'], ['payant', 'Payant']], () => j.prix === 'payant' ? 'payant' : 'gratuit', v => { j.prix = v; changer(false); });
@@ -1023,7 +1045,9 @@ function brancherPartage(j, a){
     document.body.appendChild(l); l.click(); l.remove();
   };
 }
-$('jNom').oninput = () => { const j = jeuCourant(); if(!j) return; j.nom = $('jNom').value; changer(false); $('jeuNom').textContent = j.nom || 'Sans nom'; $('jTitre').textContent = 'Le jeu : ' + (j.nom || 'Sans nom'); };
+$('jNomTxt').oninput = () => { const j = jeuCourant(); if(!j) return; j.nom = $('jNomTxt').textContent.replace(/\s+/g, ' ').trimStart(); changer(false); $('jeuNom').textContent = j.nom || 'Sans nom'; };
+$('jNomTxt').onkeydown = e => { if(e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); $('jNomTxt').blur(); } };   // une seule ligne
+$('jNomTxt').onblur = () => { const j = jeuCourant(); if(!j) return; const v = (j.nom || '').trim(); if(v !== j.nom){ j.nom = v; changer(false); } $('jNomTxt').textContent = j.nom; $('jeuNom').textContent = j.nom || 'Sans nom'; };
 $('jConcept').oninput = () => { const j = jeuCourant(); if(!j) return; j.concept = $('jConcept').value; changer(false); };
 
 /* ---------- Galerie photos ---------- */
@@ -1045,6 +1069,19 @@ const usages = im => {
   P.tableaux.forEach(t => { if(a(t.page)) r.push('Galerie des tableaux › ' + t.nom); });
   return r;
 };
+let vue = null;   // l'image en grand dans la Galerie photos : {id, cle, manoir}
+function vueImage(im){
+  const box = $('vueImage');
+  const cle = im ? JSON.stringify([im.id, im.type, im.type === 'photo' ? srcImage(im) : im.base]) : '';
+  if(vue && vue.cle === cle){ if(vue.manoir && im) vue.manoir.regler(im.reglages || {}); return; }
+  if(vue && vue.manoir) vue.manoir.arreter();
+  vue = null; box.innerHTML = '';
+  if(!im) return;
+  const v = document.createElement('div'); v.className = 'vue'; box.appendChild(v);
+  vue = {id: im.id, cle, manoir: null};
+  if(im.type === 'photo'){ const i = document.createElement('img'); i.alt = im.nom || ''; i.src = srcImage(im); v.appendChild(i); }
+  else { const c = document.createElement('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', im.nom || 'Dessin'); v.appendChild(c); if(window.Manoir) vue.manoir = window.Manoir.creer(c, im.reglages || {}); }
+}
 function rendreImages(){
   $('images').innerHTML = P.images.map((im, i) => `<button type="button" class="carte-image" data-i="${esc(im.id)}" aria-pressed="${im.id === sel.image}" style="background-image:url('${esc(srcImage(im))}')"><span class="num">Image ${i + 1}</span><span class="nom">${esc(im.nom)}</span></button>`).join('')
     + '<button type="button" class="carte-image nouveau" id="nouvellePhoto"><span><b>＋</b>Une photo</span></button>'
@@ -1057,6 +1094,7 @@ function rendreImages(){
     P.images.push(im); sel.image = im.id; changer(true); rendreImages(); $('iNom').focus(); $('iNom').select();
   };
   const im = trouver(P.images, sel.image);
+  vueImage(im);
   $('imageFiche').hidden = !im; if(!im) return;
   $('iNom').value = im.nom || '';
   $('iBase').textContent = im.type === 'photo' ? 'Une photo.' : 'Un dessin animé, fait par Claude.';
@@ -1065,7 +1103,7 @@ function rendreImages(){
     const bloc = document.createElement('div'); bloc.className = 'champ';
     bloc.innerHTML = `<span class="lib" id="lib-${k}">${esc(lib)}</span><div class="seg" role="group" aria-labelledby="lib-${k}"></div>`;
     r.appendChild(bloc);
-    seg(bloc.lastChild, opts, () => im.reglages[k], v => { im.reglages[k] = v; changer(true); const b = $('images').querySelector(`[data-i="${CSS.escape(im.id)}"]`); if(b) b.style.backgroundImage = `url('${srcImage(im)}')`; });
+    seg(bloc.lastChild, opts, () => im.reglages[k], v => { im.reglages[k] = v; changer(true); vueImage(im); const b = $('images').querySelector(`[data-i="${CSS.escape(im.id)}"]`); if(b) b.style.backgroundImage = `url('${srcImage(im)}')`; });
   });
   const p = pageCourante();
   $('iPoser').hidden = !p;
@@ -1356,11 +1394,17 @@ const nomDate = d => { const z = n => String(n).padStart(2, '0'); return d.getFu
 const dateDuNom = nom => { const r = /^(\d{4})-(\d\d)-(\d\d)_(\d\d)h(\d\d)/.exec(nom); return r ? new Date(+r[1], r[2] - 1, +r[3], +r[4], +r[5]) : null; };
 function garderSecurite(o, note){ const d = new Date(); garderCopieIci({nom: nomDate(d), genre: 'securite', note, quand: d.toISOString(), texte: JSON.stringify(o)}); }
 let dernierSauve = '', listeSite = null;
-async function sauvegarder(){
-  if(enCours) return;
-  const m = M(); if(m && m.ecrit && m.ecrit()) m.finirEcrire();
-  noter();
-  if(sansDates(P) === dernierSauve){ etat('Déjà sauvegardé ✓', 'ok'); return; }
+const K_JOUR = 'atelier-copie-jour';
+function copieDuJour(){   // V18 (Luc, 06/12 : « je ne vois pas l'intérêt de sauvegarder, c'est sauvegardé au fur et à mesure ») : plus de bouton en haut ;
+  const jour = nomDate(new Date()).slice(0, 10);   // une copie datée par jour, toute seule, au 1er changement de la journée
+  try{ if(localStorage.getItem(K_JOUR) === jour) return; localStorage.setItem(K_JOUR, jour); }catch(e){ return; }
+  setTimeout(() => sauvegarder(true), 1500);
+}
+async function sauvegarder(auto){
+  auto = auto === true;
+  if(enCours){ if(auto) setTimeout(() => sauvegarder(true), 5000); return; }
+  if(!auto){ const m = M(); if(m && m.ecrit && m.ecrit()) m.finirEcrire(); noter(); }
+  if(sansDates(P) === dernierSauve){ if(!auto) etat('Déjà sauvegardé ✓', 'ok'); return; }
   const d = new Date(), nom = nomDate(d);
   P.enregistre = d.toISOString(); garderIci();
   const texte = JSON.stringify(P, null, 2) + '\n', s = sansDates(P);
@@ -1420,7 +1464,7 @@ async function finaliser(){
   if(enCours) return;
   if(!cle){ ouvrirCle('Pour mettre un jeu en ligne, il faut d\'abord ta clé GitHub (une fois sur cet appareil).'); return; }
   const j = jeuCourant(); if(!j) return;
-  if(!(j.nom || '').trim()){ etat('Donne d\'abord un nom au jeu.', 'err'); $('jNom').focus(); return; }
+  if(!(j.nom || '').trim()){ etat('Donne d\'abord un nom au jeu.', 'err'); $('jNomTxt').focus(); return; }
   const photos = [];
   for(const p of j.pages) for(const e of imagesDuFond(p).concat(p.elements)){ const im = e.type === 'image' && !e.cote && trouver(P.images, e.image); if(im && im.type === 'photo' && !photos.includes(im)) photos.push(im); }
   const sansSha = photos.find(im => !im.sha);
@@ -1598,7 +1642,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#annulerBtn', 'Annuler ↶', 'Défait ce que tu viens de faire, pas à pas. Sur l\'ordinateur : Ctrl+Z.'],
   ['#refaireBtn', 'Refaire ↷', 'Refait ce que tu viens d\'annuler. Sur l\'ordinateur : Ctrl+Y.'],
   ['#pleinBtn', 'Plein écran', 'Met l\'atelier sur tout l\'écran, ou en sort.'],
-  ['#sauvegarder', 'Sauvegarder', 'Ton travail s\'enregistre déjà tout seul. Ce bouton garde en plus une copie datée de tout l\'atelier, comme une photo de fin de journée : tu peux y revenir quand tu veux (menu ☰ → Mes sauvegardes).'],
+  ['#sauvegarder', 'Faire une copie maintenant', 'L\'atelier en fait déjà une tout seul, chaque jour. Celle-ci, tout de suite : par exemple avant un gros changement.'],
   ['#installer', 'Installer l\'atelier', 'L\'atelier devient une application, avec son icône et sa propre fenêtre.'],
   // l'aperçu
   ['#format', 'Téléphone ou ordinateur', 'Chaque page a deux mises en page : une pour le téléphone, une pour l\'ordinateur. Tu arranges celle que tu choisis ici, l\'autre ne bouge pas. Chaque joueur voit celle de son écran.'],
@@ -1606,7 +1650,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#agrandir', 'Agrandir', 'Donne plus de place à l\'aperçu (« Réduire » pour revenir).'],
   ['#jeu', 'L\'aperçu', 'La page telle que les joueurs la verront. Touche un élément pour le choisir, fais-le glisser pour le déplacer, tire le rond blanc pour l\'agrandir.'],
   // la liste des pages
-  ['#jeuNom', 'Le jeu ouvert', 'Touche-le : à droite, tout le jeu (son nom, son concept, ses personnages, ses énigmes, le mettre en ligne).'],
+  ['#jeuNom', 'Le jeu ouvert', 'Touche-le : à droite, tout le jeu (son nom, son concept, ses personnages, ses énigmes, le mettre en ligne). Clic droit (appui long sur le téléphone) : changer son nom.'],
   ['#pages [data-p]', 'Une page du jeu', 'Touche-la : tu travailles dessus, à droite et dans l\'aperçu. Clic droit (appui long sur le téléphone) : son nom, plus tôt ou plus tard, mettre de côté, archiver, supprimer. Appui long puis glisse : changer l\'ordre. Le jeu s\'ouvre sur la 1re page.'],
   ['#pagesCote [data-p]', 'Une page mise de côté', 'Elle reste dans le jeu, au cas où : tu peux la modifier, mais les joueurs ne la voient pas. Clic droit : « Remettre dans le jeu ».'],
   ['#coteTitre', 'Mis de côté', 'Les pages gardées au cas où : les joueurs ne les voient pas.'],
@@ -1658,7 +1702,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#fPc', 'Sur l\'ordinateur', 'Montrer ou cacher cet élément sur la version ordinateur.'],
   ['#fSuppr', 'Supprimer', 'Retire cet élément de la page (deux touches, pour être sûr). ↶ le fait revenir.'],
   // à droite : Le jeu
-  ['#jNom', 'Le nom du jeu', 'Les joueurs le voient. La 1re fois que tu le mets en ligne, son lien est fait avec ce nom.'],
+  ['#jNomTxt', 'Le nom du jeu', 'Touche-le et écris : il change aussi à gauche. Les joueurs le voient. La 1re fois que tu le mets en ligne, son lien est fait avec ce nom.'],
   ['#jPersos', 'Ses personnages', 'Touche ceux de ce jeu. Ils viennent de la Galerie des personnages (menu ☰).'],
   ['#jEnigmes', 'Ses énigmes', 'Touche celles de ce jeu. Elles viennent de la Galerie des énigmes (menu ☰).'],
   ['.en-ligne-titre', 'En ligne', 'Les joueurs peuvent y jouer, avec son lien.'],
@@ -1679,6 +1723,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#images [data-i]', 'Une image', 'Touche-la pour la régler, en dessous.'],
   ['#nouvellePhoto', '＋ Une photo', 'Choisis une photo de ton appareil : elle va sur ton site (il faut ta clé GitHub).'],
   ['#nouveauDessin', '＋ Une version du manoir', 'Un autre dessin du manoir, avec ses propres réglages : l\'heure, les nuages, la brume…'],
+  ['#vueImage', 'L\'image choisie, en grand', 'Ici, tu vois l\'image de la galerie que tu travailles ; ses réglages sont à droite.'],
   ['#iNom', 'Le nom de l\'image', 'C\'est lui qui apparaît en haut de son dossier, sur les pages.'],
   ['#reglagesImage', 'Ses réglages', 'Le dessin change tout de suite, partout où il sert.'],
   ['#iPoser', 'Mettre sur la page', 'Pose cette image sur la page ouverte du jeu.'],
@@ -1702,7 +1747,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#ajouterEnigme', '＋ Une énigme', 'Ajoute une énigme à la galerie.'],
   ['#tbTitre', 'Galerie des tableaux', 'Les tableaux archivés : des idées gardées pour plus tard, pour n\'importe quel jeu. Pour archiver un tableau : clic droit sur son nom, dans la liste des pages.'],
   ['#tableaux .prendre', 'En mettre une copie', 'Ajoute une copie de ce tableau à la fin du jeu ouvert. Il reste aussi dans la galerie.'],
-  ['#sTitre', 'Mes sauvegardes', 'Ton travail s\'enregistre tout seul, à chaque changement. « Sauvegarder », en haut, garde en plus une copie datée, comme une photo de fin de journée. ↶ ↷ défont ou refont ce que tu viens de faire.'],
+  ['#sTitre', 'Mes sauvegardes', 'Ton travail s\'enregistre tout seul, à chaque changement. En plus, chaque jour, l\'atelier garde une copie datée : tu peux revenir à l\'une d\'elles. ↶ ↷ défont ou refont ce que tu viens de faire.'],
   ['#sOu', 'Où elles sont', 'Avec ta clé GitHub, ton travail et tes sauvegardes sont aussi sur ton site : tu les retrouves sur ton téléphone et sur ton ordinateur. Sans clé, seulement sur cet appareil.'],
   ['#listeSauvegardes .sauv.securite', 'Copie de sécurité', 'Faite toute seule quand un travail plus récent (d\'un autre appareil) a pris la place de celui-ci.'],
   ['#listeSauvegardes .sauv', 'Une sauvegarde', '« Revenir à celle-ci » remet tout l\'atelier dans cet état (deux touches ; ↶ pour annuler).'],
