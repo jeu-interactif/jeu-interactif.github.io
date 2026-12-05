@@ -154,7 +154,7 @@ h2{font:700 clamp(32px,7vw,42px)/1.05 "Cormorant Garamond",Georgia,serif;margin:
     <div class="liste" id="delay" data-lab="delayLab"></div>
   </details>
   <p class="note">Monte le volume et coupe le mode silencieux. Le personnage est dessiné en direct ; sa voix est enregistrée dans la page (voix de synthèse libre Piper « Siwis »).</p>
-  <p class="ver">V3</p>
+  <p class="ver">V4</p>
 </div></section>
 
 <section class="screen" id="s-game"><div class="wrap">
@@ -340,8 +340,16 @@ function typeStory(){
   let n = 0; el.textContent = '';
   typeT = setInterval(() => { n += 2; el.textContent = STORY.slice(0, n); if(n >= STORY.length) clearInterval(typeT); }, 45);
 }
+// Plein écran au début de la partie : cache la barre de Windows sur ordinateur, la barre du navigateur et celle du téléphone sur Android.
+// (Pas sur iPhone, qui ne le permet pas pour une page : là, il faut installer le jeu sur l'écran d'accueil.) On en sort avec Échap ou le geste « retour ».
+function pleinEcran(){
+  const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+  if(!f || document.fullscreenElement || document.webkitFullscreenElement) return;
+  try{ const p = f.call(d, {navigationUI: 'hide'}); if(p && p.catch) p.catch(() => {}); }catch(e){}
+}
 function startGame(){
   unlock();
+  pleinEcran();
   misses = 0; clueGot = false;
   const cl = $('clues'); delete cl.dataset.has; cl.innerHTML = '<li class="empty">Aucun indice pour l\'instant.</li>';
   $('clueCard').classList.remove('new'); $('again').hidden = true;
