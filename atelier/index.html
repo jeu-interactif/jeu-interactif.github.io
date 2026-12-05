@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Atelier — L'Héritage Valmont</title>
+<meta name="theme-color" content="#0b1513">
+<link rel="icon" type="image/png" href="../icone-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* L'atelier de Luc (V6) : choisir le décor, la mise en page de l'accueil, les personnages et leurs voix, puis enregistrer sur le site.
+   Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
+   Pensé d'abord pour le téléphone (aperçu en haut, réglages en dessous) ; sur ordinateur, l'aperçu à gauche. Jamais de liste native. */
+:root{color-scheme:dark;--bg:#0b1513;--bg2:#12201d;--bg3:#182a26;--ink:#ece4d6;--soft:#a9b3ad;--line:#24372f;--acc:#7cc4b0;--warn:#e8b15a;--no:#e5786d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+body{overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"tete" "apercu" "onglets" "panneau"}
+.tete{grid-area:tete;display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line);background:var(--bg)}
+.marque{margin-right:auto;line-height:1.15}
+.marque b{font:700 23px "Cormorant Garamond",Georgia,serif;letter-spacing:.01em}
+.marque b small{font:500 11px Inter,system-ui,sans-serif;color:var(--soft);margin-left:6px;vertical-align:middle}
+#etat{display:block;font-size:12.5px;color:var(--soft)}
+#etat.sale{color:var(--warn)}
+#etat.ok{color:var(--acc)}
+#etat.err{color:var(--no)}
+#etat button{border:0;background:none;color:var(--acc);text-decoration:underline;padding:0;font-size:12.5px}
+
+.apercu{grid-area:apercu;height:44vh;height:44dvh;display:flex;flex-direction:column;background:#050b0a;border-bottom:1px solid var(--line)}
+.app.grand .apercu{height:76vh;height:76dvh}
+.boite{flex:1;position:relative;display:grid;place-items:center;overflow:hidden;min-height:0}
+.cadre{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 0 0 5px #1d2826,0 12px 32px rgba(0,0,0,.6);background:var(--bg)}
+.cadre.pc{border-radius:8px}
+.cadre iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:var(--bg)}
+.conseil{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(124,196,176,.95);color:#06201a;font-size:13px;font-weight:600;padding:5px 12px;border-radius:16px;pointer-events:none;white-space:nowrap;z-index:2}
+.barre{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;padding:5px 6px 7px}
+.barre .seg{gap:4px}
+.barre .seg button,.barre .petit{min-height:32px;padding:0 10px;border-radius:16px;font-size:13px}
+
+.onglets{grid-area:onglets;display:flex;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg);scrollbar-width:none}
+.onglets button{flex:1 0 auto;min-height:46px;border:0;background:none;color:var(--soft);border-bottom:2px solid transparent;padding:0 12px;font-weight:500}
+.onglets button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.panneau{grid-area:panneau;overflow-y:auto;padding:16px 16px max(32px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.panneau > section{max-width:560px}
+
+@media (min-width:900px){
+  .app{grid-template-columns:minmax(0,1fr) 480px;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"tete tete" "apercu onglets" "apercu panneau"}
+  .apercu,.app.grand .apercu{height:auto;border-bottom:0;border-right:1px solid var(--line)}
+  #agrandir{display:none}
+}
+
+h2{font:700 25px/1.15 "Cormorant Garamond",Georgia,serif;margin:26px 0 6px}
+section > h2:first-child{margin-top:2px}
+.aide{color:var(--soft);font-size:14px;margin:0 0 12px}
+.champ{display:block;margin:14px 0}
+.lib{display:block;font-size:14px;color:var(--soft);margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:600}
+input[type=text],input[type=password],textarea{display:block;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-size:16px}
+textarea{min-height:88px;resize:vertical;line-height:1.45}
+.principal{min-height:40px;padding:0 16px;border-radius:12px;border:0;background:var(--acc);color:#06201a;font-weight:600;white-space:nowrap}
+.principal[aria-disabled="true"]{opacity:.55}
+.second{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;white-space:nowrap}
+.petit{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:transparent;font-size:14px;white-space:nowrap}
+.petit[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:600}
+.danger{border-color:#5a2d2a;color:#f0b0a8}
+.rangee{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+
+.cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.carte-decor{position:relative;aspect-ratio:16/11;border-radius:12px;border:2px solid var(--line);background:#08100f center/cover no-repeat;overflow:hidden;padding:0;text-align:left}
+.carte-decor[aria-pressed="true"]{border-color:var(--acc)}
+.carte-decor span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:13px;font-weight:600}
+.carte-decor.nouveau{border-style:dashed;color:var(--soft);display:grid;place-items:center;text-align:center;padding:10px;font-size:14px}
+.carte-decor.nouveau b{display:block;font-size:26px;font-weight:400;color:var(--acc)}
+
+.gros{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:600;font-size:16px}
+.gros[aria-pressed="true"]{background:var(--acc);color:#06201a}
+.oui-non{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.oui-non:last-child{border-bottom:0}
+
+.perso{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:12px 14px;margin:12px 0}
+.perso-tete{display:flex;align-items:center;gap:10px}
+.perso-tete input{font-weight:600}
+.pastille{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#06201a;font-weight:700;font-size:16px}
+.couleurs{display:flex;gap:8px;flex-wrap:wrap}
+.couleurs button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0}
+.couleurs button[aria-pressed="true"]{border-color:#fff}
+.appelle{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--soft);margin-top:4px}
+.appelle[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.voix-choix{display:flex;gap:8px;align-items:flex-start}
+.voix-choix .liste{flex:1}
+
+.voix{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.voix .jouer{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--acc);background:transparent;color:var(--acc);font-size:15px;display:grid;place-items:center;padding:0}
+.voix .jouer.joue{background:var(--acc);color:#06201a}
+.voix .jouer:disabled{border-color:var(--line);color:#4c5c57;cursor:default}
+.voix .txt{flex:1}
+.voix .txt b{display:block;font-weight:600;font-size:15px}
+.voix .txt small{display:block;color:var(--soft);font-size:13px}
+.voix .txt em{display:block;color:var(--acc);font-size:12.5px;font-style:normal}
+.etoile{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:none;color:#5d6d68;font-size:22px;padding:0}
+.etoile[aria-pressed="true"]{color:var(--warn)}
+.encadre{border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--soft);font-size:14px;margin:12px 0}
+
+/* listes maison (jamais la liste native du téléphone) */
+.liste-btn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.liste-fl{flex:none;color:var(--soft);transition:transform .15s ease}
+.liste.ouverte .liste-btn{border-color:var(--acc)}
+.liste.ouverte .liste-fl{transform:rotate(180deg)}
+.liste-menu{margin-top:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);max-height:50vh;overflow-y:auto}
+.liste-menu button{display:block;width:100%;min-height:44px;text-align:left;border:0;border-radius:8px;background:none;padding:9px 12px;font-size:15px;line-height:1.35}
+.liste-menu button small{color:var(--soft);font-size:12.5px}
+.liste-menu button[aria-selected="true"]{color:var(--acc);font-weight:600}
+.liste-menu button:hover,.liste-menu button:focus-visible{background:#1b2f2a;outline:none}
+
+/* la clé GitHub */
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:end center;z-index:20}
+@media (min-width:700px){.voile{place-items:center}}
+.feuille{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 18px max(24px,env(safe-area-inset-bottom))}
+@media (min-width:700px){.feuille{border-radius:18px}}
+.feuille h2{margin-top:0}
+.feuille ol{padding-left:22px;margin:8px 0 14px}
+.feuille li{margin:6px 0}
+#cleMsg{font-size:14px;min-height:1.5em}
+#cleMsg.ok{color:var(--acc)}
+#cleMsg.err{color:var(--no)}
+.bandeau{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2412;border:1px solid #6a5420;color:#f3dfae;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+.bandeau span{flex:1 1 200px}
+@media (prefers-reduced-motion:reduce){.liste-fl{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="tete">
+    <div class="marque"><b>Atelier <small>Valmont · V6</small></b><span id="etat" role="status">Chargement…</span></div>
+    <button class="petit" id="cleBtn">Clé</button>
+    <button class="principal" id="enregistrer">Enregistrer</button>
+  </header>
+
+  <section class="apercu" aria-label="Aperçu de l'accueil du jeu">
+    <div class="boite" id="boite">
+      <div class="conseil" id="conseil" hidden>Fais glisser les éléments</div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de l'accueil du jeu" src="../?atelier"></iframe></div>
+    </div>
+    <div class="barre">
+      <div class="seg" id="format" role="group" aria-label="Taille de l'aperçu"></div>
+      <button class="petit" id="accueilBtn" title="Revenir à l'accueil du jeu dans l'aperçu">Accueil</button>
+      <button class="petit" id="agrandir" aria-pressed="false">Agrandir</button>
+      <a class="petit" href="../" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none;color:var(--ink)" title="Ouvrir le vrai jeu dans un nouvel onglet">Le jeu ↗</a>
+    </div>
+  </section>
+
+  <nav class="onglets" role="tablist" aria-label="Ce que tu règles">
+    <button role="tab" id="o-decor" aria-controls="p-decor" aria-selected="true">Décor</button>
+    <button role="tab" id="o-page" aria-controls="p-page" aria-selected="false">Mise en page</button>
+    <button role="tab" id="o-persos" aria-controls="p-persos" aria-selected="false">Personnages</button>
+    <button role="tab" id="o-voix" aria-controls="p-voix" aria-selected="false">Voix</button>
+  </nav>
+
+  <main class="panneau" id="panneau">
+    <div class="bandeau" id="brouillon" hidden>
+      <span>Tu as des changements pas encore enregistrés sur cet appareil.</span>
+      <button class="petit" id="garderBrouillon">Les garder</button>
+      <button class="petit" id="jeterBrouillon">Revenir à la version du site</button>
+    </div>
+
+    <section id="p-decor" role="tabpanel" aria-labelledby="o-decor">
+      <h2>Le décor</h2>
+      <p class="aide">L'image de l'accueil. D'autres décors viendront s'ajouter ici au fur et à mesure.</p>
+      <div class="cartes" id="decors"></div>
+      <label class="champ" id="ideesBloc" hidden><span class="lib">Décris le décor que tu imagines : Claude le fabriquera, puis il apparaîtra dans la liste.</span>
+        <textarea id="idees" placeholder="Par exemple : le salon du manoir à la bougie, une forêt sous l'orage, la grille du parc sous la neige…"></textarea></label>
+      <h2>Ses réglages</h2>
+      <div id="reglagesDecor"></div>
+    </section>
+
+    <section id="p-page" role="tabpanel" aria-labelledby="o-page" hidden>
+      <h2>La disposition</h2>
+      <div class="seg" id="disposition" role="group" aria-label="Disposition de l'accueil"></div>
+      <h2>Déplacer les éléments</h2>
+      <p class="aide">Active, puis fais glisser le titre, le texte, les boutons… directement dans l'aperçu.</p>
+      <button class="gros" id="bouger" aria-pressed="false">✥ Déplacer les éléments</button>
+      <div class="rangee"><button class="petit" id="replacer">Tout remettre en place</button></div>
+      <h2>Les textes</h2>
+      <label class="champ"><span class="lib">Le titre</span><input type="text" id="tTitre" autocomplete="off"></label>
+      <label class="champ"><span class="lib">Le texte d'accueil</span><textarea id="tTexte"></textarea></label>
+      <label class="champ"><span class="lib">Le bouton pour commencer</span><input type="text" id="tBouton" autocomplete="off"></label>
+      <h2>Ce qui est montré</h2>
+      <div id="montrer"></div>
+    </section>
+
+    <section id="p-persos" role="tabpanel" aria-labelledby="o-persos" hidden>
+      <h2>Les personnages</h2>
+      <p class="aide">Crée tes personnages et donne-leur une voix. Plus tard, ils pourront se parler entre eux dans les scènes du jeu.</p>
+      <div id="persos"></div>
+      <button class="gros" id="ajouterPerso">＋ Ajouter un personnage</button>
+    </section>
+
+    <section id="p-voix" role="tabpanel" aria-labelledby="o-voix" hidden>
+      <h2>Les voix</h2>
+      <p class="aide">Écoute-les, garde celles qui te plaisent (★), puis donne-les à tes personnages dans l'onglet Personnages.</p>
+      <div id="listeVoix"></div>
+    </section>
+  </main>
+</div>
+
+<div class="voile" id="cleVoile" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="cleTitre">
+    <h2 id="cleTitre">Ta clé GitHub</h2>
+    <p class="aide" id="cleIntro">Pour enregistrer tes choix sur ton site, GitHub demande une clé que toi seul crées. Elle reste sur cet appareil : à faire une fois sur le téléphone, une fois sur l'ordinateur.</p>
+    <ol>
+      <li>Ouvre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page de création de clé de GitHub</a> (connecté à ton compte LucMareel).</li>
+      <li><b>Token name</b> : « Atelier Valmont ». <b>Expiration</b> : 1 an (ou ce que tu veux).</li>
+      <li><b>Resource owner</b> : choisis <b>jeu-interactif</b>.</li>
+      <li><b>Repository access</b> : « Only select repositories », puis <b>jeu-interactif.github.io</b>.</li>
+      <li><b>Permissions</b> : ajoute <b>Contents</b> et mets-le sur <b>Read and write</b>.</li>
+      <li><b>Generate token</b>, puis copie la clé (elle commence par <code>github_pat_</code>).</li>
+      <li>Colle-la ci-dessous, puis « Garder la clé ».</li>
+    </ol>
+    <label class="champ"><span class="lib">La clé</span><input type="password" id="cleChamp" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <p id="cleMsg" role="status"></p>
+    <div class="rangee">
+      <button class="principal" id="cleGarder">Garder la clé</button>
+      <button class="second" id="cleFermer">Fermer</button>
+      <button class="petit danger" id="cleOublier" hidden>Oublier la clé sur cet appareil</button>
+    </div>
+    <p class="aide">Si GitHub indique que la clé attend une approbation : réglages de l'organisation <b>jeu-interactif</b> → <b>Personal access tokens</b> → <b>Pending requests</b> → approuve-la.</p>
+  </div>
+</div>
+
+<script src="atelier.js"></script>
+</body>
+</html>

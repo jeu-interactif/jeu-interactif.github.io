@@ -1,0 +1,184 @@
+[
+ {
+  "id": "siwis",
+  "nom": "Siwis (la voix du jeu aujourd'hui)",
+  "groupe": "jeu",
+  "note": "voix de synthèse libre (Piper), française",
+  "fichier": "siwis.mp3"
+ },
+ {
+  "id": "essai-marie",
+  "nom": "L'appel dit par Marie (essai du 5/12)",
+  "groupe": "jeu",
+  "note": "Mistral, sur le vrai texte de l'appel",
+  "fichier": "essai-marie.mp3",
+  "ecoute": true
+ },
+ {
+  "id": "marie-calme",
+  "nom": "Marie, calme",
+  "groupe": "femme",
+  "note": "posée, régulière",
+  "fichier": "marie-calme.mp3",
+  "mistral": "5a271406-039d-46fe-835b-fbbb00eaf08d"
+ },
+ {
+  "id": "marie-triste",
+  "nom": "Marie, triste",
+  "groupe": "femme",
+  "note": "voix sourde, lourde",
+  "fichier": "marie-triste.mp3",
+  "mistral": "4adeb2c6-25a3-44bc-8100-5234dfc1193b"
+ },
+ {
+  "id": "marie-chaleureuse",
+  "nom": "Marie, chaleureuse",
+  "groupe": "femme",
+  "note": "chaude, rayonnante",
+  "fichier": "marie-chaleureuse.mp3",
+  "mistral": "49d024dd-981b-4462-bb17-74d381eb8fd7"
+ },
+ {
+  "id": "marie-enjouee",
+  "nom": "Marie, enjouée",
+  "groupe": "femme",
+  "note": "vive, pétillante",
+  "fichier": "marie-enjouee.mp3",
+  "mistral": "2f62b1af-aea3-4079-9d10-7ca665ee7243"
+ },
+ {
+  "id": "marie-curieuse",
+  "nom": "Marie, curieuse",
+  "groupe": "femme",
+  "note": "claire, qui questionne",
+  "fichier": "marie-curieuse.mp3",
+  "mistral": "e0580ce5-e63c-4cbe-88c8-a983b80c5f1f"
+ },
+ {
+  "id": "marie-colere",
+  "nom": "Marie, en colère",
+  "groupe": "femme",
+  "note": "dure, tranchante",
+  "fichier": "marie-colere.mp3",
+  "mistral": "a7c07cdc-1c35-4d87-a938-c610a654f600"
+ },
+ {
+  "id": "marie",
+  "nom": "Marie (naturelle)",
+  "groupe": "femme",
+  "note": "voix enregistrée au naturel",
+  "fichier": null,
+  "mistral": "01a1536e-a46c-7101-b6e9-1ebda46309fd"
+ },
+ {
+  "id": "manon",
+  "nom": "Manon",
+  "groupe": "femme",
+  "note": "voix enregistrée au naturel",
+  "fichier": null,
+  "mistral": "01a151d2-8c33-7781-a14d-bd91dd8426cc"
+ },
+ {
+  "id": "lea",
+  "nom": "Léa",
+  "groupe": "femme",
+  "note": "voix enregistrée au naturel",
+  "fichier": null,
+  "mistral": "01a151d2-8c29-766d-9ca2-30f33707cef6"
+ },
+ {
+  "id": "camille",
+  "nom": "Camille",
+  "groupe": "femme",
+  "note": "voix enregistrée au naturel",
+  "fichier": null,
+  "mistral": "01a151d2-8c1f-75cf-8cdf-20f328c00764"
+ },
+ {
+  "id": "paul-calme",
+  "nom": "Paul, calme",
+  "groupe": "homme",
+  "note": "américain ; détendu",
+  "fichier": "paul-calme.mp3",
+  "mistral": "c69964a6-ab8b-4f8a-9465-ec0925096ec8"
+ },
+ {
+  "id": "paul-grave",
+  "nom": "Paul, grave",
+  "groupe": "homme",
+  "note": "américain ; bas, feutré",
+  "fichier": "paul-grave.mp3",
+  "mistral": "530e2e20-58e2-45d8-b0a5-4594f4915944"
+ },
+ {
+  "id": "oliver-calme",
+  "nom": "Oliver, calme",
+  "groupe": "homme",
+  "note": "anglais ; posé",
+  "fichier": "oliver-calme.mp3",
+  "mistral": "e3596645-b1af-469e-b857-f18ddedc7652"
+ },
+ {
+  "id": "oliver-sombre",
+  "nom": "Oliver, sombre",
+  "groupe": "homme",
+  "note": "anglais ; bas, creux",
+  "fichier": "oliver-sombre.mp3",
+  "mistral": "d4101b8f-12c3-450d-a812-7d700b3a3245"
+ },
+ {
+  "id": "oliver-ferme",
+  "nom": "Oliver, ferme",
+  "groupe": "homme",
+  "note": "anglais ; décidé",
+  "fichier": "oliver-ferme.mp3",
+  "mistral": "8169ab87-bc99-4669-a5ec-6855860ace24"
+ },
+ {
+  "id": "hugo",
+  "nom": "Hugo",
+  "groupe": "homme",
+  "note": "anglais ; au naturel",
+  "fichier": null,
+  "mistral": "01a14675-dc1f-7473-9675-43fb05d7d230"
+ },
+ {
+  "id": "howard",
+  "nom": "Howard",
+  "groupe": "homme",
+  "note": "anglais ; au naturel",
+  "fichier": null,
+  "mistral": "01a14675-dbff-7093-92e1-1116893dc11d"
+ },
+ {
+  "id": "david",
+  "nom": "David",
+  "groupe": "homme",
+  "note": "anglais ; au naturel",
+  "fichier": null,
+  "mistral": "01a135c4-d8bc-76fa-8d12-6dc69a48abd1"
+ },
+ {
+  "id": "lorenzo",
+  "nom": "Lorenzo",
+  "groupe": "homme",
+  "note": "italien ; au naturel",
+  "fichier": null,
+  "mistral": "01a0f318-4af2-7338-83be-2bdf790ea23f"
+ },
+ {
+  "id": "jordi",
+  "nom": "Jordi",
+  "groupe": "homme",
+  "note": "catalan ; au naturel",
+  "fichier": null,
+  "mistral": "01a1536e-a45b-71ee-b650-bd4dd27e1558"
+ },
+ {
+  "id": "luc",
+  "nom": "Ta voix",
+  "groupe": "luc",
+  "note": "après ton enregistrement (5 humeurs : calme, chuchoté, pressé, chaleureux, étonné)",
+  "fichier": null
+ }
+]

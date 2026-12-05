@@ -28,7 +28,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .screen{position:fixed;inset:0;display:none;flex-direction:column}
 .screen.on{display:flex}
 #s-start,#s-game{overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) max(5vw,18px) max(28px,env(safe-area-inset-bottom))}
-.wrap{width:100%;max-width:560px;margin:0 auto}
+.wrap{width:100%;max-width:560px;margin:0 auto;--u:5.6px}
+/* l'atelier (V6) : chaque élément de l'accueil peut être déplacé ; --dx et --dy sont en centièmes de la largeur de la colonne */
+[data-bouge]{translate:calc(var(--dx,0)*var(--u)) calc(var(--dy,0)*var(--u))}
+body.fond #manoir{position:fixed;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;translate:none;z-index:-1}
+body.fond #s-start h1,body.fond #s-start .lead,body.fond #s-start .note,body.fond #s-start .ver{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.75)}
+body.fond #s-start .lead,body.fond #s-start .note{color:#dde3df}
+body.fond #s-start .ghost{background:rgba(11,21,19,.6)}
+body.fond #s-start details{background:rgba(11,21,19,.82)}
+body.bouger #s-start [data-bouge]{outline:2px dashed rgba(124,196,176,.8);outline-offset:3px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+body.bouger #s-start [data-bouge] *{pointer-events:none}
+body.bouger #s-start [data-bouge].saisi{cursor:grabbing;outline-color:#fff}
+body.bouger.fond #s-start #manoir{outline:none;cursor:default}
 .scene{width:100%;aspect-ratio:16/11;border-radius:18px;display:block;background:#08100f}
 .flick{animation:flick 3.2s infinite}
 @keyframes flick{0%,100%{opacity:.9}38%{opacity:.6}42%{opacity:1}70%{opacity:.75}}
@@ -117,21 +128,21 @@ h2{font:700 clamp(32px,7vw,42px)/1.05 "Cormorant Garamond",Georgia,serif;margin:
 </defs></svg>
 
 <section class="screen on" id="s-start"><div class="wrap">
-  <canvas class="scene" id="manoir" role="img" aria-label="Le manoir Valmont à la tombée du jour ; des hiboux passent dans le ciel"></canvas>
-  <h1>L'Héritage Valmont</h1>
-  <p class="lead">Une maison fermée depuis vingt ans, une clé ancienne, et quelqu'un qui en sait plus que toi. Démo de l'appel mystère.</p>
-  <button class="big" id="go">Commencer le jeu</button>
-  <div class="row"><button class="ghost" id="tRing">Tester la sonnerie</button><button class="ghost" id="tVoice">Tester la voix</button></div>
+  <canvas class="scene" id="manoir" data-bouge="image" role="img" aria-label="Le manoir Valmont à la tombée du jour ; des hiboux passent dans le ciel"></canvas>
+  <h1 data-bouge="titre">L'Héritage Valmont</h1>
+  <p class="lead" data-bouge="texte">Une maison fermée depuis vingt ans, une clé ancienne, et quelqu'un qui en sait plus que toi. Démo de l'appel mystère.</p>
+  <button class="big" id="go" data-bouge="bouton">Commencer le jeu</button>
+  <div class="row" id="essais" data-bouge="essais"><button class="ghost" id="tRing">Tester la sonnerie</button><button class="ghost" id="tVoice">Tester la voix</button></div>
   <p class="note" id="diag" hidden><span id="dRing"></span> <span id="dVoice"></span></p>
-  <details>
+  <details data-bouge="reglages">
     <summary>Réglages du test</summary>
     <label id="voiceLab">Voix du personnage</label>
     <div class="liste" id="voice" data-lab="voiceLab"></div>
     <label id="delayLab">L'appel arrive</label>
     <div class="liste" id="delay" data-lab="delayLab"></div>
   </details>
-  <p class="note">Monte le volume et coupe le mode silencieux. Le personnage est dessiné en direct ; sa voix est enregistrée dans la page (voix de synthèse libre Piper « Siwis »).</p>
-  <p class="ver">V5</p>
+  <p class="note" id="note" data-bouge="note">Monte le volume et coupe le mode silencieux. Le personnage est dessiné en direct ; sa voix est enregistrée dans la page (voix de synthèse libre Piper « Siwis »).</p>
+  <p class="ver" data-bouge="version">V6<span id="choix"></span></p>
 </div></section>
 
 <section class="screen" id="s-game"><div class="wrap">
@@ -147,7 +158,7 @@ h2{font:700 clamp(32px,7vw,42px)/1.05 "Cormorant Garamond",Georgia,serif;margin:
 <section class="screen" id="s-ring" aria-live="assertive">
   <div class="who">
     <div class="ava"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c-12 0-19 10-19 22 0 6 2 11 5 15-6 3-10 8-11 15h50c-1-7-5-12-11-15 3-4 5-9 5-15C51 18 44 8 32 8z" fill="#c9d3cf" opacity=".85"/><ellipse cx="32" cy="31" rx="8.5" ry="11" fill="#1d2523"/></svg></div>
-    <div class="name">Numéro masqué</div>
+    <div class="name" id="ringName">Numéro masqué</div>
     <div class="sub" id="ringSub">Appel vidéo entrant…</div>
   </div>
   <div class="rbar">
@@ -158,7 +169,7 @@ h2{font:700 clamp(32px,7vw,42px)/1.05 "Cormorant Garamond",Georgia,serif;margin:
 
 <section class="screen" id="s-call">
   <canvas id="cv"></canvas>
-  <div class="top"><b>Numéro masqué</b><span id="meta">00:00 · HD</span></div>
+  <div class="top"><b id="callName">Numéro masqué</b><span id="meta">00:00 · HD</span></div>
   <div id="self"><div><svg viewBox="0 0 24 24"><use href="#i-video"/><path d="M3 3l18 18" stroke="#cdd5d2" stroke-width="2.2" stroke-linecap="round"/></svg>Vous</div></div>
   <div id="sub"></div>
   <div class="ctls">
@@ -187,6 +198,7 @@ const LINES = [
 ];
 const CLUE_AT = 3;
 const CLUE = "Là où le soleil se couche deux fois… puis trois pas vers la lumière.";
+let APPELANT = 'Numéro masqué';   // le nom affiché pendant l'appel (choisi dans l'atelier : le personnage qui appelle)
 const STORY = "Le notaire t'a remis une clé ancienne et une seule phrase : « Valmont ne laissait rien au hasard. » La maison est fermée depuis vingt ans. Quelque part entre ses murs, un secret attend que quelqu'un le trouve.";
 
 const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
@@ -342,7 +354,7 @@ function incoming(){
 }
 function decline(timeout){
   ringStop(); clearTimeout(ringTO); misses++;
-  show('s-game'); $('status').innerHTML = '<i></i>Appel manqué : Numéro masqué';
+  show('s-game'); $('status').innerHTML = '<i></i>Appel manqué : ' + esc(APPELANT);
   toast(timeout ? 'Appel manqué. Ça va rappeler…' : 'Appel refusé. Ça va rappeler…');
   clearTimeout(callTO); callTO = setTimeout(incoming, 5000);
 }
@@ -627,6 +639,72 @@ $('cc').onclick = () => { $('cc').classList.toggle('off'); $('sub').classList.to
 $('replay').onclick = () => { $('again').hidden = true; $('status').innerHTML = '<i></i>En attente…'; clearTimeout(callTO); callTO = setTimeout(incoming, 2500); };
 $('restart').onclick = () => { clearTimeout(callTO); ringStop(); clearInterval(typeT); show('s-start'); };
 if(SS){ loadVoices(); if(SS.addEventListener) SS.addEventListener('voiceschanged', loadVoices); else SS.onvoiceschanged = loadVoices; }
+
+/* ---------- Les choix faits dans l'atelier (projet.json, V6) ----------
+   Le décor et ses réglages, la mise en page de l'accueil (textes, éléments montrés, positions), le personnage qui appelle.
+   L'atelier (atelier/) montre le jeu dans un cadre avec « ?atelier » : il applique ses choix lui-même, en direct. */
+const ATELIER = new URLSearchParams(location.search).has('atelier');
+const wrapAcc = document.querySelector('#s-start .wrap');
+const unite = () => { if(wrapAcc.clientWidth) wrapAcc.style.setProperty('--u', (wrapAcc.clientWidth/100) + 'px'); };
+if('ResizeObserver' in window) new ResizeObserver(unite).observe(wrapAcc); else addEventListener('resize', unite);
+const bouges = () => document.querySelectorAll('#s-start [data-bouge]');
+const MONTRER = {texte: '#s-start .lead', essais: '#essais', reglages: '#s-start details', note: '#note'};
+function dateChoix(iso){
+  const d = new Date(iso); if(isNaN(d)) return '';
+  const z = n => String(n).padStart(2, '0');
+  return ' · choix du ' + z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' à ' + d.getHours() + ' h ' + z(d.getMinutes());
+}
+function appliquer(p){
+  if(!p || typeof p !== 'object') return;
+  const d = p.decor || {}, a = p.accueil || {}, m = a.montrer || {}, pos = a.positions || {};
+  window.MANOIR_REGLAGES = d; if(window.Manoir) window.Manoir.regler(d);
+  document.body.classList.toggle('fond', a.disposition === 'fond');
+  if(typeof a.titre === 'string') document.querySelector('#s-start h1').textContent = a.titre;
+  if(typeof a.texte === 'string') document.querySelector('#s-start .lead').textContent = a.texte;
+  if(typeof a.bouton === 'string') $('go').textContent = a.bouton;
+  for(const k in MONTRER) document.querySelector(MONTRER[k]).hidden = m[k] === false;
+  if(m.essais === false) $('diag').hidden = true;
+  bouges().forEach(el => { const v = pos[el.dataset.bouge] || []; el.style.setProperty('--dx', +v[0] || 0); el.style.setProperty('--dy', +v[1] || 0); });
+  const qui = (Array.isArray(p.personnages) ? p.personnages : []).find(x => x && x.appelle);
+  APPELANT = (qui && String(qui.affiche || qui.nom || '').trim()) || 'Numéro masqué';
+  $('ringName').textContent = APPELANT; $('callName').textContent = APPELANT;
+  $('choix').textContent = p.enregistre ? dateChoix(p.enregistre) : '';
+  unite();
+}
+const positions = () => { const o = {}; bouges().forEach(el => { const x = +el.style.getPropertyValue('--dx') || 0, y = +el.style.getPropertyValue('--dy') || 0; if(x || y) o[el.dataset.bouge] = [x, y]; }); return o; };
+let saisi = null;
+const enBouge = () => document.body.classList.contains('bouger');
+document.addEventListener('pointerdown', e => {
+  if(!enBouge()) return;
+  const el = e.target.closest && e.target.closest('#s-start [data-bouge]');
+  if(!el || (el.id === 'manoir' && document.body.classList.contains('fond'))) return;
+  e.preventDefault();
+  saisi = {el, id: e.pointerId, x: e.clientX, y: e.clientY, dx: +el.style.getPropertyValue('--dx') || 0, dy: +el.style.getPropertyValue('--dy') || 0, u: wrapAcc.clientWidth/100 || 5.6};
+  try{ el.setPointerCapture(e.pointerId); }catch(er){}
+  el.classList.add('saisi');
+});
+document.addEventListener('pointermove', e => {
+  if(!saisi || e.pointerId !== saisi.id) return;
+  const r = v => Math.round(v*2)/2;
+  saisi.el.style.setProperty('--dx', r(saisi.dx + (e.clientX - saisi.x)/saisi.u));
+  saisi.el.style.setProperty('--dy', r(saisi.dy + (e.clientY - saisi.y)/saisi.u));
+});
+const lacher = e => {
+  if(!saisi || e.pointerId !== saisi.id) return;
+  saisi.el.classList.remove('saisi'); saisi = null;
+  if(typeof window.Valmont.quandDeplace === 'function') window.Valmont.quandDeplace(positions());
+};
+document.addEventListener('pointerup', lacher); document.addEventListener('pointercancel', lacher);
+document.addEventListener('click', e => { if(enBouge()){ e.preventDefault(); e.stopPropagation(); } }, true);   // en déplaçant, on ne lance rien
+window.Valmont = {version: 6, appliquer, positions, bouger: on => document.body.classList.toggle('bouger', !!on), quandDeplace: null,
+                  accueil(){   // l'atelier : revenir à l'accueil, quoi qu'il se passe
+                    clearTimeout(callTO); clearTimeout(ringTO); ringStop(); clearInterval(typeT);
+                    callOn = false; lineTok++; talking = false; recOn = false;
+                    try{ voiceEl.pause(); }catch(er){} try{ SS && SS.cancel(); }catch(er){}
+                    cancelAnimationFrame(loop); $('end').classList.remove('on'); show('s-start');
+                  }};
+if(ATELIER) document.body.classList.add('atelier');
+else fetch('projet.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(appliquer).catch(() => {});
 }
 // L'application installable (écran d'accueil, sans la barre du navigateur) : seulement sur le site, pas en fichier local.
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});

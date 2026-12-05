@@ -2,7 +2,9 @@
    Dessiné en direct dans le <canvas id="manoir"> : ciel de fin de journée, nuages qui dérivent, pénombre qui s'installe puis se lève
    (un cycle de 2 min 30, sans jamais aller jusqu'à la nuit), fenêtres qui s'allument une à une, fumée de cheminée, brume,
    arbres qui bougent au vent, hiboux qui traversent le ciel, et un hibou perché sur la tour qui s'envole de temps en temps.
-   Coordonnées : 640 × 440 (le format 16/11 de l'image), mises à l'échelle de l'écran. Rien ne bouge si l'appareil demande moins d'animations. */
+   Coordonnées : 640 × 440 (le format 16/11 de l'image), mises à l'échelle de l'écran. Rien ne bouge si l'appareil demande moins d'animations.
+   Réglable depuis l'atelier (V6) : Manoir.regler({heure, penombre, nuages, brume, hiboux, perche}), voir projet.json.
+   En « fond » (image plein écran), le cadre suit la forme de l'écran : sur un téléphone en hauteur, le ciel monte au-dessus du manoir. */
 (function(){
   'use strict';
   const cv = document.getElementById('manoir');
@@ -12,6 +14,10 @@
   const CALME = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TAU = Math.PI*2;
   let S = 1, L = null, ARBRES = [], dernier = 0;
+  let VX = 0, VY = 0, VW = W, VH = H;   // la partie visible du décor (tout, sauf en plein écran)
+  const R = Object.assign({heure: '18h', penombre: 'va-et-vient', nuages: 'quelques', brume: 'legere', hiboux: 'quelques', perche: true}, window.MANOIR_REGLAGES || {});
+  // l'heure : la pénombre va de p0 à p1 (0 = le couchant, 1 = la pénombre), et « nuit » assombrit le ciel en plus
+  const HEURES = {'17h': [0, .3, 0], '18h': [0, 1, 0], '19h': [.55, 1, .3], 'nuit': [1, 1, 1]};
   const debut = performance.now();
   let graine = 1;
   const alea = () => (graine = graine*16807 % 2147483647)/2147483647;   // le même tirage à chaque fois (le décor ne change pas)
@@ -36,6 +42,11 @@
     so.addColorStop(0, 'rgba(255,222,160,.85)'); so.addColorStop(.18, 'rgba(255,180,120,.45)');
     so.addColorStop(.5, 'rgba(240,140,110,.12)'); so.addColorStop(1, 'rgba(240,140,110,0)');
     g.fillStyle = so; g.fillRect(0, 0, W, H);
+    return c;
+  }
+  function faireHaut(){   // le ciel au-dessus de l'image, quand l'écran est plus haut que large
+    const h = -VY, [c, g] = toile(W, h), d = g.createLinearGradient(0, 0, 0, h);
+    d.addColorStop(0, '#0a0f22'); d.addColorStop(1, '#1c2748'); g.fillStyle = d; g.fillRect(0, 0, W, h);
     return c;
   }
   function crete(g, y, amp, f, ph, coul){
@@ -186,9 +197,13 @@
   const NUAGES = [];
   function faireNuages(){
     graine = 21; const vieux = NUAGES.splice(0);
-    [[210, 46, 62, 4.2], [150, 36, 112, 3], [250, 50, 30, 5.2], [120, 30, 160, 2.3], [320, 24, 228, 1.7], [190, 20, 262, 1.3]].forEach(([w, h, y, v], i) => {
-      const chaud = y > 200 ? '250,192,132' : y > 120 ? '240,162,132' : '214,142,146';
-      NUAGES.push(Object.assign(faireNuage(w, h, chaud), {y, v, a: y > 200 ? .8 : .9, x: vieux[i] ? vieux[i].x : alea()*(W + w) - w*.4}));
+    const base = [[210, 46, 62, 4.2], [150, 36, 112, 3], [250, 50, 30, 5.2], [120, 30, 160, 2.3], [320, 24, 228, 1.7], [190, 20, 262, 1.3]];
+    const plus = [[180, 40, 88, 3.6], [140, 30, 190, 2], [230, 44, 140, 2.8], [160, 28, 46, 4.8], [260, 34, 210, 1.5], [200, 26, 245, 1.1]];
+    const liste = R.nuages === 'aucun' ? [] : R.nuages === 'beaucoup' ? base.concat(plus) : base;
+    const k = Math.max(1, (262 - (VY + 30))/(262 - 30));   // le ciel est plus haut : les nuages s'y répartissent
+    liste.forEach(([w, h, y0, v], i) => {
+      const chaud = y0 > 200 ? '250,192,132' : y0 > 120 ? '240,162,132' : '214,142,146', y = 262 - (262 - y0)*k;
+      NUAGES.push(Object.assign(faireNuage(w, h, chaud), {y, v, a: y0 > 200 ? .8 : .9, x: vieux[i] ? vieux[i].x : alea()*(W + w) - w*.4}));
     });
   }
   function faireBrume(w, h, col, n){
@@ -201,8 +216,11 @@
     }
     return {c, w, h, P};
   }
-  graine = 9;
-  const ETOILES = Array.from({length: 34}, () => ({x: alea()*W, y: alea()*170, r: .8 + alea()*1.1, a: .4 + alea()*.6, f: 1 + alea()*2.5, ph: alea()*6}));
+  let ETOILES = [];
+  function faireEtoiles(){
+    graine = 9; const haut = Math.min(0, VY), n = Math.min(140, Math.round(34*(170 - haut)/170));
+    ETOILES = Array.from({length: n}, () => ({x: VX + alea()*VW, y: haut + alea()*(170 - haut), r: .8 + alea()*1.1, a: .4 + alea()*.6, f: 1 + alea()*2.5, ph: alea()*6}));
+  }
   const LUNE = {x: 528, y: 66};
 
   /* ---------- ce qui bouge ---------- */
@@ -248,7 +266,7 @@
   const perche = {la: true, depart: rnd(12, 22), retour: 0};
   function envol(depuisTour){
     const dir = Math.random() < .5 ? -1 : 1, k = depuisTour ? .9 : rnd(.45, 1);
-    VOLS.push({x: depuisTour ? TOUR.x : (dir > 0 ? -25 : W + 25), y: depuisTour ? TOUR.y - 2 : rnd(45, 200), dir, k, v: 28 + 30*k,
+    VOLS.push({x: depuisTour ? TOUR.x : (dir > 0 ? VX - 25 : VX + VW + 25), y: depuisTour ? TOUR.y - 2 : rnd(VY + 45, 200), dir, k, v: 28 + 30*k,
                ph: rnd(0, 6), monte: depuisTour ? -24 : rnd(-5, 5), age: 0, tour: depuisTour, aile: 0});
   }
   function aile(a, dx, coul){   // vue de côté : a = 1 aile levée, a = -1 aile baissée
@@ -276,16 +294,17 @@
     cx.restore();
   }
   function hiboux(t, dt){
-    if(!CALME){
-      if((prochainVol -= dt) <= 0){ envol(false); prochainVol = rnd(7, 16); }
-      if(perche.la && t > perche.depart){ perche.la = false; envol(true); perche.retour = t + rnd(18, 30); }
-      if(!perche.la && t > perche.retour && !VOLS.some(h => h.tour)){ perche.la = true; perche.depart = t + rnd(20, 40); }
+    const volent = !CALME && R.hiboux !== 'aucun';
+    if(volent){
+      if((prochainVol -= dt) <= 0){ envol(false); prochainVol = R.hiboux === 'beaucoup' ? rnd(2, 6) : rnd(7, 16); }
+      if(R.perche && perche.la && t > perche.depart){ perche.la = false; envol(true); perche.retour = t + rnd(18, 30); }
     }
-    if(perche.la) hibouPerche(t);
+    if(!perche.la && t > perche.retour && !VOLS.some(h => h.tour)){ perche.la = true; perche.depart = t + rnd(20, 40); }
+    if(perche.la && R.perche) hibouPerche(t);
     for(let i = VOLS.length - 1; i >= 0; i--){
       const h = VOLS[i]; h.age += dt;
       h.x += h.dir*h.v*dt; h.y += h.monte*dt + Math.sin(h.age*1.4 + h.ph)*5*dt; h.monte *= Math.max(0, 1 - .5*dt);
-      if(h.x < -40 || h.x > W + 40 || h.y < -30){ VOLS.splice(i, 1); continue; }
+      if(h.x < VX - 40 || h.x > VX + VW + 40 || h.y < VY - 30){ VOLS.splice(i, 1); continue; }
       h.aile = (h.age + h.ph) % 3.2 > 1.8 ? -.15 + .05*Math.sin(h.age*3) : Math.sin(h.age*8.5 + h.ph);   // quelques battements, puis il plane
       hibouVol(h);
     }
@@ -294,51 +313,71 @@
   /* ---------- une image ---------- */
   function dessiner(now){
     const t = (now - debut)/1000, dt = Math.min(.1, (now - (dernier || now))/1000); dernier = now;
-    const p = CALME ? .35 : .5 - .5*Math.cos(t/CYCLE*TAU);   // 0 : 18 h, le couchant ; 1 : la pénombre (pas encore la nuit)
-    cx.setTransform(S, 0, 0, S, 0, 0);
+    const [p0, p1, nuit] = HEURES[R.heure] || HEURES['18h'];
+    const k = CALME || R.penombre === 'fixe' ? .5 : .5 - .5*Math.cos(t/CYCLE*TAU);
+    const p = p0 + (p1 - p0)*k;   // 0 : le couchant ; 1 : la pénombre
+    cx.setTransform(S, 0, 0, S, -VX*S, -VY*S);
+    if(L.haut) cx.drawImage(L.haut, 0, VY, W, -VY);
     cx.drawImage(L.ciel, 0, 0, W, H);
-    const ae = lisse(.3, .9, p);
+    if(nuit){ cx.fillStyle = 'rgba(6,9,26,' + .72*nuit + ')'; cx.fillRect(VX, VY, VW, VH); }   // la nuit éteint le couchant
+    const ae = Math.max(lisse(.3, .9, p), nuit);
     if(ae > 0){ cx.fillStyle = '#fff6e0'; for(const e of ETOILES){ cx.globalAlpha = ae*e.a*(.6 + .4*Math.sin(t*e.f + e.ph)); cx.fillRect(e.x, e.y, e.r, e.r); } }
-    const al = .45 + .45*p, halo = cx.createRadialGradient(LUNE.x, LUNE.y, 0, LUNE.x, LUNE.y, 40);
+    const al = Math.min(1, .45 + .45*p + .1*nuit), halo = cx.createRadialGradient(LUNE.x, LUNE.y, 0, LUNE.x, LUNE.y, 40);
     halo.addColorStop(0, 'rgba(250,240,215,' + .22*al + ')'); halo.addColorStop(1, 'rgba(250,240,215,0)');
     cx.globalAlpha = 1; cx.fillStyle = halo; cx.fillRect(LUNE.x - 40, LUNE.y - 40, 80, 80);
     cx.globalAlpha = al; cx.drawImage(L.lune, LUNE.x - 20, LUNE.y - 20, 40, 40);
     for(const n of NUAGES){
       if(!CALME){ n.x -= n.v*dt; if(n.x < -n.w - n.P) n.x = W + n.P; }
-      cx.globalAlpha = n.a*(1 - .3*p); cx.drawImage(n.c, n.x - n.P, n.y - n.h/2 - n.P, n.w + 2*n.P, n.h + 2*n.P);
+      cx.globalAlpha = n.a*(1 - .3*p)*(1 - .45*nuit); cx.drawImage(n.c, n.x - n.P, n.y - n.h/2 - n.P, n.w + 2*n.P, n.h + 2*n.P);
     }
     cx.globalAlpha = 1;
     cx.drawImage(L.lointain, 0, 0, W, H);
-    brume(L.brumeLoin, t*4, 330, .55);
+    const bru = R.brume === 'aucune' ? 0 : R.brume === 'epaisse' ? 1.8 : 1;
+    if(bru) brume(L.brumeLoin, t*4, 330, Math.min(1, .55*bru));
     cx.drawImage(L.manoir, 0, 0, W, H);
     fumee(dt);
     arbres(t);
     cx.drawImage(L.devant, 0, 0, W, H);
-    cx.fillStyle = 'rgba(16,18,48,' + .4*p + ')'; cx.fillRect(0, 0, W, H);   // la pénombre
+    cx.fillStyle = 'rgba(16,18,48,' + (.4*p + .2*nuit) + ')'; cx.fillRect(VX, VY, VW, VH);   // la pénombre
     lumieres(t, .12 + .88*p);
-    brume(L.brumePres, -t*6, 392, .3 + .2*p);
+    if(bru){ brume(L.brumePres, -t*6, 392, Math.min(1, (.3 + .2*p)*bru)); if(bru > 1) brume(L.brumeLoin, t*7 + 300, 368, .5); }
     hiboux(t, dt);
-    cx.drawImage(L.voile, 0, 0, W, H);
+    cx.drawImage(L.voile, VX, VY, VW, VH);
   }
   function taille(){
     const r = cv.getBoundingClientRect();
-    if(!r.width) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(r.width*dpr);
-    if(L && pw === cv.width) return;
-    cv.width = pw; cv.height = Math.round(pw*H/W); S = pw/W;
-    L = {ciel: faireCiel(), lointain: faireLointain(), manoir: faireManoir(), devant: faireDevant(), voile: faireVoile(), lune: faireLune(),
+    if(!r.width || !r.height) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(r.width*dpr), ph = Math.round(r.height*dpr);
+    if(L && pw === cv.width && ph === cv.height) return;
+    const f = r.height/r.width;
+    if(f > H/W + .02){ VW = f > 1 ? 460 : W; VH = VW*f; VX = (W - VW)/2; VY = H - VH; }   // plus haut : on resserre un peu, le ciel monte
+    else if(f < H/W - .02){ VW = W; VH = W*f; VX = 0; VY = Math.min(90, H - VH); }      // plus large : on coupe le haut du ciel, puis le bas
+    else { VX = VY = 0; VW = W; VH = H; }
+    LUNE.x = VX + VW*.83; LUNE.y = VY < 0 ? VY + VH*.12 : Math.max(66, VY + 42);
+    cv.width = pw; cv.height = ph; S = pw/VW;
+    L = {haut: VY < 0 ? faireHaut() : null, ciel: faireCiel(), lointain: faireLointain(), manoir: faireManoir(), devant: faireDevant(), voile: faireVoile(), lune: faireLune(),
          brumeLoin: faireBrume(760, 34, '205,180,205', 26), brumePres: faireBrume(760, 46, '200,190,220', 30)};
     ARBRES = [{s: faireChene(), x: 60, y: 378, f: .7, ph: 0, amp: .012}, {s: faireCypres(170), x: 548, y: 368, f: .9, ph: 1, amp: .018},
               {s: faireCypres(205), x: 584, y: 372, f: .8, ph: 2.5, amp: .016}, {s: faireCypres(140), x: 618, y: 370, f: 1, ph: 4, amp: .02}];
-    faireNuages();
+    faireEtoiles(); faireNuages();
     dessiner(performance.now());
   }
   function boucle(now){
     requestAnimationFrame(boucle);
-    if(!L || document.hidden || !cv.offsetParent) return;   // seulement quand l'accueil est à l'écran
+    if(!L || document.hidden || !cv.getClientRects().length) return;   // seulement quand l'accueil est à l'écran
     if(now - dernier < 33) return;                          // environ 30 images par seconde : assez, et ça ménage la batterie
     dessiner(now);
   }
+  // les réglages de l'atelier (projet.json) : appliqués tout de suite
+  window.Manoir = {
+    regler(o){
+      const avant = R.nuages;
+      for(const c in R) if(o && o[c] !== undefined) R[c] = o[c];
+      if(L && R.nuages !== avant) faireNuages();
+      if(L) dessiner(performance.now());
+    },
+    reglages: () => Object.assign({}, R)
+  };
   if('ResizeObserver' in window) new ResizeObserver(taille).observe(cv); else addEventListener('resize', taille);
   taille();
   if(!CALME) requestAnimationFrame(boucle);
