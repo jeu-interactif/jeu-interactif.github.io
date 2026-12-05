@@ -207,6 +207,46 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 #menuBtn span::before{position:absolute;top:-6px}
 #menuBtn span::after{position:absolute;top:6px}
 .marque{margin-left:4px}
+
+/* les volets repliables du côté droit */
+.pli{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.pli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;font-weight:600;font-size:15px;background:var(--bg2)}
+.pli>summary::-webkit-details-marker{display:none}
+.pli>summary i{font-style:normal;color:var(--acc)}
+.pli>summary::after{content:"▾";margin-left:auto;padding-left:8px;color:var(--soft);transition:transform .15s ease}
+.pli:not([open])>summary::after{transform:rotate(-90deg)}
+.pli[open]>summary{border-bottom:1px solid var(--line)}
+.pli-corps{padding:4px 14px 12px}
+.pli .calques{border:0;border-radius:0}
+
+/* les pages : appui long pour les glisser ; celles mises de côté */
+.cote>*{flex-shrink:0}
+.cote .pages button{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cote .pages.tri,.cote .pages.tri *{cursor:grabbing!important}
+.cote .pages button.saisie{outline:2px dashed var(--acc);outline-offset:2px;box-shadow:0 8px 22px rgba(0,0,0,.55);transform:scale(1.04);position:relative;z-index:2}
+.cote .de-cote button{border-style:dashed;color:var(--soft);background:transparent}
+.cote .de-cote button[aria-pressed="true"]{background:var(--bg3);border-color:var(--acc);color:var(--ink)}
+.cote h3.cote-titre{display:block;flex:none;margin:0 0 0 6px;padding-left:10px;border-left:1px solid var(--line);font-size:11px}
+.cote input.renommer{flex:none;width:10em;min-height:36px;padding:6px 10px;font-size:14px;border-color:var(--acc)}
+@media (min-width:900px){.cote h3.cote-titre{margin:14px 4px 0;padding-left:0;border-left:0;font-size:12px}.cote input.renommer{width:100%}}
+
+/* le menu du clic droit (appui long sur le téléphone) */
+.ctx{position:fixed;z-index:40;width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.ctx-titre{margin:4px 10px 6px;font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx-aide{margin:0 10px 4px;font-size:12.5px;color:var(--soft)}
+.ctx button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--ink);text-align:left;font-size:15px}
+.ctx button:hover:not(:disabled),.ctx button:focus-visible{background:var(--bg3);outline:none}
+.ctx button:disabled{opacity:.4}
+.ctx button i{flex:none;width:22px;text-align:center;font-style:normal;color:var(--acc)}
+.ctx button[aria-checked="true"]{background:#1b3530;color:var(--acc);font-weight:600}
+.ctx .danger{color:#f0b0a8}
+.ctx hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.ctx-ligne{display:flex;gap:4px}
+.ctx-ligne button{justify-content:center;flex:1;gap:0;padding:0 6px;font-size:14px;text-align:center}
+.ctx-pas{display:flex;align-items:center;gap:6px;min-height:42px;padding:0 4px 0 10px}
+.ctx-pas span{flex:1;font-size:14px;color:var(--soft)}
+.ctx .ctx-pas button{flex:none;width:36px;height:36px;min-height:36px;justify-content:center;padding:0;border:1px solid var(--line);border-radius:50%;font-size:18px}
+.ctx-pas output{min-width:50px;text-align:center;font-weight:600;font-size:14px}
 .menu{position:fixed;inset:0;z-index:15}
 .menu-fond{position:absolute;inset:0;background:rgba(0,0,0,.55)}
 .menu-boite{position:absolute;left:0;top:0;bottom:0;width:min(320px,86vw);background:var(--bg);border-right:1px solid var(--line);overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px;box-shadow:8px 0 30px rgba(0,0,0,.5)}
@@ -234,7 +274,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span>V9</small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span>V10</small></b><span id="etat" role="status">Chargement…</span></div>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
     <button class="petit" id="cleBtn">Clé</button>
     <button class="principal" id="enregistrer">Enregistrer</button>
@@ -257,6 +297,8 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
     <h3>Les pages</h3>
     <div class="pages" id="pages"></div>
     <button type="button" class="ajout" id="ajouterPage">＋ Un tableau</button>
+    <h3 class="cote-titre" id="coteTitre" hidden>Mis de côté</h3>
+    <div class="pages de-cote" id="pagesCote" hidden></div>
   </nav>
 
   <nav class="onglets" role="tablist" aria-label="La construction du jeu">
@@ -289,22 +331,23 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
     <section id="p-page" role="tabpanel" aria-labelledby="o-page" hidden>
       <h2 id="pgTitre"></h2>
-      <p class="aide">Chaque version (téléphone, ordinateur) a sa propre mise en page. Dans l'aperçu : touche un élément pour le choisir, fais-le glisser pour le déplacer, tire le rond blanc pour l'agrandir ou le rétrécir.</p>
+      <p class="aide">Chaque version (téléphone, ordinateur) a sa propre mise en page. Dans l'aperçu : touche un élément pour le choisir, fais-le glisser pour le déplacer, tire le rond blanc pour l'agrandir. Touche-le une 2e fois pour écrire dedans. Clic droit (appui long sur le téléphone) : ses réglages.</p>
       <div class="ajouts" id="ajouts">
         <button type="button" data-ajout="image">＋ Image</button>
         <button type="button" data-ajout="titre">＋ Titre</button>
         <button type="button" data-ajout="texte">＋ Texte</button>
         <button type="button" data-ajout="touche">＋ Touche</button>
       </div>
-      <h3 class="titre-el">Les éléments, du devant vers le fond</h3>
-      <div class="calques" id="calques"></div>
-      <div class="fiche" id="elFiche"></div>
-      <h2>La page</h2>
-      <label class="champ"><span class="lib">Son nom</span><input type="text" id="pgNom" autocomplete="off"></label>
-      <div class="champ"><span class="lib" id="libFond">La couleur du fond</span><div class="fonds" id="pgFond" role="group" aria-labelledby="libFond"></div></div>
-      <div class="rangee"><button class="petit" id="pgCopier"></button></div>
-      <div class="rangee" id="pgOrdre"><button class="petit" id="pgAvant">◀ Plus tôt dans le jeu</button><button class="petit" id="pgApres">Plus tard dans le jeu ▶</button></div>
-      <div class="rangee"><button class="petit danger" id="pgSuppr">Supprimer cette page</button></div>
+      <details class="pli" id="pliElements" open><summary>Les éléments, du devant vers le fond</summary><div class="calques" id="calques"></div></details>
+      <details class="pli" id="pliFiche" hidden><summary id="ficheTitre">Les réglages de l'élément choisi</summary><div class="pli-corps" id="elFiche"></div></details>
+      <details class="pli" id="pliPage"><summary>La page : son nom, son fond, sa place</summary><div class="pli-corps">
+        <label class="champ"><span class="lib">Son nom</span><input type="text" id="pgNom" autocomplete="off"></label>
+        <div class="champ"><span class="lib" id="libFond">La couleur du fond</span><div class="fonds" id="pgFond" role="group" aria-labelledby="libFond"></div></div>
+        <div class="rangee"><button class="petit" id="pgCopier"></button></div>
+        <div class="rangee" id="pgOrdre"><button class="petit" id="pgAvant">◀ Plus tôt dans le jeu</button><button class="petit" id="pgApres">Plus tard dans le jeu ▶</button></div>
+        <div class="rangee"><button class="petit" id="pgCote"></button><button class="petit" id="pgArchiver">🗂 Archiver dans la galerie</button></div>
+        <div class="rangee"><button class="petit danger" id="pgSuppr">Supprimer cette page</button></div>
+      </div></details>
     </section>
 
     <section id="p-touches" role="tabpanel" aria-labelledby="o-touches" hidden>
@@ -363,6 +406,12 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
       <div id="enigmes"></div>
       <button class="gros" id="ajouterEnigme">＋ Une énigme</button>
     </section>
+
+    <section id="p-tableaux" role="region" aria-labelledby="tbTitre" hidden>
+      <h2 id="tbTitre">Galerie des tableaux</h2>
+      <p class="aide">Les tableaux archivés : des idées gardées pour plus tard, pour n'importe quel jeu. Pour archiver un tableau : clic droit sur son nom (appui long sur le téléphone), dans la liste des pages.</p>
+      <div id="tableaux"></div>
+    </section>
   </main>
 </div>
 
@@ -379,6 +428,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
     <div id="mGaleries"></div>
   </nav>
 </div>
+<div class="ctx" id="menuCtx" role="menu" aria-label="Le menu" hidden></div>
 <div id="cachette" aria-hidden="true"></div>
 
 <div class="voile" id="cleVoile" hidden>

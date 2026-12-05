@@ -20,7 +20,7 @@ const REGLAGES_DEPART = {heure: '18h', penombre: 'va-et-vient', nuages: 'quelque
 const DEFAUT = {   // l'atelier de départ : aucun jeu ; dans les galeries, le manoir dessiné par Claude
   format: 3, enregistre: null, jeux: [],
   images: [{id: 'manoir-crepuscule', nom: 'Le manoir au crépuscule', type: 'dessin', base: 'manoir', reglages: Object.assign({}, REGLAGES_DEPART)}],
-  personnages: [], enigmes: [], voix: {retenues: []}, idees: ''
+  personnages: [], enigmes: [], tableaux: [], voix: {retenues: []}, idees: ''
 };
 const REGLAGES = [
   ['heure', "L'heure", [['17h', '17 h'], ['18h', '18 h'], ['19h', '19 h'], ['nuit', 'Nuit']]],
@@ -30,7 +30,7 @@ const REGLAGES = [
   ['hiboux', 'Les hiboux qui passent', [['aucun', 'Aucun'], ['quelques', 'Quelques-uns'], ['beaucoup', 'Beaucoup']]],
   ['perche', 'Le hibou sur la tour', [[true, 'Oui'], [false, 'Non']]]
 ];
-const GALERIES = [['images', '🖼', 'Galerie photos'], ['persos', '🎭', 'Galerie des personnages'], ['voix', '🎙', 'Galerie des voix'], ['enigmes', '🗝', 'Galerie des énigmes']];
+const GALERIES = [['images', '🖼', 'Galerie photos'], ['persos', '🎭', 'Galerie des personnages'], ['voix', '🎙', 'Galerie des voix'], ['enigmes', '🗝', 'Galerie des énigmes'], ['tableaux', '🗂', 'Galerie des tableaux']];
 const TYPES = {image: ['▣', 'Image'], titre: ['T', 'Titre'], texte: ['¶', 'Texte'], touche: ['◉', 'Touche']};
 const DEF = {   // la place d'un nouvel élément, en % de l'écran ; la taille du texte pour un écran de 390 px (téléphone) ou 1280 px (ordinateur)
   image: {tel: {x: 5, y: 4, l: 90, h: 28}, pc: {x: 30, y: 8, l: 40, h: 42}},
@@ -73,23 +73,26 @@ function completer(p){
   o.images = (tableau(p.images) || o.images).map(normImage);
   o.personnages = tableau(p.personnages) || [];
   o.enigmes = tableau(p.enigmes) || [];
+  o.tableaux = (tableau(p.tableaux) || []).filter(t => t && t.page).map(t => ({id: t.id || nouvelId('t'), nom: t.nom || 'Tableau', depuis: t.depuis || '', page: normPage(t.page)}));
   o.voix = Object.assign({retenues: []}, p.voix || {}); if(!Array.isArray(o.voix.retenues)) o.voix.retenues = [];
   o.jeux = (tableau(p.jeux) || []).map(j => {
     const pages = (tableau(j.pages) || []).map(normPage);
     return {id: j.id, nom: j.nom || 'Jeu', personnages: Array.isArray(j.personnages) ? j.personnages.slice() : [], enigmes: Array.isArray(j.enigmes) ? j.enigmes.slice() : [],
-            adresse: j.adresse || null, enLigne: j.enLigne || null, pages: pages.length ? pages : [pageVide('Accueil')]};
+            adresse: j.adresse || null, enLigne: j.enLigne || null, pages: pages.length ? pages : [pageVide('Accueil')],
+            cote: (tableau(j.cote) || []).map(normPage)};
   });
   return o;
 }
 const jeuCourant = () => trouver(P.jeux, sel.jeu) || null;
-const pageCourante = () => { const j = jeuCourant(); return j ? (trouver(j.pages, sel.page) || j.pages[0]) : null; };
+const toutes = j => j.pages.concat(j.cote || []);   // les pages du jeu, puis celles mises de côté
+const pageCourante = () => { const j = jeuCourant(); return j ? (trouver(toutes(j), sel.page) || j.pages[0]) : null; };
 const elCourant = () => { const p = pageCourante(); return p && sel.el ? trouver(p.elements, sel.el) || null : null; };
 function verifierSelection(){
   if(sel.jeu && !trouver(P.jeux, sel.jeu)) sel.jeu = '';
   const j = jeuCourant();
   if(!j){ sel.page = ''; sel.el = null; }
   else {
-    if(!trouver(j.pages, sel.page)) sel.page = j.pages[0].id;
+    if(!trouver(toutes(j), sel.page)) sel.page = j.pages[0].id;
     if(sel.el && !trouver(pageCourante().elements, sel.el)) sel.el = null;
   }
   if(!trouver(P.images, sel.image)) sel.image = (P.images[0] || {}).id || '';
@@ -107,7 +110,7 @@ const parOrdre = (p, f) => p.elements.slice().sort((a, b) => zDe(p, f, b) - zDe(
 /* ---------- un jeu, tel que le moteur le montre ---------- */
 function resoudre(j, enLigne){
   const imgs = {};
-  j.pages.forEach(p => p.elements.forEach(e => {
+  (enLigne ? j.pages : toutes(j)).forEach(p => p.elements.forEach(e => {
     if(e.type !== 'image') return;
     const im = trouver(P.images, e.image); if(!im) return;
     imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + '.jpg' : (apercuSrc[im.id] || im.fichier)}
@@ -115,7 +118,9 @@ function resoudre(j, enLigne){
   }));
   // dans l'aperçu, le moteur est dans moteur/ : les photos de l'atelier sont dans ../atelier/images/
   if(!enLigne) Object.values(imgs).forEach(im => { if(im.type === 'photo' && !/^data:/.test(im.src)) im.src = '../atelier/' + im.src; });
-  return {nom: j.nom, pages: clone(j.pages), images: imgs,
+  // dans l'aperçu, les pages mises de côté sont là aussi (pour les modifier), mais le jeu ne passe pas par elles ; le jeu fini ne les a pas
+  const pages = enLigne ? clone(j.pages) : clone(j.pages).concat(clone(j.cote || []).map(p => Object.assign(p, {cote: true})));
+  return {nom: j.nom, pages, images: imgs,
           personnages: j.personnages.map(id => trouver(P.personnages, id)).filter(Boolean).map(p => ({id: p.id, nom: p.nom, affiche: p.affiche || '', role: p.role || '', couleur: p.couleur, voix: p.voix})),
           enigmes: j.enigmes.map(id => trouver(P.enigmes, id)).filter(Boolean).map(e => ({id: e.id, nom: e.nom, question: e.question || '', reponse: e.reponse || '', indice: e.indice || ''}))};
 }
@@ -157,6 +162,16 @@ function brancher(){
   m.quandChange = (id, patch) => { const p = pageCourante(); if(!p) return; Object.assign(mise(p, format, id), patch); changer(true); rendreFiche(); };
   m.quandSelection = id => { sel.el = id; if(onglet !== 'page' && onglet !== 'touches') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); if(onglet === 'touches') rendreTouches(); } };
   m.quandPage = id => { sel.page = id; sel.el = null; rendreCote(); rendrePanneau(); };
+  m.quandTexte = (id, t, fini) => {   // le texte écrit directement dans l'aperçu
+    const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
+    e.texte = t; changer(false);
+    const f = $('fTexte'); if(f && sel.el === id && document.activeElement !== f) f.value = t;
+    rendreCalques();
+    if(fini){ changer(true); if(onglet === 'touches') rendreTouches(); }
+  };
+  m.quandMenu = (id, x, y) => { const r = jeu.getBoundingClientRect(), k = r.width/(jeu.offsetWidth || 1); menuElement(id, r.left + x*k, r.top + y*k); };
+  m.quandStyle = (id, quoi) => { const p = pageCourante(), e = p && trouver(p.elements, id); if(e){ basculer(e, quoi); rendreFiche(); } };
+  try{ const w = jeu.contentWindow; w.addEventListener('pointerdown', fermerCtx, true); w.addEventListener('keydown', ev => { if(ev.key === 'Escape') fermerCtx(); }); }catch(er){}
   appliquer();
 }
 jeu.addEventListener('load', brancher);
@@ -202,6 +217,7 @@ function liste(el, opts, val, quand){   // liste maison (jamais la liste native 
 document.addEventListener('click', e => document.querySelectorAll('.liste.ouverte').forEach(l => { if(!l.contains(e.target)) l._close(); }));
 document.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
+  if(!$('menuCtx').hidden){ fermerCtx(); return; }
   if(!$('cleVoile').hidden){ fermerCle(); return; }
   if(!$('menu').hidden){ fermerMenu(); return; }
   document.querySelectorAll('.liste.ouverte').forEach(l => { l._close(); l.querySelector('.liste-btn').focus(); });
@@ -231,7 +247,7 @@ $('menuFermer').onclick = fermerMenu;
 $('menuFond').onclick = fermerMenu;
 $('mJeux').onclick = () => { const o = $('mJeux').getAttribute('aria-expanded') !== 'true'; $('mJeux').setAttribute('aria-expanded', String(o)); $('mJeuxListe').hidden = !o; };
 const dateCourte = iso => { const d = new Date(iso); if(isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' à ' + d.getHours() + ' h ' + z(d.getMinutes()); };
-const compte = g => g === 'images' ? P.images.length : g === 'persos' ? P.personnages.length : g === 'voix' ? VOIX.filter(v => !v.ecoute).length : P.enigmes.length;
+const compte = g => g === 'images' ? P.images.length : g === 'persos' ? P.personnages.length : g === 'voix' ? VOIX.filter(v => !v.ecoute).length : g === 'tableaux' ? P.tableaux.length : P.enigmes.length;
 function rendreMenu(){
   $('mListe').innerHTML = P.jeux.map(j => `<button type="button" class="menu-item" data-j="${esc(j.id)}" aria-current="${j.id === sel.jeu}"><i aria-hidden="true">•</i>${esc(j.nom || 'Sans nom')}${j.enLigne ? '<small class="en-ligne">en ligne</small>' : ''}</button>`).join('');
   $('mListe').querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { ouvrirJeu(b.dataset.j); fermerMenu(); }; });
@@ -241,7 +257,7 @@ function rendreMenu(){
 function ouvrirJeu(id){ sel.jeu = id; sel.page = ''; sel.el = null; verifierSelection(); rendreCote(); choisirOnglet('page'); }
 function nouveauJeu(){
   let n = P.jeux.length + 1; while(P.jeux.some(j => j.nom === 'Jeu ' + n)) n++;
-  const j = {id: nouvelId('j'), nom: 'Jeu ' + n, personnages: [], enigmes: [], adresse: null, enLigne: null, pages: [pageVide('Accueil')]};
+  const j = {id: nouvelId('j'), nom: 'Jeu ' + n, personnages: [], enigmes: [], adresse: null, enLigne: null, pages: [pageVide('Accueil')], cote: []};
   P.jeux.push(j); changer(false); ouvrirJeu(j.id);
   etat('« ' + j.nom + ' » est créé : sa page d\'accueil est vierge.', 'ok'); setTimeout(montrerEtat, 3500);
 }
@@ -249,7 +265,7 @@ $('mNouveau').onclick = () => { nouveauJeu(); fermerMenu(); };
 $('bNouveau').onclick = nouveauJeu;
 
 /* ---------- les onglets (la construction du jeu) et les galeries ---------- */
-const ONGLETS = ['page', 'touches', 'jeu'], PANNEAUX = ['bienvenue', 'page', 'touches', 'jeu', 'images', 'persos', 'voix', 'enigmes'];
+const ONGLETS = ['page', 'touches', 'jeu'], PANNEAUX = ['bienvenue', 'page', 'touches', 'jeu', 'images', 'persos', 'voix', 'enigmes', 'tableaux'];
 function choisirOnglet(o){
   if(!jeuCourant() && ONGLETS.includes(o)) o = 'bienvenue';
   if(jeuCourant() && o === 'bienvenue') o = 'page';
@@ -263,7 +279,7 @@ function choisirOnglet(o){
   rendrePanneau(); appliquer();
 }
 function rendrePanneau(){
-  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, touches: rendreTouches, jeu: rendreJeu, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes})[onglet]();
+  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, touches: rendreTouches, jeu: rendreJeu, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux})[onglet]();
 }
 ONGLETS.forEach(x => { $('o-' + x).onclick = () => choisirOnglet(x); });
 $('o-page').parentNode.addEventListener('keydown', e => {
@@ -281,9 +297,217 @@ function rendreBienvenue(){
 function rendreCote(){
   const j = jeuCourant(); $('app').classList.toggle('sans-jeu', !j); if(!j) return;
   $('jeuNom').textContent = j.nom || 'Sans nom';
-  $('pages').innerHTML = j.pages.map(p => `<button type="button" data-p="${esc(p.id)}" aria-pressed="${p.id === sel.page}">${esc(p.nom || 'Sans nom')}</button>`).join('');
-  $('pages').querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { sel.page = b.dataset.p; sel.el = null; rendreCote(); if(!ONGLETS.includes(onglet)) choisirOnglet('page'); else { rendrePanneau(); appliquer(); } }; });
+  const bouton = p => `<button type="button" data-p="${esc(p.id)}" aria-pressed="${p.id === sel.page}">${esc(p.nom || 'Sans nom')}</button>`;
+  $('pages').innerHTML = j.pages.map(bouton).join('');
+  $('pagesCote').innerHTML = (j.cote || []).map(bouton).join('');
+  $('coteTitre').hidden = $('pagesCote').hidden = !(j.cote || []).length;
+  const c = $('cote'), b = c.querySelector('[data-p][aria-pressed="true"]');   // sur le téléphone, la page ouverte reste visible dans la bande
+  if(b && c.scrollWidth > c.clientWidth + 2){ const r = b.getBoundingClientRect(), rc = c.getBoundingClientRect(); if(r.left < rc.left) c.scrollLeft += r.left - rc.left - 10; else if(r.right > rc.right) c.scrollLeft += r.right - rc.right + 10; }
 }
+function ouvrirPage(id){ sel.page = id; sel.el = null; rendreCote(); if(!ONGLETS.includes(onglet)) choisirOnglet('page'); else { rendrePanneau(); appliquer(); } }
+// toucher : ouvrir la page ; clic droit : son menu ; appui long : la saisir pour la glisser plus haut ou plus bas (sans bouger : son menu)
+let tirage = null, bloquerClic = 0;
+$('cote').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if(!b || Date.now() - bloquerClic < 500) return; ouvrirPage(b.dataset.p); });
+$('cote').addEventListener('contextmenu', e => {
+  const b = e.target.closest('[data-p]'); if(!b) return;
+  e.preventDefault();
+  if((tirage && tirage.actif) || (e.pointerType && e.pointerType !== 'mouse')) return;   // l'appui long s'en occupe
+  let x = e.clientX, y = e.clientY; if(!x && !y){ const r = b.getBoundingClientRect(); x = r.left; y = r.bottom; }
+  menuPage(b.dataset.p, x, y);
+});
+$('cote').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-p]'); if(!b || e.button > 0) return;
+  const j = jeuCourant(), t = {b, id: b.dataset.p, pid: e.pointerId, x0: e.clientX, y0: e.clientY, actif: false, trier: b.parentNode === $('pages') && j && j.pages.length > 1};
+  t.minuterie = setTimeout(() => {
+    if(tirage !== t) return;
+    t.actif = true;
+    if(t.trier){ b.classList.add('saisie'); $('pages').classList.add('tri'); try{ b.setPointerCapture(t.pid); }catch(er){} }
+    try{ if(navigator.vibrate) navigator.vibrate(12); }catch(er){}
+  }, 420);
+  tirage = t;
+});
+$('cote').addEventListener('pointermove', e => {
+  const t = tirage; if(!t || e.pointerId !== t.pid) return;
+  if(!t.actif){
+    if(!t.pan && Math.hypot(e.clientX - t.x0, e.clientY - t.y0) < 8) return;
+    clearTimeout(t.minuterie);
+    if(e.pointerType === 'mouse'){ tirage = null; return; }
+    if(!t.pan){ t.pan = true; t.sl0 = $('cote').scrollLeft; }   // le doigt fait défiler la bande des pages
+    $('cote').scrollLeft = t.sl0 - (e.clientX - t.x0);
+    return;
+  }
+  if(!t.trier) return;
+  e.preventDefault();
+  const liste = $('pages'), vertical = getComputedStyle(liste).flexDirection === 'column', pos = vertical ? e.clientY : e.clientX;
+  let avant = null;
+  for(const x of liste.children){ if(x === t.b) continue; const r = x.getBoundingClientRect(); if(pos < (vertical ? r.top + r.height/2 : r.left + r.width/2)){ avant = x; break; } }
+  if(t.b.nextElementSibling !== avant){ liste.insertBefore(t.b, avant); t.bouge = true; }
+});
+const finTirage = e => {
+  const t = tirage; if(!t || e.pointerId !== t.pid) return;
+  clearTimeout(t.minuterie); tirage = null;
+  if(t.pan){ bloquerClic = Date.now(); return; }
+  if(!t.actif) return;
+  bloquerClic = Date.now();
+  t.b.classList.remove('saisie'); $('pages').classList.remove('tri');
+  if(t.bouge){
+    const j = jeuCourant(), avant = j.pages[0], ids = [...$('pages').children].map(x => x.dataset.p);
+    j.pages.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    pagesBougees(j, avant);
+  } else if(e.type === 'pointerup') menuPage(t.id, e.clientX, e.clientY);
+};
+$('cote').addEventListener('pointerup', finTirage); $('cote').addEventListener('pointercancel', finTirage);
+function pagesBougees(j, ancienne){
+  changer(true); rendreCote(); rendrePanneau();
+  if(j.pages[0] !== ancienne){ etat('« ' + (j.pages[0].nom || 'Sans nom') + ' » est maintenant la 1re page du jeu.', 'ok'); setTimeout(montrerEtat, 4000); }
+}
+function bougerPage(j, p, d){
+  const i = j.pages.indexOf(p), k = i + d; if(i < 0 || k < 0 || k >= j.pages.length) return;
+  const avant = j.pages[0]; j.pages.splice(i, 1); j.pages.splice(k, 0, p); pagesBougees(j, avant);
+}
+function retirerDuJeu(j, p){   // la page quitte le jeu (ou les pages mises de côté)
+  const liste = j.pages.includes(p) ? j.pages : j.cote, i = liste.indexOf(p);
+  liste.splice(i, 1);
+  if(sel.page === p.id){ sel.page = (liste === j.pages ? j.pages[Math.max(0, i - 1)] : j.pages[j.pages.length - 1]).id; sel.el = null; }
+}
+function fonctionsVers(j, id){ toutes(j).forEach(q => q.elements.forEach(e => { if(e.fonction && e.fonction.type === 'page' && e.fonction.cible === id) e.fonction = {type: 'rien'}; })); }
+const peutPartir = (j, p) => j.cote.includes(p) || j.pages.length > 1;   // il reste toujours au moins une page dans le jeu
+function supprimerPage(j, p){ if(!peutPartir(j, p)) return; retirerDuJeu(j, p); fonctionsVers(j, p.id); changer(true); rendreCote(); rendrePanneau(); }
+function mettreDeCote(j, p){
+  if(!j.pages.includes(p) || j.pages.length < 2) return;
+  const avant = j.pages[0]; j.pages.splice(j.pages.indexOf(p), 1); j.cote.push(p);
+  pagesBougees(j, avant);
+  if(j.pages[0] === avant){ etat('« ' + (p.nom || 'Sans nom') + ' » est mis de côté (les joueurs ne le voient pas).', 'ok'); setTimeout(montrerEtat, 4000); }
+}
+function remettre(j, p){ j.cote.splice(j.cote.indexOf(p), 1); j.pages.push(p); changer(true); rendreCote(); rendrePanneau(); }
+function archiverPage(j, p){
+  if(!peutPartir(j, p)) return;
+  P.tableaux.push({id: nouvelId('t'), nom: p.nom || 'Tableau', depuis: j.nom || '', page: clone(p)});
+  retirerDuJeu(j, p); fonctionsVers(j, p.id);
+  changer(true); rendreCote(); rendrePanneau(); rendreMenu();
+  etat('« ' + (p.nom || 'Sans nom') + ' » est dans la Galerie des tableaux.', 'ok'); setTimeout(montrerEtat, 4000);
+}
+function renommerPage(id){   // le nom s'écrit à la place du bouton
+  const j = jeuCourant(), p = j && trouver(toutes(j), id); if(!p) return;
+  const b = $('cote').querySelector('[data-p="' + CSS.escape(id) + '"]'); if(!b) return;
+  const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'renommer'; inp.value = p.nom || ''; inp.autocomplete = 'off';
+  inp.setAttribute('aria-label', 'Le nom de la page');
+  b.replaceWith(inp); inp.focus(); inp.select();
+  let fini = false;
+  const finir = garder => {
+    if(fini) return; fini = true;
+    const v = inp.value.trim();
+    if(garder && v && v !== p.nom){ p.nom = v; changer(true); }
+    rendreCote(); if(ONGLETS.includes(onglet)) rendrePanneau();
+  };
+  inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); finir(true); } else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); finir(false); } };
+  inp.onblur = () => finir(true);
+}
+function menuPage(id, x, y){
+  const j = jeuCourant(); if(!j) return;
+  const p = trouver(toutes(j), id); if(!p) return;
+  const deCote = j.cote.includes(p), i = j.pages.indexOf(p), off = peutPartir(j, p) ? '' : ' disabled';
+  const h = `<p class="ctx-titre">${esc(p.nom || 'Sans nom')}${deCote ? ' · mis de côté' : ''}</p>
+    <button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Changer son nom</button>
+    ${deCote ? '' : `<button type="button" role="menuitem" data-a="haut"${i <= 0 ? ' disabled' : ''}><i aria-hidden="true">↑</i>Plus tôt dans le jeu</button>
+    <button type="button" role="menuitem" data-a="bas"${i >= j.pages.length - 1 ? ' disabled' : ''}><i aria-hidden="true">↓</i>Plus tard dans le jeu</button>
+    <p class="ctx-aide">Ou appui long sur la page, puis glisse-la.</p>`}
+    <hr>
+    ${deCote ? '<button type="button" role="menuitem" data-a="remettre"><i aria-hidden="true">↩</i>Remettre dans le jeu</button>'
+             : `<button type="button" role="menuitem" data-a="cote"${off}><i aria-hidden="true">⇣</i>Mettre de côté</button>`}
+    <button type="button" role="menuitem" data-a="archiver"${off}><i aria-hidden="true">🗂</i>Archiver dans la galerie</button>
+    <button type="button" role="menuitem" class="danger" data-a="suppr"${off}><i aria-hidden="true">🗑</i><span>Supprimer</span></button>`;
+  ouvrirCtx(h, x, y, (a, b) => {
+    if(a === 'suppr'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.querySelector('span').textContent = 'Sûr ? Toucher encore'; return; } fermerCtx(); supprimerPage(j, p); return; }
+    fermerCtx();
+    if(a === 'nom') renommerPage(id);
+    else if(a === 'haut' || a === 'bas') bougerPage(j, p, a === 'haut' ? -1 : 1);
+    else if(a === 'cote') mettreDeCote(j, p);
+    else if(a === 'remettre') remettre(j, p);
+    else if(a === 'archiver') archiverPage(j, p);
+  });
+}
+
+/* ---------- le menu du clic droit (appui long sur le téléphone) ---------- */
+const MC = $('menuCtx');
+let mcAction = null;
+function ouvrirCtx(html, x, y, action){
+  MC.innerHTML = html; mcAction = action;
+  MC.hidden = false; MC.style.left = '0px'; MC.style.top = '0px';
+  const w = MC.offsetWidth, h = MC.offsetHeight;
+  MC.style.left = Math.round(Math.max(8, Math.min(x, innerWidth - w - 8))) + 'px';
+  MC.style.top = Math.round(y + h > innerHeight - 8 ? Math.max(8, Math.min(y, innerHeight - 8) - h) : y) + 'px';
+  const b = MC.querySelector('button:not(:disabled)'); if(b) b.focus({preventScroll: true});
+}
+function fermerCtx(){ if(MC.hidden) return; MC.hidden = true; MC.innerHTML = ''; mcAction = null; }
+function redessinerCtx(html, a){ MC.innerHTML = html; const b = MC.querySelector('[data-a="' + a + '"]'); if(b) b.focus({preventScroll: true}); }
+MC.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if(b && !b.disabled && mcAction) mcAction(b.dataset.a, b); });
+MC.addEventListener('keydown', e => {
+  if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const bs = [...MC.querySelectorAll('button:not(:disabled)')]; if(!bs.length) return;
+  e.preventDefault(); bs[(bs.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus();
+});
+document.addEventListener('pointerdown', e => { if(!MC.hidden && !MC.contains(e.target)) fermerCtx(); }, true);
+addEventListener('resize', fermerCtx);
+$('panneau').addEventListener('scroll', fermerCtx, {passive: true});
+const grasDe = e => typeof e.gras === 'boolean' ? e.gras : (e.type === 'touche' || e.style === 'titre');
+function basculer(e, quoi){ if(quoi === 'gras') e.gras = !grasDe(e); else e.italique = !e.italique; changer(true); }
+function ecrireDans(id){   // écrire le texte directement dans l'aperçu
+  if(mode !== 'modifier') return;
+  appliquer(); const m = M(); if(!m || !m.ecrire) return;
+  try{ jeu.focus(); }catch(er){}
+  m.ecrire(id);
+}
+function supprimerEl(p, e){
+  p.elements.splice(p.elements.indexOf(e), 1); delete p.mises.tel[e.id]; delete p.mises.pc[e.id];
+  sel.el = null; changer(true); rendreCalques(); rendreFiche(); if(onglet === 'touches') rendreTouches();
+}
+function menuElement(id, x, y){
+  const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
+  sel.el = id;
+  const BORNES = {taille: [8, 200, 2, ''], l: [3, 100, 2, ' %'], h: [2, 100, 1, ' %']};
+  const ligne = (k, lib, v) => `<div class="ctx-pas"><span>${lib}</span><button type="button" data-a="${k}-" aria-label="${lib} : moins">−</button><output>${String(Math.round(v*10)/10).replace('.', ',')}${BORNES[k][3]}</output><button type="button" data-a="${k}+" aria-label="${lib} : plus">+</button></div>`;
+  const dessiner = () => {
+    const m = mise(p, format, e.id), plein = !!(m.plein && e.type === 'image'), txt = e.type !== 'image';
+    let h = `<p class="ctx-titre">${TYPES[genre(e)][0]} ${esc(libelle(e))}</p>`;
+    if(txt) h += `<button type="button" role="menuitem" data-a="ecrire"><i aria-hidden="true">✎</i>Écrire le texte</button>
+      <div class="ctx-ligne"><button type="button" role="menuitemcheckbox" data-a="gras" aria-checked="${grasDe(e)}"><b>G</b>&nbsp;Gras</button><button type="button" role="menuitemcheckbox" data-a="italique" aria-checked="${!!e.italique}"><em>I</em>&nbsp;<em>Italique</em></button></div>`;
+    if(e.type === 'texte') h += `<div class="ctx-ligne" role="group" aria-label="L'alignement">${[['left', 'À gauche'], ['center', 'Au centre'], ['right', 'À droite']].map(([v, t]) => `<button type="button" role="menuitemradio" data-a="align:${v}" aria-checked="${(m.align || 'left') === v}">${t}</button>`).join('')}</div>`;
+    if(txt) h += ligne('taille', 'Taille du texte', +m.taille || 18);
+    if(!plein) h += ligne('l', 'Largeur', +m.l) + ligne('h', 'Hauteur', +m.h);
+    if(e.type === 'image') h += `<button type="button" role="menuitemcheckbox" data-a="plein" aria-checked="${plein}"><i aria-hidden="true">▣</i>En fond, sur tout l'écran</button>`;
+    h += `<hr><div class="ctx-ligne"><button type="button" role="menuitem" data-a="devant">Mettre devant</button><button type="button" role="menuitem" data-a="derriere">Mettre derrière</button></div>
+      <button type="button" role="menuitem" data-a="reglages"><i aria-hidden="true">⚙</i>Tous ses réglages</button>
+      <hr><button type="button" role="menuitem" class="danger" data-a="suppr"><i aria-hidden="true">🗑</i><span>Supprimer</span></button>`;
+    return h;
+  };
+  ouvrirCtx(dessiner(), x, y, (a, b) => {
+    const m = mise(p, format, e.id);
+    if(a === 'ecrire'){ fermerCtx(); ecrireDans(e.id); return; }
+    if(a === 'reglages'){ fermerCtx(); if(onglet !== 'page') choisirOnglet('page'); $('pliFiche').open = true; $('pliFiche').scrollIntoView({block: 'start', behavior: RM ? 'auto' : 'smooth'}); return; }
+    if(a === 'suppr'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.querySelector('span').textContent = 'Sûr ? Toucher encore'; return; } fermerCtx(); supprimerEl(p, e); return; }
+    if(a === 'gras' || a === 'italique'){ basculer(e, a); rendreFiche(); redessinerCtx(dessiner(), a); return; }
+    if(a.indexOf('align:') === 0) m.align = a.slice(6);
+    else if(a === 'plein') m.plein = !m.plein;
+    else if(a === 'devant' || a === 'derriere') ordre(p, e, a === 'devant');
+    else if(/^(taille|l|h)[+-]$/.test(a)){
+      const k = a.slice(0, -1), [mini, maxi, saut] = BORNES[k], v = k === 'taille' ? (+m.taille || 18) : +m[k];
+      m[k] = Math.min(maxi, Math.max(mini, Math.round((v + (a.slice(-1) === '+' ? saut : -saut))*10)/10));
+    }
+    changer(true); rendreCalques(); rendreFiche();
+    if(a === 'devant' || a === 'derriere' || a === 'plein') fermerCtx(); else redessinerCtx(dessiner(), a);
+  });
+}
+
+/* ---------- les volets repliables (le côté droit) : on se souvient de chacun ---------- */
+(function(){
+  const K_PLIS = 'atelier-plis'; let o = {};
+  try{ o = JSON.parse(localStorage.getItem(K_PLIS) || '{}') || {}; }catch(e){}
+  document.querySelectorAll('details.pli').forEach(d => {
+    if(typeof o[d.id] === 'boolean') d.open = o[d.id];
+    d.addEventListener('toggle', () => { o[d.id] = d.open; try{ localStorage.setItem(K_PLIS, JSON.stringify(o)); }catch(e){} });
+  });
+})();
 $('jeuNom').onclick = () => choisirOnglet('jeu');
 $('ajouterPage').onclick = () => {
   const j = jeuCourant(); if(!j) return;
@@ -301,20 +525,22 @@ function rendreMiseEnPage(){
   const p = pageCourante(); if(!p) return;
   $('pgTitre').textContent = p.nom + ' · version ' + NOM_FORMAT[format];
   rendreCalques(); rendreFiche();
-  const j = jeuCourant(), i = j.pages.indexOf(p);
+  const j = jeuCourant(), i = j.pages.indexOf(p), deCote = j.cote.includes(p);
+  if(deCote) $('pgTitre').textContent = p.nom + ' · mis de côté · version ' + NOM_FORMAT[format];
   $('pgNom').value = p.nom || '';
   $('pgFond').innerHTML = FONDS.map(c => `<button type="button" data-c="${c}" aria-label="Fond ${c}" aria-pressed="${c === p.fond}" style="background:${c}"></button>`).join('');
   $('pgFond').onclick = e => { const b = e.target.closest('[data-c]'); if(!b) return; p.fond = b.dataset.c; $('pgFond').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); changer(true); };
   $('pgCopier').textContent = 'Reprendre la mise en page de la version ' + NOM_FORMAT[AUTRE[format]];
   $('pgCopier').hidden = !p.elements.length;
-  $('pgOrdre').hidden = i === 0 || j.pages.length < 3;
-  $('pgAvant').disabled = i <= 1; $('pgApres').disabled = i >= j.pages.length - 1;
-  $('pgSuppr').hidden = i === 0;
-  confirmer($('pgSuppr'), () => {
-    j.pages.splice(j.pages.indexOf(p), 1);
-    j.pages.forEach(q => q.elements.forEach(e => { if(e.fonction && e.fonction.type === 'page' && e.fonction.cible === p.id) e.fonction = {type: 'rien'}; }));
-    sel.page = j.pages[Math.max(0, i - 1)].id; sel.el = null; changer(true); rendreCote(); rendreMiseEnPage();
-  });
+  $('pgOrdre').hidden = deCote || j.pages.length < 2;
+  $('pgAvant').disabled = i <= 0; $('pgApres').disabled = i >= j.pages.length - 1;
+  $('pgCote').textContent = deCote ? '↩ Remettre dans le jeu' : '⇣ Mettre de côté';
+  $('pgCote').disabled = !deCote && j.pages.length < 2;
+  $('pgCote').onclick = () => deCote ? remettre(j, p) : mettreDeCote(j, p);
+  $('pgArchiver').disabled = !peutPartir(j, p);
+  $('pgArchiver').onclick = () => archiverPage(j, p);
+  $('pgSuppr').hidden = !peutPartir(j, p);
+  confirmer($('pgSuppr'), () => supprimerPage(j, p));
 }
 function rendreCalques(){
   const p = pageCourante(); if(!p) return;
@@ -328,7 +554,8 @@ function rendreCalques(){
 }
 function optionsFonction(j){
   return [['rien', 'Ne fait rien pour l\'instant'], ['demarrer', 'Démarrer le jeu', 'plein écran, puis la page suivante'], ['suivant', 'Aller à la page suivante'],
-          ['retour', 'Revenir à la page précédente'], ['accueil', 'Revenir à l\'accueil']].concat(j.pages.map(p => ['page:' + p.id, 'Aller à « ' + (p.nom || 'Sans nom') + ' »']));
+          ['retour', 'Revenir à la page précédente'], ['accueil', 'Revenir à l\'accueil']].concat(j.pages.map(p => ['page:' + p.id, 'Aller à « ' + (p.nom || 'Sans nom') + ' »']))
+          .concat((j.cote || []).map(p => ['page:' + p.id, 'Aller à « ' + (p.nom || 'Sans nom') + ' »', 'mis de côté : pas dans le jeu fini']));
 }
 const valeurFonction = e => { const f = e.fonction || {}; return f.type === 'page' ? 'page:' + f.cible : (f.type || 'rien'); };
 const ecrireFonction = (e, v) => { e.fonction = v.indexOf('page:') === 0 ? {type: 'page', cible: v.slice(5)} : {type: v}; };
@@ -339,16 +566,19 @@ function ordre(p, e, devant){
 }
 function rendreFiche(){
   const p = pageCourante(), e = elCourant(), f = $('elFiche');
-  if(!p || !e){ f.hidden = true; f.innerHTML = ''; return; }
-  f.hidden = false;
+  if(!p || !e){ $('pliFiche').hidden = true; f.innerHTML = ''; return; }
+  $('pliFiche').hidden = false;
   const m = mise(p, format, e.id), g = genre(e), plein = !!(m.plein && e.type === 'image');
-  let h = `<h3 class="titre-el"><span aria-hidden="true">${TYPES[g][0]}</span>${TYPES[g][1]} choisi(e)</h3>`;
+  $('ficheTitre').innerHTML = `<i aria-hidden="true">${TYPES[g][0]}</i>Les réglages : ${esc(libelle(e))}`;
+  let h = '';
   if(e.type === 'image') h += `<div class="champ"><span class="lib" id="lfImg">Quelle image (galerie photos)</span><div id="fImage" data-lab="lfImg"></div></div>
       <div class="oui-non"><span id="lfPlein">En fond, sur tout l'écran</span><div class="seg" id="fPlein" role="group" aria-labelledby="lfPlein"></div></div>`;
-  if(e.type === 'texte') h += `<label class="champ"><span class="lib">Le texte</span><textarea id="fTexte"></textarea></label>
+  const forme = `<p class="aide">Tu peux aussi écrire directement dans l'aperçu : touche le texte une 2e fois.</p>
+      <div class="champ"><span class="lib" id="lfForme">Les lettres</span><div class="seg" id="fForme" role="group" aria-labelledby="lfForme"><button type="button" data-f="gras"><b>Gras</b></button><button type="button" data-f="italique"><em>Italique</em></button></div></div>`;
+  if(e.type === 'texte') h += `<label class="champ"><span class="lib">Le texte</span><textarea id="fTexte"></textarea></label>${forme}
       <div class="champ"><span class="lib" id="lfStyle">Le style</span><div class="seg" id="fStyle" role="group" aria-labelledby="lfStyle"></div></div>
       <div class="champ"><span class="lib" id="lfAlign">L'alignement</span><div class="seg" id="fAlign" role="group" aria-labelledby="lfAlign"></div></div>`;
-  if(e.type === 'touche') h += `<label class="champ"><span class="lib">Son nom (écrit sur la touche)</span><input type="text" id="fTexte" autocomplete="off"></label>
+  if(e.type === 'touche') h += `<label class="champ"><span class="lib">Son nom (écrit sur la touche)</span><input type="text" id="fTexte" autocomplete="off"></label>${forme}
       <div class="champ"><span class="lib" id="lfFct">Sa fonction</span><div id="fFonction" data-lab="lfFct"></div></div>
       <div class="champ"><span class="lib" id="lfStyle">Le style</span><div class="seg" id="fStyle" role="group" aria-labelledby="lfStyle"></div></div>`;
   if(e.type !== 'image') h += `<div class="champ"><span class="lib">La taille du texte</span><div id="fTaille"></div></div>`;
@@ -365,8 +595,14 @@ function rendreFiche(){
   }
   if(e.type !== 'image'){
     $('fTexte').value = e.texte || '';
+    $('fTexte').onfocus = () => { const m2 = M(); if(m2 && m2.ecrit && m2.ecrit()) m2.finirEcrire(); };   // on n'écrit pas à deux endroits à la fois
     $('fTexte').oninput = () => { e.texte = $('fTexte').value; changer(); rendreCalques(); };
     pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
+    $('fForme').querySelectorAll('[data-f]').forEach(b => {
+      const lire = () => b.dataset.f === 'gras' ? grasDe(e) : !!e.italique;
+      b.setAttribute('aria-pressed', String(lire()));
+      b.onclick = () => { basculer(e, b.dataset.f); b.setAttribute('aria-pressed', String(lire())); };
+    });
   }
   if(e.type === 'texte'){
     seg($('fStyle'), [['titre', 'Titre'], ['normal', 'Texte']], () => e.style === 'titre' ? 'titre' : 'normal', v => { e.style = v; maj(); });
@@ -385,10 +621,7 @@ function rendreFiche(){
   seg($('fTel'), [[true, 'Montré'], [false, 'Caché']], () => !mise(p, 'tel', e.id).cache, v => { mise(p, 'tel', e.id).cache = !v; maj(); });
   seg($('fPc'), [[true, 'Montré'], [false, 'Caché']], () => !mise(p, 'pc', e.id).cache, v => { mise(p, 'pc', e.id).cache = !v; maj(); });
   $('fCopier').onclick = () => { const a = mise(p, AUTRE[format], e.id); Object.assign(m, clone(a)); maj(); rendreFiche(); };
-  confirmer($('fSuppr'), () => {
-    p.elements.splice(p.elements.indexOf(e), 1); delete p.mises.tel[e.id]; delete p.mises.pc[e.id];
-    sel.el = null; changer(true); rendreCalques(); rendreFiche(); if(onglet === 'touches') rendreTouches();
-  });
+  confirmer($('fSuppr'), () => supprimerEl(p, e));
 }
 function ajouter(g, image){
   const p = pageCourante(); if(!p) return null;
@@ -408,14 +641,10 @@ function ajouter(g, image){
   sel.el = e.id; changer(true);
   return e;
 }
-$('ajouts').onclick = ev => { const b = ev.target.closest('[data-ajout]'); if(!b) return; ajouter(b.dataset.ajout); rendreMiseEnPage(); };
+$('ajouts').onclick = ev => { const b = ev.target.closest('[data-ajout]'); if(!b) return; const e = ajouter(b.dataset.ajout); rendreMiseEnPage(); if(e && e.type !== 'image') ecrireDans(e.id); };
 $('pgNom').oninput = () => { const p = pageCourante(); if(!p) return; p.nom = $('pgNom').value; changer(false); rendreCote(); $('pgTitre').textContent = p.nom + ' · version ' + NOM_FORMAT[format]; };
 $('pgCopier').onclick = () => { const p = pageCourante(); if(!p) return; p.mises[format] = clone(p.mises[AUTRE[format]] || {}); changer(true); rendreMiseEnPage(); };
-function deplacerPage(d){
-  const j = jeuCourant(), p = pageCourante(), i = j.pages.indexOf(p), k = i + d;
-  if(i < 1 || k < 1 || k >= j.pages.length) return;
-  j.pages.splice(i, 1); j.pages.splice(k, 0, p); changer(true); rendreCote(); rendreMiseEnPage();
-}
+function deplacerPage(d){ const j = jeuCourant(), p = pageCourante(); if(j && p) bougerPage(j, p, d); }
 $('pgAvant').onclick = () => deplacerPage(-1);
 $('pgApres').onclick = () => deplacerPage(1);
 
@@ -453,7 +682,8 @@ function bascules(el, liste_, choisis, vide){
 function rendreJeu(){
   const j = jeuCourant(); if(!j) return;
   $('jNom').value = j.nom || '';
-  $('jPages').textContent = j.pages.length + (j.pages.length > 1 ? ' pages : ' : ' page : ') + j.pages.map(p => p.nom).join(', ') + '.';
+  $('jPages').textContent = j.pages.length + (j.pages.length > 1 ? ' pages : ' : ' page : ') + j.pages.map(p => p.nom).join(', ') + '.'
+    + (j.cote.length ? ' Mis de côté : ' + j.cote.map(p => p.nom).join(', ') + '.' : '');
   bascules($('jPersos'), P.personnages, j.personnages, 'La galerie des personnages est vide pour l\'instant (menu ☰).');
   bascules($('jEnigmes'), P.enigmes, j.enigmes, 'La galerie des énigmes est vide pour l\'instant (menu ☰).');
   const a = adresseDe(j);
@@ -487,7 +717,12 @@ function vignetteDessin(im){
   return vignettes[k];
 }
 const srcImage = im => im.type === 'photo' ? (apercuSrc[im.id] || im.fichier) : vignetteDessin(im);
-const usages = im => { const r = []; P.jeux.forEach(j => j.pages.forEach(p => { if(p.elements.some(e => e.type === 'image' && e.image === im.id)) r.push(j.nom + ' › ' + p.nom); })); return r; };
+const usages = im => {
+  const r = [], a = p => p.elements.some(e => e.type === 'image' && e.image === im.id);
+  P.jeux.forEach(j => toutes(j).forEach(p => { if(a(p)) r.push(j.nom + ' › ' + p.nom); }));
+  P.tableaux.forEach(t => { if(a(t.page)) r.push('Galerie des tableaux › ' + t.nom); });
+  return r;
+};
 function rendreImages(){
   $('images').innerHTML = P.images.map((im, i) => `<button type="button" class="carte-image" data-i="${esc(im.id)}" aria-pressed="${im.id === sel.image}" style="background-image:url('${esc(srcImage(im))}')"><span class="num">Image ${i + 1}</span><span class="nom">${esc(im.nom)}</span></button>`).join('')
     + '<button type="button" class="carte-image nouveau" id="nouvellePhoto"><span><b>＋</b>Une photo</span></button>'
@@ -607,6 +842,32 @@ function rendreEnigmes(){
     confirmer(c.querySelector('.suppr'), () => { P.enigmes.splice(P.enigmes.indexOf(q), 1); P.jeux.forEach(j => { j.enigmes = j.enigmes.filter(x => x !== q.id); }); rendreEnigmes(); changer(false); });
   });
   if(!P.enigmes.length) box.innerHTML = '<p class="aide">Aucune énigme pour l\'instant.</p>';
+}
+/* ---------- Galerie des tableaux : les tableaux archivés, des idées pour plus tard ---------- */
+function rendreTableaux(){
+  const box = $('tableaux'), j = jeuCourant();
+  box.innerHTML = P.tableaux.length ? '' : '<p class="aide">Aucun tableau archivé pour l\'instant.</p>';
+  P.tableaux.forEach(t => {
+    const c = document.createElement('div'); c.className = 'enigme';
+    const n = t.page.elements.length;
+    c.innerHTML = `<label class="champ"><span class="lib">Son nom</span><input type="text" class="nom" autocomplete="off"></label>
+      <p class="aide">${t.depuis ? 'Venu du jeu « ' + esc(t.depuis) + ' » · ' : ''}${n} élément${n > 1 ? 's' : ''}</p>
+      <div class="rangee">${j ? '<button type="button" class="petit prendre">＋ En mettre une copie dans « ' + esc(j.nom || 'Sans nom') + ' »</button>' : ''}<button type="button" class="petit danger suppr">Supprimer de la galerie</button></div>`;
+    box.appendChild(c);
+    const nm = c.querySelector('.nom'); nm.value = t.nom || ''; nm.oninput = () => { t.nom = nm.value; changer(false); };
+    if(j) c.querySelector('.prendre').onclick = () => reprendreTableau(t);
+    confirmer(c.querySelector('.suppr'), () => { P.tableaux.splice(P.tableaux.indexOf(t), 1); changer(false); rendreTableaux(); rendreMenu(); });
+  });
+}
+function reprendreTableau(t){   // une copie du tableau archivé, à la fin du jeu ouvert ; il reste dans la galerie
+  const j = jeuCourant(); if(!j) return;
+  const p = clone(t.page), ids = {};
+  p.id = nouvelId('pg');
+  p.elements.forEach(e => { ids[e.id] = nouvelId('e'); e.id = ids[e.id]; if(e.fonction && e.fonction.type === 'page' && !trouver(toutes(j), e.fonction.cible)) e.fonction = {type: 'rien'}; });
+  ['tel', 'pc'].forEach(f => { const m = {}; Object.keys(p.mises[f] || {}).forEach(k => { if(ids[k]) m[ids[k]] = p.mises[f][k]; }); p.mises[f] = m; });
+  j.pages.push(p); sel.page = p.id; sel.el = null;
+  changer(true); rendreCote(); choisirOnglet('page');
+  etat('« ' + (p.nom || 'Sans nom') + ' » est ajouté en dernière page.', 'ok'); setTimeout(montrerEtat, 4000);
 }
 $('ajouterEnigme').onclick = () => {
   const q = {id: nouvelId('q'), nom: 'Énigme ' + (P.enigmes.length + 1), question: '', reponse: '', indice: ''};

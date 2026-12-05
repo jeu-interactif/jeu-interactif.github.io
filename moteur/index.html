@@ -11,12 +11,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V9). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V10). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
-   Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main. */
+   Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
+   on écrit dans les textes (touchés une 2e fois), et le clic droit (appui long) ouvre leur menu dans l'atelier. */
 :root{color-scheme:dark;--bg:#0b1513;--ink:#ece4d6;--soft:#a9b3ad;--acc:#7cc4b0;--k:1;--e:1}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
@@ -30,6 +31,7 @@ button{font:inherit;color:inherit}
 .el.texte{white-space:pre-line;overflow-wrap:break-word;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.55)}
 .el.texte.titre{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance}
 .el.texte.normal{line-height:1.45;color:#dde3df}
+.el.texte .contenu{display:block;min-height:1em}
 .el.touche{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 .6em;border:0;border-radius:calc(var(--k)*14px);background:var(--acc);color:#06201a;font-weight:600;line-height:1.15;cursor:pointer}
 .el.touche.contour{background:rgba(11,21,19,.55);color:var(--ink);border:calc(var(--k)*1.5px) solid var(--acc)}
 .vide{position:absolute;inset:0;display:grid;place-items:center;padding:10%;text-align:center;color:var(--soft);font-size:calc(var(--k)*15px)}
@@ -41,12 +43,17 @@ body.edition .el.plein{cursor:pointer}
 body.edition .el:not(.choisi):hover{outline:calc(1.5px/var(--e)) dashed rgba(124,196,176,.95)}
 .el.choisi{outline:calc(2px/var(--e)) solid #fff;box-shadow:0 0 0 calc(5px/var(--e)) rgba(124,196,176,.55)}
 .el.image.plein.choisi{outline-offset:calc(-4px/var(--e))}
+/* écrire le texte directement dans l'aperçu */
+body.edition .el.ecrit{cursor:text}
+.el.choisi.ecrit{outline-style:dashed}
+body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text;-webkit-user-select:text;outline:none;caret-color:#fff}
+.el.touche.ecrit .contenu{display:inline-block;min-width:1ch}
 .poignee{position:absolute;right:calc(-13px/var(--e));bottom:calc(-13px/var(--e));width:calc(26px/var(--e));height:calc(26px/var(--e));border-radius:50%;background:#fff;border:calc(4px/var(--e)) solid var(--acc);cursor:nwse-resize;touch-action:none;pointer-events:auto!important;z-index:2}
 </style>
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V9</p>
+<p class="ver" id="ver">V10</p>
 <script src="/decors/manoir.js"></script>
 <script>
 (function(){
@@ -55,18 +62,20 @@ const $ = id => document.getElementById(id);
 const ATELIER = new URLSearchParams(location.search).has('atelier');
 const REF = {tel: 390, pc: 1280};   // les tailles de texte sont données pour un écran de cette largeur
 const scene = $('scene');
-let JEU = null, page = '', formatForce = null, edition = false, choisi = null;
+let JEU = null, page = '', formatForce = null, edition = false, choisi = null, ecrit = null;
 const noeuds = new Map();   // id de l'élément → {n, type, cle, manoir}
 
 const format = () => formatForce || (innerWidth > innerHeight ? 'pc' : 'tel');
 const pages = () => (JEU && Array.isArray(JEU.pages)) ? JEU.pages : [];
+const jouables = () => pages().filter(p => !p.cote);   // dans l'atelier, les pages mises de côté sont là, mais le jeu ne passe pas par elles
 const pageCourante = () => pages().find(p => p.id === page) || pages()[0] || null;
 const miseDe = (p, id) => Object.assign({x: 5, y: 5, l: 50, h: 10, z: 0, taille: 18}, ((p.mises || {})[format()] || {})[id] || {});
 const couleur = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#0b1513';
 function unite(){ scene.style.setProperty('--k', (scene.clientWidth || innerWidth)/REF[format()]); }
 
 /* ---------- dessiner la page ---------- */
-function vider(){ noeuds.forEach(o => { if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
+const rappel = (nom, ...a) => { if(typeof window.Jeu[nom] === 'function') window.Jeu[nom](...a); };
+function vider(){ finirEcrire(); noeuds.forEach(o => { if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
 function contenuImage(o, el){
   const im = (JEU.images || {})[el.image] || null;
   const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '']) : 'aucune';
@@ -107,7 +116,9 @@ function rendre(){
     s.zIndex = String((plein ? 0 : 1000) + (+m.z || 0));
     if(el.type === 'image') contenuImage(o, el);
     else {
-      n.firstChild.textContent = el.texte || '';
+      if(ecrit !== el.id) n.firstChild.textContent = el.texte || '';
+      s.fontWeight = el.gras === true ? '700' : el.gras === false ? (el.type === 'touche' ? '400' : '500') : '';
+      s.fontStyle = el.italique ? 'italic' : '';
       s.fontSize = 'calc(var(--k)*' + (+m.taille || 18) + 'px)';
       s.textAlign = el.type === 'texte' ? (m.align || 'left') : '';
       if(el.type === 'texte'){ n.classList.toggle('titre', el.style === 'titre'); n.classList.toggle('normal', el.style !== 'titre'); }
@@ -115,18 +126,19 @@ function rendre(){
     }
     n.classList.toggle('choisi', edition && choisi === el.id);
     let pg = n.querySelector('.poignee');
-    if(edition && choisi === el.id && !plein){ if(!pg){ pg = document.createElement('span'); pg.className = 'poignee'; pg.title = 'Agrandir ou rétrécir'; n.appendChild(pg); } }
+    if(edition && choisi === el.id && !plein && ecrit !== el.id){ if(!pg){ pg = document.createElement('span'); pg.className = 'poignee'; pg.title = 'Agrandir ou rétrécir'; n.appendChild(pg); } }
     else if(pg) pg.remove();
   });
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
+  if(ecrit && !noeuds.has(ecrit)) ecrit = null;
   let v = scene.querySelector('.vide');
   if(ATELIER && !vus.size){ if(!v){ v = document.createElement('div'); v.className = 'vide'; scene.appendChild(v); } v.textContent = 'Page vide : ajoute une image, un texte ou une touche (onglet Mise en page).'; }
   else if(v) v.remove();
-  $('ver').hidden = pages().indexOf(p) !== 0;
+  $('ver').hidden = jouables().indexOf(p) !== 0;
   if(!ATELIER && JEU.nom) document.title = JEU.nom;
 }
 function appliquer(j){ if(!j || typeof j !== 'object') return; JEU = j; rendre(); }
-function montrer(id){ if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
+function montrer(id){ finirEcrire(); if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
 if('ResizeObserver' in window) new ResizeObserver(() => { unite(); if(!formatForce && JEU && scene.dataset.format !== format()){ scene.dataset.format = format(); rendre(); } }).observe(scene);
 else addEventListener('resize', () => { unite(); if(JEU) rendre(); });
 
@@ -138,9 +150,9 @@ function pleinEcran(){   // cache les barres (pas sur iPhone)
 }
 function aller(id){ montrer(id); if(typeof window.Jeu.quandPage === 'function') window.Jeu.quandPage(pageCourante() && pageCourante().id); }
 function agir(f){
-  f = f || {}; const ps = pages(), i = ps.indexOf(pageCourante());
+  f = f || {}; const ps = jouables(), i = ps.indexOf(pageCourante());
   if(f.type === 'demarrer'){ pleinEcran(); if(ps[1]) aller(ps[1].id); }
-  else if(f.type === 'page' && f.cible) aller(f.cible);
+  else if(f.type === 'page' && f.cible && pages().some(p => p.id === f.cible)) aller(f.cible);
   else if(f.type === 'suivant' && ps[i + 1]) aller(ps[i + 1].id);
   else if(f.type === 'retour' && i > 0) aller(ps[i - 1].id);
   else if(f.type === 'accueil' && ps[0]) aller(ps[0].id);
@@ -152,24 +164,84 @@ scene.addEventListener('click', e => {
   if(el) agir(el.fonction);
 });
 
-/* ---------- l'atelier : choisir, déplacer, agrandir à la main ---------- */
-let geste = null;
+/* ---------- l'atelier : choisir, déplacer, agrandir, écrire, le menu du clic droit ---------- */
+let geste = null, appui = 0, dernierMenu = 0;
 const arrondi = v => Math.round(v*2)/2;
+const ecrivable = n => n && (n.classList.contains('texte') || n.classList.contains('touche'));
+const texteDe = s => (s.innerText || '').replace(/\u00a0/g, ' ').replace(/\n$/, '');
+function ecrire(id){   // le texte devient modifiable, dans l'aperçu même
+  if(!edition) return;
+  const o = noeuds.get(id); if(!o || o.type === 'image') return;
+  if(ecrit && ecrit !== id) finirEcrire();
+  if(choisi !== id){ choisi = id; rappel('quandSelection', id); }
+  ecrit = id; rendre();
+  const s = o.n.querySelector('.contenu');
+  o.n.classList.add('ecrit');
+  s.setAttribute('contenteditable', 'plaintext-only');
+  if(s.contentEditable !== 'plaintext-only') s.setAttribute('contenteditable', 'true');
+  s.setAttribute('role', 'textbox'); s.setAttribute('aria-label', 'Le texte'); s.spellcheck = true;
+  s.focus({preventScroll: true});
+  try{ const r = document.createRange(); r.selectNodeContents(s); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }catch(e){}
+}
+function finirEcrire(){
+  if(!ecrit) return;
+  const id = ecrit, o = noeuds.get(id); ecrit = null;
+  let t = null;
+  if(o){ const s = o.n.querySelector('.contenu'); t = texteDe(s); ['contenteditable', 'role', 'aria-label'].forEach(a => s.removeAttribute(a)); o.n.classList.remove('ecrit'); }
+  try{ getSelection().removeAllRanges(); }catch(e){}
+  if(t !== null){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) el.texte = t; }
+  rendre();
+  if(t !== null) rappel('quandTexte', id, t, true);
+}
+scene.addEventListener('input', () => {
+  if(!ecrit) return;
+  const o = noeuds.get(ecrit); if(!o) return;
+  const t = texteDe(o.n.querySelector('.contenu')), p = pageCourante(), el = p && (p.elements || []).find(x => x.id === ecrit);
+  if(el) el.texte = t;
+  rappel('quandTexte', ecrit, t, false);
+});
+document.addEventListener('keydown', e => {
+  if(!ecrit) return;
+  const o = noeuds.get(ecrit);
+  if(e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && o && o.type === 'touche')){ e.preventDefault(); finirEcrire(); return; }
+  if((e.ctrlKey || e.metaKey) && !e.altKey && /^[bi]$/i.test(e.key)){ e.preventDefault(); rappel('quandStyle', ecrit, e.key.toLowerCase() === 'b' ? 'gras' : 'italique'); }
+});
+function menu(id, x, y){   // clic droit, ou appui long sur le téléphone : l'atelier ouvre le menu de l'élément
+  if(Date.now() - dernierMenu < 800) return;
+  dernierMenu = Date.now();
+  if(choisi !== id) choisir(id, true);
+  rappel('quandMenu', id, x, y);
+}
+scene.addEventListener('contextmenu', e => {
+  if(!edition) return;
+  e.preventDefault();
+  const n = e.target.closest('.el'); if(!n) return;
+  if(ecrit && ecrit !== n.dataset.id) finirEcrire();
+  menu(n.dataset.id, e.clientX, e.clientY);
+});
 scene.addEventListener('pointerdown', e => {
   if(!edition) return;
+  clearTimeout(appui);
+  if(ecrit){ const o = noeuds.get(ecrit); if(o && o.n.contains(e.target) && !e.target.classList.contains('poignee')) return; finirEcrire(); }
   const n = e.target.closest('.el');
   if(!n){ choisir(null, true); return; }
   e.preventDefault();
-  const id = n.dataset.id; if(choisi !== id) choisir(id, true);
+  const id = n.dataset.id, deja = choisi === id;
+  if(!deja) choisir(id, true);
+  if(e.button > 0) return;   // le clic droit : le menu
+  if(e.pointerType !== 'mouse'){ const x = e.clientX, y = e.clientY; appui = setTimeout(() => { if(geste && geste.bouge) return; geste = null; menu(id, x, y); }, 550); }
   const p = pageCourante(), m = miseDe(p, id), r = scene.getBoundingClientRect();
   if(m.plein && n.classList.contains('image')) return;
-  geste = {n: noeuds.get(id).n, id, ptr: e.pointerId, x0: e.clientX, y0: e.clientY, W: r.width, H: r.height, m,
+  geste = {n: noeuds.get(id).n, id, ptr: e.pointerId, x0: e.clientX, y0: e.clientY, W: r.width, H: r.height, m, deja,
            agrandir: e.target.classList.contains('poignee'), haut: n.getBoundingClientRect().height/r.height*100};
   try{ scene.setPointerCapture(e.pointerId); }catch(er){}
 });
 scene.addEventListener('pointermove', e => {
   if(!geste || e.pointerId !== geste.ptr) return;
-  const dx = (e.clientX - geste.x0)/geste.W*100, dy = (e.clientY - geste.y0)/geste.H*100, g = geste, s = g.n.style, txt = g.n.classList.contains('texte');
+  const g = geste;
+  if(!g.bouge && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 5) return;   // un doigt qui tremble ne déplace rien
+  clearTimeout(appui);
+  const dx = (e.clientX - g.x0)/g.W*100, dy = (e.clientY - g.y0)/g.H*100, s = g.n.style, txt = g.n.classList.contains('texte');
   if(g.agrandir){
     g.l = Math.max(3, arrondi(g.m.l + dx)); g.h = Math.max(2, arrondi((txt ? g.haut : g.m.h) + dy));
     s.width = g.l + '%'; if(txt) s.minHeight = g.h + '%'; else s.height = g.h + '%';
@@ -181,15 +253,17 @@ scene.addEventListener('pointermove', e => {
 });
 const lacher = e => {
   if(!geste || e.pointerId !== geste.ptr) return;
+  clearTimeout(appui);
   const g = geste; geste = null;
-  if(!g.bouge || typeof window.Jeu.quandChange !== 'function') return;
-  window.Jeu.quandChange(g.id, g.agrandir ? {l: g.l, h: g.h} : {x: g.x, y: g.y});
+  if(!g.bouge){ if(e.type === 'pointerup' && g.deja && !g.agrandir && ecrivable(g.n)) ecrire(g.id); return; }   // touché une 2e fois : on écrit dedans
+  rappel('quandChange', g.id, g.agrandir ? {l: g.l, h: g.h} : {x: g.x, y: g.y});
 };
 scene.addEventListener('pointerup', lacher); scene.addEventListener('pointercancel', lacher);
 function choisir(id, parLaMain){
+  if(ecrit && ecrit !== id) finirEcrire();
   choisi = id || null;
   rendre();
-  if(parLaMain && typeof window.Jeu.quandSelection === 'function') window.Jeu.quandSelection(choisi);
+  if(parLaMain) rappel('quandSelection', choisi);
 }
 
 /* ---------- une vignette carrée de la première image de l'accueil (les icônes du jeu) ---------- */
@@ -205,13 +279,14 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 9, appliquer, montrer, vignette,
+  version: 10, appliquer, montrer, vignette,
   page: () => pageCourante() && pageCourante().id,
   format(f){ formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
-  edition(on){ edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null; rendre(); },
+  edition(on){ if(!on) finirEcrire(); edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null; rendre(); },
   choisir: id => choisir(id, false),
+  ecrire, finirEcrire, ecrit: () => ecrit,
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
-  quandChange: null, quandSelection: null, quandPage: null
+  quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null
 };
 if(!ATELIER) fetch('projet.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(appliquer).catch(() => {});
 if(!ATELIER && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
