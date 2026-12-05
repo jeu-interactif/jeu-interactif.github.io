@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V16 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V17 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -9,7 +9,9 @@
    ses réglages dedans, les autres dépassent derrière. Clic droit sur un onglet : renommer, mettre de côté (gardé sur la page,
    mais ni dans l'aperçu ni pour les joueurs), mettre dans la galerie, supprimer. Le nom et la place de la page : à gauche.
    Un titre, un texte (V14, Luc : « la police, la taille, la couleur d'écriture et son mode d'apparition ») : rien d'autre dans son dossier.
-   Le fond (V16) : une couleur unie, ou une image de la galerie, animée ou fixe, qu'on peut chercher ; un par version (p.fonds.tel, p.fonds.pc).
+   Le fond (V16) : une couleur unie, ou une image de la galerie, animée ou fixe, qu'on peut chercher.
+   V17 : plusieurs fonds par page (Luc : « fond 1, fond 2, fond 3 ») : p.fonds = [{id, nom, couleur, image}], Fond 1 tout en dessous ;
+   le même sur le téléphone et l'ordinateur (Luc : « ce sera les deux » ; la V16 en avait un par version).
    Les images n'ont plus « En fond, sur tout l'écran » (Luc, 06/12 : le fond a son onglet) : une ancienne image en fond devient le fond de sa version.
    L'atelier n'écrit rien (appareil, site) tant qu'il n'a pas lu le travail gardé (V16 : le 06/12, une vieille copie du programme
    avait laissé l'atelier vide, puis « Nouveau jeu » avait écrit par-dessus le travail de Luc). À chaque nouvelle version : une copie de sécurité.
@@ -67,21 +69,29 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 const nouvelId = pre => pre + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36);
 const trouver = (liste, id) => (liste || []).find(x => x.id === id);
 const tableau = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && x.id) : null;
-const fondNeuf = () => ({couleur: FONDS[0], image: ''});
-const pageVide = nom => ({id: nouvelId('pg'), nom, fonds: {tel: fondNeuf(), pc: fondNeuf()}, elements: [], mises: {tel: {}, pc: {}}});
+const fondNouveau = () => ({id: nouvelId('fd'), nom: '', couleur: FONDS[0], image: ''});
+const pageVide = nom => ({id: nouvelId('pg'), nom, fonds: [fondNouveau()], elements: [], mises: {tel: {}, pc: {}}});
 
 /* ---------- le fichier de l'atelier ---------- */
 function normImage(x){
   return x.type === 'photo' ? {id: x.id, nom: x.nom || 'Photo', type: 'photo', fichier: x.fichier || 'images/' + x.id + '.jpg', sha: x.sha || null}
                             : {id: x.id, nom: x.nom || 'Dessin', type: 'dessin', base: x.base || 'manoir', reglages: Object.assign({}, REGLAGES_DEPART, x.reglages || {})};
 }
-function normFond(x, d){
-  x = x && typeof x === 'object' ? x : {};
-  return {couleur: /^#[0-9a-f]{3,8}$/i.test(x.couleur || '') ? x.couleur : d.couleur, image: typeof x.image === 'string' ? x.image : d.image};
+function normFond(x, d){   // un fond : {id, nom, couleur, image} ; celui de la V16 avait {tel: {couleur, image}, pc: {…}} : on prend le téléphone (l'image de l'ordinateur s'il n'en a pas)
+  const t = x.tel && typeof x.tel === 'object' ? x.tel : x, c = x.pc && typeof x.pc === 'object' ? x.pc : {};
+  const im = [t.image, c.image].find(v => typeof v === 'string' && v);
+  return {id: x.id || nouvelId('fd'), nom: typeof x.nom === 'string' ? x.nom : '',
+          couleur: /^#[0-9a-f]{3,8}$/i.test(t.couleur || '') ? t.couleur : d.couleur, image: im || (typeof t.image === 'string' ? '' : d.image)};
 }
 function normPage(p){
-  const m = p.mises || {}, F = p.fonds || {}, d = {couleur: p.fond || FONDS[0], image: p.fondImage || ''};   // avant la V16 : un seul fond (p.fond, p.fondImage)
-  const q = {id: p.id || nouvelId('pg'), nom: p.nom || 'Tableau', fonds: {tel: normFond(F.tel, d), pc: normFond(F.pc, d)}, elements: tableau(p.elements) || [],
+  const m = p.mises || {}, d = {couleur: p.fond || FONDS[0], image: p.fondImage || ''};   // avant la V16 : un seul fond (p.fond, p.fondImage)
+  let L = p.fonds;
+  if(L && typeof L === 'object' && !Array.isArray(L)) L = [L];   // V16 : un seul fond
+  L = (Array.isArray(L) ? L : []).filter(x => x && typeof x === 'object');
+  if(!L.length) L = [{}];
+  const q = {id: p.id || nouvelId('pg'), nom: p.nom || 'Tableau',
+             fonds: L.map(x => normFond(x, d)),
+             elements: tableau(p.elements) || [],
              mises: {tel: Object.assign({}, m.tel || {}), pc: Object.assign({}, m.pc || {})}};
   // V16 : une image « en fond, sur tout l'écran » devient le fond de sa version ; l'élément ne reste que là où il était une image ordinaire
   q.elements = q.elements.filter(e => {
@@ -92,15 +102,16 @@ function normPage(p){
       const y = q.mises[f][e.id] = Object.assign({}, x); delete y.plein;
       if(e.cote) continue;
       plein = true; y.cache = true;
-      if(!q.fonds[f].image) q.fonds[f].image = e.image;
+      if(!q.fonds[0].image) q.fonds[0].image = e.image;
     }
     if(!plein || ['tel', 'pc'].some(f => !(q.mises[f][e.id] || {}).cache)) return true;
     delete q.mises.tel[e.id]; delete q.mises.pc[e.id]; return false;
   });
   return q;
 }
-const fondDe = (p, f) => { p.fonds = p.fonds || {}; return p.fonds[f] = p.fonds[f] || fondNeuf(); };
-const imagesDuFond = p => ['tel', 'pc'].map(f => (p.fonds || {})[f]).filter(x => x && x.image).map(x => ({type: 'image', image: x.image}));
+let fondSel = '';   // le fond ouvert dans l'onglet Fond
+const fondCourant = p => { if(!Array.isArray(p.fonds) || !p.fonds.length) p.fonds = [fondNouveau()]; return trouver(p.fonds, fondSel) || p.fonds[0]; };
+const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x && x.image).map(x => ({type: 'image', image: x.image}));
 function completer(p){
   const o = clone(DEFAUT);
   if(!p || typeof p !== 'object') return o;
@@ -647,16 +658,20 @@ function sousTitre(p, e){
 }
 let fondSorte = 'tous';
 const sansAccents = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-let fondCible = 'deux';   // le fond qu'on choisit va sur : les deux versions (au départ), ou seulement le téléphone, ou seulement l'ordinateur
-function poserFond(p, quoi){
-  for(const f of fondCible === 'deux' ? ['tel', 'pc'] : [format]) Object.assign(fondDe(p, f), quoi);
-  changer(true); rendreFond(p);
-}
-function rendreFond(p){   // l'onglet Fond : une couleur unie, ou une image de la galerie (animée : un dessin ; fixe : une photo) ; un par version
-  const F = fondDe(p, format), im0 = trouver(P.images, F.image), unis = $('fondsUnis');
-  if(fondCible !== 'deux' && fondCible !== format) fondCible = format;   // l'aperçu est passé sur l'autre version
-  seg($('fondFormat'), [['deux', 'Les deux'], ['tel', 'Téléphone'], ['pc', 'Ordinateur']], () => fondCible,
-      v => { fondCible = v; if(v !== 'deux' && v !== format) choisirFormat(v); else rendreFond(p); });
+function poserFond(p, quoi){ Object.assign(fondCourant(p), quoi); changer(true); rendreFond(p); }
+function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossier) ; chacun : une couleur unie, ou une image de la galerie (animée : un dessin ; fixe : une photo)
+  const cur = fondCourant(p), i = p.fonds.indexOf(cur), dos = $('fondsDos'); fondSel = cur.id;
+  dos.innerHTML = p.fonds.map((x, k) => `<button type="button" role="tab" class="dos" data-fd="${esc(x.id)}" aria-selected="${x === cur}">${esc(x.nom || 'Fond ' + (k + 1))}</button>`).join('')
+    + '<button type="button" class="dos ajout" id="ajoutFond" aria-label="Ajouter un fond">＋</button>';
+  dos.onclick = ev => {
+    const b = ev.target.closest('[data-fd]');
+    if(b){ if(b.dataset.fd !== fondSel){ fondSel = b.dataset.fd; rendreFond(p); } return; }
+    if(ev.target.closest('#ajoutFond')){ const x = fondNouveau(); p.fonds.push(x); fondSel = x.id; changer(true); rendreFond(p); }
+  };
+  const sup = $('fondSuppr'); sup.hidden = i === 0; sup.textContent = 'Supprimer ce fond';
+  confirmer(sup, () => { p.fonds.splice(p.fonds.indexOf(cur), 1); fondSel = (p.fonds[Math.max(0, i - 1)] || {}).id || ''; changer(true); rendreFond(p); });
+  const mv = M(); if(mv && mv.voirFond) mv.voirFond(i);   // dans l'aperçu : le fond ouvert, sans ceux qui sont par-dessus
+  const F = cur, im0 = trouver(P.images, F.image), unis = $('fondsUnis');
   unis.innerHTML = FONDS.map(c => `<button type="button" data-fond="${c}" aria-pressed="${!im0 && c === F.couleur}" aria-label="Fond ${c}" style="background:${c}"></button>`).join('');
   unis.onclick = ev => {
     const b = ev.target.closest('[data-fond]'); if(!b) return;
@@ -667,7 +682,7 @@ function rendreFond(p){   // l'onglet Fond : une couleur unie, ou une image de l
   rendreGalerieFond(p);
 }
 function rendreGalerieFond(p){
-  const q = sansAccents($('fondCherche').value.trim()), box = $('fondsGalerie'), F = fondDe(p, format);
+  const q = sansAccents($('fondCherche').value.trim()), box = $('fondsGalerie'), F = fondCourant(p);
   box.classList.toggle('tel', format === 'tel');   // les vignettes ont la forme de l'écran : debout pour le téléphone, couchées pour l'ordinateur
   const ims = P.images.filter(im => (fondSorte === 'tous' || (fondSorte === 'anime') === (im.type === 'dessin')) && (!q || sansAccents(im.nom).includes(q)));
   box.innerHTML = ims.length ? ims.map(im => `<button type="button" data-fim="${esc(im.id)}" aria-pressed="${im.id === F.image}" style="background-image:url('${esc(srcImage(im))}')"><span>${esc(im.nom || 'Sans nom')}</span><i>${im.type === 'dessin' ? 'animé' : 'fixe'}</i></button>`).join('')
@@ -686,6 +701,7 @@ function rendreCalques(){
   $('titreFam').textContent = FAMILLES[famille][0];
   const box = $('calques'), fond = famille === 'fond';
   $('pgFonds').hidden = !fond; box.hidden = fond;
+  if(!fond){ const mv = M(); if(mv && mv.voirFond) mv.voirFond(null); }   // hors de l'onglet Fond : l'aperçu montre tous les fonds
   if(fond){ rendreFond(p); cleCalques = ''; return; }
   const [nom, un, mot] = FAMILLES[famille];
   const els = p.elements.filter(e => genre(e) === famille);   // numérotés dans l'ordre où on les a posés : « Image 1 » reste « Image 1 »
@@ -1611,7 +1627,9 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#familles [data-fam=touche]', 'Touches', 'Les touches de cette page : ce que le joueur touche pour avancer (démarrer, aller à une page…).'],
   ['#pgFonds [data-fond]', 'Une couleur unie', 'Touche une couleur : elle remplit tout le fond de la page.'],
   ['#fondsGalerie [data-fim]', 'Une image de la galerie', 'Touche-la : elle remplit tout le fond de la page, derrière le reste. « animé » : elle bouge (un dessin) ; « fixe » : une photo. Une couleur unie la remplace.'],
-  ['#fondFormat', 'Pour quelle version', '« Les deux » : le fond que tu choisis va sur le téléphone et sur l\'ordinateur. « Téléphone » ou « Ordinateur » : seulement sur cette version (l\'aperçu passe dessus).'],
+  ['#fondsDos [data-fd]', 'Un fond', 'Fond 1 est tout en dessous ; Fond 2 se met par-dessus, puis Fond 3… Touche-le pour le régler : l\'aperçu le montre, sans ceux qui sont par-dessus.'],
+  ['#ajoutFond', 'Ajouter un fond', 'Un fond de plus, par-dessus les autres.'],
+  ['#fondSuppr', 'Supprimer ce fond', 'Deux touches, pour être sûr. ↶ le fait revenir.'],
   ['#fondCherche', 'Chercher', 'Écris un mot de son nom : seules les images qui l\'ont restent.'],
   ['#fondSorte', 'Animés ou fixes', 'Tous, seulement ceux qui bougent (les dessins), ou seulement les fixes (les photos).'],
   ['#famG, #famD', 'Les autres onglets', 'Il y en a plus que la largeur : touche la flèche, ou fais glisser la ligne.'],
