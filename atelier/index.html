@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V15) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V16) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -196,12 +196,36 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .carte-image.nouveau b{display:block;font-size:26px;font-weight:400;color:var(--acc)}
 /* « La page » (V13) : de petites touches légères (Fond, Images, Titres, Textes, Touches) qui grossissent sous la souris ;
    puis des onglets de dossier « Image 1, Image 2… » : le dossier choisi s'ouvre dessous, les autres dépassent derrière */
-.familles{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 10px;margin-top:10px;padding:6px 0 2px}
-.familles button{min-height:30px;padding:0 13px;border-radius:15px;border:1px solid transparent;background:rgba(255,255,255,.045);color:var(--soft);font-size:13.5px;font-weight:500;transform-origin:50% 100%;transition:transform .16s ease,background .16s ease,color .16s ease}
-.familles button:hover{transform:scale(1.2);color:var(--ink);background:rgba(255,255,255,.09)}
-.familles button:hover + button,.familles button:has(+ button:hover){transform:scale(1.08)}
+#pgTitre,#jTitre{font-size:34px;margin:14px 0 4px}
+/* V16 : les petites touches serrées sur une seule ligne ; s'il y en a plus que la largeur, on les fait glisser (‹ › aux bords, et un fondu) */
+.familles-boite{display:flex;align-items:center;gap:2px;margin-top:6px}
+.familles{flex:1;display:flex;flex-wrap:nowrap;align-items:flex-end;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:9px 8px 6px;touch-action:pan-x;cursor:default}
+.familles::-webkit-scrollbar{display:none}
+.familles-boite.a-gauche .familles{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px);mask-image:linear-gradient(to right,transparent,#000 26px)}
+.familles-boite.a-droite .familles{-webkit-mask-image:linear-gradient(to left,transparent,#000 26px);mask-image:linear-gradient(to left,transparent,#000 26px)}
+.familles-boite.a-gauche.a-droite .familles{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+.fam-fleche{flex:none;width:28px;height:34px;padding:0;border:0;border-radius:10px;background:none;color:var(--acc);font-size:24px;line-height:1}
+.fam-fleche:hover{background:rgba(255,255,255,.06)}
+.familles button{flex:none;position:relative;min-height:30px;padding:0 13px;border-radius:15px;border:1px solid transparent;background:#162320;color:var(--soft);font-size:13.5px;font-weight:500;transform-origin:50% 100%;transition:transform .16s ease,background .16s ease,color .16s ease}
+.familles button:hover{transform:scale(1.15);z-index:2;color:var(--ink);background:#1f2e2a}
+.familles button:hover + button,.familles button:has(+ button:hover){transform:scale(1.05);z-index:1}
 .familles button[aria-selected="true"]{background:#1b3530;color:var(--acc);border-color:rgba(124,196,176,.45)}
-.titre-fam{margin:16px 0 10px;font:600 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.titre-fam{display:flex;align-items:center;gap:14px;margin:12px 0 14px;font:700 28px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--ink);text-align:center}
+.titre-fam::before,.titre-fam::after{content:"";flex:1;height:1px;background:var(--line)}
+/* le fond (V16) : une couleur unie, ou une image de la galerie (animée ou fixe) */
+.fond-choix .lib{margin:4px 0 8px}
+.fond-choix .fond-format{justify-content:center;margin:0 0 12px}
+.fonds-galerie.tel{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+.fonds-galerie.tel button{aspect-ratio:9/16}
+.fond-choix .fonds{margin-bottom:18px}
+.fond-cherche{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.fond-cherche input{flex:1 1 150px;width:auto;min-height:40px;padding:8px 12px;font-size:15px}
+.fond-cherche .seg button{min-height:36px;padding:0 12px;font-size:14px}
+.fonds-galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.fonds-galerie button{position:relative;aspect-ratio:16/10;padding:0;border-radius:10px;border:2px solid var(--line);background:var(--bg3) center/cover no-repeat;overflow:hidden;text-align:left}
+.fonds-galerie button[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 2px rgba(124,196,176,.4)}
+.fonds-galerie span{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 5px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fonds-galerie i{position:absolute;top:5px;right:5px;padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.6);color:#fff;font:600 11px/16px Inter,system-ui,sans-serif;font-style:normal}
 .onglets-dos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 3px}
 .onglets-dos:not(.ouvert){border-bottom:1px solid var(--line)}
 .dos{flex:none;position:relative;min-height:31px;padding:0 13px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--bg3);color:var(--soft);font-size:13.5px;white-space:nowrap;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:min-height .12s ease,background .12s ease,color .12s ease}
@@ -243,6 +267,13 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .pas button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);font-size:20px;line-height:1;padding:0}
 .pas output{min-width:52px;text-align:center;font-weight:600}
 .grille2{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.ligne-pas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:12px 0}
+.lib-pas{font-size:14px;color:var(--soft)}
+.ligne-pas .pas + .lib-pas{margin-left:18px}
+.pas.fleches{gap:4px}
+.pas.fleches output{min-width:44px;text-align:right}
+.pas-fl{display:inline-flex;flex-direction:column;gap:2px}
+.pas.fleches .pas-fl button{width:30px;height:19px;border-radius:6px;font-size:10px}
 h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap:8px}
 .fonds{display:flex;gap:8px;flex-wrap:wrap}
 .fonds button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0}
@@ -324,7 +355,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span>V15</small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V16</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -333,7 +364,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=15"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=16"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -370,6 +401,8 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
     <section id="p-page" role="region" aria-labelledby="pgTitre" hidden>
       <h2 id="pgTitre"></h2>
+      <div class="familles-boite" id="famBoite">
+      <button type="button" class="fam-fleche" id="famG" aria-label="Voir les onglets à gauche" hidden>‹</button>
       <div class="familles" id="familles" role="tablist" aria-label="Ce qu'il y a sur la page">
         <button type="button" role="tab" data-fam="fond" aria-controls="cadreFam" aria-selected="true">Fond</button>
         <button type="button" role="tab" data-fam="image" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Images</button>
@@ -377,9 +410,18 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
         <button type="button" role="tab" data-fam="texte" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Textes</button>
         <button type="button" role="tab" data-fam="touche" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Touches</button>
       </div>
+      <button type="button" class="fam-fleche" id="famD" aria-label="Voir les onglets à droite" hidden>›</button>
+      </div>
       <div class="cadre-fam" id="cadreFam" role="tabpanel" aria-labelledby="titreFam">
         <h3 class="titre-fam" id="titreFam">Fond</h3>
-        <div class="fonds fonds-page" id="pgFonds" role="group" aria-labelledby="titreFam"></div>
+        <div class="fond-choix" id="pgFonds">
+          <div class="seg fond-format" id="fondFormat" role="group" aria-label="Pour quelle version"></div>
+          <span class="lib" id="lfUni">Couleur unie</span>
+          <div class="fonds" id="fondsUnis" role="group" aria-labelledby="lfUni"></div>
+          <span class="lib" id="lfGal">De la galerie</span>
+          <div class="fond-cherche"><input type="search" id="fondCherche" placeholder="Chercher…" autocomplete="off" aria-labelledby="lfGal"><div class="seg" id="fondSorte" role="group" aria-label="Animés ou fixes"></div></div>
+          <div class="fonds-galerie" id="fondsGalerie" role="group" aria-labelledby="lfGal"></div>
+        </div>
         <div id="calques" hidden></div>
       </div>
     </section>
@@ -501,9 +543,9 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=15"></script>
-<script src="qr.js?v=15"></script>
-<!-- ?v= : à changer à chaque version (V15) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="atelier.js?v=15"></script>
+<script src="../decors/manoir.js?v=16"></script>
+<script src="qr.js?v=16"></script>
+<!-- ?v= : à changer à chaque version (V16) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
+<script src="atelier.js?v=16"></script>
 </body>
 </html>

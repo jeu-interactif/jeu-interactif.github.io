@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V15 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V16 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -9,6 +9,10 @@
    ses réglages dedans, les autres dépassent derrière. Clic droit sur un onglet : renommer, mettre de côté (gardé sur la page,
    mais ni dans l'aperçu ni pour les joueurs), mettre dans la galerie, supprimer. Le nom et la place de la page : à gauche.
    Un titre, un texte (V14, Luc : « la police, la taille, la couleur d'écriture et son mode d'apparition ») : rien d'autre dans son dossier.
+   Le fond (V16) : une couleur unie, ou une image de la galerie, animée ou fixe, qu'on peut chercher ; un par version (p.fonds.tel, p.fonds.pc).
+   Les images n'ont plus « En fond, sur tout l'écran » (Luc, 06/12 : le fond a son onglet) : une ancienne image en fond devient le fond de sa version.
+   L'atelier n'écrit rien (appareil, site) tant qu'il n'a pas lu le travail gardé (V16 : le 06/12, une vieille copie du programme
+   avait laissé l'atelier vide, puis « Nouveau jeu » avait écrit par-dessus le travail de Luc). À chaque nouvelle version : une copie de sécurité.
    Pas de textes d'explication (Luc, 05/12) : menu ☰ → « Mode d'emploi » (V13), une bulle explique chaque chose sous la souris.
    Tout est dans atelier/atelier.json (format 3) ; les photos dans atelier/images/. « Mettre ce jeu en ligne » crée le jeu fini
    à son propre lien : jeux/<nom>/ (copie de moteur/index.html, projet.json, manifeste, icônes, ses photos), en un seul envoi.
@@ -63,18 +67,40 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 const nouvelId = pre => pre + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36);
 const trouver = (liste, id) => (liste || []).find(x => x.id === id);
 const tableau = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && x.id) : null;
-const pageVide = nom => ({id: nouvelId('pg'), nom, fond: FONDS[0], elements: [], mises: {tel: {}, pc: {}}});
+const fondNeuf = () => ({couleur: FONDS[0], image: ''});
+const pageVide = nom => ({id: nouvelId('pg'), nom, fonds: {tel: fondNeuf(), pc: fondNeuf()}, elements: [], mises: {tel: {}, pc: {}}});
 
 /* ---------- le fichier de l'atelier ---------- */
 function normImage(x){
   return x.type === 'photo' ? {id: x.id, nom: x.nom || 'Photo', type: 'photo', fichier: x.fichier || 'images/' + x.id + '.jpg', sha: x.sha || null}
                             : {id: x.id, nom: x.nom || 'Dessin', type: 'dessin', base: x.base || 'manoir', reglages: Object.assign({}, REGLAGES_DEPART, x.reglages || {})};
 }
-function normPage(p){
-  const m = p.mises || {};
-  return {id: p.id || nouvelId('pg'), nom: p.nom || 'Tableau', fond: p.fond || FONDS[0], elements: tableau(p.elements) || [],
-          mises: {tel: Object.assign({}, m.tel || {}), pc: Object.assign({}, m.pc || {})}};
+function normFond(x, d){
+  x = x && typeof x === 'object' ? x : {};
+  return {couleur: /^#[0-9a-f]{3,8}$/i.test(x.couleur || '') ? x.couleur : d.couleur, image: typeof x.image === 'string' ? x.image : d.image};
 }
+function normPage(p){
+  const m = p.mises || {}, F = p.fonds || {}, d = {couleur: p.fond || FONDS[0], image: p.fondImage || ''};   // avant la V16 : un seul fond (p.fond, p.fondImage)
+  const q = {id: p.id || nouvelId('pg'), nom: p.nom || 'Tableau', fonds: {tel: normFond(F.tel, d), pc: normFond(F.pc, d)}, elements: tableau(p.elements) || [],
+             mises: {tel: Object.assign({}, m.tel || {}), pc: Object.assign({}, m.pc || {})}};
+  // V16 : une image « en fond, sur tout l'écran » devient le fond de sa version ; l'élément ne reste que là où il était une image ordinaire
+  q.elements = q.elements.filter(e => {
+    if(e.type !== 'image') return true;
+    let plein = false;
+    for(const f of ['tel', 'pc']){
+      const x = q.mises[f][e.id]; if(!x || !x.plein) continue;
+      const y = q.mises[f][e.id] = Object.assign({}, x); delete y.plein;
+      if(e.cote) continue;
+      plein = true; y.cache = true;
+      if(!q.fonds[f].image) q.fonds[f].image = e.image;
+    }
+    if(!plein || ['tel', 'pc'].some(f => !(q.mises[f][e.id] || {}).cache)) return true;
+    delete q.mises.tel[e.id]; delete q.mises.pc[e.id]; return false;
+  });
+  return q;
+}
+const fondDe = (p, f) => { p.fonds = p.fonds || {}; return p.fonds[f] = p.fonds[f] || fondNeuf(); };
+const imagesDuFond = p => ['tel', 'pc'].map(f => (p.fonds || {})[f]).filter(x => x && x.image).map(x => ({type: 'image', image: x.image}));
 function completer(p){
   const o = clone(DEFAUT);
   if(!p || typeof p !== 'object') return o;
@@ -124,7 +150,7 @@ const parOrdre = (p, f) => p.elements.slice().sort((a, b) => zDe(p, f, b) - zDe(
 /* ---------- un jeu, tel que le moteur le montre ---------- */
 function resoudre(j, enLigne){
   const imgs = {};
-  (enLigne ? j.pages : toutes(j)).forEach(p => p.elements.forEach(e => {
+  (enLigne ? j.pages : toutes(j)).forEach(p => imagesDuFond(p).concat(p.elements).forEach(e => {
     if(e.type !== 'image' || e.cote) return;
     const im = trouver(P.images, e.image); if(!im) return;
     imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + '.jpg' : (apercuSrc[im.id] || im.fichier)}
@@ -159,11 +185,13 @@ function montrerEtat(){
 }
 const sansDates = o => JSON.stringify(Object.assign({}, o, {modifie: undefined, enregistre: undefined}));
 const temps = o => o ? (Date.parse(o.modifie || o.enregistre || '') || 0) : -1;
-function garderIci(){ try{ localStorage.setItem(K_BROUILLON, JSON.stringify(P)); return true; }catch(e){ etat('Cet appareil n\'a plus de place pour garder ton travail.', 'err'); return false; } }
+let charge = false;   // vrai quand le travail gardé a été lu : avant, on n'écrit rien nulle part
+function garderIci(){ if(!charge) return false; try{ localStorage.setItem(K_BROUILLON, JSON.stringify(P)); return true; }catch(e){ etat('Cet appareil n\'a plus de place pour garder ton travail.', 'err'); return false; } }
 const lireVu = () => { try{ return localStorage.getItem(K_VU) || ''; }catch(e){ return ''; } };   // le dernier travail envoyé (ou repris) sur le site par cet appareil
 const marquerVu = m => { try{ localStorage.setItem(K_VU, m || ''); }catch(e){} };
 let tApp = 0, dernier = '';
 function changer(direct){
+  if(!charge) return;   // l'atelier n'a pas encore lu ton travail : surtout ne rien écrire par-dessus
   const s = sansDates(P);
   if(s !== dernier){   // un vrai changement : gardé tout de suite sur l'appareil, puis envoyé sur le site
     dernier = s; P.modifie = new Date().toISOString();
@@ -308,11 +336,12 @@ function confirmer(btn, action){   // deux touches pour supprimer
     clearTimeout(arme); arme = 0; btn.textContent = t0; action();
   };
 }
-function pas(el, lire, ecrire, {mini, maxi, saut, unite}){   // −  valeur  +
-  el.classList.add('pas');
-  el.innerHTML = `<button type="button" aria-label="Moins">−</button><output></output><button type="button" aria-label="Plus">+</button>`;
+function pas(el, lire, ecrire, {mini, maxi, saut, unite, fleches}){   // −  valeur  +   (ou, plus petit : valeur ▲▼)
+  el.classList.add('pas'); el.classList.toggle('fleches', !!fleches);
+  el.innerHTML = fleches ? `<output></output><span class="pas-fl"><button type="button" aria-label="Plus">▲</button><button type="button" aria-label="Moins">▼</button></span>`
+                         : `<button type="button" aria-label="Moins">−</button><output></output><button type="button" aria-label="Plus">+</button>`;
   const out = el.querySelector('output'), maj = () => { out.textContent = String(Math.round(lire()*10)/10).replace('.', ',') + (unite || ''); };
-  const [moins, plus] = el.querySelectorAll('button');
+  const moins = el.querySelector('[aria-label=Moins]'), plus = el.querySelector('[aria-label=Plus]');
   moins.onclick = () => { ecrire(Math.max(mini, Math.round((lire() - saut)*10)/10)); maj(); };
   plus.onclick = () => { ecrire(Math.min(maxi, Math.round((lire() + saut)*10)/10)); maj(); };
   maj();
@@ -553,7 +582,6 @@ function menuElement(id, x, y){
     if(e.type === 'texte') h += `<div class="ctx-ligne" role="group" aria-label="L'alignement">${[['left', 'À gauche'], ['center', 'Au centre'], ['right', 'À droite']].map(([v, t]) => `<button type="button" role="menuitemradio" data-a="align:${v}" aria-checked="${(m.align || 'left') === v}">${t}</button>`).join('')}</div>`;
     if(txt) h += ligne('taille', 'Taille du texte', +m.taille || 18);
     if(!plein) h += ligne('l', 'Largeur', +m.l) + ligne('h', 'Hauteur', +m.h);
-    if(e.type === 'image') h += `<button type="button" role="menuitemcheckbox" data-a="plein" aria-checked="${plein}"><i aria-hidden="true">▣</i>En fond, sur tout l'écran</button>`;
     h += `<hr><div class="ctx-ligne"><button type="button" role="menuitem" data-a="devant">Mettre devant</button><button type="button" role="menuitem" data-a="derriere">Mettre derrière</button></div>
       <button type="button" role="menuitem" data-a="reglages"><i aria-hidden="true">⚙</i>Tous ses réglages</button>
       <hr><button type="button" role="menuitem" class="danger" data-a="suppr"><i aria-hidden="true">🗑</i><span>Supprimer</span></button>`;
@@ -566,14 +594,13 @@ function menuElement(id, x, y){
     if(a === 'suppr'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.querySelector('span').textContent = 'Sûr ? Toucher encore'; return; } fermerCtx(); supprimerEl(p, e); return; }
     if(a === 'gras' || a === 'italique'){ basculer(e, a); rendreFiche(); redessinerCtx(dessiner(), a); return; }
     if(a.indexOf('align:') === 0) m.align = a.slice(6);
-    else if(a === 'plein') m.plein = !m.plein;
     else if(a === 'devant' || a === 'derriere') ordre(p, e, a === 'devant');
     else if(/^(taille|l|h)[+-]$/.test(a)){
       const k = a.slice(0, -1), [mini, maxi, saut] = BORNES[k], v = k === 'taille' ? (+m.taille || 18) : +m[k];
       m[k] = Math.min(maxi, Math.max(mini, Math.round((v + (a.slice(-1) === '+' ? saut : -saut))*10)/10));
     }
     changer(true); rendreCalques(); rendreFiche();
-    if(a === 'devant' || a === 'derriere' || a === 'plein') fermerCtx(); else redessinerCtx(dessiner(), a);
+    if(a === 'devant' || a === 'derriere') fermerCtx(); else redessinerCtx(dessiner(), a);
   });
 }
 
@@ -613,24 +640,49 @@ const FAMILLES = {fond: ['Fond'], image: ['Images', 'une image', 'Image'], titre
 let famille = 'fond', ficheOuverte = false, cleCalques = '';
 function sousTitre(p, e){
   const m = mise(p, format, e.id), t = [];
-  if(e.type === 'image' && m.plein) t.push('en fond, sur tout l\'écran');
   if(e.type === 'touche'){ const o = optionsFonction(jeuCourant()).find(x => x[0] === valeurFonction(e)); if(o) t.push(o[1]); }
   if(e.type === 'texte'){ const a = APPARITIONS.find(x => x[0] === e.apparition), d = +e.delai || 0; if(a && a[0] !== 'direct') t.push(a[1].toLowerCase()); if(d) t.push('après ' + d + ' s'); }
   if(m.cache) t.push('pas sur la version ' + NOM_FORMAT[format]);
   return t.join(' · ');
 }
-function rendreFond(p){   // l'onglet Fond : la couleur derrière la page
-  const box = $('pgFonds');
-  box.innerHTML = FONDS.map(c => `<button type="button" data-fond="${c}" aria-pressed="${c === p.fond}" aria-label="Fond ${c}" style="background:${c}"></button>`).join('');
-  box.onclick = ev => {
+let fondSorte = 'tous';
+const sansAccents = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let fondCible = 'deux';   // le fond qu'on choisit va sur : les deux versions (au départ), ou seulement le téléphone, ou seulement l'ordinateur
+function poserFond(p, quoi){
+  for(const f of fondCible === 'deux' ? ['tel', 'pc'] : [format]) Object.assign(fondDe(p, f), quoi);
+  changer(true); rendreFond(p);
+}
+function rendreFond(p){   // l'onglet Fond : une couleur unie, ou une image de la galerie (animée : un dessin ; fixe : une photo) ; un par version
+  const F = fondDe(p, format), im0 = trouver(P.images, F.image), unis = $('fondsUnis');
+  if(fondCible !== 'deux' && fondCible !== format) fondCible = format;   // l'aperçu est passé sur l'autre version
+  seg($('fondFormat'), [['deux', 'Les deux'], ['tel', 'Téléphone'], ['pc', 'Ordinateur']], () => fondCible,
+      v => { fondCible = v; if(v !== 'deux' && v !== format) choisirFormat(v); else rendreFond(p); });
+  unis.innerHTML = FONDS.map(c => `<button type="button" data-fond="${c}" aria-pressed="${!im0 && c === F.couleur}" aria-label="Fond ${c}" style="background:${c}"></button>`).join('');
+  unis.onclick = ev => {
     const b = ev.target.closest('[data-fond]'); if(!b) return;
-    p.fond = b.dataset.fond; box.querySelectorAll('[data-fond]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true);
+    poserFond(p, {couleur: b.dataset.fond, image: ''});
+  };
+  seg($('fondSorte'), [['tous', 'Tous'], ['anime', 'Animés'], ['fixe', 'Fixes']], () => fondSorte, v => { fondSorte = v; rendreGalerieFond(p); });
+  $('fondCherche').oninput = () => rendreGalerieFond(p);
+  rendreGalerieFond(p);
+}
+function rendreGalerieFond(p){
+  const q = sansAccents($('fondCherche').value.trim()), box = $('fondsGalerie'), F = fondDe(p, format);
+  box.classList.toggle('tel', format === 'tel');   // les vignettes ont la forme de l'écran : debout pour le téléphone, couchées pour l'ordinateur
+  const ims = P.images.filter(im => (fondSorte === 'tous' || (fondSorte === 'anime') === (im.type === 'dessin')) && (!q || sansAccents(im.nom).includes(q)));
+  box.innerHTML = ims.length ? ims.map(im => `<button type="button" data-fim="${esc(im.id)}" aria-pressed="${im.id === F.image}" style="background-image:url('${esc(srcImage(im))}')"><span>${esc(im.nom || 'Sans nom')}</span><i>${im.type === 'dessin' ? 'animé' : 'fixe'}</i></button>`).join('')
+                         : '<span class="aide">Rien dans la galerie.</span>';
+  box.onclick = ev => {
+    const b = ev.target.closest('[data-fim]'); if(!b) return;
+    poserFond(p, {image: b.dataset.fim});
   };
 }
 function rendreCalques(){
   const p = pageCourante(); if(!p) return;
   const e0 = elCourant(); if(e0 && genre(e0) !== famille) famille = genre(e0);   // l'onglet suit l'élément choisi
-  $('familles').querySelectorAll('[data-fam]').forEach(b => { const oui = b.dataset.fam === famille; b.setAttribute('aria-selected', String(oui)); b.tabIndex = oui ? 0 : -1; });
+  $('familles').querySelectorAll('[data-fam]').forEach(b => { const oui = b.dataset.fam === famille; b.setAttribute('aria-selected', String(oui)); b.tabIndex = oui ? 0 : -1;
+    if(oui && famVue !== famille){ famVue = famille; const f = $('familles'); if(b.offsetLeft < f.scrollLeft || b.offsetLeft + b.offsetWidth > f.scrollLeft + f.clientWidth) f.scrollLeft = b.offsetLeft - 30; } });
+  requestAnimationFrame(majFleches);
   $('titreFam').textContent = FAMILLES[famille][0];
   const box = $('calques'), fond = famille === 'fond';
   $('pgFonds').hidden = !fond; box.hidden = fond;
@@ -689,7 +741,6 @@ function rendreFiche(){
   let h = '';
   if(e.type === 'image' && P.images.length > 1) h += `<div class="champ"><span class="lib" id="lfImg">Changer d'image</span><div class="vignettes" id="fImage" role="radiogroup" aria-labelledby="lfImg">${P.images.map(im =>
         `<button type="button" role="radio" data-im="${esc(im.id)}" aria-checked="${im.id === e.image}" aria-label="${esc(im.nom)}" style="background-image:url('${esc(srcImage(im))}')"></button>`).join('')}</div></div>`;
-  if(e.type === 'image') h += `<div class="oui-non"><span id="lfPlein">En fond, sur tout l'écran</span><div class="seg" id="fPlein" role="group" aria-labelledby="lfPlein"></div></div>`;
   const forme = `<div class="champ"><span class="lib" id="lfForme">Les lettres</span><div class="seg" id="fForme" role="group" aria-labelledby="lfForme"><button type="button" data-f="gras"><b>Gras</b></button><button type="button" data-f="italique"><em>Italique</em></button></div></div>`;
   if(e.type === 'touche') h += `<label class="champ"><span class="lib">Son nom (écrit sur la touche)</span><input type="text" id="fTexte" autocomplete="off"></label>${forme}
       <div class="champ"><span class="lib" id="lfFct">Sa fonction</span><div id="fFonction" data-lab="lfFct"></div></div>
@@ -712,17 +763,16 @@ function rendreFiche(){
     return;
   }
   if(e.type !== 'image') h += `<div class="champ"><span class="lib">La taille du texte</span><div id="fTaille"></div></div>`;
-  if(!plein) h += `<div class="grille2"><div class="champ"><span class="lib">La largeur</span><div id="fL"></div></div><div class="champ"><span class="lib">La hauteur</span><div id="fH"></div></div></div>`;
+  if(!plein) h += `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="fL"></div><span class="lib-pas">Hauteur</span><div id="fH"></div></div>`;
   h += `<div class="rangee"><button type="button" class="petit" id="fDevant">Mettre devant</button><button type="button" class="petit" id="fDerriere">Mettre derrière</button></div>
       <div class="oui-non"><span id="lfTel">Sur le téléphone</span><div class="seg" id="fTel" role="group" aria-labelledby="lfTel"></div></div>
       <div class="oui-non"><span id="lfPc">Sur l'ordinateur</span><div class="seg" id="fPc" role="group" aria-labelledby="lfPc"></div></div>
-      <div class="rangee"><button type="button" class="petit" id="fCopier">Reprendre sa place de la version ${NOM_FORMAT[AUTRE[format]]}</button><button type="button" class="petit danger" id="fSuppr">Supprimer cet élément</button></div>`;
+      <div class="rangee"><button type="button" class="petit danger" id="fSuppr">Supprimer cet élément</button></div>`;
   f.innerHTML = h;
   const maj = () => { changer(true); rendreCalques(); };
   if(e.type === 'image'){
     const fi = $('fImage');
     if(fi) fi.onclick = ev => { const b = ev.target.closest('[data-im]'); if(!b || b.dataset.im === e.image) return; e.image = b.dataset.im; fi.querySelectorAll('[data-im]').forEach(x => x.setAttribute('aria-checked', String(x === b))); maj(); };
-    seg($('fPlein'), [[true, 'Oui'], [false, 'Non']], () => !!m.plein, v => { m.plein = v; maj(); rendreFiche(); });
   }
   if(e.type !== 'image'){
     $('fTexte').value = e.texte || '';
@@ -740,14 +790,13 @@ function rendreFiche(){
     seg($('fStyle'), [['plein', 'Pleine'], ['contour', 'Contour']], () => e.style === 'contour' ? 'contour' : 'plein', v => { e.style = v; changer(true); });
   }
   if(!plein){
-    pas($('fL'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 3, maxi: 100, saut: 2, unite: ' %'});
-    pas($('fH'), () => +m.h, v => { m.h = v; changer(true); }, {mini: 2, maxi: 100, saut: 1, unite: ' %'});
+    pas($('fL'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 3, maxi: 100, saut: 2, unite: ' %', fleches: true});
+    pas($('fH'), () => +m.h, v => { m.h = v; changer(true); }, {mini: 2, maxi: 100, saut: 1, unite: ' %', fleches: true});
   }
   $('fDevant').onclick = () => { ordre(p, e, true); maj(); };
   $('fDerriere').onclick = () => { ordre(p, e, false); maj(); };
   seg($('fTel'), [[true, 'Montré'], [false, 'Caché']], () => !mise(p, 'tel', e.id).cache, v => { mise(p, 'tel', e.id).cache = !v; maj(); });
   seg($('fPc'), [[true, 'Montré'], [false, 'Caché']], () => !mise(p, 'pc', e.id).cache, v => { mise(p, 'pc', e.id).cache = !v; maj(); });
-  $('fCopier').onclick = () => { const a = mise(p, AUTRE[format], e.id); Object.assign(m, clone(a)); maj(); rendreFiche(); };
   confirmer($('fSuppr'), () => supprimerEl(p, e));
 }
 function ajouter(g, image){
@@ -774,6 +823,22 @@ $('familles').onclick = ev => {
   const e = elCourant(); if(e && genre(e) !== famille){ sel.el = null; appliquer(); }   // on ne garde pas choisi un élément d'un autre onglet
   rendreCalques(); rendreFiche();
 };
+let famVue = '';
+function majFleches(){   // ‹ › seulement s'il y a des onglets cachés de ce côté
+  const f = $('familles'), g = f.scrollLeft > 2, d = f.scrollLeft + f.clientWidth < f.scrollWidth - 2;
+  $('famG').hidden = !g; $('famD').hidden = !d; $('famBoite').classList.toggle('a-gauche', g); $('famBoite').classList.toggle('a-droite', d);
+}
+(function(){
+  const f = $('familles'); let gl = null, sansClicFam = 0;
+  f.addEventListener('scroll', majFleches, {passive: true}); addEventListener('resize', majFleches);
+  $('famG').onclick = () => f.scrollBy({left: -f.clientWidth*.7, behavior: RM ? 'auto' : 'smooth'});
+  $('famD').onclick = () => f.scrollBy({left: f.clientWidth*.7, behavior: RM ? 'auto' : 'smooth'});
+  f.addEventListener('wheel', ev => { if(f.scrollWidth > f.clientWidth && Math.abs(ev.deltaY) > Math.abs(ev.deltaX)){ ev.preventDefault(); f.scrollLeft += ev.deltaY; } }, {passive: false});
+  f.addEventListener('pointerdown', ev => { if(ev.pointerType === 'mouse' && ev.button === 0 && f.scrollWidth > f.clientWidth) gl = {x: ev.clientX, s: f.scrollLeft, bouge: false}; });
+  addEventListener('pointermove', ev => { if(!gl) return; const dx = ev.clientX - gl.x; if(Math.abs(dx) > 5) gl.bouge = true; if(gl.bouge) f.scrollLeft = gl.s - dx; });
+  addEventListener('pointerup', () => { if(gl && gl.bouge) sansClicFam = Date.now(); gl = null; });
+  f.addEventListener('click', ev => { if(Date.now() - sansClicFam < 300){ ev.stopPropagation(); ev.preventDefault(); } }, true);   // on a fait glisser : pas un clic
+})();
 $('familles').onkeydown = ev => {
   if(ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
   const fs = Object.keys(FAMILLES), i = (fs.indexOf(famille) + (ev.key === 'ArrowRight' ? 1 : fs.length - 1)) % fs.length;
@@ -1341,7 +1406,7 @@ async function finaliser(){
   const j = jeuCourant(); if(!j) return;
   if(!(j.nom || '').trim()){ etat('Donne d\'abord un nom au jeu.', 'err'); $('jNom').focus(); return; }
   const photos = [];
-  for(const p of j.pages) for(const e of p.elements){ const im = e.type === 'image' && !e.cote && trouver(P.images, e.image); if(im && im.type === 'photo' && !photos.includes(im)) photos.push(im); }
+  for(const p of j.pages) for(const e of imagesDuFond(p).concat(p.elements)){ const im = e.type === 'image' && !e.cote && trouver(P.images, e.image); if(im && im.type === 'photo' && !photos.includes(im)) photos.push(im); }
   const sansSha = photos.find(im => !im.sha);
   if(sansSha){ etat('La photo « ' + sansSha.nom + ' » n\'est pas sur le site : remets-la dans la galerie.', 'err'); return; }
   enCours = true; etat('Mise en ligne de « ' + j.nom + ' »…');
@@ -1449,10 +1514,13 @@ function choisirMode(v){
   const m = M(); if(m && m.edition){ m.edition(mode === 'modifier'); appliquer(); }
   if(onglet === 'page'){ rendreCalques(); rendreFiche(); }
 }
-seg($('format'), [['tel', 'Téléphone'], ['pc', 'Ordinateur']], () => format, v => {
+function choisirFormat(v){
+  if(v !== 'tel' && v !== 'pc') return;
   format = v; cadrer(); const m = M(); if(m && m.format) m.format(format); appliquer();
+  $('format').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(JSON.stringify(format) === b.dataset.v)));
   if(ONGLETS.includes(onglet)) rendrePanneau();
-});
+}
+seg($('format'), [['tel', 'Téléphone'], ['pc', 'Ordinateur']], () => format, choisirFormat);
 choisirMode('modifier');
 
 /* ---------- au démarrage ---------- */
@@ -1471,7 +1539,11 @@ async function charger(){
   // le plus récent gagne (à égalité : celui de cet appareil) ; ce qu'il remplace est gardé dans « Mes sauvegardes »
   let choisi = ici || travail || site;
   [travail, site].forEach(o => { if(o && temps(o) > temps(choisi)) choisi = o; });
-  P = completer(choisi); dernier = sansDates(P);
+  P = completer(choisi); dernier = sansDates(P); charge = true;
+  try{   // une nouvelle version de l'atelier : une copie de sécurité du travail de cet appareil, au cas où
+    const V = +($('marqueV') ? $('marqueV').textContent.replace(/\D+/g, '') : 0), v0 = +localStorage.getItem('atelier-version') || 0;
+    if(V && v0 !== V){ if(ici && (ici.jeux || []).length) garderSecurite(ici, 'ton travail juste avant la V' + V); localStorage.setItem('atelier-version', String(V)); }
+  }catch(e){}
   const vu = lireVu(), autre = o => !!o && o !== choisi && sansDates(completer(o)) !== dernier;
   [ici, travail, site].forEach(o => { if(o) garderEnLigne(P, completer(o)); });   // un jeu mis en ligne (depuis n'importe quel appareil) reste en ligne
   histo = []; let repris = false;
@@ -1537,7 +1609,12 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#familles [data-fam=titre]', 'Titres', 'Les titres de cette page, chacun dans son dossier.'],
   ['#familles [data-fam=texte]', 'Textes', 'Les textes de cette page, chacun dans son dossier.'],
   ['#familles [data-fam=touche]', 'Touches', 'Les touches de cette page : ce que le joueur touche pour avancer (démarrer, aller à une page…).'],
-  ['#pgFonds [data-fond]', 'Le fond de la page', 'Touche une couleur : on la voit derrière, quand aucune image n\'est en fond.'],
+  ['#pgFonds [data-fond]', 'Une couleur unie', 'Touche une couleur : elle remplit tout le fond de la page.'],
+  ['#fondsGalerie [data-fim]', 'Une image de la galerie', 'Touche-la : elle remplit tout le fond de la page, derrière le reste. « animé » : elle bouge (un dessin) ; « fixe » : une photo. Une couleur unie la remplace.'],
+  ['#fondFormat', 'Pour quelle version', '« Les deux » : le fond que tu choisis va sur le téléphone et sur l\'ordinateur. « Téléphone » ou « Ordinateur » : seulement sur cette version (l\'aperçu passe dessus).'],
+  ['#fondCherche', 'Chercher', 'Écris un mot de son nom : seules les images qui l\'ont restent.'],
+  ['#fondSorte', 'Animés ou fixes', 'Tous, seulement ceux qui bougent (les dessins), ou seulement les fixes (les photos).'],
+  ['#famG, #famD', 'Les autres onglets', 'Il y en a plus que la largeur : touche la flèche, ou fais glisser la ligne.'],
   ['#ajoutFam', 'Ajouter', 'Pose un nouvel élément sur la page, avec son dossier. Un titre, un texte ou une touche s\'écrit tout de suite, dans l\'aperçu.'],
   ['.dos.de-cote', 'Mis de côté', n => { const p = pageCourante(), e = p && trouver(p.elements, n.dataset.el); return '« ' + (e ? libelle(e) : '') + ' » : gardé sur la page au cas où, mais ni dans l\'aperçu ni pour les joueurs. Clic droit (appui long sur le téléphone) : remettre, renommer, supprimer.'; }],
   ['.dos[data-el]', 'Un dossier', n => { const p = pageCourante(), e = p && trouver(p.elements, n.dataset.el); return '« ' + (e ? libelle(e) : '') + ' ». Touche l\'onglet : son dossier s\'ouvre dessous, avec ses réglages ; touche-le encore pour le refermer. Clic droit (appui long sur le téléphone) : renommer, mettre de côté, supprimer…'; }],
@@ -1556,12 +1633,11 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#fStyle', 'Le style', 'Pleine : une touche colorée. Contour : seulement son bord.'],
   ['#fFonction', 'Sa fonction', 'Ce qui se passe quand le joueur la touche : démarrer le jeu, aller à une page, la page suivante, la page d\'avant, l\'accueil.'],
   ['#fTaille', 'La taille du texte', '− et + : des lettres plus petites ou plus grandes.'],
-  ['#fL', 'La largeur', 'En % de la largeur de l\'écran. Dans l\'aperçu, tu peux aussi tirer le rond blanc.'],
-  ['#fH', 'La hauteur', 'En % de la hauteur de l\'écran. Dans l\'aperçu, tu peux aussi tirer le rond blanc.'],
+  ['#fL', 'La largeur', 'En % de la largeur de l\'écran. ▲ : plus large ; ▼ : moins large. Dans l\'aperçu, tu peux aussi tirer le rond blanc.'],
+  ['#fH', 'La hauteur', 'En % de la hauteur de l\'écran. ▲ : plus haut ; ▼ : moins haut. Dans l\'aperçu, tu peux aussi tirer le rond blanc.'],
   ['#fDevant, #fDerriere', 'Devant, derrière', 'Quand deux éléments se chevauchent : lequel passe devant.'],
   ['#fTel', 'Sur le téléphone', 'Montrer ou cacher cet élément sur la version téléphone.'],
   ['#fPc', 'Sur l\'ordinateur', 'Montrer ou cacher cet élément sur la version ordinateur.'],
-  ['#fCopier', 'Reprendre sa place', 'Remet cet élément à la place et à la taille qu\'il a sur l\'autre version.'],
   ['#fSuppr', 'Supprimer', 'Retire cet élément de la page (deux touches, pour être sûr). ↶ le fait revenir.'],
   // à droite : Le jeu
   ['#jNom', 'Le nom du jeu', 'Les joueurs le voient. La 1re fois que tu le mets en ligne, son lien est fait avec ce nom.'],
