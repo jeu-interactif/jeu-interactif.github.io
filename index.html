@@ -142,7 +142,7 @@ h2{font:700 clamp(32px,7vw,42px)/1.05 "Cormorant Garamond",Georgia,serif;margin:
     <div class="liste" id="delay" data-lab="delayLab"></div>
   </details>
   <p class="note" id="note" data-bouge="note">Monte le volume et coupe le mode silencieux. Le personnage est dessiné en direct ; sa voix est enregistrée dans la page (voix de synthèse libre Piper « Siwis »).</p>
-  <p class="ver" data-bouge="version">V7<span id="choix"></span></p>
+  <p class="ver" data-bouge="version">V8<span id="choix"></span></p>
 </div></section>
 
 <section class="screen" id="s-game"><div class="wrap">
@@ -696,7 +696,7 @@ const lacher = e => {
 };
 document.addEventListener('pointerup', lacher); document.addEventListener('pointercancel', lacher);
 document.addEventListener('click', e => { if(enBouge()){ e.preventDefault(); e.stopPropagation(); } }, true);   // en déplaçant, on ne lance rien
-window.Valmont = {version: 7, appliquer, positions, bouger: on => document.body.classList.toggle('bouger', !!on), quandDeplace: null,
+window.Valmont = {version: 8, appliquer, positions, bouger: on => document.body.classList.toggle('bouger', !!on), quandDeplace: null,
                   accueil(){   // l'atelier : revenir à l'accueil, quoi qu'il se passe
                     clearTimeout(callTO); clearTimeout(ringTO); ringStop(); clearInterval(typeT);
                     callOn = false; lineTok++; talking = false; recOn = false;
@@ -709,6 +709,6 @@ else fetch('projet.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null)
 // L'application installable (écran d'accueil, sans la barre du navigateur) : seulement sur le site, pas en fichier local.
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<script src="manoir.js"></script>
+<script src="decors/manoir.js"></script>
 </body>
 </html>

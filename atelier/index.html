@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Atelier — L'Héritage Valmont</title>
+<title>Atelier — jeux interactifs</title>
 <meta name="theme-color" content="#0b1513">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icone-192.png">
@@ -16,7 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V6) : choisir le décor, la mise en page de l'accueil, les personnages et leurs voix, puis enregistrer sur le site.
+/* L'atelier de Luc (V8) : l'outil qui prépare les jeux interactifs. Des bibliothèques (décors, personnages, présentations, voix)
+   et des jeux qui les assemblent ; « Mettre ce jeu en ligne » crée le jeu à sa propre adresse (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
    Pensé d'abord pour le téléphone (aperçu en haut, réglages en dessous) ; sur ordinateur, l'aperçu à gauche. Jamais de liste native. */
 :root{color-scheme:dark;--bg:#0b1513;--bg2:#12201d;--bg3:#182a26;--ink:#ece4d6;--soft:#a9b3ad;--line:#24372f;--acc:#7cc4b0;--warn:#e8b15a;--no:#e5786d}
@@ -34,6 +35,7 @@ a{color:var(--acc)}
 .marque{margin-right:auto;line-height:1.15}
 .marque b{font:700 23px "Cormorant Garamond",Georgia,serif;letter-spacing:.01em}
 .marque b small{font:500 11px Inter,system-ui,sans-serif;color:var(--soft);margin-left:6px;vertical-align:middle}
+@media (max-width:430px){.marque .large{display:none}}
 #etat{display:block;font-size:12.5px;color:var(--soft)}
 #etat.sale{color:var(--warn)}
 #etat.ok{color:var(--acc)}
@@ -54,6 +56,7 @@ a{color:var(--acc)}
 .onglets{grid-area:onglets;display:flex;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg);scrollbar-width:none}
 .onglets button{flex:1 0 auto;min-height:46px;border:0;background:none;color:var(--soft);border-bottom:2px solid transparent;padding:0 12px;font-weight:500}
 .onglets button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.onglets .sep{flex:none;width:1px;background:var(--line);margin:10px 2px}
 .panneau{grid-area:panneau;overflow-y:auto;padding:16px 16px max(32px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 .panneau > section{max-width:560px}
 
@@ -142,40 +145,54 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
 .bandeau{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2b2412;border:1px solid #6a5420;color:#f3dfae;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px}
 .bandeau span{flex:1 1 200px}
 .bandeau.installer{background:#12302a;border-color:#2f6b5e;color:var(--ink)}
+.fiche{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+.cartes.petites{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.carte-jeu{border-radius:12px;border:2px solid var(--line);background:var(--bg2);padding:12px;text-align:left;min-height:86px;display:flex;flex-direction:column;gap:4px}
+.carte-jeu[aria-pressed="true"]{border-color:var(--acc)}
+.carte-jeu b{font-size:15px}
+.carte-jeu small{color:var(--soft);font-size:12.5px}
+.carte-jeu small.en-ligne{color:var(--acc)}
+.carte-jeu.nouveau{border-style:dashed;color:var(--soft);align-items:center;justify-content:center;text-align:center}
+.carte-jeu.nouveau b{color:var(--acc);font-size:24px;font-weight:400}
+.lien{display:block;word-break:break-all;font-weight:600;margin:4px 0}
+#pleinBtn{font-size:17px;padding:0 10px}
+:fullscreen #pleinBtn,:-webkit-full-screen #pleinBtn{background:var(--bg3)}
 @media (prefers-reduced-motion:reduce){.liste-fl{transition:none}}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <header class="tete">
-    <div class="marque"><b>Atelier <small>Valmont · V7</small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span>V8</small></b><span id="etat" role="status">Chargement…</span></div>
+    <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
     <button class="petit" id="cleBtn">Clé</button>
     <button class="principal" id="enregistrer">Enregistrer</button>
   </header>
 
-  <section class="apercu" aria-label="Aperçu de l'accueil du jeu">
+  <section class="apercu" aria-label="Aperçu du jeu">
     <div class="boite" id="boite">
       <div class="conseil" id="conseil" hidden>Fais glisser les éléments</div>
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de l'accueil du jeu" src="../?atelier"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu du jeu" src="../moteur/?atelier"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="Taille de l'aperçu"></div>
       <button class="petit" id="accueilBtn" title="Revenir à l'accueil du jeu dans l'aperçu">Accueil</button>
       <button class="petit" id="agrandir" aria-pressed="false">Agrandir</button>
-      <a class="petit" href="../" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none;color:var(--ink)" title="Ouvrir le vrai jeu dans un nouvel onglet">Le jeu ↗</a>
     </div>
   </section>
 
-  <nav class="onglets" role="tablist" aria-label="Ce que tu règles">
-    <button role="tab" id="o-decor" aria-controls="p-decor" aria-selected="true">Décor</button>
-    <button role="tab" id="o-page" aria-controls="p-page" aria-selected="false">Mise en page</button>
+  <nav class="onglets" role="tablist" aria-label="Ce que tu prépares">
+    <button role="tab" id="o-jeux" aria-controls="p-jeux" aria-selected="true">Jeux</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button role="tab" id="o-decors" aria-controls="p-decors" aria-selected="false">Décors</button>
     <button role="tab" id="o-persos" aria-controls="p-persos" aria-selected="false">Personnages</button>
+    <button role="tab" id="o-pres" aria-controls="p-pres" aria-selected="false">Présentations</button>
     <button role="tab" id="o-voix" aria-controls="p-voix" aria-selected="false">Voix</button>
   </nav>
 
   <main class="panneau" id="panneau">
     <div class="bandeau installer" id="installer" hidden>
-      <span id="installerTxt">Mets l'atelier sur ton écran d'accueil, comme une application.</span>
+      <span id="installerTxt">Installe l'atelier comme une application : sa fenêtre aura une barre noire, sans le bleu de Windows.</span>
       <button class="principal" id="installerBtn">Installer</button>
       <button class="petit" id="installerPlusTard">Plus tard</button>
     </div>
@@ -185,41 +202,67 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
       <button class="petit" id="jeterBrouillon">Revenir à la version du site</button>
     </div>
 
-    <section id="p-decor" role="tabpanel" aria-labelledby="o-decor">
-      <h2>Le décor</h2>
-      <p class="aide">L'image de l'accueil. D'autres décors viendront s'ajouter ici au fur et à mesure.</p>
-      <div class="cartes" id="decors"></div>
-      <label class="champ" id="ideesBloc" hidden><span class="lib">Décris le décor que tu imagines : Claude le fabriquera, puis il apparaîtra dans la liste.</span>
-        <textarea id="idees" placeholder="Par exemple : le salon du manoir à la bougie, une forêt sous l'orage, la grille du parc sous la neige…"></textarea></label>
-      <h2>Ses réglages</h2>
-      <div id="reglagesDecor"></div>
+    <section id="p-jeux" role="tabpanel" aria-labelledby="o-jeux">
+      <h2>Tes jeux en préparation</h2>
+      <p class="aide">Pour chaque jeu, ses choix à lui, pris dans la bibliothèque de l'atelier (les onglets Décors, Personnages, Présentations, Voix). Quand il est prêt, « Mettre ce jeu en ligne » crée le jeu fini, à son propre lien.</p>
+      <div class="cartes" id="jeux"></div>
+      <div class="fiche" id="jeuFiche">
+        <label class="champ"><span class="lib">Le nom du jeu</span><input type="text" id="jNom" autocomplete="off"></label>
+        <label class="champ"><span class="lib">Le titre sur l'accueil</span><input type="text" id="jTitre" autocomplete="off"></label>
+        <label class="champ"><span class="lib">Le texte d'accueil</span><textarea id="jTexte"></textarea></label>
+        <label class="champ"><span class="lib">Le bouton pour commencer</span><input type="text" id="jBouton" autocomplete="off"></label>
+        <div class="champ"><span class="lib" id="libJDecor">Son décor</span><div class="cartes petites" id="jDecor" role="group" aria-labelledby="libJDecor"></div></div>
+        <div class="champ"><span class="lib" id="libJPres">Sa présentation</span><div class="seg" id="jPres" role="group" aria-labelledby="libJPres"></div></div>
+        <div class="champ"><span class="lib" id="libJPersos">Ses personnages</span><div class="seg" id="jPersos" role="group" aria-labelledby="libJPersos"></div></div>
+        <h2>Le mettre en ligne</h2>
+        <div id="jEnLigne" class="aide"></div>
+        <button class="gros" id="finaliser">Mettre ce jeu en ligne</button>
+        <div class="rangee"><button class="petit danger" id="jSuppr">Retirer ce jeu de l'atelier</button></div>
+      </div>
     </section>
 
-    <section id="p-page" role="tabpanel" aria-labelledby="o-page" hidden>
-      <h2>La disposition</h2>
-      <div class="seg" id="disposition" role="group" aria-label="Disposition de l'accueil"></div>
-      <h2>Déplacer les éléments</h2>
-      <p class="aide">Active, puis fais glisser le titre, le texte, les boutons… directement dans l'aperçu.</p>
-      <button class="gros" id="bouger" aria-pressed="false">✥ Déplacer les éléments</button>
-      <div class="rangee"><button class="petit" id="replacer">Tout remettre en place</button></div>
-      <h2>Les textes</h2>
-      <label class="champ"><span class="lib">Le titre</span><input type="text" id="tTitre" autocomplete="off"></label>
-      <label class="champ"><span class="lib">Le texte d'accueil</span><textarea id="tTexte"></textarea></label>
-      <label class="champ"><span class="lib">Le bouton pour commencer</span><input type="text" id="tBouton" autocomplete="off"></label>
-      <h2>Ce qui est montré</h2>
-      <div id="montrer"></div>
+    <section id="p-decors" role="tabpanel" aria-labelledby="o-decors" hidden>
+      <h2>Tous les décors</h2>
+      <p class="aide">La bibliothèque de l'atelier : les fonds pour tous les jeux. Chaque jeu choisit le sien (onglet Jeux). Pour l'instant un seul dessin, le manoir, en autant de versions que tu veux : la nuit, sous la brume…</p>
+      <div class="cartes" id="decors"></div>
+      <div class="fiche" id="decorFiche">
+        <label class="champ"><span class="lib">Le nom de ce décor</span><input type="text" id="dNom" autocomplete="off"></label>
+        <p class="aide" id="dBase"></p>
+        <div id="reglagesDecor"></div>
+        <p class="aide" id="dUtilise"></p>
+        <div class="rangee"><button class="petit danger" id="dSuppr">Supprimer ce décor</button></div>
+      </div>
+      <h2>Un tout nouveau dessin</h2>
+      <p class="aide">Un autre lieu (la forêt sous l'orage, le salon à la bougie, une gare sous la neige…) : décris-le ici, Claude le dessinera et il s'ajoutera à tes décors.</p>
+      <textarea id="idees" placeholder="Décris le lieu, l'heure, l'ambiance, ce qui bouge…"></textarea>
     </section>
 
     <section id="p-persos" role="tabpanel" aria-labelledby="o-persos" hidden>
-      <h2>Les personnages</h2>
-      <p class="aide">Crée tes personnages et donne-leur une voix. Plus tard, ils pourront se parler entre eux dans les scènes du jeu.</p>
+      <h2>Tous les personnages</h2>
+      <p class="aide">La bibliothèque de l'atelier : ta troupe pour tous les jeux. Chaque jeu choisit les siens (onglet Jeux). Plus tard, ils pourront se parler entre eux dans les scènes.</p>
       <div id="persos"></div>
       <button class="gros" id="ajouterPerso">＋ Ajouter un personnage</button>
     </section>
 
+    <section id="p-pres" role="tabpanel" aria-labelledby="o-pres" hidden>
+      <h2>Toutes les présentations</h2>
+      <p class="aide">La bibliothèque de l'atelier : les façons de présenter l'accueil d'un jeu (où sont l'image, le titre, le bouton…). Chaque jeu choisit la sienne (onglet Jeux).</p>
+      <div class="seg" id="presListe"></div>
+      <div class="fiche" id="presFiche">
+        <label class="champ"><span class="lib">Le nom de cette présentation</span><input type="text" id="prNom" autocomplete="off"></label>
+        <div class="champ"><span class="lib" id="libDispo">La disposition</span><div class="seg" id="disposition" role="group" aria-labelledby="libDispo"></div></div>
+        <div class="champ"><span class="lib">Déplacer les éléments</span>
+          <button class="gros" id="bouger" aria-pressed="false">✥ Déplacer les éléments</button>
+          <div class="rangee"><button class="petit" id="replacer">Tout remettre en place</button></div></div>
+        <div class="champ"><span class="lib">Ce qui est montré</span><div id="montrer"></div></div>
+        <p class="aide" id="prUtilise"></p>
+        <div class="rangee"><button class="petit danger" id="prSuppr">Supprimer cette présentation</button></div>
+      </div>
+    </section>
+
     <section id="p-voix" role="tabpanel" aria-labelledby="o-voix" hidden>
-      <h2>Les voix</h2>
-      <p class="aide">Écoute-les, garde celles qui te plaisent (★), puis donne-les à tes personnages dans l'onglet Personnages.</p>
+      <h2>Toutes les voix</h2>
+      <p class="aide">La bibliothèque de l'atelier : écoute-les, garde celles qui te plaisent (★), puis donne-les à tes personnages.</p>
       <div id="listeVoix"></div>
     </section>
   </main>
@@ -228,10 +271,10 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
 <div class="voile" id="cleVoile" hidden>
   <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="cleTitre">
     <h2 id="cleTitre">Ta clé GitHub</h2>
-    <p class="aide" id="cleIntro">Pour enregistrer tes choix sur ton site, GitHub demande une clé que toi seul crées. Elle reste sur cet appareil : à faire une fois sur le téléphone, une fois sur l'ordinateur.</p>
+    <p class="aide">Pour enregistrer et mettre tes jeux en ligne sur ton site, GitHub demande une clé que toi seul crées. Elle reste sur cet appareil : à faire une fois sur le téléphone, une fois sur l'ordinateur.</p>
     <ol>
       <li>Ouvre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page de création de clé de GitHub</a> (connecté à ton compte LucMareel).</li>
-      <li><b>Token name</b> : « Atelier Valmont ». <b>Expiration</b> : 1 an (ou ce que tu veux).</li>
+      <li><b>Token name</b> : « Atelier ». <b>Expiration</b> : 1 an (ou ce que tu veux).</li>
       <li><b>Resource owner</b> : choisis <b>jeu-interactif</b>.</li>
       <li><b>Repository access</b> : « Only select repositories », puis <b>jeu-interactif.github.io</b>.</li>
       <li><b>Permissions</b> : ajoute <b>Contents</b> et mets-le sur <b>Read and write</b>.</li>

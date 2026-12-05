@@ -1,4 +1,4 @@
-/* Le manoir Valmont à la tombée du jour (vers 18 h), sur l'accueil du jeu — demandé par Luc le 05/12/2026.
+/* Décor « le manoir » (bibliothèque de l'atelier, decors/). Le manoir à la tombée du jour (vers 18 h), sur l'accueil du jeu — demandé par Luc le 05/12/2026.
    Dessiné en direct dans le <canvas id="manoir"> : ciel de fin de journée, nuages qui dérivent, pénombre qui s'installe puis se lève
    (un cycle de 2 min 30, sans jamais aller jusqu'à la nuit), fenêtres qui s'allument une à une, fumée de cheminée, brume,
    arbres qui bougent au vent, hiboux qui traversent le ciel, et un hibou perché sur la tour qui s'envole de temps en temps.
@@ -7,7 +7,7 @@
    En « fond » (image plein écran), le cadre suit la forme de l'écran : sur un téléphone en hauteur, le ciel monte au-dessus du manoir. */
 (function(){
   'use strict';
-  const cv = document.getElementById('manoir');
+  const cv = document.getElementById('manoir') || document.querySelector('canvas[data-decor="manoir"]');   // le jeu Valmont, ou un jeu fait avec l'atelier
   if(!cv || !cv.getContext) return;
   const cx = cv.getContext('2d');
   const W = 640, H = 440, SOL = 362, CYCLE = 150, TOUR = {x: 470, y: 98};

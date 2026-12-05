@@ -1,0 +1,71 @@
+{
+  "format": 2,
+  "enregistre": null,
+  "jeux": [
+    {
+      "id": "j-valmont",
+      "nom": "L'Héritage Valmont",
+      "titre": "L'Héritage Valmont",
+      "texte": "Une maison fermée depuis vingt ans, une clé ancienne, et quelqu'un qui en sait plus que toi.",
+      "bouton": "Commencer le jeu",
+      "decor": "manoir-crepuscule",
+      "presentation": "classique",
+      "personnages": [
+        "inconnu"
+      ],
+      "adresse": null,
+      "enLigne": null
+    }
+  ],
+  "decors": [
+    {
+      "id": "manoir-crepuscule",
+      "nom": "Le manoir au crépuscule",
+      "base": "manoir",
+      "reglages": {
+        "heure": "18h",
+        "penombre": "va-et-vient",
+        "nuages": "quelques",
+        "brume": "legere",
+        "hiboux": "quelques",
+        "perche": true
+      }
+    }
+  ],
+  "personnages": [
+    {
+      "id": "inconnu",
+      "nom": "L'inconnu",
+      "affiche": "Numéro masqué",
+      "role": "Il appelle le joueur en vidéo, parle à voix basse et donne le premier indice. On ne sait pas qui il est.",
+      "voix": "siwis",
+      "couleur": "#7cc4b0"
+    }
+  ],
+  "presentations": [
+    {
+      "id": "classique",
+      "nom": "Image en haut",
+      "disposition": "carte",
+      "montrer": {
+        "texte": true,
+        "personnages": false
+      },
+      "positions": {}
+    },
+    {
+      "id": "plein-ecran",
+      "nom": "Image en plein écran",
+      "disposition": "fond",
+      "montrer": {
+        "texte": true,
+        "personnages": true
+      },
+      "positions": {}
+    }
+  ],
+  "voix": {
+    "retenues": []
+  },
+  "idees": ""
+}
