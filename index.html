@@ -117,30 +117,7 @@ h2{font:700 clamp(32px,7vw,42px)/1.05 "Cormorant Garamond",Georgia,serif;margin:
 </defs></svg>
 
 <section class="screen on" id="s-start"><div class="wrap">
-  <svg class="scene" viewBox="0 0 320 220" role="img" aria-label="Un manoir dans la nuit, une seule fenêtre allumée">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16403a"/><stop offset="1" stop-color="#0a1614"/></linearGradient>
-      <radialGradient id="mg"><stop offset="0" stop-color="#ebe5d2" stop-opacity=".35"/><stop offset="1" stop-color="#ebe5d2" stop-opacity="0"/></radialGradient>
-      <radialGradient id="wg"><stop offset="0" stop-color="#f4b86a" stop-opacity=".8"/><stop offset="1" stop-color="#f4b86a" stop-opacity="0"/></radialGradient>
-    </defs>
-    <rect width="320" height="220" fill="url(#sky)"/>
-    <g fill="#ebe5d2" opacity=".75"><circle cx="34" cy="26" r=".9"/><circle cx="78" cy="44" r=".7"/><circle cx="120" cy="18" r="1"/><circle cx="168" cy="36" r=".7"/><circle cx="206" cy="14" r=".9"/><circle cx="298" cy="92" r=".7"/><circle cx="14" cy="70" r=".8"/><circle cx="300" cy="20" r=".8"/></g>
-    <circle cx="254" cy="46" r="44" fill="url(#mg)"/>
-    <circle cx="254" cy="46" r="16" fill="#ebe5d2"/>
-    <path d="M0 172 Q70 142 140 160 T320 148 V220 H0z" fill="#0f2925"/>
-    <g fill="#050c0b">
-      <rect x="52" y="132" width="44" height="64"/><polygon points="46,134 74,110 102,134"/>
-      <rect x="92" y="112" width="138" height="84"/><polygon points="86,114 161,72 236,114"/>
-      <rect x="120" y="78" width="10" height="26"/><rect x="190" y="84" width="9" height="22"/>
-      <rect x="226" y="94" width="36" height="102"/><polygon points="220,96 244,56 268,96"/>
-      <path d="M6 200 C0 172 12 150 21 138 C30 151 42 174 36 200z"/><path d="M284 200 C278 170 291 150 299 136 C309 151 320 176 312 200z"/>
-    </g>
-    <g fill="#10221f"><rect x="62" y="146" width="9" height="14"/><rect x="80" y="146" width="9" height="14"/><rect x="104" y="128" width="10" height="16"/><rect x="128" y="128" width="10" height="16"/><rect x="184" y="128" width="10" height="16"/><rect x="208" y="128" width="10" height="16"/><rect x="104" y="160" width="10" height="16"/><rect x="208" y="160" width="10" height="16"/><rect x="238" y="152" width="12" height="18"/></g>
-    <circle class="flick" cx="244" cy="122" r="28" fill="url(#wg)"/>
-    <rect x="238" y="113" width="12" height="18" fill="#f4bd73"/><path d="M244 113V131M238 122H250" stroke="#5a3a18" stroke-width="1.2"/>
-    <rect x="154" y="168" width="14" height="28" fill="#020605"/>
-    <path d="M0 196 H320 V220 H0z" fill="#030807"/><path d="M150 220 L156 196 H166 L172 220z" fill="#0d1d1a"/>
-  </svg>
+  <canvas class="scene" id="manoir" role="img" aria-label="Le manoir Valmont à la tombée du jour ; des hiboux passent dans le ciel"></canvas>
   <h1>L'Héritage Valmont</h1>
   <p class="lead">Une maison fermée depuis vingt ans, une clé ancienne, et quelqu'un qui en sait plus que toi. Démo de l'appel mystère.</p>
   <button class="big" id="go">Commencer le jeu</button>
@@ -154,7 +131,7 @@ h2{font:700 clamp(32px,7vw,42px)/1.05 "Cormorant Garamond",Georgia,serif;margin:
     <div class="liste" id="delay" data-lab="delayLab"></div>
   </details>
   <p class="note">Monte le volume et coupe le mode silencieux. Le personnage est dessiné en direct ; sa voix est enregistrée dans la page (voix de synthèse libre Piper « Siwis »).</p>
-  <p class="ver">V4</p>
+  <p class="ver">V5</p>
 </div></section>
 
 <section class="screen" id="s-game"><div class="wrap">
@@ -654,5 +631,6 @@ if(SS){ loadVoices(); if(SS.addEventListener) SS.addEventListener('voiceschanged
 // L'application installable (écran d'accueil, sans la barre du navigateur) : seulement sur le site, pas en fichier local.
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
+<script src="manoir.js"></script>
 </body>
 </html>
