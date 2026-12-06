@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V25 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V26 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -59,7 +59,8 @@ const ENIGMES_DEPART = [   // V20, Luc (06/12/2026) : les énigmes de départ de
   {id: 'q-ordre', nom: 'Remettre les images dans l\'ordre', principe: 'Plusieurs images qui racontent une histoire, comme une BD : le joueur doit les remettre dans le bon ordre pour résoudre l\'énigme.'},
   {id: 'q-temoignages', nom: 'Remettre les témoignages dans l\'ordre', principe: 'Les témoignages des gens qui étaient là, en petites séquences vidéo ou audio : le joueur les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.'},
   {id: 'q-empreinte', nom: 'Reconnaître une empreinte', principe: 'Reconnaître la forme laissée par un objet : une empreinte de pied dans la terre, la marque d\'un objet qui s\'est cassé, ou une voiture qui a peut-être percuté quelque chose et qu\'on reconnaît à sa couleur.'},
-  {id: 'q-ment', nom: 'Savoir qui ment', principe: 'Plusieurs témoignages : le joueur les confronte aux indices. L’un d’eux ne tient pas, les indices montrent que ce qu’il dit est faux : ce témoin ment, on comprend qu’il est responsable, et l’enquête se dirige vers lui.'}
+  {id: 'q-ment', nom: 'Savoir qui ment', principe: 'Plusieurs témoignages : le joueur les confronte aux indices. L’un d’eux ne tient pas, les indices montrent que ce qu’il dit est faux : ce témoin ment, on comprend qu’il est responsable, et l’enquête se dirige vers lui.'},
+  {id: 'q-plan', nom: 'Le plan et les trajets', principe: 'À partir des témoignages des personnes présentes, on dessine le plan du lieu et le trajet de chacun, avec les moments où ils se sont croisés : on retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.'}
 ];
 function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ensuite elles sont à Luc : changées ou supprimées, elles ne reviennent pas
   if(!Array.isArray(o.graines)) o.graines = [];
