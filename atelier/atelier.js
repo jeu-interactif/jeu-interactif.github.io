@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V31 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V32 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -227,6 +227,8 @@ function normPage(p){
              mises: {tel: Object.assign({}, m.tel || {}), pc: Object.assign({}, m.pc || {})}};
   const tr = p.transition;   // V29 : comment on quitte la page
   if(tr && typeof tr === 'object' && tr.type !== 'aucune' && TRANSITIONS.some(x => x[0] === tr.type)) q.transition = {type: tr.type, duree: Math.max(.5, Math.min(5, +tr.duree || 1.5))};
+  if(p.type === 'enigme'){ q.type = 'enigme'; q.enigme = window.Enigmes ? Enigmes.normaliser(p.enigme) : p.enigme; }   // V32 : une page énigme, ou de paramétrage
+  else if(p.type === 'parametrage'){ q.type = 'parametrage'; q.parametrage = window.Enigmes ? Enigmes.normParam(p.parametrage) : p.parametrage; }
   // V16 : une image « en fond, sur tout l'écran » devient le fond de sa version ; l'élément ne reste que là où il était une image ordinaire
   q.elements = q.elements.filter(e => {
     if(e.type !== 'image') return true;
@@ -246,9 +248,10 @@ function normPage(p){
 let fondSel = '';   // le fond ouvert dans l'onglet Fond
 const fondCourant = p => { if(!Array.isArray(p.fonds) || !p.fonds.length) p.fonds = [fondNouveau()]; return trouver(p.fonds, fondSel) || p.fonds[0]; };
 const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x && x.image).map(x => ({type: 'image', image: x.image}));
+const imagesEnigme = p => p.type === 'enigme' && window.Enigmes ? Enigmes.images(p.enigme).map(id => ({type: 'image', image: id})) : [];   // V32 : la photo, le plan, les personnages
 function imagesPosees(j){   // V31 : les images posées sur les pages d'un jeu (fonds compris ; pages et éléments mis de côté aussi)
   const s = new Set();
-  (j.pages || []).concat(j.cote || []).forEach(p => imagesDuFond(p).concat(p.elements || []).forEach(e => { if(e.type === 'image' && e.image) s.add(e.image); }));
+  (j.pages || []).concat(j.cote || []).forEach(p => imagesDuFond(p).concat(p.elements || [], imagesEnigme(p)).forEach(e => { if(e.type === 'image' && e.image) s.add(e.image); }));
   return s;
 }
 function lierImages(o){   // V31 : une image posée sur une page entre toute seule dans la sélection de son jeu (j.images)
@@ -311,7 +314,7 @@ const parOrdre = (p, f) => p.elements.slice().sort((a, b) => zDe(p, f, b) - zDe(
 /* ---------- un jeu, tel que le moteur le montre ---------- */
 function resoudre(j, enLigne){
   const imgs = {};
-  (enLigne ? j.pages : toutes(j)).forEach(p => imagesDuFond(p).concat(p.elements).forEach(e => {
+  (enLigne ? j.pages : toutes(j)).forEach(p => imagesDuFond(p).concat(p.elements, imagesEnigme(p)).forEach(e => {
     if(e.type !== 'image' || e.cote) return;
     const im = trouver(P.images, e.image); if(!im) return;
     imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + '.jpg' : (apercuSrc[im.id] || im.fichier)}
@@ -444,6 +447,15 @@ function brancher(){
   };
   m.quandMenu = (id, x, y) => { const r = jeu.getBoundingClientRect(), k = r.width/(jeu.offsetWidth || 1); menuElement(id, r.left + x*k, r.top + y*k); };
   m.quandStyle = (id, quoi) => { const p = pageCourante(), e = p && trouver(p.elements, id); if(e){ basculer(e, quoi); rendreFiche(); } };
+  m.quandBloc = id => {   // V32 : un bloc de l'énigme touché dans l'aperçu : son dossier s'ouvre à droite
+    const p = pageCourante(); if(!p || !p.type || onglet !== 'page') return;
+    if(p.type === 'enigme'){ if(qOuvert === 'plan' && id !== 'plan') finSolution(); if(qOuvert !== id) qPhoto = ''; qOuvert = id; famille = 'enigme'; } else famille = 'param';
+    rendreCalques(); const r = $('pgEnigme').querySelector('.q-ligne.ouvert'); if(r) r.scrollIntoView({block: 'nearest', behavior: RM ? 'auto' : 'smooth'});
+  };
+  m.quandSolution = s => {   // V32 : la vraie position de chacun, placée sur le plan de l'aperçu
+    const p = qPagePlan(); if(!p) return; p.enigme.solution = s; changer(false);
+    const n = QE().manque(QE().normaliser(p.enigme)), e = $('qSolEtat'); if(e){ e.textContent = n ? 'Il manque ' + n + ' place' + (n > 1 ? 's' : '') + ' dans la solution.' : 'La solution est complète ✓'; e.classList.toggle('ok', !n); }
+  };
   try{ brancherAideApercu(jeu.contentWindow); }catch(er){}
   try{ const w = jeu.contentWindow; w.addEventListener('pointerdown', fermerCtx, true); w.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ fermerCtx(); if(mode === 'essayer') choisirMode('modifier'); } else if(!(m.ecrit && m.ecrit()) && !champ(ev.target)) toucheAnnuler(ev); }); }catch(er){}
   appliquer();
@@ -578,14 +590,17 @@ function rendreBienvenue(){
 function rendreCote(){
   const j = jeuCourant(); $('app').classList.toggle('sans-jeu', !j); if(!j) return;
   $('jeuNom').textContent = j.nom || 'Sans nom'; $('jeuNom').setAttribute('aria-pressed', String(onglet === 'jeu'));
-  const bouton = p => `<button type="button" data-p="${esc(p.id)}" aria-pressed="${onglet === 'page' && p.id === sel.page}">${esc(p.nom || 'Sans nom')}</button>`;
+  const bouton = p => `<button type="button" data-p="${esc(p.id)}" aria-pressed="${onglet === 'page' && p.id === sel.page}">${p.type === 'enigme' ? '<i class="ic" aria-hidden="true">🗝</i>' : p.type === 'parametrage' ? '<i class="ic" aria-hidden="true">⚙</i>' : ''}${esc(p.nom || 'Sans nom')}</button>`;
   $('pages').innerHTML = j.pages.map(bouton).join('');
   $('pagesCote').innerHTML = (j.cote || []).map(bouton).join('');
   $('coteTitre').hidden = $('pagesCote').hidden = !(j.cote || []).length;
   const c = $('cote'), b = c.querySelector('[data-p][aria-pressed="true"]');   // sur le téléphone, la page ouverte reste visible dans la bande
   if(b && c.scrollWidth > c.clientWidth + 2){ const r = b.getBoundingClientRect(), rc = c.getBoundingClientRect(); if(r.left < rc.left) c.scrollLeft += r.left - rc.left - 10; else if(r.right > rc.right) c.scrollLeft += r.right - rc.right + 10; }
 }
-function ouvrirPage(id){ sel.page = id; sel.el = null; if(onglet !== 'page') choisirOnglet('page'); else { rendreCote(); rendrePanneau(); appliquer(); } }
+function ouvrirPage(id){
+  const j = jeuCourant(), av = j && trouver(toutes(j), sel.page), ap = j && trouver(toutes(j), id), ty = x => x ? x.type || '' : '';
+  if(ap && ty(ap) !== ty(av)) famille = ap.type === 'enigme' ? 'enigme' : ap.type === 'parametrage' ? 'param' : 'fond';   // V32 : une énigme s'ouvre sur sa structure
+  sel.page = id; sel.el = null; if(onglet !== 'page') choisirOnglet('page'); else { rendreCote(); rendrePanneau(); appliquer(); } }
 // toucher : ouvrir la page ; clic droit : son menu ; appui long : la saisir pour la glisser plus haut ou plus bas (sans bouger : son menu)
 let tirage = null, bloquerClic = 0;
 $('cote').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if(!b || Date.now() - bloquerClic < 500) return; ouvrirPage(b.dataset.p); });
@@ -811,12 +826,7 @@ function renommerJeu(){   // le nom s'écrit à la place du bouton, comme pour u
   inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); finir(true); } else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); finir(false); } };
   inp.onblur = () => finir(true);
 }
-$('ajouterPage').onclick = () => {
-  const j = jeuCourant(); if(!j) return;
-  let n = j.pages.length; while(j.pages.some(p => p.nom === 'Tableau ' + n)) n++;
-  const p = pageVide('Tableau ' + n); j.pages.push(p); sel.page = p.id; sel.el = null;
-  changer(true); rendreCote(); choisirOnglet('page');
-};
+$('ajouterPage').onclick = () => { const r = $('ajouterPage').getBoundingClientRect(); menuAjouter(r.left, r.bottom + 4); };   // V32 : un tableau, une énigme, ou la page de paramétrage
 
 /* ---------- Mise en page ---------- */
 function libelle(e){
@@ -841,7 +851,7 @@ const DEPARTS = [['aucune', 'Aucune : il reste'], ['fondu', 'En fondu'], ['arrie
 const DUREE0 = {fondu: 1.2, gauche: 1.6, bas: 1.1};   // comme le moteur, quand rien n'est réglé
 const sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
 let chrOuvert = '';   // la ligne ouverte dans la Chronologie (l'id du fond ou de l'élément)
-const FAMILLES = {fond: ['Fond'], image: ['Images', 'une image', 'Image'], titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], touche: ['Touches', 'une touche', 'Touche'], chrono: ['Chronologie de la page'], transition: ['Transition entre les pages']};
+const FAMILLES = {fond: ['Fond'], image: ['Images', 'une image', 'Image'], titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], touche: ['Touches', 'une touche', 'Touche'], chrono: ['Chronologie de la page'], transition: ['Transition entre les pages'], enigme: ['L\'énigme'], param: ['Paramétrage']};
 let famille = 'fond', ficheOuverte = false, cleCalques = '';
 function sousTitre(p, e){
   const m = mise(p, format, e.id), t = [];
@@ -886,17 +896,25 @@ function rendreGalerieFond(p){
 function rendreCalques(){
   const p = pageCourante(); if(!p) return;
   const e0 = elCourant(); if(e0 && famille !== 'chrono' && genre(e0) !== famille) famille = genre(e0);   // l'onglet suit l'élément choisi (pas la Chronologie : elle les a tous)
+  const typ = p.type === 'enigme' ? 'enigme' : p.type === 'parametrage' ? 'param' : '';   // V32 : une énigme, la page de paramétrage : le fond, elle, la transition
+  const permis = typ ? ['fond', typ, 'transition'] : ['fond', 'image', 'titre', 'texte', 'touche', 'chrono', 'transition'];
+  if(!permis.includes(famille)) famille = typ || 'fond';
+  if(famille !== 'enigme') finSolution();
+  $('familles').querySelectorAll('[data-fam]').forEach(b => { b.hidden = !permis.includes(b.dataset.fam); });
   $('familles').querySelectorAll('[data-fam]').forEach(b => { const oui = b.dataset.fam === famille; b.setAttribute('aria-selected', String(oui)); b.tabIndex = oui ? 0 : -1;
     if(oui && famVue !== famille){ famVue = famille; const f = $('familles'), rf = f.getBoundingClientRect(), rb = b.getBoundingClientRect();   // la touche choisie se voit en entier (hors du fondu des bords)
       if(rb.left < rf.left + 26) f.scrollLeft -= rf.left + 26 - rb.left; else if(rb.right > rf.right - 26) f.scrollLeft += rb.right - rf.right + 26; } });
   requestAnimationFrame(majFleches);
   $('titreFam').textContent = FAMILLES[famille][0];
   const box = $('calques'), fond = famille === 'fond', chrono = famille === 'chrono', trans = famille === 'transition';
-  $('pgFonds').hidden = !fond; box.hidden = fond || chrono || trans; $('pgChrono').hidden = !chrono; $('pgTrans').hidden = !trans;
+  const qq = famille === 'enigme', pa = famille === 'param';
+  $('pgFonds').hidden = !fond; box.hidden = fond || chrono || trans || qq || pa; $('pgChrono').hidden = !chrono; $('pgTrans').hidden = !trans; $('pgEnigme').hidden = !qq; $('pgParam').hidden = !pa;
   if(!fond){ const mv = M(); if(mv && mv.voirFond) mv.voirFond(null); }   // hors de l'onglet Fond : l'aperçu montre tous les fonds
   if(fond){ rendreFond(p); cleCalques = ''; return; }
   if(chrono){ rendreChrono(p); cleCalques = ''; return; }
   if(trans){ rendreTrans(p); cleCalques = ''; return; }
+  if(qq){ rendreQ(p); cleCalques = ''; return; }
+  if(pa){ rendreParam(p); cleCalques = ''; return; }
   const [nom, un, mot] = FAMILLES[famille];
   const els = p.elements.filter(e => genre(e) === famille);   // numérotés dans l'ordre où on les a posés : « Image 1 » reste « Image 1 »
   const ouvert = ficheOuverte && e0 && genre(e0) === famille ? e0.id : '';
@@ -1175,6 +1193,187 @@ function ajouter(g, image){
   sel.el = e.id; ficheOuverte = true; changer(true);
   return e;
 }
+/* ---------- V32 : une page énigme (Luc : « quand on clique sur l'élément, on a la proposition de la structure de base de l'énigme, dans laquelle
+   on va insérer des photos, des images, le texte, les éléments. Ce sera une première proposition. On pourra remplir ou modifier ») ----------
+   À droite, l'onglet « L'énigme » : ses blocs dans l'ordre (le titre, la photo, le texte, les règles, les heures, le plan, les témoignages, le carnet,
+   la réponse, les indices) ; toucher un bloc ouvre son dossier dessous : montré ou caché, sa place sur l'ordinateur, plus haut / plus bas, ses textes,
+   ses photos, ses personnages. La page fait l'énigme dans l'aperçu (moteur/enigmes.js) ; toucher un bloc de l'aperçu ouvre son dossier ici. */
+const QE = () => window.Enigmes;
+let qOuvert = '', qSol = false, qPhoto = '', qPage = '';   // le bloc ouvert ; placer la solution sur le plan ; la galerie ouverte (photo, plan, perso:<id>) ; la page énigme montrée
+function finSolution(){ if(!qSol) return; qSol = false; const m = M(); if(m && m.solution) m.solution(false); }
+const qPagePlan = () => { const p = pageCourante(); return p && p.type === 'enigme' ? p : null; };
+function qRefaire(p){ p.enigme = QE().normaliser(p.enigme); changer(); rendreQ(p); }
+function qPoser(X, k, v){ const ch = k.split('.'); let o = X; for(let i = 0; i < ch.length - 1; i++){ o = o[/^\d+$/.test(ch[i]) ? +ch[i] : ch[i]]; if(!o) return; } o[/^\d+$/.test(ch[ch.length - 1]) ? +ch[ch.length - 1] : ch[ch.length - 1]] = v; }
+const qChamp = (lib, k, v, long) => `<label class="champ"><span class="lib">${esc(lib)}</span>${long ? `<textarea data-k="${k}">${esc(v)}</textarea>` : `<input type="text" data-k="${k}" autocomplete="off" value="${esc(v)}">`}</label>`;
+const qListe = (L, k, a, long, mini) => L.map((v, i) => `<div class="q-item">${long ? `<textarea data-k="${k}.${i}" aria-label="${i + 1}">${esc(v)}</textarea>` : `<input type="text" data-k="${k}.${i}" autocomplete="off" aria-label="${i + 1}" value="${esc(v)}">`}${L.length > (mini || 0) ? `<button type="button" data-a="${a}-:${i}" aria-label="Retirer">×</button>` : ''}</div>`).join('');
+const qPuce = (a, oui, t, style) => `<button type="button" data-a="${a}" aria-pressed="${!!oui}"${style ? ` style="${style}"` : ''}>${t}</button>`;
+const qNomImage = id => { const im = trouver(P.images, id); return im ? im.nom : ''; };
+function qGalerie(pour, choisi){ return qPhoto === pour ? `<div class="fonds-galerie q-galerie" data-pour="${esc(pour)}">${grilleImages('tous', choisi, false, jeuCourant())}</div>` : ''; }
+function dossierQ(p, X, b){
+  const E = QE(), i = X.blocs.indexOf(b);
+  let h = `<div class="q-haut"><div class="seg">${qPuce('montre', !b.cache, 'Montré')}${qPuce('cache', b.cache, 'Caché')}</div>`
+    + (format === 'pc' ? `<div class="seg" aria-label="Sur l'ordinateur">${qPuce('pc:large', b.pc === 'large', 'Toute la largeur')}${qPuce('pc:gauche', b.pc === 'gauche', 'À gauche')}${qPuce('pc:droite', b.pc === 'droite', 'À droite')}</div>` : '')
+    + `<span class="q-fl"><button type="button" data-a="haut" aria-label="Plus haut"${i <= 0 ? ' disabled' : ''}>↑</button><button type="button" data-a="bas" aria-label="Plus bas"${i >= X.blocs.length - 1 ? ' disabled' : ''}>↓</button></span></div>`;
+  const plan = X.modele === 'plan';
+  if(b.id === 'titre') h += qChamp('Le titre', 'titre', X.titre) + `<div class="champ"><span class="lib">Les étiquettes</span>${qListe(X.etiquettes, 'etiquettes', 'etiq')}<button type="button" class="petit" data-a="etiq+">＋ Une étiquette</button></div>`;
+  else if(b.id === 'photo') h += `<p class="q-etat">${X.photo ? esc(qNomImage(X.photo)) : 'Pas de photo'}</p><div class="rangee"><button type="button" class="petit" data-a="photo">${X.photo ? 'Changer la photo' : 'Choisir une photo'}</button>${X.photo ? '<button type="button" class="petit" data-a="sansphoto">Sans photo</button>' : ''}</div>` + qGalerie('photo', X.photo);
+  else if(b.id === 'texte') h += qChamp('Le texte', 'texte', X.texte, true);
+  else if(b.id === 'regles') h += qChamp('Le titre', 'regles.titre', X.regles.titre) + qChamp('Les règles', 'regles.texte', X.regles.texte, true);
+  else if(b.id === 'heures') h += `<div class="champ"><span class="lib">Les heures (${X.heures.length})</span>${qListe(X.heures, 'heures', 'heure', false, 2)}${X.heures.length < E.MAXI_H ? '<button type="button" class="petit" data-a="heure+">＋ Une heure</button>' : ''}</div>`;
+  else if(b.id === 'plan'){
+    const n = E.manque(X), photo = X.plan.fond !== 'dessin';
+    h += `<div class="champ"><span class="lib">Le plan</span><div class="seg">${qPuce('fond:dessin', !photo, 'Le dessin')}${qPuce('fond:photo', photo, 'Une photo')}</div></div>`
+      + (photo ? `<p class="q-etat">${esc(qNomImage(X.plan.fond))}</p><div class="rangee"><button type="button" class="petit" data-a="planphoto">Changer la photo</button></div>` + qGalerie('plan', X.plan.fond) : '')
+      + `<div class="champ"><span class="lib">Le vase est intact jusqu'à</span><div class="q-chips">${X.heures.slice(0, -1).map((t, k) => qPuce('intact:' + k, X.objet.intact === k, esc(t))).join('')}</div></div>`
+      + `<div class="champ"><span class="lib">La solution : la vraie place de chacun, heure par heure</span><p class="q-etat${n ? '' : ' ok'}" id="qSolEtat">${n ? 'Il manque ' + n + ' place' + (n > 1 ? 's' : '') + ' dans la solution.' : 'La solution est complète ✓'}</p>`
+      + `<button type="button" class="petit${qSol ? ' actif' : ''}" id="qSol" data-a="sol" aria-pressed="${qSol}">${qSol ? '✓ Fini de placer' : '✥ Placer la solution sur le plan'}</button></div>`;
+  }
+  else if(b.id === 'temoignages'){
+    h += qChamp('Le titre', 'temoignages.titre', X.temoignages.titre) + `<span class="lib">Les personnages (${X.personnages.length})</span>`;
+    X.personnages.forEach((pe, k) => {
+      h += `<div class="q-perso" data-perso="${esc(pe.id)}">${qChamp('Son nom', 'personnages.' + k + '.nom', pe.nom)}
+        <div class="q-coul" aria-label="Sa couleur">${E.COULEURS.map(c => qPuce('coul:' + k + ':' + c, pe.couleur === c, '', 'background:' + c)).join('')}</div>
+        <div class="rangee"><span class="q-etat">${pe.photo ? esc(qNomImage(pe.photo)) : 'Pas de photo'}</span><button type="button" class="petit" data-a="pphoto:${k}">${pe.photo ? 'Changer sa photo' : 'Sa photo'}</button>${pe.photo ? `<button type="button" class="petit" data-a="psans:${k}">Sans photo</button>` : ''}</div>${qGalerie('perso:' + pe.id, pe.photo)}
+        ${qChamp('Son témoignage', 'personnages.' + k + '.dit', pe.dit, true)}
+        <div class="rangee"><button type="button" class="petit" data-a="perso^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-a="persov:${k}"${k < X.personnages.length - 1 ? '' : ' disabled'}>↓</button>${X.personnages.length > 2 ? `<button type="button" class="petit danger" data-a="perso-:${k}">Retirer ce personnage</button>` : ''}</div></div>`;
+    });
+    if(X.personnages.length < E.MAXI_P) h += '<button type="button" class="petit" data-a="perso+">＋ Un personnage</button>';
+  }
+  else if(b.id === 'carnet') h += qChamp('Le titre', 'carnet.titre', X.carnet.titre);
+  else if(b.id === 'reponse' && plan){
+    const pret = X.reponse.qui && X.reponse.quand >= 0;
+    h += qChamp('La question', 'reponse.question', X.reponse.question) + qChamp('Sous la question', 'reponse.aide', X.reponse.aide)
+      + `<div class="champ"><span class="lib">Le coupable</span><div class="q-chips">${X.personnages.map(pe => qPuce('qui:' + pe.id, X.reponse.qui === pe.id, `<span class="pt" style="background:${pe.couleur}"></span>${esc(pe.nom)}`)).join('')}</div></div>`
+      + `<div class="champ"><span class="lib">À quelle heure</span><div class="q-chips">${X.heures.map((t, k) => qPuce('quand:' + k, X.reponse.quand === k, esc(t))).join('')}</div></div>`
+      + (pret ? '' : '<p class="q-etat">Choisis le coupable et l\'heure : sinon, personne ne peut trouver.</p>')
+      + qChamp('Quand c\'est trouvé : le titre', 'reponse.gagneTitre', X.reponse.gagneTitre) + qChamp('L\'explication', 'reponse.gagneTexte', X.reponse.gagneTexte, true)
+      + qChamp('Le bon coupable, à une autre heure', 'reponse.fauxHeure', X.reponse.fauxHeure) + qChamp('La bonne heure, un autre coupable', 'reponse.fauxQui', X.reponse.fauxQui) + qChamp('Sinon', 'reponse.faux', X.reponse.faux);
+  }
+  else if(b.id === 'reponse'){
+    h += qChamp('La question', 'reponse.question', X.reponse.question)
+      + `<div class="champ"><span class="lib">Les bonnes réponses (sans compter les accents ni les majuscules)</span>${qListe(X.reponse.acceptes, 'reponse.acceptes', 'acc')}<button type="button" class="petit" data-a="acc+">＋ Une bonne réponse</button></div>`
+      + `<p class="q-etat" id="qSansRep"${X.reponse.acceptes.some(s => s.trim()) ? ' hidden' : ''}>Aucune bonne réponse : personne ne peut trouver.</p>`
+      + qChamp('Quand c\'est trouvé : le titre', 'reponse.gagneTitre', X.reponse.gagneTitre) + qChamp('L\'explication', 'reponse.gagneTexte', X.reponse.gagneTexte, true) + qChamp('Une mauvaise réponse', 'reponse.faux', X.reponse.faux);
+  }
+  else if(b.id === 'indices') h += `<div class="champ"><span class="lib">Les indices, un à la fois</span>${qListe(X.indices, 'indices', 'indice', true)}<button type="button" class="petit" data-a="indice+">＋ Un indice</button></div>`;
+  return h;
+}
+function rendreQ(p){
+  const box = $('pgEnigme'), E = QE(); if(!box || !E) return;
+  if(qPage !== p.id){ qPage = p.id; qOuvert = ''; qSol = false; qPhoto = ''; }
+  const X = p.enigme = E.normaliser(p.enigme), q = trouver(P.enigmes, X.source), num = q ? P.enigmes.indexOf(q) + 1 : 0;
+  if(!X.blocs.some(b => b.id === qOuvert)) qOuvert = '';
+  const haut = $('panneau').scrollTop;
+  box.innerHTML = (q ? `<p class="aide">D'après l'énigme ${num} de la galerie : « ${esc(q.nom || 'Sans nom')} »</p>` : '')
+    + `<div class="q-blocs">${X.blocs.map((b, k) => `<div class="q-ligne${b.cache ? ' cache' : ''}${b.id === qOuvert ? ' ouvert' : ''}" data-b="${b.id}">`
+      + `<button type="button" class="q-btn" aria-expanded="${b.id === qOuvert}"><span class="q-num">${k + 1}</span><span class="q-nom">${esc(E.NOMS[b.id])}</span>${b.cache ? '<small>caché</small>' : ''}</button>`
+      + (b.id === qOuvert ? `<div class="dossier q-dos">${dossierQ(p, X, b)}</div>` : '') + '</div>').join('')}</div>`
+    + '<div class="rangee"><button type="button" class="petit" id="qDepart">↩ Repartir de la proposition de départ</button></div>';
+  $('panneau').scrollTop = haut;
+  confirmer($('qDepart'), () => { finSolution(); const y = p.enigme; p.enigme = E.modele(E.typeDe(q || {modele: y.modele}), q || null); if(!q) p.enigme.source = y.source;
+    if(p.enigme.plan && p.enigme.plan.fond !== 'dessin' && !trouver(P.images, p.enigme.plan.fond)) p.enigme.plan.fond = 'dessin'; changer(true); rendreQ(p); });
+}
+function brancherQ(){
+  const box = $('pgEnigme');
+  box.addEventListener('input', e => {
+    const k = e.target.dataset && e.target.dataset.k, p = qPagePlan(); if(!k || !p) return;
+    qPoser(p.enigme, k, e.target.value); changer();
+    const sr = $('qSansRep'); if(sr && k.startsWith('reponse.acceptes')) sr.hidden = p.enigme.reponse.acceptes.some(s => s.trim());
+  });
+  box.addEventListener('click', e => {
+    const p = qPagePlan(); if(!p) return;
+    const X = p.enigme, E = QE();
+    const ligne = e.target.closest('.q-btn');
+    if(ligne){ const id = ligne.parentNode.dataset.b; if(qOuvert === 'plan' && id !== 'plan') finSolution(); qOuvert = qOuvert === id ? '' : id; qPhoto = ''; rendreQ(p);
+      const m = M(); if(m && m.choisirBloc) m.choisirBloc(qOuvert); return; }
+    const t = e.target.closest('[data-fim]'), g = t && t.closest('.q-galerie');
+    if(g){ const pour = g.dataset.pour, id = t.dataset.fim;
+      if(pour === 'photo') X.photo = id; else if(pour === 'plan') X.plan.fond = id;
+      else { const pe = X.personnages.find(x => 'perso:' + x.id === pour); if(pe) pe.photo = id; }
+      qPhoto = ''; qRefaire(p); return; }
+    const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
+    const a = b.dataset.a, [act, x, y] = a.split(':'), bl = X.blocs.find(z => z.id === qOuvert), k = +x;
+    if(act === 'montre' || act === 'cache'){ if(bl) bl.cache = act === 'cache'; }
+    else if(act === 'pc'){ if(bl) bl.pc = x; }
+    else if(act === 'haut' || act === 'bas'){ const i = X.blocs.indexOf(bl), j = i + (act === 'haut' ? -1 : 1); if(bl && j >= 0 && j < X.blocs.length){ X.blocs.splice(i, 1); X.blocs.splice(j, 0, bl); } }
+    else if(act === 'etiq+') X.etiquettes.push('');
+    else if(act === 'etiq-') X.etiquettes.splice(k, 1);
+    else if(act === 'heure+'){ const d = X.heures[X.heures.length - 1] || '', m = /(\d{1,2})\s*h\s*(\d{2})?/.exec(d); let v = d;
+      if(m){ const t0 = (+m[1])*60 + (+m[2] || 0) + 15; v = Math.floor(t0/60) % 24 + ' h ' + String(t0 % 60).padStart(2, '0'); }
+      X.heures.push(v); X.solution.push({}); }
+    else if(act === 'heure-'){ X.heures.splice(k, 1); X.solution.splice(k, 1); if(X.reponse.quand === k) X.reponse.quand = -1; else if(X.reponse.quand > k) X.reponse.quand--; }
+    else if(act === 'fond'){ if(x === 'dessin'){ X.plan.fond = 'dessin'; qPhoto = ''; } else { if(X.plan.fond === 'dessin') X.plan.fond = trouver(P.images, 'i-plan-manoir') ? 'i-plan-manoir' : 'dessin'; qPhoto = 'plan'; if(X.plan.fond === 'dessin'){ rendreQ(p); return; } } }
+    else if(act === 'planphoto'){ qPhoto = qPhoto === 'plan' ? '' : 'plan'; rendreQ(p); return; }
+    else if(act === 'photo'){ qPhoto = qPhoto === 'photo' ? '' : 'photo'; rendreQ(p); return; }
+    else if(act === 'sansphoto') X.photo = '';
+    else if(act === 'intact') X.objet.intact = k;
+    else if(act === 'sol'){ qSol = !qSol; const m = M(); if(m && m.solution) m.solution(qSol); rendreQ(p); return; }
+    else if(act === 'perso+'){ const pris = new Set(X.personnages.map(z => z.couleur)); X.personnages.push({id: nouvelId('pe'), nom: 'Personnage ' + (X.personnages.length + 1), couleur: E.COULEURS.find(c => !pris.has(c)) || E.COULEURS[0], photo: '', dit: ''}); }
+    else if(act === 'perso-'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.textContent = 'Sûr ? Toucher encore'; setTimeout(() => { if(b.isConnected){ delete b.dataset.arme; b.textContent = 'Retirer ce personnage'; } }, 4000); return; } X.personnages.splice(k, 1); }
+    else if(act === 'perso^' || act === 'persov'){ const j = k + (act === 'perso^' ? -1 : 1); const [z] = X.personnages.splice(k, 1); X.personnages.splice(j, 0, z); }
+    else if(act === 'coul'){ X.personnages[k].couleur = y; }
+    else if(act === 'pphoto'){ const id = 'perso:' + X.personnages[k].id; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
+    else if(act === 'psans') X.personnages[k].photo = '';
+    else if(act === 'qui') X.reponse.qui = x;
+    else if(act === 'quand') X.reponse.quand = k;
+    else if(act === 'acc+') X.reponse.acceptes.push('');
+    else if(act === 'acc-') X.reponse.acceptes.splice(k, 1);
+    else if(act === 'indice+') X.indices.push('');
+    else if(act === 'indice-') X.indices.splice(k, 1);
+    else return;
+    qRefaire(p);
+    if(/\+$/.test(act)){ const f = [...box.querySelectorAll('.q-ligne.ouvert [data-k]')]; const z = act === 'perso+' ? ([...box.querySelectorAll('.q-perso')].pop() || box).querySelector('[data-k]') : f.reverse().find(n => n.closest('.q-item')); if(z){ z.focus(); if(z.select) z.select(); } }
+  });
+}
+/* ---------- V32 : la page de paramétrage (Luc : « on va pouvoir demander le nombre de joueurs, les prénoms des joueurs, s'ils ont un téléphone […]
+   2 personnes jouent sur le téléphone 1 ») : les joueurs la remplissent en début de partie ---------- */
+function rendreParam(p){
+  const box = $('pgParam'), E = QE(); if(!box || !E) return;
+  const X = p.parametrage = E.normParam(p.parametrage);
+  box.innerHTML = `<label class="champ"><span class="lib">Le titre</span><input type="text" data-pk="titre" autocomplete="off" value="${esc(X.titre)}"></label>
+    <label class="champ"><span class="lib">Le texte</span><textarea data-pk="texte">${esc(X.texte)}</textarea></label>
+    <div class="oui-non"><span>Au moins</span><div id="pMini"></div></div><div class="oui-non"><span>Au plus</span><div id="pMaxi"></div></div>
+    <div class="oui-non"><span id="lpTel">Demander sur quel téléphone joue chacun</span><div class="seg" id="pTel" role="group" aria-labelledby="lpTel"></div></div>
+    <label class="champ"><span class="lib">La touche pour commencer</span><input type="text" data-pk="bouton" autocomplete="off" value="${esc(X.bouton)}"></label>`;
+  const unite = v => v > 1 ? ' joueurs' : ' joueur';
+  pas($('pMini'), () => X.mini, v => { X.mini = v; if(X.maxi < v) X.maxi = v; changer(); rendreParam(p); }, {mini: 1, maxi: 12, saut: 1, unite: unite(X.mini)});
+  pas($('pMaxi'), () => X.maxi, v => { X.maxi = Math.max(v, X.mini); changer(); rendreParam(p); }, {mini: 1, maxi: 12, saut: 1, unite: unite(X.maxi)});
+  seg($('pTel'), [[true, 'Oui'], [false, 'Non']], () => X.telephones, v => { X.telephones = v; changer(); });
+  box.querySelectorAll('[data-pk]').forEach(f => { f.oninput = () => { X[f.dataset.pk] = f.value; changer(); }; });
+}
+/* ---------- V32 : « ＋ Ajouter » (Luc : « quand on clique ajouter, on aura le choix entre tableau, page de paramétrage, énigme ») ---------- */
+function ajouterPageDe(type, q){
+  const j = jeuCourant(); if(!j) return;
+  let p;
+  if(type === 'enigme'){
+    const E = QE(); p = pageVide(q && q.nom ? q.nom : 'Énigme'); p.type = 'enigme'; p.enigme = E.modele(E.typeDe(q), q || null);
+    if(p.enigme.plan && p.enigme.plan.fond !== 'dessin' && !trouver(P.images, p.enigme.plan.fond)) p.enigme.plan.fond = 'dessin';
+    if(q && !j.enigmes.includes(q.id)) j.enigmes.push(q.id);
+    famille = 'enigme'; qPage = '';
+  } else if(type === 'param'){ p = pageVide('Paramétrage'); p.type = 'parametrage'; p.parametrage = QE().normParam({}); famille = 'param'; }
+  else { let n = j.pages.filter(x => !x.type).length; while(j.pages.some(x => x.nom === 'Tableau ' + n)) n++; p = pageVide('Tableau ' + n); if(famille === 'enigme' || famille === 'param') famille = 'fond'; }
+  j.pages.push(p); sel.page = p.id; sel.el = null;
+  changer(true); rendreCote(); choisirOnglet('page');
+  return p;
+}
+function menuAjouter(x, y){
+  const h = `<p class="ctx-titre">Ajouter</p>
+    <button type="button" role="menuitem" data-a="tableau"><i aria-hidden="true">▦</i>Un tableau</button>
+    <button type="button" role="menuitem" data-a="enigme"><i aria-hidden="true">🗝</i>Une énigme</button>
+    <button type="button" role="menuitem" data-a="param"><i aria-hidden="true">⚙</i>Une page de paramétrage</button>`;
+  const act = a => {
+    if(a === 'enigme'){   // la liste des énigmes de la galerie (refaite à sa taille)
+      ouvrirCtx(`<p class="ctx-titre">Quelle énigme ?</p>` + P.enigmes.map((q, i) => `<button type="button" role="menuitem" data-a="q:${esc(q.id)}"><i aria-hidden="true">${i + 1}</i>${esc(q.nom || 'Sans nom')}${QE().typeDe(q) === 'plan' ? ' <small class="ctx-plus">· avec son plan</small>' : ''}</button>`).join('')
+        + `<hr><button type="button" role="menuitem" data-a="q:"><i aria-hidden="true">＋</i>Une énigme vierge</button>`, x, y, act);
+      return;
+    }
+    fermerCtx();
+    if(a.indexOf('q:') === 0) ajouterPageDe('enigme', trouver(P.enigmes, a.slice(2)) || null);
+    else ajouterPageDe(a);
+  };
+  ouvrirCtx(h, x, y, act);
+}
+brancherQ();
 $('familles').onclick = ev => {
   const b = ev.target.closest('[data-fam]'); if(!b || b.dataset.fam === famille) return;
   famille = b.dataset.fam;
@@ -1391,7 +1590,7 @@ const anime = im => im.type !== 'photo';   // V30 : un dessin, une vidéo : ça 
 const srcImage = im => im.type === 'photo' ? (apercuSrc[im.id] || im.fichier) : im.type === 'video' ? (apercuSrc[im.id + '#a'] || im.affiche) : vignetteDessin(im);
 const vign = im => im.type === 'dessin' ? vignetteDessin(im) : (apercuSrc[im.id + '#v'] || im.vignette || srcImage(im));   // V31 : la petite vignette (la liste, « Choisir », le dossier) ; en grand : srcImage
 const usages = im => {
-  const r = [], a = p => imagesDuFond(p).concat(p.elements).some(e => e.type === 'image' && e.image === im.id);   // V30 : un fond aussi
+  const r = [], a = p => imagesDuFond(p).concat(p.elements, imagesEnigme(p)).some(e => e.type === 'image' && e.image === im.id);   // V30 : un fond aussi
   P.jeux.forEach(j => toutes(j).forEach(p => { if(a(p)) r.push(j.nom + ' › ' + p.nom); }));
   P.tableaux.forEach(t => { if(a(t.page)) r.push('Galerie des tableaux › ' + t.nom); });
   return r;
@@ -1858,10 +2057,16 @@ $('ajouterPerso').onclick = () => {
 };
 
 /* ---------- Galerie des énigmes ---------- */
+let qGal = '';   // V32 : l'énigme ouverte dans la liste de la galerie
 function rendreEnigmes(){
-  const box = $('enigmes'); box.innerHTML = '';
-  P.enigmes.forEach(q => {
-    const c = document.createElement('div'); c.className = 'enigme';
+  const box = $('enigmes'), J = jeuCourant(); box.innerHTML = '';
+  P.enigmes.forEach((q, i) => {
+    const l = document.createElement('div'); l.className = 'q-gal' + (q.id === qGal ? ' ouvert' : ''); l.dataset.q = q.id;
+    l.innerHTML = `<button type="button" class="q-gal-btn" aria-expanded="${q.id === qGal}"><span class="q-num">${i + 1}</span><span class="q-nom">${esc(q.nom || 'Sans nom')}</span>${QE() && QE().typeDe(q) === 'plan' ? '<i class="badge">avec son plan</i>' : ''}</button>`;
+    box.appendChild(l);
+    l.querySelector('.q-gal-btn').onclick = () => { qGal = qGal === q.id ? '' : q.id; rendreEnigmes(); };
+    if(q.id !== qGal) return;
+    const c = document.createElement('div'); c.className = 'enigme'; l.appendChild(c);
     const dans = P.jeux.filter(j => j.enigmes.includes(q.id)).map(j => j.nom);
     c.innerHTML = `<label class="champ"><span class="lib">Son nom</span><input type="text" class="nom" autocomplete="off"></label>
       <label class="champ"><span class="lib">Son principe (comment elle se joue)</span><textarea class="principe"></textarea></label>
@@ -1869,10 +2074,11 @@ function rendreEnigmes(){
       <label class="champ"><span class="lib">La réponse</span><input type="text" class="reponse" autocomplete="off"></label>
       <label class="champ"><span class="lib">Un indice, si le joueur bloque</span><textarea class="indice"></textarea></label>
       <p class="aide">${dans.length ? 'Dans : ' + esc(dans.join(', ')) : 'Dans aucun jeu pour l\'instant.'}</p>
+      ${J ? `<button type="button" class="gros faire">＋ En faire une page de « ${esc(J.nom || 'Sans nom')} »</button>` : ''}
       <div class="rangee"><button type="button" class="petit danger suppr">Supprimer cette énigme</button></div>`;
-    box.appendChild(c);
-    ['nom', 'principe', 'question', 'reponse', 'indice'].forEach(k => { const x = c.querySelector('.' + k); x.value = q[k] || ''; x.oninput = () => { q[k] = x.value; changer(false); }; });
-    confirmer(c.querySelector('.suppr'), () => { P.enigmes.splice(P.enigmes.indexOf(q), 1); P.jeux.forEach(j => { j.enigmes = j.enigmes.filter(x => x !== q.id); }); rendreEnigmes(); changer(false); });
+    ['nom', 'principe', 'question', 'reponse', 'indice'].forEach(k => { const x = c.querySelector('.' + k); x.value = q[k] || ''; x.oninput = () => { q[k] = x.value; if(k === 'nom') l.querySelector('.q-nom').textContent = x.value || 'Sans nom'; changer(false); }; });
+    if(J) c.querySelector('.faire').onclick = () => ajouterPageDe('enigme', q);   // V32 : elle devient une page du jeu, avec sa structure de départ
+    confirmer(c.querySelector('.suppr'), () => { P.enigmes.splice(P.enigmes.indexOf(q), 1); P.jeux.forEach(j => { j.enigmes = j.enigmes.filter(x => x !== q.id); }); qGal = ''; rendreEnigmes(); changer(false); });
   });
   if(!P.enigmes.length) box.innerHTML = '<p class="aide">Aucune énigme pour l\'instant.</p>';
 }
@@ -1924,7 +2130,7 @@ function reprendreTableau(t){   // une copie du tableau archivé, à la fin du j
 }
 $('ajouterEnigme').onclick = () => {
   const q = {id: nouvelId('q'), nom: 'Énigme ' + (P.enigmes.length + 1), principe: '', question: '', reponse: '', indice: ''};
-  P.enigmes.push(q); rendreEnigmes(); changer(false);
+  P.enigmes.push(q); qGal = q.id; rendreEnigmes(); changer(false);
   const champs = $('enigmes').querySelectorAll('.nom'), dernier = champs[champs.length - 1];
   if(dernier){ dernier.focus(); dernier.select(); dernier.scrollIntoView({block: 'center', behavior: RM ? 'auto' : 'smooth'}); }
 };
@@ -2159,7 +2365,7 @@ async function finaliser(){
   const j = jeuCourant(); if(!j) return;
   if(!(j.nom || '').trim()){ etat('Donne d\'abord un nom au jeu.', 'err'); $('jNomTxt').focus(); return; }
   const photos = [];
-  for(const p of j.pages) for(const e of imagesDuFond(p).concat(p.elements)){ const im = e.type === 'image' && !e.cote && trouver(P.images, e.image); if(im && im.type !== 'dessin' && !photos.includes(im)) photos.push(im); }
+  for(const p of j.pages) for(const e of imagesDuFond(p).concat(p.elements, imagesEnigme(p))){ const im = e.type === 'image' && !e.cote && trouver(P.images, e.image); if(im && im.type !== 'dessin' && !photos.includes(im)) photos.push(im); }
   const sansSha = photos.find(im => !im.sha || (im.type === 'video' && !im.shaAffiche));
   if(sansSha){ etat('La photo « ' + sansSha.nom + ' » n\'est pas sur le site : remets-la dans la galerie.', 'err'); return; }
   enCours = true; etat('Mise en ligne de « ' + j.nom + ' »…');
@@ -2263,6 +2469,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 
 /* ---------- l'aperçu : la version, et modifier ou essayer ---------- */
 function choisirMode(v){
+  finSolution();
   mode = v; if(v !== 'modifier') sel.el = null;
   seg($('mode'), [['modifier', '✥ Modifier'], ['essayer', '▶ Essayer']], () => mode, choisirMode);
   $('app').classList.toggle('essai', mode === 'essayer');   // V19 : le jeu en grand, comme un joueur (ni les pages, ni les réglages)
@@ -2357,7 +2564,13 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#pages [data-p]', 'Une page du jeu', 'Touche-la : tu travailles dessus, à droite et dans l\'aperçu. Clic droit (appui long sur le téléphone) : son nom, plus tôt ou plus tard, mettre de côté, archiver, supprimer. Appui long puis glisse : changer l\'ordre. Le jeu s\'ouvre sur la 1re page.'],
   ['#pagesCote [data-p]', 'Une page mise de côté', 'Elle reste dans le jeu, au cas où : tu peux la modifier, mais les joueurs ne la voient pas. Clic droit : « Remettre dans le jeu ».'],
   ['#coteTitre', 'Mis de côté', 'Les pages gardées au cas où : les joueurs ne les voient pas.'],
-  ['#ajouterPage', '＋ Un tableau', 'Ajoute une page vierge à la fin du jeu.'],
+  ['#ajouterPage', '＋ Ajouter', 'Ajoute une page à la fin du jeu : un tableau, une énigme de la galerie (avec sa structure de départ, à remplir ou modifier), ou la page de paramétrage des joueurs.'],
+  ['#familles [data-fam="enigme"]', 'L\'énigme', 'Ses blocs, dans l\'ordre : touche-en un pour le montrer ou le cacher, le monter ou le descendre, et changer ses textes, ses photos, ses personnages.'],
+  ['#familles [data-fam="param"]', 'Paramétrage', 'Ce que les joueurs remplissent au début : combien ils sont, leurs prénoms, et sur quel téléphone joue chacun.'],
+  ['#pgEnigme .q-btn', 'Un bloc de l\'énigme', 'Touche-le pour ouvrir son dossier. Dans l\'aperçu, toucher un bloc l\'ouvre aussi.'],
+  ['#qSol', 'La solution', 'Dans l\'aperçu, place chaque personnage où il était vraiment, heure par heure : « Vérifier mes trajets » compare avec elle.'],
+  ['#qDepart', 'Repartir de la proposition de départ', 'Remet l\'énigme comme au début (deux touches).'],
+  ['#enigmes .q-gal-btn', 'Une énigme', 'Touche-la pour ouvrir sa fiche ; « ＋ En faire une page » la met dans le jeu ouvert.'],
   // à droite : La page
   ['#pgTitre', 'La page ouverte', 'Celle que tu as touchée dans la liste des pages : tu travailles dessus. En dessous, ce qu\'il y a sur elle.'],
   ['#jTitre', 'Le jeu', 'Le jeu entier : son nom, son concept, ses personnages, ses énigmes, et le mettre en ligne pour les joueurs.'],

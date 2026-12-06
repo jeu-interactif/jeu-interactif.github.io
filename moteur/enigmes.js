@@ -1,0 +1,582 @@
+/* Les énigmes et la page de paramétrage (V32, Luc le 06/12/2026 : « quand on clique ajouter, on aura le choix entre tableau, page de paramétrage, énigme »).
+   Partagé par le moteur des jeux (donc l'aperçu de l'atelier et les jeux finis) et par l'atelier (les modèles, les noms des blocs).
+   Une énigme est une page du jeu (p.type 'enigme', ses réglages dans p.enigme) : des blocs dans l'ordre choisi par Luc (le titre et les étiquettes,
+   la photo, le texte, les règles, les heures, le plan, les témoignages, le carnet, la réponse, les indices), chacun montré ou caché, et sur l'ordinateur
+   à gauche, à droite ou sur toute la largeur. Quand la réponse est trouvée, le jeu passe à la page suivante.
+   Deux modèles : « plan » (le plan et les trajets : l'énigme 15 des démos, sa structure de départ) et « simple » (un texte, une photo, une réponse à écrire).
+   La page de paramétrage (p.type 'parametrage') : le nombre de joueurs, leurs prénoms, et sur quel téléphone joue chacun. */
+(function(){
+'use strict';
+const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+const MOINS = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const NOMS = {titre: 'Le titre et les étiquettes', photo: 'La photo', texte: 'Le texte', regles: 'Les règles', heures: 'Les heures', plan: 'Le plan',
+              temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices'};
+const BLOCS = {plan: ['titre', 'photo', 'texte', 'regles', 'heures', 'plan', 'temoignages', 'carnet', 'reponse', 'indices'],
+               simple: ['titre', 'photo', 'texte', 'reponse', 'indices']};
+const PC0 = {titre: 'large', photo: 'large', texte: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large'};
+const COULEURS = ['#c2412d', '#2f6fb0', '#a8790a', '#6b3fa0', '#2e8b57', '#c2185b', '#00838f', '#6d4c41'];
+const MAXI_P = 8, MAXI_H = 8;
+
+/* ---- la maison (le plan dessiné : 400 de large ; les murs, les portes) ---- */
+const PIECES = {
+  cui: {r: [10, 10, 120, 110], nom: 'Cuisine', court: 'Cuisine', dans: 'dans la cuisine', de: 'de la cuisine', a: 'à la cuisine', sol: '#e5e1d6'},
+  sam: {r: [130, 10, 140, 110], nom: 'Salle à manger', court: 'S. à manger', dans: 'dans la salle à manger', de: 'de la salle à manger', a: 'à la salle à manger', sol: '#ecdcc0'},
+  bib: {r: [270, 10, 120, 160], nom: 'Bibliothèque', court: 'Biblio.', dans: 'dans la bibliothèque', de: 'de la bibliothèque', a: 'à la bibliothèque', sol: '#e7d2ae'},
+  cou: {r: [10, 120, 260, 50], nom: 'Couloir', court: 'Couloir', dans: 'dans le couloir', de: 'du couloir', a: 'au couloir', sol: '#efe5d3'},
+  sal: {r: [10, 170, 140, 130], nom: 'Salon', court: 'Salon', dans: 'au salon', de: 'du salon', a: 'au salon', sol: '#ead5b3'},
+  bur: {r: [150, 170, 120, 130], nom: 'Bureau', court: 'Bureau', dans: 'dans le bureau', de: 'du bureau', a: 'au bureau', sol: '#e4d0ad'},
+  ver: {r: [270, 170, 120, 130], nom: 'Véranda', court: 'Véranda', dans: 'dans la véranda', de: 'de la véranda', a: 'à la véranda', sol: '#dde8d6'}
+};
+// [pièce, pièce, gond x, gond y, autre bord x, y, sens d'ouverture dx, dy]
+const PORTES = [['cui', 'sam', 130, 50, 130, 80, 1, 0], ['cui', 'cou', 60, 120, 90, 120, 0, -1], ['sam', 'cou', 185, 120, 215, 120, 0, -1],
+                ['cou', 'bib', 270, 130, 270, 160, 1, 0], ['bib', 'ver', 375, 170, 345, 170, 0, 1], ['cou', 'sal', 65, 170, 95, 170, 0, 1], ['cou', 'bur', 255, 170, 225, 170, 0, 1]];
+const MURS = [[10, 10, 390, 10], [10, 10, 10, 300], [10, 300, 270, 300], [390, 10, 390, 170], [130, 10, 130, 120], [270, 10, 270, 300], [10, 120, 270, 120], [10, 170, 390, 170], [150, 170, 150, 300]];
+// les photos du plan déjà repérées : où est chaque pièce (en pixels de la photo), le milieu de chaque porte, l'objet
+const PHOTOS = {
+  'i-plan-manoir': {w: 1430, h: 1100,   // « Le plan du manoir, vu de dessus » (Galerie photos, 1.2.4), la même maison que le dessin
+    zones: {cui: [48, 40, 445, 345], sam: [465, 40, 948, 345], bib: [972, 40, 1388, 490], cou: [48, 360, 958, 492], sal: [48, 512, 522, 1008], bur: [545, 512, 942, 1008], ver: [968, 512, 1402, 1012]},
+    portes: {'cui-sam': [455, 195], 'cui-cou': [248, 352], 'sam-cou': [672, 352], 'cou-bib': [962, 425], 'bib-ver': [1270, 500], 'cou-sal': [250, 502], 'cou-bur': [830, 502]},
+    objet: [1320, 448]}
+};
+const porte = (a, b) => PORTES.find(d => (d[0] === a && d[1] === b) || (d[0] === b && d[1] === a));
+const voisin = (a, b) => a === b || !!porte(a, b);
+
+/* ---- les modèles : la proposition de départ ---- */
+const PLAN = {
+  modele: 'plan', source: 'q-plan', titre: 'Le plan et les trajets', etiquettes: ['Seul ou à plusieurs', 'Même écran', 'Déduction'], photo: '',
+  texte: "À 21 h 00, le vase bleu de la bibliothèque a été retrouvé en morceaux. Quatre invités étaient dans la maison. Lis leurs témoignages et déplace chacun sur le plan, heure par heure : qui l'a cassé, et quand ?",
+  regles: {titre: 'Les règles de la maison', texte: "En un quart d'heure, chacun franchit une porte au plus, ou reste sur place. Deux personnes se croisent quand elles sont dans la même pièce à la même heure. Les témoins disent vrai… mais pas toujours tout."},
+  heures: ['20 h 00', '20 h 15', '20 h 30', '20 h 45', '21 h 00'],
+  plan: {fond: 'i-plan-manoir'}, objet: {intact: 1},
+  personnages: [
+    {id: 'h', nom: 'Hélène', couleur: '#c2412d', photo: '', dit: "Je venais d'arriver : à 20 h 00, j'accrochais mon manteau dans le couloir. Puis je suis allée admirer le fameux vase bleu de la bibliothèque : à 20 h 15, il était intact. En ressortant, à 20 h 30, j'ai croisé Victor dans le couloir. À 21 h 00, j'étais au salon quand Margaux a crié."},
+    {id: 'p', nom: 'Paul', couleur: '#2f6fb0', photo: '', dit: "Margaux est passée me dire bonjour dans la salle à manger à 20 h 00. J'y suis resté jusqu'à 20 h 15, puis, à 20 h 30 et 20 h 45, j'aidais en cuisine. À 21 h 00, j'étais revenu dans la salle à manger."},
+    {id: 'm', nom: 'Margaux', couleur: '#a8790a', photo: '', dit: "À 20 h 15, j'étais seule dans la cuisine. À 20 h 30, je suis repassée par la salle à manger, puis je suis allée à la bibliothèque. Dans le couloir, je n'ai croisé personne. À 21 h 00, en entrant dans la bibliothèque, j'ai trouvé le vase en morceaux !"},
+    {id: 'v', nom: 'Victor', couleur: '#6b3fa0', photo: '', dit: "J'ai travaillé dans le bureau jusqu'à 20 h 15. Ensuite, je suis allé lire au calme dans la véranda : à 21 h 00, j'y étais quand Margaux a crié. Je n'ai rien vu, rien entendu."}
+  ],
+  solution: [{h: 'cou', p: 'sam', m: 'sam', v: 'bur'}, {h: 'bib', p: 'sam', m: 'cui', v: 'bur'}, {h: 'cou', p: 'cui', m: 'sam', v: 'cou'}, {h: 'sal', p: 'cui', m: 'cou', v: 'bib'}, {h: 'sal', p: 'sam', m: 'bib', v: 'ver'}],
+  temoignages: {titre: 'Les témoignages'}, carnet: {titre: 'Ton carnet'},
+  reponse: {question: 'Qui a cassé le vase, et à quelle heure ?', aide: 'Quand tes trajets sont prêts, accuse.', qui: 'v', quand: 3,
+            gagneTitre: 'Victor, à 20 h 45 !', gagneTexte: "Pour aller du couloir à la véranda, Victor a dû traverser la bibliothèque : la véranda n'a pas d'autre porte. À 20 h 45, il y était seul avec le vase… et il s'est bien gardé de le dire.",
+            fauxHeure: "C'est bien lui… mais pas à cette heure-là.", fauxQui: 'La bonne heure, mais pas la bonne personne.', faux: "Ce n'est pas ça… regarde qui est passé par la bibliothèque."},
+  indices: ['Commence par Paul : son témoignage le place à toutes les heures.', "La véranda n'a qu'une porte, et elle donne sur la bibliothèque. Pour y entrer, il faut la traverser.",
+            'Le vase était intact à 20 h 15 et brisé à 21 h 00. Qui était dans la bibliothèque entre les deux ?']
+};
+function modele(type, q){   // une nouvelle énigme, d'après une énigme de la galerie (q)
+  const blocs = t => BLOCS[t].map(id => ({id, cache: false, pc: PC0[id]}));
+  if(type === 'plan'){ const x = clone(PLAN); if(q){ x.source = q.id; if(q.nom) x.titre = q.nom; } x.blocs = blocs('plan'); return x; }
+  return {modele: 'simple', source: q ? q.id : '', titre: q && q.nom ? q.nom : 'Énigme', etiquettes: [], photo: '', texte: q && q.question ? q.question : '',
+          reponse: {question: 'Ta réponse', acceptes: q && q.reponse ? [q.reponse] : [], gagneTitre: 'Bravo !', gagneTexte: '', faux: "Ce n'est pas ça…"},
+          indices: q && q.indice ? [q.indice] : [], blocs: blocs('simple')};
+}
+const typeDe = q => q && (q.id === 'q-plan' || q.modele === 'plan') ? 'plan' : 'simple';
+const txt = (v, d) => typeof v === 'string' ? v : (d || '');
+function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou abîmée) : jamais d'erreur dans le jeu
+  const x = x0 && typeof x0 === 'object' ? x0 : {}, t = x.modele === 'plan' ? 'plan' : 'simple', d = modele(t), o = {modele: t, source: txt(x.source)};
+  o.titre = txt(x.titre, d.titre); o.etiquettes = Array.isArray(x.etiquettes) ? x.etiquettes.filter(s => typeof s === 'string') : d.etiquettes;
+  o.photo = txt(x.photo); o.texte = txt(x.texte, d.texte);
+  o.indices = Array.isArray(x.indices) ? x.indices.filter(s => typeof s === 'string') : d.indices;
+  const vus = new Set();
+  o.blocs = (Array.isArray(x.blocs) ? x.blocs : []).filter(b => b && BLOCS[t].includes(b.id) && !vus.has(b.id) && vus.add(b.id))
+    .map(b => ({id: b.id, cache: !!b.cache, pc: ['large', 'gauche', 'droite'].includes(b.pc) ? b.pc : PC0[b.id]}));
+  BLOCS[t].forEach(id => { if(!vus.has(id)) o.blocs.push({id, cache: false, pc: PC0[id]}); });
+  const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {};
+  if(t === 'simple'){
+    o.reponse = {question: txt(r.question, d.reponse.question), acceptes: Array.isArray(r.acceptes) ? r.acceptes.filter(s => typeof s === 'string') : [],
+                 gagneTitre: txt(r.gagneTitre, d.reponse.gagneTitre), gagneTexte: txt(r.gagneTexte), faux: txt(r.faux, d.reponse.faux)};
+    return o;
+  }
+  const rg = x.regles && typeof x.regles === 'object' ? x.regles : {};
+  o.regles = {titre: txt(rg.titre, d.regles.titre), texte: txt(rg.texte, d.regles.texte)};
+  o.heures = (Array.isArray(x.heures) ? x.heures.filter(s => typeof s === 'string') : d.heures).slice(0, MAXI_H); if(o.heures.length < 2) o.heures = d.heures.slice();
+  const ids = new Set();
+  o.personnages = (Array.isArray(x.personnages) ? x.personnages : d.personnages).filter(p => p && typeof p.id === 'string' && p.id && !ids.has(p.id) && ids.add(p.id)).slice(0, MAXI_P)
+    .map((p, i) => ({id: p.id, nom: txt(p.nom, 'Personnage'), couleur: /^#[0-9a-f]{6}$/i.test(p.couleur || '') ? p.couleur : COULEURS[i % COULEURS.length], photo: txt(p.photo), dit: txt(p.dit)}));
+  if(o.personnages.length < 2) o.personnages = clone(d.personnages);
+  const sol = Array.isArray(x.solution) ? x.solution : [];
+  o.solution = o.heures.map((h, k) => { const s = sol[k] && typeof sol[k] === 'object' ? sol[k] : {}, z = {}; o.personnages.forEach(p => { if(PIECES[s[p.id]]) z[p.id] = s[p.id]; }); return z; });
+  const pl = x.plan && typeof x.plan === 'object' ? x.plan : {}; o.plan = {fond: txt(pl.fond, 'dessin') || 'dessin'};
+  const ob = x.objet && typeof x.objet === 'object' ? x.objet : {}; o.objet = {intact: Math.max(0, Math.min(o.heures.length - 2, Math.round(+ob.intact >= 0 ? +ob.intact : 1)))};
+  o.temoignages = {titre: txt((x.temoignages || {}).titre, d.temoignages.titre)}; o.carnet = {titre: txt((x.carnet || {}).titre, d.carnet.titre)};
+  o.reponse = {};
+  ['question', 'aide', 'gagneTitre', 'gagneTexte', 'fauxHeure', 'fauxQui', 'faux'].forEach(k => { o.reponse[k] = txt(r[k], d.reponse[k]); });
+  o.reponse.qui = o.personnages.some(p => p.id === r.qui) ? r.qui : '';
+  o.reponse.quand = Number.isInteger(r.quand) && r.quand >= 0 && r.quand < o.heures.length ? r.quand : -1;
+  return o;
+}
+const manque = x => x.modele !== 'plan' ? 0 : x.heures.reduce((n, h, k) => n + x.personnages.filter(p => !(x.solution[k] || {})[p.id]).length, 0);   // les places pas encore données dans la solution
+function images(x){   // les images de la galerie dont l'énigme a besoin (pour le jeu fini)
+  const s = new Set(); if(!x) return [];
+  if(x.photo) s.add(x.photo);
+  if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); }); }
+  return [...s];
+}
+const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.', mini: 1, maxi: 6, telephones: true, bouton: "C'est parti"};
+function normParam(x0){
+  const x = x0 && typeof x0 === 'object' ? x0 : {}, o = {};
+  o.titre = txt(x.titre, PARAM0.titre); o.texte = txt(x.texte, PARAM0.texte); o.bouton = txt(x.bouton, PARAM0.bouton) || PARAM0.bouton;
+  o.mini = Math.max(1, Math.min(12, Math.round(+x.mini || PARAM0.mini))); o.maxi = Math.max(o.mini, Math.min(12, Math.round(+x.maxi || PARAM0.maxi)));
+  o.telephones = x.telephones === undefined ? PARAM0.telephones : !!x.telephones;
+  return o;
+}
+
+/* ---- les sons (fabriqués : rien à télécharger) ---- */
+const SR = 22050, sons = {};
+function wav(d){
+  const n = d.length, b = new ArrayBuffer(44 + n*2), v = new DataView(b), w = (o, s) => { for(let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n*2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, SR, true); v.setUint32(28, SR*2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n*2, true);
+  for(let i = 0; i < n; i++) v.setInt16(44 + i*2, Math.max(-1, Math.min(1, d[i]))*32767, true);
+  return URL.createObjectURL(new Blob([b], {type: 'audio/wav'}));
+}
+function synthese(total, notes){
+  const d = new Float32Array(Math.floor(total*SR));
+  for(const [t0, fs, dur, vol, dec] of notes){
+    const s0 = Math.floor(t0*SR), len = Math.floor(dur*SR);
+    for(let k = 0; k < len && s0 + k < d.length; k++){ const t = k/SR, a = Math.min(1, t/.008, (dur - t)/.01)*(dec ? Math.exp(-t/dec) : 1); let y = 0; for(const f of fs) y += Math.sin(2*Math.PI*f*t); d[s0 + k] += vol*a*y/fs.length; }
+  }
+  return d;
+}
+function son(nom){
+  try{
+    if(!sons[nom]) sons[nom] = wav(nom === 'ok' ? synthese(1.2, [[0, [1046.5], .5, .4, .25], [.12, [1318.5], .5, .4, .25], [.24, [1568], .7, .4, .35]]) : synthese(.4, [[0, [146, 155], .35, .5, 0]]));
+    const a = new Audio(sons[nom]), p = a.play(); if(p && p.catch) p.catch(() => {});
+  }catch(e){}
+}
+
+/* ---- l'allure (une seule fois dans la page ; tout est rangé sous .enq) ---- */
+const CSS = `
+.enq-hote{position:absolute;inset:0;z-index:1500;overflow:hidden}
+.enq{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;color:#ece4d6;font:16px/1.55 Inter,system-ui,sans-serif;
+  --e-bg2:#12201d;--e-bg3:#18302a;--e-soft:#a9b3ad;--e-line:#24372f;--e-acc:#7cc4b0;--e-warm:#f2b766;padding:max(14px,env(safe-area-inset-top)) 16px max(36px,env(safe-area-inset-bottom))}
+.enq *{box-sizing:border-box;min-width:0}
+.enq [hidden]{display:none!important}
+.enq-int{max-width:560px;margin:0 auto}
+.enq.pc .enq-int{max-width:1120px}
+.enq-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
+.enq-b{position:relative;border-radius:14px}
+.enq.edition .enq-b{cursor:pointer}
+.enq.edition .enq-b:hover{outline:1.5px dashed rgba(124,196,176,.8);outline-offset:4px}
+.enq.edition .enq-b.choisi{outline:2px solid #fff;outline-offset:4px;box-shadow:0 0 0 8px rgba(124,196,176,.35)}
+.enq.edition .enq-b.vide{min-height:48px;border:1.5px dashed var(--e-line);margin-top:12px}
+.enq h1{font:700 clamp(30px,8vw,44px)/1.05 "Cormorant Garamond",Georgia,serif;margin:6px 0 8px;text-wrap:balance}
+.enq.pc h1{font-size:52px}
+.enq h2{font:700 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:22px 0 8px}
+.enq .lead{color:var(--e-soft);margin:6px 0 12px;white-space:pre-line}
+.enq .tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.enq .tag{font-size:13px;padding:3px 10px;border-radius:12px;background:var(--e-bg3);color:var(--e-soft)}
+.enq .card{border:1px solid var(--e-line);background:var(--e-bg2);border-radius:16px;padding:16px;margin-top:14px}
+.enq .card h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.enq .card p{margin:0;color:var(--e-soft);white-space:pre-line}
+.enq .photo{display:block;width:100%;max-height:60vh;object-fit:cover;border-radius:16px;margin-top:12px;background:#08100f}
+.enq .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border:0;border-radius:14px;background:var(--e-acc);color:#06201a;font:600 17px Inter,system-ui,sans-serif;cursor:pointer}
+.enq .btn.full{width:100%}
+.enq .btn.ghost{background:transparent;color:#ece4d6;border:1px solid var(--e-line);min-height:46px;font-weight:500;font-size:16px}
+.enq .btn.ghost.on{border-color:var(--e-acc);background:var(--e-bg3);color:var(--e-acc)}
+.enq .btn:disabled{opacity:.45}
+.enq .btn:focus-visible,.enq input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.enq .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.enq input[type=text]{width:100%;font:17px Inter,system-ui,sans-serif;padding:13px 14px;border-radius:12px;border:1px solid var(--e-line);background:var(--e-bg2);color:#ece4d6}
+.enq .note{font-size:14px;color:var(--e-soft);margin-top:12px}
+.enq .onglets{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.enq .onglets button{flex:1 0 auto;min-height:44px;border-radius:12px;border:1px solid var(--e-line);background:transparent;color:#ece4d6;font:500 15px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;padding:0 8px}
+.enq .onglets button.on{background:var(--e-acc);color:#06201a;border-color:var(--e-acc)}
+.enq .plan{margin-top:12px;border-radius:18px;overflow:hidden;background:#efe6d4;border:1px solid var(--e-line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.enq .plan.photo-plan{background:#1a140e}
+.enq .plan.solution{box-shadow:0 0 0 3px var(--e-warm),0 10px 30px rgba(0,0,0,.35)}
+.enq .plan svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.enq .piece{cursor:pointer;outline:none}
+.enq .piece.survol{fill:#fff3d6}
+.enq .photo-plan .piece.survol{fill:rgba(255,236,190,.32)}
+.enq .piece:focus-visible{stroke:#0b1513;stroke-width:3}
+.enq .bac{cursor:pointer}
+.enq .pion{cursor:grab;outline:none;touch-action:none}
+.enq .pion.tient{cursor:grabbing}
+.enq .pion:focus-visible .rond{stroke:#0b1513;stroke-width:3.5}
+.enq .etat{min-height:3em;margin:10px 0 0;font-size:15px}
+.enq .etat span{display:block}
+.enq .etat .mal{color:#ff9c8f}
+.enq .etat .croise{color:var(--e-warm)}
+.enq .sol-titre{margin:10px 0 0;color:var(--e-warm);font-weight:600;font-size:15px}
+.enq .pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.enq .dit{margin:8px 0 0;color:#ece4d6!important;font:italic 600 21px/1.35 "Cormorant Garamond",Georgia,serif}
+.enq .portrait{display:block;width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin:4px 0 8px;background:#08100f}
+.enq .carnet-boite{overflow-x:auto}
+.enq .carnet{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.enq .carnet th,.enq .carnet td{padding:8px 3px;text-align:center;border-bottom:1px solid var(--e-line)}
+.enq .carnet th{font-weight:600;color:var(--e-soft)}
+.enq .carnet td:first-child{text-align:left;color:var(--e-soft);white-space:nowrap}
+.enq .carnet tbody tr{cursor:pointer}
+.enq .carnet tr.on td{background:var(--e-bg3)}
+.enq .carnet td.x{color:var(--e-warm);font-weight:600}
+.enq .choix .btn.ghost{min-height:44px;padding:0 13px}
+.enq .choix .row{margin-top:8px}
+.enq .choix .lib{margin:12px 0 0;font-size:14px;color:var(--e-soft)}
+.enq .shake{animation:enq-shake .4s}
+@keyframes enq-shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.enq-gagne{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:rgba(5,12,10,.86);font:16px/1.55 Inter,system-ui,sans-serif;color:#ece4d6}
+.enq-gagne .box{max-width:420px;width:100%;text-align:center;background:#12201d;border:1px solid #7cc4b0;border-radius:20px;padding:26px 20px}
+.enq-gagne h2{margin:0 0 8px;font:700 34px/1.1 "Cormorant Garamond",Georgia,serif;color:#7cc4b0}
+.enq-gagne p{margin:0 0 18px;white-space:pre-line}
+.enq-gagne .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:14px;background:#7cc4b0;color:#06201a;font:600 17px Inter,system-ui,sans-serif;cursor:pointer}
+.enq-toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#e9efe9;color:#0b1513;padding:10px 16px;border-radius:22px;font:15px Inter,system-ui,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none;z-index:40;max-width:92%;text-align:center}
+.enq-toast.on{opacity:1}
+.enq .joueur{display:grid;gap:8px}
+.enq .joueur .lib{font-size:14px;color:var(--e-soft)}
+.enq .nb{display:flex;align-items:center;gap:14px;margin-top:6px}
+.enq .nb button{width:52px;height:52px;border-radius:50%;border:1px solid var(--e-line);background:transparent;color:#ece4d6;font:600 24px Inter,system-ui,sans-serif;cursor:pointer}
+.enq .nb output{min-width:2ch;text-align:center;font:700 34px "Cormorant Garamond",Georgia,serif}
+.enq .tels{display:flex;flex-wrap:wrap;gap:6px}
+.enq .tels button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--e-line);background:transparent;color:#ece4d6;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+.enq .tels button.on{background:var(--e-acc);border-color:var(--e-acc);color:#06201a;font-weight:600}
+@media (prefers-reduced-motion:reduce){.enq .shake{animation:none}}
+`;
+function style(){ if(document.getElementById('enq-style')) return; const s = document.createElement('style'); s.id = 'enq-style'; s.textContent = CSS; document.head.appendChild(s); }
+
+/* ---- petits outils de page ---- */
+function toast(hote, t){
+  let el = hote.querySelector('.enq-toast'); if(!el){ el = document.createElement('div'); el.className = 'enq-toast'; el.setAttribute('role', 'status'); hote.appendChild(el); }
+  el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2800);
+}
+function bravo(hote, titre, texte, bouton, quand){
+  son('ok'); vib([80, 60, 160]); hote.querySelectorAll('.enq-toast').forEach(x => x.classList.remove('on'));
+  const ov = document.createElement('div'); ov.className = 'enq-gagne';
+  ov.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h2>${esc(titre)}</h2>${texte ? `<p>${esc(texte)}</p>` : ''}<button class="btn" type="button">${esc(bouton)}</button></div>`;
+  ov.querySelector('button').onclick = () => { ov.remove(); quand(); };
+  hote.appendChild(ov); setTimeout(() => { const b = ov.querySelector('button'); if(b) b.focus({preventScroll: true}); }, 30);
+}
+const srcDe = (opts, id) => { const im = id && (opts.images || {})[id]; return im ? im : null; };
+function media(im, cls){
+  if(!im || !im.src) return '';
+  if(im.type === 'video') return `<video class="${cls}" muted loop playsinline autoplay preload="auto" ${im.affiche ? `poster="${esc(im.affiche)}"` : ''} src="${esc(im.src)}"></video>`;
+  return `<img class="${cls}" alt="" src="${esc(im.src)}" draggable="false">`;
+}
+
+/* ---- une énigme ---- */
+function rendre(hote, data0, opts0){
+  style();
+  let X = normaliser(data0), O = opts0 || {}, choisi = '', sol = false;
+  // ce que le joueur a fait : gardé quand l'atelier change un texte
+  const S = {pos: [], t: 0, pion: null, temoin: 0, qui: null, quand: null, ind: 0, rep: '', fin: false};
+  let glisse = null, effT = null;
+  const racine = document.createElement('div'); racine.className = 'enq'; hote.appendChild(racine);
+  const nbP = () => X.personnages.length;
+  function remettre(){   // les positions suivent le nombre d'heures et les personnages
+    S.pos = X.modele === 'plan' ? X.heures.map((h, k) => { const a = S.pos[k] || {}, z = {}; X.personnages.forEach(p => { if(PIECES[a[p.id]]) z[p.id] = a[p.id]; }); return z; }) : [];
+    if(X.modele !== 'plan'){ S.t = 0; S.temoin = 0; S.qui = S.quand = null; return; }   // une énigme simple : ni heures, ni personnages
+    if(S.t >= X.heures.length) S.t = 0; if(S.temoin >= nbP()) S.temoin = 0;
+    if(S.qui && !X.personnages.some(p => p.id === S.qui)) S.qui = null; if(S.quand !== null && S.quand >= X.heures.length) S.quand = null;
+  }
+  const P = () => sol ? X.solution : S.pos;   // en mode solution, on place la vraie position de chacun
+  /* -- le plan -- */
+  function geo(){   // où est chaque pièce, chaque porte, l'objet, dans le dessin (400 de large)
+    const f = X.plan.fond, im = f !== 'dessin' && srcDe(O, f), ph = im && im.src ? PHOTOS[f] : null;
+    if(!im || !im.src){ const g = {photo: null, H: 300, z: {}, portes: {}, objet: [350, 150]}; for(const [k, q] of Object.entries(PIECES)) g.z[k] = q.r; PORTES.forEach(d => { g.portes[d[0] + '-' + d[1]] = [(d[2] + d[4])/2, (d[3] + d[5])/2, d[2] === d[4]]; }); return g; }
+    if(ph){ const k = 400/ph.w, H = ph.h*k, g = {photo: im.src, H, z: {}, portes: {}, objet: [ph.objet[0]*k, ph.objet[1]*k]};
+      for(const [n, [a, b, c, d]] of Object.entries(ph.zones)) g.z[n] = [a*k, b*k, (c - a)*k, (d - b)*k];
+      PORTES.forEach(d => { const m = ph.portes[d[0] + '-' + d[1]]; g.portes[d[0] + '-' + d[1]] = [m[0]*k, m[1]*k, d[2] === d[4]]; }); return g; }
+    const H = 300, sx = x => (x - 10)/380*400, sy = y => (y - 10)/290*H, g = {photo: im.src, H, z: {}, portes: {}, objet: [sx(350), sy(150)]};   // une autre photo : la maison étirée sur toute la photo
+    for(const [k, q] of Object.entries(PIECES)) g.z[k] = [sx(q.r[0]), sy(q.r[1]), q.r[2]/380*400, q.r[3]/290*H];
+    PORTES.forEach(d => { g.portes[d[0] + '-' + d[1]] = [sx((d[2] + d[4])/2), sy((d[3] + d[5])/2), d[2] === d[4]]; });
+    return g;
+  }
+  const rayon = () => nbP() <= 4 ? 14 : nbP() <= 6 ? 12 : 10.5;
+  function slot(G, r, i){
+    const [x, y, w, h] = G.z[r], n = nbP(), cx = x + w/2, cy = y + h/2;
+    if(w/h > 2.5){ const sp = Math.min(36, (w - 30)/n); return [cx + (w > 200 ? 14 : 0) + (i - (n - 1)/2)*sp, cy]; }
+    const cols = n <= 4 ? 2 : n <= 6 ? 3 : 4, rows = Math.ceil(n/cols), sx = Math.min(36, (w - 20)/cols), sy = Math.min(34, (h - 30)/rows), c = i % cols, l = Math.floor(i/cols);
+    return [cx + (c - (cols - 1)/2)*sx, cy + 8 + (l - (rows - 1)/2)*sy];
+  }
+  const bac = (G, i) => [132 + i*Math.min(62, 238/Math.max(1, nbP() - 1)), G.H + 40];
+  function troue([x1, y1, x2, y2]){   // le mur, moins les portes qui sont dessus
+    const v = x1 === x2, s0 = v ? y1 : x1, s1 = v ? y2 : x2;
+    const trous = PORTES.filter(d => v ? d[2] === x1 && d[4] === x1 : d[3] === y1 && d[5] === y1).map(d => v ? [Math.min(d[3], d[5]), Math.max(d[3], d[5])] : [Math.min(d[2], d[4]), Math.max(d[2], d[4])]).filter(([a]) => a > s0 && a < s1).sort((p, q) => p[0] - q[0]);
+    const bouts = []; let s = s0; for(const [a, b] of trous){ bouts.push([s, a]); s = b; } bouts.push([s, s1]);
+    return bouts.map(([a, b]) => v ? [x1, a, x1, b] : [a, y1, b, y1]);
+  }
+  function svgPlan(G){
+    const H = G.H, VH = H + 76;
+    let s = `<svg viewBox="0 0 400 ${VH}" role="group" aria-label="Plan de la maison vu de dessus">`;
+    if(G.photo){
+      s += `<rect width="400" height="${VH}" fill="#1a140e"/><image href="${esc(G.photo)}" x="0" y="0" width="400" height="${H}" preserveAspectRatio="none"/>`;
+      for(const [k, z] of Object.entries(G.z)) s += `<rect class="piece" data-r="${k}" tabindex="0" role="button" aria-label="${PIECES[k].nom}" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" fill="transparent"/>`;
+    } else {
+      s += `<defs><pattern id="enq-parquet" width="14" height="7" patternUnits="userSpaceOnUse"><path d="M0 6.5H14M7 0V6.5" stroke="rgba(110,80,40,.13)" stroke-width="1"/></pattern>
+        <pattern id="enq-carreaux" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 11.5H12M11.5 0V12" stroke="rgba(90,90,90,.14)" stroke-width="1"/></pattern>
+        <pattern id="enq-dalles" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 15.5H16M15.5 0V16" stroke="rgba(70,110,60,.14)" stroke-width="1"/></pattern></defs>
+        <rect width="400" height="${VH}" fill="#efe6d4"/>`;
+      for(const [k, q] of Object.entries(PIECES)) s += `<rect class="piece" data-r="${k}" tabindex="0" role="button" aria-label="${q.nom}" x="${q.r[0]}" y="${q.r[1]}" width="${q.r[2]}" height="${q.r[3]}" fill="${q.sol}"/>`;
+      const TEX = {cui: 'carreaux', ver: 'dalles'};
+      for(const [k, q] of Object.entries(PIECES)) s += `<rect x="${q.r[0]}" y="${q.r[1]}" width="${q.r[2]}" height="${q.r[3]}" fill="url(#enq-${TEX[k] || 'parquet'})" pointer-events="none"/>`;
+      s += `<g pointer-events="none" fill="#d6c3a0" stroke="#9c8a6c" stroke-width="1"><rect x="96" y="14" width="30" height="24" rx="2"/><circle cx="104" cy="21" r="3.5" fill="none"/><circle cx="118" cy="21" r="3.5" fill="none"/><circle cx="104" cy="31" r="3.5" fill="none"/><circle cx="118" cy="31" r="3.5" fill="none"/>
+        <rect x="112" y="40" width="14" height="48" rx="2"/><rect x="200" y="14" width="64" height="10" rx="2"/><rect x="178" y="63" width="44" height="22" rx="4"/>
+        <rect x="374" y="14" width="12" height="112" rx="1"/><path d="M374 30H386M374 46H386M374 62H386M374 78H386M374 94H386M374 110H386" fill="none"/>
+        <rect x="84" y="138" width="150" height="14" rx="3" fill="#e2cfae" stroke="#c4ad87"/><ellipse cx="80" cy="243" rx="48" ry="32" fill="#e3c9a4" stroke="#c4ad87"/><rect x="12" y="222" width="8" height="38" fill="#b9a27e"/><rect x="38" y="282" width="84" height="13" rx="4"/>
+        <rect x="172" y="280" width="76" height="15" rx="2"/><g fill="#9cbf8f" stroke="#6f9463"><circle cx="286" cy="285" r="9"/><circle cx="376" cy="285" r="9"/></g></g>`;
+      for(const [k, q] of Object.entries(PIECES)) s += `<text x="${q.r[0] + 8}" y="${q.r[1] + (k === 'cou' ? 30 : 21)}" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="600" font-size="15" fill="#6a5b49" pointer-events="none">${q.nom}</text>`;
+      s += '<g pointer-events="none" fill="none" stroke="#2b2520" stroke-linecap="square">';
+      MURS.forEach((m, i) => troue(m).forEach(([a, b, c, d]) => { s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${i < 4 ? 8 : 5}"/>`; }));
+      s += '</g><g pointer-events="none" stroke-linecap="square"><path d="M270 300H390M390 170V300" stroke="#cfe0e6" stroke-width="7" fill="none"/><path d="M270 300H390M390 170V300" stroke="#6c8f9c" stroke-width="1.3" fill="none"/></g><g pointer-events="none" fill="none" stroke="#8d7b62" stroke-width="1.2">';
+      PORTES.forEach(([, , x1, y1, x2, y2, dx, dy]) => {
+        const L = Math.hypot(x2 - x1, y2 - y1), sx = x1 + dx*L, sy = y1 + dy*L;
+        let da = Math.atan2(y2 - y1, x2 - x1) - Math.atan2(sy - y1, sx - x1); while(da > Math.PI) da -= 2*Math.PI; while(da <= -Math.PI) da += 2*Math.PI;
+        s += `<line x1="${x1}" y1="${y1}" x2="${sx}" y2="${sy}" stroke-width="2"/><path d="M${sx} ${sy}A${L} ${L} 0 0 ${da > 0 ? 1 : 0} ${x2} ${y2}" stroke-dasharray="3 3"/>`;
+      });
+      s += '</g>';
+    }
+    s += `<rect class="bac" x="10" y="${H + 12}" width="380" height="56" rx="12" fill="#e3d6bf" stroke="#c9b899"/>
+      <text x="24" y="${H + 45}" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="600" font-size="16" fill="#6a5b49" pointer-events="none">À placer</text>
+      <g class="traj" pointer-events="none"></g><g class="marques" pointer-events="none"></g><g class="pions"></g></svg>`;
+    return s;
+  }
+  /* -- les blocs -- */
+  const vu = b => !b.cache;
+  const plein = b => b.id === 'photo' ? !!(X.photo && srcDe(O, X.photo)) : b.id === 'texte' ? !!X.texte.trim() : b.id === 'indices' ? X.indices.some(s => s.trim()) : true;
+  function bloc(b){
+    const id = b.id;
+    const h = {
+      titre: () => `<h1>${esc(X.titre)}</h1>${X.etiquettes.filter(s => s.trim()).length ? `<div class="tags">${X.etiquettes.filter(s => s.trim()).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}`,
+      photo: () => media(srcDe(O, X.photo), 'photo'),
+      texte: () => X.texte.trim() ? `<p class="lead">${esc(X.texte)}</p>` : '',
+      regles: () => `<div class="card"><h3>${esc(X.regles.titre)}</h3><p>${esc(X.regles.texte)}</p></div>`,
+      heures: () => `<div class="onglets heures" aria-label="L'heure"></div>`,
+      plan: () => `${sol ? '<p class="sol-titre">La solution : place chacun où il était vraiment.</p>' : ''}<div class="plan"></div><p class="etat" aria-live="polite"></p><div class="row" style="margin-top:8px"><button class="btn ghost copie" type="button" hidden></button></div>`,
+      temoignages: () => `<h2>${esc(X.temoignages.titre)}</h2><div class="onglets temoins"></div><div class="card dit-carte" style="margin-top:10px"></div>`,
+      carnet: () => `<h2>${esc(X.carnet.titre)}</h2><div class="carnet-boite"><table class="carnet"></table></div><div class="row"><button class="btn ghost verifier" type="button">Vérifier mes trajets</button><button class="btn ghost effacer" type="button">Tout effacer</button></div><p class="note verif"></p>`,
+      reponse: () => X.modele === 'plan'
+        ? `<div class="card choix"><h3>${esc(X.reponse.question)}</h3>${X.reponse.aide ? `<p>${esc(X.reponse.aide)}</p>` : ''}<p class="lib">Qui ?</p><div class="row qui"></div><p class="lib">À quelle heure ?</p><div class="row quand"></div><div class="row"><button class="btn full accuser" type="button" disabled>Accuser</button></div></div>`
+        : `<div class="card choix"><h3>${esc(X.reponse.question)}</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="rep" autocomplete="off" autocapitalize="off" aria-label="${esc(X.reponse.question)}"><button class="btn valider" type="button">Valider</button></div></div>`,
+      indices: () => X.indices.some(s => s.trim()) ? `<div class="hints"></div><div class="row"><button class="btn ghost indice" type="button">Un indice ?</button></div>` : ''
+    }[id]();
+    return `<section class="enq-b${choisi === id ? ' choisi' : ''}${plein(b) ? '' : ' vide'}" data-b="${id}">${h}</section>`;
+  }
+  function tout(){
+    const pc = O.format === 'pc', L = X.blocs.filter(b => vu(b) && (O.edition || plein(b)));
+    let h = '', run = [];
+    const vider = () => { if(!run.length) return; const g = run.filter(b => b.pc === 'gauche'), d = run.filter(b => b.pc === 'droite');
+      h += g.length && d.length ? `<div class="enq-cols"><div>${g.map(bloc).join('')}</div><div>${d.map(bloc).join('')}</div></div>` : run.map(bloc).join(''); run = []; };
+    L.forEach(b => { if(pc && b.pc !== 'large') run.push(b); else { vider(); h += bloc(b); } });
+    vider();
+    const haut = racine.scrollTop;
+    racine.className = 'enq' + (pc ? ' pc' : '') + (O.edition ? ' edition' : '');
+    racine.innerHTML = `<div class="enq-int">${h}</div>`;
+    racine.scrollTop = haut;
+    if(X.modele === 'plan'){
+      const pl = racine.querySelector('.plan'); if(pl){ const G = geo(); pl.innerHTML = svgPlan(G); pl.classList.toggle('photo-plan', !!G.photo); pl.classList.toggle('solution', sol); }
+      rendreTemoin(); majChoix();
+    }
+    const hi = racine.querySelector('.hints'); if(hi){ X.indices.filter(s => s.trim()).slice(0, S.ind).forEach((t, i) => { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Indice ' + (i + 1) + ' : ' + t; hi.appendChild(p); });
+      const b = racine.querySelector('.indice'); if(b) b.hidden = S.ind >= X.indices.filter(s => s.trim()).length; }
+    const rep = racine.querySelector('.rep'); if(rep) rep.value = S.rep;
+    if(X.modele === 'plan') dessiner();
+  }
+  /* -- le plan : ce qui bouge -- */
+  const $r = s => racine.querySelector(s);
+  function dessiner(){
+    const svg = $r('.plan svg'), pos = P(), t = S.t, H = X.heures, PERS = X.personnages;
+    const hs = $r('.heures'); if(hs) hs.innerHTML = H.map((h, k) => `<button type="button" data-t="${k}" class="${k === t ? 'on' : ''}" aria-pressed="${k === t}">${esc(h)}</button>`).join('');
+    if(svg){
+      const G = geo(), R = rayon(), focus = document.activeElement && document.activeElement.closest && document.activeElement.closest('.pion') ? document.activeElement.closest('.pion').dataset.p : null;
+      let tr = '';
+      if(t > 0) PERS.forEach((p, i) => {
+        const a = pos[t - 1][p.id], b = pos[t][p.id]; if(!a || !b || a === b) return;
+        const [x1, y1] = slot(G, a, i), [x2, y2] = slot(G, b, i), d = porte(a, b);
+        if(d){ const m = G.portes[d[0] + '-' + d[1]], o = (i - (PERS.length - 1)/2)*5, mx = m[0] + (m[2] ? 0 : o), my = m[1] + (m[2] ? o : 0);
+          tr += `<path d="M${x1} ${y1}L${mx} ${my}L${x2} ${y2}" fill="none" stroke="${p.couleur}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`; }
+        else tr += `<path class="impossible" d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="#d1301f" stroke-width="2.5" stroke-dasharray="6 5" opacity=".9"/>`;
+      });
+      if(t > 0) PERS.forEach((p, i) => { const a = pos[t - 1][p.id]; if(!a || a === pos[t][p.id]) return; const [x, y] = slot(G, a, i); tr += `<circle class="fantome" cx="${x}" cy="${y}" r="${R*.65}" fill="${p.couleur}" opacity=".35"/>`; });
+      svg.querySelector('.traj').innerHTML = tr;
+      const groupes = {}; PERS.forEach(p => { const r = pos[t][p.id]; if(r) (groupes[r] = groupes[r] || []).push(p.nom); });
+      let mq = '';
+      for(const [r, l] of Object.entries(groupes)) if(l.length > 1){ const z = G.z[r]; mq += `<rect class="croise" x="${z[0] + 6}" y="${z[1] + 6}" width="${z[2] - 12}" height="${z[3] - 12}" rx="8" fill="none" stroke="#c46a12" stroke-width="${G.photo ? 3.5 : 2.5}" stroke-dasharray="7 5"/>`; }
+      const [VX, VY] = G.objet, last = H.length - 1;
+      mq += `<circle cx="${VX}" cy="${VY}" r="11" fill="#d6c3a0" stroke="#9c8a6c"/>`;
+      if(t <= X.objet.intact) mq += `<circle cx="${VX}" cy="${VY}" r="6.5" fill="#3f6fb5" stroke="#1f3f6b" stroke-width="1.2"/><circle cx="${VX - 2}" cy="${VY - 2}" r="1.8" fill="#cfe0f5"/>`;
+      else if(t < last) mq += `<text x="${VX}" y="${VY + 5}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#6a5b49">?</text>`;
+      else mq += `<g transform="translate(${VX - 350} ${VY - 150})"><path d="M341 145l5-4 2 6zM355 154l7 1-3 5zM345 157l5-1 1 6zM356 142l5 2-4 4zM349 149l3-2 2 3z" fill="#3f6fb5" stroke="#1f3f6b" stroke-width=".8"/></g>`;
+      svg.querySelector('.marques').innerHTML = mq;
+      svg.querySelector('.pions').innerHTML = PERS.map((p, i) => {
+        const r = pos[t][p.id], [x, y] = r ? slot(G, r, i) : bac(G, i);
+        return `<g class="pion" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nom)}, ${r ? PIECES[r].dans : 'à placer'}${S.pion === p.id ? ', choisi' : ''}" transform="translate(${x} ${y})">
+          <circle r="${R + 7}" fill="transparent"/><circle cx="1.5" cy="3" r="${R}" fill="rgba(40,25,10,.3)"/>
+          ${S.pion === p.id ? `<circle r="${R + 5.5}" fill="none" stroke="${G.photo ? '#fff' : '#0b1513'}" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+          <circle class="rond" r="${R}" fill="${p.couleur}" stroke="#fff8ec" stroke-width="2.5"/>
+          <text y="${R*.39}" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="${R + 1}">${esc((p.nom || '?')[0])}</text></g>`;
+      }).join('');
+      if(focus){ const g = svg.querySelector(`.pion[data-p="${focus}"]`); if(g) g.focus({preventScroll: true}); }
+    }
+    const l = [], nom = id => (PERS.find(p => p.id === id) || {}).nom || '';
+    if(S.pion) l.push(`<span>${esc(nom(S.pion))} est choisi(e) : touche une pièce pour l'y mettre, ou le bac pour le retirer.</span>`);
+    if(!Object.keys(pos[t] || {}).length) l.push(`<span>À ${esc(H[t])}, personne n'est encore placé. Glisse les pions sur le plan, ou touche un pion puis une pièce.</span>`);
+    PERS.forEach(p => {
+      const a = t > 0 && pos[t - 1][p.id], b = pos[t][p.id], c = t < H.length - 1 && pos[t + 1][p.id];
+      if(a && b && !voisin(a, b)) l.push(`<span class="mal">${esc(p.nom)} : ${PIECES[a].de} (${esc(H[t - 1])}) ${PIECES[b].a} (${esc(H[t])}), c'est impossible : une porte au plus en un quart d'heure.</span>`);
+      if(b && c && !voisin(b, c)) l.push(`<span class="mal">${esc(p.nom)} : ${PIECES[b].de} (${esc(H[t])}) ${PIECES[c].a} (${esc(H[t + 1])}), c'est impossible : une porte au plus en un quart d'heure.</span>`);
+    });
+    const groupes = {}; PERS.forEach(p => { const r = (pos[t] || {})[p.id]; if(r) (groupes[r] = groupes[r] || []).push(p.nom); });
+    for(const [r, n] of Object.entries(groupes)) if(n.length > 1) l.push(`<span class="croise">À ${esc(H[t])}, ${esc(n.length === 1 ? n[0] : n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1])} se croisent ${PIECES[r].dans}.</span>`);
+    const et = $r('.etat'); if(et) et.innerHTML = l.join('');
+    const cp = $r('.copie'); if(cp){ const peut = t > 0 && PERS.some(p => pos[t - 1][p.id] && !pos[t][p.id]); cp.hidden = !peut; cp.textContent = t > 0 ? `Reprendre les positions de ${H[t - 1]}` : ''; }
+    const ca = $r('.carnet');
+    if(ca) ca.innerHTML = `<thead><tr><th scope="col">Heure</th>${PERS.map(p => `<th scope="col"><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</th>`).join('')}</tr></thead><tbody>${H.map((h, k) => {
+      const n = {}; PERS.forEach(p => { const r = pos[k][p.id]; if(r) n[r] = (n[r] || 0) + 1; });
+      return `<tr data-t="${k}" class="${k === t ? 'on' : ''}"><td>${esc(h)}</td>${PERS.map(p => { const r = pos[k][p.id]; return `<td class="${r && n[r] > 1 ? 'x' : ''}">${r ? PIECES[r].court : '·'}</td>`; }).join('')}</tr>`;
+    }).join('')}</tbody>`;
+  }
+  function rendreTemoin(){
+    const tb = $r('.temoins'), c = $r('.dit-carte'); if(!tb || !c) return;
+    tb.innerHTML = X.personnages.map((p, i) => `<button type="button" data-i="${i}" class="${i === S.temoin ? 'on' : ''}" aria-pressed="${i === S.temoin}"><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</button>`).join('');
+    const p = X.personnages[S.temoin];
+    c.innerHTML = `${media(srcDe(O, p.photo), 'portrait')}<h3><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</h3><p class="dit">« ${esc(p.dit)} »</p>`;
+  }
+  function majChoix(){
+    const qu = $r('.qui'), qd = $r('.quand');
+    if(qu) qu.innerHTML = X.personnages.map(p => `<button class="btn ghost${S.qui === p.id ? ' on' : ''}" type="button" data-q="${esc(p.id)}"><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</button>`).join('');
+    if(qd) qd.innerHTML = X.heures.map((h, k) => `<button class="btn ghost${S.quand === k ? ' on' : ''}" type="button" data-k="${k}">${esc(h)}</button>`).join('');
+    const a = $r('.accuser'); if(a) a.disabled = !(S.qui && S.quand !== null);
+  }
+  function poser(id, r){
+    const pos = P();
+    if(r) pos[S.t][id] = r; else delete pos[S.t][id];
+    S.pion = null; vib(15); const v = $r('.verif'); if(v) v.textContent = '';
+    dessiner();
+    if(sol && O.quandSolution) O.quandSolution(clone(X.solution));
+  }
+  function gagne(titre, texte){
+    S.fin = true;
+    const suite = !!O.suite && !O.edition;
+    bravo(hote, titre, texte, suite ? 'Continuer' : 'Rejouer', () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; remettre(); tout(); } });
+  }
+  function secouer(){ son('non'); vib(200); const c = $r('.choix'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
+  /* -- les gestes -- */
+  function svgPt(svg, e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
+  function pieceA(x, y){ const G = geo(); if(y >= G.H + 6 && x >= 0 && x <= 400) return 'bac'; for(const [k, z] of Object.entries(G.z)) if(x >= z[0] && x <= z[0] + z[2] && y >= z[1] && y <= z[1] + z[3]) return k; return null; }
+  racine.addEventListener('touchstart', e => { if(e.target.closest('.pion')) e.preventDefault(); }, {passive: false});
+  racine.addEventListener('pointerdown', e => {   // dans l'atelier, toucher un bloc ouvre son dossier (en plaçant la solution, les heures et le carnet servent au plan)
+    if(O.edition){ const b = e.target.closest('.enq-b'); if(b && O.quandBloc && !(sol && ['heures', 'plan', 'carnet'].includes(b.dataset.b))){ choisi = b.dataset.b; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x === b)); O.quandBloc(choisi); } }
+    const g = e.target.closest('.pion'); if(!g) return;
+    e.preventDefault();
+    const svg = g.ownerSVGElement;
+    glisse = {id: g.dataset.p, g, svg, x0: e.clientX, y0: e.clientY, bouge: false, sur: null};
+    try{ svg.setPointerCapture(e.pointerId); }catch(er){}
+  });
+  racine.addEventListener('pointermove', e => {
+    if(!glisse) return;
+    if(!glisse.bouge && Math.hypot(e.clientX - glisse.x0, e.clientY - glisse.y0) < 6) return;
+    if(!glisse.bouge){ glisse.bouge = true; glisse.g.classList.add('tient'); glisse.svg.querySelector('.pions').appendChild(glisse.g); }
+    const [x, y] = svgPt(glisse.svg, e); glisse.g.setAttribute('transform', `translate(${x} ${y}) scale(1.15)`);
+    const r = pieceA(x, y);
+    if(r !== glisse.sur){ glisse.svg.querySelectorAll('.survol').forEach(s => s.classList.remove('survol')); const s = r && r !== 'bac' && glisse.svg.querySelector(`.piece[data-r="${r}"]`); if(s) s.classList.add('survol'); glisse.sur = r; }
+  });
+  function lacher(e, annule){
+    if(!glisse) return; const d = glisse; glisse = null;
+    d.svg.querySelectorAll('.survol').forEach(s => s.classList.remove('survol'));
+    if(annule) return dessiner();
+    if(!d.bouge){ S.pion = S.pion === d.id ? null : d.id; return dessiner(); }
+    const [x, y] = svgPt(d.svg, e), r = pieceA(x, y);
+    if(r === 'bac') poser(d.id, null); else if(r) poser(d.id, r); else dessiner();
+  }
+  racine.addEventListener('pointerup', e => lacher(e, false));
+  racine.addEventListener('pointercancel', e => lacher(e, true));
+  racine.addEventListener('click', e => {
+    const T = e.target, c = s => T.closest(s);
+    if(c('.plan svg') && !c('.pion')){
+      const p = c('.piece'), b = c('.bac');
+      if(!S.pion){ if(p) toast(hote, "Touche d'abord un pion, ou fais-le glisser"); return; }
+      if(p) poser(S.pion, p.dataset.r); else if(b) poser(S.pion, null);
+      return;
+    }
+    let b;
+    if((b = c('.heures [data-t]'))){ S.t = +b.dataset.t; S.pion = null; dessiner(); }
+    else if((b = c('.carnet tr[data-t]'))){ S.t = +b.dataset.t; S.pion = null; dessiner(); const pl = $r('.plan'); if(pl) pl.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'center'}); }
+    else if(c('.copie')){ const pos = P(); X.personnages.forEach(p => { if(pos[S.t - 1][p.id] && !pos[S.t][p.id]) pos[S.t][p.id] = pos[S.t - 1][p.id]; }); dessiner(); if(sol && O.quandSolution) O.quandSolution(clone(X.solution)); }
+    else if((b = c('.temoins [data-i]'))){ S.temoin = +b.dataset.i; rendreTemoin(); }
+    else if(c('.verifier')){
+      let faux = 0, manquent = 0;
+      X.heures.forEach((h, k) => X.personnages.forEach(p => { const r = S.pos[k][p.id], v = (X.solution[k] || {})[p.id]; if(!r) manquent++; else if(v && r !== v) faux++; }));
+      const l = []; if(faux) l.push(`${faux} position${faux > 1 ? 's ne collent' : ' ne colle'} pas avec les témoignages`); if(manquent) l.push(`${manquent} position${manquent > 1 ? 's manquent' : ' manque'} encore`);
+      const v = $r('.verif'); if(v) v.textContent = l.length ? l.join(', ') + '.' : "Tous tes trajets collent avec les témoignages. À toi d'accuser !";
+    }
+    else if((b = c('.effacer'))){
+      if(!effT){ b.textContent = 'Sûr ? Touche encore'; effT = setTimeout(() => { const x = $r('.effacer'); if(x) x.textContent = 'Tout effacer'; effT = null; }, 3000); return; }
+      clearTimeout(effT); effT = null; b.textContent = 'Tout effacer';
+      if(sol){ X.solution = X.heures.map(() => ({})); if(O.quandSolution) O.quandSolution(clone(X.solution)); } else S.pos = X.heures.map(() => ({}));
+      S.t = 0; S.pion = null; const v = $r('.verif'); if(v) v.textContent = ''; dessiner();
+    }
+    else if((b = c('.qui [data-q]'))){ S.qui = b.dataset.q; majChoix(); }
+    else if((b = c('.quand [data-k]'))){ S.quand = +b.dataset.k; majChoix(); }
+    else if(c('.accuser')){
+      const r = X.reponse;
+      if(S.qui === r.qui && S.quand === r.quand){ gagne(r.gagneTitre, r.gagneTexte); return; }
+      secouer(); toast(hote, S.qui === r.qui ? r.fauxHeure : S.quand === r.quand ? r.fauxQui : r.faux);
+    }
+    else if(c('.valider')) valider();
+    else if(c('.indice')){ const l = X.indices.filter(s => s.trim()); if(S.ind < l.length){ const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Indice ' + (S.ind + 1) + ' : ' + l[S.ind]; $r('.hints').appendChild(p); S.ind++; } if(S.ind >= l.length) c('.indice').hidden = true; }
+  });
+  racine.addEventListener('input', e => { if(e.target.classList.contains('rep')) S.rep = e.target.value; });
+  racine.addEventListener('keydown', e => {
+    if(e.target.classList.contains('rep') && e.key === 'Enter'){ e.preventDefault(); valider(); return; }
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    const g = e.target.closest('.pion'), p = e.target.closest('.piece');
+    if(g){ e.preventDefault(); S.pion = S.pion === g.dataset.p ? null : g.dataset.p; dessiner(); }
+    else if(p && S.pion){ e.preventDefault(); poser(S.pion, p.dataset.r); }
+  });
+  function valider(){
+    const v = norm(S.rep); if(!v) return;
+    const ok = X.reponse.acceptes.map(norm).filter(Boolean);
+    if(ok.some(a => v === a || v.includes(a))) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte);
+    else { secouer(); toast(hote, X.reponse.faux); }
+  }
+  remettre(); tout();
+  return {
+    maj(d, o){ X = normaliser(d); if(o) O = o; remettre(); tout(); },
+    choisir(id){ choisi = id || ''; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x.dataset.b === choisi));
+      const b = choisi && racine.querySelector(`.enq-b[data-b="${choisi}"]`); if(b) b.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'}); },
+    solution(on){ sol = !!on && X.modele === 'plan'; S.pion = null; tout(); if(sol){ const pl = $r('.plan'); if(pl) pl.scrollIntoView({block: 'nearest'}); } },
+    detruire(){ clearTimeout(effT); racine.remove(); hote.querySelectorAll('.enq-gagne,.enq-toast').forEach(x => x.remove()); }
+  };
+}
+
+/* ---- la page de paramétrage : combien de joueurs, leurs prénoms, sur quel téléphone ---- */
+function parametrage(hote, data0, opts0){
+  style();
+  let X = normParam(data0), O = opts0 || {};
+  const p0 = O.partie && Array.isArray(O.partie.joueurs) ? O.partie.joueurs : [];
+  const S = {n: Math.max(X.mini, Math.min(X.maxi, p0.length || X.mini)), joueurs: p0.map(j => ({prenom: txt(j.prenom), tel: Math.max(1, +j.tel || 1)}))};
+  const racine = document.createElement('div'); racine.className = 'enq'; hote.appendChild(racine);
+  function tout(){
+    S.n = Math.max(X.mini, Math.min(X.maxi, S.n));
+    while(S.joueurs.length < S.n) S.joueurs.push({prenom: '', tel: 1});
+    racine.className = 'enq' + (O.format === 'pc' ? ' pc' : '') + (O.edition ? ' edition' : '');
+    const nbT = S.n;
+    racine.innerHTML = `<div class="enq-int"><section class="enq-b" data-b="param"><h1>${esc(X.titre)}</h1>${X.texte.trim() ? `<p class="lead">${esc(X.texte)}</p>` : ''}
+      <div class="card"><h3>Combien de joueurs ?</h3><div class="nb"><button type="button" class="moins" aria-label="Un joueur de moins"${S.n <= X.mini ? ' disabled' : ''}>−</button><output aria-live="polite">${S.n}</output><button type="button" class="plus" aria-label="Un joueur de plus"${S.n >= X.maxi ? ' disabled' : ''}>+</button></div></div>
+      ${S.joueurs.slice(0, S.n).map((j, i) => `<div class="card joueur" data-j="${i}"><label><span class="lib">Joueur ${i + 1} : son prénom</span><input type="text" class="prenom" autocomplete="off" value="${esc(j.prenom)}"></label>
+        ${X.telephones ? `<span class="lib">Sur quel téléphone ?</span><div class="tels">${Array.from({length: nbT}, (x, k) => `<button type="button" data-tel="${k + 1}" class="${j.tel === k + 1 ? 'on' : ''}" aria-pressed="${j.tel === k + 1}">Téléphone ${k + 1}</button>`).join('')}</div>` : ''}</div>`).join('')}
+      <div class="row"><button class="btn full go" type="button">${esc(X.bouton)}</button></div></section></div>`;
+  }
+  racine.addEventListener('click', e => {
+    const c = s => e.target.closest(s); let b;
+    if(c('.moins')){ S.n--; tout(); }
+    else if(c('.plus')){ S.n++; tout(); }
+    else if((b = c('[data-tel]'))){ const j = S.joueurs[+c('[data-j]').dataset.j]; j.tel = +b.dataset.tel; tout(); }
+    else if(c('.go')){
+      const L = S.joueurs.slice(0, S.n).map(j => ({prenom: j.prenom.trim(), tel: X.telephones ? Math.min(j.tel, S.n) : 1}));
+      if(L.some(j => !j.prenom)){ toast(hote, 'Écris le prénom de chaque joueur'); const i = L.findIndex(j => !j.prenom), f = racine.querySelectorAll('.prenom')[i]; if(f) f.focus(); return; }
+      if(O.edition){ toast(hote, 'Dans le jeu, on passe à la page suivante.'); return; }
+      if(O.quandFini) O.quandFini({joueurs: L});
+    }
+  });
+  racine.addEventListener('input', e => { if(e.target.classList.contains('prenom')) S.joueurs[+e.target.closest('[data-j]').dataset.j].prenom = e.target.value; });
+  racine.addEventListener('pointerdown', () => { if(O.edition && O.quandBloc) O.quandBloc('param'); });
+  tout();
+  return {maj(d, o){ X = normParam(d); if(o) O = o; tout(); }, choisir(){}, solution(){}, detruire(){ racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
+}
+
+window.Enigmes = {version: 32, NOMS, BLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage};
+})();
