@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V20) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V21) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -274,6 +274,33 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .pas button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);font-size:20px;line-height:1;padding:0}
 .pas output{min-width:52px;text-align:center;font-weight:600}
 .grille2{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+/* V21 : la Chronologie : chaque fond, chaque élément sur sa ligne du temps, en secondes */
+.chr-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+#chrTotal{font-size:13.5px;color:var(--soft)}
+#chrTotal b{color:var(--ink)}
+.chr-zone{position:relative;--nom:84px;margin-bottom:12px}
+.chr-regle{position:relative;height:20px;margin:0 10px 2px calc(var(--nom) + 8px);border-bottom:1px solid var(--line)}
+.chr-regle span{position:absolute;bottom:3px;transform:translateX(-50%);font-size:11px;color:var(--soft);font-variant-numeric:tabular-nums}
+.chr-regle span:first-child{transform:none}
+.chr-ligne{display:grid;grid-template-columns:var(--nom) minmax(0,1fr);gap:8px;align-items:center;width:100%;min-height:36px;padding:0 10px 0 0;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left}
+.chr-ligne:hover{background:#13201d}
+.chr-ligne.ouverte{background:#1b3530}
+.chr-ligne.cache{opacity:.5}
+.chr-nom{padding-left:8px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chr-ligne.ouverte .chr-nom{color:var(--acc);font-weight:600}
+.chr-piste{position:relative;height:22px}
+.chr-piste i{position:absolute;top:50%;transform:translateY(-50%)}
+.chr-la{height:2px;background:rgba(124,196,176,.35)}
+.chr-a{height:12px;border-radius:6px;background:var(--acc)}
+.chr-s{height:12px;border-radius:6px;background:#d08a6c}
+.chr-piste i.point{width:10px;height:10px;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
+.chr-lecture{position:absolute;top:0;bottom:0;left:calc(var(--nom) + 8px);right:10px;pointer-events:none}
+.chr-lecture i{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.7)}
+.chr-dos{border-radius:12px}
+.chr-dos .chr-titre{margin:2px 0 0;font-weight:600;color:var(--acc)}
+.chr-fini{margin:-4px 0 12px;font-size:13.5px;color:var(--soft)}
+.chr-fini b{color:var(--ink)}
+.chr-dos #cSuite{margin:0 0 4px}
 .ligne-pas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:12px 0}
 .lib-pas{font-size:14px;color:var(--soft)}
 .ligne-pas .pas + .lib-pas{margin-left:18px}
@@ -380,7 +407,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V20</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V21</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -388,7 +415,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=20"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=21"></iframe></div>
     </div>
     <div class="vue-grande" id="vueImage"></div>
     <div class="barre">
@@ -434,6 +461,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
         <button type="button" role="tab" data-fam="titre" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Titres</button>
         <button type="button" role="tab" data-fam="texte" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Textes</button>
         <button type="button" role="tab" data-fam="touche" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Touches</button>
+        <button type="button" role="tab" data-fam="chrono" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Chronologie</button>
       </div>
       <button type="button" class="fam-fleche" id="famD" aria-label="Voir les onglets à droite" hidden>›</button>
       </div>
@@ -450,6 +478,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
           <button type="button" class="petit danger" id="fondSuppr" hidden>Supprimer ce fond</button>
           </div>
         </div>
+        <div class="chrono" id="pgChrono" hidden></div>
         <div id="calques" hidden></div>
       </div>
     </section>
@@ -571,9 +600,9 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=20"></script>
-<script src="qr.js?v=20"></script>
-<!-- ?v= : à changer à chaque version (V20) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="atelier.js?v=20"></script>
+<script src="../decors/manoir.js?v=21"></script>
+<script src="qr.js?v=21"></script>
+<!-- ?v= : à changer à chaque version (V21) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
+<script src="atelier.js?v=21"></script>
 </body>
 </html>

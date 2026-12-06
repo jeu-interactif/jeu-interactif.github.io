@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V20). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V21). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -34,18 +34,8 @@ button{font:inherit;color:inherit}
 .el.texte .contenu{display:block;min-height:1em}
 .el.touche{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 .6em;border:0;border-radius:calc(var(--k)*14px);background:var(--acc);color:#06201a;font-weight:600;line-height:1.15;cursor:pointer}
 .el.touche.contour{background:rgba(11,21,19,.55);color:var(--ink);border:calc(var(--k)*1.5px) solid var(--acc)}
-/* l'apparition d'un titre ou d'un texte (V14) : tout de suite, en fondu, de gauche à droite, en montant, lettre par lettre ; tout de suite ou après quelques secondes */
 .el.texte.sombre{text-shadow:0 1px 2px rgba(255,255,255,.5)}
-.el[data-entree]{transition:opacity 1.2s ease,transform 1.1s ease,clip-path 1.6s ease-in-out}
-.el[data-entree="direct"]:not(.entre){visibility:hidden}
-.el[data-entree="fondu"]:not(.entre){opacity:0}
-.el[data-entree="bas"]:not(.entre){opacity:0;transform:translateY(calc(var(--k)*26px))}
-.el[data-entree="gauche"]{clip-path:inset(-30% -6% -30% -6%)}
-.el[data-entree="gauche"]:not(.entre){clip-path:inset(-30% 100% -30% -6%)}
-.el[data-entree="lettres"] .l{opacity:0}
-.el[data-entree="lettres"].entre .l{animation:lettre .06s linear forwards;animation-delay:calc(var(--i)*var(--vit))}
-@keyframes lettre{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.el[data-entree]{transition:opacity .6s ease}.el[data-entree="bas"]:not(.entre){transform:none}.el[data-entree="gauche"],.el[data-entree="gauche"]:not(.entre){clip-path:none}.el[data-entree="gauche"]:not(.entre){opacity:0}}
+/* V21 : la Chronologie (chaque fond, chaque élément arrive et repart à sa façon, à son heure) : des animations du navigateur, voir « la chronologie » dans le script */
 /* les fonds d'une page (V16 ; plusieurs en V17, Fond 1 en dessous) : une couleur, ou une image de la galerie, derrière tout le reste */
 .fond-image{position:absolute;inset:0;z-index:-1;pointer-events:none;background:#08100f}
 .fond-image canvas,.fond-image img{display:block;width:100%;height:100%;object-fit:cover}
@@ -68,8 +58,8 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V20</p>
-<script src="/decors/manoir.js?v=20"></script>
+<p class="ver" id="ver">V21</p>
+<script src="/decors/manoir.js?v=21"></script>
 <script>
 (function(){
 'use strict';
@@ -94,22 +84,23 @@ function unite(){ scene.style.setProperty('--k', (scene.clientWidth || innerWidt
 
 /* ---------- dessiner la page ---------- */
 const rappel = (nom, ...a) => { if(typeof window.Jeu[nom] === 'function') window.Jeu[nom](...a); };
-function sansFond(){ fondsO.forEach(o => { if(o.manoir) o.manoir.arreter(); o.n.remove(); }); fondsO = []; }
+function sansFond(){ fondsO.forEach(o => { clearTimeout(o.tFin); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); fondsO = []; }
 const fondsDe = p => Array.isArray(p.fonds) ? p.fonds.map(x => x || {})   // V17 : plusieurs fonds, les mêmes sur le téléphone et l'ordinateur
                    : [(p.fonds && p.fonds[format()]) || {couleur: p.fond, image: p.fondImage || ''}];   // V16 : un seul, par version ; avant : p.fond
 function fondsPoser(L){   // chaque fond couvre tout l'écran : sa couleur, et son image de la galerie s'il en a une
   while(fondsO.length > L.length){ const o = fondsO.pop(); if(o.manoir) o.manoir.arreter(); o.n.remove(); }
   L.forEach((F, i) => {
-    let o = fondsO[i];
+    let o = fondsO[i]; const neuf = !o;
     if(!o){ const n = document.createElement('div'); n.className = 'fond-image'; o = fondsO[i] = {n, cle: null, manoir: null}; if(i) fondsO[i - 1].n.after(n); else scene.prepend(n); }
     const id = F.image && (JEU.images || {})[F.image] ? F.image : '';
     o.n.style.background = couleur(F.couleur);
     o.n.hidden = edition && fondMax !== null && i > fondMax;
     contenuImage(o, {image: id});
     if(id) o.n.setAttribute('role', 'img'); else { o.n.removeAttribute('role'); o.n.removeAttribute('aria-label'); }
+    if(neuf && !edition) programmer(o, F);   // V21 : un joueur arrive sur la page : chaque fond arrive à sa façon, à son heure
   });
 }
-function vider(){ finirEcrire(); sansFond(); noeuds.forEach(o => { clearTimeout(o.tEntree); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
+function vider(){ finirEcrire(); sansFond(); noeuds.forEach(o => { clearTimeout(o.tFin); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
 function contenuImage(o, el){
   const im = (JEU.images || {})[el.image] || null;
   const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '']) : 'aucune';
@@ -127,7 +118,7 @@ function rendre(){
   if(!p){ vider(); return; }
   if(scene.dataset.page !== p.id){ vider(); scene.dataset.page = p.id; }
   const L = fondsDe(p);
-  scene.style.background = couleur((L[0] || {}).couleur);
+  scene.style.background = !edition && tardif(L[0] || {}) ? '#000' : couleur((L[0] || {}).couleur);   // V21 : un Fond 1 qui arrive (ou repart) le fait sur du noir
   fondsPoser(L);
   unite();
   const vus = new Set();
@@ -136,7 +127,7 @@ function rendre(){
     if(m.cache) return;
     vus.add(el.id);
     let o = noeuds.get(el.id), neuf = false;
-    if(o && o.type !== el.type){ clearTimeout(o.tEntree); if(o.manoir) o.manoir.arreter(); o.n.remove(); o = null; }
+    if(o && o.type !== el.type){ clearTimeout(o.tFin); if(o.manoir) o.manoir.arreter(); o.n.remove(); o = null; }
     if(!o){
       neuf = true;
       const n = document.createElement(el.type === 'touche' ? 'button' : 'div');
@@ -153,7 +144,7 @@ function rendre(){
     s.zIndex = String((plein ? 0 : 1000) + (+m.z || 0));
     if(el.type === 'image') contenuImage(o, el);
     else {
-      if(ecrit !== el.id && o.texte !== (el.texte || '')){ o.texte = el.texte || ''; if(n.dataset.entree === 'lettres') finEntree(o); n.firstChild.textContent = o.texte; }
+      if(ecrit !== el.id && o.texte !== (el.texte || '')){ o.texte = el.texte || ''; if(o.lettres) finEntree(o); n.firstChild.textContent = o.texte; }
       s.fontWeight = el.gras === true ? '700' : el.gras === false ? (el.type === 'touche' ? '400' : '500') : '';
       s.fontStyle = el.italique ? 'italic' : '';
       s.fontSize = 'calc(var(--k)*' + (+m.taille || 18) + 'px)';
@@ -169,7 +160,7 @@ function rendre(){
     let pg = n.querySelector('.poignee');
     if(edition && choisi === el.id && !plein && ecrit !== el.id){ if(!pg){ pg = document.createElement('span'); pg.className = 'poignee'; pg.title = 'Agrandir ou rétrécir'; n.appendChild(pg); } }
     else if(pg) pg.remove();
-    if(neuf && !edition) entree(o, el);   // un joueur arrive sur la page : chaque titre, chaque texte apparaît à sa façon
+    if(neuf && !edition) programmer(o, el);   // un joueur arrive sur la page : chaque élément arrive à sa façon, à son heure (V21 : la Chronologie)
   });
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
   if(ecrit && !noeuds.has(ecrit)) ecrit = null;
@@ -180,34 +171,77 @@ function rendre(){
   if(!ATELIER && JEU.nom) document.title = JEU.nom;
 }
 function appliquer(j){ if(!j || typeof j !== 'object') return; JEU = j; rendre(); }
-function entree(o, el){
-  const a = el.apparition || 'direct', d = Math.max(0, +el.delai || 0)*1000, n = o.n;
+/* ---------- la chronologie (V21, Luc : « le fond arrive au temps 0, dès que la page s'ouvre […] l'image 2 secondes après […] on sait à quel moment ça termine ») ----------
+   chaque fond, chaque élément : comment il arrive (apparition), à quelle seconde après l'ouverture de la page (delai), en combien de secondes (duree) ;
+   et s'il repart : comment (sortie), à quelle seconde (sortieA), en combien de secondes (sortieDuree). Rien de réglé : tout est là d'un coup.
+   Ce sont des animations du navigateur (element.animate) : chacune a son départ et sa durée, à la milliseconde. */
+const MOINS = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DUREE = {fondu: 1.2, gauche: 1.6, bas: 1.1};   // les durées des titres et textes d'avant (V14), quand rien n'est réglé
+function dureeDe(x, mode, champ, n){
+  if(+x[champ] > 0) return +x[champ];
+  if(mode === 'lettres') return Math.max(25, Math.min(70, 4500/Math.max(1, n)))*n/1000;
+  return DUREE[mode] || 1;
+}
+function loin(mode){   // là d'où il arrive, ou vers où il repart
+  const k = parseFloat(scene.style.getPropertyValue('--k')) || 1;
+  const m = {fondu: {opacity: 0}, arriere: {opacity: 0, transform: 'scale(.3)'}, agrandir: {transform: 'scale(0)'},
+             dessus: {transform: 'translateY(-110vh)'}, dessous: {transform: 'translateY(110vh)'}, droite: {transform: 'translateX(110vw)'}, cotegauche: {transform: 'translateX(-110vw)'},
+             bas: {opacity: 0, transform: 'translateY(' + 26*k + 'px)'}, gauche: {clipPath: 'inset(-30% 100% -30% -6%)'}}[mode];
+  if(!m) return null;
+  return MOINS && mode !== 'fondu' ? {opacity: 0} : m;   // l'appareil demande moins d'animations : un simple fondu
+}
+const ici = a => { const r = {}; Object.keys(a).forEach(p => { r[p] = p === 'opacity' ? 1 : p === 'transform' ? 'none' : 'inset(-30% -6% -30% -6%)'; }); return r; };
+const repart = x => !!x.sortie && x.sortie !== 'aucune';
+const tardif = F => (!!F.apparition && F.apparition !== 'direct') || +F.delai > 0 || repart(F);
+function lettresDe(o){   // le texte en lettres, chacune à part (« lettre par lettre »)
+  const c = o.n.querySelector('.contenu'); if(!c) return [];
+  if(!o.lettres){ c.textContent = ''; [...(o.texte || '')].forEach(ch => { const s = document.createElement('span'); s.className = 'l'; s.textContent = ch; c.appendChild(s); }); o.lettres = true; }
+  return [...c.children];
+}
+function parLettres(o, x, mode, champ, depart, arrive){
+  const ls = lettresDe(o), du = dureeDe(x, mode, champ, ls.length)*1000, vit = du/Math.max(1, ls.length);
+  const A = ls.map((s, i) => s.animate(arrive ? [{opacity: 0}, {opacity: 1}] : [{opacity: 1}, {opacity: 0}],
+                                       {duration: Math.max(1, Math.min(60, vit)), delay: depart + i*vit, fill: arrive ? 'backwards' : 'forwards'}));
+  return {A, fin: depart + du};
+}
+function programmer(o, x){   // o : son nœud dans la page ; x : l'élément ou le fond, avec ses réglages. Rend sa fin, en ms après l'ouverture de la page
   finEntree(o);
-  if(!/^(fondu|gauche|bas|lettres)$/.test(a) && !d) return;
-  let duree = a === 'gauche' ? 1700 : 1300;
-  if(a === 'lettres'){
-    const t = el.texte || '', c = n.querySelector('.contenu'), ls = [...t];
-    if(c){
-      const vit = Math.round(Math.max(25, Math.min(70, 4500/Math.max(1, ls.length))));
-      n.style.setProperty('--vit', vit + 'ms'); c.textContent = '';
-      ls.forEach((ch, i) => { const s = document.createElement('span'); s.className = 'l'; s.style.setProperty('--i', i); s.textContent = ch; c.appendChild(s); });
-      duree = ls.length*vit + 150;
+  const n = o.n, a = x.apparition || 'direct', d = Math.max(0, +x.delai || 0)*1000, texte = o.type === 'texte';
+  let A = [], fin = 0;
+  if(a === 'lettres' && texte){ const r = parLettres(o, x, a, 'duree', d, true); A = r.A; fin = r.fin; }
+  else if(loin(a)){ const e = loin(a), du = dureeDe(x, a, 'duree')*1000; A.push(n.animate([e, ici(e)], {duration: du, delay: d, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards'})); fin = d + du; }
+  else if(d){ A.push(n.animate([{visibility: 'hidden'}, {visibility: 'hidden'}], {duration: 0, delay: d, fill: 'backwards'})); fin = d; }   // d'un coup, mais plus tard
+  if(repart(x)){
+    const s = x.sortie, t = Math.max(0, +x.sortieA || 0)*1000;
+    if(s === 'lettres' && texte){ const r = parLettres(o, x, s, 'sortieDuree', t, false); A = A.concat(r.A); fin = Math.max(fin, r.fin); }
+    else if(loin(s)){
+      const e = loin(s), du = dureeDe(x, s, 'sortieDuree')*1000;
+      A.push(n.animate([Object.assign(ici(e), {visibility: 'visible'}), Object.assign({}, e, {visibility: 'hidden'})], {duration: du, delay: t, easing: 'cubic-bezier(.6,0,.8,.4)', fill: 'forwards'}));
+      fin = Math.max(fin, t + du);
     }
+    else { A.push(n.animate([{visibility: 'hidden'}, {visibility: 'hidden'}], {duration: 0, delay: t, fill: 'forwards'})); fin = Math.max(fin, t); }
   }
-  n.dataset.entree = /^(fondu|gauche|bas|lettres)$/.test(a) ? a : 'direct';
-  void n.offsetWidth;   // l'état de départ est posé avant de lancer
-  o.tEntree = setTimeout(() => { n.classList.add('entre'); o.tEntree = setTimeout(() => finEntree(o), duree); }, d + 40);
+  o.anims = A;
+  if(A.length){ n.dataset.entree = a; if(!edition && !repart(x)) o.tFin = setTimeout(() => finEntree(o), fin + 80); }   // arrivé et il reste : il redevient un élément tout simple
+  return fin;
 }
-function finEntree(o){
-  clearTimeout(o.tEntree); o.tEntree = 0;
-  const n = o.n; if(!n.dataset.entree) return;
-  const lettres = n.dataset.entree === 'lettres';
-  delete n.dataset.entree; n.classList.remove('entre');
-  if(lettres){ const c = n.querySelector('.contenu'); if(c) c.textContent = o.texte || ''; }
+function finEntree(o){   // plus d'animation : il est là, tel quel
+  clearTimeout(o.tFin); o.tFin = 0;
+  (o.anims || []).forEach(x => x.cancel()); o.anims = [];
+  delete o.n.dataset.entree;
+  if(o.lettres){ o.lettres = false; const c = o.n.querySelector('.contenu'); if(c) c.textContent = o.texte || ''; }
 }
-function jouer(id){   // l'atelier : montrer l'apparition d'un élément dans l'aperçu
-  const o = noeuds.get(id), p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id);
-  if(o && el && ecrit !== id) entree(o, el);
+let tJouer = 0;
+function jouer(id){   // l'atelier : jouer dans l'aperçu un élément ou un fond (id), ou toute la page (sans id), depuis l'ouverture de la page ; rend la durée (ms)
+  const p = pageCourante(); if(!p) return 0;
+  clearTimeout(tJouer);
+  noeuds.forEach(finEntree); fondsO.forEach(finEntree);
+  const L = fondsDe(p); let fin = 0;
+  fondsO.forEach((o, i) => { const F = L[i]; if(F && !o.n.hidden && (!id || F.id === id)) fin = Math.max(fin, programmer(o, F)); });
+  if(!id && tardif(L[0] || {})) scene.style.background = '#000';
+  (p.elements || []).forEach(el => { const o = noeuds.get(el.id); if(o && (!id || el.id === id) && ecrit !== el.id) fin = Math.max(fin, programmer(o, el)); });
+  if(edition) tJouer = setTimeout(() => { noeuds.forEach(finEntree); fondsO.forEach(finEntree); rendre(); }, fin + 700);   // dans l'atelier, ensuite, tout redevient visible
+  return fin;
 }
 function montrer(id){ finirEcrire(); if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
 if('ResizeObserver' in window) new ResizeObserver(() => { unite(); if(!formatForce && JEU && scene.dataset.format !== format()){ scene.dataset.format = format(); rendre(); } }).observe(scene);
@@ -351,12 +385,12 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 20, appliquer, montrer, vignette, jouer,
+  version: 21, appliquer, montrer, vignette, jouer,
   voirFond(i){ fondMax = i === null || i === undefined ? null : +i; if(JEU) rendre(); },   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
   edition(on){ if(!on) finirEcrire(); const avant = edition; edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null;
-    if(avant && !edition) vider(); else if(edition) noeuds.forEach(finEntree);   // « Essayer » : la page repart, chaque titre, chaque texte apparaît
+    clearTimeout(tJouer); if(avant && !edition) vider(); else if(edition){ noeuds.forEach(finEntree); fondsO.forEach(finEntree); }   // « Essayer » : la page repart, chaque élément arrive à son heure
     rendre(); },
   choisir: id => choisir(id, false),
   ecrire, finirEcrire, ecrit: () => ecrit,

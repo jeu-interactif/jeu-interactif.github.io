@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V20 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V21 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -99,11 +99,13 @@ function normImage(x){
   return x.type === 'photo' ? {id: x.id, nom: x.nom || 'Photo', type: 'photo', fichier: x.fichier || 'images/' + x.id + '.jpg', sha: x.sha || null}
                             : {id: x.id, nom: x.nom || 'Dessin', type: 'dessin', base: x.base || 'manoir', reglages: Object.assign({}, REGLAGES_DEPART, x.reglages || {})};
 }
+const TEMPS = ['apparition', 'delai', 'duree', 'sortie', 'sortieA', 'sortieDuree'];   // V21 : la Chronologie d'un fond
+const tempsDe = x => { const r = {}; TEMPS.forEach(k => { if(x[k] !== undefined && x[k] !== null) r[k] = x[k]; }); return r; };
 function normFond(x, d){   // un fond : {id, nom, couleur, image} ; celui de la V16 avait {tel: {couleur, image}, pc: {…}} : on prend le téléphone (l'image de l'ordinateur s'il n'en a pas)
   const t = x.tel && typeof x.tel === 'object' ? x.tel : x, c = x.pc && typeof x.pc === 'object' ? x.pc : {};
   const im = [t.image, c.image].find(v => typeof v === 'string' && v);
-  return {id: x.id || nouvelId('fd'), nom: typeof x.nom === 'string' ? x.nom : '',
-          couleur: /^#[0-9a-f]{3,8}$/i.test(t.couleur || '') ? t.couleur : d.couleur, image: im || (typeof t.image === 'string' ? '' : d.image)};
+  return Object.assign(tempsDe(x), {id: x.id || nouvelId('fd'), nom: typeof x.nom === 'string' ? x.nom : '',
+          couleur: /^#[0-9a-f]{3,8}$/i.test(t.couleur || '') ? t.couleur : d.couleur, image: im || (typeof t.image === 'string' ? '' : d.image)});
 }
 function normPage(p){
   const m = p.mises || {}, d = {couleur: p.fond || FONDS[0], image: p.fondImage || ''};   // avant la V16 : un seul fond (p.fond, p.fondImage)
@@ -300,7 +302,7 @@ function brancher(){
   if(!m || !m.edition){ setTimeout(brancher, 80); return; }
   m.format(format); m.edition(mode === 'modifier'); cadrer();
   m.quandChange = (id, patch) => { const p = pageCourante(); if(!p) return; Object.assign(mise(p, format, id), patch); changer(true); rendreFiche(); };
-  m.quandSelection = id => { sel.el = id; if(id) ficheOuverte = true; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); } };
+  m.quandSelection = id => { sel.el = id; if(id) ficheOuverte = true; if(id && famille === 'chrono') chrOuvert = id; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); } };
   m.quandPage = id => { sel.page = id; sel.el = null; rendreCote(); rendrePanneau(); };
   m.quandTexte = (id, t, fini) => {   // le texte écrit directement dans l'aperçu
     const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
@@ -693,14 +695,22 @@ function rendreMiseEnPage(){
 const POLICES = [['elegante', 'Élégante', '"Cormorant Garamond",Georgia,serif'], ['simple', 'Simple', 'Inter,system-ui,sans-serif'], ['gravee', 'Gravée', 'Cinzel,Georgia,serif'],
                  ['manuscrite', 'Manuscrite', '"Dancing Script",cursive'], ['machine', 'Machine à écrire', '"Special Elite","Courier New",monospace'], ['gothique', 'Gothique', 'UnifrakturMaguntia,Georgia,serif']];
 const ENCRES = [['#ece4d6', 'Ivoire'], ['#ffffff', 'Blanc'], ['#e8c170', 'Or'], ['#b3261e', 'Rouge sang'], ['#7cc4b0', 'Vert d\'eau'], ['#9fc3e8', 'Bleu pâle'], ['#b9a3d6', 'Lilas'], ['#14201d', 'Noir']];
-const APPARITIONS = [['direct', 'Tout de suite'], ['fondu', 'En fondu'], ['gauche', 'De gauche à droite'], ['bas', 'En montant'], ['lettres', 'Lettre par lettre']];
-const DELAIS = [[0, 'Dès l\'arrivée'], [1, 'Après 1 s'], [2, 'Après 2 s'], [3, 'Après 3 s'], [5, 'Après 5 s']];
-const FAMILLES = {fond: ['Fond'], image: ['Images', 'une image', 'Image'], titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], touche: ['Touches', 'une touche', 'Touche']};
+// V21 : la Chronologie : comment chaque fond, chaque élément arrive (et repart)
+const ARRIVEES = [['direct', 'D\'un coup'], ['fondu', 'En fondu'], ['arriere', 'Depuis l\'arrière'], ['agrandir', 'En s\'agrandissant'], ['dessus', 'Du dessus'],
+                  ['droite', 'De la droite'], ['cotegauche', 'De la gauche'], ['dessous', 'Du bas']];
+const ARRIVEES_TEXTE = [['lettres', 'Lettre par lettre'], ['gauche', 'Dévoilé de gauche à droite'], ['bas', 'En montant']];
+const DEPARTS = [['aucune', 'Aucune : il reste'], ['fondu', 'En fondu'], ['arriere', 'Vers l\'arrière'], ['agrandir', 'En rétrécissant'], ['dessus', 'Vers le haut'],
+                 ['droite', 'Vers la droite'], ['cotegauche', 'Vers la gauche'], ['dessous', 'Vers le bas'], ['direct', 'D\'un coup']];
+const DUREE0 = {fondu: 1.2, gauche: 1.6, bas: 1.1};   // comme le moteur, quand rien n'est réglé
+const sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
+let chrOuvert = '';   // la ligne ouverte dans la Chronologie (l'id du fond ou de l'élément)
+const FAMILLES = {fond: ['Fond'], image: ['Images', 'une image', 'Image'], titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], touche: ['Touches', 'une touche', 'Touche'], chrono: ['Chronologie']};
 let famille = 'fond', ficheOuverte = false, cleCalques = '';
 function sousTitre(p, e){
   const m = mise(p, format, e.id), t = [];
   if(e.type === 'touche'){ const o = optionsFonction(jeuCourant()).find(x => x[0] === valeurFonction(e)); if(o) t.push(o[1]); }
-  if(e.type === 'texte'){ const a = APPARITIONS.find(x => x[0] === e.apparition), d = +e.delai || 0; if(a && a[0] !== 'direct') t.push(a[1].toLowerCase()); if(d) t.push('après ' + d + ' s'); }
+  const a = ARRIVEES.concat(ARRIVEES_TEXTE).find(x => x[0] === e.apparition), d = +e.delai || 0;   // réglés dans la Chronologie (V21)
+  if(a && a[0] !== 'direct') t.push(a[1].toLowerCase()); if(d) t.push('à ' + sec(d));
   if(m.cache) t.push('pas sur la version ' + NOM_FORMAT[format]);
   return t.join(' · ');
 }
@@ -742,15 +752,17 @@ function rendreGalerieFond(p){
 }
 function rendreCalques(){
   const p = pageCourante(); if(!p) return;
-  const e0 = elCourant(); if(e0 && genre(e0) !== famille) famille = genre(e0);   // l'onglet suit l'élément choisi
+  const e0 = elCourant(); if(e0 && famille !== 'chrono' && genre(e0) !== famille) famille = genre(e0);   // l'onglet suit l'élément choisi (pas la Chronologie : elle les a tous)
   $('familles').querySelectorAll('[data-fam]').forEach(b => { const oui = b.dataset.fam === famille; b.setAttribute('aria-selected', String(oui)); b.tabIndex = oui ? 0 : -1;
-    if(oui && famVue !== famille){ famVue = famille; const f = $('familles'); if(b.offsetLeft < f.scrollLeft || b.offsetLeft + b.offsetWidth > f.scrollLeft + f.clientWidth) f.scrollLeft = b.offsetLeft - 30; } });
+    if(oui && famVue !== famille){ famVue = famille; const f = $('familles'), rf = f.getBoundingClientRect(), rb = b.getBoundingClientRect();   // la touche choisie se voit en entier (hors du fondu des bords)
+      if(rb.left < rf.left + 26) f.scrollLeft -= rf.left + 26 - rb.left; else if(rb.right > rf.right - 26) f.scrollLeft += rb.right - rf.right + 26; } });
   requestAnimationFrame(majFleches);
   $('titreFam').textContent = FAMILLES[famille][0];
-  const box = $('calques'), fond = famille === 'fond';
-  $('pgFonds').hidden = !fond; box.hidden = fond;
+  const box = $('calques'), fond = famille === 'fond', chrono = famille === 'chrono';
+  $('pgFonds').hidden = !fond; box.hidden = fond || chrono; $('pgChrono').hidden = !chrono;
   if(!fond){ const mv = M(); if(mv && mv.voirFond) mv.voirFond(null); }   // hors de l'onglet Fond : l'aperçu montre tous les fonds
   if(fond){ rendreFond(p); cleCalques = ''; return; }
+  if(chrono){ rendreChrono(p); cleCalques = ''; return; }
   const [nom, un, mot] = FAMILLES[famille];
   const els = p.elements.filter(e => genre(e) === famille);   // numérotés dans l'ordre où on les a posés : « Image 1 » reste « Image 1 »
   const ouvert = ficheOuverte && e0 && genre(e0) === famille ? e0.id : '';
@@ -786,6 +798,87 @@ function rendreCalques(){
   const v = d.querySelector('.vign'), im = v && trouver(P.images, e.image);   // la vignette de l'image choisie
   if(v) v.style.backgroundImage = im ? `url('${srcImage(im)}')` : '';
 }
+/* ---------- la Chronologie (V21, Luc : « le fond arrive au temps 0 […] l'image 2 secondes après […] il faut marquer une zone finie à 5 secondes ») ----------
+   chaque fond, chaque élément de la page sur sa ligne du temps, en secondes ; dessous, le dossier de la ligne touchée :
+   son apparition (comment, à quelle seconde, en combien de temps : fini à…), sa disparition (pareil). Rien de réglé : tout apparaît d'un coup.
+   Le moteur joue tout ça (programmer, Jeu.jouer) : « Essayer », le jeu fini, et « ▶ Jouer la page » ici. */
+function dureeChr(x, mode, champ){
+  if(!mode || mode === 'direct' || mode === 'aucune') return 0;
+  if(+x[champ] > 0) return +x[champ];
+  if(mode === 'lettres'){ const n = Math.max(1, [...(x.texte || '')].length); return Math.max(25, Math.min(70, 4500/n))*n/1000; }
+  return DUREE0[mode] || 1;
+}
+function tempsChr(x){   // a : il commence à arriver ; b : il est arrivé ; s : il commence à repartir ; t : il est parti (s et t : null s'il reste)
+  const a = +x.delai || 0, b = a + dureeChr(x, x.apparition, 'duree');
+  const s = x.sortie && x.sortie !== 'aucune' ? +x.sortieA || 0 : null;
+  return {a, b, s, t: s === null ? null : s + dureeChr(x, x.sortie, 'sortieDuree')};
+}
+function lignesChrono(p){   // les fonds, puis les images, les titres, les textes, les touches, numérotés comme leurs onglets
+  const L = p.fonds.map((F, i) => ({k: F.id, nom: F.nom || 'Fond ' + (i + 1), x: F, g: 'fond'}));
+  ['image', 'titre', 'texte', 'touche'].forEach(g => p.elements.filter(e => genre(e) === g).forEach((e, i) => {
+    if(!e.cote) L.push({k: e.id, nom: FAMILLES[g][2] + ' ' + (i + 1), x: e, g, cache: !!mise(p, format, e.id).cache});
+  }));
+  return L;
+}
+function rendreChrono(p){
+  const box = $('pgChrono'), L = lignesChrono(p);
+  if(!L.some(l => l.k === chrOuvert)) chrOuvert = '';
+  const T = L.reduce((m, l) => { const t = tempsChr(l.x); return Math.max(m, t.b, t.t || 0); }, 0);
+  const E = Math.max(5, Math.ceil(T + .5)), pc = v => (Math.max(0, v)/E*100).toFixed(2) + '%', pasR = E <= 12 ? 1 : E <= 30 ? 5 : 10;
+  let regle = ''; for(let s = 0; s <= E; s += pasR) regle += `<span style="left:${pc(s)}">${s}</span>`;
+  const lignes = L.map(l => {
+    const t = tempsChr(l.x), fin = t.s === null ? E : t.s;
+    const arr = t.b > t.a ? `<i class="chr-a" style="left:${pc(t.a)};width:${pc(t.b - t.a)}"></i>` : `<i class="chr-a point" style="left:${pc(t.a)}"></i>`;
+    const dep = t.s === null ? '' : t.t > t.s ? `<i class="chr-s" style="left:${pc(t.s)};width:${pc(t.t - t.s)}"></i>` : `<i class="chr-s point" style="left:${pc(t.s)}"></i>`;
+    return `<button type="button" class="chr-ligne${l.k === chrOuvert ? ' ouverte' : ''}${l.cache ? ' cache' : ''}" data-k="${esc(l.k)}" aria-expanded="${l.k === chrOuvert}">`
+      + `<span class="chr-nom">${esc(l.nom)}</span><span class="chr-piste"><i class="chr-la" style="left:${pc(t.b)};width:${pc(fin - t.b)}"></i>${arr}${dep}</span></button>`;
+  }).join('');
+  box.innerHTML = `<div class="chr-tete"><button type="button" class="petit" id="chrJouer">▶ Jouer la page</button><span id="chrTotal">${T ? 'Tout est fini à <b>' + sec(T) + '</b>' : 'Rien de réglé : tout apparaît d\'un coup'}</span></div>
+    <div class="chr-zone"><div class="chr-regle" aria-hidden="true">${regle}</div>${lignes}<div class="chr-lecture" id="chrLecture" hidden><i></i></div></div>
+    <div id="chrDossier"></div>`;
+  box.querySelectorAll('.chr-ligne').forEach(b => { b.onclick = () => {
+    chrOuvert = chrOuvert === b.dataset.k ? '' : b.dataset.k;
+    sel.el = chrOuvert && trouver(p.elements, chrOuvert) ? chrOuvert : null; appliquer();   // l'élément est choisi dans l'aperçu : on voit lequel c'est
+    rendreChrono(p);
+  }; });
+  $('chrJouer').onclick = () => {   // l'aperçu joue la page depuis son ouverture ; un trait blanc avance sur la ligne du temps
+    const m = M(); if(!m || !m.jouer) return;
+    const fin = m.jouer() || 0, lec = $('chrLecture'); if(!fin) return;
+    lec.hidden = false;
+    const an = lec.firstChild.animate([{left: '0%'}, {left: pc(fin/1000)}], {duration: fin, easing: 'linear', fill: 'forwards'});
+    an.onfinish = () => setTimeout(() => { lec.hidden = true; }, 700);
+  };
+  const l = L.find(z => z.k === chrOuvert); if(l) dossierChrono(p, L, l);
+}
+function dossierChrono(p, L, l){
+  const x = l.x, t = tempsChr(x), txt = l.g === 'titre' || l.g === 'texte', i = L.indexOf(l), av = i > 0 ? L[i - 1] : null;
+  const arr = txt ? ARRIVEES.concat(ARRIVEES_TEXTE) : ARRIVEES, dep = txt ? DEPARTS.concat([['lettres', 'Lettre par lettre']]) : DEPARTS;
+  const a = arr.some(o => o[0] === x.apparition) ? x.apparition : 'direct', s = dep.some(o => o[0] === x.sortie) ? x.sortie : 'aucune';
+  const avFin = av ? Math.round(tempsChr(av.x).b*10)/10 : 0;
+  $('chrDossier').innerHTML = `<div class="dossier chr-dos" data-k="${esc(l.k)}">
+      <p class="chr-titre">${esc(l.nom)}</p>
+      <div class="champ"><span class="lib" id="lcArr">Apparition</span><div id="cArr" data-lab="lcArr"></div></div>
+      <div class="ligne-pas"><span class="lib-pas">Commence à</span><div id="cDebut"></div>${a !== 'direct' ? '<span class="lib-pas">En</span><div id="cDuree"></div>' : ''}</div>
+      <p class="chr-fini">${a !== 'direct' ? 'Fini à <b>' + sec(t.b) + '</b>' : 'Là d\'un coup à <b>' + sec(t.a) + '</b>'}</p>
+      ${av && Math.abs(avFin - t.a) > .01 ? `<button type="button" class="petit" id="cSuite">À la suite de ${esc(av.nom)} : à ${sec(avFin)}</button>` : ''}
+      <div class="champ"><span class="lib" id="lcDep">Disparition</span><div id="cDep" data-lab="lcDep"></div></div>
+      ${s !== 'aucune' ? `<div class="ligne-pas"><span class="lib-pas">Commence à</span><div id="cSortieA"></div>${s !== 'direct' ? '<span class="lib-pas">En</span><div id="cSortieD"></div>' : ''}</div>
+      <p class="chr-fini">Parti à <b>${sec(t.t)}</b></p>` : ''}
+    </div>`;
+  const maj = jouer => { changer(false); appliquer(); rendreChrono(p); if(jouer){ const m = M(); if(m && m.jouer) m.jouer(x.id); } };   // un nouveau mode : l'aperçu le joue aussitôt
+  const temps = {mini: 0, maxi: 600, saut: .5, unite: ' s', fleches: true}, duree = {mini: .1, maxi: 120, saut: .5, unite: ' s', fleches: true};
+  liste($('cArr'), arr, a, v => { x.apparition = v; maj(true); });
+  pas($('cDebut'), () => +x.delai || 0, v => { x.delai = v; maj(); }, temps);
+  if($('cDuree')) pas($('cDuree'), () => dureeChr(x, a, 'duree'), v => { x.duree = v; maj(); }, duree);
+  const suite = $('cSuite'); if(suite) suite.onclick = () => { x.delai = avFin; maj(); };
+  liste($('cDep'), dep, s, v => {
+    if(v === 'aucune'){ delete x.sortie; maj(); return; }
+    if(s === 'aucune') x.sortieA = Math.round((t.b + 2)*10)/10;   // au départ : 2 s après son arrivée
+    x.sortie = v; maj(true);
+  });
+  if($('cSortieA')) pas($('cSortieA'), () => +x.sortieA || 0, v => { x.sortieA = v; maj(); }, temps);
+  if($('cSortieD')) pas($('cSortieD'), () => dureeChr(x, s, 'sortieDuree'), v => { x.sortieDuree = v; maj(); }, duree);
+}
 function optionsFonction(j){
   return [['rien', 'Ne fait rien pour l\'instant'], ['demarrer', 'Démarrer le jeu', 'plein écran, puis la page suivante'], ['suivant', 'Aller à la page suivante'],
           ['retour', 'Revenir à la page précédente'], ['accueil', 'Revenir à l\'accueil']].concat(j.pages.map(p => ['page:' + p.id, 'Aller à « ' + (p.nom || 'Sans nom') + ' »']))
@@ -815,15 +908,10 @@ function rendreFiche(){
         `<button type="button" data-p="${k}" aria-pressed="${k === pol}" style="font-family:${esc(fam)}">${t}</button>`).join('')}</div></div>
       <div class="champ"><span class="lib">La taille</span><div id="fTaille"></div></div>
       <div class="champ"><span class="lib" id="lfCouleur">La couleur</span><div class="fonds" id="fCouleur" role="group" aria-labelledby="lfCouleur">${ENCRES.map(([c, t]) =>
-        `<button type="button" data-c="${c}" aria-pressed="${c === coul}" aria-label="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>
-      <div class="champ"><span class="lib" id="lfApp">L'apparition</span><div class="seg" id="fApparition" role="group" aria-labelledby="lfApp"></div></div>
-      <div class="champ"><span class="lib" id="lfDelai">Quand</span><div class="seg" id="fDelai" role="group" aria-labelledby="lfDelai"></div></div>`;
-    const montrer = () => { changer(false); appliquer(); rendreCalques(); const mo = M(); if(mo && mo.jouer) mo.jouer(e.id); };   // on la voit tout de suite dans l'aperçu
+        `<button type="button" data-c="${c}" aria-pressed="${c === coul}" aria-label="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>`;
     $('fPolice').onclick = ev => { const b = ev.target.closest('[data-p]'); if(!b) return; e.police = b.dataset.p; $('fPolice').querySelectorAll('[data-p]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true); };
     $('fCouleur').onclick = ev => { const b = ev.target.closest('[data-c]'); if(!b) return; e.couleur = b.dataset.c; $('fCouleur').querySelectorAll('[data-c]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true); };
     pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
-    seg($('fApparition'), APPARITIONS, () => e.apparition || 'direct', v => { e.apparition = v; montrer(); });
-    seg($('fDelai'), DELAIS, () => +e.delai || 0, v => { e.delai = v; montrer(); });
     return;
   }
   if(e.type !== 'image') h += `<div class="champ"><span class="lib">La taille du texte</span><div id="fTaille"></div></div>`;
@@ -884,7 +972,8 @@ function ajouter(g, image){
 $('familles').onclick = ev => {
   const b = ev.target.closest('[data-fam]'); if(!b || b.dataset.fam === famille) return;
   famille = b.dataset.fam;
-  const e = elCourant(); if(e && genre(e) !== famille){ sel.el = null; appliquer(); }   // on ne garde pas choisi un élément d'un autre onglet
+  const e = elCourant(); if(e && famille !== 'chrono' && genre(e) !== famille){ sel.el = null; appliquer(); }   // on ne garde pas choisi un élément d'un autre onglet
+  if(e && famille === 'chrono') chrOuvert = e.id;
   rendreCalques(); rendreFiche();
 };
 let famVue = '';
@@ -1704,6 +1793,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#familles [data-fam=titre]', 'Titres', 'Les titres de cette page, chacun dans son dossier.'],
   ['#familles [data-fam=texte]', 'Textes', 'Les textes de cette page, chacun dans son dossier.'],
   ['#familles [data-fam=touche]', 'Touches', 'Les touches de cette page : ce que le joueur touche pour avancer (démarrer, aller à une page…).'],
+  ['#familles [data-fam=chrono]', 'Chronologie', 'Quand et comment chaque fond, chaque élément arrive sur la page, puis repart : sur une ligne du temps, en secondes.'],
   ['#pgFonds [data-fond]', 'Une couleur unie', 'Touche une couleur : elle remplit tout le fond de la page.'],
   ['#fondsGalerie [data-fim]', 'Une image de la galerie', 'Touche-la : elle remplit tout le fond de la page, derrière le reste. « animé » : elle bouge (un dessin) ; « fixe » : une photo. Une couleur unie la remplace.'],
   ['#fondsDos [data-fd]', 'Un fond', 'Fond 1 est tout en dessous ; Fond 2 se met par-dessus, puis Fond 3… Touche-le pour le régler : l\'aperçu le montre, sans ceux qui sont par-dessus.'],
@@ -1724,8 +1814,15 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#fTexte', 'Son nom', 'Ce qui est écrit sur la touche. Tu peux aussi l\'écrire dans l\'aperçu : touche-la une 2e fois.'],
   ['#fPolice', 'La police', 'La forme des lettres : chaque nom est écrit dans sa police. Pour écrire le texte : dans l\'aperçu, touche-le une 2e fois.'],
   ['#fCouleur', 'La couleur', 'La couleur des lettres.'],
-  ['#fApparition', 'L\'apparition', 'Comment il arrive quand le joueur ouvre la page ; en le choisissant, tu le vois faire dans l\'aperçu. Lettre par lettre : comme une machine à écrire, pour montrer que c\'est à lire.'],
-  ['#fDelai', 'Quand', 'Dès l\'arrivée sur la page, ou quelques secondes après. « Essayer » (sous l\'aperçu) joue la page comme un joueur.'],
+  ['#chrJouer', 'Jouer la page', 'L\'aperçu joue la page depuis son ouverture (0 s) : chaque fond, chaque élément arrive et repart à son heure ; un trait blanc avance sur la ligne du temps.'],
+  ['.chr-ligne', 'Sa ligne du temps', 'Touche-la pour régler son apparition et sa disparition. En vert : il arrive ; le trait : il est là ; en orangé : il repart.'],
+  ['#cArr', 'Apparition', 'Comment il arrive : d\'un coup, en fondu, depuis l\'arrière, du dessus… En le choisissant, tu le vois faire dans l\'aperçu.'],
+  ['#cDebut', 'Commence à', 'La seconde où il commence à arriver, comptée depuis l\'ouverture de la page (0 s).'],
+  ['#cDuree', 'En', 'En combien de secondes il arrive. L\'atelier en déduit quand il a fini.'],
+  ['#cSuite', 'À la suite', 'Il commence juste quand le précédent a fini d\'arriver.'],
+  ['#cDep', 'Disparition', 'S\'il repart, et comment. « Aucune » : il reste.'],
+  ['#cSortieA', 'Commence à', 'La seconde où il commence à repartir.'],
+  ['#cSortieD', 'En', 'En combien de secondes il repart.'],
   ['#fForme', 'Gras, italique', 'Pour tout le texte de l\'élément. Dans l\'aperçu, en écrivant : Ctrl+B, Ctrl+I.'],
   ['#fStyle', 'Le style', 'Pleine : une touche colorée. Contour : seulement son bord.'],
   ['#fFonction', 'Sa fonction', 'Ce qui se passe quand le joueur la touche : démarrer le jeu, aller à une page, la page suivante, la page d\'avant, l\'accueil.'],
