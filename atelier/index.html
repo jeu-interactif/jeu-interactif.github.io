@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V27) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V28) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -257,6 +257,7 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .dos-tete .oeil.choisir[aria-expanded="true"]{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:600}
 .dos-tete b[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text;border-radius:5px;padding:1px 4px;margin:-1px -4px;outline:0}
 .dos-tete b[contenteditable]:hover{background:rgba(255,255,255,.05)}
+.dos-tete b[contenteditable]:empty{min-height:1.5em}   /* V28 : une image pas encore choisie : son nom, vide, reste facile à toucher */
 .dos-tete b[contenteditable]:focus{background:rgba(255,255,255,.07);box-shadow:0 0 0 1px var(--acc);text-overflow:clip}
 .im-choix{margin:12px 0 2px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .reglages-el .champ{margin:10px 0}
@@ -421,7 +422,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V27</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V28</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -429,7 +430,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=27"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=28"></iframe></div>
     </div>
     <div class="vue-grande" id="vueImage"></div>
     <div class="barre">
@@ -621,9 +622,9 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=27"></script>
-<script src="qr.js?v=27"></script>
-<!-- ?v= : à changer à chaque version (V27) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="atelier.js?v=27"></script>
+<script src="../decors/manoir.js?v=28"></script>
+<script src="qr.js?v=28"></script>
+<!-- ?v= : à changer à chaque version (V28) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
+<script src="atelier.js?v=28"></script>
 </body>
 </html>

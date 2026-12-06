@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V27 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V28 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -15,6 +15,8 @@
    Les images n'ont plus « En fond, sur tout l'écran » (Luc, 06/12 : le fond a son onglet) : une ancienne image en fond devient le fond de sa version.
    V25 (Luc, 06/12) : le dossier d'une image : « Choisir » (la galerie : Toutes, Animées, Fixes) à la place de « Montré » (déjà plus bas) ; son nom
    s'écrit en haut, sans case ; un dessin : animée ou fixe (e.fixe), et ses réglages à lui (e.reglages : seulement ce qu'on change ici).
+   V28 (Luc, 06/12 : « quand l'image n'a pas été choisie, que la ligne soit vide ») : « ＋ » pose une image vide (e.image = '') : ni nom ni vignette
+   en haut, une place vide dans l'aperçu, jusqu'à ce qu'il la choisisse dans la galerie.
    L'atelier n'écrit rien (appareil, site) tant qu'il n'a pas lu le travail gardé (V16 : le 06/12, une vieille copie du programme
    avait laissé l'atelier vide, puis « Nouveau jeu » avait écrit par-dessus le travail de Luc). À chaque nouvelle version : une copie de sécurité.
    Pas de textes d'explication (Luc, 05/12) : menu ☰ → « Mode d'emploi » (V13), une bulle explique chaque chose sous la souris.
@@ -646,7 +648,7 @@ function menuElement(id, x, y){
   const ligne = (k, lib, v) => `<div class="ctx-pas"><span>${lib}</span><button type="button" data-a="${k}-" aria-label="${lib} : moins">−</button><output>${String(Math.round(v*10)/10).replace('.', ',')}${BORNES[k][3]}</output><button type="button" data-a="${k}+" aria-label="${lib} : plus">+</button></div>`;
   const dessiner = () => {
     const m = mise(p, format, e.id), plein = !!(m.plein && e.type === 'image'), txt = e.type !== 'image';
-    let h = `<p class="ctx-titre">${TYPES[genre(e)][0]} ${esc(libelle(e))}</p>`;
+    let h = `<p class="ctx-titre">${TYPES[genre(e)][0]} ${esc(nomDe(e))}</p>`;
     if(txt) h += `<button type="button" role="menuitem" data-a="ecrire"><i aria-hidden="true">✎</i>Écrire le texte</button>
       <div class="ctx-ligne"><button type="button" role="menuitemcheckbox" data-a="gras" aria-checked="${grasDe(e)}"><b>G</b>&nbsp;Gras</button><button type="button" role="menuitemcheckbox" data-a="italique" aria-checked="${!!e.italique}"><em>I</em>&nbsp;<em>Italique</em></button></div>`;
     if(e.type === 'texte') h += `<div class="ctx-ligne" role="group" aria-label="L'alignement">${[['left', 'À gauche'], ['center', 'Au centre'], ['right', 'À droite']].map(([v, t]) => `<button type="button" role="menuitemradio" data-a="align:${v}" aria-checked="${(m.align || 'left') === v}">${t}</button>`).join('')}</div>`;
@@ -714,9 +716,10 @@ $('ajouterPage').onclick = () => {
 
 /* ---------- Mise en page ---------- */
 function libelle(e){
-  if(e.type === 'image'){ const im = trouver(P.images, e.image); return e.nom || (im ? im.nom : 'Image (vide)'); }
+  if(e.type === 'image'){ const im = trouver(P.images, e.image); return e.nom || (im ? im.nom : ''); }   // V28 : pas encore choisie : rien
   return (e.texte || '').split('\n')[0].slice(0, 42) || TYPES[genre(e)][1];
 }
+const nomDe = e => libelle(e) || TYPES[genre(e)][1];   // dans les menus et les bulles : « Image » plutôt que rien
 function rendreMiseEnPage(){
   const p = pageCourante(); if(!p) return;
   $('pgTitre').textContent = p.nom || 'Sans nom';
@@ -829,7 +832,7 @@ function rendreCalques(){
   if(sm){ sm.textContent = s; sm.hidden = !s; }
   if(o) o.textContent = m.cache ? 'Caché' : 'Montré';
   const v = d.querySelector('.vign'), im = v && imageDe(e);   // la vignette de l'image choisie (avec ses réglages à elle)
-  if(v) v.style.backgroundImage = im ? `url('${srcImage(im)}')` : '';
+  if(v){ v.style.backgroundImage = im ? `url('${srcImage(im)}')` : ''; v.hidden = !im; }   // V28 : pas encore choisie : pas de vignette
 }
 /* ---------- le dossier d'une image (V25, Luc : « au lieu de la touche Montré, ce serait plutôt Choisir […] je pourrais choisir l'image dans la galerie […]
    toutes, ou celles qui sont dynamiques, ou celles qui sont statiques […] les fonctions qu'elle a dans la galerie, je ne les ai plus ») ----------
@@ -1035,7 +1038,7 @@ function rendreFiche(){
 function ajouter(g, image){
   const p = pageCourante(); if(!p) return null;
   const e = {id: nouvelId('e')};
-  if(g === 'image'){ e.type = 'image'; e.image = image || (trouver(P.images, sel.image) ? sel.image : (P.images[0] || {}).id || ''); }
+  if(g === 'image'){ e.type = 'image'; e.image = image || ''; }   // V28 : « ＋ » : vide, jusqu'à ce que Luc la choisisse (la galerie s'ouvre)
   else if(g === 'titre'){ e.type = 'texte'; e.style = 'titre'; e.texte = 'Un titre'; }
   else if(g === 'texte'){ e.type = 'texte'; e.style = 'normal'; e.texte = 'Un texte.'; }
   else { e.type = 'touche'; e.texte = 'Touche ' + (p.elements.filter(x => x.type === 'touche').length + 1); e.fonction = {type: 'rien'}; }
@@ -1084,7 +1087,7 @@ let appuiCarte = null, sansClicCarte = 0;
 function menuCarte(id, x, y){
   const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
   const g = genre(e), nommer = g === 'image' || g === 'touche';
-  const h = `<p class="ctx-titre">${esc(libelle(e))}${e.cote ? ' · mis de côté' : ''}</p>
+  const h = `<p class="ctx-titre">${esc(nomDe(e))}${e.cote ? ' · mis de côté' : ''}</p>
     ${nommer ? '<button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Renommer</button>'
              : e.cote ? '' : '<button type="button" role="menuitem" data-a="ecrire"><i aria-hidden="true">✎</i>Écrire le texte</button>'}
     ${e.cote ? '<button type="button" role="menuitem" data-a="remettre"><i aria-hidden="true">↩</i>Remettre sur la page</button>'
@@ -1105,7 +1108,7 @@ function elDeCote(p, e, oui){   // mis de côté : gardé sur la page (son ongle
   sel.el = e.id; ficheOuverte = true; famille = genre(e); changer(true); rendreCalques(); rendreFiche();
 }
 function versGalerie(p, e){   // l'image quitte la page ; elle reste dans la galerie photos
-  const nom = libelle(e); supprimerEl(p, e);
+  const nom = nomDe(e); supprimerEl(p, e);
   etat('« ' + nom + ' » n\'est plus sur la page : elle reste dans la Galerie photos.', 'ok'); setTimeout(montrerEtat, 4000);
 }
 function renommerEl(id){   // le nom s'écrit en haut de son dossier (une touche : ce qui est écrit dessus)
@@ -1908,8 +1911,8 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#fondSorte', 'Animés ou fixes', 'Tous, seulement ceux qui bougent (les dessins), ou seulement les fixes (les photos).'],
   ['#famG, #famD', 'Les autres onglets', 'Il y en a plus que la largeur : touche la flèche, ou fais glisser la ligne.'],
   ['#ajoutFam', 'Ajouter', 'Pose un nouvel élément sur la page, avec son dossier. Un titre, un texte ou une touche s\'écrit tout de suite, dans l\'aperçu.'],
-  ['.dos.de-cote', 'Mis de côté', n => { const p = pageCourante(), e = p && trouver(p.elements, n.dataset.el); return '« ' + (e ? libelle(e) : '') + ' » : gardé sur la page au cas où, mais ni dans l\'aperçu ni pour les joueurs. Clic droit (appui long sur le téléphone) : remettre, renommer, supprimer.'; }],
-  ['.dos[data-el]', 'Un dossier', n => { const p = pageCourante(), e = p && trouver(p.elements, n.dataset.el); return '« ' + (e ? libelle(e) : '') + ' ». Touche l\'onglet : son dossier s\'ouvre dessous, avec ses réglages ; touche-le encore pour le refermer. Clic droit (appui long sur le téléphone) : renommer, mettre de côté, supprimer…'; }],
+  ['.dos.de-cote', 'Mis de côté', n => { const p = pageCourante(), e = p && trouver(p.elements, n.dataset.el); return '« ' + (e ? nomDe(e) : '') + ' » : gardé sur la page au cas où, mais ni dans l\'aperçu ni pour les joueurs. Clic droit (appui long sur le téléphone) : remettre, renommer, supprimer.'; }],
+  ['.dos[data-el]', 'Un dossier', n => { const p = pageCourante(), e = p && trouver(p.elements, n.dataset.el); return '« ' + (e ? nomDe(e) : '') + ' ». Touche l\'onglet : son dossier s\'ouvre dessous, avec ses réglages ; touche-le encore pour le refermer. Clic droit (appui long sur le téléphone) : renommer, mettre de côté, supprimer…'; }],
   ['.dossier [data-remettre]', 'Remettre', 'Le remet sur la page : il revient dans l\'aperçu.'],
   ['.dossier [data-oeil]', 'Montré ou caché', 'Montre ou cache cet élément sur la version que tu regardes (téléphone ou ordinateur). L\'autre version ne change pas.'],
   ['.dos-tete .renommer', 'Renommer', 'Écris le nouveau nom, puis Entrée. Échap : on garde l\'ancien.'],
