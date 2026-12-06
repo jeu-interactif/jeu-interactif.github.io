@@ -14,10 +14,10 @@ const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
 const MOINS = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const NOMS = {titre: 'Le titre et les étiquettes', photo: 'La photo', texte: 'Le texte', regles: 'Les règles', heures: 'Les heures', plan: 'Le plan',
-              temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices'};
-const BLOCS = {plan: ['titre', 'photo', 'texte', 'regles', 'heures', 'plan', 'temoignages', 'carnet', 'reponse', 'indices'],
+              temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices', pions: 'Les pions à placer', etat: 'Les messages du plan'};
+const BLOCS = {plan: ['titre', 'photo', 'texte', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'reponse', 'indices'],   // V39 : les pions à placer et les messages du plan, à part du plan
                simple: ['titre', 'photo', 'texte', 'reponse', 'indices']};
-const PC0 = {titre: 'large', photo: 'large', texte: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large'};
+const PC0 = {titre: 'large', photo: 'large', texte: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large'};
 const COULEURS = ['#c2412d', '#2f6fb0', '#a8790a', '#6b3fa0', '#2e8b57', '#c2185b', '#00838f', '#6d4c41'];
 const MAXI_P = 8, MAXI_H = 8;
 
@@ -80,10 +80,13 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   o.titre = txt(x.titre, d.titre); o.etiquettes = Array.isArray(x.etiquettes) ? x.etiquettes.filter(s => typeof s === 'string') : d.etiquettes;
   o.photo = txt(x.photo); o.texte = txt(x.texte, d.texte);
   o.indices = Array.isArray(x.indices) ? x.indices.filter(s => typeof s === 'string') : d.indices;
+  o.indiceBouton = txt(x.indiceBouton).trim() ? x.indiceBouton : 'Un indice ?';   // V39 (Luc : « Voulez-vous un petit coup de pouce ? ») : le texte de la touche
   const vus = new Set();
   o.blocs = (Array.isArray(x.blocs) ? x.blocs : []).filter(b => b && BLOCS[t].includes(b.id) && !vus.has(b.id) && vus.add(b.id))
     .map(b => ({id: b.id, cache: !!b.cache, pc: ['large', 'gauche', 'droite'].includes(b.pc) ? b.pc : PC0[b.id]}));
-  BLOCS[t].forEach(id => { if(!vus.has(id)) o.blocs.push({id, cache: false, pc: PC0[id]}); });
+  BLOCS[t].forEach((id, k) => { if(vus.has(id)) return; vus.add(id);   // un bloc qui manque : après celui qui le précède d'habitude (V39 : les pions et les messages, juste après le plan)
+    const av = BLOCS[t].slice(0, k).reverse().find(a => o.blocs.some(b => b.id === a)), i = av ? o.blocs.findIndex(b => b.id === av) + 1 : 0;
+    o.blocs.splice(i, 0, {id, cache: false, pc: PC0[id]}); });
   const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {};
   if(t === 'simple'){
     o.reponse = {question: txt(r.question, d.reponse.question), acceptes: Array.isArray(r.acceptes) ? r.acceptes.filter(s => typeof s === 'string') : [],
@@ -248,7 +251,15 @@ const CSS = `
 .enq .piece.survol{fill:#fff3d6}
 .enq .photo-plan .piece.survol{fill:rgba(255,236,190,.32)}
 .enq .piece:focus-visible{stroke:#0b1513;stroke-width:3}
-.enq .bac{cursor:pointer}
+.enq .bac,.enq .bacpions{cursor:pointer}
+/* V39 (Luc : « les personnages, je puisse les déplacer aussi ailleurs […] verticalement, comme une cartouche sur le côté ») : les pions à placer, dans leur cartouche */
+.enq .bacpions{margin-top:10px;border-radius:14px;background:#e3d6bf;border:1px solid #c9b899;padding:4px 6px;outline:none;transition:box-shadow .15s}
+.enq .bacpions svg{display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.enq .bacpions.survol,.enq .bacpions:focus-visible{box-shadow:0 0 0 3px var(--e-acc)}
+.enq .pion.parti{opacity:.28}
+.enq .pion.parti .etiq{opacity:0!important}
+.enq-fantome{position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;z-index:9500;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+.enq-fantome svg{overflow:visible;display:block}
 .enq .pion{cursor:grab;outline:none;touch-action:none}
 .enq .pion.tient{cursor:grabbing}
 .enq .pion:focus-visible .rond{stroke:#0b1513;stroke-width:3.5}
@@ -314,6 +325,11 @@ const CSS = `
 .enq.enq-libre .plan.solution{box-shadow:none}
 .enq.enq-libre .sol-titre{margin:0 0 6px}
 .enq.enq-libre .etat{min-height:0;margin-top:6px}
+.enq-libre[data-b=pions]{padding:0}
+.enq-libre[data-b=pions] > .enq-b{height:100%}
+.enq.enq-libre[data-b=pions] .bacpions{height:100%;margin:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.enq.enq-libre[data-b=pions] .bacpions svg{height:100%;max-height:100%}
+.enq.enq-libre[data-b=etat] .etat{margin-top:0}
 .enq-libre[data-b=plan] .row{margin-top:4px!important}
 .enq.enq-libre{text-align:var(--q-align,left)}
 .enq.enq-libre .tags,.enq.enq-libre .nb,.enq.enq-libre .tels,.enq.enq-libre .row,.enq.enq-libre .heures{justify-content:var(--q-justif,flex-start)}
@@ -368,6 +384,8 @@ function rendre(hote, data0, opts0){
   const boites = () => O.libre && typeof O.libre === 'object' ? O.libre : null;   // V37 : chaque bloc dans sa boîte, placée dans l'atelier comme un élément
   const zones = () => { const l = boites(); return l ? Object.values(l).filter(Boolean) : [racine]; };
   const $r = s => { for(const z of zones()){ const x = z.querySelector(s); if(x) return x; } return null; };
+  const enColonne = b => !!boites() && b.clientHeight > b.clientWidth*1.15;   // V39 : un bac plus haut que large : les pions en colonne
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const b = $r('.bacpions'); if(b && b._vert !== undefined && enColonne(b) !== b._vert) dessiner(); }) : null;
   const GESTES = [], geste = (t, f, o) => GESTES.push([t, f, o]), ecoutes = new Set();
   function ecouter(z){ if(ecoutes.has(z)) return; ecoutes.add(z); GESTES.forEach(([t, f, o]) => z.addEventListener(t, f, o)); }
   const nbP = () => X.personnages.length;
@@ -398,7 +416,6 @@ function rendre(hote, data0, opts0){
     return [cx + (c - (cols - 1)/2)*sx, cy + 8 + (l - (rows - 1)/2)*sy];
   }
   const figurines = () => X.personnages.some(p => { const im = srcDe(O, p.pion); return im && im.src; });   // V36 : les figurines de Luc
-  const bac = (G, i) => [132 + i*Math.min(62, 238/Math.max(1, nbP() - 1)), G.H + (figurines() ? 50 : 40)];
   function troue([x1, y1, x2, y2]){   // le mur, moins les portes qui sont dessus
     const v = x1 === x2, s0 = v ? y1 : x1, s1 = v ? y2 : x2;
     const trous = PORTES.filter(d => v ? d[2] === x1 && d[4] === x1 : d[3] === y1 && d[5] === y1).map(d => v ? [Math.min(d[3], d[5]), Math.max(d[3], d[5])] : [Math.min(d[2], d[4]), Math.max(d[2], d[4])]).filter(([a]) => a > s0 && a < s1).sort((p, q) => p[0] - q[0]);
@@ -406,7 +423,7 @@ function rendre(hote, data0, opts0){
     return bouts.map(([a, b]) => v ? [x1, a, x1, b] : [a, y1, b, y1]);
   }
   function svgPlan(G){
-    const H = G.H, VH = H + 76;
+    const H = G.H, VH = G.photo ? H : H + 10;   // V39 : le bac des pions n'est plus sous le plan : le plan remplit son cadre
     let s = `<svg viewBox="0 0 400 ${VH}" role="group" aria-label="Plan de la maison vu de dessus">`;
     if(G.photo){
       s += `<rect width="400" height="${VH}" fill="#1a140e"/><image class="plan-fond" href="${esc(G.photo)}" x="0" y="0" width="400" height="${H}" preserveAspectRatio="none"/>`;
@@ -435,13 +452,15 @@ function rendre(hote, data0, opts0){
       });
       s += '</g>';
     }
-    s += `<rect class="bac" x="10" y="${H + 12}" width="380" height="56" rx="12" fill="#e3d6bf" stroke="#c9b899"/>
-      <text x="24" y="${H + 45}" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="600" font-size="16" fill="#6a5b49" pointer-events="none">À placer</text>
-      <g class="traj" pointer-events="none"></g><g class="marques" pointer-events="none"></g><g class="pions"></g></svg>`;
+    s += `<g class="traj" pointer-events="none"></g><g class="marques" pointer-events="none"></g><g class="pions"></g></svg>`;
     return s;
   }
   /* -- les blocs -- */
   const vu = b => !b.cache;
+  // V39 : les pions à placer et les messages du plan ont leur bloc ; un jeu mis en ligne avant (sans leur boîte) les garde sous le plan ; des pions cachés restent sous le plan
+  const H_PIONS = '<div class="bacpions" tabindex="0" role="group" aria-label="Les pions à placer"></div>';
+  const H_ETAT = '<p class="etat" aria-live="polite"></p><div class="row" style="margin-top:8px"><button class="btn ghost copie" type="button" hidden></button></div>';
+  const dans = id => { const bx = boites(); if(!bx) return false; const b = X.blocs.find(x => x.id === id); return !bx[id] || !b || (id === 'pions' && b.cache); };
   const plein = b => b.id === 'photo' ? !!(X.photo && srcDe(O, X.photo)) : b.id === 'texte' ? !!X.texte.trim() : b.id === 'indices' ? X.indices.some(s => s.trim()) : true;
   function bloc(b){
     const id = b.id;
@@ -451,13 +470,15 @@ function rendre(hote, data0, opts0){
       texte: () => X.texte.trim() ? `<p class="lead">${esc(X.texte)}</p>` : '',
       regles: () => `<div class="card"><h3>${esc(X.regles.titre)}</h3><p>${esc(X.regles.texte)}</p></div>`,
       heures: () => `<div class="onglets heures" aria-label="L'heure"></div>`,
-      plan: () => `${sol ? '<p class="sol-titre">La solution : place chacun où il était vraiment.</p>' : ''}<div class="plan"></div><p class="etat" aria-live="polite"></p><div class="row" style="margin-top:8px"><button class="btn ghost copie" type="button" hidden></button></div>`,
+      plan: () => `${sol ? '<p class="sol-titre">La solution : place chacun où il était vraiment.</p>' : ''}<div class="plan"></div>${dans('pions') ? H_PIONS : ''}${dans('etat') ? H_ETAT : ''}`,
+      pions: () => H_PIONS,
+      etat: () => H_ETAT,
       temoignages: () => `<h2>${esc(X.temoignages.titre)}</h2><div class="onglets temoins"></div><div class="card dit-carte" style="margin-top:10px"></div>`,
       carnet: () => `<h2>${esc(X.carnet.titre)}</h2><div class="carnet-boite"><table class="carnet"></table></div><div class="row"><button class="btn ghost verifier" type="button">Vérifier mes trajets</button><button class="btn ghost effacer" type="button">Tout effacer</button></div><p class="note verif"></p>`,
       reponse: () => X.modele === 'plan'
         ? `<div class="card choix"><h3>${esc(X.reponse.question)}</h3>${X.reponse.aide ? `<p>${esc(X.reponse.aide)}</p>` : ''}<p class="lib">Qui ?</p><div class="row qui"></div><p class="lib">À quelle heure ?</p><div class="row quand"></div><div class="row"><button class="btn full accuser" type="button" disabled>Accuser</button></div></div>`
         : `<div class="card choix"><h3>${esc(X.reponse.question)}</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="rep" autocomplete="off" autocapitalize="off" aria-label="${esc(X.reponse.question)}"><button class="btn valider" type="button">Valider</button></div></div>`,
-      indices: () => X.indices.some(s => s.trim()) ? `<div class="hints"></div><div class="row"><button class="btn ghost indice" type="button">Un indice ?</button></div>` : ''
+      indices: () => X.indices.some(s => s.trim()) ? `<div class="hints"></div><div class="row"><button class="btn ghost indice" type="button">${esc(X.indiceBouton)}</button></div>` : ''
     }[id]();
     return `<section class="enq-b${choisi === id ? ' choisi' : ''}${plein(b) ? '' : ' vide'}" data-b="${id}">${h}</section>`;
   }
@@ -470,11 +491,11 @@ function rendre(hote, data0, opts0){
         const v = z.firstElementChild, haut = v ? v.scrollTop : 0, h = plein(b) ? bloc(b) : O.edition ? `<div class="enq-place">${esc(NOMS[b.id])}</div>` : '';
         z.innerHTML = `<div class="enq enq-libre${pc ? ' pc' : ''}" data-b="${b.id}">${h}</div>`;
         z.firstElementChild.scrollTop = haut;
-        z.classList.toggle('solution', sol && ['heures', 'plan', 'carnet'].includes(b.id));   // en plaçant la solution, l'atelier laisse toucher le plan
+        z.classList.toggle('solution', sol && ['heures', 'plan', 'pions', 'etat', 'carnet'].includes(b.id));   // en plaçant la solution, l'atelier laisse toucher le plan
         ecouter(z);
       });
     } else {
-      const L = X.blocs.filter(b => vu(b) && (O.edition || plein(b)));
+      const L = X.blocs.filter(b => (vu(b) || b.id === 'pions') && (O.edition || plein(b)));
       let h = '', run = [];
       const vider = () => { if(!run.length) return; const g = run.filter(b => b.pc === 'gauche'), d = run.filter(b => b.pc === 'droite');
         h += g.length && d.length ? `<div class="enq-cols"><div>${g.map(bloc).join('')}</div><div>${d.map(bloc).join('')}</div></div>` : run.map(bloc).join(''); run = []; };
@@ -519,6 +540,7 @@ function rendre(hote, data0, opts0){
   function dessiner(){
     const svg = $r('.plan svg'), pos = P(), t = S.t, H = X.heures, PERS = X.personnages;
     const hs = $r('.heures'); if(hs) hs.innerHTML = H.map((h, k) => `<button type="button" data-t="${k}" class="${k === t ? 'on' : ''}" aria-pressed="${k === t}">${esc(h)}</button>`).join('');
+    const aF = document.activeElement, fP = aF && aF.closest && aF.closest('.pion') ? aF.closest('.pion').dataset.p : null;
     if(svg){
       const G = geo(), R = rayon(), focus = document.activeElement && document.activeElement.closest && document.activeElement.closest('.pion') ? document.activeElement.closest('.pion').dataset.p : null;
       let tr = '';
@@ -541,12 +563,14 @@ function rendre(hote, data0, opts0){
       else mq += `<g transform="translate(${VX - 350} ${VY - 150})"><path d="M341 145l5-4 2 6zM355 154l7 1-3 5zM345 157l5-1 1 6zM356 142l5 2-4 4zM349 149l3-2 2 3z" fill="#3f6fb5" stroke="#1f3f6b" stroke-width=".8"/></g>`;
       svg.querySelector('.marques').innerHTML = mq;
       svg.querySelector('.pions').innerHTML = PERS.map((p, i) => {
-        const r = pos[t][p.id], [x, y] = r ? slot(G, r, i) : bac(G, i);
-        return `<g class="pion${S.pion === p.id ? ' montre' : ''}" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nom)}, ${r ? PIECES[r].dans : 'à placer'}${S.pion === p.id ? ', choisi' : ''}" transform="translate(${x} ${y})">
+        const r = pos[t][p.id]; if(!r) return '';
+        const [x, y] = slot(G, r, i);
+        return `<g class="pion${S.pion === p.id ? ' montre' : ''}" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nom)}, ${PIECES[r].dans}${S.pion === p.id ? ', choisi' : ''}" transform="translate(${x} ${y})">
           ${figure(p, R, G)}</g>`;
       }).join('');
-      if(focus){ const g = svg.querySelector(`.pion[data-p="${focus}"]`); if(g) g.focus({preventScroll: true}); }
     }
+    dessinerBac(pos, t);
+    if(fP){ const g = $r(`.pion[data-p="${fP}"]`); if(g && document.activeElement !== g) g.focus({preventScroll: true}); }
     const l = [], nom = id => (PERS.find(p => p.id === id) || {}).nom || '';
     if(S.pion) l.push(`<span>${esc(nom(S.pion))} est choisi(e) : touche une pièce pour l'y mettre, ou le bac pour le retirer.</span>`);
     if(!Object.keys(pos[t] || {}).length) l.push(`<span>À ${esc(H[t])}, personne n'est encore placé. Glisse les pions sur le plan (au doigt : reste appuyé sur un pion, puis glisse-le), ou touche un pion puis une pièce.</span>`);
@@ -564,6 +588,20 @@ function rendre(hote, data0, opts0){
       const n = {}; PERS.forEach(p => { const r = pos[k][p.id]; if(r) n[r] = (n[r] || 0) + 1; });
       return `<tr data-t="${k}" class="${k === t ? 'on' : ''}"><td>${esc(h)}</td>${PERS.map(p => { const r = pos[k][p.id]; return `<td class="${r && n[r] > 1 ? 'x' : ''}">${r ? PIECES[r].court : '·'}</td>`; }).join('')}</tr>`;
     }).join('')}</tbody>`;
+  }
+  function dessinerBac(pos, t){   // V39 (Luc : « j'aurais presque voulu pouvoir les mettre aussi verticalement, comme une cartouche sur le côté ») : les pions pas encore placés
+    const bz = $r('.bacpions'); if(!bz) return;
+    const PERS = X.personnages, N = Math.max(1, PERS.length), R = rayon(), fig = figurines(), FH = R*3.3, vert = enColonne(bz);
+    const hh = fig ? FH + R*.2 : 2*R + 6, oy = fig ? FH - R*.75 : R + 3, SW = 2*R + 24, PAD = 8, LW = 92;
+    let W, VH, place;
+    if(vert){ const SH = hh + 10; W = Math.max(SW + 20, 100); VH = 34 + N*SH + 4; place = i => [W/2, 34 + i*SH + 5 + oy]; }
+    else { W = LW + N*SW + 8; VH = hh + 2*PAD; place = i => [LW + (i + .5)*SW, PAD + oy]; }
+    let k = 0;
+    const pions = PERS.map(p => { if(pos[t][p.id]) return ''; const [x, y] = place(k++);
+      return `<g class="pion${S.pion === p.id ? ' montre' : ''}" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nom)}, à placer${S.pion === p.id ? ', choisi' : ''}" transform="translate(${x} ${y})">${figure(p, R, {photo: null})}</g>`; }).join('');
+    bz.innerHTML = `<svg viewBox="0 0 ${W} ${VH}" aria-hidden="false"><text x="${vert ? W/2 : 16}" y="${vert ? 24 : VH/2 + 6}"${vert ? ' text-anchor="middle"' : ''} font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="600" font-size="17" fill="#6a5b49" pointer-events="none">À placer</text>${pions}</svg>`;
+    bz._vert = vert;
+    if(ro){ ro.disconnect(); ro.observe(bz); }
   }
   function rendreTemoin(){
     const tb = $r('.temoins'), c = $r('.dit-carte'); if(!tb || !c) return;
@@ -593,15 +631,30 @@ function rendre(hote, data0, opts0){
   function secouer(){ son('non'); vib(200); const c = $r('.choix'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
   /* -- les gestes -- */
   function svgPt(svg, e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
-  function pieceA(x, y){ const G = geo(); if(y >= G.H + 6 && x >= 0 && x <= 400) return 'bac'; for(const [k, z] of Object.entries(G.z)) if(x >= z[0] && x <= z[0] + z[2] && y >= z[1] && y <= z[1] + z[3]) return k; return null; }
+  function pieceA(x, y){ const G = geo(); for(const [k, z] of Object.entries(G.z)) if(x >= z[0] && x <= z[0] + z[2] && y >= z[1] && y <= z[1] + z[3]) return k; return null; }
+  function dedans(n, e){ if(!n) return false; const b = n.getBoundingClientRect(); return b.width > 0 && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; }
+  function cible(e){   // V39 : sous le doigt : le bac des pions à placer, une pièce du plan, ou rien
+    if(dedans($r('.bacpions'), e)) return 'bac';
+    const pl = $r('.plan svg'); if(!dedans(pl, e)) return null;
+    const [x, y] = svgPt(pl, e); return pieceA(x, y);
+  }
+  function fantome(d){   // V39 : la figurine qui suit le doigt, à la taille du plan, au-dessus de tous les blocs
+    const p = X.personnages.find(q => q.id === d.id); if(!p) return;
+    const pl = $r('.plan svg') || d.svg, m = pl.getScreenCTM(), k = (m ? Math.hypot(m.a, m.b) : 1)*1.15;
+    const f = document.createElement('div'); f.className = 'enq-fantome'; f.setAttribute('aria-hidden', 'true');
+    f.innerHTML = `<svg width="1" height="1"><g transform="scale(${k})"><g class="pion tient">${figure(p, rayon(), {photo: null})}</g></g></svg>`;
+    document.body.appendChild(f); d.f = f; d.kg = k;
+  }
+  function survoler(r){ zones().forEach(z => z.querySelectorAll('.survol').forEach(s => s.classList.remove('survol'))); const s = r === 'bac' ? $r('.bacpions') : r ? $r(`.plan .piece[data-r="${r}"]`) : null; if(s) s.classList.add('survol'); }
   geste('touchstart', e => { if(e.target.closest('.pion')) e.preventDefault(); }, {passive: false});
   geste('pointerdown', e => {   // dans l'atelier, toucher un bloc ouvre son dossier (en plaçant la solution, les heures et le carnet servent au plan)
-    if(O.edition && !boites()){ const b = e.target.closest('.enq-b'); if(b && O.quandBloc && !(sol && ['heures', 'plan', 'carnet'].includes(b.dataset.b))){ choisi = b.dataset.b; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x === b)); O.quandBloc(choisi); } }
+    if(O.edition && !boites()){ const b = e.target.closest('.enq-b'); if(b && O.quandBloc && !(sol && ['heures', 'plan', 'pions', 'etat', 'carnet'].includes(b.dataset.b))){ choisi = b.dataset.b; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x === b)); O.quandBloc(choisi); } }
     const g = e.target.closest('.pion'); if(!g) return;
     e.preventDefault();
-    const svg = g.ownerSVGElement;
+    const svg = g.ownerSVGElement, m = g.getScreenCTM();
     const doigt = e.pointerType === 'touch' || e.pointerType === 'pen';
-    glisse = {id: g.dataset.p, g, svg, x0: e.clientX, y0: e.clientY, bouge: false, sur: null, doigt, tenu: !doigt};
+    glisse = {id: g.dataset.p, g, svg, x0: e.clientX, y0: e.clientY, bouge: false, sur: null, doigt, tenu: !doigt,
+              ox: m ? m.e : e.clientX, oy: m ? m.f : e.clientY, ko: m ? Math.hypot(m.a, m.b) || 1 : 1};
     if(doigt){ g.classList.add('montre'); glisse.t = setTimeout(() => { if(!glisse || glisse.g !== g) return; glisse.tenu = true; vib(25); g.classList.add('tient', 'leve'); }, 320); }   // V38 (Luc : « quand on maintient appuyé, on puisse le déplacer »)
     try{ svg.setPointerCapture(e.pointerId); }catch(er){}
   });
@@ -609,26 +662,27 @@ function rendre(hote, data0, opts0){
     if(!glisse) return;
     if(!glisse.tenu){ if(Math.hypot(e.clientX - glisse.x0, e.clientY - glisse.y0) > 12){ clearTimeout(glisse.t); glisse.rate = true; } return; }   // le doigt a bougé avant d'avoir tenu : pas de déplacement
     if(!glisse.bouge && Math.hypot(e.clientX - glisse.x0, e.clientY - glisse.y0) < 6) return;
-    if(!glisse.bouge){ glisse.bouge = true; glisse.g.classList.add('tient'); glisse.svg.querySelector('.pions').appendChild(glisse.g); }
-    const [x, y] = svgPt(glisse.svg, e); glisse.g.setAttribute('transform', `translate(${x} ${y}) scale(1.15)`);
-    const r = pieceA(x, y);
-    if(r !== glisse.sur){ glisse.svg.querySelectorAll('.survol').forEach(s => s.classList.remove('survol')); const s = r && r !== 'bac' && glisse.svg.querySelector(`.piece[data-r="${r}"]`); if(s) s.classList.add('survol'); glisse.sur = r; }
+    if(!glisse.bouge){ glisse.bouge = true; glisse.g.classList.add('tient', 'parti'); fantome(glisse); }
+    if(glisse.f){ const q = (glisse.kg || 1)/glisse.ko; glisse.f.style.transform = `translate(${e.clientX - (glisse.x0 - glisse.ox)*q}px, ${e.clientY - (glisse.y0 - glisse.oy)*q}px)`; }
+    const r = cible(e);
+    if(r !== glisse.sur){ survoler(r); glisse.sur = r; }
   });
   function lacher(e, annule){
     if(!glisse) return; const d = glisse; glisse = null; clearTimeout(d.t); d.g.classList.remove('leve');
+    if(d.f) d.f.remove();
     if(d.rate) return dessiner();
-    d.svg.querySelectorAll('.survol').forEach(s => s.classList.remove('survol'));
+    survoler(null);
     if(annule) return dessiner();
     if(!d.bouge){ S.pion = S.pion === d.id ? null : d.id; return dessiner(); }
-    const [x, y] = svgPt(d.svg, e), r = pieceA(x, y);
+    const r = cible(e);
     if(r === 'bac') poser(d.id, null); else if(r) poser(d.id, r); else dessiner();
   }
   geste('pointerup', e => lacher(e, false));
   geste('pointercancel', e => lacher(e, true));
   geste('click', e => {
     const T = e.target, c = s => T.closest(s);
-    if(c('.plan svg') && !c('.pion')){
-      const p = c('.piece'), b = c('.bac');
+    if((c('.plan svg') || c('.bacpions')) && !c('.pion')){
+      const p = c('.piece'), b = c('.bacpions');
       if(!S.pion){ if(p) toast(hote, "Touche d'abord un pion, ou fais-le glisser"); return; }
       if(p) poser(S.pion, p.dataset.r); else if(b) poser(S.pion, null);
       return;
@@ -673,6 +727,7 @@ function rendre(hote, data0, opts0){
     const g = e.target.closest('.pion'), p = e.target.closest('.piece');
     if(g){ e.preventDefault(); S.pion = S.pion === g.dataset.p ? null : g.dataset.p; dessiner(); }
     else if(p && S.pion){ e.preventDefault(); poser(S.pion, p.dataset.r); }
+    else if(e.target.closest('.bacpions') && S.pion){ e.preventDefault(); poser(S.pion, null); }
   });
   function valider(){
     const v = norm(S.rep); if(!v) return;
@@ -686,7 +741,7 @@ function rendre(hote, data0, opts0){
     choisir(id){ if(boites()) return; choisi = id || ''; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x.dataset.b === choisi));
       const b = choisi && racine.querySelector(`.enq-b[data-b="${choisi}"]`); if(b) b.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'}); },
     solution(on){ sol = !!on && X.modele === 'plan'; S.pion = null; tout(); if(sol){ const pl = $r('.plan'); if(pl) pl.scrollIntoView({block: 'nearest'}); } },
-    detruire(){ clearTimeout(effT); taire();
+    detruire(){ clearTimeout(effT); taire(); if(glisse && glisse.f) glisse.f.remove(); glisse = null; if(ro) ro.disconnect();
       ecoutes.forEach(z => { GESTES.forEach(([t, f, o]) => z.removeEventListener(t, f, o)); if(z !== racine){ z.innerHTML = ''; z.classList.remove('solution'); } }); ecoutes.clear();
       racine.remove(); hote.querySelectorAll('.enq-gagne,.enq-toast').forEach(x => x.remove()); }
   };
@@ -771,6 +826,6 @@ function parametrage(hote, data0, opts0){
     detruire(){ ECOUTE.forEach(([t, f]) => hote.removeEventListener(t, f)); PBLOCS.forEach(b => { const l = boites(), z = l && l[b]; if(z) z.innerHTML = ''; }); racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
 }
 
-window.Enigmes = {version: 38, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 39, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO};
 })();

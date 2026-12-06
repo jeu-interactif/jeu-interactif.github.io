@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V38 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V39 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -453,7 +453,9 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
     if(id === 'texte') return 16 + lignes(X.texte, cw/9.2)*25;
     if(id === 'regles') return 76 + lignes(X.regles.texte, (cw - 34)/9.2)*25;
     if(id === 'heures') return 56;
-    if(id === 'plan') return Math.round(Math.min(cw, pc ? 560 : cw)*.94) + 72;
+    if(id === 'plan') return Math.round(Math.min(cw, pc ? 560 : cw)*.78);   // V39 : le plan seul (les pions et les messages ont leur bloc)
+    if(id === 'pions') return Math.round(Math.min(120, Math.max(64, cw*.22)));
+    if(id === 'etat') return 56;
     if(id === 'temoignages') return 37 + 44 + 10 + 34 + (P.some(p => p.photo) ? 228 : 0) + 44 + Math.max(1, ...P.map(p => lignes(p.dit, (cw - 34)/10)))*29 + 12;
     if(id === 'carnet') return 37 + 36*((X.heures || []).length + 1) + 100;
     if(id === 'reponse'){ if(!plan) return 140;
@@ -464,7 +466,7 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
   };
   const pose = (b, x, y, w, h) => { r[idBloc(b.id)] = {x: +(x/W*100).toFixed(1), y: +(y/H*100).toFixed(1), l: +(w/W*100).toFixed(1), h: +(h/H*100).toFixed(1), z: 0, taille: 16}; };
   const plein = b => b.id === 'photo' ? !!X.photo : b.id === 'texte' ? !!X.texte.trim() : b.id === 'indices' ? X.indices.some(t => t.trim()) : true;
-  const L = X.blocs.filter(b => !b.cache && plein(b)).concat(X.blocs.filter(b => b.cache || !plein(b)));   // cachés ou vides : à la suite, s'ils viennent un jour
+  const L = X.blocs.filter(b => !b.cache && (plein(b) || b.id === 'photo')).concat(X.blocs.filter(b => b.cache || (!plein(b) && b.id !== 'photo')));   // cachés ou vides : à la suite, s'ils viennent un jour ; V39 : la photo garde sa place sous le titre, même vide
   let y = pc ? 24 : 16;
   if(!pc){ const x = W*.04, w = W*.92; L.forEach(b => { const h = haut(b.id, w); pose(b, x, y, w, h); y += h + GAP; }); return r; }
   const M = (W - 1120)/2, CW = (1120 - 28)/2;
@@ -490,10 +492,30 @@ function assurerBlocs(p){   // chaque bloc de l'énigme a son élément (ceux qu
   p.elements = p.elements.filter(e => e.type !== 'bloc' || (X.blocs.some(b => b.id === e.bloc) && !vus.has(e.bloc) && vus.add(e.bloc)));
   const manque = X.blocs.filter(b => !vus.has(b.id)); if(!manque.length) return p;
   const D = {tel: dispositionEnigme(X, 'tel'), pc: dispositionEnigme(X, 'pc')};
+  const ePlan = p.elements.find(e => e.type === 'bloc' && e.bloc === 'plan');
+  if(ePlan && manque.some(b => b.id === 'pions')) ['tel', 'pc'].forEach(f => {   // V39 (Luc : « j'aurais voulu juste agrandir le plan ») : une page d'avant : le bas du cadre du plan
+    remonterPhoto(p, X, f);
+    const mp = p.mises[f] && p.mises[f][ePlan.id]; if(!mp) return;
+    const [W, H] = FORMATS[f], hp = mp.h/100*H, y0 = mp.y/100*H, g = 8, hb = Math.round(Math.min(Math.max(64, hp*.16), 110)), he = Math.round(Math.min(Math.max(40, hp*.08), 60));
+    const nh = Math.max(hp*.4, hp - hb - he - 2*g), pc = v => +(v/H*100).toFixed(1);
+    D[f][idBloc('pions')] = {x: mp.x, y: pc(y0 + nh + g), l: mp.l, h: pc(hb), z: mp.z || 0, taille: 16};
+    D[f][idBloc('etat')] = {x: mp.x, y: pc(y0 + nh + g + hb + g), l: mp.l, h: pc(he), z: mp.z || 0, taille: mp.taille || 16};
+    mp.h = pc(nh);
+  });
   manque.forEach(b => { let id = idBloc(b.id); while(p.elements.some(e => e.id === id)) id += '-';
     p.elements.push({id, type: 'bloc', bloc: b.id});
     ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; p.mises[f][id] = Object.assign({}, D[f][idBloc(b.id)]); }); });
   return p;
+}
+function remonterPhoto(p, X, f){   // V39, une fois (page d'avant) : une photo rangée tout en bas revient sous le titre ; ce qui est dessous descend d'autant
+  const M = p.mises[f] || {}, eb = b => p.elements.find(e => e.type === 'bloc' && e.bloc === b), eP = eb('photo'), eT = eb('titre');
+  const mP = eP && M[eP.id], mT = eT && M[eT.id], bP = X.blocs.find(b => b.id === 'photo'), bT = X.blocs.find(b => b.id === 'titre');
+  if(!mP || !mT || !bP || bP.cache || !bT || bT.cache) return;
+  const autres = p.elements.filter(e => e.type === 'bloc' && e !== eP && !((X.blocs.find(b => b.id === e.bloc) || {}).cache)).map(e => M[e.id]).filter(Boolean);
+  if(!autres.length || !autres.every(m => m.y < mP.y)) return;   // la photo n'est pas la dernière : Luc l'a placée, on n'y touche pas
+  const [, H] = FORMATS[f], g = (f === 'pc' ? 16 : 12)/H*100, ny = +(mT.y + mT.h + g).toFixed(1), dh = mP.h + g;
+  p.elements.forEach(e => { const m = M[e.id]; if(m && e !== eP && m.y >= ny - .05) m.y = +(m.y + dh).toFixed(1); });
+  mP.y = ny; mP.x = mT.x;
 }
 function remettreDisposition(p){   // « Remettre la disposition proposée » : sur le téléphone et l'ordinateur, d'après ce qu'il y a maintenant dans l'énigme
   if(p.type === 'parametrage'){ const X = Enigmes.normParam(p.parametrage);   // V38 : ses blocs (son titre et son texte sont à Luc)
@@ -1052,20 +1074,20 @@ function supprimerEl(p, e){
 function menuElement(id, x, y){
   const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
   sel.el = id;
-  const blocE = e.type === 'bloc', T0 = blocE ? 16 : 18;   // V37 : un bloc d'énigme : ses lettres, sa taille, sa place ; il se cache au lieu de se supprimer
+  const blocE = e.type === 'bloc', T0 = blocE ? 16 : 18, bacE = blocE && e.bloc === 'pions';   // V39 : le bac des pions n'a ni lettres ni alignement   // V37 : un bloc d'énigme : ses lettres, sa taille, sa place ; il se cache au lieu de se supprimer
   const BORNES = {taille: [8, 200, 2, ''], l: [3, 100, 2, ' %'], h: [2, 100, 1, ' %']};
   const ligne = (k, lib, v) => `<div class="ctx-pas"><span>${lib}</span><button type="button" data-a="${k}-" aria-label="${lib} : moins">−</button><output>${String(Math.round(v*10)/10).replace('.', ',')}${BORNES[k][3]}</output><button type="button" data-a="${k}+" aria-label="${lib} : plus">+</button></div>`;
   const dessiner = () => {
     const m = mise(p, format, e.id), plein = !!(m.plein && e.type === 'image'), txt = e.type === 'texte' || e.type === 'touche';
     let h = `<p class="ctx-titre">${TYPES[genre(e)][0]} ${esc(nomDe(e))}</p>`;
     if(txt) h += `<button type="button" role="menuitem" data-a="ecrire"><i aria-hidden="true">✎</i>Écrire le texte</button>`;
-    if(txt || blocE) h += `<div class="ctx-ligne"><button type="button" role="menuitemcheckbox" data-a="gras" aria-checked="${grasDe(e)}"><b>G</b>&nbsp;Gras</button><button type="button" role="menuitemcheckbox" data-a="italique" aria-checked="${!!e.italique}"><em>I</em>&nbsp;<em>Italique</em></button></div>`;
-    if(e.type === 'texte' || blocE) h += `<div class="ctx-ligne" role="group" aria-label="L'alignement">${[['left', 'À gauche'], ['center', 'Au centre'], ['right', 'À droite']].map(([v, t]) => `<button type="button" role="menuitemradio" data-a="align:${v}" aria-checked="${(m.align || 'left') === v}">${t}</button>`).join('')}</div>`;
-    if(txt || blocE) h += ligne('taille', 'Taille du texte', +m.taille || T0);
+    if(txt || (blocE && !bacE)) h += `<div class="ctx-ligne"><button type="button" role="menuitemcheckbox" data-a="gras" aria-checked="${grasDe(e)}"><b>G</b>&nbsp;Gras</button><button type="button" role="menuitemcheckbox" data-a="italique" aria-checked="${!!e.italique}"><em>I</em>&nbsp;<em>Italique</em></button></div>`;
+    if(e.type === 'texte' || (blocE && !bacE)) h += `<div class="ctx-ligne" role="group" aria-label="L'alignement">${[['left', 'À gauche'], ['center', 'Au centre'], ['right', 'À droite']].map(([v, t]) => `<button type="button" role="menuitemradio" data-a="align:${v}" aria-checked="${(m.align || 'left') === v}">${t}</button>`).join('')}</div>`;
+    if(txt || (blocE && !bacE)) h += ligne('taille', 'Taille du texte', +m.taille || T0);
     if(!plein) h += ligne('l', 'Largeur', +m.l) + ligne('h', 'Hauteur', +m.h);
     h += `<hr><div class="ctx-ligne"><button type="button" role="menuitem" data-a="devant">Mettre devant</button><button type="button" role="menuitem" data-a="derriere">Mettre derrière</button></div>
       <button type="button" role="menuitem" data-a="reglages"><i aria-hidden="true">⚙</i>Tous ses réglages</button>
-      ${blocE ? (p.type === 'enigme' ? '<hr><button type="button" role="menuitem" data-a="cacher"><i aria-hidden="true">◌</i>Cacher ce bloc</button>' : '')
+      ${blocE ? (p.type === 'enigme' && !bacE ? '<hr><button type="button" role="menuitem" data-a="cacher"><i aria-hidden="true">◌</i>Cacher ce bloc</button>' : '')
         : '<hr><button type="button" role="menuitem" class="danger" data-a="suppr"><i aria-hidden="true">🗑</i><span>Supprimer</span></button>'}`;
     return h;
   };
@@ -1559,14 +1581,22 @@ const AIDE_BLOC = {
   regles: 'Ce qu’il faut savoir pour jouer : comment on se déplace d’une pièce à l’autre, et ce qui compte pour trouver.',
   heures: 'Les moments de l’histoire, dans l’ordre. Des heures (« 20 h 15 ») ou des moments qui vont avec le lieu (« À l’ouverture », « La fournée de midi »). Le joueur place chacun à chaque moment.',
   plan: 'Le lieu vu de dessus, et la solution : où était vraiment chacun, à chaque moment. Les témoignages doivent permettre de la retrouver.',
+  pions: 'Le bac des pions que le joueur n’a pas encore posés sur le plan. Mets-le où tu veux : sous le plan, en ligne, ou sur le côté, en colonne.',
+  etat: 'Les petites phrases qui guident le joueur sous le plan : qui reste à placer, un trajet impossible, deux personnes qui se croisent. Elles changent toutes seules pendant le jeu.',
   temoignages: 'Ce que dit chaque personnage, à la première personne : où il était, à quel moment, qui il a croisé. Ils disent vrai… mais pas toujours tout.',
   carnet: 'Le tableau où le joueur voit ses placements, moment par moment. Seul son titre se change.',
   reponse: 'La question finale, la bonne réponse, et les phrases qui s’affichent quand le joueur gagne ou se trompe.',
-  indices: 'Des coups de pouce, du plus léger au plus fort : le joueur les demande un par un s’il est bloqué.'
+  indices: 'Des coups de pouce, du plus léger au plus fort : le joueur les demande un par un s’il est bloqué, avec la touche (« Un indice ? », ou ce que tu veux : « Un petit coup de pouce ? »).'
 };
 const AIDE_REPONSE_SIMPLE = 'La question, les réponses acceptées (toutes les façons de l’écrire), et les phrases qui s’affichent quand le joueur gagne ou se trompe.';
 function dossierQ(p, X, b){
   const E = QE(), i = X.blocs.indexOf(b), eb = elBloc(p, b.id);
+  if(b.id === 'pions' && eb){   // V39 (Luc : « les mettre aussi verticalement, comme une cartouche sur le côté que je peux déplacer à ma guise »)
+    const col = bacEnColonne(p, eb);
+    return `<p class="q-aide q-aide-bloc">${esc(AIDE_BLOC.pions)}</p>`
+      + `<div class="oui-non"><span>Les pions</span><div class="seg">${qPuce('bac:ligne', !col, 'En ligne')}${qPuce('bac:colonne', col, 'En colonne')}</div></div>`
+      + `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="qL"></div><span class="lib-pas">Hauteur</span><div id="qH"></div></div>`;
+  }
   if(b.id === 'photo' && eb){   // V37 (Luc : « quand on demande une photo, d'abord avoir tout en haut, choisir la photo […] il faut conserver cette disposition ») : comme le dossier d'une image
     const im = X.photo && trouver(P.images, X.photo), ouvre = qPhoto === 'photo' || !im;   // pas encore de photo : la galerie est ouverte
     if(ouvre) qPhoto = 'photo';
@@ -1628,7 +1658,7 @@ function dossierQ(p, X, b){
       + `<p class="q-etat" id="qSansRep"${X.reponse.acceptes.some(s => s.trim()) ? ' hidden' : ''}>Aucune bonne réponse : personne ne peut trouver.</p>`
       + qChamp('Quand c\'est trouvé : le titre', 'reponse.gagneTitre', X.reponse.gagneTitre) + qChamp('L\'explication', 'reponse.gagneTexte', X.reponse.gagneTexte, true) + qChamp('Une mauvaise réponse', 'reponse.faux', X.reponse.faux);
   }
-  else if(b.id === 'indices') h += `<div class="champ"><span class="lib">Les indices, un à la fois</span>${qListe(X.indices, 'indices', 'indice', true)}<button type="button" class="petit" data-a="indice+">＋ Un indice</button></div>`;
+  else if(b.id === 'indices') h += qChamp('Le texte de la touche', 'indiceBouton', X.indiceBouton) + `<div class="champ"><span class="lib">Les indices, un à la fois</span>${qListe(X.indices, 'indices', 'indice', true)}<button type="button" class="petit" data-a="indice+">＋ Un indice</button></div>`;
   if(eb) h += vu;
   if(eb && !b.cache) h += qPresentation(eb, 'q', mise(p, format, eb.id));   // V37 ; V38 : après ce qu'on y écrit (comme une touche : son texte, puis son allure)
   return h;
@@ -1641,6 +1671,13 @@ function qPresentation(e, pre, m){   // V37 (Luc : « changer le caractère, [�
     <div class="ligne-pas"><span class="lib-pas">Le texte</span><div class="seg q-align">${qPuce('align:left', al === 'left', 'À gauche')}${qPuce('align:center', al === 'center', 'Au centre')}${qPuce('align:right', al === 'right', 'À droite')}</div></div>
     <div class="champ"><span class="lib">La couleur</span><div class="fonds q-encres">${ENCRES.map(([c, t]) => `<button type="button" data-a="encre:${c}" aria-pressed="${e.couleur === c}" aria-label="${esc(t)}" title="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>
     <div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="${pre}L"></div><span class="lib-pas">Hauteur</span><div id="${pre}H"></div></div></div>`;
+}
+function bacEnColonne(p, eb){ const m = mise(p, format, eb.id), [W, H] = FORMATS[format]; return m.h/100*H > m.l/100*W*1.15; }   // comme le moteur : plus haut que large
+function formerBac(p, eb, col){   // V39 : « En ligne » / « En colonne » : le bac change de forme, à la même place ; les pions suivent sa forme
+  const m = mise(p, format, eb.id), [W, H] = FORMATS[format], n = Math.max(1, ((p.enigme || {}).personnages || []).length), pc = format === 'pc';
+  const w = col ? (pc ? 120 : 96) : Math.min(W*(pc ? .5 : .92), 110 + n*(pc ? 86 : 64)), h = col ? Math.min(H*.9, 60 + n*(pc ? 100 : 78)) : (pc ? 110 : 76);
+  m.l = +(w/W*100).toFixed(1); m.h = +(h/H*100).toFixed(1);
+  if(m.x + m.l > 100) m.x = +Math.max(0, 100 - m.l).toFixed(1);
 }
 function presenter(p, eb, act, x){   // V37-V38 : la présentation d'un bloc (énigme ou paramétrage) : rend true si c'en était
   if(act === 'pol'){ if(x) eb.police = x; else delete eb.police; changer(true); return true; }
@@ -1697,6 +1734,7 @@ function brancherQ(){
     const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
     const a = b.dataset.a, [act, x, y] = a.split(':'), bl = X.blocs.find(z => z.id === qOuvert), k = +x;
     if(['pol', 'encre', 'forme', 'align'].includes(act)){ const eb = elBloc(p, qOuvert); if(eb && presenter(p, eb, act, x)) rendreQ(p); return; }   // V37-V38 : la présentation du bloc (son élément)
+    if(act === 'bac'){ const eb = elBloc(p, qOuvert); if(eb){ formerBac(p, eb, x === 'colonne'); changer(true); rendreQ(p); } return; }   // V39 : le bac des pions en ligne ou en colonne
     if(act === 'montre' || act === 'cache'){ if(bl) bl.cache = act === 'cache'; }
     else if(act === 'pc'){ if(bl) bl.pc = x; }
     else if(act === 'haut' || act === 'bas'){ const i = X.blocs.indexOf(bl), j = i + (act === 'haut' ? -1 : 1); if(bl && j >= 0 && j < X.blocs.length){ X.blocs.splice(i, 1); X.blocs.splice(j, 0, bl); } }
@@ -3047,6 +3085,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#pgEnigme .q-btn', 'Un bloc de l\'énigme', 'Touche-le pour ouvrir son dossier. Dans l\'aperçu, toucher un bloc l\'ouvre aussi.'],
   ['#qSol', 'La solution', 'Dans l\'aperçu, place chaque personnage où il était vraiment, heure par heure : « Vérifier mes trajets » compare avec elle.'],
   ['#qDepart', 'Repartir de la proposition de départ', 'Remet l\'énigme comme au début (deux touches).'],
+  ['#pgEnigme [data-a^="bac:"]', 'Les pions à placer', 'En ligne : un bac en longueur, sous le plan. En colonne : une cartouche en hauteur, à mettre sur le côté. Tu peux aussi le glisser et changer sa taille dans l’aperçu.'],
   ['#qDispo', 'Remettre la disposition proposée', 'Replace les blocs de l’énigme comme l’atelier les proposait, sur le téléphone et sur l’ordinateur (deux touches). Leurs textes ne changent pas.'],
   ['.q-polices', 'La police', 'L’écriture de tout le bloc. « D’origine » : celle de départ.'],
   ['.q-forme', 'Les lettres', 'Tout le bloc en gras, ou en italique.'],
@@ -3314,5 +3353,6 @@ function modeAide(on, garder){
 })();
 try{ modeAide(localStorage.getItem(K_AIDE) === '1', false); }catch(e){}
 
+window.Atelier = Object.freeze({assurerBlocs: p => assurerBlocs(p)});   // V39 : pour les essais (outils/essai_atelier.py) : la conversion d'une page d'avant
 majCleBtn(); cadrer(); brancher(); charger();
 })();
