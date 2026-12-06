@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V22 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V23 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -54,7 +54,9 @@ const ENIGMES_DEPART = [   // V20, Luc (06/12/2026) : les énigmes de départ de
   {id: 'q-coffre', nom: 'Composer un code dans un coffre-fort caché dans un mur', principe: ''},
   {id: 'q-indice', nom: 'Retrouver un indice', principe: 'Un maître de cérémonie cache un indice dans sa propre maison et le prend en photo. Une IA crée des mots autour de cette photo pour faire comprendre l\'indice, mais sans dire les mots principaux.'},
   {id: 'q-sol', nom: 'Les zones au sol', principe: 'Au sol, des zones où il ne faut pas marcher et des zones où il faut marcher. Le téléphone ou la tablette du joueur principal (celui qui fait le jeu) lui permet de regarder ses pieds ; le téléphone d\'un autre joueur regarde s\'il respecte le jeu ; et le jeu surveille les pieds du joueur pour voir s\'il gagne ou perd.'},
-  {id: 'q-ordre', nom: 'Remettre les images dans l\'ordre', principe: 'Plusieurs images qui racontent une histoire, comme une BD : le joueur doit les remettre dans le bon ordre pour résoudre l\'énigme.'}
+  {id: 'q-ordre', nom: 'Remettre les images dans l\'ordre', principe: 'Plusieurs images qui racontent une histoire, comme une BD : le joueur doit les remettre dans le bon ordre pour résoudre l\'énigme.'},
+  {id: 'q-temoignages', nom: 'Remettre les témoignages dans l\'ordre', principe: 'Les témoignages des gens qui étaient là, en petites séquences vidéo ou audio : le joueur les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.'},
+  {id: 'q-empreinte', nom: 'Reconnaître une empreinte', principe: 'Reconnaître la forme laissée par un objet : une empreinte de pied dans la terre, la marque d\'un objet qui s\'est cassé, ou une voiture qui a peut-être percuté quelque chose et qu\'on reconnaît à sa couleur.'}
 ];
 function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ensuite elles sont à Luc : changées ou supprimées, elles ne reviennent pas
   if(!Array.isArray(o.graines)) o.graines = [];
