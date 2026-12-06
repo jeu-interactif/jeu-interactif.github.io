@@ -53,10 +53,10 @@ const PLAN = {
   heures: ['20 h 00', '20 h 15', '20 h 30', '20 h 45', '21 h 00'],
   plan: {fond: 'i-plan-manoir'}, objet: {intact: 1},
   personnages: [
-    {id: 'h', nom: 'Hélène', couleur: '#c2412d', photo: '', dit: "Je venais d'arriver : à 20 h 00, j'accrochais mon manteau dans le couloir. Puis je suis allée admirer le fameux vase bleu de la bibliothèque : à 20 h 15, il était intact. En ressortant, à 20 h 30, j'ai croisé Victor dans le couloir. À 21 h 00, j'étais au salon quand Margaux a crié."},
-    {id: 'p', nom: 'Paul', couleur: '#2f6fb0', photo: '', dit: "Margaux est passée me dire bonjour dans la salle à manger à 20 h 00. J'y suis resté jusqu'à 20 h 15, puis, à 20 h 30 et 20 h 45, j'aidais en cuisine. À 21 h 00, j'étais revenu dans la salle à manger."},
-    {id: 'm', nom: 'Margaux', couleur: '#a8790a', photo: '', dit: "À 20 h 15, j'étais seule dans la cuisine. À 20 h 30, je suis repassée par la salle à manger, puis je suis allée à la bibliothèque. Dans le couloir, je n'ai croisé personne. À 21 h 00, en entrant dans la bibliothèque, j'ai trouvé le vase en morceaux !"},
-    {id: 'v', nom: 'Victor', couleur: '#6b3fa0', photo: '', dit: "J'ai travaillé dans le bureau jusqu'à 20 h 15. Ensuite, je suis allé lire au calme dans la véranda : à 21 h 00, j'y étais quand Margaux a crié. Je n'ai rien vu, rien entendu."}
+    {id: 'h', nom: 'Hélène', couleur: '#c2412d', photo: '', voix: 'femme', dit: "Je venais d'arriver : à 20 h 00, j'accrochais mon manteau dans le couloir. Puis je suis allée admirer le fameux vase bleu de la bibliothèque : à 20 h 15, il était intact. En ressortant, à 20 h 30, j'ai croisé Victor dans le couloir. À 21 h 00, j'étais au salon quand Margaux a crié."},
+    {id: 'p', nom: 'Paul', couleur: '#2f6fb0', photo: '', voix: 'homme', dit: "Margaux est passée me dire bonjour dans la salle à manger à 20 h 00. J'y suis resté jusqu'à 20 h 15, puis, à 20 h 30 et 20 h 45, j'aidais en cuisine. À 21 h 00, j'étais revenu dans la salle à manger."},
+    {id: 'm', nom: 'Margaux', couleur: '#a8790a', photo: '', voix: 'jeune-femme', dit: "À 20 h 15, j'étais seule dans la cuisine. À 20 h 30, je suis repassée par la salle à manger, puis je suis allée à la bibliothèque. Dans le couloir, je n'ai croisé personne. À 21 h 00, en entrant dans la bibliothèque, j'ai trouvé le vase en morceaux !"},
+    {id: 'v', nom: 'Victor', couleur: '#6b3fa0', photo: '', voix: 'homme-age', dit: "J'ai travaillé dans le bureau jusqu'à 20 h 15. Ensuite, je suis allé lire au calme dans la véranda : à 21 h 00, j'y étais quand Margaux a crié. Je n'ai rien vu, rien entendu."}
   ],
   solution: [{h: 'cou', p: 'sam', m: 'sam', v: 'bur'}, {h: 'bib', p: 'sam', m: 'cui', v: 'bur'}, {h: 'cou', p: 'cui', m: 'sam', v: 'cou'}, {h: 'sal', p: 'cui', m: 'cou', v: 'bib'}, {h: 'sal', p: 'sam', m: 'bib', v: 'ver'}],
   temoignages: {titre: 'Les témoignages'}, carnet: {titre: 'Ton carnet'},
@@ -95,7 +95,8 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   o.heures = (Array.isArray(x.heures) ? x.heures.filter(s => typeof s === 'string') : d.heures).slice(0, MAXI_H); if(o.heures.length < 2) o.heures = d.heures.slice();
   const ids = new Set();
   o.personnages = (Array.isArray(x.personnages) ? x.personnages : d.personnages).filter(p => p && typeof p.id === 'string' && p.id && !ids.has(p.id) && ids.add(p.id)).slice(0, MAXI_P)
-    .map((p, i) => ({id: p.id, nom: txt(p.nom, 'Personnage'), couleur: /^#[0-9a-f]{6}$/i.test(p.couleur || '') ? p.couleur : COULEURS[i % COULEURS.length], photo: txt(p.photo), dit: txt(p.dit)}));
+    .map((p, i) => ({id: p.id, nom: txt(p.nom, 'Personnage'), couleur: /^#[0-9a-f]{6}$/i.test(p.couleur || '') ? p.couleur : COULEURS[i % COULEURS.length], photo: txt(p.photo), dit: txt(p.dit),
+      voix: VOIX_ID.has(p.voix) ? p.voix : '', pion: txt(p.pion)}));   // V36 : sa voix, sa figurine sur le plan
   if(o.personnages.length < 2) o.personnages = clone(d.personnages);
   const sol = Array.isArray(x.solution) ? x.solution : [];
   o.solution = o.heures.map((h, k) => { const s = sol[k] && typeof sol[k] === 'object' ? sol[k] : {}, z = {}; o.personnages.forEach(p => { if(PIECES[s[p.id]]) z[p.id] = s[p.id]; }); return z; });
@@ -112,7 +113,7 @@ const manque = x => x.modele !== 'plan' ? 0 : x.heures.reduce((n, h, k) => n + x
 function images(x){   // les images de la galerie dont l'énigme a besoin (pour le jeu fini)
   const s = new Set(); if(!x) return [];
   if(x.photo) s.add(x.photo);
-  if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); }); }
+  if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); if(p.pion) s.add(p.pion); }); }
   return [...s];
 }
 const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.', mini: 1, maxi: 6, telephones: true, bouton: "C'est parti"};
@@ -148,6 +149,53 @@ function son(nom){
   }catch(e){}
 }
 
+/* ---- V36 (Luc, 06/12/2026 : « Pour chacun des témoignages, je voudrais que ça soit connecté à une voix. Et qu'il y ait le petit micro qui soit
+   sur le côté ») : la voix du navigateur, gratuite, qui lit le texte tel qu'il est écrit. Chaque timbre prend une voix française d'homme ou de
+   femme, si l'appareil en a une, puis règle la hauteur et le débit ; les voix exactes dépendent de l'appareil (ordinateur, téléphone) ---- */
+const VOIX = [
+  {id: 'homme-age', nom: 'Homme âgé', genre: 'h', hauteur: .72, debit: .86},
+  {id: 'homme', nom: 'Homme', genre: 'h', hauteur: .95, debit: .97},
+  {id: 'jeune-homme', nom: 'Jeune homme', genre: 'h', hauteur: 1.12, debit: 1.05},
+  {id: 'femme-agee', nom: 'Femme âgée', genre: 'f', hauteur: .86, debit: .86},
+  {id: 'femme', nom: 'Femme', genre: 'f', hauteur: 1.02, debit: 1},
+  {id: 'jeune-femme', nom: 'Jeune femme', genre: 'f', hauteur: 1.2, debit: 1.05},
+  {id: 'enfant', nom: 'Enfant', genre: 'f', hauteur: 1.55, debit: 1.06}
+];
+const VOIX_ID = new Set(VOIX.map(v => v.id));
+const peutParler = typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance === 'function';
+if(peutParler) try{ speechSynthesis.getVoices(); }catch(e){}   // Chrome charge ses voix au premier appel
+const HOMMES = /henri|paul|thomas|daniel|r[eé]my|claude|antoine|jean|mathieu|nicolas|yves|g[eé]rard|alain|fabrice|j[eé]r[oô]me|guillaume|\bmale\b|homme/i;
+const FEMMES = /denise|hortense|julie|am[eé]lie|marie|audrey|aur[eé]lie|[eé]lo[iï]se|vivienne|c[eé]leste|jos[eé]phine|coralie|brigitte|sylvie|virginie|charline|yvette|female|femme|google/i;
+function voixFr(genre){
+  let L = []; try{ L = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)); }catch(e){}
+  if(!L.length) return null;
+  const fr = L.filter(v => /^fr[-_]fr/i.test(v.lang)), B = fr.length ? fr : L, re = genre === 'h' ? HOMMES : FEMMES;
+  const nat = B.filter(v => /natural|online|neural|premium|enhanced/i.test(v.name));
+  return nat.find(v => re.test(v.name)) || B.find(v => re.test(v.name)) || nat[0] || B[0];
+}
+const plH = n => +n > 1 ? ' heures' : ' heure';
+const pourDire = t => String(t || '').replace(/(\d{1,2})\s*h\s*(\d{2})/g, (m, h, mn) => h + plH(h) + (mn === '00' ? '' : ' ' + mn))   // « 20 h 15 » : vingt heures quinze
+  .replace(/(\d{1,2})\s*h(?![a-zà-ÿ0-9])/gi, (m, h) => h + plH(h)).replace(/[«»"]/g, ' ').replace(/\s+/g, ' ').trim();
+let parole = null;   // ce qui parle en ce moment : {fin}
+function taire(){ const p = parole; parole = null; if(peutParler) try{ speechSynthesis.cancel(); }catch(e){} if(p && p.fin) p.fin(); }
+function dire(texte, voix, fin){   // lit le texte, phrase par phrase (Chrome coupe les longs textes) ; fin() quand c'est fini ou arrêté
+  taire(); if(!peutParler) return false;
+  const T = VOIX.find(v => v.id === voix) || VOIX.find(v => v.id === 'femme'), moi = {fin}, v = voixFr(T.genre);
+  const morceaux = (pourDire(texte).match(/[^.!?…;:]+[.!?…;:]*/g) || []).map(s => s.trim()).filter(Boolean);
+  if(!morceaux.length) return false;
+  parole = moi; let i = 0;
+  const suite = () => {
+    if(parole !== moi) return;
+    if(i >= morceaux.length){ parole = null; if(fin) fin(); return; }
+    const u = new SpeechSynthesisUtterance(morceaux[i++]);
+    u.lang = v ? v.lang : 'fr-FR'; if(v) u.voice = v; u.pitch = T.hauteur; u.rate = T.debit;
+    u.onend = suite; u.onerror = suite;
+    try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){ parole = null; if(fin) fin(); }
+  };
+  suite(); return true;
+}
+const MICRO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>';
+
 /* ---- l'allure (une seule fois dans la page ; tout est rangé sous .enq) ---- */
 const CSS = `
 .enq-hote{position:absolute;inset:0;z-index:1500;overflow:hidden}
@@ -171,6 +219,12 @@ const CSS = `
 .enq .tag{font-size:13px;padding:3px 10px;border-radius:12px;background:var(--e-bg3);color:var(--e-soft)}
 .enq .card{border:1px solid var(--e-line);background:var(--e-bg2);border-radius:16px;padding:16px;margin-top:14px}
 .enq .card h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.enq .dit-carte h3{display:flex;align-items:center;gap:2px;min-height:40px}
+.enq .micro{margin-left:auto;flex:none;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--e-line);background:rgba(255,255,255,.06);color:var(--e-warm);display:grid;place-items:center;cursor:pointer}
+.enq .micro:hover{background:rgba(242,183,102,.14)}
+.enq .micro.on{background:var(--e-warm);border-color:var(--e-warm);color:#0b1513;animation:enq-micro 1.3s ease-in-out infinite}
+@keyframes enq-micro{50%{box-shadow:0 0 0 7px rgba(242,183,102,.22)}}
+@media (prefers-reduced-motion:reduce){.enq .micro.on{animation:none}}
 .enq .card p{margin:0;color:var(--e-soft);white-space:pre-line}
 .enq .photo{display:block;width:100%;max-height:60vh;object-fit:cover;border-radius:16px;margin-top:12px;background:#08100f}
 .enq .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border:0;border-radius:14px;background:var(--e-acc);color:#06201a;font:600 17px Inter,system-ui,sans-serif;cursor:pointer}
@@ -291,7 +345,8 @@ function rendre(hote, data0, opts0){
     const cols = n <= 4 ? 2 : n <= 6 ? 3 : 4, rows = Math.ceil(n/cols), sx = Math.min(36, (w - 20)/cols), sy = Math.min(34, (h - 30)/rows), c = i % cols, l = Math.floor(i/cols);
     return [cx + (c - (cols - 1)/2)*sx, cy + 8 + (l - (rows - 1)/2)*sy];
   }
-  const bac = (G, i) => [132 + i*Math.min(62, 238/Math.max(1, nbP() - 1)), G.H + 40];
+  const figurines = () => X.personnages.some(p => { const im = srcDe(O, p.pion); return im && im.src; });   // V36 : les figurines de Luc
+  const bac = (G, i) => [132 + i*Math.min(62, 238/Math.max(1, nbP() - 1)), G.H + (figurines() ? 50 : 40)];
   function troue([x1, y1, x2, y2]){   // le mur, moins les portes qui sont dessus
     const v = x1 === x2, s0 = v ? y1 : x1, s1 = v ? y2 : x2;
     const trous = PORTES.filter(d => v ? d[2] === x1 && d[4] === x1 : d[3] === y1 && d[5] === y1).map(d => v ? [Math.min(d[3], d[5]), Math.max(d[3], d[5])] : [Math.min(d[2], d[4]), Math.max(d[2], d[4])]).filter(([a]) => a > s0 && a < s1).sort((p, q) => p[0] - q[0]);
@@ -302,7 +357,7 @@ function rendre(hote, data0, opts0){
     const H = G.H, VH = H + 76;
     let s = `<svg viewBox="0 0 400 ${VH}" role="group" aria-label="Plan de la maison vu de dessus">`;
     if(G.photo){
-      s += `<rect width="400" height="${VH}" fill="#1a140e"/><image href="${esc(G.photo)}" x="0" y="0" width="400" height="${H}" preserveAspectRatio="none"/>`;
+      s += `<rect width="400" height="${VH}" fill="#1a140e"/><image class="plan-fond" href="${esc(G.photo)}" x="0" y="0" width="400" height="${H}" preserveAspectRatio="none"/>`;
       for(const [k, z] of Object.entries(G.z)) s += `<rect class="piece" data-r="${k}" tabindex="0" role="button" aria-label="${PIECES[k].nom}" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" fill="transparent"/>`;
     } else {
       s += `<defs><pattern id="enq-parquet" width="14" height="7" patternUnits="userSpaceOnUse"><path d="M0 6.5H14M7 0V6.5" stroke="rgba(110,80,40,.13)" stroke-width="1"/></pattern>
@@ -376,6 +431,21 @@ function rendre(hote, data0, opts0){
   }
   /* -- le plan : ce qui bouge -- */
   const $r = s => racine.querySelector(s);
+  function figure(p, R, G){
+    const im = srcDe(O, p.pion), choisi = S.pion === p.id, trait = G.photo ? '#fff' : '#0b1513';
+    if(im && im.src){   // V36 (Luc : « Je t'avais donné les personnages avec leurs figurines. Il faut donc que ça soit les personnages. »)
+      const FH = R*3.3, FW = FH*.56, bas = R*.75;
+      return `<rect x="${-R - 4}" y="${bas - FH - 2}" width="${2*R + 8}" height="${FH + 6}" fill="transparent"/>
+        <ellipse cx="1.5" cy="${R*.42 + 2}" rx="${R + 1}" ry="${R*.5}" fill="rgba(40,25,10,.35)"/>
+        ${choisi ? `<ellipse cy="${R*.42}" rx="${R + 6}" ry="${R*.5 + 5}" fill="none" stroke="${trait}" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+        <ellipse class="rond" cy="${R*.42}" rx="${R}" ry="${R*.46}" fill="${p.couleur}" stroke="#fff8ec" stroke-width="2"/>
+        <image class="fig" href="${esc(im.src)}" x="${-FW/2}" y="${bas - FH}" width="${FW}" height="${FH}" preserveAspectRatio="xMidYMax meet"/>`;
+    }
+    return `<circle r="${R + 7}" fill="transparent"/><circle cx="1.5" cy="3" r="${R}" fill="rgba(40,25,10,.3)"/>
+      ${choisi ? `<circle r="${R + 5.5}" fill="none" stroke="${trait}" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+      <circle class="rond" r="${R}" fill="${p.couleur}" stroke="#fff8ec" stroke-width="2.5"/>
+      <text y="${R*.39}" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="${R + 1}">${esc((p.nom || '?')[0])}</text>`;
+  }
   function dessiner(){
     const svg = $r('.plan svg'), pos = P(), t = S.t, H = X.heures, PERS = X.personnages;
     const hs = $r('.heures'); if(hs) hs.innerHTML = H.map((h, k) => `<button type="button" data-t="${k}" class="${k === t ? 'on' : ''}" aria-pressed="${k === t}">${esc(h)}</button>`).join('');
@@ -403,10 +473,7 @@ function rendre(hote, data0, opts0){
       svg.querySelector('.pions').innerHTML = PERS.map((p, i) => {
         const r = pos[t][p.id], [x, y] = r ? slot(G, r, i) : bac(G, i);
         return `<g class="pion" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nom)}, ${r ? PIECES[r].dans : 'à placer'}${S.pion === p.id ? ', choisi' : ''}" transform="translate(${x} ${y})">
-          <circle r="${R + 7}" fill="transparent"/><circle cx="1.5" cy="3" r="${R}" fill="rgba(40,25,10,.3)"/>
-          ${S.pion === p.id ? `<circle r="${R + 5.5}" fill="none" stroke="${G.photo ? '#fff' : '#0b1513'}" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
-          <circle class="rond" r="${R}" fill="${p.couleur}" stroke="#fff8ec" stroke-width="2.5"/>
-          <text y="${R*.39}" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="${R + 1}">${esc((p.nom || '?')[0])}</text></g>`;
+          ${figure(p, R, G)}</g>`;
       }).join('');
       if(focus){ const g = svg.querySelector(`.pion[data-p="${focus}"]`); if(g) g.focus({preventScroll: true}); }
     }
@@ -432,7 +499,8 @@ function rendre(hote, data0, opts0){
     const tb = $r('.temoins'), c = $r('.dit-carte'); if(!tb || !c) return;
     tb.innerHTML = X.personnages.map((p, i) => `<button type="button" data-i="${i}" class="${i === S.temoin ? 'on' : ''}" aria-pressed="${i === S.temoin}"><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</button>`).join('');
     const p = X.personnages[S.temoin];
-    c.innerHTML = `${media(srcDe(O, p.photo), 'portrait')}<h3><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</h3><p class="dit">« ${esc(p.dit)} »</p>`;
+    taire();
+    c.innerHTML = `${media(srcDe(O, p.photo), 'portrait')}<h3><span class="pt" style="background:${p.couleur}"></span><span class="nom-temoin">${esc(p.nom)}</span>${peutParler && p.dit ? `<button type="button" class="micro" aria-pressed="false" aria-label="Écouter ${esc(p.nom)}" title="Écouter ${esc(p.nom)}">${MICRO}</button>` : ''}</h3><p class="dit">« ${esc(p.dit)} »</p>`;
   }
   function majChoix(){
     const qu = $r('.qui'), qd = $r('.quand');
@@ -496,6 +564,12 @@ function rendre(hote, data0, opts0){
     else if((b = c('.carnet tr[data-t]'))){ S.t = +b.dataset.t; S.pion = null; dessiner(); const pl = $r('.plan'); if(pl) pl.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'center'}); }
     else if(c('.copie')){ const pos = P(); X.personnages.forEach(p => { if(pos[S.t - 1][p.id] && !pos[S.t][p.id]) pos[S.t][p.id] = pos[S.t - 1][p.id]; }); dessiner(); if(sol && O.quandSolution) O.quandSolution(clone(X.solution)); }
     else if((b = c('.temoins [data-i]'))){ S.temoin = +b.dataset.i; rendreTemoin(); }
+    else if((b = c('.dit-carte .micro'))){   // V36 : le témoin lit son témoignage, avec sa voix ; un second appui l'arrête
+      if(b.classList.contains('on')){ taire(); return; }
+      const p = X.personnages[S.temoin]; if(!p) return;
+      const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
+      if(dire(p.dit, p.voix, fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+    }
     else if(c('.verifier')){
       let faux = 0, manquent = 0;
       X.heures.forEach((h, k) => X.personnages.forEach(p => { const r = S.pos[k][p.id], v = (X.solution[k] || {})[p.id]; if(!r) manquent++; else if(v && r !== v) faux++; }));
@@ -538,7 +612,7 @@ function rendre(hote, data0, opts0){
     choisir(id){ choisi = id || ''; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x.dataset.b === choisi));
       const b = choisi && racine.querySelector(`.enq-b[data-b="${choisi}"]`); if(b) b.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'}); },
     solution(on){ sol = !!on && X.modele === 'plan'; S.pion = null; tout(); if(sol){ const pl = $r('.plan'); if(pl) pl.scrollIntoView({block: 'nearest'}); } },
-    detruire(){ clearTimeout(effT); racine.remove(); hote.querySelectorAll('.enq-gagne,.enq-toast').forEach(x => x.remove()); }
+    detruire(){ clearTimeout(effT); taire(); racine.remove(); hote.querySelectorAll('.enq-gagne,.enq-toast').forEach(x => x.remove()); }
   };
 }
 
@@ -578,5 +652,6 @@ function parametrage(hote, data0, opts0){
   return {maj(d, o){ X = normParam(d); if(o) O = o; tout(); }, choisir(){}, solution(){}, detruire(){ racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
 }
 
-window.Enigmes = {version: 35, NOMS, BLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage};
+window.Enigmes = {version: 36, NOMS, BLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+  VOIX, peutParler, dire, taire, pourDire, MICRO};
 })();

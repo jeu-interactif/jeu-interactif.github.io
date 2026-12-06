@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V35 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V36 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -81,7 +81,9 @@ const CHAPITRES_DEPART = [
   {id: 'ch-manoir-jardin', nom: 'Le manoir au jardin fleuri', parent: 'ch-manoir-realiste'},   // V31 : pour les photos des Téléchargements de Luc (06/12)
   {id: 'ch-manoir-entree', nom: 'L\'entrée du manoir', parent: 'ch-manoir-realiste'},
   {id: 'ch-manoir-interieur', nom: 'L\'intérieur du manoir', parent: 'ch-manoir-realiste'},
-  {id: 'ch-personnages', nom: 'Les personnages', parent: ''}
+  {id: 'ch-personnages', nom: 'Les personnages', parent: ''},
+  {id: 'ch-figurines', nom: 'Les figurines (les pions)', parent: 'ch-personnages'},   // V36
+  {id: 'ch-visages', nom: 'Les visages', parent: 'ch-personnages'}
 ];
 const IMAGES_DEPART = [
   {id: 'i-grilles-crepuscule', nom: 'Au crépuscule', type: 'photo', fichier: 'images/i-grilles-crepuscule.jpg', sha: 'd0f40e7d31da48873524177d1cc1ea13e9255e85', vignette: 'images/i-grilles-crepuscule-v.jpg', chapitre: 'ch-manoir-grilles'},
@@ -124,6 +126,28 @@ const IMAGES_DEPART = [
   {id: 'i-p-oscar-le-goff', nom: 'Oscar Le Goff, 21 ans, apprenti cuisinier', type: 'photo', fichier: 'images/i-p-oscar-le-goff.jpg', sha: '14922e0e9e3bfcafb1262ed6958f6a7e9632570b', vignette: 'images/i-p-oscar-le-goff-v.jpg', chapitre: 'ch-personnages'},
   {id: 'i-p-ines-vidal', nom: 'Inès Vidal, 44 ans, régisseuse du domaine', type: 'photo', fichier: 'images/i-p-ines-vidal.jpg', sha: '4e07ca625f719b72eab6e85767f8f47883f8688b', vignette: 'images/i-p-ines-vidal-v.jpg', chapitre: 'ch-personnages'},
   {id: 'i-p-victor-delmas', nom: 'Victor Delmas, 83 ans, horloger retraité', type: 'photo', fichier: 'images/i-p-victor-delmas.jpg', sha: 'a9c8087841b4991dccb409c87abd33a56a1f33a0', vignette: 'images/i-p-victor-delmas-v.jpg', chapitre: 'ch-personnages'},
+  // V36 (Luc, 06/12 : « Je t'avais donné les personnages avec leurs figurines ») : chaque figurine découpée, pour les pions du plan ;
+  // et le visage de chacun (la première case de sa planche), pour la présentation des personnages
+  {id: 'i-pion-jeanne-vignal', nom: 'Figurine : Jeanne Vignal', type: 'photo', fichier: 'images/i-pion-jeanne-vignal.png', sha: '78dc6d58ced3a0f8a5638954361875af60df3472', vignette: 'images/i-pion-jeanne-vignal-v.jpg', chapitre: 'ch-figurines'},
+  {id: 'i-pion-malik-benali', nom: 'Figurine : Malik Benali', type: 'photo', fichier: 'images/i-pion-malik-benali.png', sha: '2ea8345b8b4ed0ac4719604fe6ed4b96e0532841', vignette: 'images/i-pion-malik-benali-v.jpg', chapitre: 'ch-figurines'},
+  {id: 'i-pion-nora-diallo', nom: 'Figurine : Nora Diallo', type: 'photo', fichier: 'images/i-pion-nora-diallo.png', sha: '8e26bc52d9e413706ead06c7ce2a772f2039ef50', vignette: 'images/i-pion-nora-diallo-v.jpg', chapitre: 'ch-figurines'},
+  {id: 'i-pion-paul-kermeur', nom: 'Figurine : Paul Kermeur', type: 'photo', fichier: 'images/i-pion-paul-kermeur.png', sha: 'c3540afb93d5f496622d2600361e7a9820e47da9', vignette: 'images/i-pion-paul-kermeur-v.jpg', chapitre: 'ch-figurines'},
+  {id: 'i-pion-lise-morel', nom: 'Figurine : Lise Morel', type: 'photo', fichier: 'images/i-pion-lise-morel.png', sha: '2732417d4a2bb16dfff17acb5443bd8fd5d125af', vignette: 'images/i-pion-lise-morel-v.jpg', chapitre: 'ch-figurines'},
+  {id: 'i-pion-gabriel-roussel', nom: 'Figurine : Gabriel Roussel', type: 'photo', fichier: 'images/i-pion-gabriel-roussel.png', sha: 'b21842bac6f56883cf1804e21ad3e47efd4b4c9e', vignette: 'images/i-pion-gabriel-roussel-v.jpg', chapitre: 'ch-figurines'},
+  {id: 'i-pion-claire-sorel', nom: 'Figurine : Claire Sorel', type: 'photo', fichier: 'images/i-pion-claire-sorel.png', sha: 'd32b445f549e2e304737db96c90ad04fe1672025', vignette: 'images/i-pion-claire-sorel-v.jpg', chapitre: 'ch-figurines'},
+  {id: 'i-pion-oscar-le-goff', nom: 'Figurine : Oscar Le Goff', type: 'photo', fichier: 'images/i-pion-oscar-le-goff.png', sha: '501a6a9d83abd81d590be36a662775bee9899f5c', vignette: 'images/i-pion-oscar-le-goff-v.jpg', chapitre: 'ch-figurines'},
+  {id: 'i-pion-ines-vidal', nom: 'Figurine : Inès Vidal', type: 'photo', fichier: 'images/i-pion-ines-vidal.png', sha: 'bb39bfd8bbec165aeda79c8adc195669619bef5a', vignette: 'images/i-pion-ines-vidal-v.jpg', chapitre: 'ch-figurines'},
+  {id: 'i-pion-victor-delmas', nom: 'Figurine : Victor Delmas', type: 'photo', fichier: 'images/i-pion-victor-delmas.png', sha: 'ffb22f8194d22dd174063decd2057bbd7cf35bc7', vignette: 'images/i-pion-victor-delmas-v.jpg', chapitre: 'ch-figurines'},
+  {id: 'i-visage-jeanne-vignal', nom: 'Visage : Jeanne Vignal', type: 'photo', fichier: 'images/i-visage-jeanne-vignal.jpg', sha: '5266c137e53bad4d91c96106f4eb6e9c60836a9e', vignette: 'images/i-visage-jeanne-vignal-v.jpg', chapitre: 'ch-visages'},
+  {id: 'i-visage-malik-benali', nom: 'Visage : Malik Benali', type: 'photo', fichier: 'images/i-visage-malik-benali.jpg', sha: 'ca32197c419bb0fc3a3fff361d1eddfe014c7b92', vignette: 'images/i-visage-malik-benali-v.jpg', chapitre: 'ch-visages'},
+  {id: 'i-visage-nora-diallo', nom: 'Visage : Nora Diallo', type: 'photo', fichier: 'images/i-visage-nora-diallo.jpg', sha: '6812a8500b3c94caadd98336e0cd8defa891695a', vignette: 'images/i-visage-nora-diallo-v.jpg', chapitre: 'ch-visages'},
+  {id: 'i-visage-paul-kermeur', nom: 'Visage : Paul Kermeur', type: 'photo', fichier: 'images/i-visage-paul-kermeur.jpg', sha: '9425b6e3400b630e4e2dbe0faa24abcbec6ae6b4', vignette: 'images/i-visage-paul-kermeur-v.jpg', chapitre: 'ch-visages'},
+  {id: 'i-visage-lise-morel', nom: 'Visage : Lise Morel', type: 'photo', fichier: 'images/i-visage-lise-morel.jpg', sha: '6aa0d708ac1702477782d915cea35b7773dfee25', vignette: 'images/i-visage-lise-morel-v.jpg', chapitre: 'ch-visages'},
+  {id: 'i-visage-gabriel-roussel', nom: 'Visage : Gabriel Roussel', type: 'photo', fichier: 'images/i-visage-gabriel-roussel.jpg', sha: 'a2a3e0ff0c3efa3ed94f60937a69984dbf0a2362', vignette: 'images/i-visage-gabriel-roussel-v.jpg', chapitre: 'ch-visages'},
+  {id: 'i-visage-claire-sorel', nom: 'Visage : Claire Sorel', type: 'photo', fichier: 'images/i-visage-claire-sorel.jpg', sha: '2df9d78d5ba1807b7a41f87d43c938131de8be24', vignette: 'images/i-visage-claire-sorel-v.jpg', chapitre: 'ch-visages'},
+  {id: 'i-visage-oscar-le-goff', nom: 'Visage : Oscar Le Goff', type: 'photo', fichier: 'images/i-visage-oscar-le-goff.jpg', sha: '25b159c8a91dc42c5d95e2d144021e1f012614df', vignette: 'images/i-visage-oscar-le-goff-v.jpg', chapitre: 'ch-visages'},
+  {id: 'i-visage-ines-vidal', nom: 'Visage : Inès Vidal', type: 'photo', fichier: 'images/i-visage-ines-vidal.jpg', sha: '310296de7b13821d40955cab49994e7083d9e36d', vignette: 'images/i-visage-ines-vidal-v.jpg', chapitre: 'ch-visages'},
+  {id: 'i-visage-victor-delmas', nom: 'Visage : Victor Delmas', type: 'photo', fichier: 'images/i-visage-victor-delmas.jpg', sha: '4312ad535eee643e308c6f4ff90d273af93ca28c', vignette: 'images/i-visage-victor-delmas-v.jpg', chapitre: 'ch-visages'},
   // V34 : les dix figurines de Luc (« j'ai les pions »), sur fond transparent
   {id: 'i-figurines', nom: 'Les dix figurines (les pions)', type: 'photo', fichier: 'images/i-figurines.png', sha: '1016f4b6d26e23cb9c8f5085cf0689351c7a0db1', vignette: 'images/i-figurines-v.jpg', chapitre: 'ch-personnages'},
   // V34 (Luc, 06/12 : « est-ce que tu peux la mettre sur la galerie de jeux interactifs pour voir si la lecture est bonne ? ») : l'essai Google Flow, 8 s avec le son
@@ -138,6 +162,40 @@ const RETOUCHES = [['q-plan', 'À partir des témoignages des personnes présent
    quatre personnages du trombinoscope, l'énigme de l'alarme et celle du plan. Semé UNE fois (graine EXEMPLE), seulement dans un atelier qui a déjà
    un jeu (au départ, un atelier reste sans jeu) ; ensuite il est à Luc : changé ou supprimé, il ne revient pas. Ids fixes : le même sur tous ses appareils. */
 const EXEMPLE = 'j-nuit-horloger';
+/* V36 (Luc, 06/12/2026 : « Il me faut aussi une page de présentation des gens susceptibles d'être les suspects, les coupables ou les personnes
+   envisagées dans l'histoire […] il faut que ça soit dans la construction de l'atelier ») : une page faite d'éléments libres (Luc : « pouvoir déplacer
+   les éléments, pouvoir aussi changer la police ») ; ceci n'est que la disposition proposée au départ. Le téléphone : une ligne par personne, son
+   visage à gauche ; l'ordinateur : une colonne par personne. Son histoire a sa voix : le petit micro la lit. */
+function presElements(gens, titre, bouton){   // gens : [{nom, photo, histoire, voix}] ; rend [élément, mise téléphone, mise ordinateur]
+  const n = Math.max(1, gens.length), rh = 77.5/n, cw = 92/n, CREME = '#f3e6c8', L = [];
+  L.push([{id: 'titre', type: 'texte', style: 'titre', texte: titre, police: 'elegante', couleur: CREME, apparition: 'fondu', duree: 1},
+          {x: 5, y: 2.5, l: 90, h: 6, taille: 32, align: 'center'}, {x: 10, y: 3.5, l: 80, h: 9, taille: 52, align: 'center'}]);
+  gens.forEach((g, i) => {
+    const y = 10.5 + i*rh, ph = Math.min(rh - 2.5, 16), pw = ph*16/9, x = 4 + i*cw, d = +(.4 + i*.35).toFixed(2);
+    const cote = Math.min(cw - 3, 17), ch = cote*16/9, tx = g.photo ? +(4 + pw + 3).toFixed(1) : 4, tl = +(96 - tx).toFixed(1), r1 = v => +v.toFixed(1);
+    if(g.photo) L.push([{id: 'photo' + i, type: 'image', image: g.photo, apparition: 'fondu', delai: d, duree: .8},
+      {x: 4, y: r1(y), l: r1(pw), h: r1(ph)}, {x: r1(x + (cw - cote)/2), y: 16, l: r1(cote), h: r1(ch)}]);
+    L.push([{id: 'nom' + i, type: 'texte', style: 'titre', texte: g.nom, police: 'elegante', couleur: CREME, apparition: 'fondu', delai: r1(d + .2), duree: .8},
+      {x: tx, y: r1(y + .2), l: tl, h: 4, taille: 21}, {x: r1(x + .3), y: r1(16 + ch + 1.5), l: r1(cw - .6), h: 6, taille: 27, align: 'center'}]);
+    L.push([{id: 'histoire' + i, type: 'texte', style: 'normal', texte: g.histoire, voix: g.voix || 'femme', apparition: 'fondu', delai: r1(d + .4), duree: .8},
+      {x: tx, y: r1(y + 4.3), l: tl, h: r1(Math.max(4, rh - 5.5)), taille: 12.5}, {x: r1(x + .3), y: r1(16 + ch + 8.5), l: r1(cw - .6), h: 26, taille: 15, align: 'center'}]);
+  });
+  if(bouton) L.push([{id: 'suite', type: 'touche', texte: bouton, fonction: {type: 'suivant'}, couleur: '#e0b860', apparition: 'fondu', delai: +(1 + n*.35).toFixed(2), duree: 1},
+    {x: 20, y: 90.5, l: 60, h: 6.5, taille: 18}, {x: 40, y: 86, l: 20, h: 8, taille: 20}]);
+  return L;
+}
+function gensDuJeu(j){   // les personnages des énigmes du jeu, pour sa page de présentation (Luc complète leur histoire)
+  const vus = new Set(), L = [];
+  (j.pages || []).forEach(p => { if(p.type !== 'enigme' || !p.enigme) return; (p.enigme.personnages || []).forEach(pe => {
+    const m = /^i-(?:p|visage|pion)-(.+)$/.exec(pe.photo || ''), fiche = trouver(P.images, m ? 'i-p-' + m[1] : pe.photo);   // son nom entier et son métier : ceux de sa planche
+    const [n0, ...r] = (fiche && fiche.nom || '').split(', ');
+    const nom = n0 && pe.nom && n0.indexOf(pe.nom) === 0 ? n0 : (pe.nom || 'Personnage');
+    if(vus.has(nom)) return; vus.add(nom);
+    const h = r.join(', ');
+    L.push({nom, photo: m && trouver(P.images, 'i-visage-' + m[1]) ? 'i-visage-' + m[1] : pe.photo, voix: pe.voix || 'femme', histoire: h ? h.charAt(0).toUpperCase() + h.slice(1) + '. ' + 'Son histoire, en une ou deux phrases.' : 'Son histoire, en une ou deux phrases.'});
+  }); });
+  return L.length ? L.slice(0, 8) : [1, 2, 3].map(i => ({nom: 'Personnage ' + i, photo: '', voix: 'femme', histoire: 'Son histoire, en une ou deux phrases.'}));
+}
 function jeuExemple(){
   const E = window.Enigmes; if(!E) return null;
   const OR = '#e0b860', CREME = '#f3e6c8';
@@ -165,6 +223,7 @@ function jeuExemple(){
                m: ['Nora', 'i-p-nora-diallo', 'À 20 h 15, j\'étais seule dans la cuisine. À 20 h 30, je suis repassée par la salle à manger, puis je suis allée à la bibliothèque. Dans le couloir, je n\'ai croisé personne. À 21 h 00, en entrant dans la bibliothèque, j\'ai trouvé le vase en morceaux !'],
                v: ['Gabriel', 'i-p-gabriel-roussel', 'J\'ai relu les papiers de Victor dans le bureau jusqu\'à 20 h 15. Ensuite, je suis allé lire au calme dans la véranda : à 21 h 00, j\'y étais quand Nora a crié. Je n\'ai rien vu, rien entendu.']};
   plan.personnages.forEach(x => { const q = qui[x.id]; if(q){ x.nom = q[0]; x.photo = q[1]; x.dit = q[2]; } });
+  retoucherPlan(plan, true);   // V36 : leurs visages, leurs voix, leurs figurines
   plan.texte = 'À 21 h 00, le vase bleu de Victor a été retrouvé en morceaux dans la bibliothèque. Quatre invités étaient dans la maison. Lis leurs témoignages et déplace chacun sur le plan, heure par heure : qui l\'a cassé, et quand ?';
   Object.assign(plan.reponse, {gagneTitre: 'Gabriel, à 20 h 45 !', gagneTexte: 'Pour aller du couloir à la véranda, Gabriel a dû traverser la bibliothèque : la véranda n\'a pas d\'autre porte. À 20 h 45, il y était seul avec le vase… et il s\'est bien gardé de le dire.'});
   plan.indices[0] = 'Commence par Oscar : son témoignage le place à toutes les heures.';
@@ -182,6 +241,7 @@ function jeuExemple(){
       [texte('recit', '« Ce soir, j\'ai réuni quatre amis au manoir. À 21 h, un cri : le vase bleu de ma bibliothèque gisait en morceaux. Je compte sur vous pour trouver le coupable… Mais d\'abord, il faut entrer ! »',
              {police: 'elegante', couleur: CREME, apparition: 'fondu', delai: 8.5, duree: 1.5}), {x: 7, y: 58, l: 86, h: 22, taille: 19, align: 'center'}, {x: 14, y: 75, l: 72, h: 10, taille: 22, align: 'center'}],
       [touche('suivre', 'Suivre Victor', {type: 'suivant'}, {apparition: 'fondu', delai: 10, duree: 1}), {x: 20, y: 85, l: 60, h: 7, taille: 19}, {x: 40, y: 88, l: 20, h: 7.5, taille: 20}]]),
+    pageInvites(pg),
     pg('porte', 'Devant la porte', {image: 'i-entree-crepuscule'}, {type: 'flou', duree: 1.2}, [
       [titre('titre', 'Devant la porte', {apparition: 'fondu', duree: 1}), {x: 5, y: 5, l: 90, h: 7, taille: 38, align: 'center'}, {x: 8, y: 57, l: 64, h: 10, taille: 58, align: 'center'}],
       [texte('txt', 'La porte du manoir est fermée, et l\'alarme veille. Pour entrer, il faut composer le bon code sur le digicode.', {apparition: 'fondu', delai: .8, duree: 1.2, gras: true}), {x: 7, y: 13, l: 86, h: 12, taille: 17, align: 'center'}, {x: 12, y: 68, l: 56, h: 8, taille: 22, align: 'center'}],
@@ -205,6 +265,24 @@ function jeuExemple(){
   return {id: EXEMPLE, nom: 'Jeu 2 : La Nuit de l\'horloger', personnages: [], enigmes: ['q-alarme', 'q-plan'], images: [], adresse: null, enLigne: null, pages, cote: [],
           concept: 'Le jeu n° 2, inventé par Claude avec la galerie, pour montrer ce que l\'atelier sait faire : des pages, des touches pour aller de l\'une à l\'autre (et revenir en arrière), deux énigmes (le code de l\'alarme, le plan et les trajets) et Victor, le conteur de la vidéo, qui parle avec le son.',
           joueurs: 1, prix: 'gratuit'};
+}
+// V36 : les invités du manoir (la présentation des personnages) ; les voix, les figurines et les visages du plan
+const INVITES = [['victor-delmas', 'Victor Delmas', 'homme-age', 'Horloger à la retraite, 83 ans, votre hôte. Ce manoir et ses cent horloges, c\'est toute ma vie.'],
+  ['lise-morel', 'Lise Morel', 'jeune-femme', 'Étudiante en histoire de l\'art, 22 ans. Je suis venue voir le fameux vase bleu de Victor.'],
+  ['oscar-le-goff', 'Oscar Le Goff', 'jeune-homme', 'Apprenti cuisinier, 21 ans. Ce soir, c\'est moi qui prépare le dîner… et le dessert !'],
+  ['nora-diallo', 'Nora Diallo', 'femme', 'Restauratrice de tableaux, 34 ans. Victor m\'a confié ses vieilles toiles à remettre en état.'],
+  ['gabriel-roussel', 'Gabriel Roussel', 'homme', 'Notaire, 48 ans. Je suis venu relire les papiers de Victor… rien de plus.']];
+const PLAN_JEU2 = {h: ['lise-morel', 'jeune-femme'], p: ['oscar-le-goff', 'jeune-homme'], m: ['nora-diallo', 'femme'], v: ['gabriel-roussel', 'homme']};
+function pageInvites(pg){
+  const gens = INVITES.map(([s, nom, voix, histoire]) => ({nom, voix, histoire, photo: 'i-visage-' + s}));
+  return pg('invites', 'Les invités du manoir', {couleur: '#0b1513'}, {type: 'fondu', duree: 1.2}, presElements(gens, 'Les invités du manoir', 'Aller à la porte'));
+}
+function retoucherPlan(X, neuf){   // les personnages du plan du Jeu 2 : chacun son visage, sa voix, sa figurine (sans rien changer de ce que Luc a choisi)
+  (X.personnages || []).forEach(pe => { const q = PLAN_JEU2[pe.id]; if(!q) return;
+    if(neuf || !pe.voix) pe.voix = q[1];
+    if(neuf || !pe.pion) pe.pion = 'i-pion-' + q[0];
+    if(pe.photo === 'i-p-' + q[0]) pe.photo = 'i-visage-' + q[0];
+  });
 }
 function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ensuite elles sont à Luc : changées ou supprimées, elles ne reviennent pas
   if(!Array.isArray(o.graines)) o.graines = [];
@@ -247,6 +325,25 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
     o.graines.push(EXEMPLE);
     const j = o.jeux.length && !o.jeux.some(x => x.id === EXEMPLE) ? jeuExemple() : null;
     if(j){ const ids = new Set(o.images.map(im => im.id)); j.images = [...imagesPosees(j)].filter(id => ids.has(id)); o.jeux.push(j); }
+  }
+  if(!o.graines.includes('g-jeu2-invites')){   // V36 : le Jeu 2 déjà semé (en V35) : la page des invités après Victor, les voix et les figurines du plan
+    o.graines.push('g-jeu2-invites');
+    const j = o.jeux.find(x => x.id === EXEMPLE);
+    if(j && Array.isArray(j.pages)){
+      const pl = j.pages.find(p => p.id === 'pg-h-plan' && p.type === 'enigme' && p.enigme);
+      if(pl) retoucherPlan(pl.enigme);
+      if(!j.pages.some(p => p.id === 'pg-h-invites')){
+        const pg = (id, nom, fond, tr, els) => {
+          const p = {id: 'pg-h-' + id, nom, fonds: [Object.assign({id: 'fd-h-' + id, nom: '', couleur: '#0b1513', image: ''}, fond)], elements: [], mises: {tel: {}, pc: {}}, transition: tr};
+          els.forEach(([e, tel, pc], z) => { e.id = 'e-h-' + id + '-' + e.id; p.elements.push(e); p.mises.tel[e.id] = Object.assign({z}, tel); p.mises.pc[e.id] = Object.assign({z}, pc); });
+          return p;
+        };
+        const k = j.pages.findIndex(p => p.id === 'pg-h-conteur');
+        j.pages.splice(k >= 0 ? k + 1 : Math.min(3, j.pages.length), 0, normPage(pageInvites(pg)));
+      }
+      const ids = new Set(o.images.map(im => im.id));
+      j.images = [...new Set((j.images || []).concat([...imagesPosees(j)]))].filter(id => ids.has(id));
+    }
   }
   return o;
 }
@@ -405,12 +502,13 @@ const zDe = (p, f, e) => { const m = mise(p, f, e.id); return (m.plein && e.type
 const parOrdre = (p, f) => p.elements.slice().sort((a, b) => zDe(p, f, b) - zDe(p, f, a));
 
 /* ---------- un jeu, tel que le moteur le montre ---------- */
+const extDe = im => (/\.png$/i.test(im.fichier || '') ? '.png' : '.jpg');   // V36 : les figurines gardent leur fond transparent
 function resoudre(j, enLigne){
   const imgs = {};
   (enLigne ? j.pages : toutes(j)).forEach(p => imagesDuFond(p).concat(p.elements, imagesEnigme(p)).forEach(e => {
     if(e.type !== 'image' || e.cote) return;
     const im = trouver(P.images, e.image); if(!im) return;
-    imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + '.jpg' : (apercuSrc[im.id] || im.fichier)}
+    imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + extDe(im) : (apercuSrc[im.id] || im.fichier)}
                 : im.type === 'video' ? {type: 'video', nom: im.nom, src: enLigne ? im.fichier : (apercuSrc[im.id] || im.fichier), affiche: enLigne ? im.affiche : (apercuSrc[im.id + '#a'] || im.affiche)}
                                       : {type: 'dessin', nom: im.nom, base: im.base, reglages: Object.assign(clone(im.reglages), {fige: false})};
   }));
@@ -1207,6 +1305,14 @@ function ordre(p, e, devant){
   const autres = p.elements.filter(x => x !== e && !!(mise(p, format, x.id).plein && x.type === 'image') === plein).map(x => +mise(p, format, x.id).z || 0);
   m.z = autres.length ? (devant ? Math.max(...autres) + 1 : Math.min(...autres) - 1) : 0;
 }
+const VOIX_JEU = () => window.Enigmes && Enigmes.VOIX ? Enigmes.VOIX : [];   // V36 : les voix des personnages (celles du navigateur)
+function ecouter(b, texte, voix){   // ▶ Écouter / ■ Arrêter : la voix d'un texte, d'un témoignage
+  if(!window.Enigmes || !Enigmes.dire) return;
+  if(b.classList.contains('joue')){ Enigmes.taire(); return; }
+  const fin = () => { b.classList.remove('joue'); b.textContent = '▶ Écouter'; };
+  if(Enigmes.dire(texte, voix, fin)){ b.classList.add('joue'); b.textContent = '■ Arrêter'; }
+  else etat(Enigmes.peutParler ? 'Rien à lire : le texte est vide' : 'Ce navigateur ne sait pas lire à voix haute', 'err');
+}
 function rendreFiche(){
   const p = pageCourante(), e = elCourant(), f = $('elFiche');   // la fiche n'existe que dans le dossier ouvert
   if(!p || !e || !f) return;
@@ -1233,7 +1339,9 @@ function rendreFiche(){
         `<button type="button" data-p="${k}" aria-pressed="${k === pol}" style="font-family:${esc(fam)}">${t}</button>`).join('')}</div></div>
       <div class="champ"><span class="lib">La taille</span><div id="fTaille"></div></div>
       <div class="champ"><span class="lib" id="lfCouleur">La couleur</span><div class="fonds" id="fCouleur" role="group" aria-labelledby="lfCouleur">${ENCRES.map(([c, t]) =>
-        `<button type="button" data-c="${c}" aria-pressed="${c === coul}" aria-label="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>`;
+        `<button type="button" data-c="${c}" aria-pressed="${c === coul}" aria-label="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>
+      <div class="champ"><span class="lib" id="lfVoix">La voix 🎙</span><div class="seg seg-voix" id="fVoix" role="group" aria-labelledby="lfVoix"></div>
+        <div class="rangee"><button type="button" class="petit" id="fEcoute">▶ Écouter</button></div></div>`;
     $('fPolice').onclick = ev => { const b = ev.target.closest('[data-p]'); if(!b) return; e.police = b.dataset.p; $('fPolice').querySelectorAll('[data-p]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true); };
     const fe = $('fEcrit'); fe.value = e.texte || '';   // V25 (Luc : « je veux pouvoir entrer aussi le texte dans le titre ») : le texte s'écrit aussi ici
     const grandir = () => { fe.style.height = 'auto'; fe.style.height = Math.min(240, fe.scrollHeight + 2) + 'px'; }; requestAnimationFrame(grandir);
@@ -1241,6 +1349,10 @@ function rendreFiche(){
     fe.oninput = () => { e.texte = fe.value; grandir(); changer(); rendreCalques(); };
     $('fCouleur').onclick = ev => { const b = ev.target.closest('[data-c]'); if(!b) return; e.couleur = b.dataset.c; $('fCouleur').querySelectorAll('[data-c]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true); };
     pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
+    // V36 (Luc : « liaisonner le micro et le texte à la personne ») : un texte qui a une voix montre le petit micro ; le joueur l'écoute
+    const ec = $('fEcoute'), majEc = () => { ec.hidden = !e.voix; };
+    seg($('fVoix'), [['', 'Aucune']].concat(VOIX_JEU().map(v => [v.id, v.nom])), () => e.voix || '', v => { Enigmes.taire(); if(v) e.voix = v; else delete e.voix; changer(true); majEc(); });
+    ec.onclick = () => ecouter(ec, e.texte, e.voix); majEc();
     return;
   }
   if(!plein) h += `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="fL"></div><span class="lib-pas">Hauteur</span><div id="fH"></div></div>`;
@@ -1322,22 +1434,42 @@ const qChamp = (lib, k, v, long) => `<label class="champ"><span class="lib">${es
 const qListe = (L, k, a, long, mini) => L.map((v, i) => `<div class="q-item">${long ? `<textarea data-k="${k}.${i}" aria-label="${i + 1}">${esc(v)}</textarea>` : `<input type="text" data-k="${k}.${i}" autocomplete="off" aria-label="${i + 1}" value="${esc(v)}">`}${L.length > (mini || 0) ? `<button type="button" data-a="${a}-:${i}" aria-label="Retirer">×</button>` : ''}</div>`).join('');
 const qPuce = (a, oui, t, style) => `<button type="button" data-a="${a}" aria-pressed="${!!oui}"${style ? ` style="${style}"` : ''}>${t}</button>`;
 const qNomImage = id => { const im = trouver(P.images, id); return im ? im.nom : ''; };
-function qGalerie(pour, choisi){ return qPhoto === pour ? `<div class="fonds-galerie q-galerie" data-pour="${esc(pour)}">${grilleImages('tous', choisi, false, jeuCourant())}</div>` : ''; }
+function qGalerie(pour, choisi, chap){ return qPhoto === pour ? `<div class="fonds-galerie q-galerie" data-pour="${esc(pour)}">${grilleImages('tous', choisi, false, jeuCourant(), chap)}</div>` : ''; }
+// V36 (Luc : « sur le bandeau droit, il n'y a pas la photo choisie […] au moins que ça me donne suffisamment de détails pour comprendre quelle est la photo ») :
+// la photo choisie, en petit, avec son nom ; la toucher ouvre la galerie
+const qApercu = (id, act, vide, fig) => { const im = id && trouver(P.images, id);
+  return im ? `<button type="button" class="q-apercu${fig ? ' fig' : ''}" data-a="${esc(act)}" title="Changer"><img src="${esc(vign(im))}" alt=""><span>${esc(im.nom || 'Sans nom')}</span></button>` : `<p class="q-etat">${esc(vide)}</p>`; };
+// V36 (Luc, 06/12/2026 : « les énigmes sont des éléments en tiroir […] on pourrait penser plus tard à une boulangerie […] il faut qu'il y ait une petite
+// zone d'aide pour dire ce qu'on doit rédiger dans chacun des endroits ») : ce qu'on écrit dans chaque bloc, quel que soit le lieu de l'histoire
+const AIDE_BLOC = {
+  titre: 'Le nom de l’énigme, en haut de la page : court, et qui donne envie (par exemple « Qui a mangé la galette ? »).',
+  photo: 'Une image qui pose le décor : le lieu, ou l’objet de l’énigme. Facultative.',
+  texte: 'L’histoire en deux ou trois phrases : ce qui s’est passé, puis ce que le joueur doit trouver.',
+  regles: 'Ce qu’il faut savoir pour jouer : comment on se déplace d’une pièce à l’autre, et ce qui compte pour trouver.',
+  heures: 'Les moments de l’histoire, dans l’ordre. Des heures (« 20 h 15 ») ou des moments qui vont avec le lieu (« À l’ouverture », « La fournée de midi »). Le joueur place chacun à chaque moment.',
+  plan: 'Le lieu vu de dessus, et la solution : où était vraiment chacun, à chaque moment. Les témoignages doivent permettre de la retrouver.',
+  temoignages: 'Ce que dit chaque personnage, à la première personne : où il était, à quel moment, qui il a croisé. Ils disent vrai… mais pas toujours tout.',
+  carnet: 'Le tableau où le joueur voit ses placements, moment par moment. Seul son titre se change.',
+  reponse: 'La question finale, la bonne réponse, et les phrases qui s’affichent quand le joueur gagne ou se trompe.',
+  indices: 'Des coups de pouce, du plus léger au plus fort : le joueur les demande un par un s’il est bloqué.'
+};
+const AIDE_REPONSE_SIMPLE = 'La question, les réponses acceptées (toutes les façons de l’écrire), et les phrases qui s’affichent quand le joueur gagne ou se trompe.';
 function dossierQ(p, X, b){
   const E = QE(), i = X.blocs.indexOf(b);
   let h = `<div class="q-haut"><div class="seg">${qPuce('montre', !b.cache, 'Montré')}${qPuce('cache', b.cache, 'Caché')}</div>`
     + (format === 'pc' ? `<div class="seg" aria-label="Sur l'ordinateur">${qPuce('pc:large', b.pc === 'large', 'Toute la largeur')}${qPuce('pc:gauche', b.pc === 'gauche', 'À gauche')}${qPuce('pc:droite', b.pc === 'droite', 'À droite')}</div>` : '')
     + `<span class="q-fl"><button type="button" data-a="haut" aria-label="Plus haut"${i <= 0 ? ' disabled' : ''}>↑</button><button type="button" data-a="bas" aria-label="Plus bas"${i >= X.blocs.length - 1 ? ' disabled' : ''}>↓</button></span></div>`;
-  const plan = X.modele === 'plan';
-  if(b.id === 'titre') h += qChamp('Le titre', 'titre', X.titre) + `<div class="champ"><span class="lib">Les étiquettes</span>${qListe(X.etiquettes, 'etiquettes', 'etiq')}<button type="button" class="petit" data-a="etiq+">＋ Une étiquette</button></div>`;
-  else if(b.id === 'photo') h += `<p class="q-etat">${X.photo ? esc(qNomImage(X.photo)) : 'Pas de photo'}</p><div class="rangee"><button type="button" class="petit" data-a="photo">${X.photo ? 'Changer la photo' : 'Choisir une photo'}</button>${X.photo ? '<button type="button" class="petit" data-a="sansphoto">Sans photo</button>' : ''}</div>` + qGalerie('photo', X.photo);
+  const plan = X.modele === 'plan', aide = b.id === 'reponse' && !plan ? AIDE_REPONSE_SIMPLE : AIDE_BLOC[b.id];
+  if(aide) h += `<p class="q-aide q-aide-bloc">${esc(aide)}</p>`;
+  if(b.id === 'titre') h += qChamp('Le titre', 'titre', X.titre) + `<div class="champ"><span class="lib">Les étiquettes</span><p class="q-aide">Les petites pastilles sous le titre, pour dire au joueur quelle sorte d'énigme c'est (par exemple « Déduction »). Tu peux les retirer toutes.</p>${qListe(X.etiquettes, 'etiquettes', 'etiq')}<button type="button" class="petit" data-a="etiq+">＋ Une étiquette</button></div>`;
+  else if(b.id === 'photo') h += qApercu(X.photo, 'photo', 'Pas de photo') + `<div class="rangee"><button type="button" class="petit" data-a="photo">${X.photo ? 'Changer la photo' : 'Choisir une photo'}</button>${X.photo ? '<button type="button" class="petit" data-a="sansphoto">Sans photo</button>' : ''}</div>` + qGalerie('photo', X.photo);
   else if(b.id === 'texte') h += qChamp('Le texte', 'texte', X.texte, true);
   else if(b.id === 'regles') h += qChamp('Le titre', 'regles.titre', X.regles.titre) + qChamp('Les règles', 'regles.texte', X.regles.texte, true);
   else if(b.id === 'heures') h += `<div class="champ"><span class="lib">Les heures (${X.heures.length})</span>${qListe(X.heures, 'heures', 'heure', false, 2)}${X.heures.length < E.MAXI_H ? '<button type="button" class="petit" data-a="heure+">＋ Une heure</button>' : ''}</div>`;
   else if(b.id === 'plan'){
     const n = E.manque(X), photo = X.plan.fond !== 'dessin';
     h += `<div class="champ"><span class="lib">Le plan</span><div class="seg">${qPuce('fond:dessin', !photo, 'Le dessin')}${qPuce('fond:photo', photo, 'Une photo')}</div></div>`
-      + (photo ? `<p class="q-etat">${esc(qNomImage(X.plan.fond))}</p><div class="rangee"><button type="button" class="petit" data-a="planphoto">Changer la photo</button></div>` + qGalerie('plan', X.plan.fond) : '')
+      + (photo ? qApercu(X.plan.fond, 'planphoto', '') + `<div class="rangee"><button type="button" class="petit" data-a="planphoto">Changer la photo</button></div>` + qGalerie('plan', X.plan.fond) : '')
       + `<div class="champ"><span class="lib">Le vase est intact jusqu'à</span><div class="q-chips">${X.heures.slice(0, -1).map((t, k) => qPuce('intact:' + k, X.objet.intact === k, esc(t))).join('')}</div></div>`
       + `<div class="champ"><span class="lib">La solution : la vraie place de chacun, heure par heure</span><p class="q-etat${n ? '' : ' ok'}" id="qSolEtat">${n ? 'Il manque ' + n + ' place' + (n > 1 ? 's' : '') + ' dans la solution.' : 'La solution est complète ✓'}</p>`
       + `<button type="button" class="petit${qSol ? ' actif' : ''}" id="qSol" data-a="sol" aria-pressed="${qSol}">${qSol ? '✓ Fini de placer' : '✥ Placer la solution sur le plan'}</button></div>`;
@@ -1347,8 +1479,12 @@ function dossierQ(p, X, b){
     X.personnages.forEach((pe, k) => {
       h += `<div class="q-perso" data-perso="${esc(pe.id)}">${qChamp('Son nom', 'personnages.' + k + '.nom', pe.nom)}
         <div class="q-coul" aria-label="Sa couleur">${E.COULEURS.map(c => qPuce('coul:' + k + ':' + c, pe.couleur === c, '', 'background:' + c)).join('')}</div>
-        <div class="rangee"><span class="q-etat">${pe.photo ? esc(qNomImage(pe.photo)) : 'Pas de photo'}</span><button type="button" class="petit" data-a="pphoto:${k}">${pe.photo ? 'Changer sa photo' : 'Sa photo'}</button>${pe.photo ? `<button type="button" class="petit" data-a="psans:${k}">Sans photo</button>` : ''}</div>${qGalerie('perso:' + pe.id, pe.photo)}
+        <div class="q-duo"><div><span class="lib">Sa photo</span>${qApercu(pe.photo, 'pphoto:' + k, 'Pas de photo')}<div class="rangee"><button type="button" class="petit" data-a="pphoto:${k}">${pe.photo ? 'Changer' : 'Sa photo'}</button>${pe.photo ? `<button type="button" class="petit" data-a="psans:${k}">Sans photo</button>` : ''}</div></div>
+          <div><span class="lib">Son pion sur le plan</span>${qApercu(pe.pion, 'ppion:' + k, 'Un rond avec son initiale', true)}<div class="rangee"><button type="button" class="petit" data-a="ppion:${k}">${pe.pion ? 'Changer' : 'Sa figurine'}</button>${pe.pion ? `<button type="button" class="petit" data-a="pnopion:${k}">Sans figurine</button>` : ''}</div></div></div>
+        ${qGalerie('perso:' + pe.id, pe.photo)}${qGalerie('pion:' + pe.id, pe.pion, 'ch-figurines')}
         ${qChamp('Son témoignage', 'personnages.' + k + '.dit', pe.dit, true)}
+        <div class="champ"><span class="lib">Sa voix 🎙 (le petit micro, à côté de son nom)</span><div class="seg seg-voix">${VOIX_JEU().map(v => qPuce('voix:' + k + ':' + v.id, (pe.voix || 'femme') === v.id, esc(v.nom))).join('')}</div>
+          <div class="rangee"><button type="button" class="petit" data-a="ecoute:${k}">▶ Écouter</button></div></div>
         <div class="rangee"><button type="button" class="petit" data-a="perso^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-a="persov:${k}"${k < X.personnages.length - 1 ? '' : ' disabled'}>↓</button>${X.personnages.length > 2 ? `<button type="button" class="petit danger" data-a="perso-:${k}">Retirer ce personnage</button>` : ''}</div></div>`;
     });
     if(X.personnages.length < E.MAXI_P) h += '<button type="button" class="petit" data-a="perso+">＋ Un personnage</button>';
@@ -1403,6 +1539,7 @@ function brancherQ(){
     const t = e.target.closest('[data-fim]'), g = t && t.closest('.q-galerie');
     if(g){ const pour = g.dataset.pour, id = t.dataset.fim;
       if(pour === 'photo') X.photo = id; else if(pour === 'plan') X.plan.fond = id;
+      else if(pour.startsWith('pion:')){ const pe = X.personnages.find(x => 'pion:' + x.id === pour); if(pe) pe.pion = id; }   // V36 : sa figurine
       else { const pe = X.personnages.find(x => 'perso:' + x.id === pour); if(pe) pe.photo = id; }
       qPhoto = ''; qRefaire(p); return; }
     const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
@@ -1428,6 +1565,10 @@ function brancherQ(){
     else if(act === 'coul'){ X.personnages[k].couleur = y; }
     else if(act === 'pphoto'){ const id = 'perso:' + X.personnages[k].id; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
     else if(act === 'psans') X.personnages[k].photo = '';
+    else if(act === 'ppion'){ const id = 'pion:' + X.personnages[k].id; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }   // V36
+    else if(act === 'pnopion') X.personnages[k].pion = '';
+    else if(act === 'voix'){ Enigmes.taire(); X.personnages[k].voix = y; }
+    else if(act === 'ecoute'){ const pe = X.personnages[k]; if(pe) ecouter(b, pe.dit, pe.voix); return; }
     else if(act === 'qui') X.reponse.qui = x;
     else if(act === 'quand') X.reponse.quand = k;
     else if(act === 'acc+') X.reponse.acceptes.push('');
@@ -1465,6 +1606,11 @@ function ajouterPageDe(type, q){
     if(q && !j.enigmes.includes(q.id)) j.enigmes.push(q.id);
     famille = 'enigme'; qPage = '';
   } else if(type === 'param'){ p = pageVide('Paramétrage'); p.type = 'parametrage'; p.parametrage = QE().normParam({}); famille = 'param'; }
+  else if(type === 'pres'){   // V36 : la présentation des personnages, proposée d'après les personnages des énigmes du jeu ; tout reste libre ensuite
+    p = pageVide('Les personnages');
+    presElements(gensDuJeu(j), 'Les personnages', 'Continuer').forEach(([e, tel, pc], z) => { e.id = nouvelId('e'); p.elements.push(e); p.mises.tel[e.id] = Object.assign({z}, tel); p.mises.pc[e.id] = Object.assign({z}, pc); });
+    if(famille === 'enigme' || famille === 'param') famille = 'fond';
+  }
   else { let n = j.pages.filter(x => !x.type).length; while(j.pages.some(x => x.nom === 'Tableau ' + n)) n++; p = pageVide('Tableau ' + n); if(famille === 'enigme' || famille === 'param') famille = 'fond'; }
   j.pages.push(p); sel.page = p.id; sel.el = null;
   changer(true); rendreCote(); choisirOnglet('page');
@@ -1474,7 +1620,8 @@ function menuAjouter(x, y){
   const h = `<p class="ctx-titre">Ajouter</p>
     <button type="button" role="menuitem" data-a="tableau"><i aria-hidden="true">▦</i>Un tableau</button>
     <button type="button" role="menuitem" data-a="enigme"><i aria-hidden="true">🗝</i>Une énigme</button>
-    <button type="button" role="menuitem" data-a="param"><i aria-hidden="true">⚙</i>Une page de paramétrage</button>`;
+    <button type="button" role="menuitem" data-a="param"><i aria-hidden="true">⚙</i>Une page de paramétrage</button>
+    <button type="button" role="menuitem" data-a="pres"><i aria-hidden="true">👥</i>Une présentation des personnages</button>`;
   const act = a => {
     if(a === 'enigme'){   // la liste des énigmes de la galerie (refaite à sa taille)
       ouvrirCtx(`<p class="ctx-titre">Quelle énigme ?</p>` + P.enigmes.map((q, i) => `<button type="button" role="menuitem" data-a="q:${esc(q.id)}"><i aria-hidden="true">${i + 1}</i>${esc(q.nom || 'Sans nom')}${QE().typeDe(q) === 'plan' ? ' <small class="ctx-plus">· avec son plan</small>' : ''}</button>`).join('')
@@ -1782,7 +1929,7 @@ function mettreDansJeu(ims, j, oui){   // retirer d'un jeu ne l'enlève pas de l
   }
   changer(false); rendreImages();
 }
-function grilleImages(sorte, choisi, f, j){   // la galerie du dossier d'une image (Choisir) et de l'onglet Fond : rangée par chapitre, son titre au-dessus ;
+function grilleImages(sorte, choisi, f, j, chap){   // la galerie du dossier d'une image (Choisir) et de l'onglet Fond : rangée par chapitre, son titre au-dessus ;
   const n = numeros(), ok = im => sorte === 'tous' || (sorte === 'anime') === anime(im);   // V31 : d'abord les images du jeu (j), puis toute la galerie
   const tuile = im => `<button type="button" data-fim="${esc(im.id)}" aria-pressed="${im.id === choisi}" style="background-image:url('${esc(vign(im))}')"><span>${esc(im.nom || 'Sans nom')}</span><i>${anime(im) ? (f ? 'animée' : 'animé') : 'fixe'}</i></button>`;
   let ch = null;
@@ -1792,7 +1939,10 @@ function grilleImages(sorte, choisi, f, j){   // la galerie du dossier d'une ima
   }).join('');
   if(!h) return '<span class="aide">Rien dans la galerie.</span>';
   const du = j ? ordreImages().filter(im => ok(im) && dansJeu(j, im.id)) : [];
-  return du.length ? `<p class="gal-sec">Dans « ${esc(j.nom || 'Sans nom')} »</p>` + du.map(tuile).join('') + '<p class="gal-sec">Toute la galerie</p>' + h : h;
+  const fi = chap ? ordreImages().filter(im => ok(im) && im.chapitre && dansSousArbre(im.chapitre, chap)) : [];   // V36 : les figurines d'abord, pour un pion
+  const tete = (fi.length ? `<p class="gal-sec">${esc((trouver(P.chapitres, chap) || {}).nom || '')}</p>` + fi.map(tuile).join('') : '')
+             + (du.length ? `<p class="gal-sec">Dans « ${esc(j.nom || 'Sans nom')} »</p>` + du.map(tuile).join('') : '');
+  return tete ? tete + '<p class="gal-sec">Toute la galerie</p>' + h : h;
 }
 function rendreImages(){
   const d = $('imageDetail'); if(d.parentNode !== $('gal')) $('gal').appendChild(d);   // sur le téléphone, la fiche était sous une ligne : on la sort avant de tout refaire
@@ -2508,7 +2658,7 @@ async function finaliser(){
       {chemin: dossier + 'icone-512.png', b64: i512.toDataURL('image/png').split(',')[1]},
       {chemin: FICHIER, texte: JSON.stringify(nouveau, null, 2) + '\n'}
     ].concat(...photos.map(im => im.type === 'video' ? [{chemin: dossier + im.fichier, sha: im.sha}, {chemin: dossier + im.affiche, sha: im.shaAffiche}]   // V30 : la vidéo et son image d'attente
-                                                    : [{chemin: dossier + 'images/' + im.id + '.jpg', sha: im.sha}]));
+                                                    : [{chemin: dossier + 'images/' + im.id + extDe(im), sha: im.sha}]));
     await envoyer(fichiers, (j.enLigne ? 'Atelier : le jeu « ' + j.nom + ' » mis à jour' : 'Atelier : le jeu « ' + j.nom + ' » mis en ligne') + ' le ' + quand(d));
     const jc = trouver(P.jeux, j.id); if(jc){ jc.adresse = adr; jc.enLigne = d.toISOString(); }   // ce qui a changé pendant l'envoi reste
     changer(false); prevoirEnvoi(true); rendreMenu();
@@ -2726,6 +2876,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#imGalerie [data-fim]', 'Une image de la galerie', 'Touche-la : elle prend la place de celle-ci, au même endroit.'],
   ['#imNom', 'Son nom', 'Touche-le pour l\'écrire : le nom de cette image sur cette page. Efface-le : elle reprend le nom de la galerie.'],
   ['#fAnime', 'Animée ou fixe', 'Animée : elle bouge (le dessin : les nuages, les fenêtres, les hiboux… ; la vidéo tourne en boucle). Fixe : une image arrêtée.'],
+  ['#fVoix', 'La voix', 'Une voix lit ce texte : le joueur touche le petit micro à côté. Ce sont les voix de son téléphone ou de son ordinateur : elles changent un peu d\'un appareil à l\'autre. ▶ Écouter : pour l\'entendre ici.'],   // V36
   ['#fSon', 'Le son', 'Sans : la vidéo tourne en boucle, muette. Avec : quand le joueur arrive sur la page, elle se joue une fois, avec le son (un personnage qui parle) ; à la fin, ↻ pour la réécouter.'],
   ['#fReglages', 'Ses réglages', 'L\'heure, les nuages, la brume… pour cette image, sur cette page. La galerie garde les siens.'],
   ['#fPlein', 'En fond', 'Oui : l\'image couvre tout l\'écran, derrière tout le reste.'],

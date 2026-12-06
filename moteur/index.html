@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V35). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V36). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -38,6 +38,13 @@ body.edition .el.image .ecouter{display:none}
 .el.texte.titre{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance}
 .el.texte.normal{line-height:1.45;color:#dde3df}
 .el.texte .contenu{display:block;min-height:1em}
+/* V36 : un texte qui a une voix : le petit micro sur le côté le lit */
+.el.texte.parle{padding-right:calc(var(--k)*46px)}
+.el.texte .micro{position:absolute;right:0;top:0;width:calc(var(--k)*38px);height:calc(var(--k)*38px);padding:0;border-radius:50%;border:1px solid rgba(242,183,102,.55);background:rgba(11,21,19,.62);color:#f2b766;display:grid;place-items:center;cursor:pointer;text-shadow:none;font:inherit}
+.el.texte .micro svg{width:52%;height:52%}
+.el.texte .micro.on{background:#f2b766;color:#0b1513;animation:micro 1.3s ease-in-out infinite}
+@keyframes micro{50%{box-shadow:0 0 0 calc(var(--k)*7px) rgba(242,183,102,.22)}}
+@media (prefers-reduced-motion:reduce){.el.texte .micro.on{animation:none}}
 .el.touche{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 .6em;border:0;border-radius:calc(var(--k)*14px);background:var(--acc);color:#06201a;font-weight:600;line-height:1.15;cursor:pointer}
 .el.touche.contour{background:rgba(11,21,19,.55);color:var(--ink);border:calc(var(--k)*1.5px) solid var(--acc)}
 .el.texte.sombre{text-shadow:0 1px 2px rgba(255,255,255,.5)}
@@ -67,9 +74,9 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V35</p>
-<script src="/decors/manoir.js?v=35"></script>
-<script src="/moteur/enigmes.js?v=35"></script>
+<p class="ver" id="ver">V36</p>
+<script src="/decors/manoir.js?v=36"></script>
+<script src="/moteur/enigmes.js?v=36"></script>
 <script>
 (function(){
 'use strict';
@@ -113,7 +120,21 @@ function fondsPoser(L){   // chaque fond couvre tout l'écran : sa couleur, et s
   });
 }
 function sansEnigme(){ if(enq){ enq.inst.detruire(); enq.n.remove(); enq = null; } }
-function vider(){ finirEcrire(); sansFond(); sansEnigme(); noeuds.forEach(o => { clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
+function vider(){ if(window.Enigmes && Enigmes.taire) Enigmes.taire(); finirEcrire(); sansFond(); sansEnigme(); noeuds.forEach(o => { clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
+function majMicro(o, el){   // V36 (Luc, 06/12/2026 : « qu'il y ait le petit micro qui soit sur le côté ») : un texte avec une voix
+  const n = o.n, veut = !!(el.voix && window.Enigmes && Enigmes.peutParler);
+  let b = n.querySelector('.micro'); n.classList.toggle('parle', veut); o.voix = el.voix || '';
+  if(!veut){ if(b) b.remove(); return; }
+  if(b) return;
+  b = document.createElement('button'); b.type = 'button'; b.className = 'micro'; b.innerHTML = Enigmes.MICRO; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Écouter'); b.title = 'Écouter';
+  b.addEventListener('click', e => {
+    e.stopPropagation(); if(edition) return;   // dans l'atelier, on l'écoute depuis la fiche du texte
+    if(b.classList.contains('on')){ Enigmes.taire(); return; }
+    const fin = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
+    if(Enigmes.dire(o.texte, o.voix, fin)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+  });
+  n.appendChild(b);
+}
 function contenuImage(o, el){
   const im = (JEU.images || {})[el.image] || null;
   const son = !!(el.son && im && im.type === 'video' && !edition);   // V35 : une vidéo avec le son, une fois (dans l'atelier, en « Modifier » : muette, en boucle)
@@ -187,6 +208,7 @@ function rendre(){
         n.classList.toggle('titre', el.style === 'titre'); n.classList.toggle('normal', el.style !== 'titre');
         s.fontFamily = POLICES[el.police] || ''; s.color = /^#[0-9a-f]{3,8}$/i.test(el.couleur || '') ? el.couleur : '';
         n.classList.toggle('sombre', sombre(el.couleur));
+        majMicro(o, el);
       }
       if(el.type === 'touche'){
         n.classList.toggle('contour', el.style === 'contour');
@@ -483,7 +505,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 35, appliquer, montrer, vignette, jouer, essayerTransition,
+  version: 36, appliquer, montrer, vignette, jouer, essayerTransition,
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
