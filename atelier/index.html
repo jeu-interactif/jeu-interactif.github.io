@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V30) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V31) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -240,6 +240,20 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
   .gal-detail{position:sticky;top:0;max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow-y:auto;scrollbar-width:thin}
 }
 .gal-ch{grid-column:1/-1;margin:8px 0 -2px;color:var(--soft);font-size:12.5px;font-weight:600}
+/* V31 : trier par jeu : en haut « Toute la galerie » ou un jeu (on y lâche une image) ; ＋ / ✓ au bout de chaque ligne : dans le jeu, ou non */
+.gal-jeux{position:sticky;top:-16px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;padding:6px 0;background:var(--bg)}
+.gal-jeux button{min-height:38px;padding:0 12px;border-radius:19px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:14px}
+.gal-jeux button:hover{border-color:var(--acc)}
+.gal-jeux button[aria-pressed="true"]{border-color:var(--acc);background:var(--bg3);color:var(--acc);font-weight:600}
+.gal-jeux small{margin-left:3px;color:var(--soft);font-size:12px;font-weight:400}
+.gal-jeux i{font-style:normal}
+.gal-jeux button.cible{background:rgba(124,196,176,.22);box-shadow:0 0 0 2px var(--acc)}
+.li{display:flex;align-items:center;gap:2px}
+.li>.ligne-image{flex:1;min-width:0}
+.li-jeu{flex:none;width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--soft);font-size:17px;line-height:1}
+.li-jeu:hover,.li-jeu:focus-visible{border-color:var(--acc);color:var(--ink)}
+.li-jeu[aria-pressed="true"]{border-color:var(--acc);background:rgba(124,196,176,.14);color:var(--acc)}
+.gal-sec{grid-column:1/-1;margin:6px 0 -2px;color:var(--ink);font-size:13.5px;font-weight:700}
 /* « La page » (V13) : de petites touches légères (Fond, Images, Titres, Textes, Touches) qui grossissent sous la souris ;
    puis des onglets de dossier « Image 1, Image 2… » : le dossier choisi s'ouvre dessous, les autres dépassent derrière */
 #pgTitre,#jTitre{font-size:40px;margin:14px 0 6px;text-align:center}
@@ -487,7 +501,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V30</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V31</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -495,7 +509,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=30"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=31"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -570,6 +584,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
       <div class="grille2"><div class="champ"><span class="lib">Nombre de joueurs</span><div id="jJoueurs"></div></div><div class="champ"><span class="lib" id="libJPrix">Gratuit ou payant</span><div class="seg" id="jPrix" role="group" aria-labelledby="libJPrix"></div></div></div>
       <div class="champ"><span class="lib" id="libJPersos">Ses personnages (galerie des personnages)</span><div class="seg" id="jPersos" role="group" aria-labelledby="libJPersos"></div></div>
       <div class="champ"><span class="lib" id="libJEnigmes">Ses énigmes (galerie des énigmes)</span><div class="seg" id="jEnigmes" role="group" aria-labelledby="libJEnigmes"></div></div>
+      <div class="champ"><span class="lib">Ses images (Galerie photos)</span><div class="rangee"><button type="button" class="petit" id="jImages"></button></div></div>
       <h2>Le mettre en ligne</h2>
       <div id="jEnLigne"></div>
       <button class="gros" id="finaliser">Mettre ce jeu en ligne</button>
@@ -580,6 +595,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
       <h2 id="iTitre">Galerie photos</h2>
       <div class="gal" id="gal">
         <div class="gal-liste">
+          <div class="gal-jeux" id="galJeux" role="group" aria-label="Toute la galerie, ou les images d'un jeu" hidden></div>
           <div class="gal-outils"><div class="seg" id="galSorte" role="group" aria-label="Toutes, animées ou fixes"></div><button type="button" class="petit" id="galChapitre">＋ Un chapitre</button></div>
           <div class="arbre" id="images"></div>
           <div class="rangee gal-ajouts"><button type="button" class="petit" id="nouvellePhoto">＋ Une photo ou une vidéo</button><button type="button" class="petit" id="nouveauDessin">＋ Une version du manoir dessiné</button></div>
@@ -591,6 +607,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
             <p class="aide" id="iBase"></p>
             <div class="champ"><span class="lib" id="liRange">Rangée dans</span><div id="iRange" data-lab="liRange"></div></div>
             <div class="rangee"><button type="button" class="petit" id="iHaut">↑ Plus haut</button><button type="button" class="petit" id="iBas">↓ Plus bas</button></div>
+            <div class="champ" id="iJeuxChamp"><span class="lib" id="liJeux">Dans les jeux</span><div class="seg" id="iJeux" role="group" aria-labelledby="liJeux"></div></div>
             <div id="reglagesImage"></div>
             <button class="gros" id="iPoser"></button>
             <p class="aide" id="iUtilise"></p>
@@ -699,9 +716,9 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=30"></script>
-<script src="qr.js?v=30"></script>
-<!-- ?v= : à changer à chaque version (V30) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="atelier.js?v=30"></script>
+<script src="../decors/manoir.js?v=31"></script>
+<script src="qr.js?v=31"></script>
+<!-- ?v= : à changer à chaque version (V31) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
+<script src="atelier.js?v=31"></script>
 </body>
 </html>

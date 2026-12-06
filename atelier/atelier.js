@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V30 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V31 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -21,6 +21,8 @@
    « Chronologie de la page », puis « Transition entre les pages » : comment on quitte cette page (p.transition : {type, duree}).
    V30 (Luc, 06/12) : la Galerie photos rangée par chapitres numérotés (1 Les manoirs, 1.1 Manoir enfantin, 1.2 Manoir réaliste…), titres à changer,
    fixe ou animée marqué ; l'arbre à gauche, l'image choisie en petit à droite ; et les vidéos (type 'video' : elles tournent en boucle, sans le son).
+   V31 (Luc, 06/12 : « je veux aussi trier par jeu […] faire glisser toutes ces photos-là dans le jeu […] alimenter les photos directement dans la galerie du jeu ») :
+   chaque jeu a sa sélection d'images (j.images) ; en haut de la Galerie photos : « Toute la galerie » ou un jeu ; les nouvelles photos de ses Téléchargements.
    L'atelier n'écrit rien (appareil, site) tant qu'il n'a pas lu le travail gardé (V16 : le 06/12, une vieille copie du programme
    avait laissé l'atelier vide, puis « Nouveau jeu » avait écrit par-dessus le travail de Luc). À chaque nouvelle version : une copie de sécurité.
    Pas de textes d'explication (Luc, 05/12) : menu ☰ → « Mode d'emploi » (V13), une bulle explique chaque chose sous la souris.
@@ -75,12 +77,44 @@ const CHAPITRES_DEPART = [
   {id: 'ch-manoirs', nom: 'Les manoirs', parent: ''},
   {id: 'ch-manoir-enfantin', nom: 'Manoir enfantin', parent: 'ch-manoirs'},
   {id: 'ch-manoir-realiste', nom: 'Manoir réaliste', parent: 'ch-manoirs'},
-  {id: 'ch-manoir-grilles', nom: 'Le manoir aux grilles', parent: 'ch-manoir-realiste'}
+  {id: 'ch-manoir-grilles', nom: 'Le manoir aux grilles', parent: 'ch-manoir-realiste'},
+  {id: 'ch-manoir-jardin', nom: 'Le manoir au jardin fleuri', parent: 'ch-manoir-realiste'},   // V31 : pour les photos des Téléchargements de Luc (06/12)
+  {id: 'ch-manoir-entree', nom: 'L\'entrée du manoir', parent: 'ch-manoir-realiste'},
+  {id: 'ch-manoir-interieur', nom: 'L\'intérieur du manoir', parent: 'ch-manoir-realiste'},
+  {id: 'ch-personnages', nom: 'Les personnages', parent: ''}
 ];
 const IMAGES_DEPART = [
-  {id: 'i-grilles-crepuscule', nom: 'Au crépuscule', type: 'photo', fichier: 'images/i-grilles-crepuscule.jpg', sha: 'd0f40e7d31da48873524177d1cc1ea13e9255e85', chapitre: 'ch-manoir-grilles'},
+  {id: 'i-grilles-crepuscule', nom: 'Au crépuscule', type: 'photo', fichier: 'images/i-grilles-crepuscule.jpg', sha: 'd0f40e7d31da48873524177d1cc1ea13e9255e85', vignette: 'images/i-grilles-crepuscule-v.jpg', chapitre: 'ch-manoir-grilles'},
   {id: 'i-grilles-anime', nom: 'Au crépuscule (animé)', type: 'video', fichier: 'images/i-grilles-anime.mp4', sha: '50d18eceecfac7b5402df70fecd1bed0f9b48b89',
-   affiche: 'images/i-grilles-anime.jpg', shaAffiche: 'f0e2f0363a6c800dd697cb07e3ad107395e810a3', chapitre: 'ch-manoir-grilles'}
+   affiche: 'images/i-grilles-anime.jpg', shaAffiche: 'f0e2f0363a6c800dd697cb07e3ad107395e810a3', vignette: 'images/i-grilles-anime-v.jpg', chapitre: 'ch-manoir-grilles'},
+  // V31 (Luc, 06/12 : « dans le téléchargement de l'ordinateur, il y a de nouvelles photos que je veux que tu classes dans la galerie »)
+  {id: 'i-grilles-anime-long', nom: 'Au crépuscule, version longue', type: 'video', fichier: 'images/i-grilles-anime-long.mp4', sha: 'e99da52c617ad747297b0f80da2b12f923859faa',
+   affiche: 'images/i-grilles-anime-long.jpg', shaAffiche: '3d67ce1422bede8ee712b86a16fc974721c2ae07', vignette: 'images/i-grilles-anime-long-v.jpg', chapitre: 'ch-manoir-grilles'},
+  {id: 'i-grilles-ferme', nom: 'Le portail fermé', type: 'photo', fichier: 'images/i-grilles-ferme.jpg', sha: '1c2bc86b69348139d10d62d40677b81550ab5e14', vignette: 'images/i-grilles-ferme-v.jpg', chapitre: 'ch-manoir-grilles'},
+  {id: 'i-grilles-ferme-anime', nom: 'Le portail fermé (animé)', type: 'video', fichier: 'images/i-grilles-ferme-anime.mp4', sha: 'b8e8b98427c5fee5641cc7a935e3395fe97acda6',
+   affiche: 'images/i-grilles-ferme-anime.jpg', shaAffiche: 'ad74a1fbc65f459671c862aa900455bdd479cb6e', vignette: 'images/i-grilles-ferme-anime-v.jpg', chapitre: 'ch-manoir-grilles'},
+  {id: 'i-grilles-ouverture', nom: 'Le portail s\'ouvre', type: 'video', fichier: 'images/i-grilles-ouverture.mp4', sha: '114115293aa5d8593a13ebc098ddcac6bb7ba7c5',
+   affiche: 'images/i-grilles-ouverture.jpg', shaAffiche: 'ad74a1fbc65f459671c862aa900455bdd479cb6e', vignette: 'images/i-grilles-ouverture-v.jpg', chapitre: 'ch-manoir-grilles'},
+  {id: 'i-grilles-ouverture-sans-chat', nom: 'Le portail s\'ouvre, sans le chat', type: 'video', fichier: 'images/i-grilles-ouverture-sans-chat.mp4', sha: 'cc38664662f58cfba1bbb6c9c584bd0ca90efe08',
+   affiche: 'images/i-grilles-ouverture-sans-chat.jpg', shaAffiche: 'ad74a1fbc65f459671c862aa900455bdd479cb6e', vignette: 'images/i-grilles-ouverture-sans-chat-v.jpg', chapitre: 'ch-manoir-grilles'},
+  {id: 'i-grilles-ouvert-anime', nom: 'Le portail grand ouvert', type: 'video', fichier: 'images/i-grilles-ouvert-anime.mp4', sha: 'f4770e129305f5a182bc20b2c8c3f9ab18b0a7b9',
+   affiche: 'images/i-grilles-ouvert-anime.jpg', shaAffiche: 'fc0b1e169d2705856b92cdf1ba7e459e39502870', vignette: 'images/i-grilles-ouvert-anime-v.jpg', chapitre: 'ch-manoir-grilles'},
+  {id: 'i-jardin-fleuri', nom: 'En plein jour, au jardin fleuri', type: 'photo', fichier: 'images/i-jardin-fleuri.jpg', sha: '48d8552b97c47ffac1b261316cb9fb7c1f75284b', vignette: 'images/i-jardin-fleuri-v.jpg', chapitre: 'ch-manoir-jardin'},
+  {id: 'i-entree-crepuscule', nom: 'La porte et son digicode, au crépuscule', type: 'photo', fichier: 'images/i-entree-crepuscule.jpg', sha: 'b653689862d0f35edddb6f8ad090b8268e753821', vignette: 'images/i-entree-crepuscule-v.jpg', chapitre: 'ch-manoir-entree'},
+  {id: 'i-digicode', nom: 'Le digicode, en gros plan', type: 'photo', fichier: 'images/i-digicode.jpg', sha: '6dc8f84cd08248db5737c835abf3b6c83204fa92', vignette: 'images/i-digicode-v.jpg', chapitre: 'ch-manoir-entree'},
+  {id: 'i-hall-heure-bleue', nom: 'Le hall à l\'heure bleue', type: 'photo', fichier: 'images/i-hall-heure-bleue.jpg', sha: 'a0271e4cec4b4b590678cab5c8a622c9dfd1f4e1', vignette: 'images/i-hall-heure-bleue-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-plan-manoir', nom: 'Le plan du manoir, vu de dessus', type: 'photo', fichier: 'images/i-plan-manoir.jpg', sha: 'd6a3e9a6b910d5baa5173544e63bca8fa70a4118', vignette: 'images/i-plan-manoir-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-trombinoscope', nom: 'Le trombinoscope : les 10 personnages', type: 'photo', fichier: 'images/i-trombinoscope.jpg', sha: 'bca0931b8439469e37473709ebad6f427d0f5511', vignette: 'images/i-trombinoscope-v.jpg', chapitre: 'ch-personnages'},
+  {id: 'i-p-jeanne-vignal', nom: 'Jeanne Vignal, 76 ans, ancienne propriétaire', type: 'photo', fichier: 'images/i-p-jeanne-vignal.jpg', sha: '988ba2ed27737abf4efe0be613695e47a56d7a35', vignette: 'images/i-p-jeanne-vignal-v.jpg', chapitre: 'ch-personnages'},
+  {id: 'i-p-malik-benali', nom: 'Malik Benali, 29 ans, photographe', type: 'photo', fichier: 'images/i-p-malik-benali.jpg', sha: 'e9708fe96e9aa6e1d450c6e87ca95f3354580775', vignette: 'images/i-p-malik-benali-v.jpg', chapitre: 'ch-personnages'},
+  {id: 'i-p-nora-diallo', nom: 'Nora Diallo, 34 ans, restauratrice de tableaux', type: 'photo', fichier: 'images/i-p-nora-diallo.jpg', sha: '4ac0fcb1b0a741b13ef6277657107f41fbdfad77', vignette: 'images/i-p-nora-diallo-v.jpg', chapitre: 'ch-personnages'},
+  {id: 'i-p-paul-kermeur', nom: 'Paul Kermeur, 67 ans, jardinier', type: 'photo', fichier: 'images/i-p-paul-kermeur.jpg', sha: '52c9f6da92617f26f8a045b0c42371e4f2a3f1eb', vignette: 'images/i-p-paul-kermeur-v.jpg', chapitre: 'ch-personnages'},
+  {id: 'i-p-lise-morel', nom: 'Lise Morel, 22 ans, étudiante en histoire de l\'art', type: 'photo', fichier: 'images/i-p-lise-morel.jpg', sha: 'd2ccb2a6620d962eabf69d11ad878a8dde8a40be', vignette: 'images/i-p-lise-morel-v.jpg', chapitre: 'ch-personnages'},
+  {id: 'i-p-gabriel-roussel', nom: 'Gabriel Roussel, 48 ans, notaire', type: 'photo', fichier: 'images/i-p-gabriel-roussel.jpg', sha: '53b50881d728a4da489dc533b043b406a09628a4', vignette: 'images/i-p-gabriel-roussel-v.jpg', chapitre: 'ch-personnages'},
+  {id: 'i-p-claire-sorel', nom: 'Claire Sorel, 55 ans, médecin', type: 'photo', fichier: 'images/i-p-claire-sorel.jpg', sha: '7e659f487d9ec8bbd153c1834676b61832143d30', vignette: 'images/i-p-claire-sorel-v.jpg', chapitre: 'ch-personnages'},
+  {id: 'i-p-oscar-le-goff', nom: 'Oscar Le Goff, 21 ans, apprenti cuisinier', type: 'photo', fichier: 'images/i-p-oscar-le-goff.jpg', sha: '14922e0e9e3bfcafb1262ed6958f6a7e9632570b', vignette: 'images/i-p-oscar-le-goff-v.jpg', chapitre: 'ch-personnages'},
+  {id: 'i-p-ines-vidal', nom: 'Inès Vidal, 44 ans, régisseuse du domaine', type: 'photo', fichier: 'images/i-p-ines-vidal.jpg', sha: '4e07ca625f719b72eab6e85767f8f47883f8688b', vignette: 'images/i-p-ines-vidal-v.jpg', chapitre: 'ch-personnages'},
+  {id: 'i-p-victor-delmas', nom: 'Victor Delmas, 83 ans, horloger retraité', type: 'photo', fichier: 'images/i-p-victor-delmas.jpg', sha: 'a9c8087841b4991dccb409c87abd33a56a1f33a0', vignette: 'images/i-p-victor-delmas-v.jpg', chapitre: 'ch-personnages'}
 ];
 // une énigme de départ que Luc a précisée ensuite : [id, son ancien texte] ; mise à jour seulement s'il n'a pas changé ce texte lui-même
 const RETOUCHES = [['q-plan', 'À partir des témoignages des personnes présentes, on dessine le plan du lieu et le trajet de chacun, avec les moments où ils se sont croisés : on retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.']];
@@ -111,6 +145,10 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
     if(o.graines.includes(im.id)) return;
     o.graines.push(im.id);
     if(!o.images.some(x => x.id === im.id)) o.images.push(normImage(Object.assign({}, im, {chapitre: o.chapitres.some(x => x.id === im.chapitre) ? im.chapitre : ''})));
+  });
+  IMAGES_DEPART.forEach(d => {   // V31 : une image semée avant la V31 reçoit sa petite vignette (si elle a gardé son fichier)
+    const im = o.images.find(x => x.id === d.id);
+    if(im && d.vignette && !im.vignette && im.fichier === d.fichier) im.vignette = d.vignette;
   });
   if(!o.graines.includes('g-ranger-dessins')){   // V30 : les dessins du manoir (faits par Claude) vont dans « Manoir enfantin », une fois
     o.graines.push('g-ranger-dessins');
@@ -163,9 +201,10 @@ const pageVide = nom => ({id: nouvelId('pg'), nom, fonds: [fondNouveau()], eleme
 /* ---------- le fichier de l'atelier ---------- */
 function normImage(x){   // V30 : son chapitre (im.chapitre), et les vidéos (le fichier, et son image d'attente : affiche)
   const chapitre = typeof x.chapitre === 'string' ? x.chapitre : '';
-  if(x.type === 'photo') return {id: x.id, nom: x.nom || 'Photo', type: 'photo', fichier: x.fichier || 'images/' + x.id + '.jpg', sha: x.sha || null, chapitre};
-  if(x.type === 'video') return {id: x.id, nom: x.nom || 'Vidéo', type: 'video', fichier: x.fichier || 'images/' + x.id + '.mp4', sha: x.sha || null,
-                                 affiche: x.affiche || 'images/' + x.id + '.jpg', shaAffiche: x.shaAffiche || null, chapitre};
+  const vg = typeof x.vignette === 'string' && x.vignette ? {vignette: x.vignette} : {};   // V31 : sa petite vignette (la liste, « Choisir »)
+  if(x.type === 'photo') return Object.assign({id: x.id, nom: x.nom || 'Photo', type: 'photo', fichier: x.fichier || 'images/' + x.id + '.jpg', sha: x.sha || null, chapitre}, vg);
+  if(x.type === 'video') return Object.assign({id: x.id, nom: x.nom || 'Vidéo', type: 'video', fichier: x.fichier || 'images/' + x.id + '.mp4', sha: x.sha || null,
+                                 affiche: x.affiche || 'images/' + x.id + '.jpg', shaAffiche: x.shaAffiche || null, chapitre}, vg);
   return {id: x.id, nom: x.nom || 'Dessin', type: 'dessin', base: x.base || 'manoir', reglages: Object.assign({}, REGLAGES_DEPART, x.reglages || {}), chapitre};
 }
 const TEMPS = ['apparition', 'delai', 'duree', 'sortie', 'sortieA', 'sortieDuree'];   // V21 : la Chronologie d'un fond
@@ -207,6 +246,15 @@ function normPage(p){
 let fondSel = '';   // le fond ouvert dans l'onglet Fond
 const fondCourant = p => { if(!Array.isArray(p.fonds) || !p.fonds.length) p.fonds = [fondNouveau()]; return trouver(p.fonds, fondSel) || p.fonds[0]; };
 const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x && x.image).map(x => ({type: 'image', image: x.image}));
+function imagesPosees(j){   // V31 : les images posées sur les pages d'un jeu (fonds compris ; pages et éléments mis de côté aussi)
+  const s = new Set();
+  (j.pages || []).concat(j.cote || []).forEach(p => imagesDuFond(p).concat(p.elements || []).forEach(e => { if(e.type === 'image' && e.image) s.add(e.image); }));
+  return s;
+}
+function lierImages(o){   // V31 : une image posée sur une page entre toute seule dans la sélection de son jeu (j.images)
+  const ids = new Set(o.images.map(im => im.id));
+  (o.jeux || []).forEach(j => { if(!Array.isArray(j.images)) j.images = []; imagesPosees(j).forEach(id => { if(ids.has(id) && !j.images.includes(id)) j.images.push(id); }); });
+}
 function completer(p){ return semer(completer0(p)); }   // V20 : avec les énigmes de départ (sans changer la date : rien à envoyer pour elles seules)
 function completer0(p){
   const o = clone(DEFAUT);
@@ -223,15 +271,17 @@ function completer0(p){
   o.graines = Array.isArray(p.graines) ? p.graines.filter(x => typeof x === 'string') : [];
   o.tableaux = (tableau(p.tableaux) || []).filter(t => t && t.page).map(t => ({id: t.id || nouvelId('t'), nom: t.nom || 'Tableau', depuis: t.depuis || '', page: normPage(t.page)}));
   o.voix = Object.assign({retenues: []}, p.voix || {}); if(!Array.isArray(o.voix.retenues)) o.voix.retenues = [];
+  const idsIm = new Set(o.images.map(im => im.id));   // V31 : la sélection d'images de chaque jeu (j.images)
   const normJeu = j => {
     const pages = (tableau(j.pages) || []).map(normPage);
-    return {id: j.id, nom: j.nom || 'Jeu', personnages: Array.isArray(j.personnages) ? j.personnages.slice() : [], enigmes: Array.isArray(j.enigmes) ? j.enigmes.slice() : [],
+    return {id: j.id, nom: j.nom || 'Jeu', personnages: Array.isArray(j.personnages) ? j.personnages.slice() : [], enigmes: Array.isArray(j.enigmes) ? j.enigmes.slice() : [], images: Array.isArray(j.images) ? [...new Set(j.images.filter(x => idsIm.has(x)))] : [],
             adresse: j.adresse || null, enLigne: j.enLigne || null, pages: pages.length ? pages : [pageVide('Accueil')],
             cote: (tableau(j.cote) || []).map(normPage),
             concept: typeof j.concept === 'string' ? j.concept : '', joueurs: Math.max(1, Math.round(+j.joueurs || 1)), prix: j.prix === 'payant' ? 'payant' : 'gratuit'};
   };
   o.jeux = (tableau(p.jeux) || []).map(normJeu);
   o.corbeille = (tableau(p.corbeille) || []).filter(x => x && x.jeu).map(x => ({quand: x.quand || null, jeu: normJeu(x.jeu)}));   // les jeux supprimés (V13)
+  lierImages(o);
   return o;
 }
 const jeuCourant = () => trouver(P.jeux, sel.jeu) || null;
@@ -309,6 +359,7 @@ const marquerVu = m => { try{ localStorage.setItem(K_VU, m || ''); }catch(e){} }
 let tApp = 0, dernier = '';
 function changer(direct){
   if(!charge) return;   // l'atelier n'a pas encore lu ton travail : surtout ne rien écrire par-dessus
+  lierImages(P);   // V31 : une image posée sur une page entre dans la sélection de son jeu
   const s = sansDates(P);
   if(s !== dernier){   // un vrai changement : gardé tout de suite sur l'appareil, puis envoyé sur le site
     dernier = s; P.modifie = new Date().toISOString();
@@ -477,7 +528,7 @@ function rendreMenu(){
   $('mListe').innerHTML = P.jeux.map(j => `<button type="button" class="menu-item" data-j="${esc(j.id)}" aria-current="${j.id === sel.jeu}"><i aria-hidden="true">•</i>${esc(j.nom || 'Sans nom')}${j.enLigne ? '<small class="en-ligne">en ligne</small>' : ''}</button>`).join('');
   $('mListe').querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { ouvrirJeu(b.dataset.j); fermerMenu(); }; });
   $('mGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="menu-item" data-g="${g}" aria-current="${onglet === g}"><i aria-hidden="true">${ic}</i>${nom}<small>${compte(g)}</small></button>`).join('');
-  $('mGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { choisirOnglet(b.dataset.g); fermerMenu(); }; });
+  $('mGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { if(b.dataset.g === 'images') galJeu = ''; choisirOnglet(b.dataset.g); fermerMenu(); }; });
   $('mSauvegardes').setAttribute('aria-current', String(onglet === 'sauvegardes'));
   $('mIdees').setAttribute('aria-current', String(onglet === 'ideesJeux')); $('mIdeesNb').textContent = P.ideesJeux.length;
   rendreCorbeille();
@@ -486,7 +537,7 @@ function ouvrirJeu(id){ sel.jeu = id; sel.page = ''; sel.el = null; verifierSele
 function nouveauJeu(idee){   // V22 : depuis une idée (« En faire un jeu ») : son nom, et l'idée pour concept ; sinon « Jeu 1, Jeu 2… »
   let n = P.jeux.length + 1; while(P.jeux.some(j => j.nom === 'Jeu ' + n)) n++;
   const ok = !!(idee && typeof idee.nom === 'string' && idee.nom.trim());
-  const j = {id: nouvelId('j'), nom: ok ? idee.nom.trim() : 'Jeu ' + n, personnages: [], enigmes: [], adresse: null, enLigne: null, pages: [pageVide('Accueil')], cote: [],
+  const j = {id: nouvelId('j'), nom: ok ? idee.nom.trim() : 'Jeu ' + n, personnages: [], enigmes: [], images: [], adresse: null, enLigne: null, pages: [pageVide('Accueil')], cote: [],
              concept: ok ? idee.texte || '' : '', joueurs: 1, prix: 'gratuit'};
   P.jeux.push(j); changer(false); ouvrirJeu(j.id);
   etat('« ' + j.nom + ' » est créé : sa page d\'accueil est vierge.', 'ok'); setTimeout(montrerEtat, 3500);
@@ -520,7 +571,7 @@ function rendrePanneau(){
 }
 function rendreBienvenue(){
   $('bGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="petit" data-g="${g}">${ic} ${nom}</button>`).join('');
-  $('bGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => choisirOnglet(b.dataset.g); });
+  $('bGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { if(b.dataset.g === 'images') galJeu = ''; choisirOnglet(b.dataset.g); }; });
 }
 
 /* ---------- la barre des pages (accueil, tableau 1, 2…) ---------- */
@@ -662,8 +713,9 @@ function menuPage(id, x, y){
 /* ---------- le menu du clic droit (appui long sur le téléphone) ---------- */
 const MC = $('menuCtx');
 let mcAction = null;
+let ctxA = 0;   // V31 : quand le menu s'est ouvert (la liste qui finit de défiler juste avant ne le referme pas)
 function ouvrirCtx(html, x, y, action){
-  MC.innerHTML = html; mcAction = action;
+  MC.innerHTML = html; mcAction = action; ctxA = Date.now();
   MC.hidden = false; MC.style.left = '0px'; MC.style.top = '0px';
   const w = MC.offsetWidth, h = MC.offsetHeight;
   MC.style.left = Math.round(Math.max(8, Math.min(x, innerWidth - w - 8))) + 'px';
@@ -680,7 +732,7 @@ MC.addEventListener('keydown', e => {
 });
 document.addEventListener('pointerdown', e => { if(!MC.hidden && !MC.contains(e.target)) fermerCtx(); }, true);
 addEventListener('resize', fermerCtx);
-$('panneau').addEventListener('scroll', fermerCtx, {passive: true});
+$('panneau').addEventListener('scroll', () => { if(Date.now() - ctxA > 250) fermerCtx(); }, {passive: true});
 const grasDe = e => typeof e.gras === 'boolean' ? e.gras : (e.type === 'touche' || e.style === 'titre');
 function basculer(e, quoi){ if(quoi === 'gras') e.gras = !grasDe(e); else e.italique = !e.italique; changer(true); }
 function ecrireDans(id){   // écrire le texte directement dans l'aperçu
@@ -825,7 +877,7 @@ function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossi
 function rendreGalerieFond(p){
   const box = $('fondsGalerie'), F = fondCourant(p);
   box.classList.toggle('tel', format === 'tel');   // les vignettes ont la forme de l'écran : debout pour le téléphone, couchées pour l'ordinateur
-  box.innerHTML = grilleImages(fondSorte, F.image, false);   // V30 : rangée par chapitre
+  box.innerHTML = grilleImages(fondSorte, F.image, false, jeuCourant());   // V30 : rangée par chapitre ; V31 : d'abord les images du jeu
   box.onclick = ev => {
     const b = ev.target.closest('[data-fim]'); if(!b) return;
     poserFond(p, {image: b.dataset.fim});
@@ -883,7 +935,7 @@ function rendreCalques(){
   if(sm){ sm.textContent = s; sm.hidden = !s; }
   if(o) o.textContent = m.cache ? 'Caché' : 'Montré';
   const v = d.querySelector('.vign'), im = v && imageDe(e);   // la vignette de l'image choisie (avec ses réglages à elle)
-  if(v){ v.style.backgroundImage = im ? `url('${srcImage(im)}')` : ''; v.hidden = !im; }   // V28 : pas encore choisie : pas de vignette
+  if(v){ v.style.backgroundImage = im ? `url('${vign(im)}')` : ''; v.hidden = !im; }   // V28 : pas encore choisie : pas de vignette
 }
 /* ---------- le dossier d'une image (V25, Luc : « au lieu de la touche Montré, ce serait plutôt Choisir […] je pourrais choisir l'image dans la galerie […]
    toutes, ou celles qui sont dynamiques, ou celles qui sont statiques […] les fonctions qu'elle a dans la galerie, je ne les ai plus ») ----------
@@ -900,7 +952,7 @@ function ouvrirChoix(p, e, oui){
 function rendreChoix(p, e){
   const box = $('imGalerie'); if(!box) return;
   seg($('imSorte'), [['tous', 'Toutes'], ['anime', 'Animées'], ['fixe', 'Fixes']], () => imSorte, v => { imSorte = v; rendreChoix(p, e); });
-  box.innerHTML = grilleImages(imSorte, e.image, true);   // V30 : rangée par chapitre
+  box.innerHTML = grilleImages(imSorte, e.image, true, jeuCourant());   // V30 : rangée par chapitre ; V31 : d'abord les images du jeu
   box.onclick = ev => {
     const b = ev.target.closest('[data-fim]'); if(!b) return;
     if(b.dataset.fim !== e.image){ e.image = b.dataset.fim; delete e.reglages; changer(true); }   // une autre image : ses réglages repartent de ceux de la galerie
@@ -1249,6 +1301,9 @@ function rendreJeu(){
   seg($('jPrix'), [['gratuit', 'Gratuit'], ['payant', 'Payant']], () => j.prix === 'payant' ? 'payant' : 'gratuit', v => { j.prix = v; changer(false); });
   bascules($('jPersos'), P.personnages, j.personnages, 'Aucun pour l\'instant.');
   bascules($('jEnigmes'), P.enigmes, j.enigmes, 'Aucune pour l\'instant.');
+  const ni = (j.images || []).length;   // V31 : la sélection d'images du jeu, dans la Galerie photos
+  $('jImages').textContent = ni ? '🖼 Ses ' + ni + ' image' + (ni > 1 ? 's' : '') + ', dans la Galerie photos' : '🖼 Choisir ses images dans la Galerie photos';
+  $('jImages').onclick = () => { galJeu = j.id; choisirOnglet('images'); };
   const a = adresseDe(j);
   const sujet = 'Un jeu pour toi : ' + j.nom, corps = 'Bonjour,\r\n\r\nJe t\'invite à jouer à « ' + j.nom + ' ».\r\nTouche ce lien pour l\'ouvrir, sur un téléphone ou un ordinateur :\r\n' + a + '\r\n\r\nBon jeu !\r\n';
   const mail = 'mailto:?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
@@ -1334,6 +1389,7 @@ function vignetteDessin(im){
 }
 const anime = im => im.type !== 'photo';   // V30 : un dessin, une vidéo : ça bouge (animée) ; une photo : fixe
 const srcImage = im => im.type === 'photo' ? (apercuSrc[im.id] || im.fichier) : im.type === 'video' ? (apercuSrc[im.id + '#a'] || im.affiche) : vignetteDessin(im);
+const vign = im => im.type === 'dessin' ? vignetteDessin(im) : (apercuSrc[im.id + '#v'] || im.vignette || srcImage(im));   // V31 : la petite vignette (la liste, « Choisir », le dossier) ; en grand : srcImage
 const usages = im => {
   const r = [], a = p => imagesDuFond(p).concat(p.elements).some(e => e.type === 'image' && e.image === im.id);   // V30 : un fond aussi
   P.jeux.forEach(j => toutes(j).forEach(p => { if(a(p)) r.push(j.nom + ' › ' + p.nom); }));
@@ -1366,7 +1422,7 @@ function vueImage(im){
    son titre s'écrit en le touchant ; ⋯ (ou clic droit) : sous-chapitre, une photo ici, plus haut, plus bas, le mettre dans…, supprimer (son contenu remonte).
    Une image se glisse vers un autre chapitre (sur le téléphone : appui long, puis glisser ; sans bouger : son menu). À droite, l'image en petit et sa fiche
    (« Rangée dans », ↑ ↓) ; sur le téléphone, sous sa ligne. Toutes / Animées / Fixes. */
-let galSorte = 'tous', galOuvert = true, chAjout = null, glisse = null, sansClicGal = 0;
+let galSorte = 'tous', galOuvert = true, chAjout = null, glisse = null, sansClicGal = 0, galJeu = '', jeuAjout = '';   // galJeu (V31) : '' : toute la galerie ; sinon les images de ce jeu
 const K_PLIES = 'atelier-plies', LARGE = matchMedia('(min-width:900px)');
 const plies = new Set((() => { try{ const v = JSON.parse(localStorage.getItem(K_PLIES) || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } })());
 const garderPlies = () => { try{ localStorage.setItem(K_PLIES, JSON.stringify([...plies])); }catch(e){} };
@@ -1388,24 +1444,59 @@ const nomChap = (n, id) => { const c = trouver(P.chapitres, id); return c ? n[id
 const dansSousArbre = (id, racine) => { for(let c = trouver(P.chapitres, id), k = 0; c && k < 99; c = trouver(P.chapitres, c.parent), k++) if(c.id === racine) return true; return false; };
 function ouvrirChemin(id){ for(let c = trouver(P.chapitres, id), k = 0; c && k < 99; c = trouver(P.chapitres, c.parent), k++) plies.delete(c.id); garderPlies(); }
 function finChapitre(ch){ for(let i = P.images.length - 1; i >= 0; i--) if((P.images[i].chapitre || '') === ch) return i + 1; return P.images.length; }
-function grilleImages(sorte, choisi, f){   // la galerie du dossier d'une image (Choisir) et de l'onglet Fond : rangée par chapitre, son titre au-dessus
-  const n = numeros(); let ch = null;
-  const h = ordreImages().filter(im => sorte === 'tous' || (sorte === 'anime') === anime(im)).map(im => {
+/* V31 (Luc, 06/12 : « je veux aussi trier par jeu […] quand on va l'utiliser dans le jeu, je peux faire glisser toutes ces photos-là dans le jeu […] Et si je veux,
+   je peux alimenter les photos directement dans la galerie du jeu ») : chaque jeu a sa sélection (j.images), prise dans la galerie (qui reste le stock).
+   En haut : « Toute la galerie », puis un bouton par jeu (la vue de ce jeu : le même arbre, seulement ses images). ＋ au bout d'une ligne (le jeu regardé,
+   sinon le jeu ouvert), glisser l'image sur le nom d'un jeu, son menu, « Dans les jeux » dans sa fiche, ou tout un chapitre (son menu). Une image posée
+   sur une page y entre toute seule (lierImages) ; on ne la retire pas tant qu'elle y est posée. Dans la vue d'un jeu, une nouvelle photo va aussi dans le jeu. */
+const dansJeu = (j, id) => !!j && Array.isArray(j.images) && j.images.includes(id);
+const jeuGal = () => (galJeu && trouver(P.jeux, galJeu)) || jeuCourant();   // le jeu des ＋ au bout des lignes : celui qu'on regarde, sinon le jeu ouvert
+const imsSous = id => P.images.filter(im => im.chapitre && dansSousArbre(im.chapitre, id));   // les images d'un chapitre et de ses sous-chapitres
+function mettreDansJeu(ims, j, oui){   // retirer d'un jeu ne l'enlève pas de la galerie
+  if(!j) return;
+  if(!Array.isArray(j.images)) j.images = [];
+  ims = [].concat(ims).filter(Boolean); if(!ims.length) return;
+  const nom = '« ' + (j.nom || 'Sans nom') + ' »', un = '« ' + (ims[0].nom || 'Sans nom') + ' »';
+  if(oui){
+    const neuves = ims.filter(im => !j.images.includes(im.id));
+    neuves.forEach(im => j.images.push(im.id));
+    etat(ims.length === 1 ? un + ' est dans ' + nom + ' ✓' : neuves.length ? neuves.length + ' image' + (neuves.length > 1 ? 's' : '') + ' de plus dans ' + nom + ' ✓' : 'Elles sont déjà toutes dans ' + nom + '.', 'ok');
+  } else {
+    if(imagesPosees(j).has(ims[0].id)){ etat(un + ' est posée sur une page de ' + nom + ' : retire-la d\'abord de la page.', 'err'); return; }
+    j.images = j.images.filter(x => x !== ims[0].id);
+    etat(un + ' n\'est plus dans ' + nom + ' : elle reste dans la galerie.', 'ok');
+  }
+  changer(false); rendreImages();
+}
+function grilleImages(sorte, choisi, f, j){   // la galerie du dossier d'une image (Choisir) et de l'onglet Fond : rangée par chapitre, son titre au-dessus ;
+  const n = numeros(), ok = im => sorte === 'tous' || (sorte === 'anime') === anime(im);   // V31 : d'abord les images du jeu (j), puis toute la galerie
+  const tuile = im => `<button type="button" data-fim="${esc(im.id)}" aria-pressed="${im.id === choisi}" style="background-image:url('${esc(vign(im))}')"><span>${esc(im.nom || 'Sans nom')}</span><i>${anime(im) ? (f ? 'animée' : 'animé') : 'fixe'}</i></button>`;
+  let ch = null;
+  const h = ordreImages().filter(ok).map(im => {
     const c = im.chapitre || '', t = c !== ch ? `<p class="gal-ch">${esc(nomChap(n, c))}</p>` : ''; ch = c;
-    return t + `<button type="button" data-fim="${esc(im.id)}" aria-pressed="${im.id === choisi}" style="background-image:url('${esc(srcImage(im))}')"><span>${esc(im.nom || 'Sans nom')}</span><i>${anime(im) ? (f ? 'animée' : 'animé') : 'fixe'}</i></button>`;
+    return t + tuile(im);
   }).join('');
-  return h || '<span class="aide">Rien dans la galerie.</span>';
+  if(!h) return '<span class="aide">Rien dans la galerie.</span>';
+  const du = j ? ordreImages().filter(im => ok(im) && dansJeu(j, im.id)) : [];
+  return du.length ? `<p class="gal-sec">Dans « ${esc(j.nom || 'Sans nom')} »</p>` + du.map(tuile).join('') + '<p class="gal-sec">Toute la galerie</p>' + h : h;
 }
 function rendreImages(){
   const d = $('imageDetail'); if(d.parentNode !== $('gal')) $('gal').appendChild(d);   // sur le téléphone, la fiche était sous une ligne : on la sort avant de tout refaire
   seg($('galSorte'), [['tous', 'Toutes'], ['anime', 'Animées'], ['fixe', 'Fixes']], () => galSorte, v => { galSorte = v; rendreImages(); });
-  const n = numeros(), passe = im => galSorte === 'tous' || (galSorte === 'anime') === anime(im);
+  if(galJeu && !trouver(P.jeux, galJeu)) galJeu = '';   // V31 : « Toute la galerie », ou les images d'un jeu
+  const J = galJeu ? trouver(P.jeux, galJeu) : null, cible = jeuGal(), gj = $('galJeux');
+  gj.hidden = !P.jeux.length;
+  gj.innerHTML = `<button type="button" data-jeu="" aria-pressed="${!J}">Toute la galerie <small>${P.images.length}</small></button>`
+    + P.jeux.map(j => `<button type="button" data-jeu="${esc(j.id)}" aria-pressed="${j === J}"><i aria-hidden="true">🎮</i> ${esc(j.nom || 'Sans nom')} <small>${(j.images || []).length}</small></button>`).join('');
+  $('galChapitre').hidden = !!J;
+  const n = numeros(), passe = im => (galSorte === 'tous' || (galSorte === 'anime') === anime(im)) && (!J || dansJeu(J, im.id));
   const compte = id => imsDe(id).filter(passe).length + sousChap(id).reduce((s, c) => s + compte(c.id), 0);
-  const ligne = im => `<button type="button" class="ligne-image" data-i="${esc(im.id)}" aria-pressed="${im.id === sel.image}"><span class="li-num">${n[im.id] || ''}</span>`
-    + `<i class="li-vign" aria-hidden="true" style="background-image:url('${esc(srcImage(im))}')"></i><span class="li-nom">${esc(im.nom || 'Sans nom')}</span>`
-    + `<i class="badge${anime(im) ? ' anime' : ''}">${anime(im) ? 'animée' : 'fixe'}</i></button>`;
+  const ligne = im => `<div class="li"><button type="button" class="ligne-image" data-i="${esc(im.id)}" aria-pressed="${im.id === sel.image}"><span class="li-num">${n[im.id] || ''}</span>`
+    + `<i class="li-vign" aria-hidden="true" style="background-image:url('${esc(vign(im))}')"></i><span class="li-nom">${esc(im.nom || 'Sans nom')}</span>`
+    + `<i class="badge${anime(im) ? ' anime' : ''}">${anime(im) ? 'animée' : 'fixe'}</i></button>`
+    + (cible ? `<button type="button" class="li-jeu" data-ajout="${esc(im.id)}" aria-pressed="${dansJeu(cible, im.id)}" aria-label="${dansJeu(cible, im.id) ? 'Retirer de' : 'Mettre dans'} « ${esc(cible.nom || 'Sans nom')} »">${dansJeu(cible, im.id) ? '✓' : '＋'}</button>` : '') + '</div>';   // V31
   const chapitre = c => {
-    const k = compte(c.id); if(galSorte !== 'tous' && !k) return '';
+    const k = compte(c.id); if((galSorte !== 'tous' || J) && !k) return '';
     const plie = plies.has(c.id), dedans = sousChap(c.id).map(chapitre).join('') + imsDe(c.id).filter(passe).map(ligne).join('');
     return `<div class="ch${plie ? ' plie' : ''}" data-ch="${esc(c.id)}"><div class="ch-tete" data-cible="${esc(c.id)}">`
       + `<button type="button" class="ch-pli" aria-expanded="${!plie}" aria-label="${plie ? 'Ouvrir' : 'Fermer'} le chapitre ${n[c.id]}"><span class="ch-fl" aria-hidden="true">▾</span><span class="ch-num">${n[c.id]}</span></button>`
@@ -1416,7 +1507,8 @@ function rendreImages(){
   const libres = imsDe('').filter(passe);
   const h = sousChap('').map(chapitre).join('') + (libres.length ? `<div class="ch a-classer" data-ch=""><div class="ch-tete" data-cible=""><span class="ch-num">·</span>`
     + `<b class="ch-nom">À classer</b><small class="ch-compte">${libres.length}</small></div><div class="ch-corps">${libres.map(ligne).join('')}</div></div>` : '');
-  $('images').innerHTML = h || `<p class="aide">${galSorte === 'tous' ? 'La galerie est vide.' : 'Rien ' + (galSorte === 'anime' ? 'd\'animé' : 'de fixe') + ' ici.'}</p>`;
+  $('images').innerHTML = h || `<p class="aide">${J && !(J.images || []).length ? 'Aucune image dans « ' + esc(J.nom || 'Sans nom') + ' » pour l\'instant. Dans « Toute la galerie », touche ＋ au bout d\'une ligne, ou glisse l\'image sur « ' + esc(J.nom || 'Sans nom') + ' », en haut.'
+    : galSorte === 'tous' ? (J ? 'Rien ici.' : 'La galerie est vide.') : 'Rien ' + (galSorte === 'anime' ? 'd\'animé' : 'de fixe') + ' ici.'}</p>`;
   const im = trouver(P.images, sel.image);
   placerDetail(im);
   const montre = !!im && !d.hidden;
@@ -1428,12 +1520,15 @@ function rendreImages(){
   const fr = imsDe(im.chapitre || ''), i = fr.indexOf(im);
   $('iHaut').disabled = i <= 0; $('iBas').disabled = i < 0 || i >= fr.length - 1;
   $('iHaut').onclick = () => bougerImage(im, -1); $('iBas').onclick = () => bougerImage(im, 1);
+  $('iJeuxChamp').hidden = !P.jeux.length;   // V31 : les jeux qui ont cette image dans leur sélection
+  $('iJeux').innerHTML = P.jeux.map(j => `<button type="button" data-jeu="${esc(j.id)}" aria-pressed="${dansJeu(j, im.id)}">${esc(j.nom || 'Sans nom')}</button>`).join('');
+  $('iJeux').onclick = ev => { const b = ev.target.closest('[data-jeu]'), j = b && trouver(P.jeux, b.dataset.jeu); if(j) mettreDansJeu(im, j, !dansJeu(j, im.id)); };
   const r = $('reglagesImage'); r.innerHTML = '';
   if(im.type === 'dessin') REGLAGES.forEach(([k, lib, opts]) => {
     const bloc = document.createElement('div'); bloc.className = 'champ';
     bloc.innerHTML = `<span class="lib" id="lib-${k}">${esc(lib)}</span><div class="seg" role="group" aria-labelledby="lib-${k}"></div>`;
     r.appendChild(bloc);
-    seg(bloc.lastChild, opts, () => im.reglages[k], v => { im.reglages[k] = v; changer(true); vueImage(im); const b = $('images').querySelector(`[data-i="${CSS.escape(im.id)}"] .li-vign`); if(b) b.style.backgroundImage = `url('${srcImage(im)}')`; });
+    seg(bloc.lastChild, opts, () => im.reglages[k], v => { im.reglages[k] = v; changer(true); vueImage(im); const b = $('images').querySelector(`[data-i="${CSS.escape(im.id)}"] .li-vign`); if(b) b.style.backgroundImage = `url('${vign(im)}')`; });
   });
   const p = pageCourante();
   $('iPoser').hidden = !p;
@@ -1442,12 +1537,13 @@ function rendreImages(){
   $('iUtilise').textContent = u.length ? 'Utilisée dans : ' + u.join(' ; ') + '.' : 'Pas encore utilisée.';
   confirmer($('iSuppr'), () => {
     if(u.length){ etat('Cette image sert dans ' + u.join(' ; ') + ' : retire-la d\'abord de ces pages.', 'err'); return; }
-    P.images.splice(P.images.indexOf(im), 1); sel.image = ''; galOuvert = LARGE.matches; verifierSelection(); changer(false); rendreImages();
+    P.images.splice(P.images.indexOf(im), 1); P.jeux.forEach(j => { j.images = (j.images || []).filter(x => x !== im.id); }); sel.image = ''; galOuvert = LARGE.matches; verifierSelection(); changer(false); rendreImages();
   });
 }
 function placerDetail(im){   // l'ordinateur : à droite ; le téléphone : sous la ligne de l'image (toucher la ligne ouvre et referme)
   const d = $('imageDetail'), large = LARGE.matches, row = im ? $('images').querySelector(`.ligne-image[data-i="${CSS.escape(im.id)}"]`) : null;
-  if(!large && row){ if(row.nextElementSibling !== d) row.after(d); }
+  const bloc = row && (row.closest('.li') || row);   // V31 : la ligne et son ＋
+  if(!large && bloc){ if(bloc.nextElementSibling !== d) bloc.after(d); }
   else if(d.parentNode !== $('gal')) $('gal').appendChild(d);
   d.classList.toggle('dedans', !large && !!row);
   d.hidden = !im || (!large && (!row || !galOuvert));
@@ -1472,7 +1568,7 @@ function bougerImage(im, d){   // plus haut, plus bas, dans son chapitre
 }
 function nouveauChap(parent){
   const c = {id: nouvelId('ch'), nom: 'Nouveau chapitre', parent: parent || ''};
-  P.chapitres.push(c); ouvrirChemin(parent); galSorte = 'tous'; changer(false); rendreImages();
+  P.chapitres.push(c); ouvrirChemin(parent); galSorte = 'tous'; galJeu = ''; changer(false); rendreImages();
   const t = $('images').querySelector(`.ch[data-ch="${CSS.escape(c.id)}"] > .ch-tete .ch-nom`); if(!t) return;
   t.scrollIntoView({block: 'nearest'}); t.focus();
   const r = document.createRange(); r.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(r);   // on écrit son titre tout de suite
@@ -1508,7 +1604,7 @@ function menuChapitre(id, x, y){
     <hr>
     <button type="button" role="menuitem" data-a="haut"${i <= 0 ? ' disabled' : ''}><i aria-hidden="true">↑</i>Plus haut</button>
     <button type="button" role="menuitem" data-a="bas"${i >= fr.length - 1 ? ' disabled' : ''}><i aria-hidden="true">↓</i>Plus bas</button>
-    <button type="button" role="menuitem" data-a="dans"><i aria-hidden="true">↳</i>Le mettre dans…</button>
+    <button type="button" role="menuitem" data-a="dans"><i aria-hidden="true">↳</i>Le mettre dans…</button>${P.jeux.length ? '<hr>' + P.jeux.map(j => `<button type="button" role="menuitem" data-a="tout:${esc(j.id)}"${imsSous(c.id).length ? '' : ' disabled'}><i aria-hidden="true">🎮</i>Toutes ses images dans « ${esc(j.nom || 'Sans nom')} »</button>`).join('') : ''}
     <hr>
     <button type="button" role="menuitem" class="danger" data-a="suppr"><i aria-hidden="true">🗑</i><span>Supprimer le chapitre</span></button>`;
   ouvrirCtx(h, x, y, (a, b) => {
@@ -1524,6 +1620,7 @@ function menuChapitre(id, x, y){
     else if(a === 'photo') ajouterFichier(c.id);
     else if(a === 'haut' || a === 'bas') bougerChap(c, a === 'haut' ? -1 : 1);
     else if(a.startsWith('vers:')) mettreChapDans(c, a.slice(5));
+    else if(a.startsWith('tout:')) mettreDansJeu(imsSous(c.id), trouver(P.jeux, a.slice(5)), true);   // V31
   });
 }
 function menuImageGal(id, x, y){
@@ -1531,7 +1628,8 @@ function menuImageGal(id, x, y){
   const n = numeros(), fr = imsDe(im.chapitre || ''), i = fr.indexOf(im), titre = `<p class="ctx-titre">${n[im.id] ? n[im.id] + ' ' : ''}${esc(im.nom || 'Sans nom')}</p>`;
   const h = titre + `<button type="button" role="menuitem" data-a="haut"${i <= 0 ? ' disabled' : ''}><i aria-hidden="true">↑</i>Plus haut</button>
     <button type="button" role="menuitem" data-a="bas"${i >= fr.length - 1 ? ' disabled' : ''}><i aria-hidden="true">↓</i>Plus bas</button>
-    <button type="button" role="menuitem" data-a="ranger"><i aria-hidden="true">↳</i>Ranger dans…</button>`;
+    <button type="button" role="menuitem" data-a="ranger"><i aria-hidden="true">↳</i>Ranger dans…</button>`
+    + (P.jeux.length ? '<hr>' + P.jeux.map(j => `<button type="button" role="menuitem" data-a="jeu:${esc(j.id)}"><i aria-hidden="true">${dansJeu(j, im.id) ? '−' : '＋'}</i>${dansJeu(j, im.id) ? 'Retirer de' : 'Mettre dans'} « ${esc(j.nom || 'Sans nom')} »</button>`).join('') : '');   // V31
   ouvrirCtx(h, x, y, a => {
     if(a === 'ranger'){
       redessinerCtx(titre + [['', 'À classer']].concat(chapsOrdre().map(c => [c.id, nomChap(n, c.id)]))
@@ -1541,6 +1639,7 @@ function menuImageGal(id, x, y){
     fermerCtx();
     if(a === 'haut' || a === 'bas') bougerImage(im, a === 'haut' ? -1 : 1);
     else if(a.startsWith('vers:')) rangerImage(im, a.slice(5));
+    else if(a.startsWith('jeu:')){ const j = trouver(P.jeux, a.slice(4)); if(j) mettreDansJeu(im, j, !dansJeu(j, im.id)); }
   });
 }
 const IM = $('images');
@@ -1550,6 +1649,8 @@ IM.addEventListener('click', ev => {
   if(pli){ const id = pli.closest('.ch').dataset.ch; if(plies.has(id)) plies.delete(id); else plies.add(id); garderPlies(); rendreImages(); return; }
   const m = ev.target.closest('.ch-menu');
   if(m){ const r = m.getBoundingClientRect(); menuChapitre(m.closest('.ch').dataset.ch, r.left, r.bottom + 4); return; }
+  const aj = ev.target.closest('.li-jeu');   // V31 : ＋ / ✓ au bout de la ligne : dans le jeu, ou non
+  if(aj){ const im = trouver(P.images, aj.dataset.ajout), j = jeuGal(); if(im && j) mettreDansJeu(im, j, !dansJeu(j, im.id)); return; }
   const b = ev.target.closest('.ligne-image');
   if(b){ if(b.dataset.i === sel.image && !LARGE.matches) galOuvert = !galOuvert; else { sel.image = b.dataset.i; galOuvert = true; } rendreImages(); }
 });
@@ -1585,19 +1686,22 @@ function saisir(g){
 function deplacer(g, x, y){
   g.fantome.style.transform = `translate(${x - g.x0}px,${y - g.y0}px)`;
   IM.querySelectorAll('.cible,.cible-avant,.cible-apres').forEach(n => n.classList.remove('cible', 'cible-avant', 'cible-apres'));
-  const s = document.elementFromPoint(x, y), r = s && s.closest('#images .ligne-image'), t = s && s.closest('#images .ch-tete'), c = s && s.closest('#images .ch');
+  $('galJeux').querySelectorAll('.cible').forEach(n => n.classList.remove('cible'));
+  const s = document.elementFromPoint(x, y), r = s && s.closest('#images .ligne-image'), t = s && s.closest('#images .ch-tete'), c = s && s.closest('#images .ch'), jb = s && s.closest('#galJeux [data-jeu]');
   g.cible = null;
-  if(r === g.b){ /* sur elle-même : rien */ }
+  if(jb){ if(jb.dataset.jeu){ g.cible = {jeu: jb.dataset.jeu}; jb.classList.add('cible'); } }   // V31 : sur le nom d'un jeu : dans ce jeu
+  else if(r === g.b){ /* sur elle-même : rien */ }
   else if(r){ const q = r.getBoundingClientRect(), apres = y > q.top + q.height/2, im = trouver(P.images, r.dataset.i); g.cible = {ch: im ? im.chapitre || '' : '', ref: r.dataset.i, apres}; r.classList.add(apres ? 'cible-apres' : 'cible-avant'); }
   else if(t){ g.cible = {ch: t.dataset.cible}; t.classList.add('cible'); }
   else if(c){ g.cible = {ch: c.dataset.ch}; c.querySelector('.ch-tete').classList.add('cible'); }
   const pn = $('panneau'), z = pn.getBoundingClientRect();   // près du bord : la liste défile
-  if(y < z.top + 48) pn.scrollTop -= 14; else if(y > z.bottom - 48) pn.scrollTop += 14;
+  if(!jb){ if(y < z.top + 48) pn.scrollTop -= 14; else if(y > z.bottom - 48) pn.scrollTop += 14; }   // sur les jeux, en haut : elle ne défile pas
 }
 function lacher(g){
   if(g.fantome) g.fantome.remove();
   g.b.classList.remove('saisie'); IM.classList.remove('tri');
   IM.querySelectorAll('.cible,.cible-avant,.cible-apres').forEach(n => n.classList.remove('cible', 'cible-avant', 'cible-apres'));
+  $('galJeux').querySelectorAll('.cible').forEach(n => n.classList.remove('cible'));
 }
 IM.addEventListener('pointerdown', ev => {
   const b = ev.target.closest('.ligne-image'); if(!b || ev.button > 0) return;
@@ -1626,21 +1730,24 @@ const finGlisse = ev => {
   if(!g.actif) return;
   sansClicGal = Date.now(); lacher(g);
   const im = trouver(P.images, g.id); if(!im || ev.type !== 'pointerup') return;
-  if(g.bouge && g.cible) rangerImage(im, g.cible.ch, g.cible.ref, g.cible.apres);
+  if(g.bouge && g.cible && g.cible.jeu) mettreDansJeu(im, trouver(P.jeux, g.cible.jeu), true);   // V31 : lâchée sur le nom d'un jeu
+  else if(g.bouge && g.cible) rangerImage(im, g.cible.ch, g.cible.ref, g.cible.apres);
   else if(!g.bouge && g.long) menuImageGal(g.id, ev.clientX, ev.clientY);   // appui long sans bouger : son menu
 };
 IM.addEventListener('pointerup', finGlisse); IM.addEventListener('pointercancel', finGlisse);
 LARGE.addEventListener('change', () => { if(onglet === 'images') rendreImages(); });
 function ajouterFichier(ch){   // ch : le chapitre où la ranger (null : celui de l'image choisie)
   if(!cle){ ouvrirCle('Pour ajouter une photo ou une vidéo, il faut d\'abord ta clé GitHub (une fois sur cet appareil) : elle est envoyée sur ton site.'); return; }
-  chAjout = ch; $('fichierPhoto').click();
+  chAjout = ch; jeuAjout = galJeu; $('fichierPhoto').click();
 }
 $('galChapitre').onclick = () => nouveauChap('');
+$('galJeux').onclick = ev => { const b = ev.target.closest('[data-jeu]'); if(!b || Date.now() - sansClicGal < 500) return; galJeu = b.dataset.jeu; rendreImages(); };   // V31
 $('nouvellePhoto').onclick = () => ajouterFichier(null);
 $('nouveauDessin').onclick = () => {   // une autre version du dessin choisi (ou du premier), rangée avec lui
   const s = trouver(P.images, sel.image), src = s && s.type === 'dessin' ? s : P.images.find(x => x.type === 'dessin');
   const im = {id: nouvelId('i'), nom: 'Le manoir (autre version)', type: 'dessin', base: 'manoir', reglages: clone(src ? src.reglages : REGLAGES_DEPART), chapitre: src ? src.chapitre || '' : ''};
   P.images.splice(finChapitre(im.chapitre), 0, im); sel.image = im.id; galOuvert = true; ouvrirChemin(im.chapitre); galSorte = 'tous';
+  const jd = galJeu && trouver(P.jeux, galJeu); if(jd) jd.images.push(im.id);   // V31 : dans la vue d'un jeu : dans ce jeu aussi
   changer(true); rendreImages(); $('iNom').focus(); $('iNom').select();
 };
 $('iNom').oninput = () => { const im = trouver(P.images, sel.image); if(!im) return; im.nom = $('iNom').value; const c = $('images').querySelector(`[data-i="${CSS.escape(im.id)}"] .li-nom`); if(c) c.textContent = im.nom; changer(); };
@@ -1666,10 +1773,18 @@ async function afficheVideo(f){   // V30 : l'image d'attente d'une vidéo (sa pr
     return c.toDataURL('image/jpeg', .85);
   } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
 }
+async function petite(data){   // V31 : la petite vignette (360 px au plus) d'une photo, ou de l'image d'attente d'une vidéo : pour la liste et « Choisir »
+  const img = new Image(); await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = data; });
+  const k = Math.min(1, 360/Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth*k)); c.height = Math.max(1, Math.round(img.naturalHeight*k));
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .74);
+}
 const enB64 = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(f); });
 $('fichierPhoto').onchange = async ev => {
   const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
   const ch = chAjout !== null ? chAjout : ((trouver(P.images, sel.image) || {}).chapitre || ''); chAjout = null;
+  const jA = trouver(P.jeux, jeuAjout || galJeu) || null; jeuAjout = '';   // V31 : depuis la vue d'un jeu : dans ce jeu aussi
   if(!f || enCours) return;
   const video = /^video\//.test(f.type) || /\.(mp4|webm)$/i.test(f.name || '');
   if(video && f.size > 25e6){ etat('Cette vidéo est trop lourde (plus de 25 Mo) : prends-en une plus courte.', 'err'); return; }
@@ -1680,17 +1795,19 @@ $('fichierPhoto').onchange = async ev => {
     if(video){
       const affiche = await afficheVideo(f), ext = /webm/i.test(f.type) || /\.webm$/i.test(f.name || '') ? 'webm' : 'mp4';
       const fichier = 'images/' + id + '.' + ext, fa = 'images/' + id + '.jpg';
-      const arbre = await envoyer([{chemin: 'atelier/' + fichier, b64: await enB64(f)}, {chemin: 'atelier/' + fa, b64: affiche.split(',')[1]}], 'Atelier : une vidéo ajoutée le ' + quand(new Date()));
-      apercuSrc[id] = URL.createObjectURL(f); apercuSrc[id + '#a'] = affiche;   // en attendant que le site soit à jour
-      im = {id, nom, type: 'video', fichier, sha: arbre[0].sha, affiche: fa, shaAffiche: arbre[1].sha, chapitre: ch};
+      const v = await petite(affiche), fv = 'images/' + id + '-v.jpg';   // V31 : et sa petite vignette
+      const arbre = await envoyer([{chemin: 'atelier/' + fichier, b64: await enB64(f)}, {chemin: 'atelier/' + fa, b64: affiche.split(',')[1]}, {chemin: 'atelier/' + fv, b64: v.split(',')[1]}], 'Atelier : une vidéo ajoutée le ' + quand(new Date()));
+      apercuSrc[id] = URL.createObjectURL(f); apercuSrc[id + '#a'] = affiche; apercuSrc[id + '#v'] = v;   // en attendant que le site soit à jour
+      im = {id, nom, type: 'video', fichier, sha: arbre[0].sha, affiche: fa, shaAffiche: arbre[1].sha, vignette: fv, chapitre: ch};
     } else {
-      const data = await reduirePhoto(f), fichier = 'images/' + id + '.jpg';
-      const arbre = await envoyer([{chemin: 'atelier/' + fichier, b64: data.split(',')[1]}], 'Atelier : une photo ajoutée le ' + quand(new Date()));
-      apercuSrc[id] = data;
-      im = {id, nom, type: 'photo', fichier, sha: arbre[0].sha, chapitre: ch};
+      const data = await reduirePhoto(f), fichier = 'images/' + id + '.jpg', v = await petite(data), fv = 'images/' + id + '-v.jpg';
+      const arbre = await envoyer([{chemin: 'atelier/' + fichier, b64: data.split(',')[1]}, {chemin: 'atelier/' + fv, b64: v.split(',')[1]}], 'Atelier : une photo ajoutée le ' + quand(new Date()));
+      apercuSrc[id] = data; apercuSrc[id + '#v'] = v;
+      im = {id, nom, type: 'photo', fichier, sha: arbre[0].sha, vignette: fv, chapitre: ch};
     }
     P.images.splice(finChapitre(ch), 0, im); sel.image = id; galOuvert = true; ouvrirChemin(ch); galSorte = 'tous';
-    changer(true); rendreImages(); montrerEtat(); etat((video ? 'Vidéo ajoutée ✓' : 'Photo ajoutée ✓') + (ch ? ' (dans ' + nomChap(numeros(), ch) + ')' : ''), 'ok');
+    if(jA) jA.images.push(id);
+    changer(true); rendreImages(); montrerEtat(); etat((video ? 'Vidéo ajoutée ✓' : 'Photo ajoutée ✓') + (ch ? ' (dans ' + nomChap(numeros(), ch) + ')' : '') + (jA ? ', et dans « ' + (jA.nom || 'Sans nom') + ' »' : ''), 'ok');
   }catch(r){ etat(r && typeof r.status === 'number' ? await raison(r) : (video ? 'Cette vidéo ne s\'ouvre pas ici (format inconnu ?).' : 'Cette photo ne s\'ouvre pas ici (format inconnu ?).'), 'err'); }
   finally{ enCours = false; }
 };
@@ -2318,6 +2435,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#qrJeu', 'Le QR code', 'On le vise avec l\'appareil photo d\'un téléphone, et le jeu s\'ouvre.'],
   ['#qrImage', 'L\'image du QR code', 'L\'enregistre en image, avec le nom du jeu dessous : pour l\'imprimer ou l\'envoyer.'],
   ['#finaliser', 'Mettre en ligne', () => (jeuCourant() || {}).enLigne ? 'Après un changement, touche-le pour mettre à jour le jeu en ligne. Il garde le même lien.' : 'Crée le jeu fini à son propre lien, fait avec son nom : les joueurs n\'auront que ce lien, jamais l\'atelier. Ensuite : copier le lien, l\'envoyer par mail, son QR code. Il faut ta clé GitHub.'],
+  ['#jImages', 'Ses images', 'Ouvre la Galerie photos sur les images de ce jeu : celles que tu as choisies, et celles posées sur ses pages. Là, « ＋ Une photo » l\'ajoute à la galerie et au jeu.'],
   ['#jSuppr', 'Retirer ce jeu', 'Une question avant. Il n\'est pas effacé : il va dans « Jeux supprimés » (menu ☰), d\'où tu peux le remettre. S\'il est en ligne, sa page en ligne reste.'],
   // l'accueil de l'atelier
   ['#bNouveau', 'Nouveau jeu', 'Crée un jeu. Il commence par une page d\'accueil vierge, où tu poses images, titres, textes et touches. Puis ajoute des tableaux.'],
@@ -2325,18 +2443,22 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#bTitre', 'Ton atelier', 'Il prépare tous tes jeux. Crée un jeu, ou ouvre une galerie.'],
   // les galeries
   ['#iTitre', 'Galerie photos', 'Les images pour tous les jeux et toutes les pages. Une même image peut servir partout, en plusieurs tailles. Comme tout ton site, les photos sont visibles par tous.'],
-  ['#images .ligne-image', 'Une image', 'Touche-la : elle s\'ouvre, avec sa fiche. Glisse-la vers un autre chapitre (sur le téléphone : appui long, puis glisse). « animée » : elle bouge ; « fixe » : non.'],
+  ['#galJeux [data-jeu=""]', 'Toute la galerie', 'Toutes les images, rangées par chapitres. ＋ au bout d\'une ligne : la mettre dans le jeu ouvert.'],
+  ['#galJeux [data-jeu]', 'Les images de ce jeu', 'Seulement les images choisies pour ce jeu, et celles posées sur ses pages. Glisse une image sur ce nom pour la mettre dans ce jeu.'],
+  ['#images .li-jeu', 'Dans le jeu, ou non', n => { const j = jeuGal(), nm = '« ' + ((j && j.nom) || 'ce jeu') + ' »'; return n.getAttribute('aria-pressed') === 'true' ? 'Elle est dans ' + nm + ' : touche ✓ pour l\'en retirer (elle reste dans la galerie).' : 'Touche ＋ pour la mettre dans ' + nm + '. Tu peux aussi la glisser sur le nom du jeu, en haut.'; }],
+  ['#images .ligne-image', 'Une image', 'Touche-la : elle s\'ouvre, avec sa fiche. Glisse-la vers un autre chapitre, ou sur le nom d\'un jeu en haut (sur le téléphone : appui long, puis glisse). « animée » : elle bouge ; « fixe » : non.'],
   ['#images .ch-pli', 'Le numéro du chapitre', 'Touche-le pour plier ou déplier le chapitre.'],
   ['#images .ch-nom', 'Le titre du chapitre', 'Touche-le pour l\'écrire.'],
-  ['#images .ch-menu', 'Le menu du chapitre', 'Un sous-chapitre, une photo ici, plus haut, plus bas, le mettre dans un autre chapitre, le supprimer (son contenu remonte).'],
+  ['#images .ch-menu', 'Le menu du chapitre', 'Un sous-chapitre, une photo ici, plus haut, plus bas, le mettre dans un autre chapitre, toutes ses images dans un jeu, le supprimer (son contenu remonte).'],
   ['#images .a-classer .ch-tete', 'À classer', 'Les images rangées dans aucun chapitre. Glisse-les dans un chapitre.'],
   ['#galSorte', 'Toutes, animées ou fixes', 'Montre toutes les images, seulement celles qui bougent (dessins, vidéos), ou seulement les fixes (photos).'],
   ['#galChapitre', '＋ Un chapitre', 'Un nouveau chapitre au premier niveau ; écris son titre tout de suite.'],
-  ['#nouvellePhoto', '＋ Une photo ou une vidéo', 'Choisis une photo ou une courte vidéo de ton appareil : elle va sur ton site (il faut ta clé GitHub), dans le chapitre de l\'image ouverte.'],
+  ['#nouvellePhoto', '＋ Une photo ou une vidéo', 'Choisis une photo ou une courte vidéo de ton appareil : elle va sur ton site (il faut ta clé GitHub), dans le chapitre de l\'image ouverte. Dans la vue d\'un jeu : dans ce jeu aussi.'],
   ['#nouveauDessin', '＋ Une version du manoir dessiné', 'Un autre dessin du manoir, avec ses propres réglages : l\'heure, les nuages, la brume…'],
   ['#vueImage', 'L\'image choisie', 'L\'image de la galerie que tu travailles ; sa fiche est dessous.'],
   ['#iRange', 'Rangée dans', 'Le chapitre de cette image : choisis-en un autre pour l\'y ranger.'],
   ['#iHaut, #iBas', 'Plus haut, plus bas', 'Change sa place dans son chapitre (et son numéro).'],
+  ['#iJeux', 'Dans les jeux', 'Les jeux qui ont choisi cette image : touche un jeu pour l\'y mettre ou l\'en retirer. Une image posée sur une page y entre toute seule.'],
   ['#debut', 'Depuis le début', 'Le jeu repart de sa première page, comme pour un joueur qui l\'ouvre.'],
   ['#iNom', 'Le nom de l\'image', 'C\'est lui qui apparaît en haut de son dossier, sur les pages.'],
   ['#reglagesImage', 'Ses réglages', 'Le dessin change tout de suite, partout où il sert (sauf ce que tu as réglé autrement pour une image d\'un jeu).'],
