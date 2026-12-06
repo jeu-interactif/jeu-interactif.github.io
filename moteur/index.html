@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V28). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V29). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -39,6 +39,9 @@ button{font:inherit;color:inherit}
 /* les fonds d'une page (V16 ; plusieurs en V17, Fond 1 en dessous) : une couleur, ou une image de la galerie, derrière tout le reste */
 .fond-image{position:absolute;inset:0;z-index:-1;pointer-events:none;background:#08100f}
 .fond-image canvas,.fond-image img{display:block;width:100%;height:100%;object-fit:cover}
+/* V29 : en passant d'une page à l'autre, l'ancienne page reste un moment par-dessus (ses dessins bougent encore), le temps de la transition */
+.ancienne{position:fixed;inset:0;overflow:hidden;z-index:4000;isolation:isolate}
+.ancienne.noir{background:#000;z-index:4001}
 .vide{position:absolute;inset:0;display:grid;place-items:center;padding:10%;text-align:center;color:var(--soft);font-size:calc(var(--k)*15px)}
 .ver{position:fixed;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:11px;letter-spacing:.04em;color:var(--soft);opacity:.55;pointer-events:none;z-index:5000}
 /* l'atelier : choisir, déplacer, agrandir */
@@ -58,8 +61,8 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V28</p>
-<script src="/decors/manoir.js?v=28"></script>
+<p class="ver" id="ver">V29</p>
+<script src="/decors/manoir.js?v=29"></script>
 <script>
 (function(){
 'use strict';
@@ -244,6 +247,48 @@ function jouer(id){   // l'atelier : jouer dans l'aperçu un élément ou un fon
   return fin;
 }
 function montrer(id){ finirEcrire(); if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
+/* ---------- passer d'une page à l'autre (V29, Luc : « on clique et soudain, la page devient trouble et elle se retransforme en une autre page ») ----------
+   chaque page a sa transition (p.transition : {type, duree}), jouée quand on la quitte (aller). L'ancienne page passe dans une couche
+   au-dessus (.ancienne : ses dessins continuent de bouger), la nouvelle se pose dessous, puis l'une se change en l'autre. */
+const TRANS = {
+  flou: {vieille: [{filter: 'blur(0px)', opacity: 1}, {filter: 'blur(16px)', opacity: 1, offset: .5}, {filter: 'blur(22px)', opacity: 0}],
+         neuve: [{filter: 'blur(16px)'}, {filter: 'blur(16px)', offset: .5}, {filter: 'blur(0px)'}]},
+  fondu: {vieille: [{opacity: 1}, {opacity: 0}]},
+  noir: {vieille: [{opacity: 1}, {opacity: 1, offset: .5}, {opacity: 0, offset: .5}, {opacity: 0}], noir: [{opacity: 0}, {opacity: 1, offset: .5}, {opacity: 0}]},
+  glisse: {vieille: [{transform: 'translateX(0)'}, {transform: 'translateX(-100%)'}], neuve: [{transform: 'translateX(100%)'}, {transform: 'translateX(0)'}]}
+};
+let trans = null, tRetour = 0;   // la transition en cours : {couches, anims, morts, t}
+function finTransition(){
+  if(!trans) return;
+  const x = trans; trans = null;
+  clearTimeout(x.t); x.anims.forEach(a => a.cancel());
+  x.morts.forEach(o => { clearTimeout(o.tFin); if(o.manoir) o.manoir.arreter(); });
+  x.couches.forEach(c => c.remove());
+}
+function avecTransition(tr, faire, apres){
+  finTransition();
+  const type = tr && TRANS[tr.type] ? tr.type : '';
+  if(!type){ faire(); return; }
+  finirEcrire();
+  const D = Math.max(.2, Math.min(10, +tr.duree || 1.5))*1000, T = TRANS[MOINS ? 'fondu' : type], o = {duration: D, easing: 'ease-in-out', fill: 'both'};
+  const vieille = document.createElement('div'); vieille.className = 'ancienne'; vieille.setAttribute('aria-hidden', 'true');
+  vieille.style.setProperty('--k', scene.style.getPropertyValue('--k')); vieille.style.background = getComputedStyle(scene).backgroundColor;
+  while(scene.firstChild) vieille.appendChild(scene.firstChild);
+  const morts = [...noeuds.values(), ...fondsO]; noeuds.clear(); fondsO = []; delete scene.dataset.page;
+  document.body.appendChild(vieille);
+  faire();   // la nouvelle page, dessous
+  const couches = [vieille], anims = [vieille.animate(T.vieille, o)];
+  if(T.neuve) anims.push(scene.animate(T.neuve, o));
+  if(T.noir){ const n = document.createElement('div'); n.className = 'ancienne noir'; document.body.appendChild(n); couches.push(n); anims.push(n.animate(T.noir, o)); }
+  trans = {couches, anims, morts, t: setTimeout(() => { finTransition(); if(apres) apres(); }, D + 30)};
+}
+function essayerTransition(){   // l'atelier : la transition de cette page, vers la suivante, puis l'aperçu revient sur celle-ci ; rend la durée (ms)
+  const p = pageCourante(), tr = p && p.transition; if(!tr || !TRANS[tr.type]) return 0;
+  clearTimeout(tRetour);
+  const ps = jouables(), i = ps.indexOf(p), vers = (ps[i + 1] || ps[0] || p).id, ici = p.id;
+  avecTransition(tr, () => montrer(vers), () => { tRetour = setTimeout(() => { if(page === vers) montrer(ici); }, 500); });
+  return Math.max(.2, Math.min(10, +tr.duree || 1.5))*1000 + 500;
+}
 if('ResizeObserver' in window) new ResizeObserver(() => { unite(); if(!formatForce && JEU && scene.dataset.format !== format()){ scene.dataset.format = format(); rendre(); } }).observe(scene);
 else addEventListener('resize', () => { unite(); if(JEU) rendre(); });
 
@@ -253,8 +298,9 @@ function pleinEcran(){   // cache les barres (pas sur iPhone)
   if(ATELIER || !f || document.fullscreenElement || document.webkitFullscreenElement) return;
   try{ const r = f.call(d, {navigationUI: 'hide'}); if(r && r.catch) r.catch(() => {}); }catch(e){}
 }
-function aller(id){ montrer(id); if(typeof window.Jeu.quandPage === 'function') window.Jeu.quandPage(pageCourante() && pageCourante().id); }
+function aller(id){ const p = pageCourante(); avecTransition(!edition && p && p.transition, () => montrer(id)); if(typeof window.Jeu.quandPage === 'function') window.Jeu.quandPage(pageCourante() && pageCourante().id); }
 function agir(f){
+  if(trans) return;   // V29 : la page est en train de changer
   f = f || {}; const ps = jouables(), i = ps.indexOf(pageCourante());
   if(f.type === 'demarrer'){ pleinEcran(); if(ps[1]) aller(ps[1].id); }
   else if(f.type === 'page' && f.cible && pages().some(p => p.id === f.cible)) aller(f.cible);
@@ -385,11 +431,11 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 28, appliquer, montrer, vignette, jouer,
+  version: 29, appliquer, montrer, vignette, jouer, essayerTransition,
   voirFond(i){ fondMax = i === null || i === undefined ? null : +i; if(JEU) rendre(); },   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
-  format(f){ formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
-  edition(on){ if(!on) finirEcrire(); const avant = edition; edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null;
+  format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
+  edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); const avant = edition; edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null;
     clearTimeout(tJouer); if(avant && !edition) vider(); else if(edition){ noeuds.forEach(finEntree); fondsO.forEach(finEntree); }   // « Essayer » : la page repart, chaque élément arrive à son heure
     rendre(); },
   choisir: id => choisir(id, false),

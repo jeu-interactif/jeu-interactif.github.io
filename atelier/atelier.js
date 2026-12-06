@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V28 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V29 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -17,6 +17,8 @@
    s'écrit en haut, sans case ; un dessin : animée ou fixe (e.fixe), et ses réglages à lui (e.reglages : seulement ce qu'on change ici).
    V28 (Luc, 06/12 : « quand l'image n'a pas été choisie, que la ligne soit vide ») : « ＋ » pose une image vide (e.image = '') : ni nom ni vignette
    en haut, une place vide dans l'aperçu, jusqu'à ce qu'il la choisisse dans la galerie.
+   V29 (Luc, 06/12 : « la page devient trouble et elle se retransforme en une autre page […] ces transitions, il faut les définir ») : la petite touche
+   « Chronologie de la page », puis « Transition entre les pages » : comment on quitte cette page (p.transition : {type, duree}).
    L'atelier n'écrit rien (appareil, site) tant qu'il n'a pas lu le travail gardé (V16 : le 06/12, une vieille copie du programme
    avait laissé l'atelier vide, puis « Nouveau jeu » avait écrit par-dessus le travail de Luc). À chaque nouvelle version : une copie de sécurité.
    Pas de textes d'explication (Luc, 05/12) : menu ☰ → « Mode d'emploi » (V13), une bulle explique chaque chose sous la souris.
@@ -93,6 +95,8 @@ const REGLAGES = [
   ['hiboux', 'Les hiboux qui passent', [['aucun', 'Aucun'], ['quelques', 'Quelques-uns'], ['beaucoup', 'Beaucoup']]],
   ['perche', 'Le hibou sur la tour', [[true, 'Oui'], [false, 'Non']]]
 ];
+// V29 : comment on quitte une page (le moteur les joue : « aucune » = d'un coup, comme avant)
+const TRANSITIONS = [['aucune', 'Directe'], ['flou', 'Trouble'], ['fondu', 'Fondu enchaîné'], ['noir', 'Fondu au noir'], ['glisse', 'Glissement']];
 const GALERIES = [['images', '🖼', 'Galerie photos'], ['persos', '🎭', 'Galerie des personnages'], ['voix', '🎙', 'Galerie des voix'], ['enigmes', '🗝', 'Galerie des énigmes'], ['tableaux', '🗂', 'Galerie des tableaux']];
 const TYPES = {image: ['▣', 'Image'], titre: ['T', 'Titre'], texte: ['¶', 'Texte'], touche: ['◉', 'Touche']};
 const DEF = {   // la place d'un nouvel élément, en % de l'écran ; la taille du texte pour un écran de 390 px (téléphone) ou 1280 px (ordinateur)
@@ -141,6 +145,8 @@ function normPage(p){
              fonds: L.map(x => normFond(x, d)),
              elements: tableau(p.elements) || [],
              mises: {tel: Object.assign({}, m.tel || {}), pc: Object.assign({}, m.pc || {})}};
+  const tr = p.transition;   // V29 : comment on quitte la page
+  if(tr && typeof tr === 'object' && tr.type !== 'aucune' && TRANSITIONS.some(x => x[0] === tr.type)) q.transition = {type: tr.type, duree: Math.max(.5, Math.min(5, +tr.duree || 1.5))};
   // V16 : une image « en fond, sur tout l'écran » devient le fond de sa version ; l'élément ne reste que là où il était une image ordinaire
   q.elements = q.elements.filter(e => {
     if(e.type !== 'image') return true;
@@ -737,7 +743,7 @@ const DEPARTS = [['aucune', 'Aucune : il reste'], ['fondu', 'En fondu'], ['arrie
 const DUREE0 = {fondu: 1.2, gauche: 1.6, bas: 1.1};   // comme le moteur, quand rien n'est réglé
 const sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
 let chrOuvert = '';   // la ligne ouverte dans la Chronologie (l'id du fond ou de l'élément)
-const FAMILLES = {fond: ['Fond'], image: ['Images', 'une image', 'Image'], titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], touche: ['Touches', 'une touche', 'Touche'], chrono: ['Chronologie']};
+const FAMILLES = {fond: ['Fond'], image: ['Images', 'une image', 'Image'], titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], touche: ['Touches', 'une touche', 'Touche'], chrono: ['Chronologie de la page'], transition: ['Transition entre les pages']};
 let famille = 'fond', ficheOuverte = false, cleCalques = '';
 function sousTitre(p, e){
   const m = mise(p, format, e.id), t = [];
@@ -789,11 +795,12 @@ function rendreCalques(){
       if(rb.left < rf.left + 26) f.scrollLeft -= rf.left + 26 - rb.left; else if(rb.right > rf.right - 26) f.scrollLeft += rb.right - rf.right + 26; } });
   requestAnimationFrame(majFleches);
   $('titreFam').textContent = FAMILLES[famille][0];
-  const box = $('calques'), fond = famille === 'fond', chrono = famille === 'chrono';
-  $('pgFonds').hidden = !fond; box.hidden = fond || chrono; $('pgChrono').hidden = !chrono;
+  const box = $('calques'), fond = famille === 'fond', chrono = famille === 'chrono', trans = famille === 'transition';
+  $('pgFonds').hidden = !fond; box.hidden = fond || chrono || trans; $('pgChrono').hidden = !chrono; $('pgTrans').hidden = !trans;
   if(!fond){ const mv = M(); if(mv && mv.voirFond) mv.voirFond(null); }   // hors de l'onglet Fond : l'aperçu montre tous les fonds
   if(fond){ rendreFond(p); cleCalques = ''; return; }
   if(chrono){ rendreChrono(p); cleCalques = ''; return; }
+  if(trans){ rendreTrans(p); cleCalques = ''; return; }
   const [nom, un, mot] = FAMILLES[famille];
   const els = p.elements.filter(e => genre(e) === famille);   // numérotés dans l'ordre où on les a posés : « Image 1 » reste « Image 1 »
   const ouvert = ficheOuverte && e0 && genre(e0) === famille ? e0.id : '';
@@ -870,6 +877,26 @@ function brancherImage(p, e){
   n.onblur = () => { n.textContent = libelle(e); n.scrollLeft = 0; };
   n.onpaste = ev => { ev.preventDefault(); const t = ((ev.clipboardData || window.clipboardData).getData('text') || '').replace(/\s+/g, ' '); document.execCommand('insertText', false, t); };
 }
+/* ---------- la transition entre les pages (V29, Luc : « on clique et soudain, la page devient trouble et elle se retransforme en une autre page.
+   Et bien, ces transitions, il faut les définir ») ----------
+   chaque page a la sienne (p.transition : {type, duree}) : le moteur la joue quand on quitte la page, vers n'importe quelle autre (aller()).
+   Rien de choisi (« Directe ») : d'un coup, comme avant. Choisir une transition : l'aperçu l'essaie aussitôt (de cette page à la suivante, puis retour). */
+function rendreTrans(p){
+  const box = $('pgTrans'), type = (p.transition || {}).type || 'aucune';
+  box.innerHTML = `<span class="lib" id="ltQuitte">Quand on quitte cette page</span>
+    <div class="trans-choix" id="tChoix" role="group" aria-labelledby="ltQuitte">${TRANSITIONS.map(([k, n]) =>
+      `<button type="button" data-t="${k}" aria-pressed="${k === type}"><i class="tr-mini tr-${k}" aria-hidden="true"></i><span>${n}</span></button>`).join('')}</div>
+    ${type === 'aucune' ? '' : '<div class="trans-reglage"><span class="lib">La durée</span><div id="tDuree"></div><button type="button" class="petit" id="tEssai">▶ Essayer</button></div>'}`;
+  $('tChoix').onclick = ev => {
+    const b = ev.target.closest('[data-t]'); if(!b) return;
+    if(b.dataset.t === 'aucune') delete p.transition; else p.transition = {type: b.dataset.t, duree: +(p.transition || {}).duree || 1.5};
+    changer(false); rendreTrans(p); essayerTrans();
+  };
+  if(type === 'aucune') return;
+  pas($('tDuree'), () => +p.transition.duree || 1.5, v => { p.transition.duree = v; changer(false); }, {mini: .5, maxi: 5, saut: .5, unite: ' s'});
+  $('tEssai').onclick = essayerTrans;
+}
+function essayerTrans(){ appliquer(); const m = M(); if(m && m.essayerTransition) m.essayerTransition(); }
 /* ---------- la Chronologie (V21, Luc : « le fond arrive au temps 0 […] l'image 2 secondes après […] il faut marquer une zone finie à 5 secondes ») ----------
    chaque fond, chaque élément de la page sur sa ligne du temps, en secondes ; dessous, le dossier de la ligne touchée :
    son apparition (comment, à quelle seconde, en combien de temps : fini à…), sa disparition (pareil). Rien de réglé : tout apparaît d'un coup.
@@ -1902,7 +1929,10 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#mIdees', 'Idées de jeux', 'Tes idées pour d\'autres jeux, gardées pour plus tard.'],
   ['#ajouterIdee', '＋ Une idée', 'Note une nouvelle idée de jeu.'],
   ['#ideesJeux .faire', 'En faire un jeu', 'Crée un nouveau jeu à ce nom, avec l\'idée pour concept. L\'idée reste ici.'],
-  ['#familles [data-fam=chrono]', 'Chronologie', 'Quand et comment chaque fond, chaque élément arrive sur la page, puis repart : sur une ligne du temps, en secondes.'],
+  ['#familles [data-fam=transition]', 'Transition entre les pages', 'Comment on quitte cette page pour une autre : d\'un coup, ou en devenant trouble, en fondu, par le noir, en glissant.'],
+  ['#tChoix [data-t]', 'Une transition', 'Touche-la : l\'aperçu la montre aussitôt, de cette page vers la suivante.'],
+  ['#tEssai', 'Essayer', 'Rejoue la transition dans l\'aperçu.'],
+  ['#familles [data-fam=chrono]', 'Chronologie de la page', 'Quand et comment chaque fond, chaque élément arrive sur la page, puis repart : sur une ligne du temps, en secondes.'],
   ['#pgFonds [data-fond]', 'Une couleur unie', 'Touche une couleur : elle remplit tout le fond de la page.'],
   ['#fondsGalerie [data-fim]', 'Une image de la galerie', 'Touche-la : elle remplit tout le fond de la page, derrière le reste. « animé » : elle bouge (un dessin) ; « fixe » : une photo. Une couleur unie la remplace.'],
   ['#fondsDos [data-fd]', 'Un fond', 'Fond 1 est tout en dessous ; Fond 2 se met par-dessus, puis Fond 3… Touche-le pour le régler : l\'aperçu le montre, sans ceux qui sont par-dessus.'],

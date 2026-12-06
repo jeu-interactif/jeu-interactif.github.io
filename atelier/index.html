@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V28) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V29) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -286,6 +286,30 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .pas button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);font-size:20px;line-height:1;padding:0}
 .pas output{min-width:52px;text-align:center;font-weight:600}
 .grille2{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+/* V29 : la transition entre les pages : chaque choix montre en petit ce qu'il fait (la page verte devient la page brune) */
+.trans-choix{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:6px 0 12px}
+.trans-choix button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:13.5px;line-height:1.2;text-align:center}
+.trans-choix button[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:#16302a;font-weight:600}
+.tr-mini{position:relative;display:block;width:64px;height:40px;border-radius:6px;overflow:hidden;background:#000}
+.tr-mini::before,.tr-mini::after{content:"";position:absolute;inset:0;animation:3.2s ease-in-out infinite}
+.tr-mini::before{background:radial-gradient(circle at 30% 40%,#f2d58a 0 5px,transparent 6px),linear-gradient(160deg,#3d7062,#1d3a33)}
+.tr-mini::after{background:radial-gradient(circle at 68% 58%,#ece4d6 0 6px,transparent 7px),linear-gradient(160deg,#9a5a32,#40231a);opacity:0}
+.tr-aucune::after{animation-name:trCoupe}
+.tr-flou::before{animation-name:trFlouA}.tr-flou::after{animation-name:trFlouB}
+.tr-fondu::after{animation-name:trFondu}
+.tr-noir::before{animation-name:trNoirA}.tr-noir::after{animation-name:trNoirB}
+.tr-glisse::before{animation-name:trGlisseA}.tr-glisse::after{animation-name:trGlisseB;opacity:1}
+@keyframes trCoupe{0%,49%{opacity:0}50%,100%{opacity:1}}
+@keyframes trFlouA{0%,18%{filter:blur(0)}50%,100%{filter:blur(4px)}}
+@keyframes trFlouB{0%,45%{opacity:0;filter:blur(4px)}62%{opacity:1;filter:blur(4px)}82%,100%{opacity:1;filter:blur(0)}}
+@keyframes trFondu{0%,18%{opacity:0}82%,100%{opacity:1}}
+@keyframes trNoirA{0%,18%{opacity:1}48%,100%{opacity:0}}
+@keyframes trNoirB{0%,52%{opacity:0}82%,100%{opacity:1}}
+@keyframes trGlisseA{0%,18%{transform:none}82%,100%{transform:translateX(-100%)}}
+@keyframes trGlisseB{0%,18%{transform:translateX(100%)}82%,100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.tr-mini::before,.tr-mini::after{animation:none!important}.tr-mini::after{opacity:0!important}}
+.trans-reglage{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.trans-reglage .lib{margin:0}
 /* V21 : la Chronologie : chaque fond, chaque élément sur sa ligne du temps, en secondes */
 .chr-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 #chrTotal{font-size:13.5px;color:var(--soft)}
@@ -422,7 +446,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V28</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V29</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -430,7 +454,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=28"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=29"></iframe></div>
     </div>
     <div class="vue-grande" id="vueImage"></div>
     <div class="barre">
@@ -476,7 +500,8 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
         <button type="button" role="tab" data-fam="titre" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Titres</button>
         <button type="button" role="tab" data-fam="texte" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Textes</button>
         <button type="button" role="tab" data-fam="touche" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Touches</button>
-        <button type="button" role="tab" data-fam="chrono" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Chronologie</button>
+        <button type="button" role="tab" data-fam="chrono" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Chronologie de la page</button>
+        <button type="button" role="tab" data-fam="transition" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Transition entre les pages</button>
       </div>
       <button type="button" class="fam-fleche" id="famD" aria-label="Voir les onglets à droite" hidden>›</button>
       </div>
@@ -494,6 +519,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
           </div>
         </div>
         <div class="chrono" id="pgChrono" hidden></div>
+        <div class="trans" id="pgTrans" hidden></div>
         <div id="calques" hidden></div>
       </div>
     </section>
@@ -622,9 +648,9 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=28"></script>
-<script src="qr.js?v=28"></script>
-<!-- ?v= : à changer à chaque version (V28) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="atelier.js?v=28"></script>
+<script src="../decors/manoir.js?v=29"></script>
+<script src="qr.js?v=29"></script>
+<!-- ?v= : à changer à chaque version (V29) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
+<script src="atelier.js?v=29"></script>
 </body>
 </html>
