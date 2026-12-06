@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V33 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V34 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -104,6 +104,15 @@ const IMAGES_DEPART = [
   {id: 'i-digicode', nom: 'Le digicode, en gros plan', type: 'photo', fichier: 'images/i-digicode.jpg', sha: '6dc8f84cd08248db5737c835abf3b6c83204fa92', vignette: 'images/i-digicode-v.jpg', chapitre: 'ch-manoir-entree'},
   {id: 'i-hall-heure-bleue', nom: 'Le hall à l\'heure bleue', type: 'photo', fichier: 'images/i-hall-heure-bleue.jpg', sha: 'a0271e4cec4b4b590678cab5c8a622c9dfd1f4e1', vignette: 'images/i-hall-heure-bleue-v.jpg', chapitre: 'ch-manoir-interieur'},
   {id: 'i-plan-manoir', nom: 'Le plan du manoir, vu de dessus', type: 'photo', fichier: 'images/i-plan-manoir.jpg', sha: 'd6a3e9a6b910d5baa5173544e63bca8fa70a4118', vignette: 'images/i-plan-manoir-v.jpg', chapitre: 'ch-manoir-interieur'},
+  // V34 (Luc, 06/12 : « j'ai encore ajouté des images […] pour alimenter la galerie ») : les pièces du plan, de ses Téléchargements
+  {id: 'i-apercu-pieces', nom: 'Les pièces du manoir, en un coup d\'œil', type: 'photo', fichier: 'images/i-apercu-pieces.jpg', sha: '646b2f1ae49e03bbc3046d1ca4f61b6e726fcab9', vignette: 'images/i-apercu-pieces-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-piece-cuisine', nom: 'La cuisine à l\'heure bleue', type: 'photo', fichier: 'images/i-piece-cuisine.jpg', sha: '59dc92f1a5a0da8307fbb0a7f049b0aa395e7171', vignette: 'images/i-piece-cuisine-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-piece-salle-a-manger', nom: 'La salle à manger au crépuscule', type: 'photo', fichier: 'images/i-piece-salle-a-manger.jpg', sha: '1a9cd816b70826facf69a63b25734943be76db27', vignette: 'images/i-piece-salle-a-manger-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-piece-bibliotheque', nom: 'La bibliothèque au crépuscule', type: 'photo', fichier: 'images/i-piece-bibliotheque.jpg', sha: 'e88b79c83a365f99f474d109c3898a22f0956bc6', vignette: 'images/i-piece-bibliotheque-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-piece-couloir', nom: 'Le couloir vers la bibliothèque', type: 'photo', fichier: 'images/i-piece-couloir.jpg', sha: 'a7646fcf33796133ecf8279b3cf7601cb2d4e83d', vignette: 'images/i-piece-couloir-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-piece-salon', nom: 'Le salon à l\'heure bleue', type: 'photo', fichier: 'images/i-piece-salon.jpg', sha: 'fd824671b885c9ecf9550ae610bbe60974a9b0f3', vignette: 'images/i-piece-salon-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-piece-bureau', nom: 'Le bureau (cabinet d\'enquête) au crépuscule', type: 'photo', fichier: 'images/i-piece-bureau.jpg', sha: 'b8a101207e0b8a8255fb744c8719871a12325845', vignette: 'images/i-piece-bureau-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-piece-veranda', nom: 'La véranda à l\'heure bleue', type: 'photo', fichier: 'images/i-piece-veranda.jpg', sha: '546531364150ccbe1626a8cff576452af81a4a47', vignette: 'images/i-piece-veranda-v.jpg', chapitre: 'ch-manoir-interieur'},
   {id: 'i-trombinoscope', nom: 'Le trombinoscope : les 10 personnages', type: 'photo', fichier: 'images/i-trombinoscope.jpg', sha: 'bca0931b8439469e37473709ebad6f427d0f5511', vignette: 'images/i-trombinoscope-v.jpg', chapitre: 'ch-personnages'},
   {id: 'i-p-jeanne-vignal', nom: 'Jeanne Vignal, 76 ans, ancienne propriétaire', type: 'photo', fichier: 'images/i-p-jeanne-vignal.jpg', sha: '988ba2ed27737abf4efe0be613695e47a56d7a35', vignette: 'images/i-p-jeanne-vignal-v.jpg', chapitre: 'ch-personnages'},
   {id: 'i-p-malik-benali', nom: 'Malik Benali, 29 ans, photographe', type: 'photo', fichier: 'images/i-p-malik-benali.jpg', sha: 'e9708fe96e9aa6e1d450c6e87ca95f3354580775', vignette: 'images/i-p-malik-benali-v.jpg', chapitre: 'ch-personnages'},
@@ -114,7 +123,12 @@ const IMAGES_DEPART = [
   {id: 'i-p-claire-sorel', nom: 'Claire Sorel, 55 ans, médecin', type: 'photo', fichier: 'images/i-p-claire-sorel.jpg', sha: '7e659f487d9ec8bbd153c1834676b61832143d30', vignette: 'images/i-p-claire-sorel-v.jpg', chapitre: 'ch-personnages'},
   {id: 'i-p-oscar-le-goff', nom: 'Oscar Le Goff, 21 ans, apprenti cuisinier', type: 'photo', fichier: 'images/i-p-oscar-le-goff.jpg', sha: '14922e0e9e3bfcafb1262ed6958f6a7e9632570b', vignette: 'images/i-p-oscar-le-goff-v.jpg', chapitre: 'ch-personnages'},
   {id: 'i-p-ines-vidal', nom: 'Inès Vidal, 44 ans, régisseuse du domaine', type: 'photo', fichier: 'images/i-p-ines-vidal.jpg', sha: '4e07ca625f719b72eab6e85767f8f47883f8688b', vignette: 'images/i-p-ines-vidal-v.jpg', chapitre: 'ch-personnages'},
-  {id: 'i-p-victor-delmas', nom: 'Victor Delmas, 83 ans, horloger retraité', type: 'photo', fichier: 'images/i-p-victor-delmas.jpg', sha: 'a9c8087841b4991dccb409c87abd33a56a1f33a0', vignette: 'images/i-p-victor-delmas-v.jpg', chapitre: 'ch-personnages'}
+  {id: 'i-p-victor-delmas', nom: 'Victor Delmas, 83 ans, horloger retraité', type: 'photo', fichier: 'images/i-p-victor-delmas.jpg', sha: 'a9c8087841b4991dccb409c87abd33a56a1f33a0', vignette: 'images/i-p-victor-delmas-v.jpg', chapitre: 'ch-personnages'},
+  // V34 : les dix figurines de Luc (« j'ai les pions »), sur fond transparent
+  {id: 'i-figurines', nom: 'Les dix figurines (les pions)', type: 'photo', fichier: 'images/i-figurines.png', sha: '1016f4b6d26e23cb9c8f5085cf0689351c7a0db1', vignette: 'images/i-figurines-v.jpg', chapitre: 'ch-personnages'},
+  // V34 (Luc, 06/12 : « est-ce que tu peux la mettre sur la galerie de jeux interactifs pour voir si la lecture est bonne ? ») : l'essai Google Flow, 8 s avec le son
+  {id: 'i-conteur-flow', nom: 'Le conteur au coin du feu (essai Google Flow, avec le son)', type: 'video', fichier: 'images/i-conteur-flow.mp4', sha: '6520337fc4440e34746cfda12ec6c8f53aa4cee8',
+   affiche: 'images/i-conteur-flow.jpg', shaAffiche: '0c41e7533e27ef3f32b1ca10d8fa99877c2d6f30', vignette: 'images/i-conteur-flow-v.jpg', chapitre: 'ch-personnages'}
 ];
 // une énigme de départ que Luc a précisée ensuite : [id, son ancien texte] ; mise à jour seulement s'il n'a pas changé ce texte lui-même
 const RETOUCHES = [['q-plan', 'À partir des témoignages des personnes présentes, on dessine le plan du lieu et le trajet de chacun, avec les moments où ils se sont croisés : on retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.']];
@@ -1627,6 +1641,7 @@ function vueImage(im){
   if(im.type === 'photo'){ const i = document.createElement('img'); i.alt = im.nom || ''; i.src = srcImage(im); v.appendChild(i); }
   else if(im.type === 'video'){   // V30 : elle tourne en boucle, sans le son (arrêtée, son image d'attente, si l'appareil demande moins d'animations)
     const f = document.createElement('video'); f.muted = true; f.loop = true; f.playsInline = true; f.setAttribute('playsinline', ''); f.setAttribute('aria-label', im.nom || 'Vidéo');
+    f.controls = true;   // V34 : lecture, pause, le son (Luc : « pour voir si la lecture est bonne »), plein écran
     f.poster = srcImage(im); f.src = apercuSrc[im.id] || im.fichier; v.appendChild(f);
     if(!RM){ f.autoplay = true; const j = f.play(); if(j && j.catch) j.catch(() => {}); }
   }
@@ -1733,7 +1748,7 @@ function rendreImages(){
   vueImage(montre ? im : null);
   if(!montre) return;
   $('iNom').value = im.nom || '';
-  $('iBase').textContent = im.type === 'photo' ? 'Une photo : fixe.' : im.type === 'video' ? 'Une vidéo : animée (elle tourne en boucle, sans le son).' : 'Un dessin animé, fait par Claude.';
+  $('iBase').textContent = im.type === 'photo' ? 'Une photo : fixe.' : im.type === 'video' ? 'Une vidéo : animée. Ici, le haut-parleur 🔊 met le son ; dans le jeu, elle tourne en boucle, sans le son.' : 'Un dessin animé, fait par Claude.';
   rendreRange(im);
   const fr = imsDe(im.chapitre || ''), i = fr.indexOf(im);
   $('iHaut').disabled = i <= 0; $('iBas').disabled = i < 0 || i >= fr.length - 1;

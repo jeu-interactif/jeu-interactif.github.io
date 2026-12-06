@@ -578,5 +578,5 @@ function parametrage(hote, data0, opts0){
   return {maj(d, o){ X = normParam(d); if(o) O = o; tout(); }, choisir(){}, solution(){}, detruire(){ racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
 }
 
-window.Enigmes = {version: 33, NOMS, BLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage};
+window.Enigmes = {version: 34, NOMS, BLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage};
 })();
