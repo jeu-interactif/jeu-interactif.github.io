@@ -1,0 +1,2804 @@
+{
+  "format": 3,
+  "enregistre": "2026-12-06T23:01:38.968Z",
+  "modifie": "2026-12-06T23:01:37.457Z",
+  "jeux": [
+    {
+      "id": "jmxb0rf8j2s9",
+      "nom": "Jeu 1",
+      "personnages": [],
+      "enigmes": [],
+      "images": [
+        "i-grilles-anime",
+        "i-grilles-crepuscule",
+        "i-plan-manoir",
+        "i-hall-heure-bleue"
+      ],
+      "adresse": null,
+      "enLigne": null,
+      "pages": [
+        {
+          "id": "pgmxb0rf8j3ow",
+          "nom": "Accueil",
+          "fonds": [
+            {
+              "apparition": "direct",
+              "id": "fdmxb4omgu11e",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "id": "emxb55wef20z",
+              "type": "texte",
+              "style": "titre",
+              "texte": "L'Héritier de Valmont",
+              "delai": 0,
+              "apparition": "lettres",
+              "duree": 0.5
+            },
+            {
+              "id": "emxb57fxg2yc",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Il était une fois une couturière ",
+              "delai": 0.5,
+              "apparition": "lettres",
+              "duree": 1.3,
+              "sortieA": 3.8
+            },
+            {
+              "id": "emxbvfc7w6wr",
+              "type": "image",
+              "image": "i-grilles-crepuscule"
+            },
+            {
+              "id": "emxc1gt8u4t3",
+              "type": "touche",
+              "texte": "Touche 1",
+              "fonction": {
+                "type": "rien"
+              }
+            },
+            {
+              "id": "emxc1tssx7g0",
+              "type": "image",
+              "image": "i-hall-heure-bleue"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "emxb55wef20z": {
+                "x": 7,
+                "y": 37.5,
+                "l": 90,
+                "h": 7,
+                "taille": 36,
+                "z": 1
+              },
+              "emxb57fxg2yc": {
+                "x": 8,
+                "y": 47.5,
+                "l": 81.5,
+                "h": 9,
+                "taille": 16,
+                "z": 2
+              },
+              "emxbvfc7w6wr": {
+                "x": 4.5,
+                "y": 5,
+                "l": 90,
+                "h": 28,
+                "z": 3
+              },
+              "emxc1gt8u4t3": {
+                "x": 5,
+                "y": 56,
+                "l": 90,
+                "h": 6.5,
+                "taille": 18,
+                "z": 4
+              },
+              "emxc1tssx7g0": {
+                "x": 3.5,
+                "y": 67.5,
+                "l": 90,
+                "h": 28,
+                "z": 5
+              }
+            },
+            "pc": {
+              "emxb55wef20z": {
+                "x": 10,
+                "y": 54,
+                "l": 80,
+                "h": 10,
+                "taille": 60,
+                "z": 1
+              },
+              "emxb57fxg2yc": {
+                "x": 20,
+                "y": 66,
+                "l": 60,
+                "h": 8,
+                "taille": 20,
+                "z": 2
+              },
+              "emxbvfc7w6wr": {
+                "x": 30,
+                "y": 8,
+                "l": 40,
+                "h": 42,
+                "z": 3
+              },
+              "emxc1gt8u4t3": {
+                "x": 38,
+                "y": 78,
+                "l": 24,
+                "h": 8,
+                "taille": 20,
+                "z": 4
+              },
+              "emxc1tssx7g0": {
+                "x": 30,
+                "y": 13,
+                "l": 40,
+                "h": 42,
+                "z": 5
+              }
+            }
+          },
+          "transition": {
+            "type": "flou",
+            "duree": 1.5
+          }
+        },
+        {
+          "id": "pgmxb0tun91tx",
+          "nom": "Tableau 1",
+          "fonds": [
+            {
+              "id": "fdmxb4omgu499",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "id": "emxbvj8l310x",
+              "type": "texte",
+              "style": "titre",
+              "texte": "blabla bla blibli blou",
+              "police": "gothique",
+              "apparition": "fondu",
+              "delai": 1
+            }
+          ],
+          "mises": {
+            "tel": {
+              "emxbvj8l310x": {
+                "x": 9,
+                "y": 10.5,
+                "l": 90,
+                "h": 7,
+                "taille": 40,
+                "z": 0
+              }
+            },
+            "pc": {
+              "emxbvj8l310x": {
+                "x": 10,
+                "y": 54,
+                "l": 80,
+                "h": 10,
+                "taille": 60,
+                "z": 0
+              }
+            }
+          }
+        }
+      ],
+      "cote": [],
+      "concept": "",
+      "joueurs": 1,
+      "prix": "gratuit"
+    },
+    {
+      "id": "j-nuit-horloger",
+      "nom": "Jeu 2 : La Nuit de l'horloger",
+      "personnages": [],
+      "enigmes": [
+        "q-alarme",
+        "q-plan",
+        "q-planning"
+      ],
+      "images": [
+        "i-grilles-anime",
+        "i-grilles-ferme",
+        "i-conteur-flow",
+        "i-entree-crepuscule",
+        "i-digicode",
+        "i-hall-heure-bleue",
+        "i-plan-manoir",
+        "i-p-lise-morel",
+        "i-p-oscar-le-goff",
+        "i-p-nora-diallo",
+        "i-p-gabriel-roussel",
+        "i-piece-bibliotheque",
+        "i-visage-victor-delmas",
+        "i-visage-lise-morel",
+        "i-visage-oscar-le-goff",
+        "i-visage-nora-diallo",
+        "i-visage-gabriel-roussel",
+        "i-pion-oscar-le-goff",
+        "i-pion-lise-morel",
+        "i-pion-nora-diallo",
+        "i-pion-gabriel-roussel"
+      ],
+      "adresse": null,
+      "enLigne": null,
+      "pages": [
+        {
+          "id": "pg-h-accueil",
+          "nom": "Accueil",
+          "fonds": [
+            {
+              "apparition": "fondu",
+              "duree": 2,
+              "id": "fd-h-accueil",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "i-grilles-anime"
+            }
+          ],
+          "elements": [
+            {
+              "id": "e-h-accueil-titre",
+              "type": "texte",
+              "style": "titre",
+              "texte": "La Nuit de l'horloger",
+              "police": "elegante",
+              "couleur": "#f3e6c8",
+              "apparition": "lettres",
+              "delai": 1,
+              "duree": 1.8
+            },
+            {
+              "id": "e-h-accueil-sous",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Une enquête au manoir Delmas.\nCe soir, Victor vous attend.",
+              "apparition": "fondu",
+              "delai": 3,
+              "duree": 1.2
+            },
+            {
+              "id": "e-h-accueil-go",
+              "type": "touche",
+              "texte": "Commencer",
+              "fonction": {
+                "type": "demarrer"
+              },
+              "couleur": "#e0b860",
+              "apparition": "fondu",
+              "delai": 4,
+              "duree": 1
+            }
+          ],
+          "mises": {
+            "tel": {
+              "e-h-accueil-titre": {
+                "z": 0,
+                "x": 5,
+                "y": 54,
+                "l": 90,
+                "h": 12,
+                "taille": 46,
+                "align": "center"
+              },
+              "e-h-accueil-sous": {
+                "z": 1,
+                "x": 8,
+                "y": 67,
+                "l": 84,
+                "h": 8,
+                "taille": 17,
+                "align": "center"
+              },
+              "e-h-accueil-go": {
+                "z": 2,
+                "x": 20,
+                "y": 80,
+                "l": 60,
+                "h": 7,
+                "taille": 20
+              }
+            },
+            "pc": {
+              "e-h-accueil-titre": {
+                "z": 0,
+                "x": 10,
+                "y": 57,
+                "l": 80,
+                "h": 12,
+                "taille": 78,
+                "align": "center"
+              },
+              "e-h-accueil-sous": {
+                "z": 1,
+                "x": 20,
+                "y": 71,
+                "l": 60,
+                "h": 7,
+                "taille": 22,
+                "align": "center"
+              },
+              "e-h-accueil-go": {
+                "z": 2,
+                "x": 40,
+                "y": 82,
+                "l": 20,
+                "h": 8,
+                "taille": 22
+              }
+            }
+          },
+          "transition": {
+            "type": "noir",
+            "duree": 1.5
+          }
+        },
+        {
+          "id": "pg-h-joueurs",
+          "nom": "Les enquêteurs",
+          "fonds": [
+            {
+              "id": "fd-h-joueurs",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "i-grilles-ferme"
+            }
+          ],
+          "elements": [],
+          "mises": {
+            "tel": {},
+            "pc": {}
+          },
+          "transition": {
+            "type": "fondu",
+            "duree": 1.2
+          },
+          "type": "parametrage",
+          "parametrage": {
+            "titre": "Les enquêteurs",
+            "texte": "Qui mène l'enquête ce soir ? Écrivez vos prénoms.",
+            "bouton": "Entrer dans le domaine",
+            "mini": 1,
+            "maxi": 6,
+            "telephones": false
+          }
+        },
+        {
+          "id": "pg-h-conteur",
+          "nom": "Victor, le conteur",
+          "fonds": [
+            {
+              "id": "fd-h-conteur",
+              "nom": "",
+              "couleur": "#000000",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "id": "e-h-conteur-son",
+              "type": "texte",
+              "style": "normal",
+              "texte": "🔊 Monte le son",
+              "apparition": "fondu",
+              "duree": 0.8,
+              "sortie": "fondu",
+              "sortieA": 6,
+              "sortieDuree": 1
+            },
+            {
+              "id": "e-h-conteur-video",
+              "type": "image",
+              "image": "i-conteur-flow",
+              "son": true
+            },
+            {
+              "id": "e-h-conteur-recit",
+              "type": "texte",
+              "style": "normal",
+              "texte": "« Ce soir, j'ai réuni quatre amis au manoir. À 21 h, un cri : le vase bleu de ma bibliothèque gisait en morceaux. Je compte sur vous pour trouver le coupable… Mais d'abord, il faut entrer ! »",
+              "police": "elegante",
+              "couleur": "#f3e6c8",
+              "apparition": "fondu",
+              "delai": 8.5,
+              "duree": 1.5
+            },
+            {
+              "id": "e-h-conteur-suivre",
+              "type": "touche",
+              "texte": "Suivre Victor",
+              "fonction": {
+                "type": "suivant"
+              },
+              "couleur": "#e0b860",
+              "apparition": "fondu",
+              "delai": 10,
+              "duree": 1
+            }
+          ],
+          "mises": {
+            "tel": {
+              "e-h-conteur-son": {
+                "z": 0,
+                "x": 5,
+                "y": 3.5,
+                "l": 90,
+                "h": 4,
+                "taille": 15,
+                "align": "center"
+              },
+              "e-h-conteur-video": {
+                "z": 1,
+                "x": 0,
+                "y": 9,
+                "l": 100,
+                "h": 47
+              },
+              "e-h-conteur-recit": {
+                "z": 2,
+                "x": 7,
+                "y": 58,
+                "l": 86,
+                "h": 22,
+                "taille": 19,
+                "align": "center"
+              },
+              "e-h-conteur-suivre": {
+                "z": 3,
+                "x": 20,
+                "y": 85,
+                "l": 60,
+                "h": 7,
+                "taille": 19
+              }
+            },
+            "pc": {
+              "e-h-conteur-son": {
+                "z": 0,
+                "x": 30,
+                "y": 0.8,
+                "l": 40,
+                "h": 3.5,
+                "taille": 15,
+                "align": "center"
+              },
+              "e-h-conteur-video": {
+                "z": 1,
+                "x": 12,
+                "y": 5.5,
+                "l": 76,
+                "h": 68
+              },
+              "e-h-conteur-recit": {
+                "z": 2,
+                "x": 14,
+                "y": 75,
+                "l": 72,
+                "h": 10,
+                "taille": 22,
+                "align": "center"
+              },
+              "e-h-conteur-suivre": {
+                "z": 3,
+                "x": 40,
+                "y": 88,
+                "l": 20,
+                "h": 7.5,
+                "taille": 20
+              }
+            }
+          },
+          "transition": {
+            "type": "fondu",
+            "duree": 1.5
+          }
+        },
+        {
+          "id": "pg-h-invites",
+          "nom": "Les invités du manoir",
+          "fonds": [
+            {
+              "id": "fd-h-invites",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "id": "e-h-invites-titre",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Les invités du manoir",
+              "police": "elegante",
+              "couleur": "#f3e6c8",
+              "apparition": "fondu",
+              "duree": 1
+            },
+            {
+              "id": "e-h-invites-photo0",
+              "type": "image",
+              "image": "i-visage-victor-delmas",
+              "apparition": "fondu",
+              "delai": 0.4,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-nom0",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Victor Delmas",
+              "police": "elegante",
+              "couleur": "#f3e6c8",
+              "apparition": "fondu",
+              "delai": 0.6,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-histoire0",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Horloger à la retraite, 83 ans, votre hôte. Ce manoir et ses cent horloges, c'est toute ma vie.",
+              "voix": "homme-age",
+              "apparition": "fondu",
+              "delai": 0.8,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-photo1",
+              "type": "image",
+              "image": "i-visage-lise-morel",
+              "apparition": "fondu",
+              "delai": 0.75,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-nom1",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Lise Morel",
+              "police": "elegante",
+              "couleur": "#f3e6c8",
+              "apparition": "fondu",
+              "delai": 0.9,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-histoire1",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Étudiante en histoire de l'art, 22 ans. Je suis venue voir le fameux vase bleu de Victor.",
+              "voix": "jeune-femme",
+              "apparition": "fondu",
+              "delai": 1.1,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-photo2",
+              "type": "image",
+              "image": "i-visage-oscar-le-goff",
+              "apparition": "fondu",
+              "delai": 1.1,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-nom2",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Oscar Le Goff",
+              "police": "elegante",
+              "couleur": "#f3e6c8",
+              "apparition": "fondu",
+              "delai": 1.3,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-histoire2",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Apprenti cuisinier, 21 ans. Ce soir, c'est moi qui prépare le dîner… et le dessert !",
+              "voix": "jeune-homme",
+              "apparition": "fondu",
+              "delai": 1.5,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-photo3",
+              "type": "image",
+              "image": "i-visage-nora-diallo",
+              "apparition": "fondu",
+              "delai": 1.45,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-nom3",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Nora Diallo",
+              "police": "elegante",
+              "couleur": "#f3e6c8",
+              "apparition": "fondu",
+              "delai": 1.6,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-histoire3",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Restauratrice de tableaux, 34 ans. Victor m'a confié ses vieilles toiles à remettre en état.",
+              "voix": "femme",
+              "apparition": "fondu",
+              "delai": 1.9,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-photo4",
+              "type": "image",
+              "image": "i-visage-gabriel-roussel",
+              "apparition": "fondu",
+              "delai": 1.8,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-nom4",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Gabriel Roussel",
+              "police": "elegante",
+              "couleur": "#f3e6c8",
+              "apparition": "fondu",
+              "delai": 2,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-histoire4",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Notaire, 48 ans. Je suis venu relire les papiers de Victor… rien de plus.",
+              "voix": "homme",
+              "apparition": "fondu",
+              "delai": 2.2,
+              "duree": 0.8
+            },
+            {
+              "id": "e-h-invites-suite",
+              "type": "touche",
+              "texte": "Aller à la porte",
+              "fonction": {
+                "type": "suivant"
+              },
+              "couleur": "#e0b860",
+              "apparition": "fondu",
+              "delai": 2.75,
+              "duree": 1
+            }
+          ],
+          "mises": {
+            "tel": {
+              "e-h-invites-titre": {
+                "z": 0,
+                "x": 5,
+                "y": 2.5,
+                "l": 90,
+                "h": 6,
+                "taille": 32,
+                "align": "center"
+              },
+              "e-h-invites-photo0": {
+                "z": 1,
+                "x": 4,
+                "y": 10.5,
+                "l": 23.1,
+                "h": 13
+              },
+              "e-h-invites-nom0": {
+                "z": 2,
+                "x": 30.1,
+                "y": 10.7,
+                "l": 65.9,
+                "h": 4,
+                "taille": 21
+              },
+              "e-h-invites-histoire0": {
+                "z": 3,
+                "x": 30.1,
+                "y": 14.8,
+                "l": 65.9,
+                "h": 10,
+                "taille": 12.5
+              },
+              "e-h-invites-photo1": {
+                "z": 4,
+                "x": 4,
+                "y": 26,
+                "l": 23.1,
+                "h": 13
+              },
+              "e-h-invites-nom1": {
+                "z": 5,
+                "x": 30.1,
+                "y": 26.2,
+                "l": 65.9,
+                "h": 4,
+                "taille": 21
+              },
+              "e-h-invites-histoire1": {
+                "z": 6,
+                "x": 30.5,
+                "y": 29.5,
+                "l": 65.9,
+                "h": 10,
+                "taille": 12.5
+              },
+              "e-h-invites-photo2": {
+                "z": 7,
+                "x": 4,
+                "y": 41.5,
+                "l": 23.1,
+                "h": 13
+              },
+              "e-h-invites-nom2": {
+                "z": 8,
+                "x": 30.1,
+                "y": 41.7,
+                "l": 65.9,
+                "h": 4,
+                "taille": 21
+              },
+              "e-h-invites-histoire2": {
+                "z": 9,
+                "x": 30.1,
+                "y": 45.8,
+                "l": 65.9,
+                "h": 10,
+                "taille": 12.5
+              },
+              "e-h-invites-photo3": {
+                "z": 10,
+                "x": 4,
+                "y": 57,
+                "l": 23.1,
+                "h": 13
+              },
+              "e-h-invites-nom3": {
+                "z": 11,
+                "x": 30.1,
+                "y": 57.2,
+                "l": 65.9,
+                "h": 4,
+                "taille": 21
+              },
+              "e-h-invites-histoire3": {
+                "z": 12,
+                "x": 30.1,
+                "y": 61.3,
+                "l": 65.9,
+                "h": 10,
+                "taille": 12.5
+              },
+              "e-h-invites-photo4": {
+                "z": 13,
+                "x": 4,
+                "y": 72.5,
+                "l": 23.1,
+                "h": 13
+              },
+              "e-h-invites-nom4": {
+                "z": 14,
+                "x": 30.1,
+                "y": 72.7,
+                "l": 65.9,
+                "h": 4,
+                "taille": 21
+              },
+              "e-h-invites-histoire4": {
+                "z": 15,
+                "x": 30.1,
+                "y": 76.8,
+                "l": 65.9,
+                "h": 10,
+                "taille": 12.5
+              },
+              "e-h-invites-suite": {
+                "z": 16,
+                "x": 20,
+                "y": 90.5,
+                "l": 60,
+                "h": 6.5,
+                "taille": 18
+              }
+            },
+            "pc": {
+              "e-h-invites-titre": {
+                "z": 0,
+                "x": 10,
+                "y": 3.5,
+                "l": 80,
+                "h": 9,
+                "taille": 52,
+                "align": "center"
+              },
+              "e-h-invites-photo0": {
+                "z": 1,
+                "x": 5.5,
+                "y": 16,
+                "l": 15.4,
+                "h": 27.4
+              },
+              "e-h-invites-nom0": {
+                "z": 2,
+                "x": 4.3,
+                "y": 44.9,
+                "l": 17.8,
+                "h": 6,
+                "taille": 27,
+                "align": "center"
+              },
+              "e-h-invites-histoire0": {
+                "z": 3,
+                "x": 4.3,
+                "y": 51.9,
+                "l": 17.8,
+                "h": 26,
+                "taille": 15,
+                "align": "center"
+              },
+              "e-h-invites-photo1": {
+                "z": 4,
+                "x": 23.9,
+                "y": 16,
+                "l": 15.4,
+                "h": 27.4
+              },
+              "e-h-invites-nom1": {
+                "z": 5,
+                "x": 22.7,
+                "y": 44.9,
+                "l": 17.8,
+                "h": 6,
+                "taille": 27,
+                "align": "center"
+              },
+              "e-h-invites-histoire1": {
+                "z": 6,
+                "x": 22.7,
+                "y": 51.9,
+                "l": 17.8,
+                "h": 26,
+                "taille": 15,
+                "align": "center"
+              },
+              "e-h-invites-photo2": {
+                "z": 7,
+                "x": 42.3,
+                "y": 16,
+                "l": 15.4,
+                "h": 27.4
+              },
+              "e-h-invites-nom2": {
+                "z": 8,
+                "x": 41.1,
+                "y": 44.9,
+                "l": 17.8,
+                "h": 6,
+                "taille": 27,
+                "align": "center"
+              },
+              "e-h-invites-histoire2": {
+                "z": 9,
+                "x": 41.1,
+                "y": 51.9,
+                "l": 17.8,
+                "h": 26,
+                "taille": 15,
+                "align": "center"
+              },
+              "e-h-invites-photo3": {
+                "z": 10,
+                "x": 60.7,
+                "y": 16,
+                "l": 15.4,
+                "h": 27.4
+              },
+              "e-h-invites-nom3": {
+                "z": 11,
+                "x": 59.5,
+                "y": 44.9,
+                "l": 17.8,
+                "h": 6,
+                "taille": 27,
+                "align": "center"
+              },
+              "e-h-invites-histoire3": {
+                "z": 12,
+                "x": 59.5,
+                "y": 51.9,
+                "l": 17.8,
+                "h": 26,
+                "taille": 15,
+                "align": "center"
+              },
+              "e-h-invites-photo4": {
+                "z": 13,
+                "x": 79.1,
+                "y": 16,
+                "l": 15.4,
+                "h": 27.4
+              },
+              "e-h-invites-nom4": {
+                "z": 14,
+                "x": 77.9,
+                "y": 44.9,
+                "l": 17.8,
+                "h": 6,
+                "taille": 27,
+                "align": "center"
+              },
+              "e-h-invites-histoire4": {
+                "z": 15,
+                "x": 77.9,
+                "y": 51.9,
+                "l": 17.8,
+                "h": 26,
+                "taille": 15,
+                "align": "center"
+              },
+              "e-h-invites-suite": {
+                "z": 16,
+                "x": 40,
+                "y": 86,
+                "l": 20,
+                "h": 8,
+                "taille": 20
+              }
+            }
+          },
+          "transition": {
+            "type": "fondu",
+            "duree": 1.2
+          }
+        },
+        {
+          "id": "pg-h-porte",
+          "nom": "Devant la porte",
+          "fonds": [
+            {
+              "id": "fd-h-porte",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "i-entree-crepuscule"
+            }
+          ],
+          "elements": [
+            {
+              "id": "e-h-porte-titre",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Devant la porte",
+              "police": "elegante",
+              "couleur": "#f3e6c8",
+              "apparition": "fondu",
+              "duree": 1
+            },
+            {
+              "id": "e-h-porte-txt",
+              "type": "texte",
+              "style": "normal",
+              "texte": "La porte du manoir est fermée, et l'alarme veille. Pour entrer, il faut composer le bon code sur le digicode.",
+              "apparition": "fondu",
+              "delai": 0.8,
+              "duree": 1.2,
+              "gras": true
+            },
+            {
+              "id": "e-h-porte-code",
+              "type": "touche",
+              "texte": "Approcher du digicode",
+              "fonction": {
+                "type": "suivant"
+              },
+              "couleur": "#e0b860",
+              "apparition": "fondu",
+              "delai": 1.6,
+              "duree": 1
+            },
+            {
+              "id": "e-h-porte-revoir",
+              "type": "touche",
+              "texte": "↺ Réécouter Victor",
+              "fonction": {
+                "type": "page",
+                "cible": "pg-h-conteur"
+              },
+              "couleur": "#e0b860",
+              "style": "contour"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "e-h-porte-titre": {
+                "z": 0,
+                "x": 5,
+                "y": 5,
+                "l": 90,
+                "h": 7,
+                "taille": 38,
+                "align": "center"
+              },
+              "e-h-porte-txt": {
+                "z": 1,
+                "x": 7,
+                "y": 13,
+                "l": 86,
+                "h": 12,
+                "taille": 17,
+                "align": "center"
+              },
+              "e-h-porte-code": {
+                "z": 2,
+                "x": 15,
+                "y": 77,
+                "l": 70,
+                "h": 7,
+                "taille": 19
+              },
+              "e-h-porte-revoir": {
+                "z": 3,
+                "x": 15,
+                "y": 86.5,
+                "l": 70,
+                "h": 6.5,
+                "taille": 17
+              }
+            },
+            "pc": {
+              "e-h-porte-titre": {
+                "z": 0,
+                "x": 8,
+                "y": 57,
+                "l": 64,
+                "h": 10,
+                "taille": 58,
+                "align": "center"
+              },
+              "e-h-porte-txt": {
+                "z": 1,
+                "x": 12,
+                "y": 68,
+                "l": 56,
+                "h": 8,
+                "taille": 22,
+                "align": "center"
+              },
+              "e-h-porte-code": {
+                "z": 2,
+                "x": 28,
+                "y": 84,
+                "l": 20,
+                "h": 8,
+                "taille": 19
+              },
+              "e-h-porte-revoir": {
+                "z": 3,
+                "x": 52,
+                "y": 84,
+                "l": 20,
+                "h": 8,
+                "taille": 19
+              }
+            }
+          },
+          "transition": {
+            "type": "flou",
+            "duree": 1.2
+          }
+        },
+        {
+          "id": "pg-h-alarme",
+          "nom": "Désarmer l'alarme",
+          "fonds": [
+            {
+              "id": "fd-h-alarme",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "id": "bloc-titre",
+              "type": "bloc",
+              "bloc": "titre"
+            },
+            {
+              "id": "bloc-photo",
+              "type": "bloc",
+              "bloc": "photo"
+            },
+            {
+              "id": "bloc-texte",
+              "type": "bloc",
+              "bloc": "texte"
+            },
+            {
+              "id": "bloc-reponse",
+              "type": "bloc",
+              "bloc": "reponse"
+            },
+            {
+              "id": "bloc-indices",
+              "type": "bloc",
+              "bloc": "indices"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "bloc-titre": {
+                "x": 4.5,
+                "y": 2,
+                "l": 92,
+                "h": 10.8,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-photo": {
+                "x": 4,
+                "y": 14.1,
+                "l": 92,
+                "h": 34,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-texte": {
+                "x": 4,
+                "y": 49.5,
+                "l": 92,
+                "h": 31.5,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-reponse": {
+                "x": 4,
+                "y": 82.5,
+                "l": 92,
+                "h": 16.6,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-indices": {
+                "x": 4,
+                "y": 100.5,
+                "l": 92,
+                "h": 7.8,
+                "z": 0,
+                "taille": 16
+              }
+            },
+            "pc": {
+              "bloc-titre": {
+                "x": 6.3,
+                "y": 3,
+                "l": 87.5,
+                "h": 13.3,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-photo": {
+                "x": 6.3,
+                "y": 18.3,
+                "l": 87.5,
+                "h": 50,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-texte": {
+                "x": 6.3,
+                "y": 70.3,
+                "l": 87.5,
+                "h": 14.5,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-reponse": {
+                "x": 6.3,
+                "y": 86.8,
+                "l": 87.5,
+                "h": 17.5,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-indices": {
+                "x": 6.3,
+                "y": 106.3,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 16
+              }
+            }
+          },
+          "transition": {
+            "type": "fondu",
+            "duree": 1.2
+          },
+          "type": "enigme",
+          "enigme": {
+            "modele": "simple",
+            "source": "q-alarme",
+            "titre": "Désarmer l'alarme",
+            "etiquettes": [
+              "Seul ou à plusieurs",
+              "Réflexion"
+            ],
+            "photo": "i-digicode",
+            "texte": "Victor oublie toujours son code. Alors il l'a caché dans un petit mot, glissé sous le paillasson :\n« Mon code, c'est l'heure où je remonte toutes mes horloges, chaque soir. À cette heure-là, la grande aiguille est sur le 9, et la petite entre le 9 et le 10. »\nCompose les quatre chiffres de cette heure (20 h 30 s'écrirait 2030).",
+            "indices": [
+              "Quand la grande aiguille est sur le 9, il est « moins le quart » : 45 minutes.",
+              "La petite aiguille est entre le 9 et le 10, et c'est le soir : il est 21 heures passées."
+            ],
+            "blocs": [
+              {
+                "id": "titre",
+                "cache": false,
+                "pc": "large"
+              },
+              {
+                "id": "photo",
+                "cache": false,
+                "pc": "large"
+              },
+              {
+                "id": "texte",
+                "cache": false,
+                "pc": "large"
+              },
+              {
+                "id": "reponse",
+                "cache": false,
+                "pc": "droite"
+              },
+              {
+                "id": "indices",
+                "cache": false,
+                "pc": "large"
+              }
+            ],
+            "reponse": {
+              "question": "Le code de l'alarme",
+              "acceptes": [
+                "2145",
+                "21h45"
+              ],
+              "gagneTitre": "L'alarme se tait.",
+              "gagneTexte": "21 h 45 : l'heure où Victor remonte ses horloges. Un déclic… la porte s'ouvre.",
+              "faux": "Un bip sec : ce n'est pas le bon code."
+            }
+          }
+        },
+        {
+          "id": "pg-h-hall",
+          "nom": "Le hall",
+          "fonds": [
+            {
+              "id": "fd-h-hall",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "i-hall-heure-bleue"
+            }
+          ],
+          "elements": [
+            {
+              "id": "e-h-hall-titre",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Le hall, 21 h 45",
+              "police": "elegante",
+              "couleur": "#f3e6c8",
+              "apparition": "fondu",
+              "duree": 1
+            },
+            {
+              "id": "e-h-hall-txt",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Victor vous attendait. « Il y a trois quarts d'heure, Nora a crié : le vase bleu de la bibliothèque était en morceaux. Quatre invités étaient là. Voici mon plan de la maison… et ce qu'ils m'ont dit. »",
+              "apparition": "lettres",
+              "delai": 0.8,
+              "duree": 4
+            },
+            {
+              "id": "e-h-hall-plan",
+              "type": "touche",
+              "texte": "Ouvrir le plan",
+              "fonction": {
+                "type": "suivant"
+              },
+              "couleur": "#e0b860",
+              "apparition": "fondu",
+              "delai": 5,
+              "duree": 1
+            },
+            {
+              "id": "e-h-hall-revoir",
+              "type": "touche",
+              "texte": "↺ Réécouter Victor",
+              "fonction": {
+                "type": "page",
+                "cible": "pg-h-conteur"
+              },
+              "couleur": "#e0b860",
+              "style": "contour"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "e-h-hall-titre": {
+                "z": 0,
+                "x": 5,
+                "y": 5,
+                "l": 90,
+                "h": 7,
+                "taille": 38,
+                "align": "center"
+              },
+              "e-h-hall-txt": {
+                "z": 1,
+                "x": 7,
+                "y": 13,
+                "l": 86,
+                "h": 20,
+                "taille": 17,
+                "align": "center"
+              },
+              "e-h-hall-plan": {
+                "z": 2,
+                "x": 15,
+                "y": 77,
+                "l": 70,
+                "h": 7,
+                "taille": 19
+              },
+              "e-h-hall-revoir": {
+                "z": 3,
+                "x": 15,
+                "y": 86.5,
+                "l": 70,
+                "h": 6.5,
+                "taille": 17
+              }
+            },
+            "pc": {
+              "e-h-hall-titre": {
+                "z": 0,
+                "x": 10,
+                "y": 5,
+                "l": 80,
+                "h": 10,
+                "taille": 58,
+                "align": "center"
+              },
+              "e-h-hall-txt": {
+                "z": 1,
+                "x": 20,
+                "y": 17,
+                "l": 60,
+                "h": 12,
+                "taille": 22,
+                "align": "center"
+              },
+              "e-h-hall-plan": {
+                "z": 2,
+                "x": 28,
+                "y": 84,
+                "l": 20,
+                "h": 8,
+                "taille": 19
+              },
+              "e-h-hall-revoir": {
+                "z": 3,
+                "x": 52,
+                "y": 84,
+                "l": 20,
+                "h": 8,
+                "taille": 19
+              }
+            }
+          },
+          "transition": {
+            "type": "noir",
+            "duree": 1.5
+          }
+        },
+        {
+          "id": "pg-h-plan",
+          "nom": "Qui a cassé le vase bleu ?",
+          "fonds": [
+            {
+              "id": "fd-h-plan",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "id": "bloc-titre",
+              "type": "bloc",
+              "bloc": "titre"
+            },
+            {
+              "id": "bloc-photo",
+              "type": "bloc",
+              "bloc": "photo"
+            },
+            {
+              "id": "bloc-texte",
+              "type": "bloc",
+              "bloc": "texte"
+            },
+            {
+              "id": "bloc-regles",
+              "type": "bloc",
+              "bloc": "regles"
+            },
+            {
+              "id": "bloc-heures",
+              "type": "bloc",
+              "bloc": "heures"
+            },
+            {
+              "id": "bloc-plan",
+              "type": "bloc",
+              "bloc": "plan"
+            },
+            {
+              "id": "bloc-temoignages",
+              "type": "bloc",
+              "bloc": "temoignages"
+            },
+            {
+              "id": "bloc-carnet",
+              "type": "bloc",
+              "bloc": "carnet"
+            },
+            {
+              "id": "bloc-reponse",
+              "type": "bloc",
+              "bloc": "reponse"
+            },
+            {
+              "id": "bloc-indices",
+              "type": "bloc",
+              "bloc": "indices"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "bloc-titre": {
+                "x": 4,
+                "y": 1.9,
+                "l": 92,
+                "h": 15,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-photo": {
+                "x": 4,
+                "y": 314.5,
+                "l": 92,
+                "h": 34,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-texte": {
+                "x": 4,
+                "y": 18.4,
+                "l": 92,
+                "h": 19.7,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-regles": {
+                "x": 4,
+                "y": 39.5,
+                "l": 92,
+                "h": 26.8,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-heures": {
+                "x": 4,
+                "y": 67.7,
+                "l": 92,
+                "h": 6.6,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-plan": {
+                "x": 4,
+                "y": 75.7,
+                "l": 92,
+                "h": 47.2,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-temoignages": {
+                "x": 4,
+                "y": 124.3,
+                "l": 92,
+                "h": 79.4,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-carnet": {
+                "x": 4,
+                "y": 205.1,
+                "l": 92,
+                "h": 41.8,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-reponse": {
+                "x": 4,
+                "y": 248.3,
+                "l": 92,
+                "h": 55.5,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-indices": {
+                "x": 4,
+                "y": 305.2,
+                "l": 92,
+                "h": 7.8,
+                "z": 0,
+                "taille": 16
+              }
+            },
+            "pc": {
+              "bloc-titre": {
+                "x": 6.3,
+                "y": 3,
+                "l": 87.5,
+                "h": 13.3,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-photo": {
+                "x": 6.3,
+                "y": 234.4,
+                "l": 87.5,
+                "h": 50,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-texte": {
+                "x": 6.3,
+                "y": 18.3,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-regles": {
+                "x": 51.1,
+                "y": 28.5,
+                "l": 42.7,
+                "h": 22,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-heures": {
+                "x": 6.3,
+                "y": 28.5,
+                "l": 42.7,
+                "h": 7,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-plan": {
+                "x": 6.3,
+                "y": 37.5,
+                "l": 42.7,
+                "h": 71.8,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-temoignages": {
+                "x": 51.1,
+                "y": 52.5,
+                "l": 42.7,
+                "h": 72.9,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-carnet": {
+                "x": 51.1,
+                "y": 127.4,
+                "l": 42.7,
+                "h": 44.1,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-reponse": {
+                "x": 51.1,
+                "y": 173.5,
+                "l": 42.7,
+                "h": 48.6,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-indices": {
+                "x": 6.3,
+                "y": 224.1,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 16
+              }
+            }
+          },
+          "transition": {
+            "type": "fondu",
+            "duree": 1.2
+          },
+          "type": "enigme",
+          "enigme": {
+            "modele": "plan",
+            "source": "q-plan",
+            "titre": "Qui a cassé le vase bleu ?",
+            "etiquettes": [
+              "Seul ou à plusieurs",
+              "Même écran",
+              "Déduction"
+            ],
+            "photo": "",
+            "texte": "À 21 h 00, le vase bleu de Victor a été retrouvé en morceaux dans la bibliothèque. Quatre invités étaient dans la maison. Lis leurs témoignages et déplace chacun sur le plan, heure par heure : qui l'a cassé, et quand ?",
+            "indices": [
+              "Commence par Oscar : son témoignage le place à toutes les heures.",
+              "La véranda n'a qu'une porte, et elle donne sur la bibliothèque. Pour y entrer, il faut la traverser.",
+              "Le vase était intact à 20 h 15 et brisé à 21 h 00. Qui était dans la bibliothèque entre les deux ?"
+            ],
+            "blocs": [
+              {
+                "id": "titre",
+                "cache": false,
+                "pc": "large"
+              },
+              {
+                "id": "photo",
+                "cache": false,
+                "pc": "large"
+              },
+              {
+                "id": "texte",
+                "cache": false,
+                "pc": "large"
+              },
+              {
+                "id": "regles",
+                "cache": false,
+                "pc": "droite"
+              },
+              {
+                "id": "heures",
+                "cache": false,
+                "pc": "gauche"
+              },
+              {
+                "id": "plan",
+                "cache": false,
+                "pc": "gauche"
+              },
+              {
+                "id": "temoignages",
+                "cache": false,
+                "pc": "droite"
+              },
+              {
+                "id": "carnet",
+                "cache": false,
+                "pc": "droite"
+              },
+              {
+                "id": "reponse",
+                "cache": false,
+                "pc": "droite"
+              },
+              {
+                "id": "indices",
+                "cache": false,
+                "pc": "large"
+              }
+            ],
+            "regles": {
+              "titre": "Les règles de la maison",
+              "texte": "En un quart d'heure, chacun franchit une porte au plus, ou reste sur place. Deux personnes se croisent quand elles sont dans la même pièce à la même heure. Les témoins disent vrai… mais pas toujours tout."
+            },
+            "heures": [
+              "20 h 00",
+              "20 h 15",
+              "20 h 30",
+              "20 h 45",
+              "21 h 00"
+            ],
+            "personnages": [
+              {
+                "id": "p",
+                "nom": "Oscar",
+                "couleur": "#2f6fb0",
+                "photo": "i-visage-oscar-le-goff",
+                "dit": "Nora est passée me dire bonjour dans la salle à manger à 20 h 00. J'y suis resté jusqu'à 20 h 15, puis, à 20 h 30 et 20 h 45, je préparais le dessert en cuisine. À 21 h 00, j'étais revenu dans la salle à manger.",
+                "voix": "jeune-homme",
+                "pion": "i-pion-oscar-le-goff"
+              },
+              {
+                "id": "h",
+                "nom": "Lise",
+                "couleur": "#c2412d",
+                "photo": "i-visage-lise-morel",
+                "dit": "Je venais d'arriver : à 20 h 00, j'accrochais mon manteau dans le couloir. Puis je suis allée admirer le fameux vase bleu de la bibliothèque : à 20 h 15, il était intact. En ressortant, à 20 h 30, j'ai croisé Gabriel dans le couloir. À 21 h 00, j'étais au salon quand Nora a crié.",
+                "voix": "jeune-femme",
+                "pion": "i-pion-lise-morel"
+              },
+              {
+                "id": "m",
+                "nom": "Nora",
+                "couleur": "#a8790a",
+                "photo": "i-visage-nora-diallo",
+                "dit": "À 20 h 15, j'étais seule dans la cuisine. À 20 h 30, je suis repassée par la salle à manger, puis je suis allée à la bibliothèque. Dans le couloir, je n'ai croisé personne. À 21 h 00, en entrant dans la bibliothèque, j'ai trouvé le vase en morceaux !",
+                "voix": "femme",
+                "pion": "i-pion-nora-diallo"
+              },
+              {
+                "id": "v",
+                "nom": "Gabriel",
+                "couleur": "#6b3fa0",
+                "photo": "i-visage-gabriel-roussel",
+                "dit": "J'ai relu les papiers de Victor dans le bureau jusqu'à 20 h 15. Ensuite, je suis allé lire au calme dans la véranda : à 21 h 00, j'y étais quand Nora a crié. Je n'ai rien vu, rien entendu.",
+                "voix": "homme",
+                "pion": "i-pion-gabriel-roussel"
+              }
+            ],
+            "solution": [
+              {
+                "p": "sam",
+                "h": "cou",
+                "m": "sam",
+                "v": "bur"
+              },
+              {
+                "p": "sam",
+                "h": "bib",
+                "m": "cui",
+                "v": "bur"
+              },
+              {
+                "p": "cui",
+                "h": "cou",
+                "m": "sam",
+                "v": "cou"
+              },
+              {
+                "p": "cui",
+                "h": "sal",
+                "m": "cou",
+                "v": "bib"
+              },
+              {
+                "p": "sam",
+                "h": "sal",
+                "m": "bib",
+                "v": "ver"
+              }
+            ],
+            "plan": {
+              "fond": "i-plan-manoir"
+            },
+            "objet": {
+              "intact": 1
+            },
+            "temoignages": {
+              "titre": "Les témoignages"
+            },
+            "carnet": {
+              "titre": "Ton carnet"
+            },
+            "reponse": {
+              "question": "Qui a cassé le vase, et à quelle heure ?",
+              "aide": "Quand tes trajets sont prêts, accuse.",
+              "gagneTitre": "Gabriel, à 20 h 45 !",
+              "gagneTexte": "Pour aller du couloir à la véranda, Gabriel a dû traverser la bibliothèque : la véranda n'a pas d'autre porte. À 20 h 45, il y était seul avec le vase… et il s'est bien gardé de le dire.",
+              "fauxHeure": "C'est bien lui… mais pas à cette heure-là.",
+              "fauxQui": "La bonne heure, mais pas la bonne personne.",
+              "faux": "Ce n'est pas ça… regarde qui est passé par la bibliothèque.",
+              "qui": "v",
+              "quand": 3
+            }
+          }
+        },
+        {
+          "id": "pg-h-fin",
+          "nom": "Le mot de la fin",
+          "fonds": [
+            {
+              "id": "fd-h-fin",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "i-piece-bibliotheque"
+            }
+          ],
+          "elements": [
+            {
+              "id": "e-h-fin-titre",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Affaire résolue",
+              "police": "elegante",
+              "couleur": "#f3e6c8",
+              "apparition": "lettres",
+              "duree": 1.2
+            },
+            {
+              "id": "e-h-fin-txt",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Gabriel finit par avouer : il cherchait, derrière les livres, le testament de Victor… et son coude a heurté le vase.\nVictor sourit : « Le vrai trésor de ce manoir, ce sont ses histoires. Revenez quand vous voulez. »",
+              "apparition": "fondu",
+              "delai": 1.5,
+              "duree": 1.5
+            },
+            {
+              "id": "e-h-fin-rejouer",
+              "type": "touche",
+              "texte": "Rejouer",
+              "fonction": {
+                "type": "accueil"
+              },
+              "couleur": "#e0b860",
+              "apparition": "fondu",
+              "delai": 3,
+              "duree": 1
+            },
+            {
+              "id": "e-h-fin-revoir",
+              "type": "touche",
+              "texte": "↺ Réécouter Victor",
+              "fonction": {
+                "type": "page",
+                "cible": "pg-h-conteur"
+              },
+              "couleur": "#e0b860",
+              "style": "contour"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "e-h-fin-titre": {
+                "z": 0,
+                "x": 5,
+                "y": 5,
+                "l": 90,
+                "h": 7,
+                "taille": 40,
+                "align": "center"
+              },
+              "e-h-fin-txt": {
+                "z": 1,
+                "x": 7,
+                "y": 14,
+                "l": 86,
+                "h": 24,
+                "taille": 17,
+                "align": "center"
+              },
+              "e-h-fin-rejouer": {
+                "z": 2,
+                "x": 15,
+                "y": 77,
+                "l": 70,
+                "h": 7,
+                "taille": 19
+              },
+              "e-h-fin-revoir": {
+                "z": 3,
+                "x": 15,
+                "y": 86.5,
+                "l": 70,
+                "h": 6.5,
+                "taille": 17
+              }
+            },
+            "pc": {
+              "e-h-fin-titre": {
+                "z": 0,
+                "x": 10,
+                "y": 5,
+                "l": 80,
+                "h": 10,
+                "taille": 62,
+                "align": "center"
+              },
+              "e-h-fin-txt": {
+                "z": 1,
+                "x": 20,
+                "y": 18,
+                "l": 60,
+                "h": 14,
+                "taille": 22,
+                "align": "center"
+              },
+              "e-h-fin-rejouer": {
+                "z": 2,
+                "x": 28,
+                "y": 84,
+                "l": 20,
+                "h": 8,
+                "taille": 19
+              },
+              "e-h-fin-revoir": {
+                "z": 3,
+                "x": 52,
+                "y": 84,
+                "l": 20,
+                "h": 8,
+                "taille": 19
+              }
+            }
+          }
+        }
+      ],
+      "cote": [],
+      "concept": "Le jeu n° 2, inventé par Claude avec la galerie, pour montrer ce que l'atelier sait faire : des pages, des touches pour aller de l'une à l'autre (et revenir en arrière), deux énigmes (le code de l'alarme, le plan et les trajets) et Victor, le conteur de la vidéo, qui parle avec le son.",
+      "joueurs": 1,
+      "prix": "gratuit"
+    }
+  ],
+  "images": [
+    {
+      "id": "manoir-crepuscule",
+      "nom": "Le manoir au crépuscule",
+      "type": "dessin",
+      "base": "manoir",
+      "reglages": {
+        "heure": "nuit",
+        "penombre": "va-et-vient",
+        "nuages": "beaucoup",
+        "brume": "legere",
+        "hiboux": "quelques",
+        "perche": true
+      },
+      "chapitre": "ch-manoir-enfantin"
+    },
+    {
+      "id": "imxc87vnd2ua",
+      "nom": "Le manoir (autre version)",
+      "type": "dessin",
+      "base": "manoir",
+      "reglages": {
+        "heure": "nuit",
+        "penombre": "va-et-vient",
+        "nuages": "beaucoup",
+        "brume": "legere",
+        "hiboux": "quelques",
+        "perche": true
+      },
+      "chapitre": "ch-manoir-enfantin"
+    },
+    {
+      "id": "i-grilles-crepuscule",
+      "nom": "Au crépuscule",
+      "type": "photo",
+      "fichier": "images/i-grilles-crepuscule.jpg",
+      "sha": "d0f40e7d31da48873524177d1cc1ea13e9255e85",
+      "chapitre": "ch-manoir-grilles",
+      "vignette": "images/i-grilles-crepuscule-v.jpg"
+    },
+    {
+      "id": "i-grilles-anime",
+      "nom": "Au crépuscule (animé)",
+      "type": "video",
+      "fichier": "images/i-grilles-anime.mp4",
+      "sha": "50d18eceecfac7b5402df70fecd1bed0f9b48b89",
+      "affiche": "images/i-grilles-anime.jpg",
+      "shaAffiche": "f0e2f0363a6c800dd697cb07e3ad107395e810a3",
+      "chapitre": "ch-manoir-grilles",
+      "vignette": "images/i-grilles-anime-v.jpg"
+    },
+    {
+      "id": "i-grilles-anime-long",
+      "nom": "Au crépuscule, version longue",
+      "type": "video",
+      "fichier": "images/i-grilles-anime-long.mp4",
+      "sha": "e99da52c617ad747297b0f80da2b12f923859faa",
+      "affiche": "images/i-grilles-anime-long.jpg",
+      "shaAffiche": "3d67ce1422bede8ee712b86a16fc974721c2ae07",
+      "chapitre": "ch-manoir-grilles",
+      "vignette": "images/i-grilles-anime-long-v.jpg"
+    },
+    {
+      "id": "i-grilles-ferme",
+      "nom": "Le portail fermé",
+      "type": "photo",
+      "fichier": "images/i-grilles-ferme.jpg",
+      "sha": "1c2bc86b69348139d10d62d40677b81550ab5e14",
+      "chapitre": "ch-manoir-grilles",
+      "vignette": "images/i-grilles-ferme-v.jpg"
+    },
+    {
+      "id": "i-grilles-ferme-anime",
+      "nom": "Le portail fermé (animé)",
+      "type": "video",
+      "fichier": "images/i-grilles-ferme-anime.mp4",
+      "sha": "b8e8b98427c5fee5641cc7a935e3395fe97acda6",
+      "affiche": "images/i-grilles-ferme-anime.jpg",
+      "shaAffiche": "ad74a1fbc65f459671c862aa900455bdd479cb6e",
+      "chapitre": "ch-manoir-grilles",
+      "vignette": "images/i-grilles-ferme-anime-v.jpg"
+    },
+    {
+      "id": "i-grilles-ouverture",
+      "nom": "Le portail s'ouvre",
+      "type": "video",
+      "fichier": "images/i-grilles-ouverture.mp4",
+      "sha": "114115293aa5d8593a13ebc098ddcac6bb7ba7c5",
+      "affiche": "images/i-grilles-ouverture.jpg",
+      "shaAffiche": "ad74a1fbc65f459671c862aa900455bdd479cb6e",
+      "chapitre": "ch-manoir-grilles",
+      "vignette": "images/i-grilles-ouverture-v.jpg"
+    },
+    {
+      "id": "i-grilles-ouverture-sans-chat",
+      "nom": "Le portail s'ouvre, sans le chat",
+      "type": "video",
+      "fichier": "images/i-grilles-ouverture-sans-chat.mp4",
+      "sha": "cc38664662f58cfba1bbb6c9c584bd0ca90efe08",
+      "affiche": "images/i-grilles-ouverture-sans-chat.jpg",
+      "shaAffiche": "ad74a1fbc65f459671c862aa900455bdd479cb6e",
+      "chapitre": "ch-manoir-grilles",
+      "vignette": "images/i-grilles-ouverture-sans-chat-v.jpg"
+    },
+    {
+      "id": "i-grilles-ouvert-anime",
+      "nom": "Le portail grand ouvert",
+      "type": "video",
+      "fichier": "images/i-grilles-ouvert-anime.mp4",
+      "sha": "f4770e129305f5a182bc20b2c8c3f9ab18b0a7b9",
+      "affiche": "images/i-grilles-ouvert-anime.jpg",
+      "shaAffiche": "fc0b1e169d2705856b92cdf1ba7e459e39502870",
+      "chapitre": "ch-manoir-grilles",
+      "vignette": "images/i-grilles-ouvert-anime-v.jpg"
+    },
+    {
+      "id": "i-jardin-fleuri",
+      "nom": "En plein jour, au jardin fleuri",
+      "type": "photo",
+      "fichier": "images/i-jardin-fleuri.jpg",
+      "sha": "48d8552b97c47ffac1b261316cb9fb7c1f75284b",
+      "chapitre": "ch-manoir-jardin",
+      "vignette": "images/i-jardin-fleuri-v.jpg"
+    },
+    {
+      "id": "i-entree-crepuscule",
+      "nom": "La porte et son digicode, au crépuscule",
+      "type": "photo",
+      "fichier": "images/i-entree-crepuscule.jpg",
+      "sha": "b653689862d0f35edddb6f8ad090b8268e753821",
+      "chapitre": "ch-manoir-entree",
+      "vignette": "images/i-entree-crepuscule-v.jpg"
+    },
+    {
+      "id": "i-digicode",
+      "nom": "Le digicode, en gros plan",
+      "type": "photo",
+      "fichier": "images/i-digicode.jpg",
+      "sha": "6dc8f84cd08248db5737c835abf3b6c83204fa92",
+      "chapitre": "ch-manoir-entree",
+      "vignette": "images/i-digicode-v.jpg"
+    },
+    {
+      "id": "i-hall-heure-bleue",
+      "nom": "Le hall à l'heure bleue",
+      "type": "photo",
+      "fichier": "images/i-hall-heure-bleue.jpg",
+      "sha": "a0271e4cec4b4b590678cab5c8a622c9dfd1f4e1",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-hall-heure-bleue-v.jpg"
+    },
+    {
+      "id": "i-plan-manoir",
+      "nom": "Le plan du manoir, vu de dessus",
+      "type": "photo",
+      "fichier": "images/i-plan-manoir.jpg",
+      "sha": "d6a3e9a6b910d5baa5173544e63bca8fa70a4118",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-plan-manoir-v.jpg"
+    },
+    {
+      "id": "i-trombinoscope",
+      "nom": "Le trombinoscope : les 10 personnages",
+      "type": "photo",
+      "fichier": "images/i-trombinoscope.jpg",
+      "sha": "bca0931b8439469e37473709ebad6f427d0f5511",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-trombinoscope-v.jpg"
+    },
+    {
+      "id": "i-p-jeanne-vignal",
+      "nom": "Jeanne Vignal, 76 ans, ancienne propriétaire",
+      "type": "photo",
+      "fichier": "images/i-p-jeanne-vignal.jpg",
+      "sha": "988ba2ed27737abf4efe0be613695e47a56d7a35",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-p-jeanne-vignal-v.jpg"
+    },
+    {
+      "id": "i-p-malik-benali",
+      "nom": "Malik Benali, 29 ans, photographe",
+      "type": "photo",
+      "fichier": "images/i-p-malik-benali.jpg",
+      "sha": "e9708fe96e9aa6e1d450c6e87ca95f3354580775",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-p-malik-benali-v.jpg"
+    },
+    {
+      "id": "i-p-nora-diallo",
+      "nom": "Nora Diallo, 34 ans, restauratrice de tableaux",
+      "type": "photo",
+      "fichier": "images/i-p-nora-diallo.jpg",
+      "sha": "4ac0fcb1b0a741b13ef6277657107f41fbdfad77",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-p-nora-diallo-v.jpg"
+    },
+    {
+      "id": "i-p-paul-kermeur",
+      "nom": "Paul Kermeur, 67 ans, jardinier",
+      "type": "photo",
+      "fichier": "images/i-p-paul-kermeur.jpg",
+      "sha": "52c9f6da92617f26f8a045b0c42371e4f2a3f1eb",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-p-paul-kermeur-v.jpg"
+    },
+    {
+      "id": "i-p-lise-morel",
+      "nom": "Lise Morel, 22 ans, étudiante en histoire de l'art",
+      "type": "photo",
+      "fichier": "images/i-p-lise-morel.jpg",
+      "sha": "d2ccb2a6620d962eabf69d11ad878a8dde8a40be",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-p-lise-morel-v.jpg"
+    },
+    {
+      "id": "i-p-gabriel-roussel",
+      "nom": "Gabriel Roussel, 48 ans, notaire",
+      "type": "photo",
+      "fichier": "images/i-p-gabriel-roussel.jpg",
+      "sha": "53b50881d728a4da489dc533b043b406a09628a4",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-p-gabriel-roussel-v.jpg"
+    },
+    {
+      "id": "i-p-claire-sorel",
+      "nom": "Claire Sorel, 55 ans, médecin",
+      "type": "photo",
+      "fichier": "images/i-p-claire-sorel.jpg",
+      "sha": "7e659f487d9ec8bbd153c1834676b61832143d30",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-p-claire-sorel-v.jpg"
+    },
+    {
+      "id": "i-p-oscar-le-goff",
+      "nom": "Oscar Le Goff, 21 ans, apprenti cuisinier",
+      "type": "photo",
+      "fichier": "images/i-p-oscar-le-goff.jpg",
+      "sha": "14922e0e9e3bfcafb1262ed6958f6a7e9632570b",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-p-oscar-le-goff-v.jpg"
+    },
+    {
+      "id": "i-p-ines-vidal",
+      "nom": "Inès Vidal, 44 ans, régisseuse du domaine",
+      "type": "photo",
+      "fichier": "images/i-p-ines-vidal.jpg",
+      "sha": "4e07ca625f719b72eab6e85767f8f47883f8688b",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-p-ines-vidal-v.jpg"
+    },
+    {
+      "id": "i-p-victor-delmas",
+      "nom": "Victor Delmas, 83 ans, horloger retraité",
+      "type": "photo",
+      "fichier": "images/i-p-victor-delmas.jpg",
+      "sha": "a9c8087841b4991dccb409c87abd33a56a1f33a0",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-p-victor-delmas-v.jpg"
+    },
+    {
+      "id": "i-apercu-pieces",
+      "nom": "Les pièces du manoir, en un coup d'œil",
+      "type": "photo",
+      "fichier": "images/i-apercu-pieces.jpg",
+      "sha": "646b2f1ae49e03bbc3046d1ca4f61b6e726fcab9",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-apercu-pieces-v.jpg"
+    },
+    {
+      "id": "i-piece-cuisine",
+      "nom": "La cuisine à l'heure bleue",
+      "type": "photo",
+      "fichier": "images/i-piece-cuisine.jpg",
+      "sha": "59dc92f1a5a0da8307fbb0a7f049b0aa395e7171",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-piece-cuisine-v.jpg"
+    },
+    {
+      "id": "i-piece-salle-a-manger",
+      "nom": "La salle à manger au crépuscule",
+      "type": "photo",
+      "fichier": "images/i-piece-salle-a-manger.jpg",
+      "sha": "1a9cd816b70826facf69a63b25734943be76db27",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-piece-salle-a-manger-v.jpg"
+    },
+    {
+      "id": "i-piece-bibliotheque",
+      "nom": "La bibliothèque au crépuscule",
+      "type": "photo",
+      "fichier": "images/i-piece-bibliotheque.jpg",
+      "sha": "e88b79c83a365f99f474d109c3898a22f0956bc6",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-piece-bibliotheque-v.jpg"
+    },
+    {
+      "id": "i-piece-couloir",
+      "nom": "Le couloir vers la bibliothèque",
+      "type": "photo",
+      "fichier": "images/i-piece-couloir.jpg",
+      "sha": "a7646fcf33796133ecf8279b3cf7601cb2d4e83d",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-piece-couloir-v.jpg"
+    },
+    {
+      "id": "i-piece-salon",
+      "nom": "Le salon à l'heure bleue",
+      "type": "photo",
+      "fichier": "images/i-piece-salon.jpg",
+      "sha": "fd824671b885c9ecf9550ae610bbe60974a9b0f3",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-piece-salon-v.jpg"
+    },
+    {
+      "id": "i-piece-bureau",
+      "nom": "Le bureau (cabinet d'enquête) au crépuscule",
+      "type": "photo",
+      "fichier": "images/i-piece-bureau.jpg",
+      "sha": "b8a101207e0b8a8255fb744c8719871a12325845",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-piece-bureau-v.jpg"
+    },
+    {
+      "id": "i-piece-veranda",
+      "nom": "La véranda à l'heure bleue",
+      "type": "photo",
+      "fichier": "images/i-piece-veranda.jpg",
+      "sha": "546531364150ccbe1626a8cff576452af81a4a47",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-piece-veranda-v.jpg"
+    },
+    {
+      "id": "i-figurines",
+      "nom": "Les dix figurines (les pions)",
+      "type": "photo",
+      "fichier": "images/i-figurines.png",
+      "sha": "1016f4b6d26e23cb9c8f5085cf0689351c7a0db1",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-figurines-v.jpg"
+    },
+    {
+      "id": "i-conteur-flow",
+      "nom": "Le conteur au coin du feu (essai Google Flow, avec le son)",
+      "type": "video",
+      "fichier": "images/i-conteur-flow.mp4",
+      "sha": "6520337fc4440e34746cfda12ec6c8f53aa4cee8",
+      "affiche": "images/i-conteur-flow.jpg",
+      "shaAffiche": "0c41e7533e27ef3f32b1ca10d8fa99877c2d6f30",
+      "chapitre": "ch-personnages",
+      "vignette": "images/i-conteur-flow-v.jpg"
+    },
+    {
+      "id": "i-pion-jeanne-vignal",
+      "nom": "Figurine : Jeanne Vignal",
+      "type": "photo",
+      "fichier": "images/i-pion-jeanne-vignal.png",
+      "sha": "78dc6d58ced3a0f8a5638954361875af60df3472",
+      "chapitre": "ch-figurines",
+      "vignette": "images/i-pion-jeanne-vignal-v.jpg"
+    },
+    {
+      "id": "i-pion-malik-benali",
+      "nom": "Figurine : Malik Benali",
+      "type": "photo",
+      "fichier": "images/i-pion-malik-benali.png",
+      "sha": "2ea8345b8b4ed0ac4719604fe6ed4b96e0532841",
+      "chapitre": "ch-figurines",
+      "vignette": "images/i-pion-malik-benali-v.jpg"
+    },
+    {
+      "id": "i-pion-nora-diallo",
+      "nom": "Figurine : Nora Diallo",
+      "type": "photo",
+      "fichier": "images/i-pion-nora-diallo.png",
+      "sha": "8e26bc52d9e413706ead06c7ce2a772f2039ef50",
+      "chapitre": "ch-figurines",
+      "vignette": "images/i-pion-nora-diallo-v.jpg"
+    },
+    {
+      "id": "i-pion-paul-kermeur",
+      "nom": "Figurine : Paul Kermeur",
+      "type": "photo",
+      "fichier": "images/i-pion-paul-kermeur.png",
+      "sha": "c3540afb93d5f496622d2600361e7a9820e47da9",
+      "chapitre": "ch-figurines",
+      "vignette": "images/i-pion-paul-kermeur-v.jpg"
+    },
+    {
+      "id": "i-pion-lise-morel",
+      "nom": "Figurine : Lise Morel",
+      "type": "photo",
+      "fichier": "images/i-pion-lise-morel.png",
+      "sha": "2732417d4a2bb16dfff17acb5443bd8fd5d125af",
+      "chapitre": "ch-figurines",
+      "vignette": "images/i-pion-lise-morel-v.jpg"
+    },
+    {
+      "id": "i-pion-gabriel-roussel",
+      "nom": "Figurine : Gabriel Roussel",
+      "type": "photo",
+      "fichier": "images/i-pion-gabriel-roussel.png",
+      "sha": "b21842bac6f56883cf1804e21ad3e47efd4b4c9e",
+      "chapitre": "ch-figurines",
+      "vignette": "images/i-pion-gabriel-roussel-v.jpg"
+    },
+    {
+      "id": "i-pion-claire-sorel",
+      "nom": "Figurine : Claire Sorel",
+      "type": "photo",
+      "fichier": "images/i-pion-claire-sorel.png",
+      "sha": "d32b445f549e2e304737db96c90ad04fe1672025",
+      "chapitre": "ch-figurines",
+      "vignette": "images/i-pion-claire-sorel-v.jpg"
+    },
+    {
+      "id": "i-pion-oscar-le-goff",
+      "nom": "Figurine : Oscar Le Goff",
+      "type": "photo",
+      "fichier": "images/i-pion-oscar-le-goff.png",
+      "sha": "501a6a9d83abd81d590be36a662775bee9899f5c",
+      "chapitre": "ch-figurines",
+      "vignette": "images/i-pion-oscar-le-goff-v.jpg"
+    },
+    {
+      "id": "i-pion-ines-vidal",
+      "nom": "Figurine : Inès Vidal",
+      "type": "photo",
+      "fichier": "images/i-pion-ines-vidal.png",
+      "sha": "bb39bfd8bbec165aeda79c8adc195669619bef5a",
+      "chapitre": "ch-figurines",
+      "vignette": "images/i-pion-ines-vidal-v.jpg"
+    },
+    {
+      "id": "i-pion-victor-delmas",
+      "nom": "Figurine : Victor Delmas",
+      "type": "photo",
+      "fichier": "images/i-pion-victor-delmas.png",
+      "sha": "ffb22f8194d22dd174063decd2057bbd7cf35bc7",
+      "chapitre": "ch-figurines",
+      "vignette": "images/i-pion-victor-delmas-v.jpg"
+    },
+    {
+      "id": "i-visage-jeanne-vignal",
+      "nom": "Visage : Jeanne Vignal",
+      "type": "photo",
+      "fichier": "images/i-visage-jeanne-vignal.jpg",
+      "sha": "5266c137e53bad4d91c96106f4eb6e9c60836a9e",
+      "chapitre": "ch-visages",
+      "vignette": "images/i-visage-jeanne-vignal-v.jpg"
+    },
+    {
+      "id": "i-visage-malik-benali",
+      "nom": "Visage : Malik Benali",
+      "type": "photo",
+      "fichier": "images/i-visage-malik-benali.jpg",
+      "sha": "ca32197c419bb0fc3a3fff361d1eddfe014c7b92",
+      "chapitre": "ch-visages",
+      "vignette": "images/i-visage-malik-benali-v.jpg"
+    },
+    {
+      "id": "i-visage-nora-diallo",
+      "nom": "Visage : Nora Diallo",
+      "type": "photo",
+      "fichier": "images/i-visage-nora-diallo.jpg",
+      "sha": "6812a8500b3c94caadd98336e0cd8defa891695a",
+      "chapitre": "ch-visages",
+      "vignette": "images/i-visage-nora-diallo-v.jpg"
+    },
+    {
+      "id": "i-visage-paul-kermeur",
+      "nom": "Visage : Paul Kermeur",
+      "type": "photo",
+      "fichier": "images/i-visage-paul-kermeur.jpg",
+      "sha": "9425b6e3400b630e4e2dbe0faa24abcbec6ae6b4",
+      "chapitre": "ch-visages",
+      "vignette": "images/i-visage-paul-kermeur-v.jpg"
+    },
+    {
+      "id": "i-visage-lise-morel",
+      "nom": "Visage : Lise Morel",
+      "type": "photo",
+      "fichier": "images/i-visage-lise-morel.jpg",
+      "sha": "6aa0d708ac1702477782d915cea35b7773dfee25",
+      "chapitre": "ch-visages",
+      "vignette": "images/i-visage-lise-morel-v.jpg"
+    },
+    {
+      "id": "i-visage-gabriel-roussel",
+      "nom": "Visage : Gabriel Roussel",
+      "type": "photo",
+      "fichier": "images/i-visage-gabriel-roussel.jpg",
+      "sha": "a2a3e0ff0c3efa3ed94f60937a69984dbf0a2362",
+      "chapitre": "ch-visages",
+      "vignette": "images/i-visage-gabriel-roussel-v.jpg"
+    },
+    {
+      "id": "i-visage-claire-sorel",
+      "nom": "Visage : Claire Sorel",
+      "type": "photo",
+      "fichier": "images/i-visage-claire-sorel.jpg",
+      "sha": "2df9d78d5ba1807b7a41f87d43c938131de8be24",
+      "chapitre": "ch-visages",
+      "vignette": "images/i-visage-claire-sorel-v.jpg"
+    },
+    {
+      "id": "i-visage-oscar-le-goff",
+      "nom": "Visage : Oscar Le Goff",
+      "type": "photo",
+      "fichier": "images/i-visage-oscar-le-goff.jpg",
+      "sha": "25b159c8a91dc42c5d95e2d144021e1f012614df",
+      "chapitre": "ch-visages",
+      "vignette": "images/i-visage-oscar-le-goff-v.jpg"
+    },
+    {
+      "id": "i-visage-ines-vidal",
+      "nom": "Visage : Inès Vidal",
+      "type": "photo",
+      "fichier": "images/i-visage-ines-vidal.jpg",
+      "sha": "310296de7b13821d40955cab49994e7083d9e36d",
+      "chapitre": "ch-visages",
+      "vignette": "images/i-visage-ines-vidal-v.jpg"
+    },
+    {
+      "id": "i-visage-victor-delmas",
+      "nom": "Visage : Victor Delmas",
+      "type": "photo",
+      "fichier": "images/i-visage-victor-delmas.jpg",
+      "sha": "4312ad535eee643e308c6f4ff90d273af93ca28c",
+      "chapitre": "ch-visages",
+      "vignette": "images/i-visage-victor-delmas-v.jpg"
+    }
+  ],
+  "personnages": [
+    {
+      "id": "pmxbvmhiy2ku",
+      "nom": "Nouveau personnage",
+      "affiche": "",
+      "role": "",
+      "voix": "siwis",
+      "couleur": "#7cc4b0"
+    }
+  ],
+  "enigmes": [
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-planning",
+      "nom": "Rechercher le responsable grâce au planning",
+      "principe": ""
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-cle",
+      "nom": "Reconstituer une clé pour ouvrir une porte",
+      "principe": ""
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-mots",
+      "nom": "Rechercher une liste de mots",
+      "principe": "Une personne mime ; une deuxième personne dit ce que la première mime ; la troisième personne doit deviner."
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-intrus",
+      "nom": "Rechercher l'intrus",
+      "principe": "Dans le genre du jeu « Qui est-ce ? »."
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-pris",
+      "nom": "Ne pas se faire prendre",
+      "principe": "Une plateforme de jeu : les joueurs déplacent leur personnage sans se faire prendre, soit par le méchant, soit par un patron qui surveille."
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-puzzle",
+      "nom": "Puzzle",
+      "principe": ""
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-pendu",
+      "nom": "Le pendu",
+      "principe": ""
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-coffre",
+      "nom": "Composer un code dans un coffre-fort caché dans un mur",
+      "principe": ""
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-indice",
+      "nom": "Retrouver un indice",
+      "principe": "Un maître de cérémonie cache un indice dans sa propre maison et le prend en photo. Une IA crée des mots autour de cette photo pour faire comprendre l'indice, mais sans dire les mots principaux."
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-sol",
+      "nom": "Les zones au sol",
+      "principe": "Au sol, des zones où il ne faut pas marcher et des zones où il faut marcher. Le téléphone ou la tablette du joueur principal (celui qui fait le jeu) lui permet de regarder ses pieds ; le téléphone d'un autre joueur regarde s'il respecte le jeu ; et le jeu surveille les pieds du joueur pour voir s'il gagne ou perd."
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-ordre",
+      "nom": "Remettre les images dans l'ordre",
+      "principe": "Plusieurs images qui racontent une histoire, comme une BD : le joueur doit les remettre dans le bon ordre pour résoudre l'énigme."
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-temoignages",
+      "nom": "Remettre les témoignages dans l'ordre",
+      "principe": "Les témoignages des gens qui étaient là, en petites séquences vidéo ou audio : le joueur les remet dans l'ordre pour comprendre ce qui s'est passé. On mène l'enquête avec ces chronologies."
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-empreinte",
+      "nom": "Reconnaître une empreinte",
+      "principe": "Reconnaître la forme laissée par un objet : une empreinte de pied dans la terre, la marque d'un objet qui s'est cassé, ou une voiture qui a peut-être percuté quelque chose et qu'on reconnaît à sa couleur."
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-ment",
+      "nom": "Savoir qui ment",
+      "principe": "Plusieurs témoignages : le joueur les confronte aux indices. L’un d’eux ne tient pas, les indices montrent que ce qu’il dit est faux : ce témoin ment, on comprend qu’il est responsable, et l’enquête se dirige vers lui."
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-plan",
+      "nom": "Le plan et les trajets",
+      "principe": "Un plan du lieu vu de dessus, comme un plateau de Cluedo : à partir des témoignages des personnes présentes, on y déplace chaque personnage le long de son trajet, en marquant les moments où ils se sont croisés. On retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé."
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
+      "id": "q-alarme",
+      "nom": "Désarmer l'alarme pour entrer dans la maison",
+      "principe": "Composer un code pour désarmer l'alarme : c'est ce qui permet d'entrer dans la maison."
+    }
+  ],
+  "graines": [
+    "i-infiltration",
+    "i-metiers",
+    "q-planning",
+    "q-cle",
+    "q-mots",
+    "q-intrus",
+    "q-pris",
+    "q-puzzle",
+    "q-pendu",
+    "q-coffre",
+    "q-indice",
+    "q-sol",
+    "q-ordre",
+    "q-temoignages",
+    "q-empreinte",
+    "q-ment",
+    "q-plan",
+    "q-alarme",
+    "ch-manoirs",
+    "ch-manoir-enfantin",
+    "ch-manoir-realiste",
+    "ch-manoir-grilles",
+    "i-grilles-crepuscule",
+    "i-grilles-anime",
+    "g-ranger-dessins",
+    "ch-manoir-jardin",
+    "ch-manoir-entree",
+    "ch-manoir-interieur",
+    "ch-personnages",
+    "i-grilles-anime-long",
+    "i-grilles-ferme",
+    "i-grilles-ferme-anime",
+    "i-grilles-ouverture",
+    "i-grilles-ouverture-sans-chat",
+    "i-grilles-ouvert-anime",
+    "i-jardin-fleuri",
+    "i-entree-crepuscule",
+    "i-digicode",
+    "i-hall-heure-bleue",
+    "i-plan-manoir",
+    "i-trombinoscope",
+    "i-p-jeanne-vignal",
+    "i-p-malik-benali",
+    "i-p-nora-diallo",
+    "i-p-paul-kermeur",
+    "i-p-lise-morel",
+    "i-p-gabriel-roussel",
+    "i-p-claire-sorel",
+    "i-p-oscar-le-goff",
+    "i-p-ines-vidal",
+    "i-p-victor-delmas",
+    "i-apercu-pieces",
+    "i-piece-cuisine",
+    "i-piece-salle-a-manger",
+    "i-piece-bibliotheque",
+    "i-piece-couloir",
+    "i-piece-salon",
+    "i-piece-bureau",
+    "i-piece-veranda",
+    "i-figurines",
+    "i-conteur-flow",
+    "j-nuit-horloger",
+    "ch-figurines",
+    "ch-visages",
+    "i-pion-jeanne-vignal",
+    "i-pion-malik-benali",
+    "i-pion-nora-diallo",
+    "i-pion-paul-kermeur",
+    "i-pion-lise-morel",
+    "i-pion-gabriel-roussel",
+    "i-pion-claire-sorel",
+    "i-pion-oscar-le-goff",
+    "i-pion-ines-vidal",
+    "i-pion-victor-delmas",
+    "i-visage-jeanne-vignal",
+    "i-visage-malik-benali",
+    "i-visage-nora-diallo",
+    "i-visage-paul-kermeur",
+    "i-visage-lise-morel",
+    "i-visage-gabriel-roussel",
+    "i-visage-claire-sorel",
+    "i-visage-oscar-le-goff",
+    "i-visage-ines-vidal",
+    "i-visage-victor-delmas",
+    "g-jeu2-invites"
+  ],
+  "tableaux": [],
+  "voix": {
+    "retenues": []
+  },
+  "idees": "",
+  "ideesJeux": [
+    {
+      "id": "i-infiltration",
+      "nom": "Les experts : l'origine d'une infiltration",
+      "texte": "Un jeu pour les experts : déterminer l'origine d'une infiltration."
+    },
+    {
+      "id": "i-metiers",
+      "nom": "Des jeux selon les métiers",
+      "texte": "Des jeux en fonction des différents métiers."
+    }
+  ],
+  "corbeille": [],
+  "chapitres": [
+    {
+      "id": "ch-manoirs",
+      "nom": "Les manoirs",
+      "parent": ""
+    },
+    {
+      "id": "ch-manoir-enfantin",
+      "nom": "Manoir enfantin",
+      "parent": "ch-manoirs"
+    },
+    {
+      "id": "ch-manoir-realiste",
+      "nom": "Manoir réaliste",
+      "parent": "ch-manoirs"
+    },
+    {
+      "id": "ch-manoir-grilles",
+      "nom": "Le manoir aux grilles",
+      "parent": "ch-manoir-realiste"
+    },
+    {
+      "id": "ch-manoir-jardin",
+      "nom": "Le manoir au jardin fleuri",
+      "parent": "ch-manoir-realiste"
+    },
+    {
+      "id": "ch-manoir-entree",
+      "nom": "L'entrée du manoir",
+      "parent": "ch-manoir-realiste"
+    },
+    {
+      "id": "ch-manoir-interieur",
+      "nom": "L'intérieur du manoir",
+      "parent": "ch-manoir-realiste"
+    },
+    {
+      "id": "ch-personnages",
+      "nom": "Les personnages",
+      "parent": ""
+    },
+    {
+      "id": "ch-figurines",
+      "nom": "Les figurines (les pions)",
+      "parent": "ch-personnages"
+    },
+    {
+      "id": "ch-visages",
+      "nom": "Les visages",
+      "parent": "ch-personnages"
+    }
+  ]
+}
