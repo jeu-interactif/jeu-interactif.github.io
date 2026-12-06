@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V26 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V27 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -60,8 +60,10 @@ const ENIGMES_DEPART = [   // V20, Luc (06/12/2026) : les énigmes de départ de
   {id: 'q-temoignages', nom: 'Remettre les témoignages dans l\'ordre', principe: 'Les témoignages des gens qui étaient là, en petites séquences vidéo ou audio : le joueur les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.'},
   {id: 'q-empreinte', nom: 'Reconnaître une empreinte', principe: 'Reconnaître la forme laissée par un objet : une empreinte de pied dans la terre, la marque d\'un objet qui s\'est cassé, ou une voiture qui a peut-être percuté quelque chose et qu\'on reconnaît à sa couleur.'},
   {id: 'q-ment', nom: 'Savoir qui ment', principe: 'Plusieurs témoignages : le joueur les confronte aux indices. L’un d’eux ne tient pas, les indices montrent que ce qu’il dit est faux : ce témoin ment, on comprend qu’il est responsable, et l’enquête se dirige vers lui.'},
-  {id: 'q-plan', nom: 'Le plan et les trajets', principe: 'À partir des témoignages des personnes présentes, on dessine le plan du lieu et le trajet de chacun, avec les moments où ils se sont croisés : on retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.'}
+  {id: 'q-plan', nom: 'Le plan et les trajets', principe: 'Un plan du lieu vu de dessus, comme un plateau de Cluedo : à partir des témoignages des personnes présentes, on y déplace chaque personnage le long de son trajet, en marquant les moments où ils se sont croisés. On retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.'}
 ];
+// une énigme de départ que Luc a précisée ensuite : [id, son ancien texte] ; mise à jour seulement s'il n'a pas changé ce texte lui-même
+const RETOUCHES = [['q-plan', 'À partir des témoignages des personnes présentes, on dessine le plan du lieu et le trajet de chacun, avec les moments où ils se sont croisés : on retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.']];
 function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ensuite elles sont à Luc : changées ou supprimées, elles ne reviennent pas
   if(!Array.isArray(o.graines)) o.graines = [];
   if(!Array.isArray(o.ideesJeux)) o.ideesJeux = [];
@@ -74,6 +76,10 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
     if(o.graines.includes(q.id)) return;
     o.graines.push(q.id);
     if(!o.enigmes.some(x => x.id === q.id)) o.enigmes.push(Object.assign({question: '', reponse: '', indice: ''}, q));
+  });
+  RETOUCHES.forEach(([id, avant]) => {   // V27 : le principe précisé par Luc remplace l'ancien, s'il est resté tel quel
+    const q = o.enigmes.find(x => x.id === id), d = ENIGMES_DEPART.find(x => x.id === id);
+    if(q && d && q.principe === avant) q.principe = d.principe;
   });
   return o;
 }
