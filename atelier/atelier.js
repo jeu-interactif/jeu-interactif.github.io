@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V32 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V33 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -853,9 +853,9 @@ const sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
 let chrOuvert = '';   // la ligne ouverte dans la Chronologie (l'id du fond ou de l'élément)
 const FAMILLES = {fond: ['Fond'], image: ['Images', 'une image', 'Image'], titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], touche: ['Touches', 'une touche', 'Touche'], chrono: ['Chronologie de la page'], transition: ['Transition entre les pages'], enigme: ['L\'énigme'], param: ['Paramétrage']};
 let famille = 'fond', ficheOuverte = false, cleCalques = '';
-function sousTitre(p, e){
+function sousTitre(p, e, sansFonction){   // V33 : le haut du dossier d'une touche ne redit pas sa fonction (elle est juste dessous)
   const m = mise(p, format, e.id), t = [];
-  if(e.type === 'touche'){ const o = optionsFonction(jeuCourant()).find(x => x[0] === valeurFonction(e)); if(o) t.push(o[1]); }
+  if(e.type === 'touche' && !sansFonction){ const o = optionsFonction(jeuCourant()).find(x => x[0] === valeurFonction(e)); if(o) t.push(o[1]); }
   const a = ARRIVEES.concat(ARRIVEES_TEXTE).find(x => x[0] === e.apparition), d = +e.delai || 0;   // réglés dans la Chronologie (V21)
   if(a && a[0] !== 'direct') t.push(a[1].toLowerCase()); if(d) t.push('à ' + sec(d));
   if(m.cache) t.push('pas sur la version ' + NOM_FORMAT[format]);
@@ -926,7 +926,9 @@ function rendreCalques(){
       + `<button type="button" class="dos ajout" id="ajoutFam" aria-label="Ajouter ${un}">${els.length ? '＋' : '＋ Ajouter'}</button>`;
     const dossier = x ? `<div class="dossier" data-ligne="${esc(x.id)}" role="tabpanel">
         <div class="dos-tete">${famille === 'image' ? '<i class="vign" aria-hidden="true"></i>' : ''}<span>${famille === 'image' && !x.cote
-          ? '<b class="nom" id="imNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Le nom de l\'image"></b>' : '<b class="nom"></b>'}<small></small></span>${x.cote
+          ? '<b class="nom" id="imNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Le nom de l\'image"></b>'
+          : famille === 'touche' && !x.cote ? '<b class="nom" id="toNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Ce qui est écrit sur la touche"></b>'   // V33 : son nom s'écrit ici (plus de case « Son nom »)
+          : '<b class="nom"></b>'}<small></small></span>${x.cote
           ? `<button type="button" class="oeil" data-remettre="${esc(x.id)}">↩ Remettre</button>`
           : famille === 'image' ? '<button type="button" class="oeil choisir" id="imChoisir" aria-expanded="false" aria-controls="imChoix">Choisir</button>'
           : famille === 'touche' ? ''   // V25 : « Montré » faisait doublon avec « Sur le téléphone / Sur l'ordinateur », dans son dossier
@@ -944,10 +946,11 @@ function rendreCalques(){
     box.querySelectorAll('[data-oeil]').forEach(b => { b.onclick = () => { const m = mise(p, format, b.dataset.oeil); m.cache = !m.cache; changer(true); rendreCalques(); rendreFiche(); }; });
     box.querySelectorAll('[data-remettre]').forEach(b => { b.onclick = () => { const y = trouver(p.elements, b.dataset.remettre); if(y) elDeCote(p, y, false); }; });
     if(x && famille === 'image' && !x.cote) brancherImage(p, x);
+    if(x && famille === 'touche' && !x.cote) brancherTouche(p, x);
     if(x && !x.cote) rendreFiche();
   }
   const d = box.querySelector('.dossier'), e = d && trouver(p.elements, d.dataset.ligne); if(!e) return;
-  const m = mise(p, format, e.id), s = e.cote ? 'Mis de côté' : sousTitre(p, e), sm = d.querySelector('.dos-tete small'), nm = d.querySelector('.dos-tete .nom'), o = d.querySelector('[data-oeil]');
+  const m = mise(p, format, e.id), s = e.cote ? 'Mis de côté' : sousTitre(p, e, true), sm = d.querySelector('.dos-tete small'), nm = d.querySelector('.dos-tete .nom'), o = d.querySelector('[data-oeil]');
   d.classList.toggle('cache', !e.cote && !!m.cache);
   if(nm && document.activeElement !== nm) nm.textContent = libelle(e);   // pas pendant qu'on l'écrit
   if(sm){ sm.textContent = s; sm.hidden = !s; }
@@ -986,6 +989,14 @@ function brancherImage(p, e){
     if(v && !(im && v === im.nom)) e.nom = v; else delete e.nom;
     changer(false);
   };
+  n.onblur = () => { n.textContent = libelle(e); n.scrollLeft = 0; };
+  n.onpaste = ev => { ev.preventDefault(); const t = ((ev.clipboardData || window.clipboardData).getData('text') || '').replace(/\s+/g, ' '); document.execCommand('insertText', false, t); };
+}
+function brancherTouche(p, e){   // V33 (Luc : « touche 1, la première ligne, ça devrait être son nom, que je peux marquer directement ») : ce qui est écrit sur la touche
+  const n = $('toNom');
+  n.onfocus = () => { const m2 = M(); if(m2 && m2.ecrit && m2.ecrit()) m2.finirEcrire(); };   // on n'écrit pas à deux endroits à la fois
+  n.onkeydown = ev => { if(ev.key === 'Enter' || ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); n.blur(); } };
+  n.oninput = () => { const v = n.textContent.replace(/\s+/g, ' ').trim(); if(v){ e.texte = v; changer(); } };   // vide : on garde l'ancien nom
   n.onblur = () => { n.textContent = libelle(e); n.scrollLeft = 0; };
   n.onpaste = ev => { ev.preventDefault(); const t = ((ev.clipboardData || window.clipboardData).getData('text') || '').replace(/\s+/g, ' '); document.execCommand('insertText', false, t); };
 }
@@ -1068,11 +1079,11 @@ function dossierChrono(p, L, l){
   const avFin = av ? Math.round(tempsChr(av.x).b*10)/10 : 0;
   $('chrDossier').innerHTML = `<div class="dossier chr-dos" data-k="${esc(l.k)}">
       <p class="chr-titre">${esc(l.nom)}</p>
-      <div class="champ"><span class="lib" id="lcArr">Apparition</span><div id="cArr" data-lab="lcArr"></div></div>
+      <div class="champ"><span class="lib chap" id="lcArr">Apparition</span><div id="cArr" data-lab="lcArr"></div></div>
       <div class="ligne-pas"><span class="lib-pas">Commence à</span><div id="cDebut"></div>${a !== 'direct' ? '<span class="lib-pas">En</span><div id="cDuree"></div>' : ''}</div>
       <p class="chr-fini">${a !== 'direct' ? 'Fini à <b>' + sec(t.b) + '</b>' : 'Là d\'un coup à <b>' + sec(t.a) + '</b>'}</p>
       ${av && Math.abs(avFin - t.a) > .01 ? `<button type="button" class="petit" id="cSuite">À la suite de ${esc(av.nom)} : à ${sec(avFin)}</button>` : ''}
-      <div class="champ"><span class="lib" id="lcDep">Disparition</span><div id="cDep" data-lab="lcDep"></div></div>
+      <div class="champ"><span class="lib chap" id="lcDep">Disparition</span><div id="cDep" data-lab="lcDep"></div></div>
       ${s !== 'aucune' ? `<div class="ligne-pas"><span class="lib-pas">Commence à</span><div id="cSortieA"></div>${s !== 'direct' ? '<span class="lib-pas">En</span><div id="cSortieD"></div>' : ''}</div>
       <p class="chr-fini">Parti à <b>${sec(t.t)}</b></p>` : ''}
     </div>`;
@@ -1095,6 +1106,7 @@ function optionsFonction(j){
           ['retour', 'Revenir à la page précédente'], ['accueil', 'Revenir à l\'accueil']].concat(j.pages.map(p => ['page:' + p.id, 'Aller à « ' + (p.nom || 'Sans nom') + ' »']))
           .concat((j.cote || []).map(p => ['page:' + p.id, 'Aller à « ' + (p.nom || 'Sans nom') + ' »', 'mis de côté : pas dans le jeu fini']));
 }
+const COULEURS_TOUCHE = [['#7cc4b0', 'Vert d\'eau'], ['#e0b860', 'Or'], ['#d98b5f', 'Cuivre'], ['#c2412d', 'Rouge'], ['#2f6fb3', 'Bleu'], ['#6b3fa0', 'Violet'], ['#ece4d6', 'Ivoire'], ['#5b3a29', 'Bois']];   // V33 : la 1re, celle de toujours
 const valeurFonction = e => { const f = e.fonction || {}; return f.type === 'page' ? 'page:' + f.cible : (f.type || 'rien'); };
 const ecrireFonction = (e, v) => { e.fonction = v.indexOf('page:') === 0 ? {type: 'page', cible: v.slice(5)} : {type: v}; };
 function ordre(p, e, devant){
@@ -1110,10 +1122,16 @@ function rendreFiche(){
   const imF = e.type === 'image' ? trouver(P.images, e.image) : null, dessin = !!imF && imF.type === 'dessin', bouge = !!imF && anime(imF);   // V25 : un dessin : animée ou fixe, et ses réglages à lui ; V30 : une vidéo aussi (sans réglages)
   if(bouge) h += `<div class="oui-non"><span id="lfAnime">L'image</span><div class="seg" id="fAnime" role="group" aria-labelledby="lfAnime"></div></div>`;
   if(dessin) h += '<div class="reglages-el" id="fReglages"></div>';
-  const forme = `<div class="champ"><span class="lib" id="lfForme">Les lettres</span><div class="seg" id="fForme" role="group" aria-labelledby="lfForme"><button type="button" data-f="gras"><b>Gras</b></button><button type="button" data-f="italique"><em>Italique</em></button></div></div>`;
-  if(e.type === 'touche') h += `<label class="champ"><span class="lib">Son nom (écrit sur la touche)</span><input type="text" id="fTexte" autocomplete="off"></label>${forme}
-      <div class="champ"><span class="lib" id="lfFct">Sa fonction</span><div id="fFonction" data-lab="lfFct"></div></div>
-      <div class="champ"><span class="lib" id="lfStyle">Le style</span><div class="seg" id="fStyle" role="group" aria-labelledby="lfStyle"></div></div>`;
+  f.classList.toggle('fiche-to', e.type === 'touche');   // V33 : le dossier d'une touche, serré (Luc : « l'objectif étant de gagner en hauteur »)
+  if(e.type === 'touche'){   // V33 (Luc : « d'abord l'onglet, après le nom de cette touche […] Et après, sa fonction, et ensuite son design ») : chaque réglage sur une ligne, à côté de son nom
+    const tc = COULEURS_TOUCHE.some(c => c[0] === e.couleur) ? e.couleur : COULEURS_TOUCHE[0][0];
+    h += `<div class="ligne-to"><span class="lib-to" id="lfFct">Sa fonction</span><div id="fFonction" data-lab="lfFct"></div></div>
+      <div class="ligne-to"><span class="lib-to" id="lfStyle">Le style</span><div class="seg" id="fStyle" role="group" aria-labelledby="lfStyle"></div></div>
+      <div class="ligne-to"><span class="lib-to" id="lfTCoul">La couleur</span><div class="to-couleurs" id="fTCouleur" role="group" aria-labelledby="lfTCoul">${COULEURS_TOUCHE.map(([c, t]) =>
+        `<button type="button" data-c="${c}" aria-pressed="${c === tc}" aria-label="${esc(t)}" title="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>
+      <div class="ligne-to"><span class="lib-to" id="lfForme">Les lettres</span><div class="seg" id="fForme" role="group" aria-labelledby="lfForme"><button type="button" data-f="gras"><b>Gras</b></button><button type="button" data-f="italique"><em>Italique</em></button></div></div>
+      <div class="ligne-pas"><span class="lib-pas">Taille du texte</span><div id="fTaille"></div></div>`;
+  }
   if(e.type === 'texte'){   // un titre, un texte : rien d'autre (sa place, sa largeur : dans l'aperçu ; le reste : clic droit)
     const pol = e.police || (e.style === 'titre' ? 'elegante' : 'simple'), coul = e.couleur || '#ece4d6';
     f.innerHTML = `<label class="champ"><span class="lib">Le texte</span><textarea id="fEcrit" rows="1" spellcheck="true"></textarea></label>
@@ -1131,7 +1149,6 @@ function rendreFiche(){
     pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
     return;
   }
-  if(e.type !== 'image') h += `<div class="champ"><span class="lib">La taille du texte</span><div id="fTaille"></div></div>`;
   if(!plein) h += `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="fL"></div><span class="lib-pas">Hauteur</span><div id="fH"></div></div>`;
   h += `<div class="rangee"><button type="button" class="petit" id="fDevant">Mettre devant</button><button type="button" class="petit" id="fDerriere">Mettre derrière</button></div>
       <div class="oui-non"><span id="lfTel">Sur le téléphone</span><div class="seg" id="fTel" role="group" aria-labelledby="lfTel"></div></div>
@@ -1151,10 +1168,7 @@ function rendreFiche(){
     });
   }
   if(e.type !== 'image'){
-    $('fTexte').value = e.texte || '';
-    $('fTexte').onfocus = () => { const m2 = M(); if(m2 && m2.ecrit && m2.ecrit()) m2.finirEcrire(); };   // on n'écrit pas à deux endroits à la fois
-    $('fTexte').oninput = () => { e.texte = $('fTexte').value; changer(); rendreCalques(); };
-    pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
+    pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: '', fleches: true});   // V33 : ▲▼ discrètes, comme Largeur et Hauteur
     $('fForme').querySelectorAll('[data-f]').forEach(b => {
       const lire = () => b.dataset.f === 'gras' ? grasDe(e) : !!e.italique;
       b.setAttribute('aria-pressed', String(lire()));
@@ -1164,6 +1178,11 @@ function rendreFiche(){
   if(e.type === 'touche'){
     liste($('fFonction'), optionsFonction(jeuCourant()), valeurFonction(e), v => { ecrireFonction(e, v); changer(false); rendreCalques(); });
     seg($('fStyle'), [['plein', 'Pleine'], ['contour', 'Contour']], () => e.style === 'contour' ? 'contour' : 'plein', v => { e.style = v; changer(true); });
+    $('fTCouleur').onclick = ev => {   // V33 (Luc : « il manque le choix de la couleur de la touche ») : pleine, toute la touche ; contour, son bord
+      const b = ev.target.closest('[data-c]'); if(!b) return;
+      if(b.dataset.c === COULEURS_TOUCHE[0][0]) delete e.couleur; else e.couleur = b.dataset.c;
+      $('fTCouleur').querySelectorAll('[data-c]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true);
+    };
   }
   if(!plein){
     pas($('fL'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 3, maxi: 100, saut: 2, unite: ' %', fleches: true});
@@ -1435,7 +1454,7 @@ function versGalerie(p, e){   // l'image quitte la page ; elle reste dans la gal
 function renommerEl(id){   // le nom s'écrit en haut de son dossier (une touche : ce qui est écrit dessus)
   const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
   if(sel.el !== id || !ficheOuverte){ sel.el = id; ficheOuverte = true; rendreCalques(); rendreFiche(); appliquer(); }
-  const n = e.type === 'image' && $('imNom');
+  const n = (e.type === 'image' && $('imNom')) || (e.type === 'touche' && $('toNom'));
   if(n){ n.focus(); const r = document.createRange(); r.selectNodeContents(n); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }   // V25 : une image : son nom s'écrit en haut, sans case
   const c = $('calques').querySelector(`.dossier[data-ligne="${CSS.escape(id)}"]`), b = c && c.querySelector('.dos-tete .nom'); if(!b) return;
   const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'renommer'; inp.autocomplete = 'off'; inp.value = libelle(e);
@@ -2613,7 +2632,8 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#fAnime', 'Animée ou fixe', 'Animée : elle bouge (le dessin : les nuages, les fenêtres, les hiboux… ; la vidéo tourne en boucle). Fixe : une image arrêtée.'],
   ['#fReglages', 'Ses réglages', 'L\'heure, les nuages, la brume… pour cette image, sur cette page. La galerie garde les siens.'],
   ['#fPlein', 'En fond', 'Oui : l\'image couvre tout l\'écran, derrière tout le reste.'],
-  ['#fTexte', 'Son nom', 'Ce qui est écrit sur la touche. Tu peux aussi l\'écrire dans l\'aperçu : touche-la une 2e fois.'],
+  ['#toNom', 'Son nom', 'Ce qui est écrit sur la touche : touche-le pour l\'écrire. Tu peux aussi l\'écrire dans l\'aperçu : touche-la une 2e fois.'],
+  ['#fTCouleur', 'La couleur', 'La couleur de la touche (pleine), ou de son bord (contour). Les lettres prennent la couleur qui se lit le mieux.'],
   ['#fEcrit', 'Le texte', 'Ce qui est écrit. Tu peux aussi l\'écrire directement dans l\'aperçu : touche-le une 2e fois.'],
   ['#fPolice', 'La police', 'La forme des lettres : chaque nom est écrit dans sa police. Pour écrire le texte : dans l\'aperçu, touche-le une 2e fois.'],
   ['#fCouleur', 'La couleur', 'La couleur des lettres.'],

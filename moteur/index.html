@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V32). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V33). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -63,9 +63,9 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V32</p>
-<script src="/decors/manoir.js?v=32"></script>
-<script src="/moteur/enigmes.js?v=32"></script>
+<p class="ver" id="ver">V33</p>
+<script src="/decors/manoir.js?v=33"></script>
+<script src="/moteur/enigmes.js?v=33"></script>
 <script>
 (function(){
 'use strict';
@@ -86,6 +86,7 @@ const miseDe = (p, id) => Object.assign({x: 5, y: 5, l: 50, h: 10, z: 0, taille:
 const couleur = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#0b1513';
 const POLICES = {elegante: '"Cormorant Garamond",Georgia,serif', simple: 'Inter,system-ui,sans-serif', gravee: 'Cinzel,Georgia,serif',
                  manuscrite: '"Dancing Script",cursive', machine: '"Special Elite","Courier New",monospace', gothique: 'UnifrakturMaguntia,Georgia,serif'};
+const clair = c => { const v = parseInt(c.slice(1), 16); return .299*(v >> 16) + .587*((v >> 8) & 255) + .114*(v & 255) > 150; };   // V33 : une touche claire : des lettres sombres
 const sombre = c => { const x = /^#([0-9a-f]{6})$/i.exec(c || ''); if(!x) return false; const v = parseInt(x[1], 16); return .299*(v >> 16) + .587*((v >> 8) & 255) + .114*(v & 255) < 90; };
 function unite(){ scene.style.setProperty('--k', (scene.clientWidth || innerWidth)/REF[format()]); }
 
@@ -168,7 +169,12 @@ function rendre(){
         s.fontFamily = POLICES[el.police] || ''; s.color = /^#[0-9a-f]{3,8}$/i.test(el.couleur || '') ? el.couleur : '';
         n.classList.toggle('sombre', sombre(el.couleur));
       }
-      if(el.type === 'touche') n.classList.toggle('contour', el.style === 'contour');
+      if(el.type === 'touche'){
+        n.classList.toggle('contour', el.style === 'contour');
+        const tc = /^#[0-9a-f]{6}$/i.test(el.couleur || '') ? el.couleur : '';   // V33 : sa couleur (pleine : toute la touche ; contour : son bord) ; les lettres, celles qui se lisent
+        s.background = tc && el.style !== 'contour' ? tc : ''; s.borderColor = tc && el.style === 'contour' ? tc : '';
+        s.color = tc && el.style !== 'contour' ? (clair(tc) ? '#10140f' : '#fbf7ef') : '';
+      }
     }
     n.classList.toggle('choisi', edition && choisi === el.id);
     let pg = n.querySelector('.poignee');
@@ -458,7 +464,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 32, appliquer, montrer, vignette, jouer, essayerTransition,
+  version: 33, appliquer, montrer, vignette, jouer, essayerTransition,
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
