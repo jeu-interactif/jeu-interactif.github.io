@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V37). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V38). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -68,6 +68,7 @@ body.edition .el.bloc .bloc-in.solution{pointer-events:auto;cursor:auto}
 body.edition .el.bloc:not(.choisi){outline:calc(1px/var(--e)) dashed rgba(124,196,176,.4)}
 .el.bloc.q-italique .enq-libre,.el.bloc.q-italique .enq-libre *{font-style:italic}   /* Luc : « ni mettre en italique » */
 .el.bloc.q-gras .enq-libre,.el.bloc.q-gras .enq-libre *{font-weight:700}
+.el.bloc.q-aligne .enq-libre :is(h1,h2,h3,p,label,.lib,.lead){text-align:inherit}   /* V38 : à gauche, au centre, à droite */
 body.edition .el:not(.choisi):hover{outline:calc(1.5px/var(--e)) dashed rgba(124,196,176,.95)}
 .el.choisi{outline:calc(2px/var(--e)) solid #fff;box-shadow:0 0 0 calc(5px/var(--e)) rgba(124,196,176,.55)}
 .el.image.plein.choisi{outline-offset:calc(-4px/var(--e))}
@@ -81,9 +82,9 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V37</p>
-<script src="/decors/manoir.js?v=37"></script>
-<script src="/moteur/enigmes.js?v=37"></script>
+<p class="ver" id="ver">V38</p>
+<script src="/decors/manoir.js?v=38"></script>
+<script src="/moteur/enigmes.js?v=38"></script>
 <script>
 (function(){
 'use strict';
@@ -188,9 +189,9 @@ function rendre(){
   fondsPoser(L);
   unite();
   const enig = (p.type === 'enigme' || p.type === 'parametrage') && !!window.Enigmes;   // V32 : une énigme, la page de paramétrage
-  const libre = enig && p.type === 'enigme' && (p.elements || []).some(e => e.type === 'bloc');   // V37 : les blocs de l'énigme sont des éléments de la page
+  const libre = enig && (p.elements || []).some(e => e.type === 'bloc');   // V37 : les blocs de l'énigme sont des éléments de la page ; V38 : ceux de la page de paramétrage aussi
   if(enig) hoteEnigme(p, libre); else sansEnigme();
-  const couche = libre ? enq.n : scene, caches = libre ? new Set(Enigmes.normaliser(p.enigme).blocs.filter(b => b.cache).map(b => b.id)) : null;
+  const couche = libre ? enq.n : scene, caches = libre && p.type === 'enigme' ? new Set(Enigmes.normaliser(p.enigme).blocs.filter(b => b.cache).map(b => b.id)) : new Set();
   const vus = new Set();
   (p.elements || []).forEach(el => {
     const m = miseDe(p, el.id);
@@ -219,6 +220,10 @@ function rendre(){
       if(POLICES[el.police]) s.setProperty('--q-police', POLICES[el.police]); else s.removeProperty('--q-police');
       if(/^#[0-9a-f]{3,8}$/i.test(el.couleur || '')) s.setProperty('--q-couleur', el.couleur); else s.removeProperty('--q-couleur');
       n.classList.toggle('q-gras', el.gras === true); n.classList.toggle('q-italique', !!el.italique);
+      if(/^#[0-9a-f]{6}$/i.test(el.couleur || '')) s.setProperty('--q-sur', clair(el.couleur) ? '#10140f' : '#fbf7ef'); else s.removeProperty('--q-sur');   // V38 : la touche du paramétrage, à sa couleur
+      const al = {left: 'flex-start', center: 'center', right: 'flex-end'}[m.align];   // V38 (Luc : « coller le texte sur le côté gauche ou le mettre centré »)
+      n.classList.toggle('q-aligne', !!al);
+      if(al){ s.setProperty('--q-align', m.align); s.setProperty('--q-justif', al); } else { s.removeProperty('--q-align'); s.removeProperty('--q-justif'); }
     }
     else {
       if(ecrit !== el.id && o.texte !== (el.texte || '')){ o.texte = el.texte || ''; if(o.lettres) finEntree(o); n.firstChild.textContent = o.texte; }
@@ -535,7 +540,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 37, appliquer, montrer, vignette, jouer, essayerTransition,
+  version: 38, appliquer, montrer, vignette, jouer, essayerTransition,
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },

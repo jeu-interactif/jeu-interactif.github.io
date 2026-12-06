@@ -116,12 +116,13 @@ function images(x){   // les images de la galerie dont l'énigme a besoin (pour 
   if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); if(p.pion) s.add(p.pion); }); }
   return [...s];
 }
-const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.', mini: 1, maxi: 6, telephones: true, bouton: "C'est parti"};
+const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.', question: 'Combien de joueurs ?', valider: 'Valider', avant: '', mini: 1, maxi: 6, telephones: true, bouton: "C'est parti"};
 function normParam(x0){
   const x = x0 && typeof x0 === 'object' ? x0 : {}, o = {};
   o.titre = txt(x.titre, PARAM0.titre); o.texte = txt(x.texte, PARAM0.texte); o.bouton = txt(x.bouton, PARAM0.bouton) || PARAM0.bouton;
   o.mini = Math.max(1, Math.min(12, Math.round(+x.mini || PARAM0.mini))); o.maxi = Math.max(o.mini, Math.min(12, Math.round(+x.maxi || PARAM0.maxi)));
   o.telephones = x.telephones === undefined ? PARAM0.telephones : !!x.telephones;
+  o.question = txt(x.question, PARAM0.question); o.valider = txt(x.valider, PARAM0.valider) || PARAM0.valider; o.avant = txt(x.avant, PARAM0.avant);   // V38
   return o;
 }
 
@@ -277,8 +278,10 @@ const CSS = `
 .enq-gagne h2{margin:0 0 8px;font:700 34px/1.1 "Cormorant Garamond",Georgia,serif;color:#7cc4b0}
 .enq-gagne p{margin:0 0 18px;white-space:pre-line}
 .enq-gagne .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:14px;background:#7cc4b0;color:#06201a;font:600 17px Inter,system-ui,sans-serif;cursor:pointer}
-.enq-toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#e9efe9;color:#0b1513;padding:10px 16px;border-radius:22px;font:15px Inter,system-ui,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none;z-index:40;max-width:92%;text-align:center}
-.enq-toast.on{opacity:1}
+.enq-toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 18px);transform:translate(-50%,-16px);width:max-content;max-width:min(92%,560px);box-sizing:border-box;background:#0d1715;color:#f4efe4;border:1px solid rgba(255,255,255,.16);border-top:3px solid var(--e-acc,#7fd1b9);padding:14px 22px 15px;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.5);font:500 17px/1.45 Inter,system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.3,1.2);pointer-events:none;z-index:40}
+.enq-toast.faux{border-top-color:#e8946f}
+.enq-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.enq-toast{transition:opacity .3s}}
 .enq .joueur{display:grid;gap:8px}
 .enq .joueur .lib{font-size:14px;color:var(--e-soft)}
 .enq .nb{display:flex;align-items:center;gap:14px;margin-top:6px}
@@ -312,14 +315,33 @@ const CSS = `
 .enq.enq-libre .sol-titre{margin:0 0 6px}
 .enq.enq-libre .etat{min-height:0;margin-top:6px}
 .enq-libre[data-b=plan] .row{margin-top:4px!important}
+.enq.enq-libre{text-align:var(--q-align,left)}
+.enq.enq-libre .tags,.enq.enq-libre .nb,.enq.enq-libre .tels,.enq.enq-libre .row,.enq.enq-libre .heures{justify-content:var(--q-justif,flex-start)}
+.enq.enq-libre .btn{font-family:var(--q-police,Inter,system-ui,sans-serif)}
+.enq .nb .valider{width:auto;height:46px;min-height:46px;margin-left:12px;padding:0 18px;border:0;border-radius:14px;background:var(--e-acc);color:#06201a;font:600 16px Inter,system-ui,sans-serif}
+.enq .joueurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:14px}
+.enq .joueurs .card{margin-top:0}
+.enq.enq-libre .joueurs{margin-top:0}
+.enq input.prenom::placeholder{color:rgba(236,228,214,.4)}
+.enq-libre[data-pb=joueurs]{overflow-y:auto}
+.enq.enq-libre[data-pb=bouton]{padding:0;display:flex}
+.enq.enq-libre[data-pb=bouton] .go{flex:1 1 auto;height:100%;min-height:0;background:var(--q-couleur,var(--e-acc));color:var(--q-sur,#06201a)}
+.enq .avant{margin:0}
+.enq-vient{animation:enq-vient .7s ease both}
+@keyframes enq-vient{from{opacity:0}}
+.enq .plan svg{overflow:visible}
+.enq .pion .etiq{opacity:0;transition:opacity .15s;pointer-events:none}
+.enq .pion:hover .etiq,.enq .pion.montre .etiq,.enq .pion.tient .etiq,.enq .pion:focus-visible .etiq{opacity:1}
+.enq .pion.leve{filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 .enq-libre .enq-place{height:100%;min-height:40px;display:grid;place-items:center;border:1.5px dashed var(--e-line);border-radius:12px;color:var(--e-soft);font:500 14px Inter,system-ui,sans-serif;text-align:center;padding:6px}
 `;
 function style(){ if(document.getElementById('enq-style')) return; const s = document.createElement('style'); s.id = 'enq-style'; s.textContent = CSS; document.head.appendChild(s); }
 
 /* ---- petits outils de page ---- */
-function toast(hote, t){
+function toast(hote, t, faux){   // V38 : en haut, au centre ; un peu plus long à lire si le message est long ; « faux » : une mauvaise réponse (liseré orangé)
   let el = hote.querySelector('.enq-toast'); if(!el){ el = document.createElement('div'); el.className = 'enq-toast'; el.setAttribute('role', 'status'); hote.appendChild(el); }
-  el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2800);
+  el.textContent = t; el.classList.toggle('faux', !!faux); el.classList.add('on'); clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('on'), Math.min(6500, Math.max(3200, String(t || '').length * 60)));
 }
 function bravo(hote, titre, texte, bouton, quand){
   son('ok'); vib([80, 60, 160]); hote.querySelectorAll('.enq-toast').forEach(x => x.classList.remove('on'));
@@ -474,6 +496,11 @@ function rendre(hote, data0, opts0){
     if(X.modele === 'plan') dessiner();
   }
   /* -- le plan : ce qui bouge -- */
+  function etiquette(p, haut){   // V38 (Luc : « quand la souris glisse sur les personnages, que ça fasse apparaître son prénom ») : au survol, au toucher, en le tenant
+    const fs = 13, w = Math.round(String(p.nom).length*fs*.56 + 16), h = fs + 9;
+    return `<g class="etiq" aria-hidden="true"><rect x="${-w/2}" y="${haut - h - 3}" width="${w}" height="${h}" rx="${h/2}" fill="rgba(11,21,19,.9)" stroke="${p.couleur}" stroke-width="1.5"/>`
+      + `<text y="${haut - 3 - h/2 + fs*.36}" text-anchor="middle" fill="#fbf7ef" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="${fs}">${esc(p.nom)}</text></g>`;
+  }
   function figure(p, R, G){
     const im = srcDe(O, p.pion), choisi = S.pion === p.id, trait = G.photo ? '#fff' : '#0b1513';
     if(im && im.src){   // V36 (Luc : « Je t'avais donné les personnages avec leurs figurines. Il faut donc que ça soit les personnages. »)
@@ -482,12 +509,12 @@ function rendre(hote, data0, opts0){
         <ellipse cx="1.5" cy="${R*.42 + 2}" rx="${R + 1}" ry="${R*.5}" fill="rgba(40,25,10,.35)"/>
         ${choisi ? `<ellipse cy="${R*.42}" rx="${R + 6}" ry="${R*.5 + 5}" fill="none" stroke="${trait}" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
         <ellipse class="rond" cy="${R*.42}" rx="${R}" ry="${R*.46}" fill="${p.couleur}" stroke="#fff8ec" stroke-width="2"/>
-        <image class="fig" href="${esc(im.src)}" x="${-FW/2}" y="${bas - FH}" width="${FW}" height="${FH}" preserveAspectRatio="xMidYMax meet"/>`;
+        <image class="fig" href="${esc(im.src)}" x="${-FW/2}" y="${bas - FH}" width="${FW}" height="${FH}" preserveAspectRatio="xMidYMax meet"/>${etiquette(p, bas - FH)}`;
     }
     return `<circle r="${R + 7}" fill="transparent"/><circle cx="1.5" cy="3" r="${R}" fill="rgba(40,25,10,.3)"/>
       ${choisi ? `<circle r="${R + 5.5}" fill="none" stroke="${trait}" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
       <circle class="rond" r="${R}" fill="${p.couleur}" stroke="#fff8ec" stroke-width="2.5"/>
-      <text y="${R*.39}" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="${R + 1}">${esc((p.nom || '?')[0])}</text>`;
+      <text y="${R*.39}" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="${R + 1}">${esc((p.nom || '?')[0])}</text>${etiquette(p, -R - 8)}`;
   }
   function dessiner(){
     const svg = $r('.plan svg'), pos = P(), t = S.t, H = X.heures, PERS = X.personnages;
@@ -515,14 +542,14 @@ function rendre(hote, data0, opts0){
       svg.querySelector('.marques').innerHTML = mq;
       svg.querySelector('.pions').innerHTML = PERS.map((p, i) => {
         const r = pos[t][p.id], [x, y] = r ? slot(G, r, i) : bac(G, i);
-        return `<g class="pion" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nom)}, ${r ? PIECES[r].dans : 'à placer'}${S.pion === p.id ? ', choisi' : ''}" transform="translate(${x} ${y})">
+        return `<g class="pion${S.pion === p.id ? ' montre' : ''}" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nom)}, ${r ? PIECES[r].dans : 'à placer'}${S.pion === p.id ? ', choisi' : ''}" transform="translate(${x} ${y})">
           ${figure(p, R, G)}</g>`;
       }).join('');
       if(focus){ const g = svg.querySelector(`.pion[data-p="${focus}"]`); if(g) g.focus({preventScroll: true}); }
     }
     const l = [], nom = id => (PERS.find(p => p.id === id) || {}).nom || '';
     if(S.pion) l.push(`<span>${esc(nom(S.pion))} est choisi(e) : touche une pièce pour l'y mettre, ou le bac pour le retirer.</span>`);
-    if(!Object.keys(pos[t] || {}).length) l.push(`<span>À ${esc(H[t])}, personne n'est encore placé. Glisse les pions sur le plan, ou touche un pion puis une pièce.</span>`);
+    if(!Object.keys(pos[t] || {}).length) l.push(`<span>À ${esc(H[t])}, personne n'est encore placé. Glisse les pions sur le plan (au doigt : reste appuyé sur un pion, puis glisse-le), ou touche un pion puis une pièce.</span>`);
     PERS.forEach(p => {
       const a = t > 0 && pos[t - 1][p.id], b = pos[t][p.id], c = t < H.length - 1 && pos[t + 1][p.id];
       if(a && b && !voisin(a, b)) l.push(`<span class="mal">${esc(p.nom)} : ${PIECES[a].de} (${esc(H[t - 1])}) ${PIECES[b].a} (${esc(H[t])}), c'est impossible : une porte au plus en un quart d'heure.</span>`);
@@ -573,11 +600,14 @@ function rendre(hote, data0, opts0){
     const g = e.target.closest('.pion'); if(!g) return;
     e.preventDefault();
     const svg = g.ownerSVGElement;
-    glisse = {id: g.dataset.p, g, svg, x0: e.clientX, y0: e.clientY, bouge: false, sur: null};
+    const doigt = e.pointerType === 'touch' || e.pointerType === 'pen';
+    glisse = {id: g.dataset.p, g, svg, x0: e.clientX, y0: e.clientY, bouge: false, sur: null, doigt, tenu: !doigt};
+    if(doigt){ g.classList.add('montre'); glisse.t = setTimeout(() => { if(!glisse || glisse.g !== g) return; glisse.tenu = true; vib(25); g.classList.add('tient', 'leve'); }, 320); }   // V38 (Luc : « quand on maintient appuyé, on puisse le déplacer »)
     try{ svg.setPointerCapture(e.pointerId); }catch(er){}
   });
   geste('pointermove', e => {
     if(!glisse) return;
+    if(!glisse.tenu){ if(Math.hypot(e.clientX - glisse.x0, e.clientY - glisse.y0) > 12){ clearTimeout(glisse.t); glisse.rate = true; } return; }   // le doigt a bougé avant d'avoir tenu : pas de déplacement
     if(!glisse.bouge && Math.hypot(e.clientX - glisse.x0, e.clientY - glisse.y0) < 6) return;
     if(!glisse.bouge){ glisse.bouge = true; glisse.g.classList.add('tient'); glisse.svg.querySelector('.pions').appendChild(glisse.g); }
     const [x, y] = svgPt(glisse.svg, e); glisse.g.setAttribute('transform', `translate(${x} ${y}) scale(1.15)`);
@@ -585,7 +615,8 @@ function rendre(hote, data0, opts0){
     if(r !== glisse.sur){ glisse.svg.querySelectorAll('.survol').forEach(s => s.classList.remove('survol')); const s = r && r !== 'bac' && glisse.svg.querySelector(`.piece[data-r="${r}"]`); if(s) s.classList.add('survol'); glisse.sur = r; }
   });
   function lacher(e, annule){
-    if(!glisse) return; const d = glisse; glisse = null;
+    if(!glisse) return; const d = glisse; glisse = null; clearTimeout(d.t); d.g.classList.remove('leve');
+    if(d.rate) return dessiner();
     d.svg.querySelectorAll('.survol').forEach(s => s.classList.remove('survol'));
     if(annule) return dessiner();
     if(!d.bouge){ S.pion = S.pion === d.id ? null : d.id; return dessiner(); }
@@ -630,7 +661,7 @@ function rendre(hote, data0, opts0){
     else if(c('.accuser')){
       const r = X.reponse;
       if(S.qui === r.qui && S.quand === r.quand){ gagne(r.gagneTitre, r.gagneTexte); return; }
-      secouer(); toast(hote, S.qui === r.qui ? r.fauxHeure : S.quand === r.quand ? r.fauxQui : r.faux);
+      secouer(); toast(hote, S.qui === r.qui ? r.fauxHeure : S.quand === r.quand ? r.fauxQui : r.faux, true);
     }
     else if(c('.valider')) valider();
     else if(c('.indice')){ const l = X.indices.filter(s => s.trim()); if(S.ind < l.length){ const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Indice ' + (S.ind + 1) + ' : ' + l[S.ind]; $r('.hints').appendChild(p); S.ind++; } if(S.ind >= l.length) c('.indice').hidden = true; }
@@ -647,7 +678,7 @@ function rendre(hote, data0, opts0){
     const v = norm(S.rep); if(!v) return;
     const ok = X.reponse.acceptes.map(norm).filter(Boolean);
     if(ok.some(a => v === a || v.includes(a))) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte);
-    else { secouer(); toast(hote, X.reponse.faux); }
+    else { secouer(); toast(hote, X.reponse.faux, true); }
   }
   ecouter(racine); remettre(); tout();
   return {
@@ -662,41 +693,84 @@ function rendre(hote, data0, opts0){
 }
 
 /* ---- la page de paramétrage : combien de joueurs, leurs prénoms, sur quel téléphone ---- */
+/* ---- V38 : la page de paramétrage (Luc : « qu'on puisse dire combien de joueurs et qu'on valide. Et c'est après avoir validé qu'on a joueur 1, joueur 2 […]
+   Le mot son prénom […] je le veux en gris dans la case […] quand tous les prénoms seront remplis et que la souris sera sortie du dernier prénom,
+   on peut avoir la touche […] je pourrais aussi mettre un texte avant cette touche ») : ses parties sont des blocs, libres comme ceux d'une énigme
+   (O.libre : {bloc : sa boîte}) ; sans boîtes (un jeu d'avant la V38), une colonne, comme avant. ---- */
+const PNOMS = {nombre: 'Le nombre de joueurs', joueurs: 'Les prénoms', avant: 'Le texte avant la touche', bouton: 'La touche pour commencer'};
+const PBLOCS = ['nombre', 'joueurs', 'avant', 'bouton'];
 function parametrage(hote, data0, opts0){
   style();
   let X = normParam(data0), O = opts0 || {};
   const p0 = O.partie && Array.isArray(O.partie.joueurs) ? O.partie.joueurs : [];
-  const S = {n: Math.max(X.mini, Math.min(X.maxi, p0.length || X.mini)), joueurs: p0.map(j => ({prenom: txt(j.prenom), tel: Math.max(1, +j.tel || 1)}))};
+  const S = {n: Math.max(X.mini, Math.min(X.maxi, p0.length || X.mini)), joueurs: p0.map(j => ({prenom: txt(j.prenom), tel: Math.max(1, +j.tel || 1)})), valide: p0.length > 0, pret: false};
   const racine = document.createElement('div'); racine.className = 'enq'; hote.appendChild(racine);
+  const boites = () => O.libre && typeof O.libre === 'object' ? O.libre : null;
+  const zone = b => { const l = boites(); return l ? l[b] || null : racine.querySelector(`[data-pb="${b}"]`); };
+  const prenoms = () => { const z = zone('joueurs'); return z ? [...z.querySelectorAll('.prenom')] : []; };
+  const complet = () => S.joueurs.slice(0, S.n).every(j => j.prenom.trim());
+  const voit = b => O.edition || b === 'nombre' || (b === 'joueurs' ? S.valide : S.valide && S.pret);   // dans l'atelier : tout, pour le placer
+  function html(b){
+    if(b === 'nombre') return `<div class="card nombre"><h3>${esc(X.question)}</h3><div class="nb"><button type="button" class="moins" aria-label="Un joueur de moins"${S.n <= X.mini ? ' disabled' : ''}>−</button><output aria-live="polite">${S.n}</output><button type="button" class="plus" aria-label="Un joueur de plus"${S.n >= X.maxi ? ' disabled' : ''}>+</button>`
+      + (S.valide && !O.edition ? '' : `<button type="button" class="btn valider">${esc(X.valider)}</button>`) + '</div></div>';
+    if(b === 'joueurs') return `<div class="joueurs">${S.joueurs.slice(0, S.n).map((j, i) => `<div class="card joueur" data-j="${i}"><label><span class="lib">Joueur ${i + 1}</span><input type="text" class="prenom" autocomplete="off" placeholder="Son prénom" aria-label="Joueur ${i + 1} : son prénom" value="${esc(j.prenom)}"></label>`
+      + (X.telephones ? `<span class="lib">Sur quel téléphone ?</span><div class="tels">${Array.from({length: S.n}, (x, k) => `<button type="button" data-tel="${k + 1}" class="${j.tel === k + 1 ? 'on' : ''}" aria-pressed="${j.tel === k + 1}">Téléphone ${k + 1}</button>`).join('')}</div>` : '') + '</div>').join('')}</div>`;
+    if(b === 'avant') return X.avant.trim() ? `<p class="lead avant">${esc(X.avant)}</p>` : '';
+    return `<button class="btn full go" type="button">${esc(X.bouton)}</button>`;
+  }
+  function poser(b, vient){
+    const z = zone(b); if(!z) return;
+    let h = voit(b) ? html(b) : '';
+    if(boites()){ if(!h && O.edition) h = `<div class="enq-place">${esc(PNOMS[b])}</div>`;
+      z.innerHTML = h ? `<div class="enq enq-libre${O.format === 'pc' ? ' pc' : ''}${vient ? ' enq-vient' : ''}" data-pb="${b}">${h}</div>` : ''; }
+    else { z.innerHTML = h; z.classList.toggle('enq-vient', !!vient && !!h); }
+  }
   function tout(){
     S.n = Math.max(X.mini, Math.min(X.maxi, S.n));
     while(S.joueurs.length < S.n) S.joueurs.push({prenom: '', tel: 1});
-    racine.className = 'enq' + (O.format === 'pc' ? ' pc' : '') + (O.edition ? ' edition' : '');
-    const nbT = S.n;
-    racine.innerHTML = `<div class="enq-int"><section class="enq-b" data-b="param"><h1>${esc(X.titre)}</h1>${X.texte.trim() ? `<p class="lead">${esc(X.texte)}</p>` : ''}
-      <div class="card"><h3>Combien de joueurs ?</h3><div class="nb"><button type="button" class="moins" aria-label="Un joueur de moins"${S.n <= X.mini ? ' disabled' : ''}>−</button><output aria-live="polite">${S.n}</output><button type="button" class="plus" aria-label="Un joueur de plus"${S.n >= X.maxi ? ' disabled' : ''}>+</button></div></div>
-      ${S.joueurs.slice(0, S.n).map((j, i) => `<div class="card joueur" data-j="${i}"><label><span class="lib">Joueur ${i + 1} : son prénom</span><input type="text" class="prenom" autocomplete="off" value="${esc(j.prenom)}"></label>
-        ${X.telephones ? `<span class="lib">Sur quel téléphone ?</span><div class="tels">${Array.from({length: nbT}, (x, k) => `<button type="button" data-tel="${k + 1}" class="${j.tel === k + 1 ? 'on' : ''}" aria-pressed="${j.tel === k + 1}">Téléphone ${k + 1}</button>`).join('')}</div>` : ''}</div>`).join('')}
-      <div class="row"><button class="btn full go" type="button">${esc(X.bouton)}</button></div></section></div>`;
+    if(boites()){ racine.hidden = true; racine.innerHTML = ''; }
+    else {
+      racine.hidden = false; racine.className = 'enq' + (O.format === 'pc' ? ' pc' : '') + (O.edition ? ' edition' : '');
+      racine.innerHTML = `<div class="enq-int"><section class="enq-b" data-b="param">${X.titre.trim() ? `<h1>${esc(X.titre)}</h1>` : ''}${X.texte.trim() ? `<p class="lead">${esc(X.texte)}</p>` : ''}`
+        + PBLOCS.map(b => `<div data-pb="${b}"${b === 'bouton' ? ' class="row"' : ''}></div>`).join('') + '</section></div>';
+    }
+    PBLOCS.forEach(b => poser(b));
   }
-  racine.addEventListener('click', e => {
+  function devientPret(){ if(S.pret || !S.valide || !complet()) return; S.pret = true; poser('avant', true); poser('bouton', true); }
+  const clic = e => {
     const c = s => e.target.closest(s); let b;
-    if(c('.moins')){ S.n--; tout(); }
-    else if(c('.plus')){ S.n++; tout(); }
-    else if((b = c('[data-tel]'))){ const j = S.joueurs[+c('[data-j]').dataset.j]; j.tel = +b.dataset.tel; tout(); }
+    if(c('.moins')){ S.n--; S.pret = S.pret && complet(); tout(); }
+    else if(c('.plus')){ S.n++; S.pret = false; tout(); }
+    else if(c('.valider')){ S.valide = true; tout(); const f = prenoms().find(x => !x.value.trim()); if(f) f.focus(); }
+    else if((b = c('[data-tel]'))){ const j = S.joueurs[+c('[data-j]').dataset.j]; j.tel = +b.dataset.tel; poser('joueurs'); }
     else if(c('.go')){
       const L = S.joueurs.slice(0, S.n).map(j => ({prenom: j.prenom.trim(), tel: X.telephones ? Math.min(j.tel, S.n) : 1}));
-      if(L.some(j => !j.prenom)){ toast(hote, 'Écris le prénom de chaque joueur'); const i = L.findIndex(j => !j.prenom), f = racine.querySelectorAll('.prenom')[i]; if(f) f.focus(); return; }
+      if(L.some(j => !j.prenom)){ toast(hote, 'Écris le prénom de chaque joueur'); const i = L.findIndex(j => !j.prenom), f = prenoms()[i]; if(f) f.focus(); return; }
       if(O.edition){ toast(hote, 'Dans le jeu, on passe à la page suivante.'); return; }
       if(O.quandFini) O.quandFini({joueurs: L});
     }
-  });
-  racine.addEventListener('input', e => { if(e.target.classList.contains('prenom')) S.joueurs[+e.target.closest('[data-j]').dataset.j].prenom = e.target.value; });
-  racine.addEventListener('pointerdown', () => { if(O.edition && O.quandBloc) O.quandBloc('param'); });
+  };
+  const saisie = e => {
+    if(!e.target.classList.contains('prenom')) return;
+    S.joueurs[+e.target.closest('[data-j]').dataset.j].prenom = e.target.value;
+    if(S.pret && !complet()){ S.pret = false; poser('avant'); poser('bouton'); }   // un prénom effacé : la touche repart
+  };
+  const sortie = e => { if(e.target.classList && e.target.classList.contains('prenom')) setTimeout(devientPret, 0); };   // sorti d'une case : tout est écrit ? la touche arrive
+  const touche = e => {
+    if(!e.target.classList.contains('prenom') || e.key !== 'Enter') return;
+    e.preventDefault(); const L = prenoms(), i = L.indexOf(e.target), v = L.find((f, k) => k > i && !f.value.trim()) || L.find(f => !f.value.trim());
+    if(v) v.focus(); else e.target.blur();
+  };
+  const appui = () => { if(O.edition && !boites() && O.quandBloc) O.quandBloc('param'); };
+  const ECOUTE = [['click', clic], ['input', saisie], ['focusout', sortie], ['keydown', touche], ['pointerdown', appui]];
+  ECOUTE.forEach(([t, f]) => hote.addEventListener(t, f));
+  S.n = Math.max(X.mini, Math.min(X.maxi, S.n)); while(S.joueurs.length < S.n) S.joueurs.push({prenom: '', tel: 1});
+  S.pret = S.valide && complet();   // revenir sur la page d'une partie commencée : la touche est là
   tout();
-  return {maj(d, o){ X = normParam(d); if(o) O = o; tout(); }, choisir(){}, solution(){}, detruire(){ racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
+  return {maj(d, o){ X = normParam(d); if(o) O = o; tout(); }, choisir(){}, solution(){},
+    detruire(){ ECOUTE.forEach(([t, f]) => hote.removeEventListener(t, f)); PBLOCS.forEach(b => { const l = boites(), z = l && l[b]; if(z) z.innerHTML = ''; }); racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
 }
 
-window.Enigmes = {version: 37, NOMS, BLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 38, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO};
 })();
