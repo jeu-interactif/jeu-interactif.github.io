@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V29). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V30). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -27,7 +27,8 @@ button{font:inherit;color:inherit}
 .el{position:absolute}
 .el.image{border-radius:calc(var(--k)*14px);background:#08100f}
 .el.image.plein{border-radius:0}
-.el.image canvas,.el.image img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.el.image canvas,.el.image img,.el.image video{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.el.image video,.fond-image video{pointer-events:none}   /* V30 : une vidéo (elle tourne en boucle, sans le son) */
 .el.texte{white-space:pre-line;overflow-wrap:break-word;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.55)}
 .el.texte.titre{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance}
 .el.texte.normal{line-height:1.45;color:#dde3df}
@@ -38,7 +39,7 @@ button{font:inherit;color:inherit}
 /* V21 : la Chronologie (chaque fond, chaque élément arrive et repart à sa façon, à son heure) : des animations du navigateur, voir « la chronologie » dans le script */
 /* les fonds d'une page (V16 ; plusieurs en V17, Fond 1 en dessous) : une couleur, ou une image de la galerie, derrière tout le reste */
 .fond-image{position:absolute;inset:0;z-index:-1;pointer-events:none;background:#08100f}
-.fond-image canvas,.fond-image img{display:block;width:100%;height:100%;object-fit:cover}
+.fond-image canvas,.fond-image img,.fond-image video{display:block;width:100%;height:100%;object-fit:cover}
 /* V29 : en passant d'une page à l'autre, l'ancienne page reste un moment par-dessus (ses dessins bougent encore), le temps de la transition */
 .ancienne{position:fixed;inset:0;overflow:hidden;z-index:4000;isolation:isolate}
 .ancienne.noir{background:#000;z-index:4001}
@@ -61,8 +62,8 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V29</p>
-<script src="/decors/manoir.js?v=29"></script>
+<p class="ver" id="ver">V30</p>
+<script src="/decors/manoir.js?v=30"></script>
 <script>
 (function(){
 'use strict';
@@ -109,9 +110,14 @@ function contenuImage(o, el){
   const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '']) : 'aucune';
   if(o.cle !== cle){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
-    o.n.querySelectorAll('canvas,img').forEach(x => x.remove());
+    o.n.querySelectorAll('canvas,img,video').forEach(x => x.remove());
     o.cle = cle;
     if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
+    else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
+      const v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.draggable = false; if(im.affiche) v.poster = im.affiche; v.src = im.src; o.n.prepend(v);
+      if(!MOINS){ v.autoplay = true; const j = v.play(); if(j && j.catch) j.catch(() => {}); }
+    }
     else if(im && im.type === 'dessin'){ const c = document.createElement('canvas'); o.n.prepend(c); if(window.Manoir) o.manoir = window.Manoir.creer(c, im.reglages || {}); }
   } else if(o.manoir && im) o.manoir.regler(im.reglages || {});
   o.n.setAttribute('aria-label', im ? (im.nom || 'Image') : 'Image vide');
@@ -421,17 +427,17 @@ function choisir(id, parLaMain){
 /* ---------- une vignette carrée de la première image de l'accueil (les icônes du jeu) ---------- */
 function vignette(t){
   const p = pages()[0]; if(!p) return null;
-  const el = (p.elements || []).filter(x => x.type === 'image' && noeuds.get(x.id) && noeuds.get(x.id).n.querySelector('canvas,img'))
+  const el = (p.elements || []).filter(x => x.type === 'image' && noeuds.get(x.id) && noeuds.get(x.id).n.querySelector('canvas,img,video'))
                                .sort((a, b) => (miseDe(p, a.id).plein ? 1 : 0) - (miseDe(p, b.id).plein ? 1 : 0))[0];
-  const src = el && noeuds.get(el.id).n.querySelector('canvas,img'); if(!src) return null;
-  const w = src.tagName === 'CANVAS' ? src.width : src.naturalWidth, h = src.tagName === 'CANVAS' ? src.height : src.naturalHeight; if(!w || !h) return null;
+  const src = el && noeuds.get(el.id).n.querySelector('canvas,img,video'); if(!src) return null;
+  const T = src.tagName, w = T === 'CANVAS' ? src.width : T === 'VIDEO' ? src.videoWidth : src.naturalWidth, h = T === 'CANVAS' ? src.height : T === 'VIDEO' ? src.videoHeight : src.naturalHeight; if(!w || !h) return null;
   const k = Math.min(w, h), o = document.createElement('canvas'); o.width = o.height = t;
   try{ o.getContext('2d').drawImage(src, (w - k)/2, src.tagName === 'CANVAS' ? h - k : (h - k)/2, k, k, 0, 0, t, t); }catch(e){ return null; }
   return o;
 }
 
 window.Jeu = {
-  version: 29, appliquer, montrer, vignette, jouer, essayerTransition,
+  version: 30, appliquer, montrer, vignette, jouer, essayerTransition,
   voirFond(i){ fondMax = i === null || i === undefined ? null : +i; if(JEU) rendre(); },   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },

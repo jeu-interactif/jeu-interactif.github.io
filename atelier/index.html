@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V29) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V30) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -190,12 +190,56 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .encadre p{margin:6px 0}
 #pleinBtn{font-size:17px;padding:0 10px}
 :fullscreen #pleinBtn,:-webkit-full-screen #pleinBtn{background:var(--bg3)}
-.carte-image{position:relative;aspect-ratio:16/11;border-radius:12px;border:2px solid var(--line);background:#08100f center/cover no-repeat;overflow:hidden;padding:0;text-align:left}
-.carte-image[aria-pressed="true"]{border-color:var(--acc)}
-.carte-image .num{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.7);border-radius:8px;padding:1px 8px;font-size:12px;font-weight:600}
-.carte-image span.nom{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:13px;font-weight:600}
-.carte-image.nouveau{border-style:dashed;color:var(--soft);display:grid;place-items:center;text-align:center;padding:10px;font-size:14px}
-.carte-image.nouveau b{display:block;font-size:26px;font-weight:400;color:var(--acc)}
+/* V30 : la Galerie photos rangée par chapitres : l'arbre à gauche ; l'image choisie, en petit, et sa fiche à droite (téléphone : sous sa ligne) */
+.gal-outils{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.gal-outils .petit{margin-left:auto}
+.arbre{display:flex;flex-direction:column;gap:2px}
+.ch{display:flex;flex-direction:column}
+.ch-tete{display:flex;align-items:center;gap:4px;min-height:44px;border-radius:10px}
+.ch-pli{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 4px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-variant-numeric:tabular-nums}
+.ch-pli:hover{background:var(--bg2)}
+.ch-fl{display:inline-block;width:14px;color:var(--soft);font-size:14px;transition:transform .15s ease}
+.ch.plie>.ch-tete .ch-fl{transform:rotate(-90deg)}
+.ch-num{font-weight:700;color:var(--acc);font-size:15px}
+.ch-nom{flex:1;min-width:0;padding:6px 8px;border-radius:8px;font-size:16px;font-weight:600;outline:none;cursor:text;overflow-wrap:anywhere}
+.ch .ch .ch-nom{font-size:15px}
+.ch-nom:hover{background:var(--bg2)}
+.ch-nom:focus{background:var(--bg2);box-shadow:inset 0 0 0 1px var(--acc)}
+.ch-nom:empty{min-width:4em;min-height:1.5em}
+.a-classer>.ch-tete .ch-num{padding:0 8px 0 22px;color:var(--soft)}
+.a-classer .ch-nom{cursor:default;color:var(--soft)}
+.a-classer .ch-nom:hover{background:none}
+.ch-compte{flex:none;min-width:1.6em;text-align:right;color:var(--soft);font-size:12.5px}
+.ch-menu{flex:none;width:36px;height:36px;border-radius:18px;border:1px solid transparent;background:transparent;color:var(--soft);font-size:18px;line-height:1}
+.ch-menu:hover,.ch-menu:focus-visible{border-color:var(--line);color:var(--ink)}
+.ch-corps{display:flex;flex-direction:column;gap:2px;margin-left:13px;padding-left:9px;border-left:1px solid var(--line)}
+.ch.plie>.ch-corps{display:none}
+.ch-vide{margin:4px 0 8px;color:var(--soft);font-size:13px}
+.ligne-image{display:flex;align-items:center;gap:9px;width:100%;min-height:52px;padding:4px 8px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);text-align:left;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ligne-image:hover{background:var(--bg2)}
+.ligne-image[aria-pressed="true"]{background:var(--bg3);border-color:var(--acc)}
+.li-num{flex:none;min-width:3.6em;color:var(--soft);font-size:12.5px;font-variant-numeric:tabular-nums}
+.li-vign{flex:none;width:64px;height:42px;border-radius:6px;background:#08100f center/cover no-repeat}
+.li-nom{flex:1;min-width:0;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ligne-image .badge{flex:none;padding:0 8px;border-radius:9px;border:1px solid var(--line);color:var(--soft);font:600 11.5px/18px Inter,system-ui,sans-serif;font-style:normal}
+.ligne-image .badge.anime{border-color:var(--warn);color:var(--warn)}
+@media (max-width:899px){.li-vign{width:52px;height:36px}.li-num{min-width:0}.li-nom{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}.ch-corps{margin-left:9px;padding-left:6px}}
+.arbre.tri,.arbre.tri *{cursor:grabbing!important}
+.ligne-image.saisie{opacity:.35}
+.ligne-image.fantome{position:fixed;z-index:6000;pointer-events:none;margin:0;background:var(--bg3);border-color:var(--acc);box-shadow:0 10px 26px rgba(0,0,0,.6)}
+.ligne-image.cible-avant{box-shadow:inset 0 3px 0 var(--acc)}
+.ligne-image.cible-apres{box-shadow:inset 0 -3px 0 var(--acc)}
+.ch-tete.cible{background:rgba(124,196,176,.16);box-shadow:inset 0 0 0 2px var(--acc)}
+.gal-ajouts{margin-top:14px}
+.gal-detail .vue{aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#08100f;box-shadow:0 0 0 1px var(--line)}
+.gal-detail .vue canvas,.gal-detail .vue img,.gal-detail .vue video{display:block;width:100%;height:100%;object-fit:contain}
+.gal-detail .fiche{border-top:0;margin-top:6px;padding-top:0}
+.gal-detail.dedans{margin:4px 0 10px;padding:10px 12px 2px;border:1px solid var(--acc);border-radius:12px;background:var(--bg2)}
+@media (min-width:900px){
+  .gal{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+  .gal-detail{position:sticky;top:0;max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow-y:auto;scrollbar-width:thin}
+}
+.gal-ch{grid-column:1/-1;margin:8px 0 -2px;color:var(--soft);font-size:12.5px;font-weight:600}
 /* « La page » (V13) : de petites touches légères (Fond, Images, Titres, Textes, Touches) qui grossissent sous la souris ;
    puis des onglets de dossier « Image 1, Image 2… » : le dossier choisi s'ouvre dessous, les autres dépassent derrière */
 #pgTitre,#jTitre{font-size:40px;margin:14px 0 6px;text-align:center}
@@ -420,21 +464,18 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 .app.sans-jeu .cote,.app.sans-jeu .onglets{display:none!important}
 /* V18 : une galerie (ou Mes sauvegardes), c'est l'espace de l'atelier : ni les pages du jeu, ni son aperçu */
 .app.galerie .cote,.app.galerie .onglets{display:none!important}
-.app.galerie:not(.vue-image) .apercu{display:none}
-.app.galerie:not(.vue-image) .panneau > section{max-width:900px;margin-left:auto;margin-right:auto}
+.app.galerie .apercu{display:none}
+.app.galerie .panneau > section{max-width:900px;margin-left:auto;margin-right:auto}
+.app.galerie .panneau > section#p-images{max-width:1180px}   /* V30 : l'arbre des chapitres à gauche, l'image choisie à droite */
 /* V19 : « Essayer » : le jeu prend toute la place, comme pour un joueur ; « Modifier » (ou Échap) ramène l'atelier */
 .app.essai .cote,.app.essai .onglets,.app.essai .panneau,.app.essai #agrandir{display:none!important}
 #debut[hidden]{display:none}
 @media (max-width:899px){.app.essai{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tete" "apercu"}.app.essai .apercu{height:auto}}
 @media (min-width:900px){.app.essai{grid-template-columns:0 minmax(0,1fr) 0}.app.essai .apercu{border-right:0}}
-.vue-grande{display:none}
-.app.vue-image .apercu .boite,.app.vue-image .apercu .barre{display:none}
-.app.vue-image .vue-grande{flex:1;display:grid;place-items:center;min-height:0;container-type:size}
 .vue-grande .vue{width:min(100cqw - 40px,(100cqh - 40px)*1.6);aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#08100f;box-shadow:0 0 0 1px var(--line),0 12px 32px rgba(0,0,0,.6)}
 .vue-grande canvas,.vue-grande img{display:block;width:100%;height:100%;object-fit:contain}
 @media (min-width:900px){
   .app.galerie{grid-template-columns:0 0 minmax(0,1fr)}
-  .app.galerie.vue-image{grid-template-columns:0 minmax(0,1fr) 470px}
 }
 .retour-page{margin:0 0 6px}
 .enigme{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:8px 14px;margin:12px 0}
@@ -446,7 +487,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V29</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V30</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -454,9 +495,8 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=29"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=30"></iframe></div>
     </div>
-    <div class="vue-grande" id="vueImage"></div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
       <div class="seg" id="mode" role="group" aria-label="Modifier ou essayer"></div>
@@ -538,16 +578,27 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
     <section id="p-images" role="region" aria-labelledby="iTitre" hidden>
       <h2 id="iTitre">Galerie photos</h2>
-      <div class="cartes" id="images"></div>
-      <input type="file" id="fichierPhoto" accept="image/*" hidden>
-      <div class="fiche" id="imageFiche">
-        <label class="champ"><span class="lib">Le nom de cette image</span><input type="text" id="iNom" autocomplete="off"></label>
-        <p class="aide" id="iBase"></p>
-        <div id="reglagesImage"></div>
-        <button class="gros" id="iPoser"></button>
-        <p class="aide" id="iUtilise"></p>
-        <div class="rangee"><button class="petit danger" id="iSuppr">Supprimer cette image</button></div>
+      <div class="gal" id="gal">
+        <div class="gal-liste">
+          <div class="gal-outils"><div class="seg" id="galSorte" role="group" aria-label="Toutes, animées ou fixes"></div><button type="button" class="petit" id="galChapitre">＋ Un chapitre</button></div>
+          <div class="arbre" id="images"></div>
+          <div class="rangee gal-ajouts"><button type="button" class="petit" id="nouvellePhoto">＋ Une photo ou une vidéo</button><button type="button" class="petit" id="nouveauDessin">＋ Une version du manoir dessiné</button></div>
+        </div>
+        <div class="gal-detail" id="imageDetail">
+          <div class="vue-petite" id="vueImage"></div>
+          <div class="fiche" id="imageFiche">
+            <label class="champ"><span class="lib">Le nom de cette image</span><input type="text" id="iNom" autocomplete="off"></label>
+            <p class="aide" id="iBase"></p>
+            <div class="champ"><span class="lib" id="liRange">Rangée dans</span><div id="iRange" data-lab="liRange"></div></div>
+            <div class="rangee"><button type="button" class="petit" id="iHaut">↑ Plus haut</button><button type="button" class="petit" id="iBas">↓ Plus bas</button></div>
+            <div id="reglagesImage"></div>
+            <button class="gros" id="iPoser"></button>
+            <p class="aide" id="iUtilise"></p>
+            <div class="rangee"><button class="petit danger" id="iSuppr">Supprimer cette image</button></div>
+          </div>
+        </div>
       </div>
+      <input type="file" id="fichierPhoto" accept="image/*,video/mp4,video/webm" hidden>
       <h2>Un tout nouveau dessin</h2>
       <textarea id="idees" placeholder="Décris le lieu, l'heure, l'ambiance, ce qui bouge…"></textarea>
     </section>
@@ -648,9 +699,9 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=29"></script>
-<script src="qr.js?v=29"></script>
-<!-- ?v= : à changer à chaque version (V29) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="atelier.js?v=29"></script>
+<script src="../decors/manoir.js?v=30"></script>
+<script src="qr.js?v=30"></script>
+<!-- ?v= : à changer à chaque version (V30) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
+<script src="atelier.js?v=30"></script>
 </body>
 </html>
