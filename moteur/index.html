@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V34). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V35). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -30,6 +30,10 @@ button{font:inherit;color:inherit}
 .el.image.plein{border-radius:0}
 .el.image canvas,.el.image img,.el.image video{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .el.image video,.fond-image video{pointer-events:none}   /* V30 : une vidéo (elle tourne en boucle, sans le son) */
+/* V35 : une vidéo avec le son, jouée une fois (un personnage qui parle) : ▶ si l'appareil refuse de lancer le son tout seul, ↻ pour la réécouter */
+.el.image .ecouter{position:absolute;left:50%;top:50%;width:clamp(46px,calc(var(--k)*64px),88px);height:clamp(46px,calc(var(--k)*64px),88px);transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(8,16,15,.6);color:#fff;font-size:clamp(20px,calc(var(--k)*26px),36px);line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.el.image .ecouter[hidden]{display:none}
+body.edition .el.image .ecouter{display:none}
 .el.texte{white-space:pre-line;overflow-wrap:break-word;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.55)}
 .el.texte.titre{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance}
 .el.texte.normal{line-height:1.45;color:#dde3df}
@@ -63,9 +67,9 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V34</p>
-<script src="/decors/manoir.js?v=34"></script>
-<script src="/moteur/enigmes.js?v=34"></script>
+<p class="ver" id="ver">V35</p>
+<script src="/decors/manoir.js?v=35"></script>
+<script src="/moteur/enigmes.js?v=35"></script>
 <script>
 (function(){
 'use strict';
@@ -109,23 +113,38 @@ function fondsPoser(L){   // chaque fond couvre tout l'écran : sa couleur, et s
   });
 }
 function sansEnigme(){ if(enq){ enq.inst.detruire(); enq.n.remove(); enq = null; } }
-function vider(){ finirEcrire(); sansFond(); sansEnigme(); noeuds.forEach(o => { clearTimeout(o.tFin); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
+function vider(){ finirEcrire(); sansFond(); sansEnigme(); noeuds.forEach(o => { clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
 function contenuImage(o, el){
   const im = (JEU.images || {})[el.image] || null;
-  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '']) : 'aucune';
+  const son = !!(el.son && im && im.type === 'video' && !edition);   // V35 : une vidéo avec le son, une fois (dans l'atelier, en « Modifier » : muette, en boucle)
+  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son]) : 'aucune';
   if(o.cle !== cle){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
-    o.n.querySelectorAll('canvas,img,video').forEach(x => x.remove());
+    o.n.querySelectorAll('canvas,img,video,.ecouter').forEach(x => x.remove()); clearTimeout(o.tSon);
     o.cle = cle;
     if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
     else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
-      const v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.draggable = false; if(im.affiche) v.poster = im.affiche; v.src = im.src; o.n.prepend(v);
-      if(!MOINS){ v.autoplay = true; const j = v.play(); if(j && j.catch) j.catch(() => {}); }
+      const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.draggable = false;
+      if(!son){ v.muted = true; v.defaultMuted = true; v.loop = true; v.setAttribute('muted', ''); }
+      if(im.affiche) v.poster = im.affiche; v.src = im.src; o.n.prepend(v);
+      if(son) parler(o, v, el);
+      else if(!MOINS){ v.autoplay = true; const j = v.play(); if(j && j.catch) j.catch(() => {}); }
     }
     else if(im && im.type === 'dessin'){ const c = document.createElement('canvas'); o.n.prepend(c); if(window.Manoir) o.manoir = window.Manoir.creer(c, im.reglages || {}); }
   } else if(o.manoir && im) o.manoir.regler(im.reglages || {});
   o.n.setAttribute('aria-label', im ? (im.nom || 'Image') : 'Image vide');
+}
+function parler(o, v, el){   // V35 (Luc, 06/12 : « mettre la séquence vidéo à un endroit pour montrer comment on pourrait s'en servir ») : le conteur parle, une fois, avec le son
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'ecouter'; b.hidden = true; o.n.appendChild(b);
+  const montrerB = (t, nom) => { b.textContent = t; b.setAttribute('aria-label', nom); b.title = nom; b.hidden = false; };
+  const lancer = () => {   // l'appareil peut refuser le son sans un toucher du joueur : alors ▶
+    if(!v.isConnected) return;
+    b.hidden = true; v.muted = false;
+    const j = v.play(); if(j && j.catch) j.catch(() => montrerB('▶', 'Écouter'));
+  };
+  b.onclick = e => { e.stopPropagation(); if(v.ended) v.currentTime = 0; lancer(); };
+  v.addEventListener('ended', () => montrerB('↻', 'Réécouter'));
+  o.tSon = setTimeout(lancer, Math.max(0, +el.delai || 0)*1000);   // à son heure (la Chronologie de la page)
 }
 function rendre(){
   const p = pageCourante();
@@ -296,7 +315,7 @@ function finTransition(){
   const x = trans; trans = null;
   clearTimeout(x.t); x.anims.forEach(a => a.cancel());
   x.morts.forEach(o => { clearTimeout(o.tFin); if(o.manoir) o.manoir.arreter(); if(o.inst) o.inst.detruire(); });
-  x.couches.forEach(c => c.remove());
+  x.couches.forEach(c => { c.querySelectorAll('video').forEach(v => v.pause()); c.remove(); });   // V35 : une vidéo qui parlait se tait avec son ancienne page
 }
 function avecTransition(tr, faire, apres){
   finTransition();
@@ -464,7 +483,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 34, appliquer, montrer, vignette, jouer, essayerTransition,
+  version: 35, appliquer, montrer, vignette, jouer, essayerTransition,
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },

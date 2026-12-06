@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V34 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V35 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -132,6 +132,80 @@ const IMAGES_DEPART = [
 ];
 // une énigme de départ que Luc a précisée ensuite : [id, son ancien texte] ; mise à jour seulement s'il n'a pas changé ce texte lui-même
 const RETOUCHES = [['q-plan', 'À partir des témoignages des personnes présentes, on dessine le plan du lieu et le trajet de chacun, avec les moments où ils se sont croisés : on retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.']];
+/* ---------- V35 (Luc, 06/12/2026 : « créer un autre jeu numéro 2 que tu inventes entièrement avec ce qu'on a déjà préparé en utilisant des énigmes,
+   les pages, des touches qui permettent d'aller de l'un à l'autre […] et même mettre la séquence vidéo à un endroit pour montrer comment on pourrait s'en servir ») ----------
+   « Jeu 2 : La Nuit de l'horloger », inventé par Claude avec la galerie : les photos du manoir, Victor Delmas (le conteur de la vidéo, avec le son),
+   quatre personnages du trombinoscope, l'énigme de l'alarme et celle du plan. Semé UNE fois (graine EXEMPLE), seulement dans un atelier qui a déjà
+   un jeu (au départ, un atelier reste sans jeu) ; ensuite il est à Luc : changé ou supprimé, il ne revient pas. Ids fixes : le même sur tous ses appareils. */
+const EXEMPLE = 'j-nuit-horloger';
+function jeuExemple(){
+  const E = window.Enigmes; if(!E) return null;
+  const OR = '#e0b860', CREME = '#f3e6c8';
+  const pg = (id, nom, fond, tr, els) => {   // els : [élément, mise téléphone, mise ordinateur]
+    const p = {id: 'pg-h-' + id, nom, fonds: [Object.assign({id: 'fd-h-' + id, nom: '', couleur: '#0b1513', image: ''}, fond)], elements: [], mises: {tel: {}, pc: {}}};
+    if(tr) p.transition = tr;
+    (els || []).forEach(([e, tel, pc], z) => { e.id = 'e-h-' + id + '-' + e.id; p.elements.push(e); p.mises.tel[e.id] = Object.assign({z}, tel); p.mises.pc[e.id] = Object.assign({z}, pc); });
+    return p;
+  };
+  const titre = (id, texte, o) => Object.assign({id, type: 'texte', style: 'titre', texte, police: 'elegante', couleur: CREME}, o || {});
+  const texte = (id, texte, o) => Object.assign({id, type: 'texte', style: 'normal', texte}, o || {});
+  const touche = (id, texte, fonction, o) => Object.assign({id, type: 'touche', texte, fonction, couleur: OR}, o || {});
+  const conteur = {type: 'page', cible: 'pg-h-conteur'};
+  const reecouter = id => [touche(id, '↺ Réécouter Victor', conteur, {style: 'contour'}), {x: 15, y: 86.5, l: 70, h: 6.5, taille: 17}, {x: 52, y: 84, l: 20, h: 8, taille: 19}];
+  // l'énigme de l'alarme (le modèle simple) : le code est une heure, celle où Victor remonte ses horloges
+  const alarme = E.modele('simple', {id: 'q-alarme', nom: 'Désarmer l\'alarme'});
+  Object.assign(alarme, {etiquettes: ['Seul ou à plusieurs', 'Réflexion'], photo: 'i-digicode',
+    texte: 'Victor oublie toujours son code. Alors il l\'a caché dans un petit mot, glissé sous le paillasson :\n« Mon code, c\'est l\'heure où je remonte toutes mes horloges, chaque soir. À cette heure-là, la grande aiguille est sur le 9, et la petite entre le 9 et le 10. »\nCompose les quatre chiffres de cette heure (20 h 30 s\'écrirait 2030).',
+    reponse: {question: 'Le code de l\'alarme', acceptes: ['2145', '21h45'], gagneTitre: 'L\'alarme se tait.', gagneTexte: '21 h 45 : l\'heure où Victor remonte ses horloges. Un déclic… la porte s\'ouvre.', faux: 'Un bip sec : ce n\'est pas le bon code.'},
+    indices: ['Quand la grande aiguille est sur le 9, il est « moins le quart » : 45 minutes.', 'La petite aiguille est entre le 9 et le 10, et c\'est le soir : il est 21 heures passées.']});
+  // l'énigme du plan : celle des démos, avec quatre invités du trombinoscope (Gabriel, le notaire, prend la place du coupable)
+  const plan = E.modele('plan', {id: 'q-plan', nom: 'Qui a cassé le vase bleu ?'});
+  const qui = {h: ['Lise', 'i-p-lise-morel', 'Je venais d\'arriver : à 20 h 00, j\'accrochais mon manteau dans le couloir. Puis je suis allée admirer le fameux vase bleu de la bibliothèque : à 20 h 15, il était intact. En ressortant, à 20 h 30, j\'ai croisé Gabriel dans le couloir. À 21 h 00, j\'étais au salon quand Nora a crié.'],
+               p: ['Oscar', 'i-p-oscar-le-goff', 'Nora est passée me dire bonjour dans la salle à manger à 20 h 00. J\'y suis resté jusqu\'à 20 h 15, puis, à 20 h 30 et 20 h 45, je préparais le dessert en cuisine. À 21 h 00, j\'étais revenu dans la salle à manger.'],
+               m: ['Nora', 'i-p-nora-diallo', 'À 20 h 15, j\'étais seule dans la cuisine. À 20 h 30, je suis repassée par la salle à manger, puis je suis allée à la bibliothèque. Dans le couloir, je n\'ai croisé personne. À 21 h 00, en entrant dans la bibliothèque, j\'ai trouvé le vase en morceaux !'],
+               v: ['Gabriel', 'i-p-gabriel-roussel', 'J\'ai relu les papiers de Victor dans le bureau jusqu\'à 20 h 15. Ensuite, je suis allé lire au calme dans la véranda : à 21 h 00, j\'y étais quand Nora a crié. Je n\'ai rien vu, rien entendu.']};
+  plan.personnages.forEach(x => { const q = qui[x.id]; if(q){ x.nom = q[0]; x.photo = q[1]; x.dit = q[2]; } });
+  plan.texte = 'À 21 h 00, le vase bleu de Victor a été retrouvé en morceaux dans la bibliothèque. Quatre invités étaient dans la maison. Lis leurs témoignages et déplace chacun sur le plan, heure par heure : qui l\'a cassé, et quand ?';
+  Object.assign(plan.reponse, {gagneTitre: 'Gabriel, à 20 h 45 !', gagneTexte: 'Pour aller du couloir à la véranda, Gabriel a dû traverser la bibliothèque : la véranda n\'a pas d\'autre porte. À 20 h 45, il y était seul avec le vase… et il s\'est bien gardé de le dire.'});
+  plan.indices[0] = 'Commence par Oscar : son témoignage le place à toutes les heures.';
+  const pages = [
+    pg('accueil', 'Accueil', {image: 'i-grilles-anime', apparition: 'fondu', duree: 2}, {type: 'noir', duree: 1.5}, [
+      [titre('titre', 'La Nuit de l\'horloger', {apparition: 'lettres', delai: 1, duree: 1.8}), {x: 5, y: 54, l: 90, h: 12, taille: 46, align: 'center'}, {x: 10, y: 57, l: 80, h: 12, taille: 78, align: 'center'}],
+      [texte('sous', 'Une enquête au manoir Delmas.\nCe soir, Victor vous attend.', {apparition: 'fondu', delai: 3, duree: 1.2}), {x: 8, y: 67, l: 84, h: 8, taille: 17, align: 'center'}, {x: 20, y: 71, l: 60, h: 7, taille: 22, align: 'center'}],
+      [touche('go', 'Commencer', {type: 'demarrer'}, {apparition: 'fondu', delai: 4, duree: 1}), {x: 20, y: 80, l: 60, h: 7, taille: 20}, {x: 40, y: 82, l: 20, h: 8, taille: 22}]]),
+    Object.assign(pg('joueurs', 'Les enquêteurs', {image: 'i-grilles-ferme'}, {type: 'fondu', duree: 1.2}), {type: 'parametrage',
+      parametrage: E.normParam({titre: 'Les enquêteurs', texte: 'Qui mène l\'enquête ce soir ? Écrivez vos prénoms.', mini: 1, maxi: 6, telephones: false, bouton: 'Entrer dans le domaine'})}),
+    // la vidéo du conteur : avec le son, une fois (son dossier : « Le son ») ; le texte et la touche arrivent quand Victor a fini de parler (la Chronologie)
+    pg('conteur', 'Victor, le conteur', {couleur: '#000000'}, {type: 'fondu', duree: 1.5}, [
+      [texte('son', '🔊 Monte le son', {apparition: 'fondu', duree: .8, sortie: 'fondu', sortieA: 6, sortieDuree: 1}), {x: 5, y: 3.5, l: 90, h: 4, taille: 15, align: 'center'}, {x: 30, y: .8, l: 40, h: 3.5, taille: 15, align: 'center'}],
+      [{id: 'video', type: 'image', image: 'i-conteur-flow', son: true}, {x: 0, y: 9, l: 100, h: 47}, {x: 12, y: 5.5, l: 76, h: 68}],
+      [texte('recit', '« Ce soir, j\'ai réuni quatre amis au manoir. À 21 h, un cri : le vase bleu de ma bibliothèque gisait en morceaux. Je compte sur vous pour trouver le coupable… Mais d\'abord, il faut entrer ! »',
+             {police: 'elegante', couleur: CREME, apparition: 'fondu', delai: 8.5, duree: 1.5}), {x: 7, y: 58, l: 86, h: 22, taille: 19, align: 'center'}, {x: 14, y: 75, l: 72, h: 10, taille: 22, align: 'center'}],
+      [touche('suivre', 'Suivre Victor', {type: 'suivant'}, {apparition: 'fondu', delai: 10, duree: 1}), {x: 20, y: 85, l: 60, h: 7, taille: 19}, {x: 40, y: 88, l: 20, h: 7.5, taille: 20}]]),
+    pg('porte', 'Devant la porte', {image: 'i-entree-crepuscule'}, {type: 'flou', duree: 1.2}, [
+      [titre('titre', 'Devant la porte', {apparition: 'fondu', duree: 1}), {x: 5, y: 5, l: 90, h: 7, taille: 38, align: 'center'}, {x: 8, y: 57, l: 64, h: 10, taille: 58, align: 'center'}],
+      [texte('txt', 'La porte du manoir est fermée, et l\'alarme veille. Pour entrer, il faut composer le bon code sur le digicode.', {apparition: 'fondu', delai: .8, duree: 1.2, gras: true}), {x: 7, y: 13, l: 86, h: 12, taille: 17, align: 'center'}, {x: 12, y: 68, l: 56, h: 8, taille: 22, align: 'center'}],
+      [touche('code', 'Approcher du digicode', {type: 'suivant'}, {apparition: 'fondu', delai: 1.6, duree: 1}), {x: 15, y: 77, l: 70, h: 7, taille: 19}, {x: 28, y: 84, l: 20, h: 8, taille: 19}],
+      reecouter('revoir')]),
+    Object.assign(pg('alarme', 'Désarmer l\'alarme', {couleur: '#0b1513'}, {type: 'fondu', duree: 1.2}), {type: 'enigme', enigme: alarme}),
+    pg('hall', 'Le hall', {image: 'i-hall-heure-bleue'}, {type: 'noir', duree: 1.5}, [
+      [titre('titre', 'Le hall, 21 h 45', {apparition: 'fondu', duree: 1}), {x: 5, y: 5, l: 90, h: 7, taille: 38, align: 'center'}, {x: 10, y: 5, l: 80, h: 10, taille: 58, align: 'center'}],
+      [texte('txt', 'Victor vous attendait. « Il y a trois quarts d\'heure, Nora a crié : le vase bleu de la bibliothèque était en morceaux. Quatre invités étaient là. Voici mon plan de la maison… et ce qu\'ils m\'ont dit. »',
+             {apparition: 'lettres', delai: .8, duree: 4}), {x: 7, y: 13, l: 86, h: 20, taille: 17, align: 'center'}, {x: 20, y: 17, l: 60, h: 12, taille: 22, align: 'center'}],
+      [touche('plan', 'Ouvrir le plan', {type: 'suivant'}, {apparition: 'fondu', delai: 5, duree: 1}), {x: 15, y: 77, l: 70, h: 7, taille: 19}, {x: 28, y: 84, l: 20, h: 8, taille: 19}],
+      reecouter('revoir')]),
+    Object.assign(pg('plan', 'Qui a cassé le vase bleu ?', {couleur: '#0b1513'}, {type: 'fondu', duree: 1.2}), {type: 'enigme', enigme: plan}),
+    pg('fin', 'Le mot de la fin', {image: 'i-piece-bibliotheque'}, null, [
+      [titre('titre', 'Affaire résolue', {apparition: 'lettres', duree: 1.2}), {x: 5, y: 5, l: 90, h: 7, taille: 40, align: 'center'}, {x: 10, y: 5, l: 80, h: 10, taille: 62, align: 'center'}],
+      [texte('txt', 'Gabriel finit par avouer : il cherchait, derrière les livres, le testament de Victor… et son coude a heurté le vase.\nVictor sourit : « Le vrai trésor de ce manoir, ce sont ses histoires. Revenez quand vous voulez. »',
+             {apparition: 'fondu', delai: 1.5, duree: 1.5}), {x: 7, y: 14, l: 86, h: 24, taille: 17, align: 'center'}, {x: 20, y: 18, l: 60, h: 14, taille: 22, align: 'center'}],
+      [touche('rejouer', 'Rejouer', {type: 'accueil'}, {apparition: 'fondu', delai: 3, duree: 1}), {x: 15, y: 77, l: 70, h: 7, taille: 19}, {x: 28, y: 84, l: 20, h: 8, taille: 19}],
+      reecouter('revoir')])
+  ].map(normPage);
+  return {id: EXEMPLE, nom: 'Jeu 2 : La Nuit de l\'horloger', personnages: [], enigmes: ['q-alarme', 'q-plan'], images: [], adresse: null, enLigne: null, pages, cote: [],
+          concept: 'Le jeu n° 2, inventé par Claude avec la galerie, pour montrer ce que l\'atelier sait faire : des pages, des touches pour aller de l\'une à l\'autre (et revenir en arrière), deux énigmes (le code de l\'alarme, le plan et les trajets) et Victor, le conteur de la vidéo, qui parle avec le son.',
+          joueurs: 1, prix: 'gratuit'};
+}
 function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ensuite elles sont à Luc : changées ou supprimées, elles ne reviennent pas
   if(!Array.isArray(o.graines)) o.graines = [];
   if(!Array.isArray(o.ideesJeux)) o.ideesJeux = [];
@@ -169,6 +243,11 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
     if(o.chapitres.some(x => x.id === 'ch-manoir-enfantin')) o.images.forEach(im => { if(im.type === 'dessin' && !im.chapitre) im.chapitre = 'ch-manoir-enfantin'; });
   }
   normChapitres(o);
+  if(!o.graines.includes(EXEMPLE)){   // V35 : le jeu n° 2 inventé par Claude, une fois, et seulement si l'atelier a déjà un jeu
+    o.graines.push(EXEMPLE);
+    const j = o.jeux.length && !o.jeux.some(x => x.id === EXEMPLE) ? jeuExemple() : null;
+    if(j){ const ids = new Set(o.images.map(im => im.id)); j.images = [...imagesPosees(j)].filter(id => ids.has(id)); o.jeux.push(j); }
+  }
   return o;
 }
 function normChapitres(o){   // un parent disparu (ou une boucle) : au premier niveau ; une image dans un chapitre disparu : « À classer »
@@ -1135,6 +1214,7 @@ function rendreFiche(){
   let h = '';
   const imF = e.type === 'image' ? trouver(P.images, e.image) : null, dessin = !!imF && imF.type === 'dessin', bouge = !!imF && anime(imF);   // V25 : un dessin : animée ou fixe, et ses réglages à lui ; V30 : une vidéo aussi (sans réglages)
   if(bouge) h += `<div class="oui-non"><span id="lfAnime">L'image</span><div class="seg" id="fAnime" role="group" aria-labelledby="lfAnime"></div></div>`;
+  if(imF && imF.type === 'video' && !e.fixe) h += `<div class="oui-non"><span id="lfSon">Le son</span><div class="seg" id="fSon" role="group" aria-labelledby="lfSon"></div></div>`;   // V35
   if(dessin) h += '<div class="reglages-el" id="fReglages"></div>';
   f.classList.toggle('fiche-to', e.type === 'touche');   // V33 : le dossier d'une touche, serré (Luc : « l'objectif étant de gagner en hauteur »)
   if(e.type === 'touche'){   // V33 (Luc : « d'abord l'onglet, après le nom de cette touche […] Et après, sa fonction, et ensuite son design ») : chaque réglage sur une ligne, à côté de son nom
@@ -1171,6 +1251,7 @@ function rendreFiche(){
   f.innerHTML = h;
   const maj = () => { changer(true); rendreCalques(); };
   if(bouge) seg($('fAnime'), [[false, 'Animée'], [true, 'Fixe']], () => !!e.fixe, v => { if(v) e.fixe = true; else delete e.fixe; changer(true); rendreFiche(); });
+  if($('fSon')) seg($('fSon'), [[false, 'Sans, en boucle'], [true, 'Avec, une fois']], () => !!e.son, v => { if(v) e.son = true; else delete e.son; changer(true); });   // V35 : un personnage qui parle
   if(dessin){
     const r = $('fReglages');
     REGLAGES.forEach(([k, lib, opts]) => {
@@ -1748,7 +1829,7 @@ function rendreImages(){
   vueImage(montre ? im : null);
   if(!montre) return;
   $('iNom').value = im.nom || '';
-  $('iBase').textContent = im.type === 'photo' ? 'Une photo : fixe.' : im.type === 'video' ? 'Une vidéo : animée. Ici, le haut-parleur 🔊 met le son ; dans le jeu, elle tourne en boucle, sans le son.' : 'Un dessin animé, fait par Claude.';
+  $('iBase').textContent = im.type === 'photo' ? 'Une photo : fixe.' : im.type === 'video' ? 'Une vidéo : animée. Ici, le haut-parleur 🔊 met le son ; dans un jeu, elle tourne en boucle sans le son, ou elle se joue une fois avec le son (dans son dossier : « Le son »).' : 'Un dessin animé, fait par Claude.';
   rendreRange(im);
   const fr = imsDe(im.chapitre || ''), i = fr.indexOf(im);
   $('iHaut').disabled = i <= 0; $('iBas').disabled = i < 0 || i >= fr.length - 1;
@@ -2645,6 +2726,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#imGalerie [data-fim]', 'Une image de la galerie', 'Touche-la : elle prend la place de celle-ci, au même endroit.'],
   ['#imNom', 'Son nom', 'Touche-le pour l\'écrire : le nom de cette image sur cette page. Efface-le : elle reprend le nom de la galerie.'],
   ['#fAnime', 'Animée ou fixe', 'Animée : elle bouge (le dessin : les nuages, les fenêtres, les hiboux… ; la vidéo tourne en boucle). Fixe : une image arrêtée.'],
+  ['#fSon', 'Le son', 'Sans : la vidéo tourne en boucle, muette. Avec : quand le joueur arrive sur la page, elle se joue une fois, avec le son (un personnage qui parle) ; à la fin, ↻ pour la réécouter.'],
   ['#fReglages', 'Ses réglages', 'L\'heure, les nuages, la brume… pour cette image, sur cette page. La galerie garde les siens.'],
   ['#fPlein', 'En fond', 'Oui : l\'image couvre tout l\'écran, derrière tout le reste.'],
   ['#toNom', 'Son nom', 'Ce qui est écrit sur la touche : touche-le pour l\'écrire. Tu peux aussi l\'écrire dans l\'aperçu : touche-la une 2e fois.'],
