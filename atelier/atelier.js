@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V19 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V20 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -37,8 +37,30 @@ const REGLAGES_DEPART = {heure: '18h', penombre: 'va-et-vient', nuages: 'quelque
 const DEFAUT = {   // l'atelier de départ : aucun jeu ; dans les galeries, le manoir dessiné par Claude
   format: 3, enregistre: null, modifie: null, jeux: [],
   images: [{id: 'manoir-crepuscule', nom: 'Le manoir au crépuscule', type: 'dessin', base: 'manoir', reglages: Object.assign({}, REGLAGES_DEPART)}],
-  personnages: [], enigmes: [], tableaux: [], voix: {retenues: []}, idees: '', corbeille: []
+  personnages: [], enigmes: [], graines: [], tableaux: [], voix: {retenues: []}, idees: '', corbeille: []
 };
+const ENIGMES_DEPART = [   // V20, Luc (06/12/2026) : les énigmes de départ de la galerie, avec leur principe quand il l'a donné
+  {id: 'q-planning', nom: 'Rechercher le responsable grâce au planning', principe: ''},
+  {id: 'q-cle', nom: 'Reconstituer une clé pour ouvrir une porte', principe: ''},
+  {id: 'q-mots', nom: 'Rechercher une liste de mots', principe: 'Une personne mime ; une deuxième personne dit ce que la première mime ; la troisième personne doit deviner.'},
+  {id: 'q-intrus', nom: 'Rechercher l\'intrus', principe: 'Dans le genre du jeu « Qui est-ce ? ».'},
+  {id: 'q-pris', nom: 'Ne pas se faire prendre', principe: 'Une plateforme de jeu : les joueurs déplacent leur personnage sans se faire prendre, soit par le méchant, soit par un patron qui surveille.'},
+  {id: 'q-puzzle', nom: 'Puzzle', principe: ''},
+  {id: 'q-pendu', nom: 'Le pendu', principe: ''},
+  {id: 'q-coffre', nom: 'Composer un code dans un coffre-fort caché dans un mur', principe: ''},
+  {id: 'q-indice', nom: 'Retrouver un indice', principe: 'Un maître de cérémonie cache un indice dans sa propre maison et le prend en photo. Une IA crée des mots autour de cette photo pour faire comprendre l\'indice, mais sans dire les mots principaux.'},
+  {id: 'q-sol', nom: 'Les zones au sol', principe: 'Au sol, des zones où il ne faut pas marcher et des zones où il faut marcher. Le téléphone ou la tablette du joueur principal (celui qui fait le jeu) lui permet de regarder ses pieds ; le téléphone d\'un autre joueur regarde s\'il respecte le jeu ; et le jeu surveille les pieds du joueur pour voir s\'il gagne ou perd.'},
+  {id: 'q-ordre', nom: 'Remettre les images dans l\'ordre', principe: 'Plusieurs images qui racontent une histoire, comme une BD : le joueur doit les remettre dans le bon ordre pour résoudre l\'énigme.'}
+];
+function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ensuite elles sont à Luc : changées ou supprimées, elles ne reviennent pas
+  if(!Array.isArray(o.graines)) o.graines = [];
+  ENIGMES_DEPART.forEach(q => {
+    if(o.graines.includes(q.id)) return;
+    o.graines.push(q.id);
+    if(!o.enigmes.some(x => x.id === q.id)) o.enigmes.push(Object.assign({question: '', reponse: '', indice: ''}, q));
+  });
+  return o;
+}
 const REGLAGES = [
   ['heure', "L'heure", [['17h', '17 h'], ['18h', '18 h'], ['19h', '19 h'], ['nuit', 'Nuit']]],
   ['penombre', 'La pénombre', [['va-et-vient', 'Va et vient'], ['fixe', 'Ne bouge pas']]],
@@ -112,7 +134,8 @@ function normPage(p){
 let fondSel = '';   // le fond ouvert dans l'onglet Fond
 const fondCourant = p => { if(!Array.isArray(p.fonds) || !p.fonds.length) p.fonds = [fondNouveau()]; return trouver(p.fonds, fondSel) || p.fonds[0]; };
 const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x && x.image).map(x => ({type: 'image', image: x.image}));
-function completer(p){
+function completer(p){ return semer(completer0(p)); }   // V20 : avec les énigmes de départ (sans changer la date : rien à envoyer pour elles seules)
+function completer0(p){
   const o = clone(DEFAUT);
   if(!p || typeof p !== 'object') return o;
   // les anciens ateliers (V8 et avant) contenaient l'essai « L'Héritage Valmont » : on n'en reprend rien
@@ -121,6 +144,7 @@ function completer(p){
   o.images = (tableau(p.images) || o.images).map(normImage);
   o.personnages = tableau(p.personnages) || [];
   o.enigmes = tableau(p.enigmes) || [];
+  o.graines = Array.isArray(p.graines) ? p.graines.filter(x => typeof x === 'string') : [];
   o.tableaux = (tableau(p.tableaux) || []).filter(t => t && t.page).map(t => ({id: t.id || nouvelId('t'), nom: t.nom || 'Tableau', depuis: t.depuis || '', page: normPage(t.page)}));
   o.voix = Object.assign({retenues: []}, p.voix || {}); if(!Array.isArray(o.voix.retenues)) o.voix.retenues = [];
   const normJeu = j => {
@@ -1193,13 +1217,14 @@ function rendreEnigmes(){
     const c = document.createElement('div'); c.className = 'enigme';
     const dans = P.jeux.filter(j => j.enigmes.includes(q.id)).map(j => j.nom);
     c.innerHTML = `<label class="champ"><span class="lib">Son nom</span><input type="text" class="nom" autocomplete="off"></label>
+      <label class="champ"><span class="lib">Son principe (comment elle se joue)</span><textarea class="principe"></textarea></label>
       <label class="champ"><span class="lib">L'énigme (ce que lit le joueur)</span><textarea class="question"></textarea></label>
       <label class="champ"><span class="lib">La réponse</span><input type="text" class="reponse" autocomplete="off"></label>
       <label class="champ"><span class="lib">Un indice, si le joueur bloque</span><textarea class="indice"></textarea></label>
       <p class="aide">${dans.length ? 'Dans : ' + esc(dans.join(', ')) : 'Dans aucun jeu pour l\'instant.'}</p>
       <div class="rangee"><button type="button" class="petit danger suppr">Supprimer cette énigme</button></div>`;
     box.appendChild(c);
-    ['nom', 'question', 'reponse', 'indice'].forEach(k => { const x = c.querySelector('.' + k); x.value = q[k] || ''; x.oninput = () => { q[k] = x.value; changer(false); }; });
+    ['nom', 'principe', 'question', 'reponse', 'indice'].forEach(k => { const x = c.querySelector('.' + k); x.value = q[k] || ''; x.oninput = () => { q[k] = x.value; changer(false); }; });
     confirmer(c.querySelector('.suppr'), () => { P.enigmes.splice(P.enigmes.indexOf(q), 1); P.jeux.forEach(j => { j.enigmes = j.enigmes.filter(x => x !== q.id); }); rendreEnigmes(); changer(false); });
   });
   if(!P.enigmes.length) box.innerHTML = '<p class="aide">Aucune énigme pour l\'instant.</p>';
@@ -1231,7 +1256,7 @@ function reprendreTableau(t){   // une copie du tableau archivé, à la fin du j
   etat('« ' + (p.nom || 'Sans nom') + ' » est ajouté en dernière page.', 'ok'); setTimeout(montrerEtat, 4000);
 }
 $('ajouterEnigme').onclick = () => {
-  const q = {id: nouvelId('q'), nom: 'Énigme ' + (P.enigmes.length + 1), question: '', reponse: '', indice: ''};
+  const q = {id: nouvelId('q'), nom: 'Énigme ' + (P.enigmes.length + 1), principe: '', question: '', reponse: '', indice: ''};
   P.enigmes.push(q); rendreEnigmes(); changer(false);
   const champs = $('enigmes').querySelectorAll('.nom'), dernier = champs[champs.length - 1];
   if(dernier){ dernier.focus(); dernier.select(); dernier.scrollIntoView({block: 'center', behavior: RM ? 'auto' : 'smooth'}); }
