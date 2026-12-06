@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V24 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V25 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -8,11 +8,13 @@
    qui grossissent sous la souris ; puis des onglets de dossier « Image 1, Image 2… » : le dossier choisi s'ouvre dessous,
    ses réglages dedans, les autres dépassent derrière. Clic droit sur un onglet : renommer, mettre de côté (gardé sur la page,
    mais ni dans l'aperçu ni pour les joueurs), mettre dans la galerie, supprimer. Le nom et la place de la page : à gauche.
-   Un titre, un texte (V14, Luc : « la police, la taille, la couleur d'écriture et son mode d'apparition ») : rien d'autre dans son dossier.
+   Un titre, un texte (V14, Luc : « la police, la taille, la couleur d'écriture et son mode d'apparition ») : rien d'autre dans son dossier ; V25 : et le texte lui-même.
    Le fond (V16) : une couleur unie, ou une image de la galerie, animée ou fixe (V24 : plus de case « Chercher », Luc : inutile).
    V17 : plusieurs fonds par page (Luc : « fond 1, fond 2, fond 3 ») : p.fonds = [{id, nom, couleur, image}], Fond 1 tout en dessous ;
    le même sur le téléphone et l'ordinateur (Luc : « ce sera les deux » ; la V16 en avait un par version).
    Les images n'ont plus « En fond, sur tout l'écran » (Luc, 06/12 : le fond a son onglet) : une ancienne image en fond devient le fond de sa version.
+   V25 (Luc, 06/12) : le dossier d'une image : « Choisir » (la galerie : Toutes, Animées, Fixes) à la place de « Montré » (déjà plus bas) ; son nom
+   s'écrit en haut, sans case ; un dessin : animée ou fixe (e.fixe), et ses réglages à lui (e.reglages : seulement ce qu'on change ici).
    L'atelier n'écrit rien (appareil, site) tant qu'il n'a pas lu le travail gardé (V16 : le 06/12, une vieille copie du programme
    avait laissé l'atelier vide, puis « Nouveau jeu » avait écrit par-dessus le travail de Luc). À chaque nouvelle version : une copie de sécurité.
    Pas de textes d'explication (Luc, 05/12) : menu ☰ → « Mode d'emploi » (V13), une bulle explique chaque chose sous la souris.
@@ -56,7 +58,8 @@ const ENIGMES_DEPART = [   // V20, Luc (06/12/2026) : les énigmes de départ de
   {id: 'q-sol', nom: 'Les zones au sol', principe: 'Au sol, des zones où il ne faut pas marcher et des zones où il faut marcher. Le téléphone ou la tablette du joueur principal (celui qui fait le jeu) lui permet de regarder ses pieds ; le téléphone d\'un autre joueur regarde s\'il respecte le jeu ; et le jeu surveille les pieds du joueur pour voir s\'il gagne ou perd.'},
   {id: 'q-ordre', nom: 'Remettre les images dans l\'ordre', principe: 'Plusieurs images qui racontent une histoire, comme une BD : le joueur doit les remettre dans le bon ordre pour résoudre l\'énigme.'},
   {id: 'q-temoignages', nom: 'Remettre les témoignages dans l\'ordre', principe: 'Les témoignages des gens qui étaient là, en petites séquences vidéo ou audio : le joueur les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.'},
-  {id: 'q-empreinte', nom: 'Reconnaître une empreinte', principe: 'Reconnaître la forme laissée par un objet : une empreinte de pied dans la terre, la marque d\'un objet qui s\'est cassé, ou une voiture qui a peut-être percuté quelque chose et qu\'on reconnaît à sa couleur.'}
+  {id: 'q-empreinte', nom: 'Reconnaître une empreinte', principe: 'Reconnaître la forme laissée par un objet : une empreinte de pied dans la terre, la marque d\'un objet qui s\'est cassé, ou une voiture qui a peut-être percuté quelque chose et qu\'on reconnaît à sa couleur.'},
+  {id: 'q-ment', nom: 'Savoir qui ment', principe: 'Plusieurs témoignages : le joueur les confronte aux indices. L’un d’eux ne tient pas, les indices montrent que ce qu’il dit est faux : ce témoin ment, on comprend qu’il est responsable, et l’enquête se dirige vers lui.'}
 ];
 function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ensuite elles sont à Luc : changées ou supprimées, elles ne reviennent pas
   if(!Array.isArray(o.graines)) o.graines = [];
@@ -204,13 +207,20 @@ function resoudre(j, enLigne){
     if(e.type !== 'image' || e.cote) return;
     const im = trouver(P.images, e.image); if(!im) return;
     imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + '.jpg' : (apercuSrc[im.id] || im.fichier)}
-                                      : {type: 'dessin', nom: im.nom, base: im.base, reglages: clone(im.reglages)};
+                                      : {type: 'dessin', nom: im.nom, base: im.base, reglages: Object.assign(clone(im.reglages), {fige: false})};
   }));
   // dans l'aperçu, le moteur est dans moteur/ : les photos de l'atelier sont dans ../atelier/images/
   if(!enLigne) Object.values(imgs).forEach(im => { if(im.type === 'photo' && !/^data:/.test(im.src)) im.src = '../atelier/' + im.src; });
   // dans l'aperçu, les pages mises de côté sont là aussi (pour les modifier), mais le jeu ne passe pas par elles ; le jeu fini ne les a pas
   const pages = (enLigne ? clone(j.pages) : clone(j.pages).concat(clone(j.cote || []).map(p => Object.assign(p, {cote: true}))))
     .map(p => Object.assign(p, {elements: p.elements.filter(e => !e.cote)}));   // les éléments mis de côté restent dans l'atelier seulement
+  pages.forEach(p => p.elements.forEach(e => {   // V25 : une image avec ses propres réglages (l'heure…), ou fixe : sa propre entrée pour le moteur
+    const im = e.type === 'image' && imgs[e.image];
+    if(!im || im.type !== 'dessin' || (!e.reglages && !e.fixe)) return;
+    const id = e.image + '~' + e.id;
+    imgs[id] = Object.assign({}, im, {reglages: Object.assign({}, im.reglages, e.reglages || {}, {fige: !!e.fixe})});
+    e.image = id;
+  }));
   return {nom: j.nom, pages, images: imgs,
           personnages: j.personnages.map(id => trouver(P.personnages, id)).filter(Boolean).map(p => ({id: p.id, nom: p.nom, affiche: p.affiche || '', role: p.role || '', couleur: p.couleur, voix: p.voix})),
           enigmes: j.enigmes.map(id => trouver(P.enigmes, id)).filter(Boolean).map(e => ({id: e.id, nom: e.nom, question: e.question || '', reponse: e.reponse || '', indice: e.indice || ''}))};
@@ -227,11 +237,7 @@ function montrerEtat(){
   if(Date.now() < messageJusqua) return;
   const e = $('etat');
   if(cle && ennuiEnvoi){ e.className = 'sale'; e.textContent = 'Gardé ici · pas encore sur le site'; e.title = ennuiEnvoi; }
-  else if(!P.modifie && !P.enregistre){ e.className = 'ok'; e.textContent = 'Ton atelier de départ'; e.title = ''; }
-  else {
-    e.className = 'ok'; e.textContent = 'Enregistré ✓';
-    e.title = cle ? 'Ton travail est gardé à chaque changement, sur cet appareil et sur ton site.' : 'Ton travail est gardé à chaque changement, sur cet appareil. Avec ta clé GitHub, il irait aussi sur ton site.';
-  }
+  else { e.className = ''; e.textContent = ''; e.title = ''; }   // V25 (Luc : « Enregistré ✓ […] ça met un doute ») : rien quand tout va bien ; le travail se garde tout seul, à chaque changement
 }
 const sansDates = o => JSON.stringify(Object.assign({}, o, {modifie: undefined, enregistre: undefined}));
 const temps = o => o ? (Date.parse(o.modifie || o.enregistre || '') || 0) : -1;
@@ -320,7 +326,7 @@ function brancher(){
   m.quandTexte = (id, t, fini) => {   // le texte écrit directement dans l'aperçu
     const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
     e.texte = t; changer(false);
-    const f = $('fTexte'); if(f && sel.el === id && document.activeElement !== f) f.value = t;
+    const f = $('fTexte') || $('fEcrit'); if(f && sel.el === id && document.activeElement !== f) f.value = t;   // le dossier suit ce qu'on écrit dans l'aperçu
     rendreCalques();
     if(fini) changer(true);
   };
@@ -788,10 +794,14 @@ function rendreCalques(){
     const onglets = els.map((e, i) => `<button type="button" role="tab" class="dos${e.cote ? ' de-cote' : ''}${e.id === sel.el ? ' choisi' : ''}" data-el="${esc(e.id)}" aria-selected="${e.id === ouvert}">${mot} ${i + 1}</button>`).join('')
       + `<button type="button" class="dos ajout" id="ajoutFam" aria-label="Ajouter ${un}">${els.length ? '＋' : '＋ Ajouter'}</button>`;
     const dossier = x ? `<div class="dossier" data-ligne="${esc(x.id)}" role="tabpanel">
-        <div class="dos-tete">${famille === 'image' ? '<i class="vign" aria-hidden="true"></i>' : ''}<span><b class="nom"></b><small></small></span>${x.cote
+        <div class="dos-tete">${famille === 'image' ? '<i class="vign" aria-hidden="true"></i>' : ''}<span>${famille === 'image' && !x.cote
+          ? '<b class="nom" id="imNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Le nom de l\'image"></b>' : '<b class="nom"></b>'}<small></small></span>${x.cote
           ? `<button type="button" class="oeil" data-remettre="${esc(x.id)}">↩ Remettre</button>`
+          : famille === 'image' ? '<button type="button" class="oeil choisir" id="imChoisir" aria-expanded="false" aria-controls="imChoix">Choisir</button>'
+          : famille === 'touche' ? ''   // V25 : « Montré » faisait doublon avec « Sur le téléphone / Sur l'ordinateur », dans son dossier
           : `<button type="button" class="oeil" data-oeil="${esc(x.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}"></button>`}</div>
-        ${x.cote ? '' : '<div class="fiche-el" id="elFiche"></div>'}</div>` : '';
+        ${x.cote ? '' : (famille === 'image' ? '<div class="im-choix" id="imChoix" hidden><div class="fond-sorte"><div class="seg" id="imSorte" role="group" aria-label="Toutes, animées ou fixes"></div></div><div class="fonds-galerie" id="imGalerie"></div></div>' : '')
+          + '<div class="fiche-el" id="elFiche"></div>'}</div>` : '';
     box.innerHTML = `<div class="onglets-dos${x ? ' ouvert' : ''}" role="tablist" aria-label="${esc(nom)}">${onglets}</div>${dossier}`;
     box.querySelectorAll('.dos[data-el]').forEach(b => { b.onclick = () => {
       if(Date.now() - sansClicCarte < 600) return;   // un appui long vient d'ouvrir son menu
@@ -799,19 +809,56 @@ function rendreCalques(){
       if(sel.el === id && ficheOuverte) ficheOuverte = false; else { sel.el = id; ficheOuverte = true; }   // toucher l'onglet du dossier ouvert le referme
       rendreCalques(); rendreFiche(); appliquer();
     }; });
-    $('ajoutFam').onclick = () => { const e = ajouter(famille); rendreMiseEnPage(); if(e && e.type !== 'image') ecrireDans(e.id); };
+    $('ajoutFam').onclick = () => { const e = ajouter(famille); rendreMiseEnPage(); if(e && e.type !== 'image') ecrireDans(e.id); else if(e) ouvrirChoix(pageCourante(), e, true); };   // V25 : une image : la galerie s'ouvre pour la choisir
     box.querySelectorAll('[data-oeil]').forEach(b => { b.onclick = () => { const m = mise(p, format, b.dataset.oeil); m.cache = !m.cache; changer(true); rendreCalques(); rendreFiche(); }; });
     box.querySelectorAll('[data-remettre]').forEach(b => { b.onclick = () => { const y = trouver(p.elements, b.dataset.remettre); if(y) elDeCote(p, y, false); }; });
+    if(x && famille === 'image' && !x.cote) brancherImage(p, x);
     if(x && !x.cote) rendreFiche();
   }
   const d = box.querySelector('.dossier'), e = d && trouver(p.elements, d.dataset.ligne); if(!e) return;
   const m = mise(p, format, e.id), s = e.cote ? 'Mis de côté' : sousTitre(p, e), sm = d.querySelector('.dos-tete small'), nm = d.querySelector('.dos-tete .nom'), o = d.querySelector('[data-oeil]');
   d.classList.toggle('cache', !e.cote && !!m.cache);
-  if(nm) nm.textContent = libelle(e);
+  if(nm && document.activeElement !== nm) nm.textContent = libelle(e);   // pas pendant qu'on l'écrit
   if(sm){ sm.textContent = s; sm.hidden = !s; }
   if(o) o.textContent = m.cache ? 'Caché' : 'Montré';
-  const v = d.querySelector('.vign'), im = v && trouver(P.images, e.image);   // la vignette de l'image choisie
+  const v = d.querySelector('.vign'), im = v && imageDe(e);   // la vignette de l'image choisie (avec ses réglages à elle)
   if(v) v.style.backgroundImage = im ? `url('${srcImage(im)}')` : '';
+}
+/* ---------- le dossier d'une image (V25, Luc : « au lieu de la touche Montré, ce serait plutôt Choisir […] je pourrais choisir l'image dans la galerie […]
+   toutes, ou celles qui sont dynamiques, ou celles qui sont statiques […] les fonctions qu'elle a dans la galerie, je ne les ai plus ») ----------
+   « Choisir » ouvre la galerie dessous ; son nom s'écrit en haut (vide : celui de la galerie) ; un dessin : animée ou fixe (e.fixe),
+   et ses réglages à lui (e.reglages : seulement ce qu'on a changé ici ; le reste suit la galerie). */
+let imSorte = 'tous';
+const reglagesDe = (e, im) => Object.assign({}, im.reglages || {}, e.reglages || {});
+function imageDe(e){ const im = trouver(P.images, e.image); return im && im.type === 'dessin' ? Object.assign({}, im, {reglages: reglagesDe(e, im)}) : im; }
+function ouvrirChoix(p, e, oui){
+  const c = $('imChoix'), b = $('imChoisir'); if(!c || !b) return;
+  c.hidden = !oui; b.setAttribute('aria-expanded', String(!!oui));
+  if(oui) rendreChoix(p, e);
+}
+function rendreChoix(p, e){
+  const box = $('imGalerie'); if(!box) return;
+  seg($('imSorte'), [['tous', 'Toutes'], ['anime', 'Animées'], ['fixe', 'Fixes']], () => imSorte, v => { imSorte = v; rendreChoix(p, e); });
+  const ims = P.images.filter(im => imSorte === 'tous' || (imSorte === 'anime') === (im.type === 'dessin'));
+  box.innerHTML = ims.length ? ims.map(im => `<button type="button" data-fim="${esc(im.id)}" aria-pressed="${im.id === e.image}" style="background-image:url('${esc(srcImage(im))}')"><span>${esc(im.nom || 'Sans nom')}</span><i>${im.type === 'dessin' ? 'animée' : 'fixe'}</i></button>`).join('')
+                         : '<span class="aide">Rien dans la galerie.</span>';
+  box.onclick = ev => {
+    const b = ev.target.closest('[data-fim]'); if(!b) return;
+    if(b.dataset.fim !== e.image){ e.image = b.dataset.fim; delete e.reglages; changer(true); }   // une autre image : ses réglages repartent de ceux de la galerie
+    ouvrirChoix(p, e, false); rendreCalques(); rendreFiche();
+  };
+}
+function brancherImage(p, e){
+  $('imChoisir').onclick = () => ouvrirChoix(p, e, $('imChoix').hidden);
+  const n = $('imNom');
+  n.onkeydown = ev => { if(ev.key === 'Enter' || ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); n.blur(); } };
+  n.oninput = () => {   // le nom de cette image sur cette page ; vide (ou celui de la galerie) : elle reprend celui de la galerie
+    const v = n.textContent.replace(/\s+/g, ' ').trim(), im = trouver(P.images, e.image);
+    if(v && !(im && v === im.nom)) e.nom = v; else delete e.nom;
+    changer(false);
+  };
+  n.onblur = () => { n.textContent = libelle(e); n.scrollLeft = 0; };
+  n.onpaste = ev => { ev.preventDefault(); const t = ((ev.clipboardData || window.clipboardData).getData('text') || '').replace(/\s+/g, ' '); document.execCommand('insertText', false, t); };
 }
 /* ---------- la Chronologie (V21, Luc : « le fond arrive au temps 0 […] l'image 2 secondes après […] il faut marquer une zone finie à 5 secondes ») ----------
    chaque fond, chaque élément de la page sur sa ligne du temps, en secondes ; dessous, le dossier de la ligne touchée :
@@ -911,20 +958,25 @@ function rendreFiche(){
   if(!p || !e || !f) return;
   const m = mise(p, format, e.id), plein = !!(m.plein && e.type === 'image');
   let h = '';
-  if(e.type === 'image' && P.images.length > 1) h += `<div class="champ"><span class="lib" id="lfImg">Changer d'image</span><div class="vignettes" id="fImage" role="radiogroup" aria-labelledby="lfImg">${P.images.map(im =>
-        `<button type="button" role="radio" data-im="${esc(im.id)}" aria-checked="${im.id === e.image}" aria-label="${esc(im.nom)}" style="background-image:url('${esc(srcImage(im))}')"></button>`).join('')}</div></div>`;
+  const imF = e.type === 'image' ? trouver(P.images, e.image) : null, dessin = !!imF && imF.type === 'dessin';   // V25 : un dessin : animée ou fixe, et ses réglages à lui
+  if(dessin) h += `<div class="oui-non"><span id="lfAnime">L'image</span><div class="seg" id="fAnime" role="group" aria-labelledby="lfAnime"></div></div><div class="reglages-el" id="fReglages"></div>`;
   const forme = `<div class="champ"><span class="lib" id="lfForme">Les lettres</span><div class="seg" id="fForme" role="group" aria-labelledby="lfForme"><button type="button" data-f="gras"><b>Gras</b></button><button type="button" data-f="italique"><em>Italique</em></button></div></div>`;
   if(e.type === 'touche') h += `<label class="champ"><span class="lib">Son nom (écrit sur la touche)</span><input type="text" id="fTexte" autocomplete="off"></label>${forme}
       <div class="champ"><span class="lib" id="lfFct">Sa fonction</span><div id="fFonction" data-lab="lfFct"></div></div>
       <div class="champ"><span class="lib" id="lfStyle">Le style</span><div class="seg" id="fStyle" role="group" aria-labelledby="lfStyle"></div></div>`;
   if(e.type === 'texte'){   // un titre, un texte : rien d'autre (sa place, sa largeur : dans l'aperçu ; le reste : clic droit)
     const pol = e.police || (e.style === 'titre' ? 'elegante' : 'simple'), coul = e.couleur || '#ece4d6';
-    f.innerHTML = `<div class="champ"><span class="lib" id="lfPolice">La police</span><div class="polices" id="fPolice" role="group" aria-labelledby="lfPolice">${POLICES.map(([k, t, fam]) =>
+    f.innerHTML = `<label class="champ"><span class="lib">Le texte</span><textarea id="fEcrit" rows="1" spellcheck="true"></textarea></label>
+      <div class="champ"><span class="lib" id="lfPolice">La police</span><div class="polices" id="fPolice" role="group" aria-labelledby="lfPolice">${POLICES.map(([k, t, fam]) =>
         `<button type="button" data-p="${k}" aria-pressed="${k === pol}" style="font-family:${esc(fam)}">${t}</button>`).join('')}</div></div>
       <div class="champ"><span class="lib">La taille</span><div id="fTaille"></div></div>
       <div class="champ"><span class="lib" id="lfCouleur">La couleur</span><div class="fonds" id="fCouleur" role="group" aria-labelledby="lfCouleur">${ENCRES.map(([c, t]) =>
         `<button type="button" data-c="${c}" aria-pressed="${c === coul}" aria-label="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>`;
     $('fPolice').onclick = ev => { const b = ev.target.closest('[data-p]'); if(!b) return; e.police = b.dataset.p; $('fPolice').querySelectorAll('[data-p]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true); };
+    const fe = $('fEcrit'); fe.value = e.texte || '';   // V25 (Luc : « je veux pouvoir entrer aussi le texte dans le titre ») : le texte s'écrit aussi ici
+    const grandir = () => { fe.style.height = 'auto'; fe.style.height = Math.min(240, fe.scrollHeight + 2) + 'px'; }; requestAnimationFrame(grandir);
+    fe.onfocus = () => { const m2 = M(); if(m2 && m2.ecrit && m2.ecrit()) m2.finirEcrire(); };   // on n'écrit pas à deux endroits à la fois
+    fe.oninput = () => { e.texte = fe.value; grandir(); changer(); rendreCalques(); };
     $('fCouleur').onclick = ev => { const b = ev.target.closest('[data-c]'); if(!b) return; e.couleur = b.dataset.c; $('fCouleur').querySelectorAll('[data-c]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true); };
     pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
     return;
@@ -937,9 +989,16 @@ function rendreFiche(){
       <div class="rangee"><button type="button" class="petit danger" id="fSuppr">Supprimer cet élément</button></div>`;
   f.innerHTML = h;
   const maj = () => { changer(true); rendreCalques(); };
-  if(e.type === 'image'){
-    const fi = $('fImage');
-    if(fi) fi.onclick = ev => { const b = ev.target.closest('[data-im]'); if(!b || b.dataset.im === e.image) return; e.image = b.dataset.im; fi.querySelectorAll('[data-im]').forEach(x => x.setAttribute('aria-checked', String(x === b))); maj(); };
+  if(dessin){
+    seg($('fAnime'), [[false, 'Animée'], [true, 'Fixe']], () => !!e.fixe, v => { if(v) e.fixe = true; else delete e.fixe; changer(true); rendreFiche(); });
+    const r = $('fReglages');
+    REGLAGES.forEach(([k, lib, opts]) => {
+      if(e.fixe && (k === 'penombre' || k === 'hiboux')) return;   // fixe : rien ne va et vient, aucun hibou ne passe
+      const bloc = document.createElement('div'); bloc.className = 'champ';
+      bloc.innerHTML = `<span class="lib" id="lr-${k}">${esc(lib)}</span><div class="seg" role="group" aria-labelledby="lr-${k}"></div>`;
+      r.appendChild(bloc);
+      seg(bloc.lastChild, opts, () => reglagesDe(e, imF)[k], v => { e.reglages = Object.assign({}, e.reglages || {}, {[k]: v}); changer(true); rendreCalques(); });
+    });
   }
   if(e.type !== 'image'){
     $('fTexte').value = e.texte || '';
@@ -1045,6 +1104,8 @@ function versGalerie(p, e){   // l'image quitte la page ; elle reste dans la gal
 function renommerEl(id){   // le nom s'écrit en haut de son dossier (une touche : ce qui est écrit dessus)
   const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
   if(sel.el !== id || !ficheOuverte){ sel.el = id; ficheOuverte = true; rendreCalques(); rendreFiche(); appliquer(); }
+  const n = e.type === 'image' && $('imNom');
+  if(n){ n.focus(); const r = document.createRange(); r.selectNodeContents(n); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }   // V25 : une image : son nom s'écrit en haut, sans case
   const c = $('calques').querySelector(`.dossier[data-ligne="${CSS.escape(id)}"]`), b = c && c.querySelector('.dos-tete .nom'); if(!b) return;
   const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'renommer'; inp.autocomplete = 'off'; inp.value = libelle(e);
   inp.setAttribute('aria-label', e.type === 'touche' ? 'Ce qui est écrit sur la touche' : 'Le nom de l\'image');
@@ -1796,7 +1857,7 @@ const typeCourant = () => (elCourant() || {}).type;
 const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une fonction qui la donne)] ; la chose la plus précise gagne
   // en haut
   ['#menuBtn', 'Le menu ☰', 'Tes jeux et « ＋ Nouveau jeu », les galeries, tes sauvegardes, ta clé GitHub, et ce mode d\'emploi.'],
-  ['#etat', 'Où en est ton travail', 'Il s\'enregistre tout seul, à chaque changement : « Enregistré ✓ » quand tout est gardé (sur cet appareil, et sur ton site avec ta clé GitHub).'],
+  ['#etat', 'Un message', 'Il apparaît quand il se passe quelque chose : une copie faite, un souci d\'envoi… Le reste du temps, rien : ton travail s\'enregistre tout seul, à chaque changement.'],
   ['.marque', 'L\'atelier', 'Son numéro de version, et où en est ton travail.'],
   ['#annulerBtn', 'Annuler ↶', 'Défait ce que tu viens de faire, pas à pas. Sur l\'ordinateur : Ctrl+Z.'],
   ['#refaireBtn', 'Refaire ↷', 'Refait ce que tu viens d\'annuler. Sur l\'ordinateur : Ctrl+Y.'],
@@ -1846,9 +1907,15 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['.dossier [data-oeil]', 'Montré ou caché', 'Montre ou cache cet élément sur la version que tu regardes (téléphone ou ordinateur). L\'autre version ne change pas.'],
   ['.dos-tete .renommer', 'Renommer', 'Écris le nouveau nom, puis Entrée. Échap : on garde l\'ancien.'],
   ['.dos-tete', 'Le dossier ouvert', 'Son nom. Clic droit (appui long sur le téléphone) : renommer, mettre de côté, supprimer…'],
-  ['#fImage', 'Changer d\'image', 'Touche une autre image de la galerie photos : elle prend la place de celle-ci, à la même place.'],
+  ['#imChoisir', 'Choisir l\'image', 'Ouvre la galerie juste dessous : toutes les images, les animées (les dessins) ou les fixes (les photos). Touche celle que tu veux.'],
+  ['#imSorte', 'Toutes, animées ou fixes', 'Toutes les images de la galerie, seulement celles qui bougent (les dessins), ou seulement les fixes (les photos).'],
+  ['#imGalerie [data-fim]', 'Une image de la galerie', 'Touche-la : elle prend la place de celle-ci, au même endroit.'],
+  ['#imNom', 'Son nom', 'Touche-le pour l\'écrire : le nom de cette image sur cette page. Efface-le : elle reprend le nom de la galerie.'],
+  ['#fAnime', 'Animée ou fixe', 'Animée : le dessin bouge (les nuages, les fenêtres, les hiboux…). Fixe : une image arrêtée.'],
+  ['#fReglages', 'Ses réglages', 'L\'heure, les nuages, la brume… pour cette image, sur cette page. La galerie garde les siens.'],
   ['#fPlein', 'En fond', 'Oui : l\'image couvre tout l\'écran, derrière tout le reste.'],
   ['#fTexte', 'Son nom', 'Ce qui est écrit sur la touche. Tu peux aussi l\'écrire dans l\'aperçu : touche-la une 2e fois.'],
+  ['#fEcrit', 'Le texte', 'Ce qui est écrit. Tu peux aussi l\'écrire directement dans l\'aperçu : touche-le une 2e fois.'],
   ['#fPolice', 'La police', 'La forme des lettres : chaque nom est écrit dans sa police. Pour écrire le texte : dans l\'aperçu, touche-le une 2e fois.'],
   ['#fCouleur', 'La couleur', 'La couleur des lettres.'],
   ['#chrJouer', 'Jouer la page', 'L\'aperçu joue la page depuis son ouverture (0 s) : chaque fond, chaque élément arrive et repart à son heure ; un trait blanc avance sur la ligne du temps.'],
@@ -1895,7 +1962,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#vueImage', 'L\'image choisie, en grand', 'Ici, tu vois l\'image de la galerie que tu travailles ; ses réglages sont à droite.'],
   ['#debut', 'Depuis le début', 'Le jeu repart de sa première page, comme pour un joueur qui l\'ouvre.'],
   ['#iNom', 'Le nom de l\'image', 'C\'est lui qui apparaît en haut de son dossier, sur les pages.'],
-  ['#reglagesImage', 'Ses réglages', 'Le dessin change tout de suite, partout où il sert.'],
+  ['#reglagesImage', 'Ses réglages', 'Le dessin change tout de suite, partout où il sert (sauf ce que tu as réglé autrement pour une image d\'un jeu).'],
   ['#iPoser', 'Mettre sur la page', 'Pose cette image sur la page ouverte du jeu.'],
   ['#iUtilise', 'Où elle sert', 'Les pages qui utilisent cette image.'],
   ['#iSuppr', 'Supprimer cette image', 'Seulement si aucune page ne l\'utilise.'],

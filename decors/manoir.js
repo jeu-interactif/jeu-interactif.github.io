@@ -5,6 +5,7 @@
    Coordonnées : 640 × 440 (le format 16/11 de l'image), mises à l'échelle de l'écran. Rien ne bouge si l'appareil demande moins d'animations.
    Réglable depuis l'atelier (V6) : Manoir.regler({heure, penombre, nuages, brume, hiboux, perche}), voir projet.json.
    Depuis la V9 : plusieurs manoirs à la fois (une image par toile) : const m = Manoir.creer(toile, reglages) ; m.regler(…) ; m.arreter().
+   V25 : réglage « fige » (une image fixe, Luc : « je ne la veux pas dynamique, mais statique ») : dessinée une fois, rien ne bouge.
    En « fond » (image plein écran), le cadre suit la forme de l'écran : sur un téléphone en hauteur, le ciel monte au-dessus du manoir. */
 (function(){
   'use strict';
@@ -13,11 +14,12 @@
   const cx = cv.getContext('2d');
   let fini = false;
   const W = 640, H = 440, SOL = 362, CYCLE = 150, TOUR = {x: 470, y: 98};
-  const CALME = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CALME0 = matchMedia('(prefers-reduced-motion: reduce)').matches;   // l'appareil demande moins d'animations
   const TAU = Math.PI*2;
   let S = 1, L = null, ARBRES = [], dernier = 0;
   let VX = 0, VY = 0, VW = W, VH = H;   // la partie visible du décor (tout, sauf en plein écran)
-  const R = Object.assign({heure: '18h', penombre: 'va-et-vient', nuages: 'quelques', brume: 'legere', hiboux: 'quelques', perche: true}, reglages || {});
+  const R = Object.assign({heure: '18h', penombre: 'va-et-vient', nuages: 'quelques', brume: 'legere', hiboux: 'quelques', perche: true, fige: false}, reglages || {});
+  const calme = () => CALME0 || !!R.fige;   // rien ne bouge
   // l'heure : la pénombre va de p0 à p1 (0 = le couchant, 1 = la pénombre), et « nuit » assombrit le ciel en plus
   const HEURES = {'17h': [0, .3, 0], '18h': [0, 1, 0], '19h': [.55, 1, .3], 'nuit': [1, 1, 1]};
   const debut = performance.now();
@@ -234,7 +236,7 @@
   }
   const FUMEE = []; let bouffee = 0;
   function fumee(dt){
-    if(!CALME){ bouffee -= dt; if(bouffee <= 0){ FUMEE.push({x: 401 + rnd(-2, 2), y: 160, r: 3, age: 0, vie: rnd(5, 7)}); bouffee = .35; } }
+    if(!calme()){ bouffee -= dt; if(bouffee <= 0){ FUMEE.push({x: 401 + rnd(-2, 2), y: 160, r: 3, age: 0, vie: rnd(5, 7)}); bouffee = .35; } }
     for(let i = FUMEE.length - 1; i >= 0; i--){
       const f = FUMEE[i]; f.age += dt;
       if(f.age > f.vie){ FUMEE.splice(i, 1); continue; }
@@ -246,7 +248,7 @@
   }
   function arbres(t){
     for(const a of ARBRES){
-      cx.save(); cx.translate(a.x, a.y); cx.rotate(CALME ? 0 : Math.sin(t*a.f + a.ph)*a.amp);
+      cx.save(); cx.translate(a.x, a.y); cx.rotate(calme() ? 0 : Math.sin(t*a.f + a.ph)*a.amp);
       cx.drawImage(a.s.c, -a.s.bx, -a.s.by, a.s.w, a.s.h); cx.restore();
     }
   }
@@ -296,7 +298,7 @@
     cx.restore();
   }
   function hiboux(t, dt){
-    const volent = !CALME && R.hiboux !== 'aucun';
+    const volent = !calme() && R.hiboux !== 'aucun';
     if(volent){
       if((prochainVol -= dt) <= 0){ envol(false); prochainVol = R.hiboux === 'beaucoup' ? rnd(2, 6) : rnd(7, 16); }
       if(R.perche && perche.la && t > perche.depart){ perche.la = false; envol(true); perche.retour = t + rnd(18, 30); }
@@ -314,9 +316,9 @@
 
   /* ---------- une image ---------- */
   function dessiner(now){
-    const t = (now - debut)/1000, dt = Math.min(.1, (now - (dernier || now))/1000); dernier = now;
+    const fige = calme(), t = fige ? 20 : (now - debut)/1000, dt = fige ? 0 : Math.max(0, Math.min(.1, (now - (dernier || now))/1000)); if(!fige) dernier = now;
     const [p0, p1, nuit] = HEURES[R.heure] || HEURES['18h'];
-    const k = CALME || R.penombre === 'fixe' ? .5 : .5 - .5*Math.cos(t/CYCLE*TAU);
+    const k = fige || R.penombre === 'fixe' ? .5 : .5 - .5*Math.cos(t/CYCLE*TAU);
     const p = p0 + (p1 - p0)*k;   // 0 : le couchant ; 1 : la pénombre
     cx.setTransform(S, 0, 0, S, -VX*S, -VY*S);
     if(L.haut) cx.drawImage(L.haut, 0, VY, W, -VY);
@@ -329,7 +331,7 @@
     cx.globalAlpha = 1; cx.fillStyle = halo; cx.fillRect(LUNE.x - 40, LUNE.y - 40, 80, 80);
     cx.globalAlpha = al; cx.drawImage(L.lune, LUNE.x - 20, LUNE.y - 20, 40, 40);
     for(const n of NUAGES){
-      if(!CALME){ n.x -= n.v*dt; if(n.x < -n.w - n.P) n.x = W + n.P; }
+      if(!fige){ n.x -= n.v*dt; if(n.x < -n.w - n.P) n.x = W + n.P; }
       cx.globalAlpha = n.a*(1 - .3*p)*(1 - .45*nuit); cx.drawImage(n.c, n.x - n.P, n.y - n.h/2 - n.P, n.w + 2*n.P, n.h + 2*n.P);
     }
     cx.globalAlpha = 1;
@@ -368,6 +370,7 @@
     if(fini) return;
     requestAnimationFrame(boucle);
     if(!L || document.hidden || !cv.getClientRects().length) return;   // seulement quand l'accueil est à l'écran
+    if(R.fige) return;                                      // fixe : dessinée une fois (réglages, taille)
     if(now - dernier < 33) return;                          // environ 30 images par seconde : assez, et ça ménage la batterie
     dessiner(now);
   }
@@ -375,12 +378,13 @@
   const ro = 'ResizeObserver' in window ? new ResizeObserver(taille) : null;
   if(ro) ro.observe(cv); else addEventListener('resize', taille);
   taille();
-  if(!CALME) requestAnimationFrame(boucle);
+  if(!CALME0) requestAnimationFrame(boucle);
   return {
     toile: cv,
     regler(o){
       const avant = R.nuages;
       for(const c in R) if(o && o[c] !== undefined) R[c] = o[c];
+      if(R.fige){ VOLS.length = 0; FUMEE.length = 0; perche.la = true; }   // une image arrêtée : ni hibou en vol, ni fumée à moitié
       if(L && R.nuages !== avant) faireNuages();
       if(L) dessiner(performance.now());
     },

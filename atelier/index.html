@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V24) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V25) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -40,6 +40,7 @@ a{color:var(--acc)}
 .tete>button{flex:none}
 @media (max-width:430px){.marque .large{display:none}.tete{gap:6px;padding-left:10px;padding-right:10px}.tete .principal{padding-left:12px;padding-right:12px}}
 #etat{display:block;font-size:12.5px;color:var(--soft)}
+#etat:empty{display:none}   /* V25 : rien quand tout va bien */
 #etat.sale{color:var(--warn)}
 #etat.ok{color:var(--acc)}
 #etat.err{color:var(--no)}
@@ -96,6 +97,7 @@ section > h2:first-child{margin-top:2px}
 .seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:600}
 input[type=text],input[type=password],textarea{display:block;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-size:16px}
 textarea{min-height:88px;resize:vertical;line-height:1.45}
+#fEcrit{min-height:48px;resize:none;overflow-y:auto}   /* V25 : le texte d'un titre, d'un texte : sa hauteur suit ce qu'on écrit */
 .principal{min-height:40px;padding:0 16px;border-radius:12px;border:0;background:var(--acc);color:#06201a;font-weight:600;white-space:nowrap}
 .principal[aria-disabled="true"]{opacity:.55}
 .second{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;white-space:nowrap}
@@ -250,6 +252,15 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .dossier.cache .dos-tete span{opacity:.55}
 .dos-tete input.renommer{min-height:38px;padding:6px 10px;font-size:15px;border-color:var(--acc)}
 .dos-tete .oeil{flex:none;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:transparent;font-size:12.5px;color:var(--soft)}
+/* V25 : le dossier d'une image : « Choisir » (la galerie dessous), son nom écrit en haut sans case, ses réglages */
+.dos-tete .oeil.choisir{padding:0 14px;color:var(--ink);border-color:rgba(124,196,176,.5);font-size:13.5px}
+.dos-tete .oeil.choisir[aria-expanded="true"]{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:600}
+.dos-tete b[contenteditable]{cursor:text;-webkit-user-select:text;user-select:text;border-radius:5px;padding:1px 4px;margin:-1px -4px;outline:0}
+.dos-tete b[contenteditable]:hover{background:rgba(255,255,255,.05)}
+.dos-tete b[contenteditable]:focus{background:rgba(255,255,255,.07);box-shadow:0 0 0 1px var(--acc);text-overflow:clip}
+.im-choix{margin:12px 0 2px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.reglages-el .champ{margin:10px 0}
+.reglages-el .seg button{min-height:34px;padding:0 12px;font-size:14px}
 .dossier .fiche-el{margin-top:8px;border-top:1px solid var(--line)}
 .vignettes{display:flex;flex-wrap:wrap;gap:8px}
 .vignettes button{width:66px;height:46px;padding:0;border-radius:8px;border:2px solid var(--line);background:var(--bg3) center/cover no-repeat}
@@ -316,7 +327,8 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 .fonds button[aria-pressed="true"]{border-color:#fff}
 
 /* le menu ☰ : les jeux, puis les galeries (le stock de l'atelier) */
-#menuBtn{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;padding:0}
+#menuBtn{flex:none;width:42px;height:42px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;padding:0}   /* V25 (Luc) : juste les trois traits, sans carré autour */
+#menuBtn:hover span,#menuBtn:hover span::before,#menuBtn:hover span::after{background:var(--acc)}
 #menuBtn span,#menuBtn span::before,#menuBtn span::after{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink);position:relative;content:""}
 #menuBtn span::before{position:absolute;top:-6px}
 #menuBtn span::after{position:absolute;top:6px}
@@ -409,7 +421,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V24</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V25</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -417,7 +429,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=24"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=25"></iframe></div>
     </div>
     <div class="vue-grande" id="vueImage"></div>
     <div class="barre">
@@ -609,9 +621,9 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=24"></script>
-<script src="qr.js?v=24"></script>
-<!-- ?v= : à changer à chaque version (V24) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="atelier.js?v=24"></script>
+<script src="../decors/manoir.js?v=25"></script>
+<script src="qr.js?v=25"></script>
+<!-- ?v= : à changer à chaque version (V25) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
+<script src="atelier.js?v=25"></script>
 </body>
 </html>
