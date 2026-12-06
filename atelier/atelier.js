@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V21 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V22 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -37,8 +37,12 @@ const REGLAGES_DEPART = {heure: '18h', penombre: 'va-et-vient', nuages: 'quelque
 const DEFAUT = {   // l'atelier de départ : aucun jeu ; dans les galeries, le manoir dessiné par Claude
   format: 3, enregistre: null, modifie: null, jeux: [],
   images: [{id: 'manoir-crepuscule', nom: 'Le manoir au crépuscule', type: 'dessin', base: 'manoir', reglages: Object.assign({}, REGLAGES_DEPART)}],
-  personnages: [], enigmes: [], graines: [], tableaux: [], voix: {retenues: []}, idees: '', corbeille: []
+  personnages: [], enigmes: [], graines: [], tableaux: [], voix: {retenues: []}, idees: '', ideesJeux: [], corbeille: []
 };
+const IDEES_DEPART = [   // V22, Luc (06/12/2026) : ses idées de jeux
+  {id: 'i-infiltration', nom: 'Les experts : l\'origine d\'une infiltration', texte: 'Un jeu pour les experts : déterminer l\'origine d\'une infiltration.'},
+  {id: 'i-metiers', nom: 'Des jeux selon les métiers', texte: 'Des jeux en fonction des différents métiers.'}
+];
 const ENIGMES_DEPART = [   // V20, Luc (06/12/2026) : les énigmes de départ de la galerie, avec leur principe quand il l'a donné
   {id: 'q-planning', nom: 'Rechercher le responsable grâce au planning', principe: ''},
   {id: 'q-cle', nom: 'Reconstituer une clé pour ouvrir une porte', principe: ''},
@@ -54,6 +58,12 @@ const ENIGMES_DEPART = [   // V20, Luc (06/12/2026) : les énigmes de départ de
 ];
 function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ensuite elles sont à Luc : changées ou supprimées, elles ne reviennent pas
   if(!Array.isArray(o.graines)) o.graines = [];
+  if(!Array.isArray(o.ideesJeux)) o.ideesJeux = [];
+  IDEES_DEPART.forEach(q => {
+    if(o.graines.includes(q.id)) return;
+    o.graines.push(q.id);
+    if(!o.ideesJeux.some(x => x.id === q.id)) o.ideesJeux.push(Object.assign({}, q));
+  });
   ENIGMES_DEPART.forEach(q => {
     if(o.graines.includes(q.id)) return;
     o.graines.push(q.id);
@@ -146,6 +156,7 @@ function completer0(p){
   o.images = (tableau(p.images) || o.images).map(normImage);
   o.personnages = tableau(p.personnages) || [];
   o.enigmes = tableau(p.enigmes) || [];
+  o.ideesJeux = tableau(p.ideesJeux) || [];
   o.graines = Array.isArray(p.graines) ? p.graines.filter(x => typeof x === 'string') : [];
   o.tableaux = (tableau(p.tableaux) || []).filter(t => t && t.page).map(t => ({id: t.id || nouvelId('t'), nom: t.nom || 'Tableau', depuis: t.depuis || '', page: normPage(t.page)}));
   o.voix = Object.assign({retenues: []}, p.voix || {}); if(!Array.isArray(o.voix.retenues)) o.voix.retenues = [];
@@ -399,22 +410,26 @@ function rendreMenu(){
   $('mGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="menu-item" data-g="${g}" aria-current="${onglet === g}"><i aria-hidden="true">${ic}</i>${nom}<small>${compte(g)}</small></button>`).join('');
   $('mGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { choisirOnglet(b.dataset.g); fermerMenu(); }; });
   $('mSauvegardes').setAttribute('aria-current', String(onglet === 'sauvegardes'));
+  $('mIdees').setAttribute('aria-current', String(onglet === 'ideesJeux')); $('mIdeesNb').textContent = P.ideesJeux.length;
   rendreCorbeille();
 }
 function ouvrirJeu(id){ sel.jeu = id; sel.page = ''; sel.el = null; verifierSelection(); rendreCote(); choisirOnglet('page'); }
-function nouveauJeu(){
+function nouveauJeu(idee){   // V22 : depuis une idée (« En faire un jeu ») : son nom, et l'idée pour concept ; sinon « Jeu 1, Jeu 2… »
   let n = P.jeux.length + 1; while(P.jeux.some(j => j.nom === 'Jeu ' + n)) n++;
-  const j = {id: nouvelId('j'), nom: 'Jeu ' + n, personnages: [], enigmes: [], adresse: null, enLigne: null, pages: [pageVide('Accueil')], cote: [], concept: '', joueurs: 1, prix: 'gratuit'};
+  const ok = !!(idee && typeof idee.nom === 'string' && idee.nom.trim());
+  const j = {id: nouvelId('j'), nom: ok ? idee.nom.trim() : 'Jeu ' + n, personnages: [], enigmes: [], adresse: null, enLigne: null, pages: [pageVide('Accueil')], cote: [],
+             concept: ok ? idee.texte || '' : '', joueurs: 1, prix: 'gratuit'};
   P.jeux.push(j); changer(false); ouvrirJeu(j.id);
   etat('« ' + j.nom + ' » est créé : sa page d\'accueil est vierge.', 'ok'); setTimeout(montrerEtat, 3500);
 }
 $('mNouveau').onclick = () => { nouveauJeu(); fermerMenu(); };
 $('mSauvegardes').onclick = () => { choisirOnglet('sauvegardes'); fermerMenu(); };
+$('mIdees').onclick = () => { choisirOnglet('ideesJeux'); fermerMenu(); };
 $('mCle').onclick = () => { fermerMenu(); ouvrirCle(); };
 $('bNouveau').onclick = nouveauJeu;
 
 /* ---------- les onglets (la construction du jeu) et les galeries ---------- */
-const ONGLETS = ['page', 'jeu'], PANNEAUX = ['bienvenue', 'page', 'jeu', 'images', 'persos', 'voix', 'enigmes', 'tableaux', 'sauvegardes'];
+const ONGLETS = ['page', 'jeu'], PANNEAUX = ['bienvenue', 'page', 'jeu', 'images', 'persos', 'voix', 'enigmes', 'tableaux', 'sauvegardes', 'ideesJeux'];
 function choisirOnglet(o){
   if(!jeuCourant() && ONGLETS.includes(o)) o = 'bienvenue';
   if(jeuCourant() && o === 'bienvenue') o = 'page';
@@ -432,7 +447,7 @@ function choisirOnglet(o){
   rendrePanneau(); appliquer();
 }
 function rendrePanneau(){
-  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, jeu: rendreJeu, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux, sauvegardes: rendreSauvegardes})[onglet]();
+  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, jeu: rendreJeu, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux, sauvegardes: rendreSauvegardes, ideesJeux: rendreIdees})[onglet]();
 }
 function rendreBienvenue(){
   $('bGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="petit" data-g="${g}">${ic} ${nom}</button>`).join('');
@@ -1318,6 +1333,26 @@ function rendreEnigmes(){
   });
   if(!P.enigmes.length) box.innerHTML = '<p class="aide">Aucune énigme pour l\'instant.</p>';
 }
+/* ---------- Idées de jeux (V22, Luc : « un espace pour les idées de jeu […] j'aurai peut-être d'autres idées ») : à part du jeu, comme une galerie ---------- */
+function rendreIdees(){
+  const box = $('ideesJeux'); box.innerHTML = P.ideesJeux.length ? '' : '<p class="aide">Aucune idée pour l\'instant.</p>';
+  P.ideesJeux.forEach(q => {
+    const c = document.createElement('div'); c.className = 'enigme';
+    c.innerHTML = `<label class="champ"><span class="lib">Son nom</span><input type="text" class="nom" autocomplete="off"></label>
+      <label class="champ"><span class="lib">L'idée</span><textarea class="texte"></textarea></label>
+      <div class="rangee"><button type="button" class="petit faire">＋ En faire un jeu</button><button type="button" class="petit danger suppr">Supprimer cette idée</button></div>`;
+    box.appendChild(c);
+    ['nom', 'texte'].forEach(k => { const x = c.querySelector('.' + k); x.value = q[k] || ''; x.oninput = () => { q[k] = x.value; changer(false); }; });
+    c.querySelector('.faire').onclick = () => nouveauJeu(q);   // l'idée reste ici
+    confirmer(c.querySelector('.suppr'), () => { P.ideesJeux.splice(P.ideesJeux.indexOf(q), 1); changer(false); rendreIdees(); rendreMenu(); });
+  });
+}
+$('ajouterIdee').onclick = () => {
+  const q = {id: nouvelId('i'), nom: 'Idée ' + (P.ideesJeux.length + 1), texte: ''};
+  P.ideesJeux.push(q); rendreIdees(); rendreMenu(); changer(false);
+  const champs = $('ideesJeux').querySelectorAll('.nom'), dernier = champs[champs.length - 1];
+  if(dernier){ dernier.focus(); dernier.select(); dernier.scrollIntoView({block: 'center', behavior: RM ? 'auto' : 'smooth'}); }
+};
 /* ---------- Galerie des tableaux : les tableaux archivés, des idées pour plus tard ---------- */
 function rendreTableaux(){
   const box = $('tableaux'), j = jeuCourant();
@@ -1793,6 +1828,9 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#familles [data-fam=titre]', 'Titres', 'Les titres de cette page, chacun dans son dossier.'],
   ['#familles [data-fam=texte]', 'Textes', 'Les textes de cette page, chacun dans son dossier.'],
   ['#familles [data-fam=touche]', 'Touches', 'Les touches de cette page : ce que le joueur touche pour avancer (démarrer, aller à une page…).'],
+  ['#mIdees', 'Idées de jeux', 'Tes idées pour d\'autres jeux, gardées pour plus tard.'],
+  ['#ajouterIdee', '＋ Une idée', 'Note une nouvelle idée de jeu.'],
+  ['#ideesJeux .faire', 'En faire un jeu', 'Crée un nouveau jeu à ce nom, avec l\'idée pour concept. L\'idée reste ici.'],
   ['#familles [data-fam=chrono]', 'Chronologie', 'Quand et comment chaque fond, chaque élément arrive sur la page, puis repart : sur une ligne du temps, en secondes.'],
   ['#pgFonds [data-fond]', 'Une couleur unie', 'Touche une couleur : elle remplit tout le fond de la page.'],
   ['#fondsGalerie [data-fim]', 'Une image de la galerie', 'Touche-la : elle remplit tout le fond de la page, derrière le reste. « animé » : elle bouge (un dessin) ; « fixe » : une photo. Une couleur unie la remplace.'],
