@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V23) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V24) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -224,14 +224,14 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 #fondSuppr[hidden]{display:none}
 .fonds-galerie.tel{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 .fonds-galerie.tel button{aspect-ratio:9/16}
+.fonds-galerie.tel span{-webkit-line-clamp:3}
 .fond-choix .fonds{margin-bottom:18px}
-.fond-cherche{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.fond-cherche input{flex:1 1 150px;width:auto;min-height:40px;padding:8px 12px;font-size:15px}
-.fond-cherche .seg button{min-height:36px;padding:0 12px;font-size:14px}
+.fond-sorte{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.fond-sorte .seg button{min-height:36px;padding:0 12px;font-size:14px}
 .fonds-galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .fonds-galerie button{position:relative;aspect-ratio:16/10;padding:0;border-radius:10px;border:2px solid var(--line);background:var(--bg3) center/cover no-repeat;overflow:hidden;text-align:left}
 .fonds-galerie button[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 2px rgba(124,196,176,.4)}
-.fonds-galerie span{position:absolute;left:0;right:0;bottom:0;padding:16px 7px 5px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:12.5px;line-height:1.2;font-weight:600;color:#fff;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* le nom en entier, sur deux lignes */
+.fonds-galerie span{position:absolute;left:0;right:0;bottom:0;padding:16px 7px 0;border-bottom:5px solid transparent;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:12.5px;line-height:1.2;font-weight:600;color:#fff;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* le nom en entier, sur deux lignes */
 .fonds-galerie i{position:absolute;top:5px;right:5px;padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.6);color:#fff;font:600 11px/16px Inter,system-ui,sans-serif;font-style:normal}
 .onglets-dos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 3px}
 .onglets-dos:not(.ouvert){border-bottom:1px solid var(--line)}
@@ -304,10 +304,12 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .ligne-pas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:12px 0}
 .lib-pas{font-size:14px;color:var(--soft)}
 .ligne-pas .pas + .lib-pas{margin-left:18px}
-.pas.fleches{gap:4px}
-.pas.fleches output{min-width:44px;text-align:right}
-.pas-fl{display:inline-flex;flex-direction:column;gap:2px}
-.pas.fleches .pas-fl button{width:30px;height:19px;border-radius:6px;font-size:10px}
+.pas.fleches{gap:3px}
+.pas.fleches output{min-width:40px;text-align:right}
+.pas-fl{display:inline-flex;flex-direction:column;gap:1px}
+.pas.fleches .pas-fl button{width:18px;height:12px;border-radius:3px;border-color:rgba(255,255,255,.07);background:transparent;color:var(--soft);font-size:7px}
+.pas.fleches .pas-fl button:hover{color:var(--ink);background:var(--bg2)}
+@media (pointer:coarse){.pas.fleches .pas-fl button{width:22px;height:15px;font-size:8px}}
 h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap:8px}
 .fonds{display:flex;gap:8px;flex-wrap:wrap}
 .fonds button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0}
@@ -407,7 +409,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V23</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V24</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -415,7 +417,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=23"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=24"></iframe></div>
     </div>
     <div class="vue-grande" id="vueImage"></div>
     <div class="barre">
@@ -473,7 +475,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
           <span class="lib" id="lfUni">Couleur unie</span>
           <div class="fonds" id="fondsUnis" role="group" aria-labelledby="lfUni"></div>
           <span class="lib" id="lfGal">De la galerie</span>
-          <div class="fond-cherche"><input type="search" id="fondCherche" placeholder="Chercher…" autocomplete="off" aria-labelledby="lfGal"><div class="seg" id="fondSorte" role="group" aria-label="Animés ou fixes"></div></div>
+          <div class="fond-sorte"><div class="seg" id="fondSorte" role="group" aria-label="Animés ou fixes"></div></div>
           <div class="fonds-galerie" id="fondsGalerie" role="group" aria-labelledby="lfGal"></div>
           <button type="button" class="petit danger" id="fondSuppr" hidden>Supprimer ce fond</button>
           </div>
@@ -607,9 +609,9 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=23"></script>
-<script src="qr.js?v=23"></script>
-<!-- ?v= : à changer à chaque version (V23) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="atelier.js?v=23"></script>
+<script src="../decors/manoir.js?v=24"></script>
+<script src="qr.js?v=24"></script>
+<!-- ?v= : à changer à chaque version (V24) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
+<script src="atelier.js?v=24"></script>
 </body>
 </html>

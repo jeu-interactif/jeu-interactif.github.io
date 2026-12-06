@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V23 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V24 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -9,7 +9,7 @@
    ses réglages dedans, les autres dépassent derrière. Clic droit sur un onglet : renommer, mettre de côté (gardé sur la page,
    mais ni dans l'aperçu ni pour les joueurs), mettre dans la galerie, supprimer. Le nom et la place de la page : à gauche.
    Un titre, un texte (V14, Luc : « la police, la taille, la couleur d'écriture et son mode d'apparition ») : rien d'autre dans son dossier.
-   Le fond (V16) : une couleur unie, ou une image de la galerie, animée ou fixe, qu'on peut chercher.
+   Le fond (V16) : une couleur unie, ou une image de la galerie, animée ou fixe (V24 : plus de case « Chercher », Luc : inutile).
    V17 : plusieurs fonds par page (Luc : « fond 1, fond 2, fond 3 ») : p.fonds = [{id, nom, couleur, image}], Fond 1 tout en dessous ;
    le même sur le téléphone et l'ordinateur (Luc : « ce sera les deux » ; la V16 en avait un par version).
    Les images n'ont plus « En fond, sur tout l'écran » (Luc, 06/12 : le fond a son onglet) : une ancienne image en fond devient le fond de sa version.
@@ -732,7 +732,6 @@ function sousTitre(p, e){
   return t.join(' · ');
 }
 let fondSorte = 'tous';
-const sansAccents = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function poserFond(p, quoi){ Object.assign(fondCourant(p), quoi); changer(true); rendreFond(p); }
 function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossier) ; chacun : une couleur unie, ou une image de la galerie (animée : un dessin ; fixe : une photo)
   const cur = fondCourant(p), i = p.fonds.indexOf(cur), dos = $('fondsDos'); fondSel = cur.id;
@@ -753,13 +752,12 @@ function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossi
     poserFond(p, {couleur: b.dataset.fond, image: ''});
   };
   seg($('fondSorte'), [['tous', 'Tous'], ['anime', 'Animés'], ['fixe', 'Fixes']], () => fondSorte, v => { fondSorte = v; rendreGalerieFond(p); });
-  $('fondCherche').oninput = () => rendreGalerieFond(p);
   rendreGalerieFond(p);
 }
 function rendreGalerieFond(p){
-  const q = sansAccents($('fondCherche').value.trim()), box = $('fondsGalerie'), F = fondCourant(p);
+  const box = $('fondsGalerie'), F = fondCourant(p);
   box.classList.toggle('tel', format === 'tel');   // les vignettes ont la forme de l'écran : debout pour le téléphone, couchées pour l'ordinateur
-  const ims = P.images.filter(im => (fondSorte === 'tous' || (fondSorte === 'anime') === (im.type === 'dessin')) && (!q || sansAccents(im.nom).includes(q)));
+  const ims = P.images.filter(im => (fondSorte === 'tous' || (fondSorte === 'anime') === (im.type === 'dessin')));
   box.innerHTML = ims.length ? ims.map(im => `<button type="button" data-fim="${esc(im.id)}" aria-pressed="${im.id === F.image}" style="background-image:url('${esc(srcImage(im))}')"><span>${esc(im.nom || 'Sans nom')}</span><i>${im.type === 'dessin' ? 'animé' : 'fixe'}</i></button>`).join('')
                          : '<span class="aide">Rien dans la galerie.</span>';
   box.onclick = ev => {
@@ -1839,7 +1837,6 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#fondsDos [data-fd]', 'Un fond', 'Fond 1 est tout en dessous ; Fond 2 se met par-dessus, puis Fond 3… Touche-le pour le régler : l\'aperçu le montre, sans ceux qui sont par-dessus.'],
   ['#ajoutFond', 'Ajouter un fond', 'Un fond de plus, par-dessus les autres.'],
   ['#fondSuppr', 'Supprimer ce fond', 'Deux touches, pour être sûr. ↶ le fait revenir.'],
-  ['#fondCherche', 'Chercher', 'Écris un mot de son nom : seules les images qui l\'ont restent.'],
   ['#fondSorte', 'Animés ou fixes', 'Tous, seulement ceux qui bougent (les dessins), ou seulement les fixes (les photos).'],
   ['#famG, #famD', 'Les autres onglets', 'Il y en a plus que la largeur : touche la flèche, ou fais glisser la ligne.'],
   ['#ajoutFam', 'Ajouter', 'Pose un nouvel élément sur la page, avec son dossier. Un titre, un texte ou une touche s\'écrit tout de suite, dans l\'aperçu.'],
