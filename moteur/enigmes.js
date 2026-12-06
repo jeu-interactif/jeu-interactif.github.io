@@ -288,6 +288,31 @@ const CSS = `
 .enq .tels button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--e-line);background:transparent;color:#ece4d6;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
 .enq .tels button.on{background:var(--e-acc);border-color:var(--e-acc);color:#06201a;font-weight:600}
 @media (prefers-reduced-motion:reduce){.enq .shake{animation:none}}
+/* V37 (Luc : « pouvoir déplacer les éléments, pouvoir aussi changer la police ») : chaque bloc est un élément de la page, placé dans l'atelier ;
+   le moteur donne sa boîte à chaque bloc (opts.libre) ; --s : sa taille (celle du texte de l'élément), --q-police, --q-couleur : sa police et sa couleur */
+.enq-hote.libre{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.enq-hote.libre > .enq-gagne,.enq-hote.libre > .enq-toast{position:fixed;z-index:9000}
+.enq.enq-libre{inset:auto;left:0;top:0;width:calc(100% / var(--s,1));height:calc(100% / var(--s,1));transform:scale(var(--s,1));transform-origin:0 0;padding:4px 6px;scrollbar-width:thin;
+  font-family:var(--q-police,Inter,system-ui,sans-serif);color:var(--q-couleur,#ece4d6)}
+.enq-libre > .enq-b{min-height:100%}
+.enq.enq-libre.pc h1{font-size:48px}
+.enq.enq-libre h1{font-size:34px;margin:0 0 6px;font-family:var(--q-police,"Cormorant Garamond",Georgia,serif)}
+.enq.enq-libre h2{margin:0 0 8px;font-family:var(--q-police,"Cormorant Garamond",Georgia,serif)}
+.enq.enq-libre .dit{font-family:var(--q-police,"Cormorant Garamond",Georgia,serif);color:var(--q-couleur,#ece4d6)!important}
+.enq.enq-libre .lead,.enq.enq-libre .card p{color:var(--q-couleur,var(--e-soft))}
+.enq.enq-libre .lead,.enq.enq-libre .card,.enq.enq-libre .onglets{margin-top:0}
+.enq.enq-libre .lead{margin-bottom:0}
+.enq-libre[data-b=photo]{padding:0;overflow:hidden}
+.enq-libre[data-b=photo] > .enq-b{height:100%}
+.enq.enq-libre .photo{height:100%;max-height:none;margin:0;object-fit:contain;background:transparent;border-radius:0}
+.enq-libre[data-b=plan] > .enq-b{display:flex;flex-direction:column;height:100%}
+.enq.enq-libre .plan{flex:1 1 0;min-height:90px;margin-top:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.enq.enq-libre .plan svg{height:100%;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.enq.enq-libre .plan.solution{box-shadow:none}
+.enq.enq-libre .sol-titre{margin:0 0 6px}
+.enq.enq-libre .etat{min-height:0;margin-top:6px}
+.enq-libre[data-b=plan] .row{margin-top:4px!important}
+.enq-libre .enq-place{height:100%;min-height:40px;display:grid;place-items:center;border:1.5px dashed var(--e-line);border-radius:12px;color:var(--e-soft);font:500 14px Inter,system-ui,sans-serif;text-align:center;padding:6px}
 `;
 function style(){ if(document.getElementById('enq-style')) return; const s = document.createElement('style'); s.id = 'enq-style'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -318,6 +343,11 @@ function rendre(hote, data0, opts0){
   const S = {pos: [], t: 0, pion: null, temoin: 0, qui: null, quand: null, ind: 0, rep: '', fin: false};
   let glisse = null, effT = null;
   const racine = document.createElement('div'); racine.className = 'enq'; hote.appendChild(racine);
+  const boites = () => O.libre && typeof O.libre === 'object' ? O.libre : null;   // V37 : chaque bloc dans sa boîte, placée dans l'atelier comme un élément
+  const zones = () => { const l = boites(); return l ? Object.values(l).filter(Boolean) : [racine]; };
+  const $r = s => { for(const z of zones()){ const x = z.querySelector(s); if(x) return x; } return null; };
+  const GESTES = [], geste = (t, f, o) => GESTES.push([t, f, o]), ecoutes = new Set();
+  function ecouter(z){ if(ecoutes.has(z)) return; ecoutes.add(z); GESTES.forEach(([t, f, o]) => z.addEventListener(t, f, o)); }
   const nbP = () => X.personnages.length;
   function remettre(){   // les positions suivent le nombre d'heures et les personnages
     S.pos = X.modele === 'plan' ? X.heures.map((h, k) => { const a = S.pos[k] || {}, z = {}; X.personnages.forEach(p => { if(PIECES[a[p.id]]) z[p.id] = a[p.id]; }); return z; }) : [];
@@ -410,27 +440,40 @@ function rendre(hote, data0, opts0){
     return `<section class="enq-b${choisi === id ? ' choisi' : ''}${plein(b) ? '' : ' vide'}" data-b="${id}">${h}</section>`;
   }
   function tout(){
-    const pc = O.format === 'pc', L = X.blocs.filter(b => vu(b) && (O.edition || plein(b)));
-    let h = '', run = [];
-    const vider = () => { if(!run.length) return; const g = run.filter(b => b.pc === 'gauche'), d = run.filter(b => b.pc === 'droite');
-      h += g.length && d.length ? `<div class="enq-cols"><div>${g.map(bloc).join('')}</div><div>${d.map(bloc).join('')}</div></div>` : run.map(bloc).join(''); run = []; };
-    L.forEach(b => { if(pc && b.pc !== 'large') run.push(b); else { vider(); h += bloc(b); } });
-    vider();
-    const haut = racine.scrollTop;
-    racine.className = 'enq' + (pc ? ' pc' : '') + (O.edition ? ' edition' : '');
-    racine.innerHTML = `<div class="enq-int">${h}</div>`;
-    racine.scrollTop = haut;
+    const pc = O.format === 'pc', bx = boites();
+    if(bx){   // V37 : chaque bloc dans sa boîte ; un bloc vide ne montre rien au joueur (dans l'atelier : sa place, avec son nom)
+      racine.hidden = true; racine.innerHTML = '';
+      X.blocs.forEach(b => {
+        const z = bx[b.id]; if(!z || b.cache) return;
+        const v = z.firstElementChild, haut = v ? v.scrollTop : 0, h = plein(b) ? bloc(b) : O.edition ? `<div class="enq-place">${esc(NOMS[b.id])}</div>` : '';
+        z.innerHTML = `<div class="enq enq-libre${pc ? ' pc' : ''}" data-b="${b.id}">${h}</div>`;
+        z.firstElementChild.scrollTop = haut;
+        z.classList.toggle('solution', sol && ['heures', 'plan', 'carnet'].includes(b.id));   // en plaçant la solution, l'atelier laisse toucher le plan
+        ecouter(z);
+      });
+    } else {
+      const L = X.blocs.filter(b => vu(b) && (O.edition || plein(b)));
+      let h = '', run = [];
+      const vider = () => { if(!run.length) return; const g = run.filter(b => b.pc === 'gauche'), d = run.filter(b => b.pc === 'droite');
+        h += g.length && d.length ? `<div class="enq-cols"><div>${g.map(bloc).join('')}</div><div>${d.map(bloc).join('')}</div></div>` : run.map(bloc).join(''); run = []; };
+      L.forEach(b => { if(pc && b.pc !== 'large') run.push(b); else { vider(); h += bloc(b); } });
+      vider();
+      const haut = racine.scrollTop;
+      racine.hidden = false;
+      racine.className = 'enq' + (pc ? ' pc' : '') + (O.edition ? ' edition' : '');
+      racine.innerHTML = `<div class="enq-int">${h}</div>`;
+      racine.scrollTop = haut;
+    }
     if(X.modele === 'plan'){
-      const pl = racine.querySelector('.plan'); if(pl){ const G = geo(); pl.innerHTML = svgPlan(G); pl.classList.toggle('photo-plan', !!G.photo); pl.classList.toggle('solution', sol); }
+      const pl = $r('.plan'); if(pl){ const G = geo(); pl.innerHTML = svgPlan(G); pl.classList.toggle('photo-plan', !!G.photo); pl.classList.toggle('solution', sol); }
       rendreTemoin(); majChoix();
     }
-    const hi = racine.querySelector('.hints'); if(hi){ X.indices.filter(s => s.trim()).slice(0, S.ind).forEach((t, i) => { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Indice ' + (i + 1) + ' : ' + t; hi.appendChild(p); });
-      const b = racine.querySelector('.indice'); if(b) b.hidden = S.ind >= X.indices.filter(s => s.trim()).length; }
-    const rep = racine.querySelector('.rep'); if(rep) rep.value = S.rep;
+    const hi = $r('.hints'); if(hi){ X.indices.filter(s => s.trim()).slice(0, S.ind).forEach((t, i) => { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Indice ' + (i + 1) + ' : ' + t; hi.appendChild(p); });
+      const b = $r('.indice'); if(b) b.hidden = S.ind >= X.indices.filter(s => s.trim()).length; }
+    const rep = $r('.rep'); if(rep) rep.value = S.rep;
     if(X.modele === 'plan') dessiner();
   }
   /* -- le plan : ce qui bouge -- */
-  const $r = s => racine.querySelector(s);
   function figure(p, R, G){
     const im = srcDe(O, p.pion), choisi = S.pion === p.id, trait = G.photo ? '#fff' : '#0b1513';
     if(im && im.src){   // V36 (Luc : « Je t'avais donné les personnages avec leurs figurines. Il faut donc que ça soit les personnages. »)
@@ -524,16 +567,16 @@ function rendre(hote, data0, opts0){
   /* -- les gestes -- */
   function svgPt(svg, e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
   function pieceA(x, y){ const G = geo(); if(y >= G.H + 6 && x >= 0 && x <= 400) return 'bac'; for(const [k, z] of Object.entries(G.z)) if(x >= z[0] && x <= z[0] + z[2] && y >= z[1] && y <= z[1] + z[3]) return k; return null; }
-  racine.addEventListener('touchstart', e => { if(e.target.closest('.pion')) e.preventDefault(); }, {passive: false});
-  racine.addEventListener('pointerdown', e => {   // dans l'atelier, toucher un bloc ouvre son dossier (en plaçant la solution, les heures et le carnet servent au plan)
-    if(O.edition){ const b = e.target.closest('.enq-b'); if(b && O.quandBloc && !(sol && ['heures', 'plan', 'carnet'].includes(b.dataset.b))){ choisi = b.dataset.b; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x === b)); O.quandBloc(choisi); } }
+  geste('touchstart', e => { if(e.target.closest('.pion')) e.preventDefault(); }, {passive: false});
+  geste('pointerdown', e => {   // dans l'atelier, toucher un bloc ouvre son dossier (en plaçant la solution, les heures et le carnet servent au plan)
+    if(O.edition && !boites()){ const b = e.target.closest('.enq-b'); if(b && O.quandBloc && !(sol && ['heures', 'plan', 'carnet'].includes(b.dataset.b))){ choisi = b.dataset.b; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x === b)); O.quandBloc(choisi); } }
     const g = e.target.closest('.pion'); if(!g) return;
     e.preventDefault();
     const svg = g.ownerSVGElement;
     glisse = {id: g.dataset.p, g, svg, x0: e.clientX, y0: e.clientY, bouge: false, sur: null};
     try{ svg.setPointerCapture(e.pointerId); }catch(er){}
   });
-  racine.addEventListener('pointermove', e => {
+  geste('pointermove', e => {
     if(!glisse) return;
     if(!glisse.bouge && Math.hypot(e.clientX - glisse.x0, e.clientY - glisse.y0) < 6) return;
     if(!glisse.bouge){ glisse.bouge = true; glisse.g.classList.add('tient'); glisse.svg.querySelector('.pions').appendChild(glisse.g); }
@@ -549,9 +592,9 @@ function rendre(hote, data0, opts0){
     const [x, y] = svgPt(d.svg, e), r = pieceA(x, y);
     if(r === 'bac') poser(d.id, null); else if(r) poser(d.id, r); else dessiner();
   }
-  racine.addEventListener('pointerup', e => lacher(e, false));
-  racine.addEventListener('pointercancel', e => lacher(e, true));
-  racine.addEventListener('click', e => {
+  geste('pointerup', e => lacher(e, false));
+  geste('pointercancel', e => lacher(e, true));
+  geste('click', e => {
     const T = e.target, c = s => T.closest(s);
     if(c('.plan svg') && !c('.pion')){
       const p = c('.piece'), b = c('.bac');
@@ -592,8 +635,8 @@ function rendre(hote, data0, opts0){
     else if(c('.valider')) valider();
     else if(c('.indice')){ const l = X.indices.filter(s => s.trim()); if(S.ind < l.length){ const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Indice ' + (S.ind + 1) + ' : ' + l[S.ind]; $r('.hints').appendChild(p); S.ind++; } if(S.ind >= l.length) c('.indice').hidden = true; }
   });
-  racine.addEventListener('input', e => { if(e.target.classList.contains('rep')) S.rep = e.target.value; });
-  racine.addEventListener('keydown', e => {
+  geste('input', e => { if(e.target.classList.contains('rep')) S.rep = e.target.value; });
+  geste('keydown', e => {
     if(e.target.classList.contains('rep') && e.key === 'Enter'){ e.preventDefault(); valider(); return; }
     if(e.key !== 'Enter' && e.key !== ' ') return;
     const g = e.target.closest('.pion'), p = e.target.closest('.piece');
@@ -606,13 +649,15 @@ function rendre(hote, data0, opts0){
     if(ok.some(a => v === a || v.includes(a))) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte);
     else { secouer(); toast(hote, X.reponse.faux); }
   }
-  remettre(); tout();
+  ecouter(racine); remettre(); tout();
   return {
     maj(d, o){ X = normaliser(d); if(o) O = o; remettre(); tout(); },
-    choisir(id){ choisi = id || ''; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x.dataset.b === choisi));
+    choisir(id){ if(boites()) return; choisi = id || ''; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x.dataset.b === choisi));
       const b = choisi && racine.querySelector(`.enq-b[data-b="${choisi}"]`); if(b) b.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'}); },
     solution(on){ sol = !!on && X.modele === 'plan'; S.pion = null; tout(); if(sol){ const pl = $r('.plan'); if(pl) pl.scrollIntoView({block: 'nearest'}); } },
-    detruire(){ clearTimeout(effT); taire(); racine.remove(); hote.querySelectorAll('.enq-gagne,.enq-toast').forEach(x => x.remove()); }
+    detruire(){ clearTimeout(effT); taire();
+      ecoutes.forEach(z => { GESTES.forEach(([t, f, o]) => z.removeEventListener(t, f, o)); if(z !== racine){ z.innerHTML = ''; z.classList.remove('solution'); } }); ecoutes.clear();
+      racine.remove(); hote.querySelectorAll('.enq-gagne,.enq-toast').forEach(x => x.remove()); }
   };
 }
 
@@ -652,6 +697,6 @@ function parametrage(hote, data0, opts0){
   return {maj(d, o){ X = normParam(d); if(o) O = o; tout(); }, choisir(){}, solution(){}, detruire(){ racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
 }
 
-window.Enigmes = {version: 36, NOMS, BLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 37, NOMS, BLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO};
 })();

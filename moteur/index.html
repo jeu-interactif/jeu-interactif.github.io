@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V36). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V37). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -59,8 +59,15 @@ body.edition .el.image .ecouter{display:none}
 .ver{position:fixed;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:11px;letter-spacing:.04em;color:var(--soft);opacity:.55;pointer-events:none;z-index:5000}
 /* l'atelier : choisir, déplacer, agrandir */
 body.edition .el{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
-body.edition .el *{pointer-events:none}
+body.edition .el:not(.bloc) *{pointer-events:none}
 body.edition .el.plein{cursor:pointer}
+/* V37 : un bloc d'énigme (le titre, le plan, les témoignages…) est un élément comme les autres : on le déplace, l'agrandit, change sa police ; moteur/enigmes.js le remplit */
+.el.bloc .bloc-in{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--k)*6px)}
+body.edition .el.bloc .bloc-in{pointer-events:none}
+body.edition .el.bloc .bloc-in.solution{pointer-events:auto;cursor:auto}
+body.edition .el.bloc:not(.choisi){outline:calc(1px/var(--e)) dashed rgba(124,196,176,.4)}
+.el.bloc.q-italique .enq-libre,.el.bloc.q-italique .enq-libre *{font-style:italic}   /* Luc : « ni mettre en italique » */
+.el.bloc.q-gras .enq-libre,.el.bloc.q-gras .enq-libre *{font-weight:700}
 body.edition .el:not(.choisi):hover{outline:calc(1.5px/var(--e)) dashed rgba(124,196,176,.95)}
 .el.choisi{outline:calc(2px/var(--e)) solid #fff;box-shadow:0 0 0 calc(5px/var(--e)) rgba(124,196,176,.55)}
 .el.image.plein.choisi{outline-offset:calc(-4px/var(--e))}
@@ -74,9 +81,9 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V36</p>
-<script src="/decors/manoir.js?v=36"></script>
-<script src="/moteur/enigmes.js?v=36"></script>
+<p class="ver" id="ver">V37</p>
+<script src="/decors/manoir.js?v=37"></script>
+<script src="/moteur/enigmes.js?v=37"></script>
 <script>
 (function(){
 'use strict';
@@ -119,7 +126,12 @@ function fondsPoser(L){   // chaque fond couvre tout l'écran : sa couleur, et s
     if(neuf && !edition) programmer(o, F);   // V21 : un joueur arrive sur la page : chaque fond arrive à sa façon, à son heure
   });
 }
-function sansEnigme(){ if(enq){ enq.inst.detruire(); enq.n.remove(); enq = null; } }
+function sansEnigme(){
+  if(!enq) return;
+  if(enq.inst) enq.inst.detruire();
+  noeuds.forEach((o, id) => { if(enq.n.contains(o.n)){ clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); noeuds.delete(id); } });   // V37 : les blocs de l'énigme partent avec elle
+  enq.n.remove(); enq = null;
+}
 function vider(){ if(window.Enigmes && Enigmes.taire) Enigmes.taire(); finirEcrire(); sansFond(); sansEnigme(); noeuds.forEach(o => { clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
 function majMicro(o, el){   // V36 (Luc, 06/12/2026 : « qu'il y ait le petit micro qui soit sur le côté ») : un texte avec une voix
   const n = o.n, veut = !!(el.voix && window.Enigmes && Enigmes.peutParler);
@@ -175,11 +187,14 @@ function rendre(){
   scene.style.background = !edition && tardif(L[0] || {}) ? '#000' : couleur((L[0] || {}).couleur);   // V21 : un Fond 1 qui arrive (ou repart) le fait sur du noir
   fondsPoser(L);
   unite();
-  if((p.type === 'enigme' || p.type === 'parametrage') && window.Enigmes) poserEnigme(p); else sansEnigme();   // V32
+  const enig = (p.type === 'enigme' || p.type === 'parametrage') && !!window.Enigmes;   // V32 : une énigme, la page de paramétrage
+  const libre = enig && p.type === 'enigme' && (p.elements || []).some(e => e.type === 'bloc');   // V37 : les blocs de l'énigme sont des éléments de la page
+  if(enig) hoteEnigme(p, libre); else sansEnigme();
+  const couche = libre ? enq.n : scene, caches = libre ? new Set(Enigmes.normaliser(p.enigme).blocs.filter(b => b.cache).map(b => b.id)) : null;
   const vus = new Set();
   (p.elements || []).forEach(el => {
     const m = miseDe(p, el.id);
-    if(m.cache) return;
+    if(m.cache || (el.type === 'bloc' && (!libre || caches.has(el.bloc)))) return;
     vus.add(el.id);
     let o = noeuds.get(el.id), neuf = false;
     if(o && o.type !== el.type){ clearTimeout(o.tFin); if(o.manoir) o.manoir.arreter(); o.n.remove(); o = null; }
@@ -188,9 +203,10 @@ function rendre(){
       const n = document.createElement(el.type === 'touche' ? 'button' : 'div');
       n.className = 'el ' + el.type; n.dataset.id = el.id;
       if(el.type === 'image') n.setAttribute('role', 'img');
-      if(el.type !== 'image'){ const s = document.createElement('span'); s.className = 'contenu'; n.appendChild(s); }
+      if(el.type === 'bloc'){ const s = document.createElement('div'); s.className = 'bloc-in'; n.appendChild(s); }   // V37 : la boîte que moteur/enigmes.js remplit
+      else if(el.type !== 'image'){ const s = document.createElement('span'); s.className = 'contenu'; n.appendChild(s); }
       if(el.type === 'touche') n.type = 'button';
-      o = {n, type: el.type, cle: null, manoir: null}; noeuds.set(el.id, o); scene.appendChild(n);
+      o = {n, type: el.type, cle: null, manoir: null, bloc: el.bloc}; noeuds.set(el.id, o); couche.appendChild(n);
     }
     const n = o.n, s = n.style, plein = !!m.plein && el.type === 'image';
     n.classList.toggle('plein', plein);
@@ -198,6 +214,12 @@ function rendre(){
     else { s.left = m.x + '%'; s.top = m.y + '%'; s.width = m.l + '%'; if(el.type === 'texte'){ s.height = 'auto'; s.minHeight = m.h + '%'; } else { s.height = m.h + '%'; s.minHeight = ''; } }
     s.zIndex = String((plein ? 0 : 1000) + (+m.z || 0));
     if(el.type === 'image') contenuImage(o, el);
+    else if(el.type === 'bloc'){   // V37 : sa taille (celle du texte : 16 = comme avant), sa police, sa couleur
+      s.setProperty('--s', 'calc(var(--k) * ' + (+m.taille || 16)/16 + ')');
+      if(POLICES[el.police]) s.setProperty('--q-police', POLICES[el.police]); else s.removeProperty('--q-police');
+      if(/^#[0-9a-f]{3,8}$/i.test(el.couleur || '')) s.setProperty('--q-couleur', el.couleur); else s.removeProperty('--q-couleur');
+      n.classList.toggle('q-gras', el.gras === true); n.classList.toggle('q-italique', !!el.italique);
+    }
     else {
       if(ecrit !== el.id && o.texte !== (el.texte || '')){ o.texte = el.texte || ''; if(o.lettres) finEntree(o); n.firstChild.textContent = o.texte; }
       s.fontWeight = el.gras === true ? '700' : el.gras === false ? (el.type === 'touche' ? '400' : '500') : '';
@@ -224,6 +246,7 @@ function rendre(){
     if(neuf && !edition) programmer(o, el);   // un joueur arrive sur la page : chaque élément arrive à sa façon, à son heure (V21 : la Chronologie)
   });
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
+  if(enig) poserEnigme(p, libre);
   if(ecrit && !noeuds.has(ecrit)) ecrit = null;
   let v = scene.querySelector('.vide');
   if(ATELIER && !vus.size){ if(!v){ v = document.createElement('div'); v.className = 'vide'; scene.appendChild(v); } v.textContent = ''; }   // une page vide : rien d'écrit (Luc, V13 : pas de textes d'explication)
@@ -236,16 +259,21 @@ const CLE_PARTIE = 'partie:' + location.pathname;
 let partieIci = null;   // dans l'atelier : la partie reste dans la page
 function lirePartie(){ if(ATELIER) return partieIci; try{ return JSON.parse(localStorage.getItem(CLE_PARTIE)) || null; }catch(e){ return null; } }
 function garderPartie(x){ if(ATELIER){ partieIci = x; return; } try{ localStorage.setItem(CLE_PARTIE, JSON.stringify(x)); }catch(e){} }
-function poserEnigme(p){
+function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses blocs libres, c'est la page, qui défile si elle est plus haute que l'écran
+  if(enq && (enq.id !== p.id || enq.type !== p.type || enq.libre !== libre)) sansEnigme();
+  if(!enq){ const n = document.createElement('div'); n.className = 'enq-hote' + (libre ? ' libre' : ''); scene.appendChild(n); enq = {id: p.id, type: p.type, n, inst: null, libre}; }
+  return enq.n;
+}
+function poserEnigme(p, libre){
   const ps = jouables(), i = ps.indexOf(p);
   const opts = {images: JEU.images || {}, format: format(), edition, suite: i >= 0 && !!ps[i + 1], partie: lirePartie(),
     quandBloc: id => rappel('quandBloc', id), quandSolution: s => rappel('quandSolution', s),
     quandFini: x => { if(x) garderPartie(x); if(!edition) agir({type: 'suivant'}); }};
+  if(libre){ opts.libre = {}; noeuds.forEach(o => { if(o.type === 'bloc' && o.bloc && o.n.firstChild) opts.libre[o.bloc] = o.n.firstChild; }); }   // V37 : la boîte de chaque bloc montré
   const data = p.type === 'enigme' ? p.enigme : p.parametrage;
-  if(enq && enq.id === p.id && enq.type === p.type){ enq.inst.maj(data, opts); return; }
-  sansEnigme();
-  const n = document.createElement('div'); n.className = 'enq-hote'; scene.appendChild(n);
-  enq = {id: p.id, type: p.type, n, inst: p.type === 'enigme' ? window.Enigmes.rendre(n, data, opts) : window.Enigmes.parametrage(n, data, opts)};
+  hoteEnigme(p, libre);
+  if(enq.inst){ enq.inst.maj(data, opts); return; }
+  enq.inst = p.type === 'enigme' ? window.Enigmes.rendre(enq.n, data, opts) : window.Enigmes.parametrage(enq.n, data, opts);
 }
 function appliquer(j){ if(!j || typeof j !== 'object') return; JEU = j; rendre(); }
 /* ---------- la chronologie (V21, Luc : « le fond arrive au temps 0, dès que la page s'ouvre […] l'image 2 secondes après […] on sait à quel moment ça termine ») ----------
@@ -439,14 +467,14 @@ function menu(id, x, y){   // clic droit, ou appui long sur le téléphone : l'a
   rappel('quandMenu', id, x, y);
 }
 scene.addEventListener('contextmenu', e => {
-  if(!edition || e.target.closest('.enq-hote')) return;
+  if(!edition || e.target.closest('.enq-hote:not(.libre)')) return;
   e.preventDefault();
   const n = e.target.closest('.el'); if(!n) return;
   if(ecrit && ecrit !== n.dataset.id) finirEcrire();
   menu(n.dataset.id, e.clientX, e.clientY);
 });
 scene.addEventListener('pointerdown', e => {
-  if(!edition || e.target.closest('.enq-hote')) return;   // V32 : une énigme : elle choisit ses blocs elle-même
+  if(!edition || e.target.closest('.enq-hote:not(.libre)') || e.target.closest('.bloc-in.solution')) return;   // V32 : une énigme d'avant : elle choisit ses blocs elle-même ; V37 : en plaçant la solution, le plan est au joueur
   clearTimeout(appui);
   if(ecrit){ const o = noeuds.get(ecrit); if(o && o.n.contains(e.target) && !e.target.classList.contains('poignee')) return; finirEcrire(); }
   const n = e.target.closest('.el');
@@ -489,6 +517,8 @@ function choisir(id, parLaMain){
   if(ecrit && ecrit !== id) finirEcrire();
   choisi = id || null;
   rendre();
+  const o = !parLaMain && choisi && enq && enq.libre && noeuds.get(choisi);   // V37 : un bloc choisi à droite, plus bas dans la page qui défile : on y va
+  if(o && enq.n.contains(o.n)) o.n.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'});
   if(parLaMain) rappel('quandSelection', choisi);
 }
 
@@ -505,7 +535,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 36, appliquer, montrer, vignette, jouer, essayerTransition,
+  version: 37, appliquer, montrer, vignette, jouer, essayerTransition,
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
