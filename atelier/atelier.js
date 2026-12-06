@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V18 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V19 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -288,7 +288,7 @@ function brancher(){
   m.quandMenu = (id, x, y) => { const r = jeu.getBoundingClientRect(), k = r.width/(jeu.offsetWidth || 1); menuElement(id, r.left + x*k, r.top + y*k); };
   m.quandStyle = (id, quoi) => { const p = pageCourante(), e = p && trouver(p.elements, id); if(e){ basculer(e, quoi); rendreFiche(); } };
   try{ brancherAideApercu(jeu.contentWindow); }catch(er){}
-  try{ const w = jeu.contentWindow; w.addEventListener('pointerdown', fermerCtx, true); w.addEventListener('keydown', ev => { if(ev.key === 'Escape') fermerCtx(); else if(!(m.ecrit && m.ecrit()) && !champ(ev.target)) toucheAnnuler(ev); }); }catch(er){}
+  try{ const w = jeu.contentWindow; w.addEventListener('pointerdown', fermerCtx, true); w.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ fermerCtx(); if(mode === 'essayer') choisirMode('modifier'); } else if(!(m.ecrit && m.ecrit()) && !champ(ev.target)) toucheAnnuler(ev); }); }catch(er){}
   appliquer();
 }
 jeu.addEventListener('load', brancher);
@@ -395,6 +395,7 @@ function choisirOnglet(o){
   onglet = o;
   PANNEAUX.forEach(x => { $('p-' + x).hidden = x !== o; });
   const galerie = o !== 'bienvenue' && !ONGLETS.includes(o);   // une galerie, Mes sauvegardes : l'espace de l'atelier, sans le jeu (ni ses pages, ni son aperçu)
+  if(galerie && mode === 'essayer') choisirMode('modifier');
   $('app').classList.toggle('sans-jeu', !jeuCourant());
   $('app').classList.toggle('galerie', galerie);
   $('app').classList.toggle('vue-image', o === 'images');   // la Galerie photos : l'image choisie, en grand, au milieu
@@ -1571,9 +1572,18 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 function choisirMode(v){
   mode = v; if(v !== 'modifier') sel.el = null;
   seg($('mode'), [['modifier', '✥ Modifier'], ['essayer', '▶ Essayer']], () => mode, choisirMode);
+  $('app').classList.toggle('essai', mode === 'essayer');   // V19 : le jeu en grand, comme un joueur (ni les pages, ni les réglages)
+  $('debut').hidden = mode !== 'essayer';
   const m = M(); if(m && m.edition){ m.edition(mode === 'modifier'); appliquer(); }
   if(onglet === 'page'){ rendreCalques(); rendreFiche(); }
 }
+$('debut').onclick = () => {   // « ⟲ Depuis le début » : le jeu repart de sa 1re page, comme pour un joueur
+  const j = jeuCourant(), m = M(); if(!j || !m) return;
+  sel.page = j.pages[0].id; sel.el = null;
+  m.edition(true); m.edition(false);   // la page se vide, puis tout réapparaît comme à l'ouverture
+  appliquer(); rendreCote();
+};
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && mode === 'essayer' && MC.hidden && $('menu').hidden) choisirMode('modifier'); });
 function choisirFormat(v){
   if(v !== 'tel' && v !== 'pc') return;
   format = v; cadrer(); const m = M(); if(m && m.format) m.format(format); appliquer();
@@ -1724,6 +1734,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#nouvellePhoto', '＋ Une photo', 'Choisis une photo de ton appareil : elle va sur ton site (il faut ta clé GitHub).'],
   ['#nouveauDessin', '＋ Une version du manoir', 'Un autre dessin du manoir, avec ses propres réglages : l\'heure, les nuages, la brume…'],
   ['#vueImage', 'L\'image choisie, en grand', 'Ici, tu vois l\'image de la galerie que tu travailles ; ses réglages sont à droite.'],
+  ['#debut', 'Depuis le début', 'Le jeu repart de sa première page, comme pour un joueur qui l\'ouvre.'],
   ['#iNom', 'Le nom de l\'image', 'C\'est lui qui apparaît en haut de son dossier, sur les pages.'],
   ['#reglagesImage', 'Ses réglages', 'Le dessin change tout de suite, partout où il sert.'],
   ['#iPoser', 'Mettre sur la page', 'Pose cette image sur la page ouverte du jeu.'],
