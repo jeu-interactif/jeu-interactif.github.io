@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V47 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V48 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -325,6 +325,11 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
       if(vide('reponse')) q.reponse = x.modele === 'cartes' ? ((x.cartes.liste.find(c => c.id === x.reponse.bonne) || {}).nom || '') : x.modele === 'simple' ? (x.reponse.acceptes || [])[0] || '' : '';
       if(vide('indice')) q.indice = (x.indices || [])[0] || ''; });
   }
+  if(!o.graines.includes('g-stock48')){   // V48 : les deux énigmes du plateau (la ronde, les dalles) : leur texte et leur premier indice dans la galerie (seulement là où rien n'est écrit)
+    o.graines.push('g-stock48');
+    (o.enigmes || []).forEach(q => { const s = (window.STOCK_ENIGMES || {})[q.id], x = s && s.enigme; if(!x || x.modele !== 'grille') return; const vide = k => !String(q[k] || '').trim();
+      if(vide('question')) q.question = x.texte || ''; if(vide('indice')) q.indice = (x.indices || [])[0] || ''; });
+  }
   if(!o.graines.includes('g-ranger-dessins')){   // V30 : les dessins du manoir (faits par Claude) vont dans « Manoir enfantin », une fois
     o.graines.push('g-ranger-dessins');
     if(o.chapitres.some(x => x.id === 'ch-manoir-enfantin')) o.images.forEach(im => { if(im.type === 'dessin' && !im.chapitre) im.chapitre = 'ch-manoir-enfantin'; });
@@ -476,6 +481,8 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
       if(R.sorte === 'textes') return Math.round(tete + R.liste.reduce((n, e) => n + 24 + 18 + lignes(e.texte, (cw - 110)/8)*21 + 10, 0) + 90);
       const par = Math.max(1, Math.floor((cw + 10)/160)), w1 = (cw - (par - 1)*10)/par, tx = Math.max(1, ...R.liste.map(e => lignes(e.texte, w1/7.6)));
       return Math.round(tete + Math.ceil(R.liste.length/par)*(w1*9/16 + 16 + tx*20 + 16) + 90); }
+    if(id === 'grille'){ const g = X.grille, w = Math.min(cw, g.cols*(pc ? 78 : 66) + 8);   // V48 : le plateau, sa phrase d'aide, sa touche
+      return Math.round((g.titre.trim() ? 40 : 0) + 14 + Math.max(lignes(g.aide, cw/8.4), lignes('x'.repeat(95), cw/8.4))*21 + 22 + w*g.rangs/g.cols + (g.sorte === 'ronde' ? 68 : 12)); }
     if(id === 'reponse'){
       const rang = L => Math.max(1, Math.ceil(L.reduce((n, t) => n + 56 + String(t).length*8.5, 0)/(cw - 32)));
       if(X.modele === 'cartes') return 64 + rang(X.cartes.liste.map(c => c.nom))*54 + 70;   // V47
@@ -484,7 +491,7 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
     if(id === 'indices') return 66;
     return 80;
   };
-  const pose = (b, x, y, w, h) => { r[idBloc(b.id)] = {x: +(x/W*100).toFixed(1), y: +(y/H*100).toFixed(1), l: +(w/W*100).toFixed(1), h: +(h/H*100).toFixed(1), z: 0, taille: 16}; };
+  const pose = (b, x, y, w, h) => { r[idBloc(b.id)] = Object.assign({x: +(x/W*100).toFixed(1), y: +(y/H*100).toFixed(1), l: +(w/W*100).toFixed(1), h: +(h/H*100).toFixed(1), z: 0, taille: 16}, b.id === 'grille' ? {align: 'center'} : {}); };   // V48 : le plateau et sa touche, au centre
   const plein = b => b.id === 'photo' ? !!X.photo : b.id === 'texte' ? !!X.texte.trim() : b.id === 'indices' ? X.indices.some(t => t.trim()) : true;
   const L = X.blocs.filter(b => !b.cache && (plein(b) || b.id === 'photo')).concat(X.blocs.filter(b => b.cache || (!plein(b) && b.id !== 'photo')));   // cachés ou vides : à la suite, s'ils viennent un jour ; V39 : la photo garde sa place sous le titre, même vide
   let y = pc ? 24 : 16;
@@ -1649,6 +1656,7 @@ function modeleQ(q){   // la proposition de départ d'une énigme de la galerie 
   X.photo = ok(X.photo);   // une image qui n'est pas dans la galerie de cet atelier : pas d'image (ce qu'elle doit montrer reste écrit)
   if(X.modele === 'cartes') X.cartes.liste.forEach(c => { c.photo = ok(c.photo); });
   if(X.modele === 'ordre'){ X.ordre.photo = ok(X.ordre.photo); X.ordre.liste.forEach(e => { e.photo = ok(e.photo); }); }
+  if(X.modele === 'grille') ['gardien', 'joueur'].forEach(k => { X.grille[k].photo = ok(X.grille[k].photo); });   // V48 : les figurines
   if(T(q.question) && T(q.question) !== T(s.enigme.texte)) X.texte = q.question;
   if(T(q.reponse)){
     const r = X.modele === 'simple' && X.reponse.clavier === 'chiffres' ? q.reponse.replace(/\D/g, '') : q.reponse.trim();   // un code : ses chiffres seulement (« 21h45 » → 2145)
@@ -1661,6 +1669,7 @@ function badgeQ(q){   // ce qu'elle a de particulier, dans la liste de la galeri
   const s = STOCK()[q.id], x = s && s.enigme, t = typeQ(q), R = x && x.ordre, cl = x && x.reponse && x.reponse.clavier;
   if(t === 'plan') return 'avec son plan';
   if(t === 'cartes') return 'des cartes';
+  if(t === 'grille') return x && x.grille && x.grille.sorte === 'dalles' ? 'des dalles au sol' : x ? 'une ronde à éviter' : 'un plateau';   // V48
   if(t === 'ordre') return R && R.sorte === 'puzzle' ? 'un puzzle' : R && R.sorte === 'textes' ? 'des témoignages à ranger' : 'des images à ranger';
   return cl === 'chiffres' ? 'un code' : cl === 'lettres' ? 'lettre par lettre' : '';
 }
@@ -1670,6 +1679,7 @@ function detailBloc(X, id){   // une ligne de « Ce que voit le joueur »
   if(id === 'photo') return X.photo ? '« ' + (qNomImage(X.photo) || 'choisie') + ' »' : X.photoIdee ? 'à faire' : 'aucune';
   if(id === 'texte') return coupeQ(X.texte, 90);
   if(id === 'cartes') return X.cartes.liste.length + ' cartes (' + X.cartes.liste.map(c => c.nom).join(', ') + ')';
+  if(id === 'grille'){ const g = X.grille; return g.sorte === 'dalles' ? g.cols + ' × ' + g.rangs + ' dalles, dont ' + g.sures.length + ' sûres' : 'un plateau de ' + g.cols + ' × ' + g.rangs + ' cases : ' + g.gardien.nom + ' fait sa ronde'; }   // V48
   if(id === 'ordre'){ const R = X.ordre; return R.sorte === 'puzzle' ? 'un puzzle de ' + R.grille + ' × ' + R.grille + (R.photo ? ', « ' + (qNomImage(R.photo) || 'sa photo') + ' »' : ', sa photo à faire')
     : R.liste.length + (R.sorte === 'textes' ? ' témoignages' : ' images') + ' à remettre dans l’ordre'; }
   if(id === 'reponse'){ if(X.modele === 'plan') return 'qui, et à quelle heure';
@@ -1683,12 +1693,15 @@ function solutionQ(X){
   if(X.modele === 'simple') return X.reponse.acceptes.find(t => t.trim()) || '';
   if(X.modele === 'cartes') return (X.cartes.liste.find(c => c.id === X.reponse.bonne) || {}).nom || '';
   if(X.modele === 'plan'){ const pe = X.personnages.find(z => z.id === X.reponse.qui); return pe && X.reponse.quand >= 0 ? pe.nom + ', à ' + X.heures[X.reponse.quand] : ''; }
+  if(X.modele === 'grille'){ const g = X.grille, r = QE().resoudreGrille(g); if(!r.ok) return '';   // V48 : le plus court chemin
+    return g.sorte === 'dalles' ? r.chemin.map(i => g.signes[i] || '·').join(' → ') : 'arriver en ' + r.pas + ' pas, dont ' + r.attentes + ' fois « ' + g.attendre + ' » (le plus court)'; }
   return X.ordre.sorte === 'puzzle' ? 'la photo entière' : X.ordre.liste.map(e => e.qui || coupeQ(e.texte, 30)).join(' → ');
 }
 function ficheQ(s, X, AF){   // la fiche d'une énigme de la galerie : comment elle se joue, à plusieurs, ce que voit le joueur, la solution, ses images à faire
   const E = QE(), h = [];
   if(s.comment) h.push(`<p class="q-f"><b>Comment elle se joue.</b> ${esc(s.comment)}</p>`);
   if(s.plusieurs) h.push(`<p class="q-f"><b>👥 À plusieurs.</b> ${esc(s.plusieurs)}</p>`);
+  if(s.enVrai) h.push(`<p class="q-f"><b>🏠 En vrai, au sol.</b> ${esc(s.enVrai)}</p>`);   // V48
   if(s.enigme || X.modele === 'plan'){
     h.push(`<div class="q-f"><b>Ce que voit le joueur</b><ol class="q-struct">${X.blocs.filter(b => !b.cache).map(b => { const d = detailBloc(X, b.id);
       return `<li><span>${esc(E.NOMS[b.id])}${d ? ` <i>${esc(d)}</i>` : ''}</span>${b.pour && b.pour !== 'tous' ? `<small class="q-pour p-${b.pour}">${esc(E.POUR_NOMS[b.pour])}</small>` : ''}</li>`; }).join('')}</ol></div>`);
@@ -1743,6 +1756,10 @@ function demandeGPT(p){
   const M = X.modele;
   if(M === 'cartes') L.push('- de 5 à 8 cartes (des suspects, des objets, des témoignages…) ; ce qui est écrit permet d’écarter toutes les cartes sauf une, sans hasard ;',   // V47
     '- une mauvaise réponse : un message court, puis deux autres versions pour les erreurs suivantes.');
+  else if(M === 'grille') L.push('- le plateau (ses cases, ' + (X.grille.sorte === 'dalles' ? 'ses dalles et ce qui est écrit dessus' : 'ses étagères, le chemin du gardien') + ') est déjà fait : écris seulement l’histoire, les noms, les messages et les indices ;',   // V48
+    X.grille.sorte === 'dalles' ? '- la règle qui dit quelles dalles portent le joueur reste la même ; garde-la dans le texte (avec tes mots) : « ' + coupeQ(X.texte, 500) + ' » ;'
+      : '- un gardien fait sa ronde ; le joueur doit atteindre l’étoile sans entrer dans son regard (il voit droit devant lui, jamais derrière ; les étagères lui cachent la vue) ;',
+    '- quand le joueur est pris (ou que la dalle cède), il repart du départ : un message court, puis deux autres versions pour les fois suivantes.');
   else if(M === 'ordre' && X.ordre.sorte === 'puzzle') L.push('- un puzzle : le joueur reconstitue une photo découpée en morceaux ; décris précisément cette photo.');
   else if(M === 'ordre') L.push('- de 4 à 6 cases, données DANS LE BON ORDRE (le jeu les mélange) ; l’ordre se trouve en réfléchissant (des heures, des détails, des causes et leurs conséquences), pas au hasard ;',
     '- pour des images : le même lieu et le même cadrage d’une image à l’autre ; pour des témoignages, les voix possibles : homme-age, homme, jeune-homme, femme-agee, femme, jeune-femme, enfant ;',
@@ -1763,7 +1780,7 @@ function demandeGPT(p){
       '- pour chaque personnage, ce que doivent montrer sa photo (un portrait) et sa figurine (un pion du jeu).');
   }
   const rp = resumePour(X); if(rp) L.push('- elle se fait aussi à plusieurs, chacun sa partie (' + rp + ') : écris chaque partie pour celui qui l’aura, et fais que chacun ait besoin des autres pour trouver.');   // V46
-  L.push('', 'Réponds seulement avec ce bloc, rempli (garde les noms entre guillemets avant les deux-points, remplace les textes après) :', '', JSON.stringify(plan ? MODELE_PLAN : M === 'cartes' ? MODELE_CARTES : M === 'ordre' ? (X.ordre.sorte === 'puzzle' ? MODELE_PUZZLE : MODELE_ORDRE) : MODELE_SIMPLE, null, 2));
+  L.push('', 'Réponds seulement avec ce bloc, rempli (garde les noms entre guillemets avant les deux-points, remplace les textes après) :', '', JSON.stringify(plan ? MODELE_PLAN : M === 'cartes' ? MODELE_CARTES : M === 'grille' ? MODELE_GRILLE : M === 'ordre' ? (X.ordre.sorte === 'puzzle' ? MODELE_PUZZLE : MODELE_ORDRE) : MODELE_SIMPLE, null, 2));
   return L.join('\n');
 }
 function lireGPT(t){   // la réponse de ChatGPT : le bloc { … }, même entouré de texte ou de ```json
@@ -1779,6 +1796,7 @@ const normNom = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g
 function problemesQ(X){
   if(X.modele === 'plan') return verifierPlan(X);
   if(X.modele === 'cartes') return X.reponse.bonne ? [] : ['La bonne carte n’est pas choisie.'];   // V47
+  if(X.modele === 'grille'){ const r = QE().resoudreGrille(X.grille); return r.ok ? [] : [r.pb]; }   // V48 : on doit pouvoir gagner
   if(X.modele === 'ordre') return X.ordre.sorte === 'puzzle' || X.ordre.liste.filter(e => e.texte.trim() || e.photo || e.photoIdee.trim()).length >= 2 ? [] : ['Il faut au moins deux cases à remettre dans l’ordre.'];
   const a = X.reponse.acceptes.find(s => s.trim()); if(!a) return ['Il manque la bonne réponse.'];
   if(X.reponse.clavier === 'chiffres' && !/^\d+$/.test(a.replace(/\s/g, ''))) return ['Sur le pavé de chiffres, la bonne réponse doit être un nombre.'];
@@ -1794,6 +1812,10 @@ const MODELE_ORDRE = {titre: 'le titre de l’énigme, court', etiquettes: ['2 o
   cases: [{texte: 'la légende de l’image, ou le témoignage (à la première personne)', qui: 'qui parle (pour des témoignages)', voix: 'femme', photoIdee: 'ce que doit montrer l’image (pour des images)'}],
   gagneTitre: 'le titre quand c’est trouvé', gagneTexte: 'ce que l’ordre retrouvé fait comprendre', faux: 'le message quand l’ordre n’est pas encore le bon',
   fauxAutres: ['le message de la 2e erreur', 'celui de la 3e'], indices: ['un 1er indice, discret', 'un 2e, plus net', 'un 3e, presque la solution']};
+const MODELE_GRILLE = {titre: 'le titre de l’énigme, court', etiquettes: ['Plateau', 'ex. Réflexion'], texte: 'l’histoire, et ce que le joueur doit faire (3 à 5 phrases, au présent)',
+  photoIdee: 'ce que la photo doit montrer', gardien: 'le nom du gardien (pour une ronde)', joueur: 'le nom du personnage que le joueur avance', aide: 'une phrase sous le plateau, pour dire comment on avance',
+  gagneTitre: 'le titre quand c’est gagné', gagneTexte: 'une ou deux phrases', faux: 'le message quand il est pris (ou que la dalle cède)', fauxAutres: ['le message de la 2e fois', 'celui de la 3e'],
+  indices: ['un 1er indice, discret', 'un 2e, plus net', 'un 3e, presque la solution']};   // V48
 const MODELE_PUZZLE = {titre: 'le titre de l’énigme, court', etiquettes: ['Puzzle', 'ex. Observation'], texte: 'l’histoire : pourquoi la photo est en morceaux, et ce qu’on découvre quand elle est entière (2 à 4 phrases)',
   photoIdee: 'ce que doit montrer la photo du puzzle : très détaillée, des couleurs variées partout', gagneTitre: 'le titre quand c’est trouvé', gagneTexte: 'ce qu’on découvre',
   indices: ['un 1er indice, discret', 'un 2e, plus net', 'un 3e, presque la solution']};
@@ -1822,6 +1844,9 @@ function remplirGPT(p, o){
     else { const so = S(o.sorte).split(/[\s(]/)[0]; if(so === 'images' || so === 'textes') X.ordre.sorte = so;
       const CS = (Array.isArray(o.cases) ? o.cases : []).filter(z => z && typeof z === 'object' && (S(z.texte) || S(z.photoIdee))).slice(0, E.MAXI_O);
       if(CS.length >= 2) X.ordre.liste = CS.map((z, i) => ({id: 'o' + (i + 1), texte: S(z.texte), qui: S(z.qui), voix: E.VOIX.some(v => v.id === S(z.voix)) ? S(z.voix) : '', photo: '', photoIdee: S(z.photoIdee)})); }
+  } else if(X.modele === 'grille'){   // V48 : les noms et la phrase d'aide ; le plateau reste celui de l'atelier
+    const g = X.grille, nom = v => S(v && typeof v === 'object' ? v.nom : v);
+    if(nom(o.gardien)) g.gardien.nom = nom(o.gardien); if(nom(o.joueur)) g.joueur.nom = nom(o.joueur); if(S(o.aide)) g.aide = S(o.aide);
   } else {
     if(S(o.regles)) X.regles.texte = S(o.regles); else if(o.regles && typeof o.regles === 'object'){ if(S(o.regles.titre)) X.regles.titre = S(o.regles.titre); if(S(o.regles.texte)) X.regles.texte = S(o.regles.texte); }
     const hs = L(o.heures).slice(0, E.MAXI_H); if(hs.length >= 2) X.heures = hs;
@@ -1865,6 +1890,9 @@ function aFaireQ(X){   // les photos et figurines qui manquent à l'énigme, ave
       if(!pe.pion) L.push({quoi: 'La figurine de ' + pe.nom, idee: pe.pionIdee || '', bloc: 'temoignages', k: 'pion'}); });
   }
   if(X.modele === 'cartes') X.cartes.liste.forEach(c => { if(!c.photo) L.push({quoi: 'La carte « ' + c.nom + ' »', idee: c.photoIdee || '', bloc: 'cartes', k: 'carte'}); });   // V47
+  if(X.modele === 'grille'){ const g = X.grille;   // V48 : une figurine décrite mais pas encore faite (sans elle : un rond avec l'initiale)
+    if(g.sorte === 'ronde' && !g.gardien.photo && g.gardien.photoIdee.trim()) L.push({quoi: 'La figurine de ' + g.gardien.nom, idee: g.gardien.photoIdee, bloc: 'grille', k: 'pion'});
+    if(!g.joueur.photo && g.joueur.photoIdee.trim()) L.push({quoi: 'La figurine de ' + g.joueur.nom, idee: g.joueur.photoIdee, bloc: 'grille', k: 'pion'}); }
   if(X.modele === 'ordre'){ const R = X.ordre;
     if(R.sorte === 'puzzle'){ if(!R.photo) L.push({quoi: 'La photo du puzzle', idee: R.photoIdee || '', bloc: 'ordre', k: 'puzzle'}); }
     else if(R.sorte === 'images') R.liste.forEach((e, i) => { if(!e.photo) L.push({quoi: 'L’image ' + (i + 1) + (e.texte ? ' : ' + e.texte : ''), idee: e.photoIdee || '', bloc: 'ordre', k: 'case', i}); }); }
@@ -1948,6 +1976,46 @@ const AIDE_BLOC = {
 const AIDE_REPONSE_SIMPLE = 'La question, les réponses acceptées (toutes les façons de l’écrire), et les phrases qui s’affichent quand le joueur gagne ou se trompe.';
 AIDE_BLOC.cartes = 'Les cartes que le joueur écarte une à une, comme au « Qui est-ce ? » : des suspects, des chaussures, des témoignages… Chacune a un nom, une petite phrase et une photo.';   // V47
 AIDE_BLOC.ordre = 'Ce que le joueur remet dans l’ordre : des images qui racontent une histoire, des témoignages, ou les morceaux d’une photo (un puzzle). Écris les cases ici DANS LE BON ORDRE : le jeu les mélange.';
+AIDE_BLOC.grille = 'Le plateau vu de dessus, que le joueur traverse case par case : un gardien qui fait sa ronde (il ne faut pas entrer dans son regard), ou des dalles dont seules certaines portent le joueur (la règle est dans le texte). Il se joue aussi en vrai, au sol.';   // V48
+const OUTILS_G = {ronde: [['mur', 'Étagère'], ['chemin', 'Le chemin du gardien'], ['dep', 'Départ'], ['arr', 'Arrivée']], dalles: [['sure', 'Sûre ou piège'], ['signe', 'Ce qui est écrit'], ['dep', 'Départ'], ['arr', 'Arrivée']]};
+const AIDE_OUTIL_G = {mur: 'Touche une case pour y mettre une étagère (le gardien ne voit pas à travers) ; touche-la encore pour l’enlever.',
+  chemin: 'Touche les cases du chemin du gardien, pas à pas : chacune à côté de la précédente. S’il revient à côté de sa première case, il refait le tour ; sinon, il revient sur ses pas.',
+  dep: 'Touche la case où le joueur commence (D).', arr: 'Touche la case à atteindre (l’étoile ★).',
+  sure: 'Touche une dalle pour la rendre sûre (en vert : elle porte le joueur) ; touche-la encore : c’est un piège.', signe: 'Touche une dalle, puis écris ce qui est écrit dessus (un nombre, une lettre, un signe).'};
+const AIDE_VRAI = {ronde: 'Dessine le plateau par terre (du ruban adhésif, ou des feuilles), avec des chaises pour les étagères. Un joueur fait le gardien et suit sa ronde ; le meneur garde le téléphone et y touche chaque pas de l’autre joueur : le téléphone dit s’il est vu, et où va le gardien.',
+  dalles: 'Pose des feuilles par terre, une par dalle, avec ce qui est écrit dessus. Le joueur marche de feuille en feuille ; le meneur touche sur le téléphone la dalle où il pose le pied : le téléphone dit si elle tient.'};
+const AIDE_FAUX_G = 'Ce qui s’affiche quand le joueur est pris, ou quand la dalle cède : il repart du départ. Les autres versions viennent les fois suivantes, à tour de rôle.';
+const TAILLES_G = [4, 5, 6, 7, 8, 9];
+let qOutilG = '', qCaseG = -1, qPageG = '';   // V48 : l'outil choisi pour changer les cases du plateau ; la dalle choisie (ce qui est écrit dessus)
+function qGrilleEd(g){   // V48 : le plateau en petit, dans son dossier : toucher une case la change, selon l'outil choisi
+  const ronde = g.sorte === 'ronde', M = new Set(g.murs), sur = new Set(g.sures), num = new Map(); g.chemin.forEach((c, i) => { if(!num.has(c)) num.set(c, i + 1); });
+  let h = '';
+  for(let i = 0; i < g.cols*g.rangs; i++){
+    const cl = [M.has(i) ? 'mur' : '', !ronde ? (sur.has(i) ? 'sure' : 'piege') : '', i === g.depart ? 'dep' : '', i === g.arrivee ? 'arr' : '', ronde && num.has(i) ? 'ch' : '', !ronde && qOutilG === 'signe' && i === qCaseG ? 'choisie' : ''].filter(Boolean).join(' ');
+    const t = ronde ? (i === g.depart ? 'D' : i === g.arrivee ? '★' : num.has(i) ? String(num.get(i)) : '') : g.signes[i];
+    h += `<button type="button" class="${cl}" data-a="gcase:${i}" aria-label="Rang ${Math.floor(i/g.cols) + 1}, case ${i % g.cols + 1}">${esc(t)}</button>`;
+  }
+  return `<div class="q-gr q-gr-${g.sorte}" style="--g-cols:${g.cols}">${h}</div><p class="q-aide">${ronde ? 'D : le départ · ★ : l’arrivée · les numéros : le chemin du gardien.' : 'Vert : une dalle sûre · bord vert : le départ · bord doré : l’arrivée.'}</p>`;
+}
+function redimG(g, C, R){   // V48 : une autre taille : chaque case garde sa place (son rang, sa colonne) ; ce qui sort du plateau s'en va
+  const v = i => { const r = Math.floor(i/g.cols), c = i % g.cols; return r < R && c < C ? r*C + c : -1; }, L = a => a.map(v).filter(i => i >= 0);
+  const sg = Array.from({length: C*R}, () => ''); g.signes.forEach((t, i) => { const j = v(i); if(j >= 0) sg[j] = t; });
+  const dep = v(g.depart), arr = v(g.arrivee);
+  Object.assign(g, {murs: L(g.murs), chemin: L(g.chemin), sures: L(g.sures), signes: sg, depart: dep >= 0 ? dep : (R - 1)*C, arrivee: arr >= 0 ? arr : C - 1, cols: C, rangs: R});
+}
+function planGrille(X){   // V48 : le plan à dessiner par terre, pour jouer en vrai
+  const E = QE(), g = X.grille, ronde = g.sorte === 'ronde', M = new Set(g.murs), num = new Map(); g.chemin.forEach((c, i) => { if(!num.has(c)) num.set(c, i + 1); });
+  const L = ['« ' + X.titre + ' » : le plan pour jouer en vrai, au sol (' + g.cols + ' colonnes, ' + g.rangs + ' rangs).', ''];
+  for(let r = 0; r < g.rangs; r++){ let l = ''; for(let c = 0; c < g.cols; c++){ const i = r*g.cols + c;
+    const t = ronde ? (i === g.depart ? 'D' : i === g.arrivee ? '*' : M.has(i) ? '##' : num.has(i) ? String(num.get(i)) : '.') : (i === g.depart ? 'D' : i === g.arrivee ? '*' : '') + (g.signes[i] || '.');
+    l += t.padStart(5); } L.push(l); }
+  L.push('');
+  if(ronde) L.push('D : le départ · * : l’arrivée · ## : une étagère (une chaise) · 1, 2, 3… : le chemin de ' + g.gardien.nom + ', pas à pas'
+      + (E.rondeG(g).length > g.chemin.length ? ' ; au bout, il revient sur ses pas.' : ' ; au bout, il recommence le tour.'),
+    g.gardien.nom + ' voit droit devant lui, jusqu’à ' + g.vue + (g.vue > 1 ? ' cases' : ' case') + ', jamais derrière ; les étagères lui cachent la vue. À chaque pas du joueur (ou s’il attend), ' + g.gardien.nom + ' fait un pas.');
+  else L.push('D : le départ · * : l’arrivée. Une feuille par dalle, avec ce qui est écrit dessus.', 'Pour le meneur seulement, les dalles sûres : ' + g.sures.map(i => g.signes[i] || 'rang ' + (Math.floor(i/g.cols) + 1) + ', case ' + (i % g.cols + 1)).join(', ') + '.');
+  return L.join('\n');
+}
 const AIDE_REPONSE_CARTES = 'La question, la bonne carte, et les phrases qui s’affichent quand le joueur gagne ou se trompe.';
 const AIDE_CHIFFRES = 'Un pavé de chiffres, comme un digicode : la première bonne réponse donne le nombre de cases (4 chiffres : 4 cases). Le code complet s’essaie tout seul.';
 const AIDE_LETTRES = 'Le pendu : le joueur touche les lettres une à une ; la première bonne réponse est le mot à deviner (les accents ne comptent pas). Trop d’erreurs : le mot repart à zéro.';
@@ -2046,6 +2114,31 @@ function dossierQ(p, X, b){
     apres.push(['Quand c\'est trouvé', qBon(X)]);
     if(!pz) apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
   }
+  else if(b.id === 'grille'){   // V48 : le plateau : sa sorte, sa taille, ses cases ; le gardien et sa ronde, ou les dalles ; les figurines ; jouer en vrai
+    const g = X.grille, ronde = g.sorte === 'ronde', r = E.resoudreGrille(g);
+    if(qPageG !== p.id){ qPageG = p.id; qOutilG = ''; qCaseG = -1; }   // une autre énigme : on repart du premier outil
+    if(!OUTILS_G[g.sorte].some(([o]) => o === qOutilG)) qOutilG = OUTILS_G[g.sorte][0][0];
+    h += `<div class="champ"><span class="lib">La sorte de plateau</span><div class="seg">${Object.entries(E.SORTES_G).map(([o, t]) => qPuce('gsorte:' + o, g.sorte === o, esc(t))).join('')}</div></div>`
+      + qChamp('Le titre', 'grille.titre', g.titre) + qChamp('Sous le titre (pour aider le joueur)', 'grille.aide', g.aide, true)
+      + `<div class="champ"><span class="lib">La taille</span><div class="ligne-pas"><span class="lib-pas">Colonnes</span><div class="seg">${TAILLES_G.map(v => qPuce('gcols:' + v, g.cols === v, String(v))).join('')}</div></div>`
+      + `<div class="ligne-pas"><span class="lib-pas">Rangs</span><div class="seg">${TAILLES_G.map(v => qPuce('grangs:' + v, g.rangs === v, String(v))).join('')}</div></div></div>`
+      + `<div class="champ"><span class="lib">Les cases</span><div class="seg q-goutils">${OUTILS_G[g.sorte].map(([o, t]) => qPuce('goutil:' + o, qOutilG === o, esc(t))).join('')}</div><p class="q-aide">${esc(AIDE_OUTIL_G[qOutilG])}</p>`
+      + qGrilleEd(g)
+      + (ronde && qOutilG === 'chemin' ? `<div class="rangee"><button type="button" class="petit" data-a="gch-"${g.chemin.length ? '' : ' disabled'}>↶ Retirer son dernier pas</button><button type="button" class="petit danger" data-a="gch0"${g.chemin.length ? '' : ' disabled'}>Effacer son chemin</button></div>` : '')
+      + (!ronde && qOutilG === 'signe' && qCaseG >= 0 && qCaseG < g.cols*g.rangs ? qChamp('Sur la dalle choisie', 'grille.signes.' + qCaseG, g.signes[qCaseG]) : '')
+      + `<p class="q-etat${r.ok ? ' ok' : ''}" id="qGrilleEtat">${esc(r.ok ? '✓ On peut gagner : ' + r.pas + ' pas au plus court' + (ronde ? ', dont ' + r.attentes + ' fois « ' + g.attendre + ' ».' : '.') : r.pb)}</p></div>`;
+    if(ronde) h += `<div class="champ"><span class="lib">Jusqu’où le gardien voit, droit devant lui</span><div class="seg">${[1, 2, 3, 4, 5].map(v => qPuce('gvue:' + v, g.vue === v, v + (v > 1 ? ' cases' : ' case'))).join('')}</div></div>`;
+    const fig = (o, lib, f) => `<div class="q-perso q-gfig"><span class="lib">${esc(lib)}</span>${qChamp('Son nom', 'grille.' + o + '.nom', f.nom)}`
+      + `<span class="lib">Sa figurine</span>${qApercu(f.photo, 'gfig:' + o, 'Pas de figurine : un rond avec son initiale', true)}<div class="rangee"><button type="button" class="petit" data-a="gfig:${o}">${f.photo ? 'Changer' : 'Sa figurine'}</button>${f.photo ? `<button type="button" class="petit" data-a="gfsans:${o}">Sans figurine</button>` : ''}</div>`
+      + qGalerie('gfig:' + o, f.photo, 'ch-figurines') + (f.photo ? '' : qChamp('Ce que sa figurine doit montrer', 'grille.' + o + '.photoIdee', f.photoIdee, true)) + '</div>';
+    if(ronde) h += fig('gardien', 'Le gardien', g.gardien);
+    h += fig('joueur', 'Le pion du joueur', g.joueur);
+    h += `<div class="champ"><span class="lib">🏠 Jouer en vrai, au sol</span><p class="q-aide">${esc(AIDE_VRAI[g.sorte])}</p><div class="rangee"><button type="button" class="petit" data-a="gvrai">Copier le plan pour jouer en vrai</button></div></div>`;
+    if(ronde) apres.push(['La touche', qChamp('Son texte', 'grille.attendre', g.attendre), 'touche']);
+    else apres.push(['Ce qui est écrit sur les dalles', '<p class="q-aide">Les nombres (ou les signes) sur chaque dalle.</p>', 'chiffres']);
+    apres.push(['Quand c\'est gagné', qBon(X)]);
+    apres.push([ronde ? 'Quand il est pris' : 'Quand la dalle cède', `<p class="q-aide">${esc(AIDE_FAUX_G)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
+  }
   else if(b.id === 'reponse' && X.modele === 'cartes'){   // V47
     h += qChamp('La question', 'reponse.question', X.reponse.question)
       + `<div class="champ"><span class="lib">La bonne carte</span><div class="q-chips">${X.cartes.liste.map(c => qPuce('bonne:' + c.id, X.reponse.bonne === c.id, esc(c.nom))).join('')}</div></div>`
@@ -2128,7 +2221,7 @@ const qCouleurs = (lib, a, v, L) => `<div class="champ"><span class="lib">${lib}
 const PARTIES = {chiffres: {taille: 34}, touche: {taille: 16}, nom: {taille: 22}};   // V41 : le nom d'un personnage   // V40 : les parties d'un bloc qui ont leur allure à elles (la taille d'origine de leurs lettres)
 const TAILLE_TOUCHE = {petite: 13, moyenne: 16, grande: 19};   // V40 : la taille des lettres d'une petite, moyenne, grande touche
 const forme0 = eb => eb.bloc === 'joueurs' || /^f-/.test(eb.bloc || '') ? 'petite' : 'moyenne';   // V40 : la taille d'une touche que Luc n'a pas choisie (les téléphones : petites, Luc : « des petites touches plus discrètes »)
-const taille0 = (eb, c) => c === 'touche' ? TAILLE_TOUCHE[((eb.parties || {}).touche || {}).forme || forme0(eb)] : c === 'nom' && eb.bloc === 'u-nom' ? 32 : c === 'nom' && eb.bloc === 'cartes' ? 15 : c === 'nom' && eb.bloc === 'ordre' ? 13 : c === 'chiffres' && eb.bloc === 'reponse' ? 22 : PARTIES[c].taille;   // V47
+const taille0 = (eb, c) => c === 'touche' ? TAILLE_TOUCHE[((eb.parties || {}).touche || {}).forme || forme0(eb)] : c === 'nom' && eb.bloc === 'u-nom' ? 32 : c === 'nom' && eb.bloc === 'cartes' ? 15 : c === 'nom' && eb.bloc === 'ordre' ? 13 : c === 'chiffres' && eb.bloc === 'reponse' ? 22 : c === 'chiffres' && eb.bloc === 'grille' ? 20 : PARTIES[c].taille;   // V47 ; V48 : les nombres des dalles
 const AVEC_CADRE = ['nombre', 'joueurs', 'regles', 'reponse', 'temoignages', 'u-nom', 'u-resume', 'u-histoire'];
 const avecCadre = b => AVEC_CADRE.includes(b) || /^f-/.test(b || '');   // V41 : les cartes des personnages aussi   // V40 : les blocs qui ont un cadre (une carte)
 const FONDS_CADRE = [['#0b1513', 'Nuit'], ['#10201c', 'Vert sombre'], ['#16213a', 'Bleu nuit'], ['#2b1d2e', 'Prune'], ['#33261a', 'Brun'], ['#000000', 'Noir'], ['#e9e1d3', 'Ivoire'], ['#ffffff', 'Blanc']];
@@ -2237,6 +2330,7 @@ function brancherQ(){
   box.addEventListener('input', e => {
     const k = e.target.dataset && e.target.dataset.k, p = qPagePlan(); if(!k || !p) return;
     qPoser(p.enigme, k, e.target.value); changer();
+    if(k.startsWith('grille.signes.')){ const n = box.querySelector('.q-gr [data-a="gcase:' + k.split('.')[2] + '"]'); if(n) n.textContent = e.target.value; }   // V48
     const sr = $('qSansRep'); if(sr && k.startsWith('reponse.acceptes')) sr.hidden = p.enigme.reponse.acceptes.some(s => s.trim());
   });
   box.addEventListener('click', e => {
@@ -2256,6 +2350,7 @@ function brancherQ(){
       else if(pour.startsWith('msg:')){ const Mx = (X.messages || {})[pour.slice(4)]; if(Mx){ Mx.image = id; Mx.fond = ''; qPhoto = ''; qRefaire(p); voirMsg(pour.slice(4)); } return; }   // V42
       else if(pour.startsWith('carte:')){ const c = X.cartes && X.cartes.liste.find(z => 'carte:' + z.id === pour); if(c) c.photo = id; }   // V47
       else if(pour === 'opuzzle'){ if(X.ordre) X.ordre.photo = id; }
+      else if(pour.startsWith('gfig:')){ const f = X.grille && X.grille[pour.slice(5)]; if(f) f.photo = id; }   // V48
       else if(pour.startsWith('oel:')){ const z = X.ordre && X.ordre.liste.find(w => 'oel:' + w.id === pour); if(z) z.photo = id; }
       else { const pe = (X.personnages || []).find(x => 'perso:' + x.id === pour); if(pe) pe.photo = id; }
       qPhoto = ''; qRefaire(p); return; }
@@ -2334,6 +2429,32 @@ function brancherQ(){
     else if(act === 'oecoute'){ const z = X.ordre.liste[k]; if(z) ecouter(b, z.texte, z.voix || 'femme'); return; }
     else if(act === 'ostory'){ copier(demandeStoryboard(X), 'Le storyboard est copié : colle-le dans ChatGPT'); return; }
     else if(act === 'clavier'){ if(E.CLAVIERS[x]) X.reponse.clavier = x; }   // V47 : le pavé de chiffres, le pendu
+    else if(act === 'gsorte'){ const g = X.grille, av = g.sorte;   // V48 : l'autre sorte de plateau : son plateau de départ (qui se gagne)
+      if(!E.SORTES_G[x] || av === x) return;
+      const aide0 = E.normGrille({sorte: av}).aide; Object.assign(g, {murs: [], chemin: [], sures: [], signes: []}, clone(x === 'dalles' ? E.GRILLE_DALLES : E.GRILLE_RONDE)); g.sorte = x;
+      if(g.aide === aide0) g.aide = E.normGrille({sorte: x}).aide;
+      if(x === 'dalles' && /vu|pris/i.test(X.reponse.faux)) X.reponse.faux = 'La dalle cède ! Retour au départ.';
+      if(x === 'ronde' && /dalle/i.test(X.reponse.faux)) X.reponse.faux = 'Le gardien t’a vu ! Retour au départ.';
+      qOutilG = ''; qCaseG = -1; }
+    else if(act === 'gcols' || act === 'grangs'){ const g = X.grille; redimG(g, act === 'gcols' ? k : g.cols, act === 'grangs' ? k : g.rangs); qCaseG = -1; }
+    else if(act === 'gvue') X.grille.vue = k;
+    else if(act === 'goutil'){ qOutilG = x; qCaseG = -1; rendreQ(p); return; }
+    else if(act === 'gcase'){ const g = X.grille, i = k, o = qOutilG, ote = L => { const j = L.indexOf(i); if(j >= 0) L.splice(j, 1); };
+      if(o === 'mur'){ if(i === g.depart || i === g.arrivee) return; if(g.murs.includes(i)) ote(g.murs); else if(g.chemin.includes(i)){ etat('Le gardien passe par cette case : retire-la d’abord de son chemin.', 'err'); return; } else g.murs.push(i); }
+      else if(o === 'chemin'){ const L = g.chemin, d = L[L.length - 1];
+        if(g.murs.includes(i)){ etat('Le gardien ne marche pas sur une étagère.', 'err'); return; }
+        if(d === i) L.pop();   // toucher encore la dernière case : il recule d'un pas
+        else if(L.length && Math.abs(Math.floor(d/g.cols) - Math.floor(i/g.cols)) + Math.abs(d % g.cols - i % g.cols) !== 1){ etat('Le gardien avance d’une case à la fois : touche une case à côté de la précédente.', 'err'); return; }
+        else L.push(i); }
+      else if(o === 'dep'){ if(i === g.arrivee) return; g.depart = i; ote(g.murs); }
+      else if(o === 'arr'){ if(i === g.depart) return; g.arrivee = i; ote(g.murs); }
+      else if(o === 'sure'){ if(g.sures.includes(i)) ote(g.sures); else g.sures.push(i); }
+      else if(o === 'signe'){ qCaseG = i; rendreQ(p); const z = box.querySelector('[data-k="grille.signes.' + i + '"]'); if(z){ z.focus(); z.select(); } return; } }
+    else if(act === 'gch-') X.grille.chemin.pop();
+    else if(act === 'gch0'){ if(armerQ(b, 'Effacer son chemin')) return; X.grille.chemin = []; }
+    else if(act === 'gfig'){ const id = 'gfig:' + x; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
+    else if(act === 'gfsans'){ if(X.grille[x]) X.grille[x].photo = ''; }
+    else if(act === 'gvrai'){ copier(planGrille(X), 'Le plan est copié : colle-le où tu veux, puis dessine-le par terre'); return; }
     else if(act === 'essais') X.reponse.essais = k;
     else if(act === 'indice+') X.indices.push('');
     else if(act === 'indice-') X.indices.splice(k, 1);

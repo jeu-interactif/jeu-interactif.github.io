@@ -71,8 +71,20 @@ window.STOCK_ENIGMES = {
       indices: ['Commence par écarter toutes les femmes.', 'Puis ceux qui ont une barbe ou une moustache, et ceux qui ne portent pas de chapeau.', 'Il en reste deux : lequel tient sa coupe de la main gauche ?']}
   },
 
-  'q-pris': {
-    comment: 'Un plateau vu de dessus : le joueur déplace son personnage case par case pendant qu’un gardien fait sa ronde ; s’il entre dans son regard, il est pris, et il recommence.'
+  'q-pris': {   // V48 : le plateau, la ronde du gardien
+    comment: 'Un plateau vu de dessus : la bibliothèque, ses étagères, et Victor qui fait sa ronde, toujours le même tour. À chaque pas du joueur (ou s’il attend), Victor fait un pas ; il voit droit devant lui jusqu’à trois cases, jamais derrière, et les étagères lui cachent la vue. Entrer dans son regard, c’est être pris : retour au départ.',
+    plusieurs: 'Le plus jeune avance le pion de Lise (Facile) ; le plus âgé lit l’histoire et suit le tour de Victor (Réflexion) ; l’adolescent garde les indices et dit quand attendre (Sympathique).',
+    enVrai: 'Un quadrillage de 7 × 6 par terre (du ruban adhésif, ou des feuilles), des chaises pour les étagères. Un joueur fait Victor et suit sa ronde ; le meneur garde le téléphone et y touche chaque pas de Lise : le téléphone dit si elle est vue. Dans le dossier du plateau, « Copier le plan pour jouer en vrai » donne le plan à dessiner.',
+    enigme: {modele: 'grille', titre: 'La ronde de Victor', etiquettes: ['Plateau', 'Réflexion'], photo: 'i-piece-bibliotheque',
+      texte: 'Minuit passé. Lise veut lire en cachette le vieux registre de l’horloger, rangé tout au fond de la bibliothèque (l’étoile). Mais Victor fait sa ronde, sa lampe à la main : il ne supporte pas qu’on touche à ses livres la nuit.\n'
+        + 'Victor regarde droit devant lui, à trois cases au plus, jamais derrière, et les étagères lui cachent la vue. À chaque pas de Lise, il fait un pas, toujours le même tour.\nAmène Lise jusqu’au registre sans croiser son regard.',
+      grille: {sorte: 'ronde', cols: 7, rangs: 6, murs: [3, 7, 9, 12, 22, 23, 25, 26, 38], depart: 35, arrivee: 6, chemin: [31, 30, 29, 28, 21, 14, 15, 16, 17, 18, 19, 20, 27, 34, 33, 32], vue: 3,
+        gardien: {nom: 'Victor', photo: 'i-pion-victor-delmas'}, joueur: {nom: 'Lise', photo: 'i-pion-lise-morel'}, titre: '',
+        aide: 'Touche une case à côté de Lise pour avancer, ou « Attendre ». À chaque fois, Victor fait un pas.'},
+      reponse: {gagneTitre: 'Le registre est à toi !', gagneTexte: 'Lise s’est glissée derrière Victor, à l’ombre des étagères, jusqu’au fond de la bibliothèque. Victor n’a rien vu… et le vieux registre est entre ses mains.',
+        faux: 'Victor t’a vue ! « Au lit, Lise ! » Retour au départ.', fauxAutres: [{texte: 'Repérée ! Regarde d’abord le tour que fait Victor.', fond: ''}, {texte: 'Encore vue… Et si tu attendais qu’il passe ?', fond: ''}]},
+      indices: ['Tu n’es pas obligée de bouger : « Attendre » fait avancer Victor sans toi.', 'Le plus sûr : marcher derrière lui. Il ne regarde jamais en arrière.',
+        'Attends quatre fois, puis monte tout à gauche derrière Victor ; au troisième rang, va vers la droite et remonte par le passage du milieu.']}
   },
 
   'q-puzzle': {
@@ -124,8 +136,19 @@ window.STOCK_ENIGMES = {
       indices: ['On le trouve dans la cuisine.', 'Il ronronne un peu, et il fait de la lumière quand on l’ouvre.', 'Il garde le lait et le beurre au frais.']}
   },
 
-  'q-sol': {
-    comment: 'Le sol est un damier de dalles : seules certaines supportent le poids du joueur. Il traverse case par case en suivant la règle de l’énigme ; une mauvaise dalle, et il recommence. On peut aussi le jouer pour de vrai, avec des feuilles posées par terre.'
+  'q-sol': {   // V48 : les dalles sûres
+    comment: 'Le sol est un damier de dalles, chacune avec son nombre : seules celles qui suivent la règle de l’énigme portent le joueur. Il traverse dalle par dalle, sans sauter ; une mauvaise dalle cède, elle reste cassée, et il repart du début.',
+    plusieurs: 'Le plus âgé lit le carnet de Paul et dit quelles dalles portent (Réflexion) ; le plus jeune pose le pied d’Oscar (Facile) ; l’adolescent garde les indices (Sympathique).',
+    enVrai: '30 feuilles par terre, en 5 × 6, avec le nombre écrit sur chacune (« Copier le plan pour jouer en vrai », dans le dossier du plateau). Le joueur marche de feuille en feuille ; le meneur garde le téléphone et touche la dalle où il pose le pied : le téléphone dit si elle tient. Suivre les pieds avec la caméra n’est pas fiable : c’est le meneur qui touche.',
+    enigme: {modele: 'grille', titre: 'Le carrelage de la véranda', etiquettes: ['Plateau', 'Calcul'], photo: 'i-piece-veranda',
+      texte: 'Pour protéger sa plus belle orchidée (l’étoile), Victor a fait poser dans la véranda un carrelage piégé : sous certaines dalles, le sol est creux, et la dalle bascule.\n'
+        + 'Paul, le jardinier, a noté dans son carnet : « Seules les dalles de la table de trois te porteront. »\nOscar doit traverser la véranda, de la porte (en bas à gauche) jusqu’à l’orchidée, une dalle à la fois, sans jamais sauter.',
+      grille: {sorte: 'dalles', cols: 5, rangs: 6, depart: 25, arrivee: 4, sures: [3, 4, 8, 13, 17, 18, 20, 21, 22, 23, 25],
+        signes: ['14', '22', '8', '30', '33', '25', '19', '7', '27', '16', '11', '20', '13', '24', '26', '10', '17', '21', '15', '28', '12', '9', '18', '36', '29', '3', '31', '34', '35', '32'],
+        joueur: {nom: 'Oscar', photo: 'i-pion-oscar-le-goff'}, titre: '', aide: 'Touche une dalle à côté d’Oscar pour y poser le pied.'},
+      reponse: {gagneTitre: 'L’orchidée est sauvée !', gagneTexte: '3, 12, 9, 18, 21, 15, 24, 27, 30, 33 : rien que des nombres de la table de trois. Oscar arrive près de l’orchidée sans un faux pas.',
+        faux: 'Crac ! La dalle bascule. Retour à la porte.', fauxAutres: [{texte: 'Encore une dalle creuse… Relis le carnet de Paul.', fond: ''}, {texte: 'Raté ! 3, 6, 9, 12… ce sont elles qui portent.', fond: ''}]},
+      indices: ['Les dalles qui portent : 3, 6, 9, 12, 15… Compte de trois en trois.', 'Depuis le 3, monte sur le 12, puis va vers la droite : 9, puis 18.', 'Le chemin : 3, 12, 9, 18, 21, 15, 24, 27, 30, 33.']}
   },
 
   'q-ordre': {

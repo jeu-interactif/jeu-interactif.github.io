@@ -62,8 +62,8 @@ body.en-jeu .ver{display:none}
   </div>
 </main>
 <div id="joueur" hidden><iframe id="cadre" title="Le jeu" allow="autoplay; fullscreen; microphone"></iframe><button type="button" id="quitter" aria-label="Revenir aux jeux">‹ Les jeux</button></div>
-<p class="ver">V47</p>
-<script src="/moteur/projet.js?v=47"></script>
+<p class="ver">V48</p>
+<script src="/moteur/projet.js?v=48"></script>
 <script>
 (function(){
 'use strict';
@@ -96,7 +96,7 @@ function dessiner(){
 function ouvrir(id, sansHistoire, e){   // V46 : e : les joueurs venus du QR code d'un autre téléphone
   if(!P || !Projet.trouver(P.jeux, id)) return;
   enJeu = id; document.body.classList.add('en-jeu');
-  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + '&v=47' + (e ? '#e=' + e : '');
+  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + '&v=48' + (e ? '#e=' + e : '');
   $('joueur').hidden = false; $('accueil').hidden = true;
   if(!sansHistoire) history.pushState({jeu: id}, '', '#' + encodeURIComponent(id));
   if(!appli() && document.documentElement.requestFullscreen && !document.fullscreenElement){   // dans le navigateur : en plein écran, sans les barres de Chrome
@@ -123,7 +123,7 @@ addEventListener('appinstalled', () => { $('zoneInstaller').hidden = true; });
 if(!appli() && /iphone|ipad|ipod/i.test(navigator.userAgent)){ $('zoneInstaller').hidden = false; $('installer').hidden = true; $('aideIos').hidden = false; }
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 Projet.charger().then(o => { P = o; dessiner(); const {id, e} = lien(); if(id && P && Projet.trouver(P.jeux, id)){ if(e) try{ history.replaceState({jeu: id}, '', '#' + encodeURIComponent(id)); }catch(x){} ouvrir(id, true, e); } });
-window.LesJeux = {version: 47, ouvrir, fermer, jeux: () => (P && P.jeux || []).map(j => j.id)};
+window.LesJeux = {version: 48, ouvrir, fermer, jeux: () => (P && P.jeux || []).map(j => j.id)};
 })();
 </script>
 </body>

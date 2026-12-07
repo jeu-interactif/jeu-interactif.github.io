@@ -15,20 +15,28 @@ const MOINS = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-m
 
 const NOMS = {titre: 'Le titre et les étiquettes', photo: 'La photo', texte: 'Le texte', regles: 'Les règles', heures: 'Les heures', plan: 'Le plan',
               temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices', pions: 'Les pions à placer', etat: 'Les messages du plan',
-              cartes: 'Les cartes', ordre: 'À remettre dans l’ordre'};   // V47
+              cartes: 'Les cartes', ordre: 'À remettre dans l’ordre', grille: 'Le plateau'};   // V47 ; V48 : le plateau
 const BLOCS = {plan: ['titre', 'photo', 'texte', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'reponse', 'indices'],   // V39 : les pions à placer et les messages du plan, à part du plan
                simple: ['titre', 'photo', 'texte', 'reponse', 'indices'],
                cartes: ['titre', 'photo', 'texte', 'cartes', 'reponse', 'indices'],   // V47 : des cartes à écarter, comme « Qui est-ce ? »
-               ordre: ['titre', 'photo', 'texte', 'ordre', 'indices']};   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
+               ordre: ['titre', 'photo', 'texte', 'ordre', 'indices'],   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
+               grille: ['titre', 'photo', 'texte', 'grille', 'indices']};   // V48 : un plateau à traverser, case par case (la ronde d'un gardien, les dalles sûres)
 /* V47 (Luc, 07/12 : « fais un usage de toutes les énigmes que l'on a mises en stock. Il faut que tu les fasses évoluer. Peut-être qu'elles sont trop de base ») :
    quatre modèles. « simple » : une réponse à écrire, ou un code sur un pavé de chiffres (reponse.clavier 'chiffres'), ou un mot à deviner lettre par lettre
    (le pendu : 'lettres') ; « plan » : le plan et les trajets ; « cartes » : des cartes (des suspects, des chaussures…) que le joueur écarte une à une, puis il désigne
    la bonne ; « ordre » : des images (une histoire), des témoignages ou les morceaux d'une photo (un puzzle), mélangés, que le joueur remet dans l'ordre. */
-const MODELES = ['simple', 'plan', 'cartes', 'ordre'];
-const MODELE_NOMS = {simple: 'Une réponse à trouver', plan: 'Le plan et les trajets', cartes: 'Des cartes à écarter', ordre: 'À remettre dans l’ordre'};
+/* V48 (Luc, 07/12, la suite de la V47 : « Ne pas se faire prendre » et « Les zones au sol ») : « grille » : un plateau vu de dessus, que le joueur traverse case par case.
+   La ronde : un gardien suit son chemin, un pas chaque fois que le joueur en fait un (ou attend) ; il voit droit devant lui, jusqu'à « vue » cases, jamais derrière,
+   et les étagères (murs) lui cachent la vue : entrer dans son regard, c'est être pris (retour au départ). Les dalles : seules les dalles sûres portent le joueur ;
+   chacune porte un nombre ou un signe, et la règle (dans le texte) dit lesquelles sont sûres ; une mauvaise dalle cède (retour au départ, elle reste cassée).
+   Les deux se jouent aussi « en vrai », au sol : le plateau dessiné par terre, le téléphone dans la main du meneur. */
+const MODELES = ['simple', 'plan', 'cartes', 'ordre', 'grille'];
+const MODELE_NOMS = {simple: 'Une réponse à trouver', plan: 'Le plan et les trajets', cartes: 'Des cartes à écarter', ordre: 'À remettre dans l’ordre', grille: 'Un plateau à traverser'};
 const CLAVIERS = {texte: 'En l’écrivant', chiffres: 'Sur un pavé de chiffres', lettres: 'Lettre par lettre (le pendu)'};
 const SORTES_O = {images: 'Des images', textes: 'Des témoignages', puzzle: 'Un puzzle'};
 const MAXI_C = 12, MAXI_O = 9;
+const SORTES_G = {ronde: 'Un gardien qui fait sa ronde', dalles: 'Des dalles sûres'};   // V48
+const MINI_G = 3, MAXI_G = 10;
 /* ---- V46 (Luc, 07/12 : « il y en a un qui a le digicode et l'autre qui a l'énigme […] un qui a le plan, l'autre qui a les témoignages, et le troisième qui doit mettre la réponse.
    C'est collaboratif […] Facile, les enfants de moins de 10 ans […] Réflexion, les plus âgés […] Sympathique, les adolescents ») : à plusieurs, chaque partie de l'énigme
    (b.pour) va à un joueur, d'après son âge : au plus jeune la plus facile, au plus âgé la plus dure, aux adolescents les plus amusantes ---- */
@@ -37,7 +45,8 @@ const POUR_NOMS = {tous: 'Pour tous', facile: 'Facile', reflexion: 'Réflexion',
 const POUR0 = {simple: {texte: 'reflexion', reponse: 'facile', indices: 'sympathique'},
                plan: {heures: 'sympathique', plan: 'sympathique', pions: 'sympathique', etat: 'sympathique', carnet: 'sympathique', temoignages: 'reflexion', reponse: 'facile', indices: 'sympathique'},
                cartes: {texte: 'reflexion', cartes: 'facile', reponse: 'sympathique', indices: 'sympathique'},   // V47 : le plus âgé lit les indices, le plus jeune écarte les cartes
-               ordre: {texte: 'reflexion', ordre: 'facile', indices: 'sympathique'}};
+               ordre: {texte: 'reflexion', ordre: 'facile', indices: 'sympathique'},
+               grille: {texte: 'reflexion', grille: 'facile', indices: 'sympathique'}};   // V48 : le plus âgé lit la règle, le plus jeune avance le pion
 const pour0 = (t, id) => (POUR0[t] || {})[id] || 'tous';
 const CIBLE_AGE = {facile: 6, sympathique: 14, reflexion: 40};
 const sorteAge = a => a < 10 ? 'facile' : a < 18 ? 'sympathique' : 'reflexion';
@@ -50,7 +59,7 @@ function repartir(J, N){   // J : les joueurs ({prenom, age}) ; N : les sortes d
   I.filter(i => !pris.has(i)).forEach(i => { const s = sorteAge(age(i)), n = ordre.includes(s) ? s : ordre.slice().sort((a, b) => Math.abs(age(i) - CIBLE_AGE[a]) - Math.abs(age(i) - CIBLE_AGE[b]))[0]; R[n].push(i); });   // les autres aident ceux de leur âge
   return R;
 }
-const PC0 = {titre: 'large', photo: 'large', texte: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large', cartes: 'gauche', ordre: 'large'};
+const PC0 = {titre: 'large', photo: 'large', texte: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large', cartes: 'gauche', ordre: 'large', grille: 'large'};
 const COULEURS = ['#c2412d', '#2f6fb0', '#a8790a', '#6b3fa0', '#2e8b57', '#c2185b', '#00838f', '#6d4c41'];
 const MAXI_P = 8, MAXI_H = 8;
 
@@ -103,6 +112,11 @@ const CARTES = {titre: 'Les suspects', aide: 'Touche une carte pour l’écarter
   liste: [1, 2, 3, 4].map(i => ({id: 'c' + i, nom: 'Carte ' + i, texte: '', photo: '', photoIdee: ''}))};
 const ORDRE = {sorte: 'images', grille: 3, titre: '', aide: 'Touche deux cases pour les échanger.', verifier: 'Vérifier l’ordre', bien: '{n} sur {t} à la bonne place.', photo: '', photoIdee: '',
   liste: [1, 2, 3, 4].map(i => ({id: 'o' + i, texte: 'Image ' + i, qui: '', voix: '', photo: '', photoIdee: ''}))};
+// V48 : les deux plateaux de départ, vérifiés (on peut gagner : la ronde en 15 pas, dont 4 attentes ; les dalles en 9 pas)
+const GRILLE_RONDE = {sorte: 'ronde', cols: 7, rangs: 6, murs: [3, 7, 9, 12, 22, 23, 25, 26, 38], depart: 35, arrivee: 6, chemin: [31, 30, 29, 28, 21, 14, 15, 16, 17, 18, 19, 20, 27, 34, 33, 32], vue: 3};
+const GRILLE_DALLES = {sorte: 'dalles', cols: 5, rangs: 6, depart: 25, arrivee: 4, sures: [3, 4, 8, 13, 17, 18, 20, 21, 22, 23, 25],
+  signes: ['14', '22', '8', '30', '33', '25', '19', '7', '27', '16', '11', '20', '13', '24', '26', '10', '17', '21', '15', '28', '12', '9', '18', '36', '29', '3', '31', '34', '35', '32']};
+const AIDE_G = {ronde: 'Touche une case à côté de toi pour avancer, ou « Attendre ». À chaque fois, le gardien fait un pas.', dalles: 'Touche une dalle à côté de toi pour y poser le pied.'};
 function modele(type, q){   // une nouvelle énigme, d'après une énigme de la galerie (q)
   const blocs = t => BLOCS[t].map(id => ({id, cache: false, pc: PC0[id]}));
   if(type === 'plan'){ const x = clone(PLAN); if(q){ x.source = q.id; if(q.nom) x.titre = q.nom; } x.blocs = blocs('plan'); return x; }
@@ -111,6 +125,8 @@ function modele(type, q){   // une nouvelle énigme, d'après une énigme de la 
     cartes: clone(CARTES), reponse: Object.assign({question: 'Qui est-ce ?', bonne: 'c1', bouton: 'Valider'}, msg), indices: q && q.indice ? [q.indice] : [], blocs: blocs('cartes')};
   if(type === 'ordre') return {modele: 'ordre', source: q ? q.id : '', titre: q && q.nom ? q.nom : 'Énigme', etiquettes: [], photo: '', texte: q && q.question ? q.question : '',
     ordre: clone(ORDRE), reponse: Object.assign({}, msg, {faux: 'Pas encore dans le bon ordre…'}), indices: q && q.indice ? [q.indice] : [], blocs: blocs('ordre')};
+  if(type === 'grille') return {modele: 'grille', source: q ? q.id : '', titre: q && q.nom ? q.nom : 'Énigme', etiquettes: [], photo: '', texte: q && q.question ? q.question : '',
+    grille: clone(GRILLE_RONDE), reponse: Object.assign({}, msg, {faux: 'Le gardien t’a vu ! Retour au départ.'}), indices: q && q.indice ? [q.indice] : [], blocs: blocs('grille')};   // V48
   return {modele: 'simple', source: q ? q.id : '', titre: q && q.nom ? q.nom : 'Énigme', etiquettes: [], photo: '', texte: q && q.question ? q.question : '',
           reponse: {question: 'Ta réponse', acceptes: q && q.reponse ? [q.reponse] : [], gagneTitre: 'Bravo !', gagneTexte: '', faux: "Ce n'est pas ça…"},
           indices: q && q.indice ? [q.indice] : [], blocs: blocs('simple')};
@@ -178,6 +194,7 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
     o.reponse = msgs();
     return o;
   }
+  if(t === 'grille'){ o.grille = normGrille(x.grille); o.reponse = msgs(); return o; }   // V48
   const rg = x.regles && typeof x.regles === 'object' ? x.regles : {};
   o.regles = {titre: txt(rg.titre, d.regles.titre), texte: txt(rg.texte, d.regles.texte)};
   o.heures = (Array.isArray(x.heures) ? x.heures.filter(s => typeof s === 'string') : d.heures).slice(0, MAXI_H); if(o.heures.length < 2) o.heures = d.heures.slice();
@@ -201,6 +218,72 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   o.reponse.continuer = txt(r.continuer).trim() ? r.continuer : 'Continuer'; o.reponse.fauxAutres = normAutres(r.fauxAutres);   // V42
   return o;
 }
+/* ---- V48 : la grille : ses réglages réparés, ses voisins, la ronde du gardien, ce qu'il voit, et la plus courte façon de gagner ---- */
+function normGrille(c0){
+  const c = c0 && typeof c0 === 'object' ? c0 : {}, sorte = SORTES_G[c.sorte] ? c.sorte : 'ronde', D = sorte === 'dalles' ? GRILLE_DALLES : GRILLE_RONDE;
+  const borne = v => Math.max(MINI_G, Math.min(MAXI_G, Math.round(+v)));
+  const cols = +c.cols >= MINI_G ? borne(c.cols) : D.cols, rangs = +c.rangs >= MINI_G ? borne(c.rangs) : D.rangs, n = cols*rangs, meme = cols === D.cols && rangs === D.rangs;
+  const ok = v => Number.isInteger(v) && v >= 0 && v < n, uns = a => Array.isArray(a) ? [...new Set(a.filter(ok))] : null;
+  const depart = ok(c.depart) ? c.depart : meme ? D.depart : n - cols;
+  const arrivee = ok(c.arrivee) && c.arrivee !== depart ? c.arrivee : meme && D.arrivee !== depart ? D.arrivee : depart === cols - 1 ? 0 : cols - 1;
+  const murs = (uns(c.murs) || (sorte === 'ronde' && meme ? D.murs.slice() : [])).filter(i => i !== depart && i !== arrivee), M = new Set(murs);
+  let chemin = Array.isArray(c.chemin) ? c.chemin.filter(i => ok(i) && !M.has(i)).slice(0, 80) : sorte === 'ronde' && meme ? D.chemin.slice() : [];
+  chemin = chemin.filter((v, i) => !i || v !== chemin[i - 1]);   // deux fois la même case de suite : une seule
+  const sures = uns(c.sures) || (sorte === 'dalles' && meme ? D.sures.slice() : []);
+  const s0 = Array.isArray(c.signes) ? c.signes : sorte === 'dalles' && meme ? D.signes : [];
+  const fig = (f, nom) => { f = f && typeof f === 'object' ? f : {}; return {nom: txt(f.nom, nom), photo: txt(f.photo), photoIdee: txt(f.photoIdee)}; };
+  return {sorte, cols, rangs, murs, depart, arrivee, chemin, vue: Math.max(1, Math.min(8, Math.round(+c.vue || 3))), sures,
+          signes: Array.from({length: n}, (v, i) => txt(s0[i]).slice(0, 6)), gardien: fig(c.gardien, 'Le gardien'), joueur: fig(c.joueur, 'Toi'),
+          titre: txt(c.titre), aide: txt(c.aide, AIDE_G[sorte]), attendre: txt(c.attendre).trim() ? c.attendre : 'Attendre'};
+}
+const rcG = (g, i) => [Math.floor(i/g.cols), i % g.cols];
+const colleG = (g, a, b) => { const [r, c] = rcG(g, a), [r2, c2] = rcG(g, b); return Math.abs(r - r2) + Math.abs(c - c2) === 1; };
+function voisinsG(g, i){   // les cases où l'on peut aller d'un pas (pas sur une étagère)
+  const [r, c] = rcG(g, i), M = new Set(g.murs), L = [];
+  [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => { const rr = r + dr, cc = c + dc, j = rr*g.cols + cc; if(rr >= 0 && rr < g.rangs && cc >= 0 && cc < g.cols && !M.has(j)) L.push(j); });
+  return L;
+}
+function rondeG(g){   // le tour complet du gardien : son chemin, en boucle ; s'il ne revient pas à son point de départ, il refait le chemin à l'envers
+  let L = g.chemin.slice(); if(L.length > 1 && L[L.length - 1] === L[0]) L.pop();
+  if(L.length < 3 || colleG(g, L[L.length - 1], L[0])) return L;
+  return L.concat(L.slice(1, -1).reverse());
+}
+const sautsG = g => g.chemin.map((v, i) => i && !colleG(g, g.chemin[i - 1], v) ? i : 0).filter(Boolean);   // les pas du gardien qui sautent une case
+const dirG = (g, a, b) => { if(a === b) return 180; const [r, c] = rcG(g, a), [r2, c2] = rcG(g, b); return r2 < r ? 0 : c2 > c ? 90 : r2 > r ? 180 : 270; };
+function vueG(g, k, R){   // ce que voit le gardien à son pas k : sa case, et droit devant lui jusqu'à « vue » cases (une étagère arrête son regard)
+  R = R || rondeG(g); const v = new Set(); if(!R.length) return v;
+  const a = R[k % R.length], b = R[(k + 1) % R.length]; v.add(a); if(a === b || !colleG(g, a, b)) return v;
+  const [r0, c0] = rcG(g, a), [r1, c1] = rcG(g, b), dr = r1 - r0, dc = c1 - c0, M = new Set(g.murs);
+  for(let s = 1; s <= g.vue; s++){ const r = r0 + dr*s, c = c0 + dc*s, j = r*g.cols + c; if(r < 0 || r >= g.rangs || c < 0 || c >= g.cols || M.has(j)) break; v.add(j); }
+  return v;
+}
+function resoudreGrille(g0){   // la plus courte façon de gagner : {ok, pas, attentes, chemin} ; sinon {ok: false, pb} (ce qui ne va pas, pour l'atelier)
+  const g = normGrille(g0);
+  if(g.sorte === 'dalles'){
+    const S = new Set(g.sures);
+    if(!S.has(g.depart)) return {ok: false, pb: 'La dalle du départ n’est pas une dalle sûre.'};
+    if(!S.has(g.arrivee)) return {ok: false, pb: 'La dalle de l’arrivée n’est pas une dalle sûre.'};
+    const prev = new Map([[g.depart, -1]]), Q = [g.depart];
+    for(let h = 0; h < Q.length; h++) voisinsG(g, Q[h]).forEach(q => { if(S.has(q) && !prev.has(q)){ prev.set(q, Q[h]); Q.push(q); } });
+    if(!prev.has(g.arrivee)) return {ok: false, pb: 'Aucun chemin de dalles sûres ne mène du départ à l’arrivée.'};
+    const ch = []; for(let p = g.arrivee; p >= 0; p = prev.get(p)) ch.unshift(p);
+    return {ok: true, pas: ch.length - 1, attentes: 0, chemin: ch};
+  }
+  const sa = sautsG(g); if(sa.length) return {ok: false, pb: 'Le chemin du gardien saute des cases, après son pas ' + sa[0] + ' : chaque pas doit toucher le précédent.'};
+  const R = rondeG(g), L = Math.max(1, R.length), V = Array.from({length: L}, (v, k) => vueG(g, k, R));
+  if(V[0].has(g.depart)) return {ok: false, pb: 'Le gardien voit le départ dès le début : le joueur serait pris tout de suite.'};
+  const cle = (p, k) => p*L + k, prev = new Map([[cle(g.depart, 0), -1]]), Q = [[g.depart, 0]];
+  let fin = null;
+  for(let h = 0; h < Q.length && !fin; h++){ const [p, k] = Q[h];
+    for(const q of [p].concat(voisinsG(g, p))){
+      if(V[k].has(q)) continue;   // il entre dans son regard
+      if(q === g.arrivee){ fin = [q, cle(p, k)]; break; }
+      const k2 = (k + 1) % L; if(V[k2].has(q)) continue;   // le gardien avance, et le voit
+      const z = cle(q, k2); if(!prev.has(z)){ prev.set(z, cle(p, k)); Q.push([q, k2]); } } }
+  if(!fin) return {ok: false, pb: 'Personne ne peut arriver sans être vu : change le chemin du gardien, sa vue ou les étagères.'};
+  const ch = [fin[0]]; for(let z = fin[1]; z >= 0; z = prev.get(z)) ch.unshift(Math.floor(z/L));
+  return {ok: true, pas: ch.length - 1, attentes: ch.filter((v, i) => i && v === ch[i - 1]).length, chemin: ch};
+}
 const manque = x => x.modele !== 'plan' ? 0 : x.heures.reduce((n, h, k) => n + x.personnages.filter(p => !(x.solution[k] || {})[p.id]).length, 0);   // les places pas encore données dans la solution
 function images(x){   // les images de la galerie dont l'énigme a besoin (pour le jeu fini)
   const s = new Set(); if(!x) return [];
@@ -209,6 +292,7 @@ function images(x){   // les images de la galerie dont l'énigme a besoin (pour 
   if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); if(p.pion) s.add(p.pion); }); }
   if(x.modele === 'cartes') ((x.cartes || {}).liste || []).forEach(c => { if(c.photo) s.add(c.photo); });   // V47
   if(x.modele === 'ordre'){ const R = x.ordre || {}; if(R.sorte === 'puzzle'){ if(R.photo) s.add(R.photo); } else (R.liste || []).forEach(e => { if(e.photo) s.add(e.photo); }); }
+  if(x.modele === 'grille'){ const g = x.grille || {}; ['gardien', 'joueur'].forEach(k => { if(g[k] && g[k].photo) s.add(g[k].photo); }); }   // V48 : les figurines
   return [...s];
 }
 const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.', question: 'Combien de joueurs ?', valider: 'Valider', avant: '', mini: 1, maxi: 6, telephones: true, bouton: "C'est parti",
@@ -348,6 +432,39 @@ const CSS = `
 .enq .pendu .p-haut{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .enq .potence{width:96px;height:auto;flex:none;color:var(--e-warm)}
 .enq .code:focus,.enq .pendu:focus{outline:none}
+.enq .g-plateau{position:relative;display:grid;grid-template-columns:repeat(var(--g-cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);width:100%;max-width:calc(var(--g-cols) * 66px);aspect-ratio:var(--g-cols)/var(--g-rangs);margin:16px auto 0;border:4px solid #3b2a1c;border-radius:6px;background:#3b2a1c;container-type:inline-size;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.enq.pc .g-plateau{max-width:calc(var(--g-cols) * 78px)}
+.enq .g-plateau:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.enq .g-case{position:relative;display:grid;place-items:center;min-width:0;min-height:0;transition:background-color .25s,box-shadow .25s}
+.enq .g-ronde .g-case{background:#c9a679 linear-gradient(180deg,rgba(255,255,255,.08),rgba(80,50,20,.1));box-shadow:inset 0 0 0 .5px rgba(70,45,20,.4)}
+.enq .g-ronde .g-case.mur{background:repeating-linear-gradient(90deg,#8c2f25 0 6px,#2f5a4a 6px 11px,#c79b3b 11px 15px,#5a3d7a 15px 21px,#3b2a1c 21px 23px);box-shadow:inset 0 0 0 4px #4a3322,inset 0 -7px 0 4px #4a3322}
+.enq .g-ronde .g-case.vu{background-color:#f3d77e;box-shadow:inset 0 0 16px rgba(255,180,40,.95)}
+.enq .g-case.dep{outline:3px solid rgba(47,143,111,.85);outline-offset:-6px}
+.enq .g-but{position:relative;z-index:1;font-size:26px;font-size:calc(52cqw / var(--g-cols));line-height:1;color:#ffd666;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.enq .g-num{position:absolute;left:3px;top:2px;z-index:1;font:600 10px/1 Inter,system-ui,sans-serif;color:rgba(60,35,15,.75)}
+.enq .g-case.peut{cursor:pointer}
+.enq .g-case.peut::after{content:"";position:absolute;inset:24%;z-index:1;border-radius:50%;border:2px dashed rgba(255,255,255,.9);pointer-events:none}
+.enq .g-dalles .g-case::before{content:"";position:absolute;inset:2px;border-radius:5px;background:linear-gradient(135deg,#ebe2cf,#c9bca2);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.enq .g-dalles .g-case.sure::before{background:linear-gradient(135deg,#d4ecc6,#a7cf92)}
+.enq .g-dalles .g-case.pas::before{background:linear-gradient(135deg,#f6efdf,#e2d6bc);box-shadow:inset 0 0 0 2px rgba(47,143,111,.8)}
+.enq .g-dalles .g-case.casse::before{background:linear-gradient(115deg,transparent 44%,#7a6650 45% 48%,transparent 49%),linear-gradient(35deg,transparent 54%,#7a6650 55% 58%,transparent 59%),#2b241d;box-shadow:inset 0 0 0 2px #17120d}
+.enq .g-signe{position:relative;z-index:1;font:700 20px/1 "Cormorant Garamond",Georgia,serif;font-size:calc(40cqw / var(--g-cols));font-variant-numeric:lining-nums;color:#3b2f22}
+.enq .g-dalles .g-but{position:absolute;right:7%;top:5%;font-size:14px;font-size:calc(22cqw / var(--g-cols))}
+.enq .g-case.casse .g-signe{color:rgba(255,255,255,.3)}
+.enq .g-pion{position:absolute;left:0;top:0;z-index:calc(3 + var(--y));width:calc(100% / var(--g-cols));height:calc(100% / var(--g-rangs));display:grid;place-items:center;transform:translate(calc(var(--x) * 100%),calc(var(--y) * 100%));transition:transform .3s ease;pointer-events:none}
+.enq .g-pion::before{content:"";position:absolute;left:22%;right:22%;bottom:7%;height:15%;border-radius:50%;background:rgba(20,10,0,.4)}
+.enq .g-fig{position:absolute;left:50%;bottom:9%;height:150%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.enq .g-jeton{position:relative;width:66%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 18px Inter,system-ui,sans-serif;font-size:calc(24cqw / var(--g-cols));color:#fff;border:2px solid #fff8ec;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+.enq .g-moi .g-jeton{background:#2f8f6f}
+.enq .g-garde .g-jeton{background:#b5452f}
+.enq .g-dir{position:absolute;inset:-16%;transform:rotate(var(--a));transition:transform .3s;pointer-events:none}
+.enq .g-dir::before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);border:7px solid transparent;border-top:0;border-bottom:10px solid #ffcf4a;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.enq .g-moi.pris > *{animation:g-pris .32s 4}
+@keyframes g-pris{50%{filter:drop-shadow(0 0 7px #ff4d3d) brightness(1.5)}}
+.enq .g-moi.tombe > *{animation:g-tombe .7s ease-in forwards}
+@keyframes g-tombe{to{scale:.15;opacity:0}}
+.enq .g-plateau.fini .g-case.arr{background-color:#ffe08a;box-shadow:inset 0 0 18px rgba(255,190,40,.95)}
+.enq .g-touches{justify-content:center;margin-top:12px}
 .enq .mot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0!important}
 .enq .mot .m-l{min-width:24px;min-height:36px;padding:0 1px;border-bottom:3px solid var(--e-soft);display:grid;place-items:center;font:700 23px Inter,system-ui,sans-serif;color:#ece4d6}
 .enq .mot .m-esp{width:12px}
@@ -625,12 +742,12 @@ const CSS = `
 .n-taille .enq-libre .f-nom{font-size:var(--n-taille)!important}
 .n-coul .enq-libre .f-nom{color:var(--n-couleur)!important}
 /* V47 : les nouvelles parties ont leur allure : les chiffres du pavé et du code, les lettres du pendu (c-…) ; les noms des cartes et des témoignages (n-…) */
-.c-pol .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.mot .m-sig,.lettres button){font-family:var(--c-police)!important}
-.c-gras .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button){font-weight:700!important}
-.c-maigre .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button){font-weight:400!important}
-.c-ital .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button){font-style:italic!important}
-.c-taille .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.mot .m-sig){font-size:var(--c-taille)!important}
-.c-coul .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button){color:var(--c-couleur)!important}
+.c-pol .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.mot .m-sig,.lettres button,.g-signe){font-family:var(--c-police)!important}
+.c-gras .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){font-weight:700!important}
+.c-maigre .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){font-weight:400!important}
+.c-ital .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){font-style:italic!important}
+.c-taille .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.mot .m-sig,.g-signe){font-size:var(--c-taille)!important}
+.c-coul .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){color:var(--c-couleur)!important}
 .n-pol .enq-libre :is(.c-nom,.o-qui){font-family:var(--n-police)!important}
 .n-gras .enq-libre :is(.c-nom,.o-qui){font-weight:700!important}
 .n-maigre .enq-libre :is(.c-nom,.o-qui){font-weight:400!important}
@@ -705,7 +822,8 @@ function rendre(hote, data0, opts0){
   let X = normaliser(data0), O = opts0 || {}, choisi = '', sol = false;
   // ce que le joueur a fait : gardé quand l'atelier change un texte
   const S = {pos: [], t: 0, pion: null, temoin: 0, qui: null, quand: null, ind: 0, rep: '', fin: false,
-             barrees: new Set(), carte: null, ordre: null, osel: -1, lettres: new Set(), nErr: 0};   // V47 : les cartes écartées, la carte choisie, l'ordre des cases, les lettres essayées
+             barrees: new Set(), carte: null, ordre: null, osel: -1, lettres: new Set(), nErr: 0,   // V47 : les cartes écartées, la carte choisie, l'ordre des cases, les lettres essayées
+             gp: null, gk: 0, gbloque: false, casses: new Set(), gvus: new Set()};   // V48 : la case du joueur, le pas du gardien, les dalles cassées, celles où il a marché
   let glisse = null, effT = null;
   const racine = document.createElement('div'); racine.className = 'enq'; hote.appendChild(racine);
   const boites = () => O.libre && typeof O.libre === 'object' ? O.libre : null;   // V37 : chaque bloc dans sa boîte, placée dans l'atelier comme un élément
@@ -720,6 +838,9 @@ function rendre(hote, data0, opts0){
     S.pos = X.modele === 'plan' ? X.heures.map((h, k) => { const a = S.pos[k] || {}, z = {}; X.personnages.forEach(p => { if(PIECES[a[p.id]]) z[p.id] = a[p.id]; }); return z; }) : [];
     if(X.modele === 'ordre'){ const n = nbO(); if(!S.ordre || S.ordre.length !== n){ S.ordre = melanger(n); S.osel = -1; } }   // V47
     if(X.modele === 'cartes'){ const ids = new Set(X.cartes.liste.map(c => c.id)); [...S.barrees].forEach(id => { if(!ids.has(id)) S.barrees.delete(id); }); if(S.carte && !ids.has(S.carte)) S.carte = null; }
+    if(X.modele === 'grille'){ const g = X.grille;   // V48 : dans l'atelier, toujours au départ
+      if(O.edition || S.gp === null || S.gp >= g.cols*g.rangs || g.murs.includes(S.gp)){ S.gp = g.depart; S.gk = 0; S.gbloque = false; S.casses.clear(); S.gvus.clear(); }
+      if(S.gk >= Math.max(1, rondeG(g).length)) S.gk = 0; }
     if(X.modele !== 'plan'){ S.t = 0; S.temoin = 0; S.qui = S.quand = null; return; }   // une énigme simple : ni heures, ni personnages
     if(S.t >= X.heures.length) S.t = 0; if(S.temoin >= nbP()) S.temoin = 0;
     if(S.qui && !X.personnages.some(p => p.id === S.qui)) S.qui = null; if(S.quand !== null && S.quand >= X.heures.length) S.quand = null;
@@ -795,6 +916,60 @@ function rendre(hote, data0, opts0){
     if(k === 'del') S.rep = S.rep.slice(0, -1); else if(S.rep.length < longCode()) S.rep += k;
     vib(8); const c = $r('.code-cases'); if(c) c.innerHTML = hCases();
     if(k !== 'del' && S.rep.length === longCode()) setTimeout(valider, 250);   // le code est complet : on essaie, comme un vrai digicode
+  }
+  /* -- V48 : le plateau -- */
+  function hGrille(){
+    const g = X.grille, ed = !!O.edition, ronde = g.sorte === 'ronde', n = g.cols*g.rangs, M = new Set(g.murs), sur = new Set(g.sures);
+    const R = ronde ? rondeG(g) : [], vue = R.length ? vueG(g, S.gk, R) : new Set(), peut = ed || S.fin || S.gbloque ? new Set() : new Set(voisinsG(g, S.gp));
+    const num = new Map(); if(ed && ronde) g.chemin.forEach((c, i) => { if(!num.has(c)) num.set(c, i + 1); });   // dans l'atelier : le chemin du gardien, numéroté
+    let h = '';
+    for(let i = 0; i < n; i++){
+      const cl = ['g-case', M.has(i) ? 'mur' : '', i === g.depart ? 'dep' : '', i === g.arrivee ? 'arr' : '', vue.has(i) ? 'vu' : '', peut.has(i) ? 'peut' : '',
+        ed && !ronde && sur.has(i) ? 'sure' : '', S.casses.has(i) ? 'casse' : '', S.gvus.has(i) ? 'pas' : ''].filter(Boolean).join(' ');
+      h += `<div class="${cl}" data-g="${i}">${!ronde && g.signes[i] ? `<span class="g-signe">${esc(g.signes[i])}</span>` : ''}${num.has(i) ? `<span class="g-num">${num.get(i)}</span>` : ''}${i === g.arrivee ? '<span class="g-but" aria-hidden="true">★</span>' : ''}</div>`;
+    }
+    const pion = (f, cls, i, en) => { const [r, c] = rcG(g, i), im = image(f.photo);
+      return `<div class="g-pion ${cls}" style="--x:${c};--y:${r}" aria-hidden="true">${im ? media(im, 'g-fig') : `<span class="g-jeton">${esc(initialeDe(f.nom))}</span>`}${en || ''}</div>`; };
+    if(R.length){ const a = R[S.gk % R.length]; h += pion(g.gardien, 'g-garde', a, `<i class="g-dir" style="--a:${dirG(g, a, R[(S.gk + 1) % R.length])}deg"></i>`); }
+    h += pion(g.joueur, 'g-moi', S.gp);
+    return (g.titre.trim() ? `<h2>${esc(g.titre)}</h2>` : '')
+      + (ed ? `<p class="note g-aide">${ronde ? 'Dans l’atelier : le chemin du gardien, pas à pas, et ce qu’il voit au départ (en jaune).' : 'Dans l’atelier : les dalles sûres, en vert. Le joueur ne les voit pas.'}</p>` : g.aide.trim() ? `<p class="note g-aide">${esc(g.aide)}</p>` : '')
+      + `<div class="g-plateau g-${g.sorte}${S.fin ? ' fini' : ''}" style="--g-cols:${g.cols};--g-rangs:${g.rangs}" tabindex="0" role="group" aria-label="${esc(NOMS.grille)}">${h}</div>`
+      + (ronde ? `<div class="row g-touches"><button type="button" class="btn ghost g-attendre t-bloc">${esc(g.attendre)}</button></div>` : '');
+  }
+  function majGrille(){   // après un pas : les pions glissent, le regard du gardien se déplace
+    const z = $r('.g-plateau'); if(!z) return;
+    const g = X.grille, R = g.sorte === 'ronde' ? rondeG(g) : [], vue = R.length ? vueG(g, S.gk, R) : new Set(), peut = O.edition || S.fin || S.gbloque ? new Set() : new Set(voisinsG(g, S.gp));
+    z.querySelectorAll('.g-case').forEach(n => { const i = +n.dataset.g; n.classList.toggle('vu', vue.has(i)); n.classList.toggle('peut', peut.has(i)); n.classList.toggle('casse', S.casses.has(i)); n.classList.toggle('pas', S.gvus.has(i)); });
+    const pose = (el, i) => { if(!el) return; const [r, c] = rcG(g, i); el.style.setProperty('--x', c); el.style.setProperty('--y', r); };
+    const mo = z.querySelector('.g-moi'); pose(mo, S.gp); if(mo) mo.classList.remove('pris', 'tombe');
+    const ga = z.querySelector('.g-garde'); if(ga && R.length){ const a = R[S.gk % R.length]; pose(ga, a); const d = ga.querySelector('.g-dir'); if(d) d.style.setProperty('--a', dirG(g, a, R[(S.gk + 1) % R.length]) + 'deg'); }
+    z.classList.toggle('fini', S.fin);
+  }
+  function bougerG(q){   // un pas du joueur vers la case q (-1, ou sa propre case : il attend)
+    const g = X.grille, ronde = g.sorte === 'ronde';
+    if(O.edition || S.fin || S.gbloque) return;
+    if(q < 0 || q === S.gp){ if(!ronde) return; q = S.gp; }
+    else if(!voisinsG(g, S.gp).includes(q)) return;
+    if(ronde){
+      const R = rondeG(g), L = R.length;
+      if(L && vueG(g, S.gk, R).has(q)){ S.gp = q; finG('pris'); return; }   // il entre dans son regard
+      S.gp = q;
+      if(q === g.arrivee){ majGrille(); finG('gagne'); return; }
+      if(L){ S.gk = (S.gk + 1) % L; if(vueG(g, S.gk, R).has(q)){ majGrille(); finG('pris'); return; } }   // le gardien avance, et le voit
+      vib(8); majGrille(); return;
+    }
+    S.gp = q;
+    if(!g.sures.includes(q)){ S.casses.add(q); majGrille(); finG('tombe'); return; }   // la dalle cède
+    S.gvus.add(q); vib(8); majGrille();
+    if(q === g.arrivee) finG('gagne');
+  }
+  function finG(k){
+    const z = $r('.g-plateau');
+    if(k === 'gagne'){ S.fin = true; if(z) z.classList.add('fini'); setTimeout(() => gagne(X.reponse.gagneTitre, X.reponse.gagneTexte), 600); return; }
+    S.gbloque = true; majGrille(); const mo = z && z.querySelector('.g-moi'); if(mo) mo.classList.add(k);   // pris : il clignote ; la dalle cède : il tombe
+    rate(null);
+    setTimeout(() => { S.gbloque = false; S.gp = X.grille.depart; S.gk = 0; S.gvus.clear(); majGrille(); }, MOINS ? 700 : 1400);   // retour au départ ; les dalles cassées le restent
   }
   /* -- le plan -- */
   function geo(){   // où est chaque pièce, chaque porte, l'objet, dans le dessin (400 de large)
@@ -886,6 +1061,7 @@ function rendre(hote, data0, opts0){
       carnet: () => `<h2>${esc(X.carnet.titre)}</h2><div class="carnet-boite"><table class="carnet"></table></div><div class="row"><button class="btn ghost verifier t-bloc" type="button">${esc(X.carnet.verifier)}</button><button class="btn ghost effacer t-bloc" type="button">${esc(X.carnet.effacer)}</button></div><p class="note verif"></p>`,
       cartes: () => hCartes(),   // V47
       ordre: () => hOrdre(),
+      grille: () => hGrille(),   // V48
       reponse: () => X.modele === 'cartes' ? `<div class="card choix"><h3>${esc(X.reponse.question)}</h3><div class="row cq">${hChoixCartes()}</div><div class="row"><button class="btn full designer t-bloc" type="button"${S.carte ? '' : ' disabled'}>${esc(X.reponse.bouton)}</button></div></div>`
         : X.modele === 'ordre' ? ''
         : X.modele === 'simple' && X.reponse.clavier === 'chiffres' ? `<div class="card choix code" tabindex="-1"><h3>${esc(X.reponse.question)}</h3>${hPave()}</div>`
@@ -898,7 +1074,7 @@ function rendre(hote, data0, opts0){
     const A = PARTS, qui = A && b.pour !== 'tous' && A.R[b.pour];
     if(qui && qui.length){ const noms = qui.map(i => txt(A.J[i].prenom)).join(' et '), tete = A.debut.has(id);
       if(A.moi && !qui.some(i => (+A.J[i].tel || 1) === A.moi)){   // sur un autre téléphone : on dit chez qui elle est
-        const cle = X.modele === 'ordre' ? 'ordre' : 'reponse';   // V47 : là où l'on gagne
+        const cle = X.modele === 'ordre' ? 'ordre' : X.modele === 'grille' ? 'grille' : 'reponse';   // V47 : là où l'on gagne
         if(!tete && id !== cle) return `<section class="enq-b enq-ailleurs" data-b="${id}"></section>`;
         return `<section class="enq-b enq-ailleurs" data-b="${id}"><p class="ailleurs"><span aria-hidden="true">📱</span> ${esc(txt(A.mots.autre, PARAM0.autre))} <b>${esc(noms)}</b></p>`
           + (id === cle ? `<div class="row"><button class="btn ghost trouve t-bloc" type="button">${esc(txt(A.mots.suite).trim() ? A.mots.suite : PARAM0.suite)}</button></div>` : '') + '</section>'; }
@@ -1052,9 +1228,9 @@ function rendre(hote, data0, opts0){
     S.fin = true;
     const suite = !!O.suite && !O.edition;
     bravo(hote, titre, texte, suite ? X.reponse.continuer : 'Rejouer', () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; S.nFaux = 0;
-      S.barrees.clear(); S.carte = null; S.ordre = null; S.osel = -1; S.lettres.clear(); S.nErr = 0; remettre(); tout(); } }, X.messages.bon, O);
+      S.barrees.clear(); S.carte = null; S.ordre = null; S.osel = -1; S.lettres.clear(); S.nErr = 0; S.gp = null; S.gk = 0; S.gbloque = false; S.casses.clear(); S.gvus.clear(); remettre(); tout(); } }, X.messages.bon, O);
   }
-  function secouer(){ const M = X.messages.faux; if(M.son === 'petit') son('non'); if(M.vibrer) vib(200); const c = $r('.choix') || $r('.ordre-g'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
+  function secouer(){ const M = X.messages.faux; if(M.son === 'petit') son('non'); if(M.vibrer) vib(200); const c = $r('.choix') || $r('.ordre-g') || $r('.g-plateau'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
   function rate(t){   // V42 : une mauvaise réponse : son message (ou, à tour de rôle, ses autres versions), son son, sa voix, sa vibration
     const M = X.messages.faux, L = [{texte: X.reponse.faux, fond: ''}].concat(X.reponse.fauxAutres.filter(v => v.texte.trim()));
     let v = {texte: t, fond: ''}; if(t == null){ v = L[(S.nFaux || 0) % L.length]; S.nFaux = (S.nFaux || 0) + 1; }
@@ -1154,8 +1330,10 @@ function rendre(hote, data0, opts0){
     else if(c('.valider')) valider();
     else if(c('.indice')){ const l = X.indices.filter(s => s.trim()); if(S.ind < l.length){ const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Indice ' + (S.ind + 1) + ' : ' + l[S.ind]; $r('.hints').appendChild(p); S.ind++; } if(S.ind >= l.length) c('.indice').hidden = true; }
   });
-  function clicV47(c){   // V47 : les cartes, l'ordre, le pavé, le pendu ; rend true si le geste est pris
+  function clicV47(c){   // V47 : les cartes, l'ordre, le pavé, le pendu ; V48 : le plateau ; rend true si le geste est pris
     let b;
+    if((b = c('.g-case[data-g]'))){ if(!O.edition){ bougerG(+b.dataset.g); const z = $r('.g-plateau'); if(z) z.focus({preventScroll: true}); } return true; }   // V48 : un pas (sa propre case : attendre)
+    if(c('.g-attendre')){ bougerG(-1); return true; }
     if((b = c('.carte[data-c]'))){ const id = b.dataset.c, on = !S.barrees.has(id); if(on) S.barrees.add(id); else S.barrees.delete(id); vib(12);
       b.classList.toggle('barree', on); b.setAttribute('aria-pressed', String(on)); const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); return true; }
     if((b = c('.cq [data-cq]'))){ S.carte = b.dataset.cq; const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); const d = $r('.designer'); if(d) d.disabled = false; return true; }
@@ -1181,6 +1359,10 @@ function rendre(hote, data0, opts0){
     if(e.target.classList.contains('rep') && e.key === 'Enter'){ e.preventDefault(); valider(); return; }
     if(e.target.closest('.code') && !e.ctrlKey && !e.metaKey){ if(/^[0-9]$/.test(e.key)){ e.preventDefault(); chiffre(e.key); return; } if(e.key === 'Backspace'){ e.preventDefault(); chiffre('del'); return; } }   // V47 : au clavier aussi
     if(e.target.closest('.pendu') && /^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey){ e.preventDefault(); lettre(e.key.toUpperCase()); return; }
+    if(e.target.closest('.g-plateau') && !e.ctrlKey && !e.metaKey && !e.altKey){   // V48 : les flèches du clavier ; Espace ou Entrée : attendre
+      const D = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]}[e.key];
+      if(D){ e.preventDefault(); const gr = X.grille, [r, c] = rcG(gr, S.gp), rr = r + D[0], cc = c + D[1]; if(rr >= 0 && rr < gr.rangs && cc >= 0 && cc < gr.cols) bougerG(rr*gr.cols + cc); return; }
+      if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); bougerG(-1); return; } }
     if(e.key !== 'Enter' && e.key !== ' ') return;
     const g = e.target.closest('.pion'), p = e.target.closest('.piece');
     if(g){ e.preventDefault(); S.pion = S.pion === g.dataset.p ? null : g.dataset.p; dessiner(); }
@@ -1416,6 +1598,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 47, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 48, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand};
 })();
