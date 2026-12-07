@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V51 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V52 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -1983,8 +1983,14 @@ const AIDE_OUTIL_G = {mur: 'Touche une case pour y mettre une étagère (le gard
   chemin: 'Touche les cases du chemin du gardien, pas à pas : chacune à côté de la précédente. S’il revient à côté de sa première case, il refait le tour ; sinon, il revient sur ses pas.',
   dep: 'Touche la case où le joueur commence (D).', arr: 'Touche la case à atteindre (l’étoile ★).',
   sure: 'Touche une dalle pour la rendre sûre (en vert : elle porte le joueur) ; touche-la encore : c’est un piège.', signe: 'Touche une dalle, puis écris ce qui est écrit dessus (un nombre, une lettre, un signe).'};
-const AIDE_VRAI = {ronde: 'Dessine le plateau par terre (du ruban adhésif, ou des feuilles), avec des chaises pour les étagères. Un joueur fait le gardien et suit sa ronde ; le meneur garde le téléphone et y touche chaque pas de l’autre joueur : le téléphone dit s’il est vu, et où va le gardien.',
-  dalles: 'Pose des feuilles par terre, une par dalle, avec ce qui est écrit dessus. Le joueur marche de feuille en feuille ; le meneur touche sur le téléphone la dalle où il pose le pied : le téléphone dit si elle tient.'};
+const AIDE_VRAI = {ronde: 'Dessine le plateau par terre (du ruban adhésif, ou des feuilles), avec des chaises pour les étagères. Un joueur fait le gardien et suit sa ronde ; le meneur, sur son téléphone (l’écran du meneur, ci-dessous), touche chaque pas de l’autre joueur : le téléphone dit s’il est vu, et où va le gardien.',
+  dalles: 'Pose des feuilles par terre, une par dalle, avec ce qui est écrit dessus. Le joueur marche de feuille en feuille ; le meneur, sur son téléphone (l’écran du meneur, ci-dessous), touche la dalle où il pose le pied : le téléphone dit si elle tient.'};
+const AIDE_MENEUR = {dalles: 'Sur un deuxième téléphone, celui du meneur : il y voit les dalles sûres (en vert ; le joueur ne les voit pas), touche la dalle où le joueur pose le pied, et le téléphone fait « crac » quand elle cède. Flashe ce code avec ce téléphone.',
+  ronde: 'Sur un deuxième téléphone, celui du meneur : il y voit le chemin du gardien, numéroté, touche la case où va le joueur (ou « Attendre »), et le téléphone dit où va le gardien et s’il le voit. Flashe ce code avec ce téléphone.'};   // V52
+function lienMeneur(p){ const j = jeuCourant(); return location.origin + '/jeux/#' + encodeURIComponent(j ? j.id : '') + '&meneur=' + encodeURIComponent(p.id); }   // V52 : l'écran du meneur, sur la page « Les jeux »
+function qMeneur(g){ return `<div class="q-meneur"><span class="lib">📱 L’écran du meneur</span><p class="q-aide">${esc(AIDE_MENEUR[g.sorte])}</p><canvas id="qMeneurQR" width="1" height="1"></canvas>`
+  + '<div class="rangee"><button type="button" class="petit" data-a="gmen:copier">Copier son lien</button><button type="button" class="petit" data-a="gmen:ouvrir">Ouvrir ↗</button></div>'
+  + '<p class="q-aide">Une énigme toute neuve met quelques minutes à y arriver : le temps que l’atelier l’enregistre.</p></div>'; }
 const AIDE_FAUX_G = 'Ce qui s’affiche quand le joueur est pris, ou quand la dalle cède : il repart du départ. Les autres versions viennent les fois suivantes, à tour de rôle.';
 const TAILLES_G = [4, 5, 6, 7, 8, 9];
 let qOutilG = '', qCaseG = -1, qPageG = '';   // V48 : l'outil choisi pour changer les cases du plateau ; la dalle choisie (ce qui est écrit dessus)
@@ -2134,7 +2140,7 @@ function dossierQ(p, X, b){
       + qGalerie('gfig:' + o, f.photo, 'ch-figurines') + (f.photo ? '' : qChamp('Ce que sa figurine doit montrer', 'grille.' + o + '.photoIdee', f.photoIdee, true)) + '</div>';
     if(ronde) h += fig('gardien', 'Le gardien', g.gardien);
     h += fig('joueur', 'Le pion du joueur', g.joueur);
-    h += `<div class="champ"><span class="lib">🏠 Jouer en vrai, au sol</span><p class="q-aide">${esc(AIDE_VRAI[g.sorte])}</p><div class="rangee"><button type="button" class="petit" data-a="gvrai">Copier le plan pour jouer en vrai</button></div></div>`;
+    h += `<div class="champ"><span class="lib">🏠 Jouer en vrai, au sol</span><p class="q-aide">${esc(AIDE_VRAI[g.sorte])}</p><div class="rangee"><button type="button" class="petit" data-a="gvrai">Copier le plan pour jouer en vrai</button></div>${qMeneur(g)}</div>`;
     if(ronde) apres.push(['La touche', qChamp('Son texte', 'grille.attendre', g.attendre), 'touche']);
     else apres.push(['Ce qui est écrit sur les dalles', '<p class="q-aide">Les nombres (ou les signes) sur chaque dalle.</p>', 'chiffres']);
     apres.push(['Quand c\'est gagné', qBon(X)]);
@@ -2321,6 +2327,7 @@ function rendreQ(p){
   const eb = qOuvert ? elBloc(p, qOuvert) : null;   // V37 : la taille, la largeur, la hauteur du bloc ouvert (son élément, sur ce format)
   if(eb) brancherPres(p, eb, 'q');
   if(qOutil === 'gpt') brancherGPT(p);   // V44
+  const cq = $('qMeneurQR'); if(cq) try{ QR.dessiner(cq, lienMeneur(p), {px: 4}); }catch(e){ cq.hidden = true; }   // V52 : le QR code de l'écran du meneur
 }
 function armerQ(b, t){   // V47 : retirer en deux touches (« Sûr ? Toucher encore ») ; rend true à la première
   if(b.dataset.arme) return false;
@@ -2456,6 +2463,7 @@ function brancherQ(){
     else if(act === 'gfig'){ const id = 'gfig:' + x; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
     else if(act === 'gfsans'){ if(X.grille[x]) X.grille[x].photo = ''; }
     else if(act === 'gvrai'){ copier(planGrille(X), 'Le plan est copié : colle-le où tu veux, puis dessine-le par terre'); return; }
+    else if(act === 'gmen'){ const l = lienMeneur(p); if(x === 'ouvrir') window.open(l, '_blank', 'noopener'); else copier(l, 'Le lien de l’écran du meneur est copié'); return; }   // V52
     else if(act === 'essais') X.reponse.essais = k;
     else if(act === 'indice+') X.indices.push('');
     else if(act === 'indice-') X.indices.splice(k, 1);

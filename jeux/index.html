@@ -62,8 +62,8 @@ body.en-jeu .ver{display:none}
   </div>
 </main>
 <div id="joueur" hidden><iframe id="cadre" title="Le jeu" allow="autoplay; fullscreen; microphone"></iframe><button type="button" id="quitter" aria-label="Revenir aux jeux">‹ Les jeux</button></div>
-<p class="ver">V51</p>
-<script src="/moteur/projet.js?v=51"></script>
+<p class="ver">V52</p>
+<script src="/moteur/projet.js?v=52"></script>
 <script>
 (function(){
 'use strict';
@@ -93,10 +93,10 @@ function dessiner(){
     return `<button type="button" class="carte" data-j="${esc(j.id)}"><span class="vign"${v ? ` style="background-image:url('${esc(v)}')"` : ''}>${v ? '' : `<span class="lettre">${esc(initiale(j.nom))}</span>`}${nom === num ? '' : `<span class="num">${esc(num)}</span>`}</span>`
       + `<span class="corps"><span class="nom">${esc(nom)}</span>${phrase(j) ? `<span class="mot">${esc(phrase(j))}</span>` : ''}<span class="jouer">▶ Jouer</span></span></button>`; }).join('');
 }
-function ouvrir(id, sansHistoire, e, p){   // V46 : e : les joueurs venus du QR code d'un autre téléphone ; V51 : p : le code de la partie
+function ouvrir(id, sansHistoire, e, p, m){   // V46 : e : les joueurs venus du QR code d'un autre téléphone ; V51 : p : le code de la partie ; V52 : m : l'écran du meneur
   if(!P || !Projet.trouver(P.jeux, id)) return;
   enJeu = id; document.body.classList.add('en-jeu');
-  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + '&v=51' + (e ? '#e=' + e + (p ? '&p=' + p : '') : '');
+  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + (m ? '&meneur=' + encodeURIComponent(m) : '') + '&v=52' + (e ? '#e=' + e + (p ? '&p=' + p : '') : '');
   $('joueur').hidden = false; $('accueil').hidden = true;
   if(!sansHistoire) history.pushState({jeu: id}, '', '#' + encodeURIComponent(id));
   if(!appli() && document.documentElement.requestFullscreen && !document.fullscreenElement){   // dans le navigateur : en plein écran, sans les barres de Chrome
@@ -112,8 +112,8 @@ function fermer(){
 }
 $('liste').addEventListener('click', e => { const c = e.target.closest('[data-j]'); if(c) ouvrir(c.dataset.j); });
 $('quitter').onclick = () => { if(history.state && history.state.jeu) history.back(); else { fermer(); history.replaceState(null, '', location.pathname + location.search); } };
-const lien = () => { const [h, ...r] = location.hash.slice(1).split('&'), e = (r.find(x => x.indexOf('e=') === 0) || '').slice(2), p = ((r.find(x => x.indexOf('p=') === 0) || '').slice(2).match(/^[a-z0-9]{6,24}$/) || [''])[0]; let id = ''; try{ id = decodeURIComponent(h || ''); }catch(x){} return {id, e, p}; };   // V46 : #<jeu>&e=<les joueurs> ; V51 : &p=<la partie>
-addEventListener('popstate', () => { const id = lien().id; if(id && P && Projet.trouver(P.jeux, id)) ouvrir(id, true); else fermer(); });
+const lien = () => { const [h, ...r] = location.hash.slice(1).split('&'), e = (r.find(x => x.indexOf('e=') === 0) || '').slice(2), p = ((r.find(x => x.indexOf('p=') === 0) || '').slice(2).match(/^[a-z0-9]{6,24}$/) || [''])[0]; let id = '', m = ''; try{ id = decodeURIComponent(h || ''); m = decodeURIComponent((r.find(x => x.indexOf('meneur=') === 0) || '').slice(7)); }catch(x){} return {id, e, p, m}; };   // V46 : #<jeu>&e=<les joueurs> ; V51 : &p=<la partie>
+addEventListener('popstate', () => { const {id, m} = lien(); if(id && P && Projet.trouver(P.jeux, id)) ouvrir(id, true, '', '', m); else fermer(); });
 addEventListener('keydown', e => { if(e.key === 'Escape' && enJeu && !document.fullscreenElement) $('quitter').click(); });
 // installer l'application (plus les barres de Chrome en haut)
 let invite = null;
@@ -122,8 +122,8 @@ $('installer').onclick = async () => { if(!invite) return; invite.prompt(); try{
 addEventListener('appinstalled', () => { $('zoneInstaller').hidden = true; });
 if(!appli() && /iphone|ipad|ipod/i.test(navigator.userAgent)){ $('zoneInstaller').hidden = false; $('installer').hidden = true; $('aideIos').hidden = false; }
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
-Projet.charger().then(o => { P = o; dessiner(); const {id, e, p} = lien(); if(id && P && Projet.trouver(P.jeux, id)){ if(e) try{ history.replaceState({jeu: id}, '', '#' + encodeURIComponent(id)); }catch(x){} ouvrir(id, true, e, p); } });
-window.LesJeux = {version: 51, ouvrir, fermer, jeux: () => (P && P.jeux || []).map(j => j.id)};
+Projet.charger().then(o => { P = o; dessiner(); const {id, e, p, m} = lien(); if(id && P && Projet.trouver(P.jeux, id)){ if(e) try{ history.replaceState({jeu: id}, '', '#' + encodeURIComponent(id)); }catch(x){} ouvrir(id, true, e, p, m); } });
+window.LesJeux = {version: 52, ouvrir, fermer, jeux: () => (P && P.jeux || []).map(j => j.id)};
 })();
 </script>
 </body>

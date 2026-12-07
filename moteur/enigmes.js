@@ -116,6 +116,8 @@ const ORDRE = {sorte: 'images', grille: 3, titre: '', aide: 'Touche deux cases p
 const GRILLE_RONDE = {sorte: 'ronde', cols: 7, rangs: 6, murs: [3, 7, 9, 12, 22, 23, 25, 26, 38], depart: 35, arrivee: 6, chemin: [31, 30, 29, 28, 21, 14, 15, 16, 17, 18, 19, 20, 27, 34, 33, 32], vue: 3};
 const GRILLE_DALLES = {sorte: 'dalles', cols: 5, rangs: 6, depart: 25, arrivee: 4, sures: [3, 4, 8, 13, 17, 18, 20, 21, 22, 23, 25],
   signes: ['14', '22', '8', '30', '33', '25', '19', '7', '27', '16', '11', '20', '13', '24', '26', '10', '17', '21', '15', '28', '12', '9', '18', '36', '29', '3', '31', '34', '35', '32']};
+const MENEUR_G = {dalles: '🏠 L’écran du meneur : toi seul vois les dalles sûres (en vert). Touche la dalle où le joueur pose le pied : si elle cède, le téléphone fait « crac », et il repart du départ.',
+  ronde: '🏠 L’écran du meneur : le chemin du gardien est numéroté. Touche la case où va le joueur, ou « Attendre » : le gardien avance d’un pas, et le téléphone dit s’il le voit.'};   // V52
 const AIDE_G = {ronde: 'Touche une case à côté de toi pour avancer, ou « Attendre ». À chaque fois, le gardien fait un pas.', dalles: 'Touche une dalle à côté de toi pour y poser le pied.'};
 function modele(type, q){   // une nouvelle énigme, d'après une énigme de la galerie (q)
   const blocs = t => BLOCS[t].map(id => ({id, cache: false, pc: PC0[id]}));
@@ -328,6 +330,17 @@ function synthese(total, notes){
   }
   return d;
 }
+function crac(){   // V52 : l'écran du meneur : la dalle cède : un craquement de bois, puis un choc sourd ; le téléphone vibre
+  try{
+    if(!sons.crac){ const d = new Float32Array(Math.floor(.9*SR)); let x = 0;
+      for(let k = 0; k < d.length; k++){ const t = k/SR, e1 = Math.exp(-t/.035), e2 = t > .07 ? .6*Math.exp(-(t - .07)/.05) : 0, e3 = t > .16 ? .35*Math.exp(-(t - .16)/.08) : 0;
+        const b = (Math.random()*2 - 1)*(e1 + e2 + e3), choc = t > .05 ? .8*Math.sin(2*Math.PI*58*(t - .05))*Math.exp(-(t - .05)/.18) : 0;
+        x = .55*x + .45*b; d[k] = .7*(.6*b + .4*x) + choc; }
+      sons.crac = wav(d); }
+    const a = new Audio(sons.crac), p = a.play(); if(p && p.catch) p.catch(() => {});
+  }catch(e){}
+  vib([40, 30, 220]);
+}
 function son(nom){
   try{
     if(!sons[nom]) sons[nom] = wav(nom === 'ok' ? synthese(1.2, [[0, [1046.5], .5, .4, .25], [.12, [1318.5], .5, .4, .25], [.24, [1568], .7, .4, .35]]) : synthese(.4, [[0, [146, 155], .35, .5, 0]]));
@@ -466,6 +479,7 @@ const CSS = `
 @keyframes g-tombe{to{scale:.15;opacity:0}}
 .enq .g-plateau.fini .g-case.arr{background-color:#ffe08a;box-shadow:inset 0 0 18px rgba(255,190,40,.95)}
 .enq .g-touches{justify-content:center;margin-top:12px}
+.enq .g-meneur{margin:0 0 10px!important;padding:8px 12px;border-radius:10px;background:rgba(255,214,102,.1);border:1px solid rgba(255,214,102,.32);color:#f3e6c4;font-size:14px;line-height:1.45}   /* V52 : l'écran du meneur */
 .enq .mot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0!important}
 .enq .mot .m-l{min-width:24px;min-height:36px;padding:0 1px;border-bottom:3px solid var(--e-soft);display:grid;place-items:center;font:700 23px Inter,system-ui,sans-serif;color:#ece4d6}
 .enq .mot .m-esp{width:12px}
@@ -922,11 +936,11 @@ function rendre(hote, data0, opts0){
   function hGrille(){
     const g = X.grille, ed = !!O.edition, ronde = g.sorte === 'ronde', n = g.cols*g.rangs, M = new Set(g.murs), sur = new Set(g.sures);
     const R = ronde ? rondeG(g) : [], vue = R.length ? vueG(g, S.gk, R) : new Set(), peut = ed || S.fin || S.gbloque ? new Set() : new Set(voisinsG(g, S.gp));
-    const num = new Map(); if(ed && ronde) g.chemin.forEach((c, i) => { if(!num.has(c)) num.set(c, i + 1); });   // dans l'atelier : le chemin du gardien, numéroté
+    const num = new Map(); if((ed || O.meneur) && ronde) g.chemin.forEach((c, i) => { if(!num.has(c)) num.set(c, i + 1); });   // dans l'atelier : le chemin du gardien, numéroté
     let h = '';
     for(let i = 0; i < n; i++){
       const cl = ['g-case', M.has(i) ? 'mur' : '', i === g.depart ? 'dep' : '', i === g.arrivee ? 'arr' : '', vue.has(i) ? 'vu' : '', peut.has(i) ? 'peut' : '',
-        ed && !ronde && sur.has(i) ? 'sure' : '', S.casses.has(i) ? 'casse' : '', S.gvus.has(i) ? 'pas' : ''].filter(Boolean).join(' ');
+        (ed || O.meneur) && !ronde && sur.has(i) ? 'sure' : '', S.casses.has(i) ? 'casse' : '', S.gvus.has(i) ? 'pas' : ''].filter(Boolean).join(' ');
       h += `<div class="${cl}" data-g="${i}">${!ronde && g.signes[i] ? `<span class="g-signe">${esc(g.signes[i])}</span>` : ''}${num.has(i) ? `<span class="g-num">${num.get(i)}</span>` : ''}${i === g.arrivee ? '<span class="g-but" aria-hidden="true">★</span>' : ''}</div>`;
     }
     const pion = (f, cls, i, en) => { const [r, c] = rcG(g, i), im = image(f.photo);
@@ -934,9 +948,10 @@ function rendre(hote, data0, opts0){
     if(R.length){ const a = R[S.gk % R.length]; h += pion(g.gardien, 'g-garde', a, `<i class="g-dir" style="--a:${dirG(g, a, R[(S.gk + 1) % R.length])}deg"></i>`); }
     h += pion(g.joueur, 'g-moi', S.gp);
     return (g.titre.trim() ? `<h2>${esc(g.titre)}</h2>` : '')
-      + (ed ? `<p class="note g-aide">${ronde ? 'Dans l’atelier : le chemin du gardien, pas à pas, et ce qu’il voit au départ (en jaune).' : 'Dans l’atelier : les dalles sûres, en vert. Le joueur ne les voit pas.'}</p>` : g.aide.trim() ? `<p class="note g-aide">${esc(g.aide)}</p>` : '')
+      + (O.meneur ? `<p class="note g-meneur">${esc(MENEUR_G[g.sorte])}</p>` : ed ? `<p class="note g-aide">${ronde ? 'Dans l’atelier : le chemin du gardien, pas à pas, et ce qu’il voit au départ (en jaune).' : 'Dans l’atelier : les dalles sûres, en vert. Le joueur ne les voit pas.'}</p>` : g.aide.trim() ? `<p class="note g-aide">${esc(g.aide)}</p>` : '')
       + `<div class="g-plateau g-${g.sorte}${S.fin ? ' fini' : ''}" style="--g-cols:${g.cols};--g-rangs:${g.rangs}" tabindex="0" role="group" aria-label="${esc(NOMS.grille)}">${h}</div>`
-      + (ronde ? `<div class="row g-touches"><button type="button" class="btn ghost g-attendre t-bloc">${esc(g.attendre)}</button></div>` : '');
+      + (ronde ? `<div class="row g-touches"><button type="button" class="btn ghost g-attendre t-bloc">${esc(g.attendre)}</button></div>` : '')
+      + (O.meneur ? '<div class="row g-touches"><button type="button" class="btn ghost g-repart">↺ Tout recommencer</button></div>' : '');   // V52 : une autre partie, les dalles réparées
   }
   function majGrille(){   // après un pas : les pions glissent, le regard du gardien se déplace
     const z = $r('.g-plateau'); if(!z) return;
@@ -968,7 +983,8 @@ function rendre(hote, data0, opts0){
   function finG(k){
     const z = $r('.g-plateau');
     if(k === 'gagne'){ S.fin = true; if(z) z.classList.add('fini'); setTimeout(() => gagne(X.reponse.gagneTitre, X.reponse.gagneTexte), 600); return; }
-    S.gbloque = true; majGrille(); const mo = z && z.querySelector('.g-moi'); if(mo) mo.classList.add(k);   // pris : il clignote ; la dalle cède : il tombe
+    S.gbloque = true; majGrille(); const mo = z && z.querySelector('.g-moi'); if(mo) mo.classList.add(k);
+    if(O.meneur && k === 'tombe') crac();   // V52 : chez le meneur, la dalle fait « crac »   // pris : il clignote ; la dalle cède : il tombe
     rate(null);
     setTimeout(() => { S.gbloque = false; S.gp = X.grille.depart; S.gk = 0; S.gvus.clear(); majGrille(); }, MOINS ? 700 : 1400);   // retour au départ ; les dalles cassées le restent
   }
@@ -1336,6 +1352,7 @@ function rendre(hote, data0, opts0){
     let b;
     if((b = c('.g-case[data-g]'))){ if(!O.edition){ bougerG(+b.dataset.g); const z = $r('.g-plateau'); if(z) z.focus({preventScroll: true}); } return true; }   // V48 : un pas (sa propre case : attendre)
     if(c('.g-attendre')){ bougerG(-1); return true; }
+    if(c('.g-repart')){ S.fin = false; S.gbloque = false; S.gp = X.grille.depart; S.gk = 0; S.casses.clear(); S.gvus.clear(); majGrille(); return true; }   // V52 : l'écran du meneur : tout recommencer
     if((b = c('.carte[data-c]'))){ const id = b.dataset.c, on = !S.barrees.has(id); if(on) S.barrees.add(id); else S.barrees.delete(id); vib(12);
       b.classList.toggle('barree', on); b.setAttribute('aria-pressed', String(on)); const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); return true; }
     if((b = c('.cq [data-cq]'))){ S.carte = b.dataset.cq; const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); const d = $r('.designer'); if(d) d.disabled = false; return true; }
@@ -1601,6 +1618,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 51, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 52, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand};
 })();
