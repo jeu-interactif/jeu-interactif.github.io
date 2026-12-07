@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V50). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V51). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -26,6 +26,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 #scene{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+#motDirect{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,12px);z-index:9500;max-width:min(92vw,520px);box-sizing:border-box;padding:9px 16px;border-radius:12px;background:#0d1715;color:#f4efe4;border:1px solid rgba(255,255,255,.16);font:15px/1.35 Inter,system-ui,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#motDirect.on{opacity:1;transform:translate(-50%,0)}   /* V51 : un autre téléphone arrive dans la partie */
 .el{position:absolute}
 .el.image{border-radius:calc(var(--k)*14px);background:#08100f}
 .el.image.plein{border-radius:0}
@@ -95,10 +97,10 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V50</p>
-<script src="/decors/manoir.js?v=50"></script>
-<script src="/atelier/qr.js?v=50"></script>
-<script src="/moteur/enigmes.js?v=50"></script>
+<p class="ver" id="ver">V51</p>
+<script src="/decors/manoir.js?v=51"></script>
+<script src="/atelier/qr.js?v=51"></script>
+<script src="/moteur/enigmes.js?v=51"></script>
 <script>
 (function(){
 'use strict';
@@ -341,11 +343,54 @@ const CLE_PARTIE = 'partie:' + (JOUER ? '/jeux/' + JOUER : location.pathname);  
 let partieIci = null;   // dans l'atelier : la partie reste dans la page
 function lirePartie(){ if(ATELIER) return partieIci; try{ return JSON.parse(localStorage.getItem(CLE_PARTIE)) || null; }catch(e){ return null; } }
 function garderPartie(x){ if(ATELIER){ partieIci = x; return; } try{ localStorage.setItem(CLE_PARTIE, JSON.stringify(x)); }catch(e){} }
+/* ---------- V51 (Luc, 07/12 : « oui » au serveur) : à plusieurs, chacun son téléphone, les téléphones d'une même partie se suivent en direct ----------
+   par le serveur du jeu (Cloudflare, `Serveur Cloudflare\`). Le code de la partie est dans le lien du QR code (&p=) ; le serveur relaie la page où l'on est,
+   l'énigme trouvée (les autres voient « Emma a trouvé ») et qui arrive. Sans réseau ou sans serveur : chacun joue sa copie, comme avant. */
+const SERVEUR = (() => { try{ const s = localStorage.getItem('serveur-jeu'); if(s && /^wss?:\/\/\S+$/.test(s)) return s.replace(/\/+$/, ''); }catch(e){} return 'SERVEUR_DU_JEU'; })();
+const LETTRES = 'abcdefghjkmnpqrstuvwxyz23456789';
+function nouveauCode(){ const a = new Uint8Array(10); crypto.getRandomValues(a); return [...a].map(v => LETTRES[v % LETTRES.length]).join(''); }
+let codeNeuf = null;   // le code d'une partie qui commence sur ce téléphone (le QR code le donne avant la touche pour commencer)
+const D = {ws: null, code: '', essai: 0, t: 0, ping: 0, page: '', ici: '', file: [], vus: new Set(), loin: false};   // page : celle de la partie ; ici : celle où va ce téléphone
+function enDirect(){ const pa = lirePartie(); return !ATELIER && /^wss?:/.test(SERVEUR) && !!pa && pa.ensemble === 'chacun' && /^[a-z0-9]{6,24}$/.test(pa.code || '') ? pa : null; }
+function monPrenom(pa){ return (pa.joueurs || []).filter(j => (+j.tel || 1) === (+pa.moi || 1)).map(j => j.prenom).filter(Boolean).join(' et '); }
+function envoyer(m){
+  if(D.ws && D.ws.readyState === 1){ try{ D.ws.send(JSON.stringify(m)); }catch(e){} return; }
+  if(m.t === 'page') D.file = D.file.filter(x => x.t !== 'page'); if(m.t === 'page' || m.t === 'trouve') D.file.push(m);   // envoyé dès que la connexion est là
+}
+function direBonjour(){ const p = lirePartie() || {}; if(D.ws && D.ws.readyState === 1) D.ws.send(JSON.stringify({t: 'bonjour', moi: +p.moi || 0, prenom: +p.moi > 0 ? monPrenom(p) : ''})); }
+function couper(){ clearTimeout(D.t); clearInterval(D.ping); const w = D.ws; D.ws = null; D.code = ''; if(w) try{ w.onclose = null; w.close(); }catch(e){} }   // plus de partie en direct (un seul téléphone pour tous)
+function brancher(){
+  const pa = enDirect(); if(!pa || !window.WebSocket){ couper(); return; }
+  if(D.ws && D.code === pa.code && D.ws.readyState <= 1){ direBonjour(); return; }
+  if(D.code !== pa.code){ D.page = ''; D.file = []; }
+  couper(); D.code = pa.code;
+  let w; try{ w = new WebSocket(SERVEUR + '/partie/' + pa.code); }catch(e){ return; }
+  D.ws = w;
+  w.onopen = () => { D.essai = 0; direBonjour(); const f = D.file; D.file = []; f.forEach(envoyer);
+    clearInterval(D.ping); D.ping = setInterval(() => { if(w.readyState === 1) w.send('{"t":"ping"}'); }, 30000); };   // le réseau du téléphone ne coupe pas une connexion qui parle
+  w.onmessage = e => { let m; try{ m = JSON.parse(e.data); }catch(er){ return; } if(m && typeof m === 'object') recevoir(m); };
+  w.onclose = () => { clearInterval(D.ping); if(D.ws !== w) return; D.ws = null; D.t = setTimeout(brancher, Math.min(15000, 1000*Math.pow(2, D.essai++))); };   // coupé : on y retourne
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden && D.code && enDirect() && (!D.ws || D.ws.readyState > 1)){ D.essai = 0; brancher(); } });   // le téléphone se rallume
+const attendQui = () => { const pa = lirePartie(); return !!(pa && pa.rejoint && !(+pa.moi > 0)); };   // ce téléphone n'a pas encore dit qui il est
+function suivre(id){   // une page vue sur un autre téléphone : celui-ci y va aussi (sans la renvoyer)
+  if(!id || edition || !pages().some(p => p.id === id) || (pageCourante() && pageCourante().id === id) || attendQui()) return;
+  D.loin = true; try{ aller(id); } finally { D.loin = false; }
+}
+function recevoir(m){
+  if(m.t === 'etat'){ D.page = m.page || ''; if(D.page) suivre(D.page); else if(!attendQui()){ const id = D.ici || (pageCourante() && pageCourante().id); if(id) envoyer({t: 'page', page: id}); } }   // une partie neuve : elle commence là où est ce téléphone (même pendant une transition)
+  else if(m.t === 'page'){ D.page = m.page || ''; suivre(D.page); }
+  else if(m.t === 'trouve'){ if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
+  else if(m.t === 'arrive' && m.prenom && !D.vus.has(m.prenom)){ D.vus.add(m.prenom); motDirect(m.prenom + ' a rejoint la partie.'); }
+}
+function motDirect(t){ let d = $('motDirect'); if(!d){ d = document.createElement('div'); d.id = 'motDirect'; d.setAttribute('role', 'status'); document.body.appendChild(d); }
+  d.textContent = t; d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(d._t); d._t = setTimeout(() => d.classList.remove('on'), 3800); }
 function lienRejoindre(L){   // V46 (Luc : « les autres le flashent avec leur téléphone, arrivent sur le même jeu, leur prénom déjà mis ») : le lien du QR code
   const e = (L || []).map(j => [j.prenom, j.age || '', j.tel || 1].map(v => encodeURIComponent(String(v))).join(',')).join(';');
-  if(JOUER) return location.origin + '/jeux/#' + encodeURIComponent(JOUER) + '&e=' + e;
+  const p = ATELIER ? '' : '&p=' + (codeNeuf || (codeNeuf = nouveauCode()));   // V51 : le code de la partie, pour se suivre en direct
+  if(JOUER) return location.origin + '/jeux/#' + encodeURIComponent(JOUER) + '&e=' + e + p;
   if(ATELIER) return location.origin + '/jeux/';
-  return location.origin + location.pathname + '#e=' + e;
+  return location.origin + location.pathname + '#e=' + e + p;
 }
 function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses blocs libres, c'est la page, qui défile si elle est plus haute que l'écran
   if(enq && (enq.id !== p.id || enq.type !== p.type || enq.libre !== libre)) sansEnigme();
@@ -357,7 +402,12 @@ function poserEnigme(p, libre){
   const ps = jouables(), i = ps.indexOf(p);
   const opts = {images: JEU.images || {}, format: format(), edition, suite: i >= 0 && !!ps[i + 1], partie: lirePartie(), polices: POLICES, lien: lienRejoindre,   // V42 : la police d'un message
     quandBloc: id => rappel('quandBloc', id), quandSolution: s => rappel('quandSolution', s),
-    quandFini: x => { if(x) garderPartie(x); if(!edition) agir({type: 'suivant'}); }};
+    quandGagne: (titre, texte) => { const pa = enDirect(); if(pa && enq) envoyer({t: 'trouve', page: enq.id, prenom: monPrenom(pa), titre, texte}); },   // V51 : les autres téléphones le voient
+    quandFini: x => { const av = lirePartie(), rej = !!(av && av.rejoint && !(+av.moi > 0));
+      if(x){ if(x.ensemble === 'chacun' && !edition){ x.code = rej ? av.code || '' : codeNeuf || nouveauCode(); x.quand = Date.now(); codeNeuf = null; } garderPartie(x); if(!edition) brancher(); }   // V51 : la partie a son code
+      if(edition) return;
+      if(x && rej){ D.loin = true; try{ if(D.page && pages().some(q => q.id === D.page && q.type !== 'parametrage')) aller(D.page); else agir({type: 'suivant'}); } finally { D.loin = false; } return; }   // V51 : il rejoint : là où en sont les autres
+      agir({type: 'suivant'}); }};
   if(libre){ opts.libre = {}; noeuds.forEach(o => { if(o.type === 'bloc' && o.bloc && o.n.firstChild) opts.libre[o.bloc] = o.n.firstChild; }); }   // V37 : la boîte de chaque bloc montré
   opts.gens = Array.isArray(JEU.personnages) ? JEU.personnages : [];   // V41 : les fiches des personnages du jeu
   const data = p.type === 'enigme' ? p.enigme : p.type === 'personnages' ? p.personnages : p.parametrage;
@@ -491,7 +541,8 @@ function pleinEcran(){   // cache les barres (pas sur iPhone)
   if(ATELIER || window.top !== window || !f || document.fullscreenElement || document.webkitFullscreenElement) return;   // V46 : dans « Les jeux », c'est la page des jeux qui est en plein écran (sinon le jeu cache « ‹ Les jeux »)
   try{ const r = f.call(d, {navigationUI: 'hide'}); if(r && r.catch) r.catch(() => {}); }catch(e){}
 }
-function aller(id){ const p = pageCourante(); avecTransition(!edition && p && p.transition, () => montrer(id)); if(typeof window.Jeu.quandPage === 'function') window.Jeu.quandPage(pageCourante() && pageCourante().id); }
+function aller(id){ const p = pageCourante(); D.ici = id; if(!D.loin && !edition && enDirect()) envoyer({t: 'page', page: id});   // V51 : les autres téléphones suivent
+  avecTransition(!edition && p && p.transition, () => montrer(id)); if(typeof window.Jeu.quandPage === 'function') window.Jeu.quandPage(pageCourante() && pageCourante().id); }
 function agir(f){
   if(trans) return;   // V29 : la page est en train de changer
   f = f || {}; const ps = jouables(), i = ps.indexOf(pageCourante());
@@ -627,7 +678,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 50, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre,   // V46 : le lien du QR code des autres téléphones
+  version: 51, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre,   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
@@ -644,16 +695,18 @@ window.Jeu = {
   quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null
 };
 function motJeu(t){ let d = $('motJeu'); if(!d){ d = document.createElement('p'); d.id = 'motJeu'; d.style.cssText = 'position:fixed;inset:auto 0 45% 0;margin:0;text-align:center;color:#9fb0aa;font:16px Inter,system-ui,sans-serif;z-index:5'; document.body.appendChild(d); } d.textContent = t; d.hidden = !t; }
+const CODE_LIEN = (() => { if(ATELIER) return ''; const m = /(?:^#|&)p=([a-z0-9]{6,24})(?=&|$)/.exec(location.hash); return m ? m[1] : ''; })();   // V51 : le code de la partie
 const REJOINT = (() => {   // V46 : ce téléphone vient du QR code d'un autre (#e=prénom,âge,téléphone;…) : la partie commence par « Qui es-tu ? »
   if(ATELIER) return null; const m = /(?:^#|&)e=([^&]*)/.exec(location.hash); if(!m) return null;
   let J = []; try{ J = m[1].split(';').map(s => s.split(',').map(decodeURIComponent)).filter(a => (a[0] || '').trim()).map(([prenom, age, tel]) => ({prenom: prenom.trim(), age: +age > 0 ? +age : null, tel: Math.max(1, +tel || 1)})); }catch(e){ J = []; }
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
   return J.length ? J : null; })();
-if(REJOINT) garderPartie({joueurs: REJOINT, ensemble: 'chacun', moi: 0, rejoint: true});
-function demarrer(j){ appliquer(j); if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
+if(REJOINT) garderPartie({joueurs: REJOINT, ensemble: 'chacun', moi: 0, rejoint: true, code: CODE_LIEN});
+function demarrer(j){ appliquer(j); const pa = enDirect(); if(REJOINT || (pa && Date.now() - (+pa.quand || 0) < 6*3600e3)) brancher();   // V51 : une partie de moins de 6 h reprend là où en sont les autres (page rechargée)
+  if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=50';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=51';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

@@ -41,13 +41,31 @@ function resoudre(P, j, enLigne, apercuSrc){
             resume: p.resume || '', histoire: p.histoire || '', photo: p.photo || '', pion: p.pion || '', video: p.video || '', timbre: p.timbre || 'femme'})),   // V41 : sa fiche
           enigmes: (j.enigmes || []).map(id => trouver(P.enigmes, id)).filter(Boolean).map(e => ({id: e.id, nom: e.nom, question: e.question || '', reponse: e.reponse || '', indice: e.indice || ''}))};
 }
+/* V51 : les retouches acceptées par Luc dans SON travail : l'atelier les fait une fois (P.graines, au chargement, en mémoire : elles entrent dans atelier.json à son
+   prochain changement) ; la page « Les jeux » les fait aussi, en mémoire, sinon un joueur ne les voyait qu'après ce changement (la V50 : vue dans l'atelier, pas dans « Les jeux »). */
+function retoucher(o){
+  if(!o || typeof o !== 'object' || !Array.isArray(o.jeux)) return o;
+  if(!Array.isArray(o.graines)) o.graines = [];
+  if(!o.graines.includes('g-jeu2-v50')){   // V50 (Luc, 07/12 : « oui ») : dans le Jeu 2 déjà semé, l'alarme se compose sur le pavé de chiffres, et le paramétrage propose « chacun sur son téléphone »
+    o.graines.push('g-jeu2-v50');
+    const j = o.jeux.find(x => x && x.id === 'j-nuit-horloger');
+    if(j && Array.isArray(j.pages)){
+      const al = j.pages.find(p => p.id === 'pg-h-alarme' && p.type === 'enigme' && p.enigme && (p.enigme.modele || 'simple') === 'simple'), r = al && al.enigme.reponse;
+      if(r && (!r.clavier || r.clavier === 'texte')){ const L = Array.isArray(r.acceptes) ? r.acceptes : [], ch = L.filter(a => /^\d{2,8}$/.test(String(a).trim()));
+        if(ch.length){ r.clavier = 'chiffres'; r.acceptes = ch.concat(L.filter(a => !ch.includes(a))); } }   // le code en chiffres d'abord : il donne le nombre de cases
+      const pa = j.pages.find(p => p.id === 'pg-h-joueurs' && p.type === 'parametrage' && p.parametrage);
+      if(pa) pa.parametrage.telephones = true;
+    }
+  }
+  return o;
+}
 const BRANCHE = 'https://raw.githubusercontent.com/jeu-interactif/jeu-interactif.github.io/atelier-travail/atelier/atelier.json';
 const lire = u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
 async function charger(){   // le travail le plus récent (jamais rien d'écrit)
   let ici = null; try{ ici = JSON.parse(localStorage.getItem('atelier-brouillon') || 'null'); }catch(e){}
   const L = [ici].concat(await Promise.all([lire(BRANCHE + '?t=' + Date.now()), lire('/atelier/atelier.json')])).filter(o => o && typeof o === 'object' && Array.isArray(o.jeux));
   L.sort((a, b) => String(b.modifie || '').localeCompare(String(a.modifie || '')));
-  return L[0] || null;
+  return retoucher(L[0] || null);   // V51 : avec les retouches acceptées par Luc
 }
-window.Projet = {resoudre, charger, extDe, toutes, imagesDuFond, imagesPage, trouver};
+window.Projet = {resoudre, charger, retoucher, extDe, toutes, imagesDuFond, imagesPage, trouver};
 })();

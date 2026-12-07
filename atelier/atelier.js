@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V50 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V51 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -359,17 +359,7 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
       j.images = [...new Set((j.images || []).concat([...imagesPosees(j)]))].filter(id => ids.has(id));
     }
   }
-  if(!o.graines.includes('g-jeu2-v50')){   // V50 (Luc, 07/12 : « oui ») : dans le Jeu 2 déjà semé, l'alarme se compose sur le pavé de chiffres, et le paramétrage propose « chacun sur son téléphone »
-    o.graines.push('g-jeu2-v50');
-    const j = o.jeux.find(x => x.id === EXEMPLE);
-    if(j && Array.isArray(j.pages)){
-      const al = j.pages.find(p => p.id === 'pg-h-alarme' && p.type === 'enigme' && p.enigme && (p.enigme.modele || 'simple') === 'simple'), r = al && al.enigme.reponse;
-      if(r && (!r.clavier || r.clavier === 'texte')){ const L = Array.isArray(r.acceptes) ? r.acceptes : [], ch = L.filter(a => /^\d{2,8}$/.test(String(a).trim()));
-        if(ch.length){ r.clavier = 'chiffres'; r.acceptes = ch.concat(L.filter(a => !ch.includes(a))); } }   // le code en chiffres d'abord : il donne le nombre de cases
-      const pa = j.pages.find(p => p.id === 'pg-h-joueurs' && p.type === 'parametrage' && p.parametrage);
-      if(pa) pa.parametrage.telephones = true;
-    }
-  }
+  Projet.retoucher(o);   // V50 : dans le Jeu 2 de Luc, l'alarme au pavé de chiffres et « chacun sur son téléphone » (moteur/projet.js : la page « Les jeux » le fait aussi)
   return o;
 }
 function normChapitres(o){   // un parent disparu (ou une boucle) : au premier niveau ; une image dans un chapitre disparu : « À classer »
