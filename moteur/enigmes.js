@@ -14,16 +14,30 @@ const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
 const MOINS = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const NOMS = {titre: 'Le titre et les étiquettes', photo: 'La photo', texte: 'Le texte', regles: 'Les règles', heures: 'Les heures', plan: 'Le plan',
-              temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices', pions: 'Les pions à placer', etat: 'Les messages du plan'};
+              temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices', pions: 'Les pions à placer', etat: 'Les messages du plan',
+              cartes: 'Les cartes', ordre: 'À remettre dans l’ordre'};   // V47
 const BLOCS = {plan: ['titre', 'photo', 'texte', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'reponse', 'indices'],   // V39 : les pions à placer et les messages du plan, à part du plan
-               simple: ['titre', 'photo', 'texte', 'reponse', 'indices']};
+               simple: ['titre', 'photo', 'texte', 'reponse', 'indices'],
+               cartes: ['titre', 'photo', 'texte', 'cartes', 'reponse', 'indices'],   // V47 : des cartes à écarter, comme « Qui est-ce ? »
+               ordre: ['titre', 'photo', 'texte', 'ordre', 'indices']};   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
+/* V47 (Luc, 07/12 : « fais un usage de toutes les énigmes que l'on a mises en stock. Il faut que tu les fasses évoluer. Peut-être qu'elles sont trop de base ») :
+   quatre modèles. « simple » : une réponse à écrire, ou un code sur un pavé de chiffres (reponse.clavier 'chiffres'), ou un mot à deviner lettre par lettre
+   (le pendu : 'lettres') ; « plan » : le plan et les trajets ; « cartes » : des cartes (des suspects, des chaussures…) que le joueur écarte une à une, puis il désigne
+   la bonne ; « ordre » : des images (une histoire), des témoignages ou les morceaux d'une photo (un puzzle), mélangés, que le joueur remet dans l'ordre. */
+const MODELES = ['simple', 'plan', 'cartes', 'ordre'];
+const MODELE_NOMS = {simple: 'Une réponse à trouver', plan: 'Le plan et les trajets', cartes: 'Des cartes à écarter', ordre: 'À remettre dans l’ordre'};
+const CLAVIERS = {texte: 'En l’écrivant', chiffres: 'Sur un pavé de chiffres', lettres: 'Lettre par lettre (le pendu)'};
+const SORTES_O = {images: 'Des images', textes: 'Des témoignages', puzzle: 'Un puzzle'};
+const MAXI_C = 12, MAXI_O = 9;
 /* ---- V46 (Luc, 07/12 : « il y en a un qui a le digicode et l'autre qui a l'énigme […] un qui a le plan, l'autre qui a les témoignages, et le troisième qui doit mettre la réponse.
    C'est collaboratif […] Facile, les enfants de moins de 10 ans […] Réflexion, les plus âgés […] Sympathique, les adolescents ») : à plusieurs, chaque partie de l'énigme
    (b.pour) va à un joueur, d'après son âge : au plus jeune la plus facile, au plus âgé la plus dure, aux adolescents les plus amusantes ---- */
 const POUR = ['tous', 'facile', 'reflexion', 'sympathique'];
 const POUR_NOMS = {tous: 'Pour tous', facile: 'Facile', reflexion: 'Réflexion', sympathique: 'Sympathique'};
 const POUR0 = {simple: {texte: 'reflexion', reponse: 'facile', indices: 'sympathique'},
-               plan: {heures: 'sympathique', plan: 'sympathique', pions: 'sympathique', etat: 'sympathique', carnet: 'sympathique', temoignages: 'reflexion', reponse: 'facile', indices: 'sympathique'}};
+               plan: {heures: 'sympathique', plan: 'sympathique', pions: 'sympathique', etat: 'sympathique', carnet: 'sympathique', temoignages: 'reflexion', reponse: 'facile', indices: 'sympathique'},
+               cartes: {texte: 'reflexion', cartes: 'facile', reponse: 'sympathique', indices: 'sympathique'},   // V47 : le plus âgé lit les indices, le plus jeune écarte les cartes
+               ordre: {texte: 'reflexion', ordre: 'facile', indices: 'sympathique'}};
 const pour0 = (t, id) => (POUR0[t] || {})[id] || 'tous';
 const CIBLE_AGE = {facile: 6, sympathique: 14, reflexion: 40};
 const sorteAge = a => a < 10 ? 'facile' : a < 18 ? 'sympathique' : 'reflexion';
@@ -36,7 +50,7 @@ function repartir(J, N){   // J : les joueurs ({prenom, age}) ; N : les sortes d
   I.filter(i => !pris.has(i)).forEach(i => { const s = sorteAge(age(i)), n = ordre.includes(s) ? s : ordre.slice().sort((a, b) => Math.abs(age(i) - CIBLE_AGE[a]) - Math.abs(age(i) - CIBLE_AGE[b]))[0]; R[n].push(i); });   // les autres aident ceux de leur âge
   return R;
 }
-const PC0 = {titre: 'large', photo: 'large', texte: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large'};
+const PC0 = {titre: 'large', photo: 'large', texte: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large', cartes: 'gauche', ordre: 'large'};
 const COULEURS = ['#c2412d', '#2f6fb0', '#a8790a', '#6b3fa0', '#2e8b57', '#c2185b', '#00838f', '#6d4c41'];
 const MAXI_P = 8, MAXI_H = 8;
 
@@ -85,14 +99,23 @@ const PLAN = {
   indices: ['Commence par Paul : son témoignage le place à toutes les heures.', "La véranda n'a qu'une porte, et elle donne sur la bibliothèque. Pour y entrer, il faut la traverser.",
             'Le vase était intact à 20 h 15 et brisé à 21 h 00. Qui était dans la bibliothèque entre les deux ?']
 };
+const CARTES = {titre: 'Les suspects', aide: 'Touche une carte pour l’écarter ; touche-la encore pour la reprendre.',
+  liste: [1, 2, 3, 4].map(i => ({id: 'c' + i, nom: 'Carte ' + i, texte: '', photo: '', photoIdee: ''}))};
+const ORDRE = {sorte: 'images', grille: 3, titre: '', aide: 'Touche deux cases pour les échanger.', verifier: 'Vérifier l’ordre', bien: '{n} sur {t} à la bonne place.', photo: '', photoIdee: '',
+  liste: [1, 2, 3, 4].map(i => ({id: 'o' + i, texte: 'Image ' + i, qui: '', voix: '', photo: '', photoIdee: ''}))};
 function modele(type, q){   // une nouvelle énigme, d'après une énigme de la galerie (q)
   const blocs = t => BLOCS[t].map(id => ({id, cache: false, pc: PC0[id]}));
   if(type === 'plan'){ const x = clone(PLAN); if(q){ x.source = q.id; if(q.nom) x.titre = q.nom; } x.blocs = blocs('plan'); return x; }
+  const msg = {gagneTitre: 'Bravo !', gagneTexte: q && q.reponse ? '' : '', faux: "Ce n'est pas ça…"};
+  if(type === 'cartes') return {modele: 'cartes', source: q ? q.id : '', titre: q && q.nom ? q.nom : 'Énigme', etiquettes: [], photo: '', texte: q && q.question ? q.question : '',
+    cartes: clone(CARTES), reponse: Object.assign({question: 'Qui est-ce ?', bonne: 'c1', bouton: 'Valider'}, msg), indices: q && q.indice ? [q.indice] : [], blocs: blocs('cartes')};
+  if(type === 'ordre') return {modele: 'ordre', source: q ? q.id : '', titre: q && q.nom ? q.nom : 'Énigme', etiquettes: [], photo: '', texte: q && q.question ? q.question : '',
+    ordre: clone(ORDRE), reponse: Object.assign({}, msg, {faux: 'Pas encore dans le bon ordre…'}), indices: q && q.indice ? [q.indice] : [], blocs: blocs('ordre')};
   return {modele: 'simple', source: q ? q.id : '', titre: q && q.nom ? q.nom : 'Énigme', etiquettes: [], photo: '', texte: q && q.question ? q.question : '',
           reponse: {question: 'Ta réponse', acceptes: q && q.reponse ? [q.reponse] : [], gagneTitre: 'Bravo !', gagneTexte: '', faux: "Ce n'est pas ça…"},
           indices: q && q.indice ? [q.indice] : [], blocs: blocs('simple')};
 }
-const typeDe = q => q && (q.id === 'q-plan' || q.modele === 'plan') ? 'plan' : 'simple';
+const typeDe = q => !q ? 'simple' : MODELES.includes(q.modele) ? q.modele : q.id === 'q-plan' ? 'plan' : 'simple';
 const txt = (v, d) => typeof v === 'string' ? v : (d || '');
 /* V42 (Luc, 06/12 : « avoir la possibilité de mettre un son aussi si besoin est la vibration, mais on peut mettre un message sonore […] la réponse,
    on pourrait avoir plusieurs fonds différents et avec un texte différent. Encore une fois, la possibilité de gérer la mise en page ») :
@@ -111,7 +134,7 @@ function normMsg(m0, k){
 const normMessages = m => { const x = m && typeof m === 'object' ? m : {}; return {bon: normMsg(x.bon, 'bon'), faux: normMsg(x.faux, 'faux')}; };
 const normAutres = L => (Array.isArray(L) ? L : []).filter(v => v && typeof v === 'object' && typeof v.texte === 'string').map(v => ({texte: v.texte, fond: HEX(v.fond)}));
 function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou abîmée) : jamais d'erreur dans le jeu
-  const x = x0 && typeof x0 === 'object' ? x0 : {}, t = x.modele === 'plan' ? 'plan' : 'simple', d = modele(t), o = {modele: t, source: txt(x.source)};
+  const x = x0 && typeof x0 === 'object' ? x0 : {}, t = MODELES.includes(x.modele) ? x.modele : 'simple', d = modele(t), o = {modele: t, source: txt(x.source)};
   o.titre = txt(x.titre, d.titre); o.etiquettes = Array.isArray(x.etiquettes) ? x.etiquettes.filter(s => typeof s === 'string') : d.etiquettes;
   o.photo = txt(x.photo); o.texte = txt(x.texte, d.texte);
   o.photoIdee = txt(x.photoIdee);   // V43 (Luc : « si on n'a pas encore généré la photo […] on pourrait écrire ce qu'on voudrait faire de la photo ») : ce qu'elle doit montrer
@@ -129,7 +152,30 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
     o.reponse = {question: txt(r.question, d.reponse.question), acceptes: Array.isArray(r.acceptes) ? r.acceptes.filter(s => typeof s === 'string') : [],
                  gagneTitre: txt(r.gagneTitre, d.reponse.gagneTitre), gagneTexte: txt(r.gagneTexte), faux: txt(r.faux, d.reponse.faux),
                  bouton: txt(r.bouton).trim() ? r.bouton : 'Valider',   // V40 : le mot de la touche
-                 continuer: txt(r.continuer).trim() ? r.continuer : 'Continuer', fauxAutres: normAutres(r.fauxAutres)};   // V42
+                 continuer: txt(r.continuer).trim() ? r.continuer : 'Continuer', fauxAutres: normAutres(r.fauxAutres),   // V42
+                 clavier: CLAVIERS[r.clavier] ? r.clavier : 'texte', essais: Math.max(3, Math.min(12, Math.round(+r.essais || 7))),   // V47 : un pavé de chiffres, le pendu
+                 reste: txt(r.reste).trim() ? r.reste : 'Erreurs permises : {n}'};
+    return o;
+  }
+  const msgs = () => ({gagneTitre: txt(r.gagneTitre, d.reponse.gagneTitre), gagneTexte: txt(r.gagneTexte), faux: txt(r.faux, d.reponse.faux),
+                       continuer: txt(r.continuer).trim() ? r.continuer : 'Continuer', fauxAutres: normAutres(r.fauxAutres)});
+  const liste = (L0, n, f) => { const ids = new Set(); return (Array.isArray(L0) ? L0 : []).filter(z => z && typeof z === 'object').slice(0, n)
+    .map((z, i) => { let id = txt(z.id).trim() || 'x' + (i + 1); while(ids.has(id)) id += 'b'; ids.add(id); return Object.assign({id}, f(z, i)); }); };
+  if(t === 'cartes'){   // V47
+    const c = x.cartes && typeof x.cartes === 'object' ? x.cartes : {};
+    let L = liste(c.liste, MAXI_C, (z, i) => ({nom: txt(z.nom, 'Carte ' + (i + 1)), texte: txt(z.texte), photo: txt(z.photo), photoIdee: txt(z.photoIdee)}));
+    if(L.length < 2) L = clone(d.cartes.liste);
+    o.cartes = {titre: txt(c.titre, d.cartes.titre), aide: txt(c.aide, d.cartes.aide), liste: L};
+    o.reponse = Object.assign({question: txt(r.question, d.reponse.question), bonne: L.some(z => z.id === r.bonne) ? r.bonne : '', bouton: txt(r.bouton).trim() ? r.bouton : d.reponse.bouton}, msgs());
+    return o;
+  }
+  if(t === 'ordre'){   // V47
+    const c = x.ordre && typeof x.ordre === 'object' ? x.ordre : {};
+    let L = liste(c.liste, MAXI_O, (z, i) => ({texte: txt(z.texte), qui: txt(z.qui), voix: VOIX_ID.has(z.voix) ? z.voix : '', photo: txt(z.photo), photoIdee: txt(z.photoIdee)}));
+    if(L.length < 2) L = clone(d.ordre.liste);
+    o.ordre = {sorte: SORTES_O[c.sorte] ? c.sorte : 'images', grille: [2, 3, 4].includes(+c.grille) ? +c.grille : 3, titre: txt(c.titre, d.ordre.titre), aide: txt(c.aide, d.ordre.aide),
+               verifier: txt(c.verifier).trim() ? c.verifier : d.ordre.verifier, bien: txt(c.bien, d.ordre.bien), photo: txt(c.photo), photoIdee: txt(c.photoIdee), liste: L};
+    o.reponse = msgs();
     return o;
   }
   const rg = x.regles && typeof x.regles === 'object' ? x.regles : {};
@@ -161,6 +207,8 @@ function images(x){   // les images de la galerie dont l'énigme a besoin (pour 
   if(x.photo) s.add(x.photo);
   ['bon', 'faux'].forEach(k => { const m = (x.messages || {})[k]; if(m && m.image) s.add(m.image); });   // V42 : l'image derrière un message
   if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); if(p.pion) s.add(p.pion); }); }
+  if(x.modele === 'cartes') ((x.cartes || {}).liste || []).forEach(c => { if(c.photo) s.add(c.photo); });   // V47
+  if(x.modele === 'ordre'){ const R = x.ordre || {}; if(R.sorte === 'puzzle'){ if(R.photo) s.add(R.photo); } else (R.liste || []).forEach(e => { if(e.photo) s.add(e.photo); }); }
   return [...s];
 }
 const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.', question: 'Combien de joueurs ?', valider: 'Valider', avant: '', mini: 1, maxi: 6, telephones: true, bouton: "C'est parti",
@@ -252,6 +300,66 @@ const MICRO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true
 
 /* ---- l'allure (une seule fois dans la page ; tout est rangé sous .enq) ---- */
 const CSS = `
+.enq .cartes-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:10px}
+.enq .carte{position:relative;display:flex;flex-direction:column;gap:4px;padding:0 0 10px;border:1px solid var(--e-line);border-radius:14px;background:var(--e-bg2);color:#ece4d6;font:inherit;text-align:center;cursor:pointer;overflow:hidden;transition:filter .2s,opacity .2s,transform .12s}
+.enq .carte:active{transform:scale(.98)}
+.enq .carte:focus-visible,.enq .tuile:focus-visible,.enq .p-touche:focus-visible,.enq .lettres button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.enq .c-img{display:block;aspect-ratio:1;background:#0b1513;overflow:hidden}
+.enq .c-photo{display:block;width:100%;height:100%;object-fit:cover}
+.enq .c-ini,.enq .c-afaire{display:grid;place-items:center;width:100%;height:100%;font:700 44px "Cormorant Garamond",Georgia,serif;color:var(--e-warm)}
+.enq .c-afaire{font-size:28px;opacity:.65}
+.enq .c-nom{font-weight:600;font-size:15px;padding:0 8px;line-height:1.25}
+.enq .c-txt{font-size:13px;color:var(--e-soft);padding:0 8px;line-height:1.35;white-space:pre-line}
+.enq .c-x{position:absolute;inset:0;pointer-events:none}
+.enq .carte.barree{filter:grayscale(1);opacity:.42}
+.enq .carte.barree .c-x::before,.enq .carte.barree .c-x::after{content:"";position:absolute;left:50%;top:40%;width:72%;height:5px;border-radius:3px;background:#e0645a;transform:translate(-50%,-50%) rotate(45deg)}
+.enq .carte.barree .c-x::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.enq .cq .t-choix.ecartee{opacity:.45;text-decoration:line-through}
+.enq .ordre-g{display:grid;gap:10px;margin-top:10px}
+.enq .o-images{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.enq .o-textes{grid-template-columns:minmax(0,1fr)}
+.enq .o-puzzle{grid-template-columns:repeat(var(--o-cols,3),minmax(0,1fr));gap:3px;max-width:680px;margin-left:auto;margin-right:auto;transition:gap .5s}
+.enq .o-puzzle.fini{gap:0}
+.enq .tuile{position:relative;display:flex;flex-direction:column;gap:6px;width:100%;padding:8px;border:1px solid var(--e-line);border-radius:14px;background:var(--e-bg2);color:#ece4d6;font:inherit;text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.enq .tuile.sel{box-shadow:0 0 0 3px var(--e-warm);transform:scale(1.03);z-index:1}
+.enq .o-pos{position:absolute;top:6px;left:6px;z-index:1;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:rgba(11,21,19,.85);color:var(--e-warm);font:700 14px/26px Inter,system-ui,sans-serif;text-align:center}
+.enq .o-img{display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0b1513}
+.enq .o-img:empty{display:none}
+.enq .o-images .o-img:empty + .o-txt{padding-top:28px}
+.enq .o-photo{display:block;width:100%;height:100%;object-fit:cover}
+.enq .o-txt{font-size:14.5px;line-height:1.4;white-space:pre-line}
+.enq .o-case{display:flex;gap:8px;align-items:center}
+.enq .o-case .tuile{flex:1 1 auto}
+.enq .o-case .micro{margin-left:0}
+.enq .o-textes .tuile{flex-direction:row;align-items:flex-start;padding:12px 12px 12px 46px;min-height:56px}
+.enq .o-textes .o-pos{top:12px;left:10px}
+.enq .o-corps{display:grid;gap:2px}
+.enq .o-qui{font-size:13px;color:var(--e-warm);font-weight:600}
+.enq .o-puzzle .tuile{padding:0;border:0;border-radius:3px;aspect-ratio:16/9;background-color:#0b1513;background-repeat:no-repeat}
+.enq .o-puzzle .tuile.sel{transform:scale(.94)}
+.enq .o-num{margin:auto;font:700 22px Inter,system-ui,sans-serif;color:var(--e-soft)}
+.enq .code-cases{display:flex;gap:8px;justify-content:center;margin:8px 0 14px}
+.enq .code-cases span{width:44px;height:56px;border-radius:12px;border:1px solid var(--e-line);background:#0b1513;display:grid;place-items:center;font:700 26px Inter,system-ui,sans-serif;color:var(--e-warm)}
+.enq .code-cases span.ici{border-color:var(--e-acc);box-shadow:0 0 0 2px rgba(124,196,176,.35)}
+.enq .pave{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:290px;margin:0 auto}
+.enq .p-touche{min-height:54px;border-radius:14px;border:1px solid var(--e-line);background:rgba(255,255,255,.05);color:#ece4d6;font:600 22px Inter,system-ui,sans-serif;cursor:pointer}
+.enq .p-touche:active{background:var(--e-bg3)}
+.enq .code .row{max-width:290px;margin-left:auto;margin-right:auto}
+.enq .pendu .p-haut{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.enq .potence{width:96px;height:auto;flex:none;color:var(--e-warm)}
+.enq .code:focus,.enq .pendu:focus{outline:none}
+.enq .mot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0!important}
+.enq .mot .m-l{min-width:24px;min-height:36px;padding:0 1px;border-bottom:3px solid var(--e-soft);display:grid;place-items:center;font:700 23px Inter,system-ui,sans-serif;color:#ece4d6}
+.enq .mot .m-esp{width:12px}
+.enq .mot .m-sig{font:700 23px/36px Inter,system-ui,sans-serif;color:var(--e-soft)}
+.enq .pendu .reste{text-align:center;margin-top:4px}
+.enq .lettres{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-top:10px}
+.enq .lettres button{min-height:42px;padding:0;border-radius:10px;border:1px solid var(--e-line);background:rgba(255,255,255,.05);color:#ece4d6;font:600 17px Inter,system-ui,sans-serif;cursor:pointer}
+.enq .lettres button.bon{background:rgba(95,191,138,.25);border-color:#5fbf8a;opacity:1}
+.enq .lettres button.rate{opacity:.3;text-decoration:line-through}
+.enq.enq-libre .cartes-g,.enq.enq-libre .ordre-g{margin-top:0}
+.enq.enq-libre h2 + .note,.enq.enq-libre h2 + .ordre-g,.enq.enq-libre h2 + .cartes-g{margin-top:4px}
+.enq.enq-libre .c-aide,.enq.enq-libre .o-aide{margin:0 0 8px}
 .enq-hote{position:absolute;inset:0;z-index:1500;overflow:hidden}
 .enq{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;color:#ece4d6;font:16px/1.55 Inter,system-ui,sans-serif;
   --e-bg2:#12201d;--e-bg3:#18302a;--e-soft:#a9b3ad;--e-line:#24372f;--e-acc:#7cc4b0;--e-warm:#f2b766;padding:max(14px,env(safe-area-inset-top)) 16px max(36px,env(safe-area-inset-bottom))}
@@ -516,6 +624,19 @@ const CSS = `
 .n-ital .enq-libre .f-nom{font-style:italic!important}
 .n-taille .enq-libre .f-nom{font-size:var(--n-taille)!important}
 .n-coul .enq-libre .f-nom{color:var(--n-couleur)!important}
+/* V47 : les nouvelles parties ont leur allure : les chiffres du pavé et du code, les lettres du pendu (c-…) ; les noms des cartes et des témoignages (n-…) */
+.c-pol .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.mot .m-sig,.lettres button){font-family:var(--c-police)!important}
+.c-gras .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button){font-weight:700!important}
+.c-maigre .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button){font-weight:400!important}
+.c-ital .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button){font-style:italic!important}
+.c-taille .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.mot .m-sig){font-size:var(--c-taille)!important}
+.c-coul .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button){color:var(--c-couleur)!important}
+.n-pol .enq-libre :is(.c-nom,.o-qui){font-family:var(--n-police)!important}
+.n-gras .enq-libre :is(.c-nom,.o-qui){font-weight:700!important}
+.n-maigre .enq-libre :is(.c-nom,.o-qui){font-weight:400!important}
+.n-ital .enq-libre :is(.c-nom,.o-qui){font-style:italic!important}
+.n-taille .enq-libre :is(.c-nom,.o-qui){font-size:var(--n-taille)!important}
+.n-coul .enq-libre :is(.c-nom,.o-qui){color:var(--n-couleur)!important}
 .enq-grand{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(3,8,7,.9);font:16px/1.55 Inter,system-ui,sans-serif;color:#ece4d6;animation:enq-g .25s ease-out}
 @keyframes enq-g{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.enq-grand{animation:none}}
@@ -583,7 +704,8 @@ function rendre(hote, data0, opts0){
   style();
   let X = normaliser(data0), O = opts0 || {}, choisi = '', sol = false;
   // ce que le joueur a fait : gardé quand l'atelier change un texte
-  const S = {pos: [], t: 0, pion: null, temoin: 0, qui: null, quand: null, ind: 0, rep: '', fin: false};
+  const S = {pos: [], t: 0, pion: null, temoin: 0, qui: null, quand: null, ind: 0, rep: '', fin: false,
+             barrees: new Set(), carte: null, ordre: null, osel: -1, lettres: new Set(), nErr: 0};   // V47 : les cartes écartées, la carte choisie, l'ordre des cases, les lettres essayées
   let glisse = null, effT = null;
   const racine = document.createElement('div'); racine.className = 'enq'; hote.appendChild(racine);
   const boites = () => O.libre && typeof O.libre === 'object' ? O.libre : null;   // V37 : chaque bloc dans sa boîte, placée dans l'atelier comme un élément
@@ -596,11 +718,84 @@ function rendre(hote, data0, opts0){
   const nbP = () => X.personnages.length;
   function remettre(){   // les positions suivent le nombre d'heures et les personnages
     S.pos = X.modele === 'plan' ? X.heures.map((h, k) => { const a = S.pos[k] || {}, z = {}; X.personnages.forEach(p => { if(PIECES[a[p.id]]) z[p.id] = a[p.id]; }); return z; }) : [];
+    if(X.modele === 'ordre'){ const n = nbO(); if(!S.ordre || S.ordre.length !== n){ S.ordre = melanger(n); S.osel = -1; } }   // V47
+    if(X.modele === 'cartes'){ const ids = new Set(X.cartes.liste.map(c => c.id)); [...S.barrees].forEach(id => { if(!ids.has(id)) S.barrees.delete(id); }); if(S.carte && !ids.has(S.carte)) S.carte = null; }
     if(X.modele !== 'plan'){ S.t = 0; S.temoin = 0; S.qui = S.quand = null; return; }   // une énigme simple : ni heures, ni personnages
     if(S.t >= X.heures.length) S.t = 0; if(S.temoin >= nbP()) S.temoin = 0;
     if(S.qui && !X.personnages.some(p => p.id === S.qui)) S.qui = null; if(S.quand !== null && S.quand >= X.heures.length) S.quand = null;
   }
   const P = () => sol ? X.solution : S.pos;   // en mode solution, on place la vraie position de chacun
+  /* -- V47 : les cartes, l'ordre, le pavé de chiffres, le pendu -- */
+  const nbO = () => X.ordre.sorte === 'puzzle' ? X.ordre.grille*X.ordre.grille : X.ordre.liste.length;
+  function melanger(n){   // un ordre mélangé : jamais le bon, et au moins la moitié des cases à déplacer
+    let a = Array.from({length: n}, (v, i) => i);
+    for(let k = 0; k < 30; k++){ for(let i = n - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      if(n < 2 || a.filter((v, i) => v !== i).length >= Math.ceil(n/2)) break; }
+    return a;
+  }
+  const image = id => { const im = srcDe(O, id); return im && im.src ? im : null; };
+  const cssUrl = s => String(s).replace(/["'\\()\s]/g, c => '\\' + c);
+  function hCartes(){
+    const C = X.cartes;
+    return (C.titre.trim() ? `<h2>${esc(C.titre)}</h2>` : '') + (C.aide.trim() ? `<p class="note c-aide">${esc(C.aide)}</p>` : '') + `<div class="cartes-g">${C.liste.map(c => {
+      const im = image(c.photo), b = S.barrees.has(c.id);
+      return `<button type="button" class="carte${b ? ' barree' : ''}" data-c="${esc(c.id)}" aria-pressed="${b}"><span class="c-img">${im ? media(im, 'c-photo') : O.edition && c.photoIdee.trim() ? '<span class="c-afaire" title="La photo, à faire">📷</span>' : `<span class="c-ini">${esc(initialeDe(c.nom))}</span>`}</span>`
+        + `<span class="c-nom">${esc(c.nom)}</span>${c.texte.trim() ? `<span class="c-txt">${esc(c.texte)}</span>` : ''}<span class="c-x" aria-hidden="true"></span></button>`; }).join('')}</div>`;
+  }
+  const hChoixCartes = () => X.cartes.liste.map(c => `<button class="btn ghost t-bloc t-choix${S.carte === c.id ? ' on' : ''}${S.barrees.has(c.id) ? ' ecartee' : ''}" type="button" data-cq="${esc(c.id)}">${esc(c.nom)}</button>`).join('');
+  function tuile(i, pos){
+    const R = X.ordre, sel = S.osel === pos && !O.edition ? ' sel' : '';
+    if(R.sorte === 'puzzle'){
+      const g = R.grille, im = image(R.photo), cx = i % g, cy = Math.floor(i/g);
+      const st = im && im.type !== 'video' ? `background-image:url("${cssUrl(im.src)}");background-size:${g*100}% ${g*100}%;background-position:${cx/(g - 1)*100}% ${cy/(g - 1)*100}%` : '';
+      return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}" aria-label="Morceau ${pos + 1}"${st ? ` style="${esc(st)}"` : ''}>${st ? '' : `<span class="o-num">${i + 1}</span>`}</button>`;
+    }
+    const e = R.liste[i], ph = image(e.photo), num = `<span class="o-pos">${pos + 1}</span>`;
+    if(R.sorte === 'textes') return `<div class="o-case"><button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}<span class="o-corps">${e.qui.trim() ? `<b class="o-qui">${esc(e.qui)}</b>` : ''}<span class="o-txt">${esc(e.texte)}</span></span></button>`
+      + (peutParler && e.texte.trim() ? `<button type="button" class="micro o-dire" data-dire="${i}" aria-label="Écouter" aria-pressed="false">${MICRO}</button>` : '') + '</div>';
+    return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}<span class="o-img">${ph ? media(ph, 'o-photo') : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : ''}</span>${e.texte.trim() ? `<span class="o-txt">${esc(e.texte)}</span>` : ''}</button>`;
+  }
+  const ordreVu = () => O.edition ? Array.from({length: nbO()}, (v, i) => i) : S.ordre;   // dans l'atelier : le bon ordre
+  function hOrdre(){
+    const R = X.ordre, pz = R.sorte === 'puzzle';
+    return (R.titre.trim() ? `<h2>${esc(R.titre)}</h2>` : '') + (O.edition ? '<p class="note o-aide">Dans l’atelier : le bon ordre. Le joueur reçoit les cases mélangées.</p>' : R.aide.trim() ? `<p class="note o-aide">${esc(R.aide)}</p>` : '')
+      + `<div class="ordre-g o-${R.sorte}"${pz ? ` style="--o-cols:${R.grille}"` : ''}>${ordreVu().map(tuile).join('')}</div>`
+      + (pz ? '' : `<div class="row"><button type="button" class="btn verifier-o t-bloc">${esc(R.verifier)}</button></div><p class="note o-etat" aria-live="polite"></p>`);
+  }
+  function majOrdre(){ const g = $r('.ordre-g'); if(g) g.innerHTML = ordreVu().map(tuile).join(''); const e = $r('.o-etat'); if(e) e.textContent = ''; }
+  const longCode = () => { const a = X.reponse.acceptes.map(norm).find(Boolean) || ''; return Math.max(1, Math.min(8, a.length || 4)); };
+  const hCases = () => Array.from({length: longCode()}, (v, k) => `<span class="${k === S.rep.length ? 'ici' : ''}">${esc(S.rep[k] || '')}</span>`).join('');
+  const hPave = () => `<div class="code-cases" aria-live="polite">${hCases()}</div><div class="pave">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'vide'].map(k => k === 'vide' ? '<span></span>'
+    : `<button type="button" class="p-touche" data-pk="${k}"${k === 'del' ? ' aria-label="Effacer"' : ''}>${k === 'del' ? '⌫' : k}</button>`).join('')}</div>`
+    + `<div class="row"><button class="btn full valider t-bloc" type="button">${esc(X.reponse.bouton)}</button></div>`;
+  const motPendu = () => (X.reponse.acceptes.find(s => s.trim()) || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  function svgPendu(err, n){
+    const k = Math.min(10, Math.round(err*10/n)), T = ['<path d="M8 112H72"/>', '<path d="M24 112V8"/>', '<path d="M24 8H76"/>', '<path d="M24 30L46 8"/>', '<path d="M76 8V24"/>',
+      '<circle cx="76" cy="33" r="9"/>', '<path d="M76 42V72"/>', '<path d="M76 50L63 62"/>', '<path d="M76 50L89 62"/>', '<path d="M76 72L66 93M76 72L86 93"/>'];
+    return `<svg class="potence" viewBox="0 0 100 118" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><g opacity=".14">${T.slice(k).join('')}</g>${T.slice(0, k).join('')}</g></svg>`;   // ce qui reste à dessiner, en très pâle
+  }
+  function hPendu(){
+    const mot = motPendu(), L = S.lettres, n = X.reponse.essais;
+    const m = [...mot].map(ch => /[A-Z]/.test(ch) ? `<span class="m-l">${L.has(ch) ? ch : ''}</span>` : ch === ' ' ? '<span class="m-esp"></span>' : `<span class="m-sig">${esc(ch)}</span>`).join('');
+    return `<div class="card choix pendu" tabindex="-1"><h3>${esc(X.reponse.question)}</h3><div class="p-haut">${svgPendu(S.nErr, n)}<p class="mot" aria-live="polite">${m}</p></div>`
+      + `<p class="note reste">${esc(X.reponse.reste.replace('{n}', Math.max(0, n - S.nErr)))}</p>`
+      + `<div class="lettres">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(ch => `<button type="button" class="${L.has(ch) ? (mot.includes(ch) ? 'bon' : 'rate') : ''}" data-l="${ch}"${L.has(ch) || S.fin ? ' disabled' : ''}>${ch}</button>`).join('')}</div></div>`;
+  }
+  function majPendu(){ const z = $r('.pendu'); if(!z) return; const f = z.contains(z.ownerDocument.activeElement); z.outerHTML = hPendu();
+    if(f){ const n = $r('.pendu'); if(n) n.focus({preventScroll: true}); } }   // le clavier de l'ordinateur continue de taper dedans
+  function lettre(ch){
+    const mot = motPendu(); if(S.fin || !mot || S.lettres.has(ch) || S.nErr >= X.reponse.essais) return;
+    S.lettres.add(ch); vib(10); if(!mot.includes(ch)) S.nErr++;
+    majPendu();
+    if([...mot].filter(c => /[A-Z]/.test(c)).every(c => S.lettres.has(c))){ setTimeout(() => gagne(X.reponse.gagneTitre, X.reponse.gagneTexte), 450); return; }
+    if(S.nErr >= X.reponse.essais){ rate(null); setTimeout(() => { S.lettres.clear(); S.nErr = 0; majPendu(); }, 1600); }   // perdu : le mot revient, tout neuf
+  }
+  function chiffre(k){
+    if(S.fin) return;
+    if(k === 'del') S.rep = S.rep.slice(0, -1); else if(S.rep.length < longCode()) S.rep += k;
+    vib(8); const c = $r('.code-cases'); if(c) c.innerHTML = hCases();
+    if(k !== 'del' && S.rep.length === longCode()) setTimeout(valider, 250);   // le code est complet : on essaie, comme un vrai digicode
+  }
   /* -- le plan -- */
   function geo(){   // où est chaque pièce, chaque porte, l'objet, dans le dessin (400 de large)
     const f = X.plan.fond, im = f !== 'dessin' && srcDe(O, f), ph = im && im.src ? PHOTOS[f] : null;
@@ -689,7 +884,13 @@ function rendre(hote, data0, opts0){
       etat: () => H_ETAT,
       temoignages: () => `<h2>${esc(X.temoignages.titre)}</h2><div class="onglets temoins"></div><div class="card dit-carte" style="margin-top:10px"></div>`,
       carnet: () => `<h2>${esc(X.carnet.titre)}</h2><div class="carnet-boite"><table class="carnet"></table></div><div class="row"><button class="btn ghost verifier t-bloc" type="button">${esc(X.carnet.verifier)}</button><button class="btn ghost effacer t-bloc" type="button">${esc(X.carnet.effacer)}</button></div><p class="note verif"></p>`,
-      reponse: () => X.modele === 'plan'
+      cartes: () => hCartes(),   // V47
+      ordre: () => hOrdre(),
+      reponse: () => X.modele === 'cartes' ? `<div class="card choix"><h3>${esc(X.reponse.question)}</h3><div class="row cq">${hChoixCartes()}</div><div class="row"><button class="btn full designer t-bloc" type="button"${S.carte ? '' : ' disabled'}>${esc(X.reponse.bouton)}</button></div></div>`
+        : X.modele === 'ordre' ? ''
+        : X.modele === 'simple' && X.reponse.clavier === 'chiffres' ? `<div class="card choix code" tabindex="-1"><h3>${esc(X.reponse.question)}</h3>${hPave()}</div>`
+        : X.modele === 'simple' && X.reponse.clavier === 'lettres' ? hPendu()
+        : X.modele === 'plan'
         ? `<div class="card choix"><h3>${esc(X.reponse.question)}</h3>${X.reponse.aide ? `<p>${esc(X.reponse.aide)}</p>` : ''}${X.reponse.libQui.trim() ? `<p class="lib">${esc(X.reponse.libQui)}</p>` : ''}<div class="row qui"></div>${X.reponse.libQuand.trim() ? `<p class="lib">${esc(X.reponse.libQuand)}</p>` : ''}<div class="row quand"></div><div class="row"><button class="btn full accuser t-bloc" type="button" disabled>${esc(X.reponse.bouton)}</button></div></div>`
         : `<div class="card choix"><h3>${esc(X.reponse.question)}</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="rep" autocomplete="off" autocapitalize="off" aria-label="${esc(X.reponse.question)}"><button class="btn valider t-bloc" type="button">${esc(X.reponse.bouton)}</button></div></div>`,
       indices: () => X.indices.some(s => s.trim()) ? `<div class="hints"></div><div class="row"><button class="btn ghost indice t-bloc" type="button">${esc(X.indiceBouton)}</button></div>` : ''
@@ -697,9 +898,10 @@ function rendre(hote, data0, opts0){
     const A = PARTS, qui = A && b.pour !== 'tous' && A.R[b.pour];
     if(qui && qui.length){ const noms = qui.map(i => txt(A.J[i].prenom)).join(' et '), tete = A.debut.has(id);
       if(A.moi && !qui.some(i => (+A.J[i].tel || 1) === A.moi)){   // sur un autre téléphone : on dit chez qui elle est
-        if(!tete && id !== 'reponse') return `<section class="enq-b enq-ailleurs" data-b="${id}"></section>`;
+        const cle = X.modele === 'ordre' ? 'ordre' : 'reponse';   // V47 : là où l'on gagne
+        if(!tete && id !== cle) return `<section class="enq-b enq-ailleurs" data-b="${id}"></section>`;
         return `<section class="enq-b enq-ailleurs" data-b="${id}"><p class="ailleurs"><span aria-hidden="true">📱</span> ${esc(txt(A.mots.autre, PARAM0.autre))} <b>${esc(noms)}</b></p>`
-          + (id === 'reponse' ? `<div class="row"><button class="btn ghost trouve t-bloc" type="button">${esc(txt(A.mots.suite).trim() ? A.mots.suite : PARAM0.suite)}</button></div>` : '') + '</section>'; }
+          + (id === cle ? `<div class="row"><button class="btn ghost trouve t-bloc" type="button">${esc(txt(A.mots.suite).trim() ? A.mots.suite : PARAM0.suite)}</button></div>` : '') + '</section>'; }
       return `<section class="enq-b${choisi === id ? ' choisi' : ''}${plein(b) ? '' : ' vide'}" data-b="${id}">${tete ? `<div class="enq-qui-l"><span class="enq-qui q-${b.pour}">${esc(noms)}</span></div>` : ''}${h}</section>`;
     }
     return `<section class="enq-b${choisi === id ? ' choisi' : ''}${plein(b) ? '' : ' vide'}" data-b="${id}">${h}</section>`;
@@ -849,9 +1051,10 @@ function rendre(hote, data0, opts0){
   function gagne(titre, texte){
     S.fin = true;
     const suite = !!O.suite && !O.edition;
-    bravo(hote, titre, texte, suite ? X.reponse.continuer : 'Rejouer', () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; S.nFaux = 0; remettre(); tout(); } }, X.messages.bon, O);
+    bravo(hote, titre, texte, suite ? X.reponse.continuer : 'Rejouer', () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; S.nFaux = 0;
+      S.barrees.clear(); S.carte = null; S.ordre = null; S.osel = -1; S.lettres.clear(); S.nErr = 0; remettre(); tout(); } }, X.messages.bon, O);
   }
-  function secouer(){ const M = X.messages.faux; if(M.son === 'petit') son('non'); if(M.vibrer) vib(200); const c = $r('.choix'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
+  function secouer(){ const M = X.messages.faux; if(M.son === 'petit') son('non'); if(M.vibrer) vib(200); const c = $r('.choix') || $r('.ordre-g'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
   function rate(t){   // V42 : une mauvaise réponse : son message (ou, à tour de rôle, ses autres versions), son son, sa voix, sa vibration
     const M = X.messages.faux, L = [{texte: X.reponse.faux, fond: ''}].concat(X.reponse.fauxAutres.filter(v => v.texte.trim()));
     let v = {texte: t, fond: ''}; if(t == null){ v = L[(S.nFaux || 0) % L.length]; S.nFaux = (S.nFaux || 0) + 1; }
@@ -911,6 +1114,7 @@ function rendre(hote, data0, opts0){
   geste('click', e => {
     const T = e.target, c = s => T.closest(s);
     if(c('.trouve')){ if(O.quandFini && !O.edition) O.quandFini(); return; }   // V46 : la réponse est sur un autre téléphone : on passe à la suite ensemble
+    if(clicV47(c)) return;   // V47
     if((c('.plan svg') || c('.bacpions')) && !c('.pion')){
       const p = c('.piece'), b = c('.bacpions');
       if(!S.pion){ if(p) toast(hote, "Touche d'abord un pion, ou fais-le glisser"); return; }
@@ -950,9 +1154,33 @@ function rendre(hote, data0, opts0){
     else if(c('.valider')) valider();
     else if(c('.indice')){ const l = X.indices.filter(s => s.trim()); if(S.ind < l.length){ const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Indice ' + (S.ind + 1) + ' : ' + l[S.ind]; $r('.hints').appendChild(p); S.ind++; } if(S.ind >= l.length) c('.indice').hidden = true; }
   });
+  function clicV47(c){   // V47 : les cartes, l'ordre, le pavé, le pendu ; rend true si le geste est pris
+    let b;
+    if((b = c('.carte[data-c]'))){ const id = b.dataset.c, on = !S.barrees.has(id); if(on) S.barrees.add(id); else S.barrees.delete(id); vib(12);
+      b.classList.toggle('barree', on); b.setAttribute('aria-pressed', String(on)); const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); return true; }
+    if((b = c('.cq [data-cq]'))){ S.carte = b.dataset.cq; const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); const d = $r('.designer'); if(d) d.disabled = false; return true; }
+    if(c('.designer')){ if(!S.carte || S.fin) return true; if(S.carte === X.reponse.bonne) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); else rate(null); return true; }
+    if((b = c('.o-dire'))){ if(b.classList.contains('on')){ taire(); return true; } const e = X.ordre.liste[+b.dataset.dire]; if(!e) return true;
+      const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
+      if(dire(e.texte, e.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } return true; }
+    if((b = c('.tuile[data-p]'))){ if(O.edition || S.fin) return true; const p = +b.dataset.p;
+      if(S.osel < 0){ S.osel = p; b.classList.add('sel'); vib(8); return true; }
+      if(S.osel === p){ S.osel = -1; b.classList.remove('sel'); return true; }
+      const a = S.ordre; [a[S.osel], a[p]] = [a[p], a[S.osel]]; S.osel = -1; vib(15); majOrdre();
+      if(X.ordre.sorte === 'puzzle' && a.every((v, i) => v === i)){ S.fin = true; const g = $r('.ordre-g'); if(g) g.classList.add('fini'); setTimeout(() => gagne(X.reponse.gagneTitre, X.reponse.gagneTexte), 700); }
+      return true; }
+    if(c('.verifier-o')){ if(S.fin) return true; const n = S.ordre.filter((v, i) => v === i).length, t = S.ordre.length;
+      if(n === t){ gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return true; }
+      const e = $r('.o-etat'); if(e) e.textContent = X.ordre.bien.replace('{n}', n).replace('{t}', t); rate(null); return true; }
+    if((b = c('.pave [data-pk]'))){ chiffre(b.dataset.pk); return true; }
+    if((b = c('.lettres [data-l]'))){ lettre(b.dataset.l); return true; }
+    return false;
+  }
   geste('input', e => { if(e.target.classList.contains('rep')) S.rep = e.target.value; });
   geste('keydown', e => {
     if(e.target.classList.contains('rep') && e.key === 'Enter'){ e.preventDefault(); valider(); return; }
+    if(e.target.closest('.code') && !e.ctrlKey && !e.metaKey){ if(/^[0-9]$/.test(e.key)){ e.preventDefault(); chiffre(e.key); return; } if(e.key === 'Backspace'){ e.preventDefault(); chiffre('del'); return; } }   // V47 : au clavier aussi
+    if(e.target.closest('.pendu') && /^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey){ e.preventDefault(); lettre(e.key.toUpperCase()); return; }
     if(e.key !== 'Enter' && e.key !== ' ') return;
     const g = e.target.closest('.pion'), p = e.target.closest('.piece');
     if(g){ e.preventDefault(); S.pion = S.pion === g.dataset.p ? null : g.dataset.p; dessiner(); }
@@ -960,10 +1188,10 @@ function rendre(hote, data0, opts0){
     else if(e.target.closest('.bacpions') && S.pion){ e.preventDefault(); poser(S.pion, null); }
   });
   function valider(){
-    const v = norm(S.rep); if(!v) return;
-    const ok = X.reponse.acceptes.map(norm).filter(Boolean);
-    if(ok.some(a => v === a || v.includes(a))) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte);
-    else rate(null);
+    const v = norm(S.rep); if(!v || S.fin) return;
+    const ok = X.reponse.acceptes.map(norm).filter(Boolean), code = X.reponse.clavier === 'chiffres';
+    if(ok.some(a => v === a || (!code && v.includes(a)))) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte);
+    else { rate(null); if(code){ S.rep = ''; setTimeout(() => { const c = $r('.code-cases'); if(c) c.innerHTML = hCases(); }, 500); } }   // V47 : un mauvais code s'efface
   }
   ecouter(racine); remettre(); tout();
   return {
@@ -1188,6 +1416,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 46, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 47, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand};
 })();

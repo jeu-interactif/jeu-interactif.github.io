@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V46 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V47 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -316,6 +316,15 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
     const im = o.images.find(x => x.id === d.id);
     if(im && d.vignette && !im.vignette && im.fichier === d.fichier) im.vignette = d.vignette;
   });
+  if(!o.graines.includes('g-stock47')){   // V47 : les énigmes du stock, enrichies : leur principe, ce que lit le joueur, la réponse, un indice (seulement là où rien n'est écrit)
+    o.graines.push('g-stock47');
+    (o.enigmes || []).forEach(q => { const s = (window.STOCK_ENIGMES || {})[q.id]; if(!s) return; const vide = k => !String(q[k] || '').trim();
+      if(vide('principe') && s.principe) q.principe = s.principe;
+      const x = s.enigme; if(!x) return;
+      if(vide('question')) q.question = x.texte || '';
+      if(vide('reponse')) q.reponse = x.modele === 'cartes' ? ((x.cartes.liste.find(c => c.id === x.reponse.bonne) || {}).nom || '') : x.modele === 'simple' ? (x.reponse.acceptes || [])[0] || '' : '';
+      if(vide('indice')) q.indice = (x.indices || [])[0] || ''; });
+  }
   if(!o.graines.includes('g-ranger-dessins')){   // V30 : les dessins du manoir (faits par Claude) vont dans « Manoir enfantin », une fois
     o.graines.push('g-ranger-dessins');
     if(o.chapitres.some(x => x.id === 'ch-manoir-enfantin')) o.images.forEach(im => { if(im.type === 'dessin' && !im.chapitre) im.chapitre = 'ch-manoir-enfantin'; });
@@ -460,8 +469,17 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
     if(id === 'etat') return 56;
     if(id === 'temoignages') return 37 + 44 + 10 + 34 + (P.some(p => p.photo) ? 228 : 0) + 44 + Math.max(1, ...P.map(p => lignes(p.dit, (cw - 34)/10)))*29 + 12;
     if(id === 'carnet') return 37 + 36*((X.heures || []).length + 1) + 100;
-    if(id === 'reponse'){ if(!plan) return 140;
+    if(id === 'cartes'){ const C = X.cartes, par = Math.max(2, Math.floor((cw + 10)/138)), w1 = (cw - (par - 1)*10)/par, tx = Math.max(0, ...C.liste.map(c => c.texte.trim() ? lignes(c.texte, w1/7.2) : 0));   // V47
+      return Math.round((C.titre.trim() ? 40 : 0) + (C.aide.trim() ? 34 : 0) + Math.ceil(C.liste.length/par)*(w1 + 34 + tx*18 + 22) + 6); }
+    if(id === 'ordre'){ const R = X.ordre, tete = (R.titre.trim() ? 40 : 0) + 34;
+      if(R.sorte === 'puzzle') return Math.round(tete + Math.min(cw, 680)*9/16 + 8);
+      if(R.sorte === 'textes') return Math.round(tete + R.liste.reduce((n, e) => n + 24 + 18 + lignes(e.texte, (cw - 110)/8)*21 + 10, 0) + 90);
+      const par = Math.max(1, Math.floor((cw + 10)/160)), w1 = (cw - (par - 1)*10)/par, tx = Math.max(1, ...R.liste.map(e => lignes(e.texte, w1/7.6)));
+      return Math.round(tete + Math.ceil(R.liste.length/par)*(w1*9/16 + 16 + tx*20 + 16) + 90); }
+    if(id === 'reponse'){
       const rang = L => Math.max(1, Math.ceil(L.reduce((n, t) => n + 56 + String(t).length*8.5, 0)/(cw - 32)));
+      if(X.modele === 'cartes') return 64 + rang(X.cartes.liste.map(c => c.nom))*54 + 70;   // V47
+      if(!plan){ const cl = X.reponse.clavier; return cl === 'chiffres' ? 470 : cl === 'lettres' ? 190 + Math.ceil(26/Math.max(1, Math.floor((cw - 32)/42)))*48 : 140; }
       return 64 + (X.reponse.aide ? lignes(X.reponse.aide, (cw - 34)/9.2)*25 : 0) + 34 + rang(P.map(p => p.nom))*54 + 34 + rang(X.heures)*54 + 70; }
     if(id === 'indices') return 66;
     return 80;
@@ -1620,6 +1638,73 @@ function ajouter(g, image){
    la réponse, les indices) ; toucher un bloc ouvre son dossier dessous : montré ou caché, sa place sur l'ordinateur, plus haut / plus bas, ses textes,
    ses photos, ses personnages. La page fait l'énigme dans l'aperçu (moteur/enigmes.js) ; toucher un bloc de l'aperçu ouvre son dossier ici. */
 const QE = () => window.Enigmes;
+/* ---------- V47 (Luc, 07/12 : « fais un usage de toutes les énigmes que l'on a mises en stock. Il faut que tu les fasses évoluer […] pour que les énigmes soient jolies
+   […] que l'atelier les présente bien ») : chaque énigme de la galerie a, dans atelier/stock.js, une énigme toute prête (cartes, ordre, puzzle, code, pendu…) ---------- */
+const STOCK = () => window.STOCK_ENIGMES || {};
+const typeQ = q => { const s = q && STOCK()[q.id]; return s && s.enigme ? QE().typeDe(s.enigme) : QE().typeDe(q); };
+function modeleQ(q){   // la proposition de départ d'une énigme de la galerie : celle du stock, sinon le modèle ; ce que Luc a écrit dans la galerie passe devant
+  const E = QE(), s = q && STOCK()[q.id];
+  if(!s || !s.enigme) return E.modele(E.typeDe(q), q || null);
+  const X = E.normaliser(Object.assign(clone(s.enigme), {source: q.id})), ok = id => id && trouver(P.images, id) ? id : '', T = v => typeof v === 'string' ? v.trim() : '';
+  X.photo = ok(X.photo);   // une image qui n'est pas dans la galerie de cet atelier : pas d'image (ce qu'elle doit montrer reste écrit)
+  if(X.modele === 'cartes') X.cartes.liste.forEach(c => { c.photo = ok(c.photo); });
+  if(X.modele === 'ordre'){ X.ordre.photo = ok(X.ordre.photo); X.ordre.liste.forEach(e => { e.photo = ok(e.photo); }); }
+  if(T(q.question) && T(q.question) !== T(s.enigme.texte)) X.texte = q.question;
+  if(T(q.reponse)){
+    const r = X.modele === 'simple' && X.reponse.clavier === 'chiffres' ? q.reponse.replace(/\D/g, '') : q.reponse.trim();   // un code : ses chiffres seulement (« 21h45 » → 2145)
+    if(X.modele === 'simple' && r && !X.reponse.acceptes.some(a => normNom(a) === normNom(r))) X.reponse.acceptes = [r];
+    if(X.modele === 'cartes'){ const c = X.cartes.liste.find(z => normNom(z.nom) === normNom(q.reponse)); if(c) X.reponse.bonne = c.id; } }
+  if(T(q.indice) && !X.indices.includes(q.indice)) X.indices[0] = q.indice;
+  return X;
+}
+function badgeQ(q){   // ce qu'elle a de particulier, dans la liste de la galerie
+  const s = STOCK()[q.id], x = s && s.enigme, t = typeQ(q), R = x && x.ordre, cl = x && x.reponse && x.reponse.clavier;
+  if(t === 'plan') return 'avec son plan';
+  if(t === 'cartes') return 'des cartes';
+  if(t === 'ordre') return R && R.sorte === 'puzzle' ? 'un puzzle' : R && R.sorte === 'textes' ? 'des témoignages à ranger' : 'des images à ranger';
+  return cl === 'chiffres' ? 'un code' : cl === 'lettres' ? 'lettre par lettre' : '';
+}
+const coupeQ = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; };
+function detailBloc(X, id){   // une ligne de « Ce que voit le joueur »
+  if(id === 'titre') return '« ' + X.titre + ' »';
+  if(id === 'photo') return X.photo ? '« ' + (qNomImage(X.photo) || 'choisie') + ' »' : X.photoIdee ? 'à faire' : 'aucune';
+  if(id === 'texte') return coupeQ(X.texte, 90);
+  if(id === 'cartes') return X.cartes.liste.length + ' cartes (' + X.cartes.liste.map(c => c.nom).join(', ') + ')';
+  if(id === 'ordre'){ const R = X.ordre; return R.sorte === 'puzzle' ? 'un puzzle de ' + R.grille + ' × ' + R.grille + (R.photo ? ', « ' + (qNomImage(R.photo) || 'sa photo') + ' »' : ', sa photo à faire')
+    : R.liste.length + (R.sorte === 'textes' ? ' témoignages' : ' images') + ' à remettre dans l’ordre'; }
+  if(id === 'reponse'){ if(X.modele === 'plan') return 'qui, et à quelle heure';
+    return '« ' + X.reponse.question + ' »' + (X.modele === 'simple' ? ', ' + {texte: 'à écrire', chiffres: 'sur un pavé de chiffres', lettres: 'lettre par lettre'}[X.reponse.clavier] : ''); }
+  if(id === 'indices'){ const n = X.indices.filter(t => t.trim()).length; return n ? n + (n > 1 ? ' indices' : ' indice') : 'aucun'; }
+  if(id === 'temoignages') return X.personnages.length + ' personnages';
+  if(id === 'heures') return X.heures.join(', ');
+  return '';
+}
+function solutionQ(X){
+  if(X.modele === 'simple') return X.reponse.acceptes.find(t => t.trim()) || '';
+  if(X.modele === 'cartes') return (X.cartes.liste.find(c => c.id === X.reponse.bonne) || {}).nom || '';
+  if(X.modele === 'plan'){ const pe = X.personnages.find(z => z.id === X.reponse.qui); return pe && X.reponse.quand >= 0 ? pe.nom + ', à ' + X.heures[X.reponse.quand] : ''; }
+  return X.ordre.sorte === 'puzzle' ? 'la photo entière' : X.ordre.liste.map(e => e.qui || coupeQ(e.texte, 30)).join(' → ');
+}
+function ficheQ(s, X, AF){   // la fiche d'une énigme de la galerie : comment elle se joue, à plusieurs, ce que voit le joueur, la solution, ses images à faire
+  const E = QE(), h = [];
+  if(s.comment) h.push(`<p class="q-f"><b>Comment elle se joue.</b> ${esc(s.comment)}</p>`);
+  if(s.plusieurs) h.push(`<p class="q-f"><b>👥 À plusieurs.</b> ${esc(s.plusieurs)}</p>`);
+  if(s.enigme || X.modele === 'plan'){
+    h.push(`<div class="q-f"><b>Ce que voit le joueur</b><ol class="q-struct">${X.blocs.filter(b => !b.cache).map(b => { const d = detailBloc(X, b.id);
+      return `<li><span>${esc(E.NOMS[b.id])}${d ? ` <i>${esc(d)}</i>` : ''}</span>${b.pour && b.pour !== 'tous' ? `<small class="q-pour p-${b.pour}">${esc(E.POUR_NOMS[b.pour])}</small>` : ''}</li>`; }).join('')}</ol></div>`);
+    const so = solutionQ(X); if(so) h.push(`<p class="q-f"><b>La solution :</b> ${esc(so)}</p>`);
+  }
+  if(AF.length) h.push(`<div class="q-f"><b>📷 Les images à faire (${AF.length})</b><p class="q-aide">Copie la demande, colle-la dans ChatGPT, puis mets l’image dans la galerie ; une fois la page faite, choisis-la dans son bloc.</p>`
+    + (X.modele === 'ordre' && X.ordre.sorte === 'images' ? `<div class="rangee"><button type="button" class="petit" data-gs="1">Copier le storyboard (${X.ordre.liste.length} images)</button></div>` : '')
+    + AF.map((it, i) => `<div class="g-af"><b>${esc(it.quoi)}</b><span>${esc(it.idee || 'Pas encore décrite.')}</span>${it.idee ? `<div class="rangee"><button type="button" class="petit" data-gi="${i}">Copier la demande d’image</button></div>` : ''}</div>`).join('') + '</div>');
+  return h.length ? `<div class="q-fiche">${h.join('')}</div>` : '';
+}
+function demandeStoryboard(X){   // toutes les images d'une histoire, d'un coup, pour qu'elles se ressemblent
+  const R = X.ordre, L = ['Crée ' + R.liste.length + ' images réalistes, l’une après l’autre, pour une histoire en images : c’est « ' + X.titre + ' », une énigme d’un jeu d’enquête (le joueur doit les remettre dans l’ordre).',
+    'Toutes au format paysage 16:9, sans aucun texte écrit dans l’image, l’essentiel au milieu. Le même lieu, le même cadrage, la même lumière et les mêmes personnages d’une image à l’autre : seul ce qui se passe change.', ''];
+  R.liste.forEach((e, i) => L.push('Image ' + (i + 1) + (e.texte ? ' (' + e.texte + ')' : '') + ' : ' + (e.photoIdee || e.texte || '')));
+  return L.join('\n');
+}
 const panneauBlocs = p => p.type === 'parametrage' ? 'pgParam' : p.type === 'personnages' ? 'pgPersos' : 'pgEnigme';   // le panneau où sont les dossiers des blocs de la page
 let qOuvert = '', qSol = false, qPhoto = '', qPage = '';   // le bloc ouvert ; placer la solution sur le plan ; la galerie ouverte (photo, plan, perso:<id>) ; la page énigme montrée
 function finSolution(){ if(!qSol) return; qSol = false; const m = M(); if(m && m.solution) m.solution(false); }
@@ -1655,7 +1740,15 @@ function demandeGPT(p){
   L.push('', 'Ce que je veux :', '- une vraie énigme, qui se résout en réfléchissant avec ce qui est écrit (et ce que montre la photo) : rien au hasard, une seule bonne réponse ;',
     '- un texte vivant, en français, au présent ; des phrases courtes ;', '- trois indices, du plus discret au plus clair ;',
     '- pour chaque photo : ce qu’elle doit montrer, assez précis pour la fabriquer avec une IA : le lieu, le moment, la lumière, ce qui doit se voir au milieu de l’image (une photo couchée, 16:9) ; si l’énigme se lit sur la photo (un code, un objet, un détail), dis exactement ce qui doit s’y voir.');
-  if(!plan) L.push('- une réponse courte (un mot, un nombre ou un code), avec les autres façons de l’écrire qu’il faut accepter (avec ou sans accent, en chiffres ou en lettres…) ;',
+  const M = X.modele;
+  if(M === 'cartes') L.push('- de 5 à 8 cartes (des suspects, des objets, des témoignages…) ; ce qui est écrit permet d’écarter toutes les cartes sauf une, sans hasard ;',   // V47
+    '- une mauvaise réponse : un message court, puis deux autres versions pour les erreurs suivantes.');
+  else if(M === 'ordre' && X.ordre.sorte === 'puzzle') L.push('- un puzzle : le joueur reconstitue une photo découpée en morceaux ; décris précisément cette photo.');
+  else if(M === 'ordre') L.push('- de 4 à 6 cases, données DANS LE BON ORDRE (le jeu les mélange) ; l’ordre se trouve en réfléchissant (des heures, des détails, des causes et leurs conséquences), pas au hasard ;',
+    '- pour des images : le même lieu et le même cadrage d’une image à l’autre ; pour des témoignages, les voix possibles : homme-age, homme, jeune-homme, femme-agee, femme, jeune-femme, enfant ;',
+    '- une mauvaise réponse : un message court, puis deux autres versions pour les erreurs suivantes.');
+  else if(!plan) L.push('- une réponse courte (un mot, un nombre ou un code), avec les autres façons de l’écrire qu’il faut accepter (avec ou sans accent, en chiffres ou en lettres…) ;'
+      + (X.reponse.clavier === 'chiffres' ? ' le joueur la compose sur un pavé de chiffres : un code en chiffres seulement ;' : X.reponse.clavier === 'lettres' ? ' le joueur la devine lettre par lettre (le pendu) : un seul mot ;' : ''),
     '- une mauvaise réponse : un message court, puis deux autres versions pour les erreurs suivantes.');
   else {
     const C = Object.keys(E.PIECES), portes = [];
@@ -1670,7 +1763,7 @@ function demandeGPT(p){
       '- pour chaque personnage, ce que doivent montrer sa photo (un portrait) et sa figurine (un pion du jeu).');
   }
   const rp = resumePour(X); if(rp) L.push('- elle se fait aussi à plusieurs, chacun sa partie (' + rp + ') : écris chaque partie pour celui qui l’aura, et fais que chacun ait besoin des autres pour trouver.');   // V46
-  L.push('', 'Réponds seulement avec ce bloc, rempli (garde les noms entre guillemets avant les deux-points, remplace les textes après) :', '', JSON.stringify(plan ? MODELE_PLAN : MODELE_SIMPLE, null, 2));
+  L.push('', 'Réponds seulement avec ce bloc, rempli (garde les noms entre guillemets avant les deux-points, remplace les textes après) :', '', JSON.stringify(plan ? MODELE_PLAN : M === 'cartes' ? MODELE_CARTES : M === 'ordre' ? (X.ordre.sorte === 'puzzle' ? MODELE_PUZZLE : MODELE_ORDRE) : MODELE_SIMPLE, null, 2));
   return L.join('\n');
 }
 function lireGPT(t){   // la réponse de ChatGPT : le bloc { … }, même entouré de texte ou de ```json
@@ -1683,7 +1776,27 @@ function lireGPT(t){   // la réponse de ChatGPT : le bloc { … }, même entour
 const minutesDe = v => { const m = String(v || '').match(/(\d{1,2})\s*[h:]\s*(\d{0,2})/i); return m ? +m[1]*60 + (+m[2] || 0) : -1; };
 function codePiece(v){ const E = QE(), t = String(v || '').trim(); if(E.PIECES[t]) return t; const n = normNom(t); return Object.keys(E.PIECES).find(c => normNom(E.PIECES[c].nom) === n || normNom(E.PIECES[c].court) === n) || ''; }
 const normNom = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-function problemesQ(X){ return X.modele === 'plan' ? verifierPlan(X) : (X.reponse.acceptes.some(s => s.trim()) ? [] : ['Il manque la bonne réponse.']); }
+function problemesQ(X){
+  if(X.modele === 'plan') return verifierPlan(X);
+  if(X.modele === 'cartes') return X.reponse.bonne ? [] : ['La bonne carte n’est pas choisie.'];   // V47
+  if(X.modele === 'ordre') return X.ordre.sorte === 'puzzle' || X.ordre.liste.filter(e => e.texte.trim() || e.photo || e.photoIdee.trim()).length >= 2 ? [] : ['Il faut au moins deux cases à remettre dans l’ordre.'];
+  const a = X.reponse.acceptes.find(s => s.trim()); if(!a) return ['Il manque la bonne réponse.'];
+  if(X.reponse.clavier === 'chiffres' && !/^\d+$/.test(a.replace(/\s/g, ''))) return ['Sur le pavé de chiffres, la bonne réponse doit être un nombre.'];
+  return [];
+}
+const MODELE_CARTES = {titre: 'le titre de l’énigme, court', etiquettes: ['2 ou 3 mots-clés', 'ex. Qui est-ce ?'], texte: 'ce que sait le joueur : les indices qui permettent d’écarter les cartes, une à une (3 à 6 phrases)',
+  photoIdee: 'ce que la photo doit montrer', titreCartes: 'le titre au-dessus des cartes (ex. Les suspects)',
+  cartes: [{nom: 'son nom', texte: 'une petite phrase sous la carte (ce qui sert à l’écarter, ou non)', photoIdee: 'ce que doit montrer sa photo'}],
+  bonne: 'le nom de la bonne carte (une des cartes)', question: 'ex. Qui est-ce ?', gagneTitre: 'le titre quand c’est trouvé', gagneTexte: 'une ou deux phrases qui expliquent la solution',
+  faux: 'le message d’une mauvaise réponse', fauxAutres: ['le message de la 2e erreur', 'celui de la 3e'], indices: ['un 1er indice, discret', 'un 2e, plus net', 'un 3e, presque la solution']};   // V47
+const MODELE_ORDRE = {titre: 'le titre de l’énigme, court', etiquettes: ['2 ou 3 mots-clés', 'ex. Chronologie'], texte: 'ce qui s’est passé, et ce que le joueur doit remettre dans l’ordre (3 à 5 phrases)',
+  photoIdee: 'ce que la photo doit montrer', sorte: 'images (une histoire en images) ou textes (des témoignages)',
+  cases: [{texte: 'la légende de l’image, ou le témoignage (à la première personne)', qui: 'qui parle (pour des témoignages)', voix: 'femme', photoIdee: 'ce que doit montrer l’image (pour des images)'}],
+  gagneTitre: 'le titre quand c’est trouvé', gagneTexte: 'ce que l’ordre retrouvé fait comprendre', faux: 'le message quand l’ordre n’est pas encore le bon',
+  fauxAutres: ['le message de la 2e erreur', 'celui de la 3e'], indices: ['un 1er indice, discret', 'un 2e, plus net', 'un 3e, presque la solution']};
+const MODELE_PUZZLE = {titre: 'le titre de l’énigme, court', etiquettes: ['Puzzle', 'ex. Observation'], texte: 'l’histoire : pourquoi la photo est en morceaux, et ce qu’on découvre quand elle est entière (2 à 4 phrases)',
+  photoIdee: 'ce que doit montrer la photo du puzzle : très détaillée, des couleurs variées partout', gagneTitre: 'le titre quand c’est trouvé', gagneTexte: 'ce qu’on découvre',
+  indices: ['un 1er indice, discret', 'un 2e, plus net', 'un 3e, presque la solution']};
 function remplirGPT(p, o){
   const E = QE(), X = E.normaliser(p.enigme), S = v => typeof v === 'string' ? v.trim() : (typeof v === 'number' ? String(v) : '');
   const L = v => (Array.isArray(v) ? v : (S(v) ? [v] : [])).map(S).filter(Boolean);
@@ -1695,8 +1808,20 @@ function remplirGPT(p, o){
   if(L(o.indices).length) X.indices = L(o.indices).slice(0, 6);
   ['question', 'gagneTitre', 'gagneTexte', 'faux'].forEach(k => { if(S(r[k])) X.reponse[k] = S(r[k]); });
   const fa = L(r.fauxAutres); if(fa.length) X.reponse.fauxAutres = fa.slice(0, 4).map(t => ({texte: t, fond: ''}));
-  if(X.modele !== 'plan'){
+  if(X.modele === 'simple'){
     const ac = L(r.reponses || r.acceptes || (typeof o.reponse === 'string' ? o.reponse : r.reponse)); if(ac.length) X.reponse.acceptes = ac;
+  } else if(X.modele === 'cartes'){   // V47
+    if(S(o.titreCartes)) X.cartes.titre = S(o.titreCartes);
+    const CA = (Array.isArray(o.cartes) ? o.cartes : []).filter(z => z && typeof z === 'object' && S(z.nom)).slice(0, E.MAXI_C);
+    if(CA.length >= 2){ const vieux = X.cartes.liste;   // une carte qui garde son nom garde sa photo
+      const pris = new Set(CA.map(z => (vieux.find(w => normNom(w.nom) === normNom(z.nom)) || {}).id).filter(Boolean)), neuf = () => { let id; do id = nouvelId('c'); while(pris.has(id)); pris.add(id); return id; };
+      X.cartes.liste = CA.map((z, i) => { const v = vieux.find(w => normNom(w.nom) === normNom(z.nom)) || {}; return {id: v.id || neuf(), nom: S(z.nom), texte: S(z.texte), photo: v.photo || '', photoIdee: S(z.photoIdee) || v.photoIdee || ''}; }); }
+    const bo = X.cartes.liste.find(z => normNom(z.nom) === normNom(r.bonne || o.bonne || o.coupable)); if(bo) X.reponse.bonne = bo.id;
+  } else if(X.modele === 'ordre'){
+    if(X.ordre.sorte === 'puzzle'){ if(S(o.photoIdee)) X.ordre.photoIdee = S(o.photoIdee); }
+    else { const so = S(o.sorte).split(/[\s(]/)[0]; if(so === 'images' || so === 'textes') X.ordre.sorte = so;
+      const CS = (Array.isArray(o.cases) ? o.cases : []).filter(z => z && typeof z === 'object' && (S(z.texte) || S(z.photoIdee))).slice(0, E.MAXI_O);
+      if(CS.length >= 2) X.ordre.liste = CS.map((z, i) => ({id: 'o' + (i + 1), texte: S(z.texte), qui: S(z.qui), voix: E.VOIX.some(v => v.id === S(z.voix)) ? S(z.voix) : '', photo: '', photoIdee: S(z.photoIdee)})); }
   } else {
     if(S(o.regles)) X.regles.texte = S(o.regles); else if(o.regles && typeof o.regles === 'object'){ if(S(o.regles.titre)) X.regles.titre = S(o.regles.titre); if(S(o.regles.texte)) X.regles.texte = S(o.regles.texte); }
     const hs = L(o.heures).slice(0, E.MAXI_H); if(hs.length >= 2) X.heures = hs;
@@ -1739,11 +1864,18 @@ function aFaireQ(X){   // les photos et figurines qui manquent à l'énigme, ave
     X.personnages.forEach(pe => { if(!pe.photo) L.push({quoi: 'La photo de ' + pe.nom, idee: pe.photoIdee || '', bloc: 'temoignages', k: 'portrait'});
       if(!pe.pion) L.push({quoi: 'La figurine de ' + pe.nom, idee: pe.pionIdee || '', bloc: 'temoignages', k: 'pion'}); });
   }
+  if(X.modele === 'cartes') X.cartes.liste.forEach(c => { if(!c.photo) L.push({quoi: 'La carte « ' + c.nom + ' »', idee: c.photoIdee || '', bloc: 'cartes', k: 'carte'}); });   // V47
+  if(X.modele === 'ordre'){ const R = X.ordre;
+    if(R.sorte === 'puzzle'){ if(!R.photo) L.push({quoi: 'La photo du puzzle', idee: R.photoIdee || '', bloc: 'ordre', k: 'puzzle'}); }
+    else if(R.sorte === 'images') R.liste.forEach((e, i) => { if(!e.photo) L.push({quoi: 'L’image ' + (i + 1) + (e.texte ? ' : ' + e.texte : ''), idee: e.photoIdee || '', bloc: 'ordre', k: 'case', i}); }); }
   return L;
 }
 function demandeImage(X, it){
   const ctx = 'C’est pour « ' + X.titre + ' », une énigme d’un jeu d’enquête. ';
   if(it.k === 'pion') return 'Crée l’image d’une figurine de jeu de société (un pion), en pied, vue un peu de dessus, posée sur un socle rond, sur un fond uni et clair, sans aucun texte. Format paysage 16:9, la figurine bien au milieu, avec de l’espace autour. ' + ctx + 'La figurine : ' + it.idee;
+  if(it.k === 'carte') return 'Crée une photo réaliste pour une carte de jeu (comme au « Qui est-ce ? »), au format paysage 16:9, sans aucun texte écrit dans l’image, le sujet bien au milieu (l’image sera recadrée en carré). ' + ctx + 'La carte : ' + it.idee;   // V47
+  if(it.k === 'puzzle') return 'Crée une photo réaliste pour un puzzle, au format paysage 16:9, sans aucun texte écrit dans l’image : très détaillée, avec des couleurs et des formes variées dans toute l’image (pour qu’on reconnaisse chaque morceau). ' + ctx + 'Ce qu’elle doit montrer : ' + it.idee;
+  if(it.k === 'case') return 'Crée une image réaliste, au format paysage 16:9, sans aucun texte écrit dans l’image : c’est l’image n° ' + (it.i + 1) + ' d’une histoire en ' + X.ordre.liste.length + ' images (le même lieu, le même cadrage, la même lumière, les mêmes personnages d’une image à l’autre). ' + ctx + 'Ce qu’elle doit montrer : ' + it.idee;
   if(it.k === 'portrait') return 'Crée une photo réaliste : un portrait en buste, de face, regard vers l’objectif, sans aucun texte. Format paysage 16:9, le visage bien au milieu (l’image sera recadrée). ' + ctx + 'La personne : ' + it.idee;
   return 'Crée une photo réaliste, au format paysage 16:9, sans aucun texte écrit dans l’image. L’essentiel doit être au milieu (l’image sera recadrée sur un téléphone). ' + ctx + 'Ce qu’elle doit montrer : ' + it.idee;
 }
@@ -1778,7 +1910,7 @@ function brancherGPT(p){
   seg($('gPour'), POUR_GPT, () => g.pour, v => { g.pour = v; maj(); });
   const E = QE(), opts = P.enigmes.map((q, i) => [q.id, (i + 1) + '. ' + (q.nom || 'Sans nom')]);
   liste($('gSorte'), [['', 'Au choix de ChatGPT']].concat(opts), g.sorte || '', v => { g.sorte = v; const q = trouver(P.enigmes, v);
-    if(q && E.typeDe(q) !== p.enigme.modele){ finSolution(); const t = p.enigme.titre; p.enigme = E.modele(E.typeDe(q), q); p.enigme.titre = t;   // une sorte avec son plan, ou sans : l'énigme change de modèle
+    if(q && typeQ(q) !== p.enigme.modele){ finSolution(); const t = p.enigme.titre; p.enigme = modeleQ(q); p.enigme.titre = t;   // V47 : la proposition du stock   // une sorte avec son plan, ou sans : l'énigme change de modèle
       if(p.enigme.plan && p.enigme.plan.fond !== 'dessin' && !trouver(P.images, p.enigme.plan.fond)) p.enigme.plan.fond = 'dessin'; assurerBlocs(p); changer(true); rendreQ(p); return; }
     if(q) p.enigme.source = q.id; changer(); maj(); });
   const c = $('gColle'); c.value = g.colle || ''; c.oninput = () => { g.colle = c.value; };
@@ -1814,6 +1946,11 @@ const AIDE_BLOC = {
   indices: 'Des coups de pouce, du plus léger au plus fort : le joueur les demande un par un s’il est bloqué, avec la touche (« Un indice ? », ou ce que tu veux : « Un petit coup de pouce ? »).'
 };
 const AIDE_REPONSE_SIMPLE = 'La question, les réponses acceptées (toutes les façons de l’écrire), et les phrases qui s’affichent quand le joueur gagne ou se trompe.';
+AIDE_BLOC.cartes = 'Les cartes que le joueur écarte une à une, comme au « Qui est-ce ? » : des suspects, des chaussures, des témoignages… Chacune a un nom, une petite phrase et une photo.';   // V47
+AIDE_BLOC.ordre = 'Ce que le joueur remet dans l’ordre : des images qui racontent une histoire, des témoignages, ou les morceaux d’une photo (un puzzle). Écris les cases ici DANS LE BON ORDRE : le jeu les mélange.';
+const AIDE_REPONSE_CARTES = 'La question, la bonne carte, et les phrases qui s’affichent quand le joueur gagne ou se trompe.';
+const AIDE_CHIFFRES = 'Un pavé de chiffres, comme un digicode : la première bonne réponse donne le nombre de cases (4 chiffres : 4 cases). Le code complet s’essaie tout seul.';
+const AIDE_LETTRES = 'Le pendu : le joueur touche les lettres une à une ; la première bonne réponse est le mot à deviner (les accents ne comptent pas). Trop d’erreurs : le mot repart à zéro.';
 function dossierQ(p, X, b){
   const E = QE(), i = X.blocs.indexOf(b), eb = elBloc(p, b.id);
   if(b.id === 'pions' && eb){   // V39 (Luc : « les mettre aussi verticalement, comme une cartouche sur le côté que je peux déplacer à ma guise »)
@@ -1839,7 +1976,7 @@ function dossierQ(p, X, b){
   let h = eb ? '' : `<div class="q-haut"><div class="seg">${qPuce('montre', !b.cache, 'Montré')}${qPuce('cache', b.cache, 'Caché')}</div>`
     + (eb ? '' : (format === 'pc' ? `<div class="seg" aria-label="Sur l'ordinateur">${qPuce('pc:large', b.pc === 'large', 'Toute la largeur')}${qPuce('pc:gauche', b.pc === 'gauche', 'À gauche')}${qPuce('pc:droite', b.pc === 'droite', 'À droite')}</div>` : '')
       + `<span class="q-fl"><button type="button" data-a="haut" aria-label="Plus haut"${i <= 0 ? ' disabled' : ''}>↑</button><button type="button" data-a="bas" aria-label="Plus bas"${i >= X.blocs.length - 1 ? ' disabled' : ''}>↓</button></span>`) + '</div>';
-  const plan = X.modele === 'plan', aide = b.id === 'reponse' && !plan ? AIDE_REPONSE_SIMPLE : AIDE_BLOC[b.id];
+  const plan = X.modele === 'plan', aide = b.id === 'reponse' && X.modele === 'cartes' ? AIDE_REPONSE_CARTES : b.id === 'reponse' && !plan ? AIDE_REPONSE_SIMPLE : AIDE_BLOC[b.id];
   if(aide) h += `<p class="q-aide q-aide-bloc">${esc(aide)}</p>`;
   if(b.id === 'titre') h += qChamp('Le titre', 'titre', X.titre) + `<div class="champ"><span class="lib">Les étiquettes</span><p class="q-aide">Les petites pastilles sous le titre, pour dire au joueur quelle sorte d'énigme c'est (par exemple « Déduction »). Tu peux les retirer toutes.</p>${qListe(X.etiquettes, 'etiquettes', 'etiq')}<button type="button" class="petit" data-a="etiq+">＋ Une étiquette</button></div>`;
   else if(b.id === 'photo') h += qApercu(X.photo, 'photo', 'Pas de photo') + `<div class="rangee"><button type="button" class="petit" data-a="photo">${X.photo ? 'Changer la photo' : 'Choisir une photo'}</button>${X.photo ? '<button type="button" class="petit" data-a="sansphoto">Sans photo</button>' : ''}</div>` + qGalerie('photo', X.photo);
@@ -1872,6 +2009,51 @@ function dossierQ(p, X, b){
   }
   else if(b.id === 'carnet'){ h += qChamp('Le titre', 'carnet.titre', X.carnet.titre);
     apres.push(['Les touches', qChamp('Pour vérifier', 'carnet.verifier', X.carnet.verifier) + qChamp('Pour tout effacer', 'carnet.effacer', X.carnet.effacer), 'touche']); }
+  else if(b.id === 'cartes'){   // V47 : les cartes, comme les personnages : leur nom, leur phrase, leur photo
+    const C = X.cartes, n = C.liste.length;
+    h += qChamp('Le titre', 'cartes.titre', C.titre) + qChamp('Sous le titre (pour aider le joueur)', 'cartes.aide', C.aide) + `<span class="lib">Les cartes (${n})</span>`;
+    C.liste.forEach((c, k) => {
+      h += `<div class="q-perso q-carte" data-carte="${esc(c.id)}">${qChamp('Son nom', 'cartes.liste.' + k + '.nom', c.nom)}${qChamp('Ce qui est écrit dessous', 'cartes.liste.' + k + '.texte', c.texte, true)}`
+        + `<span class="lib">Sa photo</span>${qApercu(c.photo, 'cphoto:' + k, 'Pas de photo : son initiale')}<div class="rangee"><button type="button" class="petit" data-a="cphoto:${k}">${c.photo ? 'Changer' : 'Sa photo'}</button>${c.photo ? `<button type="button" class="petit" data-a="csans:${k}">Sans photo</button>` : ''}</div>`
+        + qGalerie('carte:' + c.id, c.photo) + (c.photo ? '' : qChamp('Ce que sa photo doit montrer', 'cartes.liste.' + k + '.photoIdee', c.photoIdee, true))
+        + `<div class="rangee"><button type="button" class="petit" data-a="carte^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-a="cartev:${k}"${k < n - 1 ? '' : ' disabled'}>↓</button>${n > 2 ? `<button type="button" class="petit danger" data-a="carte-:${k}">Retirer cette carte</button>` : ''}</div></div>`;
+    });
+    if(n < E.MAXI_C) h += '<button type="button" class="petit" data-a="carte+">＋ Une carte</button>';
+    apres.push(['Les noms', '<p class="q-aide">Le nom écrit sur chaque carte.</p>', 'nom']);   // chaque partie visible a son allure
+  }
+  else if(b.id === 'ordre'){   // V47 : des images, des témoignages, ou un puzzle
+    const R = X.ordre, pz = R.sorte === 'puzzle', n = R.liste.length;
+    h += `<div class="champ"><span class="lib">Ce qu’on remet dans l’ordre</span><div class="seg">${Object.entries(E.SORTES_O).map(([k, t]) => qPuce('osorte:' + k, R.sorte === k, esc(t))).join('')}</div></div>`
+      + qChamp('Le titre', 'ordre.titre', R.titre) + qChamp('Sous le titre (pour aider le joueur)', 'ordre.aide', R.aide);
+    if(pz) h += `<span class="lib">La photo du puzzle</span>${qApercu(R.photo, 'opuzzle', 'Pas encore de photo : des morceaux numérotés')}<div class="rangee"><button type="button" class="petit" data-a="opuzzle">${R.photo ? 'Changer la photo' : 'Choisir la photo'}</button>${R.photo ? '<button type="button" class="petit" data-a="opsans">Sans photo</button>' : ''}</div>`
+      + qGalerie('opuzzle', R.photo) + (R.photo ? '' : qMontrer('Ce qu’elle doit montrer', 'ordre.photoIdee', R.photoIdee))
+      + `<div class="champ"><span class="lib">Les morceaux</span><div class="seg">${[2, 3, 4].map(g => qPuce('ogrille:' + g, R.grille === g, g + ' × ' + g)).join('')}</div></div>`;
+    else {
+      h += `<span class="lib">${R.sorte === 'textes' ? 'Les témoignages' : 'Les images'}, dans le bon ordre (${n})</span>`;
+      R.liste.forEach((e, k) => {
+        h += `<div class="q-perso q-case"><p class="q-case-n">${k + 1}</p>` + (R.sorte === 'textes'
+          ? qChamp('Qui parle', 'ordre.liste.' + k + '.qui', e.qui) + qChamp('Ce qu’il dit', 'ordre.liste.' + k + '.texte', e.texte, true)
+            + `<div class="champ"><span class="lib">Sa voix 🎙</span><div class="seg seg-voix">${VOIX_JEU().map(v => qPuce('ovoix:' + k + ':' + v.id, (e.voix || 'femme') === v.id, esc(v.nom))).join('')}</div><div class="rangee"><button type="button" class="petit" data-a="oecoute:${k}">▶ Écouter</button></div></div>`
+          : qChamp('Sa légende (sous l’image)', 'ordre.liste.' + k + '.texte', e.texte) + `<span class="lib">Son image</span>${qApercu(e.photo, 'ophoto:' + k, 'Pas encore d’image')}<div class="rangee"><button type="button" class="petit" data-a="ophoto:${k}">${e.photo ? 'Changer' : 'Son image'}</button>${e.photo ? `<button type="button" class="petit" data-a="osans:${k}">Sans image</button>` : ''}</div>`
+            + qGalerie('oel:' + e.id, e.photo) + (e.photo ? '' : qChamp('Ce qu’elle doit montrer', 'ordre.liste.' + k + '.photoIdee', e.photoIdee, true)))
+          + `<div class="rangee"><button type="button" class="petit" data-a="o^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-a="ov:${k}"${k < n - 1 ? '' : ' disabled'}>↓</button>${n > 2 ? `<button type="button" class="petit danger" data-a="o-:${k}">Retirer</button>` : ''}</div></div>`;
+      });
+      if(n < E.MAXI_O) h += `<button type="button" class="petit" data-a="o+">＋ ${R.sorte === 'textes' ? 'Un témoignage' : 'Une image'}</button>`;
+      if(R.sorte === 'images' && R.liste.some(e => !e.photo)) h += '<div class="rangee"><button type="button" class="petit" data-a="ostory">Copier le storyboard pour ChatGPT</button></div>';
+      if(R.sorte === 'textes') apres.push(['Les noms', '<p class="q-aide">Le nom de celui qui parle, au-dessus de chaque témoignage.</p>', 'nom']);
+      apres.push(['La touche', qChamp('Son texte', 'ordre.verifier', R.verifier) + qChamp('Quand ce n’est pas encore ça ({n} : combien sont à leur place ; {t} : combien en tout)', 'ordre.bien', R.bien), 'touche']);
+    }
+    apres.push(['Quand c\'est trouvé', qBon(X)]);
+    if(!pz) apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
+  }
+  else if(b.id === 'reponse' && X.modele === 'cartes'){   // V47
+    h += qChamp('La question', 'reponse.question', X.reponse.question)
+      + `<div class="champ"><span class="lib">La bonne carte</span><div class="q-chips">${X.cartes.liste.map(c => qPuce('bonne:' + c.id, X.reponse.bonne === c.id, esc(c.nom))).join('')}</div></div>`
+      + (X.reponse.bonne ? '' : '<p class="q-etat">Choisis la bonne carte : sinon, personne ne peut trouver.</p>');
+    apres.push(['La touche', qChamp('Son texte', 'reponse.bouton', X.reponse.bouton), 'touche']);
+    apres.push(['Quand c\'est trouvé', qBon(X)]);
+    apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
+  }
   else if(b.id === 'reponse' && plan){
     const pret = X.reponse.qui && X.reponse.quand >= 0;
     h += qChamp('La question', 'reponse.question', X.reponse.question) + qChamp('Sous la question', 'reponse.aide', X.reponse.aide);
@@ -1886,9 +2068,15 @@ function dossierQ(p, X, b){
       + qChamp('Sinon', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
   }
   else if(b.id === 'reponse'){
-    h += qChamp('La question', 'reponse.question', X.reponse.question);
-    apres.push(['La touche', qChamp('Son texte', 'reponse.bouton', X.reponse.bouton), 'touche']);
-    apres.push(['Les bonnes réponses', `<div class="champ"><span class="lib">Sans compter les accents ni les majuscules</span>${qListe(X.reponse.acceptes, 'reponse.acceptes', 'acc')}<button type="button" class="petit" data-a="acc+">＋ Une bonne réponse</button></div>`
+    const cl = X.reponse.clavier;   // V47 : en l'écrivant, sur un pavé de chiffres, lettre par lettre
+    h += qChamp('La question', 'reponse.question', X.reponse.question)
+      + `<div class="champ"><span class="lib">Comment le joueur répond</span><div class="seg q-clavier">${Object.entries(E.CLAVIERS).map(([k, t]) => qPuce('clavier:' + k, cl === k, esc(t))).join('')}</div></div>`
+      + (cl === 'chiffres' ? `<p class="q-aide">${esc(AIDE_CHIFFRES)}</p>` : cl === 'lettres' ? `<p class="q-aide">${esc(AIDE_LETTRES)}</p>`
+        + `<div class="champ"><span class="lib">Les erreurs permises</span><div class="seg">${[5, 6, 7, 8, 10].map(v => qPuce('essais:' + v, X.reponse.essais === v, String(v))).join('')}</div></div>`
+        + qChamp('Sous le mot ({n} : les erreurs qui restent)', 'reponse.reste', X.reponse.reste) : '');
+    if(cl !== 'texte') apres.push([cl === 'chiffres' ? 'Les chiffres' : 'Les lettres', `<p class="q-aide">${cl === 'chiffres' ? 'Les chiffres du pavé, et ceux qui s’écrivent dans les cases.' : 'Les lettres du mot, et celles que le joueur touche.'}</p>`, 'chiffres']);   // V47
+    if(cl !== 'lettres') apres.push(['La touche', qChamp('Son texte', 'reponse.bouton', X.reponse.bouton), 'touche']);
+    apres.push([cl === 'chiffres' ? 'Le code' : cl === 'lettres' ? 'Le mot à deviner' : 'Les bonnes réponses', `<div class="champ"><span class="lib">${cl === 'chiffres' ? 'En chiffres (la première donne le nombre de cases)' : cl === 'lettres' ? 'La première est le mot à deviner' : 'Sans compter les accents ni les majuscules'}</span>${qListe(X.reponse.acceptes, 'reponse.acceptes', 'acc')}<button type="button" class="petit" data-a="acc+">＋ Une bonne réponse</button></div>`
       + `<p class="q-etat" id="qSansRep"${X.reponse.acceptes.some(s => s.trim()) ? ' hidden' : ''}>Aucune bonne réponse : personne ne peut trouver.</p>`]);
     apres.push(['Quand c\'est trouvé', qBon(X)]);   // V42
     apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
@@ -1940,7 +2128,7 @@ const qCouleurs = (lib, a, v, L) => `<div class="champ"><span class="lib">${lib}
 const PARTIES = {chiffres: {taille: 34}, touche: {taille: 16}, nom: {taille: 22}};   // V41 : le nom d'un personnage   // V40 : les parties d'un bloc qui ont leur allure à elles (la taille d'origine de leurs lettres)
 const TAILLE_TOUCHE = {petite: 13, moyenne: 16, grande: 19};   // V40 : la taille des lettres d'une petite, moyenne, grande touche
 const forme0 = eb => eb.bloc === 'joueurs' || /^f-/.test(eb.bloc || '') ? 'petite' : 'moyenne';   // V40 : la taille d'une touche que Luc n'a pas choisie (les téléphones : petites, Luc : « des petites touches plus discrètes »)
-const taille0 = (eb, c) => c === 'touche' ? TAILLE_TOUCHE[((eb.parties || {}).touche || {}).forme || forme0(eb)] : c === 'nom' && eb.bloc === 'u-nom' ? 32 : PARTIES[c].taille;
+const taille0 = (eb, c) => c === 'touche' ? TAILLE_TOUCHE[((eb.parties || {}).touche || {}).forme || forme0(eb)] : c === 'nom' && eb.bloc === 'u-nom' ? 32 : c === 'nom' && eb.bloc === 'cartes' ? 15 : c === 'nom' && eb.bloc === 'ordre' ? 13 : c === 'chiffres' && eb.bloc === 'reponse' ? 22 : PARTIES[c].taille;   // V47
 const AVEC_CADRE = ['nombre', 'joueurs', 'regles', 'reponse', 'temoignages', 'u-nom', 'u-resume', 'u-histoire'];
 const avecCadre = b => AVEC_CADRE.includes(b) || /^f-/.test(b || '');   // V41 : les cartes des personnages aussi   // V40 : les blocs qui ont un cadre (une carte)
 const FONDS_CADRE = [['#0b1513', 'Nuit'], ['#10201c', 'Vert sombre'], ['#16213a', 'Bleu nuit'], ['#2b1d2e', 'Prune'], ['#33261a', 'Brun'], ['#000000', 'Noir'], ['#e9e1d3', 'Ivoire'], ['#ffffff', 'Blanc']];
@@ -2033,12 +2221,16 @@ function rendreQ(p){
       + (b.id === qOuvert ? `<div class="dossier q-dos">${dossierQ(p, X, b)}</div>` : '') + '</div>').join('')}</div>`
     + `<div class="rangee">${blocsLibres(p) ? '<button type="button" class="petit" id="qDispo">⤢ Remettre la disposition proposée</button>' : ''}<button type="button" class="petit" id="qDepart">↩ Repartir de la proposition de départ</button></div>`;
   $('panneau').scrollTop = haut;
-  confirmer($('qDepart'), () => { finSolution(); const y = p.enigme; p.enigme = E.modele(E.typeDe(q || {modele: y.modele}), q || null); if(!q) p.enigme.source = y.source;
+  confirmer($('qDepart'), () => { finSolution(); const y = p.enigme; p.enigme = q ? modeleQ(q) : E.modele(y.modele, null); if(!q) p.enigme.source = y.source;   // V47
     if(p.enigme.plan && p.enigme.plan.fond !== 'dessin' && !trouver(P.images, p.enigme.plan.fond)) p.enigme.plan.fond = 'dessin'; assurerBlocs(p); changer(true); rendreQ(p); });
   if($('qDispo')) confirmer($('qDispo'), () => { finSolution(); remettreDisposition(p); changer(true); rendreQ(p); });
   const eb = qOuvert ? elBloc(p, qOuvert) : null;   // V37 : la taille, la largeur, la hauteur du bloc ouvert (son élément, sur ce format)
   if(eb) brancherPres(p, eb, 'q');
   if(qOutil === 'gpt') brancherGPT(p);   // V44
+}
+function armerQ(b, t){   // V47 : retirer en deux touches (« Sûr ? Toucher encore ») ; rend true à la première
+  if(b.dataset.arme) return false;
+  b.dataset.arme = '1'; b.textContent = 'Sûr ? Toucher encore'; setTimeout(() => { if(b.isConnected){ delete b.dataset.arme; b.textContent = t; } }, 4000); return true;
 }
 function brancherQ(){
   const box = $('pgEnigme');
@@ -2062,7 +2254,10 @@ function brancherQ(){
       if(pour === 'photo') X.photo = id; else if(pour === 'plan') X.plan.fond = id;
       else if(pour.startsWith('pion:')){ const pe = X.personnages.find(x => 'pion:' + x.id === pour); if(pe) pe.pion = id; }   // V36 : sa figurine
       else if(pour.startsWith('msg:')){ const Mx = (X.messages || {})[pour.slice(4)]; if(Mx){ Mx.image = id; Mx.fond = ''; qPhoto = ''; qRefaire(p); voirMsg(pour.slice(4)); } return; }   // V42
-      else { const pe = X.personnages.find(x => 'perso:' + x.id === pour); if(pe) pe.photo = id; }
+      else if(pour.startsWith('carte:')){ const c = X.cartes && X.cartes.liste.find(z => 'carte:' + z.id === pour); if(c) c.photo = id; }   // V47
+      else if(pour === 'opuzzle'){ if(X.ordre) X.ordre.photo = id; }
+      else if(pour.startsWith('oel:')){ const z = X.ordre && X.ordre.liste.find(w => 'oel:' + w.id === pour); if(z) z.photo = id; }
+      else { const pe = (X.personnages || []).find(x => 'perso:' + x.id === pour); if(pe) pe.photo = id; }
       qPhoto = ''; qRefaire(p); return; }
     const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
     const a = b.dataset.a, [act, x, y] = a.split(':'), bl = X.blocs.find(z => z.id === qOuvert), k = +x;
@@ -2120,11 +2315,31 @@ function brancherQ(){
     else if(act === 'fv+') X.reponse.fauxAutres.push({texte: '', fond: ''});   // V42 : une autre version d'une mauvaise réponse
     else if(act === 'fv-') X.reponse.fauxAutres.splice(k, 1);
     else if(act === 'fvfond'){ const v = X.reponse.fauxAutres[k]; if(v) v.fond = v.fond === y ? '' : y; qRefaire(p); voirMsg('faux', k + 1); return; }
+    else if(act === 'carte+') X.cartes.liste.push({id: nouvelId('c'), nom: 'Carte ' + (X.cartes.liste.length + 1), texte: '', photo: '', photoIdee: ''});   // V47 : les cartes
+    else if(act === 'carte-'){ if(armerQ(b, 'Retirer cette carte')) return; const [z] = X.cartes.liste.splice(k, 1); if(z && X.reponse.bonne === z.id) X.reponse.bonne = ''; }
+    else if(act === 'carte^' || act === 'cartev'){ const j = k + (act === 'carte^' ? -1 : 1), [z] = X.cartes.liste.splice(k, 1); X.cartes.liste.splice(j, 0, z); }
+    else if(act === 'cphoto'){ const id = 'carte:' + X.cartes.liste[k].id; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
+    else if(act === 'csans') X.cartes.liste[k].photo = '';
+    else if(act === 'bonne') X.reponse.bonne = x;
+    else if(act === 'osorte'){ if(E.SORTES_O[x]) X.ordre.sorte = x; }   // V47 : l'ordre
+    else if(act === 'ogrille') X.ordre.grille = k;
+    else if(act === 'opuzzle'){ qPhoto = qPhoto === 'opuzzle' ? '' : 'opuzzle'; rendreQ(p); return; }
+    else if(act === 'opsans') X.ordre.photo = '';
+    else if(act === 'o+') X.ordre.liste.push({id: nouvelId('o'), texte: X.ordre.sorte === 'textes' ? '' : 'Image ' + (X.ordre.liste.length + 1), qui: '', voix: '', photo: '', photoIdee: ''});
+    else if(act === 'o-'){ if(armerQ(b, 'Retirer')) return; X.ordre.liste.splice(k, 1); }
+    else if(act === 'o^' || act === 'ov'){ const j = k + (act === 'o^' ? -1 : 1), [z] = X.ordre.liste.splice(k, 1); X.ordre.liste.splice(j, 0, z); }
+    else if(act === 'ophoto'){ const id = 'oel:' + X.ordre.liste[k].id; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
+    else if(act === 'osans') X.ordre.liste[k].photo = '';
+    else if(act === 'ovoix'){ Enigmes.taire(); X.ordre.liste[k].voix = y; }
+    else if(act === 'oecoute'){ const z = X.ordre.liste[k]; if(z) ecouter(b, z.texte, z.voix || 'femme'); return; }
+    else if(act === 'ostory'){ copier(demandeStoryboard(X), 'Le storyboard est copié : colle-le dans ChatGPT'); return; }
+    else if(act === 'clavier'){ if(E.CLAVIERS[x]) X.reponse.clavier = x; }   // V47 : le pavé de chiffres, le pendu
+    else if(act === 'essais') X.reponse.essais = k;
     else if(act === 'indice+') X.indices.push('');
     else if(act === 'indice-') X.indices.splice(k, 1);
     else return;
     qRefaire(p);
-    if(/\+$/.test(act)){ const f = [...box.querySelectorAll('.q-ligne.ouvert [data-k]')]; const z = act === 'perso+' ? ([...box.querySelectorAll('.q-perso')].pop() || box).querySelector('[data-k]') : f.reverse().find(n => n.closest('.q-item')); if(z){ z.focus(); if(z.select) z.select(); } }
+    if(/\+$/.test(act)){ const f = [...box.querySelectorAll('.q-ligne.ouvert [data-k]')]; const z = ['perso+', 'carte+', 'o+'].includes(act) ? ([...box.querySelectorAll('.q-perso')].pop() || box).querySelector('[data-k]') : f.reverse().find(n => n.closest('.q-item')); if(z){ z.focus(); if(z.select) z.select(); } }
   });
 }
 /* ---------- V32 : la page de paramétrage (Luc : « on va pouvoir demander le nombre de joueurs, les prénoms des joueurs, s'ils ont un téléphone […]
@@ -2381,7 +2596,8 @@ function ajouterPageDe(type, q){
   const j = jeuCourant(); if(!j) return;
   let p;
   if(type === 'enigme'){
-    const E = QE(); p = pageVide(q && q.nom ? q.nom : 'Énigme'); p.type = 'enigme'; p.enigme = E.modele(E.typeDe(q), q || null);
+    const E = QE(); p = pageVide(q && q.nom ? q.nom : 'Énigme'); p.type = 'enigme'; p.enigme = q ? modeleQ(q) : E.modele('simple', null);   // V47 : la proposition du stock
+    if(q && STOCK()[q.id] && STOCK()[q.id].enigme) p.nom = p.enigme.titre;
     if(p.enigme.plan && p.enigme.plan.fond !== 'dessin' && !trouver(P.images, p.enigme.plan.fond)) p.enigme.plan.fond = 'dessin';
     assurerBlocs(p);   // V37 : ses blocs, à la place proposée
     if(q && !j.enigmes.includes(q.id)) j.enigmes.push(q.id);
@@ -2414,7 +2630,7 @@ function menuAjouter(x, y){
     <button type="button" role="menuitem" data-a="persos:un"><i aria-hidden="true">👤</i>Les personnages : un à un</button>`;
   const act = a => {
     if(a === 'enigme'){   // la liste des énigmes de la galerie (refaite à sa taille)
-      ouvrirCtx(`<p class="ctx-titre">Quelle énigme ?</p>` + P.enigmes.map((q, i) => `<button type="button" role="menuitem" data-a="q:${esc(q.id)}"><i aria-hidden="true">${i + 1}</i>${esc(q.nom || 'Sans nom')}${QE().typeDe(q) === 'plan' ? ' <small class="ctx-plus">· avec son plan</small>' : ''}</button>`).join('')
+      ouvrirCtx(`<p class="ctx-titre">Quelle énigme ?</p>` + P.enigmes.map((q, i) => `<button type="button" role="menuitem" data-a="q:${esc(q.id)}"><i aria-hidden="true">${i + 1}</i>${esc(q.nom || 'Sans nom')}${badgeQ(q) ? ` <small class="ctx-plus">· ${esc(badgeQ(q))}</small>` : ''}</button>`).join('')
         + `<hr><button type="button" role="menuitem" data-a="q:"><i aria-hidden="true">＋</i>Une énigme vierge</button>`
         + `<button type="button" role="menuitem" data-a="gpt"><i aria-hidden="true">✨</i>Avec ChatGPT, sur un thème</button>`, x, y, act);   // V44
       return;
@@ -3134,22 +3350,25 @@ function rendreEnigmes(){
   const box = $('enigmes'), J = jeuCourant(); box.innerHTML = '';
   P.enigmes.forEach((q, i) => {
     const l = document.createElement('div'); l.className = 'q-gal' + (q.id === qGal ? ' ouvert' : ''); l.dataset.q = q.id;
-    l.innerHTML = `<button type="button" class="q-gal-btn" aria-expanded="${q.id === qGal}"><span class="q-num">${i + 1}</span><span class="q-nom">${esc(q.nom || 'Sans nom')}</span>${QE() && QE().typeDe(q) === 'plan' ? '<i class="badge">avec son plan</i>' : ''}</button>`;
+    l.innerHTML = `<button type="button" class="q-gal-btn" aria-expanded="${q.id === qGal}"><span class="q-num">${i + 1}</span><span class="q-nom">${esc(q.nom || 'Sans nom')}</span>${QE() && badgeQ(q) ? `<i class="badge">${esc(badgeQ(q))}</i>` : ''}</button>`;
     box.appendChild(l);
     l.querySelector('.q-gal-btn').onclick = () => { qGal = qGal === q.id ? '' : q.id; rendreEnigmes(); };
     if(q.id !== qGal) return;
     const c = document.createElement('div'); c.className = 'enigme'; l.appendChild(c);
     const dans = P.jeux.filter(j => j.enigmes.includes(q.id)).map(j => j.nom);
-    c.innerHTML = `<label class="champ"><span class="lib">Son nom</span><input type="text" class="nom" autocomplete="off"></label>
+    const s = STOCK()[q.id] || {}, X = QE() ? modeleQ(q) : null, AF = X && s.enigme ? aFaireQ(X) : [], t = X ? X.modele : 'simple';   // V47 : sa fiche
+    c.innerHTML = (X ? ficheQ(s, X, AF) : '') + `<p class="q-partie-t">Ce que tu peux changer</p><label class="champ"><span class="lib">Son nom</span><input type="text" class="nom" autocomplete="off"></label>
       <label class="champ"><span class="lib">Son principe (comment elle se joue)</span><textarea class="principe"></textarea></label>
       <label class="champ"><span class="lib">L'énigme (ce que lit le joueur)</span><textarea class="question"></textarea></label>
-      <label class="champ"><span class="lib">La réponse</span><input type="text" class="reponse" autocomplete="off"></label>
+      <label class="champ"${t === 'simple' || t === 'cartes' ? '' : ' hidden'}><span class="lib">${t === 'cartes' ? 'La réponse (le nom de la bonne carte)' : 'La réponse'}</span><input type="text" class="reponse" autocomplete="off"></label>
       <label class="champ"><span class="lib">Un indice, si le joueur bloque</span><textarea class="indice"></textarea></label>
       <p class="aide">${dans.length ? 'Dans : ' + esc(dans.join(', ')) : 'Dans aucun jeu pour l\'instant.'}</p>
       ${J ? `<button type="button" class="gros faire">＋ En faire une page de « ${esc(J.nom || 'Sans nom')} »</button>` : ''}
       <div class="rangee"><button type="button" class="petit danger suppr">Supprimer cette énigme</button></div>`;
     ['nom', 'principe', 'question', 'reponse', 'indice'].forEach(k => { const x = c.querySelector('.' + k); x.value = q[k] || ''; x.oninput = () => { q[k] = x.value; if(k === 'nom') l.querySelector('.q-nom').textContent = x.value || 'Sans nom'; changer(false); }; });
     if(J) c.querySelector('.faire').onclick = () => ajouterPageDe('enigme', q);   // V32 : elle devient une page du jeu, avec sa structure de départ
+    c.querySelectorAll('[data-gi]').forEach(b => { b.onclick = () => { const it = AF[+b.dataset.gi]; if(it) copier(demandeImage(X, it), 'La demande d’image est copiée : colle-la dans ChatGPT'); }; });   // V47
+    const gs = c.querySelector('[data-gs]'); if(gs) gs.onclick = () => copier(demandeStoryboard(X), 'Le storyboard est copié : colle-le dans ChatGPT');
     confirmer(c.querySelector('.suppr'), () => { P.enigmes.splice(P.enigmes.indexOf(q), 1); P.jeux.forEach(j => { j.enigmes = j.enigmes.filter(x => x !== q.id); }); qGal = ''; rendreEnigmes(); changer(false); });
   });
   if(!P.enigmes.length) box.innerHTML = '<p class="aide">Aucune énigme pour l\'instant.</p>';

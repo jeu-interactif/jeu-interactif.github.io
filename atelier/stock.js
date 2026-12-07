@@ -1,0 +1,208 @@
+/* Les énigmes du stock, enrichies (V47, Luc le 07/12/2026 : « fais un usage de toutes les énigmes que l'on a mises en stock. Il faut que tu les fasses évoluer.
+   Peut-être qu'elles sont trop de base […] pour que les énigmes soient jolies […] que l'atelier les présente bien »).
+   Pour chaque énigme de la galerie : son principe, comment elle se joue, ce que fait chacun à plusieurs, et une énigme toute prête, dans l'univers du manoir
+   de Victor Delmas, l'horloger (ses invités ont déjà leur visage dans la galerie). Ce que doit montrer chaque photo qui manque est écrit : l'atelier en fait
+   la demande pour ChatGPT. « ＋ En faire une page » met l'énigme dans le jeu ouvert ; ensuite, tout s'y change, comme pour les autres. */
+(function(){
+'use strict';
+const V = n => 'i-visage-' + n;   // les visages des invités (Galerie photos, 2.2)
+const carte = (id, nom, texte, photo, photoIdee) => ({id, nom, texte, photo: photo || '', photoIdee: photoIdee || ''});
+window.STOCK_ENIGMES = {
+
+  'q-planning': {
+    principe: 'Un planning des tâches, et de petits mots qui le changent : en les suivant, on trouve qui devait faire ce qui a été oublié.',
+    comment: 'Le joueur lit le planning et les petits mots épinglés dessous, écarte les cartes de ceux qui n’y sont pour rien, puis désigne le responsable.',
+    plusieurs: 'Le plus âgé lit le planning et les petits mots (Réflexion) ; le plus jeune écarte les cartes qu’on lui dit (Facile) ; l’adolescent désigne le responsable (Sympathique).',
+    enigme: {modele: 'cartes', titre: 'Qui a laissé la véranda ouverte ?', etiquettes: ['Déduction', 'À plusieurs'], photo: 'i-piece-veranda',
+      photoIdee: 'La véranda du manoir au petit matin, sa porte vitrée grande ouverte, du givre sur les vitres et des orchidées fanées par le froid.',
+      texte: 'Cette nuit, la porte de la véranda est restée ouverte : les orchidées de Victor ont gelé. Inès, la régisseuse, avait pourtant affiché le planning du soir dans la cuisine :\n'
+        + '18 h 00 · Fermer les volets du salon : Lise\n19 h 00 · Donner à manger au chat : Oscar\n20 h 00 · Fermer la véranda : Paul\n21 h 00 · Remonter les horloges : Victor\n22 h 00 · Éteindre les lumières : Inès\n'
+        + 'Sous le planning, deux petits mots sont épinglés :\n« Ce soir, Claire prend ma tâche de 20 h ; je ferai la sienne demain. — Paul »\n« Je suis appelée chez un patient à 19 h 30. Oscar, tu veux bien faire ma tâche de ce soir ? — Claire »\nEt dessous, au crayon : « D’accord ! — O. »',
+      cartes: {titre: 'Les habitants du manoir', aide: 'Touche une carte pour l’écarter ; touche-la encore pour la reprendre.', liste: [
+        carte('c-lise', 'Lise', 'L’étudiante en histoire de l’art', V('lise-morel')), carte('c-oscar', 'Oscar', 'L’apprenti cuisinier', V('oscar-le-goff')),
+        carte('c-paul', 'Paul', 'Le jardinier', V('paul-kermeur')), carte('c-claire', 'Claire', 'Le médecin', V('claire-sorel')),
+        carte('c-victor', 'Victor', 'L’horloger', V('victor-delmas')), carte('c-ines', 'Inès', 'La régisseuse du domaine', V('ines-vidal'))]},
+      reponse: {question: 'Qui devait fermer la véranda ?', bonne: 'c-oscar', bouton: 'Désigner', gagneTitre: 'C’était à Oscar !',
+        gagneTexte: 'Paul avait passé sa tâche de 20 h à Claire ; Claire, appelée chez un patient, l’a passée à Oscar. Ce soir-là, c’était donc à Oscar de fermer la véranda… Il a bien nourri le chat, mais il a oublié le reste.',
+        faux: 'Ce n’est pas ça : suis les petits mots, l’un après l’autre.', fauxAutres: [{texte: 'Toujours pas : qui a dit « D’accord ! » ?', fond: ''}]},
+      indices: ['Sur le planning, la véranda, c’est la tâche de 20 h 00.', 'Paul a donné sa tâche à Claire. Mais Claire, ce soir-là, était chez un patient…', 'Claire a passé sa tâche à Oscar, et Oscar a dit oui.']}
+  },
+
+  'q-cle': {
+    principe: 'La clé d’une porte est en morceaux (sa photo est découpée et mélangée) : on la reconstitue pour ouvrir la porte.',
+    comment: 'Le joueur échange les morceaux deux par deux jusqu’à refaire la photo de la clé ; quand elle est entière, la porte s’ouvre.',
+    plusieurs: 'Le plus jeune déplace les morceaux (Facile) ; le plus âgé lit l’histoire (Réflexion) ; l’adolescent garde les indices (Sympathique).',
+    enigme: {modele: 'ordre', titre: 'La clé du cabinet', etiquettes: ['Puzzle', 'Observation'], photo: '',
+      texte: 'Le cabinet de Victor est fermé à clé. La vieille clé en laiton s’est brisée dans la serrure, et quelqu’un a ramassé les morceaux… dans le désordre. Remets chaque morceau à sa place : quand la clé sera entière, la porte du cabinet s’ouvrira.',
+      ordre: {sorte: 'puzzle', grille: 3, titre: '', aide: 'Touche deux morceaux pour les échanger.', photo: '',
+        photoIdee: 'Une grande clé ancienne en laiton, très ouvragée, posée en diagonale au milieu d’un velours bleu nuit, à côté d’une serrure de porte en fer forgé. Lumière chaude et douce, beaucoup de détails partout (pour qu’on reconnaisse chaque morceau du puzzle).'},
+      reponse: {gagneTitre: 'La clé est entière !', gagneTexte: 'Un tour de clé, un déclic… La porte du cabinet de Victor s’ouvre en grinçant.', faux: ''},
+      indices: ['Commence par un coin, puis complète la rangée du haut.', 'Regarde les bords : une ligne droite qui s’arrête net, c’est le bord de la photo.', 'Quand un morceau est à sa place, laisse-le, et occupe-toi des autres.'],
+      blocs: [{id: 'photo', cache: true}]}
+  },
+
+  'q-mots': {
+    comment: 'Un joueur lit seul la liste et mime les mots, sans parler ; un deuxième dit à voix haute ce qu’il voit ; le troisième devine chaque mot. Les premières lettres des mots, bout à bout, donnent la réponse.',
+    plusieurs: 'L’adolescent a la liste et mime (Sympathique) ; le plus âgé dit ce qu’il voit et garde les indices (Réflexion) ; le plus jeune devine et écrit la réponse (Facile).',
+    enigme: {modele: 'simple', titre: 'Mimes et devinettes', etiquettes: ['À trois', 'Mime'], photo: 'i-piece-bureau',
+      texte: 'Victor a laissé une liste de quatre mots à faire deviner. Leurs premières lettres, mises bout à bout, disent où il a caché sa montre.\n'
+        + 'Un seul joueur lit la liste (les autres ne regardent pas !) : CHAPEAU · HIBOU · AVION · TÉLÉPHONE.\n'
+        + 'Il mime les mots un par un, sans parler et sans montrer du doigt. Un autre dit à voix haute ce qu’il voit faire ; le dernier devine chaque mot, puis assemble les premières lettres.',
+      reponse: {question: 'Où est cachée la montre ?', acceptes: ['chat', 'le chat', 'collier du chat'], gagneTitre: 'Sur le chat !',
+        gagneTexte: 'C, H, A, T : la montre de Victor pendait au collier du chat, qui dormait au soleil sur le fauteuil du bureau.', faux: 'Ce n’est pas ça : mets bout à bout la première lettre de chaque mot.'},
+      indices: ['Il y a quatre mots : il faut les deviner tous les quatre, dans l’ordre.', 'Garde seulement la première lettre de chaque mot.', 'C… H… A… T…'],
+      blocs: [{id: 'texte', pour: 'sympathique'}, {id: 'reponse', pour: 'facile'}, {id: 'indices', pour: 'reflexion'}]}
+  },
+
+  'q-intrus': {
+    comment: 'Comme au « Qui est-ce ? » : le joueur lit ce dont les témoins se souviennent, écarte une à une les cartes qui ne collent pas, et démasque le dernier.',
+    plusieurs: 'Le plus âgé lit les souvenirs des témoins (Réflexion) ; le plus jeune écarte les cartes (Facile) ; l’adolescent démasque l’intrus (Sympathique).',
+    enigme: {modele: 'cartes', titre: 'L’invité sans invitation', etiquettes: ['Qui est-ce ?', 'À plusieurs'], photo: 'i-trombinoscope',
+      texte: 'Ce soir, au bal costumé de Victor, on a compté les invités : un de trop ! Quelqu’un s’est glissé dans la fête sans invitation. Les témoins se souviennent de quatre choses :\n'
+        + '— c’était un homme ;\n— il portait un chapeau ;\n— il n’avait ni barbe ni moustache ;\n— il tenait sa coupe de la main gauche.\nÉcarte les invités un à un, jusqu’à ce qu’il n’en reste qu’un.',
+      cartes: {titre: 'Les invités du bal', aide: 'Touche une carte pour l’écarter ; touche-la encore pour la reprendre.', liste: [
+        carte('c-jeanne', 'Jeanne', 'Une femme · un chapeau à voilette · gauchère', V('jeanne-vignal')), carte('c-malik', 'Malik', 'Un homme · une casquette · une barbe · gaucher', V('malik-benali')),
+        carte('c-nora', 'Nora', 'Une femme · tête nue · droitière', V('nora-diallo')), carte('c-paul', 'Paul', 'Un homme · un chapeau de paille · rasé · droitier', V('paul-kermeur')),
+        carte('c-gabriel', 'Gabriel', 'Un homme · tête nue · rasé · gaucher', V('gabriel-roussel')), carte('c-claire', 'Claire', 'Une femme · un chapeau · gauchère', V('claire-sorel')),
+        carte('c-oscar', 'Oscar', 'Un homme · un chapeau melon · rasé · gaucher', V('oscar-le-goff')), carte('c-victor', 'Victor', 'Un homme · un haut-de-forme · une moustache · gaucher', V('victor-delmas'))]},
+      reponse: {question: 'Qui est l’intrus ?', bonne: 'c-oscar', bouton: 'Démasquer', gagneTitre: 'Démasqué : Oscar !',
+        gagneTexte: 'Un homme, un chapeau melon, ni barbe ni moustache, et gaucher : c’est Oscar. L’apprenti cuisinier n’était pas invité… il voulait seulement goûter au bal qu’il avait préparé.',
+        faux: 'Ce n’est pas cette personne. Reprends les quatre souvenirs des témoins.'},
+      indices: ['Commence par écarter toutes les femmes.', 'Puis ceux qui ont une barbe ou une moustache, et ceux qui ne portent pas de chapeau.', 'Il en reste deux : lequel tient sa coupe de la main gauche ?']}
+  },
+
+  'q-pris': {
+    comment: 'Un plateau vu de dessus : le joueur déplace son personnage case par case pendant qu’un gardien fait sa ronde ; s’il entre dans son regard, il est pris, et il recommence.'
+  },
+
+  'q-puzzle': {
+    principe: 'Une photo découpée en morceaux mélangés : on la reconstitue. En 3 × 3 pour les petits, en 4 × 4 pour les grands.',
+    comment: 'Le joueur échange les morceaux deux par deux ; quand la photo est entière, elle se recolle et l’énigme est résolue.',
+    plusieurs: 'Le plus jeune déplace les morceaux (Facile) ; le plus âgé lit l’histoire (Réflexion) ; l’adolescent garde les indices (Sympathique).',
+    enigme: {modele: 'ordre', titre: 'La photo déchirée', etiquettes: ['Puzzle'], photo: '',
+      texte: 'Dans le salon, la photo de tous les invités a été déchirée en neuf morceaux, puis glissée sous le tapis. Recolle-la pour retrouver qui était là ce soir.',
+      ordre: {sorte: 'puzzle', grille: 3, titre: '', aide: 'Touche deux morceaux pour les échanger.', photo: 'i-trombinoscope',
+        photoIdee: 'Une photo de groupe des dix invités dans le grand salon du manoir, au coin du feu, chacun bien visible, avec des couleurs variées partout (pour qu’on reconnaisse chaque morceau).'},
+      reponse: {gagneTitre: 'La photo est entière !', gagneTexte: 'Les voilà, tous réunis : les dix invités de Victor, le soir de la fête.', faux: ''},
+      indices: ['Commence par les visages : chacun est sur un seul morceau, ou sur deux.', 'Le haut de la photo et le bas ne se ressemblent pas : trie-les d’abord.', 'Range la rangée du haut, puis celle du milieu ; la dernière se fait toute seule.'],
+      blocs: [{id: 'photo', cache: true}]}
+  },
+
+  'q-pendu': {
+    principe: 'Un mot à retrouver lettre par lettre ; à chaque lettre qui n’y est pas, le dessin avance. Trop d’erreurs, et le mot repart à zéro.',
+    comment: 'Le joueur touche les lettres une à une : les bonnes se placent dans le mot, les mauvaises font avancer le dessin. Le mot entier, et c’est gagné.',
+    plusieurs: 'Le plus jeune touche les lettres (Facile) ; le plus âgé lit l’histoire, qui dit de quoi parle le mot (Réflexion) ; l’adolescent garde les indices (Sympathique).',
+    enigme: {modele: 'simple', titre: 'Le mot effacé', etiquettes: ['Le pendu', 'Vocabulaire'], photo: 'i-piece-bibliotheque',
+      texte: 'Dans le grand livre de Victor, une goutte d’eau a effacé un mot. C’est le nom de la petite roue dentée qui en fait tourner une autre, et qui fait avancer les aiguilles. Retrouve-le, lettre par lettre : au bout de sept erreurs, l’encre s’efface pour de bon… et tout recommence.',
+      reponse: {question: 'Le mot effacé', acceptes: ['ENGRENAGE'], clavier: 'lettres', essais: 7, gagneTitre: 'ENGRENAGE !',
+        gagneTexte: 'Une roue dentée qui en fait tourner une autre : c’est un engrenage. Le livre de Victor est de nouveau complet.', faux: 'L’encre s’est effacée… Le mot revient : essaie encore.'},
+      indices: ['C’est un mot de neuf lettres.', 'Il y a trois E et deux N.', 'Il commence par ENG…']}
+  },
+
+  'q-coffre': {
+    principe: 'Un coffre-fort caché dans un mur, et un code à trouver dans la pièce : ici, quatre horloges arrêtées, à ranger de la plus petite à la plus grande.',
+    comment: 'Le joueur lit l’indice de Victor, met les horloges dans l’ordre, puis compose le code sur le pavé, comme sur un vrai coffre.',
+    plusieurs: 'Le plus âgé lit l’indice et range les horloges (Réflexion) ; le plus jeune compose le code (Facile) ; l’adolescent garde les indices (Sympathique).',
+    enigme: {modele: 'simple', titre: 'Le coffre derrière le portrait', etiquettes: ['Code', 'Observation'], photo: '',
+      photoIdee: 'Le manteau d’une cheminée en marbre, dans le bureau d’un vieux manoir, le soir : quatre horloges anciennes de tailles très différentes, toutes arrêtées (une grande comtoise debout à côté, une horloge murale au-dessus, un réveil de voyage et une minuscule pendulette posés sur le marbre) ; au mur, un portrait de vieil horloger, un peu de travers.',
+      texte: 'Dans le bureau, derrière le portrait de Victor, un petit coffre-fort est caché dans le mur : un code à quatre chiffres. Sur la cheminée, quatre horloges, toutes arrêtées :\n'
+        + '· la grande comtoise, haute de 2 mètres, sur 9 heures ;\n· le réveil de voyage (12 cm), sur 1 heure ;\n· l’horloge murale (40 cm), sur 7 heures ;\n· la pendulette de poche (8 cm), sur 3 heures.\n'
+        + 'Dans son carnet, Victor a écrit : « Mon code se lit de la plus petite à la plus grande. »',
+      reponse: {question: 'Le code du coffre', acceptes: ['3179'], clavier: 'chiffres', gagneTitre: 'Clac ! Le coffre s’ouvre.',
+        gagneTexte: '3, 1, 7, 9 : de la plus petite horloge (8 cm) à la plus grande (2 m). Au fond du coffre, une enveloppe cachetée de cire rouge…',
+        faux: 'Le coffre reste fermé.', fauxAutres: [{texte: 'Toujours fermé : as-tu bien rangé les horloges par taille ?', fond: ''}]},
+      indices: ['Range les horloges de la plus petite à la plus grande.', 'La plus petite, c’est la pendulette (8 cm) : elle donne le premier chiffre, 3.', 'Pendulette, réveil, horloge murale, comtoise.']}
+  },
+
+  'q-indice': {
+    comment: 'Le maître de cérémonie cache l’indice suivant chez lui, prend la cachette en photo et la met dans l’énigme ; ChatGPT écrit la devinette autour de la photo, sans dire le mot. Les joueurs trouvent l’endroit, puis vont chercher l’indice pour de vrai.',
+    plusieurs: 'Le plus âgé lit la devinette (Réflexion) ; le plus jeune écrit la réponse (Facile) ; l’adolescent garde les indices (Sympathique). Puis tout le monde court à la cachette !',
+    enigme: {modele: 'simple', titre: 'La cachette', etiquettes: ['Dans la maison', 'Devinette'], photo: '',
+      photoIdee: 'La photo de la cachette, prise par le maître de cérémonie, de très près : on devine l’endroit sans le reconnaître tout de suite (ici, le coin de la porte d’un réfrigérateur, avec un aimant en forme de clé).',
+      texte: 'Le maître de cérémonie a caché l’indice suivant quelque part dans la maison. Il a laissé cette devinette :\n« Je suis froid sans être l’hiver.\nOn m’ouvre dix fois par jour, et je m’allume quand on me regarde.\nJe garde le beurre, mais jamais les clés. »\nOù est l’indice ? Écris-le, puis va le chercher pour de vrai !',
+      reponse: {question: 'Où est l’indice ?', acceptes: ['frigo', 'réfrigérateur', 'frigidaire'], gagneTitre: 'Dans le frigo !', gagneTexte: 'Va ouvrir le réfrigérateur : l’indice suivant t’y attend.', faux: 'Non, pas là… Relis la devinette.'},
+      indices: ['On le trouve dans la cuisine.', 'Il ronronne un peu, et il fait de la lumière quand on l’ouvre.', 'Il garde le lait et le beurre au frais.']}
+  },
+
+  'q-sol': {
+    comment: 'Le sol est un damier de dalles : seules certaines supportent le poids du joueur. Il traverse case par case en suivant la règle de l’énigme ; une mauvaise dalle, et il recommence. On peut aussi le jouer pour de vrai, avec des feuilles posées par terre.'
+  },
+
+  'q-ordre': {
+    comment: 'Le joueur échange les images deux par deux pour raconter l’histoire dans l’ordre, puis vérifie : le jeu lui dit combien sont à la bonne place.',
+    plusieurs: 'Le plus jeune déplace les images (Facile) ; le plus âgé lit l’histoire et cherche les détails (Réflexion) ; l’adolescent garde les indices (Sympathique).',
+    enigme: {modele: 'ordre', titre: 'Le chat et le vase bleu', etiquettes: ['Histoire en images', 'Observation'], photo: 'i-piece-bibliotheque',
+      texte: 'Malik, le photographe, a pris la bibliothèque en photo toute la soirée. Ses cinq photos sont tombées par terre, mélangées. Remets-les dans l’ordre pour comprendre ce qui est arrivé au vase bleu. Regarde bien la pendule, au mur…',
+      ordre: {sorte: 'images', titre: 'Les photos de Malik', aide: 'Touche deux photos pour les échanger, puis vérifie.', verifier: 'Vérifier l’ordre', liste: [
+        {id: 'o-dort', texte: 'Le chat dort sur le fauteuil.', photoIdee: 'La bibliothèque d’un vieux manoir, le soir : un chat tigré roux endormi en boule sur un fauteuil de cuir ; sur l’étagère du fond, un grand vase bleu ; au mur, une pendule qui marque 20 h 10.'},
+        {id: 'o-souris', texte: 'Une souris file sous l’étagère.', photoIdee: 'La même bibliothèque, le même cadrage : une petite souris grise file sous l’étagère du vase bleu ; le chat ouvre un œil ; la pendule marque 20 h 25.'},
+        {id: 'o-bond', texte: 'Le chat bondit sur l’étagère.', photoIdee: 'La même bibliothèque, le même cadrage : le chat roux en plein bond, pattes tendues vers l’étagère du vase bleu ; la pendule marque 20 h 30.'},
+        {id: 'o-vacille', texte: 'Le vase bleu vacille…', photoIdee: 'La même bibliothèque, le même cadrage : le chat sur l’étagère, le vase bleu penché, sur le point de tomber ; la pendule marque 20 h 31.'},
+        {id: 'o-casse', texte: 'Le vase est en morceaux ; le chat s’enfuit.', photoIdee: 'La même bibliothèque, le même cadrage : le vase bleu en morceaux sur le parquet, le chat qui s’enfuit vers la porte vitrée de la véranda ; la pendule marque 20 h 35.'}]},
+      reponse: {gagneTitre: 'Le coupable a quatre pattes !', gagneTexte: 'La souris, le bond, le vase qui vacille… et qui tombe. Ce n’est pas un invité qui a cassé le vase bleu : c’est le chat, parti en courant vers la véranda.',
+        faux: 'Ce n’est pas encore ça : suis le chat, d’une photo à l’autre.'},
+      indices: ['Au début, tout est calme : le chat dort.', 'Pour que le chat bondisse, il lui faut une bonne raison…', 'Le chat dort, la souris passe, le chat bondit, le vase vacille, le vase tombe.']}
+  },
+
+  'q-temoignages': {
+    comment: 'Les témoignages arrivent mélangés : le joueur les écoute (🎙) ou les lit, puis les remet dans l’ordre où les choses se sont passées. Bien rangés, ils racontent comment le voleur s’y est pris.',
+    plusieurs: 'Le plus jeune déplace les témoignages (Facile) ; le plus âgé lit l’histoire et cherche ce qui vient avant ou après (Réflexion) ; l’adolescent garde les indices (Sympathique).',
+    enigme: {modele: 'ordre', titre: 'Dans le noir', etiquettes: ['Témoignages', 'Chronologie'], photo: 'i-piece-couloir',
+      texte: 'Pendant la coupure de courant, la montre en or de Victor a disparu de sa vitrine. Cinq invités racontent ce qu’ils ont vécu, mais leurs souvenirs sont mélangés. Remets les témoignages dans l’ordre où les choses se sont passées : tu comprendras comment le voleur s’y est pris.',
+      ordre: {sorte: 'textes', titre: 'Les témoignages', aide: 'Touche deux témoignages pour les échanger ; 🎙 pour l’entendre.', verifier: 'Vérifier l’ordre', liste: [
+        {id: 'o-oscar', qui: 'Oscar', voix: 'jeune-homme', texte: 'Vers 20 h 50, j’ai vu Inès fermer la vitrine des montres à clé, puis glisser la clé dans la poche de sa veste.'},
+        {id: 'o-ines', qui: 'Inès', voix: 'femme', texte: 'Ensuite, j’ai posé ma veste sur une chaise du couloir, juste le temps d’aller chercher le thé.'},
+        {id: 'o-jeanne', qui: 'Jeanne', voix: 'femme-agee', texte: 'La grande pendule a sonné neuf coups… et aussitôt, toutes les lumières se sont éteintes.'},
+        {id: 'o-paul', qui: 'Paul', voix: 'homme-age', texte: 'Dans le noir, quelqu’un m’a frôlé en courant. Il sentait le cirage à chaussures.'},
+        {id: 'o-lise', qui: 'Lise', voix: 'jeune-femme', texte: 'Quand la lumière est revenue, la vitrine était ouverte, et la montre en or avait disparu.'}]},
+      reponse: {gagneTitre: 'Tout s’éclaire !', gagneTexte: 'La clé était dans la veste d’Inès, laissée sur une chaise du couloir. Pendant la coupure, le voleur l’a prise et a ouvert la vitrine… et il sentait le cirage. Qui cire ses chaussures, ce soir ?',
+        faux: 'Pas encore : cherche ce qui arrive avant, et ce qui arrive après.'},
+      indices: ['Le premier témoignage parle de la vitrine encore fermée.', 'Inès pose sa veste après avoir rangé la clé dedans.', 'La pendule sonne, la lumière s’éteint, quelqu’un court dans le noir… puis la lumière revient.']}
+  },
+
+  'q-empreinte': {
+    comment: 'Le joueur lit la description de l’empreinte (sa semelle, sa pointure, son usure), écarte les chaussures qui ne collent pas, et désigne la bonne.',
+    plusieurs: 'Le plus âgé lit la description de l’empreinte (Réflexion) ; le plus jeune écarte les chaussures (Facile) ; l’adolescent désigne la bonne (Sympathique).',
+    enigme: {modele: 'cartes', titre: 'L’empreinte sous la fenêtre', etiquettes: ['Observation', 'Qui est-ce ?'], photo: '',
+      photoIdee: 'De très près, dans la terre mouillée d’une plate-bande, sous une fenêtre éclairée d’un vieux manoir, la nuit : l’empreinte nette d’une semelle de chaussure à petits losanges, le talon plus enfoncé à gauche.',
+      texte: 'Sous la fenêtre de la bibliothèque, dans la terre mouillée, une empreinte toute fraîche : une semelle à petits losanges, une pointure 38, et un talon usé d’un seul côté, à gauche. Devant la porte, on a aligné les chaussures de tous ceux qui sont sortis ce soir.',
+      cartes: {titre: 'Les chaussures', aide: 'Touche une carte pour l’écarter ; touche-la encore pour la reprendre.', liste: [
+        carte('c-paul', 'Paul', 'Des bottes de jardin · semelle crantée · 44', V('paul-kermeur')), carte('c-claire', 'Claire', 'Des escarpins · semelle lisse · 38', V('claire-sorel')),
+        carte('c-lise', 'Lise', 'Des baskets · semelle à losanges · 38 · usées bien à plat', V('lise-morel')), carte('c-gabriel', 'Gabriel', 'Des mocassins · semelle lisse · 42', V('gabriel-roussel')),
+        carte('c-nora', 'Nora', 'Des bottines · semelle à losanges · 38 · talon gauche usé', V('nora-diallo')), carte('c-oscar', 'Oscar', 'Des sabots de cuisine · semelle à losanges · 41 · talon gauche usé', V('oscar-le-goff'))]},
+      reponse: {question: 'À qui est l’empreinte ?', bonne: 'c-nora', bouton: 'Désigner', gagneTitre: 'Les bottines de Nora !',
+        gagneTexte: 'Des losanges, du 38, et le talon gauche usé : ce sont les bottines de Nora. Elle est passée sous la fenêtre de la bibliothèque… mais qu’y faisait-elle ?', faux: 'Regarde mieux : la semelle, la pointure, et le talon.'},
+      indices: ['Écarte d’abord les semelles sans losanges.', 'Puis celles qui ne font pas du 38.', 'Lise et Nora ont toutes les deux des losanges en 38 : qui a le talon gauche usé ?']}
+  },
+
+  'q-ment': {
+    comment: 'Le joueur lit les trois choses sûres de la soirée, puis le témoignage de chacun (sur sa carte) ; il écarte ceux qui tiennent debout et accuse celui qui ment.',
+    plusieurs: 'Le plus âgé lit les choses sûres (Réflexion) ; le plus jeune écarte les témoignages qui tiennent debout (Facile) ; l’adolescent accuse le menteur (Sympathique).',
+    enigme: {modele: 'cartes', titre: 'Qui ment ?', etiquettes: ['Témoignages', 'Déduction'], photo: 'i-piece-salon',
+      texte: 'Trois choses sont sûres, ce soir-là :\n— il a plu sans s’arrêter de 20 h à 22 h ;\n— le courant a été coupé de 21 h 00 à 21 h 10 ;\n— le portail du jardin est fermé à clé depuis 19 h 30.\nCinq invités disent ce qu’ils faisaient. L’un d’eux ment : son témoignage ne tient pas debout.',
+      cartes: {titre: 'Les témoignages', aide: 'Touche une carte pour l’écarter ; touche-la encore pour la reprendre.', liste: [
+        carte('c-claire', 'Claire', '« À 20 h 30, je lisais au salon, près du feu. »', V('claire-sorel')),
+        carte('c-gabriel', 'Gabriel', '« À 21 h 05, je regardais les informations à la télévision. »', V('gabriel-roussel')),
+        carte('c-malik', 'Malik', '« Je suis rentré du jardin à 21 h 30, trempé jusqu’aux os. »', V('malik-benali')),
+        carte('c-jeanne', 'Jeanne', '« Vers 21 h 15, j’écoutais la pluie tambouriner sur la véranda. »', V('jeanne-vignal')),
+        carte('c-ines', 'Inès', '« À 19 h 30, j’ai fermé le portail à clé, puis je ne suis plus sortie. »', V('ines-vidal'))]},
+      reponse: {question: 'Qui ment ?', bonne: 'c-gabriel', bouton: 'Accuser', gagneTitre: 'Gabriel ment !',
+        gagneTexte: 'À 21 h 05, le courant était coupé : impossible de regarder la télévision. Gabriel cache quelque chose… et l’enquête se tourne vers lui.', faux: 'Ce témoignage tient debout. Compare chaque heure avec les trois choses sûres.'},
+      indices: ['Prends les témoignages un par un, et regarde leur heure.', 'Que se passe-t-il entre 21 h 00 et 21 h 10 ?', 'Sans courant, pas de télévision…']}
+  },
+
+  'q-plan': {
+    comment: 'Le joueur lit les témoignages, place chaque personnage sur le plan, heure par heure, vérifie ses trajets dans le carnet, puis accuse : qui, et à quelle heure.',
+    plusieurs: 'Le plus âgé lit les témoignages (Réflexion) ; l’adolescent place les pions sur le plan (Sympathique) ; le plus jeune accuse (Facile).'
+  },
+
+  'q-alarme': {
+    comment: 'Le joueur lit l’indice du code, puis le compose sur le pavé de chiffres, comme sur un vrai digicode.',
+    plusieurs: '« Il y en a un qui a le digicode et l’autre qui a l’énigme » : le plus âgé lit l’indice (Réflexion), le plus jeune compose le code (Facile), l’adolescent garde les indices (Sympathique).',
+    enigme: {modele: 'simple', titre: 'Désarmer l’alarme', etiquettes: ['Seul ou à plusieurs', 'Réflexion'], photo: 'i-digicode',
+      texte: 'Victor oublie toujours son code. Alors il l’a caché dans un petit mot, glissé sous le paillasson :\n« Mon code, c’est l’heure où je remonte toutes mes horloges, chaque soir. À cette heure-là, la grande aiguille est sur le 9, et la petite entre le 9 et le 10. »\nCompose les quatre chiffres de cette heure (20 h 30 s’écrirait 2030).',
+      reponse: {question: 'Le code de l’alarme', acceptes: ['2145'], clavier: 'chiffres', gagneTitre: 'L’alarme se tait.', gagneTexte: '21 h 45 : l’heure où Victor remonte ses horloges. Un déclic… la porte s’ouvre.', faux: 'Un bip sec : ce n’est pas le bon code.'},
+      indices: ['Quand la grande aiguille est sur le 9, il est « moins le quart » : 45 minutes.', 'La petite aiguille est entre le 9 et le 10, et c’est le soir : il est 21 heures passées.']}
+  }
+};
+})();
