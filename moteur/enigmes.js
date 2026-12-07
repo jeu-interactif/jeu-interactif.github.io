@@ -90,7 +90,8 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {};
   if(t === 'simple'){
     o.reponse = {question: txt(r.question, d.reponse.question), acceptes: Array.isArray(r.acceptes) ? r.acceptes.filter(s => typeof s === 'string') : [],
-                 gagneTitre: txt(r.gagneTitre, d.reponse.gagneTitre), gagneTexte: txt(r.gagneTexte), faux: txt(r.faux, d.reponse.faux)};
+                 gagneTitre: txt(r.gagneTitre, d.reponse.gagneTitre), gagneTexte: txt(r.gagneTexte), faux: txt(r.faux, d.reponse.faux),
+                 bouton: txt(r.bouton).trim() ? r.bouton : 'Valider'};   // V40 : le mot de la touche
     return o;
   }
   const rg = x.regles && typeof x.regles === 'object' ? x.regles : {};
@@ -105,11 +106,14 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   o.solution = o.heures.map((h, k) => { const s = sol[k] && typeof sol[k] === 'object' ? sol[k] : {}, z = {}; o.personnages.forEach(p => { if(PIECES[s[p.id]]) z[p.id] = s[p.id]; }); return z; });
   const pl = x.plan && typeof x.plan === 'object' ? x.plan : {}; o.plan = {fond: txt(pl.fond, 'dessin') || 'dessin'};
   const ob = x.objet && typeof x.objet === 'object' ? x.objet : {}; o.objet = {intact: Math.max(0, Math.min(o.heures.length - 2, Math.round(+ob.intact >= 0 ? +ob.intact : 1)))};
-  o.temoignages = {titre: txt((x.temoignages || {}).titre, d.temoignages.titre)}; o.carnet = {titre: txt((x.carnet || {}).titre, d.carnet.titre)};
+  o.temoignages = {titre: txt((x.temoignages || {}).titre, d.temoignages.titre)};
+  const cn = x.carnet && typeof x.carnet === 'object' ? x.carnet : {};   // V40 : les mots de ses touches
+  o.carnet = {titre: txt(cn.titre, d.carnet.titre), verifier: txt(cn.verifier).trim() ? cn.verifier : 'Vérifier mes trajets', effacer: txt(cn.effacer).trim() ? cn.effacer : 'Tout effacer'};
   o.reponse = {};
   ['question', 'aide', 'gagneTitre', 'gagneTexte', 'fauxHeure', 'fauxQui', 'faux'].forEach(k => { o.reponse[k] = txt(r[k], d.reponse[k]); });
   o.reponse.qui = o.personnages.some(p => p.id === r.qui) ? r.qui : '';
   o.reponse.quand = Number.isInteger(r.quand) && r.quand >= 0 && r.quand < o.heures.length ? r.quand : -1;
+  o.reponse.libQui = txt(r.libQui, 'Qui ?'); o.reponse.libQuand = txt(r.libQuand, 'À quelle heure ?'); o.reponse.bouton = txt(r.bouton).trim() ? r.bouton : 'Accuser';   // V40
   return o;
 }
 const manque = x => x.modele !== 'plan' ? 0 : x.heures.reduce((n, h, k) => n + x.personnages.filter(p => !(x.solution[k] || {})[p.id]).length, 0);   // les places pas encore données dans la solution
@@ -119,13 +123,15 @@ function images(x){   // les images de la galerie dont l'énigme a besoin (pour 
   if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); if(p.pion) s.add(p.pion); }); }
   return [...s];
 }
-const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.', question: 'Combien de joueurs ?', valider: 'Valider', avant: '', mini: 1, maxi: 6, telephones: true, bouton: "C'est parti"};
+const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.', question: 'Combien de joueurs ?', valider: 'Valider', avant: '', mini: 1, maxi: 6, telephones: true, bouton: "C'est parti",
+  joueur: 'Joueur', prenom: 'Son prénom', quelTel: 'Sur quel téléphone ?', telephone: 'Téléphone'};   // V40 : tout mot visible s'écrit dans l'atelier
 function normParam(x0){
   const x = x0 && typeof x0 === 'object' ? x0 : {}, o = {};
   o.titre = txt(x.titre, PARAM0.titre); o.texte = txt(x.texte, PARAM0.texte); o.bouton = txt(x.bouton, PARAM0.bouton) || PARAM0.bouton;
   o.mini = Math.max(1, Math.min(12, Math.round(+x.mini || PARAM0.mini))); o.maxi = Math.max(o.mini, Math.min(12, Math.round(+x.maxi || PARAM0.maxi)));
   o.telephones = x.telephones === undefined ? PARAM0.telephones : !!x.telephones;
   o.question = txt(x.question, PARAM0.question); o.valider = txt(x.valider, PARAM0.valider) || PARAM0.valider; o.avant = txt(x.avant, PARAM0.avant);   // V38
+  o.joueur = txt(x.joueur, PARAM0.joueur); o.prenom = txt(x.prenom, PARAM0.prenom); o.quelTel = txt(x.quelTel, PARAM0.quelTel); o.telephone = txt(x.telephone, PARAM0.telephone) || PARAM0.telephone;   // V40
   return o;
 }
 
@@ -304,11 +310,14 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.enq .shake{animation:none}}
 /* V37 (Luc : « pouvoir déplacer les éléments, pouvoir aussi changer la police ») : chaque bloc est un élément de la page, placé dans l'atelier ;
    le moteur donne sa boîte à chaque bloc (opts.libre) ; --s : sa taille (celle du texte de l'élément), --q-police, --q-couleur : sa police et sa couleur */
-.enq-hote.libre{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.enq-hote.libre{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.enq-hote,.enq-hote *,.enq,.enq *{scrollbar-width:none}   /* V40 (Luc : « je veux pas d'ascenseur dans l'application ») : on fait défiler au doigt ou à la molette */
+.enq-hote::-webkit-scrollbar,.enq-hote *::-webkit-scrollbar,.enq::-webkit-scrollbar,.enq *::-webkit-scrollbar{display:none}
 .enq-hote.libre > .enq-gagne,.enq-hote.libre > .enq-toast{position:fixed;z-index:9000}
 .enq.enq-libre{inset:auto;left:0;top:0;width:calc(100% / var(--s,1));height:calc(100% / var(--s,1));transform:scale(var(--s,1));transform-origin:0 0;padding:4px 6px;scrollbar-width:thin;
   font-family:var(--q-police,Inter,system-ui,sans-serif);color:var(--q-couleur,#ece4d6)}
-.enq-libre > .enq-b{min-height:100%}
+.enq-libre > .enq-b{min-height:100%;display:flow-root}   /* V40 : la marge du haut d'une ligne ne sort plus du bloc (le bloc des indices dépassait toujours de 14 px : un ascenseur dans « Désarmer l'alarme ») */
+.enq-libre .hints:empty + .row{margin-top:0}
 .enq.enq-libre.pc h1{font-size:48px}
 .enq.enq-libre h1{font-size:34px;margin:0 0 6px;font-family:var(--q-police,"Cormorant Garamond",Georgia,serif)}
 .enq.enq-libre h2{margin:0 0 8px;font-family:var(--q-police,"Cormorant Garamond",Georgia,serif)}
@@ -339,7 +348,6 @@ const CSS = `
 .enq .joueurs .card{margin-top:0}
 .enq.enq-libre .joueurs{margin-top:0}
 .enq input.prenom::placeholder{color:rgba(236,228,214,.4)}
-.enq-libre[data-pb=joueurs]{overflow-y:auto}
 .enq.enq-libre[data-pb=bouton]{padding:0;display:flex}
 .enq.enq-libre[data-pb=bouton] .go{flex:1 1 auto;height:100%;min-height:0;background:var(--q-couleur,var(--e-acc));color:var(--q-sur,#06201a)}
 .enq .avant{margin:0}
@@ -350,6 +358,44 @@ const CSS = `
 .enq .pion:hover .etiq,.enq .pion.montre .etiq,.enq .pion.tient .etiq,.enq .pion:focus-visible .etiq{opacity:1}
 .enq .pion.leve{filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 .enq-libre .enq-place{height:100%;min-height:40px;display:grid;place-items:center;border:1.5px dashed var(--e-line);border-radius:12px;color:var(--e-soft);font:500 14px Inter,system-ui,sans-serif;text-align:center;padding:6px}
+/* V40 (Luc, 07/12 : « je ne peux pas changer le style d'écriture des chiffres […] ni du mot valider, ni son écriture, ni sa couleur de texte ») : chaque partie d'un bloc
+   a son allure : les chiffres (c-…), les touches (t-…) ; le moteur pose ces classes et ces variables sur l'élément du bloc */
+.enq.enq-libre .nb output{font-family:var(--q-police,"Cormorant Garamond",Georgia,serif);color:var(--q-couleur,#ece4d6)}
+.enq.enq-libre .nb .moins,.enq.enq-libre .nb .plus{font-family:var(--q-police,Inter,system-ui,sans-serif);color:var(--q-couleur,#ece4d6)}
+.c-pol .enq-libre :is(.nb output,.nb .moins,.nb .plus){font-family:var(--c-police)!important}
+.c-gras .enq-libre .nb output{font-weight:700!important}
+.c-maigre .enq-libre .nb output{font-weight:400!important}
+.c-ital .enq-libre .nb output{font-style:italic!important}
+.c-taille .enq-libre .nb output{font-size:var(--c-taille)!important}
+.c-coul .enq-libre :is(.nb output,.nb .moins,.nb .plus){color:var(--c-couleur)!important}
+.enq.enq-libre .tels button{min-height:32px;padding:0 12px;font-size:13px}
+.t-petite .enq-libre .t-bloc{min-height:32px!important;height:auto!important;padding:0 12px!important;font-size:13px!important}
+.t-moyenne .enq-libre .t-bloc{min-height:46px!important;height:auto!important;padding:0 18px!important;font-size:16px!important}
+.t-grande .enq-libre .t-bloc{min-height:58px!important;height:auto!important;padding:0 28px!important;font-size:19px!important}
+.t-pol .enq-libre .t-bloc{font-family:var(--t-police)!important}
+.t-gras .enq-libre .t-bloc{font-weight:700!important}
+.t-maigre .enq-libre .t-bloc{font-weight:400!important}
+.t-ital .enq-libre .t-bloc{font-style:italic!important}
+.t-taille .enq-libre .t-bloc{font-size:var(--t-taille)!important}
+.t-fond .enq-libre .t-bloc:not(.t-choix),.t-fond .enq-libre .t-choix.on{background:var(--t-fond)!important;border-color:var(--t-fond)!important;color:var(--t-sur)!important}
+.t-coul .enq-libre .t-bloc{color:var(--t-couleur)!important}
+/* V40 (Luc : « l'usage des carrés est très grossier […] joueur 1, deux points, à la ligne, son prénom […] On n'a pas besoin de créer une case ») */
+.enq .joueurs{gap:20px 28px}
+.enq .joueur{display:grid;gap:6px}
+.enq .j-nom{display:grid;gap:2px}
+.enq .joueur .lib{font-size:14px;color:var(--q-couleur,var(--e-soft))}
+.enq input.prenom{background:transparent;border:0;border-bottom:1.5px solid rgba(236,228,214,.3);border-radius:0;padding:6px 2px 7px;font-size:19px;color:var(--q-couleur,#ece4d6);font-family:var(--q-police,Inter,system-ui,sans-serif)}
+.enq input.prenom:focus,.enq input.prenom:focus-visible{outline:none;border-bottom:2px solid var(--e-acc);padding-bottom:6.5px}
+.enq .j-tel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px}
+.enq .j-tel .lib{flex:none}
+/* V40 (Luc : « la couleur des fonds, là où il est marqué combien de joueurs, ou joueur 1 […] un encadré d'une autre couleur […] le fond de ces encadrés […] qui puisse être flou
+   pour qu'on puisse lire les écritures, mais qu'on puisse deviner le manoir ») : le cadre d'un bloc : sans, plein ou flou ; son fond, son bord (k-…) */
+.k-plein .enq-libre .joueur,.k-flou .enq-libre .joueur{border:1px solid var(--e-line);border-radius:16px;padding:14px 16px}
+.k-plein .enq-libre :is(.card,.joueur){background:var(--k-fond,var(--e-bg2))!important}
+.k-flou .enq-libre :is(.card,.joueur){background:var(--k-voile,rgba(11,21,19,.45))!important;-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15)}
+.k-bord .enq-libre :is(.card,.joueur){border-color:var(--k-bord)!important}
+.k-flou:not(.k-bord) .enq-libre :is(.card,.joueur){border-color:rgba(255,255,255,.16)!important}
+.k-sans .enq-libre .card{border-color:transparent!important;background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
 `;
 function style(){ if(document.getElementById('enq-style')) return; const s = document.createElement('style'); s.id = 'enq-style'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -459,7 +505,7 @@ function rendre(hote, data0, opts0){
   const vu = b => !b.cache;
   // V39 : les pions à placer et les messages du plan ont leur bloc ; un jeu mis en ligne avant (sans leur boîte) les garde sous le plan ; des pions cachés restent sous le plan
   const H_PIONS = '<div class="bacpions" tabindex="0" role="group" aria-label="Les pions à placer"></div>';
-  const H_ETAT = '<p class="etat" aria-live="polite"></p><div class="row" style="margin-top:8px"><button class="btn ghost copie" type="button" hidden></button></div>';
+  const H_ETAT = '<p class="etat" aria-live="polite"></p><div class="row" style="margin-top:8px"><button class="btn ghost copie t-bloc" type="button" hidden></button></div>';
   const dans = id => { const bx = boites(); if(!bx) return false; const b = X.blocs.find(x => x.id === id); return !bx[id] || !b || (id === 'pions' && b.cache); };
   const plein = b => b.id === 'photo' ? !!(X.photo && srcDe(O, X.photo)) : b.id === 'texte' ? !!X.texte.trim() : b.id === 'indices' ? X.indices.some(s => s.trim()) : true;
   function bloc(b){
@@ -474,11 +520,11 @@ function rendre(hote, data0, opts0){
       pions: () => H_PIONS,
       etat: () => H_ETAT,
       temoignages: () => `<h2>${esc(X.temoignages.titre)}</h2><div class="onglets temoins"></div><div class="card dit-carte" style="margin-top:10px"></div>`,
-      carnet: () => `<h2>${esc(X.carnet.titre)}</h2><div class="carnet-boite"><table class="carnet"></table></div><div class="row"><button class="btn ghost verifier" type="button">Vérifier mes trajets</button><button class="btn ghost effacer" type="button">Tout effacer</button></div><p class="note verif"></p>`,
+      carnet: () => `<h2>${esc(X.carnet.titre)}</h2><div class="carnet-boite"><table class="carnet"></table></div><div class="row"><button class="btn ghost verifier t-bloc" type="button">${esc(X.carnet.verifier)}</button><button class="btn ghost effacer t-bloc" type="button">${esc(X.carnet.effacer)}</button></div><p class="note verif"></p>`,
       reponse: () => X.modele === 'plan'
-        ? `<div class="card choix"><h3>${esc(X.reponse.question)}</h3>${X.reponse.aide ? `<p>${esc(X.reponse.aide)}</p>` : ''}<p class="lib">Qui ?</p><div class="row qui"></div><p class="lib">À quelle heure ?</p><div class="row quand"></div><div class="row"><button class="btn full accuser" type="button" disabled>Accuser</button></div></div>`
-        : `<div class="card choix"><h3>${esc(X.reponse.question)}</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="rep" autocomplete="off" autocapitalize="off" aria-label="${esc(X.reponse.question)}"><button class="btn valider" type="button">Valider</button></div></div>`,
-      indices: () => X.indices.some(s => s.trim()) ? `<div class="hints"></div><div class="row"><button class="btn ghost indice" type="button">${esc(X.indiceBouton)}</button></div>` : ''
+        ? `<div class="card choix"><h3>${esc(X.reponse.question)}</h3>${X.reponse.aide ? `<p>${esc(X.reponse.aide)}</p>` : ''}${X.reponse.libQui.trim() ? `<p class="lib">${esc(X.reponse.libQui)}</p>` : ''}<div class="row qui"></div>${X.reponse.libQuand.trim() ? `<p class="lib">${esc(X.reponse.libQuand)}</p>` : ''}<div class="row quand"></div><div class="row"><button class="btn full accuser t-bloc" type="button" disabled>${esc(X.reponse.bouton)}</button></div></div>`
+        : `<div class="card choix"><h3>${esc(X.reponse.question)}</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="rep" autocomplete="off" autocapitalize="off" aria-label="${esc(X.reponse.question)}"><button class="btn valider t-bloc" type="button">${esc(X.reponse.bouton)}</button></div></div>`,
+      indices: () => X.indices.some(s => s.trim()) ? `<div class="hints"></div><div class="row"><button class="btn ghost indice t-bloc" type="button">${esc(X.indiceBouton)}</button></div>` : ''
     }[id]();
     return `<section class="enq-b${choisi === id ? ' choisi' : ''}${plein(b) ? '' : ' vide'}" data-b="${id}">${h}</section>`;
   }
@@ -612,8 +658,8 @@ function rendre(hote, data0, opts0){
   }
   function majChoix(){
     const qu = $r('.qui'), qd = $r('.quand');
-    if(qu) qu.innerHTML = X.personnages.map(p => `<button class="btn ghost${S.qui === p.id ? ' on' : ''}" type="button" data-q="${esc(p.id)}"><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</button>`).join('');
-    if(qd) qd.innerHTML = X.heures.map((h, k) => `<button class="btn ghost${S.quand === k ? ' on' : ''}" type="button" data-k="${k}">${esc(h)}</button>`).join('');
+    if(qu) qu.innerHTML = X.personnages.map(p => `<button class="btn ghost t-bloc t-choix${S.qui === p.id ? ' on' : ''}" type="button" data-q="${esc(p.id)}"><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</button>`).join('');
+    if(qd) qd.innerHTML = X.heures.map((h, k) => `<button class="btn ghost t-bloc t-choix${S.quand === k ? ' on' : ''}" type="button" data-k="${k}">${esc(h)}</button>`).join('');
     const a = $r('.accuser'); if(a) a.disabled = !(S.qui && S.quand !== null);
   }
   function poser(id, r){
@@ -705,8 +751,8 @@ function rendre(hote, data0, opts0){
       const v = $r('.verif'); if(v) v.textContent = l.length ? l.join(', ') + '.' : "Tous tes trajets collent avec les témoignages. À toi d'accuser !";
     }
     else if((b = c('.effacer'))){
-      if(!effT){ b.textContent = 'Sûr ? Touche encore'; effT = setTimeout(() => { const x = $r('.effacer'); if(x) x.textContent = 'Tout effacer'; effT = null; }, 3000); return; }
-      clearTimeout(effT); effT = null; b.textContent = 'Tout effacer';
+      if(!effT){ b.textContent = 'Sûr ? Touche encore'; effT = setTimeout(() => { const x = $r('.effacer'); if(x) x.textContent = X.carnet.effacer; effT = null; }, 3000); return; }
+      clearTimeout(effT); effT = null; b.textContent = X.carnet.effacer;
       if(sol){ X.solution = X.heures.map(() => ({})); if(O.quandSolution) O.quandSolution(clone(X.solution)); } else S.pos = X.heures.map(() => ({}));
       S.t = 0; S.pion = null; const v = $r('.verif'); if(v) v.textContent = ''; dessiner();
     }
@@ -752,8 +798,8 @@ function rendre(hote, data0, opts0){
    Le mot son prénom […] je le veux en gris dans la case […] quand tous les prénoms seront remplis et que la souris sera sortie du dernier prénom,
    on peut avoir la touche […] je pourrais aussi mettre un texte avant cette touche ») : ses parties sont des blocs, libres comme ceux d'une énigme
    (O.libre : {bloc : sa boîte}) ; sans boîtes (un jeu d'avant la V38), une colonne, comme avant. ---- */
-const PNOMS = {nombre: 'Le nombre de joueurs', joueurs: 'Les prénoms', avant: 'Le texte avant la touche', bouton: 'La touche pour commencer'};
-const PBLOCS = ['nombre', 'joueurs', 'avant', 'bouton'];
+const PNOMS = {nombre: 'Le nombre de joueurs', joueurs: 'Les prénoms', bouton: 'La touche pour commencer'};
+const PBLOCS = ['nombre', 'joueurs', 'bouton'];   // V40 : plus de « texte avant la touche » (Luc : « ne sert à rien ») ; un ancien devient un texte de la page (atelier)
 function parametrage(hote, data0, opts0){
   style();
   let X = normParam(data0), O = opts0 || {};
@@ -767,10 +813,9 @@ function parametrage(hote, data0, opts0){
   const voit = b => O.edition || b === 'nombre' || (b === 'joueurs' ? S.valide : S.valide && S.pret);   // dans l'atelier : tout, pour le placer
   function html(b){
     if(b === 'nombre') return `<div class="card nombre"><h3>${esc(X.question)}</h3><div class="nb"><button type="button" class="moins" aria-label="Un joueur de moins"${S.n <= X.mini ? ' disabled' : ''}>−</button><output aria-live="polite">${S.n}</output><button type="button" class="plus" aria-label="Un joueur de plus"${S.n >= X.maxi ? ' disabled' : ''}>+</button>`
-      + (S.valide && !O.edition ? '' : `<button type="button" class="btn valider">${esc(X.valider)}</button>`) + '</div></div>';
-    if(b === 'joueurs') return `<div class="joueurs">${S.joueurs.slice(0, S.n).map((j, i) => `<div class="card joueur" data-j="${i}"><label><span class="lib">Joueur ${i + 1}</span><input type="text" class="prenom" autocomplete="off" placeholder="Son prénom" aria-label="Joueur ${i + 1} : son prénom" value="${esc(j.prenom)}"></label>`
-      + (X.telephones ? `<span class="lib">Sur quel téléphone ?</span><div class="tels">${Array.from({length: S.n}, (x, k) => `<button type="button" data-tel="${k + 1}" class="${j.tel === k + 1 ? 'on' : ''}" aria-pressed="${j.tel === k + 1}">Téléphone ${k + 1}</button>`).join('')}</div>` : '') + '</div>').join('')}</div>`;
-    if(b === 'avant') return X.avant.trim() ? `<p class="lead avant">${esc(X.avant)}</p>` : '';
+      + (S.valide && !O.edition ? '' : `<button type="button" class="btn valider t-bloc">${esc(X.valider)}</button>`) + '</div></div>';
+    if(b === 'joueurs') return `<div class="joueurs">${S.joueurs.slice(0, S.n).map((j, i) => `<div class="joueur" data-j="${i}"><label class="j-nom"><span class="lib">${esc((X.joueur + ' ' + (i + 1)).trim())} :</span><input type="text" class="prenom" autocomplete="off" placeholder="${esc(X.prenom)}" aria-label="${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(X.prenom || 'son prénom')}" value="${esc(j.prenom)}"></label>`
+      + (X.telephones ? `<div class="j-tel">${X.quelTel.trim() ? `<span class="lib">${esc(X.quelTel)}</span>` : ''}<div class="tels">${Array.from({length: S.n}, (x, k) => `<button type="button" data-tel="${k + 1}" class="t-bloc t-choix${j.tel === k + 1 ? ' on' : ''}" aria-pressed="${j.tel === k + 1}">${esc(X.telephone)} ${k + 1}</button>`).join('')}</div></div>` : '') + '</div>').join('')}</div>`;
     return `<button class="btn full go" type="button">${esc(X.bouton)}</button>`;
   }
   function poser(b, vient){
@@ -791,7 +836,7 @@ function parametrage(hote, data0, opts0){
     }
     PBLOCS.forEach(b => poser(b));
   }
-  function devientPret(){ if(S.pret || !S.valide || !complet()) return; S.pret = true; poser('avant', true); poser('bouton', true); }
+  function devientPret(){ if(S.pret || !S.valide || !complet()) return; S.pret = true; poser('bouton', true); }
   const clic = e => {
     const c = s => e.target.closest(s); let b;
     if(c('.moins')){ S.n--; S.pret = S.pret && complet(); tout(); }
@@ -808,7 +853,7 @@ function parametrage(hote, data0, opts0){
   const saisie = e => {
     if(!e.target.classList.contains('prenom')) return;
     S.joueurs[+e.target.closest('[data-j]').dataset.j].prenom = e.target.value;
-    if(S.pret && !complet()){ S.pret = false; poser('avant'); poser('bouton'); }   // un prénom effacé : la touche repart
+    if(S.pret && !complet()){ S.pret = false; poser('bouton'); }   // un prénom effacé : la touche repart
   };
   const sortie = e => { if(e.target.classList && e.target.classList.contains('prenom')) setTimeout(devientPret, 0); };   // sorti d'une case : tout est écrit ? la touche arrive
   const touche = e => {
@@ -826,6 +871,7 @@ function parametrage(hote, data0, opts0){
     detruire(){ ECOUTE.forEach(([t, f]) => hote.removeEventListener(t, f)); PBLOCS.forEach(b => { const l = boites(), z = l && l[b]; if(z) z.innerHTML = ''; }); racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
 }
 
-window.Enigmes = {version: 39, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+const CADRE0 = {joueurs: 'sans'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
+window.Enigmes = {version: 40, CADRE0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO};
 })();

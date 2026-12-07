@@ -16,13 +16,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V39) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V40) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
    Pensé d'abord pour le téléphone (aperçu en haut, réglages en dessous) ; sur ordinateur, l'aperçu à gauche. Jamais de liste native. */
 :root{color-scheme:dark;--bg:#0b1513;--bg2:#12201d;--bg3:#182a26;--ink:#ece4d6;--soft:#a9b3ad;--line:#24372f;--acc:#7cc4b0;--warn:#e8b15a;--no:#e5786d}
 *{box-sizing:border-box;min-width:0}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}   /* V40 (Luc : « je veux pas d'ascenseur dans l'application […] on a tous des molettes ») */
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
 body{overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}
@@ -535,6 +536,9 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 .q-pres .polices button{min-height:38px;font-size:16px}
 .q-pres .ligne-pas{margin:10px 0}
 .q-pres .q-forme button{min-height:32px;padding:0 12px}
+.q-partie-t{margin:18px 0 4px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--acc)}   /* V40 : une partie du bloc (la question, les chiffres, la touche, le bloc) */
+.q-dos > .q-partie-t:first-child,.q-dos > .q-aide + .q-partie-t{margin-top:6px;padding-top:0;border-top:0}
+.q-partie{border-bottom:0}
 .q-tete{margin:2px 0 10px}   /* V37 : la photo de l'énigme : « Choisir » en haut, comme le dossier d'une image */
 .q-fl button,.q-item button{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:15px}
 .q-fl button:disabled{opacity:.35}
@@ -574,7 +578,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V39</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V40</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -582,7 +586,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=39"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=40"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -793,10 +797,10 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=39"></script>
-<script src="qr.js?v=39"></script>
-<!-- ?v= : à changer à chaque version (V39) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=39"></script>
-<script src="atelier.js?v=39"></script>
+<script src="../decors/manoir.js?v=40"></script>
+<script src="qr.js?v=40"></script>
+<!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
+<script src="../moteur/enigmes.js?v=40"></script>
+<script src="atelier.js?v=40"></script>
 </body>
 </html>

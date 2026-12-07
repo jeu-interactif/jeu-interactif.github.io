@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V39 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V40 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -532,15 +532,19 @@ function dispositionParam(X, f){   // rend {bloc ou 'titre' / 'texte' : {x, y, l
   if(pc){ const yj = 43, ya = r1(yj + hj + 1.5);
     return {titre: {x: 10, y: 7, l: 80, h: 9, taille: 56, align: 'center'}, texte: {x: 15, y: 17, l: 70, h: 5, taille: 20, align: 'center'},
             nombre: {x: 30, y: 25, l: 40, h: 16, z: 0, taille: 16, align: 'center'}, joueurs: {x: 20, y: yj, l: 60, h: hj, z: 0, taille: 16},
-            avant: {x: 20, y: ya, l: 60, h: 5, z: 0, taille: 16, align: 'center'}, bouton: {x: 37.5, y: r1(ya + 6), l: 25, h: 8, z: 0, taille: 16}}; }
+            bouton: {x: 37.5, y: ya, l: 25, h: 8, z: 0, taille: 16}}; }
   const yj = 34.5, ya = r1(yj + hj + 1);
   return {titre: {x: 5, y: 3.5, l: 90, h: 6, taille: 34, align: 'center'}, texte: {x: 6, y: 10, l: 88, h: 6, taille: 16, align: 'center'},
           nombre: {x: 4, y: 17, l: 92, h: 16, z: 0, taille: 16, align: 'center'}, joueurs: {x: 4, y: yj, l: 92, h: hj, z: 0, taille: 16},
-          avant: {x: 6, y: ya, l: 88, h: 5, z: 0, taille: 16, align: 'center'}, bouton: {x: 4, y: r1(ya + 6), l: 92, h: 6.5, z: 0, taille: 16}};
+          bouton: {x: 4, y: ya, l: 92, h: 6.5, z: 0, taille: 16}};
 }
 function assurerParam(p){   // chaque partie de la page de paramétrage a son bloc ; une page d'avant la V38 est convertie une fois
   const E = window.Enigmes; if(!p || p.type !== 'parametrage' || !E || !E.PBLOCS || !Array.isArray(p.elements)) return p;
   const X = p.parametrage = E.normParam(p.parametrage), vus = new Set();
+  const eAv = p.elements.find(e => e.type === 'bloc' && e.bloc === 'avant');   // V40 (Luc : « ce texte avant la touche ne sert à rien ») : écrit, il devient un texte de la page, à sa place
+  if(eAv && X.avant.trim()){ const id = nouvelId('e'); p.elements.push({id, type: 'texte', style: 'normal', texte: X.avant});
+    ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; const m = p.mises[f][eAv.id]; if(m) p.mises[f][id] = {x: m.x, y: m.y, l: m.l, h: m.h, z: m.z || 0, taille: Math.round((+m.taille || 16)*(f === 'pc' ? 1.25 : 1)), align: m.align || 'center'}; }); }
+  if(eAv){ X.avant = ''; ['tel', 'pc'].forEach(f => { if(p.mises[f]) delete p.mises[f][eAv.id]; }); }
   p.elements = p.elements.filter(e => e.type !== 'bloc' || (E.PBLOCS.includes(e.bloc) && !vus.has(e.bloc) && vus.add(e.bloc)));
   const manque = E.PBLOCS.filter(b => !vus.has(b)); if(!manque.length) return p;
   const D = {tel: dispositionParam(X, 'tel'), pc: dispositionParam(X, 'pc')};
@@ -1608,7 +1612,7 @@ function dossierQ(p, X, b){
       + `<div class="oui-non"><span>Sur la page</span><div class="seg">${qPuce('montre', !b.cache, 'Montrée')}${qPuce('cache', b.cache, 'Cachée')}</div></div>`
       + (im ? '<div class="rangee"><button type="button" class="petit" data-a="sansphoto">Sans photo</button></div>' : '');
   }
-  const vu = `<div class="oui-non q-vu"><span>Sur la page</span><div class="seg">${qPuce('montre', !b.cache, 'Montré')}${qPuce('cache', b.cache, 'Caché')}</div></div>`;   // V38 : après ce qu'on y écrit
+  const vu = `<div class="oui-non q-vu"><span>Sur la page</span><div class="seg">${qPuce('montre', !b.cache, 'Montré')}${qPuce('cache', b.cache, 'Caché')}</div></div>`, apres = [];   // V40 : dans « Le bloc », à la fin ; apres : les autres parties du bloc
   let h = eb ? '' : `<div class="q-haut"><div class="seg">${qPuce('montre', !b.cache, 'Montré')}${qPuce('cache', b.cache, 'Caché')}</div>`
     + (eb ? '' : (format === 'pc' ? `<div class="seg" aria-label="Sur l'ordinateur">${qPuce('pc:large', b.pc === 'large', 'Toute la largeur')}${qPuce('pc:gauche', b.pc === 'gauche', 'À gauche')}${qPuce('pc:droite', b.pc === 'droite', 'À droite')}</div>` : '')
       + `<span class="q-fl"><button type="button" data-a="haut" aria-label="Plus haut"${i <= 0 ? ' disabled' : ''}>↑</button><button type="button" data-a="bas" aria-label="Plus bas"${i >= X.blocs.length - 1 ? ' disabled' : ''}>↓</button></span>`) + '</div>';
@@ -1642,35 +1646,69 @@ function dossierQ(p, X, b){
     });
     if(X.personnages.length < E.MAXI_P) h += '<button type="button" class="petit" data-a="perso+">＋ Un personnage</button>';
   }
-  else if(b.id === 'carnet') h += qChamp('Le titre', 'carnet.titre', X.carnet.titre);
+  else if(b.id === 'carnet'){ h += qChamp('Le titre', 'carnet.titre', X.carnet.titre);
+    apres.push(['Les touches', qChamp('Pour vérifier', 'carnet.verifier', X.carnet.verifier) + qChamp('Pour tout effacer', 'carnet.effacer', X.carnet.effacer), 'touche']); }
   else if(b.id === 'reponse' && plan){
     const pret = X.reponse.qui && X.reponse.quand >= 0;
-    h += qChamp('La question', 'reponse.question', X.reponse.question) + qChamp('Sous la question', 'reponse.aide', X.reponse.aide)
+    h += qChamp('La question', 'reponse.question', X.reponse.question) + qChamp('Sous la question', 'reponse.aide', X.reponse.aide);
+    apres.push(['Le choix', qChamp('Avant les personnages', 'reponse.libQui', X.reponse.libQui)
       + `<div class="champ"><span class="lib">Le coupable</span><div class="q-chips">${X.personnages.map(pe => qPuce('qui:' + pe.id, X.reponse.qui === pe.id, `<span class="pt" style="background:${pe.couleur}"></span>${esc(pe.nom)}`)).join('')}</div></div>`
+      + qChamp('Avant les heures', 'reponse.libQuand', X.reponse.libQuand)
       + `<div class="champ"><span class="lib">À quelle heure</span><div class="q-chips">${X.heures.map((t, k) => qPuce('quand:' + k, X.reponse.quand === k, esc(t))).join('')}</div></div>`
-      + (pret ? '' : '<p class="q-etat">Choisis le coupable et l\'heure : sinon, personne ne peut trouver.</p>')
-      + qChamp('Quand c\'est trouvé : le titre', 'reponse.gagneTitre', X.reponse.gagneTitre) + qChamp('L\'explication', 'reponse.gagneTexte', X.reponse.gagneTexte, true)
-      + qChamp('Le bon coupable, à une autre heure', 'reponse.fauxHeure', X.reponse.fauxHeure) + qChamp('La bonne heure, un autre coupable', 'reponse.fauxQui', X.reponse.fauxQui) + qChamp('Sinon', 'reponse.faux', X.reponse.faux);
+      + (pret ? '' : '<p class="q-etat">Choisis le coupable et l\'heure : sinon, personne ne peut trouver.</p>')]);
+    apres.push(['Les touches', qChamp('La touche pour accuser', 'reponse.bouton', X.reponse.bouton), 'touche']);
+    apres.push(['Les messages', qChamp('Quand c\'est trouvé : le titre', 'reponse.gagneTitre', X.reponse.gagneTitre) + qChamp('L\'explication', 'reponse.gagneTexte', X.reponse.gagneTexte, true)
+      + qChamp('Le bon coupable, à une autre heure', 'reponse.fauxHeure', X.reponse.fauxHeure) + qChamp('La bonne heure, un autre coupable', 'reponse.fauxQui', X.reponse.fauxQui) + qChamp('Sinon', 'reponse.faux', X.reponse.faux)]);
   }
   else if(b.id === 'reponse'){
-    h += qChamp('La question', 'reponse.question', X.reponse.question)
-      + `<div class="champ"><span class="lib">Les bonnes réponses (sans compter les accents ni les majuscules)</span>${qListe(X.reponse.acceptes, 'reponse.acceptes', 'acc')}<button type="button" class="petit" data-a="acc+">＋ Une bonne réponse</button></div>`
-      + `<p class="q-etat" id="qSansRep"${X.reponse.acceptes.some(s => s.trim()) ? ' hidden' : ''}>Aucune bonne réponse : personne ne peut trouver.</p>`
-      + qChamp('Quand c\'est trouvé : le titre', 'reponse.gagneTitre', X.reponse.gagneTitre) + qChamp('L\'explication', 'reponse.gagneTexte', X.reponse.gagneTexte, true) + qChamp('Une mauvaise réponse', 'reponse.faux', X.reponse.faux);
+    h += qChamp('La question', 'reponse.question', X.reponse.question);
+    apres.push(['La touche', qChamp('Son texte', 'reponse.bouton', X.reponse.bouton), 'touche']);
+    apres.push(['Les bonnes réponses', `<div class="champ"><span class="lib">Sans compter les accents ni les majuscules</span>${qListe(X.reponse.acceptes, 'reponse.acceptes', 'acc')}<button type="button" class="petit" data-a="acc+">＋ Une bonne réponse</button></div>`
+      + `<p class="q-etat" id="qSansRep"${X.reponse.acceptes.some(s => s.trim()) ? ' hidden' : ''}>Aucune bonne réponse : personne ne peut trouver.</p>`]);
+    apres.push(['Les messages', qChamp('Quand c\'est trouvé : le titre', 'reponse.gagneTitre', X.reponse.gagneTitre) + qChamp('L\'explication', 'reponse.gagneTexte', X.reponse.gagneTexte, true) + qChamp('Une mauvaise réponse', 'reponse.faux', X.reponse.faux)]);
   }
-  else if(b.id === 'indices') h += qChamp('Le texte de la touche', 'indiceBouton', X.indiceBouton) + `<div class="champ"><span class="lib">Les indices, un à la fois</span>${qListe(X.indices, 'indices', 'indice', true)}<button type="button" class="petit" data-a="indice+">＋ Un indice</button></div>`;
-  if(eb) h += vu;
-  if(eb && !b.cache) h += qPresentation(eb, 'q', mise(p, format, eb.id));   // V37 ; V38 : après ce qu'on y écrit (comme une touche : son texte, puis son allure)
-  return h;
+  else if(b.id === 'indices'){ h += `<div class="champ"><span class="lib">Les indices, un à la fois</span>${qListe(X.indices, 'indices', 'indice', true)}<button type="button" class="petit" data-a="indice+">＋ Un indice</button></div>`;
+    apres.push(['La touche', qChamp('Son texte', 'indiceBouton', X.indiceBouton), 'touche']); }   // V40 : dans l'ordre de la page : les indices, puis la touche
+  if(!eb) return h + apres.map(([t, x]) => qTitre(t) + x).join('');
+  const m = mise(p, format, eb.id);
+  if(!b.cache) h += qAllure(eb, m, 'q');   // V40 (Luc, 07/12 : « la question […] il faudrait la police tout de suite ») : chaque partie : son contenu, puis tout de suite son allure
+  apres.forEach(([t, x, part]) => { h += qTitre(t) + x + (part && !b.cache ? qPartie(eb, part, 'q') : ''); });
+  return h + qPlace(eb, 'q', b.id, vu, b.cache);
 }
-function qPresentation(e, pre, m){   // V37 (Luc : « changer le caractère, […] mettre en italique ») : la police, les lettres, la taille, la couleur et la place du bloc ; V38 : l'alignement
+const qTitre = t => `<p class="q-partie-t">${esc(t)}</p>`;   // V40 : une partie du bloc (la question, les chiffres, la touche…)
+const qCouleurs = (lib, a, v, L) => `<div class="champ"><span class="lib">${lib}</span><div class="fonds q-encres">${L.map(([c, t]) => `<button type="button" data-a="${a}${c}" aria-pressed="${v === c}" aria-label="${esc(t)}" title="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>`;
+const PARTIES = {chiffres: {taille: 34}, touche: {taille: 16}};   // V40 : les parties d'un bloc qui ont leur allure à elles (la taille d'origine de leurs lettres)
+const TAILLE_TOUCHE = {petite: 13, moyenne: 16, grande: 19};   // V40 : la taille des lettres d'une petite, moyenne, grande touche
+const forme0 = eb => eb.bloc === 'joueurs' ? 'petite' : 'moyenne';   // V40 : la taille d'une touche que Luc n'a pas choisie (les téléphones : petites, Luc : « des petites touches plus discrètes »)
+const taille0 = (eb, c) => c === 'touche' ? TAILLE_TOUCHE[((eb.parties || {}).touche || {}).forme || forme0(eb)] : PARTIES[c].taille;
+const AVEC_CADRE = ['nombre', 'joueurs', 'regles', 'reponse', 'temoignages'];   // V40 : les blocs qui ont un cadre (une carte)
+const FONDS_CADRE = [['#0b1513', 'Nuit'], ['#10201c', 'Vert sombre'], ['#16213a', 'Bleu nuit'], ['#2b1d2e', 'Prune'], ['#33261a', 'Brun'], ['#000000', 'Noir'], ['#e9e1d3', 'Ivoire'], ['#ffffff', 'Blanc']];
+function qAllure(e, m, pre){   // V40 : l'allure de la partie principale du bloc : police, lettres, taille, alignement, couleur
   const pol = POLICES.some(x => x[0] === e.police) ? e.police : '', al = (m && m.align) || 'left';
-  pre = pre || 'q';
   return `<div class="q-pres"><div class="champ"><span class="lib">La police</span><div class="polices q-polices">${qPuce('pol:', !pol, 'D’origine')}${POLICES.map(([k, t, fam]) => qPuce('pol:' + k, pol === k, t, esc('font-family:' + fam))).join('')}</div></div>
     <div class="ligne-pas"><span class="lib-pas">Les lettres</span><div class="seg q-forme">${qPuce('forme:gras', grasDe(e), '<b>Gras</b>')}${qPuce('forme:italique', !!e.italique, '<em>Italique</em>')}</div><span class="lib-pas">Taille</span><div id="${pre}Taille"></div></div>
     <div class="ligne-pas"><span class="lib-pas">Le texte</span><div class="seg q-align">${qPuce('align:left', al === 'left', 'À gauche')}${qPuce('align:center', al === 'center', 'Au centre')}${qPuce('align:right', al === 'right', 'À droite')}</div></div>
-    <div class="champ"><span class="lib">La couleur</span><div class="fonds q-encres">${ENCRES.map(([c, t]) => `<button type="button" data-a="encre:${c}" aria-pressed="${e.couleur === c}" aria-label="${esc(t)}" title="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>
-    <div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="${pre}L"></div><span class="lib-pas">Hauteur</span><div id="${pre}H"></div></div></div>`;
+    <div class="champ"><span class="lib">La couleur</span><div class="fonds q-encres">${ENCRES.map(([c, t]) => `<button type="button" data-a="encre:${c}" aria-pressed="${e.couleur === c}" aria-label="${esc(t)}" title="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div></div>`;
+}
+function qPartie(eb, cle, pre){   // V40 (Luc : « la touche valider, et là, de nouveau, je peux avoir sa police, son caractère gras, son italique, et le fond de la couleur de la touche » ;
+  // « je veux pouvoir choisir la couleur […] des petites touches ou des grandes touches ») : l'allure d'une partie du bloc (les chiffres, les touches)
+  const o = (eb.parties || {})[cle] || {}, pol = POLICES.some(x => x[0] === o.police) ? o.police : '', a = v => 'part:' + cle + '|' + v, touche = cle === 'touche';
+  const f0 = o.forme || forme0(eb), gras = cle === 'chiffres' ? o.gras !== false : o.gras === true;   // les chiffres sont gras d'origine
+  return `<div class="q-pres q-partie"><div class="champ"><span class="lib">Sa police</span><div class="polices q-polices">${qPuce(a('pol|'), !pol, 'Comme le bloc')}${POLICES.map(([k, t, fam]) => qPuce(a('pol|' + k), pol === k, t, esc('font-family:' + fam))).join('')}</div></div>
+    <div class="ligne-pas"><span class="lib-pas">Les lettres</span><div class="seg q-forme">${qPuce(a('gras|'), gras, '<b>Gras</b>')}${qPuce(a('italique|'), !!o.italique, '<em>Italique</em>')}</div><span class="lib-pas">Taille</span><div id="${pre}T-${cle}"></div></div>`
+    + (touche ? `<div class="ligne-pas"><span class="lib-pas">Sa taille</span><div class="seg q-forme">${[['petite', 'Petite'], ['moyenne', 'Moyenne'], ['grande', 'Grande']].map(([k, t]) => qPuce(a('forme|' + k), f0 === k, t)).join('')}</div></div>`
+      + qCouleurs('Son fond', a('fond|'), o.fond, COULEURS_TOUCHE) : '')
+    + qCouleurs(touche ? 'Ses lettres' : 'Leur couleur', a('couleur|'), o.couleur, ENCRES) + '</div>';
+}
+function qPlace(eb, pre, b, vu, cache){   // V40 : « Le bloc », à la fin : montré ou caché, son cadre (sans, plein, flou ; son fond, son bord), sa largeur, sa hauteur
+  let h = qTitre('Le bloc') + (vu || '');
+  if(cache) return h;
+  if(AVEC_CADRE.includes(b)){
+    const c = eb.carte || {}, f = ['sans', 'plein', 'flou'].includes(c.forme) ? c.forme : ((QE().CADRE0 || {})[b] || 'plein');
+    h += `<div class="oui-non"><span>Le cadre</span><div class="seg">${qPuce('carte:forme|sans', f === 'sans', 'Sans')}${qPuce('carte:forme|plein', f === 'plein', 'Plein')}${qPuce('carte:forme|flou', f === 'flou', 'Flou')}</div></div>`;
+    if(f !== 'sans') h += qCouleurs('Son fond', 'carte:fond|', c.fond, FONDS_CADRE) + qCouleurs('Son bord', 'carte:bord|', c.bord, ENCRES);
+  }
+  return h + `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="${pre}L"></div><span class="lib-pas">Hauteur</span><div id="${pre}H"></div></div>`;
 }
 function bacEnColonne(p, eb){ const m = mise(p, format, eb.id), [W, H] = FORMATS[format]; return m.h/100*H > m.l/100*W*1.15; }   // comme le moteur : plus haut que large
 function formerBac(p, eb, col){   // V39 : « En ligne » / « En colonne » : le bac change de forme, à la même place ; les pions suivent sa forme
@@ -1680,6 +1718,17 @@ function formerBac(p, eb, col){   // V39 : « En ligne » / « En colonne » : l
   if(m.x + m.l > 100) m.x = +Math.max(0, 100 - m.l).toFixed(1);
 }
 function presenter(p, eb, act, x){   // V37-V38 : la présentation d'un bloc (énigme ou paramétrage) : rend true si c'en était
+  if(act === 'part'){ const [c, k, v] = String(x).split('|'), T = eb.parties = eb.parties || {}, o = T[c] = T[c] || {};   // V40 : une partie du bloc
+    if(k === 'pol'){ if(v) o.police = v; else delete o.police; }
+    else if(k === 'gras' && c === 'chiffres'){ if(o.gras === false) delete o.gras; else o.gras = false; }   // gras d'origine : la touche les rend fins
+    else if(k === 'gras' || k === 'italique'){ if(o[k]) delete o[k]; else o[k] = true; }
+    else if(k === 'forme') o.forme = v;
+    else if(k === 'fond' || k === 'couleur'){ if(o[k] === v) delete o[k]; else o[k] = v; }
+    if(!Object.keys(o).length) delete T[c]; if(!Object.keys(T).length) delete eb.parties;
+    changer(true); return true; }
+  if(act === 'carte'){ const [k, v] = String(x).split('|'), c = eb.carte = eb.carte || {};   // V40 : le cadre du bloc
+    if(k === 'forme') c.forme = v; else if(c[k] === v) delete c[k]; else c[k] = v;
+    changer(true); return true; }
   if(act === 'pol'){ if(x) eb.police = x; else delete eb.police; changer(true); return true; }
   if(act === 'encre'){ if(eb.couleur === x) delete eb.couleur; else eb.couleur = x; changer(true); return true; }
   if(act === 'forme'){ basculer(eb, x); return true; }
@@ -1691,6 +1740,8 @@ function brancherPres(p, eb, pre){   // la taille, la largeur, la hauteur du blo
   if($(pre + 'Taille')) pas($(pre + 'Taille'), () => +m.taille || 16, v => { m.taille = v; changer(true); }, {mini: 6, maxi: 60, saut: 1, unite: '', fleches: true});
   if($(pre + 'L')) pas($(pre + 'L'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 5, maxi: 100, saut: 2, unite: ' %', fleches: true});
   if($(pre + 'H')) pas($(pre + 'H'), () => +m.h, v => { m.h = v; changer(true); }, {mini: 3, maxi: 400, saut: 1, unite: ' %', fleches: true});
+  Object.keys(PARTIES).forEach(c => { const z = $(pre + 'T-' + c); if(z) pas(z, () => +((eb.parties || {})[c] || {}).taille || taille0(eb, c),   // V40 : la taille des lettres d'une partie
+    v => { const T = eb.parties = eb.parties || {}; (T[c] = T[c] || {}).taille = v; changer(true); }, {mini: 8, maxi: 120, saut: 1, unite: '', fleches: true}); });
 }
 function rendreQ(p){
   const box = $('pgEnigme'), E = QE(); if(!box || !E) return;
@@ -1733,7 +1784,7 @@ function brancherQ(){
       qPhoto = ''; qRefaire(p); return; }
     const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
     const a = b.dataset.a, [act, x, y] = a.split(':'), bl = X.blocs.find(z => z.id === qOuvert), k = +x;
-    if(['pol', 'encre', 'forme', 'align'].includes(act)){ const eb = elBloc(p, qOuvert); if(eb && presenter(p, eb, act, x)) rendreQ(p); return; }   // V37-V38 : la présentation du bloc (son élément)
+    if(['pol', 'encre', 'forme', 'align', 'part', 'carte'].includes(act)){ const eb = elBloc(p, qOuvert); if(eb && presenter(p, eb, act, x)) rendreQ(p); return; }   // V37-V38 : la présentation du bloc (son élément)
     if(act === 'bac'){ const eb = elBloc(p, qOuvert); if(eb){ formerBac(p, eb, x === 'colonne'); changer(true); rendreQ(p); } return; }   // V39 : le bac des pions en ligne ou en colonne
     if(act === 'montre' || act === 'cache'){ if(bl) bl.cache = act === 'cache'; }
     else if(act === 'pc'){ if(bl) bl.pc = x; }
@@ -1776,21 +1827,23 @@ function brancherQ(){
    de l'énigme (une ligne par bloc ; son dossier : sa présentation, une petite aide, ce qu'on y écrit). ---------- */
 let pOuvert = '', pPage = '';
 const AIDE_PARAM = {
-  nombre: 'Le joueur choisit combien ils sont avec − et +, puis touche « Valider » : les cases des prénoms arrivent alors.',
-  joueurs: 'Une case par joueur, avec « Son prénom » écrit en gris dedans. S\'ils jouent sur plusieurs téléphones, chacun dit le sien.',
-  avant: 'Facultatif : une phrase qui arrive avec la touche, quand tous les prénoms sont écrits. Vide, rien ne s\'affiche.',
+  nombre: 'Le joueur choisit combien ils sont avec − et +, puis touche « Valider » : les prénoms arrivent alors.',
+  joueurs: '« Joueur 1 : », puis la ligne où il écrit son prénom (en gris tant qu\'il n\'a rien écrit). S\'ils jouent sur plusieurs téléphones, chacun touche le sien.',
   bouton: 'Elle arrive quand tous les prénoms sont écrits et qu\'on sort de la dernière case. Elle mène à la page suivante.'
 };
-function dossierP(p, X, b){
-  const eb = elBloc(p, b), champ = (lib, k, v, long) => long ? `<label class="champ"><span class="lib">${lib}</span><textarea data-pk="${k}">${esc(v)}</textarea></label>`
+function dossierP(p, X, b){   // V40 (Luc, 07/12 : « la question combien de joueurs […] la police tout de suite, puis après au moins 1 au plus 6 […] et ensuite on passe à la touche valider ») : une partie après l'autre
+  const eb = elBloc(p, b), m = eb ? mise(p, format, eb.id) : null, champ = (lib, k, v, long) => long ? `<label class="champ"><span class="lib">${lib}</span><textarea data-pk="${k}">${esc(v)}</textarea></label>`
     : `<label class="champ"><span class="lib">${lib}</span><input type="text" data-pk="${k}" autocomplete="off" value="${esc(v)}"></label>`;
+  const allure = () => eb ? qAllure(eb, m, 'p') : '', partie = c => eb ? qPartie(eb, c, 'p') : '';
   let h = `<p class="q-aide q-aide-bloc">${esc(AIDE_PARAM[b] || '')}</p>`;
-  if(b === 'nombre') h += champ('La question', 'question', X.question)
-    + '<div class="oui-non"><span>Au moins</span><div id="pMini"></div></div><div class="oui-non"><span>Au plus</span><div id="pMaxi"></div></div>' + champ('La touche pour valider', 'valider', X.valider);
-  else if(b === 'joueurs') h += '<div class="oui-non"><span id="lpTel">Demander sur quel téléphone joue chacun</span><div class="seg" id="pTel" role="group" aria-labelledby="lpTel"></div></div>';
-  else if(b === 'avant') h += champ('Le texte', 'avant', X.avant, true);
-  else h += champ('Son texte', 'bouton', X.bouton);
-  return h + (eb ? qPresentation(eb, 'p', mise(p, format, eb.id)) : '');   // ce qu'on y écrit, puis son allure
+  if(b === 'nombre') h += qTitre('La question') + champ('Son texte', 'question', X.question) + allure()
+    + qTitre('Le nombre') + '<div class="oui-non"><span>Au moins</span><div id="pMini"></div></div><div class="oui-non"><span>Au plus</span><div id="pMaxi"></div></div>' + partie('chiffres')
+    + qTitre('La touche') + champ('Son texte', 'valider', X.valider) + partie('touche');
+  else if(b === 'joueurs') h += qTitre('Les prénoms') + champ('Le mot avant le numéro', 'joueur', X.joueur) + champ('En gris, là où il écrit', 'prenom', X.prenom) + allure()
+    + qTitre('Le téléphone') + '<div class="oui-non"><span id="lpTel">Demander sur quel téléphone joue chacun</span><div class="seg" id="pTel" role="group" aria-labelledby="lpTel"></div></div>'
+    + (X.telephones ? champ('La question', 'quelTel', X.quelTel) + champ('Le mot sur les touches', 'telephone', X.telephone) + partie('touche') : '');
+  else h += qTitre('La touche') + champ('Son texte', 'bouton', X.bouton) + allure();
+  return h + (eb ? qPlace(eb, 'p', b) : '');   // la place du bloc, à la fin
 }
 function rendreParam(p){
   const box = $('pgParam'), E = QE(); if(!box || !E) return;
@@ -1805,11 +1858,11 @@ function rendreParam(p){
     + '<div class="rangee"><button type="button" class="petit" id="pDispo">⤢ Remettre la disposition proposée</button></div>';
   $('panneau').scrollTop = haut;
   confirmer($('pDispo'), () => { remettreDisposition(p); changer(true); rendreParam(p); });
-  const eb = pOuvert ? elBloc(p, pOuvert) : null; if(eb) brancherPres(p, eb, 'p');
+  const eb = pOuvert ? elBloc(p, pOuvert) : null; if(eb) brancherPres(p, eb, 'p');   // (V40 : la taille des chiffres et des touches aussi)
   const unite = v => v > 1 ? ' joueurs' : ' joueur';
   if($('pMini')) pas($('pMini'), () => X.mini, v => { X.mini = v; if(X.maxi < v) X.maxi = v; changer(); rendreParam(p); }, {mini: 1, maxi: 12, saut: 1, unite: unite(X.mini)});
   if($('pMaxi')) pas($('pMaxi'), () => X.maxi, v => { X.maxi = Math.max(v, X.mini); changer(); rendreParam(p); }, {mini: 1, maxi: 12, saut: 1, unite: unite(X.maxi)});
-  if($('pTel')) seg($('pTel'), [[true, 'Oui'], [false, 'Non']], () => X.telephones, v => { X.telephones = v; changer(); });
+  if($('pTel')) seg($('pTel'), [[true, 'Oui'], [false, 'Non']], () => X.telephones, v => { X.telephones = v; changer(); rendreParam(p); });   // V40 : ses mots et ses touches suivent
 }
 function brancherP(){
   const box = $('pgParam'), pg = () => { const p = pageCourante(); return p && p.type === 'parametrage' ? p : null; };

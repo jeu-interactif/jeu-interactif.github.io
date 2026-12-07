@@ -13,14 +13,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V39). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V40). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
    on écrit dans les textes (touchés une 2e fois), et le clic droit (appui long) ouvre leur menu dans l'atelier.
    V32 : une page peut être une énigme (p.type 'enigme') ou la page de paramétrage des joueurs (p.type 'parametrage') : moteur/enigmes.js les fait. */
 :root{color-scheme:dark;--bg:#0b1513;--ink:#ece4d6;--soft:#a9b3ad;--acc:#7cc4b0;--k:1;--e:1}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;scrollbar-width:none}
+*::-webkit-scrollbar{display:none}   /* V40 (Luc : « je veux pas d'ascenseur dans l'application […] on a tous des molettes ») : on fait défiler au doigt ou à la molette */
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -82,9 +83,9 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V39</p>
-<script src="/decors/manoir.js?v=39"></script>
-<script src="/moteur/enigmes.js?v=39"></script>
+<p class="ver" id="ver">V40</p>
+<script src="/decors/manoir.js?v=40"></script>
+<script src="/moteur/enigmes.js?v=40"></script>
 <script>
 (function(){
 'use strict';
@@ -130,6 +131,7 @@ function fondsPoser(L){   // chaque fond couvre tout l'écran : sa couleur, et s
 function sansEnigme(){
   if(!enq) return;
   if(enq.inst) enq.inst.detruire();
+  if(enq.mo) enq.mo.disconnect();
   noeuds.forEach((o, id) => { if(enq.n.contains(o.n)){ clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); noeuds.delete(id); } });   // V37 : les blocs de l'énigme partent avec elle
   enq.n.remove(); enq = null;
 }
@@ -180,6 +182,52 @@ function parler(o, v, el){   // V35 (Luc, 06/12 : « mettre la séquence vidéo 
   v.addEventListener('ended', () => montrerB('↻', 'Réécouter'));
   o.tSon = setTimeout(lancer, Math.max(0, +el.delai || 0)*1000);   // à son heure (la Chronologie de la page)
 }
+function partie(n, s, k, o){   // V40 (Luc : « je ne peux pas changer le style d'écriture des chiffres […] ni du mot valider ») : l'allure d'une partie d'un bloc ; k : 'c' (chiffres), 't' (touches)
+  o = o && typeof o === 'object' ? o : {};
+  const v = (nom, x) => { if(x) s.setProperty('--' + k + '-' + nom, x); else s.removeProperty('--' + k + '-' + nom); };
+  const pol = POLICES[o.police] || '', coul = /^#[0-9a-f]{6}$/i.test(o.couleur || '') ? o.couleur : '', fond = /^#[0-9a-f]{6}$/i.test(o.fond || '') ? o.fond : '', t = Math.max(0, Math.min(200, +o.taille || 0));
+  v('police', pol); v('couleur', coul); v('fond', fond); v('sur', fond ? (clair(fond) ? '#10140f' : '#fbf7ef') : ''); v('taille', t ? t + 'px' : '');
+  n.classList.toggle(k + '-pol', !!pol); n.classList.toggle(k + '-coul', !!coul); n.classList.toggle(k + '-fond', !!fond); n.classList.toggle(k + '-taille', !!t);
+  n.classList.toggle(k + '-gras', o.gras === true); n.classList.toggle(k + '-maigre', o.gras === false); n.classList.toggle(k + '-ital', !!o.italique);
+}
+function cadre(n, s, el){   // V40 (Luc : « un encadré d'une autre couleur […] le fond de ces encadrés […] qui puisse être flou ») : sans, plein ou flou ; son fond, son bord
+  const c = el.carte && typeof el.carte === 'object' ? el.carte : {}, forme = ['sans', 'plein', 'flou'].includes(c.forme) ? c.forme : ((window.Enigmes && Enigmes.CADRE0 || {})[el.bloc] || 'plein');
+  const fond = /^#[0-9a-f]{6}$/i.test(c.fond || '') ? c.fond : '', bord = /^#[0-9a-f]{6}$/i.test(c.bord || '') ? c.bord : '';
+  ['sans', 'plein', 'flou'].forEach(k => n.classList.toggle('k-' + k, forme === k));
+  if(fond){ s.setProperty('--k-fond', fond); s.setProperty('--k-voile', 'rgba(' + [1, 3, 5].map(i => parseInt(fond.slice(i, i + 2), 16)).join(',') + ',.45)'); } else { s.removeProperty('--k-fond'); s.removeProperty('--k-voile'); }
+  if(bord) s.setProperty('--k-bord', bord); else s.removeProperty('--k-bord');
+  n.classList.toggle('k-bord', !!bord);
+}
+/* V40 (Luc : « que ça descende sur la page » ; « le bas est coupé, ce qui n'est pas du tout agréable ») : un bloc dont le contenu dépasse son cadre grandit,
+   et ce qui est dessous (dans sa largeur) descend d'autant. À l'écran seulement : sa place dans l'atelier ne change pas. */
+const FIXES = new Set(['photo', 'plan', 'pions', 'bouton']);
+let tEtendre = 0;
+function etendre(){
+  tEtendre = 0;
+  if(!enq || !enq.libre) return;
+  const p = pageCourante(); if(!p) return;
+  const H = enq.n.clientHeight || 1, L = [];
+  noeuds.forEach((o, id) => { if(!enq.n.contains(o.n)) return; const m = miseDe(p, id); if(m.plein && o.type === 'image') return; L.push({o, m, id}); });
+  L.forEach(x => {
+    const o = x.o, n = o.n; x.plus = 0;
+    if(o.type !== 'bloc' || FIXES.has(o.bloc) || (geste && geste.id === x.id && geste.agrandir)) return;
+    n.style.height = x.m.h + '%';
+    const c = n.querySelector('.enq-libre'); if(!c) return;
+    if(roEtendre) [c, ...c.children].forEach(e => roEtendre.observe(e));   // la page qui s'affiche, une police qui arrive, une image : les tailles changent sans changer la page
+    if(!c.offsetHeight) return;
+    const k = n.clientHeight/c.offsetHeight, besoin = Math.ceil(c.scrollHeight*k);
+    if(besoin > n.clientHeight + 1){ x.plus = (besoin - n.clientHeight)/H*100; n.style.height = besoin + 'px'; }
+  });
+  const G = L.filter(x => x.plus > 0);
+  L.forEach(x => {
+    if(geste && geste.id === x.id && geste.bouge) return;
+    const off = G.reduce((t, g) => t + (g !== x && x.m.y >= g.m.y + g.m.h - .5 && x.m.x < g.m.x + g.m.l && x.m.x + x.m.l > g.m.x ? g.plus : 0), 0);
+    x.o.pousse = off; x.o.n.style.top = (x.m.y + off) + '%';
+  });
+}
+const etendreBientot = () => { if(!tEtendre) tEtendre = requestAnimationFrame(etendre); };
+const roEtendre = window.ResizeObserver ? new ResizeObserver(etendreBientot) : null;
+if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', etendreBientot);
 function rendre(){
   const p = pageCourante();
   if(!p){ vider(); return; }
@@ -221,6 +269,10 @@ function rendre(){
       if(/^#[0-9a-f]{3,8}$/i.test(el.couleur || '')) s.setProperty('--q-couleur', el.couleur); else s.removeProperty('--q-couleur');
       n.classList.toggle('q-gras', el.gras === true); n.classList.toggle('q-italique', !!el.italique);
       if(/^#[0-9a-f]{6}$/i.test(el.couleur || '')) s.setProperty('--q-sur', clair(el.couleur) ? '#10140f' : '#fbf7ef'); else s.removeProperty('--q-sur');   // V38 : la touche du paramétrage, à sa couleur
+      const PT = el.parties && typeof el.parties === 'object' ? el.parties : {};   // V40 : les chiffres, les touches du bloc : leur allure à elles
+      partie(n, s, 'c', PT.chiffres); partie(n, s, 't', PT.touche);
+      const fo = (PT.touche || {}).forme; ['petite', 'moyenne', 'grande'].forEach(k => n.classList.toggle('t-' + k, fo === k));
+      cadre(n, s, el);
       const al = {left: 'flex-start', center: 'center', right: 'flex-end'}[m.align];   // V38 (Luc : « coller le texte sur le côté gauche ou le mettre centré »)
       n.classList.toggle('q-aligne', !!al);
       if(al){ s.setProperty('--q-align', m.align); s.setProperty('--q-justif', al); } else { s.removeProperty('--q-align'); s.removeProperty('--q-justif'); }
@@ -252,6 +304,7 @@ function rendre(){
   });
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
   if(enig) poserEnigme(p, libre);
+  if(libre) etendre();
   if(ecrit && !noeuds.has(ecrit)) ecrit = null;
   let v = scene.querySelector('.vide');
   if(ATELIER && !vus.size){ if(!v){ v = document.createElement('div'); v.className = 'vide'; scene.appendChild(v); } v.textContent = ''; }   // une page vide : rien d'écrit (Luc, V13 : pas de textes d'explication)
@@ -266,7 +319,8 @@ function lirePartie(){ if(ATELIER) return partieIci; try{ return JSON.parse(loca
 function garderPartie(x){ if(ATELIER){ partieIci = x; return; } try{ localStorage.setItem(CLE_PARTIE, JSON.stringify(x)); }catch(e){} }
 function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses blocs libres, c'est la page, qui défile si elle est plus haute que l'écran
   if(enq && (enq.id !== p.id || enq.type !== p.type || enq.libre !== libre)) sansEnigme();
-  if(!enq){ const n = document.createElement('div'); n.className = 'enq-hote' + (libre ? ' libre' : ''); scene.appendChild(n); enq = {id: p.id, type: p.type, n, inst: null, libre}; }
+  if(!enq){ const n = document.createElement('div'); n.className = 'enq-hote' + (libre ? ' libre' : ''); scene.appendChild(n); enq = {id: p.id, type: p.type, n, inst: null, libre};
+    if(libre && window.MutationObserver){ enq.mo = new MutationObserver(etendreBientot); enq.mo.observe(n, {childList: true, subtree: true, characterData: true}); n.addEventListener('load', etendreBientot, true); } }   // V40 : un bloc qui change (un joueur de plus, un indice) : la page suit
   return enq.n;
 }
 function poserEnigme(p, libre){
@@ -506,7 +560,7 @@ scene.addEventListener('pointermove', e => {
     s.width = g.l + '%'; if(txt) s.minHeight = g.h + '%'; else s.height = g.h + '%';
   } else {
     g.x = arrondi(g.m.x + dx); g.y = arrondi(g.m.y + dy);
-    s.left = g.x + '%'; s.top = g.y + '%';
+    s.left = g.x + '%'; s.top = (g.y + (noeuds.get(g.id).pousse || 0)) + '%';   // V40 : poussé par un bloc qui a grandi au-dessus
   }
   g.bouge = true;
 });
@@ -540,7 +594,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 39, appliquer, montrer, vignette, jouer, essayerTransition,
+  version: 40, appliquer, montrer, vignette, jouer, essayerTransition,
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
