@@ -144,7 +144,8 @@ const MSG0 = {bon: {place: 'milieu'}, faux: {place: 'haut'}};
 const HEX = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '';
 function normMsg(m0, k){
   const m = m0 && typeof m0 === 'object' ? m0 : {};
-  return {fond: HEX(m.fond), image: txt(m.image), police: txt(m.police), gras: typeof m.gras === 'boolean' ? m.gras : null, italique: !!m.italique,
+  return {fond: HEX(m.fond), image: txt(m.image), idee: txt(m.idee), police: txt(m.police), gras: typeof m.gras === 'boolean' ? m.gras : null, italique: !!m.italique,
+          souligne: ['simple', 'double', 'pointille', 'tirets', 'ondule'].includes(m.souligne) ? m.souligne : '', souligneCouleur: HEX(m.souligneCouleur), barre: !!m.barre,   // V56
           taille: ['petite', 'moyenne', 'grande'].includes(m.taille) ? m.taille : 'moyenne', couleur: HEX(m.couleur),
           place: ['haut', 'milieu', 'bas'].includes(m.place) ? m.place : MSG0[k].place, son: ['aucun', 'petit', 'voix'].includes(m.son) ? m.son : 'petit',
           timbre: typeof m.timbre === 'string' && m.timbre ? m.timbre : 'femme', vibrer: m.vibrer !== false};
@@ -594,6 +595,7 @@ const CSS = `
 .enq-toast.m-gras,.enq-gagne.m-gras p{font-weight:700}
 .enq-toast.m-fin,.enq-gagne.m-fin h2{font-weight:400}
 .enq-toast.m-ital,.enq-gagne.m-ital h2,.enq-gagne.m-ital p{font-style:italic}
+.enq-toast.m-deco,.enq-gagne.m-deco h2,.enq-gagne.m-deco p{text-decoration-line:var(--m-deco);text-decoration-style:var(--m-dstyle,solid);text-decoration-color:var(--m-dcoul,currentColor);text-underline-offset:.16em}
 .enq-toast.m-coul,.enq-gagne.m-coul h2,.enq-gagne.m-coul p{color:var(--m-coul)}
 .enq-toast.m-fond,.enq-gagne.m-fond .box{background:var(--m-fond)}
 .enq-toast.m-clair,.enq-gagne.m-clair h2,.enq-gagne.m-clair p{color:#14201d}
@@ -676,6 +678,9 @@ const CSS = `
 .c-ital .enq-libre .nb output{font-style:italic!important}
 .c-taille .enq-libre .nb output{font-size:var(--c-taille)!important}
 .c-coul .enq-libre :is(.nb output,.nb .moins,.nb .plus){color:var(--c-couleur)!important}
+.c-deco .enq-libre :is(.nb output,.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){text-decoration-line:var(--c-deco)!important;text-decoration-style:var(--c-dstyle,solid)!important;text-decoration-color:var(--c-dcoul,currentColor)!important;text-underline-offset:.16em}
+.c-surl .enq-libre :is(.nb output,.code-cases span,.mot .m-l,.g-signe){background:var(--c-surl)!important;color:#10140f!important;border-radius:.15em}
+.t-deco .enq-libre .t-bloc{text-decoration-line:var(--t-deco)!important;text-decoration-style:var(--t-dstyle,solid)!important;text-decoration-color:var(--t-dcoul,currentColor)!important;text-underline-offset:.16em}
 .enq.enq-libre .tels button{min-height:32px;padding:0 12px;font-size:13px}
 .t-petite .enq-libre .t-bloc{min-height:32px!important;height:auto!important;padding:0 12px!important;font-size:13px!important}
 .t-moyenne .enq-libre .t-bloc{min-height:46px!important;height:auto!important;padding:0 18px!important;font-size:16px!important}
@@ -808,6 +813,12 @@ const CSS = `
 .n-ital .enq-libre :is(.c-nom,.o-qui){font-style:italic!important}
 .n-taille .enq-libre :is(.c-nom,.o-qui){font-size:var(--n-taille)!important}
 .n-coul .enq-libre :is(.c-nom,.o-qui){color:var(--n-couleur)!important}
+/* V56 : le nom d'un personnage : souligné, barré, surligné ; sur sa carte, le souligné est le trait sous son nom (sa forme ; aucun : sans trait) */
+.n-deco .enq-libre :is(.c-nom,.o-qui){text-decoration-line:var(--n-deco)!important;text-decoration-style:var(--n-dstyle,solid)!important;text-decoration-color:var(--n-dcoul,currentColor)!important;text-underline-offset:.16em}
+.n-barre .enq-libre .f-nom{text-decoration:line-through!important}
+.n-trait .enq-libre .f-nom{border-bottom-style:var(--n-trait)!important;border-bottom-width:3px!important}
+.n-sans-trait .enq-libre .f-nom{border-bottom-color:transparent!important}
+.n-surl .enq-libre :is(.f-nom,.c-nom,.o-qui){background:var(--n-surl)!important;color:#10140f!important;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding-left:.15em;padding-right:.15em;border-radius:.15em}
 .enq-grand{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(3,8,7,.9);font:16px/1.55 Inter,system-ui,sans-serif;color:#ece4d6;animation:enq-g .25s ease-out}
 @keyframes enq-g{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.enq-grand{animation:none}}
@@ -833,12 +844,14 @@ const TAILLE_MSG = {petite: .84, moyenne: 1, grande: 1.24};
 function habiller(el, M, O, fond){   // V42 : l'allure d'un message (M : normMsg) ; fond : celui d'une autre version d'une mauvaise réponse
   const L = el.classList, s = el.style;
   [...L].filter(c => /^(m|p)-/.test(c)).forEach(c => L.remove(c));
-  ['--m-police', '--m-coul', '--m-fond', '--m-image', '--m-k'].forEach(v => s.removeProperty(v));
+  ['--m-police', '--m-coul', '--m-fond', '--m-image', '--m-k', '--m-deco', '--m-dstyle', '--m-dcoul'].forEach(v => s.removeProperty(v));
   if(!M) return;
   const pol = ((O && O.polices) || {})[M.police], im = M.image && O ? srcDe(O, M.image) : null, src = im ? (im.type === 'video' ? im.affiche : im.src) : '', f = HEX(fond) || M.fond;
   if(pol){ L.add('m-pol'); s.setProperty('--m-police', pol); }
   if(M.gras === true) L.add('m-gras'); else if(M.gras === false) L.add('m-fin');
   if(M.italique) L.add('m-ital');
+  { const st = {simple: 'solid', double: 'double', pointille: 'dotted', tirets: 'dashed', ondule: 'wavy'}[M.souligne] || '', dl = ((st ? 'underline' : '') + (M.barre ? ' line-through' : '')).trim();   // V56
+    if(dl){ L.add('m-deco'); s.setProperty('--m-deco', dl); s.setProperty('--m-dstyle', st || 'solid'); if(st && M.souligneCouleur) s.setProperty('--m-dcoul', M.souligneCouleur); } }
   if(M.couleur){ L.add('m-coul'); s.setProperty('--m-coul', M.couleur); }
   if(src && !HEX(fond)){ L.add('m-image'); s.setProperty('--m-image', `url("${String(src).replace(/["\\]/g, '')}")`); }
   else if(f){ L.add('m-fond'); s.setProperty('--m-fond', f); if(!M.couleur && clairC(f)) L.add('m-clair'); }
@@ -1699,6 +1712,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 55, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 56, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

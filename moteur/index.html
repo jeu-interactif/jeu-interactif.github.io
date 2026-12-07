@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V55). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V56). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -83,6 +83,12 @@ body.edition .el.bloc .bloc-in.solution{pointer-events:auto;cursor:auto}
 body.edition .el.bloc:not(.choisi){outline:calc(1px/var(--e)) dashed rgba(124,196,176,.4)}
 .el.bloc.q-italique .enq-libre,.el.bloc.q-italique .enq-libre *{font-style:italic}   /* Luc : « ni mettre en italique » */
 .el.bloc.q-gras .enq-libre,.el.bloc.q-gras .enq-libre *{font-weight:700}
+/* V56 : souligné, barré, surligné (un bloc, un titre, un texte, une touche) */
+.el.bloc.q-deco .enq-libre :is(h1,h2,h3,h4,p,li,label,.lead,.f-role,.f-resume,.u-role,.lib){text-decoration-line:var(--q-deco);text-decoration-style:var(--q-dstyle,solid);text-decoration-color:var(--q-dcoul,currentColor);text-underline-offset:.16em}
+.el.bloc.q-surl .enq-libre :is(h1,h2,h3,h4,p,li,label,.lead,.f-role,.f-resume,.u-role){background:var(--q-surl);-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:.15em;padding:0 .15em;color:#10140f}
+.el .contenu{text-underline-offset:.14em}
+.el.surligne .contenu{background:var(--surl);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .12em;border-radius:.12em}
+.el.texte.surligne:not(.ecrit) .contenu{display:inline}
 .el.bloc.q-aligne .enq-libre :is(h1,h2,h3,p,label,.lib,.lead){text-align:inherit}   /* V38 : à gauche, au centre, à droite */
 body.edition .el:not(.choisi):hover{outline:calc(1.5px/var(--e)) dashed rgba(124,196,176,.95)}
 .el.choisi{outline:calc(2px/var(--e)) solid #fff;box-shadow:0 0 0 calc(5px/var(--e)) rgba(124,196,176,.55)}
@@ -97,10 +103,10 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V55</p>
-<script src="/decors/manoir.js?v=55"></script>
-<script src="/atelier/qr.js?v=55"></script>
-<script src="/moteur/enigmes.js?v=55"></script>
+<p class="ver" id="ver">V56</p>
+<script src="/decors/manoir.js?v=56"></script>
+<script src="/atelier/qr.js?v=56"></script>
+<script src="/moteur/enigmes.js?v=56"></script>
 <script>
 (function(){
 'use strict';
@@ -123,6 +129,14 @@ const miseDe = (p, id) => Object.assign({x: 5, y: 5, l: 50, h: 10, z: 0, taille:
 const couleur = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#0b1513';
 const POLICES = {elegante: '"Cormorant Garamond",Georgia,serif', simple: 'Inter,system-ui,sans-serif', gravee: 'Cinzel,Georgia,serif',
                  manuscrite: '"Dancing Script",cursive', machine: '"Special Elite","Courier New",monospace', gothique: 'UnifrakturMaguntia,Georgia,serif'};
+/* V56 (Luc : « gras, italique, souligné […] » ; sa barre comme dans Word) : souligné (et la forme de son trait), barré, surligné */
+const SOUL = {simple: 'solid', double: 'double', pointille: 'dotted', tirets: 'dashed', ondule: 'wavy'};
+const HEX6 = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '';
+function deco(n, c, o){   // n : l'élément (sa classe), c : ce qui porte les lettres
+  const st = SOUL[o.souligne] || '', l = ((st ? 'underline' : '') + (o.barre ? ' line-through' : '')).trim(), h = HEX6(o.surligne);
+  if(c){ c.style.textDecorationLine = l; c.style.textDecorationStyle = st && st !== 'solid' ? st : ''; c.style.textDecorationColor = st ? HEX6(o.souligneCouleur) : ''; }   // Luc : « une lettre avec le trait coloré »
+  n.classList.toggle('surligne', !!h); if(h) n.style.setProperty('--surl', h); else n.style.removeProperty('--surl');
+}
 const clair = c => { const v = parseInt(c.slice(1), 16); return .299*(v >> 16) + .587*((v >> 8) & 255) + .114*(v & 255) > 150; };   // V33 : une touche claire : des lettres sombres
 const sombre = c => { const x = /^#([0-9a-f]{6})$/i.exec(c || ''); if(!x) return false; const v = parseInt(x[1], 16); return .299*(v >> 16) + .587*((v >> 8) & 255) + .114*(v & 255) < 90; };
 function unite(){ scene.style.setProperty('--k', (scene.clientWidth || innerWidth)/REF[format()]); }
@@ -212,6 +226,11 @@ function partie(n, s, k, o){   // V40 (Luc : « je ne peux pas changer le style 
   v('police', pol); v('couleur', coul); v('fond', fond); v('sur', fond ? (clair(fond) ? '#10140f' : '#fbf7ef') : ''); v('taille', t ? t + 'px' : '');
   n.classList.toggle(k + '-pol', !!pol); n.classList.toggle(k + '-coul', !!coul); n.classList.toggle(k + '-fond', !!fond); n.classList.toggle(k + '-taille', !!t);
   n.classList.toggle(k + '-gras', o.gras === true); n.classList.toggle(k + '-maigre', o.gras === false); n.classList.toggle(k + '-ital', !!o.italique);
+  // V56 : souligné, barré, surligné ; pour le nom d'un personnage, le souligné est le trait sous son nom (aucun : sans trait)
+  const st = SOUL[o.souligne] || '', dl = ((st ? 'underline' : '') + (o.barre ? ' line-through' : '')).trim(), hl = HEX6(o.surligne);
+  v('deco', dl); v('dstyle', st || ''); v('dcoul', st ? HEX6(o.souligneCouleur) : ''); v('barre', o.barre ? 'line-through' : ''); v('surl', hl); v('trait', st ? (st === 'wavy' ? 'solid' : st) : '');
+  n.classList.toggle(k + '-deco', !!dl); n.classList.toggle(k + '-barre', !!o.barre); n.classList.toggle(k + '-surl', !!hl);
+  n.classList.toggle(k + '-trait', !!st); n.classList.toggle(k + '-sans-trait', o.souligne === 'aucun');
 }
 function cadre(n, s, el){   // V40 (Luc : « un encadré d'une autre couleur […] le fond de ces encadrés […] qui puisse être flou ») : sans, plein ou flou ; son fond, son bord
   const c = el.carte && typeof el.carte === 'object' ? el.carte : {}, E = window.Enigmes || {}, forme = ['sans', 'plein', 'flou'].includes(c.forme) ? c.forme : E.cadre0 ? E.cadre0(el.bloc) : ((E.CADRE0 || {})[el.bloc] || 'plein');
@@ -292,12 +311,16 @@ function rendre(){
       if(POLICES[el.police]) s.setProperty('--q-police', POLICES[el.police]); else s.removeProperty('--q-police');
       if(/^#[0-9a-f]{3,8}$/i.test(el.couleur || '')) s.setProperty('--q-couleur', el.couleur); else s.removeProperty('--q-couleur');
       n.classList.toggle('q-gras', el.gras === true); n.classList.toggle('q-italique', !!el.italique);
+      { const st = SOUL[el.souligne] || '', dl = ((st ? 'underline' : '') + (el.barre ? ' line-through' : '')).trim(), hl = HEX6(el.surligne);   // V56
+        n.classList.toggle('q-deco', !!dl); if(dl){ s.setProperty('--q-deco', dl); s.setProperty('--q-dstyle', st || 'solid'); } else { s.removeProperty('--q-deco'); s.removeProperty('--q-dstyle'); }
+        if(st && HEX6(el.souligneCouleur)) s.setProperty('--q-dcoul', el.souligneCouleur); else s.removeProperty('--q-dcoul');
+        n.classList.toggle('q-surl', !!hl); if(hl) s.setProperty('--q-surl', hl); else s.removeProperty('--q-surl'); }
       if(/^#[0-9a-f]{6}$/i.test(el.couleur || '')) s.setProperty('--q-sur', clair(el.couleur) ? '#10140f' : '#fbf7ef'); else s.removeProperty('--q-sur');   // V38 : la touche du paramétrage, à sa couleur
       const PT = el.parties && typeof el.parties === 'object' ? el.parties : {};   // V40 : les chiffres, les touches du bloc : leur allure à elles
       partie(n, s, 'c', PT.chiffres); partie(n, s, 't', PT.touche); partie(n, s, 'n', PT.nom);   // V41 : le nom d'un personnage
       const fo = (PT.touche || {}).forme; ['petite', 'moyenne', 'grande'].forEach(k => n.classList.toggle('t-' + k, fo === k));
       cadre(n, s, el);
-      const al = {left: 'flex-start', center: 'center', right: 'flex-end'}[m.align];   // V38 (Luc : « coller le texte sur le côté gauche ou le mettre centré »)
+      const al = {left: 'flex-start', center: 'center', right: 'flex-end', justify: 'flex-start'}[m.align];   // V38 (Luc : « coller le texte sur le côté gauche ou le mettre centré »)
       n.classList.toggle('q-aligne', !!al);
       if(al){ s.setProperty('--q-align', m.align); s.setProperty('--q-justif', al); } else { s.removeProperty('--q-align'); s.removeProperty('--q-justif'); }
     }
@@ -305,6 +328,7 @@ function rendre(){
       if(ecrit !== el.id && o.texte !== (el.texte || '')){ o.texte = el.texte || ''; if(o.lettres) finEntree(o); n.firstChild.textContent = o.texte; }
       s.fontWeight = el.gras === true ? '700' : el.gras === false ? (el.type === 'touche' ? '400' : '500') : '';
       s.fontStyle = el.italique ? 'italic' : '';
+      deco(n, n.firstChild, el);   // V56
       s.fontSize = 'calc(var(--k)*' + (+m.taille || 18) + 'px)';
       s.textAlign = el.type === 'texte' ? (m.align || 'left') : '';
       if(el.type === 'texte'){
@@ -317,7 +341,8 @@ function rendre(){
         n.classList.toggle('contour', el.style === 'contour');
         const tc = /^#[0-9a-f]{6}$/i.test(el.couleur || '') ? el.couleur : '';   // V33 : sa couleur (pleine : toute la touche ; contour : son bord) ; les lettres, celles qui se lisent
         s.background = tc && el.style !== 'contour' ? tc : ''; s.borderColor = tc && el.style === 'contour' ? tc : '';
-        s.color = tc && el.style !== 'contour' ? (clair(tc) ? '#10140f' : '#fbf7ef') : '';
+        s.color = HEX6(el.encre) || (tc && el.style !== 'contour' ? (clair(tc) ? '#10140f' : '#fbf7ef') : '');   // V56 : ses lettres, si Luc les a choisies
+        s.fontFamily = POLICES[el.police] || '';   // V56 : une touche a aussi sa police
       }
     }
     n.classList.toggle('choisi', edition && choisi === el.id);
@@ -741,7 +766,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 55, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre,   // V46 : le lien du QR code des autres téléphones
+  version: 56, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre,   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
@@ -775,7 +800,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=55';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=56';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

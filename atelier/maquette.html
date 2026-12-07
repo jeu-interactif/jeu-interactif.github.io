@@ -10,8 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 /* V55 (Luc, 07/12 : « Est-ce que tu pourrais pas me faire une page pour un exemple pour que je te fasse la mise en page et ce qui te permettra ensuite pour la
-   colonne de droite de te rapprocher de cette mise en page ») : la fiche d'Oscar, comme dans la colonne de droite de l'atelier (allure de la V55) ; Luc la met en page
-   lui-même : chaque élément se touche, se glisse, s'écrit dessus ; ses réglages valent pour tous ceux de la même sorte (tous les titres…) ou pour lui seul.
+   colonne de droite de te rapprocher de cette mise en page ») : un exemple de la colonne de droite de l'atelier ; Luc le met en page lui-même.
+   V56 (Luc, 07/12 : « la fiche type du personnage aussi […] fais-le moi mieux que ce que tu m'avais fait pour les personnages, parce que […] il y avait des choses
+   qui étaient encore liaisonnées entre elles […] fais-moi chaque chose à l'unité, une à une flèche à gauche, je peux la déplacer, la flèche en haut, je peux la déplacer.
+   Chaque chose peut changer sa taille ») : deux exemples (« La fiche type », « La fiche d'Oscar »), à l'allure de la V56 ; chaque chose à part (ce qu'on change ne vaut
+   que pour elle, sauf si Luc choisit « Tous… ») ; ← → ↑ ↓ (touches et clavier) ; sa largeur et sa hauteur à elle.
    Sa mise en page est gardée sur l'appareil et, avec sa clé GitHub, envoyée à Claude (branche atelier-maquette, fichier atelier/maquette-colonne.json). */
 :root{color-scheme:dark;--bg:#0b1513;--bg2:#12201d;--bg3:#182a26;--ink:#ece4d6;--soft:#a9b3ad;--line:#24372f;--acc:#7cc4b0;--sel:#ffd666}
 *{box-sizing:border-box}
@@ -29,7 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .o-choisi{font-size:16px;font-weight:600;color:#f2f7f5;margin:0 0 8px}
 .o-choisi small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
 .o-ligne{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 9px}
-.o-ligne > .o-n{flex:0 0 132px;font-size:14px;color:#d6e2de}
+.o-ligne > .o-n{flex:0 0 112px;font-size:14px;color:#d6e2de}
 .o-btn{min-height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--line);background:var(--bg2);font-size:13.5px;white-space:nowrap}
 .o-btn[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:600}
 .o-btn.grand{min-height:40px;padding:0 16px;font-size:14.5px}
@@ -38,6 +41,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .o-pas{display:inline-flex;align-items:center;gap:4px}
 .o-pas .o-btn{min-width:34px;padding:0;justify-content:center}
 .o-val{min-width:3.4em;text-align:center;font-size:14px}
+.o-fleches{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px);gap:4px}
+.o-fleches .o-btn{min-height:40px;padding:0;border-radius:10px;font-size:18px}
+.o-fleches [data-v=h]{grid-column:2;grid-row:1}
+.o-fleches [data-v=g]{grid-column:1;grid-row:2}
+.o-fleches [data-v=b]{grid-column:2;grid-row:2}
+.o-fleches [data-v=d]{grid-column:3;grid-row:2}
 .o-coul{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .o-pt{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0}
 .o-pt[aria-pressed="true"]{outline:2px solid var(--sel);outline-offset:2px}
@@ -62,14 +71,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 #col [contenteditable="true"]{cursor:text!important;outline:2px solid #9ec5ff!important;outline-offset:2px;touch-action:auto!important}
 .page:not(.voir-caches) .m.cache{display:none!important}
 .voir-caches .m.cache{opacity:.25}
-.rang{display:flex;flex-wrap:wrap;align-items:center;margin:0 0 8px}
-.m.bt{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.rang{display:flex;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+.rang[data-r=oui]{justify-content:space-between;gap:10px}
+.rang > .m:is([data-f=question],[data-f=aide]){margin-top:0;margin-bottom:0}
+.m.bt{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .m.case{display:block;white-space:pre-line}
-.m.case.long{min-height:88px}
-.m.vign{display:flex;align-items:center;gap:12px}
-.m.vign img{width:52px;height:52px;object-fit:cover;border-radius:6px;flex:none;pointer-events:none}
-.m.pastille{border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.2)}
+.m.case.long{min-height:64px}
+.m.pastille{border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.3)}
+.m.pastille.carree{border-radius:4px}
 .m.dossier{display:block}
+.m.carre{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden;flex:none}
+.m.carre img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.m.carre svg,.m.bt svg{flex:none;width:22px;height:22px;pointer-events:none}
+.m.bt svg.al{width:16px;height:12px}
+.m .fl{font-size:.75em;opacity:.75;font-family:"Segoe UI Symbol","Apple Symbols",sans-serif}
 @media (max-width:820px){
   body{overflow:auto}
   .page{display:block;height:auto}
@@ -98,36 +113,36 @@ button{font:inherit;color:inherit;cursor:pointer}
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const clone = o => JSON.parse(JSON.stringify(o));
 const K_MAQ = 'atelier-maquette-colonne', K_CLE = 'atelier-cle';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', BRANCHE = 'atelier-maquette', FICHIER = 'atelier/maquette-colonne.json';
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 
-/* ---------- les sortes d'éléments (leur nom pour Luc, leurs réglages, leur allure de départ : celle de l'atelier) ---------- */
-const TXT = ['police', 'taille', 'poids', 'ital', 'maj', 'couleur', 'align', 'lh', 'avant', 'apres', 'retrait', 'pos', 'cache'];
-const BOITE = ['fond', 'bord', 'bordCoul', 'arrondi', 'haut'];
-const BT = ['police', 'taille', 'poids', 'ital', 'maj', 'couleur', 'fond', 'bord', 'bordCoul', 'arrondi', 'haut', 'large', 'ecart', 'pos', 'cache'];
+/* ---------- les sortes d'éléments (leur nom pour Luc, leurs réglages, leur allure de départ : celle de l'atelier V56) ---------- */
+const TXT = ['police', 'taille', 'poids', 'ital', 'maj', 'couleur', 'align', 'lh', 'avant', 'apres', 'retrait', 'cache'];
+const BOITE = ['fond', 'bord', 'bordCoul', 'arrondi'];
+const BT = ['police', 'taille', 'poids', 'ital', 'maj', 'couleur', 'fond', 'bord', 'bordCoul', 'arrondi', 'large', 'ecart', 'cache'];
 const FAM = {
   colonne: {un: 'La colonne', tous: 'La colonne', reg: ['largeur', 'fondCol', 'marge']},
-  dossier: {un: 'Le cadre du dossier', tous: 'Le cadre du dossier', reg: ['fond', 'bord', 'bordCoul', 'arrondi', 'marge', 'pos'], d: {fond: '#12201d', bord: 1, bordCoul: '#7cc4b0', arrondi: 12, marge: 14}},
+  dossier: {un: 'Le cadre du dossier', tous: 'Tous les cadres de dossier', reg: ['fond', 'bord', 'bordCoul', 'arrondi', 'marge', 'avant', 'apres', 'cache'], d: {fond: '#12201d', bord: 1, bordCoul: '#7cc4b0', arrondi: 12, marge: 14, apres: 8}},
+  entete: {un: 'Le titre de la page', tous: 'Les titres de page', reg: TXT, d: {police: 'Cormorant Garamond', taille: 34, poids: 700, couleur: '#f2f7f5', align: 'center', apres: 10, lh: 1.15}},
   retour: {un: 'Le retour', tous: 'Le retour', reg: TXT, d: {police: 'Inter', taille: 14, poids: 500, couleur: '#7cc4b0', apres: 4}},
-  entete: {un: 'Le nom du dossier', tous: 'Le nom du dossier', reg: TXT, d: {police: 'Inter', taille: 24, poids: 700, couleur: '#f2f7f5', apres: 6, lh: 1.25}},
-  titre: {un: 'Un titre de partie', tous: 'Tous les titres de partie', reg: TXT.concat(['trait', 'traitCoul', 'sousTrait']), d: {police: 'Inter', taille: 19, poids: 700, couleur: '#f2f7f5', avant: 30, apres: 12, lh: 1.25, trait: 3, traitCoul: '#3f6e62', sousTrait: 16}},
-  question: {un: 'Une question', tous: 'Toutes les questions', reg: TXT, d: {police: 'Inter', taille: 16.5, poids: 600, couleur: '#d6e2de', avant: 12, apres: 6, lh: 1.35}},
-  case: {un: 'Une case (ce qu’on y écrit)', tous: 'Toutes les cases', reg: TXT.concat(BOITE), d: {police: 'Inter', taille: 16, poids: 400, couleur: '#e9efed', lh: 1.45, fond: '#12201d', bord: 1, bordCoul: '#24372f', arrondi: 10, haut: 44, apres: 8}},
-  vide: {un: 'Une case vide (l’aide en gris dedans)', tous: 'Toutes les cases vides', reg: ['police', 'taille', 'poids', 'ital', 'couleur', 'pos', 'cache'], base: 'case', d: {ital: 1, couleur: '#7f918b'}},
-  choix: {un: 'Un choix', tous: 'Tous les choix', reg: BT, d: {police: 'Inter', taille: 14, poids: 400, couleur: '#ece4d6', fond: '#12201d', bord: 1, bordCoul: '#24372f', arrondi: 20, haut: 40, large: 14, ecart: 6}},
-  choisi: {un: 'Le choix choisi', tous: 'Tous les choix choisis', reg: ['poids', 'ital', 'couleur', 'fond', 'bord', 'bordCoul', 'pos', 'cache'], base: 'choix', d: {poids: 600, couleur: '#06201a', fond: '#7cc4b0', bordCoul: '#7cc4b0'}},
-  touche: {un: 'Une petite touche', tous: 'Toutes les petites touches', reg: BT, d: {police: 'Inter', taille: 14, poids: 400, couleur: '#ece4d6', fond: 'transparent', bord: 1, bordCoul: '#24372f', arrondi: 18, haut: 36, large: 12, ecart: 8}},
-  retirer: {un: 'La touche « Retirer »', tous: 'La touche « Retirer »', reg: ['poids', 'ital', 'couleur', 'fond', 'bord', 'bordCoul', 'pos', 'cache'], base: 'touche', d: {couleur: '#e5786d', bordCoul: '#5a2b27'}},
-  valeur: {un: 'Un nombre', tous: 'Tous les nombres', reg: ['police', 'taille', 'poids', 'couleur', 'pos', 'cache'], d: {police: 'Inter', taille: 14, poids: 500, couleur: '#ece4d6', large: 6}},
-  aide: {un: 'Une aide (en petit)', tous: 'Toutes les aides', reg: TXT, d: {police: 'Inter', taille: 13, poids: 400, couleur: '#a9b3ad', avant: 2, apres: 8, lh: 1.4}},
-  vignette: {un: 'Une image choisie', tous: 'Toutes les images choisies', reg: TXT.concat(BOITE), d: {police: 'Inter', taille: 14, poids: 500, couleur: '#ece4d6', fond: '#182a26', bord: 1, bordCoul: '#24372f', arrondi: 12, haut: 64, apres: 8}},
-  pastille: {un: 'Une pastille de couleur', tous: 'Toutes les pastilles', reg: ['diam', 'ecart', 'pos', 'cache'], d: {diam: 26, ecart: 8}}
+  ligne: {un: 'La ligne d’un dossier', tous: 'Toutes les lignes de dossier', reg: TXT.concat(BOITE), d: {police: 'Inter', taille: 15, poids: 500, couleur: '#ece4d6', apres: 6, lh: 1.3}},
+  titre: {un: 'Un titre de partie', tous: 'Tous les titres de partie', reg: TXT.concat(['trait', 'traitCoul', 'sousTrait']), d: {police: 'Inter', taille: 17.5, poids: 700, couleur: '#f2f7f5', avant: 22, apres: 8, lh: 1.25, trait: 3, traitCoul: '#3f6e62', sousTrait: 12}},
+  question: {un: 'Une question', tous: 'Toutes les questions', reg: TXT, d: {police: 'Inter', taille: 14.5, poids: 600, couleur: '#d6e2de', avant: 8, apres: 4, lh: 1.35}},
+  case: {un: 'Une case (ce qu’on y écrit)', tous: 'Toutes les cases', reg: TXT.concat(BOITE), d: {police: 'Inter', taille: 14, poids: 400, couleur: '#e9efed', lh: 1.4, fond: '#12201d', bord: 1, bordCoul: '#24372f', arrondi: 8, haut: 34, apres: 6}},
+  vide: {un: 'Une case vide (l’aide en gris dedans)', tous: 'Toutes les cases vides', reg: ['police', 'taille', 'poids', 'ital', 'couleur', 'cache'], base: 'case', d: {ital: 1, couleur: '#7f918b'}},
+  liste: {un: 'Une liste ▾', tous: 'Toutes les listes', reg: BT, d: {police: 'Inter', taille: 13.5, poids: 400, couleur: '#ece4d6', fond: 'transparent', bord: 1, bordCoul: '#33463f', arrondi: 7, haut: 30, large: 10, ecart: 8}},
+  outil: {un: 'Une touche d’outil (G, I, S…)', tous: 'Toutes les touches d’outils', reg: BT, d: {police: 'Georgia', taille: 15, poids: 600, couleur: '#ece4d6', fond: 'transparent', bord: 0, bordCoul: 'transparent', arrondi: 6, haut: 30, large: 7, ecart: 2}},
+  touche: {un: 'Une petite touche', tous: 'Toutes les petites touches', reg: BT, d: {police: 'Inter', taille: 13, poids: 400, couleur: '#ece4d6', fond: 'transparent', bord: 1, bordCoul: '#24372f', arrondi: 15, haut: 30, large: 10, ecart: 6}},
+  retirer: {un: 'La touche « Retirer »', tous: 'La touche « Retirer »', reg: ['poids', 'ital', 'couleur', 'fond', 'bord', 'bordCoul', 'cache'], base: 'touche', d: {couleur: '#e5786d', bordCoul: '#5a2b27'}},
+  valeur: {un: 'Un nombre', tous: 'Tous les nombres', reg: ['police', 'taille', 'poids', 'couleur', 'large', 'cache'], d: {police: 'Inter', taille: 13.5, poids: 600, couleur: '#ece4d6', large: 4}},
+  aide: {un: 'Une aide (en petit)', tous: 'Toutes les aides', reg: TXT, d: {police: 'Inter', taille: 12.5, poids: 400, couleur: '#a9b3ad', avant: 2, apres: 6, lh: 1.4}},
+  carre: {un: 'Un carré de photo', tous: 'Tous les carrés de photo', reg: ['police', 'taille', 'poids', 'couleur', 'fond', 'bord', 'bordCoul', 'arrondi', 'avant', 'apres', 'cache'], d: {police: 'Inter', taille: 12.5, poids: 600, couleur: '#a9b3ad', fond: 'transparent', bord: 1.5, bordCoul: '#55625e', arrondi: 8, larg: 112, haut: 76, apres: 8}},
+  pastille: {un: 'Une couleur', tous: 'Toutes les couleurs', reg: ['diam', 'ecart', 'cache'], d: {diam: 18, ecart: 8}}
 };
 const REG = {   // chaque réglage : son nom, sa sorte, son pas
   police: {n: 'Police', t: 'police'}, taille: {n: 'Taille des lettres', t: 'pas', p: .5, min: 8, max: 60, u: ' px'},
-  poids: {n: 'Épaisseur', t: 'liste', v: [[400, 'Normal'], [500, 'Moyen'], [600, 'Demi-gras'], [700, 'Gras']]},
+  poids: {n: 'Épaisseur', t: 'liste', v: [[400, 'Normal'], [500, 'Moyen'], [600, 'Demi-gras'], [700, 'Gras'], [800, 'Très gras']]},
   ital: {n: 'Italique', t: 'oui'}, maj: {n: 'Majuscules', t: 'oui'}, couleur: {n: 'Couleur des lettres', t: 'coul'},
   align: {n: 'Alignement', t: 'liste', v: [['left', 'À gauche'], ['center', 'Au centre'], ['right', 'À droite']]},
   lh: {n: 'Interligne', t: 'pas', p: .05, min: .9, max: 2.4, u: ''},
@@ -135,51 +150,98 @@ const REG = {   // chaque réglage : son nom, sa sorte, son pas
   retrait: {n: 'Retrait à gauche', t: 'pas', p: 2, min: -40, max: 200, u: ' px'},
   trait: {n: 'Le trait au-dessus', t: 'pas', p: 1, min: 0, max: 12, u: ' px', z: 'Sans trait'}, traitCoul: {n: 'Couleur du trait', t: 'coul'},
   sousTrait: {n: 'Espace sous le trait', t: 'pas', p: 2, min: 0, max: 80, u: ' px'},
-  fond: {n: 'Fond', t: 'coul', sans: 1}, bord: {n: 'Bordure', t: 'pas', p: 1, min: 0, max: 8, u: ' px', z: 'Sans bordure'}, bordCoul: {n: 'Couleur de la bordure', t: 'coul'},
-  arrondi: {n: 'Coins arrondis', t: 'pas', p: 2, min: 0, max: 40, u: ' px'}, haut: {n: 'Hauteur', t: 'pas', p: 2, min: 16, max: 160, u: ' px'},
+  fond: {n: 'Fond', t: 'coul', sans: 1}, bord: {n: 'Bordure', t: 'pas', p: .5, min: 0, max: 8, u: ' px', z: 'Sans bordure'}, bordCoul: {n: 'Couleur de la bordure', t: 'coul'},
+  arrondi: {n: 'Coins arrondis', t: 'pas', p: 2, min: 0, max: 40, u: ' px'},
+  larg: {n: 'Largeur', t: 'pas', p: 4, min: 0, max: 900, u: ' px', z: 'Automatique'}, haut: {n: 'Hauteur', t: 'pas', p: 2, min: 0, max: 400, u: ' px', z: 'Automatique'},
   large: {n: 'Marge dedans', t: 'pas', p: 1, min: 0, max: 40, u: ' px'}, ecart: {n: 'Écart entre eux', t: 'pas', p: 1, min: 0, max: 40, u: ' px'},
-  diam: {n: 'Taille', t: 'pas', p: 2, min: 12, max: 60, u: ' px'},
+  diam: {n: 'Taille', t: 'pas', p: 2, min: 8, max: 60, u: ' px'},
   largeur: {n: 'Largeur de la colonne', t: 'pas', p: 10, min: 280, max: 900, u: ' px'}, fondCol: {n: 'Fond de la colonne', t: 'coul'}, marge: {n: 'Marge dedans', t: 'pas', p: 2, min: 0, max: 60, u: ' px'},
-  pos: {n: 'Déplacé', t: 'pos'}, cache: {n: 'Montré / Caché', t: 'cache'}
+  cache: {n: 'Montré / Caché', t: 'cache'}
 };
 const POLICES = ['Inter', 'Montserrat', 'Lora', 'Cormorant Garamond', 'Cinzel', 'Special Elite', 'Dancing Script', 'Georgia', 'Arial', 'Verdana'];
-const COULEURS = ['#ffffff', '#f2f7f5', '#ece4d6', '#d6e2de', '#a9b3ad', '#7f918b', '#7cc4b0', '#3f6e62', '#e0b860', '#ffd666', '#e5786d', '#9ec5ff', '#c9a0ff', '#24372f', '#182a26', '#12201d', '#0b1513', '#06201a', '#000000'];
+const COULEURS = ['#ffffff', '#f2f7f5', '#ece4d6', '#d6e2de', '#a9b3ad', '#7f918b', '#7cc4b0', '#3f6e62', '#e0b860', '#ffd666', '#e5786d', '#9ec5ff', '#c9a0ff', '#55625e', '#33463f', '#24372f', '#1f3a33', '#182a26', '#12201d', '#0b1513', '#06201a', '#000000'];
 const COL0 = {largeur: 470, fondCol: '#0b1513', marge: 16};
 
-/* ---------- l'exemple : la fiche d'Oscar, telle que la montre l'atelier ---------- */
+/* ---------- les deux exemples, tels que les montre l'atelier V56 ---------- */
 const R = (r, items) => ({rang: r, items});
-const FICHE = [
-  ['retour', 'e-retour', '‹ Les personnages'], ['entete', 'e-entete', 'Oscar Le Goff'],
+const OUI = (id, q, l) => R('oui', [['question', id + 'q', q], ['liste', id + 'l', l + ' ▾']]);   // « Sur la carte   Montré ▾ » : deux choses à part
+const OUTILS = (p, police, taille, plus) => R('outil', [['outil', p + 'g', 'G'], ['outil', p + 'i', 'I'], ['outil', p + 's', 'S ▾'], ['outil', p + 'b', 'ab'],
+  ['liste', p + 'pol', police + ' ▾'], ['valeur', p + 'taille', taille + ' ▴▾'], ['outil', p + 'surl', 'ab ▾'], ['outil', p + 'a', 'A ▾']].concat(plus || []));
+const ALIGNE = p => [['outil', p + 'al1', '', 'al:left'], ['outil', p + 'al2', '', 'al:center'], ['outil', p + 'al3', '', 'al:right'], ['outil', p + 'al4', '', 'al:justify']];
+const FICHE_TYPE = [
+  ['entete', 'T-entete', 'Les personnages'],
+  OUI('T-page-', 'La page', 'Présentation générale'),
+  ['aide', 'T-a-page', 'Une carte par personnage. Dans le jeu, la toucher montre sa vidéo, juste pour lui.'],
+  ['titre', 'T-t-type', 'La fiche type'],
+  {dossier: 'T-dossier', items: [
+    ['ligne', 'T-ligne', '✦   La même pour toutes les cartes'],
+    ['aide', 'T-a-type', 'Dans l’aperçu, touche une carte, puis ce qu’il y a dedans : tu le glisses, son rond blanc l’agrandit. Toutes les cartes suivent.'],
+    ['titre', 'T-t-photo', 'La photo'], OUI('T-photo-', 'Sur la carte', 'Montré'),
+    R('outil', [['question', 'T-q-larg', 'Largeur'], ['valeur', 'T-v-larg', '100 % ▴▾'], ['question', 'T-q-haut', 'Hauteur'], ['valeur', 'T-v-haut', '38 % ▴▾'], ['outil', 'T-o-pcentre', '⊙']]),
+    R('outil', [['question', 'T-q-visage', 'Le visage'], ['outil', 'T-o-vg', '◀'], ['outil', 'T-o-vd', '▶'], ['outil', 'T-o-vh', '▲'], ['outil', 'T-o-vb', '▼'], ['outil', 'T-o-vc', '⊙'],
+      ['outil', 'T-o-vmoins', '−'], ['valeur', 'T-v-zoom', '100 %'], ['outil', 'T-o-vplus', '＋']]),
+    ['titre', 'T-t-nom', 'Le nom'], OUI('T-nom-', 'Sur la carte', 'Montré'), OUTILS('T-on-', 'Comme le bloc', 22),
+    ['titre', 'T-t-role', 'Qui il est'], OUI('T-role-', 'Sur la carte', 'Montré'), OUTILS('T-or-', 'D’origine', 13, ALIGNE('T-or-')),
+    ['titre', 'T-t-resume', 'En une phrase'], OUI('T-resume-', 'Sur la carte', 'Montré'),
+    ['titre', 'T-t-touches', 'Les touches'], OUI('T-touches-', 'Sur la carte', 'Montré'),
+    ['question', 'T-q-ecouter', 'Pour écouter son histoire'], ['case', 'T-c-ecouter', '▶ Son histoire'],
+    ['question', 'T-q-voir', 'Pour voir sa vidéo'], ['case', 'T-c-voir', '▶ Sa vidéo'],
+    OUTILS('T-ot-', 'Comme le bloc', 13, [['liste', 'T-ot-forme', 'Petite ▾'], ['pastille', 'T-ot-fond', '#e0b860']]),
+    ['titre', 'T-t-carte', 'La carte'], OUI('T-cadre-', 'Le cadre', 'Plein'),
+    R('outil', [['question', 'T-q-cfond', 'Son fond'], ['pastille', 'T-p-cfond', '#12201d'], ['question', 'T-q-cbord', 'Son bord'], ['pastille', 'T-p-cbord', '#7cc4b0']]),
+    R('outil', [['question', 'T-q-clarg', 'Largeur'], ['valeur', 'T-v-clarg', '44,5 % ▴▾'], ['question', 'T-q-chaut', 'Hauteur'], ['valeur', 'T-v-chaut', '27 % ▴▾']]),
+    R('touche', [['touche', 'T-k-remet', '⤢ Remettre la fiche proposée']])
+  ]}
+];
+const FICHE_OSCAR = [
+  ['entete', 'e-entete', 'Les personnages'],
   {dossier: 'e-dossier', items: [
-    ['titre', 't-nom', 'Son nom'], ['case', 'c-nom', 'Oscar Le Goff'],
-    ['question', 'q-police', 'Sa police'], R('choix', [['choisi', 'x-pol1', 'Élégante'], ['choix', 'x-pol2', 'Simple'], ['choix', 'x-pol3', 'Machine à écrire'], ['choix', 'x-pol4', 'Manuscrite']]),
-    ['question', 'q-taille', 'Sa taille'], R('touche', [['touche', 'k-moins', '▼'], ['valeur', 'v-taille', '22 px'], ['touche', 'k-plus', '▲'], ['choisi', 'x-gras', 'Gras'], ['choix', 'x-ital', 'Italique']]),
-    ['question', 'q-trait', 'Le trait sous son nom'], R('pastille', [['pastille', 'p-1', '#7cc4b0'], ['pastille', 'p-2', '#e0b860'], ['pastille', 'p-3', '#e5786d'], ['pastille', 'p-4', '#9ec5ff'], ['pastille', 'p-5', '#c9a0ff'], ['pastille', 'p-6', '#f2f7f5']]),
-    ['titre', 't-role', 'Qui il est'], ['case', 'c-role', '21 ans, apprenti cuisinier'],
+    ['ligne', 'e-ligne', '2   Oscar Le Goff'],
+    ['titre', 't-nom', 'Son nom'], ['case', 'c-nom', 'Oscar Le Goff'], OUTILS('o-n-', 'Comme le bloc', 22),
+    ['titre', 't-role', 'Qui il est'], ['case', 'c-role', '21 ans, apprenti cuisinier'], OUTILS('o-r-', 'D’origine', 13, ALIGNE('o-r-')),
     ['titre', 't-resume', 'En une phrase'], ['case', 'c-resume', 'Il passe sa soirée entre la cuisine et la salle à manger.', 'long'],
     ['titre', 't-hist', 'Son histoire'], ['vide', 'c-hist', 'Mettre son histoire (ex. : ce qu’il a vu ce soir-là, ce qu’il cache)', 'long'],
-    ['titre', 't-voix', 'Sa voix'], R('choix', [['choix', 'x-v1', 'Femme'], ['choix', 'x-v2', 'Homme'], ['choix', 'x-v3', 'Jeune femme'], ['choisi', 'x-v4', 'Jeune homme'], ['choix', 'x-v5', 'Femme âgée'], ['choix', 'x-v6', 'Homme âgé']]),
-    R('touche', [['touche', 'k-ecoute', '▶ Écouter']]), ['aide', 'a-voix', 'Elle lit son histoire. Plus tard, ta propre voix, quand tu auras fait tes enregistrements.'],
-    ['titre', 't-photo', 'Sa photo de près'], ['vignette', 'g-photo', 'Visage : Oscar Le Goff', 'images/i-visage-oscar-le-goff.jpg'],
-    R('touche', [['touche', 'k-changer', 'Changer'], ['touche', 'k-sans', 'Sans']]), ['aide', 'a-photo', 'Un portrait en buste, de face, bien éclairé ; couché (16:9), le visage au milieu.'],
-    ['titre', 't-video', 'Sa vidéo'], ['aide', 'a-video', 'Pas encore de vidéo'], R('touche', [['touche', 'k-choisir', 'Choisir']]),
-    ['question', 'q-video', 'Ce qu’elle doit montrer'], ['case', 'c-video', 'Il se tient dans le hall, regarde la caméra et se présente en une phrase (8 secondes).', 'long'],
+    ['titre', 't-voix', 'Sa voix'], R('liste', [['liste', 'l-voix', 'Jeune homme ▾'], ['touche', 'k-ecoute', '▶ Écouter']]),
+    ['aide', 'a-voix', 'Elle lit son histoire. Plus tard, ta propre voix, quand tu auras fait tes enregistrements.'],
+    ['titre', 't-photo', 'Sa photo de près'], ['carre', 'g-photo', '', 'images/i-visage-oscar-le-goff.jpg'],
+    ['titre', 't-pion', 'Son pion'], ['carre', 'g-pion', 'Choisir', 'photo'],
+    ['titre', 't-video', 'Sa vidéo'], ['carre', 'g-video', 'Choisir', 'video'],
+    ['question', 'q-vtexte', 'Le texte de la vidéo'], ['vide', 'c-vtexte', 'Ce qu’il dit dans sa vidéo', 'long'],
     R('touche', [['touche', 'k-haut', '↑'], ['touche', 'k-bas', '↓'], ['retirer', 'k-retirer', 'Retirer de ce jeu']])
   ]}
 ];
-const EL0 = {'t-nom': {trait: 0, sousTrait: 0, avant: 4}};   // comme dans l'atelier : le premier titre, sans trait au-dessus
-const FAMDE = {}, TEXTE0 = {};
-(function lister(L){ L.forEach(x => { if(Array.isArray(x)){ FAMDE[x[1]] = x[0]; TEXTE0[x[1]] = x[2]; } else if(x.dossier){ FAMDE[x.dossier] = 'dossier'; lister(x.items); } else if(x.rang) lister(x.items); }); })(FICHE);
+const EXEMPLES = {type: {nom: 'La fiche type', fiche: FICHE_TYPE, dit: 'Voici « La fiche type » (la page des personnages), comme dans l’atelier.'},
+                  oscar: {nom: 'La fiche d’Oscar', fiche: FICHE_OSCAR, dit: 'Voici la fiche d’Oscar, comme dans l’atelier.'}};
+// ce qui vient de l'exemple lui-même (comme dans l'atelier : le premier titre d'un dossier, sans trait ; G en gras et choisi, I penché…)
+const EL0 = {'t-nom': {trait: 0, sousTrait: 0, avant: 4}, 'T-t-photo': {trait: 0, sousTrait: 0, avant: 6}, 'T-ligne': {}, 'e-ligne': {},
+  'T-ot-fond': {}, 'T-p-cfond': {}, 'T-p-cbord': {}};
+['T-on-', 'T-or-', 'T-ot-', 'o-n-', 'o-r-'].forEach(p => { EL0[p + 'g'] = {poids: 800}; EL0[p + 'i'] = {ital: 1, poids: 400}; EL0[p + 'b'] = {poids: 400};
+  EL0[p + 'surl'] = {police: 'Georgia', poids: 400, taille: 14}; EL0[p + 'pol'] = {larg: 118}; });
+['T-on-', 'o-n-'].forEach(p => { EL0[p + 'g'] = {poids: 800, fond: '#1f3a33', bord: 1, bordCoul: '#3f6e62'}; EL0[p + 's'] = {fond: '#1f3a33', bord: 1, bordCoul: '#3f6e62'}; });
+EL0['T-or-al1'] = EL0['o-r-al1'] = {fond: '#1f3a33', bord: 1, bordCoul: '#3f6e62'};
+['T-ot-fond', 'T-p-cfond', 'T-p-cbord'].forEach(id => { EL0[id] = {}; });
+const FAMDE = {}, TEXTE0 = {}, PLUS = {}, IDS = {};
+Object.keys(EXEMPLES).forEach(ex => { IDS[ex] = [];
+  (function lister(L){ L.forEach(x => { if(Array.isArray(x)){ FAMDE[x[1]] = x[0]; TEXTE0[x[1]] = x[2]; PLUS[x[1]] = x[3]; IDS[ex].push(x[1]); }
+    else if(x.dossier){ FAMDE[x.dossier] = 'dossier'; IDS[ex].push(x.dossier); lister(x.items); } else if(x.rang) lister(x.items); }); })(EXEMPLES[ex].fiche); });
 
-/* ---------- l'état : ce que Luc a changé (le reste : l'allure de départ) ---------- */
-const VIDE = () => ({v: 1, exemple: 'fiche-personnage', col: {}, fam: {}, el: {}, note: '', modifie: ''});
-let S = VIDE(), choisi = '', pourTous = true, edite = '';
-try{ const o = JSON.parse(localStorage.getItem(K_MAQ) || 'null'); if(o && o.v === 1) S = Object.assign(VIDE(), o); }catch(e){}
-const famV = (f, k) => { const F = FAM[f]; if(!F) return undefined; const a = S.fam[f] && S.fam[f][k]; if(a !== undefined) return a; const d = F.d && F.d[k]; if(d !== undefined) return d; return F.base ? famV(F.base, k) : undefined; };
-const elV = (id, k) => { const a = S.el[id] && S.el[id][k]; if(a !== undefined) return a; const b = EL0[id] && EL0[id][k]; return b !== undefined ? b : famV(FAMDE[id], k); };
-const colV = k => S.col[k] !== undefined ? S.col[k] : COL0[k];
-const propre = (id, k) => !!(S.el[id] && S.el[id][k] !== undefined);
-const texteDe = id => S.el[id] && typeof S.el[id].texte === 'string' ? S.el[id].texte : TEXTE0[id];
+/* ---------- l'état : ce que Luc a changé, exemple par exemple (le reste : l'allure de départ) ---------- */
+const VIDE_EX = () => ({col: {}, fam: {}, el: {}});
+const VIDE = () => ({v: 2, ex: 'type', x: {type: VIDE_EX(), oscar: VIDE_EX()}, note: '', modifie: ''});
+function migrer(o){   // V55 (v: 1, un seul exemple : la fiche d'Oscar) → V56 (v: 2)
+  if(!o || typeof o !== 'object') return null;
+  if(o.v === 2){ const s = Object.assign(VIDE(), o); s.x = Object.assign({type: VIDE_EX(), oscar: VIDE_EX()}, o.x || {});
+    Object.keys(s.x).forEach(k => { s.x[k] = Object.assign(VIDE_EX(), s.x[k]); }); if(!EXEMPLES[s.ex]) s.ex = 'type'; return s; }
+  if(o.v === 1){ const s = VIDE(); s.x.oscar = {col: o.col || {}, fam: o.fam || {}, el: o.el || {}}; s.note = o.note || ''; s.modifie = o.modifie || ''; return s; }
+  return null;
+}
+let S = VIDE(), choisi = '', pourTous = false, edite = '', pasF = 4;   // V56 : d'abord « Seulement celui-ci » (rien n'est attaché)
+try{ const o = migrer(JSON.parse(localStorage.getItem(K_MAQ) || 'null')); if(o) S = o; }catch(e){}
+const X = () => S.x[S.ex];
+const famV = (f, k) => { const F = FAM[f]; if(!F) return undefined; const a = X().fam[f] && X().fam[f][k]; if(a !== undefined) return a; const d = F.d && F.d[k]; if(d !== undefined) return d; return F.base ? famV(F.base, k) : undefined; };
+const elV = (id, k) => { const a = X().el[id] && X().el[id][k]; if(a !== undefined) return a; const b = EL0[id] && EL0[id][k]; return b !== undefined ? b : famV(FAMDE[id], k); };
+const colV = k => X().col[k] !== undefined ? X().col[k] : COL0[k];
+const texteDe = id => X().el[id] && typeof X().el[id].texte === 'string' ? X().el[id].texte : TEXTE0[id];
 
 /* ---------- l'allure : une règle par sorte, puis ce qui est propre à un élément ---------- */
 const px = v => (+v || 0) + 'px';
@@ -197,10 +259,11 @@ function decl(get, f){
   if(a('apres')) o.push('margin-bottom:' + px(v('apres')));
   if(a('retrait')) o.push('margin-left:' + px(v('retrait')));
   if(a('fond')) o.push('background:' + v('fond'));
-  if(a('bord') || a('bordCoul')) o.push('border:' + px(v('bord')) + ' solid ' + (v('bordCoul') || 'transparent'));
+  if(a('bord') || a('bordCoul')) o.push('border:' + px(v('bord')) + (f === 'carre' ? ' dashed ' : ' solid ') + (v('bordCoul') || 'transparent'));
   if(a('arrondi')) o.push('border-radius:' + px(v('arrondi')));
-  if(a('haut')) o.push('min-height:' + px(v('haut')));
-  if(a('large')) o.push(f === 'case' || f === 'vignette' ? '' : 'padding-left:' + px(v('large')) + ';padding-right:' + px(v('large')));
+  if(a('larg')) o.push(+v('larg') > 0 ? 'width:' + px(v('larg')) + ';flex:none' : 'width:auto');
+  if(a('haut')) o.push(+v('haut') > 0 ? (f === 'carre' ? 'height:' : 'min-height:') + px(v('haut')) : (f === 'carre' ? 'height:auto' : 'min-height:0'));
+  if(a('large')) o.push(f === 'case' || f === 'carre' ? '' : 'padding-left:' + px(v('large')) + ';padding-right:' + px(v('large')));
   if(a('trait') || a('traitCoul') || a('sousTrait')) o.push('border-top:' + px(v('trait')) + ' solid ' + (v('traitCoul') || 'transparent') + ';padding-top:' + px(+v('trait') ? v('sousTrait') : 0));
   if(a('diam')) o.push('width:' + px(v('diam')) + ';height:' + px(v('diam')));
   if(a('marge') && f === 'dossier') o.push('padding:' + px(v('marge')));
@@ -211,17 +274,17 @@ const GROUPES = [['bord', 'bordCoul'], ['trait', 'traitCoul', 'sousTrait'], ['dx
 const completer = (o, lire) => { GROUPES.forEach(gr => { if(gr.some(k => o[k] !== undefined)) gr.forEach(k => { if(o[k] === undefined) o[k] = lire(k); }); }); return o; };
 function regles(){
   let css = `#col{--larg:${px(colV('largeur'))};--fondCol:${colV('fondCol')};--marge:${px(colV('marge'))}}\n`;
-  css += '.m.case,.m.vide{padding:10px 12px}.m.vign{padding:8px 12px}\n';
+  css += '.m.case,.m.vide{padding:7px 10px}\n';
   Object.keys(FAM).forEach(f => {
     if(f === 'colonne') return;
     const F = FAM[f], sels = [`.m[data-f="${f}"]`].concat(Object.keys(FAM).filter(g => FAM[g].base === f).map(g => `.m[data-f="${g}"]`));
-    const tout = completer(Object.assign({}, F.d || {}, S.fam[f] || {}), k => famV(f, k));
+    const tout = completer(Object.assign({}, F.d || {}, X().fam[f] || {}), k => famV(f, k));
     css += sels.join(',') + '{' + decl(k => tout[k], f) + '}\n';
     if(tout.ecart !== undefined) css += `.rang[data-r="${f}"]{gap:${px(tout.ecart)}}\n`;
   });
   $('regles').textContent = css;
   document.querySelectorAll('#col .m').forEach(n => {   // ce qui est propre à un élément (ou ce qui lui vient de l'exemple)
-    const id = n.dataset.id, o = Object.assign({}, EL0[id] || {}, S.el[id] || {}); delete o.texte; delete o.note; delete o.cache; completer(o, k => elV(id, k));
+    const id = n.dataset.id, o = Object.assign({}, EL0[id] || {}, X().el[id] || {}); delete o.texte; delete o.note; delete o.cache; completer(o, k => elV(id, k));
     n.style.cssText = Object.keys(o).length ? decl(k => o[k], n.dataset.f) : '';
     if(n.dataset.f === 'pastille') n.style.background = texteDe(id);
     n.classList.toggle('cache', !!elV(id, 'cache'));
@@ -229,93 +292,114 @@ function regles(){
 }
 
 /* ---------- dessiner l'exemple ---------- */
+const IC_PHOTO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="9.5" r="1.8" fill="currentColor"/><path d="M3.5 17.5l5.5-5.5 4 4 3-3 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const IC_VIDEO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const icAlign = a => { const x = a === 'center' ? 3 : a === 'right' ? 6 : 0, w = a === 'justify' ? 16 : 10; return `<svg class="al" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M${x} 4.5h${w}M0 8h16M${x} 11.5h${w}" stroke="currentColor" stroke-width="1.5"/></svg>`; };
 function el(x){
-  const [f, id, t, plus] = x, txt = esc(texteDe(id));
-  if(f === 'pastille') return `<span class="m pastille" data-f="pastille" data-id="${id}"></span>`;
-  if(/^(choix|choisi|touche|retirer|valeur)$/.test(f)) return `<span class="m bt" data-f="${f}" data-id="${id}">${txt}</span>`;
+  const [f, id, , plus] = x, txt = esc(texteDe(id)).replace(/ ([▾▴]+)$/, ' <span class="fl">$1</span>');
+  if(f === 'pastille') return `<span class="m pastille${/T-p-|T-ot-fond/.test(id) ? ' carree' : ''}" data-f="pastille" data-id="${id}"></span>`;
+  if(f === 'carre') return `<div class="m carre" data-f="carre" data-id="${id}">${plus === 'photo' ? IC_PHOTO + `<span class="v-t">${txt}</span>` : plus === 'video' ? `<span class="v-t">${txt}</span>` + IC_VIDEO : `<img alt="" src="${esc(plus)}">`}</div>`;
+  if(/^(touche|retirer|valeur|liste|outil)$/.test(f)) return `<span class="m bt" data-f="${f}" data-id="${id}">${plus && plus.indexOf('al:') === 0 ? icAlign(plus.slice(3)) : txt}</span>`;
   if(f === 'case' || f === 'vide') return `<div class="m case${plus === 'long' ? ' long' : ''}" data-f="${f}" data-id="${id}">${txt}</div>`;
-  if(f === 'vignette') return `<div class="m vign" data-f="vignette" data-id="${id}"><img alt="" src="${esc(plus)}"><span class="v-t">${txt}</span></div>`;
   return `<div class="m" data-f="${f}" data-id="${id}">${txt}</div>`;
 }
-const html = L => L.map(x => Array.isArray(x) ? el(x) : x.rang ? `<div class="rang" data-r="${x.rang === 'touche' ? 'touche' : x.rang}">${html(x.items)}</div>` : `<div class="m dossier" data-f="dossier" data-id="${x.dossier}">${html(x.items)}</div>`).join('');
-function dessiner(){ $('col').innerHTML = html(FICHE); regles(); marquer(); }
+const html = L => L.map(x => Array.isArray(x) ? el(x) : x.rang ? `<div class="rang" data-r="${x.rang}">${html(x.items)}</div>` : `<div class="m dossier" data-f="dossier" data-id="${x.dossier}">${html(x.items)}</div>`).join('');
+function dessiner(){ $('col').innerHTML = html(EXEMPLES[S.ex].fiche); regles(); marquer(); }
 function marquer(){
   document.querySelectorAll('#col .m').forEach(n => {
     n.classList.toggle('choisi', n.dataset.id === choisi);
-    n.classList.toggle('meme', !!choisi && pourTous && n.dataset.id !== choisi && memeSorte(n.dataset.f, FAMDE[choisi]));
+    n.classList.toggle('meme', !!choisi && pourTous && n.dataset.id !== choisi && n.dataset.f === FAMDE[choisi]);
   });
 }
-const memeSorte = (f, g) => f === g;
 
 /* ---------- les outils de Luc ---------- */
-const val = (k, v) => k === 'taille' || k === 'lh' ? String(Math.round(v * 100) / 100).replace('.', ',') : String(v === undefined ? 0 : v);
+const val = (k, v) => k === 'taille' || k === 'lh' || k === 'bord' ? String(Math.round(v * 100) / 100).replace('.', ',') : String(v === undefined ? 0 : v);
 function ctrl(k, id){   // un réglage : pour la colonne (id === 'col'), pour une sorte ou pour un élément
-  const r = REG[k], f = id === 'col' ? 'colonne' : FAMDE[id], v = id === 'col' ? colV(k) : pourTous ? famV(f, k) : elV(id, k);
+  const r = REG[k], v = valeur(k);
   const n = `<span class="o-n">${esc(r.n)}</span>`;
-  if(r.t === 'pas') return `<div class="o-ligne">${n}<span class="o-pas"><button type="button" class="o-btn" data-a="moins" data-k="${k}" aria-label="Moins">▼</button><span class="o-val">${+v === 0 && r.z ? esc(r.z) : esc(val(k, v)) + r.u}</span><button type="button" class="o-btn" data-a="plus" data-k="${k}" aria-label="Plus">▲</button></span></div>`;
+  if(r.t === 'pas') return `<div class="o-ligne">${n}<span class="o-pas"><button type="button" class="o-btn" data-a="moins" data-k="${k}" aria-label="${esc(r.n)} : moins">▼</button><span class="o-val" data-v="${k}">${!+v && r.z ? esc(r.z) : esc(val(k, v)) + r.u}</span><button type="button" class="o-btn" data-a="plus" data-k="${k}" aria-label="${esc(r.n)} : plus">▲</button></span></div>`;
   if(r.t === 'oui') return `<div class="o-ligne">${n}<button type="button" class="o-btn" data-a="bascule" data-k="${k}" aria-pressed="${!!v}">${v ? 'Oui' : 'Non'}</button></div>`;
   if(r.t === 'liste') return `<div class="o-ligne">${n}${r.v.map(([x, t]) => `<button type="button" class="o-btn" data-a="mettre" data-k="${k}" data-v="${esc(JSON.stringify(x))}" aria-pressed="${v === x}">${esc(t)}</button>`).join('')}</div>`;
   if(r.t === 'police') return `<div class="o-ligne">${n}</div><div class="o-pols" style="margin:0 0 10px">${POLICES.map(p => `<button type="button" class="o-btn" data-a="mettre" data-k="police" data-v="${esc(JSON.stringify(p))}" aria-pressed="${v === p}" style="font-family:'${p}'">${esc(p)}</button>`).join('')}</div>`;
   if(r.t === 'coul') return `<div class="o-ligne">${n}</div><div class="o-coul" style="margin:0 0 10px">${(r.sans || k === 'fond' ? ['transparent'] : []).concat(COULEURS).map(c => `<button type="button" class="o-pt${c === 'transparent' ? ' sans' : ''}" data-a="mettre" data-k="${k}" data-v="${esc(JSON.stringify(c))}" aria-pressed="${v === c}" title="${c === 'transparent' ? 'Sans' : c}" style="${c === 'transparent' ? '' : 'background:' + c}"></button>`).join('')}<input type="color" class="o-autre" data-k="${k}" value="${/^#[0-9a-f]{6}$/i.test(v || '') ? v : '#7cc4b0'}" title="Une autre couleur"></div>`;
-  if(r.t === 'pos'){ const dx = (pourTous ? famV(f, 'dx') : elV(id, 'dx')) || 0, dy = (pourTous ? famV(f, 'dy') : elV(id, 'dy')) || 0;
-    return `<div class="o-ligne">${n}<span class="o-val" style="min-width:0">${dx || dy ? `${dx > 0 ? '→ ' + dx : dx < 0 ? '← ' + -dx : ''} ${dy > 0 ? '↓ ' + dy : dy < 0 ? '↑ ' + -dy : ''} px` : 'à sa place (glisse-le pour le déplacer)'}</span>${dx || dy ? `<button type="button" class="o-btn" data-a="replacer">Remettre à sa place</button>` : ''}</div>`; }
   if(r.t === 'cache') return `<div class="o-ligne">${n}<button type="button" class="o-btn" data-a="cache" aria-pressed="${!v}">Montré</button><button type="button" class="o-btn" data-a="cache" aria-pressed="${!!v}">Caché</button></div>`;
   return '';
 }
+function place(id){   // V56 : sa place (← → ↑ ↓) et sa taille, en haut
+  const f = FAMDE[id], dx = +valeur('dx') || 0, dy = +valeur('dy') || 0;
+  let h = `<div class="o-bloc"><p class="o-t">Sa place et sa taille</p><div class="o-ligne"><div class="o-fleches" role="group" aria-label="Le déplacer">`
+    + [['h', '↑', 'Plus haut'], ['g', '←', 'À gauche'], ['b', '↓', 'Plus bas'], ['d', '→', 'À droite']].map(([v, t, l]) => `<button type="button" class="o-btn" data-a="pousse" data-v="${v}" aria-label="${l}" title="${l} (ou les flèches du clavier)">${t}</button>`).join('')
+    + `</div><div><div class="o-ligne" style="margin:0 0 6px"><span class="o-n" style="flex-basis:auto">De</span>${[1, 4, 10].map(p => `<button type="button" class="o-btn" data-a="pasF" data-v="${p}" aria-pressed="${pasF === p}">${p} px</button>`).join('')}</div>`
+    + `<span class="o-val" style="min-width:0">${dx || dy ? `${dx > 0 ? '→ ' + dx : dx < 0 ? '← ' + -dx : ''} ${dy > 0 ? '↓ ' + dy : dy < 0 ? '↑ ' + -dy : ''} px` : 'à sa place'}</span>${dx || dy ? ' <button type="button" class="o-btn" data-a="replacer">Remettre à sa place</button>' : ''}</div></div>`;
+  h += (f === 'pastille' ? ['diam'] : ['larg', 'haut']).map(k => ctrl(k, id)).join('') + '</div>';
+  return h;
+}
 function outils(){
   const id = choisi, f = id === 'col' ? 'colonne' : FAMDE[id], F = FAM[f];
-  let h = `<h1>La colonne de droite : ta mise en page</h1><p class="mode-emploi">Voici la fiche d’Oscar, comme dans l’atelier. <b>Touche</b> un élément, puis change son allure ici. <b>Glisse-le</b> pour le déplacer. <b>Touche-le encore</b> pour écrire dessus. Tout est gardé tout seul ; « Envoyer à Claude » me l’envoie.</p>`;
-  if(!id){ h += `<div class="o-bloc"><p class="o-t">Rien de choisi</p><p class="mode-emploi">Touche un titre, une question, une case, un choix, une touche… ou le fond de la colonne.</p></div>`; }
+  let h = `<h1>La colonne de droite : ta mise en page</h1>`
+    + `<div class="o-ligne"><span class="o-n">L’exemple</span>${Object.keys(EXEMPLES).map(k => `<button type="button" class="o-btn" data-a="ex" data-v="${k}" aria-pressed="${S.ex === k}">${esc(EXEMPLES[k].nom)}</button>`).join('')}</div>`
+    + `<p class="mode-emploi">${esc(EXEMPLES[S.ex].dit)} <b>Touche</b> une chose, puis : <b>← → ↑ ↓</b> pour la déplacer (ou glisse-la), sa largeur, sa hauteur, son allure. <b>Touche-la encore</b> pour écrire dessus. Chaque chose est à part : ce que tu changes ne vaut que pour elle. Tout est gardé tout seul ; « Envoyer à Claude » me l’envoie.</p>`;
+  if(!id){ h += `<div class="o-bloc"><p class="o-t">Rien de choisi</p><p class="mode-emploi">Touche un titre, une question, une case, une liste, une touche d’outil… ou le fond de la colonne.</p></div>`; }
   else {
-    const nom = id === 'col' ? 'La colonne' : F.un, ex = id === 'col' || f === 'pastille' || f === 'dossier' ? '' : ' : « ' + esc(String(texteDe(id)).slice(0, 40)) + ' »';
+    const nom = id === 'col' ? 'La colonne' : F.un, t = String(texteDe(id) || ''), ex = id === 'col' || f === 'pastille' || f === 'dossier' || !t ? '' : ' : « ' + esc(t.slice(0, 40)) + ' »';
     h += `<div class="o-bloc"><p class="o-t">Choisi</p><p class="o-choisi">${esc(nom)}${ex}</p>`;
-    if(id !== 'col' && F.tous !== F.un) h += `<div class="o-ligne"><span class="o-n">Ce que tu changes vaut pour</span><button type="button" class="o-btn" data-a="pour" data-v="tous" aria-pressed="${pourTous}">${esc(F.tous)}</button><button type="button" class="o-btn" data-a="pour" data-v="un" aria-pressed="${!pourTous}">Seulement celui-ci</button></div>`;
-    const nP = id === 'col' ? 0 : Object.keys(S.el[id] || {}).filter(k => k !== 'texte' && k !== 'note').length;
+    if(id !== 'col' && F.tous !== F.un) h += `<div class="o-ligne"><span class="o-n">Ce que tu changes vaut pour</span><button type="button" class="o-btn" data-a="pour" data-v="un" aria-pressed="${!pourTous}">Seulement celui-ci</button><button type="button" class="o-btn" data-a="pour" data-v="tous" aria-pressed="${pourTous}">${esc(F.tous)}</button></div>`;
+    const nP = id === 'col' ? 0 : Object.keys(X().el[id] || {}).filter(k => k !== 'texte' && k !== 'note').length;
     if(pourTous && nP) h += `<p class="o-propre">Celui-ci a ses propres réglages (${nP}) : ils restent les siens. <button type="button" class="o-btn" data-a="commeAutres">Le remettre comme les autres</button></p>`;
-    h += '</div><div class="o-bloc"><p class="o-t">Son allure</p>' + F.reg.map(k => ctrl(k, id)).join('') + '</div>';
-    if(id !== 'col') h += `<div class="o-bloc"><p class="o-t">Une note pour Claude, sur cet élément</p><textarea id="oNote" placeholder="Ce que tu veux ici, en quelques mots (ex. : ce titre doit être plus discret)">${esc((S.el[id] || {}).note || '')}</textarea></div>`;
+    h += '</div>';
+    if(id !== 'col') h += place(id);
+    h += '<div class="o-bloc"><p class="o-t">Son allure</p>' + F.reg.map(k => ctrl(k, id)).join('') + '</div>';
+    if(id !== 'col') h += `<div class="o-bloc"><p class="o-t">Une note pour Claude, sur cet élément</p><textarea id="oNote" placeholder="Ce que tu veux ici, en quelques mots (ex. : ce titre doit être plus discret)">${esc((X().el[id] || {}).note || '')}</textarea></div>`;
     h += `<div class="o-bloc"><button type="button" class="o-btn" data-a="remettre">${id === 'col' ? 'Remettre la colonne comme au début' : pourTous ? 'Remettre « ' + esc(F.tous) + ' » comme au début' : 'Remettre celui-ci comme au début'}</button></div>`;
   }
   h += `<div class="o-bloc"><p class="o-t">Une remarque générale pour Claude</p><textarea id="oNoteG" placeholder="Ce que tu veux pour toute la colonne de droite">${esc(S.note || '')}</textarea></div>`;
-  h += `<div class="o-bloc"><div class="o-ligne"><button type="button" class="o-btn" data-a="col">La colonne (largeur, fond)</button><button type="button" class="o-btn" data-a="caches" aria-pressed="${$('page').classList.contains('voir-caches')}">Voir ce qui est caché</button><button type="button" class="o-btn" id="toutRe" data-a="toutRe">Tout recommencer</button></div></div>`;
-  $('outils').innerHTML = h;
+  h += `<div class="o-bloc"><div class="o-ligne"><button type="button" class="o-btn" data-a="col">La colonne (largeur, fond)</button><button type="button" class="o-btn" data-a="caches" aria-pressed="${$('page').classList.contains('voir-caches')}">Voir ce qui est caché</button><button type="button" class="o-btn" id="toutRe" data-a="toutRe">Tout recommencer (cet exemple)</button></div></div>`;
+  const haut = $('outils').scrollTop; $('outils').innerHTML = h; $('outils').scrollTop = haut;
 }
 
-/* ---------- changer : pour la sorte (tous) ou pour cet élément ---------- */
+/* ---------- changer : pour cet élément (d'abord), ou pour toute sa sorte ---------- */
 let pile = [], futur = [];
-function avant(){ pile.push(JSON.stringify(S)); if(pile.length > 150) pile.shift(); futur = []; }
-function changer(k, v){
-  avant();
-  if(choisi === 'col') S.col[k] = v;
-  else if(pourTous){ const f = FAMDE[choisi]; (S.fam[f] = S.fam[f] || {})[k] = v; }
-  else (S.el[choisi] = S.el[choisi] || {})[k] = v;
-  fini();
-}
+function avant(){ pile.push(JSON.stringify(S)); if(pile.length > 200) pile.shift(); futur = []; }
+const cible = () => choisi === 'col' ? X().col : pourTous ? (X().fam[FAMDE[choisi]] = X().fam[FAMDE[choisi]] || {}) : (X().el[choisi] = X().el[choisi] || {});
+function changer(k, v){ avant(); cible()[k] = v; fini(); }
 function valeur(k){ return choisi === 'col' ? colV(k) : pourTous ? famV(FAMDE[choisi], k) : elV(choisi, k); }
 function fini(rien){ S.modifie = new Date().toISOString(); garder(); regles(); marquer(); if(!rien) outils(); boutons(); prevoirEnvoi(); }
 function garder(){ try{ localStorage.setItem(K_MAQ, JSON.stringify(S)); }catch(e){} }
 function boutons(){ $('annuler').disabled = !pile.length; $('refaire').disabled = !futur.length; }
+function pousser(d, n){   // ← → ↑ ↓ : la chose choisie se déplace (de 1, 4 ou 10 px)
+  if(!choisi || choisi === 'col') return;
+  const p = n || pasF, ddx = d === 'g' ? -p : d === 'd' ? p : 0, ddy = d === 'h' ? -p : d === 'b' ? p : 0;
+  const x = (+valeur('dx') || 0) + ddx, y = (+valeur('dy') || 0) + ddy;
+  avant(); const o = cible(); o.dx = x; o.dy = y; if(!o.dx) delete o.dx; if(!o.dy) delete o.dy;
+  if(!o.dx && !o.dy && pourTous && (EL0[choisi] || {}).dx){ o.dx = 0; }
+  fini();
+}
 
 $('outils').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if(!b) return;
   const a = b.dataset.a, k = b.dataset.k;
-  if(a === 'plus' || a === 'moins'){ const r = REG[k], v0 = +valeur(k) || 0, v = Math.max(r.min, Math.min(r.max, Math.round((v0 + (a === 'plus' ? r.p : -r.p)) * 100) / 100)); changer(k, v); return; }
+  if(a === 'plus' || a === 'moins'){ const r = REG[k], n = (k === 'larg' || k === 'haut') && document.querySelector(`#col [data-id="${choisi}"]`);
+    let v0 = +valeur(k) || 0; if(!v0 && n) v0 = Math.round((k === 'larg' ? n.offsetWidth : n.offsetHeight) / r.p) * r.p;   // « Automatique » : on part de sa taille de maintenant
+    const v = Math.max(r.min, Math.min(r.max, Math.round((v0 + (a === 'plus' ? r.p : -r.p)) * 100) / 100)); changer(k, v); return; }
   if(a === 'bascule'){ changer(k, valeur(k) ? 0 : 1); return; }
   if(a === 'mettre'){ changer(k, JSON.parse(b.dataset.v)); return; }
   if(a === 'cache'){ changer('cache', b.textContent === 'Caché' ? 1 : 0); return; }
-  if(a === 'replacer'){ avant(); const o = choisi === 'col' ? null : pourTous ? (S.fam[FAMDE[choisi]] = S.fam[FAMDE[choisi]] || {}) : (S.el[choisi] = S.el[choisi] || {}); if(o){ delete o.dx; delete o.dy; } fini(); return; }
+  if(a === 'pousse'){ pousser(b.dataset.v); return; }
+  if(a === 'pasF'){ pasF = +b.dataset.v; outils(); return; }
+  if(a === 'replacer'){ avant(); if(choisi !== 'col'){ const o = cible(); delete o.dx; delete o.dy; } fini(); return; }
   if(a === 'pour'){ pourTous = b.dataset.v === 'tous'; marquer(); outils(); return; }
-  if(a === 'commeAutres'){ avant(); const n = S.el[choisi] || {}; S.el[choisi] = {}; if(n.texte !== undefined) S.el[choisi].texte = n.texte; if(n.note) S.el[choisi].note = n.note; fini(); return; }
-  if(a === 'remettre'){ avant(); if(choisi === 'col') S.col = {}; else if(pourTous) delete S.fam[FAMDE[choisi]]; else { const n = S.el[choisi] || {}; S.el[choisi] = n.note ? {note: n.note} : {}; } fini(); dessiner(); return; }
+  if(a === 'ex'){ if(edite) finirEcrire(); S.ex = b.dataset.v; choisi = ''; garder(); dessiner(); outils(); prevoirEnvoi(); $('outils').scrollTop = 0; return; }
+  if(a === 'commeAutres'){ avant(); const n = X().el[choisi] || {}; X().el[choisi] = {}; if(n.texte !== undefined) X().el[choisi].texte = n.texte; if(n.note) X().el[choisi].note = n.note; fini(); return; }
+  if(a === 'remettre'){ avant(); if(choisi === 'col') X().col = {}; else if(pourTous) delete X().fam[FAMDE[choisi]]; else { const n = X().el[choisi] || {}; X().el[choisi] = n.note ? {note: n.note} : {}; } fini(); dessiner(); return; }
   if(a === 'col'){ choisir('col'); return; }
   if(a === 'caches'){ $('page').classList.toggle('voir-caches'); outils(); return; }
-  if(a === 'toutRe'){ if(!b.classList.contains('sur')){ b.classList.add('sur'); b.textContent = 'Sûr ? Touche encore'; setTimeout(() => { if(b.isConnected){ b.classList.remove('sur'); b.textContent = 'Tout recommencer'; } }, 4000); return; }
-    avant(); const note = S.note; S = VIDE(); S.note = note; choisi = ''; fini(); dessiner(); return; }
+  if(a === 'toutRe'){ if(!b.classList.contains('sur')){ b.classList.add('sur'); b.textContent = 'Sûr ? Touche encore'; setTimeout(() => { if(b.isConnected){ b.classList.remove('sur'); b.textContent = 'Tout recommencer (cet exemple)'; } }, 4000); return; }
+    avant(); S.x[S.ex] = VIDE_EX(); choisi = ''; fini(); dessiner(); return; }
 });
 $('outils').addEventListener('change', e => { const t = e.target; if(t.classList.contains('o-autre')) changer(t.dataset.k, t.value); });
 $('outils').addEventListener('input', e => {
   const t = e.target;
-  if(t.id === 'oNote'){ (S.el[choisi] = S.el[choisi] || {}).note = t.value; if(!t.value) delete S.el[choisi].note; S.modifie = new Date().toISOString(); garder(); prevoirEnvoi(); return; }
+  if(t.id === 'oNote'){ (X().el[choisi] = X().el[choisi] || {}).note = t.value; if(!t.value) delete X().el[choisi].note; S.modifie = new Date().toISOString(); garder(); prevoirEnvoi(); return; }
   if(t.id === 'oNoteG'){ S.note = t.value; S.modifie = new Date().toISOString(); garder(); prevoirEnvoi(); }
 });
 
@@ -327,10 +411,10 @@ $('col').addEventListener('pointerdown', e => {
   if(e.target.closest('[contenteditable="true"]')) return;
   const n = e.target.closest('.m');
   if(!n){ if(e.target === $('col')) choisir('col'); return; }
-  const id = n.dataset.id, f = n.dataset.f, deja = id === choisi;
+  const id = n.dataset.id, deja = id === choisi;
   if(!deja && e.pointerType !== 'mouse'){ choisir(id); return; }   // au doigt : le premier toucher choisit (on peut faire défiler ailleurs)
-  g = {id, n, x: e.clientX, y: e.clientY, bouge: false, deja, dx0: +(pourTous ? famV(f, 'dx') : elV(id, 'dx')) || 0, dy0: +(pourTous ? famV(f, 'dy') : elV(id, 'dy')) || 0, pid: e.pointerId};
   if(!deja) choisir(id);
+  g = {id, n, x: e.clientX, y: e.clientY, bouge: false, deja, dx0: +valeur('dx') || 0, dy0: +valeur('dy') || 0, pid: e.pointerId};
 });
 window.addEventListener('pointermove', e => {
   if(!g || e.pointerId !== g.pid) return;
@@ -338,7 +422,7 @@ window.addEventListener('pointermove', e => {
   if(!g.bouge && Math.hypot(dx, dy) < 5) return;
   if(!g.bouge){ g.bouge = true; avant(); try{ g.n.setPointerCapture(g.pid); }catch(er){} }
   e.preventDefault();
-  const o = pourTous ? (S.fam[FAMDE[g.id]] = S.fam[FAMDE[g.id]] || {}) : (S.el[g.id] = S.el[g.id] || {});
+  const o = cible();
   o.dx = Math.round(g.dx0 + dx); o.dy = Math.round(g.dy0 + dy);
   if(!o.dx) delete o.dx; if(!o.dy) delete o.dy;
   regles();
@@ -351,8 +435,8 @@ window.addEventListener('pointerup', e => {
 });
 window.addEventListener('pointercancel', () => { if(g && g.bouge) fini(); g = null; });
 function ecrire(n){
-  const f = n.dataset.f; if(f === 'pastille' || f === 'dossier') return;
-  const z = f === 'vignette' ? n.querySelector('.v-t') : n;
+  const f = n.dataset.f; if(f === 'pastille' || f === 'dossier' || n.querySelector('svg.al, img')) return;
+  const z = f === 'carre' ? n.querySelector('.v-t') : n; if(!z) return;
   edite = n.dataset.id; z.contentEditable = 'true'; z.focus();
   const r = document.createRange(); r.selectNodeContents(z); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
   z.addEventListener('blur', finirEcrire, {once: true});
@@ -360,23 +444,26 @@ function ecrire(n){
 }
 function finirEcrire(){
   const id = edite; if(!id) return; edite = '';
-  const n = document.querySelector(`#col [data-id="${id}"]`), z = n && (n.dataset.f === 'vignette' ? n.querySelector('.v-t') : n); if(!z) return;
+  const n = document.querySelector(`#col [data-id="${id}"]`), z = n && (n.dataset.f === 'carre' ? n.querySelector('.v-t') : n); if(!z) return;
   z.contentEditable = 'false';
   const t = z.innerText.replace(/\n$/, '');
-  if(t !== texteDe(id)){ avant(); (S.el[id] = S.el[id] || {}).texte = t; fini(); }
+  if(t !== texteDe(id)){ avant(); (X().el[id] = X().el[id] || {}).texte = t; fini(); }
 }
+const FLECHES = {ArrowLeft: 'g', ArrowRight: 'd', ArrowUp: 'h', ArrowDown: 'b'};
 document.addEventListener('keydown', e => {
   if(e.target.closest && e.target.closest('textarea,input,[contenteditable="true"]')) return;
-  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); (e.shiftKey ? $('refaire') : $('annuler')).click(); }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); (e.shiftKey ? $('refaire') : $('annuler')).click(); return; }
+  if(FLECHES[e.key] && choisi && choisi !== 'col' && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); pousser(FLECHES[e.key], e.shiftKey ? 10 : 0); return; }   // V56 : les flèches du clavier (Maj : de 10 px)
   if(e.key === 'Escape' && choisi){ choisi = ''; marquer(); outils(); }
 });
 
 /* ---------- ↶ ↷, aperçu ---------- */
 function revenir(de, vers){
   if(!de.length) return; if(edite) finirEcrire();
-  const notes = {g: S.note, el: {}}; Object.keys(S.el).forEach(id => { if(S.el[id].note) notes.el[id] = S.el[id].note; });
-  vers.push(JSON.stringify(S)); S = JSON.parse(de.pop());
-  S.note = notes.g; Object.keys(S.el).forEach(id => { delete S.el[id].note; }); Object.keys(notes.el).forEach(id => { (S.el[id] = S.el[id] || {}).note = notes.el[id]; });
+  const ex = S.ex, notes = {g: S.note, x: {}};   // les notes ne reviennent pas en arrière
+  Object.keys(S.x).forEach(k => { const E = S.x[k].el; notes.x[k] = {}; Object.keys(E).forEach(id => { if(E[id].note) notes.x[k][id] = E[id].note; }); });
+  vers.push(JSON.stringify(S)); S = migrer(JSON.parse(de.pop())) || VIDE(); S.ex = ex;
+  S.note = notes.g; Object.keys(S.x).forEach(k => { const E = S.x[k].el; Object.keys(E).forEach(id => { delete E[id].note; }); Object.keys(notes.x[k] || {}).forEach(id => { (E[id] = E[id] || {}).note = notes.x[k][id]; }); });
   S.modifie = new Date().toISOString(); garder(); dessiner(); outils(); boutons(); prevoirEnvoi();
 }
 $('annuler').onclick = () => revenir(pile, futur);
@@ -385,7 +472,6 @@ $('reperes').onclick = () => { const on = $('page').classList.toggle('voir-reper
 
 /* ---------- envoyer à Claude : sur GitHub (branche atelier-maquette, un seul commit remplacé à chaque fois : le site n'est pas reconstruit) ---------- */
 const etat = (t, c) => { $('etat').textContent = t; $('etat').className = c || ''; };
-const versB64 = t => { const u = new TextEncoder().encode(t); let s = ''; for(let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
 const cle = () => { try{ return localStorage.getItem(K_CLE) || ''; }catch(e){ return ''; } };
 async function api(methode, chemin, corps){
   const r = await fetch('https://api.github.com/repos/' + DEPOT + chemin, {method: methode, cache: 'no-store',
@@ -393,13 +479,17 @@ async function api(methode, chemin, corps){
   if(!r.ok) throw r;
   return r.status === 204 ? null : r.json();
 }
-const resume = () => {   // ce que Claude lira : ce que Luc a changé, et l'allure complète qui en résulte
-  const tout = {};
-  Object.keys(FAM).forEach(f => { if(f === 'colonne') return; const o = {}; FAM[f].reg.forEach(k => { if(k !== 'pos' && k !== 'cache'){ const v = famV(f, k); if(v !== undefined) o[k] = v; } }); ['dx', 'dy'].forEach(k => { const v = famV(f, k); if(v) o[k] = v; }); tout[f] = {nom: FAM[f].tous, allure: o}; });
-  const els = {}; Object.keys(S.el).forEach(id => { if(Object.keys(S.el[id]).length) els[id] = Object.assign({sorte: FAMDE[id], texteDeDepart: TEXTE0[id]}, S.el[id]); });
-  return {v: 1, exemple: S.exemple, modifie: S.modifie, ecran: innerWidth + '×' + innerHeight, colonne: {largeur: colV('largeur'), fond: colV('fondCol'), marge: colV('marge')},
-          noteGenerale: S.note, sortes: tout, elements: els, ordre: Object.keys(FAMDE), etat: S};
-};
+function resumeEx(ex){   // ce que Claude lira pour un exemple : ce que Luc a changé, et l'allure complète qui en résulte
+  const ex0 = S.ex; S.ex = ex;
+  try{
+    const tout = {};
+    Object.keys(FAM).forEach(f => { if(f === 'colonne') return; const o = {}; FAM[f].reg.concat(['larg', 'haut']).forEach(k => { if(k !== 'cache'){ const v = famV(f, k); if(v !== undefined) o[k] = v; } }); ['dx', 'dy'].forEach(k => { const v = famV(f, k); if(v) o[k] = v; }); tout[f] = {nom: FAM[f].tous, allure: o}; });
+    const els = {}; Object.keys(X().el).forEach(id => { if(Object.keys(X().el[id]).length) els[id] = Object.assign({sorte: FAMDE[id], texteDeDepart: TEXTE0[id]}, X().el[id]); });
+    return {nom: EXEMPLES[ex].nom, colonne: {largeur: colV('largeur'), fond: colV('fondCol'), marge: colV('marge')}, sortes: tout, elements: els, ordre: IDS[ex]};
+  }finally{ S.ex = ex0; }
+}
+const resume = () => ({v: 2, exempleOuvert: S.ex, modifie: S.modifie, ecran: innerWidth + '×' + innerHeight, noteGenerale: S.note,
+  exemples: {type: resumeEx('type'), oscar: resumeEx('oscar')}, etat: S});
 let envoye = '', tEnvoi = 0, enCours = false, dernier = 0;
 function prevoirEnvoi(vite){ if(!cle()) return; clearTimeout(tEnvoi); tEnvoi = setTimeout(envoyer, vite ? 0 : Math.max(5000, dernier + 15000 - Date.now())); }
 async function envoyer(){
@@ -430,13 +520,14 @@ $('envoyer').onclick = async () => {
 async function depuisSite(){
   try{
     const r = await fetch('https://raw.githubusercontent.com/' + DEPOT + '/' + BRANCHE + '/' + FICHIER + '?x=' + Date.now(), {cache: 'no-store'});
-    if(!r.ok) throw r; const o = await r.json(); if(o && o.etat && o.etat.v === 1){ S = Object.assign(VIDE(), o.etat); dessiner(); outils(); etat('La mise en page envoyée le ' + new Date(o.modifie || Date.now()).toLocaleString('fr-FR'), 'ok'); }
+    if(!r.ok) throw r; const o = await r.json(), s = o && migrer(o.etat); if(s){ S = s; dessiner(); outils(); etat('La mise en page envoyée le ' + new Date(o.modifie || Date.now()).toLocaleString('fr-FR'), 'ok'); }
   }catch(e){ etat('Pas encore de mise en page envoyée.', 'err'); }
 }
+const m0 = /[?&]exemple=(type|oscar)\b/.exec(location.search); if(m0) S.ex = m0[1];
 dessiner(); outils(); boutons();
 if(/[?&]depuis=site\b/.test(location.search)) depuisSite();
 else if(!cle()) etat('Sur cet appareil, pas de clé GitHub : « Envoyer à Claude » copiera ta mise en page, à coller dans la conversation.');
-window.Maquette = {etat: () => S, resume, choisir: id => choisir(id), version: 55};
+window.Maquette = {etat: () => S, resume, choisir: id => choisir(id), version: 56};
 })();
 </script>
 </body>

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V55) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V56) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -655,13 +655,109 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .q-cadrage .rangee .petit{min-width:40px;justify-content:center;text-align:center}
 .q-cadrage .ligne-pas .petit{min-width:40px}
 .q-val{display:inline-block;min-width:3.6em;text-align:center;font-size:14px;color:var(--ink)}
+/* V56 (Luc, 07/12 : « le même menu déroulant que Word […] des lettres blanches sur le fond […] il faudra pas que ça soit des cases blanches […] je veux que le tout
+   prenne moins de place […] pour toute la colonne de droite à chaque fois » ; « les titres soient toujours plus gros que le contenu ») :
+   la hiérarchie : le titre d'une partie > la question > le sous-titre > ce qu'on écrit ; tout plus serré ; les listes ; la ligne d'outils ; le carré d'une photo */
+.q-partie-t{margin:22px 0 8px;padding-top:12px;font-size:18px}
+.q-dos .q-partie-t{font-size:17.5px}
+:is(#panneau,.q-dos) :is(.lib,.lib-pas){font-size:14.5px}
+:is(#panneau,.q-dos) .oui-non > span{font-size:14.5px}
+:is(#panneau,.q-dos) .lib-pas{font-size:13.5px}
+#panneau :is(input[type=text],input[type=number],textarea),.q-dos :is(input[type=text],textarea){min-height:34px;padding:6px 10px;border-radius:8px;font-size:14px}
+#panneau textarea{min-height:58px}
+#panneau .champ{margin:8px 0}
+#panneau .oui-non{padding:3px 0;border-bottom:0}
+#panneau .petit{min-height:30px;padding:0 10px;border-radius:15px;font-size:13px}
+#panneau .rangee{margin:6px 0;gap:6px}
+#panneau .ligne-pas{margin:6px 0}
+#panneau .q-aide{font-size:12.5px;line-height:1.4;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+#panneau .q-aide.deplie{display:block}
+#panneau .liste-btn{min-height:32px;padding:4px 10px;font-size:14px;border-radius:8px}
+.champ-seul{margin-top:2px}
+/* la liste déroulante (comme dans Word) : fermée, ce qui est choisi puis ▾ ; ouverte, sa liste flotte par-dessus, sans rien pousser */
+.dd{position:relative;display:inline-flex;vertical-align:middle;max-width:100%;min-width:0}
+.dd-btn{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;max-width:100%;min-height:30px;padding:0 7px 0 10px;border-radius:7px;border:1px solid rgba(255,255,255,.13);background:transparent;color:var(--ink);font-size:13.5px;font-weight:400;line-height:1.2;white-space:nowrap}
+.dd-btn:hover,.dd.ouverte > .dd-btn{border-color:rgba(124,196,176,.55);background:rgba(255,255,255,.04)}
+.dd-txt{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dd-fl{flex:none;font-size:10px;color:var(--soft)}
+.dd-auto > .dd-btn{min-width:112px}
+.dd-menu{position:fixed;z-index:60;display:flex!important;flex-direction:column;flex-wrap:nowrap!important;gap:1px!important;min-width:120px;max-width:min(320px,92vw);margin:0!important;padding:4px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:#0f1c19;box-shadow:0 10px 28px rgba(0,0,0,.55);overflow-y:auto;overscroll-behavior:contain}
+.dd-menu[hidden]{display:none!important}
+.dd-menu > button{position:relative;display:flex!important;align-items:center;gap:8px;width:100%;min-height:32px!important;margin:0!important;padding:4px 12px 4px 26px!important;border:0!important;border-radius:6px!important;background:transparent!important;color:var(--ink)!important;font-size:14px!important;font-weight:400!important;text-align:left;white-space:nowrap;box-shadow:none!important}
+.dd-menu > button:hover,.dd-menu > button:focus-visible{background:#1d332d!important;outline:none}
+.dd-menu > button[aria-pressed="true"]::before{content:'✓';position:absolute;left:9px;color:var(--acc);font-weight:700}
+.dd-menu > button:disabled{opacity:.45}
+.dd-sous{margin:6px 8px 2px;font-size:12px;color:var(--soft)}
+.dd-pts{display:grid;grid-template-columns:repeat(6,26px);gap:7px;padding:6px 8px}
+.dd-pts > button{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
+.dd-pts > button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:2px}
+/* la ligne d'outils : G I S ab | la police, la taille | le surligneur, la couleur des lettres | la position (les logos de Windows) */
+.outils-t{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:6px 0 8px}
+.ot-b{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink);font-size:15px;line-height:1}
+.ot-b:hover,.outils-t .dd-btn:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.ot-b[aria-pressed="true"]{background:rgba(124,196,176,.22);border-color:rgba(124,196,176,.5)}
+.ot-g b,.ot-i i,.ot-barre s,.ot-s,.ot-a,.ot-surl{font-family:Georgia,"Times New Roman",serif}
+.ot-g b{font-weight:800}
+.ot-sep{flex:none;width:1px;height:20px;margin:0 5px;background:rgba(255,255,255,.14)}
+.outils-t .dd-btn{min-height:30px;padding:0 4px 0 6px;gap:3px;border-color:transparent}
+.outils-t .ot-pol .dd-btn{min-width:118px;border-color:rgba(255,255,255,.13);padding:0 6px 0 9px}
+.outils-t .ot-tailles .dd-btn{border-color:rgba(255,255,255,.13)}
+.ot-dd.oui > .dd-btn{background:rgba(124,196,176,.22);border-color:rgba(124,196,176,.5)}
+.ot-s{font-size:16px;font-weight:600;line-height:1}
+.ot-a{font-size:17px;font-weight:700;line-height:1}
+.ot-surl{font-size:14px;padding:1px 3px;border-radius:2px;line-height:1.2}
+.ot-fond{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid rgba(255,255,255,.35)}
+.ot-pt{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+.ot-bord{display:inline-block;width:16px;height:16px;border-radius:3px;border:2.5px solid}
+.ot-al{display:block;width:16px;height:12px}
+.ot-groupe{display:inline-flex;gap:1px}
+.ot-taille.pas{gap:2px;margin:0 2px}
+.ot-taille.pas output{min-width:24px;font-size:13.5px;font-weight:600}
+.ctx-ligne button.ctx-al{flex:0 0 auto;min-width:38px}
+.ligne-coul,.ligne-voix{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0}
+.ligne-voix .dd-btn{min-width:150px}
+/* la première ligne d'un dossier : « Le texte » (ou son nom), le petit œil, « Supprimer » à droite */
+.dos-tete .dos-sorte{font-size:15px;font-weight:700;color:#f2f7f5}
+.dos-tete .oeil.oeil-ic{display:grid;place-items:center;width:34px;min-height:30px;padding:0;border-color:transparent}
+.dos-tete .oeil.oeil-ic:hover{border-color:var(--line)}
+.dos-suppr{flex:none;min-height:30px;padding:0 10px;border-radius:15px;border:1px solid rgba(225,110,100,.35);background:transparent;color:#eba49b;font-size:12.5px;white-space:nowrap}
+.dos-suppr:hover{background:rgba(225,110,100,.12)}
+/* le carré d'une photo : en pointillé, « Choisir » dedans ; choisie, la photo seule ; à côté, sa largeur et sa hauteur */
+.cph{margin:6px 0 10px}
+.cph-lib{display:block;margin-bottom:4px}
+.cph-ligne{display:flex;align-items:flex-start;flex-wrap:wrap;gap:10px 14px}
+.cph-z{position:relative;flex:none}
+.cph-case{position:relative;width:112px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border:1.5px dashed rgba(255,255,255,.32);border-radius:8px;background:transparent;color:var(--soft);overflow:hidden}
+.cph-case:hover,.cph.ouvert .cph-case{border-color:var(--acc);color:var(--ink)}
+.cph-case.plein{border:1px solid rgba(255,255,255,.18)}
+.cph-case img{display:block;width:100%;height:100%;object-fit:cover}
+.cph-case.fig img{object-fit:contain}
+.cph-ic{width:22px;height:22px}
+.cph-mot{font-size:12.5px;font-weight:600}
+.cph-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;padding-left:2px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;font-size:12px}
+.cph-bulle{position:absolute;left:0;top:calc(100% + 6px);z-index:30;width:240px;max-width:70vw;padding:7px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.16);background:#0f1c19;color:var(--ink);font-size:12.5px;line-height:1.4;white-space:pre-line;box-shadow:0 8px 20px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
+.cph-z:hover .cph-bulle,.cph-case:focus-visible + .cph-bulle{opacity:1;visibility:visible}
+.cph.ouvert .cph-bulle{display:none}
+.cph-cote{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 8px;align-self:center}
+#panneau .cph-cote .lib-pas{font-size:12.5px}
+.cph-choix{margin-top:8px}
+.cph-redige{display:block;width:100%;margin:0 0 4px;padding:5px 0;border:0;background:none;color:var(--acc);font-size:13.5px;text-align:left}
+.cph-sbt{margin:4px 0;font-size:13px;font-weight:600;color:#d6e2de}
+.cph-sbz{flex:1;min-width:200px;padding:8px 10px;border:1.5px dashed rgba(255,255,255,.25);border-radius:8px}
+.cph-autre{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:13px}
+.cph-autre .cph-ic{width:16px;height:16px}
+.cph-sans{margin:0 0 6px}
+.q-duo{display:flex;flex-wrap:wrap;gap:6px 18px}
+.q-duo > .cph.ouvert,.q-duo > .cph.sb{flex-basis:100%}
+.q-cadrage .outils-t{margin:0}
+.q-cadrage .q-val{min-width:3em;font-size:13px}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V55</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V56</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -669,7 +765,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=55"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=56"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -884,12 +980,12 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=55"></script>
-<script src="qr.js?v=55"></script>
+<script src="../decors/manoir.js?v=56"></script>
+<script src="qr.js?v=56"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=55"></script>
-<script src="../moteur/projet.js?v=55"></script>
-<script src="stock.js?v=55"></script>
-<script src="atelier.js?v=55"></script>
+<script src="../moteur/enigmes.js?v=56"></script>
+<script src="../moteur/projet.js?v=56"></script>
+<script src="stock.js?v=56"></script>
+<script src="atelier.js?v=56"></script>
 </body>
 </html>
