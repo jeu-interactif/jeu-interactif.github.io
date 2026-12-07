@@ -396,6 +396,54 @@ const CSS = `
 .k-bord .enq-libre :is(.card,.joueur){border-color:var(--k-bord)!important}
 .k-flou:not(.k-bord) .enq-libre :is(.card,.joueur){border-color:rgba(255,255,255,.16)!important}
 .k-sans .enq-libre .card{border-color:transparent!important;background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+/* V41 : la carte d'un personnage (présentation générale) ; un personnage à la fois (un à un) ; la vidéo en grand */
+.enq.enq-libre .fiche{margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.enq-libre.edition .fiche{cursor:inherit}
+.enq.enq-libre .f-photo{aspect-ratio:16/9;background:rgba(0,0,0,.25);display:grid;place-items:center;overflow:hidden;flex:none}
+.enq.enq-libre .f-img{display:block;width:100%;height:100%;object-fit:cover}
+.enq.enq-libre .f-init{font:700 46px/1 "Cormorant Garamond",Georgia,serif;color:var(--pc,#7cc4b0)}
+.enq.enq-libre .f-txt{padding:10px 14px 14px}
+.k-sans .enq-libre .fiche .f-txt{padding-left:0;padding-right:0}
+.enq.enq-libre .f-nom{margin:0;font:700 22px/1.15 var(--q-police,"Cormorant Garamond",Georgia,serif);color:var(--q-couleur,#f3e6c8);border-bottom:2px solid var(--pc,transparent);padding-bottom:4px;display:inline-block}
+.enq.enq-libre .f-role{margin:4px 0 0;font-size:14px;color:var(--q-couleur,var(--e-soft));opacity:.85}
+.enq.enq-libre .f-resume{margin:6px 0 0;color:var(--q-couleur,#ece4d6);white-space:pre-line}
+.enq.enq-libre .f-touches{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:var(--q-justif,flex-start)}
+.enq.enq-libre .f-touches .btn{min-height:38px;padding:0 14px;font-size:14px;gap:6px;border-radius:19px}
+.enq.enq-libre .f-touches .btn svg{width:16px;height:16px}
+.enq.enq-libre .f-ecoute.on{border-color:var(--e-warm);color:var(--e-warm)}
+.enq.enq-libre .u-carte{margin:0}
+.enq.enq-libre .u-nom{font-size:32px}
+.enq.enq-libre .u-hist{margin:0;white-space:pre-line;color:var(--q-couleur,#ece4d6)}
+.enq-libre[data-pb=u-photo],.enq-libre[data-pb=u-pion],.enq-libre[data-pb=u-video],.enq-libre[data-pb=u-nav]{padding:0}
+.enq-libre[data-pb=u-photo] .u-cadre,.enq-libre[data-pb=u-pion] .u-cadre,.enq-libre[data-pb=u-video] .u-cadre{height:100%;border-radius:14px;overflow:hidden}
+.enq.enq-libre .u-img{display:block;width:100%;height:100%;object-fit:cover}
+.enq.enq-libre .u-fig .u-img{object-fit:contain}
+.enq.enq-libre .u-vid{display:block;width:100%;height:100%;object-fit:contain;background:#000;border-radius:14px}
+.enq.enq-libre .u-nav{height:100%;display:flex;align-items:center;justify-content:var(--q-justif,space-between);gap:12px}
+.enq.enq-libre .u-nav .btn{min-height:44px}
+.enq.enq-libre .u-num{color:var(--q-couleur,var(--e-soft));font-size:14px}
+.n-pol .enq-libre .f-nom{font-family:var(--n-police)!important}
+.n-gras .enq-libre .f-nom{font-weight:700!important}
+.n-maigre .enq-libre .f-nom{font-weight:400!important}
+.n-ital .enq-libre .f-nom{font-style:italic!important}
+.n-taille .enq-libre .f-nom{font-size:var(--n-taille)!important}
+.n-coul .enq-libre .f-nom{color:var(--n-couleur)!important}
+.enq-grand{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(3,8,7,.9);font:16px/1.55 Inter,system-ui,sans-serif;color:#ece4d6;animation:enq-g .25s ease-out}
+@keyframes enq-g{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.enq-grand{animation:none}}
+.enq-grand .g-box{max-width:100%;max-height:100%;display:grid;place-items:center;overflow:auto;scrollbar-width:none}
+.enq-grand .g-box::-webkit-scrollbar{display:none}
+.enq-grand .g-video{display:block;max-width:min(100%,1280px);max-height:calc(100vh - 40px);border-radius:12px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.enq-grand .g-x{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,18,16,.8);color:#fff;font-size:20px;cursor:pointer}
+.enq-grand .g-x:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.enq-grand .g-fiche{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:760px;background:#0f1d1a;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px}
+@media (min-width:700px){.enq-grand .g-fiche{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.enq-grand .g-photo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.enq-grand h2{margin:0;font:700 30px/1.1 "Cormorant Garamond",Georgia,serif;color:#f3e6c8}
+.enq-grand .g-role{margin:4px 0 0;color:#a9b3ad}
+.enq-grand .g-hist{margin:10px 0 0;white-space:pre-line}
+.enq-grand .g-micro{margin-top:12px;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:21px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#f2b766;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+.enq-grand .g-micro.on{background:#f2b766;color:#0b1513}
 `;
 function style(){ if(document.getElementById('enq-style')) return; const s = document.createElement('style'); s.id = 'enq-style'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -871,7 +919,106 @@ function parametrage(hote, data0, opts0){
     detruire(){ ECOUTE.forEach(([t, f]) => hote.removeEventListener(t, f)); PBLOCS.forEach(b => { const l = boites(), z = l && l[b]; if(z) z.innerHTML = ''; }); racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
 }
 
-const CADRE0 = {joueurs: 'sans'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
-window.Enigmes = {version: 40, CADRE0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
-  VOIX, peutParler, dire, taire, pourDire, MICRO};
+/* ---- V41 (Luc, 06/12/2026 : « les fiches d'identité personnage 1, personnage 2 […] sa photo de près, son pion, son histoire, son synoptique court, son audio […]
+   une présentation générale des personnages […] quand on clique sur ce personnage, on a sa vidéo qui apparaît. Juste pour lui […] présentation générale et un à un ») :
+   la page des personnages. Ses personnages sont ceux du jeu (opts.gens : leurs fiches) ; vue « general » : une carte par personnage (bloc « f-<son id> ») ;
+   vue « un » : un personnage à la fois, chaque partie de sa fiche dans son bloc (u-photo, u-nom…), et ‹ › pour passer de l'un à l'autre. ---- */
+const PERSOS0 = {vue: 'general', voir: '▶ Sa vidéo', ecouter: 'Écouter', precedent: '‹ Précédent', suivant: 'Suivant ›'};
+function normPersos(x0){
+  const x = x0 && typeof x0 === 'object' ? x0 : {};
+  return {vue: x.vue === 'un' ? 'un' : 'general', voir: txt(x.voir, PERSOS0.voir), ecouter: txt(x.ecouter, PERSOS0.ecouter),
+          precedent: txt(x.precedent, PERSOS0.precedent) || PERSOS0.precedent, suivant: txt(x.suivant, PERSOS0.suivant) || PERSOS0.suivant};
+}
+const FNOMS = {'u-photo': 'Sa photo de près', 'u-nom': 'Son nom et qui il est', 'u-resume': 'En une phrase', 'u-histoire': 'Son histoire', 'u-pion': 'Son pion', 'u-video': 'Sa vidéo', 'u-nav': 'Les touches ‹ ›'};
+const FBLOCS = ['u-photo', 'u-nom', 'u-resume', 'u-histoire', 'u-pion', 'u-video', 'u-nav'];
+const initialeDe = n => (String(n || '?').replace(/^(l'|l’|le |la |les )/i, '').trim().charAt(0) || '?').toUpperCase();
+/* la vidéo (ou la fiche) en grand, par-dessus tout, avec le son ; ✕, Échap ou un toucher à côté la ferment */
+let grand = null;
+function fermerGrand(){ const g = grand; grand = null; if(!g) return; taire(); const v = g.querySelector('video'); if(v) try{ v.pause(); }catch(e){} g.remove(); document.removeEventListener('keydown', echapGrand, true); }
+function echapGrand(e){ if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); fermerGrand(); } }
+function voirGrand(h, nom){
+  style(); fermerGrand();
+  const g = document.createElement('div'); g.className = 'enq-grand';
+  g.innerHTML = `<div class="g-box" role="dialog" aria-modal="true" aria-label="${esc(nom || 'En grand')}">${h}</div><button type="button" class="g-x" aria-label="Fermer">✕</button>`;
+  g.addEventListener('click', e => { if(e.target === g || e.target.closest('.g-x')) fermerGrand();
+    const m = e.target.closest('.g-micro'); if(m){ if(m.classList.contains('on')){ taire(); return; } if(dire(m.dataset.dit, m.dataset.voix, () => m.classList.remove('on'))) m.classList.add('on'); } });
+  document.body.appendChild(g); grand = g; document.addEventListener('keydown', echapGrand, true);
+  const v = g.querySelector('video'); if(v){ const r = v.play(); if(r && r.catch) r.catch(() => {}); }
+  setTimeout(() => { const x = g.querySelector('.g-x'); if(x && grand === g) x.focus({preventScroll: true}); }, 30);
+  return g;
+}
+function voirVideo(im, nom){   // une vidéo de la galerie (ou une photo), en grand
+  if(!im || !im.src) return null;
+  return voirGrand(im.type === 'video' ? `<video class="g-video" controls playsinline preload="auto"${im.affiche ? ` poster="${esc(im.affiche)}"` : ''} src="${esc(im.src)}"></video>` : `<img class="g-video" alt="" src="${esc(im.src)}">`, nom);
+}
+function personnages(hote, data0, opts0){
+  style();
+  let X = normPersos(data0), O = opts0 || {};
+  const S = {i: 0, parle: ''};
+  const racine = document.createElement('div'); racine.className = 'enq'; racine.hidden = true; hote.appendChild(racine);
+  const boites = () => O.libre && typeof O.libre === 'object' ? O.libre : {};
+  const gens = () => (Array.isArray(O.gens) ? O.gens : []).filter(g => g && g.id);
+  const im = id => srcDe(O, id);
+  const vide = t => O.edition ? `<div class="enq-place">${esc(t)}</div>` : '';
+  const touches = g => {
+    const ec = g.histoire && g.histoire.trim() && peutParler && X.ecouter.trim() ? `<button type="button" class="btn ghost t-bloc f-ecoute${S.parle === g.id ? ' on' : ''}" data-dit="${esc(g.id)}">${MICRO}${esc(X.ecouter)}</button>` : '';
+    const vo = g.video && im(g.video) && X.voir.trim() ? `<button type="button" class="btn ghost t-bloc f-voir" data-voir="${esc(g.id)}">${esc(X.voir)}</button>` : '';
+    return ec || vo ? `<div class="f-touches">${ec}${vo}</div>` : '';
+  };
+  function carte(g){   // vue générale : sa carte (sa photo de près, son nom, qui il est, en une phrase, ses touches)
+    const ph = im(g.photo);
+    return `<div class="card fiche${g.video && im(g.video) ? ' a-video' : ''}" data-pid="${esc(g.id)}" style="--pc:${esc(g.couleur || '#7cc4b0')}">`
+      + `<div class="f-photo">${ph ? media(ph, 'f-img') : `<span class="f-init">${esc(initialeDe(g.nom))}</span>`}</div>`
+      + `<div class="f-txt"><h3 class="f-nom">${esc(g.nom || '')}</h3>${g.role && g.role.trim() ? `<p class="f-role">${esc(g.role)}</p>` : ''}${g.resume && g.resume.trim() ? `<p class="f-resume">${esc(g.resume)}</p>` : ''}${touches(g)}</div></div>`;
+  }
+  function partieUn(b, g){   // vue un à un : une partie de sa fiche
+    if(!g) return vide(FNOMS[b]);
+    if(b === 'u-photo'){ const x = im(g.photo); return x ? `<div class="u-cadre">${media(x, 'u-img')}</div>` : vide('Sa photo de près'); }
+    if(b === 'u-pion'){ const x = im(g.pion); return x ? `<div class="u-cadre u-fig">${media(x, 'u-img')}</div>` : vide('Son pion'); }
+    if(b === 'u-video'){ const x = im(g.video); return x ? (x.type === 'video' ? `<video class="u-vid" controls playsinline preload="metadata"${x.affiche ? ` poster="${esc(x.affiche)}"` : ''} src="${esc(x.src)}"></video>` : `<div class="u-cadre">${media(x, 'u-img')}</div>`) : vide('Sa vidéo'); }
+    if(b === 'u-nom') return `<div class="card u-carte"><h2 class="u-nom f-nom">${esc(g.nom || '')}</h2>${g.role && g.role.trim() ? `<p class="f-role">${esc(g.role)}</p>` : ''}</div>`;
+    if(b === 'u-resume') return g.resume && g.resume.trim() ? `<div class="card u-carte"><p class="f-resume">${esc(g.resume)}</p></div>` : vide('En une phrase');
+    if(b === 'u-histoire') return g.histoire && g.histoire.trim() ? `<div class="card u-carte"><p class="u-hist">${esc(g.histoire)}</p>${touches(Object.assign({}, g, {video: ''}))}</div>` : vide('Son histoire');
+    const n = gens().length;
+    return `<div class="u-nav"><button type="button" class="btn ghost t-bloc u-prec"${S.i <= 0 ? ' disabled' : ''}>${esc(X.precedent)}</button><span class="u-num">${S.i + 1} / ${n}</span><button type="button" class="btn t-bloc u-suiv">${esc(X.suivant)}</button></div>`;
+  }
+  function tout(){
+    const L = gens(); S.i = Math.max(0, Math.min(S.i, L.length - 1));
+    Object.entries(boites()).forEach(([b, z]) => {
+      if(!z) return; let h = '';
+      if(X.vue === 'general'){ const g = /^f-/.test(b) && L.find(x => 'f-' + x.id === b); h = g ? carte(g) : vide('Un personnage'); }
+      else if(FBLOCS.includes(b)) h = partieUn(b, L[S.i]);
+      z.innerHTML = h ? `<div class="enq enq-libre${O.format === 'pc' ? ' pc' : ''}${O.edition ? ' edition' : ''}" data-pb="${esc(b)}">${h}</div>` : '';
+    });
+  }
+  const qui = id => gens().find(g => g.id === id);
+  const clic = e => {
+    const c = s => e.target.closest(s); let b;
+    if((b = c('[data-dit]'))){ const g = qui(b.dataset.dit); if(!g) return; e.stopPropagation();
+      if(S.parle === g.id){ taire(); return; }
+      if(dire(g.histoire, g.timbre || 'femme', () => { if(S.parle === g.id){ S.parle = ''; tout(); } })){ S.parle = g.id; tout(); } return; }
+    if((b = c('[data-voir]'))){ const g = qui(b.dataset.voir); if(g) voirVideo(im(g.video), g.nom); return; }
+    if(c('.u-prec')){ if(S.i > 0){ taire(); S.i--; tout(); } return; }
+    if(c('.u-suiv')){ taire(); if(S.i < gens().length - 1){ S.i++; tout(); } else if(O.edition) toast(hote, 'Dans le jeu, on passe à la page suivante.'); else if(O.quandFini) O.quandFini(null); return; }
+    if(O.edition || !(b = c('.fiche'))) return;   // dans l'atelier : toucher une carte la choisit (pour la placer)
+    const g = qui(b.dataset.pid); if(!g) return;
+    if(g.video && im(g.video)) voirVideo(im(g.video), g.nom);   // Luc : « quand on clique sur ce personnage, on a sa vidéo qui apparaît. Juste pour lui »
+    else {   // sans vidéo : sa fiche en grand (sa photo, son nom, son histoire, sa voix)
+      const ph = im(g.photo);
+      voirGrand(`<div class="g-fiche">${ph ? media(ph, 'g-photo') : ''}<div class="g-txt"><h2>${esc(g.nom || '')}</h2>${g.role ? `<p class="g-role">${esc(g.role)}</p>` : ''}${g.histoire ? `<p class="g-hist">${esc(g.histoire)}</p>` : g.resume ? `<p class="g-hist">${esc(g.resume)}</p>` : ''}`
+        + (g.histoire && peutParler ? `<button type="button" class="g-micro" data-dit="${esc(g.histoire)}" data-voix="${esc(g.timbre || 'femme')}">${MICRO}${esc(X.ecouter || 'Écouter')}</button>` : '') + '</div></div>', g.nom);
+    }
+  };
+  hote.addEventListener('click', clic);
+  tout();
+  return {maj(d, o){ X = normPersos(d); if(o) O = o; tout(); },
+    choisir(id){ const k = gens().findIndex(g => 'perso:' + g.id === id); if(k >= 0 && k !== S.i){ taire(); S.i = k; tout(); } },   // l'atelier : le personnage ouvert dans son dossier
+    solution(){},
+    detruire(){ hote.removeEventListener('click', clic); taire(); fermerGrand(); Object.values(boites()).forEach(z => { if(z) z.innerHTML = ''; }); racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
+}
+
+const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
+const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
+window.Enigmes = {version: 41, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+  VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand};
 })();
