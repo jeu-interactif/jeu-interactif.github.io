@@ -62,8 +62,8 @@ body.en-jeu .ver{display:none}
   </div>
 </main>
 <div id="joueur" hidden><iframe id="cadre" title="Le jeu" allow="autoplay; fullscreen; microphone"></iframe><button type="button" id="quitter" aria-label="Revenir aux jeux">‹ Les jeux</button></div>
-<p class="ver">V54</p>
-<script src="/moteur/projet.js?v=54"></script>
+<p class="ver">V55</p>
+<script src="/moteur/projet.js?v=55"></script>
 <script>
 (function(){
 'use strict';
@@ -96,7 +96,7 @@ function dessiner(){
 function ouvrir(id, sansHistoire, e, p, m){   // V46 : e : les joueurs venus du QR code d'un autre téléphone ; V51 : p : le code de la partie ; V52 : m : l'écran du meneur
   if(!P || !Projet.trouver(P.jeux, id)) return;
   enJeu = id; document.body.classList.add('en-jeu');
-  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + (m ? '&meneur=' + encodeURIComponent(m) : '') + '&v=54' + (e ? '#e=' + e + (p ? '&p=' + p : '') : '');
+  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + (m ? '&meneur=' + encodeURIComponent(m) : '') + '&v=55' + (e ? '#e=' + e + (p ? '&p=' + p : '') : '');
   $('joueur').hidden = false; $('accueil').hidden = true;
   if(!sansHistoire) history.pushState({jeu: id}, '', '#' + encodeURIComponent(id));
   if(!appli() && document.documentElement.requestFullscreen && !document.fullscreenElement){   // dans le navigateur : en plein écran, sans les barres de Chrome
@@ -123,7 +123,7 @@ addEventListener('appinstalled', () => { $('zoneInstaller').hidden = true; });
 if(!appli() && /iphone|ipad|ipod/i.test(navigator.userAgent)){ $('zoneInstaller').hidden = false; $('installer').hidden = true; $('aideIos').hidden = false; }
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 Projet.charger().then(o => { P = o; dessiner(); const {id, e, p, m} = lien(); if(id && P && Projet.trouver(P.jeux, id)){ if(e) try{ history.replaceState({jeu: id}, '', '#' + encodeURIComponent(id)); }catch(x){} ouvrir(id, true, e, p, m); } });
-window.LesJeux = {version: 54, ouvrir, fermer, jeux: () => (P && P.jeux || []).map(j => j.id)};
+window.LesJeux = {version: 55, ouvrir, fermer, jeux: () => (P && P.jeux || []).map(j => j.id)};
 })();
 </script>
 </body>

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V54) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V55) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -481,6 +481,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 .menu-tete b{font:700 23px "Cormorant Garamond",Georgia,serif}
 .menu h3{margin:16px 6px 4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 .menu-item{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;border:0;border-radius:10px;background:none;text-align:left;padding:8px 12px;font-size:15px}
+a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de la colonne de droite, que Luc met en page */
 .menu-item:hover,.menu-item:focus-visible{background:var(--bg2)}
 .menu-item[aria-current="true"]{background:#1b3530;font-weight:600}
 .menu-item i{flex:none;width:26px;text-align:center;font-style:normal;color:var(--acc)}
@@ -660,7 +661,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V54</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V55</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -668,7 +669,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=54"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=55"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -839,6 +840,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
     <h3>L'atelier</h3>
     <button type="button" class="menu-item" id="mSauvegardes"><i aria-hidden="true">💾</i>Mes sauvegardes</button>
     <button type="button" class="menu-item" id="mCle"><i aria-hidden="true">🔑</i>Ta clé GitHub<small id="mCleEtat"></small></button>
+    <a class="menu-item" id="mMaquette" href="maquette.html"><i aria-hidden="true">🎨</i>La colonne de droite : ta mise en page</a>
     <button type="button" class="menu-item interrupteur" id="mAide" role="switch" aria-checked="false"><i aria-hidden="true">?</i>Mode d'emploi<span class="glissiere" aria-hidden="true"><span></span></span></button>
   </nav>
 </div>
@@ -882,12 +884,12 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=54"></script>
-<script src="qr.js?v=54"></script>
+<script src="../decors/manoir.js?v=55"></script>
+<script src="qr.js?v=55"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=54"></script>
-<script src="../moteur/projet.js?v=54"></script>
-<script src="stock.js?v=54"></script>
-<script src="atelier.js?v=54"></script>
+<script src="../moteur/enigmes.js?v=55"></script>
+<script src="../moteur/projet.js?v=55"></script>
+<script src="stock.js?v=55"></script>
+<script src="atelier.js?v=55"></script>
 </body>
 </html>

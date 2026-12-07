@@ -761,6 +761,14 @@ const CSS = `
 .enq-libre .f-type .f-photo > .f-poignee{right:calc(3px/var(--e,1));bottom:calc(3px/var(--e,1))}
 .enq.enq-libre .f-type .f-touches{margin:0;align-content:flex-start}
 .enq.enq-libre .f-type .f-nom-b{line-height:1}
+/* V55 : le texte d'une carte tient dans sa partie (sur le téléphone, « Écouter » était coupé en bas, la phrase aussi) : --fk le rapetisse un peu, le même pour toutes les cartes */
+.enq.enq-libre .fiche.f-type{font-size:calc(16px * var(--fk,1))}
+.enq.enq-libre .f-type .f-nom{font-size:1.375em}
+.enq.enq-libre .f-type .f-role{font-size:.875em}
+.enq.enq-libre .f-type .f-resume{font-size:1em}
+.enq.enq-libre .f-type .f-touches{flex-wrap:nowrap;align-items:flex-start;gap:.5em}
+.enq.enq-libre .f-type .f-touches .btn{flex:none;min-height:0;height:min(2.7em,100%);padding:0 1em;font-size:.875em;gap:.43em;border-radius:1.36em}
+.enq.enq-libre .f-type .f-touches .btn svg{width:1.15em;height:1.15em}
 .f-poignee,.f-bouger{display:none}
 .el.choisi .enq-libre.edition .f-type .f-part{outline:calc(1px/var(--e,1)) dashed rgba(255,255,255,.55);outline-offset:calc(-1px/var(--e,1));cursor:move}
 .el.choisi .enq-libre.edition .f-type .f-photo,.el.choisi .enq-libre.edition .u-cadrage{cursor:grab}
@@ -785,6 +793,7 @@ const CSS = `
 .n-maigre .enq-libre .f-nom{font-weight:400!important}
 .n-ital .enq-libre .f-nom{font-style:italic!important}
 .n-taille .enq-libre .f-nom{font-size:var(--n-taille)!important}
+.n-taille .enq-libre .f-type .f-nom{font-size:calc(var(--n-taille) * var(--fk,1))!important}
 .n-coul .enq-libre .f-nom{color:var(--n-couleur)!important}
 /* V47 : les nouvelles parties ont leur allure : les chiffres du pavé et du code, les lettres du pendu (c-…) ; les noms des cartes et des témoignages (n-…) */
 .c-pol .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.mot .m-sig,.lettres button,.g-signe){font-family:var(--c-police)!important}
@@ -1648,7 +1657,20 @@ function personnages(hote, data0, opts0){
       else if(FBLOCS.includes(b)) h = partieUn(b, L[S.i]);
       z.innerHTML = h ? `<div class="enq enq-libre${O.format === 'pc' ? ' pc' : ''}${O.edition ? ' edition' : ''}" data-pb="${esc(b)}">${h}</div>` : '';
     });
+    if(X.vue === 'general') ajuster();
   }
+  // V55 : le texte de chaque carte tient dans sa partie ; sinon il rapetisse (jusqu'aux deux tiers), le même pour toutes les cartes de la page
+  const cartes = () => Object.values(boites()).map(z => z && z.querySelector('.f-type')).filter(Boolean);
+  const deborde = c => [...c.querySelectorAll('.f-nom-b,.f-role,.f-resume,.f-touches')].some(p => p.clientHeight > 0 && (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1));
+  function ajuster(){
+    const C = cartes(); if(!C.length) return;
+    let k = 1; C.forEach(c => c.style.setProperty('--fk', k));
+    while(k > .66 && C.some(deborde)){ k = Math.round((k - .04)*100)/100; C.forEach(c => c.style.setProperty('--fk', k)); }
+    if(ro){ obs = obs.filter(c => { if(c.isConnected) return true; ro.unobserve(c); return false; }); C.forEach(c => { if(!obs.includes(c)){ obs.push(c); ro.observe(c); } }); }
+  }
+  let tAj = 0, obs = [];
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { cancelAnimationFrame(tAj); tAj = requestAnimationFrame(ajuster); }) : null;   // la carte change de taille : on refait
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(racine.isConnected) ajuster(); });
   const qui = id => gens().find(g => g.id === id);
   const clic = e => {
     const c = s => e.target.closest(s); let b;
@@ -1672,11 +1694,11 @@ function personnages(hote, data0, opts0){
   return {maj(d, o){ X = normPersos(d); if(o) O = o; tout(); },
     choisir(id){ const k = gens().findIndex(g => 'perso:' + g.id === id); if(k >= 0 && k !== S.i){ taire(); S.i = k; tout(); } },   // l'atelier : le personnage ouvert dans son dossier
     solution(){},
-    detruire(){ hote.removeEventListener('click', clic); taire(); fermerGrand(); Object.values(boites()).forEach(z => { if(z) z.innerHTML = ''; }); racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
+    detruire(){ hote.removeEventListener('click', clic); if(ro) ro.disconnect(); cancelAnimationFrame(tAj); taire(); fermerGrand(); Object.values(boites()).forEach(z => { if(z) z.innerHTML = ''; }); racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
 }
 
 const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 54, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 55, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();
