@@ -95,6 +95,7 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   const x = x0 && typeof x0 === 'object' ? x0 : {}, t = x.modele === 'plan' ? 'plan' : 'simple', d = modele(t), o = {modele: t, source: txt(x.source)};
   o.titre = txt(x.titre, d.titre); o.etiquettes = Array.isArray(x.etiquettes) ? x.etiquettes.filter(s => typeof s === 'string') : d.etiquettes;
   o.photo = txt(x.photo); o.texte = txt(x.texte, d.texte);
+  o.photoIdee = txt(x.photoIdee);   // V43 (Luc : « si on n'a pas encore généré la photo […] on pourrait écrire ce qu'on voudrait faire de la photo ») : ce qu'elle doit montrer
   o.indices = Array.isArray(x.indices) ? x.indices.filter(s => typeof s === 'string') : d.indices;
   o.indiceBouton = txt(x.indiceBouton).trim() ? x.indiceBouton : 'Un indice ?';   // V39 (Luc : « Voulez-vous un petit coup de pouce ? ») : le texte de la touche
   const vus = new Set();
@@ -118,11 +119,11 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   const ids = new Set();
   o.personnages = (Array.isArray(x.personnages) ? x.personnages : d.personnages).filter(p => p && typeof p.id === 'string' && p.id && !ids.has(p.id) && ids.add(p.id)).slice(0, MAXI_P)
     .map((p, i) => ({id: p.id, nom: txt(p.nom, 'Personnage'), couleur: /^#[0-9a-f]{6}$/i.test(p.couleur || '') ? p.couleur : COULEURS[i % COULEURS.length], photo: txt(p.photo), dit: txt(p.dit),
-      voix: VOIX_ID.has(p.voix) ? p.voix : '', pion: txt(p.pion)}));   // V36 : sa voix, sa figurine sur le plan
+      voix: VOIX_ID.has(p.voix) ? p.voix : '', pion: txt(p.pion), photoIdee: txt(p.photoIdee), pionIdee: txt(p.pionIdee)}));   // V36 : sa voix, sa figurine sur le plan ; V43 : ce que doivent montrer sa photo et sa figurine
   if(o.personnages.length < 2) o.personnages = clone(d.personnages);
   const sol = Array.isArray(x.solution) ? x.solution : [];
   o.solution = o.heures.map((h, k) => { const s = sol[k] && typeof sol[k] === 'object' ? sol[k] : {}, z = {}; o.personnages.forEach(p => { if(PIECES[s[p.id]]) z[p.id] = s[p.id]; }); return z; });
-  const pl = x.plan && typeof x.plan === 'object' ? x.plan : {}; o.plan = {fond: txt(pl.fond, 'dessin') || 'dessin'};
+  const pl = x.plan && typeof x.plan === 'object' ? x.plan : {}; o.plan = {fond: txt(pl.fond, 'dessin') || 'dessin', idee: txt(pl.idee)};   // V43 : ce que doit montrer la photo du plan
   const ob = x.objet && typeof x.objet === 'object' ? x.objet : {}; o.objet = {intact: Math.max(0, Math.min(o.heures.length - 2, Math.round(+ob.intact >= 0 ? +ob.intact : 1)))};
   o.temoignages = {titre: txt((x.temoignages || {}).titre, d.temoignages.titre)};
   const cn = x.carnet && typeof x.carnet === 'object' ? x.carnet : {};   // V40 : les mots de ses touches
@@ -321,6 +322,9 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.enq-toast{transition:opacity .3s}}
 /* V42 : l'allure d'un message (enq-toast : une mauvaise réponse ; enq-gagne : quand c'est trouvé) */
 .enq-toast{font-size:calc(17px * var(--m-k,1))}
+/* V43 : une photo pas encore faite : ce qu'elle doit montrer (dans l'atelier seulement) */
+.enq-place.a-faire,.enq-libre .enq-place.a-faire{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;min-height:80px;box-sizing:border-box;padding:10px 14px;text-align:center;border:1.5px dashed rgba(232,193,112,.6);border-radius:12px;color:#e8c170}
+.enq-place.a-faire span,.enq-libre .enq-place.a-faire span{color:#d9d2c2;font-style:italic;font-size:.92em;line-height:1.4}
 .enq-gagne h2{font-size:calc(34px * var(--m-k,1))}
 .enq-gagne p,.enq-gagne .btn{font-size:calc(16px * var(--m-k,1))}
 .enq-toast.m-pol,.enq-gagne.m-pol h2,.enq-gagne.m-pol p,.enq-gagne.m-pol .btn{font-family:var(--m-police)}
@@ -521,6 +525,7 @@ function bravo(hote, titre, texte, bouton, quand, M, O){   // V42 : M : l'allure
   hote.appendChild(ov); setTimeout(() => { const b = ov.querySelector('button'); if(b) b.focus({preventScroll: true}); }, 30);
 }
 const srcDe = (opts, id) => { const im = id && (opts.images || {})[id]; return im ? im : null; };
+const aFaire = t => `<div class="enq-place a-faire"><b>📷 La photo, à faire</b>${String(t || '').trim() ? `<span>${esc(t)}</span>` : '<span>Écris ce qu’elle doit montrer, dans son dossier.</span>'}</div>`;   // V43 : dans l'atelier, une photo pas encore faite
 function media(im, cls){
   if(!im || !im.src) return '';
   if(im.type === 'video') return `<video class="${cls}" muted loop playsinline autoplay preload="auto" ${im.affiche ? `poster="${esc(im.affiche)}"` : ''} src="${esc(im.src)}"></video>`;
@@ -642,7 +647,7 @@ function rendre(hote, data0, opts0){
       racine.hidden = true; racine.innerHTML = '';
       X.blocs.forEach(b => {
         const z = bx[b.id]; if(!z || b.cache) return;
-        const v = z.firstElementChild, haut = v ? v.scrollTop : 0, h = plein(b) ? bloc(b) : O.edition ? `<div class="enq-place">${esc(NOMS[b.id])}</div>` : '';
+        const v = z.firstElementChild, haut = v ? v.scrollTop : 0, h = plein(b) ? bloc(b) : O.edition ? (b.id === 'photo' ? aFaire(X.photoIdee) : `<div class="enq-place">${esc(NOMS[b.id])}</div>`) : '';
         z.innerHTML = `<div class="enq enq-libre${pc ? ' pc' : ''}" data-b="${b.id}">${h}</div>`;
         z.firstElementChild.scrollTop = haut;
         z.classList.toggle('solution', sol && ['heures', 'plan', 'pions', 'etat', 'carnet'].includes(b.id));   // en plaçant la solution, l'atelier laisse toucher le plan
@@ -1090,6 +1095,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 42, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 43, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand};
 })();

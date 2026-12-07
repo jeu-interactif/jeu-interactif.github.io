@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V42). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V43). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -29,6 +29,18 @@ button{font:inherit;color:inherit}
 .el{position:absolute}
 .el.image{border-radius:calc(var(--k)*14px);background:#08100f}
 .el.image.plein{border-radius:0}
+/* V43 (Luc : « une photo […] pas encore générée […] on pourrait écrire ce qu'on voudrait faire de la photo ») : dans l'atelier, une image pas encore choisie dit ce qu'elle doit montrer */
+.el.image .a-faire{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;padding:6% 8%;box-sizing:border-box;text-align:center;border:calc(1.5px/var(--e,1)) dashed rgba(232,193,112,.6);border-radius:inherit;color:#e8c170;font:500 calc(var(--k)*14px)/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+.el.image .a-faire span{color:#d9d2c2;font-style:italic;font-weight:400}
+body:not(.edition) .el.image .a-faire{display:none}   /* V43 : en jouant, rien ne s'en voit (comme la photo d'une énigme) */
+/* V43 (Luc : « faire des insertions qui permettent de descendre tout l'ensemble de ce qu'il y a après […] j'ai toujours les traits de l'espace libre ») : un espace,
+   invisible pour le joueur ; dans l'atelier, des pointillés. Une page plus haute que l'écran défile (le fond reste en place). */
+.el.espace{pointer-events:none}
+body:not(.edition) .el.espace{visibility:hidden}
+body.edition .el.espace{pointer-events:auto;display:grid;place-items:center;border:calc(1.5px/var(--e,1)) dashed rgba(124,196,176,.75);border-radius:calc(var(--k)*8px);background:repeating-linear-gradient(135deg,rgba(124,196,176,.1) 0 8px,transparent 8px 16px);box-sizing:border-box}
+body.edition .el.espace::before{content:"⇕ Espace";font:500 calc(var(--k)*13px) Inter,system-ui,sans-serif;color:rgba(124,196,176,.95)}
+#scene.longue{overflow-y:auto;overflow-x:hidden}
+#scene.longue .fond-image{position:fixed}
 .el.image canvas,.el.image img,.el.image video{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .el.image video,.fond-image video{pointer-events:none}   /* V30 : une vidéo (elle tourne en boucle, sans le son) */
 /* V35 : une vidéo avec le son, jouée une fois (un personnage qui parle) : ▶ si l'appareil refuse de lancer le son tout seul, ↻ pour la réécouter */
@@ -83,9 +95,9 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V42</p>
-<script src="/decors/manoir.js?v=42"></script>
-<script src="/moteur/enigmes.js?v=42"></script>
+<p class="ver" id="ver">V43</p>
+<script src="/decors/manoir.js?v=43"></script>
+<script src="/moteur/enigmes.js?v=43"></script>
 <script>
 (function(){
 'use strict';
@@ -169,6 +181,12 @@ function contenuImage(o, el){
     else if(im && im.type === 'dessin'){ const c = document.createElement('canvas'); o.n.prepend(c); if(window.Manoir) o.manoir = window.Manoir.creer(c, im.reglages || {}); }
   } else if(o.manoir && im) o.manoir.regler(im.reglages || {});
   o.n.setAttribute('aria-label', im ? (im.nom || 'Image') : 'Image vide');
+  if(o.type !== 'image') return;
+  let af = o.n.querySelector('.a-faire');   // V43 : dans l'atelier, une image pas encore choisie : « Photo à faire », et ce qu'elle doit montrer
+  if(im || !ATELIER){ if(af) af.remove(); return; }
+  if(!af){ af = document.createElement('div'); af.className = 'a-faire'; o.n.appendChild(af); }
+  const t = String(el.montrer || '').trim(), b = document.createElement('b'); b.textContent = '📷 Photo à faire'; af.replaceChildren(b);
+  if(t){ const sp = document.createElement('span'); sp.textContent = t; af.appendChild(sp); }
 }
 function parler(o, v, el){   // V35 (Luc, 06/12 : « mettre la séquence vidéo à un endroit pour montrer comment on pourrait s'en servir ») : le conteur parle, une fois, avec le son
   const b = document.createElement('button'); b.type = 'button'; b.className = 'ecouter'; b.hidden = true; o.n.appendChild(b);
@@ -231,7 +249,7 @@ if(document.fonts && document.fonts.addEventListener) document.fonts.addEventLis
 function rendre(){
   const p = pageCourante();
   if(!p){ vider(); return; }
-  if(scene.dataset.page !== p.id){ vider(); scene.dataset.page = p.id; }
+  if(scene.dataset.page !== p.id){ vider(); scene.dataset.page = p.id; scene.scrollTop = 0; }
   const L = fondsDe(p);
   scene.style.background = !edition && tardif(L[0] || {}) ? '#000' : couleur((L[0] || {}).couleur);   // V21 : un Fond 1 qui arrive (ou repart) le fait sur du noir
   fondsPoser(L);
@@ -253,7 +271,7 @@ function rendre(){
       n.className = 'el ' + el.type; n.dataset.id = el.id;
       if(el.type === 'image') n.setAttribute('role', 'img');
       if(el.type === 'bloc'){ const s = document.createElement('div'); s.className = 'bloc-in'; n.appendChild(s); }   // V37 : la boîte que moteur/enigmes.js remplit
-      else if(el.type !== 'image'){ const s = document.createElement('span'); s.className = 'contenu'; n.appendChild(s); }
+      else if(el.type !== 'image' && el.type !== 'espace'){ const s = document.createElement('span'); s.className = 'contenu'; n.appendChild(s); }   // V43 : un espace n'a rien dedans
       if(el.type === 'touche') n.type = 'button';
       o = {n, type: el.type, cle: null, manoir: null, bloc: el.bloc}; noeuds.set(el.id, o); couche.appendChild(n);
     }
@@ -263,6 +281,7 @@ function rendre(){
     else { s.left = m.x + '%'; s.top = m.y + '%'; s.width = m.l + '%'; if(el.type === 'texte'){ s.height = 'auto'; s.minHeight = m.h + '%'; } else { s.height = m.h + '%'; s.minHeight = ''; } }
     s.zIndex = String((plein ? 0 : 1000) + (+m.z || 0));
     if(el.type === 'image') contenuImage(o, el);
+    else if(el.type === 'espace'){}   // V43 : seulement sa place (et ses pointillés dans l'atelier)
     else if(el.type === 'bloc'){   // V37 : sa taille (celle du texte : 16 = comme avant), sa police, sa couleur
       s.setProperty('--s', 'calc(var(--k) * ' + (+m.taille || 16)/16 + ')');
       if(POLICES[el.police]) s.setProperty('--q-police', POLICES[el.police]); else s.removeProperty('--q-police');
@@ -305,6 +324,9 @@ function rendre(){
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
   if(enig) poserEnigme(p, libre);
   if(libre) etendre();
+  let bas = 0;   // V43 : une page plus haute que l'écran (un espace l'a allongée, ou tout est en une colonne) : elle défile
+  if(!libre) (p.elements || []).forEach(el => { if(!vus.has(el.id)) return; const m = miseDe(p, el.id); if(!(m.plein && el.type === 'image')) bas = Math.max(bas, (+m.y || 0) + (+m.h || 0)); });
+  scene.classList.toggle('longue', bas > 100.5);
   if(ecrit && !noeuds.has(ecrit)) ecrit = null;
   let v = scene.querySelector('.vide');
   if(ATELIER && !vus.size){ if(!v){ v = document.createElement('div'); v.className = 'vide'; scene.appendChild(v); } v.textContent = ''; }   // une page vide : rien d'écrit (Luc, V13 : pas de textes d'explication)
@@ -597,7 +619,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 42, appliquer, montrer, vignette, jouer, essayerTransition,
+  version: 43, appliquer, montrer, vignette, jouer, essayerTransition,
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
