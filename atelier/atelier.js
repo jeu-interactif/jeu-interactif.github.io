@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V41 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V42 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -1679,15 +1679,17 @@ function dossierQ(p, X, b){
       + `<div class="champ"><span class="lib">À quelle heure</span><div class="q-chips">${X.heures.map((t, k) => qPuce('quand:' + k, X.reponse.quand === k, esc(t))).join('')}</div></div>`
       + (pret ? '' : '<p class="q-etat">Choisis le coupable et l\'heure : sinon, personne ne peut trouver.</p>')]);
     apres.push(['Les touches', qChamp('La touche pour accuser', 'reponse.bouton', X.reponse.bouton), 'touche']);
-    apres.push(['Les messages', qChamp('Quand c\'est trouvé : le titre', 'reponse.gagneTitre', X.reponse.gagneTitre) + qChamp('L\'explication', 'reponse.gagneTexte', X.reponse.gagneTexte, true)
-      + qChamp('Le bon coupable, à une autre heure', 'reponse.fauxHeure', X.reponse.fauxHeure) + qChamp('La bonne heure, un autre coupable', 'reponse.fauxQui', X.reponse.fauxQui) + qChamp('Sinon', 'reponse.faux', X.reponse.faux)]);
+    apres.push(['Quand c\'est trouvé', qBon(X)]);   // V42 : chaque message : son texte, puis son allure
+    apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le bon coupable, à une autre heure', 'reponse.fauxHeure', X.reponse.fauxHeure) + qChamp('La bonne heure, un autre coupable', 'reponse.fauxQui', X.reponse.fauxQui)
+      + qChamp('Sinon', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
   }
   else if(b.id === 'reponse'){
     h += qChamp('La question', 'reponse.question', X.reponse.question);
     apres.push(['La touche', qChamp('Son texte', 'reponse.bouton', X.reponse.bouton), 'touche']);
     apres.push(['Les bonnes réponses', `<div class="champ"><span class="lib">Sans compter les accents ni les majuscules</span>${qListe(X.reponse.acceptes, 'reponse.acceptes', 'acc')}<button type="button" class="petit" data-a="acc+">＋ Une bonne réponse</button></div>`
       + `<p class="q-etat" id="qSansRep"${X.reponse.acceptes.some(s => s.trim()) ? ' hidden' : ''}>Aucune bonne réponse : personne ne peut trouver.</p>`]);
-    apres.push(['Les messages', qChamp('Quand c\'est trouvé : le titre', 'reponse.gagneTitre', X.reponse.gagneTitre) + qChamp('L\'explication', 'reponse.gagneTexte', X.reponse.gagneTexte, true) + qChamp('Une mauvaise réponse', 'reponse.faux', X.reponse.faux)]);
+    apres.push(['Quand c\'est trouvé', qBon(X)]);   // V42
+    apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
   }
   else if(b.id === 'indices'){ h += `<div class="champ"><span class="lib">Les indices, un à la fois</span>${qListe(X.indices, 'indices', 'indice', true)}<button type="button" class="petit" data-a="indice+">＋ Un indice</button></div>`;
     apres.push(['La touche', qChamp('Son texte', 'indiceBouton', X.indiceBouton), 'touche']); }   // V40 : dans l'ordre de la page : les indices, puis la touche
@@ -1698,6 +1700,37 @@ function dossierQ(p, X, b){
   return h + qPlace(eb, 'q', b.id, vu, b.cache);
 }
 const qTitre = t => `<p class="q-partie-t">${esc(t)}</p>`;   // V40 : une partie du bloc (la question, les chiffres, la touche…)
+/* V42 (Luc, 06/12 : « avoir la possibilité de mettre un son aussi si besoin est la vibration, mais on peut mettre un message sonore […] la réponse,
+   on pourrait avoir plusieurs fonds différents et avec un texte différent. Encore une fois, la possibilité de gérer la mise en page ») :
+   chaque message de l'énigme : son texte, puis son allure (son fond, une image, ses lettres, sa place, son son ou sa voix, la vibration) */
+const AIDE_BON = 'Ce qui s’affiche quand le joueur trouve : un titre, l’explication, puis la touche pour continuer.';
+const AIDE_FAUX = 'Ce qui s’affiche quand le joueur se trompe. Les autres versions viennent à chaque nouvelle erreur, à tour de rôle, chacune avec son fond.';
+const PLACES_MSG = [['haut', 'En haut'], ['milieu', 'Au milieu'], ['bas', 'En bas']];
+const SONS_MSG = [['aucun', 'Aucun'], ['petit', 'Un petit son'], ['voix', 'Une voix qui le lit']];
+const qBon = X => `<p class="q-aide">${esc(AIDE_BON)}</p>` + qChamp('Le titre', 'reponse.gagneTitre', X.reponse.gagneTitre) + qChamp('L\'explication', 'reponse.gagneTexte', X.reponse.gagneTexte, true)
+  + qChamp('Sa touche', 'reponse.continuer', X.reponse.continuer) + qMsg(X, 'bon');
+const qAutres = X => `<div class="champ q-autres"><span class="lib">D’autres versions</span>`
+  + X.reponse.fauxAutres.map((v, i) => `<div class="q-version"><div class="q-item"><input type="text" data-k="reponse.fauxAutres.${i}.texte" autocomplete="off" aria-label="Version ${i + 2}" value="${esc(v.texte)}"><button type="button" data-a="fv-:${i}" aria-label="Retirer">×</button></div>`
+    + `<div class="fonds q-encres q-vfond" aria-label="Son fond">${FONDS_CADRE.map(([c, t]) => `<button type="button" data-a="fvfond:${i}:${c}" aria-pressed="${v.fond === c}" aria-label="${esc(t)}" title="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>`).join('')
+  + '<button type="button" class="petit" data-a="fv+">＋ Une autre version</button></div>';
+function qMsg(X, k){   // V42 : l'allure d'un message : k = 'bon' (quand c'est trouvé) ou 'faux' (une mauvaise réponse)
+  const M = X.messages[k], a = v => 'msg:' + k + '|' + v, im = M.image && trouver(P.images, M.image), gras = M.gras === null ? k === 'bon' : M.gras;
+  return `<div class="q-pres q-msg">`
+    + qCouleurs('Son fond', a('fond|'), M.image ? '' : M.fond, FONDS_CADRE)
+    + (im ? qApercu(M.image, 'msgimg:' + k, '') : '')
+    + `<div class="rangee"><button type="button" class="petit" data-a="msgimg:${k}">${im ? 'Changer l’image' : '＋ Une image derrière'}</button>${im ? `<button type="button" class="petit" data-a="msgsans:${k}">Sans image</button>` : ''}</div>`
+    + qGalerie('msg:' + k, M.image)
+    + `<div class="champ"><span class="lib">Sa police</span><div class="polices q-polices">${qPuce(a('pol|'), !M.police, 'D’origine')}${POLICES.map(([c, t, fam]) => qPuce(a('pol|' + c), M.police === c, t, esc('font-family:' + fam))).join('')}</div></div>`
+    + `<div class="ligne-pas"><span class="lib-pas">Les lettres</span><div class="seg q-forme">${qPuce(a('gras|'), gras, '<b>Gras</b>')}${qPuce(a('italique|'), M.italique, '<em>Italique</em>')}</div></div>`
+    + `<div class="ligne-pas"><span class="lib-pas">Leur taille</span><div class="seg q-forme">${[['petite', 'Petite'], ['moyenne', 'Moyenne'], ['grande', 'Grande']].map(([c, t]) => qPuce(a('taille|' + c), M.taille === c, t)).join('')}</div></div>`
+    + qCouleurs('Leur couleur', a('couleur|'), M.couleur, ENCRES)
+    + `<div class="oui-non"><span>Sa place</span><div class="seg">${PLACES_MSG.map(([c, t]) => qPuce(a('place|' + c), M.place === c, t)).join('')}</div></div>`
+    + `<div class="champ"><span class="lib">Le son</span><div class="seg">${SONS_MSG.map(([c, t]) => qPuce(a('son|' + c), M.son === c, t)).join('')}</div></div>`
+    + (M.son === 'voix' ? `<div class="champ"><span class="lib">La voix qui le lit</span><div class="seg seg-voix">${VOIX_JEU().map(v => qPuce(a('timbre|' + v.id), M.timbre === v.id, esc(v.nom))).join('')}</div></div>` : '')
+    + `<div class="oui-non"><span>Le téléphone vibre</span><div class="seg">${qPuce(a('vibrer|1'), M.vibrer, 'Oui')}${qPuce(a('vibrer|0'), !M.vibrer, 'Non')}</div></div>`
+    + `<div class="rangee"><button type="button" class="petit" data-a="msgvoir:${k}">▶ Voir ce message</button></div></div>`;
+}
+const voirMsg = (k, i) => setTimeout(() => { const m = M(); if(m && m.message) m.message(k, i || 0); }, 280);   // V42 : dans l'aperçu
 const qCouleurs = (lib, a, v, L) => `<div class="champ"><span class="lib">${lib}</span><div class="fonds q-encres">${L.map(([c, t]) => `<button type="button" data-a="${a}${c}" aria-pressed="${v === c}" aria-label="${esc(t)}" title="${esc(t)}" style="background:${c}"></button>`).join('')}</div></div>`;
 const PARTIES = {chiffres: {taille: 34}, touche: {taille: 16}, nom: {taille: 22}};   // V41 : le nom d'un personnage   // V40 : les parties d'un bloc qui ont leur allure à elles (la taille d'origine de leurs lettres)
 const TAILLE_TOUCHE = {petite: 13, moyenne: 16, grande: 19};   // V40 : la taille des lettres d'une petite, moyenne, grande touche
@@ -1803,12 +1836,28 @@ function brancherQ(){
     if(g){ const pour = g.dataset.pour, id = t.dataset.fim;
       if(pour === 'photo') X.photo = id; else if(pour === 'plan') X.plan.fond = id;
       else if(pour.startsWith('pion:')){ const pe = X.personnages.find(x => 'pion:' + x.id === pour); if(pe) pe.pion = id; }   // V36 : sa figurine
+      else if(pour.startsWith('msg:')){ const Mx = (X.messages || {})[pour.slice(4)]; if(Mx){ Mx.image = id; Mx.fond = ''; qPhoto = ''; qRefaire(p); voirMsg(pour.slice(4)); } return; }   // V42
       else { const pe = X.personnages.find(x => 'perso:' + x.id === pour); if(pe) pe.photo = id; }
       qPhoto = ''; qRefaire(p); return; }
     const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
     const a = b.dataset.a, [act, x, y] = a.split(':'), bl = X.blocs.find(z => z.id === qOuvert), k = +x;
     if(['pol', 'encre', 'forme', 'align', 'part', 'carte'].includes(act)){ const eb = elBloc(p, qOuvert); if(eb && presenter(p, eb, act, x)) rendreQ(p); return; }   // V37-V38 : la présentation du bloc (son élément)
     if(act === 'bac'){ const eb = elBloc(p, qOuvert); if(eb){ formerBac(p, eb, x === 'colonne'); changer(true); rendreQ(p); } return; }   // V39 : le bac des pions en ligne ou en colonne
+    if(act === 'msg'){ const [mk, c, v] = String(x).split('|'), Mx = (X.messages || {})[mk]; if(!Mx) return;   // V42 : l'allure d'un message
+      if(c === 'fond'){ Mx.fond = Mx.fond === v && !Mx.image ? '' : v; Mx.image = ''; }
+      else if(c === 'pol') Mx.police = v || '';
+      else if(c === 'gras') Mx.gras = !(Mx.gras === null ? mk === 'bon' : Mx.gras);
+      else if(c === 'italique') Mx.italique = !Mx.italique;
+      else if(c === 'taille') Mx.taille = v;
+      else if(c === 'couleur') Mx.couleur = Mx.couleur === v ? '' : v;
+      else if(c === 'place') Mx.place = v;
+      else if(c === 'son'){ Enigmes.taire(); Mx.son = v; }
+      else if(c === 'timbre'){ Enigmes.taire(); Mx.timbre = v; }
+      else if(c === 'vibrer') Mx.vibrer = v === '1';
+      qRefaire(p); voirMsg(mk); return; }
+    if(act === 'msgvoir'){ voirMsg(x); return; }
+    if(act === 'msgimg'){ const id = 'msg:' + x; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
+    if(act === 'msgsans'){ if(X.messages && X.messages[x]) X.messages[x].image = ''; qRefaire(p); voirMsg(x); return; }
     if(act === 'montre' || act === 'cache'){ if(bl) bl.cache = act === 'cache'; }
     else if(act === 'pc'){ if(bl) bl.pc = x; }
     else if(act === 'haut' || act === 'bas'){ const i = X.blocs.indexOf(bl), j = i + (act === 'haut' ? -1 : 1); if(bl && j >= 0 && j < X.blocs.length){ X.blocs.splice(i, 1); X.blocs.splice(j, 0, bl); } }
@@ -1838,6 +1887,9 @@ function brancherQ(){
     else if(act === 'quand') X.reponse.quand = k;
     else if(act === 'acc+') X.reponse.acceptes.push('');
     else if(act === 'acc-') X.reponse.acceptes.splice(k, 1);
+    else if(act === 'fv+') X.reponse.fauxAutres.push({texte: '', fond: ''});   // V42 : une autre version d'une mauvaise réponse
+    else if(act === 'fv-') X.reponse.fauxAutres.splice(k, 1);
+    else if(act === 'fvfond'){ const v = X.reponse.fauxAutres[k]; if(v) v.fond = v.fond === y ? '' : y; qRefaire(p); voirMsg('faux', k + 1); return; }
     else if(act === 'indice+') X.indices.push('');
     else if(act === 'indice-') X.indices.splice(k, 1);
     else return;
@@ -3355,6 +3407,10 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#persos .q-btn', 'Un personnage', 'Touche-le pour ouvrir sa fiche : la même dans tous les jeux où il joue.'],
   ['#pgEnigme .q-btn', 'Un bloc de l\'énigme', 'Touche-le pour ouvrir son dossier. Dans l\'aperçu, toucher un bloc l\'ouvre aussi.'],
   ['#qSol', 'La solution', 'Dans l\'aperçu, place chaque personnage où il était vraiment, heure par heure : « Vérifier mes trajets » compare avec elle.'],
+  ['.q-msg', 'L’allure du message', 'Son fond (une couleur, ou une image derrière), ses lettres, sa place sur l’écran, le son ou la voix qui le lit, et la vibration du téléphone. Chaque changement se voit dans l’aperçu.'],
+  ['[data-a^="msgvoir:"]', 'Voir ce message', 'Le montre dans l’aperçu, avec son son, comme le joueur le verra.'],
+  ['[data-a="fv+"]', 'Une autre version', 'Un autre message pour une mauvaise réponse, avec son fond : à chaque nouvelle erreur, le suivant, à tour de rôle.'],
+  ['.q-vfond', 'Son fond', 'Le fond de cette version du message. Retouche la couleur choisie pour revenir au fond du message.'],
   ['#qDepart', 'Repartir de la proposition de départ', 'Remet l\'énigme comme au début (deux touches).'],
   ['#pgEnigme [data-a^="bac:"]', 'Les pions à placer', 'En ligne : un bac en longueur, sous le plan. En colonne : une cartouche en hauteur, à mettre sur le côté. Tu peux aussi le glisser et changer sa taille dans l’aperçu.'],
   ['#qDispo', 'Remettre la disposition proposée', 'Replace les blocs de l’énigme comme l’atelier les proposait, sur le téléphone et sur l’ordinateur (deux touches). Leurs textes ne changent pas.'],

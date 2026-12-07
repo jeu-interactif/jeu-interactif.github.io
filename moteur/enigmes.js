@@ -75,6 +75,22 @@ function modele(type, q){   // une nouvelle énigme, d'après une énigme de la 
 }
 const typeDe = q => q && (q.id === 'q-plan' || q.modele === 'plan') ? 'plan' : 'simple';
 const txt = (v, d) => typeof v === 'string' ? v : (d || '');
+/* V42 (Luc, 06/12 : « avoir la possibilité de mettre un son aussi si besoin est la vibration, mais on peut mettre un message sonore […] la réponse,
+   on pourrait avoir plusieurs fonds différents et avec un texte différent. Encore une fois, la possibilité de gérer la mise en page ») :
+   chaque message de l'énigme à la carte : bon (quand c'est trouvé), faux (une mauvaise réponse) : son fond (une couleur ou une image), ses lettres
+   (police, gras, italique, taille, couleur), sa place (en haut, au milieu, en bas), son son (aucun, un petit son, une voix qui le lit), la vibration.
+   Une mauvaise réponse peut avoir d'autres versions (reponse.fauxAutres : [{texte, fond}]) : une à chaque nouvelle erreur, chacune à son tour. */
+const MSG0 = {bon: {place: 'milieu'}, faux: {place: 'haut'}};
+const HEX = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '';
+function normMsg(m0, k){
+  const m = m0 && typeof m0 === 'object' ? m0 : {};
+  return {fond: HEX(m.fond), image: txt(m.image), police: txt(m.police), gras: typeof m.gras === 'boolean' ? m.gras : null, italique: !!m.italique,
+          taille: ['petite', 'moyenne', 'grande'].includes(m.taille) ? m.taille : 'moyenne', couleur: HEX(m.couleur),
+          place: ['haut', 'milieu', 'bas'].includes(m.place) ? m.place : MSG0[k].place, son: ['aucun', 'petit', 'voix'].includes(m.son) ? m.son : 'petit',
+          timbre: typeof m.timbre === 'string' && m.timbre ? m.timbre : 'femme', vibrer: m.vibrer !== false};
+}
+const normMessages = m => { const x = m && typeof m === 'object' ? m : {}; return {bon: normMsg(x.bon, 'bon'), faux: normMsg(x.faux, 'faux')}; };
+const normAutres = L => (Array.isArray(L) ? L : []).filter(v => v && typeof v === 'object' && typeof v.texte === 'string').map(v => ({texte: v.texte, fond: HEX(v.fond)}));
 function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou abîmée) : jamais d'erreur dans le jeu
   const x = x0 && typeof x0 === 'object' ? x0 : {}, t = x.modele === 'plan' ? 'plan' : 'simple', d = modele(t), o = {modele: t, source: txt(x.source)};
   o.titre = txt(x.titre, d.titre); o.etiquettes = Array.isArray(x.etiquettes) ? x.etiquettes.filter(s => typeof s === 'string') : d.etiquettes;
@@ -88,10 +104,12 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
     const av = BLOCS[t].slice(0, k).reverse().find(a => o.blocs.some(b => b.id === a)), i = av ? o.blocs.findIndex(b => b.id === av) + 1 : 0;
     o.blocs.splice(i, 0, {id, cache: false, pc: PC0[id]}); });
   const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {};
+  o.messages = normMessages(x.messages);   // V42
   if(t === 'simple'){
     o.reponse = {question: txt(r.question, d.reponse.question), acceptes: Array.isArray(r.acceptes) ? r.acceptes.filter(s => typeof s === 'string') : [],
                  gagneTitre: txt(r.gagneTitre, d.reponse.gagneTitre), gagneTexte: txt(r.gagneTexte), faux: txt(r.faux, d.reponse.faux),
-                 bouton: txt(r.bouton).trim() ? r.bouton : 'Valider'};   // V40 : le mot de la touche
+                 bouton: txt(r.bouton).trim() ? r.bouton : 'Valider',   // V40 : le mot de la touche
+                 continuer: txt(r.continuer).trim() ? r.continuer : 'Continuer', fauxAutres: normAutres(r.fauxAutres)};   // V42
     return o;
   }
   const rg = x.regles && typeof x.regles === 'object' ? x.regles : {};
@@ -114,12 +132,14 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   o.reponse.qui = o.personnages.some(p => p.id === r.qui) ? r.qui : '';
   o.reponse.quand = Number.isInteger(r.quand) && r.quand >= 0 && r.quand < o.heures.length ? r.quand : -1;
   o.reponse.libQui = txt(r.libQui, 'Qui ?'); o.reponse.libQuand = txt(r.libQuand, 'À quelle heure ?'); o.reponse.bouton = txt(r.bouton).trim() ? r.bouton : 'Accuser';   // V40
+  o.reponse.continuer = txt(r.continuer).trim() ? r.continuer : 'Continuer'; o.reponse.fauxAutres = normAutres(r.fauxAutres);   // V42
   return o;
 }
 const manque = x => x.modele !== 'plan' ? 0 : x.heures.reduce((n, h, k) => n + x.personnages.filter(p => !(x.solution[k] || {})[p.id]).length, 0);   // les places pas encore données dans la solution
 function images(x){   // les images de la galerie dont l'énigme a besoin (pour le jeu fini)
   const s = new Set(); if(!x) return [];
   if(x.photo) s.add(x.photo);
+  ['bon', 'faux'].forEach(k => { const m = (x.messages || {})[k]; if(m && m.image) s.add(m.image); });   // V42 : l'image derrière un message
   if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); if(p.pion) s.add(p.pion); }); }
   return [...s];
 }
@@ -299,6 +319,24 @@ const CSS = `
 .enq-toast.faux{border-top-color:#e8946f}
 .enq-toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.enq-toast{transition:opacity .3s}}
+/* V42 : l'allure d'un message (enq-toast : une mauvaise réponse ; enq-gagne : quand c'est trouvé) */
+.enq-toast{font-size:calc(17px * var(--m-k,1))}
+.enq-gagne h2{font-size:calc(34px * var(--m-k,1))}
+.enq-gagne p,.enq-gagne .btn{font-size:calc(16px * var(--m-k,1))}
+.enq-toast.m-pol,.enq-gagne.m-pol h2,.enq-gagne.m-pol p,.enq-gagne.m-pol .btn{font-family:var(--m-police)}
+.enq-toast.m-gras,.enq-gagne.m-gras p{font-weight:700}
+.enq-toast.m-fin,.enq-gagne.m-fin h2{font-weight:400}
+.enq-toast.m-ital,.enq-gagne.m-ital h2,.enq-gagne.m-ital p{font-style:italic}
+.enq-toast.m-coul,.enq-gagne.m-coul h2,.enq-gagne.m-coul p{color:var(--m-coul)}
+.enq-toast.m-fond,.enq-gagne.m-fond .box{background:var(--m-fond)}
+.enq-toast.m-clair,.enq-gagne.m-clair h2,.enq-gagne.m-clair p{color:#14201d}
+.enq-toast.m-image,.enq-gagne.m-image .box{background:linear-gradient(rgba(5,12,10,.5),rgba(5,12,10,.62)),var(--m-image) center/cover no-repeat;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.enq-toast.p-milieu{top:50%;transform:translate(-50%,-44%)}
+.enq-toast.p-milieu.on{transform:translate(-50%,-50%)}
+.enq-toast.p-bas{top:auto;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,16px)}
+.enq-toast.p-bas.on{transform:translate(-50%,0)}
+.enq-gagne.p-haut{place-items:start center}
+.enq-gagne.p-bas{place-items:end center}
 .enq .joueur{display:grid;gap:8px}
 .enq .joueur .lib{font-size:14px;color:var(--e-soft)}
 .enq .nb{display:flex;align-items:center;gap:14px;margin-top:6px}
@@ -448,16 +486,38 @@ const CSS = `
 function style(){ if(document.getElementById('enq-style')) return; const s = document.createElement('style'); s.id = 'enq-style'; s.textContent = CSS; document.head.appendChild(s); }
 
 /* ---- petits outils de page ---- */
-function toast(hote, t, faux){   // V38 : en haut, au centre ; un peu plus long à lire si le message est long ; « faux » : une mauvaise réponse (liseré orangé)
+const clairC = c => { const v = parseInt(c.slice(1), 16); return .299*(v >> 16) + .587*((v >> 8) & 255) + .114*(v & 255) > 150; };
+const TAILLE_MSG = {petite: .84, moyenne: 1, grande: 1.24};
+function habiller(el, M, O, fond){   // V42 : l'allure d'un message (M : normMsg) ; fond : celui d'une autre version d'une mauvaise réponse
+  const L = el.classList, s = el.style;
+  [...L].filter(c => /^(m|p)-/.test(c)).forEach(c => L.remove(c));
+  ['--m-police', '--m-coul', '--m-fond', '--m-image', '--m-k'].forEach(v => s.removeProperty(v));
+  if(!M) return;
+  const pol = ((O && O.polices) || {})[M.police], im = M.image && O ? srcDe(O, M.image) : null, src = im ? (im.type === 'video' ? im.affiche : im.src) : '', f = HEX(fond) || M.fond;
+  if(pol){ L.add('m-pol'); s.setProperty('--m-police', pol); }
+  if(M.gras === true) L.add('m-gras'); else if(M.gras === false) L.add('m-fin');
+  if(M.italique) L.add('m-ital');
+  if(M.couleur){ L.add('m-coul'); s.setProperty('--m-coul', M.couleur); }
+  if(src && !HEX(fond)){ L.add('m-image'); s.setProperty('--m-image', `url("${String(src).replace(/["\\]/g, '')}")`); }
+  else if(f){ L.add('m-fond'); s.setProperty('--m-fond', f); if(!M.couleur && clairC(f)) L.add('m-clair'); }
+  s.setProperty('--m-k', TAILLE_MSG[M.taille] || 1);
+  L.add('p-' + M.place);
+}
+function toast(hote, t, faux, M, O, fond){   // V38 : en haut, au centre ; un peu plus long à lire si le message est long ; « faux » : une mauvaise réponse (liseré orangé) ; V42 : M, son allure
   let el = hote.querySelector('.enq-toast'); if(!el){ el = document.createElement('div'); el.className = 'enq-toast'; el.setAttribute('role', 'status'); hote.appendChild(el); }
-  el.textContent = t; el.classList.toggle('faux', !!faux); el.classList.add('on'); clearTimeout(el._t);
+  const re = el.classList.contains('on'); el.classList.remove('on');
+  habiller(el, M, O, fond);
+  el.textContent = t; el.classList.toggle('faux', !!faux); if(re) void el.offsetWidth; el.classList.add('on'); clearTimeout(el._t);
   el._t = setTimeout(() => el.classList.remove('on'), Math.min(6500, Math.max(3200, String(t || '').length * 60)));
 }
-function bravo(hote, titre, texte, bouton, quand){
-  son('ok'); vib([80, 60, 160]); hote.querySelectorAll('.enq-toast').forEach(x => x.classList.remove('on'));
+function bravo(hote, titre, texte, bouton, quand, M, O){   // V42 : M : l'allure du message, son son, sa voix, sa vibration
+  if(!M || M.son === 'petit') son('ok'); else if(M.son === 'voix') dire([titre, texte].filter(Boolean).join('. '), M.timbre);
+  if(!M || M.vibrer) vib([80, 60, 160]);
+  hote.querySelectorAll('.enq-toast').forEach(x => x.classList.remove('on')); hote.querySelectorAll('.enq-gagne').forEach(x => x.remove());
   const ov = document.createElement('div'); ov.className = 'enq-gagne';
   ov.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h2>${esc(titre)}</h2>${texte ? `<p>${esc(texte)}</p>` : ''}<button class="btn" type="button">${esc(bouton)}</button></div>`;
-  ov.querySelector('button').onclick = () => { ov.remove(); quand(); };
+  habiller(ov, M, O);
+  ov.querySelector('button').onclick = () => { if(M && M.son === 'voix') taire(); ov.remove(); quand(); };
   hote.appendChild(ov); setTimeout(() => { const b = ov.querySelector('button'); if(b) b.focus({preventScroll: true}); }, 30);
 }
 const srcDe = (opts, id) => { const im = id && (opts.images || {})[id]; return im ? im : null; };
@@ -720,9 +780,15 @@ function rendre(hote, data0, opts0){
   function gagne(titre, texte){
     S.fin = true;
     const suite = !!O.suite && !O.edition;
-    bravo(hote, titre, texte, suite ? 'Continuer' : 'Rejouer', () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; remettre(); tout(); } });
+    bravo(hote, titre, texte, suite ? X.reponse.continuer : 'Rejouer', () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; S.nFaux = 0; remettre(); tout(); } }, X.messages.bon, O);
   }
-  function secouer(){ son('non'); vib(200); const c = $r('.choix'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
+  function secouer(){ const M = X.messages.faux; if(M.son === 'petit') son('non'); if(M.vibrer) vib(200); const c = $r('.choix'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
+  function rate(t){   // V42 : une mauvaise réponse : son message (ou, à tour de rôle, ses autres versions), son son, sa voix, sa vibration
+    const M = X.messages.faux, L = [{texte: X.reponse.faux, fond: ''}].concat(X.reponse.fauxAutres.filter(v => v.texte.trim()));
+    let v = {texte: t, fond: ''}; if(t == null){ v = L[(S.nFaux || 0) % L.length]; S.nFaux = (S.nFaux || 0) + 1; }
+    secouer(); toast(hote, v.texte, true, M, O, v.fond);
+    if(M.son === 'voix') dire(v.texte, M.timbre);
+  }
   /* -- les gestes -- */
   function svgPt(svg, e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
   function pieceA(x, y){ const G = geo(); for(const [k, z] of Object.entries(G.z)) if(x >= z[0] && x <= z[0] + z[2] && y >= z[1] && y <= z[1] + z[3]) return k; return null; }
@@ -809,7 +875,7 @@ function rendre(hote, data0, opts0){
     else if(c('.accuser')){
       const r = X.reponse;
       if(S.qui === r.qui && S.quand === r.quand){ gagne(r.gagneTitre, r.gagneTexte); return; }
-      secouer(); toast(hote, S.qui === r.qui ? r.fauxHeure : S.quand === r.quand ? r.fauxQui : r.faux, true);
+      rate(S.qui === r.qui ? r.fauxHeure : S.quand === r.quand ? r.fauxQui : null);
     }
     else if(c('.valider')) valider();
     else if(c('.indice')){ const l = X.indices.filter(s => s.trim()); if(S.ind < l.length){ const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Indice ' + (S.ind + 1) + ' : ' + l[S.ind]; $r('.hints').appendChild(p); S.ind++; } if(S.ind >= l.length) c('.indice').hidden = true; }
@@ -827,7 +893,7 @@ function rendre(hote, data0, opts0){
     const v = norm(S.rep); if(!v) return;
     const ok = X.reponse.acceptes.map(norm).filter(Boolean);
     if(ok.some(a => v === a || v.includes(a))) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte);
-    else { secouer(); toast(hote, X.reponse.faux, true); }
+    else rate(null);
   }
   ecouter(racine); remettre(); tout();
   return {
@@ -835,6 +901,11 @@ function rendre(hote, data0, opts0){
     choisir(id){ if(boites()) return; choisi = id || ''; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x.dataset.b === choisi));
       const b = choisi && racine.querySelector(`.enq-b[data-b="${choisi}"]`); if(b) b.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'}); },
     solution(on){ sol = !!on && X.modele === 'plan'; S.pion = null; tout(); if(sol){ const pl = $r('.plan'); if(pl) pl.scrollIntoView({block: 'nearest'}); } },
+    message(k, i){   // V42 : l'atelier montre un message dans l'aperçu (« ▶ Voir ce message »)
+      if(k === 'bon'){ bravo(hote, X.reponse.gagneTitre, X.reponse.gagneTexte, O.suite ? X.reponse.continuer : X.reponse.continuer, () => {}, X.messages.bon, O); return; }
+      const L = [{texte: X.reponse.faux, fond: ''}].concat(X.reponse.fauxAutres), v = L[Math.max(0, Math.min(L.length - 1, +i || 0))];
+      secouer(); toast(hote, v.texte, true, X.messages.faux, O, v.fond); if(X.messages.faux.son === 'voix') dire(v.texte, X.messages.faux.timbre);
+    },
     detruire(){ clearTimeout(effT); taire(); if(glisse && glisse.f) glisse.f.remove(); glisse = null; if(ro) ro.disconnect();
       ecoutes.forEach(z => { GESTES.forEach(([t, f, o]) => z.removeEventListener(t, f, o)); if(z !== racine){ z.innerHTML = ''; z.classList.remove('solution'); } }); ecoutes.clear();
       racine.remove(); hote.querySelectorAll('.enq-gagne,.enq-toast').forEach(x => x.remove()); }
@@ -1019,6 +1090,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 41, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
-  VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand};
+window.Enigmes = {version: 42, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+  VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand};
 })();

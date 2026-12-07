@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V40). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V42). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -83,9 +83,9 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V41</p>
-<script src="/decors/manoir.js?v=41"></script>
-<script src="/moteur/enigmes.js?v=41"></script>
+<p class="ver" id="ver">V42</p>
+<script src="/decors/manoir.js?v=42"></script>
+<script src="/moteur/enigmes.js?v=42"></script>
 <script>
 (function(){
 'use strict';
@@ -325,7 +325,7 @@ function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses bloc
 }
 function poserEnigme(p, libre){
   const ps = jouables(), i = ps.indexOf(p);
-  const opts = {images: JEU.images || {}, format: format(), edition, suite: i >= 0 && !!ps[i + 1], partie: lirePartie(),
+  const opts = {images: JEU.images || {}, format: format(), edition, suite: i >= 0 && !!ps[i + 1], partie: lirePartie(), polices: POLICES,   // V42 : la police d'un message
     quandBloc: id => rappel('quandBloc', id), quandSolution: s => rappel('quandSolution', s),
     quandFini: x => { if(x) garderPartie(x); if(!edition) agir({type: 'suivant'}); }};
   if(libre){ opts.libre = {}; noeuds.forEach(o => { if(o.type === 'bloc' && o.bloc && o.n.firstChild) opts.libre[o.bloc] = o.n.firstChild; }); }   // V37 : la boîte de chaque bloc montré
@@ -597,7 +597,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 41, appliquer, montrer, vignette, jouer, essayerTransition,
+  version: 42, appliquer, montrer, vignette, jouer, essayerTransition,
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
@@ -607,6 +607,7 @@ window.Jeu = {
   choisir: id => choisir(id, false),
   choisirBloc(id){ if(enq) enq.inst.choisir(id); },   // V32 : l'atelier montre un bloc de l'énigme
   solution(on){ if(enq) enq.inst.solution(on); },   // V32 : placer la vraie position de chacun sur le plan
+  message(k, i){ if(enq && enq.inst && enq.inst.message) enq.inst.message(k, i); },   // V42 : l'atelier montre un message de l'énigme (« ▶ Voir ce message »)
   rejouer(){ sansEnigme(); partieIci = null; rendre(); },
   ecrire, finirEcrire, ecrit: () => ecrit,
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
