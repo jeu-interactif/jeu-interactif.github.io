@@ -630,6 +630,9 @@ const CSS = `
 .enq.enq-libre .lead,.enq.enq-libre .card p{color:var(--q-couleur,var(--e-soft))}
 .enq.enq-libre .lead,.enq.enq-libre .card,.enq.enq-libre .onglets{margin-top:0}
 .enq.enq-libre .lead{margin-bottom:0}
+/* V54 : un texte posé sur une photo claire (le salon, le bureau) se lit : plus clair, avec une ombre douce autour des lettres */
+.enq.enq-libre .lead{color:var(--q-couleur,#e2e8e5);text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.75)}
+.enq.enq-libre :is(h1,h2,.note,.etiq){text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.6)}
 .enq-libre[data-b=photo]{padding:0;overflow:hidden}
 .enq-libre[data-b=photo] > .enq-b{height:100%}
 .enq.enq-libre .photo{height:100%;max-height:none;margin:0;object-fit:contain;background:transparent;border-radius:0}
@@ -746,6 +749,33 @@ const CSS = `
 .enq-libre[data-pb=u-photo] .u-cadre,.enq-libre[data-pb=u-pion] .u-cadre,.enq-libre[data-pb=u-video] .u-cadre{height:100%;border-radius:14px;overflow:hidden}
 .enq.enq-libre .u-img{display:block;width:100%;height:100%;object-fit:cover}
 .enq.enq-libre .u-fig .u-img{object-fit:contain}
+/* V54 : la fiche type : chaque partie à sa place dans la carte ; la photo cadrée (le visage gardé au milieu, plus ou moins près) */
+.enq.enq-libre .fiche.f-type{position:relative;display:block;height:100%;min-height:100%}
+.enq.enq-libre .f-type .f-part{position:absolute;margin:0;box-sizing:border-box;min-width:0}
+.enq.enq-libre .f-type .f-photo{aspect-ratio:auto;display:block;overflow:hidden}
+.enq.enq-libre .f-type .f-photo .f-img,.enq.enq-libre .u-cadrage .u-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--cx,50%) var(--cy,50%);transform:scale(var(--z,1));transform-origin:var(--cx,50%) var(--cy,50%)}
+.enq.enq-libre .u-cadrage{position:relative}
+.enq.enq-libre .f-type .f-init{position:absolute;inset:0;display:grid;place-items:center}
+.enq.enq-libre .f-type .f-role,.enq.enq-libre .f-type .f-resume{margin:0;overflow-wrap:anywhere}
+.enq.enq-libre .f-type :is(.f-role,.f-resume,.f-nom-b){overflow:hidden}
+.enq-libre .f-type .f-photo > .f-poignee{right:calc(3px/var(--e,1));bottom:calc(3px/var(--e,1))}
+.enq.enq-libre .f-type .f-touches{margin:0;align-content:flex-start}
+.enq.enq-libre .f-type .f-nom-b{line-height:1}
+.f-poignee,.f-bouger{display:none}
+.el.choisi .enq-libre.edition .f-type .f-part{outline:calc(1px/var(--e,1)) dashed rgba(255,255,255,.55);outline-offset:calc(-1px/var(--e,1));cursor:move}
+.el.choisi .enq-libre.edition .f-type .f-photo,.el.choisi .enq-libre.edition .u-cadrage{cursor:grab}
+.enq-hote[data-fpart="photo"] .el.choisi .enq-libre.edition .f-part[data-part="photo"]{outline:calc(2px/var(--e,1)) solid #fff;z-index:3}
+.enq-hote[data-fpart="photo"] .el.choisi .enq-libre.edition .f-part[data-part="photo"] > :is(.f-poignee,.f-bouger){display:block}
+.enq-hote[data-fpart="nom"] .el.choisi .enq-libre.edition .f-part[data-part="nom"]{outline:calc(2px/var(--e,1)) solid #fff;z-index:3;overflow:visible}
+.enq-hote[data-fpart="nom"] .el.choisi .enq-libre.edition .f-part[data-part="nom"] > :is(.f-poignee,.f-bouger){display:block}
+.enq-hote[data-fpart="role"] .el.choisi .enq-libre.edition .f-part[data-part="role"]{outline:calc(2px/var(--e,1)) solid #fff;z-index:3;overflow:visible}
+.enq-hote[data-fpart="role"] .el.choisi .enq-libre.edition .f-part[data-part="role"] > :is(.f-poignee,.f-bouger){display:block}
+.enq-hote[data-fpart="resume"] .el.choisi .enq-libre.edition .f-part[data-part="resume"]{outline:calc(2px/var(--e,1)) solid #fff;z-index:3;overflow:visible}
+.enq-hote[data-fpart="resume"] .el.choisi .enq-libre.edition .f-part[data-part="resume"] > :is(.f-poignee,.f-bouger){display:block}
+.enq-hote[data-fpart="touches"] .el.choisi .enq-libre.edition .f-part[data-part="touches"]{outline:calc(2px/var(--e,1)) solid #fff;z-index:3;overflow:visible}
+.enq-hote[data-fpart="touches"] .el.choisi .enq-libre.edition .f-part[data-part="touches"] > :is(.f-poignee,.f-bouger){display:block}
+.enq-libre .f-poignee{position:absolute;right:calc(-11px/var(--e,1));bottom:calc(-11px/var(--e,1));width:calc(22px/var(--e,1));height:calc(22px/var(--e,1));border-radius:50%;background:#fff;border:calc(4px/var(--e,1)) solid #7cc4b0;cursor:nwse-resize;z-index:4;font-style:normal}
+.enq-libre .f-bouger{position:absolute;left:calc(4px/var(--e,1));top:calc(4px/var(--e,1));width:calc(30px/var(--e,1));height:calc(30px/var(--e,1));border-radius:50%;background:rgba(6,16,14,.78);color:#fff;border:calc(1.5px/var(--e,1)) solid #fff;font:normal calc(17px/var(--e,1))/calc(27px/var(--e,1)) system-ui,sans-serif;text-align:center;cursor:move;z-index:4}
 .enq.enq-libre .u-vid{display:block;width:100%;height:100%;object-fit:contain;background:#000;border-radius:14px}
 .enq.enq-libre .u-nav{height:100%;display:flex;align-items:center;justify-content:var(--q-justif,space-between);gap:12px}
 .enq.enq-libre .u-nav .btn{min-height:44px}
@@ -1523,10 +1553,34 @@ function parametrage(hote, data0, opts0){
    la page des personnages. Ses personnages sont ceux du jeu (opts.gens : leurs fiches) ; vue « general » : une carte par personnage (bloc « f-<son id> ») ;
    vue « un » : un personnage à la fois, chaque partie de sa fiche dans son bloc (u-photo, u-nom…), et ‹ › pour passer de l'un à l'autre. ---- */
 const PERSOS0 = {vue: 'general', voir: '▶ Sa vidéo', ecouter: 'Écouter', precedent: '‹ Précédent', suivant: 'Suivant ›'};
+/* V54 (Luc, 07/12 : « je n'arrive pas à modifier à l'intérieur des cases […] la photo soit plus au centre […] la bouche est coupée […] créer une fiche type […]
+   On peut déplacer le visage, on peut écarter, on peut déplacer le titre, et ainsi toutes les fiches vont se synchroniser à cette présentation pour ce jeu ») :
+   la fiche type : la place de chaque partie dans la carte (x, y, l, h en % de la carte), par format ; la photo a son cadrage (cx, cy : le point de la photo
+   gardé au milieu ; zoom) ; « uphoto » : le cadrage de la photo d'un « un à un ». Toutes les cartes de la page la suivent. */
+const PARTS_F = ['photo', 'nom', 'role', 'resume', 'touches'];
+const PNOMS_F = {photo: 'La photo', nom: 'Le nom', role: 'Qui il est', resume: 'En une phrase', touches: 'Les touches'};
+const CARTE0 = {tel: {photo: {x: 0, y: 0, l: 100, h: 38, cx: 50, cy: 40, zoom: 1}, nom: {x: 6, y: 39.5, l: 88, h: 9}, role: {x: 6, y: 48.5, l: 88, h: 14}, resume: {x: 6, y: 63, l: 88, h: 26}, touches: {x: 6, y: 89.5, l: 88, h: 10}, uphoto: {cx: 50, cy: 40, zoom: 1}},
+                pc: {photo: {x: 0, y: 0, l: 100, h: 48, cx: 50, cy: 40, zoom: 1}, nom: {x: 6, y: 49.5, l: 88, h: 8.5}, role: {x: 6, y: 58, l: 88, h: 8}, resume: {x: 6, y: 66.5, l: 88, h: 22}, touches: {x: 6, y: 89.5, l: 88, h: 9}, uphoto: {cx: 50, cy: 40, zoom: 1}}};
+const born = (v, a, b, d) => { const n = +v; return isFinite(n) && v !== '' && v !== null ? Math.max(a, Math.min(b, Math.round(n*10)/10)) : d; };
+function normCarte(c){
+  if(!c || typeof c !== 'object') return null;
+  const o = {};
+  ['tel', 'pc'].forEach(f => { const a = c[f]; if(!a || typeof a !== 'object') return; const z = {};
+    PARTS_F.concat('uphoto').forEach(k => { const v = a[k]; if(!v || typeof v !== 'object') return; const d = CARTE0[f][k], w = {};
+      if(k !== 'uphoto'){ w.x = born(v.x, -60, 100, d.x); w.y = born(v.y, -60, 100, d.y); w.l = born(v.l, 3, 200, d.l); w.h = born(v.h, 3, 200, d.h); if(v.cache === true) w.cache = true; }
+      if(k === 'photo' || k === 'uphoto'){ w.cx = born(v.cx, 0, 100, d.cx); w.cy = born(v.cy, 0, 100, d.cy); const zz = +v.zoom; w.zoom = isFinite(zz) && zz > 0 ? Math.max(.5, Math.min(4, Math.round(zz*100)/100)) : 1; }
+      z[k] = w; });
+    if(Object.keys(z).length) o[f] = z; });
+  return Object.keys(o).length ? o : null;
+}
+function carteDe(X, f){ const k = f === 'pc' ? 'pc' : 'tel', c = (X && X.carte && X.carte[k]) || {}, r = {}; PARTS_F.concat('uphoto').forEach(p => { r[p] = Object.assign({}, CARTE0[k][p], c[p] || {}); }); return r; }   // la fiche type, complète
+const cadrageCss = v => `--cx:${v.cx}%;--cy:${v.cy}%;--z:${v.zoom}`;
 function normPersos(x0){
   const x = x0 && typeof x0 === 'object' ? x0 : {};
-  return {vue: x.vue === 'un' ? 'un' : 'general', voir: txt(x.voir, PERSOS0.voir), ecouter: txt(x.ecouter, PERSOS0.ecouter),
+  const o = {vue: x.vue === 'un' ? 'un' : 'general', voir: txt(x.voir, PERSOS0.voir), ecouter: txt(x.ecouter, PERSOS0.ecouter),
           precedent: txt(x.precedent, PERSOS0.precedent) || PERSOS0.precedent, suivant: txt(x.suivant, PERSOS0.suivant) || PERSOS0.suivant};
+  const c = normCarte(x.carte); if(c) o.carte = c;   // V54 : la fiche type
+  return o;
 }
 const FNOMS = {'u-photo': 'Sa photo de près', 'u-nom': 'Son nom et qui il est', 'u-resume': 'En une phrase', 'u-histoire': 'Son histoire', 'u-pion': 'Son pion', 'u-video': 'Sa vidéo', 'u-nav': 'Les touches ‹ ›'};
 const FBLOCS = ['u-photo', 'u-nom', 'u-resume', 'u-histoire', 'u-pion', 'u-video', 'u-nav'];
@@ -1564,15 +1618,20 @@ function personnages(hote, data0, opts0){
     const vo = g.video && im(g.video) && X.voir.trim() ? `<button type="button" class="btn ghost t-bloc f-voir" data-voir="${esc(g.id)}">${esc(X.voir)}</button>` : '';
     return ec || vo ? `<div class="f-touches">${ec}${vo}</div>` : '';
   };
-  function carte(g){   // vue générale : sa carte (sa photo de près, son nom, qui il est, en une phrase, ses touches)
-    const ph = im(g.photo);
-    return `<div class="card fiche${g.video && im(g.video) ? ' a-video' : ''}" data-pid="${esc(g.id)}" style="--pc:${esc(g.couleur || '#7cc4b0')}">`
-      + `<div class="f-photo">${ph ? media(ph, 'f-img') : `<span class="f-init">${esc(initialeDe(g.nom))}</span>`}</div>`
-      + `<div class="f-txt"><h3 class="f-nom">${esc(g.nom || '')}</h3>${g.role && g.role.trim() ? `<p class="f-role">${esc(g.role)}</p>` : ''}${g.resume && g.resume.trim() ? `<p class="f-resume">${esc(g.resume)}</p>` : ''}${touches(g)}</div></div>`;
+  function carte(g){   // vue générale : sa carte (sa photo de près, son nom, qui il est, en une phrase, ses touches), chaque partie à sa place dans la fiche type (V54)
+    const ph = im(g.photo), L = carteDe(X, O.format), ed = !!O.edition, poi = ed ? '<i class="f-poignee" aria-hidden="true"></i>' : '';
+    const pos = (k, plus) => L[k].cache ? '' : ` data-part="${k}" style="left:${L[k].x}%;top:${L[k].y}%;width:${L[k].l}%;height:${L[k].h}%${plus || ''}"`;
+    const part = (k, tag, cls, h) => L[k].cache || !h ? '' : `<${tag} class="f-part ${cls}"${pos(k)}>${h}${poi}</${tag}>`;
+    const to = touches(g), role = g.role && g.role.trim(), res = g.resume && g.resume.trim();
+    return `<div class="card fiche f-type${g.video && im(g.video) ? ' a-video' : ''}" data-pid="${esc(g.id)}" style="--pc:${esc(g.couleur || '#7cc4b0')}">`
+      + (L.photo.cache ? '' : `<div class="f-part f-photo"${pos('photo', ';' + cadrageCss(L.photo))}>${ph ? media(ph, 'f-img') : `<span class="f-init">${esc(initialeDe(g.nom))}</span>`}${ed ? '<i class="f-bouger" aria-hidden="true" title="Déplacer la photo">✥</i>' : ''}${poi}</div>`)
+      + part('nom', 'div', 'f-nom-b', `<h3 class="f-nom">${esc(g.nom || '')}</h3>`)
+      + part('role', 'p', 'f-role', role ? esc(g.role) : '') + part('resume', 'p', 'f-resume', res ? esc(g.resume) : '')
+      + part('touches', 'div', 'f-touches', to ? to.replace(/^<div class="f-touches">|<\/div>$/g, '') : '') + '</div>';
   }
   function partieUn(b, g){   // vue un à un : une partie de sa fiche
     if(!g) return vide(FNOMS[b]);
-    if(b === 'u-photo'){ const x = im(g.photo); return x ? `<div class="u-cadre">${media(x, 'u-img')}</div>` : vide('Sa photo de près'); }
+    if(b === 'u-photo'){ const x = im(g.photo); return x ? `<div class="u-cadre u-cadrage" data-part="uphoto" style="${cadrageCss(carteDe(X, O.format).uphoto)}">${media(x, 'u-img')}</div>` : vide('Sa photo de près'); }   // V54 : son cadrage
     if(b === 'u-pion'){ const x = im(g.pion); return x ? `<div class="u-cadre u-fig">${media(x, 'u-img')}</div>` : vide('Son pion'); }
     if(b === 'u-video'){ const x = im(g.video); return x ? (x.type === 'video' ? `<video class="u-vid" controls playsinline preload="metadata"${x.affiche ? ` poster="${esc(x.affiche)}"` : ''} src="${esc(x.src)}"></video>` : `<div class="u-cadre">${media(x, 'u-img')}</div>`) : vide('Sa vidéo'); }
     if(b === 'u-nom') return `<div class="card u-carte"><h2 class="u-nom f-nom">${esc(g.nom || '')}</h2>${g.role && g.role.trim() ? `<p class="f-role">${esc(g.role)}</p>` : ''}</div>`;
@@ -1618,6 +1677,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 53, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
-  VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand};
+window.Enigmes = {version: 54, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+  VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

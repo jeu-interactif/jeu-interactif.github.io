@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V53 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V54 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -761,7 +761,8 @@ function brancher(){
   m.format(format); m.edition(mode === 'modifier'); cadrer();
   m.quandChange = (id, patch) => { const p = pageCourante(); if(!p) return; const eE = trouver(p.elements, id), mE = mise(p, format, id);
     if(eE && eE.type === 'espace'){ patch = Object.assign({}, patch); if('h' in patch) pousser(p, format, +mE.y + +mE.h, +patch.h - +mE.h, id); patch.x = 0; patch.l = 100; }   // V43 : un espace plus haut pousse ce qui est dessous ; toujours toute la largeur
-    Object.assign(mE, patch); changer(true); rendreFiche(); const e = trouver(p.elements, id); if(e && e.type === 'bloc'){ if(famille === 'enigme') rendreQ(p); else if(famille === 'param') rendreParam(p); else if(famille === 'persos') rendrePersosPage(p); } };
+    Object.assign(mE, patch); if(eE && eE.type === 'bloc' && /^f-/.test(eE.bloc) && ('l' in patch || 'h' in patch)) synchroFiches(p, eE);   // V54 : toutes les cartes ont la taille de la fiche type
+    changer(true); rendreFiche(); const e = trouver(p.elements, id); if(e && e.type === 'bloc'){ if(famille === 'enigme') rendreQ(p); else if(famille === 'param') rendreParam(p); else if(famille === 'persos') rendrePersosPage(p); } };
   m.quandSelection = id => { sel.el = id; if(id) ficheOuverte = true; if(id && famille === 'chrono') chrOuvert = id; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); }
     const p = pageCourante(), e = p && id ? trouver(p.elements, id) : null;
     if(e && e.type === 'bloc'){ const r = $(panneauBlocs(p)).querySelector('.q-ligne.ouvert'); if(p.type === 'personnages') voirPerso(); if(r) r.scrollIntoView({block: 'nearest', behavior: RM ? 'auto' : 'smooth'}); } };   // V37 : un bloc touché dans l'aperçu : son dossier
@@ -780,6 +781,12 @@ function brancher(){
     if(p.type === 'enigme'){ if(qOuvert === 'plan' && id !== 'plan') finSolution(); if(qOuvert !== id) qPhoto = ''; qOuvert = id; famille = 'enigme'; } else famille = 'param';
     rendreCalques(); const r = $('pgEnigme').querySelector('.q-ligne.ouvert'); if(r) r.scrollIntoView({block: 'nearest', behavior: RM ? 'auto' : 'smooth'});
   };
+  m.quandCarte = (part, w) => {   // V54 : dans l'aperçu, une partie de la carte déplacée, agrandie, la photo cadrée : la fiche type
+    const p = pageCourante(); if(!p || p.type !== 'personnages' || !w) return;
+    typeChange(p, (c, L, f) => { const v = Object.assign({}, L[part], c[part] || {}); if(f === format) Object.assign(v, w); else ['cx', 'cy', 'zoom'].forEach(k => { if(w[k] !== undefined) v[k] = w[k]; }); c[part] = v; });
+    changer(true); montrerPartie(p, part);
+  };
+  m.quandPartie = (id, part) => { const p = pageCourante(); if(!p || p.type !== 'personnages') return; sel.el = id; montrerPartie(p, part); };
   m.quandSolution = s => {   // V32 : la vraie position de chacun, placée sur le plan de l'aperçu
     const p = qPagePlan(); if(!p) return; p.enigme.solution = s; changer(false);
     const n = QE().manque(QE().normaliser(p.enigme)), e = $('qSolEtat'); if(e){ e.textContent = n ? 'Il manque ' + n + ' place' + (n > 1 ? 's' : '') + ' dans la solution.' : 'La solution est complète ✓'; e.classList.toggle('ok', !n); }
@@ -2190,6 +2197,16 @@ function dossierQ(p, X, b){
   return h + qPour(b) + qPlace(eb, 'q', b.id, vu, b.cache);   // V46 : à plusieurs, puis le bloc
 }
 const qTitre = t => `<p class="q-partie-t">${esc(t)}</p>`;   // V40 : une partie du bloc (la question, les chiffres, la touche…)
+/* V54 (Luc : « Ça n'a pas de sens de marquer 2 fois le même mot ») : partout, sous le titre d'une partie, l'étiquette qui redit ce titre est retirée */
+const motsDe = t => String(t || '').toLowerCase().replace(/[^a-z0-9àâäçéèêëîïôöùûüÿœæ]+/gi, ' ').trim();
+function epurer(){
+  document.querySelectorAll('.q-partie-t').forEach(t => { const n = t.nextElementSibling; if(!n) return;
+    const l = n.matches('.champ') ? n.querySelector(':scope > .lib') : n.matches('.oui-non') ? n.querySelector(':scope > span') : null;
+    if(!l || l.classList.contains('lib-double') || motsDe(l.textContent) !== motsDe(t.textContent)) return;
+    l.classList.add('lib-double'); const c = n.querySelector('input,textarea'); if(c && !c.getAttribute('aria-label')) c.setAttribute('aria-label', t.textContent.trim()); });
+}
+let tEpurer = 0;
+if(window.MutationObserver) new MutationObserver(() => { cancelAnimationFrame(tEpurer); tEpurer = requestAnimationFrame(epurer); }).observe(document.body, {childList: true, subtree: true});
 // V43 (Luc : « là où il y a la photo, si on n'a pas encore généré la photo […] on pourrait écrire ce qu'on voudrait faire de la photo […] soit tout seul, soit à l'aide de l'IA »)
 const AIDE_MONTRER = 'La photo n’est pas encore faite : écris ce qu’elle doit montrer (le lieu, le moment, la lumière, ce qui doit se voir au milieu ; une photo couchée, 16:9). Ce texte se lit dans la case vide de l’aperçu ; il servira à la demander à ChatGPT.';
 const qMontrer = (lib, k, v) => qChamp(lib, k, v, true) + `<p class="q-aide">${esc(AIDE_MONTRER)}</p>`;
@@ -2284,13 +2301,13 @@ function presenter(p, eb, act, x){   // V37-V38 : la présentation d'un bloc (é
   if(act === 'align'){ mise(p, format, eb.id).align = x; changer(true); return true; }
   return false;
 }
-function brancherPres(p, eb, pre){   // la taille, la largeur, la hauteur du bloc ouvert (son élément, sur ce format)
-  const m = mise(p, format, eb.id);
-  if($(pre + 'Taille')) pas($(pre + 'Taille'), () => +m.taille || 16, v => { m.taille = v; changer(true); }, {mini: 6, maxi: 60, saut: 1, unite: '', fleches: true});
-  if($(pre + 'L')) pas($(pre + 'L'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 5, maxi: 100, saut: 2, unite: ' %', fleches: true});
-  if($(pre + 'H')) pas($(pre + 'H'), () => +m.h, v => { m.h = v; changer(true); }, {mini: 3, maxi: 400, saut: 1, unite: ' %', fleches: true});
+function brancherPres(p, eb, pre, suite){   // la taille, la largeur, la hauteur du bloc ouvert (son élément, sur ce format) ; V54 : suite (la fiche type : toutes les cartes)
+  const m = mise(p, format, eb.id), fin = () => { if(suite) suite(); changer(true); };
+  if($(pre + 'Taille')) pas($(pre + 'Taille'), () => +m.taille || 16, v => { m.taille = v; fin(); }, {mini: 6, maxi: 60, saut: 1, unite: '', fleches: true});
+  if($(pre + 'L')) pas($(pre + 'L'), () => +m.l, v => { m.l = v; fin(); }, {mini: 5, maxi: 100, saut: 2, unite: ' %', fleches: true});
+  if($(pre + 'H')) pas($(pre + 'H'), () => +m.h, v => { m.h = v; fin(); }, {mini: 3, maxi: 400, saut: 1, unite: ' %', fleches: true});
   Object.keys(PARTIES).forEach(c => { const z = $(pre + 'T-' + c); if(z) pas(z, () => +((eb.parties || {})[c] || {}).taille || taille0(eb, c),   // V40 : la taille des lettres d'une partie
-    v => { const T = eb.parties = eb.parties || {}; (T[c] = T[c] || {}).taille = v; changer(true); }, {mini: 8, maxi: 120, saut: 1, unite: '', fleches: true}); });
+    v => { const T = eb.parties = eb.parties || {}; (T[c] = T[c] || {}).taille = v; fin(); }, {mini: 8, maxi: 120, saut: 1, unite: '', fleches: true}); });
 }
 /* ---------- V46 (Luc, 07/12 : « dans la colonne de droite, chaque partie de l'énigme : Facile […] Réflexion […] Sympathique […] l'écrire quelque part dans les énigmes ») :
    à plusieurs, chaque partie de l'énigme va à un joueur d'après son âge (moteur/enigmes.js : b.pour, repartir) ---------- */
@@ -2540,10 +2557,10 @@ function brancherP(){
    Comme ça, ça sert de trame de base […] il ne faudra jamais que je sois fermé sur un seul cas ») : la fiche d'un personnage est dans la Galerie des personnages
    (la même dans tous ses jeux : P.personnages) ; le jeu a les siens (j.personnages : leurs ids, dans l'ordre). La page des personnages (p.type 'personnages') :
    « présentation générale » (une carte par personnage, bloc « f-<son id> ») ou « un à un » (un personnage à la fois, une partie de sa fiche par bloc). ---------- */
-const AIDE_FICHE = {nom: 'Ex. : Jeanne Vignal', role: 'Ex. : 76 ans, ancienne propriétaire du manoir', resume: 'Ce qu\'on retient de lui en une phrase : son lien avec l\'affaire',
-  histoire: 'Qui est-il ? Que faisait-il ce soir-là ? Que cache-t-il ? Trois à six phrases : sa voix les lit.',
-  videoIdee: 'Ex. : il se tient devant l\'horloge, regarde la caméra et se présente (8 secondes, Google Flow)',
-  photoIdee: 'Ex. : une femme de 76 ans, cheveux gris relevés, châle bordeaux, devant une bibliothèque ; lumière de bougie', pionIdee: 'Ex. : la même, en pied, vue d\'un peu au-dessus, sur un socle rond, fond uni'};   // V43
+const AIDE_FICHE = {nom: 'Mettre le nom (ex. : Jeanne Vignal)', role: 'Mettre son âge et son métier (ex. : 76 ans, ancienne propriétaire du manoir)', resume: 'Mettre ce qu\'on retient de lui : son lien avec l\'affaire',
+  histoire: 'Mettre son histoire : qui est-il ? Que faisait-il ce soir-là ? Que cache-t-il ? Trois à six phrases : sa voix les lit.',
+  videoIdee: 'Mettre ce que doit montrer sa vidéo (ex. : il se tient devant l\'horloge, regarde la caméra et se présente ; 8 secondes, Google Flow)',
+  photoIdee: 'Mettre ce que doit montrer sa photo (ex. : une femme de 76 ans, cheveux gris relevés, châle bordeaux, devant une bibliothèque ; lumière de bougie)', pionIdee: 'Mettre ce que doit montrer sa figurine (ex. : la même, en pied, vue d\'un peu au-dessus, sur un socle rond, fond uni)'};   // V43 ; V54 : « Mettre … »
 const AIDE_IMG = {photo: 'Un portrait en buste, de face, bien éclairé ; couché (16:9), le visage au milieu.', pion: 'Sa figurine en pied, détourée : elle lui sert de pion sur le plan.',
   video: 'Il se présente lui-même, avec le son. Dans le jeu, toucher sa carte la montre en grand.'};
 const AIDE_PARTIE = {'u-photo': 'La photo de près du personnage montré (celle de sa fiche).', 'u-nom': 'Son nom, puis son âge et son métier.', 'u-resume': 'Ce qu\'on retient de lui, en une phrase.',
@@ -2610,34 +2627,75 @@ function assurerPersos(p, j){   // la page a un bloc par personnage du jeu (pré
 const persosChanges = j => toutes(j).forEach(p => { if(p.type === 'personnages') assurerPersos(p, j); });   // le jeu a un personnage de plus, de moins : ses pages suivent
 let fOuvert = '', fPage = '', fPhoto = '', gOuvert = '', gPhoto = '';   // la ligne ouverte (p:<id> une fiche, b:<bloc> une partie) ; la galerie d'images ouverte ; dans la Galerie des personnages aussi
 const cleBloc = b => /^f-/.test(b) ? 'p:' + b.slice(2) : 'b:' + b;
-const blocDeCle = (p, k) => !k ? null : k.indexOf('p:') === 0 ? elBloc(p, 'f-' + k.slice(2)) : elBloc(p, k.slice(2));
-function dossierFiche(f, photo, p, eb){   // la fiche d'un personnage (photo : la galerie ouverte) ; sur la page générale, sa carte (eb) : son allure, son bloc
-  const E = QE(), m = eb ? mise(p, format, eb.id) : null, X = p ? p.personnages : null;
-  const ch = (lib, k, long) => long ? `<label class="champ"><span class="lib">${lib}</span><textarea data-fk="${k}" placeholder="${esc(AIDE_FICHE[k] || '')}">${esc(f[k] || '')}</textarea></label>`
-    : `<label class="champ"><span class="lib">${lib}</span><input type="text" data-fk="${k}" autocomplete="off" placeholder="${esc(AIDE_FICHE[k] || '')}" value="${esc(f[k] || '')}"></label>`;
-  const chX = (lib, k) => `<label class="champ"><span class="lib">${lib}</span><input type="text" data-xk="${k}" autocomplete="off" value="${esc(X[k])}"></label>`;
-  const img = (k, lib, vide, fig) => `<div class="champ f-img"><span class="lib">${lib}</span>${qApercu(f[k], 'fimg:' + k, vide, fig)}<div class="rangee"><button type="button" class="petit" data-a="fimg:${k}">${f[k] ? 'Changer' : 'Choisir'}</button>${f[k] ? `<button type="button" class="petit" data-a="fsans:${k}">Sans</button>` : ''}</div>`
+const blocDeCle = (p, k) => !k ? null : k === 'type' ? typeEb(p) : k.indexOf('p:') === 0 ? elBloc(p, 'f-' + k.slice(2)) : elBloc(p, k.slice(2));   // V54 : 'type' : la fiche type
+function dossierFiche(f, photo, p, eb){   // la fiche d'un personnage (photo : la galerie ouverte) ; sur la page générale, sa carte (eb) : l'allure de son nom et de son texte (pour toutes les cartes : V54)
+  // V54 (Luc, 07/12 : « son nom, il faut que ça soit un titre. Après […] Oscar le Goff à l'intérieur de l'élément, si c'est vide […] en italique mettre le nom, puis sa police,
+  // les lettres, la couleur. Et là, tu mets un trait et tu mets la question qui il est en plus gros […] Ça n'a pas de sens de marquer 2 fois le même mot ») :
+  // chaque partie sous son trait : son titre (la question), ce qu'on y met (plus petit), puis son allure ; plus de phrase d'introduction
+  const E = QE(), m = eb ? mise(p, format, eb.id) : null;
+  const ch = (k, lib, long) => `<div class="champ">` + (long ? `<textarea data-fk="${k}" aria-label="${esc(lib)}" placeholder="${esc(AIDE_FICHE[k] || '')}">${esc(f[k] || '')}</textarea>`
+    : `<input type="text" data-fk="${k}" aria-label="${esc(lib)}" autocomplete="off" placeholder="${esc(AIDE_FICHE[k] || '')}" value="${esc(f[k] || '')}">`) + '</div>';
+  const idee = (k, lib) => `<div class="champ"><span class="lib">${lib}</span><textarea data-fk="${k}" aria-label="${esc(lib)}" placeholder="${esc(AIDE_FICHE[k] || '')}">${esc(f[k] || '')}</textarea></div>`;
+  const img = (k, titre, vide, fig) => qTitre(titre) + `<div class="champ f-img">${qApercu(f[k], 'fimg:' + k, vide, fig)}<div class="rangee"><button type="button" class="petit" data-a="fimg:${k}">${f[k] ? 'Changer' : 'Choisir'}</button>${f[k] ? `<button type="button" class="petit" data-a="fsans:${k}">Sans</button>` : ''}</div>`
     + `<p class="q-aide">${esc(AIDE_IMG[k])}</p>${photo === k ? `<div class="fonds-galerie q-galerie" data-pour="${k}">${grilleImages(k === 'video' ? 'video' : 'fixe', f[k], false, jeuCourant(), k === 'pion' ? 'ch-figurines' : k === 'photo' ? 'ch-visages' : '')}</div>` : ''}</div>`;
-  let h = `<p class="q-aide q-aide-bloc">Remplis ce que tu as : ce qui reste vide ne se voit pas dans le jeu. Sa fiche est la même dans tous les jeux où il joue.</p>`;
-  h += qTitre('Son nom') + ch('Son nom', 'nom') + (eb ? qPartie(eb, 'nom', 'g') : '');
-  h += qTitre('Qui il est') + ch('Son âge, son métier', 'role') + ch('En une phrase', 'resume', true)
-    + `<div class="champ"><span class="lib">Sa couleur (le trait sous son nom)</span><div class="q-coul">${E.COULEURS.map(c => qPuce('fcoul:' + c, f.couleur === c, '', 'background:' + c)).join('')}</div></div>`
-    + (eb ? qAllure(eb, m, 'g') : '');
-  h += qTitre('Son histoire') + ch('Son histoire', 'histoire', true)
-    + `<div class="champ"><span class="lib">Sa voix 🎙 (elle lit son histoire)</span><div class="seg seg-voix">${VOIX_JEU().map(v => qPuce('ftimbre:' + v.id, (f.timbre || 'femme') === v.id, esc(v.nom))).join('')}</div>
-      <div class="rangee"><button type="button" class="petit" data-a="fecoute">▶ Écouter</button></div><p class="q-aide">Plus tard, ta propre voix, quand tu auras fait tes enregistrements.</p></div>`;
-  h += qTitre('Ses images') + img('photo', 'Sa photo de près', 'Pas encore de photo') + (f.photo ? '' : ch('Ce que sa photo doit montrer', 'photoIdee', true))   // V43
-    + img('pion', 'Son pion', 'Pas encore de figurine', true) + (f.pion ? '' : ch('Ce que sa figurine doit montrer', 'pionIdee', true)) + img('video', 'Sa vidéo', 'Pas encore de vidéo')
-    + ch('Ce que sa vidéo doit montrer', 'videoIdee', true);
-  if(eb) h += qTitre('Les touches de sa carte') + chX('Pour écouter son histoire', 'ecouter') + chX('Pour voir sa vidéo', 'voir') + '<p class="q-aide">Les mêmes mots sur toutes les cartes de la page.</p>' + qPartie(eb, 'touche', 'g')
-    + qPlace(eb, 'g', eb.bloc) + '<div class="rangee"><button type="button" class="petit" data-a="pourtous">⇉ Cette allure pour tous les personnages</button></div>';
+  let h = qTitre('Son nom') + ch('nom', 'Son nom') + (eb ? qPartie(eb, 'nom', 'g') : '')
+    + `<div class="champ"><span class="lib">Le trait sous son nom</span><div class="q-coul">${E.COULEURS.map(c => qPuce('fcoul:' + c, f.couleur === c, '', 'background:' + c)).join('')}</div></div>`;
+  h += qTitre('Qui il est') + ch('role', 'Qui il est') + (eb ? qAllure(eb, m, 'g') : '');
+  h += qTitre('En une phrase') + ch('resume', 'En une phrase', true);
+  h += qTitre('Son histoire') + ch('histoire', 'Son histoire', true);
+  h += qTitre('Sa voix') + `<div class="champ"><div class="seg seg-voix">${VOIX_JEU().map(v => qPuce('ftimbre:' + v.id, (f.timbre || 'femme') === v.id, esc(v.nom))).join('')}</div>
+      <div class="rangee"><button type="button" class="petit" data-a="fecoute">▶ Écouter</button></div><p class="q-aide">Elle lit son histoire. Plus tard, ta propre voix, quand tu auras fait tes enregistrements.</p></div>`;
+  h += img('photo', 'Sa photo de près', 'Pas encore de photo') + (f.photo ? '' : idee('photoIdee', 'Ce qu’elle doit montrer'))   // V43
+    + img('pion', 'Son pion', 'Pas encore de figurine', true) + (f.pion ? '' : idee('pionIdee', 'Ce qu’elle doit montrer')) + img('video', 'Sa vidéo', 'Pas encore de vidéo')
+    + idee('videoIdee', 'Ce qu’elle doit montrer');
   return h;
+}
+/* V54 : la fiche type (Luc : « créer une fiche type pour qu'elle puisse correspondre à toutes les fiches […] toutes les fiches vont se synchroniser à cette présentation
+   pour ce jeu ») : la place de chaque partie dans la carte (moteur : Enigmes.carteDe), le cadrage de la photo, l'allure des cartes ; tout vaut pour toutes les cartes du jeu */
+const typeEb = p => { const e = sel.el && trouver(p.elements, sel.el); return e && e.type === 'bloc' && /^f-/.test(e.bloc) ? e : (p.elements || []).find(z => z.type === 'bloc' && /^f-/.test(z.bloc)) || null; };
+const qTitreP = (t, k) => `<p class="q-partie-t" data-tp="${k}">${esc(t)}</p>`;
+function cadrageQ(part, v){   // le visage dans son cadre : ◀ ▶ ▲ ▼, plus près, au centre
+  const b = (a, t, l) => `<button type="button" class="petit" data-a="${a}"${l ? ` aria-label="${esc(l)}" title="${esc(l)}"` : ''}>${t}</button>`;
+  return `<div class="champ q-cadrage"><span class="lib">Le visage</span><div class="rangee">${b('tpan:' + part + '|g', '◀', 'Le visage vers la gauche')}${b('tpan:' + part + '|d', '▶', 'Le visage vers la droite')}${b('tpan:' + part + '|h', '▲', 'Le visage vers le haut')}${b('tpan:' + part + '|b', '▼', 'Le visage vers le bas')}${b('tcentre:' + part, 'Au centre')}</div>
+    <div class="ligne-pas"><span class="lib-pas">Plus près</span>${b('tzoom:' + part + '|-', '−', 'Plus loin')}<span class="q-val">${Math.round((v.zoom || 1)*100)} %</span>${b('tzoom:' + part + '|+', '＋', 'Plus près')}</div>
+    <p class="q-aide">Ou dans l’aperçu : touche la carte, puis glisse la photo ; la molette l’approche.</p></div>`;
+}
+function dossierType(p, eb){
+  const E = QE(), X = p.personnages, L = E.carteDe(X, format), m = mise(p, format, eb.id);
+  const vu = k => `<div class="oui-non"><span>Sur la carte</span><div class="seg">${qPuce('tvu:' + k + '|1', !L[k].cache, 'Montré')}${qPuce('tvu:' + k + '|0', !!L[k].cache, 'Caché')}</div></div>`;
+  const chX = (lib, k) => `<div class="champ"><span class="lib">${lib}</span><input type="text" data-xk="${k}" autocomplete="off" value="${esc(X[k])}"></div>`;
+  let h = `<p class="q-aide">Dans l’aperçu, touche une carte, puis ce qu’il y a dedans : tu le glisses, son rond blanc l’agrandit. Toutes les cartes suivent.</p>`;
+  h += qTitreP('La photo', 'photo') + vu('photo') + (L.photo.cache ? '' : cadrageQ('photo', L.photo));
+  h += qTitreP('Le nom', 'nom') + vu('nom') + qPartie(eb, 'nom', 't');
+  h += qTitreP('Qui il est', 'role') + vu('role') + qAllure(eb, m, 't');
+  h += qTitreP('En une phrase', 'resume') + vu('resume');
+  h += qTitreP('Les touches', 'touches') + vu('touches') + chX('Pour écouter son histoire', 'ecouter') + chX('Pour voir sa vidéo', 'voir') + qPartie(eb, 'touche', 't');
+  h += qPlace(eb, 't', eb.bloc).replace(qTitre('Le bloc'), qTitreP('La carte', 'carte'));
+  return h + '<div class="rangee"><button type="button" class="petit" id="tRemet">⤢ Remettre la fiche proposée</button></div>';
+}
+function synchroType(p){   // la même fiche type sur toutes les pages de personnages du jeu
+  const j = jeuCourant(); if(!j || !p.personnages) return;
+  toutes(j).forEach(q => { if(q === p || q.type !== 'personnages' || !q.personnages) return; if(p.personnages.carte) q.personnages.carte = clone(p.personnages.carte); else delete q.personnages.carte; });
+}
+function typeChange(p, faire){   // changer la fiche type (faire(c, L, f) sur chaque format), puis la redonner à toutes les pages de personnages du jeu
+  const E = QE(), X = p.personnages, C = X.carte = X.carte || {};
+  ['tel', 'pc'].forEach(f => { const L = E.carteDe(X, f); C[f] = C[f] || {}; faire(C[f], L, f); });
+  const n = E.normCarte(C); if(n) X.carte = n; else delete X.carte;
+  synchroType(p);
+}
+const STYLE_CARTE = ['police', 'couleur', 'gras', 'italique', 'parties', 'carte'];
+function synchroFiches(p, eb){   // V54 : toutes les cartes des personnages du jeu prennent l'allure et la taille de celle-ci (la fiche type)
+  const j = jeuCourant(); if(!j || !eb || !/^f-/.test(eb.bloc || '')) return;
+  toutes(j).forEach(q => { if(q.type !== 'personnages') return; (q.elements || []).forEach(z => { if(z === eb || z.type !== 'bloc' || !/^f-/.test(z.bloc)) return;
+    STYLE_CARTE.forEach(k => { if(eb[k] === undefined) delete z[k]; else z[k] = clone(eb[k]); });
+    ['tel', 'pc'].forEach(fm => { const a = (p.mises[fm] || {})[eb.id], c = (q.mises[fm] || {})[z.id]; if(a && c) ['taille', 'align', 'l', 'h'].forEach(k => { if(a[k] === undefined) delete c[k]; else c[k] = a[k]; }); }); }); });
 }
 function dossierPartie(p, X, b){   // un à un : une partie de la fiche (sa place, son allure)
   const eb = elBloc(p, b); if(!eb) return '';
   const m = mise(p, format, eb.id), chX = (lib, k) => `<label class="champ"><span class="lib">${lib}</span><input type="text" data-xk="${k}" autocomplete="off" value="${esc(X[k])}"></label>`;
   let h = `<p class="q-aide q-aide-bloc">${esc(AIDE_PARTIE[b] || '')}</p>`;
-  if(b === 'u-nom') h += qTitre('Son nom') + qPartie(eb, 'nom', 'g') + qTitre('Qui il est') + qAllure(eb, m, 'g');
+  if(b === 'u-photo') h += qTitre('Le cadrage') + cadrageQ('uphoto', QE().carteDe(X, format).uphoto);   // V54
+  else if(b === 'u-nom') h += qTitre('Son nom') + qPartie(eb, 'nom', 'g') + qTitre('Qui il est') + qAllure(eb, m, 'g');
   else if(b === 'u-resume') h += qTitre('Le texte') + qAllure(eb, m, 'g');
   else if(b === 'u-histoire') h += qTitre('Le texte') + qAllure(eb, m, 'g') + qTitre('La touche') + chX('Son texte', 'ecouter') + qPartie(eb, 'touche', 'g');
   else if(b === 'u-nav') h += qTitre('Les touches') + chX('Pour revenir', 'precedent') + chX('Pour avancer', 'suivant') + qPartie(eb, 'touche', 'g') + qTitre('Le numéro (1 / 4)') + qAllure(eb, m, 'g');
@@ -2648,13 +2706,18 @@ function rendrePersosPage(p){
   assurerPersos(p, j);
   const X = p.personnages, gens = (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean);
   if(fPage !== p.id){ fPage = p.id; fPhoto = ''; const e0 = elCourant(); fOuvert = e0 && e0.type === 'bloc' ? cleBloc(e0.bloc) : ''; }
+  if(fOuvert === 'type' && (X.vue === 'un' || !typeEb(p))) fOuvert = '';
   if(fOuvert.indexOf('p:') === 0 && !gens.some(f => f.id === fOuvert.slice(2))) fOuvert = '';
   if(fOuvert.indexOf('b:') === 0 && !elBloc(p, fOuvert.slice(2))) fOuvert = '';
   const haut = $('panneau').scrollTop, un = X.vue === 'un';
   let h = `<div class="oui-non q-vue"><span>La page</span><div class="seg">${qPuce('vue:general', !un, 'Présentation générale')}${qPuce('vue:un', un, 'Un à un')}</div></div>`
     + `<p class="q-aide">${un ? 'Un personnage à la fois : sa photo, son nom, son histoire, son pion, sa vidéo ; « ‹ › » passent de l\'un à l\'autre.'
-      : 'Une carte par personnage. Dans le jeu, la toucher montre sa vidéo, juste pour lui (ou sa fiche en grand, s\'il n\'a pas encore de vidéo).'}</p>`
-    + qTitre('Les personnages du jeu') + `<div class="q-blocs">${gens.map((f, k) => { const cle = 'p:' + f.id, o = cle === fOuvert, eb = un ? null : elBloc(p, 'f-' + f.id);
+      : 'Une carte par personnage. Dans le jeu, la toucher montre sa vidéo, juste pour lui (ou sa fiche en grand, s\'il n\'a pas encore de vidéo).'}</p>`;
+  const ebT = un ? null : typeEb(p);
+  if(ebT){ const o = fOuvert === 'type';   // V54 : la fiche type
+    h += qTitre('La fiche type') + `<div class="q-blocs"><div class="q-ligne q-type${o ? ' ouvert' : ''}" data-f="type"><button type="button" class="q-btn" aria-expanded="${o}"><span class="q-num">✦</span><span class="q-nom">La même pour toutes les cartes</span></button>`
+      + (o ? `<div class="dossier q-dos">${dossierType(p, ebT)}</div>` : '') + '</div></div>'; }
+  h += qTitre('Les personnages du jeu') + `<div class="q-blocs">${gens.map((f, k) => { const cle = 'p:' + f.id, o = cle === fOuvert, eb = un ? null : elBloc(p, 'f-' + f.id);
       return `<div class="q-ligne${o ? ' ouvert' : ''}" data-f="${esc(cle)}"><button type="button" class="q-btn" aria-expanded="${o}"><span class="q-num">${k + 1}</span><span class="q-nom">${esc(f.nom || 'Sans nom')}</span></button>`
         + (o ? `<div class="dossier q-dos">${dossierFiche(f, fPhoto, p, eb)}<div class="rangee"><button type="button" class="petit" data-a="f^"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-a="fv"${k < gens.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="petit danger" data-a="fretire">Retirer de ce jeu</button></div></div>` : '') + '</div>'; }).join('')}</div>`
     + '<div class="rangee"><button type="button" class="petit" data-a="f+">＋ Un personnage</button></div>';
@@ -2665,7 +2728,15 @@ function rendrePersosPage(p){
   box.innerHTML = h;
   $('panneau').scrollTop = haut;
   confirmer($('fDispo'), () => { remettreDisposition(p); changer(true); rendrePersosPage(p); });
-  const eb = blocDeCle(p, fOuvert); if(eb) brancherPres(p, eb, 'g');
+  if($('tRemet')) confirmer($('tRemet'), () => { delete p.personnages.carte; synchroType(p); changer(true); rendrePersosPage(p); });   // V54
+  const eb = blocDeCle(p, fOuvert); if(eb) brancherPres(p, eb, fOuvert === 'type' ? 't' : 'g', /^f-/.test(eb.bloc || '') ? () => synchroFiches(p, eb) : null);
+}
+function montrerPartie(p, part){   // V54 : la partie touchée dans la carte : son dossier à droite (la fiche type ; un à un : la photo)
+  if(onglet !== 'page') return;
+  if(part === 'uphoto') fOuvert = 'b:u-photo'; else fOuvert = 'type';
+  if(famille !== 'persos'){ famille = 'persos'; rendrePanneau(); } else rendrePersosPage(p);
+  const t = $('pgPersos') && $('pgPersos').querySelector(part === 'uphoto' ? '.q-ligne.ouvert' : `.q-ligne.ouvert [data-tp="${part}"]`);
+  if(t) t.scrollIntoView({block: 'nearest', behavior: RM ? 'auto' : 'smooth'});
 }
 function voirPerso(){ const m = M(); if(m && m.choisirBloc && fOuvert.indexOf('p:') === 0) m.choisirBloc('perso:' + fOuvert.slice(2)); }   // un à un : l'aperçu montre le personnage ouvert
 function agirFiche(f, act, x, b){   // ce qui est commun à la page et à la Galerie des personnages : rend 'photo' (la galerie d'images change), true (fait) ou false
@@ -2687,14 +2758,21 @@ function brancherF(){
   box.addEventListener('click', e => {
     const p = pg(), j = jeuCourant(); if(!p || !j) return;
     const ligne = e.target.closest('.q-btn');
-    if(ligne){ const k = ligne.parentNode.dataset.f; fOuvert = fOuvert === k ? '' : k; fPhoto = '';
+    if(ligne){ const k = ligne.parentNode.dataset.f; fOuvert = fOuvert === k ? '' : k; fPhoto = ''; if(fOuvert === 'type'){ const m0 = M(); if(m0 && m0.partieCarte) setTimeout(() => m0.partieCarte(''), 0); }
       const eb = blocDeCle(p, fOuvert); sel.el = eb ? eb.id : null;   // la carte, la partie ouverte : choisie dans l'aperçu, comme un élément
       rendrePersosPage(p); const m = M(); if(m && m.choisir) m.choisir(mode === 'modifier' ? sel.el : null); voirPerso(); return; }
     const t = e.target.closest('[data-fim]'), g = t && t.closest('.q-galerie');
     if(g){ const f = fiche(); if(f) f[g.dataset.pour] = t.dataset.fim; fPhoto = ''; changer(true); rendrePersosPage(p); return; }
     const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
     const i = b.dataset.a.indexOf(':'), act = i < 0 ? b.dataset.a : b.dataset.a.slice(0, i), x = i < 0 ? '' : b.dataset.a.slice(i + 1), f = fiche(), eb = blocDeCle(p, fOuvert);
-    if(['pol', 'encre', 'forme', 'align', 'part', 'carte'].includes(act)){ if(eb && presenter(p, eb, act, x)) rendrePersosPage(p); return; }
+    if(['pol', 'encre', 'forme', 'align', 'part', 'carte'].includes(act)){ if(eb && presenter(p, eb, act, x)){ if(/^f-/.test(eb.bloc || '')){ synchroFiches(p, eb); changer(true); } rendrePersosPage(p); } return; }   // V54 : toutes les cartes
+    if(act === 'tvu'){ const [k, v] = x.split('|'); typeChange(p, c => { c[k] = c[k] || {}; if(v === '0') c[k].cache = true; else delete c[k].cache; }); changer(true); rendrePersosPage(p); return; }
+    if(act === 'tpan' || act === 'tzoom' || act === 'tcentre'){ const [k, d] = x.split('|');   // V54 : le visage dans son cadre (sur le téléphone et l'ordinateur)
+      typeChange(p, (c, L) => { const v = c[k] = Object.assign({}, L[k], c[k] || {});
+        if(act === 'tcentre'){ v.cx = 50; v.cy = 50; v.zoom = 1; }
+        else if(act === 'tzoom') v.zoom = Math.max(.5, Math.min(4, Math.round((v.zoom + (d === '+' ? .1 : -.1))*100)/100));
+        else { const dx = d === 'g' ? 5 : d === 'd' ? -5 : 0, dy = d === 'h' ? 5 : d === 'b' ? -5 : 0; v.cx = Math.max(0, Math.min(100, v.cx + dx)); v.cy = Math.max(0, Math.min(100, v.cy + dy)); } });
+      changer(true); rendrePersosPage(p); return; }
     if(act === 'vue'){ if(p.personnages.vue === x) return; p.personnages.vue = x; fOuvert = ''; fPhoto = ''; sel.el = null; assurerPersos(p, j); changer(true); rendrePersosPage(p); return; }
     if(act === 'f+'){ const r = b.getBoundingClientRect(), dans = new Set(j.personnages), autres = P.personnages.filter(z => !dans.has(z.id));
       ouvrirCtx('<p class="ctx-titre">Ajouter</p><button type="button" role="menuitem" data-a="nouveau"><i aria-hidden="true">＋</i>Un nouveau personnage</button>'

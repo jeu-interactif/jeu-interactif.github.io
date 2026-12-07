@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V53) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V54) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -632,13 +632,35 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 .q-gr button.choisie{outline:2px solid #fff;outline-offset:1px}
 .q-gr button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .q-goutils button{min-height:34px;padding:0 10px;font-size:13px}
+/* V54 (Luc, 07/12 : « pour chaque élément qui sont sous le chapitre […] un trait plus visible » ; « Un titre est écrit en plus gros et après, ce qu'on met à l'intérieur
+   est écrit en plus petit » ; « Ça n'a pas de sens de marquer 2 fois le même mot ») : la colonne de droite, partout : chaque partie sous un trait épais, son titre en gros ;
+   la question (l'étiquette) plus grosse que la réponse (la case, les choix) ; ce qui est vide, en italique */
+.q-partie-t{margin:30px 0 12px;padding-top:16px;border-top:3px solid rgba(124,196,176,.42);font-size:20px;font-weight:700;letter-spacing:0;line-height:1.25;color:#f2f7f5}
+.q-dos .q-partie-t{font-size:19px}
+.q-dos > .q-partie-t:first-child,.q-dos > .q-aide + .q-partie-t{margin-top:10px;padding-top:0;border-top:0}
+:is(#panneau,.q-dos) :is(.lib,.lib-pas){font-size:16.5px;font-weight:600;color:#d6e2de}
+:is(#panneau,.q-dos) .oui-non > span{font-size:16.5px;font-weight:600;color:#d6e2de}
+/* un sous-titre (« Commence à », « Plus près ») reste sous son titre ; Apparition, Disparition (V33) : des titres de partie */
+:is(#panneau,.q-dos) .lib-pas{font-weight:500}
+#panneau .chr-dos .lib.chap{font-size:19px;font-weight:700;color:#f2f7f5}
+.q-dos .oui-non{border-bottom:0;padding:6px 0}
+:is(#panneau,.q-dos) .seg button,:is(#panneau,.q-dos) .q-chips button{font-size:14px}
+:is(#panneau,.q-dos) .q-pres .polices button,:is(#panneau,.q-dos) .polices button{font-size:14.5px;min-height:36px}
+.q-dos input[type=text],.q-dos textarea{font-size:16px;color:#e9efed}
+::placeholder{font-style:italic;color:#7f918b;opacity:1}
+.q-pres,.q-dos .q-pres{border-top:0;border-bottom:0;padding:0;margin:4px 0 6px}
+.lib-double{display:none!important}
+.q-ligne.q-type .q-num{font-size:15px}
+.q-cadrage .rangee .petit{min-width:40px;justify-content:center;text-align:center}
+.q-cadrage .ligne-pas .petit{min-width:40px}
+.q-val{display:inline-block;min-width:3.6em;text-align:center;font-size:14px;color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V53</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V54</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -646,7 +668,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=53"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=54"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -860,12 +882,12 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=53"></script>
-<script src="qr.js?v=53"></script>
+<script src="../decors/manoir.js?v=54"></script>
+<script src="qr.js?v=54"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=53"></script>
-<script src="../moteur/projet.js?v=53"></script>
-<script src="stock.js?v=53"></script>
-<script src="atelier.js?v=53"></script>
+<script src="../moteur/enigmes.js?v=54"></script>
+<script src="../moteur/projet.js?v=54"></script>
+<script src="stock.js?v=54"></script>
+<script src="atelier.js?v=54"></script>
 </body>
 </html>
