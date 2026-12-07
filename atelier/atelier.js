@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V49 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V50 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -214,7 +214,7 @@ function jeuExemple(){
   const alarme = E.modele('simple', {id: 'q-alarme', nom: 'Désarmer l\'alarme'});
   Object.assign(alarme, {etiquettes: ['Seul ou à plusieurs', 'Réflexion'], photo: 'i-digicode',
     texte: 'Victor oublie toujours son code. Alors il l\'a caché dans un petit mot, glissé sous le paillasson :\n« Mon code, c\'est l\'heure où je remonte toutes mes horloges, chaque soir. À cette heure-là, la grande aiguille est sur le 9, et la petite entre le 9 et le 10. »\nCompose les quatre chiffres de cette heure (20 h 30 s\'écrirait 2030).',
-    reponse: {question: 'Le code de l\'alarme', acceptes: ['2145', '21h45'], gagneTitre: 'L\'alarme se tait.', gagneTexte: '21 h 45 : l\'heure où Victor remonte ses horloges. Un déclic… la porte s\'ouvre.', faux: 'Un bip sec : ce n\'est pas le bon code.'},
+    reponse: {question: 'Le code de l\'alarme', acceptes: ['2145', '21h45'], clavier: 'chiffres', gagneTitre: 'L\'alarme se tait.', gagneTexte: '21 h 45 : l\'heure où Victor remonte ses horloges. Un déclic… la porte s\'ouvre.', faux: 'Un bip sec : ce n\'est pas le bon code.'},
     indices: ['Quand la grande aiguille est sur le 9, il est « moins le quart » : 45 minutes.', 'La petite aiguille est entre le 9 et le 10, et c\'est le soir : il est 21 heures passées.']});
   // l'énigme du plan : celle des démos, avec quatre invités du trombinoscope (Gabriel, le notaire, prend la place du coupable)
   const plan = E.modele('plan', {id: 'q-plan', nom: 'Qui a cassé le vase bleu ?'});
@@ -233,7 +233,7 @@ function jeuExemple(){
       [texte('sous', 'Une enquête au manoir Delmas.\nCe soir, Victor vous attend.', {apparition: 'fondu', delai: 3, duree: 1.2}), {x: 8, y: 67, l: 84, h: 8, taille: 17, align: 'center'}, {x: 20, y: 71, l: 60, h: 7, taille: 22, align: 'center'}],
       [touche('go', 'Commencer', {type: 'demarrer'}, {apparition: 'fondu', delai: 4, duree: 1}), {x: 20, y: 80, l: 60, h: 7, taille: 20}, {x: 40, y: 82, l: 20, h: 8, taille: 22}]]),
     Object.assign(pg('joueurs', 'Les enquêteurs', {image: 'i-grilles-ferme'}, {type: 'fondu', duree: 1.2}), {type: 'parametrage',
-      parametrage: E.normParam({titre: 'Les enquêteurs', texte: 'Qui mène l\'enquête ce soir ? Écrivez vos prénoms.', mini: 1, maxi: 6, telephones: false, bouton: 'Entrer dans le domaine'})}),
+      parametrage: E.normParam({titre: 'Les enquêteurs', texte: 'Qui mène l\'enquête ce soir ? Écrivez vos prénoms.', mini: 1, maxi: 6, telephones: true, bouton: 'Entrer dans le domaine'})}),
     // la vidéo du conteur : avec le son, une fois (son dossier : « Le son ») ; le texte et la touche arrivent quand Victor a fini de parler (la Chronologie)
     pg('conteur', 'Victor, le conteur', {couleur: '#000000'}, {type: 'fondu', duree: 1.5}, [
       [texte('son', '🔊 Monte le son', {apparition: 'fondu', duree: .8, sortie: 'fondu', sortieA: 6, sortieDuree: 1}), {x: 5, y: 3.5, l: 90, h: 4, taille: 15, align: 'center'}, {x: 30, y: .8, l: 40, h: 3.5, taille: 15, align: 'center'}],
@@ -357,6 +357,17 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
       }
       const ids = new Set(o.images.map(im => im.id));
       j.images = [...new Set((j.images || []).concat([...imagesPosees(j)]))].filter(id => ids.has(id));
+    }
+  }
+  if(!o.graines.includes('g-jeu2-v50')){   // V50 (Luc, 07/12 : « oui ») : dans le Jeu 2 déjà semé, l'alarme se compose sur le pavé de chiffres, et le paramétrage propose « chacun sur son téléphone »
+    o.graines.push('g-jeu2-v50');
+    const j = o.jeux.find(x => x.id === EXEMPLE);
+    if(j && Array.isArray(j.pages)){
+      const al = j.pages.find(p => p.id === 'pg-h-alarme' && p.type === 'enigme' && p.enigme && (p.enigme.modele || 'simple') === 'simple'), r = al && al.enigme.reponse;
+      if(r && (!r.clavier || r.clavier === 'texte')){ const L = Array.isArray(r.acceptes) ? r.acceptes : [], ch = L.filter(a => /^\d{2,8}$/.test(String(a).trim()));
+        if(ch.length){ r.clavier = 'chiffres'; r.acceptes = ch.concat(L.filter(a => !ch.includes(a))); } }   // le code en chiffres d'abord : il donne le nombre de cases
+      const pa = j.pages.find(p => p.id === 'pg-h-joueurs' && p.type === 'parametrage' && p.parametrage);
+      if(pa) pa.parametrage.telephones = true;
     }
   }
   return o;
