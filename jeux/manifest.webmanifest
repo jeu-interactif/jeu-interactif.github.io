@@ -1,0 +1,18 @@
+{
+  "name": "Les jeux interactifs",
+  "short_name": "Les jeux",
+  "description": "Tous les jeux de l'atelier : on choisit un jeu, on y entre comme un joueur.",
+  "id": "/jeux/",
+  "start_url": "/jeux/",
+  "scope": "/jeux/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#0b1513",
+  "theme_color": "#0b1513",
+  "lang": "fr",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V43 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V46 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -636,34 +636,7 @@ const parOrdre = (p, f) => p.elements.slice().sort((a, b) => zDe(p, f, b) - zDe(
 
 /* ---------- un jeu, tel que le moteur le montre ---------- */
 const extDe = im => (/\.png$/i.test(im.fichier || '') ? '.png' : '.jpg');   // V36 : les figurines gardent leur fond transparent
-function resoudre(j, enLigne){
-  const imgs = {};
-  (enLigne ? j.pages : toutes(j)).forEach(p => imagesDuFond(p).concat(p.elements, imagesPage(p, j)).forEach(e => {
-    if(e.type !== 'image' || e.cote) return;
-    const im = trouver(P.images, e.image); if(!im) return;
-    imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + extDe(im) : (apercuSrc[im.id] || im.fichier)}
-                : im.type === 'video' ? {type: 'video', nom: im.nom, src: enLigne ? im.fichier : (apercuSrc[im.id] || im.fichier), affiche: enLigne ? im.affiche : (apercuSrc[im.id + '#a'] || im.affiche)}
-                                      : {type: 'dessin', nom: im.nom, base: im.base, reglages: Object.assign(clone(im.reglages), {fige: false})};
-  }));
-  // dans l'aperçu, le moteur est dans moteur/ : les photos de l'atelier sont dans ../atelier/images/
-  const ici = s => s && !/^(data|blob):/.test(s) ? '../atelier/' + s : s;
-  if(!enLigne) Object.values(imgs).forEach(im => { if(im.type === 'photo' || im.type === 'video'){ im.src = ici(im.src); if(im.affiche) im.affiche = ici(im.affiche); } });
-  // dans l'aperçu, les pages mises de côté sont là aussi (pour les modifier), mais le jeu ne passe pas par elles ; le jeu fini ne les a pas
-  const pages = (enLigne ? clone(j.pages) : clone(j.pages).concat(clone(j.cote || []).map(p => Object.assign(p, {cote: true}))))
-    .map(p => Object.assign(p, {elements: p.elements.filter(e => !e.cote)}));   // les éléments mis de côté restent dans l'atelier seulement
-  pages.forEach(p => p.elements.forEach(e => {   // V25 : une image avec ses propres réglages (l'heure…), ou fixe : sa propre entrée pour le moteur
-    const im = e.type === 'image' && imgs[e.image];
-    if(im && im.type === 'video' && e.fixe){ const id = e.image + '~fixe'; imgs[id] = {type: 'photo', nom: im.nom, src: im.affiche}; e.image = id; return; }   // V30 : une vidéo « fixe » : son image d'attente
-    if(!im || im.type !== 'dessin' || (!e.reglages && !e.fixe)) return;
-    const id = e.image + '~' + e.id;
-    imgs[id] = Object.assign({}, im, {reglages: Object.assign({}, im.reglages, e.reglages || {}, {fige: !!e.fixe})});
-    e.image = id;
-  }));
-  return {nom: j.nom, pages, images: imgs,
-          personnages: j.personnages.map(id => trouver(P.personnages, id)).filter(Boolean).map(p => ({id: p.id, nom: p.nom, affiche: p.affiche || '', role: p.role || '', couleur: p.couleur, voix: p.voix,
-            resume: p.resume || '', histoire: p.histoire || '', photo: p.photo || '', pion: p.pion || '', video: p.video || '', timbre: p.timbre || 'femme'})),   // V41 : sa fiche
-          enigmes: j.enigmes.map(id => trouver(P.enigmes, id)).filter(Boolean).map(e => ({id: e.id, nom: e.nom, question: e.question || '', reponse: e.reponse || '', indice: e.indice || ''}))};
-}
+function resoudre(j, enLigne){ return Projet.resoudre(P, j, enLigne, apercuSrc); }   // V45 : le calcul est dans moteur/projet.js (la page « Les jeux » s'en sert aussi)
 
 /* ---------- l'état : le travail se garde tout seul, à chaque changement (V11, demandé par Luc le 05/12) ---------- */
 let tMsg = 0, messageJusqua = 0, ennuiEnvoi = '';
@@ -1652,6 +1625,168 @@ let qOuvert = '', qSol = false, qPhoto = '', qPage = '';   // le bloc ouvert ; p
 function finSolution(){ if(!qSol) return; qSol = false; const m = M(); if(m && m.solution) m.solution(false); }
 const qPagePlan = () => { const p = pageCourante(); return p && p.type === 'enigme' ? p : null; };
 function qRefaire(p){ p.enigme = QE().normaliser(p.enigme); changer(); rendreQ(p); }
+
+/* V44 (Luc, 06/12 : un thème, « une boulangerie » → la demande toute prête pour ChatGPT → je colle sa réponse → l'énigme se remplit ;
+   à la fin, le récapitulatif des photos et figurines à faire) : en haut du dossier de l'énigme, « ✨ Avec ChatGPT » et « 📷 Les photos à faire » */
+let qOutil = '';   // l'outil ouvert en haut du dossier de l'énigme : 'gpt' ou 'afaire'
+const GPT = {};    // par page : {theme, pour, sorte, colle, fait} (le temps de la séance) ; fait : l'énigme juste après « Remplir »
+const POUR_GPT = [['enfants', 'Enfants'], ['famille', 'Famille'], ['adultes', 'Adultes']];
+const POUR_TXT = {enfants: 'des enfants de 7 à 12 ans (phrases simples, rien qui fasse peur)', famille: 'une famille : des enfants dès 8 ans, des adolescents et des adultes, qui jouent ensemble', adultes: 'des adultes'};
+const AIDE_GPT = 'Écris un thème, copie la demande et colle-la dans ChatGPT. Puis colle ici toute sa réponse : l’énigme se remplit (son titre, son texte, la réponse, les indices, les messages, et ce que doivent montrer ses photos). ↶ pour revenir.';
+const MODELE_SIMPLE = {titre: 'le titre de l’énigme, court', etiquettes: ['2 ou 3 mots-clés', 'ex. Observation'], texte: 'le texte qui pose l’énigme : 3 à 6 phrases, au présent',
+  photoIdee: 'ce que la photo doit montrer', question: 'la question, juste au-dessus de la case de réponse', reponses: ['la bonne réponse', 'une autre façon de l’écrire'],
+  gagneTitre: 'le titre quand c’est trouvé', gagneTexte: 'une ou deux phrases qui expliquent la solution', faux: 'le message d’une mauvaise réponse',
+  fauxAutres: ['le message de la 2e erreur', 'celui de la 3e'], indices: ['un 1er indice, discret', 'un 2e, plus net', 'un 3e, presque la solution']};
+const MODELE_PLAN = {titre: 'le titre de l’énigme, court', etiquettes: ['Déduction', 'ex. À plusieurs'], texte: 'ce qui s’est passé, où et quand : 3 à 5 phrases',
+  photoIdee: 'ce que la photo doit montrer', regles: 'les règles de la maison, en 2 phrases', heures: ['20 h 00', '20 h 15', '20 h 30', '20 h 45', '21 h 00'],
+  intactJusqua: 'la dernière heure où l’objet était intact (une des heures)',
+  personnages: [{nom: 'son prénom (et son nom)', voix: 'femme', dit: 'son témoignage, à la première personne', trajet: ['sam', 'sam', 'cui', 'cou', 'sal'],
+    photoIdee: 'son portrait : âge, allure, vêtements, expression', pionIdee: 'sa figurine'}],
+  coupable: 'le nom du coupable (un des personnages)', heure: 'l’heure du méfait (une des heures)', question: 'ex. Qui a cassé le vase, et à quelle heure ?',
+  aide: 'une phrase sous la question', gagneTitre: 'le titre quand c’est trouvé', gagneTexte: 'l’explication de la solution',
+  fauxHeure: 'le message : le bon coupable, pas la bonne heure', fauxQui: 'le message : la bonne heure, pas le bon coupable', faux: 'le message : ni l’un ni l’autre',
+  indices: ['un 1er indice, discret', 'un 2e, plus net', 'un 3e, presque la solution']};
+function demandeGPT(p){
+  const E = QE(), X = p.enigme, g = GPT[p.id] || {}, q = trouver(P.enigmes, 'sorte' in g ? g.sorte : X.source), plan = X.modele === 'plan';
+  const theme = (g.theme || '').trim() || 'à toi de le choisir (un lieu, une époque, une ambiance)';
+  const L = ['Tu m’aides à écrire une énigme pour un jeu d’enquête interactif, joué sur un téléphone, une tablette ou un ordinateur.', '',
+    'Le thème : ' + theme + '.', 'Pour qui : ' + POUR_TXT[g.pour || 'famille'] + '. L’énigme peut se faire seul ou à plusieurs.'];
+  if(q) L.push('La sorte d’énigme : « ' + q.nom + ' »' + (q.principe ? '. ' + q.principe : '.'));
+  L.push('', 'Ce que je veux :', '- une vraie énigme, qui se résout en réfléchissant avec ce qui est écrit (et ce que montre la photo) : rien au hasard, une seule bonne réponse ;',
+    '- un texte vivant, en français, au présent ; des phrases courtes ;', '- trois indices, du plus discret au plus clair ;',
+    '- pour chaque photo : ce qu’elle doit montrer, assez précis pour la fabriquer avec une IA : le lieu, le moment, la lumière, ce qui doit se voir au milieu de l’image (une photo couchée, 16:9) ; si l’énigme se lit sur la photo (un code, un objet, un détail), dis exactement ce qui doit s’y voir.');
+  if(!plan) L.push('- une réponse courte (un mot, un nombre ou un code), avec les autres façons de l’écrire qu’il faut accepter (avec ou sans accent, en chiffres ou en lettres…) ;',
+    '- une mauvaise réponse : un message court, puis deux autres versions pour les erreurs suivantes.');
+  else {
+    const C = Object.keys(E.PIECES), portes = [];
+    C.forEach((a, i) => C.slice(i + 1).forEach(b => { if(E.voisin(a, b)) portes.push(E.PIECES[a].nom.toLowerCase() + ' – ' + E.PIECES[b].nom.toLowerCase()); }));
+    L.push('', 'Le lieu : une maison vue de dessus, toujours la même (on ne change ni les pièces ni les portes). Ses pièces, avec leur code : ' + C.map(c => c + ' = ' + E.PIECES[c].nom).join(', ') + '.',
+      'Ses portes : ' + portes.join(', ') + '.', 'L’objet (cassé, volé ou abîmé) est dans la bibliothèque.',
+      'Les règles : d’une heure à la suivante (un quart d’heure), chacun franchit une porte au plus, ou reste sur place.',
+      '- de 3 à 5 personnages, de 4 à 6 heures ; pour chacun, son trajet : une pièce par heure (seulement les codes ci-dessus) ;',
+      '- chaque témoignage raconte ses heures à la première personne, assez pour retrouver tout son trajet ; le coupable cache le moment clé, mais ses propres mots ou ceux des autres doivent le trahir ;',
+      '- le coupable est seul dans la bibliothèque à l’heure du méfait, après la dernière heure où l’objet était intact ;',
+      '- les voix possibles : homme-age, homme, jeune-homme, femme-agee, femme, jeune-femme, enfant ;',
+      '- pour chaque personnage, ce que doivent montrer sa photo (un portrait) et sa figurine (un pion du jeu).');
+  }
+  const rp = resumePour(X); if(rp) L.push('- elle se fait aussi à plusieurs, chacun sa partie (' + rp + ') : écris chaque partie pour celui qui l’aura, et fais que chacun ait besoin des autres pour trouver.');   // V46
+  L.push('', 'Réponds seulement avec ce bloc, rempli (garde les noms entre guillemets avant les deux-points, remplace les textes après) :', '', JSON.stringify(plan ? MODELE_PLAN : MODELE_SIMPLE, null, 2));
+  return L.join('\n');
+}
+function lireGPT(t){   // la réponse de ChatGPT : le bloc { … }, même entouré de texte ou de ```json
+  t = String(t || ''); const a = t.indexOf('{'), b = t.lastIndexOf('}'); if(a < 0 || b <= a) return null;
+  let s = t.slice(a, b + 1);
+  try{ const o = JSON.parse(s); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; }catch(e){}
+  s = s.replace(/,\s*([}\]])/g, '$1');   // une virgule de trop
+  try{ const o = JSON.parse(s); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; }catch(e){ return null; }
+}
+const minutesDe = v => { const m = String(v || '').match(/(\d{1,2})\s*[h:]\s*(\d{0,2})/i); return m ? +m[1]*60 + (+m[2] || 0) : -1; };
+function codePiece(v){ const E = QE(), t = String(v || '').trim(); if(E.PIECES[t]) return t; const n = normNom(t); return Object.keys(E.PIECES).find(c => normNom(E.PIECES[c].nom) === n || normNom(E.PIECES[c].court) === n) || ''; }
+const normNom = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function problemesQ(X){ return X.modele === 'plan' ? verifierPlan(X) : (X.reponse.acceptes.some(s => s.trim()) ? [] : ['Il manque la bonne réponse.']); }
+function remplirGPT(p, o){
+  const E = QE(), X = E.normaliser(p.enigme), S = v => typeof v === 'string' ? v.trim() : (typeof v === 'number' ? String(v) : '');
+  const L = v => (Array.isArray(v) ? v : (S(v) ? [v] : [])).map(S).filter(Boolean);
+  const r = o.reponse && typeof o.reponse === 'object' && !Array.isArray(o.reponse) ? Object.assign({}, o, o.reponse) : o, avant = X.titre;
+  if(S(o.titre)) X.titre = S(o.titre);
+  if(L(o.etiquettes).length) X.etiquettes = L(o.etiquettes).slice(0, 4);
+  if(S(o.texte)) X.texte = S(o.texte);
+  if(S(o.photoIdee)) X.photoIdee = S(o.photoIdee);
+  if(L(o.indices).length) X.indices = L(o.indices).slice(0, 6);
+  ['question', 'gagneTitre', 'gagneTexte', 'faux'].forEach(k => { if(S(r[k])) X.reponse[k] = S(r[k]); });
+  const fa = L(r.fauxAutres); if(fa.length) X.reponse.fauxAutres = fa.slice(0, 4).map(t => ({texte: t, fond: ''}));
+  if(X.modele !== 'plan'){
+    const ac = L(r.reponses || r.acceptes || (typeof o.reponse === 'string' ? o.reponse : r.reponse)); if(ac.length) X.reponse.acceptes = ac;
+  } else {
+    if(S(o.regles)) X.regles.texte = S(o.regles); else if(o.regles && typeof o.regles === 'object'){ if(S(o.regles.titre)) X.regles.titre = S(o.regles.titre); if(S(o.regles.texte)) X.regles.texte = S(o.regles.texte); }
+    const hs = L(o.heures).slice(0, E.MAXI_H); if(hs.length >= 2) X.heures = hs;
+    const iH = v => { const m = minutesDe(v); return m < 0 ? -1 : X.heures.findIndex(h => minutesDe(h) === m); };
+    const PE = (Array.isArray(o.personnages) ? o.personnages : []).filter(x => x && typeof x === 'object' && S(x.nom)).slice(0, E.MAXI_P);
+    if(PE.length >= 2){
+      const vieux = X.personnages;   // un personnage qui garde son nom garde sa photo, sa figurine et sa voix
+      X.personnages = PE.map((x, i) => { const v = vieux.find(z => normNom(z.nom) === normNom(x.nom)) || {};
+        return {id: 'p' + (i + 1), nom: S(x.nom), couleur: v.couleur || E.COULEURS[i % E.COULEURS.length], photo: v.photo || '', pion: v.pion || '', dit: S(x.dit), voix: S(x.voix) || v.voix || '',
+                photoIdee: S(x.photoIdee) || v.photoIdee || '', pionIdee: S(x.pionIdee) || v.pionIdee || ''}; });
+      X.solution = X.heures.map((h, k) => { const z = {}; PE.forEach((x, i) => { const c = codePiece((Array.isArray(x.trajet) ? x.trajet : [])[k]); if(c) z['p' + (i + 1)] = c; }); return z; });
+      const qui = PE.findIndex(x => normNom(x.nom) === normNom(o.coupable)); X.reponse.qui = qui >= 0 ? 'p' + (qui + 1) : '';
+    }
+    const quand = iH(o.heure || o.quand); if(quand >= 0) X.reponse.quand = quand;
+    const ij = iH(o.intactJusqua); if(ij >= 0) X.objet.intact = ij;
+    ['aide', 'fauxHeure', 'fauxQui'].forEach(k => { if(S(r[k])) X.reponse[k] = S(r[k]); });
+  }
+  p.enigme = E.normaliser(X);
+  if(p.nom === 'Énigme' || p.nom === avant) p.nom = p.enigme.titre;   // la page prend le titre de l'énigme
+}
+function verifierPlan(X){   // les trajets et la solution tiennent-ils debout ?
+  const E = QE(), pb = [], nom = id => (X.personnages.find(z => z.id === id) || {}).nom || '?', pc = c => E.PIECES[c].nom.toLowerCase();
+  X.personnages.forEach(pe => X.heures.forEach((h, k) => {
+    const a = (X.solution[k] || {})[pe.id]; if(!a){ pb.push(pe.nom + ' : où est-il à ' + h + ' ?'); return; }
+    const b = k ? (X.solution[k - 1] || {})[pe.id] : ''; if(b && !E.voisin(b, a)) pb.push(pe.nom + ' : de la pièce « ' + pc(b) + ' » à « ' + pc(a) + ' » entre ' + X.heures[k - 1] + ' et ' + h + ', il faut passer plus d’une porte.'); }));
+  const qui = X.reponse.qui, k = X.reponse.quand;
+  if(!qui) pb.push('Le coupable n’est pas un des personnages.');
+  if(k < 0) pb.push('L’heure du méfait n’est pas une des heures.');
+  if(qui && k >= 0){ const s = X.solution[k] || {};
+    if(s[qui] !== 'bib') pb.push(nom(qui) + ' n’est pas dans la bibliothèque à ' + X.heures[k] + '.');
+    const aussi = X.personnages.filter(z => z.id !== qui && s[z.id] === 'bib'); if(aussi.length) pb.push('À ' + X.heures[k] + ', ' + aussi.map(z => z.nom).join(', ') + ' aussi dans la bibliothèque : le coupable doit y être seul.');
+    if(k <= X.objet.intact) pb.push('L’objet est encore intact à ' + X.heures[X.objet.intact] + ' : le méfait doit venir après.'); }
+  return pb;
+}
+function aFaireQ(X){   // les photos et figurines qui manquent à l'énigme, avec ce qu'elles doivent montrer
+  const L = [];
+  if(!X.photo) L.push({quoi: 'La photo de l’énigme', idee: X.photoIdee || '', bloc: 'photo', k: 'photo'});
+  if(X.modele === 'plan'){
+    if(X.plan.fond === 'dessin' && X.plan.idee) L.push({quoi: 'La photo du plan', idee: X.plan.idee, bloc: 'plan', k: 'plan'});
+    X.personnages.forEach(pe => { if(!pe.photo) L.push({quoi: 'La photo de ' + pe.nom, idee: pe.photoIdee || '', bloc: 'temoignages', k: 'portrait'});
+      if(!pe.pion) L.push({quoi: 'La figurine de ' + pe.nom, idee: pe.pionIdee || '', bloc: 'temoignages', k: 'pion'}); });
+  }
+  return L;
+}
+function demandeImage(X, it){
+  const ctx = 'C’est pour « ' + X.titre + ' », une énigme d’un jeu d’enquête. ';
+  if(it.k === 'pion') return 'Crée l’image d’une figurine de jeu de société (un pion), en pied, vue un peu de dessus, posée sur un socle rond, sur un fond uni et clair, sans aucun texte. Format paysage 16:9, la figurine bien au milieu, avec de l’espace autour. ' + ctx + 'La figurine : ' + it.idee;
+  if(it.k === 'portrait') return 'Crée une photo réaliste : un portrait en buste, de face, regard vers l’objectif, sans aucun texte. Format paysage 16:9, le visage bien au milieu (l’image sera recadrée). ' + ctx + 'La personne : ' + it.idee;
+  return 'Crée une photo réaliste, au format paysage 16:9, sans aucun texte écrit dans l’image. L’essentiel doit être au milieu (l’image sera recadrée sur un téléphone). ' + ctx + 'Ce qu’elle doit montrer : ' + it.idee;
+}
+function copier(t, msg){
+  const vieux = () => { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;left:-9999px;opacity:0'; document.body.appendChild(a); a.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(e){} a.remove(); return ok; };
+  const fin = ok => etat(ok ? msg : 'La copie n’a pas marché : sélectionne le texte et copie-le', ok ? 'ok' : 'err');
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => fin(true), () => fin(vieux())); else fin(vieux());
+}
+function outilsQ(p, X){
+  const g = GPT[p.id] || (GPT[p.id] = {theme: '', pour: 'famille', sorte: X.source || '', colle: '', fait: ''}), AF = aFaireQ(X);
+  const pb = g.fait ? problemesQ(X) : [], fait = !!g.fait && g.fait === JSON.stringify(X);   // ce qui ne tient pas debout se relit à chaque fois (corrigé dans les blocs, il s'en va)
+  const ligne = (id, ic, nom, n, dos) => `<div class="q-ligne q-outil${qOutil === id ? ' ouvert' : ''}" data-o="${id}"><button type="button" class="q-btn q-obtn" aria-expanded="${qOutil === id}"><span class="q-num">${ic}</span><span class="q-nom">${nom}</span>${n ? `<small>${n}</small>` : ''}</button>`
+    + (qOutil === id ? `<div class="dossier q-dos">${dos()}</div>` : '') + '</div>';
+  return '<div class="q-outils">' + ligne('gpt', '✨', 'Avec ChatGPT', '', () => `<p class="q-aide">${esc(AIDE_GPT)}</p>`
+      + qTitre('Le thème') + `<input type="text" id="gTheme" class="g-theme" autocomplete="off" aria-label="Le thème" placeholder="Ex. : une boulangerie, au petit matin" value="${esc(g.theme)}">`
+      + `<div class="oui-non"><span id="lgPour">Pour qui</span><div class="seg" id="gPour" role="group" aria-labelledby="lgPour"></div></div>`
+      + `<div class="champ"><span class="lib" id="lgSorte">La sorte d’énigme</span><div id="gSorte" data-lab="lgSorte"></div></div>`
+      + qTitre('La demande pour ChatGPT') + `<textarea id="gDemande" class="g-demande" readonly aria-label="La demande pour ChatGPT"></textarea>`
+      + `<div class="rangee"><button type="button" class="petit" data-a="gcopier">Copier la demande</button><a class="petit g-lien" href="https://chatgpt.com/" target="_blank" rel="noopener">Ouvrir ChatGPT ↗</a></div>`
+      + qTitre('Sa réponse') + `<textarea id="gColle" rows="3" aria-label="La réponse de ChatGPT" placeholder="Colle ici toute la réponse de ChatGPT"></textarea>`
+      + `<div class="rangee"><button type="button" class="petit" id="gRemplir">Remplir l’énigme</button></div>`
+      + (pb.length ? `<div class="g-pb"><b>À revoir</b><ul>${pb.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="q-aide">Demande à ChatGPT de corriger (« Corrige : … »), puis colle sa nouvelle réponse ; ou corrige dans les blocs.</p></div>`
+         : fait ? `<p class="g-ok">✓ L’énigme est remplie.${AF.length ? ' Ses photos à faire sont juste dessous.' : ''}</p>` : ''))
+    + (AF.length ? ligne('afaire', '📷', 'Les photos à faire', AF.length, () => `<p class="q-aide">Ce qui manque encore à cette énigme. « Copier la demande d’image » : colle-la dans ChatGPT (ou Google Flow), mets l’image dans la galerie, puis choisis-la dans son bloc.</p>`
+      + AF.map((it, i) => `<div class="g-af"><b>${esc(it.quoi)}</b><span>${it.idee ? esc(it.idee) : 'Pas encore décrite.'}</span><div class="rangee">${it.idee ? `<button type="button" class="petit" data-a="gimg:${i}">Copier la demande d’image</button>` : ''}<button type="button" class="petit" data-a="gbloc:${it.bloc}">${it.idee ? 'Son bloc' : 'L’écrire dans son bloc'}</button></div></div>`).join('')) : '')
+    + '</div>';
+}
+function brancherGPT(p){
+  const g = GPT[p.id], dm = $('gDemande'); if(!g || !dm) return;
+  const maj = () => { dm.value = demandeGPT(p); }; maj();
+  $('gTheme').oninput = e => { g.theme = e.target.value; maj(); };
+  seg($('gPour'), POUR_GPT, () => g.pour, v => { g.pour = v; maj(); });
+  const E = QE(), opts = P.enigmes.map((q, i) => [q.id, (i + 1) + '. ' + (q.nom || 'Sans nom')]);
+  liste($('gSorte'), [['', 'Au choix de ChatGPT']].concat(opts), g.sorte || '', v => { g.sorte = v; const q = trouver(P.enigmes, v);
+    if(q && E.typeDe(q) !== p.enigme.modele){ finSolution(); const t = p.enigme.titre; p.enigme = E.modele(E.typeDe(q), q); p.enigme.titre = t;   // une sorte avec son plan, ou sans : l'énigme change de modèle
+      if(p.enigme.plan && p.enigme.plan.fond !== 'dessin' && !trouver(P.images, p.enigme.plan.fond)) p.enigme.plan.fond = 'dessin'; assurerBlocs(p); changer(true); rendreQ(p); return; }
+    if(q) p.enigme.source = q.id; changer(); maj(); });
+  const c = $('gColle'); c.value = g.colle || ''; c.oninput = () => { g.colle = c.value; };
+  $('gRemplir').onclick = () => { const o = lireGPT(g.colle);
+    if(!o){ etat('Je ne trouve pas l’énigme dans ce texte : colle toute la réponse de ChatGPT, avec ses accolades { }', 'err'); return; }
+    finSolution(); remplirGPT(p, o); assurerBlocs(p); g.fait = JSON.stringify(E.normaliser(p.enigme)); changer(true); rendreCote(); rendreQ(p);
+    const n = problemesQ(p.enigme).length; etat(n ? 'L’énigme est remplie : ' + (n > 1 ? n + ' points' : 'un point') + ' à revoir' : 'L’énigme est remplie ✓ (↶ pour revenir)', n ? '' : 'ok'); };
+}
 function qPoser(X, k, v){ const ch = k.split('.'); let o = X; for(let i = 0; i < ch.length - 1; i++){ o = o[/^\d+$/.test(ch[i]) ? +ch[i] : ch[i]]; if(!o) return; } o[/^\d+$/.test(ch[ch.length - 1]) ? +ch[ch.length - 1] : ch[ch.length - 1]] = v; }
 const qChamp = (lib, k, v, long) => `<label class="champ"><span class="lib">${esc(lib)}</span>${long ? `<textarea data-k="${k}">${esc(v)}</textarea>` : `<input type="text" data-k="${k}" autocomplete="off" value="${esc(v)}">`}</label>`;
 const qListe = (L, k, a, long, mini) => L.map((v, i) => `<div class="q-item">${long ? `<textarea data-k="${k}.${i}" aria-label="${i + 1}">${esc(v)}</textarea>` : `<input type="text" data-k="${k}.${i}" autocomplete="off" aria-label="${i + 1}" value="${esc(v)}">`}${L.length > (mini || 0) ? `<button type="button" data-a="${a}-:${i}" aria-label="Retirer">×</button>` : ''}</div>`).join('');
@@ -1685,6 +1820,7 @@ function dossierQ(p, X, b){
     const col = bacEnColonne(p, eb);
     return `<p class="q-aide q-aide-bloc">${esc(AIDE_BLOC.pions)}</p>`
       + `<div class="oui-non"><span>Les pions</span><div class="seg">${qPuce('bac:ligne', !col, 'En ligne')}${qPuce('bac:colonne', col, 'En colonne')}</div></div>`
+      + qPour(b)   // V46
       + `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="qL"></div><span class="lib-pas">Hauteur</span><div id="qH"></div></div>`;
   }
   if(b.id === 'photo' && eb){   // V37 (Luc : « quand on demande une photo, d'abord avoir tout en haut, choisir la photo […] il faut conserver cette disposition ») : comme le dossier d'une image
@@ -1697,7 +1833,7 @@ function dossierQ(p, X, b){
       + (im ? '' : qMontrer('Ce qu’elle doit montrer', 'photoIdee', X.photoIdee))   // V43
       + `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="qL"></div><span class="lib-pas">Hauteur</span><div id="qH"></div></div>`
       + `<div class="oui-non"><span>Sur la page</span><div class="seg">${qPuce('montre', !b.cache, 'Montrée')}${qPuce('cache', b.cache, 'Cachée')}</div></div>`
-      + (im ? '<div class="rangee"><button type="button" class="petit" data-a="sansphoto">Sans photo</button></div>' : '');
+      + (im ? '<div class="rangee"><button type="button" class="petit" data-a="sansphoto">Sans photo</button></div>' : '') + qPour(b);   // V46
   }
   const vu = `<div class="oui-non q-vu"><span>Sur la page</span><div class="seg">${qPuce('montre', !b.cache, 'Montré')}${qPuce('cache', b.cache, 'Caché')}</div></div>`, apres = [];   // V40 : dans « Le bloc », à la fin ; apres : les autres parties du bloc
   let h = eb ? '' : `<div class="q-haut"><div class="seg">${qPuce('montre', !b.cache, 'Montré')}${qPuce('cache', b.cache, 'Caché')}</div>`
@@ -1763,7 +1899,7 @@ function dossierQ(p, X, b){
   const m = mise(p, format, eb.id);
   if(!b.cache) h += qAllure(eb, m, 'q');   // V40 (Luc, 07/12 : « la question […] il faudrait la police tout de suite ») : chaque partie : son contenu, puis tout de suite son allure
   apres.forEach(([t, x, part]) => { h += qTitre(t) + x + (part && !b.cache ? qPartie(eb, part, 'q') : ''); });
-  return h + qPlace(eb, 'q', b.id, vu, b.cache);
+  return h + qPour(b) + qPlace(eb, 'q', b.id, vu, b.cache);   // V46 : à plusieurs, puis le bloc
 }
 const qTitre = t => `<p class="q-partie-t">${esc(t)}</p>`;   // V40 : une partie du bloc (la question, les chiffres, la touche…)
 // V43 (Luc : « là où il y a la photo, si on n'a pas encore généré la photo […] on pourrait écrire ce qu'on voudrait faire de la photo […] soit tout seul, soit à l'aide de l'IA »)
@@ -1868,15 +2004,32 @@ function brancherPres(p, eb, pre){   // la taille, la largeur, la hauteur du blo
   Object.keys(PARTIES).forEach(c => { const z = $(pre + 'T-' + c); if(z) pas(z, () => +((eb.parties || {})[c] || {}).taille || taille0(eb, c),   // V40 : la taille des lettres d'une partie
     v => { const T = eb.parties = eb.parties || {}; (T[c] = T[c] || {}).taille = v; changer(true); }, {mini: 8, maxi: 120, saut: 1, unite: '', fleches: true}); });
 }
+/* ---------- V46 (Luc, 07/12 : « dans la colonne de droite, chaque partie de l'énigme : Facile […] Réflexion […] Sympathique […] l'écrire quelque part dans les énigmes ») :
+   à plusieurs, chaque partie de l'énigme va à un joueur d'après son âge (moteur/enigmes.js : b.pour, repartir) ---------- */
+const POUR_QUI = {facile: 'le plus jeune', reflexion: 'le plus âgé', sympathique: 'les adolescents'};
+const AIDE_POUR = {tous: 'Tous les joueurs voient cette partie.', facile: 'Au plus jeune (moins de 10 ans) : une partie simple, qu’il peut faire seul.',
+  reflexion: 'Au plus âgé : la partie où il faut réfléchir.', sympathique: 'Aux adolescents : la partie la plus amusante à faire.'};
+function resumePour(X){   // qui a quelle partie, en une ligne
+  const E = QE(), G = {};
+  X.blocs.forEach(b => { if(!b.cache && b.pour && b.pour !== 'tous') (G[b.pour] = G[b.pour] || []).push(E.NOMS[b.id].replace(/^./, c => c.toLowerCase())); });
+  return ['facile', 'reflexion', 'sympathique'].filter(n => G[n]).map(n => E.POUR_NOMS[n] + ' (' + POUR_QUI[n] + ') : ' + G[n].join(', ')).join(' · ');
+}
+function aPlusieurs(X){ const r = resumePour(X); return r ? `<p class="aide q-plusieurs"><b>👥 Elle se fait aussi à plusieurs.</b> ${esc(r)}.</p>` : ''; }
+function qPour(b){   // le dossier d'une partie : à qui elle va, à plusieurs
+  const v = b.pour || 'tous';
+  return qTitre('À plusieurs') + `<p class="q-aide">${esc(AIDE_POUR[v] || '')}</p><div class="seg q-pour-seg">${['tous', 'facile', 'reflexion', 'sympathique'].map(k => qPuce('pour:' + k, v === k, esc(QE().POUR_NOMS[k]))).join('')}</div>`;
+}
 function rendreQ(p){
   const box = $('pgEnigme'), E = QE(); if(!box || !E) return;
-  if(qPage !== p.id){ qPage = p.id; qSol = false; qPhoto = ''; const e0 = elCourant(); qOuvert = e0 && e0.type === 'bloc' ? e0.bloc : ''; }   // V37 : un bloc choisi dans l'aperçu
+  if(qPage !== p.id){ qPage = p.id; qSol = false; qPhoto = ''; qOutil = ''; const e0 = elCourant(); qOuvert = e0 && e0.type === 'bloc' ? e0.bloc : ''; }   // V37 : un bloc choisi dans l'aperçu
   const X = p.enigme = E.normaliser(p.enigme), q = trouver(P.enigmes, X.source), num = q ? P.enigmes.indexOf(q) + 1 : 0;
   if(!X.blocs.some(b => b.id === qOuvert)) qOuvert = '';
   const haut = $('panneau').scrollTop;
   box.innerHTML = (q ? `<p class="aide">D'après l'énigme ${num} de la galerie : « ${esc(q.nom || 'Sans nom')} »</p>` : '')
+    + aPlusieurs(X)   // V46
+    + outilsQ(p, X)   // V44
     + `<div class="q-blocs">${X.blocs.map((b, k) => `<div class="q-ligne${b.cache ? ' cache' : ''}${b.id === qOuvert ? ' ouvert' : ''}" data-b="${b.id}">`
-      + `<button type="button" class="q-btn" aria-expanded="${b.id === qOuvert}"><span class="q-num">${k + 1}</span><span class="q-nom">${esc(E.NOMS[b.id])}</span>${b.cache ? '<small>caché</small>' : ''}</button>`
+      + `<button type="button" class="q-btn" aria-expanded="${b.id === qOuvert}"><span class="q-num">${k + 1}</span><span class="q-nom">${esc(E.NOMS[b.id])}</span>${b.pour && b.pour !== 'tous' && !b.cache ? `<small class="q-pour p-${b.pour}">${esc(E.POUR_NOMS[b.pour])}</small>` : ''}${b.cache ? '<small>caché</small>' : ''}</button>`
       + (b.id === qOuvert ? `<div class="dossier q-dos">${dossierQ(p, X, b)}</div>` : '') + '</div>').join('')}</div>`
     + `<div class="rangee">${blocsLibres(p) ? '<button type="button" class="petit" id="qDispo">⤢ Remettre la disposition proposée</button>' : ''}<button type="button" class="petit" id="qDepart">↩ Repartir de la proposition de départ</button></div>`;
   $('panneau').scrollTop = haut;
@@ -1885,6 +2038,7 @@ function rendreQ(p){
   if($('qDispo')) confirmer($('qDispo'), () => { finSolution(); remettreDisposition(p); changer(true); rendreQ(p); });
   const eb = qOuvert ? elBloc(p, qOuvert) : null;   // V37 : la taille, la largeur, la hauteur du bloc ouvert (son élément, sur ce format)
   if(eb) brancherPres(p, eb, 'q');
+  if(qOutil === 'gpt') brancherGPT(p);   // V44
 }
 function brancherQ(){
   const box = $('pgEnigme');
@@ -1896,6 +2050,8 @@ function brancherQ(){
   box.addEventListener('click', e => {
     const p = qPagePlan(); if(!p) return;
     const X = p.enigme, E = QE();
+    const ob = e.target.closest('.q-obtn');   // V44 : « Avec ChatGPT », « Les photos à faire »
+    if(ob){ const id = ob.parentNode.dataset.o; qOutil = qOutil === id ? '' : id; rendreQ(p); return; }
     const ligne = e.target.closest('.q-btn');
     if(ligne){ const id = ligne.parentNode.dataset.b; if(qOuvert === 'plan' && id !== 'plan') finSolution(); qOuvert = qOuvert === id ? '' : id; qPhoto = '';
       const libre = blocsLibres(p), eb = libre && qOuvert ? elBloc(p, qOuvert) : null; if(libre) sel.el = eb ? eb.id : null;   // V37 : le bloc ouvert est choisi dans l'aperçu, comme un élément
@@ -1910,6 +2066,10 @@ function brancherQ(){
       qPhoto = ''; qRefaire(p); return; }
     const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
     const a = b.dataset.a, [act, x, y] = a.split(':'), bl = X.blocs.find(z => z.id === qOuvert), k = +x;
+    if(act === 'gcopier'){ copier(demandeGPT(p), 'La demande est copiée : colle-la dans ChatGPT'); return; }   // V44
+    if(act === 'gimg'){ const it = aFaireQ(X)[k]; if(it && it.idee) copier(demandeImage(X, it), 'La demande d’image est copiée : colle-la dans ChatGPT'); return; }
+    if(act === 'gbloc'){ qOutil = ''; qOuvert = x; qPhoto = ''; const libre = blocsLibres(p), eb = libre ? elBloc(p, x) : null; if(libre) sel.el = eb ? eb.id : null; rendreQ(p);
+      const m = M(); if(libre){ if(m && m.choisir) m.choisir(mode === 'modifier' ? sel.el : null); } else if(m && m.choisirBloc) m.choisirBloc(x); return; }
     if(['pol', 'encre', 'forme', 'align', 'part', 'carte'].includes(act)){ const eb = elBloc(p, qOuvert); if(eb && presenter(p, eb, act, x)) rendreQ(p); return; }   // V37-V38 : la présentation du bloc (son élément)
     if(act === 'bac'){ const eb = elBloc(p, qOuvert); if(eb){ formerBac(p, eb, x === 'colonne'); changer(true); rendreQ(p); } return; }   // V39 : le bac des pions en ligne ou en colonne
     if(act === 'msg'){ const [mk, c, v] = String(x).split('|'), Mx = (X.messages || {})[mk]; if(!Mx) return;   // V42 : l'allure d'un message
@@ -1929,6 +2089,7 @@ function brancherQ(){
     if(act === 'msgsans'){ if(X.messages && X.messages[x]) X.messages[x].image = ''; qRefaire(p); voirMsg(x); return; }
     if(act === 'montre' || act === 'cache'){ if(bl) bl.cache = act === 'cache'; }
     else if(act === 'pc'){ if(bl) bl.pc = x; }
+    else if(act === 'pour'){ if(bl && QE().POUR.includes(x)) bl.pour = x; }   // V46
     else if(act === 'haut' || act === 'bas'){ const i = X.blocs.indexOf(bl), j = i + (act === 'haut' ? -1 : 1); if(bl && j >= 0 && j < X.blocs.length){ X.blocs.splice(i, 1); X.blocs.splice(j, 0, bl); } }
     else if(act === 'etiq+') X.etiquettes.push('');
     else if(act === 'etiq-') X.etiquettes.splice(k, 1);
@@ -1972,9 +2133,11 @@ function brancherQ(){
 let pOuvert = '', pPage = '';
 const AIDE_PARAM = {
   nombre: 'Le joueur choisit combien ils sont avec − et +, puis touche « Valider » : les prénoms arrivent alors.',
-  joueurs: '« Joueur 1 : », puis la ligne où il écrit son prénom (en gris tant qu\'il n\'a rien écrit). S\'ils jouent sur plusieurs téléphones, chacun touche le sien.',
+  joueurs: '« Joueur 1 : », puis la ligne où il écrit son prénom (en gris tant qu\'il n\'a rien écrit), et son âge. Chacun sur son téléphone : chacun touche le sien, puis un QR code fait venir les autres téléphones.',
   bouton: 'Elle arrive quand tous les prénoms sont écrits et qu\'on sort de la dernière case. Elle mène à la page suivante.'
 };
+const AIDE_AGES = 'Dans les énigmes, chaque partie va à un joueur : la plus facile au plus jeune (moins de 10 ans), celle où il faut réfléchir au plus âgé, la plus amusante aux adolescents.';   // V46
+const AIDE_TELS = 'Avec « Oui », chacun dit sur quel téléphone il joue, puis un QR code arrive : les autres le flashent et arrivent dans le même jeu, leurs prénoms déjà écrits. Chaque téléphone ne montre que ses parties de l’énigme.';
 function dossierP(p, X, b){   // V40 (Luc, 07/12 : « la question combien de joueurs […] la police tout de suite, puis après au moins 1 au plus 6 […] et ensuite on passe à la touche valider ») : une partie après l'autre
   const eb = elBloc(p, b), m = eb ? mise(p, format, eb.id) : null, champ = (lib, k, v, long) => long ? `<label class="champ"><span class="lib">${lib}</span><textarea data-pk="${k}">${esc(v)}</textarea></label>`
     : `<label class="champ"><span class="lib">${lib}</span><input type="text" data-pk="${k}" autocomplete="off" value="${esc(v)}"></label>`;
@@ -1984,8 +2147,12 @@ function dossierP(p, X, b){   // V40 (Luc, 07/12 : « la question combien de jou
     + qTitre('Le nombre') + '<div class="oui-non"><span>Au moins</span><div id="pMini"></div></div><div class="oui-non"><span>Au plus</span><div id="pMaxi"></div></div>' + partie('chiffres')
     + qTitre('La touche') + champ('Son texte', 'valider', X.valider) + partie('touche');
   else if(b === 'joueurs') h += qTitre('Les prénoms') + champ('Le mot avant le numéro', 'joueur', X.joueur) + champ('En gris, là où il écrit', 'prenom', X.prenom) + allure()
-    + qTitre('Le téléphone') + '<div class="oui-non"><span id="lpTel">Demander sur quel téléphone joue chacun</span><div class="seg" id="pTel" role="group" aria-labelledby="lpTel"></div></div>'
-    + (X.telephones ? champ('La question', 'quelTel', X.quelTel) + champ('Le mot sur les touches', 'telephone', X.telephone) + partie('touche') : '');
+    + qTitre('L’âge') + '<div class="oui-non"><span id="lpAge">Demander l’âge de chacun</span><div class="seg" id="pAge" role="group" aria-labelledby="lpAge"></div></div>'   // V46
+    + (X.ages ? `<p class="q-aide">${esc(AIDE_AGES)}</p>` + champ('En gris, là où il écrit', 'age', X.age) + champ('Le mot après le nombre', 'ans', X.ans) : '')
+    + qTitre('Le téléphone') + '<div class="oui-non"><span id="lpTel">Proposer de jouer chacun sur son téléphone</span><div class="seg" id="pTel" role="group" aria-labelledby="lpTel"></div></div>'
+    + (X.telephones ? `<p class="q-aide">${esc(AIDE_TELS)}</p>` + champ('La question', 'plusieurs', X.plusieurs) + champ('La réponse « non »', 'unSeul', X.unSeul) + champ('La réponse « oui »', 'chacun', X.chacun)
+      + champ('Puis, sous chaque prénom', 'quelTel', X.quelTel) + champ('Le mot sur les touches', 'telephone', X.telephone) + champ('Sous le QR code', 'qr', X.qr, true)
+      + champ('Sur les autres téléphones', 'quiEs', X.quiEs) + champ('Dans l’énigme, une partie qui est sur un autre téléphone', 'autre', X.autre) + champ('Sa touche pour passer à la suite', 'suite', X.suite) + partie('touche') : '');
   else h += qTitre('La touche') + champ('Son texte', 'bouton', X.bouton) + allure();
   return h + (eb ? qPlace(eb, 'p', b) : '');   // la place du bloc, à la fin
 }
@@ -2006,7 +2173,8 @@ function rendreParam(p){
   const unite = v => v > 1 ? ' joueurs' : ' joueur';
   if($('pMini')) pas($('pMini'), () => X.mini, v => { X.mini = v; if(X.maxi < v) X.maxi = v; changer(); rendreParam(p); }, {mini: 1, maxi: 12, saut: 1, unite: unite(X.mini)});
   if($('pMaxi')) pas($('pMaxi'), () => X.maxi, v => { X.maxi = Math.max(v, X.mini); changer(); rendreParam(p); }, {mini: 1, maxi: 12, saut: 1, unite: unite(X.maxi)});
-  if($('pTel')) seg($('pTel'), [[true, 'Oui'], [false, 'Non']], () => X.telephones, v => { X.telephones = v; changer(); rendreParam(p); });   // V40 : ses mots et ses touches suivent
+  if($('pTel')) seg($('pTel'), [[true, 'Oui'], [false, 'Non']], () => X.telephones, v => { X.telephones = v; changer(); rendreParam(p); });
+  if($('pAge')) seg($('pAge'), [[true, 'Oui'], [false, 'Non']], () => X.ages, v => { X.ages = v; changer(); rendreParam(p); });   // V46   // V40 : ses mots et ses touches suivent
 }
 function brancherP(){
   const box = $('pgParam'), pg = () => { const p = pageCourante(); return p && p.type === 'parametrage' ? p : null; };
@@ -2247,11 +2415,13 @@ function menuAjouter(x, y){
   const act = a => {
     if(a === 'enigme'){   // la liste des énigmes de la galerie (refaite à sa taille)
       ouvrirCtx(`<p class="ctx-titre">Quelle énigme ?</p>` + P.enigmes.map((q, i) => `<button type="button" role="menuitem" data-a="q:${esc(q.id)}"><i aria-hidden="true">${i + 1}</i>${esc(q.nom || 'Sans nom')}${QE().typeDe(q) === 'plan' ? ' <small class="ctx-plus">· avec son plan</small>' : ''}</button>`).join('')
-        + `<hr><button type="button" role="menuitem" data-a="q:"><i aria-hidden="true">＋</i>Une énigme vierge</button>`, x, y, act);
+        + `<hr><button type="button" role="menuitem" data-a="q:"><i aria-hidden="true">＋</i>Une énigme vierge</button>`
+        + `<button type="button" role="menuitem" data-a="gpt"><i aria-hidden="true">✨</i>Avec ChatGPT, sur un thème</button>`, x, y, act);   // V44
       return;
     }
     fermerCtx();
     if(a.indexOf('q:') === 0) ajouterPageDe('enigme', trouver(P.enigmes, a.slice(2)) || null);
+    else if(a === 'gpt'){ const p = ajouterPageDe('enigme', null); if(p){ qOutil = 'gpt'; GPT[p.id] = {theme: '', pour: 'famille', sorte: '', colle: '', fait: ''}; rendreQ(p); setTimeout(() => { const t = $('gTheme'); if(t) t.focus(); }, 60); } }   // V44
     else if(a.indexOf('persos:') === 0) ajouterPageDe('persos', a.slice(7));   // V41
     else ajouterPageDe(a);
   };
@@ -3602,6 +3772,8 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#iRange', 'Rangée dans', 'Le chapitre de cette image : choisis-en un autre pour l\'y ranger.'],
   ['#iHaut, #iBas', 'Plus haut, plus bas', 'Change sa place dans son chapitre (et son numéro).'],
   ['#iJeux', 'Dans les jeux', 'Les jeux qui ont choisi cette image : touche un jeu pour l\'y mettre ou l\'en retirer. Une image posée sur une page y entre toute seule.'],
+  ['.q-outil[data-o=gpt] .q-obtn', 'Avec ChatGPT', 'Un thème → la demande toute prête pour ChatGPT ; colle sa réponse : l’énigme se remplit.'],
+  ['.q-outil[data-o=afaire] .q-obtn', 'Les photos à faire', 'Ce qui manque à l’énigme, avec, pour chacune, la demande d’image à copier pour ChatGPT.'],
   ['#colonne', 'Tout en une colonne', 'Sur l’ordinateur : range toute la page au centre, l’un au-dessus de l’autre, dans l’ordre (deux touches). ↶ pour revenir.'],
   ['#debut', 'Depuis le début', 'Le jeu repart de sa première page, comme pour un joueur qui l\'ouvre.'],
   ['#iNom', 'Le nom de l\'image', 'C\'est lui qui apparaît en haut de son dossier, sur les pages.'],

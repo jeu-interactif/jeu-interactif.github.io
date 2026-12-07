@@ -17,6 +17,25 @@ const NOMS = {titre: 'Le titre et les étiquettes', photo: 'La photo', texte: 'L
               temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices', pions: 'Les pions à placer', etat: 'Les messages du plan'};
 const BLOCS = {plan: ['titre', 'photo', 'texte', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'reponse', 'indices'],   // V39 : les pions à placer et les messages du plan, à part du plan
                simple: ['titre', 'photo', 'texte', 'reponse', 'indices']};
+/* ---- V46 (Luc, 07/12 : « il y en a un qui a le digicode et l'autre qui a l'énigme […] un qui a le plan, l'autre qui a les témoignages, et le troisième qui doit mettre la réponse.
+   C'est collaboratif […] Facile, les enfants de moins de 10 ans […] Réflexion, les plus âgés […] Sympathique, les adolescents ») : à plusieurs, chaque partie de l'énigme
+   (b.pour) va à un joueur, d'après son âge : au plus jeune la plus facile, au plus âgé la plus dure, aux adolescents les plus amusantes ---- */
+const POUR = ['tous', 'facile', 'reflexion', 'sympathique'];
+const POUR_NOMS = {tous: 'Pour tous', facile: 'Facile', reflexion: 'Réflexion', sympathique: 'Sympathique'};
+const POUR0 = {simple: {texte: 'reflexion', reponse: 'facile', indices: 'sympathique'},
+               plan: {heures: 'sympathique', plan: 'sympathique', pions: 'sympathique', etat: 'sympathique', carnet: 'sympathique', temoignages: 'reflexion', reponse: 'facile', indices: 'sympathique'}};
+const pour0 = (t, id) => (POUR0[t] || {})[id] || 'tous';
+const CIBLE_AGE = {facile: 6, sympathique: 14, reflexion: 40};
+const sorteAge = a => a < 10 ? 'facile' : a < 18 ? 'sympathique' : 'reflexion';
+function repartir(J, N){   // J : les joueurs ({prenom, age}) ; N : les sortes de parties de l'énigme ; rend {sorte : [rangs des joueurs]}
+  const R = {}, I = J.map((j, i) => i), ages = J.map(j => +j.age > 0 ? +j.age : null), ordre = ['facile', 'reflexion', 'sympathique'].filter(n => N.includes(n));
+  if(!ordre.length || !J.length) return R;
+  if(ages.every(a => a === null)){ I.forEach(i => { const n = ordre[i % ordre.length]; (R[n] = R[n] || []).push(i); }); ordre.forEach((n, k) => { if(!R[n]) R[n] = [k % J.length]; }); return R; }   // sans les âges : dans l'ordre des joueurs
+  const age = i => ages[i] === null ? 30 : ages[i], cle = n => n === 'facile' ? i => age(i) : n === 'reflexion' ? i => -age(i) : i => Math.abs(age(i) - 14), pris = new Set();
+  ordre.forEach(n => { const L = I.filter(i => !pris.has(i)), i = (L.length ? L : I).slice().sort((a, b) => cle(n)(a) - cle(n)(b))[0]; R[n] = [i]; pris.add(i); });   // d'abord, à chaque sorte son joueur
+  I.filter(i => !pris.has(i)).forEach(i => { const s = sorteAge(age(i)), n = ordre.includes(s) ? s : ordre.slice().sort((a, b) => Math.abs(age(i) - CIBLE_AGE[a]) - Math.abs(age(i) - CIBLE_AGE[b]))[0]; R[n].push(i); });   // les autres aident ceux de leur âge
+  return R;
+}
 const PC0 = {titre: 'large', photo: 'large', texte: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large'};
 const COULEURS = ['#c2412d', '#2f6fb0', '#a8790a', '#6b3fa0', '#2e8b57', '#c2185b', '#00838f', '#6d4c41'];
 const MAXI_P = 8, MAXI_H = 8;
@@ -100,10 +119,10 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   o.indiceBouton = txt(x.indiceBouton).trim() ? x.indiceBouton : 'Un indice ?';   // V39 (Luc : « Voulez-vous un petit coup de pouce ? ») : le texte de la touche
   const vus = new Set();
   o.blocs = (Array.isArray(x.blocs) ? x.blocs : []).filter(b => b && BLOCS[t].includes(b.id) && !vus.has(b.id) && vus.add(b.id))
-    .map(b => ({id: b.id, cache: !!b.cache, pc: ['large', 'gauche', 'droite'].includes(b.pc) ? b.pc : PC0[b.id]}));
+    .map(b => ({id: b.id, cache: !!b.cache, pc: ['large', 'gauche', 'droite'].includes(b.pc) ? b.pc : PC0[b.id], pour: POUR.includes(b.pour) ? b.pour : pour0(t, b.id)}));   // V46 : à qui va la partie
   BLOCS[t].forEach((id, k) => { if(vus.has(id)) return; vus.add(id);   // un bloc qui manque : après celui qui le précède d'habitude (V39 : les pions et les messages, juste après le plan)
     const av = BLOCS[t].slice(0, k).reverse().find(a => o.blocs.some(b => b.id === a)), i = av ? o.blocs.findIndex(b => b.id === av) + 1 : 0;
-    o.blocs.splice(i, 0, {id, cache: false, pc: PC0[id]}); });
+    o.blocs.splice(i, 0, {id, cache: false, pc: PC0[id], pour: pour0(t, id)}); });
   const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {};
   o.messages = normMessages(x.messages);   // V42
   if(t === 'simple'){
@@ -145,7 +164,9 @@ function images(x){   // les images de la galerie dont l'énigme a besoin (pour 
   return [...s];
 }
 const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.', question: 'Combien de joueurs ?', valider: 'Valider', avant: '', mini: 1, maxi: 6, telephones: true, bouton: "C'est parti",
-  joueur: 'Joueur', prenom: 'Son prénom', quelTel: 'Sur quel téléphone ?', telephone: 'Téléphone'};   // V40 : tout mot visible s'écrit dans l'atelier
+  joueur: 'Joueur', prenom: 'Son prénom', quelTel: 'Sur quel téléphone ?', telephone: 'Téléphone',   // V40 : tout mot visible s'écrit dans l'atelier
+  ages: true, age: 'Son âge', ans: 'ans', plusieurs: 'Chacun joue sur son téléphone ?', unSeul: 'Non, un seul pour tous', chacun: 'Oui, chacun le sien',   // V46 : à plusieurs
+  qr: 'Les autres joueurs : flashez ce code avec votre téléphone.', quiEs: 'Qui es-tu ?', autre: 'Cette partie est chez', suite: 'C’est trouvé ? Continuer'};
 function normParam(x0){
   const x = x0 && typeof x0 === 'object' ? x0 : {}, o = {};
   o.titre = txt(x.titre, PARAM0.titre); o.texte = txt(x.texte, PARAM0.texte); o.bouton = txt(x.bouton, PARAM0.bouton) || PARAM0.bouton;
@@ -153,6 +174,8 @@ function normParam(x0){
   o.telephones = x.telephones === undefined ? PARAM0.telephones : !!x.telephones;
   o.question = txt(x.question, PARAM0.question); o.valider = txt(x.valider, PARAM0.valider) || PARAM0.valider; o.avant = txt(x.avant, PARAM0.avant);   // V38
   o.joueur = txt(x.joueur, PARAM0.joueur); o.prenom = txt(x.prenom, PARAM0.prenom); o.quelTel = txt(x.quelTel, PARAM0.quelTel); o.telephone = txt(x.telephone, PARAM0.telephone) || PARAM0.telephone;   // V40
+  o.ages = x.ages === undefined ? PARAM0.ages : !!x.ages; o.age = txt(x.age, PARAM0.age); o.ans = txt(x.ans, PARAM0.ans); o.plusieurs = txt(x.plusieurs, PARAM0.plusieurs);   // V46
+  ['unSeul', 'chacun', 'quiEs', 'suite'].forEach(k => { o[k] = txt(x[k]).trim() ? x[k] : PARAM0[k]; }); o.qr = txt(x.qr, PARAM0.qr); o.autre = txt(x.autre, PARAM0.autre);
   return o;
 }
 
@@ -430,6 +453,29 @@ const CSS = `
 .enq input.prenom:focus,.enq input.prenom:focus-visible{outline:none;border-bottom:2px solid var(--e-acc);padding-bottom:6.5px}
 .enq .j-tel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px}
 .enq .j-tel .lib{flex:none}
+/* V46 : à plusieurs : l'âge, un seul téléphone ou chacun le sien, le QR code, « Qui es-tu ? » ; dans l'énigme, à qui va chaque partie */
+.enq .j-age{display:flex;align-items:baseline;gap:8px}
+.enq input.age{width:92px;background:transparent;border:0;border-bottom:1.5px solid rgba(236,228,214,.3);border-radius:0;padding:4px 2px 5px;font-size:16px;color:var(--q-couleur,#ece4d6);font-family:var(--q-police,Inter,system-ui,sans-serif)}
+.enq input.age::placeholder{color:rgba(236,228,214,.4)}
+.enq input.age:focus,.enq input.age:focus-visible{outline:none;border-bottom:2px solid var(--e-acc);padding-bottom:4.5px}
+.enq .ensemble{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 16px}
+.enq .ensemble .lib{flex:none;font-size:14px;color:var(--q-couleur,var(--e-soft))}
+.enq-libre :is(.ensemble .lib,.j-age .lib,.qr-rej figcaption,.qui-es h3){text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.enq .qr-rej{margin:18px 0 0;display:flex;align-items:center;gap:14px}
+.enq .qr-rej[hidden]{display:none}
+.enq .qr-rej canvas{width:132px;height:auto;flex:none;border-radius:8px;image-rendering:pixelated}
+.enq .qr-rej figcaption{font-size:14px;line-height:1.4;color:var(--q-couleur,var(--e-soft))}
+.enq .qui-es h3{margin:0 0 10px}
+.enq .qui-es .tels{display:flex;flex-wrap:wrap;gap:10px}
+.enq .qui-es .btn{min-height:48px}
+.enq .enq-qui-l{display:flex;justify-content:flex-end;margin:0 0 6px}
+.enq .enq-qui{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:rgba(11,21,19,.55);color:#ece4d6;font:600 12.5px/1.6 Inter,system-ui,sans-serif}
+.enq .enq-qui::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--q-pour,#e0b860)}
+.enq .q-facile{--q-pour:#5fbf8a}
+.enq .q-reflexion{--q-pour:#7aa2ec}
+.enq .q-sympathique{--q-pour:#f0a24a}
+.enq .enq-ailleurs .ailleurs{margin:0;padding:14px 16px;border:1.5px dashed rgba(236,228,214,.28);border-radius:14px;color:#cfc6b6;font-size:15px;text-align:center}
+.enq .enq-ailleurs .row{justify-content:center;margin-top:10px}
 /* V40 (Luc : « la couleur des fonds, là où il est marqué combien de joueurs, ou joueur 1 […] un encadré d'une autre couleur […] le fond de ces encadrés […] qui puisse être flou
    pour qu'on puisse lire les écritures, mais qu'on puisse deviner le manoir ») : le cadre d'un bloc : sans, plein ou flou ; son fond, son bord (k-…) */
 .k-plein .enq-libre .joueur,.k-flou .enq-libre .joueur{border:1px solid var(--e-line);border-radius:16px;padding:14px 16px}
@@ -621,6 +667,15 @@ function rendre(hote, data0, opts0){
   const H_ETAT = '<p class="etat" aria-live="polite"></p><div class="row" style="margin-top:8px"><button class="btn ghost copie t-bloc" type="button" hidden></button></div>';
   const dans = id => { const bx = boites(); if(!bx) return false; const b = X.blocs.find(x => x.id === id); return !bx[id] || !b || (id === 'pions' && b.cache); };
   const plein = b => b.id === 'photo' ? !!(X.photo && srcDe(O, X.photo)) : b.id === 'texte' ? !!X.texte.trim() : b.id === 'indices' ? X.indices.some(s => s.trim()) : true;
+  let PARTS = null;
+  function parts(){   // V46 : à plusieurs, à qui va chaque partie (O.partie : les joueurs, leur âge, leur téléphone ; moi : le téléphone que voici)
+    const pa = O.partie, J = pa && Array.isArray(pa.joueurs) ? pa.joueurs.filter(j => j && txt(j.prenom).trim()) : [];
+    if(O.edition || J.length < 2) return null;
+    const N = [...new Set(X.blocs.filter(b => !b.cache && b.pour !== 'tous').map(b => b.pour))];
+    const debut = new Set(); let av = '';   // le prénom (ou « chez qui ») une fois, au début de chaque suite de parties pour le même joueur
+    X.blocs.forEach(b => { if(b.cache || !plein(b)) return; if(b.pour !== 'tous' && b.pour !== av) debut.add(b.id); av = b.pour; });
+    return N.length ? {J, R: repartir(J, N), debut, moi: pa.ensemble === 'chacun' && +pa.moi > 0 ? +pa.moi : 0, mots: pa.mots && typeof pa.mots === 'object' ? pa.mots : {}} : null;
+  }
   function bloc(b){
     const id = b.id;
     const h = {
@@ -639,10 +694,19 @@ function rendre(hote, data0, opts0){
         : `<div class="card choix"><h3>${esc(X.reponse.question)}</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="rep" autocomplete="off" autocapitalize="off" aria-label="${esc(X.reponse.question)}"><button class="btn valider t-bloc" type="button">${esc(X.reponse.bouton)}</button></div></div>`,
       indices: () => X.indices.some(s => s.trim()) ? `<div class="hints"></div><div class="row"><button class="btn ghost indice t-bloc" type="button">${esc(X.indiceBouton)}</button></div>` : ''
     }[id]();
+    const A = PARTS, qui = A && b.pour !== 'tous' && A.R[b.pour];
+    if(qui && qui.length){ const noms = qui.map(i => txt(A.J[i].prenom)).join(' et '), tete = A.debut.has(id);
+      if(A.moi && !qui.some(i => (+A.J[i].tel || 1) === A.moi)){   // sur un autre téléphone : on dit chez qui elle est
+        if(!tete && id !== 'reponse') return `<section class="enq-b enq-ailleurs" data-b="${id}"></section>`;
+        return `<section class="enq-b enq-ailleurs" data-b="${id}"><p class="ailleurs"><span aria-hidden="true">📱</span> ${esc(txt(A.mots.autre, PARAM0.autre))} <b>${esc(noms)}</b></p>`
+          + (id === 'reponse' ? `<div class="row"><button class="btn ghost trouve t-bloc" type="button">${esc(txt(A.mots.suite).trim() ? A.mots.suite : PARAM0.suite)}</button></div>` : '') + '</section>'; }
+      return `<section class="enq-b${choisi === id ? ' choisi' : ''}${plein(b) ? '' : ' vide'}" data-b="${id}">${tete ? `<div class="enq-qui-l"><span class="enq-qui q-${b.pour}">${esc(noms)}</span></div>` : ''}${h}</section>`;
+    }
     return `<section class="enq-b${choisi === id ? ' choisi' : ''}${plein(b) ? '' : ' vide'}" data-b="${id}">${h}</section>`;
   }
   function tout(){
     const pc = O.format === 'pc', bx = boites();
+    PARTS = parts();
     if(bx){   // V37 : chaque bloc dans sa boîte ; un bloc vide ne montre rien au joueur (dans l'atelier : sa place, avec son nom)
       racine.hidden = true; racine.innerHTML = '';
       X.blocs.forEach(b => {
@@ -846,6 +910,7 @@ function rendre(hote, data0, opts0){
   geste('pointercancel', e => lacher(e, true));
   geste('click', e => {
     const T = e.target, c = s => T.closest(s);
+    if(c('.trouve')){ if(O.quandFini && !O.edition) O.quandFini(); return; }   // V46 : la réponse est sur un autre téléphone : on passe à la suite ensemble
     if((c('.plan svg') || c('.bacpions')) && !c('.pion')){
       const p = c('.piece'), b = c('.bacpions');
       if(!S.pion){ if(p) toast(hote, "Touche d'abord un pion, ou fais-le glisser"); return; }
@@ -928,18 +993,37 @@ function parametrage(hote, data0, opts0){
   style();
   let X = normParam(data0), O = opts0 || {};
   const p0 = O.partie && Array.isArray(O.partie.joueurs) ? O.partie.joueurs : [];
-  const S = {n: Math.max(X.mini, Math.min(X.maxi, p0.length || X.mini)), joueurs: p0.map(j => ({prenom: txt(j.prenom), tel: Math.max(1, +j.tel || 1)})), valide: p0.length > 0, pret: false};
+  const S = {n: Math.max(X.mini, Math.min(X.maxi, p0.length || X.mini)), joueurs: p0.map(j => ({prenom: txt(j.prenom), tel: Math.max(1, +j.tel || 1), age: +j.age > 0 ? String(+j.age) : ''})), valide: p0.length > 0, pret: false,
+    ensemble: O.partie && O.partie.ensemble === 'chacun' ? 'chacun' : 'un',   // V46 : un seul téléphone pour tous, ou chacun le sien
+    rejoint: !O.edition && !!(O.partie && O.partie.rejoint && !(+O.partie.moi > 0))};   // V46 : ce téléphone vient du QR code d'un autre : « Qui es-tu ? »
   const racine = document.createElement('div'); racine.className = 'enq'; hote.appendChild(racine);
   const boites = () => O.libre && typeof O.libre === 'object' ? O.libre : null;
   const zone = b => { const l = boites(); return l ? l[b] || null : racine.querySelector(`[data-pb="${b}"]`); };
   const prenoms = () => { const z = zone('joueurs'); return z ? [...z.querySelectorAll('.prenom')] : []; };
   const complet = () => S.joueurs.slice(0, S.n).every(j => j.prenom.trim());
-  const voit = b => O.edition || b === 'nombre' || (b === 'joueurs' ? S.valide : S.valide && S.pret);   // dans l'atelier : tout, pour le placer
+  const voit = b => O.edition || (S.rejoint ? b === 'joueurs' : b === 'nombre' || (b === 'joueurs' ? S.valide : S.valide && S.pret));   // dans l'atelier : tout, pour le placer
+  const chacun = () => X.telephones && S.ensemble === 'chacun' && S.n > 1;
+  const liste = ch => S.joueurs.slice(0, S.n).map(j => ({prenom: j.prenom.trim(), tel: ch ? Math.min(j.tel, S.n) : 1, age: +j.age > 0 ? +j.age : null}));
+  const mots = () => ({autre: X.autre, suite: X.suite});
+  function majQR(){   // V46 : le QR code des autres téléphones : le même jeu, avec les prénoms, les âges, les téléphones ; il arrive quand tous les prénoms sont écrits
+    const z = zone('joueurs'), f = z && z.querySelector('.qr-rej'); if(!f) return;
+    f.hidden = !O.edition && !complet(); if(f.hidden) return;
+    const c = f.querySelector('canvas'), L = O.edition && !complet() ? [{prenom: 'Luc', tel: 1, age: 45}, {prenom: 'Emma', tel: 2, age: 9}] : liste(true);
+    try{ window.QR.dessiner(c, typeof O.lien === 'function' ? O.lien(L) : location.href, {px: 4}); }catch(e){ f.hidden = true; }
+  }
   function html(b){
     if(b === 'nombre') return `<div class="card nombre"><h3>${esc(X.question)}</h3><div class="nb"><button type="button" class="moins" aria-label="Un joueur de moins"${S.n <= X.mini ? ' disabled' : ''}>−</button><output aria-live="polite">${S.n}</output><button type="button" class="plus" aria-label="Un joueur de plus"${S.n >= X.maxi ? ' disabled' : ''}>+</button>`
       + (S.valide && !O.edition ? '' : `<button type="button" class="btn valider t-bloc">${esc(X.valider)}</button>`) + '</div></div>';
-    if(b === 'joueurs') return `<div class="joueurs">${S.joueurs.slice(0, S.n).map((j, i) => `<div class="joueur" data-j="${i}"><label class="j-nom"><span class="lib">${esc((X.joueur + ' ' + (i + 1)).trim())} :</span><input type="text" class="prenom" autocomplete="off" placeholder="${esc(X.prenom)}" aria-label="${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(X.prenom || 'son prénom')}" value="${esc(j.prenom)}"></label>`
-      + (X.telephones ? `<div class="j-tel">${X.quelTel.trim() ? `<span class="lib">${esc(X.quelTel)}</span>` : ''}<div class="tels">${Array.from({length: S.n}, (x, k) => `<button type="button" data-tel="${k + 1}" class="t-bloc t-choix${j.tel === k + 1 ? ' on' : ''}" aria-pressed="${j.tel === k + 1}">${esc(X.telephone)} ${k + 1}</button>`).join('')}</div></div>` : '') + '</div>').join('')}</div>`;
+    if(b === 'joueurs' && S.rejoint){   // V46 (Luc : « on leur demande s'ils sont le joueur 1, 2 ou 3 ») : les joueurs des autres téléphones
+      const t1 = (S.joueurs[0] || {}).tel || 1, L = S.joueurs.slice(0, S.n).map((j, i) => [j, i]), M = L.filter(([j]) => j.tel !== t1);
+      return `<div class="qui-es"><h3>${esc(X.quiEs)}</h3><div class="tels">${(M.length ? M : L).map(([j, i]) => `<button type="button" class="btn t-bloc" data-moi="${j.tel}">${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(j.prenom)}</button>`).join('')}</div></div>`;
+    }
+    const tels = X.telephones && (O.edition || chacun());
+    if(b === 'joueurs') return (X.telephones && (O.edition || S.n > 1) ? `<div class="ensemble">${X.plusieurs.trim() ? `<span class="lib">${esc(X.plusieurs)}</span>` : ''}<div class="tels">${[['un', X.unSeul], ['chacun', X.chacun]].map(([k, t]) => `<button type="button" data-ens="${k}" class="t-bloc t-choix${S.ensemble === k ? ' on' : ''}" aria-pressed="${S.ensemble === k}">${esc(t)}</button>`).join('')}</div></div>` : '')
+      + `<div class="joueurs">${S.joueurs.slice(0, S.n).map((j, i) => `<div class="joueur" data-j="${i}"><label class="j-nom"><span class="lib">${esc((X.joueur + ' ' + (i + 1)).trim())} :</span><input type="text" class="prenom" autocomplete="off" placeholder="${esc(X.prenom)}" aria-label="${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(X.prenom || 'son prénom')}" value="${esc(j.prenom)}"></label>`
+      + (X.ages ? `<label class="j-age"><input type="text" class="age" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="${esc(X.age)}" aria-label="${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(X.age || 'son âge')}" value="${esc(j.age)}">${X.ans.trim() ? `<span class="lib">${esc(X.ans)}</span>` : ''}</label>` : '')   // V46 : son âge
+      + (tels ? `<div class="j-tel">${X.quelTel.trim() ? `<span class="lib">${esc(X.quelTel)}</span>` : ''}<div class="tels">${Array.from({length: S.n}, (x, k) => `<button type="button" data-tel="${k + 1}" class="t-bloc t-choix${j.tel === k + 1 ? ' on' : ''}" aria-pressed="${j.tel === k + 1}">${esc(X.telephone)} ${k + 1}</button>`).join('')}</div></div>` : '') + '</div>').join('')}</div>`
+      + (tels ? `<figure class="qr-rej" hidden><canvas role="img" aria-label="QR code"></canvas>${X.qr.trim() ? `<figcaption>${esc(X.qr)}</figcaption>` : ''}</figure>` : '');   // V46 (Luc : « un QR code sous Joueur 1, Joueur 2 »)
     return `<button class="btn full go" type="button">${esc(X.bouton)}</button>`;
   }
   function poser(b, vient){
@@ -948,6 +1032,7 @@ function parametrage(hote, data0, opts0){
     if(boites()){ if(!h && O.edition) h = `<div class="enq-place">${esc(PNOMS[b])}</div>`;
       z.innerHTML = h ? `<div class="enq enq-libre${O.format === 'pc' ? ' pc' : ''}${vient ? ' enq-vient' : ''}" data-pb="${b}">${h}</div>` : ''; }
     else { z.innerHTML = h; z.classList.toggle('enq-vient', !!vient && !!h); }
+    if(b === 'joueurs') majQR();
   }
   function tout(){
     S.n = Math.max(X.mini, Math.min(X.maxi, S.n));
@@ -967,19 +1052,27 @@ function parametrage(hote, data0, opts0){
     else if(c('.plus')){ S.n++; S.pret = false; tout(); }
     else if(c('.valider')){ S.valide = true; tout(); const f = prenoms().find(x => !x.value.trim()); if(f) f.focus(); }
     else if((b = c('[data-tel]'))){ const j = S.joueurs[+c('[data-j]').dataset.j]; j.tel = +b.dataset.tel; poser('joueurs'); }
+    else if((b = c('[data-ens]'))){ S.ensemble = b.dataset.ens === 'chacun' ? 'chacun' : 'un';   // V46 : chacun le sien : au départ, chaque joueur sur son téléphone
+      if(S.ensemble === 'chacun' && S.joueurs.every(j => j.tel === 1)) S.joueurs.forEach((j, i) => { j.tel = i + 1; }); poser('joueurs'); }
+    else if((b = c('[data-moi]'))){   // V46 : un autre téléphone : « Qui es-tu ? »
+      if(O.edition){ toast(hote, 'Dans le jeu, on passe à la page suivante.'); return; }
+      if(O.quandFini) O.quandFini({joueurs: liste(true), ensemble: 'chacun', moi: +b.dataset.moi || 1, mots: mots()});
+    }
     else if(c('.go')){
-      const L = S.joueurs.slice(0, S.n).map(j => ({prenom: j.prenom.trim(), tel: X.telephones ? Math.min(j.tel, S.n) : 1}));
+      const ch = chacun(), L = liste(ch);
       if(L.some(j => !j.prenom)){ toast(hote, 'Écris le prénom de chaque joueur'); const i = L.findIndex(j => !j.prenom), f = prenoms()[i]; if(f) f.focus(); return; }
       if(O.edition){ toast(hote, 'Dans le jeu, on passe à la page suivante.'); return; }
-      if(O.quandFini) O.quandFini({joueurs: L});
+      if(O.quandFini) O.quandFini({joueurs: L, ensemble: ch ? 'chacun' : 'un', moi: L[0].tel, mots: mots()});   // V46 : ce téléphone est celui du joueur 1
     }
   };
   const saisie = e => {
+    if(e.target.classList.contains('age')){ const v = e.target.value.replace(/\D/g, '').slice(0, 3); if(v !== e.target.value) e.target.value = v; S.joueurs[+e.target.closest('[data-j]').dataset.j].age = v; majQR(); return; }   // V46
     if(!e.target.classList.contains('prenom')) return;
     S.joueurs[+e.target.closest('[data-j]').dataset.j].prenom = e.target.value;
     if(S.pret && !complet()){ S.pret = false; poser('bouton'); }   // un prénom effacé : la touche repart
+    majQR();
   };
-  const sortie = e => { if(e.target.classList && e.target.classList.contains('prenom')) setTimeout(devientPret, 0); };   // sorti d'une case : tout est écrit ? la touche arrive
+  const sortie = e => { if(e.target.classList && (e.target.classList.contains('prenom') || e.target.classList.contains('age'))) setTimeout(devientPret, 0); };   // V46 : son âge aussi   // sorti d'une case : tout est écrit ? la touche arrive
   const touche = e => {
     if(!e.target.classList.contains('prenom') || e.key !== 'Enter') return;
     e.preventDefault(); const L = prenoms(), i = L.indexOf(e.target), v = L.find((f, k) => k > i && !f.value.trim()) || L.find(f => !f.value.trim());
@@ -1095,6 +1188,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 43, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 46, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand};
 })();

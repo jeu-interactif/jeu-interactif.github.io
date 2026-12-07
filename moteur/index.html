@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V43). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V46). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -95,14 +95,16 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V43</p>
-<script src="/decors/manoir.js?v=43"></script>
-<script src="/moteur/enigmes.js?v=43"></script>
+<p class="ver" id="ver">V46</p>
+<script src="/decors/manoir.js?v=46"></script>
+<script src="/atelier/qr.js?v=46"></script>
+<script src="/moteur/enigmes.js?v=46"></script>
 <script>
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
 const ATELIER = new URLSearchParams(location.search).has('atelier');
+const JOUER = ATELIER ? '' : (new URLSearchParams(location.search).get('jouer') || '');   // V45 : un jeu de l'atelier, joué comme un joueur (la page « Les jeux », jeux/)
 const REF = {tel: 390, pc: 1280};   // les tailles de texte sont données pour un écran de cette largeur
 const scene = $('scene');
 let JEU = null, page = '', formatForce = null, edition = false, choisi = null, ecrit = null;
@@ -335,10 +337,16 @@ function rendre(){
   if(!ATELIER && JEU.nom) document.title = JEU.nom;
 }
 /* ---------- V32 : une page énigme (ou de paramétrage) : la page entière, faite par moteur/enigmes.js ---------- */
-const CLE_PARTIE = 'partie:' + location.pathname;
+const CLE_PARTIE = 'partie:' + (JOUER ? '/jeux/' + JOUER : location.pathname);   // V45 : chaque jeu joué depuis « Les jeux » garde sa partie
 let partieIci = null;   // dans l'atelier : la partie reste dans la page
 function lirePartie(){ if(ATELIER) return partieIci; try{ return JSON.parse(localStorage.getItem(CLE_PARTIE)) || null; }catch(e){ return null; } }
 function garderPartie(x){ if(ATELIER){ partieIci = x; return; } try{ localStorage.setItem(CLE_PARTIE, JSON.stringify(x)); }catch(e){} }
+function lienRejoindre(L){   // V46 (Luc : « les autres le flashent avec leur téléphone, arrivent sur le même jeu, leur prénom déjà mis ») : le lien du QR code
+  const e = (L || []).map(j => [j.prenom, j.age || '', j.tel || 1].map(v => encodeURIComponent(String(v))).join(',')).join(';');
+  if(JOUER) return location.origin + '/jeux/#' + encodeURIComponent(JOUER) + '&e=' + e;
+  if(ATELIER) return location.origin + '/jeux/';
+  return location.origin + location.pathname + '#e=' + e;
+}
 function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses blocs libres, c'est la page, qui défile si elle est plus haute que l'écran
   if(enq && (enq.id !== p.id || enq.type !== p.type || enq.libre !== libre)) sansEnigme();
   if(!enq){ const n = document.createElement('div'); n.className = 'enq-hote' + (libre ? ' libre' : ''); scene.appendChild(n); enq = {id: p.id, type: p.type, n, inst: null, libre};
@@ -347,7 +355,7 @@ function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses bloc
 }
 function poserEnigme(p, libre){
   const ps = jouables(), i = ps.indexOf(p);
-  const opts = {images: JEU.images || {}, format: format(), edition, suite: i >= 0 && !!ps[i + 1], partie: lirePartie(), polices: POLICES,   // V42 : la police d'un message
+  const opts = {images: JEU.images || {}, format: format(), edition, suite: i >= 0 && !!ps[i + 1], partie: lirePartie(), polices: POLICES, lien: lienRejoindre,   // V42 : la police d'un message
     quandBloc: id => rappel('quandBloc', id), quandSolution: s => rappel('quandSolution', s),
     quandFini: x => { if(x) garderPartie(x); if(!edition) agir({type: 'suivant'}); }};
   if(libre){ opts.libre = {}; noeuds.forEach(o => { if(o.type === 'bloc' && o.bloc && o.n.firstChild) opts.libre[o.bloc] = o.n.firstChild; }); }   // V37 : la boîte de chaque bloc montré
@@ -480,7 +488,7 @@ else addEventListener('resize', () => { unite(); if(JEU) rendre(); });
 /* ---------- les touches ---------- */
 function pleinEcran(){   // cache les barres (pas sur iPhone)
   const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
-  if(ATELIER || !f || document.fullscreenElement || document.webkitFullscreenElement) return;
+  if(ATELIER || window.top !== window || !f || document.fullscreenElement || document.webkitFullscreenElement) return;   // V46 : dans « Les jeux », c'est la page des jeux qui est en plein écran (sinon le jeu cache « ‹ Les jeux »)
   try{ const r = f.call(d, {navigationUI: 'hide'}); if(r && r.catch) r.catch(() => {}); }catch(e){}
 }
 function aller(id){ const p = pageCourante(); avecTransition(!edition && p && p.transition, () => montrer(id)); if(typeof window.Jeu.quandPage === 'function') window.Jeu.quandPage(pageCourante() && pageCourante().id); }
@@ -619,7 +627,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 43, appliquer, montrer, vignette, jouer, essayerTransition,
+  version: 46, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre,   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
@@ -635,7 +643,23 @@ window.Jeu = {
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
   quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null
 };
-if(!ATELIER) fetch('projet.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(appliquer).catch(() => {});
+function motJeu(t){ let d = $('motJeu'); if(!d){ d = document.createElement('p'); d.id = 'motJeu'; d.style.cssText = 'position:fixed;inset:auto 0 45% 0;margin:0;text-align:center;color:#9fb0aa;font:16px Inter,system-ui,sans-serif;z-index:5'; document.body.appendChild(d); } d.textContent = t; d.hidden = !t; }
+const REJOINT = (() => {   // V46 : ce téléphone vient du QR code d'un autre (#e=prénom,âge,téléphone;…) : la partie commence par « Qui es-tu ? »
+  if(ATELIER) return null; const m = /(?:^#|&)e=([^&]*)/.exec(location.hash); if(!m) return null;
+  let J = []; try{ J = m[1].split(';').map(s => s.split(',').map(decodeURIComponent)).filter(a => (a[0] || '').trim()).map(([prenom, age, tel]) => ({prenom: prenom.trim(), age: +age > 0 ? +age : null, tel: Math.max(1, +tel || 1)})); }catch(e){ J = []; }
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  return J.length ? J : null; })();
+if(REJOINT) garderPartie({joueurs: REJOINT, ensemble: 'chacun', moi: 0, rejoint: true});
+function demarrer(j){ appliquer(j); if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
+if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
+  motJeu('Le jeu arrive…');
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=46';
+  s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
+    if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
+    motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
+  s.onerror = () => motJeu('Le jeu ne se charge pas : le réseau est-il là ?');
+  document.head.appendChild(s);
+} else if(!ATELIER) fetch('projet.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(demarrer).catch(() => {});
 if(!ATELIER && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 })();
 </script>

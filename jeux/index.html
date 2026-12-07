@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1513">
+<meta name="robots" content="noindex">
+<title>Les jeux</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Les jeux">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Les jeux (V45, demandé par Luc le 07/12/2026 : « une page d'accueil dans laquelle on peut cliquer sur jeu 1, jeu 2, jeu 3, jeu 4, enfin tous les jeux qu'on aura
+     mis en place. Et à partir de là, j'y accède comme si j'étais le joueur » ; « on installe l'application. Pour ne plus avoir les éléments de Google Chrome en partie haute ») :
+     tous les jeux de l'atelier, chacun joué en plein écran comme un joueur (le moteur, ?jouer=<id>), même s'il n'est pas encore en ligne ; s'installe comme une application
+     (son manifeste : scope /jeux/ ; jamais de manifeste à la racine du site). Rien n'est jamais écrit : la page ne fait que lire le travail de l'atelier. -->
+<style>
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}
+html,body{margin:0;min-height:100%;background:#0b1513;color:#e7ece9;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 50% 0%,#173530 0%,#0b1513 62%)}
+main{max-width:1100px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(64px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+header{text-align:center;margin:8px 0 26px}
+h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clamp(38px,9vw,64px);letter-spacing:.01em;color:#f3e6c8}
+.sous{margin:6px 0 0;color:#9fb0aa;font-size:16px;line-height:1.45}
+.liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,320px));justify-content:center;gap:18px}
+.carte{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid #24403a;border-radius:18px;background:#10201d;color:inherit;font:inherit;cursor:pointer;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
+.carte:hover,.carte:focus-visible{transform:translateY(-3px);border-color:#7cc4b0;box-shadow:0 12px 30px rgba(0,0,0,.35);outline:none}
+.vign{position:relative;aspect-ratio:16/9;background:#173530 center/cover no-repeat;display:grid;place-items:center}
+.vign .lettre{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:64px;color:#7cc4b0;opacity:.9}
+.vign::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(11,21,19,.85))}
+.num{position:absolute;left:12px;top:10px;z-index:1;padding:3px 10px;border-radius:999px;background:rgba(11,21,19,.72);color:#e0b860;font-size:12.5px;font-weight:600;letter-spacing:.04em}
+.corps{display:flex;flex-direction:column;gap:6px;padding:12px 16px 16px;flex:1}
+.nom{font-variant-numeric:lining-nums;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:25px;line-height:1.1;color:#f3e6c8}
+.mot{color:#9fb0aa;font-size:14.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.jouer{margin-top:auto;align-self:flex-start;padding:8px 18px;border-radius:999px;background:#e0b860;color:#10201d;font-weight:600;font-size:15px}
+.attente{grid-column:1/-1;text-align:center;color:#9fb0aa;font-size:16px}
+.installer{margin:34px auto 0;text-align:center}
+.installer button{min-height:46px;padding:0 22px;border-radius:999px;border:1px solid #7cc4b0;background:transparent;color:#cfe9e1;font:inherit;font-size:15.5px;cursor:pointer}
+.installer button:hover{background:rgba(124,196,176,.12)}
+.installer p{margin:10px 0 0;color:#9fb0aa;font-size:14px}
+#joueur{position:fixed;inset:0;z-index:10;background:#000}
+#joueur iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1513}
+#quitter{position:absolute;z-index:2;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(11,21,19,.55);color:#e7ece9;font:inherit;font-size:13.5px;cursor:pointer;opacity:.45;transition:opacity .2s}
+#quitter:hover,#quitter:focus-visible{opacity:1}
+.ver{position:fixed;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:11px;letter-spacing:.04em;color:#9fb0aa;opacity:.5;pointer-events:none}
+body.en-jeu .ver{display:none}
+@media (prefers-reduced-motion: reduce){.carte{transition:none}}
+</style>
+</head>
+<body>
+<main id="accueil">
+  <header><h1>Les jeux</h1><p class="sous">Choisis un jeu : tu y entres comme un joueur.</p></header>
+  <div class="liste" id="liste" aria-live="polite"><p class="attente">Les jeux arrivent…</p></div>
+  <div class="installer" id="zoneInstaller" hidden>
+    <button type="button" id="installer">⤓ Installer l’application</button>
+    <p id="aideIos" hidden>Sur iPhone ou iPad : touche « Partager », puis « Sur l’écran d’accueil ».</p>
+  </div>
+</main>
+<div id="joueur" hidden><iframe id="cadre" title="Le jeu" allow="autoplay; fullscreen; microphone"></iframe><button type="button" id="quitter" aria-label="Revenir aux jeux">‹ Les jeux</button></div>
+<p class="ver">V46</p>
+<script src="/moteur/projet.js?v=46"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let P = null, enJeu = '', pleinEcran = false;
+const appli = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+const initiale = n => (String(n || '?').replace(/^jeu\s*\d+\s*:\s*/i, '').replace(/^(l'|l’|le |la |les )/i, '').trim().charAt(0) || '?').toUpperCase();
+function vignette(j){   // la 1re photo (ou l'image d'attente d'une vidéo) de son accueil
+  const p = (j.pages || [])[0]; if(!p) return '';
+  const ids = Projet.imagesDuFond(p).concat(p.elements || []).filter(e => e.type === 'image' && !e.cote).map(e => e.image);
+  for(const id of ids){ const im = Projet.trouver(P.images, id); if(!im) continue;
+    if(im.type === 'photo' && im.fichier && !/^(data|blob):/.test(im.fichier)) return '/atelier/' + im.fichier;
+    if(im.type === 'video' && im.affiche && !/^(data|blob):/.test(im.affiche)) return '/atelier/' + im.affiche; }
+  return '';
+}
+function phrase(j){   // la phrase de son accueil (le texte sous le titre)
+  const p = (j.pages || [])[0]; if(!p) return '';
+  const t = (p.elements || []).find(e => e.type === 'texte' && !e.cote && e.style !== 'titre' && String(e.texte || '').trim());
+  return t ? String(t.texte).replace(/\s+/g, ' ').trim() : '';
+}
+function dessiner(){
+  const L = (P && P.jeux || []).filter(j => j && (j.pages || []).length);
+  if(!L.length){ $('liste').innerHTML = '<p class="attente">' + (P ? 'Pas encore de jeu.' : 'Les jeux ne se chargent pas : le réseau est-il là ?') + '</p>'; return; }
+  $('liste').innerHTML = L.map((j, i) => { const v = vignette(j), m = /^jeu\s*(\d+)/i.exec(j.nom || ''), num = m ? 'Jeu ' + m[1] : 'Jeu ' + (i + 1);
+    const nom = String(j.nom || num).replace(/^jeu\s*\d+\s*:\s*/i, '') || num;
+    return `<button type="button" class="carte" data-j="${esc(j.id)}"><span class="vign"${v ? ` style="background-image:url('${esc(v)}')"` : ''}>${v ? '' : `<span class="lettre">${esc(initiale(j.nom))}</span>`}${nom === num ? '' : `<span class="num">${esc(num)}</span>`}</span>`
+      + `<span class="corps"><span class="nom">${esc(nom)}</span>${phrase(j) ? `<span class="mot">${esc(phrase(j))}</span>` : ''}<span class="jouer">▶ Jouer</span></span></button>`; }).join('');
+}
+function ouvrir(id, sansHistoire, e){   // V46 : e : les joueurs venus du QR code d'un autre téléphone
+  if(!P || !Projet.trouver(P.jeux, id)) return;
+  enJeu = id; document.body.classList.add('en-jeu');
+  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + '&v=46' + (e ? '#e=' + e : '');
+  $('joueur').hidden = false; $('accueil').hidden = true;
+  if(!sansHistoire) history.pushState({jeu: id}, '', '#' + encodeURIComponent(id));
+  if(!appli() && document.documentElement.requestFullscreen && !document.fullscreenElement){   // dans le navigateur : en plein écran, sans les barres de Chrome
+    document.documentElement.requestFullscreen({navigationUI: 'hide'}).then(() => { pleinEcran = true; }).catch(() => {}); }
+  setTimeout(() => { try{ $('cadre').focus(); }catch(e){} }, 50);
+}
+function fermer(){
+  if(!enJeu) return;
+  enJeu = ''; document.body.classList.remove('en-jeu');
+  $('cadre').src = 'about:blank'; $('joueur').hidden = true; $('accueil').hidden = false;
+  if(pleinEcran && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  pleinEcran = false;
+}
+$('liste').addEventListener('click', e => { const c = e.target.closest('[data-j]'); if(c) ouvrir(c.dataset.j); });
+$('quitter').onclick = () => { if(history.state && history.state.jeu) history.back(); else { fermer(); history.replaceState(null, '', location.pathname + location.search); } };
+const lien = () => { const [h, ...r] = location.hash.slice(1).split('&'), e = (r.find(x => x.indexOf('e=') === 0) || '').slice(2); let id = ''; try{ id = decodeURIComponent(h || ''); }catch(x){} return {id, e}; };   // V46 : #<jeu>&e=<les joueurs>
+addEventListener('popstate', () => { const id = lien().id; if(id && P && Projet.trouver(P.jeux, id)) ouvrir(id, true); else fermer(); });
+addEventListener('keydown', e => { if(e.key === 'Escape' && enJeu && !document.fullscreenElement) $('quitter').click(); });
+// installer l'application (plus les barres de Chrome en haut)
+let invite = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; $('zoneInstaller').hidden = false; $('installer').hidden = false; });
+$('installer').onclick = async () => { if(!invite) return; invite.prompt(); try{ await invite.userChoice; }catch(e){} invite = null; $('zoneInstaller').hidden = true; };
+addEventListener('appinstalled', () => { $('zoneInstaller').hidden = true; });
+if(!appli() && /iphone|ipad|ipod/i.test(navigator.userAgent)){ $('zoneInstaller').hidden = false; $('installer').hidden = true; $('aideIos').hidden = false; }
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
+Projet.charger().then(o => { P = o; dessiner(); const {id, e} = lien(); if(id && P && Projet.trouver(P.jeux, id)){ if(e) try{ history.replaceState({jeu: id}, '', '#' + encodeURIComponent(id)); }catch(x){} ouvrir(id, true, e); } });
+window.LesJeux = {version: 46, ouvrir, fermer, jeux: () => (P && P.jeux || []).map(j => j.id)};
+})();
+</script>
+</body>
+</html>
