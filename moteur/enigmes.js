@@ -454,6 +454,7 @@ const CSS = `
 .enq .g-pion{position:absolute;left:0;top:0;z-index:calc(3 + var(--y));width:calc(100% / var(--g-cols));height:calc(100% / var(--g-rangs));display:grid;place-items:center;transform:translate(calc(var(--x) * 100%),calc(var(--y) * 100%));transition:transform .3s ease;pointer-events:none}
 .enq .g-pion::before{content:"";position:absolute;left:22%;right:22%;bottom:7%;height:15%;border-radius:50%;background:rgba(20,10,0,.4)}
 .enq .g-fig{position:absolute;left:50%;bottom:9%;height:150%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.enq .g-dalles .g-fig{height:100%;bottom:5%}   /* V49 : sur les dalles, la figurine reste sur sa dalle : elle ne cache plus le nombre de celle du dessus */
 .enq .g-jeton{position:relative;width:66%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 18px Inter,system-ui,sans-serif;font-size:calc(24cqw / var(--g-cols));color:#fff;border:2px solid #fff8ec;box-shadow:0 2px 5px rgba(0,0,0,.45)}
 .enq .g-moi .g-jeton{background:#2f8f6f}
 .enq .g-garde .g-jeton{background:#b5452f}
@@ -1598,6 +1599,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 48, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 49, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand};
 })();
