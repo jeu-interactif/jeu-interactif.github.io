@@ -30,11 +30,11 @@ window.STOCK_ENIGMES = {
 
   'q-cle': {
     principe: 'La clé d’une porte est en morceaux (sa photo est découpée et mélangée) : on la reconstitue pour ouvrir la porte.',
-    comment: 'Le joueur échange les morceaux deux par deux jusqu’à refaire la photo de la clé ; quand elle est entière, la porte s’ouvre.',
+    comment: 'Le joueur glisse les morceaux un à un à leur place jusqu’à refaire la photo de la clé ; quand elle est entière, la porte s’ouvre.',
     plusieurs: 'Le plus jeune déplace les morceaux (Facile) ; le plus âgé lit l’histoire (Réflexion) ; l’adolescent garde les indices (Sympathique).',
     enigme: {modele: 'ordre', titre: 'La clé du cabinet', etiquettes: ['Puzzle', 'Observation'], photo: '',
       texte: 'Le cabinet de Victor est fermé à clé. La vieille clé en laiton s’est brisée dans la serrure, et quelqu’un a ramassé les morceaux… dans le désordre. Remets chaque morceau à sa place : quand la clé sera entière, la porte du cabinet s’ouvrira.',
-      ordre: {sorte: 'puzzle', grille: 3, titre: '', aide: 'Touche deux morceaux pour les échanger.', photo: '',
+      ordre: {sorte: 'puzzle', grille: 3, titre: '', aide: 'Tiens un morceau appuyé, puis glisse-le à sa place.', photo: '',
         photoIdee: 'Une grande clé ancienne en laiton, très ouvragée, posée en diagonale au milieu d’un velours bleu nuit, à côté d’une serrure de porte en fer forgé. Lumière chaude et douce, beaucoup de détails partout (pour qu’on reconnaisse chaque morceau du puzzle).'},
       reponse: {gagneTitre: 'La clé est entière !', gagneTexte: 'Un tour de clé, un déclic… La porte du cabinet de Victor s’ouvre en grinçant.', faux: ''},
       indices: ['Commence par un coin, puis complète la rangée du haut.', 'Regarde les bords : une ligne droite qui s’arrête net, c’est le bord de la photo.', 'Quand un morceau est à sa place, laisse-le, et occupe-toi des autres.'],
@@ -89,11 +89,11 @@ window.STOCK_ENIGMES = {
 
   'q-puzzle': {
     principe: 'Une photo découpée en morceaux mélangés : on la reconstitue. En 3 × 3 pour les petits, en 4 × 4 pour les grands.',
-    comment: 'Le joueur échange les morceaux deux par deux ; quand la photo est entière, elle se recolle et l’énigme est résolue.',
+    comment: 'Le joueur glisse les morceaux un à un à leur place ; quand la photo est entière, elle se recolle et l’énigme est résolue.',
     plusieurs: 'Le plus jeune déplace les morceaux (Facile) ; le plus âgé lit l’histoire (Réflexion) ; l’adolescent garde les indices (Sympathique).',
     enigme: {modele: 'ordre', titre: 'La photo déchirée', etiquettes: ['Puzzle'], photo: '',
       texte: 'Dans le salon, la photo de tous les invités a été déchirée en neuf morceaux, puis glissée sous le tapis. Recolle-la pour retrouver qui était là ce soir.',
-      ordre: {sorte: 'puzzle', grille: 3, titre: '', aide: 'Touche deux morceaux pour les échanger.', photo: 'i-trombinoscope',
+      ordre: {sorte: 'puzzle', grille: 3, titre: '', aide: 'Tiens un morceau appuyé, puis glisse-le à sa place.', photo: 'i-trombinoscope',
         photoIdee: 'Une photo de groupe des dix invités dans le grand salon du manoir, au coin du feu, chacun bien visible, avec des couleurs variées partout (pour qu’on reconnaisse chaque morceau).'},
       reponse: {gagneTitre: 'La photo est entière !', gagneTexte: 'Les voilà, tous réunis : les dix invités de Victor, le soir de la fête.', faux: ''},
       indices: ['Commence par les visages : chacun est sur un seul morceau, ou sur deux.', 'Le haut de la photo et le bas ne se ressemblent pas : trie-les d’abord.', 'Range la rangée du haut, puis celle du milieu ; la dernière se fait toute seule.'],
@@ -152,11 +152,11 @@ window.STOCK_ENIGMES = {
   },
 
   'q-ordre': {
-    comment: 'Le joueur échange les images deux par deux pour raconter l’histoire dans l’ordre, puis vérifie : le jeu lui dit combien sont à la bonne place.',
+    comment: 'Le joueur glisse les images à leur place pour raconter l’histoire dans l’ordre, puis vérifie : le jeu lui dit combien sont à la bonne place.',
     plusieurs: 'Le plus jeune déplace les images (Facile) ; le plus âgé lit l’histoire et cherche les détails (Réflexion) ; l’adolescent garde les indices (Sympathique).',
     enigme: {modele: 'ordre', titre: 'Le chat et le vase bleu', etiquettes: ['Histoire en images', 'Observation'], photo: 'i-piece-bibliotheque',
       texte: 'Malik, le photographe, a pris la bibliothèque en photo toute la soirée. Ses cinq photos sont tombées par terre, mélangées. Remets-les dans l’ordre pour comprendre ce qui est arrivé au vase bleu. Regarde bien la pendule, au mur…',
-      ordre: {sorte: 'images', titre: 'Les photos de Malik', aide: 'Touche deux photos pour les échanger, puis vérifie.', verifier: 'Vérifier l’ordre', liste: [
+      ordre: {sorte: 'images', titre: 'Les photos de Malik', aide: 'Tiens une photo appuyée, glisse-la à sa place, puis vérifie.', verifier: 'Vérifier l’ordre', liste: [
         {id: 'o-dort', texte: 'Le chat dort sur le fauteuil.', photoIdee: 'La bibliothèque d’un vieux manoir, le soir : un chat tigré roux endormi en boule sur un fauteuil de cuir ; sur l’étagère du fond, un grand vase bleu ; au mur, une pendule qui marque 20 h 10.'},
         {id: 'o-souris', texte: 'Une souris file sous l’étagère.', photoIdee: 'La même bibliothèque, le même cadrage : une petite souris grise file sous l’étagère du vase bleu ; le chat ouvre un œil ; la pendule marque 20 h 25.'},
         {id: 'o-bond', texte: 'Le chat bondit sur l’étagère.', photoIdee: 'La même bibliothèque, le même cadrage : le chat roux en plein bond, pattes tendues vers l’étagère du vase bleu ; la pendule marque 20 h 30.'},
@@ -172,7 +172,7 @@ window.STOCK_ENIGMES = {
     plusieurs: 'Le plus jeune déplace les témoignages (Facile) ; le plus âgé lit l’histoire et cherche ce qui vient avant ou après (Réflexion) ; l’adolescent garde les indices (Sympathique).',
     enigme: {modele: 'ordre', titre: 'Dans le noir', etiquettes: ['Témoignages', 'Chronologie'], photo: 'i-piece-couloir',
       texte: 'Pendant la coupure de courant, la montre en or de Victor a disparu de sa vitrine. Cinq invités racontent ce qu’ils ont vécu, mais leurs souvenirs sont mélangés. Remets les témoignages dans l’ordre où les choses se sont passées : tu comprendras comment le voleur s’y est pris.',
-      ordre: {sorte: 'textes', titre: 'Les témoignages', aide: 'Touche deux témoignages pour les échanger ; 🎙 pour l’entendre.', verifier: 'Vérifier l’ordre', liste: [
+      ordre: {sorte: 'textes', titre: 'Les témoignages', aide: 'Tiens un témoignage appuyé, glisse-le à sa place ; 🎙 pour l’entendre.', verifier: 'Vérifier l’ordre', liste: [
         {id: 'o-oscar', qui: 'Oscar', voix: 'jeune-homme', texte: 'Vers 20 h 50, j’ai vu Inès fermer la vitrine des montres à clé, puis glisser la clé dans la poche de sa veste.'},
         {id: 'o-ines', qui: 'Inès', voix: 'femme', texte: 'Ensuite, j’ai posé ma veste sur une chaise du couloir, juste le temps d’aller chercher le thé.'},
         {id: 'o-jeanne', qui: 'Jeanne', voix: 'femme-agee', texte: 'La grande pendule a sonné neuf coups… et aussitôt, toutes les lumières se sont éteintes.'},

@@ -110,7 +110,7 @@ const PLAN = {
 };
 const CARTES = {titre: 'Les suspects', aide: 'Touche une carte pour l’écarter ; touche-la encore pour la reprendre.',
   liste: [1, 2, 3, 4].map(i => ({id: 'c' + i, nom: 'Carte ' + i, texte: '', photo: '', photoIdee: ''}))};
-const ORDRE = {sorte: 'images', grille: 3, titre: '', aide: 'Touche deux cases pour les échanger.', verifier: 'Vérifier l’ordre', bien: '{n} sur {t} à la bonne place.', photo: '', photoIdee: '',
+const ORDRE = {sorte: 'images', grille: 3, titre: '', aide: 'Tiens une case appuyée, puis glisse-la à sa place.', verifier: 'Vérifier l’ordre', bien: '{n} sur {t} à la bonne place.', photo: '', photoIdee: '',
   liste: [1, 2, 3, 4].map(i => ({id: 'o' + i, texte: 'Image ' + i, qui: '', voix: '', photo: '', photoIdee: ''}))};
 // V48 : les deux plateaux de départ, vérifiés (on peut gagner : la ronde en 15 pas, dont 4 attentes ; les dalles en 9 pas)
 const GRILLE_RONDE = {sorte: 'ronde', cols: 7, rangs: 6, murs: [3, 7, 9, 12, 22, 23, 25, 26, 38], depart: 35, arrivee: 6, chemin: [31, 30, 29, 28, 21, 14, 15, 16, 17, 18, 19, 20, 27, 34, 33, 32], vue: 3};
@@ -435,6 +435,13 @@ const CSS = `
 .enq .o-qui{font-size:13px;color:var(--e-warm);font-weight:600}
 .enq .o-puzzle .tuile{padding:0;border:0;border-radius:3px;aspect-ratio:16/9;background-color:#0b1513;background-repeat:no-repeat}
 .enq .o-puzzle .tuile.sel{transform:scale(.94)}
+/* V57 : ranger en glissant (Luc : « maintenir le doigt appuyé […] la main qui agrippe […] on les voit tous se déplacer au fur et à mesure ») */
+.enq .ordre-g .tuile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.enq .ordre-g:not(.fixe) .tuile{cursor:grab}
+.enq .ordre-g.range{position:relative;z-index:3}
+.enq .ordre-g .tenue{position:relative;z-index:6;cursor:grabbing}
+.enq .ordre-g .tuile.tenue,.enq .ordre-g .tenue .tuile{box-shadow:0 0 0 3px var(--e-warm),0 16px 36px rgba(0,0,0,.55)}
+html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .enq .o-num{margin:auto;font:700 22px Inter,system-ui,sans-serif;color:var(--e-soft)}
 .enq .code-cases{display:flex;gap:8px;justify-content:center;margin:8px 0 14px}
 .enq .code-cases span{width:44px;height:56px;border-radius:12px;border:1px solid var(--e-line);background:#0b1513;display:grid;place-items:center;font:700 26px Inter,system-ui,sans-serif;color:var(--e-warm)}
@@ -947,7 +954,7 @@ function rendre(hote, data0, opts0){
   function hOrdre(){
     const R = X.ordre, pz = R.sorte === 'puzzle';
     return (R.titre.trim() ? `<h2>${esc(R.titre)}</h2>` : '') + (O.edition ? '<p class="note o-aide">Dans l’atelier : le bon ordre. Le joueur reçoit les cases mélangées.</p>' : R.aide.trim() ? `<p class="note o-aide">${esc(R.aide)}</p>` : '')
-      + `<div class="ordre-g o-${R.sorte}"${pz ? ` style="--o-cols:${R.grille}"` : ''}>${ordreVu().map(tuile).join('')}</div>`
+      + `<div class="ordre-g o-${R.sorte}${O.edition ? ' fixe' : ''}"${pz ? ` style="--o-cols:${R.grille}"` : ''}>${ordreVu().map(tuile).join('')}</div>`
       + (pz ? '' : `<div class="row"><button type="button" class="btn verifier-o t-bloc">${esc(R.verifier)}</button></div><p class="note o-etat" aria-live="polite"></p>`);
   }
   function majOrdre(){ const g = $r('.ordre-g'); if(g) g.innerHTML = ordreVu().map(tuile).join(''); const e = $r('.o-etat'); if(e) e.textContent = ''; }
@@ -1357,6 +1364,82 @@ function rendre(hote, data0, opts0){
   }
   geste('pointerup', e => lacher(e, false));
   geste('pointercancel', e => lacher(e, true));
+  /* -- V57 (Luc, 08/12 : « Je n'aime pas cliquer sur 1 puis cliquer sur 2 pour que ça inverse. Je préfère prendre le 1, maintenir le doigt appuyé […] Ça fait apparaître la main
+     qui agrippe […] je le fais glisser vers le chapitre 2. Et on voit le chapitre 2 se déplacer pour prendre la place du 1 […] si je le descends, on les voit tous se déplacer au
+     fur et à mesure pour laisser place […] la même chose quand on est sur le téléphone ») : les cases à remettre dans l'ordre (images, témoignages, puzzle) se tiennent et se glissent ;
+     les autres se poussent pour lui faire la place ; lâchée, elle la prend. À la souris : la tenir un instant ou la tirer ; au doigt : la tenir 0,3 s (le téléphone vibre), sinon la page défile. -- */
+  let rg = null;
+  const caseO = t => t.closest('.o-case') || t;   // un témoignage glisse avec son micro
+  function defileur(n){ for(let p = n.parentElement; p && p !== document.body; p = p.parentElement){ const st = getComputedStyle(p); if(/(auto|scroll)/.test(st.overflowY) && p.scrollHeight > p.clientHeight + 1) return p; }
+    return document.scrollingElement || document.documentElement; }
+  function finiPuzzle(){ const a = S.ordre; if(X.ordre.sorte === 'puzzle' && a.every((v, i) => v === i)){ S.fin = true; const g = $r('.ordre-g'); if(g) g.classList.add('fini'); setTimeout(() => gagne(X.reponse.gagneTitre, X.reponse.gagneTexte), 700); } }
+  function rgSoulever(){
+    const r = rg, g = $r('.ordre-g'); if(!g){ rg = null; return; }
+    const T = [...g.querySelectorAll('.tuile[data-p]')].sort((a, b) => a.dataset.p - b.dataset.p);
+    r.L = T.map(caseO); r.R = r.L.map(n => n.getBoundingClientRect()); r.g = g; r.n = r.L[r.de]; r.vers = r.de; if(!r.n){ rg = null; return; }
+    r.col = r.R.every(q => Math.abs(q.left - r.R[0].left) < 2);   // une seule colonne (les témoignages) : chacune garde sa hauteur
+    r.ecart = r.col && r.R.length > 1 ? r.R[1].top - r.R[0].bottom : 0;
+    r.sc = defileur(g); r.st0 = r.sc.scrollTop; r.tenu = true;
+    g.classList.add('range'); r.n.classList.add('tenue'); document.documentElement.classList.add('enq-agrippe'); vib(20);
+    r.L.forEach(n => { n.style.transition = n === r.n || MOINS ? 'none' : 'transform .2s ease'; });
+  }
+  const rgOrdre = r => { const a = r.L.map((n, k) => k).filter(k => k !== r.de); a.splice(r.vers, 0, r.de); return a; };
+  function rgPlaces(r){   // le décalage de chacune, de sa place de départ à sa place dans l'ordre essayé
+    const a = rgOrdre(r), D = [];
+    if(r.col){ let y = r.R[0].top; a.forEach(o => { D[o] = [0, y - r.R[o].top]; y += r.R[o].height + r.ecart; }); }
+    else a.forEach((o, k) => { D[o] = [r.R[k].left - r.R[o].left, r.R[k].top - r.R[o].top]; });
+    return D;
+  }
+  function rgBouger(x, y){
+    const r = rg; if(!r || !r.tenu) return; r.x = x; r.y = y;
+    const dx = x - r.x0, dy = y - r.y0 + (r.sc.scrollTop - r.st0);
+    r.n.style.transform = `translate(${dx}px, ${dy}px)${r.col ? '' : ' scale(1.03)'}`;   // un témoignage (toute la largeur) ne grossit pas : son 🎙 reste visible
+    const c = r.R[r.de], cx = c.left + c.width/2 + dx, cy = c.top + c.height/2 + dy;
+    let vers = r.de, mieux = Infinity;
+    r.R.forEach((q, k) => { const d = r.col ? Math.abs(cy - (q.top + q.height/2)) : Math.hypot(cx - (q.left + q.width/2), cy - (q.top + q.height/2)); if(d < mieux){ mieux = d; vers = k; } });
+    if(vers !== r.vers){ r.vers = vers; vib(6); const D = rgPlaces(r); r.L.forEach((n, o) => { if(o !== r.de) n.style.transform = D[o][0] || D[o][1] ? `translate(${D[o][0]}px, ${D[o][1]}px)` : ''; }); }
+    const z = r.sc === (document.scrollingElement || document.documentElement) ? {top: 0, bottom: innerHeight} : r.sc.getBoundingClientRect(), bord = 56;   // près du bord : ça défile tout seul
+    const v = y < z.top + bord ? y - (z.top + bord) : y > z.bottom - bord ? y - (z.bottom - bord) : 0;
+    r.vit = v ? Math.max(-16, Math.min(16, v/3)) : 0;
+    if(r.vit && !r.raf) r.raf = requestAnimationFrame(() => { if(rg !== r) return; r.raf = 0; if(!r.vit) return; r.sc.scrollTop += r.vit; rgBouger(r.x, r.y); });
+  }
+  function rgPoser(annule){
+    const r = rg; rg = null; if(!r) return; clearTimeout(r.t); if(r.raf) cancelAnimationFrame(r.raf);
+    document.documentElement.classList.remove('enq-agrippe');
+    if(!r.tenu) return;
+    S.rgFin = Date.now();
+    const a = annule ? null : rgOrdre(r), D = a ? rgPlaces(r) : null;
+    const fin = () => { r.g.classList.remove('range'); if(a && a.some((o, k) => o !== k)){ const o0 = S.ordre.slice(); S.ordre = a.map(o => o0[o]); vib(15); } majOrdre(); if(a) finiPuzzle(); };
+    if(MOINS){ fin(); return; }
+    r.n.style.transition = 'transform .16s ease';
+    r.n.style.transform = D && (D[r.de][0] || D[r.de][1]) ? `translate(${D[r.de][0]}px, ${D[r.de][1]}px)` : '';
+    if(!a) r.L.forEach(n => { if(n !== r.n) n.style.transform = ''; });
+    setTimeout(fin, 170);
+  }
+  geste('pointerdown', e => {
+    const t = e.target.closest('.ordre-g .tuile[data-p]');
+    if(!t || O.edition || S.fin || rg || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const doigt = e.pointerType !== 'mouse';
+    if(!doigt) e.preventDefault();   // à la souris : pas de texte sélectionné
+    rg = {de: +t.dataset.p, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, pid: e.pointerId, doigt, tenu: false};
+    rg.t = setTimeout(() => { if(rg && !rg.tenu){ rgSoulever(); if(rg) rgBouger(rg.x, rg.y); } }, doigt ? 300 : 200);
+    try{ t.setPointerCapture(e.pointerId); }catch(er){}
+  });
+  geste('pointermove', e => {
+    if(!rg || e.pointerId !== rg.pid) return;
+    rg.x = e.clientX; rg.y = e.clientY;
+    if(!rg.tenu){
+      const d = Math.hypot(e.clientX - rg.x0, e.clientY - rg.y0);
+      if(rg.doigt){ if(d > 10){ clearTimeout(rg.t); rg = null; } return; }   // le doigt a bougé avant d'avoir tenu : la page défile
+      if(d < 5) return;
+      clearTimeout(rg.t); rgSoulever(); if(!rg) return;
+    }
+    e.preventDefault(); rgBouger(e.clientX, e.clientY);
+  });
+  geste('pointerup', e => { if(rg && e.pointerId === rg.pid) rgPoser(false); });
+  geste('pointercancel', e => { if(rg && e.pointerId === rg.pid) rgPoser(true); });
+  geste('touchmove', e => { if(rg && rg.tenu) e.preventDefault(); }, {passive: false});   // la case tenue : la page ne défile pas sous le doigt
+  geste('contextmenu', e => { if(!O.edition && e.target.closest('.ordre-g .tuile')) e.preventDefault(); });   // l'appui long ne montre pas de menu
   geste('click', e => {
     const T = e.target, c = s => T.closest(s);
     if(c('.trouve')){ if(O.quandFini && !O.edition) O.quandFini(); return; }   // V46 : la réponse est sur un autre téléphone : on passe à la suite ensemble
@@ -1412,11 +1495,8 @@ function rendre(hote, data0, opts0){
     if((b = c('.o-dire'))){ if(b.classList.contains('on')){ taire(); return true; } const e = X.ordre.liste[+b.dataset.dire]; if(!e) return true;
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
       if(dire(e.texte, e.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } return true; }
-    if((b = c('.tuile[data-p]'))){ if(O.edition || S.fin) return true; const p = +b.dataset.p;
-      if(S.osel < 0){ S.osel = p; b.classList.add('sel'); vib(8); return true; }
-      if(S.osel === p){ S.osel = -1; b.classList.remove('sel'); return true; }
-      const a = S.ordre; [a[S.osel], a[p]] = [a[p], a[S.osel]]; S.osel = -1; vib(15); majOrdre();
-      if(X.ordre.sorte === 'puzzle' && a.every((v, i) => v === i)){ S.fin = true; const g = $r('.ordre-g'); if(g) g.classList.add('fini'); setTimeout(() => gagne(X.reponse.gagneTitre, X.reponse.gagneTexte), 700); }
+    if((b = c('.tuile[data-p]'))){ if(O.edition || S.fin || Date.now() - (S.rgFin || 0) < 500) return true;   // V57 : on ne range plus en touchant deux cases, mais en glissant
+      if(!S.rgAstuce){ S.rgAstuce = true; toast(hote, 'Tiens-la appuyée, puis glisse-la à sa place'); }
       return true; }
     if(c('.verifier-o')){ if(S.fin) return true; const n = S.ordre.filter((v, i) => v === i).length, t = S.ordre.length;
       if(n === t){ gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return true; }
@@ -1434,6 +1514,14 @@ function rendre(hote, data0, opts0){
       const D = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]}[e.key];
       if(D){ e.preventDefault(); const gr = X.grille, [r, c] = rcG(gr, S.gp), rr = r + D[0], cc = c + D[1]; if(rr >= 0 && rr < gr.rangs && cc >= 0 && cc < gr.cols) bougerG(rr*gr.cols + cc); return; }
       if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); bougerG(-1); return; } }
+    const tu = e.target.closest('.ordre-g .tuile[data-p]');
+    if(tu && !O.edition && !S.fin && !e.ctrlKey && !e.metaKey && !e.altKey){   // V57 : au clavier, les flèches la déplacent d'une place
+      const L = [...tu.closest('.ordre-g').querySelectorAll('.tuile[data-p]')].sort((a, b) => a.dataset.p - b.dataset.p).map(n => caseO(n).getBoundingClientRect());
+      const cols = Math.max(1, L.filter(q => Math.abs(q.top - L[0].top) < 2).length);   // une grille : ↑ ↓ changent de rangée
+      const d = {ArrowUp: -cols, ArrowLeft: -1, ArrowDown: cols, ArrowRight: 1}[e.key];
+      if(d){ e.preventDefault(); const p = +tu.dataset.p, q = p + d; if(q < 0 || q >= S.ordre.length) return;
+        const a = S.ordre; [a[p], a[q]] = [a[q], a[p]]; vib(8); majOrdre(); const n = $r(`.ordre-g .tuile[data-p="${q}"]`); if(n) n.focus(); finiPuzzle(); return; }
+    }
     if(e.key !== 'Enter' && e.key !== ' ') return;
     const g = e.target.closest('.pion'), p = e.target.closest('.piece');
     if(g){ e.preventDefault(); S.pion = S.pion === g.dataset.p ? null : g.dataset.p; dessiner(); }
@@ -1712,6 +1800,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 56, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 57, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

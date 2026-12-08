@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* L'atelier de Luc (V56) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
+/* L'atelier de Luc (V57) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
    « Mettre ce jeu en ligne » crée le jeu fini à son propre lien (jeux/<nom>/).
    Même univers que le jeu : nuit vert sapin, os, vert-de-gris ; Cormorant Garamond pour les titres, Inter pour le texte.
@@ -751,13 +751,77 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .q-duo > .cph.ouvert,.q-duo > .cph.sb{flex-basis:100%}
 .q-cadrage .outils-t{margin:0}
 .q-cadrage .q-val{min-width:3em;font-size:13px}
+/* V57 (Luc, 08/12 : « je veux gagner en place […] la hauteur de la case fait x2 la hauteur de l'écriture […] Toutes les cases qui ont des hauteurs hautes devraient être réduites […]
+   pour tous les éléments qui sont dans la colonne » ; « que ce texte-là apparaisse que quand je mets la flèche sur le mot ») : partout dans la colonne de droite, une case à la hauteur
+   de son écriture ; une case de plusieurs lignes grandit avec ce qu'on y écrit ; les touches, les lignes des blocs, les listes plus basses ; les explications en gris dans une bulle */
+#panneau :is(input[type=text],input[type=number],input[type=password],input[type=search],input:not([type])),.q-dos :is(input[type=text],input:not([type])){height:28px;min-height:0;padding:2px 8px;border-radius:6px;line-height:1.35}
+#panneau textarea,.q-dos textarea{min-height:calc(2.7em + 6px);padding:3px 8px;border-radius:6px;line-height:1.35;field-sizing:content;max-height:46vh}
+#panneau .q-item textarea{min-height:calc(2.7em + 6px)}
+#panneau .champ{margin:6px 0}
+#panneau .champ > .lib{display:inline-block;margin-bottom:3px}
+#panneau .q-item{margin:3px 0;gap:4px;align-items:center}
+#panneau .q-item:has(textarea){align-items:flex-start}
+#panneau :is(.q-item,.q-fl) button{width:24px;height:24px;min-height:0;border-color:transparent;font-size:13px;color:var(--soft)}
+#panneau :is(.q-item,.q-fl) button:hover{border-color:var(--line);color:var(--ink)}
+#panneau .petit{min-height:26px;padding:0 9px;border-radius:13px;font-size:12.5px}
+#panneau :is(.q-btn,.q-gal-btn){min-height:34px;padding:0 10px;gap:8px;font-size:14px;border-radius:9px}
+#panneau .q-blocs{gap:4px}
+#panneau .liste-btn{min-height:28px;padding:2px 10px;border-radius:7px;font-size:13.5px}
+#panneau .dd-btn{min-height:26px}
+#panneau .outils-t .ot-b,#panneau .outils-t .dd-btn{height:26px;min-height:26px}
+#panneau .outils-t .ot-b{min-width:26px}
+#panneau .dos-tete{min-height:32px}
+#panneau .q-partie-t{margin:14px 0 6px;padding-top:9px}
+#panneau .rangee{margin:5px 0}
+.liste-btn.liste-vide .liste-txt{color:var(--soft);font-style:italic;font-weight:400}
+.q-choix{margin:2px 0 10px}
+.q-choix .liste-btn{font-size:14.5px}
+.g-rep .lib small{font-weight:400;font-size:12px;color:var(--soft)}
+.g-etat{margin:4px 0 2px;font-size:12.5px;line-height:1.4}
+.g-etat.err{color:#eba49b}
+.q-outil .q-dos .oui-non{padding:2px 0}
+#panneau .a-rangee{display:none!important}
+#panneau .a-aide{cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:rgba(255,255,255,.22);text-decoration-thickness:1px;text-underline-offset:3px}
+#bulleTitre{position:fixed;z-index:80;max-width:300px;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#0f1c19;color:var(--ink);font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;white-space:pre-line}
+#bulleTitre[hidden]{display:none}
+#panneau .champ.champ-seul{margin:4px 0 6px}
+/* V57 : montré / caché : un œil juste après son mot ; deux yeux l'un sous l'autre, alignés */
+.ligne-oeil{display:flex;align-items:center;gap:10px;margin:4px 0}
+.yeux{display:grid;grid-template-columns:max-content auto;justify-content:start;align-items:center;gap:2px 12px;margin:6px 0 2px}
+#panneau :is(.ligne-oeil,.yeux) > .lib{margin:0;font-size:14.5px;font-weight:600;color:#d6e2de}
+.oeil-b{display:grid;place-items:center;width:32px;height:28px;min-height:0;padding:0;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--ink)}
+.oeil-b:hover{border-color:var(--line)}
+.oeil-b[aria-pressed="false"]{color:var(--soft)}
+.q-haut .ligne-oeil{margin:0}
+/* V57 : une liste s'ouvre par-dessus (rien ne descend, rien ne scintille) */
+.liste-menu{position:fixed;z-index:60;margin:0;padding:4px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:#0f1c19;box-shadow:0 10px 28px rgba(0,0,0,.55);overscroll-behavior:contain}
+.liste-menu button{min-height:34px;padding:6px 10px;font-size:14px}
+.liste-fl{transition:none}
+.fond-ligne{gap:12px}
+#panneau .fond-ligne > .lib{margin:0;font-size:14.5px;font-weight:600;color:#d6e2de}
+.cph-coul{display:block;width:100%;height:100%}
+.cph-case.fond-case.tel{width:60px;height:96px}
+.cph-case.fond-case.tel .cph-mot{padding:0 4px;text-align:center;line-height:1.2}
+.fond-unis .dd-btn{min-width:58px}
+.fond-unis .ot-fond{width:24px;height:18px}
+#fondSuppr{margin-top:10px}
+/* V57 : sous le haut d'un dossier, plus de trait ; une image : « Supprimer » à droite de son carré, en haut ; pas encore de nom : pas de ligne du haut */
+#calques .dossier .fiche-el{border-top:0;margin-top:2px}
+#panneau .q-dos{border-top:0}   /* V57 : pas de trait non plus sous le nom d'un bloc de l'énigme ouvert, ni sous « Construire avec une IA » */
+.dossier.d-image .dos-tete.sans-nom{display:none}
+.cph-ligne > :is(#fSuppr,#fondSuppr){margin:0 0 0 auto;align-self:flex-start}
+#fondZone .cph-cote{display:block;align-self:center;flex:1 1 0;min-width:0}
+#fondZone .cph-cote :is(.fond-nom,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:520px){.cph-ligne:has(> :is(#fSuppr,#fondSuppr)){column-gap:10px}.cph-ligne > :is(#fSuppr,#fondSuppr){padding:0 7px}#elFiche .cph-case{width:100px;height:68px}}
+#fondZone .cph-cote .fond-nom{display:block;font-size:14px;font-weight:600;line-height:1.3}
+#fondZone .cph-cote small{display:block;font-size:12px;color:var(--soft)}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V56</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V57</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -765,7 +829,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=56"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=57"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -824,12 +888,8 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
         <div class="fond-choix" id="pgFonds">
           <div class="onglets-dos ouvert" id="fondsDos" role="tablist" aria-label="Les fonds"></div>
           <div class="dossier fond-dossier" role="tabpanel">
-          <span class="lib" id="lfUni">Couleur unie</span>
-          <div class="fonds" id="fondsUnis" role="group" aria-labelledby="lfUni"></div>
-          <span class="lib" id="lfGal">De la galerie</span>
-          <div class="fond-sorte"><div class="seg" id="fondSorte" role="group" aria-label="Animés ou fixes"></div></div>
-          <div class="fonds-galerie" id="fondsGalerie" role="group" aria-labelledby="lfGal"></div>
-          <button type="button" class="petit danger" id="fondSuppr" hidden>Supprimer ce fond</button>
+          <div id="fondZone"></div>
+          <button type="button" class="dos-suppr" id="fondSuppr" hidden>Supprimer</button>
           </div>
         </div>
         <div class="chrono" id="pgChrono" hidden></div>
@@ -980,12 +1040,12 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=56"></script>
-<script src="qr.js?v=56"></script>
+<script src="../decors/manoir.js?v=57"></script>
+<script src="qr.js?v=57"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=56"></script>
-<script src="../moteur/projet.js?v=56"></script>
-<script src="stock.js?v=56"></script>
-<script src="atelier.js?v=56"></script>
+<script src="../moteur/enigmes.js?v=57"></script>
+<script src="../moteur/projet.js?v=57"></script>
+<script src="stock.js?v=57"></script>
+<script src="atelier.js?v=57"></script>
 </body>
 </html>
