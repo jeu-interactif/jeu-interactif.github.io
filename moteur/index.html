@@ -111,11 +111,11 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V63</p>
-<script src="/decors/manoir.js?v=63"></script>
-<script src="/atelier/qr.js?v=63"></script>
-<script src="/moteur/enigmes.js?v=63"></script>
-<script src="/moteur/sons.js?v=63"></script>
+<p class="ver" id="ver">V64</p>
+<script src="/decors/manoir.js?v=64"></script>
+<script src="/atelier/qr.js?v=64"></script>
+<script src="/moteur/enigmes.js?v=64"></script>
+<script src="/moteur/sons.js?v=64"></script>
 <script>
 (function(){
 'use strict';
@@ -374,10 +374,11 @@ function rendre(){
   const libre = enig && (p.elements || []).some(e => e.type === 'bloc');   // V37 : les blocs de l'énigme sont des éléments de la page ; V38 : ceux de la page de paramétrage aussi
   if(enig) hoteEnigme(p, libre); else sansEnigme();
   const couche = libre ? enq.n : scene, caches = libre && p.type === 'enigme' ? new Set(Enigmes.normaliser(p.enigme).blocs.filter(b => b.cache).map(b => b.id)) : new Set();
-  const vus = new Set();
+  const vus = new Set(), vv = vueVoir(p);   // V64 : on est venu « voir » cette page : « Poursuivre » à la place des touches qui mènent ailleurs
   (p.elements || []).forEach(el => {
     const m = miseDe(p, el.id);
     if(m.cache || (el.type === 'bloc' && (!libre || caches.has(el.bloc)))) return;
+    if(el.voir ? !vv : vv && el.type === 'touche' && el.fonction && MENE.includes(el.fonction.type)) return;
     vus.add(el.id);
     let o = noeuds.get(el.id), neuf = false;
     if(o && o.type !== el.type){ clearTimeout(o.tFin); if(o.manoir) o.manoir.arreter(); o.n.remove(); o = null; }
@@ -471,7 +472,19 @@ const SERVEUR = (() => { try{ const s = localStorage.getItem('serveur-jeu'); if(
 const LETTRES = 'abcdefghjkmnpqrstuvwxyz23456789';
 function nouveauCode(){ const a = new Uint8Array(10); crypto.getRandomValues(a); return [...a].map(v => LETTRES[v % LETTRES.length]).join(''); }
 let codeNeuf = null;   // le code d'une partie qui commence sur ce téléphone (le QR code le donne avant la touche pour commencer)
-const D = {ws: null, code: '', essai: 0, t: 0, ping: 0, page: '', ici: '', file: [], vus: new Set(), loin: false};   // page : celle de la partie ; ici : celle où va ce téléphone
+/* V64 (Luc, 08/12 : « que se passe-t-il quand on a fini de réécouter Victor ? […] ce qu'il faudrait, c'est revenir sur la page à laquelle on était […] Soit c'est une touche qui revient
+   à cette page et qui recommence la chronologie normale, soit c'est une touche qui refait juste d'y aller une fois […] Les touches qui sont dans Victor le conteur, qui redéplace sur
+   une autre page, il faudra les masquer. Et il faudra juste une touche […] poursuivre ») : une touche « Voir « X » » ({type: 'voir', cible}) emmène sur X en se souvenant d'où l'on
+   vient (VOIR) ; là, les touches qui mènent ailleurs se cachent et la touche « Poursuivre » de X (el.voir, {type: 'revenir'}) se montre : elle ramène là d'où l'on venait.
+   Sans « Poursuivre » montrée sur X, ses touches restent, et « page suivante » ramène aussi (une énigme : « Continuer »). Les autres téléphones suivent : la page est dite « X<origine ». */
+let VOIR = null;   // {cible, de}
+const MENE = ['demarrer', 'page', 'suivant', 'retour', 'accueil', 'voir'];   // les touches qui mènent à une autre page
+const pageVoir = t => { t = String(t || ''); const k = t.indexOf('<'); return k < 0 ? {page: t, de: ''} : {page: t.slice(0, k), de: t.slice(k + 1)}; };
+function vueVoir(p){   // dans l'atelier : quand « Poursuivre » est choisie ; en jouant : quand on est venu voir cette page
+  const els = p.elements || [], aV = els.some(e => e.voir && e.type === 'touche' && !miseDe(p, e.id).cache);
+  return edition ? els.some(e => e.voir && e.id === choisi) : aV && !!VOIR && VOIR.cible === p.id;
+}
+const D = {ws: null, code: '', essai: 0, t: 0, ping: 0, page: '', vde: '', ici: '', file: [], vus: new Set(), loin: false};   // page : celle de la partie ; ici : celle où va ce téléphone
 function enDirect(){ const pa = lirePartie(); return (!ATELIER || !edition) && !MENEUR && /^wss?:/.test(SERVEUR) && !!pa && pa.ensemble === 'chacun' && /^[a-z0-9]{6,24}$/.test(pa.code || '') ? pa : null; }
 function monPrenom(pa){ return (pa.joueurs || []).filter(j => (+j.tel || 1) === (+pa.moi || 1)).map(j => j.prenom).filter(Boolean).join(' et '); }
 function envoyer(m){
@@ -494,13 +507,16 @@ function brancher(){
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && D.code && enDirect() && (!D.ws || D.ws.readyState > 1)){ D.essai = 0; brancher(); } });   // le téléphone se rallume
 const attendQui = () => { const pa = lirePartie(); return !!(pa && pa.rejoint && !(+pa.moi > 0)); };   // ce téléphone n'a pas encore dit qui il est
-function suivre(id){   // une page vue sur un autre téléphone : celui-ci y va aussi (sans la renvoyer)
-  if(!id || edition || !pages().some(p => p.id === id) || (pageCourante() && pageCourante().id === id) || attendQui()) return;
-  D.loin = true; try{ aller(id); } finally { D.loin = false; }
+function suivre(t){   // une page vue sur un autre téléphone : celui-ci y va aussi (sans la renvoyer) ; V64 : « X<origine » : il est venu la voir
+  const v = pageVoir(t), id = v.page;
+  if(!id || edition || !pages().some(p => p.id === id) || attendQui()) return;
+  const vv = v.de && v.de !== id && pages().some(p => p.id === v.de) ? {cible: id, de: v.de} : null;
+  if(pageCourante() && pageCourante().id === id){ if(JSON.stringify(vv) !== JSON.stringify(VOIR)){ VOIR = vv; rendre(); } return; }
+  D.loin = true; try{ VOIR = vv; aller(id); } finally { D.loin = false; }
 }
 function recevoir(m){
-  if(m.t === 'etat'){ D.page = m.page || ''; if(D.page) suivre(D.page); else if(!attendQui()){ const id = D.ici || (pageCourante() && pageCourante().id); if(id) envoyer({t: 'page', page: id}); } }   // une partie neuve : elle commence là où est ce téléphone (même pendant une transition)
-  else if(m.t === 'page'){ D.page = m.page || ''; suivre(D.page); }
+  if(m.t === 'etat'){ const v = pageVoir(m.page); D.page = v.page; D.vde = v.de; if(D.page) suivre(m.page); else if(!attendQui()){ const id = D.ici || (pageCourante() && pageCourante().id); if(id) envoyer({t: 'page', page: id}); } }   // une partie neuve : elle commence là où est ce téléphone (même pendant une transition)
+  else if(m.t === 'page'){ const v = pageVoir(m.page); D.page = v.page; D.vde = v.de; suivre(m.page); }
   else if(m.t === 'trouve'){ if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
   else if(m.t === 'video') videoAilleurs(m.page || '', m.el || '', m.etat);   // V58
   else if(m.t === 'arrive' && m.prenom && !D.vus.has(m.prenom)){ D.vus.add(m.prenom); motDirect(m.prenom + ' a rejoint la partie.'); }
@@ -522,13 +538,13 @@ function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses bloc
 }
 function poserEnigme(p, libre){
   const ps = jouables(), i = ps.indexOf(p);
-  const opts = {images: JEU.images || {}, format: format(), edition, suite: i >= 0 && !!ps[i + 1] && !MENEUR, meneur: !!MENEUR, partie: lirePartie(), polices: POLICES, lien: lienRejoindre,   // V42 : la police d'un message
+  const opts = {images: JEU.images || {}, format: format(), edition, suite: (i >= 0 && !!ps[i + 1] || !!VOIR && VOIR.cible === p.id) && !MENEUR, meneur: !!MENEUR, partie: lirePartie(), polices: POLICES, lien: lienRejoindre,   // V42 : la police d'un message
     quandBloc: id => rappel('quandBloc', id), quandSolution: s => rappel('quandSolution', s),
     quandGagne: (titre, texte) => { const pa = enDirect(); if(pa && enq) envoyer({t: 'trouve', page: enq.id, prenom: monPrenom(pa), titre, texte}); },   // V51 : les autres téléphones le voient
     quandFini: x => { const av = lirePartie(), rej = !!(av && av.rejoint && !(+av.moi > 0));
       if(x){ if(x.ensemble === 'chacun' && !edition){ x.code = rej ? av.code || '' : codeNeuf || nouveauCode(); x.quand = Date.now(); codeNeuf = null; } garderPartie(x); if(!edition) brancher(); }   // V51 : la partie a son code
       if(edition) return;
-      if(x && rej){ D.loin = true; try{ if(D.page && pages().some(q => q.id === D.page && q.type !== 'parametrage')) aller(D.page); else agir({type: 'suivant'}); } finally { D.loin = false; } return; }   // V51 : il rejoint : là où en sont les autres
+      if(x && rej){ D.loin = true; try{ if(D.page && pages().some(q => q.id === D.page && q.type !== 'parametrage')){ VOIR = D.vde && pages().some(q => q.id === D.vde) ? {cible: D.page, de: D.vde} : null; aller(D.page); } else agir({type: 'suivant'}); } finally { D.loin = false; } return; }   // V51 : il rejoint : là où en sont les autres
       agir({type: 'suivant'}); }};
   if(libre){ opts.libre = {}; noeuds.forEach(o => { if(o.type === 'bloc' && o.bloc && o.n.firstChild) opts.libre[o.bloc] = o.n.firstChild; }); }   // V37 : la boîte de chaque bloc montré
   opts.blocs = (p.elements || []).filter(e => e.type === 'bloc').map(e => e.bloc);   // V58 : les blocs de la page, même cachés (la page des joueurs d'avant : la question et le QR code restent dans « Les prénoms »)
@@ -643,7 +659,7 @@ function sonsPage(p, seul){   // p : la page qui s'ouvre (null : plus rien) ; se
   return fin;
 }
 function sonTransition(tr){ const src = tr && srcSonore(tr.son); if(src && window.Sons && !MENEUR && (edition || videosIci())) Sons.jouer(src, {volume: VOL_SON[tr.volume] || .7, boucle: false}); }
-function montrer(id){ finirEcrire(); if(window.Enigmes && Enigmes.fermerGrand) Enigmes.fermerGrand(); if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
+function montrer(id){ finirEcrire(); if(VOIR && id !== VOIR.cible) VOIR = null; if(window.Enigmes && Enigmes.fermerGrand) Enigmes.fermerGrand(); if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
 /* ---------- passer d'une page à l'autre (V29, Luc : « on clique et soudain, la page devient trouble et elle se retransforme en une autre page ») ----------
    chaque page a sa transition (p.transition : {type, duree}), jouée quand on la quitte (aller). L'ancienne page passe dans une couche
    au-dessus (.ancienne : ses dessins continuent de bouger), la nouvelle se pose dessous, puis l'une se change en l'autre. */
@@ -697,12 +713,15 @@ function pleinEcran(){   // cache les barres (pas sur iPhone)
   if(ATELIER || window.top !== window || !f || document.fullscreenElement || document.webkitFullscreenElement) return;   // V46 : dans « Les jeux », c'est la page des jeux qui est en plein écran (sinon le jeu cache « ‹ Les jeux »)
   try{ const r = f.call(d, {navigationUI: 'hide'}); if(r && r.catch) r.catch(() => {}); }catch(e){}
 }
-function aller(id){ const p = pageCourante(); D.ici = id; if(!D.loin && !edition && enDirect()) envoyer({t: 'page', page: id});   // V51 : les autres téléphones suivent
+function aller(id){ const p = pageCourante(); if(VOIR && id !== VOIR.cible) VOIR = null;   // V64 : ailleurs, on n'est plus venu « voir »
+  D.ici = id + (VOIR ? '<' + VOIR.de : ''); if(!D.loin && !edition && enDirect()) envoyer({t: 'page', page: D.ici});   // V51 : les autres téléphones suivent
   if(!edition && p){ fonduSons = p.transition && TRANS[p.transition.type] ? Math.max(.3, Math.min(5, +p.transition.duree || 1.5)) : .6; sonTransition(p.transition); }   // V63 : le son du passage ; les fonds sonores s'éteignent pendant la transition
   avecTransition(!edition && p && p.transition, () => montrer(id)); if(typeof window.Jeu.quandPage === 'function') window.Jeu.quandPage(pageCourante() && pageCourante().id); }
 function agir(f){
   if(trans || MENEUR) return;   // V29 : la page est en train de changer ; V52 : l'écran du meneur reste sur son énigme
-  f = f || {}; const ps = jouables(), i = ps.indexOf(pageCourante());
+  f = f || {}; const ps = jouables(), cur = pageCourante(), i = ps.indexOf(cur);
+  if(VOIR && cur && VOIR.cible === cur.id && (f.type === 'revenir' || f.type === 'suivant')){ const de = VOIR.de; VOIR = null; if(pages().some(p => p.id === de)) aller(de); else if(ps[i + 1]) aller(ps[i + 1].id); return; }   // V64 : « Poursuivre » : là d'où l'on venait
+  if(f.type === 'voir'){ if(f.cible && cur && f.cible !== cur.id && pages().some(p => p.id === f.cible)){ VOIR = {cible: f.cible, de: cur.id}; aller(f.cible); } return; }   // V64 : aller la voir, puis revenir
   if(f.type === 'demarrer'){ pleinEcran(); if(ps[1]) aller(ps[1].id); }
   else if(f.type === 'page' && f.cible && pages().some(p => p.id === f.cible)) aller(f.cible);
   else if(f.type === 'suivant' && ps[i + 1]) aller(ps[i + 1].id);
@@ -963,11 +982,11 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 63, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 64, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
-  edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); const avant = edition; edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null; else couper();   // V58 : « Modifier » : plus de partie en direct
+  edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); VOIR = null; const avant = edition; edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null; else couper();   // V58 : « Modifier » : plus de partie en direct
     clearTimeout(tJouer); fonduSons = .3; sonsPage(!edition ? pageCourante() : null);   // V63 : « Essayer » : ses fonds sonores ; « Modifier » : le silence
     if(avant && !edition) vider(); else if(edition){ noeuds.forEach(finEntree); fondsO.forEach(finEntree); }   // « Essayer » : la page repart, chaque élément arrive à son heure
     rendre(); },
@@ -979,7 +998,7 @@ window.Jeu = {
   cadrerFond(i, x, y){ const o = fondsO[+i]; if(o){ o.n.style.setProperty('--fx', x + '%'); o.n.style.setProperty('--fy', y + '%'); } },   // V63 : le cadrage d'un fond, pendant qu'on tient la flèche (rien n'est refait)
   cadrerPart(part, v){ poserPart(part, {cx: v.cx, cy: v.cy, zoom: v.zoom}); },   // V63 : le visage d'une carte, pendant qu'on tient la flèche
   partieCarte(k){ if(!enq) return; if(k) enq.n.dataset.fpart = k; else delete enq.n.dataset.fpart; },   // V54 : l'atelier montre une partie de la fiche type   // V42 : l'atelier montre un message de l'énigme (« ▶ Voir ce message »)
-  rejouer(){ sansEnigme(); partieIci = null; couper(); rendre(); },   // V58 : la partie en direct s'arrête aussi
+  rejouer(){ sansEnigme(); partieIci = null; VOIR = null; couper(); rendre(); },   // V58 : la partie en direct s'arrête aussi
   ecrire, finirEcrire, ecrit: () => ecrit,
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
   quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null, quandCarte: null, quandPartie: null
@@ -1002,7 +1021,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=63';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=64';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

@@ -601,16 +601,6 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .ctx small.ctx-plus{margin-left:4px;color:var(--soft);font-size:12px}
 #cachette{position:fixed;left:-10000px;top:0;width:320px;height:220px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.liste-fl{transition:none}}
-/* V46 : à plusieurs : chaque partie de l'énigme marquée Facile, Réflexion, Sympathique */
-.q-btn small.q-pour{margin-left:auto;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#0d1714;background:#9fb0aa}
-.q-btn small.q-pour + small{margin-left:6px}
-.q-pour.p-facile{background:#5fbf8a}
-.q-pour.p-reflexion{background:#7aa2ec}
-.q-pour.p-sympathique{background:#f0a24a}
-.q-plusieurs{line-height:1.5}
-.q-pour-seg button[data-a="pour:facile"][aria-pressed=true]{background:#5fbf8a;border-color:#5fbf8a;color:#0d1714}
-.q-pour-seg button[data-a="pour:reflexion"][aria-pressed=true]{background:#7aa2ec;border-color:#7aa2ec;color:#0d1714}
-.q-pour-seg button[data-a="pour:sympathique"][aria-pressed=true]{background:#f0a24a;border-color:#f0a24a;color:#0d1714}
 /* V47 : les énigmes du stock, bien présentées : leur fiche dans la galerie ; les dossiers des cartes et de l'ordre */
 .q-fiche{display:grid;gap:10px;margin:6px 0 4px}
 .q-f{margin:0;font-size:14px;line-height:1.5;color:var(--ink)}
@@ -618,7 +608,6 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .q-struct{margin:6px 0 0;padding-left:22px;display:grid;gap:4px}
 .q-struct li{font-size:13.5px;line-height:1.4}
 .q-struct li span i{font-style:normal;color:var(--soft)}
-.q-struct small.q-pour{margin-left:8px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;color:#0d1714;background:#9fb0aa;white-space:nowrap}
 .q-f .g-af{padding:8px 0}
 .q-case{position:relative;padding-top:6px}
 .q-case-n{position:absolute;top:8px;right:10px;margin:0;color:var(--acc);font-weight:700;font-size:15px}
@@ -838,6 +827,22 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 .q-outil .q-dos .oui-non{padding:2px 0}
 #panneau .a-rangee{display:none!important}
 #panneau .a-aide{cursor:help}   /* V63 (Luc : « tu as souligné sous les vidéos […] enlèves ces traits ») : plus de pointillé ; l'aide se lit au survol */
+/* V64 : « Voir » une page : dans la liste des fonctions, deux sections ; en bas du dossier, la page qu'on vient voir, en petit (la toucher : sa touche « Poursuivre ») */
+.liste-menu .liste-sec{padding:9px 10px 3px;color:var(--soft);font-size:12px;font-style:italic;border-top:1px solid rgba(255,255,255,.08);margin-top:4px}
+.dos.d-voir::before{content:"↩ ";opacity:.7}
+#fVoir{margin-top:10px}
+.mp-btn{display:block;padding:0;margin:6px 0 2px;border:0;background:none;cursor:pointer;border-radius:10px}
+.mp-btn:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.mini-page{position:relative;display:block;overflow:hidden;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:#0b1513;box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .15s ease,border-color .15s ease;pointer-events:none}
+.mp-btn:hover .mini-page{transform:scale(1.03);border-color:var(--acc)}
+.mini-page i{position:absolute;display:block;font-style:normal;box-sizing:border-box}
+.mini-page .mp-f{inset:0}
+.mini-page .mp-im{background:#1b2a27 center/cover no-repeat}
+.mini-page .mp-bl{border:1px dashed rgba(255,255,255,.28);border-radius:3px;background:rgba(255,255,255,.05)}
+.mini-page .mp-tx{overflow:hidden;line-height:1.2;white-space:pre-wrap;word-break:break-word}
+.mini-page .mp-to{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;border-radius:99px;background:var(--c);color:#10140f;font-weight:600}
+.mini-page .mp-to.contour{background:rgba(10,16,14,.55);border:1px solid var(--c);color:var(--c)}
+.mini-page .mp-voir{box-shadow:0 0 0 2px #f3d98b,0 0 10px 2px rgba(243,217,139,.75)}
 #bulleTitre{position:fixed;z-index:80;max-width:300px;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#0f1c19;color:var(--ink);font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;white-space:pre-line}
 #bulleTitre[hidden]{display:none}
 #panneau .champ.champ-seul{margin:4px 0 6px}
@@ -911,7 +916,7 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V63</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V64</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -919,7 +924,7 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=63"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=64"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1131,13 +1136,13 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=63"></script>
-<script src="qr.js?v=63"></script>
+<script src="../decors/manoir.js?v=64"></script>
+<script src="qr.js?v=64"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=63"></script>
-<script src="../moteur/sons.js?v=63"></script>
-<script src="../moteur/projet.js?v=63"></script>
-<script src="stock.js?v=63"></script>
-<script src="atelier.js?v=63"></script>
+<script src="../moteur/enigmes.js?v=64"></script>
+<script src="../moteur/sons.js?v=64"></script>
+<script src="../moteur/projet.js?v=64"></script>
+<script src="stock.js?v=64"></script>
+<script src="atelier.js?v=64"></script>
 </body>
 </html>

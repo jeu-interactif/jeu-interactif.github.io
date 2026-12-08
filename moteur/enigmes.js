@@ -14,7 +14,8 @@ const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase
 const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
 const MOINS = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const NOMS = {titre: 'Le titre et les étiquettes', photo: 'La photo', texte: 'Le texte', regles: 'Les règles', heures: 'Les heures', plan: 'Le plan',
+const NOMS = {titre: 'Le titre',   // V64 : plus d'étiquettes (Luc : « j'en ai pas besoin »)
+               photo: 'La photo', texte: 'Le texte', regles: 'Les règles', heures: 'Les heures', plan: 'Le plan',
               temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices', pions: 'Les pions à placer', etat: 'Les messages du plan',
               cartes: 'Les cartes', ordre: 'À remettre dans l’ordre', grille: 'Le plateau'};   // V47 ; V48 : le plateau
 const BLOCS = {plan: ['titre', 'photo', 'texte', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'reponse', 'indices'],   // V39 : les pions à placer et les messages du plan, à part du plan
@@ -1204,9 +1205,12 @@ function rendre(hote, data0, opts0){
   const dans = id => { const bx = boites(); if(!bx) return false; const b = X.blocs.find(x => x.id === id); return !bx[id] || !b || (id === 'pions' && b.cache); };
   const plein = b => b.id === 'photo' ? !!(X.photo && srcDe(O, X.photo)) : b.id === 'texte' ? !!X.texte.trim() : b.id === 'indices' ? X.indices.some(s => s.trim()) : true;
   let PARTS = null;
+  // V64 (Luc, 08/12 : « On va enlever les étiquettes où il est marqué facile. Et le chapitre, là où il est marqué à plusieurs, facile, sympathique, ça on va l'enlever ») :
+  // l'atelier ne règle plus à qui va chaque partie : à plusieurs, chacun voit toute l'énigme (b.pour reste dans les données ; PARTAGER remet la répartition d'avant)
+  const PARTAGER = false;
   function parts(){   // V46 : à plusieurs, à qui va chaque partie (O.partie : les joueurs, leur âge, leur téléphone ; moi : le téléphone que voici)
     const pa = O.partie, J = pa && Array.isArray(pa.joueurs) ? pa.joueurs.filter(j => j && txt(j.prenom).trim()) : [];
-    if(O.edition || J.length < 2) return null;
+    if(!PARTAGER || O.edition || J.length < 2) return null;
     const N = [...new Set(X.blocs.filter(b => !b.cache && b.pour !== 'tous').map(b => b.pour))];
     const debut = new Set(); let av = '';   // le prénom (ou « chez qui ») une fois, au début de chaque suite de parties pour le même joueur
     X.blocs.forEach(b => { if(b.cache || !plein(b)) return; if(b.pour !== 'tous' && b.pour !== av) debut.add(b.id); av = b.pour; });
@@ -1215,7 +1219,7 @@ function rendre(hote, data0, opts0){
   function bloc(b){
     const id = b.id;
     const h = {
-      titre: () => `<h1${zk('titre')}>${esc(X.titre)}</h1>${X.etiquettes.filter(s => s.trim()).length ? `<div class="tags">${X.etiquettes.map((t, k) => t.trim() ? `<span class="tag"${zk('etiquettes.' + k)}>${esc(t)}</span>` : '').join('')}</div>` : ''}`,
+      titre: () => `<h1${zk('titre')}>${esc(X.titre)}</h1>`,   // V64 (Luc : « enlever les étiquettes […] sur toutes les zones du jeu […] j'en ai pas besoin ») : X.etiquettes reste dans les données, sans se montrer
       photo: () => media(srcDe(O, X.photo), 'photo'),
       texte: () => X.texte.trim() ? `<p class="lead"${zk('texte')}>${esc(X.texte)}</p>` : '',
       regles: () => `<div class="card"><h3${zk('regles.titre')}>${esc(X.regles.titre)}</h3><p${zk('regles.texte')}>${esc(X.regles.texte)}</p></div>`,
@@ -1920,6 +1924,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', ensemble: 'sans', qr: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 63, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 64, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

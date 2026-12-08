@@ -135,6 +135,21 @@ function temoinsJeu3(o, j){
   if(typeof j.concept === 'string') j.concept = j.concept.replace('des images, des témoignages et un puzzle à remettre dans l’ordre', 'des images, des témoignages audio, des témoignages vidéo et un puzzle à remettre dans l’ordre');
   nouv.forEach(p => imagesPage(o, p, j).forEach(e => { if(e.image && trouver(o.images, e.image) && !j.images.includes(e.image)) j.images.push(e.image); }));
 }
+/* V64 (Luc, 08/12 : « on est sur la touche devant la porte […] Réécouter Victor […] que se passe-t-il quand on a fini de réécouter Victor ? […] ce qu'il faudrait, c'est revenir
+   sur la page à laquelle on était ») : dans le Jeu 2 déjà semé, « ↺ Réécouter Victor » (si Luc ne l'a pas changée) vient revoir Victor ; sur sa page, « Poursuivre » ramène,
+   à la place et à l'heure de « Suivre Victor » (cachée quand on vient le revoir) */
+function voirConteur(L, c){
+  let n = 0;
+  L.forEach(p => (p && Array.isArray(p.elements) ? p.elements : []).forEach(e => {
+    if(e && e.type === 'touche' && !e.voir && e.fonction && e.fonction.type === 'page' && e.fonction.cible === c.id && String(e.texte || '').trim() === '↺ Réécouter Victor'){ e.fonction = {type: 'voir', cible: c.id}; n++; } }));
+  if(!n || !Array.isArray(c.elements) || c.elements.some(e => e && e.type === 'touche' && e.voir)) return;
+  const s = c.elements.find(e => e && e.id === 'e-h-conteur-suivre' && !e.cote) || c.elements.find(e => e && e.type === 'touche' && !e.cote && e.fonction && ['suivant', 'page', 'demarrer'].includes(e.fonction.type));
+  const t = {id: 'e-h-conteur-poursuivre', type: 'touche', voir: true, texte: 'Poursuivre', fonction: {type: 'revenir'}};
+  if(s) Object.keys(s).forEach(k => { if(!['id', 'texte', 'fonction', 'nom', 'cote', 'voir'].includes(k)) t[k] = clone(s[k]); });
+  c.elements.push(t); if(!c.mises || typeof c.mises !== 'object') c.mises = {};
+  ['tel', 'pc'].forEach(f => { if(!c.mises[f] || typeof c.mises[f] !== 'object') c.mises[f] = {}; const m = s && c.mises[f][s.id];
+    c.mises[f][t.id] = m ? clone(m) : (f === 'tel' ? {z: 0, x: 20, y: 85, l: 60, h: 7, taille: 19} : {z: 0, x: 40, y: 88, l: 20, h: 7.5, taille: 20}); });
+}
 function retoucher(o){
   if(!o || typeof o !== 'object' || !Array.isArray(o.jeux)) return o;
   if(!Array.isArray(o.graines)) o.graines = [];
@@ -166,6 +181,10 @@ function retoucher(o){
   if(!o.graines.includes('g-jeu2-exemples')){   // V54 : tous les exemples dans le Jeu 2
     const j = o.jeux.find(x => x && x.id === 'j-nuit-horloger');
     if(j && Array.isArray(j.pages)){ o.graines.push('g-jeu2-exemples'); exemplesJeu2(o, j); }
+  }
+  if(!o.graines.includes('g-v64-voir')){   // V64 : « Réécouter Victor » vient revoir Victor, puis « Poursuivre »
+    const j = o.jeux.find(x => x && x.id === 'j-nuit-horloger');
+    if(j && Array.isArray(j.pages)){ o.graines.push('g-v64-voir'); const L = j.pages.concat(Array.isArray(j.cote) ? j.cote : []), c = L.find(p => p && p.id === 'pg-h-conteur'); if(c) voirConteur(L, c); }
   }
   return o;
 }
