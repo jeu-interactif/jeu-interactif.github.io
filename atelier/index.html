@@ -452,6 +452,7 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 .cote .pages button{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cote .pages.tri,.cote .pages.tri *{cursor:grabbing!important}
 .cote .pages button.saisie{outline:2px dashed var(--acc);outline-offset:2px;box-shadow:0 8px 22px rgba(0,0,0,.55);transform:scale(1.04);position:relative;z-index:2}
+.cote .pages button.tenu{position:relative;z-index:3}   /* V63 : la page tenue suit la souris ou le doigt, au-dessus des autres, qui glissent */
 .cote .de-cote button{border-style:dashed;color:var(--soft);background:transparent}
 .cote .de-cote button[aria-pressed="true"]{background:var(--bg3);border-color:var(--acc);color:var(--ink)}
 .cote h3.cote-titre{display:block;flex:none;margin:0 0 0 6px;padding-left:10px;border-left:1px solid var(--line);font-size:11px}
@@ -541,7 +542,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .q-pres .ligne-pas{margin:10px 0}
 .q-pres .q-forme button{min-height:32px;padding:0 12px}
 .q-partie-t{margin:18px 0 4px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--acc)}   /* V40 : une partie du bloc (la question, les chiffres, la touche, le bloc) */
-.q-dos > .q-partie-t:first-child,.q-dos > .q-aide + .q-partie-t{margin-top:6px;padding-top:0;border-top:0}
+.q-dos > .q-partie-t:first-child,.q-dos > .q-aide:first-child + .q-partie-t{margin-top:6px;padding-top:0;border-top:0}
 .q-partie{border-bottom:0}
 .q-tete{margin:2px 0 10px}   /* V37 : la photo de l'énigme : « Choisir » en haut, comme le dossier d'une image */
 .q-fl button,.q-item button{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:15px}
@@ -640,12 +641,16 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
    la question (l'étiquette) plus grosse que la réponse (la case, les choix) ; ce qui est vide, en italique */
 .q-partie-t{margin:30px 0 12px;padding-top:16px;border-top:3px solid rgba(124,196,176,.42);font-size:20px;font-weight:700;letter-spacing:0;line-height:1.25;color:#f2f7f5}
 .q-dos .q-partie-t{font-size:19px}
-.q-dos > .q-partie-t:first-child,.q-dos > .q-aide + .q-partie-t{margin-top:10px;padding-top:0;border-top:0}
+.q-dos > .q-partie-t:first-child,.q-dos > .q-aide:first-child + .q-partie-t{margin-top:10px;padding-top:0;border-top:0}   /* V63 : une aide au milieu d'un dossier n'enlève plus le trait de la partie suivante (« Sa photo de près ») */
 :is(#panneau,.q-dos) :is(.lib,.lib-pas){font-size:16.5px;font-weight:600;color:#d6e2de}
 :is(#panneau,.q-dos) .oui-non > span{font-size:16.5px;font-weight:600;color:#d6e2de}
 /* un sous-titre (« Commence à », « Plus près ») reste sous son titre ; Apparition, Disparition (V33) : des titres de partie */
 :is(#panneau,.q-dos) .lib-pas{font-weight:500}
 #panneau .chr-dos .lib.chap{font-size:19px;font-weight:700;color:#f2f7f5}
+/* V63 (Luc, 08/12 : « L'apparition doit être écrite en plus petit. La case en fondu doit être alignée avec apparition. Disparition, pareil […] Ça sert à rien d'aller sur 2 lignes ») */
+#panneau .chr-dos .champ.chr-l{display:flex;align-items:center;gap:10px;margin:8px 0 4px}
+#panneau .chr-dos .chr-l > .lib.chap{flex:none;width:6.4em;margin:0;font-size:15.5px}
+#panneau .chr-dos .chr-l > .liste{flex:1 1 auto;min-width:0}
 .q-dos .oui-non{border-bottom:0;padding:6px 0}
 :is(#panneau,.q-dos) .seg button,:is(#panneau,.q-dos) .q-chips button{font-size:14px}
 :is(#panneau,.q-dos) .q-pres .polices button,:is(#panneau,.q-dos) .polices button{font-size:14.5px;min-height:36px}
@@ -718,6 +723,47 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .ctx-ligne button.ctx-al{flex:0 0 auto;min-width:38px}
 .ligne-coul,.ligne-voix{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0}
 .ligne-voix .dd-btn{min-width:150px}
+/* V63 : une seule liste pour la voix : à gauche les voix de l'appareil, à droite les voix enregistrées ; elle reste ouverte pour en essayer plusieurs */
+.voix-menu{flex-direction:row!important;align-items:flex-start;gap:0!important;padding:6px 4px!important}
+.voix-menu.deux{max-width:min(560px,96vw)}
+.vx-col{display:flex;flex-direction:column;gap:1px;min-width:150px;flex:1 1 auto;padding:0 4px}
+.vx-col:first-child{flex:0 0 auto}
+.vx-col + .vx-col{border-left:1px solid rgba(255,255,255,.1);padding-left:8px}
+.vx-t{position:sticky;top:-6px;z-index:1;margin:0 0 3px;padding:4px 8px 3px;background:#0f1c19;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:rgba(232,242,238,.55);white-space:nowrap}
+.vx-s{margin:6px 0 1px;padding:0 8px;font-size:12px;font-style:italic;color:rgba(232,242,238,.5)}
+.vx-col > button{position:relative;display:flex;align-items:center;width:100%;min-height:30px;margin:0;padding:3px 26px 3px 26px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:400;text-align:left;line-height:1.25;cursor:pointer}
+.vx-col > button:hover,.vx-col > button:focus-visible{background:#1d332d;outline:none}
+.vx-col > button[aria-pressed="true"]{background:rgba(124,196,176,.16)}
+.vx-col > button[aria-pressed="true"]::before{content:'✓';position:absolute;left:9px;color:var(--acc);font-weight:700}
+.vx-col > button.joue::after{content:'♪';position:absolute;right:9px;color:#d9a25b;animation:vxJoue 1s ease-in-out infinite alternate}
+@keyframes vxJoue{from{opacity:.35}to{opacity:1}}
+.vx-vide{margin:2px 0;padding:0 8px;max-width:190px;font-size:12.5px;line-height:1.35;color:rgba(232,242,238,.55)}
+.vx-dit{margin:-2px 0 8px}
+/* V63 : les sons (onglet Sons, la transition) : la même liste ; trois colonnes (Dehors ; Dedans, le suspense, la musique ; tes sons), qui passent l'une sous l'autre sur un téléphone */
+.voix-menu.trois{flex-wrap:wrap!important;max-width:min(640px,96vw)}
+.voix-menu.trois > .vx-col{flex:1 1 150px}
+.son-dossier{padding:12px 14px}
+.son-tete{display:flex;align-items:center;gap:10px}
+.son-tete > .vx-ligne{flex:1 1 auto;min-width:0;margin:4px 0}
+.son-tete > .dos-suppr{margin-left:auto}
+.son-l{margin:6px 0}
+.son-l[hidden],.son-tete > .dos-suppr[hidden]{display:none}
+.son-l .lib{min-width:5.6em}
+.trans-son{margin-top:12px}
+/* V63 : la page « Le jeu » : son nom seul en titre ; « Nombre de joueurs » et « Type de jeu », chacun sur sa ligne, la case juste à côté de son titre */
+.j-ligne{display:flex;align-items:center;gap:6px 10px;margin:6px 0}
+.j-ligne > .lib{flex:none;width:9.5em;margin:0}
+/* V63 : les personnages de la page en onglets, comme les images (Personnage 1, 2… ＋) ; sa fiche dessous, « Supprimer » à droite */
+#pgPersos .onglets-dos{margin:4px 0 0}
+#pgPersos .onglets-dos:not(.ouvert){margin-bottom:14px}
+/* V63 : le nom de l'onglet qui redit le nom de la page (« Les personnages » deux fois) : il ne reste que son trait */
+.titre-fam.doublon{font-size:0;gap:0;margin:14px 0 14px}
+#pgPersos .f-dossier{margin-bottom:14px}
+#pgPersos .f-dossier > .dos-tete{margin-bottom:2px}
+#pgPersos .f-ordre{margin-top:12px}
+/* V63 : un onglet de personnage tenu se glisse parmi les autres, qui se poussent en douceur */
+#pgPersos .dos.tenu{z-index:5;background:#1f332e;color:var(--ink);box-shadow:0 8px 22px rgba(0,0,0,.5);cursor:grabbing}
+html.agrippe,html.agrippe *{cursor:grabbing!important}
 /* la première ligne d'un dossier : « Le texte » (ou son nom), le petit œil, « Supprimer » à droite */
 .dos-tete .dos-sorte{font-size:15px;font-weight:700;color:#f2f7f5}
 .dos-tete .oeil.oeil-ic{display:grid;place-items:center;width:34px;min-height:30px;padding:0;border-color:transparent}
@@ -757,7 +803,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .cph-autre .cph-ic{width:16px;height:16px}
 .cph-sans{margin:0 0 6px}
 .q-duo{display:flex;flex-wrap:wrap;gap:6px 18px}
-.q-duo > .cph.ouvert,.q-duo > .cph.sb{flex-basis:100%}
+.q-duo > .cph.sb{flex-basis:100%}   /* V63 : ouvert, rien ne bouge (la galerie est par-dessus) */
 .q-cadrage .outils-t{margin:0}
 .q-cadrage .q-val{min-width:3em;font-size:13px}
 /* V57 (Luc, 08/12 : « je veux gagner en place […] la hauteur de la case fait x2 la hauteur de l'écriture […] Toutes les cases qui ont des hauteurs hautes devraient être réduites […]
@@ -791,7 +837,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .g-etat.err{color:#eba49b}
 .q-outil .q-dos .oui-non{padding:2px 0}
 #panneau .a-rangee{display:none!important}
-#panneau .a-aide{cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:rgba(255,255,255,.22);text-decoration-thickness:1px;text-underline-offset:3px}
+#panneau .a-aide{cursor:help}   /* V63 (Luc : « tu as souligné sous les vidéos […] enlèves ces traits ») : plus de pointillé ; l'aide se lit au survol */
 #bulleTitre{position:fixed;z-index:80;max-width:300px;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#0f1c19;color:var(--ink);font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;white-space:pre-line}
 #bulleTitre[hidden]{display:none}
 #panneau .champ.champ-seul{margin:4px 0 6px}
@@ -850,6 +896,14 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .zt-t{display:flex;align-items:center;gap:6px}
 #panneau .zt-t > .zt-b.zt-b,.dossier .zt-t > .zt-b.zt-b{margin-left:auto}
 .zt-o{margin:2px 0 8px}
+/* V63 : par-dessus la colonne, sous sa case (placé par placerFlotte) : rien ne bouge */
+.zt-o,.cph.ouvert > .cph-choix{position:fixed;z-index:55;box-sizing:border-box;margin:0;padding:6px 9px 5px;background:#0f1c19;border:1px solid rgba(255,255,255,.16);border-radius:9px;box-shadow:0 12px 30px rgba(0,0,0,.6);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.cph.ouvert > .cph-choix{padding:8px 10px}
+.tenir,.pas button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tenir.tenu,.pas button.tenu{background:rgba(124,196,176,.22);border-color:rgba(124,196,176,.5)}
+.cph-enreg{display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:260px}
+.cph-qui{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.3}
+.cph-dit{margin:0;padding:5px 8px;border-left:2px solid #d9a25b;border-radius:0 6px 6px 0;background:rgba(217,162,91,.1);color:#ecd9bd;font-size:12.5px;line-height:1.4}
 .zt-o[hidden]{display:none}
 </style>
 </head>
@@ -857,7 +911,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V62</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V63</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -865,7 +919,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=62"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=63"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -914,6 +968,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
         <button type="button" role="tab" data-fam="titre" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Titres</button>
         <button type="button" role="tab" data-fam="texte" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Textes</button>
         <button type="button" role="tab" data-fam="touche" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Touches</button>
+        <button type="button" role="tab" data-fam="son" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Sons</button>
         <button type="button" role="tab" data-fam="chrono" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Chronologie de la page</button>
         <button type="button" role="tab" data-fam="transition" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Transition entre les pages</button>
       </div>
@@ -930,6 +985,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
         </div>
         <div class="chrono" id="pgChrono" hidden></div>
         <div class="trans" id="pgTrans" hidden></div>
+        <div class="sons" id="pgSons" hidden></div>
         <div class="q-page" id="pgEnigme" hidden></div>
         <div class="q-param" id="pgParam" hidden></div>
         <div class="q-param" id="pgPersos" hidden></div>
@@ -938,11 +994,10 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
     </section>
 
     <section id="p-jeu" role="region" aria-labelledby="jTitre" hidden>
-      <h2 id="jTitre">Le jeu : <span id="jNomTxt" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></h2>
+      <h2 id="jTitre"><span id="jNomTxt" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></h2>
       <label class="champ"><span class="lib">Son concept</span><textarea id="jConcept" placeholder="L'histoire, le but, l'ambiance…"></textarea></label>
-      <div class="grille2"><div class="champ"><span class="lib">Nombre de joueurs</span><div id="jJoueurs"></div></div><div class="champ"><span class="lib" id="libJPrix">Gratuit ou payant</span><div class="seg" id="jPrix" role="group" aria-labelledby="libJPrix"></div></div></div>
-      <div class="champ"><span class="lib" id="libJPersos">Ses personnages (galerie des personnages)</span><div class="seg" id="jPersos" role="group" aria-labelledby="libJPersos"></div></div>
-      <div class="champ"><span class="lib" id="libJEnigmes">Ses énigmes (galerie des énigmes)</span><div class="seg" id="jEnigmes" role="group" aria-labelledby="libJEnigmes"></div></div>
+      <div class="j-ligne"><span class="lib">Nombre de joueurs</span><div id="jJoueurs"></div></div>
+      <div class="j-ligne"><span class="lib" id="libJPrix">Type de jeu</span><div class="seg" id="jPrix" role="group" aria-labelledby="libJPrix"></div></div>
       <div class="champ"><span class="lib">Ses images (Galerie photos)</span><div class="rangee"><button type="button" class="petit" id="jImages"></button></div></div>
       <h2>Le mettre en ligne</h2>
       <div id="jEnLigne"></div>
@@ -1076,12 +1131,13 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=62"></script>
-<script src="qr.js?v=62"></script>
+<script src="../decors/manoir.js?v=63"></script>
+<script src="qr.js?v=63"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=62"></script>
-<script src="../moteur/projet.js?v=62"></script>
-<script src="stock.js?v=62"></script>
-<script src="atelier.js?v=62"></script>
+<script src="../moteur/enigmes.js?v=63"></script>
+<script src="../moteur/sons.js?v=63"></script>
+<script src="../moteur/projet.js?v=63"></script>
+<script src="stock.js?v=63"></script>
+<script src="atelier.js?v=63"></script>
 </body>
 </html>
