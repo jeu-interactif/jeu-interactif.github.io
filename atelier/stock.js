@@ -168,19 +168,38 @@ window.STOCK_ENIGMES = {
   },
 
   'q-temoignages': {
-    comment: 'Les témoignages arrivent mélangés : le joueur les écoute (🎙) ou les lit, puis les remet dans l’ordre où les choses se sont passées. Bien rangés, ils racontent comment le voleur s’y est pris.',
-    plusieurs: 'Le plus jeune déplace les témoignages (Facile) ; le plus âgé lit l’histoire et cherche ce qui vient avant ou après (Réflexion) ; l’adolescent garde les indices (Sympathique).',
+    comment: 'Chaque invité a enregistré son témoignage : ils arrivent mélangés ; le joueur les écoute (🎙), puis les remet dans l’ordre où les choses se sont passées. Bien rangés, ils racontent comment le voleur s’y est pris.',
+    plusieurs: 'Le plus jeune déplace les témoignages (Facile) ; le plus âgé écoute l’histoire et cherche ce qui vient avant ou après (Réflexion) ; l’adolescent garde les indices (Sympathique).',
     enigme: {modele: 'ordre', titre: 'Dans le noir', etiquettes: ['Témoignages', 'Chronologie'], photo: 'i-piece-couloir',
       texte: 'Pendant la coupure de courant, la montre en or de Victor a disparu de sa vitrine. Cinq invités racontent ce qu’ils ont vécu, mais leurs souvenirs sont mélangés. Remets les témoignages dans l’ordre où les choses se sont passées : tu comprendras comment le voleur s’y est pris.',
-      ordre: {sorte: 'textes', titre: 'Les témoignages', aide: 'Tiens un témoignage appuyé, glisse-le à sa place ; 🎙 pour l’entendre.', verifier: 'Vérifier l’ordre', liste: [
-        {id: 'o-oscar', qui: 'Oscar', voix: 'jeune-homme', texte: 'Vers 20 h 50, j’ai vu Inès fermer la vitrine des montres à clé, puis glisser la clé dans la poche de sa veste.'},
-        {id: 'o-ines', qui: 'Inès', voix: 'femme', texte: 'Ensuite, j’ai posé ma veste sur une chaise du couloir, juste le temps d’aller chercher le thé.'},
-        {id: 'o-jeanne', qui: 'Jeanne', voix: 'femme-agee', texte: 'La grande pendule a sonné neuf coups… et aussitôt, toutes les lumières se sont éteintes.'},
-        {id: 'o-paul', qui: 'Paul', voix: 'homme-age', texte: 'Dans le noir, quelqu’un m’a frôlé en courant. Il sentait le cirage à chaussures.'},
-        {id: 'o-lise', qui: 'Lise', voix: 'jeune-femme', texte: 'Quand la lumière est revenue, la vitrine était ouverte, et la montre en or avait disparu.'}]},
+      ordre: {sorte: 'textes', titre: 'Les témoignages', aide: 'Touche 🎙 pour écouter un témoin ; tiens son témoignage appuyé et glisse-le à sa place.', verifier: 'Vérifier l’ordre', liste: [   // V61 : leurs voix enregistrées
+        {id: 'o-oscar', qui: 'Oscar', voix: 'jeune-homme', texte: 'Vers 20 h 50, j’ai vu Inès fermer la vitrine des montres à clé, puis glisser la clé dans la poche de sa veste.', enreg: 'i-voix-oscar', sansTexte: true},
+        {id: 'o-ines', qui: 'Inès', voix: 'femme', texte: 'Ensuite, j’ai posé ma veste sur une chaise du couloir, juste le temps d’aller chercher le thé.', enreg: 'i-voix-ines', sansTexte: true},
+        {id: 'o-jeanne', qui: 'Jeanne', voix: 'femme-agee', texte: 'La grande pendule a sonné neuf coups… et aussitôt, toutes les lumières se sont éteintes.', enreg: 'i-voix-jeanne', sansTexte: true},
+        {id: 'o-paul', qui: 'Paul', voix: 'homme-age', texte: 'Dans le noir, quelqu’un m’a frôlé en courant. Il sentait le cirage à chaussures.', enreg: 'i-voix-paul', sansTexte: true},
+        {id: 'o-lise', qui: 'Lise', voix: 'jeune-femme', texte: 'Quand la lumière est revenue, la vitrine était ouverte, et la montre en or avait disparu.', enreg: 'i-voix-lise', sansTexte: true}]},
       reponse: {gagneTitre: 'Tout s’éclaire !', gagneTexte: 'La clé était dans la veste d’Inès, laissée sur une chaise du couloir. Pendant la coupure, le voleur l’a prise et a ouvert la vitrine… et il sentait le cirage. Qui cire ses chaussures, ce soir ?',
         faux: 'Pas encore : cherche ce qui arrive avant, et ce qui arrive après.'},
       indices: ['Le premier témoignage parle de la vitrine encore fermée.', 'Inès pose sa veste après avoir rangé la clé dedans.', 'La pendule sonne, la lumière s’éteint, quelqu’un court dans le noir… puis la lumière revient.']}
+  },
+
+  'q-temoignages-video': {   // V61 (Luc, 08/12 : « soit sur la base de audio, soit sur la base de vidéo. Donc j'en veux 4 ») : les témoins filmés
+    comment: 'Chaque invité a été filmé pendant qu’il racontait ce qu’il a vu : les vidéos arrivent mélangées ; le joueur les regarde (▶), puis les remet dans l’ordre où les choses se sont passées.',
+    plusieurs: 'Le plus jeune lance les vidéos et les déplace (Facile) ; le plus âgé écoute ce qui vient avant ou après (Réflexion) ; l’adolescent garde les indices (Sympathique).',
+    enigme: {modele: 'ordre', titre: 'La boîte à musique', etiquettes: ['Témoignages filmés', 'Chronologie'], photo: 'i-piece-salon',
+      texte: 'Pendant le dessert, la boîte à musique de Victor a disparu du salon. Quatre invités ont accepté d’être filmés : regarde chacun raconter ce qu’il a vu, puis remets les vidéos dans l’ordre où les choses se sont passées.',
+      ordre: {sorte: 'videos', titre: 'Les témoins filmés', aide: 'Touche ▶ pour regarder un témoin ; tiens sa vidéo appuyée et glisse-la à sa place.', verifier: 'Vérifier l’ordre', liste: [
+        {id: 'o-claire', qui: 'Claire', texte: 'Au début du dessert, la boîte à musique de Victor jouait encore sur la cheminée du salon. Une petite valse, très douce.', enreg: 'i-film-claire', sansTexte: true,
+          enregIdee: 'Claire, le médecin, assise au salon, face à la caméra, raconte calmement.'},
+        {id: 'o-gabriel', qui: 'Gabriel', texte: 'La valse s’est arrêtée net, au beau milieu d’une note : quelqu’un avait refermé le couvercle, d’un coup sec.', enreg: 'i-film-gabriel', sansTexte: true,
+          enregIdee: 'Gabriel, le notaire, en costume, raconte en fronçant les sourcils.'},
+        {id: 'o-nora', qui: 'Nora', texte: 'Peu après, j’ai vu une ombre monter l’escalier de service, quelque chose serré contre la poitrine. Et j’ai entendu tinter une note.', enreg: 'i-film-nora', sansTexte: true,
+          enregIdee: 'Nora, au pied de l’escalier de service, montre les marches du doigt.'},
+        {id: 'o-oscar', qui: 'Oscar', texte: 'Quand j’ai apporté le café, la place sur la cheminée était vide. Dans la poussière, il restait la marque de quatre petits pieds.', enreg: 'i-film-oscar', sansTexte: true,
+          enregIdee: 'Oscar, en tablier de cuisine, un plateau de café à la main, montre la cheminée.'}]},
+      reponse: {gagneTitre: 'La valse interrompue', gagneTexte: 'La valse jouait ; le couvercle s’est refermé d’un coup sec ; une ombre a filé par l’escalier de service avec la boîte… et au café, il ne restait que la marque de ses pieds. Le voleur connaissait bien l’escalier de service : qui le prend chaque soir ?',
+        faux: 'Pas encore : suis la musique. Elle joue, elle s’arrête, puis…'},
+      indices: ['Au début, la boîte à musique joue encore.', 'La musique s’arrête avant que la boîte quitte le salon.', 'Le café arrive en dernier.']}
   },
 
   'q-empreinte': {

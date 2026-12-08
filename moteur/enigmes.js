@@ -33,7 +33,7 @@ const BLOCS = {plan: ['titre', 'photo', 'texte', 'regles', 'heures', 'plan', 'pi
 const MODELES = ['simple', 'plan', 'cartes', 'ordre', 'grille'];
 const MODELE_NOMS = {simple: 'Une réponse à trouver', plan: 'Le plan et les trajets', cartes: 'Des cartes à écarter', ordre: 'À remettre dans l’ordre', grille: 'Un plateau à traverser'};
 const CLAVIERS = {texte: 'En l’écrivant', chiffres: 'Sur un pavé de chiffres', lettres: 'Lettre par lettre (le pendu)'};
-const SORTES_O = {images: 'Des images', textes: 'Des témoignages', puzzle: 'Un puzzle'};
+const SORTES_O = {images: 'Des images', textes: 'Des témoignages audio', videos: 'Des témoignages vidéo', puzzle: 'Un puzzle'};   // V61 : les témoignages en voix enregistrée, ou filmés
 const MAXI_C = 12, MAXI_O = 9;
 const SORTES_G = {ronde: 'Un gardien qui fait sa ronde', dalles: 'Des dalles sûres'};   // V48
 const MINI_G = 3, MAXI_G = 10;
@@ -122,7 +122,7 @@ const PLAN = {
     {id: 'v', nom: 'Victor', couleur: '#6b3fa0', photo: '', voix: 'homme-age', dit: "J'ai travaillé dans le bureau jusqu'à 20 h 15. Ensuite, je suis allé lire au calme dans la véranda : à 21 h 00, j'y étais quand Margaux a crié. Je n'ai rien vu, rien entendu."}
   ],
   solution: [{h: 'cou', p: 'sam', m: 'sam', v: 'bur'}, {h: 'bib', p: 'sam', m: 'cui', v: 'bur'}, {h: 'cou', p: 'cui', m: 'sam', v: 'cou'}, {h: 'sal', p: 'cui', m: 'cou', v: 'bib'}, {h: 'sal', p: 'sam', m: 'bib', v: 'ver'}],
-  temoignages: {titre: 'Les témoignages'}, carnet: {titre: 'Ton carnet'},
+  temoignages: {titre: 'Les témoignages', ecouter: 'Écouter son témoignage', regarder: 'Regarder son témoignage'}, carnet: {titre: 'Ton carnet'},
   reponse: {question: 'Qui a cassé le vase, et à quelle heure ?', aide: 'Quand tes trajets sont prêts, accuse.', qui: 'v', quand: 3,
             gagneTitre: 'Victor, à 20 h 45 !', gagneTexte: "Pour aller du couloir à la véranda, Victor a dû traverser la bibliothèque : la véranda n'a pas d'autre porte. À 20 h 45, il y était seul avec le vase… et il s'est bien gardé de le dire.",
             fauxHeure: "C'est bien lui… mais pas à cette heure-là.", fauxQui: 'La bonne heure, mais pas la bonne personne.', faux: "Ce n'est pas ça… regarde qui est passé par la bibliothèque."},
@@ -211,7 +211,8 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   }
   if(t === 'ordre'){   // V47
     const c = x.ordre && typeof x.ordre === 'object' ? x.ordre : {};
-    let L = liste(c.liste, MAXI_O, (z, i) => ({texte: txt(z.texte), qui: txt(z.qui), voix: VOIX_ID.has(z.voix) ? z.voix : '', photo: txt(z.photo), photoIdee: txt(z.photoIdee)}));
+    let L = liste(c.liste, MAXI_O, (z, i) => ({texte: txt(z.texte), qui: txt(z.qui), voix: VOIX_ID.has(z.voix) ? z.voix : '', photo: txt(z.photo), photoIdee: txt(z.photoIdee),
+      enreg: txt(z.enreg), enregIdee: txt(z.enregIdee), sansTexte: !!z.sansTexte}));   // V61 : sa voix enregistrée (un son) ou filmée (une vidéo), et ce qui est écrit caché au joueur
     if(L.length < 2) L = clone(d.ordre.liste);
     o.ordre = {sorte: SORTES_O[c.sorte] ? c.sorte : 'images', grille: [2, 3, 4].includes(+c.grille) ? +c.grille : 3, titre: txt(c.titre, d.ordre.titre), aide: txt(c.aide, d.ordre.aide),
                verifier: txt(c.verifier).trim() ? c.verifier : d.ordre.verifier, bien: txt(c.bien, d.ordre.bien), photo: txt(c.photo), photoIdee: txt(c.photoIdee), liste: L};
@@ -225,7 +226,7 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   const ids = new Set();
   o.personnages = (Array.isArray(x.personnages) ? x.personnages : d.personnages).filter(p => p && typeof p.id === 'string' && p.id && !ids.has(p.id) && ids.add(p.id)).slice(0, MAXI_P)
     .map((p, i) => ({id: p.id, nom: txt(p.nom, 'Personnage'), couleur: /^#[0-9a-f]{6}$/i.test(p.couleur || '') ? p.couleur : COULEURS[i % COULEURS.length], photo: txt(p.photo), dit: txt(p.dit),
-      voix: VOIX_ID.has(p.voix) ? p.voix : '', pion: txt(p.pion), photoIdee: txt(p.photoIdee), pionIdee: txt(p.pionIdee)}));   // V36 : sa voix, sa figurine sur le plan ; V43 : ce que doivent montrer sa photo et sa figurine
+      voix: VOIX_ID.has(p.voix) ? p.voix : '', pion: txt(p.pion), photoIdee: txt(p.photoIdee), pionIdee: txt(p.pionIdee), enreg: txt(p.enreg), enregIdee: txt(p.enregIdee), sansTexte: !!p.sansTexte}));   // V61 : son témoignage enregistré (un son) ou filmé (une vidéo)   // V36 : sa voix, sa figurine sur le plan ; V43 : ce que doivent montrer sa photo et sa figurine
   if(o.personnages.length < 2) o.personnages = clone(d.personnages);
   const sol = Array.isArray(x.solution) ? x.solution : [];
   o.solution = o.heures.map((h, k) => { const s = sol[k] && typeof sol[k] === 'object' ? sol[k] : {}, z = {}; o.personnages.forEach(p => { if(PIECES[s[p.id]]) z[p.id] = s[p.id]; }); return z; });
@@ -234,7 +235,8 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
     nom: txt(ob.nom).slice(0, 60), forme: OBJETS[ob.forme] ? ob.forme : 'vase', fin: ob.fin === 'disparu' ? 'disparu' : 'casse'};   // V59 : son nom, sa forme, ce qu'il devient
   const pi = x.pieces && typeof x.pieces === 'object' ? x.pieces : {}; o.pieces = {};   // V59 : le nom de chaque pièce (vide : celui de départ)
   Object.keys(PIECES).forEach(k => { const v = txt(pi[k]).trim().slice(0, 30); if(v) o.pieces[k] = v; });
-  o.temoignages = {titre: txt((x.temoignages || {}).titre, d.temoignages.titre)};
+  const tm = x.temoignages && typeof x.temoignages === 'object' ? x.temoignages : {};
+  o.temoignages = {titre: txt(tm.titre, d.temoignages.titre), ecouter: txt(tm.ecouter, d.temoignages.ecouter), regarder: txt(tm.regarder, d.temoignages.regarder)};   // V61 : les mots des touches d'un témoignage enregistré
   const cn = x.carnet && typeof x.carnet === 'object' ? x.carnet : {};   // V40 : les mots de ses touches
   o.carnet = {titre: txt(cn.titre, d.carnet.titre), verifier: txt(cn.verifier).trim() ? cn.verifier : 'Vérifier mes trajets', effacer: txt(cn.effacer).trim() ? cn.effacer : 'Tout effacer'};
   o.reponse = {};
@@ -316,9 +318,9 @@ function images(x){   // les images de la galerie dont l'énigme a besoin (pour 
   const s = new Set(); if(!x) return [];
   if(x.photo) s.add(x.photo);
   ['bon', 'faux'].forEach(k => { const m = (x.messages || {})[k]; if(m && m.image) s.add(m.image); });   // V42 : l'image derrière un message
-  if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); if(p.pion) s.add(p.pion); }); }
+  if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); if(p.pion) s.add(p.pion); if(p.enreg) s.add(p.enreg); }); }
   if(x.modele === 'cartes') ((x.cartes || {}).liste || []).forEach(c => { if(c.photo) s.add(c.photo); });   // V47
-  if(x.modele === 'ordre'){ const R = x.ordre || {}; if(R.sorte === 'puzzle'){ if(R.photo) s.add(R.photo); } else (R.liste || []).forEach(e => { if(e.photo) s.add(e.photo); }); }
+  if(x.modele === 'ordre'){ const R = x.ordre || {}; if(R.sorte === 'puzzle'){ if(R.photo) s.add(R.photo); } else (R.liste || []).forEach(e => { if(e.photo) s.add(e.photo); if(e.enreg) s.add(e.enreg); }); }
   if(x.modele === 'grille'){ const g = x.grille || {}; ['gardien', 'joueur'].forEach(k => { if(g[k] && g[k].photo) s.add(g[k].photo); }); }   // V48 : les figurines
   return [...s];
 }
@@ -402,8 +404,18 @@ function voixFr(genre){
 const plH = n => +n > 1 ? ' heures' : ' heure';
 const pourDire = t => String(t || '').replace(/(\d{1,2})\s*h\s*(\d{2})/g, (m, h, mn) => h + plH(h) + (mn === '00' ? '' : ' ' + mn))   // « 20 h 15 » : vingt heures quinze
   .replace(/(\d{1,2})\s*h(?![a-zà-ÿ0-9])/gi, (m, h) => h + plH(h)).replace(/[«»"]/g, ' ').replace(/\s+/g, ' ').trim();
-let parole = null;   // ce qui parle en ce moment : {fin}
-function taire(){ const p = parole; parole = null; if(peutParler) try{ speechSynthesis.cancel(); }catch(e){} if(p && p.fin) p.fin(); }
+let parole = null;   // ce qui parle en ce moment : {fin} (et {a} : un son enregistré)
+function taire(){ const p = parole; parole = null; if(p && p.a) try{ p.a.pause(); p.a.removeAttribute('src'); p.a.load(); }catch(e){} if(peutParler) try{ speechSynthesis.cancel(); }catch(e){} if(p && p.fin) p.fin(); }
+function jouerSon(src, fin){   // V61 : une voix enregistrée (un son de la galerie) ; fin() quand c'est fini ou arrêté
+  taire(); if(!src || typeof Audio !== 'function') return false;
+  const a = new Audio(src), moi = {fin, a}; parole = moi;
+  const fini = () => { if(parole === moi){ parole = null; if(fin) fin(); } };
+  a.onended = fini; a.onerror = fini;
+  try{ const r = a.play(); if(r && r.catch) r.catch(fini); }catch(e){ fini(); return false; }
+  return true;
+}
+const sonDe = im => im && im.type === 'son' && im.src ? im.src : '';
+function ecouterEnreg(im, texte, voix, fin){ const s = sonDe(im); return s ? jouerSon(s, fin) : dire(texte, voix, fin); }   // V61 : l'enregistrement (pas « ecouter » : une énigme a déjà sa fonction ecouter, qui la cachait) s'il y en a un, sinon la voix de l'appareil
 function dire(texte, voix, fin){   // lit le texte, phrase par phrase (Chrome coupe les longs textes) ; fin() quand c'est fini ou arrêté
   taire(); if(!peutParler) return false;
   const T = VOIX.find(v => v.id === voix) || VOIX.find(v => v.id === 'femme'), moi = {fin}, v = voixFr(T.genre);
@@ -459,6 +471,26 @@ const CSS = `
 .enq .o-textes .o-pos{top:12px;left:10px}
 .enq .o-corps{display:grid;gap:2px}
 .enq .o-qui{font-size:13px;color:var(--e-warm);font-weight:600}
+.enq .o-videos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.enq .o-videos .o-case{display:block;position:relative}
+.enq .o-videos .o-img:empty + .o-corps{padding-top:28px}
+.enq .o-vplay{position:absolute;left:9px;right:9px;top:9px;aspect-ratio:16/9;display:grid;place-items:center;pointer-events:none}
+.enq .o-voir{pointer-events:auto;width:50px;height:50px;padding:0 0 0 4px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(11,21,19,.62);color:#fff;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.enq .o-voir:hover{background:rgba(242,183,102,.85);color:#0b1513}
+.enq .o-vplay .micro{pointer-events:auto;margin:0}
+.enq .ordre-g .o-vplay button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}   /* V61 : tenu, le ▶ soulève sa case */
+.enq .o-voir:focus-visible,.enq .t-vid:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.enq .o-cache{opacity:.5;font-style:italic}
+.enq .o-cache::before{content:'Caché au joueur : ';font-style:normal;font-weight:600}
+.enq .o-sans{font-size:20px;opacity:.7}
+.enq .t-vid{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;color:inherit}
+.enq .t-vid .portrait{margin:4px 0 8px}
+.enq .t-noir{height:160px}
+.enq .t-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;padding-left:5px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(11,21,19,.6);color:#fff;font-size:22px;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.enq .t-vid:hover .t-play{background:rgba(242,183,102,.9);color:#0b1513}
+.enq .t-row{margin-top:6px}
+.enq .t-ecoute{display:inline-flex;align-items:center;gap:8px}
+.enq .t-ecoute.on{background:var(--e-warm);color:#0b1513}
 .enq .o-puzzle .tuile{padding:0;border:0;border-radius:3px;aspect-ratio:16/9;background-color:#0b1513;background-repeat:no-repeat}
 .enq .o-puzzle .tuile.sel{transform:scale(.94)}
 /* V57 : ranger en glissant (Luc : « maintenir le doigt appuyé […] la main qui agrippe […] on les voit tous se déplacer au fur et à mesure ») */
@@ -987,8 +1019,19 @@ function rendre(hote, data0, opts0){
       return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}" aria-label="Morceau ${pos + 1}"${st ? ` style="${esc(st)}"` : ''}>${st ? '' : `<span class="o-num">${i + 1}</span>`}</button>`;
     }
     const e = R.liste[i], ph = image(e.photo), num = `<span class="o-pos">${pos + 1}</span>`;
-    if(R.sorte === 'textes') return `<div class="o-case"><button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}<span class="o-corps">${e.qui.trim() ? `<b class="o-qui">${esc(e.qui)}</b>` : ''}<span class="o-txt">${esc(e.texte)}</span></span></button>`
-      + (peutParler && e.texte.trim() ? `<button type="button" class="micro o-dire" data-dire="${i}" aria-label="Écouter" aria-pressed="false">${MICRO}</button>` : '') + '</div>';
+    if(R.sorte === 'textes' || R.sorte === 'videos'){   // V61 : un témoignage, écrit, enregistré (un son) ou filmé (une vidéo) ; ce qui est écrit peut être caché au joueur
+      const en = image(e.enreg), vid = R.sorte === 'videos' && en && en.type === 'video', ecrit = e.texte.trim() && (!e.sansTexte || O.edition || !(vid || sonDe(en)));   // caché seulement s'il y a l'enregistrement
+      const corps = `<span class="o-corps">${e.qui.trim() ? `<b class="o-qui">${esc(e.qui)}</b>` : ''}${ecrit ? `<span class="o-txt${e.sansTexte && O.edition ? ' o-cache' : ''}">${esc(e.texte)}</span>` : e.qui.trim() ? '' : `<span class="o-txt o-sans" aria-hidden="true">${R.sorte === 'videos' ? '▶' : '🔊'}</span>`}</span>`;
+      if(R.sorte === 'videos'){
+        const af = vid ? (en.affiche ? `<img class="o-photo" alt="" src="${esc(en.affiche)}" draggable="false">` : `<video class="o-photo" muted playsinline preload="metadata" src="${esc(en.src)}#t=0.5"></video>`)
+          : O.edition && e.enregIdee.trim() ? '<span class="c-afaire" title="La vidéo, à faire">🎬</span>' : '';
+        return `<div class="o-case o-vcase"><button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}<span class="o-img">${af}</span>${corps}</button>`
+          + (vid ? `<span class="o-vplay"><button type="button" class="o-voir" data-voir-o="${i}" aria-label="Regarder${e.qui.trim() ? ' ' + esc(e.qui) : ''}">▶</button></span>`
+            : peutParler && e.texte.trim() ? `<span class="o-vplay"><button type="button" class="micro o-dire" data-dire="${i}" aria-label="Écouter" aria-pressed="false">${MICRO}</button></span>` : '') + '</div>';
+      }
+      return `<div class="o-case"><button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}${corps}</button>`
+        + (sonDe(en) || (peutParler && e.texte.trim()) ? `<button type="button" class="micro o-dire" data-dire="${i}" aria-label="Écouter${e.qui.trim() ? ' ' + esc(e.qui) : ''}" aria-pressed="false">${MICRO}</button>` : '') + '</div>';
+    }
     return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}<span class="o-img">${ph ? media(ph, 'o-photo') : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : ''}</span>${e.texte.trim() ? `<span class="o-txt">${esc(e.texte)}</span>` : ''}</button>`;
   }
   const ordreVu = () => O.edition ? Array.from({length: nbO()}, (v, i) => i) : S.ordre;   // dans l'atelier : le bon ordre
@@ -1324,9 +1367,15 @@ function rendre(hote, data0, opts0){
   function rendreTemoin(){
     const tb = $r('.temoins'), c = $r('.dit-carte'); if(!tb || !c) return;
     tb.innerHTML = X.personnages.map((p, i) => `<button type="button" data-i="${i}" class="${i === S.temoin ? 'on' : ''}" aria-pressed="${i === S.temoin}"><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</button>`).join('');
-    const p = X.personnages[S.temoin];
+    const p = X.personnages[S.temoin], en = image(p.enreg), vid = en && en.type === 'video', son = sonDe(en), T = X.temoignages;
     taire();
-    c.innerHTML = `${media(srcDe(O, p.photo), 'portrait')}<h3><span class="pt" style="background:${p.couleur}"></span><span class="nom-temoin">${esc(p.nom)}</span>${peutParler && p.dit ? `<button type="button" class="micro" aria-pressed="false" aria-label="Écouter ${esc(p.nom)}" title="Écouter ${esc(p.nom)}">${MICRO}</button>` : ''}</h3><p class="dit">« ${esc(p.dit)} »</p>`;
+    const ph = vid ? `<button type="button" class="t-vid" aria-label="${esc(T.regarder || 'Regarder')} : ${esc(p.nom)}">${en.affiche ? `<img class="portrait" alt="" src="${esc(en.affiche)}" draggable="false">` : media(srcDe(O, p.photo), 'portrait') || '<span class="portrait t-noir"></span>'}<span class="t-play" aria-hidden="true">▶</span></button>`
+      : media(srcDe(O, p.photo), 'portrait');   // V61 : filmé, la vidéo (son image, ▶) prend la place de la photo
+    const mic = !vid && (son || (peutParler && p.dit)) ? `<button type="button" class="micro" aria-pressed="false" aria-label="Écouter ${esc(p.nom)}" title="Écouter ${esc(p.nom)}">${MICRO}</button>` : '';
+    const ecrit = p.dit.trim() && (!p.sansTexte || O.edition || !(vid || son));   // V61 : ce qui est écrit peut être caché au joueur (il écoute, il regarde)
+    const tch = !ecrit && vid && T.regarder.trim() ? `<button type="button" class="btn ghost t-bloc t-voir-t">▶ ${esc(T.regarder)}</button>`
+      : !ecrit && son && T.ecouter.trim() ? `<button type="button" class="btn ghost t-bloc t-ecoute" aria-pressed="false">${MICRO}${esc(T.ecouter)}</button>` : '';
+    c.innerHTML = `${ph}<h3><span class="pt" style="background:${p.couleur}"></span><span class="nom-temoin">${esc(p.nom)}</span>${mic}</h3>${ecrit ? `<p class="dit${p.sansTexte && O.edition ? ' o-cache' : ''}">« ${esc(p.dit)} »</p>` : ''}${tch ? `<div class="row t-row">${tch}</div>` : ''}`;
   }
   function majChoix(){
     const qu = $r('.qui'), qd = $r('.quand');
@@ -1457,14 +1506,14 @@ function rendre(hote, data0, opts0){
     if(!a) r.L.forEach(n => { if(n !== r.n) n.style.transform = ''; });
     setTimeout(fin, 170);
   }
-  geste('pointerdown', e => {
-    const t = e.target.closest('.ordre-g .tuile[data-p]');
+  geste('pointerdown', e => {   // V61 : tenir le ▶ d'une vidéo (au milieu de sa case) la soulève aussi ; le toucher sans le tenir la lance
+    const vp = e.target.closest('.ordre-g .o-vplay'), t = e.target.closest('.ordre-g .tuile[data-p]') || (vp && vp.closest('.o-case') && vp.closest('.o-case').querySelector('.tuile[data-p]'));
     if(!t || O.edition || S.fin || rg || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const doigt = e.pointerType !== 'mouse';
     if(!doigt) e.preventDefault();   // à la souris : pas de texte sélectionné
     rg = {de: +t.dataset.p, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, pid: e.pointerId, doigt, tenu: false};
     rg.t = setTimeout(() => { if(rg && !rg.tenu){ rgSoulever(); if(rg) rgBouger(rg.x, rg.y); } }, doigt ? 300 : 200);
-    try{ t.setPointerCapture(e.pointerId); }catch(er){}
+    try{ (vp && e.target.closest('button') || t).setPointerCapture(e.pointerId); }catch(er){}   // le ▶ garde son toucher : touché sans être tenu, il lance la vidéo
   });
   geste('pointermove', e => {
     if(!rg || e.pointerId !== rg.pid) return;
@@ -1480,7 +1529,7 @@ function rendre(hote, data0, opts0){
   geste('pointerup', e => { if(rg && e.pointerId === rg.pid) rgPoser(false); });
   geste('pointercancel', e => { if(rg && e.pointerId === rg.pid) rgPoser(true); });
   geste('touchmove', e => { if(rg && rg.tenu) e.preventDefault(); }, {passive: false});   // la case tenue : la page ne défile pas sous le doigt
-  geste('contextmenu', e => { if(!O.edition && e.target.closest('.ordre-g .tuile')) e.preventDefault(); });   // l'appui long ne montre pas de menu
+  geste('contextmenu', e => { if(!O.edition && e.target.closest('.ordre-g .tuile, .ordre-g .o-vplay')) e.preventDefault(); });   // l'appui long ne montre pas de menu
   geste('click', e => {
     const T = e.target, c = s => T.closest(s);
     if(c('.trouve')){ if(O.quandFini && !O.edition) O.quandFini(); return; }   // V46 : la réponse est sur un autre téléphone : on passe à la suite ensemble
@@ -1496,12 +1545,13 @@ function rendre(hote, data0, opts0){
     else if((b = c('.carnet tr[data-t]'))){ S.t = +b.dataset.t; S.pion = null; dessiner(); const pl = $r('.plan'); if(pl) pl.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'center'}); }
     else if(c('.copie')){ const pos = P(); X.personnages.forEach(p => { if(pos[S.t - 1][p.id] && !pos[S.t][p.id]) pos[S.t][p.id] = pos[S.t - 1][p.id]; }); dessiner(); if(sol && O.quandSolution) O.quandSolution(clone(X.solution)); }
     else if((b = c('.temoins [data-i]'))){ S.temoin = +b.dataset.i; rendreTemoin(); }
-    else if((b = c('.dit-carte .micro'))){   // V36 : le témoin lit son témoignage, avec sa voix ; un second appui l'arrête
+    else if((b = c('.dit-carte .micro') || c('.dit-carte .t-ecoute'))){   // V36 : le témoin lit son témoignage, avec sa voix ; un second appui l'arrête ; V61 : sa voix enregistrée s'il y en a une
       if(b.classList.contains('on')){ taire(); return; }
       const p = X.personnages[S.temoin]; if(!p) return;
-      const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
-      if(dire(p.dit, p.voix, fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+      const B = [...b.closest('.dit-carte').querySelectorAll('.micro,.t-ecoute')], marque = on => B.forEach(x => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+      if(ecouterEnreg(image(p.enreg), p.dit, p.voix, () => marque(false))) marque(true);
     }
+    else if(c('.dit-carte .t-vid') || c('.dit-carte .t-voir-t')){ const p = X.personnages[S.temoin], v = p && image(p.enreg); if(v){ taire(); voirVideo(v, p.nom); } }   // V61 : son témoignage filmé, en grand, avec le son
     else if(c('.verifier')){
       let faux = 0, manquent = 0;
       X.heures.forEach((h, k) => X.personnages.forEach(p => { const r = S.pos[k][p.id], v = (X.solution[k] || {})[p.id]; if(!r) manquent++; else if(v && r !== v) faux++; }));
@@ -1533,9 +1583,10 @@ function rendre(hote, data0, opts0){
       b.classList.toggle('barree', on); b.setAttribute('aria-pressed', String(on)); const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); return true; }
     if((b = c('.cq [data-cq]'))){ S.carte = b.dataset.cq; const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); const d = $r('.designer'); if(d) d.disabled = false; return true; }
     if(c('.designer')){ if(!S.carte || S.fin) return true; if(S.carte === X.reponse.bonne) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); else rate(null); return true; }
-    if((b = c('.o-dire'))){ if(b.classList.contains('on')){ taire(); return true; } const e = X.ordre.liste[+b.dataset.dire]; if(!e) return true;
+    if((b = c('.o-dire'))){ if(Date.now() - (S.rgFin || 0) < 500) return true; if(b.classList.contains('on')){ taire(); return true; } const e = X.ordre.liste[+b.dataset.dire]; if(!e) return true;
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
-      if(dire(e.texte, e.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } return true; }
+      if(ecouterEnreg(image(e.enreg), e.texte, e.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } return true; }
+    if((b = c('.o-voir'))){ if(Date.now() - (S.rgFin || 0) < 500) return true; const e = X.ordre.liste[+b.dataset.voirO], v = e && image(e.enreg); if(v){ taire(); voirVideo(v, e.qui); } return true; }   // V61 : le témoignage filmé, en grand, avec le son
     if((b = c('.tuile[data-p]'))){ if(O.edition || S.fin || Date.now() - (S.rgFin || 0) < 500) return true;   // V57 : on ne range plus en touchant deux cases, mais en glissant
       if(!S.rgAstuce){ S.rgAstuce = true; toast(hote, 'Tiens-la appuyée, puis glisse-la à sa place'); }
       return true; }
@@ -1765,7 +1816,7 @@ function voirGrand(h, nom){
   const g = document.createElement('div'); g.className = 'enq-grand';
   g.innerHTML = `<div class="g-box" role="dialog" aria-modal="true" aria-label="${esc(nom || 'En grand')}">${h}</div><button type="button" class="g-x" aria-label="Fermer">✕</button>`;
   g.addEventListener('click', e => { if(e.target === g || e.target.closest('.g-x')) fermerGrand();
-    const m = e.target.closest('.g-micro'); if(m){ if(m.classList.contains('on')){ taire(); return; } if(dire(m.dataset.dit, m.dataset.voix, () => m.classList.remove('on'))) m.classList.add('on'); } });
+    const m = e.target.closest('.g-micro'); if(m){ if(m.classList.contains('on')){ taire(); return; } const f = () => m.classList.remove('on'); if(m.dataset.son ? jouerSon(m.dataset.son, f) : dire(m.dataset.dit, m.dataset.voix, f)) m.classList.add('on'); } });
   document.body.appendChild(g); grand = g; document.addEventListener('keydown', echapGrand, true);
   const v = g.querySelector('video'); if(v){ const r = v.play(); if(r && r.catch) r.catch(() => {}); }
   setTimeout(() => { const x = g.querySelector('.g-x'); if(x && grand === g) x.focus({preventScroll: true}); }, 30);
@@ -1785,7 +1836,7 @@ function personnages(hote, data0, opts0){
   const im = id => srcDe(O, id);
   const vide = t => O.edition ? `<div class="enq-place">${esc(t)}</div>` : '';
   const touches = g => {
-    const ec = g.histoire && g.histoire.trim() && peutParler && X.ecouter.trim() ? `<button type="button" class="btn ghost t-bloc f-ecoute${S.parle === g.id ? ' on' : ''}" data-dit="${esc(g.id)}">${MICRO}${esc(X.ecouter)}</button>` : '';
+    const ec = (sonDe(im(g.enreg)) || (g.histoire && g.histoire.trim() && peutParler)) && X.ecouter.trim() ? `<button type="button" class="btn ghost t-bloc f-ecoute${S.parle === g.id ? ' on' : ''}" data-dit="${esc(g.id)}">${MICRO}${esc(X.ecouter)}</button>` : '';
     const vo = g.video && im(g.video) && X.voir.trim() ? `<button type="button" class="btn ghost t-bloc f-voir" data-voir="${esc(g.id)}">${esc(X.voir)}</button>` : '';
     return ec || vo ? `<div class="f-touches">${ec}${vo}</div>` : '';
   };
@@ -1838,7 +1889,7 @@ function personnages(hote, data0, opts0){
     const c = s => e.target.closest(s); let b;
     if((b = c('[data-dit]'))){ const g = qui(b.dataset.dit); if(!g) return; e.stopPropagation();
       if(S.parle === g.id){ taire(); return; }
-      if(dire(g.histoire, g.timbre || 'femme', () => { if(S.parle === g.id){ S.parle = ''; tout(); } })){ S.parle = g.id; tout(); } return; }
+      if(ecouterEnreg(im(g.enreg), g.histoire, g.timbre || 'femme', () => { if(S.parle === g.id){ S.parle = ''; tout(); } })){ S.parle = g.id; tout(); } return; }   // V61 : son histoire enregistrée, s'il y en a une
     if((b = c('[data-voir]'))){ const g = qui(b.dataset.voir); if(g) voirVideo(im(g.video), g.nom); return; }
     if(c('.u-prec')){ if(S.i > 0){ taire(); S.i--; tout(); } return; }
     if(c('.u-suiv')){ taire(); if(S.i < gens().length - 1){ S.i++; tout(); } else if(O.edition) toast(hote, 'Dans le jeu, on passe à la page suivante.'); else if(O.quandFini) O.quandFini(null); return; }
@@ -1848,7 +1899,7 @@ function personnages(hote, data0, opts0){
     else {   // sans vidéo : sa fiche en grand (sa photo, son nom, son histoire, sa voix)
       const ph = im(g.photo);
       voirGrand(`<div class="g-fiche">${ph ? media(ph, 'g-photo') : ''}<div class="g-txt"><h2>${esc(g.nom || '')}</h2>${g.role ? `<p class="g-role">${esc(g.role)}</p>` : ''}${g.histoire ? `<p class="g-hist">${esc(g.histoire)}</p>` : g.resume ? `<p class="g-hist">${esc(g.resume)}</p>` : ''}`
-        + (g.histoire && peutParler ? `<button type="button" class="g-micro" data-dit="${esc(g.histoire)}" data-voix="${esc(g.timbre || 'femme')}">${MICRO}${esc(X.ecouter || 'Écouter')}</button>` : '') + '</div></div>', g.nom);
+        + (sonDe(im(g.enreg)) || (g.histoire && peutParler) ? `<button type="button" class="g-micro" data-dit="${esc(g.histoire || '')}" data-voix="${esc(g.timbre || 'femme')}" data-son="${esc(sonDe(im(g.enreg)))}">${MICRO}${esc(X.ecouter || 'Écouter')}</button>` : '') + '</div></div>', g.nom);
     }
   };
   hote.addEventListener('click', clic);
@@ -1861,6 +1912,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', ensemble: 'sans', qr: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 60, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
-  VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
+window.Enigmes = {version: 61, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+  VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

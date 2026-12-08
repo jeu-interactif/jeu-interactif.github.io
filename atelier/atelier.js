@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V60 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V61 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -65,7 +65,8 @@ const ENIGMES_DEPART = [   // V20, Luc (06/12/2026) : les énigmes de départ de
   {id: 'q-indice', nom: 'Retrouver un indice', principe: 'Un maître de cérémonie cache un indice dans sa propre maison et le prend en photo. Une IA crée des mots autour de cette photo pour faire comprendre l\'indice, mais sans dire les mots principaux.'},
   {id: 'q-sol', nom: 'Les zones au sol', principe: 'Au sol, des zones où il ne faut pas marcher et des zones où il faut marcher. Le téléphone ou la tablette du joueur principal (celui qui fait le jeu) lui permet de regarder ses pieds ; le téléphone d\'un autre joueur regarde s\'il respecte le jeu ; et le jeu surveille les pieds du joueur pour voir s\'il gagne ou perd.'},
   {id: 'q-ordre', nom: 'Remettre les images dans l\'ordre', principe: 'Plusieurs images qui racontent une histoire, comme une BD : le joueur doit les remettre dans le bon ordre pour résoudre l\'énigme.'},
-  {id: 'q-temoignages', nom: 'Remettre les témoignages dans l\'ordre', principe: 'Les témoignages des gens qui étaient là, en petites séquences vidéo ou audio : le joueur les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.'},
+  {id: 'q-temoignages', nom: 'Remettre les témoignages audio dans l\'ordre', principe: 'Les témoignages des gens qui étaient là, en voix enregistrées : le joueur les écoute et les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.'},
+  {id: 'q-temoignages-video', apres: 'q-temoignages', nom: 'Remettre les témoignages vidéo dans l\'ordre', principe: 'Les témoignages des gens qui étaient là, en petites séquences vidéo : le joueur les regarde et les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.'},   // V61 (Luc, 08/12 : « ces 3 cas, puzzle, témoignage ou photo, soient séparés […] soit sur la base de audio, soit sur la base de vidéo. Donc j'en veux 4 »)
   {id: 'q-empreinte', nom: 'Reconnaître une empreinte', principe: 'Reconnaître la forme laissée par un objet : une empreinte de pied dans la terre, la marque d\'un objet qui s\'est cassé, ou une voiture qui a peut-être percuté quelque chose et qu\'on reconnaît à sa couleur.'},
   {id: 'q-ment', nom: 'Savoir qui ment', principe: 'Plusieurs témoignages : le joueur les confronte aux indices. L’un d’eux ne tient pas, les indices montrent que ce qu’il dit est faux : ce témoin ment, on comprend qu’il est responsable, et l’enquête se dirige vers lui.'},
   {id: 'q-plan', nom: 'Le plan et les trajets', principe: 'Un plan du lieu vu de dessus, comme un plateau de Cluedo : à partir des témoignages des personnes présentes, on y déplace chaque personnage le long de son trajet, en marquant les moments où ils se sont croisés. On retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.'},
@@ -83,7 +84,8 @@ const CHAPITRES_DEPART = [
   {id: 'ch-manoir-interieur', nom: 'L\'intérieur du manoir', parent: 'ch-manoir-realiste'},
   {id: 'ch-personnages', nom: 'Les personnages', parent: ''},
   {id: 'ch-figurines', nom: 'Les figurines (les pions)', parent: 'ch-personnages'},   // V36
-  {id: 'ch-visages', nom: 'Les visages', parent: 'ch-personnages'}
+  {id: 'ch-visages', nom: 'Les visages', parent: 'ch-personnages'},
+  {id: 'ch-voix', nom: 'Les voix et les vidéos des invités', parent: 'ch-personnages'}   // V61 : les témoignages enregistrés et filmés des exemples de la boîte à énigmes
 ];
 const IMAGES_DEPART = [
   {id: 'i-grilles-crepuscule', nom: 'Au crépuscule', type: 'photo', fichier: 'images/i-grilles-crepuscule.jpg', sha: 'd0f40e7d31da48873524177d1cc1ea13e9255e85', vignette: 'images/i-grilles-crepuscule-v.jpg', chapitre: 'ch-manoir-grilles'},
@@ -152,10 +154,27 @@ const IMAGES_DEPART = [
   {id: 'i-figurines', nom: 'Les dix figurines (les pions)', type: 'photo', fichier: 'images/i-figurines.png', sha: '1016f4b6d26e23cb9c8f5085cf0689351c7a0db1', vignette: 'images/i-figurines-v.jpg', chapitre: 'ch-personnages'},
   // V34 (Luc, 06/12 : « est-ce que tu peux la mettre sur la galerie de jeux interactifs pour voir si la lecture est bonne ? ») : l'essai Google Flow, 8 s avec le son
   {id: 'i-conteur-flow', nom: 'Le conteur au coin du feu (essai Google Flow, avec le son)', type: 'video', fichier: 'images/i-conteur-flow.mp4', sha: '6520337fc4440e34746cfda12ec6c8f53aa4cee8',
-   affiche: 'images/i-conteur-flow.jpg', shaAffiche: '0c41e7533e27ef3f32b1ca10d8fa99877c2d6f30', vignette: 'images/i-conteur-flow-v.jpg', chapitre: 'ch-personnages'}
+   affiche: 'images/i-conteur-flow.jpg', shaAffiche: '0c41e7533e27ef3f32b1ca10d8fa99877c2d6f30', vignette: 'images/i-conteur-flow-v.jpg', chapitre: 'ch-personnages'},
+  // V61 (Luc, 08/12 : « des voix enregistrées et des vidéos enregistrées […] soit sur la base de audio, soit sur la base de vidéo ») : les invités témoignent,
+  // enregistrés (« Dans le noir ») et filmés (« La boîte à musique ») : les voix de Windows (outils/jeu3/manoir.py)
+  {id: 'i-voix-oscar', nom: 'Oscar : la vitrine fermée à clé (voix)', type: 'son', fichier: 'images/i-voix-oscar.m4a', sha: '567f772313d1f7913cbc2f63ebad9b6c3137f769', duree: 7.1, chapitre: 'ch-voix'},
+  {id: 'i-voix-ines', nom: 'Inès : la veste sur la chaise (voix)', type: 'son', fichier: 'images/i-voix-ines.m4a', sha: 'e47d2eb080a9f5c2d26f693834eefe36d29718ed', duree: 6.0, chapitre: 'ch-voix'},
+  {id: 'i-voix-jeanne', nom: 'Jeanne : la pendule (voix)', type: 'son', fichier: 'images/i-voix-jeanne.m4a', sha: 'c704a058864c58c112cbba1f557a1182bc5bdd1b', duree: 6.2, chapitre: 'ch-voix'},
+  {id: 'i-voix-paul', nom: 'Paul : dans le noir (voix)', type: 'son', fichier: 'images/i-voix-paul.m4a', sha: 'ff6ce659af5987a1b3fb2694337823592e80e6b3', duree: 6.0, chapitre: 'ch-voix'},
+  {id: 'i-voix-lise', nom: 'Lise : la vitrine ouverte (voix)', type: 'son', fichier: 'images/i-voix-lise.m4a', sha: '80a2cd9229972a4ec8f212c6d473ac49d8ee6ff6', duree: 5.7, chapitre: 'ch-voix'},
+  {id: 'i-film-claire', nom: 'Claire : la valse (vidéo)', type: 'video', fichier: 'images/i-film-claire.mp4', sha: '38ee52afd30111f1fb40bb3ab926f762ef6a34b0',
+   affiche: 'images/i-film-claire.jpg', shaAffiche: 'e0d90dc659219c0caef730e3e8289c1f3096d027', vignette: 'images/i-film-claire-v.jpg', chapitre: 'ch-voix'},
+  {id: 'i-film-gabriel', nom: 'Gabriel : le couvercle (vidéo)', type: 'video', fichier: 'images/i-film-gabriel.mp4', sha: '2b48524f44b284ea628f046e9e98388952c6d921',
+   affiche: 'images/i-film-gabriel.jpg', shaAffiche: '9f9060e4ed8feeacc1fd3df375fba08c1b95df8a', vignette: 'images/i-film-gabriel-v.jpg', chapitre: 'ch-voix'},
+  {id: 'i-film-nora', nom: 'Nora : l’escalier de service (vidéo)', type: 'video', fichier: 'images/i-film-nora.mp4', sha: '29c52f110b8ab4a05165d471715910916948903f',
+   affiche: 'images/i-film-nora.jpg', shaAffiche: '664e98afeb7a84586e46ab3008b9669d15de8462', vignette: 'images/i-film-nora-v.jpg', chapitre: 'ch-voix'},
+  {id: 'i-film-oscar', nom: 'Oscar : le café (vidéo)', type: 'video', fichier: 'images/i-film-oscar.mp4', sha: '18b24bbf6aaa11591d102e55975a0d92b2f63c14',
+   affiche: 'images/i-film-oscar.jpg', shaAffiche: '433742254f2742b17af7b0468bf3ba31633a5ba8', vignette: 'images/i-film-oscar-v.jpg', chapitre: 'ch-voix'}
 ];
 // une énigme de départ que Luc a précisée ensuite : [id, son ancien texte] ; mise à jour seulement s'il n'a pas changé ce texte lui-même
-const RETOUCHES = [['q-plan', 'À partir des témoignages des personnes présentes, on dessine le plan du lieu et le trajet de chacun, avec les moments où ils se sont croisés : on retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.']];
+const RETOUCHES = [['q-plan', 'À partir des témoignages des personnes présentes, on dessine le plan du lieu et le trajet de chacun, avec les moments où ils se sont croisés : on retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.'],
+  ['q-temoignages', 'Remettre les témoignages dans l\'ordre', 'nom'],   // V61 : les témoignages audio, à part des vidéo
+  ['q-temoignages', 'Les témoignages des gens qui étaient là, en petites séquences vidéo ou audio : le joueur les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.']];
 /* ---------- V35 (Luc, 06/12/2026 : « créer un autre jeu numéro 2 que tu inventes entièrement avec ce qu'on a déjà préparé en utilisant des énigmes,
    les pages, des touches qui permettent d'aller de l'un à l'autre […] et même mettre la séquence vidéo à un endroit pour montrer comment on pourrait s'en servir ») ----------
    « Jeu 2 : La Nuit de l'horloger », inventé par Claude avec la galerie : les photos du manoir, Victor Delmas (le conteur de la vidéo, avec le son),
@@ -295,11 +314,13 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
   ENIGMES_DEPART.forEach(q => {
     if(o.graines.includes(q.id)) return;
     o.graines.push(q.id);
-    if(!o.enigmes.some(x => x.id === q.id)) o.enigmes.push(Object.assign({question: '', reponse: '', indice: ''}, q));
+    if(o.enigmes.some(x => x.id === q.id)) return;
+    const z = Object.assign({question: '', reponse: '', indice: ''}, q), i = q.apres ? o.enigmes.findIndex(x => x.id === q.apres) : -1; delete z.apres;
+    if(i >= 0) o.enigmes.splice(i + 1, 0, z); else o.enigmes.push(z);   // V61 : à côté de sa voisine (les témoignages vidéo après les témoignages audio)
   });
-  RETOUCHES.forEach(([id, avant]) => {   // V27 : le principe précisé par Luc remplace l'ancien, s'il est resté tel quel
-    const q = o.enigmes.find(x => x.id === id), d = ENIGMES_DEPART.find(x => x.id === id);
-    if(q && d && q.principe === avant) q.principe = d.principe;
+  RETOUCHES.forEach(([id, avant, cle]) => {   // V27 : le principe précisé par Luc remplace l'ancien, s'il est resté tel quel ; V61 : aussi le nom (cle)
+    const q = o.enigmes.find(x => x.id === id), d = ENIGMES_DEPART.find(x => x.id === id), k = cle || 'principe';
+    if(q && d && q[k] === avant) q[k] = d[k];
   });
   if(!Array.isArray(o.chapitres)) o.chapitres = [];
   CHAPITRES_DEPART.forEach(c => {   // V30 : les chapitres de départ de la Galerie photos
@@ -329,6 +350,11 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
     o.graines.push('g-stock48');
     (o.enigmes || []).forEach(q => { const s = (window.STOCK_ENIGMES || {})[q.id], x = s && s.enigme; if(!x || x.modele !== 'grille') return; const vide = k => !String(q[k] || '').trim();
       if(vide('question')) q.question = x.texte || ''; if(vide('indice')) q.indice = (x.indices || [])[0] || ''; });
+  }
+  if(!o.graines.includes('g-stock61')){   // V61 : l'énigme des témoignages vidéo, nouvelle : son texte et son premier indice dans la galerie (seulement là où rien n'est écrit)
+    o.graines.push('g-stock61');
+    const q = (o.enigmes || []).find(x => x.id === 'q-temoignages-video'), s = (window.STOCK_ENIGMES || {})['q-temoignages-video'], x = s && s.enigme;
+    if(q && x){ if(!String(q.question || '').trim()) q.question = x.texte || ''; if(!String(q.indice || '').trim()) q.indice = (x.indices || [])[0] || ''; }
   }
   if(!o.graines.includes('g-ranger-dessins')){   // V30 : les dessins du manoir (faits par Claude) vont dans « Manoir enfantin », une fois
     o.graines.push('g-ranger-dessins');
@@ -412,6 +438,8 @@ function normImage(x){   // V30 : son chapitre (im.chapitre), et les vidéos (le
   if(x.type === 'photo') return Object.assign({id: x.id, nom: x.nom || 'Photo', type: 'photo', fichier: x.fichier || 'images/' + x.id + '.jpg', sha: x.sha || null, chapitre}, vg);
   if(x.type === 'video') return Object.assign({id: x.id, nom: x.nom || 'Vidéo', type: 'video', fichier: x.fichier || 'images/' + x.id + '.mp4', sha: x.sha || null,
                                  affiche: x.affiche || 'images/' + x.id + '.jpg', shaAffiche: x.shaAffiche || null, chapitre}, vg);
+  if(x.type === 'son') return Object.assign({id: x.id, nom: x.nom || 'Son', type: 'son', fichier: x.fichier || 'images/' + x.id + '.m4a', sha: x.sha || null,   // V61 : une voix enregistrée
+                                 duree: +x.duree > 0 ? Math.round(+x.duree*10)/10 : 0, chapitre}, vg);
   return {id: x.id, nom: x.nom || 'Dessin', type: 'dessin', base: x.base || 'manoir', reglages: Object.assign({}, REGLAGES_DEPART, x.reglages || {}), chapitre};
 }
 const TEMPS = ['apparition', 'delai', 'duree', 'sortie', 'sortieA', 'sortieDuree'];   // V21 : la Chronologie d'un fond
@@ -623,9 +651,10 @@ const fondCourant = p => { if(!Array.isArray(p.fonds) || !p.fonds.length) p.fond
 const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x && x.image).map(x => ({type: 'image', image: x.image}));
 const imagesEnigme = p => p.type === 'enigme' && window.Enigmes ? Enigmes.images(p.enigme).map(id => ({type: 'image', image: id})) : [];   // V32 : la photo, le plan, les personnages
 const imagesPersos = (p, j) => p.type === 'personnages' && j ? (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean)   // V41 : la photo de près, le pion, la vidéo de chacun
-  .flatMap(f => ['photo', 'pion', 'video'].map(k => f[k])).filter(Boolean).map(id => ({type: 'image', image: id})) : [];
+  .flatMap(f => ['photo', 'pion', 'video', 'enreg'].map(k => f[k])).filter(Boolean).map(id => ({type: 'image', image: id})) : [];   // V61 : son histoire enregistrée
 const imagesTouches = p => (p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.fonction && e.fonction.type === 'video' && e.fonction.video).map(e => ({type: 'image', image: e.fonction.video}));   // V41 : « Montrer une vidéo »
-const imagesPage = (p, j) => imagesEnigme(p).concat(imagesPersos(p, j), imagesTouches(p));
+const imagesVoix = p => (p.elements || []).filter(e => e.type === 'texte' && !e.cote && e.enreg).map(e => ({type: 'image', image: e.enreg}));   // V61 : la voix enregistrée d'un texte
+const imagesPage = (p, j) => imagesEnigme(p).concat(imagesPersos(p, j), imagesTouches(p), imagesVoix(p));
 function imagesPosees(j){   // V31 : les images posées sur les pages d'un jeu (fonds compris ; pages et éléments mis de côté aussi)
   const s = new Set();
   (j.pages || []).concat(j.cote || []).forEach(p => imagesDuFond(p).concat(p.elements || [], imagesPage(p, j)).forEach(e => { if(e.type === 'image' && e.image) s.add(e.image); }));
@@ -1019,15 +1048,17 @@ function outilsT(o){   // o.A(outil, valeur) : l'action de chaque outil ; chaque
 // au lieu de la zone photo, il sera marqué storyboard de la photo […] la storyboard soit gardée en masqué […] Si on reclique dessus pour choisir, on voit encore la storyboard » ;
 // la vidéo : « le mot choisir et le logo de la caméra qui est en dessous […] l'image caractéristique de la vidéo […] avec le petit logo vidéo dessus, avec la touche play »)
 const IC_PHOTO = '<svg class="cph-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="9.5" r="1.8" fill="currentColor"/><path d="M3.5 17.5l5.5-5.5 4 4 3-3 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const IC_SON = '<svg class="cph-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5H7L11.5 5.5v13L7 14.5H3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 9a4 4 0 0 1 0 6M17.8 6.4a7.6 7.6 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';   // V61 : un son
 const IC_VIDEO = '<svg class="cph-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const AIDE_MONTRER_CT = 'Ce qu’elle doit montrer (pour la demander à une IA) : le lieu, le moment, la lumière, ce qui doit se voir au milieu ; couchée, 16:9';
 function casePh(o){   // o : act (l'ouvre), im (son id), sorte (photo, image, figurine, video), ouvert, galerie (html), aide (au survol), idee {attr, v, ph} (le storyboard), sans, cote (sa taille, à côté), lib, id, idChoix
-  const s = o.sorte || 'photo', x = o.im && trouver(P.images, o.im), vid = s === 'video' || !!(x && x.type === 'video'), mot = s === 'video' ? 'vidéo' : s;
-  const la = o.la || (mot === 'image' ? 'l’image' : 'la ' + mot), coul = !x && o.couleur ? o.couleur : '';   // V57 : le fond : une couleur unie remplit le carré
+  const s = o.sorte || 'photo', x = o.im && trouver(P.images, o.im), son = x ? x.type === 'son' : s === 'son' || s === 'enreg', vid = !son && (s === 'video' || !!(x && x.type === 'video'));   // V61 : un son, un enregistrement (son ou vidéo)
+  const mot = s === 'video' ? 'vidéo' : s === 'enreg' ? 'enregistrement' : s;
+  const la = o.la || (mot === 'image' ? 'l’image' : mot === 'son' ? 'le son' : mot === 'enregistrement' ? 'l’enregistrement' : 'la ' + mot), coul = !x && o.couleur ? o.couleur : '';   // V57 : le fond : une couleur unie remplit le carré
   const sbT = 'Storyboard de ' + la, I = o.idee, sb = !!(I && !x && String(I.v || '').trim());   // pas encore de photo, un storyboard écrit : il prend la place du carré
   const ta = I ? `<textarea ${I.attr} rows="3" aria-label="${esc(sbT)}" placeholder="${esc(I.ph || AIDE_MONTRER_CT)}">${esc(I.v || '')}</textarea>` : '';
-  const dans = x ? `<img src="${esc(vign(x))}" alt="">${vid ? '<span class="cph-play" aria-hidden="true">▶</span>' : ''}` : coul ? `<span class="cph-coul" style="background:${esc(coul)}"></span>`
-    : vid ? `<span class="cph-mot">Choisir</span>${IC_VIDEO}` : `${IC_PHOTO}<span class="cph-mot">${esc(o.mot || 'Choisir')}</span>`;
+  const dans = x ? `<img src="${esc(vign(x))}" alt="">${vid ? '<span class="cph-play" aria-hidden="true">▶</span>' : son ? `<span class="cph-snom">${esc(x.nom || 'Son')}</span>` : ''}` : coul ? `<span class="cph-coul" style="background:${esc(coul)}"></span>`
+    : son ? `${s === 'enreg' ? '<span class="cph-ics">' + IC_SON + IC_VIDEO + '</span>' : IC_SON}<span class="cph-mot">Choisir</span>` : vid ? `<span class="cph-mot">Choisir</span>${IC_VIDEO}` : `${IC_PHOTO}<span class="cph-mot">${esc(o.mot || 'Choisir')}</span>`;
   const bulle = (I && String(I.v || '').trim()) || o.aide;   // au survol : son storyboard (sinon une aide)
   const ouvre = `data-a="${esc(o.act)}"${o.id ? ` id="${o.id}"` : ''} aria-expanded="${!!o.ouvert}"`;
   const z = sb ? `<div class="cph-sbz"><p class="cph-sbt">${esc(sbT)}</p>${ta}<button type="button" class="cph-autre" ${ouvre}>${vid ? IC_VIDEO : IC_PHOTO}Choisir ${la}</button></div>`
@@ -1035,7 +1066,7 @@ function casePh(o){   // o : act (l'ouvre), im (son id), sorte (photo, image, fi
       + (bulle ? `<span class="cph-bulle" role="tooltip">${esc(bulle)}</span>` : '') + '</div>';
   const choix = (I && !sb ? (String(I.v || '').trim() ? `<div class="cph-sbe"><p class="cph-sbt">${esc(sbT)}</p>${ta}</div>`
       : `<button type="button" class="cph-redige">✎ Rédiger le storyboard de cette ${mot} ?</button><div class="cph-sbe" hidden><p class="cph-sbt">${esc(sbT)}</p>${ta}</div>`) : '')
-    + (o.sans && x ? `<button type="button" class="petit cph-sans" data-a="${esc(o.sans)}">Sans ${mot}</button>` : '') + (o.galerie || '');
+    + (o.sans && x ? `<button type="button" class="petit cph-sans" data-a="${esc(o.sans)}">Sans ${s === 'enreg' ? 'enregistrement' : mot}</button>` : '') + (o.galerie || '');
   return `<div class="cph${o.ouvert ? ' ouvert' : ''}${sb ? ' sb' : ''}">${o.lib ? `<span class="lib cph-lib">${esc(o.lib)}</span>` : ''}<div class="cph-ligne">${z}${o.cote ? `<div class="cph-cote">${o.cote}</div>` : ''}</div>`
     + (o.idChoix ? `<div class="cph-choix" id="${o.idChoix}"${o.ouvert ? '' : ' hidden'}>${choix}</div>` : o.ouvert ? `<div class="cph-choix">${choix}</div>` : '') + '</div>';
 }
@@ -1760,11 +1791,12 @@ function ordre(p, e, devant){
   m.z = autres.length ? (devant ? Math.max(...autres) + 1 : Math.min(...autres) - 1) : 0;
 }
 const VOIX_JEU = () => window.Enigmes && Enigmes.VOIX ? Enigmes.VOIX : [];   // V36 : les voix des personnages (celles du navigateur)
-function ecouter(b, texte, voix){   // ▶ Écouter / ■ Arrêter : la voix d'un texte, d'un témoignage
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ecson]'); if(!b) return; e.stopPropagation(); e.preventDefault(); ecouter(b, '', '', b.dataset.ecson); }, true);   // V61 : ▶ Écouter un son choisi
+function ecouter(b, texte, voix, enreg){   // ▶ Écouter / ■ Arrêter : la voix d'un texte, d'un témoignage ; V61 : sa voix enregistrée (un son), s'il y en a une
   if(!window.Enigmes || !Enigmes.dire) return;
   if(b.classList.contains('joue')){ Enigmes.taire(); return; }
-  const fin = () => { b.classList.remove('joue'); b.textContent = '▶ Écouter'; };
-  if(Enigmes.dire(texte, voix, fin)){ b.classList.add('joue'); b.textContent = '■ Arrêter'; }
+  const fin = () => { b.classList.remove('joue'); b.textContent = '▶ Écouter'; }, s = srcSon(enreg);
+  if(s ? Enigmes.jouerSon(s, fin) : Enigmes.dire(texte, voix, fin)){ b.classList.add('joue'); b.textContent = '■ Arrêter'; }
   else etat(Enigmes.peutParler ? 'Rien à lire : le texte est vide' : 'Ce navigateur ne sait pas lire à voix haute', 'err');
 }
 function actEl(p, e, m, k, v){   // V56 : la ligne d'outils d'un titre, d'un texte, d'une touche
@@ -1776,6 +1808,7 @@ function actEl(p, e, m, k, v){   // V56 : la ligne d'outils d'un titre, d'un tex
   else { const c = {soul: 'souligne', scoul: 'souligneCouleur', surl: 'surligne', police: 'police', encre: e.type === 'touche' ? 'encre' : 'couleur'}[k]; if(!c) return; if(v) e[c] = v; else delete e[c]; }
   changer(true); rendreFiche();
 }
+let teOuvert = '';   // V61 : le texte dont le carré de la voix enregistrée est ouvert
 function rendreFiche(){
   const p = pageCourante(), e = elCourant(), f = $('elFiche');   // la fiche n'existe que dans le dossier ouvert
   if(!p || !e || !f || e.type === 'bloc') return;   // V37 : un bloc a son dossier dans « L'énigme »
@@ -1814,8 +1847,15 @@ function rendreFiche(){
     f.innerHTML = `<div class="champ champ-seul"><textarea id="fEcrit" rows="1" spellcheck="true" aria-label="${e.style === 'titre' ? 'Le titre' : 'Le texte'}"></textarea></div>`
       + outilsT({A, gras: grasDe(e), ital: !!e.italique, soul: e.souligne || '', scoul: e.souligneCouleur || '', scouls: ENCRES, barre: !!e.barre, police: POLICES.some(x => x[0] === e.police) ? e.police : pol0, sansOrigine: true,
           tailleId: 'fTaille', surl: e.surligne || '', encre: e.couleur || ENCRES[0][0], encres: ENCRES, sansOrigineEncre: true, align: m.align || 'left'})   // V38 (Luc : « coller le texte sur le côté gauche ou le mettre centré »)
-      + `<div class="ligne-voix"><span class="lib" id="lfVoix">La voix 🎙</span><div class="seg seg-voix" id="fVoix" role="group" aria-labelledby="lfVoix"></div><button type="button" class="petit" id="fEcoute">▶ Écouter</button></div>`;
-    f.onclick = clic;
+      + `<div class="ligne-voix"${e.enreg ? ' hidden' : ''}><span class="lib" id="lfVoix">La voix 🎙</span><div class="seg seg-voix" id="fVoix" role="group" aria-labelledby="lfVoix"></div><button type="button" class="petit" id="fEcoute">▶ Écouter</button></div>`
+      + caseEnreg({act: 'tenreg', im: e.enreg, sorte: 'son', ouvert: teOuvert === e.id, lib: 'Sa voix enregistrée', aide: 'Un son de la galerie : le petit micro le joue, à la place de la voix de l’appareil.', sans: 'tensans',   // V61
+          galerie: teOuvert === e.id ? `<div class="fonds-galerie q-galerie" data-pour="tenreg">${grilleImages('son', e.enreg, false, jeuCourant())}</div>` : ''}, e.enreg);
+    f.onclick = ev => {   // V61 : sa voix enregistrée (un son de la galerie)
+      const g = ev.target.closest('.q-galerie [data-fim]'); if(g){ Enigmes.taire(); e.enreg = g.dataset.fim; teOuvert = ''; changer(true); rendreFiche(); return; }
+      const b = ev.target.closest('[data-a="tenreg"], [data-a="tensans"]');
+      if(b){ if(b.dataset.a === 'tenreg') teOuvert = teOuvert === e.id ? '' : e.id; else { Enigmes.taire(); delete e.enreg; changer(true); } rendreFiche(); return; }
+      clic(ev);
+    };
     const fe = $('fEcrit'); fe.value = e.texte || '';   // V25 (Luc : « je veux pouvoir entrer aussi le texte dans le titre ») : le texte s'écrit aussi ici
     const grandir = () => { fe.style.height = 'auto'; fe.style.height = Math.min(240, fe.scrollHeight + 2) + 'px'; }; requestAnimationFrame(grandir);
     fe.onfocus = () => { const m2 = M(); if(m2 && m2.ecrit && m2.ecrit()) m2.finirEcrire(); };   // on n'écrit pas à deux endroits à la fois
@@ -1918,7 +1958,7 @@ function badgeQ(q){   // ce qu'elle a de particulier, dans la liste de la galeri
   if(t === 'plan') return 'avec son plan';
   if(t === 'cartes') return 'des cartes';
   if(t === 'grille') return x && x.grille && x.grille.sorte === 'dalles' ? 'des dalles au sol' : x ? 'une ronde à éviter' : 'un plateau';   // V48
-  if(t === 'ordre') return R && R.sorte === 'puzzle' ? 'un puzzle' : R && R.sorte === 'textes' ? 'des témoignages à ranger' : 'des images à ranger';
+  if(t === 'ordre') return R && R.sorte === 'puzzle' ? 'un puzzle' : R && R.sorte === 'textes' ? 'des voix à ranger' : R && R.sorte === 'videos' ? 'des vidéos à ranger' : 'des images à ranger';
   return cl === 'chiffres' ? 'un code' : cl === 'lettres' ? 'lettre par lettre' : '';
 }
 const coupeQ = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; };
@@ -1929,7 +1969,7 @@ function detailBloc(X, id){   // une ligne de « Ce que voit le joueur »
   if(id === 'cartes') return X.cartes.liste.length + ' cartes (' + X.cartes.liste.map(c => c.nom).join(', ') + ')';
   if(id === 'grille'){ const g = X.grille; return g.sorte === 'dalles' ? g.cols + ' × ' + g.rangs + ' dalles, dont ' + g.sures.length + ' sûres' : 'un plateau de ' + g.cols + ' × ' + g.rangs + ' cases : ' + g.gardien.nom + ' fait sa ronde'; }   // V48
   if(id === 'ordre'){ const R = X.ordre; return R.sorte === 'puzzle' ? 'un puzzle de ' + R.grille + ' × ' + R.grille + (R.photo ? ', « ' + (qNomImage(R.photo) || 'sa photo') + ' »' : ', sa photo à faire')
-    : R.liste.length + (R.sorte === 'textes' ? ' témoignages' : ' images') + ' à remettre dans l’ordre'; }
+    : R.liste.length + (R.sorte === 'textes' ? ' témoignages audio' : R.sorte === 'videos' ? ' témoignages vidéo' : ' images') + ' à remettre dans l’ordre'; }
   if(id === 'reponse'){ if(X.modele === 'plan') return 'qui, et à quelle heure';
     return '« ' + X.reponse.question + ' »' + (X.modele === 'simple' ? ', ' + {texte: 'à écrire', chiffres: 'sur un pavé de chiffres', lettres: 'lettre par lettre'}[X.reponse.clavier] : ''); }
   if(id === 'indices'){ const n = X.indices.filter(t => t.trim()).length; return n ? n + (n > 1 ? ' indices' : ' indice') : 'aucun'; }
@@ -2012,7 +2052,10 @@ function demandeGPT(p){
       : '- un gardien fait sa ronde ; le joueur doit atteindre l’étoile sans entrer dans son regard (il voit droit devant lui, jamais derrière ; les étagères lui cachent la vue) ;',
     '- quand le joueur est pris (ou que la dalle cède), il repart du départ : un message court, puis deux autres versions pour les fois suivantes.');
   else if(M === 'ordre' && X.ordre.sorte === 'puzzle') L.push('- un puzzle : le joueur reconstitue une photo découpée en morceaux ; décris précisément cette photo.');
-  else if(M === 'ordre') L.push('- de 4 à 6 cases, données DANS LE BON ORDRE (le jeu les mélange) ; l’ordre se trouve en réfléchissant (des heures, des détails, des causes et leurs conséquences), pas au hasard ;',
+  else if(M === 'ordre') L.push(X.ordre.sorte === 'textes' ? '- des témoignages enregistrés : le joueur les ÉCOUTE (une voix par témoin), il ne les lit pas ; chacun parle à la première personne, en une ou deux phrases faciles à dire à voix haute ;'   // V61
+      : X.ordre.sorte === 'videos' ? '- des témoignages filmés : le joueur REGARDE chaque témoin parler (une courte vidéo) ; chacun parle à la première personne, en une ou deux phrases ; pour chacun, ce que montre sa vidéo (le témoin, le lieu, son geste) ;'
+      : '- une histoire en images : le joueur remet les images dans l’ordre ;',
+    '- de 4 à 6 cases, données DANS LE BON ORDRE (le jeu les mélange) ; l’ordre se trouve en réfléchissant (des heures, des détails, des causes et leurs conséquences), pas au hasard ;',
     '- pour des images : le même lieu et le même cadrage d’une image à l’autre ; pour des témoignages, les voix possibles : homme-age, homme, jeune-homme, femme-agee, femme, jeune-femme, enfant ;',
     '- une mauvaise réponse : un message court, puis deux autres versions pour les erreurs suivantes.');
   else if(!plan) L.push('- une réponse courte (un mot, un nombre ou un code), avec les autres façons de l’écrire qu’il faut accepter (avec ou sans accent, en chiffres ou en lettres…) ;'
@@ -2060,8 +2103,8 @@ const MODELE_CARTES = {titre: 'le titre de l’énigme, court', etiquettes: ['2 
   bonne: 'le nom de la bonne carte (une des cartes)', question: 'ex. Qui est-ce ?', gagneTitre: 'le titre quand c’est trouvé', gagneTexte: 'une ou deux phrases qui expliquent la solution',
   faux: 'le message d’une mauvaise réponse', fauxAutres: ['le message de la 2e erreur', 'celui de la 3e'], indices: ['un 1er indice, discret', 'un 2e, plus net', 'un 3e, presque la solution']};   // V47
 const MODELE_ORDRE = {titre: 'le titre de l’énigme, court', etiquettes: ['2 ou 3 mots-clés', 'ex. Chronologie'], texte: 'ce qui s’est passé, et ce que le joueur doit remettre dans l’ordre (3 à 5 phrases)',
-  photoIdee: 'ce que la photo doit montrer', sorte: 'images (une histoire en images) ou textes (des témoignages)',
-  cases: [{texte: 'la légende de l’image, ou le témoignage (à la première personne)', qui: 'qui parle (pour des témoignages)', voix: 'femme', photoIdee: 'ce que doit montrer l’image (pour des images)'}],
+  photoIdee: 'ce que la photo doit montrer',
+  cases: [{texte: 'la légende de l’image, ou le témoignage (à la première personne)', qui: 'qui parle (pour des témoignages)', voix: 'femme', photoIdee: 'ce que doit montrer l’image (pour des images), ou sa vidéo (pour des témoignages filmés)'}],
   gagneTitre: 'le titre quand c’est trouvé', gagneTexte: 'ce que l’ordre retrouvé fait comprendre', faux: 'le message quand l’ordre n’est pas encore le bon',
   fauxAutres: ['le message de la 2e erreur', 'celui de la 3e'], indices: ['un 1er indice, discret', 'un 2e, plus net', 'un 3e, presque la solution']};
 const MODELE_GRILLE = {titre: 'le titre de l’énigme, court', etiquettes: ['Plateau', 'ex. Réflexion'], texte: 'l’histoire, et ce que le joueur doit faire (3 à 5 phrases, au présent)',
@@ -2093,9 +2136,10 @@ function remplirGPT(p, o){
     const bo = X.cartes.liste.find(z => normNom(z.nom) === normNom(r.bonne || o.bonne || o.coupable)); if(bo) X.reponse.bonne = bo.id;
   } else if(X.modele === 'ordre'){
     if(X.ordre.sorte === 'puzzle'){ if(S(o.photoIdee)) X.ordre.photoIdee = S(o.photoIdee); }
-    else { const so = S(o.sorte).split(/[\s(]/)[0]; if(so === 'images' || so === 'textes') X.ordre.sorte = so;
+    else {   // V61 : la sorte reste celle de l'énigme choisie (images, témoignages audio, témoignages vidéo : des énigmes à part)
       const CS = (Array.isArray(o.cases) ? o.cases : []).filter(z => z && typeof z === 'object' && (S(z.texte) || S(z.photoIdee))).slice(0, E.MAXI_O);
-      if(CS.length >= 2) X.ordre.liste = CS.map((z, i) => ({id: 'o' + (i + 1), texte: S(z.texte), qui: S(z.qui), voix: E.VOIX.some(v => v.id === S(z.voix)) ? S(z.voix) : '', photo: '', photoIdee: S(z.photoIdee)})); }
+      if(CS.length >= 2) X.ordre.liste = CS.map((z, i) => ({id: 'o' + (i + 1), texte: S(z.texte), qui: S(z.qui), voix: E.VOIX.some(v => v.id === S(z.voix)) ? S(z.voix) : '', photo: '', photoIdee: X.ordre.sorte === 'images' ? S(z.photoIdee) : '',
+        enreg: '', enregIdee: X.ordre.sorte === 'videos' ? S(z.photoIdee) : '', sansTexte: false})); }
   } else if(X.modele === 'grille'){   // V48 : les noms et la phrase d'aide ; le plateau reste celui de l'atelier
     const g = X.grille, nom = v => S(v && typeof v === 'object' ? v.nom : v);
     if(nom(o.gardien)) g.gardien.nom = nom(o.gardien); if(nom(o.joueur)) g.joueur.nom = nom(o.joueur); if(S(o.aide)) g.aide = S(o.aide);
@@ -2210,9 +2254,13 @@ const qChamp = (lib, k, v, long) => lib === 'Son texte' ? qSeul(`data-k="${k}"`,
    sous un titre (« La question », « La touche »), sa case vient seule ; vide, elle montre en gris ce qu'on y met d'habitude */
 const qSeul = (attr, v, aria, ph) => `<div class="champ champ-seul"><input type="text" ${attr} autocomplete="off" aria-label="${esc(aria)}"${ph ? ` placeholder="${esc(ph)}"` : ''} value="${esc(v)}"></div>`;
 const qListe = (L, k, a, long, mini) => L.map((v, i) => `<div class="q-item">${long ? `<textarea data-k="${k}.${i}" aria-label="${i + 1}">${esc(v)}</textarea>` : `<input type="text" data-k="${k}.${i}" autocomplete="off" aria-label="${i + 1}" value="${esc(v)}">`}${L.length > (mini || 0) ? `<button type="button" data-a="${a}-:${i}" aria-label="Retirer">×</button>` : ''}</div>`).join('');
+// V61 : ce qu'il dit, écrit ; l'œil juste après le titre : montré au joueur, ou caché (il l'écoute, il le regarde)
+const qDit = (lib, k, v, vu, a) => `<div class="champ"><span class="lib lib-oeil">${esc(lib)}${oeilB(vu, a, 'au joueur')}</span><textarea data-k="${k}" aria-label="${esc(lib)}">${esc(v)}</textarea></div>`;   // pas un label : toucher le titre ne bascule pas l'œil
 const qPuce = (a, oui, t, style) => `<button type="button" data-a="${a}" aria-pressed="${!!oui}"${style ? ` style="${style}"` : ''}>${t}</button>`;
 const qNomImage = id => { const im = trouver(P.images, id); return im ? im.nom : ''; };
-function qGalerie(pour, choisi, chap){ return qPhoto === pour ? `<div class="fonds-galerie q-galerie" data-pour="${esc(pour)}">${grilleImages('tous', choisi, false, jeuCourant(), chap)}</div>` : ''; }
+function qGalerie(pour, choisi, chap, sorte){ return qPhoto === pour ? `<div class="fonds-galerie q-galerie" data-pour="${esc(pour)}">${grilleImages(sorte || 'tous', choisi, false, jeuCourant(), chap)}</div>` : ''; }   // V61 : sorte : son, video, enreg
+// V61 : le carré d'un enregistrement (un son, une vidéo, ou l'un des deux) ; un son choisi : « ▶ Écouter » à côté
+const caseEnreg = (o, id) => casePh(Object.assign({cote: id && srcSon(id) ? `<button type="button" class="petit" data-ecson="${esc(id)}">▶ Écouter</button>` : ''}, o));
 // V36 (Luc : « sur le bandeau droit, il n'y a pas la photo choisie […] au moins que ça me donne suffisamment de détails pour comprendre quelle est la photo ») :
 // la photo choisie, en petit, avec son nom ; la toucher ouvre la galerie
 const qApercu = (id, act, vide, fig) => { const im = id && trouver(P.images, id);
@@ -2333,8 +2381,10 @@ function dossierQ(p, X, b){
             idee: {attr: `data-k="personnages.${k}.photoIdee"`, v: pe.photoIdee}, sans: 'psans:' + k, galerie: qGalerie('perso:' + pe.id, pe.photo)})}
           ${casePh({act: 'ppion:' + k, im: pe.pion, sorte: 'figurine', ouvert: qPhoto === 'pion:' + pe.id, lib: 'Son pion', aide: 'Sa figurine sur le plan (sans figurine : un rond avec son initiale).',
             idee: {attr: `data-k="personnages.${k}.pionIdee"`, v: pe.pionIdee}, sans: 'pnopion:' + k, galerie: qGalerie('pion:' + pe.id, pe.pion, 'ch-figurines')})}</div>
-        ${qChamp('Son témoignage', 'personnages.' + k + '.dit', pe.dit, true)}
-        ${qVoix('voix:' + k + ':', pe.voix || 'femme', 'ecoute:' + k, 'Sa voix 🎙')}
+        ${caseEnreg({act: 'penreg:' + k, im: pe.enreg, sorte: 'enreg', ouvert: qPhoto === 'pen:' + pe.id, lib: 'Son témoignage enregistré ou filmé',
+            aide: 'Un son (sa voix) ou une vidéo (on le voit parler). Sans : la voix de l’appareil lit son témoignage.', sans: 'pensans:' + k, galerie: qGalerie('pen:' + pe.id, pe.enreg, '', 'enreg')}, pe.enreg)}
+        ${qDit('Son témoignage', 'personnages.' + k + '.dit', pe.dit, !pe.sansTexte, 'psansT:' + k)}
+        ${pe.enreg ? '' : qVoix('voix:' + k + ':', pe.voix || 'femme', 'ecoute:' + k, 'Sa voix 🎙')}
         <div class="rangee"><button type="button" class="petit" data-a="perso^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-a="persov:${k}"${k < X.personnages.length - 1 ? '' : ' disabled'}>↓</button>${X.personnages.length > 2 ? `<button type="button" class="petit danger" data-a="perso-:${k}">Retirer ce personnage</button>` : ''}</div></div>`;
     });
     if(X.personnages.length < E.MAXI_P) h += '<button type="button" class="petit" data-a="perso+">＋ Un personnage</button>';
@@ -2354,25 +2404,27 @@ function dossierQ(p, X, b){
     apres.push(['Les noms', '<p class="q-aide">Le nom écrit sur chaque carte.</p>', 'nom']);   // chaque partie visible a son allure
   }
   else if(b.id === 'ordre'){   // V47 : des images, des témoignages, ou un puzzle
-    const R = X.ordre, pz = R.sorte === 'puzzle', n = R.liste.length;
-    h += `<div class="champ"><span class="lib">Ce qu’on remet dans l’ordre</span><div class="seg">${Object.entries(E.SORTES_O).map(([k, t]) => qPuce('osorte:' + k, R.sorte === k, esc(t))).join('')}</div></div>`
-      + qChamp('Le titre', 'ordre.titre', R.titre) + qChamp('Sous le titre (pour aider le joueur)', 'ordre.aide', R.aide);
+    const R = X.ordre, pz = R.sorte === 'puzzle', n = R.liste.length, tem = R.sorte === 'textes' || R.sorte === 'videos', vidO = R.sorte === 'videos';   // V61 : la sorte vient de l'énigme choisie en haut
+    h += qChamp('Le titre', 'ordre.titre', R.titre) + qChamp('Sous le titre (pour aider le joueur)', 'ordre.aide', R.aide);
     if(pz) h += casePh({act: 'opuzzle', im: R.photo, sorte: 'photo', ouvert: qPhoto === 'opuzzle', lib: 'La photo du puzzle', aide: 'Pas encore de photo : des morceaux numérotés.',
         idee: {attr: 'data-k="ordre.photoIdee"', v: R.photoIdee}, sans: 'opsans', galerie: qGalerie('opuzzle', R.photo)})
       + `<div class="champ"><span class="lib">Les morceaux</span><div class="seg">${[2, 3, 4].map(g => qPuce('ogrille:' + g, R.grille === g, g + ' × ' + g)).join('')}</div></div>`;
     else {
-      h += `<span class="lib">${R.sorte === 'textes' ? 'Les témoignages' : 'Les images'}, dans le bon ordre (${n})</span>`;
+      h += `<span class="lib">${tem ? 'Les témoignages' : 'Les images'}, dans le bon ordre (${n})</span>`;
       R.liste.forEach((e, k) => {
-        h += `<div class="q-perso q-case"><p class="q-case-n">${k + 1}</p>` + (R.sorte === 'textes'
-          ? qChamp('Qui parle', 'ordre.liste.' + k + '.qui', e.qui) + qChamp('Ce qu’il dit', 'ordre.liste.' + k + '.texte', e.texte, true)
-            + qVoix('ovoix:' + k + ':', e.voix || 'femme', 'oecoute:' + k, 'Sa voix 🎙')
+        h += `<div class="q-perso q-case"><p class="q-case-n">${k + 1}</p>` + (tem
+          ? qChamp('Qui parle', 'ordre.liste.' + k + '.qui', e.qui)
+            + caseEnreg({act: 'oenreg:' + k, im: e.enreg, sorte: vidO ? 'video' : 'son', ouvert: qPhoto === 'oen:' + e.id, lib: vidO ? 'Son témoignage filmé' : 'Son témoignage enregistré',
+                aide: vidO ? 'Sa vidéo : le joueur la regarde en grand, avec le son.' : 'Sa voix enregistrée (sans elle : la voix de l’appareil lit ce qu’il dit).', sans: 'oensans:' + k, galerie: qGalerie('oen:' + e.id, e.enreg, '', vidO ? 'video' : 'son')}, e.enreg)
+            + qDit('Ce qu’il dit', 'ordre.liste.' + k + '.texte', e.texte, !e.sansTexte, 'osansT:' + k)
+            + (e.enreg ? '' : qVoix('ovoix:' + k + ':', e.voix || 'femme', 'oecoute:' + k, 'Sa voix 🎙'))
           : qChamp('Sa légende (sous l’image)', 'ordre.liste.' + k + '.texte', e.texte) + casePh({act: 'ophoto:' + k, im: e.photo, sorte: 'image', ouvert: qPhoto === 'oel:' + e.id, lib: 'Son image',
               idee: {attr: `data-k="ordre.liste.${k}.photoIdee"`, v: e.photoIdee}, sans: 'osans:' + k, galerie: qGalerie('oel:' + e.id, e.photo)}))
           + `<div class="rangee"><button type="button" class="petit" data-a="o^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-a="ov:${k}"${k < n - 1 ? '' : ' disabled'}>↓</button>${n > 2 ? `<button type="button" class="petit danger" data-a="o-:${k}">Retirer</button>` : ''}</div></div>`;
       });
-      if(n < E.MAXI_O) h += `<button type="button" class="petit" data-a="o+">＋ ${R.sorte === 'textes' ? 'Un témoignage' : 'Une image'}</button>`;
+      if(n < E.MAXI_O) h += `<button type="button" class="petit" data-a="o+">＋ ${tem ? 'Un témoignage' : 'Une image'}</button>`;
       if(R.sorte === 'images' && R.liste.some(e => !e.photo)) h += '<div class="rangee"><button type="button" class="petit" data-a="ostory">Copier le storyboard pour ChatGPT</button></div>';
-      if(R.sorte === 'textes') apres.push(['Les noms', '<p class="q-aide">Le nom de celui qui parle, au-dessus de chaque témoignage.</p>', 'nom']);
+      if(tem) apres.push(['Les noms', '<p class="q-aide">Le nom de celui qui parle, au-dessus de chaque témoignage.</p>', 'nom']);
       apres.push(['La touche', qChamp('Son texte', 'ordre.verifier', R.verifier) + qChamp('Quand ce n’est pas encore ça ({n} : combien sont à leur place ; {t} : combien en tout)', 'ordre.bien', R.bien), 'touche']);
     }
     apres.push(['Quand c\'est trouvé', qBon(X)]);
@@ -2679,6 +2731,8 @@ function brancherQ(){
       else if(pour === 'opuzzle'){ if(X.ordre) X.ordre.photo = id; }
       else if(pour.startsWith('gfig:')){ const f = X.grille && X.grille[pour.slice(5)]; if(f) f.photo = id; }   // V48
       else if(pour.startsWith('oel:')){ const z = X.ordre && X.ordre.liste.find(w => 'oel:' + w.id === pour); if(z) z.photo = id; }
+      else if(pour.startsWith('oen:')){ const z = X.ordre && X.ordre.liste.find(w => 'oen:' + w.id === pour); if(z){ Enigmes.taire(); z.enreg = id; } }   // V61 : son témoignage enregistré ou filmé
+      else if(pour.startsWith('pen:')){ const pe = (X.personnages || []).find(w => 'pen:' + w.id === pour); if(pe){ Enigmes.taire(); pe.enreg = id; } }
       else { const pe = (X.personnages || []).find(x => 'perso:' + x.id === pour); if(pe) pe.photo = id; }
       qPhoto = ''; qRefaire(p); return; }
     const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
@@ -2733,7 +2787,10 @@ function brancherQ(){
     else if(act === 'ppion'){ const id = 'pion:' + X.personnages[k].id; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }   // V36
     else if(act === 'pnopion') X.personnages[k].pion = '';
     else if(act === 'voix'){ Enigmes.taire(); X.personnages[k].voix = y; }
-    else if(act === 'ecoute'){ const pe = X.personnages[k]; if(pe) ecouter(b, pe.dit, pe.voix); return; }
+    else if(act === 'ecoute'){ const pe = X.personnages[k]; if(pe) ecouter(b, pe.dit, pe.voix, pe.enreg); return; }
+    else if(act === 'penreg'){ const id = 'pen:' + X.personnages[k].id; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }   // V61
+    else if(act === 'pensans'){ Enigmes.taire(); X.personnages[k].enreg = ''; }
+    else if(act === 'psansT') X.personnages[k].sansTexte = !X.personnages[k].sansTexte;
     else if(act === 'qui') X.reponse.qui = x;
     else if(act === 'quand') X.reponse.quand = k;
     else if(act === 'acc+') X.reponse.acceptes.push('');
@@ -2751,13 +2808,16 @@ function brancherQ(){
     else if(act === 'ogrille') X.ordre.grille = k;
     else if(act === 'opuzzle'){ qPhoto = qPhoto === 'opuzzle' ? '' : 'opuzzle'; rendreQ(p); return; }
     else if(act === 'opsans') X.ordre.photo = '';
-    else if(act === 'o+') X.ordre.liste.push({id: nouvelId('o'), texte: X.ordre.sorte === 'textes' ? '' : 'Image ' + (X.ordre.liste.length + 1), qui: '', voix: '', photo: '', photoIdee: ''});
+    else if(act === 'o+') X.ordre.liste.push({id: nouvelId('o'), texte: X.ordre.sorte === 'textes' || X.ordre.sorte === 'videos' ? '' : 'Image ' + (X.ordre.liste.length + 1), qui: '', voix: '', photo: '', photoIdee: '', enreg: '', enregIdee: '', sansTexte: false});
     else if(act === 'o-'){ if(armerQ(b, 'Retirer')) return; X.ordre.liste.splice(k, 1); }
     else if(act === 'o^' || act === 'ov'){ const j = k + (act === 'o^' ? -1 : 1), [z] = X.ordre.liste.splice(k, 1); X.ordre.liste.splice(j, 0, z); }
     else if(act === 'ophoto'){ const id = 'oel:' + X.ordre.liste[k].id; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
     else if(act === 'osans') X.ordre.liste[k].photo = '';
     else if(act === 'ovoix'){ Enigmes.taire(); X.ordre.liste[k].voix = y; }
-    else if(act === 'oecoute'){ const z = X.ordre.liste[k]; if(z) ecouter(b, z.texte, z.voix || 'femme'); return; }
+    else if(act === 'oecoute'){ const z = X.ordre.liste[k]; if(z) ecouter(b, z.texte, z.voix || 'femme', z.enreg); return; }
+    else if(act === 'oenreg'){ const id = 'oen:' + X.ordre.liste[k].id; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }   // V61
+    else if(act === 'oensans'){ Enigmes.taire(); X.ordre.liste[k].enreg = ''; }
+    else if(act === 'osansT') X.ordre.liste[k].sansTexte = !X.ordre.liste[k].sansTexte;
     else if(act === 'ostory'){ copier(demandeStoryboard(X), 'Le storyboard est copié : colle-le dans ChatGPT'); return; }
     else if(act === 'clavier'){ if(E.CLAVIERS[x]) X.reponse.clavier = x; }   // V47 : le pavé de chiffres, le pendu
     else if(act === 'gsorte'){ const g = X.grille, av = g.sorte;   // V48 : l'autre sorte de plateau : son plateau de départ (qui se gagne)
@@ -2956,14 +3016,17 @@ function dossierFiche(f, photo, p, eb){   // la fiche d'un personnage (photo : l
     : `<input type="text" data-fk="${k}" aria-label="${esc(lib)}" autocomplete="off" placeholder="${esc(AIDE_FICHE[k] || '')}" value="${esc(f[k] || '')}">`) + '</div>';
   const img = (k, titre, sorte, idee) => qTitre(titre) + casePh({act: 'fimg:' + k, im: f[k], sorte, ouvert: photo === k, aide: AIDE_IMG[k], sans: 'fsans:' + k,   // V56 : son carré
     idee: {attr: `data-fk="${idee}"`, v: f[idee], ph: AIDE_FICHE[idee]},
-    galerie: photo === k ? `<div class="fonds-galerie q-galerie" data-pour="${k}">${grilleImages(k === 'video' ? 'video' : 'fixe', f[k], false, jeuCourant(), k === 'pion' ? 'ch-figurines' : k === 'photo' ? 'ch-visages' : '')}</div>` : ''});
+    galerie: photo === k ? `<div class="fonds-galerie q-galerie" data-pour="${k}">${grilleImages(k === 'video' ? 'video' : k === 'enreg' ? 'son' : 'fixe', f[k], false, jeuCourant(), k === 'pion' ? 'ch-figurines' : k === 'photo' ? 'ch-visages' : '')}</div>` : ''});
   const trait = {A: c => 'fcoul:' + c, v: f.couleur, L: E.COULEURS};   // la couleur du trait sous son nom : la sienne (dans S ▾)
   let h = qTitre('Son nom') + ch('nom', 'Son nom') + (eb ? qPartie(eb, 'nom', 'g', trait)
     : `<div class="ligne-coul"><span class="lib">Le trait sous son nom</span>${ddCoul('La couleur du trait sous son nom', trait.A, f.couleur, E.COULEURS, 'trait', true)}</div>`);
   h += qTitre('Qui il est') + ch('role', 'Qui il est') + (eb ? qAllure(eb, m, 'g') : '');
   h += qTitre('En une phrase') + ch('resume', 'En une phrase', true);
   h += qTitre('Son histoire') + ch('histoire', 'Son histoire', true);
-  h += qTitre('Sa voix') + qVoix('ftimbre:', f.timbre || 'femme', 'fecoute') + '<p class="q-aide">Elle lit son histoire. Plus tard, ta propre voix, quand tu auras fait tes enregistrements.</p>';
+  h += qTitre('Son histoire enregistrée') + casePh({act: 'fimg:enreg', im: f.enreg, sorte: 'son', ouvert: photo === 'enreg', aide: 'Sa voix qui raconte son histoire (un son de la galerie) : « Écouter » la joue.', sans: 'fsans:enreg',   // V61
+    cote: f.enreg && srcSon(f.enreg) ? `<button type="button" class="petit" data-ecson="${esc(f.enreg)}">▶ Écouter</button>` : '',
+    galerie: photo === 'enreg' ? `<div class="fonds-galerie q-galerie" data-pour="enreg">${grilleImages('son', f.enreg, false, jeuCourant())}</div>` : ''});
+  if(!f.enreg) h += qTitre('Sa voix') + qVoix('ftimbre:', f.timbre || 'femme', 'fecoute') + '<p class="q-aide">Sans histoire enregistrée, la voix de l’appareil lit son histoire.</p>';
   h += img('photo', 'Sa photo de près', 'photo', 'photoIdee') + img('pion', 'Son pion', 'figurine', 'pionIdee') + img('video', 'Sa vidéo', 'video', 'videoIdee')   // V43 ; V56 : le storyboard, dans le carré
     + `<div class="champ"><span class="lib">Le texte de la vidéo</span><textarea data-fk="videoTexte" aria-label="Le texte de la vidéo" placeholder="Ce qu’il dit dans sa vidéo">${esc(f.videoTexte || '')}</textarea></div>`;   // V56
   return h;
@@ -3067,7 +3130,7 @@ function agirFiche(f, act, x, b){   // ce qui est commun à la page et à la Gal
   if(act === 'fsans'){ f[x] = ''; return true; }
   if(act === 'ftimbre'){ Enigmes.taire(); f.timbre = x; return true; }
   if(act === 'fcoul'){ f.couleur = x; return true; }
-  if(act === 'fecoute'){ ecouter(b, f.histoire || f.resume || f.nom, f.timbre || 'femme'); return 'rien'; }
+  if(act === 'fecoute'){ ecouter(b, f.histoire || f.resume || f.nom, f.timbre || 'femme', f.enreg); return 'rien'; }
   return false;
 }
 function brancherF(){
@@ -3408,9 +3471,22 @@ function vignetteDessin(im){
   if(m) m.arreter(); c.remove();
   return vignettes[k];
 }
-const anime = im => im.type !== 'photo';   // V30 : un dessin, une vidéo : ça bouge (animée) ; une photo : fixe
-const srcImage = im => im.type === 'photo' ? (apercuSrc[im.id] || im.fichier) : im.type === 'video' ? (apercuSrc[im.id + '#a'] || im.affiche) : vignetteDessin(im);
-const vign = im => im.type === 'dessin' ? vignetteDessin(im) : (apercuSrc[im.id + '#v'] || im.vignette || srcImage(im));   // V31 : la petite vignette (la liste, « Choisir », le dossier) ; en grand : srcImage
+const anime = im => im.type === 'dessin' || im.type === 'video';   // V30 : un dessin, une vidéo : ça bouge (animée) ; une photo : fixe ; V61 : un son, ni l'un ni l'autre
+const motSorte = (im, f) => im.type === 'son' ? 'son' : anime(im) ? (f === false ? 'animé' : 'animée') : 'fixe';
+let vSon = '';
+function vignetteSon(){   // V61 : l'image d'un son (un haut-parleur), faite une fois
+  if(vSon) return vSon;
+  const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d');
+  const d = g.createLinearGradient(0, 0, 0, 180); d.addColorStop(0, '#20403a'); d.addColorStop(1, '#0b1513'); g.fillStyle = d; g.fillRect(0, 0, 320, 180);
+  g.fillStyle = '#f2b766'; g.beginPath(); g.moveTo(104, 74); g.lineTo(124, 74); g.lineTo(150, 50); g.lineTo(150, 130); g.lineTo(124, 106); g.lineTo(104, 106); g.closePath(); g.fill();
+  g.strokeStyle = '#f2b766'; g.lineWidth = 8; g.lineCap = 'round';
+  [24, 44, 64].forEach((r, i) => { g.globalAlpha = 1 - i*.28; g.beginPath(); g.arc(150, 90, r, -Math.PI/4, Math.PI/4); g.stroke(); });
+  try{ vSon = c.toDataURL('image/png'); }catch(e){ vSon = ''; }
+  return vSon;
+}
+const srcSon = id => { const im = id && trouver(P.images, id); return im && im.type === 'son' ? (apercuSrc[im.id] || im.fichier) : ''; };
+const srcImage = im => im.type === 'photo' ? (apercuSrc[im.id] || im.fichier) : im.type === 'video' ? (apercuSrc[im.id + '#a'] || im.affiche) : im.type === 'son' ? vignetteSon() : vignetteDessin(im);
+const vign = im => im.type === 'dessin' ? vignetteDessin(im) : im.type === 'son' ? (apercuSrc[im.id + '#v'] || im.vignette || vignetteSon()) : (apercuSrc[im.id + '#v'] || im.vignette || srcImage(im));   // V31 : la petite vignette (la liste, « Choisir », le dossier) ; en grand : srcImage
 const usages = im => {
   const r = [], a = (p, j) => imagesDuFond(p).concat(p.elements, imagesPage(p, j)).some(e => e.type === 'image' && e.image === im.id);   // V30 : un fond aussi
   P.jeux.forEach(j => toutes(j).forEach(p => { if(a(p, j)) r.push(j.nom + ' › ' + p.nom); }));
@@ -3428,6 +3504,10 @@ function vueImage(im){
   const v = document.createElement('div'); v.className = 'vue'; box.appendChild(v);
   vue = {id: im.id, cle, manoir: null};
   if(im.type === 'photo'){ const i = document.createElement('img'); i.alt = im.nom || ''; i.src = srcImage(im); v.appendChild(i); }
+  else if(im.type === 'son'){   // V61 : un son : son image, et de quoi l'écouter
+    v.classList.add('vue-son'); const i = document.createElement('img'); i.alt = ''; i.src = vignetteSon(); v.appendChild(i);
+    const a = document.createElement('audio'); a.controls = true; a.preload = 'metadata'; a.src = srcSon(im.id); a.setAttribute('aria-label', im.nom || 'Son'); v.appendChild(a);
+  }
   else if(im.type === 'video'){   // V30 : elle tourne en boucle, sans le son (arrêtée, son image d'attente, si l'appareil demande moins d'animations)
     const f = document.createElement('video'); f.muted = true; f.loop = true; f.playsInline = true; f.setAttribute('playsinline', ''); f.setAttribute('aria-label', im.nom || 'Vidéo');
     f.controls = true;   // V34 : lecture, pause, le son (Luc : « pour voir si la lecture est bonne »), plein écran
@@ -3491,8 +3571,9 @@ function mettreDansJeu(ims, j, oui){   // retirer d'un jeu ne l'enlève pas de l
   changer(false); rendreImages();
 }
 function grilleImages(sorte, choisi, f, j, chap){   // la galerie du dossier d'une image (Choisir) et de l'onglet Fond : rangée par chapitre, son titre au-dessus ;
-  const n = numeros(), ok = im => sorte === 'tous' || (sorte === 'video' ? im.type === 'video' : (sorte === 'anime') === anime(im));   // V41 : « video » : les vidéos seules   // V31 : d'abord les images du jeu (j), puis toute la galerie
-  const tuile = im => `<button type="button" data-fim="${esc(im.id)}" aria-pressed="${im.id === choisi}" style="background-image:url('${esc(vign(im))}')"><span>${esc(im.nom || 'Sans nom')}</span><i>${anime(im) ? (f ? 'animée' : 'animé') : 'fixe'}</i></button>`;
+  const n = numeros(), ok = im => sorte === 'son' ? im.type === 'son' : sorte === 'enreg' ? im.type === 'son' || im.type === 'video'   // V61 : les sons ; un enregistrement (un son ou une vidéo)
+    : im.type !== 'son' && (sorte === 'tous' || (sorte === 'video' ? im.type === 'video' : (sorte === 'anime') === anime(im)));   // V41 : « video » : les vidéos seules   // V31 : d'abord les images du jeu (j), puis toute la galerie
+  const tuile = im => `<button type="button" data-fim="${esc(im.id)}" aria-pressed="${im.id === choisi}" style="background-image:url('${esc(vign(im))}')"><span>${esc(im.nom || 'Sans nom')}</span><i>${motSorte(im, f)}</i></button>`;
   let ch = null;
   const h = ordreImages().filter(ok).map(im => {
     const c = im.chapitre || '', t = c !== ch ? `<p class="gal-ch">${esc(nomChap(n, c))}</p>` : ''; ch = c;
@@ -3507,18 +3588,18 @@ function grilleImages(sorte, choisi, f, j, chap){   // la galerie du dossier d'u
 }
 function rendreImages(){
   const d = $('imageDetail'); if(d.parentNode !== $('gal')) $('gal').appendChild(d);   // sur le téléphone, la fiche était sous une ligne : on la sort avant de tout refaire
-  seg($('galSorte'), [['tous', 'Toutes'], ['anime', 'Animées'], ['fixe', 'Fixes']], () => galSorte, v => { galSorte = v; rendreImages(); });
+  seg($('galSorte'), [['tous', 'Toutes'], ['anime', 'Animées'], ['fixe', 'Fixes'], ['son', 'Sons']], () => galSorte, v => { galSorte = v; rendreImages(); });   // V61 : les sons
   if(galJeu && !trouver(P.jeux, galJeu)) galJeu = '';   // V31 : « Toute la galerie », ou les images d'un jeu
   const J = galJeu ? trouver(P.jeux, galJeu) : null, cible = jeuGal(), gj = $('galJeux');
   gj.hidden = !P.jeux.length;
   gj.innerHTML = `<button type="button" data-jeu="" aria-pressed="${!J}">Toute la galerie <small>${P.images.length}</small></button>`
     + P.jeux.map(j => `<button type="button" data-jeu="${esc(j.id)}" aria-pressed="${j === J}"><i aria-hidden="true">🎮</i> ${esc(j.nom || 'Sans nom')} <small>${(j.images || []).length}</small></button>`).join('');
   $('galChapitre').hidden = !!J;
-  const n = numeros(), passe = im => (galSorte === 'tous' || (galSorte === 'anime') === anime(im)) && (!J || dansJeu(J, im.id));
+  const n = numeros(), passe = im => (galSorte === 'tous' || (galSorte === 'son' ? im.type === 'son' : im.type !== 'son' && (galSorte === 'anime') === anime(im))) && (!J || dansJeu(J, im.id));
   const compte = id => imsDe(id).filter(passe).length + sousChap(id).reduce((s, c) => s + compte(c.id), 0);
   const ligne = im => `<div class="li"><button type="button" class="ligne-image" data-i="${esc(im.id)}" aria-pressed="${im.id === sel.image}"><span class="li-num">${n[im.id] || ''}</span>`
     + `<i class="li-vign" aria-hidden="true" style="background-image:url('${esc(vign(im))}')"></i><span class="li-nom">${esc(im.nom || 'Sans nom')}</span>`
-    + `<i class="badge${anime(im) ? ' anime' : ''}">${anime(im) ? 'animée' : 'fixe'}</i></button>`
+    + `<i class="badge${anime(im) ? ' anime' : im.type === 'son' ? ' son' : ''}">${motSorte(im)}</i></button>`
     + (cible ? `<button type="button" class="li-jeu" data-ajout="${esc(im.id)}" aria-pressed="${dansJeu(cible, im.id)}" aria-label="${dansJeu(cible, im.id) ? 'Retirer de' : 'Mettre dans'} « ${esc(cible.nom || 'Sans nom')} »">${dansJeu(cible, im.id) ? '✓' : '＋'}</button>` : '') + '</div>';   // V31
   const chapitre = c => {
     const k = compte(c.id); if((galSorte !== 'tous' || J) && !k) return '';
@@ -3533,14 +3614,14 @@ function rendreImages(){
   const h = sousChap('').map(chapitre).join('') + (libres.length ? `<div class="ch a-classer" data-ch=""><div class="ch-tete" data-cible=""><span class="ch-num">·</span>`
     + `<b class="ch-nom">À classer</b><small class="ch-compte">${libres.length}</small></div><div class="ch-corps">${libres.map(ligne).join('')}</div></div>` : '');
   $('images').innerHTML = h || `<p class="aide">${J && !(J.images || []).length ? 'Aucune image dans « ' + esc(J.nom || 'Sans nom') + ' » pour l\'instant. Dans « Toute la galerie », touche ＋ au bout d\'une ligne, ou glisse l\'image sur « ' + esc(J.nom || 'Sans nom') + ' », en haut.'
-    : galSorte === 'tous' ? (J ? 'Rien ici.' : 'La galerie est vide.') : 'Rien ' + (galSorte === 'anime' ? 'd\'animé' : 'de fixe') + ' ici.'}</p>`;
+    : galSorte === 'tous' ? (J ? 'Rien ici.' : 'La galerie est vide.') : galSorte === 'son' ? 'Aucun son ici.' : 'Rien ' + (galSorte === 'anime' ? 'd\'animé' : 'de fixe') + ' ici.'}</p>`;
   const im = trouver(P.images, sel.image);
   placerDetail(im);
   const montre = !!im && !d.hidden;
   vueImage(montre ? im : null);
   if(!montre) return;
   $('iNom').value = im.nom || '';
-  $('iBase').textContent = im.type === 'photo' ? 'Une photo : fixe.' : im.type === 'video' ? 'Une vidéo : animée. Ici, le haut-parleur 🔊 met le son ; dans un jeu, elle tourne en boucle sans le son, ou elle se joue une fois avec le son (dans son dossier : « Le son »).' : 'Un dessin animé, fait par Claude.';
+  $('iBase').textContent = im.type === 'photo' ? 'Une photo : fixe.' : im.type === 'son' ? 'Un son : une voix enregistrée (un témoignage, une histoire, un texte lu). Ici, ▶ pour l’écouter ; dans un jeu, il se joue quand le joueur touche 🎙.' : im.type === 'video' ? 'Une vidéo : animée. Ici, le haut-parleur 🔊 met le son ; dans un jeu, elle tourne en boucle sans le son, ou elle se joue une fois avec le son (dans son dossier : « Le son »).' : 'Un dessin animé, fait par Claude.';
   rendreRange(im);
   const fr = imsDe(im.chapitre || ''), i = fr.indexOf(im);
   $('iHaut').disabled = i <= 0; $('iBas').disabled = i < 0 || i >= fr.length - 1;
@@ -3625,7 +3706,7 @@ function menuChapitre(id, x, y){
   const h = `<p class="ctx-titre">${esc(nomChap(n, c.id))}</p>
     <button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Changer son titre</button>
     <button type="button" role="menuitem" data-a="sous"><i aria-hidden="true">＋</i>Un sous-chapitre</button>
-    <button type="button" role="menuitem" data-a="photo"><i aria-hidden="true">＋</i>Une photo ou une vidéo ici</button>
+    <button type="button" role="menuitem" data-a="photo"><i aria-hidden="true">＋</i>Une photo, une vidéo ou un son ici</button>
     <hr>
     <button type="button" role="menuitem" data-a="haut"${i <= 0 ? ' disabled' : ''}><i aria-hidden="true">↑</i>Plus haut</button>
     <button type="button" role="menuitem" data-a="bas"${i >= fr.length - 1 ? ' disabled' : ''}><i aria-hidden="true">↓</i>Plus bas</button>
@@ -3805,19 +3886,32 @@ async function petite(data){   // V31 : la petite vignette (360 px au plus) d'un
   const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', .74);
 }
+function dureeSon(f){   // V61 : la durée d'un son (en secondes ; 0 si l'appareil ne la donne pas)
+  return new Promise(ok => { const u = URL.createObjectURL(f), a = document.createElement('audio'), fin = d => { URL.revokeObjectURL(u); ok(d > 0 && isFinite(d) ? Math.round(d*10)/10 : 0); };
+    a.preload = 'metadata'; a.onloadedmetadata = () => fin(a.duration); a.onerror = () => fin(0); setTimeout(() => fin(0), 8000); a.src = u; });
+}
 const enB64 = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(f); });
 $('fichierPhoto').onchange = async ev => {
   const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
   const ch = chAjout !== null ? chAjout : ((trouver(P.images, sel.image) || {}).chapitre || ''); chAjout = null;
   const jA = trouver(P.jeux, jeuAjout || galJeu) || null; jeuAjout = '';   // V31 : depuis la vue d'un jeu : dans ce jeu aussi
   if(!f || enCours) return;
-  const video = /^video\//.test(f.type) || /\.(mp4|webm)$/i.test(f.name || '');
+  const son = /^audio\//.test(f.type) || (!/^video\//.test(f.type) && /\.(mp3|m4a|aac|wav|ogg|oga|opus)$/i.test(f.name || ''));   // V61 : une voix enregistrée
+  const video = !son && (/^video\//.test(f.type) || /\.(mp4|webm)$/i.test(f.name || ''));
+  if(son && f.size > 10e6){ etat('Ce son est trop lourd (plus de 10 Mo) : prends-en un plus court.', 'err'); return; }
   if(video && f.size > 25e6){ etat('Cette vidéo est trop lourde (plus de 25 Mo) : prends-en une plus courte.', 'err'); return; }
-  enCours = true; etat(video ? 'Envoi de la vidéo sur ton site…' : 'Envoi de la photo sur ton site…');
+  enCours = true; etat(son ? 'Envoi du son sur ton site…' : video ? 'Envoi de la vidéo sur ton site…' : 'Envoi de la photo sur ton site…');
   try{
-    const id = nouvelId('i'), nom = (f.name || '').replace(/\.[^.]+$/, '').slice(0, 40) || (video ? 'Vidéo' : 'Photo');
+    const id = nouvelId('i'), nom = (f.name || '').replace(/\.[^.]+$/, '').slice(0, 40) || (son ? 'Son' : video ? 'Vidéo' : 'Photo');
     let im;
-    if(video){
+    if(son){
+      const ext = (/\.([a-z0-9]{2,4})$/i.exec(f.name || '') || [])[1] || ({'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'm4a', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/ogg': 'ogg', 'audio/webm': 'webm', 'audio/opus': 'opus'})[f.type] || 'm4a';
+      const fichier = 'images/' + id + '.' + ext.toLowerCase(), duree = await dureeSon(f);
+      const arbre = await envoyer([{chemin: 'atelier/' + fichier, b64: await enB64(f)}], 'Atelier : un son ajouté le ' + quand(new Date()));
+      apercuSrc[id] = URL.createObjectURL(f);   // en attendant que le site soit à jour
+      im = {id, nom, type: 'son', fichier, sha: arbre[0].sha, duree, chapitre: ch};
+    }
+    else if(video){
       const affiche = await afficheVideo(f), ext = /webm/i.test(f.type) || /\.webm$/i.test(f.name || '') ? 'webm' : 'mp4';
       const fichier = 'images/' + id + '.' + ext, fa = 'images/' + id + '.jpg';
       const v = await petite(affiche), fv = 'images/' + id + '-v.jpg';   // V31 : et sa petite vignette
@@ -3832,8 +3926,8 @@ $('fichierPhoto').onchange = async ev => {
     }
     P.images.splice(finChapitre(ch), 0, im); sel.image = id; galOuvert = true; ouvrirChemin(ch); galSorte = 'tous';
     if(jA) jA.images.push(id);
-    changer(true); rendreImages(); montrerEtat(); etat((video ? 'Vidéo ajoutée ✓' : 'Photo ajoutée ✓') + (ch ? ' (dans ' + nomChap(numeros(), ch) + ')' : '') + (jA ? ', et dans « ' + (jA.nom || 'Sans nom') + ' »' : ''), 'ok');
-  }catch(r){ etat(r && typeof r.status === 'number' ? await raison(r) : (video ? 'Cette vidéo ne s\'ouvre pas ici (format inconnu ?).' : 'Cette photo ne s\'ouvre pas ici (format inconnu ?).'), 'err'); }
+    changer(true); rendreImages(); montrerEtat(); etat((son ? 'Son ajouté ✓' : video ? 'Vidéo ajoutée ✓' : 'Photo ajoutée ✓') + (ch ? ' (dans ' + nomChap(numeros(), ch) + ')' : '') + (jA ? ', et dans « ' + (jA.nom || 'Sans nom') + ' »' : ''), 'ok');
+  }catch(r){ etat(r && typeof r.status === 'number' ? await raison(r) : son ? 'Ce son ne s\'ouvre pas ici (format inconnu ?).' : (video ? 'Cette vidéo ne s\'ouvre pas ici (format inconnu ?).' : 'Cette photo ne s\'ouvre pas ici (format inconnu ?).'), 'err'); }
   finally{ enCours = false; }
 };
 
@@ -4216,6 +4310,7 @@ async function finaliser(){
       {chemin: dossier + 'icone-512.png', b64: i512.toDataURL('image/png').split(',')[1]},
       {chemin: FICHIER, texte: JSON.stringify(nouveau, null, 2) + '\n'}
     ].concat(...photos.map(im => im.type === 'video' ? [{chemin: dossier + im.fichier, sha: im.sha}, {chemin: dossier + im.affiche, sha: im.shaAffiche}]   // V30 : la vidéo et son image d'attente
+                                                    : im.type === 'son' ? [{chemin: dossier + im.fichier, sha: im.sha}]   // V61 : une voix enregistrée
                                                     : [{chemin: dossier + 'images/' + im.id + extDe(im), sha: im.sha}]));
     await envoyer(fichiers, (j.enLigne ? 'Atelier : le jeu « ' + j.nom + ' » mis à jour' : 'Atelier : le jeu « ' + j.nom + ' » mis en ligne') + ' le ' + quand(d));
     const jc = trouver(P.jeux, j.id); if(jc){ jc.adresse = adr; jc.enLigne = d.toISOString(); }   // ce qui a changé pendant l'envoi reste
@@ -4503,6 +4598,11 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['.cph-case', 'Le carré de la photo', 'Touche-le : les photos s\'ouvrent dessous ; touches-en une, elle prend sa place dans le carré. Passe dessus : ce qu\'elle doit montrer.'],
   ['.cph-redige', 'Le storyboard', 'Ce que la photo doit montrer, pour la demander à une IA. Il reste rangé ; il revient quand tu rouvres le choix.'],
   ['.cph-cote', 'Sa taille', 'Largeur, hauteur : ▲ plus grand ; ▼ plus petit. Dans l\'aperçu, tu peux aussi tirer le rond blanc.'],
+  // V61 : les témoignages enregistrés (un son) ou filmés (une vidéo)
+  ['.cph-snom', 'Le son choisi', 'Le nom de l’enregistrement, dans la Galerie photos (« Sons »). Touche le carré pour en choisir un autre.'],
+  ['[data-ecson]', '▶ Écouter', 'Fait entendre l’enregistrement ; touche encore pour l’arrêter.'],
+  ['.lib-oeil .oeil-b', 'Montré au joueur, ou caché', 'L’œil ouvert : le joueur lit ce qui est écrit. L’œil barré : il ne le lit pas, il l’écoute ou le regarde (seulement s’il y a un enregistrement ; sans enregistrement, le texte reste là).'],
+  ['.vue-son', 'Le son', '▶ pour l’écouter. Il sert pour un témoignage, l’histoire d’un personnage ou un texte de la page : l’atelier le fait entendre à la place de la voix de l’appareil.'],
   ['#tPL, #tPH', 'La taille de la photo', 'La place de la photo dans la carte (sur cette version : téléphone ou ordinateur) : plus petite, il reste plus de marge autour. ⊙ : au milieu de la carte.'],
   // à droite : Le jeu
   ['#jNomTxt', 'Le nom du jeu', 'Touche-le et écris : il change aussi à gauche. Les joueurs le voient. La 1re fois que tu le mets en ligne, son lien est fait avec ce nom.'],
@@ -4532,9 +4632,9 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#images .ch-nom', 'Le titre du chapitre', 'Touche-le pour l\'écrire.'],
   ['#images .ch-menu', 'Le menu du chapitre', 'Un sous-chapitre, une photo ici, plus haut, plus bas, le mettre dans un autre chapitre, toutes ses images dans un jeu, le supprimer (son contenu remonte).'],
   ['#images .a-classer .ch-tete', 'À classer', 'Les images rangées dans aucun chapitre. Glisse-les dans un chapitre.'],
-  ['#galSorte', 'Toutes, animées ou fixes', 'Montre toutes les images, seulement celles qui bougent (dessins, vidéos), ou seulement les fixes (photos).'],
+  ['#galSorte', 'Toutes, animées, fixes ou sons', 'Montre toutes les images, seulement celles qui bougent (dessins, vidéos), seulement les fixes (photos), ou seulement les sons (des voix enregistrées).'],
   ['#galChapitre', '＋ Un chapitre', 'Un nouveau chapitre au premier niveau ; écris son titre tout de suite.'],
-  ['#nouvellePhoto', '＋ Une photo ou une vidéo', 'Choisis une photo ou une courte vidéo de ton appareil : elle va sur ton site (il faut ta clé GitHub), dans le chapitre de l\'image ouverte. Dans la vue d\'un jeu : dans ce jeu aussi.'],
+  ['#nouvellePhoto', '＋ Une photo, une vidéo ou un son', 'Choisis une photo, une courte vidéo ou un son (une voix enregistrée : mp3, m4a, wav…) de ton appareil : il va sur ton site (il faut ta clé GitHub), dans le chapitre de l\'image ouverte. Dans la vue d\'un jeu : dans ce jeu aussi.'],
   ['#nouveauDessin', '＋ Une version du manoir dessiné', 'Un autre dessin du manoir, avec ses propres réglages : l\'heure, les nuages, la brume…'],
   ['#vueImage', 'L\'image choisie', 'L\'image de la galerie que tu travailles ; sa fiche est dessous.'],
   ['#iRange', 'Rangée dans', 'Le chapitre de cette image : choisis-en un autre pour l\'y ranger.'],

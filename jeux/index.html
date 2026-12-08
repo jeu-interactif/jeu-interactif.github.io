@@ -71,8 +71,8 @@ body.en-jeu .ver{display:none}
 </main>
 <div id="joueur" hidden><iframe id="cadre" title="Le jeu" allow="autoplay; fullscreen; microphone"></iframe><button type="button" id="quitter" aria-label="Revenir aux jeux" title="Revenir aux jeux">‹</button>
   <div id="invInstall" role="group" aria-label="Installer l’application" hidden><button type="button" id="installerJeu" hidden>⤓ Installer l’application</button><span class="aide" id="aideJeu" hidden></span><button type="button" id="installerNon" aria-label="Pas maintenant" title="Pas maintenant">✕</button></div></div>
-<p class="ver">V60</p>
-<script src="/moteur/projet.js?v=60"></script>
+<p class="ver">V61</p>
+<script src="/moteur/projet.js?v=61"></script>
 <script>
 (function(){
 'use strict';
@@ -105,7 +105,7 @@ function dessiner(){
 function ouvrir(id, sansHistoire, e, p, m, v){   // V58 : v : le téléphone des vidéos   // V46 : e : les joueurs venus du QR code d'un autre téléphone ; V51 : p : le code de la partie ; V52 : m : l'écran du meneur
   if(!P || !Projet.trouver(P.jeux, id)) return;
   enJeu = id; document.body.classList.add('en-jeu');
-  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + (m ? '&meneur=' + encodeURIComponent(m) : '') + '&v=60' + (e ? '#e=' + e + (p ? '&p=' + p : '') + (v ? '&v=' + v : '') : '');
+  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + (m ? '&meneur=' + encodeURIComponent(m) : '') + '&v=61' + (e ? '#e=' + e + (p ? '&p=' + p : '') + (v ? '&v=' + v : '') : '');
   $('joueur').hidden = false; $('accueil').hidden = true;
   if(!sansHistoire) history.pushState({jeu: id}, '', '#' + encodeURIComponent(id));
   if(!appli() && document.documentElement.requestFullscreen && !document.fullscreenElement){   // dans le navigateur : en plein écran, sans les barres de Chrome
@@ -144,7 +144,7 @@ if(!appli() && ios()){ $('zoneInstaller').hidden = false; $('installer').hidden 
 setTimeout(() => { tard = true; proposerInstall(); }, 6000);   // sur un téléphone Android dont le navigateur ne propose rien : le chemin par son menu
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 Projet.charger().then(o => { P = o; dessiner(); const {id, e, p, m, v} = lien(); if(id && P && Projet.trouver(P.jeux, id)){ if(e) try{ history.replaceState({jeu: id}, '', '#' + encodeURIComponent(id)); }catch(x){} ouvrir(id, true, e, p, m, v); } });
-window.LesJeux = {version: 60, ouvrir, fermer, jeux: () => (P && P.jeux || []).map(j => j.id)};
+window.LesJeux = {version: 61, ouvrir, fermer, jeux: () => (P && P.jeux || []).map(j => j.id)};
 })();
 </script>
 </body>
