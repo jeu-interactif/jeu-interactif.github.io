@@ -11,7 +11,8 @@ const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x 
 const imagesEnigme = p => p.type === 'enigme' && window.Enigmes ? Enigmes.images(p.enigme).map(id => ({type: 'image', image: id})) : [];   // V32 : la photo, le plan, les personnages
 const imagesPersos = (P, p, j) => p.type === 'personnages' && j ? (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean)   // V41 : la photo de près, le pion, la vidéo de chacun
   .flatMap(f => ['photo', 'pion', 'video', 'enreg'].map(k => f[k])).filter(Boolean).map(id => ({type: 'image', image: id})) : [];
-const imagesTouches = p => (p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.fonction && e.fonction.type === 'video' && e.fonction.video).map(e => ({type: 'image', image: e.fonction.video}));   // V41 : « Montrer une vidéo »
+const imagesTouches = p => (p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.fonction && e.fonction.type === 'video' && e.fonction.video).map(e => ({type: 'image', image: e.fonction.video}))   // V41 : « Montrer une vidéo »
+  .concat((p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.clic && !/^[ae]:/.test(e.clic)).map(e => ({type: 'image', image: e.clic})));   // V66 : le son d'une touche (un son de la galerie) part avec le jeu
 const imagesVoix = p => (p.elements || []).filter(e => e.type === 'texte' && !e.cote && e.enreg).map(e => ({type: 'image', image: e.enreg}));   // V61 : la voix enregistrée d'un texte
 const imagesSons = p => (p.sons || []).map(x => x && x.son).concat([(p.transition || {}).son]).filter(v => v && !/^[ae]:/.test(v)).map(id => ({type: 'image', image: id}));   // V63 : ses fonds sonores, le son du passage
 const imagesPage = (P, p, j) => imagesEnigme(p).concat(imagesPersos(P, p, j), imagesTouches(p), imagesVoix(p), imagesSons(p));

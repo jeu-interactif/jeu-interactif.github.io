@@ -111,11 +111,11 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V64</p>
-<script src="/decors/manoir.js?v=64"></script>
-<script src="/atelier/qr.js?v=64"></script>
-<script src="/moteur/enigmes.js?v=64"></script>
-<script src="/moteur/sons.js?v=64"></script>
+<p class="ver" id="ver">V66</p>
+<script src="/decors/manoir.js?v=66"></script>
+<script src="/atelier/qr.js?v=66"></script>
+<script src="/moteur/enigmes.js?v=66"></script>
+<script src="/moteur/sons.js?v=66"></script>
 <script>
 (function(){
 'use strict';
@@ -519,6 +519,8 @@ function recevoir(m){
   else if(m.t === 'page'){ const v = pageVoir(m.page); D.page = v.page; D.vde = v.de; suivre(m.page); }
   else if(m.t === 'trouve'){ if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
   else if(m.t === 'video') videoAilleurs(m.page || '', m.el || '', m.etat);   // V58
+  else if(m.t === 'indice'){ if(enq && enq.id === m.page && enq.inst && enq.inst.vote) enq.inst.vote(m); }   // V65 : un indice, avec l'accord de tous
+  else if(m.t === 'part'){ if(enq && enq.inst && enq.inst.part) enq.inst.part(m.moi); }
   else if(m.t === 'arrive' && m.prenom && !D.vus.has(m.prenom)){ D.vus.add(m.prenom); motDirect(m.prenom + ' a rejoint la partie.'); }
 }
 function motDirect(t){ let d = $('motDirect'); if(!d){ d = document.createElement('div'); d.id = 'motDirect'; d.setAttribute('role', 'status'); document.body.appendChild(d); }
@@ -541,6 +543,7 @@ function poserEnigme(p, libre){
   const opts = {images: JEU.images || {}, format: format(), edition, suite: (i >= 0 && !!ps[i + 1] || !!VOIR && VOIR.cible === p.id) && !MENEUR, meneur: !!MENEUR, partie: lirePartie(), polices: POLICES, lien: lienRejoindre,   // V42 : la police d'un message
     quandBloc: id => rappel('quandBloc', id), quandSolution: s => rappel('quandSolution', s),
     quandGagne: (titre, texte) => { const pa = enDirect(); if(pa && enq) envoyer({t: 'trouve', page: enq.id, prenom: monPrenom(pa), titre, texte}); },   // V51 : les autres téléphones le voient
+    direct: m => { if(!enDirect() || !D.ws || D.ws.readyState !== 1 || !enq) return false; envoyer(Object.assign({page: enq.id}, m)); return true; },   // V65 : la demande d'un indice, et chaque réponse, à tous les téléphones
     quandFini: x => { const av = lirePartie(), rej = !!(av && av.rejoint && !(+av.moi > 0));
       if(x){ if(x.ensemble === 'chacun' && !edition){ x.code = rej ? av.code || '' : codeNeuf || nouveauCode(); x.quand = Date.now(); codeNeuf = null; } garderPartie(x); if(!edition) brancher(); }   // V51 : la partie a son code
       if(edition) return;
@@ -590,12 +593,14 @@ function parLettres(o, x, mode, champ, depart, arrive){
   return {A, fin: depart + du};
 }
 function programmer(o, x){   // o : son nœud dans la page ; x : l'élément ou le fond, avec ses réglages. Rend sa fin, en ms après l'ouverture de la page
-  finEntree(o);
+  finEntree(o); finFx(o);
   const n = o.n, a = x.apparition || 'direct', d = Math.max(0, +x.delai || 0)*1000, texte = o.type === 'texte';
   let A = [], fin = 0;
   if(a === 'lettres' && texte){ const r = parLettres(o, x, a, 'duree', d, true); A = r.A; fin = r.fin; }
   else if(loin(a)){ const e = loin(a), du = dureeDe(x, a, 'duree')*1000; A.push(n.animate([e, ici(e)], {duration: du, delay: d, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards'})); fin = d + du; }
   else if(d){ A.push(n.animate([{visibility: 'hidden'}, {visibility: 'hidden'}], {duration: 0, delay: d, fill: 'backwards'})); fin = d; }   // d'un coup, mais plus tard
+  const fx = x.effet && window.Enigmes && Enigmes.normEffet ? Enigmes.normEffet(x.effet) : null;   // V66 : son effet visuel, en boucle, une fois qu'il est arrivé
+  if(fx){ const t0 = fin + fx.apres*1000; o.fx = Enigmes.animerEffet(n, fx, t0, kEcran()); if(o.fx && edition) fin = Math.max(fin, t0 + Enigmes.dureeEffet(fx)); }   // l'atelier (« Jouer ») : le temps d'un tour
   if(repart(x)){
     const s = x.sortie, t = Math.max(0, +x.sortieA || 0)*1000;
     if(s === 'lettres' && texte){ const r = parLettres(o, x, s, 'sortieDuree', t, false); A = A.concat(r.A); fin = Math.max(fin, r.fin); }
@@ -610,6 +615,8 @@ function programmer(o, x){   // o : son nœud dans la page ; x : l'élément ou 
   if(A.length){ n.dataset.entree = a; if(!edition && !repart(x)) o.tFin = setTimeout(() => finEntree(o), fin + 80); }   // arrivé et il reste : il redevient un élément tout simple
   return fin;
 }
+const kEcran = () => parseFloat(scene.style.getPropertyValue('--k')) || 1;
+function finFx(o){ if(o && o.fx){ try{ o.fx.cancel(); }catch(e){} o.fx = null; } }   // V66 : son effet visuel s'arrête
 function finEntree(o){   // plus d'animation : il est là, tel quel
   clearTimeout(o.tFin); o.tFin = 0;
   (o.anims || []).forEach(x => x.cancel()); o.anims = [];
@@ -620,15 +627,26 @@ let tJouer = 0;
 function jouer(id){   // l'atelier : jouer dans l'aperçu un élément ou un fond (id), ou toute la page (sans id), depuis l'ouverture de la page ; rend la durée (ms)
   const p = pageCourante(); if(!p) return 0;
   clearTimeout(tJouer);
-  noeuds.forEach(finEntree); fondsO.forEach(finEntree);
+  noeuds.forEach(finEntree); fondsO.forEach(finEntree); noeuds.forEach(finFx); fondsO.forEach(finFx);
   const L = fondsDe(p); let fin = 0;
   fondsO.forEach((o, i) => { const F = L[i]; if(F && !o.n.hidden && (!id || F.id === id)) fin = Math.max(fin, programmer(o, F)); });
   if(!id && tardif(L[0] || {})) scene.style.background = '#000';
   (p.elements || []).forEach(el => { const o = noeuds.get(el.id); if(o && (!id || el.id === id) && ecrit !== el.id) fin = Math.max(fin, programmer(o, el)); });
   const unSon = id && (p.sons || []).some(s => s && s.id === id);   // V63 : les fonds sonores de la page (ou celui-là seul) ; dans l'atelier, 8 s au moins pour les entendre
   if(!id || unSon){ fonduSons = .4; const fs = sonsPage(p, unSon ? id : ''); if(edition && sonsJ.size) fin = Math.max(fin, fs, 8000); }
-  if(edition) tJouer = setTimeout(() => { noeuds.forEach(finEntree); fondsO.forEach(finEntree); fonduSons = .8; sonsPage(null); rendre(); }, fin + 700);   // dans l'atelier, ensuite, tout redevient visible (et se tait)
+  if(edition) tJouer = setTimeout(() => { noeuds.forEach(finEntree); fondsO.forEach(finEntree); noeuds.forEach(finFx); fondsO.forEach(finFx); fonduSons = .8; sonsPage(null); rendre(); }, fin + 700);   // dans l'atelier, ensuite, tout redevient visible (et se tait)
   return fin;
+}
+function essayerEffet(id){   // V66 : l'atelier : l'effet visuel de cet élément (ou de ce fond), une fois, tout de suite ; rend sa durée (ms)
+  const p = pageCourante(); if(!p || !window.Enigmes || !Enigmes.animerEffet) return 0;
+  let o = noeuds.get(id), x = (p.elements || []).find(e => e.id === id);
+  if(!x){ const L = fondsDe(p), i = L.findIndex(F => F && F.id === id); if(i >= 0){ x = L[i]; o = fondsO[i]; } }
+  if(!o || !x) return 0;
+  finFx(o); if(!x.effet) return 0;
+  o.fx = Enigmes.animerEffet(o.n, x.effet, 0, kEcran(), true);
+  if(!o.fx) return 0;
+  const a = o.fx; a.onfinish = () => { if(o.fx === a) finFx(o); };
+  return Enigmes.dureeEffet(x.effet, true);
 }
 /* ---------- V63 (Luc, 08/12 : « on pourra avoir un fond sonore sur cette page. Et on pourrait avoir plusieurs fonds sonores. Les fonds sonores pourront être aussi
    avec chronologie. Et il faudra peut-être un autre son pendant la transition entre les pages ») : p.sons = [{id, son, volume, boucle, apparition, delai, duree, sortie,
@@ -733,8 +751,12 @@ scene.addEventListener('click', e => {
   if(edition) return;
   const b = e.target.closest('.el.touche'); if(!b) return;
   const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === b.dataset.id);
-  if(el) agir(el.fonction);
+  if(el){ sonTouche(el); agir(el.fonction); }
 });
+function sonTouche(el){   // V66 (Luc, 08/12 : « quand on clique une touche, ça peut lancer un son ») : el.clic, un son court ou un son de la galerie, une fois
+  const src = srcSonore(el && el.clic); if(!src || !window.Sons || trans || MENEUR) return;
+  try{ Sons.jouer(src, {volume: VOL_SON[el.clicVolume] || VOL_SON.moyen, boucle: false}); }catch(e){}
+}
 
 /* ---------- l'atelier : choisir, déplacer, agrandir, écrire, le menu du clic droit ---------- */
 let geste = null, appui = 0, dernierMenu = 0;
@@ -982,7 +1004,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 64, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 66, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
@@ -1021,7 +1043,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=64';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=66';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

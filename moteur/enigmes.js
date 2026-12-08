@@ -163,7 +163,7 @@ const txt = (v, d) => typeof v === 'string' ? v : (d || '');
    chaque message de l'énigme à la carte : bon (quand c'est trouvé), faux (une mauvaise réponse) : son fond (une couleur ou une image), ses lettres
    (police, gras, italique, taille, couleur), sa place (en haut, au milieu, en bas), son son (aucun, un petit son, une voix qui le lit), la vibration.
    Une mauvaise réponse peut avoir d'autres versions (reponse.fauxAutres : [{texte, fond}]) : une à chaque nouvelle erreur, chacune à son tour. */
-const MSG0 = {bon: {place: 'milieu'}, faux: {place: 'haut'}};
+const MSG0 = {bon: {place: 'milieu'}, faux: {place: 'haut'}, vote: {place: 'milieu'}, indice: {place: 'milieu'}};   // V65 : la demande d'un indice, la fenêtre de l'indice
 const HEX = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '';
 function normMsg(m0, k){
   const m = m0 && typeof m0 === 'object' ? m0 : {};
@@ -173,7 +173,13 @@ function normMsg(m0, k){
           place: ['haut', 'milieu', 'bas'].includes(m.place) ? m.place : MSG0[k].place, son: ['aucun', 'petit', 'voix'].includes(m.son) ? m.son : 'petit',
           timbre: typeof m.timbre === 'string' && m.timbre ? m.timbre : 'femme', vibrer: m.vibrer !== false};
 }
-const normMessages = m => { const x = m && typeof m === 'object' ? m : {}; return {bon: normMsg(x.bon, 'bon'), faux: normMsg(x.faux, 'faux')}; };
+const normMessages = m => { const x = m && typeof m === 'object' ? m : {}; return {bon: normMsg(x.bon, 'bon'), faux: normMsg(x.faux, 'faux'), vote: normMsg(x.vote, 'vote'), indice: normMsg(x.indice, 'indice')}; };
+/* V65 (Luc, 08/12 : « quand il y en a un qui clique sur indice, cela va faire apparaître une fenêtre qui dit « Un des joueurs réclame un indice. Êtes-vous d'accord ? » […] « Oui », « Non » […]
+   quand tous cliqueront sur « Oui », il y aura l'indice qui va apparaître comme une fenêtre pop-up pour tous et il se placera en bas de la page quand […] ils auront cliqué […] sur « C'est noté » ») :
+   les mots de ces fenêtres (X.vote) ; {prenom} : qui n'est pas d'accord ; {n} : le numéro de l'indice */
+const VOTE0 = {question: 'Un des joueurs réclame un indice. Êtes-vous d’accord ?', oui: 'Oui', non: 'Non', attente: 'On attend l’accord des autres…',
+  refus: 'Pas d’indice pour l’instant.', refusDe: '{prenom} n’est pas d’accord.', titre: 'Indice {n}', note: 'C’est noté'};
+const normVote = v => { const x = v && typeof v === 'object' ? v : {}, o = {}; Object.keys(VOTE0).forEach(k => { o[k] = typeof x[k] === 'string' ? x[k] : VOTE0[k]; }); return o; };
 const normAutres = L => (Array.isArray(L) ? L : []).filter(v => v && typeof v === 'object' && typeof v.texte === 'string').map(v => ({texte: v.texte, fond: HEX(v.fond)}));
 function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou abîmée) : jamais d'erreur dans le jeu
   const x = x0 && typeof x0 === 'object' ? x0 : {}, t = MODELES.includes(x.modele) ? x.modele : 'simple', d = modele(t), o = {modele: t, source: txt(x.source)};
@@ -190,6 +196,7 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
     o.blocs.splice(i, 0, {id, cache: false, pc: PC0[id], pour: pour0(t, id)}); });
   const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {};
   o.messages = normMessages(x.messages);   // V42
+  o.vote = normVote(x.vote);   // V65
   if(t === 'simple'){
     o.reponse = {question: txt(r.question, d.reponse.question), acceptes: Array.isArray(r.acceptes) ? r.acceptes.filter(s => typeof s === 'string') : [],
                  gagneTitre: txt(r.gagneTitre, d.reponse.gagneTitre), gagneTexte: txt(r.gagneTexte), faux: txt(r.faux, d.reponse.faux),
@@ -671,6 +678,16 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .enq-toast.p-milieu.on{transform:translate(-50%,-50%)}
 .enq-toast.p-bas{top:auto;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,16px)}
 .enq-toast.p-bas.on{transform:translate(-50%,0)}
+/* V65 : la demande d'un indice (Oui / Non, qui a répondu) et la fenêtre de l'indice */
+.enq-gagne.enq-vote .rang{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.enq-gagne.enq-vote h2{font-size:calc(26px * var(--m-k,1));line-height:1.25}
+.enq-gagne .btn.non{background:transparent;color:inherit;border:1.5px solid currentColor}
+.enq-gagne .vote-qui{margin:14px 0 0;font-size:calc(14px * var(--m-k,1));opacity:.85}
+.enq-gagne .vote-qui span{display:inline-block;margin:2px 6px}
+.enq-gagne .vote-qui .ok{color:#7cc4b0}
+.enq-gagne.enq-indice p{white-space:pre-line}
+.enq .hints .note.neuf{animation:enq-neuf 2.4s ease-out}
+@keyframes enq-neuf{0%{background:rgba(124,196,176,.38)}100%{background:transparent}}
 .enq-gagne.p-haut{place-items:start center}
 .enq-gagne.p-bas{place-items:end center}
 .enq .joueur{display:grid;gap:8px}
@@ -1282,8 +1299,7 @@ function rendre(hote, data0, opts0){
       const pl = $r('.plan'); if(pl){ const G = geo(); pl.innerHTML = svgPlan(G); pl.classList.toggle('photo-plan', !!G.photo); pl.classList.toggle('solution', sol); }
       rendreTemoin(); majChoix();
     }
-    const hi = $r('.hints'); if(hi){ indicesL().slice(0, S.ind).forEach(([t, k], i) => { const p = document.createElement('p'); p.className = 'note'; p.dataset.zk = 'indices.' + k; p.textContent = 'Indice ' + (i + 1) + ' : ' + t; hi.appendChild(p); });
-      const b = $r('.indice'); if(b) b.hidden = S.ind >= X.indices.filter(s => s.trim()).length; }
+    poserIndices();
     const rep = $r('.rep'); if(rep) rep.value = S.rep;
     if(X.modele === 'plan') dessiner();
   }
@@ -1399,6 +1415,71 @@ function rendre(hote, data0, opts0){
     S.pion = null; vib(15); const v = $r('.verif'); if(v) v.textContent = '';
     dessiner();
     if(sol && O.quandSolution) O.quandSolution(clone(X.solution));
+  }
+  /* V65 : un indice, avec l'accord de tous les joueurs ; puis sa fenêtre (« C'est noté »), puis il se range en bas de son bloc.
+     À plusieurs téléphones (O.direct : par le serveur du jeu) : chacun répond, l'indice vient quand tous ont dit oui ; sur un seul téléphone à plusieurs : une fois ; seul : tout de suite */
+  let VO = null;   // le vote en cours : {id, n, votes: {moi: oui ou non}, tous: [{moi, prenom}], moi, local, calme, nonDe}
+  const joueursO = () => { const pa = O.partie; return pa && Array.isArray(pa.joueurs) ? pa.joueurs.filter(j => j && txt(j.prenom).trim()) : []; };
+  const vt = (k, o) => String(X.vote[k] || '').replace(/\{(\w+)\}/g, (m, c) => o && o[c] != null ? o[c] : '');
+  const refusTexte = pr => [X.vote.refus, pr ? vt('refusDe', {prenom: pr}) : ''].filter(t => String(t).trim()).join(' ');
+  function poserIndices(neuf){   // les indices déjà donnés, en bas de leur bloc (le dernier s'éclaire un instant)
+    const hi = $r('.hints'); if(!hi) return; hi.innerHTML = '';
+    const l = indicesL();
+    l.slice(0, S.ind).forEach(([t, k], i) => { const p = document.createElement('p'); p.className = 'note' + (neuf && i === S.ind - 1 ? ' neuf' : ''); p.dataset.zk = 'indices.' + k; p.textContent = 'Indice ' + (i + 1) + ' : ' + t; hi.appendChild(p); });
+    const b = $r('.indice'); if(b) b.hidden = S.ind >= l.length;
+    if(neuf && hi.lastElementChild) hi.lastElementChild.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'});
+  }
+  function fenetre(cls, M, html){
+    hote.querySelectorAll('.enq-gagne.enq-vote, .enq-gagne.enq-indice').forEach(x => x.remove());
+    const ov = document.createElement('div'); ov.className = 'enq-gagne ' + cls;
+    ov.innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}</div>`;
+    habiller(ov, M, O); hote.appendChild(ov); return ov;
+  }
+  function montrerIndice(n, calme){   // la fenêtre de l'indice n (0 : le premier)
+    const e = indicesL()[n]; if(!e) return;
+    const M = X.messages.indice, titre = vt('titre', {n: n + 1});
+    if(!calme){ if(M.son === 'petit') son('ok'); else if(M.son === 'voix') dire([titre, e[0]].filter(t => String(t).trim()).join('. '), M.timbre); if(M.vibrer) vib(120); }
+    const ov = fenetre('enq-indice', M, `${titre.trim() ? `<h2${zk('vote.titre')}>${esc(titre)}</h2>` : ''}<p${zk('indices.' + e[1])}>${esc(e[0])}</p><button class="btn" type="button"${zk('vote.note')}>${esc(X.vote.note)}</button>`);
+    ov.querySelector('button').onclick = () => { if(M.son === 'voix') taire(); ov.remove(); if(calme || O.edition) return; const av = S.ind; S.ind = Math.max(S.ind, n + 1); poserIndices(S.ind > av); };
+    if(!calme) setTimeout(() => { const b = ov.querySelector('button'); if(b && b.isConnected) b.focus({preventScroll: true}); }, 30);
+  }
+  function fenetreVote(){
+    const v = VO; if(!v) return;
+    const M = X.messages.vote, fait = v.votes[v.moi] === true && !v.local && !v.calme;   // ce téléphone a dit oui (ou il a demandé) : il attend les autres
+    let h = fait ? `<h2${zk('vote.attente')}>${esc(X.vote.attente)}</h2>`
+      : `<h2${zk('vote.question')}>${esc(X.vote.question)}</h2><div class="rang"><button class="btn oui" type="button"${zk('vote.oui')}>${esc(X.vote.oui)}</button><button class="btn non" type="button"${zk('vote.non')}>${esc(X.vote.non)}</button></div>`;
+    if(v.tous.length > 1) h += `<p class="vote-qui">${v.tous.map(t => `<span${v.votes[t.moi] === true ? ' class="ok"' : ''}>${esc(t.prenom || '…')} ${v.votes[t.moi] === true ? '✓' : '…'}</span>`).join('')}</p>`;
+    let ov = hote.querySelector('.enq-gagne.enq-vote');
+    if(ov) ov.querySelector('.box').innerHTML = h;
+    else{ ov = fenetre('enq-vote', M, h);
+      if(!fait && !v.local && !v.calme){ if(M.son === 'petit') son('ok'); else if(M.son === 'voix') dire(X.vote.question, M.timbre); if(M.vibrer) vib([60, 50, 60]); } }   // sur les autres téléphones : on l'entend
+    const bo = ov.querySelector('.oui'), bn = ov.querySelector('.non');
+    if(bo) bo.onclick = () => repondre(true);
+    if(bn) bn.onclick = () => repondre(false);
+    if(bo && !v.calme) setTimeout(() => { if(bo.isConnected) bo.focus({preventScroll: true}); }, 30);
+  }
+  function fermerVote(){ VO = null; hote.querySelectorAll('.enq-gagne.enq-vote').forEach(x => x.remove()); }
+  function repondre(oui){
+    const v = VO; if(!v) return;
+    if(X.messages.vote.son === 'voix') taire();
+    if(v.calme){ fermerVote(); return; }   // l'atelier : on la regarde seulement
+    if(v.local){ fermerVote(); if(oui) montrerIndice(v.n); else toast(hote, refusTexte(''), true, X.messages.vote, O, '', 'vote.refus'); return; }
+    v.votes[v.moi] = !!oui; if(!oui) v.nonDe = (v.tous.find(t => t.moi === v.moi) || {}).prenom || '';
+    if(O.direct) O.direct({t: 'indice', etat: oui ? 'oui' : 'non', id: v.id, n: v.n});
+    verifierVote();
+  }
+  function verifierVote(){
+    const v = VO; if(!v || v.local || v.calme) return;
+    const non = v.tous.find(t => v.votes[t.moi] === false) || (Object.values(v.votes).includes(false) ? {prenom: v.nonDe || ''} : null);
+    if(non){ fermerVote(); toast(hote, refusTexte(non.prenom), true, X.messages.vote, O, '', ''); return; }
+    if(v.tous.every(t => v.votes[t.moi] === true)){ const n = v.n; fermerVote(); montrerIndice(n); return; }
+    fenetreVote();
+  }
+  function demanderIndice(){
+    const n = S.ind; if(n >= indicesL().length || VO) return;
+    if(!O.edition && O.direct && O.direct({t: 'indice', etat: 'demande', n, id: Math.random().toString(36).slice(2, 12)})) return;   // à plusieurs téléphones : le serveur le dit à tous, à ce téléphone aussi
+    if(!O.edition && joueursO().length >= 2){ VO = {local: true, n, votes: {}, tous: [], moi: 0}; fenetreVote(); return; }   // un seul téléphone pour tous : une fois
+    montrerIndice(n);   // seul : tout de suite
   }
   function gagne(titre, texte, ailleurs){
     S.fin = true;
@@ -1582,7 +1663,7 @@ function rendre(hote, data0, opts0){
       rate(S.qui === r.qui ? r.fauxHeure : S.quand === r.quand ? r.fauxQui : null, S.qui === r.qui ? 'reponse.fauxHeure' : S.quand === r.quand ? 'reponse.fauxQui' : '');
     }
     else if(c('.valider')) valider();
-    else if(c('.indice')){ const l = indicesL(); if(S.ind < l.length){ const p = document.createElement('p'); p.className = 'note'; p.dataset.zk = 'indices.' + l[S.ind][1]; p.textContent = 'Indice ' + (S.ind + 1) + ' : ' + l[S.ind][0]; $r('.hints').appendChild(p); S.ind++; } if(S.ind >= l.length) c('.indice').hidden = true; }
+    else if(c('.indice')) demanderIndice();   // V65 : avec l'accord de tous
   });
   function clicV47(c){   // V47 : les cartes, l'ordre, le pavé, le pendu ; V48 : le plateau ; rend true si le geste est pris
     let b;
@@ -1643,12 +1724,31 @@ function rendre(hote, data0, opts0){
       const b = choisi && racine.querySelector(`.enq-b[data-b="${choisi}"]`); if(b) b.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'}); },
     solution(on){ sol = !!on && X.modele === 'plan'; S.pion = null; tout(); if(sol){ const pl = $r('.plan'); if(pl) pl.scrollIntoView({block: 'nearest'}); } },
     message(k, i, calme){   // V42 : l'atelier montre un message dans l'aperçu (« ▶ Voir ce message ») ; V62 : calme, pendant qu'on l'écrit : sans son, sans secousse, et il reste (k vide : il s'en va)
-      if(!k || calme){ hote.querySelectorAll('.enq-gagne').forEach(x => x.remove()); hote.querySelectorAll('.enq-toast').forEach(x => { clearTimeout(x._t); x.classList.remove('on'); }); if(!k) return; }   // calme : un seul message à la fois
+      if(!k || calme){ VO = null; hote.querySelectorAll('.enq-gagne').forEach(x => x.remove()); hote.querySelectorAll('.enq-toast').forEach(x => { clearTimeout(x._t); x.classList.remove('on'); }); if(!k) return; }   // calme : un seul message à la fois
+      if(k === 'vote'){ VO = {calme: true, n: 0, votes: {}, tous: [], moi: 0}; fenetreVote(); return; }   // V65 : la demande d'un indice
+      if(k === 'indice'){ montrerIndice(Math.max(0, Math.min(indicesL().length - 1, +i || 0)), !!calme); return; }   // V65 : la fenêtre de l'indice
       if(k === 'bon'){ bravo(hote, X.reponse.gagneTitre, X.reponse.gagneTexte, O.suite ? X.reponse.continuer : X.reponse.continuer, () => {}, X.messages.bon, O, calme); return; }
       const L = [{texte: X.reponse.faux, fond: '', zk: 'reponse.faux'}].concat(X.reponse.fauxAutres.map((v, j) => Object.assign({zk: 'reponse.fauxAutres.' + j + '.texte'}, v))),
         v = typeof i === 'string' ? {texte: X.reponse[i] || '', fond: '', zk: 'reponse.' + i} : L[Math.max(0, Math.min(L.length - 1, +i || 0))];   // V62 : i 'fauxHeure', 'fauxQui' (le plan)
       if(!calme) secouer(); toast(hote, v.texte, true, X.messages.faux, O, v.fond, v.zk, calme); if(!calme && X.messages.faux.son === 'voix') dire(v.texte, X.messages.faux.timbre);
     },
+    vote(m){   // V65 : la demande d'un indice et les réponses, venues du serveur (celles de ce téléphone aussi)
+      if(!m || S.fin || O.edition) return;
+      const moi = +(O.partie && O.partie.moi) || 0, de = +m.moi || 0;
+      if(m.etat === 'demande'){
+        if(VO && (VO.id === m.id || !VO.local)) return;   // un vote déjà en cours
+        const tous = (Array.isArray(m.tous) ? m.tous : []).filter(t => t && +t.moi > 0).map(t => ({moi: +t.moi, prenom: txt(t.prenom)}));
+        [[de, m.de], [moi, joueursO().filter(j => (+j.tel || 1) === moi).map(j => j.prenom).join(' et ')]].forEach(([x, pr]) => { if(x > 0 && !tous.some(t => t.moi === x)) tous.push({moi: x, prenom: txt(pr)}); });
+        if(VO) fermerVote();
+        VO = {id: m.id, n: Math.max(0, +m.n || 0), votes: {[de]: true}, tous, moi};
+        verifierVote(); return;
+      }
+      if(!VO || VO.local || m.id !== VO.id) return;
+      if(m.etat === 'oui') VO.votes[de] = true;
+      else if(m.etat === 'non'){ VO.votes[de] = false; VO.nonDe = txt(m.de); }
+      verifierVote();
+    },
+    part(moi){ if(VO && !VO.local && !VO.calme){ VO.tous = VO.tous.filter(t => t.moi !== +moi || t.moi === VO.moi); verifierVote(); } },   // V65 : un téléphone qui s'en va ne compte plus
     gagneAilleurs(prenom, titre, texte){ if(S.fin || O.edition) return; gagne(titre || X.reponse.gagneTitre || 'Trouvé !', [prenom ? prenom + ' a trouvé.' : '', texte || ''].filter(Boolean).join(' '), true); },   // V51 : trouvé sur un autre téléphone
     detruire(){ clearTimeout(effT); taire(); if(glisse && glisse.f) glisse.f.remove(); glisse = null; if(ro) ro.disconnect();
       ecoutes.forEach(z => { GESTES.forEach(([t, f, o]) => z.removeEventListener(t, f, o)); if(z !== racine){ z.innerHTML = ''; z.classList.remove('solution'); } }); ecoutes.clear();
@@ -1924,6 +2024,120 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', ensemble: 'sans', qr: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 64, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+/* ---------- V66 (Luc, 08/12 : « la photo tourne sur un axe vertical, par exemple toutes les 4 secondes, à une vitesse de 1 rotation par 1 seconde, et reste en place pendant
+   10 secondes […] devenir floue ou tout banalement disparaître pendant 3 secondes ou se mettre à l'envers […] tourner sur elle-même sans s'arrêter pendant 30 secondes et rester
+   sur place pendant 4 secondes […] C'est pour rendre difficile le fait de deviner l'énigme […] noircir petit à petit entièrement, et la faire juste un petit filigrane léger […]
+   la touche se déplacera vers la gauche et disparaîtra vers la gauche, et puis hop, elle se remettra au centre et puis elle redisparaîtra vers la droite ») : l'effet visuel
+   d'un élément (image, titre, texte, touche, bloc d'énigme) ou d'un fond : x.effet = {type, en, pendant, tour, pause, apres, force, sens}. Une animation du navigateur,
+   en boucle : l'effet (« pendant »), puis tel quel (« pause »), et de nouveau ; elle part « apres » secondes après que l'élément est arrivé. Elle joue sur des propriétés
+   à part (filter, rotate, scale, translate, clip-path) : l'apparition et la disparition (transform, opacity) ne sont pas gênées. ---------- */
+const FX_P = {en: 'En', pendant: 'Pendant', tour: 'Un tour en', pause: 'Puis comme avant pendant', apres: 'Commence après', force: 'Force', sens: 'Comment'};
+const FORCE_F = [['legere', 'Légère'], ['moyenne', 'Moyenne'], ['forte', 'Forte']], FORCE_M = [['leger', 'Léger'], ['moyen', 'Moyen'], ['fort', 'Fort']];
+const EFFETS = {   // p : [clé, son nom ici, sa valeur de départ] ; o : les choix d'une clé (force, sens)
+  disparait: {nom: 'Disparaît', g: 'c', p: [['en', 'Disparaît en', .5], ['pendant', 'Disparue pendant', 3], ['pause', 'Puis là pendant', 4]]},
+  flou: {nom: 'Devient floue', g: 'c', p: [['force', 'Le flou', 'moyenne'], ['en', 'Devient floue en', 1], ['pendant', 'Floue pendant', 3], ['pause', 'Puis nette pendant', 4]], o: {force: FORCE_F}},
+  filigrane: {nom: 'S’assombrit jusqu’au filigrane', g: 'c', p: [['en', 'S’assombrit en', 4], ['pendant', 'En filigrane pendant', 3], ['pause', 'Puis là pendant', 5]]},
+  envers: {nom: 'Se met à l’envers', g: 'c', p: [['sens', 'Comment', 'bas'], ['en', 'Se retourne en', .6], ['pendant', 'À l’envers pendant', 3], ['pause', 'Puis à l’endroit pendant', 4]],
+           o: {sens: [['bas', 'La tête en bas'], ['miroir', 'En miroir']]}},
+  couleurs: {nom: 'Change de couleurs', g: 'c', p: [['sens', 'Comment', 'gris'], ['en', 'Change en', 1], ['pendant', 'Pendant', 3], ['pause', 'Puis normale pendant', 4]],
+           o: {sens: [['gris', 'En noir et blanc'], ['negatif', 'En négatif'], ['sepia', 'Comme une vieille photo']]}},
+  lumiere: {nom: 'Un rond de lumière', g: 'c', p: [['force', 'Le rond', 'moyen'], ['tour', 'Un tour en', 6], ['pendant', 'Pendant', 12], ['pause', 'Puis tout visible pendant', 0]],
+           o: {force: [['petit', 'Petit'], ['moyen', 'Moyen'], ['grand', 'Grand']]}},
+  clignote: {nom: 'Clignote', g: 'c', p: [['tour', 'Un clignement en', .4], ['pendant', 'Pendant', 2], ['pause', 'Puis là pendant', 4]]},
+  porte: {nom: 'Tourne sur un axe vertical', g: 'b', p: [['tour', 'Un tour en', 1], ['pendant', 'Tourne pendant', 4], ['pause', 'Puis immobile pendant', 10]]},
+  toupie: {nom: 'Tourne sur elle-même', g: 'b', p: [['sens', 'Sens', 'horaire'], ['tour', 'Un tour en', 2], ['pendant', 'Tourne pendant', 30], ['pause', 'Puis immobile pendant', 4]],
+           o: {sens: [['horaire', 'Comme les aiguilles d’une montre'], ['inverse', 'Dans l’autre sens']]}},
+  glisse: {nom: 'Glisse d’un bord à l’autre', g: 'b', p: [['sens', 'Vers où', 'alterne'], ['tour', 'Une traversée en', 2], ['pause', 'Puis immobile pendant', 2]],
+           o: {sens: [['gauche', 'Vers la gauche'], ['droite', 'Vers la droite'], ['alterne', 'À gauche, puis à droite'], ['defile', 'Défile : sort à droite, revient par la gauche']]}},
+  tremble: {nom: 'Tremble', g: 'b', p: [['force', 'Force', 'moyen'], ['pendant', 'Tremble pendant', 1.5], ['pause', 'Puis immobile pendant', 4]], o: {force: FORCE_M}},
+  bat: {nom: 'Bat comme un cœur', g: 'b', p: [['force', 'Force', 'moyen'], ['tour', 'Un battement en', .9], ['pendant', 'Bat pendant', 3], ['pause', 'Puis immobile pendant', 4]], o: {force: FORCE_M}},
+  flotte: {nom: 'Flotte', g: 'b', p: [['force', 'Force', 'moyen'], ['tour', 'Un balancement en', 3], ['pendant', 'Flotte pendant', 6], ['pause', 'Puis immobile pendant', 0]], o: {force: FORCE_M}}
+};
+const FX_GROUPES = [['c', 'Pour cacher, un moment'], ['b', 'Pour bouger']];
+const FX_APRES = 1;   // au départ : 1 s après son arrivée
+function normEffet(x){   // rend null (aucun effet) ou l'effet complet, chaque réglage à sa valeur (sinon celle de départ)
+  if(!x || typeof x !== 'object' || !EFFETS[x.type]) return null;
+  const D = EFFETS[x.type], r = {type: x.type}, n = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v*10)/10));
+  D.p.forEach(([k, , d]) => {
+    if(k === 'force' || k === 'sens'){ const o = D.o[k]; r[k] = o.some(c => c[0] === x[k]) ? x[k] : d; return; }
+    const v = x[k] !== undefined && x[k] !== null && x[k] !== '' && isFinite(x[k]) ? +x[k] : d;
+    r[k] = k === 'tour' ? n(v, .1, 120) : n(v, 0, 600);
+  });
+  r.apres = x.apres !== undefined && x.apres !== null && isFinite(x.apres) ? n(x.apres, 0, 600) : FX_APRES;
+  return r;
+}
+const FX_BOUGE = new Set(['porte', 'toupie', 'glisse', 'tremble', 'bat', 'flotte']);
+function kfEffet(fx, k, une){   // les images clés d'un tour de l'effet : {kf, T (s)} ; une : une seule fois (l'atelier le montre), sans le long repos
+  const pause = une ? .3 : fx.pause, F = 'filter', N = 'none';
+  const etat = (prop, off, on) => {   // il change (en), reste (pendant), revient (en), puis repos
+    const en = fx.en, T = Math.max(.1, 2*en + fx.pendant + pause), a = en/T, b = (en + fx.pendant)/T, c = (2*en + fx.pendant)/T;
+    return {T, kf: [{[prop]: off, offset: 0, easing: 'ease-in-out'}, {[prop]: on, offset: a}, {[prop]: on, offset: b, easing: 'ease-in-out'}, {[prop]: off, offset: c}, {[prop]: off, offset: 1}]};
+  };
+  const boucles = () => Math.max(1, Math.round(fx.pendant/fx.tour));   // un nombre entier de tours : il finit comme il a commencé
+  if(fx.pendant !== undefined && fx.pendant < .1 && !['disparait', 'flou', 'filigrane', 'couleurs', 'envers'].includes(fx.type)) return null;   // il ne bouge jamais
+  switch(fx.type){
+    case 'disparait': return etat(F, N, 'opacity(0)');
+    case 'flou': return etat(F, N, 'blur(' + Math.round({legere: 3, moyenne: 7, forte: 14}[fx.force]*k*10)/10 + 'px)');
+    case 'filigrane': return etat(F, N, 'brightness(.35) contrast(.6) opacity(.13)');
+    case 'couleurs': return etat(F, N, {gris: 'grayscale(1)', negatif: 'invert(1)', sepia: 'sepia(1) contrast(.9)'}[fx.sens]);
+    case 'envers': return fx.sens === 'miroir' ? etat('scale', '1 1', '-1 1') : etat('rotate', '0deg', '180deg');
+    case 'porte': case 'toupie': {
+      const n = boucles(), T = Math.max(.1, fx.pendant + pause), a = fx.pendant/T, ax = fx.type === 'porte' ? 'y ' : '', fin = (fx.sens === 'inverse' ? -360 : 360)*n;
+      return {T, kf: [{rotate: ax + '0deg', offset: 0, easing: 'ease-in-out'}, {rotate: ax + fin + 'deg', offset: a}, {rotate: ax + fin + 'deg', offset: 1}]};
+    }
+    case 'clignote': {
+      const n = boucles(), T = Math.max(.1, fx.pendant + pause), b = fx.pendant/n/T, kf = [];
+      for(let i = 0; i < n; i++){ const o = i*b; kf.push({[F]: N, offset: o}, {[F]: 'opacity(0)', offset: o + .15*b}, {[F]: 'opacity(0)', offset: o + .5*b}, {[F]: N, offset: o + .65*b}); }
+      kf.push({[F]: N, offset: 1}); return {T, kf};
+    }
+    case 'tremble': {
+      const a = {leger: 2, moyen: 5, fort: 10}[fx.force]*k, T = Math.max(.1, fx.pendant + pause), n = Math.max(2, Math.round(fx.pendant*14)), kf = [{translate: '0px 0px', offset: 0}];
+      const X = [.9, -.7, .5, -1, .8, -.4, 1, -.8, .3, -.6], Y = [-.5, .8, -1, .4, -.3, .9, -.6, .2, -.9, .7];
+      for(let i = 1; i < n; i++) kf.push({translate: Math.round(X[i % 10]*a*10)/10 + 'px ' + Math.round(Y[i % 10]*a*10)/10 + 'px', offset: i/n*fx.pendant/T});
+      kf.push({translate: '0px 0px', offset: fx.pendant/T}, {translate: '0px 0px', offset: 1}); return {T, kf};
+    }
+    case 'bat': {
+      const s = {leger: 1.05, moyen: 1.12, fort: 1.22}[fx.force], n = boucles(), T = Math.max(.1, fx.pendant + pause), b = fx.pendant/n/T, kf = [], v = x => x + ' ' + x;
+      for(let i = 0; i < n; i++){ const o = i*b; kf.push({scale: v(1), offset: o, easing: 'ease-out'}, {scale: v(s), offset: o + .14*b, easing: 'ease-in'}, {scale: v(1), offset: o + .3*b, easing: 'ease-out'},
+        {scale: v(Math.round((1 + (s - 1)*.7)*1000)/1000), offset: o + .42*b, easing: 'ease-in'}, {scale: v(1), offset: o + .6*b}); }   // deux coups : « poum-poum »
+      kf.push({scale: v(1), offset: 1}); return {T, kf};
+    }
+    case 'flotte': {
+      const a = {leger: 4, moyen: 10, fort: 20}[fx.force]*k, n = boucles(), T = Math.max(.1, fx.pendant + pause), b = fx.pendant/n/T, kf = [], y = d => '0px ' + Math.round(d*10)/10 + 'px';
+      for(let i = 0; i < n; i++){ const o = i*b; kf.push({translate: y(0), offset: o, easing: 'ease-out'}, {translate: y(-a), offset: o + .25*b, easing: 'ease-in-out'}, {translate: y(a), offset: o + .75*b, easing: 'ease-in'}); }
+      kf.push({translate: y(0), offset: fx.pendant/T}, {translate: y(0), offset: 1}); return {T, kf};
+    }
+    case 'glisse': {   // il part d'un côté en s'effaçant ; « hop », il revient à sa place (« défile » : il revient par l'autre côté)
+      const tr = fx.tour, hop = Math.min(.35, tr/3), X = v => v + 'vw 0px', o = (t, T) => Math.min(1, t/T);
+      if(fx.sens === 'defile'){ const T = Math.max(.1, tr + pause), m = tr/2/T;
+        return {T, kf: [{translate: X(0), [F]: N, offset: 0, easing: 'ease-in'}, {translate: X(75), [F]: 'opacity(0)', offset: m}, {translate: X(-75), [F]: 'opacity(0)', offset: m, easing: 'ease-out'},
+          {translate: X(0), [F]: N, offset: o(tr, T)}, {translate: X(0), [F]: N, offset: 1}]}; }
+      const un = (d, t0, T) => [{translate: X(0), [F]: N, offset: o(t0, T), easing: 'ease-in'}, {translate: X(d*75), [F]: 'opacity(0)', offset: o(t0 + tr, T)},
+        {translate: X(0), [F]: 'opacity(0)', offset: o(t0 + tr, T)}, {translate: X(0), [F]: N, offset: o(t0 + tr + hop, T)}];
+      if(fx.sens === 'alterne'){ const T = Math.max(.1, 2*(tr + hop + pause)); return {T, kf: un(-1, 0, T).concat(un(1, tr + hop + pause, T), [{translate: X(0), [F]: N, offset: 1}])}; }
+      const T = Math.max(.1, tr + hop + pause); return {T, kf: un(fx.sens === 'droite' ? 1 : -1, 0, T).concat([{translate: X(0), [F]: N, offset: 1}])};
+    }
+    case 'lumiere': {   // seul un rond se voit ; il se promène sur l'élément (une boucle qui revient à son départ) ; ensuite, tout se voit
+      const R = {petit: 14, moyen: 22, grand: 32}[fx.force], n = boucles(), P = une ? .3 : pause, ouvre = P > 0, ent = ouvre ? Math.min(.8, fx.pendant/4) : 0;
+      const tr = ouvre ? fx.tour : fx.pendant/n;   // sans repos : la boucle se referme
+      const T = Math.max(.1, fx.pendant + P), c = (t, r) => { const a = 2*Math.PI*t/tr; return 'circle(' + r + '% at ' + (50 + 30*Math.sin(a)).toFixed(1) + '% ' + (50 + 26*Math.sin(2*a)).toFixed(1) + '%)'; };
+      const kf = [], pas = Math.max(8, Math.round(16*fx.pendant/fx.tour)), plein = 'circle(150% at 50% 50%)';
+      if(ouvre) kf.push({clipPath: plein, offset: 0});
+      for(let i = 0; i <= pas; i++){ const t = ent + (fx.pendant - 2*ent)*i/pas; kf.push({clipPath: c(t - ent, R), offset: t/T}); }
+      if(ouvre) kf.push({clipPath: plein, offset: fx.pendant/T}, {clipPath: plein, offset: 1}); else kf[kf.length - 1].offset = 1;
+      return {T, kf};
+    }
+  }
+  return null;
+}
+function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-même) sur le nœud n ; debut : en ms ; rend l'animation (ou null)
+  const fx = normEffet(x && x.type ? x : x && x.effet); if(!fx || !n || !n.animate) return null;
+  if(MOINS && FX_BOUGE.has(fx.type)) return null;   // l'appareil demande moins d'animations : rien ne bouge (ce qui cache, si)
+  const r = kfEffet(fx, k || 1, !!une); if(!r) return null;
+  try{ return n.animate(r.kf, {duration: Math.round(r.T*1000), delay: Math.max(0, debut || 0), iterations: une ? 1 : Infinity, easing: 'linear'}); }catch(e){ return null; }
+}
+const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !!une); return r ? r.T*1000 : 0; };
+
+window.Enigmes = {version: 66, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

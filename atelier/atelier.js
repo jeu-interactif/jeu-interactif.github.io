@@ -450,7 +450,7 @@ function normFond(x, d){   // un fond : {id, nom, couleur, image} ; celui de la 
   const im = [t.image, c.image].find(v => typeof v === 'string' && v);
   return Object.assign(tempsDe(x), {id: x.id || nouvelId('fd'), nom: typeof x.nom === 'string' ? x.nom : '',
           couleur: /^#[0-9a-f]{3,8}$/i.test(t.couleur || '') ? t.couleur : d.couleur, image: im || (typeof t.image === 'string' ? '' : d.image)}, x.vide === true && !im ? {vide: true} : {},
-          cadreDe(x.cadre));
+          cadreDe(x.cadre), x.effet && typeof x.effet === 'object' && x.effet.type ? {effet: x.effet} : {});   // V66 : son effet visuel
 }
 /* V59 (le Jeu 3 : un dessin en paysage, sur le téléphone, ne montrait que son milieu : l'étagère du fournil n'y était plus) : le cadrage d'un fond, pour chaque
    version (où est le milieu de ce qu'on voit, en % de l'image : 0 = son bord gauche ou haut, 50 = son milieu) */
@@ -655,7 +655,8 @@ const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x 
 const imagesEnigme = p => p.type === 'enigme' && window.Enigmes ? Enigmes.images(p.enigme).map(id => ({type: 'image', image: id})) : [];   // V32 : la photo, le plan, les personnages
 const imagesPersos = (p, j) => p.type === 'personnages' && j ? (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean)   // V41 : la photo de près, le pion, la vidéo de chacun
   .flatMap(f => ['photo', 'pion', 'video', 'enreg'].map(k => f[k])).filter(Boolean).map(id => ({type: 'image', image: id})) : [];   // V61 : son histoire enregistrée
-const imagesTouches = p => (p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.fonction && e.fonction.type === 'video' && e.fonction.video).map(e => ({type: 'image', image: e.fonction.video}));   // V41 : « Montrer une vidéo »
+const imagesTouches = p => (p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.fonction && e.fonction.type === 'video' && e.fonction.video).map(e => ({type: 'image', image: e.fonction.video}))
+  .concat((p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.clic && !/^[ae]:/.test(e.clic)).map(e => ({type: 'image', image: e.clic})));   // V66 : le son d'une touche (un son de la galerie)   // V41 : « Montrer une vidéo »
 const imagesVoix = p => (p.elements || []).filter(e => e.type === 'texte' && !e.cote && e.enreg).map(e => ({type: 'image', image: e.enreg}));   // V61 : la voix enregistrée d'un texte
 const imagesSons = p => (p.sons || []).map(x => x && x.son).concat([(p.transition || {}).son]).filter(v => v && !/^[ae]:/.test(v)).map(id => ({type: 'image', image: id}));   // V63 : ses fonds sonores, le son du passage
 const imagesPage = (p, j) => imagesEnigme(p).concat(imagesPersos(p, j), imagesTouches(p), imagesVoix(p), imagesSons(p));
@@ -978,11 +979,13 @@ function placerDD(d){   // le menu s'ouvre sous sa touche (au-dessus s'il n'y a 
   const b = d.querySelector(':scope > .dd-btn'), m = d.querySelector(':scope > .dd-menu'); if(!b || !m || m.hidden) return;
   const r = b.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight;
   m.style.maxHeight = ''; m.style.minWidth = Math.max(r.width, 120) + 'px';
+  m.style.left = '0px'; m.style.top = '0px';   // V66 (Luc : « la colonne de droite […] se bloque sur l'extrémité droite de mon écran ») : mesurée à gauche, elle prend sa vraie largeur
   const bas = H - r.bottom - 10, haut = r.top - 10, h0 = m.scrollHeight + 2, dessous = bas >= Math.min(h0, 240) || bas >= haut;
   const mh = Math.max(110, Math.min(dessous ? bas : haut, 380)), h = Math.min(h0, mh), w = m.offsetWidth;
   m.style.maxHeight = mh + 'px';
   m.style.top = (dessous ? r.bottom + 3 : r.top - 3 - h) + 'px';
-  m.style.left = Math.max(6, Math.min(W - w - 6, r.left)) + 'px';
+  const x0 = w > 320 ? r.left + r.width/2 - w/2 : r.left;   // une large (les voix, les sons) : au milieu de sa touche, quitte à passer sur l'aperçu (Luc : « un peu plus au centre »)
+  m.style.left = Math.max(8, Math.min(W - w - 12, x0)) + 'px';
 }
 function fermerDD(sauf){ document.querySelectorAll('.dd.ouverte').forEach(d => { if(d === sauf) return; d.classList.remove('ouverte');
   if(d.classList.contains('dd-voix') && d.querySelector('.joue')){ if(window.Enigmes) Enigmes.taire(); if(window.Sons) Sons.taireEssai(); }   // V63 : la liste des voix (ou des sons) se range : elle se tait
@@ -1855,6 +1858,7 @@ function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossi
       const n = $('fondCadre') && $('fondCadre').querySelector('[data-fcad="' + d + '"]'); if(n) n.focus();
     };
   }
+  if(!ouvert && !vide) $('fondZone').insertAdjacentHTML('beforeend', htmlEffet(F, F.id));   // V66 : son effet visuel
   const lg = $('fondZone').querySelector('.cph-ligne'); if(lg) lg.appendChild(sup);   // V57 : comme une image : « Supprimer » à droite de la case, en haut
   $('fondsUnis').onclick = ev => {
     const b = ev.target.closest('[data-fond]'); if(!b) return;
@@ -2181,6 +2185,44 @@ function actEl(p, e, m, k, v){   // V56 : la ligne d'outils d'un titre, d'un tex
   changer(true); rendreFiche();
 }
 let teOuvert = '';   // V61 : le texte dont le carré de la voix enregistrée est ouvert
+/* ---------- V66 (Luc, 08/12 : « on va rajouter une ligne qui s'appelle « Effet visuel » et on va avoir sur la droite de « Effet visuel » un menu déroulant […] quand on aura
+   sélectionné l'effet visuel, en dessous il y aura les éléments de réglage. De nouveau, je ne veux pas que tu me fasses des touches qui soient gênantes à la vue […] Il faudra
+   faire les effets visuels aussi pour tout type d'éléments ») : la même ligne pour une image, un titre, un texte, une touche, un fond, un bloc d'énigme (x.effet ;
+   moteur/enigmes.js : EFFETS, normEffet). Choisir un effet, ou changer un réglage : l'aperçu le montre une fois (Jeu.essayerEffet) ; en jouant, il tourne en boucle. ---------- */
+const FXC = new Map(); let fxN = 0, tFxVoir = 0;
+function htmlEffet(x, id){   // sa place dans un dossier ; elle se remplit toute seule (lierEffet)
+  if(FXC.size > 60) FXC.forEach((o, k) => { if(!document.querySelector('.fx[data-fx="' + k + '"]')) FXC.delete(k); });
+  const k = 'fx' + (++fxN); FXC.set(k, {x, id}); return `<div class="fx" data-fx="${k}"></div>`;
+}
+function voirEffet(id){ clearTimeout(tFxVoir); tFxVoir = setTimeout(() => { const m = M(); if(m && m.essayerEffet) m.essayerEffet(id); }, 220); }
+function lierEffet(z){
+  z.classList.add('lie'); const o = FXC.get(z.dataset.fx), E = QE(); if(!o || !E || !E.EFFETS) return;
+  const x = o.x, fx = E.normEffet(x.effet), D = fx && E.EFFETS[fx.type], k0 = z.dataset.fx;
+  let h = `<div class="ligne-to fx-l"><span class="lib-to" id="l-${k0}">Effet visuel</span><div class="fx-choix" data-lab="l-${k0}"></div></div>`;
+  if(D){
+    const choix = D.p.filter(([k]) => D.o && D.o[k]), nb = D.p.filter(([k]) => !(D.o && D.o[k])).concat([['apres', 'Commence après']]);
+    h += '<div class="fx-r">' + choix.map(([k, lib]) => `<div class="ligne-to fx-o"><span class="lib-to" id="l-${k0}-${k}">${esc(lib)}</span><div data-fxo="${k}" data-lab="l-${k0}-${k}"></div></div>`).join('')
+      + '<div class="ligne-pas fx-n">' + nb.map(([k, lib]) => `<span class="fx-pas"><span class="lib-pas">${esc(lib)}</span><div data-fxn="${k}"></div></span>`).join('') + '</div>'
+      + '<button type="button" class="petit fx-voir">▶ Voir l’effet</button></div>';
+  }
+  z.innerHTML = h;
+  const opts = [['aucun', 'Aucun']];
+  E.FX_GROUPES.forEach(([g, t]) => { opts.push(['#' + g, t]); Object.keys(E.EFFETS).filter(k => E.EFFETS[k].g === g).forEach(k => opts.push([k, E.EFFETS[k].nom])); });
+  liste(z.querySelector('.fx-choix'), opts, fx ? fx.type : 'aucun', v => {
+    if(v === 'aucun') delete x.effet; else x.effet = Object.assign({type: v}, x.effet && x.effet.apres !== undefined ? {apres: x.effet.apres} : {});   // un autre effet : ses réglages de départ (l'heure du début reste)
+    changer(true); lierEffet(z); if(v !== 'aucun') voirEffet(o.id);
+  });
+  if(!D) return;
+  const ecr = (k, v) => { x.effet = Object.assign({}, x.effet, {[k]: v}); changer(true); voirEffet(o.id); };
+  z.querySelectorAll('[data-fxo]').forEach(n => { const k = n.dataset.fxo; liste(n, D.o[k], fx[k], v => ecr(k, v)); });
+  z.querySelectorAll('[data-fxn]').forEach(n => { const k = n.dataset.fxn, fin = k === 'tour' || k === 'en';
+    pas(n, () => (E.normEffet(x.effet) || {})[k] || 0, v => ecr(k, v), {mini: k === 'tour' ? .1 : 0, maxi: k === 'tour' ? 120 : 600, saut: fin ? .1 : .5, unite: ' s'}); });
+  z.querySelector('.fx-voir').onclick = () => voirEffet(o.id);
+}
+if(window.MutationObserver && $('panneau')) new MutationObserver(() => document.querySelectorAll('.fx[data-fx]:not(.lie)').forEach(lierEffet)).observe($('panneau'), {childList: true, subtree: true});
+/* V66 (Luc, 08/12 : « Dans les zones qui concernent les touches, il faut rajouter un chapitre qui s'appelle le son. Comme ça, quand on clique une touche, ça peut lancer un son » ;
+   « c'est un peu la même chose qu'il faut faire pour les touches ») : e.clic (un son court, ou un son de la galerie) et e.clicVolume ; la même liste que le son d'une transition */
+function majSonT(e){ const n = $('fSonVolL'); if(n) n.hidden = !e.clic; }
 function rendreFiche(){
   const p = pageCourante(), e = elCourant(), f = $('elFiche');   // la fiche n'existe que dans le dossier ouvert
   if(!p || !e || !f || e.type === 'bloc') return;   // V37 : un bloc a son dossier dans « L'énigme »
@@ -2202,6 +2244,7 @@ function rendreFiche(){
   if(imF && imF.type === 'video' && !e.fixe) h += `<div class="oui-non"><span id="lfSon">Le son</span><div class="seg" id="fSon" role="group" aria-labelledby="lfSon"></div></div>`;   // V35
   if(imF && imF.type === 'video') h += `<label class="champ"><span class="lib">Le texte de la vidéo</span><textarea id="fVTexte" rows="2" placeholder="Ce qui est dit dans la vidéo">${esc(e.videoTexte || '')}</textarea></label>`;   // V56
   if(dessin) h += '<div class="reglages-el" id="fReglages"></div>';
+  if(e.type === 'image') h += htmlEffet(e, e.id);   // V66
   f.classList.toggle('fiche-to', e.type === 'touche');   // V33 : le dossier d'une touche, serré (Luc : « l'objectif étant de gagner en hauteur »)
   if(e.type === 'touche'){   // V33 : son nom (en haut), sa fonction, puis son allure ; V56 : son allure sur une ligne d'outils ; une vidéo : son carré, son storyboard, son texte
     const fv = e.fonction && e.fonction.type === 'video' ? e.fonction : null;
@@ -2213,7 +2256,8 @@ function rendreFiche(){
         + `<label class="champ"><span class="lib">Le texte de la vidéo</span><textarea data-fv="texte" rows="2" placeholder="Ce qui est dit dans la vidéo">${esc(fv.texte || '')}</textarea></label>`
         + casePh({act: 'tovideo', im: fv.video, sorte: 'video', ouvert: toVideo, aide: 'La vidéo que la touche montre en grand, avec le son.',
           idee: {attr: 'data-fv="idee"', v: fv.idee, ph: 'Ce que la vidéo doit montrer (pour la demander à une IA, Google Flow…)'},
-          galerie: toVideo ? `<div class="fonds-galerie q-galerie">${grilleImages('video', fv.video, false, jeuCourant())}</div>` : ''}) + '</div>' : '');
+          galerie: toVideo ? `<div class="fonds-galerie q-galerie">${grilleImages('video', fv.video, false, jeuCourant())}</div>` : ''}) + '</div>' : '')
+      + htmlEffet(e, e.id);   // V66 : son effet visuel
   }
   if(e.type === 'texte'){   // un titre, un texte : son texte, puis sa ligne d'outils, puis sa voix (sa place, sa largeur : dans l'aperçu ; le reste : clic droit)
     const pol0 = e.style === 'titre' ? 'elegante' : 'simple';
@@ -2222,7 +2266,8 @@ function rendreFiche(){
       + ztO(ce, outilsT({A, gras: grasDe(e), ital: !!e.italique, soul: e.souligne || '', scoul: e.souligneCouleur || '', scouls: ENCRES, barre: !!e.barre, police: POLICES.some(x => x[0] === e.police) ? e.police : pol0, sansOrigine: true,
           tailleId: 'fTaille', surl: e.surligne || '', encre: e.couleur || ENCRES[0][0], encres: ENCRES, sansOrigineEncre: true, align: m.align || 'left'}))   // V38 (Luc : « coller le texte sur le côté gauche ou le mettre centré »)
       + ddVoix('el:' + e.id, {t: e.voix || '', s: e.enreg || '', aucune: true, texte: () => e.texte || '', sauf: e,   // V63 : une seule liste (la voix de l'appareil ou une voix enregistrée)
-          ecrire: (t, sn) => { if(t) e.voix = t; else delete e.voix; if(sn) e.enreg = sn; else delete e.enreg; }});
+          ecrire: (t, sn) => { if(t) e.voix = t; else delete e.voix; if(sn) e.enreg = sn; else delete e.enreg; }})
+      + htmlEffet(e, e.id);   // V66 : son effet visuel
     f.onclick = clic;
     const fe = $('fEcrit'); fe.value = e.texte || '';   // V25 (Luc : « je veux pouvoir entrer aussi le texte dans le titre ») : le texte s'écrit aussi ici
     const grandir = () => { fe.style.height = 'auto'; fe.style.height = Math.min(240, fe.scrollHeight + 2) + 'px'; }; requestAnimationFrame(grandir);
@@ -2234,6 +2279,10 @@ function rendreFiche(){
   if(!plein && e.type !== 'image') h += `<div class="ligne-pas">${LH}</div>`;
   h += `<div class="rangee"><button type="button" class="petit" id="fDevant">Mettre devant</button><button type="button" class="petit" id="fDerriere">Mettre derrière</button></div>
       <div class="yeux"><span class="lib" id="lfTel">Sur le téléphone</span>${oeilB(!mise(p, 'tel', e.id).cache, '', 'sur le téléphone', 'fTel')}<span class="lib" id="lfPc">Sur l'ordinateur</span>${oeilB(!mise(p, 'pc', e.id).cache, '', 'sur l’ordinateur', 'fPc')}</div>`;   // V57 : deux yeux, l'un sous l'autre   // V56 : « Supprimer » est dans la première ligne du dossier
+  if(e.type === 'touche') h += '<div id="fSonT">' + qTitre('Le son') + ddSon('to:' + e.id, {v: e.clic || '', effets: true, lib: 'Quand on la touche', apres: () => majSonT(e),   // V66
+      ecrire: v => { if(v) e.clic = v; else { delete e.clic; delete e.clicVolume; } }})
+    + `<div class="ligne-voix son-l" id="fSonVolL"${e.clic ? '' : ' hidden'}><span class="lib">Le volume</span><div class="seg" id="fSonVol" role="group">${[['doux', 'Doux'], ['moyen', 'Moyen'], ['fort', 'Fort']].map(([k, n]) =>
+        `<button type="button" data-v="${k}" aria-pressed="${k === (e.clicVolume || 'moyen')}">${n}</button>`).join('')}</div></div></div>`;
   const qv = e.type === 'touche' && e.fonction && e.fonction.type === 'voir' && jeuCourant() ? trouver(toutes(jeuCourant()), e.fonction.cible) : null;
   if(qv){ const n0 = qv.elements.length; assurerPoursuivre(qv); if(qv.elements.length !== n0) changer(true); h += `<div id="fVoir">${qTitre('Sur « ' + (qv.nom || 'Sans nom') + ' »')}<button type="button" class="mp-btn" id="fVoirPage" data-cible="${esc(qv.id)}" aria-label="Régler la touche « Poursuivre » de « ${esc(qv.nom || 'Sans nom')} »">${miniPage(qv, format)}</button></div>`; }   // V64
   f.innerHTML = h; f.onclick = clic;
@@ -2261,6 +2310,9 @@ function rendreFiche(){
     if($('fTaille')) pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});   // V33 : ▲▼ discrètes, comme Largeur et Hauteur
     liste($('fFonction'), optionsFonction(jeuCourant(), e), valeurFonction(e), v => { ecrireFonction(e, v); toVideo = v === 'video' && !e.fonction.video; changer(e.fonction.type === 'voir'); rendreCalques(); rendreFiche(); });
     if($('fVoirPage')) $('fVoirPage').onclick = () => voirPoursuivre($('fVoirPage').dataset.cible);   // V64 : régler « Poursuivre » comme toute touche
+    if($('fSonVol')) $('fSonVol').onclick = ev => { const b = ev.target.closest('[data-v]'); if(!b) return; if(b.dataset.v === 'moyen') delete e.clicVolume; else e.clicVolume = b.dataset.v;   // V66
+      changer(false); $('fSonVol').querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); const d = $('fSonVol').closest('.dd'); if(d) majDD(d);
+      const m = M(); if(m && m.sonTouche) m.sonTouche(e); };   // on l'entend à ce volume
     if($('fVideo')) $('fVideo').onclick = ev => {   // V41 : la vidéo que la touche montre en grand
       const t = ev.target.closest('[data-fim]'); if(t){ e.fonction.video = t.dataset.fim; toVideo = false; changer(true); rendreFiche(); return; }
       if(ev.target.closest('[data-a=tovideo]')){ toVideo = !toVideo; rendreFiche(); } };
@@ -2729,7 +2781,7 @@ function dossierQ(p, X, b){
   }
   if(b.id === 'photo' && eb){   // V37 : comme le dossier d'une image ; V56 : le carré de la photo (« Choisir » dedans), sa largeur et sa hauteur à côté
     return casePh({act: 'photo', im: X.photo, sorte: 'photo', ouvert: qPhoto === 'photo', aide: AIDE_BLOC.photo, idee: {attr: 'data-k="photoIdee"', v: X.photoIdee}, sans: 'sansphoto',
-        galerie: qGalerie('photo', X.photo), cote: '<span class="lib-pas">Largeur</span><div id="qL"></div><span class="lib-pas">Hauteur</span><div id="qH"></div>' + oeilB(!b.cache, b.cache ? 'montre' : 'cache', 'sur la page')});   // V57 : l'œil ; V58 : à côté de sa taille
+        galerie: qGalerie('photo', X.photo), cote: '<span class="lib-pas">Largeur</span><div id="qL"></div><span class="lib-pas">Hauteur</span><div id="qH"></div>' + oeilB(!b.cache, b.cache ? 'montre' : 'cache', 'sur la page')}) + htmlEffet(eb, eb.id);   // V57 : l'œil ; V58 : à côté de sa taille
   }
   ZC = eb && !b.cache ? {eb, pre: 'q', seul: {'reponse.bouton': 'touche', 'indiceBouton': 'touche', 'grille.attendre': 'touche', 'ordre.verifier': 'touche'}, seuls: new Set()} : null;   // V62
   const vu = oeilB(!b.cache, b.cache ? 'montre' : 'cache', 'sur la page'), apres = [];   // V57 : l'œil ; V58 : à côté de « Le bloc »   // V40 : dans « Le bloc », à la fin ; apres : les autres parties du bloc
@@ -2879,7 +2931,12 @@ function dossierQ(p, X, b){
     apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X), 'msg:faux']);
   }
   else if(b.id === 'indices'){ h += `<div class="champ"><span class="lib">Les indices, un à la fois</span>${qListe(X.indices, 'indices', 'indice', true)}<button type="button" class="petit" data-a="indice+">＋ Un indice</button></div>`;
-    apres.push(['La touche', qChamp('Son texte', 'indiceBouton', X.indiceBouton), 'touche']); }   // V40 : dans l'ordre de la page : les indices, puis la touche
+    apres.push(['La touche', qChamp('Son texte', 'indiceBouton', X.indiceBouton), 'touche']);   // V40 : dans l'ordre de la page : les indices, puis la touche
+    const V = X.vote || {};   // V65 (Luc : « une fenêtre qui dit « Un des joueurs réclame un indice. Êtes-vous d'accord ? » […] Et il va falloir qu'on définisse à quoi ressemble cette fenêtre ») : ses mots, puis son allure
+    apres.push(['Quand un joueur demande un indice', `<p class="q-aide">${esc(AIDE_VOTE)}</p>` + qChamp('La question', 'vote.question', V.question, true) + qChamp('La touche pour dire oui', 'vote.oui', V.oui)
+      + qChamp('La touche pour dire non', 'vote.non', V.non) + qChamp('Sur le téléphone qui attend les autres', 'vote.attente', V.attente, true) + qChamp('Si quelqu’un dit non', 'vote.refus', V.refus)
+      + qChamp('… et qui ({prenom} : son prénom)', 'vote.refusDe', V.refusDe), 'msg:vote']);
+    apres.push(['La fenêtre de l’indice', `<p class="q-aide">${esc(AIDE_INDICE)}</p>` + qChamp('Son titre ({n} : le numéro de l’indice)', 'vote.titre', V.titre) + qChamp('Sa touche', 'vote.note', V.note), 'msg:indice']); }
   const partieT = ([t, x, part]) => part && part.indexOf('msg:') === 0 ? qMsgPart(X, part.slice(4), t, x, eb)   // V62 : un message
     : !part || !ZC || ZC.seuls.has(part) ? qTitre(t) + x : ztTitre(t, 'p|' + eb.id + '|' + part, qPartie(eb, part, 'q')) + x;   // une partie (les chiffres, les touches…) : ses outils au bout de son titre
   if(!eb) return h + apres.map(partieT).join('');
@@ -2950,6 +3007,8 @@ const qMontrer = (lib, k, v) => qChamp(lib, k, v, true) + `<p class="q-aide">${e
    on pourrait avoir plusieurs fonds différents et avec un texte différent. Encore une fois, la possibilité de gérer la mise en page ») :
    chaque message de l'énigme : son texte, puis son allure (son fond, une image, ses lettres, sa place, son son ou sa voix, la vibration) */
 const AIDE_BON = 'Ce qui s’affiche quand le joueur trouve : un titre, l’explication, puis la touche pour continuer.';
+const AIDE_VOTE = 'À plusieurs, il faut l’accord de tous : sur chaque téléphone, la question s’ouvre avec « Oui » et « Non » ; l’indice vient quand tous ont dit oui, et il ne vient pas si quelqu’un dit non. Sur un seul téléphone pour tous : une seule réponse. Seul, l’indice vient tout de suite.';   // V65
+const AIDE_INDICE = 'L’indice s’ouvre en grand, pour tous en même temps ; après « C’est noté », il se range en bas de son bloc.';   // V65
 const AIDE_FAUX = 'Ce qui s’affiche quand le joueur se trompe. Les autres versions viennent à chaque nouvelle erreur, à tour de rôle, chacune avec son fond.';
 const PLACES_MSG = [['haut', 'En haut'], ['milieu', 'Au milieu'], ['bas', 'En bas']];
 const SONS_MSG = [['aucun', 'Aucun'], ['petit', 'Un petit son'], ['voix', 'Une voix qui le lit']];
@@ -2971,7 +3030,7 @@ function qMsg(X, k){   // V42 : l'allure d'un message : k = 'bon' (quand c'est t
         idee: {attr: `data-k="messages.${k}.idee"`, v: M.idee}, sans: 'msgsans:' + k, galerie: qGalerie('msg:' + k, M.image)})
     + `<div class="oui-non"><span>Sa place</span><div class="seg">${PLACES_MSG.map(([c, t]) => qPuce(a('place|' + c), M.place === c, t)).join('')}</div></div>`
     + `<div class="oui-non"><span>Le son</span><div class="seg">${SONS_MSG.map(([c, t]) => qPuce(a('son|' + c), M.son === c, t)).join('')}</div></div>`
-    + (M.son === 'voix' ? ddVoix('m:' + k, {t: M.timbre || '', def: 'femme', sons: false, lib: 'La voix qui le lit', texte: () => { if(k !== 'bon') return X.reponse.faux || ''; const T = String(X.reponse.gagneTitre || '').trim(), E = X.reponse.gagneTexte || ''; return T && E ? T + (/[.!?…]$/.test(T) ? ' ' : '. ') + E : T || E; },
+    + (M.son === 'voix' ? ddVoix('m:' + k, {t: M.timbre || '', def: 'femme', sons: false, lib: 'La voix qui le lit', texte: () => { if(k === 'vote') return (X.vote || {}).question || ''; if(k === 'indice') return X.indices.find(t => t.trim()) || ''; if(k !== 'bon') return X.reponse.faux || ''; const T = String(X.reponse.gagneTitre || '').trim(), E = X.reponse.gagneTexte || ''; return T && E ? T + (/[.!?…]$/.test(T) ? ' ' : '. ') + E : T || E; },
         ecrire: t => { M.timbre = t || M.timbre; }}) : '')   // V63 : la liste des voix (toucher une voix lit le message)
     + `<div class="oui-non"><span>Le téléphone vibre</span><div class="seg">${qPuce(a('vibrer|1'), M.vibrer, 'Oui')}${qPuce(a('vibrer|0'), !M.vibrer, 'Non')}</div></div>`
     + `<div class="rangee"><button type="button" class="petit" data-a="msgvoir:${k}">▶ Voir ce message</button></div></div>`;
@@ -3014,7 +3073,7 @@ function qPlace(eb, pre, b, vu, cache, allure, nom){   // V40 : « Le bloc », �
     h += `<div class="oui-non"><span>Le cadre</span><div class="seg">${qPuce('carte:forme|sans', f === 'sans', 'Sans')}${qPuce('carte:forme|plein', f === 'plein', 'Plein')}${qPuce('carte:forme|flou', f === 'flou', 'Flou')}</div></div>`;
     if(f !== 'sans') h += `<div class="ligne-coul"><span class="lib">Son fond</span>${ddCoul('Son fond', v => 'carte:fond|' + v, c.fond || '', FONDS_CADRE, 'fond')}<span class="lib">Son bord</span>${ddCoul('Son bord', v => 'carte:bord|' + v, c.bord || '', ENCRES, 'bord')}</div>`;   // V56
   }
-  return h + `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="${pre}L"></div><span class="lib-pas">Hauteur</span><div id="${pre}H"></div></div>`;
+  return h + `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="${pre}L"></div><span class="lib-pas">Hauteur</span><div id="${pre}H"></div></div>` + (nom ? '' : htmlEffet(eb, eb.id));   // V66 : son effet visuel
 }
 function bacEnColonne(p, eb){ const m = mise(p, format, eb.id), [W, H] = FORMATS[format]; return m.h/100*H > m.l/100*W*1.15; }   // comme le moteur : plus haut que large
 function formerBac(p, eb, col){   // V39 : « En ligne » / « En colonne » : le bac change de forme, à la même place ; les pions suivent sa forme
@@ -5061,6 +5120,9 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#cDep', 'Disparition', 'S\'il repart, et comment. « Aucune » : il reste.'],
   ['#cSortieA', 'Commence à', 'La seconde où il commence à repartir.'],
   ['#cSortieD', 'En', 'En combien de secondes il repart.'],
+  ['.fx-l', 'Effet visuel', 'Ce que fait cet élément pendant le jeu, encore et encore : il tourne, devient flou, disparaît un moment, s’assombrit… pour qu’on ne le voie pas tout le temps. Ses réglages sont dessous ; l’aperçu le montre une fois.'],   // V66
+  ['.fx-voir', 'Voir l’effet', 'L’aperçu montre l’effet une fois. En jouant, il recommence sans fin.'],
+  ['#fSonT', 'Le son', 'Le son qu’on entend quand le joueur touche cette touche : un son court, ou un des tiens (la galerie). Toucher un son le fait entendre.'],
   ['#fFonction', 'Sa fonction', 'Ce qui se passe quand le joueur la touche : démarrer le jeu, la page suivante, la page d\'avant, l\'accueil ; « Reprendre depuis » une page (le jeu continue depuis elle) ; « Voir » une page (on y va une fois : ses touches qui mènent ailleurs se cachent, « Poursuivre » ramène ici).'],
   ['#fVoirPage', 'La page qu’on vient voir', 'Elle, en petit, comme le joueur la voit quand il vient la voir : « Poursuivre » à la place des touches qui mènent ailleurs. La toucher : sa touche « Poursuivre » s\'ouvre, pour changer son texte, sa taille, sa couleur, sa place.'],
   ['.ot-taille', 'La taille des lettres', '▲ : des lettres plus grandes ; ▼ : plus petites.'],

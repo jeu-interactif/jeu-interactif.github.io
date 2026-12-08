@@ -910,13 +910,24 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 .cph-qui{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.3}
 .cph-dit{margin:0;padding:5px 8px;border-left:2px solid #d9a25b;border-radius:0 6px 6px 0;background:rgba(217,162,91,.1);color:#ecd9bd;font-size:12.5px;line-height:1.4}
 .zt-o[hidden]{display:none}
+/* V66 (Luc, 08/12 : « pour que ça se départage par rapport au fond d'écran qui est derrière, tu peux faire comme un halo blanchi autour de ce développé qui apparaît […]
+   la généraliser un peu partout ») : tout ce qui s'ouvre par-dessus a un halo blanc léger */
+.dd-menu,.liste-menu,.zt-o,.cph.ouvert > .cph-choix,.ctx,#bulleTitre{box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 20px 3px rgba(232,244,238,.17),0 12px 30px rgba(0,0,0,.55)!important}
+/* V66 : l'effet visuel (une ligne, puis ses réglages, discrets) */
+.fx{margin:8px 0}
+.fx .ligne-to{margin:6px 0}
+.fx-r{margin:2px 0 8px;padding-left:10px;border-left:2px solid rgba(124,196,176,.22)}
+.fx-n{gap:6px 16px}
+.fx-pas{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.fx-voir{margin-top:2px}
+#fSonT .son-l{margin:6px 0}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V64</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V66</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -924,7 +935,7 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=64"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=66"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1136,13 +1147,13 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=64"></script>
-<script src="qr.js?v=64"></script>
+<script src="../decors/manoir.js?v=66"></script>
+<script src="qr.js?v=66"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=64"></script>
-<script src="../moteur/sons.js?v=64"></script>
-<script src="../moteur/projet.js?v=64"></script>
-<script src="stock.js?v=64"></script>
-<script src="atelier.js?v=64"></script>
+<script src="../moteur/enigmes.js?v=66"></script>
+<script src="../moteur/sons.js?v=66"></script>
+<script src="../moteur/projet.js?v=66"></script>
+<script src="stock.js?v=66"></script>
+<script src="atelier.js?v=66"></script>
 </body>
 </html>
