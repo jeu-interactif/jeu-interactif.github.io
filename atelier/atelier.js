@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V61 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V62 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -1031,6 +1031,7 @@ function outilsT(o){   // o.A(outil, valeur) : l'action de chaque outil ; chaque
     h += sep + dd(`<span${P0 ? ` style="${esc('font-family:' + P0[2])}"` : ''}>${esc(nom)}</span>`, (o.sansOrigine ? '' : ddOpt(A('police', ''), !P0, esc(o.pol0 || 'D’origine')))
       + POLICES.map(([k, t, fam]) => ddOpt(A('police', k), !!P0 && P0[0] === k, esc(t), 'font-family:' + fam)).join(''), {cls: 'ot-dd ot-pol', titre: 'La police'}); }
   if(o.tailleId) h += `<span class="ot-taille" id="${o.tailleId}" title="La taille des lettres"></span>`;
+  if(o.tailleZone) h += `<span class="ot-taille zt-taille" data-ztk="${esc(o.tailleZone)}" title="La taille des lettres"></span>`;   // V62 : la taille d'une écriture
   if(o.tailles){ const T = o.tailles, c = T.L.find(x => x[0] === T.v) || T.L[0];
     h += dd(esc(c[1]), T.L.map(([k, t]) => ddOpt(T.A(k), T.v === k, esc(t))).join(''), {cls: 'ot-dd ot-tailles', titre: T.titre || 'La taille'}); }
   if(o.surl !== undefined) h += sep + dd(`<span class="ot-surl"${o.surl ? ` style="${esc('background:' + o.surl + ';color:#10140f')}"` : ''}>ab</span>`,
@@ -1042,6 +1043,77 @@ function outilsT(o){   // o.A(outil, valeur) : l'action de chaque outil ; chaque
   if(o.align) h += sep + '<span class="ot-groupe" role="group" aria-label="La position du texte">' + ALIGNS.map(([k, t]) => `<button type="button" class="ot-b ot-al-b" data-a="${esc(A('align', k))}" aria-pressed="${o.align === k}" title="${t}" aria-label="${t}">${icAlign(k)}</button>`).join('') + '</span>';
   return `<div class="outils-t" role="toolbar" aria-label="Les lettres">${h}</div>`;
 }
+/* ---------- V62 (Luc, 08/12 : « au bout de ce carré, je veux qu'il y ait une touche avec un stylo […] quand on clique dessus, ça fait apparaître les éléments, caractères gras,
+   italiques, police, taille […] comme ça allège la visibilité de la colonne de droite » ; « tant que je suis dans la case, le cadre de la mise en page reste là » ;
+   « le titre et ce qu'il y a sous le titre […] il aurait fallu faire pour le titre un élément […] et pour ce qui est sous le titre, aussi un autre » ;
+   « je vois des zones d'écriture où il n'y a pas la proposition de la mise en page de l'écriture […] je le veux, cette proposition partout » ;
+   « la pointe soit en bas à gauche et la base du stylo en haut à droite ») :
+   au bout de chaque case qui s'écrit, un petit stylo ; il ouvre la ligne d'outils de CE qui s'écrit là (sa mise en page à elle : eb.zones[clé] ; dans le jeu, data-zk) ;
+   elle reste ouverte tant qu'on est dans la case ou dans ses outils. Une partie sans case (les chiffres, les noms…) ou tout le bloc : le stylo au bout de son titre ---------- */
+const IC_STYLO = '<svg class="zt-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.3 2a1.6 1.6 0 0 1 2.3 0l.4.4a1.6 1.6 0 0 1 0 2.3l-8.6 8.6-3.5.9.9-3.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.8 3.5l2.7 2.7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+let ztOuvert = '';   // la mise en page ouverte : 'z|<élément>|<clé>' une écriture, 'p|<élément>|<partie>', 'm|<élément>|<message>', 'b|<élément>' le bloc, 'el|<élément>' un titre, un texte, une touche
+let ZC = null;       // le dossier qu'on fait : {eb, pre, seul : {clé : partie} (une partie d'une seule case : ses outils au bout de sa case), seuls, traits}
+const ZONE_TOUCHE = /(^|\.)(bouton|continuer|verifier|effacer|attendre|valider|unSeul|chacun|telephone|suite|ecouter|voir|precedent|suivant)$|^indiceBouton$/;
+const ZONE_SANS = /^(objet\.nom|plan\.idee)$|\.acceptes(\.\d+)?$|Idee$/;   // ce qui s'écrit sans se voir dans le jeu
+const ztB = (c, quoi) => { const t = 'La mise en page' + (quoi ? ' : ' + quoi : '');
+  return `<button type="button" class="zt-b" data-zt-b="${esc(c)}" aria-expanded="${ztOuvert === c}" title="${esc(t)}" aria-label="${esc(t)}">${IC_STYLO}</button>`; };
+const ztO = (c, x) => `<div class="zt-o" data-zt="${esc(c)}"${ztOuvert === c ? '' : ' hidden'}>${x}</div>`;
+function ztCase(k, ctrl, quoi){   // une case : {l : la case et son stylo, o : ses outils (cachés)}
+  if(!ZC || !k || ZONE_SANS.test(k)) return {l: ctrl, o: ''};
+  const part = ZC.seul && ZC.seul[k], c = (part ? 'p|' : 'z|') + ZC.eb.id + '|' + (part || k);
+  if(part) ZC.seuls.add(part);
+  return {l: `<span class="zt-l" data-zt="${esc(c)}">${ctrl}${ztB(c, quoi)}</span>`,
+    o: ztO(c, part ? qPartie(ZC.eb, part, ZC.pre, part === 'nom' ? ZC.traits : undefined) : qZone(ZC.eb, k))};
+}
+function ztTitre(t, c, x, o){ o = o || {};   // un titre et son stylo (l'œil avant lui)
+  return `<p class="q-partie-t zt-t${o.oeil ? ' t-oeil' : ''}" data-zt="${esc(c)}"${o.tp ? ` data-tp="${o.tp}"` : ''}><span>${esc(t)}</span>${o.oeil || ''}${ztB(c, o.quoi || t)}</p>` + ztO(c, x); }
+const ztZone = (t, k, o) => ZC ? ztTitre(t, 'z|' + ZC.eb.id + '|' + k, qZone(ZC.eb, k), o) : (o && o.oeil ? qTitreOeil(t, o.oeil, o.tp) : qTitre(t));   // une écriture sans case (Qui il est, sur la carte)
+const ztPart = (t, part, o) => ZC ? ztTitre(t, 'p|' + ZC.eb.id + '|' + part, qPartie(ZC.eb, part, ZC.pre, part === 'nom' ? ZC.traits : undefined), o) : (o && o.oeil ? qTitreOeil(t, o.oeil, o.tp) : qTitre(t));
+function zCalc(eb, k){ const m = M(); try{ return m && m.zoneCalc ? m.zoneCalc(eb && eb.id, k) : null; }catch(e){ return null; } }   // ce que montre l'aperçu : gras ou non, sa taille, sa place
+function qZone(eb, k){   // les outils d'une écriture : G I S ab, la police, la taille, le surligneur, la couleur, la position ; une touche : son fond
+  const z = (eb.zones || {})[k] || {}, c = zCalc(eb, k) || {}, tch = ZONE_TOUCHE.test(k);
+  const A = (o, v) => 'zone:' + k + '|' + ({gras: 'gras', ital: 'italique', soul: 'souligne', scoul: 'souligneCouleur', barre: 'barre', surl: 'surligne', police: 'police', encre: 'couleur', fond: 'fond', align: 'align'}[o]) + '|' + (v || '');
+  return '<div class="q-pres q-zone">' + outilsT({A, gras: typeof z.gras === 'boolean' ? z.gras : !!c.gras, ital: typeof z.italique === 'boolean' ? z.italique : !!c.ital,
+    soul: z.souligne || '', scoul: z.souligneCouleur || '', scouls: ENCRES, barre: !!z.barre, police: POLICES.some(x => x[0] === z.police) ? z.police : '', pol0: 'D’origine', tailleZone: k,
+    surl: tch ? undefined : z.surligne || '', encre: z.couleur || '', encres: ENCRES, fond: tch ? z.fond || '' : undefined, fonds: tch ? COULEURS_TOUCHE : null, fondTitre: 'Le fond de la touche',
+    align: tch ? '' : z.align || c.align || 'left'}) + '</div>';
+}
+function ztFermer(){ if(!ztOuvert) return; ztOuvert = '';
+  document.querySelectorAll('.zt-o').forEach(o => { o.hidden = true; });
+  document.querySelectorAll('.zt-b[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+document.addEventListener('click', e => {   // le stylo : ses outils s'ouvrent (ou se ferment) ; on reste dans la case
+  const b = e.target.closest && e.target.closest('.zt-b'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const c = b.dataset.ztB, ouvrir = ztOuvert !== c; ztFermer(); if(!ouvrir) return;
+  ztOuvert = c; document.querySelectorAll('.zt-o').forEach(o => { if(o.dataset.zt === c) o.hidden = false; }); b.setAttribute('aria-expanded', 'true');
+  const l = b.closest('.zt-l, .dos-tete'), ch = l && l.querySelector('input, textarea, [contenteditable="true"]'); if(ch && document.activeElement !== ch) try{ ch.focus({preventScroll: true}); }catch(er){}
+}, true);
+const ztDedans = t => { const g = t && t.closest && t.closest('[data-zt]'); return !!(g && g.dataset.zt === ztOuvert); };
+// ailleurs : elle se ferme, mais une fois le toucher fini : fermée à l'appui, tout ce qui est dessous remontait sous le doigt et le toucher tombait à côté
+let ztPointe = false;
+const ztPlusTard = () => { if(!ztPointe) return; ztPointe = false; setTimeout(ztFermer, 0); };
+document.addEventListener('pointerdown', e => { ztPointe = !!(ztOuvert && !ztDedans(e.target) && !(e.target.closest && e.target.closest('.zt-b, .dd-menu, .liste-menu, #menuCtx'))); }, true);
+document.addEventListener('pointerup', ztPlusTard, true);
+document.addEventListener('pointercancel', ztPlusTard, true);
+document.addEventListener('focusin', e => { if(!ztPointe && ztOuvert && !ztDedans(e.target) && !(e.target.closest && e.target.closest('.zt-b, .dd-menu'))) ztFermer(); });
+/* V62 (Luc, 08/12 : « Je n'ai pas accès à la mise en page de quand c'est trouvé […] cette page n'est pas visible au centre […] quand je clique « Quand c'est trouvé »,
+   apparaisse cette page ou cette fenêtre pop-up qui apparaît au-dessus ») : tant qu'on est dans un message (son titre, ses cases, ses outils), l'aperçu le montre, calme */
+let msgVu = '', tMsgVu = 0;
+function msgDe(t){
+  const g = t && t.closest && t.closest('#panneau .q-msgpart'); if(!g) return null;
+  const v = t.closest('.q-version, .zt-l, .champ'), c = v && v.querySelector('[data-k]'), k = c ? c.dataset.k : '', m = /^reponse\.fauxAutres\.(\d+)\./.exec(k);
+  return {k: g.dataset.msg, i: m ? +m[1] + 1 : k === 'reponse.fauxHeure' ? 'fauxHeure' : k === 'reponse.fauxQui' ? 'fauxQui' : 0};
+}
+function montrerMsg(o, encore){
+  const m = M(), c = o ? o.k + '|' + o.i : ''; if(!m || !m.message || (c === msgVu && !encore)) return;
+  msgVu = c; try{ m.message(o ? o.k : '', o ? o.i : 0, true); }catch(e){}
+}
+const msgDeCle = c => { const [k, i] = c.split('|'); return {k, i: /^\d+$/.test(i) ? +i : i}; };
+document.addEventListener('focusin', e => { if(!e.target.closest || !e.target.closest('#panneau')) return; const o = msgDe(e.target); if(o) montrerMsg(o); else if(msgVu) montrerMsg(null); });
+document.addEventListener('pointerdown', e => { if(!e.target.closest || !e.target.closest('#panneau') || e.target.closest('.dd-menu, .liste-menu')) return;
+  const o = msgDe(e.target); if(o) montrerMsg(o); else if(msgVu) montrerMsg(null); }, true);
+document.addEventListener('input', e => { if(!msgVu || !e.target.closest || !e.target.closest('#panneau')) return;   // ce qu'on écrit s'y voit
+  clearTimeout(tMsgVu); tMsgVu = setTimeout(() => { if(msgVu) montrerMsg(msgDeCle(msgVu), true); }, 380); });
 // le carré d'une photo (Luc : « on laisse un carré avec la place de la photo en pointillé […] à l'intérieur on met choisir. Quand on clique choisir, ça développe toutes
 // les photos […] dès que la photo est choisie, hop, il n'y a que la photo qui est dessus. Et sur le côté, on a, de façon discrète, la taille […] et la hauteur » ;
 // « quand je glisse la flèche sur le cadre que tu peux faire apparaître le texte » ; « en premier, il pourrait y avoir « Voulez-vous rédiger la storyboard de cette photo ? » […]
@@ -1598,11 +1670,12 @@ function rendreCalques(){
     const x = ouvert ? trouver(p.elements, ouvert) : null;
     const onglets = els.map((e, i) => `<button type="button" role="tab" class="dos${e.cote ? ' de-cote' : ''}${e.id === sel.el ? ' choisi' : ''}" data-el="${esc(e.id)}" aria-selected="${e.id === ouvert}">${mot} ${i + 1}</button>`).join('')
       + `<button type="button" class="dos ajout" id="ajoutFam" aria-label="Ajouter ${un}">${els.length ? '＋' : '＋ Ajouter'}</button>`;
+    const toZ = x && famille === 'touche' && !x.cote ? 'el|' + x.id : '';   // V62 : une touche : le stylo au bout de son nom
     const dossier = x ? `<div class="dossier${famille === 'image' && !x.cote ? ' d-image' : ''}" data-ligne="${esc(x.id)}" role="tabpanel">
-        <div class="dos-tete"><span>${x.cote ? '<b class="nom"></b><small></small>'
+        <div class="dos-tete"${toZ ? ` data-zt="${esc(toZ)}"` : ''}><span>${x.cote ? '<b class="nom"></b><small></small>'
           : famille === 'image' ? '<b class="nom" id="imNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Le nom de l\'image"></b>'
           : famille === 'touche' ? '<b class="nom" id="toNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Ce qui est écrit sur la touche"></b>'   // V33 : son nom s'écrit ici
-          : `<b class="dos-sorte">${famille === 'titre' ? 'Le titre' : 'Le texte'}</b>`}</span>${x.cote
+          : `<b class="dos-sorte">${famille === 'titre' ? 'Le titre' : 'Le texte'}</b>`}</span>${toZ ? ztB(toZ, 'la touche') : ''}${x.cote
           ? `<button type="button" class="oeil" data-remettre="${esc(x.id)}">↩ Remettre</button>`
           : (famille === 'titre' || famille === 'texte' ? `<button type="button" class="oeil oeil-ic" data-oeil="${esc(x.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}"></button>` : '')   // une image, une touche : « Sur le téléphone / Sur l'ordinateur », dans son dossier
             + '<button type="button" class="dos-suppr" id="fSuppr" title="Supprimer (ou la touche Suppr du clavier)">Supprimer</button>'}</div>
@@ -1833,20 +1906,21 @@ function rendreFiche(){
   f.classList.toggle('fiche-to', e.type === 'touche');   // V33 : le dossier d'une touche, serré (Luc : « l'objectif étant de gagner en hauteur »)
   if(e.type === 'touche'){   // V33 : son nom (en haut), sa fonction, puis son allure ; V56 : son allure sur une ligne d'outils ; une vidéo : son carré, son storyboard, son texte
     const fv = e.fonction && e.fonction.type === 'video' ? e.fonction : null;
-    h += `<div class="ligne-to"><span class="lib-to" id="lfFct">Sa fonction</span><div id="fFonction" data-lab="lfFct"></div></div>`
+    h += ztO('el|' + e.id, outilsT({A, gras: grasDe(e), ital: !!e.italique, soul: e.souligne || '', scoul: e.souligneCouleur || '', scouls: ENCRES, barre: !!e.barre, police: e.police || '', pol0: 'D’origine', tailleId: 'fTaille',
+          encre: e.encre || '', encres: ENCRES, fond: COULEURS_TOUCHE.some(c => c[0] === e.couleur) ? e.couleur : COULEURS_TOUCHE[0][0], fonds: COULEURS_TOUCHE, sansOrigineFond: true, fondTitre: 'La couleur de la touche',
+          style: e.style === 'contour' ? 'contour' : 'plein'}))   // V62 : ses outils sous son nom, au bout duquel est le stylo
+      + `<div class="ligne-to"><span class="lib-to" id="lfFct">Sa fonction</span><div id="fFonction" data-lab="lfFct"></div></div>`
       + (fv ? '<div id="fVideo">' + qTitre('La vidéo') + casePh({act: 'tovideo', im: fv.video, sorte: 'video', ouvert: toVideo, aide: 'La vidéo que la touche montre en grand, avec le son.',
           idee: {attr: 'data-fv="idee"', v: fv.idee, ph: 'Ce que la vidéo doit montrer (pour la demander à une IA, Google Flow…)'},
           galerie: toVideo ? `<div class="fonds-galerie q-galerie">${grilleImages('video', fv.video, false, jeuCourant())}</div>` : ''})
-        + `<label class="champ"><span class="lib">Le texte de la vidéo</span><textarea data-fv="texte" rows="2" placeholder="Ce qui est dit dans la vidéo">${esc(fv.texte || '')}</textarea></label></div>` : '')
-      + outilsT({A, gras: grasDe(e), ital: !!e.italique, soul: e.souligne || '', scoul: e.souligneCouleur || '', scouls: ENCRES, barre: !!e.barre, police: e.police || '', pol0: 'D’origine', tailleId: 'fTaille',
-          encre: e.encre || '', encres: ENCRES, fond: COULEURS_TOUCHE.some(c => c[0] === e.couleur) ? e.couleur : COULEURS_TOUCHE[0][0], fonds: COULEURS_TOUCHE, sansOrigineFond: true, fondTitre: 'La couleur de la touche',
-          style: e.style === 'contour' ? 'contour' : 'plein'});
+        + `<label class="champ"><span class="lib">Le texte de la vidéo</span><textarea data-fv="texte" rows="2" placeholder="Ce qui est dit dans la vidéo">${esc(fv.texte || '')}</textarea></label></div>` : '');
   }
   if(e.type === 'texte'){   // un titre, un texte : son texte, puis sa ligne d'outils, puis sa voix (sa place, sa largeur : dans l'aperçu ; le reste : clic droit)
     const pol0 = e.style === 'titre' ? 'elegante' : 'simple';
-    f.innerHTML = `<div class="champ champ-seul"><textarea id="fEcrit" rows="1" spellcheck="true" aria-label="${e.style === 'titre' ? 'Le titre' : 'Le texte'}"></textarea></div>`
-      + outilsT({A, gras: grasDe(e), ital: !!e.italique, soul: e.souligne || '', scoul: e.souligneCouleur || '', scouls: ENCRES, barre: !!e.barre, police: POLICES.some(x => x[0] === e.police) ? e.police : pol0, sansOrigine: true,
-          tailleId: 'fTaille', surl: e.surligne || '', encre: e.couleur || ENCRES[0][0], encres: ENCRES, sansOrigineEncre: true, align: m.align || 'left'})   // V38 (Luc : « coller le texte sur le côté gauche ou le mettre centré »)
+    const ce = 'el|' + e.id;   // V62 : ses outils au bout de sa case (le stylo)
+    f.innerHTML = `<div class="champ champ-seul"><span class="zt-l" data-zt="${esc(ce)}"><textarea id="fEcrit" rows="1" spellcheck="true" aria-label="${e.style === 'titre' ? 'Le titre' : 'Le texte'}"></textarea>${ztB(ce, e.style === 'titre' ? 'le titre' : 'le texte')}</span></div>`
+      + ztO(ce, outilsT({A, gras: grasDe(e), ital: !!e.italique, soul: e.souligne || '', scoul: e.souligneCouleur || '', scouls: ENCRES, barre: !!e.barre, police: POLICES.some(x => x[0] === e.police) ? e.police : pol0, sansOrigine: true,
+          tailleId: 'fTaille', surl: e.surligne || '', encre: e.couleur || ENCRES[0][0], encres: ENCRES, sansOrigineEncre: true, align: m.align || 'left'}))   // V38 (Luc : « coller le texte sur le côté gauche ou le mettre centré »)
       + `<div class="ligne-voix"${e.enreg ? ' hidden' : ''}><span class="lib" id="lfVoix">La voix 🎙</span><div class="seg seg-voix" id="fVoix" role="group" aria-labelledby="lfVoix"></div><button type="button" class="petit" id="fEcoute">▶ Écouter</button></div>`
       + caseEnreg({act: 'tenreg', im: e.enreg, sorte: 'son', ouvert: teOuvert === e.id, lib: 'Sa voix enregistrée', aide: 'Un son de la galerie : le petit micro le joue, à la place de la voix de l’appareil.', sans: 'tensans',   // V61
           galerie: teOuvert === e.id ? `<div class="fonds-galerie q-galerie" data-pour="tenreg">${grilleImages('son', e.enreg, false, jeuCourant())}</div>` : ''}, e.enreg);
@@ -1860,7 +1934,7 @@ function rendreFiche(){
     const grandir = () => { fe.style.height = 'auto'; fe.style.height = Math.min(240, fe.scrollHeight + 2) + 'px'; }; requestAnimationFrame(grandir);
     fe.onfocus = () => { const m2 = M(); if(m2 && m2.ecrit && m2.ecrit()) m2.finirEcrire(); };   // on n'écrit pas à deux endroits à la fois
     fe.oninput = () => { e.texte = fe.value; grandir(); changer(); rendreCalques(); };
-    pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
+    if($('fTaille')) pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
     // V36 (Luc : « liaisonner le micro et le texte à la personne ») : un texte qui a une voix montre le petit micro ; le joueur l'écoute
     const ec = $('fEcoute'), majEc = () => { ec.hidden = !e.voix; };
     seg($('fVoix'), [['', 'Aucune']].concat(VOIX_JEU().map(v => [v.id, v.nom])), () => e.voix || '', v => { Enigmes.taire(); if(v) e.voix = v; else delete e.voix; changer(true); majEc(); });
@@ -1892,7 +1966,7 @@ function rendreFiche(){
   }
   if(e.type === 'image'){ const c = $('imChoisir'); if(c) c.onclick = () => ouvrirChoix(p, e, $('imChoix').hidden); if(imOuvert === e.id) rendreChoix(p, e); }
   if(e.type === 'touche'){
-    pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});   // V33 : ▲▼ discrètes, comme Largeur et Hauteur
+    if($('fTaille')) pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});   // V33 : ▲▼ discrètes, comme Largeur et Hauteur
     liste($('fFonction'), optionsFonction(jeuCourant()), valeurFonction(e), v => { ecrireFonction(e, v); toVideo = v === 'video' && !e.fonction.video; changer(false); rendreCalques(); rendreFiche(); });
     if($('fVideo')) $('fVideo').onclick = ev => {   // V41 : la vidéo que la touche montre en grand
       const t = ev.target.closest('[data-fim]'); if(t){ e.fonction.video = t.dataset.fim; toVideo = false; changer(true); rendreFiche(); return; }
@@ -2248,14 +2322,19 @@ function brancherGPT(p){
   }, 350); };
 }
 function qPoser(X, k, v){ const ch = k.split('.'); let o = X; for(let i = 0; i < ch.length - 1; i++){ o = o[/^\d+$/.test(ch[i]) ? +ch[i] : ch[i]]; if(!o) return; } o[/^\d+$/.test(ch[ch.length - 1]) ? +ch[ch.length - 1] : ch[ch.length - 1]] = v; }
-const qChamp = (lib, k, v, long) => lib === 'Son texte' ? qSeul(`data-k="${k}"`, v, 'Son texte')   // V57 : sous son titre, sans « Son texte »
-  : `<label class="champ"><span class="lib">${esc(lib)}</span>${long ? `<textarea data-k="${k}">${esc(v)}</textarea>` : `<input type="text" data-k="${k}" autocomplete="off" value="${esc(v)}">`}</label>`;
+const qChamp = (lib, k, v, long) => { if(lib === 'Son texte') return qSeul(`data-k="${k}"`, v, 'Son texte');   // V57 : sous son titre, sans « Son texte »
+  const z = ztCase(k, long ? `<textarea data-k="${k}">${esc(v)}</textarea>` : `<input type="text" data-k="${k}" autocomplete="off" value="${esc(v)}">`, lib);   // V62 : son stylo
+  return `<label class="champ"><span class="lib">${esc(lib)}</span>${z.l}</label>` + z.o; };
 /* V57 (Luc, 08/12 : « juste en dessous de mettre les mots « son texte » ne sert à rien aussi. Nativement, il faut mettre "combien de joueurs ?" ») :
    sous un titre (« La question », « La touche »), sa case vient seule ; vide, elle montre en gris ce qu'on y met d'habitude */
-const qSeul = (attr, v, aria, ph) => `<div class="champ champ-seul"><input type="text" ${attr} autocomplete="off" aria-label="${esc(aria)}"${ph ? ` placeholder="${esc(ph)}"` : ''} value="${esc(v)}"></div>`;
-const qListe = (L, k, a, long, mini) => L.map((v, i) => `<div class="q-item">${long ? `<textarea data-k="${k}.${i}" aria-label="${i + 1}">${esc(v)}</textarea>` : `<input type="text" data-k="${k}.${i}" autocomplete="off" aria-label="${i + 1}" value="${esc(v)}">`}${L.length > (mini || 0) ? `<button type="button" data-a="${a}-:${i}" aria-label="Retirer">×</button>` : ''}</div>`).join('');
+const qSeul = (attr, v, aria, ph) => { const mk = /data-[a-z]*k="([^"]+)"/.exec(attr),   // V62 : son stylo (la clé : data-k, data-pk, data-xk)
+    z = ztCase(mk ? mk[1] : '', `<input type="text" ${attr} autocomplete="off" aria-label="${esc(aria)}"${ph ? ` placeholder="${esc(ph)}"` : ''} value="${esc(v)}">`, aria);
+  return `<div class="champ champ-seul">${z.l}</div>` + z.o; };
+const qListe = (L, k, a, long, mini) => L.map((v, i) => { const z = ztCase(k + '.' + i, long ? `<textarea data-k="${k}.${i}" aria-label="${i + 1}">${esc(v)}</textarea>` : `<input type="text" data-k="${k}.${i}" autocomplete="off" aria-label="${i + 1}" value="${esc(v)}">`, String(i + 1));
+  return `<div class="q-item">${z.l}${L.length > (mini || 0) ? `<button type="button" data-a="${a}-:${i}" aria-label="Retirer">×</button>` : ''}</div>` + z.o; }).join('');
 // V61 : ce qu'il dit, écrit ; l'œil juste après le titre : montré au joueur, ou caché (il l'écoute, il le regarde)
-const qDit = (lib, k, v, vu, a) => `<div class="champ"><span class="lib lib-oeil">${esc(lib)}${oeilB(vu, a, 'au joueur')}</span><textarea data-k="${k}" aria-label="${esc(lib)}">${esc(v)}</textarea></div>`;   // pas un label : toucher le titre ne bascule pas l'œil
+const qDit = (lib, k, v, vu, a) => { const z = ztCase(k, `<textarea data-k="${k}" aria-label="${esc(lib)}">${esc(v)}</textarea>`, lib);
+  return `<div class="champ"><span class="lib lib-oeil">${esc(lib)}${oeilB(vu, a, 'au joueur')}</span>${z.l}</div>` + z.o; };   // pas un label : toucher le titre ne bascule pas l'œil
 const qPuce = (a, oui, t, style) => `<button type="button" data-a="${a}" aria-pressed="${!!oui}"${style ? ` style="${style}"` : ''}>${t}</button>`;
 const qNomImage = id => { const im = trouver(P.images, id); return im ? im.nom : ''; };
 function qGalerie(pour, choisi, chap, sorte){ return qPhoto === pour ? `<div class="fonds-galerie q-galerie" data-pour="${esc(pour)}">${grilleImages(sorte || 'tous', choisi, false, jeuCourant(), chap)}</div>` : ''; }   // V61 : sorte : son, video, enreg
@@ -2347,6 +2426,7 @@ function dossierQ(p, X, b){
         galerie: qGalerie('photo', X.photo), cote: '<span class="lib-pas">Largeur</span><div id="qL"></div><span class="lib-pas">Hauteur</span><div id="qH"></div>' + oeilB(!b.cache, b.cache ? 'montre' : 'cache', 'sur la page')})
       + qPour(b);   // V46 ; V57 : l'œil ; V58 : à côté de sa taille
   }
+  ZC = eb && !b.cache ? {eb, pre: 'q', seul: {'reponse.bouton': 'touche', 'indiceBouton': 'touche', 'grille.attendre': 'touche', 'ordre.verifier': 'touche'}, seuls: new Set()} : null;   // V62
   const vu = oeilB(!b.cache, b.cache ? 'montre' : 'cache', 'sur la page'), apres = [];   // V57 : l'œil ; V58 : à côté de « Le bloc »   // V40 : dans « Le bloc », à la fin ; apres : les autres parties du bloc
   let h = eb ? '' : `<div class="q-haut">${ligneOeil('Sur la page', !b.cache, b.cache ? 'montre' : 'cache', 'sur la page')}`
     + (eb ? '' : (format === 'pc' ? `<div class="seg" aria-label="Sur l'ordinateur">${qPuce('pc:large', b.pc === 'large', 'Toute la largeur')}${qPuce('pc:gauche', b.pc === 'gauche', 'À gauche')}${qPuce('pc:droite', b.pc === 'droite', 'À droite')}</div>` : '')
@@ -2368,7 +2448,8 @@ function dossierQ(p, X, b){
       + `<div class="champ"><span class="lib">Sa forme sur le plan</span><div class="seg">${Object.entries(E.OBJETS).map(([f, n]) => qPuce('objforme:' + f, X.objet.forme === f, esc(n))).join('')}</div></div>`
       + `<div class="champ"><span class="lib">Il est là jusqu'à</span><div class="q-chips">${X.heures.slice(0, -1).map((t, k) => qPuce('intact:' + k, X.objet.intact === k, esc(t))).join('')}</div></div>`
       + `<div class="champ"><span class="lib">Ensuite</span><div class="seg">${qPuce('objfin:casse', X.objet.fin !== 'disparu', 'Il est cassé')}${qPuce('objfin:disparu', X.objet.fin === 'disparu', 'Il a disparu')}</div></div>`
-      + qTitre('Les pièces') + `<div class="q-pieces">${Object.keys(E.PIECES).map(c => `<div class="champ q-piece"><span class="lib" id="lpc-${c}">${esc(E.PIECES[c].nom)}</span><input type="text" data-k="pieces.${c}" autocomplete="off" aria-labelledby="lpc-${c}" placeholder="${esc(E.PIECES[c].ecrit + (c === 'bib' ? ' (l’objet est ici)' : c === 'ver' ? ' (sa seule porte : ' + E.pieceDe(X, 'bib').nom.toLowerCase() + ')' : ''))}" value="${esc(X.pieces[c] || '')}"></div>`).join('')}</div>`   // V59 : devant chaque case, la pièce du manoir qu'elle renomme
+      + qTitre('Les pièces') + `<div class="q-pieces">${Object.keys(E.PIECES).map(c => { const z = ztCase('pieces.' + c, `<input type="text" data-k="pieces.${c}" autocomplete="off" aria-labelledby="lpc-${c}" placeholder="${esc(E.PIECES[c].ecrit + (c === 'bib' ? ' (l’objet est ici)' : c === 'ver' ? ' (sa seule porte : ' + E.pieceDe(X, 'bib').nom.toLowerCase() + ')' : ''))}" value="${esc(X.pieces[c] || '')}">`, E.PIECES[c].nom);
+        return `<div class="champ q-piece"><span class="lib" id="lpc-${c}">${esc(E.PIECES[c].nom)}</span>${z.l}</div>` + z.o; }).join('')}</div>`   // V59 : devant chaque case, la pièce du manoir qu'elle renomme
       + `<div class="champ"><span class="lib">La solution : la vraie place de chacun, heure par heure</span><p class="q-etat${n ? '' : ' ok'}" id="qSolEtat">${n ? 'Il manque ' + n + ' place' + (n > 1 ? 's' : '') + ' dans la solution.' : 'La solution est complète ✓'}</p>`
       + `<button type="button" class="petit${qSol ? ' actif' : ''}" id="qSol" data-a="sol" aria-pressed="${qSol}">${qSol ? '✓ Fini de placer' : '✥ Placer la solution sur le plan'}</button></div>`;
   }
@@ -2427,8 +2508,8 @@ function dossierQ(p, X, b){
       if(tem) apres.push(['Les noms', '<p class="q-aide">Le nom de celui qui parle, au-dessus de chaque témoignage.</p>', 'nom']);
       apres.push(['La touche', qChamp('Son texte', 'ordre.verifier', R.verifier) + qChamp('Quand ce n’est pas encore ça ({n} : combien sont à leur place ; {t} : combien en tout)', 'ordre.bien', R.bien), 'touche']);
     }
-    apres.push(['Quand c\'est trouvé', qBon(X)]);
-    if(!pz) apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
+    apres.push(['Quand c\'est trouvé', qBon(X), 'msg:bon']);
+    if(!pz) apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X), 'msg:faux']);
   }
   else if(b.id === 'grille'){   // V48 : le plateau : sa sorte, sa taille, ses cases ; le gardien et sa ronde, ou les dalles ; les figurines ; jouer en vrai
     const g = X.grille, ronde = g.sorte === 'ronde', r = E.resoudreGrille(g);
@@ -2452,16 +2533,16 @@ function dossierQ(p, X, b){
     h += `<div class="champ"><span class="lib">🏠 Jouer en vrai, au sol</span><p class="q-aide">${esc(AIDE_VRAI[g.sorte])}</p><div class="rangee"><button type="button" class="petit" data-a="gvrai">Copier le plan pour jouer en vrai</button></div>${qMeneur(g)}</div>`;
     if(ronde) apres.push(['La touche', qChamp('Son texte', 'grille.attendre', g.attendre), 'touche']);
     else apres.push(['Ce qui est écrit sur les dalles', '<p class="q-aide">Les nombres (ou les signes) sur chaque dalle.</p>', 'chiffres']);
-    apres.push(['Quand c\'est gagné', qBon(X)]);
-    apres.push([ronde ? 'Quand il est pris' : 'Quand la dalle cède', `<p class="q-aide">${esc(AIDE_FAUX_G)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
+    apres.push(['Quand c\'est gagné', qBon(X), 'msg:bon']);
+    apres.push([ronde ? 'Quand il est pris' : 'Quand la dalle cède', `<p class="q-aide">${esc(AIDE_FAUX_G)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X), 'msg:faux']);
   }
   else if(b.id === 'reponse' && X.modele === 'cartes'){   // V47
     h += qChamp('La question', 'reponse.question', X.reponse.question)
       + `<div class="champ"><span class="lib">La bonne carte</span><div class="q-chips">${X.cartes.liste.map(c => qPuce('bonne:' + c.id, X.reponse.bonne === c.id, esc(c.nom))).join('')}</div></div>`
       + (X.reponse.bonne ? '' : '<p class="q-etat">Choisis la bonne carte : sinon, personne ne peut trouver.</p>');
     apres.push(['La touche', qChamp('Son texte', 'reponse.bouton', X.reponse.bouton), 'touche']);
-    apres.push(['Quand c\'est trouvé', qBon(X)]);
-    apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
+    apres.push(['Quand c\'est trouvé', qBon(X), 'msg:bon']);
+    apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X), 'msg:faux']);
   }
   else if(b.id === 'reponse' && plan){
     const pret = X.reponse.qui && X.reponse.quand >= 0;
@@ -2472,9 +2553,9 @@ function dossierQ(p, X, b){
       + `<div class="champ"><span class="lib">À quelle heure</span><div class="q-chips">${X.heures.map((t, k) => qPuce('quand:' + k, X.reponse.quand === k, esc(t))).join('')}</div></div>`
       + (pret ? '' : '<p class="q-etat">Choisis le coupable et l\'heure : sinon, personne ne peut trouver.</p>')]);
     apres.push(['Les touches', qChamp('La touche pour accuser', 'reponse.bouton', X.reponse.bouton), 'touche']);
-    apres.push(['Quand c\'est trouvé', qBon(X)]);   // V42 : chaque message : son texte, puis son allure
+    apres.push(['Quand c\'est trouvé', qBon(X), 'msg:bon']);   // V42 : chaque message : son texte, puis son allure
     apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le bon coupable, à une autre heure', 'reponse.fauxHeure', X.reponse.fauxHeure) + qChamp('La bonne heure, un autre coupable', 'reponse.fauxQui', X.reponse.fauxQui)
-      + qChamp('Sinon', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
+      + qChamp('Sinon', 'reponse.faux', X.reponse.faux) + qAutres(X), 'msg:faux']);
   }
   else if(b.id === 'reponse'){
     const cl = X.reponse.clavier;   // V47 : en l'écrivant, sur un pavé de chiffres, lettre par lettre
@@ -2487,23 +2568,24 @@ function dossierQ(p, X, b){
     if(cl !== 'lettres') apres.push(['La touche', qChamp('Son texte', 'reponse.bouton', X.reponse.bouton), 'touche']);
     apres.push([cl === 'chiffres' ? 'Le code' : cl === 'lettres' ? 'Le mot à deviner' : 'Les bonnes réponses', `<div class="champ"><span class="lib">${cl === 'chiffres' ? 'En chiffres (la première donne le nombre de cases)' : cl === 'lettres' ? 'La première est le mot à deviner' : 'Sans compter les accents ni les majuscules'}</span>${qListe(X.reponse.acceptes, 'reponse.acceptes', 'acc')}<button type="button" class="petit" data-a="acc+">＋ Une bonne réponse</button></div>`
       + `<p class="q-etat" id="qSansRep"${X.reponse.acceptes.some(s => s.trim()) ? ' hidden' : ''}>Aucune bonne réponse : personne ne peut trouver.</p>`]);
-    apres.push(['Quand c\'est trouvé', qBon(X)]);   // V42
-    apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X) + qMsg(X, 'faux')]);
+    apres.push(['Quand c\'est trouvé', qBon(X), 'msg:bon']);   // V42
+    apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X), 'msg:faux']);
   }
   else if(b.id === 'indices'){ h += `<div class="champ"><span class="lib">Les indices, un à la fois</span>${qListe(X.indices, 'indices', 'indice', true)}<button type="button" class="petit" data-a="indice+">＋ Un indice</button></div>`;
     apres.push(['La touche', qChamp('Son texte', 'indiceBouton', X.indiceBouton), 'touche']); }   // V40 : dans l'ordre de la page : les indices, puis la touche
-  if(!eb) return h + apres.map(([t, x]) => qTitre(t) + x).join('');
+  const partieT = ([t, x, part]) => part && part.indexOf('msg:') === 0 ? qMsgPart(X, part.slice(4), t, x, eb)   // V62 : un message
+    : !part || !ZC || ZC.seuls.has(part) ? qTitre(t) + x : ztTitre(t, 'p|' + eb.id + '|' + part, qPartie(eb, part, 'q')) + x;   // une partie (les chiffres, les touches…) : ses outils au bout de son titre
+  if(!eb) return h + apres.map(partieT).join('');
   const m = mise(p, format, eb.id);
-  if(!b.cache) h += qAllure(eb, m, 'q');   // V40 (Luc, 07/12 : « la question […] il faudrait la police tout de suite ») : chaque partie : son contenu, puis tout de suite son allure
-  apres.forEach(([t, x, part]) => { h += qTitre(t) + x + (part && !b.cache ? qPartie(eb, part, 'q') : ''); });
-  return h + qPour(b) + qPlace(eb, 'q', b.id, vu, b.cache);   // V46 : à plusieurs, puis le bloc
+  h += apres.map(partieT).join('');   // V40 : chaque partie : son contenu ; V62 : son allure au bout de sa case, ou de son titre
+  return h + qPour(b) + qPlace(eb, 'q', b.id, vu, b.cache, () => qAllure(eb, m, 'q'));   // V46 : à plusieurs, puis le bloc (V62 : l'allure de tout le bloc, au bout de « Le bloc »)
 }
 const qTitre = t => `<p class="q-partie-t">${esc(t)}</p>`;   // V40 : une partie du bloc (la question, les chiffres, la touche…)
 const qTitreOeil = (t, oeil, k) => `<p class="q-partie-t t-oeil"${k ? ` data-tp="${k}"` : ''}><span>${esc(t)}</span>${oeil}</p>`;   // V58 : le titre, puis son œil (sans « Sur la page », « Sur la carte »)
 /* V54 (Luc : « Ça n'a pas de sens de marquer 2 fois le même mot ») : partout, sous le titre d'une partie, l'étiquette qui redit ce titre est retirée */
 const motsDe = t => String(t || '').toLowerCase().replace(/[^a-z0-9àâäçéèêëîïôöùûüÿœæ]+/gi, ' ').trim();
 function epurer(){
-  document.querySelectorAll('.q-partie-t').forEach(t => { const n = t.nextElementSibling; if(!n) return;
+  document.querySelectorAll('.q-partie-t').forEach(t => { let n = t.nextElementSibling; while(n && n.classList.contains('zt-o')) n = n.nextElementSibling; if(!n) return;   // V62 : sans ses outils
     const l = n.matches('.champ') ? n.querySelector(':scope > .lib') : n.matches('.oui-non') ? n.querySelector(':scope > span') : null;
     if(!l || l.classList.contains('lib-double') || motsDe(l.textContent) !== motsDe(t.textContent)) return;
     l.classList.add('lib-double'); const c = n.querySelector('input,textarea'); if(c && !c.getAttribute('aria-label')) c.setAttribute('aria-label', t.textContent.trim()); });
@@ -2515,7 +2597,7 @@ if(window.MutationObserver) new MutationObserver(() => { cancelAnimationFrame(tE
    (au toucher sur le téléphone) */
 function titreAide(a){
   let p = a.previousElementSibling;
-  while(p && (p.classList.contains('a-rangee') || p.matches('.lib-double'))) p = p.previousElementSibling;
+  while(p && (p.classList.contains('a-rangee') || p.matches('.lib-double, .zt-o'))) p = p.previousElementSibling;   // V62 : les outils (cachés) d'un titre
   if(p){
     if(p.matches('.q-partie-t, .lib, .lib-to, .cph-sbt')) return p;
     if(p.matches('.champ, .oui-non, .ligne-coul, .ligne-voix')) return p.querySelector(':scope > .lib:not(.lib-double), :scope > span:not(.lib-double)');
@@ -2565,10 +2647,11 @@ const AIDE_FAUX = 'Ce qui s’affiche quand le joueur se trompe. Les autres vers
 const PLACES_MSG = [['haut', 'En haut'], ['milieu', 'Au milieu'], ['bas', 'En bas']];
 const SONS_MSG = [['aucun', 'Aucun'], ['petit', 'Un petit son'], ['voix', 'Une voix qui le lit']];
 const qBon = X => `<p class="q-aide">${esc(AIDE_BON)}</p>` + qChamp('Le titre', 'reponse.gagneTitre', X.reponse.gagneTitre) + qChamp('L\'explication', 'reponse.gagneTexte', X.reponse.gagneTexte, true)
-  + qChamp('Sa touche', 'reponse.continuer', X.reponse.continuer) + qMsg(X, 'bon');
+  + qChamp('Sa touche', 'reponse.continuer', X.reponse.continuer);   // V62 : son allure au bout de son titre (qMsgPart)
 const qAutres = X => `<div class="champ q-autres"><span class="lib">D’autres versions</span>`
-  + X.reponse.fauxAutres.map((v, i) => `<div class="q-version"><div class="q-item"><input type="text" data-k="reponse.fauxAutres.${i}.texte" autocomplete="off" aria-label="Version ${i + 2}" value="${esc(v.texte)}"><button type="button" data-a="fv-:${i}" aria-label="Retirer">×</button></div>`
-    + ddCoul('Son fond', c => 'fvfond:' + i + ':' + c, v.fond, FONDS_CADRE, 'fond') + '</div>').join('')   // V56 : son fond, dans sa liste, au bout de sa ligne
+  + X.reponse.fauxAutres.map((v, i) => { const z = ztCase('reponse.fauxAutres.' + i + '.texte', `<input type="text" data-k="reponse.fauxAutres.${i}.texte" autocomplete="off" aria-label="Version ${i + 2}" value="${esc(v.texte)}">`, 'Version ' + (i + 2));   // V62 : son stylo
+      return `<div class="q-version"><div class="q-item">${z.l}<button type="button" data-a="fv-:${i}" aria-label="Retirer">×</button></div>`
+    + ddCoul('Son fond', c => 'fvfond:' + i + ':' + c, v.fond, FONDS_CADRE, 'fond') + '</div>' + z.o; }).join('')   // V56 : son fond, dans sa liste, au bout de sa ligne
   + '<button type="button" class="petit" data-a="fv+">＋ Une autre version</button></div>';
 function qMsg(X, k){   // V42 : l'allure d'un message : k = 'bon' (quand c'est trouvé) ou 'faux' (une mauvaise réponse) ; V56 : une ligne d'outils, des listes
   const M = X.messages[k], a = v => 'msg:' + k + '|' + v, gras = M.gras === null ? k === 'bon' : M.gras;
@@ -2585,7 +2668,8 @@ function qMsg(X, k){   // V42 : l'allure d'un message : k = 'bon' (quand c'est t
     + `<div class="oui-non"><span>Le téléphone vibre</span><div class="seg">${qPuce(a('vibrer|1'), M.vibrer, 'Oui')}${qPuce(a('vibrer|0'), !M.vibrer, 'Non')}</div></div>`
     + `<div class="rangee"><button type="button" class="petit" data-a="msgvoir:${k}">▶ Voir ce message</button></div></div>`;
 }
-const voirMsg = (k, i) => setTimeout(() => { const m = M(); if(m && m.message) m.message(k, i || 0); }, 280);   // V42 : dans l'aperçu
+const voirMsg = (k, i) => setTimeout(() => { const m = M(); if(m && m.message){ msgVu = k + '|' + (i || 0); m.message(k, i || 0); } }, 280);   // V42 : dans l'aperçu
+const qMsgPart = (X, k, t, x, eb) => `<div class="q-msgpart" data-msg="${k}">` + ztTitre(t, 'm|' + (eb ? eb.id : 'q') + '|' + k, qMsg(X, k)) + x + '</div>';   // V62 : un message : son allure au bout de son titre ; l'aperçu le montre
 const qCouleurs = (lib, a, v, L, forme) => `<div class="ligne-coul"><span class="lib">${lib}</span>${ddCoul(lib, c => a + c, v, L, forme || 'fond')}</div>`;   // V56 : une couleur : sa liste
 const PARTIES = {chiffres: {taille: 34}, touche: {taille: 16}, nom: {taille: 22}};   // V41 : le nom d'un personnage   // V40 : les parties d'un bloc qui ont leur allure à elles (la taille d'origine de leurs lettres)
 const TAILLE_TOUCHE = {petite: 13, moyenne: 16, grande: 19};   // V40 : la taille des lettres d'une petite, moyenne, grande touche
@@ -2612,8 +2696,10 @@ function qPartie(eb, cle, pre, traits){   // V40 (Luc : « la touche valider, et
     tailles: touche ? {A: k => a('forme|' + k), v: f0, L: [['petite', 'Petite'], ['moyenne', 'Moyenne'], ['grande', 'Grande']], titre: 'La taille de la touche'} : null,
     surl: touche ? undefined : o.surligne || '', encre: o.couleur || '', encres: ENCRES, fond: touche ? o.fond || '' : undefined, fonds: touche ? COULEURS_TOUCHE : null, fondTitre: 'Le fond de la touche'}) + '</div>';
 }
-function qPlace(eb, pre, b, vu, cache){   // V40 : « Le bloc », à la fin : montré ou caché, son cadre (sans, plein, flou ; son fond, son bord), sa largeur, sa hauteur
-  let h = vu ? qTitreOeil('Le bloc', vu) : qTitre('Le bloc');   // V58 : l'œil juste après « Le bloc »
+function qPlace(eb, pre, b, vu, cache, allure, nom){   // V40 : « Le bloc », à la fin : montré ou caché, son cadre (sans, plein, flou ; son fond, son bord), sa largeur, sa hauteur
+  // V62 : allure (l'allure de tout le bloc) : au bout de son titre ; nom : « La carte » (la fiche type)
+  const t = nom || 'Le bloc', tp = nom ? 'carte' : '';
+  let h = allure && !cache ? ztTitre(t, 'b|' + eb.id, allure(), {oeil: vu, tp, quoi: nom ? 'toute la carte' : 'tout le bloc'}) : vu ? qTitreOeil(t, vu, tp) : tp ? qTitreP(t, tp) : qTitre(t);   // V58 : l'œil juste après « Le bloc »
   if(cache) return h;
   if(avecCadre(b)){
     const c = eb.carte || {}, f = ['sans', 'plein', 'flou'].includes(c.forme) ? c.forme : QE().cadre0 ? QE().cadre0(b) : ((QE().CADRE0 || {})[b] || 'plein');
@@ -2642,6 +2728,12 @@ function presenter(p, eb, act, x){   // V37-V38 : la présentation d'un bloc (é
   if(act === 'carte'){ const [k, v] = String(x).split('|'), c = eb.carte = eb.carte || {};   // V40 : le cadre du bloc
     if(k === 'forme') c.forme = v; else if(v) c[k] = v; else delete c[k];
     changer(true); return true; }
+  if(act === 'zone'){ const [k, pr, v] = String(x).split('|'), Z = eb.zones = eb.zones || {}, o = Z[k] = Z[k] || {};   // V62 : la mise en page d'une écriture
+    if(pr === 'gras' || pr === 'italique'){ const c = zCalc(eb, k) || {}; o[pr] = !(typeof o[pr] === 'boolean' ? o[pr] : !!(pr === 'gras' ? c.gras : c.ital)); }
+    else if(pr === 'barre'){ if(o.barre) delete o.barre; else o.barre = true; }
+    else if(['souligne', 'souligneCouleur', 'surligne', 'police', 'couleur', 'fond', 'align'].includes(pr)){ if(v) o[pr] = v; else delete o[pr]; }
+    if(!Object.keys(o).length) delete Z[k]; if(!Object.keys(Z).length) delete eb.zones;
+    changer(true); return true; }
   if(act === 'pol'){ if(x) eb.police = x; else delete eb.police; changer(true); return true; }
   if(act === 'encre'){ if(x) eb.couleur = x; else delete eb.couleur; changer(true); return true; }
   if(act === 'deco'){ const [k, v] = String(x).split('|');   // V56 : souligné (sa forme, la couleur du trait), barré, surligné
@@ -2657,6 +2749,8 @@ function brancherPres(p, eb, pre, suite){   // la taille, la largeur, la hauteur
   if($(pre + 'Taille')) pas($(pre + 'Taille'), () => +m.taille || 16, v => { m.taille = v; fin(); }, {mini: 6, maxi: 60, saut: 1, unite: '', fleches: true});
   if($(pre + 'L')) pas($(pre + 'L'), () => +m.l, v => { m.l = v; fin(); }, {mini: 5, maxi: 100, saut: 2, unite: ' %', fleches: true});
   if($(pre + 'H')) pas($(pre + 'H'), () => +m.h, v => { m.h = v; fin(); }, {mini: 3, maxi: 400, saut: 1, unite: ' %', fleches: true});
+  document.querySelectorAll('#panneau .zt-taille[data-ztk]').forEach(z => { const k = z.dataset.ztk;   // V62 : la taille des lettres d'une écriture
+    pas(z, () => +((eb.zones || {})[k] || {}).taille || (zCalc(eb, k) || {}).taille || 16, v => { const Z = eb.zones = eb.zones || {}; (Z[k] = Z[k] || {}).taille = v; fin(); }, {mini: 6, maxi: 120, saut: 1, unite: '', fleches: true}); });
   Object.keys(PARTIES).forEach(c => { const z = $(pre + 'T-' + c); if(z) pas(z, () => +((eb.parties || {})[c] || {}).taille || taille0(eb, c),   // V40 : la taille des lettres d'une partie
     v => { const T = eb.parties = eb.parties || {}; (T[c] = T[c] || {}).taille = v; fin(); }, {mini: 8, maxi: 120, saut: 1, unite: '', fleches: true}); });
 }
@@ -2677,7 +2771,7 @@ function qPour(b){   // le dossier d'une partie : à qui elle va, à plusieurs
 }
 function rendreQ(p){
   const box = $('pgEnigme'), E = QE(); if(!box || !E) return;
-  if(qPage !== p.id){ qPage = p.id; qSol = false; qPhoto = ''; qOutil = ''; const e0 = elCourant(); qOuvert = e0 && e0.type === 'bloc' ? e0.bloc : ''; }   // V37 : un bloc choisi dans l'aperçu
+  if(qPage !== p.id){ qPage = p.id; qSol = false; qPhoto = ''; qOutil = ''; msgVu = ''; const e0 = elCourant(); qOuvert = e0 && e0.type === 'bloc' ? e0.bloc : ''; }   // V37 : un bloc choisi dans l'aperçu
   const X = p.enigme = E.normaliser(p.enigme), q = trouver(P.enigmes, X.source), num = q ? P.enigmes.indexOf(q) + 1 : 0;
   if(!X.blocs.some(b => b.id === qOuvert)) qOuvert = '';
   const haut = $('panneau').scrollTop;
@@ -2697,6 +2791,7 @@ function rendreQ(p){
     if(typeQ(z) !== p.enigme.modele){ finSolution(); const t = p.enigme.titre; p.enigme = modeleQ(z); p.enigme.titre = t;   // une autre sorte : la proposition du stock (le titre reste)
       if(p.enigme.plan && p.enigme.plan.fond !== 'dessin' && !trouver(P.images, p.enigme.plan.fond)) p.enigme.plan.fond = 'dessin'; assurerBlocs(p); changer(true); rendreQ(p); return; }
     p.enigme.source = z.id; changer(); rendreQ(p); });
+  ZC = null;   // V62
   if(qOutil === 'gpt') brancherGPT(p);   // V44
   const cq = $('qMeneurQR'); if(cq) try{ QR.dessiner(cq, lienMeneur(p), {px: 4}); }catch(e){ cq.hidden = true; }   // V52 : le QR code de l'écran du meneur
 }
@@ -2741,7 +2836,7 @@ function brancherQ(){
     if(act === 'gimg'){ const it = aFaireQ(X)[k]; if(it && it.idee) copier(demandeImage(X, it), 'La demande d’image est copiée : colle-la dans ChatGPT'); return; }
     if(act === 'gbloc'){ qOutil = ''; qOuvert = x; qPhoto = ''; const libre = blocsLibres(p), eb = libre ? elBloc(p, x) : null; if(libre) sel.el = eb ? eb.id : null; rendreQ(p);
       const m = M(); if(libre){ if(m && m.choisir) m.choisir(mode === 'modifier' ? sel.el : null); } else if(m && m.choisirBloc) m.choisirBloc(x); return; }
-    if(['pol', 'encre', 'forme', 'align', 'part', 'carte', 'deco'].includes(act)){ const eb = elBloc(p, qOuvert); if(eb && presenter(p, eb, act, x)) rendreQ(p); return; }   // V37-V38 : la présentation du bloc (son élément)
+    if(['pol', 'encre', 'forme', 'align', 'part', 'carte', 'deco', 'zone'].includes(act)){ const eb = elBloc(p, qOuvert); if(eb && presenter(p, eb, act, x)) rendreQ(p); return; }   // V62 : une écriture   // V37-V38 : la présentation du bloc (son élément)
     if(act === 'bac'){ const eb = elBloc(p, qOuvert); if(eb){ formerBac(p, eb, x === 'colonne'); changer(true); rendreQ(p); } return; }   // V39 : le bac des pions en ligne ou en colonne
     if(act === 'msg'){ const [mk, c, v] = String(x).split('|'), Mx = (X.messages || {})[mk]; if(!Mx) return;   // V42 : l'allure d'un message
       if(c === 'fond'){ Mx.fond = v || ''; Mx.image = ''; }   // V56 : choisie dans sa liste
@@ -2869,32 +2964,33 @@ const AIDE_VID_ENS = ['Avec « Non », chacun la regarde quand il veut, avec la 
 const AIDE_AGES = 'Dans les énigmes, chaque partie va à un joueur : la plus facile au plus jeune (moins de 10 ans), celle où il faut réfléchir au plus âgé, la plus amusante aux adolescents.';   // V46
 const AIDE_TELS = 'Avec « Oui », chacun dit sur quel téléphone il joue, puis un QR code arrive : les autres le flashent et arrivent dans le même jeu, leurs prénoms déjà écrits. Chaque téléphone ne montre que ses parties de l’énigme.';
 function dossierP(p, X, b){   // V40 (Luc, 07/12 : « la question combien de joueurs […] la police tout de suite, puis après au moins 1 au plus 6 […] et ensuite on passe à la touche valider ») : une partie après l'autre
-  const eb = elBloc(p, b), m = eb ? mise(p, format, eb.id) : null, champ = (lib, k, v, long) => long ? `<label class="champ"><span class="lib">${lib}</span><textarea data-pk="${k}">${esc(v)}</textarea></label>`
-    : `<label class="champ"><span class="lib">${lib}</span><input type="text" data-pk="${k}" autocomplete="off" value="${esc(v)}"></label>`;
-  const allure = () => eb ? qAllure(eb, m, 'p') : '', partie = c => eb ? qPartie(eb, c, 'p') : '';
+  const eb = elBloc(p, b), m = eb ? mise(p, format, eb.id) : null;
+  ZC = eb ? {eb, pre: 'p', seul: {valider: 'touche'}, seuls: new Set()} : null;   // V62 : chaque écriture, son stylo
+  const champ = (lib, k, v, long) => { const z = ztCase(k, long ? `<textarea data-pk="${k}">${esc(v)}</textarea>` : `<input type="text" data-pk="${k}" autocomplete="off" value="${esc(v)}">`, lib.replace(/<[^>]*>/g, ''));
+    return `<label class="champ"><span class="lib">${lib}</span>${z.l}</label>` + z.o; };
   const telOui = '<div class="oui-non"><span id="lpTel">Proposer de jouer chacun sur son téléphone</span><div class="seg" id="pTel" role="group" aria-labelledby="lpTel"></div></div>';   // V46 ; V58 : aussi dans la question et le QR code
   let h = AIDE_PARAM[b] ? `<p class="q-aide q-aide-bloc">${esc(AIDE_PARAM[b])}</p>` : '';
-  if(b === 'nombre') h += qTitre('La question') + qSeul('data-pk="question"', X.question, 'La question', 'Combien de joueurs ?') + allure()
-    + qTitre('Le nombre') + '<div class="oui-non"><span>Au moins</span><div id="pMini"></div></div><div class="oui-non"><span>Au plus</span><div id="pMaxi"></div></div>' + partie('chiffres')
-    + qTitre('La touche') + qSeul('data-pk="valider"', X.valider, 'Le texte de la touche', 'Valider') + partie('touche');
-  else if(b === 'joueurs') h += qTitre('Les prénoms') + champ('Le mot avant le numéro', 'joueur', X.joueur) + champ('En gris, là où il écrit', 'prenom', X.prenom) + allure()
+  if(b === 'nombre') h += qTitre('La question') + qSeul('data-pk="question"', X.question, 'La question', 'Combien de joueurs ?')
+    + ztPart('Le nombre', 'chiffres') + '<div class="oui-non"><span>Au moins</span><div id="pMini"></div></div><div class="oui-non"><span>Au plus</span><div id="pMaxi"></div></div>'
+    + qTitre('La touche') + qSeul('data-pk="valider"', X.valider, 'Le texte de la touche', 'Valider');
+  else if(b === 'joueurs') h += qTitre('Les prénoms') + champ('Le mot avant le numéro', 'joueur', X.joueur) + champ('En gris, là où il écrit', 'prenom', X.prenom)
     + qTitre('L’âge') + '<div class="oui-non"><span id="lpAge">Demander l’âge de chacun</span><div class="seg" id="pAge" role="group" aria-labelledby="lpAge"></div></div>'   // V46
-    + (X.ages ? `<p class="q-aide">${esc(AIDE_AGES)}</p>` + champ('En gris, là où il écrit', 'age', X.age) + champ('Le mot après le nombre', 'ans', X.ans) : '')
-    + qTitre('Le téléphone') + telOui
+    + (X.ages ? `<p class="q-aide">${esc(AIDE_AGES)}</p>` + champ('Devant l’âge', 'libAge', X.libAge) + champ('En gris, là où il écrit', 'age', X.age) + champ('Le mot après le nombre', 'ans', X.ans) : '')   // V62 : « Âge : »
+    + (X.telephones ? ztPart('Le téléphone', 'touche') : qTitre('Le téléphone')) + telOui
     + (X.telephones ? `<p class="q-aide">${esc(AIDE_TELS)}</p>`
-      + champ('Sous chaque prénom', 'quelTel', X.quelTel) + champ('Le mot sur les touches', 'telephone', X.telephone)   // V58 : la question et le QR code ont leur bloc
-      + champ('Sur les autres téléphones', 'quiEs', X.quiEs) + champ('Dans l’énigme, une partie qui est sur un autre téléphone', 'autre', X.autre) + champ('Sa touche pour passer à la suite', 'suite', X.suite) + partie('touche') : '');
+      + champ('Devant les téléphones', 'quelTel', X.quelTel) + champ('Le mot sur les touches', 'telephone', X.telephone)   // V58 : la question et le QR code ont leur bloc ; V62 : sur la même ligne
+      + champ('Sur les autres téléphones', 'quiEs', X.quiEs) + champ('Dans l’énigme, une partie qui est sur un autre téléphone', 'autre', X.autre) + champ('Sa touche pour passer à la suite', 'suite', X.suite) : '');
   else if(b === 'ensemble') h += telOui   // V58 (Luc : « là où il est marqué « Chacun joue sur son téléphone », j'ai du mal à lire […] mettre un fond uni derrière ») : son bloc, son cadre
-    + (X.telephones ? qTitre('La question') + qSeul('data-pk="plusieurs"', X.plusieurs, 'La question', 'Chacun joue sur son téléphone ?') + allure()
-      + qTitre('Les réponses') + champ('« Non »', 'unSeul', X.unSeul) + champ('« Oui »', 'chacun', X.chacun) + partie('touche')
+    + (X.telephones ? qTitre('La question') + qSeul('data-pk="plusieurs"', X.plusieurs, 'La question', 'Chacun joue sur son téléphone ?')
+      + ztPart('Les réponses', 'touche') + champ('« Non »', 'unSeul', X.unSeul) + champ('« Oui »', 'chacun', X.chacun)
       + qTitre('Les vidéos') + `<p class="q-aide">${esc(AIDE_VIDEOS)}</p>` + champ('La question', 'videos', X.videos)
       + '<div class="oui-non"><span id="lpVidEns">Tout le monde la regarde en même temps</span><div class="seg" id="pVidEns" role="group" aria-labelledby="lpVidEns"></div></div>'
       + `<p class="q-aide">${esc(AIDE_VID_ENS[X.videosEnsemble ? 1 : 0])}</p>`
       + (X.videosEnsemble ? champ('Sur les autres, pendant qu’elle passe (puis les prénoms)', 'videoAilleurs', X.videoAilleurs) : '') : '');   // V58
   else if(b === 'qr') h += telOui   // V58 (Luc : « le QR code, j'aurais voulu le déplacer un peu par rapport aux autres, aux 6 fiches ») : son bloc
-    + (X.telephones ? qTitre('Le texte') + `<div class="champ champ-seul"><textarea data-pk="qr" aria-label="Le texte à côté du QR code" placeholder="Les autres joueurs : flashez ce code…">${esc(X.qr)}</textarea></div>` + allure() : '');
-  else h += qTitre('La touche') + qSeul('data-pk="bouton"', X.bouton, 'Le texte de la touche', 'C’est parti') + allure();
-  return h + (eb ? qPlace(eb, 'p', b) : '');   // la place du bloc, à la fin
+    + (X.telephones ? qTitre('Le texte') + (z => `<div class="champ champ-seul">${z.l}</div>` + z.o)(ztCase('qr', `<textarea data-pk="qr" aria-label="Le texte à côté du QR code" placeholder="Les autres joueurs : flashez ce code…">${esc(X.qr)}</textarea>`, 'Le texte')) : '');
+  else h += qTitre('La touche') + qSeul('data-pk="bouton"', X.bouton, 'Le texte de la touche', 'C’est parti');
+  return h + (eb ? qPlace(eb, 'p', b, undefined, undefined, () => qAllure(eb, m, 'p')) : '');   // la place du bloc, à la fin ; V62 : l'allure de tout le bloc au bout de « Le bloc »
 }
 function rendreParam(p){
   const box = $('pgParam'), E = QE(); if(!box || !E) return;
@@ -2907,6 +3003,7 @@ function rendreParam(p){
       + `<button type="button" class="q-btn" aria-expanded="${b === pOuvert}"><span class="q-num">${k + 1}</span><span class="q-nom">${esc(E.PNOMS[b])}</span></button>`
       + (b === pOuvert ? `<div class="dossier q-dos">${dossierP(p, X, b)}</div>` : '') + '</div>').join('')}</div>`
     + '<div class="rangee"><button type="button" class="petit" id="pDispo">⤢ Remettre la disposition proposée</button></div>';
+  ZC = null;   // V62
   $('panneau').scrollTop = haut;
   confirmer($('pDispo'), () => { remettreDisposition(p); changer(true); rendreParam(p); });
   const eb = pOuvert ? elBloc(p, pOuvert) : null; if(eb) brancherPres(p, eb, 'p');   // (V40 : la taille des chiffres et des touches aussi)
@@ -3012,15 +3109,16 @@ function dossierFiche(f, photo, p, eb){   // la fiche d'un personnage (photo : l
   // les lettres, la couleur. Et là, tu mets un trait et tu mets la question qui il est en plus gros […] Ça n'a pas de sens de marquer 2 fois le même mot ») :
   // chaque partie sous son trait : son titre (la question), ce qu'on y met (plus petit), puis son allure ; plus de phrase d'introduction
   const E = QE(), m = eb ? mise(p, format, eb.id) : null;
-  const ch = (k, lib, long) => `<div class="champ">` + (long ? `<textarea data-fk="${k}" aria-label="${esc(lib)}" placeholder="${esc(AIDE_FICHE[k] || '')}">${esc(f[k] || '')}</textarea>`
-    : `<input type="text" data-fk="${k}" aria-label="${esc(lib)}" autocomplete="off" placeholder="${esc(AIDE_FICHE[k] || '')}" value="${esc(f[k] || '')}">`) + '</div>';
+  const ch = (k, lib, long) => { const z = ztCase(k, long ? `<textarea data-fk="${k}" aria-label="${esc(lib)}" placeholder="${esc(AIDE_FICHE[k] || '')}">${esc(f[k] || '')}</textarea>`
+    : `<input type="text" data-fk="${k}" aria-label="${esc(lib)}" autocomplete="off" placeholder="${esc(AIDE_FICHE[k] || '')}" value="${esc(f[k] || '')}">`, lib); return `<div class="champ">${z.l}</div>` + z.o; };   // V62 : son stylo
   const img = (k, titre, sorte, idee) => qTitre(titre) + casePh({act: 'fimg:' + k, im: f[k], sorte, ouvert: photo === k, aide: AIDE_IMG[k], sans: 'fsans:' + k,   // V56 : son carré
     idee: {attr: `data-fk="${idee}"`, v: f[idee], ph: AIDE_FICHE[idee]},
     galerie: photo === k ? `<div class="fonds-galerie q-galerie" data-pour="${k}">${grilleImages(k === 'video' ? 'video' : k === 'enreg' ? 'son' : 'fixe', f[k], false, jeuCourant(), k === 'pion' ? 'ch-figurines' : k === 'photo' ? 'ch-visages' : '')}</div>` : ''});
   const trait = {A: c => 'fcoul:' + c, v: f.couleur, L: E.COULEURS};   // la couleur du trait sous son nom : la sienne (dans S ▾)
-  let h = qTitre('Son nom') + ch('nom', 'Son nom') + (eb ? qPartie(eb, 'nom', 'g', trait)
+  ZC = eb ? {eb, pre: 'g', seul: {nom: 'nom'}, seuls: new Set(), traits: trait} : null;   // V62 : sur une page, chaque écriture de sa carte a son stylo (son nom : celui de tous les noms)
+  let h = qTitre('Son nom') + ch('nom', 'Son nom') + (eb ? ''
     : `<div class="ligne-coul"><span class="lib">Le trait sous son nom</span>${ddCoul('La couleur du trait sous son nom', trait.A, f.couleur, E.COULEURS, 'trait', true)}</div>`);
-  h += qTitre('Qui il est') + ch('role', 'Qui il est') + (eb ? qAllure(eb, m, 'g') : '');
+  h += qTitre('Qui il est') + ch('role', 'Qui il est');
   h += qTitre('En une phrase') + ch('resume', 'En une phrase', true);
   h += qTitre('Son histoire') + ch('histoire', 'Son histoire', true);
   h += qTitre('Son histoire enregistrée') + casePh({act: 'fimg:enreg', im: f.enreg, sorte: 'son', ouvert: photo === 'enreg', aide: 'Sa voix qui raconte son histoire (un son de la galerie) : « Écouter » la joue.', sans: 'fsans:enreg',   // V61
@@ -3043,15 +3141,16 @@ function cadrageQ(part, v){   // le visage dans son cadre : ◀ ▶ ▲ ▼, au 
 function dossierType(p, eb){
   const E = QE(), X = p.personnages, L = E.carteDe(X, format), m = mise(p, format, eb.id);
   const vu = k => oeilB(!L[k].cache, 'tvu:' + k + '|' + (L[k].cache ? '1' : '0'), 'sur la carte');   // V57 : l'œil ; V58 : juste après le titre
-  const chX = (lib, k) => `<div class="champ"><span class="lib">${lib}</span><input type="text" data-xk="${k}" autocomplete="off" value="${esc(X[k])}"></div>`;
+  ZC = {eb, pre: 't', seul: {}, seuls: new Set()};   // V62
+  const chX = (lib, k) => { const z = ztCase(k, `<input type="text" data-xk="${k}" autocomplete="off" value="${esc(X[k])}">`, lib); return `<div class="champ"><span class="lib">${lib}</span>${z.l}</div>` + z.o; };
   let h = `<p class="q-aide">Dans l’aperçu, touche une carte, puis ce qu’il y a dedans : tu le glisses, son rond blanc l’agrandit. Toutes les cartes suivent.</p>`;
   h += qTitreP('La photo', 'photo', vu('photo')) + (L.photo.cache ? '' : `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="tPL"></div><span class="lib-pas">Hauteur</span><div id="tPH"></div>`
     + `<button type="button" class="ot-b" data-a="tpcentre" aria-label="La photo au milieu de la carte" title="La photo au milieu de la carte">⊙</button></div>` + cadrageQ('photo', L.photo));   // V56 : la taille du cadre de la photo, dans la carte
-  h += qTitreP('Le nom', 'nom', vu('nom')) + qPartie(eb, 'nom', 't');
-  h += qTitreP('Qui il est', 'role', vu('role')) + qAllure(eb, m, 't');
-  h += qTitreP('En une phrase', 'resume', vu('resume'));
-  h += qTitreP('Les touches', 'touches', vu('touches')) + chX('Pour écouter son histoire', 'ecouter') + chX('Pour voir sa vidéo', 'voir') + qPartie(eb, 'touche', 't');
-  h += qPlace(eb, 't', eb.bloc).replace(qTitre('Le bloc'), qTitreP('La carte', 'carte'));
+  h += ztPart('Le nom', 'nom', {oeil: vu('nom'), tp: 'nom'});   // V62 : chaque écriture de la carte, son stylo au bout de son titre
+  h += ztZone('Qui il est', 'role', {oeil: vu('role'), tp: 'role'});
+  h += ztZone('En une phrase', 'resume', {oeil: vu('resume'), tp: 'resume'});
+  h += ztPart('Les touches', 'touche', {oeil: vu('touches'), tp: 'touches'}) + chX('Pour écouter son histoire', 'ecouter') + chX('Pour voir sa vidéo', 'voir');
+  h += qPlace(eb, 't', eb.bloc, undefined, undefined, () => qAllure(eb, m, 't'), 'La carte');   // V62 : l'allure de toute la carte, au bout de « La carte »
   return h + '<div class="rangee"><button type="button" class="petit" id="tRemet">⤢ Remettre la fiche proposée</button></div>';
 }
 function synchroType(p){   // la même fiche type sur toutes les pages de personnages du jeu
@@ -3064,7 +3163,7 @@ function typeChange(p, faire){   // changer la fiche type (faire(c, L, f) sur ch
   const n = E.normCarte(C); if(n) X.carte = n; else delete X.carte;
   synchroType(p);
 }
-const STYLE_CARTE = ['police', 'couleur', 'gras', 'italique', 'souligne', 'souligneCouleur', 'barre', 'surligne', 'parties', 'carte'];   // V56 : souligné, barré, surligné
+const STYLE_CARTE = ['police', 'couleur', 'gras', 'italique', 'souligne', 'souligneCouleur', 'barre', 'surligne', 'parties', 'carte', 'zones'];   // V62 : chaque écriture   // V56 : souligné, barré, surligné
 function synchroFiches(p, eb){   // V54 : toutes les cartes des personnages du jeu prennent l'allure et la taille de celle-ci (la fiche type)
   const j = jeuCourant(); if(!j || !eb || !/^f-/.test(eb.bloc || '')) return;
   toutes(j).forEach(q => { if(q.type !== 'personnages') return; (q.elements || []).forEach(z => { if(z === eb || z.type !== 'bloc' || !/^f-/.test(z.bloc)) return;
@@ -3073,14 +3172,15 @@ function synchroFiches(p, eb){   // V54 : toutes les cartes des personnages du j
 }
 function dossierPartie(p, X, b){   // un à un : une partie de la fiche (sa place, son allure)
   const eb = elBloc(p, b); if(!eb) return '';
-  const m = mise(p, format, eb.id), chX = (lib, k) => `<label class="champ"><span class="lib">${lib}</span><input type="text" data-xk="${k}" autocomplete="off" value="${esc(X[k])}"></label>`;
+  ZC = {eb, pre: 'g', seul: {ecouter: 'touche'}, seuls: new Set()};   // V62 : chaque écriture, son stylo
+  const m = mise(p, format, eb.id), chX = (lib, k) => { const z = ztCase(k, `<input type="text" data-xk="${k}" autocomplete="off" value="${esc(X[k])}">`, lib); return `<label class="champ"><span class="lib">${lib}</span>${z.l}</label>` + z.o; };
   let h = `<p class="q-aide q-aide-bloc">${esc(AIDE_PARTIE[b] || '')}</p>`;
   if(b === 'u-photo') h += qTitre('Le cadrage') + cadrageQ('uphoto', QE().carteDe(X, format).uphoto);   // V54
-  else if(b === 'u-nom') h += qTitre('Son nom') + qPartie(eb, 'nom', 'g') + qTitre('Qui il est') + qAllure(eb, m, 'g');
-  else if(b === 'u-resume') h += qTitre('Le texte') + qAllure(eb, m, 'g');
-  else if(b === 'u-histoire') h += qTitre('Le texte') + qAllure(eb, m, 'g') + qTitre('La touche') + qSeul('data-xk="ecouter"', X.ecouter, 'Le texte de la touche') + qPartie(eb, 'touche', 'g');
-  else if(b === 'u-nav') h += qTitre('Les touches') + chX('Pour revenir', 'precedent') + chX('Pour avancer', 'suivant') + qPartie(eb, 'touche', 'g') + qTitre('Le numéro (1 / 4)') + qAllure(eb, m, 'g');
-  return h + qPlace(eb, 'g', b);
+  else if(b === 'u-nom') h += ztPart('Son nom', 'nom') + ztZone('Qui il est', 'role');
+  else if(b === 'u-resume') h += ztZone('Le texte', 'resume');
+  else if(b === 'u-histoire') h += ztZone('Le texte', 'histoire') + qTitre('La touche') + qSeul('data-xk="ecouter"', X.ecouter, 'Le texte de la touche');
+  else if(b === 'u-nav') h += ztPart('Les touches', 'touche') + chX('Pour revenir', 'precedent') + chX('Pour avancer', 'suivant') + ztZone('Le numéro (1 / 4)', 'num');
+  return h + qPlace(eb, 'g', b, undefined, undefined, ['u-nom', 'u-resume', 'u-histoire', 'u-nav'].includes(b) ? () => qAllure(eb, m, 'g') : null);
 }
 function rendrePersosPage(p){
   const box = $('pgPersos'), E = QE(), j = jeuCourant(); if(!box || !E || !E.normPersos || !j) return;
@@ -3106,6 +3206,7 @@ function rendrePersosPage(p){
     return `<div class="q-ligne${o ? ' ouvert' : ''}" data-f="${esc(cle)}"><button type="button" class="q-btn" aria-expanded="${o}"><span class="q-num">${String.fromCharCode(97 + k)}</span><span class="q-nom">${esc(E.FNOMS[b])}</span></button>`
       + (o ? `<div class="dossier q-dos">${dossierPartie(p, X, b)}</div>` : '') + '</div>'; }).join('')}</div>`;
   h += '<div class="rangee"><button type="button" class="petit" id="fDispo">⤢ Remettre la disposition proposée</button></div>';
+  ZC = null;   // V62
   box.innerHTML = h;
   $('panneau').scrollTop = haut;
   confirmer($('fDispo'), () => { remettreDisposition(p); changer(true); rendrePersosPage(p); });
@@ -3151,7 +3252,7 @@ function brancherF(){
     if(g){ const f = fiche(); if(f) f[g.dataset.pour] = t.dataset.fim; fPhoto = ''; changer(true); rendrePersosPage(p); return; }
     const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
     const i = b.dataset.a.indexOf(':'), act = i < 0 ? b.dataset.a : b.dataset.a.slice(0, i), x = i < 0 ? '' : b.dataset.a.slice(i + 1), f = fiche(), eb = blocDeCle(p, fOuvert);
-    if(['pol', 'encre', 'forme', 'align', 'part', 'carte', 'deco'].includes(act)){ if(eb && presenter(p, eb, act, x)){ if(/^f-/.test(eb.bloc || '')){ synchroFiches(p, eb); changer(true); } rendrePersosPage(p); } return; }   // V54 : toutes les cartes
+    if(['pol', 'encre', 'forme', 'align', 'part', 'carte', 'deco', 'zone'].includes(act)){ if(eb && presenter(p, eb, act, x)){ if(/^f-/.test(eb.bloc || '')){ synchroFiches(p, eb); changer(true); } rendrePersosPage(p); } return; }   // V62 : une écriture   // V54 : toutes les cartes
     if(act === 'tpcentre'){ typeChange(p, (c, L, f) => { if(f === format) c.photo = Object.assign({}, L.photo, {x: +((100 - L.photo.l)/2).toFixed(1)}); }); changer(true); rendrePersosPage(p); return; }   // V56
     if(act === 'tvu'){ const [k, v] = x.split('|'); typeChange(p, c => { c[k] = c[k] || {}; if(v === '0') c[k].cache = true; else delete c[k].cache; }); changer(true); rendrePersosPage(p); return; }
     if(act === 'tpan' || act === 'tzoom' || act === 'tcentre'){ const [k, d] = x.split('|');   // V54 : le visage dans son cadre (sur le téléphone et l'ordinateur)
@@ -4548,6 +4649,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['.dos[data-el]', 'Un dossier', n => { const p = pageCourante(), e = p && trouver(p.elements, n.dataset.el); return '« ' + (e ? nomDe(e) : '') + ' ». Touche l\'onglet : son dossier s\'ouvre dessous, avec ses réglages ; touche-le encore pour le refermer. Clic droit (appui long sur le téléphone) : renommer, mettre de côté, supprimer…'; }],
   ['.dossier [data-remettre]', 'Remettre', 'Le remet sur la page : il revient dans l\'aperçu.'],
   ['.dossier [data-oeil]', 'Montré ou caché', 'Montre ou cache cet élément sur la version que tu regardes (téléphone ou ordinateur). L\'autre version ne change pas.'],
+  ['.zt-b', 'La mise en page', 'Le stylo : il ouvre les outils de ce qui s’écrit là (gras, italique, souligné, la police, la taille, la couleur, la position). Ils restent tant que tu es dans la case.'],
   ['.dos-tete .renommer', 'Renommer', 'Écris le nouveau nom, puis Entrée. Échap : on garde l\'ancien.'],
   ['.dos-tete', 'Le dossier ouvert', 'Son nom. Clic droit (appui long sur le téléphone) : renommer, mettre de côté, supprimer…'],
   ['#imChoisir', 'Choisir l\'image', 'Touche le carré : la galerie s\'ouvre juste dessous (toutes les images, les animées ou les fixes). Touche celle que tu veux : elle prend sa place dans le carré.'],

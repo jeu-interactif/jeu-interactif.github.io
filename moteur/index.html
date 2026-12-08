@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V61). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V62). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -106,14 +106,15 @@ body.edition .el.ecrit{cursor:text}
 body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text;-webkit-user-select:text;outline:none;caret-color:#fff}
 .el.touche.ecrit .contenu{display:inline-block;min-width:1ch}
 .poignee{position:absolute;right:calc(-13px/var(--e));bottom:calc(-13px/var(--e));width:calc(26px/var(--e));height:calc(26px/var(--e));border-radius:50%;background:#fff;border:calc(4px/var(--e)) solid var(--acc);cursor:nwse-resize;touch-action:none;pointer-events:auto!important;z-index:2}
+body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/var(--e,1));width:1px;height:1px;visibility:hidden;pointer-events:none}   /* V62 : la place du rond blanc sous chaque élément : choisir un autre élément tout en bas ne fait plus remonter l'aperçu */
 </style>
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V61</p>
-<script src="/decors/manoir.js?v=61"></script>
-<script src="/atelier/qr.js?v=61"></script>
-<script src="/moteur/enigmes.js?v=61"></script>
+<p class="ver" id="ver">V62</p>
+<script src="/decors/manoir.js?v=62"></script>
+<script src="/atelier/qr.js?v=62"></script>
+<script src="/moteur/enigmes.js?v=62"></script>
 <script>
 (function(){
 'use strict';
@@ -250,7 +251,7 @@ function parler(o, v, el, auto){   // V35 (Luc, 06/12 : « mettre la séquence v
   const pid = (pageCourante() || {}).id || '';
   if(auto === false){   // V58 : sur un autre téléphone que celui des vidéos
     if(!enDirect() || !ensembleVid()){ montrerB('▶', 'Regarder la vidéo'); return; }   // sans le serveur, ou si le jeu ne veut pas qu'on la regarde ensemble : à la demande
-    const mot = document.createElement('p'); mot.className = 'vid-ailleurs'; mot.setAttribute('role', 'status'); mot.hidden = true; o.n.appendChild(mot);
+    const mot = document.createElement('p'); mot.className = 'vid-ailleurs'; mot.dataset.zk = 'videoAilleurs'; mot.setAttribute('role', 'status'); mot.hidden = true; o.n.appendChild(mot);
     const x = {v, t: 0,
       ailleurs: duree => { clearTimeout(x.t); if(!v.paused) v.pause(); b.hidden = true; mot.textContent = motVideos(); mot.hidden = false; x.t = setTimeout(x.libre, duree); },   // elle passe là-bas : on la regarde ensemble
       libre: () => { clearTimeout(x.t); mot.hidden = true; if(v.isConnected && v.paused) montrerB('▶', 'Revoir la vidéo'); }};   // finie là-bas : à la demande
@@ -274,6 +275,46 @@ function partie(n, s, k, o){   // V40 (Luc : « je ne peux pas changer le style 
   v('deco', dl); v('dstyle', st || ''); v('dcoul', st ? HEX6(o.souligneCouleur) : ''); v('barre', o.barre ? 'line-through' : ''); v('surl', hl); v('trait', st ? (st === 'wavy' ? 'solid' : st) : '');
   n.classList.toggle(k + '-deco', !!dl); n.classList.toggle(k + '-barre', !!o.barre); n.classList.toggle(k + '-surl', !!hl);
   n.classList.toggle(k + '-trait', !!st); n.classList.toggle(k + '-sans-trait', o.souligne === 'aucun');
+}
+/* V62 (Luc, 08/12 : « le titre et ce qu'il y a sous le titre […] il aurait fallu faire pour le titre un élément […] et pour ce qui est sous le titre, aussi un autre » ;
+   « Je veux une présentation où il y a une touche discrète qui me permet à chaque fois de changer la mise en page ») : chaque écriture d'un bloc (data-zk : sa clé) a
+   sa mise en page à elle (el.zones) : elle passe devant celle du bloc. Sur la page des personnages, chaque carte a les siennes ; ailleurs, la clé suffit (les messages
+   de l'énigme sont hors des blocs). Les mots de la page des joueurs qui servent ailleurs (« Cette partie est chez », la vidéo qui passe ailleurs) les gardent partout. */
+const ZSTYLE = document.createElement('style'); ZSTYLE.id = 'zStyles'; document.head.appendChild(ZSTYLE);
+const ZPARTOUT = ['autre', 'suite', 'videoAilleurs'];
+const cssCle = k => String(k).replace(/["\\\n]/g, '');
+function zDecl(o){
+  if(!o || typeof o !== 'object') return '';
+  const d = [], I = '!important', c = HEX6(o.couleur), f = HEX6(o.fond), hl = HEX6(o.surligne), t = Math.max(0, Math.min(200, +o.taille || 0));
+  if(o.gras === true) d.push('font-weight:700' + I); else if(o.gras === false) d.push('font-weight:400' + I);
+  if(o.italique === true) d.push('font-style:italic' + I); else if(o.italique === false) d.push('font-style:normal' + I);
+  if(POLICES[o.police]) d.push('font-family:' + POLICES[o.police] + I);
+  if(t) d.push('font-size:calc(var(--k,1) * ' + t + 'px)' + I);
+  if(c) d.push('color:' + c + I, 'fill:' + c + I);
+  const st = SOUL[o.souligne] || '', dl = ((st ? 'underline' : '') + (o.barre ? ' line-through' : '')).trim();
+  if(dl) d.push('text-decoration-line:' + dl + I, 'text-decoration-style:' + (st || 'solid') + I, 'text-decoration-color:' + ((st && HEX6(o.souligneCouleur)) || 'currentColor') + I, 'text-underline-offset:.16em' + I);
+  if(f) d.push('background:' + f + I, 'border-color:' + f + I, c ? '' : 'color:' + (clair(f) ? '#10140f' : '#fbf7ef') + I);
+  else if(hl) d.push('background:' + hl + I, c ? '' : 'color:#10140f' + I, '-webkit-box-decoration-break:clone', 'box-decoration-break:clone', 'border-radius:.15em', 'padding-inline:.15em');
+  if(['left', 'center', 'right', 'justify'].includes(o.align)) d.push('text-align:' + o.align + I);
+  return d.filter(Boolean).join(';');
+}
+function zonesCSS(p){
+  let css = '';
+  const regle = (el, pre, k) => { const d = zDecl(el.zones[k]); if(d) css += pre + '[data-zk="' + cssCle(k) + '"]:is(#z-zone,*){' + d + '}\n'; };
+  const persos = p && p.type === 'personnages';
+  if(p) (p.elements || []).forEach(el => { if(el.type === 'bloc' && el.zones && typeof el.zones === 'object')
+    Object.keys(el.zones).forEach(k => regle(el, !persos ? '' : /^f-/.test(el.bloc || '') ? ':is(.el[data-id="' + cssCle(el.id) + '"],.g-fiche[data-pid="' + cssCle(el.bloc.slice(2)) + '"]) '   // une carte : aussi en grand
+      : '.el[data-id="' + cssCle(el.id) + '"] ', k)); });
+  if(!p || p.type !== 'parametrage') pages().forEach(q => { if(q.type === 'parametrage') (q.elements || []).forEach(el => { if(el.type === 'bloc' && el.zones && typeof el.zones === 'object')
+    Object.keys(el.zones).forEach(k => { if(ZPARTOUT.includes(k)) regle(el, '', k); }); }); });
+  if(ZSTYLE.textContent !== css) ZSTYLE.textContent = css;
+}
+function zoneCalc(id, k){   // V62 : ce que montre une écriture (pour l'atelier : gras ou non, sa taille, sa position)
+  const s = '[data-zk="' + cssCle(k) + '"]', o = id && noeuds.get(id);
+  const n = (o && o.n.querySelector(s)) || (enq && enq.n.querySelector(s)) || scene.querySelector(s); if(!n) return null;
+  const c = getComputedStyle(n), kk = parseFloat(scene.style.getPropertyValue('--k')) || 1, a = c.textAlign;
+  return {gras: (parseInt(c.fontWeight, 10) || 400) >= 600, ital: c.fontStyle === 'italic', taille: Math.round(parseFloat(c.fontSize)/kk) || 16,
+    align: a === 'center' ? 'center' : a === 'right' || a === 'end' ? 'right' : a === 'justify' ? 'justify' : 'left'};
 }
 function cadre(n, s, el){   // V40 (Luc : « un encadré d'une autre couleur […] le fond de ces encadrés […] qui puisse être flou ») : sans, plein ou flou ; son fond, son bord
   const c = el.carte && typeof el.carte === 'object' ? el.carte : {}, E = window.Enigmes || {}, forme = ['sans', 'plein', 'flou'].includes(c.forme) ? c.forme : E.cadre0 ? E.cadre0(el.bloc) : ((E.CADRE0 || {})[el.bloc] || 'plein');
@@ -321,7 +362,7 @@ const roEtendre = window.ResizeObserver ? new ResizeObserver(etendreBientot) : n
 if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', etendreBientot);
 function rendre(){
   const p = pageCourante();
-  if(!p){ vider(); return; }
+  if(!p){ vider(); zonesCSS(null); return; }
   if(scene.dataset.page !== p.id){ vider(); scene.dataset.page = p.id; scene.scrollTop = 0; }
   const garde = enq && enq.libre && enq.id === p.id ? enq.n.scrollTop : 0;   // V58 : la même page : le défilement reste où il est
   const L = fondsDe(p);
@@ -403,6 +444,7 @@ function rendre(){
     if(neuf && !edition) programmer(o, el);   // un joueur arrive sur la page : chaque élément arrive à sa façon, à son heure (V21 : la Chronologie)
   });
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
+  zonesCSS(p);   // V62
   if(enig) poserEnigme(p, libre);
   if(libre) etendre();
   if(garde && libre && enq && enq.n.scrollTop !== garde) enq.n.scrollTop = garde;
@@ -886,7 +928,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 61, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 62, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
@@ -896,7 +938,8 @@ window.Jeu = {
   choisir: id => choisir(id, false),
   choisirBloc(id){ if(enq) enq.inst.choisir(id); },   // V32 : l'atelier montre un bloc de l'énigme
   solution(on){ if(enq) enq.inst.solution(on); },   // V32 : placer la vraie position de chacun sur le plan
-  message(k, i){ if(enq && enq.inst && enq.inst.message) enq.inst.message(k, i); },
+  message(k, i, calme){ if(enq && enq.inst && enq.inst.message) enq.inst.message(k, i, calme); },   // V62 : calme, pendant qu'on l'écrit ; k vide : il s'en va
+  zoneCalc,   // V62
   partieCarte(k){ if(!enq) return; if(k) enq.n.dataset.fpart = k; else delete enq.n.dataset.fpart; },   // V54 : l'atelier montre une partie de la fiche type   // V42 : l'atelier montre un message de l'énigme (« ▶ Voir ce message »)
   rejouer(){ sansEnigme(); partieIci = null; couper(); rendre(); },   // V58 : la partie en direct s'arrête aussi
   ecrire, finirEcrire, ecrit: () => ecrit,
@@ -921,7 +964,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=61';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=62';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

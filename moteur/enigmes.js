@@ -8,6 +8,7 @@
 (function(){
 'use strict';
 const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const zk = k => ` data-zk="${esc(k)}"`;   // V62 (Luc : « Je veux une présentation où il y a une touche discrète qui me permet à chaque fois de changer la mise en page ») : chaque écriture porte sa clé ; le moteur lui donne sa mise en page à elle
 const clone = o => JSON.parse(JSON.stringify(o));
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
@@ -325,7 +326,7 @@ function images(x){   // les images de la galerie dont l'énigme a besoin (pour 
   return [...s];
 }
 const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.', question: 'Combien de joueurs ?', valider: 'Valider', avant: '', mini: 1, maxi: 6, telephones: true, bouton: "C'est parti",
-  joueur: 'Joueur', prenom: 'Son prénom', quelTel: 'Sur quel téléphone ?', telephone: 'Téléphone',   // V40 : tout mot visible s'écrit dans l'atelier
+  joueur: 'Joueur', prenom: 'Son prénom', quelTel: 'Sur quel téléphone :', telephone: 'Téléphone', libAge: 'Âge :',   // V62 : devant l'âge   // V40 : tout mot visible s'écrit dans l'atelier
   ages: true, age: 'Son âge', ans: 'ans', plusieurs: 'Chacun joue sur son téléphone ?', unSeul: 'Non, un seul pour tous', chacun: 'Oui, chacun le sien',   // V46 : à plusieurs
   videos: 'Les vidéos, sur quel téléphone ?', videosEnsemble: true, videoAilleurs: 'La vidéo passe sur le téléphone de',   // V58 : un seul téléphone lance tout seul les vidéos avec le son ; les autres la regardent avec lui
   qr: 'Les autres joueurs : flashez ce code avec votre téléphone.', quiEs: 'Qui es-tu ?', autre: 'Cette partie est chez', suite: 'C’est trouvé ? Continuer'};
@@ -335,8 +336,8 @@ function normParam(x0){
   o.mini = Math.max(1, Math.min(12, Math.round(+x.mini || PARAM0.mini))); o.maxi = Math.max(o.mini, Math.min(12, Math.round(+x.maxi || PARAM0.maxi)));
   o.telephones = x.telephones === undefined ? PARAM0.telephones : !!x.telephones;
   o.question = txt(x.question, PARAM0.question); o.valider = txt(x.valider, PARAM0.valider) || PARAM0.valider; o.avant = txt(x.avant, PARAM0.avant);   // V38
-  o.joueur = txt(x.joueur, PARAM0.joueur); o.prenom = txt(x.prenom, PARAM0.prenom); o.quelTel = txt(x.quelTel, PARAM0.quelTel); o.telephone = txt(x.telephone, PARAM0.telephone) || PARAM0.telephone;   // V40
-  o.ages = x.ages === undefined ? PARAM0.ages : !!x.ages; o.age = txt(x.age, PARAM0.age); o.ans = txt(x.ans, PARAM0.ans); o.plusieurs = txt(x.plusieurs, PARAM0.plusieurs);   // V46
+  o.joueur = txt(x.joueur, PARAM0.joueur); o.prenom = txt(x.prenom, PARAM0.prenom); o.quelTel = x.quelTel === 'Sur quel téléphone ?' ? PARAM0.quelTel : txt(x.quelTel, PARAM0.quelTel); o.telephone = txt(x.telephone, PARAM0.telephone) || PARAM0.telephone;   // V40   // V62 (Luc : « sur quel téléphone, 2 points. Et là, il y a la proposition des téléphones ») : l'ancien mot de départ suit
+  o.ages = x.ages === undefined ? PARAM0.ages : !!x.ages; o.age = txt(x.age, PARAM0.age); o.ans = txt(x.ans, PARAM0.ans); o.libAge = txt(x.libAge, PARAM0.libAge); o.plusieurs = txt(x.plusieurs, PARAM0.plusieurs);   // V46
   ['unSeul', 'chacun', 'quiEs', 'suite'].forEach(k => { o[k] = txt(x[k]).trim() ? x[k] : PARAM0[k]; }); o.qr = txt(x.qr, PARAM0.qr); o.autre = txt(x.autre, PARAM0.autre);
   o.videos = txt(x.videos, PARAM0.videos); o.videosEnsemble = x.videosEnsemble === undefined ? PARAM0.videosEnsemble : !!x.videosEnsemble; o.videoAilleurs = txt(x.videoAilleurs).trim() ? x.videoAilleurs : PARAM0.videoAilleurs;   // V58
   return o;
@@ -760,7 +761,9 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 /* V40 (Luc : « l'usage des carrés est très grossier […] joueur 1, deux points, à la ligne, son prénom […] On n'a pas besoin de créer une case ») */
 .enq .joueurs{gap:20px 28px}
 .enq .joueur{display:grid;gap:6px}
-.enq .j-nom{display:grid;gap:2px}
+.enq .j-nom{display:flex;align-items:baseline;gap:10px}   /* V62 : « Joueur 1 : » et son prénom sur la même ligne */
+.enq .j-nom .lib{flex:none}
+.enq .j-nom input.prenom{flex:1 1 auto;min-width:0;width:auto}
 .enq .joueur .lib{font-size:14px;color:var(--q-couleur,var(--e-soft))}
 .enq input.prenom{background:transparent;border:0;border-bottom:1.5px solid rgba(236,228,214,.3);border-radius:0;padding:6px 2px 7px;font-size:19px;color:var(--q-couleur,#ece4d6);font-family:var(--q-police,Inter,system-ui,sans-serif)}
 .enq input.prenom:focus,.enq input.prenom:focus-visible{outline:none;border-bottom:2px solid var(--e-acc);padding-bottom:6.5px}
@@ -938,22 +941,23 @@ function habiller(el, M, O, fond){   // V42 : l'allure d'un message (M : normMsg
   s.setProperty('--m-k', TAILLE_MSG[M.taille] || 1);
   L.add('p-' + M.place);
 }
-function toast(hote, t, faux, M, O, fond){   // V38 : en haut, au centre ; un peu plus long à lire si le message est long ; « faux » : une mauvaise réponse (liseré orangé) ; V42 : M, son allure
+function toast(hote, t, faux, M, O, fond, k, reste){   // V38 : en haut, au centre ; un peu plus long à lire si le message est long ; « faux » : une mauvaise réponse (liseré orangé) ; V42 : M, son allure ; V62 : k, la clé de son écriture ; reste : il ne s'en va pas
   let el = hote.querySelector('.enq-toast'); if(!el){ el = document.createElement('div'); el.className = 'enq-toast'; el.setAttribute('role', 'status'); hote.appendChild(el); }
-  const re = el.classList.contains('on'); el.classList.remove('on');
+  const re = el.classList.contains('on') && !reste; el.classList.remove('on');
   habiller(el, M, O, fond);
+  if(k) el.dataset.zk = k; else delete el.dataset.zk;
   el.textContent = t; el.classList.toggle('faux', !!faux); if(re) void el.offsetWidth; el.classList.add('on'); clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('on'), Math.min(6500, Math.max(3200, String(t || '').length * 60)));
+  if(!reste) el._t = setTimeout(() => el.classList.remove('on'), Math.min(6500, Math.max(3200, String(t || '').length * 60)));
 }
-function bravo(hote, titre, texte, bouton, quand, M, O){   // V42 : M : l'allure du message, son son, sa voix, sa vibration
-  if(!M || M.son === 'petit') son('ok'); else if(M.son === 'voix') dire([titre, texte].filter(Boolean).join('. '), M.timbre);
-  if(!M || M.vibrer) vib([80, 60, 160]);
+function bravo(hote, titre, texte, bouton, quand, M, O, calme){   // V42 : M : l'allure du message, son son, sa voix, sa vibration ; V62 : calme (l'atelier, pendant qu'on l'écrit) : sans son ni vibration, la touche ne prend pas la main
+  if(!calme){ if(!M || M.son === 'petit') son('ok'); else if(M.son === 'voix') dire([titre, texte].filter(Boolean).join('. '), M.timbre);
+    if(!M || M.vibrer) vib([80, 60, 160]); }
   hote.querySelectorAll('.enq-toast').forEach(x => x.classList.remove('on')); hote.querySelectorAll('.enq-gagne').forEach(x => x.remove());
   const ov = document.createElement('div'); ov.className = 'enq-gagne';
-  ov.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h2>${esc(titre)}</h2>${texte ? `<p>${esc(texte)}</p>` : ''}<button class="btn" type="button">${esc(bouton)}</button></div>`;
+  ov.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h2${zk('reponse.gagneTitre')}>${esc(titre)}</h2>${texte ? `<p${zk('reponse.gagneTexte')}>${esc(texte)}</p>` : ''}<button class="btn" type="button"${zk('reponse.continuer')}>${esc(bouton)}</button></div>`;
   habiller(ov, M, O);
   ov.querySelector('button').onclick = () => { if(M && M.son === 'voix') taire(); ov.remove(); quand(); };
-  hote.appendChild(ov); setTimeout(() => { const b = ov.querySelector('button'); if(b) b.focus({preventScroll: true}); }, 30);
+  hote.appendChild(ov); if(!calme) setTimeout(() => { const b = ov.querySelector('button'); if(b) b.focus({preventScroll: true}); }, 30);
 }
 const srcDe = (opts, id) => { const im = id && (opts.images || {})[id]; return im ? im : null; };
 const aFaire = t => `<div class="enq-place a-faire"><b>📷 La photo, à faire</b>${String(t || '').trim() ? `<span>${esc(t)}</span>` : '<span>Écris ce qu’elle doit montrer, dans son dossier.</span>'}</div>`;   // V43 : dans l'atelier, une photo pas encore faite
@@ -1005,10 +1009,10 @@ function rendre(hote, data0, opts0){
   const cssUrl = s => String(s).replace(/["'\\()\s]/g, c => '\\' + c);
   function hCartes(){
     const C = X.cartes;
-    return (C.titre.trim() ? `<h2>${esc(C.titre)}</h2>` : '') + (C.aide.trim() ? `<p class="note c-aide">${esc(C.aide)}</p>` : '') + `<div class="cartes-g">${C.liste.map(c => {
+    return (C.titre.trim() ? `<h2${zk('cartes.titre')}>${esc(C.titre)}</h2>` : '') + (C.aide.trim() ? `<p class="note c-aide"${zk('cartes.aide')}>${esc(C.aide)}</p>` : '') + `<div class="cartes-g">${C.liste.map((c, k) => {
       const im = image(c.photo), b = S.barrees.has(c.id);
       return `<button type="button" class="carte${b ? ' barree' : ''}" data-c="${esc(c.id)}" aria-pressed="${b}"><span class="c-img">${im ? media(im, 'c-photo') : O.edition && c.photoIdee.trim() ? '<span class="c-afaire" title="La photo, à faire">📷</span>' : `<span class="c-ini">${esc(initialeDe(c.nom))}</span>`}</span>`
-        + `<span class="c-nom">${esc(c.nom)}</span>${c.texte.trim() ? `<span class="c-txt">${esc(c.texte)}</span>` : ''}<span class="c-x" aria-hidden="true"></span></button>`; }).join('')}</div>`;
+        + `<span class="c-nom"${zk('cartes.liste.' + k + '.nom')}>${esc(c.nom)}</span>${c.texte.trim() ? `<span class="c-txt"${zk('cartes.liste.' + k + '.texte')}>${esc(c.texte)}</span>` : ''}<span class="c-x" aria-hidden="true"></span></button>`; }).join('')}</div>`;
   }
   const hChoixCartes = () => X.cartes.liste.map(c => `<button class="btn ghost t-bloc t-choix${S.carte === c.id ? ' on' : ''}${S.barrees.has(c.id) ? ' ecartee' : ''}" type="button" data-cq="${esc(c.id)}">${esc(c.nom)}</button>`).join('');
   function tuile(i, pos){
@@ -1021,7 +1025,7 @@ function rendre(hote, data0, opts0){
     const e = R.liste[i], ph = image(e.photo), num = `<span class="o-pos">${pos + 1}</span>`;
     if(R.sorte === 'textes' || R.sorte === 'videos'){   // V61 : un témoignage, écrit, enregistré (un son) ou filmé (une vidéo) ; ce qui est écrit peut être caché au joueur
       const en = image(e.enreg), vid = R.sorte === 'videos' && en && en.type === 'video', ecrit = e.texte.trim() && (!e.sansTexte || O.edition || !(vid || sonDe(en)));   // caché seulement s'il y a l'enregistrement
-      const corps = `<span class="o-corps">${e.qui.trim() ? `<b class="o-qui">${esc(e.qui)}</b>` : ''}${ecrit ? `<span class="o-txt${e.sansTexte && O.edition ? ' o-cache' : ''}">${esc(e.texte)}</span>` : e.qui.trim() ? '' : `<span class="o-txt o-sans" aria-hidden="true">${R.sorte === 'videos' ? '▶' : '🔊'}</span>`}</span>`;
+      const corps = `<span class="o-corps">${e.qui.trim() ? `<b class="o-qui"${zk('ordre.liste.' + i + '.qui')}>${esc(e.qui)}</b>` : ''}${ecrit ? `<span class="o-txt${e.sansTexte && O.edition ? ' o-cache' : ''}"${zk('ordre.liste.' + i + '.texte')}>${esc(e.texte)}</span>` : e.qui.trim() ? '' : `<span class="o-txt o-sans" aria-hidden="true">${R.sorte === 'videos' ? '▶' : '🔊'}</span>`}</span>`;
       if(R.sorte === 'videos'){
         const af = vid ? (en.affiche ? `<img class="o-photo" alt="" src="${esc(en.affiche)}" draggable="false">` : `<video class="o-photo" muted playsinline preload="metadata" src="${esc(en.src)}#t=0.5"></video>`)
           : O.edition && e.enregIdee.trim() ? '<span class="c-afaire" title="La vidéo, à faire">🎬</span>' : '';
@@ -1032,21 +1036,23 @@ function rendre(hote, data0, opts0){
       return `<div class="o-case"><button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}${corps}</button>`
         + (sonDe(en) || (peutParler && e.texte.trim()) ? `<button type="button" class="micro o-dire" data-dire="${i}" aria-label="Écouter${e.qui.trim() ? ' ' + esc(e.qui) : ''}" aria-pressed="false">${MICRO}</button>` : '') + '</div>';
     }
-    return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}<span class="o-img">${ph ? media(ph, 'o-photo') : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : ''}</span>${e.texte.trim() ? `<span class="o-txt">${esc(e.texte)}</span>` : ''}</button>`;
+    return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}<span class="o-img">${ph ? media(ph, 'o-photo') : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : ''}</span>${e.texte.trim() ? `<span class="o-txt"${zk('ordre.liste.' + i + '.texte')}>${esc(e.texte)}</span>` : ''}</button>`;
   }
   const ordreVu = () => O.edition ? Array.from({length: nbO()}, (v, i) => i) : S.ordre;   // dans l'atelier : le bon ordre
   function hOrdre(){
     const R = X.ordre, pz = R.sorte === 'puzzle';
-    return (R.titre.trim() ? `<h2>${esc(R.titre)}</h2>` : '') + (O.edition ? '<p class="note o-aide">Dans l’atelier : le bon ordre. Le joueur reçoit les cases mélangées.</p>' : R.aide.trim() ? `<p class="note o-aide">${esc(R.aide)}</p>` : '')
-      + `<div class="ordre-g o-${R.sorte}${O.edition ? ' fixe' : ''}"${pz ? ` style="--o-cols:${R.grille}"` : ''}>${ordreVu().map(tuile).join('')}</div>`
-      + (pz ? '' : `<div class="row"><button type="button" class="btn verifier-o t-bloc">${esc(R.verifier)}</button></div><p class="note o-etat" aria-live="polite"></p>`);
+    // V62 : dans l'atelier aussi, ce qui est écrit sous le titre (sa mise en page se voit) ; « le bon ordre » se dit au survol
+    return (R.titre.trim() ? `<h2${zk('ordre.titre')}>${esc(R.titre)}</h2>` : '') + (R.aide.trim() ? `<p class="note o-aide"${zk('ordre.aide')}>${esc(R.aide)}</p>` : '')
+      + `<div class="ordre-g o-${R.sorte}${O.edition ? ' fixe' : ''}"${pz ? ` style="--o-cols:${R.grille}"` : ''}${O.edition ? ' title="Dans l’atelier : le bon ordre. Le joueur reçoit les cases mélangées."' : ''}>${ordreVu().map(tuile).join('')}</div>`
+      + (pz ? '' : `<div class="row"><button type="button" class="btn verifier-o t-bloc"${zk('ordre.verifier')}>${esc(R.verifier)}</button></div><p class="note o-etat" aria-live="polite"${zk('ordre.bien')}></p>`);
   }
+  const indicesL = () => X.indices.map((t, k) => [t, k]).filter(([t]) => t.trim());   // V62 : [l'indice, son rang dans l'atelier]
   function majOrdre(){ const g = $r('.ordre-g'); if(g) g.innerHTML = ordreVu().map(tuile).join(''); const e = $r('.o-etat'); if(e) e.textContent = ''; }
   const longCode = () => { const a = X.reponse.acceptes.map(norm).find(Boolean) || ''; return Math.max(1, Math.min(8, a.length || 4)); };
   const hCases = () => Array.from({length: longCode()}, (v, k) => `<span class="${k === S.rep.length ? 'ici' : ''}">${esc(S.rep[k] || '')}</span>`).join('');
   const hPave = () => `<div class="code-cases" aria-live="polite">${hCases()}</div><div class="pave">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'vide'].map(k => k === 'vide' ? '<span></span>'
     : `<button type="button" class="p-touche" data-pk="${k}"${k === 'del' ? ' aria-label="Effacer"' : ''}>${k === 'del' ? '⌫' : k}</button>`).join('')}</div>`
-    + `<div class="row"><button class="btn full valider t-bloc" type="button">${esc(X.reponse.bouton)}</button></div>`;
+    + `<div class="row"><button class="btn full valider t-bloc" type="button"${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div>`;
   const motPendu = () => (X.reponse.acceptes.find(s => s.trim()) || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
   function svgPendu(err, n){
     const k = Math.min(10, Math.round(err*10/n)), T = ['<path d="M8 112H72"/>', '<path d="M24 112V8"/>', '<path d="M24 8H76"/>', '<path d="M24 30L46 8"/>', '<path d="M76 8V24"/>',
@@ -1056,8 +1062,8 @@ function rendre(hote, data0, opts0){
   function hPendu(){
     const mot = motPendu(), L = S.lettres, n = X.reponse.essais;
     const m = [...mot].map(ch => /[A-Z]/.test(ch) ? `<span class="m-l">${L.has(ch) ? ch : ''}</span>` : ch === ' ' ? '<span class="m-esp"></span>' : `<span class="m-sig">${esc(ch)}</span>`).join('');
-    return `<div class="card choix pendu" tabindex="-1"><h3>${esc(X.reponse.question)}</h3><div class="p-haut">${svgPendu(S.nErr, n)}<p class="mot" aria-live="polite">${m}</p></div>`
-      + `<p class="note reste">${esc(X.reponse.reste.replace('{n}', Math.max(0, n - S.nErr)))}</p>`
+    return `<div class="card choix pendu" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="p-haut">${svgPendu(S.nErr, n)}<p class="mot" aria-live="polite">${m}</p></div>`
+      + `<p class="note reste"${zk('reponse.reste')}>${esc(X.reponse.reste.replace('{n}', Math.max(0, n - S.nErr)))}</p>`
       + `<div class="lettres">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(ch => `<button type="button" class="${L.has(ch) ? (mot.includes(ch) ? 'bon' : 'rate') : ''}" data-l="${ch}"${L.has(ch) || S.fin ? ' disabled' : ''}>${ch}</button>`).join('')}</div></div>`;
   }
   function majPendu(){ const z = $r('.pendu'); if(!z) return; const f = z.contains(z.ownerDocument.activeElement); z.outerHTML = hPendu();
@@ -1084,16 +1090,16 @@ function rendre(hote, data0, opts0){
     for(let i = 0; i < n; i++){
       const cl = ['g-case', M.has(i) ? 'mur' : '', i === g.depart ? 'dep' : '', i === g.arrivee ? 'arr' : '', vue.has(i) ? 'vu' : '', peut.has(i) ? 'peut' : '',
         (ed || O.meneur) && !ronde && sur.has(i) ? 'sure' : '', S.casses.has(i) ? 'casse' : '', S.gvus.has(i) ? 'pas' : ''].filter(Boolean).join(' ');
-      h += `<div class="${cl}" data-g="${i}">${!ronde && g.signes[i] ? `<span class="g-signe">${esc(g.signes[i])}</span>` : ''}${num.has(i) ? `<span class="g-num">${num.get(i)}</span>` : ''}${i === g.arrivee ? '<span class="g-but" aria-hidden="true">★</span>' : ''}</div>`;
+      h += `<div class="${cl}" data-g="${i}">${!ronde && g.signes[i] ? `<span class="g-signe"${zk('grille.signes.' + i)}>${esc(g.signes[i])}</span>` : ''}${num.has(i) ? `<span class="g-num">${num.get(i)}</span>` : ''}${i === g.arrivee ? '<span class="g-but" aria-hidden="true">★</span>' : ''}</div>`;
     }
-    const pion = (f, cls, i, en) => { const [r, c] = rcG(g, i), im = image(f.photo);
-      return `<div class="g-pion ${cls}" style="--x:${c};--y:${r}" aria-hidden="true">${im ? media(im, 'g-fig') : `<span class="g-jeton">${esc(initialeDe(f.nom))}</span>`}${en || ''}</div>`; };
-    if(R.length){ const a = R[S.gk % R.length]; h += pion(g.gardien, 'g-garde', a, `<i class="g-dir" style="--a:${dirG(g, a, R[(S.gk + 1) % R.length])}deg"></i>`); }
-    h += pion(g.joueur, 'g-moi', S.gp);
-    return (g.titre.trim() ? `<h2>${esc(g.titre)}</h2>` : '')
-      + (O.meneur ? `<p class="note g-meneur">${esc(MENEUR_G[g.sorte])}</p>` : ed ? `<p class="note g-aide">${ronde ? 'Dans l’atelier : le chemin du gardien, pas à pas, et ce qu’il voit au départ (en jaune).' : 'Dans l’atelier : les dalles sûres, en vert. Le joueur ne les voit pas.'}</p>` : g.aide.trim() ? `<p class="note g-aide">${esc(g.aide)}</p>` : '')
-      + `<div class="g-plateau g-${g.sorte}${S.fin ? ' fini' : ''}" style="--g-cols:${g.cols};--g-rangs:${g.rangs}" tabindex="0" role="group" aria-label="${esc(NOMS.grille)}">${h}</div>`
-      + (ronde ? `<div class="row g-touches"><button type="button" class="btn ghost g-attendre t-bloc">${esc(g.attendre)}</button></div>` : '')
+    const pion = (f, cls, i, en, k) => { const [r, c] = rcG(g, i), im = image(f.photo);
+      return `<div class="g-pion ${cls}" style="--x:${c};--y:${r}" aria-hidden="true">${im ? media(im, 'g-fig') : `<span class="g-jeton"${zk('grille.' + k + '.nom')}>${esc(initialeDe(f.nom))}</span>`}${en || ''}</div>`; };
+    if(R.length){ const a = R[S.gk % R.length]; h += pion(g.gardien, 'g-garde', a, `<i class="g-dir" style="--a:${dirG(g, a, R[(S.gk + 1) % R.length])}deg"></i>`, 'gardien'); }
+    h += pion(g.joueur, 'g-moi', S.gp, '', 'joueur');
+    return (g.titre.trim() ? `<h2${zk('grille.titre')}>${esc(g.titre)}</h2>` : '')   // V62 : dans l'atelier aussi, ce qui est écrit sous le titre ; ce que montre l'atelier se dit au survol du plateau
+      + (O.meneur ? `<p class="note g-meneur">${esc(MENEUR_G[g.sorte])}</p>` : g.aide.trim() ? `<p class="note g-aide"${zk('grille.aide')}>${esc(g.aide)}</p>` : '')
+      + `<div class="g-plateau g-${g.sorte}${S.fin ? ' fini' : ''}" style="--g-cols:${g.cols};--g-rangs:${g.rangs}" tabindex="0" role="group" aria-label="${esc(NOMS.grille)}"${ed && !O.meneur ? ` title="${ronde ? 'Dans l’atelier : le chemin du gardien, pas à pas, et ce qu’il voit au départ (en jaune).' : 'Dans l’atelier : les dalles sûres, en vert. Le joueur ne les voit pas.'}"` : ''}>${h}</div>`
+      + (ronde ? `<div class="row g-touches"><button type="button" class="btn ghost g-attendre t-bloc"${zk('grille.attendre')}>${esc(g.attendre)}</button></div>` : '')
       + (O.meneur ? '<div class="row g-touches"><button type="button" class="btn ghost g-repart">↺ Tout recommencer</button></div>' : '');   // V52 : une autre partie, les dalles réparées
   }
   function majGrille(){   // après un pas : les pions glissent, le regard du gardien se déplace
@@ -1176,7 +1182,7 @@ function rendre(hote, data0, opts0){
         <rect x="374" y="14" width="12" height="112" rx="1"/><path d="M374 30H386M374 46H386M374 62H386M374 78H386M374 94H386M374 110H386" fill="none"/>
         <rect x="84" y="138" width="150" height="14" rx="3" fill="#e2cfae" stroke="#c4ad87"/><ellipse cx="80" cy="243" rx="48" ry="32" fill="#e3c9a4" stroke="#c4ad87"/><rect x="12" y="222" width="8" height="38" fill="#b9a27e"/><rect x="38" y="282" width="84" height="13" rx="4"/>
         <rect x="172" y="280" width="76" height="15" rx="2"/><g fill="#9cbf8f" stroke="#6f9463"><circle cx="286" cy="285" r="9"/><circle cx="376" cy="285" r="9"/></g></g>`;
-      for(const [k, q] of Object.entries(PIECES)) s += `<text x="${q.r[0] + 8}" y="${q.r[1] + (k === 'cou' ? 30 : 21)}" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="600" font-size="15" fill="#6a5b49" pointer-events="none">${esc(pieceDe(X, k).nom)}</text>`;
+      for(const [k, q] of Object.entries(PIECES)) s += `<text x="${q.r[0] + 8}" y="${q.r[1] + (k === 'cou' ? 30 : 21)}" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="600" font-size="15" fill="#6a5b49" pointer-events="none"${zk('pieces.' + k)}>${esc(pieceDe(X, k).nom)}</text>`;
       s += '<g pointer-events="none" fill="none" stroke="#2b2520" stroke-linecap="square">';
       MURS.forEach((m, i) => troue(m).forEach(([a, b, c, d]) => { s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${i < 4 ? 8 : 5}"/>`; }));
       s += '</g><g pointer-events="none" stroke-linecap="square"><path d="M270 300H390M390 170V300" stroke="#cfe0e6" stroke-width="7" fill="none"/><path d="M270 300H390M390 170V300" stroke="#6c8f9c" stroke-width="1.3" fill="none"/></g><g pointer-events="none" fill="none" stroke="#8d7b62" stroke-width="1.2">';
@@ -1209,35 +1215,35 @@ function rendre(hote, data0, opts0){
   function bloc(b){
     const id = b.id;
     const h = {
-      titre: () => `<h1>${esc(X.titre)}</h1>${X.etiquettes.filter(s => s.trim()).length ? `<div class="tags">${X.etiquettes.filter(s => s.trim()).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}`,
+      titre: () => `<h1${zk('titre')}>${esc(X.titre)}</h1>${X.etiquettes.filter(s => s.trim()).length ? `<div class="tags">${X.etiquettes.map((t, k) => t.trim() ? `<span class="tag"${zk('etiquettes.' + k)}>${esc(t)}</span>` : '').join('')}</div>` : ''}`,
       photo: () => media(srcDe(O, X.photo), 'photo'),
-      texte: () => X.texte.trim() ? `<p class="lead">${esc(X.texte)}</p>` : '',
-      regles: () => `<div class="card"><h3>${esc(X.regles.titre)}</h3><p>${esc(X.regles.texte)}</p></div>`,
+      texte: () => X.texte.trim() ? `<p class="lead"${zk('texte')}>${esc(X.texte)}</p>` : '',
+      regles: () => `<div class="card"><h3${zk('regles.titre')}>${esc(X.regles.titre)}</h3><p${zk('regles.texte')}>${esc(X.regles.texte)}</p></div>`,
       heures: () => `<div class="onglets heures" aria-label="L'heure"></div>`,
       plan: () => `${sol ? '<p class="sol-titre">La solution : place chacun où il était vraiment.</p>' : ''}<div class="plan"></div>${dans('pions') ? H_PIONS : ''}${dans('etat') ? H_ETAT : ''}`,
       pions: () => H_PIONS,
       etat: () => H_ETAT,
-      temoignages: () => `<h2>${esc(X.temoignages.titre)}</h2><div class="onglets temoins"></div><div class="card dit-carte" style="margin-top:10px"></div>`,
-      carnet: () => `<h2>${esc(X.carnet.titre)}</h2><div class="carnet-boite"><table class="carnet"></table></div><div class="row"><button class="btn ghost verifier t-bloc" type="button">${esc(X.carnet.verifier)}</button><button class="btn ghost effacer t-bloc" type="button">${esc(X.carnet.effacer)}</button></div><p class="note verif"></p>`,
+      temoignages: () => `<h2${zk('temoignages.titre')}>${esc(X.temoignages.titre)}</h2><div class="onglets temoins"></div><div class="card dit-carte" style="margin-top:10px"></div>`,
+      carnet: () => `<h2${zk('carnet.titre')}>${esc(X.carnet.titre)}</h2><div class="carnet-boite"><table class="carnet"></table></div><div class="row"><button class="btn ghost verifier t-bloc" type="button"${zk('carnet.verifier')}>${esc(X.carnet.verifier)}</button><button class="btn ghost effacer t-bloc" type="button"${zk('carnet.effacer')}>${esc(X.carnet.effacer)}</button></div><p class="note verif"></p>`,
       cartes: () => hCartes(),   // V47
       ordre: () => hOrdre(),
       grille: () => hGrille(),   // V48
-      reponse: () => X.modele === 'cartes' ? `<div class="card choix"><h3>${esc(X.reponse.question)}</h3><div class="row cq">${hChoixCartes()}</div><div class="row"><button class="btn full designer t-bloc" type="button"${S.carte ? '' : ' disabled'}>${esc(X.reponse.bouton)}</button></div></div>`
+      reponse: () => X.modele === 'cartes' ? `<div class="card choix"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="row cq">${hChoixCartes()}</div><div class="row"><button class="btn full designer t-bloc" type="button"${S.carte ? '' : ' disabled'}${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div></div>`
         : X.modele === 'ordre' ? ''
-        : X.modele === 'simple' && X.reponse.clavier === 'chiffres' ? `<div class="card choix code" tabindex="-1"><h3>${esc(X.reponse.question)}</h3>${hPave()}</div>`
+        : X.modele === 'simple' && X.reponse.clavier === 'chiffres' ? `<div class="card choix code" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3>${hPave()}</div>`
         : X.modele === 'simple' && X.reponse.clavier === 'lettres' ? hPendu()
         : X.modele === 'plan'
-        ? `<div class="card choix"><h3>${esc(X.reponse.question)}</h3>${X.reponse.aide ? `<p>${esc(X.reponse.aide)}</p>` : ''}${X.reponse.libQui.trim() ? `<p class="lib">${esc(X.reponse.libQui)}</p>` : ''}<div class="row qui"></div>${X.reponse.libQuand.trim() ? `<p class="lib">${esc(X.reponse.libQuand)}</p>` : ''}<div class="row quand"></div><div class="row"><button class="btn full accuser t-bloc" type="button" disabled>${esc(X.reponse.bouton)}</button></div></div>`
-        : `<div class="card choix"><h3>${esc(X.reponse.question)}</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="rep" autocomplete="off" autocapitalize="off" aria-label="${esc(X.reponse.question)}"><button class="btn valider t-bloc" type="button">${esc(X.reponse.bouton)}</button></div></div>`,
-      indices: () => X.indices.some(s => s.trim()) ? `<div class="hints"></div><div class="row"><button class="btn ghost indice t-bloc" type="button">${esc(X.indiceBouton)}</button></div>` : ''
+        ? `<div class="card choix"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3>${X.reponse.aide ? `<p${zk('reponse.aide')}>${esc(X.reponse.aide)}</p>` : ''}${X.reponse.libQui.trim() ? `<p class="lib"${zk('reponse.libQui')}>${esc(X.reponse.libQui)}</p>` : ''}<div class="row qui"></div>${X.reponse.libQuand.trim() ? `<p class="lib"${zk('reponse.libQuand')}>${esc(X.reponse.libQuand)}</p>` : ''}<div class="row quand"></div><div class="row"><button class="btn full accuser t-bloc" type="button" disabled${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div></div>`
+        : `<div class="card choix"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="rep" autocomplete="off" autocapitalize="off" aria-label="${esc(X.reponse.question)}"><button class="btn valider t-bloc" type="button"${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div></div>`,
+      indices: () => X.indices.some(s => s.trim()) ? `<div class="hints"></div><div class="row"><button class="btn ghost indice t-bloc" type="button"${zk('indiceBouton')}>${esc(X.indiceBouton)}</button></div>` : ''
     }[id]();
     const A = PARTS, qui = A && b.pour !== 'tous' && A.R[b.pour];
     if(qui && qui.length){ const noms = qui.map(i => txt(A.J[i].prenom)).join(' et '), tete = A.debut.has(id);
       if(A.moi && !qui.some(i => (+A.J[i].tel || 1) === A.moi)){   // sur un autre téléphone : on dit chez qui elle est
         const cle = X.modele === 'ordre' ? 'ordre' : X.modele === 'grille' ? 'grille' : 'reponse';   // V47 : là où l'on gagne
         if(!tete && id !== cle) return `<section class="enq-b enq-ailleurs" data-b="${id}"></section>`;
-        return `<section class="enq-b enq-ailleurs" data-b="${id}"><p class="ailleurs"><span aria-hidden="true">📱</span> ${esc(txt(A.mots.autre, PARAM0.autre))} <b>${esc(noms)}</b></p>`
-          + (id === cle ? `<div class="row"><button class="btn ghost trouve t-bloc" type="button">${esc(txt(A.mots.suite).trim() ? A.mots.suite : PARAM0.suite)}</button></div>` : '') + '</section>'; }
+        return `<section class="enq-b enq-ailleurs" data-b="${id}"><p class="ailleurs"${zk('autre')}><span aria-hidden="true">📱</span> ${esc(txt(A.mots.autre, PARAM0.autre))} <b>${esc(noms)}</b></p>`
+          + (id === cle ? `<div class="row"><button class="btn ghost trouve t-bloc" type="button"${zk('suite')}>${esc(txt(A.mots.suite).trim() ? A.mots.suite : PARAM0.suite)}</button></div>` : '') + '</section>'; }
       return `<section class="enq-b${choisi === id ? ' choisi' : ''}${plein(b) ? '' : ' vide'}" data-b="${id}">${tete ? `<div class="enq-qui-l"><span class="enq-qui q-${b.pour}">${esc(noms)}</span></div>` : ''}${h}</section>`;
     }
     return `<section class="enq-b${choisi === id ? ' choisi' : ''}${plein(b) ? '' : ' vide'}" data-b="${id}">${h}</section>`;
@@ -1272,7 +1278,7 @@ function rendre(hote, data0, opts0){
       const pl = $r('.plan'); if(pl){ const G = geo(); pl.innerHTML = svgPlan(G); pl.classList.toggle('photo-plan', !!G.photo); pl.classList.toggle('solution', sol); }
       rendreTemoin(); majChoix();
     }
-    const hi = $r('.hints'); if(hi){ X.indices.filter(s => s.trim()).slice(0, S.ind).forEach((t, i) => { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Indice ' + (i + 1) + ' : ' + t; hi.appendChild(p); });
+    const hi = $r('.hints'); if(hi){ indicesL().slice(0, S.ind).forEach(([t, k], i) => { const p = document.createElement('p'); p.className = 'note'; p.dataset.zk = 'indices.' + k; p.textContent = 'Indice ' + (i + 1) + ' : ' + t; hi.appendChild(p); });
       const b = $r('.indice'); if(b) b.hidden = S.ind >= X.indices.filter(s => s.trim()).length; }
     const rep = $r('.rep'); if(rep) rep.value = S.rep;
     if(X.modele === 'plan') dessiner();
@@ -1300,7 +1306,7 @@ function rendre(hote, data0, opts0){
   }
   function dessiner(){
     const svg = $r('.plan svg'), pos = P(), t = S.t, H = X.heures, PERS = X.personnages;
-    const hs = $r('.heures'); if(hs) hs.innerHTML = H.map((h, k) => `<button type="button" data-t="${k}" class="${k === t ? 'on' : ''}" aria-pressed="${k === t}">${esc(h)}</button>`).join('');
+    const hs = $r('.heures'); if(hs) hs.innerHTML = H.map((h, k) => `<button type="button" data-t="${k}" class="${k === t ? 'on' : ''}" aria-pressed="${k === t}"${zk('heures.' + k)}>${esc(h)}</button>`).join('');
     const aF = document.activeElement, fP = aF && aF.closest && aF.closest('.pion') ? aF.closest('.pion').dataset.p : null;
     if(svg){
       const G = geo(), R = rayon(), focus = document.activeElement && document.activeElement.closest && document.activeElement.closest('.pion') ? document.activeElement.closest('.pion').dataset.p : null;
@@ -1366,7 +1372,7 @@ function rendre(hote, data0, opts0){
   }
   function rendreTemoin(){
     const tb = $r('.temoins'), c = $r('.dit-carte'); if(!tb || !c) return;
-    tb.innerHTML = X.personnages.map((p, i) => `<button type="button" data-i="${i}" class="${i === S.temoin ? 'on' : ''}" aria-pressed="${i === S.temoin}"><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</button>`).join('');
+    tb.innerHTML = X.personnages.map((p, i) => `<button type="button" data-i="${i}" class="${i === S.temoin ? 'on' : ''}" aria-pressed="${i === S.temoin}"><span class="pt" style="background:${p.couleur}"></span><span${zk('personnages.' + i + '.nom')}>${esc(p.nom)}</span></button>`).join('');
     const p = X.personnages[S.temoin], en = image(p.enreg), vid = en && en.type === 'video', son = sonDe(en), T = X.temoignages;
     taire();
     const ph = vid ? `<button type="button" class="t-vid" aria-label="${esc(T.regarder || 'Regarder')} : ${esc(p.nom)}">${en.affiche ? `<img class="portrait" alt="" src="${esc(en.affiche)}" draggable="false">` : media(srcDe(O, p.photo), 'portrait') || '<span class="portrait t-noir"></span>'}<span class="t-play" aria-hidden="true">▶</span></button>`
@@ -1375,12 +1381,12 @@ function rendre(hote, data0, opts0){
     const ecrit = p.dit.trim() && (!p.sansTexte || O.edition || !(vid || son));   // V61 : ce qui est écrit peut être caché au joueur (il écoute, il regarde)
     const tch = !ecrit && vid && T.regarder.trim() ? `<button type="button" class="btn ghost t-bloc t-voir-t">▶ ${esc(T.regarder)}</button>`
       : !ecrit && son && T.ecouter.trim() ? `<button type="button" class="btn ghost t-bloc t-ecoute" aria-pressed="false">${MICRO}${esc(T.ecouter)}</button>` : '';
-    c.innerHTML = `${ph}<h3><span class="pt" style="background:${p.couleur}"></span><span class="nom-temoin">${esc(p.nom)}</span>${mic}</h3>${ecrit ? `<p class="dit${p.sansTexte && O.edition ? ' o-cache' : ''}">« ${esc(p.dit)} »</p>` : ''}${tch ? `<div class="row t-row">${tch}</div>` : ''}`;
+    c.innerHTML = `${ph}<h3><span class="pt" style="background:${p.couleur}"></span><span class="nom-temoin"${zk('personnages.' + S.temoin + '.nom')}>${esc(p.nom)}</span>${mic}</h3>${ecrit ? `<p class="dit${p.sansTexte && O.edition ? ' o-cache' : ''}"${zk('personnages.' + S.temoin + '.dit')}>« ${esc(p.dit)} »</p>` : ''}${tch ? `<div class="row t-row">${tch}</div>` : ''}`;
   }
   function majChoix(){
     const qu = $r('.qui'), qd = $r('.quand');
-    if(qu) qu.innerHTML = X.personnages.map(p => `<button class="btn ghost t-bloc t-choix${S.qui === p.id ? ' on' : ''}" type="button" data-q="${esc(p.id)}"><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</button>`).join('');
-    if(qd) qd.innerHTML = X.heures.map((h, k) => `<button class="btn ghost t-bloc t-choix${S.quand === k ? ' on' : ''}" type="button" data-k="${k}">${esc(h)}</button>`).join('');
+    if(qu) qu.innerHTML = X.personnages.map((p, i) => `<button class="btn ghost t-bloc t-choix${S.qui === p.id ? ' on' : ''}" type="button" data-q="${esc(p.id)}"><span class="pt" style="background:${p.couleur}"></span><span${zk('personnages.' + i + '.nom')}>${esc(p.nom)}</span></button>`).join('');
+    if(qd) qd.innerHTML = X.heures.map((h, k) => `<button class="btn ghost t-bloc t-choix${S.quand === k ? ' on' : ''}" type="button" data-k="${k}"${zk('heures.' + k)}>${esc(h)}</button>`).join('');
     const a = $r('.accuser'); if(a) a.disabled = !(S.qui && S.quand !== null);
   }
   function poser(id, r){
@@ -1398,10 +1404,10 @@ function rendre(hote, data0, opts0){
       S.barrees.clear(); S.carte = null; S.ordre = null; S.osel = -1; S.lettres.clear(); S.nErr = 0; S.gp = null; S.gk = 0; S.gbloque = false; S.casses.clear(); S.gvus.clear(); remettre(); tout(); } }, X.messages.bon, O);
   }
   function secouer(){ const M = X.messages.faux; if(M.son === 'petit') son('non'); if(M.vibrer) vib(200); const c = $r('.choix') || $r('.ordre-g') || $r('.g-plateau'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
-  function rate(t){   // V42 : une mauvaise réponse : son message (ou, à tour de rôle, ses autres versions), son son, sa voix, sa vibration
-    const M = X.messages.faux, L = [{texte: X.reponse.faux, fond: ''}].concat(X.reponse.fauxAutres.filter(v => v.texte.trim()));
-    let v = {texte: t, fond: ''}; if(t == null){ v = L[(S.nFaux || 0) % L.length]; S.nFaux = (S.nFaux || 0) + 1; }
-    secouer(); toast(hote, v.texte, true, M, O, v.fond);
+  function rate(t, k){   // V42 : une mauvaise réponse : son message (ou, à tour de rôle, ses autres versions), son son, sa voix, sa vibration ; V62 : k, la clé de son écriture
+    const M = X.messages.faux, L = [{texte: X.reponse.faux, fond: '', zk: 'reponse.faux'}].concat(X.reponse.fauxAutres.map((v, i) => Object.assign({zk: 'reponse.fauxAutres.' + i + '.texte'}, v)).filter(v => v.texte.trim()));
+    let v = {texte: t, fond: '', zk: k || ''}; if(t == null){ v = L[(S.nFaux || 0) % L.length]; S.nFaux = (S.nFaux || 0) + 1; }
+    secouer(); toast(hote, v.texte, true, M, O, v.fond, v.zk);
     if(M.son === 'voix') dire(v.texte, M.timbre);
   }
   /* -- les gestes -- */
@@ -1569,10 +1575,10 @@ function rendre(hote, data0, opts0){
     else if(c('.accuser')){
       const r = X.reponse;
       if(S.qui === r.qui && S.quand === r.quand){ gagne(r.gagneTitre, r.gagneTexte); return; }
-      rate(S.qui === r.qui ? r.fauxHeure : S.quand === r.quand ? r.fauxQui : null);
+      rate(S.qui === r.qui ? r.fauxHeure : S.quand === r.quand ? r.fauxQui : null, S.qui === r.qui ? 'reponse.fauxHeure' : S.quand === r.quand ? 'reponse.fauxQui' : '');
     }
     else if(c('.valider')) valider();
-    else if(c('.indice')){ const l = X.indices.filter(s => s.trim()); if(S.ind < l.length){ const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Indice ' + (S.ind + 1) + ' : ' + l[S.ind]; $r('.hints').appendChild(p); S.ind++; } if(S.ind >= l.length) c('.indice').hidden = true; }
+    else if(c('.indice')){ const l = indicesL(); if(S.ind < l.length){ const p = document.createElement('p'); p.className = 'note'; p.dataset.zk = 'indices.' + l[S.ind][1]; p.textContent = 'Indice ' + (S.ind + 1) + ' : ' + l[S.ind][0]; $r('.hints').appendChild(p); S.ind++; } if(S.ind >= l.length) c('.indice').hidden = true; }
   });
   function clicV47(c){   // V47 : les cartes, l'ordre, le pavé, le pendu ; V48 : le plateau ; rend true si le geste est pris
     let b;
@@ -1632,10 +1638,12 @@ function rendre(hote, data0, opts0){
     choisir(id){ if(boites()) return; choisi = id || ''; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x.dataset.b === choisi));
       const b = choisi && racine.querySelector(`.enq-b[data-b="${choisi}"]`); if(b) b.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'}); },
     solution(on){ sol = !!on && X.modele === 'plan'; S.pion = null; tout(); if(sol){ const pl = $r('.plan'); if(pl) pl.scrollIntoView({block: 'nearest'}); } },
-    message(k, i){   // V42 : l'atelier montre un message dans l'aperçu (« ▶ Voir ce message »)
-      if(k === 'bon'){ bravo(hote, X.reponse.gagneTitre, X.reponse.gagneTexte, O.suite ? X.reponse.continuer : X.reponse.continuer, () => {}, X.messages.bon, O); return; }
-      const L = [{texte: X.reponse.faux, fond: ''}].concat(X.reponse.fauxAutres), v = L[Math.max(0, Math.min(L.length - 1, +i || 0))];
-      secouer(); toast(hote, v.texte, true, X.messages.faux, O, v.fond); if(X.messages.faux.son === 'voix') dire(v.texte, X.messages.faux.timbre);
+    message(k, i, calme){   // V42 : l'atelier montre un message dans l'aperçu (« ▶ Voir ce message ») ; V62 : calme, pendant qu'on l'écrit : sans son, sans secousse, et il reste (k vide : il s'en va)
+      if(!k || calme){ hote.querySelectorAll('.enq-gagne').forEach(x => x.remove()); hote.querySelectorAll('.enq-toast').forEach(x => { clearTimeout(x._t); x.classList.remove('on'); }); if(!k) return; }   // calme : un seul message à la fois
+      if(k === 'bon'){ bravo(hote, X.reponse.gagneTitre, X.reponse.gagneTexte, O.suite ? X.reponse.continuer : X.reponse.continuer, () => {}, X.messages.bon, O, calme); return; }
+      const L = [{texte: X.reponse.faux, fond: '', zk: 'reponse.faux'}].concat(X.reponse.fauxAutres.map((v, j) => Object.assign({zk: 'reponse.fauxAutres.' + j + '.texte'}, v))),
+        v = typeof i === 'string' ? {texte: X.reponse[i] || '', fond: '', zk: 'reponse.' + i} : L[Math.max(0, Math.min(L.length - 1, +i || 0))];   // V62 : i 'fauxHeure', 'fauxQui' (le plan)
+      if(!calme) secouer(); toast(hote, v.texte, true, X.messages.faux, O, v.fond, v.zk, calme); if(!calme && X.messages.faux.son === 'voix') dire(v.texte, X.messages.faux.timbre);
     },
     gagneAilleurs(prenom, titre, texte){ if(S.fin || O.edition) return; gagne(titre || X.reponse.gagneTitre || 'Trouvé !', [prenom ? prenom + ' a trouvé.' : '', texte || ''].filter(Boolean).join(' '), true); },   // V51 : trouvé sur un autre téléphone
     detruire(){ clearTimeout(effT); taire(); if(glisse && glisse.f) glisse.f.remove(); glisse = null; if(ro) ro.disconnect();
@@ -1678,7 +1686,7 @@ function parametrage(hote, data0, opts0){
   const telsVid = () => { const T = [...new Set(liste(true).map(j => j.tel))].sort((a, b) => a - b); return O.edition && T.length < 2 ? [1, 2] : T; };
   const telVideos = () => { const T = telsVid(), L = liste(true); return T.includes(S.videos) ? S.videos : (L[0] ? L[0].tel : 1); };   // au départ : celui du joueur 1
   const nomVid = t => (X.telephone + ' ' + t).trim() + (k => k ? ' · ' + k : '')(liste(true).filter(j => j.tel === t && j.prenom).map(j => j.prenom).join(', '));
-  const vidH = () => vidVu() ? `<div class="ens-videos">${X.videos.trim() ? `<span class="lib">${esc(X.videos)}</span>` : ''}<div class="tels">${telsVid().map(t => `<button type="button" data-vid="${t}" class="t-bloc t-choix${telVideos() === t ? ' on' : ''}" aria-pressed="${telVideos() === t}">${esc(nomVid(t))}</button>`).join('')}</div></div>` : '';
+  const vidH = () => vidVu() ? `<div class="ens-videos">${X.videos.trim() ? `<span class="lib"${zk('videos')}>${esc(X.videos)}</span>` : ''}<div class="tels">${telsVid().map(t => `<button type="button" data-vid="${t}" class="t-bloc t-choix${telVideos() === t ? ' on' : ''}" aria-pressed="${telVideos() === t}"${zk('telephone')}>${esc(nomVid(t))}</button>`).join('')}</div></div>` : '';
   const majEns = () => poser(aPart('ensemble') ? 'ensemble' : 'joueurs');
   function majQR(){   // V46 : le QR code des autres téléphones : le même jeu, avec les prénoms, les âges, les téléphones ; il arrive quand tous les prénoms sont écrits
     if(aPart('qr') && voit('qr')){ const z = zone('qr'), a = !!(z && z.querySelector('.qr-rej')); if(a !== !!qrVu()){ poser('qr'); return; } }   // V58 : son bloc arrive (ou repart)
@@ -1688,23 +1696,23 @@ function parametrage(hote, data0, opts0){
     try{ window.QR.dessiner(c, typeof O.lien === 'function' ? O.lien(L, telVideos() !== (L[0] || {}).tel ? telVideos() : 0) : location.href, {px: 4}); }catch(e){ f.hidden = true; }   // V58 : avec le téléphone des vidéos (s'il n'est pas celui du joueur 1)
   }
   function html(b){
-    if(b === 'nombre') return `<div class="card nombre"><h3>${esc(X.question)}</h3><div class="nb"><button type="button" class="moins" aria-label="Un joueur de moins"${S.n <= X.mini ? ' disabled' : ''}>−</button><output aria-live="polite">${S.n}</output><button type="button" class="plus" aria-label="Un joueur de plus"${S.n >= X.maxi ? ' disabled' : ''}>+</button>`
-      + (S.valide && !O.edition ? '' : `<button type="button" class="btn valider t-bloc">${esc(X.valider)}</button>`) + '</div></div>';
+    if(b === 'nombre') return `<div class="card nombre"><h3${zk('question')}>${esc(X.question)}</h3><div class="nb"><button type="button" class="moins" aria-label="Un joueur de moins"${S.n <= X.mini ? ' disabled' : ''}>−</button><output aria-live="polite">${S.n}</output><button type="button" class="plus" aria-label="Un joueur de plus"${S.n >= X.maxi ? ' disabled' : ''}>+</button>`
+      + (S.valide && !O.edition ? '' : `<button type="button" class="btn valider t-bloc"${zk('valider')}>${esc(X.valider)}</button>`) + '</div></div>';
     if(b === 'joueurs' && S.rejoint){   // V46 (Luc : « on leur demande s'ils sont le joueur 1, 2 ou 3 ») : les joueurs des autres téléphones
       const t1 = (S.joueurs[0] || {}).tel || 1, L = S.joueurs.slice(0, S.n).map((j, i) => [j, i]), M = L.filter(([j]) => j.tel !== t1);
-      return `<div class="qui-es"><h3>${esc(X.quiEs)}</h3><div class="tels">${(M.length ? M : L).map(([j, i]) => `<button type="button" class="btn t-bloc" data-moi="${j.tel}">${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(j.prenom)}</button>`).join('')}</div></div>`;
+      return `<div class="qui-es"><h3${zk('quiEs')}>${esc(X.quiEs)}</h3><div class="tels">${(M.length ? M : L).map(([j, i]) => `<button type="button" class="btn t-bloc" data-moi="${j.tel}">${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(j.prenom)}</button>`).join('')}</div></div>`;
     }
     const tels = X.telephones && (O.edition || chacun());
-    const qrH = c => `<figure class="qr-rej${c}" hidden><canvas role="img" aria-label="QR code"></canvas>${X.qr.trim() ? `<figcaption>${esc(X.qr)}</figcaption>` : ''}</figure>`;   // V46 (Luc : « un QR code sous Joueur 1, Joueur 2 »)
-    const ensH = c => X.telephones && (O.edition || S.n > 1) ? `<div class="ensemble${c}">${X.plusieurs.trim() ? `<span class="lib">${esc(X.plusieurs)}</span>` : ''}<div class="tels">${[['un', X.unSeul], ['chacun', X.chacun]].map(([k, t]) => `<button type="button" data-ens="${k}" class="t-bloc t-choix${S.ensemble === k ? ' on' : ''}" aria-pressed="${S.ensemble === k}">${esc(t)}</button>`).join('')}</div>${vidH()}</div>` : '';
+    const qrH = c => `<figure class="qr-rej${c}" hidden><canvas role="img" aria-label="QR code"></canvas>${X.qr.trim() ? `<figcaption${zk('qr')}>${esc(X.qr)}</figcaption>` : ''}</figure>`;   // V46 (Luc : « un QR code sous Joueur 1, Joueur 2 »)
+    const ensH = c => X.telephones && (O.edition || S.n > 1) ? `<div class="ensemble${c}">${X.plusieurs.trim() ? `<span class="lib"${zk('plusieurs')}>${esc(X.plusieurs)}</span>` : ''}<div class="tels">${[['un', X.unSeul, 'unSeul'], ['chacun', X.chacun, 'chacun']].map(([k, t, z]) => `<button type="button" data-ens="${k}" class="t-bloc t-choix${S.ensemble === k ? ' on' : ''}" aria-pressed="${S.ensemble === k}"${zk(z)}>${esc(t)}</button>`).join('')}</div>${vidH()}</div>` : '';
     if(b === 'ensemble') return ensH(' ens-seul');   // V58 : son bloc à elle
     if(b === 'qr') return qrVu() ? qrH(' qr-seul') : '';   // V58 : son bloc à lui
     if(b === 'joueurs') return (aPart('ensemble') ? '' : ensH(''))   // V58 : une page d'avant : la question reste ici
-      + `<div class="joueurs">${S.joueurs.slice(0, S.n).map((j, i) => `<div class="joueur" data-j="${i}"><label class="j-nom"><span class="lib">${esc((X.joueur + ' ' + (i + 1)).trim())} :</span><input type="text" class="prenom" autocomplete="off" placeholder="${esc(X.prenom)}" aria-label="${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(X.prenom || 'son prénom')}" value="${esc(j.prenom)}"></label>`
-      + (X.ages ? `<label class="j-age"><input type="text" class="age" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="${esc(X.age)}" aria-label="${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(X.age || 'son âge')}" value="${esc(j.age)}">${X.ans.trim() ? `<span class="lib">${esc(X.ans)}</span>` : ''}</label>` : '')   // V46 : son âge
-      + (tels ? `<div class="j-tel">${X.quelTel.trim() ? `<span class="lib">${esc(X.quelTel)}</span>` : ''}<div class="tels">${Array.from({length: S.n}, (x, k) => `<button type="button" data-tel="${k + 1}" class="t-bloc t-choix${j.tel === k + 1 ? ' on' : ''}" aria-pressed="${j.tel === k + 1}">${esc(X.telephone)} ${k + 1}</button>`).join('')}</div></div>` : '') + '</div>').join('')}</div>`
+      + `<div class="joueurs">${S.joueurs.slice(0, S.n).map((j, i) => `<div class="joueur" data-j="${i}"><label class="j-nom"><span class="lib"${zk('joueur')}>${esc((X.joueur + ' ' + (i + 1)).trim())} :</span><input type="text" class="prenom" autocomplete="off" placeholder="${esc(X.prenom)}" aria-label="${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(X.prenom || 'son prénom')}" value="${esc(j.prenom)}"${zk('prenom')}></label>`
+      + (X.ages ? `<label class="j-age">${X.libAge.trim() ? `<span class="lib j-lage"${zk('libAge')}>${esc(X.libAge)}</span>` : ''}<input type="text" class="age" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="${esc(X.age)}" aria-label="${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(X.age || 'son âge')}" value="${esc(j.age)}"${zk('age')}>${X.ans.trim() ? `<span class="lib"${zk('ans')}>${esc(X.ans)}</span>` : ''}</label>` : '')   // V46 : son âge ; V62 : « Âge : » devant
+      + (tels ? `<div class="j-tel">${X.quelTel.trim() ? `<span class="lib"${zk('quelTel')}>${esc(X.quelTel)}</span>` : ''}<div class="tels">${Array.from({length: S.n}, (x, k) => `<button type="button" data-tel="${k + 1}" class="t-bloc t-choix${j.tel === k + 1 ? ' on' : ''}" aria-pressed="${j.tel === k + 1}"${zk('telephone')}>${esc(X.telephone)} ${k + 1}</button>`).join('')}</div></div>` : '') + '</div>').join('')}</div>`
       + (tels && !aPart('qr') ? qrH('') : '');
-    return `<button class="btn full go" type="button">${esc(X.bouton)}</button>`;
+    return `<button class="btn full go" type="button"${zk('bouton')}>${esc(X.bouton)}</button>`;
   }
   function poser(b, vient){
     const z = zone(b); if(!z) return;
@@ -1836,8 +1844,8 @@ function personnages(hote, data0, opts0){
   const im = id => srcDe(O, id);
   const vide = t => O.edition ? `<div class="enq-place">${esc(t)}</div>` : '';
   const touches = g => {
-    const ec = (sonDe(im(g.enreg)) || (g.histoire && g.histoire.trim() && peutParler)) && X.ecouter.trim() ? `<button type="button" class="btn ghost t-bloc f-ecoute${S.parle === g.id ? ' on' : ''}" data-dit="${esc(g.id)}">${MICRO}${esc(X.ecouter)}</button>` : '';
-    const vo = g.video && im(g.video) && X.voir.trim() ? `<button type="button" class="btn ghost t-bloc f-voir" data-voir="${esc(g.id)}">${esc(X.voir)}</button>` : '';
+    const ec = (sonDe(im(g.enreg)) || (g.histoire && g.histoire.trim() && peutParler)) && X.ecouter.trim() ? `<button type="button" class="btn ghost t-bloc f-ecoute${S.parle === g.id ? ' on' : ''}" data-dit="${esc(g.id)}"${zk('ecouter')}>${MICRO}${esc(X.ecouter)}</button>` : '';
+    const vo = g.video && im(g.video) && X.voir.trim() ? `<button type="button" class="btn ghost t-bloc f-voir" data-voir="${esc(g.id)}"${zk('voir')}>${esc(X.voir)}</button>` : '';
     return ec || vo ? `<div class="f-touches">${ec}${vo}</div>` : '';
   };
   function carte(g){   // vue générale : sa carte (sa photo de près, son nom, qui il est, en une phrase, ses touches), chaque partie à sa place dans la fiche type (V54)
@@ -1848,7 +1856,7 @@ function personnages(hote, data0, opts0){
     return `<div class="card fiche f-type${g.video && im(g.video) ? ' a-video' : ''}" data-pid="${esc(g.id)}" style="--pc:${esc(g.couleur || '#7cc4b0')}">`
       + (L.photo.cache ? '' : `<div class="f-part f-photo"${pos('photo', ';' + cadrageCss(L.photo))}>${ph ? media(ph, 'f-img') : `<span class="f-init">${esc(initialeDe(g.nom))}</span>`}${ed ? '<i class="f-bouger" aria-hidden="true" title="Déplacer la photo">✥</i>' : ''}${poi}</div>`)
       + part('nom', 'div', 'f-nom-b', `<h3 class="f-nom">${esc(g.nom || '')}</h3>`)
-      + part('role', 'p', 'f-role', role ? esc(g.role) : '') + part('resume', 'p', 'f-resume', res ? esc(g.resume) : '')
+      + part('role', 'p', 'f-role', role ? `<span${zk('role')}>${esc(g.role)}</span>` : '') + part('resume', 'p', 'f-resume', res ? `<span${zk('resume')}>${esc(g.resume)}</span>` : '')
       + part('touches', 'div', 'f-touches', to ? to.replace(/^<div class="f-touches">|<\/div>$/g, '') : '') + '</div>';
   }
   function partieUn(b, g){   // vue un à un : une partie de sa fiche
@@ -1856,11 +1864,11 @@ function personnages(hote, data0, opts0){
     if(b === 'u-photo'){ const x = im(g.photo); return x ? `<div class="u-cadre u-cadrage" data-part="uphoto" style="${cadrageCss(carteDe(X, O.format).uphoto)}">${media(x, 'u-img')}</div>` : vide('Sa photo de près'); }   // V54 : son cadrage
     if(b === 'u-pion'){ const x = im(g.pion); return x ? `<div class="u-cadre u-fig">${media(x, 'u-img')}</div>` : vide('Son pion'); }
     if(b === 'u-video'){ const x = im(g.video); return x ? (x.type === 'video' ? `<video class="u-vid" controls playsinline preload="metadata"${x.affiche ? ` poster="${esc(x.affiche)}"` : ''} src="${esc(x.src)}"></video>` : `<div class="u-cadre">${media(x, 'u-img')}</div>`) : vide('Sa vidéo'); }
-    if(b === 'u-nom') return `<div class="card u-carte"><h2 class="u-nom f-nom">${esc(g.nom || '')}</h2>${g.role && g.role.trim() ? `<p class="f-role">${esc(g.role)}</p>` : ''}</div>`;
-    if(b === 'u-resume') return g.resume && g.resume.trim() ? `<div class="card u-carte"><p class="f-resume">${esc(g.resume)}</p></div>` : vide('En une phrase');
-    if(b === 'u-histoire') return g.histoire && g.histoire.trim() ? `<div class="card u-carte"><p class="u-hist">${esc(g.histoire)}</p>${touches(Object.assign({}, g, {video: ''}))}</div>` : vide('Son histoire');
+    if(b === 'u-nom') return `<div class="card u-carte"><h2 class="u-nom f-nom">${esc(g.nom || '')}</h2>${g.role && g.role.trim() ? `<p class="f-role"${zk('role')}>${esc(g.role)}</p>` : ''}</div>`;
+    if(b === 'u-resume') return g.resume && g.resume.trim() ? `<div class="card u-carte"><p class="f-resume"${zk('resume')}>${esc(g.resume)}</p></div>` : vide('En une phrase');
+    if(b === 'u-histoire') return g.histoire && g.histoire.trim() ? `<div class="card u-carte"><p class="u-hist"${zk('histoire')}>${esc(g.histoire)}</p>${touches(Object.assign({}, g, {video: ''}))}</div>` : vide('Son histoire');
     const n = gens().length;
-    return `<div class="u-nav"><button type="button" class="btn ghost t-bloc u-prec"${S.i <= 0 ? ' disabled' : ''}>${esc(X.precedent)}</button><span class="u-num">${S.i + 1} / ${n}</span><button type="button" class="btn t-bloc u-suiv">${esc(X.suivant)}</button></div>`;
+    return `<div class="u-nav"><button type="button" class="btn ghost t-bloc u-prec"${S.i <= 0 ? ' disabled' : ''}${zk('precedent')}>${esc(X.precedent)}</button><span class="u-num"${zk('num')}>${S.i + 1} / ${n}</span><button type="button" class="btn t-bloc u-suiv"${zk('suivant')}>${esc(X.suivant)}</button></div>`;
   }
   function tout(){
     const L = gens(); S.i = Math.max(0, Math.min(S.i, L.length - 1));
@@ -1898,8 +1906,8 @@ function personnages(hote, data0, opts0){
     if(g.video && im(g.video)) voirVideo(im(g.video), g.nom);   // Luc : « quand on clique sur ce personnage, on a sa vidéo qui apparaît. Juste pour lui »
     else {   // sans vidéo : sa fiche en grand (sa photo, son nom, son histoire, sa voix)
       const ph = im(g.photo);
-      voirGrand(`<div class="g-fiche">${ph ? media(ph, 'g-photo') : ''}<div class="g-txt"><h2>${esc(g.nom || '')}</h2>${g.role ? `<p class="g-role">${esc(g.role)}</p>` : ''}${g.histoire ? `<p class="g-hist">${esc(g.histoire)}</p>` : g.resume ? `<p class="g-hist">${esc(g.resume)}</p>` : ''}`
-        + (sonDe(im(g.enreg)) || (g.histoire && peutParler) ? `<button type="button" class="g-micro" data-dit="${esc(g.histoire || '')}" data-voix="${esc(g.timbre || 'femme')}" data-son="${esc(sonDe(im(g.enreg)))}">${MICRO}${esc(X.ecouter || 'Écouter')}</button>` : '') + '</div></div>', g.nom);
+      voirGrand(`<div class="g-fiche" data-pid="${esc(g.id)}">${ph ? media(ph, 'g-photo') : ''}<div class="g-txt"><h2>${esc(g.nom || '')}</h2>${g.role ? `<p class="g-role"${zk('role')}>${esc(g.role)}</p>` : ''}${g.histoire ? `<p class="g-hist"${zk('histoire')}>${esc(g.histoire)}</p>` : g.resume ? `<p class="g-hist"${zk('resume')}>${esc(g.resume)}</p>` : ''}`   // V62 : la mise en page de chaque écriture de sa carte
+        + (sonDe(im(g.enreg)) || (g.histoire && peutParler) ? `<button type="button" class="g-micro"${zk('ecouter')} data-dit="${esc(g.histoire || '')}" data-voix="${esc(g.timbre || 'femme')}" data-son="${esc(sonDe(im(g.enreg)))}">${MICRO}${esc(X.ecouter || 'Écouter')}</button>` : '') + '</div></div>', g.nom);
     }
   };
   hote.addEventListener('click', clic);
@@ -1912,6 +1920,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', ensemble: 'sans', qr: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 61, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 62, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();
