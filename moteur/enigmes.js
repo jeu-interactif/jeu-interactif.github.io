@@ -301,6 +301,7 @@ function images(x){   // les images de la galerie dont l'énigme a besoin (pour 
 const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.', question: 'Combien de joueurs ?', valider: 'Valider', avant: '', mini: 1, maxi: 6, telephones: true, bouton: "C'est parti",
   joueur: 'Joueur', prenom: 'Son prénom', quelTel: 'Sur quel téléphone ?', telephone: 'Téléphone',   // V40 : tout mot visible s'écrit dans l'atelier
   ages: true, age: 'Son âge', ans: 'ans', plusieurs: 'Chacun joue sur son téléphone ?', unSeul: 'Non, un seul pour tous', chacun: 'Oui, chacun le sien',   // V46 : à plusieurs
+  videos: 'Les vidéos, sur quel téléphone ?', videosEnsemble: true, videoAilleurs: 'La vidéo passe sur le téléphone de',   // V58 : un seul téléphone lance tout seul les vidéos avec le son ; les autres la regardent avec lui
   qr: 'Les autres joueurs : flashez ce code avec votre téléphone.', quiEs: 'Qui es-tu ?', autre: 'Cette partie est chez', suite: 'C’est trouvé ? Continuer'};
 function normParam(x0){
   const x = x0 && typeof x0 === 'object' ? x0 : {}, o = {};
@@ -311,6 +312,7 @@ function normParam(x0){
   o.joueur = txt(x.joueur, PARAM0.joueur); o.prenom = txt(x.prenom, PARAM0.prenom); o.quelTel = txt(x.quelTel, PARAM0.quelTel); o.telephone = txt(x.telephone, PARAM0.telephone) || PARAM0.telephone;   // V40
   o.ages = x.ages === undefined ? PARAM0.ages : !!x.ages; o.age = txt(x.age, PARAM0.age); o.ans = txt(x.ans, PARAM0.ans); o.plusieurs = txt(x.plusieurs, PARAM0.plusieurs);   // V46
   ['unSeul', 'chacun', 'quiEs', 'suite'].forEach(k => { o[k] = txt(x[k]).trim() ? x[k] : PARAM0[k]; }); o.qr = txt(x.qr, PARAM0.qr); o.autre = txt(x.autre, PARAM0.autre);
+  o.videos = txt(x.videos, PARAM0.videos); o.videosEnsemble = x.videosEnsemble === undefined ? PARAM0.videosEnsemble : !!x.videosEnsemble; o.videoAilleurs = txt(x.videoAilleurs).trim() ? x.videoAilleurs : PARAM0.videoAilleurs;   // V58
   return o;
 }
 
@@ -715,6 +717,7 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .enq input.age:focus,.enq input.age:focus-visible{outline:none;border-bottom:2px solid var(--e-acc);padding-bottom:4.5px}
 .enq .ensemble{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 16px}
 .enq .ensemble .lib{flex:none;font-size:14px;color:var(--q-couleur,var(--e-soft))}
+.enq .ens-videos{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px}   /* V58 : le téléphone des vidéos */
 .enq-libre :is(.ensemble .lib,.j-age .lib,.qr-rej figcaption,.qui-es h3){text-shadow:0 1px 3px rgba(0,0,0,.65)}
 .enq .qr-rej{margin:18px 0 0;display:flex;align-items:center;gap:14px}
 .enq .qr-rej[hidden]{display:none}
@@ -734,11 +737,25 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 /* V40 (Luc : « la couleur des fonds, là où il est marqué combien de joueurs, ou joueur 1 […] un encadré d'une autre couleur […] le fond de ces encadrés […] qui puisse être flou
    pour qu'on puisse lire les écritures, mais qu'on puisse deviner le manoir ») : le cadre d'un bloc : sans, plein ou flou ; son fond, son bord (k-…) */
 .k-plein .enq-libre .joueur,.k-flou .enq-libre .joueur{border:1px solid var(--e-line);border-radius:16px;padding:14px 16px}
-.k-plein .enq-libre :is(.card,.joueur){background:var(--k-fond,var(--e-bg2))!important}
-.k-flou .enq-libre :is(.card,.joueur){background:var(--k-voile,rgba(11,21,19,.45))!important;-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15)}
-.k-bord .enq-libre :is(.card,.joueur){border-color:var(--k-bord)!important}
-.k-flou:not(.k-bord) .enq-libre :is(.card,.joueur){border-color:rgba(255,255,255,.16)!important}
+.k-plein .enq-libre :is(.ens-seul,.qr-seul),.k-flou .enq-libre :is(.ens-seul,.qr-seul){border:1px solid var(--e-line);border-radius:14px;padding:10px 14px}
+.k-plein .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul){background:var(--k-fond,var(--e-bg2))!important}
+.k-flou .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul){background:var(--k-voile,rgba(11,21,19,.45))!important;-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15)}
+.k-bord .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul){border-color:var(--k-bord)!important}
+.k-flou:not(.k-bord) .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul){border-color:rgba(255,255,255,.16)!important}
+.enq .ensemble.ens-seul{margin:0}
+.enq .qr-rej.qr-seul{margin:0}
 .k-sans .enq-libre .card{border-color:transparent!important;background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+/* V58 (Luc, 08/12 : « si par exemple je choisis blanc, il faudra bien sûr que les écritures joueur 1, joueur 2 puissent, eux, apparaître […] il faut que tu fasses des tests ») :
+   un cadre au fond clair (blanc, ivoire…) : ses lettres, ses cases et ses touches deviennent sombres ; une couleur choisie dans l'atelier reste la sienne */
+.k-clair .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul){--e-soft:#4a5550;--e-line:rgba(20,30,27,.26);color:var(--q-couleur,#17201c);text-shadow:none}
+.k-clair .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul) :is(h1,h2,h3,h4,p,.lib,.note,.etiq,figcaption,.dit,.f-nom,.f-role,.f-resume,.u-hist,.u-nom,output){text-shadow:none!important}
+.k-clair .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul) :is(h2,h3,h4,.f-nom,.f-resume,.u-hist,.u-nom){color:var(--q-couleur,#17201c)}
+.k-clair .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul) .dit{color:var(--q-couleur,#17201c)!important}
+.k-clair .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul) :is(input.prenom,input.age){color:var(--q-couleur,#17201c);border-bottom-color:rgba(20,30,27,.42)}
+.k-clair .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul) :is(input.prenom,input.age)::placeholder{color:rgba(20,30,27,.6)}
+.k-clair .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul) :is(.tels button:not(.on),.btn.ghost:not(.on)){color:#17201c;border-color:rgba(20,30,27,.34)}
+.k-clair .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul) .nb :is(output,.moins,.plus){color:var(--q-couleur,#17201c)}
+.k-clair .enq-libre :is(.card,.joueur,.ens-seul,.qr-seul) .nb :is(.moins,.plus){border-color:rgba(20,30,27,.34)}
 /* V41 : la carte d'un personnage (présentation générale) ; un personnage à la fois (un à un) ; la vidéo en grand */
 .enq.enq-libre .fiche{margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
 .enq-libre.edition .fiche{cursor:inherit}
@@ -1557,29 +1574,43 @@ function rendre(hote, data0, opts0){
    Le mot son prénom […] je le veux en gris dans la case […] quand tous les prénoms seront remplis et que la souris sera sortie du dernier prénom,
    on peut avoir la touche […] je pourrais aussi mettre un texte avant cette touche ») : ses parties sont des blocs, libres comme ceux d'une énigme
    (O.libre : {bloc : sa boîte}) ; sans boîtes (un jeu d'avant la V38), une colonne, comme avant. ---- */
-const PNOMS = {nombre: 'Le nombre de joueurs', joueurs: 'Les prénoms', bouton: 'La touche pour commencer'};
-const PBLOCS = ['nombre', 'joueurs', 'bouton'];   // V40 : plus de « texte avant la touche » (Luc : « ne sert à rien ») ; un ancien devient un texte de la page (atelier)
+const PNOMS = {nombre: 'Le nombre de joueurs', ensemble: 'Chacun son téléphone ?', joueurs: 'Les prénoms', qr: 'Le QR code', bouton: 'La touche pour commencer'};
+/* V58 (Luc, 08/12 : « le QR code, j'aurais voulu le déplacer un peu par rapport aux autres, aux 6 fiches […] Il faut trouver une solution pour que les éléments puissent être déplaçables » ;
+   « là où il est marqué « Chacun joue sur son téléphone », j'ai du mal à lire parce que il n'y a pas la possibilité de mettre un fond uni derrière ») : la question et le QR code
+   sont des blocs à part : chacun se déplace, a son cadre et son fond. Une page d'avant la V58 (sans ces blocs) les garde dans « Les prénoms ». */
+const PBLOCS = ['nombre', 'ensemble', 'joueurs', 'qr', 'bouton'];   // V40 : plus de « texte avant la touche » (Luc : « ne sert à rien ») ; un ancien devient un texte de la page (atelier)
 function parametrage(hote, data0, opts0){
   style();
   let X = normParam(data0), O = opts0 || {};
   const p0 = O.partie && Array.isArray(O.partie.joueurs) ? O.partie.joueurs : [];
   const S = {n: Math.max(X.mini, Math.min(X.maxi, p0.length || X.mini)), joueurs: p0.map(j => ({prenom: txt(j.prenom), tel: Math.max(1, +j.tel || 1), age: +j.age > 0 ? String(+j.age) : ''})), valide: p0.length > 0, pret: false,
     ensemble: O.partie && O.partie.ensemble === 'chacun' ? 'chacun' : 'un',   // V46 : un seul téléphone pour tous, ou chacun le sien
+    videos: O.partie && +O.partie.videos > 0 ? +O.partie.videos : 0,   // V58 : le téléphone qui lance les vidéos (0 : celui du joueur 1)
     rejoint: !O.edition && !!(O.partie && O.partie.rejoint && !(+O.partie.moi > 0))};   // V46 : ce téléphone vient du QR code d'un autre : « Qui es-tu ? »
   const racine = document.createElement('div'); racine.className = 'enq'; hote.appendChild(racine);
   const boites = () => O.libre && typeof O.libre === 'object' ? O.libre : null;
   const zone = b => { const l = boites(); return l ? l[b] || null : racine.querySelector(`[data-pb="${b}"]`); };
   const prenoms = () => { const z = zone('joueurs'); return z ? [...z.querySelectorAll('.prenom')] : []; };
   const complet = () => S.joueurs.slice(0, S.n).every(j => j.prenom.trim());
-  const voit = b => O.edition || (S.rejoint ? b === 'joueurs' : b === 'nombre' || (b === 'joueurs' ? S.valide : S.valide && S.pret));   // dans l'atelier : tout, pour le placer
+  const voit = b => O.edition || (S.rejoint ? b === 'joueurs' : b === 'nombre' || (['ensemble', 'joueurs', 'qr'].includes(b) ? S.valide : S.valide && S.pret));   // dans l'atelier : tout, pour le placer
+  const aPart = b => !boites() || (Array.isArray(O.blocs) ? O.blocs.includes(b) : !!zone(b));   // V58 : la page a ce bloc (sinon, il reste dans « Les prénoms »)
+  const qrVu = () => X.telephones && !S.rejoint && (O.edition || (chacun() && complet()));   // V58 : le QR code arrive quand tous les prénoms sont écrits
   const chacun = () => X.telephones && S.ensemble === 'chacun' && S.n > 1;
   const liste = ch => S.joueurs.slice(0, S.n).map(j => ({prenom: j.prenom.trim(), tel: ch ? Math.min(j.tel, S.n) : 1, age: +j.age > 0 ? +j.age : null}));
-  const mots = () => ({autre: X.autre, suite: X.suite});
+  const mots = () => ({autre: X.autre, suite: X.suite, video: X.videoAilleurs});   // V58 : « La vidéo passe sur le téléphone de »
+  /* V58 (Luc, 08/12 : « on choisit lequel de tous aura les vidéos EN AUTOMATIQUE. Et les autres n'auront pas les vidéos en automatique, ils auront les vidéos à la demande ») */
+  const vidVu = () => X.telephones && !S.rejoint && (O.edition || chacun());
+  const telsVid = () => { const T = [...new Set(liste(true).map(j => j.tel))].sort((a, b) => a - b); return O.edition && T.length < 2 ? [1, 2] : T; };
+  const telVideos = () => { const T = telsVid(), L = liste(true); return T.includes(S.videos) ? S.videos : (L[0] ? L[0].tel : 1); };   // au départ : celui du joueur 1
+  const nomVid = t => (X.telephone + ' ' + t).trim() + (k => k ? ' · ' + k : '')(liste(true).filter(j => j.tel === t && j.prenom).map(j => j.prenom).join(', '));
+  const vidH = () => vidVu() ? `<div class="ens-videos">${X.videos.trim() ? `<span class="lib">${esc(X.videos)}</span>` : ''}<div class="tels">${telsVid().map(t => `<button type="button" data-vid="${t}" class="t-bloc t-choix${telVideos() === t ? ' on' : ''}" aria-pressed="${telVideos() === t}">${esc(nomVid(t))}</button>`).join('')}</div></div>` : '';
+  const majEns = () => poser(aPart('ensemble') ? 'ensemble' : 'joueurs');
   function majQR(){   // V46 : le QR code des autres téléphones : le même jeu, avec les prénoms, les âges, les téléphones ; il arrive quand tous les prénoms sont écrits
-    const z = zone('joueurs'), f = z && z.querySelector('.qr-rej'); if(!f) return;
+    if(aPart('qr') && voit('qr')){ const z = zone('qr'), a = !!(z && z.querySelector('.qr-rej')); if(a !== !!qrVu()){ poser('qr'); return; } }   // V58 : son bloc arrive (ou repart)
+    const z = zone(aPart('qr') ? 'qr' : 'joueurs'), f = z && z.querySelector('.qr-rej'); if(!f) return;
     f.hidden = !O.edition && !complet(); if(f.hidden) return;
     const c = f.querySelector('canvas'), L = O.edition && !complet() ? [{prenom: 'Luc', tel: 1, age: 45}, {prenom: 'Emma', tel: 2, age: 9}] : liste(true);
-    try{ window.QR.dessiner(c, typeof O.lien === 'function' ? O.lien(L) : location.href, {px: 4}); }catch(e){ f.hidden = true; }
+    try{ window.QR.dessiner(c, typeof O.lien === 'function' ? O.lien(L, telVideos() !== (L[0] || {}).tel ? telVideos() : 0) : location.href, {px: 4}); }catch(e){ f.hidden = true; }   // V58 : avec le téléphone des vidéos (s'il n'est pas celui du joueur 1)
   }
   function html(b){
     if(b === 'nombre') return `<div class="card nombre"><h3>${esc(X.question)}</h3><div class="nb"><button type="button" class="moins" aria-label="Un joueur de moins"${S.n <= X.mini ? ' disabled' : ''}>−</button><output aria-live="polite">${S.n}</output><button type="button" class="plus" aria-label="Un joueur de plus"${S.n >= X.maxi ? ' disabled' : ''}>+</button>`
@@ -1589,11 +1620,15 @@ function parametrage(hote, data0, opts0){
       return `<div class="qui-es"><h3>${esc(X.quiEs)}</h3><div class="tels">${(M.length ? M : L).map(([j, i]) => `<button type="button" class="btn t-bloc" data-moi="${j.tel}">${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(j.prenom)}</button>`).join('')}</div></div>`;
     }
     const tels = X.telephones && (O.edition || chacun());
-    if(b === 'joueurs') return (X.telephones && (O.edition || S.n > 1) ? `<div class="ensemble">${X.plusieurs.trim() ? `<span class="lib">${esc(X.plusieurs)}</span>` : ''}<div class="tels">${[['un', X.unSeul], ['chacun', X.chacun]].map(([k, t]) => `<button type="button" data-ens="${k}" class="t-bloc t-choix${S.ensemble === k ? ' on' : ''}" aria-pressed="${S.ensemble === k}">${esc(t)}</button>`).join('')}</div></div>` : '')
+    const qrH = c => `<figure class="qr-rej${c}" hidden><canvas role="img" aria-label="QR code"></canvas>${X.qr.trim() ? `<figcaption>${esc(X.qr)}</figcaption>` : ''}</figure>`;   // V46 (Luc : « un QR code sous Joueur 1, Joueur 2 »)
+    const ensH = c => X.telephones && (O.edition || S.n > 1) ? `<div class="ensemble${c}">${X.plusieurs.trim() ? `<span class="lib">${esc(X.plusieurs)}</span>` : ''}<div class="tels">${[['un', X.unSeul], ['chacun', X.chacun]].map(([k, t]) => `<button type="button" data-ens="${k}" class="t-bloc t-choix${S.ensemble === k ? ' on' : ''}" aria-pressed="${S.ensemble === k}">${esc(t)}</button>`).join('')}</div>${vidH()}</div>` : '';
+    if(b === 'ensemble') return ensH(' ens-seul');   // V58 : son bloc à elle
+    if(b === 'qr') return qrVu() ? qrH(' qr-seul') : '';   // V58 : son bloc à lui
+    if(b === 'joueurs') return (aPart('ensemble') ? '' : ensH(''))   // V58 : une page d'avant : la question reste ici
       + `<div class="joueurs">${S.joueurs.slice(0, S.n).map((j, i) => `<div class="joueur" data-j="${i}"><label class="j-nom"><span class="lib">${esc((X.joueur + ' ' + (i + 1)).trim())} :</span><input type="text" class="prenom" autocomplete="off" placeholder="${esc(X.prenom)}" aria-label="${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(X.prenom || 'son prénom')}" value="${esc(j.prenom)}"></label>`
       + (X.ages ? `<label class="j-age"><input type="text" class="age" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="${esc(X.age)}" aria-label="${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(X.age || 'son âge')}" value="${esc(j.age)}">${X.ans.trim() ? `<span class="lib">${esc(X.ans)}</span>` : ''}</label>` : '')   // V46 : son âge
       + (tels ? `<div class="j-tel">${X.quelTel.trim() ? `<span class="lib">${esc(X.quelTel)}</span>` : ''}<div class="tels">${Array.from({length: S.n}, (x, k) => `<button type="button" data-tel="${k + 1}" class="t-bloc t-choix${j.tel === k + 1 ? ' on' : ''}" aria-pressed="${j.tel === k + 1}">${esc(X.telephone)} ${k + 1}</button>`).join('')}</div></div>` : '') + '</div>').join('')}</div>`
-      + (tels ? `<figure class="qr-rej" hidden><canvas role="img" aria-label="QR code"></canvas>${X.qr.trim() ? `<figcaption>${esc(X.qr)}</figcaption>` : ''}</figure>` : '');   // V46 (Luc : « un QR code sous Joueur 1, Joueur 2 »)
+      + (tels && !aPart('qr') ? qrH('') : '');
     return `<button class="btn full go" type="button">${esc(X.bouton)}</button>`;
   }
   function poser(b, vient){
@@ -1602,7 +1637,7 @@ function parametrage(hote, data0, opts0){
     if(boites()){ if(!h && O.edition) h = `<div class="enq-place">${esc(PNOMS[b])}</div>`;
       z.innerHTML = h ? `<div class="enq enq-libre${O.format === 'pc' ? ' pc' : ''}${vient ? ' enq-vient' : ''}" data-pb="${b}">${h}</div>` : ''; }
     else { z.innerHTML = h; z.classList.toggle('enq-vient', !!vient && !!h); }
-    if(b === 'joueurs') majQR();
+    if(b === 'joueurs' || b === 'qr') majQR();
   }
   function tout(){
     S.n = Math.max(X.mini, Math.min(X.maxi, S.n));
@@ -1621,18 +1656,19 @@ function parametrage(hote, data0, opts0){
     if(c('.moins')){ S.n--; S.pret = S.pret && complet(); tout(); }
     else if(c('.plus')){ S.n++; S.pret = false; tout(); }
     else if(c('.valider')){ S.valide = true; tout(); const f = prenoms().find(x => !x.value.trim()); if(f) f.focus(); }
-    else if((b = c('[data-tel]'))){ const j = S.joueurs[+c('[data-j]').dataset.j]; j.tel = +b.dataset.tel; poser('joueurs'); }
+    else if((b = c('[data-tel]'))){ const j = S.joueurs[+c('[data-j]').dataset.j]; j.tel = +b.dataset.tel; poser('joueurs'); if(aPart('qr')) majQR(); if(aPart('ensemble')) poser('ensemble'); }   // V58 : les téléphones des vidéos suivent
+    else if((b = c('[data-vid]'))){ S.videos = +b.dataset.vid || 0; majEns(); majQR(); }   // V58 : le téléphone qui lance les vidéos
     else if((b = c('[data-ens]'))){ S.ensemble = b.dataset.ens === 'chacun' ? 'chacun' : 'un';   // V46 : chacun le sien : au départ, chaque joueur sur son téléphone
-      if(S.ensemble === 'chacun' && S.joueurs.every(j => j.tel === 1)) S.joueurs.forEach((j, i) => { j.tel = i + 1; }); poser('joueurs'); }
+      if(S.ensemble === 'chacun' && S.joueurs.every(j => j.tel === 1)) S.joueurs.forEach((j, i) => { j.tel = i + 1; }); poser('ensemble'); poser('joueurs'); poser('qr'); }   // V58 : chacun son bloc
     else if((b = c('[data-moi]'))){   // V46 : un autre téléphone : « Qui es-tu ? »
       if(O.edition){ toast(hote, 'Dans le jeu, on passe à la page suivante.'); return; }
-      if(O.quandFini) O.quandFini({joueurs: liste(true), ensemble: 'chacun', moi: +b.dataset.moi || 1, mots: mots()});
+      if(O.quandFini) O.quandFini({joueurs: liste(true), ensemble: 'chacun', moi: +b.dataset.moi || 1, mots: mots(), videos: S.videos, vidEnsemble: X.videosEnsemble});   // V58 : le téléphone des vidéos, venu du QR code
     }
     else if(c('.go')){
       const ch = chacun(), L = liste(ch);
       if(L.some(j => !j.prenom)){ toast(hote, 'Écris le prénom de chaque joueur'); const i = L.findIndex(j => !j.prenom), f = prenoms()[i]; if(f) f.focus(); return; }
       if(O.edition){ toast(hote, 'Dans le jeu, on passe à la page suivante.'); return; }
-      if(O.quandFini) O.quandFini({joueurs: L, ensemble: ch ? 'chacun' : 'un', moi: L[0].tel, mots: mots()});   // V46 : ce téléphone est celui du joueur 1
+      if(O.quandFini) O.quandFini({joueurs: L, ensemble: ch ? 'chacun' : 'un', moi: L[0].tel, mots: mots(), videos: ch ? telVideos() : 0, vidEnsemble: X.videosEnsemble});   // V46 : ce téléphone est celui du joueur 1 ; V58 : celui des vidéos
     }
   };
   const saisie = e => {
@@ -1640,6 +1676,7 @@ function parametrage(hote, data0, opts0){
     if(!e.target.classList.contains('prenom')) return;
     S.joueurs[+e.target.closest('[data-j]').dataset.j].prenom = e.target.value;
     if(S.pret && !complet()){ S.pret = false; poser('bouton'); }   // un prénom effacé : la touche repart
+    const zv = zone(aPart('ensemble') ? 'ensemble' : 'joueurs'); if(zv) zv.querySelectorAll('[data-vid]').forEach(t => { const v = nomVid(+t.dataset.vid); if(t.textContent !== v) t.textContent = v; });   // V58 : les prénoms sur les touches des vidéos
     majQR();
   };
   const sortie = e => { if(e.target.classList && (e.target.classList.contains('prenom') || e.target.classList.contains('age'))) setTimeout(devientPret, 0); };   // V46 : son âge aussi   // sorti d'une case : tout est écrit ? la touche arrive
@@ -1798,8 +1835,8 @@ function personnages(hote, data0, opts0){
     detruire(){ hote.removeEventListener('click', clic); if(ro) ro.disconnect(); cancelAnimationFrame(tAj); taire(); fermerGrand(); Object.values(boites()).forEach(z => { if(z) z.innerHTML = ''; }); racine.remove(); hote.querySelectorAll('.enq-toast').forEach(x => x.remove()); }};
 }
 
-const CADRE0 = {joueurs: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
+const CADRE0 = {joueurs: 'sans', ensemble: 'sans', qr: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 57, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 58, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

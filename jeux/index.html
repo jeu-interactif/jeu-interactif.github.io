@@ -49,6 +49,14 @@ h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-
 #quitter:hover,#quitter:focus-visible{opacity:1}
 .ver{position:fixed;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:11px;letter-spacing:.04em;color:#9fb0aa;opacity:.5;pointer-events:none}
 body.en-jeu .ver{display:none}
+/* V58 (Luc, 08/12 : « quand on est rentré dans le joueur numéro 2, il n'y a pas eu la proposition d'installer l'application […] il est sur une page web ») :
+   dans un jeu ouvert dans le navigateur (aussi par le QR code d'un autre téléphone), la proposition d'installer l'application, en haut à droite */
+#invInstall{position:absolute;z-index:3;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));max-width:calc(100% - 140px);display:flex;align-items:center;gap:6px;padding:4px 4px 4px 6px;border-radius:18px;border:1px solid rgba(124,196,176,.55);background:rgba(11,21,19,.86);color:#cfe9e1;font-size:13.5px;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#invInstall[hidden]{display:none}
+#installerJeu{min-height:32px;padding:0 14px;border-radius:999px;border:0;background:#e0b860;color:#10201d;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+#invInstall .aide{padding:2px 4px 2px 8px}
+#installerNon{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:#cfe9e1;font:inherit;font-size:15px;cursor:pointer;opacity:.8}
+#installerNon:hover,#installerNon:focus-visible{opacity:1;background:rgba(255,255,255,.08)}
 @media (prefers-reduced-motion: reduce){.carte{transition:none}}
 </style>
 </head>
@@ -61,9 +69,10 @@ body.en-jeu .ver{display:none}
     <p id="aideIos" hidden>Sur iPhone ou iPad : touche « Partager », puis « Sur l’écran d’accueil ».</p>
   </div>
 </main>
-<div id="joueur" hidden><iframe id="cadre" title="Le jeu" allow="autoplay; fullscreen; microphone"></iframe><button type="button" id="quitter" aria-label="Revenir aux jeux">‹ Les jeux</button></div>
-<p class="ver">V57</p>
-<script src="/moteur/projet.js?v=57"></script>
+<div id="joueur" hidden><iframe id="cadre" title="Le jeu" allow="autoplay; fullscreen; microphone"></iframe><button type="button" id="quitter" aria-label="Revenir aux jeux">‹ Les jeux</button>
+  <div id="invInstall" role="group" aria-label="Installer l’application" hidden><button type="button" id="installerJeu" hidden>⤓ Installer l’application</button><span class="aide" id="aideJeu" hidden></span><button type="button" id="installerNon" aria-label="Pas maintenant" title="Pas maintenant">✕</button></div></div>
+<p class="ver">V58</p>
+<script src="/moteur/projet.js?v=58"></script>
 <script>
 (function(){
 'use strict';
@@ -93,37 +102,49 @@ function dessiner(){
     return `<button type="button" class="carte" data-j="${esc(j.id)}"><span class="vign"${v ? ` style="background-image:url('${esc(v)}')"` : ''}>${v ? '' : `<span class="lettre">${esc(initiale(j.nom))}</span>`}${nom === num ? '' : `<span class="num">${esc(num)}</span>`}</span>`
       + `<span class="corps"><span class="nom">${esc(nom)}</span>${phrase(j) ? `<span class="mot">${esc(phrase(j))}</span>` : ''}<span class="jouer">▶ Jouer</span></span></button>`; }).join('');
 }
-function ouvrir(id, sansHistoire, e, p, m){   // V46 : e : les joueurs venus du QR code d'un autre téléphone ; V51 : p : le code de la partie ; V52 : m : l'écran du meneur
+function ouvrir(id, sansHistoire, e, p, m, v){   // V58 : v : le téléphone des vidéos   // V46 : e : les joueurs venus du QR code d'un autre téléphone ; V51 : p : le code de la partie ; V52 : m : l'écran du meneur
   if(!P || !Projet.trouver(P.jeux, id)) return;
   enJeu = id; document.body.classList.add('en-jeu');
-  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + (m ? '&meneur=' + encodeURIComponent(m) : '') + '&v=57' + (e ? '#e=' + e + (p ? '&p=' + p : '') : '');
+  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + (m ? '&meneur=' + encodeURIComponent(m) : '') + '&v=58' + (e ? '#e=' + e + (p ? '&p=' + p : '') + (v ? '&v=' + v : '') : '');
   $('joueur').hidden = false; $('accueil').hidden = true;
   if(!sansHistoire) history.pushState({jeu: id}, '', '#' + encodeURIComponent(id));
   if(!appli() && document.documentElement.requestFullscreen && !document.fullscreenElement){   // dans le navigateur : en plein écran, sans les barres de Chrome
     document.documentElement.requestFullscreen({navigationUI: 'hide'}).then(() => { pleinEcran = true; }).catch(() => {}); }
   setTimeout(() => { try{ $('cadre').focus(); }catch(e){} }, 50);
+  proposerInstall();
 }
 function fermer(){
   if(!enJeu) return;
   enJeu = ''; document.body.classList.remove('en-jeu');
-  $('cadre').src = 'about:blank'; $('joueur').hidden = true; $('accueil').hidden = false;
+  $('cadre').src = 'about:blank'; $('joueur').hidden = true; $('accueil').hidden = false; proposerInstall();
   if(pleinEcran && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   pleinEcran = false;
 }
 $('liste').addEventListener('click', e => { const c = e.target.closest('[data-j]'); if(c) ouvrir(c.dataset.j); });
 $('quitter').onclick = () => { if(history.state && history.state.jeu) history.back(); else { fermer(); history.replaceState(null, '', location.pathname + location.search); } };
-const lien = () => { const [h, ...r] = location.hash.slice(1).split('&'), e = (r.find(x => x.indexOf('e=') === 0) || '').slice(2), p = ((r.find(x => x.indexOf('p=') === 0) || '').slice(2).match(/^[a-z0-9]{6,24}$/) || [''])[0]; let id = '', m = ''; try{ id = decodeURIComponent(h || ''); m = decodeURIComponent((r.find(x => x.indexOf('meneur=') === 0) || '').slice(7)); }catch(x){} return {id, e, p, m}; };   // V46 : #<jeu>&e=<les joueurs> ; V51 : &p=<la partie>
+const lien = () => { const [h, ...r] = location.hash.slice(1).split('&'), e = (r.find(x => x.indexOf('e=') === 0) || '').slice(2), p = ((r.find(x => x.indexOf('p=') === 0) || '').slice(2).match(/^[a-z0-9]{6,24}$/) || [''])[0]; let id = '', m = ''; try{ id = decodeURIComponent(h || ''); m = decodeURIComponent((r.find(x => x.indexOf('meneur=') === 0) || '').slice(7)); }catch(x){} const v = ((r.find(x => x.indexOf('v=') === 0) || '').slice(2).match(/^\d{1,2}$/) || [''])[0]; return {id, e, p, m, v}; };   // V58 : &v=<le téléphone des vidéos>   // V46 : #<jeu>&e=<les joueurs> ; V51 : &p=<la partie>
 addEventListener('popstate', () => { const {id, m} = lien(); if(id && P && Projet.trouver(P.jeux, id)) ouvrir(id, true, '', '', m); else fermer(); });
 addEventListener('keydown', e => { if(e.key === 'Escape' && enJeu && !document.fullscreenElement) $('quitter').click(); });
 // installer l'application (plus les barres de Chrome en haut)
-let invite = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; $('zoneInstaller').hidden = false; $('installer').hidden = false; });
-$('installer').onclick = async () => { if(!invite) return; invite.prompt(); try{ await invite.userChoice; }catch(e){} invite = null; $('zoneInstaller').hidden = true; };
-addEventListener('appinstalled', () => { $('zoneInstaller').hidden = true; });
-if(!appli() && /iphone|ipad|ipod/i.test(navigator.userAgent)){ $('zoneInstaller').hidden = false; $('installer').hidden = true; $('aideIos').hidden = false; }
+let invite = null, installee = false, tard = false;
+const ios = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // V58 : l'iPad aussi
+const mobile = () => ios() || /android|mobile/i.test(navigator.userAgent);
+const nonMerci = () => { try{ return sessionStorage.getItem('jeux-installer') === 'non'; }catch(e){ return false; } };
+function proposerInstall(){   // V58 : dans un jeu aussi (le joueur venu par le QR code est sur une page web)
+  const z = $('invInstall'), bouton = !!invite, aide = !bouton && (ios() ? 'Pour l’installer : touche « Partager », puis « Sur l’écran d’accueil ».' : tard && mobile() ? 'Pour l’installer : menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».' : '');
+  z.hidden = !enJeu || appli() || installee || nonMerci() || !(bouton || aide);
+  $('installerJeu').hidden = !bouton; $('aideJeu').hidden = !aide; $('aideJeu').textContent = aide;
+}
+async function installer(){ if(!invite) return; const i = invite; invite = null; i.prompt(); try{ await i.userChoice; }catch(e){} $('zoneInstaller').hidden = true; proposerInstall(); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; $('zoneInstaller').hidden = false; $('installer').hidden = false; $('aideIos').hidden = true; proposerInstall(); });
+$('installer').onclick = installer; $('installerJeu').onclick = installer;
+$('installerNon').onclick = () => { try{ sessionStorage.setItem('jeux-installer', 'non'); }catch(e){} $('invInstall').hidden = true; };
+addEventListener('appinstalled', () => { installee = true; invite = null; $('zoneInstaller').hidden = true; proposerInstall(); });
+if(!appli() && ios()){ $('zoneInstaller').hidden = false; $('installer').hidden = true; $('aideIos').hidden = false; }
+setTimeout(() => { tard = true; proposerInstall(); }, 6000);   // sur un téléphone Android dont le navigateur ne propose rien : le chemin par son menu
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
-Projet.charger().then(o => { P = o; dessiner(); const {id, e, p, m} = lien(); if(id && P && Projet.trouver(P.jeux, id)){ if(e) try{ history.replaceState({jeu: id}, '', '#' + encodeURIComponent(id)); }catch(x){} ouvrir(id, true, e, p, m); } });
-window.LesJeux = {version: 57, ouvrir, fermer, jeux: () => (P && P.jeux || []).map(j => j.id)};
+Projet.charger().then(o => { P = o; dessiner(); const {id, e, p, m, v} = lien(); if(id && P && Projet.trouver(P.jeux, id)){ if(e) try{ history.replaceState({jeu: id}, '', '#' + encodeURIComponent(id)); }catch(x){} ouvrir(id, true, e, p, m, v); } });
+window.LesJeux = {version: 58, ouvrir, fermer, jeux: () => (P && P.jeux || []).map(j => j.id)};
 })();
 </script>
 </body>

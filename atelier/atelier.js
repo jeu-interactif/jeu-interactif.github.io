@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V57 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V58 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -562,14 +562,15 @@ function remettreDisposition(p){   // « Remettre la disposition proposée » : 
 function dispositionParam(X, f){   // rend {bloc ou 'titre' / 'texte' : {x, y, l, h, z, taille, align}}, en % de l'écran (FORMATS)
   const pc = f === 'pc', H = FORMATS[f][1], n = Math.max(1, Math.min(X.maxi, pc ? 4 : 3)), carte = 92 + (X.telephones ? 70 : 0) + 10;
   const hj = +((pc ? Math.ceil(n/2) : n)*carte/H*100).toFixed(1), r1 = v => +v.toFixed(1);
-  if(pc){ const yj = 43, ya = r1(yj + hj + 1.5);
+  const he = r1((pc ? 52 : 76)/H*100), hq = r1(150/H*100);   // V58 : la question « Chacun joue… » et le QR code ont leur bloc
+  if(pc){ const ye = 42, yj = r1(ye + he + .5), yq = r1(yj + hj + 1.5);
     return {titre: {x: 10, y: 7, l: 80, h: 9, taille: 56, align: 'center'}, texte: {x: 15, y: 17, l: 70, h: 5, taille: 20, align: 'center'},
-            nombre: {x: 30, y: 25, l: 40, h: 16, z: 0, taille: 16, align: 'center'}, joueurs: {x: 20, y: yj, l: 60, h: hj, z: 0, taille: 16},
-            bouton: {x: 37.5, y: ya, l: 25, h: 8, z: 0, taille: 16}}; }
-  const yj = 34.5, ya = r1(yj + hj + 1);
+            nombre: {x: 30, y: 25, l: 40, h: 16, z: 0, taille: 16, align: 'center'}, ensemble: {x: 20, y: ye, l: 60, h: he, z: 0, taille: 16}, joueurs: {x: 20, y: yj, l: 60, h: hj, z: 0, taille: 16},
+            qr: {x: 20, y: yq, l: 36, h: hq, z: 0, taille: 16}, bouton: {x: 57.5, y: r1(yq + (hq - 8)/2), l: 22.5, h: 8, z: 0, taille: 16}}; }
+  const ye = 34, yj = r1(ye + he + .5), yq = r1(yj + hj + 1);
   return {titre: {x: 5, y: 3.5, l: 90, h: 6, taille: 34, align: 'center'}, texte: {x: 6, y: 10, l: 88, h: 6, taille: 16, align: 'center'},
-          nombre: {x: 4, y: 17, l: 92, h: 16, z: 0, taille: 16, align: 'center'}, joueurs: {x: 4, y: yj, l: 92, h: hj, z: 0, taille: 16},
-          bouton: {x: 4, y: ya, l: 92, h: 6.5, z: 0, taille: 16}};
+          nombre: {x: 4, y: 17, l: 92, h: 16, z: 0, taille: 16, align: 'center'}, ensemble: {x: 4, y: ye, l: 92, h: he, z: 0, taille: 16}, joueurs: {x: 4, y: yj, l: 92, h: hj, z: 0, taille: 16},
+          qr: {x: 4, y: yq, l: 92, h: hq, z: 0, taille: 16}, bouton: {x: 4, y: r1(yq + hq + 1), l: 92, h: 6.5, z: 0, taille: 16}};
 }
 function assurerParam(p){   // chaque partie de la page de paramétrage a son bloc ; une page d'avant la V38 est convertie une fois
   const E = window.Enigmes; if(!p || p.type !== 'parametrage' || !E || !E.PBLOCS || !Array.isArray(p.elements)) return p;
@@ -587,7 +588,26 @@ function assurerParam(p){   // chaque partie de la page de paramétrage a son bl
     if(X.texte.trim()){ const id = nouvelId('e'); p.elements.push({id, type: 'texte', style: 'normal', texte: X.texte}); poser(id, 'texte'); }
     X.titre = ''; X.texte = '';
   }
-  manque.forEach(b => { let id = idBloc(b); while(p.elements.some(e => e.id === id)) id += '-'; p.elements.push({id, type: 'bloc', bloc: b}); poser(id, b); });
+  const J = p.elements.find(e => e.type === 'bloc' && e.bloc === 'joueurs');
+  manque.forEach(b => { let id = idBloc(b); while(p.elements.some(e => e.id === id)) id += '-';
+    const e = {id, type: 'bloc', bloc: b};
+    if(!J || (b !== 'ensemble' && b !== 'qr')){ p.elements.push(e); poser(id, b); return; }
+    /* V58 (Luc : « le QR code, j'aurais voulu le déplacer un peu par rapport aux autres, aux 6 fiches ») : une page d'avant : la question (en haut des prénoms)
+       et le QR code (dessous) deviennent des blocs, là où ils étaient ; ce qui était sous les prénoms descend d'autant (le QR code le poussait déjà) */
+    ['police', 'couleur', 'gras', 'italique', 'souligne', 'souligneCouleur', 'barre', 'surligne'].concat(b === 'ensemble' ? ['parties'] : []).forEach(k => { if(J[k] !== undefined) e[k] = clone(J[k]); });
+    const k0 = p.elements.indexOf(J); p.elements.splice(b === 'ensemble' ? k0 : k0 + 1, 0, e);
+    ['tel', 'pc'].forEach(f => {
+      const M = p.mises[f] = p.mises[f] || {}; if(!M[J.id]){ M[id] = Object.assign({}, D[f][b]); return; }
+      const j = M[J.id] = Object.assign({}, M[J.id]);   // une copie : une autre copie de la page garde les siennes
+      const H = FORMATS[f][1], k = (+j.taille || 16)/16, r1 = v => +(+v).toFixed(1), m = {x: +j.x, l: +j.l, z: +j.z || 0, taille: +j.taille || 16};
+      if(j.align) m.align = j.align; if(j.cache) m.cache = true;
+      if(b === 'ensemble'){ const he = r1((f === 'pc' ? 52 : 76)*k/H*100); M[id] = Object.assign(m, {y: +j.y, h: he}); j.y = r1(+j.y + he); j.h = Math.max(3, r1(+j.h - he)); return; }
+      const hq = r1(150*k/H*100), bas = r1(+j.y + +j.h);
+      p.elements.forEach(x => { if(x.id === id || x.id === J.id) return; const q = M[x.id]; if(!q || (q.plein && x.type === 'image')) return;
+        if(+q.y >= bas - .3 && +q.x < +j.x + +j.l && +q.x + +q.l > +j.x) M[x.id] = Object.assign({}, q, {y: r1(+q.y + hq)}); });
+      M[id] = Object.assign(m, {y: bas, h: hq});
+    });
+  });
   return p;
 }
 let fondSel = '';   // le fond ouvert dans l'onglet Fond
@@ -751,7 +771,7 @@ const M = () => { try{ return jeu.contentWindow && jeu.contentWindow.Jeu; }catch
 function appliquer(){
   const m = M(); if(!m) return;
   const j = jeuCourant();
-  m.appliquer(j ? resoudre(j) : {pages: []});
+  m.appliquer(j ? Object.assign(resoudre(j), {id: j.id}) : {pages: []});   // V58 : son id (le QR code mène à ce jeu)
   if(j && m.page() !== sel.page) m.montrer(sel.page);
   m.choisir(mode === 'modifier' ? sel.el : null);
 }
@@ -1313,6 +1333,11 @@ function supprimerParTouche(){   // V56 : la touche Suppr retire l'élément cho
   fermerCtx(); return true;
 }
 const toucheSuppr = (ev, retour) => (ev.key === 'Delete' || (retour && ev.key === 'Backspace')) && !ev.ctrlKey && !ev.metaKey && !ev.altKey;
+document.addEventListener('keydown', ev => {   // V58 : les flèches du clavier déplacent un peu ce qui est choisi dans l'aperçu (Maj : dix fois plus), quand rien d'autre ne les prend
+  if(!/^Arrow/.test(ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey || mode !== 'modifier' || champ(ev.target) || !$('menuCtx').hidden || !$('confVoile').hidden || !$('cleVoile').hidden || !$('menu').hidden) return;
+  if(ev.target !== document.body && !ev.target.closest('#boite')) return;
+  const m = M(); if(m && m.fleche && m.fleche(ev.key, ev.shiftKey)) ev.preventDefault();
+});
 document.addEventListener('keydown', ev => {   // dans l'atelier : seulement Suppr (pas la touche ⌫), et pas dans une case ni un menu
   if(!toucheSuppr(ev, false) || champ(ev.target) || !$('menuCtx').hidden || !$('confVoile').hidden || !$('cleVoile').hidden || !$('menu').hidden) return;
   if(ev.target !== document.body && !ev.target.closest('#boite, #calques, .onglets-dos')) return;
@@ -2248,10 +2273,10 @@ function dossierQ(p, X, b){
   }
   if(b.id === 'photo' && eb){   // V37 : comme le dossier d'une image ; V56 : le carré de la photo (« Choisir » dedans), sa largeur et sa hauteur à côté
     return casePh({act: 'photo', im: X.photo, sorte: 'photo', ouvert: qPhoto === 'photo', aide: AIDE_BLOC.photo, idee: {attr: 'data-k="photoIdee"', v: X.photoIdee}, sans: 'sansphoto',
-        galerie: qGalerie('photo', X.photo), cote: '<span class="lib-pas">Largeur</span><div id="qL"></div><span class="lib-pas">Hauteur</span><div id="qH"></div>'})
-      + ligneOeil('Sur la page', !b.cache, b.cache ? 'montre' : 'cache', 'sur la page') + qPour(b);   // V46 ; V57 : l'œil
+        galerie: qGalerie('photo', X.photo), cote: '<span class="lib-pas">Largeur</span><div id="qL"></div><span class="lib-pas">Hauteur</span><div id="qH"></div>' + oeilB(!b.cache, b.cache ? 'montre' : 'cache', 'sur la page')})
+      + qPour(b);   // V46 ; V57 : l'œil ; V58 : à côté de sa taille
   }
-  const vu = ligneOeil('Sur la page', !b.cache, b.cache ? 'montre' : 'cache', 'sur la page', 'q-vu'), apres = [];   // V57 : l'œil   // V40 : dans « Le bloc », à la fin ; apres : les autres parties du bloc
+  const vu = oeilB(!b.cache, b.cache ? 'montre' : 'cache', 'sur la page'), apres = [];   // V57 : l'œil ; V58 : à côté de « Le bloc »   // V40 : dans « Le bloc », à la fin ; apres : les autres parties du bloc
   let h = eb ? '' : `<div class="q-haut">${ligneOeil('Sur la page', !b.cache, b.cache ? 'montre' : 'cache', 'sur la page')}`
     + (eb ? '' : (format === 'pc' ? `<div class="seg" aria-label="Sur l'ordinateur">${qPuce('pc:large', b.pc === 'large', 'Toute la largeur')}${qPuce('pc:gauche', b.pc === 'gauche', 'À gauche')}${qPuce('pc:droite', b.pc === 'droite', 'À droite')}</div>` : '')
       + `<span class="q-fl"><button type="button" data-a="haut" aria-label="Plus haut"${i <= 0 ? ' disabled' : ''}>↑</button><button type="button" data-a="bas" aria-label="Plus bas"${i >= X.blocs.length - 1 ? ' disabled' : ''}>↓</button></span>`) + '</div>';
@@ -2394,6 +2419,7 @@ function dossierQ(p, X, b){
   return h + qPour(b) + qPlace(eb, 'q', b.id, vu, b.cache);   // V46 : à plusieurs, puis le bloc
 }
 const qTitre = t => `<p class="q-partie-t">${esc(t)}</p>`;   // V40 : une partie du bloc (la question, les chiffres, la touche…)
+const qTitreOeil = (t, oeil, k) => `<p class="q-partie-t t-oeil"${k ? ` data-tp="${k}"` : ''}><span>${esc(t)}</span>${oeil}</p>`;   // V58 : le titre, puis son œil (sans « Sur la page », « Sur la carte »)
 /* V54 (Luc : « Ça n'a pas de sens de marquer 2 fois le même mot ») : partout, sous le titre d'une partie, l'étiquette qui redit ce titre est retirée */
 const motsDe = t => String(t || '').toLowerCase().replace(/[^a-z0-9àâäçéèêëîïôöùûüÿœæ]+/gi, ' ').trim();
 function epurer(){
@@ -2483,9 +2509,9 @@ const voirMsg = (k, i) => setTimeout(() => { const m = M(); if(m && m.message) m
 const qCouleurs = (lib, a, v, L, forme) => `<div class="ligne-coul"><span class="lib">${lib}</span>${ddCoul(lib, c => a + c, v, L, forme || 'fond')}</div>`;   // V56 : une couleur : sa liste
 const PARTIES = {chiffres: {taille: 34}, touche: {taille: 16}, nom: {taille: 22}};   // V41 : le nom d'un personnage   // V40 : les parties d'un bloc qui ont leur allure à elles (la taille d'origine de leurs lettres)
 const TAILLE_TOUCHE = {petite: 13, moyenne: 16, grande: 19};   // V40 : la taille des lettres d'une petite, moyenne, grande touche
-const forme0 = eb => eb.bloc === 'joueurs' || /^f-/.test(eb.bloc || '') ? 'petite' : 'moyenne';   // V40 : la taille d'une touche que Luc n'a pas choisie (les téléphones : petites, Luc : « des petites touches plus discrètes »)
+const forme0 = eb => eb.bloc === 'joueurs' || eb.bloc === 'ensemble' || /^f-/.test(eb.bloc || '') ? 'petite' : 'moyenne';   // V40 : la taille d'une touche que Luc n'a pas choisie (les téléphones : petites, Luc : « des petites touches plus discrètes »)
 const taille0 = (eb, c) => c === 'touche' ? TAILLE_TOUCHE[((eb.parties || {}).touche || {}).forme || forme0(eb)] : c === 'nom' && eb.bloc === 'u-nom' ? 32 : c === 'nom' && eb.bloc === 'cartes' ? 15 : c === 'nom' && eb.bloc === 'ordre' ? 13 : c === 'chiffres' && eb.bloc === 'reponse' ? 22 : c === 'chiffres' && eb.bloc === 'grille' ? 20 : PARTIES[c].taille;   // V47 ; V48 : les nombres des dalles
-const AVEC_CADRE = ['nombre', 'joueurs', 'regles', 'reponse', 'temoignages', 'u-nom', 'u-resume', 'u-histoire'];
+const AVEC_CADRE = ['nombre', 'ensemble', 'joueurs', 'qr', 'regles', 'reponse', 'temoignages', 'u-nom', 'u-resume', 'u-histoire'];
 const avecCadre = b => AVEC_CADRE.includes(b) || /^f-/.test(b || '');   // V41 : les cartes des personnages aussi   // V40 : les blocs qui ont un cadre (une carte)
 const FONDS_CADRE = [['#0b1513', 'Nuit'], ['#10201c', 'Vert sombre'], ['#16213a', 'Bleu nuit'], ['#2b1d2e', 'Prune'], ['#33261a', 'Brun'], ['#000000', 'Noir'], ['#e9e1d3', 'Ivoire'], ['#ffffff', 'Blanc']];
 function qAllure(e, m, pre){   // V40 : l'allure de la partie principale du bloc ; V56 : sur une ligne d'outils (G I S ab, la police, la taille, le surligneur, la couleur, la position)
@@ -2507,7 +2533,7 @@ function qPartie(eb, cle, pre, traits){   // V40 (Luc : « la touche valider, et
     surl: touche ? undefined : o.surligne || '', encre: o.couleur || '', encres: ENCRES, fond: touche ? o.fond || '' : undefined, fonds: touche ? COULEURS_TOUCHE : null, fondTitre: 'Le fond de la touche'}) + '</div>';
 }
 function qPlace(eb, pre, b, vu, cache){   // V40 : « Le bloc », à la fin : montré ou caché, son cadre (sans, plein, flou ; son fond, son bord), sa largeur, sa hauteur
-  let h = qTitre('Le bloc') + (vu || '');
+  let h = vu ? qTitreOeil('Le bloc', vu) : qTitre('Le bloc');   // V58 : l'œil juste après « Le bloc »
   if(cache) return h;
   if(avecCadre(b)){
     const c = eb.carte || {}, f = ['sans', 'plein', 'flou'].includes(c.forme) ? c.forme : QE().cadre0 ? QE().cadre0(b) : ((QE().CADRE0 || {})[b] || 'plein');
@@ -2747,12 +2773,16 @@ const AIDE_PARAM = {
   joueurs: '« Joueur 1 : », puis la ligne où il écrit son prénom (en gris tant qu\'il n\'a rien écrit), et son âge. Chacun sur son téléphone : chacun touche le sien, puis un QR code fait venir les autres téléphones.',
   bouton: 'Elle arrive quand tous les prénoms sont écrits et qu\'on sort de la dernière case. Elle mène à la page suivante.'
 };
+const AIDE_VIDEOS = 'Avec « Oui », un seul téléphone lance tout seul les vidéos avec le son (au départ, celui du joueur 1) : on choisit lequel, par exemple la plus grande tablette. Sur les autres, une touche ▶ permet de la regarder.';   // V58
+const AIDE_VID_ENS = ['Avec « Non », chacun la regarde quand il veut, avec la touche ▶.',   // V58 (Luc : « proposer le choix que la vidéo soit ou ne soit pas regardée par tout le monde en même temps »)
+  'Pendant qu’elle passe sur ce téléphone, les autres ne la montrent pas : tout le monde la regarde ensemble. Ensuite, une touche ▶ permet de la revoir.'];
 const AIDE_AGES = 'Dans les énigmes, chaque partie va à un joueur : la plus facile au plus jeune (moins de 10 ans), celle où il faut réfléchir au plus âgé, la plus amusante aux adolescents.';   // V46
 const AIDE_TELS = 'Avec « Oui », chacun dit sur quel téléphone il joue, puis un QR code arrive : les autres le flashent et arrivent dans le même jeu, leurs prénoms déjà écrits. Chaque téléphone ne montre que ses parties de l’énigme.';
 function dossierP(p, X, b){   // V40 (Luc, 07/12 : « la question combien de joueurs […] la police tout de suite, puis après au moins 1 au plus 6 […] et ensuite on passe à la touche valider ») : une partie après l'autre
   const eb = elBloc(p, b), m = eb ? mise(p, format, eb.id) : null, champ = (lib, k, v, long) => long ? `<label class="champ"><span class="lib">${lib}</span><textarea data-pk="${k}">${esc(v)}</textarea></label>`
     : `<label class="champ"><span class="lib">${lib}</span><input type="text" data-pk="${k}" autocomplete="off" value="${esc(v)}"></label>`;
   const allure = () => eb ? qAllure(eb, m, 'p') : '', partie = c => eb ? qPartie(eb, c, 'p') : '';
+  const telOui = '<div class="oui-non"><span id="lpTel">Proposer de jouer chacun sur son téléphone</span><div class="seg" id="pTel" role="group" aria-labelledby="lpTel"></div></div>';   // V46 ; V58 : aussi dans la question et le QR code
   let h = AIDE_PARAM[b] ? `<p class="q-aide q-aide-bloc">${esc(AIDE_PARAM[b])}</p>` : '';
   if(b === 'nombre') h += qTitre('La question') + qSeul('data-pk="question"', X.question, 'La question', 'Combien de joueurs ?') + allure()
     + qTitre('Le nombre') + '<div class="oui-non"><span>Au moins</span><div id="pMini"></div></div><div class="oui-non"><span>Au plus</span><div id="pMaxi"></div></div>' + partie('chiffres')
@@ -2760,10 +2790,19 @@ function dossierP(p, X, b){   // V40 (Luc, 07/12 : « la question combien de jou
   else if(b === 'joueurs') h += qTitre('Les prénoms') + champ('Le mot avant le numéro', 'joueur', X.joueur) + champ('En gris, là où il écrit', 'prenom', X.prenom) + allure()
     + qTitre('L’âge') + '<div class="oui-non"><span id="lpAge">Demander l’âge de chacun</span><div class="seg" id="pAge" role="group" aria-labelledby="lpAge"></div></div>'   // V46
     + (X.ages ? `<p class="q-aide">${esc(AIDE_AGES)}</p>` + champ('En gris, là où il écrit', 'age', X.age) + champ('Le mot après le nombre', 'ans', X.ans) : '')
-    + qTitre('Le téléphone') + '<div class="oui-non"><span id="lpTel">Proposer de jouer chacun sur son téléphone</span><div class="seg" id="pTel" role="group" aria-labelledby="lpTel"></div></div>'
-    + (X.telephones ? `<p class="q-aide">${esc(AIDE_TELS)}</p>` + champ('La question', 'plusieurs', X.plusieurs) + champ('La réponse « non »', 'unSeul', X.unSeul) + champ('La réponse « oui »', 'chacun', X.chacun)
-      + champ('Puis, sous chaque prénom', 'quelTel', X.quelTel) + champ('Le mot sur les touches', 'telephone', X.telephone) + champ('Sous le QR code', 'qr', X.qr, true)
+    + qTitre('Le téléphone') + telOui
+    + (X.telephones ? `<p class="q-aide">${esc(AIDE_TELS)}</p>`
+      + champ('Sous chaque prénom', 'quelTel', X.quelTel) + champ('Le mot sur les touches', 'telephone', X.telephone)   // V58 : la question et le QR code ont leur bloc
       + champ('Sur les autres téléphones', 'quiEs', X.quiEs) + champ('Dans l’énigme, une partie qui est sur un autre téléphone', 'autre', X.autre) + champ('Sa touche pour passer à la suite', 'suite', X.suite) + partie('touche') : '');
+  else if(b === 'ensemble') h += telOui   // V58 (Luc : « là où il est marqué « Chacun joue sur son téléphone », j'ai du mal à lire […] mettre un fond uni derrière ») : son bloc, son cadre
+    + (X.telephones ? qTitre('La question') + qSeul('data-pk="plusieurs"', X.plusieurs, 'La question', 'Chacun joue sur son téléphone ?') + allure()
+      + qTitre('Les réponses') + champ('« Non »', 'unSeul', X.unSeul) + champ('« Oui »', 'chacun', X.chacun) + partie('touche')
+      + qTitre('Les vidéos') + `<p class="q-aide">${esc(AIDE_VIDEOS)}</p>` + champ('La question', 'videos', X.videos)
+      + '<div class="oui-non"><span id="lpVidEns">Tout le monde la regarde en même temps</span><div class="seg" id="pVidEns" role="group" aria-labelledby="lpVidEns"></div></div>'
+      + `<p class="q-aide">${esc(AIDE_VID_ENS[X.videosEnsemble ? 1 : 0])}</p>`
+      + (X.videosEnsemble ? champ('Sur les autres, pendant qu’elle passe (puis les prénoms)', 'videoAilleurs', X.videoAilleurs) : '') : '');   // V58
+  else if(b === 'qr') h += telOui   // V58 (Luc : « le QR code, j'aurais voulu le déplacer un peu par rapport aux autres, aux 6 fiches ») : son bloc
+    + (X.telephones ? qTitre('Le texte') + `<div class="champ champ-seul"><textarea data-pk="qr" aria-label="Le texte à côté du QR code" placeholder="Les autres joueurs : flashez ce code…">${esc(X.qr)}</textarea></div>` + allure() : '');
   else h += qTitre('La touche') + qSeul('data-pk="bouton"', X.bouton, 'Le texte de la touche', 'C’est parti') + allure();
   return h + (eb ? qPlace(eb, 'p', b) : '');   // la place du bloc, à la fin
 }
@@ -2785,7 +2824,8 @@ function rendreParam(p){
   if($('pMini')) pas($('pMini'), () => X.mini, v => { X.mini = v; if(X.maxi < v) X.maxi = v; changer(); rendreParam(p); }, {mini: 1, maxi: 12, saut: 1, unite: unite(X.mini)});
   if($('pMaxi')) pas($('pMaxi'), () => X.maxi, v => { X.maxi = Math.max(v, X.mini); changer(); rendreParam(p); }, {mini: 1, maxi: 12, saut: 1, unite: unite(X.maxi)});
   if($('pTel')) seg($('pTel'), [[true, 'Oui'], [false, 'Non']], () => X.telephones, v => { X.telephones = v; changer(); rendreParam(p); });
-  if($('pAge')) seg($('pAge'), [[true, 'Oui'], [false, 'Non']], () => X.ages, v => { X.ages = v; changer(); rendreParam(p); });   // V46   // V40 : ses mots et ses touches suivent
+  if($('pAge')) seg($('pAge'), [[true, 'Oui'], [false, 'Non']], () => X.ages, v => { X.ages = v; changer(); rendreParam(p); });
+  if($('pVidEns')) seg($('pVidEns'), [[true, 'Oui'], [false, 'Non']], () => X.videosEnsemble, v => { X.videosEnsemble = v; changer(); rendreParam(p); });   // V58   // V46   // V40 : ses mots et ses touches suivent
 }
 function brancherP(){
   const box = $('pgParam'), pg = () => { const p = pageCourante(); return p && p.type === 'parametrage' ? p : null; };
@@ -2901,23 +2941,23 @@ function dossierFiche(f, photo, p, eb){   // la fiche d'un personnage (photo : l
 /* V54 : la fiche type (Luc : « créer une fiche type pour qu'elle puisse correspondre à toutes les fiches […] toutes les fiches vont se synchroniser à cette présentation
    pour ce jeu ») : la place de chaque partie dans la carte (moteur : Enigmes.carteDe), le cadrage de la photo, l'allure des cartes ; tout vaut pour toutes les cartes du jeu */
 const typeEb = p => { const e = sel.el && trouver(p.elements, sel.el); return e && e.type === 'bloc' && /^f-/.test(e.bloc) ? e : (p.elements || []).find(z => z.type === 'bloc' && /^f-/.test(z.bloc)) || null; };
-const qTitreP = (t, k) => `<p class="q-partie-t" data-tp="${k}">${esc(t)}</p>`;
+const qTitreP = (t, k, oeil) => oeil ? qTitreOeil(t, oeil, k) : `<p class="q-partie-t" data-tp="${k}">${esc(t)}</p>`;
 function cadrageQ(part, v){   // le visage dans son cadre : ◀ ▶ ▲ ▼, au centre, plus loin, plus près (V56 : de petits logos, sur une ligne)
   const b = (a, t, l) => `<button type="button" class="ot-b" data-a="${a}" aria-label="${esc(l)}" title="${esc(l)}">${t}</button>`, sep = '<i class="ot-sep" aria-hidden="true"></i>';
-  return `<div class="ligne-pas q-cadrage"><span class="lib-pas">Le visage</span><span class="outils-t">${b('tpan:' + part + '|g', '◀', 'Le visage vers la gauche')}${b('tpan:' + part + '|d', '▶', 'Le visage vers la droite')}${b('tpan:' + part + '|h', '▲', 'Le visage vers le haut')}${b('tpan:' + part + '|b', '▼', 'Le visage vers le bas')}${b('tcentre:' + part, '⊙', 'Le visage au centre')}`
-    + `${sep}${b('tzoom:' + part + '|-', '−', 'Plus loin')}<span class="q-val">${Math.round((v.zoom || 1)*100)} %</span>${b('tzoom:' + part + '|+', '＋', 'Plus près')}</span></div>`;
+  return `<div class="ligne-pas q-cadrage"><span class="lib-pas">Le visage</span><span class="joy" role="group" aria-label="Le visage dans son cadre">${b('tpan:' + part + '|h', '▲', 'Le visage vers le haut')}${b('tpan:' + part + '|g', '◀', 'Le visage vers la gauche')}${b('tcentre:' + part, '⊙', 'Le visage au centre')}${b('tpan:' + part + '|d', '▶', 'Le visage vers la droite')}${b('tpan:' + part + '|b', '▼', 'Le visage vers le bas')}</span>`
+    + `<span class="outils-t">${b('tzoom:' + part + '|-', '−', 'Plus loin')}<span class="q-val">${Math.round((v.zoom || 1)*100)} %</span>${b('tzoom:' + part + '|+', '＋', 'Plus près')}</span></div>`;   // V58 : la croix ; à côté, plus loin, plus près
 }
 function dossierType(p, eb){
   const E = QE(), X = p.personnages, L = E.carteDe(X, format), m = mise(p, format, eb.id);
-  const vu = k => ligneOeil('Sur la carte', !L[k].cache, 'tvu:' + k + '|' + (L[k].cache ? '1' : '0'), 'sur la carte');   // V57 : l'œil
+  const vu = k => oeilB(!L[k].cache, 'tvu:' + k + '|' + (L[k].cache ? '1' : '0'), 'sur la carte');   // V57 : l'œil ; V58 : juste après le titre
   const chX = (lib, k) => `<div class="champ"><span class="lib">${lib}</span><input type="text" data-xk="${k}" autocomplete="off" value="${esc(X[k])}"></div>`;
   let h = `<p class="q-aide">Dans l’aperçu, touche une carte, puis ce qu’il y a dedans : tu le glisses, son rond blanc l’agrandit. Toutes les cartes suivent.</p>`;
-  h += qTitreP('La photo', 'photo') + vu('photo') + (L.photo.cache ? '' : `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="tPL"></div><span class="lib-pas">Hauteur</span><div id="tPH"></div>`
+  h += qTitreP('La photo', 'photo', vu('photo')) + (L.photo.cache ? '' : `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="tPL"></div><span class="lib-pas">Hauteur</span><div id="tPH"></div>`
     + `<button type="button" class="ot-b" data-a="tpcentre" aria-label="La photo au milieu de la carte" title="La photo au milieu de la carte">⊙</button></div>` + cadrageQ('photo', L.photo));   // V56 : la taille du cadre de la photo, dans la carte
-  h += qTitreP('Le nom', 'nom') + vu('nom') + qPartie(eb, 'nom', 't');
-  h += qTitreP('Qui il est', 'role') + vu('role') + qAllure(eb, m, 't');
-  h += qTitreP('En une phrase', 'resume') + vu('resume');
-  h += qTitreP('Les touches', 'touches') + vu('touches') + chX('Pour écouter son histoire', 'ecouter') + chX('Pour voir sa vidéo', 'voir') + qPartie(eb, 'touche', 't');
+  h += qTitreP('Le nom', 'nom', vu('nom')) + qPartie(eb, 'nom', 't');
+  h += qTitreP('Qui il est', 'role', vu('role')) + qAllure(eb, m, 't');
+  h += qTitreP('En une phrase', 'resume', vu('resume'));
+  h += qTitreP('Les touches', 'touches', vu('touches')) + chX('Pour écouter son histoire', 'ecouter') + chX('Pour voir sa vidéo', 'voir') + qPartie(eb, 'touche', 't');
   h += qPlace(eb, 't', eb.bloc).replace(qTitre('Le bloc'), qTitreP('La carte', 'carte'));
   return h + '<div class="rangee"><button type="button" class="petit" id="tRemet">⤢ Remettre la fiche proposée</button></div>';
 }

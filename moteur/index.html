@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
-/* Le moteur des jeux de l'atelier (V57). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
+/* Le moteur des jeux de l'atelier (V58). Chaque jeu fini est une copie de cette page, dans jeux/<nom>/, avec son projet.json.
    Un jeu = des pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page = des éléments (images, textes, touches),
    placés en pourcentage de l'écran, avec une mise en page pour le téléphone et une pour l'ordinateur.
    Dans l'atelier, la page sert d'aperçu (« ?atelier ») : on y choisit, déplace et agrandit les éléments à la main,
@@ -49,6 +49,9 @@ body.edition .el.espace::before{content:"⇕ Espace";font:500 calc(var(--k)*13px
 .el.image .ecouter{position:absolute;left:50%;top:50%;width:clamp(46px,calc(var(--k)*64px),88px);height:clamp(46px,calc(var(--k)*64px),88px);transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(8,16,15,.6);color:#fff;font-size:clamp(20px,calc(var(--k)*26px),36px);line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
 .el.image .ecouter[hidden]{display:none}
 body.edition .el.image .ecouter{display:none}
+/* V58 : sur un autre téléphone, pendant que la vidéo passe sur celui des vidéos */
+.el.image .vid-ailleurs{position:absolute;left:50%;bottom:clamp(10px,calc(var(--k)*18px),26px);transform:translateX(-50%);z-index:2;max-width:86%;box-sizing:border-box;margin:0;padding:8px 16px;border-radius:999px;background:rgba(8,16,15,.78);color:#fff;font:600 clamp(13px,calc(var(--k)*16px),20px)/1.3 Inter,system-ui,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.el.image .vid-ailleurs[hidden]{display:none}
 .el.texte{white-space:pre-line;overflow-wrap:break-word;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.55)}
 .el.texte.titre{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance}
 .el.texte.normal{line-height:1.45;color:#dde3df}
@@ -96,6 +99,10 @@ body.edition .el:not(.choisi):hover{outline:calc(1.5px/var(--e)) dashed rgba(124
 /* écrire le texte directement dans l'aperçu */
 body.edition .el.ecrit{cursor:text}
 .el.choisi.ecrit{outline-style:dashed}
+/* V58 : les pointillés d'un alignement trouvé en glissant (le centre du cadre, le bord ou le centre d'un autre) */
+.repere{position:absolute;z-index:99999;pointer-events:none;display:block;margin:0}
+.repere-x{top:0;height:100%;width:0;border-left:calc(1.5px/var(--e,1)) dashed #ff5c9a;transform:translateX(calc(-.75px/var(--e,1)))}
+.repere-y{left:0;width:100%;height:0;border-top:calc(1.5px/var(--e,1)) dashed #ff5c9a;transform:translateY(calc(-.75px/var(--e,1)))}
 body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text;-webkit-user-select:text;outline:none;caret-color:#fff}
 .el.touche.ecrit .contenu{display:inline-block;min-width:1ch}
 .poignee{position:absolute;right:calc(-13px/var(--e));bottom:calc(-13px/var(--e));width:calc(26px/var(--e));height:calc(26px/var(--e));border-radius:50%;background:#fff;border:calc(4px/var(--e)) solid var(--acc);cursor:nwse-resize;touch-action:none;pointer-events:auto!important;z-index:2}
@@ -103,10 +110,10 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V57</p>
-<script src="/decors/manoir.js?v=57"></script>
-<script src="/atelier/qr.js?v=57"></script>
-<script src="/moteur/enigmes.js?v=57"></script>
+<p class="ver" id="ver">V58</p>
+<script src="/decors/manoir.js?v=58"></script>
+<script src="/atelier/qr.js?v=58"></script>
+<script src="/moteur/enigmes.js?v=58"></script>
 <script>
 (function(){
 'use strict';
@@ -184,17 +191,18 @@ function majMicro(o, el){   // V36 (Luc, 06/12/2026 : « qu'il y ait le petit mi
 function contenuImage(o, el){
   const im = (JEU.images || {})[el.image] || null;
   const son = !!(el.son && im && im.type === 'video' && !edition);   // V35 : une vidéo avec le son, une fois (dans l'atelier, en « Modifier » : muette, en boucle)
-  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son]) : 'aucune';
+  const auto = son && videosIci();   // V58 : à plusieurs, seulement sur le téléphone des vidéos ; sur les autres, à la demande (▶)
+  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son, auto]) : 'aucune';
   if(o.cle !== cle){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
-    o.n.querySelectorAll('canvas,img,video,.ecouter').forEach(x => x.remove()); clearTimeout(o.tSon);
+    o.n.querySelectorAll('canvas,img,video,.ecouter,.vid-ailleurs').forEach(x => x.remove()); clearTimeout(o.tSon);
     o.cle = cle;
     if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
     else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
       const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.draggable = false;
       if(!son){ v.muted = true; v.defaultMuted = true; v.loop = true; v.setAttribute('muted', ''); }
       if(im.affiche) v.poster = im.affiche; v.src = im.src; o.n.prepend(v);
-      if(son) parler(o, v, el);
+      if(son) parler(o, v, el, auto);
       else if(!MOINS){ v.autoplay = true; const j = v.play(); if(j && j.catch) j.catch(() => {}); }
     }
     else if(im && im.type === 'dessin'){ const c = document.createElement('canvas'); o.n.prepend(c); if(window.Manoir) o.manoir = window.Manoir.creer(c, im.reglages || {}); }
@@ -207,7 +215,26 @@ function contenuImage(o, el){
   const t = String(el.montrer || '').trim(), b = document.createElement('b'); b.textContent = '📷 Photo à faire'; af.replaceChildren(b);
   if(t){ const sp = document.createElement('span'); sp.textContent = t; af.appendChild(sp); }
 }
-function parler(o, v, el){   // V35 (Luc, 06/12 : « mettre la séquence vidéo à un endroit pour montrer comment on pourrait s'en servir ») : le conteur parle, une fois, avec le son
+/* V58 (Luc, 08/12 : « on choisit lequel de tous aura les vidéos EN AUTOMATIQUE. Et les autres n'auront pas les vidéos en automatique, ils auront les vidéos
+   à la demande. Comme ça, il n'y aura pas plusieurs vidéos qui vont se mettre en marche en même temps ») : chacun son téléphone, un seul lance tout seul
+   les vidéos avec le son (choisi sur la page des joueurs ; au départ, celui du joueur 1) ; les fonds animés, muets, restent partout */
+function videosIci(){
+  const pa = lirePartie(); if(MENEUR || !pa || pa.ensemble !== 'chacun') return true;
+  const moi = +pa.moi || 0; if(!moi) return !pa.rejoint;
+  return moi === (+pa.videos || +((pa.joueurs || [])[0] || {}).tel || 1);
+}
+/* V58 (Luc, 08/12 : « le téléphone principal, quand il regarde la vidéo, les autres ne peuvent pas la regarder ? Comme ça, les joueurs restent tous ensemble à regarder
+   la vidéo ») : le téléphone des vidéos dit aux autres (par le serveur) quand une vidéo passe et quand elle s'arrête ; pendant ce temps, sur les autres :
+   « 📺 La vidéo passe sur le téléphone de Emma », pas de ▶ (et celle qu'on regardait s'arrête) ; ensuite, ▶ pour la revoir. Sans le serveur : ▶, à la demande. */
+const VIDS = new Map();   // « page|élément » → la vidéo, sur un autre téléphone que celui des vidéos
+const ensembleVid = () => { const pa = lirePartie(); return !pa || pa.vidEnsemble !== false; };   // V58 (Luc : « proposer le choix ») : le jeu peut dire « Non » : chacun la regarde quand il veut
+function motVideos(){
+  const pa = lirePartie() || {}, t = +pa.videos || +((pa.joueurs || [])[0] || {}).tel || 1, mot = String((pa.mots && pa.mots.video) || 'La vidéo passe sur le téléphone de').trim();
+  const noms = (pa.joueurs || []).filter(j => (+j.tel || 1) === t).map(j => j.prenom).filter(Boolean).join(' et ');
+  return '📺 ' + (noms ? mot + ' ' + noms : 'La vidéo passe sur le téléphone ' + t) + '.';
+}
+function videoAilleurs(page, id, etat){ const x = VIDS.get(page + '|' + id); if(!x) return; if(!x.v.isConnected){ VIDS.delete(page + '|' + id); return; } if(etat === 'joue') x.ailleurs(((x.v.duration || 170) + 10)*1000); else x.libre(); }
+function parler(o, v, el, auto){   // V35 (Luc, 06/12 : « mettre la séquence vidéo à un endroit pour montrer comment on pourrait s'en servir ») : le conteur parle, une fois, avec le son
   const b = document.createElement('button'); b.type = 'button'; b.className = 'ecouter'; b.hidden = true; o.n.appendChild(b);
   const montrerB = (t, nom) => { b.textContent = t; b.setAttribute('aria-label', nom); b.title = nom; b.hidden = false; };
   const lancer = () => {   // l'appareil peut refuser le son sans un toucher du joueur : alors ▶
@@ -217,6 +244,19 @@ function parler(o, v, el){   // V35 (Luc, 06/12 : « mettre la séquence vidéo 
   };
   b.onclick = e => { e.stopPropagation(); if(v.ended) v.currentTime = 0; lancer(); };
   v.addEventListener('ended', () => montrerB('↻', 'Réécouter'));
+  const pid = (pageCourante() || {}).id || '';
+  if(auto === false){   // V58 : sur un autre téléphone que celui des vidéos
+    if(!enDirect() || !ensembleVid()){ montrerB('▶', 'Regarder la vidéo'); return; }   // sans le serveur, ou si le jeu ne veut pas qu'on la regarde ensemble : à la demande
+    const mot = document.createElement('p'); mot.className = 'vid-ailleurs'; mot.setAttribute('role', 'status'); mot.hidden = true; o.n.appendChild(mot);
+    const x = {v, t: 0,
+      ailleurs: duree => { clearTimeout(x.t); if(!v.paused) v.pause(); b.hidden = true; mot.textContent = motVideos(); mot.hidden = false; x.t = setTimeout(x.libre, duree); },   // elle passe là-bas : on la regarde ensemble
+      libre: () => { clearTimeout(x.t); mot.hidden = true; if(v.isConnected && v.paused) montrerB('▶', 'Revoir la vidéo'); }};   // finie là-bas : à la demande
+    VIDS.set(pid + '|' + el.id, x);
+    x.ailleurs((Math.max(0, +el.delai || 0) + 12)*1000);   // elle va passer là-bas ; si rien n'arrive, à la demande
+    return;
+  }
+  if(auto && ensembleVid()){ const dire = etat => { if(enDirect()) envoyer({t: 'video', page: pid, el: el.id, etat}); };   // V58 : le téléphone des vidéos le dit aux autres
+    v.addEventListener('playing', () => dire('joue')); v.addEventListener('pause', () => dire('fin')); }
   o.tSon = setTimeout(lancer, Math.max(0, +el.delai || 0)*1000);   // à son heure (la Chronologie de la page)
 }
 function partie(n, s, k, o){   // V40 (Luc : « je ne peux pas changer le style d'écriture des chiffres […] ni du mot valider ») : l'allure d'une partie d'un bloc ; k : 'c' (chiffres), 't' (touches)
@@ -236,36 +276,42 @@ function cadre(n, s, el){   // V40 (Luc : « un encadré d'une autre couleur [�
   const c = el.carte && typeof el.carte === 'object' ? el.carte : {}, E = window.Enigmes || {}, forme = ['sans', 'plein', 'flou'].includes(c.forme) ? c.forme : E.cadre0 ? E.cadre0(el.bloc) : ((E.CADRE0 || {})[el.bloc] || 'plein');
   const fond = /^#[0-9a-f]{6}$/i.test(c.fond || '') ? c.fond : '', bord = /^#[0-9a-f]{6}$/i.test(c.bord || '') ? c.bord : '';
   ['sans', 'plein', 'flou'].forEach(k => n.classList.toggle('k-' + k, forme === k));
-  if(fond){ s.setProperty('--k-fond', fond); s.setProperty('--k-voile', 'rgba(' + [1, 3, 5].map(i => parseInt(fond.slice(i, i + 2), 16)).join(',') + ',.45)'); } else { s.removeProperty('--k-fond'); s.removeProperty('--k-voile'); }
+  const cl = !!fond && forme !== 'sans' && clair(fond);   // V58 : un fond clair : des lettres sombres (et un voile plus clair, pour bien les lire)
+  if(fond){ s.setProperty('--k-fond', fond); s.setProperty('--k-voile', 'rgba(' + [1, 3, 5].map(i => parseInt(fond.slice(i, i + 2), 16)).join(',') + (cl ? ',.8)' : ',.45)')); } else { s.removeProperty('--k-fond'); s.removeProperty('--k-voile'); }
+  n.classList.toggle('k-clair', cl);
   if(bord) s.setProperty('--k-bord', bord); else s.removeProperty('--k-bord');
   n.classList.toggle('k-bord', !!bord);
 }
 /* V40 (Luc : « que ça descende sur la page » ; « le bas est coupé, ce qui n'est pas du tout agréable ») : un bloc dont le contenu dépasse son cadre grandit,
    et ce qui est dessous (dans sa largeur) descend d'autant. À l'écran seulement : sa place dans l'atelier ne change pas. */
 const FIXES = new Set(['photo', 'plan', 'pions', 'bouton', 'u-photo', 'u-pion', 'u-video', 'u-nav']);   // V41 : les images et les touches ‹ › d'un personnage
+const REPLIS = new Set(['ensemble', 'qr']);   // V58 : vides dans le jeu (un seul téléphone ; les prénoms pas encore écrits), ils ne gardent pas leur place
 let tEtendre = 0;
 function etendre(){
   tEtendre = 0;
   if(!enq || !enq.libre) return;
   const p = pageCourante(); if(!p) return;
-  const H = enq.n.clientHeight || 1, L = [];
+  const H = enq.n.clientHeight || 1, L = [], garde = enq.n.scrollTop;   // V58 : le défilement reste où il est
+  noeuds.forEach(o => { o.plus = 0; o.m = null; });   // V58 : ce que chaque bloc a grandi (pour lâcher un élément là où on le voit)
   noeuds.forEach((o, id) => { if(!enq.n.contains(o.n)) return; const m = miseDe(p, id); if(m.plein && o.type === 'image') return; L.push({o, m, id}); });
   L.forEach(x => {
     const o = x.o, n = o.n; x.plus = 0;
     if(o.type !== 'bloc' || FIXES.has(o.bloc) || (geste && geste.id === x.id && geste.agrandir)) return;
     n.style.height = x.m.h + '%';
-    const c = n.querySelector('.enq-libre'); if(!c) return;
+    const c = n.querySelector('.enq-libre'); if(!c){ if(REPLIS.has(o.bloc) && !edition) x.plus = -(+x.m.h || 0); return; }   // V58 : ce qui est dessous remonte
     if(roEtendre) [c, ...c.children].forEach(e => roEtendre.observe(e));   // la page qui s'affiche, une police qui arrive, une image : les tailles changent sans changer la page
     if(!c.offsetHeight) return;
     const k = n.clientHeight/c.offsetHeight, besoin = Math.ceil(c.scrollHeight*k);
     if(besoin > n.clientHeight + 1){ x.plus = (besoin - n.clientHeight)/H*100; n.style.height = besoin + 'px'; }
   });
-  const G = L.filter(x => x.plus > 0);
+  L.forEach(x => { x.o.plus = x.plus || 0; x.o.m = x.m; });
+  const G = L.filter(x => x.plus);
   L.forEach(x => {
     if(geste && geste.id === x.id && geste.bouge) return;
     const off = G.reduce((t, g) => t + (g !== x && x.m.y >= g.m.y + g.m.h - .5 && x.m.x < g.m.x + g.m.l && x.m.x + x.m.l > g.m.x ? g.plus : 0), 0);
     x.o.pousse = off; x.o.n.style.top = (x.m.y + off) + '%';
   });
+  if(garde && enq.n.scrollTop !== garde) enq.n.scrollTop = garde;
 }
 const etendreBientot = () => { if(!tEtendre) tEtendre = requestAnimationFrame(etendre); };
 const roEtendre = window.ResizeObserver ? new ResizeObserver(etendreBientot) : null;
@@ -274,6 +320,7 @@ function rendre(){
   const p = pageCourante();
   if(!p){ vider(); return; }
   if(scene.dataset.page !== p.id){ vider(); scene.dataset.page = p.id; scene.scrollTop = 0; }
+  const garde = enq && enq.libre && enq.id === p.id ? enq.n.scrollTop : 0;   // V58 : la même page : le défilement reste où il est
   const L = fondsDe(p);
   scene.style.background = !edition && tardif(L[0] || {}) ? '#000' : couleur((L[0] || {}).couleur);   // V21 : un Fond 1 qui arrive (ou repart) le fait sur du noir
   fondsPoser(L);
@@ -354,6 +401,7 @@ function rendre(){
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
   if(enig) poserEnigme(p, libre);
   if(libre) etendre();
+  if(garde && libre && enq && enq.n.scrollTop !== garde) enq.n.scrollTop = garde;
   let bas = 0;   // V43 : une page plus haute que l'écran (un espace l'a allongée, ou tout est en une colonne) : elle défile
   if(!libre) (p.elements || []).forEach(el => { if(!vus.has(el.id)) return; const m = miseDe(p, el.id); if(!(m.plein && el.type === 'image')) bas = Math.max(bas, (+m.y || 0) + (+m.h || 0)); });
   scene.classList.toggle('longue', bas > 100.5);
@@ -377,7 +425,7 @@ const LETTRES = 'abcdefghjkmnpqrstuvwxyz23456789';
 function nouveauCode(){ const a = new Uint8Array(10); crypto.getRandomValues(a); return [...a].map(v => LETTRES[v % LETTRES.length]).join(''); }
 let codeNeuf = null;   // le code d'une partie qui commence sur ce téléphone (le QR code le donne avant la touche pour commencer)
 const D = {ws: null, code: '', essai: 0, t: 0, ping: 0, page: '', ici: '', file: [], vus: new Set(), loin: false};   // page : celle de la partie ; ici : celle où va ce téléphone
-function enDirect(){ const pa = lirePartie(); return !ATELIER && !MENEUR && /^wss?:/.test(SERVEUR) && !!pa && pa.ensemble === 'chacun' && /^[a-z0-9]{6,24}$/.test(pa.code || '') ? pa : null; }
+function enDirect(){ const pa = lirePartie(); return (!ATELIER || !edition) && !MENEUR && /^wss?:/.test(SERVEUR) && !!pa && pa.ensemble === 'chacun' && /^[a-z0-9]{6,24}$/.test(pa.code || '') ? pa : null; }
 function monPrenom(pa){ return (pa.joueurs || []).filter(j => (+j.tel || 1) === (+pa.moi || 1)).map(j => j.prenom).filter(Boolean).join(' et '); }
 function envoyer(m){
   if(D.ws && D.ws.readyState === 1){ try{ D.ws.send(JSON.stringify(m)); }catch(e){} return; }
@@ -407,15 +455,16 @@ function recevoir(m){
   if(m.t === 'etat'){ D.page = m.page || ''; if(D.page) suivre(D.page); else if(!attendQui()){ const id = D.ici || (pageCourante() && pageCourante().id); if(id) envoyer({t: 'page', page: id}); } }   // une partie neuve : elle commence là où est ce téléphone (même pendant une transition)
   else if(m.t === 'page'){ D.page = m.page || ''; suivre(D.page); }
   else if(m.t === 'trouve'){ if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
+  else if(m.t === 'video') videoAilleurs(m.page || '', m.el || '', m.etat);   // V58
   else if(m.t === 'arrive' && m.prenom && !D.vus.has(m.prenom)){ D.vus.add(m.prenom); motDirect(m.prenom + ' a rejoint la partie.'); }
 }
 function motDirect(t){ let d = $('motDirect'); if(!d){ d = document.createElement('div'); d.id = 'motDirect'; d.setAttribute('role', 'status'); document.body.appendChild(d); }
   d.textContent = t; d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(d._t); d._t = setTimeout(() => d.classList.remove('on'), 3800); }
-function lienRejoindre(L){   // V46 (Luc : « les autres le flashent avec leur téléphone, arrivent sur le même jeu, leur prénom déjà mis ») : le lien du QR code
+function lienRejoindre(L, v){   // V58 : v : le téléphone des vidéos   // V46 (Luc : « les autres le flashent avec leur téléphone, arrivent sur le même jeu, leur prénom déjà mis ») : le lien du QR code
   const e = (L || []).map(j => [j.prenom, j.age || '', j.tel || 1].map(v => encodeURIComponent(String(v))).join(',')).join(';');
-  const p = ATELIER ? '' : '&p=' + (codeNeuf || (codeNeuf = nouveauCode()));   // V51 : le code de la partie, pour se suivre en direct
+  const p = '&p=' + (codeNeuf || (codeNeuf = nouveauCode())) + (+v > 0 ? '&v=' + Math.round(+v) : '');   // V51 : le code de la partie, pour se suivre en direct ; V58 : le téléphone des vidéos
   if(JOUER) return location.origin + '/jeux/#' + encodeURIComponent(JOUER) + '&e=' + e + p;
-  if(ATELIER) return location.origin + '/jeux/';
+  if(ATELIER) return JEU && JEU.id ? location.origin + '/jeux/#' + encodeURIComponent(JEU.id) + '&e=' + e + p : location.origin + '/jeux/';   // V58 : ce jeu, à la même étape que l'atelier
   return location.origin + location.pathname + '#e=' + e + p;
 }
 function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses blocs libres, c'est la page, qui défile si elle est plus haute que l'écran
@@ -435,6 +484,7 @@ function poserEnigme(p, libre){
       if(x && rej){ D.loin = true; try{ if(D.page && pages().some(q => q.id === D.page && q.type !== 'parametrage')) aller(D.page); else agir({type: 'suivant'}); } finally { D.loin = false; } return; }   // V51 : il rejoint : là où en sont les autres
       agir({type: 'suivant'}); }};
   if(libre){ opts.libre = {}; noeuds.forEach(o => { if(o.type === 'bloc' && o.bloc && o.n.firstChild) opts.libre[o.bloc] = o.n.firstChild; }); }   // V37 : la boîte de chaque bloc montré
+  opts.blocs = (p.elements || []).filter(e => e.type === 'bloc').map(e => e.bloc);   // V58 : les blocs de la page, même cachés (la page des joueurs d'avant : la question et le QR code restent dans « Les prénoms »)
   opts.gens = Array.isArray(JEU.personnages) ? JEU.personnages : [];   // V41 : les fiches des personnages du jeu
   const data = p.type === 'enigme' ? p.enigme : p.type === 'personnages' ? p.personnages : p.parametrage;
   hoteEnigme(p, libre);
@@ -676,6 +726,66 @@ function glisseDe(g){   // de combien la photo bouge (en px) pour 1 % de cadrage
   const m = g.media, nw = m.naturalWidth || m.videoWidth || 1, nh = m.naturalHeight || m.videoHeight || 1, fw = g.fr.width, fh = g.fr.height, k = Math.max(fw/nw, fh/nh), z = g.v.zoom || 1;
   return {x: (nw*k*z - fw)/100, y: (nh*k*z - fh)/100};
 }
+/* V58 (Luc, 08/12 : « quand on se rapproche de la partie centrale, qu'il y ait les pointillés du centre de cadre et du centre de la case que je déplace […]
+   des alignements côté gauche […] que intuitivement l'application sache que je me rapproche de l'alignement et donc le matérialise ») : en glissant une partie
+   de la carte ou un élément de la page, près d'un alignement (le centre du cadre ; le bord gauche, le centre, le bord droit, le haut, le bas d'un autre),
+   la case s'y colle et des pointillés le montrent */
+const AIMANT = 7;   // en px (à l'écran) : à cette distance, l'alignement attire
+function aimanter(w, mode, C, kx, ky){   // w : {x, y, l, h} en % (changé ici) ; C : {x: [...], y: [...]} en % ; kx, ky : AIMANT en % ; rend l'alignement trouvé {x, y}
+  const r = {}, pres = (V, T, k) => { let b = null; V.forEach(v => T.forEach(t => { const d = t - v; if(Math.abs(d) <= k && (!b || Math.abs(d) < Math.abs(b.d))) b = {d, t}; })); return b; };
+  const X = mode === 'taille' ? [w.x + w.l] : [w.x, w.x + w.l/2, w.x + w.l], Y = mode === 'taille' ? [w.y + w.h] : [w.y, w.y + w.h/2, w.y + w.h];
+  const bx = pres(X, C.x, kx), by = pres(Y, C.y, ky), f = v => Math.round(v*1000)/1000;
+  if(bx){ if(mode === 'taille') w.l = f(w.l + bx.d); else w.x = f(w.x + bx.d); r.x = bx.t; }
+  if(by){ if(mode === 'taille') w.h = f(w.h + by.d); else w.y = f(w.y + by.d); r.y = by.t; }
+  return r;
+}
+function reperes(boite, r){   // les pointillés de l'alignement trouvé, dans la carte ou sur la page (en % de sa boîte)
+  ['x', 'y'].forEach(k => { let d = boite && boite.querySelector(':scope > .repere-' + k);
+    if(boite && r && r[k] !== undefined){ if(!d){ d = document.createElement('i'); d.className = 'repere repere-' + k; d.setAttribute('aria-hidden', 'true'); boite.appendChild(d); }
+      d.style[k === 'x' ? 'left' : 'top'] = r[k] + '%'; if(k === 'x') d.style.height = Math.max(boite.clientHeight, boite.scrollHeight) + 'px'; }
+    else if(d) d.remove(); });
+}
+const sansReperes = () => document.querySelectorAll('.repere').forEach(d => d.remove());
+function ciblesCarte(L, part){   // le centre de la carte, et les bords et centres des autres parties
+  const C = {x: [50], y: [50]};
+  Object.keys(L).forEach(k => { const o = L[k]; if(k === part || k === 'uphoto' || !o || o.cache || o.x === undefined) return;
+    C.x.push(+o.x, +o.x + o.l/2, +o.x + +o.l); C.y.push(+o.y, +o.y + o.h/2, +o.y + +o.h); });
+  return C;
+}
+function ciblesPage(g){   // le centre de la page, et les bords et centres des autres éléments (là où ils sont montrés)
+  const p = pageCourante(), c = g.n.parentNode, H = (c && c.clientHeight) || 1, C = {x: [50], y: [50]};
+  noeuds.forEach((o, id) => { if(id === g.id || !o.n.isConnected || o.n.parentNode !== c || !o.n.offsetWidth) return; const m = miseDe(p, id); if(m.cache || (m.plein && o.type === 'image')) return;
+    const y = +m.y + (o.pousse || 0), h = o.n.offsetHeight/H*100; C.x.push(+m.x, +m.x + m.l/2, +m.x + +m.l); C.y.push(y, y + h/2, y + h); });
+  return C;
+}
+/* V58 (Luc, 08/12 : « lorsqu'on a cliqué sur la case sur l'image, en utilisant les flèches de l'ordinateur, pouvoir déplacer petit à petit ») :
+   dans l'atelier, les flèches du clavier déplacent un peu ce qui est choisi (avec Maj : dix fois plus) : la partie choisie de la carte, sinon l'élément */
+function fleche(key, grand){
+  const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[key]; if(!d || !edition || !choisi || ecrit || geste) return false;
+  const pas = grand ? 5 : .5, k = enq && enq.n.dataset.fpart, L = k && cartePg();
+  if(L && L[k] && L[k].x !== undefined && k !== 'uphoto'){ const w = Object.assign({}, L[k]); w.x = borne(+w.x + d[0]*pas); w.y = borne(+w.y + d[1]*pas); poserPart(k, w); rappel('quandCarte', k, w); return true; }
+  const p = pageCourante(), m = p && miseDe(p, choisi), o = noeuds.get(choisi); if(!m || !o || (m.plein && o.type === 'image')) return false;
+  const pres = v => Math.round(v*100)/100;   // un pas exact, et l'autre sens ne bouge pas
+  rappel('quandChange', choisi, {x: d[0] ? pres(+m.x + d[0]*pas) : +m.x, y: d[1] ? pres(+m.y + d[1]*pas) : +m.y}); return true;
+}
+document.addEventListener('keydown', e => {
+  if(e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
+  if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
+  if(fleche(e.key, e.shiftKey)) e.preventDefault();
+});
+/* V58 (Luc, 08/12 : « quand il y a 6 joueurs, la touche « Entrer dans le domaine » est impossible à placer […] dans le même alignement que le QR code ») :
+   un élément lâché sous un bloc qui a grandi (6 joueurs) reste là où on l'a lâché : sa place enregistrée est celle d'avant que le bloc grandisse */
+const grandis = (x, l, id) => { const G = []; noeuds.forEach((o, k) => { if(k !== id && o.plus > 0 && o.m && +o.m.x < x + l && +o.m.x + +o.m.l > x) G.push({t: +o.m.y + +o.m.h - .5, plus: o.plus}); }); return G.sort((a, b) => a.t - b.t); };
+function miseY(yv, x, l, id){   // yv : la hauteur où on le voit (en %) ; rend celle à enregistrer
+  let off = 0;
+  for(const g of grandis(x, l, id)){ const y = yv - off;
+    if(y < g.t) break;   // au-dessus de son ancien bas : il ne le pousse pas
+    if(y - g.plus >= g.t){ off += g.plus; continue; }   // dessous ce qu'il a grandi : il le pousse
+    return Math.round((y - g.t < g.plus/2 ? g.t - .01 : g.t)*1000)/1000;   // dans ce qu'il a grandi : au bord le plus proche (juste au-dessus de son ancien bas, ou juste dessous lui)
+  }
+  return Math.round((yv - off)*1000)/1000;
+}
+function vueY(y, x, l, id){ return Math.round((y + grandis(x, l, id).reduce((t, g) => t + (y >= g.t ? g.plus : 0), 0))*1000)/1000; }   // là où on le voit (comme etendre)
 function partSous(n, e){   // V54 : la partie de la carte sous le doigt (dans l'atelier, le dedans d'un bloc ne reçoit pas le toucher : on regarde où il tombe)
   const x = e.clientX, y = e.clientY, dans = z => { const r = z.getBoundingClientRect(); return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
   const vu = z => z && getComputedStyle(z).display !== 'none' && dans(z);
@@ -694,7 +804,8 @@ function dedans(e, n, fp, m0){
   const mode = m0 || ((part === 'photo' || part === 'uphoto') && media ? 'cadrer' : part === 'uphoto' ? '' : 'bouger');
   if(!mode) return;
   const r = boite.getBoundingClientRect();
-  geste = {dedans: true, part, mode, v: Object.assign({}, L[part]), ptr: e.pointerId, x0: e.clientX, y0: e.clientY, W: r.width, H: r.height, fr: fp.getBoundingClientRect(), media};
+  geste = {dedans: true, part, mode, v: Object.assign({}, L[part]), ptr: e.pointerId, x0: e.clientX, y0: e.clientY, W: r.width, H: r.height, fr: fp.getBoundingClientRect(), media,
+           boite: fp.offsetParent || boite, cibles: ciblesCarte(L, part)};   // V58 : les alignements de la carte
   try{ scene.setPointerCapture(e.pointerId); }catch(er){}
 }
 scene.addEventListener('pointermove', e => {   // V54 : la souris montre ce qu'elle fera sur la carte choisie (cadrer la photo, déplacer, agrandir)
@@ -720,24 +831,29 @@ scene.addEventListener('pointermove', e => {
   if(!g.bouge && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 5) return;   // un doigt qui tremble ne déplace rien
   clearTimeout(appui);
   if(g.dedans){ const dx = e.clientX - g.x0, dy = e.clientY - g.y0, v = g.v, w = Object.assign({}, v);
-    if(g.mode === 'taille'){ w.l = Math.max(4, arrondi(v.l + dx/g.W*100)); w.h = Math.max(3, arrondi(v.h + dy/g.H*100)); }
-    else if(g.mode === 'bouger'){ w.x = arrondi(v.x + dx/g.W*100); w.y = arrondi(v.y + dy/g.H*100); }
+    if(g.mode === 'taille'){ w.l = Math.max(4, arrondi(v.l + dx/g.W*100)); w.h = Math.max(3, arrondi(v.h + dy/g.H*100)); reperes(g.boite, aimanter(w, 'taille', g.cibles, AIMANT/g.W*100, AIMANT/g.H*100)); }
+    else if(g.mode === 'bouger'){ w.x = arrondi(v.x + dx/g.W*100); w.y = arrondi(v.y + dy/g.H*100); reperes(g.boite, aimanter(w, 'bouger', g.cibles, AIMANT/g.W*100, AIMANT/g.H*100)); }   // V58
     else { const k = glisseDe(g); if(Math.abs(k.x) > .05) w.cx = borne(v.cx - dx/k.x); if(Math.abs(k.y) > .05) w.cy = borne(v.cy - dy/k.y); }
     g.w = w; g.bouge = true; poserPart(g.part, w); return; }
   const dx = (e.clientX - g.x0)/g.W*100, dy = (e.clientY - g.y0)/g.H*100, s = g.n.style, txt = g.n.classList.contains('texte');
+  const c = g.n.parentNode, P = noeuds.get(g.id).pousse || 0, kx = AIMANT/g.W*100, ky = AIMANT/((c && c.clientHeight) || g.H)*100;
+  if(!g.cibles) g.cibles = ciblesPage(g);   // V58 : les alignements de la page
   if(g.agrandir){
     g.l = Math.max(3, arrondi(g.m.l + dx)); g.h = Math.max(2, arrondi((txt ? g.haut : g.m.h) + dy));
+    const w = {x: +g.m.x, y: +g.m.y + P, l: g.l, h: g.h}; reperes(c, aimanter(w, 'taille', g.cibles, kx, ky)); g.l = w.l; g.h = w.h;
     s.width = g.l + '%'; if(txt) s.minHeight = g.h + '%'; else s.height = g.h + '%';
   } else {
-    g.x = arrondi(g.m.x + dx); g.y = arrondi(g.m.y + dy);
-    s.left = g.x + '%'; s.top = (g.y + (noeuds.get(g.id).pousse || 0)) + '%';   // V40 : poussé par un bloc qui a grandi au-dessus
+    g.x = arrondi(g.m.x + dx);
+    const w = {x: g.x, y: arrondi(+g.m.y + P + dy), l: +g.m.l, h: g.n.offsetHeight/((c && c.clientHeight) || 1)*100}; reperes(c, aimanter(w, 'bouger', g.cibles, kx, ky));
+    g.x = w.x; g.y = miseY(w.y, w.x, w.l, g.id);   // V58 : là où on le voit (V40 : poussé par un bloc qui a grandi au-dessus)
+    s.left = g.x + '%'; s.top = vueY(g.y, g.x, w.l, g.id) + '%';   // il saute ce qu'un bloc a grandi : il ne s'y pose pas
   }
   g.bouge = true;
 });
 const lacher = e => {
   if(!geste || e.pointerId !== geste.ptr) return;
   clearTimeout(appui);
-  const g = geste; geste = null;
+  const g = geste; geste = null; sansReperes();   // V58 : lâché, les pointillés s'en vont
   if(g.dedans){ if(g.bouge) rappel('quandCarte', g.part, g.w); return; }   // V54 : la fiche type a changé
   if(!g.bouge){ if(e.type === 'pointerup' && g.deja && !g.agrandir && ecrivable(g.n)) ecrire(g.id); return; }   // touché une 2e fois : on écrit dedans
   rappel('quandChange', g.id, g.agrandir ? {l: g.l, h: g.h} : {x: g.x, y: g.y});
@@ -766,11 +882,11 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 57, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre,   // V46 : le lien du QR code des autres téléphones
+  version: 58, appliquer, montrer, vignette, jouer, essayerTransition, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
-  edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); const avant = edition; edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null;
+  edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); const avant = edition; edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null; else couper();   // V58 : « Modifier » : plus de partie en direct
     clearTimeout(tJouer); if(avant && !edition) vider(); else if(edition){ noeuds.forEach(finEntree); fondsO.forEach(finEntree); }   // « Essayer » : la page repart, chaque élément arrive à son heure
     rendre(); },
   choisir: id => choisir(id, false),
@@ -778,19 +894,20 @@ window.Jeu = {
   solution(on){ if(enq) enq.inst.solution(on); },   // V32 : placer la vraie position de chacun sur le plan
   message(k, i){ if(enq && enq.inst && enq.inst.message) enq.inst.message(k, i); },
   partieCarte(k){ if(!enq) return; if(k) enq.n.dataset.fpart = k; else delete enq.n.dataset.fpart; },   // V54 : l'atelier montre une partie de la fiche type   // V42 : l'atelier montre un message de l'énigme (« ▶ Voir ce message »)
-  rejouer(){ sansEnigme(); partieIci = null; rendre(); },
+  rejouer(){ sansEnigme(); partieIci = null; couper(); rendre(); },   // V58 : la partie en direct s'arrête aussi
   ecrire, finirEcrire, ecrit: () => ecrit,
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
   quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null, quandCarte: null, quandPartie: null
 };
 function motJeu(t){ let d = $('motJeu'); if(!d){ d = document.createElement('p'); d.id = 'motJeu'; d.style.cssText = 'position:fixed;inset:auto 0 45% 0;margin:0;text-align:center;color:#9fb0aa;font:16px Inter,system-ui,sans-serif;z-index:5'; document.body.appendChild(d); } d.textContent = t; d.hidden = !t; }
 const CODE_LIEN = (() => { if(ATELIER) return ''; const m = /(?:^#|&)p=([a-z0-9]{6,24})(?=&|$)/.exec(location.hash); return m ? m[1] : ''; })();   // V51 : le code de la partie
+const VID_LIEN = (() => { if(ATELIER) return 0; const m = /(?:^#|&)v=(\d{1,2})(?=&|$)/.exec(location.hash); return m ? +m[1] : 0; })();   // V58 : le téléphone des vidéos
 const REJOINT = (() => {   // V46 : ce téléphone vient du QR code d'un autre (#e=prénom,âge,téléphone;…) : la partie commence par « Qui es-tu ? »
   if(ATELIER) return null; const m = /(?:^#|&)e=([^&]*)/.exec(location.hash); if(!m) return null;
   let J = []; try{ J = m[1].split(';').map(s => s.split(',').map(decodeURIComponent)).filter(a => (a[0] || '').trim()).map(([prenom, age, tel]) => ({prenom: prenom.trim(), age: +age > 0 ? +age : null, tel: Math.max(1, +tel || 1)})); }catch(e){ J = []; }
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
   return J.length ? J : null; })();
-if(REJOINT) garderPartie({joueurs: REJOINT, ensemble: 'chacun', moi: 0, rejoint: true, code: CODE_LIEN});
+if(REJOINT) garderPartie({joueurs: REJOINT, ensemble: 'chacun', moi: 0, rejoint: true, code: CODE_LIEN, videos: VID_LIEN});
 function meneur(j){   // V52 : l'écran du meneur : l'énigme du plateau, avec les dalles sûres (ou le chemin du gardien)
   const pm = (j.pages || []).find(p => p.id === MENEUR);
   if(!pm || pm.type !== 'enigme' || !pm.enigme || pm.enigme.modele !== 'grille'){ motJeu('Cette énigme n’est pas (encore) dans le jeu : réessaie dans quelques minutes.'); return; }
@@ -800,7 +917,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=57';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=58';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
