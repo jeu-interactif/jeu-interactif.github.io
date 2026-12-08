@@ -65,13 +65,13 @@ const MAXI_P = 8, MAXI_H = 8;
 
 /* ---- la maison (le plan dessiné : 400 de large ; les murs, les portes) ---- */
 const PIECES = {
-  cui: {r: [10, 10, 120, 110], nom: 'Cuisine', court: 'Cuisine', dans: 'dans la cuisine', de: 'de la cuisine', a: 'à la cuisine', sol: '#e5e1d6'},
-  sam: {r: [130, 10, 140, 110], nom: 'Salle à manger', court: 'S. à manger', dans: 'dans la salle à manger', de: 'de la salle à manger', a: 'à la salle à manger', sol: '#ecdcc0'},
-  bib: {r: [270, 10, 120, 160], nom: 'Bibliothèque', court: 'Biblio.', dans: 'dans la bibliothèque', de: 'de la bibliothèque', a: 'à la bibliothèque', sol: '#e7d2ae'},
-  cou: {r: [10, 120, 260, 50], nom: 'Couloir', court: 'Couloir', dans: 'dans le couloir', de: 'du couloir', a: 'au couloir', sol: '#efe5d3'},
-  sal: {r: [10, 170, 140, 130], nom: 'Salon', court: 'Salon', dans: 'au salon', de: 'du salon', a: 'au salon', sol: '#ead5b3'},
-  bur: {r: [150, 170, 120, 130], nom: 'Bureau', court: 'Bureau', dans: 'dans le bureau', de: 'du bureau', a: 'au bureau', sol: '#e4d0ad'},
-  ver: {r: [270, 170, 120, 130], nom: 'Véranda', court: 'Véranda', dans: 'dans la véranda', de: 'de la véranda', a: 'à la véranda', sol: '#dde8d6'}
+  cui: {r: [10, 10, 120, 110], nom: 'Cuisine', court: 'Cuisine', dans: 'dans la cuisine', de: 'de la cuisine', a: 'à la cuisine', ecrit: 'La cuisine', sol: '#e5e1d6'},
+  sam: {r: [130, 10, 140, 110], nom: 'Salle à manger', court: 'S. à manger', dans: 'dans la salle à manger', de: 'de la salle à manger', a: 'à la salle à manger', ecrit: 'La salle à manger', sol: '#ecdcc0'},
+  bib: {r: [270, 10, 120, 160], nom: 'Bibliothèque', court: 'Biblio.', dans: 'dans la bibliothèque', de: 'de la bibliothèque', a: 'à la bibliothèque', ecrit: 'La bibliothèque', sol: '#e7d2ae'},
+  cou: {r: [10, 120, 260, 50], nom: 'Couloir', court: 'Couloir', dans: 'dans le couloir', de: 'du couloir', a: 'au couloir', ecrit: 'Le couloir', sol: '#efe5d3'},
+  sal: {r: [10, 170, 140, 130], nom: 'Salon', court: 'Salon', dans: 'au salon', de: 'du salon', a: 'au salon', ecrit: 'Le salon', sol: '#ead5b3'},
+  bur: {r: [150, 170, 120, 130], nom: 'Bureau', court: 'Bureau', dans: 'dans le bureau', de: 'du bureau', a: 'au bureau', ecrit: 'Le bureau', sol: '#e4d0ad'},
+  ver: {r: [270, 170, 120, 130], nom: 'Véranda', court: 'Véranda', dans: 'dans la véranda', de: 'de la véranda', a: 'à la véranda', ecrit: 'La véranda', sol: '#dde8d6'}
 };
 // [pièce, pièce, gond x, gond y, autre bord x, y, sens d'ouverture dx, dy]
 const PORTES = [['cui', 'sam', 130, 50, 130, 80, 1, 0], ['cui', 'cou', 60, 120, 90, 120, 0, -1], ['sam', 'cou', 185, 120, 215, 120, 0, -1],
@@ -84,6 +84,27 @@ const PHOTOS = {
     portes: {'cui-sam': [455, 195], 'cui-cou': [248, 352], 'sam-cou': [672, 352], 'cou-bib': [962, 425], 'bib-ver': [1270, 500], 'cou-sal': [250, 502], 'cou-bur': [830, 502]},
     objet: [1320, 448]}
 };
+/* V59 (le Jeu 3, une boulangerie : Luc, 06/12 : « les énigmes sont des éléments en tiroir […] une boulangerie ») : chaque pièce peut changer de nom (X.pieces : {code : son nom}),
+   le plan et les portes restent ; « dans le fournil », « au fournil », « du fournil » se font d'après l'article (le, la, l', les) */
+function pieceDe(X, k){
+  const d = PIECES[k], n = X && X.pieces && typeof X.pieces[k] === 'string' ? X.pieces[k].trim() : ''; if(!d || !n) return d;
+  const m = /^(le|la|les|l['’])\s*(.+)$/i.exec(n), art = m ? m[1].toLowerCase().replace('’', "'") : '', reste = m ? m[2] : n;
+  const court = reste.charAt(0).toUpperCase() + reste.slice(1), nom = art ? court : n.charAt(0).toUpperCase() + n.slice(1);   // sur le plan, sans son article (comme « Couloir »)
+  if(!art) return Object.assign({}, d, {nom, court, dans: 'dans « ' + nom + ' »', de: 'de « ' + nom + ' »', a: 'à « ' + nom + ' »'});
+  const lo = art + (art === "l'" ? '' : ' ') + reste;
+  return Object.assign({}, d, {nom, court, dans: 'dans ' + lo, de: art === 'le' ? 'du ' + reste : art === 'les' ? 'des ' + reste : 'de ' + lo, a: art === 'le' ? 'au ' + reste : art === 'les' ? 'aux ' + reste : 'à ' + lo});
+}
+// V59 : l'objet du plan : sa forme (un vase, un livre ou un carnet, une clé, un bijou), et ce qu'il devient (cassé, ou disparu : sa place vide en pointillé)
+const OBJETS = {vase: 'Un vase', livre: 'Un livre', cle: 'Une clé', bijou: 'Un bijou'};
+function dessinObjet(f, x, y, etat){   // etat : 'la' (il est là), 'casse', 'disparu'
+  const C = {vase: ['#3f6fb5', '#1f3f6b'], livre: ['#8a3b22', '#4a1e10'], cle: ['#c9a227', '#7a5c10'], bijou: ['#d4a017', '#7a5c10']}[f] || ['#3f6fb5', '#1f3f6b'];
+  if(etat === 'casse') return `<g transform="translate(${x - 350} ${y - 150})"><path d="M341 145l5-4 2 6zM355 154l7 1-3 5zM345 157l5-1 1 6zM356 142l5 2-4 4zM349 149l3-2 2 3z" fill="${C[0]}" stroke="${C[1]}" stroke-width=".8"/></g>`;
+  const v = etat === 'disparu', st = v ? `fill="none" stroke="#8a7a62" stroke-width="1.3" stroke-dasharray="2.5 2"` : '';
+  if(f === 'livre') return `<rect x="${x - 7}" y="${y - 5}" width="14" height="10" rx="1.5" ${st || `fill="${C[0]}" stroke="${C[1]}" stroke-width="1"`}/>` + (v ? '' : `<path d="M${x - 4} ${y - 5}V${y + 5}" stroke="#e8c98a" stroke-width="1.3"/>`);
+  if(f === 'cle') return `<g ${st || `fill="none" stroke="${C[0]}" stroke-width="2"`}><circle cx="${x - 4}" cy="${y}" r="3.5"/><path d="M${x - .5} ${y}H${x + 7}M${x + 4} ${y}v3M${x + 6.5} ${y}v2.5"/></g>`;
+  if(f === 'bijou') return `<circle cx="${x}" cy="${y + 1.5}" r="4.5" ${st || `fill="none" stroke="${C[0]}" stroke-width="2"`}/>` + (v ? '' : `<path d="M${x - 2.5} ${y - 3.5}l2.5-3 2.5 3z" fill="#7fd3e8" stroke="#3a8aa0" stroke-width=".8"/>`);
+  return v ? `<circle cx="${x}" cy="${y}" r="6.5" ${st}/>` : `<circle cx="${x}" cy="${y}" r="6.5" fill="${C[0]}" stroke="${C[1]}" stroke-width="1.2"/><circle cx="${x - 2}" cy="${y - 2}" r="1.8" fill="#cfe0f5"/>`;
+}
 const porte = (a, b) => PORTES.find(d => (d[0] === a && d[1] === b) || (d[0] === b && d[1] === a));
 const voisin = (a, b) => a === b || !!porte(a, b);
 
@@ -209,7 +230,10 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   const sol = Array.isArray(x.solution) ? x.solution : [];
   o.solution = o.heures.map((h, k) => { const s = sol[k] && typeof sol[k] === 'object' ? sol[k] : {}, z = {}; o.personnages.forEach(p => { if(PIECES[s[p.id]]) z[p.id] = s[p.id]; }); return z; });
   const pl = x.plan && typeof x.plan === 'object' ? x.plan : {}; o.plan = {fond: txt(pl.fond, 'dessin') || 'dessin', idee: txt(pl.idee)};   // V43 : ce que doit montrer la photo du plan
-  const ob = x.objet && typeof x.objet === 'object' ? x.objet : {}; o.objet = {intact: Math.max(0, Math.min(o.heures.length - 2, Math.round(+ob.intact >= 0 ? +ob.intact : 1)))};
+  const ob = x.objet && typeof x.objet === 'object' ? x.objet : {}; o.objet = {intact: Math.max(0, Math.min(o.heures.length - 2, Math.round(+ob.intact >= 0 ? +ob.intact : 1))),
+    nom: txt(ob.nom).slice(0, 60), forme: OBJETS[ob.forme] ? ob.forme : 'vase', fin: ob.fin === 'disparu' ? 'disparu' : 'casse'};   // V59 : son nom, sa forme, ce qu'il devient
+  const pi = x.pieces && typeof x.pieces === 'object' ? x.pieces : {}; o.pieces = {};   // V59 : le nom de chaque pièce (vide : celui de départ)
+  Object.keys(PIECES).forEach(k => { const v = txt(pi[k]).trim().slice(0, 30); if(v) o.pieces[k] = v; });
   o.temoignages = {titre: txt((x.temoignages || {}).titre, d.temoignages.titre)};
   const cn = x.carnet && typeof x.carnet === 'object' ? x.carnet : {};   // V40 : les mots de ses touches
   o.carnet = {titre: txt(cn.titre, d.carnet.titre), verifier: txt(cn.verifier).trim() ? cn.verifier : 'Vérifier mes trajets', effacer: txt(cn.effacer).trim() ? cn.effacer : 'Tout effacer'};
@@ -1095,13 +1119,13 @@ function rendre(hote, data0, opts0){
     let s = `<svg viewBox="0 0 400 ${VH}" role="group" aria-label="Plan de la maison vu de dessus">`;
     if(G.photo){
       s += `<rect width="400" height="${VH}" fill="#1a140e"/><image class="plan-fond" href="${esc(G.photo)}" x="0" y="0" width="400" height="${H}" preserveAspectRatio="none"/>`;
-      for(const [k, z] of Object.entries(G.z)) s += `<rect class="piece" data-r="${k}" tabindex="0" role="button" aria-label="${PIECES[k].nom}" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" fill="transparent"/>`;
+      for(const [k, z] of Object.entries(G.z)) s += `<rect class="piece" data-r="${k}" tabindex="0" role="button" aria-label="${esc(pieceDe(X, k).nom)}" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" fill="transparent"/>`;
     } else {
       s += `<defs><pattern id="enq-parquet" width="14" height="7" patternUnits="userSpaceOnUse"><path d="M0 6.5H14M7 0V6.5" stroke="rgba(110,80,40,.13)" stroke-width="1"/></pattern>
         <pattern id="enq-carreaux" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 11.5H12M11.5 0V12" stroke="rgba(90,90,90,.14)" stroke-width="1"/></pattern>
         <pattern id="enq-dalles" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 15.5H16M15.5 0V16" stroke="rgba(70,110,60,.14)" stroke-width="1"/></pattern></defs>
         <rect width="400" height="${VH}" fill="#efe6d4"/>`;
-      for(const [k, q] of Object.entries(PIECES)) s += `<rect class="piece" data-r="${k}" tabindex="0" role="button" aria-label="${q.nom}" x="${q.r[0]}" y="${q.r[1]}" width="${q.r[2]}" height="${q.r[3]}" fill="${q.sol}"/>`;
+      for(const [k, q] of Object.entries(PIECES)) s += `<rect class="piece" data-r="${k}" tabindex="0" role="button" aria-label="${esc(pieceDe(X, k).nom)}" x="${q.r[0]}" y="${q.r[1]}" width="${q.r[2]}" height="${q.r[3]}" fill="${q.sol}"/>`;
       const TEX = {cui: 'carreaux', ver: 'dalles'};
       for(const [k, q] of Object.entries(PIECES)) s += `<rect x="${q.r[0]}" y="${q.r[1]}" width="${q.r[2]}" height="${q.r[3]}" fill="url(#enq-${TEX[k] || 'parquet'})" pointer-events="none"/>`;
       s += `<g pointer-events="none" fill="#d6c3a0" stroke="#9c8a6c" stroke-width="1"><rect x="96" y="14" width="30" height="24" rx="2"/><circle cx="104" cy="21" r="3.5" fill="none"/><circle cx="118" cy="21" r="3.5" fill="none"/><circle cx="104" cy="31" r="3.5" fill="none"/><circle cx="118" cy="31" r="3.5" fill="none"/>
@@ -1109,7 +1133,7 @@ function rendre(hote, data0, opts0){
         <rect x="374" y="14" width="12" height="112" rx="1"/><path d="M374 30H386M374 46H386M374 62H386M374 78H386M374 94H386M374 110H386" fill="none"/>
         <rect x="84" y="138" width="150" height="14" rx="3" fill="#e2cfae" stroke="#c4ad87"/><ellipse cx="80" cy="243" rx="48" ry="32" fill="#e3c9a4" stroke="#c4ad87"/><rect x="12" y="222" width="8" height="38" fill="#b9a27e"/><rect x="38" y="282" width="84" height="13" rx="4"/>
         <rect x="172" y="280" width="76" height="15" rx="2"/><g fill="#9cbf8f" stroke="#6f9463"><circle cx="286" cy="285" r="9"/><circle cx="376" cy="285" r="9"/></g></g>`;
-      for(const [k, q] of Object.entries(PIECES)) s += `<text x="${q.r[0] + 8}" y="${q.r[1] + (k === 'cou' ? 30 : 21)}" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="600" font-size="15" fill="#6a5b49" pointer-events="none">${q.nom}</text>`;
+      for(const [k, q] of Object.entries(PIECES)) s += `<text x="${q.r[0] + 8}" y="${q.r[1] + (k === 'cou' ? 30 : 21)}" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="600" font-size="15" fill="#6a5b49" pointer-events="none">${esc(pieceDe(X, k).nom)}</text>`;
       s += '<g pointer-events="none" fill="none" stroke="#2b2520" stroke-linecap="square">';
       MURS.forEach((m, i) => troue(m).forEach(([a, b, c, d]) => { s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${i < 4 ? 8 : 5}"/>`; }));
       s += '</g><g pointer-events="none" stroke-linecap="square"><path d="M270 300H390M390 170V300" stroke="#cfe0e6" stroke-width="7" fill="none"/><path d="M270 300H390M390 170V300" stroke="#6c8f9c" stroke-width="1.3" fill="none"/></g><g pointer-events="none" fill="none" stroke="#8d7b62" stroke-width="1.2">';
@@ -1252,14 +1276,14 @@ function rendre(hote, data0, opts0){
       for(const [r, l] of Object.entries(groupes)) if(l.length > 1){ const z = G.z[r]; mq += `<rect class="croise" x="${z[0] + 6}" y="${z[1] + 6}" width="${z[2] - 12}" height="${z[3] - 12}" rx="8" fill="none" stroke="#c46a12" stroke-width="${G.photo ? 3.5 : 2.5}" stroke-dasharray="7 5"/>`; }
       const [VX, VY] = G.objet, last = H.length - 1;
       mq += `<circle cx="${VX}" cy="${VY}" r="11" fill="#d6c3a0" stroke="#9c8a6c"/>`;
-      if(t <= X.objet.intact) mq += `<circle cx="${VX}" cy="${VY}" r="6.5" fill="#3f6fb5" stroke="#1f3f6b" stroke-width="1.2"/><circle cx="${VX - 2}" cy="${VY - 2}" r="1.8" fill="#cfe0f5"/>`;
+      if(t <= X.objet.intact) mq += dessinObjet(X.objet.forme, VX, VY, 'la');   // V59 : sa forme
       else if(t < last) mq += `<text x="${VX}" y="${VY + 5}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#6a5b49">?</text>`;
-      else mq += `<g transform="translate(${VX - 350} ${VY - 150})"><path d="M341 145l5-4 2 6zM355 154l7 1-3 5zM345 157l5-1 1 6zM356 142l5 2-4 4zM349 149l3-2 2 3z" fill="#3f6fb5" stroke="#1f3f6b" stroke-width=".8"/></g>`;
+      else mq += dessinObjet(X.objet.forme, VX, VY, X.objet.fin);   // V59 : cassé, ou disparu
       svg.querySelector('.marques').innerHTML = mq;
       svg.querySelector('.pions').innerHTML = PERS.map((p, i) => {
         const r = pos[t][p.id]; if(!r) return '';
         const [x, y] = slot(G, r, i);
-        return `<g class="pion${S.pion === p.id ? ' montre' : ''}" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nom)}, ${PIECES[r].dans}${S.pion === p.id ? ', choisi' : ''}" transform="translate(${x} ${y})">
+        return `<g class="pion${S.pion === p.id ? ' montre' : ''}" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.nom)}, ${esc(pieceDe(X, r).dans)}${S.pion === p.id ? ', choisi' : ''}" transform="translate(${x} ${y})">
           ${figure(p, R, G)}</g>`;
       }).join('');
     }
@@ -1270,17 +1294,17 @@ function rendre(hote, data0, opts0){
     if(!Object.keys(pos[t] || {}).length) l.push(`<span>À ${esc(H[t])}, personne n'est encore placé. Glisse les pions sur le plan (au doigt : reste appuyé sur un pion, puis glisse-le), ou touche un pion puis une pièce.</span>`);
     PERS.forEach(p => {
       const a = t > 0 && pos[t - 1][p.id], b = pos[t][p.id], c = t < H.length - 1 && pos[t + 1][p.id];
-      if(a && b && !voisin(a, b)) l.push(`<span class="mal">${esc(p.nom)} : ${PIECES[a].de} (${esc(H[t - 1])}) ${PIECES[b].a} (${esc(H[t])}), c'est impossible : une porte au plus en un quart d'heure.</span>`);
-      if(b && c && !voisin(b, c)) l.push(`<span class="mal">${esc(p.nom)} : ${PIECES[b].de} (${esc(H[t])}) ${PIECES[c].a} (${esc(H[t + 1])}), c'est impossible : une porte au plus en un quart d'heure.</span>`);
+      if(a && b && !voisin(a, b)) l.push(`<span class="mal">${esc(p.nom)} : ${esc(pieceDe(X, a).de)} (${esc(H[t - 1])}) ${esc(pieceDe(X, b).a)} (${esc(H[t])}), c'est impossible : une porte au plus en un quart d'heure.</span>`);
+      if(b && c && !voisin(b, c)) l.push(`<span class="mal">${esc(p.nom)} : ${esc(pieceDe(X, b).de)} (${esc(H[t])}) ${esc(pieceDe(X, c).a)} (${esc(H[t + 1])}), c'est impossible : une porte au plus en un quart d'heure.</span>`);
     });
     const groupes = {}; PERS.forEach(p => { const r = (pos[t] || {})[p.id]; if(r) (groupes[r] = groupes[r] || []).push(p.nom); });
-    for(const [r, n] of Object.entries(groupes)) if(n.length > 1) l.push(`<span class="croise">À ${esc(H[t])}, ${esc(n.length === 1 ? n[0] : n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1])} se croisent ${PIECES[r].dans}.</span>`);
+    for(const [r, n] of Object.entries(groupes)) if(n.length > 1) l.push(`<span class="croise">À ${esc(H[t])}, ${esc(n.length === 1 ? n[0] : n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1])} se croisent ${esc(pieceDe(X, r).dans)}.</span>`);
     const et = $r('.etat'); if(et) et.innerHTML = l.join('');
     const cp = $r('.copie'); if(cp){ const peut = t > 0 && PERS.some(p => pos[t - 1][p.id] && !pos[t][p.id]); cp.hidden = !peut; cp.textContent = t > 0 ? `Reprendre les positions de ${H[t - 1]}` : ''; }
     const ca = $r('.carnet');
     if(ca) ca.innerHTML = `<thead><tr><th scope="col">Heure</th>${PERS.map(p => `<th scope="col"><span class="pt" style="background:${p.couleur}"></span>${esc(p.nom)}</th>`).join('')}</tr></thead><tbody>${H.map((h, k) => {
       const n = {}; PERS.forEach(p => { const r = pos[k][p.id]; if(r) n[r] = (n[r] || 0) + 1; });
-      return `<tr data-t="${k}" class="${k === t ? 'on' : ''}"><td>${esc(h)}</td>${PERS.map(p => { const r = pos[k][p.id]; return `<td class="${r && n[r] > 1 ? 'x' : ''}">${r ? PIECES[r].court : '·'}</td>`; }).join('')}</tr>`;
+      return `<tr data-t="${k}" class="${k === t ? 'on' : ''}"><td>${esc(h)}</td>${PERS.map(p => { const r = pos[k][p.id]; return `<td class="${r && n[r] > 1 ? 'x' : ''}">${r ? esc(pieceDe(X, r).court) : '·'}</td>`; }).join('')}</tr>`;
     }).join('')}</tbody>`;
   }
   function dessinerBac(pos, t){   // V39 (Luc : « j'aurais presque voulu pouvoir les mettre aussi verticalement, comme une cartouche sur le côté ») : les pions pas encore placés
@@ -1837,6 +1861,6 @@ function personnages(hote, data0, opts0){
 
 const CADRE0 = {joueurs: 'sans', ensemble: 'sans', qr: 'sans', 'u-nom': 'sans', 'u-resume': 'sans', 'u-histoire': 'flou'};   // V40 : le cadre d'un bloc quand Luc ne l'a pas choisi : plein, sauf les prénoms (Luc : « l'usage des carrés est très grossier »)
 const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein');   // V41 : les cartes des personnages : floues (on devine le fond derrière)
-window.Enigmes = {version: 58, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 59, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

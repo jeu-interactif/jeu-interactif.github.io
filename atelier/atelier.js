@@ -1,4 +1,4 @@
-/* L'atelier des jeux interactifs (V58 ; demandé par Luc le 05/12/2026).
+/* L'atelier des jeux interactifs (V59 ; demandé par Luc le 05/12/2026).
    C'est l'outil, pas un jeu. Deux étages bien séparés :
    - les galeries (le stock de l'atelier, pour tous les jeux) : photos et dessins, personnages, voix, énigmes ;
    - les jeux : chacun a ses pages (l'accueil, puis les tableaux 1, 2, 3…) ; chaque page a ses éléments (images, textes, touches),
@@ -420,7 +420,15 @@ function normFond(x, d){   // un fond : {id, nom, couleur, image} ; celui de la 
   const t = x.tel && typeof x.tel === 'object' ? x.tel : x, c = x.pc && typeof x.pc === 'object' ? x.pc : {};
   const im = [t.image, c.image].find(v => typeof v === 'string' && v);
   return Object.assign(tempsDe(x), {id: x.id || nouvelId('fd'), nom: typeof x.nom === 'string' ? x.nom : '',
-          couleur: /^#[0-9a-f]{3,8}$/i.test(t.couleur || '') ? t.couleur : d.couleur, image: im || (typeof t.image === 'string' ? '' : d.image)}, x.vide === true && !im ? {vide: true} : {});
+          couleur: /^#[0-9a-f]{3,8}$/i.test(t.couleur || '') ? t.couleur : d.couleur, image: im || (typeof t.image === 'string' ? '' : d.image)}, x.vide === true && !im ? {vide: true} : {},
+          cadreDe(x.cadre));
+}
+/* V59 (le Jeu 3 : un dessin en paysage, sur le téléphone, ne montrait que son milieu : l'étagère du fournil n'y était plus) : le cadrage d'un fond, pour chaque
+   version (où est le milieu de ce qu'on voit, en % de l'image : 0 = son bord gauche ou haut, 50 = son milieu) */
+function cadreDe(c){
+  const r = {}, n = v => Math.max(0, Math.min(100, Math.round(+v)));
+  ['tel', 'pc'].forEach(f => { const v = c && typeof c === 'object' && c[f]; if(v && isFinite(v.x) && isFinite(v.y) && (+v.x !== 50 || +v.y !== 50)) r[f] = {x: n(v.x), y: n(v.y)}; });
+  return Object.keys(r).length ? {cadre: r} : {};
 }
 function normPage(p){
   const m = p.mises || {}, d = {couleur: p.fond || FONDS[0], image: p.fondImage || ''};   // avant la V16 : un seul fond (p.fond, p.fondImage)
@@ -1490,6 +1498,20 @@ function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossi
       + '<div class="oui-non fond-ligne"><span class="lib" id="lfGal">De la galerie</span><div class="seg" id="fondSorte" role="group" aria-label="Tous, animés ou fixes"></div></div>'
       + '<div class="fonds-galerie" id="fondsGalerie" role="group" aria-labelledby="lfGal"></div>'});
   $('fondChoisir').onclick = () => { fondOuvert = ouvert ? '' : F.id; rendreFond(p); };
+  if(im0 && !ouvert){   // V59 : son cadrage, sur cette version (la même croix que pour un visage)
+    const v = (F.cadre && F.cadre[format]) || {x: 50, y: 50}, b = (d, t, l) => `<button type="button" class="ot-b" data-fcad="${d}" aria-label="${esc(l)}" title="${esc(l)}">${t}</button>`;
+    $('fondZone').insertAdjacentHTML('beforeend', `<div class="ligne-pas q-cadrage" id="fondCadre"><span class="lib-pas">Le cadrage ${format === 'tel' ? 'sur le téléphone' : 'sur l’ordinateur'}</span>`
+      + `<span class="joy" role="group" aria-label="L’image dans l’écran">${b('h', '▲', 'L’image vers le haut')}${b('g', '◀', 'L’image vers la gauche')}${b('c', '⊙', 'L’image au milieu')}${b('d', '▶', 'L’image vers la droite')}${b('b', '▼', 'L’image vers le bas')}</span>`
+      + `<span class="q-val">${v.x === 50 && v.y === 50 ? 'au milieu' : v.x + ' % · ' + v.y + ' %'}</span></div>`);
+    $('fondCadre').onclick = ev => {
+      const t = ev.target.closest('[data-fcad]'); if(!t) return;
+      const d = t.dataset.fcad, w = Object.assign({x: 50, y: 50}, F.cadre && F.cadre[format]), k = 10;
+      if(d === 'c'){ w.x = 50; w.y = 50; } else if(d === 'g') w.x += k; else if(d === 'd') w.x -= k; else if(d === 'h') w.y += k; else if(d === 'b') w.y -= k;   // l'image vers la gauche : on voit plus de sa droite
+      const c = cadreDe(Object.assign({}, F.cadre, {[format]: w})).cadre; if(c) F.cadre = c; else delete F.cadre;
+      changer(true); rendreFond(p);
+      const n = $('fondCadre') && $('fondCadre').querySelector('[data-fcad="' + d + '"]'); if(n) n.focus();
+    };
+  }
   const lg = $('fondZone').querySelector('.cph-ligne'); if(lg) lg.appendChild(sup);   // V57 : comme une image : « Supprimer » à droite de la case, en haut
   $('fondsUnis').onclick = ev => {
     const b = ev.target.closest('[data-fond]'); if(!b) return;
@@ -1998,9 +2020,10 @@ function demandeGPT(p){
     '- une mauvaise réponse : un message court, puis deux autres versions pour les erreurs suivantes.');
   else {
     const C = Object.keys(E.PIECES), portes = [];
-    C.forEach((a, i) => C.slice(i + 1).forEach(b => { if(E.voisin(a, b)) portes.push(E.PIECES[a].nom.toLowerCase() + ' – ' + E.PIECES[b].nom.toLowerCase()); }));
-    L.push('', 'Le lieu : une maison vue de dessus, toujours la même (on ne change ni les pièces ni les portes). Ses pièces, avec leur code : ' + C.map(c => c + ' = ' + E.PIECES[c].nom).join(', ') + '.',
-      'Ses portes : ' + portes.join(', ') + '.', 'L’objet (cassé, volé ou abîmé) est dans la bibliothèque.',
+    const pn = c => E.pieceDe(X, c).nom;   // V59 : les noms choisis pour les pièces
+    C.forEach((a, i) => C.slice(i + 1).forEach(b => { if(E.voisin(a, b)) portes.push(pn(a).toLowerCase() + ' – ' + pn(b).toLowerCase()); }));
+    L.push('', 'Le lieu : un plan vu de dessus, toujours le même (on ne change ni les pièces ni les portes ; leurs noms sont déjà choisis). Ses pièces, avec leur code : ' + C.map(c => c + ' = ' + pn(c)).join(', ') + '.',
+      'Ses portes : ' + portes.join(', ') + '.', 'L’objet' + (X.objet.nom ? ' (' + X.objet.nom + ')' : ' (cassé, volé ou abîmé)') + ' est ' + E.pieceDe(X, 'bib').dans + '.',
       'Les règles : d’une heure à la suivante (un quart d’heure), chacun franchit une porte au plus, ou reste sur place.',
       '- de 3 à 5 personnages, de 4 à 6 heures ; pour chacun, son trajet : une pièce par heure (seulement les codes ci-dessus) ;',
       '- chaque témoignage raconte ses heures à la première personne, assez pour retrouver tout son trajet ; le coupable cache le moment clé, mais ses propres mots ou ceux des autres doivent le trahir ;',
@@ -2097,7 +2120,7 @@ function remplirGPT(p, o){
   if(p.nom === 'Énigme' || p.nom === avant) p.nom = p.enigme.titre;   // la page prend le titre de l'énigme
 }
 function verifierPlan(X){   // les trajets et la solution tiennent-ils debout ?
-  const E = QE(), pb = [], nom = id => (X.personnages.find(z => z.id === id) || {}).nom || '?', pc = c => E.PIECES[c].nom.toLowerCase();
+  const E = QE(), pb = [], nom = id => (X.personnages.find(z => z.id === id) || {}).nom || '?', pc = c => E.pieceDe(X, c).nom.toLowerCase();   // V59 : le nom choisi
   X.personnages.forEach(pe => X.heures.forEach((h, k) => {
     const a = (X.solution[k] || {})[pe.id]; if(!a){ pb.push(pe.nom + ' : où est-il à ' + h + ' ?'); return; }
     const b = k ? (X.solution[k - 1] || {})[pe.id] : ''; if(b && !E.voisin(b, a)) pb.push(pe.nom + ' : de la pièce « ' + pc(b) + ' » à « ' + pc(a) + ' » entre ' + X.heures[k - 1] + ' et ' + h + ', il faut passer plus d’une porte.'); }));
@@ -2105,8 +2128,8 @@ function verifierPlan(X){   // les trajets et la solution tiennent-ils debout ?
   if(!qui) pb.push('Le coupable n’est pas un des personnages.');
   if(k < 0) pb.push('L’heure du méfait n’est pas une des heures.');
   if(qui && k >= 0){ const s = X.solution[k] || {};
-    if(s[qui] !== 'bib') pb.push(nom(qui) + ' n’est pas dans la bibliothèque à ' + X.heures[k] + '.');
-    const aussi = X.personnages.filter(z => z.id !== qui && s[z.id] === 'bib'); if(aussi.length) pb.push('À ' + X.heures[k] + ', ' + aussi.map(z => z.nom).join(', ') + ' aussi dans la bibliothèque : le coupable doit y être seul.');
+    if(s[qui] !== 'bib') pb.push(nom(qui) + ' n’est pas ' + E.pieceDe(X, 'bib').dans + ' à ' + X.heures[k] + '.');
+    const aussi = X.personnages.filter(z => z.id !== qui && s[z.id] === 'bib'); if(aussi.length) pb.push('À ' + X.heures[k] + ', ' + aussi.map(z => z.nom).join(', ') + ' aussi ' + E.pieceDe(X, 'bib').dans + ' : le coupable doit y être seul.');
     if(k <= X.objet.intact) pb.push('L’objet est encore intact à ' + X.heures[X.objet.intact] + ' : le méfait doit venir après.'); }
   return pb;
 }
@@ -2292,7 +2315,12 @@ function dossierQ(p, X, b){
     h += `<div class="champ"><span class="lib">Le plan</span><div class="seg">${qPuce('fond:dessin', !photo, 'Le dessin')}${qPuce('fond:photo', photo, 'Une photo')}</div></div>`
       + (photo ? casePh({act: 'planphoto', im: X.plan.fond, sorte: 'photo', ouvert: qPhoto === 'plan', aide: 'Le lieu vu de dessus.', galerie: qGalerie('plan', X.plan.fond)})
         : qMontrer('La photo du plan, à faire : ce qu’elle doit montrer', 'plan.idee', X.plan.idee))   // V43 ; V56 : son carré
-      + `<div class="champ"><span class="lib">Le vase est intact jusqu'à</span><div class="q-chips">${X.heures.slice(0, -1).map((t, k) => qPuce('intact:' + k, X.objet.intact === k, esc(t))).join('')}</div></div>`
+      // V59 (le Jeu 3, une boulangerie) : l'objet a son nom, sa forme, ce qu'il devient ; chaque pièce, son nom (le plan et les portes restent)
+      + qTitre('L’objet') + qSeul('data-k="objet.nom"', X.objet.nom, 'Son nom', 'Son nom (ex. : le vase bleu, le carnet de recettes)')
+      + `<div class="champ"><span class="lib">Sa forme sur le plan</span><div class="seg">${Object.entries(E.OBJETS).map(([f, n]) => qPuce('objforme:' + f, X.objet.forme === f, esc(n))).join('')}</div></div>`
+      + `<div class="champ"><span class="lib">Il est là jusqu'à</span><div class="q-chips">${X.heures.slice(0, -1).map((t, k) => qPuce('intact:' + k, X.objet.intact === k, esc(t))).join('')}</div></div>`
+      + `<div class="champ"><span class="lib">Ensuite</span><div class="seg">${qPuce('objfin:casse', X.objet.fin !== 'disparu', 'Il est cassé')}${qPuce('objfin:disparu', X.objet.fin === 'disparu', 'Il a disparu')}</div></div>`
+      + qTitre('Les pièces') + `<div class="q-pieces">${Object.keys(E.PIECES).map(c => `<div class="champ q-piece"><span class="lib" id="lpc-${c}">${esc(E.PIECES[c].nom)}</span><input type="text" data-k="pieces.${c}" autocomplete="off" aria-labelledby="lpc-${c}" placeholder="${esc(E.PIECES[c].ecrit + (c === 'bib' ? ' (l’objet est ici)' : c === 'ver' ? ' (sa seule porte : ' + E.pieceDe(X, 'bib').nom.toLowerCase() + ')' : ''))}" value="${esc(X.pieces[c] || '')}"></div>`).join('')}</div>`   // V59 : devant chaque case, la pièce du manoir qu'elle renomme
       + `<div class="champ"><span class="lib">La solution : la vraie place de chacun, heure par heure</span><p class="q-etat${n ? '' : ' ok'}" id="qSolEtat">${n ? 'Il manque ' + n + ' place' + (n > 1 ? 's' : '') + ' dans la solution.' : 'La solution est complète ✓'}</p>`
       + `<button type="button" class="petit${qSol ? ' actif' : ''}" id="qSol" data-a="sol" aria-pressed="${qSol}">${qSol ? '✓ Fini de placer' : '✥ Placer la solution sur le plan'}</button></div>`;
   }
@@ -2693,6 +2721,8 @@ function brancherQ(){
     else if(act === 'photo'){ qPhoto = qPhoto === 'photo' ? '' : 'photo'; rendreQ(p); return; }
     else if(act === 'sansphoto') X.photo = '';
     else if(act === 'intact') X.objet.intact = k;
+    else if(act === 'objforme'){ if(E.OBJETS[x]) X.objet.forme = x; }   // V59
+    else if(act === 'objfin') X.objet.fin = x === 'disparu' ? 'disparu' : 'casse';
     else if(act === 'sol'){ qSol = !qSol; const m = M(); if(m && m.solution) m.solution(qSol); rendreQ(p); return; }
     else if(act === 'perso+'){ const pris = new Set(X.personnages.map(z => z.couleur)); X.personnages.push({id: nouvelId('pe'), nom: 'Personnage ' + (X.personnages.length + 1), couleur: E.COULEURS.find(c => !pris.has(c)) || E.COULEURS[0], photo: '', dit: ''}); }
     else if(act === 'perso-'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.textContent = 'Sûr ? Toucher encore'; setTimeout(() => { if(b.isConnected){ delete b.dataset.arme; b.textContent = 'Retirer ce personnage'; } }, 4000); return; } X.personnages.splice(k, 1); }
@@ -4372,6 +4402,10 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#fDispo', 'Remettre la disposition proposée', 'Replace les cartes, le titre et les touches comme l’atelier les proposait, sur le téléphone et sur l’ordinateur (deux touches).'],
   ['#persos .q-btn', 'Un personnage', 'Touche-le pour ouvrir sa fiche : la même dans tous les jeux où il joue.'],
   ['#pgEnigme .q-btn', 'Un bloc de l\'énigme', 'Touche-le pour ouvrir son dossier. Dans l\'aperçu, toucher un bloc l\'ouvre aussi.'],
+  ['#pgEnigme [data-a^="objforme:"]', 'Sa forme sur le plan', 'Le dessin de l’objet sur le plan : un vase, un livre, une clé ou un bijou.'],   // V59
+  ['#pgEnigme [data-a^="intact:"]', 'Il est là jusqu’à', 'La dernière heure où l’objet est encore là. À l’heure d’après, il est cassé ou il a disparu : celui qui était seul avec lui est le coupable.'],
+  ['#pgEnigme [data-a^="objfin:"]', 'Ensuite', 'Cassé : les morceaux restent sur le plan. Disparu : il ne reste que sa place, en pointillés.'],
+  ['#pgEnigme .q-pieces', 'Les pièces', 'Le nom de chaque pièce, pour faire de ce plan le lieu de ton jeu (une boulangerie, une école…). Écris-le avec le, la ou l’ (« La réserve ») : le jeu dira « dans la réserve », « du fournil ». Une case vide garde le nom du manoir ; les portes ne changent pas.'],
   ['#qSol', 'La solution', 'Dans l\'aperçu, place chaque personnage où il était vraiment, heure par heure : « Vérifier mes trajets » compare avec elle.'],
   ['.q-msg', 'L’allure du message', 'Son fond (une couleur, ou une image derrière), ses lettres, sa place sur l’écran, le son ou la voix qui le lit, et la vibration du téléphone. Chaque changement se voit dans l’aperçu.'],
   ['[data-a^="msgvoir:"]', 'Voir ce message', 'Le montre dans l’aperçu, avec son son, comme le joueur le verra.'],
@@ -4404,6 +4438,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#tChoix [data-t]', 'Une transition', 'Touche-la : l\'aperçu la montre aussitôt, de cette page vers la suivante.'],
   ['#tEssai', 'Essayer', 'Rejoue la transition dans l\'aperçu.'],
   ['#familles [data-fam=chrono]', 'Chronologie de la page', 'Quand et comment chaque fond, chaque élément arrive sur la page, puis repart : sur une ligne du temps, en secondes.'],
+  ['#fondCadre', 'Le cadrage', 'Sur un écran d’une autre forme que l’image, on n’en voit qu’une partie : les flèches la font glisser, pour garder l’essentiel ; ⊙ la remet au milieu. Le téléphone et l’ordinateur ont chacun le leur.'],   // V59
   ['#fondChoisir', 'Le fond', 'Touche la case : une couleur unie, ou une image de la galerie. Une fois choisi, il n’en reste que la case ; la toucher encore pour en changer.'],
   ['#fondsUnis .dd-btn', 'Couleur unie', 'Touche ▾ : les couleurs ; touches-en une, elle remplit tout le fond de la page.'],
   ['#pgFonds [data-fond]', 'Une couleur unie', 'Touche une couleur : elle remplit tout le fond de la page.'],
