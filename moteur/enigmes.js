@@ -1721,7 +1721,7 @@ function rendre(hote, data0, opts0){
   const VV = () => versions(X, 'video').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('video', o.i) && image(o.v.video));
   const plein = b => b.id === 'photo' ? (O.edition && X.plus.photo.length ? true : VP().length > 0) : b.id === 'texte' ? VT().length > 0 : b.id === 'indices' ? X.indices.some(s => s.trim())
     : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'pieges' ? !!X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn) : b.id === 'reponse' ? X.modele !== 'ordre' || X.ordre.sorte !== 'puzzle'
-    : b.id === 'ordre' && repO() ? X.ordre.liste.some((e, i) => aMoi('ordre', i)) : true;   // V67 ; V69 : un puzzle n'a pas de réponse ; V79 : la réponse et les cases, chacune sur son téléphone
+    : b.id === 'ordre' && repO() ? X.ordre.liste.some((e, i) => aMoi('ordre', i)) : b.id === 'temoignages' ? X.personnages.some((p, i) => aMoi('temoignages', i)) : true;   // V81 : chaque témoignage sur son téléphone   // V67 ; V69 : un puzzle n'a pas de réponse ; V79 : la réponse et les cases, chacune sur son téléphone
   const libSon = (L, o) => o.v.bouton + (L.length > 1 && L.every(z => z.v.bouton === o.v.bouton) ? ' ' + (o.i + 1) : '');   // V68 : plusieurs bandes sonores au même nom : numérotées
   const hVideo = (o, n) => { const v = image(o.v.video); if(!v) return '';
     return `<div class="bv" data-i="${o.i}" data-rep="video.${o.i}">${v.type === 'video' && v.affiche ? `<img alt="" src="${esc(v.affiche)}" draggable="false">` : v.type === 'video' ? `<video muted playsinline preload="metadata" src="${esc(v.src)}#t=0.5"></video>` : `<img alt="" src="${esc(v.src)}" draggable="false">`}`
@@ -1905,7 +1905,9 @@ function rendre(hote, data0, opts0){
   }
   function rendreTemoin(){
     const tb = $r('.temoins'), c = $r('.dit-carte'); if(!tb || !c) return;
-    tb.innerHTML = X.personnages.map((p, i) => `<button type="button" data-i="${i}" class="${i === S.temoin ? 'on' : ''}" aria-pressed="${i === S.temoin}"><span class="pt" style="background:${p.couleur}"></span><span${zk('personnages.' + i + '.nom')}>${esc(p.nom)}</span></button>`).join('');
+    const ici = X.personnages.map((p, i) => i).filter(i => aMoi('temoignages', i)); if(!ici.length) return;   // V81 (Luc, 09/12 : « celui d'Oscar, sur le téléphone 1, le témoignage de Lise sur le téléphone 2 ») : ceux de ce téléphone
+    if(!ici.includes(S.temoin)) S.temoin = ici[0]; c.dataset.rep = 'temoignages.' + S.temoin;
+    tb.innerHTML = X.personnages.map((p, i) => !ici.includes(i) ? '' : `<button type="button" data-i="${i}" data-rep="temoignages.${i}" class="${i === S.temoin ? 'on' : ''}" aria-pressed="${i === S.temoin}"><span class="pt" style="background:${p.couleur}"></span><span${zk('personnages.' + i + '.nom')}>${esc(p.nom)}</span></button>`).join('');
     const p = X.personnages[S.temoin], en = image(p.enreg), vid = en && en.type === 'video', son = sonDe(en), T = X.temoignages;
     taire();
     const ph = vid ? `<button type="button" class="t-vid" aria-label="${esc(T.regarder || 'Regarder')} : ${esc(p.nom)}">${en.affiche ? `<img class="portrait" alt="" src="${esc(en.affiche)}" draggable="false">` : media(srcDe(O, p.photo), 'portrait') || '<span class="portrait t-noir"></span>'}<span class="t-play" aria-hidden="true">▶</span></button>`
@@ -2711,6 +2713,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {version: 80, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 81, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

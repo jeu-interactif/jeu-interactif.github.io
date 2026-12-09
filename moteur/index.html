@@ -120,17 +120,18 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 .el.touche.ecrit .contenu{display:inline-block;min-width:1ch}
 .poignee{position:absolute;right:calc(-13px/var(--e));bottom:calc(-13px/var(--e));width:calc(26px/var(--e));height:calc(26px/var(--e));border-radius:50%;background:#fff;border:calc(4px/var(--e)) solid var(--acc);cursor:nwse-resize;touch-action:none;pointer-events:auto!important;z-index:2}
 body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/var(--e,1));width:1px;height:1px;visibility:hidden;pointer-events:none}   /* V62 : la place du rond blanc sous chaque élément : choisir un autre élément tout en bas ne fait plus remonter l'aperçu */
+.rep-pris.rep-pris{outline:2px solid #7cc4b0!important;outline-offset:-2px;border-radius:4px}   /* V81 : choisi dans une sélection groupée (l'atelier, « Répartir ») */
 .rep-manque{outline:2px solid #e5484d!important;outline-offset:-2px;border-radius:4px}   /* V80 : pas encore placé sur un téléphone (l'atelier, « Répartir ») */
 .el.rep-non{display:none!important}   /* V79 : réparti sur un autre téléphone */
 </style>
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V80</p>
-<script src="/decors/manoir.js?v=80"></script>
-<script src="/atelier/qr.js?v=80"></script>
-<script src="/moteur/enigmes.js?v=80"></script>
-<script src="/moteur/sons.js?v=80"></script>
+<p class="ver" id="ver">V81</p>
+<script src="/decors/manoir.js?v=81"></script>
+<script src="/atelier/qr.js?v=81"></script>
+<script src="/moteur/enigmes.js?v=81"></script>
+<script src="/moteur/sons.js?v=81"></script>
 <script>
 (function(){
 'use strict';
@@ -182,7 +183,7 @@ function fondsPoser(L){   // chaque fond couvre tout l'écran : sa couleur, et s
     o.n.hidden = edition && fondMax !== null && i > fondMax;
     contenuImage(o, {image: id});
     if(id) o.n.setAttribute('role', 'img'); else { o.n.removeAttribute('role'); o.n.removeAttribute('aria-label'); }
-    if(neuf && !edition) programmer(o, F);   // V21 : un joueur arrive sur la page : chaque fond arrive à sa façon, à son heure
+    if(neuf && !edition && !fige()) programmer(o, F);   // V21 : un joueur arrive sur la page : chaque fond arrive à sa façon, à son heure
   });
 }
 function sansEnigme(){
@@ -482,7 +483,7 @@ function rendre(){
     let pg = n.querySelector('.poignee');
     if(edition && choisi === el.id && !plein && ecrit !== el.id){ if(!pg){ pg = document.createElement('span'); pg.className = 'poignee'; pg.title = 'Agrandir ou rétrécir'; n.appendChild(pg); } }
     else if(pg) pg.remove();
-    if(neuf && !edition) programmer(o, el);   // un joueur arrive sur la page : chaque élément arrive à sa façon, à son heure (V21 : la Chronologie)
+    if(neuf && !edition && !fige()) programmer(o, el);   // un joueur arrive sur la page : chaque élément arrive à sa façon, à son heure (V21 : la Chronologie)
   });
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
   zonesCSS(p);   // V62
@@ -578,6 +579,7 @@ function repMien(p, el){   // V79 : cet élément, sur ce téléphone ? V80 : pa
   const R = (p && p.repart) || {}, E = window.Enigmes, pa = lirePartie(); if(!E || !E.repA) return true;
   const Rp = E.telIci(pa, edition || !!MENEUR); if(!Rp) return true;
   if(R[el.id]) return E.repA(R[el.id], Rp, p.repartRegles);
+  if(el.voir) return true;   // V81 : « Poursuivre » (on revient voir la page) : sur tous les téléphones
   if(!Object.keys(R).length && !(pa && pa.apercuRep)) return true;
   if(el.type === 'bloc'){ const pre = el.bloc + '.'; return Object.keys(R).some(k => k.startsWith(pre) && E.repA(R[k], Rp, p.repartRegles)); }   // une de ses parties est ici
   return false;
@@ -630,6 +632,7 @@ function loin(mode){   // là d'où il arrive, ou vers où il repart
 }
 const ici = a => { const r = {}; Object.keys(a).forEach(p => { r[p] = p === 'opacity' ? 1 : p === 'transform' ? 'none' : 'inset(-30% -6% -30% -6%)'; }); return r; };
 const repart = x => !!x.sortie && x.sortie !== 'aucune';
+const fige = () => { const pa = lirePartie(); return !!(pa && pa.apercuRep); };   // V81 (Luc, 09/12 : « J'ai mis monte le son sur le téléphone 1, mais je ne le vois pas apparaître ») : l'atelier, « Répartir » : les téléphones 1 à 4 montrent la page posée, sans entrée ni sortie
 const tardif = F => (!!F.apparition && F.apparition !== 'direct') || +F.delai > 0 || repart(F);
 function lettresDe(o){   // le texte en lettres, chacune à part (« lettre par lettre »)
   const c = o.n.querySelector('.contenu'); if(!c) return [];
@@ -1079,7 +1082,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 80, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 81, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,   // V73 : la page jouée, telle quelle (pour les essais)
@@ -1122,7 +1125,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=80';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=81';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

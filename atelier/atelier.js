@@ -5611,15 +5611,16 @@ const SVG_4T = '<svg class="svg-4t" viewBox="0 0 46 20" aria-hidden="true">' + [
 $('repartBtn').innerHTML = SVG_4T;   // V80 (Luc, 09/12 : « Je ne veux pas le texte […] je veux que les 4 téléphones ») : le nom au survol seulement
 $('repartBtn').onclick = () => choisirMode(mode === 'repartir' ? 'modifier' : 'repartir');
 const listeR = (p, cle) => ((p && p.repart) || {})[cle] || [];   // V80 : [1, 2, 3, 4] : sur tous ; [] : pas encore placé
-function poserR(p, cle, L){   // la nouvelle liste de téléphones de cet élément (les 4, ou aucun : sur tous)
+function poserR(p, cle, L, sans){   // la nouvelle liste de téléphones de cet élément ([1, 2, 3, 4] : sur tous ; aucun : pas encore placé)
   L = [...new Set(L)].filter(n => n >= 1 && n <= 4).sort((a, b) => a - b);
   p.repart = p.repart || {}; if(L.length) p.repart[cle] = L; else delete p.repart[cle];
   if(!Object.keys(p.repart).length) delete p.repart;
-  changer(true);
+  if(!sans) changer(true);
 }
 function nomR(p, cle){   // le nom de ce qu'on répartit
-  const E = QE(), X = p.enigme, m = /^(photo|texte|son|video|ordre)\.(\d+)$/.exec(cle);
+  const E = QE(), X = p.enigme, m = /^(photo|texte|son|video|ordre|temoignages)\.(\d+)$/.exec(cle);
   if(m && X){ const k = +m[2];
+    if(m[1] === 'temoignages'){ const q = X.personnages[k]; return 'Témoignage ' + (k + 1) + (q && q.nom ? ' · ' + q.nom : ''); }
     if(m[1] === 'ordre'){ const e = X.ordre.liste[k]; return ({images: 'Image', textes: 'Témoignage', videos: 'Témoignage filmé'}[X.ordre.sorte] || 'Case') + ' ' + (k + 1) + (e && e.qui.trim() ? ' · ' + e.qui.trim() : ''); }
     return {photo: 'Photo', texte: 'Texte', son: 'Bande sonore', video: 'Vidéo'}[m[1]] + ' ' + (k + 1); }
   const e = (p.elements || []).find(z => z.id === cle); if(!e) return 'Cet élément';
@@ -5643,12 +5644,13 @@ function sousR(X, bloc){   // les parties d'un bloc qui se placent une à une (s
   if(['photo', 'texte', 'son', 'video'].includes(bloc)){ const L = E.versions(X, bloc).map((o, k) => [o.v, k]).filter(([v]) => bloc === 'photo' ? v.photo || String(v.idee || '').trim()
       : bloc === 'texte' ? String(v.texte || '').trim() : bloc === 'son' ? String(v.texte || '').trim() || v.enreg : v.video || String(v.texte || '').trim()).map(([v, k]) => bloc + '.' + k);
     return L.length > 1 ? L : []; }
+  if(bloc === 'temoignages' && X.modele === 'plan' && X.personnages.length > 1) return X.personnages.map((p, k) => 'temoignages.' + k);   // V81 : chaque témoignage à part
   if(bloc === 'ordre' && X.modele === 'ordre' && X.ordre.sorte !== 'puzzle' && X.blocs.some(b => b.id === 'reponse' && !b.cache)) return X.ordre.liste.map((e, k) => 'ordre.' + k);
   return [];
 }
 function unitesR(p, f){   // V80 : tout ce qui se place sur les téléphones, sur cette page : chaque élément (ou chaque partie d'un bloc qui en a plusieurs)
   const X = p.type === 'enigme' ? p.enigme : null, M = (p.mises || {})[f || format] || {}, caches = X ? new Set(X.blocs.filter(b => b.cache).map(b => b.id)) : new Set(), U = [];
-  (p.elements || []).forEach(e => { if((M[e.id] || {}).cache || e.cote) return;
+  (p.elements || []).forEach(e => { if((M[e.id] || {}).cache || e.cote || e.voir) return;   // V81 : « Poursuivre » (seulement quand on revient voir la page) : ne se place pas, il suit tous les téléphones
     if(e.type === 'bloc' && X){ if(caches.has(e.bloc)) return; const S = sousR(X, e.bloc); if(S.length){ S.forEach(k => U.push({cle: k, parent: e.id})); return; } }
     U.push({cle: e.id}); });
   return U;
@@ -5673,17 +5675,22 @@ $('manqueR').addEventListener('click', ev => { const b = ev.target.closest('[dat
 function cadresR(){ return [[$('cadre'), 0]].concat([...document.querySelectorAll('#boite .cadre.autre')].map(c => [c, +c.dataset.tel || 0])); }
 function telSous(x, y){ const c = cadresR().find(([c]) => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }); return c ? c[1] : -1; }
 let repG = null;   // l'appui en cours : {f, tel, cle, x0, y0, t, long}
+let repS = null;   // V81 : la sélection groupée en cours (le cadre tiré dans le jeu au complet)
 function repBrancher(f, tel){   // dans ce téléphone, en mode « repartir » : toucher (ses téléphones) ou glisser (vers un autre téléphone)
   let w = null; try{ w = f.contentWindow; }catch(e){} if(!w || !w.document || w.__rep) return; w.__rep = true;
   const versAtelier = ev => { const r = f.getBoundingClientRect(), k = r.width/(f.offsetWidth || 1); return [r.left + ev.clientX*k, r.top + ev.clientY*k]; };
   const bloquer = ev => { if(mode !== 'repartir') return false; ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); return true; };
   w.addEventListener('pointerdown', ev => { if(!bloquer(ev) || ev.button > 0) return; fermerMenuR();
-    const c0 = cleR(ev.target, ev.clientX, ev.clientY); if(!c0) return; const cle = cleU(pageCourante(), c0); const [x, y] = versAtelier(ev);
+    const c0 = cleR(ev.target, ev.clientX, ev.clientY), [x, y] = versAtelier(ev);
+    if(!c0){ if(!+f.dataset.telR) lassoR(f, x, y); return; }   // V81 : dans le jeu au complet, d'un endroit vide : la sélection groupée
+    const cle = cleU(pageCourante(), c0);
     repG = {f, tel: +f.dataset.telR || 0, cle, x0: x, y0: y, long: false, t: setTimeout(() => { if(!repG) return; repG.long = true; fantomeR(repG, x, y); }, 380)}; }, true);
-  w.addEventListener('pointermove', ev => { if(mode !== 'repartir' || !repG || repG.f !== f) return; ev.preventDefault(); const [x, y] = versAtelier(ev);
+  w.addEventListener('pointermove', ev => { if(mode === 'repartir' && repS && repS.f === f){ ev.preventDefault(); [repS.x, repS.y] = versAtelier(ev); dessinLasso(); return; }
+    if(mode !== 'repartir' || !repG || repG.f !== f) return; ev.preventDefault(); const [x, y] = versAtelier(ev);
     if(!repG.long){ if(Math.hypot(x - repG.x0, y - repG.y0) > 8){ clearTimeout(repG.t); repG.long = true; fantomeR(repG, x, y); } return; }   // on glisse tout de suite : c'est aussi un glisser
     fantomeR(repG, x, y); }, true);
-  w.addEventListener('pointerup', ev => { if(!bloquer(ev) || !repG || repG.f !== f) return; const g = repG, [x, y] = versAtelier(ev); repG = null; clearTimeout(g.t); finFantomeR();
+  w.addEventListener('pointerup', ev => { if(mode === 'repartir' && repS && repS.f === f){ bloquer(ev); [repS.x, repS.y] = versAtelier(ev); finLassoR(); return; }
+    if(!bloquer(ev) || !repG || repG.f !== f) return; const g = repG, [x, y] = versAtelier(ev); repG = null; clearTimeout(g.t); finFantomeR();
     if(g.long) deposerR(g, telSous(x, y)); else menuR(g.cle, g.tel, x, y); }, true);
   ['click', 'dblclick', 'contextmenu', 'mousedown', 'mouseup', 'touchstart', 'dragstart', 'keydown'].forEach(t => w.addEventListener(t, bloquer, true));
 }
@@ -5700,20 +5707,38 @@ function deposerR(g, t){   // lâché sur le téléphone t : du jeu au complet, 
   const N = g.tel === 0 ? L.concat(t) : L.filter(n => n !== g.tel).concat(t);
   poserR(p, g.cle, N); etat('« ' + nomR(p, g.cle) + ' » : ' + (g.tel ? 'du téléphone ' + g.tel + ' vers le ' + t : 'aussi sur le téléphone ' + t) + ' ✓', 'ok');
 }
-function menuR(cle, tel, x, y){   // un clic : sur tous, ou sur les téléphones choisis (plusieurs à la fois)
-  fermerMenuR(); const p = pageCourante(); if(!p) return;
-  const L = listeR(p, cle), z = document.createElement('div'); z.id = 'repMenu'; z.className = 'rep-menu'; z.dataset.cle = cle;
+function menuR(cle, tel, x, y){   // un clic : sur tous, ou sur les téléphones choisis (plusieurs à la fois) ; V81 : cle peut être une liste (une sélection groupée)
+  { const z0 = $('repMenu'); if(z0) z0.remove(); } const p = pageCourante(); if(!p) return; const C = Array.isArray(cle) ? cle : [cle];
+  const tousOnt = (q, n) => C.every(k => n ? listeR(q, k).includes(n) : listeR(q, k).length === 4);
+  const z = document.createElement('div'); z.id = 'repMenu'; z.className = 'rep-menu'; z.dataset.cle = C.join(' ');
   /* V80 (Luc, 09/12 : « texte 1 […] sur tous les téléphones en une seule ligne sans une case, et le petit carré à sa droite avec où on coche […] que les 5 lignes soient
      les unes sur les autres en aligné ») : une ligne chacune, son petit carré à droite */
   const ligne = (n, t, oui) => `<button type="button" class="rep-coche" data-t="${n}" aria-pressed="${oui}"><span>${t}</span><i class="rep-case" aria-hidden="true"></i></button>`;
-  z.innerHTML = `<b>${esc(nomR(p, cle))}</b>` + ligne(0, 'Sur tous les téléphones', L.length === 4) + [1, 2, 3, 4].map(n => ligne(n, 'Téléphone ' + n, L.includes(n))).join('');
+  z.innerHTML = `<b>${esc(C.length > 1 ? C.length + ' éléments choisis' : nomR(p, C[0]))}</b>` + ligne(0, 'Sur tous les téléphones', tousOnt(p, 0)) + [1, 2, 3, 4].map(n => ligne(n, 'Téléphone ' + n, tousOnt(p, n))).join('');
   document.body.appendChild(z);
   const W = z.offsetWidth, H = z.offsetHeight; z.style.left = Math.max(6, Math.min(innerWidth - W - 6, x - W/2)) + 'px'; z.style.top = Math.max(6, Math.min(innerHeight - H - 6, y + 10)) + 'px';
   z.addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if(!b) return; const n = +b.dataset.t, q = pageCourante(); if(!q) return;
-    let M = listeR(q, cle); M = n === 0 ? (M.length === 4 ? [] : [1, 2, 3, 4]) : M.includes(n) ? M.filter(k => k !== n) : M.concat(n);
-    poserR(q, cle, M); const L2 = listeR(q, cle); z.querySelectorAll('[data-t]').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.t ? L2.includes(+c.dataset.t) : L2.length === 4))); });
+    const oui = tousOnt(q, n);   // tous l'ont déjà : on l'enlève à tous ; sinon : on le donne à tous
+    C.forEach(k => { const M = listeR(q, k); poserR(q, k, n === 0 ? (oui ? [] : [1, 2, 3, 4]) : oui ? M.filter(t => t !== n) : M.concat(n), true); }); changer(true);
+    z.querySelectorAll('[data-t]').forEach(c => c.setAttribute('aria-pressed', String(tousOnt(q, +c.dataset.t)))); });
 }
-function fermerMenuR(){ const z = $('repMenu'); if(z) z.remove(); }
+function fermerMenuR(){ const z = $('repMenu'); if(z) z.remove(); finPrisR(); }
+function finPrisR(){ let d = null; try{ d = jeu.contentDocument; }catch(e){} if(d) d.querySelectorAll('.rep-pris').forEach(n => n.classList.remove('rep-pris')); }
+/* V81 (Luc, 09/12 : « je veux aussi pouvoir faire une sélection groupée […] cliquer en dehors du carré, étendre le carré de sélection en bas à droite, et comme ça je peux
+   en sélectionner plusieurs […] tous ceux qui ont été sélectionnés, soit ils vont sur tous les téléphones, soit ils vont sur le téléphone 1 ») : dans le jeu au complet,
+   tirer un cadre depuis un endroit vide : ce qu'il touche est choisi (entouré), puis un seul menu pour tous */
+function lassoR(f, x0, y0){ let z = $('repLasso'); if(!z){ z = document.createElement('div'); z.id = 'repLasso'; z.className = 'rep-lasso'; document.body.appendChild(z); }
+  repS = {f, x0, y0, x: x0, y: y0}; dessinLasso(); }
+function dessinLasso(){ const z = $('repLasso'); if(!z || !repS) return; const r = $('repLasso').style;
+  r.left = Math.min(repS.x0, repS.x) + 'px'; r.top = Math.min(repS.y0, repS.y) + 'px'; r.width = Math.abs(repS.x - repS.x0) + 'px'; r.height = Math.abs(repS.y - repS.y0) + 'px'; }
+function finLassoR(){ const g = repS; repS = null; const z = $('repLasso'); if(z) z.remove(); if(!g) return;
+  const p = pageCourante(); let d = null; try{ d = g.f.contentDocument; }catch(e){} if(!p || !d || Math.hypot(g.x - g.x0, g.y - g.y0) < 6) return;
+  const fr = g.f.getBoundingClientRect(), k = fr.width/(g.f.offsetWidth || 1), A = {l: Math.min(g.x0, g.x), r: Math.max(g.x0, g.x), t: Math.min(g.y0, g.y), b: Math.max(g.y0, g.y)};
+  const pris = unitesR(p).filter(u => { const n = /\./.test(u.cle) ? d.querySelector('[data-rep="' + u.cle + '"]') : d.querySelector('.el[data-id="' + u.cle + '"]'); if(!n || !n.getClientRects().length) return false;
+    const b = n.getBoundingClientRect(), l = fr.left + b.left*k, r = fr.left + b.right*k, t = fr.top + b.top*k, bo = fr.top + b.bottom*k;
+    if(!(r > A.l && l < A.r && bo > A.t && t < A.b)) return false; n.classList.add('rep-pris'); return true; });
+  if(!pris.length){ etat('Rien dans ce cadre', 'info'); return; }
+  menuR(pris.map(u => u.cle), 0, A.r, A.b); }
 document.addEventListener('pointerdown', ev => { const z = $('repMenu'); if(z && !z.contains(ev.target)) fermerMenuR(); const q = $('manqueR'); if(q && !q.hidden && !q.contains(ev.target) && ev.target !== $('compteR')) q.hidden = true; const r = $('reglesR'); if(r && !r.hidden && !r.contains(ev.target) && ev.target !== $('reglesBtn')) r.hidden = true; }, true);
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ fermerMenuR(); $('reglesR').hidden = true; $('manqueR').hidden = true; } });
 function repAutres(){   // les téléphones 1 à 4 : le jeu tel qu'il est maintenant, sur la même page
