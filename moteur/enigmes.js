@@ -304,9 +304,10 @@ const REGLES0 = {3: [1, 2, 3, 1], 2: [1, 2, 1, 2]};
 const normReglesR = v => { const x = v && typeof v === 'object' ? v : {}, o = {};
   [3, 2].forEach(N => { const a = Array.isArray(x[N]) ? x[N] : REGLES0[N]; o[N] = [0, 1, 2, 3].map(k => { const n = Math.round(+a[k]); return n >= 1 && n <= N ? n : REGLES0[N][k]; }); });
   return o; };
-const normListe = v => { const L = [...new Set((Array.isArray(v) ? v : [v]).map(n => Math.round(+n)).filter(n => n >= 1 && n <= 4))].sort((a, b) => a - b); return L.length === 4 ? [] : L; };
+const normListe = v => [...new Set((Array.isArray(v) ? v : [v]).map(n => Math.round(+n)).filter(n => n >= 1 && n <= 4))].sort((a, b) => a - b);   // V80 : [1, 2, 3, 4] : sur tous ; rien : pas encore placé
 const normRepart = v => { const o = {}; if(v && typeof v === 'object') Object.keys(v).forEach(k => { if(k.length > 80) return; const L = normListe(v[k]); if(L.length) o[k] = L; }); return o; };
-const normRep = v => { const x = v && typeof v === 'object' ? v : {}; return {ou: normRepart(x.ou), regles: normReglesR(x.regles)}; };
+const normRep = v => { const x = v && typeof v === 'object' ? v : {}, bl = {}; if(x.blocs && typeof x.blocs === 'object') Object.keys(x.blocs).forEach(k => { if(x.blocs[k]) bl[k] = true; });
+  return {ou: normRepart(x.ou), regles: normReglesR(x.regles), blocs: bl}; };   // V80 : blocs : les blocs placés entiers
 function repA(liste, Rp, regles){   // sur ce téléphone ? Rp : {N : combien de téléphones, moi : lequel} ; null : un seul téléphone, ou l'atelier : tout
   if(!Rp || !Array.isArray(liste) || !liste.length) return true;
   if(Rp.N >= 4) return liste.includes(Rp.moi);
@@ -1710,7 +1711,10 @@ function rendre(hote, data0, opts0){
   const H_ETAT = '<p class="etat" aria-live="polite"></p><div class="row" style="margin-top:8px"><button class="btn ghost copie t-bloc" type="button" hidden></button></div>';
   const dans = id => { const bx = boites(); if(!bx) return false; const b = X.blocs.find(x => x.id === id); return !bx[id] || !b || (id === 'pions' && b.cache); };
   // V68 : chaque version (jusqu'à 4) : une photo, un texte, une bande sonore, une vidéo ; un seul téléphone : toutes se voient
-  const aMoi = (id, k) => { const r = X.repartir || {}; return repA((r.ou || {})[id + '.' + k], telIci(O.partie, O.edition || O.meneur), r.regles); };   // V79 : cette partie d'un bloc, sur ce téléphone ?
+  const aMoi = (id, k) => { const r = X.repartir || {}, ou = r.ou || {}, Rp = telIci(O.partie, O.edition || O.meneur); if(!Rp) return true;   // V79 : cette partie d'un bloc, sur ce téléphone ?
+    const L = ou[id + '.' + k]; if(L) return repA(L, Rp, r.regles);
+    if(!Object.keys(ou).length && !(O.partie && O.partie.apercuRep)) return true;   // V80 : rien de réparti sur cette page : tout partout
+    return !!(r.blocs || {})[id]; };   // V80 : pas encore placée : seulement si son bloc entier l'est (il est caché ailleurs)
   const VPi = () => versions(X, 'photo').map((o, i) => ({i, v: o.v})).filter(o => aMoi('photo', o.i) && o.v.photo && srcDe(O, o.v.photo)), VP = () => VPi().map(o => o.v);
   const VT = () => versions(X, 'texte').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('texte', o.i) && o.v.texte.trim());
   const VS = () => versions(X, 'son').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('son', o.i) && (sonDe(image(o.v.enreg)) || (o.v.texte.trim() && (peutParler || O.edition))));
@@ -2707,6 +2711,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {version: 79, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 80, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

@@ -398,6 +398,8 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
       if(b && b.cache && b.neuf){ try{ montrerNeuf(p, 'reponse'); }catch(e){ b.cache = false; delete b.neuf; } }
       if(X.ordre && /^Tiens un témoignage appuyé/.test(X.ordre.aide || '')) X.ordre.aide = 'Chacun ses témoignages (🎙 pour les entendre) : racontez-les à celui qui a « La réponse ». Lui les range dans l’ordre.';
       const er = elBloc(p, 'reponse'); p.repart = Object.assign({'ordre.0': [2], 'ordre.1': [3], 'ordre.2': [4], 'ordre.3': [2], 'ordre.4': [3]}, er ? {[er.id]: [1]} : {}, p.repart || {}); })); }
+  if(!o.graines.includes('g-v80-noir') && (o.jeux || []).some(j => (j.pages || []).some(p => p.id === 'pg-m-noir' && p.repart))){ o.graines.push('g-v80-noir');   // V80 : ce qui n'était pas réparti (le titre, la photo, le texte…) : sur tous les téléphones
+    (o.jeux || []).forEach(j => (j.pages || []).forEach(p => { if(p.id !== 'pg-m-noir' || !p.repart) return; ['tel', 'pc'].forEach(f => unitesR(p, f).forEach(u => { if(!placeR(p, u)) p.repart[u.cle] = [1, 2, 3, 4]; })); })); }
   return o;
 }
 function normChapitres(o){   // un parent disparu (ou une boucle) : au premier niveau ; une image dans un chapitre disparu : « À classer »
@@ -875,7 +877,7 @@ function appliquer(){
   m.appliquer(j ? Object.assign(resoudre(j), {id: j.id}) : {pages: []});   // V58 : son id (le QR code mène à ce jeu)
   if(j && m.page() !== sel.page) m.montrer(sel.page);
   m.choisir(mode === 'modifier' ? sel.el : null);
-  if(mode === 'repartir'){ repAutres(); if(!$('reglesR').hidden) rendreReglesR(); }   // V79 : les téléphones suivent
+  if(mode === 'repartir'){ repAutres(); if(!$('reglesR').hidden) rendreReglesR(); } majCompteR();   // V79 : les téléphones suivent ; V80 : le compteur, le rouge
 }
 function brancher(){
   const m = M();
@@ -5523,7 +5525,7 @@ let telsMulti = false;   // la partie à plusieurs est posée dans l'aperçu (si
 function codeEssai(){ const L = 'abcdefghjkmnpqrstuvwxyz23456789', a = new Uint8Array(10); crypto.getRandomValues(a); return [...a].map(v => L[v % L.length]).join(''); }
 function partieEssai(k){
   const J = PRENOMS_ESSAI.slice(0, mode === 'repartir' ? 4 : nTel).map((prenom, i) => ({prenom, age: '', tel: i + 1}));
-  return Object.assign({joueurs: J, ensemble: 'chacun', moi: k + 1, code: telsCode, videos: 1, essai: true, quand: Date.now()}, k ? {rejoint: true} : {});
+  return Object.assign({joueurs: J, ensemble: 'chacun', moi: k + 1, code: telsCode, videos: 1, essai: true, quand: Date.now()}, k ? {rejoint: true} : {}, mode === 'repartir' ? {apercuRep: true} : {});   // V80 : « Répartir » : seulement ce qui est placé
 }
 function telsPoser(){   // les téléphones de l'essai : le 1er est l'aperçu (#jeu), les autres s'ajoutent à côté
   document.querySelectorAll('#boite .cadre.autre, #boite .tel-nom').forEach(x => x.remove());
@@ -5567,7 +5569,7 @@ function choisirMode(v){
   $('app').classList.toggle('essai', mode === 'essayer');   // V19 : le jeu en grand, comme un joueur (ni les pages, ni les réglages)
   $('debut').hidden = mode !== 'essayer'; $('tels').hidden = mode === 'modifier'; majColonne();
   $('app').classList.toggle('repartir', mode === 'repartir'); $('repartBtn').setAttribute('aria-pressed', String(mode === 'repartir'));   // V79
-  $('tels').hidden = mode !== 'essayer'; $('reglesBtn').hidden = mode !== 'repartir'; $('reglesR').hidden = true; fermerMenuR();
+  $('tels').hidden = mode !== 'essayer'; $('reglesBtn').hidden = mode !== 'repartir'; $('reglesR').hidden = true; $('manqueR').hidden = true; fermerMenuR();
   const m = M(); if(m && m.edition){ m.edition(mode !== 'essayer'); if(m.choisir) m.choisir(null); appliquer(); }   // V79 : « Répartir » : le jeu au complet, tout se voit (rien ne bouge)
   if(mode === 'essayer' && nTel > 1 && format !== 'tel') choisirFormat('tel');
   telsPoser();   // V75 : les autres téléphones (en « Modifier » : plus qu'un)
@@ -5580,7 +5582,7 @@ $('debut').onclick = () => {   // « ⟲ Depuis le début » : le jeu repart de 
   appliquer(); rendreCote();
   if(nTel > 1) telsPoser();   // V75 : tous les téléphones repartent, une partie neuve
 };
-document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && (mode === 'essayer' || mode === 'repartir') && MC.hidden && $('menu').hidden && $('reglesR').hidden && !$('repMenu')) choisirMode('modifier'); });   // V79 : Échap ferme d'abord le menu, les règles
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && (mode === 'essayer' || mode === 'repartir') && MC.hidden && $('menu').hidden && $('reglesR').hidden && $('manqueR').hidden && !$('repMenu')) choisirMode('modifier'); });   // V79 : Échap ferme d'abord le menu, les règles
 function choisirFormat(v){
   if(v !== 'tel' && v !== 'pc') return;
   if(v === 'pc' && nTel > 1 && mode === 'essayer'){ nTel = 1; seg($('nbTel'), [[1, '1'], [2, '2'], [3, '3'], [4, '4']], () => nTel, choisirNTel); format = v; telsPoser(); }   // V75 : l'ordinateur : un seul écran
@@ -5606,12 +5608,12 @@ function normRegl(v){ const x = v && typeof v === 'object' ? v : {}, o = {};
   [3, 2].forEach(N => { const a = Array.isArray(x[N]) ? x[N] : REGLES_R0[N]; o[N] = [0, 1, 2, 3].map(k => { const n = Math.round(+a[k]); return n >= 1 && n <= N ? n : REGLES_R0[N][k]; }); });
   return o; }
 const SVG_4T = '<svg class="svg-4t" viewBox="0 0 46 20" aria-hidden="true">' + [0, 1, 2, 3].map(k => `<rect x="${1 + k*11.5}" y="1" width="9" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M${4 + k*11.5} 16h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`).join('') + '</svg>';
-$('repartBtn').innerHTML = SVG_4T + '<span>Répartir entre les téléphones</span>';
+$('repartBtn').innerHTML = SVG_4T;   // V80 (Luc, 09/12 : « Je ne veux pas le texte […] je veux que les 4 téléphones ») : le nom au survol seulement
 $('repartBtn').onclick = () => choisirMode(mode === 'repartir' ? 'modifier' : 'repartir');
-const listeR = (p, cle) => ((p && p.repart) || {})[cle] || [];   // [] : sur tous
+const listeR = (p, cle) => ((p && p.repart) || {})[cle] || [];   // V80 : [1, 2, 3, 4] : sur tous ; [] : pas encore placé
 function poserR(p, cle, L){   // la nouvelle liste de téléphones de cet élément (les 4, ou aucun : sur tous)
   L = [...new Set(L)].filter(n => n >= 1 && n <= 4).sort((a, b) => a - b);
-  p.repart = p.repart || {}; if(L.length && L.length < 4) p.repart[cle] = L; else delete p.repart[cle];
+  p.repart = p.repart || {}; if(L.length) p.repart[cle] = L; else delete p.repart[cle];
   if(!Object.keys(p.repart).length) delete p.repart;
   changer(true);
 }
@@ -5632,6 +5634,42 @@ function cleR(t, x, y){   // ce qu'on a touché : une partie d'un bloc (une phot
   const d = [...e.querySelectorAll('[data-rep]')].find(z => { const b = z.getBoundingClientRect(); return b.width && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });   // dans le jeu au complet, le bloc est par-dessus : la partie sous le doigt
   return d ? d.dataset.rep : e.dataset.id;
 }
+function cleU(p, cle){   // V80 : la clé d'un élément à placer : une partie d'un bloc qui n'en a qu'une, c'est le bloc entier
+  if(!/\./.test(cle)) return cle; const U = unitesR(p); if(U.some(u => u.cle === cle)) return cle;
+  const b = elBloc(p, cle.split('.')[0]); return b ? b.id : cle;
+}
+function sousR(X, bloc){   // les parties d'un bloc qui se placent une à une (s'il y en a plusieurs)
+  const E = QE(); if(!E || !X) return [];
+  if(['photo', 'texte', 'son', 'video'].includes(bloc)){ const L = E.versions(X, bloc).map((o, k) => [o.v, k]).filter(([v]) => bloc === 'photo' ? v.photo || String(v.idee || '').trim()
+      : bloc === 'texte' ? String(v.texte || '').trim() : bloc === 'son' ? String(v.texte || '').trim() || v.enreg : v.video || String(v.texte || '').trim()).map(([v, k]) => bloc + '.' + k);
+    return L.length > 1 ? L : []; }
+  if(bloc === 'ordre' && X.modele === 'ordre' && X.ordre.sorte !== 'puzzle' && X.blocs.some(b => b.id === 'reponse' && !b.cache)) return X.ordre.liste.map((e, k) => 'ordre.' + k);
+  return [];
+}
+function unitesR(p, f){   // V80 : tout ce qui se place sur les téléphones, sur cette page : chaque élément (ou chaque partie d'un bloc qui en a plusieurs)
+  const X = p.type === 'enigme' ? p.enigme : null, M = (p.mises || {})[f || format] || {}, caches = X ? new Set(X.blocs.filter(b => b.cache).map(b => b.id)) : new Set(), U = [];
+  (p.elements || []).forEach(e => { if((M[e.id] || {}).cache || e.cote) return;
+    if(e.type === 'bloc' && X){ if(caches.has(e.bloc)) return; const S = sousR(X, e.bloc); if(S.length){ S.forEach(k => U.push({cle: k, parent: e.id})); return; } }
+    U.push({cle: e.id}); });
+  return U;
+}
+const placeR = (p, u) => !!((p.repart || {})[u.cle] || (u.parent && (p.repart || {})[u.parent]));
+function manquesR(p){ return p ? unitesR(p).filter(u => !placeR(p, u)) : []; }
+function majCompteR(){   // V80 (Luc : « le compteur qui dit tous les éléments qui n'ont pas encore été mis en place dans un téléphone […] Quand je commence à déplacer, il y en a 14,
+  // puis 13 […] Et si je clique sur ce compteur, je connais les éléments. Enfin, le téléphone central, il fait entourer en rouge les éléments qui manquent »)
+  const b = $('compteR'), p = pageCourante(); if(!b) return; b.hidden = mode !== 'repartir'; if(mode !== 'repartir' || !p){ $('manqueR').hidden = true; return; }
+  const n = manquesR(p).length; b.textContent = n ? n + ' à placer' : '✓ Tout est placé'; b.classList.toggle('fini', !n);
+  if(!$('manqueR').hidden) rendreManques();
+  marquerManques();
+}
+function marquerManques(){ const go = () => { let d = null; try{ d = jeu.contentDocument; }catch(e){} if(!d) return; const p = pageCourante();
+    d.querySelectorAll('.rep-manque').forEach(z => z.classList.remove('rep-manque')); if(mode !== 'repartir' || !p) return;
+    manquesR(p).forEach(u => { const z = /\./.test(u.cle) ? d.querySelector('[data-rep="' + u.cle + '"]') : d.querySelector('.el[data-id="' + u.cle + '"]'); if(z) z.classList.add('rep-manque'); }); };
+  go(); setTimeout(go, 250); setTimeout(go, 900); }
+function rendreManques(){ const z = $('manqueR'), p = pageCourante(), L = p ? manquesR(p) : [];
+  z.innerHTML = '<b>Pas encore placés</b>' + (L.length ? L.map(u => `<button type="button" class="rep-manque-l" data-cle="${esc(u.cle)}">${esc(nomR(p, u.cle))}</button>`).join('') : '<p>Tout est placé sur les téléphones ✓</p>'); }
+$('compteR').onclick = () => { const z = $('manqueR'); z.hidden = !z.hidden; if(!z.hidden) rendreManques(); };
+$('manqueR').addEventListener('click', ev => { const b = ev.target.closest('[data-cle]'); if(!b) return; const r = b.getBoundingClientRect(); $('manqueR').hidden = true; menuR(b.dataset.cle, 0, r.left + r.width/2, r.bottom); });
 function cadresR(){ return [[$('cadre'), 0]].concat([...document.querySelectorAll('#boite .cadre.autre')].map(c => [c, +c.dataset.tel || 0])); }
 function telSous(x, y){ const c = cadresR().find(([c]) => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }); return c ? c[1] : -1; }
 let repG = null;   // l'appui en cours : {f, tel, cle, x0, y0, t, long}
@@ -5640,7 +5678,7 @@ function repBrancher(f, tel){   // dans ce téléphone, en mode « repartir » :
   const versAtelier = ev => { const r = f.getBoundingClientRect(), k = r.width/(f.offsetWidth || 1); return [r.left + ev.clientX*k, r.top + ev.clientY*k]; };
   const bloquer = ev => { if(mode !== 'repartir') return false; ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); return true; };
   w.addEventListener('pointerdown', ev => { if(!bloquer(ev) || ev.button > 0) return; fermerMenuR();
-    const cle = cleR(ev.target, ev.clientX, ev.clientY); if(!cle) return; const [x, y] = versAtelier(ev);
+    const c0 = cleR(ev.target, ev.clientX, ev.clientY); if(!c0) return; const cle = cleU(pageCourante(), c0); const [x, y] = versAtelier(ev);
     repG = {f, tel: +f.dataset.telR || 0, cle, x0: x, y0: y, long: false, t: setTimeout(() => { if(!repG) return; repG.long = true; fantomeR(repG, x, y); }, 380)}; }, true);
   w.addEventListener('pointermove', ev => { if(mode !== 'repartir' || !repG || repG.f !== f) return; ev.preventDefault(); const [x, y] = versAtelier(ev);
     if(!repG.long){ if(Math.hypot(x - repG.x0, y - repG.y0) > 8){ clearTimeout(repG.t); repG.long = true; fantomeR(repG, x, y); } return; }   // on glisse tout de suite : c'est aussi un glisser
@@ -5657,25 +5695,27 @@ function fantomeR(g, x, y){
 function finFantomeR(){ const z = $('repFantome'); if(z) z.remove(); cadresR().forEach(([c]) => c.classList.remove('rep-vise')); }
 function deposerR(g, t){   // lâché sur le téléphone t : du jeu au complet, il s'ajoute à ce téléphone ; d'un téléphone, il passe de l'un à l'autre ; sur le jeu au complet : sur tous
   const p = pageCourante(); if(!p || t < 0 || t === g.tel) return;
-  const L = listeR(p, g.cle), tous = !L.length;
-  if(t === 0){ poserR(p, g.cle, []); etat('« ' + nomR(p, g.cle) + ' » : sur tous les téléphones ✓', 'ok'); return; }
-  const N = g.tel === 0 ? (tous ? [t] : L.concat(t)) : (tous ? [1, 2, 3, 4] : L).filter(n => n !== g.tel).concat(t);
+  const L = listeR(p, g.cle);
+  if(t === 0){ poserR(p, g.cle, [1, 2, 3, 4]); etat('« ' + nomR(p, g.cle) + ' » : sur tous les téléphones ✓', 'ok'); return; }
+  const N = g.tel === 0 ? L.concat(t) : L.filter(n => n !== g.tel).concat(t);
   poserR(p, g.cle, N); etat('« ' + nomR(p, g.cle) + ' » : ' + (g.tel ? 'du téléphone ' + g.tel + ' vers le ' + t : 'aussi sur le téléphone ' + t) + ' ✓', 'ok');
 }
 function menuR(cle, tel, x, y){   // un clic : sur tous, ou sur les téléphones choisis (plusieurs à la fois)
   fermerMenuR(); const p = pageCourante(); if(!p) return;
   const L = listeR(p, cle), z = document.createElement('div'); z.id = 'repMenu'; z.className = 'rep-menu'; z.dataset.cle = cle;
-  z.innerHTML = `<b>${esc(nomR(p, cle))}</b><button type="button" data-t="0" aria-pressed="${!L.length}">Sur tous les téléphones</button><div class="rep-menu-t">`
-    + [1, 2, 3, 4].map(n => `<button type="button" data-t="${n}" aria-pressed="${L.includes(n)}">Téléphone ${n}</button>`).join('') + '</div>';
+  /* V80 (Luc, 09/12 : « texte 1 […] sur tous les téléphones en une seule ligne sans une case, et le petit carré à sa droite avec où on coche […] que les 5 lignes soient
+     les unes sur les autres en aligné ») : une ligne chacune, son petit carré à droite */
+  const ligne = (n, t, oui) => `<button type="button" class="rep-coche" data-t="${n}" aria-pressed="${oui}"><span>${t}</span><i class="rep-case" aria-hidden="true"></i></button>`;
+  z.innerHTML = `<b>${esc(nomR(p, cle))}</b>` + ligne(0, 'Sur tous les téléphones', L.length === 4) + [1, 2, 3, 4].map(n => ligne(n, 'Téléphone ' + n, L.includes(n))).join('');
   document.body.appendChild(z);
   const W = z.offsetWidth, H = z.offsetHeight; z.style.left = Math.max(6, Math.min(innerWidth - W - 6, x - W/2)) + 'px'; z.style.top = Math.max(6, Math.min(innerHeight - H - 6, y + 10)) + 'px';
   z.addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if(!b) return; const n = +b.dataset.t, q = pageCourante(); if(!q) return;
-    let M = listeR(q, cle); M = n === 0 ? [] : M.includes(n) ? M.filter(k => k !== n) : M.concat(n);
-    poserR(q, cle, M); const L2 = listeR(q, cle); z.querySelectorAll('[data-t]').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.t ? L2.includes(+c.dataset.t) : !L2.length))); });
+    let M = listeR(q, cle); M = n === 0 ? (M.length === 4 ? [] : [1, 2, 3, 4]) : M.includes(n) ? M.filter(k => k !== n) : M.concat(n);
+    poserR(q, cle, M); const L2 = listeR(q, cle); z.querySelectorAll('[data-t]').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.t ? L2.includes(+c.dataset.t) : L2.length === 4))); });
 }
 function fermerMenuR(){ const z = $('repMenu'); if(z) z.remove(); }
-document.addEventListener('pointerdown', ev => { const z = $('repMenu'); if(z && !z.contains(ev.target)) fermerMenuR(); const r = $('reglesR'); if(r && !r.hidden && !r.contains(ev.target) && ev.target !== $('reglesBtn')) r.hidden = true; }, true);
-document.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ fermerMenuR(); $('reglesR').hidden = true; } });
+document.addEventListener('pointerdown', ev => { const z = $('repMenu'); if(z && !z.contains(ev.target)) fermerMenuR(); const q = $('manqueR'); if(q && !q.hidden && !q.contains(ev.target) && ev.target !== $('compteR')) q.hidden = true; const r = $('reglesR'); if(r && !r.hidden && !r.contains(ev.target) && ev.target !== $('reglesBtn')) r.hidden = true; }, true);
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ fermerMenuR(); $('reglesR').hidden = true; $('manqueR').hidden = true; } });
 function repAutres(){   // les téléphones 1 à 4 : le jeu tel qu'il est maintenant, sur la même page
   const j = jeuCourant();
   document.querySelectorAll('#boite .cadre.autre iframe').forEach(f => { let w = null; try{ w = f.contentWindow && f.contentWindow.Jeu; }catch(e){}
@@ -5684,7 +5724,7 @@ function repAutres(){   // les téléphones 1 à 4 : le jeu tel qu'il est mainte
 }
 function rendreReglesR(){   // « 📐 Les règles de répartition » : pour tout le jeu
   const z = $('reglesR'), j = jeuCourant(), G = normRegl(j && j.repart);
-  const l = (N, t) => `<div class="rep-l"><span>Ce qui est sur le téléphone ${t} va sur</span><div class="rep-p">${Array.from({length: N}, (_, i) => `<button type="button" data-rg="${N}:${t}:${i + 1}" aria-pressed="${G[N][t - 1] === i + 1}">Tél. ${i + 1}</button>`).join('')}</div></div>`;
+  const l = (N, t) => `<div class="rep-l"><span>Ce qui est sur le téléphone ${t} va sur</span><div class="rep-p">${Array.from({length: N}, (_, i) => `<button type="button" class="rep-coche" data-rg="${N}:${t}:${i + 1}" aria-pressed="${G[N][t - 1] === i + 1}"><span>Tél. ${i + 1}</span><i class="rep-case" aria-hidden="true"></i></button>`).join('')}</div></div>`;   // V80 : le même petit carré
   z.innerHTML = '<b>📐 Les règles de répartition</b><p>Pour tout le jeu. Sur 4 téléphones, chacun a ce que tu lui donnes. Avec moins de téléphones, ce qui était sur un téléphone de trop va sur un autre. Un seul téléphone a tout.</p>'
     + '<h4>Avec 3 téléphones</h4>' + l(3, 4) + '<h4>Avec 2 téléphones</h4>' + l(2, 3) + l(2, 4) + '<p>Pour le voir : ▶ Essayer, puis 3 ou 2 téléphones.</p>';
 }
