@@ -120,6 +120,13 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 .el.touche.ecrit .contenu{display:inline-block;min-width:1ch}
 .poignee{position:absolute;right:calc(-13px/var(--e));bottom:calc(-13px/var(--e));width:calc(26px/var(--e));height:calc(26px/var(--e));border-radius:50%;background:#fff;border:calc(4px/var(--e)) solid var(--acc);cursor:nwse-resize;touch-action:none;pointer-events:auto!important;z-index:2}
 body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/var(--e,1));width:1px;height:1px;visibility:hidden;pointer-events:none}   /* V62 : la place du rond blanc sous chaque élément : choisir un autre élément tout en bas ne fait plus remonter l'aperçu */
+.att-fen{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(5,12,10,.82);font:16px/1.5 Inter,system-ui,sans-serif;color:#ece4d6}   /* V83 : la fenêtre d'attente */
+.att-fen.p-haut{align-items:start}.att-fen.p-bas{align-items:end}
+.att-fen .box{max-width:420px;width:100%;text-align:center;background:#12201d;border:1px solid #7cc4b0;border-radius:20px;padding:22px 20px;display:grid;gap:8px;justify-items:center}
+.att-fen h2{margin:0;font:700 28px/1.15 "Cormorant Garamond",Georgia,serif;color:#7cc4b0}.att-fen p{margin:0}.att-fen .att-n{font-size:13px;color:#a9b8b2}
+.att-fen .att-media{width:100%;max-height:38vh;object-fit:cover;border-radius:12px}
+.att-fen .att-btn{margin-top:6px;min-height:42px;padding:0 18px;border-radius:12px;border:1px solid #7cc4b0;background:transparent;color:#ece4d6;font:inherit;cursor:pointer}
+.att-bandeau{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:55;max-width:90%;padding:10px 16px;border-radius:14px;background:#12201d;border:1px solid #7cc4b0;color:#ece4d6;font:14px/1.4 Inter,system-ui,sans-serif;text-align:center}
 .rep-pris.rep-pris{outline:2px solid #7cc4b0!important;outline-offset:-2px;border-radius:4px}   /* V81 : choisi dans une sélection groupée (l'atelier, « Répartir ») */
 .rep-manque{outline:2px solid #e5484d!important;outline-offset:-2px;border-radius:4px}   /* V80 : pas encore placé sur un téléphone (l'atelier, « Répartir ») */
 .el.rep-non{display:none!important}   /* V79 : réparti sur un autre téléphone */
@@ -127,11 +134,11 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V82</p>
-<script src="/decors/manoir.js?v=82"></script>
-<script src="/atelier/qr.js?v=82"></script>
-<script src="/moteur/enigmes.js?v=82"></script>
-<script src="/moteur/sons.js?v=82"></script>
+<p class="ver" id="ver">V83</p>
+<script src="/decors/manoir.js?v=83"></script>
+<script src="/atelier/qr.js?v=83"></script>
+<script src="/moteur/enigmes.js?v=83"></script>
+<script src="/moteur/sons.js?v=83"></script>
 <script>
 (function(){
 'use strict';
@@ -524,7 +531,7 @@ function vueVoir(p){   // dans l'atelier : quand « Poursuivre » est choisie ; 
   const els = p.elements || [], aV = els.some(e => e.voir && e.type === 'touche' && !miseDe(p, e.id).cache);
   return edition ? els.some(e => e.voir && e.id === choisi) : aV && !!VOIR && VOIR.cible === p.id;
 }
-const D = {ws: null, code: '', essai: 0, t: 0, ping: 0, page: '', vde: '', ici: '', file: [], vus: new Set(), loin: false};   // page : celle de la partie ; ici : celle où va ce téléphone
+const D = {ws: null, code: '', essai: 0, t: 0, ping: 0, page: '', vde: '', ici: '', file: [], vus: new Set(), loin: false, pres: null};   // V83 : pres : les numéros des téléphones connectés (le serveur les dit)   // page : celle de la partie ; ici : celle où va ce téléphone
 function enDirect(){ const pa = lirePartie(); return (!ATELIER || !edition) && !MENEUR && /^wss?:/.test(SERVEUR) && !!pa && pa.ensemble === 'chacun' && /^[a-z0-9]{6,24}$/.test(pa.code || '') ? pa : null; }
 function monPrenom(pa){ return (pa.joueurs || []).filter(j => (+j.tel || 1) === (+pa.moi || 1)).map(j => j.prenom).filter(Boolean).join(' et '); }
 function envoyer(m){
@@ -537,7 +544,7 @@ function brancher(){
   const pa = enDirect(); if(!pa || !window.WebSocket){ couper(); return; }
   if(D.ws && D.code === pa.code && D.ws.readyState <= 1){ direBonjour(); return; }
   if(D.code !== pa.code){ D.page = ''; D.file = []; }
-  couper(); D.code = pa.code;
+  couper(); D.code = pa.code; D.pres = null;
   let w; try{ w = new WebSocket(SERVEUR + '/partie/' + pa.code); }catch(e){ return; }
   D.ws = w;
   w.onopen = () => { D.essai = 0; direBonjour(); const f = D.file; D.file = []; f.forEach(envoyer);
@@ -557,12 +564,15 @@ function suivre(t){   // une page vue sur un autre téléphone : celui-ci y va a
   D.loin = true; try{ VOIR = vv; aller(id); } finally { D.loin = false; }
 }
 function recevoir(m){
+  if(m.t === 'etat' && Array.isArray(m.presents)) D.pres = new Set(m.presents.map(z => +z.moi || 0).filter(Boolean));   // V83
+  if(m.t === 'arrive' && +m.moi > 0){ if(!D.pres) D.pres = new Set(); D.pres.add(+m.moi); }
+  if(m.t === 'part' && +m.moi > 0 && D.pres){ D.pres.delete(+m.moi); if(ATT){ ATT.n = telsPartie(lirePartie() || {}); ATT.oui.delete(+m.moi); if(ATT.ov) majAttente(); verifierAtt(); } }
   if(m.t === 'etat'){ const v = pageVoir(m.page); D.page = v.page; D.vde = v.de; if(D.page) suivre(m.page); else if(!attendQui()){ const id = D.ici || (pageCourante() && pageCourante().id); if(id) envoyer({t: 'page', page: id}); } }   // une partie neuve : elle commence là où est ce téléphone (même pendant une transition)
   else if(m.t === 'page'){ const v = pageVoir(m.page); D.page = v.page; D.vde = v.de; suivre(m.page); }
   else if(m.t === 'trouve'){ if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
   else if(m.t === 'video') videoAilleurs(m.page || '', m.el || '', m.etat);   // V58
   else if(m.t === 'indice'){ if(enq && enq.id === m.page && enq.inst && enq.inst.vote) enq.inst.vote(m); }   // V65 : un indice, avec l'accord de tous
-  else if(m.t === 'geste'){ if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état
+  else if(m.t === 'geste'){ if(m.g && (m.g.k === 'pret' || m.g.k === 'paspret')) pretRecu(m); else if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V83 : prêt à continuer   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état
   else if(m.t === 'part'){ if(enq && enq.inst && enq.inst.part) enq.inst.part(m.moi); }
   else if(m.t === 'arrive' && m.prenom && !D.vus.has(m.prenom)){ D.vus.add(m.prenom); motDirect(m.prenom + ' a rejoint la partie.'); }
 }
@@ -738,7 +748,7 @@ function sonsPage(p, seul){   // p : la page qui s'ouvre (null : plus rien) ; se
   return fin;
 }
 function sonTransition(tr){ const src = tr && srcSonore(tr.son); if(src && window.Sons && !MENEUR && (edition || videosIci())) Sons.jouer(src, {volume: VOL_SON[tr.volume] || .7, boucle: false}); }
-function montrer(id){ finirEcrire(); if(VOIR && id !== VOIR.cible) VOIR = null; if(window.Enigmes && Enigmes.fermerGrand) Enigmes.fermerGrand(); if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
+function montrer(id){ finirEcrire(); if(ATT && ATT.page && ATT.page !== id) finAttente(); if(VOIR && id !== VOIR.cible) VOIR = null; if(window.Enigmes && Enigmes.fermerGrand) Enigmes.fermerGrand(); if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
 /* ---------- passer d'une page à l'autre (V29, Luc : « on clique et soudain, la page devient trouble et elle se retransforme en une autre page ») ----------
    chaque page a sa transition (p.transition : {type, duree}), jouée quand on la quitte (aller). L'ancienne page passe dans une couche
    au-dessus (.ancienne : ses dessins continuent de bouger), la nouvelle se pose dessous, puis l'une se change en l'autre. */
@@ -835,8 +845,54 @@ scene.addEventListener('click', e => {
   if(edition) return;
   const b = e.target.closest('.el.touche'); if(!b) return;
   const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === b.dataset.id);
-  if(el){ sonTouche(el); agir(el.fonction); }
+  if(el){ sonTouche(el); if(!attendreTous(el)) agir(el.fonction); }
 });
+/* ---------- V83 (Luc, 09/12 : « Pour les touches qui permettent de passer à l'étape suivante, je pense qu'il faut que tous les téléphones soient d'accord […] une fenêtre pop-up
+   qui donne une petite phrase, par exemple, nous sommes heureux que vous arriviez. Et là […] en attente des autres joueurs. Et cette fenêtre pop-up, on peut lui faire une image,
+   on peut lui faire une musique, on peut la placer sur le cadre, on peut lui mettre du texte. On peut même lui mettre une vidéo ») : à plusieurs (chacun son téléphone, en direct),
+   une touche qui mène à une autre page attend que tous l'aient touchée ; en attendant, sa fenêtre (el.attente : titre, texte, image, vidéo, son, place, bouton ; non : sans attendre).
+   Par le serveur : « geste » {k: 'pret' | 'paspret', el}. Quand tous sont prêts, le plus petit numéro y va, les autres suivent la page. ---------- */
+const escH = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const ATT_F = ['suivant', 'page', 'retour', 'accueil'];
+const ATT0 = {titre: 'Nous sommes heureux que vous arriviez', texte: 'En attente des autres joueurs…'};
+let ATT = null;   // {page, el, oui : les téléphones prêts, n : combien en tout, ov : la fenêtre, son}
+const telsPartie = pa => { const T = new Set((pa.joueurs || []).map(j => +j.tel || 1)); if(!D.pres) return Math.max(1, T.size);   // V83 : seulement les téléphones connectés (un joueur prévu, jamais venu, ne bloque pas les autres)
+  const P = new Set([...D.pres].filter(k => T.has(k))); P.add(+pa.moi || 1); return Math.max(1, P.size); };
+const attenteDe = el => Object.assign({}, ATT0, el.attente || {});
+function attendreTous(el){   // vrai : la touche attend les autres téléphones
+  const pa = enDirect(), p = pageCourante(); if(!pa || !p || !el.fonction || !ATT_F.includes(el.fonction.type) || (el.attente && el.attente.non) || VOIR) return false;
+  const n = telsPartie(pa); if(n < 2) return false;
+  if(!ATT || ATT.page !== p.id || ATT.el !== el.id) ATT = {page: p.id, el: el.id, oui: new Set(), n};
+  ATT.n = n; ATT.oui.add(+pa.moi || 1); fenAttente(el, false); envoyer({t: 'geste', page: p.id, g: {k: 'pret', el: el.id}}); verifierAtt(); return true;
+}
+function pretRecu(m){
+  const p = pageCourante(); if(!p || p.id !== m.page) return; const el = (p.elements || []).find(x => x.id === m.g.el); if(!el) return;
+  const pa = lirePartie() || {};
+  if(!ATT || ATT.page !== p.id || ATT.el !== el.id) ATT = {page: p.id, el: el.id, oui: new Set(), n: telsPartie(pa)};
+  if(m.g.k === 'paspret') ATT.oui.delete(+m.moi || 0); else ATT.oui.add(+m.moi || 0);
+  if(ATT.ov) majAttente(); else if(m.g.k === 'pret' && +m.moi !== +pa.moi) bandeauPret(m.de, el);
+  verifierAtt();
+}
+function verifierAtt(){
+  if(!ATT || ATT.oui.size < ATT.n) return; const a = ATT, p = pageCourante(), el = p && p.id === a.page && (p.elements || []).find(x => x.id === a.el), pa = lirePartie() || {};
+  finAttente(); if(el && (+pa.moi || 1) === Math.min(...a.oui)) agir(el.fonction);   // le plus petit numéro y va : les autres suivent sa page
+}
+function bandeauPret(de, el){ const b = document.createElement('div'); b.className = 'att-bandeau'; b.textContent = (de ? de + ' est prêt' : 'Un joueur est prêt') + ' : touchez « ' + (el.texte || 'Continuer') + ' » pour continuer.';
+  document.querySelectorAll('.att-bandeau').forEach(x => x.remove()); document.body.appendChild(b); setTimeout(() => b.remove(), 4500); }
+function fenAttente(el, essai){   // la fenêtre d'attente de cette touche ; essai : l'atelier la montre (un clic la ferme)
+  finAttente(true); const A = attenteDe(el), I = JEU.images || {}, im = A.image && I[A.image], vi = A.video && I[A.video];
+  const ov = document.createElement('div'); ov.className = 'att-fen p-' + (['haut', 'bas'].includes(A.place) ? A.place : 'milieu') + (essai ? ' essai' : '');
+  ov.innerHTML = `<div class="box" role="dialog" aria-modal="true"${A.fond ? ` style="background:${escH(A.fond)}"` : ''}>`
+    + (vi && vi.src ? `<video class="att-media" src="${escH(vi.src)}" autoplay muted loop playsinline${vi.affiche ? ` poster="${escH(vi.affiche)}"` : ''}></video>` : im && (im.src || im.affiche) ? `<img class="att-media" alt="" src="${escH(im.type === 'video' ? im.affiche || '' : im.src)}">` : '')
+    + (String(A.titre).trim() ? `<h2>${escH(A.titre)}</h2>` : '') + (String(A.texte).trim() ? `<p>${escH(A.texte)}</p>` : '')
+    + `<p class="att-n"></p>` + (String(A.bouton || '').trim() ? `<button type="button" class="att-btn">${escH(A.bouton)}</button>` : '') + '</div>';
+  document.body.appendChild(ov); ATT = ATT || {page: '', el: el.id, oui: new Set([1]), n: 4}; ATT.ov = ov; majAttente(essai);
+  const src = A.son && srcSonore(A.son); if(src && window.Sons) ATT.son = Sons.jouer(src, {volume: .6, boucle: true, fondu: .8});
+  const b = ov.querySelector('.att-btn'); if(b) b.onclick = () => { if(essai){ finAttente(); return; } const pa = lirePartie() || {}, a = ATT; finAttente(); if(a){ a.oui.delete(+pa.moi || 1); envoyer({t: 'geste', page: a.page, g: {k: 'paspret', el: a.el}}); } };
+  if(essai) ov.onclick = () => finAttente();
+}
+function majAttente(essai){ if(!ATT || !ATT.ov) return; const z = ATT.ov.querySelector('.att-n'); if(z) z.textContent = (essai ? 1 : ATT.oui.size) + ' téléphone' + ((essai ? 1 : ATT.oui.size) > 1 ? 's' : '') + ' prêt' + ((essai ? 1 : ATT.oui.size) > 1 ? 's' : '') + ' sur ' + (essai ? 4 : ATT.n); }
+function finAttente(garder){ document.querySelectorAll('.att-fen').forEach(x => x.remove()); if(ATT){ if(ATT.son){ try{ ATT.son.arreter(.5); }catch(e){} ATT.son = null; } ATT.ov = null; if(!garder) ATT = null; } }
 function sonTouche(el){   // V66 (Luc, 08/12 : « quand on clique une touche, ça peut lancer un son ») : el.clic, un son court ou un son de la galerie, une fois
   const src = srcSonore(el && el.clic); if(!src || !window.Sons || trans || MENEUR) return;
   try{ Sons.jouer(src, {volume: VOL_SON[el.clicVolume] || VOL_SON.moyen, boucle: false}); }catch(e){}
@@ -1088,7 +1144,8 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 82, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
+  version: 83, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,   // V73 : la page jouée, telle quelle (pour les essais)
@@ -1131,7 +1188,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=82';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=83';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

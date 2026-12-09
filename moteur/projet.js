@@ -14,7 +14,8 @@ const imagesPersos = (P, p, j) => p.type === 'personnages' && j ? (j.personnages
 const imagesTouches = p => (p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.fonction && e.fonction.type === 'video' && e.fonction.video).map(e => ({type: 'image', image: e.fonction.video}))   // V41 : « Montrer une vidéo »
   .concat((p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.clic && !/^[ae]:/.test(e.clic)).map(e => ({type: 'image', image: e.clic})))   // V66 : le son d'une touche (un son de la galerie) part avec le jeu
   .concat((p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.fonction && e.fonction.type === 'son' && e.fonction.enreg).map(e => ({type: 'image', image: e.fonction.enreg})))   // V67 : sa bande son enregistrée
-  .concat((p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.image).map(e => ({type: 'image', image: e.image})));   // V67 : une touche avec une image
+  .concat((p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.image).map(e => ({type: 'image', image: e.image})))   // V67 : une touche avec une image
+  .concat(...(p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.attente).map(e => ['image', 'video', 'son'].map(k => e.attente[k]).filter(v => v && !/^[ae]:/.test(v)).map(v => ({type: 'image', image: v}))));   // V83 : la fenêtre d'attente : son image, sa vidéo, sa musique
 const imagesVoix = p => (p.elements || []).filter(e => e.type === 'texte' && !e.cote && e.enreg).map(e => ({type: 'image', image: e.enreg}));   // V61 : la voix enregistrée d'un texte
 const imagesSons = p => (p.sons || []).map(x => x && x.son).concat([(p.transition || {}).son]).filter(v => v && !/^[ae]:/.test(v)).map(id => ({type: 'image', image: id}));   // V63 : ses fonds sonores, le son du passage
 const imagesPage = (P, p, j) => imagesEnigme(p).concat(imagesPersos(P, p, j), imagesTouches(p), imagesVoix(p), imagesSons(p));

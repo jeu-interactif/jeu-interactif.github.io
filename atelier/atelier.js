@@ -2292,6 +2292,8 @@ function actEl(p, e, m, k, v){   // V56 : la ligne d'outils d'un titre, d'un tex
   else if(k === 'fond'){ if(!v || v === COULEURS_TOUCHE[0][0]) delete e.couleur; else e.couleur = v; }   // la couleur de la touche (la 1re : celle de toujours)
   else if(k === 'style') e.style = FORMES_T.some(x => x[0] === v) ? v : 'plein';   // V67 : plein, contour, flou ou sans
   else if(k === 'bord'){ if(v) e.bord = v; else delete e.bord; }   // V67 : son bord
+  else if(k === 'attoui' || k === 'attplace'){ e.attente = Object.assign({}, e.attente || {});   // V83 : la fenêtre d'attente
+    if(k === 'attoui'){ if(v === '0') e.attente.non = true; else delete e.attente.non; } else { if(v === 'milieu') delete e.attente.place; else e.attente.place = v; } }
   else if(k === 'imgtexte'){ if(v === 'sous' || v === 'sans') e.imageTexte = v; else delete e.imageTexte; }   // V67 : le texte d'une touche image : dessus, dessous, caché
   else { const c = {soul: 'souligne', scoul: 'souligneCouleur', surl: 'surligne', police: 'police', encre: e.type === 'touche' ? 'encre' : 'couleur'}[k]; if(!c) return; if(v) e[c] = v; else delete e[c]; }
   changer(true); rendreFiche();
@@ -2356,6 +2358,29 @@ const FORMES_T = [['plein', 'Plein'], ['contour', 'Contour'], ['flou', 'Flou'], 
 const BORDS_T = COULEURS_TOUCHE.concat([['#ffffff', 'Blanc'], ['#14201d', 'Noir']]);
 const formeT = e => ['contour', 'flou', 'sans'].includes(e.style) ? e.style : 'plein';
 let toImage = '';   // la touche dont la galerie de l'image est ouverte
+/* V83 (Luc, 09/12 : « il faut que tous les téléphones soient d'accord à aller à l'étape suivante […] une fenêtre pop-up […] nous sommes heureux que vous arriviez […] en attente des
+   autres joueurs. Et cette fenêtre pop-up, on peut lui faire une image, on peut lui faire une musique, on peut la placer sur le cadre, on peut lui mettre du texte. On peut même lui
+   mettre une vidéo ») : dans le dossier d'une touche qui mène à une autre page, « La fenêtre d'attente » (e.attente) */
+const ATT_FT = ['suivant', 'page', 'retour', 'accueil'];
+const ATT_T0 = {titre: 'Nous sommes heureux que vous arriviez', texte: 'En attente des autres joueurs…'};
+let toAtt = '';   // la galerie ouverte : 'image' ou 'video'
+function fenAttT(e){
+  const A = e.attente || {}, oui = !A.non, B = (k, v) => 'el:' + k + '|' + v;
+  let h = `<div id="fAtt">${qTitre('La fenêtre d’attente')}<p class="q-aide">À plusieurs, on ne passe à la suite que quand tous les téléphones ont touché « ${esc(e.texte || 'la touche')} ». En attendant, cette fenêtre.</p>`
+    + `<div class="oui-non"><span>Attendre tous les téléphones</span><div class="seg">${qPuce(B('attoui', '1'), oui, 'Oui')}${qPuce(B('attoui', '0'), !oui, 'Non')}</div></div>`;
+  if(oui){
+    h += [['titre', 'Son titre'], ['texte', 'Son message'], ['bouton', 'Une touche (facultative : « Je ne suis plus prêt »)']].map(([k, l]) =>
+      `<label class="champ"><span class="lib">${l}</span><textarea rows="1" class="t1" data-fat="${k}" placeholder="${esc(ATT_T0[k] || '')}">${esc(A[k] != null ? A[k] : (ATT_T0[k] || ''))}</textarea></label>`).join('')
+      + casePh({act: 'toattimg', im: A.image || '', sorte: 'image', ouvert: toAtt === 'image', lib: 'Une image', sans: 'toattimsans', aide: 'Une image dans la fenêtre (facultative).',
+          galerie: toAtt === 'image' ? `<div class="fonds-galerie q-galerie" data-att="image">${grilleImages('tous', A.image, false, jeuCourant())}</div>` : ''})
+      + casePh({act: 'toattvid', im: A.video || '', sorte: 'video', ouvert: toAtt === 'video', lib: 'Une vidéo', sans: 'toattvisans', aide: 'Une vidéo qui tourne en boucle, muette, dans la fenêtre (facultative).',
+          galerie: toAtt === 'video' ? `<div class="fonds-galerie q-galerie" data-att="video">${grilleImages('video', A.video, false, jeuCourant())}</div>` : ''})
+      + ddSon('ta:' + e.id, {v: A.son || '', lib: 'Une musique, pendant l’attente', ecrire: v => { e.attente = Object.assign({}, e.attente || {}); if(v) e.attente.son = v; else delete e.attente.son; }, apres: () => { changer(false); }})
+      + `<div class="oui-non"><span>Sa place</span><div class="seg">${[['haut', 'En haut'], ['milieu', 'Au milieu'], ['bas', 'En bas']].map(([k, t]) => qPuce(B('attplace', k), (A.place || 'milieu') === k, t)).join('')}</div></div>`
+      + `<button type="button" class="petit" id="fAttVoir">👁 Voir la fenêtre</button>`;
+  }
+  return h + '</div>';
+}
 function blocTouche(e, LH){
   const f = formeT(e), A = (k, v) => 'el:' + k + '|' + v, im = e.image && trouver(P.images, e.image);
   let h = `<div id="fBlocT">${qTitre('Le bloc')}<div class="oui-non"><span>Le cadre</span><div class="seg">${FORMES_T.map(([k, t]) => qPuce(A('style', k), f === k, t)).join('')}</div></div>`;
@@ -2443,6 +2468,7 @@ function rendreFiche(){
       ecrire: v => { if(v) e.clic = v; else { delete e.clic; delete e.clicVolume; } }})
     + `<div class="ligne-voix son-l" id="fSonVolL"${e.clic ? '' : ' hidden'}><span class="lib">Le volume</span><div class="seg" id="fSonVol" role="group">${[['doux', 'Doux'], ['moyen', 'Moyen'], ['fort', 'Fort']].map(([k, n]) =>
         `<button type="button" data-v="${k}" aria-pressed="${k === (e.clicVolume || 'moyen')}">${n}</button>`).join('')}</div></div></div>`;
+  if(e.type === 'touche' && !e.voir && e.fonction && ATT_FT.includes(e.fonction.type)) h += fenAttT(e);   // V83 : la fenêtre d'attente
   const qv = e.type === 'touche' && e.fonction && e.fonction.type === 'voir' && jeuCourant() ? trouver(toutes(jeuCourant()), e.fonction.cible) : null;
   if(qv){ const n0 = qv.elements.length; assurerPoursuivre(qv); if(qv.elements.length !== n0) changer(true); h += `<div id="fVoir">${qTitre('Sur « ' + (qv.nom || 'Sans nom') + ' »')}<button type="button" class="mp-btn" id="fVoirPage" data-cible="${esc(qv.id)}" aria-label="Régler la touche « Poursuivre » de « ${esc(qv.nom || 'Sans nom')} »">${miniPage(qv, format)}</button></div>`; }   // V64
   f.innerHTML = h; f.onclick = clic;
@@ -2480,6 +2506,15 @@ function rendreFiche(){
       const t = ev.target.closest('[data-fim]'); if(t){ Enigmes.taire(); e.fonction.enreg = t.dataset.fim; toBande = false; changer(true); rendreFiche(); return; }
       if(ev.target.closest('[data-a=tobande]')){ toBande = !toBande; rendreFiche(); return; }
       if(ev.target.closest('[data-a=tobsans]')){ Enigmes.taire(); delete e.fonction.enreg; changer(true); rendreFiche(); } };
+    if($('fAtt')){ const z = $('fAtt'), A0 = () => (e.attente = Object.assign({}, e.attente || {}));   // V83 : la fenêtre d'attente
+      z.querySelectorAll('[data-fat]').forEach(t => { t.oninput = () => { const k = t.dataset.fat, A = A0(); if(t.value === (ATT_T0[k] || '')) delete A[k]; else A[k] = t.value; changer(); }; });
+      z.addEventListener('click', ev => { const g = ev.target.closest('[data-att]'), t = ev.target.closest('[data-fim]');
+        if(g && t){ A0()[g.dataset.att] = t.dataset.fim; toAtt = ''; changer(false); rendreFiche(); return; }
+        if(ev.target.closest('[data-a=toattimg]')){ toAtt = toAtt === 'image' ? '' : 'image'; rendreFiche(); return; }
+        if(ev.target.closest('[data-a=toattvid]')){ toAtt = toAtt === 'video' ? '' : 'video'; rendreFiche(); return; }
+        if(ev.target.closest('[data-a=toattimsans]')){ delete A0().image; changer(false); rendreFiche(); return; }
+        if(ev.target.closest('[data-a=toattvisans]')){ delete A0().video; changer(false); rendreFiche(); return; }
+        if(ev.target.closest('#fAttVoir')){ const m = M(); if(m && m.voirAttente){ changer(false); appliquer(); setTimeout(() => m.voirAttente(e.id), 60); } } }); }
     if($('fImgT')) $('fImgT').onclick = ev => {   // V67 : l'image de la touche
       const t = ev.target.closest('[data-fim]'); if(t){ const av = e.image; e.image = t.dataset.fim; toImage = ''; if(!av) carrerTouche(p, e); changer(true); rendreCalques(); rendreFiche(); return; }
       if(ev.target.closest('[data-a=toimage]')){ toImage = toImage === e.id ? '' : e.id; rendreFiche(); return; }
@@ -3249,7 +3284,9 @@ function dossierQ(p, X, b){
       + qChamp('Avant les heures', 'reponse.libQuand', X.reponse.libQuand)
       + `<div class="champ"><span class="lib">À quelle heure</span><div class="q-chips">${X.heures.map((t, k) => qPuce('quand:' + k, X.reponse.quand === k, esc(t))).join('')}</div></div>`
       + (pret ? '' : '<p class="q-etat">Choisis le coupable et l\'heure : sinon, personne ne peut trouver.</p>')]);
-    apres.push(['Les touches', qChamp('La touche pour accuser', 'reponse.bouton', X.reponse.bouton), 'touche']);
+    apres.push(['Les touches', qChamp('La touche de la réponse 1 (qui)', 'reponse.bouton', X.reponse.bouton) + qChamp('La touche de la réponse 2 (l’heure)', 'reponse.boutonQuand', X.reponse.boutonQuand), 'touche']);   // V83 : deux réponses, chacune sa touche
+    apres.push(['Entre les deux réponses', '<p class="q-aide">Une réponse validée attend l’autre (peut-être sur un autre téléphone) : cette fenêtre, sur le téléphone qui l’a validée.</p>' + qChamp('Son titre', 'reponse.attenteTitre', X.reponse.attenteTitre)
+      + qChamp('Le message', 'reponse.attente', X.reponse.attente, true) + qChamp('Sa touche', 'reponse.attenteBouton', X.reponse.attenteBouton), 'msg:attente']);
     apres.push(['Quand c\'est trouvé', qBon(X), 'msg:bon']);   // V42 : chaque message : son texte, puis son allure
     apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le bon coupable, à une autre heure', 'reponse.fauxHeure', X.reponse.fauxHeure) + qChamp('La bonne heure, un autre coupable', 'reponse.fauxQui', X.reponse.fauxQui)
       + qChamp('Sinon', 'reponse.faux', X.reponse.faux) + qAutres(X), 'msg:faux']);
@@ -3394,8 +3431,11 @@ function qMsg(X, k){   // V42 : l'allure d'un message : k = 'bon' (quand c'est t
     + outilsT({A, gras, ital: !!M.italique, soul: M.souligne || '', scoul: M.souligneCouleur || '', scouls: ENCRES, barre: !!M.barre, police: M.police || '', pol0: 'D’origine',
         tailles: {A: c => a('taille|' + c), v: M.taille, L: [['petite', 'Petite'], ['moyenne', 'Moyenne'], ['grande', 'Grande']], titre: 'La taille des lettres'},
         encre: M.couleur || '', encres: ENCRES, fond: M.image ? '' : M.fond, fonds: FONDS_CADRE, fondTitre: 'Son fond'})
-    + casePh({act: 'msgimg:' + k, im: M.image, sorte: 'image', ouvert: qPhoto === 'msg:' + k, lib: 'Une image derrière', aide: 'Une image derrière le message, à la place de son fond (facultative).',
+    + '<div class="msg-medias">' + casePh({act: 'msgimg:' + k, im: M.image, sorte: 'image', ouvert: qPhoto === 'msg:' + k, lib: 'Une image derrière', aide: 'Une image derrière le message, à la place de son fond (facultative).',
         idee: {attr: `data-k="messages.${k}.idee"`, v: M.idee}, sans: 'msgsans:' + k, galerie: qGalerie('msg:' + k, M.image)})
+    + casePh({act: 'msgvid:' + k, im: M.video, sorte: 'video', ouvert: qPhoto === 'msgv:' + k, lib: 'Une vidéo', aide: 'Une vidéo en haut de la fenêtre : elle tourne en boucle, muette (facultative).',
+        sans: 'msgvsans:' + k, galerie: qGalerie('msgv:' + k, M.video, '', 'video')}) + '</div>'   // V83 (Luc : « On peut même lui mettre une vidéo ») ; l'image et la vidéo côte à côte
+    + ddSon('mm:' + k, {v: M.musique || '', lib: 'Une musique, tant qu’elle est ouverte', ecrire: v => { M.musique = v || ''; }, apres: () => { changer(false); }})   // V83 : « on peut lui faire une musique »
     + `<div class="oui-non"><span>Sa place</span><div class="seg">${PLACES_MSG.map(([c, t]) => qPuce(a('place|' + c), M.place === c, t)).join('')}</div></div>`
     + `<div class="oui-non"><span>Le son</span><div class="seg">${SONS_MSG.map(([c, t]) => qPuce(a('son|' + c), M.son === c, t)).join('')}</div></div>`
     + (M.son === 'voix' ? ddVoix('m:' + k, {t: M.timbre || '', def: 'femme', sons: false, lib: 'La voix qui le lit', texte: () => { if(k === 'vote') return (X.vote || {}).question || ''; if(k === 'indice') return X.indices.find(t => t.trim()) || ''; if(k !== 'bon') return X.reponse.faux || ''; const T = String(X.reponse.gagneTitre || '').trim(), E = X.reponse.gagneTexte || ''; return T && E ? T + (/[.!?…]$/.test(T) ? ' ' : '. ') + E : T || E; },
@@ -3550,6 +3590,7 @@ function brancherQ(){
       else if(pour === 'senreg'){ Enigmes.taire(); qSetV(X, 'son', 'enreg', id); montrerNeuf(p, 'son'); }   // V67 : l'enregistrement de la bande sonore
       else if(pour === 'qvideo'){ qSetV(X, 'video', 'video', id); montrerNeuf(p, 'video'); }   // V67 : la vidéo
       else if(pour.startsWith('pion:')){ const pe = X.personnages.find(x => 'pion:' + x.id === pour); if(pe) pe.pion = id; }   // V36 : sa figurine
+      else if(pour.startsWith('msgv:')){ const Mx = (X.messages || {})[pour.slice(5)]; if(Mx){ Mx.video = id; qPhoto = ''; qRefaire(p); voirMsg(pour.slice(5)); } return; }   // V83 : sa vidéo
       else if(pour.startsWith('msg:')){ const Mx = (X.messages || {})[pour.slice(4)]; if(Mx){ Mx.image = id; Mx.fond = ''; qPhoto = ''; qRefaire(p); voirMsg(pour.slice(4)); } return; }   // V42
       else if(pour.startsWith('carte:')){ const c = qVers(X, 'cartes').flatMap(V => V.v.liste).find(z => 'carte:' + z.id === pour); if(c) c.photo = id; }   // V47 ; V70 : toutes les séries
       else if(pour === 'opuzzle'){ if(X.ordre) X.ordre.photo = id; }
@@ -3593,6 +3634,8 @@ function brancherQ(){
       qRefaire(p); voirMsg(mk); return; }
     if(act === 'msgvoir'){ voirMsg(x); return; }
     if(act === 'msgimg'){ const id = 'msg:' + x; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
+    if(act === 'msgvid'){ const id = 'msgv:' + x; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }   // V83
+    if(act === 'msgvsans'){ if(X.messages && X.messages[x]) X.messages[x].video = ''; qRefaire(p); voirMsg(x); return; }
     if(act === 'msgsans'){ if(X.messages && X.messages[x]) X.messages[x].image = ''; qRefaire(p); voirMsg(x); return; }
     if(act === 'montre' || act === 'cache'){ if(bl && act === 'montre' && bl.neuf) montrerNeuf(p, bl.id); else if(bl){ bl.cache = act === 'cache'; delete bl.neuf; } if(bl && bl.id === 'reponse' && X.modele === 'ordre') aideOrdre(X); }   // V69 : l'aide de l'ordre suit   // V67 : une bande sonore, une vidéo montrée la 1re fois : sous le texte
     else if(act === 'pc'){ if(bl) bl.pc = x; }
@@ -5619,6 +5662,7 @@ function poserR(p, cle, L, sans){   // la nouvelle liste de téléphones de cet 
 }
 function nomR(p, cle){   // le nom de ce qu'on répartit
   const E = QE(), X = p.enigme, m = /^(photo|texte|son|video|ordre|temoignages)\.(\d+)$/.exec(cle);
+  if(X && cle === 'reponse.qui') return 'Réponse 1 · ' + (X.reponse.libQui || 'Qui ?'); if(X && cle === 'reponse.quand') return 'Réponse 2 · ' + (X.reponse.libQuand || 'À quelle heure ?');   // V83
   if(m && X){ const k = +m[2];
     if(m[1] === 'temoignages'){ const q = X.personnages[k]; return 'Témoignage ' + (k + 1) + (q && q.nom ? ' · ' + q.nom : ''); }
     if(m[1] === 'ordre'){ const e = X.ordre.liste[k]; return ({images: 'Image', textes: 'Témoignage', videos: 'Témoignage filmé'}[X.ordre.sorte] || 'Case') + ' ' + (k + 1) + (e && e.qui.trim() ? ' · ' + e.qui.trim() : ''); }
@@ -5645,6 +5689,7 @@ function sousR(X, bloc){   // les parties d'un bloc qui se placent une à une (s
   if(['photo', 'texte', 'son', 'video'].includes(bloc)){ const L = E.versions(X, bloc).map((o, k) => [o.v, k]).filter(([v]) => bloc === 'photo' ? v.photo || String(v.idee || '').trim()
       : bloc === 'texte' ? String(v.texte || '').trim() : bloc === 'son' ? String(v.texte || '').trim() || v.enreg : v.video || String(v.texte || '').trim()).map(([v, k]) => bloc + '.' + k);
     return L.length > 1 ? L : []; }
+  if(bloc === 'reponse' && X.modele === 'plan') return ['reponse.qui', 'reponse.quand'];   // V83 : « Qui ? » et « À quelle heure ? », chacune à part
   if(bloc === 'temoignages' && X.modele === 'plan' && X.personnages.length > 1) return X.personnages.map((p, k) => 'temoignages.' + k);   // V81 : chaque témoignage à part
   if(bloc === 'ordre' && X.modele === 'ordre' && X.ordre.sorte !== 'puzzle' && X.blocs.some(b => b.id === 'reponse' && !b.cache)) return X.ordre.liste.map((e, k) => 'ordre.' + k);
   return [];
