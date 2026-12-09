@@ -406,6 +406,11 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .chr-la{height:2px;background:rgba(124,196,176,.35)}
 .chr-a{height:12px;border-radius:6px;background:var(--acc)}
 .chr-s{height:12px;border-radius:6px;background:#d08a6c}
+.chr-piste i.chr-f{background:#e0b860;z-index:1}   /* V74 : la page se ferme : un losange doré, puis la barre de sa transition */
+.chr-finl .chr-nom{white-space:normal;line-height:1.15}   /* V74 : « Transition finale » sur deux lignes */
+.chr-touche{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:12.5px;font-style:normal;color:var(--soft)}
+.q-apres .q-boutons{display:flex;flex-wrap:wrap;gap:6px 8px}
+.q-apres .q-etat{margin:2px 0 8px}
 .chr-piste i.point{width:10px;height:10px;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
 .chr-lecture{position:absolute;top:0;bottom:0;left:calc(var(--nom) + 8px);right:10px;pointer-events:none}
 .chr-lecture i{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.7)}
@@ -507,6 +512,14 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 /* V19 : « Essayer » : le jeu prend toute la place, comme pour un joueur ; « Modifier » (ou Échap) ramène l'atelier */
 .app.essai .cote,.app.essai .onglets,.app.essai .panneau,.app.essai #agrandir{display:none!important}
 #debut[hidden]{display:none}
+/* V75 : « Essayer » sur 2, 3 ou 4 téléphones, côte à côte : chacun son nom au-dessus */
+.tels{display:flex;align-items:center;gap:6px}.tels[hidden]{display:none}
+.tels-lib{font-size:13px;color:var(--soft)}
+.tels .seg button{min-width:34px}
+.boite.plusieurs{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;align-content:center;justify-content:center;column-gap:16px;row-gap:6px}
+.boite.plusieurs .cadre{justify-self:center}
+.tel-nom{justify-self:center;font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}
+.tel-nom b{color:var(--acc);font-weight:700}
 @media (max-width:899px){.app.essai{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tete" "apercu"}.app.essai .apercu{height:auto}}
 @media (min-width:900px){.app.essai{grid-template-columns:0 minmax(0,1fr) 0}.app.essai .apercu{border-right:0}}
 .vue-grande .vue{width:min(100cqw - 40px,(100cqh - 40px)*1.6);aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#08100f;box-shadow:0 0 0 1px var(--line),0 12px 32px rgba(0,0,0,.6)}
@@ -572,6 +585,21 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .g-pb ul{margin:6px 0 4px;padding-left:18px}
 .g-ok{margin:10px 0;color:var(--acc);font-size:14px}
 .g-af{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--line)}
+/* V76 : Les images à faire */
+.af-outils{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:4px 0 8px}
+.af-theme{font-size:13px;font-weight:600;color:var(--soft);margin:14px 0 2px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.af{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.af-theme + .af{border-top:0}
+.af.survol{outline:2px dashed var(--acc);outline-offset:2px;border-radius:6px}
+.af-case{position:relative;width:92px;height:52px;padding:0;display:grid;place-items:center;border:1px dashed var(--soft);border-radius:6px;overflow:hidden;background:var(--bg2);color:var(--soft);cursor:pointer}
+.af.fait .af-case{border:1px solid var(--line)}
+.af-case img{width:100%;height:100%;object-fit:cover;display:block}
+.af-quoi{margin:0 0 4px;font-size:13.5px;line-height:1.35}
+.af-quoi small{color:var(--soft)}
+.af-num{display:inline-block;min-width:24px;padding:0 4px;margin-right:2px;border-radius:4px;background:var(--bg3);color:var(--acc);font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.af.fait .af-num{color:var(--soft)}
+.af textarea{width:100%;font-size:13px}
+.af .rangee{margin:4px 0 0}
 .g-af:first-of-type{border-top:0}
 .g-af span{font-size:13.5px;color:var(--soft);line-height:1.4}
 .g-af .rangee{margin:4px 0 0}
@@ -956,7 +984,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V73</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V76</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -964,11 +992,12 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=73"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=76"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
       <div class="seg" id="mode" role="group" aria-label="Modifier ou essayer"></div>
+      <div class="tels" id="tels" hidden><span class="tels-lib" id="ltels">Téléphones</span><div class="seg" id="nbTel" role="group" aria-labelledby="ltels"></div></div>
       <button class="petit" id="debut" hidden>⟲ Depuis le début</button>
       <button class="petit" id="colonne" hidden>⇊ En une colonne</button>
       <button class="petit" id="agrandir" aria-pressed="false">Agrandir</button>
@@ -1044,10 +1073,22 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
       <div class="j-ligne"><span class="lib">Nombre de joueurs</span><div id="jJoueurs"></div></div>
       <div class="j-ligne"><span class="lib" id="libJPrix">Type de jeu</span><div class="seg" id="jPrix" role="group" aria-labelledby="libJPrix"></div></div>
       <div class="champ"><span class="lib">Ses images (Galerie photos)</span><div class="rangee"><button type="button" class="petit" id="jImages"></button></div></div>
+      <div class="champ"><span class="lib">Les images et les vidéos à faire</span><div class="rangee"><button type="button" class="petit" id="jAfaire"></button></div></div>
       <h2>Le mettre en ligne</h2>
       <div id="jEnLigne"></div>
       <button class="gros" id="finaliser">Mettre ce jeu en ligne</button>
       <div class="rangee"><button class="petit danger" id="jSuppr">Retirer ce jeu de l'atelier</button></div>
+    </section>
+
+    <section id="p-afaire" role="region" aria-labelledby="afTitre" hidden>
+      <h2 id="afTitre">Les images à faire</h2>
+      <p class="aide" id="afAide"></p>
+      <div class="af-outils"><div class="seg" id="afFiltre" role="group" aria-label="Lesquelles"></div>
+        <button type="button" class="petit" id="afCopier">📋 Copier toutes les demandes</button><button type="button" class="petit" id="afTexte">⬇ En fichier texte</button>
+        <button type="button" class="petit" id="afDeposer">📎 Déposer plusieurs fichiers</button></div>
+      <div id="afListe"></div>
+      <input type="file" id="afUn" accept="image/*,video/mp4,video/webm,audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus" hidden>
+      <input type="file" id="afPlusieurs" accept="image/*,video/mp4,video/webm,audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus" multiple hidden>
     </section>
 
     <section id="p-images" role="region" aria-labelledby="iTitre" hidden>
@@ -1127,6 +1168,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <button type="button" class="menu-item" id="mCorbeille" aria-expanded="false" aria-controls="mCorbeilleListe" hidden><i aria-hidden="true">🗑</i>Jeux supprimés<small id="mCorbeilleNb"></small><span class="fl" aria-hidden="true">▾</span></button>
     <div class="menu-sous" id="mCorbeilleListe" hidden></div>
     <button type="button" class="menu-item" id="mIdees"><i aria-hidden="true">💡</i>Idées de jeux<small id="mIdeesNb"></small></button>
+    <button type="button" class="menu-item" id="mAfaire" hidden><i aria-hidden="true">📋</i>Les images à faire<small id="mAfaireNb"></small></button>
     <h3>Les galeries</h3>
     <div id="mGaleries"></div>
     <h3>L'atelier</h3>
@@ -1176,13 +1218,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=73"></script>
-<script src="qr.js?v=73"></script>
+<script src="../decors/manoir.js?v=76"></script>
+<script src="qr.js?v=76"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=73"></script>
-<script src="../moteur/sons.js?v=73"></script>
-<script src="../moteur/projet.js?v=73"></script>
-<script src="stock.js?v=73"></script>
-<script src="atelier.js?v=73"></script>
+<script src="../moteur/enigmes.js?v=76"></script>
+<script src="../moteur/sons.js?v=76"></script>
+<script src="../moteur/projet.js?v=76"></script>
+<script src="stock.js?v=76"></script>
+<script src="atelier.js?v=76"></script>
 </body>
 </html>

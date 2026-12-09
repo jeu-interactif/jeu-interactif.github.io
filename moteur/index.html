@@ -31,6 +31,7 @@ button{font:inherit;color:inherit}
 .el{position:absolute}
 .el.image{border-radius:calc(var(--k)*14px);background:#08100f}
 .el.image.plein{border-radius:0}
+body:not(.edition) .el.image.img-vide{visibility:hidden}   /* V76 : en jouant, une image pas encore choisie (sa demande attend dans « Les images à faire ») */
 /* V43 (Luc : « une photo […] pas encore générée […] on pourrait écrire ce qu'on voudrait faire de la photo ») : dans l'atelier, une image pas encore choisie dit ce qu'elle doit montrer */
 .el.image .a-faire{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;padding:6% 8%;box-sizing:border-box;text-align:center;border:calc(1.5px/var(--e,1)) dashed rgba(232,193,112,.6);border-radius:inherit;color:#e8c170;font:500 calc(var(--k)*14px)/1.4 Inter,system-ui,sans-serif;overflow:hidden}
 .el.image .a-faire span{color:#d9d2c2;font-style:italic;font-weight:400}
@@ -123,11 +124,11 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V73</p>
-<script src="/decors/manoir.js?v=73"></script>
-<script src="/atelier/qr.js?v=73"></script>
-<script src="/moteur/enigmes.js?v=73"></script>
-<script src="/moteur/sons.js?v=73"></script>
+<p class="ver" id="ver">V76</p>
+<script src="/decors/manoir.js?v=76"></script>
+<script src="/atelier/qr.js?v=76"></script>
+<script src="/moteur/enigmes.js?v=76"></script>
+<script src="/moteur/sons.js?v=76"></script>
 <script>
 (function(){
 'use strict';
@@ -189,7 +190,7 @@ function sansEnigme(){
   noeuds.forEach((o, id) => { if(enq.n.contains(o.n)){ clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); noeuds.delete(id); } });   // V37 : les blocs de l'énigme partent avec elle
   enq.n.remove(); enq = null;
 }
-function vider(){ BANDE = null; if(window.Enigmes && Enigmes.taire) Enigmes.taire(); finirEcrire(); sansFond(); sansEnigme(); noeuds.forEach(o => { clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
+function vider(){ BANDE = null; clearTimeout(tFinPage); if(window.Enigmes && Enigmes.taire) Enigmes.taire(); finirEcrire(); sansFond(); sansEnigme(); noeuds.forEach(o => { clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
 function majMicro(o, el){   // V36 (Luc, 06/12/2026 : « qu'il y ait le petit micro qui soit sur le côté ») : un texte avec une voix
   const son = el.enreg && window.Enigmes && Enigmes.sonDe ? Enigmes.sonDe((JEU.images || {})[el.enreg]) : '';   // V61 : sa voix enregistrée (un son de la galerie)
   const n = o.n, veut = !!(window.Enigmes && (son || (el.voix && Enigmes.peutParler)));
@@ -222,8 +223,9 @@ function imageTouche(o, el){   // V67 : l'image d'une touche (une photo, une vid
 function contenuImage(o, el){
   const im = (JEU.images || {})[el.image] || null;
   const son = !!(el.son && im && im.type === 'video' && !edition);   // V35 : une vidéo avec le son, une fois (dans l'atelier, en « Modifier » : muette, en boucle)
+  const une = !son && !edition && !!im && im.type === 'video' && finAuto(pageCourante());   // V74 : sur un tableau qui se ferme tout seul, la vidéo se joue une fois (la porte s'ouvre, puis reste ouverte)
   const auto = son && videosIci();   // V58 : à plusieurs, seulement sur le téléphone des vidéos ; sur les autres, à la demande (▶)
-  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son, auto]) : 'aucune';
+  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son, auto, une]) : 'aucune';
   if(o.cle !== cle){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
     o.n.querySelectorAll('canvas,img,video,.ecouter,.vid-ailleurs').forEach(x => x.remove()); clearTimeout(o.tSon);
@@ -231,7 +233,7 @@ function contenuImage(o, el){
     if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
     else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
       const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.draggable = false;
-      if(!son){ v.muted = true; v.defaultMuted = true; v.loop = true; v.setAttribute('muted', ''); }
+      if(!son){ v.muted = true; v.defaultMuted = true; v.loop = !une; v.setAttribute('muted', ''); }
       if(im.affiche) v.poster = im.affiche; v.src = im.src; o.n.prepend(v);
       if(son) parler(o, v, el, auto);
       else if(!MOINS){ v.autoplay = true; const j = v.play(); if(j && j.catch) j.catch(() => {}); }
@@ -240,6 +242,7 @@ function contenuImage(o, el){
   } else if(o.manoir && im) o.manoir.regler(im.reglages || {});
   o.n.setAttribute('aria-label', im ? (im.nom || 'Image') : 'Image vide');
   if(o.type !== 'image') return;
+  o.n.classList.toggle('img-vide', !im);   // V76 : en jouant, une image pas encore choisie ne se voit pas (pas de place sombre au milieu du jeu)
   let af = o.n.querySelector('.a-faire');   // V43 : dans l'atelier, une image pas encore choisie : « Photo à faire », et ce qu'elle doit montrer
   if(im || !ATELIER){ if(af) af.remove(); return; }
   if(!af){ af = document.createElement('div'); af.className = 'a-faire'; o.n.appendChild(af); }
@@ -390,7 +393,7 @@ if(document.fonts && document.fonts.addEventListener) document.fonts.addEventLis
 function rendre(){
   const p = pageCourante();
   if(!p){ vider(); zonesCSS(null); return; }
-  if(scene.dataset.page !== p.id){ vider(); scene.dataset.page = p.id; scene.scrollTop = 0; if(!edition) sonsPage(p); }   // V63 : ses fonds sonores
+  if(scene.dataset.page !== p.id){ vider(); scene.dataset.page = p.id; scene.scrollTop = 0; if(!edition) sonsPage(p); finPage(p); }   // V74 : un tableau qui se ferme tout seul   // V63 : ses fonds sonores
   const garde = enq && enq.libre && enq.id === p.id ? enq.n.scrollTop : 0;   // V58 : la même page : le défilement reste où il est
   const L = fondsDe(p);
   scene.style.background = !edition && tardif(L[0] || {}) ? '#000' : couleur((L[0] || {}).couleur);   // V21 : un Fond 1 qui arrive (ou repart) le fait sur du noir
@@ -539,7 +542,9 @@ function brancher(){
 document.addEventListener('visibilitychange', () => { if(!document.hidden && D.code && enDirect() && (!D.ws || D.ws.readyState > 1)){ D.essai = 0; brancher(); } });   // le téléphone se rallume
 const attendQui = () => { const pa = lirePartie(); return !!(pa && pa.rejoint && !(+pa.moi > 0)); };   // ce téléphone n'a pas encore dit qui il est
 function suivre(t){   // une page vue sur un autre téléphone : celui-ci y va aussi (sans la renvoyer) ; V64 : « X<origine » : il est venu la voir
-  const v = pageVoir(t), id = v.page;
+  const v = pageVoir(t); let id = v.page;
+  const pa = lirePartie(), pq = pages().find(q => q.id === id);
+  if(pq && pq.type === 'parametrage' && pa && pa.rejoint && +pa.moi > 0){ const ps = jouables(), i = ps.indexOf(pq); if(ps[i + 1]) id = ps[i + 1].id; }   // V75 : comme après « Qui es-tu ? » : la page d'après
   if(!id || edition || !pages().some(p => p.id === id) || attendQui()) return;
   const vv = v.de && v.de !== id && pages().some(p => p.id === v.de) ? {cible: id, de: v.de} : null;
   if(pageCourante() && pageCourante().id === id){ if(JSON.stringify(vv) !== JSON.stringify(VOIR)){ VOIR = vv; rendre(); } return; }
@@ -576,8 +581,8 @@ function poserEnigme(p, libre){
     quandBloc: id => rappel('quandBloc', id), quandSolution: s => rappel('quandSolution', s),
     quandGagne: (titre, texte) => { const pa = enDirect(); if(pa && enq) envoyer({t: 'trouve', page: enq.id, prenom: monPrenom(pa), titre, texte}); },   // V51 : les autres téléphones le voient
     direct: m => { if(!enDirect() || !D.ws || D.ws.readyState !== 1 || !enq) return false; envoyer(Object.assign({page: enq.id}, m)); return true; },   // V65 : la demande d'un indice, et chaque réponse, à tous les téléphones
-    quandFini: x => { const av = lirePartie(), rej = !!(av && av.rejoint && !(+av.moi > 0));
-      if(x){ if(x.ensemble === 'chacun' && !edition){ x.code = rej ? av.code || '' : codeNeuf || nouveauCode(); x.quand = Date.now(); codeNeuf = null; } garderPartie(x); if(!edition) brancher(); }   // V51 : la partie a son code
+    quandFini: x => { const av = lirePartie(), rej = !!(av && av.rejoint && !(+av.moi > 0));   // V75 : l'essai à plusieurs téléphones (av.essai) garde son code
+      if(x){ if(x.ensemble === 'chacun' && !edition){ const ess = !!(av && av.essai && av.code); x.code = rej || ess ? av.code || '' : codeNeuf || nouveauCode(); if(ess) x.essai = true; x.quand = Date.now(); codeNeuf = null; } garderPartie(x); if(!edition) brancher(); }   // V51 : la partie a son code
       if(edition) return;
       if(x && rej){ D.loin = true; try{ if(D.page && pages().some(q => q.id === D.page && q.type !== 'parametrage')){ VOIR = D.vde && pages().some(q => q.id === D.vde) ? {cible: D.page, de: D.vde} : null; aller(D.page); } else agir({type: 'suivant'}); } finally { D.loin = false; } return; }   // V51 : il rejoint : là où en sont les autres
       agir({type: 'suivant'}); }};
@@ -655,10 +660,10 @@ function finEntree(o){   // plus d'animation : il est là, tel quel
   delete o.n.dataset.entree;
   if(o.lettres){ o.lettres = false; const c = o.n.querySelector('.contenu'); if(c) c.textContent = o.texte || ''; }
 }
-let tJouer = 0;
+let tJouer = 0, tJouerF = 0;   // V74 : tJouerF : la transition finale, jouée dans l'aperçu
 function jouer(id){   // l'atelier : jouer dans l'aperçu un élément ou un fond (id), ou toute la page (sans id), depuis l'ouverture de la page ; rend la durée (ms)
   const p = pageCourante(); if(!p) return 0;
-  clearTimeout(tJouer);
+  clearTimeout(tJouer); clearTimeout(tJouerF);
   noeuds.forEach(finEntree); fondsO.forEach(finEntree); noeuds.forEach(finFx); fondsO.forEach(finFx);
   const L = fondsDe(p); let fin = 0;
   fondsO.forEach((o, i) => { const F = L[i]; if(F && !o.n.hidden && (!id || F.id === id)) fin = Math.max(fin, programmer(o, F)); });
@@ -666,6 +671,8 @@ function jouer(id){   // l'atelier : jouer dans l'aperçu un élément ou un fon
   (p.elements || []).forEach(el => { const o = noeuds.get(el.id); if(o && (!id || el.id === id) && ecrit !== el.id) fin = Math.max(fin, programmer(o, el)); });
   const unSon = id && (p.sons || []).some(s => s && s.id === id);   // V63 : les fonds sonores de la page (ou celui-là seul) ; dans l'atelier, 8 s au moins pour les entendre
   if(!id || unSon){ fonduSons = .4; const fs = sonsPage(p, unSon ? id : ''); if(edition && sonsJ.size) fin = Math.max(fin, fs, 8000); }
+  if(!id && finAuto(p)){ const a = Math.min(600, +p.fin.a)*1000, tr = p.transition && TRANS[p.transition.type] ? Math.max(.2, Math.min(10, +p.transition.duree || 1.5))*1000 : 0;   // V74 : la page se ferme, puis sa transition finale
+    fin = Math.max(fin, a + tr); if(edition) tJouerF = setTimeout(() => { const c = pageCourante(); if(c && c.id === p.id) essayerTransition(cibleFin(c)); }, a); }
   if(edition) tJouer = setTimeout(() => { noeuds.forEach(finEntree); fondsO.forEach(finEntree); noeuds.forEach(finFx); fondsO.forEach(finFx); fonduSons = .8; sonsPage(null); rendre(); }, fin + 700);   // dans l'atelier, ensuite, tout redevient visible (et se tait)
   return fin;
 }
@@ -745,12 +752,12 @@ function avecTransition(tr, faire, apres){
   if(T.noir){ const n = document.createElement('div'); n.className = 'ancienne noir'; document.body.appendChild(n); couches.push(n); anims.push(n.animate(T.noir, o)); }
   trans = {couches, anims, morts, t: setTimeout(() => { finTransition(); if(apres) apres(); }, D + 30)};
 }
-function essayerTransition(){   // l'atelier : la transition de cette page, vers la suivante, puis l'aperçu revient sur celle-ci ; rend la durée (ms)
+function essayerTransition(cible){   // l'atelier : la transition de cette page, vers la suivante (V74 : ou vers cible), puis l'aperçu revient sur celle-ci ; rend la durée (ms)
   const p = pageCourante(), tr = p && p.transition; if(!tr) return 0;
   sonTransition(tr);   // V63 : son son aussi
   if(!TRANS[tr.type]) return 0;
   clearTimeout(tRetour);
-  const ps = jouables(), i = ps.indexOf(p), vers = (ps[i + 1] || ps[0] || p).id, ici = p.id;
+  const ps = jouables(), i = ps.indexOf(p), vers = cible && pages().some(q => q.id === cible) ? cible : (ps[i + 1] || ps[0] || p).id, ici = p.id;
   avecTransition(tr, () => montrer(vers), () => { tRetour = setTimeout(() => { if(page === vers) montrer(ici); }, 500); });
   return Math.max(.2, Math.min(10, +tr.duree || 1.5))*1000 + 500;
 }
@@ -762,6 +769,19 @@ function pleinEcran(){   // cache les barres (pas sur iPhone)
   const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
   if(ATELIER || window.top !== window || !f || document.fullscreenElement || document.webkitFullscreenElement) return;   // V46 : dans « Les jeux », c'est la page des jeux qui est en plein écran (sinon le jeu cache « ‹ Les jeux »)
   try{ const r = f.call(d, {navigationUI: 'hide'}); if(r && r.catch) r.catch(() => {}); }catch(e){}
+}
+/* V74 (Luc, 09/12 : « quand on a réussi l'énigme […] juste après, il faudrait la possibilité d'un tableau où on voit par exemple […] la porte qui s'ouvre […] une fenêtre qui dure
+   que un temps qu'on désire, 5 secondes, ou […] une vidéo qui dure 5 secondes […] dans la chronologie […] la fermeture du tableau aussi au bout de 5 secondes, de passer à la
+   transition finale ») : p.fin = {a, vers} : un tableau se ferme tout seul a secondes après son ouverture, par sa transition, vers la page suivante (ou vers la page vers) ;
+   ses vidéos se jouent alors une fois. À plusieurs téléphones, le premier qui y arrive emmène les autres. */
+let tFinPage = 0;
+const finAuto = p => !!(p && !p.type && p.fin && +p.fin.a > 0);
+const cibleFin = p => { const v = p && p.fin && p.fin.vers; return v && v !== 'suivant' && pages().some(q => q.id === v) ? v : ''; };
+function finPage(p){
+  clearTimeout(tFinPage); if(edition || !finAuto(p)) return;
+  const id = p.id, partir = () => { const c = pageCourante(); if(edition || !c || c.id !== id) return; if(trans){ tFinPage = setTimeout(partir, 200); return; }
+    const v = cibleFin(c); agir(v ? {type: 'page', cible: v} : {type: 'suivant'}); };
+  tFinPage = setTimeout(partir, Math.min(600, +p.fin.a)*1000);
 }
 function aller(id){ const p = pageCourante(); if(VOIR && id !== VOIR.cible) VOIR = null;   // V64 : ailleurs, on n'est plus venu « voir »
   D.ici = id + (VOIR ? '<' + VOIR.de : ''); if(!D.loin && !edition && enDirect()) envoyer({t: 'page', page: D.ici});   // V51 : les autres téléphones suivent
@@ -1046,7 +1066,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 73, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 76, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,   // V73 : la page jouée, telle quelle (pour les essais)
@@ -1054,7 +1074,7 @@ window.Jeu = {
   edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); VOIR = null; const avant = edition; edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null; else couper();   // V58 : « Modifier » : plus de partie en direct
     clearTimeout(tJouer); fonduSons = .3; sonsPage(!edition ? pageCourante() : null);   // V63 : « Essayer » : ses fonds sonores ; « Modifier » : le silence
     if(avant && !edition) vider(); else if(edition){ noeuds.forEach(finEntree); fondsO.forEach(finEntree); }   // « Essayer » : la page repart, chaque élément arrive à son heure
-    rendre(); },
+    clearTimeout(tJouerF); rendre(); finPage(pageCourante()); },   // V74 : « Essayer » : un tableau qui se ferme tout seul compte depuis maintenant
   choisir: id => choisir(id, false),
   choisirBloc(id){ if(enq) enq.inst.choisir(id); },   // V32 : l'atelier montre un bloc de l'énigme
   solution(on){ if(enq) enq.inst.solution(on); },   // V32 : placer la vraie position de chacun sur le plan
@@ -1064,7 +1084,9 @@ window.Jeu = {
   cadrerFond(i, x, y){ const o = fondsO[+i]; if(o){ o.n.style.setProperty('--fx', x + '%'); o.n.style.setProperty('--fy', y + '%'); } },   // V63 : le cadrage d'un fond, pendant qu'on tient la flèche (rien n'est refait)
   cadrerPart(part, v){ poserPart(part, {cx: v.cx, cy: v.cy, zoom: v.zoom}); },   // V63 : le visage d'une carte, pendant qu'on tient la flèche
   partieCarte(k){ if(!enq) return; if(k) enq.n.dataset.fpart = k; else delete enq.n.dataset.fpart; },   // V54 : l'atelier montre une partie de la fiche type   // V42 : l'atelier montre un message de l'énigme (« ▶ Voir ce message »)
-  rejouer(){ sansEnigme(); partieIci = null; VOIR = null; couper(); rendre(); },   // V58 : la partie en direct s'arrête aussi
+  rejouer(){ sansEnigme(); partieIci = null; VOIR = null; couper(); rendre(); },
+  essaiPartie(x){ if(!ATELIER) return; partieIci = x && typeof x === 'object' ? x : null; codeNeuf = null; D.page = ''; D.vde = ''; D.ici = ''; D.vus.clear(); sansEnigme();   // V75 (D.ici : la page jouée avant, sur un seul téléphone : la partie commence sur la page montrée) : « Essayer » sur plusieurs téléphones : la partie de celui-ci
+    if(partieIci && !edition) brancher(); else couper(); rendre(); },   // V58 : la partie en direct s'arrête aussi
   ecrire, finirEcrire, ecrit: () => ecrit,
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
   quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null, quandCarte: null, quandPartie: null
@@ -1087,7 +1109,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=73';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=76';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
