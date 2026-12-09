@@ -71,8 +71,8 @@ body.en-jeu .ver{display:none}
 </main>
 <div id="joueur" hidden><iframe id="cadre" title="Le jeu" allow="autoplay; fullscreen; microphone"></iframe><button type="button" id="quitter" aria-label="Revenir aux jeux" title="Revenir aux jeux">‹</button>
   <div id="invInstall" role="group" aria-label="Installer l’application" hidden><button type="button" id="installerJeu" hidden>⤓ Installer l’application</button><span class="aide" id="aideJeu" hidden></span><button type="button" id="installerNon" aria-label="Pas maintenant" title="Pas maintenant">✕</button></div></div>
-<p class="ver">V66</p>
-<script src="/moteur/projet.js?v=66"></script>
+<p class="ver">V67</p>
+<script src="/moteur/projet.js?v=67"></script>
 <script>
 (function(){
 'use strict';
@@ -105,7 +105,7 @@ function dessiner(){
 function ouvrir(id, sansHistoire, e, p, m, v){   // V58 : v : le téléphone des vidéos   // V46 : e : les joueurs venus du QR code d'un autre téléphone ; V51 : p : le code de la partie ; V52 : m : l'écran du meneur
   if(!P || !Projet.trouver(P.jeux, id)) return;
   enJeu = id; document.body.classList.add('en-jeu');
-  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + (m ? '&meneur=' + encodeURIComponent(m) : '') + '&v=66' + (e ? '#e=' + e + (p ? '&p=' + p : '') + (v ? '&v=' + v : '') : '');
+  $('cadre').src = '/moteur/?jouer=' + encodeURIComponent(id) + (m ? '&meneur=' + encodeURIComponent(m) : '') + '&v=67' + (e ? '#e=' + e + (p ? '&p=' + p : '') + (v ? '&v=' + v : '') : '');
   $('joueur').hidden = false; $('accueil').hidden = true;
   if(!sansHistoire) history.pushState({jeu: id}, '', '#' + encodeURIComponent(id));
   if(!appli() && document.documentElement.requestFullscreen && !document.fullscreenElement){   // dans le navigateur : en plein écran, sans les barres de Chrome

@@ -121,7 +121,7 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
 
 .perso{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:12px 14px;margin:12px 0}
 .perso-tete{display:flex;align-items:center;gap:10px}
-.perso-tete input{font-weight:600}
+.perso-tete :is(input,textarea){font-weight:600}
 .pastille{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#06201a;font-weight:700;font-size:16px}
 .couleurs{display:flex;gap:8px;flex-wrap:wrap}
 .couleurs button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0}
@@ -313,7 +313,7 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .dos-tete b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dos-tete small{display:block;color:var(--soft);font-size:12px}
 .dossier.cache .dos-tete span{opacity:.55}
-.dos-tete input.renommer{min-height:38px;padding:6px 10px;font-size:15px;border-color:var(--acc)}
+.dos-tete .renommer{min-height:38px;padding:6px 10px;font-size:15px;border-color:var(--acc)}
 .dos-tete .oeil{flex:none;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:transparent;font-size:12.5px;color:var(--soft)}
 /* V25 : le dossier d'une image : « Choisir » (la galerie dessous), son nom écrit en haut sans case, ses réglages */
 .dos-tete .oeil.choisir{padding:0 14px;color:var(--ink);border-color:rgba(124,196,176,.5);font-size:13.5px}
@@ -456,8 +456,8 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 .cote .de-cote button{border-style:dashed;color:var(--soft);background:transparent}
 .cote .de-cote button[aria-pressed="true"]{background:var(--bg3);border-color:var(--acc);color:var(--ink)}
 .cote h3.cote-titre{display:block;flex:none;margin:0 0 0 6px;padding-left:10px;border-left:1px solid var(--line);font-size:11px}
-.cote input.renommer{flex:none;width:10em;min-height:36px;padding:6px 10px;font-size:14px;border-color:var(--acc)}
-@media (min-width:900px){.cote h3.cote-titre{margin:14px 4px 0;padding-left:0;border-left:0;font-size:12px}.cote input.renommer{width:100%}}
+.cote .renommer{flex:none;width:10em;min-height:36px;padding:6px 10px;font-size:14px;border-color:var(--acc)}
+@media (min-width:900px){.cote h3.cote-titre{margin:14px 4px 0;padding-left:0;border-left:0;font-size:12px}.cote .renommer{width:100%}}
 
 /* le menu du clic droit (appui long sur le téléphone) */
 .ctx{position:fixed;z-index:40;width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);box-shadow:0 14px 40px rgba(0,0,0,.6)}
@@ -580,7 +580,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .q-coul button{width:30px;height:30px;border-radius:50%;border:2px solid transparent}
 .q-coul button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
 .q-chips{display:flex;flex-wrap:wrap;gap:6px}
-.q-piece{display:flex;align-items:center;gap:8px}.q-piece .lib{flex:0 0 7.2em;margin:0;font-size:13px;color:var(--soft)}.q-piece input{flex:1;min-width:0}   /* V59 : la pièce du manoir, puis son nom dans ce jeu */
+.q-piece{display:flex;align-items:center;gap:8px}.q-piece .lib{flex:0 0 7.2em;margin:0;font-size:13px;color:var(--soft)}.q-piece :is(input,textarea){flex:1;min-width:0}   /* V59 : la pièce du manoir, puis son nom dans ce jeu */
 .q-chips button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg2);font-size:14px}
 .q-chips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:600}
 .q-chips .pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
@@ -842,6 +842,9 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 .mini-page .mp-tx{overflow:hidden;line-height:1.2;white-space:pre-wrap;word-break:break-word}
 .mini-page .mp-to{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;border-radius:99px;background:var(--c);color:#10140f;font-weight:600}
 .mini-page .mp-to.contour{background:rgba(10,16,14,.55);border:1px solid var(--c);color:var(--c)}
+.mini-page .mp-to.flou{background:rgba(10,16,14,.45);border:1px solid rgba(255,255,255,.22);color:#ece4d6}   /* V67 : le cadre d'une touche ; une touche image */
+.mini-page .mp-to.sans{background:none;border:0;color:#ece4d6}
+.mini-page .mp-to.img{background:var(--i) center/cover no-repeat;border:0;border-radius:4px;align-items:flex-end;color:#fff;text-shadow:0 1px 2px #000}
 .mini-page .mp-voir{box-shadow:0 0 0 2px #f3d98b,0 0 10px 2px rgba(243,217,139,.75)}
 #bulleTitre{position:fixed;z-index:80;max-width:300px;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#0f1c19;color:var(--ink);font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;white-space:pre-line}
 #bulleTitre[hidden]{display:none}
@@ -919,7 +922,17 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 .fx-r{margin:2px 0 8px;padding-left:10px;border-left:2px solid rgba(124,196,176,.22)}
 .fx-n{gap:6px 16px}
 .fx-pas{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.fx-voir{margin-top:2px}
+/* V67 (Luc, 09/12 : « Voir l'effet […] le blanc est trop fort. Essaye de réduire en hauteur cette touche et de ne pas mettre le blanc, mais la couleur un peu grise ») */
+.fx-act{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+#panneau .fx-act button{min-height:22px;padding:0 9px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--soft);font-size:12px;line-height:1;cursor:pointer}
+#panneau .fx-act button:hover{color:var(--ink);border-color:#3a5048}
+#panneau .fx-act .fx-boucle[aria-pressed="true"]{color:var(--acc);border-color:rgba(124,196,176,.4);background:rgba(124,196,176,.08)}
+:where(#panneau) :focus-visible{outline:1px solid rgba(169,179,173,.55);outline-offset:1px}   /* le contour du clavier, discret dans toute la colonne (il était blanc, 3 px) */
+/* V67 (Luc, 09/12 : « les textes ne se cachent pas vers la droite ») : une case d'une ligne passe à la ligne et grandit avec son texte, comme une case de plusieurs lignes */
+textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;min-height:44px;height:auto}
+#panneau textarea.t1,.q-dos textarea.t1{min-height:28px;max-height:none;padding:4px 8px;line-height:1.35}
+.renommer.t1{min-height:36px}
+.dos-tete b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}   /* le nom en haut d'un dossier (il s'écrit sur place) passe à la ligne, plus de « … » */
 #fSonT .son-l{margin:6px 0}
 </style>
 </head>
@@ -927,7 +940,7 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V66</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V67</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -935,7 +948,7 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=66"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=67"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1033,7 +1046,7 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
         <div class="gal-detail" id="imageDetail">
           <div class="vue-petite" id="vueImage"></div>
           <div class="fiche" id="imageFiche">
-            <label class="champ"><span class="lib">Le nom de cette image</span><input type="text" id="iNom" autocomplete="off"></label>
+            <label class="champ"><span class="lib">Le nom de cette image</span><textarea rows="1" class="t1" id="iNom" autocomplete="off"></textarea></label>
             <p class="aide" id="iBase"></p>
             <div class="champ"><span class="lib" id="liRange">Rangée dans</span><div id="iRange" data-lab="liRange"></div></div>
             <div class="rangee"><button type="button" class="petit" id="iHaut">↑ Plus haut</button><button type="button" class="petit" id="iBas">↓ Plus bas</button></div>
@@ -1147,13 +1160,13 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=66"></script>
-<script src="qr.js?v=66"></script>
+<script src="../decors/manoir.js?v=67"></script>
+<script src="qr.js?v=67"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=66"></script>
-<script src="../moteur/sons.js?v=66"></script>
-<script src="../moteur/projet.js?v=66"></script>
-<script src="stock.js?v=66"></script>
-<script src="atelier.js?v=66"></script>
+<script src="../moteur/enigmes.js?v=67"></script>
+<script src="../moteur/sons.js?v=67"></script>
+<script src="../moteur/projet.js?v=67"></script>
+<script src="stock.js?v=67"></script>
+<script src="atelier.js?v=67"></script>
 </body>
 </html>

@@ -12,7 +12,9 @@ const imagesEnigme = p => p.type === 'enigme' && window.Enigmes ? Enigmes.images
 const imagesPersos = (P, p, j) => p.type === 'personnages' && j ? (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean)   // V41 : la photo de près, le pion, la vidéo de chacun
   .flatMap(f => ['photo', 'pion', 'video', 'enreg'].map(k => f[k])).filter(Boolean).map(id => ({type: 'image', image: id})) : [];
 const imagesTouches = p => (p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.fonction && e.fonction.type === 'video' && e.fonction.video).map(e => ({type: 'image', image: e.fonction.video}))   // V41 : « Montrer une vidéo »
-  .concat((p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.clic && !/^[ae]:/.test(e.clic)).map(e => ({type: 'image', image: e.clic})));   // V66 : le son d'une touche (un son de la galerie) part avec le jeu
+  .concat((p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.clic && !/^[ae]:/.test(e.clic)).map(e => ({type: 'image', image: e.clic})))   // V66 : le son d'une touche (un son de la galerie) part avec le jeu
+  .concat((p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.fonction && e.fonction.type === 'son' && e.fonction.enreg).map(e => ({type: 'image', image: e.fonction.enreg})))   // V67 : sa bande son enregistrée
+  .concat((p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.image).map(e => ({type: 'image', image: e.image})));   // V67 : une touche avec une image
 const imagesVoix = p => (p.elements || []).filter(e => e.type === 'texte' && !e.cote && e.enreg).map(e => ({type: 'image', image: e.enreg}));   // V61 : la voix enregistrée d'un texte
 const imagesSons = p => (p.sons || []).map(x => x && x.son).concat([(p.transition || {}).son]).filter(v => v && !/^[ae]:/.test(v)).map(id => ({type: 'image', image: id}));   // V63 : ses fonds sonores, le son du passage
 const imagesPage = (P, p, j) => imagesEnigme(p).concat(imagesPersos(P, p, j), imagesTouches(p), imagesVoix(p), imagesSons(p));
@@ -186,6 +188,15 @@ function retoucher(o){
   if(!o.graines.includes('g-v64-voir')){   // V64 : « Réécouter Victor » vient revoir Victor, puis « Poursuivre »
     const j = o.jeux.find(x => x && x.id === 'j-nuit-horloger');
     if(j && Array.isArray(j.pages)){ o.graines.push('g-v64-voir'); const L = j.pages.concat(Array.isArray(j.cote) ? j.cote : []), c = L.find(p => p && p.id === 'pg-h-conteur'); if(c) voirConteur(L, c); }
+  }
+  if(!o.graines.includes('g-v67-malik')){   // V67 (Luc, 09/12 : « C'est dans le bon ordre et pourtant, l'application dit que c'est faux. ») : dans « Les photos de Malik » du Jeu 2,
+    o.graines.push('g-v67-malik');           // la solution gardée avait la souris avant le chat qui dort (inversés le 07/12) : le chat dort d'abord, comme l'histoire et l'indice 3 (seulement si rien d'autre n'a changé)
+    const j = o.jeux.find(x => x && x.id === 'j-nuit-horloger');
+    (j && Array.isArray(j.pages) ? j.pages.concat(Array.isArray(j.cote) ? j.cote : []) : []).forEach(p => {
+      const L = p && p.id === 'pg-h-x-ordre' && p.type === 'enigme' && p.enigme && p.enigme.modele === 'ordre' && p.enigme.ordre && p.enigme.ordre.liste;
+      if(Array.isArray(L) && L.map(c => c && c.id).join() === 'o-souris,o-dort,o-bond,o-vacille,o-casse'
+        && L[0].texte === 'Une souris file sous l’étagère.' && L[1].texte === 'Le chat dort sur le fauteuil.') L.splice(0, 2, L[1], L[0]);
+    });
   }
   return o;
 }

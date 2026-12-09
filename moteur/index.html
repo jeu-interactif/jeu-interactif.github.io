@@ -65,6 +65,18 @@ body.edition .el.image .ecouter{display:none}
 @media (prefers-reduced-motion:reduce){.el.texte .micro.on{animation:none}}
 .el.touche{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 .6em;border:0;border-radius:calc(var(--k)*14px);background:var(--acc);color:#06201a;font-weight:600;line-height:1.15;cursor:pointer}
 .el.touche.contour{background:rgba(11,21,19,.55);color:var(--ink);border:calc(var(--k)*1.5px) solid var(--acc)}
+/* V67 : les touches personnalisées : flou, sans cadre, un bord ; une image (son texte dessus, dessous, caché) */
+.el.touche.t-bord{border:calc(var(--k)*1.5px) solid}
+.el.touche.t-flou{background:rgba(11,21,19,.45);color:var(--ink);-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15);border:calc(var(--k)*1px) solid rgba(255,255,255,.18)}
+.el.touche.t-flou.t-bord{border-width:calc(var(--k)*1.5px)}
+.el.touche.t-sans{background:transparent;color:var(--ink);text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.el.touche.avec-image{padding:0;overflow:hidden;flex-direction:column;justify-content:flex-end;align-items:stretch}
+.el.touche .t-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;border-radius:inherit}
+.el.touche.avec-image .contenu{position:relative;z-index:1;display:block;padding:.4em .55em;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.66));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.el.touche.avec-image.it-sous .t-img{position:relative;inset:auto;flex:1 1 auto;min-height:0;height:auto;order:-1;border-radius:0}
+.el.touche.avec-image.it-sous .contenu{background:none;text-shadow:none;color:inherit;flex:0 0 auto}
+.el.touche.avec-image.it-sans .contenu{display:none}
+.el.touche.avec-image.it-sans.ecrit .contenu{display:block}
 .el.texte.sombre{text-shadow:0 1px 2px rgba(255,255,255,.5)}
 /* V21 : la Chronologie (chaque fond, chaque élément arrive et repart à sa façon, à son heure) : des animations du navigateur, voir « la chronologie » dans le script */
 /* les fonds d'une page (V16 ; plusieurs en V17, Fond 1 en dessous) : une couleur, ou une image de la galerie, derrière tout le reste */
@@ -111,11 +123,11 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V66</p>
-<script src="/decors/manoir.js?v=66"></script>
-<script src="/atelier/qr.js?v=66"></script>
-<script src="/moteur/enigmes.js?v=66"></script>
-<script src="/moteur/sons.js?v=66"></script>
+<p class="ver" id="ver">V67</p>
+<script src="/decors/manoir.js?v=67"></script>
+<script src="/atelier/qr.js?v=67"></script>
+<script src="/moteur/enigmes.js?v=67"></script>
+<script src="/moteur/sons.js?v=67"></script>
 <script>
 (function(){
 'use strict';
@@ -177,7 +189,7 @@ function sansEnigme(){
   noeuds.forEach((o, id) => { if(enq.n.contains(o.n)){ clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); noeuds.delete(id); } });   // V37 : les blocs de l'énigme partent avec elle
   enq.n.remove(); enq = null;
 }
-function vider(){ if(window.Enigmes && Enigmes.taire) Enigmes.taire(); finirEcrire(); sansFond(); sansEnigme(); noeuds.forEach(o => { clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
+function vider(){ BANDE = null; if(window.Enigmes && Enigmes.taire) Enigmes.taire(); finirEcrire(); sansFond(); sansEnigme(); noeuds.forEach(o => { clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
 function majMicro(o, el){   // V36 (Luc, 06/12/2026 : « qu'il y ait le petit micro qui soit sur le côté ») : un texte avec une voix
   const son = el.enreg && window.Enigmes && Enigmes.sonDe ? Enigmes.sonDe((JEU.images || {})[el.enreg]) : '';   // V61 : sa voix enregistrée (un son de la galerie)
   const n = o.n, veut = !!(window.Enigmes && (son || (el.voix && Enigmes.peutParler)));
@@ -192,6 +204,20 @@ function majMicro(o, el){   // V36 (Luc, 06/12/2026 : « qu'il y ait le petit mi
     if(o.son ? Enigmes.jouerSon(o.son, fin) : Enigmes.dire(o.texte, o.voix, fin)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
   });
   n.appendChild(b);
+}
+function imageTouche(o, el){   // V67 : l'image d'une touche (une photo, une vidéo muette en boucle, un dessin) derrière son texte
+  const im = el.image ? (JEU.images || {})[el.image] || null : null, n = o.n;
+  const cle = im ? JSON.stringify([im.type, im.src || '', im.affiche || '', im.base || '']) : '';
+  if(o.cleI !== cle){
+    o.cleI = cle; n.querySelectorAll('.t-img').forEach(x => x.remove()); if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
+    if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.className = 't-img'; i.alt = ''; i.src = im.src; i.draggable = false; n.appendChild(i); }
+    else if(im && im.type === 'video' && im.src){ const v = document.createElement('video'); v.className = 't-img'; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+      ['muted', 'playsinline'].forEach(a => v.setAttribute(a, '')); if(im.affiche) v.poster = im.affiche; v.src = im.src; n.appendChild(v); if(!MOINS){ v.autoplay = true; const j = v.play(); if(j && j.catch) j.catch(() => {}); } }
+    else if(im && im.type === 'dessin'){ const c = document.createElement('canvas'); c.className = 't-img'; n.appendChild(c); if(window.Manoir) o.manoir = window.Manoir.creer(c, im.reglages || {}); }
+  }
+  const it = el.imageTexte === 'sous' || el.imageTexte === 'sans' ? el.imageTexte : 'sur';
+  n.classList.toggle('avec-image', !!im); ['sur', 'sous', 'sans'].forEach(k => n.classList.toggle('it-' + k, !!im && it === k));
+  if(im && it === 'sans') n.setAttribute('aria-label', el.texte || im.nom || 'Image'); else n.removeAttribute('aria-label');
 }
 function contenuImage(o, el){
   const im = (JEU.images || {})[el.image] || null;
@@ -431,11 +457,16 @@ function rendre(){
         majMicro(o, el);
       }
       if(el.type === 'touche'){
-        n.classList.toggle('contour', el.style === 'contour');
+        const fo = ['contour', 'flou', 'sans'].includes(el.style) ? el.style : 'plein';   // V67 : son cadre (plein, contour, flou, sans) et son bord
+        n.classList.toggle('contour', fo === 'contour'); n.classList.toggle('t-flou', fo === 'flou'); n.classList.toggle('t-sans', fo === 'sans');
         const tc = /^#[0-9a-f]{6}$/i.test(el.couleur || '') ? el.couleur : '';   // V33 : sa couleur (pleine : toute la touche ; contour : son bord) ; les lettres, celles qui se lisent
-        const enc = HEX6(el.encre);   // V59 (le Jeu 3) : un contour aux lettres sombres a un fond clair (sur le fond sombre d'avant, elles ne se lisaient pas)
-        s.background = tc && el.style !== 'contour' ? tc : el.style === 'contour' && enc && !clair(enc) ? 'rgba(255,250,240,.85)' : ''; s.borderColor = tc && el.style === 'contour' ? tc : '';
-        s.color = HEX6(el.encre) || (tc && el.style !== 'contour' ? (clair(tc) ? '#10140f' : '#fbf7ef') : '');   // V56 : ses lettres, si Luc les a choisies
+        const enc = HEX6(el.encre), bd = HEX6(el.bord);   // V59 (le Jeu 3) : un contour aux lettres sombres a un fond clair (sur le fond sombre d'avant, elles ne se lisaient pas)
+        const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',');
+        s.background = fo === 'plein' ? tc : fo === 'contour' && enc && !clair(enc) ? 'rgba(255,250,240,.85)' : fo === 'flou' && tc ? 'rgba(' + rgb(tc) + ',' + (clair(tc) ? '.72' : '.45') + ')' : '';
+        s.borderColor = fo === 'contour' ? bd || tc : fo !== 'sans' ? bd : '';
+        n.classList.toggle('t-bord', !!bd && (fo === 'plein' || fo === 'flou'));
+        s.color = HEX6(el.encre) || (tc && (fo === 'plein' || fo === 'flou') ? (clair(tc) ? '#10140f' : '#fbf7ef') : '');   // V56 : ses lettres, si Luc les a choisies
+        imageTouche(o, el);   // V67 : une touche avec une image
         s.fontFamily = POLICES[el.police] || '';   // V56 : une touche a aussi sa police
       }
     }
@@ -599,7 +630,7 @@ function programmer(o, x){   // o : son nœud dans la page ; x : l'élément ou 
   if(a === 'lettres' && texte){ const r = parLettres(o, x, a, 'duree', d, true); A = r.A; fin = r.fin; }
   else if(loin(a)){ const e = loin(a), du = dureeDe(x, a, 'duree')*1000; A.push(n.animate([e, ici(e)], {duration: du, delay: d, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards'})); fin = d + du; }
   else if(d){ A.push(n.animate([{visibility: 'hidden'}, {visibility: 'hidden'}], {duration: 0, delay: d, fill: 'backwards'})); fin = d; }   // d'un coup, mais plus tard
-  const fx = x.effet && window.Enigmes && Enigmes.normEffet ? Enigmes.normEffet(x.effet) : null;   // V66 : son effet visuel, en boucle, une fois qu'il est arrivé
+  const fx = x.effet && window.Enigmes && Enigmes.normEffet ? Enigmes.normEffet(x.effet) : null;   // V66 : son effet visuel (une fois, ou en boucle : V67), une fois qu'il est arrivé
   if(fx){ const t0 = fin + fx.apres*1000; o.fx = Enigmes.animerEffet(n, fx, t0, kEcran()); if(o.fx && edition) fin = Math.max(fin, t0 + Enigmes.dureeEffet(fx)); }   // l'atelier (« Jouer ») : le temps d'un tour
   if(repart(x)){
     const s = x.sortie, t = Math.max(0, +x.sortieA || 0)*1000;
@@ -637,7 +668,7 @@ function jouer(id){   // l'atelier : jouer dans l'aperçu un élément ou un fon
   if(edition) tJouer = setTimeout(() => { noeuds.forEach(finEntree); fondsO.forEach(finEntree); noeuds.forEach(finFx); fondsO.forEach(finFx); fonduSons = .8; sonsPage(null); rendre(); }, fin + 700);   // dans l'atelier, ensuite, tout redevient visible (et se tait)
   return fin;
 }
-function essayerEffet(id){   // V66 : l'atelier : l'effet visuel de cet élément (ou de ce fond), une fois, tout de suite ; rend sa durée (ms)
+function essayerEffet(id){   // V66 : l'atelier : l'effet visuel de cet élément (ou de ce fond), tout de suite (en boucle : trois fois, V67) ; rend sa durée (ms)
   const p = pageCourante(); if(!p || !window.Enigmes || !Enigmes.animerEffet) return 0;
   let o = noeuds.get(id), x = (p.elements || []).find(e => e.id === id);
   if(!x){ const L = fondsDe(p), i = L.findIndex(F => F && F.id === id); if(i >= 0){ x = L[i]; o = fondsO[i]; } }
@@ -746,6 +777,16 @@ function agir(f){
   else if(f.type === 'retour' && i > 0) aller(ps[i - 1].id);
   else if(f.type === 'accueil' && ps[0]) aller(ps[0].id);
   else if(f.type === 'video' && window.Enigmes && Enigmes.voirVideo){ const im = (JEU.images || {})[f.video]; if(im) Enigmes.voirVideo(im, ''); }   // V41 : une vidéo en grand, avec le son
+  else if(f.type === 'son') bandeSon(f);   // V67 : démarrer une bande son
+}
+/* V67 (Luc, 08/12 : « Pour les touches, on pourrait avoir aussi comme fonction démarrer une bande son […] le texte à dire, le choix de la voix ou le petit carré qui dit
+   choisir un enregistrement ») : l'enregistrement s'il y en a un, sinon la voix lit le texte ; la même touche retouchée l'arrête ; une autre page la fait taire */
+var BANDE = null;
+function bandeSon(f){
+  const E = window.Enigmes; if(!E) return;
+  const meme = BANDE === f; E.taire(); BANDE = null; if(meme) return;
+  const im = f.enreg ? (JEU.images || {})[f.enreg] : null, fin = () => { if(BANDE === f) BANDE = null; };
+  if(E.ecouter(im, f.texte || '', f.voix || 'femme', fin)) BANDE = f;
 }
 scene.addEventListener('click', e => {
   if(edition) return;
@@ -1004,7 +1045,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 66, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 67, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
@@ -1043,7 +1084,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=66';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=67';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

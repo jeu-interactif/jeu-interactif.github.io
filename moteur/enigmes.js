@@ -15,14 +15,14 @@ const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
 const MOINS = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const NOMS = {titre: 'Le titre',   // V64 : plus d'étiquettes (Luc : « j'en ai pas besoin »)
-               photo: 'La photo', texte: 'Le texte', regles: 'Les règles', heures: 'Les heures', plan: 'Le plan',
+               photo: 'La photo', texte: 'Le texte', son: 'La bande sonore', video: 'La vidéo', regles: 'Les règles', heures: 'Les heures', plan: 'Le plan',
               temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices', pions: 'Les pions à placer', etat: 'Les messages du plan',
               cartes: 'Les cartes', ordre: 'À remettre dans l’ordre', grille: 'Le plateau'};   // V47 ; V48 : le plateau
-const BLOCS = {plan: ['titre', 'photo', 'texte', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'reponse', 'indices'],   // V39 : les pions à placer et les messages du plan, à part du plan
-               simple: ['titre', 'photo', 'texte', 'reponse', 'indices'],
-               cartes: ['titre', 'photo', 'texte', 'cartes', 'reponse', 'indices'],   // V47 : des cartes à écarter, comme « Qui est-ce ? »
-               ordre: ['titre', 'photo', 'texte', 'ordre', 'indices'],   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
-               grille: ['titre', 'photo', 'texte', 'grille', 'indices']};   // V48 : un plateau à traverser, case par case (la ronde d'un gardien, les dalles sûres)
+const BLOCS = {plan: ['titre', 'photo', 'texte', 'son', 'video', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'reponse', 'indices'],   // V39 : les pions à placer et les messages du plan, à part du plan
+               simple: ['titre', 'photo', 'texte', 'son', 'video', 'reponse', 'indices'],
+               cartes: ['titre', 'photo', 'texte', 'son', 'video', 'cartes', 'reponse', 'indices'],   // V47 : des cartes à écarter, comme « Qui est-ce ? »
+               ordre: ['titre', 'photo', 'texte', 'son', 'video', 'ordre', 'indices'],   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
+               grille: ['titre', 'photo', 'texte', 'son', 'video', 'grille', 'indices']};   // V48 : un plateau à traverser, case par case (la ronde d'un gardien, les dalles sûres)
 /* V47 (Luc, 07/12 : « fais un usage de toutes les énigmes que l'on a mises en stock. Il faut que tu les fasses évoluer. Peut-être qu'elles sont trop de base ») :
    quatre modèles. « simple » : une réponse à écrire, ou un code sur un pavé de chiffres (reponse.clavier 'chiffres'), ou un mot à deviner lettre par lettre
    (le pendu : 'lettres') ; « plan » : le plan et les trajets ; « cartes » : des cartes (des suspects, des chaussures…) que le joueur écarte une à une, puis il désigne
@@ -61,7 +61,7 @@ function repartir(J, N){   // J : les joueurs ({prenom, age}) ; N : les sortes d
   I.filter(i => !pris.has(i)).forEach(i => { const s = sorteAge(age(i)), n = ordre.includes(s) ? s : ordre.slice().sort((a, b) => Math.abs(age(i) - CIBLE_AGE[a]) - Math.abs(age(i) - CIBLE_AGE[b]))[0]; R[n].push(i); });   // les autres aident ceux de leur âge
   return R;
 }
-const PC0 = {titre: 'large', photo: 'large', texte: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large', cartes: 'gauche', ordre: 'large', grille: 'large'};
+const PC0 = {titre: 'large', photo: 'large', texte: 'large', son: 'large', video: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large', cartes: 'gauche', ordre: 'large', grille: 'large'};
 const COULEURS = ['#c2412d', '#2f6fb0', '#a8790a', '#6b3fa0', '#2e8b57', '#c2185b', '#00838f', '#6d4c41'];
 const MAXI_P = 8, MAXI_H = 8;
 
@@ -143,7 +143,7 @@ const MENEUR_G = {dalles: '🏠 L’écran du meneur : toi seul vois les dalles 
   ronde: '🏠 L’écran du meneur : le chemin du gardien est numéroté. Touche la case où va le joueur, ou « Attendre » : le gardien avance d’un pas, et le téléphone dit s’il le voit.'};   // V52
 const AIDE_G = {ronde: 'Touche une case à côté de toi pour avancer, ou « Attendre ». À chaque fois, le gardien fait un pas.', dalles: 'Touche une dalle à côté de toi pour y poser le pied.'};
 function modele(type, q){   // une nouvelle énigme, d'après une énigme de la galerie (q)
-  const blocs = t => BLOCS[t].map(id => ({id, cache: false, pc: PC0[id]}));
+  const blocs = t => BLOCS[t].map(id => NEUFS.includes(id) ? {id, cache: true, neuf: true, pc: PC0[id]} : {id, cache: false, pc: PC0[id]});   // V67 : la bande sonore et la vidéo, cachées tant qu'elles sont vides
   if(type === 'plan'){ const x = clone(PLAN); if(q){ x.source = q.id; if(q.nom) x.titre = q.nom; } x.blocs = blocs('plan'); return x; }
   const msg = {gagneTitre: 'Bravo !', gagneTexte: q && q.reponse ? '' : '', faux: "Ce n'est pas ça…"};
   if(type === 'cartes') return {modele: 'cartes', source: q ? q.id : '', titre: q && q.nom ? q.nom : 'Énigme', etiquettes: [], photo: '', texte: q && q.question ? q.question : '',
@@ -181,19 +181,27 @@ const VOTE0 = {question: 'Un des joueurs réclame un indice. Êtes-vous d’acco
   refus: 'Pas d’indice pour l’instant.', refusDe: '{prenom} n’est pas d’accord.', titre: 'Indice {n}', note: 'C’est noté'};
 const normVote = v => { const x = v && typeof v === 'object' ? v : {}, o = {}; Object.keys(VOTE0).forEach(k => { o[k] = typeof x[k] === 'string' ? x[k] : VOTE0[k]; }); return o; };
 const normAutres = L => (Array.isArray(L) ? L : []).filter(v => v && typeof v === 'object' && typeof v.texte === 'string').map(v => ({texte: v.texte, fond: HEX(v.fond)}));
+/* V67 (Luc, 08/12 : « pour les énigmes, là où il y a le texte, surprise, il faut pouvoir aussi mettre à la place des bandes sonores ou des vidéos […] chapitre 3, le texte,
+   chapitre 4, bande sonore, chapitre 5, vidéo […] le texte de la bande sonore qu'on écrit, Et il y aura la voix et il y aura aussi le carré enregistrement avec le haut-parleur ») :
+   deux blocs après le texte. La bande sonore (X.son) : son texte, lu par une voix de l'appareil, ou un enregistrement de la galerie à la place ; le joueur l'écoute avec sa touche.
+   La vidéo (X.video) : une vidéo de la galerie, que le joueur regarde en grand, avec le son ; son texte (ce qui y est dit) et son storyboard. Cachés tant qu'ils sont vides (neuf). */
+const NEUFS = ['son', 'video'];
+const normBS = v => { const x = v && typeof v === 'object' ? v : {}; return {texte: txt(x.texte), voix: VOIX_ID.has(x.voix) ? x.voix : '', enreg: txt(x.enreg), bouton: txt(x.bouton).trim() ? x.bouton : 'Écouter'}; };
+const normBV = v => { const x = v && typeof v === 'object' ? v : {}; return {texte: txt(x.texte), video: txt(x.video), idee: txt(x.idee)}; };
 function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou abîmée) : jamais d'erreur dans le jeu
   const x = x0 && typeof x0 === 'object' ? x0 : {}, t = MODELES.includes(x.modele) ? x.modele : 'simple', d = modele(t), o = {modele: t, source: txt(x.source)};
   o.titre = txt(x.titre, d.titre); o.etiquettes = Array.isArray(x.etiquettes) ? x.etiquettes.filter(s => typeof s === 'string') : d.etiquettes;
   o.photo = txt(x.photo); o.texte = txt(x.texte, d.texte);
   o.photoIdee = txt(x.photoIdee);   // V43 (Luc : « si on n'a pas encore généré la photo […] on pourrait écrire ce qu'on voudrait faire de la photo ») : ce qu'elle doit montrer
   o.indices = Array.isArray(x.indices) ? x.indices.filter(s => typeof s === 'string') : d.indices;
+  o.son = normBS(x.son); o.video = normBV(x.video);   // V67
   o.indiceBouton = txt(x.indiceBouton).trim() ? x.indiceBouton : 'Un indice ?';   // V39 (Luc : « Voulez-vous un petit coup de pouce ? ») : le texte de la touche
   const vus = new Set();
   o.blocs = (Array.isArray(x.blocs) ? x.blocs : []).filter(b => b && BLOCS[t].includes(b.id) && !vus.has(b.id) && vus.add(b.id))
-    .map(b => ({id: b.id, cache: !!b.cache, pc: ['large', 'gauche', 'droite'].includes(b.pc) ? b.pc : PC0[b.id], pour: POUR.includes(b.pour) ? b.pour : pour0(t, b.id)}));   // V46 : à qui va la partie
+    .map(b => Object.assign({id: b.id, cache: !!b.cache, pc: ['large', 'gauche', 'droite'].includes(b.pc) ? b.pc : PC0[b.id], pour: POUR.includes(b.pour) ? b.pour : pour0(t, b.id)}, b.neuf && b.cache ? {neuf: true} : {}));   // V46 : à qui va la partie ; V67 : neuf (jamais montré)
   BLOCS[t].forEach((id, k) => { if(vus.has(id)) return; vus.add(id);   // un bloc qui manque : après celui qui le précède d'habitude (V39 : les pions et les messages, juste après le plan)
     const av = BLOCS[t].slice(0, k).reverse().find(a => o.blocs.some(b => b.id === a)), i = av ? o.blocs.findIndex(b => b.id === av) + 1 : 0;
-    o.blocs.splice(i, 0, {id, cache: false, pc: PC0[id], pour: pour0(t, id)}); });
+    o.blocs.splice(i, 0, NEUFS.includes(id) ? {id, cache: true, pc: PC0[id], pour: 'tous', neuf: true} : {id, cache: false, pc: PC0[id], pour: pour0(t, id)}); });   // V67 : la bande sonore, la vidéo : cachées, juste après le texte
   const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {};
   o.messages = normMessages(x.messages);   // V42
   o.vote = normVote(x.vote);   // V65
@@ -326,6 +334,7 @@ const manque = x => x.modele !== 'plan' ? 0 : x.heures.reduce((n, h, k) => n + x
 function images(x){   // les images de la galerie dont l'énigme a besoin (pour le jeu fini)
   const s = new Set(); if(!x) return [];
   if(x.photo) s.add(x.photo);
+  if(x.son && x.son.enreg) s.add(x.son.enreg); if(x.video && x.video.video) s.add(x.video.video);   // V67 : la bande sonore, la vidéo
   ['bon', 'faux'].forEach(k => { const m = (x.messages || {})[k]; if(m && m.image) s.add(m.image); });   // V42 : l'image derrière un message
   if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); if(p.pion) s.add(p.pion); if(p.enreg) s.add(p.enreg); }); }
   if(x.modele === 'cartes') ((x.cartes || {}).liste || []).forEach(c => { if(c.photo) s.add(c.photo); });   // V47
@@ -485,6 +494,17 @@ const CSS = `
 .enq .o-videos .o-img:empty + .o-corps{padding-top:28px}
 .enq .o-vplay{position:absolute;left:9px;right:9px;top:9px;aspect-ratio:16/9;display:grid;place-items:center;pointer-events:none}
 .enq .o-voir{pointer-events:auto;width:50px;height:50px;padding:0 0 0 4px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(11,21,19,.62);color:#fff;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.enq .bs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:var(--q-justif,center);min-height:100%}   /* V67 : la bande sonore, la vidéo */
+.enq .bs-joue{min-width:9em}
+.enq .bs-joue.on{box-shadow:0 0 0 3px rgba(242,183,102,.55)}
+.enq .bv{position:relative;width:100%;height:100%;min-height:120px;border-radius:12px;overflow:hidden;background:#05090a}
+.enq:not(.enq-libre) .bv{height:auto;aspect-ratio:16/9}
+.enq .bv > img,.enq .bv > video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.enq .bv-voir{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;width:64px;height:64px;padding:0 0 0 5px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(11,21,19,.62);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.enq .bv-voir:hover{background:rgba(242,183,102,.85);color:#0b1513}
+.enq .bv-voir:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.enq-libre[data-b=video]{padding:0;overflow:hidden}
+.enq-libre[data-b=video] > .enq-b{height:100%}
 .enq .o-voir:hover{background:rgba(242,183,102,.85);color:#0b1513}
 .enq .o-vplay .micro{pointer-events:auto;margin:0}
 .enq .ordre-g .o-vplay button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}   /* V61 : tenu, le ▶ soulève sa case */
@@ -1220,7 +1240,8 @@ function rendre(hote, data0, opts0){
   const H_PIONS = '<div class="bacpions" tabindex="0" role="group" aria-label="Les pions à placer"></div>';
   const H_ETAT = '<p class="etat" aria-live="polite"></p><div class="row" style="margin-top:8px"><button class="btn ghost copie t-bloc" type="button" hidden></button></div>';
   const dans = id => { const bx = boites(); if(!bx) return false; const b = X.blocs.find(x => x.id === id); return !bx[id] || !b || (id === 'pions' && b.cache); };
-  const plein = b => b.id === 'photo' ? !!(X.photo && srcDe(O, X.photo)) : b.id === 'texte' ? !!X.texte.trim() : b.id === 'indices' ? X.indices.some(s => s.trim()) : true;
+  const plein = b => b.id === 'photo' ? !!(X.photo && srcDe(O, X.photo)) : b.id === 'texte' ? !!X.texte.trim() : b.id === 'indices' ? X.indices.some(s => s.trim())
+    : b.id === 'son' ? !!(sonDe(image(X.son.enreg)) || (X.son.texte.trim() && (peutParler || O.edition))) : b.id === 'video' ? !!image(X.video.video) : true;   // V67
   let PARTS = null;
   // V64 (Luc, 08/12 : « On va enlever les étiquettes où il est marqué facile. Et le chapitre, là où il est marqué à plusieurs, facile, sympathique, ça on va l'enlever ») :
   // l'atelier ne règle plus à qui va chaque partie : à plusieurs, chacun voit toute l'énigme (b.pour reste dans les données ; PARTAGER remet la répartition d'avant)
@@ -1239,6 +1260,10 @@ function rendre(hote, data0, opts0){
       titre: () => `<h1${zk('titre')}>${esc(X.titre)}</h1>`,   // V64 (Luc : « enlever les étiquettes […] sur toutes les zones du jeu […] j'en ai pas besoin ») : X.etiquettes reste dans les données, sans se montrer
       photo: () => media(srcDe(O, X.photo), 'photo'),
       texte: () => X.texte.trim() ? `<p class="lead"${zk('texte')}>${esc(X.texte)}</p>` : '',
+      son: () => `<div class="bs"><button type="button" class="btn bs-joue t-bloc" aria-pressed="false"${zk('son.bouton')}>🔊 ${esc(X.son.bouton)}</button></div>`,   // V67 : la bande sonore : sa touche
+      video: () => { const v = image(X.video.video); if(!v) return '';   // V67 : la vidéo : son image, ▶ : en grand, avec le son
+        return `<div class="bv">${v.type === 'video' && v.affiche ? `<img alt="" src="${esc(v.affiche)}" draggable="false">` : v.type === 'video' ? `<video muted playsinline preload="metadata" src="${esc(v.src)}#t=0.5"></video>` : `<img alt="" src="${esc(v.src)}" draggable="false">`}`
+          + `<button type="button" class="bv-voir" aria-label="Regarder la vidéo">▶</button></div>`; },
       regles: () => `<div class="card"><h3${zk('regles.titre')}>${esc(X.regles.titre)}</h3><p${zk('regles.texte')}>${esc(X.regles.texte)}</p></div>`,
       heures: () => `<div class="onglets heures" aria-label="L'heure"></div>`,
       plan: () => `${sol ? '<p class="sol-titre">La solution : place chacun où il était vraiment.</p>' : ''}<div class="plan"></div>${dans('pions') ? H_PIONS : ''}${dans('etat') ? H_ETAT : ''}`,
@@ -1674,6 +1699,10 @@ function rendre(hote, data0, opts0){
       b.classList.toggle('barree', on); b.setAttribute('aria-pressed', String(on)); const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); return true; }
     if((b = c('.cq [data-cq]'))){ S.carte = b.dataset.cq; const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); const d = $r('.designer'); if(d) d.disabled = false; return true; }
     if(c('.designer')){ if(!S.carte || S.fin) return true; if(S.carte === X.reponse.bonne) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); else rate(null); return true; }
+    if((b = c('.bs-joue'))){ if(b.classList.contains('on')){ taire(); return true; }   // V67 : la bande sonore : l'enregistrement, sinon la voix lit son texte ; retouchée, elle s'arrête
+      const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 ' + X.son.bouton; };
+      if(ecouterEnreg(image(X.son.enreg), X.son.texte, X.son.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); b.textContent = '■ ' + X.son.bouton; } return true; }
+    if(c('.bv-voir')){ const v = image(X.video.video); if(v){ taire(); voirVideo(v, ''); } return true; }   // V67 : la vidéo, en grand
     if((b = c('.o-dire'))){ if(Date.now() - (S.rgFin || 0) < 500) return true; if(b.classList.contains('on')){ taire(); return true; } const e = X.ordre.liste[+b.dataset.dire]; if(!e) return true;
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
       if(ecouterEnreg(image(e.enreg), e.texte, e.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } return true; }
@@ -2028,8 +2057,8 @@ const cadre0 = b => CADRE0[b] || (/^f-/.test(String(b || '')) ? 'flou' : 'plein'
    10 secondes […] devenir floue ou tout banalement disparaître pendant 3 secondes ou se mettre à l'envers […] tourner sur elle-même sans s'arrêter pendant 30 secondes et rester
    sur place pendant 4 secondes […] C'est pour rendre difficile le fait de deviner l'énigme […] noircir petit à petit entièrement, et la faire juste un petit filigrane léger […]
    la touche se déplacera vers la gauche et disparaîtra vers la gauche, et puis hop, elle se remettra au centre et puis elle redisparaîtra vers la droite ») : l'effet visuel
-   d'un élément (image, titre, texte, touche, bloc d'énigme) ou d'un fond : x.effet = {type, en, pendant, tour, pause, apres, force, sens}. Une animation du navigateur,
-   en boucle : l'effet (« pendant »), puis tel quel (« pause »), et de nouveau ; elle part « apres » secondes après que l'élément est arrivé. Elle joue sur des propriétés
+   d'un élément (image, titre, texte, touche, bloc d'énigme) ou d'un fond : x.effet = {type, en, pendant, tour, pause, apres, force, sens, boucle}. Une animation du navigateur,
+   une fois, ou en boucle (V67, boucle) : l'effet (« pendant »), puis tel quel (« pause »), et de nouveau ; elle part « apres » secondes après que l'élément est arrivé. Elle joue sur des propriétés
    à part (filter, rotate, scale, translate, clip-path) : l'apparition et la disparition (transform, opacity) ne sont pas gênées. ---------- */
 const FX_P = {en: 'En', pendant: 'Pendant', tour: 'Un tour en', pause: 'Puis comme avant pendant', apres: 'Commence après', force: 'Force', sens: 'Comment'};
 const FORCE_F = [['legere', 'Légère'], ['moyenne', 'Moyenne'], ['forte', 'Forte']], FORCE_M = [['leger', 'Léger'], ['moyen', 'Moyen'], ['fort', 'Fort']];
@@ -2049,6 +2078,8 @@ const EFFETS = {   // p : [clé, son nom ici, sa valeur de départ] ; o : les ch
            o: {sens: [['horaire', 'Comme les aiguilles d’une montre'], ['inverse', 'Dans l’autre sens']]}},
   glisse: {nom: 'Glisse d’un bord à l’autre', g: 'b', p: [['sens', 'Vers où', 'alterne'], ['tour', 'Une traversée en', 2], ['pause', 'Puis immobile pendant', 2]],
            o: {sens: [['gauche', 'Vers la gauche'], ['droite', 'Vers la droite'], ['alterne', 'À gauche, puis à droite'], ['defile', 'Défile : sort à droite, revient par la gauche']]}},
+  vaevient: {nom: 'Va et vient d’un bord à l’autre', g: 'b', p: [['sens', 'Jusqu’où', 'bord'], ['tour', 'Un aller-retour en', 4], ['pendant', 'Va et vient pendant', 8], ['pause', 'Puis immobile pendant', 0]],   // V67
+           o: {sens: [['bord', 'Jusqu’aux bords'], ['dehors', 'Un peu au-delà des bords'], ['moitie', 'À mi-chemin'], ['peu', 'Un peu']]}},
   tremble: {nom: 'Tremble', g: 'b', p: [['force', 'Force', 'moyen'], ['pendant', 'Tremble pendant', 1.5], ['pause', 'Puis immobile pendant', 4]], o: {force: FORCE_M}},
   bat: {nom: 'Bat comme un cœur', g: 'b', p: [['force', 'Force', 'moyen'], ['tour', 'Un battement en', .9], ['pendant', 'Bat pendant', 3], ['pause', 'Puis immobile pendant', 4]], o: {force: FORCE_M}},
   flotte: {nom: 'Flotte', g: 'b', p: [['force', 'Force', 'moyen'], ['tour', 'Un balancement en', 3], ['pendant', 'Flotte pendant', 6], ['pause', 'Puis immobile pendant', 0]], o: {force: FORCE_M}}
@@ -2064,10 +2095,15 @@ function normEffet(x){   // rend null (aucun effet) ou l'effet complet, chaque r
     r[k] = k === 'tour' ? n(v, .1, 120) : n(v, 0, 600);
   });
   r.apres = x.apres !== undefined && x.apres !== null && isFinite(x.apres) ? n(x.apres, 0, 600) : FX_APRES;
+  r.boucle = !!x.boucle;   // V67 (Luc, 09/12 : « la touche "tourne en boucle" pour permettre un effet qui se répète ») : sinon, une fois
   return r;
 }
-const FX_BOUGE = new Set(['porte', 'toupie', 'glisse', 'tremble', 'bat', 'flotte']);
-function kfEffet(fx, k, une){   // les images clés d'un tour de l'effet : {kf, T (s)} ; une : une seule fois (l'atelier le montre), sans le long repos
+const FX_BOUGE = new Set(['porte', 'toupie', 'glisse', 'vaevient', 'tremble', 'bat', 'flotte']);
+function placeFx(n){   // V67 : la place d'un élément de chaque côté, jusqu'au bord de l'écran, en % de sa largeur (sans ce qui bouge : offsetLeft ignore les animations)
+  const p = n && n.offsetParent, w = n && n.offsetWidth; if(!p || !w) return null;
+  return {d: Math.max(0, p.clientWidth - n.offsetLeft - w)/w*100, g: Math.max(0, n.offsetLeft)/w*100};
+}
+function kfEffet(fx, k, une, n){   // les images clés d'un tour de l'effet : {kf, T (s)} ; une : une seule fois (l'atelier le montre), sans le long repos ; n : le nœud (sa place)
   const pause = une ? .3 : fx.pause, F = 'filter', N = 'none';
   const etat = (prop, off, on) => {   // il change (en), reste (pendant), revient (en), puis repos
     const en = fx.en, T = Math.max(.1, 2*en + fx.pendant + pause), a = en/T, b = (en + fx.pendant)/T, c = (2*en + fx.pendant)/T;
@@ -2117,6 +2153,16 @@ function kfEffet(fx, k, une){   // les images clés d'un tour de l'effet : {kf, 
       if(fx.sens === 'alterne'){ const T = Math.max(.1, 2*(tr + hop + pause)); return {T, kf: un(-1, 0, T).concat(un(1, tr + hop + pause, T), [{translate: X(0), [F]: N, offset: 1}])}; }
       const T = Math.max(.1, tr + hop + pause); return {T, kf: un(fx.sens === 'droite' ? 1 : -1, 0, T).concat([{translate: X(0), [F]: N, offset: 1}])};
     }
+    case 'vaevient': {   /* V67 (Luc, 09/12 : « la photo qui commence du centre, elle va vers la droite, puis de la droite, elle circule et elle va jusqu'à la gauche, puis de la gauche, elle
+         circule, elle va vers la droite, et peut tourner en boucle (sans défaut) ») : de sa place, jusqu'au bord droit, puis au bord gauche, puis de retour à sa place, en douceur (un sinus :
+         elle ralentit aux bords) ; chaque côté prend un temps à sa mesure : elle passe à sa place à la même vitesse dans les deux sens, et un tour finit comme il commence (pas d'à-coup) */
+      const pl = placeFx(n) || {d: 0, g: 0}, f = {bord: 1, dehors: 1, moitie: .5, peu: .25}[fx.sens] || 1, plus = fx.sens === 'dehors' ? 30 : 0;   // au-delà : 30 % de sa largeur hors de l'écran
+      let R = pl.d*f, L = pl.g*f; if(R + L < 4){ R = L = 25*f; } R += plus; L += plus;   // plus large que l'écran (un fond) : un quart de sa largeur
+      const nb = boucles(), T = Math.max(.1, fx.pendant + pause), c = fx.pendant/nb/T, tR = c*R/(R + L), tL = c - tR, kf = [], X = v => (Math.round(v*10)/10) + '% 0px';
+      const SO = 'cubic-bezier(.61,1,.88,1)', SI = 'cubic-bezier(.12,0,.39,0)';   // le sinus : il ralentit vers le bord, puis repart
+      for(let i = 0; i < nb; i++){ const o = i*c; kf.push({translate: X(0), offset: o, easing: SO}, {translate: X(R), offset: o + tR/2, easing: SI}, {translate: X(0), offset: o + tR, easing: SO}, {translate: X(-L), offset: o + tR + tL/2, easing: SI}); }
+      kf.push({translate: X(0), offset: Math.min(1, fx.pendant/T)}); if(fx.pendant/T < 1) kf.push({translate: X(0), offset: 1}); return {T, kf};
+    }
     case 'lumiere': {   // seul un rond se voit ; il se promène sur l'élément (une boucle qui revient à son départ) ; ensuite, tout se voit
       const R = {petit: 14, moyen: 22, grand: 32}[fx.force], n = boucles(), P = une ? .3 : pause, ouvre = P > 0, ent = ouvre ? Math.min(.8, fx.pendant/4) : 0;
       const tr = ouvre ? fx.tour : fx.pendant/n;   // sans repos : la boucle se referme
@@ -2133,11 +2179,11 @@ function kfEffet(fx, k, une){   // les images clés d'un tour de l'effet : {kf, 
 function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-même) sur le nœud n ; debut : en ms ; rend l'animation (ou null)
   const fx = normEffet(x && x.type ? x : x && x.effet); if(!fx || !n || !n.animate) return null;
   if(MOINS && FX_BOUGE.has(fx.type)) return null;   // l'appareil demande moins d'animations : rien ne bouge (ce qui cache, si)
-  const r = kfEffet(fx, k || 1, !!une); if(!r) return null;
-  try{ return n.animate(r.kf, {duration: Math.round(r.T*1000), delay: Math.max(0, debut || 0), iterations: une ? 1 : Infinity, easing: 'linear'}); }catch(e){ return null; }
+  const r = kfEffet(fx, k || 1, !fx.boucle, n); if(!r) return null;   // V67 : une fois (sans le long repos), ou en boucle ; l'atelier (une) montre la boucle trois fois
+  try{ return n.animate(r.kf, {duration: Math.round(r.T*1000), delay: Math.max(0, debut || 0), iterations: fx.boucle ? (une ? 3 : Infinity) : 1, easing: 'linear'}); }catch(e){ return null; }
 }
-const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !!une); return r ? r.T*1000 : 0; };
+const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {version: 66, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 67, NEUFS, normBS, normBV, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();
