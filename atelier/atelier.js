@@ -2813,9 +2813,28 @@ function outilsQ(p, X){
       + `<p class="g-etat" id="gEtat" hidden></p>`
       + (pb.length ? `<div class="g-pb"><b>À revoir</b><ul>${pb.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="q-aide">Demande à ChatGPT de corriger (« Corrige : … »), puis colle sa nouvelle réponse ; ou corrige dans les blocs.</p></div>`
          : fait ? `<p class="g-ok">✓ L’énigme est remplie.${AF.length ? ' Ses photos à faire sont juste dessous.' : ''}</p>` : ''))
+    + ligne('tels', '📱', 'Répartir entre les téléphones', X.repartir && X.repartir.on ? 'Oui' : '', () => repartirQ(X))   // V78
     + (AF.length ? ligne('afaire', '📷', 'Les photos à faire', AF.length, () => `<p class="q-aide">Ce qui manque encore à cette énigme. « Copier la demande d’image » : colle-la dans ChatGPT (ou Google Flow), mets l’image dans la galerie, puis choisis-la dans son bloc.</p><div class="rangee"><button type="button" class="petit" data-a="afjeu">📋 Toutes celles du jeu, sur une page ›</button></div>`
       + AF.map((it, i) => `<div class="g-af"><b>${esc(it.quoi)}</b><span>${it.idee ? esc(it.idee) : 'Pas encore décrite.'}</span><div class="rangee">${it.idee ? `<button type="button" class="petit" data-a="gimg:${i}">Copier la demande d’image</button>` : ''}<button type="button" class="petit" data-a="gbloc:${it.bloc}">${it.idee ? 'Son bloc' : 'L’écrire dans son bloc'}</button></div></div>`).join('')) : '')
     + '</div>';
+}
+/* V78 (Luc, 09/12 : « Je ne vois pas le système pour créer sur 3 téléphones, et non sur 4 téléphones, la répartition des éléments ») : à plusieurs, chacun son téléphone,
+   chaque photo, texte, bande sonore, vidéo de l'énigme va sur le téléphone choisi, pour 2, 3 ou 4 téléphones (une répartition pour chacun) */
+let repN = 3;
+function repartirQ(X){
+  const E = QE(), r = X.repartir || {on: false, tels: {}}, N = repN, nom = {photo: 'Photo', texte: 'Texte', son: 'Son', video: 'Vidéo'};
+  const plein = (id, v) => id === 'photo' ? !!(v.photo || v.idee) : id === 'texte' ? !!String(v.texte || '').trim() : id === 'son' ? !!(String(v.texte || '').trim() || v.enreg) : !!(v.video || String(v.texte || '').trim());
+  let h = `<p class="q-aide">À plusieurs, chacun son téléphone : chaque photo, texte, bande sonore ou vidéo de l’énigme va sur le téléphone que tu choisis. Avec un seul téléphone, il a tout.</p>`
+    + `<div class="oui-non"><span>Répartir</span><div class="seg">${qPuce('repon:0', !r.on, 'Non')}${qPuce('repon:1', !!r.on, 'Oui')}</div></div>`;
+  if(!r.on) return h + `<p class="q-aide">Non : chaque téléphone voit toute l’énigme.</p>`;
+  h += `<div class="oui-non"><span>Quand ils jouent sur</span><div class="seg">${[2, 3, 4].map(n => qPuce('repn:' + n, n === N, n + ' téléphones')).join('')}</div></div>`;
+  let n0 = 0;
+  E.REP_B.forEach(id => { E.versions(X, id).forEach((o, k) => { if(!plein(id, o.v)) return; n0++;
+    const t = E.telRep(X, id, k, N), ex = id === 'texte' ? coupeQ(o.v.texte, 44) : id === 'son' ? coupeQ(o.v.texte || 'Un enregistrement', 44) : '';
+    h += `<div class="oui-non rep-l"><span>${nom[id]} ${k + 1}${ex ? ` <small>${esc(ex)}</small>` : ''}</span><div class="seg">${qPuce('rep:' + id + '.' + k + ':0', !t, 'Tous')}`
+      + Array.from({length: N}, (_, i) => qPuce('rep:' + id + '.' + k + ':' + (i + 1), t === i + 1, 'Tél. ' + (i + 1))).join('') + '</div></div>'; }); });
+  if(!n0) h += `<p class="q-aide">Rien à répartir pour l’instant : écris le texte, choisis les photos… (le ＋ à côté en ajoute d’autres : Photo 2, Texte 2…).</p>`;
+  return h + `<div class="rangee"><button type="button" class="petit" data-a="repessai:${N}">▶ L’essayer sur ${N} téléphones</button></div>`;
 }
 function brancherGPT(p){
   const g = GPT[p.id]; if(!g || !$('gTheme')) return;
@@ -3550,6 +3569,11 @@ function brancherQ(){
     const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
     const a = b.dataset.a, [act, x, y] = a.split(':'), bl = X.blocs.find(z => z.id === qOuvert), k = +x;
     if(act === 'qvar'){ qVar[x] = +y || 0; qPhoto = ''; rendreQ(p); return; }   // V68 : l'onglet d'une version
+    if(act === 'repon' || act === 'rep'){ X.repartir = X.repartir || {on: false, tels: {}};   // V78 : répartir entre les téléphones
+      if(act === 'repon') X.repartir.on = x === '1'; else { const T = X.repartir.tels[repN] = X.repartir.tels[repN] || {}; T[x] = +y || 0; }
+      qRefaire(p); return; }
+    if(act === 'repn'){ repN = +x || 3; rendreQ(p); return; }
+    if(act === 'repessai'){ choisirMode('essayer'); choisirNTel(+x || 3); return; }
     if(act === 'qvar+'){ const n = qVers(X, x).length; if(n >= E.MAXI_V || !X.plus[x]) return;   // V68 : une version de plus (vide), ouverte
       X.plus[x].push(x === 'photo' ? {photo: '', idee: ''} : x === 'texte' ? {texte: ''} : x === 'son' ? E.normBS({}) : x === 'cartes'
         ? E.nouvelleSerie(['objets', 'lieux', 'personnes'].find(so => !qVers(X, 'cartes').some(V => V.v.sorte === so)) || 'objets', () => nouvelId('c')) : E.normBV({}));   /* V70 : une série de plus */ qVar[x] = n; qPhoto = ''; changer(true); rendreQ(p);

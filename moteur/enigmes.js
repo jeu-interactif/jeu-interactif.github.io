@@ -295,6 +295,16 @@ const MAXI_V = 4, VARS = ['photo', 'texte', 'son', 'video'];
 const normPlus = v => { const x = v && typeof v === 'object' ? v : {}, L = (a, f) => (Array.isArray(a) ? a : []).filter(z => z && typeof z === 'object').slice(0, MAXI_V - 1).map(f);
   return {photo: L(x.photo, z => ({photo: txt(z.photo), idee: txt(z.idee)})), texte: L(x.texte, z => ({texte: txt(z.texte), voix: VOIX_ID.has(z.voix) ? z.voix : '', enreg: txt(z.enreg)})), son: L(x.son, normBS), video: L(x.video, normBV)}; };
 // les versions d'un bloc, la 1re comprise : {v : ses données, k : le début de leur chemin dans l'énigme (pour l'atelier et la mise en page des écritures)}
+/* V78 (Luc, 09/12 : « Je ne vois pas le système pour créer sur 3 téléphones, et non sur 4 téléphones, la répartition des éléments ») : « Répartir entre les téléphones ».
+   X.repartir = {on, tels: {2: {}, 3: {}, 4: {}}} : pour chaque nombre de téléphones, la version d'un bloc (« photo.1 », « texte.0 »…) va sur un téléphone (1 à N) ou chez tous (0).
+   Rien de choisi : une version seule est chez tous ; plusieurs : la 1re sur le téléphone 1, la 2e sur le 2… (et on recommence). Un seul téléphone : il a tout. */
+const REP_B = ['photo', 'texte', 'son', 'video'];
+const normRep = v => { const x = v && typeof v === 'object' ? v : {}, t = x.tels && typeof x.tels === 'object' ? x.tels : {}, o = {on: !!x.on, tels: {}};
+  [2, 3, 4].forEach(N => { const m = t[N] && typeof t[N] === 'object' ? t[N] : {}; o.tels[N] = {};
+    Object.keys(m).forEach(k => { const n = Math.round(+m[k]); if(/^(photo|texte|son|video)\.[0-3]$/.test(k) && n >= 0 && n <= N) o.tels[N][k] = n; }); });
+  return o; };
+function telRep(X, id, k, N){ const m = ((X.repartir || {}).tels || {})[N] || {}, v = m[id + '.' + k]; if(v !== undefined) return +v;
+  return versions(X, id).length > 1 ? (k % N) + 1 : 0; }
 function versions(X, id){ const P = X.plus || {photo: [], texte: [], son: [], video: []};
   if(id === 'cartes') return X.cartes ? [{v: X.cartes, k: 'cartes.', kr: 'reponse.'}].concat((P.cartes || []).map((z, i) => ({v: z, k: 'plus.cartes.' + i + '.', kr: 'plus.cartes.' + i + '.'}))) : [];   // V70 : les séries de cartes
   if(id === 'photo') return [{v: {photo: X.photo, idee: X.photoIdee}, k: '', kp: 'photo', ki: 'photoIdee'}].concat(P.photo.map((z, i) => ({v: z, k: 'plus.photo.' + i + '.', kp: 'plus.photo.' + i + '.photo', ki: 'plus.photo.' + i + '.idee'})));
@@ -311,6 +321,7 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   o.indices = Array.isArray(x.indices) ? x.indices.filter(s => typeof s === 'string') : d.indices;
   o.son = normBS(x.son); o.video = normBV(x.video);   // V67
   o.plus = normPlus(x.plus);   // V68 : les autres photos, textes, bandes sonores, vidéos
+  o.repartir = normRep(x.repartir);   // V78 : répartir entre les téléphones
   o.indiceBouton = txt(x.indiceBouton).trim() ? x.indiceBouton : 'Un indice ?';   // V39 (Luc : « Voulez-vous un petit coup de pouce ? ») : le texte de la touche
   const vus = new Set();
   o.blocs = (Array.isArray(x.blocs) ? x.blocs : []).filter(b => b && BLOCS[t].includes(b.id) && !vus.has(b.id) && vus.add(b.id))
@@ -1688,9 +1699,12 @@ function rendre(hote, data0, opts0){
   const H_ETAT = '<p class="etat" aria-live="polite"></p><div class="row" style="margin-top:8px"><button class="btn ghost copie t-bloc" type="button" hidden></button></div>';
   const dans = id => { const bx = boites(); if(!bx) return false; const b = X.blocs.find(x => x.id === id); return !bx[id] || !b || (id === 'pions' && b.cache); };
   // V68 : chaque version (jusqu'à 4) : une photo, un texte, une bande sonore, une vidéo ; un seul téléphone : toutes se voient
-  const VP = () => versions(X, 'photo').map(o => o.v).filter(v => v.photo && srcDe(O, v.photo)), VT = () => versions(X, 'texte').filter(o => o.v.texte.trim());
-  const VS = () => versions(X, 'son').map((o, i) => Object.assign({i}, o)).filter(o => sonDe(image(o.v.enreg)) || (o.v.texte.trim() && (peutParler || O.edition)));
-  const VV = () => versions(X, 'video').map((o, i) => Object.assign({i}, o)).filter(o => image(o.v.video));
+  const repN = () => { const r = X.repartir, pa = O.partie; if(!r || !r.on || O.edition || O.meneur || !pa || pa.ensemble !== 'chacun') return null;   // V78 : ce téléphone, et combien ils sont
+    const T = telsG(), i = T.indexOf(+pa.moi || 0), N = T.length; return N >= 2 && N <= 4 && i >= 0 ? {N, moi: i + 1} : null; };
+  const aMoi = (id, k) => { const Rp = repN(); if(!Rp) return true; const t = telRep(X, id, k, Rp.N); return !t || t === Rp.moi; };
+  const VP = () => versions(X, 'photo').filter((o, k) => aMoi('photo', k)).map(o => o.v).filter(v => v.photo && srcDe(O, v.photo)), VT = () => versions(X, 'texte').filter((o, k) => aMoi('texte', k) && o.v.texte.trim());
+  const VS = () => versions(X, 'son').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('son', o.i) && (sonDe(image(o.v.enreg)) || (o.v.texte.trim() && (peutParler || O.edition))));
+  const VV = () => versions(X, 'video').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('video', o.i) && image(o.v.video));
   const plein = b => b.id === 'photo' ? (O.edition && X.plus.photo.length ? true : VP().length > 0) : b.id === 'texte' ? VT().length > 0 : b.id === 'indices' ? X.indices.some(s => s.trim())
     : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'pieges' ? !!X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn) : b.id === 'reponse' && X.modele === 'ordre' ? X.ordre.sorte !== 'puzzle' : true;   // V67 ; V69 : un puzzle n'a pas de réponse
   const libSon = (L, o) => o.v.bouton + (L.length > 1 && L.every(z => z.v.bouton === o.v.bouton) ? ' ' + (o.i + 1) : '');   // V68 : plusieurs bandes sonores au même nom : numérotées
@@ -2682,6 +2696,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {version: 77, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 78, REP_B, normRep, telRep, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();
