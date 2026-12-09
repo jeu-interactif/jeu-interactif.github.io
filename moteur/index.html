@@ -127,11 +127,11 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V81</p>
-<script src="/decors/manoir.js?v=81"></script>
-<script src="/atelier/qr.js?v=81"></script>
-<script src="/moteur/enigmes.js?v=81"></script>
-<script src="/moteur/sons.js?v=81"></script>
+<p class="ver" id="ver">V82</p>
+<script src="/decors/manoir.js?v=82"></script>
+<script src="/atelier/qr.js?v=82"></script>
+<script src="/moteur/enigmes.js?v=82"></script>
+<script src="/moteur/sons.js?v=82"></script>
 <script>
 (function(){
 'use strict';
@@ -710,9 +710,15 @@ function essayerEffet(id){   // V66 : l'atelier : l'effet visuel de cet élémen
 const VOL_SON = {doux: .35, moyen: .6, fort: .9};
 let sonsJ = new Map(), fonduSons = .6;   // ce qui joue : la source → {s, ctrl, t : ses minuteries}
 function srcSonore(v){ v = String(v || ''); if(!v) return ''; if(/^[ae]:/.test(v)) return v; return window.Enigmes && Enigmes.sonDe ? Enigmes.sonDe((JEU && JEU.images || {})[v]) : ''; }
+/* V82 (Luc, 09/12 : « il va falloir peut-être aussi répartir les fonds sonores […] on ne répartit pas l'audio entre les 4 téléphones ») : chaque fond sonore, sur les téléphones
+   qu'on lui donne (p.repart[son.id]) ; pas encore placé : seulement sur le téléphone des vidéos (un seul : pas d'écho). En « Répartir », aucun ne joue. */
+function sonMien(p, s){ if(edition) return true; const R = (p.repart || {})[s.id], E = window.Enigmes;
+  if(ATELIER && !lirePartie()){ try{ if(+window.frameElement.dataset.telR > 0) return false; }catch(e){} }   // l'atelier, « Essayer » : un téléphone d'à côté qui n'a pas encore sa partie : il attend (pas un instant de son)
+  if(R && E && E.repA){ const Rp = E.telIci(lirePartie(), !!MENEUR); if(Rp) return E.repA(R, Rp, p.repartRegles); }
+  return videosIci(); }
 function sonsPage(p, seul){   // p : la page qui s'ouvre (null : plus rien) ; seul : l'id d'un fond sonore (l'atelier : lui seul) ; rend la fin de ses apparitions (ms)
   if(!window.Sons) return 0;
-  const L = p && !MENEUR && (edition || videosIci()) ? (p.sons || []).filter(s => s && srcSonore(s.son) && (!seul || s.id === seul)) : [];
+  const L = p && !MENEUR && !fige() ? (p.sons || []).filter(s => s && srcSonore(s.son) && (!seul || s.id === seul) && sonMien(p, s)) : [];
   const garde = new Set(); let fin = 0;
   L.forEach(s => {
     const src = srcSonore(s.son); let cle = src; while(garde.has(cle)) cle += '#'; garde.add(cle);
@@ -1082,7 +1088,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 81, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 82, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,   // V73 : la page jouée, telle quelle (pour les essais)
@@ -1102,7 +1108,7 @@ window.Jeu = {
   partieCarte(k){ if(!enq) return; if(k) enq.n.dataset.fpart = k; else delete enq.n.dataset.fpart; },   // V54 : l'atelier montre une partie de la fiche type   // V42 : l'atelier montre un message de l'énigme (« ▶ Voir ce message »)
   rejouer(){ sansEnigme(); partieIci = null; VOIR = null; couper(); rendre(); },
   essaiPartie(x){ if(!ATELIER) return; partieIci = x && typeof x === 'object' ? x : null; codeNeuf = null; D.page = ''; D.vde = ''; D.ici = ''; D.vus.clear(); sansEnigme();   // V75 (D.ici : la page jouée avant, sur un seul téléphone : la partie commence sur la page montrée) : « Essayer » sur plusieurs téléphones : la partie de celui-ci
-    if(partieIci && !edition) brancher(); else couper(); rendre(); },   // V58 : la partie en direct s'arrête aussi
+    if(partieIci && !edition) brancher(); else couper(); rendre(); if(!edition) sonsPage(pageCourante()); },   // V82 : ses fonds sonores, selon son numéro de téléphone   // V58 : la partie en direct s'arrête aussi
   ecrire, finirEcrire, ecrit: () => ecrit,
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
   quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null, quandCarte: null, quandPartie: null
@@ -1125,7 +1131,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=81';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=82';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

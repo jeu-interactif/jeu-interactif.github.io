@@ -5544,7 +5544,7 @@ function telsPoser(){   // les téléphones de l'essai : le 1er est l'aperçu (#
   if(mode === 'repartir'){ repBrancher(jeu, 0); jeu.addEventListener('load', () => repBrancher(jeu, 0)); }
   if(m && m.essaiPartie && (n > 1 || telsMulti)) m.essaiPartie(n > 1 && mode !== 'repartir' ? partieEssai(0) : null);
   telsMulti = n > 1;
-  cadrer();
+  cadrer(); sonsR();
 }
 function telBrancher(f, k){   // un téléphone de plus : le jeu, la page où l'on est, sa partie
   const code = telsCode, go = () => { if(code !== telsCode || !f.isConnected) return;
@@ -5623,6 +5623,7 @@ function nomR(p, cle){   // le nom de ce qu'on répartit
     if(m[1] === 'temoignages'){ const q = X.personnages[k]; return 'Témoignage ' + (k + 1) + (q && q.nom ? ' · ' + q.nom : ''); }
     if(m[1] === 'ordre'){ const e = X.ordre.liste[k]; return ({images: 'Image', textes: 'Témoignage', videos: 'Témoignage filmé'}[X.ordre.sorte] || 'Case') + ' ' + (k + 1) + (e && e.qui.trim() ? ' · ' + e.qui.trim() : ''); }
     return {photo: 'Photo', texte: 'Texte', son: 'Bande sonore', video: 'Vidéo'}[m[1]] + ' ' + (k + 1); }
+  const so = (p.sons || []).find(z => z && z.id === cle); if(so) return '🔊 ' + nomSon(so.son);   // V82 : un fond sonore
   const e = (p.elements || []).find(z => z.id === cle); if(!e) return 'Cet élément';
   if(e.type === 'bloc') return (E && E.NOMS && E.NOMS[e.bloc]) || 'Ce bloc';
   if(e.type === 'texte' || e.type === 'touche') return coupeQ(e.texte || (e.type === 'touche' ? 'Une touche' : 'Un texte'), 40);
@@ -5653,6 +5654,7 @@ function unitesR(p, f){   // V80 : tout ce qui se place sur les téléphones, su
   (p.elements || []).forEach(e => { if((M[e.id] || {}).cache || e.cote || e.voir) return;   // V81 : « Poursuivre » (seulement quand on revient voir la page) : ne se place pas, il suit tous les téléphones
     if(e.type === 'bloc' && X){ if(caches.has(e.bloc)) return; const S = sousR(X, e.bloc); if(S.length){ S.forEach(k => U.push({cle: k, parent: e.id})); return; } }
     U.push({cle: e.id}); });
+  (p.sons || []).forEach(s => { if(s && s.son) U.push({cle: s.id, son: true}); });   // V82 : les fonds sonores aussi
   return U;
 }
 const placeR = (p, u) => !!((p.repart || {})[u.cle] || (u.parent && (p.repart || {})[u.parent]));
@@ -5662,8 +5664,23 @@ function majCompteR(){   // V80 (Luc : « le compteur qui dit tous les élément
   const b = $('compteR'), p = pageCourante(); if(!b) return; b.hidden = mode !== 'repartir'; if(mode !== 'repartir' || !p){ $('manqueR').hidden = true; return; }
   const n = manquesR(p).length; b.textContent = n ? n + ' à placer' : '✓ Tout est placé'; b.classList.toggle('fini', !n);
   if(!$('manqueR').hidden) rendreManques();
-  marquerManques();
+  marquerManques(); sonsR();
 }
+function sonsR(){   // V82 : les fonds sonores de la page, en petites étiquettes au-dessus des téléphones : le jeu au complet les a tous (rouge : pas encore placé) ; chaque téléphone, les siens
+  document.querySelectorAll('#boite .rep-sons').forEach(z => z.remove()); const p = pageCourante(); if(mode !== 'repartir' || !p) return;
+  const S = (p.sons || []).filter(s => s && s.son); if(!S.length) return;
+  document.querySelectorAll('#boite .tel-nom').forEach(n => { const t = n.style.gridArea === 'n0' ? 0 : +String(n.style.gridArea).slice(1);
+    const L = S.filter(s => !t || listeR(p, s.id).includes(t)); if(!L.length) return;
+    const z = document.createElement('span'); z.className = 'rep-sons';
+    z.innerHTML = L.map(s => `<button type="button" class="rep-son${!t && !listeR(p, s.id).length ? ' manque' : ''}" data-cle="${esc(s.id)}" data-tel="${t}">${esc(nomR(p, s.id))}</button>`).join('');
+    n.appendChild(z); });
+}
+document.addEventListener('pointerdown', ev => { const b = ev.target.closest && ev.target.closest('.rep-son'); if(!b || mode !== 'repartir' || ev.button > 0) return; ev.preventDefault(); fermerMenuR(); try{ b.setPointerCapture(ev.pointerId); }catch(e){}   // tout le glisser reste ici, même au-dessus d'un téléphone
+  const x = ev.clientX, y = ev.clientY; repG = {f: null, tel: +b.dataset.tel || 0, cle: b.dataset.cle, x0: x, y0: y, long: false, t: setTimeout(() => { if(!repG) return; repG.long = true; fantomeR(repG, x, y); }, 380)}; });
+document.addEventListener('pointermove', ev => { if(!repG || repG.f !== null) return; const x = ev.clientX, y = ev.clientY;
+  if(!repG.long){ if(Math.hypot(x - repG.x0, y - repG.y0) > 8){ clearTimeout(repG.t); repG.long = true; fantomeR(repG, x, y); } return; } fantomeR(repG, x, y); });
+document.addEventListener('pointerup', ev => { if(!repG || repG.f !== null) return; const g = repG, x = ev.clientX, y = ev.clientY; repG = null; clearTimeout(g.t); finFantomeR();
+  if(g.long) deposerR(g, telSous(x, y)); else menuR(g.cle, g.tel, x, y); });
 function marquerManques(){ const go = () => { let d = null; try{ d = jeu.contentDocument; }catch(e){} if(!d) return; const p = pageCourante();
     d.querySelectorAll('.rep-manque').forEach(z => z.classList.remove('rep-manque')); if(mode !== 'repartir' || !p) return;
     manquesR(p).forEach(u => { const z = /\./.test(u.cle) ? d.querySelector('[data-rep="' + u.cle + '"]') : d.querySelector('.el[data-id="' + u.cle + '"]'); if(z) z.classList.add('rep-manque'); }); };
