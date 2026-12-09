@@ -152,11 +152,11 @@ window.STOCK_ENIGMES = {
   },
 
   'q-ordre': {
-    comment: 'Le joueur glisse les images à leur place pour raconter l’histoire dans l’ordre, puis vérifie : le jeu lui dit combien sont à la bonne place.',
+    comment: 'Les photos arrivent mélangées, chacune avec son numéro (touchée, elle se retourne et le montre). Le joueur retrouve l’ordre de l’histoire et l’écrit dans « La réponse », comme le code d’une alarme ; le jeu lui dit combien sont à la bonne place.',   // V69
     plusieurs: 'Le plus jeune déplace les images (Facile) ; le plus âgé lit l’histoire et cherche les détails (Réflexion) ; l’adolescent garde les indices (Sympathique).',
     enigme: {modele: 'ordre', titre: 'Le chat et le vase bleu', etiquettes: ['Histoire en images', 'Observation'], photo: 'i-piece-bibliotheque',
       texte: 'Malik, le photographe, a pris la bibliothèque en photo toute la soirée. Ses cinq photos sont tombées par terre, mélangées. Remets-les dans l’ordre pour comprendre ce qui est arrivé au vase bleu. Regarde bien la pendule, au mur…',
-      ordre: {sorte: 'images', titre: 'Les photos de Malik', aide: 'Tiens une photo appuyée, glisse-la à sa place, puis vérifie.', verifier: 'Vérifier l’ordre', liste: [
+      ordre: {sorte: 'images', titre: 'Les photos de Malik', aide: 'Touche une photo : elle se retourne et montre son numéro. Puis indique l’ordre des numéros.', verifier: 'Vérifier l’ordre', liste: [
         {id: 'o-dort', texte: 'Le chat dort sur le fauteuil.', photoIdee: 'La bibliothèque d’un vieux manoir, le soir : un chat tigré roux endormi en boule sur un fauteuil de cuir ; sur l’étagère du fond, un grand vase bleu ; au mur, une pendule qui marque 20 h 10.'},
         {id: 'o-souris', texte: 'Une souris file sous l’étagère.', photoIdee: 'La même bibliothèque, le même cadrage : une petite souris grise file sous l’étagère du vase bleu ; le chat ouvre un œil ; la pendule marque 20 h 25.'},
         {id: 'o-bond', texte: 'Le chat bondit sur l’étagère.', photoIdee: 'La même bibliothèque, le même cadrage : le chat roux en plein bond, pattes tendues vers l’étagère du vase bleu ; la pendule marque 20 h 30.'},
@@ -168,11 +168,11 @@ window.STOCK_ENIGMES = {
   },
 
   'q-temoignages': {
-    comment: 'Chaque invité a enregistré son témoignage : ils arrivent mélangés ; le joueur les écoute (🎙), puis les remet dans l’ordre où les choses se sont passées. Bien rangés, ils racontent comment le voleur s’y est pris.',
+    comment: 'Chaque invité a enregistré son témoignage : ils arrivent mélangés ; le joueur les écoute (🎙), puis, dans « La réponse », glisse leurs vignettes (un dessin avec un haut-parleur) dans l’ordre où les choses se sont passées. Bien rangés, ils racontent comment le voleur s’y est pris.',   // V69
     plusieurs: 'Le plus jeune déplace les témoignages (Facile) ; le plus âgé écoute l’histoire et cherche ce qui vient avant ou après (Réflexion) ; l’adolescent garde les indices (Sympathique).',
     enigme: {modele: 'ordre', titre: 'Dans le noir', etiquettes: ['Témoignages', 'Chronologie'], photo: 'i-piece-couloir',
       texte: 'Pendant la coupure de courant, la montre en or de Victor a disparu de sa vitrine. Cinq invités racontent ce qu’ils ont vécu, mais leurs souvenirs sont mélangés. Remets les témoignages dans l’ordre où les choses se sont passées : tu comprendras comment le voleur s’y est pris.',
-      ordre: {sorte: 'textes', titre: 'Les témoignages', aide: 'Touche 🎙 pour écouter un témoin ; tiens son témoignage appuyé et glisse-le à sa place.', verifier: 'Vérifier l’ordre', liste: [   // V61 : leurs voix enregistrées
+      ordre: {sorte: 'textes', titre: 'Les témoignages', aide: 'Écoute chaque témoin (🎙). Puis glisse les vignettes dans l’ordre.', verifier: 'Vérifier l’ordre', liste: [   // V61 : leurs voix enregistrées
         {id: 'o-oscar', qui: 'Oscar', voix: 'jeune-homme', texte: 'Vers 20 h 50, j’ai vu Inès fermer la vitrine des montres à clé, puis glisser la clé dans la poche de sa veste.', enreg: 'i-voix-oscar', sansTexte: true},
         {id: 'o-ines', qui: 'Inès', voix: 'femme', texte: 'Ensuite, j’ai posé ma veste sur une chaise du couloir, juste le temps d’aller chercher le thé.', enreg: 'i-voix-ines', sansTexte: true},
         {id: 'o-jeanne', qui: 'Jeanne', voix: 'femme-agee', texte: 'La grande pendule a sonné neuf coups… et aussitôt, toutes les lumières se sont éteintes.', enreg: 'i-voix-jeanne', sansTexte: true},
@@ -184,11 +184,11 @@ window.STOCK_ENIGMES = {
   },
 
   'q-temoignages-video': {   // V61 (Luc, 08/12 : « soit sur la base de audio, soit sur la base de vidéo. Donc j'en veux 4 ») : les témoins filmés
-    comment: 'Chaque invité a été filmé pendant qu’il racontait ce qu’il a vu : les vidéos arrivent mélangées ; le joueur les regarde (▶), puis les remet dans l’ordre où les choses se sont passées.',
+    comment: 'Chaque invité a été filmé pendant qu’il racontait ce qu’il a vu : les vidéos arrivent mélangées ; le joueur les regarde (▶), puis, dans « La réponse », glisse leurs vignettes (l’image de chaque vidéo) dans l’ordre où les choses se sont passées.',   // V69
     plusieurs: 'Le plus jeune lance les vidéos et les déplace (Facile) ; le plus âgé écoute ce qui vient avant ou après (Réflexion) ; l’adolescent garde les indices (Sympathique).',
     enigme: {modele: 'ordre', titre: 'La boîte à musique', etiquettes: ['Témoignages filmés', 'Chronologie'], photo: 'i-piece-salon',
       texte: 'Pendant le dessert, la boîte à musique de Victor a disparu du salon. Quatre invités ont accepté d’être filmés : regarde chacun raconter ce qu’il a vu, puis remets les vidéos dans l’ordre où les choses se sont passées.',
-      ordre: {sorte: 'videos', titre: 'Les témoins filmés', aide: 'Touche ▶ pour regarder un témoin ; tiens sa vidéo appuyée et glisse-la à sa place.', verifier: 'Vérifier l’ordre', liste: [
+      ordre: {sorte: 'videos', titre: 'Les témoins filmés', aide: 'Regarde chaque témoin (▶). Puis glisse les vignettes dans l’ordre.', verifier: 'Vérifier l’ordre', liste: [
         {id: 'o-claire', qui: 'Claire', texte: 'Au début du dessert, la boîte à musique de Victor jouait encore sur la cheminée du salon. Une petite valse, très douce.', enreg: 'i-film-claire', sansTexte: true,
           enregIdee: 'Claire, le médecin, assise au salon, face à la caméra, raconte calmement.'},
         {id: 'o-gabriel', qui: 'Gabriel', texte: 'La valse s’est arrêtée net, au beau milieu d’une note : quelqu’un avait refermé le couvercle, d’un coup sec.', enreg: 'i-film-gabriel', sansTexte: true,

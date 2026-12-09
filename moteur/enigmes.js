@@ -21,7 +21,7 @@ const NOMS = {titre: 'Le titre',   // V64 : plus d'étiquettes (Luc : « j'en ai
 const BLOCS = {plan: ['titre', 'photo', 'texte', 'son', 'video', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'reponse', 'indices'],   // V39 : les pions à placer et les messages du plan, à part du plan
                simple: ['titre', 'photo', 'texte', 'son', 'video', 'reponse', 'indices'],
                cartes: ['titre', 'photo', 'texte', 'son', 'video', 'cartes', 'reponse', 'indices'],   // V47 : des cartes à écarter, comme « Qui est-ce ? »
-               ordre: ['titre', 'photo', 'texte', 'son', 'video', 'ordre', 'indices'],   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
+               ordre: ['titre', 'photo', 'texte', 'son', 'video', 'ordre', 'reponse', 'indices'],   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
                grille: ['titre', 'photo', 'texte', 'son', 'video', 'grille', 'indices']};   // V48 : un plateau à traverser, case par case (la ronde d'un gardien, les dalles sûres)
 /* V47 (Luc, 07/12 : « fais un usage de toutes les énigmes que l'on a mises en stock. Il faut que tu les fasses évoluer. Peut-être qu'elles sont trop de base ») :
    quatre modèles. « simple » : une réponse à écrire, ou un code sur un pavé de chiffres (reponse.clavier 'chiffres'), ou un mot à deviner lettre par lettre
@@ -37,6 +37,28 @@ const MODELE_NOMS = {simple: 'Une réponse à trouver', plan: 'Le plan et les tr
 const CLAVIERS = {texte: 'En l’écrivant', chiffres: 'Sur un pavé de chiffres', lettres: 'Lettre par lettre (le pendu)'};
 const SORTES_O = {images: 'Des images', textes: 'Des témoignages audio', videos: 'Des témoignages vidéo', puzzle: 'Un puzzle'};   // V61 : les témoignages en voix enregistrée, ou filmés
 const MAXI_C = 12, MAXI_O = 9;
+/* V69 (Luc, 09/12 : « je veux aussi une case la réponse pour remettre les images dans l'ordre […] Soit on a deux méthodes pour remettre dans l'ordre […] mettre un numéro sur les photos
+   […] Quand on clique sur la photo, elle fait un tour et on voit son numéro […] Quand c'est une vidéo […] on voit un chiffre par-dessus […] que ça ressemble un peu au code de l'alarme
+   […] merci d'indiquer l'ordre à mettre […] s'il y a 4 photos, il y aura 4 cases à remplir […] des petits dessins qui reprennent la photo visuelle de la vidéo et on n'a plus qu'à les
+   glisser dans l'ordre […] les sons […] des dessins avec le petit haut-parleur dessus […] quand ce sont des photos, ce sera des numéros. Quand ce seront des vidéos ou des audios, ce sera
+   les photos qu'on mettra dans l'ordre ») : « La réponse » d'un ordre (images, témoignages audio, témoignages vidéo) : les numéros des cases sur un pavé (comme le code de l'alarme),
+   ou des vignettes à glisser dans l'ordre. Chaque case a son numéro (num : de 1 à n, chacun une fois ; au départ mélangés : la bonne réponse n'est jamais 1 2 3…).
+   Sans « La réponse » sur la page (une page d'avant : elle y arrive cachée), on range les cases elles-mêmes, comme avant. */
+const MODES_O = {numeros: 'Par les numéros', vignettes: 'En glissant les vignettes'};
+const QO = {numeros: 'Merci d’indiquer l’ordre à mettre', vignettes: 'Glisse les vignettes dans l’ordre'};
+const PERM_O = {2: [2, 1], 3: [2, 3, 1], 4: [3, 1, 4, 2], 5: [4, 1, 5, 2, 3], 6: [3, 6, 1, 5, 2, 4], 7: [4, 7, 1, 6, 2, 3, 5], 8: [6, 3, 8, 1, 7, 2, 4, 5], 9: [7, 4, 9, 2, 6, 1, 8, 3, 5]};
+function numeroter(L){   // V69 : chaque case a son numéro, de 1 à n, une fois chacun ; une case ajoutée prend le plus petit libre
+  const n = L.length, vus = new Set();
+  L.forEach(z => { const v = Math.round(+z.num); z.num = v >= 1 && v <= n && !vus.has(v) ? (vus.add(v), v) : 0; });
+  if(!vus.size){ const P = PERM_O[n] || L.map((z, i) => i + 1); L.forEach((z, i) => { z.num = P[i]; }); return L; }
+  let k = 1; L.forEach(z => { if(z.num) return; while(vus.has(k)) k++; z.num = k; vus.add(k); });
+  return L;
+}
+const AIDE_O0 = 'Tiens une case appuyée, puis glisse-la à sa place.';
+const aideO = (sorte, mode) => !mode ? AIDE_O0 : sorte === 'textes' ? (mode === 'numeros' ? 'Écoute chaque témoin (🎙) et retiens son numéro. Puis indique l’ordre des numéros.' : 'Écoute chaque témoin (🎙). Puis glisse les vignettes dans l’ordre.')
+  : sorte === 'videos' ? (mode === 'numeros' ? 'Regarde chaque témoin (▶) et retiens son numéro. Puis indique l’ordre des numéros.' : 'Regarde chaque témoin (▶). Puis glisse les vignettes dans l’ordre.')
+  : mode === 'numeros' ? 'Touche une photo : elle se retourne et montre son numéro. Puis indique l’ordre des numéros.' : 'Regarde bien chaque photo. Puis glisse les vignettes dans l’ordre.';
+const AIDES_O = [AIDE_O0].concat(...['images', 'textes', 'videos'].map(so => ['numeros', 'vignettes'].map(m => aideO(so, m))));   // les aides de départ (l'atelier les fait suivre)
 const SORTES_G = {ronde: 'Un gardien qui fait sa ronde', dalles: 'Des dalles sûres'};   // V48
 const MINI_G = 3, MAXI_G = 10;
 /* ---- V46 (Luc, 07/12 : « il y en a un qui a le digicode et l'autre qui a l'énigme […] un qui a le plan, l'autre qui a les témoignages, et le troisième qui doit mettre la réponse.
@@ -131,9 +153,20 @@ const PLAN = {
   indices: ['Commence par Paul : son témoignage le place à toutes les heures.', "La véranda n'a qu'une porte, et elle donne sur la bibliothèque. Pour y entrer, il faut la traverser.",
             'Le vase était intact à 20 h 15 et brisé à 21 h 00. Qui était dans la bibliothèque entre les deux ?']
 };
-const CARTES = {titre: 'Les suspects', aide: 'Touche une carte pour l’écarter ; touche-la encore pour la reprendre.',
+const CARTES = {titre: 'Les suspects', aide: 'Touche une carte pour l’écarter ; touche-la encore pour la reprendre.', sorte: 'personnes',
   liste: [1, 2, 3, 4].map(i => ({id: 'c' + i, nom: 'Carte ' + i, texte: '', photo: '', photoIdee: ''}))};
-const ORDRE = {sorte: 'images', grille: 3, titre: '', aide: 'Tiens une case appuyée, puis glisse-la à sa place.', verifier: 'Vérifier l’ordre', bien: '{n} sur {t} à la bonne place.', photo: '', photoIdee: '',
+/* V70 (Luc, 09/12 : « la possibilité de plusieurs cartes. Et les cartes ne seront pas obligatoirement que des personnages. Il y aura aussi des cartes d'objets et des cartes de lieux.
+   […] si il y a 3 séries de cartes, il y aura donc 3 séries de réponses […] au lieu qu'il soit marqué son nom, il sera plutôt marqué désignation » ; « soit il y a les 3 réponses qui ont
+   été faites, et donc c'est bon, ça validera, et il y aura le message de félicitations, soit il y aura, quand on clique sur une des 3 touches, et que ça attend les 2 autres touches […]
+   « Réponse enregistrée en attente du résultat des autres indices » ») : jusqu'à 4 séries de cartes (des personnes, des objets, des lieux), chacune sa question, sa bonne carte,
+   sa touche « Désigner ». La 1re reste X.cartes (sa réponse : X.reponse.question, bonne, bouton) ; les autres : X.plus.cartes. Une seule série : comme avant. Plusieurs : une réponse
+   désignée attend les autres (la fenêtre « En attente ») ; toutes désignées et justes : gagné ; sinon, le message d'une mauvaise réponse, combien sont justes, et on désigne à nouveau. */
+const SORTES_C = {personnes: 'Des personnes', objets: 'Des objets', lieux: 'Des lieux'};
+const SERIE0 = {personnes: {titre: 'Les suspects', question: 'Qui est-ce ?'}, objets: {titre: 'Les objets', question: 'Quel objet ?'}, lieux: {titre: 'Les lieux', question: 'Quel lieu ?'}};
+const ATTENTE = {attenteTitre: 'En attente', attente: 'Réponse enregistrée, en attente du résultat des autres indices.', attenteBouton: 'D’accord', justes: 'Justes : {n} sur {t}.'};
+const nouvelleSerie = (sorte, neuf) => { const so = SORTES_C[sorte] ? sorte : 'objets';   // une série de plus, dans l'atelier : 3 cartes à remplir
+  return {titre: SERIE0[so].titre, aide: CARTES.aide, sorte: so, liste: [1, 2, 3].map(i => ({id: neuf(), nom: 'Carte ' + i, texte: '', photo: '', photoIdee: ''})), question: SERIE0[so].question, bonne: '', bouton: 'Désigner'}; };
+const ORDRE = {sorte: 'images', grille: 3, titre: '', aide: aideO('images', 'numeros'), verifier: 'Vérifier l’ordre', bien: '{n} sur {t} à la bonne place.', photo: '', photoIdee: '',
   liste: [1, 2, 3, 4].map(i => ({id: 'o' + i, texte: 'Image ' + i, qui: '', voix: '', photo: '', photoIdee: ''}))};
 // V48 : les deux plateaux de départ, vérifiés (on peut gagner : la ronde en 15 pas, dont 4 attentes ; les dalles en 9 pas)
 const GRILLE_RONDE = {sorte: 'ronde', cols: 7, rangs: 6, murs: [3, 7, 9, 12, 22, 23, 25, 26, 38], depart: 35, arrivee: 6, chemin: [31, 30, 29, 28, 21, 14, 15, 16, 17, 18, 19, 20, 27, 34, 33, 32], vue: 3};
@@ -163,7 +196,7 @@ const txt = (v, d) => typeof v === 'string' ? v : (d || '');
    chaque message de l'énigme à la carte : bon (quand c'est trouvé), faux (une mauvaise réponse) : son fond (une couleur ou une image), ses lettres
    (police, gras, italique, taille, couleur), sa place (en haut, au milieu, en bas), son son (aucun, un petit son, une voix qui le lit), la vibration.
    Une mauvaise réponse peut avoir d'autres versions (reponse.fauxAutres : [{texte, fond}]) : une à chaque nouvelle erreur, chacune à son tour. */
-const MSG0 = {bon: {place: 'milieu'}, faux: {place: 'haut'}, vote: {place: 'milieu'}, indice: {place: 'milieu'}};   // V65 : la demande d'un indice, la fenêtre de l'indice
+const MSG0 = {bon: {place: 'milieu'}, faux: {place: 'haut'}, vote: {place: 'milieu'}, indice: {place: 'milieu'}, attente: {place: 'milieu'}};   // V70 : « En attente » (les séries de cartes)   // V65 : la demande d'un indice, la fenêtre de l'indice
 const HEX = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '';
 function normMsg(m0, k){
   const m = m0 && typeof m0 === 'object' ? m0 : {};
@@ -173,7 +206,7 @@ function normMsg(m0, k){
           place: ['haut', 'milieu', 'bas'].includes(m.place) ? m.place : MSG0[k].place, son: ['aucun', 'petit', 'voix'].includes(m.son) ? m.son : 'petit',
           timbre: typeof m.timbre === 'string' && m.timbre ? m.timbre : 'femme', vibrer: m.vibrer !== false};
 }
-const normMessages = m => { const x = m && typeof m === 'object' ? m : {}; return {bon: normMsg(x.bon, 'bon'), faux: normMsg(x.faux, 'faux'), vote: normMsg(x.vote, 'vote'), indice: normMsg(x.indice, 'indice')}; };
+const normMessages = m => { const x = m && typeof m === 'object' ? m : {}; return {bon: normMsg(x.bon, 'bon'), faux: normMsg(x.faux, 'faux'), vote: normMsg(x.vote, 'vote'), indice: normMsg(x.indice, 'indice'), attente: normMsg(x.attente, 'attente')}; };
 /* V65 (Luc, 08/12 : « quand il y en a un qui clique sur indice, cela va faire apparaître une fenêtre qui dit « Un des joueurs réclame un indice. Êtes-vous d'accord ? » […] « Oui », « Non » […]
    quand tous cliqueront sur « Oui », il y aura l'indice qui va apparaître comme une fenêtre pop-up pour tous et il se placera en bas de la page quand […] ils auront cliqué […] sur « C'est noté » ») :
    les mots de ces fenêtres (X.vote) ; {prenom} : qui n'est pas d'accord ; {n} : le numéro de l'indice */
@@ -196,6 +229,7 @@ const normPlus = v => { const x = v && typeof v === 'object' ? v : {}, L = (a, f
   return {photo: L(x.photo, z => ({photo: txt(z.photo), idee: txt(z.idee)})), texte: L(x.texte, z => ({texte: txt(z.texte)})), son: L(x.son, normBS), video: L(x.video, normBV)}; };
 // les versions d'un bloc, la 1re comprise : {v : ses données, k : le début de leur chemin dans l'énigme (pour l'atelier et la mise en page des écritures)}
 function versions(X, id){ const P = X.plus || {photo: [], texte: [], son: [], video: []};
+  if(id === 'cartes') return X.cartes ? [{v: X.cartes, k: 'cartes.', kr: 'reponse.'}].concat((P.cartes || []).map((z, i) => ({v: z, k: 'plus.cartes.' + i + '.', kr: 'plus.cartes.' + i + '.'}))) : [];   // V70 : les séries de cartes
   if(id === 'photo') return [{v: {photo: X.photo, idee: X.photoIdee}, k: '', kp: 'photo', ki: 'photoIdee'}].concat(P.photo.map((z, i) => ({v: z, k: 'plus.photo.' + i + '.', kp: 'plus.photo.' + i + '.photo', ki: 'plus.photo.' + i + '.idee'})));
   if(id === 'texte') return [{v: {texte: X.texte}, k: '', kt: 'texte'}].concat(P.texte.map((z, i) => ({v: z, k: 'plus.texte.' + i + '.', kt: 'plus.texte.' + i + '.texte'})));
   if(id === 'son') return [{v: X.son, k: 'son.'}].concat(P.son.map((z, i) => ({v: z, k: 'plus.son.' + i + '.'})));
@@ -213,9 +247,10 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   const vus = new Set();
   o.blocs = (Array.isArray(x.blocs) ? x.blocs : []).filter(b => b && BLOCS[t].includes(b.id) && !vus.has(b.id) && vus.add(b.id))
     .map(b => Object.assign({id: b.id, cache: !!b.cache, pc: ['large', 'gauche', 'droite'].includes(b.pc) ? b.pc : PC0[b.id], pour: POUR.includes(b.pour) ? b.pour : pour0(t, b.id)}, b.neuf && b.cache ? {neuf: true} : {}));   // V46 : à qui va la partie ; V67 : neuf (jamais montré)
+  const neufO = id => t === 'ordre' && id === 'reponse' && (Array.isArray(x.blocs) && x.blocs.length > 0 || !!(x.ordre && x.ordre.sorte === 'puzzle'));   // V69 : une page d'avant (ou un puzzle) : « La réponse » cachée
   BLOCS[t].forEach((id, k) => { if(vus.has(id)) return; vus.add(id);   // un bloc qui manque : après celui qui le précède d'habitude (V39 : les pions et les messages, juste après le plan)
     const av = BLOCS[t].slice(0, k).reverse().find(a => o.blocs.some(b => b.id === a)), i = av ? o.blocs.findIndex(b => b.id === av) + 1 : 0;
-    o.blocs.splice(i, 0, NEUFS.includes(id) ? {id, cache: true, pc: PC0[id], pour: 'tous', neuf: true} : {id, cache: false, pc: PC0[id], pour: pour0(t, id)}); });   // V67 : la bande sonore, la vidéo : cachées, juste après le texte
+    o.blocs.splice(i, 0, NEUFS.includes(id) || neufO(id) ? {id, cache: true, pc: PC0[id], pour: 'tous', neuf: true} : {id, cache: false, pc: PC0[id], pour: pour0(t, id)}); });   // V67 : la bande sonore, la vidéo : cachées, juste après le texte
   const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {};
   o.messages = normMessages(x.messages);   // V42
   o.vote = normVote(x.vote);   // V65
@@ -234,20 +269,33 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
     .map((z, i) => { let id = txt(z.id).trim() || 'x' + (i + 1); while(ids.has(id)) id += 'b'; ids.add(id); return Object.assign({id}, f(z, i)); }); };
   if(t === 'cartes'){   // V47
     const c = x.cartes && typeof x.cartes === 'object' ? x.cartes : {};
-    let L = liste(c.liste, MAXI_C, (z, i) => ({nom: txt(z.nom, 'Carte ' + (i + 1)), texte: txt(z.texte), photo: txt(z.photo), photoIdee: txt(z.photoIdee)}));
+    const fC = (z, i) => ({nom: txt(z.nom, 'Carte ' + (i + 1)), texte: txt(z.texte), photo: txt(z.photo), photoIdee: txt(z.photoIdee)}), vus = new Set();
+    const uniques = (L, b) => { L.forEach(z => { if(vus.has(z.id)){ const v = z.id; while(vus.has(z.id)) z.id += 'b'; if(b === v) b = z.id; } vus.add(z.id); }); return b; };   // V70 : une carte, un id, toutes séries comprises
+    let L = liste(c.liste, MAXI_C, fC);
     if(L.length < 2) L = clone(d.cartes.liste);
-    o.cartes = {titre: txt(c.titre, d.cartes.titre), aide: txt(c.aide, d.cartes.aide), liste: L};
-    o.reponse = Object.assign({question: txt(r.question, d.reponse.question), bonne: L.some(z => z.id === r.bonne) ? r.bonne : '', bouton: txt(r.bouton).trim() ? r.bouton : d.reponse.bouton}, msgs());
+    uniques(L, '');
+    o.cartes = {titre: txt(c.titre, d.cartes.titre), aide: txt(c.aide, d.cartes.aide), sorte: SORTES_C[c.sorte] ? c.sorte : 'personnes', liste: L};
+    o.reponse = Object.assign({question: txt(r.question, d.reponse.question), bonne: L.some(z => z.id === r.bonne) ? r.bonne : '', bouton: txt(r.bouton).trim() ? r.bouton : d.reponse.bouton},
+      ...Object.keys(ATTENTE).map(k => ({[k]: typeof r[k] === 'string' && (r[k].trim() || k === 'attente') ? r[k] : ATTENTE[k]})), msgs());   // V70 : la fenêtre « En attente »
+    o.plus.cartes = (x.plus && Array.isArray(x.plus.cartes) ? x.plus.cartes : []).filter(z => z && typeof z === 'object').slice(0, MAXI_V - 1).map((z, i) => {   // V70 : les autres séries
+      const so = SORTES_C[z.sorte] ? z.sorte : 'objets'; let L2 = liste(z.liste, MAXI_C, fC);
+      if(L2.length < 2) L2 = [1, 2, 3].map(k => ({id: 's' + (i + 2) + 'c' + k, nom: 'Carte ' + k, texte: '', photo: '', photoIdee: ''}));
+      const b = uniques(L2, txt(z.bonne));
+      return {titre: txt(z.titre, SERIE0[so].titre), aide: txt(z.aide, d.cartes.aide), sorte: so, liste: L2, question: txt(z.question, SERIE0[so].question), bonne: L2.some(w => w.id === b) ? b : '', bouton: txt(z.bouton).trim() ? z.bouton : 'Désigner'}; });
     return o;
   }
   if(t === 'ordre'){   // V47
     const c = x.ordre && typeof x.ordre === 'object' ? x.ordre : {};
     let L = liste(c.liste, MAXI_O, (z, i) => ({texte: txt(z.texte), qui: txt(z.qui), voix: VOIX_ID.has(z.voix) ? z.voix : '', photo: txt(z.photo), photoIdee: txt(z.photoIdee),
-      enreg: txt(z.enreg), enregIdee: txt(z.enregIdee), sansTexte: !!z.sansTexte}));   // V61 : sa voix enregistrée (un son) ou filmée (une vidéo), et ce qui est écrit caché au joueur
+      enreg: txt(z.enreg), enregIdee: txt(z.enregIdee), sansTexte: !!z.sansTexte, num: Math.round(+z.num) || 0}));   // V61 : sa voix enregistrée (un son) ou filmée (une vidéo), et ce qui est écrit caché au joueur
     if(L.length < 2) L = clone(d.ordre.liste);
-    o.ordre = {sorte: SORTES_O[c.sorte] ? c.sorte : 'images', grille: [2, 3, 4].includes(+c.grille) ? +c.grille : 3, titre: txt(c.titre, d.ordre.titre), aide: txt(c.aide, d.ordre.aide),
-               verifier: txt(c.verifier).trim() ? c.verifier : d.ordre.verifier, bien: txt(c.bien, d.ordre.bien), photo: txt(c.photo), photoIdee: txt(c.photoIdee), liste: L};
-    o.reponse = msgs();
+    numeroter(L);   // V69
+    const so = SORTES_O[c.sorte] ? c.sorte : 'images', modeO = MODES_O[r.mode] ? r.mode : so === 'images' ? 'numeros' : 'vignettes';   // V69 : les photos, par les numéros ; les témoignages, par les vignettes
+    o.ordre = {sorte: so, grille: [2, 3, 4].includes(+c.grille) ? +c.grille : 3, titre: txt(c.titre, d.ordre.titre), aide: txt(c.aide, d.ordre.aide),
+               verifier: txt(c.verifier).trim() ? c.verifier : d.ordre.verifier, bien: txt(c.bien, d.ordre.bien), photo: txt(c.photo), photoIdee: txt(c.photoIdee),
+               numeros: typeof c.numeros === 'boolean' ? c.numeros : modeO === 'numeros', liste: L};   // V69 : les numéros sur les cases (montrés ou cachés)
+    o.reponse = Object.assign({mode: modeO, question: typeof r.question === 'string' ? r.question : QO[modeO], bouton: txt(r.bouton).trim() ? r.bouton : 'Valider'}, msgs());   // V69
+    if(so !== 'puzzle' && AIDES_O.includes(o.ordre.aide)) o.ordre.aide = aideO(so, o.blocs.some(b => b.id === 'reponse' && !b.cache) ? modeO : '');   // V69 : une aide de départ suit la façon de jouer
     return o;
   }
   if(t === 'grille'){ o.grille = normGrille(x.grille); o.reponse = msgs(); return o; }   // V48
@@ -353,7 +401,7 @@ function images(x){   // les images de la galerie dont l'énigme a besoin (pour 
   (PL.video || []).forEach(z => { if(z && z.video) s.add(z.video); });
   ['bon', 'faux'].forEach(k => { const m = (x.messages || {})[k]; if(m && m.image) s.add(m.image); });   // V42 : l'image derrière un message
   if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); if(p.pion) s.add(p.pion); if(p.enreg) s.add(p.enreg); }); }
-  if(x.modele === 'cartes') ((x.cartes || {}).liste || []).forEach(c => { if(c.photo) s.add(c.photo); });   // V47
+  if(x.modele === 'cartes') [x.cartes || {}].concat(x.plus && Array.isArray(x.plus.cartes) ? x.plus.cartes : []).forEach(C => ((C && C.liste) || []).forEach(c => { if(c && c.photo) s.add(c.photo); }));   // V47 ; V70 : toutes les séries
   if(x.modele === 'ordre'){ const R = x.ordre || {}; if(R.sorte === 'puzzle'){ if(R.photo) s.add(R.photo); } else (R.liste || []).forEach(e => { if(e.photo) s.add(e.photo); if(e.enreg) s.add(e.enreg); }); }
   if(x.modele === 'grille'){ const g = x.grille || {}; ['gardien', 'joueur'].forEach(k => { if(g[k] && g[k].photo) s.add(g[k].photo); }); }   // V48 : les figurines
   return [...s];
@@ -485,6 +533,13 @@ const CSS = `
 .enq .carte.barree .c-x::before,.enq .carte.barree .c-x::after{content:"";position:absolute;left:50%;top:40%;width:72%;height:5px;border-radius:3px;background:#e0645a;transform:translate(-50%,-50%) rotate(45deg)}
 .enq .carte.barree .c-x::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .enq .cq .t-choix.ecartee{opacity:.45;text-decoration:line-through}
+/* V70 : plusieurs séries de cartes, l'une sous l'autre (un trait fin entre elles) ; une réponse par série ; désignée : « ✓ Réponse enregistrée » */
+.enq .c-serie + .c-serie{margin-top:18px;padding-top:14px;border-top:1px solid var(--e-line)}
+.enq .c-reps{display:flex;flex-direction:column;gap:12px}
+.enq .c-rep.fait{border-color:rgba(124,196,176,.55)}
+.enq .c-enreg{margin:8px 0 0;color:var(--e-acc);text-align:center;font-weight:600}
+.enq .c-etat:empty{display:none}
+.enq .c-etat{margin:0;text-align:center}
 .enq .ordre-g{display:grid;gap:10px;margin-top:10px}
 .enq .o-images{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .enq .o-textes{grid-template-columns:minmax(0,1fr)}
@@ -557,6 +612,27 @@ const CSS = `
 .enq .ordre-g .tuile.tenue,.enq .ordre-g .tenue .tuile{box-shadow:0 0 0 3px var(--e-warm),0 16px 36px rgba(0,0,0,.55)}
 html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .enq .o-num{margin:auto;font:700 22px Inter,system-ui,sans-serif;color:var(--e-soft)}
+/* V69 : « La réponse » d'un ordre : le numéro de chaque case (une photo se retourne pour le montrer) ; les numéros sur un pavé ; les vignettes à glisser */
+.enq .o-numero{position:absolute;top:6px;right:6px;z-index:2;min-width:30px;height:30px;padding:0 8px;border-radius:15px;border:1.5px solid var(--e-warm);background:rgba(11,21,19,.88);color:var(--e-warm);font:700 16px/27px Inter,system-ui,sans-serif;text-align:center;pointer-events:none}
+.enq .o-textes .o-numero{top:12px;left:10px;right:auto}
+.enq .o-textes.o-sansnum .tuile{padding-left:12px}
+.enq .ordre-g.o-rep .tuile{cursor:default}
+.enq .ordre-g.o-rep .tuile.o-flip{cursor:pointer;transform:perspective(900px) rotateY(0deg);transition:transform .6s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.enq .ordre-g.o-rep .tuile.o-flip.tourne{transform:perspective(900px) rotateY(180deg)}
+.enq .o-flip .o-face{display:flex;flex-direction:column;gap:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.enq .o-flip .o-dos{position:absolute;inset:-1px;display:grid;place-items:center;border-radius:14px;border:1.5px solid var(--e-warm);background:radial-gradient(circle at 50% 42%,#1f3a33,#0b1513 72%);color:var(--e-warm);transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.enq .o-flip .o-dos b{font:700 clamp(36px,8vw,60px)/1 Inter,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){.enq .ordre-g.o-rep .tuile.o-flip{transition:none}}
+.enq .o-code .code-cases{gap:6px}
+.enq .o-code .code-cases span{width:auto;flex:0 1 44px;min-width:0}
+.enq .o-vign{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin:6px 0 10px}
+.enq .o-vign .tuile{gap:4px;padding:4px;border-radius:10px}
+.enq .o-vign .o-img{border-radius:7px}
+.enq .o-dessin{display:block;width:100%;height:100%}
+.enq .o-hp{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:rgba(11,21,19,.82);color:#fff;display:grid;place-items:center;font-size:11px;line-height:1;pointer-events:none}
+.enq .o-vnom{font-size:12.5px;line-height:1.25;text-align:center;color:var(--e-warm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.enq .o-vign .tuile.on{box-shadow:0 0 0 3px rgba(242,183,102,.55)}
+.enq .o-vign.fini .tuile{box-shadow:0 0 0 2px var(--e-acc)}
 .enq .code-cases{display:flex;gap:8px;justify-content:center;margin:8px 0 14px}
 .enq .code-cases span{width:44px;height:56px;border-radius:12px;border:1px solid var(--e-line);background:#0b1513;display:grid;place-items:center;font:700 26px Inter,system-ui,sans-serif;color:var(--e-warm)}
 .enq .code-cases span.ici{border-color:var(--e-acc);box-shadow:0 0 0 2px rgba(124,196,176,.35)}
@@ -949,12 +1025,12 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .n-taille .enq-libre .f-type .f-nom{font-size:calc(var(--n-taille) * var(--fk,1))!important}
 .n-coul .enq-libre .f-nom{color:var(--n-couleur)!important}
 /* V47 : les nouvelles parties ont leur allure : les chiffres du pavé et du code, les lettres du pendu (c-…) ; les noms des cartes et des témoignages (n-…) */
-.c-pol .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.mot .m-sig,.lettres button,.g-signe){font-family:var(--c-police)!important}
-.c-gras .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){font-weight:700!important}
-.c-maigre .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){font-weight:400!important}
-.c-ital .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){font-style:italic!important}
+.c-pol .enq-libre :is(.o-numero,.o-dos b,.p-touche,.code-cases span,.mot .m-l,.mot .m-sig,.lettres button,.g-signe){font-family:var(--c-police)!important}
+.c-gras .enq-libre :is(.o-numero,.o-dos b,.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){font-weight:700!important}
+.c-maigre .enq-libre :is(.o-numero,.o-dos b,.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){font-weight:400!important}
+.c-ital .enq-libre :is(.o-numero,.o-dos b,.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){font-style:italic!important}
 .c-taille .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.mot .m-sig,.g-signe){font-size:var(--c-taille)!important}
-.c-coul .enq-libre :is(.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){color:var(--c-couleur)!important}
+.c-coul .enq-libre :is(.o-numero,.o-dos b,.p-touche,.code-cases span,.mot .m-l,.lettres button,.g-signe){color:var(--c-couleur)!important}
 .n-pol .enq-libre :is(.c-nom,.o-qui){font-family:var(--n-police)!important}
 .n-gras .enq-libre :is(.c-nom,.o-qui){font-weight:700!important}
 .n-maigre .enq-libre :is(.c-nom,.o-qui){font-weight:400!important}
@@ -1038,7 +1114,7 @@ function rendre(hote, data0, opts0){
   let X = normaliser(data0), O = opts0 || {}, choisi = '', sol = false;
   // ce que le joueur a fait : gardé quand l'atelier change un texte
   const S = {pos: [], t: 0, pion: null, temoin: 0, qui: null, quand: null, ind: 0, rep: '', fin: false,
-             barrees: new Set(), carte: null, ordre: null, osel: -1, lettres: new Set(), nErr: 0,   // V47 : les cartes écartées, la carte choisie, l'ordre des cases, les lettres essayées
+             barrees: new Set(), carte: null, choix: [], desig: [], justes: '', ordre: null, osel: -1, ordreR: null, tourne: new Set(), lettres: new Set(), nErr: 0,   // V47 : les cartes écartées, la carte choisie, l'ordre des cases, les lettres essayées
              gp: null, gk: 0, gbloque: false, casses: new Set(), gvus: new Set()};   // V48 : la case du joueur, le pas du gardien, les dalles cassées, celles où il a marché
   let glisse = null, effT = null;
   const racine = document.createElement('div'); racine.className = 'enq'; hote.appendChild(racine);
@@ -1052,8 +1128,9 @@ function rendre(hote, data0, opts0){
   const nbP = () => X.personnages.length;
   function remettre(){   // les positions suivent le nombre d'heures et les personnages
     S.pos = X.modele === 'plan' ? X.heures.map((h, k) => { const a = S.pos[k] || {}, z = {}; X.personnages.forEach(p => { if(PIECES[a[p.id]]) z[p.id] = a[p.id]; }); return z; }) : [];
-    if(X.modele === 'ordre'){ const n = nbO(); if(!S.ordre || S.ordre.length !== n){ S.ordre = melanger(n); S.osel = -1; } }   // V47
-    if(X.modele === 'cartes'){ const ids = new Set(X.cartes.liste.map(c => c.id)); [...S.barrees].forEach(id => { if(!ids.has(id)) S.barrees.delete(id); }); if(S.carte && !ids.has(S.carte)) S.carte = null; }
+    if(X.modele === 'ordre'){ const n = nbO(); if(!S.ordre || S.ordre.length !== n){ S.ordre = melanger(n); S.osel = -1; } if(!S.ordreR || S.ordreR.length !== n) S.ordreR = melanger(n); }   // V69 : les vignettes, mélangées à part   // V47
+    if(X.modele === 'cartes'){ const L = series(), ids = new Set(L.flatMap(z => z.C.liste.map(c => c.id))); [...S.barrees].forEach(id => { if(!ids.has(id)) S.barrees.delete(id); });   // V70 : chaque série
+      S.choix = L.map(z => z.C.liste.some(c => c.id === S.choix[z.i]) ? S.choix[z.i] : null); S.desig = L.map(z => S.desig[z.i] && S.desig[z.i] === S.choix[z.i] ? S.desig[z.i] : null); }
     if(X.modele === 'grille'){ const g = X.grille;   // V48 : dans l'atelier, toujours au départ
       if(O.edition || S.gp === null || S.gp >= g.cols*g.rangs || g.murs.includes(S.gp)){ S.gp = g.depart; S.gk = 0; S.gbloque = false; S.casses.clear(); S.gvus.clear(); }
       if(S.gk >= Math.max(1, rondeG(g).length)) S.gk = 0; }
@@ -1072,14 +1149,44 @@ function rendre(hote, data0, opts0){
   }
   const image = id => { const im = srcDe(O, id); return im && im.src ? im : null; };
   const cssUrl = s => String(s).replace(/["'\\()\s]/g, c => '\\' + c);
-  function hCartes(){
-    const C = X.cartes;
-    return (C.titre.trim() ? `<h2${zk('cartes.titre')}>${esc(C.titre)}</h2>` : '') + (C.aide.trim() ? `<p class="note c-aide"${zk('cartes.aide')}>${esc(C.aide)}</p>` : '') + `<div class="cartes-g">${C.liste.map((c, k) => {
+  function series(){ return versions(X, 'cartes').map((V, i) => ({i, C: V.v, k: V.k, kr: V.kr, q: i ? V.v.question : X.reponse.question, bonne: i ? V.v.bonne : X.reponse.bonne, bouton: i ? V.v.bouton : X.reponse.bouton})); }   // V70
+  function hCartes(){ return series().map(z => `<div class="c-serie" data-s="${z.i}">${hSerie(z)}</div>`).join(''); }   // V70 : chaque série, l'une sous l'autre
+  function hSerie(z){
+    const C = z.C, P = z.k;
+    return (C.titre.trim() ? `<h2${zk(P + 'titre')}>${esc(C.titre)}</h2>` : '') + (C.aide.trim() ? `<p class="note c-aide"${zk(P + 'aide')}>${esc(C.aide)}</p>` : '') + `<div class="cartes-g">${C.liste.map((c, k) => {
       const im = image(c.photo), b = S.barrees.has(c.id);
       return `<button type="button" class="carte${b ? ' barree' : ''}" data-c="${esc(c.id)}" aria-pressed="${b}"><span class="c-img">${im ? media(im, 'c-photo') : O.edition && c.photoIdee.trim() ? '<span class="c-afaire" title="La photo, à faire">📷</span>' : `<span class="c-ini">${esc(initialeDe(c.nom))}</span>`}</span>`
-        + `<span class="c-nom"${zk('cartes.liste.' + k + '.nom')}>${esc(c.nom)}</span>${c.texte.trim() ? `<span class="c-txt"${zk('cartes.liste.' + k + '.texte')}>${esc(c.texte)}</span>` : ''}<span class="c-x" aria-hidden="true"></span></button>`; }).join('')}</div>`;
+        + `<span class="c-nom"${zk(P + 'liste.' + k + '.nom')}>${esc(c.nom)}</span>${c.texte.trim() ? `<span class="c-txt"${zk(P + 'liste.' + k + '.texte')}>${esc(c.texte)}</span>` : ''}<span class="c-x" aria-hidden="true"></span></button>`; }).join('')}</div>`;
   }
-  const hChoixCartes = () => X.cartes.liste.map(c => `<button class="btn ghost t-bloc t-choix${S.carte === c.id ? ' on' : ''}${S.barrees.has(c.id) ? ' ecartee' : ''}" type="button" data-cq="${esc(c.id)}">${esc(c.nom)}</button>`).join('');
+  const hChoixCartes = z => z.C.liste.map(c => `<button class="btn ghost t-bloc t-choix${S.choix[z.i] === c.id ? ' on' : ''}${S.barrees.has(c.id) ? ' ecartee' : ''}" type="button" data-cq="${esc(c.id)}">${esc(c.nom)}</button>`).join('');
+  function hRepC(){   // V70 : une réponse par série : sa question, ses cartes, sa touche « Désigner » ; désignée (plusieurs séries) : « ✓ Réponse enregistrée »
+    const L = series(), pl = L.length > 1;
+    return `<div class="c-reps">` + L.map(z => { const fait = pl && !!S.desig[z.i] && S.desig[z.i] === S.choix[z.i];
+      return `<div class="card choix c-rep${fait ? ' fait' : ''}" data-s="${z.i}"><h3${zk(z.kr + 'question')}>${esc(z.q)}</h3><div class="row cq">${hChoixCartes(z)}</div>`
+        + `<div class="row"><button class="btn full designer t-bloc" type="button"${S.choix[z.i] && !fait ? '' : ' disabled'}${zk(z.kr + 'bouton')}>${esc(z.bouton)}</button></div>`
+        + (fait ? '<p class="note c-enreg">✓ Réponse enregistrée</p>' : '') + '</div>'; }).join('') + (pl ? `<p class="note c-etat" aria-live="polite"${zk('reponse.justes')}></p>` : '') + '</div>';
+  }
+  function majRepC(){ zones().forEach(z => z.querySelectorAll('.c-reps').forEach(r => { r.outerHTML = hRepC(); }));
+    const e = $r('.c-reps .c-etat'); if(e && S.justes) e.textContent = S.justes; }
+  function attendre(calme){   // V70 : la fenêtre « En attente » : une réponse désignée attend celles des autres séries
+    const R = X.reponse; hote.querySelectorAll('.enq-gagne').forEach(x => x.remove());
+    const ov = document.createElement('div'); ov.className = 'enq-gagne enq-attente';
+    ov.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h2${zk('reponse.attenteTitre')}>${esc(R.attenteTitre)}</h2>${R.attente.trim() ? `<p${zk('reponse.attente')}>${esc(R.attente)}</p>` : ''}<button class="btn" type="button"${zk('reponse.attenteBouton')}>${esc(R.attenteBouton)}</button></div>`;
+    habiller(ov, X.messages.attente, O);
+    ov.querySelector('button').onclick = () => { if(X.messages.attente.son === 'voix') taire(); ov.remove(); };
+    hote.appendChild(ov);
+    if(!calme){ const M = X.messages.attente; if(M.son === 'petit') son('ok'); else if(M.son === 'voix') dire([R.attenteTitre, R.attente].filter(Boolean).join('. '), M.timbre); if(M.vibrer) vib(40);
+      setTimeout(() => { const b = ov.querySelector('button'); if(b) b.focus({preventScroll: true}); }, 30); }
+  }
+  function designer(i){   // V70 : la touche « Désigner » d'une série
+    if(S.fin || !S.choix[i]) return; const L = series();
+    if(L.length < 2){ if(S.choix[0] === X.reponse.bonne) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); else rate(null); return; }   // une seule série : comme avant
+    S.desig[i] = S.choix[i]; S.justes = '';
+    if(L.some(z => !S.desig[z.i])){ majRepC(); attendre(); return; }
+    const n = L.filter(z => S.desig[z.i] === z.bonne).length;
+    if(n === L.length){ majRepC(); gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return; }
+    S.desig = []; S.justes = X.reponse.justes.replace('{n}', n).replace('{t}', L.length); majRepC(); rate(null);   // toutes désignées, pas toutes justes : on désigne à nouveau
+  }
   function tuile(i, pos){
     const R = X.ordre, sel = S.osel === pos && !O.edition ? ' sel' : '';
     if(R.sorte === 'puzzle'){
@@ -1087,7 +1194,8 @@ function rendre(hote, data0, opts0){
       const st = im && im.type !== 'video' ? `background-image:url("${cssUrl(im.src)}");background-size:${g*100}% ${g*100}%;background-position:${cx/(g - 1)*100}% ${cy/(g - 1)*100}%` : '';
       return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}" aria-label="Morceau ${pos + 1}"${st ? ` style="${esc(st)}"` : ''}>${st ? '' : `<span class="o-num">${i + 1}</span>`}</button>`;
     }
-    const e = R.liste[i], ph = image(e.photo), num = `<span class="o-pos">${pos + 1}</span>`;
+    const e = R.liste[i], ph = image(e.photo), rp = repO(), nb = rp && R.numeros;   // V69 : avec « La réponse », chaque case garde sa place et montre son numéro (une photo : au dos)
+    const num = !rp ? `<span class="o-pos">${pos + 1}</span>` : nb && (R.sorte !== 'images' || O.edition) ? `<span class="o-numero" title="Son numéro">${e.num}</span>` : '';
     if(R.sorte === 'textes' || R.sorte === 'videos'){   // V61 : un témoignage, écrit, enregistré (un son) ou filmé (une vidéo) ; ce qui est écrit peut être caché au joueur
       const en = image(e.enreg), vid = R.sorte === 'videos' && en && en.type === 'video', ecrit = e.texte.trim() && (!e.sansTexte || O.edition || !(vid || sonDe(en)));   // caché seulement s'il y a l'enregistrement
       const corps = `<span class="o-corps">${e.qui.trim() ? `<b class="o-qui"${zk('ordre.liste.' + i + '.qui')}>${esc(e.qui)}</b>` : ''}${ecrit ? `<span class="o-txt${e.sansTexte && O.edition ? ' o-cache' : ''}"${zk('ordre.liste.' + i + '.texte')}>${esc(e.texte)}</span>` : e.qui.trim() ? '' : `<span class="o-txt o-sans" aria-hidden="true">${R.sorte === 'videos' ? '▶' : '🔊'}</span>`}</span>`;
@@ -1101,19 +1209,45 @@ function rendre(hote, data0, opts0){
       return `<div class="o-case"><button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}${corps}</button>`
         + (sonDe(en) || (peutParler && e.texte.trim()) ? `<button type="button" class="micro o-dire" data-dire="${i}" aria-label="Écouter${e.qui.trim() ? ' ' + esc(e.qui) : ''}" aria-pressed="false">${MICRO}</button>` : '') + '</div>';
     }
-    return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}<span class="o-img">${ph ? media(ph, 'o-photo') : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : ''}</span>${e.texte.trim() ? `<span class="o-txt"${zk('ordre.liste.' + i + '.texte')}>${esc(e.texte)}</span>` : ''}</button>`;
+    const dedans = `<span class="o-img">${ph ? media(ph, 'o-photo') : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : ''}</span>${e.texte.trim() ? `<span class="o-txt"${zk('ordre.liste.' + i + '.texte')}>${esc(e.texte)}</span>` : ''}`;
+    if(nb && !O.edition){ const t = S.tourne.has(i);   // V69 (Luc : « Quand on clique sur la photo, elle fait un tour et on voit son numéro ») : son numéro au dos
+      return `<button type="button" class="tuile o-flip${t ? ' tourne' : ''}" data-p="${pos}" data-i="${i}" aria-pressed="${t}" aria-label="${t ? 'Numéro ' + e.num : 'Retourner la photo'}"><span class="o-face">${dedans}</span><span class="o-dos" aria-hidden="true"><b>${e.num}</b></span></button>`; }
+    return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}${dedans}</button>`;
   }
   const ordreVu = () => O.edition ? Array.from({length: nbO()}, (v, i) => i) : S.ordre;   // dans l'atelier : le bon ordre
+  const repO = () => X.modele === 'ordre' && X.ordre.sorte !== 'puzzle' && X.blocs.some(b => b.id === 'reponse' && !b.cache);   // V69 : « La réponse » est sur la page
+  const codeO = () => X.ordre.liste.map(e => e.num).join('');   // V69 : la bonne réponse : les numéros des cases, dans l'ordre
+  const ordreVuR = () => O.edition ? Array.from({length: nbO()}, (v, i) => i) : S.ordreR;
+  const DESSIN_O = (k, son) => `<svg class="o-dessin" viewBox="0 0 64 36" aria-hidden="true"><rect width="64" height="36" fill="hsl(${(k*67 + 24) % 360} 34% 27%)"/>` + (son
+    ? '<path d="M20 14h5l7-6v20l-7-6h-5z" fill="#fff" fill-opacity=".92"/><path d="M36.5 12.5a7.5 7.5 0 0 1 0 11M40.5 9a12.5 12.5 0 0 1 0 18" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.2" stroke-linecap="round"/>'
+    : '<circle cx="32" cy="18" r="10" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2"/><path d="M29 13.5v9l8-4.5z" fill="#fff"/>') + '</svg>';
+  function vignette(i, pos){   // V69 : une petite vignette à glisser : la photo, l'image de la vidéo, ou un dessin avec un haut-parleur pour un son
+    const R = X.ordre, e = R.liste[i], en = image(e.enreg), ph = image(e.photo), vid = R.sorte === 'videos' && en && en.type === 'video', son = R.sorte === 'textes';
+    const im = vid ? (en.affiche ? `<img class="o-photo" alt="" src="${esc(en.affiche)}" draggable="false">` : `<video class="o-photo" muted playsinline preload="metadata" src="${esc(en.src)}#t=0.5"></video>`)
+      : ph ? media(ph, 'o-photo') : son || R.sorte === 'videos' ? DESSIN_O(i, son) : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : '';
+    const nom = e.qui.trim() || (R.sorte === 'images' && !ph ? e.texte.trim() : '');
+    return `<button type="button" class="tuile o-vt" data-p="${pos}" data-i="${i}" aria-label="${esc(nom || 'Vignette ' + (pos + 1))}"><span class="o-img">${im}</span>`
+      + (son && ph ? '<span class="o-hp" aria-hidden="true">🔊</span>' : vid ? '<span class="o-hp" aria-hidden="true">▶</span>' : '') + (nom ? `<span class="o-vnom">${esc(nom)}</span>` : '') + '</button>';
+  }
+  function hRepO(){   // V69 : « La réponse » : les numéros sur un pavé (comme le code de l'alarme), ou les vignettes à glisser
+    const R = X.ordre, Q = X.reponse; if(R.sorte === 'puzzle') return '';
+    const q = Q.question.trim() ? `<h3${zk('reponse.question')}>${esc(Q.question)}</h3>` : '';
+    if(Q.mode === 'numeros') return `<div class="card choix code o-code" tabindex="-1">${q}${hPave()}<p class="note o-etat" aria-live="polite"${zk('ordre.bien')}></p></div>`;
+    return `<div class="card choix o-vrep">${q}<div class="ordre-g o-vign o-v${R.sorte}${O.edition ? ' fixe' : ''}"${O.edition ? ' title="Dans l’atelier : le bon ordre. Le joueur reçoit les vignettes mélangées."' : ''}>${ordreVuR().map(vignette).join('')}</div>`
+      + `<div class="row"><button type="button" class="btn full verifier-o t-bloc"${zk('reponse.bouton')}>${esc(Q.bouton)}</button></div><p class="note o-etat" aria-live="polite"${zk('ordre.bien')}></p></div>`;
+  }
   function hOrdre(){
-    const R = X.ordre, pz = R.sorte === 'puzzle';
+    const R = X.ordre, pz = R.sorte === 'puzzle', rp = repO();   // V69 : avec « La réponse », les cases ne se rangent plus : la touche est dans la réponse
     // V62 : dans l'atelier aussi, ce qui est écrit sous le titre (sa mise en page se voit) ; « le bon ordre » se dit au survol
     return (R.titre.trim() ? `<h2${zk('ordre.titre')}>${esc(R.titre)}</h2>` : '') + (R.aide.trim() ? `<p class="note o-aide"${zk('ordre.aide')}>${esc(R.aide)}</p>` : '')
-      + `<div class="ordre-g o-${R.sorte}${O.edition ? ' fixe' : ''}"${pz ? ` style="--o-cols:${R.grille}"` : ''}${O.edition ? ' title="Dans l’atelier : le bon ordre. Le joueur reçoit les cases mélangées."' : ''}>${ordreVu().map(tuile).join('')}</div>`
-      + (pz ? '' : `<div class="row"><button type="button" class="btn verifier-o t-bloc"${zk('ordre.verifier')}>${esc(R.verifier)}</button></div><p class="note o-etat" aria-live="polite"${zk('ordre.bien')}></p>`);
+      + `<div class="ordre-g o-${R.sorte}${O.edition || rp ? ' fixe' : ''}${rp ? ' o-rep' + (R.numeros ? '' : ' o-sansnum') : ''}"${pz ? ` style="--o-cols:${R.grille}"` : ''}${O.edition ? ' title="Dans l’atelier : le bon ordre. Le joueur reçoit les cases mélangées."' : ''}>${ordreVu().map(tuile).join('')}</div>`
+      + (pz || rp ? '' : `<div class="row"><button type="button" class="btn verifier-o t-bloc"${zk('ordre.verifier')}>${esc(R.verifier)}</button></div><p class="note o-etat" aria-live="polite"${zk('ordre.bien')}></p>`);
   }
   const indicesL = () => X.indices.map((t, k) => [t, k]).filter(([t]) => t.trim());   // V62 : [l'indice, son rang dans l'atelier]
-  function majOrdre(){ const g = $r('.ordre-g'); if(g) g.innerHTML = ordreVu().map(tuile).join(''); const e = $r('.o-etat'); if(e) e.textContent = ''; }
-  const longCode = () => { const a = X.reponse.acceptes.map(norm).find(Boolean) || ''; return Math.max(1, Math.min(8, a.length || 4)); };
+  function majOrdre(){ const g = $r('.ordre-g:not(.o-vign)'); if(g) g.innerHTML = ordreVu().map(tuile).join(''); const v = $r('.o-vign'); if(v) v.innerHTML = ordreVuR().map(vignette).join('');   // V69 : les vignettes aussi
+    zones().forEach(z => z.querySelectorAll('.o-etat').forEach(e => { e.textContent = ''; })); }
+  const longCode = () => { if(X.modele === 'ordre') return nbO();   // V69 : une case par image
+    const a = X.reponse.acceptes.map(norm).find(Boolean) || ''; return Math.max(1, Math.min(8, a.length || 4)); };
   const hCases = () => Array.from({length: longCode()}, (v, k) => `<span class="${k === S.rep.length ? 'ici' : ''}">${esc(S.rep[k] || '')}</span>`).join('');
   const hPave = () => `<div class="code-cases" aria-live="polite">${hCases()}</div><div class="pave">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'vide'].map(k => k === 'vide' ? '<span></span>'
     : `<button type="button" class="p-touche" data-pk="${k}"${k === 'del' ? ' aria-label="Effacer"' : ''}>${k === 'del' ? '⌫' : k}</button>`).join('')}</div>`
@@ -1272,7 +1406,7 @@ function rendre(hote, data0, opts0){
   const VS = () => versions(X, 'son').map((o, i) => Object.assign({i}, o)).filter(o => sonDe(image(o.v.enreg)) || (o.v.texte.trim() && (peutParler || O.edition)));
   const VV = () => versions(X, 'video').map((o, i) => Object.assign({i}, o)).filter(o => image(o.v.video));
   const plein = b => b.id === 'photo' ? (O.edition && X.plus.photo.length ? true : VP().length > 0) : b.id === 'texte' ? VT().length > 0 : b.id === 'indices' ? X.indices.some(s => s.trim())
-    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : true;   // V67
+    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'reponse' && X.modele === 'ordre' ? X.ordre.sorte !== 'puzzle' : true;   // V67 ; V69 : un puzzle n'a pas de réponse
   const libSon = (L, o) => o.v.bouton + (L.length > 1 && L.every(z => z.v.bouton === o.v.bouton) ? ' ' + (o.i + 1) : '');   // V68 : plusieurs bandes sonores au même nom : numérotées
   const hVideo = (o, n) => { const v = image(o.v.video); if(!v) return '';
     return `<div class="bv" data-i="${o.i}">${v.type === 'video' && v.affiche ? `<img alt="" src="${esc(v.affiche)}" draggable="false">` : v.type === 'video' ? `<video muted playsinline preload="metadata" src="${esc(v.src)}#t=0.5"></video>` : `<img alt="" src="${esc(v.src)}" draggable="false">`}`
@@ -1310,8 +1444,8 @@ function rendre(hote, data0, opts0){
       cartes: () => hCartes(),   // V47
       ordre: () => hOrdre(),
       grille: () => hGrille(),   // V48
-      reponse: () => X.modele === 'cartes' ? `<div class="card choix"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="row cq">${hChoixCartes()}</div><div class="row"><button class="btn full designer t-bloc" type="button"${S.carte ? '' : ' disabled'}${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div></div>`
-        : X.modele === 'ordre' ? ''
+      reponse: () => X.modele === 'cartes' ? hRepC()
+        : X.modele === 'ordre' ? hRepO()   // V69
         : X.modele === 'simple' && X.reponse.clavier === 'chiffres' ? `<div class="card choix code" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3>${hPave()}</div>`
         : X.modele === 'simple' && X.reponse.clavier === 'lettres' ? hPendu()
         : X.modele === 'plan'
@@ -1322,7 +1456,7 @@ function rendre(hote, data0, opts0){
     const A = PARTS, qui = A && b.pour !== 'tous' && A.R[b.pour];
     if(qui && qui.length){ const noms = qui.map(i => txt(A.J[i].prenom)).join(' et '), tete = A.debut.has(id);
       if(A.moi && !qui.some(i => (+A.J[i].tel || 1) === A.moi)){   // sur un autre téléphone : on dit chez qui elle est
-        const cle = X.modele === 'ordre' ? 'ordre' : X.modele === 'grille' ? 'grille' : 'reponse';   // V47 : là où l'on gagne
+        const cle = X.modele === 'ordre' ? (repO() ? 'reponse' : 'ordre') : X.modele === 'grille' ? 'grille' : 'reponse';   // V47 : là où l'on gagne
         if(!tete && id !== cle) return `<section class="enq-b enq-ailleurs" data-b="${id}"></section>`;
         return `<section class="enq-b enq-ailleurs" data-b="${id}"><p class="ailleurs"${zk('autre')}><span aria-hidden="true">📱</span> ${esc(txt(A.mots.autre, PARAM0.autre))} <b>${esc(noms)}</b></p>`
           + (id === cle ? `<div class="row"><button class="btn ghost trouve t-bloc" type="button"${zk('suite')}>${esc(txt(A.mots.suite).trim() ? A.mots.suite : PARAM0.suite)}</button></div>` : '') + '</section>'; }
@@ -1547,7 +1681,7 @@ function rendre(hote, data0, opts0){
     if(!ailleurs && !O.edition && O.quandGagne) try{ O.quandGagne(titre, texte); }catch(e){}   // V51 : les autres téléphones de la partie le voient
     const suite = !!O.suite && !O.edition;
     bravo(hote, titre, texte, suite ? X.reponse.continuer : 'Rejouer', () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; S.nFaux = 0;
-      S.barrees.clear(); S.carte = null; S.ordre = null; S.osel = -1; S.lettres.clear(); S.nErr = 0; S.gp = null; S.gk = 0; S.gbloque = false; S.casses.clear(); S.gvus.clear(); remettre(); tout(); } }, X.messages.bon, O);
+      S.barrees.clear(); S.carte = null; S.choix = []; S.desig = []; S.justes = ''; S.ordre = null; S.ordreR = null; S.tourne.clear(); S.osel = -1; S.lettres.clear(); S.nErr = 0; S.gp = null; S.gk = 0; S.gbloque = false; S.casses.clear(); S.gvus.clear(); remettre(); tout(); } }, X.messages.bon, O);
   }
   function secouer(){ const M = X.messages.faux; if(M.son === 'petit') son('non'); if(M.vibrer) vib(200); const c = $r('.choix') || $r('.ordre-g') || $r('.g-plateau'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
   function rate(t, k){   // V42 : une mauvaise réponse : son message (ou, à tour de rôle, ses autres versions), son son, sa voix, sa vibration ; V62 : k, la clé de son écriture
@@ -1616,7 +1750,7 @@ function rendre(hote, data0, opts0){
     return document.scrollingElement || document.documentElement; }
   function finiPuzzle(){ const a = S.ordre; if(X.ordre.sorte === 'puzzle' && a.every((v, i) => v === i)){ S.fin = true; const g = $r('.ordre-g'); if(g) g.classList.add('fini'); setTimeout(() => gagne(X.reponse.gagneTitre, X.reponse.gagneTexte), 700); } }
   function rgSoulever(){
-    const r = rg, g = $r('.ordre-g'); if(!g){ rg = null; return; }
+    const r = rg, g = r.g0 && r.g0.isConnected ? r.g0 : $r('.ordre-g'); if(!g){ rg = null; return; }   // V69 : les cases ou les vignettes
     const T = [...g.querySelectorAll('.tuile[data-p]')].sort((a, b) => a.dataset.p - b.dataset.p);
     r.L = T.map(caseO); r.R = r.L.map(n => n.getBoundingClientRect()); r.g = g; r.n = r.L[r.de]; r.vers = r.de; if(!r.n){ rg = null; return; }
     r.col = r.R.every(q => Math.abs(q.left - r.R[0].left) < 2);   // une seule colonne (les témoignages) : chacune garde sa hauteur
@@ -1625,7 +1759,9 @@ function rendre(hote, data0, opts0){
     g.classList.add('range'); r.n.classList.add('tenue'); document.documentElement.classList.add('enq-agrippe'); vib(20);
     r.L.forEach(n => { n.style.transition = n === r.n || MOINS ? 'none' : 'transform .2s ease'; });
   }
-  const rgOrdre = r => { const a = r.L.map((n, k) => k).filter(k => k !== r.de); a.splice(r.vers, 0, r.de); return a; };
+  /* V69 (Luc, 09/12 : « Je ne peux pas déplacer la photo depuis l'emplacement 3 vers l'emplacement numéro 6 sans que ça déplace les photos 4 et 5. Alors que normalement, 3 et 6
+     devraient s'inverser. Le 6 devrait prendre la position de 3 ») : la case lâchée sur une autre l'échange avec elle ; les autres ne bougent pas (le puzzle, les photos, les témoignages, les vignettes) */
+  const rgOrdre = r => { const a = r.L.map((n, k) => k); a[r.de] = r.vers; a[r.vers] = r.de; return a; };
   function rgPlaces(r){   // le décalage de chacune, de sa place de départ à sa place dans l'ordre essayé
     const a = rgOrdre(r), D = [];
     if(r.col){ let y = r.R[0].top; a.forEach(o => { D[o] = [0, y - r.R[o].top]; y += r.R[o].height + r.ecart; }); }
@@ -1651,7 +1787,8 @@ function rendre(hote, data0, opts0){
     if(!r.tenu) return;
     S.rgFin = Date.now();
     const a = annule ? null : rgOrdre(r), D = a ? rgPlaces(r) : null;
-    const fin = () => { r.g.classList.remove('range'); if(a && a.some((o, k) => o !== k)){ const o0 = S.ordre.slice(); S.ordre = a.map(o => o0[o]); vib(15); } majOrdre(); if(a) finiPuzzle(); };
+    const ko = r.g.classList.contains('o-vign') ? 'ordreR' : 'ordre';   // V69 : les vignettes ont leur ordre à elles
+    const fin = () => { r.g.classList.remove('range'); if(a && a.some((o, k) => o !== k)){ const o0 = S[ko].slice(); S[ko] = a.map(o => o0[o]); vib(15); } majOrdre(); if(a && ko === 'ordre') finiPuzzle(); };
     if(MOINS){ fin(); return; }
     r.n.style.transition = 'transform .16s ease';
     r.n.style.transform = D && (D[r.de][0] || D[r.de][1]) ? `translate(${D[r.de][0]}px, ${D[r.de][1]}px)` : '';
@@ -1660,10 +1797,10 @@ function rendre(hote, data0, opts0){
   }
   geste('pointerdown', e => {   // V61 : tenir le ▶ d'une vidéo (au milieu de sa case) la soulève aussi ; le toucher sans le tenir la lance
     const vp = e.target.closest('.ordre-g .o-vplay'), t = e.target.closest('.ordre-g .tuile[data-p]') || (vp && vp.closest('.o-case') && vp.closest('.o-case').querySelector('.tuile[data-p]'));
-    if(!t || O.edition || S.fin || rg || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if(!t || t.closest('.o-rep') || O.edition || S.fin || rg || (e.pointerType === 'mouse' && e.button !== 0)) return;   // V69 : avec « La réponse », les cases ne se glissent pas
     const doigt = e.pointerType !== 'mouse';
     if(!doigt) e.preventDefault();   // à la souris : pas de texte sélectionné
-    rg = {de: +t.dataset.p, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, pid: e.pointerId, doigt, tenu: false};
+    rg = {g0: t.closest('.ordre-g'), de: +t.dataset.p, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, pid: e.pointerId, doigt, tenu: false};
     rg.t = setTimeout(() => { if(rg && !rg.tenu){ rgSoulever(); if(rg) rgBouger(rg.x, rg.y); } }, doigt ? 300 : 200);
     try{ (vp && e.target.closest('button') || t).setPointerCapture(e.pointerId); }catch(er){}   // le ▶ garde son toucher : touché sans être tenu, il lance la vidéo
   });
@@ -1732,9 +1869,9 @@ function rendre(hote, data0, opts0){
     if(c('.g-attendre')){ bougerG(-1); return true; }
     if(c('.g-repart')){ S.fin = false; S.gbloque = false; S.gp = X.grille.depart; S.gk = 0; S.casses.clear(); S.gvus.clear(); majGrille(); return true; }   // V52 : l'écran du meneur : tout recommencer
     if((b = c('.carte[data-c]'))){ const id = b.dataset.c, on = !S.barrees.has(id); if(on) S.barrees.add(id); else S.barrees.delete(id); vib(12);
-      b.classList.toggle('barree', on); b.setAttribute('aria-pressed', String(on)); const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); return true; }
-    if((b = c('.cq [data-cq]'))){ S.carte = b.dataset.cq; const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); const d = $r('.designer'); if(d) d.disabled = false; return true; }
-    if(c('.designer')){ if(!S.carte || S.fin) return true; if(S.carte === X.reponse.bonne) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); else rate(null); return true; }
+      b.classList.toggle('barree', on); b.setAttribute('aria-pressed', String(on)); series().forEach(z => zones().forEach(w => w.querySelectorAll(`.c-rep[data-s="${z.i}"] .cq`).forEach(q => { q.innerHTML = hChoixCartes(z); }))); return true; }   // V70 : chaque série
+    if((b = c('.cq [data-cq]'))){ const w = b.closest('[data-s]'), i = w ? +w.dataset.s : 0; if(S.fin) return true; S.choix[i] = b.dataset.cq; if(S.desig[i] && S.desig[i] !== S.choix[i]) S.desig[i] = null; majRepC(); return true; }   // V70 : la carte choisie de cette série
+    if((b = c('.designer'))){ const w = b.closest('[data-s]'); designer(w ? +w.dataset.s : 0); return true; }
     if((b = c('.bs-joue'))){ if(b.classList.contains('on')){ taire(); return true; }   // V67 : la bande sonore : l'enregistrement, sinon la voix lit son texte ; retouchée, elle s'arrête
       const L = VS(), o = L.find(z => z.i === +(b.dataset.i || 0)); if(!o) return true;   // V68 : laquelle
       zones().flatMap(z0 => [...z0.querySelectorAll(".bs-joue.on")]).forEach(z => { z.classList.remove('on'); z.setAttribute('aria-pressed', 'false'); const w = L.find(y => y.i === +(z.dataset.i || 0)); if(w) z.textContent = '🔊 ' + libSon(L, w); });
@@ -1745,12 +1882,21 @@ function rendre(hote, data0, opts0){
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
       if(ecouterEnreg(image(e.enreg), e.texte, e.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } return true; }
     if((b = c('.o-voir'))){ if(Date.now() - (S.rgFin || 0) < 500) return true; const e = X.ordre.liste[+b.dataset.voirO], v = e && image(e.enreg); if(v){ taire(); voirVideo(v, e.qui); } return true; }   // V61 : le témoignage filmé, en grand, avec le son
+    if((b = c('.o-vign .tuile[data-p]'))){ if(O.edition || Date.now() - (S.rgFin || 0) < 500) return true;   // V69 : une vignette touchée : on écoute le témoin, on regarde sa vidéo
+      const e = X.ordre.liste[+b.dataset.i], en = e && image(e.enreg); if(!e) return true;
+      if(X.ordre.sorte === 'videos' && en && en.type === 'video'){ taire(); voirVideo(en, e.qui); }
+      else if(X.ordre.sorte === 'textes'){ if(b.classList.contains('on')){ taire(); return true; } const fini = () => b.classList.remove('on'); if(ecouterEnreg(en, e.texte, e.voix || 'femme', fini)) b.classList.add('on'); }
+      if(!S.rgAstuce){ S.rgAstuce = true; toast(hote, 'Tiens-la appuyée, puis glisse-la à sa place'); }
+      return true; }
+    if((b = c('.ordre-g.o-rep .tuile[data-p]'))){ if(O.edition || !b.classList.contains('o-flip')) return true;   // V69 : la photo se retourne : son numéro
+      const i = +b.dataset.i, t = !S.tourne.has(i); if(t) S.tourne.add(i); else S.tourne.delete(i);
+      b.classList.toggle('tourne', t); b.setAttribute('aria-pressed', String(t)); b.setAttribute('aria-label', t ? 'Numéro ' + (X.ordre.liste[i] || {}).num : 'Retourner la photo'); vib(8); return true; }
     if((b = c('.tuile[data-p]'))){ if(O.edition || S.fin || Date.now() - (S.rgFin || 0) < 500) return true;   // V57 : on ne range plus en touchant deux cases, mais en glissant
       if(!S.rgAstuce){ S.rgAstuce = true; toast(hote, 'Tiens-la appuyée, puis glisse-la à sa place'); }
       return true; }
-    if(c('.verifier-o')){ if(S.fin) return true; const n = S.ordre.filter((v, i) => v === i).length, t = S.ordre.length;
-      if(n === t){ gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return true; }
-      const e = $r('.o-etat'); if(e) e.textContent = X.ordre.bien.replace('{n}', n).replace('{t}', t); rate(null); return true; }
+    if((b = c('.verifier-o'))){ if(S.fin) return true; const vg = !!b.closest('.o-vrep'), A = vg ? S.ordreR : S.ordre, n = A.filter((v, i) => v === i).length, t = A.length;   // V69 : les vignettes, ou les cases
+      if(n === t){ if(vg){ const g = $r('.o-vign'); if(g) g.classList.add('fini'); } gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return true; }
+      const e = $r(vg ? '.o-vrep .o-etat' : '.o-etat'); if(e) e.textContent = X.ordre.bien.replace('{n}', n).replace('{t}', t); rate(null); return true; }
     if((b = c('.pave [data-pk]'))){ chiffre(b.dataset.pk); return true; }
     if((b = c('.lettres [data-l]'))){ lettre(b.dataset.l); return true; }
     return false;
@@ -1765,12 +1911,12 @@ function rendre(hote, data0, opts0){
       if(D){ e.preventDefault(); const gr = X.grille, [r, c] = rcG(gr, S.gp), rr = r + D[0], cc = c + D[1]; if(rr >= 0 && rr < gr.rangs && cc >= 0 && cc < gr.cols) bougerG(rr*gr.cols + cc); return; }
       if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); bougerG(-1); return; } }
     const tu = e.target.closest('.ordre-g .tuile[data-p]');
-    if(tu && !O.edition && !S.fin && !e.ctrlKey && !e.metaKey && !e.altKey){   // V57 : au clavier, les flèches la déplacent d'une place
+    if(tu && !tu.closest('.o-rep') && !O.edition && !S.fin && !e.ctrlKey && !e.metaKey && !e.altKey){   // V57 ; V69 : les vignettes aussi : au clavier, les flèches la déplacent d'une place
       const L = [...tu.closest('.ordre-g').querySelectorAll('.tuile[data-p]')].sort((a, b) => a.dataset.p - b.dataset.p).map(n => caseO(n).getBoundingClientRect());
       const cols = Math.max(1, L.filter(q => Math.abs(q.top - L[0].top) < 2).length);   // une grille : ↑ ↓ changent de rangée
       const d = {ArrowUp: -cols, ArrowLeft: -1, ArrowDown: cols, ArrowRight: 1}[e.key];
-      if(d){ e.preventDefault(); const p = +tu.dataset.p, q = p + d; if(q < 0 || q >= S.ordre.length) return;
-        const a = S.ordre; [a[p], a[q]] = [a[q], a[p]]; vib(8); majOrdre(); const n = $r(`.ordre-g .tuile[data-p="${q}"]`); if(n) n.focus(); finiPuzzle(); return; }
+      if(d){ e.preventDefault(); const vg = !!tu.closest('.o-vign'), p = +tu.dataset.p, q = p + d, a = vg ? S.ordreR : S.ordre; if(q < 0 || q >= a.length) return;
+        [a[p], a[q]] = [a[q], a[p]]; vib(8); majOrdre(); const n = $r((vg ? '.o-vign' : '.ordre-g:not(.o-vign)') + ` .tuile[data-p="${q}"]`); if(n) n.focus(); finiPuzzle(); return; }
     }
     if(e.key !== 'Enter' && e.key !== ' ') return;
     const g = e.target.closest('.pion'), p = e.target.closest('.piece');
@@ -1778,7 +1924,14 @@ function rendre(hote, data0, opts0){
     else if(p && S.pion){ e.preventDefault(); poser(S.pion, p.dataset.r); }
     else if(e.target.closest('.bacpions') && S.pion){ e.preventDefault(); poser(S.pion, null); }
   });
+  function validerO(){   // V69 : les numéros des cases, dans l'ordre (comme le code de l'alarme)
+    if(S.fin || !S.rep) return; const c = codeO(), t = c.length, n = [...c].filter((ch, i) => S.rep[i] === ch).length;
+    if(S.rep === c){ gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return; }
+    const e = $r('.o-code .o-etat'); if(e) e.textContent = X.ordre.bien.replace('{n}', n).replace('{t}', t);
+    rate(null); S.rep = ''; setTimeout(() => { const z = $r('.o-code .code-cases'); if(z) z.innerHTML = hCases(); }, 500);
+  }
   function valider(){
+    if(X.modele === 'ordre'){ validerO(); return; }
     const v = norm(S.rep); if(!v || S.fin) return;
     const ok = X.reponse.acceptes.map(norm).filter(Boolean), code = X.reponse.clavier === 'chiffres';
     if(ok.some(a => v === a || (!code && v.includes(a)))) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte);
@@ -1794,6 +1947,7 @@ function rendre(hote, data0, opts0){
       if(!k || calme){ VO = null; hote.querySelectorAll('.enq-gagne').forEach(x => x.remove()); hote.querySelectorAll('.enq-toast').forEach(x => { clearTimeout(x._t); x.classList.remove('on'); }); if(!k) return; }   // calme : un seul message à la fois
       if(k === 'vote'){ VO = {calme: true, n: 0, votes: {}, tous: [], moi: 0}; fenetreVote(); return; }   // V65 : la demande d'un indice
       if(k === 'indice'){ montrerIndice(Math.max(0, Math.min(indicesL().length - 1, +i || 0)), !!calme); return; }   // V65 : la fenêtre de l'indice
+      if(k === 'attente'){ if(X.reponse && typeof X.reponse.attente === 'string') attendre(!!calme); return; }   // V70
       if(k === 'bon'){ bravo(hote, X.reponse.gagneTitre, X.reponse.gagneTexte, O.suite ? X.reponse.continuer : X.reponse.continuer, () => {}, X.messages.bon, O, calme); return; }
       const L = [{texte: X.reponse.faux, fond: '', zk: 'reponse.faux'}].concat(X.reponse.fauxAutres.map((v, j) => Object.assign({zk: 'reponse.fauxAutres.' + j + '.texte'}, v))),
         v = typeof i === 'string' ? {texte: X.reponse[i] || '', fond: '', zk: 'reponse.' + i} : L[Math.max(0, Math.min(L.length - 1, +i || 0))];   // V62 : i 'fauxHeure', 'fauxQui' (le plan)
@@ -2222,6 +2376,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {version: 68, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 70, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

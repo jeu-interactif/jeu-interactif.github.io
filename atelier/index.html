@@ -797,6 +797,8 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 #panneau .q-vars .q-var-plus{align-self:center;margin:0 0 3px 4px}
 #panneau .cph-ligne > .q-var-plus{align-self:flex-start;margin:2px 0 0 -6px}
 #panneau .lib > .q-var-plus{display:inline-block;margin-left:7px;vertical-align:1px}
+/* V69 : le numéro d'une case à ranger (celui que le joueur lit) */
+.q-case-num{margin-left:8px;padding:1px 7px;border:1px solid rgba(242,183,102,.5);border-radius:10px;color:#f2b766;font-size:12.5px;font-weight:600;vertical-align:1px}
 #panneau .cph-cote .lib-pas{font-size:12.5px}
 .cph-choix{margin-top:8px}
 .cph-redige{display:block;width:100%;margin:0 0 4px;padding:5px 0;border:0;background:none;color:var(--acc);font-size:13.5px;text-align:left}
@@ -954,7 +956,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V68</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V70</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -962,7 +964,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=68"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=70"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1174,13 +1176,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=68"></script>
-<script src="qr.js?v=68"></script>
+<script src="../decors/manoir.js?v=70"></script>
+<script src="qr.js?v=70"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=68"></script>
-<script src="../moteur/sons.js?v=68"></script>
-<script src="../moteur/projet.js?v=68"></script>
-<script src="stock.js?v=68"></script>
-<script src="atelier.js?v=68"></script>
+<script src="../moteur/enigmes.js?v=70"></script>
+<script src="../moteur/sons.js?v=70"></script>
+<script src="../moteur/projet.js?v=70"></script>
+<script src="stock.js?v=70"></script>
+<script src="atelier.js?v=70"></script>
 </body>
 </html>
