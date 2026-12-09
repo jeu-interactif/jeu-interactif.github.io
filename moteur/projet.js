@@ -34,6 +34,7 @@ function resoudre(P, j, enLigne, apercuSrc){
   // dans l'aperçu, les pages mises de côté sont là aussi (pour les modifier), mais le jeu ne passe pas par elles ; le jeu fini ne les a pas
   const pages = (enLigne ? clone(j.pages) : clone(j.pages).concat(clone(j.cote || []).map(p => Object.assign(p, {cote: true}))))
     .map(p => Object.assign(p, {elements: (p.elements || []).filter(e => !e.cote)}));   // les éléments mis de côté restent dans l'atelier seulement
+  pages.forEach(p => { p.repartRegles = j.repart || null; if(p.enigme) p.enigme.repartir = {ou: p.repart || {}, regles: j.repart || null}; });   // V79 : la répartition de la page, les règles du jeu
   pages.forEach(p => p.elements.forEach(e => {   // V25 : une image avec ses propres réglages (l'heure…), ou fixe : sa propre entrée pour le moteur
     const im = e.type === 'image' && imgs[e.image];
     if(im && im.type === 'video' && e.fixe){ const id = e.image + '~fixe'; imgs[id] = {type: 'photo', nom: im.nom, src: im.affiche}; e.image = id; return; }   // V30 : une vidéo « fixe » : son image d'attente

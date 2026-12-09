@@ -512,6 +512,34 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 /* V19 : « Essayer » : le jeu prend toute la place, comme pour un joueur ; « Modifier » (ou Échap) ramène l'atelier */
 .app.essai .cote,.app.essai .onglets,.app.essai .panneau,.app.essai #agrandir{display:none!important}
 #debut[hidden]{display:none}
+/* V79 (Luc, 09/12) : « Répartir entre les téléphones » : la touche en haut à droite de l'écran central (4 téléphones côte à côte) ; le jeu au complet au centre (son halo),
+   les téléphones 1 et 2 à gauche, 3 et 4 à droite ; un clic : ses téléphones ; un appui long : on le glisse sur un téléphone */
+.apercu{position:relative}
+.repart-btn{position:absolute;top:8px;right:10px;z-index:6;display:flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:rgba(8,16,15,.88);color:var(--soft);font:inherit;font-size:13px;cursor:pointer}
+.repart-btn:hover{color:var(--ink);border-color:#3a5048}
+.repart-btn[aria-pressed="true"]{color:var(--acc);border-color:rgba(124,196,176,.5);background:rgba(124,196,176,.1)}
+.svg-4t{width:40px;height:18px;flex:none}
+.app.galerie .repart-btn,.app.sans-jeu .repart-btn,.app.essai .repart-btn{display:none}
+.app.repartir .onglets,.app.repartir .panneau,.app.repartir #agrandir,.app.repartir #colonne{display:none!important}
+@media (min-width:900px){.app.repartir{grid-template-columns:180px minmax(0,1fr) 0}.app.repartir .apercu{border-right:0}}
+@media (max-width:899px){.app.repartir{grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"tete" "cote" "apercu"}.app.repartir .apercu{height:auto}}
+.boite.repartir{display:grid;grid-template-areas:"n1 n2 n0 n3 n4" "c1 c2 c0 c3 c4";grid-template-rows:auto auto;align-content:center;justify-content:center;column-gap:16px;row-gap:6px;padding-top:34px}
+.boite.repartir.pc{grid-template-areas:"n1 n0 n3" "c1 c0 c3" "n2 c0 n4" "c2 c0 c4";grid-template-rows:auto auto auto auto}
+.boite.repartir .cadre{justify-self:center;align-self:start}
+.boite.repartir #cadre{box-shadow:0 0 0 3px var(--acc),0 0 30px 8px rgba(124,196,176,.38),0 12px 32px rgba(0,0,0,.6)}
+.boite.repartir .tel-nom{font-size:13px}
+.boite.repartir .cadre.rep-vise{box-shadow:0 0 0 3px #f0c46a,0 0 26px 6px rgba(240,196,106,.45)}
+.rep-fantome{position:fixed;z-index:9000;transform:translate(-50%,-130%);pointer-events:none;padding:6px 12px;border-radius:14px;background:#f0c46a;color:#1b1406;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.rep-menu,.regles-r{position:fixed;z-index:9000;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:#101b19;border:1px solid var(--line);color:var(--ink);font-size:13px;max-width:330px}
+.rep-menu > b{font-size:13px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep-menu button,.regles-r .rep-p button{min-height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--soft);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.rep-menu button:hover,.regles-r .rep-p button:hover{color:var(--ink)}
+.rep-menu button[aria-pressed="true"],.regles-r .rep-p button[aria-pressed="true"]{background:var(--acc);color:#06110e;border-color:var(--acc);font-weight:600}
+.rep-menu-t{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.regles-r{right:16px;bottom:64px;max-width:380px}.regles-r[hidden]{display:none}
+.regles-r p{margin:0;color:var(--soft);font-size:12.5px}.regles-r h4{margin:6px 0 0;font-size:12.5px;color:var(--soft)}
+.regles-r .rep-l{display:flex;align-items:center;justify-content:space-between;gap:10px}.regles-r .rep-p{display:flex;gap:4px}
+#reglesBtn[hidden]{display:none}
 /* V75 : « Essayer » sur 2, 3 ou 4 téléphones, côte à côte : chacun son nom au-dessus */
 .tels{display:flex;align-items:center;gap:6px}.tels[hidden]{display:none}
 .tels-lib{font-size:13px;color:var(--soft)}
@@ -984,21 +1012,23 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V78</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V79</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
   </header>
 
   <section class="apercu" aria-label="Aperçu de la page">
+    <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" title="Répartir entre les téléphones : 4 téléphones côte à côte"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=78"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=79"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
       <div class="seg" id="mode" role="group" aria-label="Modifier ou essayer"></div>
       <div class="tels" id="tels" hidden><span class="tels-lib" id="ltels">Téléphones</span><div class="seg" id="nbTel" role="group" aria-labelledby="ltels"></div></div>
       <button class="petit" id="debut" hidden>⟲ Depuis le début</button>
+      <button class="petit" id="reglesBtn" hidden>📐 Les règles de répartition</button>
       <button class="petit" id="colonne" hidden>⇊ En une colonne</button>
       <button class="petit" id="agrandir" aria-pressed="false">Agrandir</button>
     </div>
@@ -1015,6 +1045,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </nav>
 
 
+  <div class="regles-r" id="reglesR" hidden></div>
   <main class="panneau" id="panneau">
     <div class="bandeau installer" id="installer" hidden>
       <span id="installerTxt">Installe l'atelier comme une application : sa fenêtre aura une barre noire, sans le bleu de Windows.</span>
@@ -1218,13 +1249,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=78"></script>
-<script src="qr.js?v=78"></script>
+<script src="../decors/manoir.js?v=79"></script>
+<script src="qr.js?v=79"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=78"></script>
-<script src="../moteur/sons.js?v=78"></script>
-<script src="../moteur/projet.js?v=78"></script>
-<script src="stock.js?v=78"></script>
-<script src="atelier.js?v=78"></script>
+<script src="../moteur/enigmes.js?v=79"></script>
+<script src="../moteur/sons.js?v=79"></script>
+<script src="../moteur/projet.js?v=79"></script>
+<script src="stock.js?v=79"></script>
+<script src="atelier.js?v=79"></script>
 </body>
 </html>

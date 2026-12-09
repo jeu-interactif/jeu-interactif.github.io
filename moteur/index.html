@@ -120,15 +120,16 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 .el.touche.ecrit .contenu{display:inline-block;min-width:1ch}
 .poignee{position:absolute;right:calc(-13px/var(--e));bottom:calc(-13px/var(--e));width:calc(26px/var(--e));height:calc(26px/var(--e));border-radius:50%;background:#fff;border:calc(4px/var(--e)) solid var(--acc);cursor:nwse-resize;touch-action:none;pointer-events:auto!important;z-index:2}
 body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/var(--e,1));width:1px;height:1px;visibility:hidden;pointer-events:none}   /* V62 : la place du rond blanc sous chaque élément : choisir un autre élément tout en bas ne fait plus remonter l'aperçu */
+.el.rep-non{display:none!important}   /* V79 : réparti sur un autre téléphone */
 </style>
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V78</p>
-<script src="/decors/manoir.js?v=78"></script>
-<script src="/atelier/qr.js?v=78"></script>
-<script src="/moteur/enigmes.js?v=78"></script>
-<script src="/moteur/sons.js?v=78"></script>
+<p class="ver" id="ver">V79</p>
+<script src="/decors/manoir.js?v=79"></script>
+<script src="/atelier/qr.js?v=79"></script>
+<script src="/moteur/enigmes.js?v=79"></script>
+<script src="/moteur/sons.js?v=79"></script>
 <script>
 (function(){
 'use strict';
@@ -372,7 +373,9 @@ function etendre(){
     const o = x.o, n = o.n; x.plus = 0;
     if(o.type !== 'bloc' || FIXES.has(o.bloc) || (geste && geste.id === x.id && geste.agrandir)) return;
     n.style.height = x.m.h + '%';
-    const c = n.querySelector('.enq-libre'); if(!c){ if(REPLIS.has(o.bloc) && !edition) x.plus = -(+x.m.h || 0); return; }   // V58 : ce qui est dessous remonte
+    if(n.classList.contains('rep-non')){ x.plus = -(+x.m.h || 0); return; }   // V79
+    const c = n.querySelector('.enq-libre'), vide = !!c && !edition && !c.children.length && !c.textContent.trim();   // V79 : un bloc vide sur ce téléphone (réparti ailleurs)
+    if(!c || vide){ if((vide || REPLIS.has(o.bloc)) && !edition) x.plus = -(+x.m.h || 0); if(vide) n.style.height = '0px'; return; }   // V58 : ce qui est dessous remonte
     if(roEtendre) [c, ...c.children].forEach(e => roEtendre.observe(e));   // la page qui s'affiche, une police qui arrive, une image : les tailles changent sans changer la page
     if(!c.offsetHeight) return;
     const k = n.clientHeight/c.offsetHeight, besoin = Math.ceil(c.scrollHeight*k);
@@ -426,6 +429,7 @@ function rendre(){
     if(plein){ s.left = s.top = '0'; s.width = s.height = '100%'; s.minHeight = ''; }
     else { s.left = m.x + '%'; s.top = m.y + '%'; s.width = m.l + '%'; if(el.type === 'texte'){ s.height = 'auto'; s.minHeight = m.h + '%'; } else { s.height = m.h + '%'; s.minHeight = ''; } }
     s.zIndex = String((plein ? 0 : 1000) + (+m.z || 0));
+    n.classList.toggle('rep-non', !repMien(p, el.id));   // V79 : réparti sur d'autres téléphones : pas sur celui-ci (ce qui est dessous remonte)
     if(el.type === 'image') contenuImage(o, el);
     else if(el.type === 'espace'){}   // V43 : seulement sa place (et ses pointillés dans l'atelier)
     else if(el.type === 'bloc'){   // V37 : sa taille (celle du texte : 16 = comme avant), sa police, sa couleur
@@ -569,6 +573,7 @@ function lienRejoindre(L, v){   // V58 : v : le téléphone des vidéos   // V46
   if(ATELIER) return JEU && JEU.id ? location.origin + '/jeux/#' + encodeURIComponent(JEU.id) + '&e=' + e + p : location.origin + '/jeux/';   // V58 : ce jeu, à la même étape que l'atelier
   return location.origin + location.pathname + '#e=' + e + p;
 }
+function repMien(p, id){ const R = p && p.repart, E = window.Enigmes; if(!R || !R[id] || !E || !E.repA) return true; return E.repA(R[id], E.telIci(lirePartie(), edition || !!MENEUR), p.repartRegles); }   // V79
 function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses blocs libres, c'est la page, qui défile si elle est plus haute que l'écran
   if(enq && (enq.id !== p.id || enq.type !== p.type || enq.libre !== libre)) sansEnigme();
   if(!enq){ const n = document.createElement('div'); n.className = 'enq-hote' + (libre ? ' libre' : ''); scene.appendChild(n); enq = {id: p.id, type: p.type, n, inst: null, libre};
@@ -1066,7 +1071,7 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 78, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 79, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,   // V73 : la page jouée, telle quelle (pour les essais)
@@ -1109,7 +1114,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=78';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=79';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

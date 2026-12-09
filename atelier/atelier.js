@@ -392,6 +392,12 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
     }
   }
   Projet.retoucher(o);   // V50 : dans le Jeu 2 de Luc, l'alarme au pavé de chiffres et « chacun sur son téléphone » (moteur/projet.js : la page « Les jeux » le fait aussi)
+  if(!o.graines.includes('g-v79-noir') && (o.jeux || []).some(j => (j.pages || []).some(p => p.id === 'pg-m-noir'))){ o.graines.push('g-v79-noir');   /* V79 (Luc, 09/12 : « un téléphone a le témoignage de la personne numéro 1, un autre […] numéro 2 […] et ça soit une autre
+     personne qui remplit les réponses ») : « Dans le noir » (Jeu 4) : « La réponse » (les vignettes) se montre ; réparti : la réponse sur le téléphone 1, les témoignages sur les 2, 3, 4 */
+    (o.jeux || []).forEach(j => (j.pages || []).forEach(p => { if(p.id !== 'pg-m-noir' || !p.enigme || p.enigme.modele !== 'ordre') return; const X = p.enigme, b = (X.blocs || []).find(z => z.id === 'reponse');
+      if(b && b.cache && b.neuf){ try{ montrerNeuf(p, 'reponse'); }catch(e){ b.cache = false; delete b.neuf; } }
+      if(X.ordre && /^Tiens un témoignage appuyé/.test(X.ordre.aide || '')) X.ordre.aide = 'Chacun ses témoignages (🎙 pour les entendre) : racontez-les à celui qui a « La réponse ». Lui les range dans l’ordre.';
+      const er = elBloc(p, 'reponse'); p.repart = Object.assign({'ordre.0': [2], 'ordre.1': [3], 'ordre.2': [4], 'ordre.3': [2], 'ordre.4': [3]}, er ? {[er.id]: [1]} : {}, p.repart || {}); })); }
   return o;
 }
 function normChapitres(o){   // un parent disparu (ou une boucle) : au premier niveau ; une image dans un chapitre disparu : « À classer »
@@ -480,6 +486,7 @@ function normPage(p){
   if(tr && typeof tr === 'object' && tr.son) q.transition = Object.assign(q.transition || {type: 'aucune'}, {son: String(tr.son)});   // V63 : le son du passage (même sans transition)
   if(Array.isArray(p.sons)){ const S = p.sons.filter(x => x && typeof x === 'object').map(normSon); if(S.length) q.sons = S; }   // V63 : ses fonds sonores
   if(p.fin && typeof p.fin === 'object' && +p.fin.a > 0) q.fin = Object.assign({a: Math.max(.5, Math.min(600, +p.fin.a))}, typeof p.fin.vers === 'string' && p.fin.vers ? {vers: p.fin.vers} : {});   // V74 : il se ferme tout seul (gardé au rechargement)
+  if(p.repart && typeof p.repart === 'object' && window.Enigmes && Enigmes.normRepart){ const r = Enigmes.normRepart(p.repart); if(Object.keys(r).length) q.repart = r; }   // V79 : ses éléments répartis entre les téléphones
   if(p.type === 'enigme'){ q.type = 'enigme'; q.enigme = window.Enigmes ? Enigmes.normaliser(p.enigme) : p.enigme; }   // V32 : une page énigme, ou de paramétrage
   else if(p.type === 'parametrage'){ q.type = 'parametrage'; q.parametrage = window.Enigmes ? Enigmes.normParam(p.parametrage) : p.parametrage; }
   else if(p.type === 'personnages'){ q.type = 'personnages'; q.personnages = window.Enigmes && Enigmes.normPersos ? Enigmes.normPersos(p.personnages) : p.personnages; }   // V41
@@ -742,7 +749,8 @@ function completer0(p){
     return {id: j.id, nom: j.nom || 'Jeu', personnages: Array.isArray(j.personnages) ? j.personnages.slice() : [], enigmes: Array.isArray(j.enigmes) ? j.enigmes.slice() : [], images: Array.isArray(j.images) ? [...new Set(j.images.filter(x => idsIm.has(x)))] : [],
             adresse: j.adresse || null, enLigne: j.enLigne || null, pages: pages.length ? pages : [pageVide('Accueil')],
             cote: (tableau(j.cote) || []).map(normPage),
-            concept: typeof j.concept === 'string' ? j.concept : '', chapitre: typeof j.chapitre === 'string' ? j.chapitre : '', joueurs: Math.max(1, Math.round(+j.joueurs || 1)), prix: j.prix === 'payant' ? 'payant' : 'gratuit'};
+            concept: typeof j.concept === 'string' ? j.concept : '', chapitre: typeof j.chapitre === 'string' ? j.chapitre : '', joueurs: Math.max(1, Math.round(+j.joueurs || 1)), prix: j.prix === 'payant' ? 'payant' : 'gratuit',
+            ...(j.repart ? {repart: normRegl(j.repart)} : {})};   // V79 : les règles de répartition entre les téléphones
   };
   o.jeux = (tableau(p.jeux) || []).map(normJeu);
   o.corbeille = (tableau(p.corbeille) || []).filter(x => x && x.jeu).map(x => ({quand: x.quand || null, jeu: normJeu(x.jeu)}));   // les jeux supprimés (V13)
@@ -867,6 +875,7 @@ function appliquer(){
   m.appliquer(j ? Object.assign(resoudre(j), {id: j.id}) : {pages: []});   // V58 : son id (le QR code mène à ce jeu)
   if(j && m.page() !== sel.page) m.montrer(sel.page);
   m.choisir(mode === 'modifier' ? sel.el : null);
+  if(mode === 'repartir'){ repAutres(); if(!$('reglesR').hidden) rendreReglesR(); }   // V79 : les téléphones suivent
 }
 function brancher(){
   const m = M();
@@ -911,8 +920,9 @@ function brancher(){
 jeu.addEventListener('load', brancher);
 function cadrer(){
   const [w, h] = FORMATS[format], b = $('boite').getBoundingClientRect(), n = telsVus();   // V75 : n téléphones côte à côte, leur nom au-dessus
-  const k = Math.max(.1, Math.min((b.width - 20 - (n - 1)*16)/n/w, (b.height - 20 - (n > 1 ? 26 : 0))/h, 1));
-  [[$('cadre'), jeu]].concat([...document.querySelectorAll('#boite .cadre.autre')].map(c => [c, c.querySelector('iframe')])).forEach(([c, f]) => {
+  const pcR = mode === 'repartir' && format === 'pc', k1 = pcR ? Math.max(.05, Math.min((b.width - 20 - 4*16)/4/w, (b.height - 20 - 2*26 - 8)/2/h, 1)) : 0;   // V79
+  const k0 = pcR ? Math.min(2*k1, (b.height - 46)/h) : Math.max(.1, Math.min((b.width - 20 - (n - 1)*16)/n/w, (b.height - 20 - (n > 1 ? 26 : 0))/h, 1));
+  [[$('cadre'), jeu]].concat([...document.querySelectorAll('#boite .cadre.autre')].map(c => [c, c.querySelector('iframe')])).forEach(([c, f]) => { const k = c.id === 'cadre' || !pcR ? k0 : k1;
     c.style.width = Math.floor(w*k) + 'px'; c.style.height = Math.floor(h*k) + 'px'; c.classList.toggle('pc', format === 'pc');
     f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = 'scale(' + k + ')';
     try{ const m = f.contentWindow && f.contentWindow.Jeu; if(m && m.echelle) m.echelle(k); }catch(e){}
@@ -2813,28 +2823,9 @@ function outilsQ(p, X){
       + `<p class="g-etat" id="gEtat" hidden></p>`
       + (pb.length ? `<div class="g-pb"><b>À revoir</b><ul>${pb.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="q-aide">Demande à ChatGPT de corriger (« Corrige : … »), puis colle sa nouvelle réponse ; ou corrige dans les blocs.</p></div>`
          : fait ? `<p class="g-ok">✓ L’énigme est remplie.${AF.length ? ' Ses photos à faire sont juste dessous.' : ''}</p>` : ''))
-    + ligne('tels', '📱', 'Répartir entre les téléphones', X.repartir && X.repartir.on ? 'Oui' : '', () => repartirQ(X))   // V78
     + (AF.length ? ligne('afaire', '📷', 'Les photos à faire', AF.length, () => `<p class="q-aide">Ce qui manque encore à cette énigme. « Copier la demande d’image » : colle-la dans ChatGPT (ou Google Flow), mets l’image dans la galerie, puis choisis-la dans son bloc.</p><div class="rangee"><button type="button" class="petit" data-a="afjeu">📋 Toutes celles du jeu, sur une page ›</button></div>`
       + AF.map((it, i) => `<div class="g-af"><b>${esc(it.quoi)}</b><span>${it.idee ? esc(it.idee) : 'Pas encore décrite.'}</span><div class="rangee">${it.idee ? `<button type="button" class="petit" data-a="gimg:${i}">Copier la demande d’image</button>` : ''}<button type="button" class="petit" data-a="gbloc:${it.bloc}">${it.idee ? 'Son bloc' : 'L’écrire dans son bloc'}</button></div></div>`).join('')) : '')
     + '</div>';
-}
-/* V78 (Luc, 09/12 : « Je ne vois pas le système pour créer sur 3 téléphones, et non sur 4 téléphones, la répartition des éléments ») : à plusieurs, chacun son téléphone,
-   chaque photo, texte, bande sonore, vidéo de l'énigme va sur le téléphone choisi, pour 2, 3 ou 4 téléphones (une répartition pour chacun) */
-let repN = 3;
-function repartirQ(X){
-  const E = QE(), r = X.repartir || {on: false, tels: {}}, N = repN, nom = {photo: 'Photo', texte: 'Texte', son: 'Son', video: 'Vidéo'};
-  const plein = (id, v) => id === 'photo' ? !!(v.photo || v.idee) : id === 'texte' ? !!String(v.texte || '').trim() : id === 'son' ? !!(String(v.texte || '').trim() || v.enreg) : !!(v.video || String(v.texte || '').trim());
-  let h = `<p class="q-aide">À plusieurs, chacun son téléphone : chaque photo, texte, bande sonore ou vidéo de l’énigme va sur le téléphone que tu choisis. Avec un seul téléphone, il a tout.</p>`
-    + `<div class="oui-non"><span>Répartir</span><div class="seg">${qPuce('repon:0', !r.on, 'Non')}${qPuce('repon:1', !!r.on, 'Oui')}</div></div>`;
-  if(!r.on) return h + `<p class="q-aide">Non : chaque téléphone voit toute l’énigme.</p>`;
-  h += `<div class="oui-non"><span>Quand ils jouent sur</span><div class="seg">${[2, 3, 4].map(n => qPuce('repn:' + n, n === N, n + ' téléphones')).join('')}</div></div>`;
-  let n0 = 0;
-  E.REP_B.forEach(id => { E.versions(X, id).forEach((o, k) => { if(!plein(id, o.v)) return; n0++;
-    const t = E.telRep(X, id, k, N), ex = id === 'texte' ? coupeQ(o.v.texte, 44) : id === 'son' ? coupeQ(o.v.texte || 'Un enregistrement', 44) : '';
-    h += `<div class="oui-non rep-l"><span>${nom[id]} ${k + 1}${ex ? ` <small>${esc(ex)}</small>` : ''}</span><div class="seg">${qPuce('rep:' + id + '.' + k + ':0', !t, 'Tous')}`
-      + Array.from({length: N}, (_, i) => qPuce('rep:' + id + '.' + k + ':' + (i + 1), t === i + 1, 'Tél. ' + (i + 1))).join('') + '</div></div>'; }); });
-  if(!n0) h += `<p class="q-aide">Rien à répartir pour l’instant : écris le texte, choisis les photos… (le ＋ à côté en ajoute d’autres : Photo 2, Texte 2…).</p>`;
-  return h + `<div class="rangee"><button type="button" class="petit" data-a="repessai:${N}">▶ L’essayer sur ${N} téléphones</button></div>`;
 }
 function brancherGPT(p){
   const g = GPT[p.id]; if(!g || !$('gTheme')) return;
@@ -3569,11 +3560,6 @@ function brancherQ(){
     const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
     const a = b.dataset.a, [act, x, y] = a.split(':'), bl = X.blocs.find(z => z.id === qOuvert), k = +x;
     if(act === 'qvar'){ qVar[x] = +y || 0; qPhoto = ''; rendreQ(p); return; }   // V68 : l'onglet d'une version
-    if(act === 'repon' || act === 'rep'){ X.repartir = X.repartir || {on: false, tels: {}};   // V78 : répartir entre les téléphones
-      if(act === 'repon') X.repartir.on = x === '1'; else { const T = X.repartir.tels[repN] = X.repartir.tels[repN] || {}; T[x] = +y || 0; }
-      qRefaire(p); return; }
-    if(act === 'repn'){ repN = +x || 3; rendreQ(p); return; }
-    if(act === 'repessai'){ choisirMode('essayer'); choisirNTel(+x || 3); return; }
     if(act === 'qvar+'){ const n = qVers(X, x).length; if(n >= E.MAXI_V || !X.plus[x]) return;   // V68 : une version de plus (vide), ouverte
       X.plus[x].push(x === 'photo' ? {photo: '', idee: ''} : x === 'texte' ? {texte: ''} : x === 'son' ? E.normBS({}) : x === 'cartes'
         ? E.nouvelleSerie(['objets', 'lieux', 'personnes'].find(so => !qVers(X, 'cartes').some(V => V.v.sorte === so)) || 'objets', () => nouvelId('c')) : E.normBV({}));   /* V70 : une série de plus */ qVar[x] = n; qPhoto = ''; changer(true); rendreQ(p);
@@ -5532,11 +5518,11 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
    chacun le téléphone d'un joueur (Luc, Emma, Tom, Léa) d'une même partie, « chacun son téléphone » : ils se suivent en direct par le serveur du jeu, comme de vrais
    téléphones (le 1er lance les vidéos ; les autres ont « rejoint » : ils passent la page des joueurs). Chacun se touche et se joue. « ⟲ Depuis le début » : une partie neuve. */
 const PRENOMS_ESSAI = ['Luc', 'Emma', 'Tom', 'Léa'];
-const telsVus = () => mode === 'essayer' ? nTel : 1;
+const telsVus = () => mode === 'essayer' ? nTel : mode === 'repartir' ? 5 : 1;   // V79 : « Répartir » : le jeu au complet et les téléphones 1 à 4
 let telsMulti = false;   // la partie à plusieurs est posée dans l'aperçu (sinon, un seul téléphone : rien à lui dire, la page ne se redessine pas)
 function codeEssai(){ const L = 'abcdefghjkmnpqrstuvwxyz23456789', a = new Uint8Array(10); crypto.getRandomValues(a); return [...a].map(v => L[v % L.length]).join(''); }
 function partieEssai(k){
-  const J = PRENOMS_ESSAI.slice(0, nTel).map((prenom, i) => ({prenom, age: '', tel: i + 1}));
+  const J = PRENOMS_ESSAI.slice(0, mode === 'repartir' ? 4 : nTel).map((prenom, i) => ({prenom, age: '', tel: i + 1}));
   return Object.assign({joueurs: J, ensemble: 'chacun', moi: k + 1, code: telsCode, videos: 1, essai: true, quand: Date.now()}, k ? {rejoint: true} : {});
 }
 function telsPoser(){   // les téléphones de l'essai : le 1er est l'aperçu (#jeu), les autres s'ajoutent à côté
@@ -5544,15 +5530,17 @@ function telsPoser(){   // les téléphones de l'essai : le 1er est l'aperçu (#
   const n = telsVus(), m = M(); $('boite').classList.toggle('plusieurs', n > 1);
   telsCode = n > 1 ? codeEssai() : '';
   if(n > 1){
-    const nom = k => { const s = document.createElement('span'); s.className = 'tel-nom'; s.innerHTML = 'Téléphone ' + (k + 1) + ' · <b>' + esc(PRENOMS_ESSAI[k]) + '</b>'; return s; };
-    $('cadre').before(nom(0));
-    for(let k = 1; k < n; k++){
-      const c = document.createElement('div'); c.className = 'cadre autre'; c.dataset.tel = k + 1;
-      const f = document.createElement('iframe'); f.title = 'Téléphone ' + (k + 1) + ' : ' + PRENOMS_ESSAI[k]; f.src = jeu.getAttribute('src'); c.appendChild(f);
+    const rp = mode === 'repartir', nom = (k, t) => { const s = document.createElement('span'); s.className = 'tel-nom'; s.textContent = t || 'Téléphone ' + (k + 1); if(rp) s.style.gridArea = 'n' + (t ? 0 : k + 1); return s; };   // V79 : sans prénom
+    $('cadre').before(nom(0, rp ? 'Jeu au complet' : '')); $('cadre').style.gridArea = rp ? 'c0' : ''; jeu.dataset.telR = '0';
+    for(let k = rp ? 0 : 1; k < (rp ? 4 : n); k++){
+      const c = document.createElement('div'); c.className = 'cadre autre'; c.dataset.tel = k + 1; if(rp) c.style.gridArea = 'c' + (k + 1);
+      const f = document.createElement('iframe'); f.title = 'Téléphone ' + (k + 1); f.src = jeu.getAttribute('src'); f.dataset.telR = k + 1; c.appendChild(f);
       $('boite').append(nom(k), c); telBrancher(f, k);
     }
   }
-  if(m && m.essaiPartie && (n > 1 || telsMulti)) m.essaiPartie(n > 1 ? partieEssai(0) : null);
+  $('boite').classList.toggle('repartir', mode === 'repartir'); $('boite').classList.toggle('pc', format === 'pc');
+  if(mode === 'repartir'){ repBrancher(jeu, 0); jeu.addEventListener('load', () => repBrancher(jeu, 0)); }
+  if(m && m.essaiPartie && (n > 1 || telsMulti)) m.essaiPartie(n > 1 && mode !== 'repartir' ? partieEssai(0) : null);
   telsMulti = n > 1;
   cadrer();
 }
@@ -5560,8 +5548,8 @@ function telBrancher(f, k){   // un téléphone de plus : le jeu, la page où l'
   const code = telsCode, go = () => { if(code !== telsCode || !f.isConnected) return;
     let w = null; try{ w = f.contentWindow && f.contentWindow.Jeu; }catch(e){}
     if(!w || !w.edition || !w.essaiPartie){ setTimeout(go, 80); return; }
-    const j = jeuCourant(); w.format('tel'); w.edition(false); w.appliquer(j ? Object.assign(resoudre(j), {id: j.id}) : {pages: []});
-    if(sel.page) w.montrer(sel.page); w.essaiPartie(partieEssai(k)); cadrer();
+    const j = jeuCourant(); w.format(mode === 'repartir' ? format : 'tel'); w.edition(false); w.appliquer(j ? Object.assign(resoudre(j), {id: j.id}) : {pages: []});
+    if(sel.page) w.montrer(sel.page); w.essaiPartie(partieEssai(k)); f.dataset.pret = '1'; repBrancher(f, k + 1); cadrer();
   };
   go();
 }
@@ -5573,11 +5561,14 @@ function choisirNTel(n){
 }
 function choisirMode(v){
   finSolution();
+  if(v === 'essayer' && mode === 'repartir'){ nTel = 4; seg($('nbTel'), [[1, '1'], [2, '2'], [3, '3'], [4, '4']], () => nTel, choisirNTel); }   // V79 (Luc : « la touche Essayer va nous mettre de nouveau les 4 téléphones côte à côte »)
   mode = v; if(v !== 'modifier') sel.el = null;
   seg($('mode'), [['modifier', '✥ Modifier'], ['essayer', '▶ Essayer']], () => mode, choisirMode);
   $('app').classList.toggle('essai', mode === 'essayer');   // V19 : le jeu en grand, comme un joueur (ni les pages, ni les réglages)
-  $('debut').hidden = mode !== 'essayer'; $('tels').hidden = mode !== 'essayer'; majColonne();
-  const m = M(); if(m && m.edition){ m.edition(mode === 'modifier'); appliquer(); }
+  $('debut').hidden = mode !== 'essayer'; $('tels').hidden = mode === 'modifier'; majColonne();
+  $('app').classList.toggle('repartir', mode === 'repartir'); $('repartBtn').setAttribute('aria-pressed', String(mode === 'repartir'));   // V79
+  $('tels').hidden = mode !== 'essayer'; $('reglesBtn').hidden = mode !== 'repartir'; $('reglesR').hidden = true; fermerMenuR();
+  const m = M(); if(m && m.edition){ m.edition(mode !== 'essayer'); if(m.choisir) m.choisir(null); appliquer(); }   // V79 : « Répartir » : le jeu au complet, tout se voit (rien ne bouge)
   if(mode === 'essayer' && nTel > 1 && format !== 'tel') choisirFormat('tel');
   telsPoser();   // V75 : les autres téléphones (en « Modifier » : plus qu'un)
   if(onglet === 'page'){ rendreCalques(); rendreFiche(); }
@@ -5589,11 +5580,11 @@ $('debut').onclick = () => {   // « ⟲ Depuis le début » : le jeu repart de 
   appliquer(); rendreCote();
   if(nTel > 1) telsPoser();   // V75 : tous les téléphones repartent, une partie neuve
 };
-document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && mode === 'essayer' && MC.hidden && $('menu').hidden) choisirMode('modifier'); });
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && (mode === 'essayer' || mode === 'repartir') && MC.hidden && $('menu').hidden && $('reglesR').hidden && !$('repMenu')) choisirMode('modifier'); });   // V79 : Échap ferme d'abord le menu, les règles
 function choisirFormat(v){
   if(v !== 'tel' && v !== 'pc') return;
-  if(v === 'pc' && nTel > 1){ nTel = 1; seg($('nbTel'), [[1, '1'], [2, '2'], [3, '3'], [4, '4']], () => nTel, choisirNTel); format = v; telsPoser(); }   // V75 : l'ordinateur : un seul écran
-  format = v; cadrer(); const m = M(); if(m && m.format) m.format(format); appliquer();
+  if(v === 'pc' && nTel > 1 && mode === 'essayer'){ nTel = 1; seg($('nbTel'), [[1, '1'], [2, '2'], [3, '3'], [4, '4']], () => nTel, choisirNTel); format = v; telsPoser(); }   // V75 : l'ordinateur : un seul écran
+  format = v; cadrer(); const m = M(); if(m && m.format) m.format(format); appliquer(); if(mode === 'repartir') telsPoser();   // V79 : les 4 téléphones aussi
   $('format').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(JSON.stringify(format) === b.dataset.v)));
   if(ONGLETS.includes(onglet)) rendrePanneau();
   majColonne();
@@ -5603,6 +5594,103 @@ confirmer($('colonne'), () => { const p = pageCourante(); if(!p || format !== 'p
   etat('Toute la page en une colonne ✓ (↶ pour revenir)', 'ok'); });
 seg($('format'), [['tel', 'Téléphone'], ['pc', 'Ordinateur']], () => format, choisirFormat);
 seg($('nbTel'), [[1, '1'], [2, '2'], [3, '3'], [4, '4']], () => nTel, choisirNTel);   // V75
+/* V79 (Luc, 09/12 : « une touche dans l'écran central […] en haut à droite […] répartir entre les téléphones […] une touche où il y a 4 téléphones côte à côte » ;
+   puis : « je vais avoir 5 téléphones à l'écran qui vont apparaître. Le téléphone principal qui sera central […] un halo périphérique […] 2 téléphones à gauche qui sera
+   téléphone 1, téléphone 2, et 2 téléphones à droite qui seront téléphone 3, téléphone 4 […] Sur le téléphone central, en haut, il sera marqué jeu au complet […]
+   quand je clique sur un élément, il est proposé sur tous les téléphones, ou […] téléphone 1, téléphone 2, téléphone 3, téléphone 4 […] je peux, si je veux, faire un
+   appui long […] et je peux le faire glisser sur le téléphone 1 […] je fais un appui long dessus sur le téléphone 4 et je le fais glisser sur le téléphone 3. Et là,
+   ça passera de 4 vers 3 »). Le mode « repartir » : le jeu au complet au centre (comme dans « Modifier », mais rien ne bouge), les téléphones 1 à 4 autour (ils jouent la
+   page, chacun ce qu'il a) ; un clic : ses téléphones ; un appui long : on le glisse. « 📐 Les règles de répartition » : avec 3 ou 2 téléphones (pour « Essayer »). */
+const REGLES_R0 = {3: [1, 2, 3, 1], 2: [1, 2, 1, 2]};
+function normRegl(v){ const x = v && typeof v === 'object' ? v : {}, o = {};
+  [3, 2].forEach(N => { const a = Array.isArray(x[N]) ? x[N] : REGLES_R0[N]; o[N] = [0, 1, 2, 3].map(k => { const n = Math.round(+a[k]); return n >= 1 && n <= N ? n : REGLES_R0[N][k]; }); });
+  return o; }
+const SVG_4T = '<svg class="svg-4t" viewBox="0 0 46 20" aria-hidden="true">' + [0, 1, 2, 3].map(k => `<rect x="${1 + k*11.5}" y="1" width="9" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M${4 + k*11.5} 16h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`).join('') + '</svg>';
+$('repartBtn').innerHTML = SVG_4T + '<span>Répartir entre les téléphones</span>';
+$('repartBtn').onclick = () => choisirMode(mode === 'repartir' ? 'modifier' : 'repartir');
+const listeR = (p, cle) => ((p && p.repart) || {})[cle] || [];   // [] : sur tous
+function poserR(p, cle, L){   // la nouvelle liste de téléphones de cet élément (les 4, ou aucun : sur tous)
+  L = [...new Set(L)].filter(n => n >= 1 && n <= 4).sort((a, b) => a - b);
+  p.repart = p.repart || {}; if(L.length && L.length < 4) p.repart[cle] = L; else delete p.repart[cle];
+  if(!Object.keys(p.repart).length) delete p.repart;
+  changer(true);
+}
+function nomR(p, cle){   // le nom de ce qu'on répartit
+  const E = QE(), X = p.enigme, m = /^(photo|texte|son|video|ordre)\.(\d+)$/.exec(cle);
+  if(m && X){ const k = +m[2];
+    if(m[1] === 'ordre'){ const e = X.ordre.liste[k]; return ({images: 'Image', textes: 'Témoignage', videos: 'Témoignage filmé'}[X.ordre.sorte] || 'Case') + ' ' + (k + 1) + (e && e.qui.trim() ? ' · ' + e.qui.trim() : ''); }
+    return {photo: 'Photo', texte: 'Texte', son: 'Bande sonore', video: 'Vidéo'}[m[1]] + ' ' + (k + 1); }
+  const e = (p.elements || []).find(z => z.id === cle); if(!e) return 'Cet élément';
+  if(e.type === 'bloc') return (E && E.NOMS && E.NOMS[e.bloc]) || 'Ce bloc';
+  if(e.type === 'texte' || e.type === 'touche') return coupeQ(e.texte || (e.type === 'touche' ? 'Une touche' : 'Un texte'), 40);
+  if(e.type === 'image') return qNomImage(e.image) || 'Une image';
+  return 'Cet élément';
+}
+function cleR(t, x, y){   // ce qu'on a touché : une partie d'un bloc (une photo, un texte, un témoignage…), sinon l'élément de la page
+  const r = t && t.closest && t.closest('[data-rep]'); if(r) return r.dataset.rep;
+  const e = t && t.closest && t.closest('.el[data-id]'); if(!e) return '';
+  const d = [...e.querySelectorAll('[data-rep]')].find(z => { const b = z.getBoundingClientRect(); return b.width && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });   // dans le jeu au complet, le bloc est par-dessus : la partie sous le doigt
+  return d ? d.dataset.rep : e.dataset.id;
+}
+function cadresR(){ return [[$('cadre'), 0]].concat([...document.querySelectorAll('#boite .cadre.autre')].map(c => [c, +c.dataset.tel || 0])); }
+function telSous(x, y){ const c = cadresR().find(([c]) => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }); return c ? c[1] : -1; }
+let repG = null;   // l'appui en cours : {f, tel, cle, x0, y0, t, long}
+function repBrancher(f, tel){   // dans ce téléphone, en mode « repartir » : toucher (ses téléphones) ou glisser (vers un autre téléphone)
+  let w = null; try{ w = f.contentWindow; }catch(e){} if(!w || !w.document || w.__rep) return; w.__rep = true;
+  const versAtelier = ev => { const r = f.getBoundingClientRect(), k = r.width/(f.offsetWidth || 1); return [r.left + ev.clientX*k, r.top + ev.clientY*k]; };
+  const bloquer = ev => { if(mode !== 'repartir') return false; ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); return true; };
+  w.addEventListener('pointerdown', ev => { if(!bloquer(ev) || ev.button > 0) return; fermerMenuR();
+    const cle = cleR(ev.target, ev.clientX, ev.clientY); if(!cle) return; const [x, y] = versAtelier(ev);
+    repG = {f, tel: +f.dataset.telR || 0, cle, x0: x, y0: y, long: false, t: setTimeout(() => { if(!repG) return; repG.long = true; fantomeR(repG, x, y); }, 380)}; }, true);
+  w.addEventListener('pointermove', ev => { if(mode !== 'repartir' || !repG || repG.f !== f) return; ev.preventDefault(); const [x, y] = versAtelier(ev);
+    if(!repG.long){ if(Math.hypot(x - repG.x0, y - repG.y0) > 8){ clearTimeout(repG.t); repG.long = true; fantomeR(repG, x, y); } return; }   // on glisse tout de suite : c'est aussi un glisser
+    fantomeR(repG, x, y); }, true);
+  w.addEventListener('pointerup', ev => { if(!bloquer(ev) || !repG || repG.f !== f) return; const g = repG, [x, y] = versAtelier(ev); repG = null; clearTimeout(g.t); finFantomeR();
+    if(g.long) deposerR(g, telSous(x, y)); else menuR(g.cle, g.tel, x, y); }, true);
+  ['click', 'dblclick', 'contextmenu', 'mousedown', 'mouseup', 'touchstart', 'dragstart', 'keydown'].forEach(t => w.addEventListener(t, bloquer, true));
+}
+function fantomeR(g, x, y){
+  let z = $('repFantome'); if(!z){ z = document.createElement('div'); z.id = 'repFantome'; z.className = 'rep-fantome'; document.body.appendChild(z); }
+  z.textContent = '✋ ' + nomR(pageCourante(), g.cle); z.style.left = x + 'px'; z.style.top = y + 'px';
+  const t = telSous(x, y); cadresR().forEach(([c, n]) => c.classList.toggle('rep-vise', n === t && n !== g.tel));
+}
+function finFantomeR(){ const z = $('repFantome'); if(z) z.remove(); cadresR().forEach(([c]) => c.classList.remove('rep-vise')); }
+function deposerR(g, t){   // lâché sur le téléphone t : du jeu au complet, il s'ajoute à ce téléphone ; d'un téléphone, il passe de l'un à l'autre ; sur le jeu au complet : sur tous
+  const p = pageCourante(); if(!p || t < 0 || t === g.tel) return;
+  const L = listeR(p, g.cle), tous = !L.length;
+  if(t === 0){ poserR(p, g.cle, []); etat('« ' + nomR(p, g.cle) + ' » : sur tous les téléphones ✓', 'ok'); return; }
+  const N = g.tel === 0 ? (tous ? [t] : L.concat(t)) : (tous ? [1, 2, 3, 4] : L).filter(n => n !== g.tel).concat(t);
+  poserR(p, g.cle, N); etat('« ' + nomR(p, g.cle) + ' » : ' + (g.tel ? 'du téléphone ' + g.tel + ' vers le ' + t : 'aussi sur le téléphone ' + t) + ' ✓', 'ok');
+}
+function menuR(cle, tel, x, y){   // un clic : sur tous, ou sur les téléphones choisis (plusieurs à la fois)
+  fermerMenuR(); const p = pageCourante(); if(!p) return;
+  const L = listeR(p, cle), z = document.createElement('div'); z.id = 'repMenu'; z.className = 'rep-menu'; z.dataset.cle = cle;
+  z.innerHTML = `<b>${esc(nomR(p, cle))}</b><button type="button" data-t="0" aria-pressed="${!L.length}">Sur tous les téléphones</button><div class="rep-menu-t">`
+    + [1, 2, 3, 4].map(n => `<button type="button" data-t="${n}" aria-pressed="${L.includes(n)}">Téléphone ${n}</button>`).join('') + '</div>';
+  document.body.appendChild(z);
+  const W = z.offsetWidth, H = z.offsetHeight; z.style.left = Math.max(6, Math.min(innerWidth - W - 6, x - W/2)) + 'px'; z.style.top = Math.max(6, Math.min(innerHeight - H - 6, y + 10)) + 'px';
+  z.addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if(!b) return; const n = +b.dataset.t, q = pageCourante(); if(!q) return;
+    let M = listeR(q, cle); M = n === 0 ? [] : M.includes(n) ? M.filter(k => k !== n) : M.concat(n);
+    poserR(q, cle, M); const L2 = listeR(q, cle); z.querySelectorAll('[data-t]').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.t ? L2.includes(+c.dataset.t) : !L2.length))); });
+}
+function fermerMenuR(){ const z = $('repMenu'); if(z) z.remove(); }
+document.addEventListener('pointerdown', ev => { const z = $('repMenu'); if(z && !z.contains(ev.target)) fermerMenuR(); const r = $('reglesR'); if(r && !r.hidden && !r.contains(ev.target) && ev.target !== $('reglesBtn')) r.hidden = true; }, true);
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ fermerMenuR(); $('reglesR').hidden = true; } });
+function repAutres(){   // les téléphones 1 à 4 : le jeu tel qu'il est maintenant, sur la même page
+  const j = jeuCourant();
+  document.querySelectorAll('#boite .cadre.autre iframe').forEach(f => { let w = null; try{ w = f.contentWindow && f.contentWindow.Jeu; }catch(e){}
+    if(!w || !w.appliquer || !w.essaiPartie || !f.dataset.pret) return;
+    w.appliquer(j ? Object.assign(resoudre(j), {id: j.id}) : {pages: []}); if(sel.page && w.page() !== sel.page) w.montrer(sel.page); });
+}
+function rendreReglesR(){   // « 📐 Les règles de répartition » : pour tout le jeu
+  const z = $('reglesR'), j = jeuCourant(), G = normRegl(j && j.repart);
+  const l = (N, t) => `<div class="rep-l"><span>Ce qui est sur le téléphone ${t} va sur</span><div class="rep-p">${Array.from({length: N}, (_, i) => `<button type="button" data-rg="${N}:${t}:${i + 1}" aria-pressed="${G[N][t - 1] === i + 1}">Tél. ${i + 1}</button>`).join('')}</div></div>`;
+  z.innerHTML = '<b>📐 Les règles de répartition</b><p>Pour tout le jeu. Sur 4 téléphones, chacun a ce que tu lui donnes. Avec moins de téléphones, ce qui était sur un téléphone de trop va sur un autre. Un seul téléphone a tout.</p>'
+    + '<h4>Avec 3 téléphones</h4>' + l(3, 4) + '<h4>Avec 2 téléphones</h4>' + l(2, 3) + l(2, 4) + '<p>Pour le voir : ▶ Essayer, puis 3 ou 2 téléphones.</p>';
+}
+$('reglesBtn').onclick = () => { const z = $('reglesR'); z.hidden = !z.hidden; if(!z.hidden) rendreReglesR(); };
+$('reglesR').addEventListener('click', ev => { const b = ev.target.closest('[data-rg]'); if(!b) return; const [N, t, n] = b.dataset.rg.split(':').map(Number), j = jeuCourant(); if(!j) return;
+  j.repart = normRegl(j.repart); j.repart[N][t - 1] = n; changer(true); rendreReglesR(); });
 choisirMode('modifier');
 
 /* ---------- au démarrage ---------- */

@@ -234,5 +234,5 @@ function essai(src, fin){   // l'atelier : écouter un son de la liste (une ambi
 }
 function niveau(){ if(!ana) return 0; const d = new Float32Array(ana.fftSize); ana.getFloatTimeDomainData(d); let x = 0; for(const v of d) x += v*v; return Math.sqrt(x/d.length); }   // l'essai : on entend quelque chose ?
 const etat = () => ctx ? ctx.state : 'aucun';
-window.Sons = {version: 78, AMB, EFFETS, VOLUMES, nom, jouer, essai, taireEssai, reveiller, niveau, etat};
+window.Sons = {version: 79, AMB, EFFETS, VOLUMES, nom, jouer, essai, taireEssai, reveiller, niveau, etat};
 })();
