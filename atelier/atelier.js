@@ -607,6 +607,23 @@ function montrerNeuf(p, id){
   });
   return true;
 }
+/* V77 (Luc, 09/12 : « Quand je touche et que je réenlève tout, ça ne redevient pas en barré ce chapitre ») : la bande sonore, la vidéo, les pièges
+   redevenus vides se cachent de nouveau (l'œil barré), et ce qui était descendu pour eux remonte d'autant : comme au départ. */
+function videNeuf(X, id){
+  const L = k => [X[k]].concat(((X.plus || {})[k]) || []).filter(Boolean);
+  if(id === 'son') return L('son').every(v => !String(v.texte || '').trim() && !v.enreg);
+  if(id === 'video') return L('video').every(v => !String(v.texte || '').trim() && !v.video);
+  if(id === 'pieges') return !Object.values(X.pieges || {}).some(z => z && typeof z === 'object' && z.on);
+  return false;
+}
+function cacherNeuf(p, id){
+  const X = p && p.enigme, b = X && X.blocs.find(z => z.id === id); if(!b || b.neuf || !videNeuf(X, id)) return false;
+  const e = elBloc(p, id);
+  if(e && !b.cache) ['tel', 'pc'].forEach(f => { const m = (p.mises[f] || {})[e.id]; if(!m || m.cache) return;
+    const g = (f === 'pc' ? 16 : 12)/FORMATS[f][1]*100; pousser(p, f, +m.y + +m.h, -(+m.h + g), e.id); });
+  b.cache = true; b.neuf = true;
+  return true;
+}
 function remonterPhoto(p, X, f){   // V39, une fois (page d'avant) : une photo rangée tout en bas revient sous le titre ; ce qui est dessous descend d'autant
   const M = p.mises[f] || {}, eb = b => p.elements.find(e => e.type === 'bloc' && e.bloc === b), eP = eb('photo'), eT = eb('titre');
   const mP = eP && M[eP.id], mT = eT && M[eT.id], bP = X.blocs.find(b => b.id === 'photo'), bT = X.blocs.find(b => b.id === 'titre');
@@ -2394,8 +2411,11 @@ function rendreFiche(){
           tailleId: 'fTaille', surl: e.surligne || '', encre: e.couleur || ENCRES[0][0], encres: ENCRES, sansOrigineEncre: true, align: m.align || 'left'}))   // V38 (Luc : « coller le texte sur le côté gauche ou le mettre centré »)
       + ddVoix('el:' + e.id, {t: e.voix || '', s: e.enreg || '', aucune: true, texte: () => e.texte || '', sauf: e,   // V63 : une seule liste (la voix de l'appareil ou une voix enregistrée)
           ecrire: (t, sn) => { if(t) e.voix = t; else delete e.voix; if(sn) e.enreg = sn; else delete e.enreg; }})
+      + qTitre('Le bloc') + `<div class="ligne-pas">${LH}</div>`   // V77 (Luc : « là où il n'y a pas le bloc, mettre le bloc ») : comme le texte d'une énigme
       + htmlEffet(e, e.id);   // V66 : son effet visuel
     f.onclick = clic;
+    pas($('fL'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 3, maxi: 100, saut: 2, unite: ' %'});
+    pas($('fH'), () => +m.h, v => { m.h = v; changer(true); }, {mini: 2, maxi: 100, saut: 1, unite: ' %'});
     const fe = $('fEcrit'); fe.value = e.texte || '';   // V25 (Luc : « je veux pouvoir entrer aussi le texte dans le titre ») : le texte s'écrit aussi ici
     const grandir = () => { fe.style.height = 'auto'; fe.style.height = Math.min(240, fe.scrollHeight + 2) + 'px'; }; requestAnimationFrame(grandir);
     fe.onfocus = () => { const m2 = M(); if(m2 && m2.ecrit && m2.ecrit()) m2.finirEcrire(); };   // on n'écrit pas à deux endroits à la fois
@@ -3047,7 +3067,10 @@ function dossierQ(p, X, b){
     h += qOnglets(X, 'photo') + casePh({act: 'photo', im: V.v.photo, sorte: 'photo', ouvert: qPhoto === 'photo', idee: {attr: `data-k="${V.ki}"`, v: V.v.idee}, sans: 'sansphoto', galerie: qGalerie('photo', V.v.photo), plus: qPlusB(X, 'photo')}); }
   else if(b.id === 'texte'){ const L = qVers(X, 'texte'), V = L[qVi(X, 'texte')];   // V68 : une seule : « Le texte ＋ » ; plusieurs : les onglets, puis la case du texte ouvert
     if(L.length < 2) h += qChampV('Le texte', 'texte', X.texte, qPlusB(X, 'texte'));
-    else { const z = ztCase(V.kt, `<textarea data-k="${V.kt}" aria-label="Texte ${qVi(X, 'texte') + 1}">${esc(V.v.texte)}</textarea>`, 'Texte ' + (qVi(X, 'texte') + 1)); h += qOnglets(X, 'texte') + `<div class="champ">${z.l}</div>` + z.o; } }
+    else { const z = ztCase(V.kt, `<textarea data-k="${V.kt}" aria-label="Texte ${qVi(X, 'texte') + 1}">${esc(V.v.texte)}</textarea>`, 'Texte ' + (qVi(X, 'texte') + 1)); h += qOnglets(X, 'texte') + `<div class="champ">${z.l}</div>` + z.o; }
+    const kt = qVi(X, 'texte'), T = kt ? X.plus.texte[kt - 1] : null;   // V77 (Luc : « dans celui où il n'y a pas la voix, mettre la voix ») : comme un texte de la page
+    h += ddVoix('qt:' + p.id + (kt ? ':' + kt : ''), {t: (T ? T.voix : X.texteVoix) || '', s: (T ? T.enreg : X.texteEnreg) || '', aucune: true, texte: () => (T ? T.texte : X.texte) || '',
+      ecrire: (t, sn) => { if(T){ T.voix = t || ''; T.enreg = sn || ''; } else { X.texteVoix = t || ''; X.texteEnreg = sn || ''; } }}); }
   else if(b.id === 'son'){   // V67 (Luc : « le texte de la bande sonore qu'on écrit, Et il y aura la voix et il y aura aussi le carré enregistrement avec le haut-parleur ») : puis sa touche
     const k = qVi(X, 'son'), V = qVers(X, 'son')[k], S = V.v, P = V.k;   // V68 : la bande sonore ouverte
     if(ZC && k) ZC.seul[P + 'bouton'] = 'touche';
@@ -3494,6 +3517,8 @@ function brancherQ(){
     qPoser(p.enigme, k, e.target.value); changer();
     if(/^(son|plus\.son\.\d+)\.texte$/.test(k) && e.target.value.trim() && montrerNeuf(p, 'son')){ const c0 = e.target.selectionStart; changer(true); rendreQ(p);   // V67 : la bande sonore écrite : elle se montre (V68 : chacune)
       const z = box.querySelector('[data-k="' + k + '"]'); if(z){ z.focus(); try{ z.setSelectionRange(c0, c0); }catch(_){} } }
+    const kn = /^(?:plus\.)?(son|video)(?:\.\d+)?\.texte$/.exec(k);   // V77 : tout effacé : le chapitre se cache de nouveau (barré)
+    if(kn && !e.target.value.trim() && cacherNeuf(p, kn[1])){ changer(true); rendreQ(p); const z = box.querySelector('[data-k="' + k + '"]'); if(z) z.focus(); }
     if(k.startsWith('grille.signes.')){ const n = box.querySelector('.q-gr [data-a="gcase:' + k.split('.')[2] + '"]'); if(n) n.textContent = e.target.value; }   // V48
     const sr = $('qSansRep'); if(sr && k.startsWith('reponse.acceptes')) sr.hidden = p.enigme.reponse.acceptes.some(s => s.trim());
   });
@@ -3660,11 +3685,11 @@ function brancherQ(){
     else if(act === 'gvrai'){ copier(planGrille(X), 'Le plan est copié : colle-le où tu veux, puis dessine-le par terre'); return; }
     else if(act === 'gmen'){ const l = lienMeneur(p); if(x === 'ouvrir') window.open(l, '_blank', 'noopener'); else copier(l, 'Le lien de l’écran du meneur est copié'); return; }   // V52
     else if(act === 'essais') X.reponse.essais = k;
-    else if(act === 'pg'){ const z = X.pieges[x]; if(!z) return; z.on = !z.on; if(z.on) montrerNeuf(p, 'pieges'); }   // V73 : un piège allumé (le 1er : la case se montre, avec son annonce)
+    else if(act === 'pg'){ const z = X.pieges[x]; if(!z) return; z.on = !z.on; if(z.on) montrerNeuf(p, 'pieges'); else cacherNeuf(p, 'pieges'); }   // V73 : un piège allumé (le 1er : la case se montre, avec son annonce)
     else if(act === 'pgp'){ const [pk, q] = x.split('.'), z = X.pieges[pk]; if(z && q in z) z[q] = +y; }   // V73 : ses réglages
     else if(act === 'senreg' || act === 'qvideo'){ qPhoto = qPhoto === act ? '' : act; rendreQ(p); return; }   // V67
-    else if(act === 'sensans'){ Enigmes.taire(); qSetV(X, 'son', 'enreg', ''); }   // V68 : la bande sonore, la vidéo ouvertes
-    else if(act === 'vsans') qSetV(X, 'video', 'video', '');
+    else if(act === 'sensans'){ Enigmes.taire(); qSetV(X, 'son', 'enreg', ''); cacherNeuf(p, 'son'); }   // V68 : la bande sonore, la vidéo ouvertes
+    else if(act === 'vsans'){ qSetV(X, 'video', 'video', ''); cacherNeuf(p, 'video'); }
     else if(act === 'indice+') X.indices.push('');
     else if(act === 'indice-') X.indices.splice(k, 1);
     else return;

@@ -293,12 +293,12 @@ const normBV = v => { const x = v && typeof v === 'object' ? v : {}; return {tex
    jusqu'à 4 photos, 4 textes, 4 bandes sonores, 4 vidéos ; la 1re reste X.photo / X.texte / X.son / X.video, les autres sont dans X.plus (3 au plus chacune) ; un seul téléphone : tout se voit */
 const MAXI_V = 4, VARS = ['photo', 'texte', 'son', 'video'];
 const normPlus = v => { const x = v && typeof v === 'object' ? v : {}, L = (a, f) => (Array.isArray(a) ? a : []).filter(z => z && typeof z === 'object').slice(0, MAXI_V - 1).map(f);
-  return {photo: L(x.photo, z => ({photo: txt(z.photo), idee: txt(z.idee)})), texte: L(x.texte, z => ({texte: txt(z.texte)})), son: L(x.son, normBS), video: L(x.video, normBV)}; };
+  return {photo: L(x.photo, z => ({photo: txt(z.photo), idee: txt(z.idee)})), texte: L(x.texte, z => ({texte: txt(z.texte), voix: VOIX_ID.has(z.voix) ? z.voix : '', enreg: txt(z.enreg)})), son: L(x.son, normBS), video: L(x.video, normBV)}; };
 // les versions d'un bloc, la 1re comprise : {v : ses données, k : le début de leur chemin dans l'énigme (pour l'atelier et la mise en page des écritures)}
 function versions(X, id){ const P = X.plus || {photo: [], texte: [], son: [], video: []};
   if(id === 'cartes') return X.cartes ? [{v: X.cartes, k: 'cartes.', kr: 'reponse.'}].concat((P.cartes || []).map((z, i) => ({v: z, k: 'plus.cartes.' + i + '.', kr: 'plus.cartes.' + i + '.'}))) : [];   // V70 : les séries de cartes
   if(id === 'photo') return [{v: {photo: X.photo, idee: X.photoIdee}, k: '', kp: 'photo', ki: 'photoIdee'}].concat(P.photo.map((z, i) => ({v: z, k: 'plus.photo.' + i + '.', kp: 'plus.photo.' + i + '.photo', ki: 'plus.photo.' + i + '.idee'})));
-  if(id === 'texte') return [{v: {texte: X.texte}, k: '', kt: 'texte'}].concat(P.texte.map((z, i) => ({v: z, k: 'plus.texte.' + i + '.', kt: 'plus.texte.' + i + '.texte'})));
+  if(id === 'texte') return [{v: {texte: X.texte, voix: X.texteVoix || '', enreg: X.texteEnreg || ''}, k: '', kt: 'texte'}].concat(P.texte.map((z, i) => ({v: z, k: 'plus.texte.' + i + '.', kt: 'plus.texte.' + i + '.texte'})));
   if(id === 'son') return [{v: X.son, k: 'son.'}].concat(P.son.map((z, i) => ({v: z, k: 'plus.son.' + i + '.'})));
   if(id === 'video') return [{v: X.video, k: 'video.'}].concat(P.video.map((z, i) => ({v: z, k: 'plus.video.' + i + '.'})));
   return []; }
@@ -306,6 +306,7 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   const x = x0 && typeof x0 === 'object' ? x0 : {}, t = MODELES.includes(x.modele) ? x.modele : 'simple', d = modele(t), o = {modele: t, source: txt(x.source)};
   o.titre = txt(x.titre, d.titre); o.etiquettes = Array.isArray(x.etiquettes) ? x.etiquettes.filter(s => typeof s === 'string') : d.etiquettes;
   o.photo = txt(x.photo); o.texte = txt(x.texte, d.texte);
+  o.texteVoix = VOIX_ID.has(x.texteVoix) ? x.texteVoix : ''; o.texteEnreg = txt(x.texteEnreg);   // V77 : le texte a sa voix, comme un texte de la page (le petit micro à côté)
   o.photoIdee = txt(x.photoIdee);   // V43 (Luc : « si on n'a pas encore généré la photo […] on pourrait écrire ce qu'on voudrait faire de la photo ») : ce qu'elle doit montrer
   o.indices = Array.isArray(x.indices) ? x.indices.filter(s => typeof s === 'string') : d.indices;
   o.son = normBS(x.son); o.video = normBV(x.video);   // V67
@@ -839,6 +840,7 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .enq .card h3{margin:0 0 6px;font-size:15px;font-weight:600}
 .enq .dit-carte h3{display:flex;align-items:center;gap:2px;min-height:40px}
 .enq .micro{margin-left:auto;flex:none;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--e-line);background:rgba(255,255,255,.06);color:var(--e-warm);display:grid;place-items:center;cursor:pointer}
+.enq .t-voix{display:flex;align-items:flex-start;gap:10px}.enq .t-voix .lead{flex:1;min-width:0}.enq .t-voix .micro{margin-left:0;margin-top:4px}
 .enq .micro:hover{background:rgba(242,183,102,.14)}
 .enq .micro.on{background:var(--e-warm);border-color:var(--e-warm);color:#0b1513;animation:enq-micro 1.3s ease-in-out infinite}
 @keyframes enq-micro{50%{box-shadow:0 0 0 7px rgba(242,183,102,.22)}}
@@ -1714,7 +1716,9 @@ function rendre(hote, data0, opts0){
       photo: () => { const L = O.edition ? versions(X, 'photo').map(o => o.v) : VP();   // V68 : plusieurs photos : côte à côte, dans le même cadre (dans l'atelier : aussi celles à faire)
         if(L.length < 2) return media(srcDe(O, X.photo), 'photo');
         return `<div class="multi m-${L.length}">${L.map(v => { const im = v.photo && srcDe(O, v.photo); return im ? media(im, 'photo') : aFaire(v.idee); }).join('')}</div>`; },
-      texte: () => VT().map(o => `<p class="lead"${zk(o.kt)}>${esc(o.v.texte)}</p>`).join(''),   // V68 : plusieurs textes, l'un sous l'autre
+      texte: () => VT().map((o, i) => { const a = sonDe(image(o.v.enreg)) || (peutParler && o.v.voix);   // V77 : sa voix : le petit micro à côté
+        const p = `<p class="lead"${zk(o.kt)}>${esc(o.v.texte)}</p>`;
+        return a ? `<div class="t-voix">${p}<button type="button" class="micro t-dire" data-tv="${i}" aria-label="Écouter" aria-pressed="false">${MICRO}</button></div>` : p; }).join(''),   // V68 : plusieurs textes, l'un sous l'autre
       son: () => { const L = VS(); return `<div class="bs">${L.map(o => `<button type="button" class="btn bs-joue t-bloc" data-i="${o.i}" aria-pressed="false"${zk(o.k + 'bouton')}>🔊 ${esc(libSon(L, o))}</button>`).join('')}</div>`; },   // V67 : la bande sonore : sa touche ; V68 : une par bande sonore
       video: () => { const L = VV(); if(!L.length) return '';   // V67 : la vidéo : son image, ▶ : en grand, avec le son ; V68 : plusieurs, côte à côte
         return L.length < 2 ? hVideo(L[0], 1) : `<div class="multi bvs m-${L.length}">${L.map(o => hVideo(o, L.length)).join('')}</div>`; },
@@ -2165,6 +2169,9 @@ function rendre(hote, data0, opts0){
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 ' + libSon(L, o); };
       if(ecouterEnreg(image(o.v.enreg), o.v.texte, o.v.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); b.textContent = '■ ' + libSon(L, o); } return true; }
     if((b = c('.bv-voir'))){ const o = VV().find(z => z.i === +(b.dataset.i || 0)), v = o && image(o.v.video); if(v){ taire(); voirVideo(v, ''); } return true; }   // V67 : la vidéo, en grand ; V68 : laquelle
+    if((b = c('.t-dire'))){ if(O.edition) return true; if(b.classList.contains('on')){ taire(); return true; } const o = VT()[+b.dataset.tv]; if(!o) return true;   // V77 : la voix du texte
+      const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
+      if(ecouterEnreg(image(o.v.enreg), o.v.texte, o.v.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } return true; }
     if((b = c('.o-dire'))){ if(Date.now() - (S.rgFin || 0) < 500) return true; if(b.classList.contains('on')){ taire(); return true; } const e = X.ordre.liste[+b.dataset.dire]; if(!e) return true;
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
       if(ecouterEnreg(image(e.enreg), e.texte, e.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } return true; }
@@ -2675,6 +2682,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {version: 76, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 77, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();
