@@ -188,6 +188,19 @@ const normAutres = L => (Array.isArray(L) ? L : []).filter(v => v && typeof v ==
 const NEUFS = ['son', 'video'];
 const normBS = v => { const x = v && typeof v === 'object' ? v : {}; return {texte: txt(x.texte), voix: VOIX_ID.has(x.voix) ? x.voix : '', enreg: txt(x.enreg), bouton: txt(x.bouton).trim() ? x.bouton : 'Écouter'}; };
 const normBV = v => { const x = v && typeof v === 'object' ? v : {}; return {texte: txt(x.texte), video: txt(x.video), idee: txt(x.idee)}; };
+/* V68 (Luc, 08-09/12 : « j'aurais besoin de plusieurs photos et j'aurais besoin de plusieurs textes […] quatre textes permettent de résoudre l'énigme […] quand il n'y a qu'un seul
+   téléphone, qu'il y ait tous les indices sur le même téléphone […] 4 photos […] Il faudra la même chose donc pour les textes […] chaque ligne pourront être séparées en 4. Excepté le titre ») :
+   jusqu'à 4 photos, 4 textes, 4 bandes sonores, 4 vidéos ; la 1re reste X.photo / X.texte / X.son / X.video, les autres sont dans X.plus (3 au plus chacune) ; un seul téléphone : tout se voit */
+const MAXI_V = 4, VARS = ['photo', 'texte', 'son', 'video'];
+const normPlus = v => { const x = v && typeof v === 'object' ? v : {}, L = (a, f) => (Array.isArray(a) ? a : []).filter(z => z && typeof z === 'object').slice(0, MAXI_V - 1).map(f);
+  return {photo: L(x.photo, z => ({photo: txt(z.photo), idee: txt(z.idee)})), texte: L(x.texte, z => ({texte: txt(z.texte)})), son: L(x.son, normBS), video: L(x.video, normBV)}; };
+// les versions d'un bloc, la 1re comprise : {v : ses données, k : le début de leur chemin dans l'énigme (pour l'atelier et la mise en page des écritures)}
+function versions(X, id){ const P = X.plus || {photo: [], texte: [], son: [], video: []};
+  if(id === 'photo') return [{v: {photo: X.photo, idee: X.photoIdee}, k: '', kp: 'photo', ki: 'photoIdee'}].concat(P.photo.map((z, i) => ({v: z, k: 'plus.photo.' + i + '.', kp: 'plus.photo.' + i + '.photo', ki: 'plus.photo.' + i + '.idee'})));
+  if(id === 'texte') return [{v: {texte: X.texte}, k: '', kt: 'texte'}].concat(P.texte.map((z, i) => ({v: z, k: 'plus.texte.' + i + '.', kt: 'plus.texte.' + i + '.texte'})));
+  if(id === 'son') return [{v: X.son, k: 'son.'}].concat(P.son.map((z, i) => ({v: z, k: 'plus.son.' + i + '.'})));
+  if(id === 'video') return [{v: X.video, k: 'video.'}].concat(P.video.map((z, i) => ({v: z, k: 'plus.video.' + i + '.'})));
+  return []; }
 function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou abîmée) : jamais d'erreur dans le jeu
   const x = x0 && typeof x0 === 'object' ? x0 : {}, t = MODELES.includes(x.modele) ? x.modele : 'simple', d = modele(t), o = {modele: t, source: txt(x.source)};
   o.titre = txt(x.titre, d.titre); o.etiquettes = Array.isArray(x.etiquettes) ? x.etiquettes.filter(s => typeof s === 'string') : d.etiquettes;
@@ -195,6 +208,7 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   o.photoIdee = txt(x.photoIdee);   // V43 (Luc : « si on n'a pas encore généré la photo […] on pourrait écrire ce qu'on voudrait faire de la photo ») : ce qu'elle doit montrer
   o.indices = Array.isArray(x.indices) ? x.indices.filter(s => typeof s === 'string') : d.indices;
   o.son = normBS(x.son); o.video = normBV(x.video);   // V67
+  o.plus = normPlus(x.plus);   // V68 : les autres photos, textes, bandes sonores, vidéos
   o.indiceBouton = txt(x.indiceBouton).trim() ? x.indiceBouton : 'Un indice ?';   // V39 (Luc : « Voulez-vous un petit coup de pouce ? ») : le texte de la touche
   const vus = new Set();
   o.blocs = (Array.isArray(x.blocs) ? x.blocs : []).filter(b => b && BLOCS[t].includes(b.id) && !vus.has(b.id) && vus.add(b.id))
@@ -335,6 +349,8 @@ function images(x){   // les images de la galerie dont l'énigme a besoin (pour 
   const s = new Set(); if(!x) return [];
   if(x.photo) s.add(x.photo);
   if(x.son && x.son.enreg) s.add(x.son.enreg); if(x.video && x.video.video) s.add(x.video.video);   // V67 : la bande sonore, la vidéo
+  const PL = x.plus || {}; (PL.photo || []).forEach(z => { if(z && z.photo) s.add(z.photo); }); (PL.son || []).forEach(z => { if(z && z.enreg) s.add(z.enreg); });   // V68 : les autres
+  (PL.video || []).forEach(z => { if(z && z.video) s.add(z.video); });
   ['bon', 'faux'].forEach(k => { const m = (x.messages || {})[k]; if(m && m.image) s.add(m.image); });   // V42 : l'image derrière un message
   if(x.modele === 'plan'){ if(x.plan && x.plan.fond && x.plan.fond !== 'dessin') s.add(x.plan.fond); (x.personnages || []).forEach(p => { if(p.photo) s.add(p.photo); if(p.pion) s.add(p.pion); if(p.enreg) s.add(p.enreg); }); }
   if(x.modele === 'cartes') ((x.cartes || {}).liste || []).forEach(c => { if(c.photo) s.add(c.photo); });   // V47
@@ -504,6 +520,17 @@ const CSS = `
 .enq .bv-voir:hover{background:rgba(242,183,102,.85);color:#0b1513}
 .enq .bv-voir:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .enq-libre[data-b=video]{padding:0;overflow:hidden}
+/* V68 : plusieurs photos ou vidéos dans le même cadre : côte à côte (2), en carré (4), deux en haut et une en bas (3) ; plusieurs textes, l'un sous l'autre, un trait fin entre eux */
+.enq .multi{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.enq .multi.m-3 > :last-child{grid-column:1 / -1}
+.enq .multi > .photo,.enq .multi > .a-faire{margin:0;min-height:0;min-width:0}
+.enq:not(.enq-libre) .multi > .photo{height:auto;aspect-ratio:16/10;max-height:none}
+.enq.enq-libre .multi{height:100%;margin:0;grid-auto-rows:minmax(0,1fr)}
+.enq.enq-libre .multi.m-2{grid-template-rows:minmax(0,1fr)}
+.enq.enq-libre .multi > .photo{width:100%;height:100%}
+.enq .multi.bvs .bv{min-height:0}
+.enq:not(.enq-libre) .multi.bvs{margin-top:0}
+.enq .lead + .lead{border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:10px;margin-top:4px}
 .enq-libre[data-b=video] > .enq-b{height:100%}
 .enq .o-voir:hover{background:rgba(242,183,102,.85);color:#0b1513}
 .enq .o-vplay .micro{pointer-events:auto;margin:0}
@@ -1240,8 +1267,16 @@ function rendre(hote, data0, opts0){
   const H_PIONS = '<div class="bacpions" tabindex="0" role="group" aria-label="Les pions à placer"></div>';
   const H_ETAT = '<p class="etat" aria-live="polite"></p><div class="row" style="margin-top:8px"><button class="btn ghost copie t-bloc" type="button" hidden></button></div>';
   const dans = id => { const bx = boites(); if(!bx) return false; const b = X.blocs.find(x => x.id === id); return !bx[id] || !b || (id === 'pions' && b.cache); };
-  const plein = b => b.id === 'photo' ? !!(X.photo && srcDe(O, X.photo)) : b.id === 'texte' ? !!X.texte.trim() : b.id === 'indices' ? X.indices.some(s => s.trim())
-    : b.id === 'son' ? !!(sonDe(image(X.son.enreg)) || (X.son.texte.trim() && (peutParler || O.edition))) : b.id === 'video' ? !!image(X.video.video) : true;   // V67
+  // V68 : chaque version (jusqu'à 4) : une photo, un texte, une bande sonore, une vidéo ; un seul téléphone : toutes se voient
+  const VP = () => versions(X, 'photo').map(o => o.v).filter(v => v.photo && srcDe(O, v.photo)), VT = () => versions(X, 'texte').filter(o => o.v.texte.trim());
+  const VS = () => versions(X, 'son').map((o, i) => Object.assign({i}, o)).filter(o => sonDe(image(o.v.enreg)) || (o.v.texte.trim() && (peutParler || O.edition)));
+  const VV = () => versions(X, 'video').map((o, i) => Object.assign({i}, o)).filter(o => image(o.v.video));
+  const plein = b => b.id === 'photo' ? (O.edition && X.plus.photo.length ? true : VP().length > 0) : b.id === 'texte' ? VT().length > 0 : b.id === 'indices' ? X.indices.some(s => s.trim())
+    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : true;   // V67
+  const libSon = (L, o) => o.v.bouton + (L.length > 1 && L.every(z => z.v.bouton === o.v.bouton) ? ' ' + (o.i + 1) : '');   // V68 : plusieurs bandes sonores au même nom : numérotées
+  const hVideo = (o, n) => { const v = image(o.v.video); if(!v) return '';
+    return `<div class="bv" data-i="${o.i}">${v.type === 'video' && v.affiche ? `<img alt="" src="${esc(v.affiche)}" draggable="false">` : v.type === 'video' ? `<video muted playsinline preload="metadata" src="${esc(v.src)}#t=0.5"></video>` : `<img alt="" src="${esc(v.src)}" draggable="false">`}`
+      + `<button type="button" class="bv-voir" data-i="${o.i}" aria-label="Regarder la vidéo${n > 1 ? ' ' + (o.i + 1) : ''}">▶</button></div>`; };
   let PARTS = null;
   // V64 (Luc, 08/12 : « On va enlever les étiquettes où il est marqué facile. Et le chapitre, là où il est marqué à plusieurs, facile, sympathique, ça on va l'enlever ») :
   // l'atelier ne règle plus à qui va chaque partie : à plusieurs, chacun voit toute l'énigme (b.pour reste dans les données ; PARTAGER remet la répartition d'avant)
@@ -1258,12 +1293,13 @@ function rendre(hote, data0, opts0){
     const id = b.id;
     const h = {
       titre: () => `<h1${zk('titre')}>${esc(X.titre)}</h1>`,   // V64 (Luc : « enlever les étiquettes […] sur toutes les zones du jeu […] j'en ai pas besoin ») : X.etiquettes reste dans les données, sans se montrer
-      photo: () => media(srcDe(O, X.photo), 'photo'),
-      texte: () => X.texte.trim() ? `<p class="lead"${zk('texte')}>${esc(X.texte)}</p>` : '',
-      son: () => `<div class="bs"><button type="button" class="btn bs-joue t-bloc" aria-pressed="false"${zk('son.bouton')}>🔊 ${esc(X.son.bouton)}</button></div>`,   // V67 : la bande sonore : sa touche
-      video: () => { const v = image(X.video.video); if(!v) return '';   // V67 : la vidéo : son image, ▶ : en grand, avec le son
-        return `<div class="bv">${v.type === 'video' && v.affiche ? `<img alt="" src="${esc(v.affiche)}" draggable="false">` : v.type === 'video' ? `<video muted playsinline preload="metadata" src="${esc(v.src)}#t=0.5"></video>` : `<img alt="" src="${esc(v.src)}" draggable="false">`}`
-          + `<button type="button" class="bv-voir" aria-label="Regarder la vidéo">▶</button></div>`; },
+      photo: () => { const L = O.edition ? versions(X, 'photo').map(o => o.v) : VP();   // V68 : plusieurs photos : côte à côte, dans le même cadre (dans l'atelier : aussi celles à faire)
+        if(L.length < 2) return media(srcDe(O, X.photo), 'photo');
+        return `<div class="multi m-${L.length}">${L.map(v => { const im = v.photo && srcDe(O, v.photo); return im ? media(im, 'photo') : aFaire(v.idee); }).join('')}</div>`; },
+      texte: () => VT().map(o => `<p class="lead"${zk(o.kt)}>${esc(o.v.texte)}</p>`).join(''),   // V68 : plusieurs textes, l'un sous l'autre
+      son: () => { const L = VS(); return `<div class="bs">${L.map(o => `<button type="button" class="btn bs-joue t-bloc" data-i="${o.i}" aria-pressed="false"${zk(o.k + 'bouton')}>🔊 ${esc(libSon(L, o))}</button>`).join('')}</div>`; },   // V67 : la bande sonore : sa touche ; V68 : une par bande sonore
+      video: () => { const L = VV(); if(!L.length) return '';   // V67 : la vidéo : son image, ▶ : en grand, avec le son ; V68 : plusieurs, côte à côte
+        return L.length < 2 ? hVideo(L[0], 1) : `<div class="multi bvs m-${L.length}">${L.map(o => hVideo(o, L.length)).join('')}</div>`; },
       regles: () => `<div class="card"><h3${zk('regles.titre')}>${esc(X.regles.titre)}</h3><p${zk('regles.texte')}>${esc(X.regles.texte)}</p></div>`,
       heures: () => `<div class="onglets heures" aria-label="L'heure"></div>`,
       plan: () => `${sol ? '<p class="sol-titre">La solution : place chacun où il était vraiment.</p>' : ''}<div class="plan"></div>${dans('pions') ? H_PIONS : ''}${dans('etat') ? H_ETAT : ''}`,
@@ -1700,9 +1736,11 @@ function rendre(hote, data0, opts0){
     if((b = c('.cq [data-cq]'))){ S.carte = b.dataset.cq; const q = $r('.cq'); if(q) q.innerHTML = hChoixCartes(); const d = $r('.designer'); if(d) d.disabled = false; return true; }
     if(c('.designer')){ if(!S.carte || S.fin) return true; if(S.carte === X.reponse.bonne) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); else rate(null); return true; }
     if((b = c('.bs-joue'))){ if(b.classList.contains('on')){ taire(); return true; }   // V67 : la bande sonore : l'enregistrement, sinon la voix lit son texte ; retouchée, elle s'arrête
-      const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 ' + X.son.bouton; };
-      if(ecouterEnreg(image(X.son.enreg), X.son.texte, X.son.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); b.textContent = '■ ' + X.son.bouton; } return true; }
-    if(c('.bv-voir')){ const v = image(X.video.video); if(v){ taire(); voirVideo(v, ''); } return true; }   // V67 : la vidéo, en grand
+      const L = VS(), o = L.find(z => z.i === +(b.dataset.i || 0)); if(!o) return true;   // V68 : laquelle
+      zones().flatMap(z0 => [...z0.querySelectorAll(".bs-joue.on")]).forEach(z => { z.classList.remove('on'); z.setAttribute('aria-pressed', 'false'); const w = L.find(y => y.i === +(z.dataset.i || 0)); if(w) z.textContent = '🔊 ' + libSon(L, w); });
+      const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 ' + libSon(L, o); };
+      if(ecouterEnreg(image(o.v.enreg), o.v.texte, o.v.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); b.textContent = '■ ' + libSon(L, o); } return true; }
+    if((b = c('.bv-voir'))){ const o = VV().find(z => z.i === +(b.dataset.i || 0)), v = o && image(o.v.video); if(v){ taire(); voirVideo(v, ''); } return true; }   // V67 : la vidéo, en grand ; V68 : laquelle
     if((b = c('.o-dire'))){ if(Date.now() - (S.rgFin || 0) < 500) return true; if(b.classList.contains('on')){ taire(); return true; } const e = X.ordre.liste[+b.dataset.dire]; if(!e) return true;
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
       if(ecouterEnreg(image(e.enreg), e.texte, e.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } return true; }
@@ -2184,6 +2222,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {version: 67, NEUFS, normBS, normBV, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 68, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

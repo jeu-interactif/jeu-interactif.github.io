@@ -783,6 +783,20 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 .cph-z:hover .cph-bulle,.cph-case:focus-visible + .cph-bulle{opacity:1;visibility:visible}
 .cph.ouvert .cph-bulle{display:none}
 .cph-cote{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 8px;align-self:center}
+/* V68 : les versions d'un bloc d'énigme (Photo 1, Photo 2… ＋) : de petits onglets, à la même place ; une seule : un petit ＋ à côté */
+.q-vars{display:flex;flex-wrap:wrap;align-items:flex-end;gap:3px;margin:0 0 8px;padding-left:1px;border-bottom:1px solid var(--line)}
+.q-var{display:inline-flex;align-items:center;margin-bottom:-1px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:transparent}
+.q-var.on{background:var(--bg3);border-bottom:1px solid var(--bg3)}
+#panneau .q-var > button{min-height:23px;padding:0 9px;border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--soft);font-size:12.5px;line-height:1;cursor:pointer;white-space:nowrap}
+#panneau .q-var > button:hover{color:var(--ink)}
+#panneau .q-var.on > button{color:var(--acc)}
+#panneau .q-var > .q-var-x{padding:0 7px 0 0;font-size:10.5px;opacity:.6}
+#panneau .q-var > .q-var-x:hover{opacity:1;color:var(--ink)}
+#panneau .q-var-plus{flex:none;width:20px;height:20px;min-height:0;padding:0;border:1px dashed rgba(124,196,176,.45);border-radius:50%;background:transparent;color:var(--acc);font-size:12px;line-height:1;cursor:pointer}
+#panneau .q-var-plus:hover{border-style:solid;background:rgba(124,196,176,.08)}
+#panneau .q-vars .q-var-plus{align-self:center;margin:0 0 3px 4px}
+#panneau .cph-ligne > .q-var-plus{align-self:flex-start;margin:2px 0 0 -6px}
+#panneau .lib > .q-var-plus{display:inline-block;margin-left:7px;vertical-align:1px}
 #panneau .cph-cote .lib-pas{font-size:12.5px}
 .cph-choix{margin-top:8px}
 .cph-redige{display:block;width:100%;margin:0 0 4px;padding:5px 0;border:0;background:none;color:var(--acc);font-size:13.5px;text-align:left}
@@ -940,7 +954,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V67</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V68</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -948,7 +962,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 
   <section class="apercu" aria-label="Aperçu de la page">
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=67"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=68"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1160,13 +1174,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=67"></script>
-<script src="qr.js?v=67"></script>
+<script src="../decors/manoir.js?v=68"></script>
+<script src="qr.js?v=68"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=67"></script>
-<script src="../moteur/sons.js?v=67"></script>
-<script src="../moteur/projet.js?v=67"></script>
-<script src="stock.js?v=67"></script>
-<script src="atelier.js?v=67"></script>
+<script src="../moteur/enigmes.js?v=68"></script>
+<script src="../moteur/sons.js?v=68"></script>
+<script src="../moteur/projet.js?v=68"></script>
+<script src="stock.js?v=68"></script>
+<script src="atelier.js?v=68"></script>
 </body>
 </html>
