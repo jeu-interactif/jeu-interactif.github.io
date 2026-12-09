@@ -357,6 +357,11 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
     const q = (o.enigmes || []).find(x => x.id === 'q-temoignages-video'), s = (window.STOCK_ENIGMES || {})['q-temoignages-video'], x = s && s.enigme;
     if(q && x){ if(!String(q.question || '').trim()) q.question = x.texte || ''; if(!String(q.indice || '').trim()) q.indice = (x.indices || [])[0] || ''; }
   }
+  if(!o.graines.includes('g-stock72')){   /* V72 : « Les zones au sol » : les règles qui changent ; dans la galerie, son texte et son 1er indice suivent (seulement s'ils sont encore ceux de départ) */
+    o.graines.push('g-stock72');
+    const q = (o.enigmes || []).find(x => x.id === 'q-sol'), s = (window.STOCK_ENIGMES || {})['q-sol'], x = s && s.enigme;
+    if(q && x){ if(String(q.question || '').startsWith('Pour protéger sa plus belle orchidée (l’étoile)')) q.question = x.texte || ''; if(q.indice === 'Les dalles qui portent : 3, 6, 9, 12, 15… Compte de trois en trois.') q.indice = (x.indices || [])[0] || ''; }
+  }
   if(!o.graines.includes('g-ranger-dessins')){   // V30 : les dessins du manoir (faits par Claude) vont dans « Manoir enfantin », une fois
     o.graines.push('g-ranger-dessins');
     if(o.chapitres.some(x => x.id === 'ch-manoir-enfantin')) o.images.forEach(im => { if(im.type === 'dessin' && !im.chapitre) im.chapitre = 'ch-manoir-enfantin'; });
@@ -512,6 +517,7 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
     if(id === 'video') return Math.round(pc ? Math.min(w*9/16, H*.5) : w*9/16);
     if(id === 'regles') return 76 + lignes(X.regles.texte, (cw - 34)/9.2)*25;
     if(id === 'heures') return 56;
+    if(id === 'pieges') return 16 + lignes(X.pieges ? X.pieges.annonce : '', cw/9.2)*24;   // V73 : l'annonce des pièges
     if(id === 'plan') return Math.round(Math.min(cw, pc ? 560 : cw)*.78);   // V39 : le plan seul (les pions et les messages ont leur bloc)
     if(id === 'pions') return Math.round(Math.min(120, Math.max(64, cw*.22)));
     if(id === 'etat') return 56;
@@ -526,7 +532,7 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
       const par = Math.max(1, Math.floor((cw + 10)/160)), w1 = (cw - (par - 1)*10)/par, tx = Math.max(1, ...R.liste.map(e => lignes(e.texte, w1/7.6)));
       return Math.round(tete + Math.ceil(R.liste.length/par)*(w1*9/16 + 16 + tx*20 + 16) + pied); }
     if(id === 'grille'){ const g = X.grille, w = Math.min(cw, g.cols*(pc ? 78 : 66) + 8);   // V48 : le plateau, sa phrase d'aide, sa touche
-      return Math.round((g.titre.trim() ? 40 : 0) + 14 + Math.max(lignes(g.aide, cw/8.4), lignes('x'.repeat(95), cw/8.4))*21 + 22 + w*g.rangs/g.cols + (g.sorte === 'ronde' ? 68 : 12)); }
+      return Math.round((g.titre.trim() ? 40 : 0) + 14 + Math.max(lignes(g.aide, cw/8.4), lignes('x'.repeat(95), cw/8.4))*21 + 22 + w*g.rangs/g.cols + (g.sorte === 'ronde' ? 68 + 176 + 76 : 12 + (g.regles && g.regles.on ? 118 : 0) + (g.but === 'sortie' ? 30 : 0))); }   // V71 : la tête du gardien, les flèches
     if(id === 'reponse'){ if(X.modele === 'ordre') return hautRepO(X, w);   // V69
       const rang = L => Math.max(1, Math.ceil(L.reduce((n, t) => n + 56 + String(t).length*8.5, 0)/(cw - 32)));
       if(X.modele === 'cartes'){ const SC = window.Enigmes ? Enigmes.versions(X, 'cartes').map(V => V.v) : [X.cartes];   // V47 ; V70 : une réponse par série
@@ -589,11 +595,11 @@ function montrerNeuf(p, id){
   const X = p && p.enigme, b = X && X.blocs.find(z => z.id === id); if(!b || !b.neuf) return false;
   delete b.neuf; b.cache = false;
   const e = elBloc(p, id); if(!e) return true;
-  const avant = ['ordre', 'video', 'son', 'texte', 'photo', 'titre'], ref = avant.slice(avant.indexOf(id) + 1).map(r => X.blocs.find(z => z.id === r)).find(z => z && !z.cache && elBloc(p, z.id));
+  const avant = id === 'pieges' ? ['pieges', 'grille', 'cartes', 'ordre', 'video', 'son', 'texte', 'photo', 'titre'] : ['ordre', 'video', 'son', 'texte', 'photo', 'titre'], ref = avant.slice(avant.indexOf(id) + 1)   /* V73 : les pièges : sous ce qui se joue */.map(r => X.blocs.find(z => z.id === r)).find(z => z && !z.cache && elBloc(p, z.id));
   ['tel', 'pc'].forEach(f => {
     const [W, H] = FORMATS[f], M = p.mises[f] = p.mises[f] || {}, mr = ref && M[elBloc(p, ref.id).id], g = (f === 'pc' ? 16 : 12)/H*100, m0 = M[e.id] || {};
     const l = mr ? +mr.l : f === 'pc' ? +(1120/W*100).toFixed(1) : 92, x = mr ? +mr.x : +((100 - l)/2).toFixed(1), wpx = l/100*W;
-    const h = +((id === 'son' ? 64 : id === 'reponse' ? hautRepO(X, wpx) : Math.min(wpx*9/16, H*(f === 'pc' ? .5 : .45)))/H*100).toFixed(1), y = mr ? +(+mr.y + +mr.h + g).toFixed(1) : 2;
+    const h = +((id === 'son' ? 64 : id === 'pieges' ? 16 + Math.ceil(X.pieges.annonce.length*9.2/Math.max(100, wpx - 12))*24 : id === 'reponse' ? hautRepO(X, wpx) : Math.min(wpx*9/16, H*(f === 'pc' ? .5 : .45)))/H*100).toFixed(1), y = mr ? +(+mr.y + +mr.h + g).toFixed(1) : 2;
     pousser(p, f, y, +(h + g).toFixed(1), e.id);
     M[e.id] = Object.assign({}, m0, {x, y, l, h, z: m0.z || 0, taille: m0.taille || 16, cache: false});
   });
@@ -2488,7 +2494,7 @@ function solutionQ(X){
   if(X.modele === 'cartes') return QE().versions(X, 'cartes').map((V, i) => (V.v.liste.find(c => c.id === (i ? V.v.bonne : X.reponse.bonne)) || {}).nom || '').filter(Boolean).join(' ; ');   // V70 : chaque série
   if(X.modele === 'plan'){ const pe = X.personnages.find(z => z.id === X.reponse.qui); return pe && X.reponse.quand >= 0 ? pe.nom + ', à ' + X.heures[X.reponse.quand] : ''; }
   if(X.modele === 'grille'){ const g = X.grille, r = QE().resoudreGrille(g); if(!r.ok) return '';   // V48 : le plus court chemin
-    return g.sorte === 'dalles' ? r.chemin.map(i => g.signes[i] || '·').join(' → ') : 'arriver en ' + r.pas + ' pas, dont ' + r.attentes + ' fois « ' + g.attendre + ' » (le plus court)'; }
+    return g.sorte === 'dalles' ? (r.regles ? cheminR(g, r) : r.chemin.map(i => g.signes[i] || '·').join(' → ')) : 'arriver en ' + r.pas + ' pas, dont ' + r.attentes + ' fois « ' + g.attendre + ' » (le plus court)'; }
   return X.ordre.sorte === 'puzzle' ? 'la photo entière' : X.ordre.liste.map(e => e.qui || coupeQ(e.texte, 30)).join(' → ');
 }
 function ficheQ(s, X, AF){   // la fiche d'une énigme de la galerie : comment elle se joue, ce que voit le joueur (V64 : plus « À plusieurs »), la solution, ses images à faire
@@ -2593,7 +2599,12 @@ function lireGPT(t){   // la réponse de ChatGPT : le bloc { … }, même entour
 const minutesDe = v => { const m = String(v || '').match(/(\d{1,2})\s*[h:]\s*(\d{0,2})/i); return m ? +m[1]*60 + (+m[2] || 0) : -1; };
 function codePiece(v){ const E = QE(), t = String(v || '').trim(); if(E.PIECES[t]) return t; const n = normNom(t); return Object.keys(E.PIECES).find(c => normNom(E.PIECES[c].nom) === n || normNom(E.PIECES[c].court) === n) || ''; }
 const normNom = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-function problemesQ(X){
+function problemesQ(X){ const pb = problemesQ0(X), w = pieDanger(X); return w ? pb.concat([w]) : pb; }   // V73 : un piège qui ne peut pas marcher
+/* V73 (Luc : « Cela ne marche pas s'il y a un S dans le mot. Et donc, il faudra alerter, attention, le piège numéro 2 ne marche pas s'il y a un S ») */
+function pieDanger(X){ const P = X.pieges, b = X.blocs.find(z => z.id === 'pieges'); if(!P || !b || b.cache || !P.pluriel.on || QE().sorteP(X) !== 'lettres') return '';
+  const a = (X.reponse.acceptes.find(z => z.trim()) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  return a.includes('S') ? 'Attention : le piège « ' + QE().PIEGES.pluriel.nom + ' » ne marche pas : le mot a déjà un S.' : ''; }
+function problemesQ0(X){
   if(X.modele === 'plan') return verifierPlan(X);
   if(X.modele === 'cartes'){ const VV = QE().versions(X, 'cartes');   // V47 ; V70 : chaque série
     return VV.length < 2 ? (X.reponse.bonne ? [] : ['La bonne carte n’est pas choisie.']) : VV.map((V, i) => (i ? V.v.bonne : X.reponse.bonne) ? '' : 'Série ' + (i + 1) + ' : la bonne carte n’est pas choisie.').filter(Boolean); }
@@ -2921,6 +2932,49 @@ const bonneO = X => qVi(X, 'cartes') ? serieO(X).bonne : X.reponse.bonne;
 const poserBonne = (X, v) => { if(qVi(X, 'cartes')) serieO(X).bonne = v; else X.reponse.bonne = v; };
 const AIDE_ATTENTE = 'Plusieurs séries de cartes : chaque réponse désignée attend les autres. Le joueur voit alors cette fenêtre. Toutes désignées et justes : « Quand c’est trouvé ».';
 const AIDE_SORTE_C = 'Des personnes, des objets ou des lieux : chaque série a sa question et sa touche « Désigner », dans « La réponse ».';
+/* V73 : « Les pièges » */
+const AIDE_PIEGES = 'Des pièges pour corser l’énigme. Ils jouent dès que le joueur commence, tant que cette case se voit. Chacun a son message.';
+const AIDE_ANNONCE_P = 'Une phrase sur la page, pour prévenir le joueur (vide : rien ne s’écrit). Elle ne se voit que si un piège joue.';
+const CHOIX_P = {secondes: [2, 3, 5, 10, 15, 20, 30, 45, 60], nombre: [1, 2, 3, 4], fois: [1, 2, 3, 5, 10, 20], reste: [0, 1, 2, 3]};
+const PAS_DE_PIEGE = {texte: 'Pas encore de piège pour une réponse à écrire : passe-la en pendu ou en pavé de chiffres, ou garde-la simple.',
+  grille: 'Pas encore de piège pour le plateau. Idées : une dalle sûre qui cède après un passage ; le gardien qui fait demi-tour sans prévenir ; le plateau qui s’assombrit.',
+  plan: 'Pas encore de piège pour le plan. Idées : un témoin qui change sa déposition ; une heure qui se brouille ; un pion qui revient à sa place.',
+  autre: 'Pas encore de piège pour cette énigme.'};
+/* V72 : les dalles aux règles qui changent ; une vraie sortie */
+const AIDE_SORTIE_G = 'Une sortie : une porte ouverte dessinée dans le mur, au bord de la case d’arrivée, avec son panneau (au milieu du plateau : une trappe).';
+const AIDE_REGLES_D = 'Allumé : les dalles qui portent le joueur changent avec le temps. Chaque règle est nette (le temps de la lire), puis « Vite ! », puis brouillée : le joueur ne peut plus bouger, jusqu’à la règle suivante. « Les dalles vertes » : celles que tu rends sûres dans « Les cases ».';
+const AIDE_ROLES_D = 'Chacun sur son téléphone : un seul a le plan (il change de main à chaque règle, ou reste au téléphone 1) ; les autres lisent la règle et la lui disent, vite. Sur un seul téléphone : la règle et le plan sur le même écran.';
+function qReglesD(g){   // V72 : les règles, une à une ; leurs temps ; ce qui s'écrit
+  const R = g.regles, E = QE();
+  let h = ligneOeil('Des règles qui changent avec le temps', R.on, 'gregles', 'les règles') + `<p class="q-aide">${esc(AIDE_REGLES_D)}</p>`;
+  if(!R.on) return h;
+  R.liste.forEach((r, i) => { const N = E.N_R[r.k];
+    h += `<div class="q-perso q-regle"><span class="lib">Règle ${i + 1}</span>`
+      + `<div class="champ"><span class="lib">Les dalles qui portent</span><div class="seg">${Object.entries(E.REGLES_D).map(([o, t]) => qPuce('grk:' + i + ':' + o, r.k === o, esc(t))).join('')}</div></div>`
+      + (N ? `<div class="champ"><span class="lib">${r.k === 'table' ? 'La table de' : r.k === 'plus' ? 'Plus grands que' : 'Plus petits que'}</span><div class="seg">${N.map(v => qPuce('grn:' + i + ':' + v, r.n === v, String(v))).join('')}</div></div>` : '')
+      + qChamp('Ce qui est écrit', 'grille.regles.liste.' + i + '.texte', r.texte)
+      + `<div class="champ"><span class="lib">À plusieurs téléphones : qui la lit</span><div class="seg">${[0, 1, 2, 3, 4].map(t => qPuce('grt:' + i + ':' + t, r.tel === t, t ? 'Téléphone ' + t : 'Tous, sauf le plan')).join('')}</div></div>`
+      + `<div class="rangee"><button type="button" class="petit" data-a="grv:${i}">▶ La voir dans l’aperçu</button>${R.liste.length > 1 ? `<button type="button" class="petit danger" data-a="gr-:${i}">Retirer cette règle</button>` : ''}</div></div>`; });
+  if(R.liste.length < 6) h += '<div class="rangee"><button type="button" class="petit" data-a="gr+">＋ Une autre règle</button></div>';
+  const T = (lib, a, L, v) => `<div class="ligne-pas"><span class="lib-pas">${esc(lib)}</span><div class="seg">${L.map(x => qPuce(a + ':' + x, v === x, x + ' s')).join('')}</div></div>`;
+  return h + `<div class="champ"><span class="lib">Le temps de chaque règle</span>${T('Nette, à lire', 'grl', [3, 4, 5, 6, 8, 10, 15, 20], R.lire)}${T('Puis « Vite ! »', 'gre', [0, 1, 2, 3, 4, 5], R.encore)}${T('Brouillée : on ne bouge plus', 'grb', [1, 2, 3, 4, 5, 8], R.trouble)}</div>`
+    + qChamp('Au-dessus de la règle', 'grille.regles.titre', R.titre) + qChamp('Pendant « Vite ! » ({s} : les secondes qui restent)', 'grille.regles.encoreTxt', R.encoreTxt)
+    + qChamp('Quand elle se brouille', 'grille.regles.troubleTxt', R.troubleTxt) + qChamp('Si le joueur bouge trop tard', 'grille.regles.bloque', R.bloque);
+}
+function cheminR(g, r){   // V72 : le chemin, règle par règle : « règle 1 : 3 → 12 → 10 ; règle 2 : … »
+  const L = []; r.chemin.forEach((c, j) => { const k = r.regles[j]; let z = L[L.length - 1]; if(!z || z.k !== k){ z = {k, c: []}; L.push(z); } if(z.c[z.c.length - 1] !== c) z.c.push(c); });
+  return L.map(z => 'règle ' + (z.k + 1) + ' : ' + z.c.map(i => g.signes[i] || '·').join(' → ')).join(' ; ');
+}
+function qRolesD(g){   // V72 : à plusieurs téléphones : le plan (qui change de main), la règle
+  return ligneOeil('Chacun son rôle', g.roles, 'groles', 'les rôles') + `<p class="q-aide">${esc(AIDE_ROLES_D)}</p>`
+    + (g.roles ? `<div class="champ"><span class="lib">Le plan</span><div class="seg">${[['tourne', 'Change de main à chaque règle'], ['un', 'Reste au téléphone 1']].map(([o, t]) => qPuce('grp:' + o, g.regles.plan === o, esc(t))).join('')}</div></div>`
+      + qChamp('Sur le téléphone du plan', 'grille.rolePlanD', g.rolePlanD, true) + qChamp('Sur le téléphone qui lit la règle ({plan} : qui a le plan)', 'grille.roleRegle', g.roleRegle, true)
+      + qChamp('Sur les autres ({plan}, {regle} : qui les a)', 'grille.roleRienD', g.roleRienD, true) : '');
+}
+/* V71 : la ronde à plusieurs */
+const AIDE_SOL_G = 'Éteint (conseillé) : le joueur ne voit pas les cases que regarde le gardien ; c’est sa tête qui dit où il regarde. Dans l’atelier, son regard reste en jaune.';
+const AIDE_TETE_G = 'Sous le plateau, la tête du gardien vue de dessus : une flèche devant son nez, deux petites à ses yeux. Elle tourne quand il change de sens.';
+const AIDE_ROLES_G = 'Chacun sur son téléphone : le 1er voit le plan (lui seul), le 2e voit la tête du gardien (lui seul) ; les flèches ↑ → ↓ ← sont partagées entre tous ; chacun a « Attendre ». Sur un seul téléphone : tout est sur le même écran.';
 function dossierQ(p, X, b){
   const E = QE(), i = X.blocs.indexOf(b), eb = elBloc(p, b.id);
   if(b.id === 'pions' && eb){   // V39 (Luc : « les mettre aussi verticalement, comme une cartouche sur le côté que je peux déplacer à ma guise »)
@@ -3053,8 +3107,11 @@ function dossierQ(p, X, b){
       + qGrilleEd(g)
       + (ronde && qOutilG === 'chemin' ? `<div class="rangee"><button type="button" class="petit" data-a="gch-"${g.chemin.length ? '' : ' disabled'}>↶ Retirer son dernier pas</button><button type="button" class="petit danger" data-a="gch0"${g.chemin.length ? '' : ' disabled'}>Effacer son chemin</button></div>` : '')
       + (!ronde && qOutilG === 'signe' && qCaseG >= 0 && qCaseG < g.cols*g.rangs ? qChamp('Sur la dalle choisie', 'grille.signes.' + qCaseG, g.signes[qCaseG]) : '')
-      + `<p class="q-etat${r.ok ? ' ok' : ''}" id="qGrilleEtat">${esc(r.ok ? '✓ On peut gagner : ' + r.pas + ' pas au plus court' + (ronde ? ', dont ' + r.attentes + ' fois « ' + g.attendre + ' ».' : '.') : r.pb)}</p></div>`;
-    if(ronde) h += `<div class="champ"><span class="lib">Jusqu’où le gardien voit, droit devant lui</span><div class="seg">${[1, 2, 3, 4, 5].map(v => qPuce('gvue:' + v, g.vue === v, v + (v > 1 ? ' cases' : ' case'))).join('')}</div></div>`;
+      + `<p class="q-etat${r.ok ? ' ok' : ''}" id="qGrilleEtat">${esc(r.ok ? '✓ On peut gagner : ' + r.pas + ' pas au plus court' + (ronde ? ', dont ' + r.attentes + ' fois « ' + g.attendre + ' ».' : r.regles ? (r.attentes ? ', en attendant ' + r.attentes + (r.attentes > 1 ? ' fois' : ' fois') + ' une autre règle.' : ', sans changer de règle.') : '.') : r.pb)}</p></div>`;
+    if(ronde) h += `<div class="champ"><span class="lib">Jusqu’où le gardien voit, droit devant lui</span><div class="seg">${[1, 2, 3, 4, 5].map(v => qPuce('gvue:' + v, g.vue === v, v + (v > 1 ? ' cases' : ' case'))).join('')}</div></div>`
+      + ligneOeil('Son regard coloré au sol, en jouant', g.sol, 'gsol', 'son regard au sol') + `<p class="q-aide">${esc(AIDE_SOL_G)}</p>`;   // V71
+    h += `<div class="champ"><span class="lib">L’arrivée</span><div class="seg q-gbut">${[['etoile', '★ Une étoile'], ['sortie', '🚪 Une sortie dessinée']].map(([k, t]) => qPuce('gbut:' + k, g.but === k, esc(t))).join('')}</div>`
+      + `<p class="q-aide">${esc(AIDE_SORTIE_G)}</p>${g.but === 'sortie' ? qChamp('Écrit sur son panneau', 'grille.sortieTxt', g.sortieTxt) : ''}</div>`;   /* V72 : une vraie sortie dessinée */
     const fig = (o, lib, f) => `<div class="q-perso q-gfig"><span class="lib">${esc(lib)}</span>${qChamp('Son nom', 'grille.' + o + '.nom', f.nom)}`
       + casePh({act: 'gfig:' + o, im: f.photo, sorte: 'figurine', ouvert: qPhoto === 'gfig:' + o, lib: 'Sa figurine', aide: 'Pas de figurine : un rond avec son initiale.',
           idee: {attr: `data-k="grille.${o}.photoIdee"`, v: f.photoIdee}, sans: 'gfsans:' + o, galerie: qGalerie('gfig:' + o, f.photo, 'ch-figurines')}) + '</div>';
@@ -3062,7 +3119,12 @@ function dossierQ(p, X, b){
     h += fig('joueur', 'Le pion du joueur', g.joueur);
     h += `<div class="champ"><span class="lib">🏠 Jouer en vrai, au sol</span><p class="q-aide">${esc(AIDE_VRAI[g.sorte])}</p><div class="rangee"><button type="button" class="petit" data-a="gvrai">Copier le plan pour jouer en vrai</button></div>${qMeneur(g)}</div>`;
     if(ronde) apres.push(['La touche', qChamp('Son texte', 'grille.attendre', g.attendre), 'touche']);
-    else apres.push(['Ce qui est écrit sur les dalles', '<p class="q-aide">Les nombres (ou les signes) sur chaque dalle.</p>', 'chiffres']);
+    if(ronde) apres.push(['La tête du gardien', `<p class="q-aide">${esc(AIDE_TETE_G)}</p>` + qChamp('La phrase sous la tête ({nom} : le gardien ; {sens} : le haut, la droite, le bas, la gauche)', 'grille.regardTxt', g.regardTxt)]);   // V71
+    if(ronde) apres.push(['À plusieurs téléphones : chacun son rôle', ligneOeil('Chacun son rôle', g.roles, 'groles', 'les rôles') + `<p class="q-aide">${esc(AIDE_ROLES_G)}</p>`
+      + (g.roles ? qChamp('Sur le téléphone du plan', 'grille.rolePlan', g.rolePlan, true) + qChamp('Sur le téléphone de la tête ({nom} : le gardien)', 'grille.roleRegard', g.roleRegard, true)
+        + qChamp('Sur chaque téléphone qui a des flèches ({fleches} : ses flèches)', 'grille.roleFleches', g.roleFleches, true) + qChamp('Sur un téléphone sans flèche ({attendre} : la touche)', 'grille.roleRien', g.roleRien, true) : '')]);
+    else { apres.push(['Ce qui est écrit sur les dalles', '<p class="q-aide">Les nombres (ou les signes) sur chaque dalle.</p>', 'chiffres']);
+      apres.push(['Les règles qui changent avec le temps', qReglesD(g)]); if(g.regles.on) apres.push(['À plusieurs téléphones : la règle et le plan', qRolesD(g)]); }   // V72
     apres.push(['Quand c\'est gagné', qBon(X), 'msg:bon']);
     apres.push([ronde ? 'Quand il est pris' : 'Quand la dalle cède', `<p class="q-aide">${esc(AIDE_FAUX_G)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X), 'msg:faux']);
   }
@@ -3123,6 +3185,19 @@ function dossierQ(p, X, b){
       + `<p class="q-etat" id="qSansRep"${X.reponse.acceptes.some(s => s.trim()) ? ' hidden' : ''}>Aucune bonne réponse : personne ne peut trouver.</p>`]);
     apres.push(['Quand c\'est trouvé', qBon(X), 'msg:bon']);   // V42
     apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qChamp('Le message', 'reponse.faux', X.reponse.faux) + qAutres(X), 'msg:faux']);
+  }
+  else if(b.id === 'pieges'){   // V73 : les pièges de cette énigme : chacun allumé ou non, ses réglages, son message
+    const P = X.pieges, so = E.sorteP(X), L = Object.entries(E.PIEGES).filter(([k, d]) => d.pour.includes(so));
+    h += `<p class="q-aide">${esc(AIDE_PIEGES)}</p>`;
+    if(b.cache) h += '<p class="q-etat">La case est cachée : les pièges ne jouent pas. Ouvre son œil pour qu’ils jouent.</p>';
+    if(!L.length) h += `<p class="q-etat">${esc(PAS_DE_PIEGE[so] || PAS_DE_PIEGE.autre)}</p>`;
+    L.forEach(([k, d], i) => { const z = P[k];
+      let x = `<p class="q-aide">${esc(d.aide)}</p>` + ligneOeil('Ce piège joue', z.on, 'pg:' + k, 'ce piège');
+      if(z.on){ Object.keys(d.p).filter(q => !d.seul || !d.seul[q] || d.seul[q].includes(so)).forEach(q => { x += `<div class="champ"><span class="lib">${esc(E.PIEGES_P[q])}</span><div class="seg q-pgp">${CHOIX_P[q].filter(v => v >= d.p[q][1] && v <= d.p[q][2]).map(v => qPuce('pgp:' + k + '.' + q + ':' + v, z[q] === v, String(v))).join('')}</div></div>`; });
+        if(k === 'pluriel'){ const w = pieDanger(X); if(w) x += `<p class="q-etat">${esc(w)}</p>`; }
+        x += qChamp('Le message quand il se déclenche', 'pieges.' + k + '.message', z.message, true); }
+      apres.push(['Piège ' + (i + 1) + ' : ' + E.nomP(d, so), x]); });
+    if(L.length) apres.push(['L’annonce sur la page', `<p class="q-aide">${esc(AIDE_ANNONCE_P)}</p>` + qChamp('Son texte', 'pieges.annonce', P.annonce, true)]);
   }
   else if(b.id === 'indices'){ h += `<div class="champ"><span class="lib">Les indices, un à la fois</span>${qListe(X.indices, 'indices', 'indice', true)}<button type="button" class="petit" data-a="indice+">＋ Un indice</button></div>`;
     apres.push(['La touche', qChamp('Son texte', 'indiceBouton', X.indiceBouton), 'touche']);   // V40 : dans l'ordre de la page : les indices, puis la touche
@@ -3486,6 +3561,19 @@ function brancherQ(){
       qOutilG = ''; qCaseG = -1; }
     else if(act === 'gcols' || act === 'grangs'){ const g = X.grille; redimG(g, act === 'gcols' ? k : g.cols, act === 'grangs' ? k : g.rangs); qCaseG = -1; }
     else if(act === 'gvue') X.grille.vue = k;
+    else if(act === 'gsol') X.grille.sol = !X.grille.sol;   // V71 : le regard du gardien coloré au sol
+    else if(act === 'groles') X.grille.roles = !X.grille.roles;   // V71 : chacun son rôle, à plusieurs téléphones
+    else if(act === 'gbut') X.grille.but = x === 'sortie' ? 'sortie' : 'etoile';   // V72 : l'arrivée : une étoile, ou une vraie sortie dessinée
+    else if(act === 'gregles') X.grille.regles.on = !X.grille.regles.on;   // V72 : les règles qui changent avec le temps
+    else if(act === 'gr+'){ const L = X.grille.regles.liste; if(L.length < 6){ const z = ['pairs', 'impairs', 'table', 'plus', 'moins'].find(o => !L.some(r => r.k === o)) || 'table'; L.push(QE().regle0(z, 3)); } }
+    else if(act === 'gr-'){ const L = X.grille.regles.liste; if(L.length > 1 && L[k]) L.splice(k, 1); }
+    else if(act === 'grk' || act === 'grn'){ const r = X.grille.regles.liste[k], E = QE(); if(r){ const vieux = E.TEXTE_R[r.k].replace('{n}', r.n);
+      if(act === 'grk' && E.REGLES_D[y]){ r.k = y; const N = E.N_R[y]; r.n = N ? (N.includes(r.n) ? r.n : y === 'table' ? 3 : N[0]) : 0; } else if(act === 'grn') r.n = +y;
+      if(!r.texte.trim() || r.texte === vieux) r.texte = E.TEXTE_R[r.k].replace('{n}', r.n); } }   // le texte suit, s'il était celui de départ
+    else if(act === 'grt'){ const r = X.grille.regles.liste[k]; if(r) r.tel = Math.max(0, Math.min(4, +y || 0)); }
+    else if(act === 'grl') X.grille.regles.lire = k; else if(act === 'gre') X.grille.regles.encore = k; else if(act === 'grb') X.grille.regles.trouble = k;
+    else if(act === 'grp') X.grille.regles.plan = x === 'un' ? 'un' : 'tourne';
+    else if(act === 'grv'){ try{ const m = M(); if(m && m.regle) m.regle(k); }catch(e){} return; }   // la voir dans l'aperçu
     else if(act === 'goutil'){ qOutilG = x; qCaseG = -1; rendreQ(p); return; }
     else if(act === 'gcase'){ const g = X.grille, i = k, o = qOutilG, ote = L => { const j = L.indexOf(i); if(j >= 0) L.splice(j, 1); };
       if(o === 'mur'){ if(i === g.depart || i === g.arrivee) return; if(g.murs.includes(i)) ote(g.murs); else if(g.chemin.includes(i)){ etat('Le gardien passe par cette case : retire-la d’abord de son chemin.', 'err'); return; } else g.murs.push(i); }
@@ -3505,6 +3593,8 @@ function brancherQ(){
     else if(act === 'gvrai'){ copier(planGrille(X), 'Le plan est copié : colle-le où tu veux, puis dessine-le par terre'); return; }
     else if(act === 'gmen'){ const l = lienMeneur(p); if(x === 'ouvrir') window.open(l, '_blank', 'noopener'); else copier(l, 'Le lien de l’écran du meneur est copié'); return; }   // V52
     else if(act === 'essais') X.reponse.essais = k;
+    else if(act === 'pg'){ const z = X.pieges[x]; if(!z) return; z.on = !z.on; if(z.on) montrerNeuf(p, 'pieges'); }   // V73 : un piège allumé (le 1er : la case se montre, avec son annonce)
+    else if(act === 'pgp'){ const [pk, q] = x.split('.'), z = X.pieges[pk]; if(z && q in z) z[q] = +y; }   // V73 : ses réglages
     else if(act === 'senreg' || act === 'qvideo'){ qPhoto = qPhoto === act ? '' : act; rendreQ(p); return; }   // V67
     else if(act === 'sensans'){ Enigmes.taire(); qSetV(X, 'son', 'enreg', ''); }   // V68 : la bande sonore, la vidéo ouvertes
     else if(act === 'vsans') qSetV(X, 'video', 'video', '');
@@ -5337,6 +5427,12 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['.fx-voir', 'Voir l’effet', 'L’aperçu montre l’effet (en boucle : trois fois).'],
   ['.q-var-x', 'La retirer', 'Retire cette version (deux touches) ; les suivantes prennent sa place.'],
   ['.q-var > button[role=tab]', 'Une version', 'Touche-la pour l’ouvrir ici. Sur un seul téléphone, le joueur les voit toutes.'],
+  ['[data-a="gregles"]', 'Des règles qui changent avec le temps', 'Allumé : la règle des dalles change (nette, puis « Vite ! », puis brouillée), et le joueur doit suivre.'],
+  ['[data-a^="grv:"]', 'La voir dans l’aperçu', 'L’aperçu montre cette règle, et ses dalles sûres en vert.'],
+  ['[data-a="gsol"]', 'Son regard coloré au sol', 'Allumé : en jouant, les cases que voit le gardien se colorent en jaune. Éteint : seule sa tête dit où il regarde.'],
+  ['[data-a="groles"]', 'Chacun son rôle', 'À plusieurs téléphones : un voit le plan, un autre la tête du gardien, et les flèches sont partagées.'],
+  ['[data-a^="pg:"]', 'Ce piège joue', 'Allume ou éteins ce piège. Allumé, il joue dès que le joueur commence ; ses réglages et son message s’ouvrent dessous.'],
+  ['[data-a^="pgp:"]', 'Le réglage du piège', 'Combien de secondes, combien de lettres, combien de fois : le piège s’y tient.'],
   ['[data-a^="csorte:"]', 'Ce que montrent ces cartes', 'Des personnes, des objets ou des lieux. Chaque série a sa réponse : sa question, sa bonne carte, sa touche « Désigner ».'],
   ['[data-a^="omode:"]', 'Comment le joueur répond', 'Par les numéros : il écrit les numéros des cases dans l’ordre, sur un pavé, comme le code de l’alarme. En glissant les vignettes : il range de petites images (un dessin avec un haut-parleur pour un son).'],
   ['[data-a="onum"]', 'Les numéros sur les cases', 'Montrés : chaque case a son numéro (une photo le montre en se retournant quand on la touche ; une vidéo, un son : par-dessus). Cachés : pas de numéro.'],

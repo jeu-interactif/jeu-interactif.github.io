@@ -198,8 +198,34 @@ function retoucher(o){
         && L[0].texte === 'Une souris file sous l’étagère.' && L[1].texte === 'Le chat dort sur le fauteuil.') L.splice(0, 2, L[1], L[0]);
     });
   }
+  if(!o.graines.includes('g-v72-veranda')){   // V72 (Luc, 09/12 : « Pour ce jeu, il faut des règles qui se modifient avec le temps […] dessiner une vraie sortie ») : « Le carrelage de la véranda » du Jeu 2 :
+    const j = o.jeux.find(x => x && x.id === 'j-nuit-horloger');   // les règles pairs / impairs, la porte du jardin, ses textes ; une fois (le Jeu 2 semé), et seulement si son texte et ses dalles sont encore ceux de départ
+    if(j && Array.isArray(j.pages)) o.graines.push('g-v72-veranda');
+    (j && Array.isArray(j.pages) ? j.pages.concat(Array.isArray(j.cote) ? j.cote : []) : []).forEach(p => {
+      const X = p && p.id === 'pg-h-x-sol' && p.type === 'enigme' && p.enigme, g = X && X.grille;
+      if(!g || g.sorte !== 'dalles' || (g.regles && g.regles.on) || X.texte !== VERANDA0.texte || (g.signes || []).join() !== VERANDA0.signes || (g.sures || []).slice().sort((a, b) => a - b).join() !== VERANDA0.sures) return;
+      X.texte = VERANDA72.texte; g.aide = VERANDA72.aide; g.but = 'sortie'; g.regles = JSON.parse(JSON.stringify(VERANDA72.regles));
+      const r = X.reponse = X.reponse && typeof X.reponse === 'object' ? X.reponse : {};
+      if(r.gagneTitre === 'L’orchidée est sauvée !') r.gagneTitre = VERANDA72.gagneTitre;
+      if(typeof r.gagneTexte === 'string' && r.gagneTexte.startsWith('3, 12, 9, 18')) r.gagneTexte = VERANDA72.gagneTexte;
+      if(Array.isArray(r.fauxAutres)) r.fauxAutres.forEach((f, i) => { if(f && VERANDA0.fauxAutres[i] === f.texte) f.texte = VERANDA72.fauxAutres[i]; });
+      if(Array.isArray(X.indices)) X.indices = X.indices.map((t, i) => t === VERANDA0.indices[i] ? VERANDA72.indices[i] : t);
+    });
+  }
   return o;
 }
+const VERANDA0 = {texte: 'Pour protéger sa plus belle orchidée (l’étoile), Victor a fait poser dans la véranda un carrelage piégé : sous certaines dalles, le sol est creux, et la dalle bascule.\n'
+    + 'Paul, le jardinier, a noté dans son carnet : « Seules les dalles de la table de trois te porteront. »\nOscar doit traverser la véranda, de la porte (en bas à gauche) jusqu’à l’orchidée, une dalle à la fois, sans jamais sauter.',
+  signes: '14,22,8,30,33,25,19,7,27,16,11,20,13,24,26,10,17,21,15,28,12,9,18,36,29,3,31,34,35,32', sures: '3,4,8,13,17,18,20,21,22,23,25',
+  fauxAutres: ['Encore une dalle creuse… Relis le carnet de Paul.', 'Raté ! 3, 6, 9, 12… ce sont elles qui portent.'],
+  indices: ['Les dalles qui portent : 3, 6, 9, 12, 15… Compte de trois en trois.', 'Depuis le 3, monte sur le 12, puis va vers la droite : 9, puis 18.', 'Le chemin : 3, 12, 9, 18, 21, 15, 24, 27, 30, 33.']};
+const VERANDA72 = {texte: 'Pour protéger sa plus belle orchidée, Victor a fait poser dans la véranda un carrelage piégé : sous certaines dalles, le sol est creux, et la dalle bascule. Et le mécanisme change sans cesse !\n'
+    + 'Paul, le jardinier, a trouvé comment le lire : la règle du moment s’affiche, nette, puis elle se brouille, et alors il ne faut plus bouger.\nOscar doit traverser la véranda, de la porte du salon (en bas à gauche) jusqu’à la porte du jardin (la sortie, près de l’orchidée), une dalle à la fois, sans jamais sauter.',
+  aide: 'Lis la règle, puis touche une dalle à côté d’Oscar pour y poser le pied.',
+  regles: {on: true, liste: [{k: 'pairs', texte: 'Marche sur les nombres pairs.'}, {k: 'impairs', texte: 'Marche sur les nombres impairs.'}], lire: 6, encore: 3, trouble: 3},
+  gagneTitre: 'Oscar est sorti !', gagneTexte: 'Pairs, impairs, puis pairs encore : Oscar a suivi chaque règle à temps. La porte du jardin s’ouvre, l’orchidée est sauvée.',
+  fauxAutres: ['Encore une dalle creuse… Lis la règle tant qu’elle est nette.', 'Raté ! Pairs ou impairs ? Regarde bien la règle du moment.'],
+  indices: ['Quand la règle se brouille, ne bouge plus : attends la suivante, sur ta dalle.', 'Avec les pairs : 12, puis 10. Attends les impairs : 11, 25, 19, 7, 27.', 'Le chemin : (pairs) 12, 10 ; (impairs) 11, 25, 19, 7, 27 ; (pairs) 30, puis la sortie.']};
 const BRANCHE = 'https://raw.githubusercontent.com/jeu-interactif/jeu-interactif.github.io/atelier-travail/atelier/atelier.json';
 const lire = u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
 async function charger(){   // le travail le plus récent (jamais rien d'écrit)

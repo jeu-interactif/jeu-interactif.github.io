@@ -123,11 +123,11 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V70</p>
-<script src="/decors/manoir.js?v=70"></script>
-<script src="/atelier/qr.js?v=70"></script>
-<script src="/moteur/enigmes.js?v=70"></script>
-<script src="/moteur/sons.js?v=70"></script>
+<p class="ver" id="ver">V73</p>
+<script src="/decors/manoir.js?v=73"></script>
+<script src="/atelier/qr.js?v=73"></script>
+<script src="/moteur/enigmes.js?v=73"></script>
+<script src="/moteur/sons.js?v=73"></script>
 <script>
 (function(){
 'use strict';
@@ -551,6 +551,7 @@ function recevoir(m){
   else if(m.t === 'trouve'){ if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
   else if(m.t === 'video') videoAilleurs(m.page || '', m.el || '', m.etat);   // V58
   else if(m.t === 'indice'){ if(enq && enq.id === m.page && enq.inst && enq.inst.vote) enq.inst.vote(m); }   // V65 : un indice, avec l'accord de tous
+  else if(m.t === 'geste'){ if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état
   else if(m.t === 'part'){ if(enq && enq.inst && enq.inst.part) enq.inst.part(m.moi); }
   else if(m.t === 'arrive' && m.prenom && !D.vus.has(m.prenom)){ D.vus.add(m.prenom); motDirect(m.prenom + ' a rejoint la partie.'); }
 }
@@ -1045,9 +1046,10 @@ function vignette(t){
 }
 
 window.Jeu = {
-  version: 70, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 73, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
+  pageDonnees: () => pageCourante() || null,   // V73 : la page jouée, telle quelle (pour les essais)
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
   edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); VOIR = null; const avant = edition; edition = !!on; document.body.classList.toggle('edition', edition); if(!edition) geste = null; else couper();   // V58 : « Modifier » : plus de partie en direct
     clearTimeout(tJouer); fonduSons = .3; sonsPage(!edition ? pageCourante() : null);   // V63 : « Essayer » : ses fonds sonores ; « Modifier » : le silence
@@ -1056,7 +1058,8 @@ window.Jeu = {
   choisir: id => choisir(id, false),
   choisirBloc(id){ if(enq) enq.inst.choisir(id); },   // V32 : l'atelier montre un bloc de l'énigme
   solution(on){ if(enq) enq.inst.solution(on); },   // V32 : placer la vraie position de chacun sur le plan
-  message(k, i, calme){ if(enq && enq.inst && enq.inst.message) enq.inst.message(k, i, calme); },   // V62 : calme, pendant qu'on l'écrit ; k vide : il s'en va
+  message(k, i, calme){ if(enq && enq.inst && enq.inst.message) enq.inst.message(k, i, calme); },
+  regle(i){ if(enq && enq.inst && enq.inst.regle) enq.inst.regle(i); },   // V72 : l'atelier montre cette règle des dalles dans l'aperçu   // V62 : calme, pendant qu'on l'écrit ; k vide : il s'en va
   zoneCalc,   // V62
   cadrerFond(i, x, y){ const o = fondsO[+i]; if(o){ o.n.style.setProperty('--fx', x + '%'); o.n.style.setProperty('--fy', y + '%'); } },   // V63 : le cadrage d'un fond, pendant qu'on tient la flèche (rien n'est refait)
   cadrerPart(part, v){ poserPart(part, {cx: v.cx, cy: v.cy, zoom: v.zoom}); },   // V63 : le visage d'une carte, pendant qu'on tient la flèche
@@ -1084,7 +1087,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=70';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=73';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

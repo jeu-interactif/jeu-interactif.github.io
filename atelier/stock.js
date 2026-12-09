@@ -137,18 +137,19 @@ window.STOCK_ENIGMES = {
   },
 
   'q-sol': {   // V48 : les dalles sûres
-    comment: 'Le sol est un damier de dalles, chacune avec son nombre : seules celles qui suivent la règle de l’énigme portent le joueur. Il traverse dalle par dalle, sans sauter ; une mauvaise dalle cède, elle reste cassée, et il repart du début.',
-    plusieurs: 'Le plus âgé lit le carnet de Paul et dit quelles dalles portent (Réflexion) ; le plus jeune pose le pied d’Oscar (Facile) ; l’adolescent garde les indices (Sympathique).',
-    enVrai: '30 feuilles par terre, en 5 × 6, avec le nombre écrit sur chacune (« Copier le plan pour jouer en vrai », dans le dossier du plateau). Le joueur marche de feuille en feuille ; le meneur, sur son téléphone (l’écran du meneur, dans le dossier du plateau : il y voit les dalles sûres), touche la dalle où il pose le pied : le téléphone fait « crac » si elle cède. Suivre les pieds avec la caméra n’est pas fiable : c’est le meneur qui touche.',
+    comment: 'Le sol est un damier de dalles, chacune avec son nombre : seules celles qui suivent la règle du moment portent le joueur. La règle change avec le temps (V72 : les nombres pairs, puis les impairs…) : nette le temps de la lire, puis « Vite ! », puis brouillée, et le joueur ne bouge plus. Il traverse dalle par dalle jusqu’à la sortie, sans sauter ; une mauvaise dalle cède, et il repart du début.',
+    plusieurs: 'Le plus âgé lit la règle et la dit, vite (Réflexion) ; le plus jeune pose le pied d’Oscar (Facile) ; l’adolescent dit « Stop ! » quand elle se brouille (Sympathique). À plusieurs téléphones : un seul a le plan, et il change de main à chaque règle ; les autres lisent la règle.',
+    enVrai: '30 feuilles par terre, en 5 × 6, avec le nombre écrit sur chacune (« Copier le plan pour jouer en vrai », dans le dossier du plateau). Le joueur marche de feuille en feuille ; le meneur, sur son téléphone (l’écran du meneur, dans le dossier du plateau : il y voit les dalles sûres), touche la dalle où il pose le pied : le téléphone fait « crac » si elle cède ; il lit aussi la règle du moment, à voix haute. Suivre les pieds avec la caméra n’est pas fiable : c’est le meneur qui touche.',
     enigme: {modele: 'grille', titre: 'Le carrelage de la véranda', etiquettes: ['Plateau', 'Calcul'], photo: 'i-piece-veranda',
-      texte: 'Pour protéger sa plus belle orchidée (l’étoile), Victor a fait poser dans la véranda un carrelage piégé : sous certaines dalles, le sol est creux, et la dalle bascule.\n'
-        + 'Paul, le jardinier, a noté dans son carnet : « Seules les dalles de la table de trois te porteront. »\nOscar doit traverser la véranda, de la porte (en bas à gauche) jusqu’à l’orchidée, une dalle à la fois, sans jamais sauter.',
+      texte: 'Pour protéger sa plus belle orchidée, Victor a fait poser dans la véranda un carrelage piégé : sous certaines dalles, le sol est creux, et la dalle bascule. Et le mécanisme change sans cesse !\n'
+        + 'Paul, le jardinier, a trouvé comment le lire : la règle du moment s’affiche, nette, puis elle se brouille, et alors il ne faut plus bouger.\nOscar doit traverser la véranda, de la porte du salon (en bas à gauche) jusqu’à la porte du jardin (la sortie, près de l’orchidée), une dalle à la fois, sans jamais sauter.',
       grille: {sorte: 'dalles', cols: 5, rangs: 6, depart: 25, arrivee: 4, sures: [3, 4, 8, 13, 17, 18, 20, 21, 22, 23, 25],
         signes: ['14', '22', '8', '30', '33', '25', '19', '7', '27', '16', '11', '20', '13', '24', '26', '10', '17', '21', '15', '28', '12', '9', '18', '36', '29', '3', '31', '34', '35', '32'],
-        joueur: {nom: 'Oscar', photo: 'i-pion-oscar-le-goff'}, titre: '', aide: 'Touche une dalle à côté d’Oscar pour y poser le pied.'},
-      reponse: {gagneTitre: 'L’orchidée est sauvée !', gagneTexte: '3, 12, 9, 18, 21, 15, 24, 27, 30, 33 : rien que des nombres de la table de trois. Oscar arrive près de l’orchidée sans un faux pas.',
-        faux: 'Crac ! La dalle bascule. Retour à la porte.', fauxAutres: [{texte: 'Encore une dalle creuse… Relis le carnet de Paul.', fond: ''}, {texte: 'Raté ! 3, 6, 9, 12… ce sont elles qui portent.', fond: ''}]},
-      indices: ['Les dalles qui portent : 3, 6, 9, 12, 15… Compte de trois en trois.', 'Depuis le 3, monte sur le 12, puis va vers la droite : 9, puis 18.', 'Le chemin : 3, 12, 9, 18, 21, 15, 24, 27, 30, 33.']}
+        joueur: {nom: 'Oscar', photo: 'i-pion-oscar-le-goff'}, titre: '', aide: 'Lis la règle, puis touche une dalle à côté d’Oscar pour y poser le pied.',
+        but: 'sortie', regles: {on: true, liste: [{k: 'pairs', texte: 'Marche sur les nombres pairs.'}, {k: 'impairs', texte: 'Marche sur les nombres impairs.'}], lire: 6, encore: 3, trouble: 3}},   // V72 : les règles qui changent ; la porte du jardin
+      reponse: {gagneTitre: 'Oscar est sorti !', gagneTexte: 'Pairs, impairs, puis pairs encore : Oscar a suivi chaque règle à temps. La porte du jardin s’ouvre, l’orchidée est sauvée.',
+        faux: 'Crac ! La dalle bascule. Retour à la porte.', fauxAutres: [{texte: 'Encore une dalle creuse… Lis la règle tant qu’elle est nette.', fond: ''}, {texte: 'Raté ! Pairs ou impairs ? Regarde bien la règle du moment.', fond: ''}]},
+      indices: ['Quand la règle se brouille, ne bouge plus : attends la suivante, sur ta dalle.', 'Avec les pairs : 12, puis 10. Attends les impairs : 11, 25, 19, 7, 27.', 'Le chemin : (pairs) 12, 10 ; (impairs) 11, 25, 19, 7, 27 ; (pairs) 30, puis la sortie.']}
   },
 
   'q-ordre': {

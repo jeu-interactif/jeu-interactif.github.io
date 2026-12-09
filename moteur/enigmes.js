@@ -17,12 +17,12 @@ const MOINS = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-m
 const NOMS = {titre: 'Le titre',   // V64 : plus d'étiquettes (Luc : « j'en ai pas besoin »)
                photo: 'La photo', texte: 'Le texte', son: 'La bande sonore', video: 'La vidéo', regles: 'Les règles', heures: 'Les heures', plan: 'Le plan',
               temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices', pions: 'Les pions à placer', etat: 'Les messages du plan',
-              cartes: 'Les cartes', ordre: 'À remettre dans l’ordre', grille: 'Le plateau'};   // V47 ; V48 : le plateau
-const BLOCS = {plan: ['titre', 'photo', 'texte', 'son', 'video', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'reponse', 'indices'],   // V39 : les pions à placer et les messages du plan, à part du plan
-               simple: ['titre', 'photo', 'texte', 'son', 'video', 'reponse', 'indices'],
-               cartes: ['titre', 'photo', 'texte', 'son', 'video', 'cartes', 'reponse', 'indices'],   // V47 : des cartes à écarter, comme « Qui est-ce ? »
-               ordre: ['titre', 'photo', 'texte', 'son', 'video', 'ordre', 'reponse', 'indices'],   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
-               grille: ['titre', 'photo', 'texte', 'son', 'video', 'grille', 'indices']};   // V48 : un plateau à traverser, case par case (la ronde d'un gardien, les dalles sûres)
+              cartes: 'Les cartes', ordre: 'À remettre dans l’ordre', grille: 'Le plateau', pieges: 'Les pièges'};   // V73   // V47 ; V48 : le plateau
+const BLOCS = {plan: ['titre', 'photo', 'texte', 'son', 'video', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'pieges', 'reponse', 'indices'],   // V73 : « Les pièges », avant « La réponse »   // V39 : les pions à placer et les messages du plan, à part du plan
+               simple: ['titre', 'photo', 'texte', 'son', 'video', 'pieges', 'reponse', 'indices'],
+               cartes: ['titre', 'photo', 'texte', 'son', 'video', 'cartes', 'pieges', 'reponse', 'indices'],   // V47 : des cartes à écarter, comme « Qui est-ce ? »
+               ordre: ['titre', 'photo', 'texte', 'son', 'video', 'ordre', 'pieges', 'reponse', 'indices'],   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
+               grille: ['titre', 'photo', 'texte', 'son', 'video', 'grille', 'pieges', 'indices']};   // V73 : pas de « La réponse » : « Les pièges » avant « Les indices »   // V48 : un plateau à traverser, case par case (la ronde d'un gardien, les dalles sûres)
 /* V47 (Luc, 07/12 : « fais un usage de toutes les énigmes que l'on a mises en stock. Il faut que tu les fasses évoluer. Peut-être qu'elles sont trop de base ») :
    quatre modèles. « simple » : une réponse à écrire, ou un code sur un pavé de chiffres (reponse.clavier 'chiffres'), ou un mot à deviner lettre par lettre
    (le pendu : 'lettres') ; « plan » : le plan et les trajets ; « cartes » : des cartes (des suspects, des chaussures…) que le joueur écarte une à une, puis il désigne
@@ -60,6 +60,45 @@ const aideO = (sorte, mode) => !mode ? AIDE_O0 : sorte === 'textes' ? (mode === 
   : mode === 'numeros' ? 'Touche une photo : elle se retourne et montre son numéro. Puis indique l’ordre des numéros.' : 'Regarde bien chaque photo. Puis glisse les vignettes dans l’ordre.';
 const AIDES_O = [AIDE_O0].concat(...['images', 'textes', 'videos'].map(so => ['numeros', 'vignettes'].map(m => aideO(so, m))));   // les aides de départ (l'atelier les fait suivre)
 const SORTES_G = {ronde: 'Un gardien qui fait sa ronde', dalles: 'Des dalles sûres'};   // V48
+/* V71 (Luc, 09/12 : « il faut trouver un moyen que ça soit collaboratif. Il faut donc, à mon avis, s'il y a 4 joueurs, que chacun des joueurs ait une flèche pour diriger le personnage
+   et qu'un seul ait la possibilité de regarder l'image. Et il faut qu'il y en ait peut-être un qui sache dans quel sens regarde Victor […] une tête vue de dessus avec une flèche avec deux
+   petites flèches à la hauteur des yeux […] on déplace le personnage et là soudain Victor regarde dans un autre sens. Et donc il faudra pas colorer le sol ») : la ronde se joue avec des
+   flèches (↑ → ↓ ←) ; la tête du gardien, vue de dessus, dit où il regarde ; son regard ne colore plus le sol (sauf dans l'atelier, ou si on le veut).
+   À plusieurs téléphones (chacun le sien) : le 1er voit le plan (lui seul), le 2e voit la tête (lui seul), les flèches sont partagées entre tous, « Attendre » est à chacun ;
+   une flèche touchée part au serveur ; le téléphone du plan fait le pas, puis dit à tous où en est le plateau. Un seul téléphone : tout est sur le même écran. */
+const DIRS_G = [['haut', -1, 0, '↑'], ['droite', 0, 1, '→'], ['bas', 1, 0, '↓'], ['gauche', 0, -1, '←']];
+const SENS_G = {0: 'le haut', 90: 'la droite', 180: 'le bas', 270: 'la gauche'};
+const ROLES_G = {plan: 'Toi seul vois le plan : guide les autres, à voix haute.', regard: 'Toi seul sais où regarde {nom} : dis-le aux autres.',
+  fleches: 'À toi : {fleches}. Avance quand on te le dit.', rien: 'Écoute les autres : « {attendre} » quand il le faut.'};
+/* V72 (Luc, 09/12 : « des règles qui se modifient avec le temps […] soudain, il doit marcher sur les chiffres pairs, puis après sur les chiffres impairs […] La règle va devenir trouble […]
+   le personnage est bloqué […] il faut que dans les textes, on ait plusieurs règles […] le plan, il va changer de main de joueur […] dessiner une vraie sortie ») : les dalles, des règles qui changent avec le temps */
+const REGLES_D = {pairs: 'Les nombres pairs', impairs: 'Les nombres impairs', table: 'La table de…', plus: 'Plus grands que…', moins: 'Plus petits que…', vertes: 'Les dalles vertes'};
+const TEXTE_R = {pairs: 'Marche sur les nombres pairs.', impairs: 'Marche sur les nombres impairs.', table: 'Marche sur la table de {n}.', plus: 'Marche sur les nombres plus grands que {n}.',
+  moins: 'Marche sur les nombres plus petits que {n}.', vertes: 'Marche sur les dalles du carnet.'};
+const N_R = {table: [2, 3, 4, 5, 6, 7, 8, 9], plus: [5, 10, 15, 20, 25, 30], moins: [5, 10, 15, 20, 25, 30]};
+const TEMPS_R = {lire: [6, 2, 30], encore: [3, 0, 10], trouble: [3, 1, 10]};   // [de départ, au moins, au plus], en secondes
+const ROLES_D = {plan: 'À toi le plan : avance sur les dalles que les autres te disent.', regle: 'Lis la règle, et dis-la vite à {plan} !', rien: 'Le plan est chez {plan}, la règle chez {regle}. Ton tour viendra.'};
+const regle0 = (k, n) => { const N = N_R[k]; n = N ? (N.includes(+n) ? +n : N[0]) : 0; return {texte: TEXTE_R[k].replace('{n}', n), k, n, tel: 0}; };
+const texteR = r => r.texte.trim() ? r.texte : TEXTE_R[r.k].replace('{n}', r.n);
+function normRegles(r0){   // on : elles jouent ; liste : 1 à 6 règles (k : la sorte, n : son nombre, tel : le téléphone qui la lit, 0 : tous sauf le plan) ; lire, encore, trouble : les secondes
+  const r = r0 && typeof r0 === 'object' ? r0 : {}, nb = (v, [d, a, b]) => v !== null && v !== '' && Number.isFinite(+v) ? Math.max(a, Math.min(b, Math.round(+v))) : d;
+  const L = (Array.isArray(r.liste) ? r.liste : []).filter(x => x && REGLES_D[x.k]).slice(0, 6).map(x => Object.assign(regle0(x.k, x.n), {texte: txt(x.texte), tel: [1, 2, 3, 4].includes(+x.tel) ? +x.tel : 0}));
+  return {on: !!r.on, liste: L.length ? L : [regle0('pairs'), regle0('impairs')], lire: nb(r.lire, TEMPS_R.lire), encore: nb(r.encore, TEMPS_R.encore), trouble: nb(r.trouble, TEMPS_R.trouble),
+    plan: r.plan === 'un' ? 'un' : 'tourne', titre: txt(r.titre, 'La règle'), encoreTxt: txt(r.encoreTxt, 'Vite ! Plus que {s} s pour avancer.'),
+    troubleTxt: txt(r.troubleTxt, 'La règle se brouille… Ne bouge plus !'), bloque: txt(r.bloque, 'Trop tard : la règle se brouille. Attends la suivante.')};
+}
+function sureR(g, i, r){   // V72 : cette dalle porte-t-elle le joueur, avec cette règle ? (le départ et l'arrivée : toujours)
+  if(i === g.depart || i === g.arrivee) return true; if(!r) return false;
+  if(r.k === 'vertes') return g.sures.includes(i);
+  const t = String(g.signes[i] || '').trim(); if(!/^-?\d+$/.test(t)) return false; const v = +t;
+  return r.k === 'pairs' ? v % 2 === 0 : r.k === 'impairs' ? Math.abs(v % 2) === 1 : r.k === 'table' ? v % r.n === 0 : r.k === 'plus' ? v > r.n : r.k === 'moins' ? v < r.n : false;
+}
+const PORTE_S = '<defs><linearGradient id="gLumS" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff4c2"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></linearGradient></defs>'   // V72 : la porte, vue de dessus (le mur en y = 50 ; dehors : en haut)
+  + '<path d="M22 50 L6 0 H94 L78 50 Z" fill="url(#gLumS)"/><path d="M14 46 H86 V54 H14 Z" fill="#fff8de"/>'
+  + '<rect x="6" y="44" width="12" height="12" rx="2" fill="#5a3a1f"/><rect x="82" y="44" width="12" height="12" rx="2" fill="#5a3a1f"/>'
+  + '<path d="M22 50 A60 60 0 0 1 52 -2" fill="none" stroke="#fff8de" stroke-width="1.6" stroke-dasharray="3 3" opacity=".8"/>'
+  + '<g transform="rotate(-30 82 50)"><rect x="78" y="-9" width="8" height="60" rx="2" fill="#a26f3f" stroke="#5a3a1f" stroke-width="2"/><circle cx="82" cy="2" r="2.4" fill="#f0c95a"/></g>';
+const TRAPPE_S = '<rect x="14" y="14" width="72" height="72" rx="5" fill="#2a1d12" stroke="#5a3a1f" stroke-width="5"/><path d="M24 32 H76 M24 46 H76 M24 60 H76 M24 74 H76" stroke="#8a6a46" stroke-width="5" stroke-linecap="round"/>';
 const MINI_G = 3, MAXI_G = 10;
 /* ---- V46 (Luc, 07/12 : « il y en a un qui a le digicode et l'autre qui a l'énigme […] un qui a le plan, l'autre qui a les témoignages, et le troisième qui doit mettre la réponse.
    C'est collaboratif […] Facile, les enfants de moins de 10 ans […] Réflexion, les plus âgés […] Sympathique, les adolescents ») : à plusieurs, chaque partie de l'énigme
@@ -83,7 +122,7 @@ function repartir(J, N){   // J : les joueurs ({prenom, age}) ; N : les sortes d
   I.filter(i => !pris.has(i)).forEach(i => { const s = sorteAge(age(i)), n = ordre.includes(s) ? s : ordre.slice().sort((a, b) => Math.abs(age(i) - CIBLE_AGE[a]) - Math.abs(age(i) - CIBLE_AGE[b]))[0]; R[n].push(i); });   // les autres aident ceux de leur âge
   return R;
 }
-const PC0 = {titre: 'large', photo: 'large', texte: 'large', son: 'large', video: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large', cartes: 'gauche', ordre: 'large', grille: 'large'};
+const PC0 = {titre: 'large', photo: 'large', texte: 'large', son: 'large', video: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large', cartes: 'gauche', ordre: 'large', grille: 'large', pieges: 'large'};
 const COULEURS = ['#c2412d', '#2f6fb0', '#a8790a', '#6b3fa0', '#2e8b57', '#c2185b', '#00838f', '#6d4c41'];
 const MAXI_P = 8, MAXI_H = 8;
 
@@ -174,7 +213,7 @@ const GRILLE_DALLES = {sorte: 'dalles', cols: 5, rangs: 6, depart: 25, arrivee: 
   signes: ['14', '22', '8', '30', '33', '25', '19', '7', '27', '16', '11', '20', '13', '24', '26', '10', '17', '21', '15', '28', '12', '9', '18', '36', '29', '3', '31', '34', '35', '32']};
 const MENEUR_G = {dalles: '🏠 L’écran du meneur : toi seul vois les dalles sûres (en vert). Touche la dalle où le joueur pose le pied : si elle cède, le téléphone fait « crac », et il repart du départ.',
   ronde: '🏠 L’écran du meneur : le chemin du gardien est numéroté. Touche la case où va le joueur, ou « Attendre » : le gardien avance d’un pas, et le téléphone dit s’il le voit.'};   // V52
-const AIDE_G = {ronde: 'Touche une case à côté de toi pour avancer, ou « Attendre ». À chaque fois, le gardien fait un pas.', dalles: 'Touche une dalle à côté de toi pour y poser le pied.'};
+const AIDE_G = {ronde: 'Avance avec les flèches (ou touche une case à côté de toi), ou « Attendre ». À chaque fois, le gardien fait un pas.', dalles: 'Touche une dalle à côté de toi pour y poser le pied.'};
 function modele(type, q){   // une nouvelle énigme, d'après une énigme de la galerie (q)
   const blocs = t => BLOCS[t].map(id => NEUFS.includes(id) ? {id, cache: true, neuf: true, pc: PC0[id]} : {id, cache: false, pc: PC0[id]});   // V67 : la bande sonore et la vidéo, cachées tant qu'elles sont vides
   if(type === 'plan'){ const x = clone(PLAN); if(q){ x.source = q.id; if(q.nom) x.titre = q.nom; } x.blocs = blocs('plan'); return x; }
@@ -218,7 +257,35 @@ const normAutres = L => (Array.isArray(L) ? L : []).filter(v => v && typeof v ==
    chapitre 4, bande sonore, chapitre 5, vidéo […] le texte de la bande sonore qu'on écrit, Et il y aura la voix et il y aura aussi le carré enregistrement avec le haut-parleur ») :
    deux blocs après le texte. La bande sonore (X.son) : son texte, lu par une voix de l'appareil, ou un enregistrement de la galerie à la place ; le joueur l'écoute avec sa touche.
    La vidéo (X.video) : une vidéo de la galerie, que le joueur regarde en grand, avec le son ; son texte (ce qui y est dit) et son storyboard. Cachés tant qu'ils sont vides (neuf). */
-const NEUFS = ['son', 'video'];
+const NEUFS = ['son', 'video', 'pieges'];   // V73 : « Les pièges » aussi : cachés tant qu'aucun n'est choisi
+/* V73 (Luc, 09/12 : « pour le pendu, on va rajouter […] le chapitre les pièges. Et par exemple, comme piège numéro 1, c'est que toutes les 3 secondes, il y a une série de lettres qu'ils
+   avaient données qui va redisparaître et qui sera obligé de refaire. Ou piège numéro 2, à la fin, quand il est presque à la fin, pour un mot qui n'a pas de S, eh ben, on rajoute un petit
+   tiret pour mettre le mot au pluriel. Cela ne marche pas s'il y a un S dans le mot. […] Et si tu as d'autres idées de pièges, autant le préciser. Il faut d'ailleurs peut-être penser à faire
+   des pièges dans les autres énigmes. Donc, il faudrait peut-être créer la case les pièges. À chaque fois avant la case la réponse. Ou s'il n'y a pas de case la réponse, le mettre avant la
+   case les indices ») : chaque énigme a « Les pièges » ; chaque piège : allumé ou non, ses réglages, son message. Ils jouent tant que la case se voit (son œil ouvert).
+   Ils comptent dès que le joueur touche l'énigme ; jamais dans l'atelier quand on la modifie. pour : là où le piège marche (le pendu : 'lettres', le pavé : 'chiffres', les cartes, l'ordre). */
+const PIEGES = {
+  effacer: {nom: 'Des lettres trouvées s’effacent', noms: {chiffres: 'Les chiffres tapés s’effacent'}, seul: {nombre: ['lettres']}, pour: ['lettres', 'chiffres'], p: {secondes: [3, 2, 120], nombre: [2, 1, 5], fois: [3, 1, 30]},
+    message: 'Piège ! Une partie de ce que tu avais trouvé s’est effacée : refais-la.',
+    aide: 'Toutes les quelques secondes, des lettres déjà trouvées disparaissent du mot (sur le pavé : les chiffres tapés s’effacent). Le joueur doit les refaire.'},
+  pluriel: {nom: 'Le mot passe au pluriel', pour: ['lettres'], p: {reste: [1, 0, 3]}, message: 'Piège ! Le mot passe au pluriel : il lui manque une lettre.',
+    aide: 'Presque à la fin, une case de plus s’ajoute au bout du mot : le S du pluriel. Il faut le trouver aussi.'},
+  melange: {nom: 'Les touches changent de place', pour: ['lettres', 'chiffres'], p: {}, message: 'Piège ! Les touches ont changé de place.',
+    aide: 'À chaque erreur, les lettres (ou les chiffres du pavé) se mélangent : il faut les chercher de nouveau.'},
+  chrono: {nom: 'Le temps presse', pour: ['lettres'], p: {secondes: [15, 5, 120]}, message: 'Trop lent ! Le dessin avance.',
+    aide: 'Si le joueur ne trouve pas de bonne lettre à temps, le dessin avance tout seul, comme une erreur.'},
+  revenir: {nom: 'Les cartes écartées reviennent', pour: ['cartes'], p: {secondes: [20, 3, 300]}, message: 'Piège ! Une carte écartée est revenue.',
+    aide: 'De temps en temps, une carte que le joueur avait écartée revient : il doit se souvenir pourquoi il l’avait écartée.'},
+  bouger: {nom: 'Des cases changent de place', noms: {cartes: 'Des cartes changent de place'}, pour: ['cartes', 'ordre'], p: {secondes: [20, 3, 300]}, message: 'Piège ! Deux cases ont changé de place.',
+    aide: 'De temps en temps, deux cartes (ou deux cases à remettre dans l’ordre) échangent leur place.'}};
+const PIEGES_P = {secondes: 'Toutes les combien de secondes', nombre: 'Combien de lettres à chaque fois', fois: 'Combien de fois en tout', reste: 'Quand il reste combien de lettres à trouver'};
+const ANNONCE_P = 'Attention : cette énigme cache des pièges !';
+const nomP = (d, so) => (d.noms && d.noms[so]) || d.nom;   // V73 : le nom d'un piège, selon l'énigme
+const sorteP = X => X.modele === 'simple' ? (X.reponse && X.reponse.clavier) || 'texte' : X.modele;   // là où un piège peut jouer
+function normPieges(v){ const x = v && typeof v === 'object' ? v : {}, o = {annonce: txt(x.annonce, ANNONCE_P)};
+  Object.entries(PIEGES).forEach(([k, d]) => { const z = x[k] && typeof x[k] === 'object' ? x[k] : {}; o[k] = {on: !!z.on, message: txt(z.message, d.message)};
+    Object.entries(d.p).forEach(([q, [v0, mi, ma]]) => { const n = Math.round(+z[q]); o[k][q] = Number.isFinite(n) && z[q] !== '' && z[q] != null ? Math.max(mi, Math.min(ma, n)) : v0; }); });
+  return o; }
 const normBS = v => { const x = v && typeof v === 'object' ? v : {}; return {texte: txt(x.texte), voix: VOIX_ID.has(x.voix) ? x.voix : '', enreg: txt(x.enreg), bouton: txt(x.bouton).trim() ? x.bouton : 'Écouter'}; };
 const normBV = v => { const x = v && typeof v === 'object' ? v : {}; return {texte: txt(x.texte), video: txt(x.video), idee: txt(x.idee)}; };
 /* V68 (Luc, 08-09/12 : « j'aurais besoin de plusieurs photos et j'aurais besoin de plusieurs textes […] quatre textes permettent de résoudre l'énigme […] quand il n'y a qu'un seul
@@ -254,6 +321,7 @@ function normaliser(x0){   // répare une énigme (venue d'un ancien atelier, ou
   const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {};
   o.messages = normMessages(x.messages);   // V42
   o.vote = normVote(x.vote);   // V65
+  o.pieges = normPieges(x.pieges);   // V73
   if(t === 'simple'){
     o.reponse = {question: txt(r.question, d.reponse.question), acceptes: Array.isArray(r.acceptes) ? r.acceptes.filter(s => typeof s === 'string') : [],
                  gagneTitre: txt(r.gagneTitre, d.reponse.gagneTitre), gagneTexte: txt(r.gagneTexte), faux: txt(r.faux, d.reponse.faux),
@@ -342,7 +410,11 @@ function normGrille(c0){
   const fig = (f, nom) => { f = f && typeof f === 'object' ? f : {}; return {nom: txt(f.nom, nom), photo: txt(f.photo), photoIdee: txt(f.photoIdee)}; };
   return {sorte, cols, rangs, murs, depart, arrivee, chemin, vue: Math.max(1, Math.min(8, Math.round(+c.vue || 3))), sures,
           signes: Array.from({length: n}, (v, i) => txt(s0[i]).slice(0, 6)), gardien: fig(c.gardien, 'Le gardien'), joueur: fig(c.joueur, 'Toi'),
-          titre: txt(c.titre), aide: txt(c.aide, AIDE_G[sorte]), attendre: txt(c.attendre).trim() ? c.attendre : 'Attendre'};
+          titre: txt(c.titre), aide: txt(c.aide, AIDE_G[sorte]), attendre: txt(c.attendre).trim() ? c.attendre : 'Attendre',
+          sol: !!c.sol, roles: c.roles !== false, regardTxt: txt(c.regardTxt, '{nom} regarde vers {sens}.'),   // V71 : le regard au sol, les rôles à plusieurs, la phrase sous la tête
+          rolePlan: txt(c.rolePlan, ROLES_G.plan), roleRegard: txt(c.roleRegard, ROLES_G.regard), roleFleches: txt(c.roleFleches, ROLES_G.fleches), roleRien: txt(c.roleRien, ROLES_G.rien),
+          regles: normRegles(c.regles), but: c.but === 'sortie' ? 'sortie' : 'etoile', sortieTxt: txt(c.sortieTxt, 'Sortie'),   // V72 : les règles qui changent ; une vraie sortie dessinée
+          rolePlanD: txt(c.rolePlanD, ROLES_D.plan), roleRegle: txt(c.roleRegle, ROLES_D.regle), roleRienD: txt(c.roleRienD, ROLES_D.rien)};
 }
 const rcG = (g, i) => [Math.floor(i/g.cols), i % g.cols];
 const colleG = (g, a, b) => { const [r, c] = rcG(g, a), [r2, c2] = rcG(g, b); return Math.abs(r - r2) + Math.abs(c - c2) === 1; };
@@ -367,6 +439,16 @@ function vueG(g, k, R){   // ce que voit le gardien à son pas k : sa case, et d
 }
 function resoudreGrille(g0){   // la plus courte façon de gagner : {ok, pas, attentes, chemin} ; sinon {ok: false, pb} (ce qui ne va pas, pour l'atelier)
   const g = normGrille(g0);
+  if(g.sorte === 'dalles' && g.regles.on){   // V72 : les règles changent : on peut aussi attendre la suivante, sur sa dalle (le temps de chaque règle n'est pas compté)
+    const L = g.regles.liste, n = L.length, cle = (p, k) => p*n + k, prev = new Map([[cle(g.depart, 0), -1]]), Q = [[g.depart, 0]]; let fin = -1;
+    for(let h = 0; h < Q.length && fin < 0; h++){ const [p, k] = Q[h];
+      const suite = voisinsG(g, p).filter(q => sureR(g, q, L[k])).map(q => [q, k]).concat([[p, (k + 1) % n]]);
+      for(const [q, k2] of suite){ const z = cle(q, k2); if(prev.has(z)) continue; prev.set(z, cle(p, k)); if(q === g.arrivee){ fin = z; break; } Q.push([q, k2]); } }
+    if(fin < 0) return {ok: false, pb: 'Aucun chemin ne mène du départ à l’arrivée, même en attendant les autres règles : change les règles ou les nombres.'};
+    const Z = []; for(let z = fin; z >= 0; z = prev.get(z)) Z.unshift(z);
+    const ch = Z.map(z => Math.floor(z/n)), rk = Z.map(z => z % n);
+    return {ok: true, pas: ch.filter((v, i) => i && v !== ch[i - 1]).length, attentes: rk.filter((v, i) => i && v !== rk[i - 1]).length, chemin: ch, regles: rk};
+  }
   if(g.sorte === 'dalles'){
     const S = new Set(g.sures);
     if(!S.has(g.depart)) return {ok: false, pb: 'La dalle du départ n’est pas une dalle sûre.'};
@@ -649,7 +731,44 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .enq .g-case{position:relative;display:grid;place-items:center;min-width:0;min-height:0;transition:background-color .25s,box-shadow .25s}
 .enq .g-ronde .g-case{background:#c9a679 linear-gradient(180deg,rgba(255,255,255,.08),rgba(80,50,20,.1));box-shadow:inset 0 0 0 .5px rgba(70,45,20,.4)}
 .enq .g-ronde .g-case.mur{background:repeating-linear-gradient(90deg,#8c2f25 0 6px,#2f5a4a 6px 11px,#c79b3b 11px 15px,#5a3d7a 15px 21px,#3b2a1c 21px 23px);box-shadow:inset 0 0 0 4px #4a3322,inset 0 -7px 0 4px #4a3322}
-.enq .g-ronde .g-case.vu{background-color:#f3d77e;box-shadow:inset 0 0 16px rgba(255,180,40,.95)}
+.enq .g-ronde.g-sol .g-case.vu{background-color:#f3d77e;box-shadow:inset 0 0 16px rgba(255,180,40,.95)}   /* V71 : le regard au sol : dans l'atelier, ou si on le veut */
+/* V71 : la tête du gardien vue de dessus ; les flèches ; ce que fait ce téléphone ; le plan caché (un autre téléphone l'a) */
+.enq .g-tete{display:flex;flex-direction:column;align-items:center;margin-top:12px}
+.enq .g-tete svg{width:132px;height:132px;overflow:visible}
+.enq .g-tete-r{transform:rotate(var(--a));transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.enq .g-sens{margin:4px 0 0;text-align:center;font-weight:600}
+.enq .g-fleches{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.enq .btn.g-fleche{min-width:64px;min-height:52px;font-size:28px;line-height:1;font-weight:700}
+.enq .g-regle{position:relative;max-width:420px;margin:12px auto 0;padding:10px 14px 15px;border-radius:12px;background:rgba(255,248,225,.96);color:#2b2118;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.28);overflow:hidden}
+.enq .g-regle-t{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a3a;font-weight:700}
+.enq .g-regle-t small{font-size:11px;letter-spacing:0;color:#9b7b5a}
+.enq p.g-regle-x{margin:4px 0 0;font:700 22px/1.25 "Cormorant Garamond",Georgia,serif;color:#2b2118;transition:filter .7s,opacity .7s}
+.enq p.g-regle-n{margin:6px 0 0;font-size:13px;font-weight:700;color:#b5452a}
+.enq .g-regle-b{position:absolute;left:0;bottom:0;width:100%;height:5px;background:#2f8f6f;transform-origin:left center;transform:scaleX(var(--p));transition:transform 1s linear,background-color .3s}
+.enq .g-regle.ph-encore .g-regle-x{opacity:.5}
+.enq .g-regle.ph-encore .g-regle-b{background:#d9822b}
+.enq .g-regle.ph-trouble .g-regle-x{filter:blur(6px);opacity:.65}
+.enq .g-regle.ph-trouble .g-regle-b{background:#9b948a}
+.enq .g-regle.ailleurs .g-regle-x{opacity:.45}
+.enq .g-plateau.g-brouille .g-case{filter:saturate(.45) brightness(.82)}
+.enq .g-plateau.g-a-haut{margin-top:38px}
+.enq .g-plateau.g-a-bas{margin-bottom:24px}
+.enq .g-plateau.g-a-gauche,.enq .g-plateau.g-a-droite{width:calc(100% - 44px)}
+.enq .g-sortie{position:absolute;inset:0;z-index:2;pointer-events:none}
+.enq .g-porte{position:absolute;overflow:visible}
+.enq .s-haut .g-porte{left:0;top:calc(-50% - 2px);width:100%;height:80%}
+.enq .s-bas .g-porte{left:0;top:calc(70% + 2px);width:100%;height:80%}
+.enq .s-gauche .g-porte{top:0;left:calc(-50% - 2px);width:80%;height:100%}
+.enq .s-droite .g-porte{top:0;left:calc(70% + 2px);width:80%;height:100%}
+.enq .s-milieu .g-porte{left:6%;top:6%;width:88%;height:88%}
+.enq .g-sortie-t{position:absolute;left:50%;top:6%;transform:translateX(-50%);padding:1px 5px;border-radius:4px;background:#1f8a4c;color:#fff;font:800 10px/1.3 system-ui,-apple-system,sans-serif;font-size:calc(15cqw / var(--g-cols));letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.enq .s-bas .g-sortie-t{top:auto;bottom:6%}
+.enq .s-gauche .g-sortie-t{left:5%;transform:none}
+.enq .s-droite .g-sortie-t{left:auto;right:5%;transform:none}
+.enq .g-case.arr .g-signe{z-index:3}
+.enq .g-role{margin:0 0 8px;text-align:center;font-weight:600}
+.enq .g-plateau.g-cache{display:none}
+@media (prefers-reduced-motion: reduce){.enq .g-tete-r{transition:none}}
 .enq .g-case.dep{outline:3px solid rgba(47,143,111,.85);outline-offset:-6px}
 .enq .g-but{position:relative;z-index:1;font-size:26px;font-size:calc(52cqw / var(--g-cols));line-height:1;color:#ffd666;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 .enq .g-num{position:absolute;left:3px;top:2px;z-index:1;font:600 10px/1 Inter,system-ui,sans-serif;color:rgba(60,35,15,.75)}
@@ -683,6 +802,13 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .enq .mot .m-esp{width:12px}
 .enq .mot .m-sig{font:700 23px/36px Inter,system-ui,sans-serif;color:var(--e-soft)}
 .enq .pendu .reste{text-align:center;margin-top:4px}
+/* V73 : les pièges : l'annonce ; la case du pluriel qui arrive ; ce qui vient de bouger */
+.enq p.pg-annonce{margin:0;text-align:center;color:#e8b07a;font-weight:600}
+.enq .mot .m-pl{animation:pgPl .6s ease}
+@keyframes pgPl{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:none;opacity:1}}
+.enq .pg-flash{animation:pgFl .9s ease}
+@keyframes pgFl{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px rgba(232,176,122,.85)}}
+@media (prefers-reduced-motion: reduce){.enq .mot .m-pl,.enq .pg-flash{animation:none}}
 .enq .lettres{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-top:10px}
 .enq .lettres button{min-height:42px;padding:0;border-radius:10px;border:1px solid var(--e-line);background:rgba(255,255,255,.05);color:#ece4d6;font:600 17px Inter,system-ui,sans-serif;cursor:pointer}
 .enq .lettres button.bon{background:rgba(95,191,138,.25);border-color:#5fbf8a;opacity:1}
@@ -1115,7 +1241,9 @@ function rendre(hote, data0, opts0){
   // ce que le joueur a fait : gardé quand l'atelier change un texte
   const S = {pos: [], t: 0, pion: null, temoin: 0, qui: null, quand: null, ind: 0, rep: '', fin: false,
              barrees: new Set(), carte: null, choix: [], desig: [], justes: '', ordre: null, osel: -1, ordreR: null, tourne: new Set(), lettres: new Set(), nErr: 0,   // V47 : les cartes écartées, la carte choisie, l'ordre des cases, les lettres essayées
-             gp: null, gk: 0, gbloque: false, casses: new Set(), gvus: new Set()};   // V48 : la case du joueur, le pas du gardien, les dalles cassées, celles où il a marché
+             gp: null, gk: 0, gbloque: false, casses: new Set(), gvus: new Set(),   // V48 : la case du joueur, le pas du gardien, les dalles cassées, celles où il a marché
+             gquoi: '', rk: 0, rn: 0, rph: 'lire', rt: 0,   // V72 : la règle du moment, sa phase (lire, encore, trouble), ses secondes ; V71 : ce qui vient d'arriver sur le plateau (pris, tombe, gagne), dit aux autres téléphones
+             pgGo: false, pgT: 0, pgEff: 0, pgBon: 0, pgPluriel: false, pgClav: null, pgPave: null};   // V73 : les pièges (partis ? depuis combien de secondes, déjà effacé combien de fois…)
   let glisse = null, effT = null;
   const racine = document.createElement('div'); racine.className = 'enq'; hote.appendChild(racine);
   const boites = () => O.libre && typeof O.libre === 'object' ? O.libre : null;   // V37 : chaque bloc dans sa boîte, placée dans l'atelier comme un élément
@@ -1249,10 +1377,13 @@ function rendre(hote, data0, opts0){
   const longCode = () => { if(X.modele === 'ordre') return nbO();   // V69 : une case par image
     const a = X.reponse.acceptes.map(norm).find(Boolean) || ''; return Math.max(1, Math.min(8, a.length || 4)); };
   const hCases = () => Array.from({length: longCode()}, (v, k) => `<span class="${k === S.rep.length ? 'ici' : ''}">${esc(S.rep[k] || '')}</span>`).join('');
-  const hPave = () => `<div class="code-cases" aria-live="polite">${hCases()}</div><div class="pave">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'vide'].map(k => k === 'vide' ? '<span></span>'
+  const PAVE0 = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'vide'];
+  const paveK = () => { if(!S.pgPave) return PAVE0; const d = [...S.pgPave]; return PAVE0.map(k => /^\d$/.test(k) ? d.shift() : k); };   // V73 : les chiffres mélangés (un piège)
+  const hPave = () => `<div class="code-cases" aria-live="polite">${hCases()}</div><div class="pave">${paveK().map(k => k === 'vide' ? '<span></span>'
     : `<button type="button" class="p-touche" data-pk="${k}"${k === 'del' ? ' aria-label="Effacer"' : ''}>${k === 'del' ? '⌫' : k}</button>`).join('')}</div>`
     + `<div class="row"><button class="btn full valider t-bloc" type="button"${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div>`;
-  const motPendu = () => (X.reponse.acceptes.find(s => s.trim()) || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const motBase = () => (X.reponse.acceptes.find(s => s.trim()) || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const motPendu = () => motBase() + (S.pgPluriel ? 'S' : '');   // V73 : le piège du pluriel : un S de plus au bout
   function svgPendu(err, n){
     const k = Math.min(10, Math.round(err*10/n)), T = ['<path d="M8 112H72"/>', '<path d="M24 112V8"/>', '<path d="M24 8H76"/>', '<path d="M24 30L46 8"/>', '<path d="M76 8V24"/>',
       '<circle cx="76" cy="33" r="9"/>', '<path d="M76 42V72"/>', '<path d="M76 50L63 62"/>', '<path d="M76 50L89 62"/>', '<path d="M76 72L66 93M76 72L86 93"/>'];
@@ -1260,51 +1391,117 @@ function rendre(hote, data0, opts0){
   }
   function hPendu(){
     const mot = motPendu(), L = S.lettres, n = X.reponse.essais;
-    const m = [...mot].map(ch => /[A-Z]/.test(ch) ? `<span class="m-l">${L.has(ch) ? ch : ''}</span>` : ch === ' ' ? '<span class="m-esp"></span>' : `<span class="m-sig">${esc(ch)}</span>`).join('');
+    const m = [...mot].map((ch, i) => /[A-Z]/.test(ch) ? `<span class="m-l${S.pgPluriel && i === mot.length - 1 ? ' m-pl' : ''}">${L.has(ch) ? ch : ''}</span>` : ch === ' ' ? '<span class="m-esp"></span>' : `<span class="m-sig">${esc(ch)}</span>`).join('');
     return `<div class="card choix pendu" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="p-haut">${svgPendu(S.nErr, n)}<p class="mot" aria-live="polite">${m}</p></div>`
       + `<p class="note reste"${zk('reponse.reste')}>${esc(X.reponse.reste.replace('{n}', Math.max(0, n - S.nErr)))}</p>`
-      + `<div class="lettres">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(ch => `<button type="button" class="${L.has(ch) ? (mot.includes(ch) ? 'bon' : 'rate') : ''}" data-l="${ch}"${L.has(ch) || S.fin ? ' disabled' : ''}>${ch}</button>`).join('')}</div></div>`;
+      + `<div class="lettres">${(S.pgClav || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')).map(ch => `<button type="button" class="${L.has(ch) ? (mot.includes(ch) ? 'bon' : 'rate') : ''}" data-l="${ch}"${L.has(ch) || S.fin ? ' disabled' : ''}>${ch}</button>`).join('')}</div></div>`;
   }
   function majPendu(){ const z = $r('.pendu'); if(!z) return; const f = z.contains(z.ownerDocument.activeElement); z.outerHTML = hPendu();
     if(f){ const n = $r('.pendu'); if(n) n.focus({preventScroll: true}); } }   // le clavier de l'ordinateur continue de taper dedans
+  const resteP = () => new Set([...motPendu()].filter(c => /[A-Z]/.test(c) && !S.lettres.has(c))).size;   // V73 : combien de lettres restent à trouver
+  function perduP(){ rate(null); setTimeout(() => { S.lettres.clear(); S.nErr = 0; S.pgPluriel = false; majPendu(); }, 1600); }   // perdu : le mot revient, tout neuf
   function lettre(ch){
     const mot = motPendu(); if(S.fin || !mot || S.lettres.has(ch) || S.nErr >= X.reponse.essais) return;
-    S.lettres.add(ch); vib(10); if(!mot.includes(ch)) S.nErr++;
+    S.pgGo = true; S.lettres.add(ch); vib(10);
+    if(!mot.includes(ch)){ S.nErr++; if(pgOn('melange')){ S.pgClav = melangerL('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')); toastP('melange'); } }   // V73 : les touches se mélangent
+    else S.pgBon = S.pgT;
+    if(pgOn('pluriel') && !S.pgPluriel && !motBase().includes('S') && resteP() <= X.pieges.pluriel.reste){ S.pgPluriel = true; S.lettres.delete('S'); toastP('pluriel'); }   // V73 : presque à la fin : au pluriel
     majPendu();
-    if([...mot].filter(c => /[A-Z]/.test(c)).every(c => S.lettres.has(c))){ setTimeout(() => gagne(X.reponse.gagneTitre, X.reponse.gagneTexte), 450); return; }
-    if(S.nErr >= X.reponse.essais){ rate(null); setTimeout(() => { S.lettres.clear(); S.nErr = 0; majPendu(); }, 1600); }   // perdu : le mot revient, tout neuf
+    if(!resteP()){ setTimeout(() => gagne(X.reponse.gagneTitre, X.reponse.gagneTexte), 450); return; }
+    if(S.nErr >= X.reponse.essais) perduP();
+  }
+  /* V73 : les pièges : chaque seconde (le joueur a commencé, l'énigme n'est pas finie, la page se voit) */
+  const melangerL = L => { const a = [...L]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function pgOn(k){ const b = X.blocs.find(z => z.id === 'pieges'), d = PIEGES[k]; return !!(b && !b.cache && X.pieges[k] && X.pieges[k].on && d && d.pour.includes(sorteP(X))); }
+  function toastP(k){ const t = X.pieges[k].message; if(!t.trim()) return; toast(hote, t, true, X.messages.faux, O, '', 'pieges.' + k + '.message'); vib(60); if(X.messages.faux.son === 'voix') dire(t, X.messages.faux.timbre); }
+  const echanger = (A, i, j) => { const t = A[i]; A[i] = A[j]; A[j] = t; };
+  const deuxAuHasard = n => { const i = Math.floor(Math.random()*n); let j = Math.floor(Math.random()*(n - 1)); if(j >= i) j++; return [i, j]; };
+  function ticP(){
+    if(O.edition || S.fin || !S.pgGo || document.hidden || !racine.isConnected) return;
+    S.pgT++; const P = X.pieges, so = sorteP(X), t = S.pgT;
+    if(pgOn('effacer') && S.pgEff < P.effacer.fois && t % P.effacer.secondes === 0){
+      if(so === 'lettres'){ const mot = motPendu(), bons = [...S.lettres].filter(c => mot.includes(c));
+        if(bons.length && resteP()){ melangerL(bons).slice(0, P.effacer.nombre).forEach(c => S.lettres.delete(c)); S.pgEff++; majPendu(); toastP('effacer'); } }
+      else if(so === 'chiffres' && S.rep){ S.rep = ''; S.pgEff++; const c = $r('.code-cases'); if(c) c.innerHTML = hCases(); toastP('effacer'); }
+    }
+    if(pgOn('chrono') && so === 'lettres' && t - S.pgBon >= P.chrono.secondes && S.nErr < X.reponse.essais){
+      S.pgBon = t; S.nErr++; majPendu(); toastP('chrono'); if(S.nErr >= X.reponse.essais) perduP(); }
+    if(pgOn('revenir') && t % P.revenir.secondes === 0 && S.barrees.size){
+      const id = melangerL([...S.barrees])[0]; S.barrees.delete(id);
+      zones().forEach(w => w.querySelectorAll(`.carte[data-c="${id}"]`).forEach(b => { b.classList.remove('barree'); b.setAttribute('aria-pressed', 'false'); b.classList.add('pg-flash'); setTimeout(() => b.classList.remove('pg-flash'), 900); }));
+      majRepC(); toastP('revenir'); }
+    if(pgOn('bouger') && t % P.bouger.secondes === 0){
+      if(so === 'cartes'){ const G = zones().flatMap(w => [...w.querySelectorAll('.cartes-g')]).filter(g => g.children.length > 1), g = G[Math.floor(Math.random()*G.length)];
+        if(g){ const [i, j] = deuxAuHasard(g.children.length), A = g.children[i], B = g.children[j], tmp = document.createElement('span');
+          g.replaceChild(tmp, A); g.replaceChild(A, B); g.replaceChild(B, tmp); [A, B].forEach(n => { n.classList.add('pg-flash'); setTimeout(() => n.classList.remove('pg-flash'), 900); }); toastP('bouger'); } }
+      else if(so === 'ordre'){ const vg = repO() && X.reponse.mode === 'vignettes', A = vg ? S.ordreR : S.ordre;
+        if(A && A.length > 1){ const [i, j] = deuxAuHasard(A.length); echanger(A, i, j); majOrdre(); toastP('bouger'); } }
+    }
   }
   function chiffre(k){
-    if(S.fin) return;
+    if(S.fin) return; S.pgGo = true;   // V73 : les pièges partent
     if(k === 'del') S.rep = S.rep.slice(0, -1); else if(S.rep.length < longCode()) S.rep += k;
     vib(8); const c = $r('.code-cases'); if(c) c.innerHTML = hCases();
     if(k !== 'del' && S.rep.length === longCode()) setTimeout(valider, 250);   // le code est complet : on essaie, comme un vrai digicode
   }
   /* -- V48 : le plateau -- */
+  const telsG = () => [...new Set(joueursO().map(j => +j.tel || 1))].sort((a, b) => a - b);
+  function rolesG(){   // V71 : ce que voit ce téléphone : le plan, la tête du gardien, ses flèches ; chef : c'est lui qui fait les pas
+    const g = X.grille, pa = O.partie, T = telsG(), moi = pa && pa.ensemble === 'chacun' ? +pa.moi || 0 : 0, i = T.indexOf(moi), N = T.length;
+    const dal = g.sorte === 'dalles' && g.regles.on;   // V72 : les dalles aux règles qui changent : le plan change de main, les autres lisent la règle
+    if(O.edition || O.meneur || !(g.sorte === 'ronde' || dal) || !g.roles || N < 2 || i < 0) return {seul: true, plan: true, regard: g.sorte === 'ronde', regle: true, fleches: DIRS_G.map(d => d[0]), chef: true};
+    if(dal){ const h = g.regles.plan === 'un' ? 0 : S.rn % N, lit = liseurD(T, h); return {seul: false, plan: i === h, regle: lit.includes(i), fleches: [], chef: i === 0, h, lit, T}; }
+    return {seul: false, plan: i === 0, regard: i === 1, fleches: DIRS_G.filter((d, k) => k % N === i).map(d => d[0]), chef: i === 0};
+  }
+  const sensG = () => { const g = X.grille, R = rondeG(g); if(!R.length) return 180; const a = R[S.gk % R.length]; return dirG(g, a, R[(S.gk + 1) % R.length]); };
+  const regardTxt = d => X.grille.regardTxt.replace(/\{nom\}/g, X.grille.gardien.nom).replace(/\{sens\}/g, SENS_G[d] || '');
+  /* la tête du gardien, vue de dessus, le nez vers le haut (puis tournée) : ses cheveux, son visage, ses yeux ; une flèche devant le nez, et deux petites aux yeux */
+  const TETE_G = '<path d="M0 -12 L-30 -50 L30 -50 Z" fill="rgba(243,215,126,.22)"/>'
+    + '<ellipse cx="-27" cy="2" rx="5" ry="9" fill="#d9a77c"/><ellipse cx="27" cy="2" rx="5" ry="9" fill="#d9a77c"/><circle r="26" fill="#4a3022"/>'
+    + '<path d="M-23 -12 A26 26 0 0 1 23 -12 Q0 -3 -23 -12 Z" fill="#d9a77c"/><path d="M-4 -25 Q0 -31 4 -25 Z" fill="#c88f66"/>'
+    + '<ellipse cx="-9" cy="-17" rx="4" ry="3" fill="#fff"/><ellipse cx="9" cy="-17" rx="4" ry="3" fill="#fff"/><circle cx="-9" cy="-18" r="1.8" fill="#1a1a1a"/><circle cx="9" cy="-18" r="1.8" fill="#1a1a1a"/>'
+    + '<g fill="none" stroke="#ffcf4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -31 V-46 M-6 -40 L0 -46 L6 -40"/>'
+    + '<path d="M-9 -22 V-30 M-12 -27 L-9 -30 L-6 -27"/><path d="M9 -22 V-30 M6 -27 L9 -30 L12 -27"/></g>';
+  const hTete = () => { const d = sensG();
+    return `<div class="g-tete"><svg viewBox="-52 -52 104 104" aria-hidden="true"><g class="g-tete-r" style="--a:${d}deg">${TETE_G}</g></svg><p class="note g-sens" aria-live="polite"${zk('grille.regardTxt')}>${esc(regardTxt(d))}</p></div>`; };
+  const hFleches = ro => `<div class="g-fleches">${DIRS_G.filter(d => ro.fleches.includes(d[0])).map(d => `<button type="button" class="btn ghost g-fleche" data-gd="${d[0]}" aria-label="Vers ${d[0] === 'haut' ? 'le haut' : d[0] === 'bas' ? 'le bas' : 'la ' + d[0]}">${d[3]}</button>`).join('')}</div>`;
+  function hRole(ro){   // V71 : à plusieurs téléphones : ce que fait celui-ci
+    const g = X.grille, f = DIRS_G.filter(d => ro.fleches.includes(d[0])).map(d => d[3]).join(' ');
+    const L = [ro.plan ? ['rolePlan', g.rolePlan] : null, ro.regard ? ['roleRegard', g.roleRegard] : null, ro.fleches.length ? ['roleFleches', g.roleFleches] : ['roleRien', g.roleRien]].filter(Boolean);
+    return L.map(([k, t]) => `<p class="note g-role"${zk('grille.' + k)}>${esc(t.replace(/\{nom\}/g, g.gardien.nom).replace(/\{fleches\}/g, f).replace(/\{attendre\}/g, g.attendre))}</p>`).join('');
+  }
   function hGrille(){
-    const g = X.grille, ed = !!O.edition, ronde = g.sorte === 'ronde', n = g.cols*g.rangs, M = new Set(g.murs), sur = new Set(g.sures);
-    const R = ronde ? rondeG(g) : [], vue = R.length ? vueG(g, S.gk, R) : new Set(), peut = ed || S.fin || S.gbloque ? new Set() : new Set(voisinsG(g, S.gp));
+    const g = X.grille, ed = !!O.edition, ronde = g.sorte === 'ronde', n = g.cols*g.rangs, M = new Set(g.murs), sur = surD(), ro = rolesG(), dalR = regOn();   // V72
+    if(!S.rt) S.rt = g.regles.lire;
+    const R = ronde ? rondeG(g) : [], vue = R.length ? vueG(g, S.gk, R) : new Set(), peut = ed || S.fin || S.gbloque || (dalR && S.rph === 'trouble') ? new Set() : new Set(voisinsG(g, S.gp));
     const num = new Map(); if((ed || O.meneur) && ronde) g.chemin.forEach((c, i) => { if(!num.has(c)) num.set(c, i + 1); });   // dans l'atelier : le chemin du gardien, numéroté
     let h = '';
     for(let i = 0; i < n; i++){
       const cl = ['g-case', M.has(i) ? 'mur' : '', i === g.depart ? 'dep' : '', i === g.arrivee ? 'arr' : '', vue.has(i) ? 'vu' : '', peut.has(i) ? 'peut' : '',
         (ed || O.meneur) && !ronde && sur.has(i) ? 'sure' : '', S.casses.has(i) ? 'casse' : '', S.gvus.has(i) ? 'pas' : ''].filter(Boolean).join(' ');
-      h += `<div class="${cl}" data-g="${i}">${!ronde && g.signes[i] ? `<span class="g-signe"${zk('grille.signes.' + i)}>${esc(g.signes[i])}</span>` : ''}${num.has(i) ? `<span class="g-num">${num.get(i)}</span>` : ''}${i === g.arrivee ? '<span class="g-but" aria-hidden="true">★</span>' : ''}</div>`;
+      h += `<div class="${cl}" data-g="${i}">${!ronde && g.signes[i] ? `<span class="g-signe"${zk('grille.signes.' + i)}>${esc(g.signes[i])}</span>` : ''}${num.has(i) ? `<span class="g-num">${num.get(i)}</span>` : ''}${i === g.arrivee ? (g.but === 'sortie' ? hSortie(g) : '<span class="g-but" aria-hidden="true">★</span>') : ''}</div>`;
     }
     const pion = (f, cls, i, en, k) => { const [r, c] = rcG(g, i), im = image(f.photo);
       return `<div class="g-pion ${cls}" style="--x:${c};--y:${r}" aria-hidden="true">${im ? media(im, 'g-fig') : `<span class="g-jeton"${zk('grille.' + k + '.nom')}>${esc(initialeDe(f.nom))}</span>`}${en || ''}</div>`; };
-    if(R.length){ const a = R[S.gk % R.length]; h += pion(g.gardien, 'g-garde', a, `<i class="g-dir" style="--a:${dirG(g, a, R[(S.gk + 1) % R.length])}deg"></i>`, 'gardien'); }
+    if(R.length){ const a = R[S.gk % R.length]; h += pion(g.gardien, 'g-garde', a, ed || O.meneur ? `<i class="g-dir" style="--a:${dirG(g, a, R[(S.gk + 1) % R.length])}deg"></i>` : '', 'gardien'); }   // V71 : en jouant, c'est sa tête qui dit où il regarde
     h += pion(g.joueur, 'g-moi', S.gp, '', 'joueur');
     return (g.titre.trim() ? `<h2${zk('grille.titre')}>${esc(g.titre)}</h2>` : '')   // V62 : dans l'atelier aussi, ce qui est écrit sous le titre ; ce que montre l'atelier se dit au survol du plateau
-      + (O.meneur ? `<p class="note g-meneur">${esc(MENEUR_G[g.sorte])}</p>` : g.aide.trim() ? `<p class="note g-aide"${zk('grille.aide')}>${esc(g.aide)}</p>` : '')
-      + `<div class="g-plateau g-${g.sorte}${S.fin ? ' fini' : ''}" style="--g-cols:${g.cols};--g-rangs:${g.rangs}" tabindex="0" role="group" aria-label="${esc(NOMS.grille)}"${ed && !O.meneur ? ` title="${ronde ? 'Dans l’atelier : le chemin du gardien, pas à pas, et ce qu’il voit au départ (en jaune).' : 'Dans l’atelier : les dalles sûres, en vert. Le joueur ne les voit pas.'}"` : ''}>${h}</div>`
+      + (O.meneur ? `<p class="note g-meneur">${esc(MENEUR_G[g.sorte])}</p>` : g.aide.trim() && ro.seul ? `<p class="note g-aide"${zk('grille.aide')}>${esc(g.aide)}</p>` : '')   /* V71 : à plusieurs, ce que fait chacun */
+      + (ro.seul ? '' : dalR ? `<div class="g-roles">${hRoleD(ro)}</div>` : hRole(ro)) + (dalR ? hRegle(ro) : '')   /* V72 : la règle du moment, au-dessus du plan */
+      + `<div class="g-plateau g-${g.sorte}${ed || O.meneur || g.sol ? ' g-sol' : ''}${S.fin ? ' fini' : ''}${ro.plan ? '' : ' g-cache'}${g.but === 'sortie' ? ' g-a-' + coteG(g) : ''}${dalR && S.rph === 'trouble' ? ' g-brouille' : ''}" style="--g-cols:${g.cols};--g-rangs:${g.rangs}" tabindex="0" role="group" aria-label="${esc(NOMS.grille)}"${ed && !O.meneur ? ` title="${ronde ? 'Dans l’atelier : le chemin du gardien, pas à pas, et ce qu’il voit au départ (en jaune).' : 'Dans l’atelier : les dalles sûres, en vert. Le joueur ne les voit pas.'}"` : ''}>${h}</div>`
+      + (ronde && !O.meneur && ro.regard ? hTete() : '') + (ronde && !O.meneur ? hFleches(ro) : '')   // V71 : la tête du gardien ; les flèches
       + (ronde ? `<div class="row g-touches"><button type="button" class="btn ghost g-attendre t-bloc"${zk('grille.attendre')}>${esc(g.attendre)}</button></div>` : '')
       + (O.meneur ? '<div class="row g-touches"><button type="button" class="btn ghost g-repart">↺ Tout recommencer</button></div>' : '');   // V52 : une autre partie, les dalles réparées
   }
   function majGrille(){   // après un pas : les pions glissent, le regard du gardien se déplace
+    const t = $r('.g-tete'); if(t && X.grille.sorte === 'ronde'){ const d = sensG(), r = t.querySelector('.g-tete-r'), p = t.querySelector('.g-sens');   // V71 : la tête tourne
+      if(r){ const a0 = parseFloat(r.dataset.a || r.style.getPropertyValue('--a')) || 0, a1 = a0 + ((((d - a0) % 360) + 540) % 360) - 180; r.dataset.a = a1; r.style.setProperty('--a', a1 + 'deg'); }   // par le plus court
+      if(p) p.textContent = regardTxt(d); }
+    diffG();
     const z = $r('.g-plateau'); if(!z) return;
-    const g = X.grille, R = g.sorte === 'ronde' ? rondeG(g) : [], vue = R.length ? vueG(g, S.gk, R) : new Set(), peut = O.edition || S.fin || S.gbloque ? new Set() : new Set(voisinsG(g, S.gp));
-    z.querySelectorAll('.g-case').forEach(n => { const i = +n.dataset.g; n.classList.toggle('vu', vue.has(i)); n.classList.toggle('peut', peut.has(i)); n.classList.toggle('casse', S.casses.has(i)); n.classList.toggle('pas', S.gvus.has(i)); });
+    const g = X.grille, R = g.sorte === 'ronde' ? rondeG(g) : [], vue = R.length ? vueG(g, S.gk, R) : new Set(), peut = O.edition || S.fin || S.gbloque || (regOn() && S.rph === 'trouble') ? new Set() : new Set(voisinsG(g, S.gp));
+    const su = (O.edition || O.meneur) && g.sorte === 'dalles' ? surD() : null; z.classList.toggle('g-brouille', regOn() && S.rph === 'trouble');   // V72 : les dalles sûres de la règle du moment
+    z.querySelectorAll('.g-case').forEach(n => { const i = +n.dataset.g; if(su) n.classList.toggle('sure', su.has(i)); n.classList.toggle('vu', vue.has(i)); n.classList.toggle('peut', peut.has(i)); n.classList.toggle('casse', S.casses.has(i)); n.classList.toggle('pas', S.gvus.has(i)); });
     const pose = (el, i) => { if(!el) return; const [r, c] = rcG(g, i); el.style.setProperty('--x', c); el.style.setProperty('--y', r); };
     const mo = z.querySelector('.g-moi'); pose(mo, S.gp); if(mo) mo.classList.remove('pris', 'tombe');
     const ga = z.querySelector('.g-garde'); if(ga && R.length){ const a = R[S.gk % R.length]; pose(ga, a); const d = ga.querySelector('.g-dir'); if(d) d.style.setProperty('--a', dirG(g, a, R[(S.gk + 1) % R.length]) + 'deg'); }
@@ -1323,6 +1520,12 @@ function rendre(hote, data0, opts0){
       if(L){ S.gk = (S.gk + 1) % L; if(vueG(g, S.gk, R).has(q)){ majGrille(); finG('pris'); return; } }   // le gardien avance, et le voit
       vib(8); majGrille(); return;
     }
+    if(regOn()){   // V72 : la règle du moment ; brouillée, on ne bouge plus
+      if(S.rph === 'trouble'){ vib(30); toast(hote, g.regles.bloque); return; }
+      S.gp = q;
+      if(!sureR(g, q, regleC())){ S.casses.add(q); majGrille(); finG('tombe'); return; }
+      S.gvus.add(q); vib(8); majGrille(); if(q === g.arrivee) finG('gagne'); return;
+    }
     S.gp = q;
     if(!g.sures.includes(q)){ S.casses.add(q); majGrille(); finG('tombe'); return; }   // la dalle cède
     S.gvus.add(q); vib(8); majGrille();
@@ -1330,11 +1533,92 @@ function rendre(hote, data0, opts0){
   }
   function finG(k){
     const z = $r('.g-plateau');
-    if(k === 'gagne'){ S.fin = true; if(z) z.classList.add('fini'); setTimeout(() => gagne(X.reponse.gagneTitre, X.reponse.gagneTexte), 600); return; }
-    S.gbloque = true; majGrille(); const mo = z && z.querySelector('.g-moi'); if(mo) mo.classList.add(k);
+    if(k === 'gagne'){ S.fin = true; S.gquoi = 'gagne'; diffG(); if(z) z.classList.add('fini'); setTimeout(() => gagne(X.reponse.gagneTitre, X.reponse.gagneTexte), 600); return; }
+    S.gbloque = true; S.gquoi = k; majGrille(); const mo = z && z.querySelector('.g-moi'); if(mo) mo.classList.add(k);
     if(O.meneur && k === 'tombe') crac();   // V52 : chez le meneur, la dalle fait « crac »   // pris : il clignote ; la dalle cède : il tombe
     rate(null);
-    setTimeout(() => { S.gbloque = false; S.gp = X.grille.depart; S.gk = 0; S.gvus.clear(); majGrille(); }, MOINS ? 700 : 1400);   // retour au départ ; les dalles cassées le restent
+    setTimeout(() => { S.gbloque = false; S.gquoi = ''; S.gp = X.grille.depart; S.gk = 0; S.gvus.clear(); if(regOn()) S.casses.clear(); majGrille(); }, MOINS ? 700 : 1400);   // retour au départ ; les dalles cassées le restent
+  }
+  /* V71 : à plusieurs téléphones : une flèche part au serveur ; le téléphone du plan (le chef) fait le pas et dit à tous où en est le plateau */
+  function flecheG(d){
+    if(O.edition || S.fin) return; const ro = rolesG();
+    if(!ro.seul && O.direct && O.direct({t: 'geste', g: {k: 'veut', d}})){ vib(8); return; }
+    pasG(d);
+  }
+  function pasG(d){
+    const g = X.grille; if(S.fin || S.gbloque) return;
+    if(d === 'attendre'){ bougerG(-1); return; }
+    const D = DIRS_G.find(z => z[0] === d); if(!D) return;
+    const [r, c] = rcG(g, S.gp), rr = r + D[1], cc = c + D[2], q = rr*g.cols + cc;
+    if(rr < 0 || rr >= g.rangs || cc < 0 || cc >= g.cols || g.murs.includes(q)){ vib(30); toast(hote, 'Par là, on ne passe pas.'); return; }
+    bougerG(q);
+  }
+  let diffV = '';
+  function diffG(){   // le chef dit à tous où en est le plateau (une seule fois par état)
+    const ro = rolesG(); if(ro.seul || !ro.chef || !O.direct) return;
+    const e = {k: 'etat', gp: S.gp, gk: S.gk, fin: S.fin, bloque: S.gbloque, quoi: S.gquoi, rk: S.rk, rn: S.rn, ph: S.rph, rt: S.rt, cs: [...S.casses], vs: [...S.gvus]}, v = JSON.stringify(e);   /* V72 : la règle, les dalles */ if(v === diffV) return; diffV = v; O.direct({t: 'geste', g: e});
+  }
+  function etatG(e){   // un autre téléphone reçoit l'état du plateau
+    if(typeof e.gp !== 'number' || typeof e.gk !== 'number') return;
+    S.gp = e.gp; S.gk = e.gk; S.gbloque = !!e.bloque; if(e.fin) S.fin = true;
+    if(Number.isInteger(e.rk)){ S.rk = e.rk; if(Number.isInteger(e.rn)) S.rn = e.rn; S.rph = ['lire', 'encore', 'trouble'].includes(e.ph) ? e.ph : 'lire'; S.rt = Math.max(0, +e.rt || 0); }   // V72 : la règle du moment
+    if(Array.isArray(e.cs)){ S.casses.clear(); e.cs.filter(Number.isInteger).forEach(i => S.casses.add(i)); }
+    if(Array.isArray(e.vs)){ S.gvus.clear(); e.vs.filter(Number.isInteger).forEach(i => S.gvus.add(i)); }
+    const q = ['pris', 'tombe', 'gagne'].includes(e.quoi) ? e.quoi : '', neuf = q && q !== S.gquoi; S.gquoi = q;
+    majRegle(); majGrille(); const mo = $r('.g-moi'); if(neuf && q !== 'gagne'){ if(mo) mo.classList.add(q); rate(null); }
+  }
+  /* V72 : les dalles aux règles qui changent : la règle du moment, ses phases, qui lit, qui a le plan ; la sortie dessinée */
+  function regOn(){ const g = X.grille; return X.modele === 'grille' && g.sorte === 'dalles' && g.regles.on; }
+  function regleC(){ const L = X.grille.regles.liste; return L[S.rk % L.length]; }
+  function surD(){ const g = X.grille; if(g.sorte !== 'dalles' || !g.regles.on) return new Set(g.sures); const r = regleC(), L = new Set(); for(let i = 0; i < g.cols*g.rangs; i++) if(sureR(g, i, r)) L.add(i); return L; }
+  function liseurD(T, h){   // ceux qui lisent la règle : son téléphone (s'il joue ; sinon un autre, à la suite), ou tous sauf celui du plan
+    const r = regleC(), N = T.length; if(r && r.tel){ const j = T.indexOf(r.tel); return [j >= 0 ? j : (r.tel - 1) % N]; }
+    return T.map((t, j) => j).filter(j => j !== h);
+  }
+  function prenomsT(L){ const P = joueursO().filter(j => L.includes(+j.tel || 1)).map(j => j.prenom); return P.length ? P.join(' et ') : L.map(t => 'le téléphone ' + t).join(' et '); }
+  function hRoleD(ro){   // à plusieurs : ce que fait ce téléphone (le plan, la règle, ou attendre son tour)
+    const g = X.grille, pl = prenomsT([ro.T[ro.h]]), rg = prenomsT(ro.lit.map(j => ro.T[j])), f = t => esc(t.replace(/\{plan\}/g, pl).replace(/\{regle\}/g, rg));
+    const L = [ro.plan ? ['rolePlanD', g.rolePlanD] : null, ro.regle && !ro.plan ? ['roleRegle', g.roleRegle] : null, !ro.plan && !ro.regle ? ['roleRienD', g.roleRienD] : null].filter(Boolean);
+    return L.map(([k, t]) => `<p class="note g-role"${zk('grille.' + k)}>${f(t)}</p>`).join('');
+  }
+  function hRegle(ro){   // la règle du moment : nette (lire), pâlie avec « Vite ! » (encore), puis brouillée (trouble : on ne bouge plus) ; ailleurs : « … »
+    const R = X.grille.regles, k = S.rk % R.liste.length, r = R.liste[k], voit = !!ro.regle, tot = S.rph === 'lire' ? R.lire : S.rph === 'encore' ? R.encore : R.trouble;
+    const note = S.rph === 'encore' ? R.encoreTxt.replace(/\{s\}/g, S.rt) : S.rph === 'trouble' ? R.troubleTxt : '';
+    return `<div class="g-regle ph-${S.rph}${voit ? '' : ' ailleurs'}" aria-live="polite"><span class="g-regle-t"><span${zk('grille.regles.titre')}>${esc(R.titre)}</span>${R.liste.length > 1 ? ` <small>${k + 1} / ${R.liste.length}</small>` : ''}</span>`
+      + `<p class="g-regle-x"${voit ? zk('grille.regles.liste.' + k + '.texte') : ''}>${esc(voit ? texteR(r) : '…')}</p>`
+      + `<p class="g-regle-n"${note ? '' : ' hidden'}>${esc(note)}</p><i class="g-regle-b" style="--p:${tot ? Math.max(0, Math.min(1, S.rt/tot)) : 0}"></i></div>`;
+  }
+  function majRegle(){   // la règle, sa barre, ce que fait chaque téléphone ; le plan qui change de main
+    if(!regOn()) return; const ro = rolesG(), d = document.createElement('div'); d.innerHTML = hRegle(ro); const y = d.firstElementChild;
+    zones().forEach(w => {
+      const z = w.querySelector('.g-regle'); if(z){ z.className = y.className; ['.g-regle-t', '.g-regle-x', '.g-regle-n'].forEach(q => { const a = z.querySelector(q), b = y.querySelector(q); if(a && b && a.outerHTML !== b.outerHTML) a.replaceWith(b.cloneNode(true)); });
+        const b = z.querySelector('.g-regle-b'); if(b) b.style.setProperty('--p', y.querySelector('.g-regle-b').style.getPropertyValue('--p')); }
+      const rr = w.querySelector('.g-roles'); if(rr && !ro.seul){ const h = hRoleD(ro); if(rr.innerHTML !== h) rr.innerHTML = h; }
+      const p = w.querySelector('.g-plateau'); if(p) p.classList.toggle('g-cache', !ro.plan);
+    });
+  }
+  function ticR(){   // chaque seconde : nette (lire), « Vite ! » (encore), brouillée (trouble), puis la suivante ; à plusieurs, le chef compte et le dit aux autres
+    if(!regOn() || O.edition || S.fin || document.hidden || !racine.isConnected) return;
+    const ro = rolesG(); if(!ro.seul && !ro.chef) return;
+    const R = X.grille.regles; if(!S.rt) S.rt = R.lire;
+    if(S.rt > 1){ S.rt--; majRegle(); diffG(); return; }
+    if(S.rph === 'lire' && R.encore){ S.rph = 'encore'; S.rt = R.encore; }
+    else if(S.rph !== 'trouble'){ S.rph = 'trouble'; S.rt = R.trouble; }
+    else { S.rk = (S.rk + 1) % R.liste.length; S.rn++; S.rph = 'lire'; S.rt = R.lire; }   // rn : combien de règles depuis le début (le plan change de main)
+    majRegle(); majGrille(); diffG();
+  }
+  function dalleD(q){   // à plusieurs : le téléphone du plan touche une dalle ; le chef fait le pas
+    const g = X.grille; if(S.fin || S.gbloque || q === S.gp || !voisinsG(g, S.gp).includes(q)) return;
+    if(S.rph === 'trouble'){ vib(30); toast(hote, g.regles.bloque); return; }
+    if(O.direct && O.direct({t: 'geste', g: {k: 'dalle', q}})){ vib(8); return; }
+    bougerG(q);
+  }
+  function coteG(g){ const [r, c] = rcG(g, g.arrivee); return r === 0 ? 'haut' : r === g.rangs - 1 ? 'bas' : c === 0 ? 'gauche' : c === g.cols - 1 ? 'droite' : 'milieu'; }
+  function hSortie(g){   // une vraie sortie : la porte ouverte dans le mur, la lumière du dehors, et son panneau ; au milieu du plateau : une trappe et ses marches
+    const c = coteG(g), v = c === 'gauche' || c === 'droite' ? '0 0 80 100' : c === 'milieu' ? '0 0 100 100' : '0 0 100 80';
+    const t = {haut: '', bas: 'rotate(180 50 40)', gauche: 'translate(0 100) rotate(-90)', droite: 'translate(80 0) rotate(90)', milieu: ''}[c];
+    return `<span class="g-sortie s-${c}"><svg class="g-porte" viewBox="${v}" aria-hidden="true"><g${t ? ` transform="${t}"` : ''}>${c === 'milieu' ? TRAPPE_S : PORTE_S}</g></svg>`
+      + (g.sortieTxt.trim() ? `<b class="g-sortie-t"${zk('grille.sortieTxt')}>${esc(g.sortieTxt)} ${{haut: '↑', bas: '↓', gauche: '←', droite: '→', milieu: '↓'}[c]}</b>` : '') + '</span>';
   }
   /* -- le plan -- */
   function geo(){   // où est chaque pièce, chaque porte, l'objet, dans le dessin (400 de large)
@@ -1406,7 +1690,7 @@ function rendre(hote, data0, opts0){
   const VS = () => versions(X, 'son').map((o, i) => Object.assign({i}, o)).filter(o => sonDe(image(o.v.enreg)) || (o.v.texte.trim() && (peutParler || O.edition)));
   const VV = () => versions(X, 'video').map((o, i) => Object.assign({i}, o)).filter(o => image(o.v.video));
   const plein = b => b.id === 'photo' ? (O.edition && X.plus.photo.length ? true : VP().length > 0) : b.id === 'texte' ? VT().length > 0 : b.id === 'indices' ? X.indices.some(s => s.trim())
-    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'reponse' && X.modele === 'ordre' ? X.ordre.sorte !== 'puzzle' : true;   // V67 ; V69 : un puzzle n'a pas de réponse
+    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'pieges' ? !!X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn) : b.id === 'reponse' && X.modele === 'ordre' ? X.ordre.sorte !== 'puzzle' : true;   // V67 ; V69 : un puzzle n'a pas de réponse
   const libSon = (L, o) => o.v.bouton + (L.length > 1 && L.every(z => z.v.bouton === o.v.bouton) ? ' ' + (o.i + 1) : '');   // V68 : plusieurs bandes sonores au même nom : numérotées
   const hVideo = (o, n) => { const v = image(o.v.video); if(!v) return '';
     return `<div class="bv" data-i="${o.i}">${v.type === 'video' && v.affiche ? `<img alt="" src="${esc(v.affiche)}" draggable="false">` : v.type === 'video' ? `<video muted playsinline preload="metadata" src="${esc(v.src)}#t=0.5"></video>` : `<img alt="" src="${esc(v.src)}" draggable="false">`}`
@@ -1444,6 +1728,7 @@ function rendre(hote, data0, opts0){
       cartes: () => hCartes(),   // V47
       ordre: () => hOrdre(),
       grille: () => hGrille(),   // V48
+      pieges: () => `<p class="note pg-annonce"${zk('pieges.annonce')}>${esc(X.pieges.annonce)}</p>`,   // V73 : l'annonce des pièges
       reponse: () => X.modele === 'cartes' ? hRepC()
         : X.modele === 'ordre' ? hRepO()   // V69
         : X.modele === 'simple' && X.reponse.clavier === 'chiffres' ? `<div class="card choix code" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3>${hPave()}</div>`
@@ -1677,11 +1962,11 @@ function rendre(hote, data0, opts0){
     montrerIndice(n);   // seul : tout de suite
   }
   function gagne(titre, texte, ailleurs){
-    S.fin = true;
+    S.fin = true; S.bravoVu = true;   // V73 : la fenêtre « gagné » est montrée (un plateau à plusieurs : S.fin arrive avant, avec l'état du chef)
     if(!ailleurs && !O.edition && O.quandGagne) try{ O.quandGagne(titre, texte); }catch(e){}   // V51 : les autres téléphones de la partie le voient
     const suite = !!O.suite && !O.edition;
-    bravo(hote, titre, texte, suite ? X.reponse.continuer : 'Rejouer', () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; S.nFaux = 0;
-      S.barrees.clear(); S.carte = null; S.choix = []; S.desig = []; S.justes = ''; S.ordre = null; S.ordreR = null; S.tourne.clear(); S.osel = -1; S.lettres.clear(); S.nErr = 0; S.gp = null; S.gk = 0; S.gbloque = false; S.casses.clear(); S.gvus.clear(); remettre(); tout(); } }, X.messages.bon, O);
+    bravo(hote, titre, texte, suite ? X.reponse.continuer : 'Rejouer', () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; S.bravoVu = false; S.nFaux = 0;
+      S.barrees.clear(); S.carte = null; S.choix = []; S.desig = []; S.justes = ''; S.ordre = null; S.ordreR = null; S.tourne.clear(); S.osel = -1; S.lettres.clear(); S.nErr = 0; Object.assign(S, {pgGo: false, pgT: 0, pgEff: 0, pgBon: 0, pgPluriel: false, pgClav: null, pgPave: null}); S.gp = null; S.gk = 0; S.gbloque = false; S.gquoi = ''; S.rk = 0; S.rn = 0; S.rph = 'lire'; S.rt = 0; S.casses.clear(); S.gvus.clear(); remettre(); tout(); } }, X.messages.bon, O);
   }
   function secouer(){ const M = X.messages.faux; if(M.son === 'petit') son('non'); if(M.vibrer) vib(200); const c = $r('.choix') || $r('.ordre-g') || $r('.g-plateau'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
   function rate(t, k){   // V42 : une mauvaise réponse : son message (ou, à tour de rôle, ses autres versions), son son, sa voix, sa vibration ; V62 : k, la clé de son écriture
@@ -1819,6 +2104,7 @@ function rendre(hote, data0, opts0){
   geste('pointercancel', e => { if(rg && e.pointerId === rg.pid) rgPoser(true); });
   geste('touchmove', e => { if(rg && rg.tenu) e.preventDefault(); }, {passive: false});   // la case tenue : la page ne défile pas sous le doigt
   geste('contextmenu', e => { if(!O.edition && e.target.closest('.ordre-g .tuile, .ordre-g .o-vplay')) e.preventDefault(); });   // l'appui long ne montre pas de menu
+  geste('pointerdown', () => { if(!O.edition) S.pgGo = true; });   // V73 : les pièges comptent dès que le joueur touche l'énigme
   geste('click', e => {
     const T = e.target, c = s => T.closest(s);
     if(c('.trouve')){ if(O.quandFini && !O.edition) O.quandFini(); return; }   // V46 : la réponse est sur un autre téléphone : on passe à la suite ensemble
@@ -1865,9 +2151,10 @@ function rendre(hote, data0, opts0){
   });
   function clicV47(c){   // V47 : les cartes, l'ordre, le pavé, le pendu ; V48 : le plateau ; rend true si le geste est pris
     let b;
-    if((b = c('.g-case[data-g]'))){ if(!O.edition){ bougerG(+b.dataset.g); const z = $r('.g-plateau'); if(z) z.focus({preventScroll: true}); } return true; }   // V48 : un pas (sa propre case : attendre)
-    if(c('.g-attendre')){ bougerG(-1); return true; }
-    if(c('.g-repart')){ S.fin = false; S.gbloque = false; S.gp = X.grille.depart; S.gk = 0; S.casses.clear(); S.gvus.clear(); majGrille(); return true; }   // V52 : l'écran du meneur : tout recommencer
+    if((b = c('.g-case[data-g]'))){ const ro = O.edition ? null : rolesG(); if(ro && ro.seul){ bougerG(+b.dataset.g); const z = $r('.g-plateau'); if(z) z.focus({preventScroll: true}); } else if(ro && ro.plan && regOn()) dalleD(+b.dataset.g); return true; }   /* V72 : à plusieurs, le téléphone du plan */   // V48 : un pas (sa propre case : attendre)
+    if(c('.g-attendre')){ flecheG('attendre'); return true; }   // V71 : à plusieurs téléphones, par le chef
+    if((b = c('.g-fleche[data-gd]'))){ flecheG(b.dataset.gd); return true; }   // V71 : une flèche
+    if(c('.g-repart')){ S.fin = false; S.gbloque = false; S.gp = X.grille.depart; S.gk = 0; S.casses.clear(); S.gvus.clear(); S.rk = 0; S.rn = 0; S.rph = 'lire'; S.rt = X.grille.regles.lire; majRegle(); majGrille(); return true; }   // V52 : l'écran du meneur : tout recommencer
     if((b = c('.carte[data-c]'))){ const id = b.dataset.c, on = !S.barrees.has(id); if(on) S.barrees.add(id); else S.barrees.delete(id); vib(12);
       b.classList.toggle('barree', on); b.setAttribute('aria-pressed', String(on)); series().forEach(z => zones().forEach(w => w.querySelectorAll(`.c-rep[data-s="${z.i}"] .cq`).forEach(q => { q.innerHTML = hChoixCartes(z); }))); return true; }   // V70 : chaque série
     if((b = c('.cq [data-cq]'))){ const w = b.closest('[data-s]'), i = w ? +w.dataset.s : 0; if(S.fin) return true; S.choix[i] = b.dataset.cq; if(S.desig[i] && S.desig[i] !== S.choix[i]) S.desig[i] = null; majRepC(); return true; }   // V70 : la carte choisie de cette série
@@ -1908,8 +2195,11 @@ function rendre(hote, data0, opts0){
     if(e.target.closest('.pendu') && /^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey){ e.preventDefault(); lettre(e.key.toUpperCase()); return; }
     if(e.target.closest('.g-plateau') && !e.ctrlKey && !e.metaKey && !e.altKey){   // V48 : les flèches du clavier ; Espace ou Entrée : attendre
       const D = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]}[e.key];
-      if(D){ e.preventDefault(); const gr = X.grille, [r, c] = rcG(gr, S.gp), rr = r + D[0], cc = c + D[1]; if(rr >= 0 && rr < gr.rangs && cc >= 0 && cc < gr.cols) bougerG(rr*gr.cols + cc); return; }
-      if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); bougerG(-1); return; } }
+      if(D){ e.preventDefault(); const ro = rolesG(), dd = DIRS_G.find(z => z[1] === D[0] && z[2] === D[1])[0];   // V71 : à plusieurs téléphones, seulement ses flèches
+        if(!ro.seul && regOn()){ if(ro.plan){ const gr = X.grille, [r, c] = rcG(gr, S.gp), rr = r + D[0], cc = c + D[1]; if(rr >= 0 && rr < gr.rangs && cc >= 0 && cc < gr.cols) dalleD(rr*gr.cols + cc); } return; }   // V72
+        if(!ro.seul){ if(ro.fleches.includes(dd)) flecheG(dd); return; }
+        const gr = X.grille, [r, c] = rcG(gr, S.gp), rr = r + D[0], cc = c + D[1]; if(rr >= 0 && rr < gr.rangs && cc >= 0 && cc < gr.cols) bougerG(rr*gr.cols + cc); return; }
+      if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); flecheG('attendre'); return; } }
     const tu = e.target.closest('.ordre-g .tuile[data-p]');
     if(tu && !tu.closest('.o-rep') && !O.edition && !S.fin && !e.ctrlKey && !e.metaKey && !e.altKey){   // V57 ; V69 : les vignettes aussi : au clavier, les flèches la déplacent d'une place
       const L = [...tu.closest('.ordre-g').querySelectorAll('.tuile[data-p]')].sort((a, b) => a.dataset.p - b.dataset.p).map(n => caseO(n).getBoundingClientRect());
@@ -1935,9 +2225,11 @@ function rendre(hote, data0, opts0){
     const v = norm(S.rep); if(!v || S.fin) return;
     const ok = X.reponse.acceptes.map(norm).filter(Boolean), code = X.reponse.clavier === 'chiffres';
     if(ok.some(a => v === a || (!code && v.includes(a)))) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte);
-    else { rate(null); if(code){ S.rep = ''; setTimeout(() => { const c = $r('.code-cases'); if(c) c.innerHTML = hCases(); }, 500); } }   // V47 : un mauvais code s'efface
+    else { rate(null); if(code){ S.rep = ''; setTimeout(() => { const c = $r('.code-cases'); if(c) c.innerHTML = hCases(); }, 500);   // V47 : un mauvais code s'efface
+      if(pgOn('melange')){ S.pgPave = melangerL('0123456789'.split('')); setTimeout(() => { const z = $r('.code .pave'), h = hPave(); if(z) z.outerHTML = h.slice(h.indexOf('<div class="pave">'), h.indexOf('<div class="row">')); toastP('melange'); }, 700); } } }   // V73 : les chiffres changent de place
   }
   ecouter(racine); remettre(); tout();
+  const tP = O.edition ? 0 : setInterval(ticP, 1000), tR = O.edition ? 0 : setInterval(ticR, 1000);   // V72 : la règle des dalles   // V73 : les pièges
   return {
     maj(d, o){ X = normaliser(d); if(o) O = o; remettre(); tout(); },
     choisir(id){ if(boites()) return; choisi = id || ''; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x.dataset.b === choisi));
@@ -1969,9 +2261,16 @@ function rendre(hote, data0, opts0){
       else if(m.etat === 'non'){ VO.votes[de] = false; VO.nonDe = txt(m.de); }
       verifierVote();
     },
+    regle(i){ if(X.modele !== 'grille' || !X.grille.regles) return; const R = X.grille.regles; S.rk = S.rn = Math.max(0, Math.min(R.liste.length - 1, Math.round(+i) || 0)); S.rph = 'lire'; S.rt = R.lire; majRegle(); majGrille(); },   // V72 : l'atelier montre cette règle dans l'aperçu
+    geste(m){   // V71 : un geste venu du serveur (celui de ce téléphone aussi) : une flèche (le chef fait le pas), ou l'état du plateau (les autres)
+      if(!m || O.edition || X.modele !== 'grille' || !m.g || typeof m.g !== 'object') return; const ro = rolesG();
+      if(m.g.k === 'veut' && ro.chef && !ro.seul && (DIRS_G.some(d => d[0] === m.g.d) || m.g.d === 'attendre')) pasG(m.g.d);
+      else if(m.g.k === 'dalle' && ro.chef && !ro.seul && regOn() && Number.isInteger(m.g.q) && (!m.moi || ro.T[ro.h] === +m.moi)) bougerG(m.g.q);   // V72 : le téléphone du plan a touché une dalle
+      else if(m.g.k === 'etat' && !ro.chef) etatG(m.g);
+    },
     part(moi){ if(VO && !VO.local && !VO.calme){ VO.tous = VO.tous.filter(t => t.moi !== +moi || t.moi === VO.moi); verifierVote(); } },   // V65 : un téléphone qui s'en va ne compte plus
-    gagneAilleurs(prenom, titre, texte){ if(S.fin || O.edition) return; gagne(titre || X.reponse.gagneTitre || 'Trouvé !', [prenom ? prenom + ' a trouvé.' : '', texte || ''].filter(Boolean).join(' '), true); },   // V51 : trouvé sur un autre téléphone
-    detruire(){ clearTimeout(effT); taire(); if(glisse && glisse.f) glisse.f.remove(); glisse = null; if(ro) ro.disconnect();
+    gagneAilleurs(prenom, titre, texte){ if(S.bravoVu || O.edition) return; gagne(titre || X.reponse.gagneTitre || 'Trouvé !', [prenom ? prenom + ' a trouvé.' : '', texte || ''].filter(Boolean).join(' '), true); },   // V51 : trouvé sur un autre téléphone
+    detruire(){ clearTimeout(effT); clearInterval(tP); clearInterval(tR); taire(); if(glisse && glisse.f) glisse.f.remove(); glisse = null; if(ro) ro.disconnect();
       ecoutes.forEach(z => { GESTES.forEach(([t, f, o]) => z.removeEventListener(t, f, o)); if(z !== racine){ z.innerHTML = ''; z.classList.remove('solution'); } }); ecoutes.clear();
       racine.remove(); hote.querySelectorAll('.enq-gagne,.enq-toast').forEach(x => x.remove()); }
   };
@@ -2376,6 +2675,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {version: 70, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 73, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();
