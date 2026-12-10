@@ -395,13 +395,13 @@ function normaliser0(x0){   // répare une énigme (venue d'un ancien atelier, o
   if(t === 'ordre'){   // V47
     const c = x.ordre && typeof x.ordre === 'object' ? x.ordre : {};
     let L = liste(c.liste, MAXI_O, (z, i) => ({texte: txt(z.texte), qui: txt(z.qui), voix: VOIX_ID.has(z.voix) ? z.voix : '', photo: txt(z.photo), photoIdee: txt(z.photoIdee),
-      enreg: txt(z.enreg), enregIdee: txt(z.enregIdee), sansTexte: !!z.sansTexte, num: Math.round(+z.num) || 0}));   // V61 : sa voix enregistrée (un son) ou filmée (une vidéo), et ce qui est écrit caché au joueur
+      enreg: txt(z.enreg), enregIdee: txt(z.enregIdee), sansTexte: !!z.sansTexte, num: Math.round(+z.num) || 0, ...intC(z)}));   // V89 : l'intérieur de son image   // V61 : sa voix enregistrée (un son) ou filmée (une vidéo), et ce qui est écrit caché au joueur
     if(L.length < 2) L = clone(d.ordre.liste);
     numeroter(L);   // V69
     const so = SORTES_O[c.sorte] ? c.sorte : 'images', modeO = MODES_O[r.mode] ? r.mode : so === 'images' ? 'numeros' : 'vignettes';   // V69 : les photos, par les numéros ; les témoignages, par les vignettes
     o.ordre = {sorte: so, grille: [2, 3, 4].includes(+c.grille) ? +c.grille : 3, titre: txt(c.titre, d.ordre.titre), aide: txt(c.aide, d.ordre.aide),
                verifier: txt(c.verifier).trim() ? c.verifier : d.ordre.verifier, bien: txt(c.bien, d.ordre.bien), photo: txt(c.photo), photoIdee: txt(c.photoIdee),
-               numeros: typeof c.numeros === 'boolean' ? c.numeros : modeO === 'numeros', liste: L};   // V69 : les numéros sur les cases (montrés ou cachés)
+               numeros: typeof c.numeros === 'boolean' ? c.numeros : modeO === 'numeros', liste: L, ...intC(c)};   // V89 : l'intérieur de la photo du puzzle   // V69 : les numéros sur les cases (montrés ou cachés)
     o.reponse = Object.assign({mode: modeO, question: typeof r.question === 'string' ? r.question : QO[modeO], bouton: txt(r.bouton).trim() ? r.bouton : 'Valider'}, msgs());   // V69
     if(so !== 'puzzle' && AIDES_O.includes(o.ordre.aide)) o.ordre.aide = aideO(so, o.blocs.some(b => b.id === 'reponse' && !b.cache) ? modeO : '');   // V69 : une aide de départ suit la façon de jouer
     return o;
@@ -677,6 +677,7 @@ const CSS = `
 .enq .o-img:empty{display:none}
 .enq .o-images .o-img:empty + .o-txt{padding-top:28px}
 .enq .o-photo{display:block;width:100%;height:100%;object-fit:cover}
+.enq .o-img[style*='--iz'] .o-photo{object-position:var(--ix) var(--iy);transform:scale(var(--iz));transform-origin:var(--ix) var(--iy)}   /* V89 : l'intérieur */
 .enq .o-txt{font-size:14.5px;line-height:1.4;white-space:pre-line}
 .enq .o-case{display:flex;gap:8px;align-items:center}
 .enq .o-case .tuile{flex:1 1 auto}
@@ -1408,8 +1409,9 @@ function rendre(hote, data0, opts0){
   function tuile(i, pos){
     const R = X.ordre, sel = S.osel === pos && !O.edition ? ' sel' : '';
     if(R.sorte === 'puzzle'){
-      const g = R.grille, im = image(R.photo), cx = i % g, cy = Math.floor(i/g);
-      const st = im && im.type !== 'video' ? `background-image:url("${cssUrl(im.src)}");background-size:${g*100}% ${g*100}%;background-position:${cx/(g - 1)*100}% ${cy/(g - 1)*100}%` : '';
+      const g = R.grille, im = image(R.photo), cx = i % g, cy = Math.floor(i/g), z = Math.max(1, (+R.iz || 100)/100), f = 1/z;   // V89 : agrandie, la partie choisie (ix, iy) seulement
+      const ox = (R.ix == null ? 50 : +R.ix)/100*(1 - f), oy = (R.iy == null ? 50 : +R.iy)/100*(1 - f), po = (o, c) => { const L = o + c*f/g, k = 1 - f/g; return k > 0 ? +(L/k*100).toFixed(3) : 0; };
+      const st = im && im.type !== 'video' ? `background-image:url("${cssUrl(im.src)}");background-size:${+(g*z*100).toFixed(2)}% ${+(g*z*100).toFixed(2)}%;background-position:${po(ox, cx)}% ${po(oy, cy)}%` : '';
       return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}" aria-label="Morceau ${pos + 1}"${st ? ` style="${esc(st)}"` : ''}>${st ? '' : `<span class="o-num">${i + 1}</span>`}</button>`;
     }
     const e = R.liste[i], ph = image(e.photo), rp = repO(), nb = rp && R.numeros;   // V69 : avec « La réponse », chaque case garde sa place et montre son numéro (une photo : au dos)
@@ -1427,7 +1429,7 @@ function rendre(hote, data0, opts0){
       return `<div class="o-case"><button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}${corps}</button>`
         + (sonDe(en) || (peutParler && e.texte.trim()) ? `<button type="button" class="micro o-dire" data-dire="${i}" aria-label="Écouter${e.qui.trim() ? ' ' + esc(e.qui) : ''}" aria-pressed="false">${MICRO}</button>` : '') + '</div>';
     }
-    const dedans = `<span class="o-img">${ph ? media(ph, 'o-photo') : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : ''}</span>${e.texte.trim() ? `<span class="o-txt"${zk('ordre.liste.' + i + '.texte')}>${esc(e.texte)}</span>` : ''}`;
+    const dedans = `<span class="o-img"${ph ? intS(e) : ''}>${ph ? media(ph, 'o-photo') : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : ''}</span>${e.texte.trim() ? `<span class="o-txt"${zk('ordre.liste.' + i + '.texte')}>${esc(e.texte)}</span>` : ''}`;
     if(nb && !O.edition){ const t = S.tourne.has(i);   // V69 (Luc : « Quand on clique sur la photo, elle fait un tour et on voit son numéro ») : son numéro au dos
       return `<button type="button" class="tuile o-flip${t ? ' tourne' : ''}" data-p="${pos}" data-i="${i}" aria-pressed="${t}" aria-label="${t ? 'Numéro ' + e.num : 'Retourner la photo'}"><span class="o-face">${dedans}</span><span class="o-dos" aria-hidden="true"><b>${e.num}</b></span></button>`; }
     return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}${dedans}</button>`;
@@ -1445,7 +1447,7 @@ function rendre(hote, data0, opts0){
     const im = vid ? (en.affiche ? `<img class="o-photo" alt="" src="${esc(en.affiche)}" draggable="false">` : `<video class="o-photo" muted playsinline preload="metadata" src="${esc(en.src)}#t=0.5"></video>`)
       : ph ? media(ph, 'o-photo') : son || R.sorte === 'videos' ? DESSIN_O(i, son) : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : '';
     const nom = e.qui.trim() || (R.sorte === 'images' && !ph ? e.texte.trim() : '');
-    return `<button type="button" class="tuile o-vt" data-p="${pos}" data-i="${i}" aria-label="${esc(nom || 'Vignette ' + (pos + 1))}"><span class="o-img">${im}</span>`
+    return `<button type="button" class="tuile o-vt" data-p="${pos}" data-i="${i}" aria-label="${esc(nom || 'Vignette ' + (pos + 1))}"><span class="o-img"${ph && !vid ? intS(e) : ''}>${im}</span>`
       + (son && ph ? '<span class="o-hp" aria-hidden="true">🔊</span>' : vid ? '<span class="o-hp" aria-hidden="true">▶</span>' : '') + (nom ? `<span class="o-vnom">${esc(nom)}</span>` : '') + '</button>';
   }
   function hRepO(){   // V69 : « La réponse » : les numéros sur un pavé (comme le code de l'alarme), ou les vignettes à glisser
@@ -2811,6 +2813,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {version: 88, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {version: 89, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

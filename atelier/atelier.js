@@ -3233,7 +3233,7 @@ function dossierQ(p, X, b){
     C.liste.forEach((c, k) => {
       h += `<div class="q-perso q-carte" data-carte="${esc(c.id)}">${qChamp('Désignation', P + 'liste.' + k + '.nom', c.nom)}${qChamp('Ce qui est écrit dessous', P + 'liste.' + k + '.texte', c.texte, true)}`
         + casePh({act: 'cphoto:' + k, im: c.photo, sorte: 'photo', ouvert: qPhoto === 'carte:' + c.id, lib: 'Sa photo', aide: 'Sans photo : son initiale.', idee: {attr: `data-k="${P}liste.${k}.photoIdee"`, v: c.photoIdee},
-            sans: 'csans:' + k, galerie: qGalerie('carte:' + c.id, c.photo), cote: c.photo ? `<span class="int-grp" data-intc="${esc(c.id)}">${intHtml()}</span>` : ''})   // V86 : l'intérieur de sa photo
+            sans: 'csans:' + k, galerie: qGalerie('carte:' + c.id, c.photo), cote: `<span class="int-grp" data-intc="${esc(c.id)}">${intHtml()}</span>`})   // V89 : tout de suite, comme une image de la page   // V86 : l'intérieur de sa photo
         + `<div class="rangee"><button type="button" class="petit" data-a="carte^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-a="cartev:${k}"${k < n - 1 ? '' : ' disabled'}>↓</button>${n > 2 ? `<button type="button" class="petit danger" data-a="carte-:${k}">Retirer cette carte</button>` : ''}</div></div>`;
     });
     if(n < E.MAXI_C) h += '<button type="button" class="petit" data-a="carte+">＋ Une carte</button>';
@@ -3243,7 +3243,7 @@ function dossierQ(p, X, b){
     const R = X.ordre, pz = R.sorte === 'puzzle', n = R.liste.length, tem = R.sorte === 'textes' || R.sorte === 'videos', vidO = R.sorte === 'videos', rpO = !pz && X.blocs.some(z => z.id === 'reponse' && !z.cache);   // V69 : « La réponse » est sur la page   // V61 : la sorte vient de l'énigme choisie en haut
     h += qChamp('Le titre', 'ordre.titre', R.titre) + qChamp('Sous le titre (pour aider le joueur)', 'ordre.aide', R.aide);
     if(pz) h += casePh({act: 'opuzzle', im: R.photo, sorte: 'photo', ouvert: qPhoto === 'opuzzle', lib: 'La photo du puzzle', aide: 'Pas encore de photo : des morceaux numérotés.',
-        idee: {attr: 'data-k="ordre.photoIdee"', v: R.photoIdee}, sans: 'opsans', galerie: qGalerie('opuzzle', R.photo)})
+        idee: {attr: 'data-k="ordre.photoIdee"', v: R.photoIdee}, sans: 'opsans', galerie: qGalerie('opuzzle', R.photo), cote: `<span class="int-grp" data-into="puzzle">${intHtml()}</span>`})   // V89
       + `<div class="champ"><span class="lib">Les morceaux</span><div class="seg">${[2, 3, 4].map(g => qPuce('ogrille:' + g, R.grille === g, g + ' × ' + g)).join('')}</div></div>`;
     else {
       if(rpO) h += ligneOeil('Les numéros sur les cases', R.numeros, 'onum', 'les numéros') + `<p class="q-aide">${esc(AIDE_NUM_O[R.sorte] || '')}</p>`;   // V69
@@ -3257,7 +3257,7 @@ function dossierQ(p, X, b){
             + (e.enreg && !sonDeGalerie(e.enreg) ? '' : ddVoix('oc:' + e.id, {t: e.voix || '', s: e.enreg, def: 'femme', lib: 'Sa voix', texte: () => e.texte || '', sauf: e,   // V63 : une seule liste (sa voix enregistrée y est)
                 ecrire: (t, sn) => { if(t) e.voix = t; e.enreg = sn || ''; }}))
           : qChamp('Sa légende (sous l’image)', 'ordre.liste.' + k + '.texte', e.texte) + casePh({act: 'ophoto:' + k, im: e.photo, sorte: 'image', ouvert: qPhoto === 'oel:' + e.id, lib: 'Son image',
-              idee: {attr: `data-k="ordre.liste.${k}.photoIdee"`, v: e.photoIdee}, sans: 'osans:' + k, galerie: qGalerie('oel:' + e.id, e.photo)}))
+              idee: {attr: `data-k="ordre.liste.${k}.photoIdee"`, v: e.photoIdee}, sans: 'osans:' + k, galerie: qGalerie('oel:' + e.id, e.photo), cote: `<span class="int-grp" data-into="${k}">${intHtml()}</span>`}))   // V89
           + `<div class="rangee"><button type="button" class="petit" data-a="o^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-a="ov:${k}"${k < n - 1 ? '' : ' disabled'}>↓</button>${n > 2 ? `<button type="button" class="petit danger" data-a="o-:${k}">Retirer</button>` : ''}</div></div>`;
       });
       if(n < E.MAXI_O) h += `<button type="button" class="petit" data-a="o+">＋ ${tem ? 'Un témoignage' : 'Une image'}</button>`;
@@ -3672,6 +3672,7 @@ function rendreQ(p){
   ZC = null;   // V62
   brancherRepPlus(p, box);   // V86
   box.querySelectorAll('[data-intc]').forEach(g => { const c = [X.cartes].concat(X.plus.cartes || []).flatMap(C => C.liste || []).find(z => z.id === g.dataset.intc); if(c) brancherInt(g, c, null); });   // V86 : les photos des cartes
+  box.querySelectorAll('[data-into]').forEach(g => { const R = X.ordre; if(!R) return; const c = g.dataset.into === 'puzzle' ? R : R.liste[+g.dataset.into]; if(c) brancherInt(g, c, null); });   // V89 : les images à ranger, la photo du puzzle
   if(qOutil === 'gpt') brancherGPT(p);   // V44
   const cq = $('qMeneurQR'); if(cq) try{ QR.dessiner(cq, lienMeneur(p), {px: 4}); }catch(e){ cq.hidden = true; }   // V52 : le QR code de l'écran du meneur
 }
