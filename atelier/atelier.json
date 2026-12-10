@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-09T23:02:10.684Z",
-  "modifie": "2026-12-09T23:02:09.171Z",
+  "enregistre": "2026-12-10T23:00:09.143Z",
+  "modifie": "2026-12-10T23:00:07.631Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -205,7 +205,10 @@
       "concept": "",
       "chapitre": "",
       "joueurs": 1,
-      "prix": "gratuit"
+      "prix": "gratuit",
+      "ambiance": "",
+      "ambianceTexte": "",
+      "objectif": ""
     },
     {
       "id": "j-nuit-horloger",
@@ -274,7 +277,12 @@
         "i-voix-oscar",
         "i-voix-ines",
         "i-b-visage-jules",
-        "i-b-pion-jules"
+        "i-b-pion-jules",
+        "i-chat-vase-1",
+        "i-chat-vase-2",
+        "i-chat-vase-3",
+        "i-chat-vase-4",
+        "i-chat-vase-5"
       ],
       "adresse": null,
       "enLigne": null,
@@ -487,6 +495,11 @@
               }
             },
             {
+              "id": "bloc-videos",
+              "type": "bloc",
+              "bloc": "videos"
+            },
+            {
               "id": "bloc-qr",
               "type": "bloc",
               "bloc": "qr"
@@ -535,7 +548,7 @@
               },
               "bloc-bouton": {
                 "x": 5.5,
-                "y": 89.8,
+                "y": 98.8,
                 "l": 92,
                 "h": 6.5,
                 "z": 0,
@@ -554,8 +567,16 @@
                 "l": 92,
                 "z": 0,
                 "taille": 16,
-                "y": 69.3,
+                "y": 78.3,
                 "h": 17.8
+              },
+              "bloc-videos": {
+                "x": 4.5,
+                "l": 92,
+                "z": 0,
+                "taille": 16,
+                "y": 69.3,
+                "h": 9
               }
             },
             "pc": {
@@ -594,7 +615,7 @@
               },
               "bloc-bouton": {
                 "x": 44.5,
-                "y": 106.8,
+                "y": 113.3,
                 "l": 24.5,
                 "h": 7,
                 "z": 0,
@@ -613,8 +634,16 @@
                 "l": 70,
                 "z": 0,
                 "taille": 16,
-                "y": 80.5,
+                "y": 87,
                 "h": 18.8
+              },
+              "bloc-videos": {
+                "x": 15,
+                "l": 70,
+                "z": 0,
+                "taille": 16,
+                "y": 80.5,
+                "h": 6.5
               }
             }
           },
@@ -1591,7 +1620,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -1683,7 +1713,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -1702,7 +1734,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -1721,7 +1755,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -1740,7 +1776,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -1759,7 +1797,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -1817,6 +1857,7 @@
               "faux": "Un bip sec : ce n'est pas le bon code.",
               "bouton": "Valider",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [],
               "clavier": "chiffres",
               "essais": 7,
@@ -2331,7 +2372,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -2465,7 +2507,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -2484,7 +2528,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -2503,7 +2549,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -2522,7 +2570,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -2541,7 +2591,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -3384,7 +3436,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -3483,7 +3536,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -3502,7 +3557,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -3521,7 +3578,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -3540,7 +3599,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -3559,7 +3620,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -3622,7 +3685,7 @@
                   "texte": "Le chat dort sur le fauteuil.",
                   "qui": "",
                   "voix": "",
-                  "photo": "",
+                  "photo": "i-chat-vase-1",
                   "photoIdee": "La bibliothèque d’un vieux manoir, le soir : un chat tigré roux endormi en boule sur un fauteuil de cuir ; sur l’étagère du fond, un grand vase bleu ; au mur, une pendule qui marque 20 h 10.",
                   "enreg": "",
                   "enregIdee": "",
@@ -3634,7 +3697,7 @@
                   "texte": "Une souris file sous l’étagère.",
                   "qui": "",
                   "voix": "",
-                  "photo": "",
+                  "photo": "i-chat-vase-2",
                   "photoIdee": "La même bibliothèque, le même cadrage : une petite souris grise file sous l’étagère du vase bleu ; le chat ouvre un œil ; la pendule marque 20 h 25.",
                   "enreg": "",
                   "enregIdee": "",
@@ -3646,7 +3709,7 @@
                   "texte": "Le chat bondit sur l’étagère.",
                   "qui": "",
                   "voix": "",
-                  "photo": "",
+                  "photo": "i-chat-vase-3",
                   "photoIdee": "La même bibliothèque, le même cadrage : le chat roux en plein bond, pattes tendues vers l’étagère du vase bleu ; la pendule marque 20 h 30.",
                   "enreg": "",
                   "enregIdee": "",
@@ -3658,7 +3721,7 @@
                   "texte": "Le vase bleu vacille…",
                   "qui": "",
                   "voix": "",
-                  "photo": "",
+                  "photo": "i-chat-vase-4",
                   "photoIdee": "La même bibliothèque, le même cadrage : le chat sur l’étagère, le vase bleu penché, sur le point de tomber ; la pendule marque 20 h 31.",
                   "enreg": "",
                   "enregIdee": "",
@@ -3670,7 +3733,7 @@
                   "texte": "Le vase est en morceaux ; le chat s’enfuit.",
                   "qui": "",
                   "voix": "",
-                  "photo": "",
+                  "photo": "i-chat-vase-5",
                   "photoIdee": "La même bibliothèque, le même cadrage : le vase bleu en morceaux sur le parquet, le chat qui s’enfuit vers la porte vitrée de la véranda ; la pendule marque 20 h 35.",
                   "enreg": "",
                   "enregIdee": "",
@@ -3687,6 +3750,7 @@
               "gagneTexte": "La souris, le bond, le vase qui vacille… et qui tombe. Ce n’est pas un invité qui a cassé le vase bleu : c’est le chat, parti en courant vers la véranda.",
               "faux": "Ce n’est pas encore ça : suis le chat, d’une photo à l’autre.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -3937,7 +4001,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -4036,7 +4101,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -4055,7 +4122,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -4074,7 +4143,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -4093,7 +4164,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -4112,7 +4185,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -4240,6 +4315,7 @@
               "gagneTexte": "La clé était dans la veste d’Inès, laissée sur une chaise du couloir. Pendant la coupure, le voleur l’a prise et a ouvert la vitrine… et il sentait le cirage. Qui cire ses chaussures, ce soir ?",
               "faux": "Pas encore : cherche ce qui arrive avant, et ce qui arrive après.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -4496,7 +4572,8 @@
               "texte": [],
               "son": [],
               "video": [],
-              "cartes": []
+              "cartes": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -4594,7 +4671,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -4613,7 +4692,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -4632,7 +4713,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -4651,7 +4734,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -4670,7 +4755,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -4778,6 +4865,7 @@
               "gagneTexte": "Paul avait passé sa tâche de 20 h à Claire ; Claire, appelée chez un patient, l’a passée à Oscar. Ce soir-là, c’était donc à Oscar de fermer la véranda… Il a bien nourri le chat, mais il a oublié le reste.",
               "faux": "Ce n’est pas ça : suis les petits mots, l’un après l’autre.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [
                 {
                   "texte": "Toujours pas : qui a dit « D’accord ! » ?",
@@ -5034,7 +5122,8 @@
               "texte": [],
               "son": [],
               "video": [],
-              "cartes": []
+              "cartes": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -5132,7 +5221,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -5151,7 +5242,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -5170,7 +5263,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -5189,7 +5284,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -5208,7 +5305,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -5330,6 +5429,7 @@
               "gagneTexte": "Un homme, un chapeau melon, ni barbe ni moustache, et gaucher : c’est Oscar. L’apprenti cuisinier n’était pas invité… il voulait seulement goûter au bal qu’il avait préparé.",
               "faux": "Ce n’est pas cette personne. Reprends les quatre souvenirs des témoins.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -5597,7 +5697,8 @@
               "texte": [],
               "son": [],
               "video": [],
-              "cartes": []
+              "cartes": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -5695,7 +5796,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -5714,7 +5817,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -5733,7 +5838,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -5752,7 +5859,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -5771,7 +5880,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -5879,6 +5990,7 @@
               "gagneTexte": "Paul avait passé sa tâche de 20 h à Claire ; Claire, appelée chez un patient, l’a passée à Oscar. Ce soir-là, c’était donc à Oscar de fermer la véranda… Il a bien nourri le chat, mais il a oublié le reste.",
               "faux": "Ce n’est pas ça : suis les petits mots, l’un après l’autre.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [
                 {
                   "texte": "Toujours pas : qui a dit « D’accord ! » ?",
@@ -6135,7 +6247,8 @@
               "texte": [],
               "son": [],
               "video": [],
-              "cartes": []
+              "cartes": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -6233,7 +6346,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -6252,7 +6367,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -6271,7 +6388,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -6290,7 +6409,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -6309,7 +6430,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -6410,6 +6533,7 @@
               "gagneTexte": "À 21 h 05, le courant était coupé : impossible de regarder la télévision. Gabriel cache quelque chose… et l’enquête se tourne vers lui.",
               "faux": "Ce témoignage tient debout. Compare chaque heure avec les trois choses sûres.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -6660,7 +6784,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -6759,7 +6884,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -6778,7 +6905,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -6797,7 +6926,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -6816,7 +6947,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -6835,7 +6968,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -6951,6 +7086,7 @@
               "gagneTexte": "Une petite croix à l’encre, dans le couloir : la clé était sous le tapis. Un tour de clé, un déclic… la porte du cabinet de Victor s’ouvre en grinçant.",
               "faux": "",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -7200,7 +7336,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -7299,7 +7436,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -7318,7 +7457,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -7337,7 +7478,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -7356,7 +7499,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -7375,7 +7520,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -7491,6 +7638,7 @@
               "gagneTexte": "Les voilà, tous réunis : les dix invités de Victor, le soir de la fête.",
               "faux": "",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -7720,7 +7868,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -7812,7 +7961,9 @@
                 "timbre": "homme-age",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "#2b1d2e",
@@ -7831,7 +7982,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -7850,7 +8003,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -7869,7 +8024,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -7888,7 +8045,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -7945,6 +8104,7 @@
               "faux": "Le coffre reste fermé.",
               "bouton": "Valider",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [
                 {
                   "texte": "Toujours rien… Le portrait de Victor semble vous regarder.",
@@ -8182,7 +8342,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -8274,7 +8435,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -8293,7 +8456,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -8312,7 +8477,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -8331,7 +8498,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -8350,7 +8519,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -8407,6 +8578,7 @@
               "faux": "L’encre s’est effacée… Le mot revient : essaie encore.",
               "bouton": "Valider",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [],
               "clavier": "lettres",
               "essais": 7,
@@ -8639,7 +8811,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -8731,7 +8904,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -8750,7 +8925,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -8769,7 +8946,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -8788,7 +8967,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -8807,7 +8988,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -8866,6 +9049,7 @@
               "faux": "Ce n’est pas ça : mets bout à bout la première lettre de chaque mot.",
               "bouton": "Valider",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [],
               "clavier": "texte",
               "essais": 7,
@@ -9098,7 +9282,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -9190,7 +9375,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -9209,7 +9396,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -9228,7 +9417,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -9247,7 +9438,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -9266,7 +9459,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -9325,6 +9520,7 @@
               "faux": "Non, pas là… Relis la devinette.",
               "bouton": "Valider",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [],
               "clavier": "texte",
               "essais": 7,
@@ -9559,7 +9755,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -9651,7 +9848,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -9670,7 +9869,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -9689,7 +9890,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -9708,7 +9911,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -9727,7 +9932,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -9911,6 +10118,7 @@
               "gagneTexte": "Lise s’est glissée derrière Victor, à l’ombre des étagères, jusqu’au fond de la bibliothèque. Victor n’a rien vu… et le vieux registre est entre ses mains.",
               "faux": "Victor t’a vue ! « Au lit, Lise ! » Retour au départ.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [
                 {
                   "texte": "Repérée ! Regarde d’abord le tour que fait Victor.",
@@ -10151,7 +10359,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -10243,7 +10452,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -10262,7 +10473,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -10281,7 +10494,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -10300,7 +10515,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -10319,7 +10536,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -10476,6 +10695,7 @@
               "gagneTexte": "Pairs, impairs, puis pairs encore : Oscar a suivi chaque règle à temps. La porte du jardin s’ouvre, l’orchidée est sauvée.",
               "faux": "Crac ! La dalle bascule. Retour à la porte.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [
                 {
                   "texte": "Encore une dalle creuse… Lis la règle tant qu’elle est nette.",
@@ -10988,7 +11208,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -11122,7 +11343,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -11141,7 +11364,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -11160,7 +11385,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -11179,7 +11406,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -11198,7 +11427,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -12236,7 +12467,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -12335,7 +12567,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -12354,7 +12588,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -12373,7 +12609,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -12392,7 +12630,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -12411,7 +12651,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -12486,7 +12728,7 @@
                   "texte": "Une souris file sous l’étagère.",
                   "qui": "",
                   "voix": "",
-                  "photo": "",
+                  "photo": "i-chat-vase-2",
                   "photoIdee": "La même bibliothèque, le même cadrage : une petite souris grise file sous l’étagère du vase bleu ; le chat ouvre un œil ; la pendule marque 20 h 25.",
                   "enreg": "",
                   "enregIdee": "",
@@ -12498,7 +12740,7 @@
                   "texte": "Le chat bondit sur l’étagère.",
                   "qui": "",
                   "voix": "",
-                  "photo": "",
+                  "photo": "i-chat-vase-3",
                   "photoIdee": "La même bibliothèque, le même cadrage : le chat roux en plein bond, pattes tendues vers l’étagère du vase bleu ; la pendule marque 20 h 30.",
                   "enreg": "",
                   "enregIdee": "",
@@ -12510,7 +12752,7 @@
                   "texte": "Le vase bleu vacille…",
                   "qui": "",
                   "voix": "",
-                  "photo": "",
+                  "photo": "i-chat-vase-4",
                   "photoIdee": "La même bibliothèque, le même cadrage : le chat sur l’étagère, le vase bleu penché, sur le point de tomber ; la pendule marque 20 h 31.",
                   "enreg": "",
                   "enregIdee": "",
@@ -12522,7 +12764,7 @@
                   "texte": "Le vase est en morceaux ; le chat s’enfuit.",
                   "qui": "",
                   "voix": "",
-                  "photo": "",
+                  "photo": "i-chat-vase-5",
                   "photoIdee": "La même bibliothèque, le même cadrage : le vase bleu en morceaux sur le parquet, le chat qui s’enfuit vers la porte vitrée de la véranda ; la pendule marque 20 h 35.",
                   "enreg": "",
                   "enregIdee": "",
@@ -12539,6 +12781,7 @@
               "gagneTexte": "La souris, le bond, le vase qui vacille… et qui tombe. Ce n’est pas un invité qui a cassé le vase bleu : c’est le chat, parti en courant vers la véranda.",
               "faux": "Ce n’est pas encore ça : suis le chat, d’une photo à l’autre.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -12548,7 +12791,10 @@
       "concept": "Le jeu n° 2, inventé par Claude avec la galerie, pour montrer ce que l'atelier sait faire : des pages, des touches pour aller de l'une à l'autre (et revenir en arrière), deux énigmes (le code de l'alarme, le plan et les trajets) et Victor, le conteur de la vidéo, qui parle avec le son.",
       "chapitre": "",
       "joueurs": 1,
-      "prix": "gratuit"
+      "prix": "gratuit",
+      "ambiance": "",
+      "ambianceTexte": "",
+      "objectif": ""
     },
     {
       "id": "j-boulangerie",
@@ -12801,6 +13047,11 @@
               }
             },
             {
+              "id": "bloc-videos",
+              "type": "bloc",
+              "bloc": "videos"
+            },
+            {
               "id": "bloc-qr",
               "type": "bloc",
               "bloc": "qr",
@@ -12844,7 +13095,7 @@
               },
               "bloc-qr": {
                 "x": 4,
-                "y": 105.6,
+                "y": 114.6,
                 "l": 92,
                 "h": 17.8,
                 "z": 0,
@@ -12852,7 +13103,7 @@
               },
               "bloc-bouton": {
                 "x": 4,
-                "y": 124.4,
+                "y": 133.4,
                 "l": 92,
                 "h": 6.5,
                 "z": 0,
@@ -12873,6 +13124,14 @@
                 "h": 6,
                 "taille": 16,
                 "align": "center"
+              },
+              "bloc-videos": {
+                "x": 4,
+                "l": 92,
+                "z": 0,
+                "taille": 16,
+                "y": 104.6,
+                "h": 9
               }
             },
             "pc": {
@@ -12903,7 +13162,7 @@
               },
               "bloc-qr": {
                 "x": 20,
-                "y": 93.5,
+                "y": 100,
                 "l": 36,
                 "h": 18.8,
                 "z": 0,
@@ -12911,7 +13170,7 @@
               },
               "bloc-bouton": {
                 "x": 57.5,
-                "y": 98.9,
+                "y": 105.4,
                 "l": 22.5,
                 "h": 8,
                 "z": 0,
@@ -12932,6 +13191,14 @@
                 "h": 5,
                 "taille": 20,
                 "align": "center"
+              },
+              "bloc-videos": {
+                "x": 20,
+                "l": 60,
+                "z": 0,
+                "taille": 16,
+                "y": 92,
+                "h": 6.5
               }
             }
           },
@@ -14106,7 +14373,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -14198,7 +14466,9 @@
                 "timbre": "homme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "#7a2e2a",
@@ -14217,7 +14487,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -14236,7 +14508,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -14255,7 +14529,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -14274,7 +14550,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -14334,6 +14612,7 @@
               "faux": "Jules secoue la tête : « Non, ce n’est pas ça. »",
               "bouton": "Ouvrir",
               "continuer": "Entrer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [
                 {
                   "texte": "Toujours fermé… On la mange au petit-déjeuner.",
@@ -14721,7 +15000,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -14813,7 +15093,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -14832,7 +15114,9 @@
                 "timbre": "femme",
                 "vibrer": false,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -14851,7 +15135,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -14870,7 +15156,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -14889,7 +15177,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -14946,6 +15236,7 @@
               "faux": "Le cadenas reste fermé.",
               "bouton": "Valider",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [
                 {
                   "texte": "Toujours fermé : as-tu bien rangé les sacs du plus léger au plus lourd ?",
@@ -15202,7 +15493,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -15301,7 +15593,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -15320,7 +15614,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -15339,7 +15635,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -15358,7 +15656,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -15377,7 +15677,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -15493,6 +15795,7 @@
               "gagneTexte": "C’est la recette de la brioche, avec son secret : un zeste d’orange. Quelqu’un veut faire une brioche… en cachette.",
               "faux": "",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -15744,7 +16047,8 @@
               "texte": [],
               "son": [],
               "video": [],
-              "cartes": []
+              "cartes": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -15842,7 +16146,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -15861,7 +16167,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -15880,7 +16188,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -15899,7 +16209,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -15918,7 +16230,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -16026,6 +16340,7 @@
               "gagneTexte": "Pas de brioche dans la vitrine… et la recette de la brioche arrachée au carnet. Quelqu’un a besoin de cette recette, et pas pour la vendre !",
               "faux": "Non : celle-là est bien dans la vitrine. Regarde encore.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -16254,7 +16569,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -16346,7 +16662,9 @@
                 "timbre": "jeune-femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -16365,7 +16683,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -16384,7 +16704,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -16403,7 +16725,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -16422,7 +16746,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -16479,6 +16805,7 @@
               "faux": "La craie s’est effacée… Le mot revient : essaie encore.",
               "bouton": "Valider",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [],
               "clavier": "lettres",
               "essais": 7,
@@ -16730,7 +17057,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -16829,7 +17157,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -16848,7 +17178,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -16867,7 +17199,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -16886,7 +17220,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -16905,7 +17241,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -17033,6 +17371,7 @@
               "gagneTexte": "Farine, eau et levain, pétrir, laisser lever, puis cuire : à 8 heures, la boutique sentira bon le pain chaud.",
               "faux": "Pas encore dans le bon ordre…",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -17282,7 +17621,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -17381,7 +17721,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -17400,7 +17742,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -17419,7 +17763,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -17438,7 +17784,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -17457,7 +17805,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -17585,6 +17935,7 @@
               "gagneTexte": "Une petite silhouette en bonnet, la porte qui grince, un croissant pour Pistache… et « chut ! ». Celui qui a pris le carnet est petit, et il connaît bien le chat.",
               "faux": "Pas encore… Regarde le ciel : la nuit noire, puis il pâlit, puis il devient rose, puis le soleil.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -17835,7 +18186,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -17934,7 +18286,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -17953,7 +18307,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -17972,7 +18328,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -17991,7 +18349,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -18010,7 +18370,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -18126,6 +18488,7 @@
               "gagneTexte": "Douze croissants sur la table, la porte de la cour qui claque, « chut, Pistache ! », le chat qui file avec son butin… et plus que onze croissants à 7 heures. Celui qui a pris le carnet est passé par le fournil, puis par la cour.",
               "faux": "Pas encore… Compte les croissants : au début, il y en avait douze.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -18357,7 +18720,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -18449,7 +18813,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -18468,7 +18834,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -18487,7 +18855,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -18506,7 +18876,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -18525,7 +18897,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -18709,6 +19083,7 @@
               "gagneTexte": "Le chat file par la chatière… et va s’asseoir devant la maison, en regardant la fenêtre de Léo. Tiens, tiens…",
               "faux": "Basile a vu Pistache ! « Ouste, le chat ! » Retour au départ.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [
                 {
                   "texte": "Repéré ! Regarde d’abord le tour que fait Basile.",
@@ -18948,7 +19323,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -19040,7 +19416,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -19059,7 +19437,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -19078,7 +19458,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -19097,7 +19479,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -19116,7 +19500,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -19275,6 +19661,7 @@
               "gagneTexte": "15, 40, 25, 5… Les petits pas de farine vont de la porte au fournil, puis vers la cour. Des pas d’enfant !",
               "faux": "Splash ! La dalle est mouillée : Margot glisse. Retour à la porte.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [
                 {
                   "texte": "Encore une dalle mouillée… Les traces sont sur la table de 5.",
@@ -19796,7 +20183,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -19930,7 +20318,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -19949,7 +20339,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -19968,7 +20360,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -19987,7 +20381,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -20006,7 +20402,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -20503,7 +20901,10 @@
       "concept": "Le jeu n° 3, fait par Claude comme un utilisateur de l’atelier, avec des dessins à la place des photos, pour montrer toutes les options : deux fonds qui s’enchaînent, une vidéo avec le son, les deux pages de personnages, chaque sorte d’énigme (une devinette à écrire, un code sur le pavé de chiffres, le pendu, des cartes, des images, des témoignages audio, des témoignages vidéo et un puzzle à remettre dans l’ordre, la ronde du gardien, les dalles avec l’écran du meneur, le plan et les trajets, avec des témoins enregistrés et filmés), les messages à la carte, les polices, les transitions et toutes les sortes de touches.",
       "chapitre": "",
       "joueurs": 4,
-      "prix": "gratuit"
+      "prix": "gratuit",
+      "ambiance": "",
+      "ambianceTexte": "",
+      "objectif": ""
     },
     {
       "id": "j-minuit",
@@ -20519,7 +20920,10 @@
         "pf-gabriel-roussel",
         "pf-malik-benali"
       ],
-      "enigmes": [],
+      "enigmes": [
+        "q-planning",
+        "q-cle"
+      ],
       "images": [
         "i-grilles-anime",
         "i-grilles-ferme",
@@ -20555,7 +20959,8 @@
         "i-voix-ines",
         "i-voix-jeanne",
         "i-voix-paul",
-        "i-voix-lise"
+        "i-voix-lise",
+        "i-trombinoscope"
       ],
       "adresse": null,
       "enLigne": null,
@@ -20676,7 +21081,18 @@
               "son": "a:chouettes",
               "apparition": "fondu"
             }
-          ]
+          ],
+          "repart": {
+            "e-m-accueil-titre": [
+              1
+            ],
+            "e-m-accueil-sous": [
+              1
+            ],
+            "e-m-accueil-go": [
+              1
+            ]
+          }
         },
         {
           "id": "pg-m-joueurs",
@@ -20742,6 +21158,11 @@
               }
             },
             {
+              "id": "bloc-videos",
+              "type": "bloc",
+              "bloc": "videos"
+            },
+            {
               "id": "bloc-qr",
               "type": "bloc",
               "bloc": "qr"
@@ -20781,7 +21202,7 @@
               },
               "bloc-qr": {
                 "x": 4,
-                "y": 105.6,
+                "y": 114.6,
                 "l": 92,
                 "h": 17.8,
                 "z": 0,
@@ -20789,7 +21210,7 @@
               },
               "bloc-bouton": {
                 "x": 4,
-                "y": 124.4,
+                "y": 133.4,
                 "l": 92,
                 "h": 6.5,
                 "z": 0,
@@ -20810,6 +21231,14 @@
                 "h": 6,
                 "taille": 16,
                 "align": "center"
+              },
+              "bloc-videos": {
+                "x": 4,
+                "l": 92,
+                "z": 0,
+                "taille": 16,
+                "y": 104.6,
+                "h": 9
               }
             },
             "pc": {
@@ -20840,7 +21269,7 @@
               },
               "bloc-qr": {
                 "x": 20,
-                "y": 93.5,
+                "y": 100,
                 "l": 36,
                 "h": 18.8,
                 "z": 0,
@@ -20848,7 +21277,7 @@
               },
               "bloc-bouton": {
                 "x": 57.5,
-                "y": 98.9,
+                "y": 105.4,
                 "l": 22.5,
                 "h": 8,
                 "z": 0,
@@ -20869,6 +21298,14 @@
                 "h": 5,
                 "taille": 20,
                 "align": "center"
+              },
+              "bloc-videos": {
+                "x": 20,
+                "l": 60,
+                "z": 0,
+                "taille": 16,
+                "y": 92,
+                "h": 6.5
               }
             }
           },
@@ -20953,8 +21390,8 @@
               "emxgqgkk03y0": {
                 "x": 5,
                 "y": 4,
-                "l": 90,
-                "h": 28,
+                "l": 89,
+                "h": 28.5,
                 "z": 1
               }
             },
@@ -21721,6 +22158,11 @@
               "id": "bloc-pieges",
               "type": "bloc",
               "bloc": "pieges"
+            },
+            {
+              "id": "bloc-ordre",
+              "type": "bloc",
+              "bloc": "ordre"
             }
           ],
           "mises": {
@@ -21786,6 +22228,14 @@
                 "y": 129,
                 "l": 92,
                 "h": 7.8,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-ordre": {
+                "x": 4,
+                "y": 27.5,
+                "l": 92,
+                "h": 28.1,
                 "z": 0,
                 "taille": 16
               }
@@ -21854,6 +22304,14 @@
                 "h": 8.3,
                 "z": 0,
                 "taille": 16
+              },
+              "bloc-ordre": {
+                "x": 6.3,
+                "y": 23.5,
+                "l": 87.5,
+                "h": 53.1,
+                "z": 0,
+                "taille": 16
               }
             }
           },
@@ -21863,20 +22321,21 @@
           },
           "type": "enigme",
           "enigme": {
-            "modele": "simple",
-            "source": "",
+            "modele": "ordre",
+            "source": "q-puzzle",
             "titre": "Le code de la porte",
             "etiquettes": [
-              "Code"
+              "Puzzle"
             ],
-            "photo": "i-digicode",
-            "texte": "Le mot de Victor, sous le paillasson : « Mon code ? L’heure où ma grande horloge sonnera ses douze coups, ce soir. Écris-la en quatre chiffres, comme sur l’horloge d’une gare. »",
+            "photo": "",
+            "texte": "Dans le salon, la photo de tous les invités a été déchirée en neuf morceaux, puis glissée sous le tapis. Recolle-la pour retrouver qui était là ce soir.",
             "texteVoix": "",
             "texteEnreg": "",
             "photoIdee": "",
             "indices": [
-              "Douze coups : c’est midi, ou minuit. Ce soir, c’est… ?",
-              "Sur l’horloge d’une gare, minuit s’écrit avec quatre zéros."
+              "Commence par les visages : chacun est sur un seul morceau, ou sur deux.",
+              "Le haut de la photo et le bas ne se ressemblent pas : trie-les d’abord.",
+              "Range la rangée du haut, puis celle du milieu ; la dernière se fait toute seule."
             ],
             "son": {
               "texte": "",
@@ -21893,7 +22352,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -21923,7 +22383,7 @@
               },
               {
                 "id": "photo",
-                "cache": false,
+                "cache": true,
                 "pc": "large",
                 "pour": "tous"
               },
@@ -21948,6 +22408,12 @@
                 "neuf": true
               },
               {
+                "id": "ordre",
+                "cache": false,
+                "pc": "large",
+                "pour": "facile"
+              },
+              {
                 "id": "pieges",
                 "cache": true,
                 "pc": "large",
@@ -21956,9 +22422,10 @@
               },
               {
                 "id": "reponse",
-                "cache": false,
+                "cache": true,
                 "pc": "droite",
-                "pour": "facile"
+                "pour": "tous",
+                "neuf": true
               },
               {
                 "id": "indices",
@@ -21985,7 +22452,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -22004,7 +22473,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -22023,7 +22494,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -22042,7 +22515,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -22061,7 +22536,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -22108,26 +22585,77 @@
                 "secondes": 20
               }
             },
-            "reponse": {
-              "question": "Le code de la porte",
-              "acceptes": [
-                "0000",
-                "2400"
-              ],
-              "gagneTitre": "Clic ! La porte se déverrouille.",
-              "gagneTexte": "Douze coups, ce soir : minuit, 00 h 00. Victor aime les énigmes… presque autant que ses horloges.",
-              "faux": "Bip ! Le digicode refuse.",
-              "bouton": "Valider",
-              "continuer": "Entrer",
-              "fauxAutres": [
+            "ordre": {
+              "sorte": "puzzle",
+              "grille": 3,
+              "titre": "",
+              "aide": "Tiens un morceau appuyé, puis glisse-le à sa place.",
+              "verifier": "Vérifier l’ordre",
+              "bien": "{n} sur {t} à la bonne place.",
+              "photo": "i-trombinoscope",
+              "photoIdee": "Une photo de groupe des dix invités dans le grand salon du manoir, au coin du feu, chacun bien visible, avec des couleurs variées partout (pour qu’on reconnaisse chaque morceau).",
+              "numeros": false,
+              "liste": [
                 {
-                  "texte": "Toujours fermé… Douze coups, ce soir : quelle heure est-ce ?",
-                  "fond": ""
+                  "id": "o1",
+                  "texte": "Image 1",
+                  "qui": "",
+                  "voix": "",
+                  "photo": "",
+                  "photoIdee": "",
+                  "enreg": "",
+                  "enregIdee": "",
+                  "sansTexte": false,
+                  "num": 3
+                },
+                {
+                  "id": "o2",
+                  "texte": "Image 2",
+                  "qui": "",
+                  "voix": "",
+                  "photo": "",
+                  "photoIdee": "",
+                  "enreg": "",
+                  "enregIdee": "",
+                  "sansTexte": false,
+                  "num": 1
+                },
+                {
+                  "id": "o3",
+                  "texte": "Image 3",
+                  "qui": "",
+                  "voix": "",
+                  "photo": "",
+                  "photoIdee": "",
+                  "enreg": "",
+                  "enregIdee": "",
+                  "sansTexte": false,
+                  "num": 4
+                },
+                {
+                  "id": "o4",
+                  "texte": "Image 4",
+                  "qui": "",
+                  "voix": "",
+                  "photo": "",
+                  "photoIdee": "",
+                  "enreg": "",
+                  "enregIdee": "",
+                  "sansTexte": false,
+                  "num": 2
                 }
-              ],
-              "clavier": "lettres",
-              "essais": 7,
-              "reste": "Erreurs permises : {n}"
+              ]
+            },
+            "reponse": {
+              "mode": "vignettes",
+              "question": "Glisse les vignettes dans l’ordre",
+              "bouton": "Valider",
+              "gagneTitre": "La photo est entière !",
+              "gagneTexte": "Les voilà, tous réunis : les dix invités de Victor, le soir de la fête.",
+              "faux": "",
+              "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
+              "fauxAutres": []
             }
           }
         },
@@ -22543,6 +23071,44 @@
             "type": "fondu",
             "duree": 1.2
           },
+          "repart": {
+            "ordre.0": [
+              2
+            ],
+            "ordre.1": [
+              3
+            ],
+            "bloc-titre": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "bloc-photo": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "bloc-texte": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "ordre.2": [
+              1
+            ],
+            "ordre.3": [
+              4
+            ],
+            "ordre.4": [
+              1
+            ],
+            "bloc-reponse": [
+              1
+            ]
+          },
           "type": "enigme",
           "enigme": {
             "modele": "ordre",
@@ -22577,7 +23143,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -22675,7 +23242,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -22694,7 +23263,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -22713,7 +23284,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -22732,7 +23305,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -22751,7 +23326,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -22879,7 +23456,13 @@
               "gagneTexte": "La clé était dans la veste d’Inès, laissée sur une chaise du couloir. Pendant la coupure, le voleur l’a prise et a ouvert la vitrine… et il sentait le cirage. Qui cire ses chaussures, ce soir ?",
               "faux": "Pas encore : cherche ce qui arrive avant, et ce qui arrive après.",
               "continuer": "Continuer",
-              "fauxAutres": []
+              "attendre": "En attente de la validation des autres joueurs…",
+              "fauxAutres": [
+                {
+                  "texte": "",
+                  "fond": ""
+                }
+              ]
             }
           }
         },
@@ -23130,7 +23713,8 @@
               "texte": [],
               "son": [],
               "video": [],
-              "cartes": []
+              "cartes": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -23228,7 +23812,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -23247,7 +23833,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -23266,7 +23854,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -23285,7 +23875,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -23304,7 +23896,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -23405,7 +23999,482 @@
               "gagneTexte": "À 21 h 05, le courant était coupé : impossible de regarder la télévision. Et les chaussures de Gabriel brillent… elles sentent le cirage !",
               "faux": "Ce témoignage tient debout. Compare chaque heure avec les trois choses sûres.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
+            }
+          }
+        },
+        {
+          "id": "pg-m-pendu",
+          "nom": "Le billet de Gabriel",
+          "fonds": [
+            {
+              "id": "fd-m-pendu",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "id": "bloc-titre",
+              "type": "bloc",
+              "bloc": "titre"
+            },
+            {
+              "id": "bloc-photo",
+              "type": "bloc",
+              "bloc": "photo"
+            },
+            {
+              "id": "bloc-texte",
+              "type": "bloc",
+              "bloc": "texte"
+            },
+            {
+              "id": "bloc-son",
+              "type": "bloc",
+              "bloc": "son"
+            },
+            {
+              "id": "bloc-video",
+              "type": "bloc",
+              "bloc": "video"
+            },
+            {
+              "id": "bloc-pieges",
+              "type": "bloc",
+              "bloc": "pieges"
+            },
+            {
+              "id": "bloc-reponse",
+              "type": "bloc",
+              "bloc": "reponse"
+            },
+            {
+              "id": "bloc-indices",
+              "type": "bloc",
+              "bloc": "indices"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "bloc-titre": {
+                "x": 4,
+                "y": 1.9,
+                "l": 92,
+                "h": 6,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-photo": {
+                "x": 4,
+                "y": 9.4,
+                "l": 92,
+                "h": 34,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-texte": {
+                "x": 4,
+                "y": 44.8,
+                "l": 92,
+                "h": 16.7,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-son": {
+                "x": 4,
+                "y": 138.4,
+                "l": 92,
+                "h": 7.6,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-video": {
+                "x": 4,
+                "y": 147.4,
+                "l": 92,
+                "h": 23.9,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-pieges": {
+                "x": 4,
+                "y": 62.9,
+                "l": 92,
+                "h": 7.6,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-reponse": {
+                "x": 4,
+                "y": 72,
+                "l": 92,
+                "h": 55.7,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-indices": {
+                "x": 4,
+                "y": 129.1,
+                "l": 92,
+                "h": 7.8,
+                "z": 0,
+                "taille": 16
+              }
+            },
+            "pc": {
+              "bloc-titre": {
+                "x": 6.3,
+                "y": 3,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-photo": {
+                "x": 6.3,
+                "y": 13.3,
+                "l": 87.5,
+                "h": 50,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-texte": {
+                "x": 6.3,
+                "y": 65.3,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-son": {
+                "x": 6.3,
+                "y": 153,
+                "l": 87.5,
+                "h": 8,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-video": {
+                "x": 6.3,
+                "y": 163,
+                "l": 87.5,
+                "h": 50,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-pieges": {
+                "x": 6.3,
+                "y": 75.5,
+                "l": 87.5,
+                "h": 5,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-reponse": {
+                "x": 6.3,
+                "y": 82,
+                "l": 87.5,
+                "h": 58.8,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-indices": {
+                "x": 6.3,
+                "y": 142.8,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 16
+              }
+            }
+          },
+          "transition": {
+            "type": "fondu",
+            "duree": 1.2
+          },
+          "type": "enigme",
+          "enigme": {
+            "modele": "simple",
+            "source": "",
+            "titre": "Le billet de Gabriel",
+            "etiquettes": [],
+            "photo": "i-piece-bureau",
+            "texte": "Gabriel ne veut plus rien dire. Mais dans la poche de sa veste, un billet chiffonné : un seul mot, à moitié effacé. C’est l’endroit où il a mis la montre. Retrouve-le, lettre par lettre : chaque lettre qui n’y est pas fait avancer le dessin.",
+            "texteVoix": "",
+            "texteEnreg": "",
+            "photoIdee": "",
+            "indices": [
+              "Le mot a six lettres, avec deux F.",
+              "On l’ouvre avec un code, et on y range ce qui est précieux.",
+              "Il commence par CO…"
+            ],
+            "son": {
+              "texte": "",
+              "voix": "",
+              "enreg": "",
+              "bouton": "Écouter"
+            },
+            "video": {
+              "texte": "",
+              "video": "",
+              "idee": ""
+            },
+            "plus": {
+              "photo": [],
+              "texte": [],
+              "son": [],
+              "video": [],
+              "reponses": []
+            },
+            "repartir": {
+              "ou": {},
+              "regles": {
+                "2": [
+                  1,
+                  2,
+                  1,
+                  2
+                ],
+                "3": [
+                  1,
+                  2,
+                  3,
+                  1
+                ]
+              },
+              "blocs": {}
+            },
+            "indiceBouton": "Un indice ?",
+            "blocs": [
+              {
+                "id": "titre",
+                "cache": false,
+                "pc": "large",
+                "pour": "tous"
+              },
+              {
+                "id": "photo",
+                "cache": false,
+                "pc": "large",
+                "pour": "tous"
+              },
+              {
+                "id": "texte",
+                "cache": false,
+                "pc": "large",
+                "pour": "reflexion"
+              },
+              {
+                "id": "son",
+                "cache": true,
+                "pc": "large",
+                "pour": "tous",
+                "neuf": true
+              },
+              {
+                "id": "video",
+                "cache": true,
+                "pc": "large",
+                "pour": "tous",
+                "neuf": true
+              },
+              {
+                "id": "pieges",
+                "cache": false,
+                "pc": "large",
+                "pour": "tous"
+              },
+              {
+                "id": "reponse",
+                "cache": false,
+                "pc": "droite",
+                "pour": "facile"
+              },
+              {
+                "id": "indices",
+                "cache": false,
+                "pc": "large",
+                "pour": "sympathique"
+              }
+            ],
+            "messages": {
+              "bon": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "faux": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "haut",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "vote": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "indice": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "attente": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              }
+            },
+            "vote": {
+              "question": "Un des joueurs réclame un indice. Êtes-vous d’accord ?",
+              "oui": "Oui",
+              "non": "Non",
+              "attente": "On attend l’accord des autres…",
+              "refus": "Pas d’indice pour l’instant.",
+              "refusDe": "{prenom} n’est pas d’accord.",
+              "titre": "Indice {n}",
+              "note": "C’est noté"
+            },
+            "pieges": {
+              "annonce": "Attention : ce billet cache des pièges !",
+              "effacer": {
+                "on": false,
+                "message": "Piège ! Une partie de ce que tu avais trouvé s’est effacée : refais-la.",
+                "secondes": 3,
+                "nombre": 2,
+                "fois": 3
+              },
+              "pluriel": {
+                "on": true,
+                "message": "Piège ! Le mot passe au pluriel : il lui manque une lettre.",
+                "reste": 1
+              },
+              "melange": {
+                "on": true,
+                "message": "Piège ! Les touches ont changé de place."
+              },
+              "chrono": {
+                "on": false,
+                "message": "Trop lent ! Le dessin avance.",
+                "secondes": 15
+              },
+              "revenir": {
+                "on": false,
+                "message": "Piège ! Une carte écartée est revenue.",
+                "secondes": 20
+              },
+              "bouger": {
+                "on": false,
+                "message": "Piège ! Deux cases ont changé de place.",
+                "secondes": 20
+              }
+            },
+            "reponse": {
+              "question": "Le mot du billet",
+              "acceptes": [
+                "COFFRE"
+              ],
+              "gagneTitre": "COFFRE !",
+              "gagneTexte": "Gabriel baisse les yeux : « Bon… je vais tout vous dire. »",
+              "faux": "Ce n’est pas la bonne lettre… le dessin avance.",
+              "bouton": "Valider",
+              "continuer": "Faire parler Gabriel",
+              "attendre": "En attente de la validation des autres joueurs…",
+              "fauxAutres": [
+                {
+                  "texte": "Encore raté : pense à ce qui se ferme avec un code.",
+                  "fond": ""
+                },
+                {
+                  "texte": "Une petite porte de fer, cachée dans un mur…",
+                  "fond": ""
+                }
+              ],
+              "clavier": "lettres",
+              "essais": 7,
+              "reste": "Erreurs permises : {n}"
             }
           }
         },
@@ -23825,7 +24894,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -23924,7 +24994,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -23943,7 +25015,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -23962,7 +25036,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -23981,7 +25057,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -24000,7 +25078,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -24116,6 +25196,7 @@
               "gagneTexte": "Une petite croix à l’encre, dans le couloir : la clé était sous le tapis. Un tour de clé, un déclic… la porte du cabinet de Victor s’ouvre en grinçant.",
               "faux": "",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": []
             }
           }
@@ -24364,6 +25445,62 @@
             "type": "noir",
             "duree": 1
           },
+          "repart": {
+            "bloc-titre": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "bloc-photo": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "bloc-reponse": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "bloc-indices": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "bloc-son": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "bloc-video": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "bloc-pieges": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "texte.0": [
+              1
+            ],
+            "texte.1": [
+              2
+            ],
+            "texte.2": [
+              3
+            ],
+            "texte.3": [
+              4
+            ]
+          },
           "type": "enigme",
           "enigme": {
             "modele": "simple",
@@ -24374,7 +25511,7 @@
               "Observation"
             ],
             "photo": "i-piece-bureau",
-            "texte": "Dans le bureau, derrière le portrait de Victor, un petit coffre-fort est caché dans le mur : un code à quatre chiffres. Sur la cheminée, quatre horloges, toutes arrêtées :\n· la grande comtoise, haute de 2 mètres, sur 9 heures ;\n· le réveil de voyage (12 cm), sur 1 heure ;\n· l’horloge murale (40 cm), sur 7 heures ;\n· la pendulette de poche (8 cm), sur 3 heures.\nDans son carnet, Victor a écrit : « Mon code se lit de la plus petite à la plus grande. »",
+            "texte": "Dans le bureau, derrière le portrait de Victor, un petit coffre-fort : un code à quatre chiffres. Sur la cheminée, quatre horloges arrêtées ; chacun de vous en voit une. Dans son carnet, Victor a écrit : « Mon code se lit de la plus petite à la plus grande. » Ici : la grande comtoise, haute de 2 mètres, arrêtée sur 9 heures.",
             "texteVoix": "",
             "texteEnreg": "",
             "photoIdee": "Le manteau d’une cheminée en marbre, dans le bureau d’un vieux manoir, le soir : quatre horloges anciennes de tailles très différentes, toutes arrêtées (une grande comtoise debout à côté, une horloge murale au-dessus, un réveil de voyage et une minuscule pendulette posés sur le marbre) ; au mur, un portrait de vieil horloger, un peu de travers.",
@@ -24396,9 +25533,26 @@
             },
             "plus": {
               "photo": [],
-              "texte": [],
+              "texte": [
+                {
+                  "texte": "Ici : le réveil de voyage, 12 cm, arrêté sur 1 heure.",
+                  "voix": "",
+                  "enreg": ""
+                },
+                {
+                  "texte": "Ici : l’horloge murale, 40 cm, arrêtée sur 7 heures.",
+                  "voix": "",
+                  "enreg": ""
+                },
+                {
+                  "texte": "Ici : la pendulette de poche, 8 cm, arrêtée sur 3 heures.",
+                  "voix": "",
+                  "enreg": ""
+                }
+              ],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -24490,7 +25644,9 @@
                 "timbre": "homme-age",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "#2b1d2e",
@@ -24509,7 +25665,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -24528,7 +25686,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -24547,7 +25707,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -24566,7 +25728,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -24623,6 +25787,7 @@
               "faux": "Le coffre reste fermé.",
               "bouton": "Valider",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [
                 {
                   "texte": "Toujours rien… Le portrait de Victor semble vous regarder.",
@@ -24922,7 +26087,8 @@
               "photo": [],
               "texte": [],
               "son": [],
-              "video": []
+              "video": [],
+              "reponses": []
             },
             "repartir": {
               "ou": {},
@@ -25014,7 +26180,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "faux": {
                 "fond": "",
@@ -25033,7 +26201,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "vote": {
                 "fond": "",
@@ -25052,7 +26222,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "indice": {
                 "fond": "",
@@ -25071,7 +26243,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               },
               "attente": {
                 "fond": "",
@@ -25090,7 +26264,9 @@
                 "timbre": "femme",
                 "vibrer": true,
                 "video": "",
-                "musique": ""
+                "musique": "",
+                "pos": null,
+                "parts": {}
               }
             },
             "vote": {
@@ -25247,6 +26423,7 @@
               "gagneTexte": "Pairs, impairs, puis pairs encore : Oscar a suivi chaque règle à temps. Au bout de la véranda, le chat ronronne… et à son collier brille la montre en or de Victor !",
               "faux": "Crac ! La dalle bascule. Retour à la porte.",
               "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
               "fauxAutres": [
                 {
                   "texte": "Encore une dalle creuse… Lis la règle tant qu’elle est nette.",
@@ -25475,13 +26652,722 @@
               "son": "a:horloge"
             }
           ]
+        },
+        {
+          "id": "pgmxi5jrfi7ew",
+          "nom": "La clé du cabinet",
+          "fonds": [
+            {
+              "id": "fdmxi5jrfi3du",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "",
+              "vide": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "bloc-titre",
+              "type": "bloc",
+              "bloc": "titre"
+            },
+            {
+              "id": "bloc-photo",
+              "type": "bloc",
+              "bloc": "photo"
+            },
+            {
+              "id": "bloc-texte",
+              "type": "bloc",
+              "bloc": "texte"
+            },
+            {
+              "id": "bloc-son",
+              "type": "bloc",
+              "bloc": "son"
+            },
+            {
+              "id": "bloc-video",
+              "type": "bloc",
+              "bloc": "video"
+            },
+            {
+              "id": "bloc-ordre",
+              "type": "bloc",
+              "bloc": "ordre"
+            },
+            {
+              "id": "bloc-pieges",
+              "type": "bloc",
+              "bloc": "pieges"
+            },
+            {
+              "id": "bloc-reponse",
+              "type": "bloc",
+              "bloc": "reponse"
+            },
+            {
+              "id": "bloc-indices",
+              "type": "bloc",
+              "bloc": "indices"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "bloc-titre": {
+                "x": 4,
+                "y": 1.9,
+                "l": 92,
+                "h": 6,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-photo": {
+                "x": 4,
+                "y": 72.2,
+                "l": 92,
+                "h": 34,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-texte": {
+                "x": 4,
+                "y": 9.4,
+                "l": 92,
+                "h": 22.6,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-son": {
+                "x": 4,
+                "y": 107.6,
+                "l": 92,
+                "h": 7.6,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-video": {
+                "x": 4,
+                "y": 116.6,
+                "l": 92,
+                "h": 23.9,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-ordre": {
+                "x": 4,
+                "y": 33.5,
+                "l": 92,
+                "h": 28.1,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-pieges": {
+                "x": 4,
+                "y": 141.9,
+                "l": 92,
+                "h": 7.6,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-reponse": {
+                "x": 4,
+                "y": 150.9,
+                "l": 92,
+                "h": 38.4,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-indices": {
+                "x": 4,
+                "y": 62.9,
+                "l": 92,
+                "h": 7.8,
+                "z": 0,
+                "taille": 16
+              }
+            },
+            "pc": {
+              "bloc-titre": {
+                "x": 6.3,
+                "y": 3,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-photo": {
+                "x": 6.3,
+                "y": 88.9,
+                "l": 87.5,
+                "h": 50,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-texte": {
+                "x": 6.3,
+                "y": 13.3,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-son": {
+                "x": 6.3,
+                "y": 140.9,
+                "l": 87.5,
+                "h": 8,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-video": {
+                "x": 6.3,
+                "y": 150.9,
+                "l": 87.5,
+                "h": 50,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-ordre": {
+                "x": 6.3,
+                "y": 23.5,
+                "l": 87.5,
+                "h": 53.1,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-pieges": {
+                "x": 6.3,
+                "y": 202.9,
+                "l": 87.5,
+                "h": 5,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-reponse": {
+                "x": 6.3,
+                "y": 209.9,
+                "l": 87.5,
+                "h": 31.5,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-indices": {
+                "x": 6.3,
+                "y": 78.6,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 16
+              }
+            }
+          },
+          "type": "enigme",
+          "enigme": {
+            "modele": "ordre",
+            "source": "q-cle",
+            "titre": "La clé du cabinet",
+            "etiquettes": [
+              "Puzzle",
+              "Observation"
+            ],
+            "photo": "",
+            "texte": "Le cabinet de Victor est fermé à clé. La vieille clé en laiton s’est brisée dans la serrure, et quelqu’un a ramassé les morceaux… dans le désordre. Remets chaque morceau à sa place : quand la clé sera entière, la porte du cabinet s’ouvrira.",
+            "texteVoix": "",
+            "texteEnreg": "",
+            "photoIdee": "",
+            "indices": [
+              "Commence par un coin, puis complète la rangée du haut.",
+              "Regarde les bords : une ligne droite qui s’arrête net, c’est le bord de la photo.",
+              "Quand un morceau est à sa place, laisse-le, et occupe-toi des autres."
+            ],
+            "son": {
+              "texte": "",
+              "voix": "",
+              "enreg": "",
+              "bouton": "Écouter"
+            },
+            "video": {
+              "texte": "",
+              "video": "",
+              "idee": ""
+            },
+            "plus": {
+              "photo": [],
+              "texte": [],
+              "son": [],
+              "video": [],
+              "reponses": []
+            },
+            "repartir": {
+              "ou": {},
+              "regles": {
+                "2": [
+                  1,
+                  2,
+                  1,
+                  2
+                ],
+                "3": [
+                  1,
+                  2,
+                  3,
+                  1
+                ]
+              },
+              "blocs": {}
+            },
+            "indiceBouton": "Un indice ?",
+            "blocs": [
+              {
+                "id": "titre",
+                "cache": false,
+                "pc": "large",
+                "pour": "tous"
+              },
+              {
+                "id": "photo",
+                "cache": true,
+                "pc": "large",
+                "pour": "tous"
+              },
+              {
+                "id": "texte",
+                "cache": false,
+                "pc": "large",
+                "pour": "reflexion"
+              },
+              {
+                "id": "son",
+                "cache": true,
+                "pc": "large",
+                "pour": "tous",
+                "neuf": true
+              },
+              {
+                "id": "video",
+                "cache": true,
+                "pc": "large",
+                "pour": "tous",
+                "neuf": true
+              },
+              {
+                "id": "ordre",
+                "cache": false,
+                "pc": "large",
+                "pour": "facile"
+              },
+              {
+                "id": "pieges",
+                "cache": true,
+                "pc": "large",
+                "pour": "tous",
+                "neuf": true
+              },
+              {
+                "id": "reponse",
+                "cache": true,
+                "pc": "droite",
+                "pour": "tous",
+                "neuf": true
+              },
+              {
+                "id": "indices",
+                "cache": false,
+                "pc": "large",
+                "pour": "sympathique"
+              }
+            ],
+            "messages": {
+              "bon": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "faux": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "haut",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "vote": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "indice": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "attente": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              }
+            },
+            "vote": {
+              "question": "Un des joueurs réclame un indice. Êtes-vous d’accord ?",
+              "oui": "Oui",
+              "non": "Non",
+              "attente": "On attend l’accord des autres…",
+              "refus": "Pas d’indice pour l’instant.",
+              "refusDe": "{prenom} n’est pas d’accord.",
+              "titre": "Indice {n}",
+              "note": "C’est noté"
+            },
+            "pieges": {
+              "annonce": "Attention : cette énigme cache des pièges !",
+              "effacer": {
+                "on": false,
+                "message": "Piège ! Une partie de ce que tu avais trouvé s’est effacée : refais-la.",
+                "secondes": 3,
+                "nombre": 2,
+                "fois": 3
+              },
+              "pluriel": {
+                "on": false,
+                "message": "Piège ! Le mot passe au pluriel : il lui manque une lettre.",
+                "reste": 1
+              },
+              "melange": {
+                "on": false,
+                "message": "Piège ! Les touches ont changé de place."
+              },
+              "chrono": {
+                "on": false,
+                "message": "Trop lent ! Le dessin avance.",
+                "secondes": 15
+              },
+              "revenir": {
+                "on": false,
+                "message": "Piège ! Une carte écartée est revenue.",
+                "secondes": 20
+              },
+              "bouger": {
+                "on": false,
+                "message": "Piège ! Deux cases ont changé de place.",
+                "secondes": 20
+              }
+            },
+            "ordre": {
+              "sorte": "puzzle",
+              "grille": 3,
+              "titre": "",
+              "aide": "Tiens un morceau appuyé, puis glisse-le à sa place.",
+              "verifier": "Vérifier l’ordre",
+              "bien": "{n} sur {t} à la bonne place.",
+              "photo": "",
+              "photoIdee": "Une grande clé ancienne en laiton, très ouvragée, posée en diagonale au milieu d’un velours bleu nuit, à côté d’une serrure de porte en fer forgé. Lumière chaude et douce, beaucoup de détails partout (pour qu’on reconnaisse chaque morceau du puzzle).",
+              "numeros": false,
+              "liste": [
+                {
+                  "id": "o1",
+                  "texte": "Image 1",
+                  "qui": "",
+                  "voix": "",
+                  "photo": "",
+                  "photoIdee": "",
+                  "enreg": "",
+                  "enregIdee": "",
+                  "sansTexte": false,
+                  "num": 3
+                },
+                {
+                  "id": "o2",
+                  "texte": "Image 2",
+                  "qui": "",
+                  "voix": "",
+                  "photo": "",
+                  "photoIdee": "",
+                  "enreg": "",
+                  "enregIdee": "",
+                  "sansTexte": false,
+                  "num": 1
+                },
+                {
+                  "id": "o3",
+                  "texte": "Image 3",
+                  "qui": "",
+                  "voix": "",
+                  "photo": "",
+                  "photoIdee": "",
+                  "enreg": "",
+                  "enregIdee": "",
+                  "sansTexte": false,
+                  "num": 4
+                },
+                {
+                  "id": "o4",
+                  "texte": "Image 4",
+                  "qui": "",
+                  "voix": "",
+                  "photo": "",
+                  "photoIdee": "",
+                  "enreg": "",
+                  "enregIdee": "",
+                  "sansTexte": false,
+                  "num": 2
+                }
+              ]
+            },
+            "reponse": {
+              "mode": "vignettes",
+              "question": "Glisse les vignettes dans l’ordre",
+              "bouton": "Valider",
+              "gagneTitre": "La clé est entière !",
+              "gagneTexte": "Un tour de clé, un déclic… La porte du cabinet de Victor s’ouvre en grinçant.",
+              "faux": "",
+              "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
+              "fauxAutres": []
+            }
+          }
         }
       ],
       "cote": [],
       "concept": "Le jeu n° 4, fait par Claude avec le manoir et tout ce que l’atelier sait faire : la montre en or de Victor a disparu pendant la coupure de courant ; il faut la retrouver avant minuit. Six énigmes enchaînées (le digicode, les témoignages, qui ment, le plan déchiré, le coffre, la véranda aux règles qui changent), des pièges, trois tableaux juste après une victoire (ils se ferment tout seuls), les sons, les voix enregistrées. Ce qui manque encore (les vidéos des portes qui s’ouvrent, de minuit, des invités) est décrit : « Les images à faire » en donne les demandes, et y met chaque fichier à sa place.",
       "chapitre": "",
       "joueurs": 4,
-      "prix": "gratuit"
+      "prix": "gratuit",
+      "ambiance": "epouvante",
+      "ambianceTexte": "",
+      "objectif": "",
+      "histoireIA": {
+        "n": 5,
+        "histoire": "",
+        "lance": false,
+        "enigmes": [
+          {
+            "id": "hmxi5teou6ag",
+            "titre": "Le générateur oublié",
+            "histoire": "À 22 h, la lumière s’éteint au manoir et le générateur de secours ne démarre pas : personne n’a rempli son réservoir, et dans le noir la montre en or de Victor disparaît. Dans l’office, le planning confie la tâche à Armand le majordome, mais trois petits mots épinglés dessous la font passer de main en main : Armand la donne à Hugo, Hugo la donne à Margot, et un mot barré, non signé, accuse Céleste (c’est un piège). Les joueurs suivent les mots, écartent Armand, Hugo et Céleste, et désignent la responsable : Margot, la nièce de Victor.",
+            "modele": "q-planning",
+            "decor": "Un vieil office de manoir plongé dans la pénombre, éclairé par une seule bougie et la lumière bleutée de la lune à travers une fenêtre embuée ; au centre, un tableau de liège avec un planning jauni et trois petits papiers épinglés, des ombres longues sur les murs vert sombre, une légère brume, format paysage.",
+            "decor2": "Un générateur ancien en métal gris dans une cave froide et brumeuse, son bidon d’essence vide renversé à côté, éclairé par un faisceau de lampe torche, ambiance inquiétante, format paysage.",
+            "ok": false,
+            "souhait": "",
+            "echange": [
+              {
+                "qui": "moi",
+                "texte": "Nous débutons l’énigme 1 : j’ai choisi « Rechercher le responsable grâce au planning ». Fais-moi ta proposition.",
+                "auto": true
+              },
+              {
+                "qui": "ia",
+                "texte": "Nous débutons l’énigme 1 : « Le générateur oublié ».\n\n**Ma proposition :**\nCe soir, au manoir de Victor, la lumière s’est éteinte d’un coup à 22 h. Le générateur de secours n’a pas pris le relais, parce que personne n’avait rempli son réservoir. Et dans le noir, la montre en or de Victor a disparu.\n\nDans l’office, on trouve **le planning des domestiques**, avec en dessous **trois petits mots épinglés** :\n- Planning : « 21 h 30 : remplir le générateur → **Armand** (le majordome) »\n- Mot 1 : *« Hugo, je sers le dîner, tu peux faire le générateur ? — Armand »*\n- Mot 2 : *« Je dois rentrer les chiens avant l’orage. Margot, tu me remplaces ? — Hugo »*\n- Mot 3, barré : *« Céleste s’en occupe. »* Il n’est pas signé, c’est un piège.\n\nEn suivant les mots, les joueurs écartent Armand, Hugo et Céleste, puis désignent **Margot, la nièce de Victor** : c’était à elle de remplir le générateur. Pourquoi a-t-elle « oublié » ? C’est la piste pour la suite.\n\n**Tu veux ajouter ou changer quelque chose ?**\n- Ajouter un 4ᵉ mot pour que ce soit un peu plus dur, comme Margot qui répond « D’accord ».\n- Changer la tâche oubliée, par exemple fermer la vitrine où dormait la montre.\n- Rendre Margot moins suspecte : elle aurait été appelée ailleurs, et ce serait une autre fausse piste.",
+                "enigme": "{\"titre\":\"Le générateur oublié\",\"histoire\":\"À 22 h, la lumière s’éteint au manoir et le générateur de secours ne démarre pas : personne n’a rempli son réservoir, et dans le noir la montre en or de Victor disparaît. Dans l’office, le planning confie la tâche à Armand le majordome, mais trois petits mots épinglés dessous la font passer de main en main : Armand la donne à Hugo, Hugo la donne à Margot, et un mot barré, non signé, accuse Céleste (c’est un piège). Les joueurs suivent les mots, écartent Armand, Hugo et Céleste, et désignent la responsable : Margot, la nièce de Victor.\",\"modele\":\"q-planning\",\"decor\":\"Un vieil office de manoir plongé dans la pénombre, éclairé par une seule bougie et la lumière bleutée de la lune à travers une fenêtre embuée ; au centre, un tableau de liège avec un planning jauni et trois petits papiers épinglés, des ombres longues sur les murs vert sombre, une légère brume, format paysage.\",\"decor2\":\"Un générateur ancien en métal gris dans une cave froide et brumeuse, son bidon d’essence vide renversé à côté, éclairé par un faisceau de lampe torche, ambiance inquiétante, format paysage.\"}"
+              }
+            ]
+          }
+        ],
+        "echange": [],
+        "anciennes": [],
+        "tableaux": [],
+        "personnages": [],
+        "vechange": [],
+        "pechange": [],
+        "techange": []
+      }
+    },
+    {
+      "id": "jmxhzvp09207",
+      "nom": "Jeu 5",
+      "personnages": [],
+      "enigmes": [],
+      "images": [],
+      "adresse": null,
+      "enLigne": null,
+      "pages": [
+        {
+          "id": "pgmxhzvp096w5",
+          "nom": "Accueil",
+          "fonds": [
+            {
+              "id": "fdmxhzvp096fx",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "",
+              "vide": true
+            }
+          ],
+          "elements": [
+            {
+              "id": "emxi2n9el614",
+              "type": "image",
+              "image": ""
+            }
+          ],
+          "mises": {
+            "tel": {
+              "emxi2n9el614": {
+                "x": 5,
+                "y": 4,
+                "l": 90,
+                "h": 28,
+                "z": 0
+              }
+            },
+            "pc": {
+              "emxi2n9el614": {
+                "x": 30,
+                "y": 8,
+                "l": 40,
+                "h": 42,
+                "z": 0
+              }
+            }
+          }
+        }
+      ],
+      "cote": [],
+      "concept": "Un personnage cache un secret de son passé : les joueurs reconstituent son histoire à partir de lettres, de photos et de témoignages.",
+      "chapitre": "",
+      "joueurs": 4,
+      "prix": "gratuit",
+      "ambiance": "epouvante",
+      "ambianceTexte": "Des ombres longues, une lumière froide et rare, des couleurs éteintes (gris-bleu, vert sombre), du brouillard ; inquiétant, jamais sanglant. une ambiance de \"la famille adams\"",
+      "objectif": "secret",
+      "histoireIA": {
+        "n": 5,
+        "histoire": "Chaque hiver, Léonie passe quelques jours chez son grand-oncle Firmin, l'horloger de Saint-Aubin, dans une haute maison grise et biscornue où les escaliers grincent, où le chat noir dort dans une horloge de parquet et où des pendules tic-taquent dans chaque pièce, même dans la salle de bain. Cette nuit, toutes se sont arrêtées d'un coup à 7 h 12, le brouillard s'est collé aux fenêtres, et Firmin s'est enfermé dans son atelier en marmonnant : « Elle est revenue. » Dans le grenier, entre un mannequin coiffé d'un chapeau et un vieux piano qui joue tout seul toujours la même note, Léonie découvre une malle pleine de lettres jaunies signées d'une seule initiale, de photos de famille où un visage a été découpé aux ciseaux, et une petite clé dorée en forme de balancier qui n'ouvre aucune porte de la maison. Au village, on raconte qu'il y a cinquante ans, un soir de brouillard, à 7 h 12 précisément, quelqu'un a disparu de Saint-Aubin sans laisser de trace. La vieille couturière, qui coud des robes noires pour des invités que personne n'a jamais vus, le sacristain toujours pressé, qui sonne les cloches à l'envers, et la gardienne du cimetière, qui parle à ses corbeaux, savent tous quelque chose, mais chacun ne livre qu'un morceau de l'histoire. À quatre, vous allez aider Léonie à déchiffrer les lettres, examiner chaque photo et faire parler ces drôles de témoins. Vous devez découvrir qui est la personne effacée des photos, ce qu'ouvre la clé dorée et pourquoi Firmin garde ce secret depuis si longtemps.",
+        "lance": false,
+        "enigmes": [
+          {
+            "id": "hmxi2idsl4gp",
+            "titre": "La lanterne éteinte",
+            "histoire": "Dans la malle du grenier, Léonie trouve le planning de la veillée de Saint-Aubin, il y a cinquante ans. Ce soir-là, la lanterne du vieux pont est restée éteinte, et quelqu’un s’est perdu dans le brouillard à 7 h 12. Les petits mots épinglés montrent que la tâche est passée de Rose à Anselme, puis à Mathilde, et enfin à Firmin, qui a accepté. Le joueur écarte les autres cartes et désigne le responsable : Firmin.",
+            "modele": "q-planning",
+            "decor": "Un grenier sombre baigné d’une lumière froide gris-bleu, avec au milieu un vieux planning jauni épinglé sur une poutre et couvert de petits mots, une malle ouverte en dessous, longues ombres, ambiance famille Addams, en paysage",
+            "ok": false,
+            "decor2": "Un vieux pont de pierre noyé dans le brouillard vert sombre, avec au milieu une lanterne éteinte sur un poteau, ambiance inquiétante et douce, en paysage",
+            "souhait": "",
+            "echange": [
+              {
+                "qui": "moi",
+                "texte": "Nous débutons l’énigme 1 : j’ai choisi « Rechercher le responsable grâce au planning ». Fais-moi ta proposition.",
+                "auto": true
+              },
+              {
+                "qui": "ia",
+                "texte": "Nous débutons l’énigme 1 ! Voici ma proposition.\n\n**L’idée :** au fond de la malle, Léonie trouve un vieux planning daté d’octobre, il y a cinquante ans. C’est celui de la veillée de Saint-Aubin, avec une tâche par personne :\n- **Rose**, la couturière : allumer la lanterne du vieux pont à 19 h.\n- **Anselme**, le sacristain : sonner la cloche.\n- **Mathilde**, la gardienne : fermer le portail du cimetière.\n- **Firmin** : remonter la grande horloge de la place.\n\nCe soir-là, la lanterne du pont est restée éteinte. Dans le brouillard, quelqu’un s’est perdu à 7 h 12.\n\n**Les petits mots épinglés dessous** se passent la tâche de main en main :\n1. Rose : « Anselme, prends ma lanterne, je dois finir une robe. »\n2. Anselme : « Mathilde, je ne peux pas sonner et allumer, je te la confie. »\n3. Mathilde : « Firmin, tu passes devant le pont… on échange contre ton horloge ? »\n4. Firmin : « D’accord ! »\n\nEn suivant les mots, on écarte les cartes une à une. Le responsable est **Firmin**. Il a oublié la lanterne et ne s’est jamais pardonné. Le secret commence là : c’est peut-être pour ça qu’il est devenu horloger.\n\nTu veux ajouter ou changer quelque chose ? Quelques idées :\n- Ajouter un mot piège non signé, pour obliger à bien lire.\n- Montrer la photo découpée près du planning : on devine que la personne effacée est celle qui s’est perdue.\n- Remplacer la lanterne par la cloche, qui n’a pas sonné.",
+                "enigme": "{\"titre\":\"La lanterne éteinte\",\"histoire\":\"Dans la malle du grenier, Léonie trouve le planning de la veillée de Saint-Aubin, il y a cinquante ans. Ce soir-là, la lanterne du vieux pont est restée éteinte, et quelqu’un s’est perdu dans le brouillard à 7 h 12. Les petits mots épinglés montrent que la tâche est passée de Rose à Anselme, puis à Mathilde, et enfin à Firmin, qui a accepté. Le joueur écarte les autres cartes et désigne le responsable : Firmin.\",\"modele\":\"q-planning\",\"decor\":\"Un grenier sombre baigné d’une lumière froide gris-bleu, avec au milieu un vieux planning jauni épinglé sur une poutre et couvert de petits mots, une malle ouverte en dessous, longues ombres, ambiance famille Addams, en paysage\",\"decor2\":\"Un vieux pont de pierre noyé dans le brouillard vert sombre, avec au milieu une lanterne éteinte sur un poteau, ambiance inquiétante et douce, en paysage\"}"
+              }
+            ]
+          }
+        ],
+        "echange": [
+          {
+            "qui": "moi",
+            "texte": "Bonjour Je voudrais que tu refasses une proposition  du jeu"
+          },
+          {
+            "qui": "ia",
+            "texte": "Bonjour Luc ! Voici une nouvelle proposition. J'ai gardé Léonie, Firmin et l'heure de 7 h 12, et j'ai ajouté une touche plus « famille Addams » : une maison bizarre et des témoins un peu étranges.\n\nQu'en penses-tu ? Si tu veux, on peut maintenant choisir ensemble le vrai secret de Firmin (juste pour toi, pas pour les joueurs). Quelques idées :\n- **La sœur oubliée** : la personne effacée est sa sœur jumelle, partie ce soir-là. Firmin a arrêté le temps pour l'attendre.\n- **L'autre métier** : Firmin était magicien, et un de ses tours a mal tourné ce soir-là.\n- **Le faux coupable** : on a accusé quelqu'un à sa place, et Firmin n'a jamais osé dire la vérité.",
+            "histoire": "Chaque automne, Léonie passe quelques jours chez son grand-oncle Firmin, l'horloger de Saint-Aubin, dans une haute maison grise où des horloges tic-taquent dans chaque pièce, même dans la salle de bain. Cette nuit, toutes se sont arrêtées d'un coup à 7 h 12, et Firmin s'est enfermé dans son atelier en marmonnant : « Elle est revenue. » Dans le grenier, Léonie découvre une malle pleine de lettres jaunies signées d'une seule initiale, de photos de famille où un visage a été découpé aux ciseaux, et une petite clé dorée en forme de balancier qui n'ouvre aucune porte de la maison. Au village, on raconte qu'il y a cinquante ans, un soir de brouillard, à 7 h 12 précisément, quelqu'un a disparu de Saint-Aubin sans laisser de trace. La vieille couturière, le sacristain toujours pressé et la gardienne du cimetière, qui parle à ses corbeaux, savent tous quelque chose, mais chacun ne livre qu'un morceau de l'histoire. À quatre, vous allez aider Léonie à déchiffrer les lettres, examiner chaque photo et faire parler les témoins. Vous devez découvrir qui est la personne effacée des photos, ce qu'ouvre la clé dorée et pourquoi Firmin garde ce secret depuis si longtemps."
+          },
+          {
+            "qui": "moi",
+            "texte": "Est-ce que tu peux pas plutôt marquer que c'est pas chaque automne mais chaque hiver dans l'histoire surprise"
+          },
+          {
+            "qui": "ia",
+            "texte": "C'est fait, Léonie vient maintenant chaque hiver chez Firmin. ❄️\n\nPar contre, je m'excuse : dans ma réponse précédente, je t'ai annoncé une nouvelle proposition, mais j'ai recopié ta version sans rien changer. Veux-tu que je te propose une version vraiment retravaillée, avec une ambiance plus « famille Addams » (maison biscornue, objets étranges, témoins un peu loufoques) ?",
+            "histoire": "Chaque hiver, Léonie passe quelques jours chez son grand-oncle Firmin, l'horloger de Saint-Aubin, dans une haute maison grise où des horloges tic-taquent dans chaque pièce, même dans la salle de bain. Cette nuit, toutes se sont arrêtées d'un coup à 7 h 12, et Firmin s'est enfermé dans son atelier en marmonnant : « Elle est revenue. » Dans le grenier, Léonie découvre une malle pleine de lettres jaunies signées d'une seule initiale, de photos de famille où un visage a été découpé aux ciseaux, et une petite clé dorée en forme de balancier qui n'ouvre aucune porte de la maison. Au village, on raconte qu'il y a cinquante ans, un soir de brouillard, à 7 h 12 précisément, quelqu'un a disparu de Saint-Aubin sans laisser de trace. La vieille couturière, le sacristain toujours pressé et la gardienne du cimetière, qui parle à ses corbeaux, savent tous quelque chose, mais chacun ne livre qu'un morceau de l'histoire. À quatre, vous allez aider Léonie à déchiffrer les lettres, examiner chaque photo et faire parler les témoins. Vous devez découvrir qui est la personne effacée des photos, ce qu'ouvre la clé dorée et pourquoi Firmin garde ce secret depuis si longtemps."
+          },
+          {
+            "qui": "moi",
+            "texte": "Oui l'idée est bonne"
+          },
+          {
+            "qui": "ia",
+            "texte": "Super ! Voici une version plus « famille Addams » : la maison devient plus biscornue, le grenier plus étrange et les trois témoins ont chacun une petite bizarrerie. L'enquête et les trois questions finales ne changent pas.\n\nÇa te plaît ? Si oui, on peut choisir ensemble le vrai secret de Firmin (juste pour toi, pas pour les joueurs) : la sœur jumelle partie ce soir-là, un tour de magie qui a mal tourné, ou quelqu'un accusé à sa place ?",
+            "histoire": "Chaque hiver, Léonie passe quelques jours chez son grand-oncle Firmin, l'horloger de Saint-Aubin, dans une haute maison grise et biscornue où les escaliers grincent, où le chat noir dort dans une horloge de parquet et où des pendules tic-taquent dans chaque pièce, même dans la salle de bain. Cette nuit, toutes se sont arrêtées d'un coup à 7 h 12, le brouillard s'est collé aux fenêtres, et Firmin s'est enfermé dans son atelier en marmonnant : « Elle est revenue. » Dans le grenier, entre un mannequin coiffé d'un chapeau et un vieux piano qui joue tout seul toujours la même note, Léonie découvre une malle pleine de lettres jaunies signées d'une seule initiale, de photos de famille où un visage a été découpé aux ciseaux, et une petite clé dorée en forme de balancier qui n'ouvre aucune porte de la maison. Au village, on raconte qu'il y a cinquante ans, un soir de brouillard, à 7 h 12 précisément, quelqu'un a disparu de Saint-Aubin sans laisser de trace. La vieille couturière, qui coud des robes noires pour des invités que personne n'a jamais vus, le sacristain toujours pressé, qui sonne les cloches à l'envers, et la gardienne du cimetière, qui parle à ses corbeaux, savent tous quelque chose, mais chacun ne livre qu'un morceau de l'histoire. À quatre, vous allez aider Léonie à déchiffrer les lettres, examiner chaque photo et faire parler ces drôles de témoins. Vous devez découvrir qui est la personne effacée des photos, ce qu'ouvre la clé dorée et pourquoi Firmin garde ce secret depuis si longtemps."
+          }
+        ],
+        "anciennes": [],
+        "tableaux": [],
+        "techange": []
+      }
     }
   ],
   "images": [
@@ -26576,6 +28462,51 @@
       "shaAffiche": "ea62f7b91f939be67726888c44652b117f1bc63e",
       "chapitre": "ch-b-enreg",
       "vignette": "images/i-b-film-plan-margot-v.jpg"
+    },
+    {
+      "id": "i-chat-vase-1",
+      "nom": "Le chat dort (le vase bleu)",
+      "type": "photo",
+      "fichier": "images/i-chat-vase-1.jpg",
+      "sha": "b4750f116431afb5bae2d12aca54f090be7e256b",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-chat-vase-1-v.jpg"
+    },
+    {
+      "id": "i-chat-vase-2",
+      "nom": "La souris file sous l’étagère",
+      "type": "photo",
+      "fichier": "images/i-chat-vase-2.jpg",
+      "sha": "9f9051bfd3d6535e0bb9f221f3c33371592725c6",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-chat-vase-2-v.jpg"
+    },
+    {
+      "id": "i-chat-vase-3",
+      "nom": "Le chat bondit vers le vase",
+      "type": "photo",
+      "fichier": "images/i-chat-vase-3.jpg",
+      "sha": "cf507ae2d4cef2dc60232a22c6bb3604ba8a96bb",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-chat-vase-3-v.jpg"
+    },
+    {
+      "id": "i-chat-vase-4",
+      "nom": "Le vase bleu vacille",
+      "type": "photo",
+      "fichier": "images/i-chat-vase-4.jpg",
+      "sha": "ab419d7823f66288d092568277e3ebf165654878",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-chat-vase-4-v.jpg"
+    },
+    {
+      "id": "i-chat-vase-5",
+      "nom": "Le vase en morceaux, le chat s’enfuit",
+      "type": "photo",
+      "fichier": "images/i-chat-vase-5.jpg",
+      "sha": "a79e303aee64c88e6249a26ed26fdedfb6ee30e3",
+      "chapitre": "ch-manoir-interieur",
+      "vignette": "images/i-chat-vase-5-v.jpg"
     }
   ],
   "personnages": [
@@ -27079,7 +29010,15 @@
     "g-v72-veranda",
     "g-jeu4",
     "g-v79-noir",
-    "g-v80-noir"
+    "g-v80-noir",
+    "i-chat-vase-1",
+    "i-chat-vase-2",
+    "i-chat-vase-3",
+    "i-chat-vase-4",
+    "i-chat-vase-5",
+    "g-v84-chat",
+    "g-v86-pendu",
+    "g-v86-tels"
   ],
   "tableaux": [],
   "voix": {
@@ -27194,6 +29133,72 @@
       "id": "ch-m4",
       "nom": "Le Jeu 4 : minuit au manoir",
       "parent": ""
+    }
+  ],
+  "utilisateurs": [
+    {
+      "id": "umxi3nsc015k",
+      "nom": "",
+      "occasion": "",
+      "histoire": "",
+      "fin": "",
+      "famille": "",
+      "jeu": "",
+      "chapitre": "",
+      "gens": [],
+      "pieces": [
+        {
+          "id": "pcmxi3nsc03em",
+          "cle": "entree",
+          "nom": "L’entrée",
+          "photo": ""
+        },
+        {
+          "id": "pcmxi3nsc06az",
+          "cle": "sejour",
+          "nom": "Le séjour",
+          "photo": ""
+        },
+        {
+          "id": "pcmxi3nsc01ev",
+          "cle": "cuisine",
+          "nom": "La cuisine",
+          "photo": ""
+        },
+        {
+          "id": "pcmxi3nsc01or",
+          "cle": "bureau",
+          "nom": "Le bureau",
+          "photo": ""
+        },
+        {
+          "id": "pcmxi3nsc023t",
+          "cle": "jardin",
+          "nom": "Le jardin",
+          "photo": ""
+        }
+      ],
+      "enigmes": {
+        "code": {
+          "on": true,
+          "code": "",
+          "indice": ""
+        },
+        "qui": {
+          "on": true,
+          "souvenirs": "",
+          "coupable": "",
+          "fin": ""
+        },
+        "mot": {
+          "on": true,
+          "mot": "",
+          "indice": ""
+        },
+        "puzzle": {
+          "on": true
+        }
+      }
     }
   ]
 }
