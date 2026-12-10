@@ -70,9 +70,8 @@ a{color:var(--acc)}
 .cote .jeu-nom{font-weight:600}
 .cote .jeu-titre{cursor:pointer;border-radius:6px}   /* V85 : toucher « Le jeu » : la liste des jeux */
 .cote .jeu-titre:hover,.cote .jeu-titre:focus-visible{color:var(--acc)}
-/* V86 : Utilisateur, création d'un jeu personnalisé (en bas de la colonne de gauche, sur l'ordinateur ; sur le téléphone : le menu ☰) */
-.cote .util-titre,.cote .util-btn{display:none}
-@media (min-width:900px){.cote .util-titre{display:block;margin-top:auto;padding-top:14px}.cote .util-btn{display:block;color:var(--soft);font-size:13px}.cote .util-btn:hover{color:var(--ink)}}
+/* V92 : « Utilisateur » (création d'un jeu personnalisé, ⚙ Paramètres) en bas du menu ☰ de l'atelier */
+.menu-bas{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:4px}
 #utilBox .q-partie-t:first-of-type{margin-top:6px}
 .u-liste{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .u-pers{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -147,6 +146,10 @@ a{color:var(--acc)}
 .ds-carte:hover{border-color:var(--acc)}.ds-carte b{font-size:15px}.ds-carte span{color:var(--soft);font-size:13.5px;line-height:1.4}
 .ds-note{max-width:760px;margin:8px auto 0;color:var(--soft);font-size:13px;text-align:center}
 .j-ia-chatgpt{margin-top:14px}
+.onglets-dos .dos small{display:block;max-width:150px;margin:-1px 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:400;color:var(--soft)}   /* V92 : le nom sous l'onglet, pour s'y retrouver */
+.img-seg{margin:0 0 14px;flex-wrap:wrap}
+.img-flow{margin:22px 0 8px;padding:14px 16px;border:1px solid var(--acc);border-radius:12px;background:#7cc4b00f}.img-flow p{margin:6px 0;color:var(--soft);font-size:14px}.img-flow b{font-size:15px}
+.ien-nom{color:var(--soft);font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ds-cartes.une{grid-template-columns:minmax(0,1fr);max-width:380px}
 /* V91 : une énigme, comme une image : son onglet, puis « Énigme 1 : » et le carré « Choisir une énigme » (la liste s'ouvre par-dessus) */
 .ien-tete{display:flex;align-items:center;gap:12px;margin-bottom:10px}.ien-tete > .dos-suppr{margin-left:auto;align-self:flex-start}
@@ -1135,7 +1138,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V91</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V92</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1159,7 +1162,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=91"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=92"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1180,9 +1183,6 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <button type="button" class="ajout" id="ajouterPage" aria-haspopup="menu">＋ Ajouter</button>
     <h3 class="cote-titre" id="coteTitre" hidden>Mis de côté</h3>
     <div class="pages de-cote" id="pagesCote" hidden></div>
-    <h3 class="util-titre">Utilisateur</h3>
-    <button type="button" class="util-btn" id="utilBtn">Création d'un jeu personnalisé</button>
-    <button type="button" class="util-btn param-btn" id="paramBtn">⚙ Paramètres</button>
   </nav>
 
 
@@ -1246,6 +1246,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
         <button type="button" role="tab" data-jf="concept" aria-selected="true">Son concept</button>
         <button type="button" role="tab" data-jf="histoire" aria-selected="false" tabindex="-1">Création de l'histoire</button>
         <button type="button" role="tab" data-jf="enigmesH" aria-selected="false" tabindex="-1">Les énigmes</button>
+        <button type="button" role="tab" data-jf="persosH" aria-selected="false" tabindex="-1">Les personnages</button>
         <button type="button" role="tab" data-jf="tableauxH" aria-selected="false" tabindex="-1">Les tableaux</button>
         <button type="button" role="tab" data-jf="images" aria-selected="false" tabindex="-1">Ses images</button>
         <button type="button" role="tab" data-jf="videos" aria-selected="false" tabindex="-1">Les vidéos</button>
@@ -1262,10 +1263,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
       </div>
       <div class="j-onglet" data-jo="histoire" hidden><div id="jHistoire"></div></div>
       <div class="j-onglet" data-jo="enigmesH" hidden><div id="jEnigmesH"></div></div>
+      <div class="j-onglet" data-jo="persosH" hidden><div id="jPersosH"></div></div>
       <div class="j-onglet" data-jo="tableauxH" hidden><div id="jTableauxH"></div></div>
       <div class="j-onglet" data-jo="images" hidden>
+        <div id="jImgSerie"></div>
         <div id="jStory"></div>
         <div class="rangee st-bas"><span id="jCopier"></span><button type="button" class="petit" id="jIntegrer">📎 Intégrer plusieurs photos</button><button type="button" class="petit" id="jImages"></button></div>
+        <div id="jImgFin"></div>
       </div>
       <div class="j-onglet" data-jo="videos" hidden><div id="jVideos"></div></div>
       <div class="j-onglet" data-jo="ligne" hidden>
@@ -1374,7 +1378,6 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <button type="button" class="menu-item" id="mCorbeille" aria-expanded="false" aria-controls="mCorbeilleListe" hidden><i aria-hidden="true">🗑</i>Jeux supprimés<small id="mCorbeilleNb"></small><span class="fl" aria-hidden="true">▾</span></button>
     <div class="menu-sous" id="mCorbeilleListe" hidden></div>
     <button type="button" class="menu-item" id="mIdees"><i aria-hidden="true">💡</i>Idées de jeux<small id="mIdeesNb"></small></button>
-    <button type="button" class="menu-item" id="mUtil"><i aria-hidden="true">👤</i>Utilisateur : jeu personnalisé<small id="mUtilNb"></small></button>
     <button type="button" class="menu-item" id="mAfaire" hidden><i aria-hidden="true">📋</i>Les images à faire<small id="mAfaireNb"></small></button>
     <h3>Les galeries</h3>
     <div id="mGaleries"></div>
@@ -1382,6 +1385,11 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <button type="button" class="menu-item" id="mSauvegardes"><i aria-hidden="true">💾</i>Mes sauvegardes</button>
     <button type="button" class="menu-item" id="mCle"><i aria-hidden="true">🔑</i>Ta clé GitHub<small id="mCleEtat"></small></button>
     <a class="menu-item" id="mMaquette" href="maquette.html"><i aria-hidden="true">🎨</i>La colonne de droite : ta mise en page</a>
+    <div class="menu-bas">
+      <h3>Utilisateur</h3>
+      <button type="button" class="menu-item" id="mUtil"><i aria-hidden="true">👤</i>Création d'un jeu personnalisé<small id="mUtilNb"></small></button>
+      <button type="button" class="menu-item" id="mParam"><i aria-hidden="true">⚙</i>Paramètres</button>
+    </div>
     <button type="button" class="menu-item interrupteur" id="mAide" role="switch" aria-checked="false"><i aria-hidden="true">?</i>Mode d'emploi<span class="glissiere" aria-hidden="true"><span></span></span></button>
   </nav>
 </div>
@@ -1425,13 +1433,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=91"></script>
-<script src="qr.js?v=91"></script>
+<script src="../decors/manoir.js?v=92"></script>
+<script src="qr.js?v=92"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=91"></script>
-<script src="../moteur/sons.js?v=91"></script>
-<script src="../moteur/projet.js?v=91"></script>
-<script src="stock.js?v=91"></script>
-<script src="atelier.js?v=91"></script>
+<script src="../moteur/enigmes.js?v=92"></script>
+<script src="../moteur/sons.js?v=92"></script>
+<script src="../moteur/projet.js?v=92"></script>
+<script src="stock.js?v=92"></script>
+<script src="atelier.js?v=92"></script>
 </body>
 </html>
