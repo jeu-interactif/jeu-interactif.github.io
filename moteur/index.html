@@ -135,11 +135,11 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V84</p>
-<script src="/decors/manoir.js?v=84"></script>
-<script src="/atelier/qr.js?v=84"></script>
-<script src="/moteur/enigmes.js?v=84"></script>
-<script src="/moteur/sons.js?v=84"></script>
+<p class="ver" id="ver">V85</p>
+<script src="/decors/manoir.js?v=85"></script>
+<script src="/atelier/qr.js?v=85"></script>
+<script src="/moteur/enigmes.js?v=85"></script>
+<script src="/moteur/sons.js?v=85"></script>
 <script>
 (function(){
 'use strict';
@@ -1154,7 +1154,7 @@ function vignette(t){
 window.Jeu = {
   toucher(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el && el.fonction && !attendreTous(el)) agir(el.fonction); },   // V84 : l'essai de l'atelier : un autre téléphone touche cette touche
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
-  version: 84, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 85, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,   // V73 : la page jouée, telle quelle (pour les essais)
@@ -1197,7 +1197,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=84';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=85';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

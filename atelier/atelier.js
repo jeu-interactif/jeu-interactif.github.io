@@ -1829,12 +1829,18 @@ function menuElement(id, x, y){
 })();
 /* V84 (Luc, 09/12 : « quand je clique sur le jeu, j'ai la proposition du jeu 1, ou le jeu 2, le jeu 3, le jeu 4. Je peux changer […] de jeu » ; « que visuellement rien ne change ») :
    toucher le nom du jeu : la liste des jeux (le jeu ouvert coché) ; en bas, sa fiche (« Le jeu ») */
-$('jeuNom').onclick = () => {
-  const r = $('jeuNom').getBoundingClientRect();
+// V85 (Luc, 10/12 : « c'est en cliquant sur la ligne de jeu que se développait la proposition des 4 jeux. Pas quand je cliquais sur jeu 4 ») :
+// la liste s'ouvre sous le titre « Le jeu » ; le nom du jeu ouvre sa fiche. Sur téléphone, le titre est caché : le nom garde la liste.
+const titreJeuVu = () => !!$('jeuTitre').offsetParent;
+$('jeuTitre').onclick = () => listeJeux();
+$('jeuTitre').onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); listeJeux(); } };
+$('jeuNom').onclick = () => { if(titreJeuVu()) choisirOnglet('jeu'); else listeJeux(); };
+function listeJeux(){
+  const r = (titreJeuVu() ? $('jeuTitre') : $('jeuNom')).getBoundingClientRect();
   ouvrirCtx(P.jeux.map(j => `<button type="button" role="menuitemradio" aria-checked="${j.id === sel.jeu}" data-a="j:${esc(j.id)}"><i aria-hidden="true">${j.id === sel.jeu ? '✓' : ''}</i>${esc(j.nom || 'Sans nom')}</button>`).join('')
     + `<hr class="ctx-sep"><button type="button" role="menuitem" data-a="fiche"><i aria-hidden="true">⚙</i>Sa fiche : son concept, ses images</button>`, r.left, r.bottom + 4,
     a => { fermerCtx(); if(a === 'fiche') choisirOnglet('jeu'); else if(a.indexOf('j:') === 0 && a.slice(2) !== sel.jeu) ouvrirJeu(a.slice(2)); else if(a.indexOf('j:') === 0) choisirOnglet('jeu'); });
-};
+}
 $('jeuNom').addEventListener('contextmenu', e => {   // clic droit (appui long sur le téléphone) : son menu
   e.preventDefault();
   const j = jeuCourant(); if(!j) return;
@@ -5798,14 +5804,19 @@ function cadresR(){ return [[$('cadre'), 0]].concat([...document.querySelectorAl
 function telSous(x, y){ const c = cadresR().find(([c]) => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }); return c ? c[1] : -1; }
 let repG = null;   // l'appui en cours : {f, tel, cle, x0, y0, t, long}
 let repS = null;   // V81 : la sélection groupée en cours (le cadre tiré dans le jeu au complet)
+/* V85 (Luc, 10/12 : « je ne peux pas faire le glisser de ces plusieurs éléments sélectionnés ensemble. Et je ne peux pas faire la sélection de plusieurs éléments sur le
+   téléphone 1 ») : le cadre se tire dans chaque téléphone ; ce qu'il a pris reste choisi (entouré) : un clic sur l'un d'eux, le menu de tous ; un appui long, on les glisse tous */
+let repSel = null;   // {f, tel, cles}
 function repBrancher(f, tel){   // dans ce téléphone, en mode « repartir » : toucher (ses téléphones) ou glisser (vers un autre téléphone)
   let w = null; try{ w = f.contentWindow; }catch(e){} if(!w || !w.document || w.__rep) return; w.__rep = true;
   const versAtelier = ev => { const r = f.getBoundingClientRect(), k = r.width/(f.offsetWidth || 1); return [r.left + ev.clientX*k, r.top + ev.clientY*k]; };
   const bloquer = ev => { if(mode !== 'repartir') return false; ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); return true; };
-  w.addEventListener('pointerdown', ev => { if(!bloquer(ev) || ev.button > 0) return; fermerMenuR();
-    const c0 = cleR(ev.target, ev.clientX, ev.clientY), [x, y] = versAtelier(ev);
-    if(!c0){ if(!+f.dataset.telR) lassoR(f, x, y); return; }   // V81 : dans le jeu au complet, d'un endroit vide : la sélection groupée
-    const cle = cleU(pageCourante(), c0);
+  w.addEventListener('pointerdown', ev => { if(!bloquer(ev) || ev.button > 0) return;
+    const c0 = cleR(ev.target, ev.clientX, ev.clientY), [x, y] = versAtelier(ev), c1 = c0 ? cleU(pageCourante(), c0) : '';
+    const groupe = repSel && repSel.f === f && repSel.cles.length > 1 && repSel.cles.includes(c1);   // V85 : un élément de la sélection : toute la sélection
+    if(groupe){ const z = $('repMenu'); if(z) z.remove(); } else fermerMenuR();
+    if(!c0){ lassoR(f, x, y); return; }   // V81, V85 : d'un endroit vide, dans n'importe quel téléphone : la sélection groupée
+    const cle = groupe ? repSel.cles.slice() : c1;
     repG = {f, tel: +f.dataset.telR || 0, cle, x0: x, y0: y, long: false, t: setTimeout(() => { if(!repG) return; repG.long = true; fantomeR(repG, x, y); }, 380)}; }, true);
   w.addEventListener('pointermove', ev => { if(mode === 'repartir' && repS && repS.f === f){ ev.preventDefault(); [repS.x, repS.y] = versAtelier(ev); dessinLasso(); return; }
     if(mode !== 'repartir' || !repG || repG.f !== f) return; ev.preventDefault(); const [x, y] = versAtelier(ev);
@@ -5818,16 +5829,17 @@ function repBrancher(f, tel){   // dans ce téléphone, en mode « repartir » :
 }
 function fantomeR(g, x, y){
   let z = $('repFantome'); if(!z){ z = document.createElement('div'); z.id = 'repFantome'; z.className = 'rep-fantome'; document.body.appendChild(z); }
-  z.textContent = '✋ ' + nomR(pageCourante(), g.cle); z.style.left = x + 'px'; z.style.top = y + 'px';
+  z.textContent = '✋ ' + (Array.isArray(g.cle) ? g.cle.length + ' éléments' : nomR(pageCourante(), g.cle)); z.style.left = x + 'px'; z.style.top = y + 'px';
   const t = telSous(x, y); cadresR().forEach(([c, n]) => c.classList.toggle('rep-vise', n === t && n !== g.tel));
 }
 function finFantomeR(){ const z = $('repFantome'); if(z) z.remove(); cadresR().forEach(([c]) => c.classList.remove('rep-vise')); }
 function deposerR(g, t){   // lâché sur le téléphone t : du jeu au complet, il s'ajoute à ce téléphone ; d'un téléphone, il passe de l'un à l'autre ; sur le jeu au complet : sur tous
   const p = pageCourante(); if(!p || t < 0 || t === g.tel) return;
-  const L = listeR(p, g.cle);
-  if(t === 0){ poserR(p, g.cle, [1, 2, 3, 4]); etat('« ' + nomR(p, g.cle) + ' » : sur tous les téléphones ✓', 'ok'); return; }
-  const N = g.tel === 0 ? L.concat(t) : L.filter(n => n !== g.tel).concat(t);
-  poserR(p, g.cle, N); etat('« ' + nomR(p, g.cle) + ' » : ' + (g.tel ? 'du téléphone ' + g.tel + ' vers le ' + t : 'aussi sur le téléphone ' + t) + ' ✓', 'ok');
+  const C = Array.isArray(g.cle) ? g.cle : [g.cle], nom = C.length > 1 ? C.length + ' éléments' : '« ' + nomR(p, C[0]) + ' »';   // V85 : toute une sélection à la fois
+  finPrisR();
+  if(t === 0){ C.forEach(k => poserR(p, k, [1, 2, 3, 4], true)); changer(true); etat(nom + ' : sur tous les téléphones ✓', 'ok'); return; }
+  C.forEach(k => { const L = listeR(p, k); poserR(p, k, g.tel === 0 ? L.concat(t) : L.filter(n => n !== g.tel).concat(t), true); }); changer(true);
+  etat(nom + ' : ' + (g.tel ? 'du téléphone ' + g.tel + ' vers le ' + t : 'aussi sur le téléphone ' + t) + ' ✓', 'ok');
 }
 function menuR(cle, tel, x, y){   // un clic : sur tous, ou sur les téléphones choisis (plusieurs à la fois) ; V81 : cle peut être une liste (une sélection groupée)
   { const z0 = $('repMenu'); if(z0) z0.remove(); } const p = pageCourante(); if(!p) return; const C = Array.isArray(cle) ? cle : [cle];
@@ -5845,7 +5857,7 @@ function menuR(cle, tel, x, y){   // un clic : sur tous, ou sur les téléphones
     z.querySelectorAll('[data-t]').forEach(c => c.setAttribute('aria-pressed', String(tousOnt(q, +c.dataset.t)))); });
 }
 function fermerMenuR(){ const z = $('repMenu'); if(z) z.remove(); finPrisR(); }
-function finPrisR(){ let d = null; try{ d = jeu.contentDocument; }catch(e){} if(d) d.querySelectorAll('.rep-pris').forEach(n => n.classList.remove('rep-pris')); }
+function finPrisR(){ repSel = null; cadresR().forEach(([c]) => { const f = c.tagName === 'IFRAME' ? c : c.querySelector('iframe'); let d = null; try{ d = f && f.contentDocument; }catch(e){} if(d) d.querySelectorAll('.rep-pris').forEach(n => n.classList.remove('rep-pris')); }); }
 /* V81 (Luc, 09/12 : « je veux aussi pouvoir faire une sélection groupée […] cliquer en dehors du carré, étendre le carré de sélection en bas à droite, et comme ça je peux
    en sélectionner plusieurs […] tous ceux qui ont été sélectionnés, soit ils vont sur tous les téléphones, soit ils vont sur le téléphone 1 ») : dans le jeu au complet,
    tirer un cadre depuis un endroit vide : ce qu'il touche est choisi (entouré), puis un seul menu pour tous */
@@ -5860,7 +5872,8 @@ function finLassoR(){ const g = repS; repS = null; const z = $('repLasso'); if(z
     const b = n.getBoundingClientRect(), l = fr.left + b.left*k, r = fr.left + b.right*k, t = fr.top + b.top*k, bo = fr.top + b.bottom*k;
     if(!(r > A.l && l < A.r && bo > A.t && t < A.b)) return false; n.classList.add('rep-pris'); return true; });
   if(!pris.length){ etat('Rien dans ce cadre', 'info'); return; }
-  menuR(pris.map(u => u.cle), 0, A.r, A.b); }
+  const tel = +g.f.dataset.telR || 0; repSel = {f: g.f, tel, cles: pris.map(u => u.cle)};   // V85 : gardée, pour glisser tout ensemble
+  menuR(repSel.cles, tel, A.r, A.b); }
 document.addEventListener('pointerdown', ev => { const z = $('repMenu'); if(z && !z.contains(ev.target)) fermerMenuR(); const q = $('manqueR'); if(q && !q.hidden && !q.contains(ev.target) && ev.target !== $('compteR')) q.hidden = true; const r = $('reglesR'); if(r && !r.hidden && !r.contains(ev.target) && ev.target !== $('reglesBtn')) r.hidden = true; }, true);
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ fermerMenuR(); $('reglesR').hidden = true; $('manqueR').hidden = true; } });
 function repAutres(){   // les téléphones 1 à 4 : le jeu tel qu'il est maintenant, sur la même page

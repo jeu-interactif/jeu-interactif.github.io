@@ -68,6 +68,8 @@ a{color:var(--acc)}
 .cote button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:600}
 .cote .ajout{border-style:dashed;color:var(--acc);background:transparent}
 .cote .jeu-nom{font-weight:600}
+.cote .jeu-titre{cursor:pointer;border-radius:6px}   /* V85 : toucher « Le jeu » : la liste des jeux */
+.cote .jeu-titre:hover,.cote .jeu-titre:focus-visible{color:var(--acc)}
 
 .onglets{grid-area:onglets;display:flex;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg);scrollbar-width:none}
 .onglets button{flex:1 0 auto;min-height:46px;border:0;background:none;color:var(--soft);border-bottom:2px solid transparent;padding:0 12px;font-weight:500}
@@ -1029,7 +1031,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V84</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V85</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1040,7 +1042,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=84"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=85"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1054,7 +1056,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </section>
 
   <nav class="cote" id="cote" aria-label="Les pages du jeu">
-    <h3>Le jeu</h3>
+    <h3 id="jeuTitre" class="jeu-titre" role="button" tabindex="0" aria-haspopup="menu" title="Changer de jeu">Le jeu</h3>
     <button type="button" class="jeu-nom" id="jeuNom"></button>
     <h3>Les pages</h3>
     <div class="pages" id="pages"></div>
@@ -1268,13 +1270,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=84"></script>
-<script src="qr.js?v=84"></script>
+<script src="../decors/manoir.js?v=85"></script>
+<script src="qr.js?v=85"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=84"></script>
-<script src="../moteur/sons.js?v=84"></script>
-<script src="../moteur/projet.js?v=84"></script>
-<script src="stock.js?v=84"></script>
-<script src="atelier.js?v=84"></script>
+<script src="../moteur/enigmes.js?v=85"></script>
+<script src="../moteur/sons.js?v=85"></script>
+<script src="../moteur/projet.js?v=85"></script>
+<script src="stock.js?v=85"></script>
+<script src="atelier.js?v=85"></script>
 </body>
 </html>
