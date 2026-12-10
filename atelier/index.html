@@ -70,6 +70,32 @@ a{color:var(--acc)}
 .cote .jeu-nom{font-weight:600}
 .cote .jeu-titre{cursor:pointer;border-radius:6px}   /* V85 : toucher « Le jeu » : la liste des jeux */
 .cote .jeu-titre:hover,.cote .jeu-titre:focus-visible{color:var(--acc)}
+/* V86 : Utilisateur, création d'un jeu personnalisé (en bas de la colonne de gauche, sur l'ordinateur ; sur le téléphone : le menu ☰) */
+.cote .util-titre,.cote .util-btn{display:none}
+@media (min-width:900px){.cote .util-titre{display:block;margin-top:auto;padding-top:14px}.cote .util-btn{display:block;color:var(--soft);font-size:13px}.cote .util-btn:hover{color:var(--ink)}}
+#utilBox .q-partie-t:first-of-type{margin-top:6px}
+.u-liste{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.u-pers{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.u-champs{display:flex;flex-direction:column;gap:2px}.u-champs .u-retire{align-self:flex-start;margin-top:4px}
+.u-ph{width:84px;height:84px;padding:0;border:1px dashed #ffffff40;border-radius:10px;background:none;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;overflow:hidden;font:inherit;font-size:12px}
+.u-ph span{font-size:22px;line-height:1}.u-ph.plein{border-style:solid;border-color:var(--line)}.u-ph img{width:100%;height:100%;object-fit:cover;display:block}.u-ph:hover{border-color:var(--acc);color:var(--ink)}
+.u-pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin:6px 0 8px}
+.u-piece{display:flex;flex-direction:column;gap:4px}.u-piece .u-ph{width:100%}.u-piece.seule{flex-direction:row;align-items:center;gap:12px}.u-piece.seule .u-ph{width:112px}
+.u-enigme{padding:6px 0 8px;border-bottom:1px solid var(--line)}.u-enigme .u-on{width:100%;font-weight:600;font-size:15px;white-space:normal}.u-enigme > .aide{margin:2px 0 6px}
+.u-puces{display:flex;flex-wrap:wrap;gap:6px}.u-puces [aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201a}
+.u-fin{margin-top:18px}
+/* V86 : le jeu, mis en page comme une page */
+#p-jeu .familles-boite{margin-top:2px}
+.j-choix{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.j-choix [aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201a}
+.j-explique{min-height:2.6em}
+.j-video{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}.j-video small{display:block;color:var(--soft)}.j-video-etat{color:var(--acc);width:1em}
+.j-ia-cle{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.j-ia-cle .champ{flex:1 1 220px;margin:0}
+.j-ia-err{color:#ffb4a8;border-left:3px solid #e5484d;padding:4px 10px;margin:6px 0}
+.j-ia-texte{width:100%;min-height:7em}
+.j-ia-q{padding:8px 0 10px;border-bottom:1px solid var(--line)}.j-ia-q.ok{opacity:.92}.j-ia-tete{display:flex;gap:10px;align-items:center}.j-ia-ok{color:var(--acc);font-size:13px}
+.j-ia-echange{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.j-ia-echange p{margin:0;padding:6px 10px;border-radius:10px;max-width:90%;font-size:14px}
+.j-ia-echange .moi{align-self:flex-end;background:#1b3530}.j-ia-echange .ia{align-self:flex-start;background:#162320}
+.j-ia-lancer{margin-top:16px}
 
 .onglets{grid-area:onglets;display:flex;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg);scrollbar-width:none}
 .onglets button{flex:1 0 auto;min-height:46px;border:0;background:none;color:var(--soft);border-bottom:2px solid transparent;padding:0 12px;font-weight:500}
@@ -666,6 +692,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .q-msg{margin-top:4px}   /* V42 : l'allure d'un message */
 .q-version{margin:0 0 10px}
 .q-version .q-item{margin-bottom:4px}
+.q-version > .lib{display:block;margin:8px 0 4px}.q-v-outils{display:flex;align-items:center;gap:8px;justify-content:space-between}.q-v-outils .q-suppr{color:#e8946f;border-color:rgba(232,148,111,.35)}   /* V86 : « Supprimer » */
 .q-vfond{gap:6px}
 .q-vfond button{width:24px;height:24px}
 .q-vue .seg button{min-height:34px;padding:0 12px;font-size:13.5px}
@@ -858,6 +885,7 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 .cph-z:hover .cph-bulle,.cph-case:focus-visible + .cph-bulle{opacity:1;visibility:visible}
 .cph.ouvert .cph-bulle{display:none}
 .cph-cote{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 8px;align-self:center}
+.cph-droite{display:flex;flex-direction:column;align-items:center;gap:10px;margin-left:auto}   /* V86 : « Supprimer », et le joystick dessous */
 /* V68 : les versions d'un bloc d'énigme (Photo 1, Photo 2… ＋) : de petits onglets, à la même place ; une seule : un petit ＋ à côté */
 .q-vars{display:flex;flex-wrap:wrap;align-items:flex-end;gap:3px;margin:0 0 8px;padding-left:1px;border-bottom:1px solid var(--line)}
 .q-var{display:inline-flex;align-items:center;margin-bottom:-1px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:transparent}
@@ -911,6 +939,10 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 #panneau .rangee{margin:5px 0}
 .liste-btn.liste-vide .liste-txt{color:var(--soft);font-style:italic;font-weight:400}
 .q-choix{margin:2px 0 10px}
+.q-choisie{display:flex;align-items:center;gap:10px;font-size:15px;color:#cfd8d4}.q-choisie b{color:#fff;font-weight:600}.q-choisie .q-changer{margin-left:auto}.q-choisie .q-changer .liste-btn{font-size:12.5px;min-height:24px;padding:2px 8px;opacity:.75}
+.q-rajout{display:block;margin:-4px 0 10px auto;background:none;border:0;color:#7fd1b9;font-size:13px;opacity:.8;cursor:pointer;padding:2px 4px}.q-rajout:hover{opacity:1;text-decoration:underline}.q-dos .q-rajout{margin:4px 0}
+.q-rp{margin-top:6px}
+.int-grp{display:contents}
 .q-choix .liste-btn{font-size:14.5px}
 .g-rep .lib small{font-weight:400;font-size:12px;color:var(--soft)}
 .g-etat{margin:4px 0 2px;font-size:12.5px;line-height:1.4}
@@ -1031,7 +1063,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V85</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V86</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1042,7 +1074,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=85"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=86"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1063,6 +1095,8 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <button type="button" class="ajout" id="ajouterPage" aria-haspopup="menu">＋ Ajouter</button>
     <h3 class="cote-titre" id="coteTitre" hidden>Mis de côté</h3>
     <div class="pages de-cote" id="pagesCote" hidden></div>
+    <h3 class="util-titre">Utilisateur</h3>
+    <button type="button" class="util-btn" id="utilBtn">Création d'un jeu personnalisé</button>
   </nav>
 
 
@@ -1121,15 +1155,34 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 
     <section id="p-jeu" role="region" aria-labelledby="jTitre" hidden>
       <h2 id="jTitre"><span id="jNomTxt" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></h2>
-      <label class="champ"><span class="lib">Son concept</span><textarea id="jConcept" placeholder="L'histoire, le but, l'ambiance…"></textarea></label>
-      <div class="j-ligne"><span class="lib">Nombre de joueurs</span><div id="jJoueurs"></div></div>
-      <div class="j-ligne"><span class="lib" id="libJPrix">Type de jeu</span><div class="seg" id="jPrix" role="group" aria-labelledby="libJPrix"></div></div>
-      <div class="champ"><span class="lib">Ses images (Galerie photos)</span><div class="rangee"><button type="button" class="petit" id="jImages"></button></div></div>
-      <div class="champ"><span class="lib">Les images et les vidéos à faire</span><div class="rangee"><button type="button" class="petit" id="jAfaire"></button></div></div>
-      <h2>Le mettre en ligne</h2>
-      <div id="jEnLigne"></div>
-      <button class="gros" id="finaliser">Mettre ce jeu en ligne</button>
-      <div class="rangee"><button class="petit danger" id="jSuppr">Retirer ce jeu de l'atelier</button></div>
+      <!-- V86 (Luc, 09/12 : « le nom du jeu à la place de « Accueil » […] en dessous, la ligne d'onglets […] Son concept, Ses images, Les vidéos… et « Mise en ligne » ») -->
+      <div class="familles-boite"><div class="familles" id="jFam" role="tablist" aria-label="Le jeu">
+        <button type="button" role="tab" data-jf="concept" aria-selected="true">Son concept</button>
+        <button type="button" role="tab" data-jf="histoire" aria-selected="false" tabindex="-1">Création de l'histoire</button>
+        <button type="button" role="tab" data-jf="images" aria-selected="false" tabindex="-1">Ses images</button>
+        <button type="button" role="tab" data-jf="videos" aria-selected="false" tabindex="-1">Les vidéos</button>
+        <button type="button" role="tab" data-jf="ligne" aria-selected="false" tabindex="-1">Mise en ligne</button>
+      </div></div>
+      <h3 class="titre-fam" id="jTitreFam">Son concept</h3>
+      <div class="j-onglet" data-jo="concept">
+        <div class="j-ligne"><span class="lib">Nombre de joueurs</span><div id="jJoueurs"></div></div>
+        <div class="j-ligne"><span class="lib" id="libJPrix">Type de jeu</span><div class="seg" id="jPrix" role="group" aria-labelledby="libJPrix"></div></div>
+        <h3 class="q-partie-t">L'ambiance</h3><div class="j-choix" id="jAmbiance"></div><p class="aide j-explique" id="jAmbianceTxt"></p>
+        <h3 class="q-partie-t">L'objectif</h3><div class="j-choix" id="jObjectif"></div>
+        <label class="champ"><span class="lib">Son concept</span><textarea id="jConcept" placeholder="L'histoire, le but, l'ambiance… (touche un objectif : une idée s'écrit ici)"></textarea></label>
+      </div>
+      <div class="j-onglet" data-jo="histoire" hidden><div id="jHistoire"></div></div>
+      <div class="j-onglet" data-jo="images" hidden>
+        <div class="champ"><span class="lib">Ses images (Galerie photos)</span><div class="rangee"><button type="button" class="petit" id="jImages"></button></div></div>
+        <div class="champ"><span class="lib">Les images et les vidéos à faire</span><div class="rangee"><button type="button" class="petit" id="jAfaire"></button></div></div>
+        <div class="champ"><span class="lib">Photos à intégrer</span><p class="aide">Les photos faites (par ChatGPT, Google Flow…) et téléchargées sur l'ordinateur : chacune va se poser sur la page qui l'attend.</p><div class="rangee"><button type="button" class="petit" id="jIntegrer">📎 Intégrer des photos</button></div></div>
+      </div>
+      <div class="j-onglet" data-jo="videos" hidden><div id="jVideos"></div></div>
+      <div class="j-onglet" data-jo="ligne" hidden>
+        <div id="jEnLigne"></div>
+        <button class="gros" id="finaliser">Mettre ce jeu en ligne</button>
+        <div class="rangee"><button class="petit danger" id="jSuppr">Retirer ce jeu de l'atelier</button></div>
+      </div>
     </section>
 
     <section id="p-afaire" role="region" aria-labelledby="afTitre" hidden>
@@ -1195,6 +1248,12 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
       <button class="gros" id="ajouterIdee">＋ Une idée</button>
     </section>
 
+    <section id="p-utilisateur" role="region" aria-labelledby="uTitre" hidden>
+      <h2 id="uTitre">Utilisateur : création d'un jeu personnalisé</h2>
+      <div id="utilBox"></div>
+      <input type="file" id="uFichier" accept="image/*" hidden>
+    </section>
+
     <section id="p-tableaux" role="region" aria-labelledby="tbTitre" hidden>
       <h2 id="tbTitre">Galerie des tableaux</h2>
       <div id="tableaux"></div>
@@ -1220,6 +1279,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <button type="button" class="menu-item" id="mCorbeille" aria-expanded="false" aria-controls="mCorbeilleListe" hidden><i aria-hidden="true">🗑</i>Jeux supprimés<small id="mCorbeilleNb"></small><span class="fl" aria-hidden="true">▾</span></button>
     <div class="menu-sous" id="mCorbeilleListe" hidden></div>
     <button type="button" class="menu-item" id="mIdees"><i aria-hidden="true">💡</i>Idées de jeux<small id="mIdeesNb"></small></button>
+    <button type="button" class="menu-item" id="mUtil"><i aria-hidden="true">👤</i>Utilisateur : jeu personnalisé<small id="mUtilNb"></small></button>
     <button type="button" class="menu-item" id="mAfaire" hidden><i aria-hidden="true">📋</i>Les images à faire<small id="mAfaireNb"></small></button>
     <h3>Les galeries</h3>
     <div id="mGaleries"></div>
@@ -1270,13 +1330,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=85"></script>
-<script src="qr.js?v=85"></script>
+<script src="../decors/manoir.js?v=86"></script>
+<script src="qr.js?v=86"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=85"></script>
-<script src="../moteur/sons.js?v=85"></script>
-<script src="../moteur/projet.js?v=85"></script>
-<script src="stock.js?v=85"></script>
-<script src="atelier.js?v=85"></script>
+<script src="../moteur/enigmes.js?v=86"></script>
+<script src="../moteur/sons.js?v=86"></script>
+<script src="../moteur/projet.js?v=86"></script>
+<script src="stock.js?v=86"></script>
+<script src="atelier.js?v=86"></script>
 </body>
 </html>

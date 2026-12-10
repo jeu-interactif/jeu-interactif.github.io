@@ -242,7 +242,54 @@ function retoucher(o){
     o.graines.push('g-jeu4');
     if(!o.jeux.some(j => j && j.id === 'j-minuit')) exemplesJeu4(o);
   }
+  if(!o.graines.includes('g-v86-pendu') && typeof EXEMPLES_JEU4 !== 'undefined' && EXEMPLES_JEU4){   // V86 (Luc, 10/12 : « Je voudrais bien que tu me fasses un exemple » du pendu) :
+    const j = o.jeux.find(x => x && x.id === 'j-minuit');                                             // dans le Jeu 4, après « Qui ment ? », « Le billet de Gabriel » : un pendu, avec deux pièges
+    if(j && Array.isArray(j.pages)){ o.graines.push('g-v86-pendu'); penduJeu4(j); }
+  }
+  if(!o.graines.includes('g-v86-tels')){   // V86 (Luc, 10/12 : « dans le jeu 4, des énigmes réparties sur les 4 téléphones : 4 textes […] des énigmes à 2 ou 3 réponses, chaque réponse sur un téléphone »)
+    const j = o.jeux.find(x => x && x.id === 'j-minuit');
+    if(j && Array.isArray(j.pages)){ o.graines.push('g-v86-tels'); telsJeu4(j); }
+  }
   return o;
+}
+/* V86 : deux énigmes du Jeu 4 se jouent à 4 téléphones (avec un seul téléphone, tout est sur lui) ; seulement si Luc ne les a pas changées
+   « Le coffre derrière le portrait » : 4 textes, un par téléphone (chacun une horloge) ; « Le code de la porte » : 3 textes et 3 réponses, chacune sur son téléphone */
+function telsJeu4(j){
+  const page = id => j.pages.find(p => p && p.id === id && p.type === 'enigme' && p.enigme), tous = [1, 2, 3, 4];
+  const libre = p => { const X = p.enigme; return !(p.repart && Object.keys(p.repart).length) && !(X.plus && ((X.plus.texte || []).length || (X.plus.reponses || []).length)); };
+  const placer = (p, parts, sauf) => { p.repart = {}; (p.elements || []).forEach(e => { if(e && e.id && !sauf.includes(e.id)) p.repart[e.id] = tous.slice(); }); Object.assign(p.repart, parts); };
+  const c = page('pg-m-coffre');
+  if(c && libre(c) && /^Dans le bureau, derrière le portrait de Victor/.test(c.enigme.texte || '')){ const X = c.enigme;
+    X.texte = 'Dans le bureau, derrière le portrait de Victor, un petit coffre-fort : un code à quatre chiffres. Sur la cheminée, quatre horloges arrêtées ; chacun de vous en voit une. Dans son carnet, Victor a écrit : « Mon code se lit de la plus petite à la plus grande. » Ici : la grande comtoise, haute de 2 mètres, arrêtée sur 9 heures.';
+    X.plus = X.plus || {}; X.plus.texte = [{texte: 'Ici : le réveil de voyage, 12 cm, arrêté sur 1 heure.'}, {texte: 'Ici : l’horloge murale, 40 cm, arrêtée sur 7 heures.'}, {texte: 'Ici : la pendulette de poche, 8 cm, arrêtée sur 3 heures.'}];
+    placer(c, {'texte.0': [1], 'texte.1': [2], 'texte.2': [3], 'texte.3': [4]}, ['bloc-texte']); }
+  const d = page('pg-m-code');
+  if(d && libre(d) && d.enigme.reponse && d.enigme.reponse.clavier === 'chiffres' && /^Le mot de Victor, sous le paillasson/.test(d.enigme.texte || '')){ const X = d.enigme;
+    X.plus = X.plus || {};
+    X.plus.texte = [{texte: 'Gravé sur la porte, sous le heurtoir : « Je sonne douze fois, et le jour change. »'}, {texte: 'Sur le digicode, une petite étiquette jaunie : « Un mot, pas un chiffre : l’heure où le jour change. »'}];
+    X.plus.reponses = [{nom: '', type: 'chiffres', question: 'Combien de fois sonne la grande horloge ?', acceptes: ['12', 'douze'], bouton: 'Valider'},
+                       {nom: '', type: 'texte', question: 'À quelle heure le jour change-t-il ?', acceptes: ['minuit'], bouton: 'Valider'}];
+    placer(d, {'texte.0': [4], 'texte.1': [2], 'texte.2': [3], 'reponse.0': [1], 'reponse.1': [2], 'reponse.2': [3]}, ['bloc-texte', 'bloc-reponse']); }
+}
+function penduJeu4(j){
+  if(j.pages.concat(Array.isArray(j.cote) ? j.cote : []).some(p => p && p.id === 'pg-m-pendu')) return;
+  const code = EXEMPLES_JEU4.jeu.pages.find(p => p.id === 'pg-m-code'); if(!code) return;
+  const p = JSON.parse(JSON.stringify(code).split('pg-m-code').join('pg-m-pendu').split('fd-m-code').join('fd-m-pendu').split('e-m-code').join('e-m-pendu'));
+  p.nom = 'Le billet de Gabriel';
+  const X = p.enigme;
+  Object.assign(X, {titre: 'Le billet de Gabriel', etiquettes: [], photo: 'i-piece-bureau', photoIdee: '',
+    texte: 'Gabriel ne veut plus rien dire. Mais dans la poche de sa veste, un billet chiffonné : un seul mot, à moitié effacé. C’est l’endroit où il a mis la montre. Retrouve-le, lettre par lettre : chaque lettre qui n’y est pas fait avancer le dessin.',
+    indices: ['Le mot a six lettres, avec deux F.', 'On l’ouvre avec un code, et on y range ce qui est précieux.', 'Il commence par CO…']});
+  X.reponse = Object.assign({}, X.reponse, {question: 'Le mot du billet', acceptes: ['COFFRE'], clavier: 'lettres', essais: 7, reste: 'Erreurs permises : {n}',
+    gagneTitre: 'COFFRE !', gagneTexte: 'Gabriel baisse les yeux : « Bon… je vais tout vous dire. »', continuer: 'Faire parler Gabriel',
+    faux: 'Ce n’est pas la bonne lettre… le dessin avance.', fauxAutres: [{texte: 'Encore raté : pense à ce qui se ferme avec un code.', fond: ''}, {texte: 'Une petite porte de fer, cachée dans un mur…', fond: ''}]});
+  X.pieges = Object.assign({}, X.pieges || {}, {annonce: 'Attention : ce billet cache des pièges !'});
+  ['pluriel', 'melange'].forEach(k => { X.pieges[k] = Object.assign({}, X.pieges[k] || {}, {on: true}); });
+  const b = (X.blocs || []).find(z => z.id === 'pieges'); if(b){ b.cache = false; delete b.neuf; }   // l'annonce des pièges, montrée juste au-dessus de la réponse (ce qui est dessous descend)
+  ['tel', 'pc'].forEach(f => { const M = p.mises && p.mises[f], r = M && M['bloc-reponse'], g = M && M['bloc-pieges']; if(!r || !g) return; const y0 = r.y, h = g.h + 1.5;
+    Object.keys(M).forEach(k => { if(k !== 'bloc-pieges' && M[k].y >= y0) M[k].y = Math.round((M[k].y + h) * 10) / 10; }); g.y = y0; });
+  const i = j.pages.findIndex(x => x && x.id === 'pg-m-ment');
+  j.pages.splice(i < 0 ? j.pages.length : i + 1, 0, p);
 }
 const VERANDA0 = {texte: 'Pour protéger sa plus belle orchidée (l’étoile), Victor a fait poser dans la véranda un carrelage piégé : sous certaines dalles, le sol est creux, et la dalle bascule.\n'
     + 'Paul, le jardinier, a noté dans son carnet : « Seules les dalles de la table de trois te porteront. »\nOscar doit traverser la véranda, de la porte (en bas à gauche) jusqu’à l’orchidée, une dalle à la fois, sans jamais sauter.',
