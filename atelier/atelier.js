@@ -113,6 +113,12 @@ const IMAGES_DEPART = [
   {id: 'i-piece-cuisine', nom: 'La cuisine à l\'heure bleue', type: 'photo', fichier: 'images/i-piece-cuisine.jpg', sha: '59dc92f1a5a0da8307fbb0a7f049b0aa395e7171', vignette: 'images/i-piece-cuisine-v.jpg', chapitre: 'ch-manoir-interieur'},
   {id: 'i-piece-salle-a-manger', nom: 'La salle à manger au crépuscule', type: 'photo', fichier: 'images/i-piece-salle-a-manger.jpg', sha: '1a9cd816b70826facf69a63b25734943be76db27', vignette: 'images/i-piece-salle-a-manger-v.jpg', chapitre: 'ch-manoir-interieur'},
   {id: 'i-piece-bibliotheque', nom: 'La bibliothèque au crépuscule', type: 'photo', fichier: 'images/i-piece-bibliotheque.jpg', sha: 'e88b79c83a365f99f474d109c3898a22f0956bc6', vignette: 'images/i-piece-bibliotheque-v.jpg', chapitre: 'ch-manoir-interieur'},
+  // V84 (Luc, 09/12 : « Les 5 photos sont dans la zone de téléchargement de l'ordinateur pour l'histoire avec le chat ») : « Le chat et le vase bleu », dans l'ordre de l'histoire
+  {id: 'i-chat-vase-1', nom: 'Le chat dort (le vase bleu)', type: 'photo', fichier: 'images/i-chat-vase-1.jpg', sha: 'b4750f116431afb5bae2d12aca54f090be7e256b', vignette: 'images/i-chat-vase-1-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-chat-vase-2', nom: 'La souris file sous l’étagère', type: 'photo', fichier: 'images/i-chat-vase-2.jpg', sha: '9f9051bfd3d6535e0bb9f221f3c33371592725c6', vignette: 'images/i-chat-vase-2-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-chat-vase-3', nom: 'Le chat bondit vers le vase', type: 'photo', fichier: 'images/i-chat-vase-3.jpg', sha: 'cf507ae2d4cef2dc60232a22c6bb3604ba8a96bb', vignette: 'images/i-chat-vase-3-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-chat-vase-4', nom: 'Le vase bleu vacille', type: 'photo', fichier: 'images/i-chat-vase-4.jpg', sha: 'ab419d7823f66288d092568277e3ebf165654878', vignette: 'images/i-chat-vase-4-v.jpg', chapitre: 'ch-manoir-interieur'},
+  {id: 'i-chat-vase-5', nom: 'Le vase en morceaux, le chat s’enfuit', type: 'photo', fichier: 'images/i-chat-vase-5.jpg', sha: 'a79e303aee64c88e6249a26ed26fdedfb6ee30e3', vignette: 'images/i-chat-vase-5-v.jpg', chapitre: 'ch-manoir-interieur'},
   {id: 'i-piece-couloir', nom: 'Le couloir vers la bibliothèque', type: 'photo', fichier: 'images/i-piece-couloir.jpg', sha: 'a7646fcf33796133ecf8279b3cf7601cb2d4e83d', vignette: 'images/i-piece-couloir-v.jpg', chapitre: 'ch-manoir-interieur'},
   {id: 'i-piece-salon', nom: 'Le salon à l\'heure bleue', type: 'photo', fichier: 'images/i-piece-salon.jpg', sha: 'fd824671b885c9ecf9550ae610bbe60974a9b0f3', vignette: 'images/i-piece-salon-v.jpg', chapitre: 'ch-manoir-interieur'},
   {id: 'i-piece-bureau', nom: 'Le bureau (cabinet d\'enquête) au crépuscule', type: 'photo', fichier: 'images/i-piece-bureau.jpg', sha: 'b8a101207e0b8a8255fb744c8719871a12325845', vignette: 'images/i-piece-bureau-v.jpg', chapitre: 'ch-manoir-interieur'},
@@ -398,6 +404,10 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
       if(b && b.cache && b.neuf){ try{ montrerNeuf(p, 'reponse'); }catch(e){ b.cache = false; delete b.neuf; } }
       if(X.ordre && /^Tiens un témoignage appuyé/.test(X.ordre.aide || '')) X.ordre.aide = 'Chacun ses témoignages (🎙 pour les entendre) : racontez-les à celui qui a « La réponse ». Lui les range dans l’ordre.';
       const er = elBloc(p, 'reponse'); p.repart = Object.assign({'ordre.0': [2], 'ordre.1': [3], 'ordre.2': [4], 'ordre.3': [2], 'ordre.4': [3]}, er ? {[er.id]: [1]} : {}, p.repart || {}); })); }
+  if(!o.graines.includes('g-v84-chat')){ o.graines.push('g-v84-chat');   // V84 : les 5 photos du chat : dans chaque « Le chat et le vase bleu », les cases encore vides (rien de ce que Luc a posé ne bouge)
+    const SQ = (window.STOCK_ENIGMES || {})['q-ordre'], C = (SQ && SQ.enigme && SQ.enigme.ordre && SQ.enigme.ordre.liste) || [], M = new Map(C.filter(c => c.photo).map(c => [String(c.photoIdee || '').trim(), c.photo]));
+    (o.jeux || []).forEach(j => (j.pages || []).forEach(p => { const R = p.enigme && p.enigme.ordre; if(!R || !Array.isArray(R.liste)) return;
+      R.liste.forEach(e => { const id = M.get(String(e.photoIdee || '').trim()); if(id && !e.photo) e.photo = id; }); })); }
   if(!o.graines.includes('g-v80-noir') && (o.jeux || []).some(j => (j.pages || []).some(p => p.id === 'pg-m-noir' && p.repart))){ o.graines.push('g-v80-noir');   // V80 : ce qui n'était pas réparti (le titre, la photo, le texte…) : sur tous les téléphones
     (o.jeux || []).forEach(j => (j.pages || []).forEach(p => { if(p.id !== 'pg-m-noir' || !p.repart) return; ['tel', 'pc'].forEach(f => unitesR(p, f).forEach(u => { if(!placeR(p, u)) p.repart[u.cle] = [1, 2, 3, 4]; })); })); }
   return o;
@@ -659,14 +669,14 @@ function remettreDisposition(p){   // « Remettre la disposition proposée » : 
 function dispositionParam(X, f){   // rend {bloc ou 'titre' / 'texte' : {x, y, l, h, z, taille, align}}, en % de l'écran (FORMATS)
   const pc = f === 'pc', H = FORMATS[f][1], n = Math.max(1, Math.min(X.maxi, pc ? 4 : 3)), carte = 92 + (X.telephones ? 70 : 0) + 10;
   const hj = +((pc ? Math.ceil(n/2) : n)*carte/H*100).toFixed(1), r1 = v => +v.toFixed(1);
-  const he = r1((pc ? 52 : 76)/H*100), hq = r1(150/H*100);   // V58 : la question « Chacun joue… » et le QR code ont leur bloc
-  if(pc){ const ye = 42, yj = r1(ye + he + .5), yq = r1(yj + hj + 1.5);
+  const he = r1((pc ? 52 : 76)/H*100), hq = r1(150/H*100), hv = r1((pc ? 52 : 76)/H*100);   // V84 : « Les vidéos », sous les joueurs   // V58 : la question « Chacun joue… » et le QR code ont leur bloc
+  if(pc){ const ye = 42, yj = r1(ye + he + .5), yv = r1(yj + hj + 1), yq = r1(yv + hv + 1.5);
     return {titre: {x: 10, y: 7, l: 80, h: 9, taille: 56, align: 'center'}, texte: {x: 15, y: 17, l: 70, h: 5, taille: 20, align: 'center'},
-            nombre: {x: 30, y: 25, l: 40, h: 16, z: 0, taille: 16, align: 'center'}, ensemble: {x: 20, y: ye, l: 60, h: he, z: 0, taille: 16}, joueurs: {x: 20, y: yj, l: 60, h: hj, z: 0, taille: 16},
+            nombre: {x: 30, y: 25, l: 40, h: 16, z: 0, taille: 16, align: 'center'}, ensemble: {x: 20, y: ye, l: 60, h: he, z: 0, taille: 16}, joueurs: {x: 20, y: yj, l: 60, h: hj, z: 0, taille: 16}, videos: {x: 20, y: yv, l: 60, h: hv, z: 0, taille: 16},
             qr: {x: 20, y: yq, l: 36, h: hq, z: 0, taille: 16}, bouton: {x: 57.5, y: r1(yq + (hq - 8)/2), l: 22.5, h: 8, z: 0, taille: 16}}; }
-  const ye = 34, yj = r1(ye + he + .5), yq = r1(yj + hj + 1);
+  const ye = 34, yj = r1(ye + he + .5), yv = r1(yj + hj + 1), yq = r1(yv + hv + 1);
   return {titre: {x: 5, y: 3.5, l: 90, h: 6, taille: 34, align: 'center'}, texte: {x: 6, y: 10, l: 88, h: 6, taille: 16, align: 'center'},
-          nombre: {x: 4, y: 17, l: 92, h: 16, z: 0, taille: 16, align: 'center'}, ensemble: {x: 4, y: ye, l: 92, h: he, z: 0, taille: 16}, joueurs: {x: 4, y: yj, l: 92, h: hj, z: 0, taille: 16},
+          nombre: {x: 4, y: 17, l: 92, h: 16, z: 0, taille: 16, align: 'center'}, ensemble: {x: 4, y: ye, l: 92, h: he, z: 0, taille: 16}, joueurs: {x: 4, y: yj, l: 92, h: hj, z: 0, taille: 16}, videos: {x: 4, y: yv, l: 92, h: hv, z: 0, taille: 16},
           qr: {x: 4, y: yq, l: 92, h: hq, z: 0, taille: 16}, bouton: {x: 4, y: r1(yq + hq + 1), l: 92, h: 6.5, z: 0, taille: 16}};
 }
 function assurerParam(p){   // chaque partie de la page de paramétrage a son bloc ; une page d'avant la V38 est convertie une fois
@@ -688,7 +698,7 @@ function assurerParam(p){   // chaque partie de la page de paramétrage a son bl
   const J = p.elements.find(e => e.type === 'bloc' && e.bloc === 'joueurs');
   manque.forEach(b => { let id = idBloc(b); while(p.elements.some(e => e.id === id)) id += '-';
     const e = {id, type: 'bloc', bloc: b};
-    if(!J || (b !== 'ensemble' && b !== 'qr')){ p.elements.push(e); poser(id, b); return; }
+    if(!J || (b !== 'ensemble' && b !== 'qr' && b !== 'videos')){ p.elements.push(e); poser(id, b); return; }
     /* V58 (Luc : « le QR code, j'aurais voulu le déplacer un peu par rapport aux autres, aux 6 fiches ») : une page d'avant : la question (en haut des prénoms)
        et le QR code (dessous) deviennent des blocs, là où ils étaient ; ce qui était sous les prénoms descend d'autant (le QR code le poussait déjà) */
     ['police', 'couleur', 'gras', 'italique', 'souligne', 'souligneCouleur', 'barre', 'surligne'].concat(b === 'ensemble' ? ['parties'] : []).forEach(k => { if(J[k] !== undefined) e[k] = clone(J[k]); });
@@ -699,7 +709,7 @@ function assurerParam(p){   // chaque partie de la page de paramétrage a son bl
       const H = FORMATS[f][1], k = (+j.taille || 16)/16, r1 = v => +(+v).toFixed(1), m = {x: +j.x, l: +j.l, z: +j.z || 0, taille: +j.taille || 16};
       if(j.align) m.align = j.align; if(j.cache) m.cache = true;
       if(b === 'ensemble'){ const he = r1((f === 'pc' ? 52 : 76)*k/H*100); M[id] = Object.assign(m, {y: +j.y, h: he}); j.y = r1(+j.y + he); j.h = Math.max(3, r1(+j.h - he)); return; }
-      const hq = r1(150*k/H*100), bas = r1(+j.y + +j.h);
+      const hq = r1((b === 'videos' ? (f === 'pc' ? 52 : 76) : 150)*k/H*100), bas = r1(+j.y + +j.h);   // V84 : « Les vidéos » aussi, sous les joueurs
       p.elements.forEach(x => { if(x.id === id || x.id === J.id) return; const q = M[x.id]; if(!q || (q.plein && x.type === 'image')) return;
         if(+q.y >= bas - .3 && +q.x < +j.x + +j.l && +q.x + +q.l > +j.x) M[x.id] = Object.assign({}, q, {y: r1(+q.y + hq)}); });
       M[id] = Object.assign(m, {y: bas, h: hq});
@@ -886,11 +896,16 @@ function brancher(){
   m.quandChange = (id, patch) => { const p = pageCourante(); if(!p) return; const eE = trouver(p.elements, id), mE = mise(p, format, id);
     if(eE && eE.type === 'espace'){ patch = Object.assign({}, patch); if('h' in patch) pousser(p, format, +mE.y + +mE.h, +patch.h - +mE.h, id); patch.x = 0; patch.l = 100; }   // V43 : un espace plus haut pousse ce qui est dessous ; toujours toute la largeur
     Object.assign(mE, patch); if(eE && eE.type === 'bloc' && /^f-/.test(eE.bloc) && ('l' in patch || 'h' in patch)) synchroFiches(p, eE);   // V54 : toutes les cartes ont la taille de la fiche type
+    if(eE && eE.type === 'bloc' && /^f-/.test(eE.bloc) && ('l' in patch || 'h' in patch)) rangerCartes(p, eE);   // V84 : les autres cartes se rangent
     changer(true); rendreFiche(); const e = trouver(p.elements, id); if(e && e.type === 'bloc'){ if(famille === 'enigme') rendreQ(p); else if(famille === 'param') rendreParam(p); else if(famille === 'persos') rendrePersosPage(p); } };
   m.quandSelection = id => { sel.el = id; if(id) ficheOuverte = true; if(id && famille === 'chrono') chrOuvert = id; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); }
     const p = pageCourante(), e = p && id ? trouver(p.elements, id) : null;
     if(e && e.type === 'bloc'){ const r = $(panneauBlocs(p)).querySelector('.q-ligne.ouvert'); if(p.type === 'personnages') voirPerso(); if(r) r.scrollIntoView({block: 'nearest', behavior: RM ? 'auto' : 'smooth'}); } };   // V37 : un bloc touché dans l'aperçu : son dossier
-  m.quandPage = id => { sel.page = id; sel.el = null; rendreCote(); rendrePanneau(); };
+  m.quandPage = id => { sel.page = id; sel.el = null; rendreCote(); rendrePanneau(); if(mode === 'essayer'){ majNTel(); if(document.querySelectorAll('#boite .cadre.autre').length + 1 !== telsVus() && !partieNoms) telsPoser(); } };
+  m.quandNoms = x => {   // V84 : le téléphone 1 a validé les noms : à plusieurs, les autres téléphones arrivent, avec ces prénoms
+    if(mode !== 'essayer' || !x || x.ensemble !== 'chacun') return; const N = Math.max(1, Math.min(4, new Set((x.joueurs || []).map(z => +z.tel || 1)).size)); if(N < 2) return;
+    if(nTel < 2) return;   // V84 : « Essayer » seul : un seul téléphone, même à plusieurs joueurs
+    partieNoms = x; nTel = Math.min(nTel, N); setTimeout(() => { majNTel(); if(nTel > 1 && format !== 'tel') choisirFormat('tel'); telsPoser(); }, 900); };
   m.quandTexte = (id, t, fini) => {   // le texte écrit directement dans l'aperçu
     const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
     e.texte = t; changer(false);
@@ -1812,7 +1827,14 @@ function menuElement(id, x, y){
     d.addEventListener('toggle', () => { o[d.id] = d.open; try{ localStorage.setItem(K_PLIS, JSON.stringify(o)); }catch(e){} });
   });
 })();
-$('jeuNom').onclick = () => choisirOnglet('jeu');
+/* V84 (Luc, 09/12 : « quand je clique sur le jeu, j'ai la proposition du jeu 1, ou le jeu 2, le jeu 3, le jeu 4. Je peux changer […] de jeu » ; « que visuellement rien ne change ») :
+   toucher le nom du jeu : la liste des jeux (le jeu ouvert coché) ; en bas, sa fiche (« Le jeu ») */
+$('jeuNom').onclick = () => {
+  const r = $('jeuNom').getBoundingClientRect();
+  ouvrirCtx(P.jeux.map(j => `<button type="button" role="menuitemradio" aria-checked="${j.id === sel.jeu}" data-a="j:${esc(j.id)}"><i aria-hidden="true">${j.id === sel.jeu ? '✓' : ''}</i>${esc(j.nom || 'Sans nom')}</button>`).join('')
+    + `<hr class="ctx-sep"><button type="button" role="menuitem" data-a="fiche"><i aria-hidden="true">⚙</i>Sa fiche : son concept, ses images</button>`, r.left, r.bottom + 4,
+    a => { fermerCtx(); if(a === 'fiche') choisirOnglet('jeu'); else if(a.indexOf('j:') === 0 && a.slice(2) !== sel.jeu) ouvrirJeu(a.slice(2)); else if(a.indexOf('j:') === 0) choisirOnglet('jeu'); });
+};
 $('jeuNom').addEventListener('contextmenu', e => {   // clic droit (appui long sur le téléphone) : son menu
   e.preventDefault();
   const j = jeuCourant(); if(!j) return;
@@ -3450,7 +3472,7 @@ const PARTIES = {chiffres: {taille: 34}, touche: {taille: 16}, nom: {taille: 22}
 const TAILLE_TOUCHE = {petite: 13, moyenne: 16, grande: 19};   // V40 : la taille des lettres d'une petite, moyenne, grande touche
 const forme0 = eb => eb.bloc === 'joueurs' || eb.bloc === 'ensemble' || /^f-/.test(eb.bloc || '') ? 'petite' : 'moyenne';   // V40 : la taille d'une touche que Luc n'a pas choisie (les téléphones : petites, Luc : « des petites touches plus discrètes »)
 const taille0 = (eb, c) => c === 'touche' ? TAILLE_TOUCHE[((eb.parties || {}).touche || {}).forme || forme0(eb)] : c === 'nom' && eb.bloc === 'u-nom' ? 32 : c === 'nom' && eb.bloc === 'cartes' ? 15 : c === 'nom' && eb.bloc === 'ordre' ? 13 : c === 'chiffres' && eb.bloc === 'reponse' ? 22 : c === 'chiffres' && eb.bloc === 'grille' ? 20 : PARTIES[c].taille;   // V47 ; V48 : les nombres des dalles
-const AVEC_CADRE = ['nombre', 'ensemble', 'joueurs', 'qr', 'regles', 'reponse', 'temoignages', 'u-nom', 'u-resume', 'u-histoire'];
+const AVEC_CADRE = ['nombre', 'ensemble', 'joueurs', 'videos', 'qr', 'regles', 'reponse', 'temoignages', 'u-nom', 'u-resume', 'u-histoire'];
 const avecCadre = b => AVEC_CADRE.includes(b) || /^f-/.test(b || '');   // V41 : les cartes des personnages aussi   // V40 : les blocs qui ont un cadre (une carte)
 const FONDS_CADRE = [['#0b1513', 'Nuit'], ['#10201c', 'Vert sombre'], ['#16213a', 'Bleu nuit'], ['#2b1d2e', 'Prune'], ['#33261a', 'Brun'], ['#000000', 'Noir'], ['#e9e1d3', 'Ivoire'], ['#ffffff', 'Blanc']];
 function qAllure(e, m, pre){   // V40 : l'allure de la partie principale du bloc ; V56 : sur une ligne d'outils (G I S ab, la police, la taille, le surligneur, la couleur, la position)
@@ -3784,8 +3806,9 @@ function dossierP(p, X, b){   // V40 (Luc, 07/12 : « la question combien de jou
       + champ('Sur les autres téléphones', 'quiEs', X.quiEs) + champ('Dans l’énigme, une partie qui est sur un autre téléphone', 'autre', X.autre) + champ('Sa touche pour passer à la suite', 'suite', X.suite) : '');
   else if(b === 'ensemble') h += telOui   // V58 (Luc : « là où il est marqué « Chacun joue sur son téléphone », j'ai du mal à lire […] mettre un fond uni derrière ») : son bloc, son cadre
     + (X.telephones ? qTitre('La question') + qSeul('data-pk="plusieurs"', X.plusieurs, 'La question', 'Chacun joue sur son téléphone ?')
-      + ztPart('Les réponses', 'touche') + champ('« Non »', 'unSeul', X.unSeul) + champ('« Oui »', 'chacun', X.chacun)
-      + qTitre('Les vidéos') + `<p class="q-aide">${esc(AIDE_VIDEOS)}</p>` + champ('La question', 'videos', X.videos)
+      + ztPart('Les réponses', 'touche') + champ('« Non »', 'unSeul', X.unSeul) + champ('« Oui »', 'chacun', X.chacun) : '');
+  else if(b === 'videos') h += telOui   // V84 (Luc : « 2 chapitres différents, autant visuellement que dans la colonne de droite ») : « Les vidéos », son bloc
+    + (X.telephones ? qTitre('Les vidéos') + `<p class="q-aide">${esc(AIDE_VIDEOS)}</p>` + champ('La question', 'videos', X.videos)
       + '<div class="oui-non"><span id="lpVidEns">Tout le monde la regarde en même temps</span><div class="seg" id="pVidEns" role="group" aria-labelledby="lpVidEns"></div></div>'
       + `<p class="q-aide">${esc(AIDE_VID_ENS[X.videosEnsemble ? 1 : 0])}</p>`
       + (X.videosEnsemble ? champ('Sur les autres, pendant qu’elle passe (puis les prénoms)', 'videoAilleurs', X.videoAilleurs) : '') : '');   // V58
@@ -3974,6 +3997,26 @@ function typeChange(p, faire){   // changer la fiche type (faire(c, L, f) sur ch
   synchroType(p);
 }
 const STYLE_CARTE = ['police', 'couleur', 'gras', 'italique', 'souligne', 'souligneCouleur', 'barre', 'surligne', 'parties', 'carte', 'zones'];   // V62 : chaque écriture   // V56 : souligné, barré, surligné
+/* V84 (Luc, 09/12 : « si j'agrandis, la case du dessus vient mordre sur la case du dessous […] Si j'agrandis la hauteur, il faut que ça s'espace entre les photos. Et si j'élargis […]
+   il faut que la photo de droite passe en dessous […] si je réduis tellement, il faut que ça soit peut-être les trois sur une seule ligne » ; « si on a 3 […] en automatique […] il faut qu'elle se
+   positionne correctement ») : une carte agrandie ou réduite : sur chaque page des personnages, les cartes se rangent en rangées (autant qu'il en tient dans la largeur), dans leur ordre
+   de lecture, à partir de la plus haute ; la dernière rangée, si elle est incomplète, au centre ; ce qui était sous les cartes suit. Ensuite, Luc les place où il veut (à la main, rien ne bouge). */
+function rangerCartes(p0, eb){
+  const j = jeuCourant(); if(!j) return; const f = format, r1 = v => +(+v).toFixed(1), a = mise(p0, f, eb.id), l = +a.l, h = +a.h;
+  if(!(l > 0 && h > 0)) return;
+  toutes(j).forEach(q => { if(q.type !== 'personnages') return;
+    const C = (q.elements || []).filter(z => z.type === 'bloc' && /^f-/.test(z.bloc)).map(z => ({z, m: mise(q, f, z.id)})).filter(c => c.m && !c.m.cache);
+    if(!C.length) return;
+    C.sort((u, v) => Math.abs(+u.m.y - +v.m.y) > 2 ? +u.m.y - +v.m.y : +u.m.x - +v.m.x);
+    const gx = 2, gy = f === 'pc' ? 2.5 : 1.5, larg = 96, cols = Math.max(1, Math.min(C.length, Math.floor((larg + gx) / (l + gx)))),
+      y0 = Math.min(...C.map(c => +c.m.y)), basAvant = Math.max(...C.map(c => +c.m.y + +c.m.h));
+    C.forEach((c, k) => { const row = Math.floor(k / cols), dans = Math.min(cols, C.length - row * cols), x0 = 50 - (dans * l + (dans - 1) * gx) / 2;
+      c.m.x = r1(Math.max(0, x0 + (k % cols) * (l + gx))); c.m.y = r1(y0 + row * (h + gy)); c.m.l = r1(l); c.m.h = r1(h); });
+    const basApres = y0 + Math.ceil(C.length / cols) * (h + gy) - gy, ids = new Set(C.map(c => c.z.id));
+    const d = r1(basApres - basAvant);
+    if(d) (q.elements || []).forEach(x => { if(ids.has(x.id)) return; const m = mise(q, f, x.id); if(!m || (m.plein && x.type === 'image')) return; if(+m.y >= basAvant - .3) m.y = Math.max(0, r1(+m.y + d)); });
+  });
+}
 function synchroFiches(p, eb){   // V54 : toutes les cartes des personnages du jeu prennent l'allure et la taille de celle-ci (la fiche type)
   const j = jeuCourant(); if(!j || !eb || !/^f-/.test(eb.bloc || '')) return;
   toutes(j).forEach(q => { if(q.type !== 'personnages') return; (q.elements || []).forEach(z => { if(z === eb || z.type !== 'bloc' || !/^f-/.test(z.bloc)) return;
@@ -4945,6 +4988,7 @@ function emplacements(j){   // [{n, cle, theme, page, quoi, sorte, kd, X, ch, id
   const L = [], ok = v => typeof v === 'string' && !!v.trim();
   const ajout = (theme, page, ch, quoi, o, k, kIdee, sorte, kd, X) => {
     const v = o[k], im = typeof v === 'string' && v ? trouver(P.images, v) : null;
+    if(sorte === 'video') quoi = quoi.replace(/^Une (image|photo)/, 'Une vidéo').replace(/^L’image/, 'La vidéo').replace(/^La photo/, 'La vidéo');   // V84 : une vidéo s'appelle une vidéo
     L.push({cle: (page ? page.id : 'jeu') + '|' + ch.join('.'), theme, page: page ? page.id : '', quoi, sorte, kd, X: X || null, ch, idee: o[kIdee], im: im ? im.id : '',
             poser: x => { o[k] = x; }, ecrire: t => { o[kIdee] = t; }});
   };
@@ -4963,8 +5007,12 @@ function emplacements(j){   // [{n, cle, theme, page, quoi, sorte, kd, X, ch, id
     if(ok(f.pionIdee)) ajout(th, null, ['perso', f.id, 'pion'], 'La figurine ' + n, f, 'pion', 'pionIdee', 'image', 'pion');
     if(ok(f.videoIdee)) ajout(th, null, ['perso', f.id, 'video'], 'La vidéo ' + n, f, 'video', 'videoIdee', 'video', 'video');
   });
-  L.forEach((s, i) => { s.n = i + 1; });
-  return L;
+  const U = [], vus = new Map();   // V84 : une même demande (même sorte, même description) deux fois dans le jeu : une seule ligne ; la poser la pose partout
+  L.forEach(s => { const c = String(s.idee || '').trim() ? s.sorte + '|' + String(s.idee).trim() : ''; const d = c && vus.get(c);
+    if(!d){ if(c) vus.set(c, s); U.push(s); return; }
+    const p0 = d.poser, e0 = d.ecrire; d.poser = x => { p0(x); s.poser(x); }; d.ecrire = t => { e0(t); s.ecrire(t); }; if(!s.im) d.im = '';   /* faite seulement si elle est faite partout */ (d.aussi = d.aussi || []).push(s.cle); });
+  U.forEach((s, i) => { s.n = i + 1; });
+  return U;
 }
 function emplacementsQ(p, ajout){   // dans une énigme, partout : « xIdee » à côté de « x » (photo, pion, enreg…), « idee » à côté d'une photo, d'une vidéo, d'une image ; le plan
   const X = p.enigme, th = p.nom || X.titre || 'Une énigme', R = X.ordre || {}, vu = new Set(), ok = v => typeof v === 'string' && !!v.trim();
@@ -5563,15 +5611,22 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
    chacun le téléphone d'un joueur (Luc, Emma, Tom, Léa) d'une même partie, « chacun son téléphone » : ils se suivent en direct par le serveur du jeu, comme de vrais
    téléphones (le 1er lance les vidéos ; les autres ont « rejoint » : ils passent la page des joueurs). Chacun se touche et se joue. « ⟲ Depuis le début » : une partie neuve. */
 const PRENOMS_ESSAI = ['Luc', 'Emma', 'Tom', 'Léa'];
-const telsVus = () => mode === 'essayer' ? nTel : mode === 'repartir' ? 5 : 1;   // V79 : « Répartir » : le jeu au complet et les téléphones 1 à 4
+/* V84 (Luc, 09/12 : « au début, il ne peut y avoir qu'un seul téléphone pour pouvoir enregistrer les noms, informer qu'il y aura 1, 2, 3 ou 4 téléphones, et à partir de là, il y a le QR code
+   […] Il ne peut pas y avoir la possibilité de 4 téléphones tant qu'on n'a pas intégré les noms. Et c'est à partir du moment où on intègre les noms et qu'on valide qu'on arrive sur la page
+   où tout le monde est ») : « Essayer » : jusqu'à la page des noms (comprise), un seul téléphone ; quand le téléphone 1 valide les noms à plusieurs, les autres arrivent (avec ces prénoms) */
+let partieNoms = null;   // la partie que le téléphone 1 vient de valider (ses joueurs, leurs téléphones)
+function avantNoms(){ const j = jeuCourant(); if(!j) return false; const L = j.pages || [], k = L.findIndex(p => p.type === 'parametrage'); if(k < 0) return false; const i = L.findIndex(p => p.id === sel.page); return i >= 0 && i <= k; }
+const telsVus = () => mode === 'essayer' ? (avantNoms() && !partieNoms ? 1 : nTel) : mode === 'repartir' ? 5 : 1;   // V79 : « Répartir » : le jeu au complet et les téléphones 1 à 4
 let telsMulti = false;   // la partie à plusieurs est posée dans l'aperçu (sinon, un seul téléphone : rien à lui dire, la page ne se redessine pas)
 function codeEssai(){ const L = 'abcdefghjkmnpqrstuvwxyz23456789', a = new Uint8Array(10); crypto.getRandomValues(a); return [...a].map(v => L[v % L.length]).join(''); }
 function partieEssai(k){
-  const J = PRENOMS_ESSAI.slice(0, mode === 'repartir' ? 4 : nTel).map((prenom, i) => ({prenom, age: '', tel: i + 1}));
+  const J = mode !== 'repartir' && partieNoms && (partieNoms.joueurs || []).length ? partieNoms.joueurs.map(z => Object.assign({}, z, {tel: Math.min(nTel, +z.tel || 1)}))   // V84 : les prénoms entrés sur le téléphone 1
+    : PRENOMS_ESSAI.slice(0, mode === 'repartir' ? 4 : nTel).map((prenom, i) => ({prenom, age: '', tel: i + 1}));
   return Object.assign({joueurs: J, ensemble: 'chacun', moi: k + 1, code: telsCode, videos: 1, essai: true, quand: Date.now()}, k ? {rejoint: true} : {}, mode === 'repartir' ? {apercuRep: true} : {});   // V80 : « Répartir » : seulement ce qui est placé
 }
 function telsPoser(){   // les téléphones de l'essai : le 1er est l'aperçu (#jeu), les autres s'ajoutent à côté
   document.querySelectorAll('#boite .cadre.autre, #boite .tel-nom').forEach(x => x.remove());
+  $('cadre').style.gridArea = '';   /* V84 (Luc : « il faut mettre le téléphone au centre […] il est décalé […] vers la droite ») : la place « c0 » de « Répartir » ne reste plus quand il n'y a qu'un téléphone */
   const n = telsVus(), m = M(); $('boite').classList.toggle('plusieurs', n > 1);
   telsCode = n > 1 ? codeEssai() : '';
   if(n > 1){
@@ -5600,13 +5655,18 @@ function telBrancher(f, k){   // un téléphone de plus : le jeu, la page où l'
 }
 function choisirNTel(n){
   nTel = Math.max(1, Math.min(4, +n || 1));
-  seg($('nbTel'), [[1, '1'], [2, '2'], [3, '3'], [4, '4']], () => nTel, choisirNTel);
+  majNTel();
+  if(mode === 'essayer' && avantNoms() && !partieNoms && nTel > 1) etat('Les autres téléphones arriveront quand le téléphone 1 aura validé les noms', 'info');   // V84
   if(nTel > 1 && format !== 'tel') choisirFormat('tel');   // plusieurs téléphones : la version téléphone
   telsPoser();
 }
+function majNTel(){   // V84 : le nombre de téléphones voulu ; avant les noms, un seul se montre (les autres arrivent après)
+  seg($('nbTel'), [[1, '1'], [2, '2'], [3, '3'], [4, '4']], () => nTel, choisirNTel);
+}
 function choisirMode(v){
-  finSolution();
-  if(v === 'essayer' && mode === 'repartir'){ nTel = 4; seg($('nbTel'), [[1, '1'], [2, '2'], [3, '3'], [4, '4']], () => nTel, choisirNTel); }   // V79 (Luc : « la touche Essayer va nous mettre de nouveau les 4 téléphones côte à côte »)
+  finSolution(); if(v !== 'essayer') partieNoms = null;
+  if(v === 'essayer' && mode === 'repartir'){ nTel = 4; majNTel(); }
+  else if(v === 'essayer' && mode !== 'essayer'){ nTel = 1; }   /* V84 (Luc : « quand je fais juste le essayer et que je suis pas en train de transférer les 4 téléphones, je veux le téléphone principal, celui qui contient tout. Comme s'il y avait qu'un seul joueur ») */   // V79 (Luc : « la touche Essayer va nous mettre de nouveau les 4 téléphones côte à côte »)
   mode = v; if(v !== 'modifier') sel.el = null;
   seg($('mode'), [['modifier', '✥ Modifier'], ['essayer', '▶ Essayer']], () => mode, choisirMode);
   $('app').classList.toggle('essai', mode === 'essayer');   // V19 : le jeu en grand, comme un joueur (ni les pages, ni les réglages)
@@ -5615,7 +5675,7 @@ function choisirMode(v){
   $('tels').hidden = mode !== 'essayer'; $('reglesBtn').hidden = mode !== 'repartir'; $('reglesR').hidden = true; $('manqueR').hidden = true; fermerMenuR();
   const m = M(); if(m && m.edition){ m.edition(mode !== 'essayer'); if(m.choisir) m.choisir(null); appliquer(); }   // V79 : « Répartir » : le jeu au complet, tout se voit (rien ne bouge)
   if(mode === 'essayer' && nTel > 1 && format !== 'tel') choisirFormat('tel');
-  telsPoser();   // V75 : les autres téléphones (en « Modifier » : plus qu'un)
+  majNTel(); telsPoser();   // V75 : les autres téléphones (en « Modifier » : plus qu'un)
   if(onglet === 'page'){ rendreCalques(); rendreFiche(); }
 }
 $('debut').onclick = () => {   // « ⟲ Depuis le début » : le jeu repart de sa 1re page, comme pour un joueur
@@ -5628,7 +5688,7 @@ $('debut').onclick = () => {   // « ⟲ Depuis le début » : le jeu repart de 
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && (mode === 'essayer' || mode === 'repartir') && MC.hidden && $('menu').hidden && $('reglesR').hidden && $('manqueR').hidden && !$('repMenu')) choisirMode('modifier'); });   // V79 : Échap ferme d'abord le menu, les règles
 function choisirFormat(v){
   if(v !== 'tel' && v !== 'pc') return;
-  if(v === 'pc' && nTel > 1 && mode === 'essayer'){ nTel = 1; seg($('nbTel'), [[1, '1'], [2, '2'], [3, '3'], [4, '4']], () => nTel, choisirNTel); format = v; telsPoser(); }   // V75 : l'ordinateur : un seul écran
+  if(v === 'pc' && nTel > 1 && mode === 'essayer'){ nTel = 1; majNTel(); format = v; telsPoser(); }   // V75 : l'ordinateur : un seul écran
   format = v; cadrer(); const m = M(); if(m && m.format) m.format(format); appliquer(); if(mode === 'repartir') telsPoser();   // V79 : les 4 téléphones aussi
   $('format').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(JSON.stringify(format) === b.dataset.v)));
   if(ONGLETS.includes(onglet)) rendrePanneau();
