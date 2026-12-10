@@ -1475,6 +1475,7 @@ function choisirOnglet(o){
   if(galerie && mode === 'essayer') choisirMode('modifier');
   $('app').classList.toggle('sans-jeu', !jeuCourant());
   $('app').classList.toggle('galerie', galerie);
+  majDiscussion();   // V90
   if(o !== 'images') vueImage(null);
   if(o !== 'voix' && o !== 'persos') arreter();
   if(jeuCourant()) rendreCote();   // à gauche, ce qui est ouvert à droite : le jeu, ou une page
@@ -4539,8 +4540,19 @@ const J_NOMS = {concept: 'Son concept', histoire: 'Création de l’histoire', e
 function choisirJOng(k){ jOng = J_NOMS[k] ? k : 'concept';
   document.querySelectorAll('#jFam [data-jf]').forEach(b => { const o = b.dataset.jf === jOng; b.setAttribute('aria-selected', String(o)); b.tabIndex = o ? 0 : -1; });
   document.querySelectorAll('#p-jeu [data-jo]').forEach(d => { d.hidden = d.dataset.jo !== jOng; });
-  $('jTitreFam').textContent = J_NOMS[jOng]; if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'enigmesH') rendreEnigmesIA(); if(jOng === 'tableauxH') rendreTableauxIA(); if(jOng === 'images') rendreStory(); if(jOng === 'videos') rendreVideosJ(); }
+  $('jTitreFam').textContent = J_NOMS[jOng]; if(window.majFlechesJ) majFlechesJ(); majDiscussion(); if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'enigmesH'){ rendreEnigmesIA(); const j0 = jeuCourant(), H0 = j0 && histDe(j0), e0 = H0 && enigmeSel(H0); if(e0 && e0.modele && !e0.echange.length) demarrerEnigme(e0, debutEnigme(H0, e0)); } if(jOng === 'tableauxH') rendreTableauxIA(); if(jOng === 'images') rendreStory(); if(jOng === 'videos') rendreVideosJ(); }
 $('jFam').onclick = ev => { const b = ev.target.closest('[data-jf]'); if(b) choisirJOng(b.dataset.jf); };
+/* V90 (Luc, 10/12 : « sur la page première de jeu, on n'a pas la flèche de gauche, on n'a pas la flèche de droite ») : les onglets de « Le jeu » ont leurs ‹ ›, comme ceux d'une page */
+(function(){ const f = $('jFam'), bo = $('jFamBoite'), G = $('jFamG'), D = $('jFamD'); let gl = null;
+  const maj = () => { const g = f.scrollLeft > 2, d = f.scrollLeft + f.clientWidth < f.scrollWidth - 2; G.hidden = !g; D.hidden = !d; bo.classList.toggle('a-gauche', g); bo.classList.toggle('a-droite', d); };
+  f.addEventListener('scroll', maj, {passive: true}); addEventListener('resize', maj); new ResizeObserver(maj).observe(f);
+  G.onclick = () => f.scrollBy({left: -f.clientWidth*.7, behavior: RM ? 'auto' : 'smooth'}); D.onclick = () => f.scrollBy({left: f.clientWidth*.7, behavior: RM ? 'auto' : 'smooth'});
+  f.addEventListener('wheel', ev => { if(f.scrollWidth > f.clientWidth && Math.abs(ev.deltaY) > Math.abs(ev.deltaX)){ ev.preventDefault(); f.scrollLeft += ev.deltaY; } }, {passive: false});
+  f.addEventListener('pointerdown', ev => { if(ev.pointerType === 'mouse' && ev.button === 0 && f.scrollWidth > f.clientWidth) gl = {x: ev.clientX, s: f.scrollLeft, bouge: false}; });
+  addEventListener('pointermove', ev => { if(!gl) return; const dx = ev.clientX - gl.x; if(Math.abs(dx) > 5) gl.bouge = true; if(gl.bouge) f.scrollLeft = gl.s - dx; });
+  addEventListener('pointerup', () => { if(gl && gl.bouge){ const z = ev2 => { ev2.stopPropagation(); ev2.preventDefault(); }; f.addEventListener('click', z, {capture: true, once: true}); setTimeout(() => f.removeEventListener('click', z, true), 50); } gl = null; });
+  window.majFlechesJ = () => { const b = f.querySelector('[aria-selected="true"]'); if(b) b.scrollIntoView({block: 'nearest', inline: 'nearest'}); maj(); };
+})();
 /* V87 (Luc, 10/12 : « à côté du mot ambiance […] en dessous, je veux le mot type d'ambiance, et là, le carré, et quand je clique, ça développe […] je veux pas toutes ces touches
    qui gênent à la vue […] je ne peux pas modifier le texte […] j'ai besoin de le modifier ») : une liste déroulante (comme Word), puis son texte, qu'on écrit ; pareil pour l'objectif */
 const ambTexte = j => { const a = AMBIANCES.find(x => x[0] === j.ambiance); return typeof j.ambianceTexte === 'string' && j.ambianceTexte.trim() ? j.ambianceTexte : a ? a[2] : ''; };
@@ -4572,8 +4584,8 @@ let iaEnCours = false, iaErreur = '';
 const normHist = h => { const x = h && typeof h === 'object' ? h : {};
   return {n: Math.max(2, Math.min(10, +x.n || 5)), histoire: typeof x.histoire === 'string' ? x.histoire : '', lance: !!x.lance,
     enigmes: (Array.isArray(x.enigmes) ? x.enigmes : []).filter(e => e && typeof e === 'object').map(e => ({id: e.id || nouvelId('h'), titre: String(e.titre || ''), histoire: String(e.histoire || ''), modele: String(e.modele || ''), decor: String(e.decor || ''), ok: !!e.ok,
-      decor2: String(e.decor2 || ''), souhait: String(e.souhait || ''), echange: (Array.isArray(e.echange) ? e.echange : []).filter(m => m && typeof m.texte === 'string').slice(-12)})),   // V88 : ce que Luc veut, et son échange avec l'IA
-    echange: (Array.isArray(x.echange) ? x.echange : []).filter(m => m && typeof m.texte === 'string').slice(-12),
+      decor2: String(e.decor2 || ''), souhait: String(e.souhait || ''), echange: (Array.isArray(e.echange) ? e.echange : []).filter(m => m && typeof m.texte === 'string').slice(-60)})),   // V88 : ce que Luc veut, et son échange avec l'IA (V91 : 60 messages, la mémoire)
+    echange: (Array.isArray(x.echange) ? x.echange : []).filter(m => m && typeof m.texte === 'string').slice(-60), anciennes: (Array.isArray(x.anciennes) ? x.anciennes : []).slice(-10),
     tableaux: (Array.isArray(x.tableaux) ? x.tableaux : []).filter(e => e && typeof e === 'object').map(e => ({id: e.id || nouvelId('t'), titre: String(e.titre || ''), texte: String(e.texte || ''), image: String(e.image || ''), ok: !!e.ok})),   // V88 : les tableaux
     techange: (Array.isArray(x.techange) ? x.techange : []).filter(m => m && typeof m.texte === 'string').slice(-12)}; };
 const HNORM = new WeakSet();   // une histoire déjà remise en forme garde le même objet (l'IA écrit dedans pendant qu'on la montre)
@@ -4640,57 +4652,201 @@ function rendreHistoireIA(){   // V88 : l'histoire générale, et l'échange ave
   const j = jeuCourant(), z = $('jHistoire'); if(!j || !z) return; const H = histDe(j);
   let h = iaErreur ? `<p class="j-ia-err" role="alert">${esc(iaErreur)}</p>` : '';
   if(!localStorage.getItem(K_CLE_IA)) h += '<p class="aide">Sans la clé de l’IA (« ⚙ Paramètres », en bas de la colonne de gauche) : « Copier la demande » pour ChatGPT, puis colle sa réponse.</p>';
-  h += `<div class="rangee">${iaBoutons('iaEcrire', H.histoire ? '✨ Une autre version' : '✨ Écrire l’histoire')}<button type="button" class="petit" id="iaCopier">Copier la demande (ChatGPT)</button></div>`
-    + `<label class="champ"><span class="lib">Coller la réponse de ChatGPT</span><textarea id="iaColle" rows="2" placeholder="Colle ici sa réponse : l’histoire se remplit."></textarea></label>`
-    + `<h3 class="q-partie-t">L’histoire générale</h3><textarea class="j-ia-texte" data-ih="histoire" placeholder="L’histoire s’écrit ici (par l’IA, ou par toi).">${esc(H.histoire)}</textarea>`
-    + `<h3 class="q-partie-t">Échanger avec l’IA sur l’histoire</h3>${bulles(H.echange)}`
-    + `<label class="champ"><span class="lib">Ton message</span><textarea id="iaMsg" rows="2" placeholder="Ex. : le voleur doit être quelqu’un de la famille."></textarea></label><div class="rangee"><button type="button" class="petit" id="iaEnvoyer"${iaEnCours ? ' disabled' : ''}>Envoyer</button></div>`
+  h += `<h3 class="q-partie-t">L’histoire générale</h3><textarea class="j-ia-texte" data-ih="histoire" placeholder="L’histoire s’écrit ici, au fil de l’échange avec l’IA (au milieu), ou par toi.">${esc(H.histoire)}</textarea>`   // V90 : l'échange est au milieu
+    + `<div class="rangee j-ia-chatgpt"><button type="button" class="petit" id="iaCopier">Copier la demande (ChatGPT)</button></div>`
+    + `<label class="champ"><span class="lib">Coller la réponse de ChatGPT</span><textarea id="iaColle" rows="1" placeholder="Colle ici sa réponse : l’histoire se remplit."></textarea></label>`
     + `<p class="aide">Puis l’onglet « Les énigmes » : tu les choisis une par une, et l’IA te les propose d’après cette histoire.</p>`;
   z.innerHTML = h;
   const th = z.querySelector('[data-ih]'); if(th) th.oninput = () => { H.histoire = th.value; changer(false); };
+  rendreDiscussion();
 }
+/* V90 : l'espace d'échange avec l'IA (au milieu, à la place du téléphone), comme ChatGPT : l'accueil et ses deux propositions, le fil, la case, le micro.
+   La mémoire : toute la conversation repart à chaque message, avec le jeu (concept, ambiance, objectif) et l'histoire telle qu'elle est (même retouchée à la main). */
+const HIST_DEB = /<histoire>([\s\S]*?)(<\/histoire>|$)/i, ENIG_DEB = /<enigme>([\s\S]*?)(<\/enigme>|$)/i;
+const sansHist = t => String(t || '').replace(/<(histoire|enigme)>[\s\S]*?(<\/\1>|$)/gi, '').replace(/\n{3,}/g, '\n\n').trim();
+var CARTES_DS = [['inventer', '✨ Inventer une histoire', 'L’IA l’invente d’après le concept du jeu ; tu la retouches en lui parlant.', 'Invente l’histoire de ce jeu.'],
+  ['questions', '❓ Créer une histoire à partir de questions types', 'L’IA te pose les questions, une à la fois, et l’histoire s’écrit à droite.', 'Aide-moi à créer l’histoire en me posant les questions types, une à la fois.']];
+var dsErreur = '', dsDernier = '', dsCartesCour = [], ienSel = '';
+/* V91 (Luc, 10/12 : « la présentation de l'énigme se fasse comme la présentation de photos […] avec des onglets […] énigme 1 […] sur la page principale […] le genre d'échange
+   qu'on a fait avec l'IA […] quand on clique sur l'énigme 2, soudain, le chat GPT qui est au centre revient à l'état d'origine s'il n'y a jamais eu d'écriture sur l'énigme 2 […]
+   nativement, quand c'est la première fois qu'on choisit l'énigme, il fait une proposition nativement, et quand on a déjà échangé, il revient sur l'état de la conversation ») */
+const enigmeSel = H => { const e = trouver(H.enigmes, ienSel) || H.enigmes[0] || null; ienSel = e ? e.id : ''; return e; };
+const nomType = q => q ? (q.nom || q.id) : '';
+function filDS(j, H){ return jOng === 'enigmesH' ? ((enigmeSel(H) || {}).echange || null) : H.echange; }
+function systemeHist(j, H){
+  return 'Tu es l’auteur des jeux d’énigmes de l’atelier de Luc. Tu écris en français, simplement, pour des familles. Tu parles avec Luc comme dans une conversation : court, chaleureux, tutoiement.\n\n'
+    + contexteJeu(j) + (H.histoire.trim() ? '\nL’histoire générale telle qu’elle est maintenant (Luc a pu la retoucher à la main : pars de cette version) :\n' + H.histoire.trim() + '\n' : '\nL’histoire générale n’est pas encore écrite.\n')
+    + (H.enigmes.some(e => e.ok) ? '\nLes énigmes déjà validées :\n' + H.enigmes.filter(e => e.ok).map(e => '- ' + e.titre + ' — ' + e.histoire).join('\n') + '\n' : '')
+    + '\nTon travail : construire avec Luc l’histoire générale du jeu (5 à 8 phrases : les personnages, le lieu, ce qui s’est passé, ce que les joueurs doivent découvrir ; pas encore les énigmes). Reste cohérent avec tout ce qui a été dit dans la conversation.\n'
+    + 'Si Luc te demande des questions types : pose-les UNE à la fois (le lieu et l’époque ; qui joue et pour qui ; ce qui s’est passé ; les personnages et les suspects ; le ton ; ce que les joueurs doivent découvrir ; la fin), avec 2 ou 3 idées courtes pour l’aider à répondre. Dès que tu en sais assez, écris une première version, puis améliore-la à chaque réponse.\n'
+    + 'Chaque fois que l’histoire générale change, mets à la fin de ta réponse sa version complète entre <histoire> et </histoire> (texte seul, sans JSON). Ne redonne pas l’histoire si elle ne change pas. Ne la recopie jamais en dehors de ces balises.';
+}
+function systemeEnig(j, H, e){
+  const i = H.enigmes.indexOf(e), q = e.modele && trouver(P.enigmes, e.modele), st = q && STOCK()[q.id], autres = H.enigmes.filter(x => x !== e && (x.titre || x.histoire));
+  return 'Tu es l’auteur des jeux d’énigmes de l’atelier de Luc. Tu écris en français, simplement, pour des familles. Tu parles avec Luc comme dans une conversation : court, chaleureux, tutoiement.\n\n'
+    + contexteJeu(j) + (H.histoire.trim() ? '\nL’histoire générale du jeu :\n' + H.histoire.trim() + '\n' : '\nL’histoire générale n’est pas encore écrite : invente au plus juste d’après le jeu.\n')
+    + (autres.length ? '\nLes autres énigmes du jeu :\n' + autres.map(x => (H.enigmes.indexOf(x) + 1) + '. ' + x.titre + ' — ' + x.histoire).join('\n') + '\n' : '')
+    + '\nVous travaillez sur l’énigme n° ' + (i + 1) + ' (sur ' + H.enigmes.length + ').\n'
+    + (q ? 'Son type, choisi par Luc (un modèle de l’atelier) : ' + q.id + ' — ' + nomType(q) + (q.principe ? ' (' + q.principe + ')' : '') + (st && st.comment ? '. Comment elle se joue : ' + st.comment : '') + '.\n'
+      : 'Son type n’est pas encore choisi : propose-en un parmi les modèles de l’atelier :\n' + P.enigmes.map(x => '- ' + x.id + ' : ' + nomType(x) + (x.principe ? ' (' + x.principe + ')' : '')).join('\n') + '\n')
+    + (e.titre || e.histoire ? '\nL’énigme telle qu’elle est maintenant (Luc a pu la retoucher : pars de cette version) : ' + JSON.stringify({titre: e.titre, histoire: e.histoire, modele: e.modele, decor: e.decor, decor2: e.decor2}) + '\n' : '\nL’énigme est encore vide.\n')
+    + '\nTon travail : construire cette énigme avec Luc, liée à l’histoire et cohérente avec toute la conversation. Quand vous commencez l’énigme, dis-le (« Nous débutons l’énigme ' + (i + 1) + ' … ») et fais tout de suite une proposition ; ensuite, demande s’il veut ajouter ou changer quelque chose, avec 2 ou 3 idées courtes.\n'
+    + 'Chaque fois que l’énigme change, mets à la fin de ta réponse sa version complète entre <enigme> et </enigme>, seulement ce JSON : {"titre": "court", "histoire": "3 à 5 phrases : ce qui se passe, ce que le joueur doit trouver, avec la réponse", "modele": "q-…", "decor": "sa photo, une phrase pour l’IA qui dessine : le lieu, la lumière, l’essentiel au milieu, en paysage", "decor2": "une 2e image si elle aide, sinon \"\""}. Ne recopie jamais ce JSON ailleurs.';
+}
+function messagesDS(L0){ const L = [];
+  (L0 || []).forEach(m => { const role = m.qui === 'ia' ? 'assistant' : 'user';
+    const t = m.qui === 'ia' ? m.texte + (m.histoire ? '\n<histoire>' + m.histoire + '</histoire>' : '') + (m.enigme ? '\n<enigme>' + m.enigme + '</enigme>' : '') : m.texte;
+    if(!t.trim()) return; if(L.length && L[L.length - 1].role === role) L[L.length - 1].content += '\n\n' + t; else L.push({role, content: t}); });
+  while(L.length && L[0].role !== 'user') L.shift();
+  return L; }
+async function appelDS(systeme, L0){   // Claude, avec toute la conversation (sa mémoire) et l'état du moment
+  const k = localStorage.getItem(K_CLE_IA); if(!k) throw {pasCle: true};
+  let r;
+  try{ r = await fetch('https://api.anthropic.com/v1/messages', {method: 'POST', headers: {'content-type': 'application/json', 'x-api-key': k, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true'},
+    body: JSON.stringify({model: 'claude-opus-5-5', max_tokens: 8000, system: systeme, messages: messagesDS(L0)})}); }
+  catch(e){ throw {reseau: true}; }
+  if(r.status === 401 || r.status === 403) throw {perimee: true};
+  if(!r.ok){ let m = ''; try{ m = ((await r.json()).error || {}).message || ''; }catch(e){} if(/api.key|x-api-key|authentication|expired/i.test(m)) throw {perimee: true}; throw {status: r.status, m}; }
+  const d = await r.json(); if(d.stop_reason === 'refusal') throw {refus: true};
+  return (d.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+}
+const rendreSujet = () => { if(jOng === 'enigmesH') rendreEnigmesIA(); else rendreHistoireIA(); };
+async function envoyerDS(texte, auto){ const j = jeuCourant(); if(!j || iaEnCours) return; const H = histDe(j), t = String(texte || '').trim(); if(!t) return;
+  const enig = jOng === 'enigmesH', e = enig ? enigmeSel(H) : null, L = enig ? (e && e.echange) : H.echange; if(!L) return;
+  if(dictee) arreterDictee(); L.push(Object.assign({qui: 'moi', texte: t}, auto ? {auto: true} : {})); dsErreur = ''; if(!auto) $('dsMsg').value = ''; iaEnCours = true; changer(false); rendreDiscussion();
+  try{ const rep = await appelDS(enig ? systemeEnig(j, H, e) : systemeHist(j, H), L), m = rep.match(enig ? ENIG_DEB : HIST_DEB), x = m && m[1].trim();
+    const o = enig && x ? lireJSON(x) : null, ok = enig ? !!(o && poserEnigme(e, o)) : !!x;
+    L.push(Object.assign({qui: 'ia', texte: sansHist(rep) || (ok ? 'Voici ma proposition.' : '…')}, ok ? (enig ? {enigme: JSON.stringify(o)} : {histoire: x}) : {}));
+    if(ok && !enig){ H.histoire = x; etat('L’histoire est à jour ✓', 'ok'); }
+    if(ok && enig) etat('L’énigme ' + (H.enigmes.indexOf(e) + 1) + ' est à jour ✓', 'ok'); }
+  catch(err){ dsErreur = raisonIA(err); dsDernier = t; if(auto) L.pop(); }
+  finally{ iaEnCours = false; changer(false); rendreSujet(); }
+}
+function demarrerEnigme(e, msg){   // la 1re fois (ou un autre type choisi) : l'IA propose d'elle-même
+  if(!e || iaEnCours || !localStorage.getItem(K_CLE_IA) || $('discussion').hidden) return; envoyerDS(msg, true); }
+function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j || $('discussion').hidden) return; const H = histDe(j), cle = !!localStorage.getItem(K_CLE_IA);
+  const enig = jOng === 'enigmesH', e = enig ? enigmeSel(H) : null, L = enig ? (e ? e.echange : null) : H.echange, q = e && e.modele && trouver(P.enigmes, e.modele);
+  const vus = (L || []).filter(m => !m.auto), vide = !vus.length && !iaEnCours;
+  let acc = '';
+  if(!L) acc = '<h2>Les énigmes</h2><p>Ajoute ta première énigme : ＋, à droite.</p>';
+  else if(enig) acc = `<h2>Énigme ${H.enigmes.indexOf(e) + 1}${e.titre ? ' : ' + esc(e.titre) : ''}</h2><p>${q ? 'Tu as choisi « ' + esc(nomType(q)) + ' ». Dis à l’IA ce que tu veux, ou laisse-la proposer.' : 'Choisis son type à droite (« Choisir une énigme »), ou dis à l’IA ce que tu veux.'}</p>`;
+  else acc = `<h2>Sur quelle histoire veux-tu travailler ?</h2><p>${esc(j.nom || 'Le jeu')} : dis à l’IA ce que tu imagines, ou choisis une façon de commencer.</p>`;
+  z.innerHTML = vide ? `<div class="ds-accueil">${acc}</div>`
+    : vus.map(m => `<div class="ds-m ${m.qui === 'ia' ? 'ia' : 'moi'}"><div>${esc(m.texte)}${m.qui === 'ia' && m.histoire ? '<span class="ds-maj">↻ L’histoire générale est mise à jour.</span>' : m.qui === 'ia' && m.enigme ? '<span class="ds-maj">↻ L’énigme est mise à jour.</span>' : ''}</div></div>`).join('')
+      + (iaEnCours ? '<div class="ds-m ia"><div class="ds-points" aria-label="L’IA écrit"><span></span><span></span><span></span></div></div>' : '')
+      + (dsErreur ? `<div class="ds-m ia err" role="alert"><div>${esc(dsErreur)}${dsDernier ? '<button type="button" class="petit" id="dsReessayer">Réessayer</button>' : ''}</div></div>` : '');
+  dsCartesCour = !vide || !L ? [] : enig ? [['propose', '✨ Que l’IA propose', q ? 'Elle propose cette énigme d’après l’histoire.' : 'Elle choisit le type et propose l’énigme d’après l’histoire.', 'Propose-moi cette énigme.']] : CARTES_DS;
+  $('dsCartes').innerHTML = dsCartesCour.map((c, k) => `<button type="button" class="ds-carte" data-ds="${k}"><b>${c[1]}</b><span>${c[2]}</span></button>`).join('')
+    + (vide && L && !cle ? '<p class="ds-note" style="grid-column:1/-1">Pour parler avec l’IA ici : sa clé, dans « ⚙ Paramètres » (en bas à gauche). Sans elle : « Copier la demande (ChatGPT) », à droite.</p>' : '');
+  $('dsCartes').classList.toggle('une', dsCartesCour.length === 1);
+  $('dsBoite').hidden = !L; $('dsNouv').hidden = vide; $('dsEnvoi').disabled = iaEnCours; $('dsMicro').hidden = !(window.SpeechRecognition || window.webkitSpeechRecognition);
+  z.scrollTop = z.scrollHeight;
+}
+$('dsEnvoi').onclick = () => { if(dictee) arreterDictee(); envoyerDS($('dsMsg').value); };
+$('dsMsg').addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); if(dictee) arreterDictee(); envoyerDS($('dsMsg').value); } });
+$('dsCartes').onclick = ev => { const b = ev.target.closest('[data-ds]'), c = b && dsCartesCour[+b.dataset.ds]; if(c) envoyerDS(c[3]); };
+$('dsFil').onclick = ev => { if(ev.target.id !== 'dsReessayer') return; const j = jeuCourant(), H = j && histDe(j), L = H && filDS(j, H); if(!L) return; const t = dsDernier;
+  if(L.length && L[L.length - 1].qui === 'moi') L.pop(); dsErreur = ''; envoyerDS(t); };
+$('dsNouv').onclick = () => { const j = jeuCourant(); if(!j) return; const H = histDe(j), enig = jOng === 'enigmesH', e = enig && enigmeSel(H);
+  demander('Nouvelle conversation', enig ? 'La conversation sur cette énigme recommence à zéro. L’énigme reste, et l’IA repart d’elle.' : 'La conversation recommence à zéro. L’histoire générale reste, et l’IA repart d’elle.', 'Recommencer', () => {
+    if(enig){ if(e) e.echange = []; } else { H.anciennes = (H.anciennes || []).concat([{quand: Date.now(), echange: H.echange}]).slice(-10); H.echange = []; }
+    dsErreur = ''; changer(false); rendreDiscussion(); $('dsMsg').focus(); }); };
+/* V91 : la dictée (comme le micro du formulaire de Luc, mais avec la reconnaissance du navigateur, en français) : un toucher démarre, un autre arrête ;
+   pas d'arrêt sur un silence ; le texte s'écrit en direct, en gris, là où était le curseur (la case est figée) ; à l'arrêt, la ponctuation dite est mise
+   (« virgule », « point », « à la ligne »…) et le texte se raccorde à ce qui était écrit */
+var RECO = window.SpeechRecognition || window.webkitSpeechRecognition;
+var dictee = null;
+const DET_P = /\b(un|le|ce|du|au|mon|ton|son|notre|votre|leur|quel|chaque|dernier|premier|seul|bon|petit|même)\s*$/i;
+function ponctuer(t){
+  let x = ' ' + String(t || '').replace(/\s+/g, ' ') + ' ';
+  const R = [[/\s+point d['’]\s?interrogation\b/gi, ' ?'], [/\s+point d['’]\s?exclamation\b/gi, ' !'], [/\s+trois petits points\b/gi, '…'], [/\s+points? de suspension\b/gi, '…'],
+    [/\s+point[- ]virgule\b/gi, ' ;'], [/\s+deux[- ]points\b/gi, ' :'], [/\s+virgule\b/gi, ','], [/\s+(sauter|saute|sautez) une ligne\b/gi, '\n\n'], [/\s+(à|a) la ligne\b/gi, '\n'],
+    [/\s+petit tiret\b\s*/gi, '\n- ']];
+  R.forEach(([re, v]) => { x = x.replace(re, v); });
+  x = x.replace(/(\s+)point\b(?!\s*d['’])/gi, (m, sp, i, tout) => DET_P.test(tout.slice(0, i)) ? m : '.');
+  x = x.replace(/[ \t]+([,.…])/g, '$1').replace(/([,.;:!?…])(?=[^\s\d.…,])/g, '$1 ').replace(/ *\n */g, '\n').replace(/[ \t]{2,}/g, ' ').trim();
+  return x.replace(/(^-\s*|[.!?…]\s+|\n-?\s*)([a-zà-öø-ÿ])/g, (m, a, c) => a + c.toUpperCase());   // la majuscule du début : selon ce qui est avant (joint)
+}
+function joint(av, t, ap){   // le raccord : une espace s'il en faut, un « - … » sur sa ligne, un « point » dit au début ignoré après un point
+  av = String(av || ''); t = String(t || ''); ap = String(ap || '');
+  if(/^\.(?!\.)/.test(t) && (!av.trim() || /[.?!…][ \t]*$/.test(av))) t = t.replace(/^\.[ \t]*/, '');
+  let s1 = '';
+  if(av.trim() && t){
+    if(/^\n/.test(t)) av = av.replace(/[ \t]+$/, '');
+    else if(/^- /.test(t) && !/\n[ \t]*$/.test(av)){ av = av.replace(/[ \t]+$/, ''); s1 = '\n'; }
+    else if(!/\s$/.test(av) && !/^[\s,.;:!?…)\]»]/.test(t)) s1 = ' ';
+  } else if(!av.trim()) t = t.replace(/^\n+/, '');
+  if(!av.trim() || /([.!?…]|\n-?)\s*$/.test(av)) t = t.replace(/^(-?\s*)([a-zà-öø-ÿ])/, (m, a, c) => a + c.toUpperCase());
+  const s2 = ap && t && !/^\s/.test(ap) && !/\s$/.test(t) && !/^[,.;:!?…)\]»]/.test(ap) ? ' ' : '';
+  return {v: av + s1 + t + s2 + ap, pos: (av + s1 + t).length};
+}
+function boutonDictee(etat){ const b = $('dsMicro'); if(!b) return; b.setAttribute('aria-pressed', String(etat === 'rec'));
+  b.setAttribute('aria-label', etat === 'rec' ? 'Arrêter la dictée' : 'Dicter le texte'); b.querySelector('span').textContent = etat === 'rec' ? 'Arrêter' : 'Dicter'; }
+function arreterDictee(){ if(!$('dsMicro')) return; const d = dictee; dictee = null; boutonDictee('');
+  if(!d) return; try{ d.r.stop(); }catch(e){}
+  const c = $('dsMsg'); c.readOnly = false; c.classList.remove('dict-vif');
+  const brut = (d.fini + ' ' + d.enCours).trim(), t = ponctuer(brut);
+  if(!t){ c.value = d.av + d.ap; if(!d.refus) etat('Je n’ai rien compris : réessaie en parlant près du micro.', 'err'); return; }
+  const j = joint(d.av, t, d.ap); c.focus(); c.setSelectionRange(0, c.value.length);
+  if(!document.execCommand || !document.execCommand('insertText', false, j.v)) c.value = j.v;   // un seul pas d'annulation : Ctrl+Z retire toute la dictée
+  c.setSelectionRange(j.pos, j.pos); c.dispatchEvent(new Event('input')); }
+$('dsMicro').onclick = () => { if(dictee){ arreterDictee(); return; } if(!RECO) return;
+  const r = new RECO(), c = $('dsMsg'), p = c.selectionStart ?? c.value.length, q = c.selectionEnd ?? p;
+  const d = {r, av: c.value.slice(0, p), ap: c.value.slice(q), fini: '', enCours: '', refus: false};
+  r.lang = 'fr-FR'; r.continuous = true; r.interimResults = true;
+  r.onresult = ev => { if(dictee !== d) return; let en = ''; for(let i = ev.resultIndex; i < ev.results.length; i++){ const x = ev.results[i][0].transcript; if(ev.results[i].isFinal) d.fini += ' ' + x; else en += x; }
+    d.enCours = en; const vif = (d.fini + ' ' + en).replace(/\s+/g, ' ').trim(); c.value = d.av + (vif && d.av && !/\s$/.test(d.av) ? ' ' : '') + vif + (d.ap ? ' ' + d.ap : ''); };
+  r.onerror = ev => { if(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture'){ d.refus = true; etat('Micro refusé ou indisponible.', 'err'); arreterDictee(); } };
+  r.onend = () => { if(dictee === d){ try{ r.start(); }catch(e){ arreterDictee(); } } };   // un silence l'arrête : il repart tant qu'on n'a pas appuyé
+  dictee = d; try{ r.start(); }catch(e){ dictee = null; return; }
+  c.readOnly = true; c.classList.add('dict-vif'); boutonDictee('rec'); };
+function majDiscussion(){ const d = onglet === 'jeu' && (jOng === 'histoire' || jOng === 'enigmesH') && !!jeuCourant();   // V91 : aussi les énigmes   // V90 : sur « Le jeu », pas de téléphone ; l'histoire : l'échange au milieu
+  if(d && mode === 'essayer') choisirMode('modifier');
+  $('app').classList.toggle('ds-on', d); $('app').classList.toggle('jeu-large', onglet === 'jeu' && !d && !!jeuCourant()); $('discussion').hidden = !d;
+  if(!d) arreterDictee(); else rendreDiscussion(); }
 $('jHistoire').addEventListener('click', ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j);
   if(b.id === 'iaCopier'){ copier(demandeHistoire(j, H), 'La demande est copiée : colle-la dans ChatGPT, puis sa réponse ici.'); return; }
-  if(b.id === 'iaEcrire'){ lancerIA(async () => { const o = lireJSON(await demanderIA(demandeHistoire(j, H))); if(!o || !o.histoire) throw {status: 'réponse illisible'}; H.histoire = String(o.histoire).trim(); etat('L’histoire est écrite ✓', 'ok'); }); return; }
+  if(b.id === 'iaEcrire' && false){ lancerIA(async () => { const o = lireJSON(await demanderIA(demandeHistoire(j, H))); if(!o || !o.histoire) throw {status: 'réponse illisible'}; H.histoire = String(o.histoire).trim(); etat('L’histoire est écrite ✓', 'ok'); }); return; }
   if(b.id === 'iaEnvoyer'){ const m = ($('iaMsg').value || '').trim(); if(!m) return; H.echange.push({qui: 'moi', texte: m});
     lancerIA(async () => { const t = await demanderIA(demandeHistoire(j, H, m)), o = lireJSON(t); H.echange.push({qui: 'ia', texte: ditAvant(t) || 'C’est fait.'}); if(o && o.histoire) H.histoire = String(o.histoire).trim(); }); return; }
 });
 $('jHistoire').addEventListener('input', ev => { if(ev.target.id !== 'iaColle') return; const j = jeuCourant(); if(!j) return; const H = histDe(j), o = lireJSON(ev.target.value);
   if(o && o.histoire){ H.histoire = String(o.histoire).trim(); changer(false); rendreHistoireIA(); etat('L’histoire est remplie ✓', 'ok'); } });
-function rendreEnigmesIA(){   // V88 : « Les énigmes » : une par une, son type, ce que Luc veut, la proposition de l'IA, l'échange
-  const j = jeuCourant(), z = $('jEnigmesH'); if(!j || !z) return; const H = histDe(j);
-  let h = iaErreur ? `<p class="j-ia-err" role="alert">${esc(iaErreur)}</p>` : '';
+function rendreEnigmesIA(){   // V91 : les énigmes en onglets (« Énigme 1, 2… ＋ »), comme les images ; l'échange avec l'IA est au milieu
+  const j = jeuCourant(), z = $('jEnigmesH'); if(!j || !z) return; const H = histDe(j), e = enigmeSel(H);
+  let h = '';
   if(!H.histoire.trim()) h += '<p class="aide">Écris d’abord l’histoire (onglet « Création de l’histoire ») : l’IA propose chaque énigme d’après elle.</p>';
-  h += H.enigmes.map((e, i) => `<div class="j-ia-q${e.ok ? ' ok' : ''}" data-iq="${esc(e.id)}"><div class="j-ia-tete"><b>Énigme ${i + 1}</b>${e.ok ? '<span class="j-ia-ok">✓ Validée</span>' : ''}</div>`
-      + `<div class="j-ligne j-dd"><span class="lib">Type d’énigme :</span><div class="j-ia-mod" data-mod="${esc(e.id)}"></div></div>`
-      + `<label class="champ"><span class="lib">Ce que tu veux</span><textarea rows="2" data-ie="souhait" placeholder="Ex. : un code caché dans la bibliothèque, facile pour des enfants.">${esc(e.souhait)}</textarea></label>`
-      + `<div class="rangee"><button type="button" class="petit" data-ip="${esc(e.id)}"${iaEnCours ? ' disabled' : ''}>${e.titre ? '↻ Une autre proposition' : '✨ La proposition de l’IA'}</button><button type="button" class="petit" data-ic="${esc(e.id)}">Copier la demande (ChatGPT)</button></div>`
+  h += `<div class="onglets-dos${e ? ' ouvert' : ''}" role="tablist" aria-label="Les énigmes">` + H.enigmes.map((x, k) => `<button type="button" role="tab" class="dos${x.ok ? ' choisi' : ''}" data-ien="${esc(x.id)}" aria-selected="${x === e}"${x.titre ? ` title="${esc(x.titre)}"` : ''}>Énigme ${k + 1}${x.ok ? ' ✓' : ''}</button>`).join('')
+    + '<button type="button" class="dos ajout" id="iaAjout" aria-label="Ajouter une énigme">＋</button></div>';
+  if(e){ const i = H.enigmes.indexOf(e), q = e.modele && trouver(P.enigmes, e.modele), bq = q && badgeQ(q);
+    const items = P.enigmes.map((x, k) => `<button type="button" data-qtype="${esc(x.id)}" aria-pressed="${x.id === e.modele}">${k + 1}. ${esc(nomType(x))}${badgeQ(x) ? `<small>${esc(badgeQ(x))}</small>` : ''}</button>`).join('');
+    h += `<div class="dossier ien-dossier" role="tabpanel" data-iq="${esc(e.id)}"><div class="ien-tete"><b class="ien-num">Énigme ${i + 1} :</b>`
+      + dd(q ? `<span class="ien-type">🗝 ${esc(nomType(q))}</span>${bq ? `<small>${esc(bq)}</small>` : ''}` : '<span class="ien-vide">🗝 Choisir une énigme</span>', items, {cls: 'ien-dd' + (q ? ' plein' : ''), titre: q ? 'Changer d’énigme' : 'Choisir une énigme'})
+      + `<button type="button" class="dos-suppr" data-ix="${esc(e.id)}">Supprimer</button></div>`
       + (e.titre || e.histoire ? `<label class="champ"><span class="lib">Son titre</span><textarea rows="1" class="t1" data-ie="titre">${esc(e.titre)}</textarea></label>`
         + `<label class="champ"><span class="lib">Son histoire</span><textarea data-ie="histoire">${esc(e.histoire)}</textarea></label>`
         + `<label class="champ"><span class="lib">Proposition d’image n° 1</span><textarea rows="2" data-ie="decor" placeholder="Le lieu, la lumière, l’essentiel au milieu">${esc(e.decor)}</textarea></label>`
-        + `<label class="champ"><span class="lib">Proposition d’image n° 2 (si besoin)</span><textarea rows="2" data-ie="decor2" placeholder="Vide : une seule image">${esc(e.decor2)}</textarea></label>` : '')
-      + bulles(e.echange)
-      + `<label class="champ"><span class="lib">Échanger avec l’IA</span><textarea rows="2" data-im="${esc(e.id)}" placeholder="Ex. : plus difficile ; la réponse doit être un mot.">${''}</textarea></label>`
-      + `<div class="rangee"><button type="button" class="petit" data-ie2="${esc(e.id)}"${iaEnCours ? ' disabled' : ''}>Envoyer</button><button type="button" class="petit" data-iv="${esc(e.id)}"${e.titre ? '' : ' disabled'}>${e.ok ? 'Revoir' : '✓ Valider'}</button><button type="button" class="petit danger" data-ix="${esc(e.id)}">Retirer</button></div>`
-      + `<label class="champ"><span class="lib">Coller la réponse de ChatGPT</span><textarea rows="1" data-ia="${esc(e.id)}" placeholder="Colle ici sa réponse : l’énigme se remplit."></textarea></label></div>`).join('');
-  h += `<div class="rangee"><button type="button" class="petit" id="iaAjout">＋ Ajouter une énigme</button></div>`;
-  const tous = H.enigmes.length && H.enigmes.every(e => e.ok);
+        + `<label class="champ"><span class="lib">Proposition d’image n° 2 (si besoin)</span><textarea rows="2" data-ie="decor2" placeholder="Vide : une seule image">${esc(e.decor2)}</textarea></label>`
+        : `<p class="aide">${q ? 'L’IA te la propose au milieu : échange avec elle.' : 'Choisis son type dans le carré, ou parle à l’IA, au milieu.'}</p>`)
+      + `<div class="rangee"><button type="button" class="petit" data-iv="${esc(e.id)}"${e.titre ? '' : ' disabled'}>${e.ok ? 'Revoir' : '✓ Valider'}</button><button type="button" class="petit" data-ic="${esc(e.id)}">Copier la demande (ChatGPT)</button></div>`
+      + `<label class="champ"><span class="lib">Coller la réponse de ChatGPT</span><textarea rows="1" data-ia="${esc(e.id)}" placeholder="Colle ici sa réponse : l’énigme se remplit."></textarea></label></div>`; }
+  const tous = H.enigmes.length && H.enigmes.every(x => x.ok);
   h += `<div class="rangee j-ia-lancer"><button type="button" class="principal" id="iaLancer"${tous ? '' : ' disabled'}>Lancer les propositions d’images</button></div><p class="aide">${tous ? 'Chaque énigme devient sa page, avec ce que doit montrer sa photo : puis leurs images, dans « Ses images ».' : 'Valide d’abord toutes les énigmes (et les tableaux voulus).'}</p>`;
   z.innerHTML = h;
-  z.querySelectorAll('.j-ia-mod').forEach(d => { const e = trouver(H.enigmes, d.dataset.mod); if(!e) return;
-    liste(d, [['', 'L’IA choisit']].concat(P.enigmes.map(q => [q.id, q.nom || q.id])), e.modele || '', v => { e.modele = v; changer(false); }); });
-  z.querySelectorAll('[data-ie]').forEach(x => x.oninput = () => { const e = trouver(H.enigmes, x.closest('[data-iq]').dataset.iq); if(e){ e[x.dataset.ie] = x.value; changer(false); } });
-  z.querySelectorAll('[data-ix]').forEach(b => confirmer(b, () => { H.enigmes = H.enigmes.filter(e => e.id !== b.dataset.ix); changer(false); rendreEnigmesIA(); }));
+  z.querySelectorAll('[data-ie]').forEach(x => x.oninput = () => { const y = trouver(H.enigmes, x.closest('[data-iq]').dataset.iq); if(y){ y[x.dataset.ie] = x.value; changer(false); } });
+  z.querySelectorAll('[data-ix]').forEach(b => confirmer(b, () => { H.enigmes = H.enigmes.filter(x => x.id !== b.dataset.ix); ienSel = ''; changer(false); rendreEnigmesIA(); }));
+  rendreDiscussion();
 }
-$('jEnigmesH').addEventListener('click', ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j), id = b.dataset.ip || b.dataset.ic || b.dataset.ie2 || b.dataset.iv, e = id && trouver(H.enigmes, id);
-  if(b.id === 'iaAjout'){ H.enigmes.push({id: nouvelId('h'), titre: '', histoire: '', modele: '', decor: '', decor2: '', ok: false, souhait: '', echange: []}); changer(false); rendreEnigmesIA(); return; }
+const debutEnigme = (H, e) => { const q = e.modele && trouver(P.enigmes, e.modele); return 'Nous débutons l’énigme ' + (H.enigmes.indexOf(e) + 1) + (q ? ' : j’ai choisi « ' + nomType(q) + ' ».' : '.') + ' Fais-moi ta proposition.'; };
+$('jEnigmesH').addEventListener('click', ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j);
+  if(b.id === 'iaAjout'){ const n = {id: nouvelId('h'), titre: '', histoire: '', modele: '', decor: '', decor2: '', ok: false, souhait: '', echange: []}; H.enigmes.push(n); ienSel = n.id; dsErreur = ''; changer(false); rendreEnigmesIA(); return; }
   if(b.id === 'iaLancer'){ lancerImagesHist(j, H); return; }
-  if(!e) return;
+  if(b.dataset.ien){ ienSel = b.dataset.ien; dsErreur = ''; rendreEnigmesIA(); const e = enigmeSel(H); if(e && e.modele && !e.echange.length) demarrerEnigme(e, debutEnigme(H, e)); return; }
+  if(b.dataset.qtype){ const e = enigmeSel(H); if(!e) return; fermerDD(); const neuf = !e.echange.length; e.modele = b.dataset.qtype; changer(false); rendreEnigmesIA();
+    demarrerEnigme(e, neuf ? debutEnigme(H, e) : 'J’ai choisi un autre type : « ' + nomType(trouver(P.enigmes, e.modele)) + ' ». Adapte l’énigme.'); return; }
+  const id = b.dataset.ic || b.dataset.iv, e = id && trouver(H.enigmes, id); if(!e) return;
   if(b.dataset.ic){ copier(demandeEnigme(j, H, e), 'La demande est copiée : colle-la dans ChatGPT, puis sa réponse dans « Coller la réponse ».'); return; }
   if(b.dataset.iv){ e.ok = !e.ok; changer(false); rendreEnigmesIA(); return; }
-  if(b.dataset.ip){ lancerIA(async () => { if(!poserEnigme(e, lireJSON(await demanderIA(demandeEnigme(j, H, e))))) throw {status: 'réponse illisible'}; etat('L’IA propose l’énigme ' + (H.enigmes.indexOf(e) + 1) + ' ✓', 'ok'); }); return; }
-  if(b.dataset.ie2){ const z = $('jEnigmesH').querySelector('[data-im="' + e.id + '"]'), m = ((z && z.value) || '').trim(); if(!m) return; e.echange.push({qui: 'moi', texte: m});
-    lancerIA(async () => { const t = await demanderIA(demandeEnigme(j, H, e, m)); e.echange.push({qui: 'ia', texte: ditAvant(t) || 'C’est fait.'}); poserEnigme(e, lireJSON(t)); }); }
 });
 $('jEnigmesH').addEventListener('input', ev => { const x = ev.target; if(!x.dataset || !x.dataset.ia) return; const j = jeuCourant(); if(!j) return; const H = histDe(j), e = trouver(H.enigmes, x.dataset.ia);
   if(e && poserEnigme(e, lireJSON(x.value))){ changer(false); rendreEnigmesIA(); etat('L’énigme est remplie ✓', 'ok'); } });
@@ -6590,7 +6746,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#ajoutFond', 'Ajouter un fond', 'Un fond de plus, par-dessus les autres.'],
   ['#fondSuppr', 'Supprimer ce fond', 'Deux touches, pour être sûr. ↶ le fait revenir.'],
   ['#fondSorte', 'De la galerie : tous, animés ou fixes', 'Tous, seulement ceux qui bougent (les dessins, les vidéos), ou seulement les fixes (les photos).'],
-  ['#famG, #famD', 'Les autres onglets', 'Il y en a plus que la largeur : touche la flèche, ou fais glisser la ligne.'],
+  ['#famG, #famD, #jFamG, #jFamD', 'Les autres onglets', 'Il y en a plus que la largeur : touche la flèche, ou fais glisser la ligne.'],
   ['#ajoutFam', 'Ajouter', 'Pose un nouvel élément sur la page, avec son dossier. Un titre, un texte ou une touche s\'écrit tout de suite, dans l\'aperçu.'],
   ['.dos.de-cote', 'Mis de côté', n => { const p = pageCourante(), e = p && trouver(p.elements, n.dataset.el); return '« ' + (e ? nomDe(e) : '') + ' » : gardé sur la page au cas où, mais ni dans l\'aperçu ni pour les joueurs. Clic droit (appui long sur le téléphone) : remettre, renommer, supprimer.'; }],
   ['.dos[data-el]', 'Un dossier', n => { const p = pageCourante(), e = p && trouver(p.elements, n.dataset.el); return '« ' + (e ? nomDe(e) : '') + ' ». Touche l\'onglet : son dossier s\'ouvre dessous, avec ses réglages ; touche-le encore pour le refermer. Clic droit (appui long sur le téléphone) : renommer, mettre de côté, supprimer…'; }],
@@ -6864,6 +7020,6 @@ function modeAide(on, garder){
 })();
 try{ modeAide(localStorage.getItem(K_AIDE) === '1', false); }catch(e){}
 
-window.Atelier = Object.freeze({assurerBlocs: p => assurerBlocs(p)});   // V39 : pour les essais (outils/essai_atelier.py) : la conversion d'une page d'avant
+window.Atelier = Object.freeze({assurerBlocs: p => assurerBlocs(p), ponctuer: t => ponctuer(t), joint: (a, t, b) => joint(a, t, b)});   // V91 : la dictée   // V39 : pour les essais (outils/essai_atelier.py) : la conversion d'une page d'avant
 majCleBtn(); cadrer(); brancher(); charger();
 })();
