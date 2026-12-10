@@ -897,6 +897,9 @@ function brancher(){
   const m = M();
   if(!m || !m.edition){ setTimeout(brancher, 80); return; }
   m.format(format); m.edition(mode === 'modifier'); cadrer();
+  m.quandInterieur = (id, w) => { const p = pageCourante(); if(!p) return; const mI = mise(p, format, id);   // V88 : la photo glissée dans son cadre (tenue, dans l'aperçu)
+    mI.ix = w.ix; mI.iy = w.iy; if(mI.ix === 50) delete mI.ix; if(mI.iy === 50) delete mI.iy; changer(true);
+    const eI = trouver(p.elements, id); if(eI && eI.type === 'bloc') rendreQ(p); else rendreFiche(); };
   m.quandChange = (id, patch) => { const p = pageCourante(); if(!p) return; const eE = trouver(p.elements, id), mE = mise(p, format, id);
     if(eE && eE.type === 'espace'){ patch = Object.assign({}, patch); if('h' in patch) pousser(p, format, +mE.y + +mE.h, +patch.h - +mE.h, id); patch.x = 0; patch.l = 100; }   // V43 : un espace plus haut pousse ce qui est dessous ; toujours toute la largeur
     Object.assign(mE, patch); if(eE && eE.type === 'bloc' && /^f-/.test(eE.bloc) && ('l' in patch || 'h' in patch)) synchroFiches(p, eE);   // V54 : toutes les cartes ont la taille de la fiche type
@@ -1461,7 +1464,7 @@ $('mCle').onclick = () => { fermerMenu(); ouvrirCle(); };
 $('bNouveau').onclick = nouveauJeu;
 
 /* ---------- les onglets (la construction du jeu) et les galeries ---------- */
-const ONGLETS = ['page', 'jeu', 'afaire'], PANNEAUX = ['bienvenue', 'page', 'jeu', 'afaire', 'images', 'persos', 'voix', 'enigmes', 'tableaux', 'sauvegardes', 'ideesJeux', 'utilisateur'];
+const ONGLETS = ['page', 'jeu', 'afaire'], PANNEAUX = ['bienvenue', 'page', 'jeu', 'afaire', 'images', 'persos', 'voix', 'enigmes', 'tableaux', 'sauvegardes', 'ideesJeux', 'utilisateur', 'parametres'];
 function choisirOnglet(o){
   if(!jeuCourant() && ONGLETS.includes(o)) o = 'bienvenue';
   if(jeuCourant() && o === 'bienvenue') o = 'page';
@@ -1479,7 +1482,7 @@ function choisirOnglet(o){
   rendrePanneau(); appliquer();
 }
 function rendrePanneau(){
-  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, jeu: rendreJeu, afaire: rendreAfaire, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux, sauvegardes: rendreSauvegardes, ideesJeux: rendreIdees, utilisateur: rendreUtil})[onglet]();
+  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, jeu: rendreJeu, afaire: rendreAfaire, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux, sauvegardes: rendreSauvegardes, ideesJeux: rendreIdees, utilisateur: rendreUtil, parametres: rendreParametres})[onglet]();
 }
 function rendreBienvenue(){
   $('bGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="petit" data-g="${g}">${ic} ${nom}</button>`).join('');
@@ -1856,7 +1859,8 @@ $('jeuNom').addEventListener('contextmenu', e => {   // clic droit (appui long s
   e.preventDefault();
   const j = jeuCourant(); if(!j) return;
   let x = e.clientX, y = e.clientY; if(!x && !y){ const r = $('jeuNom').getBoundingClientRect(); x = r.left; y = r.bottom; }
-  ouvrirCtx(`<p class="ctx-titre">${esc(j.nom || 'Sans nom')}</p><button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Renommer</button>`, x, y, a => { fermerCtx(); if(a === 'nom') renommerJeu(); });   // V37 (Luc : « je veux qu'il soit marqué renommer »)
+  ouvrirCtx(`<p class="ctx-titre">${esc(j.nom || 'Sans nom')}</p><button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Renommer</button>`
+    + `<button type="button" role="menuitem" data-a="suppr"><i aria-hidden="true">🗑</i>Supprimer</button>`, x, y, a => { fermerCtx(); if(a === 'suppr') supprimerJeuDemande(j); if(a === 'nom') renommerJeu(); });   // V37 (Luc : « je veux qu'il soit marqué renommer »)
 });
 function renommerJeu(){   // le nom s'écrit à la place du bouton, comme pour une page
   const j = jeuCourant(), b = $('jeuNom'); if(!j) return;
@@ -2456,7 +2460,7 @@ function rendreFiche(){
     if(imOuvert && imOuvert !== e.id) imOuvert = '';
     h += casePh({act: 'imchoisir', id: 'imChoisir', idChoix: 'imChoix', im: e.image, sorte: imF && imF.type === 'video' ? 'video' : 'image', ouvert: imOuvert === e.id,
       aide: e.montrer || '', idee: {attr: 'id="fMontrer"', v: e.montrer},   // V57 (Luc, 08/12 : « inutile de faire apparaître cette phrase […] ça semble évident ») : au survol, seulement son storyboard
-      galerie: '<div class="oui-non fond-ligne"><span class="lib">De la galerie</span><div class="seg" id="imSorte" role="group" aria-label="Toutes, animées ou fixes"></div></div><div class="fonds-galerie" id="imGalerie"></div>', cote: plein ? '' : imF ? LHI : LH});   // V57 : « De la galerie » et « Toutes ▾ » sur une ligne
+      galerie: '<div class="oui-non fond-ligne"><span class="lib">De la galerie</span><div class="seg" id="imSorte" role="group" aria-label="Toutes, animées ou fixes"></div></div><div class="fonds-galerie" id="imGalerie"></div>', cote: plein ? '' : LHI});   // V57 : « De la galerie » et « Toutes ▾ » sur une ligne
   }
   if(bouge) h += `<div class="oui-non"><span id="lfAnime">L'image</span><div class="seg" id="fAnime" role="group" aria-labelledby="lfAnime"></div></div>`;
   if(imF && imF.type === 'video' && !e.fixe) h += `<div class="oui-non"><span id="lfSon">Le son</span><div class="seg" id="fSon" role="group" aria-labelledby="lfSon"></div></div>`;   // V35
@@ -4496,9 +4500,6 @@ function rendreJeu(){
   const ni = (j.images || []).length;   // V31 : la sélection d'images du jeu, dans la Galerie photos
   $('jImages').textContent = ni ? '🖼 Ses ' + ni + ' image' + (ni > 1 ? 's' : '') + ', dans la Galerie photos' : '🖼 Choisir ses images dans la Galerie photos';
   $('jImages').onclick = () => { galJeu = j.id; choisirOnglet('images'); };
-  const LA = emplacements(j), nA = LA.filter(s => !s.im).length;   // V76
-  $('jAfaire').textContent = LA.length ? '📋 ' + (nA ? nA + ' à faire, sur ' + LA.length : 'Toutes faites ✓ (' + LA.length + ')') + ' : les demandes, et les mettre à leur place' : '📋 Les images à faire (aucune décrite pour l’instant)';
-  $('jAfaire').onclick = () => choisirOnglet('afaire');
   const a = adresseDe(j);
   const sujet = 'Un jeu pour toi : ' + j.nom, corps = 'Bonjour,\r\n\r\nJe t\'invite à jouer à « ' + j.nom + ' ».\r\nTouche ce lien pour l\'ouvrir, sur un téléphone ou un ordinateur :\r\n' + a + '\r\n\r\nBon jeu !\r\n';
   const mail = 'mailto:?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
@@ -4533,11 +4534,11 @@ const OBJECTIFS = [['enquete', 'Enquête criminelle', 'Un objet précieux a ét�
   ['tresor', 'Chasse au trésor', 'Une vieille carte mène à un trésor caché : chaque énigme donne le chemin vers l’étape suivante.'],
   ['sauver', 'Sauver quelqu’un', 'Quelqu’un a besoin d’aide : les joueurs réunissent des indices pour le retrouver à temps.']];
 let jOng = 'concept';
-const J_NOMS = {concept: 'Son concept', histoire: 'Création de l’histoire', images: 'Ses images', videos: 'Les vidéos', ligne: 'Mise en ligne'};
+const J_NOMS = {concept: 'Son concept', histoire: 'Création de l’histoire', enigmesH: 'Les énigmes', tableauxH: 'Les tableaux', images: 'Ses images', videos: 'Les vidéos', ligne: 'Mise en ligne'};
 function choisirJOng(k){ jOng = J_NOMS[k] ? k : 'concept';
   document.querySelectorAll('#jFam [data-jf]').forEach(b => { const o = b.dataset.jf === jOng; b.setAttribute('aria-selected', String(o)); b.tabIndex = o ? 0 : -1; });
   document.querySelectorAll('#p-jeu [data-jo]').forEach(d => { d.hidden = d.dataset.jo !== jOng; });
-  $('jTitreFam').textContent = J_NOMS[jOng]; if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'videos') rendreVideosJ(); }
+  $('jTitreFam').textContent = J_NOMS[jOng]; if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'enigmesH') rendreEnigmesIA(); if(jOng === 'tableauxH') rendreTableauxIA(); if(jOng === 'images') rendreStory(); if(jOng === 'videos') rendreVideosJ(); }
 $('jFam').onclick = ev => { const b = ev.target.closest('[data-jf]'); if(b) choisirJOng(b.dataset.jf); };
 /* V87 (Luc, 10/12 : « à côté du mot ambiance […] en dessous, je veux le mot type d'ambiance, et là, le carré, et quand je clique, ça développe […] je veux pas toutes ces touches
    qui gênent à la vue […] je ne peux pas modifier le texte […] j'ai besoin de le modifier ») : une liste déroulante (comme Word), puis son texte, qu'on écrit ; pareil pour l'objectif */
@@ -4554,7 +4555,7 @@ $('jObjectif').onclick = ev => { const b = ev.target.closest('[data-obj]'), j = 
   const avant = OBJECTIFS.find(x => x[0] === j.objectif), c = (j.concept || '').trim();
   j.objectif = o[0]; if(!c || (avant && c === avant[2])) { j.concept = o[2]; $('jConcept').value = o[2]; }   // une idée s'écrit dessous ; ce que Luc a écrit reste
   changer(false); rendreConceptJ(j); };
-$('jIntegrer').onclick = () => { choisirOnglet('afaire'); setTimeout(() => { const b = $('afDeposer'); if(b && !b.disabled) b.click(); }, 80); };
+$('jIntegrer').onclick = () => $('afPlusieurs').click();   // V88 : chaque photo (son nom commence par son numéro) va à sa place, sans quitter « Ses images »
 function rendreVideosJ(){ const j = jeuCourant(), z = $('jVideos'); if(!j || !z) return;
   const L = emplacements(j).filter(s => s.sorte === 'video');
   z.innerHTML = L.length ? '<p class="aide">Chaque vidéo que le jeu attend, page par page. « Les images à faire » donne sa demande pour Google Flow, et la met à sa place.</p>'
@@ -4569,25 +4570,45 @@ const K_CLE_IA = 'atelier-cle-ia', PERIMEE = 'Attention, la clé API Anthropic e
 let iaEnCours = false, iaErreur = '';
 const normHist = h => { const x = h && typeof h === 'object' ? h : {};
   return {n: Math.max(2, Math.min(10, +x.n || 5)), histoire: typeof x.histoire === 'string' ? x.histoire : '', lance: !!x.lance,
-    enigmes: (Array.isArray(x.enigmes) ? x.enigmes : []).filter(e => e && typeof e === 'object').map(e => ({id: e.id || nouvelId('h'), titre: String(e.titre || ''), histoire: String(e.histoire || ''), modele: String(e.modele || ''), decor: String(e.decor || ''), ok: !!e.ok})),
-    echange: (Array.isArray(x.echange) ? x.echange : []).filter(m => m && typeof m.texte === 'string').slice(-12)}; };
+    enigmes: (Array.isArray(x.enigmes) ? x.enigmes : []).filter(e => e && typeof e === 'object').map(e => ({id: e.id || nouvelId('h'), titre: String(e.titre || ''), histoire: String(e.histoire || ''), modele: String(e.modele || ''), decor: String(e.decor || ''), ok: !!e.ok,
+      decor2: String(e.decor2 || ''), souhait: String(e.souhait || ''), echange: (Array.isArray(e.echange) ? e.echange : []).filter(m => m && typeof m.texte === 'string').slice(-12)})),   // V88 : ce que Luc veut, et son échange avec l'IA
+    echange: (Array.isArray(x.echange) ? x.echange : []).filter(m => m && typeof m.texte === 'string').slice(-12),
+    tableaux: (Array.isArray(x.tableaux) ? x.tableaux : []).filter(e => e && typeof e === 'object').map(e => ({id: e.id || nouvelId('t'), titre: String(e.titre || ''), texte: String(e.texte || ''), image: String(e.image || ''), ok: !!e.ok})),   // V88 : les tableaux
+    techange: (Array.isArray(x.techange) ? x.techange : []).filter(m => m && typeof m.texte === 'string').slice(-12)}; };
 const HNORM = new WeakSet();   // une histoire déjà remise en forme garde le même objet (l'IA écrit dedans pendant qu'on la montre)
 function histDe(j){ if(!j.histoireIA || !HNORM.has(j.histoireIA)){ j.histoireIA = normHist(j.histoireIA); HNORM.add(j.histoireIA); } return j.histoireIA; }
-function demandeHistoire(j, H, seule){
+/* V88 (Luc, 10/12 : « création de l'histoire, ce ne doit être que la création de l'histoire […] On va créer une autre case qui va être les énigmes. Et c'est là où on va échanger
+   […] choisir les énigmes […] sur chacune des énigmes, énigme numéro 1, on va dire ce qu'on veut à l'IA, on va échanger avec elle. Elle va nous faire une proposition par rapport
+   à notre histoire ») : la demande pour l'histoire seule ; la demande pour une énigme (son type choisi, ce que Luc veut, l'histoire, les autres énigmes) */
+function contexteJeu(j){
   const amb = AMBIANCES.find(x => x[0] === j.ambiance), obj = OBJECTIFS.find(x => x[0] === j.objectif);
-  const stock = P.enigmes.map(q => '- ' + q.id + ' : ' + (q.nom || '') + (q.principe ? ' (' + q.principe + ')' : '')).join('\n');
-  let t = 'Tu écris l’histoire d’un jeu d’énigmes en français, joué sur téléphone, seul ou à plusieurs.\n'
+  return 'Tu écris pour un jeu d’énigmes en français, joué sur téléphone, seul ou à plusieurs.\n'
     + 'Le jeu : « ' + (j.nom || 'Sans nom') + ' ».\n' + (j.concept ? 'Le principe du jeu : ' + j.concept + '\n' : '') + (amb || ambTexte(j) ? 'L’ambiance : ' + (amb ? amb[1] + ' — ' : '') + ambTexte(j) + '\n' : '') + (obj ? 'L’objectif : ' + obj[1] + '\n' : '')
-    + 'Joueurs : ' + (j.joueurs || 1) + '.\n'
-    + 'Les modèles d’énigmes de l’atelier (choisis pour chaque énigme l’un de ces identifiants) :\n' + stock + '\n';
-  if(H.histoire) t += '\nL’histoire générale déjà écrite :\n' + H.histoire + '\n';
-  if(H.enigmes.length) t += '\nLes énigmes déjà écrites :\n' + H.enigmes.map((e, i) => (i + 1) + '. ' + e.titre + (e.ok ? ' (validée : ne pas la changer)' : '') + ' [' + e.modele + '] — ' + e.histoire).join('\n') + '\n';
-  if(seule) t += '\nRéécris seulement l’énigme « ' + seule.titre + ' » (une autre idée, qui s’enchaîne avec celles d’avant et d’après). Réponds par ce JSON seul : {"titre": "…", "histoire": "…", "modele": "q-…", "decor": "…"}';
-  else t += '\nÉcris ' + (H.histoire ? 'de nouveau ' : '') + 'l’histoire générale (5 à 8 phrases), puis ' + H.n + ' énigmes qui s’enchaînent' + (H.enigmes.some(e => e.ok) ? ' (garde telles quelles celles qui sont validées)' : '') + '. '
-    + 'Pour chaque énigme : son titre (court), son histoire (3 à 5 phrases : ce qui se passe et ce que le joueur doit trouver, avec la réponse), le modèle choisi, et le décor de sa photo (une phrase pour l’IA qui dessine : le lieu, la lumière, l’essentiel au milieu, en paysage). '
-    + 'Réponds par ce JSON seul, sans rien autour : {"histoire": "…", "enigmes": [{"titre": "…", "histoire": "…", "modele": "q-…", "decor": "…"}]}';
-  return t;
+    + 'Joueurs : ' + (j.joueurs || 1) + '.\n';
 }
+function demandeHistoire(j, H, msg){
+  let t = contexteJeu(j);
+  if(H.histoire) t += '\nL’histoire générale déjà écrite :\n' + H.histoire + '\n';
+  if(msg) t += '\nLa demande de Luc : ' + msg + '\nRéponds d’abord en une ou deux phrases, puis donne le JSON.';
+  return t + '\n' + (H.histoire && !msg ? 'Écris une autre version de l’histoire générale' : 'Écris l’histoire générale') + ' (5 à 8 phrases : les personnages, le lieu, ce qui s’est passé, ce que les joueurs doivent découvrir). Pas encore les énigmes. '
+    + 'Réponds par ce JSON : {"histoire": "…"}';
+}
+function demandeEnigme(j, H, e, msg){
+  const i = H.enigmes.indexOf(e), q = e.modele && trouver(P.enigmes, e.modele);
+  let t = contexteJeu(j) + (H.histoire ? '\nL’histoire générale :\n' + H.histoire + '\n' : '');
+  const autres = H.enigmes.filter(x => x !== e && (x.titre || x.histoire));
+  if(autres.length) t += '\nLes autres énigmes :\n' + autres.map(x => (H.enigmes.indexOf(x) + 1) + '. ' + x.titre + ' — ' + x.histoire).join('\n') + '\n';
+  t += '\nL’énigme n° ' + (i + 1) + ' sur ' + H.enigmes.length + '.\n';
+  t += q ? 'Son type (le modèle de l’atelier) : ' + q.id + ' — ' + (q.nom || '') + (q.principe ? ' (' + q.principe + ')' : '') + '.\n'
+    : 'Choisis son type parmi les modèles de l’atelier :\n' + P.enigmes.map(x => '- ' + x.id + ' : ' + (x.nom || '') + (x.principe ? ' (' + x.principe + ')' : '')).join('\n') + '\n';
+  if(e.souhait.trim()) t += 'Ce que Luc veut pour cette énigme : ' + e.souhait.trim() + '\n';
+  if(e.titre || e.histoire) t += 'Ta proposition d’avant : ' + e.titre + ' — ' + e.histoire + '\n';
+  if(msg) t += '\nLa demande de Luc : ' + msg + '\nRéponds d’abord en une ou deux phrases, puis donne le JSON.';
+  return t + '\nPropose cette énigme, liée à l’histoire : son titre (court), son histoire (3 à 5 phrases : ce qui se passe et ce que le joueur doit trouver, avec la réponse), son type, et le décor de sa photo (une phrase pour l’IA qui dessine : le lieu, la lumière, l’essentiel au milieu, en paysage) ; si une 2e image aide, sa description (sinon ""). '
+    + 'Réponds par ce JSON : {"titre": "…", "histoire": "…", "modele": "q-…", "decor": "…", "decor2": "…"}';
+}
+const poserEnigme = (e, o) => { if(!o || !o.titre) return false; Object.assign(e, {titre: String(o.titre), histoire: String(o.histoire || ''), modele: trouver(P.enigmes, String(o.modele || '')) ? String(o.modele) : e.modele, decor: String(o.decor || e.decor || ''), decor2: String(o.decor2 || ''), ok: false}); return true; };
+const ditAvant = t => String(t || '').slice(0, Math.max(0, String(t || '').indexOf('{'))).trim();
 function lireJSON(t){ const a = String(t || '').indexOf('{'), b = String(t || '').lastIndexOf('}'); if(a < 0 || b <= a) return null; try{ return JSON.parse(t.slice(a, b + 1)); }catch(e){ return null; } }
 async function demanderIA(texte, hist){   // Claude (claude-opus-5-5), depuis le navigateur, avec la clé de Luc (gardée sur cet appareil seulement)
   const k = localStorage.getItem(K_CLE_IA); if(!k) throw {pasCle: true};
@@ -4601,7 +4622,7 @@ async function demanderIA(texte, hist){   // Claude (claude-opus-5-5), depuis le
   const d = await r.json(); if(d.stop_reason === 'refusal') throw {refus: true};
   return (d.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
 }
-const raisonIA = e => e && e.perimee ? PERIMEE : e && e.pasCle ? 'Il faut d’abord la clé de l’IA (Anthropic), juste au-dessus.' : e && e.reseau ? 'L’IA ne répond pas (pas de réseau ?). Réessaie dans un moment.'
+const raisonIA = e => e && e.perimee ? PERIMEE : e && e.pasCle ? 'Il faut d’abord la clé de l’IA (Anthropic) : « ⚙ Paramètres », en bas de la colonne de gauche.' : e && e.reseau ? 'L’IA ne répond pas (pas de réseau ?). Réessaie dans un moment.'
   : e && e.refus ? 'L’IA a refusé cette demande : reformule l’idée.' : 'L’IA a eu un souci' + (e && e.status ? ' (' + e.status + (e.m ? ' : ' + e.m : '') + ')' : '') + '. Réessaie.';
 function poserHistoire(H, o){ if(!o) return false;
   if(typeof o.histoire === 'string' && o.histoire.trim()) H.histoire = o.histoire.trim();
@@ -4609,66 +4630,178 @@ function poserHistoire(H, o){ if(!o) return false;
     const neuves = o.enigmes.filter(e => e && e.titre).map(e => ({id: nouvelId('h'), titre: String(e.titre), histoire: String(e.histoire || ''), modele: String(e.modele || ''), decor: String(e.decor || ''), ok: false}));
     H.enigmes = ok.concat(neuves.filter(n => !ok.some(e => e.titre === n.titre))); }
   return true; }
-async function lancerIA(fait){ if(iaEnCours) return; iaEnCours = true; iaErreur = ''; rendreHistoireIA();
+async function lancerIA(fait){ if(iaEnCours) return; iaEnCours = true; iaErreur = ''; rendreHistoireIA(); rendreEnigmesIA(); rendreTableauxIA();
   try{ await fait(); }catch(e){ iaErreur = raisonIA(e); etat(iaErreur, 'err'); }
-  finally{ iaEnCours = false; changer(false); rendreHistoireIA(); } }
-function rendreHistoireIA(){
-  const j = jeuCourant(), z = $('jHistoire'); if(!j || !z) return; const H = histDe(j), cleIA = !!localStorage.getItem(K_CLE_IA);
-  let h = `<div class="j-ia-cle">${cleIA ? '<span class="aide">🔑 La clé de l’IA (Anthropic) est sur cet appareil.</span><button type="button" class="petit" id="iaOubli">Changer de clé</button>'
-      : '<label class="champ"><span class="lib">La clé de l’IA (Anthropic)</span><input type="password" id="iaCle" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label><button type="button" class="petit" id="iaGarder">Garder sur cet appareil</button><p class="aide">Elle reste sur cet appareil, et ne part que vers Anthropic. Sans elle : « Copier la demande » pour ChatGPT, plus bas.</p>'}</div>`;
-  if(iaErreur) h += `<p class="j-ia-err" role="alert">${esc(iaErreur)}</p>`;
-  h += `<div class="j-ligne"><span class="lib">Combien d’énigmes</span><div id="iaN"></div></div>`
-    + `<div class="rangee"><button type="button" class="principal" id="iaEcrire"${iaEnCours ? ' disabled' : ''}>${iaEnCours ? '✨ L’IA écrit…' : H.histoire ? '✨ Réécrire l’histoire' : '✨ Écrire l’histoire'}</button><button type="button" class="petit" id="iaCopier">Copier la demande (ChatGPT)</button></div>`
-    + `<label class="champ"><span class="lib">Coller la réponse de ChatGPT</span><textarea id="iaColle" placeholder="Colle ici sa réponse : l’histoire et les énigmes se remplissent."></textarea></label>`;
-  if(H.histoire || H.enigmes.length){
-    h += `<h3 class="q-partie-t">L’histoire générale</h3><textarea class="j-ia-texte" data-ih="histoire">${esc(H.histoire)}</textarea>`;
-    h += '<h3 class="q-partie-t">Les énigmes</h3>' + H.enigmes.map((e, i) => `<div class="j-ia-q${e.ok ? ' ok' : ''}" data-iq="${esc(e.id)}"><div class="j-ia-tete"><b>Énigme ${i + 1}</b>${e.ok ? '<span class="j-ia-ok">✓ Validée</span>' : ''}</div>`
-      + `<label class="champ"><span class="lib">Son titre</span><textarea rows="1" class="t1" data-ie="titre">${esc(e.titre)}</textarea></label>`
-      + `<label class="champ"><span class="lib">Son histoire</span><textarea data-ie="histoire">${esc(e.histoire)}</textarea></label>`
-      + `<div class="champ"><span class="lib">Le fond (le modèle d’énigme)</span><div class="j-ia-mod" data-mod="${esc(e.id)}"></div></div>`
-      + `<label class="champ"><span class="lib">Le décor de sa photo</span><textarea data-ie="decor" placeholder="Le lieu, la lumière, l’essentiel au milieu">${esc(e.decor)}</textarea></label>`
-      + `<div class="rangee"><button type="button" class="petit" data-iv="${esc(e.id)}">${e.ok ? 'Revoir' : '✓ Valider'}</button><button type="button" class="petit" data-ir="${esc(e.id)}"${iaEnCours ? ' disabled' : ''}>↻ Refaire</button><button type="button" class="petit danger" data-ix="${esc(e.id)}">Retirer</button></div></div>`).join('');
-    h += `<h3 class="q-partie-t">Échanger avec l’IA</h3><div class="j-ia-echange">${H.echange.map(m => `<p class="${m.qui === 'ia' ? 'ia' : 'moi'}">${esc(m.texte)}</p>`).join('')}</div>`
-      + `<label class="champ"><span class="lib">Ton message</span><textarea id="iaMsg" placeholder="Ex. : rends l’énigme 2 plus facile, pour des enfants de 8 ans."></textarea></label><div class="rangee"><button type="button" class="petit" id="iaEnvoyer"${iaEnCours ? ' disabled' : ''}>Envoyer</button></div>`;
-    const tous = H.enigmes.length && H.enigmes.every(e => e.ok);
-    h += `<div class="rangee j-ia-lancer"><button type="button" class="principal" id="iaLancer"${tous ? '' : ' disabled'}>Lancer les propositions d’images</button></div><p class="aide">${tous ? 'Chaque énigme devient sa page, avec ce que doit montrer sa photo : tout arrive dans « Les images à faire ».' : 'Valide d’abord toutes les énigmes.'}</p>`;
-  }
+  finally{ iaEnCours = false; changer(false); rendreHistoireIA(); rendreEnigmesIA(); rendreTableauxIA(); } }
+const iaBoutons = (id, lib) => `<button type="button" class="principal" id="${id}"${iaEnCours ? ' disabled' : ''}>${iaEnCours ? '✨ L’IA écrit…' : lib}</button>`;
+const bulles = L => L.length ? `<div class="j-ia-echange">${L.map(m => `<p class="${m.qui === 'ia' ? 'ia' : 'moi'}">${esc(m.texte)}</p>`).join('')}</div>` : '';
+function rendreHistoireIA(){   // V88 : l'histoire générale, et l'échange avec l'IA sur elle (la clé : dans « Paramètres »)
+  const j = jeuCourant(), z = $('jHistoire'); if(!j || !z) return; const H = histDe(j);
+  let h = iaErreur ? `<p class="j-ia-err" role="alert">${esc(iaErreur)}</p>` : '';
+  if(!localStorage.getItem(K_CLE_IA)) h += '<p class="aide">Sans la clé de l’IA (« ⚙ Paramètres », en bas de la colonne de gauche) : « Copier la demande » pour ChatGPT, puis colle sa réponse.</p>';
+  h += `<div class="rangee">${iaBoutons('iaEcrire', H.histoire ? '✨ Une autre version' : '✨ Écrire l’histoire')}<button type="button" class="petit" id="iaCopier">Copier la demande (ChatGPT)</button></div>`
+    + `<label class="champ"><span class="lib">Coller la réponse de ChatGPT</span><textarea id="iaColle" rows="2" placeholder="Colle ici sa réponse : l’histoire se remplit."></textarea></label>`
+    + `<h3 class="q-partie-t">L’histoire générale</h3><textarea class="j-ia-texte" data-ih="histoire" placeholder="L’histoire s’écrit ici (par l’IA, ou par toi).">${esc(H.histoire)}</textarea>`
+    + `<h3 class="q-partie-t">Échanger avec l’IA sur l’histoire</h3>${bulles(H.echange)}`
+    + `<label class="champ"><span class="lib">Ton message</span><textarea id="iaMsg" rows="2" placeholder="Ex. : le voleur doit être quelqu’un de la famille."></textarea></label><div class="rangee"><button type="button" class="petit" id="iaEnvoyer"${iaEnCours ? ' disabled' : ''}>Envoyer</button></div>`
+    + `<p class="aide">Puis l’onglet « Les énigmes » : tu les choisis une par une, et l’IA te les propose d’après cette histoire.</p>`;
   z.innerHTML = h;
-  pas($('iaN'), () => H.n, v => { H.n = v; changer(false); }, {mini: 2, maxi: 10, saut: 1, unite: ''});
-  z.querySelectorAll('.j-ia-mod').forEach(d => { const e = trouver(H.enigmes, d.dataset.mod); if(!e) return;
-    liste(d, [['', 'À choisir']].concat(P.enigmes.map((q, i) => [q.id, (i + 1) + '. ' + (q.nom || q.id)])), e.modele || '', v => { e.modele = v; changer(false); }); });
-  z.querySelectorAll('[data-ie]').forEach(x => x.oninput = () => { const e = trouver(H.enigmes, x.closest('[data-iq]').dataset.iq); if(e){ e[x.dataset.ie] = x.value; changer(false); } });
   const th = z.querySelector('[data-ih]'); if(th) th.oninput = () => { H.histoire = th.value; changer(false); };
-  z.querySelectorAll('[data-ix]').forEach(b => confirmer(b, () => { H.enigmes = H.enigmes.filter(e => e.id !== b.dataset.ix); changer(false); rendreHistoireIA(); }));
 }
 $('jHistoire').addEventListener('click', ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j);
-  if(b.id === 'iaGarder'){ const v = ($('iaCle').value || '').trim(); if(!v) return; localStorage.setItem(K_CLE_IA, v); iaErreur = ''; rendreHistoireIA(); etat('La clé de l’IA est gardée sur cet appareil ✓', 'ok'); return; }
-  if(b.id === 'iaOubli'){ localStorage.removeItem(K_CLE_IA); rendreHistoireIA(); return; }
   if(b.id === 'iaCopier'){ copier(demandeHistoire(j, H), 'La demande est copiée : colle-la dans ChatGPT, puis sa réponse ici.'); return; }
-  if(b.id === 'iaEcrire'){ lancerIA(async () => { if(!poserHistoire(H, lireJSON(await demanderIA(demandeHistoire(j, H))))) throw {status: 'réponse illisible'}; etat('L’histoire est écrite ✓', 'ok'); }); return; }
-  if(b.dataset.iv){ const e = trouver(H.enigmes, b.dataset.iv); if(e){ e.ok = !e.ok; changer(false); rendreHistoireIA(); } return; }
-  if(b.dataset.ir){ const e = trouver(H.enigmes, b.dataset.ir); if(!e) return;
-    lancerIA(async () => { const o = lireJSON(await demanderIA(demandeHistoire(j, H, e))); if(!o || !o.titre) throw {status: 'réponse illisible'};
-      Object.assign(e, {titre: String(o.titre), histoire: String(o.histoire || ''), modele: String(o.modele || e.modele), decor: String(o.decor || ''), ok: false}); etat('L’énigme est refaite ✓', 'ok'); }); return; }
+  if(b.id === 'iaEcrire'){ lancerIA(async () => { const o = lireJSON(await demanderIA(demandeHistoire(j, H))); if(!o || !o.histoire) throw {status: 'réponse illisible'}; H.histoire = String(o.histoire).trim(); etat('L’histoire est écrite ✓', 'ok'); }); return; }
   if(b.id === 'iaEnvoyer'){ const m = ($('iaMsg').value || '').trim(); if(!m) return; H.echange.push({qui: 'moi', texte: m});
-    lancerIA(async () => { const t = await demanderIA(demandeHistoire(j, H) + '\n\nLa demande de Luc : ' + m + '\nRéponds d’abord en une ou deux phrases, puis donne le JSON complet mis à jour.');
-      const o = lireJSON(t), dit = t.slice(0, Math.max(0, t.indexOf('{'))).trim() || 'C’est fait.'; H.echange.push({qui: 'ia', texte: dit}); poserHistoire(H, o); }); return; }
-  if(b.id === 'iaLancer') lancerImagesHist(j, H);
+    lancerIA(async () => { const t = await demanderIA(demandeHistoire(j, H, m)), o = lireJSON(t); H.echange.push({qui: 'ia', texte: ditAvant(t) || 'C’est fait.'}); if(o && o.histoire) H.histoire = String(o.histoire).trim(); }); return; }
 });
 $('jHistoire').addEventListener('input', ev => { if(ev.target.id !== 'iaColle') return; const j = jeuCourant(); if(!j) return; const H = histDe(j), o = lireJSON(ev.target.value);
-  if(o && poserHistoire(H, o)){ changer(false); rendreHistoireIA(); etat('L’histoire et les énigmes sont remplies ✓', 'ok'); } });
+  if(o && o.histoire){ H.histoire = String(o.histoire).trim(); changer(false); rendreHistoireIA(); etat('L’histoire est remplie ✓', 'ok'); } });
+function rendreEnigmesIA(){   // V88 : « Les énigmes » : une par une, son type, ce que Luc veut, la proposition de l'IA, l'échange
+  const j = jeuCourant(), z = $('jEnigmesH'); if(!j || !z) return; const H = histDe(j);
+  let h = iaErreur ? `<p class="j-ia-err" role="alert">${esc(iaErreur)}</p>` : '';
+  if(!H.histoire.trim()) h += '<p class="aide">Écris d’abord l’histoire (onglet « Création de l’histoire ») : l’IA propose chaque énigme d’après elle.</p>';
+  h += H.enigmes.map((e, i) => `<div class="j-ia-q${e.ok ? ' ok' : ''}" data-iq="${esc(e.id)}"><div class="j-ia-tete"><b>Énigme ${i + 1}</b>${e.ok ? '<span class="j-ia-ok">✓ Validée</span>' : ''}</div>`
+      + `<div class="j-ligne j-dd"><span class="lib">Type d’énigme :</span><div class="j-ia-mod" data-mod="${esc(e.id)}"></div></div>`
+      + `<label class="champ"><span class="lib">Ce que tu veux</span><textarea rows="2" data-ie="souhait" placeholder="Ex. : un code caché dans la bibliothèque, facile pour des enfants.">${esc(e.souhait)}</textarea></label>`
+      + `<div class="rangee"><button type="button" class="petit" data-ip="${esc(e.id)}"${iaEnCours ? ' disabled' : ''}>${e.titre ? '↻ Une autre proposition' : '✨ La proposition de l’IA'}</button><button type="button" class="petit" data-ic="${esc(e.id)}">Copier la demande (ChatGPT)</button></div>`
+      + (e.titre || e.histoire ? `<label class="champ"><span class="lib">Son titre</span><textarea rows="1" class="t1" data-ie="titre">${esc(e.titre)}</textarea></label>`
+        + `<label class="champ"><span class="lib">Son histoire</span><textarea data-ie="histoire">${esc(e.histoire)}</textarea></label>`
+        + `<label class="champ"><span class="lib">Proposition d’image n° 1</span><textarea rows="2" data-ie="decor" placeholder="Le lieu, la lumière, l’essentiel au milieu">${esc(e.decor)}</textarea></label>`
+        + `<label class="champ"><span class="lib">Proposition d’image n° 2 (si besoin)</span><textarea rows="2" data-ie="decor2" placeholder="Vide : une seule image">${esc(e.decor2)}</textarea></label>` : '')
+      + bulles(e.echange)
+      + `<label class="champ"><span class="lib">Échanger avec l’IA</span><textarea rows="2" data-im="${esc(e.id)}" placeholder="Ex. : plus difficile ; la réponse doit être un mot.">${''}</textarea></label>`
+      + `<div class="rangee"><button type="button" class="petit" data-ie2="${esc(e.id)}"${iaEnCours ? ' disabled' : ''}>Envoyer</button><button type="button" class="petit" data-iv="${esc(e.id)}"${e.titre ? '' : ' disabled'}>${e.ok ? 'Revoir' : '✓ Valider'}</button><button type="button" class="petit danger" data-ix="${esc(e.id)}">Retirer</button></div>`
+      + `<label class="champ"><span class="lib">Coller la réponse de ChatGPT</span><textarea rows="1" data-ia="${esc(e.id)}" placeholder="Colle ici sa réponse : l’énigme se remplit."></textarea></label></div>`).join('');
+  h += `<div class="rangee"><button type="button" class="petit" id="iaAjout">＋ Ajouter une énigme</button></div>`;
+  const tous = H.enigmes.length && H.enigmes.every(e => e.ok);
+  h += `<div class="rangee j-ia-lancer"><button type="button" class="principal" id="iaLancer"${tous ? '' : ' disabled'}>Lancer les propositions d’images</button></div><p class="aide">${tous ? 'Chaque énigme devient sa page, avec ce que doit montrer sa photo : puis leurs images, dans « Ses images ».' : 'Valide d’abord toutes les énigmes (et les tableaux voulus).'}</p>`;
+  z.innerHTML = h;
+  z.querySelectorAll('.j-ia-mod').forEach(d => { const e = trouver(H.enigmes, d.dataset.mod); if(!e) return;
+    liste(d, [['', 'L’IA choisit']].concat(P.enigmes.map(q => [q.id, q.nom || q.id])), e.modele || '', v => { e.modele = v; changer(false); }); });
+  z.querySelectorAll('[data-ie]').forEach(x => x.oninput = () => { const e = trouver(H.enigmes, x.closest('[data-iq]').dataset.iq); if(e){ e[x.dataset.ie] = x.value; changer(false); } });
+  z.querySelectorAll('[data-ix]').forEach(b => confirmer(b, () => { H.enigmes = H.enigmes.filter(e => e.id !== b.dataset.ix); changer(false); rendreEnigmesIA(); }));
+}
+$('jEnigmesH').addEventListener('click', ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j), id = b.dataset.ip || b.dataset.ic || b.dataset.ie2 || b.dataset.iv, e = id && trouver(H.enigmes, id);
+  if(b.id === 'iaAjout'){ H.enigmes.push({id: nouvelId('h'), titre: '', histoire: '', modele: '', decor: '', decor2: '', ok: false, souhait: '', echange: []}); changer(false); rendreEnigmesIA(); return; }
+  if(b.id === 'iaLancer'){ lancerImagesHist(j, H); return; }
+  if(!e) return;
+  if(b.dataset.ic){ copier(demandeEnigme(j, H, e), 'La demande est copiée : colle-la dans ChatGPT, puis sa réponse dans « Coller la réponse ».'); return; }
+  if(b.dataset.iv){ e.ok = !e.ok; changer(false); rendreEnigmesIA(); return; }
+  if(b.dataset.ip){ lancerIA(async () => { if(!poserEnigme(e, lireJSON(await demanderIA(demandeEnigme(j, H, e))))) throw {status: 'réponse illisible'}; etat('L’IA propose l’énigme ' + (H.enigmes.indexOf(e) + 1) + ' ✓', 'ok'); }); return; }
+  if(b.dataset.ie2){ const z = $('jEnigmesH').querySelector('[data-im="' + e.id + '"]'), m = ((z && z.value) || '').trim(); if(!m) return; e.echange.push({qui: 'moi', texte: m});
+    lancerIA(async () => { const t = await demanderIA(demandeEnigme(j, H, e, m)); e.echange.push({qui: 'ia', texte: ditAvant(t) || 'C’est fait.'}); poserEnigme(e, lireJSON(t)); }); }
+});
+$('jEnigmesH').addEventListener('input', ev => { const x = ev.target; if(!x.dataset || !x.dataset.ia) return; const j = jeuCourant(); if(!j) return; const H = histDe(j), e = trouver(H.enigmes, x.dataset.ia);
+  if(e && poserEnigme(e, lireJSON(x.value))){ changer(false); rendreEnigmesIA(); etat('L’énigme est remplie ✓', 'ok'); } });
+/* V88 (Luc, 10/12 : « après création de l'histoire, on aurait les énigmes et on aurait les tableaux, avec les propositions de différents tableaux […] l'IA peut proposer
+   l'idée des tableaux […] et il fait tableau 1, 2 points, avec son titre, et il dit, nous pourrions avoir une image, ça. Ça, c'est la storyboard ») */
+function demandeTableaux(j, H, msg){
+  let t = contexteJeu(j) + (H.histoire ? '\nL’histoire générale :\n' + H.histoire + '\n' : '');
+  if(H.enigmes.length) t += '\nLes énigmes :\n' + H.enigmes.map((e, i) => (i + 1) + '. ' + e.titre + ' — ' + e.histoire).join('\n') + '\n';
+  if(H.tableaux.length) t += '\nLes tableaux déjà proposés :\n' + H.tableaux.map((x, i) => (i + 1) + '. ' + x.titre + (x.ok ? ' (validé : ne pas le changer)' : '') + ' — ' + x.texte + ' [image : ' + x.image + ']').join('\n') + '\n';
+  if(msg) t += '\nLa demande de Luc : ' + msg + '\nRéponds d’abord en une ou deux phrases, puis donne le JSON.';
+  return t + '\nPropose les tableaux du jeu, en dehors des énigmes : ceux qui racontent l’histoire (l’accueil, l’arrivée, les moments entre deux énigmes, la fin). '
+    + 'Pour chacun : son titre (court), ce qui s’y passe (2 ou 3 phrases, le texte que lisent les joueurs), et l’image qu’il pourrait avoir (une phrase pour l’IA qui dessine : le lieu, la lumière, l’essentiel au milieu, en paysage). '
+    + 'Réponds par ce JSON : {"tableaux": [{"titre": "…", "texte": "…", "image": "…"}]}';
+}
+function poserTableaux(H, o){ if(!o || !Array.isArray(o.tableaux)) return false; const ok = H.tableaux.filter(x => x.ok);
+  const neufs = o.tableaux.filter(x => x && x.titre).map(x => ({id: nouvelId('t'), titre: String(x.titre), texte: String(x.texte || ''), image: String(x.image || ''), ok: false}));
+  H.tableaux = ok.concat(neufs.filter(n => !ok.some(x => x.titre === n.titre))); return true; }
+function rendreTableauxIA(){
+  const j = jeuCourant(), z = $('jTableauxH'); if(!j || !z) return; const H = histDe(j);
+  let h = iaErreur ? `<p class="j-ia-err" role="alert">${esc(iaErreur)}</p>` : '';
+  h += '<p class="aide">Les tableaux qui racontent l’histoire, entre les énigmes. L’IA les propose d’après l’histoire et les énigmes ; chacun a l’image qu’il pourrait avoir (son storyboard).</p>'
+    + `<div class="rangee">${iaBoutons('itProposer', H.tableaux.length ? '✨ D’autres propositions' : '✨ Proposer les tableaux')}<button type="button" class="petit" id="itCopier">Copier la demande (ChatGPT)</button></div>`
+    + `<label class="champ"><span class="lib">Coller la réponse de ChatGPT</span><textarea id="itColle" rows="1" placeholder="Colle ici sa réponse : les tableaux se remplissent."></textarea></label>`;
+  h += H.tableaux.map((x, i) => `<div class="j-ia-q${x.ok ? ' ok' : ''}" data-it="${esc(x.id)}"><div class="j-ia-tete"><b>Tableau ${i + 1} :</b>${x.ok ? '<span class="j-ia-ok">✓ Validé</span>' : ''}</div>`
+      + `<label class="champ"><span class="lib">Son titre</span><textarea rows="1" class="t1" data-tk="titre">${esc(x.titre)}</textarea></label>`
+      + `<label class="champ"><span class="lib">Ce qui s’y passe</span><textarea rows="2" data-tk="texte">${esc(x.texte)}</textarea></label>`
+      + `<label class="champ"><span class="lib">Nous pourrions avoir une image :</span><textarea rows="2" data-tk="image" placeholder="Le lieu, la lumière, l’essentiel au milieu">${esc(x.image)}</textarea></label>`
+      + `<div class="rangee"><button type="button" class="petit" data-tv="${esc(x.id)}">${x.ok ? 'Revoir' : '✓ Valider'}</button><button type="button" class="petit danger" data-tx="${esc(x.id)}">Retirer</button></div></div>`).join('');
+  h += `<div class="rangee"><button type="button" class="petit" id="itAjout">＋ Ajouter un tableau</button></div>`;
+  if(H.tableaux.length) h += `<h3 class="q-partie-t">Échanger avec l’IA sur les tableaux</h3>${bulles(H.techange)}<label class="champ"><span class="lib">Ton message</span><textarea id="itMsg" rows="2" placeholder="Ex. : un tableau de plus au début, dans la voiture."></textarea></label><div class="rangee"><button type="button" class="petit" id="itEnvoyer"${iaEnCours ? ' disabled' : ''}>Envoyer</button></div>`;
+  h += '<p class="aide">Les tableaux validés deviennent leurs pages avec « Lancer les propositions d’images » (onglet « Les énigmes ») ; leurs images arrivent dans « Ses images ».</p>';
+  z.innerHTML = h;
+  z.querySelectorAll('[data-tk]').forEach(x => x.oninput = () => { const e = trouver(H.tableaux, x.closest('[data-it]').dataset.it); if(e){ e[x.dataset.tk] = x.value; changer(false); } });
+  z.querySelectorAll('[data-tx]').forEach(b => confirmer(b, () => { H.tableaux = H.tableaux.filter(x => x.id !== b.dataset.tx); changer(false); rendreTableauxIA(); }));
+}
+$('jTableauxH').addEventListener('click', ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j);
+  if(b.id === 'itAjout'){ H.tableaux.push({id: nouvelId('t'), titre: '', texte: '', image: '', ok: false}); changer(false); rendreTableauxIA(); return; }
+  if(b.id === 'itCopier'){ copier(demandeTableaux(j, H), 'La demande est copiée : colle-la dans ChatGPT, puis sa réponse ici.'); return; }
+  if(b.id === 'itProposer'){ lancerIA(async () => { if(!poserTableaux(H, lireJSON(await demanderIA(demandeTableaux(j, H))))) throw {status: 'réponse illisible'}; etat('L’IA propose les tableaux ✓', 'ok'); }); return; }
+  if(b.id === 'itEnvoyer'){ const m = ($('itMsg').value || '').trim(); if(!m) return; H.techange.push({qui: 'moi', texte: m});
+    lancerIA(async () => { const t = await demanderIA(demandeTableaux(j, H, m)); H.techange.push({qui: 'ia', texte: ditAvant(t) || 'C’est fait.'}); poserTableaux(H, lireJSON(t)); }); return; }
+  if(b.dataset.tv){ const e = trouver(H.tableaux, b.dataset.tv); if(e){ e.ok = !e.ok; changer(false); rendreTableauxIA(); } }
+});
+$('jTableauxH').addEventListener('input', ev => { if(ev.target.id !== 'itColle') return; const j = jeuCourant(); if(!j) return; const H = histDe(j);
+  if(poserTableaux(H, lireJSON(ev.target.value))){ changer(false); rendreTableauxIA(); etat('Les tableaux sont remplis ✓', 'ok'); } });
+/* V88 (Luc : « au regard des énigmes, qu'il y ait une proposition d'image […] tableau 1, 2 points, avec son titre […] Après, on peut marquer « Choisir l'image dans la galerie »
+   ou « Intégrer l'image » […] ça n'a pas de sens d'avoir les vidéos dans la case des images […] en bas de tout ça, on pourra marquer copier […] tout copier, ou copier image 1,
+   image 2 […] dès qu'on a l'image, la storyboard peut disparaître ») : « Ses images », le storyboard du jeu, tableau par tableau */
+function rendreStory(){
+  const j = jeuCourant(), z = $('jStory'); if(!j || !z) return;
+  const L = emplacements(j).filter(x => x.sorte === 'image'), haut = $('panneau') ? $('panneau').scrollTop : 0;
+  const nomTh = x => { const i = x.page ? j.pages.findIndex(p => p.id === x.page) : -1; return i >= 0 ? 'Tableau ' + (i + 1) + ' : ' + x.theme : x.theme; };
+  const gal = (P.images || []).filter(m => m.type !== 'video' && m.type !== 'son');
+  let th = null, hh = '';
+  L.forEach(x => {
+    const T = nomTh(x); if(T !== th){ th = T; hh += `<h3 class="st-t">${esc(T)}</h3>`; }
+    const im = x.im && trouver(P.images, x.im);
+    hh += `<div class="st" data-cle="${esc(x.cle)}"><span class="st-num">${x.n}</span><div class="st-corps"><small>${esc(x.quoi)}</small>`
+      + (im ? `<img class="st-im" src="${esc(vign(im))}" alt="${esc(im.nom || '')}">` : `<textarea rows="2" data-sb aria-label="${esc('Nous pourrions avoir une image : ' + x.quoi)}" placeholder="Nous pourrions avoir une image : …">${esc(x.idee || '')}</textarea>`)
+      + `</div><div class="st-outils">${dd('🖼', gal.map(m => `<button type="button" data-g="${esc(m.id)}" title="${esc(m.nom || '')}" aria-label="${esc(m.nom || 'Une image')}"><img src="${esc(vign(m))}" alt=""></button>`).join('') || '<p class="aide">La galerie est vide.</p>', {cls: 'st-gal', titre: im ? 'Changer : une image de la galerie' : 'Choisir l’image dans la galerie'})}`
+      + `<button type="button" class="petit" data-a="fichier" title="${im ? 'Changer : intégrer une autre image' : 'Intégrer l’image'}" aria-label="${im ? 'Changer : intégrer une autre image' : 'Intégrer l’image'}">📎</button></div></div>`;
+  });
+  z.innerHTML = hh || '<p class="aide">Pas encore d’image dans ce jeu : écris l’histoire, puis les énigmes et les tableaux (leurs propositions d’images), et « Lancer les propositions d’images ». Le storyboard de chaque tableau vient ici.</p>';
+  const A = L.filter(x => !x.im);
+  $('jCopier').innerHTML = A.length ? `<span class="lib">Copier :</span>` + dd('À choisir', ddOpt('tout', false, 'Tout copier') + A.map(x => ddOpt('n' + x.n, false, 'Image ' + x.n)).join(''), {titre: 'Copier les demandes d’images'}) : '';
+  if($('panneau')) $('panneau').scrollTop = haut;
+}
+const stDe = el => { const j = jeuCourant(), r = el.closest('.st'); return j && r && emplacements(j).find(x => x.cle === r.dataset.cle); };
+$('jStory').addEventListener('click', ev => { const g = ev.target.closest('[data-g]'), f = ev.target.closest('[data-a=fichier]');
+  if(g){ const x = stDe(g); fermerDD(); if(!x) return; x.poser(g.dataset.g); changer(true); rendreStory(); etat('L’image est à sa place ✓', 'ok'); return; }
+  if(f){ const x = stDe(f); if(x){ afCle = x.cle; $('afUn').click(); } } });
+$('jStory').addEventListener('input', ev => { if(!ev.target.matches('[data-sb]')) return; const x = stDe(ev.target); if(x){ x.ecrire(ev.target.value); changer(); } });
+$('jCopier').addEventListener('click', ev => { const b = ev.target.closest('[data-a]'), j = jeuCourant(); if(!b || !j) return; fermerDD();
+  const A = emplacements(j).filter(x => x.sorte === 'image' && !x.im);
+  if(b.dataset.a === 'tout') copier(A.map(x => String(x.n).padStart(2, '0') + ' — ' + x.quoi + '\n' + demandeEmpl(j, x)).join('\n\n'), 'Toutes les demandes d’images sont copiées : colle-les dans ChatGPT.');
+  else { const x = A.find(y => 'n' + y.n === b.dataset.a); if(x) copier(demandeEmpl(j, x), 'La demande de l’image ' + x.n + ' est copiée : colle-la dans ChatGPT.'); } });
+/* V88 (Luc : « Sur la sidebar de l'atelier, tout en bas, on va mettre paramètres […] c'est à l'intérieur […] qu'on va mettre la clé de l'IA anthropique ») */
+function rendreParametres(){
+  const z = $('paramBox'); if(!z) return; const cle = !!localStorage.getItem(K_CLE_IA);
+  z.innerHTML = '<h3 class="q-partie-t">La clé de l’IA (Anthropic)</h3>'
+    + (cle ? '<p class="aide">🔑 La clé est sur cet appareil.</p><div class="rangee"><button type="button" class="petit" id="iaOubli">Changer de clé</button></div>'
+      : '<label class="champ"><span class="lib">La clé</span><input type="password" id="iaCle" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label><div class="rangee"><button type="button" class="petit" id="iaGarder">Garder sur cet appareil</button></div>')
+    + '<p class="aide">Elle reste sur cet appareil (jamais dans le jeu ni sur GitHub) et ne part que vers Anthropic, pour « Création de l’histoire » et « Les énigmes ». Périmée : un message le dit, il faut en mettre une autre.</p>';
+}
+$('paramBox').addEventListener('click', ev => { const b = ev.target.closest('button'); if(!b) return;
+  if(b.id === 'iaGarder'){ const v = ($('iaCle').value || '').trim(); if(!v) return; localStorage.setItem(K_CLE_IA, v); iaErreur = ''; rendreParametres(); etat('La clé de l’IA est gardée sur cet appareil ✓', 'ok'); return; }
+  if(b.id === 'iaOubli'){ localStorage.removeItem(K_CLE_IA); rendreParametres(); } });
+$('paramBtn').onclick = () => choisirOnglet('parametres');
 function lancerImagesHist(j, H){   // chaque énigme validée devient sa page (le modèle du stock), son histoire pour texte, et ce que doit montrer sa photo
   const amb = AMBIANCES.find(x => x[0] === j.ambiance), E = QE(); let n = 0;   // chacune juste avant la dernière page (la fin), dans l’ordre
   H.enigmes.filter(e => e.ok).forEach(e => { if(j.pages.some(p => p.ia === e.id)) return;
     const q = trouver(P.enigmes, e.modele) || {id: e.modele || '', nom: e.titre}, p = pageVide(e.titre || 'Énigme'); p.type = 'enigme'; p.ia = e.id;
     p.enigme = q.id ? modeleQ(q) : E.modele('simple', null); p.enigme.titre = e.titre; p.enigme.texte = e.histoire; p.enigme.etiquettes = [];
     p.enigme.photo = ''; p.enigme.photoIdee = [e.decor, ambTexte(j) ? 'Ambiance : ' + ambTexte(j) : ''].filter(Boolean).join(' ');
-    p.enigme = E.normaliser(p.enigme); assurerBlocs(p); j.pages.splice(j.pages.length > 2 ? j.pages.length - 1 : j.pages.length, 0, p); if(q.id && !j.enigmes.includes(q.id)) j.enigmes.push(q.id); n++; });
+    p.enigme = E.normaliser(p.enigme); assurerBlocs(p);
+    if(e.decor2.trim()){ const id = nouvelId('e'); p.elements.push({id, type: 'image', image: '', montrer: e.decor2}); p.mises.tel[id] = {x: 6, y: 4, l: 88, h: 26, z: p.elements.length}; p.mises.pc[id] = {x: 6, y: 4, l: 88, h: 26, z: p.elements.length}; } /* V88 : sa 2e image */ j.pages.splice(j.pages.length > 2 ? j.pages.length - 1 : j.pages.length, 0, p); if(q.id && !j.enigmes.includes(q.id)) j.enigmes.push(q.id); n++; });
+  let m = 0;   // V88 : les tableaux validés : leur page, son texte, son fond à faire (son storyboard)
+  H.tableaux.filter(x => x.ok).forEach(x => { if(j.pages.some(p => p.ia === x.id)) return;
+    const p = pageVide(x.titre || 'Tableau'); p.ia = x.id; p.fonds[0].montrer = [x.image, ambTexte(j) ? 'Ambiance : ' + ambTexte(j) : ''].filter(Boolean).join(' ');
+    const pose = (e, tel) => { p.elements.push(e); p.mises.tel[e.id] = Object.assign({z: p.elements.length}, tel); p.mises.pc[e.id] = Object.assign({z: p.elements.length}, tel); };
+    if(x.titre.trim()) pose({id: nouvelId('e'), type: 'texte', style: 'titre', texte: x.titre, police: 'elegante'}, {x: 6, y: 8, l: 88, h: 12});
+    if(x.texte.trim()) pose({id: nouvelId('e'), type: 'texte', style: 'normal', texte: x.texte}, {x: 6, y: 62, l: 88, h: 28});
+    j.pages.splice(j.pages.length > 2 ? j.pages.length - 1 : j.pages.length, 0, p); m++; });
   H.lance = true; changer(true); rendreCote();
-  etat(n ? n + ' énigme' + (n > 1 ? 's' : '') + ' en page, leurs photos dans « Les images à faire » ✓' : 'Ces énigmes ont déjà leur page.', 'ok'); choisirOnglet('afaire');
+  etat(n + m ? (n ? n + ' énigme' + (n > 1 ? 's' : '') : '') + (n && m ? ' et ' : '') + (m ? m + ' tableau' + (m > 1 ? 'x' : '') : '') + ' en page : leurs images sont dans « Ses images » ✓' : 'Tout a déjà sa page.', 'ok');
+  choisirJOng('images');
 }
 /* ---------- les jeux supprimés (V13, Luc le 05/12) : « Retirer ce jeu » le range dans « Jeux supprimés » (menu ☰), d'où on peut le remettre ;
    l'effacer de là l'efface pour de bon. Une question avant chacun des deux. ---------- */
+function supprimerJeuDemande(j){   // V88 (Luc : « Il y a la proposition renommer, par contre, il n'y a pas la proposition supprimer. Il la faudrait. »)
+  demander('Es-tu sûr de supprimer ce jeu ?', '« ' + (j.nom || 'Sans nom') + ' » sera gardé dans « Jeux supprimés », dans le menu ☰ : tu pourras le reprendre.' + (j.enLigne ? ' Sa page en ligne reste.' : ''), 'Oui, le supprimer', () => retirerJeu(j));
+}
 function retirerJeu(j){
   const i = P.jeux.indexOf(j); if(i < 0) return;
   P.jeux.splice(i, 1); P.corbeille.unshift({quand: new Date().toISOString(), jeu: j});
@@ -5343,6 +5476,7 @@ async function poserFichiers(paires){   // [[cle, fichier]] : chacun envoyé sur
     }
   } finally { enCours = false; }
   if(onglet === 'afaire') rendreAfaire();
+  if(onglet === 'jeu' && jOng === 'images') rendreStory();   // V88
   rendreMenu();   // le compteur « à faire / en tout » du menu suit
   if(err.length) etat(err[0] + (ok ? ' (' + ok + ' autre' + (ok > 1 ? 's' : '') + ' mis à leur place)' : ''), 'err');
   else if(ok) etat(ok > 1 ? ok + ' fichiers sont à leur place ✓' : '« ' + der + ' » est à sa place ✓', 'ok');
