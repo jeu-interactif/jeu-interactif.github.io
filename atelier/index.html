@@ -87,7 +87,8 @@ a{color:var(--acc)}
 /* V86 : le jeu, mis en page comme une page */
 #p-jeu .familles-boite{margin-top:2px}
 .j-choix{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.j-choix [aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201a}
-.j-explique{min-height:2.6em}
+.j-principe{width:100%;min-height:9em;margin-top:4px}   /* V87 : « Le principe du jeu » (Luc) */
+.j-dd{display:flex;align-items:center;gap:12px;margin:4px 0 8px}.j-dd .lib{margin:0}   /* V87 : « Type d'ambiance ▾ » */
 .j-video{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}.j-video small{display:block;color:var(--soft)}.j-video-etat{color:var(--acc);width:1em}
 .j-ia-cle{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.j-ia-cle .champ{flex:1 1 220px;margin:0}
 .j-ia-err{color:#ffb4a8;border-left:3px solid #e5484d;padding:4px 10px;margin:6px 0}
@@ -1063,7 +1064,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V86</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V87</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1074,7 +1075,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=86"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=87"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1167,9 +1168,10 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
       <div class="j-onglet" data-jo="concept">
         <div class="j-ligne"><span class="lib">Nombre de joueurs</span><div id="jJoueurs"></div></div>
         <div class="j-ligne"><span class="lib" id="libJPrix">Type de jeu</span><div class="seg" id="jPrix" role="group" aria-labelledby="libJPrix"></div></div>
-        <h3 class="q-partie-t">L'ambiance</h3><div class="j-choix" id="jAmbiance"></div><p class="aide j-explique" id="jAmbianceTxt"></p>
-        <h3 class="q-partie-t">L'objectif</h3><div class="j-choix" id="jObjectif"></div>
-        <label class="champ"><span class="lib">Son concept</span><textarea id="jConcept" placeholder="L'histoire, le but, l'ambiance… (touche un objectif : une idée s'écrit ici)"></textarea></label>
+        <h3 class="q-partie-t">L'ambiance</h3><div class="j-ligne j-dd" id="jAmbiance"></div>
+        <label class="champ"><span class="lib">Ce que l'IA qui dessine doit en savoir</span><textarea id="jAmbianceTxt" rows="3" placeholder="Choisis un type d'ambiance : son texte s'écrit ici, et tu le changes comme tu veux (une ambiance qui fait peur…)."></textarea></label>
+        <h3 class="q-partie-t">L'objectif</h3><div class="j-ligne j-dd" id="jObjectif"></div>
+        <h3 class="q-partie-t" id="libJConcept">Le principe du jeu</h3><textarea id="jConcept" class="j-principe" aria-labelledby="libJConcept" placeholder="Le principe du jeu : l'histoire, le but… (choisis un type d'objectif : une idée s'écrit ici, puis tu la changes comme tu veux)"></textarea>
       </div>
       <div class="j-onglet" data-jo="histoire" hidden><div id="jHistoire"></div></div>
       <div class="j-onglet" data-jo="images" hidden>
@@ -1330,13 +1332,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=86"></script>
-<script src="qr.js?v=86"></script>
+<script src="../decors/manoir.js?v=87"></script>
+<script src="qr.js?v=87"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=86"></script>
-<script src="../moteur/sons.js?v=86"></script>
-<script src="../moteur/projet.js?v=86"></script>
-<script src="stock.js?v=86"></script>
-<script src="atelier.js?v=86"></script>
+<script src="../moteur/enigmes.js?v=87"></script>
+<script src="../moteur/sons.js?v=87"></script>
+<script src="../moteur/projet.js?v=87"></script>
+<script src="stock.js?v=87"></script>
+<script src="atelier.js?v=87"></script>
 </body>
 </html>

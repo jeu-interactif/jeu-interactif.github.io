@@ -764,7 +764,7 @@ function completer0(p){
             adresse: j.adresse || null, enLigne: j.enLigne || null, pages: pages.length ? pages : [pageVide('Accueil')],
             cote: (tableau(j.cote) || []).map(normPage),
             concept: typeof j.concept === 'string' ? j.concept : '', chapitre: typeof j.chapitre === 'string' ? j.chapitre : '', joueurs: Math.max(1, Math.round(+j.joueurs || 1)), prix: j.prix === 'payant' ? 'payant' : 'gratuit',
-            ambiance: typeof j.ambiance === 'string' ? j.ambiance : '', objectif: typeof j.objectif === 'string' ? j.objectif : '',   // V86 : son concept
+            ambiance: typeof j.ambiance === 'string' ? j.ambiance : '', ambianceTexte: typeof j.ambianceTexte === 'string' ? j.ambianceTexte : '', objectif: typeof j.objectif === 'string' ? j.objectif : '',   // V86 : son concept
             ...(j.histoireIA ? {histoireIA: j.histoireIA} : {}),   // V86 : « Création de l'histoire »
             ...(j.repart ? {repart: normRegl(j.repart)} : {})};   // V79 : les règles de répartition entre les téléphones
   };
@@ -4539,13 +4539,18 @@ function choisirJOng(k){ jOng = J_NOMS[k] ? k : 'concept';
   document.querySelectorAll('#p-jeu [data-jo]').forEach(d => { d.hidden = d.dataset.jo !== jOng; });
   $('jTitreFam').textContent = J_NOMS[jOng]; if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'videos') rendreVideosJ(); }
 $('jFam').onclick = ev => { const b = ev.target.closest('[data-jf]'); if(b) choisirJOng(b.dataset.jf); };
+/* V87 (Luc, 10/12 : « à côté du mot ambiance […] en dessous, je veux le mot type d'ambiance, et là, le carré, et quand je clique, ça développe […] je veux pas toutes ces touches
+   qui gênent à la vue […] je ne peux pas modifier le texte […] j'ai besoin de le modifier ») : une liste déroulante (comme Word), puis son texte, qu'on écrit ; pareil pour l'objectif */
+const ambTexte = j => { const a = AMBIANCES.find(x => x[0] === j.ambiance); return typeof j.ambianceTexte === 'string' && j.ambianceTexte.trim() ? j.ambianceTexte : a ? a[2] : ''; };
 function rendreConceptJ(j){
-  $('jAmbiance').innerHTML = AMBIANCES.map(([k, n]) => `<button type="button" class="petit" data-amb="${k}" aria-pressed="${j.ambiance === k}">${esc(n)}</button>`).join('');
-  const a = AMBIANCES.find(x => x[0] === j.ambiance); $('jAmbianceTxt').textContent = a ? a[2] : 'Touche une ambiance : elle dit à l’IA qui dessine les images ce qu’il faut faire.';
-  $('jObjectif').innerHTML = OBJECTIFS.map(([k, n]) => `<button type="button" class="petit" data-obj="${k}" aria-pressed="${j.objectif === k}">${esc(n)}</button>`).join('');
+  const a = AMBIANCES.find(x => x[0] === j.ambiance), o = OBJECTIFS.find(x => x[0] === j.objectif);
+  $('jAmbiance').innerHTML = `<span class="lib">Type d’ambiance :</span>` + dd(esc(a ? a[1] : 'À choisir'), `<button type="button" data-amb="" aria-pressed="${!a}">Aucune</button>` + AMBIANCES.map(([k, n]) => `<button type="button" data-amb="${k}" aria-pressed="${j.ambiance === k}">${esc(n)}</button>`).join(''), {titre: 'Type d’ambiance'});
+  const t = $('jAmbianceTxt'); if(document.activeElement !== t) t.value = ambTexte(j);
+  $('jObjectif').innerHTML = `<span class="lib">Type d’objectif :</span>` + dd(esc(o ? o[1] : 'À choisir'), `<button type="button" data-obj="" aria-pressed="${!o}">Aucun</button>` + OBJECTIFS.map(([k, n]) => `<button type="button" data-obj="${k}" aria-pressed="${j.objectif === k}">${esc(n)}</button>`).join(''), {titre: 'Type d’objectif'});
 }
-$('jAmbiance').onclick = ev => { const b = ev.target.closest('[data-amb]'), j = jeuCourant(); if(!b || !j) return; j.ambiance = j.ambiance === b.dataset.amb ? '' : b.dataset.amb; changer(false); rendreConceptJ(j); };
-$('jObjectif').onclick = ev => { const b = ev.target.closest('[data-obj]'), j = jeuCourant(); if(!b || !j) return; const o = OBJECTIFS.find(x => x[0] === b.dataset.obj);
+$('jAmbianceTxt').oninput = ev => { const j = jeuCourant(); if(!j) return; const a = AMBIANCES.find(x => x[0] === j.ambiance); j.ambianceTexte = a && ev.target.value === a[2] ? '' : ev.target.value; changer(false); };
+$('jAmbiance').onclick = ev => { const b = ev.target.closest('[data-amb]'), j = jeuCourant(); if(!b || !j) return; fermerDD(); j.ambiance = b.dataset.amb; j.ambianceTexte = ''; changer(false); rendreConceptJ(j); };   // une autre ambiance : son texte d'origine (on le réécrit ensuite)
+$('jObjectif').onclick = ev => { const b = ev.target.closest('[data-obj]'), j = jeuCourant(); if(!b || !j) return; fermerDD(); if(!b.dataset.obj){ j.objectif = ''; changer(false); rendreConceptJ(j); return; } const o = OBJECTIFS.find(x => x[0] === b.dataset.obj);
   const avant = OBJECTIFS.find(x => x[0] === j.objectif), c = (j.concept || '').trim();
   j.objectif = o[0]; if(!c || (avant && c === avant[2])) { j.concept = o[2]; $('jConcept').value = o[2]; }   // une idée s'écrit dessous ; ce que Luc a écrit reste
   changer(false); rendreConceptJ(j); };
@@ -4572,7 +4577,7 @@ function demandeHistoire(j, H, seule){
   const amb = AMBIANCES.find(x => x[0] === j.ambiance), obj = OBJECTIFS.find(x => x[0] === j.objectif);
   const stock = P.enigmes.map(q => '- ' + q.id + ' : ' + (q.nom || '') + (q.principe ? ' (' + q.principe + ')' : '')).join('\n');
   let t = 'Tu écris l’histoire d’un jeu d’énigmes en français, joué sur téléphone, seul ou à plusieurs.\n'
-    + 'Le jeu : « ' + (j.nom || 'Sans nom') + ' ».\n' + (j.concept ? 'Son concept : ' + j.concept + '\n' : '') + (amb ? 'L’ambiance : ' + amb[1] + ' — ' + amb[2] + '\n' : '') + (obj ? 'L’objectif : ' + obj[1] + '\n' : '')
+    + 'Le jeu : « ' + (j.nom || 'Sans nom') + ' ».\n' + (j.concept ? 'Le principe du jeu : ' + j.concept + '\n' : '') + (amb || ambTexte(j) ? 'L’ambiance : ' + (amb ? amb[1] + ' — ' : '') + ambTexte(j) + '\n' : '') + (obj ? 'L’objectif : ' + obj[1] + '\n' : '')
     + 'Joueurs : ' + (j.joueurs || 1) + '.\n'
     + 'Les modèles d’énigmes de l’atelier (choisis pour chaque énigme l’un de ces identifiants) :\n' + stock + '\n';
   if(H.histoire) t += '\nL’histoire générale déjà écrite :\n' + H.histoire + '\n';
@@ -4657,7 +4662,7 @@ function lancerImagesHist(j, H){   // chaque énigme validée devient sa page (l
   H.enigmes.filter(e => e.ok).forEach(e => { if(j.pages.some(p => p.ia === e.id)) return;
     const q = trouver(P.enigmes, e.modele) || {id: e.modele || '', nom: e.titre}, p = pageVide(e.titre || 'Énigme'); p.type = 'enigme'; p.ia = e.id;
     p.enigme = q.id ? modeleQ(q) : E.modele('simple', null); p.enigme.titre = e.titre; p.enigme.texte = e.histoire; p.enigme.etiquettes = [];
-    p.enigme.photo = ''; p.enigme.photoIdee = [e.decor, amb ? 'Ambiance : ' + amb[2] : ''].filter(Boolean).join(' ');
+    p.enigme.photo = ''; p.enigme.photoIdee = [e.decor, ambTexte(j) ? 'Ambiance : ' + ambTexte(j) : ''].filter(Boolean).join(' ');
     p.enigme = E.normaliser(p.enigme); assurerBlocs(p); j.pages.splice(j.pages.length > 2 ? j.pages.length - 1 : j.pages.length, 0, p); if(q.id && !j.enigmes.includes(q.id)) j.enigmes.push(q.id); n++; });
   H.lance = true; changer(true); rendreCote();
   etat(n ? n + ' énigme' + (n > 1 ? 's' : '') + ' en page, leurs photos dans « Les images à faire » ✓' : 'Ces énigmes ont déjà leur page.', 'ok'); choisirOnglet('afaire');
@@ -6411,7 +6416,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   // à droite : La page
   ['#pgTitre', 'Le nom de la page', 'Touche-le et écris : il change aussi à gauche. Le titre sur la page qui avait le même texte change avec lui. En dessous, ce qu’il y a sur la page.'],
   ['#jTitre', 'Le jeu', 'Le jeu entier : son nom (écris-le dans le titre), son concept, le nombre de joueurs, son type, et le mettre en ligne pour les joueurs.'],
-  ['#jConcept', 'Son concept', 'L\'histoire, le but, l\'ambiance : pour toi, les joueurs ne le voient pas.'],
+  ['#jConcept', 'Le principe du jeu', 'L\'histoire, le but : pour toi et pour l\'IA qui écrit l\'histoire ; les joueurs ne le voient pas.'],
   ['#jJoueurs', 'Nombre de joueurs', 'Combien de joueurs peuvent jouer ensemble. Pour l\'instant, c\'est noté ; les parties à plusieurs viendront avec le serveur.'],
   ['#jPrix', 'Type de jeu', 'Gratuit ou payant. Pour l\'instant, c\'est noté ; le paiement viendra plus tard.'],
   ['#mCorbeille', 'Jeux supprimés', 'Les jeux retirés de l\'atelier : rien n\'est perdu. « Remettre » le fait revenir ; « Effacer » l\'efface pour de bon (avec une question avant).'],
