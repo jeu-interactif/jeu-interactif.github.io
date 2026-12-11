@@ -18,7 +18,8 @@ const imagesTouches = p => (p.elements || []).filter(e => e.type === 'touche' &&
   .concat(...(p.elements || []).filter(e => e.type === 'touche' && !e.cote && e.attente).map(e => ['image', 'video', 'son'].map(k => e.attente[k]).filter(v => v && !/^[ae]:/.test(v)).map(v => ({type: 'image', image: v}))));   // V83 : la fenêtre d'attente : son image, sa vidéo, sa musique
 const imagesVoix = p => (p.elements || []).filter(e => e.type === 'texte' && !e.cote && e.enreg).map(e => ({type: 'image', image: e.enreg}));   // V61 : la voix enregistrée d'un texte
 const imagesSons = p => (p.sons || []).map(x => x && x.son).concat([(p.transition || {}).son]).filter(v => v && !/^[ae]:/.test(v)).map(id => ({type: 'image', image: id}));   // V63 : ses fonds sonores, le son du passage
-const imagesPage = (P, p, j) => imagesEnigme(p).concat(imagesPersos(P, p, j), imagesTouches(p), imagesVoix(p), imagesSons(p));
+const imagesEnvoi = p => window.Enigmes && Enigmes.imagesFen ? (p.elements || []).filter(e => e.type === 'image' && !e.cote && e.envoi).flatMap(e => [...Enigmes.imagesFen({envoi: e.envoi}, new Set())]).map(id => ({type: 'image', image: id})) : [];   // V95 : la fenêtre d'une vidéo envoyée
+const imagesPage = (P, p, j) => imagesEnigme(p).concat(imagesPersos(P, p, j), imagesTouches(p), imagesVoix(p), imagesSons(p), imagesEnvoi(p));
 // enLigne : le jeu fini (ses photos dans son dossier, sans les pages mises de côté) ; sinon : le moteur est dans moteur/, les photos de l'atelier dans ../atelier/images/
 function resoudre(P, j, enLigne, apercuSrc){
   const imgs = {}, AP = apercuSrc || {};

@@ -919,6 +919,10 @@ function brancher(){
     if(part) Mx.parts = Object.assign({}, Mx.parts, {[part]: pos}); else Mx.pos = pos;
     changer(); if(famille === 'enigme' && pageCourante() === pg){ rendreQ(pg); setTimeout(() => montrerMsg({k, i: 0}, true), 60); }   // « ⊙ Remettre au centre » apparaît
     etat(part ? 'Déplacé dans la fenêtre (« Remettre au centre » pour revenir)' : 'La fenêtre est déplacée (« Remettre au centre » pour revenir)', 'info'); };
+  m.quandFen = (pid, cle, id, pos) => {   // V95 : un élément de « La fenêtre » glissé dans l'aperçu (pos) ou touché (son dossier s'ouvre)
+    const p = pageCourante(); if(!p || p.id !== pid) return; const c = fenCible(cle), e = c && c.F.els.find(x => x.id === id); if(!e) return;
+    if(pos){ e.x = pos.x; e.y = pos.y; } fenFam[cle] = e.type; fenOuv[cle] = id; if(/^i\d+$/.test(cle)) indOuv = +cle.slice(1);
+    if(pos) etat('Déplacé dans la fenêtre', 'info'); fenRefaire(c); };
   m.quandNoms = x => {   // V84 : le téléphone 1 a validé les noms : à plusieurs, les autres téléphones arrivent, avec ces prénoms
     if(mode !== 'essayer' || !x || x.ensemble !== 'chacun') return; const N = Math.max(1, Math.min(4, new Set((x.joueurs || []).map(z => +z.tel || 1)).size)); if(N < 2) return;
     if(nTel < 2) return;   // V84 : « Essayer » seul : un seul téléphone, même à plusieurs joueurs
@@ -1184,7 +1188,7 @@ function outilsT(o){   // o.A(outil, valeur) : l'action de chaque outil ; chaque
 const IC_STYLO = '<svg class="zt-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.3 2a1.6 1.6 0 0 1 2.3 0l.4.4a1.6 1.6 0 0 1 0 2.3l-8.6 8.6-3.5.9.9-3.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.8 3.5l2.7 2.7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
 let ztOuvert = '';   // la mise en page ouverte : 'z|<élément>|<clé>' une écriture, 'p|<élément>|<partie>', 'm|<élément>|<message>', 'b|<élément>' le bloc, 'el|<élément>' un titre, un texte, une touche
 let ZC = null;       // le dossier qu'on fait : {eb, pre, seul : {clé : partie} (une partie d'une seule case : ses outils au bout de sa case), seuls, traits}
-const ZONE_TOUCHE = /(^|\.)(bouton|continuer|verifier|effacer|attendre|valider|unSeul|chacun|telephone|suite|ecouter|voir|precedent|suivant)$|^indiceBouton$/;
+const ZONE_TOUCHE = /(^|\.)(bouton|continuer|verifier|effacer|attendre|valider|unSeul|chacun|telephone|suite|ecouter|voir|precedent|suivant)$|^indiceBouton$|^vote\.(oui|non|note)$|^envoi\.(reecouter|envoyer|lire|relire)$/;   // V95 : « Oui », « Non », « C'est noté » ; les touches de la vidéo envoyée
 const ZONE_SANS = /^(objet\.nom|plan\.idee|ordre\.code)$|\.acceptes(\.\d+)?$|Idee$/;   // ce qui s'écrit sans se voir dans le jeu
 const ztB = (c, quoi) => { const t = 'La mise en page' + (quoi ? ' : ' + quoi : '');
   return `<button type="button" class="zt-b" data-zt-b="${esc(c)}" aria-expanded="${ztOuvert === c}" title="${esc(t)}" aria-label="${esc(t)}">${IC_STYLO}</button>`; };
@@ -1271,6 +1275,7 @@ function msgDe(t){
   const g = t && t.closest && t.closest('#panneau .q-msgpart'); if(!g) return null;
   const v = t.closest('.q-version, .zt-l, .champ'), c = v && v.querySelector('[data-k]'), k = c ? c.dataset.k : '', m = /^reponse\.fauxAutres\.(\d+)\./.exec(k);
   if(k === 'reponse.attendre') return {k: 'attendre', i: 0};   // V86 : l'aperçu montre la touche qui attend
+  if(g.dataset.msgi) return {k: g.dataset.msg, i: /^\d+$/.test(g.dataset.msgi) ? +g.dataset.msgi : g.dataset.msgi};   // V95 : l'indice ouvert ('k2'), la vidéo ouverte
   return {k: g.dataset.msg, i: m ? +m[1] + 1 : k === 'reponse.fauxHeure' ? 'fauxHeure' : k === 'reponse.fauxQui' ? 'fauxQui' : 0};
 }
 function montrerMsg(o, encore){
@@ -2548,6 +2553,7 @@ function rendreFiche(){
   if(bouge) h += `<div class="oui-non"><span id="lfAnime">L'image</span><div class="seg" id="fAnime" role="group" aria-labelledby="lfAnime"></div></div>`;
   if(imF && imF.type === 'video' && !e.fixe) h += `<div class="oui-non"><span id="lfSon">Le son</span><div class="seg" id="fSon" role="group" aria-labelledby="lfSon"></div></div>`;   // V35
   if(imF && imF.type === 'video') h += `<label class="champ"><span class="lib">Le texte de la vidéo</span><textarea id="fVTexte" rows="2" placeholder="Ce qui est dit dans la vidéo">${esc(e.videoTexte || '')}</textarea></label>`;   // V56
+  if(imF && imF.type === 'video' && e.son && !e.fixe) h += envoiElUI(e);   // V95 : vue sur un téléphone, elle s'envoie à un autre
   if(dessin) h += '<div class="reglages-el" id="fReglages"></div>';
   if(e.type === 'image') h += htmlEffet(e, e.id);   // V66
   f.classList.toggle('fiche-to', e.type === 'touche');   // V33 : le dossier d'une touche, serré (Luc : « l'objectif étant de gagner en hauteur »)
@@ -2601,7 +2607,7 @@ function rendreFiche(){
   if(e.type === 'touche' && !e.voir && e.fonction && ATT_FT.includes(e.fonction.type)) h += fenAttT(e);   // V83 : la fenêtre d'attente
   const qv = e.type === 'touche' && e.fonction && e.fonction.type === 'voir' && jeuCourant() ? trouver(toutes(jeuCourant()), e.fonction.cible) : null;
   if(qv){ const n0 = qv.elements.length; assurerPoursuivre(qv); if(qv.elements.length !== n0) changer(true); h += `<div id="fVoir">${qTitre('Sur « ' + (qv.nom || 'Sans nom') + ' »')}<button type="button" class="mp-btn" id="fVoirPage" data-cible="${esc(qv.id)}" aria-label="Régler la touche « Poursuivre » de « ${esc(qv.nom || 'Sans nom')} »">${miniPage(qv, format)}</button></div>`; }   // V64
-  f.innerHTML = h; f.onclick = clic;
+  f.innerHTML = h; f.onclick = clic; brancherFenPas();   // V95 : les ▲▼ de « La fenêtre » (une vidéo envoyée)
   if(e.type === 'image'){   // V57 (Luc, 08/12 : « ce trait je veux qu'il disparaisse […] le haut de la touche supprimer soit à la même hauteur que le haut de la case choisir la photo. Comme ça nous fera gagner de la hauteur »)
     const lg = f.querySelector('.cph-ligne'), n = $('imNom'); if(sup && lg) lg.appendChild(sup);
     const jy = $('fJoy'); if(sup && lg && jy){ const d = document.createElement('div'); d.className = 'cph-droite'; const l = jy.previousElementSibling; if(l && l.classList.contains('lib-pas')) l.remove(); lg.appendChild(d); d.append(sup, jy); }   // V86 (Luc : « en dessous du mot supprimer […] comme un petit joystick »)
@@ -2611,7 +2617,7 @@ function rendreFiche(){
   if($('fMontrer')){ const fm = $('fMontrer'); fm.oninput = () => { if(fm.value.trim()) e.montrer = fm.value; else delete e.montrer; changer(); }; }   // V43 ; V56 : le storyboard, dans le carré
   if($('fVTexte')){ const z = $('fVTexte'); z.oninput = () => { if(z.value.trim()) e.videoTexte = z.value; else delete e.videoTexte; changer(); }; }
   if(bouge) seg($('fAnime'), [[false, 'Animée'], [true, 'Fixe']], () => !!e.fixe, v => { if(v) e.fixe = true; else delete e.fixe; changer(true); rendreFiche(); });
-  if($('fSon')) seg($('fSon'), [[false, 'Sans, en boucle'], [true, 'Avec, une fois']], () => !!e.son, v => { if(v) e.son = true; else delete e.son; changer(true); });   // V35 : un personnage qui parle
+  if($('fSon')) seg($('fSon'), [[false, 'Sans, en boucle'], [true, 'Avec, une fois']], () => !!e.son, v => { if(v) e.son = true; else delete e.son; changer(true); rendreFiche(); });   // V95 : avec le son, « Envoyer vers » se règle dessous   // V35 : un personnage qui parle
   if(dessin){
     const r = $('fReglages');
     REGLAGES.forEach(([k, lib, opts]) => {
@@ -2897,7 +2903,7 @@ function remplirGPT(p, o){
   if(S(o.titre)) X.titre = S(o.titre);
   if(S(o.texte)) X.texte = S(o.texte);
   if(S(o.photoIdee)) X.photoIdee = S(o.photoIdee);
-  if(L(o.indices).length) X.indices = L(o.indices).slice(0, 6);
+  if(L(o.indices).length){ X.indices = L(o.indices).slice(0, 6); X.indicesF = []; }   // V95 : de nouveaux indices (leurs fenêtres repartent de zéro)
   ['question', 'gagneTitre', 'gagneTexte', 'faux'].forEach(k => { if(S(r[k])) X.reponse[k] = S(r[k]); });
   const fa = L(r.fauxAutres); if(fa.length) X.reponse.fauxAutres = fa.slice(0, 4).map(t => ({texte: t, fond: ''}));
   if(X.modele === 'simple'){
@@ -3273,7 +3279,8 @@ function dossierQ(p, X, b){
     const V = qVers(X, 'video')[qVi(X, 'video')], W = V.v, P = V.k;   // V68 : la vidéo ouverte
     h += qOnglets(X, 'video') + qChamp('Le texte de la vidéo', P + 'texte', W.texte, true)
       + casePh({act: 'qvideo', im: W.video, sorte: 'video', ouvert: qPhoto === 'qvideo', aide: 'La vidéo que le joueur regarde en grand, avec le son.', sans: 'vsans', plus: qPlusB(X, 'video'),
-          idee: {attr: `data-k="${P}idee"`, v: W.idee, ph: 'Ce que la vidéo doit montrer (pour la demander à une IA, Google Flow…)'}, galerie: qGalerie('qvideo', W.video, '', 'video')}); }
+          idee: {attr: `data-k="${P}idee"`, v: W.idee, ph: 'Ce que la vidéo doit montrer (pour la demander à une IA, Google Flow…)'}, galerie: qGalerie('qvideo', W.video, '', 'video')});
+    envoiUI(X).forEach(z => apres.push(z)); }   // V95 : vue, elle s'envoie à un autre téléphone ; la fenêtre qu'il reçoit
   else if(b.id === 'regles') h += qChamp('Le titre', 'regles.titre', X.regles.titre) + qChamp('Les règles', 'regles.texte', X.regles.texte, true);
   else if(b.id === 'heures') h += `<div class="champ"><span class="lib">Les heures (${X.heures.length})</span>${qListe(X.heures, 'heures', 'heure', false, 2)}${X.heures.length < E.MAXI_H ? '<button type="button" class="petit" data-a="heure+">＋ Une heure</button>' : ''}</div>`;
   else if(b.id === 'plan'){
@@ -3461,13 +3468,21 @@ function dossierQ(p, X, b){
       apres.push(['Piège ' + (i + 1) + ' : ' + E.nomP(d, so), x]); });
     if(L.length) apres.push(['L’annonce sur la page', `<p class="q-aide">${esc(AIDE_ANNONCE_P)}</p>` + qChamp('Son texte', 'pieges.annonce', P.annonce, true)]);
   }
-  else if(b.id === 'indices'){ h += `<div class="champ"><span class="lib">Les indices, un à la fois</span>${qListe(X.indices, 'indices', 'indice', true)}<button type="button" class="petit" data-a="indice+">＋ Un indice</button></div>`;
+  else if(b.id === 'indices'){ const V = X.vote || {}, vv = fenVoteVu(X);
+    /* V95 (Luc : « le premier, c'est « La fenêtre ». Dedans, les onglets : le fond, image, titre, texte, touche, son. Puis le titre « Les indices », et de nouveau des onglets […] avec
+       la mention plus ») : « La fenêtre » (celle de chaque indice et de la demande d'un indice ; son allure de toujours au bout de son stylo), puis « Indice 1, Indice 2… ＋ » ;
+       le titre de la fenêtre, « Oui », « Non », « C'est noté » sont ses premiers onglets (Titres, Touches), chacun son stylo */
+    h += `<div class="q-msgpart" data-msg="${vv ? 'vote' : 'indice'}" data-msgi="${vv ? 0 : 'k' + Math.max(0, Math.min(X.indices.length - 1, indOuv))}">` + ztTitre('La fenêtre', 'm|' + (eb ? eb.id : 'q') + '|indice', qMsg(X, 'indice'))
+      + `<p class="q-aide">${esc(AIDE_FEN)}</p>` + fenUI('indice', X.fenetres.indice, {taille: true, natifs: {
+        titre: [{k: 'vote.titre', nom: 'Le titre de l’indice', v: V.titre, ph: 'Indice {n}', aide: '{n} : le numéro de l’indice.'}],
+        touche: [{k: 'vote.oui', nom: V.oui.trim() || 'Oui', v: V.oui, ph: 'Oui', aide: 'La touche pour dire oui, quand un joueur demande un indice.'}, {k: 'vote.non', nom: V.non.trim() || 'Non', v: V.non, ph: 'Non', aide: 'La touche pour dire non.'},
+          {k: 'vote.note', nom: V.note.trim() || 'C’est noté', v: V.note, ph: 'C’est noté', aide: 'Elle ferme l’indice, qui se range en bas de son bloc.'}]}}) + '</div>'
+      + qTitre('Les indices') + `<p class="q-aide">${esc(AIDE_IND)}</p>` + indicesUI(X);
     apres.push(['La touche', qChamp('Son texte', 'indiceBouton', X.indiceBouton), 'touche']);   // V40 : dans l'ordre de la page : les indices, puis la touche
-    const V = X.vote || {};   // V65 (Luc : « une fenêtre qui dit « Un des joueurs réclame un indice. Êtes-vous d'accord ? » […] Et il va falloir qu'on définisse à quoi ressemble cette fenêtre ») : ses mots, puis son allure
-    apres.push(['Quand un joueur demande un indice', `<p class="q-aide">${esc(AIDE_VOTE)}</p>` + qChamp('La question', 'vote.question', V.question, true) + qChamp('La touche pour dire oui', 'vote.oui', V.oui)
-      + qChamp('La touche pour dire non', 'vote.non', V.non) + qChamp('Sur le téléphone qui attend les autres', 'vote.attente', V.attente, true) + qChamp('Si quelqu’un dit non', 'vote.refus', V.refus)
-      + qChamp('… et qui ({prenom} : son prénom)', 'vote.refusDe', V.refusDe), 'msg:vote']);
-    apres.push(['La fenêtre de l’indice', `<p class="q-aide">${esc(AIDE_INDICE)}</p>` + qChamp('Son titre ({n} : le numéro de l’indice)', 'vote.titre', V.titre) + qChamp('Sa touche', 'vote.note', V.note), 'msg:indice']); }
+    // V65 (Luc : « une fenêtre qui dit « Un des joueurs réclame un indice. Êtes-vous d'accord ? » […] Et il va falloir qu'on définisse à quoi ressemble cette fenêtre ») : ses mots, puis son allure (V95 : « Oui », « Non » sont dans « La fenêtre »)
+    apres.push(['Quand un joueur demande un indice', `<p class="q-aide">${esc(AIDE_VOTE)}</p>` + qChamp('La question', 'vote.question', V.question, true)
+      + qChamp('Sur le téléphone qui attend les autres', 'vote.attente', V.attente, true) + qChamp('Si quelqu’un dit non', 'vote.refus', V.refus)
+      + qChamp('… et qui ({prenom} : son prénom)', 'vote.refusDe', V.refusDe), 'msg:vote']); }
   const partieT = ([t, x, part]) => part && part.indexOf('msg:') === 0 ? qMsgPart(X, part.slice(4), t, x, eb)   // V62 : un message
     : !part || !ZC || ZC.seuls.has(part) ? qTitre(t) + x : ztTitre(t, 'p|' + eb.id + '|' + part, qPartie(eb, part, 'q')) + x;   // une partie (les chiffres, les touches…) : ses outils au bout de son titre
   const rp = b.id === 'reponse' && X.modele === 'simple' ? qRepPlus(X) : '';   // V86 : « Ajouter une réponse »
@@ -3595,6 +3610,183 @@ function qMsg(X, k){   // V42 : l'allure d'un message : k = 'bon' (quand c'est t
 }
 const voirMsg = (k, i) => setTimeout(() => { const m = M(); if(m && m.message){ msgVu = k + '|' + (i || 0); m.message(k, i || 0); } }, 280);   // V42 : dans l'aperçu
 const qMsgPart = (X, k, t, x, eb) => `<div class="q-msgpart" data-msg="${k}">` + ztTitre(t, 'm|' + (eb ? eb.id : 'q') + '|' + k, qMsg(X, k)) + x + '</div>';   // V62 : un message : son allure au bout de son titre ; l'aperçu le montre
+/* ---------- V95 (Luc, 11/12 : « toutes les fenêtres pop-up qui apparaissaient, je voulais pouvoir y avoir la possibilité de modification […] La fenêtre, et dedans les onglets :
+   le fond, image, titre, texte, touche, son […] puis le titre « Les indices », et de nouveau des onglets, comme les images, avec la mention plus […] utilise les MÊMES présentations
+   qu'on a déjà faites […] des onglets quand on rajoute des éléments, comme sur un tableau ») : « La fenêtre » d'une fenêtre qui s'ouvre par-dessus le jeu (Enigmes.normFenetre) :
+   ses petites touches Fond, Images, Titres, Textes, Touches, Son (comme les petits onglets « Photo 1, Photo 2 » d'un bloc), puis, comme sur une page, les onglets « Image 1,
+   Image 2… ＋ » et le dossier de chacun (son contenu d'abord, puis son allure au bout du stylo, sa place). Les actions : data-a="fen|<cle>|<geste>|<id>|<valeur>" ;
+   cle : 'indice' (la fenêtre des indices), 'i<k>' (celle de l'indice k), 'envoi' (la vidéo envoyée, dans l'énigme), 'el~<élément>' (une vidéo de la page) ---------- */
+const FAM_FEN = [['fond', 'Fond'], ['image', 'Images'], ['titre', 'Titres'], ['texte', 'Textes'], ['touche', 'Touches'], ['son', 'Son']];
+const NOM_FEN = {image: 'Image', titre: 'Titre', texte: 'Texte', touche: 'Touche'};
+const fenFam = {}, fenOuv = {};   // la petite touche ouverte de chaque fenêtre ; l'élément (son onglet) ouvert
+let fenPh = '', indOuv = -1, FENPAS = [];   // le carré « Choisir » ouvert ('cle|cible') ; l'indice ouvert ; les ▲▼ à brancher après le dessin
+const AIDE_FEN = 'La fenêtre qui s’ouvre par-dessus le jeu : son fond (une couleur, ou une image placée et agrandie), sa taille, et ce qu’on y pose (images, titres, textes, touches), comme sur une page. Dans l’écran du centre, glisse ce que tu as posé.';
+const AIDE_IND = 'Chaque indice est une fenêtre : un texte, une image ou une vidéo ; il peut avoir son propre fond, ses images, ses titres, ses textes (en plus de ceux de « La fenêtre »).';
+const AIDE_ENVOI = 'À plusieurs téléphones : la vidéo vue, son image montre « Réécouter » et « Envoyer vers » ; « Envoyer vers » propose les autres téléphones avec les prénoms de la page des joueurs. Sur un seul téléphone : rien de tout cela.';
+const AIDE_RECUE = 'Sur le téléphone qui la reçoit : cette fenêtre, « Lire », la vidéo, puis « Relire ». La croix en haut à droite la ferme : la vidéo n’y reste pas.';
+const fenA = (cle, ...x) => ['fen', cle].concat(x).join('|');
+function fenCible(cle){   // la fenêtre réglée : {F, p, X, e, voir()}
+  const p = pageCourante(), E = QE(); if(!p || !E || !cle) return null;
+  if(cle.indexOf('el~') === 0){ const e = trouver(p.elements, cle.slice(3)); if(!e) return null; e.envoi = E.normEnvoi(e.envoi); return {p, e, F: e.envoi.fen, voir: () => voirEnvoiEl(e.id)}; }
+  const X = p.enigme; if(!X || !X.fenetres) return null;
+  if(cle === 'indice') return {p, X, F: X.fenetres.indice, voir: () => { const v = fenVoteVu(X); voirFenMsg(v ? 'vote' : 'indice', v ? 0 : 'k' + Math.max(0, Math.min(X.indices.length - 1, indOuv))); }};
+  if(/^i\d+$/.test(cle)){ const z = X.indicesF[+cle.slice(1)]; return z ? {p, X, F: z.fen, voir: () => voirFenMsg('indice', 'k' + cle.slice(1))} : null; }
+  if(cle === 'envoi') return {p, X, F: X.envoi.fen, voir: () => voirFenMsg('envoi', qVi(X, 'video'))};
+  return null;
+}
+const fenVoteVu = X => !X.indices.length || /^n:vote\.(oui|non)$/.test(fenOuv.indice || '');   // Oui, Non : la demande d'un indice ; sinon la fenêtre d'un indice
+function voirFenMsg(k, i){ setTimeout(() => montrerMsg({k, i}, true), 60); }
+function voirEnvoiEl(id){ const m = M(); if(m && m.voirEnvoi) try{ m.voirEnvoi(id, true); }catch(e){} }
+function fenRefaire(c, sans){ changer(true);
+  if(famille === 'enigme' && c.X) rendreQ(c.p); else { rendreCalques(); rendreFiche(); }
+  if(!sans) c.voir(); }
+const fenGal = (cle, cible, choisi, sorte) => fenPh === cle + '|' + cible ? `<div class="fonds-galerie fen-galerie" data-fpour="${esc(cle + '|' + cible)}">${grilleImages(sorte || 'tous', choisi, false, jeuCourant())}</div>` : '';
+const fenVal = (cle, id, ch) => { const c = fenCible(cle); if(!c) return null; const o = ch === 'zoom' ? c.F.fond : id ? c.F.els.find(x => x.id === id) : c.F; return o ? {c, o} : null; };   // retrouvée à chaque fois (l'énigme peut avoir été refaite)
+const fenPas = (cle, id, ch, def, o) => { const k = 'fp-' + (cle + '-' + id + '-' + ch).replace(/[^\w-]/g, '_'); FENPAS.push([k, cle, id, ch, def, o]); return k; };
+function brancherFenPas(){ const L = FENPAS; FENPAS = []; L.forEach(([k, cle, id, ch, def, o]) => { const z = document.getElementById(k); if(!z) return;
+  pas(z, () => { const w = fenVal(cle, id, ch); return w ? +w.o[ch] || def : def; }, v => { const w = fenVal(cle, id, ch); if(!w) return; w.o[ch] = v; changer(true); w.c.voir(); }, Object.assign({fleches: true}, o)); }); }
+const fenJoy = (cle, id) => { const bj = (d, t, l) => `<button type="button" class="ot-b${d === 'c' ? '' : ' tenir'}" data-icad="${d}" aria-label="${esc(l)}" title="${esc(l)}">${t}</button>`;
+  return `<span class="joy" data-fjoy="${esc(cle + '|' + id)}" role="group" aria-label="Sa place">${bj('h', '▲', 'Plus haut')}${bj('g', '◀', 'À gauche')}${bj('c', '⊙', 'Au milieu')}${bj('d', '▶', 'À droite')}${bj('b', '▼', 'Plus bas')}</span>`; };
+function fenUI(cle, F, o){   // o : {fams, natifs: {titre: [{k, nom, v}], touche: [...]}, taille (largeur et hauteur de la fenêtre)}
+  o = o || {}; const fams = o.fams || FAM_FEN.map(f => f[0]), fam = fams.includes(fenFam[cle]) ? fenFam[cle] : fams[0];
+  let h = `<div class="fen-ui" data-fen="${esc(cle)}"><div class="q-vars fen-fams" role="tablist" aria-label="La fenêtre">` + FAM_FEN.filter(f => fams.includes(f[0])).map(([k, t]) =>
+    `<span class="q-var${k === fam ? ' on' : ''}"><button type="button" role="tab" aria-selected="${k === fam}" data-a="${esc(fenA(cle, 'fam', k))}">${t}</button></span>`).join('') + '</div>';
+  if(fam === 'fond'){ const fo = F.fond, im = fo.image && trouver(P.images, fo.image);
+    h += `<div class="ligne-coul"><span class="lib">Sa couleur</span>${ddCoul('Sa couleur', v => fenA(cle, 'fcoul', '', v), fo.couleur, FONDS_CADRE, 'fond')}</div>`
+      + casePh({act: fenA(cle, 'fimg'), im: fo.image, sorte: 'image', ouvert: fenPh === cle + '|fond', lib: 'Ou une image', aide: 'Une image (ou une vidéo) de la galerie, derrière tout ce qui est dans la fenêtre.', sans: fenA(cle, 'fimgsans'),
+        galerie: fenGal(cle, 'fond', fo.image), cote: im ? `<span class="lib-pas">Taille</span><div id="${fenPas(cle, '', 'zoom', 100, {mini: 100, maxi: 400, saut: 5, unite: ' %'})}"></div><span class="lib-pas">Sa position</span>${fenJoy(cle, '')}` : ''});
+    if(o.taille) h += `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="${fenPas(cle, '', 'l', 90, {mini: 20, maxi: 100, saut: 2, unite: ' %'})}"></div>`
+      + `<span class="lib-pas">Hauteur</span><div id="${fenPas(cle, '', 'h', 40, {mini: 10, maxi: 100, saut: 2, unite: ' %'})}"></div>`
+      + (F.l || F.h ? `<button type="button" class="petit" data-a="${esc(fenA(cle, 'auto'))}">Taille d’origine</button>` : '') + '</div>';
+    return h + '</div>'; }
+  if(fam === 'son') return h + ddSon('fen:' + cle, {v: F.son || '', effets: true, lib: 'Quand elle s’ouvre', ecrire: v => { const c = fenCible(cle); if(c) c.F.son = v || ''; }, apres: () => { changer(true); }}) + '</div>';
+  const nat = ((o.natifs || {})[fam] || []), els = F.els.filter(e => e.type === fam), ouv = fenOuv[cle] || '';
+  const x = els.find(e => e.id === ouv), xn = !x && nat.find(n => 'n:' + n.k === ouv);
+  h += `<div class="onglets-dos fen-onglets${x || xn ? ' ouvert' : ''}" role="tablist" aria-label="${esc(FAM_FEN.find(f => f[0] === fam)[1])}">`
+    + nat.map(n => `<button type="button" role="tab" class="dos" data-a="${esc(fenA(cle, 'el', 'n:' + n.k))}" aria-selected="${'n:' + n.k === ouv}">${esc(n.nom)}</button>`).join('')
+    + els.map((e, i) => `<button type="button" role="tab" class="dos" data-a="${esc(fenA(cle, 'el', e.id))}" aria-selected="${e.id === ouv}">${NOM_FEN[fam]} ${i + 1}</button>`).join('')
+    + `<button type="button" class="dos ajout" data-a="${esc(fenA(cle, 'add', fam))}" aria-label="Ajouter : ${esc(NOM_FEN[fam].toLowerCase())}">${els.length || nat.length ? '＋' : '＋ Ajouter'}</button></div>`;
+  if(xn) h += `<div class="dossier fen-dos" role="tabpanel"><div class="dos-tete"><span><b class="dos-sorte">${esc(xn.nom)}</b></span></div>${qSeul(`data-k="${xn.k}"`, xn.v, xn.nom, xn.ph || '')}${xn.aide ? `<p class="q-aide">${esc(xn.aide)}</p>` : ''}</div>`;
+  if(x) h += fenDossier(cle, x, els.indexOf(x));
+  return h + '</div>';
+}
+function fenDossier(cle, e, i){   // le dossier d'un élément de la fenêtre : son contenu (en haut), puis son allure (le stylo), puis sa place
+  const A = (...v) => esc(fenA(cle, ...v)), z = 'f|' + cle + '|' + e.id, sup = `<button type="button" class="dos-suppr" data-a="${A('suppr', e.id)}">Supprimer</button>`;
+  const T = (k, v) => fenA(cle, 't-' + k, e.id, v === undefined ? '' : v);
+  const outils = () => outilsT({A: T, gras: e.gras === null ? e.type === 'titre' : e.gras, ital: !!e.italique, police: POLICES.some(p => p[0] === e.police) ? e.police : '', pol0: 'D’origine',
+    tailleId: fenPas(cle, e.id, 'taille', 16, {mini: 6, maxi: 120, saut: 1, unite: ''}), encre: e.couleur || '', encres: ENCRES,
+    fond: e.type === 'touche' ? e.fond || '' : undefined, fonds: e.type === 'touche' ? COULEURS_TOUCHE : null, fondTitre: 'Le fond de la touche', align: e.type === 'touche' ? '' : e.align});
+  const place = (lh) => `<div class="ligne-pas">${lh ? `<span class="lib-pas">Largeur</span><div id="${fenPas(cle, e.id, 'l', 40, {mini: 2, maxi: 200, saut: 2, unite: ' %'})}"></div><span class="lib-pas">Hauteur</span><div id="${fenPas(cle, e.id, 'h', 20, {mini: 2, maxi: 200, saut: 1, unite: ' %'})}"></div>` : ''}<span class="lib-pas">Sa place</span>${fenJoy(cle, e.id)}</div>`;
+  let h = `<div class="dossier fen-dos" role="tabpanel" data-fel="${esc(e.id)}">`;
+  if(e.type === 'touche') return h + `<div class="dos-tete" data-zt="${esc(z)}"><span><b class="nom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Ce qui est écrit sur la touche" data-fk="${esc(cle + '|' + e.id + '|texte')}">${esc(e.texte)}</b></span>${ztB(z, 'la touche')}${sup}</div>`
+    + ztO(z, outils())
+    + `<div class="ligne-to"><span class="lib-to">Sa fonction</span><div class="seg">${qPuce(A('fct', e.id, 'rien'), e.fonction !== 'fermer', 'Rien')}${qPuce(A('fct', e.id, 'fermer'), e.fonction === 'fermer', 'Fermer la fenêtre')}</div></div>`
+    + qTitre('Sa place') + place(true) + '</div>';
+  if(e.type === 'image') return h + `<div class="dos-tete"><span><b class="dos-sorte">Image ${i + 1}</b></span>${sup}</div>`
+    + casePh({act: A('eimg', e.id), im: e.image, sorte: 'image', ouvert: fenPh === cle + '|' + e.id, galerie: fenGal(cle, e.id, e.image), sans: fenA(cle, 'eimgsans', e.id),
+      cote: `<span class="lib-pas">Largeur</span><div id="${fenPas(cle, e.id, 'l', 40, {mini: 2, maxi: 200, saut: 2, unite: ' %'})}"></div><span class="lib-pas">Hauteur</span><div id="${fenPas(cle, e.id, 'h', 20, {mini: 2, maxi: 200, saut: 1, unite: ' %'})}"></div>`})
+    + place(false) + '</div>';
+  return h + `<div class="dos-tete"><span><b class="dos-sorte">${e.type === 'titre' ? 'Le titre' : 'Le texte'}</b></span>${sup}</div>`
+    + `<div class="champ champ-seul"><span class="zt-l" data-zt="${esc(z)}"><textarea rows="${e.type === 'titre' ? 1 : 2}" data-fk="${esc(cle + '|' + e.id + '|texte')}" aria-label="${e.type === 'titre' ? 'Le titre' : 'Le texte'}">${esc(e.texte)}</textarea>${ztB(z, e.type === 'titre' ? 'le titre' : 'le texte')}</span></div>`
+    + ztO(z, outils()) + qTitre('Sa place') + place(true) + '</div>';
+}
+/* les indices : « Indice 1, Indice 2… ＋ », comme les images d'une page ; le dossier d'un indice : son contenu (un texte, une image, une vidéo), puis sa fenêtre à lui */
+function indicesUI(X){
+  const L = X.indices; if(indOuv >= L.length) indOuv = -1;
+  let h = `<div class="onglets-dos fen-inds${indOuv >= 0 ? ' ouvert' : ''}" role="tablist" aria-label="Les indices">`
+    + L.map((t, k) => `<button type="button" role="tab" class="dos" data-a="${esc(fenA('i', 'ouv', k))}" aria-selected="${k === indOuv}"${t.trim() ? ` title="${esc(t.length > 80 ? t.slice(0, 78) + '…' : t)}"` : ''}>Indice ${k + 1}</button>`).join('')
+    + `<button type="button" class="dos ajout" data-a="${esc(fenA('i', 'add'))}" aria-label="Un indice de plus">${L.length ? '＋' : '＋ Ajouter'}</button></div>`;
+  if(indOuv < 0) return h;
+  const k = indOuv, z = X.indicesF[k] || QE().normIndiceF(null), so = z.sorte, A = (...v) => esc(fenA('i', ...v));
+  const zt = ztCase('indices.' + k, `<textarea data-k="indices.${k}" aria-label="Le texte de l’indice ${k + 1}">${esc(L[k])}</textarea>`, 'Le texte');
+  h += `<div class="q-msgpart" data-msg="indice" data-msgi="k${k}"><div class="dossier fen-dos fen-ind" role="tabpanel">`
+    + `<div class="dos-tete"><span><b class="dos-sorte">Indice ${k + 1}</b></span><button type="button" class="dos-suppr" data-a="${A('suppr', k)}">Supprimer</button></div>`
+    + `<div class="oui-non"><span>Son contenu</span><div class="seg">${qPuce(A('sorte', k, 'texte'), so === 'texte', 'Un texte')}${qPuce(A('sorte', k, 'image'), so === 'image', 'Une image')}${qPuce(A('sorte', k, 'video'), so === 'video', 'Une vidéo')}</div></div>`
+    + (so === 'image' ? casePh({act: fenA('i', 'med', k), im: z.image, sorte: 'image', ouvert: fenPh === 'i' + k + '|med', galerie: fenGal('i' + k, 'med', z.image), sans: fenA('i', 'medsans', k), aide: 'L’image de l’indice, en grand dans sa fenêtre.'})
+      : so === 'video' ? casePh({act: fenA('i', 'med', k), im: z.video, sorte: 'video', ouvert: fenPh === 'i' + k + '|med', galerie: fenGal('i' + k, 'med', z.video, 'video'), sans: fenA('i', 'medsans', k), aide: 'La vidéo de l’indice : le joueur la regarde dans sa fenêtre, avec le son.'}) : '')
+    + `<div class="champ"><span class="lib">${so === 'texte' ? 'Le texte' : 'Le texte, sous ' + (so === 'image' ? 'l’image' : 'la vidéo')}</span>${zt.l}</div>` + zt.o
+    + qTitre('Sa fenêtre à lui') + fenUI('i' + k, z.fen, {fams: ['fond', 'image', 'titre', 'texte']})
+    + '</div></div>';
+  return h;
+}
+/* la vidéo envoyée à un autre téléphone : ses mots (sur la vidéo vue ; dans la fenêtre reçue), puis « La fenêtre » de la vidéo reçue */
+function envoiUI(X){
+  const V = X.envoi;
+  return [['Envoyer vers un autre téléphone', `<p class="q-aide">${esc(AIDE_ENVOI)}</p>` + qChamp('Sur la vidéo vue, pour la revoir', 'envoi.reecouter', V.reecouter) + qChamp('La touche pour l’envoyer', 'envoi.envoyer', V.envoyer)
+      + qChamp('Devant le numéro du téléphone', 'envoi.telephone', V.telephone) + qChamp('Quand elle est partie', 'envoi.envoyee', V.envoyee)],
+    ['La vidéo reçue', `<div class="q-msgpart" data-msg="envoi" data-msgi="${qVi(X, 'video')}"><p class="q-aide">${esc(AIDE_RECUE)}</p>` + qChamp('Sa phrase ({prenom} : qui l’envoie)', 'envoi.recue', V.recue, true)
+      + qChamp('La touche pour la lire', 'envoi.lire', V.lire) + qChamp('À la fin, pour la revoir', 'envoi.relire', V.relire)
+      + qTitre('La fenêtre') + fenUI('envoi', V.fen, {taille: true}) + '</div>']];
+}
+function envoiElUI(e){   // une vidéo de la page (avec le son) : les mêmes mots, la même fenêtre ; ses cases : data-fenv
+  const V = QE().normEnvoi(e.envoi), c = (lib, k, long) => `<label class="champ"><span class="lib">${esc(lib)}</span><textarea ${long ? '' : 'rows="1" class="t1" '}data-fenv="${esc(e.id + '|' + k)}" autocomplete="off">${esc(V[k])}</textarea></label>`;
+  return `<div class="fen-envel" data-fenel="${esc(e.id)}">` + qTitre('Envoyer vers un autre téléphone') + `<p class="q-aide">${esc(AIDE_ENVOI)}</p>` + c('Sur la vidéo vue, pour la revoir', 'reecouter') + c('La touche pour l’envoyer', 'envoyer')
+    + c('Devant le numéro du téléphone', 'telephone') + c('Quand elle est partie', 'envoyee')
+    + qTitre('La vidéo reçue') + `<p class="q-aide">${esc(AIDE_RECUE)}</p>` + c('Sa phrase ({prenom} : qui l’envoie)', 'recue', true) + c('La touche pour la lire', 'lire') + c('À la fin, pour la revoir', 'relire')
+    + qTitre('La fenêtre') + fenUI('el~' + e.id, V.fen, {taille: true}) + '</div>';
+}
+function fenAgir(b, ev){   // une touche « fen|… »
+  const [, cle, g, id, v] = b.dataset.a.split('|'), E = QE();
+  if(cle === 'i'){ const p = pageCourante(), X = p && p.enigme; if(!X || !X.indicesF) return; const k = +id;
+    const c = {p, X, voir: () => voirFenMsg('indice', indOuv >= 0 ? 'k' + indOuv : 0)};
+    if(g === 'ouv'){ indOuv = indOuv === k ? -1 : k; fenPh = ''; rendreQ(p); if(indOuv >= 0) c.voir(); return; }
+    if(g === 'add'){ X.indices.push(''); X.indicesF.push(E.normIndiceF(null)); indOuv = X.indices.length - 1; fenPh = ''; fenRefaire(c);
+      const z = document.querySelector('#pgEnigme [data-k="indices.' + indOuv + '"]'); if(z) z.focus(); return; }
+    if(g === 'suppr'){ if(armerQ(b, 'Supprimer')) return; X.indices.splice(k, 1); X.indicesF.splice(k, 1); indOuv = -1; fenPh = ''; fenRefaire(c, true); montrerMsg(null); return; }
+    const z = X.indicesF[k]; if(!z) return;
+    if(g === 'sorte'){ z.sorte = v; fenPh = v === 'texte' ? '' : 'i' + k + '|med'; }
+    else if(g === 'med'){ fenPh = fenPh === 'i' + k + '|med' ? '' : 'i' + k + '|med'; rendreQ(p); return; }
+    else if(g === 'medsans'){ if(z.sorte === 'video') z.video = ''; else z.image = ''; }
+    else return;
+    fenRefaire(c); return; }
+  const c = fenCible(cle); if(!c) return; const F = c.F, e = id ? F.els.find(x => x.id === id) : null;
+  if(g === 'fam'){ fenFam[cle] = id; fenOuv[cle] = ''; fenPh = ''; fenRefaire(c, false); return; }
+  if(g === 'el'){ fenOuv[cle] = fenOuv[cle] === id ? '' : id; fenPh = ''; fenRefaire(c); return; }
+  if(g === 'add'){ const n = E.normFenEl(Object.assign({type: id, id: nouvelId('fe')}, id === 'touche' ? {fonction: 'fermer'} : {}), 0); F.els.push(n); fenOuv[cle] = n.id; fenPh = id === 'image' ? cle + '|' + n.id : '';
+    fenRefaire(c); if(id !== 'image'){ const t = document.querySelector('#panneau [data-fk="' + cle + '|' + n.id + '|texte"]'); if(t){ t.focus(); if(t.select) t.select(); else { const r = document.createRange(); r.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } } } return; }
+  if(g === 'suppr'){ if(armerQ(b, 'Supprimer')) return; F.els = F.els.filter(x => x.id !== id); fenOuv[cle] = ''; fenRefaire(c); return; }
+  if(g === 'fcoul'){ F.fond.couleur = v || ''; if(v) F.fond.image = ''; }
+  else if(g === 'fimg'){ fenPh = fenPh === cle + '|fond' ? '' : cle + '|fond'; fenRefaire(c, true); return; }
+  else if(g === 'fimgsans') F.fond.image = '';
+  else if(g === 'auto'){ F.l = 0; F.h = 0; }
+  else if(g === 'eimg'){ fenPh = fenPh === cle + '|' + id ? '' : cle + '|' + id; fenRefaire(c, true); return; }
+  else if(g === 'eimgsans'){ if(e) e.image = ''; }
+  else if(g === 'fct'){ if(e) e.fonction = v === 'fermer' ? 'fermer' : 'rien'; }
+  else if(g.indexOf('t-') === 0 && e){ const o = g.slice(2);
+    if(o === 'gras') e.gras = !(e.gras === null ? e.type === 'titre' : e.gras); else if(o === 'ital') e.italique = !e.italique;
+    else if(o === 'police') e.police = v || ''; else if(o === 'encre') e.couleur = v || ''; else if(o === 'fond') e.fond = v || ''; else if(o === 'align') e.align = v || 'center'; else return; }
+  else return;
+  fenRefaire(c);
+}
+document.addEventListener('click', ev => {
+  const g = ev.target.closest && ev.target.closest('#panneau .fen-galerie [data-fim]');
+  if(g){ const [cle, cible] = g.closest('.fen-galerie').dataset.fpour.split('|'), id = g.dataset.fim;
+    if(/^i\d+$/.test(cle) && cible === 'med'){ const p = pageCourante(), X = p && p.enigme, z = X && X.indicesF[+cle.slice(1)]; if(!z) return; if(z.sorte === 'video') z.video = id; else z.image = id; fenPh = ''; fenRefaire({p, X, voir: () => voirFenMsg('indice', cle.replace('i', 'k'))}); return; }
+    const c = fenCible(cle); if(!c) return;
+    if(cible === 'fond'){ c.F.fond.image = id; c.F.fond.couleur = ''; } else { const e = c.F.els.find(x => x.id === cible); if(e) e.image = id; }
+    fenPh = ''; fenRefaire(c); return; }
+  const b = ev.target.closest && ev.target.closest('#panneau [data-a^="fen|"]'); if(!b || b.disabled) return;
+  ev.stopPropagation(); fenAgir(b, ev);
+}, true);
+let tFenVoir = 0;
+document.addEventListener('input', ev => {
+  const t = ev.target; if(!t || !t.dataset) return;
+  if(t.dataset.fk){ const [cle, id, ch] = t.dataset.fk.split('|'), c = fenCible(cle), e = c && c.F.els.find(x => x.id === id); if(!e) return;
+    e[ch] = t.isContentEditable ? t.textContent : t.value; changer(); clearTimeout(tFenVoir); tFenVoir = setTimeout(() => c.voir(), 300); return; }
+  if(t.dataset.fenv){ const [id, k] = t.dataset.fenv.split('|'), p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
+    e.envoi = QE().normEnvoi(e.envoi); e.envoi[k] = t.value; changer(); clearTimeout(tFenVoir); tFenVoir = setTimeout(() => voirEnvoiEl(id), 300); }
+});
+document.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.fk && ev.target.isContentEditable){ ev.preventDefault(); ev.target.blur(); } });   // le nom d'une touche : Entrée, fini
+document.addEventListener('pointerdown', ev => {   // la place d'un élément (ou de l'image du fond) : ◀ ▶ ▲ ▼ ; tenue, elle glisse
+  const t = ev.target.closest && ev.target.closest('#panneau [data-fjoy] [data-icad]');
+  if(!t){ const w = ev.target.closest && ev.target.closest('#panneau .fen-envel'); if(w) voirEnvoiEl(w.dataset.fenel); else if(document.querySelector('#panneau .fen-envel')){ const m = M(); if(m && m.voirEnvoi) try{ m.voirEnvoi(''); }catch(e){} } return; }
+  const [cle, id] = t.closest('[data-fjoy]').dataset.fjoy.split('|'), c = fenCible(cle); if(!c) return;
+  const d = t.dataset.icad, e = id ? c.F.els.find(x => x.id === id) : null, fo = c.F.fond, r = v => Math.round(v*10)/10;
+  if(d === 'c'){ if(e) e.x = r((100 - e.l)/2); else { fo.cx = 50; fo.cy = 50; } fenRefaire(c); return; }
+  const D = {g: [-1, 0], d: [1, 0], h: [0, -1], b: [0, 1]}[d]; if(!D) return; let tv = 0;
+  tenir(ev, t, {pas: 1, vitesse: 10, bouger: n => { if(e){ e.x = r(Math.max(-50, Math.min(150, e.x + D[0]*n))); e.y = r(Math.max(-50, Math.min(150, e.y + D[1]*n))); } else { fo.cx = r(Math.max(0, Math.min(100, fo.cx - D[0]*n))); fo.cy = r(Math.max(0, Math.min(100, fo.cy - D[1]*n))); }
+    if(!tv) tv = requestAnimationFrame(() => { tv = 0; c.voir(); }); }, fin: () => fenRefaire(c)});
+}, true);
 const qCouleurs = (lib, a, v, L, forme) => `<div class="ligne-coul"><span class="lib">${lib}</span>${ddCoul(lib, c => a + c, v, L, forme || 'fond')}</div>`;   // V56 : une couleur : sa liste
 const PARTIES = {chiffres: {taille: 34}, touche: {taille: 16}, nom: {taille: 22}};   // V41 : le nom d'un personnage   // V40 : les parties d'un bloc qui ont leur allure à elles (la taille d'origine de leurs lettres)
 const TAILLE_TOUCHE = {petite: 13, moyenne: 16, grande: 19};   // V40 : la taille des lettres d'une petite, moyenne, grande touche
@@ -3729,7 +3921,7 @@ function brancherInt(root, m, id){
 }
 function rendreQ(p){
   const box = $('pgEnigme'), E = QE(); if(!box || !E) return;
-  if(qPage !== p.id){ qPage = p.id; qSol = false; qPhoto = ''; qOutil = ''; msgVu = ''; qVar = {}; const e0 = elCourant(); qOuvert = e0 && e0.type === 'bloc' ? e0.bloc : ''; }   // V37 : un bloc choisi dans l'aperçu
+  if(qPage !== p.id){ qPage = p.id; qSol = false; qPhoto = ''; qOutil = ''; msgVu = ''; qVar = {}; indOuv = -1; fenPh = ''; const e0 = elCourant(); qOuvert = e0 && e0.type === 'bloc' ? e0.bloc : ''; }   // V37 : un bloc choisi dans l'aperçu
   const X = p.enigme = E.normaliser(p.enigme), q = trouver(P.enigmes, X.source), num = q ? P.enigmes.indexOf(q) + 1 : 0;
   if(!X.blocs.some(b => b.id === qOuvert) && !(/^enq\d$/.test(qOuvert) && X.plus.reponses && X.plus.reponses[+qOuvert.slice(3)])) qOuvert = '';
   const qEnq = repsPlus(X).filter(z => z.r.enigme), E1 = qEnq.length ? new Set(['cartes', 'pieges', 'reponse', 'indices', 'ordre', 'grille', 'plan', 'carnet', 'temoignages']) : null;
@@ -3762,6 +3954,7 @@ function rendreQ(p){
   box.querySelectorAll('[data-into]').forEach(g => { const R = X.ordre; if(!R) return; const c = g.dataset.into === 'puzzle' ? R : R.liste[+g.dataset.into]; if(c) brancherInt(g, c, null); });   // V89 : les images à ranger, la photo du puzzle
   if(qOutil === 'gpt') brancherGPT(p);   // V44
   const cq = $('qMeneurQR'); if(cq) try{ QR.dessiner(cq, lienMeneur(p), {px: 4}); }catch(e){ cq.hidden = true; }   // V52 : le QR code de l'écran du meneur
+  brancherFenPas();   // V95 : les ▲▼ de « La fenêtre »
 }
 function armerQ(b, t){   // V47 : retirer en deux touches (« Sûr ? Toucher encore ») ; rend true à la première
   if(b.dataset.arme) return false;
@@ -3955,8 +4148,8 @@ function brancherQ(){
     else if(act === 'senreg' || act === 'qvideo'){ qPhoto = qPhoto === act ? '' : act; rendreQ(p); return; }   // V67
     else if(act === 'sensans'){ Enigmes.taire(); qSetV(X, 'son', 'enreg', ''); cacherNeuf(p, 'son'); }   // V68 : la bande sonore, la vidéo ouvertes
     else if(act === 'vsans'){ qSetV(X, 'video', 'video', ''); cacherNeuf(p, 'video'); }
-    else if(act === 'indice+') X.indices.push('');
-    else if(act === 'indice-') X.indices.splice(k, 1);
+    else if(act === 'indice+'){ X.indices.push(''); if(X.indicesF) X.indicesF.push(E.normIndiceF(null)); }
+    else if(act === 'indice-'){ X.indices.splice(k, 1); if(X.indicesF) X.indicesF.splice(k, 1); }
     else return;
     qRefaire(p);
     if(/\+$/.test(act)){ const f = [...box.querySelectorAll('.q-ligne.ouvert [data-k]')]; const z = ['perso+', 'carte+', 'o+'].includes(act) ? ([...box.querySelectorAll('.q-perso')].pop() || box).querySelector('[data-k]') : f.reverse().find(n => n.closest('.q-item')); if(z){ z.focus(); if(z.select) z.select(); } }
@@ -7097,6 +7290,13 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['[data-a^="omode:"]', 'Comment le joueur répond', 'Par les numéros : il écrit les numéros des cases dans l’ordre, sur un pavé, comme le code de l’alarme. En glissant les vignettes : il range de petites images (un dessin avec un haut-parleur pour un son).'],
   ['[data-a="onum"]', 'Les numéros sur les cases', 'Montrés : chaque case a son numéro (une photo le montre en se retournant quand on la touche ; une vidéo, un son : par-dessus). Cachés : pas de numéro.'],
   ['.q-case-num', 'Son numéro', 'Le numéro de cette case, celui que le joueur lit. Pour les changer : « La bonne réponse », dans « La réponse ».'],
+  ['.fen-fams button', 'La fenêtre', 'Ce qui habille la fenêtre qui s’ouvre par-dessus le jeu : son fond, ses images, ses titres, ses textes, ses touches, son son. Chaque petite touche ouvre sa partie.'],   // V95
+  ['.fen-onglets .dos.ajout', 'Ajouter dans la fenêtre', 'Pose un nouvel élément dans la fenêtre, avec son dossier ; dans l’écran du centre, on le glisse à sa place.'],
+  ['.fen-onglets .dos', 'Un élément de la fenêtre', 'Ouvre son dossier : ce qu’il montre, son allure (le stylo), sa taille et sa place (◀ ▶ ▲ ▼, ou en le glissant dans l’écran du centre).'],
+  ['.fen-inds .dos.ajout', 'Un indice de plus', 'Un nouvel indice, en onglet : un texte, une image ou une vidéo, et sa fenêtre à lui.'],
+  ['.fen-inds .dos', 'Un indice', 'Ouvre son dossier : ce qu’il montre (un texte, une image, une vidéo), puis sa fenêtre à lui. L’écran du centre le montre.'],
+  ['[data-fjoy]', 'Sa place', '◀ ▶ ▲ ▼ : un petit pas ; tenue, la flèche le fait glisser. ⊙ : au milieu.'],
+  ['.fen-envel', 'Envoyer vers un autre téléphone', 'À plusieurs téléphones : une fois vue, la vidéo s’envoie à un autre téléphone, qui la regarde dans cette fenêtre, sans la garder.'],
   ['.q-var-plus', 'Une de plus', 'Jusqu’à 4 photos, textes, bandes sonores ou vidéos dans ce bloc, chacune dans son onglet. Sur un seul téléphone, le joueur les voit toutes.'],
   ['.fx-boucle', 'Tourne en boucle', 'Allumée : en jouant, l’effet recommence sans fin, avec son repos entre deux. Éteinte : il se fait une fois.'],
   ['#fBande', 'La bande son', 'Quand le joueur touche la touche, la voix lit ce texte, ou l’enregistrement passe à sa place. Retouchée, elle s’arrête.'],   // V67

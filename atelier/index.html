@@ -983,6 +983,16 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 #panneau .q-vars .q-var-plus{align-self:center;margin:0 0 3px 4px}
 #panneau .cph-ligne > .q-var-plus{align-self:flex-start;margin:2px 0 0 -6px}
 #panneau .lib > .q-var-plus{display:inline-block;margin-left:7px;vertical-align:1px}
+/* V95 : « La fenêtre » (ses petites touches, ses onglets « Image 1 … ＋ », leurs dossiers) et « Indice 1, Indice 2… ＋ », dans le dossier d'un bloc */
+#panneau .fen-ui{margin:2px 0 10px}
+#panneau .fen-fams{margin:4px 0 8px}
+#panneau .fen-ui .onglets-dos,#panneau .fen-inds{margin:4px 0 0}
+#panneau .fen-ui .onglets-dos:not(.ouvert),#panneau .fen-inds:not(.ouvert){margin-bottom:8px}
+#panneau .fen-dos{padding:6px 10px 10px;margin-bottom:8px}
+#panneau .fen-dos .fen-dos{background:var(--bg3)}
+#panneau .fen-dos > .dos-tete .dos-suppr{margin-left:auto}
+#panneau .fen-ui .ligne-pas{flex-wrap:wrap;row-gap:6px}
+#panneau .fen-envel{margin-top:6px}
 /* V69 : le numéro d'une case à ranger (celui que le joueur lit) */
 .q-case-num{margin-left:8px;padding:1px 7px;border:1px solid rgba(242,183,102,.5);border-radius:10px;color:#f2b766;font-size:12.5px;font-weight:600;vertical-align:1px}
 #panneau .cph-cote .lib-pas{font-size:12.5px}
@@ -1146,7 +1156,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V94</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V95</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1170,7 +1180,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=94"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=95"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1444,13 +1454,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=94"></script>
-<script src="qr.js?v=94"></script>
+<script src="../decors/manoir.js?v=95"></script>
+<script src="qr.js?v=95"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=94"></script>
-<script src="../moteur/sons.js?v=94"></script>
-<script src="../moteur/projet.js?v=94"></script>
-<script src="stock.js?v=94"></script>
-<script src="atelier.js?v=94"></script>
+<script src="../moteur/enigmes.js?v=95"></script>
+<script src="../moteur/sons.js?v=95"></script>
+<script src="../moteur/projet.js?v=95"></script>
+<script src="stock.js?v=95"></script>
+<script src="atelier.js?v=95"></script>
 </body>
 </html>
