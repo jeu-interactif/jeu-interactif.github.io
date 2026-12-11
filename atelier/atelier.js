@@ -4640,7 +4640,7 @@ const OBJECTIFS = [['enquete', 'Enquête criminelle', 'Un objet précieux a ét�
   ['tresor', 'Chasse au trésor', 'Une vieille carte mène à un trésor caché : chaque énigme donne le chemin vers l’étape suivante.'],
   ['sauver', 'Sauver quelqu’un', 'Quelqu’un a besoin d’aide : les joueurs réunissent des indices pour le retrouver à temps.']];
 let jOng = 'concept';
-const J_NOMS = {concept: 'Son concept', histoire: 'Création de l’histoire', persosH: 'Les personnages', tableauxH: 'Les tableaux', images: 'Les images', videos: 'Les vidéos', enigmesH: 'Les énigmes', ligne: 'Mise en ligne'};
+const J_NOMS = {concept: 'Son concept', histoire: 'Création de l’histoire', persosH: 'Les personnages', tableauxH: 'Les tableaux', enigmesH: 'Les énigmes', images: 'Les images', videos: 'Les vidéos', ligne: 'Mise en ligne'};
 function choisirJOng(k){ jOng = J_NOMS[k] ? k : 'concept';
   document.querySelectorAll('#jFam [data-jf]').forEach(b => { const o = b.dataset.jf === jOng; b.setAttribute('aria-selected', String(o)); b.tabIndex = o ? 0 : -1; });
   document.querySelectorAll('#p-jeu [data-jo]').forEach(d => { d.hidden = d.dataset.jo !== jOng; });
