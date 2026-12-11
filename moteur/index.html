@@ -54,6 +54,21 @@ body.edition .el.image .ecouter{display:none}
 /* V58 : sur un autre téléphone, pendant que la vidéo passe sur celui des vidéos */
 .el.image .vid-ailleurs{position:absolute;left:50%;bottom:clamp(10px,calc(var(--k)*18px),26px);transform:translateX(-50%);z-index:2;max-width:86%;box-sizing:border-box;margin:0;padding:8px 16px;border-radius:999px;background:rgba(8,16,15,.78);color:#fff;font:600 clamp(13px,calc(var(--k)*16px),20px)/1.3 Inter,system-ui,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .el.image .vid-ailleurs[hidden]{display:none}
+/* V94 : une question, une demande photo */
+.el.question,.el.photo{display:flex;flex-direction:column;gap:calc(var(--k)*8px);white-space:pre-line;overflow-wrap:break-word;color:var(--ink);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.el.question .contenu,.el.photo .contenu{flex:none;font-weight:600}
+.q-rep{flex:1;min-height:calc(var(--k)*34px);display:flex;padding:calc(var(--k)*6px) calc(var(--k)*10px);text-shadow:none}
+.q-champ{flex:1;width:100%;min-height:0;border:0;background:transparent;font:inherit;font-weight:400;font-size:.9em;resize:none;outline:none}
+.ph-case{flex:1;min-height:calc(var(--k)*60px);position:relative;display:flex;align-items:center;justify-content:center;border:calc(var(--k)*1.5px) dashed rgba(255,255,255,.45);border-radius:calc(var(--k)*12px);background:rgba(255,255,255,.06);cursor:pointer;overflow:hidden;color:var(--ink)}
+.ph-case svg{width:32%;max-width:calc(var(--k)*70px);height:auto}
+.ph-vue{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.app-photo{position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column}
+.app-photo video{flex:1;width:100%;min-height:0;object-fit:cover}
+.app-guide{position:absolute;left:0;top:0;width:100%;height:calc(100% - 96px);fill:none;stroke:rgba(255,255,255,.75);stroke-width:.6;stroke-dasharray:2 1.4;vector-effect:non-scaling-stroke;pointer-events:none}
+.app-aide{position:absolute;left:0;right:0;top:14px;margin:0;text-align:center;color:#fff;font:600 16px system-ui,sans-serif;text-shadow:0 1px 4px #000}
+.app-bas{height:96px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px;background:#000}
+.app-non{justify-self:start;background:none;border:0;color:#fff;font:16px system-ui,sans-serif}
+.app-oui{width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#fff;box-shadow:inset 0 0 0 3px #000}
 .el.texte{white-space:pre-line;overflow-wrap:break-word;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.55)}
 .el.texte.titre{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance}
 .el.texte.normal{line-height:1.45;color:#dde3df}
@@ -137,11 +152,11 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V92</p>
-<script src="/decors/manoir.js?v=92"></script>
-<script src="/atelier/qr.js?v=92"></script>
-<script src="/moteur/enigmes.js?v=92"></script>
-<script src="/moteur/sons.js?v=92"></script>
+<p class="ver" id="ver">V93</p>
+<script src="/decors/manoir.js?v=93"></script>
+<script src="/atelier/qr.js?v=93"></script>
+<script src="/moteur/enigmes.js?v=93"></script>
+<script src="/moteur/sons.js?v=93"></script>
 <script>
 (function(){
 'use strict';
@@ -418,6 +433,51 @@ function etendre(){
 const etendreBientot = () => { if(!tEtendre) tEtendre = requestAnimationFrame(etendre); };
 const roEtendre = window.ResizeObserver ? new ResizeObserver(etendreBientot) : null;
 if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', etendreBientot);
+/* V94 : la création d'un jeu personnalisé : une question (l'encadré de sa réponse : son fond, sa forme, son contour), une demande photo (le carré de l'appareil ;
+   sur le téléphone de l'utilisateur, il ouvre l'appareil photo, avec un filigrane : où mettre la porte, le meuble, l'horizon). Les réponses restent sur le téléphone. */
+const K_REP = 'jeu-perso-reponses';
+const repLire = () => { try{ return JSON.parse(localStorage.getItem(K_REP) || '{}') || {}; }catch(e){ return {}; } };
+const repEcrire = (id, v) => { const R = repLire(); R[id] = v; try{ localStorage.setItem(K_REP, JSON.stringify(R)); }catch(e){} };
+const IC_APP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="13.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function boiteQ(n, el){
+  const b = document.createElement('div'); b.className = el.type === 'question' ? 'q-rep' : 'ph-case'; n.appendChild(b);
+  if(el.type === 'question'){ const t = document.createElement('textarea'); t.className = 'q-champ'; t.setAttribute('aria-label', el.texte || 'Ta réponse'); b.appendChild(t);
+    t.addEventListener('input', () => repEcrire(el.id, t.value)); t.addEventListener('pointerdown', ev => { if(!edition) ev.stopPropagation(); }); }
+  else { b.innerHTML = IC_APP + '<img class="ph-vue" alt="" hidden>'; b.addEventListener('click', ev => { if(edition) return; ev.stopPropagation(); appareil(el, b); }); }
+}
+function majBoiteQ(o, el){
+  const b = o.n.querySelector(':scope > .q-rep, :scope > .ph-case'); if(!b) return;
+  if(el.type === 'question'){ const r = el.rep || {}, t = b.firstChild;
+    b.style.background = r.fond === 'transparent' ? 'transparent' : /^#[0-9a-f]{6}$/i.test(r.fond || '') ? r.fond : '#fbf7ef';
+    b.style.borderRadius = r.forme === 'carre' ? '0' : r.forme === 'pilule' ? 'calc(var(--k)*40px)' : 'calc(var(--k)*12px)';
+    b.style.border = r.contour ? 'calc(var(--k)*' + (r.epais === 'epais' ? 3 : 1.5) + 'px) solid ' + r.contour : '0';
+    const fonce = r.fond && r.fond !== 'transparent' && /^#[0-9a-f]{6}$/i.test(r.fond) && parseInt(r.fond.slice(1, 3), 16) + parseInt(r.fond.slice(3, 5), 16) + parseInt(r.fond.slice(5, 7), 16) < 300;
+    t.style.color = fonce || r.fond === 'transparent' ? '#fbf7ef' : '#10140f';
+    t.placeholder = r.ph || ''; t.rows = r.lignes === 1 ? 1 : 3; t.readOnly = !!edition; t.tabIndex = edition ? -1 : 0;
+    if(document.activeElement !== t) t.value = edition ? '' : (repLire()[el.id] || ''); }
+  else { const v = repLire()[el.id], im = b.querySelector('.ph-vue'); if(!edition && v){ im.src = v; im.hidden = false; } else im.hidden = true; }
+}
+const GUIDE_SVG = {porte: '<rect x="38" y="22" width="24" height="62" rx="1"/><circle cx="58" cy="55" r="1.2"/>', meuble: '<rect x="28" y="50" width="44" height="26" rx="2"/><line x1="28" y1="58" x2="72" y2="58"/>',
+  horizon: '<line x1="4" y1="50" x2="96" y2="50"/>', visage: '<ellipse cx="50" cy="44" rx="15" ry="20"/><path d="M28 92c4-14 13-20 22-20s18 6 22 20"/>'};
+async function appareil(el, b){   // l'appareil photo, plein écran, avec son filigrane ; sinon (refusé, pas d'appareil) : le choix d'une photo
+  const fin = v => { if(v){ repEcrire(el.id, v); const im = b.querySelector('.ph-vue'); im.src = v; im.hidden = false; } };
+  const choix = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment');
+    i.onchange = () => { const f = i.files && i.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => reduire(r.result).then(fin); r.readAsDataURL(f); }; i.click(); };
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ choix(); return; }
+  let flux; try{ flux = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false}); }catch(e){ choix(); return; }
+  const v = document.createElement('div'); v.className = 'app-photo';
+  v.innerHTML = `<video autoplay playsinline muted></video>${GUIDE_SVG[el.guide] ? `<svg class="app-guide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${GUIDE_SVG[el.guide]}</svg>` : ''}`
+    + `<p class="app-aide"></p><div class="app-bas"><button type="button" class="app-non">Annuler</button><button type="button" class="app-oui" aria-label="Prendre la photo"></button><span></span></div>`;
+  v.querySelector('.app-aide').textContent = el.aide || el.theme || ''; document.body.appendChild(v);
+  const vid = v.querySelector('video'); vid.srcObject = flux;
+  const fermer = () => { flux.getTracks().forEach(t => t.stop()); v.remove(); };
+  v.querySelector('.app-non').onclick = fermer;
+  v.querySelector('.app-oui').onclick = () => { const c = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(vid.videoWidth || 1280, vid.videoHeight || 720));
+    c.width = Math.round((vid.videoWidth || 1280) * k); c.height = Math.round((vid.videoHeight || 720) * k); c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
+    fermer(); fin(c.toDataURL('image/jpeg', .78)); };
+}
+function reduire(src){ return new Promise(ok => { const i = new Image(); i.onload = () => { const k = Math.min(1, 1280 / Math.max(i.width, i.height)), c = document.createElement('canvas');
+  c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .78)); }; i.onerror = () => ok(src); i.src = src; }); }
 function rendre(){
   const p = pageCourante();
   if(!p){ vider(); zonesCSS(null); return; }
@@ -446,6 +506,7 @@ function rendre(){
       if(el.type === 'image') n.setAttribute('role', 'img');
       if(el.type === 'bloc'){ const s = document.createElement('div'); s.className = 'bloc-in'; n.appendChild(s); }   // V37 : la boîte que moteur/enigmes.js remplit
       else if(el.type !== 'image' && el.type !== 'espace'){ const s = document.createElement('span'); s.className = 'contenu'; n.appendChild(s); }   // V43 : un espace n'a rien dedans
+      if(el.type === 'question' || el.type === 'photo') boiteQ(n, el);   // V94 : l'encadré de la réponse, le carré de la photo
       if(el.type === 'touche') n.type = 'button';
       o = {n, type: el.type, cle: null, manoir: null, bloc: el.bloc}; noeuds.set(el.id, o); couche.appendChild(n);
     }
@@ -483,6 +544,7 @@ function rendre(){
       deco(n, n.firstChild, el);   // V56
       s.fontSize = 'calc(var(--k)*' + (+m.taille || 18) + 'px)';
       s.textAlign = el.type === 'texte' ? (m.align || 'left') : '';
+      if(el.type === 'question' || el.type === 'photo'){ s.fontFamily = POLICES[el.police] || ''; s.color = /^#[0-9a-f]{3,8}$/i.test(el.couleur || '') ? el.couleur : ''; s.textAlign = m.align || (el.type === 'photo' ? 'center' : 'left'); majBoiteQ(o, el); }   // V94
       if(el.type === 'texte'){
         n.classList.toggle('titre', el.style === 'titre'); n.classList.toggle('normal', el.style !== 'titre');
         s.fontFamily = POLICES[el.police] || ''; s.color = /^#[0-9a-f]{3,8}$/i.test(el.couleur || '') ? el.couleur : '';
@@ -1184,7 +1246,7 @@ window.Jeu = {
   toucher(id){ if(id === FINI.id){ const b = document.querySelector('.enq-gagne .btn:not(.attend)'); if(b) b.click(); else if(!attendreTous(FINI, true)) agir(FINI.fonction); return; }   // V86
     const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el && el.fonction && !attendreTous(el)) agir(el.fonction); },   // V84 : l'essai de l'atelier : un autre téléphone touche cette touche
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
-  version: 92, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 93, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,   // V73 : la page jouée, telle quelle (pour les essais)
@@ -1228,7 +1290,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=92';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=93';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
