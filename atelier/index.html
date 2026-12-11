@@ -769,6 +769,13 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .q-chips .pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .q-etat{font-size:14px;color:var(--soft);margin:6px 0}
 .q-etat.ok{color:var(--acc)}
+.fenp-barre{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border:1px solid rgba(124,196,176,.35);border-radius:10px;background:rgba(124,196,176,.08)}   /* V97 : la fenêtre ouverte */
+.fenp-barre[hidden]{display:none}
+.fenp-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.fenp-t b{font-size:15px}
+.fenp-t small{opacity:.7;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fenp-barre .dos-suppr{position:static}
+.fenp-taille{margin-bottom:6px}
 .q-galerie{margin-top:8px}
 .q-vue{margin-bottom:4px}   /* V41 : la page des personnages : présentation générale ou un à un */
 .q-msg{margin-top:4px}   /* V42 : l'allure d'un message */
@@ -1156,7 +1163,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V96</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V97</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1180,7 +1187,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=96"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=97"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1222,6 +1229,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 
     <section id="p-page" role="region" aria-labelledby="pgTitre" hidden>
       <h2 id="pgTitre" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom de la page"></h2>
+      <div class="fenp-barre" id="fenpBarre" hidden><span class="fenp-t"><b id="fenpNom"></b><small id="fenpDe"></small></span><button type="button" class="dos-suppr" id="fenpSuppr" hidden>Supprimer cet indice</button><button type="button" class="petit" id="fenpRetour">↩ L’énigme</button></div>
       <div class="familles-boite" id="famBoite">
       <button type="button" class="fam-fleche" id="famG" aria-label="Voir les onglets à gauche" hidden>‹</button>
       <div class="familles" id="familles" role="tablist" aria-label="Ce qu'il y a sur la page">
@@ -1231,9 +1239,10 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
         <button type="button" role="tab" data-fam="persos" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Les personnages</button>
         <button type="button" role="tab" data-fam="question" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Questions</button>
         <button type="button" role="tab" data-fam="photo" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Demandes photo</button>
-        <button type="button" role="tab" data-fam="image" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Images</button>
         <button type="button" role="tab" data-fam="titre" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Titres</button>
         <button type="button" role="tab" data-fam="texte" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Textes</button>
+        <button type="button" role="tab" data-fam="image" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Images</button>
+        <button type="button" role="tab" data-fam="video" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Vidéos</button>
         <button type="button" role="tab" data-fam="touche" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Touches</button>
         <button type="button" role="tab" data-fam="son" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Sons</button>
         <button type="button" role="tab" data-fam="chrono" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Chronologie de la page</button>
@@ -1454,13 +1463,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=96"></script>
-<script src="qr.js?v=96"></script>
+<script src="../decors/manoir.js?v=97"></script>
+<script src="qr.js?v=97"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=96"></script>
-<script src="../moteur/sons.js?v=96"></script>
-<script src="../moteur/projet.js?v=96"></script>
-<script src="stock.js?v=96"></script>
-<script src="atelier.js?v=96"></script>
+<script src="../moteur/enigmes.js?v=97"></script>
+<script src="../moteur/sons.js?v=97"></script>
+<script src="../moteur/projet.js?v=97"></script>
+<script src="stock.js?v=97"></script>
+<script src="atelier.js?v=97"></script>
 </body>
 </html>
