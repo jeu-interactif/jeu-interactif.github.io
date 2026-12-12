@@ -551,10 +551,13 @@ function normaliser0(x0){   // répare une énigme (venue d'un ancien atelier, o
   const vus = new Set();
   o.blocs = (Array.isArray(x.blocs) ? x.blocs : []).filter(b => b && BLOCS[t].includes(b.id) && !vus.has(b.id) && vus.add(b.id))
     .map(b => Object.assign({id: b.id, cache: !!b.cache, pc: ['large', 'gauche', 'droite'].includes(b.pc) ? b.pc : PC0[b.id], pour: POUR.includes(b.pour) ? b.pour : pour0(t, b.id)}, b.neuf && b.cache ? {neuf: true} : {}));   // V46 : à qui va la partie ; V67 : neuf (jamais montré)
-  const neufO = id => t === 'ordre' && id === 'reponse' && (Array.isArray(x.blocs) && x.blocs.length > 0 || !!(x.ordre && x.ordre.sorte === 'puzzle'));   // V69 : une page d'avant (ou un puzzle) : « La réponse » cachée
+  const neufO = id => t === 'ordre' && id === 'reponse' && !!(x.ordre && x.ordre.sorte === 'puzzle');   // V99 (Luc) : « La réponse » partout, sauf le puzzle   // V69 : une page d'avant (ou un puzzle) : « La réponse » cachée
   BLOCS[t].forEach((id, k) => { if(vus.has(id)) return; vus.add(id);   // un bloc qui manque : après celui qui le précède d'habitude (V39 : les pions et les messages, juste après le plan)
     const av = BLOCS[t].slice(0, k).reverse().find(a => o.blocs.some(b => b.id === a)), i = av ? o.blocs.findIndex(b => b.id === av) + 1 : 0;
     o.blocs.splice(i, 0, NEUFS.includes(id) || neufO(id) ? {id, cache: true, pc: PC0[id], pour: 'tous', neuf: true} : {id, cache: false, pc: PC0[id], pour: pour0(t, id)}); });   // V67 : la bande sonore, la vidéo : cachées, juste après le texte
+  if(x.troncV99) o.troncV99 = true; if(Array.isArray(x.tronc)) o.tronc = x.tronc.filter(s => typeof s === 'string');   // V99 : son tronc commun est devenu des éléments de la page (l'atelier)
+  if(t === 'ordre'){ if(!x.repV99 && !(x.ordre && x.ordre.sorte === 'puzzle')){ const b = o.blocs.find(z => z.id === 'reponse'); if(b && b.cache){ b.cache = false; delete b.neuf; } } o.repV99 = true; }   /* V99 (Luc, V69 et encore le 11/12 :
+     « un bloc réponse pour les énigmes à remettre dans l'ordre », les témoignages séparés) : « La réponse » d'une énigme d'avant se montre, une fois (cachée ensuite par Luc, elle le reste) */
   const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {};
   o.messages = normMessages(x.messages);   // V42
   o.vote = normVote(x.vote);   // V65
@@ -1806,7 +1809,7 @@ function rendre(hote, data0, opts0){
   }
   const tuileR = (i, pos) => tuile(i, pos).replace(/^<(\w+)/, '<$1 data-rep="ordre.' + i + '"');   // V79 : chaque case, sa clé (répartir)
   const ordreVu = () => O.edition ? Array.from({length: nbO()}, (v, i) => i) : S.ordre;   // dans l'atelier : le bon ordre
-  const repO = () => X.modele === 'ordre' && X.ordre.sorte !== 'puzzle' && X.blocs.some(b => b.id === 'reponse' && !b.cache);   // V69 : « La réponse » est sur la page
+  const repO = () => X.modele === 'ordre' && X.ordre.sorte !== 'puzzle' && X.blocs.some(b => b.id === 'reponse' && !b.cache) && (!boites() || !!boites().reponse);   // V99 : une page sans la boîte de « La réponse » (un jeu semé tel quel) : les cases se rangent comme avant   // V69 : « La réponse » est sur la page
   const codeO = () => X.ordre.liste.map(e => e.num).join('');   // V69 : la bonne réponse : les numéros des cases, dans l'ordre
   const ordreVuR = () => O.edition ? Array.from({length: nbO()}, (v, i) => i) : S.ordreR;
   const DESSIN_O = (k, son) => `<svg class="o-dessin" viewBox="0 0 64 36" aria-hidden="true"><rect width="64" height="36" fill="hsl(${(k*67 + 24) % 360} 34% 27%)"/>` + (son
@@ -2408,10 +2411,13 @@ function rendre(hote, data0, opts0){
   function poserSous(){
     const L = X.plus && X.plus.reponses || [];
     zones().forEach(z => z.querySelectorAll('.rp-sous-h[data-rps]').forEach(h => { const k = +h.dataset.rps, r = L[k - 1]; if(!r || !r.enq) return;
-      let s = SOUS[k]; const cle = JSON.stringify(r.enq);
+      const ou = (X.repartir || {}).ou || {}, pre = 'e' + k + ':', so = {};   // V99 : sa répartition à elle (« e1:ordre.3 » : sa case 3, ses témoignages séparés)
+      Object.keys(ou).forEach(c => { if(c.startsWith(pre)) so[c.slice(pre.length)] = ou[c]; });
+      const rq = Object.assign({}, r.enq, {repartir: {ou: so, regles: (X.repartir || {}).regles || null, blocs: {}}});
+      let s = SOUS[k]; const cle = JSON.stringify(rq);
       if(!s){ const n = document.createElement('div'); n.className = 'enq-sous';
-        s = SOUS[k] = {n, cle, inst: rendre(n, r.enq, Object.assign({}, O, {libre: null, suite: false, direct: null, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k)}))}; }
-      else if(s.cle !== cle && s.inst && s.inst.maj){ s.cle = cle; s.inst.maj(r.enq, Object.assign({}, O, {libre: null, suite: false, direct: null, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k)})); }
+        s = SOUS[k] = {n, cle, inst: rendre(n, rq, Object.assign({}, O, {libre: null, suite: false, direct: null, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k)}))}; }
+      else if(s.cle !== cle && s.inst && s.inst.maj){ s.cle = cle; s.inst.maj(rq, Object.assign({}, O, {libre: null, suite: false, direct: null, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k)})); }
       if(!s.isole){ s.isole = true; ['click', 'input', 'change', 'keydown', 'keyup', 'pointerdown', 'pointerup', 'mousedown', 'touchstart', 'dragstart', 'dragover', 'drop', 'contextmenu'].forEach(t => s.n.addEventListener(t, e => e.stopPropagation())); }   // ses touches, ses écritures : les siennes (pas celles de l'énigme 1)
       h.appendChild(s.n); }));
   }
@@ -3322,6 +3328,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 98, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 99, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

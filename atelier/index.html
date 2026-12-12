@@ -1164,13 +1164,17 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 .renommer.t1{min-height:36px}
 .dos-tete b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}   /* le nom en haut d'un dossier (il s'écrit sur place) passe à la ligne, plus de « … » */
 #fSonT .son-l{margin:6px 0}
+  /* V99 : « Gestion des réponses multiples » : une étiquette discrète, après les onglets des énigmes */
+  #pgEnigme .q-ligne.q-gm:not(.q-ouv){background:none;border-color:transparent;box-shadow:none}
+  #pgEnigme .q-gm > .q-btn.q-etiq{width:auto;min-height:0;padding:4px 10px;font-size:.82rem;opacity:.8;border-radius:999px;border:1px dashed color-mix(in srgb, currentColor 30%, transparent)}
+  #pgEnigme .q-gm > .q-btn.q-etiq:hover, #pgEnigme .q-gm.q-ouv > .q-btn.q-etiq{opacity:1}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V98</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V99</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1194,7 +1198,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=98"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=99"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1241,7 +1245,6 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
       <button type="button" class="fam-fleche" id="famG" aria-label="Voir les onglets à gauche" hidden>‹</button>
       <div class="familles" id="familles" role="tablist" aria-label="Ce qu'il y a sur la page">
         <button type="button" role="tab" data-fam="fond" aria-controls="cadreFam" aria-selected="true">Fond</button>
-        <button type="button" role="tab" data-fam="enigme" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>L'énigme</button>
         <button type="button" role="tab" data-fam="param" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Paramétrage</button>
         <button type="button" role="tab" data-fam="persos" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Les personnages</button>
         <button type="button" role="tab" data-fam="question" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Questions</button>
@@ -1252,6 +1255,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
         <button type="button" role="tab" data-fam="video" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Vidéos</button>
         <button type="button" role="tab" data-fam="touche" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Touches</button>
         <button type="button" role="tab" data-fam="son" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Sons</button>
+        <button type="button" role="tab" data-fam="enigme" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Énigmes</button>
         <button type="button" role="tab" data-fam="chrono" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Chronologie de la page</button>
         <button type="button" role="tab" data-fam="transition" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Transition entre les pages</button>
       </div>
@@ -1470,13 +1474,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=98"></script>
-<script src="qr.js?v=98"></script>
+<script src="../decors/manoir.js?v=99"></script>
+<script src="qr.js?v=99"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=98"></script>
-<script src="../moteur/sons.js?v=98"></script>
-<script src="../moteur/projet.js?v=98"></script>
-<script src="stock.js?v=98"></script>
-<script src="atelier.js?v=98"></script>
+<script src="../moteur/enigmes.js?v=99"></script>
+<script src="../moteur/sons.js?v=99"></script>
+<script src="../moteur/projet.js?v=99"></script>
+<script src="stock.js?v=99"></script>
+<script src="atelier.js?v=99"></script>
 </body>
 </html>

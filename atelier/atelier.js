@@ -590,13 +590,57 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
   vider();
   return r;
 }
-function assurerBlocs(p){   // chaque bloc de l'énigme a son élément (ceux qui manquent : à leur place proposée) ; une page d'avant la V37 est convertie une fois
+/* V99 (Luc : « il y a un tronc commun entre les tableaux et les énigmes […] plus d'éléments texte, photo, vidéo à part pour l'énigme, puisque ce sont les éléments
+   communs de la page ») : le titre, la photo, le texte, la bande sonore, la vidéo d'une énigme deviennent des éléments de la page (Titres, Images, Textes, Sons, Vidéos),
+   à la même place, avec leur écriture (police, couleur, gras, taille), leur voix, leur téléphone (Répartir) ; une fois, en mémoire (gardé au prochain changement) */
+const Q_TRONC0 = ['titre', 'photo', 'texte', 'son', 'video'];
+function migrerTronc(p){
+  const X = p && p.enigme; if(!X || !Array.isArray(X.blocs) || !Array.isArray(p.elements)) return false;
+  p.mises = p.mises || {tel: {}, pc: {}}; const RQ = p.repart && typeof p.repart === 'object' ? p.repart : {}, P = X.plus || {}, fait = X.tronc = Array.isArray(X.tronc) ? X.tronc : [];
+  let D = null; const dispo = (f, id) => { if(!D) D = {tel: dispositionEnigme(Object.assign({}, X, {blocs: X.blocs.map(b => Object.assign({}, b, {cache: false}))}), 'tel'),
+    pc: dispositionEnigme(Object.assign({}, X, {blocs: X.blocs.map(b => Object.assign({}, b, {cache: false}))}), 'pc')}; return D[f][idBloc(id)] || {x: 4, y: 3, l: 92, h: 8, z: 0, taille: 16}; };
+  const poser = (b, L) => { const eb = p.elements.find(e => e.type === 'bloc' && e.bloc === b.id), n = Math.max(1, L.length);
+    const N = L.map((o, k) => { const e = Object.assign({id: nouvelId('e')}, o.e, {de: b.id + '.' + k}), z = eb && eb.zones && o.zone && eb.zones[o.zone];
+      if(z && e.type === 'texte'){ if(z.police) e.police = z.police; if(z.couleur) e.couleur = z.couleur; if(typeof z.gras === 'boolean') e.gras = z.gras; if(typeof z.italique === 'boolean') e.italique = z.italique; }
+      ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; const m = (eb && p.mises[f][eb.id]) || dispo(f, b.id), h = (+m.h || 10)/n;
+        p.mises[f][e.id] = Object.assign({}, m, {y: +((+m.y || 0) + h*k).toFixed(1), h: +h.toFixed(1)}, e.type === 'texte' ? {taille: z && +z.taille ? +z.taille : o.taille || 16} : {}, e.type === 'texte' && z && z.align ? {align: z.align} : {}); });
+      const LR = RQ[o.cle] || (eb && RQ[eb.id]); if(Array.isArray(LR) && LR.length){ p.repart = RQ; RQ[e.id] = LR.slice(); } return e; });   // son téléphone (Répartir) le suit
+    L.forEach(o => { delete RQ[o.cle]; }); if(eb) delete RQ[eb.id]; if(p.repart && !Object.keys(p.repart).length) delete p.repart;
+    const i0 = eb ? p.elements.indexOf(eb) : p.elements.length; p.elements.splice(i0, eb ? 1 : 0, ...N); if(eb) ['tel', 'pc'].forEach(f => { if(p.mises[f]) delete p.mises[f][eb.id]; }); return N.length; };
+  const plein = t => typeof t === 'string' && t.trim();
+  const premiere = !X.troncV99; let neuf = false;
+  X.blocs.forEach(b => { if(!Q_TRONC0.includes(b.id)) return; const vu = premiere ? !b.cache : true; b.cache = true;
+    if(p.elements.some(e => (e.de || '').startsWith(b.id + '.'))){ if(!fait.includes(b.id)) fait.push(b.id); return; }   // déjà fait : l'énigme choisie de nouveau remplit les mêmes éléments (syncTronc)
+    if(fait.includes(b.id) || !vu){ const eb = p.elements.find(e => e.type === 'bloc' && e.bloc === b.id); if(eb){ p.elements.splice(p.elements.indexOf(eb), 1); ['tel', 'pc'].forEach(f => { if(p.mises[f]) delete p.mises[f][eb.id]; }); } if(!vu && !fait.includes(b.id)) fait.push(b.id); return; }
+    let n = 0;
+    if(b.id === 'titre') n = poser(b, plein(X.titre) ? [{e: {type: 'texte', style: 'titre', texte: X.titre}, cle: 'titre.0', zone: 'titre', taille: 26}] : []);
+    else if(b.id === 'texte') n = poser(b, [{texte: X.texte, voix: X.texteVoix, enreg: X.texteEnreg}].concat(P.texte || []).map((t, k) => ({t, k})).filter(o => plein(o.t.texte))
+      .map(o => ({e: Object.assign({type: 'texte', style: 'normal', texte: o.t.texte}, o.t.voix ? {voix: o.t.voix} : {}, o.t.enreg ? {enreg: o.t.enreg} : {}), cle: 'texte.' + o.k, zone: o.k ? 'plus.texte.' + (o.k - 1) + '.texte' : 'texte', taille: 16})));
+    else if(b.id === 'photo'){ const L = [{photo: X.photo, idee: X.photoIdee}].concat(P.photo || []).map((t, k) => ({t, k})).filter(o => o.t.photo || plein(o.t.idee));   // une photo pas encore faite : ce qu'elle doit montrer
+      n = poser(b, (L.length ? L : [{t: {}, k: 0}]).map(o => ({e: Object.assign({type: 'image', image: o.t.photo || ''}, plein(o.t.idee) ? {montrer: o.t.idee} : {}), cle: 'photo.' + o.k}))); }   // montrée et vide : sa place, « à faire »
+    else if(b.id === 'video') n = poser(b, [X.video || {}].concat(P.video || []).map((t, k) => ({t, k})).filter(o => o.t.video).map(o => ({e: Object.assign({type: 'image', image: o.t.video, son: true}, !o.k && X.envoi ? {envoi: JSON.parse(JSON.stringify(X.envoi))} : {}), cle: 'video.' + o.k})));   // ses touches (Réécouter, Envoyer vers), « La vidéo reçue »
+    else if(b.id === 'son'){ const L = [X.son || {}].concat(P.son || []).map((t, k) => ({t, k}));   // la bande sonore : un enregistrement, un son de la page ; un texte lu, un texte de la page (sa voix)
+      L.filter(o => o.t.enreg && !plein(o.t.texte)).forEach(o => { p.sons = Array.isArray(p.sons) ? p.sons : []; p.sons.push({id: nouvelId('sn'), son: o.t.enreg}); n++; });
+      n += poser(b, L.filter(o => plein(o.t.texte)).map(o => ({e: Object.assign({type: 'texte', style: 'normal', texte: o.t.texte}, o.t.voix ? {voix: o.t.voix} : {}, o.t.enreg ? {enreg: o.t.enreg} : {}), cle: 'son.' + o.k, zone: o.k ? 'plus.son.' + (o.k - 1) + '.texte' : 'son.texte', taille: 16}))); }
+    if(n){ fait.push(b.id); neuf = true; }   // vide : l’énigme choisie plus tard le remplira
+  });
+  syncTronc(p); X.troncV99 = true; return neuf;
+}
+function syncTronc(p){   // V99 : ce que l'IA a écrit (le titre, le texte, la photo) va dans les éléments qui viennent de l'énigme
+  const X = p && p.enigme; if(!X) return; const P = X.plus || {};
+  (p.elements || []).forEach(e => { const m = /^(titre|texte|photo)\.(\d+)$/.exec(e.de || ''); if(!m) return; const k = +m[2];
+    if(m[1] === 'titre' && X.titre) e.texte = X.titre;
+    else if(m[1] === 'texte'){ const t = k ? (P.texte || [])[k - 1] : {texte: X.texte}; if(t && t.texte) e.texte = t.texte; }
+    else if(m[1] === 'photo'){ const t = k ? (P.photo || [])[k - 1] : {photo: X.photo}; if(t && t.photo) e.image = t.photo; } });
+}
+function assurerBlocs(p){ const r = assurerBlocs0(p); if(p && p.type === 'enigme' && p.enigme) migrerTronc(p); return r; }
+function assurerBlocs0(p){   // chaque bloc de l'énigme a son élément (ceux qui manquent : à leur place proposée) ; une page d'avant la V37 est convertie une fois
   if(p && p.type === 'parametrage') return assurerParam(p);   // V38
   if(p && p.type === 'personnages') return assurerPersos(p, null);   // V41 (sans le jeu : rien n'est retiré)
   if(!p || p.type !== 'enigme' || !window.Enigmes || !Array.isArray(p.elements)) return p;
   const X = p.enigme = Enigmes.normaliser(p.enigme), vus = new Set();
   p.elements = p.elements.filter(e => e.type !== 'bloc' || (X.blocs.some(b => b.id === e.bloc) && !vus.has(e.bloc) && vus.add(e.bloc)));
-  const manque = X.blocs.filter(b => !vus.has(b.id)); if(!manque.length) return p;
+  const manque = X.blocs.filter(b => !vus.has(b.id) && !(X.troncV99 && Q_TRONC0.includes(b.id))); if(!manque.length) return p;
   const D = {tel: dispositionEnigme(X, 'tel'), pc: dispositionEnigme(X, 'pc')};
   const ePlan = p.elements.find(e => e.type === 'bloc' && e.bloc === 'plan');
   if(ePlan && manque.some(b => b.id === 'pions')) ['tel', 'pc'].forEach(f => {   // V39 (Luc : « j'aurais voulu juste agrandir le plan ») : une page d'avant : le bas du cadre du plan
@@ -1511,7 +1555,7 @@ function reponsesPerso(){   // les questions, ce qu'on y a répondu (dans l'essa
     if(e.type === 'photo') L.push('- ' + p.nom + ' — photo « ' + (e.theme || e.texte) + ' » : ' + (R[e.id] ? 'prise' : 'pas encore prise')); }));
   return L.join('\n'); }
 async function creerPersoIA(){   // « Pour que moi, je n'ai rien à faire » : l'IA écrit le jeu entier d'après les réponses ; Luc le retrouve dans « Le jeu »
-  if(iaEnCours) return; if(!localStorage.getItem(K_CLE_IA)){ etat('Pour créer le jeu : la clé de l’IA, dans « ⚙ Paramètres ».', 'err'); return; }
+  if(iaEnCours) return; if(!iaDispo()){ etat('Pour créer le jeu : la clé de l’IA, dans « ⚙ Paramètres ».', 'err'); return; }
   const sys = 'Tu es l’auteur des jeux d’énigmes de l’atelier de Luc. Tu écris en français, simplement, pour des familles. Un utilisateur a répondu au questionnaire de « Création d’un jeu personnalisé » : crée tout son jeu, personnalisé avec ses réponses (les prénoms, la maison, les souvenirs, les dates pour les codes, les photos de ses pièces comme décors).\n\nSes réponses :\n' + reponsesPerso()
     + '\n\nLes types d’ambiance : ' + AMBIANCES.map(a => a[0] + ' (' + a[1] + ')').join(', ') + '.\nLes types d’objectif : ' + OBJECTIFS.map(o => o[0] + ' (' + o[1] + ')').join(', ') + '.\nLes modèles d’énigmes de l’atelier : ' + P.enigmes.map(x => x.id + ' (' + nomType(x) + ')').join(', ') + '.\n'
     + '\nChoisis toi-même le nombre d’énigmes (selon la durée et l’âge des joueurs, de 3 à 8). Réponds seulement ce JSON : {"nom": "le nom du jeu", "joueurs": 4, "ambiance": "un type d’ambiance", "ambianceTexte": "2 phrases pour l’IA qui dessine", "objectif": "un type d’objectif", "principe": "3 à 5 phrases", "histoire": "l’histoire générale, 5 à 8 phrases", "personnages": [{"nom": "", "age": "", "role": "", "rang": "principal|secondaire", "allure": ""}], "enigmes": [{"titre": "", "histoire": "3 à 5 phrases, avec la réponse", "modele": "q-…", "decor": "sa photo : la pièce de la maison, une phrase"}]}';
@@ -1995,7 +2039,7 @@ const DUREE0 = {fondu: 1.2, gauche: 1.6, bas: 1.1};
 const ARR_SON = [['direct', 'D\'un coup'], ['fondu', 'En fondu']], DEP_SON = [['aucune', 'Aucune : il continue'], ['fondu', 'En fondu'], ['direct', 'D\'un coup']];   // V63 : un fond sonore   // comme le moteur, quand rien n'est réglé
 const sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
 let chrOuvert = '';   // la ligne ouverte dans la Chronologie (l'id du fond ou de l'élément)
-const FAMILLES = {fond: ['Fond'], enigme: ['L\'énigme'], param: ['Paramétrage'], persos: ['Les personnages'], question: ['Les questions', 'une question', 'Question'], photo: ['Les demandes photo', 'une demande photo', 'Photo'],
+const FAMILLES = {fond: ['Fond'], enigme: ['Énigmes'], param: ['Paramétrage'], persos: ['Les personnages'], question: ['Les questions', 'une question', 'Question'], photo: ['Les demandes photo', 'une demande photo', 'Photo'],
   titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], image: ['Images', 'une image', 'Image'], video: ['Vidéos', 'une vidéo', 'Vidéo'], touche: ['Touches', 'une touche', 'Touche'],   // V97 : les vidéos à part (Luc : « sépare les vidéos des images »)
   son: ['Sons'], chrono: ['Chronologie de la page'], transition: ['Transition entre les pages']};   // V97 (Luc) : fond, titre, texte, image, vidéo, touche, son, chronologie, transition
 let famille = 'fond', ficheOuverte = false, cleCalques = '';
@@ -2091,11 +2135,12 @@ function rendreCalques(){
     else { if(qOuvert !== e0.bloc){ if(qOuvert === 'plan') finSolution(); qPhoto = ''; qOuvert = e0.bloc; } famille = 'enigme'; } }
   else if(e0 && famille !== 'chrono' && genre(e0) !== famille && e0.type !== 'espace') famille = genre(e0);   // l'onglet suit l'élément choisi (pas la Chronologie : elle les a tous ; V43 : ni un espace, qui se règle au clic droit)
   const typ = p.type === 'enigme' ? 'enigme' : p.type === 'parametrage' ? 'param' : p.type === 'personnages' ? 'persos' : '';   // V32 : une énigme, la page de paramétrage : le fond, elle, la transition
-  const permis = FENW && FENW.cle === 'sous' ? ['enigme'] : p.type === 'fenetre' ? (p.zone ? ['fond', 'titre', 'texte', 'image', 'video', 'touche'] : ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son'])   // V98 : une zone : sans son   // V97 : une fenêtre
+  const permis = FENW && FENW.cle === 'sous' ? ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'enigme', 'chrono', 'transition'] : p.type === 'fenetre' ? (p.zone ? ['fond', 'titre', 'texte', 'image', 'video', 'touche'] : ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son'])   // V98 : une zone : sans son   // V97 : une fenêtre
+    : typ === 'enigme' || !typ && !estPerso(jeuCourant()) && p.type !== 'fenetre' ? ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'enigme', 'chrono', 'transition']   // V99 (Luc) : « Énigme(s) » entre Son et la Chronologie, sur chaque tableau
     : typ ? ['fond', typ, 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition']   // V63 : les sons, juste après les touches   // V37 (Luc : « image, texte, titre, touche, chronologie de la page, en plus de ce qu'il y a déjà ») ; V38 : le paramétrage aussi
     : estPerso(jeuCourant()) ? ['fond', 'question', 'photo', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition']   // V94 : le questionnaire : ses questions, ses demandes photo
     : ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition'];
-  if(!permis.includes(famille)) famille = typ || 'fond';
+  if(!permis.includes(famille)) famille = typ && typ !== 'enigme' ? typ : 'fond';
   if(famille !== 'enigme') finSolution();
   $('familles').querySelectorAll('[data-fam]').forEach(b => { b.hidden = !permis.includes(b.dataset.fam); });
   $('familles').querySelectorAll('[data-fam]').forEach(b => { const oui = b.dataset.fam === famille; b.setAttribute('aria-selected', String(oui)); b.tabIndex = oui ? 0 : -1;
@@ -2113,7 +2158,7 @@ function rendreCalques(){
   if(chrono){ rendreChrono(p); cleCalques = ''; return; }
   if(trans){ rendreTrans(p); cleCalques = ''; return; }
   if(sn){ rendreSons(p); if(p.type === 'fenetre') $('pgSons').insertAdjacentHTML('beforeend', fenMsgSon()); cleCalques = ''; return; }   // V63 ; V97 : une fenêtre : le son de son message
-  if(qq){ rendreQ(p); cleCalques = ''; return; }
+  if(qq){ if(p.type === 'enigme') rendreQ(p); else rendreQVide(p); cleCalques = ''; return; }   // V99 : un tableau sans énigme : « Énigme 1 », sa case pour la choisir
   if(pa){ rendreParam(p); cleCalques = ''; return; }
   if(pf){ rendrePersosPage(p); cleCalques = ''; return; }
   const [nom, un, mot] = FAMILLES[famille];
@@ -3510,7 +3555,7 @@ function dossierQ(p, X, b){
       + qTitre('Les indices') + `<div class="onglets-dos q-fenp q-inds" role="tablist" aria-label="Les indices">` + X.indices.map((t, k) => T('indice', k, 'Indice ' + (k + 1), t)).join('')
       + `<button type="button" class="dos ajout" data-a="fenp+:0" aria-label="Un indice de plus">${X.indices.length ? '＋' : '＋ Ajouter'}</button></div>`;
     apres.push(['La touche', `<p class="q-aide">${esc(AIDE_ZONE_I)}</p>` + zoneOuvre('indices', X.indiceBouton || 'Un indice ?')]); }   // V98 : la zone de la touche « Un indice ? » (son fond, ses textes, ses images…)
-  if(b.id !== 'indices' && eb && !b.cache) apres.push(['La zone', `<p class="q-aide">${esc(AIDE_ZONE)}</p>` + zoneOuvre(b.id, 'Fond, textes, images')]);   // V98 : chaque bloc : sa zone
+  if(b.id !== 'indices' && (eb || p.sousDe) && !b.cache) apres.push(['La zone', `<p class="q-aide">${esc(AIDE_ZONE)}</p>` + zoneOuvre(b.id, 'Fond, textes, images')]);   // V98 : chaque bloc : sa zone
   const partieT = ([t, x, part]) => part && part.indexOf('msg:') === 0 ? qMsgPart(X, part.slice(4), t, x, eb)   // V62 : un message
     : !part || !ZC || ZC.seuls.has(part) ? qTitre(t) + x : ztTitre(t, 'p|' + eb.id + '|' + part, qPartie(eb, part, 'q')) + x;   // une partie (les chiffres, les touches…) : ses outils au bout de son titre
   const rp = b.id === 'reponse' && X.modele === 'simple' ? qRepPlus(X) : '';   // V86 : « Ajouter une réponse »
@@ -3663,8 +3708,9 @@ let FENW = null;   // la fenêtre ouverte : {pid : la page de l'énigme, cle : d
 const NOMS_FENP = {demande: 'Celui qui demande un indice', autres: 'Les autres (la demande d’un indice)', refus: 'Si quelqu’un dit non', bon: 'Quand c’est trouvé', faux: 'Une mauvaise réponse', attente: 'Pour celui qui a répondu (en attente)', pasrep: 'Pour ceux qui n’ont pas répondu'};
 function fenWDe(f){ const j = jeuCourant(), p = j && f && trouver(toutes(j), f.pid); if(!p) return null;
   if(f.cle === 'sous') return sousPage(p, f.k);   // V98 : une énigme rajoutée d'une autre sorte : faite comme une énigme
-  if(f.cle === 'envoi'){ const env = f.el ? (trouver(p.elements || [], f.el) || {}).envoi : p.enigme && p.enigme.envoi; return env && env.fenP || null; }   // V97 : la vidéo reçue
-  const F = p.enigme && p.enigme.fenP; if(!F) return null; return (f.cle === 'indice' ? (F.indices || [])[f.k] : f.cle === 'zone' ? (F.zones || {})[f.k] : F[f.cle]) || null; }
+  const XQ = f.sq != null ? ((((p.enigme || {}).plus || {}).reponses || [])[f.sq] || {}).enq : p.enigme;   // V99 : une fenêtre (une zone) de l'Énigme 2 : la sienne
+  if(f.cle === 'envoi'){ const env = f.el ? (trouver(p.elements || [], f.el) || {}).envoi : XQ && XQ.envoi; return env && env.fenP || null; }   // V97 : la vidéo reçue
+  const F = XQ && XQ.fenP; if(!F) return null; return (f.cle === 'indice' ? (F.indices || [])[f.k] : f.cle === 'zone' ? (F.zones || {})[f.k] : F[f.cle]) || null; }
 const fenNom = f => f.cle === 'sous' ? (() => { const p = pageReelle(), X = p && p.enigme, r = X && X.plus.reponses[f.k], E = QE(); return 'Énigme ' + (X ? sousRang(X, f.k) : 2) + ' : ' + ((E && r && E.TYPES_ENQ[r.type]) || '').toLowerCase(); })() : f.cle === 'indice' ? 'Indice ' + (f.k + 1) : f.cle === 'envoi' ? 'La vidéo reçue' : f.cle === 'zone' ? zoneNom(f.k) : NOMS_FENP[f.cle] || 'La fenêtre';
 /* V98 (Luc : « pour le bloc Un indice, je veux la possibilité de mettre un fond, un texte, une photo, une vidéo, comme partout ») : la zone d'un bloc de l'énigme (X.fenP.zones[bloc]) se fait
    comme une fenêtre : ses familles ; elle est à la place de son bloc (sa place et sa taille se règlent sur la page, « Le bloc ») ; celle des indices porte la touche « Un indice ? » */
@@ -3709,9 +3755,11 @@ function assurerFenP(p, cles){   // les fenêtres de l'énigme, faites une fois 
   return neuf;
 }
 function ouvrirFenP(cle, k, el){
-  const p = FENW ? null : pageCourante(); if(!p || (p.type !== 'enigme' && !el)) return;
+  const SQ = FENW && FENW.cle === 'sous' && cle !== 'sous' ? FENW.k : null, SQQ = SQ != null ? FENW.q : '';   // V99 : dans l'Énigme 2 : ses zones, ses fenêtres
+  const p = FENW ? (SQ != null ? fenWDe(FENW) : null) : pageCourante(); if(!p || (p.type !== 'enigme' && !el)) return;
   if(cle === 'envoi'){ if(!assurerEnvoiFen(p, el)) return; } else if(cle === 'zone'){ if(!assurerZone(p, k)){ return; } changer(true); } else assurerFenP(p, cle === 'indice' ? ['indices'] : [cle]);
-  FENW = {pid: p.id, cle, k: cle === 'zone' ? String(k) : +k || 0, el: el || '', q: qOuvert}; if(!fenWDe(FENW)){ FENW = null; return; }
+  const F0 = FENW; FENW = {pid: SQ != null ? pageReelle().id : p.id, cle, k: cle === 'zone' ? String(k) : +k || 0, el: el || '', q: qOuvert}; if(SQ != null){ FENW.sq = SQ; FENW.sqq = SQQ; }
+  if(!fenWDe(FENW)){ FENW = F0; return; }
   if(cle === 'sous'){ sel.el = null; ficheOuverte = false; famille = 'enigme'; qPage = p.id + '~e' + FENW.k; qOuvert = 'enigmes'; cleCalques = ''; if(onglet !== 'page') choisirOnglet('page'); else { rendrePanneau(); appliquer(); } return; }   // V98 : sa réponse, ouverte
   const W0 = fenWDe(FENW); fondSel = (W0.fonds[0] || {}).id || '';   // V97 : elle s'ouvre sur son premier fond (sa couleur, son image)
   sel.el = null; ficheOuverte = false; famille = 'fond'; fondOuvert = ''; cleCalques = '';   // V97 : sur son premier fond (sa case : sa couleur, son image)
@@ -3721,11 +3769,12 @@ function fermerFenP(){
   if(!FENW) return; const f = FENW; FENW = null; sel.el = null; ficheOuverte = false; cleCalques = '';
   const j = jeuCourant(), p = j && trouver(toutes(j), f.pid); if(p && p.enigme && window.Enigmes){ const av = JSON.stringify(p.enigme); p.enigme = Enigmes.normaliser(p.enigme); if(JSON.stringify(p.enigme) !== av) changer(true); }   // l'énigme reprend les textes de ses fenêtres (gardés)
   if(f.el){ const e = p && trouver(p.elements || [], f.el); if(e && window.Enigmes) e.envoi = Enigmes.normEnvoi(e.envoi); sel.el = f.el; ficheOuverte = true; famille = 'video'; }   // retour au dossier de la vidéo
+  else if(f.sq != null && p){ FENW = {pid: p.id, cle: 'sous', k: f.sq, el: '', q: f.sqq}; famille = 'enigme'; qPage = p.id + '~e' + f.sq; qOuvert = f.q || 'enigmes'; }   // V99 : retour dans l'Énigme 2
   else { famille = 'enigme'; if(f.q && p){ qOuvert = f.q; qPage = p.id; } }   // V98 : la colonne revient où elle était (le chapitre, l'onglet)
   rendrePanneau(); appliquer();
 }
 function supprimerIndiceFenP(){   // « Supprimer cet indice » : sa fenêtre, son texte
-  const f = FENW; if(!f || f.cle !== 'indice') return; const j = jeuCourant(), p = j && trouver(toutes(j), f.pid), X = p && p.enigme; if(!X) return;
+  const f = FENW; if(!f || f.cle !== 'indice') return; const j = jeuCourant(), p = j && trouver(toutes(j), f.pid), X = p && (f.sq != null ? (((p.enigme.plus || {}).reponses || [])[f.sq] || {}).enq : p.enigme); if(!X) return;
   X.indices.splice(f.k, 1); if(Array.isArray(X.indicesF)) X.indicesF.splice(f.k, 1); if(X.fenP && Array.isArray(X.fenP.indices)) X.fenP.indices.splice(f.k, 1);
   changer(true); fermerFenP();
 }
@@ -4166,12 +4215,32 @@ const Q_TRONC = ['titre', 'photo', 'texte', 'son', 'video'];
 let gmTab = 'part';
 function gestionQ(X, n){
   const o = qOuvert === 'multi', F = X.fenP || {}, T = (k, t) => `<button type="button" role="tab" class="dos" data-gm="${k}"${F[k] ? '' : ' disabled'}>${t}</button>`;
-  return `<div class="q-ligne q-gm${o ? ' q-ouv' : ''}" data-b="multi"><button type="button" class="q-btn" aria-expanded="${o}"><span class="q-num">${n}</span><span class="q-nom">Gestion des réponses multiples</span></button>`
+  return `<div class="q-ligne q-gm${o ? ' q-ouv' : ''}" data-b="multi"><button type="button" class="q-btn q-etiq" aria-expanded="${o}"><span class="q-nom">Gestion des réponses multiples</span></button>`
     + `<div class="q-dos q-gm-c" data-qchap="1"${o ? '' : ' hidden'}>`
     + `<div class="onglets-dos ouvert" role="tablist" aria-label="Gestion des réponses multiples">${[['part', 'Quand pas la totalité des réponses'], ['tout', 'Quand toutes les réponses']].map(([v, t]) => `<button type="button" role="tab" class="dos" aria-selected="${gmTab === v}" data-gmt="${v}">${t}</button>`).join('')}</div>`
     + `<div class="dossier"><p class="q-aide">${gmTab === 'part' ? 'Quand plusieurs énigmes ou plusieurs réponses sont à trouver : une réponse trouvée, il en manque encore. Chaque onglet ouvre sa fenêtre.' : 'Quand toutes les réponses sont données : la fenêtre d’une réponse fausse, celle d’une réponse correcte. Ce sont les mêmes que dans « La réponse ».'}</p>`
     + `<div class="onglets-dos q-fenp" role="tablist">${gmTab === 'part' ? T('attente', 'Pour celui qui a répondu') + T('pasrep', 'Pour ceux qui n’ont pas répondu') : T('faux', 'Réponse fausse') + T('bon', 'Réponse correcte')}</div></div></div></div>`;
 }   // V98 : le tronc commun de la page énigme
+function supprimerEnigme1(p){   // V99 : Énigme 1 supprimée : l'Énigme 2 prend sa place ; sans autre énigme, la page redevient un tableau (ses éléments restent)
+  const X = p && p.enigme; if(!X) return; finSolution(); const L = (X.plus && X.plus.reponses) || [], k = L.findIndex(r => r && r.enigme && r.enq);
+  if(k >= 0){ const N = L[k].enq; N.plus = N.plus || {}; N.plus.reponses = L.filter((r, i) => i > k && r && r.enigme); N.troncV99 = true; N.tronc = Q_TRONC0.slice();
+    N.blocs.forEach(b => { if(Q_TRONC0.includes(b.id)) b.cache = true; }); p.enigme = QE().normaliser(N); assurerBlocs(p); }
+  else { const ids = p.elements.filter(e => e.type === 'bloc').map(e => e.id); p.elements = p.elements.filter(e => e.type !== 'bloc'); ['tel', 'pc'].forEach(f => ids.forEach(id => { if(p.mises[f]) delete p.mises[f][id]; }));
+    if(p.repart) Object.keys(p.repart).forEach(c => { if(/\.|:/.test(c) || ids.includes(c)) delete p.repart[c]; }); delete p.enigme; delete p.type; }
+  sel.el = null; qPage = ''; qOuvert = 'enigmes'; famille = 'enigme'; changer(true); rendreCote(); rendrePanneau(); appliquer();
+}
+function rendreQVide(p){   // V99 (Luc) : un tableau sans énigme : « Énigme 1 », vide, et la liste des énigmes ; en choisir une fait de la page une énigme (ses éléments restent)
+  const box = $('pgEnigme'), E = QE(); if(!box || !E) return;
+  box.innerHTML = `<div class="q-blocs"><div class="q-ligne q-enqs q-ouv" data-b="enigmes"><div class="q-dos q-enq-c" data-qchap="1">`
+    + `<div class="onglets-dos ouvert q-enq-o" role="tablist" aria-label="Les énigmes"><button type="button" role="tab" class="dos" aria-selected="true" data-qenq="-1">Énigme 1</button></div>`
+    + `<div class="dossier q-enq-d"><div class="q-choix"><div id="qChoix" class="q-choix-dd" data-vide="Choisir l’énigme" aria-label="L’énigme"></div></div>`
+    + `<p class="q-aide">Choisis une énigme : elle se pose sur cette page, avec ce qui y est déjà.</p></div></div></div></div>`;
+  liste($('qChoix'), P.enigmes.map((z, i) => [z.id, (i + 1) + '. ' + (z.nom || 'Sans nom')]), '', v => {
+    const z = trouver(P.enigmes, v), j = jeuCourant(); if(!z) return;
+    p.type = 'enigme'; p.enigme = modeleQ(z); if(p.enigme.plan && p.enigme.plan.fond !== 'dessin' && !trouver(P.images, p.enigme.plan.fond)) p.enigme.plan.fond = 'dessin';
+    assurerBlocs(p); if(j && Array.isArray(j.enigmes) && !j.enigmes.includes(z.id)) j.enigmes.push(z.id);
+    famille = 'enigme'; qPage = ''; qOuvert = 'enigmes'; changer(true); rendreCote(); rendrePanneau(); appliquer(); });
+}
 function rendreQ(p){
   const box = $('pgEnigme'), E = QE(); if(!box || !E) return;
   if(qPage !== p.id){ qPage = p.id; qSol = false; qPhoto = ''; qOutil = ''; msgVu = ''; qVar = {}; indOuv = -1; fenPh = ''; const e0 = elCourant(); qOuvert = e0 && e0.type === 'bloc' ? e0.bloc : ''; }   // V37 : un bloc choisi dans l'aperçu
@@ -4183,32 +4252,33 @@ function rendreQ(p){
   const SOUS = !!(FENW && FENW.cle === 'sous'), R = SOUS ? pageReelle() : p, XR = R.enigme, ici = SOUS ? FENW.k : -1;
   const enqB = id => !Q_TRONC.includes(id);
   if(qOuvert && qOuvert !== 'enigmes' && !(qOuvert === 'multi' && !SOUS) && !X.blocs.some(b => b.id === qOuvert)) qOuvert = SOUS ? 'enigmes' : '';
-  if(SOUS && Q_TRONC.includes(qOuvert)) qOuvert = 'enigmes';
+  if(Q_TRONC.includes(qOuvert)) qOuvert = 'enigmes';   // V99 : le tronc commun est fait d'éléments de la page
   const ouvE = SOUS || (!!qOuvert && qOuvert !== 'multi' && enqB(qOuvert)), ong = qOuvert === 'reponse' ? 'reponse' : qOuvert === 'indices' ? 'indices' : qOuvert === 'pieges' ? 'pieges' : 'enigme';   // V98 (Luc) : « Les pièges », leur onglet
   const enqs = [{n: 1, i: -1}].concat(repsPlus(XR).filter(z => z.r.enigme).map((z, k) => ({n: k + 2, i: z.i})));
   const haut = $('panneau').scrollTop;
   const nomQ = q ? q.nom || 'Sans nom' : X.source ? (X.titre || '').trim() : '';   // une énigme vierge : « Choisir l’énigme »   // V86 : sans énigme de la galerie, son titre
   const ligneQ = (b, k) => `<div class="q-ligne${b.cache ? ' cache' : ''}${b.id === qOuvert ? ' ouvert' : ''}" data-b="${b.id}">`
-      + `<button type="button" class="q-btn" aria-expanded="${b.id === qOuvert}"><span class="q-num">${k + 1}</span><span class="q-nom">${esc(E.NOMS[b.id])}</span>${b.cache ? '<small>caché</small>' : ''}</button>`
+      + `<button type="button" class="q-btn" aria-expanded="${b.id === qOuvert}"><span class="q-nom">${esc(E.NOMS[b.id])}</span>${b.cache ? '<small>caché</small>' : ''}</button>`
       + (b.id === qOuvert ? `<div class="dossier q-dos">${dossierQ(p, X, b)}</div>` : '') + '</div>';
   const tronc = XR.blocs.filter(b => Q_TRONC.includes(b.id));
   const eB = X.blocs.filter(b => enqB(b.id) && !['reponse', 'indices', 'pieges'].includes(b.id)), pb = X.blocs.find(b => b.id === 'pieges');
   const rb = X.blocs.find(b => b.id === 'reponse'), ib = X.blocs.find(b => b.id === 'indices'), rS = SOUS ? XR.plus.reponses[ici] : null;
-  const gal = (nomQ ? `<div class="q-choix q-choisie"><span>Énigme choisie : <b>${esc(nomQ)}</b></span></div>` : '')   // V98 (Luc : « la case qu'on touche, et les choix se déplient ») : une seule case, la liste par-dessus
+  const gal = `<div class="q-choix q-choisie"><span>Énigme choisie : ${nomQ ? `<b>${esc(nomQ)}</b>` : '<i>aucune</i>'}</span></div>`   // V99 : la même ligne pour chaque énigme (une nouvelle : « aucune »)   // V98 (Luc : « la case qu'on touche, et les choix se déplient ») : une seule case, la liste par-dessus
     + `<div class="q-choix"><div id="qChoix" class="q-choix-dd" data-vide="Choisir l’énigme" aria-label="L’énigme"></div></div>`;
   const pan = (v, h) => `<div class="q-pan" data-qpan="${v}"${ong === v ? '' : ' hidden'}>${h}</div>`;
   const corpsE = `<div class="onglets-dos ouvert q-enq-o" role="tablist" aria-label="Les énigmes">${enqs.map(z => `<button type="button" role="tab" class="dos" aria-selected="${z.i === ici}" data-qenq="${z.i}">Énigme ${z.n}</button>`).join('')}`
       + (repsPlus(XR).length < 3 ? '<button type="button" class="dos ajout" data-qenq="plus" aria-label="Rajouter une énigme" title="Rajouter une énigme">＋</button>' : '') + '</div>'
     + `<div class="dossier q-enq-d"><div class="onglets-dos ouvert q-enq-s" role="tablist" aria-label="Énigme ${(enqs.find(z => z.i === ici) || {n: 1}).n}">${[['enigme', 'Énigme'], ['reponse', 'La réponse'], ['pieges', 'Les pièges'], ['indices', 'Les indices']].map(([v, t]) => `<button type="button" role="tab" class="dos" aria-selected="${ong === v}" data-qong="${v}">${t}</button>`).join('')}</div>`
     + `<div class="dossier q-enq-p">`
-    + pan('enigme', gal + (eB.length ? `<div class="q-blocs">${eB.map(ligneQ).join('')}</div>` : '') + (SOUS ? '<div class="rangee"><button type="button" class="petit" data-qsupp="1">Supprimer cette énigme</button></div>' : ''))
+    + pan('enigme', `<div class="dos-tete"><span><b class="dos-sorte">Énigme ${(enqs.find(z => z.i === ici) || {n: 1}).n}</b></span><button type="button" class="dos-suppr" data-qsupp="1" title="${SOUS || !enqs[1] ? 'Supprimer cette énigme' : 'Supprimer cette énigme : l’Énigme 2 prend sa place'}">Supprimer</button></div>`   // V99 : « Supprimer » dans l'onglet, comme pour les autres éléments
+      + gal + (eB.length ? `<div class="q-blocs">${eB.map(ligneQ).join('')}</div>` : ''))
     + pan('reponse', rb ? `<div class="q-blocs">${ligneQ(rb, 0)}</div>` : '<p class="note">Ce plateau se gagne en le traversant : pas de réponse à écrire.</p>')
     + pan('pieges', pb ? `<div class="q-blocs">${ligneQ(pb, 0)}</div>` : '')
     + pan('indices', ib ? `<div class="q-blocs">${ligneQ(ib, 0)}</div>` : '') + '</div></div>';
   box.innerHTML = (SOUS ? '' : outilsQ(p, X))   // V44 ; V57 : « Construire avec une IA »
-    + `<div class="q-blocs">${tronc.map((b, k) => SOUS ? ligneQ(Object.assign({}, b), k).replace(/<div class="dossier q-dos">[\s\S]*$/, '</div>') : ligneQ(b, k)).join('')}`
-    + `<div class="q-ligne q-enqs${ouvE ? ' q-ouv' : ''}" data-b="enigmes"><button type="button" class="q-btn" aria-expanded="${ouvE}"><span class="q-num">${tronc.length + 1}</span><span class="q-nom">Les énigmes</span></button>`
-    + `<div class="q-dos q-enq-c" data-qchap="1"${ouvE ? '' : ' hidden'}>${corpsE}</div></div>` + gestionQ(XR, tronc.length + 2) + '</div>'
+    /* V99 (Luc) : la famille « Énigmes » de la page : directement les onglets Énigme 1 | Énigme 2 | ＋ ; le titre, la photo, le texte, le son, la vidéo sont
+       des éléments de la page (Titres, Images, Textes, Sons) ; « Gestion des réponses multiples » : une étiquette, seulement à partir de 2 énigmes ou 2 réponses */
+    + `<div class="q-blocs"><div class="q-ligne q-enqs q-ouv" data-b="enigmes"><div class="q-dos q-enq-c" data-qchap="1">${corpsE}</div></div>` + (repsPlus(XR).length ? gestionQ(XR) : '') + '</div>'
     + (SOUS ? '' : `<div class="rangee">${blocsLibres(p) ? '<button type="button" class="petit" id="qDispo">⤢ Remettre la disposition proposée</button>' : ''}<button type="button" class="petit" id="qDepart">↩ Repartir de la proposition de départ</button></div>`);
   $('panneau').scrollTop = haut;
   if($('qDepart')) confirmer($('qDepart'), () => { finSolution(); const y = p.enigme; p.enigme = q ? modeleQ(q) : E.modele(y.modele, null); if(!q) p.enigme.source = y.source;   // V47
@@ -4262,6 +4332,7 @@ function brancherQ(){
     const qo = e.target.closest('[data-qong]'); if(qo){ const v = qo.dataset.qong; if(qOuvert === 'plan') finSolution(); qOuvert = v === 'enigme' ? 'enigmes' : v; qPhoto = ''; rendreQ(p); const m = M(); if(m && m.choisirBloc && !blocsLibres(p)) m.choisirBloc(v === 'enigme' ? '' : v); return; }   // V98 : Énigme | La réponse | Les indices
     const qs = e.target.closest('[data-qstype]'); if(qs && FENW && FENW.cle === 'sous'){ const R = pageReelle(), r = R && R.enigme.plus.reponses[FENW.k], v = qs.dataset.qstype, E = QE();   // V98 : la sorte d'une énigme rajoutée
       if(r && v !== r.type){ r.type = v; r.enq = E.sousNeuve(v, r); changer(true); } rendreQ(pageCourante()); return; }
+    const q1 = e.target.closest('[data-qsupp]'); if(q1 && !FENW){ if(armerQ(q1, q1.textContent)) return; supprimerEnigme1(p); return; }   // V99 : Énigme 1 aussi a « Supprimer » dans son onglet
     const qx = e.target.closest('[data-qsupp]'); if(qx && FENW && FENW.cle === 'sous'){ if(armerQ(qx, qx.textContent)) return; const R = pageReelle(), i = FENW.k;   // V98 : supprimer cette énigme
       FENW = null; cleCalques = ''; if(R){ R.enigme.plus.reponses.splice(i, 1); qPage = R.id; } qOuvert = 'enigmes'; changer(true); rendrePanneau(); appliquer(); return; }
     const ligne = e.target.closest('.q-btn');
@@ -4954,6 +5025,7 @@ $('fenpRetour').onclick = fermerFenP;   // V97 : la barre d'une fenêtre ouverte
 confirmer($('fenpSuppr'), supprimerIndiceFenP);
 $('familles').onclick = ev => {
   const b = ev.target.closest('[data-fam]'); if(!b || b.dataset.fam === famille) return;
+  if(FENW && FENW.cle === 'sous' && b.dataset.fam !== 'enigme'){ FENW = null; sel.el = null; ficheOuverte = false; cleCalques = ''; }   // V99 : depuis l'Énigme 2, une autre famille : celle de la page
   famille = b.dataset.fam;
   const pw = pageCourante(); if(pw && pw.type === 'fenetre' && FAMILLES[famille] && FAMILLES[famille][1]){ const e1 = pw.elements.find(x => genre(x) === famille);   // V97 : dans une fenêtre, la famille s'ouvre sur son premier dossier
     if(e1){ sel.el = e1.id; ficheOuverte = true; rendreCalques(); rendreFiche(); appliquer(); return; } }
@@ -5271,17 +5343,43 @@ function demandeEnigme(j, H, e, msg){
 const poserEnigme = (e, o) => { if(!o || !o.titre) return false; Object.assign(e, {titre: String(o.titre), histoire: String(o.histoire || ''), modele: trouver(P.enigmes, String(o.modele || '')) ? String(o.modele) : e.modele, decor: String(o.decor || e.decor || ''), decor2: String(o.decor2 || ''), ok: false}); return true; };
 const ditAvant = t => String(t || '').slice(0, Math.max(0, String(t || '').indexOf('{'))).trim();
 function lireJSON(t){ const a = String(t || '').indexOf('{'), b = String(t || '').lastIndexOf('}'); if(a < 0 || b <= a) return null; try{ return JSON.parse(t.slice(a, b + 1)); }catch(e){ return null; } }
-async function demanderIA(texte, hist){   // Claude (claude-opus-5-5), depuis le navigateur, avec la clé de Luc (gardée sur cet appareil seulement)
-  const k = localStorage.getItem(K_CLE_IA); if(!k) throw {pasCle: true};
+/* V99 (Luc : « que la clé de l'IA suive sur tous les ordinateurs ») : avec la clé GitHub de l'atelier, l'IA passe par le serveur du jeu, qui garde la clé Anthropic
+   (jamais sur GitHub : le dépôt est public) ; la clé de cet appareil reste le secours. */
+const IA_SRV = (() => { try{ const s = localStorage.getItem('serveur-jeu'); if(s && /^wss?:\/\/\S+$/.test(s)) return s.replace(/\/+$/, '').replace(/^ws/, 'http'); }catch(e){}
+  return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : 'https://jeu-serveur.serveur-du-jeu.workers.dev'; })();
+let iaSrv = {vu: false, gardee: false, fin: '', pour: ''};   // ce que dit le serveur (pour cette clé GitHub)
+const iaLocale = () => { try{ return localStorage.getItem(K_CLE_IA) || ''; }catch(e){ return ''; } };
+const iaDispo = () => !!iaLocale() || (!!cle && iaSrv.gardee);
+async function iaServeur(chemin, o){ if(!IA_SRV || !cle) throw {pasSrv: true};
+  let r; try{ r = await fetch(IA_SRV + '/atelier/ia/' + chemin, Object.assign({cache: 'no-store'}, o || {}, {headers: Object.assign({'x-atelier-cle': cle}, (o || {}).headers || {})})); }catch(e){ throw {reseau: true}; }
+  return r; }
+async function iaEtat(force){   // la clé est-elle gardée sur le serveur ?
+  if(!IA_SRV || !cle){ iaSrv = {vu: true, gardee: false, fin: '', pour: cle}; return iaSrv; }
+  if(iaSrv.vu && iaSrv.pour === cle && !force) return iaSrv;
+  try{ const r = await iaServeur('etat'); const d = r.ok ? await r.json() : {}; iaSrv = {vu: true, gardee: !!d.gardee, fin: String(d.fin || ''), pour: cle, refus: r.status === 401}; }
+  catch(e){ iaSrv = {vu: true, gardee: false, fin: '', pour: cle, horsLigne: true}; }
+  return iaSrv; }
+async function appelIA(corps){   // Claude : par le serveur (la clé gardée pour tous les appareils), sinon avec la clé de cet appareil
+  if(cle && IA_SRV){ await iaEtat(); if(iaSrv.gardee){
+    let r; try{ r = await iaServeur('messages', {method: 'POST', headers: {'content-type': 'application/json', 'anthropic-version': '2026-10-21'}, body: JSON.stringify(corps)}); }catch(e){ r = null; }
+    if(r && r.status !== 404 && r.status !== 401) return lireIA(r);
+    if(r && r.status === 404) iaSrv.gardee = false; } }
+  const k = iaLocale(); if(!k) throw {pasCle: true};
   let r;
   try{ r = await fetch('https://api.anthropic.com/v1/messages', {method: 'POST', headers: {'content-type': 'application/json', 'x-api-key': k, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true'},
-    body: JSON.stringify({model: 'claude-opus-5-5', max_tokens: 16000, system: 'Tu es l’auteur des jeux d’énigmes de l’atelier de Luc. Tu écris en français, simplement, pour des familles. Quand on te demande du JSON, tu ne réponds que par le JSON.',
-      messages: (hist || []).concat([{role: 'user', content: texte}])})}); }
+    body: JSON.stringify(corps)}); }
   catch(e){ throw {reseau: true}; }
+  return lireIA(r);
+}
+async function lireIA(r){
   if(r.status === 401 || r.status === 403) throw {perimee: true};
   if(!r.ok){ let m = ''; try{ m = ((await r.json()).error || {}).message || ''; }catch(e){} if(/api.key|x-api-key|authentication|expired/i.test(m)) throw {perimee: true}; throw {status: r.status, m}; }
   const d = await r.json(); if(d.stop_reason === 'refusal') throw {refus: true};
   return (d.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+}
+async function demanderIA(texte, hist){   // Claude (claude-opus-5-5) : V99 : par le serveur du jeu (la clé gardée pour tous les appareils), sinon la clé de cet appareil
+  return appelIA({model: 'claude-opus-5-5', max_tokens: 16000, system: 'Tu es l’auteur des jeux d’énigmes de l’atelier de Luc. Tu écris en français, simplement, pour des familles. Quand on te demande du JSON, tu ne réponds que par le JSON.',
+    messages: (hist || []).concat([{role: 'user', content: texte}])});
 }
 const raisonIA = e => e && e.perimee ? PERIMEE : e && e.pasCle ? 'Il faut d’abord la clé de l’IA (Anthropic) : « ⚙ Paramètres », en bas de la colonne de gauche.' : e && e.reseau ? 'L’IA ne répond pas (pas de réseau ?). Réessaie dans un moment.'
   : e && e.refus ? 'L’IA a refusé cette demande : reformule l’idée.' : 'L’IA a eu un souci' + (e && e.status ? ' (' + e.status + (e.m ? ' : ' + e.m : '') + ')' : '') + '. Réessaie.';
@@ -5376,16 +5474,8 @@ function messagesDS(L0){ const L = [];
     if(!t.trim()) return; if(L.length && L[L.length - 1].role === role) L[L.length - 1].content += '\n\n' + t; else L.push({role, content: t}); });
   while(L.length && L[0].role !== 'user') L.shift();
   return L; }
-async function appelDS(systeme, L0){   // Claude, avec toute la conversation (sa mémoire) et l'état du moment
-  const k = localStorage.getItem(K_CLE_IA); if(!k) throw {pasCle: true};
-  let r;
-  try{ r = await fetch('https://api.anthropic.com/v1/messages', {method: 'POST', headers: {'content-type': 'application/json', 'x-api-key': k, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true'},
-    body: JSON.stringify({model: 'claude-opus-5-5', max_tokens: 8000, system: systeme, messages: messagesDS(L0)})}); }
-  catch(e){ throw {reseau: true}; }
-  if(r.status === 401 || r.status === 403) throw {perimee: true};
-  if(!r.ok){ let m = ''; try{ m = ((await r.json()).error || {}).message || ''; }catch(e){} if(/api.key|x-api-key|authentication|expired/i.test(m)) throw {perimee: true}; throw {status: r.status, m}; }
-  const d = await r.json(); if(d.stop_reason === 'refusal') throw {refus: true};
-  return (d.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+async function appelDS(systeme, L0){   // Claude, avec toute la conversation (sa mémoire) et l'état du moment (V99 : par le serveur du jeu, sinon la clé de cet appareil)
+  return appelIA({model: 'claude-opus-5-5', max_tokens: 8000, system: systeme, messages: messagesDS(L0)});
 }
 /* V95 : « Son concept » : l'IA au milieu pose ses questions (pour qui, quel âge, mystérieux, gai, épouvante…), choisit l'ambiance et l'objectif, écrit leurs textes à droite */
 function systemeConcept(j, H){
@@ -5435,12 +5525,12 @@ async function envoyerDS(texte, auto){ const j = jeuCourant(); if(!j || iaEnCour
   finally{ iaEnCours = false; changer(false); rendreSujet(); if(va) choisirJOng(va); }
 }
 function demarrerSujet(msg){   // la 1re fois : l'IA propose d'elle-même
-  if(iaEnCours || !localStorage.getItem(K_CLE_IA) || $('discussion').hidden) return; envoyerDS(msg, true); }
+  if(iaEnCours || !iaDispo() || $('discussion').hidden) return; envoyerDS(msg, true); }
 const demarrerEnigme = (e, msg) => { if(e) demarrerSujet(msg); };
 function autoListe(id){ const j = jeuCourant(), L = LST[id]; if(!j || !L) return; const H = histDe(j); if(!H[L.k].length && !H[L.fil].length && H.histoire.trim()) demarrerSujet(L.dem); }
 const sansEtoiles = t => String(t || '').replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?![*\w])/g, '$1$2');   // V100 : les cases de droite n'ont pas de gras : le texte seul
 const mdLeger = t => esc(t).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?![*\w])/g, '$1<i>$2</i>').replace(/(^|\n)[-•]\s+([^\n]*)/g, '$1<span class="ds-li">•&nbsp;$2</span>').replace(/(^|\n)#{1,3}\s+([^\n]*)/g, '$1<b>$2</b>');   // V96
-function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j || $('discussion').hidden) return; const H = histDe(j), cle = !!localStorage.getItem(K_CLE_IA);
+function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j || $('discussion').hidden) return; const H = histDe(j), cleIA = iaDispo();
   const S = sujetDS(j, H), L = S ? S.L : null, enig = jOng === 'enigmesH', LS = LST[jOng], e = enig ? enigmeSel(H) : null, q = e && e.modele && trouver(P.enigmes, e.modele);
   const vus = (L || []).filter(m => !m.auto), vide = !vus.length && !iaEnCours;
   let acc = '';
@@ -5461,7 +5551,7 @@ function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j
         ['propose', '✨ Que l’IA propose un concept', 'Elle choisit l’ambiance et l’objectif, et écrit le principe du jeu.', 'Propose-moi un concept pour ce jeu.']]
     : LS ? [['propose', LS.carte[0], LS.carte[1], LS.dem]] : jOng === 'images' ? [['propose', '✨ Que l’IA prépare les demandes', 'Les personnages, les tableaux, les vidéos : tout, d’après l’histoire.', IMG_DEM]] : CARTES_DS;
   $('dsCartes').innerHTML = dsCartesCour.map((c, k) => `<button type="button" class="ds-carte" data-ds="${k}"><b>${c[1]}</b><span>${c[2]}</span></button>`).join('')
-    + (vide && L && !cle ? '<p class="ds-note" style="grid-column:1/-1">Pour parler avec l’IA ici : sa clé, dans « ⚙ Paramètres » (en bas du menu ☰).</p>' : '');
+    + (vide && L && !cleIA ? '<p class="ds-note" style="grid-column:1/-1">Pour parler avec l’IA ici : sa clé, dans « ⚙ Paramètres » (en bas du menu ☰).</p>' : '');
   $('dsCartes').classList.toggle('une', dsCartesCour.length === 1);
   $('dsBoite').hidden = !L; $('dsNouv').hidden = vide; $('dsEnvoi').disabled = iaEnCours; $('dsMicro').hidden = !(window.SpeechRecognition || window.webkitSpeechRecognition);
   z.scrollTop = z.scrollHeight;
@@ -5713,16 +5803,34 @@ $('jCopier').addEventListener('click', ev => { const b = ev.target.closest('[dat
   if(b.dataset.a === 'tout') copier(A.map(x => String(x.n).padStart(2, '0') + ' — ' + x.quoi + '\n' + demandeEmpl(j, x)).join('\n\n'), 'Toutes les demandes d’images sont copiées ✓');
   else { const x = A.find(y => 'n' + y.n === b.dataset.a); if(x) copier(demandeEmpl(j, x), 'La demande de l’image ' + x.n + ' est copiée ✓'); } });
 /* V88 (Luc : « Sur la sidebar de l'atelier, tout en bas, on va mettre paramètres […] c'est à l'intérieur […] qu'on va mettre la clé de l'IA anthropique ») */
-function rendreParametres(){
-  const z = $('paramBox'); if(!z) return; const cle = !!localStorage.getItem(K_CLE_IA);
+function rendreParametres(){   // V99 : la clé gardée sur le serveur du jeu, pour tous les appareils de Luc (avec sa clé GitHub)
+  const z = $('paramBox'); if(!z) return; const loc = iaLocale(), S = iaSrv, tous = !!(cle && IA_SRV);
+  if(tous && (!S.vu || S.pour !== cle)){ z.innerHTML = '<h3 class="q-partie-t">La clé de l’IA (Anthropic)</h3><p class="aide">…</p>'; iaEtat().then(rendreParametres); return; }
+  const champ = lib => '<label class="champ"><span class="lib">La clé</span><input type="password" id="iaCle" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>'
+    + `<div class="rangee"><button type="button" class="petit" id="iaGarder">${lib}</button></div>`;
   z.innerHTML = '<h3 class="q-partie-t">La clé de l’IA (Anthropic)</h3>'
-    + (cle ? '<p class="aide">🔑 La clé est sur cet appareil.</p><div class="rangee"><button type="button" class="petit" id="iaOubli">Changer de clé</button></div>'
-      : '<label class="champ"><span class="lib">La clé</span><input type="password" id="iaCle" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label><div class="rangee"><button type="button" class="petit" id="iaGarder">Garder sur cet appareil</button></div>')
-    + '<p class="aide">Elle reste sur cet appareil (jamais dans le jeu ni sur GitHub) et ne part que vers Anthropic, pour « Création de l’histoire » et « Les énigmes ». Périmée : un message le dit, il faut en mettre une autre.</p>';
+    + (tous && S.gardee ? `<p class="aide" id="iaEtat">🔑 Gardée pour tous tes appareils (…${esc(S.fin)})</p><div class="rangee"><button type="button" class="petit" id="iaRetirer">Retirer</button></div>`
+      : loc ? '<p class="aide" id="iaEtat">🔑 La clé est sur cet appareil.</p><div class="rangee">' + (tous ? '<button type="button" class="petit" id="iaTous">La garder pour tous mes appareils</button>' : '')
+          + '<button type="button" class="petit" id="iaOubli">Changer de clé</button></div>'
+      : champ(tous ? 'Garder pour tous mes appareils' : 'Garder sur cet appareil'))
+    + (tous ? '<p class="aide">Elle est gardée sur le serveur du jeu, jamais sur GitHub. Seul un appareil qui a ta clé GitHub de l’atelier peut s’en servir. Périmée : un message le dit, il faut en mettre une autre.</p>'
+      : '<p class="aide">Elle reste sur cet appareil (jamais dans le jeu ni sur GitHub) et ne part que vers Anthropic. ' + (IA_SRV ? 'Avec la clé GitHub de l’atelier, elle peut suivre sur tous tes appareils.' : '') + '</p>')
+    + (tous && S.refus ? '<p class="aide err">Le serveur ne reconnaît pas cette clé GitHub.</p>' : '');
 }
-$('paramBox').addEventListener('click', ev => { const b = ev.target.closest('button'); if(!b) return;
-  if(b.id === 'iaGarder'){ const v = ($('iaCle').value || '').trim(); if(!v) return; localStorage.setItem(K_CLE_IA, v); iaErreur = ''; rendreParametres(); etat('La clé de l’IA est gardée sur cet appareil ✓', 'ok'); return; }
+async function iaGarderTous(v){   // V99 : la clé part vers le serveur du jeu (rien n'est retiré de cet appareil)
+  try{ const r = await iaServeur('cle', {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify({cle: v})});
+    if(!r.ok) throw {status: r.status}; const d = await r.json(); iaSrv = {vu: true, gardee: !!d.gardee, fin: String(d.fin || ''), pour: cle}; iaErreur = '';
+    etat('La clé de l’IA est gardée pour tous tes appareils ✓', 'ok'); }
+  catch(e){ etat(e && e.status === 401 ? 'Le serveur ne reconnaît pas la clé GitHub : la clé reste sur cet appareil.' : 'Le serveur du jeu ne répond pas : la clé reste sur cet appareil.', 'err'); try{ localStorage.setItem(K_CLE_IA, v); }catch(_){} }
+  rendreParametres(); }
+$('paramBox').addEventListener('click', async ev => { const b = ev.target.closest('button'); if(!b) return;
+  if(b.id === 'iaGarder'){ const v = ($('iaCle').value || '').trim(); if(!v) return;
+    if(cle && IA_SRV){ b.disabled = true; await iaGarderTous(v); return; }
+    localStorage.setItem(K_CLE_IA, v); iaErreur = ''; rendreParametres(); etat('La clé de l’IA est gardée sur cet appareil ✓', 'ok'); return; }
+  if(b.id === 'iaTous'){ const v = iaLocale(); if(v){ b.disabled = true; await iaGarderTous(v); } return; }
+  if(b.id === 'iaRetirer'){ b.disabled = true; try{ const r = await iaServeur('cle', {method: 'DELETE'}); if(r.ok){ iaSrv = {vu: true, gardee: false, fin: '', pour: cle}; etat('La clé de l’IA est retirée du serveur.', 'ok'); } }catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); return; }
   if(b.id === 'iaOubli'){ localStorage.removeItem(K_CLE_IA); rendreParametres(); } });
+if(cle && IA_SRV) iaEtat().then(() => { try{ rendreDiscussion(); }catch(e){} });   // V99 : la clé gardée sur le serveur, dès l'ouverture
 $('mParam').onclick = () => { choisirOnglet('parametres'); fermerMenu(); };   // V92 : en bas du menu ☰
 function lancerImagesHist(j, H, dest){   // chaque énigme validée devient sa page (le modèle du stock), son histoire pour texte, et ce que doit montrer sa photo
   const amb = AMBIANCES.find(x => x[0] === j.ambiance), E = QE(); let n = 0;
@@ -7232,7 +7340,8 @@ function poserR(p, cle, L, sans){   // la nouvelle liste de téléphones de cet 
   if(!sans) changer(true);
 }
 function nomR(p, cle){   // le nom de ce qu'on répartit
-  const E = QE(), X = p.enigme, m = /^(photo|texte|son|video|ordre|temoignages)\.(\d+)$/.exec(cle);
+  const E = QE(), X = p.enigme, m = /^(photo|texte|son|video|ordre|temoignages)\.(\d+)$/.exec(cle), mq = /^e(\d+):(.+)$/.exec(cle);
+  if(X && mq){ const r = (X.plus.reponses || [])[+mq[1] - 1]; return 'Énigme ' + (r ? sousRang(X, +mq[1] - 1) : 2) + ' · ' + (r && r.enq ? nomR(Object.assign({}, p, {enigme: r.enq}), mq[2]) : mq[2]); }   // V99
   if(X && /^reponse\.\d$/.test(cle)){ const k = +cle.slice(8), r = k ? (X.plus.reponses || [])[k - 1] : null; return 'Réponse ' + (k + 1) + ' · ' + (k ? r && r.question || '' : X.reponse.question || ''); }   // V86
   if(X && cle === 'reponse.qui') return 'Réponse 1 · ' + (X.reponse.libQui || 'Qui ?'); if(X && cle === 'reponse.quand') return 'Réponse 2 · ' + (X.reponse.libQuand || 'À quelle heure ?');   // V83
   if(m && X){ const k = +m[2];
@@ -7246,11 +7355,13 @@ function nomR(p, cle){   // le nom de ce qu'on répartit
   if(e.type === 'image') return qNomImage(e.image) || 'Une image';
   return 'Cet élément';
 }
+const repCle = z => { const s = z.closest('.enq-sous'), h = s && s.closest('.rp-sous[data-rp]'); return h ? 'e' + h.dataset.rp + ':' + z.dataset.rep : z.dataset.rep; };   // V99 : une partie de l'Énigme 2 : sa clé à elle (« e1:ordre.3 »)
+const repNoeud = (d, cle) => { const m = /^e(\d+):(.+)$/.exec(cle); return m ? d.querySelector('.rp-sous[data-rp="' + m[1] + '"] .enq-sous [data-rep="' + m[2] + '"]') : d.querySelector('[data-rep="' + cle + '"]'); };
 function cleR(t, x, y){   // ce qu'on a touché : une partie d'un bloc (une photo, un texte, un témoignage…), sinon l'élément de la page
-  const r = t && t.closest && t.closest('[data-rep]'); if(r) return r.dataset.rep;
+  const r = t && t.closest && t.closest('[data-rep]'); if(r) return repCle(r);
   const e = t && t.closest && t.closest('.el[data-id]'); if(!e) return '';
-  const d = [...e.querySelectorAll('[data-rep]')].find(z => { const b = z.getBoundingClientRect(); return b.width && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });   // dans le jeu au complet, le bloc est par-dessus : la partie sous le doigt
-  return d ? d.dataset.rep : e.dataset.id;
+  const d = [...e.querySelectorAll('[data-rep]')].filter(z => { const b = z.getBoundingClientRect(); return b.width && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; }).pop();   // dans le jeu au complet, le bloc est par-dessus : la partie sous le doigt (la plus au fond : V99, celle de l'Énigme 2)
+  return d ? repCle(d) : e.dataset.id;
 }
 function cleU(p, cle){   // V80 : la clé d'un élément à placer : une partie d'un bloc qui n'en a qu'une, c'est le bloc entier
   if(!/\./.test(cle)) return cle; const U = unitesR(p); if(U.some(u => u.cle === cle)) return cle;
@@ -7270,12 +7381,14 @@ function sousR(X, bloc){   // les parties d'un bloc qui se placent une à une (s
 function unitesR(p, f){   // V80 : tout ce qui se place sur les téléphones, sur cette page : chaque élément (ou chaque partie d'un bloc qui en a plusieurs)
   const X = p.type === 'enigme' ? p.enigme : null, M = (p.mises || {})[f || format] || {}, caches = X ? new Set(X.blocs.filter(b => b.cache).map(b => b.id)) : new Set(), U = [];
   (p.elements || []).forEach(e => { if((M[e.id] || {}).cache || e.cote || e.voir) return;   // V81 : « Poursuivre » (seulement quand on revient voir la page) : ne se place pas, il suit tous les téléphones
-    if(e.type === 'bloc' && X){ if(caches.has(e.bloc)) return; const S = sousR(X, e.bloc); if(S.length){ S.forEach(k => U.push({cle: k, parent: e.id})); return; } }
+    if(e.type === 'bloc' && X){ if(caches.has(e.bloc)) return; const S = sousR(X, e.bloc);
+      if(e.bloc === 'reponse') (X.plus.reponses || []).forEach((r, i) => { if(r && r.enq) r.enq.blocs.filter(b => !b.cache).forEach(b => sousR(r.enq, b.id).forEach(k => U.push({cle: 'e' + (i + 1) + ':' + k, parent: e.id, sq: 'reponse.' + (i + 1)}))); });   // V99 : les parties de l'Énigme 2 (ses témoignages), chacune à part
+      if(S.length){ S.forEach(k => U.push({cle: k, parent: e.id})); return; } }
     U.push({cle: e.id}); });
   (p.sons || []).forEach(s => { if(s && s.son) U.push({cle: s.id, son: true}); });   // V82 : les fonds sonores aussi
   return U;
 }
-const placeR = (p, u) => !!((p.repart || {})[u.cle] || (u.parent && (p.repart || {})[u.parent]));
+const placeR = (p, u) => !!((p.repart || {})[u.cle] || (u.parent && (p.repart || {})[u.parent]) || (u.sq && (p.repart || {})[u.sq]));
 function manquesR(p){ return p ? unitesR(p).filter(u => !placeR(p, u)) : []; }
 function majCompteR(){   // V80 (Luc : « le compteur qui dit tous les éléments qui n'ont pas encore été mis en place dans un téléphone […] Quand je commence à déplacer, il y en a 14,
   // puis 13 […] Et si je clique sur ce compteur, je connais les éléments. Enfin, le téléphone central, il fait entourer en rouge les éléments qui manquent »)
@@ -7301,7 +7414,7 @@ document.addEventListener('pointerup', ev => { if(!repG || repG.f !== null) retu
   if(g.long) deposerR(g, telSous(x, y)); else menuR(g.cle, g.tel, x, y); });
 function marquerManques(){ const go = () => { let d = null; try{ d = jeu.contentDocument; }catch(e){} if(!d) return; const p = pageCourante();
     d.querySelectorAll('.rep-manque').forEach(z => z.classList.remove('rep-manque')); if(mode !== 'repartir' || !p) return;
-    manquesR(p).forEach(u => { const z = /\./.test(u.cle) ? d.querySelector('[data-rep="' + u.cle + '"]') : d.querySelector('.el[data-id="' + u.cle + '"]'); if(z) z.classList.add('rep-manque'); }); };
+    manquesR(p).forEach(u => { const z = /\./.test(u.cle) ? repNoeud(d, u.cle) : d.querySelector('.el[data-id="' + u.cle + '"]'); if(z) z.classList.add('rep-manque'); }); };
   go(); setTimeout(go, 250); setTimeout(go, 900); }
 function rendreManques(){ const z = $('manqueR'), p = pageCourante(), L = p ? manquesR(p) : [];
   z.innerHTML = '<b>Pas encore placés</b>' + (L.length ? L.map(u => `<button type="button" class="rep-manque-l" data-cle="${esc(u.cle)}">${esc(nomR(p, u.cle))}</button>`).join('') : '<p>Tout est placé sur les téléphones ✓</p>'); }
@@ -7375,7 +7488,7 @@ function dessinLasso(){ const z = $('repLasso'); if(!z || !repS) return; const r
 function finLassoR(){ const g = repS; repS = null; const z = $('repLasso'); if(z) z.remove(); if(!g) return;
   const p = pageCourante(); let d = null; try{ d = g.f.contentDocument; }catch(e){} if(!p || !d || Math.hypot(g.x - g.x0, g.y - g.y0) < 6) return;
   const fr = g.f.getBoundingClientRect(), k = fr.width/(g.f.offsetWidth || 1), A = {l: Math.min(g.x0, g.x), r: Math.max(g.x0, g.x), t: Math.min(g.y0, g.y), b: Math.max(g.y0, g.y)};
-  const pris = unitesR(p).filter(u => { const n = /\./.test(u.cle) ? d.querySelector('[data-rep="' + u.cle + '"]') : d.querySelector('.el[data-id="' + u.cle + '"]'); if(!n || !n.getClientRects().length) return false;
+  const pris = unitesR(p).filter(u => { const n = /\./.test(u.cle) ? repNoeud(d, u.cle) : d.querySelector('.el[data-id="' + u.cle + '"]'); if(!n || !n.getClientRects().length) return false;
     const b = n.getBoundingClientRect(), l = fr.left + b.left*k, r = fr.left + b.right*k, t = fr.top + b.top*k, bo = fr.top + b.bottom*k;
     if(!(r > A.l && l < A.r && bo > A.t && t < A.b)) return false; n.classList.add('rep-pris'); return true; });
   if(!pris.length){ etat('Rien dans ce cadre', 'info'); return; }
@@ -7472,7 +7585,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#pagesCote [data-p]', 'Une page mise de côté', 'Elle reste dans le jeu, au cas où : tu peux la modifier, mais les joueurs ne la voient pas. Clic droit : « Remettre dans le jeu ».'],
   ['#coteTitre', 'Mis de côté', 'Les pages gardées au cas où : les joueurs ne les voient pas.'],
   ['#ajouterPage', '＋ Ajouter', 'Ajoute une page à la fin du jeu : un tableau, une énigme de la galerie (avec sa structure de départ, à remplir ou modifier), la page de paramétrage des joueurs, ou celle des personnages (présentation générale, ou un à un).'],
-  ['#familles [data-fam="enigme"]', 'L\'énigme', 'Ses blocs, dans l\'ordre : touche-en un pour le montrer ou le cacher, le monter ou le descendre, et changer ses textes, ses photos, ses personnages.'],
+  ['#familles [data-fam="enigme"]', 'Énigmes', 'Les énigmes de la page : Énigme 1, Énigme 2… Chacune : l’énigme choisie, la réponse, les pièges, les indices. Son titre, sa photo, son texte sont des éléments de la page.'],   // V99
   ['#familles [data-fam="param"]', 'Paramétrage', 'Ce que les joueurs remplissent au début : combien ils sont, leurs prénoms, et sur quel téléphone joue chacun.'],
   ['#familles [data-fam="persos"]', 'Les personnages', 'Les fiches des personnages du jeu (leur photo de près, leur histoire, leur voix, leur vidéo), puis l’allure et la place de chaque carte.'],
   ['#pgPersos .dos[data-pf]', 'Un personnage', 'Touche son onglet pour ouvrir sa fiche (ce qu’il faut remplir est écrit en gris dans chaque case) ; le retoucher la referme. Dans l’aperçu, toucher sa carte l’ouvre aussi. Tiens-le et glisse-le pour changer l’ordre (les autres se poussent). Clic droit (appui long) : plus tôt, plus tard.'],
@@ -7829,7 +7942,7 @@ function modeAide(on, garder){
 })();
 try{ modeAide(localStorage.getItem(K_AIDE) === '1', false); }catch(e){}
 
-window.Atelier = Object.freeze({assurerVideoTexte: p => assurerVideoTexte(p), assurerBlocs: p => assurerBlocs(p), ponctuer: t => ponctuer(t), joint: (a, t, b) => joint(a, t, b), mdLeger: t => mdLeger(t), creerJeuUtil: u => creerJeuUtil(normUtil(u)), sansEtoiles: t => sansEtoiles(t)});   // V91 : la dictée   // V39 : pour les essais (outils/essai_atelier.py) : la conversion d'une page d'avant
+window.Atelier = Object.freeze({demanderIA: t => demanderIA(t), assurerVideoTexte: p => assurerVideoTexte(p), assurerBlocs: p => assurerBlocs(p), ponctuer: t => ponctuer(t), joint: (a, t, b) => joint(a, t, b), mdLeger: t => mdLeger(t), creerJeuUtil: u => creerJeuUtil(normUtil(u)), sansEtoiles: t => sansEtoiles(t)});   // V91 : la dictée   // V39 : pour les essais (outils/essai_atelier.py) : la conversion d'une page d'avant
 /* V98 (Luc, sur sa tablette : « j'ai du mal à faire défiler l'aperçu du téléphone, la plupart du temps je déplace le contenu ; je veux faire défiler le contenu en faisant défiler
    sur la zone vide à droite ou à gauche du téléphone ») : autour du téléphone (ou de l'ordinateur, ou des 4 téléphones de « Répartir », le plus proche), la molette, le doigt
    ou le stylet font défiler son contenu ; rien ne s'y déplace */
