@@ -139,6 +139,13 @@ body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text
 .fenp-boite h2.contenu{margin:0;padding:0;font:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;line-height:inherit;text-transform:none;text-shadow:inherit}
 .fenp-boite{position:absolute;box-sizing:border-box;overflow:hidden;isolation:isolate;border-radius:calc(var(--k)*18px);box-shadow:0 18px 50px rgba(0,0,0,.6);background:#13221e;z-index:5;color:var(--ink,#ece4d6);text-align:left}   /* V97 : une fenêtre, une petite page */
 .fenp-boite > .fond-image{z-index:-1;border-radius:inherit}
+.fenp-boite.fenp-zone{background:transparent;box-shadow:none;border-radius:calc(var(--k)*10px)}
+body.edition .fenp-boite.fenp-zone{cursor:default}
+#scene.zone-ed .enq-hote > .el:not(.zone-bloc){opacity:.38;pointer-events:none}   /* V98 : la zone qu'on fait : le reste de la page, pâli */
+#scene.zone-ed .enq-hote > .el.zone-bloc{outline:calc(2px/var(--e,1)) solid #fff;outline-offset:2px;z-index:3}
+#scene.zone-ed .el.zone-bloc *{pointer-events:none}
+#scene.zone-ed .el.zone-bloc .enq-bz, #scene.zone-ed .el.zone-bloc .enq-bz *{pointer-events:auto}
+#scene.zone-ed .enq-bz.fenp-boite{outline:none;cursor:default}
 .fenp-voile{position:absolute;inset:0;background:rgba(5,12,10,.62);z-index:4;pointer-events:none}
 body.edition .fenp-boite{overflow:visible;cursor:move;touch-action:none;outline:calc(1.5px/var(--e,1)) dashed rgba(255,255,255,.4)}
 body.edition .fenp-boite.choisie{outline:calc(2px/var(--e,1)) solid #fff}
@@ -159,11 +166,11 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V97</p>
-<script src="/decors/manoir.js?v=97"></script>
-<script src="/atelier/qr.js?v=97"></script>
-<script src="/moteur/enigmes.js?v=97"></script>
-<script src="/moteur/sons.js?v=97"></script>
+<p class="ver" id="ver">V98</p>
+<script src="/decors/manoir.js?v=98"></script>
+<script src="/atelier/qr.js?v=98"></script>
+<script src="/moteur/enigmes.js?v=98"></script>
+<script src="/moteur/sons.js?v=98"></script>
 <script>
 (function(){
 'use strict';
@@ -209,7 +216,8 @@ function poserBoite(p){
   if(!FENB){ FENB = document.createElement('div'); FENB.className = 'fenp-boite'; FENB.setAttribute('role', 'dialog'); const v = document.createElement('div'); v.className = 'fenp-voile'; scene.appendChild(v); scene.appendChild(FENB); FENB._voile = v; }
   const B = boiteDe(p), s = FENB.style; s.left = B.x + '%'; s.top = B.y + '%'; s.width = B.l + '%'; s.height = B.h + '%';
   const sous = pages().find(q => q.id === p.sous); fondsPoser(sous ? fondsDe(sous) : [], scene, fondsSous, true);
-  let pg = FENB.querySelector(':scope > .fenp-poignee'); if(edition && !pg){ pg = document.createElement('span'); pg.className = 'fenp-poignee'; pg.title = 'Agrandir ou rétrécir la fenêtre'; FENB.appendChild(pg); } else if(!edition && pg) pg.remove();
+  const zo = !!p.zone; FENB.classList.toggle('fenp-zone', zo); if(FENB._voile) FENB._voile.hidden = zo;   // V98 : la zone d'un bloc : à sa place sur la page (elle se glisse sur la page de l'énigme)
+  let pg = FENB.querySelector(':scope > .fenp-poignee'); if(zo && pg){ pg.remove(); pg = null; } else if(edition && !pg){ pg = document.createElement('span'); pg.className = 'fenp-poignee'; pg.title = 'Agrandir ou rétrécir la fenêtre'; FENB.appendChild(pg); } else if(!edition && pg) pg.remove();
   FENB.classList.toggle('choisie', edition && !choisi);
   return FENB;
 }
@@ -218,7 +226,7 @@ function texteVu(p, el){   // V97 : dans une fenêtre, {n} : le numéro de l'ind
   let t = el.texte || ''; if(!enFenetre(p)) return t;
   t = t.replace(/\{n\}/g, String(p.n || 1));
   if(el.role === 'qui' && !t.trim() && edition) t = 'Lise ✓   Paul …';
-  if(el.role === 'recue' && edition) t = t.replace(/\{prenom\}/g, 'Lise');
+  if((el.role === 'recue' || el.role === 'refusDe') && edition) t = t.replace(/\{prenom\}/g, 'Lise');   // V98 : « … et qui » : un exemple
   return t;
 }
 const fondsDe = p => Array.isArray(p.fonds) ? p.fonds.map(x => x || {})   // V17 : plusieurs fonds, les mêmes sur le téléphone et l'ordinateur
@@ -238,6 +246,32 @@ function fondsPoser(L, hote, liste, sansProg){   // chaque fond couvre tout l'é
     if(id) o.n.setAttribute('role', 'img'); else { o.n.removeAttribute('role'); o.n.removeAttribute('aria-label'); }
     if(neuf && !edition && !fige() && !sansProg) programmer(o, F);   // V21 : un joueur arrive sur la page : chaque fond arrive à sa façon, à son heure
   });
+}
+/* V98 (Luc : « voir ce que je décore ») : la zone d'un bloc se fait sur la page de l'énigme : ses autres blocs, pâlis (on ne les touche pas) ; le bloc de la zone, tel qu'en jeu :
+   le fond et les éléments de la zone (on les choisit, on les glisse, en % de la zone), ce que montre le bloc par-dessus */
+let ZONE_ED = null, fondsZ = [];
+function rendreZone(W, P){
+  const b = String(W.cle || '').replace(/^zone:/, '');
+  if(scene.dataset.page !== W.id){ vider(); scene.dataset.page = W.id; scene.scrollTop = 0; }
+  ZONE_ED = b; const garde = enq && enq.libre ? enq.n.scrollTop : 0;
+  const L = fondsDe(P); scene.style.background = couleur((L[0] || {}).couleur); fondsPoser(L, null); unite();
+  hoteEnigme(P, true);
+  const caches = new Set(Enigmes.normaliser(P.enigme).blocs.filter(z => z.cache).map(z => z.id)), vus = new Set();
+  (P.elements || []).forEach(el => { const m = miseDe(P, el.id); if(m.cache || (el.type === 'bloc' && caches.has(el.bloc))) return; vus.add(el.id);
+    let o = noeuds.get(el.id); if(!o){ o = noeudEl(el); noeuds.set(el.id, o); } if(o.n.parentNode !== enq.n) enq.n.appendChild(o.n);
+    styler(P, el, m, o); o.n.classList.toggle('zone-bloc', el.type === 'bloc' && el.bloc === b); o.n.classList.remove('choisi'); });
+  poserEnigme(P, true);
+  const z = enq.n.querySelector(`.el.zone-bloc .enq-bz.zone-ici`);
+  if(z){ if(FENB !== z){ fondsZ = []; FENB = z; } z.classList.add('fenp-boite', 'fenp-zone');
+    fondsPoser(fondsDe(W), z, fondsZ, true);
+    (W.elements || []).forEach(el => { const m = miseDe(W, el.id); if(m.cache) return; vus.add(el.id);
+      let o = noeuds.get(el.id); if(!o){ o = noeudEl(el); noeuds.set(el.id, o); } if(o.n.parentNode !== z) z.appendChild(o.n);
+      const plein = styler(W, el, m, o); o.n.classList.toggle('choisi', choisi === el.id);
+      let pg = o.n.querySelector('.poignee'); if(choisi === el.id && !plein && ecrit !== el.id){ if(!pg){ pg = document.createElement('span'); pg.className = 'poignee'; pg.title = 'Agrandir ou rétrécir'; o.n.appendChild(pg); } } else if(pg) pg.remove(); }); }
+  noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
+  zonesCSS(P); etendre();
+  if(garde && enq.n.scrollTop !== garde) enq.n.scrollTop = garde;
+  else if(!garde && z){ const r = z.getBoundingClientRect(), rs = enq.n.getBoundingClientRect(); if(r.bottom > rs.bottom || r.top < rs.top) enq.n.scrollTop += r.top - rs.top - rs.height/2 + r.height/2; }   // la zone, à l'écran
 }
 function sansEnigme(){
   if(!enq) return;
@@ -441,10 +475,10 @@ let tEtendre = 0;
 function etendre(){
   tEtendre = 0;
   if(!enq || !enq.libre) return;
-  const p = pageCourante(); if(!p) return;
+  let p = pageCourante(); if(!p) return; if(ZONE_ED && p.sous) p = pages().find(q => q.id === p.sous) || p;   // V98 : la zone qu'on fait : la page de l'énigme
   const H = enq.n.clientHeight || 1, L = [], garde = enq.n.scrollTop;   // V58 : le défilement reste où il est
   noeuds.forEach(o => { o.plus = 0; o.m = null; });   // V58 : ce que chaque bloc a grandi (pour lâcher un élément là où on le voit)
-  noeuds.forEach((o, id) => { if(!enq.n.contains(o.n)) return; const m = miseDe(p, id); if(m.plein && o.type === 'image') return; L.push({o, m, id}); });
+  noeuds.forEach((o, id) => { if(!enq.n.contains(o.n) || (ZONE_ED && FENB && FENB.contains(o.n))) return; const m = miseDe(p, id); if(m.plein && o.type === 'image') return; L.push({o, m, id}); });
   const repIci = !edition && !!p.repart && Object.keys(p.repart).length > 0 && !!window.Enigmes && !!Enigmes.telIci && !!Enigmes.telIci(lirePartie(), !!MENEUR);   // V84 : la page est répartie et ce téléphone n'en a qu'une part
   L.forEach(x => {
     const o = x.o, n = o.n; x.plus = 0;
@@ -590,6 +624,8 @@ function styler(p, el, m, o){
 function rendre(){
   const p = pageCourante();
   if(!p){ vider(); zonesCSS(null); return; }
+  const zs = enFenetre(p) && p.zone && edition ? pages().find(q => q.id === p.sous && q.type === 'enigme') : null;   // V98 : la zone d'un bloc : sur la page de l'énigme, à sa place
+  scene.classList.toggle('zone-ed', !!zs); if(zs){ rendreZone(p, zs); return; } ZONE_ED = null;
   if(scene.dataset.page !== p.id){ vider(); scene.dataset.page = p.id; scene.scrollTop = 0; if(!edition) sonsPage(p); finPage(p); }   // V74 : un tableau qui se ferme tout seul   // V63 : ses fonds sonores
   const garde = enq && enq.libre && enq.id === p.id ? enq.n.scrollTop : 0;   // V58 : la même page : le défilement reste où il est
   const L = fondsDe(p), fen = enFenetre(p);
@@ -760,6 +796,7 @@ function poserEnigme(p, libre){
   if(libre){ opts.libre = {}; noeuds.forEach(o => { if(o.type === 'bloc' && o.bloc && o.n.firstChild) opts.libre[o.bloc] = o.n.firstChild; }); }   // V37 : la boîte de chaque bloc montré
   opts.blocs = (p.elements || []).filter(e => e.type === 'bloc').map(e => e.bloc);   // V58 : les blocs de la page, même cachés (la page des joueurs d'avant : la question et le QR code restent dans « Les prénoms »)
   opts.dessinerFen = dessinerFen;   // V97 : les fenêtres du jeu, dessinées comme des pages
+  opts.zoneSauf = ZONE_ED || '';   // V98 : la zone qu'on fait (l'atelier y pose ses éléments)
   opts.gens = Array.isArray(JEU.personnages) ? JEU.personnages : [];   // V41 : les fiches des personnages du jeu
   const data = p.type === 'enigme' ? p.enigme : p.type === 'personnages' ? p.personnages : p.parametrage;
   hoteEnigme(p, libre);
@@ -1134,7 +1171,7 @@ scene.addEventListener('pointerdown', e => {
   clearTimeout(appui);
   if(ecrit){ const o = noeuds.get(ecrit); if(o && o.n.contains(e.target) && !e.target.classList.contains('poignee')) return; finirEcrire(); }
   const n = e.target.closest('.el');
-  if(!n && FENB && edition && e.button === 0 && FENB.contains(e.target) && enFenetre(pageCourante())){   // V97 : la fenêtre elle-même : glissée (son fond), agrandie (son rond blanc)
+  if(!n && FENB && edition && e.button === 0 && FENB.contains(e.target) && enFenetre(pageCourante()) && !pageCourante().zone){   // V97 : la fenêtre elle-même : glissée (son fond), agrandie (son rond blanc)
     e.preventDefault(); if(choisi) choisir(null, true); const r = scene.getBoundingClientRect();
     geste = {fenb: true, ptr: e.pointerId, x0: e.clientX, y0: e.clientY, W: r.width, H: r.height, b: boiteDe(pageCourante()), agrandir: e.target.classList.contains('fenp-poignee')};
     try{ scene.setPointerCapture(e.pointerId); }catch(er){} return; }
@@ -1348,7 +1385,7 @@ window.Jeu = {
     ['reecouter', 'envoyer'].forEach(k => { const x = document.createElement('span'), al = E.allureT(env.t[k]); x.className = al.cls; x.style.cssText = al.style; x.dataset.envt = k; const s = document.createElement('span'); s.className = 'contenu'; s.textContent = (k === 'reecouter' ? '↻ ' : '') + env[k]; x.appendChild(s); a.appendChild(x); });
     o.n.appendChild(a); },
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
-  version: 97, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 98, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,   // V73 : la page jouée, telle quelle (pour les essais)
@@ -1392,7 +1429,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=97';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=98';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

@@ -53,6 +53,7 @@ a{color:var(--acc)}
 .apercu{grid-area:apercu;height:42vh;height:42dvh;display:flex;flex-direction:column;background:#050b0a;border-bottom:1px solid var(--line)}
 .app.grand .apercu{height:72vh;height:72dvh}
 .boite{flex:1;position:relative;display:grid;place-items:center;overflow:hidden;min-height:0}
+#boite{touch-action:none}   /* V98 : le doigt, autour du téléphone, fait défiler son contenu (pas la page de l'atelier) */
 .cadre{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 0 0 5px #1d2826,0 12px 32px rgba(0,0,0,.6);background:var(--bg)}
 .cadre.pc{border-radius:8px}
 .cadre iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:var(--bg)}
@@ -688,7 +689,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .familles button[hidden]{display:none}
 .q-blocs{display:flex;flex-direction:column;gap:5px}
 .q-ligne,.q-gal{border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
-.q-ligne.ouvert,.q-gal.ouvert{border-color:var(--acc)}
+.q-ligne.ouvert,.q-gal.ouvert,.q-ligne.q-ouv{border-color:var(--acc)}
 .q-ligne.cache .q-nom{color:var(--soft);text-decoration:line-through}
 .q-btn,.q-gal-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 12px;border:0;background:none;text-align:left;font-size:15px;border-radius:12px}
 .q-btn small{margin-left:auto;color:var(--soft);font-size:12.5px}
@@ -1039,6 +1040,12 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 #panneau .rangee{margin:5px 0}
 .liste-btn.liste-vide .liste-txt{color:var(--soft);font-style:italic;font-weight:400}
 .q-choix{margin:2px 0 10px}
+.q-enq-c{padding:8px 0 2px}.q-enq-c .dossier{padding:10px 12px 12px}.q-enq-p{border-radius:0 10px 10px 10px;margin-top:0}   /* V98 : « Les énigmes » : Énigme 1 | Énigme 2 | ＋, puis Énigme | La réponse | Les indices */
+.q-enq-d{padding-top:8px}.q-enq-s .dos{min-height:28px;font-size:13px}.q-enq-s .dos[aria-selected="true"]{min-height:33px}
+.q-gal-l{display:flex;flex-direction:column;gap:3px;margin:4px 0 12px}
+.q-gal-o{display:block;width:100%;text-align:left;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg3);color:var(--soft);font-size:13.5px;line-height:1.3}
+.q-gal-o:hover{color:var(--ink);background:#1f332e}.q-gal-o.on{border-color:var(--acc);color:var(--ink);font-weight:600;background:rgba(124,196,176,.12)}.q-gal-o.on::after{content:' ✓';color:var(--acc)}
+.q-gal-n{color:var(--soft);font-weight:400;margin-right:2px}.q-vide{font-style:italic;color:var(--soft)}
 .q-choisie{display:flex;align-items:center;gap:10px;font-size:15px;color:#cfd8d4}.q-choisie b{color:#fff;font-weight:600}.q-choisie .q-changer{margin-left:auto}.q-choisie .q-changer .liste-btn{font-size:12.5px;min-height:24px;padding:2px 8px;opacity:.75}
 .q-rajout{display:block;margin:-4px 0 10px auto;background:none;border:0;color:#7fd1b9;font-size:13px;opacity:.8;cursor:pointer;padding:2px 4px}.q-rajout:hover{opacity:1;text-decoration:underline}.q-dos .q-rajout{margin:4px 0}
 .q-rp{margin-top:6px}
@@ -1163,7 +1170,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V97</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V98</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1187,7 +1194,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=97"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=98"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1463,13 +1470,13 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=97"></script>
-<script src="qr.js?v=97"></script>
+<script src="../decors/manoir.js?v=98"></script>
+<script src="qr.js?v=98"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=97"></script>
-<script src="../moteur/sons.js?v=97"></script>
-<script src="../moteur/projet.js?v=97"></script>
-<script src="stock.js?v=97"></script>
-<script src="atelier.js?v=97"></script>
+<script src="../moteur/enigmes.js?v=98"></script>
+<script src="../moteur/sons.js?v=98"></script>
+<script src="../moteur/projet.js?v=98"></script>
+<script src="stock.js?v=98"></script>
+<script src="atelier.js?v=98"></script>
 </body>
 </html>
