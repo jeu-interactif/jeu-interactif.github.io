@@ -1917,6 +1917,14 @@ function supprimerEl(p, e){
   p.elements.splice(p.elements.indexOf(e), 1); delete p.mises.tel[e.id]; delete p.mises.pc[e.id];
   sel.el = null; changer(true); rendreCalques(); rendreFiche();
 }
+/* V100 (Luc, sur sa tablette : « ça déplaçait l'énigme sur la page et je n'arrivais pas à la bloquer ») : « Bloquer à sa place » (le menu de l'élément, et une ligne de son dossier) ;
+   bloqué, il ne se glisse ni ne s'agrandit plus dans l'aperçu (le glisser y fait défiler), il se choisit toujours pour être réglé. Gardé sur ce format (sa mise : bloque) ; le jeu l'ignore */
+const bloqueDe = (p, id) => !!(p && id && mise(p, format, id).bloque);
+const libBloque = v => v ? '🔓 Débloquer' : '🔒 Bloquer à sa place';
+function basculerBloque(p, id){ const m = mise(p, format, id); if(m.bloque) delete m.bloque; else m.bloque = true; changer(true);
+  document.querySelectorAll('[data-bloque]').forEach(b => { if(b.dataset.bloque !== id) return; b.setAttribute('aria-pressed', String(!!m.bloque)); b.textContent = libBloque(!!m.bloque); }); }
+const ligneBloque = (p, e) => e ? `<div class="rangee r-bloque"><button type="button" class="petit b-bloque" data-bloque="${esc(e.id)}" aria-pressed="${bloqueDe(p, e.id)}" title="Bloqué : il ne se déplace plus en le glissant dans l’aperçu (il se règle toujours)">${libBloque(bloqueDe(p, e.id))}</button></div>` : '';
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-bloque]'); if(!b) return; const p = pageCourante(); if(p && trouver(p.elements, b.dataset.bloque)) basculerBloque(p, b.dataset.bloque); });
 function menuElement(id, x, y){
   const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
   sel.el = id;
@@ -1935,6 +1943,7 @@ function menuElement(id, x, y){
     if(!plein) h += ligne('l', 'Largeur', +m.l) + ligne('h', 'Hauteur', +m.h);
     if(!plein) h += '<hr><div class="ctx-ligne"><button type="button" role="menuitem" data-a="espace:dessus">⇡ Un espace au-dessus</button><button type="button" role="menuitem" data-a="espace:dessous">⇣ Un espace au-dessous</button></div>';   // V43
     h += `<hr><div class="ctx-ligne"><button type="button" role="menuitem" data-a="devant">Mettre devant</button><button type="button" role="menuitem" data-a="derriere">Mettre derrière</button></div>
+      <button type="button" role="menuitemcheckbox" data-a="bloquer" aria-checked="${!!m.bloque}"><i aria-hidden="true">${m.bloque ? '🔓' : '🔒'}</i>${m.bloque ? 'Débloquer' : 'Bloquer à sa place'}</button>
       <button type="button" role="menuitem" data-a="reglages"><i aria-hidden="true">⚙</i>Tous ses réglages</button>
       ${blocE ? (p.type === 'enigme' && !bacE ? '<hr><button type="button" role="menuitem" data-a="cacher"><i aria-hidden="true">◌</i>Cacher ce bloc</button>' : '')
         : '<hr><button type="button" role="menuitem" class="danger" data-a="suppr"><i aria-hidden="true">🗑</i><span>Supprimer</span></button>'}`;
@@ -1949,6 +1958,7 @@ function menuElement(id, x, y){
     if(a === 'reglages'){ fermerCtx(); ficheOuverte = true; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); } const c = blocE ? $(panneauBlocs(p)).querySelector('.q-ligne.ouvert') : $('calques').querySelector('.dossier'); if(c) c.scrollIntoView({block: 'start', behavior: RM ? 'auto' : 'smooth'}); return; }
     if(a === 'suppr'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.querySelector('span').textContent = 'Sûr ? Toucher encore'; return; } fermerCtx(); supprimerEl(p, e); return; }
     if(a === 'gras' || a === 'italique'){ basculer(e, a); rendreFiche(); redessinerCtx(dessiner(), a); return; }
+    if(a === 'bloquer'){ basculerBloque(p, e.id); redessinerCtx(dessiner(), a); return; }   // V100
     if(a.indexOf('align:') === 0) m.align = a.slice(6);
     else if(a === 'devant' || a === 'derriere') ordre(p, e, a === 'devant');
     else if(/^(taille|l|h)[+-]$/.test(a)){
@@ -2663,6 +2673,7 @@ function rendreFiche(){
           ecrire: (t, sn) => { if(t) e.voix = t; else delete e.voix; if(sn) e.enreg = sn; else delete e.enreg; }})
       + encadreQ(e)   // V94
       + qTitre('Le bloc') + `<div class="ligne-pas">${LH}</div>`   // V77 (Luc : « là où il n'y a pas le bloc, mettre le bloc ») : comme le texte d'une énigme
+      + ligneBloque(p, e)   // V100
       + htmlEffet(e, e.id);   // V66 : son effet visuel
     f.onclick = clic;
     pas($('fL'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 3, maxi: 100, saut: 2, unite: ' %'});
@@ -2676,7 +2687,7 @@ function rendreFiche(){
     return;   // V36 : un texte qui a une voix montre le petit micro ; le joueur l'écoute (V63 : la voix se choisit et s'écoute dans sa liste)
   }
   if(!plein && e.type !== 'image' && e.type !== 'touche') h += `<div class="ligne-pas">${LH}</div>`;   // V67 : une touche les a dans « Le bloc »
-  h += `<div class="rangee"><button type="button" class="petit" id="fDevant">Mettre devant</button><button type="button" class="petit" id="fDerriere">Mettre derrière</button></div>
+  h += `<div class="rangee"><button type="button" class="petit" id="fDevant">Mettre devant</button><button type="button" class="petit" id="fDerriere">Mettre derrière</button></div>${ligneBloque(p, e)}
       <div class="yeux"><span class="lib" id="lfTel">Sur le téléphone</span>${oeilB(!mise(p, 'tel', e.id).cache, '', 'sur le téléphone', 'fTel')}<span class="lib" id="lfPc">Sur l'ordinateur</span>${oeilB(!mise(p, 'pc', e.id).cache, '', 'sur l’ordinateur', 'fPc')}</div>`;   // V57 : deux yeux, l'un sous l'autre   // V56 : « Supprimer » est dans la première ligne du dossier
   if(e.type === 'touche') h += blocTouche(e, LH);   // V67 : sous les yeux, « Le bloc »
   if(e.type === 'touche') h += '<div id="fSonT">' + qTitre('Le son') + ddSon('to:' + e.id, {v: e.clic || '', effets: true, lib: 'Quand on la touche', apres: () => majSonT(e),   // V66
@@ -4259,7 +4270,7 @@ function rendreQ(p){
   const nomQ = q ? q.nom || 'Sans nom' : X.source ? (X.titre || '').trim() : '';   // une énigme vierge : « Choisir l’énigme »   // V86 : sans énigme de la galerie, son titre
   const ligneQ = (b, k) => `<div class="q-ligne${b.cache ? ' cache' : ''}${b.id === qOuvert ? ' ouvert' : ''}" data-b="${b.id}">`
       + `<button type="button" class="q-btn" aria-expanded="${b.id === qOuvert}"><span class="q-nom">${esc(E.NOMS[b.id])}</span>${b.cache ? '<small>caché</small>' : ''}</button>`
-      + (b.id === qOuvert ? `<div class="dossier q-dos">${dossierQ(p, X, b)}</div>` : '') + '</div>';
+      + (b.id === qOuvert ? `<div class="dossier q-dos">${dossierQ(p, X, b)}${SOUS ? '' : ligneBloque(p, elBloc(p, b.id))}</div>` : '') + '</div>';   // V100 : « Bloquer à sa place »
   const tronc = XR.blocs.filter(b => Q_TRONC.includes(b.id));
   const eB = X.blocs.filter(b => enqB(b.id) && !['reponse', 'indices', 'pieges'].includes(b.id)), pb = X.blocs.find(b => b.id === 'pieges');
   const rb = X.blocs.find(b => b.id === 'reponse'), ib = X.blocs.find(b => b.id === 'indices'), rS = SOUS ? XR.plus.reponses[ici] : null;
@@ -7437,16 +7448,30 @@ function repBrancher(f, tel){   // dans ce téléphone, en mode « repartir » :
     if(groupe){ const z = $('repMenu'); if(z) z.remove(); } else fermerMenuR();
     if(!c0){ lassoR(f, x, y); return; }   // V81, V85 : d'un endroit vide, dans n'importe quel téléphone : la sélection groupée
     const cle = groupe ? repSel.cles.slice() : c1;
-    repG = {f, tel: +f.dataset.telR || 0, cle, x0: x, y0: y, long: false, t: setTimeout(() => { if(!repG) return; repG.long = true; fantomeR(repG, x, y); }, 380)}; }, true);
+    repG = {f, tel: +f.dataset.telR || 0, cle, x0: x, y0: y, long: false, t: setTimeout(() => { if(!repG || repG.def) return; repG.long = true; fantomeR(repG, x, y); }, 380),
+      doigt: (ev.pointerType === 'touch' || ev.pointerType === 'pen') && !groupe, yi: ev.clientY}; }, true);   // V100 : au doigt, glissé tout de suite : son téléphone défile
   w.addEventListener('pointermove', ev => { if(mode === 'repartir' && repS && repS.f === f){ ev.preventDefault(); [repS.x, repS.y] = versAtelier(ev); dessinLasso(); return; }
     if(mode !== 'repartir' || !repG || repG.f !== f) return; ev.preventDefault(); const [x, y] = versAtelier(ev);
-    if(!repG.long){ if(Math.hypot(x - repG.x0, y - repG.y0) > 8){ clearTimeout(repG.t); repG.long = true; fantomeR(repG, x, y); } return; }   // on glisse tout de suite : c'est aussi un glisser
+    if(repG.def){ defilerR(repG, ev.clientY); return; }
+    if(!repG.long){ if(Math.hypot(x - repG.x0, y - repG.y0) > 8){ clearTimeout(repG.t);
+      if(repG.doigt){ repG.def = {s: defileurDe(f), v: 0, y: repG.yi, t: performance.now()}; defilerR(repG, ev.clientY); return; }   // V100 (Luc, sur sa tablette) : le doigt fait défiler ; un appui long prend l'élément
+      repG.long = true; fantomeR(repG, x, y); } return; }   // on glisse tout de suite : c'est aussi un glisser
     fantomeR(repG, x, y); }, true);
   w.addEventListener('pointerup', ev => { if(mode === 'repartir' && repS && repS.f === f){ bloquer(ev); [repS.x, repS.y] = versAtelier(ev); finLassoR(); return; }
     if(!bloquer(ev) || !repG || repG.f !== f) return; const g = repG, [x, y] = versAtelier(ev); repG = null; clearTimeout(g.t); finFantomeR();
+    if(g.def){ elanR(g.def); return; }   // V100 : il a défilé : rien d'autre
     if(g.long) deposerR(g, telSous(x, y)); else menuR(g.cle, g.tel, x, y); }, true);
+  w.addEventListener('pointercancel', () => { if(repG && repG.f === f){ clearTimeout(repG.t); finFantomeR(); repG = null; } }, true);
   ['click', 'dblclick', 'contextmenu', 'mousedown', 'mouseup', 'touchstart', 'dragstart', 'keydown'].forEach(t => w.addEventListener(t, bloquer, true));
 }
+/* V100 : le contenu d'un aperçu (un téléphone de « Répartir ») défile au doigt ; lâché, un élan qui ralentit */
+function defileurDe(f){ let doc; try{ doc = f.contentDocument; }catch(e){ return null; } if(!doc || !doc.body) return null;
+  let b = null, a = 0; const w = doc.defaultView;
+  [doc.scrollingElement].concat([...doc.body.querySelectorAll('*')]).forEach(n => { if(!n || n.scrollHeight <= n.clientHeight + 1) return;
+    if(n !== doc.scrollingElement && !/auto|scroll/.test(w.getComputedStyle(n).overflowY)) return; const r = n.getBoundingClientRect(), s = n === doc.scrollingElement ? w.innerWidth*w.innerHeight : r.width*r.height; if(s > a){ a = s; b = n; } });
+  return b; }
+function defilerR(g, yi){ const d = g.def, t = performance.now(), dy = yi - d.y; if(d.s) d.s.scrollTop -= dy; d.v = 0.8*d.v + 0.2*(-dy/Math.max(1, t - d.t)); d.y = yi; d.t = t; }
+function elanR(d){ const s = d.s; let v = d.v*16; if(!s || Math.abs(v) <= 2) return; const pas = () => { s.scrollTop += v; v *= 0.93; if(Math.abs(v) > 0.5) requestAnimationFrame(pas); }; requestAnimationFrame(pas); }
 function fantomeR(g, x, y){
   let z = $('repFantome'); if(!z){ z = document.createElement('div'); z.id = 'repFantome'; z.className = 'rep-fantome'; document.body.appendChild(z); }
   z.textContent = '✋ ' + (Array.isArray(g.cle) ? g.cle.length + ' éléments' : nomR(pageCourante(), g.cle)); z.style.left = x + 'px'; z.style.top = y + 'px';

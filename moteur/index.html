@@ -134,6 +134,8 @@ body.edition .el.ecrit{cursor:text}
 .repere-y{left:0;width:100%;height:0;border-top:calc(1.5px/var(--e,1)) dashed #ff5c9a;transform:translateY(calc(-.75px/var(--e,1)))}
 body.edition .el.ecrit .contenu{pointer-events:auto;cursor:text;user-select:text;-webkit-user-select:text;outline:none;caret-color:#fff}
 .el.touche.ecrit .contenu{display:inline-block;min-width:1ch}
+body.edition .el.bloque{cursor:pointer}   /* V100 : un élément bloqué à sa place : il ne se glisse plus (le doigt fait défiler) */
+.cadenas{position:absolute;left:calc(-11px/var(--e));top:calc(-11px/var(--e));z-index:2;display:grid;place-items:center;width:calc(22px/var(--e));height:calc(22px/var(--e));border-radius:50%;background:#fff;box-shadow:0 0 0 calc(2px/var(--e)) rgba(124,196,176,.9);font-size:calc(12px/var(--e));line-height:1;pointer-events:none}
 .el.cadrage{cursor:move;outline:calc(2px/var(--e)) dashed #fff;outline-offset:calc(-2px/var(--e))}   /* V88 : la photo se déplace dans son cadre */
 .poignee{position:absolute;right:calc(-13px/var(--e));bottom:calc(-13px/var(--e));width:calc(26px/var(--e));height:calc(26px/var(--e));border-radius:50%;background:#fff;border:calc(4px/var(--e)) solid var(--acc);cursor:nwse-resize;touch-action:none;pointer-events:auto!important;z-index:2}
 .fenp-boite h2.contenu{margin:0;padding:0;font:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;line-height:inherit;text-transform:none;text-shadow:inherit}
@@ -166,11 +168,11 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V99</p>
-<script src="/decors/manoir.js?v=99"></script>
-<script src="/atelier/qr.js?v=99"></script>
-<script src="/moteur/enigmes.js?v=99"></script>
-<script src="/moteur/sons.js?v=99"></script>
+<p class="ver" id="ver">V100</p>
+<script src="/decors/manoir.js?v=100"></script>
+<script src="/atelier/qr.js?v=100"></script>
+<script src="/moteur/enigmes.js?v=100"></script>
+<script src="/moteur/sons.js?v=100"></script>
 <script>
 (function(){
 'use strict';
@@ -267,7 +269,7 @@ function rendreZone(W, P){
     (W.elements || []).forEach(el => { const m = miseDe(W, el.id); if(m.cache) return; vus.add(el.id);
       let o = noeuds.get(el.id); if(!o){ o = noeudEl(el); noeuds.set(el.id, o); } if(o.n.parentNode !== z) z.appendChild(o.n);
       const plein = styler(W, el, m, o); o.n.classList.toggle('choisi', choisi === el.id);
-      let pg = o.n.querySelector('.poignee'); if(choisi === el.id && !plein && ecrit !== el.id){ if(!pg){ pg = document.createElement('span'); pg.className = 'poignee'; pg.title = 'Agrandir ou rétrécir'; o.n.appendChild(pg); } } else if(pg) pg.remove(); }); }
+      marques(o.n, el.id, m, plein); }); }
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
   zonesCSS(P); etendre();
   if(garde && enq.n.scrollTop !== garde) enq.n.scrollTop = garde;
@@ -648,9 +650,7 @@ function rendre(){
     if(!o){ neuf = true; o = noeudEl(el); noeuds.set(el.id, o); couche.appendChild(o.n); }
     const n = o.n, plein = styler(p, el, m, o);
     n.classList.toggle('choisi', edition && choisi === el.id);
-    let pg = n.querySelector('.poignee');
-    if(edition && choisi === el.id && !plein && ecrit !== el.id){ if(!pg){ pg = document.createElement('span'); pg.className = 'poignee'; pg.title = 'Agrandir ou rétrécir'; n.appendChild(pg); } }
-    else if(pg) pg.remove();
+    marques(n, el.id, m, plein);
     if(neuf && !edition && !fige()) programmer(o, el);   // un joueur arrive sur la page : chaque élément arrive à sa façon, à son heure (V21 : la Chronologie)
   });
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
@@ -774,6 +774,7 @@ function repMien(p, el){   // V79 : cet élément, sur ce téléphone ? V80 : pa
 function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses blocs libres, c'est la page, qui défile si elle est plus haute que l'écran
   if(enq && (enq.id !== p.id || enq.type !== p.type || enq.libre !== libre)) sansEnigme();
   if(!enq){ const n = document.createElement('div'); n.className = 'enq-hote' + (libre ? ' libre' : ''); scene.appendChild(n); enq = {id: p.id, type: p.type, n, inst: null, libre};
+    n.addEventListener('scroll', () => { if(n.scrollLeft) n.scrollLeft = 0; }, {passive: true});   // V100 : la page ne défile jamais de côté (un bloc montré « au plus près » la poussait)
     if(libre && window.MutationObserver){ enq.mo = new MutationObserver(etendreBientot); enq.mo.observe(n, {childList: true, subtree: true, characterData: true}); n.addEventListener('load', etendreBientot, true); } }   // V40 : un bloc qui change (un joueur de plus, un indice) : la page suit
   return enq.n;
 }
@@ -1109,6 +1110,14 @@ function sonTouche(el){   // V66 (Luc, 08/12 : « quand on clique une touche, ç
   try{ Sons.jouer(src, {volume: VOL_SON[el.clicVolume] || VOL_SON.moyen, boucle: false}); }catch(e){}
 }
 
+function marques(n, id, m, plein){   // l'élément choisi : sa poignée blanche (agrandir) ; V100 : bloqué à sa place, un petit cadenas, et plus de poignée
+  const ch = edition && choisi === id && ecrit !== id, bl = edition && !!m.bloque;
+  n.classList.toggle('bloque', bl);
+  let pg = n.querySelector(':scope > .poignee');
+  if(ch && !plein && !bl){ if(!pg){ pg = document.createElement('span'); pg.className = 'poignee'; pg.title = 'Agrandir ou rétrécir'; n.appendChild(pg); } } else if(pg) pg.remove();
+  let cd = n.querySelector(':scope > .cadenas');
+  if(ch && bl){ if(!cd){ cd = document.createElement('span'); cd.className = 'cadenas'; cd.textContent = '🔒'; cd.title = 'Bloqué à sa place'; cd.setAttribute('aria-hidden', 'true'); n.appendChild(cd); } } else if(cd) cd.remove();
+}
 /* ---------- l'atelier : choisir, déplacer, agrandir, écrire, le menu du clic droit ---------- */
 let geste = null, appui = 0, dernierMenu = 0;
 const arrondi = v => Math.round(v*2)/2;
@@ -1180,19 +1189,63 @@ scene.addEventListener('pointerdown', e => {
   const fp = e.button === 0 && choisi === n.dataset.id && partSous(n, e);   // V54 : touché une 2e fois, dans une carte : ce qu'il y a dedans (la fiche type)
   if(fp){ clearTimeout(appui); dedans(e, n, fp.z, fp.mode); return; }
   if(enq && enq.n.dataset.fpart && !(choisi === n.dataset.id && e.target.closest('.fiche'))) delete enq.n.dataset.fpart;
-  const id = n.dataset.id, deja = choisi === id;
+  const id = n.dataset.id, deja = choisi === id, tactile = e.pointerType === 'touch' || e.pointerType === 'pen', bl = !!miseDe(pageCourante(), id).bloque;
+  /* V100 (Luc, sur sa tablette : « quand je voulais faire défiler la page, ça déplaçait l'énigme […] je n'arrivais pas à la bloquer ») : le doigt (ou le stylet) sur un élément
+     qui n'est pas choisi fait défiler l'aperçu, avec un élan ; un toucher le choisit ; un appui long (sans bouger) le prend pour le déplacer. Un élément bloqué à sa place
+     ne se glisse jamais : le glisser fait défiler (doigt ou souris), il se choisit toujours pour être réglé. La souris, elle, déplace comme avant (V88 : le clic maintenu) */
+  if(e.button === 0 && (bl || (tactile && !deja))){ defilerDoigt(e, n, {id, deja, bl, tactile}); return; }
   if(!deja) choisir(id, true);
   if(e.button > 0) return;   // le clic droit : le menu
   if(e.pointerType !== 'mouse'){ const x = e.clientX, y = e.clientY; appui = setTimeout(() => { if(geste && geste.bouge) return; geste = null; menu(id, x, y); }, 550); }
+  prendreEl(e, n, id, deja);
+  try{ scene.setPointerCapture(e.pointerId); }catch(er){}
+});
+function prendreEl(e, n, id, deja, long){   // l'élément est pris : il suivra le doigt (ou la souris) ; son rond blanc l'agrandit
   const p = pageCourante(), m = miseDe(p, id), r = (enFenetre(p) && FENB ? FENB : scene).getBoundingClientRect();   // V97 : dans une fenêtre, en % de sa boîte
   if(m.plein && n.classList.contains('image')) return;
-  geste = {n: noeuds.get(id).n, id, ptr: e.pointerId, x0: e.clientX, y0: e.clientY, W: r.width, H: r.height, m, deja,
-           agrandir: e.target.classList.contains('poignee'), haut: n.getBoundingClientRect().height/r.height*100};
+  geste = {n: noeuds.get(id).n, id, ptr: e.pointerId, x0: e.clientX, y0: e.clientY, W: r.width, H: r.height, m, deja, seuil: e.pointerType === 'mouse' ? 5 : 8,   // V100 : au doigt, il part après 8 px
+           agrandir: !long && e.target.classList.contains('poignee'), haut: n.getBoundingClientRect().height/r.height*100};
   { const o = noeuds.get(id), g = geste;   /* V88 (Luc : « déplacer la photo en faisant un clic maintenu sur la photo sur l'écran central ») : la photo choisie, tenue un instant sans bouger, puis glissée : elle bouge dans son cadre */
     if(deja && !g.agrandir && o && (o.type === 'image' || o.bloc === 'photo')) g.tient = setTimeout(() => { if(geste !== g || g.bouge) return;
       g.photo = {ix: m.ix == null ? 50 : +m.ix, iy: m.iy == null ? 50 : +m.iy, iz: +m.iz || 100}; g.n.classList.add('cadrage'); }, 350); }
+}
+/* V100 : faire défiler l'aperçu au doigt, depuis un élément (comme autour du téléphone, V98) ; lâché, un élan qui ralentit */
+let DEF = null, elanD = 0;
+const defilable = x => x && x.scrollHeight > x.clientHeight + 1 && (x === document.scrollingElement || /auto|scroll/.test(getComputedStyle(x).overflowY));
+function defileurIci(n){
+  for(let x = n && n.parentElement; x && x !== document.body; x = x.parentElement) if(defilable(x)) return x;
+  let b = null, a = 0;
+  [document.scrollingElement].concat([...document.body.querySelectorAll('*')]).forEach(x => { if(!defilable(x)) return;
+    const r = x.getBoundingClientRect(), s = x === document.scrollingElement ? innerWidth*innerHeight : r.width*r.height; if(s > a){ a = s; b = x; } });
+  return b;
+}
+function defilerDoigt(e, n, o){
+  e.preventDefault(); cancelAnimationFrame(elanD); clearTimeout(appui);
+  { const s0 = defileurIci(n); if(s0 && s0.scrollLeft) s0.scrollLeft = 0; }   // V100 : seulement de haut en bas, jamais de côté
+  const x = e.clientX, y = e.clientY, ev = {pointerId: e.pointerId, pointerType: e.pointerType, clientX: x, clientY: y, target: n};
+  DEF = {ptr: e.pointerId, s: defileurIci(n), n, o, x0: x, y0: y, y, t: performance.now(), v: 0, bouge: false};
+  if(o.bl && !o.tactile && !o.deja) choisir(o.id, true);   // la souris sur un élément bloqué : il est choisi tout de suite (rien ne bouge)
+  if(o.tactile && !o.bl && !o.deja) DEF.long = setTimeout(() => { if(!DEF || DEF.bouge || DEF.ptr !== ev.pointerId) return; DEF = null;   // tenu sans bouger : il est pris pour être déplacé (rien d'autre ne s'ouvre)
+    choisir(o.id, true); const k = noeuds.get(o.id); if(k) prendreEl(ev, k.n, o.id, false, true); }, 450);
+  else if(o.tactile) DEF.menu = setTimeout(() => { if(!DEF || DEF.bouge || DEF.ptr !== ev.pointerId) return; DEF = null; menu(o.id, x, y); }, 550);   // choisi, ou bloqué : l'appui long ouvre son menu (« Débloquer »)
   try{ scene.setPointerCapture(e.pointerId); }catch(er){}
+}
+scene.addEventListener('pointermove', e => {
+  const d = DEF; if(!d || e.pointerId !== d.ptr) return;
+  if(!d.bouge){ if(Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6) return; d.bouge = true; clearTimeout(d.long); clearTimeout(d.menu); }
+  const t = performance.now(), dy = e.clientY - d.y;
+  if(d.s){ d.s.scrollTop -= dy; if(d.s.scrollLeft) d.s.scrollLeft = 0; }
+  d.v = 0.8*d.v + 0.2*(-dy/Math.max(1, t - d.t)); d.y = e.clientY; d.t = t;
 });
+const finDefiler = e => {
+  const d = DEF; if(!d || e.pointerId !== d.ptr) return; DEF = null; clearTimeout(d.long); clearTimeout(d.menu);
+  if(!d.bouge){ if(e.type !== 'pointerup') return;   // un toucher : il est choisi ; déjà choisi (bloqué), un texte : on écrit dedans
+    if(!d.o.deja){ if(choisi !== d.o.id) choisir(d.o.id, true); } else if(ecrivable(d.n)) ecrire(d.o.id); return; }
+  const s = d.s; let v = d.v*16;
+  if(s && e.type === 'pointerup' && Math.abs(v) > 2){ const pas = () => { s.scrollTop += v; v *= 0.93; if(Math.abs(v) > 0.5) elanD = requestAnimationFrame(pas); }; elanD = requestAnimationFrame(pas); }
+};
+scene.addEventListener('pointerup', finDefiler); scene.addEventListener('pointercancel', finDefiler);
+addEventListener('scroll', () => { if(scrollX) scrollTo(0, scrollY); }, {passive: true});   // V100 : l'aperçu ne défile jamais de côté
 /* V54 : la fiche type des personnages : dans la carte choisie, chaque partie se glisse, s'agrandit par son rond blanc ; la photo se cadre (glisser le visage,
    la molette pour l'approcher). Toutes les cartes de la page suivent ; l'atelier garde la fiche type (quandCarte). */
 const cartePg = () => { const p = pageCourante(), E = window.Enigmes; return p && p.type === 'personnages' && E && E.carteDe ? E.carteDe(E.normPersos(p.personnages), format()) : null; };
@@ -1245,7 +1298,7 @@ function fleche(key, grand){
   const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[key]; if(!d || !edition || !choisi || ecrit || geste) return false;
   const pas = grand ? 5 : .5, k = enq && enq.n.dataset.fpart, L = k && cartePg();
   if(L && L[k] && L[k].x !== undefined && k !== 'uphoto'){ const w = Object.assign({}, L[k]); w.x = borne(+w.x + d[0]*pas); w.y = borne(+w.y + d[1]*pas); poserPart(k, w); rappel('quandCarte', k, w); return true; }
-  const p = pageCourante(), m = p && miseDe(p, choisi), o = noeuds.get(choisi); if(!m || !o || (m.plein && o.type === 'image')) return false;
+  const p = pageCourante(), m = p && miseDe(p, choisi), o = noeuds.get(choisi); if(!m || !o || (m.plein && o.type === 'image') || m.bloque) return false;   // V100 : bloqué à sa place
   const pres = v => Math.round(v*100)/100;   // un pas exact, et l'autre sens ne bouge pas
   rappel('quandChange', choisi, {x: d[0] ? pres(+m.x + d[0]*pas) : +m.x, y: d[1] ? pres(+m.y + d[1]*pas) : +m.y}); return true;
 }
@@ -1309,7 +1362,7 @@ scene.addEventListener('wheel', e => {   // V54 : la molette sur la photo d'une 
 scene.addEventListener('pointermove', e => {
   if(!geste || e.pointerId !== geste.ptr) return;
   const g = geste;
-  if(!g.bouge && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 5) return;   // un doigt qui tremble ne déplace rien
+  if(!g.bouge && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < (g.seuil || 5)) return;   // un doigt qui tremble ne déplace rien (V100 : 8 px au doigt)
   clearTimeout(appui);
   if(g.tient && !g.photo){ clearTimeout(g.tient); g.tient = 0; }   // V88 : glissé tout de suite : c'est le cadre qui bouge
   if(g.fenb){ const dx = (e.clientX - g.x0)/g.W*100, dy = (e.clientY - g.y0)/g.H*100, b = g.b, s = FENB.style;   // V97
@@ -1385,7 +1438,7 @@ window.Jeu = {
     ['reecouter', 'envoyer'].forEach(k => { const x = document.createElement('span'), al = E.allureT(env.t[k]); x.className = al.cls; x.style.cssText = al.style; x.dataset.envt = k; const s = document.createElement('span'); s.className = 'contenu'; s.textContent = (k === 'reecouter' ? '↻ ' : '') + env[k]; x.appendChild(s); a.appendChild(x); });
     o.n.appendChild(a); },
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
-  version: 99, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 100, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,   // V73 : la page jouée, telle quelle (pour les essais)
@@ -1429,7 +1482,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); const pa = enDi
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=99';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=100';
   s.onload = () => Projet.charger().then(P => { const j = P && Projet.trouver(P.jeux, JOUER);
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = j.nom || document.title; demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
