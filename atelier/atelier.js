@@ -633,7 +633,27 @@ function syncTronc(p){   // V99 : ce que l'IA a écrit (le titre, le texte, la p
     else if(m[1] === 'texte'){ const t = k ? (P.texte || [])[k - 1] : {texte: X.texte}; if(t && t.texte) e.texte = t.texte; }
     else if(m[1] === 'photo'){ const t = k ? (P.photo || [])[k - 1] : {photo: X.photo}; if(t && t.photo) e.image = t.photo; } });
 }
-function assurerBlocs(p){ const r = assurerBlocs0(p); if(p && p.type === 'enigme' && p.enigme) migrerTronc(p); return r; }
+function assurerBlocs(p){ const r = assurerBlocs0(p); if(p && p.type === 'enigme' && p.enigme){ migrerTronc(p); assurerToucheIndice(p); } return r; }
+/* V101 (Luc : « Après la touche Un indice, pour moi c'était juste une touche. Tu l'as mise dans un cadre […] il faut juste une touche ») : « Un indice ? » devient une touche de la page
+   (fonction : demander un indice), à la place et avec l'allure qu'elle avait (sa zone V98, ou l'allure du bloc) ; la zone des indices s'en va. Une fois (X.toucheI) */
+const sansBlocQ = (p, b) => b === 'pieges' || (b === 'indices' && (p.elements || []).some(e => e.type === 'touche' && e.fonction && e.fonction.type === 'indice'));   // V101
+function assurerToucheIndice(p, force){
+  const X = p && p.enigme; if(!X || p.type !== 'enigme' || !Array.isArray(p.elements)) return false;
+  const deja = p.elements.find(e => e.type === 'touche' && e.fonction && e.fonction.type === 'indice'), F = X.fenP && X.fenP.zones;
+  if(deja || (X.toucheI && !force)){ if(F && F.indices){ delete F.indices; return true; } return false; }
+  const b = (X.blocs || []).find(z => z.id === 'indices'); if(!b || (!X.indices.length && !force)) return false;
+  const eb = elBloc(p, 'indices'), W = F && F.indices, t0 = W && (W.elements || []).find(e => e.role === 'indice'), al = eb && eb.zones ? eb.zones.indiceBouton || {} : {};
+  const e = {id: nouvelId('e'), type: 'touche', texte: (t0 && t0.texte) || X.indiceBouton || 'Un indice ?', fonction: {type: 'indice'}, style: 'contour'};
+  if(t0) ['style', 'police', 'couleur', 'encre', 'gras', 'italique', 'image', 'imageTexte', 'bord', 'taille'].forEach(k => { if(t0[k] !== undefined) e[k] = t0[k]; });
+  else { if(typeof al.gras === 'boolean') e.gras = al.gras; if(al.italique) e.italique = true; if(al.police) e.police = al.police; if(al.couleur) e.encre = al.couleur; if(al.fond){ e.couleur = al.fond; e.style = 'plein'; } }
+  p.mises = p.mises || {tel: {}, pc: {}};
+  ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; const mb = (eb && p.mises[f][eb.id]) || {x: 4, y: 80, l: 92, h: 12}, mt = t0 && ((W.mises || {})[f] || {})[t0.id], r = v => +(+v).toFixed(1);
+    const bx = +mb.x || 0, by = +mb.y || 0, bl = +mb.l || 92, bh = +mb.h || 12;
+    p.mises[f][e.id] = mt ? {x: r(bx + (+mt.x || 0)*bl/100), y: r(by + (+mt.y || 0)*bh/100), l: r((+mt.l || 60)*bl/100), h: r((+mt.h || 60)*bh/100), z: 0, taille: +mt.taille || 16}
+      : (() => { const l = Math.min(bl, f === 'pc' ? 30 : 60), h = f === 'pc' ? 6 : 6.5; return {x: r(bx + (bl - l)/2), y: r(Math.max(by, by + bh - h - .5)), l: r(l), h, z: 0, taille: f === 'pc' ? 17 : 16}; })(); });
+  const i0 = eb ? p.elements.indexOf(eb) + 1 : p.elements.length; p.elements.splice(i0, 0, e);
+  if(F && F.indices) delete F.indices; X.toucheI = true; return true;
+}
 function assurerBlocs0(p){   // chaque bloc de l'énigme a son élément (ceux qui manquent : à leur place proposée) ; une page d'avant la V37 est convertie une fois
   if(p && p.type === 'parametrage') return assurerParam(p);   // V38
   if(p && p.type === 'personnages') return assurerPersos(p, null);   // V41 (sans le jeu : rien n'est retiré)
@@ -2407,12 +2427,12 @@ function optionsFonction(j, e){
   if((pageCourante() || {}).type === 'fenetre') return (FENW && FENW.cle === 'envoi' ? [['fen:lire', 'Lire la vidéo (« Lire »)']] : []).concat([['fen:fermer', 'Fermer la fenêtre (« C’est noté »)'], ['fen:continuer', 'Continuer (la suite du jeu)'], ['fen:valider', 'Valider (Oui)'], ['fen:refuser', 'Refuser (Non)'], ['rien', 'Ne fait rien']]);   // V97
   if(e && e.voir) return [['revenir', 'Revenir là d’où l’on vient', 'elle se montre quand on vient voir cette page']];
   const nom = p => p.nom || 'Sans nom', MC = 'mis de côté : pas dans le jeu fini', autres = L => L.filter(p => p.id !== sel.page);
-  return [['rien', 'Ne fait rien pour l\'instant'], ['demarrer', 'Démarrer le jeu', 'plein écran, puis la page suivante'], ['son', 'Démarrer une bande son', 'une voix lit un texte, ou un enregistrement'], ['suivant', 'Aller à la page suivante'],
+  return [['rien', 'Ne fait rien pour l\'instant']].concat((pageCourante() || {}).type === 'enigme' ? [['indice', 'Demander un indice (« Un indice ? »)']] : []).concat([['demarrer', 'Démarrer le jeu', 'plein écran, puis la page suivante'], ['son', 'Démarrer une bande son', 'une voix lit un texte, ou un enregistrement'], ['suivant', 'Aller à la page suivante'],
           ['retour', 'Revenir à la page précédente'], ['accueil', 'Revenir à l\'accueil'], ['video', 'Montrer une vidéo', 'en grand, avec le son'],
           ['#r', 'Reprendre depuis une page : le jeu continue depuis elle']]
     .concat(j.pages.map(p => ['page:' + p.id, 'Reprendre depuis « ' + nom(p) + ' »']), (j.cote || []).map(p => ['page:' + p.id, 'Reprendre depuis « ' + nom(p) + ' »', MC]),
             [['#v', 'Voir une page, puis revenir ici avec « Poursuivre »']],
-            autres(j.pages).map(p => ['voir:' + p.id, 'Voir « ' + nom(p) + ' »']), autres(j.cote || []).map(p => ['voir:' + p.id, 'Voir « ' + nom(p) + ' »', MC]));
+            autres(j.pages).map(p => ['voir:' + p.id, 'Voir « ' + nom(p) + ' »']), autres(j.cote || []).map(p => ['voir:' + p.id, 'Voir « ' + nom(p) + ' »', MC])));
 }
 const MENE_F = ['demarrer', 'page', 'suivant', 'retour', 'accueil', 'voir'];   // V64 : les touches qui mènent à une autre page (cachées quand on vient voir la page)
 function assurerPoursuivre(q){   // V64 : la touche « Poursuivre » de la page qu'on vient voir (une seule, pour toutes les touches qui viennent la voir) : à la place, avec l'allure et l'heure de la touche qui y mène ailleurs
@@ -2488,6 +2508,7 @@ function actEl(p, e, m, k, v){   // V56 : la ligne d'outils d'un titre, d'un tex
   else if(k === 'bord'){ if(v) e.bord = v; else delete e.bord; }   // V67 : son bord
   else if(k === 'attoui' || k === 'attplace'){ e.attente = Object.assign({}, e.attente || {});   // V83 : la fenêtre d'attente
     if(k === 'attoui'){ if(v === '0') e.attente.non = true; else delete e.attente.non; } else { if(v === 'milieu') delete e.attente.place; else e.attente.place = v; } }
+  else if(k === 'attc'){ const [q, w] = String(v || '').split('='); e.attente = Object.assign({}, e.attente || {}); const C = e.attente.cadre = Object.assign({}, e.attente.cadre || {}); if(w) C[q] = w; else delete C[q]; if(!Object.keys(C).length) delete e.attente.cadre; }   // V101 : le cadre de la fenêtre d'attente
   else if(k === 'imsans'){ e.image = ''; delete e.reglages; imOuvert = ''; }   // V97 : « Sans photo » (ou « Sans vidéo ») : la case redevient vide
   else if(k === 'imgtexte'){ if(v === 'sous' || v === 'sans') e.imageTexte = v; else delete e.imageTexte; }   // V67 : le texte d'une touche image : dessus, dessous, caché
   else { const c = {soul: 'souligne', scoul: 'souligneCouleur', surl: 'surligne', police: 'police', encre: e.type === 'touche' ? 'encre' : 'couleur'}[k]; if(!c) return; if(v) e[c] = v; else delete e[c]; }
@@ -2572,6 +2593,7 @@ function fenAttT(e){
           galerie: toAtt === 'video' ? `<div class="fonds-galerie q-galerie" data-att="video">${grilleImages('video', A.video, false, jeuCourant())}</div>` : ''})
       + ddSon('ta:' + e.id, {v: A.son || '', lib: 'Une musique, pendant l’attente', ecrire: v => { e.attente = Object.assign({}, e.attente || {}); if(v) e.attente.son = v; else delete e.attente.son; }, apres: () => { changer(false); }})
       + `<div class="oui-non"><span>Sa place</span><div class="seg">${[['haut', 'En haut'], ['milieu', 'Au milieu'], ['bas', 'En bas']].map(([k, t]) => qPuce(B('attplace', k), (A.place || 'milieu') === k, t)).join('')}</div></div>`
+      + cadreLignes((k, v) => B('attc', k + '=' + v), A.cadre, {forme: 'plein', coins: 'arrondi', fond: false})   // V101 : son cadre
       + `<button type="button" class="petit" id="fAttVoir">👁 Voir la fenêtre</button>`;
   }
   return h + '</div>';
@@ -3289,7 +3311,11 @@ const AIDE_ATTENTE = 'Plusieurs séries de cartes : chaque réponse désignée a
 const AIDE_SORTE_C = 'Des personnes, des objets ou des lieux : chaque série a sa question et sa touche « Désigner », dans « La réponse ».';
 /* V73 : « Les pièges » */
 const AIDE_PIEGES = 'Des pièges pour corser l’énigme. Ils jouent dès que le joueur commence, tant que cette case se voit. Chacun a son message.';
-const AIDE_ANNONCE_P = 'Une phrase sur la page, pour prévenir le joueur (vide : rien ne s’écrit). Elle ne se voit que si un piège joue.';
+const AIDE_ANNONCE_P = 'Une fenêtre qui prévient le joueur, quand il arrive sur l’énigme (elle ne s’ouvre que si un piège joue) : son texte, son fond, son cadre, une image, sa touche.';   // V101
+const AIDE_PIEGE_F = 'Le message d’un piège s’ouvre dans cette fenêtre (son texte : celui de chaque piège, plus haut) : son fond, son cadre, ses lettres.';
+const AIDE_ASTUCE = 'Les petits messages que le jeu montre pendant qu’on joue : leurs mots ici ; leur fenêtre (son fond, son cadre, ses lettres) est la même pour tous.';
+/* V101 : « La fenêtre » d'une fenêtre de l'énigme (X.fenP[cle]) : un onglet, comme partout */
+const fenOuvre = (cle, nom, t) => `<div class="onglets-dos q-fenp" role="tablist" aria-label="${esc(nom)}"><button type="button" role="tab" class="dos" data-a="fenp:${cle}:0"${t && t.trim() ? ` title="${esc(t.length > 80 ? t.slice(0, 78) + '…' : t)}"` : ''}>La fenêtre</button></div>`;
 const CHOIX_P = {secondes: [2, 3, 5, 10, 15, 20, 30, 45, 60], nombre: [1, 2, 3, 4], fois: [1, 2, 3, 5, 10, 20], reste: [0, 1, 2, 3]};
 const PAS_DE_PIEGE = {texte: 'Pas encore de piège pour une réponse à écrire : passe-la en pendu ou en pavé de chiffres, ou garde-la simple.',
   grille: 'Pas encore de piège pour le plateau. Idées : une dalle sûre qui cède après un passage ; le gardien qui fait demi-tour sans prévenir ; le plateau qui s’assombrit.',
@@ -3556,7 +3582,8 @@ function dossierQ(p, X, b){
         if(k === 'pluriel'){ const w = pieDanger(X); if(w) x += `<p class="q-etat">${esc(w)}</p>`; }
         x += qChamp('Le message quand il se déclenche', 'pieges.' + k + '.message', z.message, true); }
       apres.push(['Piège ' + (i + 1) + ' : ' + E.nomP(d, so), x]); });
-    if(L.length) apres.push(['L’annonce sur la page', `<p class="q-aide">${esc(AIDE_ANNONCE_P)}</p>` + qChamp('Son texte', 'pieges.annonce', P.annonce, true)]);
+    if(L.length){ apres.push(['L’annonce', `<p class="q-aide">${esc(AIDE_ANNONCE_P)}</p>` + fenOuvre('pieges', 'L’annonce des pièges', P.annonce)]);   // V101 (Luc : « tu avais fait la touche fenêtre sur d'autres éléments. Je veux que tu le fasses ») : une fenêtre
+      apres.push(['Quand un piège se déclenche', `<p class="q-aide">${esc(AIDE_PIEGE_F)}</p>` + fenOuvre('piege', 'Quand un piège se déclenche')]); }
   }
   else if(b.id === 'indices'){ const V = X.vote || {}, F = X.fenP || {};
     /* V97 (Luc : « dans le chapitre 9, Les indices, il me faut deux onglets : le premier, pour celui qui demande l'indice […] le second, pour les autres, qui doivent répondre à la demande »
@@ -3565,17 +3592,20 @@ function dossierQ(p, X, b){
     h += `<p class="q-aide">${esc(AIDE_FENP)}</p><div class="onglets-dos q-fenp" role="tablist" aria-label="La demande d’un indice">` + T('demande', 0, 'Celui qui demande', V.attente) + T('autres', 0, 'Les autres', V.question) + T('refus', 0, 'Si quelqu’un dit non', V.refus) + '</div>'
       + qTitre('Les indices') + `<div class="onglets-dos q-fenp q-inds" role="tablist" aria-label="Les indices">` + X.indices.map((t, k) => T('indice', k, 'Indice ' + (k + 1), t)).join('')
       + `<button type="button" class="dos ajout" data-a="fenp+:0" aria-label="Un indice de plus">${X.indices.length ? '＋' : '＋ Ajouter'}</button></div>`;
-    apres.push(['La touche', `<p class="q-aide">${esc(AIDE_ZONE_I)}</p>` + zoneOuvre('indices', X.indiceBouton || 'Un indice ?')]); }   // V98 : la zone de la touche « Un indice ? » (son fond, ses textes, ses images…)
-  if(b.id !== 'indices' && (eb || p.sousDe) && !b.cache) apres.push(['La zone', `<p class="q-aide">${esc(AIDE_ZONE)}</p>` + zoneOuvre(b.id, 'Fond, textes, images')]);   // V98 : chaque bloc : sa zone
+    apres.push(['La touche', `<p class="q-aide">${esc(AIDE_ZONE_I)}</p>` + `<div class="onglets-dos q-fenp" role="tablist" aria-label="La touche"><button type="button" role="tab" class="dos" data-a="tind:0">${esc(X.indiceBouton || 'Un indice ?')}</button></div>`]); }   // V101 (Luc : « il faut juste une touche ») : une touche de la page   // V98 : la zone de la touche « Un indice ? » (son fond, ses textes, ses images…)
+  if(b.id === 'reponse' && ['grille', 'plan', 'ordre'].includes(X.modele) && X.astuces){ const k = X.modele === 'plan' ? 'pion' : X.modele === 'ordre' ? 'glisse' : 'mur';   // V101 : les petits messages du jeu (avant : écrits dans le moteur)
+    apres.push(['Les petits messages du jeu', `<p class="q-aide">${esc(AIDE_ASTUCE)}</p>` + qChamp({mur: 'Contre un mur', pion: 'Quand aucun pion n’est choisi', glisse: 'Pour glisser une vignette'}[k], 'astuces.' + k, X.astuces[k], true) + fenOuvre('astuce', 'Les petits messages du jeu', X.astuces[k])]); }
+  if(b.id !== 'indices' && b.id !== 'pieges' && (eb || p.sousDe) && !b.cache) apres.push(['La zone', `<p class="q-aide">${esc(AIDE_ZONE)}</p>` + zoneOuvre(b.id, 'Fond, textes, images')]);   // V98 : chaque bloc : sa zone
   const partieT = ([t, x, part]) => part && part.indexOf('msg:') === 0 ? qMsgPart(X, part.slice(4), t, x, eb)   // V62 : un message
     : !part || !ZC || ZC.seuls.has(part) ? qTitre(t) + x : ztTitre(t, 'p|' + eb.id + '|' + part, qPartie(eb, part, 'q')) + x;   // une partie (les chiffres, les touches…) : ses outils au bout de son titre
   const rp = b.id === 'reponse' && X.modele === 'simple' ? qRepPlus(X) : '';   // V86 : « Ajouter une réponse »
   if(!eb) return h + apres.map(partieT).join('') + rp;
   const m = mise(p, format, eb.id);
   h += apres.map(partieT).join('') + rp;   // V40 : chaque partie : son contenu ; V62 : son allure au bout de sa case, ou de son titre
+  if(sansBlocQ(p, b.id)) return h;   // V101 : l'annonce des pièges est une fenêtre ; « Un indice ? », une touche de la page : pas de bloc
   return h + qPlace(eb, 'q', b.id, vu, b.cache, () => qAllure(eb, m, 'q'));   // le bloc (V62 : l'allure de tout le bloc, au bout de « Le bloc »)
 }
-const AIDE_ZONE_I = 'La touche « Un indice ? » est dans sa zone, faite comme une page : un fond, des textes, une photo, une vidéo, d’autres touches. Sa place et sa taille : « Le bloc », plus bas.';
+const AIDE_ZONE_I = 'La touche « Un indice ? » est une touche de la page : touche-la pour la régler (son texte, son cadre, une image) ; glisse-la où tu veux.';   // V101
 const AIDE_ZONE = 'La zone du bloc, faite comme une page : un fond, des textes, une photo, une vidéo, derrière ce que montre le bloc.';
 const qTitre = t => `<p class="q-partie-t">${esc(t)}</p>`;   // V40 : une partie du bloc (la question, les chiffres, la touche…)
 const qTitreOeil = (t, oeil, k) => `<p class="q-partie-t t-oeil"${k ? ` data-tp="${k}"` : ''}><span>${esc(t)}</span>${oeil}</p>`;   // V58 : le titre, puis son œil (sans « Sur la page », « Sur la carte »)
@@ -3716,7 +3746,7 @@ const qMsgPart = (X, k, t, x, eb) => { if(X.fenP && X.fenP[k]) return `<div clas
    une fenêtre de l'énigme (X.fenP, faite une fois par Enigmes.fenPNeuve) se fait exactement comme une page : quand elle est ouverte, pageCourante() la rend, la colonne de droite
    montre ses familles (Fond, Titres, Textes, Images, Vidéos, Touches, Son) et l'aperçu la montre, posée sur la page de l'énigme (sa boîte se glisse et s'agrandit) ---------- */
 let FENW = null;   // la fenêtre ouverte : {pid : la page de l'énigme, cle : demande, autres, bon, faux, attente ou indice, k : le rang de l'indice}
-const NOMS_FENP = {demande: 'Celui qui demande un indice', autres: 'Les autres (la demande d’un indice)', refus: 'Si quelqu’un dit non', bon: 'Quand c’est trouvé', faux: 'Une mauvaise réponse', attente: 'Pour celui qui a répondu (en attente)', pasrep: 'Pour ceux qui n’ont pas répondu'};
+const NOMS_FENP = {pieges: 'L’annonce des pièges', piege: 'Quand un piège se déclenche', astuce: 'Les petits messages du jeu', demande: 'Celui qui demande un indice', autres: 'Les autres (la demande d’un indice)', refus: 'Si quelqu’un dit non', bon: 'Quand c’est trouvé', faux: 'Une mauvaise réponse', attente: 'Pour celui qui a répondu (en attente)', pasrep: 'Pour ceux qui n’ont pas répondu'};
 function fenWDe(f){ const j = jeuCourant(), p = j && f && trouver(toutes(j), f.pid); if(!p) return null;
   if(f.cle === 'sous') return sousPage(p, f.k);   // V98 : une énigme rajoutée d'une autre sorte : faite comme une énigme
   const XQ = f.sq != null ? ((((p.enigme || {}).plus || {}).reponses || [])[f.sq] || {}).enq : p.enigme;   // V99 : une fenêtre (une zone) de l'Énigme 2 : la sienne
@@ -3792,6 +3822,7 @@ function supprimerIndiceFenP(){   // « Supprimer cet indice » : sa fenêtre, s
 function ajouterIndiceFenP(p){   // « ＋ » : un indice de plus ; sa fenêtre reprend la disposition de celle d'avant (ses textes vides)
   const E = QE(), X = p.enigme; assurerFenP(p, ['indices']); const k = X.indices.length, av = X.fenP.indices[k - 1];
   X.indices.push(''); if(Array.isArray(X.indicesF)) X.indicesF.push(E.normIndiceF(null));
+  if(!p.sousDe) assurerToucheIndice(p, true);   // V101 : le premier indice : sa touche « Un indice ? » sur la page
   let W = null;
   if(av){ W = JSON.parse(JSON.stringify(av)); const id = 'fw-i' + k + '-' + Math.random().toString(36).slice(2, 7), ren = {};
     W.id = id; W.fonds.forEach((f, i) => { f.id = id + '-f' + i; });
@@ -3816,7 +3847,8 @@ function brancherFenP(m){   // l'aperçu : la fenêtre glissée ou agrandie
 function fenpTaille(W){   // dans l'onglet Fond d'une fenêtre : sa largeur, sa hauteur, sa place (en % de l'écran)
   const z = $('fondZone'); if(!z || !W || W.type !== 'fenetre' || W.zone) return;   // V98 : une zone : la place de son bloc
   z.insertAdjacentHTML('afterbegin', '<div class="fenp-taille"><p class="q-partie-t">La fenêtre</p><div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="fenpL"></div><span class="lib-pas">Hauteur</span><div id="fenpH"></div></div>'
-    + '<div class="ligne-pas"><span class="lib-pas">De la gauche</span><div id="fenpX"></div><span class="lib-pas">Du haut</span><div id="fenpY"></div></div><p class="q-partie-t">Son fond</p></div>');
+    + '<div class="ligne-pas"><span class="lib-pas">De la gauche</span><div id="fenpX"></div><span class="lib-pas">Du haut</span><div id="fenpY"></div></div>'
+    + '<p class="q-partie-t">Son cadre</p>' + cadreLignes((k, v) => 'wcadre:' + k + '|' + v, W.cadre, {forme: 'plein', coins: 'arrondi', fond: false}) + '<p class="q-partie-t">Son fond</p></div>');   // V101 : son cadre
   const B = () => W.boite[format] = W.boite[format] || {x: 7, y: 24, l: 86, h: 46};
   [['fenpL', 'l', 8, 100], ['fenpH', 'h', 5, 100], ['fenpX', 'x', -40, 100], ['fenpY', 'y', -40, 100]].forEach(([id, k, mi, ma]) =>
     pas($(id), () => +B()[k], v => { B()[k] = v; changer(true); appliquer(); }, {mini: mi, maxi: ma, saut: 1, unite: ' %', fleches: true}));
@@ -4104,16 +4136,19 @@ function qPartie(eb, cle, pre, traits){   // V40 (Luc : « la touche valider, et
     tailles: touche ? {A: k => a('forme|' + k), v: f0, L: [['petite', 'Petite'], ['moyenne', 'Moyenne'], ['grande', 'Grande']], titre: 'La taille de la touche'} : null,
     surl: touche ? undefined : o.surligne || '', encre: o.couleur || '', encres: ENCRES, fond: touche ? o.fond || '' : undefined, fonds: touche ? COULEURS_TOUCHE : null, fondTitre: 'Le fond de la touche'}) + '</div>';
 }
+/* V101 : « Le cadre », le même partout (un bloc, une fenêtre, la fenêtre d'attente) : sans, plein ou flou ; son fond, son bord ; ses coins. A(k, v) : l'action ; d : ce qu'il montre sans réglage */
+const COINS_T = [['carre', 'Carrés'], ['arrondi', 'Arrondis'], ['rond', 'Très arrondis']];
+function cadreLignes(A, C0, d){ const C = C0 || {}, f = ['sans', 'plein', 'flou'].includes(C.forme) ? C.forme : d.forme, co = COINS_T.some(x => x[0] === C.coins) ? C.coins : d.coins;
+  let h = `<div class="q-cadre"><div class="oui-non"><span>Le cadre</span><div class="seg">${[['sans', 'Sans'], ['plein', 'Plein'], ['flou', 'Flou']].map(([k, t]) => qPuce(A('forme', k), f === k, t)).join('')}</div></div>`;
+  if(f !== 'sans') h += `<div class="ligne-coul">${d.fond ? `<span class="lib">Son fond</span>${ddCoul('Son fond', v => A('fond', v), C.fond || '', FONDS_CADRE, 'fond')}` : ''}<span class="lib">Son bord</span>${ddCoul('Son bord', v => A('bord', v), C.bord || '', ENCRES, 'bord')}</div>`;   // V56
+  return h + `<div class="oui-non"><span>Les coins</span><div class="seg">${COINS_T.map(([k, t]) => qPuce(A('coins', k), co === k, t)).join('')}</div></div></div>`; }
 function qPlace(eb, pre, b, vu, cache, allure, nom){   // V40 : « Le bloc », à la fin : montré ou caché, son cadre (sans, plein, flou ; son fond, son bord), sa largeur, sa hauteur
   // V62 : allure (l'allure de tout le bloc) : au bout de son titre ; nom : « La carte » (la fiche type)
   const t = nom || 'Le bloc', tp = nom ? 'carte' : '';
   let h = allure && !cache ? ztTitre(t, 'b|' + eb.id, allure(), {oeil: vu, tp, quoi: nom ? 'toute la carte' : 'tout le bloc'}) : vu ? qTitreOeil(t, vu, tp) : tp ? qTitreP(t, tp) : qTitre(t);   // V58 : l'œil juste après « Le bloc »
   if(cache) return h;
-  if(avecCadre(b)){
-    const c = eb.carte || {}, f = ['sans', 'plein', 'flou'].includes(c.forme) ? c.forme : QE().cadre0 ? QE().cadre0(b) : ((QE().CADRE0 || {})[b] || 'plein');
-    h += `<div class="oui-non"><span>Le cadre</span><div class="seg">${qPuce('carte:forme|sans', f === 'sans', 'Sans')}${qPuce('carte:forme|plein', f === 'plein', 'Plein')}${qPuce('carte:forme|flou', f === 'flou', 'Flou')}</div></div>`;
-    if(f !== 'sans') h += `<div class="ligne-coul"><span class="lib">Son fond</span>${ddCoul('Son fond', v => 'carte:fond|' + v, c.fond || '', FONDS_CADRE, 'fond')}<span class="lib">Son bord</span>${ddCoul('Son bord', v => 'carte:bord|' + v, c.bord || '', ENCRES, 'bord')}</div>`;   // V56
-  }
+  { const ac = avecCadre(b);   // V101 (Luc : « pouvoir manipuler tous les éléments où il y a un cadre ») : tous les blocs ont « Le cadre » (ceux d'avant la V101 : sans) ; et leurs coins
+    h += cadreLignes((k, v) => 'carte:' + k + '|' + v, eb.carte, {forme: ac ? (QE().cadre0 ? QE().cadre0(b) : ((QE().CADRE0 || {})[b] || 'plein')) : 'sans', coins: ac ? 'arrondi' : 'carre', fond: true}); }
   return h + `<div class="ligne-pas"><span class="lib-pas">Largeur</span><div id="${pre}L"></div><span class="lib-pas">Hauteur</span><div id="${pre}H"></div></div>` + (nom ? '' : htmlEffet(eb, eb.id));   // V66 : son effet visuel
 }
 function bacEnColonne(p, eb){ const m = mise(p, format, eb.id), [W, H] = FORMATS[format]; return m.h/100*H > m.l/100*W*1.15; }   // comme le moteur : plus haut que large
@@ -4270,7 +4305,7 @@ function rendreQ(p){
   const nomQ = q ? q.nom || 'Sans nom' : X.source ? (X.titre || '').trim() : '';   // une énigme vierge : « Choisir l’énigme »   // V86 : sans énigme de la galerie, son titre
   const ligneQ = (b, k) => `<div class="q-ligne${b.cache ? ' cache' : ''}${b.id === qOuvert ? ' ouvert' : ''}" data-b="${b.id}">`
       + `<button type="button" class="q-btn" aria-expanded="${b.id === qOuvert}"><span class="q-nom">${esc(E.NOMS[b.id])}</span>${b.cache ? '<small>caché</small>' : ''}</button>`
-      + (b.id === qOuvert ? `<div class="dossier q-dos">${dossierQ(p, X, b)}${SOUS ? '' : ligneBloque(p, elBloc(p, b.id))}</div>` : '') + '</div>';   // V100 : « Bloquer à sa place »
+      + (b.id === qOuvert ? `<div class="dossier q-dos">${dossierQ(p, X, b)}${SOUS || sansBlocQ(p, b.id) ? '' : ligneBloque(p, elBloc(p, b.id))}</div>` : '') + '</div>';   // V100 : « Bloquer à sa place »
   const tronc = XR.blocs.filter(b => Q_TRONC.includes(b.id));
   const eB = X.blocs.filter(b => enqB(b.id) && !['reponse', 'indices', 'pieges'].includes(b.id)), pb = X.blocs.find(b => b.id === 'pieges');
   const rb = X.blocs.find(b => b.id === 'reponse'), ib = X.blocs.find(b => b.id === 'indices'), rS = SOUS ? XR.plus.reponses[ici] : null;
@@ -4376,6 +4411,8 @@ function brancherQ(){
     const a = b.dataset.a, [act, x, y] = a.split(':'), bl = X.blocs.find(z => z.id === qOuvert), k = +x;
     if(act === 'fenp'){ ouvrirFenP(x, x === 'zone' ? y : +y || 0); return; }   // V98 : la zone d'un bloc (y : le bloc)   // V97 : une fenêtre, faite comme une page
     if(act === 'fenp+'){ ajouterIndiceFenP(p); return; }
+    if(act === 'tind'){ const R0 = pageReelle(); if(!R0) return; assurerToucheIndice(R0, true); const t = (R0.elements || []).find(e => e.type === 'touche' && e.fonction && e.fonction.type === 'indice'); if(!t) return;   // V101 : sa touche, choisie
+      changer(true); sel.el = t.id; ficheOuverte = true; famille = 'touche'; rendreCalques(); rendreFiche(); appliquer(); return; }
     if(act === 'qvar'){ qVar[x] = +y || 0; qPhoto = ''; rendreQ(p); return; }   // V68 : l'onglet d'une version
     if(act === 'qvar+'){ const n = qVers(X, x).length; if(n >= E.MAXI_V || !X.plus[x]) return;   // V68 : une version de plus (vide), ouverte
       X.plus[x].push(x === 'photo' ? {photo: '', idee: ''} : x === 'texte' ? {texte: ''} : x === 'son' ? E.normBS({}) : x === 'cartes'
@@ -4557,7 +4594,11 @@ function dossierP(p, X, b){   // V40 (Luc, 07/12 : « la question combien de jou
     + (X.telephones ? ztPart('Le téléphone', 'touche') : qTitre('Le téléphone')) + telOui
     + (X.telephones ? `<p class="q-aide">${esc(AIDE_TELS)}</p>`
       + champ('Devant les téléphones', 'quelTel', X.quelTel) + champ('Le mot sur les touches', 'telephone', X.telephone)   // V58 : la question et le QR code ont leur bloc ; V62 : sur la même ligne
-      + champ('Sur les autres téléphones', 'quiEs', X.quiEs) + champ('Dans l’énigme, une partie qui est sur un autre téléphone', 'autre', X.autre) + champ('Sa touche pour passer à la suite', 'suite', X.suite) : '');
+      + champ('Sur les autres téléphones', 'quiEs', X.quiEs) + champ('Dans l’énigme, une partie qui est sur un autre téléphone', 'autre', X.autre) + champ('Sa touche pour passer à la suite', 'suite', X.suite)
+      + qTitre('Les messages des téléphones') + `<p class="q-aide">${esc(AIDE_MSG_TEL)}</p>` + champ('Un joueur arrive ({prenom})', 'rejoint', X.rejoint) + champ('Un joueur est prêt ({prenom}, {touche})', 'pret', X.pret)
+      + champ('Le compte, dans la fenêtre d’attente ({n}, {total} ; vide : « 2 téléphones prêts sur 4 »)', 'compte', X.compte)
+      + cadreLignes((k, v) => 'pcadre:' + k + '|' + v, X.cadreMsg, {forme: 'plein', coins: 'arrondi', fond: true}) : '')   // V101 : leur cadre   // V101 : les messages des téléphones (avant : écrits dans le moteur)
+    + champ('Un prénom manque', 'manque', X.manque);   // V101
   else if(b === 'ensemble') h += telOui   // V58 (Luc : « là où il est marqué « Chacun joue sur son téléphone », j'ai du mal à lire […] mettre un fond uni derrière ») : son bloc, son cadre
     + (X.telephones ? qTitre('La question') + qSeul('data-pk="plusieurs"', X.plusieurs, 'La question', 'Chacun joue sur son téléphone ?')
       + ztPart('Les réponses', 'touche') + champ('« Non »', 'unSeul', X.unSeul) + champ('« Oui »', 'chacun', X.chacun) : '');
@@ -4571,6 +4612,7 @@ function dossierP(p, X, b){   // V40 (Luc, 07/12 : « la question combien de jou
   else h += qTitre('La touche') + qSeul('data-pk="bouton"', X.bouton, 'Le texte de la touche', 'C’est parti');
   return h + (eb ? qPlace(eb, 'p', b, undefined, undefined, () => qAllure(eb, m, 'p')) : '');   // la place du bloc, à la fin ; V62 : l'allure de tout le bloc au bout de « Le bloc »
 }
+const AIDE_MSG_TEL = 'Ce que les téléphones se disent pendant la partie, en bas de l’écran : {prenom} devient le prénom du joueur.';   // V101
 function rendreParam(p){
   const box = $('pgParam'), E = QE(); if(!box || !E) return;
   assurerParam(p);
@@ -4598,6 +4640,7 @@ function brancherP(){
   box.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.pk, p = pg(); if(!k || !p) return; p.parametrage[k] = e.target.value; changer(); });
   box.addEventListener('click', e => {
     const p = pg(); if(!p) return;
+    const pc = e.target.closest('[data-a^="pcadre:"]'); if(pc){ const [k, v] = pc.dataset.a.slice(7).split('|'), C = p.parametrage.cadreMsg = Object.assign({}, p.parametrage.cadreMsg || {}); if(v) C[k] = v; else delete C[k]; changer(true); rendreParam(p); return; }   // V101 : le cadre des messages des téléphones
     const ligne = e.target.closest('.q-btn');
     if(ligne){ const id = ligne.parentNode.dataset.b; pOuvert = pOuvert === id ? '' : id;
       const eb = pOuvert ? elBloc(p, pOuvert) : null; sel.el = eb ? eb.id : null;   // le bloc ouvert est choisi dans l'aperçu, comme un élément
@@ -5032,7 +5075,11 @@ function menuAjouter(x, y){
   ouvrirCtx(h, x, y, act);
 }
 brancherQ(); brancherP(); brancherF();
-$('fenpRetour').onclick = fermerFenP;   // V97 : la barre d'une fenêtre ouverte
+$('fenpRetour').onclick = fermerFenP;
+document.addEventListener('click', ev => {   // V101 : le cadre de la fenêtre ouverte (sans, plein, flou ; son bord ; ses coins)
+  const b = ev.target.closest && ev.target.closest('[data-a^="wcadre:"]'); if(!b || !FENW) return; const W = fenWDe(FENW); if(!W) return;
+  const [k, v] = b.dataset.a.slice(7).split('|'), C = W.cadre = Object.assign({}, W.cadre || {}); if(v) C[k] = v; else delete C[k]; if(!Object.keys(C).length) delete W.cadre;
+  changer(true); rendrePanneau(); appliquer(); });   // V97 : la barre d'une fenêtre ouverte
 confirmer($('fenpSuppr'), supprimerIndiceFenP);
 $('familles').onclick = ev => {
   const b = ev.target.closest('[data-fam]'); if(!b || b.dataset.fam === famille) return;
@@ -7392,7 +7439,7 @@ function sousR(X, bloc){   // les parties d'un bloc qui se placent une à une (s
 function unitesR(p, f){   // V80 : tout ce qui se place sur les téléphones, sur cette page : chaque élément (ou chaque partie d'un bloc qui en a plusieurs)
   const X = p.type === 'enigme' ? p.enigme : null, M = (p.mises || {})[f || format] || {}, caches = X ? new Set(X.blocs.filter(b => b.cache).map(b => b.id)) : new Set(), U = [];
   (p.elements || []).forEach(e => { if((M[e.id] || {}).cache || e.cote || e.voir) return;   // V81 : « Poursuivre » (seulement quand on revient voir la page) : ne se place pas, il suit tous les téléphones
-    if(e.type === 'bloc' && X){ if(caches.has(e.bloc)) return; const S = sousR(X, e.bloc);
+    if(e.type === 'bloc' && X){ if(caches.has(e.bloc) || sansBlocQ(p, e.bloc)) return; const S = sousR(X, e.bloc);   // V101 : les pièges (une fenêtre), les indices (« Un indice ? », une touche) : rien à placer
       if(e.bloc === 'reponse') (X.plus.reponses || []).forEach((r, i) => { if(r && r.enq) r.enq.blocs.filter(b => !b.cache).forEach(b => sousR(r.enq, b.id).forEach(k => U.push({cle: 'e' + (i + 1) + ':' + k, parent: e.id, sq: 'reponse.' + (i + 1)}))); });   // V99 : les parties de l'Énigme 2 (ses témoignages), chacune à part
       if(S.length){ S.forEach(k => U.push({cle: k, parent: e.id})); return; } }
     U.push({cle: e.id}); });

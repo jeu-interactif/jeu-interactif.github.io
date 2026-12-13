@@ -297,13 +297,20 @@ const normIndiceF = z0 => { const z = z0 && typeof z0 === 'object' ? z0 : {}; re
    la question, « Oui », « Non »…) sont des éléments ordinaires, marqués d'un rôle (e.role) : le jeu y met ce qui change (le numéro de l'indice, la mauvaise réponse du moment,
    qui a répondu) et l'énigme en garde le texte (X.indices, X.vote, X.reponse). Clés : demande (celui qui demande un indice), autres (ceux qui doivent répondre), bon, faux,
    attente, et indices[k] (la fenêtre de l'indice k). Sans X.fenP (un jeu d'avant), les fenêtres d'avant. */
-const FENP_CLES = ['demande', 'autres', 'refus', 'bon', 'faux', 'attente', 'pasrep'];   // V98 : pasrep (« Pour ceux qui n'ont pas répondu »)   // V98 : refus (« Si quelqu'un dit non »)
+const FENP_CLES = ['demande', 'autres', 'refus', 'bon', 'faux', 'attente', 'pasrep', 'pieges', 'piege', 'astuce'];   // V101 : pieges (l'annonce des pièges), piege (quand un piège se déclenche), astuce (les petits messages du jeu : « Par là, on ne passe pas »…)   // V98 : pasrep (« Pour ceux qui n'ont pas répondu »)   // V98 : refus (« Si quelqu'un dit non »)
 /* V98 (Luc : « pour le bloc Un indice, je veux la possibilité de mettre un fond, un texte, une photo, une vidéo, comme partout ») : chaque bloc de l'énigme a sa zone (X.fenP.zones[bloc]),
    une petite page posée dans le bloc, derrière ce qu'il montre ; celle des indices porte la touche « Un indice ? » (rôle indice). Sans zone : le bloc d'avant */
 const ZONE0 = {x: 0, y: 0, l: 100, h: 100};
 const BOITE0 = {tel: {x: 7, y: 24, l: 86, h: 46}, pc: {x: 30, y: 22, l: 40, h: 52}};
 const objet = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 function normBoite(b, f, d0){ const d = d0 || BOITE0[f], z = objet(b); return {x: pc100(z.x, d.x, -40, 100), y: pc100(z.y, d.y, -40, 100), l: pc100(z.l, d.l, 8, 100), h: pc100(z.h, d.h, 5, 100)}; }
+/* V101 (Luc : « je me rappelle bien avoir demandé de pouvoir manipuler tous les éléments où il y a un cadre ») : le cadre de tout ce qui a un cadre (une fenêtre, un bloc, la fenêtre
+   d'attente), le même que celui des blocs (V40, el.carte) : sans, plein ou flou ; son fond, son bord ; et ses coins (carrés, arrondis, très arrondis). Rien de réglé : comme avant */
+const COINS_C = {carre: 0, arrondi: 18, rond: 40};
+function normCadre(c0){ const c = objet(c0), o = {};
+  if(['sans', 'plein', 'flou'].includes(c.forme)) o.forme = c.forme; if(HEX(c.fond)) o.fond = c.fond; if(HEX(c.bord)) o.bord = c.bord;
+  if(COINS_C[c.coins] !== undefined) o.coins = c.coins;
+  return o; }
 function normW(w0){
   if(!w0 || typeof w0 !== 'object') return null;
   const c = JSON.parse(JSON.stringify(w0)), vus = new Set();
@@ -312,6 +319,7 @@ function normW(w0){
     elements: (Array.isArray(c.elements) ? c.elements : []).filter(e => e && typeof e === 'object' && ['image', 'texte', 'touche'].includes(e.type) && typeof e.id === 'string' && e.id && !vus.has(e.id) && vus.add(e.id)).slice(0, 40),
     mises: {tel: objet(objet(c.mises).tel), pc: objet(objet(c.mises).pc)}, boite: {tel: normBoite(objet(c.boite).tel, 'tel'), pc: normBoite(objet(c.boite).pc, 'pc')},
     sons: (Array.isArray(c.sons) ? c.sons : []).filter(s => s && typeof s === 'object').slice(0, 4)};
+  if(c.cadre && typeof c.cadre === 'object'){ const k = normCadre(c.cadre); if(Object.keys(k).length) o.cadre = k; }   // V101 : son cadre
   if(c.zone){ o.zone = true; o.boite = {tel: Object.assign({}, ZONE0), pc: Object.assign({}, ZONE0)}; return o; }   // V98 : une zone : la place de son bloc, sans fond imposé
   if(!o.fonds.length) o.fonds = [{id: o.id + '-f', nom: '', couleur: '#13221e', image: ''}];
   return o;
@@ -325,6 +333,7 @@ function deriverFenP(o){   // l'énigme garde le texte de ce qui est dans ses fe
   const F = o.fenP; if(!F) return;
   const mettre = (z, k, v) => { if(z && v !== null) z[k] = v; };
   F.indices.forEach((W, k) => { const t = roleT(W, 'texte'); if(W && t !== null && k < o.indices.length) o.indices[k] = t; });
+  if(o.pieges){ const t = roleT(F.pieges, 'texte'); if(t !== null) o.pieges.annonce = t; }   // V101 : l'annonce des pièges, dans sa fenêtre
   mettre(o.vote, 'refus', roleT(F.refus, 'refus')); mettre(o.vote, 'refusDe', roleT(F.refus, 'refusDe'));   // V98
   if(F.zones && F.zones.indices){ const t = roleT(F.zones.indices, 'indice'); if(t !== null && t.trim()) o.indiceBouton = t; }   // V98 : la touche « Un indice ? »
   mettre(o.vote, 'question', roleT(F.autres, 'titre')); mettre(o.vote, 'oui', roleT(F.autres, 'oui')); mettre(o.vote, 'non', roleT(F.autres, 'non')); mettre(o.vote, 'attente', roleT(F.demande, 'titre'));
@@ -347,7 +356,7 @@ const TAILLE_M = {petite: .85, moyenne: 1, grande: 1.2};
 function fenPNeuve(X0, cle, k){
   if(cle === 'zone') return zoneNeuve(X0, k);   // V98
   const X = normaliser(X0), id = (cle === 'indice' ? 'fw-i' + k : 'fw-' + cle) + '-' + Math.random().toString(36).slice(2, 7);
-  const mk = cle === 'indice' ? 'indice' : cle === 'demande' || cle === 'autres' ? 'vote' : cle === 'pasrep' ? 'attente' : cle, M = X.messages[mk] || normMsg(null, 'bon'), kt = TAILLE_M[M.taille] || 1;
+  const mk = cle === 'indice' ? 'indice' : cle === 'demande' || cle === 'autres' ? 'vote' : cle === 'pasrep' ? 'attente' : cle === 'pieges' ? 'indice' : cle === 'piege' || cle === 'astuce' ? 'faux' : cle, M = X.messages[mk] || normMsg(null, 'bon'), kt = TAILLE_M[M.taille] || 1;
   const W = {id, type: 'fenetre', nom: '', cle: cle === 'indice' ? 'i' + k : cle, fonds: [{id: id + '-f', nom: '', couleur: M.fond || '#13221e', image: M.image || ''}], elements: [], mises: {tel: {}, pc: {}}, boite: {}, sons: []};
   if(M.musique) W.sons.push({id: id + '-s', son: M.musique, boucle: true});
   let n = 0;
@@ -377,6 +386,11 @@ function fenPNeuve(X0, cle, k){
   else if(cle === 'bon'){ titre(R.gagneTitre || '', 'titre', {x: 6, y: 8, l: 88, h: 18}, 28); texte(R.gagneTexte || '', 'texte', {x: 6, y: 30, l: 88, h: 40}); touche(R.continuer || 'Continuer', 'continuer', 'continuer', {x: 25, y: 78, l: 50, h: 14}); }
   else if(cle === 'faux'){ texte(R.faux || '', 'texte', {x: 5, y: 12, l: 90, h: 76}, 17);
     B = {tel: {x: 6, y: M.place === 'bas' ? 76 : M.place === 'milieu' ? 42 : 7, l: 88, h: 15}, pc: {x: 30, y: M.place === 'bas' ? 78 : M.place === 'milieu' ? 42 : 6, l: 40, h: 14}}; }
+  else if(cle === 'pieges'){ texte(X.pieges.annonce || ANNONCE_P, 'texte', {x: 6, y: 10, l: 88, h: 50}, 18); touche(V.note || 'C’est noté', 'ok', 'fermer', {x: 26, y: 68, l: 48, h: 20});   // V101 : l'annonce des pièges (son texte d'avant)
+    B = {tel: {x: 7, y: 30, l: 86, h: 28}, pc: {x: 30, y: 28, l: 40, h: 30}}; }
+  else if(cle === 'piege' || cle === 'astuce'){ const kp = Object.keys(PIEGES).find(q => X.pieges[q] && X.pieges[q].on) || Object.keys(PIEGES).find(q => PIEGES[q].pour.includes(sorteP(X))) || 'effacer';
+    texte(cle === 'piege' ? X.pieges[kp].message : X.astuces[X.modele === 'plan' ? 'pion' : X.modele === 'ordre' ? 'glisse' : 'mur'], 'texte', {x: 5, y: 12, l: 90, h: 76}, 17);   // V101 : un exemple : le jeu y met son message
+    B = cle === 'piege' ? {tel: {x: 6, y: 7, l: 88, h: 15}, pc: {x: 30, y: 6, l: 40, h: 14}} : {tel: {x: 8, y: 78, l: 84, h: 12}, pc: {x: 32, y: 80, l: 36, h: 11}}; }
   else if(cle === 'pasrep'){ titre('Une réponse est trouvée', 'titre', {x: 6, y: 8, l: 88, h: 18}, 24); texte('Un autre joueur vient de trouver une réponse. Il en manque encore : cherchez la vôtre !', 'texte', {x: 6, y: 30, l: 88, h: 38}); touche('D’accord', 'ok', 'fermer', {x: 25, y: 76, l: 50, h: 14}); }   // V98 : « Gestion des réponses multiples » : sur les téléphones qui n'ont pas répondu
   else if(cle === 'attente'){ titre(R.attenteTitre || ATTENTE.attenteTitre, 'titre', {x: 6, y: 8, l: 88, h: 18}, 24); texte(R.attente || (X.modele === 'simple' ? 'Réponse enregistrée, en attente des autres réponses.' : ATTENTE.attente), 'texte', {x: 6, y: 30, l: 88, h: 38}); touche(R.attenteBouton || ATTENTE.attenteBouton, 'ok', 'fermer', {x: 25, y: 76, l: 50, h: 14}); }
   // « La fenêtre » de la V95-V96 : son fond, sa taille, ce qu'on y avait posé (une seule disposition : la même sur les deux versions)
@@ -467,6 +481,7 @@ const PIEGES = {
     aide: 'De temps en temps, deux cartes (ou deux cases à remettre dans l’ordre) échangent leur place.'}};
 const PIEGES_P = {secondes: 'Toutes les combien de secondes', nombre: 'Combien de lettres à chaque fois', fois: 'Combien de fois en tout', reste: 'Quand il reste combien de lettres à trouver'};
 const ANNONCE_P = 'Attention : cette énigme cache des pièges !';
+const ASTUCES0 = {mur: 'Par là, on ne passe pas.', pion: 'Touche d’abord un pion, ou fais-le glisser', glisse: 'Tiens-la appuyée, puis glisse-la à sa place'};   // V101 : les petits messages du jeu (avant : écrits dans le moteur)
 const nomP = (d, so) => (d.noms && d.noms[so]) || d.nom;   // V73 : le nom d'un piège, selon l'énigme
 const sorteP = X => X.modele === 'simple' ? (X.reponse && X.reponse.clavier) || 'texte' : X.modele;   // là où un piège peut jouer
 function normPieges(v){ const x = v && typeof v === 'object' ? v : {}, o = {annonce: txt(x.annonce, ANNONCE_P)};
@@ -555,6 +570,7 @@ function normaliser0(x0){   // répare une énigme (venue d'un ancien atelier, o
   BLOCS[t].forEach((id, k) => { if(vus.has(id)) return; vus.add(id);   // un bloc qui manque : après celui qui le précède d'habitude (V39 : les pions et les messages, juste après le plan)
     const av = BLOCS[t].slice(0, k).reverse().find(a => o.blocs.some(b => b.id === a)), i = av ? o.blocs.findIndex(b => b.id === av) + 1 : 0;
     o.blocs.splice(i, 0, NEUFS.includes(id) || neufO(id) ? {id, cache: true, pc: PC0[id], pour: 'tous', neuf: true} : {id, cache: false, pc: PC0[id], pour: pour0(t, id)}); });   // V67 : la bande sonore, la vidéo : cachées, juste après le texte
+  if(x.toucheI) o.toucheI = true;   // V101 : la touche « Un indice ? » est devenue une touche de la page (l'atelier)
   if(x.troncV99) o.troncV99 = true; if(Array.isArray(x.tronc)) o.tronc = x.tronc.filter(s => typeof s === 'string');   // V99 : son tronc commun est devenu des éléments de la page (l'atelier)
   if(t === 'ordre'){ if(!x.repV99 && !(x.ordre && x.ordre.sorte === 'puzzle')){ const b = o.blocs.find(z => z.id === 'reponse'); if(b && b.cache){ b.cache = false; delete b.neuf; } } o.repV99 = true; }   /* V99 (Luc, V69 et encore le 11/12 :
      « un bloc réponse pour les énigmes à remettre dans l'ordre », les témoignages séparés) : « La réponse » d'une énigme d'avant se montre, une fois (cachée ensuite par Luc, elle le reste) */
@@ -567,6 +583,7 @@ function normaliser0(x0){   // répare une énigme (venue d'un ancien atelier, o
   o.indicesF = o.indices.map((t, k) => normIndiceF(Array.isArray(x.indicesF) ? x.indicesF[k] : null));   // V95 : chaque indice : texte, image ou vidéo, et sa fenêtre à lui
   o.envoi = normEnvoi(x.envoi);   // V95 : la vidéo envoyée à un autre téléphone
   o.pieges = normPieges(x.pieges);   // V73
+  o.astuces = {}; Object.entries(ASTUCES0).forEach(([k, t]) => { o.astuces[k] = txt((x.astuces || {})[k]).trim() ? x.astuces[k] : t; });   // V101 : les petits messages du jeu, écrits dans l'atelier
   if(t === 'simple'){
     o.reponse = {question: txt(r.question, d.reponse.question), acceptes: Array.isArray(r.acceptes) ? r.acceptes.filter(s => typeof s === 'string') : [],
                  gagneTitre: txt(r.gagneTitre, d.reponse.gagneTitre), gagneTexte: txt(r.gagneTexte), faux: txt(r.faux, d.reponse.faux),
@@ -750,7 +767,8 @@ const PARAM0 = {titre: 'Les joueurs', texte: 'Qui joue ? Écrivez vos prénoms.'
   joueur: 'Joueur', prenom: 'Son prénom', quelTel: 'Sur quel téléphone :', telephone: 'Téléphone', libAge: 'Âge :',   // V62 : devant l'âge   // V40 : tout mot visible s'écrit dans l'atelier
   ages: true, age: 'Son âge', ans: 'ans', plusieurs: 'Chacun joue sur son téléphone ?', unSeul: 'Non, un seul pour tous', chacun: 'Oui, chacun le sien',   // V46 : à plusieurs
   videos: 'Les vidéos, sur quel téléphone ?', videosEnsemble: true, videoAilleurs: 'La vidéo passe sur le téléphone de',   // V58 : un seul téléphone lance tout seul les vidéos avec le son ; les autres la regardent avec lui
-  qr: 'Les autres joueurs : flashez ce code avec votre téléphone.', quiEs: 'Qui es-tu ?', autre: 'Cette partie est chez', suite: 'C’est trouvé ? Continuer'};
+  qr: 'Les autres joueurs : flashez ce code avec votre téléphone.', quiEs: 'Qui es-tu ?', autre: 'Cette partie est chez', suite: 'C’est trouvé ? Continuer',
+  manque: 'Écris le prénom de chaque joueur', rejoint: '{prenom} a rejoint la partie.', pret: '{prenom} est prêt : touchez « {touche} » pour continuer.', compte: ''};   // V101 : compte vide : « 2 téléphones prêts sur 4 » : les messages des téléphones, écrits dans l'atelier
 function normParam(x0){
   const x = x0 && typeof x0 === 'object' ? x0 : {}, o = {};
   o.titre = txt(x.titre, PARAM0.titre); o.texte = txt(x.texte, PARAM0.texte); o.bouton = txt(x.bouton, PARAM0.bouton) || PARAM0.bouton;
@@ -760,6 +778,8 @@ function normParam(x0){
   o.joueur = txt(x.joueur, PARAM0.joueur); o.prenom = txt(x.prenom, PARAM0.prenom); o.quelTel = x.quelTel === 'Sur quel téléphone ?' ? PARAM0.quelTel : txt(x.quelTel, PARAM0.quelTel); o.telephone = txt(x.telephone, PARAM0.telephone) || PARAM0.telephone;   // V40   // V62 (Luc : « sur quel téléphone, 2 points. Et là, il y a la proposition des téléphones ») : l'ancien mot de départ suit
   o.ages = x.ages === undefined ? PARAM0.ages : !!x.ages; o.age = txt(x.age, PARAM0.age); o.ans = txt(x.ans, PARAM0.ans); o.libAge = txt(x.libAge, PARAM0.libAge); o.plusieurs = txt(x.plusieurs, PARAM0.plusieurs);   // V46
   ['unSeul', 'chacun', 'quiEs', 'suite'].forEach(k => { o[k] = txt(x[k]).trim() ? x[k] : PARAM0[k]; }); o.qr = txt(x.qr, PARAM0.qr); o.autre = txt(x.autre, PARAM0.autre);
+  ['manque', 'rejoint', 'pret', 'compte'].forEach(k => { o[k] = txt(x[k]).trim() ? x[k] : PARAM0[k]; });   // V101
+  { const c = normCadre(x.cadreMsg); if(Object.keys(c).length) o.cadreMsg = c; }   // V101 : le cadre des messages des téléphones
   o.videos = txt(x.videos, PARAM0.videos); o.videosEnsemble = x.videosEnsemble === undefined ? PARAM0.videosEnsemble : !!x.videosEnsemble; o.videoAilleurs = txt(x.videoAilleurs).trim() ? x.videoAilleurs : PARAM0.videoAilleurs;   // V58
   return o;
 }
@@ -1633,7 +1653,7 @@ function fenPOuvrir(ov, W, O, x){
   [['r-oui', 'oui'], ['r-non', 'non'], ['r-ok', 'note-ok']].forEach(([a, b]) => box.querySelectorAll('.' + a).forEach(n => n.classList.add(b)));
   return box;
 }
-function toastFen(hote, t, W, fond, O, reste, textes){   // V97 : une mauvaise réponse dans sa fenêtre ; elle s'en va toute seule, ou dès qu'on touche l'écran
+function toastFen(hote, t, W, fond, O, reste, textes, sansToucher){   // V101 : sansToucher : il ne s'en va qu'avec le temps (le message d'un piège : on continue de jouer)   // V97 : une mauvaise réponse dans sa fenêtre ; elle s'en va toute seule, ou dès qu'on touche l'écran
   hote.querySelectorAll('.enq-toast').forEach(x => { clearTimeout(x._t); x.classList.remove('on'); });
   hote.querySelectorAll('.enq-fenp-toast').forEach(x => { clearTimeout(x._t); if(x._ferme) (hote.ownerDocument || document).removeEventListener('pointerdown', x._ferme, true); x.remove(); });
   const el = document.createElement('div'); el.className = 'enq-fenp-toast'; el.setAttribute('role', 'status'); hote.appendChild(el);
@@ -1642,7 +1662,7 @@ function toastFen(hote, t, W, fond, O, reste, textes){   // V97 : une mauvaise r
   O.dessinerFen(el.appendChild(document.createElement('div')), W2, {textes: textes || {texte: t}, actions: {fermer: fini, continuer: fini, valider: fini}});
   void el.offsetWidth; el.classList.add('on');
   if(!reste){ el._t = setTimeout(fini, Math.min(6500, Math.max(3200, String(t || '').length * 60)));
-    const f = () => fini(); setTimeout(() => { if(el.isConnected && el.classList.contains('on')){ el._ferme = f; doc.addEventListener('pointerdown', f, true); } }, 250); }
+    const f = () => fini(); if(!sansToucher) setTimeout(() => { if(el.isConnected && el.classList.contains('on')){ el._ferme = f; doc.addEventListener('pointerdown', f, true); } }, 250); }
   return el;
 }
 const srcDe = (opts, id) => { const im = id && (opts.images || {})[id]; return im ? im : null; };
@@ -1882,8 +1902,18 @@ function rendre(hote, data0, opts0){
   }
   /* V73 : les pièges : chaque seconde (le joueur a commencé, l'énigme n'est pas finie, la page se voit) */
   const melangerL = L => { const a = [...L]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  /* V101 : une fenêtre de l'énigme (X.fenP) ; pas encore faite dans l'atelier : faite ici, d'après ce qu'il y avait avant (la même que l'atelier fera) */
+  const FW = {};
+  function fenW(k){ return (X.fenP && X.fenP[k]) || FW[k] || (FW[k] = fenPNeuve(X, k, 0)); }
+  function astuce(t){ if(!String(t || '').trim()) return; if(O.dessinerFen) toastFen(hote, t, fenW('astuce'), '', O, false, {texte: t}); else toast(hote, t); }   // V101 : les petits messages, dans leur fenêtre
+  function annoncerP(calme){   // V101 (Luc : « L'annonce sur la page […] je ne peux pas la voir ni la modifier ») : l'annonce des pièges, une fenêtre, à l'arrivée sur l'énigme
+    if(!O.dessinerFen || !X.pieges.annonce.trim()) return; hote.querySelectorAll('.enq-pieges').forEach(x => x.remove());
+    const ov = document.createElement('div'), fin = () => ov.remove(); ov.className = 'enq-gagne enq-fenp enq-pieges';
+    fenPOuvrir(ov, fenW('pieges'), O, {textes: {texte: X.pieges.annonce}, actions: {fermer: fin, continuer: fin, valider: fin, refuser: fin}}); hote.appendChild(ov);
+    if(!calme){ son('ok'); setTimeout(() => { const b = ov.querySelector('.el.touche'); if(b) b.focus({preventScroll: true}); }, 30); } }
   function pgOn(k){ const b = X.blocs.find(z => z.id === 'pieges'), d = PIEGES[k]; return !!(b && !b.cache && X.pieges[k] && X.pieges[k].on && d && d.pour.includes(sorteP(X))); }
-  function toastP(k){ const t = X.pieges[k].message; if(!t.trim()) return; toast(hote, t, true, X.messages.faux, O, '', 'pieges.' + k + '.message'); vib(60); if(X.messages.faux.son === 'voix') dire(t, X.messages.faux.timbre); }
+  function toastP(k){ const t = X.pieges[k].message; if(!t.trim()) return; if(O.dessinerFen){ toastFen(hote, t, fenW('piege'), '', O, false, {texte: t}, true); vib(60); if(X.messages.faux.son === 'voix') dire(t, X.messages.faux.timbre); return; }   // V101 : dans sa fenêtre
+    toast(hote, t, true, X.messages.faux, O, '', 'pieges.' + k + '.message'); vib(60); if(X.messages.faux.son === 'voix') dire(t, X.messages.faux.timbre); }
   const echanger = (A, i, j) => { const t = A[i]; A[i] = A[j]; A[j] = t; };
   const deuxAuHasard = n => { const i = Math.floor(Math.random()*n); let j = Math.floor(Math.random()*(n - 1)); if(j >= i) j++; return [i, j]; };
   function ticP(){
@@ -1991,7 +2021,7 @@ function rendre(hote, data0, opts0){
       vib(8); majGrille(); return;
     }
     if(regOn()){   // V72 : la règle du moment ; brouillée, on ne bouge plus
-      if(S.rph === 'trouble'){ vib(30); toast(hote, g.regles.bloque); return; }
+      if(S.rph === 'trouble'){ vib(30); astuce(g.regles.bloque); return; }
       S.gp = q;
       if(!sureR(g, q, regleC())){ S.casses.add(q); majGrille(); finG('tombe'); return; }
       S.gvus.add(q); vib(8); majGrille(); if(q === g.arrivee) finG('gagne'); return;
@@ -2020,7 +2050,7 @@ function rendre(hote, data0, opts0){
     if(d === 'attendre'){ bougerG(-1); return; }
     const D = DIRS_G.find(z => z[0] === d); if(!D) return;
     const [r, c] = rcG(g, S.gp), rr = r + D[1], cc = c + D[2], q = rr*g.cols + cc;
-    if(rr < 0 || rr >= g.rangs || cc < 0 || cc >= g.cols || g.murs.includes(q)){ vib(30); toast(hote, 'Par là, on ne passe pas.'); return; }
+    if(rr < 0 || rr >= g.rangs || cc < 0 || cc >= g.cols || g.murs.includes(q)){ vib(30); astuce(X.astuces.mur); return; }
     bougerG(q);
   }
   let diffV = '';
@@ -2079,7 +2109,7 @@ function rendre(hote, data0, opts0){
   }
   function dalleD(q){   // à plusieurs : le téléphone du plan touche une dalle ; le chef fait le pas
     const g = X.grille; if(S.fin || S.gbloque || q === S.gp || !voisinsG(g, S.gp).includes(q)) return;
-    if(S.rph === 'trouble'){ vib(30); toast(hote, g.regles.bloque); return; }
+    if(S.rph === 'trouble'){ vib(30); astuce(g.regles.bloque); return; }
     if(O.direct && O.direct({t: 'geste', g: {k: 'dalle', q}})){ vib(8); return; }
     bougerG(q);
   }
@@ -2165,7 +2195,7 @@ function rendre(hote, data0, opts0){
   const VS = () => versions(X, 'son').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('son', o.i) && (sonDe(image(o.v.enreg)) || (o.v.texte.trim() && (peutParler || O.edition))));
   const VV = () => versions(X, 'video').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('video', o.i) && image(o.v.video));
   const plein = b => b.id === 'photo' ? (O.edition && X.plus.photo.length ? true : VP().length > 0) : b.id === 'texte' ? VT().length > 0 : b.id === 'indices' ? X.indices.some((s, k) => indPlein(k))
-    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'pieges' ? !!X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn) : b.id === 'reponse' ? (X.modele === 'plan' ? aMoi('reponse', 'qui') || aMoi('reponse', 'quand') : X.modele !== 'ordre' || X.ordre.sorte !== 'puzzle')
+    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'pieges' ? !O.dessinerFen && !!X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn) :   /* V101 : l'annonce est une fenêtre */ b.id === 'reponse' ? (X.modele === 'plan' ? aMoi('reponse', 'qui') || aMoi('reponse', 'quand') : X.modele !== 'ordre' || X.ordre.sorte !== 'puzzle')
     : b.id === 'ordre' && repO() ? X.ordre.liste.some((e, i) => aMoi('ordre', i)) : b.id === 'temoignages' ? X.personnages.some((p, i) => aMoi('temoignages', i)) : true;   // V81 : chaque témoignage sur son téléphone   // V67 ; V69 : un puzzle n'a pas de réponse ; V79 : la réponse et les cases, chacune sur son téléphone
   const libSon = (L, o) => o.v.bouton + (L.length > 1 && L.every(z => z.v.bouton === o.v.bouton) ? ' ' + (o.i + 1) : '');   // V68 : plusieurs bandes sonores au même nom : numérotées
   const hVideo = (o, n) => { const v = image(o.v.video); if(!v) return '';
@@ -2223,7 +2253,7 @@ function rendre(hote, data0, opts0){
         : X.modele === 'plan'
         ? `<div class="card choix"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3>${X.reponse.aide ? `<p${zk('reponse.aide')}>${esc(X.reponse.aide)}</p>` : ''}${aMoi('reponse', 'qui') ? `<div class="rp-part" data-rep="reponse.qui">${X.reponse.libQui.trim() ? `<p class="lib"${zk('reponse.libQui')}>${esc(X.reponse.libQui)}</p>` : ''}<div class="row qui"></div><div class="row"><button class="btn full accuser valp t-bloc" data-part="qui" type="button" disabled${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div><p class="rp-ok" data-part="qui" hidden>✓ ${esc(X.reponse.attenteTitre)}</p></div>` : ''}${aMoi('reponse', 'quand') ? `<div class="rp-part" data-rep="reponse.quand">${X.reponse.libQuand.trim() ? `<p class="lib"${zk('reponse.libQuand')}>${esc(X.reponse.libQuand)}</p>` : ''}<div class="row quand"></div><div class="row"><button class="btn full valp t-bloc" data-part="quand" type="button" disabled${zk('reponse.boutonQuand')}>${esc(X.reponse.boutonQuand)}</button></div><p class="rp-ok" data-part="quand" hidden>✓ ${esc(X.reponse.attenteTitre)}</p></div>` : ''}</div>`
         : `<div class="card choix"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="rep" autocomplete="off" autocapitalize="off" aria-label="${esc(X.reponse.question)}"><button class="btn valider t-bloc" type="button"${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div></div>`).replace(/^<div class="card choix/, m => X.modele === 'simple' && (X.plus.reponses || []).length ? (aMoi('reponse', '0') ? '<div data-rep="reponse.0" class="card choix' : '<div hidden class="card choix') : m) + hRepPlus(),   // V86 : les autres réponses ; chacune peut aller sur son téléphone
-      indices: () => X.indices.some((s, k) => indPlein(k)) ? (zoneDe('indices') ? '<div class="hints"></div><div class="bz-place"></div>' : `<div class="hints"></div><div class="row"><button class="btn ghost indice t-bloc" type="button"${zk('indiceBouton')}>${esc(X.indiceBouton)}</button></div>`) : ''
+      indices: () => X.indices.some((s, k) => indPlein(k)) ? (O.toucheIndice ? '<div class="hints"></div>' : zoneDe('indices') ?   /* V101 : la touche « Un indice ? » est une touche de la page */ '<div class="hints"></div><div class="bz-place"></div>' : `<div class="hints"></div><div class="row"><button class="btn ghost indice t-bloc" type="button"${zk('indiceBouton')}>${esc(X.indiceBouton)}</button></div>`) : ''
     }[id]();
     const A = PARTS, qui = A && b.pour !== 'tous' && A.R[b.pour];
     if(qui && qui.length){ const noms = qui.map(i => txt(A.J[i].prenom)).join(' et '), tete = A.debut.has(id);
@@ -2664,7 +2694,7 @@ function rendre(hote, data0, opts0){
     if(clicV47(c)) return;   // V47
     if((c('.plan svg') || c('.bacpions')) && !c('.pion')){
       const p = c('.piece'), b = c('.bacpions');
-      if(!S.pion){ if(p) toast(hote, "Touche d'abord un pion, ou fais-le glisser"); return; }
+      if(!S.pion){ if(p) astuce(X.astuces.pion); return; }
       if(p) poser(S.pion, p.dataset.r); else if(b) poser(S.pion, null);
       return;
     }
@@ -2727,13 +2757,13 @@ function rendre(hote, data0, opts0){
       const e = X.ordre.liste[+b.dataset.i], en = e && image(e.enreg); if(!e) return true;
       if(X.ordre.sorte === 'videos' && en && en.type === 'video'){ taire(); voirVideo(en, e.qui); }
       else if(X.ordre.sorte === 'textes'){ if(b.classList.contains('on')){ taire(); return true; } const fini = () => b.classList.remove('on'); if(ecouterEnreg(en, e.texte, e.voix || 'femme', fini)) b.classList.add('on'); }
-      if(!S.rgAstuce){ S.rgAstuce = true; toast(hote, 'Tiens-la appuyée, puis glisse-la à sa place'); }
+      if(!S.rgAstuce){ S.rgAstuce = true; astuce(X.astuces.glisse); }
       return true; }
     if((b = c('.ordre-g.o-rep .tuile[data-p]'))){ if(O.edition || !b.classList.contains('o-flip')) return true;   // V69 : la photo se retourne : son numéro
       const i = +b.dataset.i, t = !S.tourne.has(i); if(t) S.tourne.add(i); else S.tourne.delete(i);
       b.classList.toggle('tourne', t); b.setAttribute('aria-pressed', String(t)); b.setAttribute('aria-label', t ? 'Numéro ' + (X.ordre.liste[i] || {}).num : 'Retourner la photo'); vib(8); return true; }
     if((b = c('.tuile[data-p]'))){ if(O.edition || S.fin || Date.now() - (S.rgFin || 0) < 500) return true;   // V57 : on ne range plus en touchant deux cases, mais en glissant
-      if(!S.rgAstuce){ S.rgAstuce = true; toast(hote, 'Tiens-la appuyée, puis glisse-la à sa place'); }
+      if(!S.rgAstuce){ S.rgAstuce = true; astuce(X.astuces.glisse); }
       return true; }
     if((b = c('.verifier-o'))){ if(S.fin) return true; const vg = !!b.closest('.o-vrep'), A = vg ? S.ordreR : S.ordre, n = A.filter((v, i) => v === i).length, t = A.length;   // V69 : les vignettes, ou les cases
       if(n === t){ if(vg){ const g = $r('.o-vign'); if(g) g.classList.add('fini'); } gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return true; }
@@ -2813,14 +2843,19 @@ function rendre(hote, data0, opts0){
       if(pgOn('melange')){ S.pgPave = melangerL('0123456789'.split('')); setTimeout(() => { const z = $r('.code .pave'), h = hPave(); if(z) z.outerHTML = h.slice(h.indexOf('<div class="pave">'), h.indexOf('<div class="row">')); toastP('melange'); }, 700); } } }   // V73 : les chiffres changent de place
   }
   ecouter(racine); remettre(); tout();
+  if(!O.edition && !O.meneur && O.dessinerFen && X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn)) setTimeout(() => { if(racine.isConnected && !S.fin) annoncerP(); }, 450);   // V101 : l'annonce des pièges, en arrivant
   const tP = O.edition ? 0 : setInterval(ticP, 1000), tR = O.edition ? 0 : setInterval(ticR, 1000);   // V72 : la règle des dalles   // V73 : les pièges
   return {
-    maj(d, o){ X = normaliser(d); if(o) O = o; remettre(); tout(); },
+    maj(d, o){ X = normaliser(d); if(o) O = o; Object.keys(FW).forEach(k => delete FW[k]); remettre(); tout(); },
+    indice(){ if(!S.fin) demanderIndice(); },   // V101 : la touche « Un indice ? » de la page
+    aIndices(){ return X.indices.some((s, k) => indPlein(k)); },
     choisir(id){ if(boites()) return; choisi = id || ''; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x.dataset.b === choisi));
       const b = choisi && racine.querySelector(`.enq-b[data-b="${choisi}"]`); if(b) b.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'}); },
     solution(on){ sol = !!on && X.modele === 'plan'; S.pion = null; tout(); if(sol){ const pl = $r('.plan'); if(pl) pl.scrollIntoView({block: 'nearest'}); } },
     message(k, i, calme){   // V42 : l'atelier montre un message dans l'aperçu (« ▶ Voir ce message ») ; V62 : calme, pendant qu'on l'écrit : sans son, sans secousse, et il reste (k vide : il s'en va)
       if(!k || calme){ VO = null; hote.querySelectorAll('.enq-gagne, .enq-fenp-toast').forEach(x => x.remove()); hote.querySelectorAll('.enq-toast').forEach(x => { clearTimeout(x._t); x.classList.remove('on'); }); if(!k) return; }   // calme : un seul message à la fois
+      if(k === 'pieges'){ annoncerP(true); return; }   // V101
+      if(k === 'piege' || k === 'astuce'){ const t = roleT(fenW(k), 'texte') || ''; toastFen(hote, t, fenW(k), '', O, true, {texte: t}); return; }
       if(k === 'vote'){ VO = {calme: true, n: 0, votes: {}, tous: [], moi: 0}; fenetreVote(); return; }   // V65 : la demande d'un indice
       if(k === 'indice'){ if(/^k\d+$/.test(String(i))){ const r = +String(i).slice(1), L = indicesL(), n = L.findIndex(z => z[1] === r); if(r < X.indices.length) fenIndice(r, n < 0 ? L.length : n, !!calme); return; }   // V95 : l'indice r de l'atelier (même vide)
         montrerIndice(Math.max(0, Math.min(indicesL().length - 1, +i || 0)), !!calme); return; }   // V65 : la fenêtre de l'indice
@@ -2895,7 +2930,7 @@ function parametrage(hote, data0, opts0){
   const qrVu = () => X.telephones && !S.rejoint && (O.edition || (chacun() && complet()));   // V58 : le QR code arrive quand tous les prénoms sont écrits
   const chacun = () => X.telephones && S.ensemble === 'chacun' && S.n > 1;
   const liste = ch => S.joueurs.slice(0, S.n).map(j => ({prenom: j.prenom.trim(), tel: ch ? Math.min(j.tel, S.n) : 1, age: +j.age > 0 ? +j.age : null}));
-  const mots = () => ({autre: X.autre, suite: X.suite, video: X.videoAilleurs});   // V58 : « La vidéo passe sur le téléphone de »
+  const mots = () => ({autre: X.autre, suite: X.suite, video: X.videoAilleurs, rejoint: X.rejoint, pret: X.pret, compte: X.compte, cadre: X.cadreMsg || null});   // V101 : les messages des téléphones   // V58 : « La vidéo passe sur le téléphone de »
   /* V58 (Luc, 08/12 : « on choisit lequel de tous aura les vidéos EN AUTOMATIQUE. Et les autres n'auront pas les vidéos en automatique, ils auront les vidéos à la demande ») */
   const vidVu = () => X.telephones && !S.rejoint && (O.edition || chacun());
   const telsVid = () => { const T = [...new Set(liste(true).map(j => j.tel))].sort((a, b) => a - b); return O.edition && T.length < 2 ? [1, 2] : T; };
@@ -2966,7 +3001,7 @@ function parametrage(hote, data0, opts0){
     }
     else if(c('.go')){
       const ch = chacun(), L = liste(ch);
-      if(L.some(j => !j.prenom)){ toast(hote, 'Écris le prénom de chaque joueur'); const i = L.findIndex(j => !j.prenom), f = prenoms()[i]; if(f) f.focus(); return; }
+      if(L.some(j => !j.prenom)){ toast(hote, X.manque, false, null, O, '', 'manque'); const i = L.findIndex(j => !j.prenom), f = prenoms()[i]; if(f) f.focus(); return; }
       if(O.edition){ toast(hote, 'Dans le jeu, on passe à la page suivante.'); return; }
       if(O.quandFini) O.quandFini({joueurs: L, ensemble: ch ? 'chacun' : 'un', moi: L[0].tel, mots: mots(), videos: ch ? telVideos() : 0, vidEnsemble: X.videosEnsemble});   // V46 : ce téléphone est celui du joueur 1 ; V58 : celui des vidéos
     }
@@ -3328,6 +3363,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 100, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 101, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();
