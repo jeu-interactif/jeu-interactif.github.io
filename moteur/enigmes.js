@@ -410,7 +410,7 @@ function fenPNeuve(X0, cle, k){
 }
 /* V95 (Luc, 11/12 : « quand la vidéo a été vue par le premier joueur, sur l'image de la vidéo, je veux « Réécouter » et « Envoyer vers » […] « Téléphone 1 : » et les prénoms […]
    une fenêtre pop-up qui dit « Une vidéo vous est envoyée » (cette phrase doit être modifiable) […] « Lire » […] « Relire » […] la croix en haut à droite ») : ses mots, sa fenêtre */
-const ENVOI0 = {reecouter: 'Réécouter', envoyer: 'Envoyer vers', telephone: 'Téléphone', envoyee: 'Vidéo envoyée.', recue: 'Une vidéo vous est envoyée', lire: 'Lire', relire: 'Relire'};
+const ENVOI0 = {ecran: 'Lancer sur l’écran commun', reecouter: 'Réécouter', envoyer: 'Envoyer vers', telephone: 'Téléphone', envoyee: 'Vidéo envoyée.', recue: 'Une vidéo vous est envoyée', lire: 'Lire', relire: 'Relire'};
 /* V97 (Luc : « les touches « Réécouter » et « Envoyer vers » […] je veux un onglet Touche dans la zone de la vidéo, avec la même présentation que les touches de la page ») :
    leur allure (o.t.reecouter, o.t.envoyer) : celle d'une touche de la page (son cadre, sa couleur, son bord, ses lettres, sa taille, sa largeur, sa hauteur, sa place sur la vidéo) */
 const T_ENV0 = {style: 'flou', bord: '#ffffff', taille: 14};   // comme avant : sombre, translucide, un bord blanc
@@ -481,7 +481,9 @@ const PIEGES = {
     aide: 'De temps en temps, deux cartes (ou deux cases à remettre dans l’ordre) échangent leur place.'}};
 const PIEGES_P = {secondes: 'Toutes les combien de secondes', nombre: 'Combien de lettres à chaque fois', fois: 'Combien de fois en tout', reste: 'Quand il reste combien de lettres à trouver'};
 const ANNONCE_P = 'Attention : cette énigme cache des pièges !';
-const ASTUCES0 = {mur: 'Par là, on ne passe pas.', pion: 'Touche d’abord un pion, ou fais-le glisser', glisse: 'Tiens-la appuyée, puis glisse-la à sa place'};   // V101 : les petits messages du jeu (avant : écrits dans le moteur)
+const ASTUCES0 = {mur: 'Par là, on ne passe pas.', pion: 'Touche d’abord un pion, ou fais-le glisser', glisse: 'Tiens-la appuyée, puis glisse-la à sa place', enregistre: '✓ Réponse enregistrée', rejouer: 'Rejouer',
+  choisi: '{nom} est choisi(e) : touche une pièce pour l’y mettre, ou le bac pour le retirer.', personne: 'À {heure}, personne n’est encore placé. Glisse les pions sur le plan (au doigt : reste appuyé sur un pion, puis glisse-le), ou touche un pion puis une pièce.',
+  impossible: '{nom} : {trajet}, c’est impossible : une porte au plus en un quart d’heure.', croise: 'À {heure}, {noms} se croisent {lieu}.'};   // V102 : les phrases d'état du plan   // V102 : « ✓ Réponse enregistrée » et « Rejouer » s'écrivent aussi dans l'atelier   // V101 : les petits messages du jeu (avant : écrits dans le moteur)
 const nomP = (d, so) => (d.noms && d.noms[so]) || d.nom;   // V73 : le nom d'un piège, selon l'énigme
 const sorteP = X => X.modele === 'simple' ? (X.reponse && X.reponse.clavier) || 'texte' : X.modele;   // là où un piège peut jouer
 function normPieges(v){ const x = v && typeof v === 'object' ? v : {}, o = {annonce: txt(x.annonce, ANNONCE_P)};
@@ -1731,7 +1733,7 @@ function rendre(hote, data0, opts0){
     return `<div class="c-reps">` + L.map(z => { const fait = pl && !!S.desig[z.i] && S.desig[z.i] === S.choix[z.i];
       return `<div class="card choix c-rep${fait ? ' fait' : ''}" data-s="${z.i}"><h3${zk(z.kr + 'question')}>${esc(z.q)}</h3><div class="row cq">${hChoixCartes(z)}</div>`
         + `<div class="row"><button class="btn full designer t-bloc" type="button"${S.choix[z.i] && !fait ? '' : ' disabled'}${zk(z.kr + 'bouton')}>${esc(z.bouton)}</button></div>`
-        + (fait ? '<p class="note c-enreg">✓ Réponse enregistrée</p>' : '') + '</div>'; }).join('') + (pl ? `<p class="note c-etat" aria-live="polite"${zk('reponse.justes')}></p>` : '') + '</div>';
+        + (fait ? `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>` : '') + '</div>'; }).join('') + (pl ? `<p class="note c-etat" aria-live="polite"${zk('reponse.justes')}></p>` : '') + '</div>';
   }
   function majRepC(){ zones().forEach(z => z.querySelectorAll('.c-reps').forEach(r => { r.outerHTML = hRepC(); }));
     const e = $r('.c-reps .c-etat'); if(e && S.justes) e.textContent = S.justes; }
@@ -2356,15 +2358,16 @@ function rendre(hote, data0, opts0){
     dessinerBac(pos, t);
     if(fP){ const g = $r(`.pion[data-p="${fP}"]`); if(g && document.activeElement !== g) g.focus({preventScroll: true}); }
     const l = [], nom = id => (PERS.find(p => p.id === id) || {}).nom || '';
-    if(S.pion) l.push(`<span>${esc(nom(S.pion))} est choisi(e) : touche une pièce pour l'y mettre, ou le bac pour le retirer.</span>`);
-    if(!Object.keys(pos[t] || {}).length) l.push(`<span>À ${esc(H[t])}, personne n'est encore placé. Glisse les pions sur le plan (au doigt : reste appuyé sur un pion, puis glisse-le), ou touche un pion puis une pièce.</span>`);
+    const AS = (k, o) => esc(String(X.astuces[k] || ASTUCES0[k]).replace(/\{(\w+)\}/g, (m, c) => o[c] != null ? o[c] : m));   // V102 : écrites dans l'atelier
+    if(S.pion) l.push(`<span>${AS('choisi', {nom: nom(S.pion)})}</span>`);
+    if(!Object.keys(pos[t] || {}).length) l.push(`<span>${AS('personne', {heure: H[t]})}</span>`);
     PERS.forEach(p => {
       const a = t > 0 && pos[t - 1][p.id], b = pos[t][p.id], c = t < H.length - 1 && pos[t + 1][p.id];
-      if(a && b && !voisin(a, b)) l.push(`<span class="mal">${esc(p.nom)} : ${esc(pieceDe(X, a).de)} (${esc(H[t - 1])}) ${esc(pieceDe(X, b).a)} (${esc(H[t])}), c'est impossible : une porte au plus en un quart d'heure.</span>`);
-      if(b && c && !voisin(b, c)) l.push(`<span class="mal">${esc(p.nom)} : ${esc(pieceDe(X, b).de)} (${esc(H[t])}) ${esc(pieceDe(X, c).a)} (${esc(H[t + 1])}), c'est impossible : une porte au plus en un quart d'heure.</span>`);
+      if(a && b && !voisin(a, b)) l.push(`<span class="mal">${AS('impossible', {nom: p.nom, trajet: pieceDe(X, a).de + ' (' + H[t - 1] + ') ' + pieceDe(X, b).a + ' (' + H[t] + ')'})}</span>`);
+      if(b && c && !voisin(b, c)) l.push(`<span class="mal">${AS('impossible', {nom: p.nom, trajet: pieceDe(X, b).de + ' (' + H[t] + ') ' + pieceDe(X, c).a + ' (' + H[t + 1] + ')'})}</span>`);
     });
     const groupes = {}; PERS.forEach(p => { const r = (pos[t] || {})[p.id]; if(r) (groupes[r] = groupes[r] || []).push(p.nom); });
-    for(const [r, n] of Object.entries(groupes)) if(n.length > 1) l.push(`<span class="croise">À ${esc(H[t])}, ${esc(n.length === 1 ? n[0] : n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1])} se croisent ${esc(pieceDe(X, r).dans)}.</span>`);
+    for(const [r, n] of Object.entries(groupes)) if(n.length > 1) l.push(`<span class="croise">${AS('croise', {heure: H[t], noms: n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1], lieu: pieceDe(X, r).dans})}</span>`);
     const et = $r('.etat'); if(et) et.innerHTML = l.join('');
     const cp = $r('.copie'); if(cp){ const peut = t > 0 && PERS.some(p => pos[t - 1][p.id] && !pos[t][p.id]); cp.hidden = !peut; cp.textContent = t > 0 ? `Reprendre les positions de ${H[t - 1]}` : ''; }
     const ca = $r('.carnet');
@@ -2547,7 +2550,7 @@ function rendre(hote, data0, opts0){
     S.fin = true; S.bravoVu = true;   // V73 : la fenêtre « gagné » est montrée (un plateau à plusieurs : S.fin arrive avant, avec l'état du chef)
     if(!ailleurs && !O.edition && O.quandGagne) try{ O.quandGagne(titre, texte); }catch(e){}   // V51 : les autres téléphones de la partie le voient
     const suite = !!O.suite && !O.edition;
-    bravo(hote, titre, texte, suite ? X.reponse.continuer : 'Rejouer', () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; S.bravoVu = false; S.nFaux = 0;
+    bravo(hote, titre, texte, suite ? X.reponse.continuer : X.astuces.rejouer, () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; S.bravoVu = false; S.nFaux = 0;
       S.barrees.clear(); S.carte = null; S.choix = []; S.desig = []; S.justes = ''; S.ordre = null; S.ordreR = null; S.tourne.clear(); S.osel = -1; S.lettres.clear(); S.nErr = 0; S.trouve = new Set(); S.repP = []; Object.assign(S, {pgGo: false, pgT: 0, pgEff: 0, pgBon: 0, pgPluriel: false, pgClav: null, pgPave: null}); S.gp = null; S.gk = 0; S.gbloque = false; S.gquoi = ''; S.rk = 0; S.rn = 0; S.rph = 'lire'; S.rt = 0; S.casses.clear(); S.gvus.clear(); remettre(); tout(); } }, X.messages.bon, O, false,
       suite && O.attendreFin ? b => { if(!O.attendreFin()) return false; enAttente(b); return true; } : null, X.fenetres.bon, X.fenP && X.fenP.bon);   // V96 : sa fenêtre   /* V86 (Luc : « Quand c'est une bonne réponse et qu'on clique sur continuer, il faut attendre […] la validation de tous pour que tout le monde ait le temps de lire la phrase ») */
   }
@@ -2809,9 +2812,9 @@ function rendre(hote, data0, opts0){
     const L = X.plus && X.plus.reponses || []; if(!L.length || (X.modele !== 'simple' && !L.some(r => r.enq))) return '';   // V98 : une énigme rajoutée : avec toutes les sortes
     return L.map((r, i) => { const k = i + 1, fait = S.trouve.has(k); if(!aMoi('reponse', String(k))) return '';   // V86 : répartie sur un autre téléphone
       if(!r.enq && X.modele !== 'simple') return '';
-      if(r.enq) return `<div class="rp-plus rp-sous${fait && !O.edition ? ' fait' : ''}" data-rp="${k}" data-rep="reponse.${k}">` + (fait && !O.edition ? '<p class="note c-enreg">✓ Réponse enregistrée</p>' : `<div class="rp-sous-h" data-rps="${k}"></div>`) + '</div>';   // V98 : une énigme entière   // V98 : dans l'atelier, elle se voit toujours
+      if(r.enq) return `<div class="rp-plus rp-sous${fait && !O.edition ? ' fait' : ''}" data-rp="${k}" data-rep="reponse.${k}">` + (fait && !O.edition ? `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>` : `<div class="rp-sous-h" data-rps="${k}"></div>`) + '</div>';   // V98 : une énigme entière   // V98 : dans l'atelier, elle se voit toujours
       return `<div class="card choix rp-plus${fait ? ' fait' : ''}" data-rp="${k}" data-rep="reponse.${k}"><h3${zk('plus.reponses.' + i + '.question')}>${esc(r.question)}</h3>`
-        + (fait ? '<p class="note c-enreg">✓ Réponse enregistrée</p>' : `<div class="row" style="flex-wrap:nowrap"><input type="text" class="rep-p" autocomplete="off" autocapitalize="off"${r.type === 'chiffres' ? ' inputmode="numeric"' : ''} aria-label="${esc(r.question)}" value="${esc(S.repP[k] || '')}"><button class="btn valider-p t-bloc" type="button"${zk('plus.reponses.' + i + '.bouton')}>${esc(r.bouton)}</button></div>`) + '</div>'; }).join('');
+        + (fait ? `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>` : `<div class="row" style="flex-wrap:nowrap"><input type="text" class="rep-p" autocomplete="off" autocapitalize="off"${r.type === 'chiffres' ? ' inputmode="numeric"' : ''} aria-label="${esc(r.question)}" value="${esc(S.repP[k] || '')}"><button class="btn valider-p t-bloc" type="button"${zk('plus.reponses.' + i + '.bouton')}>${esc(r.bouton)}</button></div>`) + '</div>'; }).join('');
   }
   function trouveR(k){   // V86 : une réponse trouvée ; toutes : gagné ; sinon « En attente »
     const n = (X.plus && X.plus.reponses || []).length;
@@ -2826,7 +2829,7 @@ function rendre(hote, data0, opts0){
   }
   function marquerR(){   // la réponse de l'énigme trouvée, d'autres manquent : « ✓ Réponse enregistrée » à sa place
     if(!S.trouve.has(0) || S.fin) return; zones().forEach(z => z.querySelectorAll('.card.choix:not(.rp-plus) .rep').forEach(i => { if(i.closest('.enq-sous')) return;   // V98 : pas celle d'une énigme rajoutée
-      const r = i.closest('.row'); if(r) r.outerHTML = '<p class="note c-enreg">✓ Réponse enregistrée</p>'; }));
+      const r = i.closest('.row'); if(r) r.outerHTML = `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>`; }));
   }
   function validerP(k){
     const r = (X.plus && X.plus.reponses || [])[k - 1], v = norm(S.repP[k] || ''); if(!r || !v || S.fin || S.trouve.has(k)) return;
@@ -2954,7 +2957,7 @@ function parametrage(hote, data0, opts0){
       return `<div class="qui-es"><h3${zk('quiEs')}>${esc(X.quiEs)}</h3><div class="tels">${(M.length ? M : L).map(([j, i]) => `<button type="button" class="btn t-bloc" data-moi="${j.tel}">${esc((X.joueur + ' ' + (i + 1)).trim())} : ${esc(j.prenom)}</button>`).join('')}</div></div>`;
     }
     const tels = X.telephones && (O.edition || chacun());
-    const qrH = c => `<figure class="qr-rej${c}" hidden><canvas role="img" aria-label="QR code"></canvas>${X.qr.trim() ? `<figcaption${zk('qr')}>${esc(X.qr)}</figcaption>` : ''}</figure>`;   // V46 (Luc : « un QR code sous Joueur 1, Joueur 2 »)
+    const qrH = c => `<figure class="qr-rej${c}" hidden><canvas role="img" aria-label="QR code"></canvas>${X.qr.trim() ? `<figcaption${zk('qr')}>${esc(X.qr)}</figcaption>` : ''}${window.ECRAN_COMMUN && O.codePartie ? `<figcaption class="qr-ecran">${esc(window.ECRAN_COMMUN)} : <b>${esc(O.codePartie())}</b></figcaption>` : ''}</figure>`;   // V102 : le code que l'écran commun tape pour rejoindre   // V46 (Luc : « un QR code sous Joueur 1, Joueur 2 »)
     const ensH = c => X.telephones && (O.edition || S.n > 1) ? `<div class="ensemble${c}">${X.plusieurs.trim() ? `<span class="lib"${zk('plusieurs')}>${esc(X.plusieurs)}</span>` : ''}<div class="tels">${[['un', X.unSeul, 'unSeul'], ['chacun', X.chacun, 'chacun']].map(([k, t, z]) => `<button type="button" data-ens="${k}" class="t-bloc t-choix${S.ensemble === k ? ' on' : ''}" aria-pressed="${S.ensemble === k}"${zk(z)}>${esc(t)}</button>`).join('')}</div>${aPart('videos') ? '' : vidH()}</div>` : '';
     if(b === 'ensemble') return ensH(' ens-seul');   // V58 : son bloc à elle
     if(b === 'videos') return vidVu() ? `<div class="ensemble ens-seul vid-seul">${vidH()}</div>` : '';   // V84 : son bloc à lui
@@ -3092,7 +3095,8 @@ function voirVideo(im, nom){   // une vidéo de la galerie (ou une photo), en gr
 function autresTels(pa){
   const Rp = telIci(pa); if(!Rp) return [];
   const J = (Array.isArray(pa.joueurs) ? pa.joueurs : []).filter(j => j && String(j.prenom || '').trim()), moi = +pa.moi || 0;
-  return [...new Set(J.map(j => +j.tel || 1))].sort((a, b) => a - b).filter(t => t !== moi).map(t => ({tel: t, noms: J.filter(j => (+j.tel || 1) === t).map(j => String(j.prenom).trim()).join(' et ')}));
+  return [...new Set(J.map(j => +j.tel || 1))].sort((a, b) => a - b).filter(t => t !== moi).map(t => ({tel: t, noms: J.filter(j => (+j.tel || 1) === t).map(j => String(j.prenom).trim()).join(' et ')}))
+    .concat(window.ECRAN_COMMUN ? [{tel: 99, noms: '', ecran: String(window.ECRAN_COMMUN)}] : []);   // V102 : l'écran commun (non joueur) : « Lancer sur l'écran commun »
 }
 let menuE = null;
 function fermerMenuE(){ if(menuE){ menuE.remove(); menuE = null; } document.removeEventListener('pointerdown', horsMenuE, true); }
@@ -3101,7 +3105,7 @@ function menuEnvoi(btn, pa, env, choisir){
   style(); const ouvert = menuE && menuE.__de === btn; fermerMenuE(); if(ouvert) return;
   const L = autresTels(pa); if(!L.length) return;
   const m = document.createElement('div'); m.className = 'env-menu'; m.setAttribute('role', 'menu'); m.__de = btn;
-  m.innerHTML = L.map(t => `<button type="button" role="menuitem" data-tel="${t.tel}">${esc(env.telephone + ' ' + t.tel + (t.noms ? ' : ' + t.noms : ''))}</button>`).join('');
+  m.innerHTML = L.map(t => `<button type="button" role="menuitem" data-tel="${t.tel}">${esc(t.ecran ? (env.ecran || ENVOI0.ecran) : env.telephone + ' ' + t.tel + (t.noms ? ' : ' + t.noms : ''))}</button>`).join('');   // V102
   m.onclick = e => { const b = e.target.closest('[data-tel]'); if(!b) return; fermerMenuE(); choisir(+b.dataset.tel); };
   document.body.appendChild(m);   // par-dessus tout, sous sa touche (au-dessus s'il n'y a pas la place), sans rien pousser
   const rb = btn.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight;
@@ -3363,6 +3367,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 101, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 102, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

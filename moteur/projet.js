@@ -46,7 +46,8 @@ function resoudre(P, j, enLigne, apercuSrc){
     imgs[id] = Object.assign({}, im, {reglages: Object.assign({}, im.reglages, e.reglages || {}, {fige: !!e.fixe})});
     e.image = id;
   }));
-  return {nom: j.nom, pages, images: imgs,
+  return {nom: j.nom, pages, images: imgs, id: j.id, parcours: j.parcours && typeof j.parcours === 'object' ? clone(j.parcours) : undefined, ecran: j.ecran && typeof j.ecran === 'object' ? clone(j.ecran) : undefined,   // V102 : l'écran commun
+      // V102 : le parcours du jeu personnalisé (son style, ses textes)
           personnages: (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean).map(p => ({id: p.id, nom: p.nom, affiche: p.affiche || '', role: p.role || '', couleur: p.couleur, voix: p.voix,
             resume: p.resume || '', histoire: p.histoire || '', photo: p.photo || '', pion: p.pion || '', video: p.video || '', enreg: p.enreg || '', timbre: p.timbre || 'femme'})),   // V41 : sa fiche ; V61 : son histoire enregistrée
           enigmes: (j.enigmes || []).map(id => trouver(P.enigmes, id)).filter(Boolean).map(e => ({id: e.id, nom: e.nom, question: e.question || '', reponse: e.reponse || '', indice: e.indice || ''}))};

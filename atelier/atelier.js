@@ -429,7 +429,7 @@ const REGLAGES = [
 // V29 : comment on quitte une page (le moteur les joue : « aucune » = d'un coup, comme avant)
 const TRANSITIONS = [['aucune', 'Directe'], ['flou', 'Trouble'], ['fondu', 'Fondu enchaîné'], ['noir', 'Fondu au noir'], ['glisse', 'Glissement']];
 const GALERIES = [['images', '🖼', 'Galerie photos'], ['persos', '🎭', 'Galerie des personnages'], ['voix', '🎙', 'Galerie des voix'], ['enigmes', '🗝', 'Galerie des énigmes'], ['tableaux', '🗂', 'Galerie des tableaux']];
-const TYPES = {question: ['?', 'Question'], photo: ['📷', 'Photo'], image: ['▣', 'Image'], video: ['▶', 'Vidéo'], titre: ['T', 'Titre'], texte: ['¶', 'Texte'], touche: ['◉', 'Touche'], bloc: ['🗝', 'Bloc'], espace: ['⇕', 'Espace']};   // V37 : un bloc d'énigme ; V43 : un espace
+const TYPES = {question: ['?', 'Question'], photo: ['📷', 'Photo'], fiche: ['▤', 'Fiche'], recap: ['✎', 'Carnet'], image: ['▣', 'Image'], video: ['▶', 'Vidéo'], titre: ['T', 'Titre'], texte: ['¶', 'Texte'], touche: ['◉', 'Touche'], bloc: ['🗝', 'Bloc'], espace: ['⇕', 'Espace']};   // V37 : un bloc d'énigme ; V43 : un espace
 const DEF = {   // la place d'un nouvel élément, en % de l'écran ; la taille du texte pour un écran de 390 px (téléphone) ou 1280 px (ordinateur)
   image: {tel: {x: 5, y: 4, l: 90, h: 28}, pc: {x: 30, y: 8, l: 40, h: 42}},
   video: {tel: {x: 5, y: 4, l: 90, h: 28}, pc: {x: 30, y: 8, l: 40, h: 42}},   // V97 : une vidéo (un élément image dont le choix est une vidéo)
@@ -439,7 +439,9 @@ const DEF = {   // la place d'un nouvel élément, en % de l'écran ; la taille 
   bloc: {tel: {x: 4, y: 4, l: 92, h: 20, taille: 16}, pc: {x: 6, y: 6, l: 44, h: 30, taille: 16}},   // V37 : un bloc d'énigme (sa vraie place : dispositionEnigme)
   espace: {tel: {x: 0, y: 50, l: 100, h: 8}, pc: {x: 0, y: 50, l: 100, h: 10}},   // V43 : un espace (toute la largeur)
   question: {tel: {x: 5, y: 30, l: 90, h: 17, taille: 17}, pc: {x: 25, y: 28, l: 50, h: 18, taille: 20}},   // V94 : une question (son titre, l'encadré de la réponse)
-  photo: {tel: {x: 15, y: 30, l: 70, h: 26, taille: 16}, pc: {x: 36, y: 22, l: 28, h: 42, taille: 18}}   // V94 : une demande photo (son texte, le carré de l'appareil)
+  photo: {tel: {x: 15, y: 30, l: 70, h: 26, taille: 16}, pc: {x: 36, y: 22, l: 28, h: 42, taille: 18}},
+  fiche: {tel: {x: 5, y: 30, l: 90, h: 20, taille: 16}, pc: {x: 20, y: 30, l: 60, h: 20, taille: 17}},   // V102 : une fiche dépliable du parcours (personnages, animal, pièces, cachettes)
+  recap: {tel: {x: 5, y: 30, l: 90, h: 30, taille: 16}, pc: {x: 20, y: 30, l: 60, h: 30, taille: 17}}   // V102 : le carnet d'enquête (le récapitulatif)   // V94 : une demande photo (son texte, le carré de l'appareil)
 };
 const FONDS = ['#0b1513', '#000000', '#16213a', '#2b1d2e', '#33261a', '#e9e1d3'];
 const COULEURS = ['#7cc4b0', '#e8b15a', '#d98a8a', '#9fa8e0', '#c9a6e0', '#a9c98a', '#e0c9a6'];
@@ -836,6 +838,7 @@ function completer0(p){
   o.personnages = tableau(p.personnages) || [];
   o.enigmes = tableau(p.enigmes) || [];
   o.ideesJeux = tableau(p.ideesJeux) || [];
+  o.dossiersJeux = (tableau(p.dossiersJeux) || []).filter(d => d && d.id).map(d => ({id: String(d.id), nom: String(d.nom || 'Dossier')}));   // V102 : les dossiers des jeux (le classement)
   o.utilisateurs = (tableau(p.utilisateurs) || []).map(normUtil);   // V86 : les jeux personnalisés
   o.graines = Array.isArray(p.graines) ? p.graines.filter(x => typeof x === 'string') : [];
   o.tableaux = (tableau(p.tableaux) || []).filter(t => t && t.page).map(t => ({id: t.id || nouvelId('t'), nom: t.nom || 'Tableau', depuis: t.depuis || '', page: normPage(t.page)}));
@@ -849,10 +852,14 @@ function completer0(p){
             concept: typeof j.concept === 'string' ? j.concept : '', chapitre: typeof j.chapitre === 'string' ? j.chapitre : '', joueurs: Math.max(1, Math.round(+j.joueurs || 1)), prix: j.prix === 'payant' ? 'payant' : 'gratuit',
             ambiance: typeof j.ambiance === 'string' ? j.ambiance : '', ambianceTexte: typeof j.ambianceTexte === 'string' ? j.ambianceTexte : '', objectif: typeof j.objectif === 'string' ? j.objectif : '',   // V86 : son concept
             ...(j.histoireIA ? {histoireIA: j.histoireIA} : {}),   // V86 : « Création de l'histoire »
-            ...(j.repart ? {repart: normRegl(j.repart)} : {})};   // V79 : les règles de répartition entre les téléphones
+            ...(j.repart ? {repart: normRegl(j.repart)} : {}),   // V79 : les règles de répartition entre les téléphones
+            ...(j.parcours && typeof j.parcours === 'object' ? {parcours: j.parcours} : {}), ...(j.ecran && typeof j.ecran === 'object' ? {ecran: j.ecran} : {}),   // V102 : l'écran commun (non joueur)
+   // V102 : le parcours du jeu personnalisé (son style, ses textes, son lien)
+            ...(j.classe && typeof j.classe === 'object' ? {classe: j.classe} : {}), ...(j.cree ? {cree: j.cree} : {}), ...(j.maj ? {maj: j.maj} : {}),   // V102 : le classement des jeux
+            ...(Array.isArray(j.gens) ? {gens: j.gens} : {}), ...(j.origine && typeof j.origine === 'object' ? {origine: j.origine} : {})};   // V102 : les personnages du jeu (photos) ; d'où vient le jeu   // V79 : les règles de répartition entre les téléphones
   };
   o.jeux = (tableau(p.jeux) || []).map(normJeu);
-  o.perso = p.perso && typeof p.perso === 'object' ? normJeu(Object.assign({}, p.perso, {id: PERSO_ID, nom: 'Création d’un jeu personnalisé'})) : null;   // V94
+  o.perso = p.perso && typeof p.perso === 'object' ? normJeu(Object.assign({}, window.Parcours ? Parcours.migrer(p.perso) : p.perso, {id: PERSO_ID, nom: 'Création d’un jeu personnalisé'})) : null;   // V94
   o.corbeille = (tableau(p.corbeille) || []).filter(x => x && x.jeu).map(x => ({quand: x.quand || null, jeu: normJeu(x.jeu)}));   // les jeux supprimés (V13)
   lierImages(o);
   return o;
@@ -915,6 +922,7 @@ function changer(direct){
   const s = sansDates(P);
   if(s !== dernier){   // un vrai changement : gardé tout de suite sur l'appareil, puis envoyé sur le site
     dernier = s; P.modifie = new Date().toISOString();
+    { const jc = sel.jeu && P.jeux.find(x => x.id === sel.jeu); if(jc){ jc.maj = P.modifie; if(!jc.cree) jc.cree = P.modifie; dernier = sansDates(P); } }   // V102 : le classement (par modification, par création)
     garderIci(); clearTimeout(tNote); tNote = setTimeout(noter, 700); majAnnuler(); prevoirEnvoi(); montrerEtat(); copieDuJour();
   }
   if(direct === false) return;
@@ -997,6 +1005,10 @@ function brancher(){
     Object.assign(mE, patch); if(eE && eE.type === 'bloc' && /^f-/.test(eE.bloc) && ('l' in patch || 'h' in patch)) synchroFiches(p, eE);   // V54 : toutes les cartes ont la taille de la fiche type
     if(eE && eE.type === 'bloc' && /^f-/.test(eE.bloc) && ('l' in patch || 'h' in patch)) rangerCartes(p, eE);   // V84 : les autres cartes se rangent
     changer(true); rendreFiche(); const e = trouver(p.elements, id); if(e && e.type === 'bloc'){ if(famille === 'enigme') rendreQ(p); else if(famille === 'param') rendreParam(p); else if(famille === 'persos') rendrePersosPage(p); } };
+  m.quandOrdre = (id, avant) => { const p = pageCourante(); if(!p || !estPerso(jeuCourant())) return;   // V102 : en colonne, glisser un élément change son ordre (les deux formats)
+    const L = p.elements.slice().sort((a, b) => (+mise(p, format, a.id).y || 0) - (+mise(p, format, b.id).y || 0)).filter(x => x.id !== id), e = trouver(p.elements, id); if(!e) return;
+    const k = avant ? L.findIndex(x => x.id === avant) : -1; L.splice(k < 0 ? L.length : k, 0, e);
+    L.forEach((x, i) => ['tel', 'pc'].forEach(f => { mise(p, f, x.id).y = i*6; })); changer(true); rendreCalques(); };
   m.quandSelection = id => { sel.el = id; if(id) ficheOuverte = true; if(id && famille === 'chrono') chrOuvert = id; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); }
     const p = pageCourante(), e = p && id ? trouver(p.elements, id) : null;
     if(e && e.type === 'bloc'){ const r = $(panneauBlocs(p)).querySelector('.q-ligne.ouvert'); if(p.type === 'personnages') voirPerso(); if(r) r.scrollIntoView({block: 'nearest', behavior: RM ? 'auto' : 'smooth'}); } };   // V37 : un bloc touché dans l'aperçu : son dossier
@@ -1045,8 +1057,8 @@ function brancher(){
 }
 jeu.addEventListener('load', brancher);
 function cadrer(){
-  const [w, h] = FORMATS[format], b = $('boite').getBoundingClientRect(), n = telsVus();   // V75 : n téléphones côte à côte, leur nom au-dessus
-  const pcR = mode === 'repartir' && format === 'pc', k1 = pcR ? Math.max(.05, Math.min((b.width - 20 - 4*16)/4/w, (b.height - 20 - 2*26 - 8)/2/h, 1)) : 0;   // V79
+  const [w, h] = FORMATS[format], b = $('boite').getBoundingClientRect(), n = telsVus() + (mode === 'repartir' && document.querySelector('#boite .ecran-r') ? 1 : 0);   // V75 : n téléphones côte à côte, leur nom au-dessus ; V102 : et l'écran commun
+  const pcR = mode === 'repartir' && format === 'pc', k1 = pcR ? Math.max(.05, Math.min((b.width - 20 - 5*16)/5/w, (b.height - 20 - 2*26 - 8)/2/h, 1)) : 0;   // V79
   const k0 = pcR ? Math.min(2*k1, (b.height - 46)/h) : Math.max(.1, Math.min((b.width - 20 - (n - 1)*16)/n/w, (b.height - 20 - (n > 1 ? 26 : 0))/h, 1));
   [[$('cadre'), jeu]].concat([...document.querySelectorAll('#boite .cadre.autre')].map(c => [c, c.querySelector('iframe')])).forEach(([c, f]) => { const k = c.id === 'cadre' || !pcR ? k0 : k1;
     c.style.width = Math.floor(w*k) + 'px'; c.style.height = Math.floor(h*k) + 'px'; c.classList.toggle('pc', format === 'pc');
@@ -1534,8 +1546,7 @@ $('mJeux').onclick = () => { const o = $('mJeux').getAttribute('aria-expanded') 
 const dateCourte = iso => { const d = new Date(iso); if(isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' à ' + d.getHours() + ' h ' + z(d.getMinutes()); };
 const compte = g => g === 'images' ? P.images.length : g === 'persos' ? P.personnages.length : g === 'voix' ? VOIX.filter(v => !v.ecoute).length : g === 'tableaux' ? P.tableaux.length : P.enigmes.length;
 function rendreMenu(){
-  $('mListe').innerHTML = P.jeux.map(j => `<button type="button" class="menu-item" data-j="${esc(j.id)}" aria-current="${j.id === sel.jeu}"><i aria-hidden="true">•</i>${esc(j.nom || 'Sans nom')}${j.enLigne ? '<small class="en-ligne">en ligne</small>' : ''}</button>`).join('');
-  $('mListe').querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { ouvrirJeu(b.dataset.j); fermerMenu(); }; });
+  rendreClasse();   // V102 : le classement des jeux (trier, filtrer, dossiers, chercher)
   $('mGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="menu-item" data-g="${g}" aria-current="${onglet === g}"><i aria-hidden="true">${ic}</i>${nom}<small>${compte(g)}</small></button>`).join('');
   $('mGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { if(b.dataset.g === 'images') galJeu = ''; choisirOnglet(b.dataset.g); fermerMenu(); }; });
   $('mSauvegardes').setAttribute('aria-current', String(onglet === 'sauvegardes'));
@@ -1547,6 +1558,7 @@ function rendreMenu(){
 }
 function persoJeu(){ if(!P.perso) P.perso = creerPerso(); return P.perso; }
 function creerPerso(){   // V94 : le questionnaire de départ : l'accueil, le jeu, les gens de la maison, les pièces (des demandes photo), merci
+  if(window.Parcours) return Parcours.jeuDefaut();   // V102 : le parcours proposé (moteur/parcours.js : la même liste de questions pour le parcours, son IA et l'atelier)
   const pg = (nom, L) => { const p = pageVide(nom); let y = 6;
     L.forEach(([g, o]) => { const e = Object.assign({id: nouvelId('e')}, o), d = DEF[g === 'titre' || g === 'texte' ? g : g];
       p.elements.push(e); ['tel', 'pc'].forEach(f => { const m = Object.assign({}, d[f]); m.y = f === 'tel' ? y : Math.min(85, y * 0.9); m.z = p.elements.length; p.mises[f][e.id] = m; });
@@ -1602,6 +1614,7 @@ function nouveauJeu(idee){   // V22 : depuis une idée (« En faire un jeu ») :
              concept: ok ? idee.texte || '' : '', joueurs: 1, prix: 'gratuit'};
   P.jeux.push(j); changer(false); ouvrirJeu(j.id);
   etat('« ' + j.nom + ' » est créé : sa page d\'accueil est vierge.', 'ok'); setTimeout(montrerEtat, 3500);
+  return j;   // V102 : creerJeuConcept s'en sert
 }
 $('mNouveau').onclick = () => { nouveauJeu(); fermerMenu(); };
 $('mSauvegardes').onclick = () => { choisirOnglet('sauvegardes'); fermerMenu(); };
@@ -2070,6 +2083,7 @@ const ARR_SON = [['direct', 'D\'un coup'], ['fondu', 'En fondu']], DEP_SON = [['
 const sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
 let chrOuvert = '';   // la ligne ouverte dans la Chronologie (l'id du fond ou de l'élément)
 const FAMILLES = {fond: ['Fond'], enigme: ['Énigmes'], param: ['Paramétrage'], persos: ['Les personnages'], question: ['Les questions', 'une question', 'Question'], photo: ['Les demandes photo', 'une demande photo', 'Photo'],
+  fiche: ['Les fiches', 'une fiche', 'Fiche'], recap: ['Le carnet d’enquête', 'un carnet', 'Carnet'], parcours: ['Le parcours'], lien: ['Le lien internet'],   // V102
   titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], image: ['Images', 'une image', 'Image'], video: ['Vidéos', 'une vidéo', 'Vidéo'], touche: ['Touches', 'une touche', 'Touche'],   // V97 : les vidéos à part (Luc : « sépare les vidéos des images »)
   son: ['Sons'], chrono: ['Chronologie de la page'], transition: ['Transition entre les pages']};   // V97 (Luc) : fond, titre, texte, image, vidéo, touche, son, chronologie, transition
 let famille = 'fond', ficheOuverte = false, cleCalques = '';
@@ -2168,7 +2182,7 @@ function rendreCalques(){
   const permis = FENW && FENW.cle === 'sous' ? ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'enigme', 'chrono', 'transition'] : p.type === 'fenetre' ? (p.zone ? ['fond', 'titre', 'texte', 'image', 'video', 'touche'] : ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son'])   // V98 : une zone : sans son   // V97 : une fenêtre
     : typ === 'enigme' || !typ && !estPerso(jeuCourant()) && p.type !== 'fenetre' ? ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'enigme', 'chrono', 'transition']   // V99 (Luc) : « Énigme(s) » entre Son et la Chronologie, sur chaque tableau
     : typ ? ['fond', typ, 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition']   // V63 : les sons, juste après les touches   // V37 (Luc : « image, texte, titre, touche, chronologie de la page, en plus de ce qu'il y a déjà ») ; V38 : le paramétrage aussi
-    : estPerso(jeuCourant()) ? ['fond', 'question', 'photo', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition']   // V94 : le questionnaire : ses questions, ses demandes photo
+    : estPerso(jeuCourant()) ? ['fond', 'parcours', 'question', 'photo', 'fiche', 'recap', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V102 : le parcours (son style, ses fenêtres), les fiches, le carnet, le lien internet   // V94 : le questionnaire : ses questions, ses demandes photo
     : ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition'];
   if(!permis.includes(famille)) famille = typ && typ !== 'enigme' ? typ : 'fond';
   if(famille !== 'enigme') finSolution();
@@ -2183,10 +2197,14 @@ function rendreCalques(){
   const box = $('calques'), fond = famille === 'fond', chrono = famille === 'chrono', trans = famille === 'transition', sn = famille === 'son';
   const qq = famille === 'enigme', pa = famille === 'param', pf = famille === 'persos';
   $('pgFonds').hidden = !fond; box.hidden = fond || chrono || trans || sn || qq || pa || pf; $('pgChrono').hidden = !chrono; $('pgTrans').hidden = !trans; $('pgSons').hidden = !sn; $('pgEnigme').hidden = !qq; $('pgParam').hidden = !pa; $('pgPersos').hidden = !pf;
+  $('pgParcours').hidden = famille !== 'parcours'; $('pgLien').hidden = famille !== 'lien';   // V102 : le parcours, le lien internet
+  if(famille !== 'parcours'){ const mv = M(); if(mv && mv.voirParcours) mv.voirParcours(''); }
   if(!fond){ const mv = M(); if(mv && mv.voirFond) mv.voirFond(null); }   // hors de l'onglet Fond : l'aperçu montre tous les fonds
   if(fond){ rendreFond(p); fenpTaille(p); cleCalques = ''; return; }   // V97 : une fenêtre : sa taille, sa place, puis son fond
   if(chrono){ rendreChrono(p); cleCalques = ''; return; }
   if(trans){ rendreTrans(p); cleCalques = ''; return; }
+  if(famille === 'parcours'){ box.hidden = true; rendreParcours(); cleCalques = ''; return; }
+  if(famille === 'lien'){ box.hidden = true; rendreLien(); cleCalques = ''; return; }
   if(sn){ rendreSons(p); if(p.type === 'fenetre') $('pgSons').insertAdjacentHTML('beforeend', fenMsgSon()); cleCalques = ''; return; }   // V63 ; V97 : une fenêtre : le son de son message
   if(qq){ if(p.type === 'enigme') rendreQ(p); else rendreQVide(p); cleCalques = ''; return; }   // V99 : un tableau sans énigme : « Énigme 1 », sa case pour la choisir
   if(pa){ rendreParam(p); cleCalques = ''; return; }
@@ -2205,9 +2223,9 @@ function rendreCalques(){
         <div class="dos-tete"${toZ ? ` data-zt="${esc(toZ)}"` : ''}><span>${x.cote ? '<b class="nom"></b><small></small>'
           : famille === 'image' || famille === 'video' ? '<b class="nom" id="imNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Le nom de l\'image"></b>'
           : famille === 'touche' ? '<b class="nom" id="toNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Ce qui est écrit sur la touche"></b>'   // V33 : son nom s'écrit ici
-          : `<b class="dos-sorte">${famille === 'titre' ? 'Le titre' : famille === 'question' ? 'La question' : famille === 'photo' ? 'La demande photo' : 'Le texte'}</b>`}</span>${toZ ? ztB(toZ, 'la touche') : ''}${x.cote
+          : `<b class="dos-sorte">${famille === 'titre' ? 'Le titre' : famille === 'question' ? 'La question' : famille === 'photo' ? 'La demande photo' : famille === 'fiche' ? 'La fiche' : famille === 'recap' ? 'Le carnet' : 'Le texte'}</b>`}</span>${toZ ? ztB(toZ, 'la touche') : ''}${x.cote
           ? `<button type="button" class="oeil" data-remettre="${esc(x.id)}">↩ Remettre</button>`
-          : (famille === 'titre' || famille === 'texte' || famille === 'question' || famille === 'photo' ? `<button type="button" class="oeil oeil-ic" data-oeil="${esc(x.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}"></button>` : '')   // une image, une touche : « Sur le téléphone / Sur l'ordinateur », dans son dossier
+          : (famille === 'titre' || famille === 'texte' || famille === 'question' || famille === 'photo' || famille === 'fiche' || famille === 'recap' ? `<button type="button" class="oeil oeil-ic" data-oeil="${esc(x.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}"></button>` : '')   // une image, une touche : « Sur le téléphone / Sur l'ordinateur », dans son dossier
             + '<button type="button" class="dos-suppr" id="fSuppr" title="Supprimer (ou la touche Suppr du clavier)">Supprimer</button>'}</div>
         ${x.cote ? '' : '<div class="fiche-el" id="elFiche"></div>'}</div>` : '';
     box.innerHTML = `<div class="onglets-dos${x ? ' ouvert' : ''}" role="tablist" aria-label="${esc(nom)}">${onglets}</div>${dossier}`;
@@ -2427,7 +2445,9 @@ function optionsFonction(j, e){
   if((pageCourante() || {}).type === 'fenetre') return (FENW && FENW.cle === 'envoi' ? [['fen:lire', 'Lire la vidéo (« Lire »)']] : []).concat([['fen:fermer', 'Fermer la fenêtre (« C’est noté »)'], ['fen:continuer', 'Continuer (la suite du jeu)'], ['fen:valider', 'Valider (Oui)'], ['fen:refuser', 'Refuser (Non)'], ['rien', 'Ne fait rien']]);   // V97
   if(e && e.voir) return [['revenir', 'Revenir là d’où l’on vient', 'elle se montre quand on vient voir cette page']];
   const nom = p => p.nom || 'Sans nom', MC = 'mis de côté : pas dans le jeu fini', autres = L => L.filter(p => p.id !== sel.page);
-  return [['rien', 'Ne fait rien pour l\'instant']].concat((pageCourante() || {}).type === 'enigme' ? [['indice', 'Demander un indice (« Un indice ? »)']] : []).concat([['demarrer', 'Démarrer le jeu', 'plein écran, puis la page suivante'], ['son', 'Démarrer une bande son', 'une voix lit un texte, ou un enregistrement'], ['suivant', 'Aller à la page suivante'],
+  return [['rien', 'Ne fait rien pour l\'instant']].concat((pageCourante() || {}).type === 'enigme' ? [['indice', 'Demander un indice (« Un indice ? »)']] : [])
+    .concat(estPerso(j) ? [['passer', 'Passer (la page suivante, sans répondre)'], ['telecharger', 'Télécharger les réponses', 'un fichier, photos comprises'], ['envoyer', 'Envoyer les réponses', 'propose de créer un compte']] : [])   // V102
+    .concat([['demarrer', 'Démarrer le jeu', 'plein écran, puis la page suivante'], ['son', 'Démarrer une bande son', 'une voix lit un texte, ou un enregistrement'], ['suivant', 'Aller à la page suivante'],
           ['retour', 'Revenir à la page précédente'], ['accueil', 'Revenir à l\'accueil'], ['video', 'Montrer une vidéo', 'en grand, avec le son'],
           ['#r', 'Reprendre depuis une page : le jeu continue depuis elle']]
     .concat(j.pages.map(p => ['page:' + p.id, 'Reprendre depuis « ' + nom(p) + ' »']), (j.cote || []).map(p => ['page:' + p.id, 'Reprendre depuis « ' + nom(p) + ' »', MC]),
@@ -2620,7 +2640,10 @@ function carrerTouche(p, e){   // la première image : la touche devient un carr
 /* V94 : l'encadré de la réponse (son texte dedans, son fond, sa forme, son contour) ; la demande photo (son thème, le filigrane de l'appareil, ce qu'on lit dessus) */
 const Q_FONDS = [['#fbf7ef', 'Crème'], ['#ffffff', 'Blanc'], ['#0b1513', 'Sombre'], ['transparent', 'Transparent'], ['#e8f3ef', 'Vert pâle'], ['#f6e7c9', 'Doré pâle']];
 const Q_CONT = [['', 'Aucun'], ['#7cc4b0', 'Vert'], ['#e8b15a', 'Doré'], ['#ffffff', 'Blanc'], ['#10140f', 'Noir']];
-const GUIDES = [['aucun', 'Aucun'], ['porte', 'Une porte au milieu'], ['meuble', 'Un meuble au milieu'], ['horizon', 'L’horizon au milieu'], ['visage', 'Un visage au milieu']];
+const GUIDES = [['aucun', 'Aucun'], ['porte', 'Une porte au milieu'], ['meuble', 'Un meuble au milieu'], ['horizon', 'L’horizon au milieu'], ['visage', 'Un visage au milieu']]
+  .concat(window.Parcours ? Parcours.ANGLES.map(a => ['mq-' + a[0], 'Mannequin : ' + a[1].toLowerCase()]).concat(Parcours.ANGLES_CHIEN.map(a => ['mq-chien-' + a[0], 'Chien : ' + a[1].toLowerCase()])) : []);   // V102 : les mannequins (la tête tous les 45°, le chien)
+const PLUS_Q = [['oui', 'Oui'], ['non', 'Non']];
+const SORTES_F = [['personnage', 'Des personnages'], ['animal', 'Un animal'], ['piece', 'Des pièces'], ['cachette', 'Des cachettes']];
 const segQ = (k, L, v) => `<div class="seg" data-qseg="${k}" role="group">${L.map(([x, n]) => `<button type="button" data-v="${esc(x)}" aria-pressed="${x === v}">${n}</button>`).join('')}</div>`;
 function encadreQ(e){
   if(e.type === 'question'){ const r = e.rep || (e.rep = {});
@@ -2629,18 +2652,30 @@ function encadreQ(e){
       + `<div class="oui-non"><span class="lib">Sa forme</span>${segQ('forme', [['carre', 'Carrée'], ['arrondi', 'Arrondie'], ['pilule', 'Pilule']], r.forme || 'arrondi')}</div>`
       + `<div class="oui-non"><span class="lib">Son contour</span>${segQ('contour', Q_CONT, r.contour == null ? '#7cc4b0' : r.contour)}</div>`
       + `<div class="oui-non"><span class="lib">Son épaisseur</span>${segQ('epais', [['fin', 'Fin'], ['epais', 'Épais']], r.epais || 'fin')}</div>`
-      + `<div class="oui-non"><span class="lib">La réponse</span>${segQ('lignes', [['1', 'Une ligne'], ['3', 'Plusieurs lignes']], String(r.lignes || 3))}</div>`; }
+      + `<div class="oui-non"><span class="lib">La réponse</span>${segQ('lignes', [['1', 'Une ligne'], ['3', 'Plusieurs lignes']], String(r.lignes || 3))}</div>`
+      + `<div class="oui-non"><span class="lib">Le « ＋ » dessous</span>${segQ('plus', PLUS_Q, e.plus === false ? 'non' : 'oui')}</div>`; }   // V102 : une case de plus, une fois celle-ci remplie
+  if(e.type === 'fiche' && window.Parcours){ const F = Parcours.FICHES[e.sorte] || Parcours.FICHES.personnage, C = e.champs || {};   // V102 : la fiche : sa sorte, ses cases (leur titre, ce qui est écrit dedans), sa touche « ＋ »
+    return qTitre('La fiche') + `<div class="oui-non"><span class="lib">Ce qu’elle demande</span>${segQ('sorte', SORTES_F, e.sorte || 'personnage')}</div>`
+      + `<label class="champ"><span class="lib">Écrit après « ＋ »</span><textarea rows="1" class="t1" data-qch="ajout" placeholder="${esc(F.ajout + (F.nomme || F.liste ? '' : ' 2'))}">${esc(e.ajout || '')}</textarea></label>`
+      + (F.champs || []).map(c => qTitre('La case « ' + c[1] + ' »') + `<label class="champ"><span class="lib">Son titre</span><textarea rows="1" class="t1" data-fch="${c[0]}|lib" placeholder="${esc(c[1])}">${esc((C[c[0]] || {}).lib || '')}</textarea></label>`
+        + `<label class="champ"><span class="lib">Écrit dedans, en gris</span><textarea rows="1" class="t1" data-fch="${c[0]}|ph" placeholder="${esc(c[2] || '—')}">${esc((C[c[0]] || {}).ph || '')}</textarea></label>`).join('')
+      + (F.angles ? qTitre('Les photos') + `<label class="champ"><span class="lib">Leur titre</span><textarea rows="1" class="t1" data-fch="photos|lib" placeholder="${esc(F.libPhotos)}">${esc((C.photos || {}).lib || '')}</textarea></label>`
+        + `<div class="pf-mqs" aria-hidden="true">${F.angles.map(a => `<span title="${esc(a[1])}">${Parcours.mannequin(F.chien ? 'chien' : 'tete', a[0])}</span>`).join('')}</div>` : '')
+      + (F.note ? `<label class="champ"><span class="lib">Sous les photos</span><textarea rows="2" data-qch="note" placeholder="${esc(F.note)}">${esc(e.note || '')}</textarea></label>` : ''); }
+  if(e.type === 'recap') return qTitre('Le carnet') + '<p class="aide">Il reprend chaque page du parcours : chaque question et sa réponse (« — » si elle est vide), les photos en petit, « Modifier » pour revenir à la page. Ses mots se changent dans « Le parcours ».</p>';
   if(e.type === 'photo') return qTitre('La photo') + `<label class="champ"><span class="lib">Son thème</span><textarea rows="1" class="t1" data-qch="theme" placeholder="Ex. : L’entrée">${esc(e.theme || '')}</textarea></label>`
       + `<div class="oui-non"><span class="lib">Le filigrane de l’appareil</span>${segQ('guide', GUIDES, e.guide || 'aucun')}</div>`
       + `<label class="champ"><span class="lib">Ce qu’on lit sur l’appareil photo</span><textarea rows="1" data-qch="aide" placeholder="Ex. : Mets la porte au milieu du cadre">${esc(e.aide || '')}</textarea></label>`;
   return '';
 }
 function brancherEncadreQ(f, e){
-  if(e.type !== 'question' && e.type !== 'photo') return;
-  const cible = k => e.type === 'question' && k !== 'theme' && k !== 'guide' && k !== 'aide' ? (e.rep || (e.rep = {})) : e;
+  if(e.type !== 'question' && e.type !== 'photo' && e.type !== 'fiche') return;
+  const cible = k => e.type === 'question' && k !== 'theme' && k !== 'guide' && k !== 'aide' && k !== 'plus' ? (e.rep || (e.rep = {})) : e;
+  f.querySelectorAll('[data-fch]').forEach(t => t.oninput = () => { const [c, k] = t.dataset.fch.split('|'); e.champs = e.champs || {}; e.champs[c] = e.champs[c] || {}; e.champs[c][k] = t.value; changer(true); });   // V102
   f.querySelectorAll('[data-qch]').forEach(t => t.oninput = () => { cible(t.dataset.qch)[t.dataset.qch] = t.value; changer(true); if(t.dataset.qch === 'theme') rendreCalques(); });
   f.querySelectorAll('[data-qseg]').forEach(g => g.addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if(!b) return; const k = g.dataset.qseg;
-    cible(k)[k] = k === 'lignes' ? +b.dataset.v : b.dataset.v; g.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); changer(true); }));
+    cible(k)[k] = k === 'lignes' ? +b.dataset.v : k === 'plus' ? b.dataset.v !== 'non' : b.dataset.v;
+    if(k === 'sorte' && window.Parcours){ const F = Parcours.FICHES[b.dataset.v]; e.texte = F.nom; e.cle = {personnage: 'personnages', animal: 'animal', piece: 'pieces', cachette: 'cachettes'}[b.dataset.v]; delete e.champs; setTimeout(() => { rendreCalques(); rendreFiche(); }, 0); } g.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); changer(true); }));
 }
 function rendreFiche(){
   const p = pageCourante(), e = elCourant(), f = $('elFiche');   // la fiche n'existe que dans le dossier ouvert
@@ -2685,7 +2720,7 @@ function rendreFiche(){
           galerie: toBande ? `<div class="fonds-galerie q-galerie">${grilleImages('son', fs.enreg, false, jeuCourant())}</div>` : ''}, fs.enreg, fs.texte) + '</div>' : '')
       + htmlEffet(e, e.id);   // V66 : son effet visuel
   }
-  if(e.type === 'texte' || e.type === 'question' || e.type === 'photo'){   // un titre, un texte : son texte, puis sa ligne d'outils, puis sa voix (V94 : une question, une demande photo : pareil, puis leur encadré) (sa place, sa largeur : dans l'aperçu ; le reste : clic droit)
+  if(e.type === 'texte' || e.type === 'question' || e.type === 'photo' || e.type === 'fiche' || e.type === 'recap'){   // un titre, un texte : son texte, puis sa ligne d'outils, puis sa voix (V94 : une question, une demande photo : pareil, puis leur encadré) (sa place, sa largeur : dans l'aperçu ; le reste : clic droit)
     const pol0 = e.style === 'titre' ? 'elegante' : 'simple';
     const ce = 'el|' + e.id;   // V62 : ses outils au bout de sa case (le stylo)
     f.innerHTML = `<div class="champ champ-seul"><span class="zt-l" data-zt="${esc(ce)}"><textarea id="fEcrit" rows="1" spellcheck="true" aria-label="${e.style === 'titre' ? 'Le titre' : 'Le texte'}"></textarea>${ztB(ce, e.style === 'titre' ? 'le titre' : 'le texte')}</span></div>`
@@ -2798,6 +2833,8 @@ function ajouter(g, image){
   else if(g === 'texte'){ e.type = 'texte'; e.style = 'normal'; e.texte = 'Un texte.'; }
   else if(g === 'question'){ e.type = 'question'; e.texte = 'Question ' + (p.elements.filter(x => x.type === 'question').length + 1) + ' ?'; e.rep = {ph: 'Ta réponse', fond: '#fbf7ef', forme: 'arrondi', contour: '#7cc4b0', epais: 'fin'}; }   // V94
   else if(g === 'photo'){ e.type = 'photo'; const n = p.elements.filter(x => x.type === 'photo').length + 1; e.theme = 'Photo ' + n; e.texte = 'Photo ' + n; e.guide = 'aucun'; e.aide = ''; }   // V94
+  else if(g === 'fiche'){ e.type = 'fiche'; e.sorte = 'personnage'; e.cle = 'personnages'; e.texte = 'Personnage'; }   // V102
+  else if(g === 'recap'){ e.type = 'recap'; e.texte = ''; }   // V102
   else { e.type = 'touche'; e.texte = 'Touche ' + (p.elements.filter(x => x.type === 'touche').length + 1); e.fonction = {type: 'rien'}; }
   const deja = p.elements.filter(x => genre(x) === g).length;
   p.elements.push(e);
@@ -2807,6 +2844,7 @@ function ajouter(g, image){
     m.y = Math.min(90, m.y + deja*(g === 'touche' ? 8 : 5));
     p.mises[f][e.id] = m;
     if(p.type === 'fenetre') placerDansFen(p, f, e, g);   // V97 : dans une fenêtre, sous ce qui y est déjà
+    if(estPerso(jeuCourant())) m.y = Math.max(0, ...p.elements.filter(x => x !== e).map(x => +mise(p, f, x.id).y || 0)) + 6;   // V102 : le parcours est en colonne : à la suite
   });
   sel.el = e.id; ficheOuverte = true; changer(true);
   return e;
@@ -3417,7 +3455,8 @@ function dossierQ(p, X, b){
       + `<button type="button" class="petit${qSol ? ' actif' : ''}" id="qSol" data-a="sol" aria-pressed="${qSol}">${qSol ? '✓ Fini de placer' : '✥ Placer la solution sur le plan'}</button></div>`;
   }
   else if(b.id === 'temoignages'){
-    h += qChamp('Le titre', 'temoignages.titre', X.temoignages.titre) + `<span class="lib">Les personnages (${X.personnages.length})</span>`;
+    h += qChamp('Le titre', 'temoignages.titre', X.temoignages.titre) + qChamp('La touche d’un témoignage enregistré', 'temoignages.ecouter', X.temoignages.ecouter) + qChamp('La touche d’un témoignage filmé', 'temoignages.regarder', X.temoignages.regarder)   // V102 : « Écouter / Regarder son témoignage » s'écrivent
+      + `<span class="lib">Les personnages (${X.personnages.length})</span>`;
     X.personnages.forEach((pe, k) => {
       h += `<div class="q-perso" data-perso="${esc(pe.id)}">${qChamp('Son nom', 'personnages.' + k + '.nom', pe.nom)}
         <div class="ligne-coul"><span class="lib">Sa couleur</span>${ddCoul('Sa couleur', c => 'coul:' + k + ':' + c, pe.couleur, E.COULEURS, 'pt', true)}</div>
@@ -3593,6 +3632,8 @@ function dossierQ(p, X, b){
       + qTitre('Les indices') + `<div class="onglets-dos q-fenp q-inds" role="tablist" aria-label="Les indices">` + X.indices.map((t, k) => T('indice', k, 'Indice ' + (k + 1), t)).join('')
       + `<button type="button" class="dos ajout" data-a="fenp+:0" aria-label="Un indice de plus">${X.indices.length ? '＋' : '＋ Ajouter'}</button></div>`;
     apres.push(['La touche', `<p class="q-aide">${esc(AIDE_ZONE_I)}</p>` + `<div class="onglets-dos q-fenp" role="tablist" aria-label="La touche"><button type="button" role="tab" class="dos" data-a="tind:0">${esc(X.indiceBouton || 'Un indice ?')}</button></div>`]); }   // V101 (Luc : « il faut juste une touche ») : une touche de la page   // V98 : la zone de la touche « Un indice ? » (son fond, ses textes, ses images…)
+  if(b.id === 'etat' && X.astuces) h += qChamp('Un pion choisi ({nom})', 'astuces.choisi', X.astuces.choisi, true) + qChamp('Personne n’est placé ({heure})', 'astuces.personne', X.astuces.personne, true) + qChamp('Un trajet impossible ({nom}, {trajet})', 'astuces.impossible', X.astuces.impossible, true) + qChamp('Ils se croisent ({heure}, {noms}, {lieu})', 'astuces.croise', X.astuces.croise, true);   // V102 : les phrases d'état du plan
+  if(b.id === 'reponse' && X.astuces) apres.push(['Les mots de la fin', qChamp('Une réponse donnée, quand d’autres manquent', 'astuces.enregistre', X.astuces.enregistre) + qChamp('La touche pour rejouer (quand il n’y a pas de suite)', 'astuces.rejouer', X.astuces.rejouer), 'mots']);   // V102 : « ✓ Réponse enregistrée », « Rejouer »
   if(b.id === 'reponse' && ['grille', 'plan', 'ordre'].includes(X.modele) && X.astuces){ const k = X.modele === 'plan' ? 'pion' : X.modele === 'ordre' ? 'glisse' : 'mur';   // V101 : les petits messages du jeu (avant : écrits dans le moteur)
     apres.push(['Les petits messages du jeu', `<p class="q-aide">${esc(AIDE_ASTUCE)}</p>` + qChamp({mur: 'Contre un mur', pion: 'Quand aucun pion n’est choisi', glisse: 'Pour glisser une vignette'}[k], 'astuces.' + k, X.astuces[k], true) + fenOuvre('astuce', 'Les petits messages du jeu', X.astuces[k])]); }
   if(b.id !== 'indices' && b.id !== 'pieges' && (eb || p.sousDe) && !b.cache) apres.push(['La zone', `<p class="q-aide">${esc(AIDE_ZONE)}</p>` + zoneOuvre(b.id, 'Fond, textes, images')]);   // V98 : chaque bloc : sa zone
@@ -5262,7 +5303,7 @@ const J_NOMS = {concept: 'Son concept', histoire: 'Création de l’histoire', p
 function choisirJOng(k){ jOng = J_NOMS[k] ? k : 'concept';
   document.querySelectorAll('#jFam [data-jf]').forEach(b => { const o = b.dataset.jf === jOng; b.setAttribute('aria-selected', String(o)); b.tabIndex = o ? 0 : -1; });
   document.querySelectorAll('#p-jeu [data-jo]').forEach(d => { d.hidden = d.dataset.jo !== jOng; });
-  $('jTitreFam').textContent = J_NOMS[jOng]; if(window.majFlechesJ) majFlechesJ(); majDiscussion(); if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'enigmesH'){ rendreEnigmesIA(); const j0 = jeuCourant(), H0 = j0 && histDe(j0), e0 = H0 && enigmeSel(H0); if(e0 && e0.modele && !e0.echange.length) demarrerEnigme(e0, debutEnigme(H0, e0)); } if(jOng === 'persosH') rendreListeH('persosH'); if(jOng === 'tableauxH') rendreTableauxIA(); if(LST && LST[jOng]) autoListe(jOng); if(jOng === 'images'){ rendreImagesH(); autoImages(); } if(jOng === 'videos'){ rendreVideosJ(); autoVideos(); } }
+  $('jTitreFam').textContent = J_NOMS[jOng]; if(window.majFlechesJ) majFlechesJ(); majDiscussion(); if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'enigmesH'){ rendreEnigmesIA(); const j0 = jeuCourant(), H0 = j0 && histDe(j0), e0 = H0 && enigmeSel(H0); if(e0 && e0.modele && !e0.echange.length) demarrerEnigme(e0, debutEnigme(H0, e0)); } if(jOng === 'persosH'){ rendreListeH('persosH'); rendreGens(); } if(jOng === 'tableauxH') rendreTableauxIA(); if(LST && LST[jOng]) autoListe(jOng); if(jOng === 'images'){ rendreImagesH(); autoImages(); } if(jOng === 'videos'){ rendreVideosJ(); autoVideos(); } }
 $('jFam').onclick = ev => { const b = ev.target.closest('[data-jf]'); if(b) choisirJOng(b.dataset.jf); };
 /* V90 (Luc, 10/12 : « sur la page première de jeu, on n'a pas la flèche de gauche, on n'a pas la flèche de droite ») : les onglets de « Le jeu » ont leurs ‹ ›, comme ceux d'une page */
 (function(){ const f = $('jFam'), bo = $('jFamBoite'), G = $('jFamG'), D = $('jFamD'); let gl = null;
@@ -6915,7 +6956,198 @@ function creerJeuUtil(u){
   const n = j.pages.filter(p => p.type === 'enigme').length;
   etat('« ' + nom + ' » est créé : ' + j.pages.length + ' pages, dont ' + n + ' énigme' + (n > 1 ? 's' : '') + ' ✓', 'ok'); setTimeout(montrerEtat, 4000);
 }
+/* ---------- V102 : « Le parcours » (Luc : le style de la maquette « Sur la piste », proposé ; tout se change) : le fond, les couleurs, les polices, la photo de l'accueil,
+   et tous les mots du parcours (l'en-tête, « Mode d'emploi », « Discuter avec l'IA », « Mon espace », l'envoi, le carnet) ; chaque fenêtre se voit dans l'aperçu ---------- */
+const PAR_COUL = {papier: [['#fff7e8', 'Crème'], ['#ffffff', 'Blanc'], ['#f3efe6', 'Lin'], ['#e8f3ef', 'Vert pâle'], ['#14201d', 'Nuit']],
+  encre: [['#113e39', 'Vert sombre'], ['#14201d', 'Noir'], ['#3a2a17', 'Brun'], ['#fbf7ef', 'Ivoire']],
+  vert: [['#096457', 'Vert de la maquette'], ['#1d4e89', 'Bleu'], ['#8a2d2d', 'Rouge'], ['#5b3f8c', 'Violet'], ['#a0631c', 'Ocre']],
+  etiquette: [['#925117', 'Brun orangé'], ['#096457', 'Vert'], ['#8a2d2d', 'Rouge'], ['#6d6d6d', 'Gris']]};
+const PAR_POL = () => [['georgia', 'Georgia'], ['arial', 'Arial']].concat(POLICES.filter(x => x[0] !== 'georgia' && x[0] !== 'arial').map(x => [x[0], x[1]]));
+const PAR_TXT = [['L’en-tête', '', [['marque', 'Le nom à côté de la boussole'], ['emploi', 'Le lien « Mode d’emploi »'], ['ia', 'Le lien « Discuter avec l’IA »'], ['espace', 'Le lien « Mon espace »'], ['etape', 'L’étape ({n} : la page, {t} : leur nombre)'], ['retour', 'Le retour, en haut']]],
+  ['Le mode d’emploi', 'emploi', [['emploiTitre', 'Son titre'], ['emploiTexte', 'Son texte']]],
+  ['Discuter avec l’IA', 'ia', [['iaTitre', 'Son titre'], ['iaIntro', 'Sa première phrase'], ['iaPh', 'Dans la case, en gris'], ['iaEnvoyer', 'La touche'], ['iaRemplir', 'Quand l’IA propose de remplir les cases'], ['iaOui', 'Oui'], ['iaNon', 'Non']]],
+  ['Mon espace', 'espace', [['espaceTitre', 'Son titre'], ['espaceTexte', 'Son texte'], ['espaceCreer', 'Créer un compte'], ['espaceConnexion', 'Se reconnecter'], ['email', 'L’adresse e-mail'], ['mdp', 'Le mot de passe'], ['confirmation', 'La confirmation'], ['oubli', 'Mot de passe oublié'], ['deconnexion', 'Se déconnecter'], ['enregistre', 'Quand c’est enregistré']]],
+  ['L’envoi des réponses', 'envoi', [['envoiTitre', 'Son titre'], ['envoiTexte', 'Son texte'], ['envoiSans', 'Sans compte'], ['envoye', 'Une fois envoyé']]],
+  ['Le carnet', '', [['vide', 'Une réponse vide'], ['modifier', '« Modifier »'], ['synthese', 'Ce que l’IA a retenu']]]];
+let parVoir = '';
+function parcoursDe(){ const j = persoJeu(); if(!j.parcours || typeof j.parcours !== 'object') j.parcours = {}; const X = j.parcours; X.style = X.style || {}; X.textes = X.textes || {}; X.lien = X.lien || {adresse: (window.Parcours || {}).ADRESSE0 || 'creation-d-un-jeu-personnalise', anciennes: []}; return X; }
+function rendreParcours(){
+  const box = $('pgParcours'); if(!box || !window.Parcours) return; const X = parcoursDe(), S0 = Parcours.STYLE0, T0 = Parcours.TEXTES0, st = k => X.style[k] || S0[k];
+  const ligne = (lib, k, L) => `<div class="oui-non"><span class="lib">${esc(lib)}</span>${segQ(k, L, st(k))}</div>`;
+  const ph = trouver(P.images, X.style.photo);
+  let h = qTitre('Le style') + ligne('Le fond', 'fond', [['papier', 'Le papier'], ['uni', 'Une couleur unie']]) + ligne('Sa couleur', 'papier', PAR_COUL.papier) + ligne('Les lettres', 'encre', PAR_COUL.encre)
+    + ligne('La touche principale', 'vert', PAR_COUL.vert) + ligne('Les petites étiquettes', 'etiquette', PAR_COUL.etiquette) + ligne('Les titres', 'titres', PAR_POL()) + ligne('Le texte', 'texte', PAR_POL())
+    + qTitre('La photo de l’accueil') + `<div class="pc-photos"><button type="button" class="pc-ph${ph ? '' : ' choisi'}" data-pphoto="" title="La photo proposée"><img src="../moteur/parcours/accueil.webp" alt=""></button>`
+    + P.images.filter(im => im.type === 'photo').slice(0, 40).map(im => `<button type="button" class="pc-ph${im.id === X.style.photo ? ' choisi' : ''}" data-pphoto="${esc(im.id)}" title="${esc(im.nom || '')}"><img src="${esc(vign(im))}" alt=""></button>`).join('') + '</div>';
+  PAR_TXT.forEach(([t, k, L]) => { h += `<p class="q-partie-t pc-t">${esc(t)}${k ? `<button type="button" class="petit pc-voir" data-pvoir="${k}" aria-pressed="${parVoir === k}">${parVoir === k ? 'Le cacher' : 'Le voir dans l’aperçu'}</button>` : ''}</p>`
+    + L.map(([c, lib]) => `<label class="champ"><span class="lib">${esc(lib)}</span><textarea rows="1" class="t1" data-ptxt="${c}" data-pg="${k}" placeholder="${esc(T0[c])}">${esc(X.textes[c] || '')}</textarea></label>`).join(''); });
+  box.innerHTML = h;
+  box.onclick = ev => { const b = ev.target.closest('button'); if(!b) return;
+    const g = b.closest('[data-qseg]'); if(g && b.dataset.v != null){ X.style[g.dataset.qseg] = b.dataset.v; changer(true); rendreParcours(); return; }
+    if(b.dataset.pphoto != null){ if(b.dataset.pphoto) X.style.photo = b.dataset.pphoto; else delete X.style.photo; changer(true); rendreParcours(); return; }
+    if(b.dataset.pvoir){ parVoir = parVoir === b.dataset.pvoir ? '' : b.dataset.pvoir; const m = M(); if(m && m.voirParcours) m.voirParcours(parVoir); rendreParcours(); } };
+  box.querySelectorAll('[data-ptxt]').forEach(t => { t.oninput = () => { if(t.value.trim()) X.textes[t.dataset.ptxt] = t.value; else delete X.textes[t.dataset.ptxt]; changer(true); };
+    t.onfocus = () => { const k = t.dataset.pg; if(k && parVoir !== k){ parVoir = k; const m = M(); if(m && m.voirParcours) m.voirParcours(k); box.querySelectorAll('[data-pvoir]').forEach(x => { x.setAttribute('aria-pressed', String(x.dataset.pvoir === k)); x.textContent = x.dataset.pvoir === k ? 'Le cacher' : 'Le voir dans l’aperçu'; }); } }; });
+  const m = M(); if(m && m.voirParcours) m.voirParcours(parVoir);
+}
+/* ---------- V102 : « Le lien internet » (Luc : le lien public du parcours, Copier, Ouvrir ; son QR code, à télécharger ; le nom de l'adresse se change, l'ancien lien mène au nouveau) ---------- */
+const PAGE_PARCOURS = () => '<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#fff7e8">\n<title>Création d’un jeu personnalisé</title>\n'
+  + '<!-- V102 : le lien public du parcours « Création d’un jeu personnalisé » (le moteur : /moteur/?jouer=j-perso). Pas de manifeste. -->\n<style>html,body{margin:0;height:100%;background:#fff7e8}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>\n</head>\n<body>\n'
+  + '<iframe src="/moteur/?jouer=j-perso" title="Création d’un jeu personnalisé" allow="camera; clipboard-write; fullscreen"></iframe>\n</body>\n</html>\n';
+const PAGE_REDIRIGE = a => '<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<title>Création d’un jeu personnalisé</title>\n<meta http-equiv="refresh" content="0; url=/' + a + '/">\n<link rel="canonical" href="/' + a + '/">\n'
+  + '<script>location.replace("/' + a + '/" + location.search + location.hash)</script>\n</head>\n<body><p><a href="/' + a + '/">Création d’un jeu personnalisé</a></p></body>\n</html>\n';
+const lienPublic = a => location.origin + '/' + a + '/';
+const slugAdr = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+function rendreLien(){
+  const box = $('pgLien'); if(!box) return; const L = parcoursDe().lien, url = lienPublic(L.adresse);
+  box.innerHTML = qTitre('Le lien du parcours') + `<p class="pl-url"><a id="plUrl" href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></p>`
+    + '<div class="rangee"><button type="button" class="petit" id="plCopier">Copier</button><button type="button" class="petit" id="plOuvrir">Ouvrir ↗</button></div>'
+    + qTitre('Son QR code') + '<figure class="pl-qr"><canvas id="plQR"></canvas></figure><div class="rangee"><button type="button" class="petit" id="plQRimg">Télécharger le QR code (image)</button></div>'
+    + qTitre('Le nom de l’adresse') + `<label class="champ"><span class="lib">Le nom dans le lien</span><textarea rows="1" class="t1" id="plNom">${esc(L.adresse)}</textarea></label>`
+    + '<div class="rangee"><button type="button" class="petit" id="plChanger">Changer l’adresse</button></div><p class="aide">L’ancien lien reste valable : il mène au nouveau.</p>'
+    + (L.anciennes.length ? '<p class="aide">Les anciens liens : ' + L.anciennes.map(a => esc(lienPublic(a))).join(', ') + '</p>' : '');
+  try{ QR.dessiner($('plQR'), url, {px: 5}); }catch(e){ $('plQR').closest('figure').hidden = true; }
+  $('plCopier').onclick = async () => { try{ await navigator.clipboard.writeText(url); etat('Le lien est copié ✓', 'ok'); }catch(e){ etat('Copie refusée par le navigateur : sélectionne le lien.', 'err'); } };
+  $('plOuvrir').onclick = () => window.open(url, '_blank', 'noopener');
+  $('plQRimg').onclick = () => { const c = document.createElement('canvas'); try{ QR.dessiner(c, url, {px: 16, titre: 'Création d’un jeu personnalisé'}); }catch(e){ return; }
+    c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'QR code - ' + L.adresse + '.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, 'image/png'); };
+  $('plChanger').onclick = async () => { const n = slugAdr($('plNom').value); if(!n){ etat('Écris un nom pour l’adresse.', 'err'); return; } if(n === L.adresse){ etat('C’est déjà cette adresse.', 'ok'); return; }
+    if(!cle){ ouvrirCle('Pour changer l’adresse, il faut ta clé GitHub (une fois sur cet appareil).'); return; }
+    if(enCours){ etat('Un envoi est en cours : réessaie dans un moment.', 'err'); return; }
+    const vieux = [L.adresse].concat(L.anciennes).filter(a => a !== n);
+    enCours = true; etat('Changement de l’adresse…');
+    try{ await envoyer([{chemin: n + '/index.html', texte: PAGE_PARCOURS()}].concat(vieux.map(a => ({chemin: a + '/index.html', texte: PAGE_REDIRIGE(n)}))), 'Atelier : le lien du parcours devient « ' + n + ' »');
+      L.anciennes = vieux; L.adresse = n; changer(true); rendreLien(); etat('La nouvelle adresse est en ligne ✓ (l’ancienne y mène)', 'ok'); }
+    catch(r){ etat('L’adresse n’a pas pu changer : réessaie.', 'err'); }
+    finally{ enCours = false; } };
+}
+/* ---------- V102 : le classement des jeux (Luc : « trier par création, modification, nom, occasion ; filtrer par état et par origine ; des dossiers que je crée ; chercher un mot »).
+   Trois petites listes discrètes (dd) et une case pour chercher, au-dessus de la liste des jeux ; « Mon ordre » garde l'ordre de Luc (P.jeux).
+   Un jeu : clic droit (ou ⋯) : son état, son dossier. Les réglages de la vue restent sur l'appareil (atelier-classement) ; les dossiers et l'état vont avec les jeux. ---------- */
+const K_CLASSE = 'atelier-classement';
+const ETATS_J = [['brouillon', 'Brouillon'], ['concept', 'Concept reçu'], ['encours', 'En cours'], ['pret', 'Prêt'], ['joue', 'Joué']];
+const TRIS_J = [['perso', 'Mon ordre'], ['cree', 'Création'], ['modif', 'Modification'], ['nom', 'Nom'], ['occasion', 'Occasion']];
+let classe = {tri: 'perso', etat: '', origine: '', dossier: '', q: ''};
+try{ Object.assign(classe, JSON.parse(localStorage.getItem(K_CLASSE) || '{}')); }catch(e){}
+const garderClasse = () => { try{ localStorage.setItem(K_CLASSE, JSON.stringify(Object.assign({}, classe, {q: ''}))); }catch(e){} };
+const etatJ = j => (j.classe && j.classe.etat) || (j.origine ? 'concept' : j.enLigne ? 'pret' : 'brouillon');
+const occasionJ = j => String((j.origine && j.origine.occasion) || j.occasion || '').trim();
+const sansAcc = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function jeuxClasses(){
+  const q = sansAcc(classe.q).trim();
+  let L = P.jeux.filter(j => (!classe.etat || etatJ(j) === classe.etat) && (!classe.origine || (classe.origine === 'atelier' ? !j.origine : j.origine && (classe.origine === 'parcours' || (j.origine.compte || '') === classe.origine)))
+    && (!classe.dossier || ((j.classe || {}).dossier || '') === classe.dossier)
+    && (!q || sansAcc([j.nom, j.concept, occasionJ(j), (j.origine || {}).compte].join(' ')).includes(q)));
+  const t = classe.tri, d = j => t === 'cree' ? (j.cree || '') : (j.maj || j.cree || '');
+  if(t === 'cree' || t === 'modif') L = L.slice().sort((a, b) => d(b).localeCompare(d(a)));
+  else if(t === 'nom') L = L.slice().sort((a, b) => sansAcc(a.nom).localeCompare(sansAcc(b.nom)));
+  else if(t === 'occasion') L = L.slice().sort((a, b) => sansAcc(occasionJ(a) || '~').localeCompare(sansAcc(occasionJ(b) || '~')));
+  return L;
+}
+function rendreClasse(){
+  const z = $('mClasse'); if(!z) return; const D = P.dossiersJeux || [], comptesO = [...new Set(P.jeux.filter(j => j.origine && j.origine.compte).map(j => j.origine.compte))];
+  const nomEtat = k => (ETATS_J.find(x => x[0] === k) || [0, ''])[1];
+  const vue = classe.etat ? nomEtat(classe.etat) : classe.origine ? (classe.origine === 'atelier' ? 'Faits dans l’atelier' : classe.origine === 'parcours' ? 'Venus du parcours' : classe.origine) : 'Tous';
+  if(!z.dataset.fait){ z.dataset.fait = '1';
+    z.innerHTML = '<input type="search" id="mCherche" class="m-cherche" placeholder="Chercher un jeu…" aria-label="Chercher un jeu" autocomplete="off"><div class="m-dds"></div>';
+    $('mCherche').oninput = () => { classe.q = $('mCherche').value; listeMenuJeux(); };
+    z.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if(!b) return; const [k, v] = b.dataset.a.split(':');
+      if(k === 'tri') classe.tri = v; else if(k === 'etat'){ classe.etat = v; classe.origine = ''; } else if(k === 'orig'){ classe.origine = b.dataset.v || ''; classe.etat = ''; } else if(k === 'dos') classe.dossier = v;
+      else if(k === 'ndos'){ const id = nouvelId('d'), n = (P.dossiersJeux || []).length + 1; P.dossiersJeux = (P.dossiersJeux || []).concat({id, nom: 'Dossier ' + n}); classe.dossier = id; changer(true); setTimeout(() => renommerDossier(id), 30); }
+      garderClasse(); setTimeout(rendreClasse, 0); }); }
+  z.querySelector('.m-dds').innerHTML = dd('Trier : ' + esc((TRIS_J.find(x => x[0] === classe.tri) || TRIS_J[0])[1]), TRIS_J.map(([k, t]) => ddOpt('tri:' + k, classe.tri === k, esc(t))).join(''), {cls: 'm-dd', titre: 'Trier les jeux'})
+    + dd('Voir : ' + esc(vue), ddOpt('etat:', !classe.etat && !classe.origine, 'Tous') + ETATS_J.map(([k, t]) => ddOpt('etat:' + k, classe.etat === k, esc(t))).join('')
+      + ddOpt('orig:', classe.origine === 'atelier', 'Faits dans l’atelier').replace('data-a="orig:"', 'data-a="orig:" data-v="atelier"') + ddOpt('orig:', classe.origine === 'parcours', 'Venus du parcours').replace('data-a="orig:"', 'data-a="orig:" data-v="parcours"')
+      + comptesO.map(c => ddOpt('orig:', classe.origine === c, esc('De ' + c)).replace('data-a="orig:"', `data-a="orig:" data-v="${esc(c)}"`)).join(''), {cls: 'm-dd', titre: 'Filtrer les jeux'})
+    + dd('Dossier : ' + esc(classe.dossier ? ((D.find(d => d.id === classe.dossier) || {}).nom || 'Tous') : 'Tous'), ddOpt('dos:', !classe.dossier, 'Tous') + D.map(d => ddOpt('dos:' + d.id, classe.dossier === d.id, esc(d.nom))).join('') + ddOpt('ndos:', false, '＋ Un dossier'), {cls: 'm-dd', titre: 'Les dossiers'});
+  listeMenuJeux();
+}
+function listeMenuJeux(){   // V102 : la liste du menu ☰ (à ne pas confondre avec listeJeux, le menu sous le titre)
+  const L = jeuxClasses(), D = P.dossiersJeux || [];
+  $('mListe').innerHTML = (L.map(j => `<button type="button" class="menu-item" data-j="${esc(j.id)}" aria-current="${j.id === sel.jeu}"><i aria-hidden="true">•</i>${esc(j.nom || 'Sans nom')}${j.origine && j.origine.compte ? `<small class="m-orig">${esc(j.origine.compte)}</small>` : ''}${j.enLigne ? '<small class="en-ligne">en ligne</small>' : ''}<span class="m-plus" data-jm="${esc(j.id)}" role="button" aria-label="Son état, son dossier" title="Son état, son dossier"></span></button>`).join('')
+    || '<p class="m-rien">Aucun jeu ici.</p>') + (classe.dossier ? `<button type="button" class="menu-item m-dosr" data-dosr="${esc(classe.dossier)}">Renommer ce dossier</button>` : '');
+  $('mListe').querySelectorAll('[data-j]').forEach(b => { b.onclick = ev => { const m = ev.target.closest('[data-jm]'); if(m){ ev.stopPropagation(); menuClasse(m.dataset.jm, ev.clientX, ev.clientY); return; } ouvrirJeu(b.dataset.j); fermerMenu(); };
+    b.oncontextmenu = ev => { ev.preventDefault(); menuClasse(b.dataset.j, ev.clientX, ev.clientY); }; });
+  const r = $('mListe').querySelector('[data-dosr]'); if(r) r.onclick = () => renommerDossier(r.dataset.dosr);
+}
+function menuClasse(id, x, y){ const j = P.jeux.find(z => z.id === id); if(!j) return; const D = P.dossiersJeux || [], e = etatJ(j), dz = (j.classe || {}).dossier || '';
+  ouvrirCtx('<p class="ctx-t">Son état</p>' + ETATS_J.map(([k, t]) => `<button type="button" role="menuitemradio" aria-checked="${e === k}" data-a="e:${k}">${e === k ? '✓ ' : ''}${esc(t)}</button>`).join('')
+    + '<p class="ctx-t">Son dossier</p>' + `<button type="button" data-a="d:">${dz ? '' : '✓ '}Aucun</button>` + D.map(d => `<button type="button" data-a="d:${esc(d.id)}">${dz === d.id ? '✓ ' : ''}${esc(d.nom)}</button>`).join(''), x, y,
+    a => { const [k, v] = a.split(':'); j.classe = Object.assign({}, j.classe); if(k === 'e') j.classe.etat = v; else { if(v) j.classe.dossier = v; else delete j.classe.dossier; } changer(true); fermerCtx(); rendreClasse(); }); }
+function renommerDossier(id){ const d = (P.dossiersJeux || []).find(x => x.id === id); if(!d) return; const b = $('mClasse').querySelector('.m-dds .dd:last-child .dd-txt'); if(!b) return;
+  b.textContent = d.nom; b.contentEditable = 'true'; b.focus(); const r = document.createRange(); r.selectNodeContents(b); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  const fin = () => { b.contentEditable = 'false'; const t = b.textContent.trim(); if(t) d.nom = t.slice(0, 60); changer(true); rendreClasse(); };
+  b.onkeydown = ev => { if(ev.key === 'Enter' || ev.key === 'Escape'){ ev.preventDefault(); b.blur(); } ev.stopPropagation(); }; b.onblur = fin; b.onclick = ev => ev.stopPropagation(); }
+
+/* ---------- V102 : les comptes créateurs, pour Luc (avec sa clé GitHub : /atelier/comptes du serveur du jeu). Il voit chaque compte et son concept, crée un jeu avec,
+   donne un nouveau mot de passe (pas encore d'e-mail : la place de « Mot de passe oublié » est gardée). Les photos restent sur le serveur : elles ne vont jamais sur le site public. ---------- */
+const CONCEPTS = {};   // id → le concept (en mémoire seulement)
+async function srvAtelier(chemin, o){ if(!IA_SRV) throw {pasSrv: true}; if(!cle) throw {pasCle: true};
+  let r; try{ r = await fetch(IA_SRV + chemin, Object.assign({cache: 'no-store'}, o || {}, {headers: Object.assign({'x-atelier-cle': cle}, (o || {}).headers || {})})); }catch(e){ throw {reseau: true}; }
+  let d = null; try{ d = await r.json(); }catch(e){} if(!r.ok) throw {code: r.status, erreur: d && d.erreur}; return d; }
+const ditErr = e => e && e.pasSrv ? 'Le serveur du jeu n’est pas branché sur cet appareil.' : e && e.pasCle ? 'Il faut ta clé GitHub (menu ☰ → Ta clé GitHub).' : e && e.reseau ? 'Le serveur ne répond pas.' : (e && e.erreur) || 'Ça n’a pas marché.';
+async function lireConcept(id){ if(CONCEPTS[id]) return CONCEPTS[id]; const d = await srvAtelier('/atelier/concept/' + encodeURIComponent(id)); CONCEPTS[id] = d.concept || {}; return CONCEPTS[id]; }
+async function rendreComptes(){
+  const z = $('comptesR'); if(!z) return; z.innerHTML = '<b>Les comptes créateurs</b><p>Un instant…</p>'; let d;
+  try{ d = await srvAtelier('/atelier/comptes'); }catch(e){ z.innerHTML = '<b>Les comptes créateurs</b><p>' + esc(ditErr(e)) + '</p>'; return; }
+  const ligne = (c, orph) => { const k = c.concept; return `<div class="cpt" data-cid="${esc(c.id)}"><p class="cpt-t">${esc(orph ? 'Envoyé sans compte' : c.email)}<small>${c.cree ? ' · ' + esc(dateCourte(new Date(c.cree).toISOString())) : ''}</small></p>`
+    + (k ? `<p class="cpt-k">${esc(k.nom || 'Concept sans nom')}${k.occasion ? ' · ' + esc(k.occasion) : ''} · ${+k.photos || 0} photo(s)</p><div class="rangee"><button type="button" class="petit" data-cpa="creer">Créer le jeu avec</button><button type="button" class="petit" data-cpa="voir">Voir le concept</button></div>` : '<p class="cpt-k">Pas encore de concept.</p>')
+    + (orph ? '' : `<div class="rangee"><button type="button" class="petit" data-cpa="mdp">Nouveau mot de passe</button></div><div class="cpt-mdp" hidden><textarea rows="1" class="t1" placeholder="Le nouveau mot de passe (8 signes au moins)"></textarea><button type="button" class="petit" data-cpa="mdpOk">Valider</button></div>`)
+    + '<div class="cpt-vu" hidden></div></div>'; };
+  z.innerHTML = '<b>Les comptes créateurs</b><p>Mot de passe oublié : pas encore d’e-mail. Tu donnes ici un nouveau mot de passe à la personne.</p>'
+    + ((d.comptes || []).map(c => ligne(c, false)).join('') || '<p>Aucun compte pour l’instant.</p>') + ((d.orphelins || []).length ? '<h4>Envoyés sans compte</h4>' + d.orphelins.map(c => ligne(c, true)).join('') : '');
+  z.onclick = async ev => { const b = ev.target.closest('[data-cpa]'); if(!b) return; const L = b.closest('[data-cid]'), id = L.dataset.cid, a = b.dataset.cpa, c = (d.comptes || []).find(x => x.id === id);
+    if(a === 'mdp'){ L.querySelector('.cpt-mdp').hidden = false; L.querySelector('.cpt-mdp textarea').focus(); return; }
+    if(a === 'mdpOk'){ const v = L.querySelector('.cpt-mdp textarea').value; try{ await srvAtelier('/atelier/compte/' + id + '/mdp', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({motDePasse: v})}); L.querySelector('.cpt-mdp').hidden = true; etat('Le nouveau mot de passe est enregistré ✓', 'ok'); }catch(e){ etat(ditErr(e), 'err'); } return; }
+    let k; try{ k = await lireConcept(id); }catch(e){ etat(ditErr(e), 'err'); return; }
+    if(a === 'voir'){ const v = L.querySelector('.cpt-vu'); v.hidden = !v.hidden; v.innerHTML = resumeConcept(k); return; }
+    if(a === 'creer') creerJeuConcept(id, k, c ? c.email : ''); };
+}
+const premierT = v => Array.isArray(v) ? (v.find(x => typeof x === 'string' && x.trim()) || '') : typeof v === 'string' ? v : '';
+function resumeConcept(k){ const R = (k && k.reponses) || {}, Q = window.Parcours ? Parcours.QUESTIONS : [];
+  return Q.map(q => { const v = R[q.cle]; const t = Array.isArray(v) ? v.map(x => typeof x === 'string' ? x : x && typeof x === 'object' ? (x.prenom || x.nom || '') + (x.photos ? ' (photos)' : '') : '').filter(Boolean).join(' · ') : premierT(v);
+    return `<p><b>${esc(q.lib)}</b> ${esc(t || '—')}</p>`; }).join(''); }
+/* un jeu fait d'un concept reçu : son nom, son concept, ses personnages et son animal (photos de base : gardées sur le serveur, montrées ici seulement) */
+function creerJeuConcept(id, k, email){
+  const R = (k && k.reponses) || {}, n = P.jeux.length + 1, j = nouveauJeu(); if(!j) return;
+  j.nom = premierT(R.nom) || premierT(R.nomJeu) || ('Jeu ' + n); j.concept = [premierT(R.theme) && 'Thème : ' + premierT(R.theme), premierT(R.ambiance) && 'Ambiance : ' + premierT(R.ambiance), (R.synthese && R.synthese.concept) || ''].filter(Boolean).join('\n');
+  j.origine = {sorte: 'parcours', concept: id, compte: email || '', occasion: premierT(R.occasion)}; j.classe = {etat: 'concept'};
+  j.gens = gensDe(id, R); changer(true); rendreClasse(); etat('Le jeu « ' + j.nom + ' » est créé avec le concept ✓', 'ok');
+}
+function gensDe(id, R){ const L = [];
+  (Array.isArray(R.personnages) ? R.personnages : []).forEach((x, i) => { if(!x || typeof x !== 'object') return; const ph = {}; Object.keys(x.photos && !Array.isArray(x.photos) ? x.photos : {}).forEach(a => { ph[a] = 'srv:' + id + ':personnages:' + i + ':' + a; });
+    L.push({id: nouvelId('g'), sorte: 'personnage', prenom: String(x.prenom || ''), age: String(x.age || ''), details: String(x.details || ''), photos: ph}); });
+  (Array.isArray(R.animal) ? R.animal : []).forEach((x, i) => { if(!x || typeof x !== 'object') return; const ph = {}; Object.keys(x.photos && !Array.isArray(x.photos) ? x.photos : {}).forEach(a => { ph[a] = 'srv:' + id + ':animal:' + i + ':' + a; });
+    L.push({id: nouvelId('g'), sorte: 'animal', prenom: String(x.nom || ''), race: String(x.race || ''), details: String(x.drole || ''), photos: ph}); });
+  return L; }
+
+/* ---------- V102 : « Les personnages du jeu » (Luc : « les personnages déclarés dans le parcours, avec leurs photos, dans l'atelier ; leurs photos deviennent les photos de base
+   (image, vidéos, aquarelle) ; on peut aussi les ajouter à la main ») : dans « Le jeu » → « Les personnages », au-dessus des propositions de l'IA. j.gens. ---------- */
+function srcGens(ref){ ref = String(ref || ''); if(ref.indexOf('srv:') === 0){ const [, id, c, i, a] = ref.split(':'), k = CONCEPTS[id]; if(!k){ lireConcept(id).then(() => rendreGens()).catch(() => {}); return ''; }
+    const x = (((k.reponses || {})[c] || [])[+i] || {}); return (x.photos || {})[a] || ''; }
+  const im = trouver(P.images, ref); return im ? vign(im) : ''; }
+function rendreGens(){
+  const z = $('jGens'), j = jeuCourant(); if(!z || !j || !window.Parcours) return; const G = Array.isArray(j.gens) ? j.gens : [];
+  const fiche = (g, i) => { const A = g.sorte === 'animal' ? Parcours.ANGLES_CHIEN : Parcours.ANGLES;
+    return `<div class="gens" data-gi="${i}"><p class="q-partie-t">${esc(g.sorte === 'animal' ? 'L’animal' : 'Personnage ' + (G.filter(x => x.sorte !== 'animal').indexOf(g) + 1))}<button type="button" class="petit" data-ga="suppr">Retirer</button></p>`
+      + `<label class="champ"><span class="lib">${g.sorte === 'animal' ? 'Son nom' : 'Prénom'}</span><textarea rows="1" class="t1" data-gc="prenom">${esc(g.prenom || '')}</textarea></label>`
+      + (g.sorte === 'animal' ? `<label class="champ"><span class="lib">Sa race</span><textarea rows="1" class="t1" data-gc="race">${esc(g.race || '')}</textarea></label>` : `<label class="champ"><span class="lib">Âge</span><textarea rows="1" class="t1" data-gc="age">${esc(g.age || '')}</textarea></label>`)
+      + `<label class="champ"><span class="lib">${g.sorte === 'animal' ? 'Ce qu’il fait de drôle' : 'Détails sur ce personnage'}</span><textarea rows="2" data-gc="details">${esc(g.details || '')}</textarea></label>`
+      + `<p class="lib">Ses photos de base (pour les images, les vidéos, l’aquarelle)</p><div class="gens-phs">${A.map(([a, t]) => { const s = srcGens((g.photos || {})[a]);
+        return `<button type="button" class="gens-ph" data-gp="${a}" title="${esc(t)}">${s ? `<img alt="" src="${esc(s)}">` : Parcours.mannequin(g.sorte === 'animal' ? 'chien' : 'tete', a)}<small>${esc(t)}</small></button>`; }).join('')}</div></div>`; };
+  z.innerHTML = qTitre('Les personnes du jeu') + (j.origine ? `<p class="aide">Venues du parcours${j.origine.compte ? ' (' + esc(j.origine.compte) + ')' : ''} : leurs photos restent sur le serveur du jeu, jamais sur le site public.</p>` : '')
+    + G.map(fiche).join('') + '<div class="rangee"><button type="button" class="petit" data-ga="perso">＋ Un personnage</button><button type="button" class="petit" data-ga="animal">＋ Un animal</button></div>';
+  z.querySelectorAll('[data-gc]').forEach(t => t.oninput = () => { const g = G[+t.closest('[data-gi]').dataset.gi]; g[t.dataset.gc] = t.value; changer(true); });
+  z.onclick = ev => { const b = ev.target.closest('button'); if(!b) return; const L = b.closest('[data-gi]'), g = L ? G[+L.dataset.gi] : null;
+    if(b.dataset.ga === 'perso' || b.dataset.ga === 'animal'){ j.gens = G.concat({id: nouvelId('g'), sorte: b.dataset.ga === 'animal' ? 'animal' : 'personnage', prenom: '', photos: {}}); changer(true); rendreGens(); return; }
+    if(b.dataset.ga === 'suppr' && g){ j.gens = G.filter(x => x !== g); changer(true); rendreGens(); return; }
+    if(b.dataset.gp && g){ const r = b.getBoundingClientRect(), ims = (j.images || []).map(id => trouver(P.images, id)).concat(P.images).filter((im, k, T) => im && im.type === 'photo' && T.indexOf(im) === k).slice(0, 40);
+      ouvrirCtx('<p class="ctx-t">Une photo de la galerie</p>' + (ims.map(im => `<button type="button" data-a="${esc(im.id)}">${esc(im.nom || 'Photo')}</button>`).join('') || '<p class="ctx-t">Aucune photo dans la galerie.</p>') + ((g.photos || {})[b.dataset.gp] ? '<button type="button" data-a="-">Retirer la photo</button>' : ''), r.left, r.bottom + 4,
+        a => { g.photos = Object.assign({}, g.photos); if(a === '-') delete g.photos[b.dataset.gp]; else g.photos[b.dataset.gp] = a; changer(true); fermerCtx(); rendreGens(); }); } };
+}
 $('mUtil').onclick = () => ouvrirPerso();   // V94 : construite comme un jeu
+$('mComptes').onclick = () => { fermerMenu(); const z = $('comptesR'); z.hidden = false; rendreComptes(); };   // V102
+document.addEventListener('pointerdown', ev => { const z = $('comptesR'); if(z && !z.hidden && !z.contains(ev.target) && !ev.target.closest('#menuCtx')) z.hidden = true; }, true);
 /* ---------- Galerie des tableaux : les tableaux archivés, des idées pour plus tard ---------- */
 function rendreTableaux(){
   const box = $('tableaux'), j = jeuCourant();
@@ -7314,12 +7546,50 @@ function telsPoser(){   // les téléphones de l'essai : le 1er est l'aperçu (#
       const f = document.createElement('iframe'); f.title = 'Téléphone ' + (k + 1); f.src = jeu.getAttribute('src'); f.dataset.telR = k + 1; c.appendChild(f);
       $('boite').append(nom(k), c); telBrancher(f, k);
     }
+    if(rp) ecranPoser();   // V102 : l'écran commun (non joueur), à côté des téléphones
   }
   $('boite').classList.toggle('repartir', mode === 'repartir'); $('boite').classList.toggle('pc', format === 'pc');
   if(mode === 'repartir'){ repBrancher(jeu, 0); jeu.addEventListener('load', () => repBrancher(jeu, 0)); }
   if(m && m.essaiPartie && (n > 1 || telsMulti)) m.essaiPartie(n > 1 && mode !== 'repartir' ? partieEssai(0) : null);
   telsMulti = n > 1;
   cadrer(); sonsR();
+}
+/* ---------- V102 : l'écran commun (non joueur) (Luc : « un écran commun, à côté des téléphones, dans la même présentation […] on peut le nommer, lui donner des éléments ;
+   il ne compte pas comme un joueur […] une vidéo peut s'y jouer, lancée depuis un téléphone […] il garde toutes les vidéos, la liste de celles déjà débloquées ») :
+   dans « Répartir », à droite ; le toucher ouvre sa fenêtre (son nom, ses mots, son allure, ses vidéos, ce que montre l'aperçu, son lien). Données : j.ecran (moteur/ecran.js). ---------- */
+let ecranVoir = 'liste';
+const EC_TXT = [['attente', 'Sa phrase d’accueil'], ['code', 'Dans la case du code'], ['rejoindre', 'La touche pour rejoindre'], ['relie', 'Une fois relié'], ['liste', 'Le titre de la liste'], ['vide', 'Quand aucune vidéo n’est venue'], ['relancer', 'Devant une vidéo à relancer'], ['fermer', 'Pour fermer une vidéo'], ['lancer', 'Sur les téléphones (dans « Envoyer vers »)']];
+const EC_COUL = {fond: [['#0d1715', 'Nuit'], ['#000000', 'Noir'], ['#1d2b45', 'Bleu nuit'], ['#fff7e8', 'Crème']], encre: [['#f3ece0', 'Ivoire'], ['#ffffff', 'Blanc'], ['#14201d', 'Sombre']], accent: [['#e0b860', 'Or'], ['#7fd1b9', 'Vert d’eau'], ['#e8826a', 'Corail']]};
+function ecranPoser(){
+  const j = jeuCourant(); if(!j) return; const E = window.Ecran ? Ecran.norm(Object.assign({}, j, {ecran: j.ecran || {}})) : {nom: 'Écran commun'};
+  const s = document.createElement('span'); s.className = 'tel-nom ec-nom'; s.style.gridArea = 'ne'; s.textContent = E.nom + ' (non joueur)';
+  const c = document.createElement('div'); c.className = 'cadre autre ecran-r'; c.dataset.tel = 'ecran'; c.style.gridArea = 'ce';
+  const f = document.createElement('iframe'); f.title = 'Écran commun'; f.src = jeu.getAttribute('src'); c.appendChild(f);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'ec-clic'; b.setAttribute('aria-label', 'L’écran commun : ses réglages'); b.onclick = () => { const z = $('ecranR'); z.hidden = !z.hidden; if(!z.hidden) rendreEcranR(); }; c.appendChild(b);
+  $('boite').append(s, c);
+  const code = telsCode, go = () => { if(code !== telsCode || !f.isConnected) return; let w = null; try{ w = f.contentWindow && f.contentWindow.Jeu; }catch(e){}
+    if(!w || !w.voirEcran){ setTimeout(go, 80); return; } const jj = jeuCourant(); w.format(format === 'pc' ? 'pc' : 'tel'); w.edition(false); w.appliquer(jj ? Object.assign(resoudre(jj), {id: jj.id}) : {pages: []}); w.voirEcran(ecranVoir); f.dataset.pret = '1'; cadrer(); };
+  go();
+}
+function ecranMaj(){ const f = document.querySelector('#boite .ecran-r iframe'), n = document.querySelector('#boite .ec-nom'), j = jeuCourant(); if(!f || !j) return; let w = null; try{ w = f.contentWindow.Jeu; }catch(e){} if(!w) return;
+  w.voirEcran(''); w.appliquer(Object.assign(resoudre(j), {id: j.id})); w.voirEcran(ecranVoir); if(n && window.Ecran) n.textContent = Ecran.norm(Object.assign({}, j, {ecran: j.ecran || {}})).nom + ' (non joueur)'; }
+const lienEcran = j => location.origin + '/moteur/?jouer=' + encodeURIComponent(j.id) + '&ecran';
+function rendreEcranR(){
+  const z = $('ecranR'), j = jeuCourant(); if(!z || !j || !window.Ecran) return; const X = j.ecran || {}, T = X.textes || {}, S = X.style || {}, T0 = Ecran.TEXTES0, S0 = Ecran.STYLE0;
+  const vids = (j.images || []).map(id => trouver(P.images, id)).filter(im => im && im.type === 'video'), choisies = Array.isArray(X.videos) ? X.videos : [];
+  const seg = (k, L, v) => `<div class="rep-p" data-ecs="${k}">${L.map(([a, t]) => `<button type="button" class="rep-coche" data-v="${esc(a)}" aria-pressed="${v === a}"><span>${esc(t)}</span><i class="rep-case"></i></button>`).join('')}</div>`;
+  z.innerHTML = '<b>L’écran commun (non joueur)</b><p>Il ne joue pas : pas d’énigme, pas d’indice. Les joueurs y lancent une vidéo depuis leur téléphone (« Envoyer vers »), il garde la liste des vidéos déjà vues pour les relancer.</p>'
+    + '<h4>Dans ce jeu</h4>' + seg('on', [['oui', 'Oui'], ['non', 'Non']], j.ecran && X.on !== false ? 'oui' : 'non')
+    + `<h4>Son nom</h4><textarea rows="1" class="t1" data-ect="nom" placeholder="${esc(T0.nom)}">${esc(X.nom || '')}</textarea>`
+    + '<h4>Ce que montre l’aperçu</h4>' + seg('voir', [['attente', 'L’attente'], ['liste', 'La liste des vidéos'], ['video', 'Une vidéo']], ecranVoir)
+    + '<h4>Ses vidéos</h4>' + seg('tout', [['tout', 'Toutes celles du jeu'], ['choix', 'Celles choisies']], choisies.length ? 'choix' : 'tout')
+    + (choisies.length || X.choix ? `<div class="rep-p">${vids.map(im => `<button type="button" class="rep-coche" data-ecv="${esc(im.id)}" aria-pressed="${choisies.includes(im.id)}"><span>${esc(im.nom || 'Vidéo')}</span><i class="rep-case"></i></button>`).join('') || '<p>Ce jeu n’a pas encore de vidéo.</p>'}</div>` : '')
+    + '<h4>Ses mots</h4>' + EC_TXT.map(([k, t]) => `<label class="ec-l"><span>${esc(t)}</span><textarea rows="1" class="t1" data-ect="${k}" placeholder="${esc(T0[k])}">${esc(T[k] || '')}</textarea></label>`).join('')
+    + '<h4>Son allure</h4>' + ['fond', 'encre', 'accent'].map(k => `<span class="ec-sl">${{fond: 'Le fond', encre: 'Les lettres', accent: 'Les titres et touches'}[k]}</span>` + seg('st-' + k, EC_COUL[k], S[k] || S0[k])).join('')
+    + `<h4>Son lien</h4><p class="ec-url">${esc(lienEcran(j))}</p><p>Sur l’écran (télévision, ordinateur), ouvrir ce lien puis taper le code de la partie, écrit sous le QR code de la page des joueurs.</p><button type="button" class="petit" id="ecCopier">Copier le lien</button>`;
+  z.querySelectorAll('[data-ect]').forEach(t => t.oninput = () => { const jj = jeuCourant(); jj.ecran = jj.ecran || {on: true}; const k = t.dataset.ect, v = t.value;
+    if(k === 'nom'){ if(v.trim()) jj.ecran.nom = v; else delete jj.ecran.nom; } else { jj.ecran.textes = jj.ecran.textes || {}; if(v.trim()) jj.ecran.textes[k] = v; else delete jj.ecran.textes[k]; } changer(true); ecranMaj(); });
+  $('ecCopier').onclick = async () => { try{ await navigator.clipboard.writeText(lienEcran(j)); etat('Le lien de l’écran commun est copié ✓', 'ok'); }catch(e){ etat('Copie refusée : sélectionne le lien.', 'err'); } };
 }
 function telBrancher(f, k){   // un téléphone de plus : le jeu, la page où l'on est, sa partie
   const code = telsCode, go = () => { if(code !== telsCode || !f.isConnected) return;
@@ -7349,7 +7619,7 @@ function choisirMode(v){
   $('app').classList.toggle('essai', mode === 'essayer');   // V19 : le jeu en grand, comme un joueur (ni les pages, ni les réglages)
   $('debut').hidden = mode !== 'essayer'; $('tels').hidden = mode === 'modifier'; majColonne();
   $('app').classList.toggle('repartir', mode === 'repartir'); $('repartBtn').setAttribute('aria-pressed', String(mode === 'repartir'));   // V79
-  $('tels').hidden = mode !== 'essayer'; $('reglesBtn').hidden = mode !== 'repartir'; $('reglesR').hidden = true; $('manqueR').hidden = true; fermerMenuR();
+  $('tels').hidden = mode !== 'essayer'; $('reglesBtn').hidden = mode !== 'repartir'; $('reglesR').hidden = true; $('ecranR').hidden = true; $('manqueR').hidden = true; fermerMenuR();
   const m = M(); if(m && m.edition){ m.edition(mode !== 'essayer'); if(m.choisir) m.choisir(null); appliquer(); }   // V79 : « Répartir » : le jeu au complet, tout se voit (rien ne bouge)
   if(mode === 'essayer' && nTel > 1 && format !== 'tel') choisirFormat('tel');
   majNTel(); telsPoser();   // V75 : les autres téléphones (en « Modifier » : plus qu'un)
@@ -7458,7 +7728,7 @@ function majCompteR(){   // V80 (Luc : « le compteur qui dit tous les élément
 function sonsR(){   // V82 : les fonds sonores de la page, en petites étiquettes au-dessus des téléphones : le jeu au complet les a tous (rouge : pas encore placé) ; chaque téléphone, les siens
   document.querySelectorAll('#boite .rep-sons').forEach(z => z.remove()); const p = pageCourante(); if(mode !== 'repartir' || !p) return;
   const S = (p.sons || []).filter(s => s && s.son); if(!S.length) return;
-  document.querySelectorAll('#boite .tel-nom').forEach(n => { const t = n.style.gridArea === 'n0' ? 0 : +String(n.style.gridArea).slice(1);
+  document.querySelectorAll('#boite .tel-nom:not(.ec-nom)').forEach(n => { const t = n.style.gridArea === 'n0' ? 0 : +String(n.style.gridArea).slice(1);   // V102 : jamais sur l’écran commun (non joueur)
     const L = S.filter(s => !t || listeR(p, s.id).includes(t)); if(!L.length) return;
     const z = document.createElement('span'); z.className = 'rep-sons';
     z.innerHTML = L.map(s => `<button type="button" class="rep-son${!t && !listeR(p, s.id).length ? ' manque' : ''}" data-cle="${esc(s.id)}" data-tel="${t}">${esc(nomR(p, s.id))}</button>`).join('');
@@ -7567,7 +7837,7 @@ function finLassoR(){ const g = repS; repS = null; const z = $('repLasso'); if(z
   const tel = +g.f.dataset.telR || 0; repSel = {f: g.f, tel, cles: pris.map(u => u.cle)};   // V85 : gardée, pour glisser tout ensemble
   menuR(repSel.cles, tel, A.r, A.b); }
 document.addEventListener('pointerdown', ev => { const z = $('repMenu'); if(z && !z.contains(ev.target)) fermerMenuR(); const q = $('manqueR'); if(q && !q.hidden && !q.contains(ev.target) && ev.target !== $('compteR')) q.hidden = true; const r = $('reglesR'); if(r && !r.hidden && !r.contains(ev.target) && ev.target !== $('reglesBtn')) r.hidden = true; }, true);
-document.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ fermerMenuR(); $('reglesR').hidden = true; $('manqueR').hidden = true; } });
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ fermerMenuR(); $('reglesR').hidden = true; $('ecranR').hidden = true; $('manqueR').hidden = true; } });
 function repAutres(){   // les téléphones 1 à 4 : le jeu tel qu'il est maintenant, sur la même page
   const j = jeuCourant();
   document.querySelectorAll('#boite .cadre.autre iframe').forEach(f => { let w = null; try{ w = f.contentWindow && f.contentWindow.Jeu; }catch(e){}
@@ -7580,6 +7850,15 @@ function rendreReglesR(){   // « 📐 Les règles de répartition » : pour tou
   z.innerHTML = '<b>📐 Les règles de répartition</b><p>Pour tout le jeu. Sur 4 téléphones, chacun a ce que tu lui donnes. Avec moins de téléphones, ce qui était sur un téléphone de trop va sur un autre. Un seul téléphone a tout.</p>'
     + '<h4>Avec 3 téléphones</h4>' + l(3, 4) + '<h4>Avec 2 téléphones</h4>' + l(2, 3) + l(2, 4) + '<p>Pour le voir : ▶ Essayer, puis 3 ou 2 téléphones.</p>';
 }
+$('ecranR').addEventListener('click', ev => { const b = ev.target.closest('button'); if(!b) return; const j = jeuCourant(); if(!j) return; const g = b.closest('[data-ecs]');
+  if(b.dataset.ecv){ j.ecran = j.ecran || {on: true}; const L = new Set(j.ecran.videos || []); if(L.has(b.dataset.ecv)) L.delete(b.dataset.ecv); else L.add(b.dataset.ecv); j.ecran.videos = [...L]; changer(true); rendreEcranR(); ecranMaj(); return; }
+  if(!g || b.dataset.v == null) return; const k = g.dataset.ecs, v = b.dataset.v;
+  if(k === 'voir'){ ecranVoir = v; rendreEcranR(); ecranMaj(); return; }
+  j.ecran = j.ecran || {on: true};
+  if(k === 'on') j.ecran.on = v === 'oui';
+  else if(k === 'tout'){ if(v === 'tout'){ delete j.ecran.videos; delete j.ecran.choix; } else j.ecran.choix = true; }
+  else if(k.indexOf('st-') === 0){ j.ecran.style = j.ecran.style || {}; j.ecran.style[k.slice(3)] = v; }
+  changer(true); rendreEcranR(); ecranMaj(); });
 $('reglesBtn').onclick = () => { const z = $('reglesR'); z.hidden = !z.hidden; if(!z.hidden) rendreReglesR(); };
 $('reglesR').addEventListener('click', ev => { const b = ev.target.closest('[data-rg]'); if(!b) return; const [N, t, n] = b.dataset.rg.split(':').map(Number), j = jeuCourant(); if(!j) return;
   j.repart = normRegl(j.repart); j.repart[N][t - 1] = n; changer(true); rendreReglesR(); });
