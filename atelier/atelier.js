@@ -1538,7 +1538,7 @@ function choisirVoix(b){
 
 /* ---------- le menu ☰ : les jeux, puis les galeries ---------- */
 function ouvrirMenu(){ rendreMenu(); $('menu').hidden = false; $('menuBtn').setAttribute('aria-expanded', 'true'); setTimeout(() => $('mNouveau').focus(), 30); }
-function fermerMenu(){ $('menu').hidden = true; $('menuBtn').setAttribute('aria-expanded', 'false'); }
+function fermerMenu(){ const bu = $('mBulle'); if(bu) bu.hidden = true; $('menu').hidden = true; $('menuBtn').setAttribute('aria-expanded', 'false'); }
 $('menuBtn').onclick = () => $('menu').hidden ? ouvrirMenu() : fermerMenu();
 $('menuFermer').onclick = fermerMenu;
 $('menuFond').onclick = fermerMenu;
@@ -2066,7 +2066,7 @@ function rendreMiseEnPage(){
   if(assurerVideoTexte(p)) changer(true);   // V97 : le texte d'une vidéo devient un texte de la page
   if(document.activeElement !== $('pgTitre')) $('pgTitre').textContent = p.nom || '';   // V37 : le nom s'écrit dans le titre même
   const fw = p.type === 'fenetre' && FENW, bar = $('fenpBarre'); $('pgTitre').hidden = !!fw; bar.hidden = !fw;   // V97 : une fenêtre : son nom, le retour à l'énigme
-  if(fw){ const pg = pageReelle(); $('fenpNom').textContent = fenNom(FENW); $('fenpDe').textContent = pg ? pg.nom || '' : ''; $('fenpSuppr').hidden = FENW.cle !== 'indice'; $('fenpRetour').textContent = FENW.el ? '↩ La vidéo' : FENW.cle === 'sous' ? '↩ L’énigme 1' : '↩ L’énigme'; }
+  if(fw){ const pg = pageReelle(); $('fenpNom').textContent = fenNom(FENW); $('fenpDe').textContent = pg ? pg.nom || '' : ''; $('fenpSuppr').hidden = FENW.cle !== 'indice'; $('fenpRetour').textContent = FENW.cle === 'pf' ? '↩ La page' : FENW.el ? '↩ La vidéo' : FENW.cle === 'sous' ? '↩ L’énigme 1' : '↩ L’énigme'; }
   rendreCalques(); rendreFiche();   // la page elle-même (nom, fond, place…) : clic droit sur elle, dans la liste des pages
 }
 const POLICES = [['elegante', 'Élégante', '"Cormorant Garamond",Georgia,serif'], ['simple', 'Simple', 'Inter,system-ui,sans-serif'], ['gravee', 'Gravée', 'Cinzel,Georgia,serif'],
@@ -2216,7 +2216,7 @@ function rendreCalques(){
   if(cle !== cleCalques || !box.firstChild){   // sinon on ne refait que les textes : on ne perd pas ce qu'on écrit dans le dossier
     cleCalques = cle;
     const x = ouvert ? trouver(p.elements, ouvert) : null;
-    const onglets = els.map((e, i) => `<button type="button" role="tab" class="dos${e.cote ? ' de-cote' : ''}${e.voir ? ' d-voir' : ''}${e.id === sel.el ? ' choisi' : ''}" data-el="${esc(e.id)}" aria-selected="${e.id === ouvert}"${e.voir ? ' title="Elle se montre quand on vient voir cette page"' : ''}>${p.type === 'fenetre' && e.type === 'touche' && (e.texte || '').trim() ? esc(e.texte.trim().slice(0, 24)) : mot + ' ' + (i + 1)}</button>`).join('')   // V97 : dans une fenêtre, une touche a son nom (Oui, Non, C’est noté)   // V64
+    const onglets = els.map((e, i) => `<button type="button" role="tab" class="dos${e.cote ? ' de-cote' : ''}${e.voir ? ' d-voir' : ''}${e.id === sel.el ? ' choisi' : ''}" data-el="${esc(e.id)}" aria-selected="${e.id === ouvert}"${e.voir ? ' title="Elle se montre quand on vient voir cette page"' : ''}>${p.type === 'fenetre' && e.type === 'touche' && (e.texte || '').trim() ? esc(e.texte.trim().slice(0, 24)) : p.type === 'fenetre' && FENW && FENW.cle === 'pf' && e.role && window.Parcours && Parcours.ROLES_PF[e.role] && e.role !== 'texte' && e.role !== 'titre' ? esc(Parcours.ROLES_PF[e.role]) : mot + ' ' + (i + 1)}</button>`).join('')   // V103 : dans une fenêtre du parcours, « La case où l'on écrit », « Les messages »…   // V97 : dans une fenêtre, une touche a son nom (Oui, Non, C’est noté)   // V64
       + `<button type="button" class="dos ajout" id="ajoutFam" aria-label="Ajouter ${un}">${els.length ? '＋' : '＋ Ajouter'}</button>`;
     const toZ = x && famille === 'touche' && !x.cote ? 'el|' + x.id : '';   // V62 : une touche : le stylo au bout de son nom
     const dossier = x ? `<div class="dossier${(famille === 'image' || famille === 'video') && !x.cote ? ' d-image' : ''}" data-ligne="${esc(x.id)}" role="tabpanel">
@@ -2442,18 +2442,25 @@ function dossierChrono(p, L, l){
    « Poursuivre » ramène ici) ; la touche « Poursuivre » d'une page (e.voir) n'a qu'une fonction : revenir là d'où l'on vient */
 function optionsFonction(j, e){
   if(FENW && FENW.cle === 'zone') return (FENW.k === 'indices' ? [['fen:indice', 'Demander un indice (« Un indice ? »)']] : []).concat([['rien', 'Ne fait rien']]);   // V98 : la zone d'un bloc
+  if(FENW && FENW.cle === 'pf') return PF_FONCTIONS;   // V103 : une fenêtre du parcours : ce que ses touches peuvent faire
   if((pageCourante() || {}).type === 'fenetre') return (FENW && FENW.cle === 'envoi' ? [['fen:lire', 'Lire la vidéo (« Lire »)']] : []).concat([['fen:fermer', 'Fermer la fenêtre (« C’est noté »)'], ['fen:continuer', 'Continuer (la suite du jeu)'], ['fen:valider', 'Valider (Oui)'], ['fen:refuser', 'Refuser (Non)'], ['rien', 'Ne fait rien']]);   // V97
   if(e && e.voir) return [['revenir', 'Revenir là d’où l’on vient', 'elle se montre quand on vient voir cette page']];
   const nom = p => p.nom || 'Sans nom', MC = 'mis de côté : pas dans le jeu fini', autres = L => L.filter(p => p.id !== sel.page);
   return [['rien', 'Ne fait rien pour l\'instant']].concat((pageCourante() || {}).type === 'enigme' ? [['indice', 'Demander un indice (« Un indice ? »)']] : [])
-    .concat(estPerso(j) ? [['passer', 'Passer (la page suivante, sans répondre)'], ['telecharger', 'Télécharger les réponses', 'un fichier, photos comprises'], ['envoyer', 'Envoyer les réponses', 'propose de créer un compte']] : [])   // V102
+    .concat(estPerso(j) ? [['passer', 'Passer (la page suivante, sans répondre)'], ['telecharger', 'Télécharger les réponses', 'un fichier, photos comprises'], ['envoyer', 'Envoyer les réponses', 'propose de créer un compte'],
+      ['emploi', 'Ouvrir le mode d’emploi', 'sa fenêtre'], ['ia', 'Discuter avec l’IA', 'sa fenêtre'], ['espace', 'Ouvrir Mon espace', 'se connecter, créer un compte'],
+      ['identifier', 'S’identifier', 'Mon espace, onglet connexion ; puis l’étape 1'], ['inscrire', 'Créer un nouveau compte', 'Mon espace, onglet création ; puis l’étape 1'], ['reprendre', 'Reprendre mon jeu', 'l’étape 1 (une fois connecté)'], ['sanscompte', 'Continuer sans compte', 'la page suivante']] : [])   // V102 ; V103 (Luc) : les touches de l'en-tête, à refaire n'importe où ; V103 : celles de l'accueil
     .concat([['demarrer', 'Démarrer le jeu', 'plein écran, puis la page suivante'], ['son', 'Démarrer une bande son', 'une voix lit un texte, ou un enregistrement'], ['suivant', 'Aller à la page suivante'],
-          ['retour', 'Revenir à la page précédente'], ['accueil', 'Revenir à l\'accueil'], ['video', 'Montrer une vidéo', 'en grand, avec le son'],
+          ['retour', 'Revenir à la page d’avant'], ['accueil', 'Revenir à l\'accueil'], ['video', 'Montrer une vidéo', 'en grand, avec le son'],
           ['#r', 'Reprendre depuis une page : le jeu continue depuis elle']]
     .concat(j.pages.map(p => ['page:' + p.id, 'Reprendre depuis « ' + nom(p) + ' »']), (j.cote || []).map(p => ['page:' + p.id, 'Reprendre depuis « ' + nom(p) + ' »', MC]),
             [['#v', 'Voir une page, puis revenir ici avec « Poursuivre »']],
             autres(j.pages).map(p => ['voir:' + p.id, 'Voir « ' + nom(p) + ' »']), autres(j.cote || []).map(p => ['voir:' + p.id, 'Voir « ' + nom(p) + ' »', MC])));
 }
+/* V103 : les touches d'une fenêtre du parcours (« Envoyer » à l'IA, « Créer mon compte »…) */
+const PF_FONCTIONS = [['fen:fermer', 'Fermer la fenêtre'], ['fen:dire', 'Envoyer le message à l’IA'], ['fen:oui', 'Remplir les cases (ce que l’IA propose)'], ['fen:non', 'Ne pas remplir les cases'],
+  ['fen:creer', 'Montrer « Créer un compte »'], ['fen:connexion', 'Montrer « Se reconnecter »'], ['fen:valider', 'Valider (créer le compte ou se reconnecter)'], ['fen:sans', 'Envoyer les réponses sans compte'],
+  ['fen:sauver', 'Envoyer les réponses (avec le compte)'], ['fen:deco', 'Se déconnecter'], ['fen:camera', 'Prendre une photo (l’appareil)'], ['fen:fichier', 'Choisir un fichier (une image)'], ['fen:rien', 'Ne fait rien']];   // V103 : la fenêtre « Ajouter une photo »
 const MENE_F = ['demarrer', 'page', 'suivant', 'retour', 'accueil', 'voir'];   // V64 : les touches qui mènent à une autre page (cachées quand on vient voir la page)
 function assurerPoursuivre(q){   // V64 : la touche « Poursuivre » de la page qu'on vient voir (une seule, pour toutes les touches qui viennent la voir) : à la place, avec l'allure et l'heure de la touche qui y mène ailleurs
   if(!q || !Array.isArray(q.elements)) return null;
@@ -2669,6 +2676,9 @@ function encadreQ(e){
   return '';
 }
 function brancherEncadreQ(f, e){
+  if((e.type === 'photo' || e.type === 'fiche') && window.Parcours && !f.querySelector('[data-pfen=photo]')){   // V103 : au toucher d'une case photo : la fenêtre « Ajouter une photo » (photo ou fichier), réglée comme une page
+    f.insertAdjacentHTML('beforeend', `<div class="onglets-dos q-fenp" role="tablist" aria-label="Sa fenêtre"><button type="button" role="tab" class="dos" data-pfen="photo">La fenêtre « Ajouter une photo »</button></div>`);
+    f.querySelector('[data-pfen=photo]').onclick = () => ouvrirFenPf('photo'); }
   if(e.type !== 'question' && e.type !== 'photo' && e.type !== 'fiche') return;
   const cible = k => e.type === 'question' && k !== 'theme' && k !== 'guide' && k !== 'aide' && k !== 'plus' ? (e.rep || (e.rep = {})) : e;
   f.querySelectorAll('[data-fch]').forEach(t => t.oninput = () => { const [c, k] = t.dataset.fch.split('|'); e.champs = e.champs || {}; e.champs[c] = e.champs[c] || {}; e.champs[c][k] = t.value; changer(true); });   // V102
@@ -2676,6 +2686,15 @@ function brancherEncadreQ(f, e){
   f.querySelectorAll('[data-qseg]').forEach(g => g.addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if(!b) return; const k = g.dataset.qseg;
     cible(k)[k] = k === 'lignes' ? +b.dataset.v : k === 'plus' ? b.dataset.v !== 'non' : b.dataset.v;
     if(k === 'sorte' && window.Parcours){ const F = Parcours.FICHES[b.dataset.v]; e.texte = F.nom; e.cle = {personnage: 'personnages', animal: 'animal', piece: 'pieces', cachette: 'cachettes'}[b.dataset.v]; delete e.champs; setTimeout(() => { rendreCalques(); rendreFiche(); }, 0); } g.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); changer(true); }));
+}
+/* V103 (Luc : « tout doit se déplacer au pixel près comme dans les énigmes […] place libre en % ») : sur une page du parcours, chaque élément (titre, texte, case, fiche, touche)
+   a sa place libre, à partir de sa place proposée : glissé dans l'aperçu, ou ici (en % de la largeur de la page). Rien ne le range tout seul */
+function placeLibre(f, p, e, m){
+  if(!estPerso(jeuCourant()) || p.type === 'fenetre' || !window.Parcours || e.type === 'son' || e.type === 'fond' || $('fLibre')) return;
+  f.insertAdjacentHTML('beforeend', `<div class="ligne-to" id="fLibre"><span class="lib-to" title="À partir de sa place proposée, en % de la largeur de la page">Sa place libre</span><span class="lib-pas">→</span><div id="fDx"></div><span class="lib-pas">↓</span><div id="fDy"></div></div>`);
+  const fixe = v => Math.round(v*100)/100;
+  pas($('fDx'), () => +m.dx || 0, v => { if(v) m.dx = fixe(v); else delete m.dx; changer(true); }, {mini: -100, maxi: 100, saut: 1, unite: ' %'});
+  pas($('fDy'), () => +m.dy || 0, v => { if(v) m.dy = fixe(v); else delete m.dy; changer(true); }, {mini: -300, maxi: 300, saut: 1, unite: ' %'});
 }
 function rendreFiche(){
   const p = pageCourante(), e = elCourant(), f = $('elFiche');   // la fiche n'existe que dans le dossier ouvert
@@ -2708,6 +2727,10 @@ function rendreFiche(){
     h += ztO('el|' + e.id, outilsT({A, gras: grasDe(e), ital: !!e.italique, soul: e.souligne || '', scoul: e.souligneCouleur || '', scouls: ENCRES, barre: !!e.barre, police: e.police || '', pol0: 'D’origine', tailleId: 'fTaille',
           encre: e.encre || '', encres: ENCRES}))   // V62 : ses outils sous son nom, au bout duquel est le stylo ; V67 : son cadre et son fond sont dans « Le bloc »
       + `<div class="ligne-to"><span class="lib-to" id="lfFct">Sa fonction</span><div id="fFonction" data-lab="lfFct"></div></div>`
+      + (estPerso(jeuCourant()) && p.type !== 'fenetre' && window.Parcours ? `<div class="ligne-to"><span class="lib-to" id="lfPlace" title="Une place proposée : de là, elle se glisse où l’on veut dans l’aperçu">Sa place proposée</span><div id="fPlace" data-lab="lfPlace"></div></div>`
+        + `<div class="ligne-to"><span class="lib-to" id="lfSi">Quand la voir</span><div id="fSi" data-lab="lfSi"></div></div>`   // V103 : toujours, sans compte (S'identifier), une fois connecté (Reprendre mon jeu)   // V103 : en haut, à côté de l'étape, dans la page, en bas
+        + (e.fonction && ['emploi', 'ia', 'espace'].includes(e.fonction.type) ? `<div class="onglets-dos q-fenp" role="tablist" aria-label="Sa fenêtre">${(e.fonction.type === 'espace' ? [['espace', 'La fenêtre'], ['compte', 'Une fois connecté']] : [[e.fonction.type, 'La fenêtre']])
+            .map(([k, t]) => `<button type="button" role="tab" class="dos" data-pfen="${k}">${t}</button>`).join('')}</div>` : '') : '')
       + (fv ? '<div id="fVideo">' + qTitre('La vidéo')   // V63 : le texte de la vidéo d'abord, puis son carré (comme « Sa vidéo » d'un personnage)
         + `<label class="champ"><span class="lib">Le texte de la vidéo</span><textarea data-fv="texte" rows="2" placeholder="Ce qui est dit dans la vidéo">${esc(fv.texte || '')}</textarea></label>`
         + casePh({act: 'tovideo', im: fv.video, sorte: 'video', ouvert: toVideo, aide: 'La vidéo que la touche montre en grand, avec le son.',
@@ -2741,6 +2764,7 @@ function rendreFiche(){
     fe.oninput = () => { e.texte = fe.value; grandir(); changer(); rendreCalques(); };
     if($('fTaille')) pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
     brancherEncadreQ(f, e);   // V94
+    placeLibre(f, p, e, m);   // V103
     return;   // V36 : un texte qui a une voix montre le petit micro ; le joueur l'écoute (V63 : la voix se choisit et s'écoute dans sa liste)
   }
   if(!plein && e.type !== 'image' && e.type !== 'touche') h += `<div class="ligne-pas">${LH}</div>`;   // V67 : une touche les a dans « Le bloc »
@@ -2779,6 +2803,9 @@ function rendreFiche(){
     if($('fTaille')) pas($('fTaille'), () => +m.taille || 18, v => { m.taille = v; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});   // V33 : ▲▼ discrètes, comme Largeur et Hauteur
     liste($('fFonction'), optionsFonction(jeuCourant(), e), valeurFonction(e), v => { ecrireFonction(e, v); toVideo = v === 'video' && !e.fonction.video; toBande = false; changer(e.fonction.type === 'voir'); rendreCalques(); rendreFiche(); });
     if($('fVoirPage')) $('fVoirPage').onclick = () => voirPoursuivre($('fVoirPage').dataset.cible);   // V64 : régler « Poursuivre » comme toute touche
+    if($('fPlace')){ const acc = (jeuCourant().pages || [])[0] === p; liste($('fPlace'), Parcours.ZONES, Parcours.zoneDe(e, acc), v => { e.zone = v; if(v !== 'tete') delete e.pile; changer(true); rendreFiche(); }); }   // V103
+    if($('fSi')) liste($('fSi'), Parcours.SI, e.si || '', v => { if(v) e.si = v; else delete e.si; changer(true); rendreFiche(); });   // V103
+    f.querySelectorAll('[data-pfen]').forEach(b => { b.onclick = () => ouvrirFenPf(b.dataset.pfen); });   // V103 : la fenêtre qu'elle ouvre
     if($('fSonVol')) $('fSonVol').onclick = ev => { const b = ev.target.closest('[data-v]'); if(!b) return; if(b.dataset.v === 'moyen') delete e.clicVolume; else e.clicVolume = b.dataset.v;   // V66
       changer(false); $('fSonVol').querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); const d = $('fSonVol').closest('.dd'); if(d) majDD(d);
       const m = M(); if(m && m.sonTouche) m.sonTouche(e); };   // on l'entend à ce volume
@@ -2805,6 +2832,7 @@ function rendreFiche(){
     f.querySelectorAll('[data-fb]').forEach(z => { z.oninput = () => { if(z.value.trim()) e.fonction[z.dataset.fb] = z.value; else delete e.fonction[z.dataset.fb]; changer(); }; });
     f.querySelectorAll('[data-fv]').forEach(z => { z.oninput = () => { if(z.value.trim()) e.fonction[z.dataset.fv] = z.value; else delete e.fonction[z.dataset.fv]; changer(); }; });   // V56 : son storyboard, son texte
   }
+  placeLibre(f, p, e, m);   // V103
   if($('fL')){
     pas($('fL'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 3, maxi: 100, saut: 2, unite: ' %'});
     pas($('fH'), () => +m.h, v => { m.h = v; changer(true); }, {mini: 2, maxi: 100, saut: 1, unite: ' %'});
@@ -3789,11 +3817,12 @@ const qMsgPart = (X, k, t, x, eb) => { if(X.fenP && X.fenP[k]) return `<div clas
 let FENW = null;   // la fenêtre ouverte : {pid : la page de l'énigme, cle : demande, autres, bon, faux, attente ou indice, k : le rang de l'indice}
 const NOMS_FENP = {pieges: 'L’annonce des pièges', piege: 'Quand un piège se déclenche', astuce: 'Les petits messages du jeu', demande: 'Celui qui demande un indice', autres: 'Les autres (la demande d’un indice)', refus: 'Si quelqu’un dit non', bon: 'Quand c’est trouvé', faux: 'Une mauvaise réponse', attente: 'Pour celui qui a répondu (en attente)', pasrep: 'Pour ceux qui n’ont pas répondu'};
 function fenWDe(f){ const j = jeuCourant(), p = j && f && trouver(toutes(j), f.pid); if(!p) return null;
+  if(f.cle === 'pf') return estPerso(j) ? ((parcoursDe().fenetres || {})[f.k] || null) : null;   // V103 : une fenêtre du parcours
   if(f.cle === 'sous') return sousPage(p, f.k);   // V98 : une énigme rajoutée d'une autre sorte : faite comme une énigme
   const XQ = f.sq != null ? ((((p.enigme || {}).plus || {}).reponses || [])[f.sq] || {}).enq : p.enigme;   // V99 : une fenêtre (une zone) de l'Énigme 2 : la sienne
   if(f.cle === 'envoi'){ const env = f.el ? (trouver(p.elements || [], f.el) || {}).envoi : XQ && XQ.envoi; return env && env.fenP || null; }   // V97 : la vidéo reçue
   const F = XQ && XQ.fenP; if(!F) return null; return (f.cle === 'indice' ? (F.indices || [])[f.k] : f.cle === 'zone' ? (F.zones || {})[f.k] : F[f.cle]) || null; }
-const fenNom = f => f.cle === 'sous' ? (() => { const p = pageReelle(), X = p && p.enigme, r = X && X.plus.reponses[f.k], E = QE(); return 'Énigme ' + (X ? sousRang(X, f.k) : 2) + ' : ' + ((E && r && E.TYPES_ENQ[r.type]) || '').toLowerCase(); })() : f.cle === 'indice' ? 'Indice ' + (f.k + 1) : f.cle === 'envoi' ? 'La vidéo reçue' : f.cle === 'zone' ? zoneNom(f.k) : NOMS_FENP[f.cle] || 'La fenêtre';
+const fenNom = f => f.cle === 'pf' ? (window.Parcours ? Parcours.NOMS_FEN[f.k] : '') || 'La fenêtre' : f.cle === 'sous' ? (() => { const p = pageReelle(), X = p && p.enigme, r = X && X.plus.reponses[f.k], E = QE(); return 'Énigme ' + (X ? sousRang(X, f.k) : 2) + ' : ' + ((E && r && E.TYPES_ENQ[r.type]) || '').toLowerCase(); })() : f.cle === 'indice' ? 'Indice ' + (f.k + 1) : f.cle === 'envoi' ? 'La vidéo reçue' : f.cle === 'zone' ? zoneNom(f.k) : NOMS_FENP[f.cle] || 'La fenêtre';
 /* V98 (Luc : « pour le bloc Un indice, je veux la possibilité de mettre un fond, un texte, une photo, une vidéo, comme partout ») : la zone d'un bloc de l'énigme (X.fenP.zones[bloc]) se fait
    comme une fenêtre : ses familles ; elle est à la place de son bloc (sa place et sa taille se règlent sur la page, « Le bloc ») ; celle des indices porte la touche « Un indice ? » */
 const zoneVue = m => { const l = Math.min(100, Math.max(8, +m.l || 90)), h = Math.min(100, Math.max(5, +m.h || 15)); return {x: (100 - l)/2, y: (100 - h)/2, l, h}; };
@@ -3847,8 +3876,21 @@ function ouvrirFenP(cle, k, el){
   sel.el = null; ficheOuverte = false; famille = 'fond'; fondOuvert = ''; cleCalques = '';   // V97 : sur son premier fond (sa case : sa couleur, son image)
   if(onglet !== 'page') choisirOnglet('page'); else { rendrePanneau(); appliquer(); }
 }
+/* V103 (Luc : « l'intérieur de ces fenêtres doit être visible et modifiable dans l'atelier, comme les fenêtres d'indice ») : « Mode d'emploi », « Discuter avec l'IA », « Mon espace »,
+   l'envoi des réponses : J.parcours.fenetres[k] (moteur/parcours.js : fenNeuve), ouverte sur la page du parcours ; elle se fait comme une page : Fond (sa taille, son cadre), Titres, Textes,
+   Images, Vidéos, Touches, Son ; « ↩ La page » la referme et la colonne revient où elle était */
+function assurerFenPf(k){ if(!window.Parcours || !Parcours.FENS.includes(k)) return null; const X = parcoursDe(); if(!X.fenetres || typeof X.fenetres !== 'object') X.fenetres = {};
+  if(!X.fenetres[k] || !Array.isArray(X.fenetres[k].elements)){ X.fenetres[k] = Parcours.fenNeuve(k, X.textes); changer(true); } return X.fenetres[k]; }
+function ouvrirFenPf(k){
+  const j = jeuCourant(); if(!estPerso(j)) return; if(FENW) fermerFenP();
+  const p = pageReelle(), W = assurerFenPf(k); if(!p || !W) return;
+  FENW = {pid: p.id, cle: 'pf', k, el: '', q: '', fam: famille, sel: sel.el};
+  fondSel = (W.fonds[0] || {}).id || ''; sel.el = null; ficheOuverte = false; famille = 'fond'; fondOuvert = ''; cleCalques = '';
+  if(onglet !== 'page') choisirOnglet('page'); else { rendrePanneau(); appliquer(); }
+}
 function fermerFenP(){
   if(!FENW) return; const f = FENW; FENW = null; sel.el = null; ficheOuverte = false; cleCalques = '';
+  if(f.cle === 'pf'){ famille = f.fam || 'parcours'; if(f.sel){ sel.el = f.sel; ficheOuverte = true; } rendrePanneau(); appliquer(); return; }   // V103 : retour où l'on était (la touche, « Le parcours »)
   const j = jeuCourant(), p = j && trouver(toutes(j), f.pid); if(p && p.enigme && window.Enigmes){ const av = JSON.stringify(p.enigme); p.enigme = Enigmes.normaliser(p.enigme); if(JSON.stringify(p.enigme) !== av) changer(true); }   // l'énigme reprend les textes de ses fenêtres (gardés)
   if(f.el){ const e = p && trouver(p.elements || [], f.el); if(e && window.Enigmes) e.envoi = Enigmes.normEnvoi(e.envoi); sel.el = f.el; ficheOuverte = true; famille = 'video'; }   // retour au dossier de la vidéo
   else if(f.sq != null && p){ FENW = {pid: p.id, cle: 'sous', k: f.sq, el: '', q: f.sqq}; famille = 'enigme'; qPage = p.id + '~e' + f.sq; qOuvert = f.q || 'enigmes'; }   // V99 : retour dans l'Énigme 2
@@ -6963,13 +7005,14 @@ const PAR_COUL = {papier: [['#fff7e8', 'Crème'], ['#ffffff', 'Blanc'], ['#f3efe
   vert: [['#096457', 'Vert de la maquette'], ['#1d4e89', 'Bleu'], ['#8a2d2d', 'Rouge'], ['#5b3f8c', 'Violet'], ['#a0631c', 'Ocre']],
   etiquette: [['#925117', 'Brun orangé'], ['#096457', 'Vert'], ['#8a2d2d', 'Rouge'], ['#6d6d6d', 'Gris']]};
 const PAR_POL = () => [['georgia', 'Georgia'], ['arial', 'Arial']].concat(POLICES.filter(x => x[0] !== 'georgia' && x[0] !== 'arial').map(x => [x[0], x[1]]));
-const PAR_TXT = [['L’en-tête', '', [['marque', 'Le nom à côté de la boussole'], ['emploi', 'Le lien « Mode d’emploi »'], ['ia', 'Le lien « Discuter avec l’IA »'], ['espace', 'Le lien « Mon espace »'], ['etape', 'L’étape ({n} : la page, {t} : leur nombre)'], ['retour', 'Le retour, en haut']]],
-  ['Le mode d’emploi', 'emploi', [['emploiTitre', 'Son titre'], ['emploiTexte', 'Son texte']]],
-  ['Discuter avec l’IA', 'ia', [['iaTitre', 'Son titre'], ['iaIntro', 'Sa première phrase'], ['iaPh', 'Dans la case, en gris'], ['iaEnvoyer', 'La touche'], ['iaRemplir', 'Quand l’IA propose de remplir les cases'], ['iaOui', 'Oui'], ['iaNon', 'Non']]],
-  ['Mon espace', 'espace', [['espaceTitre', 'Son titre'], ['espaceTexte', 'Son texte'], ['espaceCreer', 'Créer un compte'], ['espaceConnexion', 'Se reconnecter'], ['email', 'L’adresse e-mail'], ['mdp', 'Le mot de passe'], ['confirmation', 'La confirmation'], ['oubli', 'Mot de passe oublié'], ['deconnexion', 'Se déconnecter'], ['enregistre', 'Quand c’est enregistré']]],
-  ['L’envoi des réponses', 'envoi', [['envoiTitre', 'Son titre'], ['envoiTexte', 'Son texte'], ['envoiSans', 'Sans compte'], ['envoye', 'Une fois envoyé']]],
-  ['Le carnet', '', [['vide', 'Une réponse vide'], ['modifier', '« Modifier »'], ['synthese', 'Ce que l’IA a retenu']]]];
-let parVoir = '';
+/* V103 (Luc) : les touches de l'en-tête sont des touches de chaque page (onglet Touches) ; l'intérieur des fenêtres se fait dans la fenêtre même (« La fenêtre ») ;
+   ici : le nom à côté de la boussole, l'étape, les messages du parcours (plus aucun écrit en dur), le carnet */
+const PAR_TXT = [['L’en-tête', [['marque', 'Le nom à côté de la boussole'], ['etape', 'L’étape ({n} : la page, {t} : leur nombre)'], ['connecte', 'Le signe à côté de « Mon espace », une fois connecté']]],
+  ['Les messages', [['attente', 'Pendant l’attente'], ['envoiEnCours', 'Pendant l’envoi'], ['envoye', 'Une fois envoyé'], ['errConf', 'Deux mots de passe différents'], ['errServeur', 'Le serveur n’est pas joignable'],
+    ['errReseau', 'Pas de réseau'], ['errTrop', 'Trop d’essais ({n} : les minutes)'], ['errRefus', 'Refusé par le serveur ({code})']]],
+  ['La photo', [['photoCote', '« Changer de côté » (dans l’appareil photo)'], ['errAppareil', 'L’appareil photo ne s’ouvre pas']]],   // V103
+  ['Le carnet', [['vide', 'Une réponse vide'], ['modifier', '« Modifier »'], ['synthese', 'Ce que l’IA a retenu'], ['enregistre', 'Une réponse enregistrée']]]];
+const PAR_FEN = [['emploi', 'Mode d’emploi'], ['ia', 'Discuter avec l’IA'], ['espace', 'Mon espace'], ['compte', 'Mon espace, une fois connecté'], ['envoi', 'L’envoi des réponses'], ['photo', 'Ajouter une photo']];
 function parcoursDe(){ const j = persoJeu(); if(!j.parcours || typeof j.parcours !== 'object') j.parcours = {}; const X = j.parcours; X.style = X.style || {}; X.textes = X.textes || {}; X.lien = X.lien || {adresse: (window.Parcours || {}).ADRESSE0 || 'creation-d-un-jeu-personnalise', anciennes: []}; return X; }
 function rendreParcours(){
   const box = $('pgParcours'); if(!box || !window.Parcours) return; const X = parcoursDe(), S0 = Parcours.STYLE0, T0 = Parcours.TEXTES0, st = k => X.style[k] || S0[k];
@@ -6979,16 +7022,17 @@ function rendreParcours(){
     + ligne('La touche principale', 'vert', PAR_COUL.vert) + ligne('Les petites étiquettes', 'etiquette', PAR_COUL.etiquette) + ligne('Les titres', 'titres', PAR_POL()) + ligne('Le texte', 'texte', PAR_POL())
     + qTitre('La photo de l’accueil') + `<div class="pc-photos"><button type="button" class="pc-ph${ph ? '' : ' choisi'}" data-pphoto="" title="La photo proposée"><img src="../moteur/parcours/accueil.webp" alt=""></button>`
     + P.images.filter(im => im.type === 'photo').slice(0, 40).map(im => `<button type="button" class="pc-ph${im.id === X.style.photo ? ' choisi' : ''}" data-pphoto="${esc(im.id)}" title="${esc(im.nom || '')}"><img src="${esc(vign(im))}" alt=""></button>`).join('') + '</div>';
-  PAR_TXT.forEach(([t, k, L]) => { h += `<p class="q-partie-t pc-t">${esc(t)}${k ? `<button type="button" class="petit pc-voir" data-pvoir="${k}" aria-pressed="${parVoir === k}">${parVoir === k ? 'Le cacher' : 'Le voir dans l’aperçu'}</button>` : ''}</p>`
-    + L.map(([c, lib]) => `<label class="champ"><span class="lib">${esc(lib)}</span><textarea rows="1" class="t1" data-ptxt="${c}" data-pg="${k}" placeholder="${esc(T0[c])}">${esc(X.textes[c] || '')}</textarea></label>`).join(''); });
+  h += qTitre('Les fenêtres') + '<p class="aide">Chacune se fait comme une page : son fond, son cadre, ses titres, textes, images, touches, ses sons. Les touches de l’en-tête (« Mode d’emploi »…) sont dans l’onglet Touches de chaque page.</p>'
+    + `<div class="onglets-dos q-fenp pc-fens" role="tablist" aria-label="Les fenêtres du parcours">${PAR_FEN.map(([k, t]) => `<button type="button" role="tab" class="dos" data-pfen="${k}">${esc(t)}</button>`).join('')}</div>`;   // V103
+  PAR_TXT.forEach(([t, L]) => { h += `<p class="q-partie-t pc-t">${esc(t)}</p>`
+    + L.map(([c, lib]) => `<label class="champ"><span class="lib">${esc(lib)}</span><textarea rows="1" class="t1" data-ptxt="${c}" placeholder="${esc(T0[c])}">${esc(X.textes[c] || '')}</textarea></label>`).join(''); });
   box.innerHTML = h;
   box.onclick = ev => { const b = ev.target.closest('button'); if(!b) return;
     const g = b.closest('[data-qseg]'); if(g && b.dataset.v != null){ X.style[g.dataset.qseg] = b.dataset.v; changer(true); rendreParcours(); return; }
     if(b.dataset.pphoto != null){ if(b.dataset.pphoto) X.style.photo = b.dataset.pphoto; else delete X.style.photo; changer(true); rendreParcours(); return; }
-    if(b.dataset.pvoir){ parVoir = parVoir === b.dataset.pvoir ? '' : b.dataset.pvoir; const m = M(); if(m && m.voirParcours) m.voirParcours(parVoir); rendreParcours(); } };
-  box.querySelectorAll('[data-ptxt]').forEach(t => { t.oninput = () => { if(t.value.trim()) X.textes[t.dataset.ptxt] = t.value; else delete X.textes[t.dataset.ptxt]; changer(true); };
-    t.onfocus = () => { const k = t.dataset.pg; if(k && parVoir !== k){ parVoir = k; const m = M(); if(m && m.voirParcours) m.voirParcours(k); box.querySelectorAll('[data-pvoir]').forEach(x => { x.setAttribute('aria-pressed', String(x.dataset.pvoir === k)); x.textContent = x.dataset.pvoir === k ? 'Le cacher' : 'Le voir dans l’aperçu'; }); } }; });
-  const m = M(); if(m && m.voirParcours) m.voirParcours(parVoir);
+    if(b.dataset.pfen){ ouvrirFenPf(b.dataset.pfen); } };   // V103 : la fenêtre, faite comme une page
+  box.querySelectorAll('[data-ptxt]').forEach(t => { t.oninput = () => { if(t.value.trim()) X.textes[t.dataset.ptxt] = t.value; else delete X.textes[t.dataset.ptxt]; changer(true); }; });
+  const m = M(); if(m && m.voirParcours) m.voirParcours('');
 }
 /* ---------- V102 : « Le lien internet » (Luc : le lien public du parcours, Copier, Ouvrir ; son QR code, à télécharger ; le nom de l'adresse se change, l'ancien lien mène au nouveau) ---------- */
 const PAGE_PARCOURS = () => '<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#fff7e8">\n<title>Création d’un jeu personnalisé</title>\n'
@@ -7044,40 +7088,91 @@ function jeuxClasses(){
   else if(t === 'occasion') L = L.slice().sort((a, b) => sansAcc(occasionJ(a) || '~').localeCompare(sansAcc(occasionJ(b) || '~')));
   return L;
 }
+/* V103 (Luc : « des éléments sont apparus sans aucun usage » : plus de Trier, Voir, Dossier) : un classement fixe, en chapitres :
+   « Les jeux créés en local » (En cours de réalisation, Finalisés) et « Les jeux demandés par les utilisateurs » (En cours de création, Finalisés),
+   ceux-ci groupés par personne (son prénom, sinon le début de son e-mail ; « Sans compte » pour les orphelines), puis le nom du jeu demandé.
+   Au survol : la date de la demande et l'e-mail. Au clic : l'espace du jeu se crée (rempli du concept, personnages et photos) ou s'ouvre.
+   Clic droit : Renommer, Dupliquer, Marquer comme finalisé / Remettre en cours ; glisser un jeu d'un chapitre à l'autre. */
+const CHAPS = [['Les jeux créés en local', [['local-encours', 'En cours de réalisation'], ['local-fini', 'Finalisés']]],
+               ['Les jeux demandés par les utilisateurs', [['dem-encours', 'En cours de création'], ['dem-fini', 'Finalisés']]]];
+const SOUS_CH = CHAPS.flatMap(c => c[1]);
+const chJ = j => { const c = (j.classe || {}).ch; return SOUS_CH.some(x => x[0] === c) ? c : (j.origine ? 'dem' : 'local') + '-' + (j.enLigne ? 'fini' : 'encours'); };
+const finiCh = c => /-fini$/.test(c);
+const quiJ = o => { o = o || {}; const e = String(o.compte || o.email || ''); return String(o.prenom || '').trim() || (e ? e.split('@')[0] : '') || 'Sans compte'; };
+const dateFr = d => { const t = d ? new Date(d) : null; return t && !isNaN(t) ? t.toLocaleDateString('fr-FR') : ''; };
+const bulleJ = j => { const o = j.origine; if(o) return [dateFr(o.date) ? 'Demandé le ' + dateFr(o.date) : '', o.compte || 'Sans compte'].filter(Boolean).join(' · ');
+  return j.cree && dateFr(j.cree) ? 'Créé le ' + dateFr(j.cree) : ''; };
+let DEMANDES = null, demT = 0;   // les demandes reçues par le serveur du jeu (avec la clé de Luc) ; en mémoire seulement
+async function chargerDemandes(){ if(Date.now() - demT < 30000) return; demT = Date.now();
+  try{ const d = await srvAtelier('/atelier/comptes'); DEMANDES = (d.comptes || []).filter(c => c.concept).map(c => ({id: c.id, email: c.email || '', prenom: c.prenom || '', date: (c.concept || {}).maj || c.cree, nom: (c.concept || {}).nom || 'Concept sans nom'}))
+      .concat((d.orphelins || []).filter(c => c.concept).map(c => ({id: c.id, email: '', prenom: '', date: (c.concept || {}).maj || c.cree, nom: (c.concept || {}).nom || 'Concept sans nom'}))); listeMenuJeux(); }
+  catch(e){ DEMANDES = DEMANDES || []; } }
 function rendreClasse(){
-  const z = $('mClasse'); if(!z) return; const D = P.dossiersJeux || [], comptesO = [...new Set(P.jeux.filter(j => j.origine && j.origine.compte).map(j => j.origine.compte))];
-  const nomEtat = k => (ETATS_J.find(x => x[0] === k) || [0, ''])[1];
-  const vue = classe.etat ? nomEtat(classe.etat) : classe.origine ? (classe.origine === 'atelier' ? 'Faits dans l’atelier' : classe.origine === 'parcours' ? 'Venus du parcours' : classe.origine) : 'Tous';
+  const z = $('mClasse'); if(!z) return;
   if(!z.dataset.fait){ z.dataset.fait = '1';
-    z.innerHTML = '<input type="search" id="mCherche" class="m-cherche" placeholder="Chercher un jeu…" aria-label="Chercher un jeu" autocomplete="off"><div class="m-dds"></div>';
-    $('mCherche').oninput = () => { classe.q = $('mCherche').value; listeMenuJeux(); };
-    z.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if(!b) return; const [k, v] = b.dataset.a.split(':');
-      if(k === 'tri') classe.tri = v; else if(k === 'etat'){ classe.etat = v; classe.origine = ''; } else if(k === 'orig'){ classe.origine = b.dataset.v || ''; classe.etat = ''; } else if(k === 'dos') classe.dossier = v;
-      else if(k === 'ndos'){ const id = nouvelId('d'), n = (P.dossiersJeux || []).length + 1; P.dossiersJeux = (P.dossiersJeux || []).concat({id, nom: 'Dossier ' + n}); classe.dossier = id; changer(true); setTimeout(() => renommerDossier(id), 30); }
-      garderClasse(); setTimeout(rendreClasse, 0); }); }
-  z.querySelector('.m-dds').innerHTML = dd('Trier : ' + esc((TRIS_J.find(x => x[0] === classe.tri) || TRIS_J[0])[1]), TRIS_J.map(([k, t]) => ddOpt('tri:' + k, classe.tri === k, esc(t))).join(''), {cls: 'm-dd', titre: 'Trier les jeux'})
-    + dd('Voir : ' + esc(vue), ddOpt('etat:', !classe.etat && !classe.origine, 'Tous') + ETATS_J.map(([k, t]) => ddOpt('etat:' + k, classe.etat === k, esc(t))).join('')
-      + ddOpt('orig:', classe.origine === 'atelier', 'Faits dans l’atelier').replace('data-a="orig:"', 'data-a="orig:" data-v="atelier"') + ddOpt('orig:', classe.origine === 'parcours', 'Venus du parcours').replace('data-a="orig:"', 'data-a="orig:" data-v="parcours"')
-      + comptesO.map(c => ddOpt('orig:', classe.origine === c, esc('De ' + c)).replace('data-a="orig:"', `data-a="orig:" data-v="${esc(c)}"`)).join(''), {cls: 'm-dd', titre: 'Filtrer les jeux'})
-    + dd('Dossier : ' + esc(classe.dossier ? ((D.find(d => d.id === classe.dossier) || {}).nom || 'Tous') : 'Tous'), ddOpt('dos:', !classe.dossier, 'Tous') + D.map(d => ddOpt('dos:' + d.id, classe.dossier === d.id, esc(d.nom))).join('') + ddOpt('ndos:', false, '＋ Un dossier'), {cls: 'm-dd', titre: 'Les dossiers'});
-  listeMenuJeux();
+    z.innerHTML = '<input type="search" id="mCherche" class="m-cherche" placeholder="Chercher un jeu…" aria-label="Chercher un jeu" autocomplete="off">';
+    $('mCherche').oninput = () => { classe.q = $('mCherche').value; listeMenuJeux(); }; }
+  listeMenuJeux(); chargerDemandes();
 }
-function listeMenuJeux(){   // V102 : la liste du menu ☰ (à ne pas confondre avec listeJeux, le menu sous le titre)
-  const L = jeuxClasses(), D = P.dossiersJeux || [];
-  $('mListe').innerHTML = (L.map(j => `<button type="button" class="menu-item" data-j="${esc(j.id)}" aria-current="${j.id === sel.jeu}"><i aria-hidden="true">•</i>${esc(j.nom || 'Sans nom')}${j.origine && j.origine.compte ? `<small class="m-orig">${esc(j.origine.compte)}</small>` : ''}${j.enLigne ? '<small class="en-ligne">en ligne</small>' : ''}<span class="m-plus" data-jm="${esc(j.id)}" role="button" aria-label="Son état, son dossier" title="Son état, son dossier"></span></button>`).join('')
-    || '<p class="m-rien">Aucun jeu ici.</p>') + (classe.dossier ? `<button type="button" class="menu-item m-dosr" data-dosr="${esc(classe.dossier)}">Renommer ce dossier</button>` : '');
-  $('mListe').querySelectorAll('[data-j]').forEach(b => { b.onclick = ev => { const m = ev.target.closest('[data-jm]'); if(m){ ev.stopPropagation(); menuClasse(m.dataset.jm, ev.clientX, ev.clientY); return; } ouvrirJeu(b.dataset.j); fermerMenu(); };
-    b.oncontextmenu = ev => { ev.preventDefault(); menuClasse(b.dataset.j, ev.clientX, ev.clientY); }; });
-  const r = $('mListe').querySelector('[data-dosr]'); if(r) r.onclick = () => renommerDossier(r.dataset.dosr);
+function listeMenuJeux(){   // V102 : la liste du menu ☰ (à ne pas confondre avec listeJeux, le menu sous le titre) ; V103 : en chapitres
+  const q = sansAcc(classe.q).trim(), vu = j => !q || sansAcc([j.nom, j.concept, occasionJ(j), (j.origine || {}).compte].join(' ')).includes(q);
+  const ligneJ = j => `<button type="button" class="menu-item" draggable="true" data-j="${esc(j.id)}" data-bulle="${esc(bulleJ(j))}" aria-current="${j.id === sel.jeu}"><i aria-hidden="true">•</i><span class="m-nom">${esc(j.nom || 'Sans nom')}</span>${j.enLigne ? '<small class="en-ligne">en ligne</small>' : ''}<span class="m-plus" data-jm="${esc(j.id)}" role="button" aria-label="Son menu" title="Son menu"></span></button>`;
+  const ligneD = d => `<button type="button" class="menu-item m-dem" data-dem="${esc(d.id)}" data-bulle="${esc(['Nouvelle demande', dateFr(d.date) ? 'demandé le ' + dateFr(d.date) : '', d.email || 'sans compte'].filter(Boolean).join(' · '))}"><i aria-hidden="true">✦</i><span class="m-nom">${esc(d.nom)}</span></button>`;
+  let h = '';
+  CHAPS.forEach(([titre, S]) => { h += `<p class="m-ch">${esc(titre)}</p>`;
+    S.forEach(([k, t]) => { const J = P.jeux.filter(j => chJ(j) === k && vu(j)); let c = '';
+      if(k.indexOf('dem') === 0){ const G = new Map(), mettre = (qui, x) => { if(!G.has(qui)) G.set(qui, []); G.get(qui).push(x); };
+        J.forEach(j => mettre(quiJ(j.origine), ligneJ(j)));
+        if(k === 'dem-encours') (DEMANDES || []).filter(d => !P.jeux.some(j => j.origine && j.origine.concept === d.id) && (!q || sansAcc(d.nom + ' ' + d.email).includes(q))).forEach(d => mettre(quiJ(d), ligneD(d)));
+        [...G.keys()].sort((a, b) => (a === 'Sans compte') - (b === 'Sans compte') || sansAcc(a).localeCompare(sansAcc(b))).forEach(qui => { c += `<p class="m-qui">${esc(qui)}</p>` + G.get(qui).join(''); }); }
+      else c = J.map(ligneJ).join('');
+      h += `<div class="m-sch" data-ch="${k}"><p class="m-sch-t">${esc(t)}</p>${c || '<p class="m-rien">Aucun jeu ici.</p>'}</div>`; }); });
+  const z = $('mListe'); z.innerHTML = h;
+  z.querySelectorAll('[data-j]').forEach(b => { b.onclick = ev => { if(b.querySelector('.m-nom[contenteditable=true]')) return; const m = ev.target.closest('[data-jm]'); if(m){ ev.stopPropagation(); menuClasse(m.dataset.jm, ev.clientX, ev.clientY); return; } ouvrirJeu(b.dataset.j); fermerMenu(); };
+    b.oncontextmenu = ev => { ev.preventDefault(); menuClasse(b.dataset.j, ev.clientX, ev.clientY); };
+    b.ondragstart = ev => { ev.dataTransfer.setData('text/x-jeu', b.dataset.j); ev.dataTransfer.effectAllowed = 'move'; }; });
+  z.querySelectorAll('[data-dem]').forEach(b => { b.onclick = () => ouvrirDemande(b.dataset.dem); });
+  z.querySelectorAll('[data-ch]').forEach(c => { c.ondragover = ev => { if([...ev.dataTransfer.types].includes('text/x-jeu')){ ev.preventDefault(); c.classList.add('m-sur'); } };
+    c.ondragleave = () => c.classList.remove('m-sur');
+    c.ondrop = ev => { ev.preventDefault(); c.classList.remove('m-sur'); const j = P.jeux.find(x => x.id === ev.dataTransfer.getData('text/x-jeu')); if(j) mettreCh(j, c.dataset.ch); }; });
+  bullesJ(z);
 }
-function menuClasse(id, x, y){ const j = P.jeux.find(z => z.id === id); if(!j) return; const D = P.dossiersJeux || [], e = etatJ(j), dz = (j.classe || {}).dossier || '';
-  ouvrirCtx('<p class="ctx-t">Son état</p>' + ETATS_J.map(([k, t]) => `<button type="button" role="menuitemradio" aria-checked="${e === k}" data-a="e:${k}">${e === k ? '✓ ' : ''}${esc(t)}</button>`).join('')
-    + '<p class="ctx-t">Son dossier</p>' + `<button type="button" data-a="d:">${dz ? '' : '✓ '}Aucun</button>` + D.map(d => `<button type="button" data-a="d:${esc(d.id)}">${dz === d.id ? '✓ ' : ''}${esc(d.nom)}</button>`).join(''), x, y,
-    a => { const [k, v] = a.split(':'); j.classe = Object.assign({}, j.classe); if(k === 'e') j.classe.etat = v; else { if(v) j.classe.dossier = v; else delete j.classe.dossier; } changer(true); fermerCtx(); rendreClasse(); }); }
-function renommerDossier(id){ const d = (P.dossiersJeux || []).find(x => x.id === id); if(!d) return; const b = $('mClasse').querySelector('.m-dds .dd:last-child .dd-txt'); if(!b) return;
-  b.textContent = d.nom; b.contentEditable = 'true'; b.focus(); const r = document.createRange(); r.selectNodeContents(b); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-  const fin = () => { b.contentEditable = 'false'; const t = b.textContent.trim(); if(t) d.nom = t.slice(0, 60); changer(true); rendreClasse(); };
-  b.onkeydown = ev => { if(ev.key === 'Enter' || ev.key === 'Escape'){ ev.preventDefault(); b.blur(); } ev.stopPropagation(); }; b.onblur = fin; b.onclick = ev => ev.stopPropagation(); }
+function bullesJ(z){   // l’infobulle : au survol seulement
+  let b = $('mBulle'); if(!b){ b = document.createElement('div'); b.id = 'mBulle'; b.className = 'm-bulle'; b.setAttribute('role', 'tooltip'); b.hidden = true; document.body.appendChild(b); }
+  z.querySelectorAll('[data-bulle]').forEach(x => { if(!x.dataset.bulle) return;
+    x.onmouseenter = () => { const r = x.getBoundingClientRect(); b.textContent = x.dataset.bulle; b.hidden = false; b.style.left = Math.round(Math.min(r.left + 34, innerWidth - b.offsetWidth - 8)) + 'px'; b.style.top = Math.round(r.bottom + 4) + 'px'; };
+    x.onmouseleave = () => { b.hidden = true; }; });
+}
+function mettreCh(j, ch){ if(!SOUS_CH.some(x => x[0] === ch)) return; j.classe = Object.assign({}, j.classe, {ch}); changer(true); listeMenuJeux(); etat('« ' + (j.nom || 'Sans nom') + ' » : ' + SOUS_CH.find(x => x[0] === ch)[1].toLowerCase() + ' ✓', 'ok'); }
+async function ouvrirDemande(id){   // une demande : son espace se crée (ou s'ouvre s'il existe déjà)
+  const j0 = P.jeux.find(j => j.origine && j.origine.concept === id); if(j0){ ouvrirJeu(j0.id); fermerMenu(); return; }
+  const d = (DEMANDES || []).find(x => x.id === id); let k; try{ k = await lireConcept(id); }catch(e){ etat(ditErr(e), 'err'); return; }
+  creerJeuConcept(id, k, d ? d.email : '', d ? d.date : '', d ? d.prenom : ''); fermerMenu(); }
+function menuClasse(id, x, y){ const j = P.jeux.find(z => z.id === id); if(!j) return; const c = chJ(j), fini = finiCh(c);
+  ouvrirCtx(`<p class="ctx-titre">${esc(j.nom || 'Sans nom')}</p><button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Renommer</button>`
+    + `<button type="button" role="menuitem" data-a="dup"><i aria-hidden="true">⧉</i>Dupliquer…</button>`
+    + `<button type="button" role="menuitem" data-a="fini"><i aria-hidden="true">${fini ? '↺' : '✓'}</i>${fini ? 'Remettre en cours' : 'Marquer comme finalisé'}</button>`, x, y,
+    a => { fermerCtx(); if(a === 'fini') mettreCh(j, c.replace(/-(fini|encours)$/, fini ? '-encours' : '-fini')); else if(a === 'dup') ouvrirDup(j); else if(a === 'nom') renommerSide(j); }); }
+function renommerSide(j){ const b = $('mListe').querySelector(`[data-j="${CSS.escape(j.id)}"] .m-nom`); if(!b) return;
+  b.contentEditable = 'true'; b.focus(); const r = document.createRange(); r.selectNodeContents(b); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  const fin = () => { b.contentEditable = 'false'; const t = b.textContent.trim(); if(t && t !== j.nom){ j.nom = t.slice(0, 80); changer(true); rendreCote(); } listeMenuJeux(); };
+  b.onkeydown = ev => { if(ev.key === 'Enter' || ev.key === 'Escape'){ ev.preventDefault(); if(ev.key === 'Escape') b.textContent = j.nom || ''; b.blur(); } ev.stopPropagation(); }; b.onblur = fin; b.onclick = ev => ev.stopPropagation(); }
+/* Dupliquer : dans quel chapitre, sous quel nom (sans nom : le même suivi de « (1) », « (2) »… le premier numéro libre). La copie est entière (pages, énigmes ;
+   les médias par référence), avec un nouvel identifiant ; elle n'est pas en ligne. Le jeu d'origine n'est pas touché */
+const nomLibre = n => { const b = String(n || 'Sans nom').trim(); let i = 1; while(P.jeux.some(j => j.nom === b + ' (' + i + ')')) i++; return b + ' (' + i + ')'; };
+let DUP = null;
+function ouvrirDup(j){ DUP = {j, ch: chJ(j)};
+  $('dupTitre').textContent = 'Dupliquer « ' + (j.nom || 'Sans nom') + ' »'; $('dupNom').value = ''; $('dupNom').placeholder = nomLibre(j.nom);
+  liste($('dupCh'), SOUS_CH.map(([k, t]) => [k, t, k.indexOf('dem') === 0 ? 'Les jeux demandés par les utilisateurs' : 'Les jeux créés en local']), DUP.ch, v => { DUP.ch = v; });
+  $('dupVoile').hidden = false; setTimeout(() => $('dupNom').focus(), 30); }
+function dupliquerJeu(j, ch, nom){
+  const c = JSON.parse(JSON.stringify(j)); c.id = nouvelId('j'); c.nom = String(nom || '').trim() || nomLibre(j.nom); c.enLigne = null; c.adresse = null;
+  c.classe = Object.assign({}, c.classe, {ch}); c.cree = new Date().toISOString(); delete c.maj;
+  P.jeux.splice(P.jeux.indexOf(j) + 1, 0, c); changer(true); listeMenuJeux(); etat('« ' + c.nom + ' » : la copie est faite ✓', 'ok'); return c; }
+$('dupNon').onclick = () => { $('dupVoile').hidden = true; DUP = null; };
+$('dupOui').onclick = () => { if(!DUP) return; const c = dupliquerJeu(DUP.j, DUP.ch, $('dupNom').value); $('dupVoile').hidden = true; DUP = null; return c; };
+$('dupNom').onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); $('dupOui').click(); } else if(ev.key === 'Escape') $('dupNon').click(); };
+$('dupVoile').addEventListener('click', ev => { if(ev.target === $('dupVoile')) $('dupNon').click(); });
 
 /* ---------- V102 : les comptes créateurs, pour Luc (avec sa clé GitHub : /atelier/comptes du serveur du jeu). Il voit chaque compte et son concept, crée un jeu avec,
    donne un nouveau mot de passe (pas encore d'e-mail : la place de « Mot de passe oublié » est gardée). Les photos restent sur le serveur : elles ne vont jamais sur le site public. ---------- */
@@ -7101,17 +7196,17 @@ async function rendreComptes(){
     if(a === 'mdpOk'){ const v = L.querySelector('.cpt-mdp textarea').value; try{ await srvAtelier('/atelier/compte/' + id + '/mdp', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({motDePasse: v})}); L.querySelector('.cpt-mdp').hidden = true; etat('Le nouveau mot de passe est enregistré ✓', 'ok'); }catch(e){ etat(ditErr(e), 'err'); } return; }
     let k; try{ k = await lireConcept(id); }catch(e){ etat(ditErr(e), 'err'); return; }
     if(a === 'voir'){ const v = L.querySelector('.cpt-vu'); v.hidden = !v.hidden; v.innerHTML = resumeConcept(k); return; }
-    if(a === 'creer') creerJeuConcept(id, k, c ? c.email : ''); };
+    if(a === 'creer') creerJeuConcept(id, k, c ? c.email : '', c ? (c.concept || {}).maj || c.cree : ''); };
 }
 const premierT = v => Array.isArray(v) ? (v.find(x => typeof x === 'string' && x.trim()) || '') : typeof v === 'string' ? v : '';
 function resumeConcept(k){ const R = (k && k.reponses) || {}, Q = window.Parcours ? Parcours.QUESTIONS : [];
   return Q.map(q => { const v = R[q.cle]; const t = Array.isArray(v) ? v.map(x => typeof x === 'string' ? x : x && typeof x === 'object' ? (x.prenom || x.nom || '') + (x.photos ? ' (photos)' : '') : '').filter(Boolean).join(' · ') : premierT(v);
     return `<p><b>${esc(q.lib)}</b> ${esc(t || '—')}</p>`; }).join(''); }
 /* un jeu fait d'un concept reçu : son nom, son concept, ses personnages et son animal (photos de base : gardées sur le serveur, montrées ici seulement) */
-function creerJeuConcept(id, k, email){
+function creerJeuConcept(id, k, email, date, prenom){
   const R = (k && k.reponses) || {}, n = P.jeux.length + 1, j = nouveauJeu(); if(!j) return;
   j.nom = premierT(R.nom) || premierT(R.nomJeu) || ('Jeu ' + n); j.concept = [premierT(R.theme) && 'Thème : ' + premierT(R.theme), premierT(R.ambiance) && 'Ambiance : ' + premierT(R.ambiance), (R.synthese && R.synthese.concept) || ''].filter(Boolean).join('\n');
-  j.origine = {sorte: 'parcours', concept: id, compte: email || '', occasion: premierT(R.occasion)}; j.classe = {etat: 'concept'};
+  j.origine = {sorte: 'parcours', concept: id, compte: email || '', occasion: premierT(R.occasion), date: (k && k.envoye) || (date ? new Date(date).toISOString() : '')}; if(prenom) j.origine.prenom = prenom; j.classe = {etat: 'concept', ch: 'dem-encours'};   // V103 : sa date, son chapitre
   j.gens = gensDe(id, R); changer(true); rendreClasse(); etat('Le jeu « ' + j.nom + ' » est créé avec le concept ✓', 'ok');
 }
 function gensDe(id, R){ const L = [];

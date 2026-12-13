@@ -23,7 +23,8 @@ const imagesPage = (P, p, j) => imagesEnigme(p).concat(imagesPersos(P, p, j), im
 // enLigne : le jeu fini (ses photos dans son dossier, sans les pages mises de côté) ; sinon : le moteur est dans moteur/, les photos de l'atelier dans ../atelier/images/
 function resoudre(P, j, enLigne, apercuSrc){
   const imgs = {}, AP = apercuSrc || {};
-  (enLigne ? j.pages : toutes(j)).forEach(p => imagesDuFond(p).concat(p.elements || [], imagesPage(P, p, j)).forEach(e => {
+  const fenPf = j.parcours && j.parcours.fenetres && typeof j.parcours.fenetres === 'object' ? Object.values(j.parcours.fenetres).filter(W => W && Array.isArray(W.elements)) : [];   // V103 : les fenêtres du parcours
+  (enLigne ? j.pages : toutes(j)).concat(fenPf).forEach(p => imagesDuFond(p).concat(p.elements || [], imagesPage(P, p, j)).forEach(e => {
     if(e.type !== 'image' || e.cote) return;
     const im = trouver(P.images, e.image); if(!im) return;
     imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + extDe(im) : (AP[im.id] || im.fichier)}

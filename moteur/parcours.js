@@ -31,29 +31,48 @@ const ANGLES_CHIEN = [['face', 'De face'], ['prg', 'Profil gauche'], ['prd', 'Pr
 const FICHES = {
   personnage: {nom: 'Personnage', maxi: 8, ajout: 'Personnage', champs: [['prenom', 'Prénom', '', 1], ['age', 'Âge', '', 1], ['details', 'Détails sur ce personnage', 'Son caractère, ce qu’il aime, ses manies…', 0]],
     angles: ANGLES, libPhotos: 'Ses photos'},
-  animal: {nom: 'Animal', maxi: 0, ajout: 'Animal', champs: [['nom', 'Son nom', '', 1], ['race', 'Sa race', '', 1], ['drole', 'Ce qu’il fait de drôle', 'Il vole les chaussettes, il ronfle…', 0]],
+  animal: {nom: 'Animal', maxi: 0, ajout: 'Animal', champs: [['nom', 'Son nom', '', 1], ['race', 'Sa race', '', 1], ['drole', 'Ce qu’il fait de drôle', 'Si vous avez un animal, vous pouvez l’intégrer dans l’histoire.', 0]],
     angles: ANGLES_CHIEN, chien: true, libPhotos: 'Ses photos', note: 'Pas d’inquiétude : si vous n’avez pas de photo, nous ferons avec la race.'},
   piece: {nom: 'Pièce', maxi: 0, ajout: 'Une autre pièce', nomme: true, depart: ['L’entrée', 'Le séjour', 'La cuisine'], phNom: 'Nommez la pièce', liste: true},
   cachette: {nom: 'Cachette', maxi: 0, ajout: 'Une autre cachette', champs: [['nom', 'Son nom, une précision', 'Le tiroir de ma fille…', 1]], liste: true}};
 
 /* ---------- les mannequins : une tête lisse, un nez qui montre la direction ; un chien générique ---------- */
-function tete(deg){
-  const a = deg*Math.PI/180, cx = 50, cy = 44, rx = 21, ry = 26, vu = phi => Math.cos(phi) > -0.12, X = phi => cx + rx*Math.sin(phi);
-  let h = `<path d="M33 92c2-12 9-17 17-17s15 5 17 17" class="mq-corps"/><rect x="44" y="66" width="12" height="11" rx="4" class="mq-corps"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" class="mq-tete"/>`;
-  [a + Math.PI/2, a - Math.PI/2].forEach(phi => { if(vu(phi)) h += `<ellipse cx="${X(phi).toFixed(1)}" cy="${cy + 2}" rx="${(2.2 + 2.2*Math.abs(Math.sin(phi))*0 + 1.6*(1 - Math.abs(Math.cos(phi)))).toFixed(1)}" ry="5" class="mq-oreille"/>`; });
-  [a + .42, a - .42].forEach(phi => { if(Math.cos(phi) > .1) h += `<ellipse cx="${X(phi).toFixed(1)}" cy="${cy - 4}" rx="${(1.8*Math.max(.35, Math.cos(phi))).toFixed(1)}" ry="1.6" class="mq-oeil"/>`; });
-  if(Math.cos(a) > -0.12){ const x = X(a), s = Math.sin(a), sail = 7*s;   // le nez : de face, un petit trait ; de côté, il dépasse du profil
-    h += Math.abs(s) < .25 ? `<path d="M${x.toFixed(1)} ${cy - 1}l-2 7h4" class="mq-nez"/>` : `<path d="M${(x - s*1.5).toFixed(1)} ${cy - 3}l${sail.toFixed(1)} 7l${(-sail*.75).toFixed(1)} 1.5" class="mq-nez"/>`; }
-  else h += `<path d="M${cx - 9} ${cy - 18}q9 -6 18 0" class="mq-dos"/>`;   // de dos : rien que l'arrière de la tête
+function tete(deg){   /* V103 (Luc : « la tête est trop ovale et les épaules trop étroites et tombantes […] on doit sentir un vrai personnage ») : une tête ronde,
+   deux yeux, le trait du nez, la bouche, un cou, de larges épaules presque horizontales ; de profil, un œil, le nez qui dépasse, la bouche de côté ; de dos, la nuque et les cheveux */
+  const a = deg*Math.PI/180, cx = 50, cy = 36, r = 17, s = Math.sin(a), co = Math.cos(a), X = phi => cx + r*Math.sin(phi), f = v => v.toFixed(1);
+  const w = 37*(.82 + .18*Math.abs(co)), dos = co < -.15;
+  let h = `<path d="M${f(cx - w)} 97V84Q${f(cx - w)} 70 ${f(cx - w + 13)} 68.5L${f(cx - 6)} 66.5H${f(cx + 6)}L${f(cx + w - 13)} 68.5Q${f(cx + w)} 70 ${f(cx + w)} 84V97Z" class="mq-corps"/>`
+    + `<path d="M43.5 49v16q6.5 3.5 13 0V49" class="mq-cou"/>`;
+  const oreille = phi => `<ellipse cx="${f(cx + (r - .5)*Math.sin(phi)*(Math.cos(phi) > .5 ? .55 : 1))}" cy="${cy + 2}" rx="${f(1.6 + 2.4*Math.min(1, Math.max(0, Math.cos(phi))) + 1.2*(1 - Math.abs(Math.cos(phi))))}" ry="4.8" class="mq-oreille"/>`;
+  const O = [a + Math.PI/2, a - Math.PI/2].filter(phi => Math.cos(phi) > -0.2);
+  O.filter(phi => Math.cos(phi) <= .5).forEach(phi => { h += oreille(phi); });   // derrière la tête, ou sur son bord
+  h += `<circle cx="${cx}" cy="${cy}" r="${r}" class="mq-tete"/>`;
+  const P = t => [cx + r*Math.cos(t), cy - r*Math.sin(t)];   // un point du cercle (t : l'angle à l'écran, 0 à droite, vers le haut)
+  let t1, t2;
+  if(dos){ t1 = -.55; t2 = Math.PI + .55; }
+  else { const k = Math.abs(s); t1 = .2 + .55*k; t2 = Math.PI - .2 + .9*k; if(s < 0){ const x = t1; t1 = Math.PI - t2; t2 = Math.PI - x; } }   // les cheveux : le haut de la tête, plus bas derrière
+  const [x1, y1] = P(t1), [x2, y2] = P(t2), qy = dos ? cy + r*.95 : cy - r*.25 - 4*Math.abs(s);
+  h += `<path d="M${f(x1)} ${f(y1)}A${r} ${r} 0 ${t2 - t1 > Math.PI ? 1 : 0} 0 ${f(x2)} ${f(y2)}Q${f(cx + (dos ? 0 : -s*5))} ${f(qy)} ${f(x1)} ${f(y1)}Z" class="mq-cheveux"/>`;
+  O.filter(phi => Math.cos(phi) > .5).forEach(phi => { h += oreille(phi); });   // de profil : l'oreille, sur la tête
+  if(dos) h += `<path d="M45 52.5v4M55 52.5v4" class="mq-nez"/>`;   // la nuque
+  else {
+    [a + .45, a - .45].forEach(phi => { const c2 = Math.cos(phi); if(c2 > .15) h += `<ellipse cx="${f(X(phi))}" cy="${cy - 1}" rx="${f(1.9*Math.max(.45, c2))}" ry="2" class="mq-oeil"/>`; });
+    const xn = X(a);
+    h += Math.abs(s) < .2 ? `<path d="M${f(xn)} ${cy}v5.5h2.2" class="mq-nez"/>` : `<path d="M${f(xn - s*1.2)} ${cy - 1}l${f(s*4.5)} 6.5l${f(-s*4)} 1" class="mq-nez"/>`;
+    const lb = 6.5*Math.max(.55, co), xb = cx + r*.92*Math.sin(a) - s*1.5;
+    h += `<path d="M${f(xb - lb/2)} ${cy + 9.5}q${f(lb/2)} 1.6 ${f(lb)} 0" class="mq-nez"/>`;
+  }
   return `<svg class="mq" viewBox="0 0 100 100" aria-hidden="true">${h}</svg>`;
 }
-function chien(k){
-  if(k === 'face') return '<svg class="mq" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 30c-10 2-14 20-8 30 4-4 6-10 8-14z" class="mq-oreille"/><path d="M70 30c10 2 14 20 8 30-4-4-6-10-8-14z" class="mq-oreille"/>'
-    + '<ellipse cx="50" cy="45" rx="21" ry="20" class="mq-tete"/><ellipse cx="50" cy="60" rx="12" ry="9" class="mq-tete"/><ellipse cx="50" cy="56" rx="4" ry="3" class="mq-nez-p"/><circle cx="42" cy="42" r="2" class="mq-oeil"/><circle cx="58" cy="42" r="2" class="mq-oeil"/>'
-    + '<path d="M36 80c3-8 8-12 14-12s11 4 14 12" class="mq-corps"/></svg>';
-  const g = '<path d="M22 58c0-9 8-14 22-14h22c8 0 12 5 12 12v4H24z" class="mq-corps"/><path d="M28 60v20M38 60v20M64 60v20M72 60v20" class="mq-patte"/><path d="M22 52c-6-4-8-10-6-16" class="mq-patte"/>'
-    + '<ellipse cx="78" cy="38" rx="12" ry="11" class="mq-tete"/><path d="M86 38c6 0 9 3 9 6s-3 5-9 5z" class="mq-tete"/><circle cx="94" cy="43" r="2" class="mq-nez-p"/><path d="M72 30c-6 2-7 12-3 16 2-4 3-9 3-16z" class="mq-oreille"/><circle cx="81" cy="35" r="1.6" class="mq-oeil"/>';
-  return `<svg class="mq" viewBox="0 0 100 100" aria-hidden="true"${k === 'prg' ? '' : ' style="transform:scaleX(-1)"'}>${g}</svg>`;
+function chien(k){   // V103 : même soin pour le chien : la tête ronde, les oreilles tombantes, la truffe, la gueule, le collier ; de profil, le museau, la queue, les pattes
+  if(k === 'face') return '<svg class="mq" viewBox="0 0 100 100" aria-hidden="true"><path d="M28 84c2-12 10-18 22-18s20 6 22 18" class="mq-corps"/><path d="M38 68q12 6 24 0" class="mq-collier"/>'
+    + '<path d="M31 24c-11 1-16 20-10 32 5-3 8-10 9-17z" class="mq-oreille"/><path d="M69 24c11 1 16 20 10 32-5-3-8-10-9-17z" class="mq-oreille"/>'
+    + '<circle cx="50" cy="40" r="20" class="mq-tete"/><ellipse cx="50" cy="53" rx="11" ry="8.5" class="mq-tete"/><ellipse cx="50" cy="48.5" rx="4.2" ry="3" class="mq-nez-p"/>'
+    + '<path d="M50 51.5v3.5M44.5 56q5.5 3.5 11 0" class="mq-nez"/><circle cx="42" cy="37" r="2.1" class="mq-oeil"/><circle cx="58" cy="37" r="2.1" class="mq-oeil"/></svg>';
+  const g = '<path d="M19 50q-8-5-5-15" class="mq-patte"/><path d="M20 58c0-9 8-14 22-14h24c8 0 12 5 12 12v5H22z" class="mq-corps"/><path d="M27 60v21M37 60v21M63 60v21M72 60v21" class="mq-patte"/>'
+    + '<path d="M66 44q6 6 12 3" class="mq-collier"/><circle cx="76" cy="36" r="12" class="mq-tete"/><path d="M84 33c7 0 11 4 11 8s-4 6-11 6z" class="mq-tete"/><circle cx="94.5" cy="40" r="2.2" class="mq-nez-p"/>'
+    + '<path d="M86 46q4 1 7-1" class="mq-nez"/><path d="M70 26c-7 2-8 13-3 17 2-4 3-10 3-17z" class="mq-oreille"/><circle cx="80" cy="33" r="1.7" class="mq-oeil"/>';
+  return `<svg class="mq" viewBox="0 0 100 100" aria-hidden="true"${k === 'prg' ? ' style="transform:scaleX(-1)"' : ''}>${g}</svg>`;
 }
 const MQ = (sorte, k) => sorte === 'chien' ? chien(k) : tete((ANGLES.find(x => x[0] === k) || [0, 0, 0])[2]);
 const IC_APP = '<svg class="pf-app" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="13.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
@@ -86,22 +105,30 @@ const TEXTES0 = {marque: 'Sur la piste', emploi: 'Mode d’emploi', ia: 'Discute
   espaceTitre: 'Mon espace', espaceTexte: 'Crée ton compte pour retrouver tes réponses, tes photos et ton carnet, et reprendre plus tard.', espaceCreer: 'Créer mon compte', espaceConnexion: 'Me reconnecter',
   email: 'Adresse e-mail', mdp: 'Mot de passe', confirmation: 'Confirmation du mot de passe', oubli: 'Mot de passe oublié ? (bientôt)', deconnexion: 'Me déconnecter',
   envoiTitre: 'Envoyer tes réponses', envoiTexte: 'Pour les retrouver plus tard, crée ton compte. Tu peux aussi les envoyer sans compte.', envoiSans: 'Envoyer sans compte', envoye: 'C’est envoyé ✓ Merci !',
-  vide: '—', modifier: 'Modifier', synthese: 'Ce que l’IA a retenu', enregistre: '✓ Réponse enregistrée'};
+  vide: '—', modifier: 'Modifier', synthese: 'Ce que l’IA a retenu', enregistre: '✓ Réponse enregistrée',
+  connecte: ' ✓', moi: 'Connecté : {email}', attente: 'Un instant…', envoiEnCours: 'Envoi…', errConf: 'Les deux mots de passe ne sont pas les mêmes.', errServeur: 'Le serveur n’est pas joignable pour l’instant.',
+  errReseau: 'Le réseau ne répond pas.', errTrop: 'Trop d’essais : réessaie dans {n} min.', errRefus: 'Le serveur a refusé ({code}).',
+  photoTitre: 'Ajouter une photo', photoPrendre: 'Prendre une photo', photoFichier: 'Choisir un fichier', photoCote: 'Changer de côté', errAppareil: 'L’appareil photo ne s’ouvre pas ici. Tu peux choisir un fichier.'};   // V103 (Luc) : la photo : l'appareil (avant ou arrière) ou un fichier   // V103 : plus aucun message écrit en dur
 const norm = J => { const X = J && J.parcours && typeof J.parcours === 'object' ? J.parcours : {}; return {style: Object.assign({}, STYLE0, X.style || {}), textes: Object.assign({}, TEXTES0, X.textes || {})}; };
 const FONTES = {georgia: 'Georgia,"Times New Roman",serif', arial: 'Arial,Helvetica,sans-serif', elegante: '"Cormorant Garamond",Georgia,serif', simple: 'Inter,system-ui,sans-serif', gravee: 'Cinzel,Georgia,serif',
   manuscrite: '"Dancing Script",cursive', machine: '"Special Elite","Courier New",monospace', gothique: 'UnifrakturMaguntia,Georgia,serif'};
 const HEX = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '';
 
 const CSS = `
-.pf{--k:1;position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;color:var(--pf-encre);font:17px/1.5 var(--pf-texte);background:var(--pf-papier) var(--pf-fond) center/100% 100%;text-shadow:none;z-index:5}
+.pf{--k:1;container-type:inline-size;position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;color:var(--pf-encre);font:17px/1.5 var(--pf-texte);background:var(--pf-papier) var(--pf-fond) center/100% 100%;text-shadow:none;z-index:5}
 .pf::-webkit-scrollbar{display:none}
 .pf.fond-page{background:transparent}
 .pf-tete{display:flex;align-items:flex-start;justify-content:space-between;width:min(86%,1350px);margin:auto;padding:5vh 0 2vh}
 .pf-marque{display:flex;align-items:center;gap:10px;font:bold 26px var(--pf-titres);letter-spacing:-1px}
-.pf-liens{display:flex;gap:18px;align-items:flex-start;margin-right:7%}
-.pf-liens .pf-pile{display:flex;flex-direction:column;align-items:flex-start;gap:2px}   /* V102 (Luc) : « Mode d'emploi » et « Discuter avec l'IA » alignés à gauche */
-.pf-lien{background:none;border:0;padding:0;color:var(--pf-encre);font:600 15px var(--pf-texte);cursor:pointer;min-height:24px;text-decoration:none}
-.pf-lien:hover{color:var(--pf-etiquette)}
+.pf-tete{gap:14px}.pf-marque{flex:none}
+.pf-liens{display:flex;gap:18px;align-items:flex-start;margin-right:7%;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.pf-liens .pf-pile{display:flex;flex-direction:column;align-items:flex-start;gap:6px}   /* V103 (Luc) : l'une sous l'autre, le M aligné sur le D, sans se toucher */
+.pf-tete .el.touche{line-height:1.25;min-height:0;align-items:center}.pf-tete .el.choisi,.pf-etz .el.choisi{outline-offset:1px}   /* V102 (Luc) : « Mode d'emploi » et « Discuter avec l'IA » alignés à gauche */
+.pf .el.touche.pf-lien{background:none;border:0;box-shadow:none;padding:2px 0;color:var(--pf-encre);font:600 15px var(--pf-texte);cursor:pointer;min-height:0;text-decoration:none;border-radius:0;white-space:nowrap}   /* V103 : les touches de l'en-tête (Mode d'emploi…), de vraies touches de la page */
+.pf .el.touche.pf-lien:hover{color:var(--pf-etiquette)}
+.pf .el.touche.connecte::after{content:attr(data-coche)}
+.pf [hidden]{display:none!important}
+.pf-etape .pf-etz{display:flex;gap:14px;align-items:center;margin-left:auto}
 .pf-col{max-width:620px;margin:0 auto 100px;padding:0 4%}
 .pf.accueil .pf-col{max-width:min(86%,1350px);display:grid;grid-template-columns:42% 55%;gap:3%;align-items:center;min-height:62vh}
 .pf-etape{display:flex;align-items:center;justify-content:space-between;margin-top:2vh}
@@ -109,12 +136,14 @@ const CSS = `
 .pf-barre{height:5px;background:rgba(17,62,57,.16);border-radius:3px;margin:10px 0 0;overflow:hidden}.pf-barre i{display:block;height:100%;background:var(--pf-vert);border-radius:3px}
 .pf .el{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-height:0!important;transform:none;text-shadow:none!important;display:block;margin:18px 0 6px;z-index:auto!important}
 .pf .el.choisi{outline:2px dashed #b87e32;outline-offset:4px}
+.pf .el{translate:calc(var(--pfdx,0)*1cqw) calc(var(--pfdy,0)*1cqw)}   /* V103 (Luc : « tout doit se déplacer au pixel près ») : sa place libre (en % de la largeur), à partir de sa place proposée */
+.pf .el.pf-si-non{opacity:.45;outline:1px dashed currentColor}
+.pf.accueil .pf-els .el.touche{margin:14px 14px 0 0}.pf.accueil .pf-els .el.touche.pf-lien-t{display:flex;width:max-content;margin-top:8px}   /* V103 : les touches de l'accueil, un peu d'air entre elles */   /* V103 : dans l'atelier, une touche qui ne se voit qu'avec (ou sans) compte */
 .pf .el.texte.titre{font-family:var(--pf-titres);letter-spacing:-.04em;line-height:1.02;margin:22px 0}
 .pf .el.texte.normal{color:var(--pf-doux)}
 .pf .el.texte.normal.petit{font:bold 12px var(--pf-texte)!important;letter-spacing:2px;text-transform:uppercase;color:var(--pf-etiquette)}
 .pf .el.texte.petit .contenu::before{content:"✦  "}
 .pf .el.fiche>.contenu,.pf .el.recap>.contenu{display:none}
-.pf.accueil .pf-haut,.pf.accueil .pf-nav{display:none}
 .pf.accueil .pf-els{grid-column:1;grid-row:1}.pf.accueil .pf-accueil-ph{grid-column:2;grid-row:1}
 .pf .el.question,.pf .el.photo,.pf .el.fiche,.pf .el.recap{display:block;color:inherit}
 .pf .el .contenu{display:block}
@@ -136,10 +165,11 @@ const CSS = `
 .pf-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:11px}
 .pf-ph.pris .mq,.pf-ph.pris span,.pf-ph.pris .pf-app{visibility:hidden}
 .pf-ph.plus-ph{border-style:dotted;opacity:.8;font-size:22px}
-.pf-phw{position:relative;display:grid}.pf-phw>.pf-ph{min-height:118px}
+.pf-phw{position:relative;display:grid}.pf-phw:not(.a)>.pf-ph{min-height:118px}
 .pf-phx{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,254,249,.92);color:var(--pf-encre);font:600 17px/1 var(--pf-texte);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .pf-phx:hover{color:var(--pf-etiquette)}
 .mq-tete,.mq-corps{fill:#f4eee0;stroke:#287265;stroke-width:1.6}.mq-oreille{fill:#efe6d2;stroke:#287265;stroke-width:1.4}.mq-oeil,.mq-nez-p{fill:#287265}
+.mq-cheveux{fill:#d9cdb3;stroke:#287265;stroke-width:1.4}.mq-cou{fill:#f4eee0;stroke:#287265;stroke-width:1.5}.mq-collier{fill:none;stroke:#925117;stroke-width:2.4;stroke-linecap:round}
 .mq-nez,.mq-dos,.mq-patte{fill:none;stroke:#287265;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pf-dep{border:1px solid #c9d3c7;border-radius:14px;background:rgba(255,254,249,.55);margin:0 0 12px;padding:0 14px}
 .pf-dep>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 0;font:bold 20px var(--pf-titres)}
@@ -174,31 +204,30 @@ const CSS = `
 .pf-vigs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 .pf-vigs figure{margin:0;width:74px;text-align:center;font-size:11px;color:var(--pf-doux)}
 .pf-vigs img{width:74px;height:74px;object-fit:cover;border-radius:8px;display:block;border:1px solid #c9d3c7}
-.pf-dlg{position:absolute;inset:0;background:rgba(9,43,41,.667);display:flex;align-items:center;justify-content:center;z-index:30}
-.pf-dlg-b{background:#fff9ed;color:var(--pf-encre);border-radius:18px;width:min(90%,490px);max-height:86%;overflow:auto;scrollbar-width:none;padding:30px;box-sizing:border-box;position:relative}
-.pf-dlg-b h2{font:36px/1.05 var(--pf-titres);letter-spacing:-.04em;margin:0 0 14px}
-.pf-dlg-b .pf-x{position:absolute;top:14px;right:16px;background:none;border:0;font:22px/1 var(--pf-texte);color:inherit;cursor:pointer}
-.pf-fil{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;max-height:280px;overflow:auto;scrollbar-width:none}
-.pf-fil p{margin:0;padding:10px 13px;border-radius:14px;max-width:88%;white-space:pre-wrap}
-.pf-fil .ia{background:rgba(9,100,87,.09);align-self:flex-start}.pf-fil .moi{background:#f2e3c6;align-self:flex-end}
-.pf-ligne{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.pf-ligne textarea{min-height:48px;flex:1;min-width:0;width:auto}.pf-ligne .pf-btn{flex:none}
-.pf-btn{background:var(--pf-vert);color:#fff;border:0;border-radius:14px;padding:13px 20px;font:600 16px var(--pf-texte);box-shadow:var(--pf-ombre) 0 4px 0;cursor:pointer}
-.pf-btn.doux{background:transparent;color:var(--pf-vert);border:1.5px solid var(--pf-vert);box-shadow:none}
-.pf-etat{font-size:14px;color:var(--pf-etiquette);min-height:20px;margin:8px 0 0}
-.pf-form label{display:block;font-weight:600;margin:12px 0 4px}
-.pf-onglets{display:flex;gap:16px;margin:0 0 6px}
-.pf-onglets button{background:none;border:0;border-bottom:2px solid transparent;padding:4px 0;font:600 15px var(--pf-texte);color:inherit;cursor:pointer}
-.pf-onglets button[aria-pressed="true"]{border-color:var(--pf-vert)}
-.pf-ok{color:var(--pf-vert);font-weight:600;font-size:14px;margin:6px 0 0}
+.pf-dlgs{position:fixed;inset:0;z-index:30;pointer-events:none}.pf-dlgs:empty{display:none}
+.pf-dlg{position:absolute;inset:0;background:rgba(9,43,41,.667);pointer-events:auto}   /* V103 : une fenêtre du parcours : une petite page (moteur : dessinerFen), réglée dans l'atelier */
+.pf-dlg .fenp-boite{box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.el.pf-zf{overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:8px}.el.pf-zf::-webkit-scrollbar{display:none}
+.el.pf-zf>.contenu,.pf-msgs p{margin:0;padding:10px 13px;border-radius:14px;max-width:88%;white-space:pre-wrap;background:rgba(9,100,87,.09);align-self:flex-start;box-sizing:border-box}
+.pf-msgs{display:flex;flex-direction:column;gap:8px}.pf-msgs .moi{background:#f2e3c6;align-self:flex-end}
+.el.pf-zs{border:1px solid #aebfb4;background:rgba(255,254,249,.92);border-radius:12px;box-sizing:border-box;padding:10px 12px;color:#667671}
+.el.pf-zs.vif{padding:0}.el.pf-zs.vif>.contenu{display:none}
+.el.pf-zs textarea{display:block;width:100%;height:100%;box-sizing:border-box;border:0;background:transparent;resize:none;font:inherit;color:#163e38;padding:10px 12px;min-height:0;outline:none}
+.el.pf-zc{font-weight:600}
+.pf-case-v,.el.pf-zc input{display:block;margin-top:4px;width:100%;box-sizing:border-box;height:calc(var(--k,1)*40px);border:1px solid #aebfb4;background:rgba(255,254,249,.92);border-radius:12px;padding:0 12px;font:400 15px Arial,Helvetica,sans-serif;color:#163e38}
+.el.pf-zc input:focus,.el.pf-zs textarea:focus{outline:3px solid #b87e32;outline-offset:2px}
+.el.pf-ze .pf-ex{opacity:.6;font-style:italic}
+.el.touche[aria-pressed="false"]{opacity:.55}
 @media (max-width:850px){
+  .pf.accueil .pf-els .el.touche{margin-left:7px;margin-right:7px}.pf.accueil .pf-els .el.touche.pf-lien-t{margin-left:auto;margin-right:auto}
   .pf{background-size:175% 100%}
-  .pf-tete{padding:18px 0;width:89%}.pf-marque{font-size:22px;gap:6px}.pf-marque svg{width:33px}.pf-liens{margin:0;gap:12px}.pf-lien{font-size:14px}
+  .pf-tete{padding:18px 0;width:89%}.pf-marque{font-size:22px;gap:6px}.pf-marque svg{width:33px}.pf-liens{margin:0;gap:12px}
   .pf.accueil .pf-col{display:flex;flex-direction:column-reverse;gap:30px;text-align:center;min-height:0;max-width:530px}
   .pf-accueil-ph{padding:6px;transform:rotate(1.6deg)}.pf-accueil-ph img{aspect-ratio:1.5/1}
   .pf-duo{grid-template-columns:1fr 90px}
 }
 @media (max-width:480px){
-  .pf-marque{font-size:19px;letter-spacing:-.5px}.pf-marque svg{width:28px;height:28px}.pf-liens{gap:8px}.pf-lien{font-size:13px}
+  .pf-marque{font-size:19px;letter-spacing:-.5px}.pf-marque svg{width:28px;height:28px}.pf-liens{gap:8px}
   .pf-phs{grid-template-columns:repeat(2,1fr)}
 }`;
 function style(){ if(document.getElementById('pf-css')) return; const s = document.createElement('style'); s.id = 'pf-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -215,14 +244,15 @@ function rendreQuestion(n, el, ctx){
   if(ctx.edition) return;
   const garder = () => { const v = [...box.querySelectorAll('textarea')].map(t => t.value); poser(el.id, el.plus === false ? v[0] : v); };
   box.oninput = ev => { if(!ev.target.matches('textarea')) return; garder(); const der = box.querySelector('.pf-rep:last-of-type textarea'), p = box.querySelector('.pf-plus');
-    if(el.plus !== false && der && der.value.trim() && !box.querySelector('.pf-rep:last-of-type .pf-moins')) rendreQuestion(n, el, ctx), (box.querySelector('.pf-rep:last-of-type textarea') || {focus(){}}).focus(); };
+    if(el.plus !== false && der && der.value.trim() && !box.querySelector('.pf-rep:last-of-type .pf-moins')){ const k = box.querySelectorAll('.pf-rep').length;   /* V103 (Luc : « la page clignote et saute plus haut ») : la croix s'ajoute, rien ne se redessine */
+      der.parentNode.insertAdjacentHTML('beforeend', `<button type="button" class="pf-moins" data-moins="${k - 1}" aria-label="${k > 1 ? 'Retirer cette case' : 'Vider cette case'}" title="${k > 1 ? 'Retirer cette case' : 'Vider cette case'}">×</button>`); } };
   box.onclick = ev => { const b = ev.target.closest('button'); if(!b) return; ev.stopPropagation();
     const v = [...box.querySelectorAll('textarea')].map(t => t.value);
     if(b.hasAttribute('data-plus')) v.push(''); else if(b.dataset.moins){ v.splice(+b.dataset.moins, 1); if(!v.length) v.push(''); }
     poser(el.id, v); rendreQuestion(n, el, ctx); if(b.hasAttribute('data-plus')){ const t = [...box.querySelectorAll('textarea')].pop(); if(t) t.focus(); } };
 }
 /* ---------- une demande photo (son mannequin, son « + ») ---------- */
-const phX = (k, pris) => pris ? `<button type="button" class="pf-phx" data-phx="${esc(k)}" aria-label="Retirer cette photo" title="Retirer cette photo">×</button>` : '';
+const phX = (k, pris) => pris ? `<button type="button" class="pf-phx" data-phx="${esc(k)}" aria-label="Supprimer cette photo" title="Supprimer">×</button>` : '';   // V103 : « Supprimer », toujours visible (aussi sur téléphone)
 const caseL = (k, lib, sorte, mq, pris) => `<span class="pf-phw">${casePh(k, lib, sorte, mq, pris)}${phX(k, pris)}</span>`;   // V102 (Luc) : chaque photo d'une liste a sa croix
 function casePh(k, lib, sorte, mq, pris){ return `<button type="button" class="pf-ph${pris ? ' pris' : ''}" data-ph="${esc(k)}" title="${esc(pris ? 'Changer la photo' : 'Ajouter une photo')}">`
   + (mq ? MQ(sorte, mq) : IC_APP) + (lib ? `<b>${esc(lib)}</b>` : '') + `<span>${pris ? '' : 'Ajouter une photo'}</span>${pris ? `<img src="${esc(srcPh(pris))}" alt="">` : ''}</button>`; }
@@ -235,7 +265,7 @@ function rendrePhoto(n, el, ctx){
   if(ctx.edition) return;
   box.onclick = async ev => { const x = ev.target.closest('[data-phx]'); if(x){ ev.stopPropagation(); const cur = liste(lire()[el.id]).filter(Boolean); cur.splice(+x.dataset.phx, 1); poser(el.id, cur); rendrePhoto(n, el, ctx); return; }
     const b = ev.target.closest('[data-ph]'); if(!b) return; ev.stopPropagation();
-    const v = await ctx.photo({guide: el.guide, aide: el.aide || el.theme || ''}); if(!v) return;
+    const v = await prendre({guide: el.guide, aide: el.aide || el.theme || ''}, ctx); if(!v) return;
     const k = await garderPhoto(v), cur = liste(lire()[el.id]).filter(Boolean), i = b.dataset.ph === '+' ? cur.length : +b.dataset.ph; cur[i] = k; poser(el.id, cur); rendrePhoto(n, el, ctx); };
 }
 /* ---------- une fiche dépliable : les personnages, l'animal, les pièces, les cachettes ---------- */
@@ -247,6 +277,7 @@ function rendreFiche(n, el, ctx){
   if(!L.length) L = [{id: 'f0', nom: '', ch: {}, ph: {}, phs: []}];
   const nomF = S(el.texte) || F.nom, plein = f => !!(S(f.nom).trim() && !F.depart) || Object.values(f.ch).some(v => S(v).trim()) || Object.values(f.ph).some(Boolean) || f.phs.some(Boolean);
   const ouvert = n._ouvert || (n._ouvert = new Set([L[0] && L[0].id]));
+  const plusF = () => `<button type="button" class="pf-plus" data-plusf>＋<small>${esc(S(el.ajout) || (F.nomme || F.liste ? F.ajout : F.ajout + ' ' + (L.length + 1)))}</small></button>`;
   box.innerHTML = L.map((f, i) => {
     const titre = F.nomme ? `<span class="pf-nomp" contenteditable="${ctx.edition ? 'false' : 'plaintext-only'}" data-nom="${i}" data-ph="${esc(F.phNom)}" spellcheck="true">${esc(f.nom)}</span>`
       : `<span>${esc(nomF + ' ' + (i + 1))}${f.ch.prenom || f.ch.nom ? ' · ' + esc(f.ch.prenom || f.ch.nom) : ''}</span>`;
@@ -256,25 +287,26 @@ function rendreFiche(n, el, ctx){
       : `<textarea data-ch="${c[0]}" data-i="${i}" rows="3" placeholder="${esc(ph)}"${ctx.edition ? ' readonly tabindex="-1"' : ''}>${esc(f.ch[c[0]] || '')}</textarea>`) + '</div>'; };
     if(courts.length === 2) h += `<div class="pf-duo${F.chien ? ' egal' : ''}">${courts.map(champ).join('')}</div>`; else h += courts.map(champ).join('');
     h += longs.map(champ).join('');
-    if(F.angles){ h += `<span class="pf-lib">${esc(S((el.champs || {}).photos && el.champs.photos.lib) || F.libPhotos)}</span><div class="pf-phs">` + F.angles.map(a => casePh(i + ':' + a[0], a[1], F.chien ? 'chien' : 'tete', a[0], f.ph[a[0]])).join('') + '</div>';
+    if(F.angles){ h += `<span class="pf-lib">${esc(S((el.champs || {}).photos && el.champs.photos.lib) || F.libPhotos)}</span><div class="pf-phs">` + F.angles.map(a => f.ph[a[0]] ? `<span class="pf-phw a">${casePh(i + ':' + a[0], a[1], F.chien ? 'chien' : 'tete', a[0], f.ph[a[0]])}${phX(i + ':' + a[0], f.ph[a[0]])}</span>` : casePh(i + ':' + a[0], a[1], F.chien ? 'chien' : 'tete', a[0], '')).join('') + '</div>';
       if(F.note) h += `<p class="pf-note">${esc(S(el.note) || F.note)}</p>`; }
     if(F.liste){ const P = f.phs.filter(Boolean); h += '<div class="pf-phs">' + P.map((v, k) => caseL(i + ':#' + k, '', 'tete', '', v)).join('') + casePh(i + ':#+', '', 'tete', '', '') + '</div>'; }   // V102 (Luc) : toujours une case de plus, chaque photo a sa croix
     return h + '</div></details>'; }).join('')
-    + ((F.maxi && L.length >= F.maxi) || (!F.nomme && !ctx.edition && !plein(L[L.length - 1])) ? '' : `<button type="button" class="pf-plus" data-plusf>＋<small>${esc(S(el.ajout) || (F.nomme || F.liste ? F.ajout : F.ajout + ' ' + (L.length + 1)))}</small></button>`);
+    + ((F.maxi && L.length >= F.maxi) || (!F.nomme && !ctx.edition && !plein(L[L.length - 1])) ? '' : plusF());
   if(ctx.edition) return;
   const garder = () => { poser(el.id, L); if(F.depart) poser('_dep_' + el.id, 1); };
   box.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { const f = L[+d.dataset.i]; if(f){ if(d.open) ouvert.add(f.id); else ouvert.delete(f.id); } }));
   box.oninput = ev => { const t = ev.target, f = L[+t.dataset.i]; if(!f) return;
-    if(t.dataset.ch){ f.ch[t.dataset.ch] = t.value; garder(); if(!box.querySelector('[data-plusf]') && plein(L[L.length - 1]) && !(F.maxi && L.length >= F.maxi)) rendreFiche(n, el, ctx); } };
+    if(t.dataset.ch){ f.ch[t.dataset.ch] = t.value; garder(); if(!box.querySelector('[data-plusf]') && plein(L[L.length - 1]) && !(F.maxi && L.length >= F.maxi)) box.insertAdjacentHTML('beforeend', plusF()); } };   // V103 : sans redessiner (ni clignoter, ni sauter)
   box.addEventListener('focusout', ev => { const t = ev.target; if(t.dataset && t.dataset.nom != null){ const f = L[+t.dataset.nom]; if(f){ f.nom = t.textContent.trim(); garder(); } } });
   box.onclick = async ev => { const b = ev.target.closest('button'); if(!b) return;
     if(b.closest('summary')) ev.preventDefault(); ev.stopPropagation();
     if(b.hasAttribute('data-plusf')){ const f = {id: nid(), nom: '', ch: {}, ph: {}, phs: []}; L.push(f); ouvert.add(f.id); garder(); rendreFiche(n, el, ctx);
       const x = box.querySelector(`details[data-i="${L.length - 1}"] input, details[data-i="${L.length - 1}"] [contenteditable="plaintext-only"], details[data-i="${L.length - 1}"] textarea`); if(x) x.focus(); return; }
     if(b.dataset.moins){ L.splice(+b.dataset.moins, 1); garder(); rendreFiche(n, el, ctx); return; }
-    if(b.dataset.phx){ const [i, k] = b.dataset.phx.split(':'), f = L[+i]; if(f && k[0] === '#'){ f.phs = f.phs.filter(Boolean); f.phs.splice(+k.slice(1), 1); garder(); rendreFiche(n, el, ctx); } return; }
+    if(b.dataset.phx){ const [i, k] = b.dataset.phx.split(':'), f = L[+i]; if(f && k[0] === '#'){ f.phs = f.phs.filter(Boolean); f.phs.splice(+k.slice(1), 1); garder(); rendreFiche(n, el, ctx); }
+      else if(f && f.ph[k]){ delete f.ph[k]; garder(); rendreFiche(n, el, ctx); } return; }   // V103 (Luc) : un angle (les 8 d'un personnage, les 3 de l'animal) s'enlève aussi
     if(b.dataset.ph){ const [i, k] = b.dataset.ph.split(':'), f = L[+i]; if(!f) return;
-      const a = (F.angles || []).find(x => x[0] === k), v = await ctx.photo({guide: F.chien ? '' : 'visage', aide: a ? a[1] : (f.nom || f.ch.nom || '')}); if(!v) return;
+      const a = (F.angles || []).find(x => x[0] === k), v = await prendre({guide: F.angles && !F.chien ? 'visage' : '', aide: a ? a[1] : (f.nom || f.ch.nom || '')}, ctx); if(!v) return;   // V103 (Luc) : le mannequin pour les personnages seulement (rien pour les pièces, les cachettes)
       const cle = await garderPhoto(v);
       if(k[0] === '#'){ f.phs = f.phs.filter(Boolean); const j = k === '#+' ? f.phs.length : +k.slice(1); f.phs[j] = cle; } else f.ph[k] = cle;
       garder(); rendreFiche(n, el, ctx); } };
@@ -323,14 +355,22 @@ function rendreRecap(n, el, ctx){
 }
 const etapeDe = p => !p.cote && (p.elements || []).some(e => e.type === 'question' || e.type === 'photo' || e.type === 'fiche');
 
-/* ---------- la page : l'en-tête (la boussole, « Mode d'emploi », « Discuter avec l'IA », « Mon espace »), l'étape, les éléments en colonne, les touches en bas ---------- */
-const NAV = {suivant: 'pf-cta fleche', demarrer: 'pf-cta fleche', retour: 'pf-ret', passer: 'pf-lien-t', telecharger: 'pf-cta', envoyer: 'pf-cta fleche', accueil: 'pf-ret'};
-let dlg = '', DIA = {fil: [], attente: false, propose: null};
+/* ---------- la page : l'en-tête (la boussole et son nom, puis ses touches : « Mode d'emploi », « Discuter avec l'IA », « Mon espace »), l'étape (et sa touche « ← Retour »),
+   les éléments en colonne, les touches en bas. V103 (Luc, 13/12 : « Encore une fois ») : plus aucune touche écrite par le moteur : ce sont toutes des touches de la page
+   (l'onglet Touches de l'atelier), chacune à sa place (el.zone : tete, etape, page, bas), qui se déplacent, changent de police, de cadre, d'image ---------- */
+const NAV = {suivant: 'pf-cta fleche', demarrer: 'pf-cta fleche', retour: 'pf-ret', passer: 'pf-lien-t', telecharger: 'pf-cta', envoyer: 'pf-cta fleche', accueil: 'pf-ret', emploi: 'pf-lien-t', ia: 'pf-lien-t', espace: 'pf-lien-t', identifier: 'pf-ret', inscrire: 'pf-cta fleche', reprendre: 'pf-cta fleche', sanscompte: 'pf-lien-t'};
+const ZONES = [['tete', 'En haut (l’en-tête)'], ['etape', 'À côté de l’étape'], ['page', 'Dans la page'], ['bas', 'En bas (avec « Suivant »)']];   // V103 : une place proposée ; de là, elle se glisse où l’on veut
+const SI = [['', 'Toujours'], ['sans', 'Sans compte'], ['connecte', 'Une fois connecté']];   // V103 : l'accueil : « S'identifier » sans compte, « Reprendre mon jeu » une fois connecté
+const siVu = el => !el.si || (el.si === 'connecte') === !!compte();
+const FDLG = ['emploi', 'ia', 'espace'];   // les fonctions qui ouvrent une fenêtre
+const zoneDe = (el, acc) => ZONES.some(z => z[0] === el.zone) ? el.zone : el.type === 'touche' && el.fonction && NAV[el.fonction.type] && !FDLG.includes(el.fonction.type) && !acc && !el.dansPage ? 'bas' : 'page';
+let PHOTO = null, dlg = '', MODE = 'creer', APRES = '', DIA = {fil: [], attente: false, propose: null};   // V103 : l'onglet de Mon espace ; APRES : d'où l'on vient (l'accueil : à l'étape 1 une fois connecté)
 function rendre(scene, ctx){
   style(); const J = ctx.jeu, {style: ST, textes: T} = norm(J), p = ctx.p;
   let pf = scene.querySelector(':scope > .pf');
   if(!pf){ pf = document.createElement('div'); pf.className = 'pf'; scene.appendChild(pf);
-    pf.innerHTML = '<header class="pf-tete"></header><main class="pf-col"><div class="pf-haut"></div><div class="pf-els"></div><div class="pf-nav"><span class="pf-gauche"></span><span class="pf-droite"></span></div></main><div class="pf-dlgs"></div>'; }
+    pf.innerHTML = '<header class="pf-tete"></header><main class="pf-col"><div class="pf-haut"></div><div class="pf-els"></div><div class="pf-nav"><span class="pf-gauche"></span><span class="pf-droite"></span></div></main>'; }
+  const garde = pf.scrollTop;   // V103 (Luc : « la page saute plus haut ») : redessinée (une fenêtre qui s'ouvre, une case qui change), elle reste où elle était
   const s = pf.style, fondP = ST.fond === 'papier' ? 'url("/moteur/parcours/papier.webp")' : 'none', pageFond = (p.fonds || []).some(f => f && f.image);
   s.setProperty('--pf-fond', fondP); s.setProperty('--pf-papier', HEX(ST.papier) || '#fff7e8'); s.setProperty('--pf-encre', HEX(ST.encre) || '#113e39'); s.setProperty('--pf-vert', HEX(ST.vert) || '#096457');
   s.setProperty('--pf-ombre', HEX(ST.ombre) || '#043e36'); s.setProperty('--pf-etiquette', HEX(ST.etiquette) || '#925117'); s.setProperty('--pf-doux', 'color-mix(in srgb, var(--pf-encre) 82%, #fff)');
@@ -338,12 +378,17 @@ function rendre(scene, ctx){
   pf.classList.toggle('fond-page', pageFond);
   const ps = ctx.pages, etapes = ps.filter(etapeDe), ie = etapes.indexOf(p), acc = ps.indexOf(p) === 0;
   pf.classList.toggle('accueil', acc);
-  pf.querySelector('.pf-tete').innerHTML = `<span class="pf-marque" data-pf="marque">${BOUSSOLE}<span>${esc(T.marque)}</span></span><nav class="pf-liens"><span class="pf-pile"><button type="button" class="pf-lien" data-dlg="emploi">${esc(T.emploi)}</button>`
-    + `<button type="button" class="pf-lien" data-dlg="ia">${esc(T.ia)}</button></span><button type="button" class="pf-lien" data-dlg="espace">${esc(T.espace)}${compte() ? ' ✓' : ''}</button></nav>`;
-  pf.querySelector('.pf-haut').innerHTML = ie >= 0 ? `<div class="pf-etape"><small class="pf-etiq">${esc(T.etape.replace('{n}', ie + 1).replace('{t}', etapes.length))}</small>${ie > 0 ? `<button type="button" class="pf-lien" data-retour>${esc(T.retour)}</button>` : ''}</div><div class="pf-barre"><i style="width:${Math.round((ie + 1)/etapes.length*100)}%"></i></div>` : '';
+  const tete = pf.querySelector('.pf-tete');
+  if(!tete.querySelector('.pf-marque')) tete.innerHTML = `<span class="pf-marque" data-pf="marque">${BOUSSOLE}<span></span></span><nav class="pf-liens"></nav>`;
+  tete.querySelector('.pf-marque > span').textContent = T.marque;
+  const liens = tete.querySelector('.pf-liens'); liens.replaceChildren();
+  const haut = pf.querySelector('.pf-haut');
+  haut.innerHTML = `<div class="pf-etape">${ie >= 0 ? `<small class="pf-etiq">${esc(T.etape.replace('{n}', ie + 1).replace('{t}', etapes.length))}</small>` : '<span></span>'}<span class="pf-etz"></span></div>`
+    + (ie >= 0 ? `<div class="pf-barre"><i style="width:${Math.round((ie + 1)/etapes.length*100)}%"></i></div>` : '');
+  const etz = haut.querySelector('.pf-etz'); let pile = null;
   const els = pf.querySelector('.pf-els'), G = pf.querySelector('.pf-gauche'), Dr = pf.querySelector('.pf-droite');
   const vus = ctx.vus;
-  const L = (p.elements || []).filter(e => !ctx.mise(p, e.id).cache && e.type !== 'son').sort((a, b) => (+ctx.mise(p, a.id).y || 0) - (+ctx.mise(p, b.id).y || 0));
+  const L = (p.elements || []).filter(e => !ctx.mise(p, e.id).cache && e.type !== 'son' && (ctx.edition || siVu(e))).sort((a, b) => (+ctx.mise(p, a.id).y || 0) - (+ctx.mise(p, b.id).y || 0));
   let photoAcc = null;
   if(acc){ photoAcc = els.querySelector(':scope > .pf-accueil-ph') ? null : null; }
   L.forEach(el => {
@@ -355,28 +400,29 @@ function rendre(scene, ctx){
     if(o.flux){ const c = n.querySelector(':scope > .contenu'); if(c) c.textContent = el.texte || ''; police(n, el, m); }
     else ctx.styler(p, el, m, o);
     if(el.type === 'question') rendreQuestion(n, el, ctx); else if(el.type === 'photo') rendrePhoto(n, el, ctx); else if(el.type === 'fiche') rendreFiche(n, el, ctx); else if(el.type === 'recap') rendreRecap(n, el, ctx);
-    const f = el.type === 'touche' && el.fonction ? el.fonction.type : '';
-    if(el.type === 'touche'){ ['pf-cta', 'pf-ret', 'pf-lien-t', 'fleche'].forEach(k => n.classList.remove(k)); (NAV[f] || 'pf-cta').split(' ').forEach(k => n.classList.add(k)); }
+    const f = el.type === 'touche' && el.fonction ? el.fonction.type : '', z = zoneDe(el, acc);
+    if(el.type === 'touche'){ ['pf-cta', 'pf-ret', 'pf-lien-t', 'fleche', 'pf-lien'].forEach(k => n.classList.remove(k)); (z === 'tete' || z === 'etape' ? 'pf-lien' : NAV[f] || 'pf-cta').split(' ').forEach(k => n.classList.add(k));
+      n.classList.toggle('connecte', f === 'espace' && !!compte()); if(f === 'espace') n.dataset.coche = T.connecte; }   // V103 : « Mon espace ✓ » (le signe se règle dans « Le parcours »)
     if(el.type === 'texte' && el.style !== 'titre') n.classList.toggle('petit', el.petit === true);
     n.classList.toggle('choisi', ctx.edition && ctx.choisi === el.id);
-    const nav = el.type === 'touche' && NAV[f] && !acc && !el.dansPage;
-    (nav ? (f === 'passer' ? G : Dr) : els).appendChild(n);
-    if(nav && f === 'retour') Dr.insertBefore(n, Dr.firstChild);
+    n.classList.toggle('pf-si-non', !!ctx.edition && !!el.si); if(ctx.edition && el.si) n.title = (SI.find(x => x[0] === el.si) || ['', ''])[1]; else n.removeAttribute('title');
+    n.style.setProperty('--pfdx', +m.dx || 0); n.style.setProperty('--pfdy', +m.dy || 0);   // V103 : sa place libre
+    if(z === 'tete'){ if(el.pile){ if(!pile){ pile = document.createElement('span'); pile.className = 'pf-pile'; liens.appendChild(pile); } pile.appendChild(n); } else { pile = null; liens.appendChild(n); } }   // V102 : les touches « en colonne » l'une sous l'autre
+    else if(z === 'etape') etz.appendChild(n);
+    else if(z === 'bas'){ (f === 'passer' ? G : Dr).appendChild(n); if(f === 'retour') Dr.insertBefore(n, Dr.firstChild); }
+    else els.appendChild(n);
   });
+  haut.hidden = ie < 0 && !etz.children.length;
   if(acc){ let fig = pf.querySelector('.pf-accueil-ph'); const src = ctx.imageSrc(ST.photo) || '/moteur/parcours/accueil.webp';
     if(!fig){ fig = document.createElement('figure'); fig.className = 'pf-accueil-ph'; fig.innerHTML = '<img alt="">'; }
     fig.dataset.pf = 'photo'; const im = fig.querySelector('img'); if(im.getAttribute('src') !== src) im.src = src;
     const col = pf.querySelector('.pf-col'); if(fig.parentNode !== col) col.appendChild(fig); }
   else { const fig = pf.querySelector('.pf-accueil-ph'); if(fig) fig.remove(); }
   pf.querySelector('.pf-nav').hidden = !G.children.length && !Dr.children.length;
-  // les fenêtres : celle qu'on a ouverte (ou, dans l'atelier, celle qu'on règle)
+  // les fenêtres : celle qu'on a ouverte (ou, dans l'atelier, celle qu'on regarde)
+  if(pf.scrollTop !== garde) pf.scrollTop = garde;
   const voir = ctx.edition ? ctx.voir || '' : dlg;
-  rendreDlg(pf, voir, ctx, T);
-  if(!pf._branche){ pf._branche = true; pf.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-dlg], [data-retour], .pf-x, [data-fermer]'); if(!b || ctx0().edition) return;
-    if(b.dataset.dlg){ dlg = b.dataset.dlg; ctx0().rendre(); return; }
-    if(b.hasAttribute('data-retour')){ ctx0().agir({type: 'retour'}); return; }
-    dlg = ''; ctx0().rendre(); }); }
+  rendreDlg(scene, voir, ctx, T);
   if(!ctx.edition && !rendre._photos){ rendre._photos = true; chargerPhotos().then(a => { if(a) ctx0().rendre(); }); }
 }
 let CTX = null; const ctx0 = () => CTX;
@@ -384,62 +430,123 @@ function noeudPropre(el){ const n = document.createElement('div'); n.className =
 function police(n, el, m){ const s = n.style; s.fontFamily = FONTES[el.police] || ''; s.color = /^#[0-9a-f]{3,8}$/i.test(el.couleur || '') ? el.couleur : ''; s.fontWeight = el.gras === false ? '400' : '';
   s.fontStyle = el.italique ? 'italic' : ''; s.fontSize = m && +m.taille ? Math.max(12, Math.min(40, +m.taille)) + 'px' : ''; }
 
-/* ---------- les fenêtres : « Mode d'emploi », « Discuter avec l'IA », « Mon espace », l'envoi ---------- */
-function rendreDlg(pf, k, ctx, T){
-  const box = pf.querySelector('.pf-dlgs');
-  if(!k){ box.innerHTML = ''; return; }
-  if(box.dataset.k === k && box.firstChild && !ctx.edition && k === 'ia' && DIA.vu === DIA.fil.length + ':' + DIA.attente + ':' + !!DIA.propose) return;
-  box.dataset.k = k;
-  let h = `<div class="pf-dlg" data-pf="${k}"><div class="pf-dlg-b" role="dialog" aria-modal="true"><button type="button" class="pf-x" aria-label="Fermer">×</button>`;
-  if(k === 'emploi') h += `<h2>${esc(T.emploiTitre)}</h2><p>${esc(T.emploiTexte)}</p>`;
-  if(k === 'ia'){ DIA.vu = DIA.fil.length + ':' + DIA.attente + ':' + !!DIA.propose;
-    h += `<h2>${esc(T.iaTitre)}</h2><div class="pf-fil"><p class="ia">${esc(T.iaIntro)}</p>` + DIA.fil.map(m => `<p class="${m.role === 'user' ? 'moi' : 'ia'}">${esc(m.vu || m.content)}</p>`).join('') + (DIA.attente ? '<p class="ia">…</p>' : '') + '</div>'
-      + (DIA.propose ? `<div class="pf-propose"><p>${esc(T.iaRemplir)}</p><div class="pf-ligne"><button type="button" class="pf-btn" data-remplir="1">${esc(T.iaOui)}</button><button type="button" class="pf-btn doux" data-remplir="0">${esc(T.iaNon)}</button></div></div>` : '')
-      + `<div class="pf-ligne"><textarea class="pf-dit" rows="2" placeholder="${esc(T.iaPh)}"${ctx.edition ? ' readonly' : ''}></textarea><button type="button" class="pf-btn" data-dire>${esc(T.iaEnvoyer)}</button></div><p class="pf-etat"></p>`; }
-  if(k === 'espace' || k === 'envoi'){ const c = compte();
-    if(c && k === 'espace') h += `<h2>${esc(T.espaceTitre)}</h2><p>${esc(c.email || '')}</p><p class="pf-ok">${esc(T.enregistre)}</p><div class="pf-ligne"><button type="button" class="pf-btn" data-sauver>${esc(T.envoiTitre)}</button><button type="button" class="pf-btn doux" data-deco>${esc(T.deconnexion)}</button></div><p class="pf-etat"></p>`;
-    else { const cr = (pf._mode || 'creer') === 'creer';
-      h += `<h2>${esc(k === 'envoi' ? T.envoiTitre : T.espaceTitre)}</h2><p>${esc(k === 'envoi' ? T.envoiTexte : T.espaceTexte)}</p>`
-        + `<div class="pf-onglets"><button type="button" data-mode="creer" aria-pressed="${cr}">${esc(T.espaceCreer)}</button><button type="button" data-mode="connexion" aria-pressed="${!cr}">${esc(T.espaceConnexion)}</button></div>`
-        + `<form class="pf-form" autocomplete="on" onsubmit="return false"><label>${esc(T.email)}<input class="pf-court" type="email" name="email" autocomplete="email"${ctx.edition ? ' readonly' : ''}></label>`
-        + `<label>${esc(T.mdp)}<input class="pf-court" type="password" name="mdp" autocomplete="${cr ? 'new-password' : 'current-password'}"${ctx.edition ? ' readonly' : ''}></label>`
-        + (cr ? `<label>${esc(T.confirmation)}<input class="pf-court" type="password" name="conf" autocomplete="new-password"${ctx.edition ? ' readonly' : ''}></label>` : `<p class="pf-note">${esc(T.oubli)}</p>`)
-        + `<div class="pf-ligne" style="margin-top:14px"><button type="button" class="pf-btn" data-compte>${esc(cr ? T.espaceCreer : T.espaceConnexion)}</button>${k === 'envoi' ? `<button type="button" class="pf-btn doux" data-sans>${esc(T.envoiSans)}</button>` : ''}</div></form><p class="pf-etat"></p>`; } }
-  box.innerHTML = h + '</div></div>';
-  if(ctx.edition) return;
-  const etat = t => { const e = box.querySelector('.pf-etat'); if(e) e.textContent = t || ''; };
-  box.onclick = async ev => { const b = ev.target.closest('button'); if(!b) return; ev.stopPropagation();
-    if(b.classList.contains('pf-x')){ dlg = ''; ctx.rendre(); return; }
-    if(b.dataset.mode){ pf._mode = b.dataset.mode; box.dataset.k = ''; rendreDlg(pf, k, ctx, T); return; }
-    if(b.hasAttribute('data-dire')){ const t = box.querySelector('.pf-dit'), v = t.value.trim(); if(!v || DIA.attente) return; t.value = ''; await direIA(v, ctx, etat); return; }
-    if(b.dataset.remplir){ if(b.dataset.remplir === '1') remplir(DIA.propose, ctx.jeu); DIA.propose = null; ctx.rendre(); return; }
-    if(b.hasAttribute('data-compte')){ const f = box.querySelector('form'), em = f.email.value.trim(), md = f.mdp.value, cr = (pf._mode || 'creer') === 'creer';
-      if(cr && md !== f.conf.value){ etat('Les deux mots de passe ne sont pas les mêmes.'); return; }
-      etat('Un instant…'); const r = await api(ctx, '/compte/' + (cr ? 'creer' : 'connexion'), 'POST', cr ? {email: em, motDePasse: md, confirmation: f.conf.value} : {email: em, motDePasse: md});
+/* ---------- les fenêtres : « Mode d'emploi », « Discuter avec l'IA », « Mon espace » (pas connecté, connecté), l'envoi des réponses.
+   V103 (Luc : « l'intérieur de ces fenêtres doit être visible et modifiable dans l'atelier, comme les fenêtres d'indice ») : chacune est une petite page (J.parcours.fenetres[k],
+   faite une fois d'après les mots d'avant) : son fond, son cadre, ses titres, textes, images, touches, ses sons ; le moteur la dessine (dessinerFen) comme les fenêtres des énigmes.
+   Ce que le joueur y fait vient de leur rôle : la zone des messages (fil), la case où l'on écrit (saisie), les cases e-mail et mot de passe, les messages (etat) ---------- */
+const FENS = ['emploi', 'ia', 'espace', 'compte', 'envoi', 'photo'];
+const NOMS_FEN = {emploi: 'Mode d’emploi', ia: 'Discuter avec l’IA', espace: 'Mon espace (se connecter, créer un compte)', compte: 'Mon espace (une fois connecté)', envoi: 'L’envoi des réponses', photo: 'Ajouter une photo'};
+const ROLES_PF = {aide: 'Ce qu’on photographie', camera: 'Prendre une photo', fichier: 'Choisir un fichier', fil: 'Les messages', saisie: 'La case où l’on écrit', email: 'La case e-mail', mdp: 'La case mot de passe', conf: 'La confirmation', oubli: 'Mot de passe oublié', etat: 'Les messages d’erreur',
+  moi: 'L’adresse du compte', ok: 'Quand c’est enregistré', propose: 'La proposition de l’IA', texte: 'Le texte', titre: 'Le titre'};
+function fenNeuve(k, T0){
+  const T = Object.assign({}, TEXTES0, T0 || {}), id = 'fw-pf-' + k, petite = k === 'emploi' || k === 'compte' || k === 'photo';
+  const W = {id, type: 'fenetre', nom: '', cle: 'pf:' + k, fonds: [{id: id + '-f', nom: '', couleur: '#fff9ed', image: ''}], elements: [], mises: {tel: {}, pc: {}},
+    boite: petite ? {tel: {x: 4, y: 20, l: 92, h: 56}, pc: {x: 32, y: 20, l: 36, h: 56}} : {tel: {x: 4, y: 6, l: 92, h: 88}, pc: {x: 31, y: 6, l: 38, h: 88}}, cadre: {forme: 'plein', coins: 'arrondi'}, sons: []};
+  let n = 0;
+  const ENC = '#113e39', VERT = '#096457';
+  const poser = (e, w, ta) => { e.id = id + '-e' + (++n); W.elements.push(e); ['tel', 'pc'].forEach(f => { W.mises[f][e.id] = Object.assign({z: n}, w, {taille: ta}); }); return e; };
+  const titre = t => poser({type: 'texte', style: 'titre', texte: t, role: 'titre', police: 'georgia', couleur: ENC}, {x: 8, y: petite ? 7 : 4, l: 74, h: 9}, 30);
+  const texte = (t, r, w, ta) => poser({type: 'texte', style: 'normal', texte: t, role: r, police: 'arial', couleur: ENC}, w, ta || 15);
+  const touche = (t, r, a, w, doux) => poser(Object.assign({type: 'touche', texte: t, role: r, police: 'arial', fonction: {type: 'fenetre', action: a}},
+    doux ? {style: 'contour', couleur: VERT, encre: VERT} : {couleur: VERT, encre: '#ffffff'}), w, 15);
+  const croix = () => poser({type: 'touche', texte: '×', role: 'fermer', police: 'arial', style: 'sans', encre: ENC, fonction: {type: 'fenetre', action: 'fermer'}}, {x: 84, y: 1, l: 14, h: petite ? 10 : 7}, 24);
+  if(k === 'emploi'){ titre(T.emploiTitre); texte(T.emploiTexte, 'texte', {x: 8, y: 26, l: 84, h: 60}, 16); }
+  if(k === 'ia'){ titre(T.iaTitre); texte(T.iaIntro, 'fil', {x: 6, y: 14, l: 88, h: 46}); texte(T.iaRemplir, 'propose', {x: 6, y: 61, l: 88, h: 5}, 14);
+    touche(T.iaOui, 'oui', 'oui', {x: 6, y: 67, l: 42, h: 7}); touche(T.iaNon, 'non', 'non', {x: 52, y: 67, l: 42, h: 7}, true);
+    texte(T.iaPh, 'saisie', {x: 6, y: 77, l: 62, h: 12}); touche(T.iaEnvoyer, 'envoyer', 'dire', {x: 71, y: 78, l: 23, h: 9}); texte('', 'etat', {x: 6, y: 91, l: 88, h: 5}, 13); }
+  if(k === 'espace' || k === 'envoi'){ const ev = k === 'envoi';
+    titre(ev ? T.envoiTitre : T.espaceTitre); texte(ev ? T.envoiTexte : T.espaceTexte, 'texte', {x: 8, y: 13, l: 84, h: 12}, 14);
+    touche(T.espaceCreer, 'ongletCreer', 'creer', {x: 8, y: 27, l: 41, h: 6}, true); touche(T.espaceConnexion, 'ongletConnexion', 'connexion', {x: 51, y: 27, l: 41, h: 6}, true);
+    texte(T.email, 'email', {x: 8, y: 35, l: 84, h: 10}, 14); texte(T.mdp, 'mdp', {x: 8, y: 46, l: 84, h: 10}, 14); texte(T.confirmation, 'conf', {x: 8, y: 57, l: 84, h: 10}, 14);
+    texte(T.oubli, 'oubli', {x: 8, y: 68, l: 84, h: 4}, 13);
+    touche(T.espaceCreer, 'validerCreer', 'valider', {x: 8, y: 74, l: 42, h: 8}); touche(T.espaceConnexion, 'validerConnexion', 'valider', {x: 52, y: 74, l: 40, h: 8});
+    if(ev) touche(T.envoiSans, 'sans', 'sans', {x: 8, y: 84, l: 84, h: 6}, true);
+    texte('', 'etat', {x: 8, y: ev ? 92 : 85, l: 84, h: 5}, 13); }
+  if(k === 'compte'){ titre(T.espaceTitre); texte(T.moi, 'moi', {x: 8, y: 26, l: 84, h: 8}); texte(T.enregistre, 'ok', {x: 8, y: 36, l: 84, h: 8}, 14);
+    touche(T.envoiTitre, 'sauver', 'sauver', {x: 8, y: 48, l: 84, h: 13}); touche(T.deconnexion, 'deco', 'deco', {x: 8, y: 65, l: 84, h: 13}, true); texte('', 'etat', {x: 8, y: 83, l: 84, h: 8}, 13); }
+  if(k === 'photo'){ titre(T.photoTitre); texte('', 'aide', {x: 8, y: 22, l: 84, h: 8}, 15);   // V103 (Luc : « Prendre une photo » ou « Choisir un fichier », au toucher de la case)
+    touche(T.photoPrendre, 'camera', 'camera', {x: 8, y: 36, l: 84, h: 14}); touche(T.photoFichier, 'fichier', 'fichier', {x: 8, y: 55, l: 84, h: 14}, true); texte('', 'etat', {x: 8, y: 74, l: 84, h: 16}, 14); }
+  croix();
+  return W;
+}
+const fenDe = (J, k) => { const F = J && J.parcours && J.parcours.fenetres; return (F && F[k] && typeof F[k] === 'object' && Array.isArray(F[k].elements) ? F[k] : null) || fenNeuve(k, norm(J).textes); };
+// ce que le joueur y fait, d'après le rôle de chaque élément (dans l'atelier : à quoi cela ressemble)
+function decorer(n, el, o){
+  style(); o = o || {}; const r = el.role || '', T = o.T || TEXTES0;
+  n.querySelectorAll(':scope > .pf-deco').forEach(x => x.remove());
+  const add = (tag, cls) => { const x = document.createElement(tag); x.className = 'pf-deco ' + cls; n.appendChild(x); return x; };
+  if(r === 'fil'){ n.classList.add('pf-zf'); n.style.height = n.style.minHeight;
+    const L = o.edition ? [{role: 'user', vu: '…'}] : (o.dia ? o.dia.fil : []), m = add('div', 'pf-msgs');
+    m.innerHTML = L.map(x => `<p class="${x.role === 'user' ? 'moi' : 'ia'}">${esc(x.vu || x.content)}</p>`).join('') + (o.dia && o.dia.attente ? '<p class="ia">…</p>' : ''); }
+  if(r === 'saisie'){ n.classList.add('pf-zs'); n.style.height = n.style.minHeight;
+    if(!o.edition){ n.classList.add('vif'); const t = add('textarea', 'pf-dit'); t.rows = 2; t.placeholder = el.texte || ''; t.setAttribute('aria-label', el.texte || T.iaPh); } }
+  if(r === 'email' || r === 'mdp' || r === 'conf'){ n.classList.add('pf-zc');
+    if(o.edition) add('span', 'pf-case-v'); else { const i = add('input', 'pf-champ-i'); i.type = r === 'email' ? 'email' : 'password'; i.name = r;
+      i.autocomplete = r === 'email' ? 'email' : r === 'conf' || o.mode !== 'connexion' ? 'new-password' : 'current-password'; i.setAttribute('aria-label', el.texte || ''); } }
+  if(r === 'etat'){ n.classList.add('pf-ze'); n.setAttribute('role', 'status'); if(o.edition && !(el.texte || '').trim()) add('span', 'pf-ex').textContent = T.errConf; }
+  if(r === 'ongletCreer' || r === 'ongletConnexion') n.setAttribute('aria-pressed', String((r === 'ongletCreer') === ((o.mode || 'creer') === 'creer')));
+}
+// V103 : toucher une case photo : la fenêtre « Ajouter une photo » (Prendre une photo, Choisir un fichier), en superposition, centrée ; elle rend la photo (ou rien)
+function prendre(o, ctx){ return new Promise(ok => { if(PHOTO) PHOTO.ok(''); PHOTO = {o, ok, err: false}; dlg = 'photo'; ctx.rendre(); }); }
+function rendreDlg(scene, k, ctx, T){
+  let box = scene.querySelector(':scope > .pf-dlgs'); if(!box){ box = document.createElement('div'); box.className = 'pf-dlgs'; scene.appendChild(box); }
+  if(!k){ if(box.firstChild && !ctx.edition && ctx.sons) ctx.sons(ctx.p); box.replaceChildren(); box.dataset.k = ''; return; }
+  const W = fenDe(ctx.jeu, k), c = compte(), mode = MODE;
+  const sig = [k, mode, c ? c.email : '', DIA.fil.length, DIA.attente, !!DIA.propose, PHOTO ? PHOTO.err + PHOTO.o.aide : '', ctx.edition ? JSON.stringify(W) : ''].join('|');
+  if(box.dataset.k === sig && box.firstChild) return;
+  const neuve = !box.firstChild || String(box.dataset.k || '').split('|')[0] !== k; box.dataset.k = sig;
+  const voile = document.createElement('div'); voile.className = 'pf-dlg'; voile.dataset.pf = k; if(ctx.k) voile.style.setProperty('--k', ctx.k());
+  const b = document.createElement('div'); voile.appendChild(b); box.replaceChildren(voile);
+  const cacher = [];
+  if(k === 'ia' && !DIA.propose && !ctx.edition) cacher.push('propose', 'oui', 'non');
+  if(k === 'espace' || k === 'envoi') cacher.push(...(mode === 'creer' ? ['validerConnexion', 'oubli'] : ['validerCreer', 'conf']));
+  const textes = {etat: k === 'photo' && PHOTO && PHOTO.err ? T.errAppareil : '', aide: k === 'photo' && PHOTO ? PHOTO.o.aide || '' : ''}, moi = W.elements.find(e => e.role === 'moi'); if(moi) textes.moi = String(moi.texte || '').replace(/\{email\}/g, c ? c.email || '' : '');
+  const etat = t => { const e = voile.querySelector('.r-etat > .contenu'); if(e) e.textContent = t || ''; };
+  const val = r => { const i = voile.querySelector('.r-' + r + ' input'); return i ? i.value : ''; };
+  const fermer = () => { dlg = ''; APRES = ''; if(PHOTO){ const P = PHOTO; PHOTO = null; P.ok(''); } ctx.rendre(); };
+  const finPh = v => { const P = PHOTO; PHOTO = null; if(P) P.ok(v || ''); };
+  const actions = {fermer, continuer: fermer, rien: () => {},
+    camera: () => { const P = PHOTO; if(!P) return; dlg = ''; P.err = false; ctx.rendre();   // l'appareil (« Changer de côté » : avant, arrière) ; s'il ne s'ouvre pas : la fenêtre revient, avec son message
+      ctx.photo(Object.assign({}, P.o, {cote: T.photoCote, erreur: () => { P.err = true; dlg = 'photo'; ctx.rendre(); }})).then(finPh); },
+    fichier: () => { const P = PHOTO; if(!P) return; dlg = ''; ctx.rendre(); ctx.fichier().then(v => { if(PHOTO === P) finPh(v); }); },
+    dire: async () => { const t = voile.querySelector('.r-saisie textarea'), v = t ? t.value.trim() : ''; if(!v || DIA.attente) return; t.value = ''; await direIA(v, ctx, etat); },
+    oui: () => { remplir(DIA.propose, ctx.jeu); DIA.propose = null; ctx.rendre(); }, non: () => { DIA.propose = null; ctx.rendre(); },
+    creer: () => { MODE = 'creer'; box.dataset.k = ''; ctx.rendre(); }, connexion: () => { MODE = 'connexion'; box.dataset.k = ''; ctx.rendre(); },
+    valider: async () => { const em = val('email').trim(), md = val('mdp'), cf = val('conf'), cr = mode === 'creer';
+      if(cr && md !== cf){ etat(T.errConf); return; }
+      etat(T.attente); const r = await api(ctx, '/compte/' + (cr ? 'creer' : 'connexion'), 'POST', cr ? {email: em, motDePasse: md, confirmation: cf} : {email: em, motDePasse: md});
       if(!r.ok){ etat(r.erreur); return; }
       garderCompte({jeton: r.d.jeton, fin: r.d.fin, email: (r.d.compte || {}).email || em});
       if(k === 'envoi'){ await envoyer(ctx, etat, T); return; }
       if(!cr){ const g = await api(ctx, '/compte/concept', 'GET'); if(g.ok && g.d.concept) reprendre(g.d.concept); }
-      box.dataset.k = ''; ctx.rendre(); return; }
-    if(b.hasAttribute('data-sans')){ etat('Un instant…'); const r = await api(ctx, '/public/parcours', 'POST', await concept(ctx.jeu)); etat(r.ok ? T.envoye : r.erreur); return; }
-    if(b.hasAttribute('data-sauver')){ await envoyer(ctx, etat, T); return; }
-    if(b.hasAttribute('data-deco')){ await api(ctx, '/compte/deconnexion', 'POST', {}); garderCompte(null); box.dataset.k = ''; ctx.rendre(); return; } };
-  const t = box.querySelector('.pf-dit'); if(t){ t.onkeydown = ev => { if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); box.querySelector('[data-dire]').click(); } }; setTimeout(() => t.focus(), 30); const fil = box.querySelector('.pf-fil'); fil.scrollTop = fil.scrollHeight; }
+      if(APRES){ APRES = ''; dlg = ''; const e1 = (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); else ctx.rendre(); return; }   // V103 : de l'accueil : à l'étape 1
+      dlg = 'compte'; box.dataset.k = ''; ctx.rendre(); },
+    sans: async () => { etat(T.attente); const r = await api(ctx, '/public/parcours', 'POST', await concept(ctx.jeu)); etat(r.ok ? T.envoye : r.erreur); },
+    sauver: async () => { await envoyer(ctx, etat, T); },
+    deco: async () => { await api(ctx, '/compte/deconnexion', 'POST', {}); garderCompte(null); dlg = 'espace'; box.dataset.k = ''; ctx.rendre(); }};
+  ctx.dessinerFen(b, W, {textes, actions, cacher});
+  b.setAttribute('aria-modal', 'true');
+  W.elements.forEach(el => { const n = b.querySelector(`:scope > [data-id="${el.id}"]`); if(n) decorer(n, el, {edition: !!ctx.edition, T, dia: DIA, mode}); });
+  if(ctx.edition) return;
+  voile.onclick = ev => { if(ev.target === voile) fermer(); };
+  const t = voile.querySelector('.r-saisie textarea');
+  if(t){ t.onkeydown = ev => { if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); actions.dire(); } }; setTimeout(() => t.focus(), 30); const fil = voile.querySelector('.r-fil'); if(fil) fil.scrollTop = fil.scrollHeight; }
+  if(neuve && ctx.sons && (W.sons || []).length) ctx.sons(W);   // V103 : ses sons (onglet Son de la fenêtre)
 }
 /* ---------- le serveur : l'IA du parcours, les comptes (Serveur Cloudflare/src/index.js) ---------- */
 const K_CPT = 'jeu-perso-compte';
 const compte = () => { try{ const c = JSON.parse(localStorage.getItem(K_CPT) || 'null'); return c && c.jeton && (!c.fin || c.fin > Date.now()) ? c : null; }catch(e){ return null; } };
 const garderCompte = c => { try{ if(c) localStorage.setItem(K_CPT, JSON.stringify(c)); else localStorage.removeItem(K_CPT); }catch(e){} };
 async function api(ctx, chemin, methode, corps){
-  const base = ctx.serveur; if(!base) return {ok: false, erreur: 'Le serveur n’est pas joignable pour l’instant.'};
+  const T = norm(ctx.jeu).textes, base = ctx.serveur; if(!base) return {ok: false, erreur: T.errServeur};   // V103 : les messages se règlent dans « Le parcours »
   const c = compte(), h = {'content-type': 'application/json'}; if(c) h.authorization = 'Bearer ' + c.jeton;
   try{ const r = await fetch(base + chemin, {method: methode, headers: h, body: methode === 'GET' ? undefined : JSON.stringify(corps || {})}); let d = {}; try{ d = await r.json(); }catch(e){}
-    if(r.status === 429) return {ok: false, erreur: 'Trop d’essais : réessaie dans ' + Math.ceil((+d.apres || 60)/60) + ' min.'};
-    return r.ok ? {ok: true, d} : {ok: false, erreur: S(d.erreur) || 'Le serveur a refusé (' + r.status + ').'}; }
-  catch(e){ return {ok: false, erreur: 'Le réseau ne répond pas.'}; }
+    if(r.status === 429) return {ok: false, erreur: T.errTrop.replace('{n}', Math.ceil((+d.apres || 60)/60))};
+    return r.ok ? {ok: true, d} : {ok: false, erreur: S(d.erreur) || T.errRefus.replace('{code}', r.status)}; }
+  catch(e){ return {ok: false, erreur: T.errReseau}; }
 }
 async function concept(J){ return {version: 102, reponses: reponses(J, true), envoye: new Date().toISOString()}; }
-async function envoyer(ctx, etat, T){ etat('Envoi…'); await chargerPhotos(); const r = await api(ctx, '/compte/concept', 'PUT', await concept(ctx.jeu)); etat(r.ok ? T.envoye : r.erreur); return r.ok; }
+async function envoyer(ctx, etat, T){ etat(T.envoiEnCours); await chargerPhotos(); const r = await api(ctx, '/compte/concept', 'PUT', await concept(ctx.jeu)); etat(r.ok ? T.envoye : r.erreur); return r.ok; }
 function reprendre(c){ /* les réponses gardées sur le serveur reviennent sur ce téléphone (les textes ; les photos restent sur le serveur) */
   if(c && c.local && typeof c.local === 'object') ecrireTout(Object.assign(lire(), c.local)); }
 // l'IA : la conversation, puis (avec l'accord de la personne) les cases remplies ; la synthèse va dans le carnet
@@ -447,7 +554,7 @@ async function direIA(v, ctx, etat){
   DIA.fil.push({role: 'user', content: v}); DIA.attente = true; ctx.rendre();
   const r = await api(ctx, '/public/ia/messages', 'POST', {messages: DIA.fil.slice(-20).map(m => ({role: m.role, content: m.content})), concept: reponses(ctx.jeu, false)});
   DIA.attente = false;
-  if(!r.ok){ DIA.fil.pop(); ctx.rendre(); setTimeout(() => { const e = document.querySelector('.pf-dlgs .pf-etat'); if(e) e.textContent = r.erreur; }, 20); return; }
+  if(!r.ok){ DIA.fil.pop(); ctx.rendre(); setTimeout(() => { const e = document.querySelector('.pf-dlgs .r-etat > .contenu'); if(e) e.textContent = r.erreur; }, 20); return; }
   const t = S(r.d.texte), blocs = jsons(t), vu = t.replace(/```(?:json)?[\s\S]*?```/g, '').replace(/\{[\s\S]*\}/g, m => blocs.length ? '' : m).trim();
   DIA.fil.push({role: 'assistant', content: t, vu: vu || '✓'});
   blocs.forEach(o => { if(o.remplir && typeof o.remplir === 'object') DIA.propose = o.remplir; if(o.synthese && typeof o.synthese === 'object') poser('_synthese', o.synthese); });
@@ -474,7 +581,7 @@ async function telecharger(J){
   a.href = URL.createObjectURL(b); a.download = 'mes-reponses.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 // la touche « Envoyer » : avec un compte, tout part ; sinon, on propose d'en créer un (pas imposé)
-function envoi(ctx){ if(compte()){ const T = norm(ctx.jeu).textes; dlg = 'espace'; ctx.rendre(); setTimeout(() => envoyer(ctx, t => { const e = document.querySelector('.pf-dlgs .pf-etat'); if(e) e.textContent = t; }, T), 30); } else { dlg = 'envoi'; ctx.rendre(); } }
+function envoi(ctx){ if(compte()){ const T = norm(ctx.jeu).textes; dlg = 'compte'; ctx.rendre(); setTimeout(() => envoyer(ctx, t => { const e = document.querySelector('.pf-dlgs .r-etat > .contenu'); if(e) e.textContent = t; }, T), 30); } else { dlg = 'envoi'; ctx.rendre(); } }
 
 /* ---------- le parcours proposé (Luc : page 1 « Pour quelle occasion ? », « Le nom du jeu », « L'ambiance du jeu », « Le thème désiré » ; puis les personnages,
    l'animal ; « Vos souvenirs » ; « Les pièces de la maison » ; « Les cachettes » ; le carnet d'enquête) : des ids fixes (les réponses gardées sur un téléphone restent à leur place) ---------- */
@@ -504,15 +611,47 @@ function jeuDefaut(){
     pg('pp-carnet', 'Ton carnet d’enquête', [K('Récapitulatif'), T('Ton carnet d’enquête'), X('Relis tes réponses, télécharge-les ou envoie-les : nous préparons ton jeu avec elles.'), To('Télécharger les réponses', 'telecharger', {dansPage: true}),
       {type: 'recap', texte: ''}, To('Retour', 'retour'), To('Envoyer mes réponses', 'envoyer')]),
     pg('pp-merci', 'Merci', [T('Merci !'), X('Nous préparons ton jeu. Tu le recevras bientôt.')])];
-  return {id: 'j-perso', nom: 'Création d’un jeu personnalisé', personnages: [], enigmes: [], images: [], adresse: null, enLigne: null, pages, cote: [], concept: '', joueurs: 1, prix: 'gratuit',
+  const J = {id: 'j-perso', nom: 'Création d’un jeu personnalisé', personnages: [], enigmes: [], images: [], adresse: null, enLigne: null, pages, cote: [], concept: '', joueurs: 1, prix: 'gratuit',
     parcours: {style: {}, textes: {}, lien: {adresse: ADRESSE0, anciennes: []}}};
+  ajouterTete(J); ajouterAccueil(J); assurerFens(J); J.parcours.version = V_PF; return J;
 }
+/* V103 (Luc : « Mode d'emploi, Discuter avec l'IA, Mon espace et ← Retour deviennent de vraies touches de la page ») : une fois, sur chaque page du parcours,
+   elles deviennent des touches (à la place et avec l'allure qu'elles avaient) ; « ← Retour » : à côté de l'étape, dès la 2e étape (comme avant). Puis plus rien ne bouge tout seul */
+const V_PF = 103;
+function ajouterTete(J){ const T = norm(J).textes, ps = J.pages || [], etapes = ps.filter(etapeDe);
+  ps.forEach(p => { p.elements = Array.isArray(p.elements) ? p.elements : []; p.mises = p.mises || {}; ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; });
+    const pose = (k, texte, f, extra, y) => { const id = p.id + '-t-' + k; if(p.elements.some(e => e.id === id)) return;
+      p.elements.push(Object.assign({id, type: 'touche', texte, fonction: {type: f}, police: 'arial'}, extra));
+      p.mises.tel[id] = {x: 0, y, l: 30, h: 5, z: 0, taille: 13}; p.mises.pc[id] = {x: 0, y, l: 20, h: 5, z: 0, taille: 15}; };
+    pose('emploi', T.emploi, 'emploi', {zone: 'tete', pile: true}, -40); pose('ia', T.ia, 'ia', {zone: 'tete', pile: true}, -38); pose('espace', T.espace, 'espace', {zone: 'tete'}, -36);
+    if(etapes.indexOf(p) > 0) pose('retour', T.retour, 'retour', {zone: 'etape'}, -30); });
+}
+/* V103 (Luc : « au lieu de Commencer seul, deux touches : S'identifier et Créer un nouveau compte » ; « si la personne est déjà connectée, l'accueil le montre ») :
+   une fois, « Commencer » devient « Créer un nouveau compte » (sa place, son allure) ; « S'identifier », « Continuer sans compte » (sans compte) et « Reprendre mon jeu »
+   (une fois connecté) s'ajoutent. Ce sont des touches de la page (onglet Touches), chacune avec sa fonction et « Quand la voir ». */
+function ajouterAccueil(J){ const p = (J.pages || [])[0]; if(!p) return; p.elements = Array.isArray(p.elements) ? p.elements : []; p.mises = p.mises || {}; ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; });
+  const c0 = p.elements.find(e => e.type === 'touche' && e.fonction && e.fonction.type === 'demarrer');
+  const m0 = f => Object.assign({x: 5, y: 30, l: 90, h: 6, z: 3, taille: 17}, (c0 && p.mises[f][c0.id]) || {});
+  const pose = (k, texte, f, si, dy, extra) => { const id = p.id + '-t-' + k; if(p.elements.some(e => e.id === id)) return;
+    p.elements.push(Object.assign({id, type: 'touche', texte, fonction: {type: f}, police: 'arial', si}, extra || {}));
+    ['tel', 'pc'].forEach(fm => { p.mises[fm][id] = Object.assign({}, m0(fm), {y: +m0(fm).y + dy}); }); };
+  pose('identifier', 'S’identifier', 'identifier', 'sans', -.2);
+  if(c0){ c0.texte = 'Créer un nouveau compte'; c0.fonction = {type: 'inscrire'}; c0.si = 'sans'; } else pose('inscrire', 'Créer un nouveau compte', 'inscrire', 'sans', 0);
+  pose('sanscompte', 'Continuer sans compte', 'sanscompte', 'sans', .2);
+  pose('reprendre', 'Reprendre mon jeu', 'reprendre', 'connecte', .1); }
+function assurerFens(J){ const X = J.parcours, T = norm(J).textes; if(!X.fenetres || typeof X.fenetres !== 'object') X.fenetres = {};
+  FENS.forEach(k => { const W = X.fenetres[k]; if(!W || typeof W !== 'object' || !Array.isArray(W.elements)) X.fenetres[k] = fenNeuve(k, T); }); }
 // un jeu personnalisé d'avant (la V94, sans « parcours ») : ses pages sont mises de côté, le parcours proposé prend leur place (rien n'est perdu)
 function migrer(j){ if(!j || typeof j !== 'object') return jeuDefaut();
-  if(j.parcours && typeof j.parcours === 'object'){ (j.pages || []).forEach(p => (p.elements || []).forEach(e => { if(e.type === 'question' && e.plus === undefined && ['occasion', 'nom', 'ambiance'].includes(e.cle)) e.plus = false; })); return j; }   // V102 (Luc) : les réponses uniques n'ont pas de +
+  if(j.parcours && typeof j.parcours === 'object'){ (j.pages || []).forEach(p => (p.elements || []).forEach(e => { if(e.type === 'question' && e.plus === undefined && ['occasion', 'nom', 'ambiance'].includes(e.cle)) e.plus = false; }));   // V102 (Luc) : les réponses uniques n'ont pas de +
+    if((+j.parcours.version || 0) < V_PF){ ajouterTete(j); ajouterAccueil(j); j.parcours.version = V_PF; } assurerFens(j); return j; }   // V103 : une fois
   const d = jeuDefaut(); d.cote = (Array.isArray(j.cote) ? j.cote : []).concat(Array.isArray(j.pages) ? j.pages : []); return d; }
-window.Parcours = Object.freeze({jeuDefaut, migrer, ADRESSE0, QUESTIONS, ORDRE_IA, ANGLES, ANGLES_CHIEN, FICHES, STYLE0, TEXTES0, FONTES, tete, chien, mannequin: MQ, norm, reponses, liste, fiches, lire,
-  rendre(scene, ctx){ CTX = ctx; rendre(scene, ctx); }, quitter(scene){ const pf = scene.querySelector(':scope > .pf'); if(pf) pf.remove(); dlg = ''; },
-  agir(f, ctx){ CTX = ctx; if(f.type === 'telecharger'){ telecharger(ctx.jeu); return true; } if(f.type === 'envoyer'){ envoi(ctx); return true; } if(f.type === 'passer'){ ctx.agir({type: 'suivant'}); return true; } return false; },
+window.Parcours = Object.freeze({jeuDefaut, migrer, ADRESSE0, ZONES, SI, zoneDe, FENS, NOMS_FEN, ROLES_PF, fenNeuve, decorer, QUESTIONS, ORDRE_IA, ANGLES, ANGLES_CHIEN, FICHES, STYLE0, TEXTES0, FONTES, tete, chien, mannequin: MQ, norm, reponses, liste, fiches, lire,
+  rendre(scene, ctx){ CTX = ctx; rendre(scene, ctx); }, quitter(scene){ const pf = scene.querySelector(':scope > .pf'); if(pf) pf.remove(); const d = scene.querySelector(':scope > .pf-dlgs'); if(d) d.remove(); dlg = ''; },
+  agir(f, ctx){ CTX = ctx; if(f.type === 'telecharger'){ telecharger(ctx.jeu); return true; } if(f.type === 'envoyer'){ envoi(ctx); return true; } if(f.type === 'passer'){ ctx.agir({type: 'suivant'}); return true; }
+    if(FDLG.includes(f.type)){ dlg = f.type === 'espace' && compte() ? 'compte' : f.type; ctx.rendre(); return true; }
+    if(f.type === 'identifier' || f.type === 'inscrire'){ MODE = f.type === 'identifier' ? 'connexion' : 'creer'; APRES = 'etape'; dlg = compte() ? 'compte' : 'espace'; ctx.rendre(); return true; }   // V103 : Mon espace, sur son onglet
+    if(f.type === 'reprendre'){ const e1 = (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); return true; }
+    if(f.type === 'sanscompte'){ ctx.agir({type: 'suivant'}); return true; } return false; },   // V103 : « Ouvrir le mode d'emploi », « Discuter avec l'IA », « Ouvrir Mon espace »
   ouvrir(k){ dlg = k || ''; if(CTX) CTX.rendre(); }, dlg: () => dlg, dia: () => DIA, compte, remplir, jsons, concept});
 })();
