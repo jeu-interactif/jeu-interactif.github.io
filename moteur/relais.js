@@ -10,7 +10,7 @@ const PLUS = 16, court = (s, n) => String(s == null ? '' : s).slice(0, n);
 function hub(){ let t = window; try{ if(window.top && window.top.document) t = window.top; }catch(e){ t = window; }   // le relais vit dans la page de l'atelier (tous ses cadres le partagent)
   if(!t.__relaisEssai) t.__relaisEssai = {parties: Object.create(null), journal: []}; return t.__relaisEssai; }
 const vivante = p => { try{ return p.readyState < 2 && !p.w.closed && !!p.w.document; }catch(e){ return false; } };
-function partie(code){ const H = hub(), P = H.parties[code] || (H.parties[code] = {page: '', trouves: [], prises: []});
+function partie(code){ const H = hub(), P = H.parties[code] || (H.parties[code] = {page: '', trouves: [], reps: {}, prises: []});
   P.prises.filter(p => !vivante(p)).forEach(p => fermer(P, p, true)); return P; }
 const presents = P => P.prises.filter(vivante).filter(p => p.a.prenom).map(p => ({moi: p.a.moi, prenom: p.a.prenom}));
 function livrer(p, s){ try{ if(!vivante(p)) return; p.w.setTimeout(() => { if(p.readyState === 1 && typeof p.onmessage === 'function') try{ p.onmessage({data: s}); }catch(e){ console.error(e); } }, 0); }catch(e){} }
@@ -36,7 +36,8 @@ function recu(P, p, msg){
   else if(m.t === 'indice'){ const page = court(m.page, 80), id = court(m.id, 24), etat = ['demande', 'oui', 'non'].includes(m.etat) ? m.etat : ''; if(!page || !id || !etat) return;
     tous(P, {t: 'indice', page, id, etat, n: Math.max(0, Math.min(50, Math.round(+m.n) || 0)), moi: a.moi || 0, de: a.prenom || '', tous: presents(P)}); }
   else if(m.t === 'geste'){ const page = court(m.page, 80), g = m.g && typeof m.g === 'object' && !Array.isArray(m.g) ? JSON.stringify(m.g) : ''; if(!page || !g || g.length > 1200) return;
-    tous(P, {t: 'geste', page, g: JSON.parse(g), moi: a.moi || 0, de: a.prenom || ''}); }
+    const gg = JSON.parse(g); if(gg.k === 'trouve' || gg.k === 'dit'){ const L = P.reps[page] || (P.reps[page] = []); L.push(Object.assign({}, gg, {moi: a.moi || 0})); P.reps[page] = L.slice(-40); }   // V106 : comme le serveur : les réponses trouvées sont gardées
+    tous(P, {t: 'geste', page, g: gg, moi: a.moi || 0, de: a.prenom || ''}); }
   else return;
   noter(m, p);
 }
@@ -46,7 +47,7 @@ function Prise(code){   // comme « new WebSocket(serveur + '/partie/' + code) �
   if(!/^[a-z0-9]{6,24}$/.test(this.code) || P.prises.length >= PLUS){ setTimeout(() => { moi.readyState = 3; if(typeof moi.onclose === 'function') moi.onclose({code: 1008, reason: 'La partie est pleine.'}); }, 0); return; }
   P.prises.push(this);
   setTimeout(() => { if(moi.readyState !== 0) return; moi.readyState = 1; if(typeof moi.onopen === 'function') try{ moi.onopen({}); }catch(e){ console.error(e); }
-    livrer(moi, JSON.stringify({t: 'etat', page: P.page || '', trouves: P.trouves.slice(), presents: presents(P)})); }, 0);
+    livrer(moi, JSON.stringify({t: 'etat', page: P.page || '', trouves: P.trouves.slice(), reps: JSON.parse(JSON.stringify(P.reps || {})), presents: presents(P)})); }, 0);
 }
 Prise.prototype.send = function(s){ if(this.readyState !== 1) return; recu(partie(this.code), this, s); };
 Prise.prototype.close = function(){ if(this.readyState >= 2) return; this.readyState = 2; fermer(partie(this.code), this, false); };

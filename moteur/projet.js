@@ -186,6 +186,27 @@ function voirConteur(L, c){
 function retoucher(o){
   if(!o || typeof o !== 'object' || !Array.isArray(o.jeux)) return o;
   if(!Array.isArray(o.graines)) o.graines = [];
+  if(!o.graines.includes('g-v106-titres')){   // V106 (proposition V106, partie 2) : la galerie rangée par thèmes, avec de meilleurs titres ;
+    o.graines.push('g-v106-titres');                                         // le nouveau nom seulement si Luc n'a pas renommé l'énigme ; le thème seulement s'il n'en a pas
+    [['q-alarme', 'Désarmer l\'alarme pour entrer dans la maison', 'Le digicode de la porte d’entrée', 'codes'],
+    ['q-coffre', 'Composer un code dans un coffre-fort caché dans un mur', 'Le coffre caché derrière le tableau', 'codes'],
+    ['q-empreinte', 'Reconnaître une empreinte', 'L’empreinte qui trahit', 'observation'],
+    ['q-puzzle', 'Puzzle', 'La photo déchirée', 'observation'],
+    ['q-cle', 'Reconstituer une clé pour ouvrir une porte', 'La clé en morceaux', 'observation'],
+    ['q-ment', 'Savoir qui ment', 'Le menteur parmi les témoins', 'temoins'],
+    ['q-intrus', 'Rechercher l\'intrus', 'L’invité qui n’était pas invité', 'temoins'],
+    ['q-ordre', 'Remettre les images dans l\'ordre', 'L’histoire en photos mélangée', 'ordre'],
+    ['q-temoignages', 'Remettre les témoignages audio dans l\'ordre', 'Les voix dans le noir', 'ordre'],
+    ['q-temoignages-video', 'Remettre les témoignages vidéo dans l\'ordre', 'Les témoins filmés, dans l’ordre', 'ordre'],
+    ['q-pris', 'Ne pas se faire prendre', 'La ronde du gardien', 'plateau'],
+    ['q-sol', 'Les zones au sol', 'Le carrelage piégé', 'plateau'],
+    ['q-plan', 'Le plan et les trajets', 'Qui était où, et à quelle heure ?', 'plateau'],
+    ['q-pendu', 'Le pendu', 'Le mot à deviner', 'mots'],
+    ['q-mots', 'Rechercher une liste de mots', 'Mimes en chaîne', 'mots'],
+    ['q-planning', 'Rechercher le responsable grâce au planning', 'Le planning qui accuse', 'logique'],
+    ['q-indice', 'Retrouver un indice', 'La cachette dans la maison', 'maison']].forEach(([id, avant, apres, th]) => {
+      const q = (Array.isArray(o.enigmes) ? o.enigmes : []).find(x => x && x.id === id); if(!q) return; if(q.nom === avant) q.nom = apres; if(!q.theme) q.theme = th; });
+  }
   if(!o.graines.includes('g-jeu2-v50')){   // V50 (Luc, 07/12 : « oui ») : dans le Jeu 2 déjà semé, l'alarme se compose sur le pavé de chiffres, et le paramétrage propose « chacun sur son téléphone »
     o.graines.push('g-jeu2-v50');
     const j = o.jeux.find(x => x && x.id === 'j-nuit-horloger');

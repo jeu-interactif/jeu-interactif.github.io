@@ -11,6 +11,11 @@ const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']
 const zk = k => ` data-zk="${esc(k)}"`;   // V62 (Luc : « Je veux une présentation où il y a une touche discrète qui me permet à chaque fois de changer la mise en page ») : chaque écriture porte sa clé ; le moteur lui donne sa mise en page à elle
 const clone = o => JSON.parse(JSON.stringify(o));
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+/* V106 (« 2012 » passait pour « 12 », « dehors » pour « or ») : une réponse qui CONTIENT la bonne n'est acceptée que si la bonne est longue (5 signes au moins) et n'est pas un nombre */
+/* V106 : « contient » : une réponse de 5 lettres et plus peut être dans une phrase ; une plus courte (ou un nombre) seulement comme un mot entier (« le chat » oui, « 2012 » pour « 12 » non) ; un code : exact */
+const motsR = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+const juste = (v, a, code, brut) => { if(v === a) return true; if(code) return false; if(a.length >= 5 && !/^\d+$/.test(a) && v.includes(a)) return true;
+  const M = motsR(brut); for(let i = 0; i < M.length; i++){ let t = ''; for(let j = i; j < M.length && t.length < a.length; j++){ t += M[j]; if(t === a) return true; } } return false; };
 const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
 const MOINS = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -34,8 +39,33 @@ const BLOCS = {plan: ['titre', 'photo', 'texte', 'son', 'video', 'regles', 'heur
    Les deux se jouent aussi « en vrai », au sol : le plateau dessiné par terre, le téléphone dans la main du meneur. */
 const MODELES = ['simple', 'plan', 'cartes', 'ordre', 'grille'];
 const MODELE_NOMS = {simple: 'Une réponse à trouver', plan: 'Le plan et les trajets', cartes: 'Des cartes à écarter', ordre: 'À remettre dans l’ordre', grille: 'Un plateau à traverser'};
-const CLAVIERS = {texte: 'En l’écrivant', chiffres: 'Sur un pavé de chiffres', lettres: 'Lettre par lettre (le pendu)'};
-const SORTES_O = {images: 'Des images', textes: 'Des témoignages audio', videos: 'Des témoignages vidéo', puzzle: 'Un puzzle'};   // V61 : les témoignages en voix enregistrée, ou filmés
+const CLAVIERS = {texte: 'En l’écrivant', chiffres: 'Sur un pavé de chiffres', lettres: 'Lettre par lettre (le pendu)', molettes: 'Un cadenas à molettes', paires: 'En reliant par paires', zones: 'En touchant la photo'};   // V106 : molettes, paires, zones
+/* V106 (proposition V106, 3.7) : le cadenas à molettes : chaque molette tourne au doigt (▲ ▼ ou glisser) ; il s'ouvre tout seul quand la combinaison est la bonne.
+   Ses symboles : des chiffres, des lettres, des couleurs (R O J V B I) ou des petits dessins ; la combinaison s'écrit dans « Le code » (une lettre ou un chiffre par molette) */
+const SYMBOLES_M = {chiffres: 'Des chiffres', lettres: 'Des lettres', couleurs: 'Des couleurs', dessins: 'Des petits dessins'};
+const SYM_M = {chiffres: '0123456789'.split(''), lettres: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), couleurs: ['R', 'O', 'J', 'V', 'B', 'I'], dessins: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']};
+const COUL_M = {R: ['#d94a3d', 'Rouge'], O: ['#ef8a2e', 'Orange'], J: ['#e9c93b', 'Jaune'], V: ['#4caf6a', 'Vert'], B: ['#3f7fd4', 'Bleu'], I: ['#8a5bd1', 'Violet']};
+const DESSINS_M = {A: ['★', 'L’étoile'], B: ['♥', 'Le cœur'], C: ['♣', 'Le trèfle'], D: ['☀', 'Le soleil'], E: ['☾', 'La lune'], F: ['⚓', 'L’ancre'], G: ['♪', 'La note'], H: ['✿', 'La fleur']};
+const MAXI_M = 6, MAXI_PA = 6, MAXI_Z = 10, MAXI_SERIE = 13;
+/* V106 (proposition V106, 5.3) : le dessin du pendu : la potence, ou une série d'images qui avance jusqu'à la catastrophe (N = erreurs permises + 1 ; une série plus courte marche quand même) ;
+   « Plus que N erreurs » est une pastille posée sur l'image, toujours visible */
+const DESSINS_P = {potence: 'La potence', serie: 'Une série d’images (jusqu’à la catastrophe)'};
+const AVANCE_S = {erreurs: 'À chaque erreur', temps: 'Avec le temps'};
+const RESTE_V0 = 'Erreurs permises : {n}', RESTE0 = {reste: 'Plus que {n} erreurs', reste1: 'Plus qu’une erreur !', reste0: 'Dernière chance…'};
+const normSerie = v => { const x = v && typeof v === 'object' ? v : {};
+  return {images: (Array.isArray(x.images) ? x.images : []).filter(z => z && typeof z === 'object').slice(0, MAXI_SERIE).map(z => ({image: txt(z.image), idee: txt(z.idee)})),
+    avance: x.avance === 'temps' ? 'temps' : 'erreurs', secondes: Math.max(5, Math.min(120, Math.round(+x.secondes) || 20)), chapitre: txt(x.chapitre),
+    fin: txt(x.fin, 'Catastrophe ! On recommence.'), aide: x.aide !== false}; };
+const normPaires = v => (Array.isArray(v) ? v : []).filter(z => z && typeof z === 'object').slice(0, MAXI_PA).map((z, i) => ({g: txt(z.g, 'Voix ' + (i + 1)), gEnreg: txt(z.gEnreg), gVoix: VOIX_ID.has(z.gVoix) ? z.gVoix : '', d: txt(z.d, 'Portrait ' + (i + 1)), dPhoto: txt(z.dPhoto), dIdee: txt(z.dIdee)}));
+const normZones = v => { const x = v && typeof v === 'object' ? v : {}, n = (a, d) => Number.isFinite(+a) ? Math.max(0, Math.min(100, +a)) : d;
+  return {photo: txt(x.photo), photoIdee: txt(x.photoIdee), liste: (Array.isArray(x.liste) ? x.liste : []).filter(z => z && typeof z === 'object').slice(0, MAXI_Z).map((z, i) => ({x: n(z.x, 50), y: n(z.y, 50), r: Math.max(3, Math.min(30, +z.r || 8)), nom: txt(z.nom, 'Différence ' + (i + 1))})),
+    compte: txt(x.compte, '{n} sur {t} trouvées')}; };
+/* V106 (3.3) : le coup de téléphone : au bout de N secondes, un téléphone sonne (vibration, fenêtre plein écran « Appel de Victor… », Décrocher / Raccrocher) ; celui qui décroche entend le message */
+const normAppel = v => { const x = v && typeof v === 'object' ? v : {};
+  return {on: !!x.on, apres: Math.max(2, Math.min(600, Math.round(+x.apres) || 20)), de: txt(x.de, 'Victor'), titre: txt(x.titre, 'Appel de {de}…'), texte: txt(x.texte), voix: VOIX_ID.has(x.voix) ? x.voix : 'homme',
+    enreg: txt(x.enreg), decrocher: txt(x.decrocher).trim() ? x.decrocher : 'Décrocher', raccrocher: txt(x.raccrocher).trim() ? x.raccrocher : 'Raccrocher', rappel: txt(x.rappel, '📞 Réécouter l’appel')}; };
+const SORTES_O = {images: 'Des images', textes: 'Des témoignages audio', videos: 'Des témoignages vidéo', puzzle: 'Un puzzle', bd: 'Des cases de BD'};   // V106 (Luc : « des cases de BD ») : la bulle est posée par le jeu (jamais dans l'image)
+const COINS_BD = {hg: 'En haut à gauche', hd: 'En haut à droite', bg: 'En bas à gauche', bd: 'En bas à droite'};   // V61 : les témoignages en voix enregistrée, ou filmés
 const MAXI_C = 12, MAXI_O = 9;
 /* V69 (Luc, 09/12 : « je veux aussi une case la réponse pour remettre les images dans l'ordre […] Soit on a deux méthodes pour remettre dans l'ordre […] mettre un numéro sur les photos
    […] Quand on clique sur la photo, elle fait un tour et on voit son numéro […] Quand c'est une vidéo […] on voit un chiffre par-dessus […] que ça ressemble un peu au code de l'alarme
@@ -57,8 +87,9 @@ function numeroter(L){   // V69 : chaque case a son numéro, de 1 à n, une fois
 const AIDE_O0 = 'Tiens une case appuyée, puis glisse-la à sa place.';
 const aideO = (sorte, mode) => !mode ? AIDE_O0 : sorte === 'textes' ? (mode === 'numeros' ? 'Écoute chaque témoin (🎙) et retiens son numéro. Puis indique l’ordre des numéros.' : 'Écoute chaque témoin (🎙). Puis glisse les vignettes dans l’ordre.')
   : sorte === 'videos' ? (mode === 'numeros' ? 'Regarde chaque témoin (▶) et retiens son numéro. Puis indique l’ordre des numéros.' : 'Regarde chaque témoin (▶). Puis glisse les vignettes dans l’ordre.')
+  : sorte === 'bd' ? (mode === 'numeros' ? 'Touche une case : elle se retourne et montre son numéro. Puis indique l’ordre des numéros.' : 'Lis chaque case de la BD. Puis glisse les vignettes dans l’ordre.')   // V106
   : mode === 'numeros' ? 'Touche une photo : elle se retourne et montre son numéro. Puis indique l’ordre des numéros.' : 'Regarde bien chaque photo. Puis glisse les vignettes dans l’ordre.';
-const AIDES_O = [AIDE_O0].concat(...['images', 'textes', 'videos'].map(so => ['numeros', 'vignettes'].map(m => aideO(so, m))));   // les aides de départ (l'atelier les fait suivre)
+const AIDES_O = [AIDE_O0].concat(...['images', 'textes', 'videos', 'bd'].map(so => ['numeros', 'vignettes'].map(m => aideO(so, m))));   // les aides de départ (l'atelier les fait suivre)
 const SORTES_G = {ronde: 'Un gardien qui fait sa ronde', dalles: 'Des dalles sûres'};   // V48
 /* V71 (Luc, 09/12 : « il faut trouver un moyen que ça soit collaboratif. Il faut donc, à mon avis, s'il y a 4 joueurs, que chacun des joueurs ait une flèche pour diriger le personnage
    et qu'un seul ait la possibilité de regarder l'image. Et il faut qu'il y en ait peut-être un qui sache dans quel sens regarde Victor […] une tête vue de dessus avec une flèche avec deux
@@ -203,7 +234,12 @@ const CARTES = {titre: 'Les suspects', aide: 'Touche une carte pour l’écarter
 const SORTES_C = {personnes: 'Des personnes', objets: 'Des objets', lieux: 'Des lieux'};
 const SERIE0 = {personnes: {titre: 'Les suspects', question: 'Qui est-ce ?'}, objets: {titre: 'Les objets', question: 'Quel objet ?'}, lieux: {titre: 'Les lieux', question: 'Quel lieu ?'}};
 const ATTENTE_P = {attenteTitre: 'Réponse enregistrée', attente: 'En attente de la réponse à la seconde question.', attenteBouton: 'D’accord'};   // V83 : le plan, entre ses deux réponses
-const ATTENTE = {attenteTitre: 'En attente', attente: 'Réponse enregistrée, en attente du résultat des autres indices.', attenteBouton: 'D’accord', justes: 'Justes : {n} sur {t}.'};
+const ATTENTE = {attenteTitre: 'En attente', attente: 'Bravo ! Encore {n} à trouver.', attenteBouton: 'D’accord', justes: 'Justes : {n} sur {t}.'};
+const ATTENTE_V0 = 'Réponse enregistrée, en attente du résultat des autres indices.';   // V106 : l'ancien texte de départ (faux quand on joue seul) : il devient le nouveau
+/* V106 (Luc, 14/12 : « plusieurs énigmes simultanées dans un même tableau […] félicitations seulement quand TOUTES les réponses sont justes en même temps ») : comment on vérifie
+   (chacune tout de suite, ou toutes à la fin, ensemble), le compteur en haut de « La réponse », et la fenêtre « En attente » du mode « toutes » */
+const ENSEMBLE = {chacune: 'Chacune tout de suite', toutes: 'Toutes à la fin, ensemble'};
+const MULTI0 = {compteur: '{n} sur {t} trouvées', attenteT: 'Réponse enregistrée. Encore {n} à donner : on saura ensuite si tout est juste.'};
 const nouvelleSerie = (sorte, neuf) => { const so = SORTES_C[sorte] ? sorte : 'objets';   // une série de plus, dans l'atelier : 3 cartes à remplir
   return {titre: SERIE0[so].titre, aide: CARTES.aide, sorte: so, liste: [1, 2, 3].map(i => ({id: neuf(), nom: 'Carte ' + i, texte: '', photo: '', photoIdee: ''})), question: SERIE0[so].question, bonne: '', bouton: 'Désigner'}; };
 const ORDRE = {sorte: 'images', grille: 3, titre: '', aide: aideO('images', 'numeros'), verifier: 'Vérifier l’ordre', bien: '{n} sur {t} à la bonne place.', photo: '', photoIdee: '',
@@ -254,7 +290,9 @@ const normMessages = m => { const x = m && typeof m === 'object' ? m : {}; retur
    quand tous cliqueront sur « Oui », il y aura l'indice qui va apparaître comme une fenêtre pop-up pour tous et il se placera en bas de la page quand […] ils auront cliqué […] sur « C'est noté » ») :
    les mots de ces fenêtres (X.vote) ; {prenom} : qui n'est pas d'accord ; {n} : le numéro de l'indice */
 const VOTE0 = {question: 'Un des joueurs réclame un indice. Êtes-vous d’accord ?', oui: 'Oui', non: 'Non', attente: 'On attend l’accord des autres…',
-  refus: 'Pas d’indice pour l’instant.', refusDe: '{prenom} n’est pas d’accord.', titre: 'Indice {n}', note: 'C’est noté'};
+  refus: 'Pas d’indice pour l’instant.', refusDe: '{prenom} n’est pas d’accord.', titre: 'Indice {n}', note: 'C’est noté',
+  delai: 'Pas de réponse de {prenom} : on continue sans lui.'};   // V106 : au bout de 60 s, celui qui ne répond pas ne compte plus
+const DELAI_VOTE = 60;   // V106 : secondes
 const normVote = v => { const x = v && typeof v === 'object' ? v : {}, o = {}; Object.keys(VOTE0).forEach(k => { o[k] = typeof x[k] === 'string' ? x[k] : VOTE0[k]; }); return o; };
 /* V95 (Luc, 11/12 : « toutes les fenêtres pop-up qui apparaissaient, je voulais pouvoir y avoir la possibilité de modification […] dans « Le bloc », on pourrait mettre
    une photo de fond, et je décide de sa position et de sa taille […] l'indice soit une fenêtre avec soit du texte, soit une image, soit une vidéo ») :
@@ -467,19 +505,38 @@ const NEUFS = ['son', 'video', 'pieges'];   // V73 : « Les pièges » aussi : c
    case les indices ») : chaque énigme a « Les pièges » ; chaque piège : allumé ou non, ses réglages, son message. Ils jouent tant que la case se voit (son œil ouvert).
    Ils comptent dès que le joueur touche l'énigme ; jamais dans l'atelier quand on la modifie. pour : là où le piège marche (le pendu : 'lettres', le pavé : 'chiffres', les cartes, l'ordre). */
 const PIEGES = {
-  effacer: {nom: 'Des lettres trouvées s’effacent', noms: {chiffres: 'Les chiffres tapés s’effacent'}, seul: {nombre: ['lettres']}, pour: ['lettres', 'chiffres'], p: {secondes: [3, 2, 120], nombre: [2, 1, 5], fois: [3, 1, 30]},
+  effacer: {nom: 'Des lettres trouvées s’effacent', noms: {chiffres: 'Les chiffres tapés s’effacent'}, seul: {nombre: ['lettres']}, pour: ['lettres', 'chiffres'], p: {secondes: [20, 2, 120], nombre: [2, 1, 5], fois: [3, 1, 30]},
     message: 'Piège ! Une partie de ce que tu avais trouvé s’est effacée : refais-la.',
     aide: 'Toutes les quelques secondes, des lettres déjà trouvées disparaissent du mot (sur le pavé : les chiffres tapés s’effacent). Le joueur doit les refaire.'},
-  pluriel: {nom: 'Le mot passe au pluriel', pour: ['lettres'], p: {reste: [1, 0, 3]}, message: 'Piège ! Le mot passe au pluriel : il lui manque une lettre.',
+  pluriel: {nom: 'Le mot passe au pluriel', pour: ['lettres'], p: {reste: [1, 1, 3]}, message: 'Piège ! Le mot passe au pluriel : il lui manque une lettre.',
     aide: 'Presque à la fin, une case de plus s’ajoute au bout du mot : le S du pluriel. Il faut le trouver aussi.'},
   melange: {nom: 'Les touches changent de place', pour: ['lettres', 'chiffres'], p: {}, message: 'Piège ! Les touches ont changé de place.',
     aide: 'À chaque erreur, les lettres (ou les chiffres du pavé) se mélangent : il faut les chercher de nouveau.'},
   chrono: {nom: 'Le temps presse', pour: ['lettres'], p: {secondes: [15, 5, 120]}, message: 'Trop lent ! Le dessin avance.',
     aide: 'Si le joueur ne trouve pas de bonne lettre à temps, le dessin avance tout seul, comme une erreur.'},
-  revenir: {nom: 'Les cartes écartées reviennent', pour: ['cartes'], p: {secondes: [20, 3, 300]}, message: 'Piège ! Une carte écartée est revenue.',
+  revenir: {nom: 'Les cartes écartées reviennent', pour: ['cartes'], p: {secondes: [20, 3, 300], fois: [3, 1, 30]}, message: 'Piège ! Une carte écartée est revenue.',
     aide: 'De temps en temps, une carte que le joueur avait écartée revient : il doit se souvenir pourquoi il l’avait écartée.'},
-  bouger: {nom: 'Des cases changent de place', noms: {cartes: 'Des cartes changent de place'}, pour: ['cartes', 'ordre'], p: {secondes: [20, 3, 300]}, message: 'Piège ! Deux cases ont changé de place.',
+  bouger: {nom: 'Des cases changent de place', noms: {cartes: 'Des cartes changent de place'}, pour: ['cartes', 'ordre'], p: {secondes: [20, 3, 300], fois: [3, 1, 30]}, message: 'Piège ! Deux cases ont changé de place.',
     aide: 'De temps en temps, deux cartes (ou deux cases à remettre dans l’ordre) échangent leur place.'}};
+/* V106 (proposition V106, 4.2) : sept pièges agréables de plus ; chacun a toujours une issue et un nombre de fois limité */
+const TOUS_P = ['texte', 'chiffres', 'lettres', 'molettes', 'paires', 'zones', 'cartes', 'ordre', 'grille', 'plan'];
+Object.assign(PIEGES, {
+  brouillard: {nom: 'Le brouillard', pour: TOUS_P, photo: true, p: {secondes: [25, 5, 120], fois: [3, 1, 10]}, message: 'Piège ! La photo s’embue : frotte-la du doigt pour l’essuyer.',
+    aide: 'De temps en temps, la photo de l’énigme s’embue peu à peu. Le joueur l’essuie en la frottant du doigt (ou à la souris). 3 fois au plus.'},
+  lampe: {nom: 'La lampe torche', pour: TOUS_P, photo: true, p: {secondes: [60, 15, 300]}, message: 'Piège ! Plus de lumière : promène la lampe du doigt sur la photo.',
+    aide: 'La photo est dans le noir : on ne voit que le rond de lumière sous le doigt. Une touche « Allumer » arrive au bout du temps réglé.'},
+  temoin: {nom: 'Le témoin pressé', pour: ['ordre'], p: {fois: [2, 1, 5]}, message: 'Ce témoin est pressé : il ne parle que {n} fois.',
+    aide: 'Pour des témoignages audio : chaque témoin ne veut parler que quelques fois. Un indice redonne une écoute à chacun.'},
+  vue: {nom: 'Vue unique', pour: TOUS_P, video: true, p: {}, message: 'Attention : la vidéo ne passe qu’une fois !',
+    aide: 'Chaque vidéo de l’énigme ne se regarde qu’une fois. Un indice la rejoue une fois.'},
+  relais: {nom: 'Le relais', pour: TOUS_P, p: {secondes: [45, 15, 300], fois: [2, 1, 5]}, message: 'Piège ! Le texte de l’énigme est parti chez {prenom} !',
+    aide: 'À plusieurs téléphones : au bout du temps réglé, le texte de l’énigme ne se lit plus que sur un autre téléphone ; il revient au tour suivant. Sur un seul téléphone : rien.'},
+  collee: {nom: 'La touche collée', pour: ['lettres', 'chiffres', 'molettes'], p: {fois: [3, 1, 10]}, message: 'Piège ! Une touche est collée : elle se décolle dans 8 secondes.',
+    aide: 'Après une erreur, une touche au hasard (jamais une lettre ou un chiffre de la réponse) se colle 8 secondes.'},
+  chat: {nom: 'Le chat qui passe', pour: ['cartes', 'ordre', 'grille', 'zones', 'paires'], p: {secondes: [40, 10, 300], fois: [2, 1, 10]}, message: 'Un chat passe… et s’assoit dessus ! Touche-le pour le chasser.',
+    aide: 'Un chat traverse l’écran et s’assoit 4 secondes sur une carte ou une case. On peut le chasser d’un toucher ; il part toujours tout seul.'}});
+/* V106 (4.1) : les règles de tous les pièges : un seul à la fois (10 s au moins entre deux), jamais pendant qu'une fenêtre est ouverte, et après 3 pièges subis sans progrès, ils se calment */
+const ECART_P = 10, CALME_P = 3;
 const PIEGES_P = {secondes: 'Toutes les combien de secondes', nombre: 'Combien de lettres à chaque fois', fois: 'Combien de fois en tout', reste: 'Quand il reste combien de lettres à trouver'};
 const ANNONCE_P = 'Attention, ce jeu contient des pièges';   // V104 (Luc) : l'annonce, une seule fois dans la partie (texte modifiable)
 const ANNONCE_P0 = 'Attention : cette énigme cache des pièges !';   // le texte d'avant (pas écrit par Luc) : il devient le nouveau
@@ -487,7 +544,7 @@ const ANNONCE_P0 = 'Attention : cette énigme cache des pièges !';   // le text
    le message de chaque piège (une fois par énigme ; ensuite le piège joue sans fenêtre : la case qui clignote et la vibration suffisent). Remis à zéro à chaque « Essayer ». */
 const PG_DITS = new Set();
 const oublierPieges = () => PG_DITS.clear();
-const ASTUCES0 = {mur: 'Par là, on ne passe pas.', pion: 'Touche d’abord un pion, ou fais-le glisser', glisse: 'Tiens-la appuyée, puis glisse-la à sa place', enregistre: '✓ Réponse enregistrée', rejouer: 'Rejouer',
+const ASTUCES0 = {vue: 'Déjà vue', presse: 'Ce témoin ne veut plus parler. Un indice lui redonnera une écoute.', paire: 'Touche d’abord à gauche, puis ce qui va avec à droite.', relier: 'Relie d’abord tout ({n} sur {t}).', allumer: '💡 Allumer', mur: 'Par là, on ne passe pas.', pion: 'Touche d’abord un pion, ou fais-le glisser', glisse: 'Tiens-la appuyée, puis glisse-la à sa place', enregistre: '✓ Réponse enregistrée', rejouer: 'Rejouer',
   choisi: '{nom} est choisi(e) : touche une pièce pour l’y mettre, ou le bac pour le retirer.', personne: 'À {heure}, personne n’est encore placé. Glisse les pions sur le plan (au doigt : reste appuyé sur un pion, puis glisse-le), ou touche un pion puis une pièce.',
   impossible: '{nom} : {trajet}, c’est impossible : une porte au plus en un quart d’heure.', croise: 'À {heure}, {noms} se croisent {lieu}.'};   // V102 : les phrases d'état du plan   // V102 : « ✓ Réponse enregistrée » et « Rejouer » s'écrivent aussi dans l'atelier   // V101 : les petits messages du jeu (avant : écrits dans le moteur)
 const nomP = (d, so) => (d.noms && d.noms[so]) || d.nom;   // V73 : le nom d'un piège, selon l'énigme
@@ -497,10 +554,11 @@ function normPieges(v){ const x = v && typeof v === 'object' ? v : {}, o = {anno
     Object.entries(d.p).forEach(([q, [v0, mi, ma]]) => { const n = Math.round(+z[q]); o[k][q] = Number.isFinite(n) && z[q] !== '' && z[q] != null ? Math.max(mi, Math.min(ma, n)) : v0; }); });
   return o; }
 const normBS = v => { const x = v && typeof v === 'object' ? v : {}; return {texte: txt(x.texte), voix: VOIX_ID.has(x.voix) ? x.voix : '', enreg: txt(x.enreg), bouton: txt(x.bouton).trim() ? x.bouton : 'Écouter'}; };
-const normBV = v => { const x = v && typeof v === 'object' ? v : {}; return {texte: txt(x.texte), video: txt(x.video), idee: txt(x.idee)}; };
+const normBV = v => { const x = v && typeof v === 'object' ? v : {}; return {texte: txt(x.texte), video: txt(x.video), idee: txt(x.idee), fois: Math.max(0, Math.min(5, Math.round(+x.fois) || 0))}; };   // V106 (3.1) : fois : on ne la voit que N fois (0 : sans limite)
 /* V68 (Luc, 08-09/12 : « j'aurais besoin de plusieurs photos et j'aurais besoin de plusieurs textes […] quatre textes permettent de résoudre l'énigme […] quand il n'y a qu'un seul
    téléphone, qu'il y ait tous les indices sur le même téléphone […] 4 photos […] Il faudra la même chose donc pour les textes […] chaque ligne pourront être séparées en 4. Excepté le titre ») :
    jusqu'à 4 photos, 4 textes, 4 bandes sonores, 4 vidéos ; la 1re reste X.photo / X.texte / X.son / X.video, les autres sont dans X.plus (3 au plus chacune) ; un seul téléphone : tout se voit */
+const MAXI_CODE = 12;   // V106 : un code de 9 chiffres ou plus était impossible à taper (8 cases au plus)
 const MAXI_V = 4, VARS = ['photo', 'texte', 'son', 'video'];
 const normPlus = v => { const x = v && typeof v === 'object' ? v : {}, L = (a, f) => (Array.isArray(a) ? a : []).filter(z => z && typeof z === 'object').slice(0, MAXI_V - 1).map(f);
   return {photo: L(x.photo, z => ({photo: txt(z.photo), idee: txt(z.idee)})), texte: L(x.texte, z => ({texte: txt(z.texte), voix: VOIX_ID.has(z.voix) ? z.voix : '', enreg: txt(z.enreg)})), son: L(x.son, normBS), video: L(x.video, normBV)}; };
@@ -556,7 +614,9 @@ function normaliser(x0){
   o.plus.reponses = L.filter(z => z && typeof z === 'object').slice(0, MAXI_V - 1).map((z, i) => ({nom: txt(z.nom), type: TYPES_R[z.type] ? z.type : 'texte', question: txt(z.question, 'Réponse ' + (i + 2)),
     acceptes: (Array.isArray(z.acceptes) ? z.acceptes : []).filter(a => typeof a === 'string'), bouton: txt(z.bouton).trim() ? z.bouton : 'Valider', ...(z.enigme ? {enigme: true} : {}),
     ...(z.enigme ? {type: TYPES_ENQ[z.type] ? z.type : 'texte', enq: normaliser(Object.assign({}, z.enq && typeof z.enq === 'object' ? z.enq : sousNeuve(TYPES_ENQ[z.type] ? z.type : 'texte', z), {plus: Object.assign({}, (z.enq || {}).plus, {reponses: []})}))} : {})}));   // V98 : une énigme rajoutée : une énigme entière (celles d'avant aussi)
-  if(o.plus.reponses.length && o.reponse) Object.keys(ATTENTE).forEach(k => { if(typeof o.reponse[k] !== 'string') o.reponse[k] = ATTENTE[k]; });
+  if(o.plus.reponses.length && o.reponse){ Object.keys(ATTENTE).forEach(k => { if(typeof o.reponse[k] !== 'string') o.reponse[k] = ATTENTE[k]; }); if(o.reponse.attente === ATTENTE_V0) o.reponse.attente = ATTENTE.attente;
+    const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {}; o.reponse.ensemble = r.ensemble === 'toutes' ? 'toutes' : 'chacune';   // V106
+    Object.keys(MULTI0).forEach(k => { o.reponse[k] = typeof r[k] === 'string' ? r[k] : MULTI0[k]; }); }
   if(x.fenP && typeof x.fenP === 'object'){ o.fenP = normFenP(x.fenP); deriverFenP(o); }   // V97 : les fenêtres, des petites pages
   return o;
 }
@@ -570,6 +630,7 @@ function normaliser0(x0){   // répare une énigme (venue d'un ancien atelier, o
   o.son = normBS(x.son); o.video = normBV(x.video);   // V67
   o.plus = normPlus(x.plus);   // V68 : les autres photos, textes, bandes sonores, vidéos
   o.repartir = normRep(x.repartir);   // V78 : répartir entre les téléphones
+  o.appel = normAppel(x.appel);   // V106 : le coup de téléphone
   o.indiceBouton = txt(x.indiceBouton).trim() ? x.indiceBouton : 'Un indice ?';   // V39 (Luc : « Voulez-vous un petit coup de pouce ? ») : le texte de la touche
   const vus = new Set();
   o.blocs = (Array.isArray(x.blocs) ? x.blocs : []).filter(b => b && BLOCS[t].includes(b.id) && !vus.has(b.id) && vus.add(b.id))
@@ -598,7 +659,10 @@ function normaliser0(x0){   // répare une énigme (venue d'un ancien atelier, o
                  bouton: txt(r.bouton).trim() ? r.bouton : 'Valider',   // V40 : le mot de la touche
                  continuer: txt(r.continuer).trim() ? r.continuer : 'Continuer', attendre: typeof r.attendre === 'string' ? r.attendre : ATTENDRE0, fauxAutres: normAutres(r.fauxAutres),   // V42
                  clavier: CLAVIERS[r.clavier] ? r.clavier : 'texte', essais: Math.max(3, Math.min(12, Math.round(+r.essais || 7))),   // V47 : un pavé de chiffres, le pendu
-                 reste: txt(r.reste).trim() ? r.reste : 'Erreurs permises : {n}'};
+                 reste: txt(r.reste).trim() && r.reste !== RESTE_V0 ? r.reste : RESTE0.reste, reste1: typeof r.reste1 === 'string' ? r.reste1 : RESTE0.reste1, reste0: typeof r.reste0 === 'string' ? r.reste0 : RESTE0.reste0,   // V106 : « Plus que N erreurs »
+                 dessin: r.dessin === 'serie' ? 'serie' : 'potence', serie: normSerie(r.serie),   // V106 : la série catastrophe
+                 molettes: SYMBOLES_M[r.molettes] ? r.molettes : 'chiffres', paires: normPaires(r.paires), zones: normZones(r.zones),   // V106
+                 justesP: txt(r.justesP, 'Bien reliées : {n} sur {t}.')};
     return o;
   }
   const msgs = () => ({gagneTitre: txt(r.gagneTitre, d.reponse.gagneTitre), gagneTexte: txt(r.gagneTexte), faux: txt(r.faux, d.reponse.faux),
@@ -625,7 +689,8 @@ function normaliser0(x0){   // répare une énigme (venue d'un ancien atelier, o
   if(t === 'ordre'){   // V47
     const c = x.ordre && typeof x.ordre === 'object' ? x.ordre : {};
     let L = liste(c.liste, MAXI_O, (z, i) => ({texte: txt(z.texte), qui: txt(z.qui), voix: VOIX_ID.has(z.voix) ? z.voix : '', photo: txt(z.photo), photoIdee: txt(z.photoIdee),
-      enreg: txt(z.enreg), enregIdee: txt(z.enregIdee), sansTexte: !!z.sansTexte, num: Math.round(+z.num) || 0, ...intC(z)}));   // V89 : l'intérieur de son image   // V61 : sa voix enregistrée (un son) ou filmée (une vidéo), et ce qui est écrit caché au joueur
+      enreg: txt(z.enreg), enregIdee: txt(z.enregIdee), sansTexte: !!z.sansTexte, num: Math.round(+z.num) || 0, ...intC(z),
+      bulle: txt(z.bulle), bulleQui: txt(z.bulleQui), coin: COINS_BD[z.coin] ? z.coin : 'hg'}));   // V106 : une case de BD : sa bulle (son texte, qui parle, son coin)   // V89 : l'intérieur de son image   // V61 : sa voix enregistrée (un son) ou filmée (une vidéo), et ce qui est écrit caché au joueur
     if(L.length < 2) L = clone(d.ordre.liste);
     numeroter(L);   // V69
     const so = SORTES_O[c.sorte] ? c.sorte : 'images', modeO = MODES_O[r.mode] ? r.mode : so === 'images' ? 'numeros' : 'vignettes';   // V69 : les photos, par les numéros ; les témoignages, par les vignettes
@@ -907,6 +972,10 @@ const CSS = `
 .enq .c-reps{display:flex;flex-direction:column;gap:12px}
 .enq .c-rep.fait{border-color:rgba(124,196,176,.55)}
 .enq .c-enreg{margin:8px 0 0;color:var(--e-acc);text-align:center;font-weight:600}
+.enq .rp-compteur{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:0 0 8px;font-size:.88em;opacity:.92}
+.enq .rp-pass{display:inline-flex;gap:4px}.enq .rp-pas{min-width:1.7em;padding:1px 6px;border-radius:999px;border:1px solid currentColor;text-align:center;opacity:.6;font-size:.9em}
+.enq .rp-pas.dit{opacity:.85;border-style:dashed}.enq .rp-pas.ok{opacity:1;background:var(--e-acc);border-color:var(--e-acc);color:#10201c;font-weight:700}
+.enq .rp-justes{width:100%;text-align:center;font-weight:600;color:var(--e-acc)}
 .enq .c-etat:empty{display:none}
 .enq .c-etat{margin:0;text-align:center}
 .enq .ordre-g{display:grid;gap:10px;margin-top:10px}
@@ -998,6 +1067,7 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .enq .o-vign{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin:6px 0 10px}
 .enq .o-vign .tuile{gap:4px;padding:4px;border-radius:10px}
 .enq .o-vign .o-img{border-radius:7px}
+.enq .o-vign .o-vcache .o-img{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#16231f 0 8px,#1b2a25 8px 16px);min-height:48px}.enq .o-vq{font-size:20px;opacity:.7}
 .enq .o-dessin{display:block;width:100%;height:100%}
 .enq .o-hp{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:rgba(11,21,19,.82);color:#fff;display:grid;place-items:center;font-size:11px;line-height:1;pointer-events:none}
 .enq .o-vnom{font-size:12.5px;line-height:1.25;text-align:center;color:var(--e-warm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1013,6 +1083,76 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .enq .pendu .p-haut{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .enq .potence{width:96px;height:auto;flex:none;color:var(--e-warm)}
 .enq .code:focus,.enq .pendu:focus{outline:none}
+/* V106 : le dessin du pendu (potence ou série) et sa pastille ; la série : sur téléphone l'image en haut (34vh au plus, 4:3), sur ordinateur à gauche (45 %) */
+.enq .p-dessin{position:relative;flex:none;display:grid;place-items:center}
+.enq .p-reste{position:absolute;top:4px;right:4px;z-index:2;padding:3px 9px;border-radius:999px;background:rgba(11,21,19,.85);border:1px solid var(--e-line);color:#ece4d6;font:600 12px Inter,system-ui,sans-serif;white-space:nowrap}
+.enq .p-dessin:not(.p-dessin-s) .p-reste{position:static;margin-top:6px}
+.enq .p-reste.fort{background:#8c2f25;border-color:#d94a3d;color:#fff}
+.enq .p-dessin-s{width:100%;max-width:min(100%,calc(34vh * 4 / 3));aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#0e1a17;border:1px solid var(--e-line);margin:0 auto}
+.enq .p-dessin-s .p-im{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+.enq .p-dessin-s .p-im.on{opacity:1}
+.enq .p-dessin-s .potence{width:42%}
+.enq .p-dessin-s .c-afaire{font-size:20px}
+.enq .p-serie .p-haut{flex-direction:column}
+.enq.pc .p-serie .p-haut,.enq.pc .code.a-serie{display:grid;grid-template-columns:45% 1fr;align-items:center;gap:18px}
+.enq.pc .code.a-serie > h3{grid-column:1 / -1}
+.enq.pc .p-serie .p-dessin-s{max-width:none}
+.enq .code.a-serie .p-dessin-s{margin-bottom:12px}
+.enq .lettres button.collee,.enq .p-touche.collee,.enq .mol.collee{opacity:.35;filter:grayscale(1);box-shadow:inset 0 0 0 2px #d98a3a}
+/* V106 : le cadenas à molettes */
+.enq .mol-cad{position:relative;margin:26px auto 6px;width:max-content;max-width:100%;padding:14px 14px 12px;border-radius:18px;background:linear-gradient(180deg,#c9a24a,#8a6a24);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 6px 16px rgba(0,0,0,.35)}
+.enq .mol-anse{position:absolute;left:50%;top:-24px;width:56%;height:34px;transform:translateX(-50%);border:8px solid #9aa3a8;border-bottom:none;border-radius:40px 40px 0 0;transition:transform .5s}
+.enq .molettes.ouvert .mol-anse{transform:translate(-50%,-12px)}
+.enq .mol-rang{display:flex;gap:6px}
+.enq .mol{display:flex;flex-direction:column;align-items:center;width:46px;border-radius:10px;background:#1b1712;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+.enq .mol button{width:100%;min-height:34px;border:none;background:none;color:#e9d9a8;font-size:14px;cursor:pointer}
+.enq .mol button:disabled{opacity:.3;cursor:default}
+.enq .mol-v{display:grid;place-items:center;width:100%;height:46px;background:linear-gradient(180deg,#2c261d,#4a4033 50%,#2c261d);color:#fff;font:700 24px Inter,system-ui,sans-serif}
+.enq .mol-coul{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.enq .mol-des{font-size:26px}
+.enq .mol.ailleurs{opacity:.55}
+/* V106 : relier par paires */
+.enq .pa-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.enq .pa-g,.enq .pa-d{display:flex;flex-direction:column;gap:8px}
+.enq .pa-it{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px;border-radius:12px;border:2px solid var(--e-line);background:rgba(255,255,255,.04);color:#ece4d6;font:500 15px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.enq .pa-it img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}
+.enq .pa-it.sel{border-color:#fff;box-shadow:0 0 0 3px var(--pa)}
+.enq .pa-it.lie{border-color:var(--pa)}
+.enq .pa-it.ailleurs{opacity:.5}
+.enq .pa-etat{text-align:center;min-height:1.2em}
+/* V106 : toucher sur la photo */
+.enq .zq-ph{position:relative;margin:12px auto 0;max-width:640px;border-radius:12px;overflow:hidden;cursor:crosshair;touch-action:manipulation}
+.enq .zq-ph img{display:block;width:100%;height:auto;pointer-events:none}
+.enq .zq-sans{aspect-ratio:4/3;display:grid;place-items:center;background:#0e1a17;border:1px dashed var(--e-line)}
+.enq .zq-rond{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed rgba(255,255,255,.6);pointer-events:none}
+.enq .zq-rond.ok{border:4px solid #7cdb94;box-shadow:0 0 12px rgba(124,219,148,.8)}
+.enq .zq-non{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #d94a3d;animation:zqnon .7s forwards;pointer-events:none}
+@keyframes zqnon{to{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+.enq .zq-etat{text-align:center}
+/* V106 : la vidéo vue N fois */
+.enq .bv-fin{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.6);color:#ece4d6;font-size:13px}
+.enq .bv-fois{position:absolute;top:6px;left:6px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:12px}
+/* V106 : les pièges : le brouillard, la lampe, le relais, le chat */
+.enq .pg-brume{position:absolute;inset:0;z-index:3;background:radial-gradient(circle at 40% 40%,rgba(235,240,242,.95),rgba(205,214,218,.92));backdrop-filter:blur(6px);touch-action:none;cursor:grab;transition:opacity .15s}
+.enq .pg-lampe{--lx:50%;--ly:50%;position:absolute;inset:0;z-index:3;background:radial-gradient(circle 70px at var(--lx) var(--ly),transparent 0 60%,rgba(0,0,0,.97) 100%);touch-action:none}
+.enq .pg-allumer{position:absolute;right:10px;bottom:10px}
+.enq [data-b="photo"]{position:relative}
+.enq .pg-relais{filter:blur(7px);pointer-events:none;user-select:none}
+.pg-chat{position:absolute;z-index:40;transform:translate(-50%,-50%);font-size:54px;line-height:1;background:none;border:none;cursor:pointer;animation:pgchat .6s ease-out}
+.pg-chat.part{transition:transform .4s,opacity .4s;transform:translate(120%,-50%);opacity:0}
+@keyframes pgchat{from{transform:translate(-260%,-50%)}}
+/* V106 : le coup de téléphone */
+.enq-appel .ap-box{text-align:center}
+.enq-appel .ap-ico{font-size:52px;animation:apsonne .5s infinite alternate}
+@keyframes apsonne{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.enq-appel .ap-btns{display:flex;gap:12px;justify-content:center;margin-top:16px}
+.enq-appel .ap-oui{background:#3c9a5f;color:#fff}
+.enq-appel .ap-non{background:#b8433a;color:#fff}
+/* V106 : les cases de BD : la bulle posée par le jeu */
+.enq .o-img{position:relative}
+.enq .o-bulle{position:absolute;z-index:2;max-width:78%;padding:5px 9px;border-radius:14px;background:#fffdf6;color:#1b1712;border:2px solid #1b1712;font:600 12px/1.25 'Comic Neue','Comic Sans MS',Inter,sans-serif;text-align:left}
+.enq .o-bulle.c-hg{top:6px;left:6px}.enq .o-bulle.c-hd{top:6px;right:6px}.enq .o-bulle.c-bg{bottom:6px;left:6px}.enq .o-bulle.c-bd{bottom:6px;right:6px}
+.enq .o-bd-vide{display:grid;place-items:center;aspect-ratio:4/3;width:100%;padding:8px;background:#f4ecd8;color:#5a4a30;font:500 12px Inter,sans-serif;text-align:center;border:2px solid #1b1712}
 .enq .g-plateau{position:relative;display:grid;grid-template-columns:repeat(var(--g-cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);width:100%;max-width:calc(var(--g-cols) * 66px);aspect-ratio:var(--g-cols)/var(--g-rangs);margin:16px auto 0;border:4px solid #3b2a1c;border-radius:6px;background:#3b2a1c;container-type:inline-size;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;box-shadow:0 10px 26px rgba(0,0,0,.35)}
 .enq.pc .g-plateau{max-width:calc(var(--g-cols) * 78px)}
 .enq .g-plateau:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -1687,10 +1827,10 @@ function rendre(hote, data0, opts0){
   let X = normaliser(data0), O = opts0 || {}, choisi = '', sol = false;
   // ce que le joueur a fait : gardé quand l'atelier change un texte
   const S = {pos: [], t: 0, pion: null, temoin: 0, qui: null, quand: null, dq: null, dh: null, ind: 0, rep: '', fin: false,   // V83 : dq, dh : les réponses validées (qui, quand)
-             barrees: new Set(), carte: null, choix: [], desig: [], justes: '', ordre: null, osel: -1, ordreR: null, tourne: new Set(), lettres: new Set(), nErr: 0, trouve: new Set(), repP: [],   // V47 : les cartes écartées, la carte choisie, l'ordre des cases, les lettres essayées
+             barrees: new Set(), carte: null, choix: [], desig: [], justes: '', ordre: null, osel: -1, ordreR: null, tourne: new Set(), lettres: new Set(), nErr: 0, trouve: new Set(), dits: {}, mol: null, paires: {}, pSel: -1, pJustes: '', zTrouves: new Set(), vusN: {}, ecoutes: {}, vBonus: 0, repP: [],   // V47 : les cartes écartées, la carte choisie, l'ordre des cases, les lettres essayées
              gp: null, gk: 0, gbloque: false, casses: new Set(), gvus: new Set(),   // V48 : la case du joueur, le pas du gardien, les dalles cassées, celles où il a marché
              gquoi: '', rk: 0, rn: 0, rph: 'lire', rt: 0,   // V72 : la règle du moment, sa phase (lire, encore, trouble), ses secondes ; V71 : ce qui vient d'arriver sur le plateau (pris, tombe, gagne), dit aux autres téléphones
-             pgGo: false, pgT: 0, pgEff: 0, pgBon: 0, pgPluriel: false, pgClav: null, pgPave: null};   // V73 : les pièges (partis ? depuis combien de secondes, déjà effacé combien de fois…)
+             pgGo: false, pgT: 0, pgEff: 0, pgBon: 0, pgPluriel: false, pgClav: null, pgPave: null, pgRev: 0, pgBou: 0, pgSans: 0, pgDer0: -99, pgBr: 0, pgCh: 0, pgRel: 0, pgCol: 0, collee: null, lampe: false, brume: 0};   // V106 : les compteurs des pièges   // V73 : les pièges (partis ? depuis combien de secondes, déjà effacé combien de fois…)
   let glisse = null, effT = null;
   const racine = document.createElement('div'); racine.className = 'enq'; hote.appendChild(racine);
   const boites = () => O.libre && typeof O.libre === 'object' ? O.libre : null;   // V37 : chaque bloc dans sa boîte, placée dans l'atelier comme un élément
@@ -1765,16 +1905,24 @@ function rendre(hote, data0, opts0){
     fenPOuvrir(ov, W, O, {actions: {fermer: fermerP, continuer: fermerP, valider: fermerP}}); hote.appendChild(ov);
     if(!calme){ if(M.son === 'petit') son('ok'); if(M.vibrer) vib(40); }
   }
+  function restants(){   // V106 : combien restent à trouver ({n}) sur combien ({t}) : les séries de cartes, ou les énigmes et réponses de la page
+    if(X.modele === 'cartes'){ const L = series(); if(L.length > 1) return [L.filter(z => !S.desig[z.i]).length, L.length]; }
+    const L = aTrouver(); return [L.filter(z => !donnee(z)).length, L.length]; }
+  function motsAttente(ov){   // V106 : {n} et {t} dans la fenêtre « En attente » ; en mode « toutes », son texte à elle (on ne dit pas si c'est juste)
+    const R = X.reponse, [n, t] = restants(), sub = v => String(v).replace(/\{n\}/g, n).replace(/\{t\}/g, t), T = toutes() && typeof R.attenteT === 'string' ? R.attenteT : null;
+    const w = document.createTreeWalker(ov, NodeFilter.SHOW_TEXT); const L = []; while(w.nextNode()) L.push(w.currentNode);
+    L.forEach(z => { let v = z.nodeValue; if(T && R.attente.trim() && v.trim() === R.attente.trim()) v = T; if(/\{[nt]\}/.test(v) || v !== z.nodeValue) z.nodeValue = sub(v); }); }
   function attendre(calme){   // V70 : la fenêtre « En attente » : une réponse désignée attend celles des autres séries
     const R = X.reponse; hote.querySelectorAll('.enq-gagne').forEach(x => x.remove());
     const ov = document.createElement('div'); ov.className = 'enq-gagne enq-attente';
     const W = X.fenP && X.fenP.attente;
     if(W && O.dessinerFen){ const M = X.messages.attente, fermerA = () => { if(M.son === 'voix') taire(); ov.remove(); };   // V97 : sa fenêtre
-      ov.classList.add('enq-fenp'); const box = fenPOuvrir(ov, W, O, {actions: {fermer: fermerA, continuer: fermerA, valider: fermerA}}); hote.appendChild(ov);
+      ov.classList.add('enq-fenp'); const box = fenPOuvrir(ov, W, O, {actions: {fermer: fermerA, continuer: fermerA, valider: fermerA}}); if(!O.edition || !calme) motsAttente(ov); hote.appendChild(ov);
       if(!calme){ if(M.son === 'petit') son('ok'); else if(M.son === 'voix') dire([R.attenteTitre, R.attente].filter(Boolean).join('. '), M.timbre); if(M.vibrer) vib(40);
         setTimeout(() => { const b = box.querySelector('.el.touche'); if(b) b.focus({preventScroll: true}); }, 30); }
       return; }
     ov.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h2${zk('reponse.attenteTitre')}>${esc(R.attenteTitre)}</h2>${R.attente.trim() ? `<p${zk('reponse.attente')}>${esc(R.attente)}</p>` : ''}<button class="btn" type="button"${zk('reponse.attenteBouton')}>${esc(R.attenteBouton)}</button></div>`;
+    if(!O.edition || !calme) motsAttente(ov);   // V106 : « Encore 2 à trouver » (dans l'atelier, pendant qu'on l'écrit : {n} reste visible)
     habiller(ov, X.messages.attente, O);
     const fermerA = () => { if(X.messages.attente.son === 'voix') taire(); ov.remove(); };
     ov.querySelector('button').onclick = fermerA;
@@ -1816,7 +1964,7 @@ function rendre(hote, data0, opts0){
       return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}" aria-label="Morceau ${pos + 1}"${st ? ` style="${esc(st)}"` : ''}>${st ? '' : `<span class="o-num">${i + 1}</span>`}</button>`;
     }
     const e = R.liste[i], ph = image(e.photo), rp = repO(), nb = rp && R.numeros;   // V69 : avec « La réponse », chaque case garde sa place et montre son numéro (une photo : au dos)
-    const num = !rp ? `<span class="o-pos">${pos + 1}</span>` : nb && (R.sorte !== 'images' || O.edition) ? `<span class="o-numero" title="Son numéro">${e.num}</span>` : '';
+    const num = !rp ? `<span class="o-pos">${pos + 1}</span>` : nb && (!['images', 'bd'].includes(R.sorte) || O.edition) ? `<span class="o-numero" title="Son numéro">${e.num}</span>` : '';
     if(R.sorte === 'textes' || R.sorte === 'videos'){   // V61 : un témoignage, écrit, enregistré (un son) ou filmé (une vidéo) ; ce qui est écrit peut être caché au joueur
       const en = image(e.enreg), vid = R.sorte === 'videos' && en && en.type === 'video', ecrit = e.texte.trim() && (!e.sansTexte || O.edition || !(vid || sonDe(en)));   // caché seulement s'il y a l'enregistrement
       const corps = `<span class="o-corps">${e.qui.trim() ? `<b class="o-qui"${zk('ordre.liste.' + i + '.qui')}>${esc(e.qui)}</b>` : ''}${ecrit ? `<span class="o-txt${e.sansTexte && O.edition ? ' o-cache' : ''}"${zk('ordre.liste.' + i + '.texte')}>${esc(e.texte)}</span>` : e.qui.trim() ? '' : `<span class="o-txt o-sans" aria-hidden="true">${R.sorte === 'videos' ? '▶' : '🔊'}</span>`}</span>`;
@@ -1830,7 +1978,8 @@ function rendre(hote, data0, opts0){
       return `<div class="o-case"><button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}${corps}</button>`
         + (sonDe(en) || (peutParler && e.texte.trim()) ? `<button type="button" class="micro o-dire" data-dire="${i}" aria-label="Écouter${e.qui.trim() ? ' ' + esc(e.qui) : ''}" aria-pressed="false">${MICRO}</button>` : '') + '</div>';
     }
-    const dedans = `<span class="o-img"${ph ? intS(e) : ''}>${ph ? media(ph, 'o-photo') : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : ''}</span>${e.texte.trim() ? `<span class="o-txt"${zk('ordre.liste.' + i + '.texte')}>${esc(e.texte)}</span>` : ''}`;
+    const bd = R.sorte === 'bd', bul = bd && e.bulle.trim() ? `<span class="o-bulle c-${e.coin}"${zk('ordre.liste.' + i + '.bulle')}>${e.bulleQui.trim() ? `<b>${esc(e.bulleQui)}</b> ` : ''}${esc(e.bulle)}</span>` : '';   // V106 : la bulle, posée par le jeu
+    const dedans = `<span class="o-img"${ph ? intS(e) : ''}>${ph ? media(ph, 'o-photo') : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : bd ? `<span class="o-bd-vide">${esc(e.photoIdee || e.texte || '…')}</span>` : ''}${bul}</span>${e.texte.trim() ? `<span class="o-txt"${zk('ordre.liste.' + i + '.texte')}>${esc(e.texte)}</span>` : ''}`;
     if(nb && !O.edition){ const t = S.tourne.has(i);   // V69 (Luc : « Quand on clique sur la photo, elle fait un tour et on voit son numéro ») : son numéro au dos
       return `<button type="button" class="tuile o-flip${t ? ' tourne' : ''}" data-p="${pos}" data-i="${i}" aria-pressed="${t}" aria-label="${t ? 'Numéro ' + e.num : 'Retourner la photo'}"><span class="o-face">${dedans}</span><span class="o-dos" aria-hidden="true"><b>${e.num}</b></span></button>`; }
     return `<button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}${dedans}</button>`;
@@ -1845,9 +1994,11 @@ function rendre(hote, data0, opts0){
     : '<circle cx="32" cy="18" r="10" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2"/><path d="M29 13.5v9l8-4.5z" fill="#fff"/>') + '</svg>';
   function vignette(i, pos){   // V69 : une petite vignette à glisser : la photo, l'image de la vidéo, ou un dessin avec un haut-parleur pour un son
     const R = X.ordre, e = R.liste[i], en = image(e.enreg), ph = image(e.photo), vid = R.sorte === 'videos' && en && en.type === 'video', son = R.sorte === 'textes';
+    if(!O.edition && ['images', 'bd'].includes(R.sorte) && !aMoi('ordre', i))   // V106 : une image répartie sur un autre téléphone : sa vignette ne la montre pas ici (on se la décrit)
+      return `<button type="button" class="tuile o-vt o-vcache" data-p="${pos}" data-i="${i}" aria-label="Vignette ${pos + 1} (sur un autre téléphone)"><span class="o-img"><span class="o-vq" aria-hidden="true">📱</span></span></button>`;
     const im = vid ? (en.affiche ? `<img class="o-photo" alt="" src="${esc(en.affiche)}" draggable="false">` : `<video class="o-photo" muted playsinline preload="metadata" src="${esc(en.src)}#t=0.5"></video>`)
       : ph ? media(ph, 'o-photo') : son || R.sorte === 'videos' ? DESSIN_O(i, son) : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : '';
-    const nom = e.qui.trim() || (R.sorte === 'images' && !ph ? e.texte.trim() : '');
+    const nom = e.qui.trim() || (['images', 'bd'].includes(R.sorte) && !ph && !e.bulle.trim() ? e.texte.trim() : '');
     return `<button type="button" class="tuile o-vt" data-p="${pos}" data-i="${i}" aria-label="${esc(nom || 'Vignette ' + (pos + 1))}"><span class="o-img"${ph && !vid ? intS(e) : ''}>${im}</span>`
       + (son && ph ? '<span class="o-hp" aria-hidden="true">🔊</span>' : vid ? '<span class="o-hp" aria-hidden="true">▶</span>' : '') + (nom ? `<span class="o-vnom">${esc(nom)}</span>` : '') + '</button>';
   }
@@ -1873,12 +2024,12 @@ function rendre(hote, data0, opts0){
   function majOrdre(){ const g = $r('.ordre-g:not(.o-vign)'); if(g) g.innerHTML = ordreVu().map((i, pos) => repO() && !aMoi('ordre', i) ? '' : tuileR(i, pos)).join(''); const v = $r('.o-vign'); if(v) v.innerHTML = ordreVuR().map(vignette).join('');   // V69 : les vignettes aussi
     zones().forEach(z => z.querySelectorAll('.o-etat').forEach(e => { e.textContent = ''; })); }
   const longCode = () => { if(X.modele === 'ordre') return nbO();   // V69 : une case par image
-    const a = X.reponse.acceptes.map(norm).find(Boolean) || ''; return Math.max(1, Math.min(8, a.length || 4)); };
+    const n = Math.max(0, ...X.reponse.acceptes.map(a => String(a).replace(/\D/g, '')).filter(Boolean).map(a => a.length)); return Math.max(1, Math.min(MAXI_CODE, n || 4)); };   // V106 : la plus longue des réponses acceptées (12 chiffres au plus) ; une plus courte se valide avec la touche
   const hCases = () => Array.from({length: longCode()}, (v, k) => `<span class="${k === S.rep.length ? 'ici' : ''}">${esc(S.rep[k] || '')}</span>`).join('');
   const PAVE0 = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'vide'];
   const paveK = () => { if(!S.pgPave) return PAVE0; const d = [...S.pgPave]; return PAVE0.map(k => /^\d$/.test(k) ? d.shift() : k); };   // V73 : les chiffres mélangés (un piège)
   const hPave = () => `<div class="code-cases" aria-live="polite">${hCases()}</div><div class="pave">${paveK().map(k => k === 'vide' ? '<span></span>'
-    : `<button type="button" class="p-touche" data-pk="${k}"${k === 'del' ? ' aria-label="Effacer"' : ''}>${k === 'del' ? '⌫' : k}</button>`).join('')}</div>`
+    : `<button type="button" class="p-touche${S.collee && S.collee.k === k ? ' collee' : ''}" data-pk="${k}"${k === 'del' ? ' aria-label="Effacer"' : ''}${S.collee && S.collee.k === k ? ' disabled' : ''}>${k === 'del' ? '⌫' : k}</button>`).join('')}</div>`
     + `<div class="row"><button class="btn full valider t-bloc" type="button"${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div>`;
   const motBase = () => (X.reponse.acceptes.find(s => s.trim()) || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
   const motPendu = () => motBase() + (S.pgPluriel ? 'S' : '');   // V73 : le piège du pluriel : un S de plus au bout
@@ -1890,19 +2041,36 @@ function rendre(hote, data0, opts0){
   function hPendu(){
     const mot = motPendu(), L = S.lettres, n = X.reponse.essais;
     const m = [...mot].map((ch, i) => /[A-Z]/.test(ch) ? `<span class="m-l${S.pgPluriel && i === mot.length - 1 ? ' m-pl' : ''}">${L.has(ch) ? ch : ''}</span>` : ch === ' ' ? '<span class="m-esp"></span>' : `<span class="m-sig">${esc(ch)}</span>`).join('');
-    return `<div class="card choix pendu" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="p-haut">${svgPendu(S.nErr, n)}<p class="mot" aria-live="polite">${m}</p></div>`
-      + `<p class="note reste"${zk('reponse.reste')}>${esc(X.reponse.reste.replace('{n}', Math.max(0, n - S.nErr)))}</p>`
-      + `<div class="lettres">${(S.pgClav || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')).map(ch => `<button type="button" class="${L.has(ch) ? (mot.includes(ch) ? 'bon' : 'rate') : ''}" data-l="${ch}"${L.has(ch) || S.fin ? ' disabled' : ''}>${ch}</button>`).join('')}</div></div>`;
+    const col = S.collee && S.collee.k;   // V106 : la touche collée
+    return `<div class="card choix pendu${X.reponse.dessin === 'serie' ? ' p-serie' : ''}" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="p-haut">${hDessin(n)}<p class="mot" aria-live="polite">${m}</p></div>`
+      + `<div class="lettres">${(S.pgClav || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')).map(ch => `<button type="button" class="${L.has(ch) ? (mot.includes(ch) ? 'bon' : 'rate') : ''}${col === ch ? ' collee' : ''}" data-l="${ch}"${L.has(ch) || S.fin || col === ch ? ' disabled' : ''}>${ch}</button>`).join('')}</div></div>`;
   }
+  /* V106 (5.3) : le dessin : la potence, ou l'image k de la série (k = erreurs × (N − 1) / erreurs permises ; toutes chargées d'avance, en fondu) ; une image manquante : la potence ;
+     la pastille « Plus que N erreurs », sur l'image, en haut à droite */
+  const serieIms = () => X.reponse.serie.images.map(z => z.image ? image(z.image) : null);
+  function hDessin(n){
+    const R = X.reponse, reste = Math.max(0, n - S.nErr), t = reste === 0 ? R.reste0 : reste === 1 ? R.reste1 : R.reste, cle = reste === 0 ? 'reponse.reste0' : reste === 1 ? 'reponse.reste1' : 'reponse.reste';
+    const past = String(t).trim() ? `<span class="p-reste${reste <= 1 ? ' fort' : ''}"${zk(cle)}>${esc(String(t).replace('{n}', reste))}</span>` : '';
+    if(R.dessin !== 'serie') return `<div class="p-dessin">${svgPendu(S.nErr, n)}${past}</div>`;
+    const L = serieIms(), N = L.length, k = N ? Math.min(N - 1, Math.round(S.nErr*(N - 1)/n)) : 0;
+    if(!N || !L[k]) return `<div class="p-dessin p-dessin-s${O.edition ? ' p-afaire' : ''}">${O.edition ? `<span class="c-afaire" title="L’image ${k + 1} de la série, à faire">📷 ${k + 1}/${Math.max(N, n + 1)}</span>` : svgPendu(S.nErr, n)}${past}</div>`;
+    return `<div class="p-dessin p-dessin-s">${L.map((im, i) => im ? `<img class="p-im${i === k ? ' on' : ''}" alt="" src="${esc(im.type === 'video' && im.affiche ? im.affiche : im.src)}" draggable="false">` : '').join('')}${past}</div>`;
+  }
+  function majDessin(){ const n = X.reponse.essais; zones().forEach(z => z.querySelectorAll('.p-dessin').forEach(d => { d.outerHTML = hDessin(n); })); }
+  /* la catastrophe (série) : la dernière image reste 2 s, son message, puis tout repart ; avec le temps (le gâteau), un indice est offert */
+  function catastrophe(){
+    if(S.catT) return; const R = X.reponse; S.catT = setTimeout(() => { S.catT = 0; S.nErr = 0; if(R.clavier === 'lettres'){ S.lettres.clear(); S.pgPluriel = false; majPendu(); } else majDessin();
+      if(R.serie.avance === 'temps' && indicesL().length > S.ind) montrerIndice(S.ind); }, 2000);
+    if(R.clavier === 'lettres') majPendu(); else majDessin(); rate(R.dessin === 'serie' && R.serie.fin.trim() ? R.serie.fin : null); }
   function majPendu(){ const z = $r('.pendu'); if(!z) return; const f = z.contains(z.ownerDocument.activeElement); z.outerHTML = hPendu();
     if(f){ const n = $r('.pendu'); if(n) n.focus({preventScroll: true}); } }   // le clavier de l'ordinateur continue de taper dedans
   const resteP = () => new Set([...motPendu()].filter(c => /[A-Z]/.test(c) && !S.lettres.has(c))).size;   // V73 : combien de lettres restent à trouver
-  function perduP(){ rate(null); setTimeout(() => { S.lettres.clear(); S.nErr = 0; S.pgPluriel = false; majPendu(); }, 1600); }   // perdu : le mot revient, tout neuf
+  function perduP(){ if(X.reponse.dessin === 'serie'){ catastrophe(); return; } rate(null); setTimeout(() => { S.lettres.clear(); S.nErr = 0; S.pgPluriel = false; majPendu(); }, 1600); }   // perdu : le mot revient, tout neuf ; V106 : la série : la catastrophe
   function lettre(ch){
     const mot = motPendu(); if(S.fin || S.trouve.has(0) || !mot || S.lettres.has(ch) || S.nErr >= X.reponse.essais) return;
     S.pgGo = true; S.lettres.add(ch); vib(10);
-    if(!mot.includes(ch)){ S.nErr++; if(pgOn('melange')){ S.pgClav = melangerL('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')); toastP('melange'); } }   // V73 : les touches se mélangent
-    else S.pgBon = S.pgT;
+    if(!mot.includes(ch)){ S.nErr++; collerTouche(); if(pgOn('melange')){ S.pgClav = melangerL('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')); toastP('melange'); } }   // V73 : les touches se mélangent
+    else { S.pgBon = S.pgT; S.pgDer = ch; S.pgSans = 0; }
     if(pgOn('pluriel') && !S.pgPluriel && !motBase().includes('S') && resteP() <= X.pieges.pluriel.reste){ S.pgPluriel = true; S.lettres.delete('S'); toastP('pluriel'); }   // V73 : presque à la fin : au pluriel
     majPendu();
     if(!resteP()){ setTimeout(() => trouveR(0), 450); return; }   // V86 : d'autres réponses peuvent manquer
@@ -1919,33 +2087,47 @@ function rendre(hote, data0, opts0){
     const ov = document.createElement('div'), fin = () => ov.remove(); ov.className = 'enq-gagne enq-fenp enq-pieges';
     fenPOuvrir(ov, fenW('pieges'), O, {textes: {texte: X.pieges.annonce}, actions: {fermer: fin, continuer: fin, valider: fin, refuser: fin}}); hote.appendChild(ov);
     if(!calme){ son('ok'); setTimeout(() => { const b = ov.querySelector('.el.touche'); if(b) b.focus({preventScroll: true}); }, 30); } }
-  function pgOn(k){ const b = X.blocs.find(z => z.id === 'pieges'), d = PIEGES[k]; return !!(b && !b.cache && X.pieges[k] && X.pieges[k].on && d && d.pour.includes(sorteP(X))); }
-  function toastP(k){ const t = X.pieges[k].message; if(!t.trim()) return;
-    const cle = 'p:' + (O.page || X.titre || '') + ':' + k; if(!O.edition && PG_DITS.has(cle)){ vib(60); return; } PG_DITS.add(cle);   // V104 : déjà dit : le piège joue sans fenêtre (la case clignote, le téléphone vibre)
+  function pgOn(k){ const b = X.blocs.find(z => z.id === 'pieges'), d = PIEGES[k]; return !!(b && !b.cache && X.pieges[k] && X.pieges[k].on && d && d.pour.includes(sorteP(X)) && (k !== 'temoin' || (X.ordre && X.ordre.sorte === 'textes'))); }
+  function toastP(k, v){ const t0 = X.pieges[k].message; if(!t0.trim()) return; S.pgDer0 = S.pgT; const t = t0.replace(/\{(\w+)\}/g, (m, c) => v && v[c] != null ? v[c] : c === 'n' ? String((X.pieges[k] || {}).fois || '') : m);   // V106 : {n}, {prenom}
+    const cle = 'p:' + (O.page || X.titre || '') + ':' + (O.sousK || 0) + ':' + k;   // V106 : chaque énigme de la page a son « déjà dit » if(!O.edition && PG_DITS.has(cle)){ vib(60); return; } PG_DITS.add(cle);   // V104 : déjà dit : le piège joue sans fenêtre (la case clignote, le téléphone vibre)
     if(O.dessinerFen){ toastFen(hote, t, fenW('piege'), '', O, false, {texte: t}, true); vib(60); if(X.messages.faux.son === 'voix') dire(t, X.messages.faux.timbre); return; }   // V101 : dans sa fenêtre
     toast(hote, t, true, X.messages.faux, O, '', 'pieges.' + k + '.message'); vib(60); if(X.messages.faux.son === 'voix') dire(t, X.messages.faux.timbre); }
   const echanger = (A, i, j) => { const t = A[i]; A[i] = A[j]; A[j] = t; };
   const deuxAuHasard = n => { const i = Math.floor(Math.random()*n); let j = Math.floor(Math.random()*(n - 1)); if(j >= i) j++; return [i, j]; };
   function ticP(){
-    if(O.edition || S.fin || !S.pgGo || document.hidden || !racine.isConnected) return;
+    if(O.edition || S.fin || document.hidden || !racine.isConnected) return;
+    S.apT = (S.apT || 0) + 1; if(X.appel.on && !S.appelVu && S.apT >= X.appel.apres){ S.appelVu = true; appelArrive(); }   // V106 : le téléphone sonne
+    if(!S.pgGo) return;
     S.pgT++; const P = X.pieges, so = sorteP(X), t = S.pgT;
-    if(pgOn('effacer') && S.pgEff < P.effacer.fois && t % P.effacer.secondes === 0){
+    if(X.modele === 'simple' && X.reponse.dessin === 'serie' && X.reponse.serie.avance === 'temps' && !donnee(0) && !S.catT && t % X.reponse.serie.secondes === 0){   // V106 : la série avance avec le temps (le gâteau)
+      S.nErr++; if(X.reponse.clavier === 'lettres') majPendu(); else majDessin(); if(S.nErr >= X.reponse.essais) catastrophe(); }
+    const ok = peutP(), dit = () => { S.pgDer0 = t; S.pgSans = (S.pgSans || 0) + 1; };   // V106 : un seul piège à la fois, pas pendant une fenêtre, calmé après 3
+    if(pgOn('brouillard') && ok && S.pgBr < P.brouillard.fois && t % P.brouillard.secondes === 0 && photoBloc() && !(S.brume > 0)){ S.pgBr++; S.brume = .92; dit(); poserPieges(); toastP('brouillard'); }
+    if(pgOn('lampe') && !S.lampeFait && photoBloc() && t >= 3){ S.lampeFait = true; S.lampe = true; dit(); poserPieges(); toastP('lampe'); }
+    if(S.lampe && !S.lampeOn && t >= 3 + P.lampe.secondes){ S.lampeOn = true; const m = $r('.pg-lampe'); if(m) m.remove(); poserPieges(); }
+    if(pgOn('relais') && t % P.relais.secondes === 0){ const T = telsG(), moi = +((O.partie || {}).moi || 0);
+      if(O.partie && O.partie.ensemble === 'chacun' && T.length > 1 && moi){ if(S.pgRel < P.relais.fois && ok){ S.pgRel++; const ch = T[S.pgRel % T.length], j = joueursO().find(z => (+z.tel || 1) === ch);
+          S.relaisLoin = ch !== moi; dit(); poserPieges(); if(S.relaisLoin) toastP('relais', {prenom: j ? txt(j.prenom) : '…'}); }
+        else if(S.relaisLoin){ S.relaisLoin = false; poserPieges(); } } }
+    if(pgOn('chat') && ok && S.pgCh < P.chat.fois && t % P.chat.secondes === 0 && chatPasse()){ S.pgCh++; dit(); toastP('chat'); }
+    if(pgOn('effacer') && ok && S.pgEff < P.effacer.fois && t % P.effacer.secondes === 0){
       if(so === 'lettres'){ const mot = motPendu(), bons = [...S.lettres].filter(c => mot.includes(c));
-        if(bons.length && resteP()){ melangerL(bons).slice(0, P.effacer.nombre).forEach(c => S.lettres.delete(c)); S.pgEff++; majPendu(); toastP('effacer'); } }
-      else if(so === 'chiffres' && S.rep && S.rep.length < longCode()){ S.rep = ''; S.pgEff++; const c = $r('.code-cases'); if(c) c.innerHTML = hCases(); toastP('effacer'); }   // V104 : jamais un code complet (peut-être le bon) : il se valide d'abord
+        const pris = bons.filter(c => c !== S.pgDer);   // V106 : jamais la dernière lettre trouvée ; pas avant 3 bonnes lettres
+        if(bons.length >= 3 && pris.length && resteP()){ melangerL(pris).slice(0, P.effacer.nombre).forEach(c => S.lettres.delete(c)); S.pgEff++; majPendu(); toastP('effacer'); } }
+      else if(so === 'chiffres' && S.rep && S.rep.length < longCode()){ S.rep = S.rep.slice(0, -1); S.pgEff++; /* V106 : seulement le dernier chiffre tapé */ const c = $r('.code-cases'); if(c) c.innerHTML = hCases(); toastP('effacer'); }   // V104 : jamais un code complet (peut-être le bon) : il se valide d'abord
     }
-    if(pgOn('chrono') && so === 'lettres' && resteP() && t - S.pgBon >= P.chrono.secondes && S.nErr < X.reponse.essais){   // V104 : jamais quand le mot est trouvé
+    if(pgOn('chrono') && so === 'lettres' && resteP() && t - S.pgBon >= P.chrono.secondes && S.nErr < X.reponse.essais && !hote.querySelector('.enq-gagne')){   // V104 : jamais quand le mot est trouvé
       S.pgBon = t; S.nErr++; majPendu(); toastP('chrono'); if(S.nErr >= X.reponse.essais) perduP(); }
-    if(pgOn('revenir') && t % P.revenir.secondes === 0 && S.barrees.size){
-      const id = melangerL([...S.barrees])[0]; S.barrees.delete(id);
+    if(pgOn('revenir') && ok && (S.pgRev || 0) < P.revenir.fois && t % P.revenir.secondes === 0 && S.barrees.size){   // V106 : un nombre de fois limité (3 au départ)
+      const id = melangerL([...S.barrees])[0]; S.barrees.delete(id); S.pgRev = (S.pgRev || 0) + 1;
       zones().forEach(w => w.querySelectorAll(`.carte[data-c="${id}"]`).forEach(b => { b.classList.remove('barree'); b.setAttribute('aria-pressed', 'false'); b.classList.add('pg-flash'); setTimeout(() => b.classList.remove('pg-flash'), 900); }));
       majRepC(); toastP('revenir'); }
-    if(pgOn('bouger') && t % P.bouger.secondes === 0){
+    if(pgOn('bouger') && ok && (S.pgBou || 0) < P.bouger.fois && t % P.bouger.secondes === 0 && !(so === 'ordre' && repO() && X.reponse.mode === 'numeros')){   // V106 : limité ; jamais en mode « numéros » (la place des photos n'y compte pas)
       if(so === 'cartes'){ const G = zones().flatMap(w => [...w.querySelectorAll('.cartes-g')]).filter(g => g.children.length > 1), g = G[Math.floor(Math.random()*G.length)];
         if(g){ const [i, j] = deuxAuHasard(g.children.length), A = g.children[i], B = g.children[j], tmp = document.createElement('span');
-          g.replaceChild(tmp, A); g.replaceChild(A, B); g.replaceChild(B, tmp); [A, B].forEach(n => { n.classList.add('pg-flash'); setTimeout(() => n.classList.remove('pg-flash'), 900); }); toastP('bouger'); } }
+          g.replaceChild(tmp, A); g.replaceChild(A, B); g.replaceChild(B, tmp); [A, B].forEach(n => { n.classList.add('pg-flash'); setTimeout(() => n.classList.remove('pg-flash'), 900); }); S.pgBou = (S.pgBou || 0) + 1; toastP('bouger'); } }
       else if(so === 'ordre'){ const vg = repO() && X.reponse.mode === 'vignettes', A = vg ? S.ordreR : S.ordre;
-        if(A && A.length > 1 && !A.every((v, i) => v === i)){ const [i, j] = deuxAuHasard(A.length); echanger(A, i, j); majOrdre(); toastP('bouger'); } }   // V104 : jamais quand l'ordre est déjà le bon
+        if(A && A.length > 1 && !A.every((v, i) => v === i)){ const [i, j] = deuxAuHasard(A.length); echanger(A, i, j); S.pgBou = (S.pgBou || 0) + 1; majOrdre(); toastP('bouger'); if(!vg) finiPuzzle(); } }   // V106 : le puzzle refait par le piège : gagné tout de suite   // V104 : jamais quand l'ordre est déjà le bon
     }
   }
   function chiffre(k){
@@ -1954,8 +2136,105 @@ function rendre(hote, data0, opts0){
     vib(8); const c = $r('.code-cases'); if(c) c.innerHTML = hCases();
     if(k !== 'del' && S.rep.length === longCode()) setTimeout(valider, 250);   // le code est complet : on essaie, comme un vrai digicode
   }
+  /* -- V106 : la série avec un code ou une réponse écrite (le gâteau qui va brûler) -- */
+  const serieA = () => X.modele === 'simple' && X.reponse.dessin === 'serie' && X.reponse.clavier !== 'lettres';
+  /* -- V106 (3.7) : le cadenas à molettes ; à plusieurs téléphones, chaque molette tournée part à tous (« geste » {k: 'mol'}) : le cadenas est commun -- */
+  const comboM = () => (X.reponse.acceptes.find(a => String(a).trim()) || '').toUpperCase().replace(/\s/g, '').slice(0, MAXI_M);
+  const symM = () => SYM_M[X.reponse.molettes] || SYM_M.chiffres;
+  function molInit(){ if(S.mol && S.mol.length === comboM().length) return; const sy = symM(), c = comboM(); S.mol = [...c].map(() => 0);
+    if(S.mol.map(i => sy[i]).join('') === c && c.length) S.mol[0] = (S.mol[0] + 1) % sy.length; }   // jamais ouvert au départ
+  function symH(v){ const m = X.reponse.molettes; if(m === 'couleurs'){ const C = COUL_M[v] || ['#888', v]; return `<span class="mol-coul" style="background:${C[0]}" title="${esc(C[1])}"></span>`; }
+    if(m === 'dessins'){ const D = DESSINS_M[v] || [v, v]; return `<span class="mol-des" title="${esc(D[1])}">${D[0]}</span>`; } return esc(v); }
+  function hMolettes(){ molInit(); const sy = symM(), c = comboM();
+    return `<div class="card choix molettes${S.molOuvert ? ' ouvert' : ''}" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3>`
+      + `<div class="mol-cad" aria-label="Le cadenas"><span class="mol-anse" aria-hidden="true"></span><div class="mol-rang">${S.mol.map((v, i) => { const a = aMoi('molettes', i), col = S.collee && S.collee.k === 'm' + i;
+        return `<div class="mol${a ? '' : ' ailleurs'}${col ? ' collee' : ''}" data-m="${i}" data-rep="molettes.${i}"><button type="button" class="mol-h" data-mh="${i}" aria-label="Molette ${i + 1} : monter"${a && !col ? '' : ' disabled'}>▲</button>`
+          + `<span class="mol-v" aria-live="polite">${a ? symH(sy[v]) : '📱'}</span><button type="button" class="mol-b" data-mb="${i}" aria-label="Molette ${i + 1} : descendre"${a && !col ? '' : ' disabled'}>▼</button></div>`; }).join('')}</div></div>`
+      + (c ? '' : O.edition ? '<p class="note">Écris la combinaison dans « Le code ».</p>' : '') + '</div>'; }
+  function tourner(i, d){ if(S.fin || donnee(0) || O.edition) return; molInit(); const sy = symM(), v = (S.mol[i] + d + sy.length) % sy.length; S.pgGo = true;
+    if(O.direct && O.direct({t: 'geste', g: {k: 'mol', i, v}})){ vib(6); return; } recuMol(i, v); }
+  function recuMol(i, v){ molInit(); if(!Number.isInteger(i) || i < 0 || i >= S.mol.length || S.fin) return; S.mol[i] = Math.max(0, Math.min(symM().length - 1, v | 0)); vib(6);
+    zones().forEach(z => z.querySelectorAll(`.mol[data-m="${i}"] .mol-v`).forEach(n => { if(!n.closest('.ailleurs')) n.innerHTML = symH(symM()[S.mol[i]]); }));
+    const sy = symM(), mot = S.mol.map(k => sy[k]).join(''), ok = X.reponse.acceptes.map(a => String(a).toUpperCase().replace(/\s/g, '')).filter(Boolean).includes(mot);
+    if(ok && !S.molOuvert){ S.molOuvert = true; zones().forEach(z => z.querySelectorAll('.molettes').forEach(n => n.classList.add('ouvert'))); son('ok'); vib([30, 40, 80]); setTimeout(() => trouveR(0), 700); } }
+  /* -- V106 (3.6) : relier par paires (une voix et un visage) : toucher à gauche, puis à droite ; « Vérifier » : bien reliées n sur t -- */
+  const ordreD = () => { if(!S.pOrd || S.pOrd.length !== X.reponse.paires.length){ const n = X.reponse.paires.length; let a = Array.from({length: n}, (v, i) => i);
+    if(!O.edition && n > 1){ do { a = melangerL(a); } while(a.every((v, i) => v === i)); } S.pOrd = a; } return S.pOrd; };
+  const PCOUL = ['#7cc4b0', '#f2b766', '#d98ad1', '#8fb3f2', '#e98a7a', '#b5d36b'];
+  function hPaires(){ const L = X.reponse.paires, D = ordreD(), lien = S.paires, coul = g => PCOUL[g % PCOUL.length];
+    const dDe = j => Object.keys(lien).find(g => lien[g] === j);
+    return `<div class="card choix paires" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="pa-cols"><div class="pa-g">`
+      + L.map((z, g) => { const en = image(z.gEnreg), a = aMoi('paires', 'g' + g); return `<button type="button" class="pa-it pa-gi${S.pSel === g ? ' sel' : ''}${lien[g] != null ? ' lie' : ''}${a ? '' : ' ailleurs'}" data-pg="${g}" data-rep="paires.g${g}" style="--pa:${coul(g)}"${a ? '' : ' disabled'}>`
+        + `<span class="pa-hp" aria-hidden="true">${en || z.gVoix ? '🔊' : '•'}</span><span class="pa-t"${zk('reponse.paires.' + g + '.g')}>${a ? esc(z.g) : '📱'}</span></button>`; }).join('')
+      + `</div><div class="pa-d">` + D.map(j => { const z = L[j], ph = image(z.dPhoto), g = dDe(j), a = aMoi('paires', 'd' + j);
+        return `<button type="button" class="pa-it pa-di${g != null ? ' lie' : ''}${a ? '' : ' ailleurs'}" data-pd="${j}" data-rep="paires.d${j}"${g != null ? ` style="--pa:${coul(+g)}"` : ''}${a ? '' : ' disabled'}>`
+          + (ph && a ? `<img alt="" src="${esc(ph.src)}" draggable="false">` : O.edition && z.dIdee.trim() ? '<span class="c-afaire">📷</span>' : '') + `<span class="pa-t"${zk('reponse.paires.' + j + '.d')}>${a ? esc(z.d) : '📱'}</span></button>`; }).join('')
+      + `</div></div><div class="row"><button type="button" class="btn full verifier-pa t-bloc"${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div><p class="note pa-etat" aria-live="polite">${esc(S.pJustes)}</p></div>`; }
+  function majPaires(){ zones().forEach(z => z.querySelectorAll('.paires').forEach(n => { n.outerHTML = hPaires(); })); }
+  function toucherPaire(cote, i){ if(S.fin || O.edition) return; S.pgGo = true;
+    if(cote === 'g'){ const z = X.reponse.paires[i]; S.pSel = S.pSel === i ? -1 : i; if(z && S.pSel === i){ taire(); const en = image(z.gEnreg); if(en || z.gVoix) ecouterEnreg(en, z.g, z.gVoix || 'femme'); } majPaires(); return; }
+    if(S.pSel < 0){ astuce(X.astuces.paire || 'Touche d’abord à gauche, puis ce qui va avec à droite.'); return; }
+    Object.keys(S.paires).forEach(g => { if(S.paires[g] === i) delete S.paires[g]; }); S.paires[S.pSel] = i; S.pSel = -1; S.pJustes = ''; S.pgSans = 0; vib(8); majPaires(); }
+  function verifierPaires(){ const L = X.reponse.paires, t = L.length; if(S.fin || !t) return;
+    if(Object.keys(S.paires).length < t){ S.pJustes = (X.astuces.relier || 'Relie d’abord tout ({n} sur {t}).').replace('{n}', Object.keys(S.paires).length).replace('{t}', t); majPaires(); return; }
+    const n = L.filter((z, g) => S.paires[g] === g).length; if(n === t){ trouveR(0); return; }
+    S.pJustes = X.reponse.justesP.replace('{n}', n).replace('{t}', t); majPaires(); rate(null); }
+  /* -- V106 (3.8) : toucher sur la photo (les différences, l'objet caché) : chaque bon endroit touché se marque ; tous : trouvé -- */
+  function hZones(){ const Z = X.reponse.zones, ph = image(Z.photo), n = Z.liste.filter((z, i) => S.zTrouves.has(i)).length;
+    return `<div class="card choix zones-q" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="zq-ph${ph ? '' : ' zq-sans'}">${ph ? `<img alt="" src="${esc(ph.src)}" draggable="false">` : `<span class="zq-vide">${O.edition && Z.photoIdee.trim() ? '📷 ' + esc(Z.photoIdee) : '📷'}</span>`}`
+      + Z.liste.map((z, i) => O.edition || S.zTrouves.has(i) ? `<span class="zq-rond${S.zTrouves.has(i) ? ' ok' : ''}" style="left:${z.x}%;top:${z.y}%;width:${z.r*2}%;" title="${esc(z.nom)}"></span>` : '').join('')
+      + `</div><p class="note zq-etat"${zk('reponse.zones.compte')}>${esc(Z.compte.replace('{n}', n).replace('{t}', Z.liste.length))}</p></div>`; }
+  function toucherZone(e, ph){ if(S.fin || O.edition || donnee(0) || !e) return; const r = ph.getBoundingClientRect(), x = (e.clientX - r.left)/r.width*100, y = (e.clientY - r.top)/r.height*100, H = r.height/r.width; S.pgGo = true;
+    const i = X.reponse.zones.liste.findIndex((z, k) => !S.zTrouves.has(k) && Math.hypot(x - z.x, (y - z.y)*H) <= z.r);
+    if(i < 0){ const m = document.createElement('span'); m.className = 'zq-non'; m.style.left = x + '%'; m.style.top = y + '%'; ph.appendChild(m); setTimeout(() => m.remove(), 700); vib(30); return; }
+    if(O.direct && O.direct({t: 'geste', g: {k: 'zone', i}})){ vib(8); return; } recuZone(i); }
+  function recuZone(i){ const L = X.reponse.zones.liste; if(S.fin || !L[i] || S.zTrouves.has(i)) return; S.zTrouves.add(i); S.pgSans = 0; vib(15); zones().forEach(z => z.querySelectorAll('.zones-q').forEach(n => { n.outerHTML = hZones(); }));
+    if(L.every((z, k) => S.zTrouves.has(k))) setTimeout(() => trouveR(0), 500); }
+  /* -- V106 (3.1) : une vidéo vue N fois au plus (ou le piège « Vue unique ») ; un indice la rejoue une fois -- */
+  const foisV = i => { const o = VV().find(z => z.i === i), f = o ? +o.v.fois || 0 : 0; return f || (pgOn('vue') ? 1 : 0); };
+  const finiV = i => { const f = foisV(i); return f > 0 && (S.vusN[i] || 0) >= f + (S.vBonus || 0); };
+  /* -- V106 (4.2) : la touche collée -- */
+  function collerTouche(){ if(!pgOn('collee') || !peutP() || S.pgCol >= X.pieges.collee.fois) return; const R = X.reponse, so = sorteP(X);
+    let L = so === 'lettres' ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(c => !motPendu().includes(c) && !S.lettres.has(c))
+      : so === 'chiffres' ? '0123456789'.split('').filter(c => !R.acceptes.some(a => String(a).includes(c))) : (S.mol || []).map((v, i) => 'm' + i);
+    if(!L.length) return; const k = melangerL(L)[0]; S.pgCol++; S.collee = {k}; toastP('collee'); rafraichirClavier();
+    setTimeout(() => { if(S.collee && S.collee.k === k){ S.collee = null; rafraichirClavier(); } }, 8000); }
+  function rafraichirClavier(){ const so = sorteP(X); if(so === 'lettres') majPendu(); else if(so === 'molettes') zones().forEach(z => z.querySelectorAll('.molettes').forEach(n => { n.outerHTML = hMolettes(); }));
+    else if(so === 'chiffres'){ const z = $r('.code .pave'), h = hPave(); if(z) z.outerHTML = h.slice(h.indexOf('<div class="pave">'), h.indexOf('<div class="row">')); } }
+  /* -- V106 (4.1) : un piège peut-il jouer maintenant ? -- */
+  const peutP = () => !hote.querySelector('.enq-gagne') && S.pgT - (S.pgDer0 == null ? -99 : S.pgDer0) >= ECART_P && (S.pgSans || 0) < CALME_P;
+  /* -- V106 (4.2) : le brouillard, la lampe torche, le relais, le chat : posés sur la page (refaits après chaque dessin) -- */
+  const photoBloc = () => { const b = $r('.enq-libre[data-b="photo"]') || $r('[data-b="photo"]'); return b && (b.querySelector('img, video') ? b : null); };
+  function poserPieges(){ if(O.edition) return; const b = photoBloc();
+    if(b && S.brume > 0 && !b.querySelector('.pg-brume')){ const m = document.createElement('div'); m.className = 'pg-brume'; m.style.opacity = S.brume; b.appendChild(m);
+      const frotter = e => { if(e.type === 'pointermove' && !(e.buttons || e.pointerType === 'touch')) return; S.brume = Math.max(0, S.brume - .035); m.style.opacity = S.brume; if(S.brume < .12){ S.brume = 0; m.remove(); } };
+      m.addEventListener('pointermove', frotter); m.addEventListener('pointerdown', frotter); }
+    if(b && S.lampe && !b.querySelector('.pg-lampe')){ const m = document.createElement('div'); m.className = 'pg-lampe'; b.appendChild(m);
+      const suivre = e => { const r = m.getBoundingClientRect(); m.style.setProperty('--lx', (e.clientX - r.left) + 'px'); m.style.setProperty('--ly', (e.clientY - r.top) + 'px'); };
+      m.addEventListener('pointermove', suivre); m.addEventListener('pointerdown', suivre);
+      if(S.lampeOn){ const a = document.createElement('button'); a.type = 'button'; a.className = 'btn ghost pg-allumer'; a.textContent = X.astuces.allumer || '💡 Allumer'; a.onclick = ev => { ev.stopPropagation(); S.lampe = false; m.remove(); }; m.appendChild(a); } }
+    zones().forEach(z => z.querySelectorAll('[data-b="texte"]').forEach(t => t.classList.toggle('pg-relais', !!S.relaisLoin)));
+  }
+  function chatPasse(){ const C = zones().flatMap(z => [...z.querySelectorAll('.carte, .tuile, .g-case, .zq-ph, .pa-it')]).filter(n => n.offsetWidth); if(!C.length) return false;
+    const n = C[Math.floor(Math.random()*C.length)], r = n.getBoundingClientRect(), h = hote.getBoundingClientRect(), c = document.createElement('button');
+    c.type = 'button'; c.className = 'pg-chat'; c.textContent = '🐈'; c.setAttribute('aria-label', 'Le chat : touche-le pour le chasser');
+    c.style.left = (r.left - h.left + r.width/2) + 'px'; c.style.top = (r.top - h.top + r.height/2) + 'px'; hote.appendChild(c);
+    const part = () => { c.classList.add('part'); setTimeout(() => c.remove(), 400); }; c.onclick = e => { e.stopPropagation(); part(); }; setTimeout(part, 4000); return true; }
+  /* -- V106 (3.3) : le coup de téléphone -- */
+  function appelArrive(calme){ const A = X.appel; if(!A.on) return;
+    if(!O.edition){ const ou = (X.repartir || {}).ou || {}; if(ou['appel.0'] != null){ if(!aMoi('appel', '0')) return; }   // réparti : sur son téléphone
+      else { const T = telsG(), moi = +((O.partie || {}).moi || 0); if(T.length > 1 && moi && moi !== T[0]) return; } }   // sinon : un seul téléphone sonne (le premier) hote.querySelectorAll('.enq-appel').forEach(x => x.remove());
+    const ov = document.createElement('div'); ov.className = 'enq-gagne enq-appel'; const t = A.titre.replace(/\{de\}/g, A.de);
+    ov.innerHTML = `<div class="box ap-box" role="dialog" aria-modal="true"><div class="ap-ico" aria-hidden="true">📞</div><h2${zk('appel.titre')}>${esc(t)}</h2><p class="ap-de"${zk('appel.texte')}>${esc(O.edition ? A.texte : '')}</p>`
+      + `<div class="ap-btns"><button type="button" class="btn ap-non"${zk('appel.raccrocher')}>${esc(A.raccrocher)}</button><button type="button" class="btn ap-oui"${zk('appel.decrocher')}>${esc(A.decrocher)}</button></div></div>`;
+    hote.appendChild(ov); if(!calme){ vib([400, 200, 400, 200, 400]); son('ok'); }
+    const fin = () => { taire(); ov.remove(); };
+    ov.querySelector('.ap-non').onclick = fin;
+    ov.querySelector('.ap-oui').onclick = () => { if(O.edition) return; const B = ov.querySelector('.ap-btns'); B.innerHTML = `<button type="button" class="btn ap-non">${esc(A.raccrocher)}</button>`; B.querySelector('.ap-non').onclick = fin;
+      ov.querySelector('.ap-de').textContent = A.texte; ecouterEnreg(image(A.enreg), A.texte, A.voix); }; }
   /* -- V48 : le plateau -- */
-  const telsG = () => [...new Set(joueursO().map(j => +j.tel || 1))].sort((a, b) => a - b);
+  const PARTIS = new Set();   // V106 : les téléphones partis (ou en veille) : le plateau se répartit sans eux, et le chef passe la main au suivant
+  const telsG = () => [...new Set(joueursO().map(j => +j.tel || 1))].filter(t => !PARTIS.has(t)).sort((a, b) => a - b);
   function rolesG(){   // V71 : ce que voit ce téléphone : le plan, la tête du gardien, ses flèches ; chef : c'est lui qui fait les pas
     const g = X.grille, pa = O.partie, T = telsG(), moi = pa && pa.ensemble === 'chacun' ? +pa.moi || 0 : 0, i = T.indexOf(moi), N = T.length;
     const dal = g.sorte === 'dalles' && g.regles.on;   // V72 : les dalles aux règles qui changent : le plan change de main, les autres lisent la règle
@@ -2210,15 +2489,18 @@ function rendre(hote, data0, opts0){
   const libSon = (L, o) => o.v.bouton + (L.length > 1 && L.every(z => z.v.bouton === o.v.bouton) ? ' ' + (o.i + 1) : '');   // V68 : plusieurs bandes sonores au même nom : numérotées
   const hVideo = (o, n) => { const v = image(o.v.video); if(!v) return '';
     return `<div class="bv" data-i="${o.i}" data-rep="video.${o.i}">${v.type === 'video' && v.affiche ? `<img alt="" src="${esc(v.affiche)}" draggable="false">` : v.type === 'video' ? `<video muted playsinline preload="metadata" src="${esc(v.src)}#t=0.5"></video>` : `<img alt="" src="${esc(v.src)}" draggable="false">`}`
-      + (VUV.has(o.i) ? bvActs(o.i) : `<button type="button" class="bv-voir" data-i="${o.i}" aria-label="Regarder la vidéo${n > 1 ? ' ' + (o.i + 1) : ''}">▶</button>`) + '</div>'; };
+      + (finiV(o.i) && !O.edition ? `<span class="bv-fin">${esc(X.astuces.vue)}</span>` : VUV.has(o.i) ? bvActs(o.i) : `<button type="button" class="bv-voir" data-i="${o.i}" aria-label="Regarder la vidéo${n > 1 ? ' ' + (o.i + 1) : ''}">▶</button>`)
+      + (O.edition && foisV(o.i) ? `<span class="bv-fois">👁 ${foisV(o.i)}×</span>` : '') + '</div>'; };   // V106 : vue N fois
   /* V95 : la vidéo vue (fermée, ou finie) : « Réécouter » et, à plusieurs téléphones en direct, « Envoyer vers » */
   const VUV = new Set();
   const bvT = (c, k, i, plus) => { const a = allureT(X.envoi.t[k]); return `<button type="button" class="${c} ${a.cls}" style="${a.style.replace(/"/g, '&quot;')}" data-i="${i}"${plus || ''}><span class="contenu">${esc(X.envoi[k])}</span></button>`; };   // V97 : l'allure d'une touche de la page
   const bvActs = i => `<div class="bv-acts">` + bvT('bv-re', 'reecouter', i) + (peutEnvoyer() ? bvT('bv-env', 'envoyer', i, ' aria-haspopup="true"') : '') + (peutEcran() ? bvT('bv-ec', 'ecran', i) : '') + '</div>';
   const peutEnvoyer = () => !O.edition && !!O.envoyerVideo && autresTels(O.partie).length > 0;
   const peutEcran = () => !O.edition && !!O.envoyerVideo && !!window.ECRAN_COMMUN && !!O.partie && O.partie.ensemble === 'chacun' && !!telIci(O.partie);   // V104 D : « Lire sur l'écran commun »
-  function vueVideo(i){ if(VUV.has(i)) return; VUV.add(i); zones().forEach(z => z.querySelectorAll('.bv[data-i="' + i + '"]').forEach(b => { const x = b.querySelector('.bv-voir'); if(x) x.outerHTML = bvActs(i); })); }
-  function regarderV(i){ const o = VV().find(z => z.i === i), v = o && image(o.v.video); if(!v) return; taire(); const g = voirVideo(v, ''); if(!g) return;
+  function vueVideo(i){ const deja = VUV.has(i); VUV.add(i); zones().forEach(z => z.querySelectorAll('.bv[data-i="' + i + '"]').forEach(b => { const x = b.querySelector('.bv-voir, .bv-acts');
+    if(finiV(i)){ if(x) x.outerHTML = `<span class="bv-fin">${esc(X.astuces.vue)}</span>`; } else if(!deja && x && x.classList.contains('bv-voir')) x.outerHTML = bvActs(i); })); }
+  function regarderV(i){ const o = VV().find(z => z.i === i), v = o && image(o.v.video); if(!v || (!O.edition && finiV(i))) return; if(!O.edition){ S.vusN[i] = (S.vusN[i] || 0) + 1; if(foisV(i) && S.vusN[i] === 1 && pgOn('vue')) toastP('vue'); }
+    taire(); const g = voirVideo(v, ''); if(!g) return;
     const fin = () => vueVideo(i), w = g.querySelector('video'); if(w) w.addEventListener('ended', fin);
     const t = setInterval(() => { if(!g.isConnected){ clearInterval(t); fin(); } }, 400); }
   let PARTS = null;
@@ -2255,12 +2537,15 @@ function rendre(hote, data0, opts0){
       carnet: () => `<h2${zk('carnet.titre')}>${esc(X.carnet.titre)}</h2><div class="carnet-boite"><table class="carnet"></table></div><div class="row"><button class="btn ghost verifier t-bloc" type="button"${zk('carnet.verifier')}>${esc(X.carnet.verifier)}</button><button class="btn ghost effacer t-bloc" type="button"${zk('carnet.effacer')}>${esc(X.carnet.effacer)}</button></div><p class="note verif"></p>`,
       cartes: () => hCartes(),   // V47
       ordre: () => hOrdre(),
-      grille: () => hGrille() + (BLOCS.grille.includes('reponse') ? '' : hRepPlus()),   // V48   // V98 : un plateau n'a pas « La réponse » : les autres énigmes, dessous
+      grille: () => hGrille() + (BLOCS.grille.includes('reponse') ? '' : hCompteur() + hRepPlus()),   // V48   // V98 : un plateau n'a pas « La réponse » : les autres énigmes, dessous
       pieges: () => `<p class="note pg-annonce"${zk('pieges.annonce')}>${esc(X.pieges.annonce)}</p>`,   // V73 : l'annonce des pièges
-      reponse: () => (X.modele === 'cartes' ? hRepC()
+      reponse: () => hCompteur() + (X.modele === 'cartes' ? hRepC()
         : X.modele === 'ordre' ? hRepO()   // V69
-        : X.modele === 'simple' && X.reponse.clavier === 'chiffres' ? `<div class="card choix code" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3>${hPave()}</div>`
+        : X.modele === 'simple' && X.reponse.clavier === 'chiffres' ? `<div class="card choix code${serieA() ? ' a-serie' : ''}" tabindex="-1"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3>${serieA() ? hDessin(X.reponse.essais) : ''}${hPave()}</div>`
         : X.modele === 'simple' && X.reponse.clavier === 'lettres' ? hPendu()
+        : X.modele === 'simple' && X.reponse.clavier === 'molettes' ? hMolettes()   // V106
+        : X.modele === 'simple' && X.reponse.clavier === 'paires' ? hPaires()
+        : X.modele === 'simple' && X.reponse.clavier === 'zones' ? hZones()
         : X.modele === 'plan'
         ? `<div class="card choix"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3>${X.reponse.aide ? `<p${zk('reponse.aide')}>${esc(X.reponse.aide)}</p>` : ''}${aMoi('reponse', 'qui') ? `<div class="rp-part" data-rep="reponse.qui">${X.reponse.libQui.trim() ? `<p class="lib"${zk('reponse.libQui')}>${esc(X.reponse.libQui)}</p>` : ''}<div class="row qui"></div><div class="row"><button class="btn full accuser valp t-bloc" data-part="qui" type="button" disabled${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div><p class="rp-ok" data-part="qui" hidden>✓ ${esc(X.reponse.attenteTitre)}</p></div>` : ''}${aMoi('reponse', 'quand') ? `<div class="rp-part" data-rep="reponse.quand">${X.reponse.libQuand.trim() ? `<p class="lib"${zk('reponse.libQuand')}>${esc(X.reponse.libQuand)}</p>` : ''}<div class="row quand"></div><div class="row"><button class="btn full valp t-bloc" data-part="quand" type="button" disabled${zk('reponse.boutonQuand')}>${esc(X.reponse.boutonQuand)}</button></div><p class="rp-ok" data-part="quand" hidden>✓ ${esc(X.reponse.attenteTitre)}</p></div>` : ''}</div>`
         : `<div class="card choix"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="rep" autocomplete="off" autocapitalize="off" aria-label="${esc(X.reponse.question)}"><button class="btn valider t-bloc" type="button"${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div></div>`).replace(/^<div class="card choix/, m => X.modele === 'simple' && (X.plus.reponses || []).length ? (aMoi('reponse', '0') ? '<div data-rep="reponse.0" class="card choix' : '<div hidden class="card choix') : m) + hRepPlus(),   // V86 : les autres réponses ; chacune peut aller sur son téléphone
@@ -2307,7 +2592,7 @@ function rendre(hote, data0, opts0){
       const pl = $r('.plan'); if(pl){ const G = geo(); pl.innerHTML = svgPlan(G); pl.classList.toggle('photo-plan', !!G.photo); pl.classList.toggle('solution', sol); }
       rendreTemoin(); majChoix();
     }
-    poserZones(); poserSous(); poserIndices();
+    poserZones(); poserSous(); poserIndices(); poserPieges();   // V106
     const rep = $r('.rep'); if(rep) rep.value = S.rep;
     if(X.modele === 'plan') dessiner();
   }
@@ -2449,6 +2734,9 @@ function rendre(hote, data0, opts0){
       O.dessinerFen(box, W, {textes: {indice: X.indiceBouton}, actions: {indice: () => demanderIndice(), fermer: () => {}}});
       box.querySelectorAll('.r-indice').forEach(n => n.classList.add('indice')); }));
   }
+  /* V106 (D2) : une énigme rajoutée parle aux autres téléphones par le « direct » de la page : ses gestes portent son numéro ({sous: k}) et reviennent à elle (geste) ;
+     ses indices et ses votes restent ceux de la page (elle n'en envoie pas) */
+  const directSous = k => m => !O.edition && O.direct && m && m.t === 'geste' && m.g && typeof m.g === 'object' ? O.direct({t: 'geste', g: Object.assign({}, m.g, {sous: k})}) : false;
   const SOUS = {};   // V98 : les énigmes rajoutées d'une autre sorte : chacune son jeu (gardé quand la page se redessine)
   function poserSous(){
     const L = X.plus && X.plus.reponses || [];
@@ -2458,8 +2746,8 @@ function rendre(hote, data0, opts0){
       const rq = Object.assign({}, r.enq, {repartir: {ou: so, regles: (X.repartir || {}).regles || null, blocs: {}}});
       let s = SOUS[k]; const cle = JSON.stringify(rq);
       if(!s){ const n = document.createElement('div'); n.className = 'enq-sous';
-        s = SOUS[k] = {n, cle, inst: rendre(n, rq, Object.assign({}, O, {libre: null, suite: false, direct: null, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k)}))}; }
-      else if(s.cle !== cle && s.inst && s.inst.maj){ s.cle = cle; s.inst.maj(rq, Object.assign({}, O, {libre: null, suite: false, direct: null, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k)})); }
+        s = SOUS[k] = {n, cle, inst: rendre(n, rq, Object.assign({}, O, {libre: null, suite: false, direct: directSous(k), sousK: k, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k)}))}; }
+      else if(s.cle !== cle && s.inst && s.inst.maj){ s.cle = cle; s.inst.maj(rq, Object.assign({}, O, {libre: null, suite: false, direct: directSous(k), sousK: k, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k)})); }
       if(!s.isole){ s.isole = true; ['click', 'input', 'change', 'keydown', 'keyup', 'pointerdown', 'pointerup', 'mousedown', 'touchstart', 'dragstart', 'dragover', 'drop', 'contextmenu'].forEach(t => s.n.addEventListener(t, e => e.stopPropagation())); }   // ses touches, ses écritures : les siennes (pas celles de l'énigme 1)
       h.appendChild(s.n); }));
   }
@@ -2482,6 +2770,7 @@ function rendre(hote, data0, opts0){
   }
   function montrerIndice(n, calme){   // la fenêtre de l'indice n (0 : le premier)
     const e = indicesL()[n]; if(!e) return;
+    if(!calme && !O.edition){ S.vBonus = (S.vBonus || 0) + 1; setTimeout(() => { if(racine.isConnected) VV().forEach(o => { if(!finiV(o.i)) zones().forEach(z => z.querySelectorAll('.bv[data-i="' + o.i + '"] .bv-fin').forEach(f => { f.outerHTML = `<button type="button" class="bv-voir" data-i="${o.i}" aria-label="Regarder la vidéo">▶</button>`; })); }); }, 50); }   // V106 : un indice rejoue la vidéo, redonne une écoute
     fenIndice(e[1], n, calme);
   }
   function fenIndice(k, n, calme){   // V95 : l'indice k (son rang dans l'atelier), le n-ième donné : son texte, son image ou sa vidéo, dans sa fenêtre
@@ -2530,7 +2819,8 @@ function rendre(hote, data0, opts0){
     if(bn) bn.onclick = () => repondre(false);
     if(bo && !v.calme) setTimeout(() => { if(bo.isConnected) bo.focus({preventScroll: true}); }, 30);
   }
-  function fermerVote(){ VO = null; hote.querySelectorAll('.enq-gagne.enq-vote').forEach(x => x.remove()); }
+  let voteT = 0;
+  function fermerVote(){ VO = null; clearTimeout(voteT); hote.querySelectorAll('.enq-gagne.enq-vote').forEach(x => x.remove()); }
   function repondre(oui){
     const v = VO; if(!v) return;
     if(X.messages.vote.son === 'voix') taire();
@@ -2555,12 +2845,12 @@ function rendre(hote, data0, opts0){
   }
   function gagne(titre, texte, ailleurs){
     if(O.gagneSous){ S.fin = true; if(!O.edition) son('ok'); O.gagneSous(); return; }
-    if(!ailleurs && X.modele !== 'simple' && (X.plus.reponses || []).some(r => r.enq) && !S.trouve.has(0) && !S.fin){ trouveR(0); return; }   // V98 : l'énigme 1 trouvée, une autre manque : « En attente »   // V98 : une énigme rajoutée : trouvée, elle compte comme une réponse de l'énigme
+    if(!ailleurs && X.modele !== 'simple' && aTrouver().length > 1 && !S.trouve.has(0) && !S.fin){ trouveR(0); return; }   // V98 : l'énigme 1 trouvée, une autre manque : « En attente »   // V98 : une énigme rajoutée : trouvée, elle compte comme une réponse de l'énigme
     S.fin = true; S.bravoVu = true;   // V73 : la fenêtre « gagné » est montrée (un plateau à plusieurs : S.fin arrive avant, avec l'état du chef)
     if(!ailleurs && !O.edition && O.quandGagne) try{ O.quandGagne(titre, texte); }catch(e){}   // V51 : les autres téléphones de la partie le voient
     const suite = !!O.suite && !O.edition;
     bravo(hote, titre, texte, suite ? X.reponse.continuer : X.astuces.rejouer, () => { if(suite && O.quandFini) O.quandFini(); else { S.pos = []; S.t = 0; S.qui = S.quand = null; S.ind = 0; S.rep = ''; S.fin = false; S.bravoVu = false; S.nFaux = 0;
-      S.barrees.clear(); S.carte = null; S.choix = []; S.desig = []; S.justes = ''; S.ordre = null; S.ordreR = null; S.tourne.clear(); S.osel = -1; S.lettres.clear(); S.nErr = 0; S.trouve = new Set(); S.repP = []; Object.assign(S, {pgGo: false, pgT: 0, pgEff: 0, pgBon: 0, pgPluriel: false, pgClav: null, pgPave: null}); S.gp = null; S.gk = 0; S.gbloque = false; S.gquoi = ''; S.rk = 0; S.rn = 0; S.rph = 'lire'; S.rt = 0; S.casses.clear(); S.gvus.clear(); remettre(); tout(); } }, X.messages.bon, O, false,
+      S.barrees.clear(); S.carte = null; S.choix = []; S.desig = []; S.justes = ''; S.ordre = null; S.ordreR = null; S.tourne.clear(); S.osel = -1; S.lettres.clear(); S.nErr = 0; S.trouve = new Set(); S.dits = {}; S.mol = null; S.molOuvert = false; S.paires = {}; S.pSel = -1; S.pJustes = ''; S.zTrouves = new Set(); S.vusN = {}; S.ecoutes = {}; S.vBonus = 0; S.repP = []; Object.assign(S, {pgGo: false, pgT: 0, pgEff: 0, pgBon: 0, pgPluriel: false, pgClav: null, pgPave: null, pgRev: 0, pgBou: 0, pgSans: 0, pgDer0: -99, pgBr: 0, pgCh: 0, pgRel: 0, pgCol: 0, collee: null, lampe: false, lampeFait: false, lampeOn: false, brume: 0, relaisLoin: false}); S.gp = null; S.gk = 0; S.gbloque = false; S.gquoi = ''; S.rk = 0; S.rn = 0; S.rph = 'lire'; S.rt = 0; S.casses.clear(); S.gvus.clear(); remettre(); tout(); } }, X.messages.bon, O, false,
       suite && O.attendreFin ? b => { if(!O.attendreFin()) return false; enAttente(b); return true; } : null, X.fenetres.bon, X.fenP && X.fenP.bon);   // V96 : sa fenêtre   /* V86 (Luc : « Quand c'est une bonne réponse et qu'on clique sur continuer, il faut attendre […] la validation de tous pour que tout le monde ait le temps de lire la phrase ») */
   }
   function secouer(){ const M = X.messages.faux; if(M.son === 'petit') son('non'); if(M.vibrer) vib(200); const c = $r('.choix') || $r('.ordre-g') || $r('.g-plateau'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
@@ -2703,7 +2993,7 @@ function rendre(hote, data0, opts0){
   geste('click', e => {
     const T = e.target, c = s => T.closest(s);
     if(c('.trouve')){ if(O.quandFini && !O.edition) O.quandFini(); return; }   // V46 : la réponse est sur un autre téléphone : on passe à la suite ensemble
-    if(clicV47(c)) return;   // V47
+    T0 = e; if(clicV47(c)) return;   // V47
     if((c('.plan svg') || c('.bacpions')) && !c('.pion')){
       const p = c('.piece'), b = c('.bacpions');
       if(!S.pion){ if(p) astuce(X.astuces.pion); return; }
@@ -2741,6 +3031,10 @@ function rendre(hote, data0, opts0){
     else if((b = c('.valider-p'))) validerP(+b.closest('[data-rp]').dataset.rp);   // V86 : une autre réponse
     else if(c('.indice')) demanderIndice();   // V65 : avec l'accord de tous
   });
+  let T0 = null;
+  function temoinParle(i){ if(O.edition || !pgOn('temoin')) return true; const f = X.pieges.temoin.fois + (S.vBonus || 0), n = S.ecoutes[i] || 0;   // V106 : le témoin pressé
+    if(n >= f){ astuce(X.astuces.presse); vib(40); return false; }
+    S.ecoutes[i] = n + 1; if(!n) toastP('temoin', {n: X.pieges.temoin.fois}); return true; }
   function clicV47(c){   // V47 : les cartes, l'ordre, le pavé, le pendu ; V48 : le plateau ; rend true si le geste est pris
     let b;
     if((b = c('.g-case[data-g]'))){ const ro = O.edition ? null : rolesG(); if(ro && ro.seul){ bougerG(+b.dataset.g); const z = $r('.g-plateau'); if(z) z.focus({preventScroll: true}); } else if(ro && ro.plan && regOn()) dalleD(+b.dataset.g); return true; }   /* V72 : à plusieurs, le téléphone du plan */   // V48 : un pas (sa propre case : attendre)
@@ -2763,13 +3057,14 @@ function rendre(hote, data0, opts0){
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
       if(ecouterEnreg(image(o.v.enreg), o.v.texte, o.v.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } return true; }
     if((b = c('.o-dire'))){ if(Date.now() - (S.rgFin || 0) < 500) return true; if(b.classList.contains('on')){ taire(); return true; } const e = X.ordre.liste[+b.dataset.dire]; if(!e) return true;
+      if(!temoinParle(+b.dataset.dire)) return true;   // V106 : le témoin pressé
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
       if(ecouterEnreg(image(e.enreg), e.texte, e.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } return true; }
     if((b = c('.o-voir'))){ if(Date.now() - (S.rgFin || 0) < 500) return true; const e = X.ordre.liste[+b.dataset.voirO], v = e && image(e.enreg); if(v){ taire(); voirVideo(v, e.qui); } return true; }   // V61 : le témoignage filmé, en grand, avec le son
     if((b = c('.o-vign .tuile[data-p]'))){ if(O.edition || Date.now() - (S.rgFin || 0) < 500) return true;   // V69 : une vignette touchée : on écoute le témoin, on regarde sa vidéo
       const e = X.ordre.liste[+b.dataset.i], en = e && image(e.enreg); if(!e) return true;
       if(X.ordre.sorte === 'videos' && en && en.type === 'video'){ taire(); voirVideo(en, e.qui); }
-      else if(X.ordre.sorte === 'textes'){ if(b.classList.contains('on')){ taire(); return true; } const fini = () => b.classList.remove('on'); if(ecouterEnreg(en, e.texte, e.voix || 'femme', fini)) b.classList.add('on'); }
+      else if(X.ordre.sorte === 'textes'){ if(b.classList.contains('on')){ taire(); return true; } if(!temoinParle(+b.dataset.i)) return true; const fini = () => b.classList.remove('on'); if(ecouterEnreg(en, e.texte, e.voix || 'femme', fini)) b.classList.add('on'); }
       if(!S.rgAstuce){ S.rgAstuce = true; astuce(X.astuces.glisse); }
       return true; }
     if((b = c('.ordre-g.o-rep .tuile[data-p]'))){ if(O.edition || !b.classList.contains('o-flip')) return true;   // V69 : la photo se retourne : son numéro
@@ -2782,6 +3077,12 @@ function rendre(hote, data0, opts0){
       if(n === t){ if(vg){ const g = $r('.o-vign'); if(g) g.classList.add('fini'); } gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return true; }
       const e = $r(vg ? '.o-vrep .o-etat' : '.o-etat'); if(e) e.textContent = X.ordre.bien.replace('{n}', n).replace('{t}', t); rate(null); return true; }
     if((b = c('.pave [data-pk]'))){ chiffre(b.dataset.pk); return true; }
+    if((b = c('[data-mh]'))){ tourner(+b.dataset.mh, -1); return true; }   // V106 : les molettes
+    if((b = c('[data-mb]'))){ tourner(+b.dataset.mb, 1); return true; }
+    if((b = c('[data-pg]'))){ toucherPaire('g', +b.dataset.pg); return true; }   // V106 : les paires
+    if((b = c('[data-pd]'))){ toucherPaire('d', +b.dataset.pd); return true; }
+    if(c('.verifier-pa')){ verifierPaires(); return true; }
+    if((b = c('.zq-ph'))){ toucherZone(T0, b); return true; }   // V106 : toucher la photo
     if((b = c('.lettres [data-l]'))){ lettre(b.dataset.l); return true; }
     return false;
   }
@@ -2820,39 +3121,70 @@ function rendre(hote, data0, opts0){
   }
   function hRepPlus(){   // V86 : les autres réponses de l'énigme (Réponse 2, 3…)
     const L = X.plus && X.plus.reponses || []; if(!L.length || (X.modele !== 'simple' && !L.some(r => r.enq))) return '';   // V98 : une énigme rajoutée : avec toutes les sortes
-    return L.map((r, i) => { const k = i + 1, fait = S.trouve.has(k); if(!aMoi('reponse', String(k))) return '';   // V86 : répartie sur un autre téléphone
+    return L.map((r, i) => { const k = i + 1, fait = r.enq ? S.trouve.has(k) : donnee(k); if(!aMoi('reponse', String(k))) return '';   // V86 : répartie sur un autre téléphone
       if(!r.enq && X.modele !== 'simple') return '';
       if(r.enq) return `<div class="rp-plus rp-sous${fait && !O.edition ? ' fait' : ''}" data-rp="${k}" data-rep="reponse.${k}">` + (fait && !O.edition ? `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>` : `<div class="rp-sous-h" data-rps="${k}"></div>`) + '</div>';   // V98 : une énigme entière   // V98 : dans l'atelier, elle se voit toujours
       return `<div class="card choix rp-plus${fait ? ' fait' : ''}" data-rp="${k}" data-rep="reponse.${k}"><h3${zk('plus.reponses.' + i + '.question')}>${esc(r.question)}</h3>`
         + (fait ? `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>` : `<div class="row" style="flex-wrap:nowrap"><input type="text" class="rep-p" autocomplete="off" autocapitalize="off"${r.type === 'chiffres' ? ' inputmode="numeric"' : ''} aria-label="${esc(r.question)}" value="${esc(S.repP[k] || '')}"><button class="btn valider-p t-bloc" type="button"${zk('plus.reponses.' + i + '.bouton')}>${esc(r.bouton)}</button></div>`) + '</div>'; }).join('');
   }
+  /* V106 (D1) : les réponses à trouver : la 1re (0), et chaque réponse de plus qui se joue (une énigme entière ; une réponse écrite seulement si l'énigme 1 est « simple ») */
+  const aTrouver = () => [0].concat((X.plus && X.plus.reponses || []).map((r, i) => r.enq || X.modele === 'simple' ? i + 1 : 0).filter(Boolean));
+  const toutes = () => X.reponse && X.reponse.ensemble === 'toutes' && aTrouver().length > 1;
+  const donnee = k => S.trouve.has(k) || Object.prototype.hasOwnProperty.call(S.dits, k);   // trouvée, ou donnée (mode « toutes ») : « ✓ Réponse enregistrée »
   function trouveR(k){   // V86 : une réponse trouvée ; toutes : gagné ; sinon « En attente »
-    const n = (X.plus && X.plus.reponses || []).length;
-    if(!n){ gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return; }   // V98 : toutes les sortes
+    if(aTrouver().length < 2){ gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return; }   // V98 : toutes les sortes
     if(!O.edition && O.direct && O.direct({t: 'geste', g: {k: 'trouve', n: k}})){ vib(8); return; }   // à plusieurs : par le serveur, à tous les téléphones (celui-ci aussi)
     recuTrouve(k, true);
   }
-  function recuTrouve(k, ici){
-    const n = (X.plus && X.plus.reponses || []).length; if(S.fin || !Number.isInteger(k) || k < 0 || k > n) return; S.trouve.add(k);
-    if(S.trouve.size >= n + 1){ gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return; }
-    tout(); marquerR(); if(ici) attendre(); else pasRep();   // V98 : les autres téléphones : « Pour ceux qui n'ont pas répondu »
+  function recuTrouve(k, ici, calme){
+    const L = aTrouver(); if(S.fin || !Number.isInteger(k) || !L.includes(k)) return; S.trouve.add(k); delete S.dits[k];
+    if(L.every(z => S.trouve.has(z))){ gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return; }
+    if(toutes() && L.every(donnee)){ juger(ici, calme); return; }
+    tout(); marquerR(); if(calme) return; if(ici) attendre(); else pasRep();   // V98 : les autres téléphones : « Pour ceux qui n'ont pas répondu »
+  }
+  /* V106 : mode « toutes » : une réponse écrite (ou un code) donnée est enregistrée sans dire si elle est juste ; quand toutes sont données : « Justes : 2 sur 3 »,
+     les justes restent, on redonne les fausses. À plusieurs : par le serveur (« geste » {k: 'dit'}), chaque téléphone juge de la même façon */
+  function donner(k, ok){
+    if(!toutes()){ if(ok) trouveR(k); return false; }
+    if(!O.edition && O.direct && O.direct({t: 'geste', g: {k: 'dit', n: k, ok: !!ok}})){ vib(8); return true; }
+    recuDit(k, !!ok, true); return true;
+  }
+  function recuDit(k, ok, ici, calme){
+    const L = aTrouver(); if(S.fin || !L.includes(k) || S.trouve.has(k)) return; S.dits[k] = !!ok; S.justes = '';
+    if(L.every(donnee)){ juger(ici, calme); return; }
+    tout(); marquerR(); if(calme) return; if(ici) attendre(); else pasRep();
+  }
+  function juger(ici, calme){
+    const L = aTrouver(), n = L.filter(z => S.trouve.has(z) || S.dits[z] === true).length;
+    if(n === L.length){ L.forEach(z => S.trouve.add(z)); S.dits = {}; gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return; }
+    Object.keys(S.dits).forEach(z => { if(S.dits[z] === true) S.trouve.add(+z); }); S.dits = {};   // les justes restent : on ne redonne que les fausses
+    S.justes = (X.reponse.justes || ATTENTE.justes).replace('{n}', n).replace('{t}', L.length); S.repP = []; S.rep = '';
+    tout(); if(calme) return; if(ici) rate(null); else secouer();
+  }
+  function hCompteur(){   // V106 : « 1 sur 3 trouvées » et une pastille par énigme (✓ trouvée) ; dans l'atelier aussi (il s'écrit dans « Gestion des réponses multiples »)
+    const L = aTrouver(); if(L.length < 2) return ''; const R = X.reponse, n = L.filter(z => S.trouve.has(z)).length, t = String(R.compteur || '');
+    const pas = L.map((z, i) => `<span class="rp-pas${S.trouve.has(z) ? ' ok' : donnee(z) ? ' dit' : ''}">${i + 1}${S.trouve.has(z) ? ' ✓' : ''}</span>`).join('');
+    return `<div class="rp-compteur" aria-live="polite">${t.trim() ? `<span class="rp-c-t"${zk('reponse.compteur')}>${esc(t.replace('{n}', n).replace('{t}', L.length))}</span>` : ''}<span class="rp-pass">${pas}</span>${S.justes ? `<span class="rp-justes"${zk('reponse.justes')}>${esc(S.justes)}</span>` : ''}</div>`;
   }
   function marquerR(){   // la réponse de l'énigme trouvée, d'autres manquent : « ✓ Réponse enregistrée » à sa place
-    if(!S.trouve.has(0) || S.fin) return; zones().forEach(z => z.querySelectorAll('.card.choix:not(.rp-plus) .rep').forEach(i => { if(i.closest('.enq-sous')) return;   // V98 : pas celle d'une énigme rajoutée
+    if(!donnee(0) || S.fin) return; zones().forEach(z => z.querySelectorAll('.card.choix:not(.rp-plus) .rep').forEach(i => { if(i.closest('.enq-sous')) return;   // V98 : pas celle d'une énigme rajoutée
       const r = i.closest('.row'); if(r) r.outerHTML = `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>`; }));
   }
   function validerP(k){
-    const r = (X.plus && X.plus.reponses || [])[k - 1], v = norm(S.repP[k] || ''); if(!r || !v || S.fin || S.trouve.has(k)) return;
-    const ok = r.acceptes.map(norm).filter(Boolean);
-    if(ok.some(a => v === a || (r.type !== 'chiffres' && v.includes(a)))) trouveR(k); else { rate(null); S.repP[k] = ''; const z = $r(`[data-rp="${k}"] .rep-p`); if(z) z.value = ''; }
+    const r = (X.plus && X.plus.reponses || [])[k - 1], v = norm(S.repP[k] || ''); if(!r || !v || S.fin || donnee(k)) return;
+    const ok = r.acceptes.map(norm).filter(Boolean), bon = ok.some(a => juste(v, a, r.type === 'chiffres', S.repP[k]));
+    if(donner(k, bon)) return;
+    if(bon) trouveR(k); else { rate(null); S.repP[k] = ''; const z = $r(`[data-rp="${k}"] .rep-p`); if(z) z.value = ''; }
   }
   function valider(){
     if(X.modele === 'ordre'){ validerO(); return; }
-    if(X.modele === 'simple' && S.trouve.has(0)) return;
+    if(X.modele === 'simple' && donnee(0)) return;
     const v = norm(S.rep); if(!v || S.fin) return;
-    const ok = X.reponse.acceptes.map(norm).filter(Boolean), code = X.reponse.clavier === 'chiffres';
-    if(ok.some(a => v === a || (!code && v.includes(a)))) trouveR(0);
-    else { rate(null); if(code){ S.rep = ''; setTimeout(() => { const c = $r('.code-cases'); if(c) c.innerHTML = hCases(); }, 500);   // V47 : un mauvais code s'efface
+    const ok = X.reponse.acceptes.map(norm).filter(Boolean), code = X.reponse.clavier === 'chiffres', bon = ok.some(a => juste(v, a, code, S.rep));
+    if(donner(0, bon)){ if(code){ S.rep = ''; } return; }
+    if(bon) trouveR(0);
+    else { if(serieA() && X.reponse.serie.avance === 'erreurs'){ S.nErr++; majDessin(); if(S.nErr >= X.reponse.essais){ catastrophe(); if(code){ S.rep = ''; setTimeout(() => { const c = $r('.code-cases'); if(c) c.innerHTML = hCases(); }, 500); } return; } }   // V106 : la série avance à chaque erreur
+      rate(null); if(code){ collerTouche(); S.rep = ''; setTimeout(() => { const c = $r('.code-cases'); if(c) c.innerHTML = hCases(); }, 500);   // V47 : un mauvais code s'efface
       if(pgOn('melange')){ S.pgPave = melangerL('0123456789'.split('')); setTimeout(() => { const z = $r('.code .pave'), h = hPave(); if(z) z.outerHTML = h.slice(h.indexOf('<div class="pave">'), h.indexOf('<div class="row">')); toastP('melange'); }, 700); } } }   // V73 : les chiffres changent de place
   }
   ecouter(racine); remettre(); tout();
@@ -2869,6 +3201,7 @@ function rendre(hote, data0, opts0){
     message(k, i, calme){   // V42 : l'atelier montre un message dans l'aperçu (« ▶ Voir ce message ») ; V62 : calme, pendant qu'on l'écrit : sans son, sans secousse, et il reste (k vide : il s'en va)
       if(!k || calme){ VO = null; hote.querySelectorAll('.enq-gagne, .enq-fenp-toast').forEach(x => x.remove()); hote.querySelectorAll('.enq-toast').forEach(x => { clearTimeout(x._t); x.classList.remove('on'); }); if(!k) return; }   // calme : un seul message à la fois
       if(k === 'pieges'){ annoncerP(true); return; }   // V101
+      if(k === 'appel'){ appelArrive(true); return; }   // V106 : le coup de téléphone, vu dans l'atelier
       if(k === 'piege' || k === 'astuce'){ const t = roleT(fenW(k), 'texte') || ''; toastFen(hote, t, fenW(k), '', O, true, {texte: t}); return; }
       if(k === 'vote'){ VO = {calme: true, n: 0, votes: {}, tous: [], moi: 0}; fenetreVote(); return; }   // V65 : la demande d'un indice
       if(k === 'indice'){ if(/^k\d+$/.test(String(i))){ const r = +String(i).slice(1), L = indicesL(), n = L.findIndex(z => z[1] === r); if(r < X.indices.length) fenIndice(r, n < 0 ? L.length : n, !!calme); return; }   // V95 : l'indice r de l'atelier (même vide)
@@ -2887,11 +3220,15 @@ function rendre(hote, data0, opts0){
       if(!m || S.fin || O.edition) return;
       const moi = +(O.partie && O.partie.moi) || 0, de = +m.moi || 0;
       if(m.etat === 'demande'){
-        if(VO && (VO.id === m.id || !VO.local)) return;   // un vote déjà en cours
+        if(VO && VO.id === m.id) return;
+        if(VO && !VO.local && !VO.calme && !(de < VO.de || (de === VO.de && String(m.id) < String(VO.id)))) return;   // V106 : deux demandes en même temps : une seule, celle du plus petit numéro (tous les téléphones gardent la même)
         const tous = (Array.isArray(m.tous) ? m.tous : []).filter(t => t && +t.moi > 0).map(t => ({moi: +t.moi, prenom: txt(t.prenom)}));
         [[de, m.de], [moi, joueursO().filter(j => (+j.tel || 1) === moi).map(j => j.prenom).join(' et ')]].forEach(([x, pr]) => { if(x > 0 && !tous.some(t => t.moi === x)) tous.push({moi: x, prenom: txt(pr)}); });
         if(VO) fermerVote();
-        VO = {id: m.id, n: Math.max(0, +m.n || 0), votes: {[de]: true}, tous, moi};
+        VO = {id: m.id, de, n: Math.max(0, +m.n || 0), votes: {[de]: true}, tous, moi};
+        const v0 = VO; clearTimeout(voteT); voteT = setTimeout(() => { if(VO !== v0 || S.fin) return;   // V106 : 60 s sans réponse : on continue sans ceux qui n'ont pas répondu
+          const absents = v0.tous.filter(t => v0.votes[t.moi] !== true && v0.votes[t.moi] !== false); if(!absents.length) return;
+          v0.tous = v0.tous.filter(t => !absents.includes(t)); astuce(vt('delai', {prenom: absents.map(t => t.prenom || '…').join(' et ')})); verifierVote(); }, DELAI_VOTE*1000);
         verifierVote(); return;
       }
       if(!VO || VO.local || m.id !== VO.id) return;
@@ -2901,14 +3238,20 @@ function rendre(hote, data0, opts0){
     },
     regle(i){ if(X.modele !== 'grille' || !X.grille.regles) return; const R = X.grille.regles; S.rk = S.rn = Math.max(0, Math.min(R.liste.length - 1, Math.round(+i) || 0)); S.rph = 'lire'; S.rt = R.lire; majRegle(); majGrille(); },   // V72 : l'atelier montre cette règle dans l'aperçu
     geste(m){   // V71 : un geste venu du serveur (celui de ce téléphone aussi) : une flèche (le chef fait le pas), ou l'état du plateau (les autres)
-      if(m && !O.edition && X.modele === 'simple' && m.g && m.g.k === 'trouve'){ recuTrouve(+m.g.n, +m.moi === +((O.partie || {}).moi || 0)); return; }   // V86 : une réponse trouvée sur un téléphone
+      if(m && !O.edition && m.g && Number.isInteger(+m.g.sous) && +m.g.sous > 0){ const s = SOUS[+m.g.sous], g = Object.assign({}, m.g); delete g.sous; if(s && s.inst && s.inst.geste) s.inst.geste(Object.assign({}, m, {g})); return; }   // V106 (D2) : un geste d'une énigme rajoutée (son plateau à rôles, son plan) : à elle
+      if(m && !O.edition && m.g && m.g.k === 'mol'){ recuMol(+m.g.i, +m.g.v); return; }   // V106 : une molette tournée sur un téléphone
+      if(m && !O.edition && m.g && m.g.k === 'zone'){ recuZone(+m.g.i); return; }   // V106 : un endroit trouvé sur la photo
+      if(m && !O.edition && m.g && m.g.k === 'dit'){ recuDit(+m.g.n, !!m.g.ok, !m.rejoue && +m.moi === +((O.partie || {}).moi || 0), !!m.rejoue); return; }   // V106 : mode « toutes » : une réponse donnée sur un téléphone
+      if(m && !O.edition && m.g && m.g.k === 'trouve'){ recuTrouve(+m.g.n, !m.rejoue && +m.moi === +((O.partie || {}).moi || 0), !!m.rejoue); return; }   // V106 : rejoue : un téléphone rechargé, sans fenêtre   // V86 : une réponse trouvée sur un téléphone ; V106 (D1) : quelle que soit la sorte de l'énigme 1 (cartes, ordre, plateau, plan)
       if(m && !O.edition && X.modele === 'plan' && m.g && m.g.k === 'rep'){ recuPart(m.g.part === 'qui' ? 'qui' : 'quand', m.g.v, +m.moi === +((O.partie || {}).moi || 0)); return; }   // V83 : une réponse validée, sur un téléphone
       if(!m || O.edition || X.modele !== 'grille' || !m.g || typeof m.g !== 'object') return; const ro = rolesG();
       if(m.g.k === 'veut' && ro.chef && !ro.seul && (DIRS_G.some(d => d[0] === m.g.d) || m.g.d === 'attendre')) pasG(m.g.d);
       else if(m.g.k === 'dalle' && ro.chef && !ro.seul && regOn() && Number.isInteger(m.g.q) && (!m.moi || ro.T[ro.h] === +m.moi)) bougerG(m.g.q);   // V72 : le téléphone du plan a touché une dalle
       else if(m.g.k === 'etat' && !ro.chef) etatG(m.g);
     },
-    part(moi){ if(VO && !VO.local && !VO.calme){ VO.tous = VO.tous.filter(t => t.moi !== +moi || t.moi === VO.moi); verifierVote(); } },   // V65 : un téléphone qui s'en va ne compte plus
+    arrive(moi){ Object.values(SOUS).forEach(z => { if(z.inst && z.inst.arrive) z.inst.arrive(moi); }); if(PARTIS.delete(+moi) && X.modele === 'grille' && !S.fin) tout(); },   // V106 : revenu : il reprend sa place
+    part(moi){ Object.values(SOUS).forEach(z => { if(z.inst && z.inst.part) z.inst.part(moi); }); if(+moi > 0 && +moi !== +((O.partie || {}).moi || 0) && X.modele === 'grille' && !PARTIS.has(+moi)){ PARTIS.add(+moi); if(!S.fin){ tout(); diffG(); } }   // V106 : le chef parti : le suivant fait les pas
+      if(VO && !VO.local && !VO.calme){ VO.tous = VO.tous.filter(t => t.moi !== +moi || t.moi === VO.moi); verifierVote(); } },   // V65 : un téléphone qui s'en va ne compte plus
     gagneAilleurs(prenom, titre, texte){ if(S.bravoVu || O.edition) return; gagne(titre || X.reponse.gagneTitre || 'Trouvé !', [prenom ? prenom + ' a trouvé.' : '', texte || ''].filter(Boolean).join(' '), true); },   // V51 : trouvé sur un autre téléphone
     detruire(){ clearTimeout(effT); clearInterval(tP); clearInterval(tR); taire(); if(glisse && glisse.f) glisse.f.remove(); glisse = null; if(ro) ro.disconnect();
       ecoutes.forEach(z => { GESTES.forEach(([t, f, o]) => z.removeEventListener(t, f, o)); if(z !== racine){ z.innerHTML = ''; z.classList.remove('solution'); } }); ecoutes.clear();
@@ -3379,6 +3722,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 105, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 106, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, ecranLa, ECRAN_TEL, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

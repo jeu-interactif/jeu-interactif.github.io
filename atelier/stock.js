@@ -221,7 +221,7 @@ window.STOCK_ENIGMES = {
   'q-ment': {
     comment: 'Le joueur lit les trois choses sûres de la soirée, puis le témoignage de chacun (sur sa carte) ; il écarte ceux qui tiennent debout et accuse celui qui ment.',
     plusieurs: 'Le plus âgé lit les choses sûres (Réflexion) ; le plus jeune écarte les témoignages qui tiennent debout (Facile) ; l’adolescent accuse le menteur (Sympathique).',
-    enigme: {modele: 'cartes', titre: 'Qui ment ?', etiquettes: ['Témoignages', 'Déduction'], photo: 'i-piece-salon',
+    enigme: {modele: 'cartes', titre: 'Une voix ne colle pas', etiquettes: ['Témoignages', 'Déduction'], photo: 'i-piece-salon',
       texte: 'Trois choses sont sûres, ce soir-là :\n— il a plu sans s’arrêter de 20 h à 22 h ;\n— le courant a été coupé de 21 h 00 à 21 h 10 ;\n— le portail du jardin est fermé à clé depuis 19 h 30.\nCinq invités disent ce qu’ils faisaient. L’un d’eux ment : son témoignage ne tient pas debout.',
       cartes: {titre: 'Les témoignages', aide: 'Touche une carte pour l’écarter ; touche-la encore pour la reprendre.', liste: [
         carte('c-claire', 'Claire', '« À 20 h 30, je lisais au salon, près du feu. »', V('claire-sorel')),
@@ -239,10 +239,116 @@ window.STOCK_ENIGMES = {
     plusieurs: 'Le plus âgé lit les témoignages (Réflexion) ; l’adolescent place les pions sur le plan (Sympathique) ; le plus jeune accuse (Facile).'
   },
 
+  /* ---- V106 (proposition V106, partie 3) : dix énigmes de plus ; les images qui manquent ont leur « ce qu'elle doit montrer » (📷 À faire), rien n'est fabriqué ---- */
+  'q-molettes': {   // 3.7
+    comment: 'Un vrai cadenas de valise : le joueur fait tourner chaque molette (▲ ▼) ; il s’ouvre tout seul quand la combinaison est la bonne.',
+    plusieurs: 'Une molette par téléphone (Répartir) et un indice pour chacune : le cadenas est commun, il faut se parler.',
+    enigme: {modele: 'simple', titre: 'La malle du grenier', etiquettes: ['Seul ou à plusieurs', 'Cadenas'], photo: '', photoIdee: 'Une vieille malle de voyage en cuir, au grenier du manoir, fermée par un cadenas doré à 4 molettes ; une lucarne laisse passer un rayon de lumière.',
+      texte: 'La malle de Victor est fermée par un cadenas à quatre molettes. Sur l’étiquette, de sa main : « Rouge comme le vase, bleu comme la porte, vert comme le jardin, jaune comme la pendule. » Mets les couleurs dans cet ordre.',
+      reponse: {question: 'Le cadenas de la malle', acceptes: ['RBVJ'], clavier: 'molettes', molettes: 'couleurs', gagneTitre: 'Clac ! Le cadenas s’ouvre.', gagneTexte: 'Dans la malle : le carnet de Victor, et une clé dorée.', faux: 'Le cadenas reste fermé.'},
+      indices: ['Il y a quatre molettes : une couleur par objet, dans l’ordre de la phrase.', 'Le vase… rouge. La porte… bleue.', 'Rouge, bleu, vert, jaune.']}
+  },
+  'q-video-une': {   // 3.1
+    comment: 'Une courte vidéo ne passe qu’une fois (la touche ▶ disparaît ensuite) ; puis une question sur un détail. Un indice la rejoue une fois.',
+    plusieurs: 'La même vidéo passe chez tous, et chaque téléphone reçoit une question différente (Répartir) : toutes les réponses ensemble ouvrent la suite.',
+    enigme: {modele: 'simple', titre: 'Ce qu’a vu la caméra du hall', etiquettes: ['Observation', 'À plusieurs'], photo: '', video: {video: '', fois: 1, idee: 'Le hall du manoir, filmé d’en haut par une caméra de surveillance, 8 secondes : 3 bougies allumées sur la console, une femme en manteau rouge traverse de gauche à droite, la pendule marque 22 h 10.'},
+      texte: 'La caméra du hall a tout filmé, mais la vidéo ne se regarde qu’une fois. Regarde bien… puis réponds.',
+      reponse: {question: 'Combien de bougies sur la console ?', acceptes: ['3', 'trois'], gagneTitre: 'Bien vu !', gagneTexte: 'Trois bougies, un manteau rouge, 22 h 10 : la caméra n’a rien raté, toi non plus.', faux: 'Ce n’est pas ça.', ensemble: 'toutes'},
+      plus: {reponses: [{type: 'texte', question: 'De quelle couleur est le manteau ?', acceptes: ['rouge']}, {type: 'chiffres', question: 'Quelle heure marque la pendule ? (4 chiffres)', acceptes: ['2210']}]},
+      indices: ['Compte ce qui brille sur la console.', 'Regarde qui passe, et ce qu’elle porte.']}
+  },
+  'q-differences': {   // 3.8
+    comment: 'La même pièce, retouchée : le joueur touche sur la photo chaque chose qui a changé ; « 3 sur 5 trouvées ».',
+    plusieurs: 'L’un a la vraie photo (dans la photo de l’énigme), l’autre la photo truquée (Répartir) : ils se décrivent ce qu’ils voient.',
+    enigme: {modele: 'simple', titre: 'Le salon, avant et après', etiquettes: ['Observation', 'À deux'], photo: 'i-piece-salon',
+      texte: 'Quelqu’un est passé au salon pendant la coupure de courant. Compare avec la photo d’avant : touche sur la photo d’après tout ce qui a changé.',
+      reponse: {question: 'Touche les 5 changements', clavier: 'zones', zones: {photo: '', photoIdee: 'Le même salon, le même cadrage, avec seulement 5 changements : le cadre au-dessus de la cheminée a disparu, une tasse en plus sur la table basse, le rideau de gauche est tiré, la lampe est éteinte, un livre rouge par terre.',
+        liste: [{x: 50, y: 18, r: 9, nom: 'Le cadre disparu'}, {x: 46, y: 68, r: 7, nom: 'La tasse en plus'}, {x: 10, y: 40, r: 10, nom: 'Le rideau tiré'}, {x: 82, y: 38, r: 8, nom: 'La lampe éteinte'}, {x: 30, y: 86, r: 8, nom: 'Le livre par terre'}]},
+        gagneTitre: 'Les 5 changements !', gagneTexte: 'Le cadre a disparu : c’est lui que le voleur voulait.', faux: 'Pas là.'},
+      indices: ['Regarde d’abord les murs.', 'Puis la table basse, et le sol.']}
+  },
+  'q-quidit': {   // 3.6
+    comment: 'Le joueur écoute chaque voix (à gauche), puis touche le visage qui va avec (à droite) ; « Vérifier » dit combien sont bien reliées.',
+    plusieurs: 'Les voix sur un téléphone, les portraits sur un autre (Répartir) : il faut se parler.',
+    enigme: {modele: 'simple', titre: 'Les voix du répondeur', etiquettes: ['Témoignages', 'Écoute'], photo: '',
+      texte: 'Le répondeur de Victor a gardé quatre messages, sans les noms. Chaque voix laisse échapper un détail : son métier, son âge, la pièce où elle est. Relie chaque message à son invité.',
+      reponse: {question: 'Qui a laissé quel message ?', clavier: 'paires', bouton: 'Vérifier', paires: [
+        {g: '« J’ai fini de développer les photos de la soirée, je te les apporte. »', gVoix: 'homme', d: 'Malik', dPhoto: 'i-visage-malik-benali'},
+        {g: '« Le jardin est trempé, j’ai rentré les pots de la véranda. »', gVoix: 'femme', d: 'Jeanne', dPhoto: 'i-visage-jeanne-vignal'},
+        {g: '« J’ai fermé le portail à clé, comme tu me l’as demandé. »', gVoix: 'femme', d: 'Inès', dPhoto: 'i-visage-ines-vidal'},
+        {g: '« Les informations de ce soir ? Je les ai manquées, figure-toi. »', gVoix: 'homme', d: 'Gabriel', dPhoto: 'i-visage-gabriel-roussel'}],
+        gagneTitre: 'Tout est relié !', gagneTexte: 'Et Gabriel avoue qu’il n’a pas vu les informations…', faux: 'Pas encore.'},
+      indices: ['Malik est photographe.', 'Inès est celle qui ferme le portail.']}
+  },
+  'q-bd': {   // 5.2
+    comment: 'Une bande dessinée en désordre : chaque case a sa bulle, posée par le jeu (jamais écrite dans l’image). Le joueur remet les cases dans l’ordre.',
+    plusieurs: 'Une case par téléphone (Répartir) : chacun lit la sienne à voix haute, puis on décide ensemble.',
+    enigme: {modele: 'ordre', titre: 'La nuit où le gâteau a disparu', etiquettes: ['BD', 'Ordre'], photo: '',
+      texte: 'Les cases de la BD sont tombées en vrac. Remets-les dans l’ordre pour savoir qui a mangé le gâteau.',
+      ordre: {sorte: 'bd', titre: 'La BD en désordre', verifier: 'Vérifier l’ordre', liste: [
+        {id: 'bd-1', photo: '', photoIdee: 'Style BD aquarelle : la cuisine du manoir, le soir ; un beau gâteau au chocolat sur la table ; Victor le pose et sourit.', bulle: 'Il refroidit, on le mange demain !', bulleQui: 'Victor', coin: 'hg'},
+        {id: 'bd-2', photo: '', photoIdee: 'Même cuisine, même cadrage, la nuit : la lumière est éteinte, un chat tigré roux saute sur la table.', bulle: 'Miaou…', bulleQui: 'Le chat', coin: 'hd'},
+        {id: 'bd-3', photo: '', photoIdee: 'Même cuisine, la nuit : le chat lèche le gâteau, une part manque.', bulle: 'Miam !', bulleQui: 'Le chat', coin: 'bg'},
+        {id: 'bd-4', photo: '', photoIdee: 'Même cuisine, le matin : Victor découvre le gâteau entamé, le chat dort sur une chaise, du chocolat sur les moustaches.', bulle: 'Qui a fait ça ?!', bulleQui: 'Victor', coin: 'hd'}]},
+      reponse: {gagneTitre: 'Le coupable a des moustaches !', gagneTexte: 'Du chocolat sur les moustaches : c’est le chat.', faux: 'Pas encore : suis le gâteau.'},
+      indices: ['Le gâteau est entier au début.', 'La nuit vient avant le matin.']}
+  },
+  'q-manquante': {   // 3.2
+    comment: 'Une BD de 4 cases dont la 3e est vide (dans la photo de l’énigme) ; en dessous, des cases possibles : une seule va dans le trou.',
+    plusieurs: 'Une case possible par téléphone (Répartir) : chacun décrit la sienne.',
+    enigme: {modele: 'cartes', titre: 'Que s’est-il passé entre les deux ?', etiquettes: ['BD', 'Logique'], photo: '', photoIdee: 'Une planche de BD de 4 cases (style aquarelle) : 1. Victor pose une échelle contre la bibliothèque ; 2. il monte, une boîte dans les mains ; 3. (vide, un point d’interrogation) ; 4. l’échelle est par terre, la boîte ouverte, Victor assis par terre, étourdi.',
+      texte: 'Il manque la case 3. Laquelle va dans le trou ? Une seule colle avec la case 2 et la case 4.',
+      cartes: {titre: 'Les cases possibles', aide: 'Touche une case pour l’écarter.', liste: [
+        {id: 'cm-a', nom: 'A', texte: 'Le chat passe entre les pieds de l’échelle, qui glisse.', photo: '', photoIdee: 'Style BD : le chat roux file entre les pieds de l’échelle, qui commence à glisser ; Victor en haut, la boîte dans les mains.'},
+        {id: 'cm-b', nom: 'B', texte: 'Victor redescend tranquillement, la boîte fermée.', photo: '', photoIdee: 'Style BD : Victor redescend l’échelle calmement, la boîte bien fermée.'},
+        {id: 'cm-c', nom: 'C', texte: 'Victor range la boîte en haut et sourit.', photo: '', photoIdee: 'Style BD : Victor pose la boîte sur l’étagère du haut, content.'}]},
+      reponse: {question: 'Quelle case va dans le trou ?', bonne: 'cm-a', bouton: 'Choisir', gagneTitre: 'C’est bien ça !', gagneTexte: 'Le chat a fait glisser l’échelle : voilà pourquoi la boîte est ouverte par terre.', faux: 'Avec cette case, la case 4 ne s’explique pas.'},
+      indices: ['Dans la case 4, l’échelle est par terre.', 'Qui se faufile partout dans le manoir ?']}
+  },
+  'q-etiquettes': {   // 3.4
+    comment: 'Le maître du jeu imprime 4 étiquettes (« Imprimer les étiquettes ») et les cache dans la maison ; chaque devinette dit où chercher ; chaque mot trouvé se tape dans sa case.',
+    plusieurs: 'Une devinette et une case par téléphone (Répartir) : chacun part chercher de son côté.',
+    enigme: {modele: 'simple', titre: 'Les 4 étiquettes du manoir', etiquettes: ['Dans la vraie maison', 'À plusieurs'], photo: '',
+      texte: 'Quatre étiquettes sont cachées dans la maison. Trouve-les, et tape le mot de chacune.\n1. Là où dorment les fourchettes.\n2. Sous ce qui sonne le matin.\n3. Derrière ce qui garde le froid.\n4. Là où l’on s’essuie les pieds.',
+      reponse: {question: 'Étiquette 1', acceptes: ['BOUGIE'], ensemble: 'toutes', gagneTitre: 'Les 4 étiquettes !', gagneTexte: 'BOUGIE, 7, NORD, CLÉ : la suite de l’enquête peut commencer.', faux: 'Ce n’est pas le mot de cette étiquette.'},
+      plus: {reponses: [{type: 'chiffres', question: 'Étiquette 2', acceptes: ['7']}, {type: 'texte', question: 'Étiquette 3', acceptes: ['nord']}, {type: 'texte', question: 'Étiquette 4', acceptes: ['cle', 'clé']}]},
+      indices: ['1 : un tiroir de la cuisine.', '2 : le réveil.', '3 : le réfrigérateur. 4 : le paillasson.']}
+  },
+  'q-appel': {   // 3.3
+    comment: 'Au milieu du tableau, un téléphone sonne : « Appel de Victor… » ; celui qui décroche entend le message, puis le raconte aux autres.',
+    plusieurs: 'Le message n’est que sur un téléphone (Répartir : « Le coup de téléphone ») ; avec un seul téléphone, il sonne quand même.',
+    enigme: {modele: 'simple', titre: 'Victor appelle', etiquettes: ['Dans la vraie maison', 'Surprise'], photo: 'i-piece-bureau',
+      texte: 'Le bureau de Victor est fermé. Attends… un téléphone va sonner.',
+      appel: {on: true, apres: 20, de: 'Victor', texte: 'C’est moi, Victor ! Je n’ai pas le temps : le code du bureau, c’est le nombre de marches de l’escalier, plus un. Vite !', voix: 'homme'},
+      reponse: {question: 'Le code du bureau', acceptes: ['15'], clavier: 'chiffres', gagneTitre: 'La porte du bureau s’ouvre.', gagneTexte: 'Merci Victor !', faux: 'Ce n’est pas le bon code.'},
+      indices: ['Écoute bien le message : un nombre de quoi ?', 'Compte les marches, puis ajoute un.']}
+  },
+  'q-gateau': {   // 3.9
+    comment: 'Un code à trouver avant que le gâteau brûle : la série d’images avance avec le temps. S’il brûle, pas de défaite : un gâteau neuf, et un indice offert.',
+    plusieurs: 'Les indices du code sont répartis sur les téléphones.',
+    enigme: {modele: 'simple', titre: 'Le gâteau va brûler', etiquettes: ['Course contre la montre', 'Code'], photo: '',
+      texte: 'Le four est bloqué ! Pour l’ouvrir, il faut le code de Victor : l’année de naissance de sa grand-mère, écrite au dos de la recette… 19, puis le nombre de bougies de son dernier anniversaire.',
+      reponse: {question: 'Le code du four', acceptes: ['1987'], clavier: 'chiffres', essais: 4, dessin: 'serie', serie: {avance: 'temps', secondes: 20, fin: 'Le gâteau a brûlé ! Un gâteau neuf… et un indice.', images: [
+        {image: '', idee: 'Un four vu de face, porte vitrée : un gâteau cru dans son moule, la lumière du four allumée (style aquarelle).'},
+        {image: '', idee: 'Le même four, le même cadrage : le gâteau a levé, il est doré.'},
+        {image: '', idee: 'Le même four : le gâteau est bien brun, un petit filet de fumée.'},
+        {image: '', idee: 'Le même four : le gâteau noircit, de la fumée grise.'},
+        {image: '', idee: 'Le même four : le gâteau est noir, la fumée remplit la vitre (la catastrophe).'}]},
+        gagneTitre: 'Sauvé !', gagneTexte: 'Le four s’ouvre juste à temps : le gâteau est parfait.', faux: 'Mauvais code !'},
+      indices: ['Le code a 4 chiffres et commence par 19.', 'Le dernier anniversaire : 87 bougies.']}
+  },
+  'q-gros-plan': {   // 3.5
+    comment: 'Une photo prise chez soi de très près (le motif du tapis, la poignée du buffet) : « Qu’est-ce que c’est, et où ? » Chaque indice montre la photo un peu plus large.',
+    plusieurs: 'Un gros plan différent par téléphone : les premières lettres des objets donnent le mot final.',
+    enigme: {modele: 'simple', titre: 'La photo de très près', etiquettes: ['Dans la vraie maison', 'Observation'], photo: '', photoIdee: 'Une photo prise chez soi, de très très près : un détail d’un objet de la maison (le motif d’un tapis, la poignée d’un buffet…). À demander à quelqu’un de la famille (« de très près »).',
+      texte: 'Cette photo a été prise ici, dans la maison, de très près. Qu’est-ce que c’est ?',
+      reponse: {question: 'Qu’est-ce que c’est ?', acceptes: ['poignee', 'la poignee', 'poignee du buffet'], gagneTitre: 'Bien vu !', gagneTexte: 'La poignée du buffet de l’entrée.', faux: 'Regarde encore…'},
+      indices: ['C’est en métal.', 'On le tire pour ouvrir.', 'Dans l’entrée…']}
+  },
   'q-alarme': {
     comment: 'Le joueur lit l’indice du code, puis le compose sur le pavé de chiffres, comme sur un vrai digicode.',
     plusieurs: '« Il y en a un qui a le digicode et l’autre qui a l’énigme » : le plus âgé lit l’indice (Réflexion), le plus jeune compose le code (Facile), l’adolescent garde les indices (Sympathique).',
-    enigme: {modele: 'simple', titre: 'Désarmer l’alarme', etiquettes: ['Seul ou à plusieurs', 'Réflexion'], photo: 'i-digicode',
+    enigme: {modele: 'simple', titre: '21 h 45, l’heure des horloges', etiquettes: ['Seul ou à plusieurs', 'Réflexion'], photo: 'i-digicode',
       texte: 'Victor oublie toujours son code. Alors il l’a caché dans un petit mot, glissé sous le paillasson :\n« Mon code, c’est l’heure où je remonte toutes mes horloges, chaque soir. À cette heure-là, la grande aiguille est sur le 9, et la petite entre le 9 et le 10. »\nCompose les quatre chiffres de cette heure (20 h 30 s’écrirait 2030).',
       reponse: {question: 'Le code de l’alarme', acceptes: ['2145'], clavier: 'chiffres', gagneTitre: 'L’alarme se tait.', gagneTexte: '21 h 45 : l’heure où Victor remonte ses horloges. Un déclic… la porte s’ouvre.', faux: 'Un bip sec : ce n’est pas le bon code.'},
       indices: ['Quand la grande aiguille est sur le 9, il est « moins le quart » : 45 minutes.', 'La petite aiguille est entre le 9 et le 10, et c’est le soir : il est 21 heures passées.']}

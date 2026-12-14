@@ -108,24 +108,42 @@ const IDEES_DEPART = [   // V22, Luc (06/12/2026) : ses idées de jeux
   {id: 'i-infiltration', nom: 'Les experts : l\'origine d\'une infiltration', texte: 'Un jeu pour les experts : déterminer l\'origine d\'une infiltration.'},
   {id: 'i-metiers', nom: 'Des jeux selon les métiers', texte: 'Des jeux en fonction des différents métiers.'}
 ];
+/* V106 (proposition V106, partie 2) : les thèmes de la galerie, dans cet ordre ; une énigme sans thème : « Autres » */
+const THEMES = [['codes', 'Codes et cadenas'], ['observation', 'Observation'], ['temoins', 'Témoins et mensonges'], ['ordre', 'Ordre et chronologie'], ['plateau', 'Déplacement et plateau'],
+  ['mots', 'Mots'], ['logique', 'Logique et déduction'], ['maison', 'Dans la vraie maison'], ['', 'Autres']];
+const themeDe = q => THEMES.some(([k]) => k && k === (q && q.theme)) ? q.theme : '';
+/* la liste des énigmes rangée par thèmes (un titre de section par thème, comme optionsFonction) ; chaque énigme garde son numéro */
+const optsEnigmes = () => { const L = []; THEMES.forEach(([k, t]) => { const E = P.enigmes.map((z, i) => [z, i]).filter(([z]) => themeDe(z) === k); if(!E.length) return;
+  L.push(['#' + (k || 'autres'), t]); E.forEach(([z, i]) => L.push([z.id, (i + 1) + '. ' + (z.nom || 'Sans nom')])); }); return L; };
 const ENIGMES_DEPART = [   // V20, Luc (06/12/2026) : les énigmes de départ de la galerie, avec leur principe quand il l'a donné
-  {id: 'q-planning', nom: 'Rechercher le responsable grâce au planning', principe: ''},
-  {id: 'q-cle', nom: 'Reconstituer une clé pour ouvrir une porte', principe: ''},
-  {id: 'q-mots', nom: 'Rechercher une liste de mots', principe: 'Une personne mime ; une deuxième personne dit ce que la première mime ; la troisième personne doit deviner.'},
-  {id: 'q-intrus', nom: 'Rechercher l\'intrus', principe: 'Dans le genre du jeu « Qui est-ce ? ».'},
-  {id: 'q-pris', nom: 'Ne pas se faire prendre', principe: 'Une plateforme de jeu : les joueurs déplacent leur personnage sans se faire prendre, soit par le méchant, soit par un patron qui surveille.'},
-  {id: 'q-puzzle', nom: 'Puzzle', principe: ''},
-  {id: 'q-pendu', nom: 'Le pendu', principe: ''},
-  {id: 'q-coffre', nom: 'Composer un code dans un coffre-fort caché dans un mur', principe: ''},
-  {id: 'q-indice', nom: 'Retrouver un indice', principe: 'Un maître de cérémonie cache un indice dans sa propre maison et le prend en photo. Une IA crée des mots autour de cette photo pour faire comprendre l\'indice, mais sans dire les mots principaux.'},
-  {id: 'q-sol', nom: 'Les zones au sol', principe: 'Au sol, des zones où il ne faut pas marcher et des zones où il faut marcher. Le téléphone ou la tablette du joueur principal (celui qui fait le jeu) lui permet de regarder ses pieds ; le téléphone d\'un autre joueur regarde s\'il respecte le jeu ; et le jeu surveille les pieds du joueur pour voir s\'il gagne ou perd.'},
-  {id: 'q-ordre', nom: 'Remettre les images dans l\'ordre', principe: 'Plusieurs images qui racontent une histoire, comme une BD : le joueur doit les remettre dans le bon ordre pour résoudre l\'énigme.'},
-  {id: 'q-temoignages', nom: 'Remettre les témoignages audio dans l\'ordre', principe: 'Les témoignages des gens qui étaient là, en voix enregistrées : le joueur les écoute et les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.'},
-  {id: 'q-temoignages-video', apres: 'q-temoignages', nom: 'Remettre les témoignages vidéo dans l\'ordre', principe: 'Les témoignages des gens qui étaient là, en petites séquences vidéo : le joueur les regarde et les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.'},   // V61 (Luc, 08/12 : « ces 3 cas, puzzle, témoignage ou photo, soient séparés […] soit sur la base de audio, soit sur la base de vidéo. Donc j'en veux 4 »)
-  {id: 'q-empreinte', nom: 'Reconnaître une empreinte', principe: 'Reconnaître la forme laissée par un objet : une empreinte de pied dans la terre, la marque d\'un objet qui s\'est cassé, ou une voiture qui a peut-être percuté quelque chose et qu\'on reconnaît à sa couleur.'},
-  {id: 'q-ment', nom: 'Savoir qui ment', principe: 'Plusieurs témoignages : le joueur les confronte aux indices. L’un d’eux ne tient pas, les indices montrent que ce qu’il dit est faux : ce témoin ment, on comprend qu’il est responsable, et l’enquête se dirige vers lui.'},
-  {id: 'q-plan', nom: 'Le plan et les trajets', principe: 'Un plan du lieu vu de dessus, comme un plateau de Cluedo : à partir des témoignages des personnes présentes, on y déplace chaque personnage le long de son trajet, en marquant les moments où ils se sont croisés. On retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.'},
-  {id: 'q-alarme', nom: 'Désarmer l\'alarme pour entrer dans la maison', principe: 'Composer un code pour désarmer l\'alarme : c\'est ce qui permet d\'entrer dans la maison.'}   // V30, Luc (06/12)
+  {id: 'q-planning', nom: 'Le planning qui accuse', theme: 'logique', principe: ''},
+  {id: 'q-cle', nom: 'La clé en morceaux', theme: 'observation', principe: ''},
+  {id: 'q-mots', nom: 'Mimes en chaîne', theme: 'mots', principe: 'Une personne mime ; une deuxième personne dit ce que la première mime ; la troisième personne doit deviner.'},
+  {id: 'q-intrus', nom: 'L’invité qui n’était pas invité', theme: 'temoins', principe: 'Dans le genre du jeu « Qui est-ce ? ».'},
+  {id: 'q-pris', nom: 'La ronde du gardien', theme: 'plateau', principe: 'Une plateforme de jeu : les joueurs déplacent leur personnage sans se faire prendre, soit par le méchant, soit par un patron qui surveille.'},
+  {id: 'q-puzzle', nom: 'La photo déchirée', theme: 'observation', principe: ''},
+  {id: 'q-pendu', nom: 'Le mot à deviner', theme: 'mots', principe: ''},
+  {id: 'q-coffre', nom: 'Le coffre caché derrière le tableau', theme: 'codes', principe: ''},
+  {id: 'q-indice', nom: 'La cachette dans la maison', theme: 'maison', principe: 'Un maître de cérémonie cache un indice dans sa propre maison et le prend en photo. Une IA crée des mots autour de cette photo pour faire comprendre l\'indice, mais sans dire les mots principaux.'},
+  {id: 'q-sol', nom: 'Le carrelage piégé', theme: 'plateau', principe: 'Au sol, des zones où il ne faut pas marcher et des zones où il faut marcher. Le téléphone ou la tablette du joueur principal (celui qui fait le jeu) lui permet de regarder ses pieds ; le téléphone d\'un autre joueur regarde s\'il respecte le jeu ; et le jeu surveille les pieds du joueur pour voir s\'il gagne ou perd.'},
+  {id: 'q-ordre', nom: 'L’histoire en photos mélangée', theme: 'ordre', principe: 'Plusieurs images qui racontent une histoire, comme une BD : le joueur doit les remettre dans le bon ordre pour résoudre l\'énigme.'},
+  {id: 'q-temoignages', nom: 'Les voix dans le noir', theme: 'ordre', principe: 'Les témoignages des gens qui étaient là, en voix enregistrées : le joueur les écoute et les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.'},
+  {id: 'q-temoignages-video', apres: 'q-temoignages', nom: 'Les témoins filmés, dans l’ordre', theme: 'ordre', principe: 'Les témoignages des gens qui étaient là, en petites séquences vidéo : le joueur les regarde et les remet dans l\'ordre pour comprendre ce qui s\'est passé. On mène l\'enquête avec ces chronologies.'},   // V61 (Luc, 08/12 : « ces 3 cas, puzzle, témoignage ou photo, soient séparés […] soit sur la base de audio, soit sur la base de vidéo. Donc j'en veux 4 »)
+  {id: 'q-empreinte', nom: 'L’empreinte qui trahit', theme: 'observation', principe: 'Reconnaître la forme laissée par un objet : une empreinte de pied dans la terre, la marque d\'un objet qui s\'est cassé, ou une voiture qui a peut-être percuté quelque chose et qu\'on reconnaît à sa couleur.'},
+  {id: 'q-ment', nom: 'Le menteur parmi les témoins', theme: 'temoins', principe: 'Plusieurs témoignages : le joueur les confronte aux indices. L’un d’eux ne tient pas, les indices montrent que ce qu’il dit est faux : ce témoin ment, on comprend qu’il est responsable, et l’enquête se dirige vers lui.'},
+  {id: 'q-plan', nom: 'Qui était où, et à quelle heure ?', theme: 'plateau', principe: 'Un plan du lieu vu de dessus, comme un plateau de Cluedo : à partir des témoignages des personnes présentes, on y déplace chaque personnage le long de son trajet, en marquant les moments où ils se sont croisés. On retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.'},
+  {id: 'q-alarme', nom: 'Le digicode de la porte d’entrée', theme: 'codes', principe: 'Composer un code pour désarmer l\'alarme : c\'est ce qui permet d\'entrer dans la maison.'},   // V30, Luc (06/12)
+  // V106 (proposition V106, partie 3) : dix énigmes de plus, rangées dans leur thème ; leur exemple est dans stock.js
+  {id: 'q-molettes', apres: 'q-coffre', nom: 'Le cadenas à molettes', theme: 'codes', principe: 'Un vrai cadenas de valise à l’écran : on fait tourner chaque molette (chiffres, lettres, couleurs ou petits dessins) ; il s’ouvre tout seul quand la combinaison est la bonne. À plusieurs : une molette par téléphone.'},
+  {id: 'q-gateau', apres: 'q-molettes', nom: 'Le gâteau va brûler', theme: 'codes', principe: 'Un code à trouver avant que le gâteau brûle : une série d’images avance avec le temps. S’il brûle, pas de défaite : un gâteau neuf et un indice offert.'},
+  {id: 'q-video-une', apres: 'q-cle', nom: 'La vidéo qu’on ne voit qu’une fois', theme: 'observation', principe: 'Une courte vidéo ne passe qu’une fois ; puis une question sur un détail. À plusieurs : la même vidéo, une question différente par téléphone.'},
+  {id: 'q-differences', apres: 'q-video-une', nom: 'Les différences de la photo truquée', theme: 'observation', principe: 'La même pièce, retouchée : on touche sur la photo chaque chose qui a changé. À deux : l’un a la vraie photo, l’autre la fausse.'},
+  {id: 'q-gros-plan', apres: 'q-differences', nom: 'La photo de très près', theme: 'observation', principe: 'Une photo prise chez soi de très près : qu’est-ce que c’est, et où ? Chaque indice montre la photo un peu plus large.'},
+  {id: 'q-quidit', apres: 'q-intrus', nom: 'Qui a dit quoi ?', theme: 'temoins', principe: 'On écoute des voix, et on relie chaque voix à un visage. Chaque voix laisse échapper un détail qui la trahit.'},
+  {id: 'q-bd', apres: 'q-temoignages-video', nom: 'La BD en désordre', theme: 'ordre', principe: 'Des cases de bande dessinée mélangées, chacune avec sa bulle (posée par le jeu) : on les remet dans l’ordre.'},
+  {id: 'q-manquante', apres: 'q-bd', nom: 'La case manquante', theme: 'ordre', principe: 'Une BD de 4 cases dont la 3e est vide : parmi les cases possibles, une seule va dans le trou.'},
+  {id: 'q-etiquettes', apres: 'q-indice', nom: 'La chasse aux étiquettes', theme: 'maison', principe: 'Le maître du jeu imprime 4 étiquettes et les cache dans la maison ; des devinettes disent où chercher ; chaque mot trouvé se tape dans sa case.'},
+  {id: 'q-appel', apres: 'q-etiquettes', nom: 'Le coup de téléphone', theme: 'maison', principe: 'Au milieu du tableau, un téléphone sonne : celui qui décroche entend un message de Victor, et le raconte aux autres.'}
 ];
 // V30, Luc (06/12/2026) : « Galerie photo, chapitre 1, les manoirs, […] 1.1 manoir enfantin, 1.2 manoir réaliste » ; ses deux images du manoir aux grilles
 // (« le même manoir […] les classer ensemble et marquer fixe ou animé ») : dans atelier/images/ ; sha : le fichier déjà sur GitHub (copié dans un jeu sans être renvoyé)
@@ -3046,8 +3064,10 @@ function badgeQ(q){   // ce qu'elle a de particulier, dans la liste de la galeri
   if(t === 'plan') return 'avec son plan';
   if(t === 'cartes') return 'des cartes';
   if(t === 'grille') return x && x.grille && x.grille.sorte === 'dalles' ? 'des dalles au sol' : x ? 'une ronde à éviter' : 'un plateau';   // V48
-  if(t === 'ordre') return R && R.sorte === 'puzzle' ? 'un puzzle' : R && R.sorte === 'textes' ? 'des voix à ranger' : R && R.sorte === 'videos' ? 'des vidéos à ranger' : 'des images à ranger';
-  return cl === 'chiffres' ? 'un code' : cl === 'lettres' ? 'lettre par lettre' : '';
+  if(t === 'ordre') return R && R.sorte === 'puzzle' ? 'un puzzle' : R && R.sorte === 'textes' ? 'des voix à ranger' : R && R.sorte === 'videos' ? 'des vidéos à ranger' : R && R.sorte === 'bd' ? 'une BD à ranger' : 'des images à ranger';
+  if(x && x.appel && x.appel.on) return 'un appel';   // V106
+  if(x && x.video && +x.video.fois) return 'vue ' + x.video.fois + ' fois';
+  return cl === 'chiffres' ? 'un code' : cl === 'lettres' ? 'lettre par lettre' : cl === 'molettes' ? 'des molettes' : cl === 'paires' ? 'à relier' : cl === 'zones' ? 'à toucher' : (x && x.plus && (x.plus.reponses || []).length) ? (x.plus.reponses.length + 1) + ' réponses' : '';
 }
 const coupeQ = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; };
 function detailBloc(X, id){   // une ligne de « Ce que voit le joueur »
@@ -3062,7 +3082,7 @@ function detailBloc(X, id){   // une ligne de « Ce que voit le joueur »
     : R.liste.length + (R.sorte === 'textes' ? ' témoignages audio' : R.sorte === 'videos' ? ' témoignages vidéo' : ' images') + ' à remettre dans l’ordre'; }
   if(id === 'reponse'){ if(X.modele === 'plan') return 'qui, et à quelle heure';
     if(X.modele === 'ordre') return X.ordre.sorte === 'puzzle' ? 'aucune : le puzzle se gagne tout seul' : X.reponse.mode === 'numeros' ? 'les numéros des cases, dans l’ordre, sur un pavé (' + X.ordre.liste.map(e => e.num).join(' ') + ')' : 'les vignettes, à glisser dans l’ordre';   // V69
-    return '« ' + X.reponse.question + ' »' + (X.modele === 'simple' ? ', ' + {texte: 'à écrire', chiffres: 'sur un pavé de chiffres', lettres: 'lettre par lettre'}[X.reponse.clavier] : ''); }
+    return '« ' + X.reponse.question + ' »' + (X.modele === 'simple' ? ', ' + {texte: 'à écrire', chiffres: 'sur un pavé de chiffres', lettres: 'lettre par lettre', molettes: 'sur un cadenas à molettes', paires: 'en reliant par paires', zones: 'en touchant la photo'}[X.reponse.clavier] : ''); }
   if(id === 'indices'){ const n = X.indices.filter(t => t.trim()).length; return n ? n + (n > 1 ? ' indices' : ' indice') : 'aucun'; }
   if(id === 'temoignages') return X.personnages.length + ' personnages';
   if(id === 'heures') return X.heures.join(', ');
@@ -3093,6 +3113,7 @@ function ficheQ(s, X, AF){   // la fiche d'une énigme de la galerie : comment e
 function demandeStoryboard(X){   // toutes les images d'une histoire, d'un coup, pour qu'elles se ressemblent
   const R = X.ordre, L = ['Crée ' + R.liste.length + ' images réalistes, l’une après l’autre, pour une histoire en images : c’est « ' + X.titre + ' », une énigme d’un jeu d’enquête (le joueur doit les remettre dans l’ordre).',
     'Toutes au format paysage 16:9, sans aucun texte écrit dans l’image, l’essentiel au milieu. Le même lieu, le même cadrage, la même lumière et les mêmes personnages d’une image à l’autre : seul ce qui se passe change.', ''];
+  if(R.sorte === 'bd') L.splice(2, 0, 'Ce sont les cases d’une bande dessinée : laisse de la place dans un coin pour une bulle, mais n’écris aucune bulle ni aucun texte : le jeu les pose lui-même.');   // V106
   R.liste.forEach((e, i) => L.push('Image ' + (i + 1) + (e.texte ? ' (' + e.texte + ')' : '') + ' : ' + (e.photoIdee || e.texte || '')));
   return L.join('\n');
 }
@@ -3186,6 +3207,76 @@ function problemesQ(X){ const pb = problemesQ0(X), w = pieDanger(X); return w ? 
 function pieDanger(X){ const P = X.pieges, b = X.blocs.find(z => z.id === 'pieges'); if(!P || !b || b.cache || !P.pluriel.on || QE().sorteP(X) !== 'lettres') return '';
   const a = (X.reponse.acceptes.find(z => z.trim()) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
   return a.includes('S') ? 'Attention : le piège « ' + QE().PIEGES.pluriel.nom + ' » ne marche pas : le mot a déjà un S.' : ''; }
+/* V106 (proposition V106, 3.6 à 3.8 et 5.3) : les dossiers des nouvelles façons de répondre et du dessin du pendu */
+const AIDE_CL106 = {molettes: 'Le joueur tourne chaque molette (▲ ▼) ; le cadenas s’ouvre tout seul quand la combinaison est la bonne. À plusieurs téléphones, chacun peut avoir ses molettes (Répartir) : le cadenas est commun.',
+  paires: 'Le joueur touche à gauche (il entend la voix), puis à droite ce qui va avec ; « Vérifier » dit combien sont bien reliées. Ici, chaque ligne est une bonne paire : le jeu mélange la colonne de droite.',
+  zones: 'Le joueur touche la photo : chaque bon endroit se marque d’un rond vert ; quand tout est trouvé, c’est gagné. Dans l’aperçu, les ronds en pointillés montrent où sont les endroits.'};
+const AIDE_SERIE = 'Une série d’images remplace la potence : à chaque erreur (ou avec le temps : le gâteau qui va brûler), l’image suivante arrive, jusqu’à la catastrophe. Il faut autant d’images que d’erreurs permises + 1 ; avec moins, certaines restent plus longtemps. Pas encore d’image : la potence (dans l’atelier : « 📷 À faire »).';
+function qMolettes(X){ const E = QE(), m = X.reponse.molettes || 'chiffres', sy = (E.SYM_M || {})[m] || [];
+  const leg = m === 'couleurs' ? Object.entries(E.COUL_M || {}).map(([k, v]) => k + ' = ' + v[1]).join(', ') : m === 'dessins' ? Object.entries(E.DESSINS_M || {}).map(([k, v]) => k + ' = ' + v[0] + ' ' + v[1]).join(', ') : sy.join(' ');
+  return `<div class="champ"><span class="lib">Sur les molettes</span><div class="seg">${Object.entries(E.SYMBOLES_M || {}).map(([k, t]) => qPuce('msym:' + k, m === k, esc(t))).join('')}</div></div><p class="q-aide">Les signes : ${esc(leg)}.</p>`; }
+function qPaires(X){ const L = X.reponse.paires || [], E = QE();
+  let h = `<span class="lib">Les paires (${L.length})</span>`;
+  L.forEach((z, k) => { h += `<div class="q-perso q-case"><p class="q-case-n">${k + 1}</p>` + qChamp('À gauche (ce qu’on entend)', 'reponse.paires.' + k + '.g', z.g)
+    + ddVoix('pa:' + k, {t: z.gVoix || '', s: z.gEnreg, def: 'femme', lib: 'Sa voix', texte: () => z.g || '', sauf: z, ecrire: (t, sn) => { if(t) z.gVoix = t; z.gEnreg = sn || ''; }})
+    + qChamp('À droite (ce qui va avec)', 'reponse.paires.' + k + '.d', z.d)
+    + casePh({act: 'paph:' + k, im: z.dPhoto, sorte: 'photo', ouvert: qPhoto === 'pad:' + k, lib: 'Son portrait', idee: {attr: `data-k="reponse.paires.${k}.dIdee"`, v: z.dIdee}, sans: 'pasans:' + k, galerie: qGalerie('pad:' + k, z.dPhoto)})
+    + `<div class="rangee">${L.length > 2 ? `<button type="button" class="petit danger" data-a="pa-:${k}">Retirer</button>` : ''}</div></div>`; });
+  if(L.length < (E.MAXI_PA || 6)) h += '<button type="button" class="petit" data-a="pa+">＋ Une paire</button>';
+  if(X.astuces) h += qChamp('Touché à droite d’abord', 'astuces.paire', X.astuces.paire, true) + qChamp('Pas encore tout relié ({n}, {t})', 'astuces.relier', X.astuces.relier, true);   // V106 : ses petits messages
+  return h; }
+function qZones(X){ const Z = X.reponse.zones || {liste: []}, E = QE();
+  let h = casePh({act: 'zph', im: Z.photo, sorte: 'photo', ouvert: qPhoto === 'zph', lib: 'La photo où chercher', idee: {attr: 'data-k="reponse.zones.photoIdee"', v: Z.photoIdee}, sans: 'zsans', galerie: qGalerie('zph', Z.photo)})
+    + qChamp('Sous la photo ({n} trouvés, {t} en tout)', 'reponse.zones.compte', Z.compte) + `<span class="lib">Les endroits à trouver (${Z.liste.length})</span>`;
+  Z.liste.forEach((z, k) => { h += `<div class="q-perso q-case"><p class="q-case-n">${k + 1}</p>` + qChamp('Son nom', 'reponse.zones.liste.' + k + '.nom', z.nom)
+    + qChamp('De gauche à droite (en %)', 'reponse.zones.liste.' + k + '.x', String(z.x)) + qChamp('De haut en bas (en %)', 'reponse.zones.liste.' + k + '.y', String(z.y))
+    + `<div class="champ"><span class="lib">Sa taille</span><div class="seg">${[[5, 'Petit'], [8, 'Moyen'], [12, 'Grand']].map(([v, t]) => qPuce('zr:' + k + ':' + v, z.r === v, t)).join('')}</div></div>`
+    + `<div class="rangee"><button type="button" class="petit danger" data-a="z-:${k}">Retirer</button></div></div>`; });
+  if(Z.liste.length < (E.MAXI_Z || 10)) h += '<button type="button" class="petit" data-a="z+">＋ Un endroit</button>';
+  return h; }
+function qDessin(X){ const R = X.reponse, E = QE(), S = R.serie || {images: []}, cl = R.clavier, N = (+R.essais || 7) + 1;
+  let h = `<div class="champ"><span class="lib">Le dessin</span><div class="seg">${Object.entries(E.DESSINS_P || {}).map(([k, t]) => qPuce('pdessin:' + k, (R.dessin || 'potence') === k, esc(t))).join('')}</div></div>`;
+  if(cl === 'lettres' || R.dessin === 'serie') h += `<div class="champ"><span class="lib">Les erreurs permises</span><div class="seg">${[3, 4, 5, 6, 7, 8, 10].map(v => qPuce('essais:' + v, R.essais === v, String(v))).join('')}</div></div>`;
+  if(cl === 'lettres' || R.dessin === 'serie') h += qChamp('La pastille sur l’image ({n} : les erreurs qui restent)', 'reponse.reste', R.reste) + qChamp('Quand il en reste une', 'reponse.reste1', R.reste1 || '') + qChamp('Quand il n’en reste plus', 'reponse.reste0', R.reste0 || '');
+  if(R.dessin !== 'serie') return h;
+  h += `<p class="q-aide">${esc(AIDE_SERIE)}</p>`
+    + `<div class="champ"><span class="lib">Elle avance</span><div class="seg">${Object.entries(E.AVANCE_S || {}).map(([k, t]) => qPuce('savance:' + k, S.avance === k, esc(t))).join('')}</div></div>`
+    + (S.avance === 'temps' ? `<div class="champ"><span class="lib">Une image toutes les</span><div class="seg">${[10, 15, 20, 30, 45, 60].map(v => qPuce('ssec:' + v, S.secondes === v, v + ' s')).join('')}</div></div><p class="q-aide">Avec le temps : à la catastrophe, tout repart et un indice est offert.</p>` : '')
+    + qChamp('À la catastrophe (le message)', 'reponse.serie.fin', S.fin || '');
+  if(S.images.length && S.images.length < N) h += `<p class="q-etat">La série a ${S.images.length} image${S.images.length > 1 ? 's' : ''} pour ${N - 1} erreurs permises : il en faudrait ${N} ; certaines resteront plus longtemps.</p>`;
+  h += `<span class="lib">Les images, dans l’ordre (${S.images.length})</span>`;
+  S.images.forEach((z, k) => { h += `<div class="q-perso q-case"><p class="q-case-n">${k + 1}${k === 0 ? ' (au départ)' : k === S.images.length - 1 ? ' (la catastrophe)' : ''}</p>`
+    + casePh({act: 'sim:' + k, im: z.image, sorte: 'image', ouvert: qPhoto === 'sim:' + k, lib: 'Son image', idee: {attr: `data-k="reponse.serie.images.${k}.idee"`, v: z.idee, ph: 'Ce qu’elle montre'}, sans: 'simsans:' + k, galerie: qGalerie('sim:' + k, z.image)})
+    + `<div class="rangee"><button type="button" class="petit" data-a="sim^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit danger" data-a="sim-:${k}">Retirer</button></div></div>`; });
+  h += '<div class="rangee">' + (S.images.length < (E.MAXI_SERIE || 13) ? '<button type="button" class="petit" data-a="sim+">＋ Une image</button>' : '')
+    + (S.images.length < N ? `<button type="button" class="petit" data-a="simN">＋ Les ${N - S.images.length} qui manquent (📷 À faire)</button>` : '')
+    + '<button type="button" class="petit" data-a="sflow">Copier la demande (ChatGPT, Flow)</button></div>';
+  return h; }
+/* V106 (5.3) : la demande d'une série d'images : ChatGPT pour l'image 1, puis Flow (image 1 en ingrédient) pour chacune ; une seule demande, tout dedans */
+/* V106 (3.3) : le coup de téléphone (il sonne, même si la case des pièges est cachée) */
+function qAppel(X){ const A = X.appel || {}, E = QE();
+  let h = '<p class="q-aide">Au bout du temps réglé, un téléphone sonne (vibration, fenêtre « Appel de… », Décrocher / Raccrocher) ; celui qui décroche entend le message (il peut être réparti sur un seul téléphone : Répartir).</p>'
+    + ligneOeil('Le téléphone sonne', !!A.on, 'apon', 'le coup de téléphone');
+  if(!A.on) return h;
+  h += `<div class="champ"><span class="lib">Il sonne au bout de</span><div class="seg">${[10, 20, 30, 60, 90, 120].map(v => qPuce('apres:' + v, A.apres === v, v + ' s')).join('')}</div></div>`
+    + qChamp('Qui appelle', 'appel.de', A.de || '') + qChamp('Le titre ({de} : qui appelle)', 'appel.titre', A.titre || '') + qChamp('Le message (ce qu’il dit)', 'appel.texte', A.texte || '', true)
+    + ddVoix('ap:' + (X.titre || ''), {t: A.voix || '', s: A.enreg, def: 'homme', lib: 'Sa voix', texte: () => A.texte || '', sauf: A, ecrire: (t, sn) => { if(t) A.voix = t; A.enreg = sn || ''; }})
+    + qChamp('La touche pour décrocher', 'appel.decrocher', A.decrocher || '') + qChamp('La touche pour raccrocher', 'appel.raccrocher', A.raccrocher || '')
+    + '<div class="rangee"><button type="button" class="petit" data-a="apvoir">▶ Voir l’appel</button></div>';
+  return h; }
+/* V106 (3.4) : les étiquettes de la chasse : une par réponse (la première bonne réponse de chacune), avec un petit dessin ; une page à imprimer (rien n'est envoyé) */
+function imprimerEtiquettes(X){ const D = ['★', '♥', '♣', '☀', '☾', '⚓', '♪', '✿'], L = [X.reponse.acceptes.find(a => String(a).trim()) || ''].concat((X.plus.reponses || []).filter(r => r && !r.enigme).map(r => r.acceptes.find(a => String(a).trim()) || '')).filter(Boolean);
+  const w = window.open('', '_blank'); if(!w){ etat('La fenêtre d’impression est bloquée par le navigateur.', 'err'); return; }
+  w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Les étiquettes</title><style>body{font-family:Georgia,serif;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12mm;padding:12mm}'
+    + '.e{border:2px dashed #333;border-radius:6mm;padding:10mm;text-align:center;break-inside:avoid}.d{font-size:48px}.m{font-size:40px;font-weight:700;letter-spacing:2px;margin-top:4mm}.n{color:#666;font-size:14px;margin-top:3mm}</style></head><body>'
+    + L.map((m, i) => `<div class="e"><div class="d">${D[i % D.length]}</div><div class="m">${esc(String(m).toUpperCase())}</div><div class="n">Étiquette ${i + 1}</div></div>`).join('') + '</body></html>');
+  w.document.close(); setTimeout(() => { try{ w.focus(); w.print(); }catch(e){} }, 300); }
+function demandeSerie(o){ const n = Math.max(2, +o.n || 2), E = Array.isArray(o.etapes) ? o.etapes : [], st = o.style || 'aquarelle douce, comme un dessin animé';
+  const L = ['Une série de ' + n + ' images pour un jeu d’énigmes : « ' + (o.sujet || 'une catastrophe qui arrive peu à peu') + ' ». Chaque image montre l’étape suivante, jusqu’à la catastrophe (la dernière).',
+    'Style : ' + st + '. Format paysage 4:3. Aucun texte écrit dans l’image. Le même lieu, le même cadrage, la même lumière' + (o.personnages ? ', les mêmes personnages (' + o.personnages + ')' : '') + ' d’une image à l’autre : seul ce qui arrive change.', '',
+    '1) Dans ChatGPT : crée d’abord l’image 1. 2) Dans Google Flow : donne l’image 1 comme ingrédient, puis demande chaque image suivante (« la même scène, mais… »).', ''];
+  for(let i = 0; i < n; i++) L.push('Image ' + (i + 1) + (i === 0 ? ' (au départ)' : i === n - 1 ? ' (la catastrophe)' : '') + ' : ' + (E[i] || '📷 À faire'));
+  return L.join('\n'); }
 function problemesQ0(X){
   if(X.modele === 'plan') return verifierPlan(X);
   if(X.modele === 'cartes'){ const VV = QE().versions(X, 'cartes');   // V47 ; V70 : chaque série
@@ -3194,8 +3285,17 @@ function problemesQ0(X){
   if(X.modele === 'ordre'){ const pb = X.ordre.sorte === 'puzzle' || X.ordre.liste.filter(e => e.texte.trim() || e.photo || e.photoIdee.trim()).length >= 2 ? [] : ['Il faut au moins deux cases à remettre dans l’ordre.'];
     if(X.ordre.sorte !== 'puzzle' && !X.ordre.numeros && X.reponse.mode === 'numeros' && X.blocs.some(b => b.id === 'reponse' && !b.cache)) pb.push('Les numéros sont cachés sur les cases : le joueur ne peut pas répondre par les numéros.');   // V69
     return pb; }
+  if(X.reponse.clavier === 'paires'){ const L = X.reponse.paires || []; return L.length < 2 ? ['Il faut au moins deux paires à relier.'] : []; }   // V106
+  if(X.reponse.clavier === 'zones'){ const Z = X.reponse.zones || {}; return !(Z.liste || []).length ? ['Il faut au moins un endroit à trouver sur la photo.'] : !Z.photo && !String(Z.photoIdee || '').trim() ? ['Il manque la photo où chercher.'] : []; }
   const a = X.reponse.acceptes.find(s => s.trim()); if(!a) return ['Il manque la bonne réponse.'];
+  if(X.reponse.clavier === 'molettes'){ const c = a.toUpperCase().replace(/\s/g, ''), E = QE(), sy = (E.SYM_M || {})[X.reponse.molettes] || [];
+    if(c.length > (E.MAXI_M || 6)) return ['Un cadenas a ' + (E.MAXI_M || 6) + ' molettes au plus : raccourcis la combinaison.'];
+    if(sy.length && [...c].some(ch => !sy.includes(ch))) return ['La combinaison doit n’avoir que ces signes : ' + sy.join(' ') + '.']; return []; }   // V106
   if(X.reponse.clavier === 'chiffres' && !/^\d+$/.test(a.replace(/\s/g, ''))) return ['Sur le pavé de chiffres, la bonne réponse doit être un nombre.'];
+  if(X.reponse.clavier === 'chiffres'){ const L = X.reponse.acceptes.map(z => z.replace(/\s/g, '')).filter(z => /^\d+$/.test(z)), M = QE().MAXI_CODE || 12, pb = [];   // seulement les codes en chiffres (« trente-six » s'écrit, il ne se tape pas)   // V106 : un code trop long, ou des codes de longueurs différentes
+    if(L.some(z => z.length > M)) pb.push('Un code de plus de ' + M + ' chiffres ne peut pas se taper sur le pavé : raccourcis-le.');
+    if(new Set(L.map(z => z.length)).size > 1) pb.push('Les codes n’ont pas tous la même longueur : le pavé a ' + Math.min(M, Math.max(...L.map(z => z.length))) + ' cases, un code plus court se valide avec la touche « ' + (X.reponse.bouton || 'Valider') + ' ».');
+    return pb; }
   return [];
 }
 const MODELE_CARTES = {titre: 'le titre de l’énigme, court', texte: 'ce que sait le joueur : les indices qui permettent d’écarter les cartes, une à une (3 à 6 phrases)',
@@ -3220,6 +3320,14 @@ const sansFenP = X => JSON.stringify(Object.assign({}, X, {fenP: undefined}));  
    les règles que suit l'IA ; piegesIA ne garde que les pièges permis (la sorte de l'énigme, le S du pluriel, le niveau de difficulté) */
 const REGLES_PIEGES_IA = 'Les pièges (facultatifs) suivent ces règles : un piège rend l’énigme plus difficile, mais il ne change jamais la solution et ne la contredit jamais ; il ne se déclenche jamais sur une bonne réponse (rien ne s’efface ni ne bouge quand la réponse est juste ou complète) ; le mélange des touches ne vient qu’après une erreur ; « pluriel » seulement si le mot n’a pas de S et que son pluriel prend un S ; un piège ne doit pas rendre l’énigme impossible pour l’âge des joueurs ; très facile : aucun piège.';
 const MAXI_PG = {tresfacile: 0, facile: 1, difficile: 2, expert: 3};
+/* V106 (proposition V106, parties 3 à 5) : ce que l'IA doit savoir des pièges revus, des nouvelles façons de répondre, des séries d'images et des énigmes simultanées */
+const REGLES_V106_IA = 'Les règles de tous les pièges (V106) : chacun a un nombre de fois limité ; jamais sur une bonne réponse ni sur le dernier pas ; jamais pendant qu’une fenêtre est ouverte (indice, vote, attente) ; un seul à la fois (10 s au moins entre deux) ; après 3 pièges sans progrès, ils se calment. '
+  + 'Pièges agréables en plus : brouillard (la photo s’embue, on l’essuie du doigt), lampe (on ne voit que sous la lampe), temoin (un témoin audio ne parle que N fois), vue (la vidéo ne passe qu’une fois), relais (à plusieurs téléphones, le texte passe chez un autre), collee (une touche collée 8 s après une erreur), chat (un chat s’assoit 4 s sur une carte). '
+  + 'Façons de répondre en plus, dans une énigme simple : molettes (un cadenas de 3 à 6 molettes : chiffres, lettres, couleurs R O J V B I, ou petits dessins A à H), paires (relier des voix à des visages), zones (toucher les endroits d’une photo, les différences). '
+  + 'Une série d’images (le pendu « jusqu’à la catastrophe », ou le gâteau qui va brûler) : autant d’images que d’erreurs permises + 1, le même lieu, le même cadrage et le même style d’une image à l’autre, aucun texte dans l’image ; chaque image dit seulement ce qui change. '
+  + 'Une BD : aucune bulle ni aucun texte dans l’image (le jeu pose les bulles). '
+  + 'Plusieurs énigmes dans le même tableau (à plusieurs téléphones, chacun la sienne) : op enigme_page dont l’énigme a "meme_tableau": true, un "titre", une "question" et une "reponse" (une réponse de plus sur la page), et "ensemble": "toutes" si le jeu ne doit dire « juste » que quand toutes sont données. '
+  + 'Chaque énigme doit n’avoir qu’une seule réponse possible, vérifiable par ses indices ; un code tient en 12 chiffres au plus.';
 function piegesIA(X, L, j){ const E = QE(), so = E.sorteP(X), mot = (X.reponse.acceptes.find(z => String(z).trim()) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
   const max = MAXI_PG[(j || {}).difficulte] !== undefined ? MAXI_PG[j.difficulte] : 2;
   return [...new Set((Array.isArray(L) ? L : [L]).map(k => String(k || '').trim()))].filter(k => E.PIEGES[k] && E.PIEGES[k].pour.includes(so) && !(k === 'pluriel' && (so !== 'lettres' || !mot || mot.includes('S')))).slice(0, max); }
@@ -3416,7 +3524,7 @@ const AIDE_BS = 'Une voix enregistrée (un son de la galerie) : le joueur l’en
 /* V69 (Luc, 09/12 : « je veux aussi une case la réponse pour remettre les images dans l'ordre […] ça ressemble un peu au code de l'alarme […] merci d'indiquer l'ordre à mettre […]
    des petits dessins qui reprennent la photo visuelle de la vidéo et on n'a plus qu'à les glisser dans l'ordre ») : « La réponse » d'un ordre */
 const AIDE_REPONSE_ORDRE = 'Comment le joueur donne l’ordre : il écrit les numéros des cases sur un pavé, comme le code de l’alarme, ou il glisse de petites vignettes dans l’ordre.';
-const AIDE_NUM_O = {images: 'Touchée, la photo se retourne et montre son numéro.', textes: 'Le numéro se voit sur chaque témoignage.', videos: 'Le numéro se voit par-dessus chaque vidéo.'};
+const AIDE_NUM_O = {bd: 'Touchée, la case se retourne et montre son numéro.', images: 'Touchée, la photo se retourne et montre son numéro.', textes: 'Le numéro se voit sur chaque témoignage.', videos: 'Le numéro se voit par-dessus chaque vidéo.'};
 const AIDE_NUMEROS_O = 'Une case par image : le joueur écrit les numéros dans l’ordre. Le code complet s’essaie tout seul.';
 const AIDE_VIGNETTES_O = {images: 'Le joueur glisse les petites photos dans l’ordre.', textes: 'Chaque son a son dessin avec un haut-parleur (ou la photo de celui qui parle) : le joueur le touche pour l’écouter, puis le glisse à sa place.',
   videos: 'Chaque vidéo a sa petite image : le joueur la touche pour la regarder, puis la glisse à sa place.'};
@@ -3526,7 +3634,7 @@ const AIDE_PIEGE_F = 'Le message d’un piège s’ouvre dans cette fenêtre (so
 const AIDE_ASTUCE = 'Les petits messages que le jeu montre pendant qu’on joue : leurs mots ici ; leur fenêtre (son fond, son cadre, ses lettres) est la même pour tous.';
 /* V101 : « La fenêtre » d'une fenêtre de l'énigme (X.fenP[cle]) : un onglet, comme partout */
 const fenOuvre = (cle, nom, t) => `<div class="onglets-dos q-fenp" role="tablist" aria-label="${esc(nom)}"><button type="button" role="tab" class="dos" data-a="fenp:${cle}:0"${t && t.trim() ? ` title="${esc(t.length > 80 ? t.slice(0, 78) + '…' : t)}"` : ''}>La fenêtre</button></div>`;
-const CHOIX_P = {secondes: [2, 3, 5, 10, 15, 20, 30, 45, 60], nombre: [1, 2, 3, 4], fois: [1, 2, 3, 5, 10, 20], reste: [0, 1, 2, 3]};
+const CHOIX_P = {secondes: [2, 3, 5, 10, 15, 20, 30, 45, 60], nombre: [1, 2, 3, 4], fois: [1, 2, 3, 5, 10, 20], reste: [1, 2, 3]};
 const PAS_DE_PIEGE = {texte: 'Pas encore de piège pour une réponse à écrire : passe-la en pendu ou en pavé de chiffres, ou garde-la simple.',
   grille: 'Pas encore de piège pour le plateau. Idées : une dalle sûre qui cède après un passage ; le gardien qui fait demi-tour sans prévenir ; le plateau qui s’assombrit.',
   plan: 'Pas encore de piège pour le plan. Idées : un témoin qui change sa déposition ; une heure qui se brouille ; un pion qui revient à sa place.',
@@ -3607,7 +3715,9 @@ function dossierQ(p, X, b){
     const V = qVers(X, 'video')[qVi(X, 'video')], W = V.v, P = V.k;   // V68 : la vidéo ouverte
     h += qOnglets(X, 'video')   // V97 : sans « Le texte de la vidéo » (un texte de la page, dans l'onglet Textes)
       + casePh({act: 'qvideo', im: W.video, sorte: 'video', ouvert: qPhoto === 'qvideo', aide: 'La vidéo que le joueur regarde en grand, avec le son.', sans: 'vsans', plus: qPlusB(X, 'video'),
-          idee: {attr: `data-k="${P}idee"`, v: W.idee, ph: 'Ce que la vidéo doit montrer (pour la demander à une IA, Google Flow…)'}, galerie: qGalerie('qvideo', W.video, '', 'video')});
+          idee: {attr: `data-k="${P}idee"`, v: W.idee, ph: 'Ce que la vidéo doit montrer (pour la demander à une IA, Google Flow…)'}, galerie: qGalerie('qvideo', W.video, '', 'video')})
+      + `<div class="champ"><span class="lib">On peut la voir</span><div class="seg">${[[0, 'Sans limite'], [1, '1 fois'], [2, '2 fois'], [3, '3 fois']].map(([v, t]) => qPuce('vfois:' + v, (+W.fois || 0) === v, t)).join('')}</div></div>`
+      + (+W.fois ? `<p class="q-aide">Vue ${W.fois} fois, elle ne se rejoue plus ; un indice la rejoue une fois.</p>` + (X.astuces ? qChamp('Ce qui est écrit à sa place', 'astuces.vue', X.astuces.vue, true) : '') : '');   // V106 (3.1)
     envoiUI(X).forEach(z => apres.push(z)); }   // V95 : vue, elle s'envoie à un autre téléphone ; la fenêtre qu'il reçoit
   else if(b.id === 'regles') h += qChamp('Le titre', 'regles.titre', X.regles.titre) + qChamp('Les règles', 'regles.texte', X.regles.texte, true);
   else if(b.id === 'heures') h += `<div class="champ"><span class="lib">Les heures (${X.heures.length})</span>${qListe(X.heures, 'heures', 'heure', false, 2)}${X.heures.length < E.MAXI_H ? '<button type="button" class="petit" data-a="heure+">＋ Une heure</button>' : ''}</div>`;
@@ -3680,11 +3790,13 @@ function dossierQ(p, X, b){
             + (e.enreg && !sonDeGalerie(e.enreg) ? '' : ddVoix('oc:' + e.id, {t: e.voix || '', s: e.enreg, def: 'femme', lib: 'Sa voix', texte: () => e.texte || '', sauf: e,   // V63 : une seule liste (sa voix enregistrée y est)
                 ecrire: (t, sn) => { if(t) e.voix = t; e.enreg = sn || ''; }}))
           : qChamp('Sa légende (sous l’image)', 'ordre.liste.' + k + '.texte', e.texte) + casePh({act: 'ophoto:' + k, im: e.photo, sorte: 'image', ouvert: qPhoto === 'oel:' + e.id, lib: 'Son image',
-              idee: {attr: `data-k="ordre.liste.${k}.photoIdee"`, v: e.photoIdee}, sans: 'osans:' + k, galerie: qGalerie('oel:' + e.id, e.photo), cote: `<span class="int-grp" data-into="${k}">${intHtml()}</span>`}))   // V89
+              idee: {attr: `data-k="ordre.liste.${k}.photoIdee"`, v: e.photoIdee}, sans: 'osans:' + k, galerie: qGalerie('oel:' + e.id, e.photo), cote: `<span class="int-grp" data-into="${k}">${intHtml()}</span>`})
+            + (R.sorte === 'bd' ? qChamp('Qui parle (dans la bulle)', 'ordre.liste.' + k + '.bulleQui', e.bulleQui || '') + qChamp('La bulle (ce qu’il dit ; jamais écrite dans l’image)', 'ordre.liste.' + k + '.bulle', e.bulle || '', true)
+              + `<div class="champ"><span class="lib">La bulle</span><div class="seg">${Object.entries(E.COINS_BD || {}).map(([c, t]) => qPuce('ocoin:' + k + ':' + c, (e.coin || 'hg') === c, esc(t))).join('')}</div></div>` : ''))   // V89 ; V106 : la BD
           + `<div class="rangee"><button type="button" class="petit" data-a="o^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-a="ov:${k}"${k < n - 1 ? '' : ' disabled'}>↓</button>${n > 2 ? `<button type="button" class="petit danger" data-a="o-:${k}">Retirer</button>` : ''}</div></div>`;
       });
       if(n < E.MAXI_O) h += `<button type="button" class="petit" data-a="o+">＋ ${tem ? 'Un témoignage' : 'Une image'}</button>`;
-      if(R.sorte === 'images' && R.liste.some(e => !e.photo)) h += '<div class="rangee"><button type="button" class="petit" data-a="ostory">Copier le storyboard pour ChatGPT</button></div>';
+      if((R.sorte === 'images' || R.sorte === 'bd') && R.liste.some(e => !e.photo)) h += '<div class="rangee"><button type="button" class="petit" data-a="ostory">Copier le storyboard pour ChatGPT</button></div>';
       if(tem) apres.push(['Les noms', '<p class="q-aide">Le nom de celui qui parle, au-dessus de chaque témoignage.</p>', 'nom']);
       if(!rpO) apres.push(['La touche', qChamp('Son texte', 'ordre.verifier', R.verifier) + qChamp('Quand ce n’est pas encore ça ({n} : combien sont à leur place ; {t} : combien en tout)', 'ordre.bien', R.bien), 'touche']);
     }
@@ -3769,21 +3881,24 @@ function dossierQ(p, X, b){
       + qFaux(X, 'Sinon') + qAutres(X), 'msg:faux']);
   }
   else if(b.id === 'reponse'){
-    const cl = X.reponse.clavier;   // V47 : en l'écrivant, sur un pavé de chiffres, lettre par lettre
+    const cl = X.reponse.clavier, sansAcc = cl === 'paires' || cl === 'zones';   // V47 : en l'écrivant, sur un pavé de chiffres, lettre par lettre ; V106 : les molettes, les paires, la photo
     h += qChamp('La question', 'reponse.question', X.reponse.question)
       + `<div class="champ"><span class="lib">Comment le joueur répond</span><div class="seg q-clavier">${Object.entries(E.CLAVIERS).map(([k, t]) => qPuce('clavier:' + k, cl === k, esc(t))).join('')}</div></div>`
-      + (cl === 'chiffres' ? `<p class="q-aide">${esc(AIDE_CHIFFRES)}</p>` : cl === 'lettres' ? `<p class="q-aide">${esc(AIDE_LETTRES)}</p>`
-        + `<div class="champ"><span class="lib">Les erreurs permises</span><div class="seg">${[5, 6, 7, 8, 10].map(v => qPuce('essais:' + v, X.reponse.essais === v, String(v))).join('')}</div></div>`
-        + qChamp('Sous le mot ({n} : les erreurs qui restent)', 'reponse.reste', X.reponse.reste) : '');
-    if(cl !== 'texte') apres.push([cl === 'chiffres' ? 'Les chiffres' : 'Les lettres', `<p class="q-aide">${cl === 'chiffres' ? 'Les chiffres du pavé, et ceux qui s’écrivent dans les cases.' : 'Les lettres du mot, et celles que le joueur touche.'}</p>`, 'chiffres']);   // V47
-    if(cl !== 'lettres') apres.push(['La touche', qChamp('Son texte', 'reponse.bouton', X.reponse.bouton), 'touche']);
-    apres.push([cl === 'chiffres' ? 'Le code' : cl === 'lettres' ? 'Le mot à deviner' : 'Les bonnes réponses', `<div class="champ"><span class="lib">${cl === 'chiffres' ? 'En chiffres (la première donne le nombre de cases)' : cl === 'lettres' ? 'La première est le mot à deviner' : 'Sans compter les accents ni les majuscules'}</span>${qListe(X.reponse.acceptes, 'reponse.acceptes', 'acc')}<button type="button" class="petit" data-a="acc+">＋ Une bonne réponse</button></div>`
+      + (cl === 'chiffres' ? `<p class="q-aide">${esc(AIDE_CHIFFRES)}</p>` : cl === 'lettres' ? `<p class="q-aide">${esc(AIDE_LETTRES)}</p>` : AIDE_CL106[cl] ? `<p class="q-aide">${esc(AIDE_CL106[cl])}</p>` : '')
+      + (cl === 'molettes' ? qMolettes(X) : cl === 'paires' ? qPaires(X) : cl === 'zones' ? qZones(X) : '');
+    if(cl === 'lettres' || cl === 'chiffres' || cl === 'texte') apres.push(['Le dessin', qDessin(X), 'dessin']);   // V106 : la potence, ou une série d'images jusqu'à la catastrophe
+    if(cl === 'chiffres' || cl === 'lettres') apres.push([cl === 'chiffres' ? 'Les chiffres' : 'Les lettres', `<p class="q-aide">${cl === 'chiffres' ? 'Les chiffres du pavé, et ceux qui s’écrivent dans les cases.' : 'Les lettres du mot, et celles que le joueur touche.'}</p>`, 'chiffres']);   // V47
+    if(cl !== 'lettres' && cl !== 'molettes' && cl !== 'zones') apres.push(['La touche', qChamp('Son texte', 'reponse.bouton', X.reponse.bouton), 'touche']);
+    if((cl === 'texte' || cl === 'chiffres') && (X.plus.reponses || []).some(r => r && !r.enigme)) apres.push(['Les étiquettes à imprimer', '<p class="q-aide">Pour une chasse aux étiquettes : une étiquette par réponse (son mot en grand, un petit dessin), à imprimer puis à cacher dans la maison.</p><div class="rangee"><button type="button" class="petit" data-a="etiq">🖨 Imprimer les étiquettes</button></div>', 'etiq']);   // V106 (3.4)
+    if(cl === 'paires') apres.push(['Quand ce n’est pas encore ça', qChamp('Bien reliées ({n} justes sur {t})', 'reponse.justesP', X.reponse.justesP), 'touche']);
+    if(!sansAcc) apres.push([cl === 'chiffres' ? 'Le code' : cl === 'molettes' ? 'La combinaison' : cl === 'lettres' ? 'Le mot à deviner' : 'Les bonnes réponses', `<div class="champ"><span class="lib">${cl === 'chiffres' ? 'En chiffres (la première donne le nombre de cases)' : cl === 'molettes' ? 'Un signe par molette (la première donne le nombre de molettes, ' + (E.MAXI_M || 6) + ' au plus)' : cl === 'lettres' ? 'La première est le mot à deviner' : 'Sans compter les accents ni les majuscules'}</span>${qListe(X.reponse.acceptes, 'reponse.acceptes', 'acc')}<button type="button" class="petit" data-a="acc+">＋ Une bonne réponse</button></div>`
       + `<p class="q-etat" id="qSansRep"${X.reponse.acceptes.some(s => s.trim()) ? ' hidden' : ''}>Aucune bonne réponse : personne ne peut trouver.</p>`]);
     apres.push(['Quand c\'est trouvé', qBon(X), 'msg:bon']);   // V42
     apres.push(['Une mauvaise réponse', `<p class="q-aide">${esc(AIDE_FAUX)}</p>` + qFaux(X, 'Première possibilité de réponse') + qAutres(X), 'msg:faux']);
   }
   else if(b.id === 'pieges'){   // V73 : les pièges de cette énigme : chacun allumé ou non, ses réglages, son message
-    const P = X.pieges, so = E.sorteP(X), L = Object.entries(E.PIEGES).filter(([k, d]) => d.pour.includes(so));
+    const P = X.pieges, so = E.sorteP(X), L = Object.entries(E.PIEGES).filter(([k, d]) => d.pour.includes(so) && (k !== 'temoin' || (X.ordre && X.ordre.sorte === 'textes')));
+    apres.push(['Un coup de téléphone', qAppel(X), 'appel']);   // V106 (3.3)
     h += `<p class="q-aide">${esc(AIDE_PIEGES)}</p>`;
     if(b.cache) h += '<p class="q-etat">La case est cachée : les pièges ne jouent pas. Ouvre son œil pour qu’ils jouent.</p>';
     if(!L.length) h += `<p class="q-etat">${esc(PAS_DE_PIEGE[so] || PAS_DE_PIEGE.autre)}</p>`;
@@ -3791,7 +3906,9 @@ function dossierQ(p, X, b){
       let x = `<p class="q-aide">${esc(d.aide)}</p>` + ligneOeil('Ce piège joue', z.on, 'pg:' + k, 'ce piège');
       if(z.on){ Object.keys(d.p).filter(q => !d.seul || !d.seul[q] || d.seul[q].includes(so)).forEach(q => { x += `<div class="champ"><span class="lib">${esc(E.PIEGES_P[q])}</span><div class="seg q-pgp">${CHOIX_P[q].filter(v => v >= d.p[q][1] && v <= d.p[q][2]).map(v => qPuce('pgp:' + k + '.' + q + ':' + v, z[q] === v, String(v))).join('')}</div></div>`; });
         if(k === 'pluriel'){ const w = pieDanger(X); if(w) x += `<p class="q-etat">${esc(w)}</p>`; }
-        x += qChamp('Le message quand il se déclenche', 'pieges.' + k + '.message', z.message, true); }
+        x += qChamp('Le message quand il se déclenche', 'pieges.' + k + '.message', z.message, true);
+        if(X.astuces && k === 'lampe') x += qChamp('La touche pour rallumer', 'astuces.allumer', X.astuces.allumer, true);   // V106
+        if(X.astuces && k === 'temoin') x += qChamp('Quand le témoin ne veut plus parler', 'astuces.presse', X.astuces.presse, true); }
       apres.push(['Piège ' + (i + 1) + ' : ' + E.nomP(d, so), x]); });
     if(L.length){ apres.push(['L’annonce', `<p class="q-aide">${esc(AIDE_ANNONCE_P)}</p>`   // V104 (Luc) : « Le joueur est-il informé des pièges ? Oui / Non » ; Non : aucune annonce
         + `<div class="champ q-pginf"><span class="lib">Le joueur est-il informé des pièges ?</span><div class="seg">${qPuce('pginf:oui', P.informer, 'Oui')}${qPuce('pginf:non', !P.informer, 'Non')}</div></div>`
@@ -3804,7 +3921,8 @@ function dossierQ(p, X, b){
     const T = (cle, k, nom, t) => `<button type="button" role="tab" class="dos" data-a="fenp:${cle}:${k}"${t && t.trim() ? ` title="${esc(t.length > 80 ? t.slice(0, 78) + '…' : t)}"` : ''}>${esc(nom)}</button>`;
     h += `<p class="q-aide">${esc(AIDE_FENP)}</p><div class="onglets-dos q-fenp" role="tablist" aria-label="La demande d’un indice">` + T('demande', 0, 'Celui qui demande', V.attente) + T('autres', 0, 'Les autres', V.question) + T('refus', 0, 'Si quelqu’un dit non', V.refus) + '</div>'
       + qTitre('Les indices') + `<div class="onglets-dos q-fenp q-inds" role="tablist" aria-label="Les indices">` + X.indices.map((t, k) => T('indice', k, 'Indice ' + (k + 1), t)).join('')
-      + `<button type="button" class="dos ajout" data-a="fenp+:0" aria-label="Un indice de plus">${X.indices.length ? '＋' : '＋ Ajouter'}</button></div>`;
+      + `<button type="button" class="dos ajout" data-a="fenp+:0" aria-label="Un indice de plus">${X.indices.length ? '＋' : '＋ Ajouter'}</button></div>`
+      + qChamp('Si quelqu’un ne répond pas (au bout de 60 s ; {prenom})', 'vote.delai', V.delai || '', true);   // V106
     apres.push(['La touche', `<p class="q-aide">${esc(AIDE_ZONE_I)}</p>` + `<div class="onglets-dos q-fenp" role="tablist" aria-label="La touche"><button type="button" role="tab" class="dos" data-a="tind:0">${esc(X.indiceBouton || 'Un indice ?')}</button></div>`]); }   // V101 (Luc : « il faut juste une touche ») : une touche de la page   // V98 : la zone de la touche « Un indice ? » (son fond, ses textes, ses images…)
   if(b.id === 'etat' && X.astuces) h += qChamp('Un pion choisi ({nom})', 'astuces.choisi', X.astuces.choisi, true) + qChamp('Personne n’est placé ({heure})', 'astuces.personne', X.astuces.personne, true) + qChamp('Un trajet impossible ({nom}, {trajet})', 'astuces.impossible', X.astuces.impossible, true) + qChamp('Ils se croisent ({heure}, {noms}, {lieu})', 'astuces.croise', X.astuces.croise, true);   // V102 : les phrases d'état du plan
   if(b.id === 'reponse' && X.astuces) apres.push(['Les mots de la fin', qChamp('Une réponse donnée, quand d’autres manquent', 'astuces.enregistre', X.astuces.enregistre) + qChamp('La touche pour rejouer (quand il n’y a pas de suite)', 'astuces.rejouer', X.astuces.rejouer), 'mots']);   // V102 : « ✓ Réponse enregistrée », « Rejouer »
@@ -4497,8 +4615,17 @@ function gestionQ(X, n){
     + `<div class="q-dos q-gm-c" data-qchap="1"${o ? '' : ' hidden'}>`
     + `<div class="onglets-dos ouvert" role="tablist" aria-label="Gestion des réponses multiples">${[['part', 'Quand pas la totalité des réponses'], ['tout', 'Quand toutes les réponses']].map(([v, t]) => `<button type="button" role="tab" class="dos" aria-selected="${gmTab === v}" data-gmt="${v}">${t}</button>`).join('')}</div>`
     + `<div class="dossier"><p class="q-aide">${gmTab === 'part' ? 'Quand plusieurs énigmes ou plusieurs réponses sont à trouver : une réponse trouvée, il en manque encore. Chaque onglet ouvre sa fenêtre.' : 'Quand toutes les réponses sont données : la fenêtre d’une réponse fausse, celle d’une réponse correcte. Ce sont les mêmes que dans « La réponse ».'}</p>`
+    + (gmTab === 'part' && X.reponse ? gestionV106(X) : '')
     + `<div class="onglets-dos q-fenp" role="tablist">${gmTab === 'part' ? T('attente', 'Pour celui qui a répondu') + T('pasrep', 'Pour ceux qui n’ont pas répondu') : T('faux', 'Réponse fausse') + T('bon', 'Réponse correcte')}</div></div></div></div>`;
 }   // V98 : le tronc commun de la page énigme
+/* V106 (Luc : « félicitations seulement quand TOUTES les réponses sont justes en même temps ») : comment on vérifie (chacune tout de suite, ou toutes à la fin, ensemble),
+   le compteur (en haut de « La réponse », dans l'aperçu), la fenêtre « En attente » de chaque mode, « Justes : 2 sur 3 » */
+function gestionV106(X){ const R = X.reponse, E = QE(), ens = R.ensemble === 'toutes' ? 'toutes' : 'chacune';
+  return `<div class="champ"><span class="lib">Comment on vérifie</span><div class="seg q-ens">${Object.entries(E.ENSEMBLE).map(([k, t]) => qPuce('ens:' + k, ens === k, esc(t))).join('')}</div></div>`
+    + `<p class="q-aide">${ens === 'toutes' ? 'Chaque réponse est enregistrée sans dire si elle est juste ; quand toutes sont données, le jeu dit combien sont justes, et on ne refait que les fausses (une énigme entière compte dès qu’elle est résolue).' : 'Chaque réponse est jugée tout de suite ; les félicitations viennent quand toutes sont trouvées.'}</p>`
+    + qChamp('Le compteur ({n} trouvées, {t} en tout)', 'reponse.compteur', R.compteur || '')
+    + qChamp(ens === 'toutes' ? 'En attente, chacune enregistrée ({n} : celles qui restent)' : 'En attente ({n} : celles qui restent ; le texte de la fenêtre)', ens === 'toutes' ? 'reponse.attenteT' : 'reponse.attente', ens === 'toutes' ? R.attenteT || '' : R.attente || '', true)
+    + (ens === 'toutes' ? qChamp('Toutes données, pas toutes justes ({n} justes sur {t})', 'reponse.justes', R.justes || '') : ''); }
 function supprimerEnigme1(p){   // V99 : Énigme 1 supprimée : l'Énigme 2 prend sa place ; sans autre énigme, la page redevient un tableau (ses éléments restent)
   const X = p && p.enigme; if(!X) return; finSolution(); const L = (X.plus && X.plus.reponses) || [], k = L.findIndex(r => r && r.enigme && r.enq);
   if(k >= 0){ const N = L[k].enq; N.plus = N.plus || {}; N.plus.reponses = L.filter((r, i) => i > k && r && r.enigme); N.troncV99 = true; N.tronc = Q_TRONC0.slice();
@@ -4513,7 +4640,7 @@ function rendreQVide(p){   // V99 (Luc) : un tableau sans énigme : « Énigme 1
     + `<div class="onglets-dos ouvert q-enq-o" role="tablist" aria-label="Les énigmes"><button type="button" role="tab" class="dos" aria-selected="true" data-qenq="-1">Énigme 1</button></div>`
     + `<div class="dossier q-enq-d"><div class="q-choix"><div id="qChoix" class="q-choix-dd" data-vide="Choisir l’énigme" aria-label="L’énigme"></div></div>`
     + `<p class="q-aide">Choisis une énigme : elle se pose sur cette page, avec ce qui y est déjà.</p></div></div></div></div>`;
-  liste($('qChoix'), P.enigmes.map((z, i) => [z.id, (i + 1) + '. ' + (z.nom || 'Sans nom')]), '', v => {
+  liste($('qChoix'), optsEnigmes(), '', v => {   // V106 : rangée par thèmes
     const z = trouver(P.enigmes, v), j = jeuCourant(); if(!z) return;
     p.type = 'enigme'; p.enigme = modeleQ(z); if(p.enigme.plan && p.enigme.plan.fond !== 'dessin' && !trouver(P.images, p.enigme.plan.fond)) p.enigme.plan.fond = 'dessin';
     assurerBlocs(p); if(j && Array.isArray(j.enigmes) && !j.enigmes.includes(z.id)) j.enigmes.push(z.id);
@@ -4570,7 +4697,7 @@ function rendreQ(p){
     if(typeQ(z) !== p.enigme.modele){ finSolution(); const t = p.enigme.titre; p.enigme = modeleQ(z); p.enigme.titre = t;   // une autre sorte : la proposition du stock (le titre reste)
       if(p.enigme.plan && p.enigme.plan.fond !== 'dessin' && !trouver(P.images, p.enigme.plan.fond)) p.enigme.plan.fond = 'dessin'; if(SOUS) sousApres(p, R); else assurerBlocs(p); changer(true); rendreQ(p); return; }
     p.enigme.source = z.id; if(SOUS) sousApres(p, R); changer(); rendreQ(p); };
-  if($('qChoix')) liste($('qChoix'), P.enigmes.map((z, i) => [z.id, (i + 1) + '. ' + (z.nom || 'Sans nom')]), q ? q.id : '', qChoisir);
+  if($('qChoix')) liste($('qChoix'), optsEnigmes(), q ? q.id : '', qChoisir);   // V106 : rangée par thèmes
   ZC = null;   // V62
   brancherRepPlus(p, box);   // V86
   box.querySelectorAll('[data-intc]').forEach(g => { const c = [X.cartes].concat(X.plus.cartes || []).flatMap(C => C.liste || []).find(z => z.id === g.dataset.intc); if(c) brancherInt(g, c, null); });   // V86 : les photos des cartes
@@ -4633,6 +4760,9 @@ function brancherQ(){
       else if(pour.startsWith('msg:')){ const Mx = (X.messages || {})[pour.slice(4)]; if(Mx){ Mx.image = id; Mx.fond = ''; qPhoto = ''; qRefaire(p); voirMsg(pour.slice(4)); } return; }   // V42
       else if(pour.startsWith('carte:')){ const c = qVers(X, 'cartes').flatMap(V => V.v.liste).find(z => 'carte:' + z.id === pour); if(c) c.photo = id; }   // V47 ; V70 : toutes les séries
       else if(pour === 'opuzzle'){ if(X.ordre) X.ordre.photo = id; }
+      else if(pour.startsWith('pad:')){ const z = X.reponse.paires[+pour.slice(4)]; if(z) z.dPhoto = id; }   // V106 : un portrait des paires
+      else if(pour === 'zph'){ X.reponse.zones.photo = id; }   // V106 : la photo où chercher
+      else if(pour.startsWith('sim:')){ const z = X.reponse.serie.images[+pour.slice(4)]; if(z) z.image = id; }   // V106 : une image de la série
       else if(pour.startsWith('gfig:')){ const f = X.grille && X.grille[pour.slice(5)]; if(f) f.photo = id; }   // V48
       else if(pour.startsWith('oel:')){ const z = X.ordre && X.ordre.liste.find(w => 'oel:' + w.id === pour); if(z) z.photo = id; }
       else if(pour.startsWith('oen:')){ const z = X.ordre && X.ordre.liste.find(w => 'oen:' + w.id === pour); if(z){ Enigmes.taire(); z.enreg = id; } }   // V61 : son témoignage enregistré ou filmé
@@ -4740,7 +4870,10 @@ function brancherQ(){
     else if(act === 'oensans'){ Enigmes.taire(); X.ordre.liste[k].enreg = ''; }
     else if(act === 'osansT') X.ordre.liste[k].sansTexte = !X.ordre.liste[k].sansTexte;
     else if(act === 'ostory'){ copier(demandeStoryboard(X), 'Le storyboard est copié : colle-le dans ChatGPT'); return; }
-    else if(act === 'clavier'){ if(E.CLAVIERS[x]) X.reponse.clavier = x; }
+    else if(act === 'clavier'){ if(E.CLAVIERS[x]) X.reponse.clavier = x;
+      if(x === 'paires' && (X.reponse.paires || []).length < 2) X.reponse.paires = [0, 1, 2].map(i => ({g: 'Voix ' + (i + 1), d: 'Portrait ' + (i + 1)}));   // V106 : de quoi commencer
+      if(x === 'zones' && !(X.reponse.zones.liste || []).length) X.reponse.zones.liste = [{x: 25, y: 35, r: 8, nom: 'Endroit 1'}, {x: 65, y: 55, r: 8, nom: 'Endroit 2'}, {x: 45, y: 75, r: 8, nom: 'Endroit 3'}];
+      if(x === 'molettes' && !X.reponse.acceptes.some(a => String(a).trim())) X.reponse.acceptes = ['1234']; }
     else if(act === 'omode'){ const Q = X.reponse, av = Q.mode; if(E.MODES_O && E.MODES_O[x] && av !== x){ Q.mode = x; if(Q.question === E.QO[av]) Q.question = E.QO[x]; if(x === 'numeros') X.ordre.numeros = true; aideOrdre(X); } }   // par les numéros : ils se montrent sur les cases   // V69 : les numéros, ou les vignettes
     else if(act === 'onum') X.ordre.numeros = !X.ordre.numeros;   // V69 : les numéros sur les cases   // V47 : le pavé de chiffres, le pendu
     else if(act === 'gsorte'){ const g = X.grille, av = g.sorte;   // V48 : l'autre sorte de plateau : son plateau de départ (qui se gagne)
@@ -4785,6 +4918,33 @@ function brancherQ(){
     else if(act === 'gvrai'){ copier(planGrille(X), 'Le plan est copié : colle-le où tu veux, puis dessine-le par terre'); return; }
     else if(act === 'gmen'){ const l = lienMeneur(p); if(x === 'ouvrir') window.open(l, '_blank', 'noopener'); else copier(l, 'Le lien de l’écran du meneur est copié'); return; }   // V52
     else if(act === 'essais') X.reponse.essais = k;
+    else if(act === 'msym'){ if((E.SYMBOLES_M || {})[x]) X.reponse.molettes = x; }   // V106 : les molettes
+    else if(act === 'pa+'){ X.reponse.paires.push({g: 'Voix ' + (X.reponse.paires.length + 1), d: 'Portrait ' + (X.reponse.paires.length + 1)}); }   // V106 : les paires
+    else if(act === 'pa-'){ X.reponse.paires.splice(k, 1); }
+    else if(act === 'paph'){ const id = 'pad:' + k; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
+    else if(act === 'pasans'){ const z = X.reponse.paires[k]; if(z) z.dPhoto = ''; }
+    else if(act === 'zph'){ qPhoto = qPhoto === 'zph' ? '' : 'zph'; rendreQ(p); return; }   // V106 : la photo où chercher
+    else if(act === 'zsans'){ X.reponse.zones.photo = ''; }
+    else if(act === 'z+'){ const L = X.reponse.zones.liste; L.push({x: 20 + (L.length*17)%60, y: 30 + (L.length*23)%40, r: 8, nom: 'Endroit ' + (L.length + 1)}); }
+    else if(act === 'z-'){ X.reponse.zones.liste.splice(k, 1); }
+    else if(act === 'zr'){ const z = X.reponse.zones.liste[k]; if(z) z.r = +y; }
+    else if(act === 'pdessin'){ X.reponse.dessin = x === 'serie' ? 'serie' : 'potence'; }   // V106 : la série catastrophe
+    else if(act === 'savance'){ X.reponse.serie.avance = x === 'temps' ? 'temps' : 'erreurs'; }
+    else if(act === 'ssec'){ X.reponse.serie.secondes = k; }
+    else if(act === 'sim+'){ X.reponse.serie.images.push({image: '', idee: ''}); }
+    else if(act === 'simN'){ const N = (+X.reponse.essais || 7) + 1; while(X.reponse.serie.images.length < N) X.reponse.serie.images.push({image: '', idee: ''}); }
+    else if(act === 'sim-'){ X.reponse.serie.images.splice(k, 1); }
+    else if(act === 'sim^'){ const L = X.reponse.serie.images; if(k > 0) [L[k - 1], L[k]] = [L[k], L[k - 1]]; }
+    else if(act === 'sim'){ const id = 'sim:' + k; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
+    else if(act === 'simsans'){ const z = X.reponse.serie.images[k]; if(z) z.image = ''; }
+    else if(act === 'sflow'){ const S = X.reponse.serie; copier(demandeSerie({n: Math.max(S.images.length, (+X.reponse.essais || 7) + 1), sujet: X.titre, etapes: S.images.map(z => z.idee)}), 'La demande est copiée : colle-la dans ChatGPT, puis dans Flow'); return; }
+    else if(act === 'vfois'){ qSetV(X, 'video', 'fois', k); }   // V106 : la vidéo vue N fois
+    else if(act === 'ocoin'){ const z = X.ordre.liste[k]; if(z) z.coin = y; }   // V106 : la bulle d'une case de BD
+    else if(act === 'apon'){ X.appel = X.appel || {}; X.appel.on = !X.appel.on; if(X.appel.on) voirMsg('appel'); }   // V106 : le coup de téléphone
+    else if(act === 'apres'){ X.appel.apres = k; }
+    else if(act === 'apvoir'){ voirMsg('appel'); return; }
+    else if(act === 'etiq'){ imprimerEtiquettes(X); return; }
+    else if(act === 'ens'){ if(X.reponse) X.reponse.ensemble = x === 'toutes' ? 'toutes' : 'chacune'; }   // V106 : comment on vérifie
     else if(act === 'pg'){ const z = X.pieges[x]; if(!z) return; z.on = !z.on; if(z.on) montrerNeuf(p, 'pieges'); else cacherNeuf(p, 'pieges'); }   // V73 : un piège allumé (le 1er : la case se montre, avec son annonce)
     else if(act === 'pginf') X.pieges.informer = x === 'oui';   // V104
     else if(act === 'pgp'){ const [pk, q] = x.split('.'), z = X.pieges[pk]; if(z && q in z) z[q] = +y; }   // V73 : ses réglages
@@ -6211,7 +6371,7 @@ function styleTexte(j){ const s = j.styleJeu || {}, amb = AMBIANCES.find(x => x[
 function bibleJeu(j){ const H = histDe(j), PF = persosFixes(j), Q = QE();
   let t = contexteJeu(j);
   t += '\nLe style du jeu (toutes les images et vidéos le suivent) : ' + styleTexte(j) + '\n';
-  t += REGLES_PIEGES_IA + '\n';   // V104 partie B
+  t += REGLES_PIEGES_IA + '\n' + REGLES_V106_IA + '\n';   // V104 partie B ; V106
   t += H.histoire.trim() ? '\nL’histoire générale :\n' + H.histoire.trim() + '\n' : '\nL’histoire générale n’est pas encore écrite.\n';
   if(PF.length) t += '\nLes fiches des personnages (leur description fixe, la même partout) :\n' + PF.map(x => { const h = H.personnages.find(y => memeNom(y.nom, x.nom)); return '- ' + x.nom + ' : ' + x.desc + (h && h.role ? ' — ' + h.role : ''); }).join('\n') + '\n';
   const pg = (j.pages || []).map((p, i) => { const tx = (p.elements || []).filter(e => e.type === 'texte' && e.style !== 'titre' && e.texte).map(e => e.texte)[0] || (p.enigme && p.enigme.texte) || '';
@@ -6442,6 +6602,10 @@ function doublonsTouches(p){ const T = (p.elements || []).filter(e => e.type ===
 function poserReponse(X, rep){ const r = String(rep || '').trim(); if(!r || !X || !X.reponse || !Array.isArray(X.reponse.acceptes)) return false;
   const cl = X.reponse.clavier; if(cl === 'chiffres'){ const d = r.replace(/\D/g, ''); if(!d) return false; X.reponse.acceptes = [d]; } else X.reponse.acceptes = [r]; return true; }
 function enigmeDansPage(j, p, o){   // l'IA d'un tableau crée une vraie énigme : la page devient une énigme (si elle n'en a pas), sinon une nouvelle page d'énigme juste après
+  if(o && o.meme_tableau && p.type === 'enigme' && p.enigme && (p.enigme.modele || 'simple') === 'simple' && String(o.reponse || '').trim()){   // V106 : une énigme simultanée : une réponse de plus dans le même tableau
+    const E = QE(), X = E.normaliser(p.enigme), L = X.plus.reponses;
+    if(L.length < (E.MAXI_V || 4) - 1){ const r = String(o.reponse).trim(); L.push({type: /^\d+$/.test(r) ? 'chiffres' : 'texte', question: String(o.question || o.titre || 'Réponse ' + (L.length + 2)), acceptes: [r]});
+      if(o.ensemble === 'toutes') X.reponse.ensemble = 'toutes'; p.enigme = E.normaliser(X); return '« ' + (p.nom || '') + ' » : une réponse de plus dans le même tableau (« ' + String(o.question || o.titre || '') + ' »)'; } }
   const H = histDe(j), n = {id: nouvelId('h'), titre: String(o.titre), histoire: String(o.histoire || o.texte || ''), modele: String(o.modele || 'q-devinette'), decor: String(o.decor || ''), decor2: '', reponse: String(o.reponse || ''), indice: String(o.indice || ''), ok: false, souhait: '', echange: []};
   H.enigmes.push(n);
   if(p.type !== 'enigme' && !p.type){ const q = trouver(P.enigmes, n.modele) || {id: '', nom: n.titre}, E = QE(); p.type = 'enigme'; p.ia = p.ia || n.id;
@@ -7760,18 +7924,28 @@ $('ajouterPerso').onclick = () => {
 
 /* ---------- Galerie des énigmes ---------- */
 let qGal = '';   // V32 : l'énigme ouverte dans la liste de la galerie
+let galTh = null;   // V106 : les thèmes ouverts dans la galerie (au départ : celui de l'énigme ouverte, ou aucun)
 function rendreEnigmes(){
   const box = $('enigmes'), J = jeuCourant(); box.innerHTML = '';
+  if(!galTh) galTh = new Set(THEMES.map(([k]) => k || 'autres'));   // au départ, tous ouverts (Luc les replie)
+  const qo = P.enigmes.find(z => z.id === qGal); if(qo) galTh.add(themeDe(qo) || 'autres');
+  const hotes = {};
+  THEMES.forEach(([k, t]) => { const n = P.enigmes.filter(z => themeDe(z) === k).length; if(!n) return; const c = k || 'autres', o = galTh.has(c);   // V106 : un chapitre par thème, avec son nombre
+    const h = document.createElement('div'); h.className = 'q-theme' + (o ? ' ouvert' : ''); h.dataset.th = c;
+    h.innerHTML = `<button type="button" class="q-theme-btn" aria-expanded="${o}"><span class="q-th-fl" aria-hidden="true">${o ? '▾' : '▸'}</span><span class="q-nom">${esc(t)}</span><i class="badge">${n}</i></button><div class="q-theme-l"${o ? '' : ' hidden'}></div>`;
+    h.querySelector('.q-theme-btn').onclick = () => { if(galTh.has(c)) galTh.delete(c); else galTh.add(c); rendreEnigmes(); };
+    box.appendChild(h); hotes[c] = h.querySelector('.q-theme-l'); });
   P.enigmes.forEach((q, i) => {
     const l = document.createElement('div'); l.className = 'q-gal' + (q.id === qGal ? ' ouvert' : ''); l.dataset.q = q.id;
     l.innerHTML = `<button type="button" class="q-gal-btn" aria-expanded="${q.id === qGal}"><span class="q-num">${i + 1}</span><span class="q-nom">${esc(q.nom || 'Sans nom')}</span>${QE() && badgeQ(q) ? `<i class="badge">${esc(badgeQ(q))}</i>` : ''}</button>`;
-    box.appendChild(l);
+    (hotes[themeDe(q) || 'autres'] || box).appendChild(l);
     l.querySelector('.q-gal-btn').onclick = () => { qGal = qGal === q.id ? '' : q.id; rendreEnigmes(); };
     if(q.id !== qGal) return;
     const c = document.createElement('div'); c.className = 'enigme'; l.appendChild(c);
     const dans = P.jeux.filter(j => j.enigmes.includes(q.id)).map(j => j.nom);
     const s = STOCK()[q.id] || {}, X = QE() ? modeleQ(q) : null, AF = X && s.enigme ? aFaireQ(X) : [], t = X ? X.modele : 'simple';   // V47 : sa fiche
     c.innerHTML = (X ? ficheQ(s, X, AF) : '') + `<p class="q-partie-t">Ce que tu peux changer</p><label class="champ"><span class="lib">Son nom</span><textarea rows="1" class="t1 nom" autocomplete="off"></textarea></label>
+      <div class="champ"><span class="lib">Son thème</span><div class="q-th-dd"></div></div>
       <label class="champ"><span class="lib">Son principe (comment elle se joue)</span><textarea class="principe"></textarea></label>
       <label class="champ"><span class="lib">L'énigme (ce que lit le joueur)</span><textarea class="question"></textarea></label>
       <label class="champ"${t === 'simple' || t === 'cartes' ? '' : ' hidden'}><span class="lib">${t === 'cartes' ? 'La réponse (la désignation de la bonne carte)' : 'La réponse'}</span><textarea rows="1" class="t1 reponse" autocomplete="off"></textarea></label>
@@ -7780,6 +7954,7 @@ function rendreEnigmes(){
       ${J ? `<button type="button" class="gros faire">＋ En faire une page de « ${esc(J.nom || 'Sans nom')} »</button>` : ''}
       <div class="rangee"><button type="button" class="petit danger suppr">Supprimer cette énigme</button></div>`;
     ['nom', 'principe', 'question', 'reponse', 'indice'].forEach(k => { const x = c.querySelector('.' + k); x.value = q[k] || ''; x.oninput = () => { q[k] = x.value; if(k === 'nom') l.querySelector('.q-nom').textContent = x.value || 'Sans nom'; changer(false); }; });
+    liste(c.querySelector('.q-th-dd'), THEMES.map(([k, t]) => [k || 'autres', t]), themeDe(q) || 'autres', v => { if(v === 'autres') delete q.theme; else q.theme = v; galTh.add(v); changer(false); rendreEnigmes(); });   // V106
     if(J) c.querySelector('.faire').onclick = () => ajouterPageDe('enigme', q);   // V32 : elle devient une page du jeu, avec sa structure de départ
     c.querySelectorAll('[data-gi]').forEach(b => { b.onclick = () => { const it = AF[+b.dataset.gi]; if(it) copier(demandeImage(X, it), 'La demande d’image est copiée : colle-la dans ChatGPT'); }; });   // V47
     const gs = c.querySelector('[data-gs]'); if(gs) gs.onclick = () => copier(demandeStoryboard(X), 'Le storyboard est copié : colle-le dans ChatGPT');
@@ -8877,6 +9052,8 @@ function poserR(p, cle, L, sans){   // la nouvelle liste de téléphones de cet 
 function nomR(p, cle){   // le nom de ce qu'on répartit
   const E = QE(), X = p.enigme, m = /^(photo|texte|son|video|ordre|temoignages)\.(\d+)$/.exec(cle), mq = /^e(\d+):(.+)$/.exec(cle);
   if(X && mq){ const r = (X.plus.reponses || [])[+mq[1] - 1]; return 'Énigme ' + (r ? sousRang(X, +mq[1] - 1) : 2) + ' · ' + (r && r.enq ? nomR(Object.assign({}, p, {enigme: r.enq}), mq[2]) : mq[2]); }   // V99
+  if(X && /^molettes\.\d$/.test(cle)) return 'Molette ' + (+cle.slice(9) + 1);   // V106
+  if(X && /^paires\.[gd]\d$/.test(cle)){ const g = cle[7] === 'g', z = (X.reponse.paires || [])[+cle.slice(8)]; return (g ? 'Voix ' : 'Portrait ') + (+cle.slice(8) + 1) + (z ? ' · ' + (g ? coupeQ(z.g, 30) : z.d) : ''); }
   if(X && /^reponse\.\d$/.test(cle)){ const k = +cle.slice(8), r = k ? (X.plus.reponses || [])[k - 1] : null; return 'Réponse ' + (k + 1) + ' · ' + (k ? r && r.question || '' : X.reponse.question || ''); }   // V86
   if(X && cle === 'reponse.qui') return 'Réponse 1 · ' + (X.reponse.libQui || 'Qui ?'); if(X && cle === 'reponse.quand') return 'Réponse 2 · ' + (X.reponse.libQuand || 'À quelle heure ?');   // V83
   if(m && X){ const k = +m[2];
@@ -8908,7 +9085,9 @@ function sousR(X, bloc){   // les parties d'un bloc qui se placent une à une (s
       : bloc === 'texte' ? String(v.texte || '').trim() : bloc === 'son' ? String(v.texte || '').trim() || v.enreg : v.video || String(v.texte || '').trim()).map(([v, k]) => bloc + '.' + k);
     return L.length > 1 ? L : []; }
   if(bloc === 'reponse' && X.modele === 'simple' && X.plus && (X.plus.reponses || []).length) return ['reponse.0'].concat(X.plus.reponses.map((r, k) => 'reponse.' + (k + 1)));   // V86 : chaque réponse, sur son téléphone
-  if(bloc === 'reponse' && X.modele === 'plan') return ['reponse.qui', 'reponse.quand'];   // V83 : « Qui ? » et « À quelle heure ? », chacune à part
+  if(bloc === 'reponse' && X.modele === 'plan') return ['reponse.qui', 'reponse.quand'];
+  if(bloc === 'reponse' && X.modele === 'simple' && X.reponse.clavier === 'molettes'){ const c = (X.reponse.acceptes.find(a => String(a).trim()) || '').replace(/\s/g, ''); return c.length > 1 ? [...c].slice(0, E.MAXI_M || 6).map((v, k) => 'molettes.' + k) : []; }   // V106 : une molette par téléphone
+  if(bloc === 'reponse' && X.modele === 'simple' && X.reponse.clavier === 'paires') return (X.reponse.paires || []).flatMap((z, k) => ['paires.g' + k, 'paires.d' + k]);   // V106 : les voix d'un côté, les portraits de l'autre   // V83 : « Qui ? » et « À quelle heure ? », chacune à part
   if(bloc === 'temoignages' && X.modele === 'plan' && X.personnages.length > 1) return X.personnages.map((p, k) => 'temoignages.' + k);   // V81 : chaque témoignage à part
   if(bloc === 'ordre' && X.modele === 'ordre' && X.ordre.sorte !== 'puzzle' && X.blocs.some(b => b.id === 'reponse' && !b.cache)) return X.ordre.liste.map((e, k) => 'ordre.' + k);
   return [];

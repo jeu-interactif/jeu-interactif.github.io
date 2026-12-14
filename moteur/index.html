@@ -186,13 +186,13 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <body>
 <div id="scene" role="main"></div>
 <p class="ver" id="ver">V105</p>
-<script src="/decors/manoir.js?v=105"></script>
-<script src="/atelier/qr.js?v=105"></script>
-<script src="/moteur/enigmes.js?v=105"></script>
-<script src="/moteur/sons.js?v=105"></script>
-<script src="/moteur/parcours.js?v=105"></script>
-<script src="/moteur/ecran.js?v=105"></script>
-<script src="/moteur/relais.js?v=105"></script>
+<script src="/decors/manoir.js?v=106"></script>
+<script src="/atelier/qr.js?v=106"></script>
+<script src="/moteur/enigmes.js?v=106"></script>
+<script src="/moteur/sons.js?v=106"></script>
+<script src="/moteur/parcours.js?v=106"></script>
+<script src="/moteur/ecran.js?v=106"></script>
+<script src="/moteur/relais.js?v=106"></script>
 <script>
 (function(){
 'use strict';
@@ -825,7 +825,7 @@ function vueVoir(p){   // dans l'atelier : quand « Poursuivre » est choisie ; 
   const els = p.elements || [], aV = els.some(e => e.voir && e.type === 'touche' && !miseDe(p, e.id).cache);
   return edition ? els.some(e => e.voir && e.id === choisi) : aV && !!VOIR && VOIR.cible === p.id;
 }
-const D = {ws: null, code: '', essai: 0, t: 0, ping: 0, page: '', vde: '', ici: '', file: [], vus: new Set(), loin: false, pres: null};   // V83 : pres : les numéros des téléphones connectés (le serveur les dit)   // page : celle de la partie ; ici : celle où va ce téléphone
+const D = {ws: null, code: '', essai: 0, t: 0, ping: 0, page: '', vde: '', ici: '', file: [], vus: new Set(), loin: false, pres: null, reps: null};   // V83 : pres : les numéros des téléphones connectés (le serveur les dit)   // page : celle de la partie ; ici : celle où va ce téléphone
 /* V104 D : dans l'atelier (« Essayer »), les téléphones et l'écran commun passent par le relais local (moteur/relais.js), qui imite le serveur : jamais le serveur en ligne.
    localStorage « essai-relais » = « serveur » : l'essai sur l'ordinateur peut encore demander le serveur d'essai (wrangler dev), s'il est donné par « serveur-jeu ». */
 const relaisIci = () => { if(!ATELIER || !window.RelaisEssai) return false; try{ if(localStorage.getItem('essai-relais') === 'serveur' && /^wss?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(SERVEUR)) return false; }catch(e){} return true; };
@@ -862,6 +862,7 @@ function suivre(t){   // une page vue sur un autre téléphone : celui-ci y va a
 }
 function recevoir(m){
   if(m.t === 'etat' && Array.isArray(m.presents)) D.pres = new Set(m.presents.map(z => +z.moi || 0).filter(Boolean));   // V83
+  if(m.t === 'etat'){ D.reps = m.reps && typeof m.reps === 'object' ? m.reps : {}; rejouerReps(); }   // V106 : les réponses déjà trouvées de la partie (un téléphone rechargé)
   if(m.t === 'arrive' && +m.moi > 0){ if(!D.pres) D.pres = new Set(); D.pres.add(+m.moi); }
   if(m.t === 'part' && +m.moi > 0 && D.pres){ D.pres.delete(+m.moi); if(ATT){ ATT.n = telsPartie(lirePartie() || {}); ATT.oui.delete(+m.moi); if(ATT.ov) majAttente(); verifierAtt(); } }
   if(m.t === 'etat'){ const v = pageVoir(m.page); D.page = v.page; D.vde = v.de; if(D.page) suivre(m.page); else if(!attendQui()){ const id = D.ici || (pageCourante() && pageCourante().id); if(id) envoyer({t: 'page', page: id}); } }   // une partie neuve : elle commence là où est ce téléphone (même pendant une transition)
@@ -871,7 +872,8 @@ function recevoir(m){
   else if(m.t === 'indice'){ if(enq && enq.id === m.page && enq.inst && enq.inst.vote) enq.inst.vote(m); }   // V65 : un indice, avec l'accord de tous
   else if(m.t === 'geste'){ if(m.g && m.g.k === 'envoi') videoRecue(m); else if(m.g && (m.g.k === 'pret' || m.g.k === 'paspret')) pretRecu(m); else if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V83 : prêt à continuer   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état   // V95 : « envoi » : une vidéo envoyée à ce téléphone
   else if(m.t === 'part'){ if(enq && enq.inst && enq.inst.part) enq.inst.part(m.moi); }
-  else if(m.t === 'arrive' && m.prenom && !D.vus.has(m.prenom)){ D.vus.add(m.prenom); motDirect(motP('rejoint', '{prenom} a rejoint la partie.').replace(/\{prenom\}/g, m.prenom))   /* V101 : écrit dans l'atelier */; }
+  if(m.t === 'arrive' && enq && enq.inst && enq.inst.arrive) enq.inst.arrive(m.moi);   // V106 : un téléphone revenu reprend sa place sur le plateau
+  if(m.t === 'arrive' && m.prenom && !D.vus.has(m.prenom)){ D.vus.add(m.prenom); motDirect(motP('rejoint', '{prenom} a rejoint la partie.').replace(/\{prenom\}/g, m.prenom))   /* V101 : écrit dans l'atelier */; }
 }
 /* V95 (Luc, 11/12 : « quand la vidéo a été vue par le premier joueur […] « Envoyer vers » […] la vidéo va vers ce joueur-là […] le second joueur, il n'a pas reçu la vidéo de façon
    définitive, il a juste reçu la vidéo pour la voir, le temps de lire l'énigme ») : par le serveur du jeu, comme un geste ({t: 'geste', page, g: {k: 'envoi', vers, ou}} : le serveur
@@ -945,7 +947,11 @@ function poserEnigme(p, libre){
   if(enq.inst){ enq.inst.maj(data, opts); return; }
   const E = window.Enigmes;
   enq.inst = p.type === 'enigme' ? E.rendre(enq.n, data, opts) : p.type === 'personnages' ? E.personnages(enq.n, data, opts) : E.parametrage(enq.n, data, opts);
+  rejouerReps();
 }
+/* V106 : un téléphone rechargé (ou arrivé en cours de partie) retrouve les réponses déjà trouvées de la page (gardées par le serveur), sans fenêtre */
+function rejouerReps(){ if(!enq || !enq.inst || !enq.inst.geste || enq.rejoue || !D.reps || edition) return; enq.rejoue = true;
+  const L = D.reps[enq.id]; if(Array.isArray(L)) L.forEach(g => { try{ enq.inst.geste({t: 'geste', page: enq.id, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} }); }
 function appliquer(j){ if(!j || typeof j !== 'object') return; JEU = j; window.ECRAN_COMMUN = j.ecran && j.ecran.on !== false && window.Ecran ? Ecran.norm(j).nom : '';   // V102 : l'écran commun du jeu (« Lancer sur l'écran commun »)
   if(ECRAN !== null) document.title = (window.ECRAN_COMMUN || 'Écran commun') + ' · ' + (j.nom || ''); rendre(); }
 /* V97 : une fenêtre du jeu (moteur/enigmes.js : un indice, la demande d'un indice, « Quand c'est trouvé »…), dessinée comme une page : sa boîte (box), ses fonds, ses éléments ;
@@ -1625,7 +1631,7 @@ window.Jeu = {
     ['reecouter', 'envoyer'].concat(window.ECRAN_COMMUN ? ['ecran'] : []).forEach(k => { const x = document.createElement('span'), al = E.allureT(env.t[k]);   /* V104 D : « Lire sur l'écran commun » */ x.className = al.cls; x.style.cssText = al.style; x.dataset.envt = k; const s = document.createElement('span'); s.className = 'contenu'; s.textContent = (k === 'reecouter' ? '↻ ' : '') + env[k]; x.appendChild(s); a.appendChild(x); });
     o.n.appendChild(a); },
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
-  version: 105, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 106, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,
@@ -1675,7 +1681,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=105';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=106';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
