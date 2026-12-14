@@ -116,6 +116,9 @@ a{color:var(--acc)}
 .discussion[hidden]{display:none}
 .app.ds-on .apercu{display:none}
 .j-ambtxt{width:100%;margin-top:6px}   /* V95 : le texte de l'ambiance, sans titre */
+.j-genres{display:grid;grid-template-columns:max-content 22px;gap:7px 18px;align-items:center;margin:6px 0 10px}   /* V104 : le mot, puis sa case à cocher ; les cases alignées entre elles (Luc) */
+.j-genres label{display:contents;cursor:pointer}.j-genres span{font-size:15px}
+.j-genres input{width:18px;height:18px;margin:0;accent-color:var(--acc);cursor:pointer;justify-self:start}
 .ds-fil{flex:1;min-height:0;overflow-y:auto;padding:24px 18px 8px;display:flex;flex-direction:column;gap:18px}
 .ds-fil > *{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
 .ds-accueil{margin:auto;text-align:center}
@@ -142,15 +145,32 @@ a{color:var(--acc)}
 .ds-outils .ds-micro{width:auto;height:36px;padding:0 13px;gap:7px;display:flex;align-items:center;border-radius:18px;background:#ffffff14;color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;line-height:1;white-space:nowrap}
 .ds-outils .ds-micro .ds-ic{width:10px;height:14px;fill:currentColor;stroke:none}
 .ds-outils .ds-micro[aria-pressed="true"]{background:#ef4444;color:#fff;animation:dsEcoute 1.2s ease-in-out infinite}
+.ds-outils .ds-micro[aria-pressed="true"]{width:36px;padding:0;justify-content:center;border-radius:50%;font-size:14px}.ds-outils .ds-micro[aria-pressed="true"] .ds-ic{display:none}   /* V104 : ■ arrêter */
+.ds-outils .ds-nouv.ds-cache{display:none}.ds-outils .ds-annul{font-size:17px}.ds-outils .ds-annul[hidden]{display:none}   /* V104 : ✕ annuler la dictée, à gauche */
 @keyframes dsEcoute{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
 @media (prefers-reduced-motion:reduce){.ds-outils .ds-micro[aria-pressed="true"]{animation:none}}
 .ds-boite textarea.dict-vif{color:var(--soft)}
 .ds-vif{color:var(--soft);font-style:italic;font-size:16px;line-height:1.45;padding:0 0 4px;white-space:pre-wrap}   /* V96 : ce qui est en train d'être compris */
-.ds-vide{display:flex;align-items:center;justify-content:flex-end;min-width:0}.ds-onde{width:100%;max-width:240px;height:24px}   /* V96 : la bande de la voix */
+.ds-vide{display:flex;align-items:center;justify-content:flex-end;min-width:0}.ds-onde{width:100%;height:24px;color:var(--soft)}   /* V96 : la bande de la voix */
 .ds-m.ia b{font-weight:700}
 .ds-cartes{max-width:760px;margin:10px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}.ds-cartes:empty{display:none}
 .ds-carte{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
-.ds-carte:hover{border-color:var(--acc)}.ds-carte b{font-size:15px}.ds-carte span{color:var(--soft);font-size:13.5px;line-height:1.4}
+.ds-carte:hover{border-color:var(--acc)}
+/* V104 (partie A) : la conversation compacte de chaque page, les propositions de l'IA (accepter, refuser, ↶), l'avancée de « Continuer tout seul » */
+.pg-ia{margin:6px 0 10px}.pg-ia .ia-c{padding:8px 0 4px}
+.ia-c-fil{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;scrollbar-width:none;margin:0 0 8px}.ia-c-fil::-webkit-scrollbar{display:none}
+.ia-c-fil .ds-m > div{font-size:14px;padding:8px 12px}
+.ia-c-boite{max-width:none;border-radius:18px;padding:6px 8px 6px 14px;box-shadow:none}
+.ia-c-boite textarea{width:100%;min-height:1.6em;max-height:30vh;resize:none;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;outline:0;field-sizing:content}
+.ia-c-cartes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.ia-c-cartes .ds-carte{padding:8px 10px;border-radius:12px}.ia-c-cartes .ds-carte b{font-size:13px;font-weight:500}
+.ia-prop{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0003}
+.ia-prop-t{display:block;font-size:14px;margin-bottom:4px}.ia-prop ul{margin:4px 0 6px 18px;padding:0}.ia-prop li{font-size:13.5px;line-height:1.45;color:var(--ink)}
+.ia-prop-w{margin:4px 0;color:#e8c170;font-size:13px}.ia-prop-b{display:flex;gap:8px;margin-top:6px}.ia-prop-b button.principal{background:var(--acc);color:#06201a;border-color:var(--acc);font-weight:600}
+.ds-auto{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 auto 10px;max-width:760px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg3);font-size:14px}
+.ds-liens{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:2px 0 0}
+.ds-lien{background:none;border:0;padding:2px 0;color:var(--soft);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.ds-lien:hover{color:var(--ink)}
+.dos.ien-prop{font-style:normal}
+.ds-carte b{font-size:15px}.ds-carte span{color:var(--soft);font-size:13.5px;line-height:1.4}
 .ds-note{max-width:760px;margin:8px auto 0;color:var(--soft);font-size:13px;text-align:center}
 .j-ia-chatgpt{margin-top:14px}
 .onglets-dos .dos small{display:block;max-width:150px;margin:-1px 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:400;color:var(--soft)}   /* V92 : le nom sous l'onglet, pour s'y retrouver */
@@ -1199,9 +1219,9 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 .menu-item .m-orig{font-size:11px;opacity:.6;margin-left:6px}.menu-item .m-plus{margin-left:auto;opacity:.45;padding:0 4px;font-size:15px;line-height:1}.menu-item:hover .m-plus{opacity:.9}.menu-item .m-plus::before{content:"⋯"}
 .m-rien{font-size:13px;opacity:.6;margin:4px 0 4px 34px}.m-dosr{font-size:12.5px;opacity:.75}
 /* V103 : le classement fixe en chapitres (Luc) */
-.m-ch{margin:12px 10px 2px 34px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft,#9fb5ae)}
+.m-ch{margin:12px 10px 2px 12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft,#9fb5ae)}   /* V104 : plaqué à gauche (Luc) */
 .m-sch{border-radius:8px;padding:1px 0}.m-sch.m-sur{background:rgba(255,255,255,.07);outline:1px dashed var(--line)}
-.m-sch-t{margin:6px 10px 2px 34px;font-size:13px;font-style:italic;opacity:.8}
+.m-sch-t{margin:6px 10px 2px 24px;font-size:13px;font-style:normal;font-weight:600;opacity:.85}   /* V104 : droits, pas en italique, alignés pareil dans les deux chapitres */
 .m-qui{margin:4px 10px 0 46px;font-size:12.5px;font-weight:600;opacity:.75}.m-qui~.menu-item{padding-left:46px}
 .menu-item.m-dem{font-style:italic}.menu-item .m-nom{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.menu-item .m-nom[contenteditable=true]{outline:1px solid var(--line);background:rgba(0,0,0,.25);white-space:normal;cursor:text}
 .m-bulle{position:fixed;z-index:60;max-width:300px;padding:5px 9px;border-radius:7px;background:#0d1a17;color:#e8f1ee;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}
@@ -1214,13 +1234,70 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 .gens-ph{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:1px dashed var(--line);border-radius:10px;background:none;color:inherit;cursor:pointer}
 .gens-ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px}.gens-ph svg{width:44px;height:44px}.gens-ph small{font-size:10.5px;opacity:.75;text-align:center}
 .gens-ph .mq-tete,.gens-ph .mq-corps{fill:#1d2b28;stroke:#7fd1b9;stroke-width:1.6}.gens-ph .mq-oreille{fill:#1d2b28;stroke:#7fd1b9;stroke-width:1.4}.gens-ph .mq-oeil,.gens-ph .mq-nez-p{fill:#7fd1b9}.gens-ph .mq-nez,.gens-ph .mq-dos,.gens-ph .mq-patte{fill:none;stroke:#7fd1b9;stroke-width:1.8;stroke-linecap:round}
+/* V104 partie C : les demandes d'images et de vidéos (Photos d'origine, Images créées), le récapitulatif, « Le style du jeu », la bulle du storyboard : discret, comme le reste de la colonne */
+.fl-zone{margin-top:14px}
+.fl{margin:10px 0 14px;padding:10px 0 4px;border-top:1px solid var(--line)}
+.fl.fl-montre{animation:flMontre 1.6s ease}@keyframes flMontre{0%,40%{background:#7cc4b01a}100%{background:transparent}}
+.fl-tete{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 6px}.fl-tete b{font-size:15px;font-weight:600}
+.fl-etat{flex:none;padding:1px 8px;border-radius:9px;font-size:11.5px;border:1px solid var(--line);color:var(--soft)}
+.fl-etat.e-choisi{color:var(--acc);border-color:#7cc4b066}.fl-etat.e-fait{color:var(--warn);border-color:#e8b15a66}.fl-etat.e-a_ecrire{font-style:italic}
+.fl-voir{margin-left:auto;padding:2px 8px;border:none;background:none;color:var(--acc);font-size:12.5px;cursor:pointer}
+.fl-t{margin:10px 0 4px;font-size:13px;color:var(--soft);letter-spacing:.02em}.fl-t small{margin-left:4px;opacity:.8}
+.fl-ligne-ph{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.fl-ph,.fl-cr{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:92px}
+.fl-case{position:relative;width:92px;height:52px;display:grid;place-items:center;border:1px dashed var(--soft);border-radius:6px;overflow:hidden;background:var(--bg2);color:var(--soft)}
+.fl-ph .fl-case,.fl-cr .fl-case{border-style:solid;border-color:var(--line)}.fl-cr.choisie .fl-case{border-color:var(--acc)}
+.fl-case img{width:100%;height:100%;object-fit:cover;display:block}.fl-case .cph-play{width:20px;height:20px;font-size:9px}.fl-ic svg{width:22px;height:22px}
+.fl-ph small,.fl-cr small{font-size:10.5px;color:var(--soft)}.fl-ok{color:var(--acc)!important}
+.fl-cr .petit{min-height:24px;padding:0 7px;font-size:11.5px}
+.fl-x{position:absolute;top:-6px;right:-6px;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--soft);font-size:13px;line-height:1;cursor:pointer}
+.fl-x:hover{color:var(--no);border-color:var(--no)}
+.fl-plus-case{width:92px;display:flex;flex-direction:column;align-items:center}.fl-plus{width:92px}.fl-plus>.dd-btn{width:92px;height:52px;min-height:0;padding:0;justify-content:center;border:1px dashed var(--soft);border-radius:6px;background:none;color:var(--soft);font-size:20px;line-height:1}
+.fl-plus>.dd-btn>:not(.dd-txt){display:none}.fl-plus>.dd-btn:hover,.fl-plus>.dd-btn[aria-expanded="true"]{border-color:var(--acc);color:var(--acc)}
+.fl-plus .dd-menu{min-width:220px}.fl-plus-t{margin:6px 6px 2px;font-size:11.5px;color:var(--soft)}.fl-plus-g{display:grid;grid-template-columns:repeat(3,64px);gap:4px;padding:0 4px 4px}
+.fl-plus-g button{display:flex;flex-direction:column;gap:1px;padding:2px!important;border:1px solid var(--line)!important;border-radius:5px;font-size:9.5px!important;min-height:0!important}.fl-plus-g img{width:100%;height:34px;object-fit:cover;border-radius:3px}.fl-plus-g span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-plus .dd-menu [data-fla=refaire][aria-pressed="true"]{color:var(--warn)}.fl-refaire{color:var(--warn)!important}
+.fl-afaire .fl-case{border-style:dashed!important;border-color:var(--soft)!important}.fl-afaire .fl-case small{font-size:11px;color:var(--soft)}
+.fl-cam{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);display:grid;place-items:center}.fl-cam-in{background:#0f1c19;border:1px solid var(--line);border-radius:12px;padding:12px;width:min(520px,94vw);display:flex;flex-direction:column;gap:10px}
+.fl-cam video{width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;object-fit:cover}.fl-cam-msg{margin:0;font-size:13px;color:var(--soft)}
+.fl-outils{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}.fl-outils .petit{min-height:28px;font-size:12.5px}.fl-outils small{opacity:.7}
+.fl-outils .petit[aria-pressed="true"]{border-color:var(--warn);color:var(--warn)}
+.fl-gal .dd-btn{min-height:28px;font-size:12.5px}.fl-gal .dd-menu{display:grid;grid-template-columns:repeat(3,96px);gap:6px;padding:8px}
+.fl-gal .dd-menu button{display:flex;flex-direction:column;gap:2px;padding:3px;border:1px solid var(--line);border-radius:6px;background:none;color:inherit;font-size:10.5px;cursor:pointer}
+.fl-gal .dd-menu img{width:100%;height:50px;object-fit:cover;border-radius:4px}.fl-gal .dd-menu span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-aide{margin:2px 0;font-size:12.5px}
+.fl-prompt{margin:4px 0 2px;font-size:12.5px;color:var(--soft)}.fl-prompt summary{cursor:pointer;width:max-content}.fl-prompt p{margin:6px 0;white-space:pre-wrap;line-height:1.45}.fl-ou{color:var(--acc)}
+.fl-compte{margin:12px 0 6px;color:var(--soft);font-size:13.5px}
+.fl-g{display:flex;align-items:center;margin:12px 0 2px;font-size:14px;font-weight:600}
+.fl-rl{border-bottom:1px solid var(--line)}.fl-rl.ouverte{padding-bottom:6px}.fl-rl > .fl{border-top:none;margin-top:0;padding:4px 0 0 10px;border-left:2px solid var(--line)}
+.fl-r{display:flex;align-items:center;gap:10px;width:100%;padding:6px 0;border:none;background:none;color:inherit;text-align:left;cursor:pointer}
+.fl-r .fl-case{width:64px;height:36px;flex:none}.fl-r-t{flex:1;min-width:0;display:flex;flex-direction:column}.fl-r-t b{font-size:13.5px;font-weight:500}.fl-r-t small{font-size:11.5px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-r:hover .fl-r-t b{color:var(--acc)}
+.fl-style-dos{margin-top:4px}.fl-style-resume{margin:0 0 6px;padding:8px 12px;border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;font-size:12.5px;color:var(--soft);line-height:1.45;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fl-style .champ{margin:6px 0}
+.fl-perso{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.fl-perso .fl-case{width:56px;height:56px;flex:none}.fl-perso .champ{flex:1;margin:0}.fl-ref{display:block;font-size:11px;color:var(--soft);margin-top:2px}
+.fl-recu{margin:4px 0 8px;padding:8px 10px;border-left:2px solid var(--acc);font-size:12.5px;color:var(--soft);white-space:pre-wrap;line-height:1.45}
+.sb-bulle{position:fixed;z-index:9999;max-width:320px;padding:8px 11px;border-radius:9px;background:#0d1a17f2;border:1px solid #e8c17066;color:#ece4d6;font:13px/1.45 Inter,system-ui,sans-serif;box-shadow:0 6px 22px #0008;pointer-events:none;white-space:pre-wrap}
+.sb-bulle[hidden]{display:none}
+/* V104 E : « Demander les photos à quelqu'un » depuis l'atelier : la fenêtre du parcours (ses mots, son ordre), dans le style du parcours */
+.pfa-voile{position:fixed;inset:0;z-index:210;background:rgba(4,20,17,.55);display:grid;place-items:center;padding:16px}
+.pfa-fen{position:relative;background:#fff9ed;color:#113e39;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);width:min(460px,94vw);max-height:92vh;overflow-y:auto;scrollbar-width:none;padding:22px 22px 18px;display:flex;flex-direction:column;gap:10px;font:15px/1.4 Arial,Helvetica,sans-serif}
+.pfa-fen::-webkit-scrollbar{display:none}
+.pfa-x{position:absolute;top:6px;right:10px;background:none;border:0;color:#113e39;font-size:26px;cursor:pointer;line-height:1}
+.pfa-titre{font:bold 22px Georgia,serif;margin:0 26px 4px 0}.pfa-texte{margin:0}
+.pfa-liste{display:flex;flex-direction:column;gap:2px}.pfa-coche{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px solid rgba(17,62,57,.12);cursor:pointer}
+.pfa-coche input{appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:none;margin:0;border:1.5px solid #113e39;border-radius:5px;background:#fffdf7;display:grid;place-items:center;cursor:pointer}.pfa-coche input:checked{background:#096457;border-color:#096457}.pfa-coche input:checked::after{content:'';width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.pfa-autre{margin-left:28px;width:calc(100% - 28px);box-sizing:border-box;background:transparent;border:0;border-bottom:1.5px solid rgba(17,62,57,.3);color:#113e39;font:15px Arial,sans-serif;padding:5px 2px;resize:none}
+.pfa-msg{background:#fffdf7;border:1.5px solid rgba(17,62,57,.25);border-radius:10px;color:#113e39;font:15px Arial,sans-serif;padding:8px 10px;resize:none}
+.pfa-fen .pfa-t{background:#096457;color:#fff;border:0;border-radius:10px;padding:9px 12px;font:600 15px Arial,sans-serif}.pfa-fen .pfa-t.doux{background:transparent;color:#096457;border:1.5px solid #096457}
+.pfa-etat{margin:0;min-height:1.2em;font-size:13px}.pfa-manques p{margin:0 0 3px}
+.gens-recu{color:#7cc4b0;font-weight:600;margin:4px 0}.gens-dem{margin-top:8px}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V103</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V104</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1231,7 +1308,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="ds-bas">
       <div class="ds-boite" id="dsBoite">
         <textarea id="dsMsg" rows="1" placeholder="Écrire à l’IA…" aria-label="Ton message à l’IA"></textarea><div class="ds-vif" id="dsVif" aria-live="polite" hidden></div>
-        <div class="ds-outils"><button type="button" class="ds-nouv" id="dsNouv" title="Nouvelle conversation (l’histoire reste)" aria-label="Nouvelle conversation">＋</button><span class="ds-vide"><canvas class="ds-onde" id="dsOnde" aria-hidden="true" hidden></canvas></span>
+        <div class="ds-outils"><button type="button" class="ds-nouv" id="dsNouv" title="Nouvelle conversation (l’histoire reste)" aria-label="Nouvelle conversation">＋</button><button type="button" class="ds-annul" id="dsAnnulD" title="Annuler la dictée" aria-label="Annuler la dictée" hidden>✕</button><span class="ds-vide"><canvas class="ds-onde" id="dsOnde" aria-hidden="true" hidden></canvas></span>
           <button type="button" class="ds-micro" id="dsMicro" aria-pressed="false" aria-label="Dicter le texte"><svg class="ds-ic" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M192 0C139 0 96 43 96 96V256c0 53 43 96 96 96s96-43 96-96V96c0-53-43-96-96-96zM64 216c0-13.3-10.7-24-24-24s-24 10.7-24 24v40c0 89.1 66.2 162.7 152 174.4V464H120c-13.3 0-24 10.7-24 24s10.7 24 24 24h72 72c13.3 0 24-10.7 24-24s-10.7-24-24-24H216V430.4c85.8-11.7 152-85.3 152-174.4V216c0-13.3-10.7-24-24-24s-24 10.7-24 24v40c0 70.7-57.3 128-128 128s-128-57.3-128-128V216z"/></svg><span>Dicter</span></button>
           <button type="button" class="ds-envoi" id="dsEnvoi" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
       </div>
@@ -1244,7 +1321,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=103"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=104"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1258,13 +1335,14 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </section>
 
   <nav class="cote" id="cote" aria-label="Les pages du jeu">
-    <h3 id="jeuTitre" class="jeu-titre" role="button" tabindex="0" aria-haspopup="menu" title="Changer de jeu">Le jeu</h3>
+    <h3 id="jeuTitre" class="jeu-titre" role="button" tabindex="0" aria-haspopup="menu" title="Changer de jeu">Les jeux</h3>
     <button type="button" class="jeu-nom" id="jeuNom"></button>
     <h3>Les pages</h3>
     <div class="pages" id="pages"></div>
     <button type="button" class="ajout" id="ajouterPage" aria-haspopup="menu">＋ Ajouter</button>
     <h3 class="cote-titre" id="coteTitre" hidden>Mis de côté</h3>
     <div class="pages de-cote" id="pagesCote" hidden></div>
+    <button type="button" class="ajout ecran-ouvrir" id="ecranOuvrir" aria-pressed="false">L’écran commun</button>
     <button type="button" class="ajout perso-creer" id="persoCreer" hidden>✨ Créer le jeu avec les réponses</button>
   </nav>
 
@@ -1293,6 +1371,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
       <button type="button" class="fam-fleche" id="famG" aria-label="Voir les onglets à gauche" hidden>‹</button>
       <div class="familles" id="familles" role="tablist" aria-label="Ce qu'il y a sur la page">
         <button type="button" role="tab" data-fam="fond" aria-controls="cadreFam" aria-selected="true">Fond</button>
+        <button type="button" role="tab" data-fam="ecran" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>L’écran commun</button>
         <button type="button" role="tab" data-fam="parcours" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Le parcours</button>
         <button type="button" role="tab" data-fam="param" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Paramétrage</button>
         <button type="button" role="tab" data-fam="persos" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Les personnages</button>
@@ -1300,6 +1379,9 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
         <button type="button" role="tab" data-fam="photo" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Demandes photo</button>
         <button type="button" role="tab" data-fam="fiche" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Fiches</button>
         <button type="button" role="tab" data-fam="recap" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Le carnet</button>
+        <button type="button" role="tab" data-fam="ami" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Les photos demandées</button>
+        <button type="button" role="tab" data-fam="carte" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Les cartes</button>
+        <button type="button" role="tab" data-fam="mesjeux" aria-controls="cadreFam" aria-selected="false" tabindex="-1" hidden>Mes jeux</button>
         <button type="button" role="tab" data-fam="titre" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Titres</button>
         <button type="button" role="tab" data-fam="texte" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Textes</button>
         <button type="button" role="tab" data-fam="image" aria-controls="cadreFam" aria-selected="false" tabindex="-1">Images</button>
@@ -1313,6 +1395,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
       </div>
       <button type="button" class="fam-fleche" id="famD" aria-label="Voir les onglets à droite" hidden>›</button>
       </div>
+      <div class="pg-ia q-ligne q-outil" id="pgIA" hidden></div>
       <div class="cadre-fam" id="cadreFam" role="tabpanel" aria-labelledby="titreFam">
         <h3 class="titre-fam" id="titreFam">Fond</h3>
         <div class="fond-choix" id="pgFonds">
@@ -1330,6 +1413,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
         <div class="q-param" id="pgPersos" hidden></div>
         <div class="q-param pc-parcours" id="pgParcours" hidden></div>
         <div class="q-param pc-lien" id="pgLien" hidden></div>
+        <div class="q-param pc-ecran" id="pgEcran" hidden></div>
         <div id="calques" hidden></div>
       </div>
     </section>
@@ -1355,6 +1439,8 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
         <textarea id="jAmbianceTxt" class="j-ambtxt" rows="3" aria-label="L'ambiance, en quelques mots" placeholder="Type d'ambiance à préciser"></textarea>
         <h3 class="q-partie-t" id="libJConcept">Le principe du jeu</h3><div class="j-ligne j-dd" id="jObjectif"></div>
         <textarea id="jConcept" class="j-principe" aria-labelledby="libJConcept" placeholder="Le principe du jeu à préciser"></textarea>
+        <h3 class="q-partie-t" id="libJDiff">Niveau de difficulté</h3><div class="j-ligne j-dd" id="jDifficulte"></div>
+        <h3 class="q-partie-t" id="libJGenres">Quel genre de réflexion préférez-vous ?</h3><div class="j-genres" id="jGenres" role="group" aria-labelledby="libJGenres"></div>
       </div>
       <div class="j-onglet" data-jo="histoire" hidden><div id="jHistoire"></div></div>
       <div class="j-onglet" data-jo="enigmesH" hidden><div id="jEnigmesH"></div></div>
@@ -1482,7 +1568,8 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <button type="button" class="menu-item" id="mCle"><i aria-hidden="true">🔑</i>Ta clé GitHub<small id="mCleEtat"></small></button>
     <a class="menu-item" id="mMaquette" href="maquette.html"><i aria-hidden="true">🎨</i>La colonne de droite : ta mise en page</a>
     <div class="menu-bas">
-      <h3>Utilisateur</h3>
+      <h3>L'accès à l'application</h3>
+      <button type="button" class="menu-item" id="mEspace"><i aria-hidden="true">🧭</i>L'espace de jeu</button>
       <button type="button" class="menu-item" id="mUtil"><i aria-hidden="true">👤</i>Création d'un jeu personnalisé<small id="mUtilNb"></small></button>
       <button type="button" class="menu-item" id="mComptes"><i aria-hidden="true">👥</i>Les comptes créateurs</button>
       <button type="button" class="menu-item" id="mParam"><i aria-hidden="true">⚙</i>Paramètres</button>
@@ -1540,15 +1627,15 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=103"></script>
-<script src="qr.js?v=103"></script>
+<script src="../decors/manoir.js?v=104"></script>
+<script src="qr.js?v=104"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=103"></script>
-<script src="../moteur/sons.js?v=103"></script>
-<script src="../moteur/parcours.js?v=103"></script>
-<script src="../moteur/ecran.js?v=103"></script>
-<script src="../moteur/projet.js?v=103"></script>
-<script src="stock.js?v=103"></script>
-<script src="atelier.js?v=103"></script>
+<script src="../moteur/enigmes.js?v=104"></script>
+<script src="../moteur/sons.js?v=104"></script>
+<script src="../moteur/parcours.js?v=104"></script>
+<script src="../moteur/ecran.js?v=104"></script>
+<script src="../moteur/projet.js?v=104"></script>
+<script src="stock.js?v=104"></script>
+<script src="atelier.js?v=104"></script>
 </body>
 </html>

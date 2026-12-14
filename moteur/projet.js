@@ -24,7 +24,8 @@ const imagesPage = (P, p, j) => imagesEnigme(p).concat(imagesPersos(P, p, j), im
 function resoudre(P, j, enLigne, apercuSrc){
   const imgs = {}, AP = apercuSrc || {};
   const fenPf = j.parcours && j.parcours.fenetres && typeof j.parcours.fenetres === 'object' ? Object.values(j.parcours.fenetres).filter(W => W && Array.isArray(W.elements)) : [];   // V103 : les fenêtres du parcours
-  (enLigne ? j.pages : toutes(j)).concat(fenPf).forEach(p => imagesDuFond(p).concat(p.elements || [], imagesPage(P, p, j)).forEach(e => {
+  const ecP = j.ecran && j.ecran.page && Array.isArray(j.ecran.page.elements) ? [j.ecran.page] : [];   // V104 D : la page de l'écran commun (ses fonds, ses images)
+  (enLigne ? j.pages : toutes(j)).concat(fenPf, ecP).forEach(p => imagesDuFond(p).concat(p.elements || [], imagesPage(P, p, j)).forEach(e => {
     if(e.type !== 'image' || e.cote) return;
     const im = trouver(P.images, e.image); if(!im) return;
     imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + extDe(im) : (AP[im.id] || im.fichier)}

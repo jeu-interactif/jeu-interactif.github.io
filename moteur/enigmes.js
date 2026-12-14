@@ -410,7 +410,7 @@ function fenPNeuve(X0, cle, k){
 }
 /* V95 (Luc, 11/12 : « quand la vidéo a été vue par le premier joueur, sur l'image de la vidéo, je veux « Réécouter » et « Envoyer vers » […] « Téléphone 1 : » et les prénoms […]
    une fenêtre pop-up qui dit « Une vidéo vous est envoyée » (cette phrase doit être modifiable) […] « Lire » […] « Relire » […] la croix en haut à droite ») : ses mots, sa fenêtre */
-const ENVOI0 = {ecran: 'Lancer sur l’écran commun', reecouter: 'Réécouter', envoyer: 'Envoyer vers', telephone: 'Téléphone', envoyee: 'Vidéo envoyée.', recue: 'Une vidéo vous est envoyée', lire: 'Lire', relire: 'Relire'};
+const ENVOI0 = {ecran: 'Lire sur l’écran commun', reecouter: 'Réécouter', envoyer: 'Envoyer vers', telephone: 'Téléphone', envoyee: 'Vidéo envoyée.', recue: 'Une vidéo vous est envoyée', lire: 'Lire', relire: 'Relire'};
 /* V97 (Luc : « les touches « Réécouter » et « Envoyer vers » […] je veux un onglet Touche dans la zone de la vidéo, avec la même présentation que les touches de la page ») :
    leur allure (o.t.reecouter, o.t.envoyer) : celle d'une touche de la page (son cadre, sa couleur, son bord, ses lettres, sa taille, sa largeur, sa hauteur, sa place sur la vidéo) */
 const T_ENV0 = {style: 'flou', bord: '#ffffff', taille: 14};   // comme avant : sombre, translucide, un bord blanc
@@ -439,7 +439,8 @@ function allureT(T0){   // les classes et le style d'une touche de l'envoi, comm
 }
 const attrT = T => { const a = allureT(T); return ` class="${a.cls}" style="${a.style.replace(/"/g, '&quot;')}"`; };
 const normEnvoi = v => { const x = v && typeof v === 'object' ? v : {}, o = {}; Object.keys(ENVOI0).forEach(k => { o[k] = typeof x[k] === 'string' ? x[k] : ENVOI0[k]; }); o.fen = normFenetre(x.fen);
-  const t = x.t && typeof x.t === 'object' ? x.t : {}; o.t = {reecouter: normToucheE(t.reecouter), envoyer: normToucheE(t.envoyer)};   // V97 : l'allure de ses deux touches
+  if(o.ecran === 'Lancer sur l’écran commun') o.ecran = ENVOI0.ecran;   // V104 D : l'ancien mot de départ
+  const t = x.t && typeof x.t === 'object' ? x.t : {}; o.t = {reecouter: normToucheE(t.reecouter), envoyer: normToucheE(t.envoyer), ecran: normToucheE(t.ecran)};   // V104 D : « Lire sur l'écran commun », une touche à part   // V97 : l'allure de ses deux touches
   if(x.fenP && typeof x.fenP === 'object'){ o.fenP = normW(x.fenP); const r = roleT(o.fenP, 'recue'), l = roleT(o.fenP, 'lire'); if(r !== null) o.recue = r; if(l !== null) o.lire = l; }   // V97 : la fenêtre reçue, faite comme une page
   return o; };
 /* V97 : la fenêtre de la vidéo reçue, une petite page : sa phrase (role recue), la vidéo (role media : celle qu'on envoie), la touche « Lire » (role lire) ; d'après « La fenêtre » de la V95 */
@@ -480,13 +481,18 @@ const PIEGES = {
   bouger: {nom: 'Des cases changent de place', noms: {cartes: 'Des cartes changent de place'}, pour: ['cartes', 'ordre'], p: {secondes: [20, 3, 300]}, message: 'Piège ! Deux cases ont changé de place.',
     aide: 'De temps en temps, deux cartes (ou deux cases à remettre dans l’ordre) échangent leur place.'}};
 const PIEGES_P = {secondes: 'Toutes les combien de secondes', nombre: 'Combien de lettres à chaque fois', fois: 'Combien de fois en tout', reste: 'Quand il reste combien de lettres à trouver'};
-const ANNONCE_P = 'Attention : cette énigme cache des pièges !';
+const ANNONCE_P = 'Attention, ce jeu contient des pièges';   // V104 (Luc) : l'annonce, une seule fois dans la partie (texte modifiable)
+const ANNONCE_P0 = 'Attention : cette énigme cache des pièges !';   // le texte d'avant (pas écrit par Luc) : il devient le nouveau
+/* V104 (Luc : « l'annonce des pièges ne doit plus revenir à chaque clic ») : ce qui a déjà été dit pendant cette partie (cette page du moteur) : l'annonce (une fois),
+   le message de chaque piège (une fois par énigme ; ensuite le piège joue sans fenêtre : la case qui clignote et la vibration suffisent). Remis à zéro à chaque « Essayer ». */
+const PG_DITS = new Set();
+const oublierPieges = () => PG_DITS.clear();
 const ASTUCES0 = {mur: 'Par là, on ne passe pas.', pion: 'Touche d’abord un pion, ou fais-le glisser', glisse: 'Tiens-la appuyée, puis glisse-la à sa place', enregistre: '✓ Réponse enregistrée', rejouer: 'Rejouer',
   choisi: '{nom} est choisi(e) : touche une pièce pour l’y mettre, ou le bac pour le retirer.', personne: 'À {heure}, personne n’est encore placé. Glisse les pions sur le plan (au doigt : reste appuyé sur un pion, puis glisse-le), ou touche un pion puis une pièce.',
   impossible: '{nom} : {trajet}, c’est impossible : une porte au plus en un quart d’heure.', croise: 'À {heure}, {noms} se croisent {lieu}.'};   // V102 : les phrases d'état du plan   // V102 : « ✓ Réponse enregistrée » et « Rejouer » s'écrivent aussi dans l'atelier   // V101 : les petits messages du jeu (avant : écrits dans le moteur)
 const nomP = (d, so) => (d.noms && d.noms[so]) || d.nom;   // V73 : le nom d'un piège, selon l'énigme
 const sorteP = X => X.modele === 'simple' ? (X.reponse && X.reponse.clavier) || 'texte' : X.modele;   // là où un piège peut jouer
-function normPieges(v){ const x = v && typeof v === 'object' ? v : {}, o = {annonce: txt(x.annonce, ANNONCE_P)};
+function normPieges(v){ const x = v && typeof v === 'object' ? v : {}, o = {annonce: x.annonce === ANNONCE_P0 ? ANNONCE_P : txt(x.annonce, ANNONCE_P), informer: x.informer !== false};   // V104 : « Le joueur est-il informé des pièges ? » (Non : aucune annonce)
   Object.entries(PIEGES).forEach(([k, d]) => { const z = x[k] && typeof x[k] === 'object' ? x[k] : {}; o[k] = {on: !!z.on, message: txt(z.message, d.message)};
     Object.entries(d.p).forEach(([q, [v0, mi, ma]]) => { const n = Math.round(+z[q]); o[k][q] = Number.isFinite(n) && z[q] !== '' && z[q] != null ? Math.max(mi, Math.min(ma, n)) : v0; }); });
   return o; }
@@ -1241,7 +1247,7 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .enq .hints .note-im{display:block;max-width:160px;max-height:90px;margin:6px 0 0;border-radius:8px;cursor:zoom-in}
 .enq .hints .note-vid{margin-left:8px;min-height:30px;padding:0 12px;border-radius:15px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 /* V95 : la vidéo vue : « Réécouter » et « Envoyer vers » sur son image ; le menu des téléphones ; la fenêtre de la vidéo reçue */
-.enq .bv-acts,.env-acts{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:8px;padding-bottom:10px;pointer-events:none;z-index:3}   /* V97 : toute l'image de la vidéo (une touche peut y avoir sa place) */
+.enq .bv-acts,.env-acts{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:flex-end;align-items:flex-end;justify-content:center;gap:6px 8px;padding-bottom:10px;pointer-events:none;z-index:3}   /* V97 : toute l'image de la vidéo (une touche peut y avoir sa place) */
 .enq .bv-acts .env-t,.env-acts .env-t{pointer-events:auto;min-height:calc(var(--k,1)*34px);padding:0 1em;white-space:nowrap;cursor:pointer;line-height:1.15}
 .enq .bv-acts .env-t:not([style*="font-family"]),.env-acts .env-t:not([style*="font-family"]){font-family:Inter,system-ui,sans-serif}
 .env-menu{position:fixed;z-index:9600;min-width:200px;padding:6px;border-radius:12px;background:#10201c;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px rgba(0,0,0,.5);font:14px/1.3 Inter,system-ui,sans-serif}
@@ -1914,7 +1920,9 @@ function rendre(hote, data0, opts0){
     fenPOuvrir(ov, fenW('pieges'), O, {textes: {texte: X.pieges.annonce}, actions: {fermer: fin, continuer: fin, valider: fin, refuser: fin}}); hote.appendChild(ov);
     if(!calme){ son('ok'); setTimeout(() => { const b = ov.querySelector('.el.touche'); if(b) b.focus({preventScroll: true}); }, 30); } }
   function pgOn(k){ const b = X.blocs.find(z => z.id === 'pieges'), d = PIEGES[k]; return !!(b && !b.cache && X.pieges[k] && X.pieges[k].on && d && d.pour.includes(sorteP(X))); }
-  function toastP(k){ const t = X.pieges[k].message; if(!t.trim()) return; if(O.dessinerFen){ toastFen(hote, t, fenW('piege'), '', O, false, {texte: t}, true); vib(60); if(X.messages.faux.son === 'voix') dire(t, X.messages.faux.timbre); return; }   // V101 : dans sa fenêtre
+  function toastP(k){ const t = X.pieges[k].message; if(!t.trim()) return;
+    const cle = 'p:' + (O.page || X.titre || '') + ':' + k; if(!O.edition && PG_DITS.has(cle)){ vib(60); return; } PG_DITS.add(cle);   // V104 : déjà dit : le piège joue sans fenêtre (la case clignote, le téléphone vibre)
+    if(O.dessinerFen){ toastFen(hote, t, fenW('piege'), '', O, false, {texte: t}, true); vib(60); if(X.messages.faux.son === 'voix') dire(t, X.messages.faux.timbre); return; }   // V101 : dans sa fenêtre
     toast(hote, t, true, X.messages.faux, O, '', 'pieges.' + k + '.message'); vib(60); if(X.messages.faux.son === 'voix') dire(t, X.messages.faux.timbre); }
   const echanger = (A, i, j) => { const t = A[i]; A[i] = A[j]; A[j] = t; };
   const deuxAuHasard = n => { const i = Math.floor(Math.random()*n); let j = Math.floor(Math.random()*(n - 1)); if(j >= i) j++; return [i, j]; };
@@ -1924,9 +1932,9 @@ function rendre(hote, data0, opts0){
     if(pgOn('effacer') && S.pgEff < P.effacer.fois && t % P.effacer.secondes === 0){
       if(so === 'lettres'){ const mot = motPendu(), bons = [...S.lettres].filter(c => mot.includes(c));
         if(bons.length && resteP()){ melangerL(bons).slice(0, P.effacer.nombre).forEach(c => S.lettres.delete(c)); S.pgEff++; majPendu(); toastP('effacer'); } }
-      else if(so === 'chiffres' && S.rep){ S.rep = ''; S.pgEff++; const c = $r('.code-cases'); if(c) c.innerHTML = hCases(); toastP('effacer'); }
+      else if(so === 'chiffres' && S.rep && S.rep.length < longCode()){ S.rep = ''; S.pgEff++; const c = $r('.code-cases'); if(c) c.innerHTML = hCases(); toastP('effacer'); }   // V104 : jamais un code complet (peut-être le bon) : il se valide d'abord
     }
-    if(pgOn('chrono') && so === 'lettres' && t - S.pgBon >= P.chrono.secondes && S.nErr < X.reponse.essais){
+    if(pgOn('chrono') && so === 'lettres' && resteP() && t - S.pgBon >= P.chrono.secondes && S.nErr < X.reponse.essais){   // V104 : jamais quand le mot est trouvé
       S.pgBon = t; S.nErr++; majPendu(); toastP('chrono'); if(S.nErr >= X.reponse.essais) perduP(); }
     if(pgOn('revenir') && t % P.revenir.secondes === 0 && S.barrees.size){
       const id = melangerL([...S.barrees])[0]; S.barrees.delete(id);
@@ -1937,7 +1945,7 @@ function rendre(hote, data0, opts0){
         if(g){ const [i, j] = deuxAuHasard(g.children.length), A = g.children[i], B = g.children[j], tmp = document.createElement('span');
           g.replaceChild(tmp, A); g.replaceChild(A, B); g.replaceChild(B, tmp); [A, B].forEach(n => { n.classList.add('pg-flash'); setTimeout(() => n.classList.remove('pg-flash'), 900); }); toastP('bouger'); } }
       else if(so === 'ordre'){ const vg = repO() && X.reponse.mode === 'vignettes', A = vg ? S.ordreR : S.ordre;
-        if(A && A.length > 1){ const [i, j] = deuxAuHasard(A.length); echanger(A, i, j); majOrdre(); toastP('bouger'); } }
+        if(A && A.length > 1 && !A.every((v, i) => v === i)){ const [i, j] = deuxAuHasard(A.length); echanger(A, i, j); majOrdre(); toastP('bouger'); } }   // V104 : jamais quand l'ordre est déjà le bon
     }
   }
   function chiffre(k){
@@ -2197,7 +2205,7 @@ function rendre(hote, data0, opts0){
   const VS = () => versions(X, 'son').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('son', o.i) && (sonDe(image(o.v.enreg)) || (o.v.texte.trim() && (peutParler || O.edition))));
   const VV = () => versions(X, 'video').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('video', o.i) && image(o.v.video));
   const plein = b => b.id === 'photo' ? (O.edition && X.plus.photo.length ? true : VP().length > 0) : b.id === 'texte' ? VT().length > 0 : b.id === 'indices' ? X.indices.some((s, k) => indPlein(k))
-    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'pieges' ? !O.dessinerFen && !!X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn) :   /* V101 : l'annonce est une fenêtre */ b.id === 'reponse' ? (X.modele === 'plan' ? aMoi('reponse', 'qui') || aMoi('reponse', 'quand') : X.modele !== 'ordre' || X.ordre.sorte !== 'puzzle')
+    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'pieges' ? !O.dessinerFen && X.pieges.informer && !!X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn) :   /* V101 : l'annonce est une fenêtre */ b.id === 'reponse' ? (X.modele === 'plan' ? aMoi('reponse', 'qui') || aMoi('reponse', 'quand') : X.modele !== 'ordre' || X.ordre.sorte !== 'puzzle')
     : b.id === 'ordre' && repO() ? X.ordre.liste.some((e, i) => aMoi('ordre', i)) : b.id === 'temoignages' ? X.personnages.some((p, i) => aMoi('temoignages', i)) : true;   // V81 : chaque témoignage sur son téléphone   // V67 ; V69 : un puzzle n'a pas de réponse ; V79 : la réponse et les cases, chacune sur son téléphone
   const libSon = (L, o) => o.v.bouton + (L.length > 1 && L.every(z => z.v.bouton === o.v.bouton) ? ' ' + (o.i + 1) : '');   // V68 : plusieurs bandes sonores au même nom : numérotées
   const hVideo = (o, n) => { const v = image(o.v.video); if(!v) return '';
@@ -2206,8 +2214,9 @@ function rendre(hote, data0, opts0){
   /* V95 : la vidéo vue (fermée, ou finie) : « Réécouter » et, à plusieurs téléphones en direct, « Envoyer vers » */
   const VUV = new Set();
   const bvT = (c, k, i, plus) => { const a = allureT(X.envoi.t[k]); return `<button type="button" class="${c} ${a.cls}" style="${a.style.replace(/"/g, '&quot;')}" data-i="${i}"${plus || ''}><span class="contenu">${esc(X.envoi[k])}</span></button>`; };   // V97 : l'allure d'une touche de la page
-  const bvActs = i => `<div class="bv-acts">` + bvT('bv-re', 'reecouter', i) + (peutEnvoyer() ? bvT('bv-env', 'envoyer', i, ' aria-haspopup="true"') : '') + '</div>';
+  const bvActs = i => `<div class="bv-acts">` + bvT('bv-re', 'reecouter', i) + (peutEnvoyer() ? bvT('bv-env', 'envoyer', i, ' aria-haspopup="true"') : '') + (peutEcran() ? bvT('bv-ec', 'ecran', i) : '') + '</div>';
   const peutEnvoyer = () => !O.edition && !!O.envoyerVideo && autresTels(O.partie).length > 0;
+  const peutEcran = () => !O.edition && !!O.envoyerVideo && !!window.ECRAN_COMMUN && !!O.partie && O.partie.ensemble === 'chacun' && !!telIci(O.partie);   // V104 D : « Lire sur l'écran commun »
   function vueVideo(i){ if(VUV.has(i)) return; VUV.add(i); zones().forEach(z => z.querySelectorAll('.bv[data-i="' + i + '"]').forEach(b => { const x = b.querySelector('.bv-voir'); if(x) x.outerHTML = bvActs(i); })); }
   function regarderV(i){ const o = VV().find(z => z.i === i), v = o && image(o.v.video); if(!v) return; taire(); const g = voirVideo(v, ''); if(!g) return;
     const fin = () => vueVideo(i), w = g.querySelector('video'); if(w) w.addEventListener('ended', fin);
@@ -2748,6 +2757,7 @@ function rendre(hote, data0, opts0){
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 ' + libSon(L, o); };
       if(ecouterEnreg(image(o.v.enreg), o.v.texte, o.v.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); b.textContent = '■ ' + libSon(L, o); } return true; }
     if((b = c('.bv-voir, .bv-re'))){ regarderV(+(b.dataset.i || 0)); return true; }   // V67 : la vidéo, en grand ; V68 : laquelle ; V95 : vue, elle se réécoute
+    if((b = c('.bv-ec'))){ const i = +(b.dataset.i || 0); if(O.envoyerVideo(ECRAN_TEL, 'q:' + i)) motEnvoi(b.closest('.bv'), X.envoi.envoyee); return true; }   // V104 D : sur l'écran commun
     if((b = c('.bv-env'))){ const i = +(b.dataset.i || 0); menuEnvoi(b, O.partie, X.envoi, n => { O.envoyerVideo(n, 'q:' + i); motEnvoi(b.closest('.bv'), X.envoi.envoyee); }); return true; }   // V95 : vers un autre téléphone
     if((b = c('.t-dire'))){ if(O.edition) return true; if(b.classList.contains('on')){ taire(); return true; } const o = VT()[+b.dataset.tv]; if(!o) return true;   // V77 : la voix du texte
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
@@ -2846,7 +2856,8 @@ function rendre(hote, data0, opts0){
       if(pgOn('melange')){ S.pgPave = melangerL('0123456789'.split('')); setTimeout(() => { const z = $r('.code .pave'), h = hPave(); if(z) z.outerHTML = h.slice(h.indexOf('<div class="pave">'), h.indexOf('<div class="row">')); toastP('melange'); }, 700); } } }   // V73 : les chiffres changent de place
   }
   ecouter(racine); remettre(); tout();
-  if(!O.edition && !O.meneur && O.dessinerFen && X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn)) setTimeout(() => { if(racine.isConnected && !S.fin) annoncerP(); }, 450);   // V101 : l'annonce des pièges, en arrivant
+  if(!O.edition && !O.meneur && O.dessinerFen && X.pieges.informer && X.pieges.annonce.trim() && !PG_DITS.has('annonce') && Object.keys(PIEGES).some(pgOn)){ PG_DITS.add('annonce');   // V104 : une seule fois dans la partie ; jamais si le joueur n'est pas informé
+    setTimeout(() => { if(racine.isConnected && !S.fin) annoncerP(); }, 450); }   // V101 : l'annonce des pièges, en arrivant
   const tP = O.edition ? 0 : setInterval(ticP, 1000), tR = O.edition ? 0 : setInterval(ticR, 1000);   // V72 : la règle des dalles   // V73 : les pièges
   return {
     maj(d, o){ X = normaliser(d); if(o) O = o; Object.keys(FW).forEach(k => delete FW[k]); remettre(); tout(); },
@@ -3095,9 +3106,10 @@ function voirVideo(im, nom){   // une vidéo de la galerie (ou une photo), en gr
 function autresTels(pa){
   const Rp = telIci(pa); if(!Rp) return [];
   const J = (Array.isArray(pa.joueurs) ? pa.joueurs : []).filter(j => j && String(j.prenom || '').trim()), moi = +pa.moi || 0;
-  return [...new Set(J.map(j => +j.tel || 1))].sort((a, b) => a - b).filter(t => t !== moi).map(t => ({tel: t, noms: J.filter(j => (+j.tel || 1) === t).map(j => String(j.prenom).trim()).join(' et ')}))
-    .concat(window.ECRAN_COMMUN ? [{tel: 99, noms: '', ecran: String(window.ECRAN_COMMUN)}] : []);   // V102 : l'écran commun (non joueur) : « Lancer sur l'écran commun »
+  return [...new Set(J.map(j => +j.tel || 1))].sort((a, b) => a - b).filter(t => t !== moi).map(t => ({tel: t, noms: J.filter(j => (+j.tel || 1) === t).map(j => String(j.prenom).trim()).join(' et ')}));   // V104 D : l'écran commun n'est plus dans « Envoyer vers » : il a sa touche, « Lire sur l'écran commun »
 }
+const ECRAN_TEL = 99;   // le « téléphone » de l'écran commun (moteur/ecran.js)
+function ecranLa(pa){ return !!(window.ECRAN_COMMUN && pa && pa.ensemble === 'chacun' && telIci(pa)); }
 let menuE = null;
 function fermerMenuE(){ if(menuE){ menuE.remove(); menuE = null; } document.removeEventListener('pointerdown', horsMenuE, true); }
 function horsMenuE(e){ if(menuE && !menuE.contains(e.target) && !(e.target.closest && e.target.closest('.bv-env, .env-env'))) fermerMenuE(); }
@@ -3367,6 +3379,6 @@ function animerEffet(n, x, debut, k, une){   // pose l'effet x.effet (ou x lui-m
 }
 const dureeEffet = (x, une) => { const fx = normEffet(x); if(!fx) return 0; const r = kfEffet(fx, 1, !fx.boucle); return r ? r.T*1000*(fx.boucle && une ? 3 : 1) : 0; };
 
-window.Enigmes = {normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 103, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
-  VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
+window.Enigmes = {oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 104, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+  VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, ecranLa, ECRAN_TEL, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

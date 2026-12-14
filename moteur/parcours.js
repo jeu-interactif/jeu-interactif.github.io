@@ -76,6 +76,11 @@ function chien(k){   // V103 : même soin pour le chien : la tête ronde, les or
 }
 const MQ = (sorte, k) => sorte === 'chien' ? chien(k) : tete((ANGLES.find(x => x[0] === k) || [0, 0, 0])[2]);
 const IC_APP = '<svg class="pf-app" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="13.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+/* V104 F (Luc : l'idée de ChatGPT, des cartes illustrées, des pictogrammes) : trois pictogrammes redessinés en SVG (rien de repris) : un livre et sa loupe, une maison et son crayon, une boutique */
+const PICTOS = {
+  livre: '<svg viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="52" r="38" fill="#dcebe4"/><path d="M14 18v8M10 22h8M100 14v10M95 19h10M18 74v7M14.5 77.5h7" stroke="#c99a3c" stroke-width="2.4" stroke-linecap="round"/><rect x="34" y="20" width="42" height="56" rx="4" fill="#f4efe2" stroke="#113e39" stroke-width="3"/><path d="M40 20v56" stroke="#113e39" stroke-width="3"/><path d="M48 32h20M48 40h20M48 48h12" stroke="#113e39" stroke-width="2.4" stroke-linecap="round"/><path d="M58 20v16l5-4 5 4V20" fill="#d9a441" stroke="#113e39" stroke-width="2.2" stroke-linejoin="round"/><circle cx="72" cy="58" r="13" fill="#eef6f2" stroke="#113e39" stroke-width="3.2"/><path d="M81.5 67.5l13 13" stroke="#113e39" stroke-width="5" stroke-linecap="round"/><path d="M82 68l12 12" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/></svg>',
+  maison: '<svg viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="54" r="38" fill="#dcebe4"/><path d="M16 20v8M12 24h8M98 14v10M93 19h10M18 74v7M14.5 77.5h7" stroke="#c99a3c" stroke-width="2.4" stroke-linecap="round"/><path d="M26 50L58 24l32 26" fill="none" stroke="#113e39" stroke-width="3.4" stroke-linejoin="round"/><path d="M24 52L58 23l34 29" fill="none" stroke="#096457" stroke-width="7" stroke-linejoin="round" opacity=".85"/><rect x="36" y="27" width="7" height="12" fill="#113e39"/><path d="M33 48v32h50V48" fill="#f4efe2" stroke="#113e39" stroke-width="3"/><path d="M52 80V64a6 6 0 0 1 12 0v16" fill="#fff" stroke="#113e39" stroke-width="2.6"/><rect x="38" y="56" width="9" height="9" fill="#fff" stroke="#113e39" stroke-width="2.4"/><circle cx="58" cy="44" r="3.6" fill="#d9a441" stroke="#113e39" stroke-width="2"/><path d="M96 34L74 74l-3 9 8-5 22-40z" fill="#d9a441" stroke="#113e39" stroke-width="2.6" stroke-linejoin="round"/><path d="M93 39l5 3" stroke="#113e39" stroke-width="2.4"/></svg>',
+  boutique: '<svg viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="56" r="38" fill="#dcebe4"/><path d="M14 22v8M10 26h8M104 14v10M99 19h10M16 74v7M12.5 77.5h7" stroke="#c99a3c" stroke-width="2.4" stroke-linecap="round"/><path d="M28 20h64" stroke="#113e39" stroke-width="3" stroke-linecap="round"/><path d="M26 22h68l4 14H22z" fill="#096457" stroke="#113e39" stroke-width="2.6" stroke-linejoin="round"/><path d="M39 22l-3 14M52 22l-1 14M65 22l1 14M78 22l3 14" stroke="#fff" stroke-width="5"/><path d="M22 36q5.5 7 11 0 5.5 7 11 0 5.5 7 11 0 5.5 7 11 0 5.5 7 11 0 5.5 7 11 0 5.5 7 11 0 5.5 7 11 0" fill="#d9a441" stroke="#113e39" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 42v40h64V42" fill="#f4efe2" stroke="#113e39" stroke-width="3"/><rect x="36" y="52" width="16" height="30" fill="#fff" stroke="#113e39" stroke-width="2.6"/><circle cx="48" cy="68" r="1.6" fill="#113e39"/><rect x="58" y="52" width="26" height="18" fill="#fff" stroke="#113e39" stroke-width="2.6"/><path d="M64 64l6-7M70 66l7-8" stroke="#113e39" stroke-width="2.2" stroke-linecap="round"/><path d="M24 82h72" stroke="#113e39" stroke-width="3" stroke-linecap="round"/></svg>'};
 const BOUSSOLE = '<svg class="pf-logo" width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M24 1v8m0 30v8M1 24h8m30 0h8"/><path d="M12 36l7-17 17-7-7 17z" fill="#087365"/><path d="M19 19l17-7-7 17z" fill="#efb34d"/><circle cx="24" cy="24" r="2" fill="white"/></svg>';
 
 /* ---------- les réponses : sur ce téléphone (localStorage), les photos à part (IndexedDB) ; jamais envoyées sans qu'on le demande ---------- */
@@ -85,7 +90,7 @@ const ecrireTout = R => { try{ localStorage.setItem(K_REP, JSON.stringify(R)); }
 const poser = (id, v) => { const R = lire(); R[id] = v; ecrireTout(R); };
 // une réponse d'avant (une seule valeur) devient une liste, sans rien perdre (Luc : « les touches + »)
 const liste = v => Array.isArray(v) ? v.map(x => typeof x === 'string' ? x : '').slice() : typeof v === 'string' && v ? [v] : [];
-const fiches = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object').map(x => ({id: S(x.id) || nid(), nom: S(x.nom), ch: x.ch && typeof x.ch === 'object' ? x.ch : {}, ph: x.ph && typeof x.ph === 'object' ? x.ph : {}, phs: liste(x.phs)})) : [];
+const fiches = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object').map(x => ({id: S(x.id) || nid(), nom: S(x.nom), ch: x.ch && typeof x.ch === 'object' ? x.ch : {}, ph: x.ph && typeof x.ph === 'object' ? x.ph : {}, phs: liste(x.phs), recu: x.recu ? 1 : undefined})) : [];
 let nidN = 0; const nid = () => 'f' + Date.now().toString(36) + (nidN++).toString(36);
 const PH = new Map();   // les photos chargées : clé → data URL
 let base = null;
@@ -99,16 +104,25 @@ const srcPh = k => !k ? '' : k.startsWith('idb:') ? (PH.get(k) || '') : k;
 
 /* ---------- le style proposé (celui de la maquette) : tout se change dans l'atelier ---------- */
 const STYLE0 = {fond: 'papier', papier: '#fff7e8', encre: '#113e39', vert: '#096457', ombre: '#043e36', etiquette: '#925117', titres: 'georgia', texte: 'arial', photo: ''};
-const TEXTES0 = {marque: 'Sur la piste', emploi: 'Mode d’emploi', ia: 'Discuter avec l’IA', espace: 'Mon espace', etape: 'Étape {n} sur {t}', retour: '← Retour',
+const TEXTES0 = {marque: 'Énigmaison',   // V104 F (Luc) : le nom de l'application, partout où le joueur le voit (un seul réglage : Le parcours ➜ L'en-tête)
+  mjSansNom: 'Mon jeu personnalisé', mjEnCours: 'En cours de création', mjEnvoye: 'Envoyé : nous préparons votre jeu', mjReprendre: 'Reprendre', mjExemple: 'Les mystères de Mamie',
+  emploi: 'Mode d’emploi', ia: 'Discuter avec l’IA', espace: 'Mon espace', etape: 'Étape {n} sur {t}', retour: '← Retour',
   emploiTitre: 'Mode d’emploi', emploiTexte: 'Réponds aux questions, page après page, et ajoute tes photos si tu en as. « + » ajoute une case. Rien ne part tant que tu n’envoies pas tes réponses.',
   iaTitre: 'Discuter avec l’IA', iaIntro: 'Je t’aide à imaginer ton jeu. Dis-moi pour quelle occasion tu le prépares.', iaPh: 'Ta réponse…', iaEnvoyer: 'Envoyer', iaRemplir: 'Remplir les cases avec ces réponses ?', iaOui: 'Oui, remplir', iaNon: 'Non merci',
+  iaAccueil: 'Quel jeu veux-tu créer ?', iaCartes: 'Un anniversaire surprise pour ma fille\nUne enquête en famille à la maison\nUne chasse au trésor pour Noël', iaDicter: 'Dicter',   // V104 : la présentation façon ChatGPT
   espaceTitre: 'Mon espace', espaceTexte: 'Crée ton compte pour retrouver tes réponses, tes photos et ton carnet, et reprendre plus tard.', espaceCreer: 'Créer mon compte', espaceConnexion: 'Me reconnecter',
   email: 'Adresse e-mail', mdp: 'Mot de passe', confirmation: 'Confirmation du mot de passe', oubli: 'Mot de passe oublié ? (bientôt)', deconnexion: 'Me déconnecter',
   envoiTitre: 'Envoyer tes réponses', envoiTexte: 'Pour les retrouver plus tard, crée ton compte. Tu peux aussi les envoyer sans compte.', envoiSans: 'Envoyer sans compte', envoye: 'C’est envoyé ✓ Merci !',
   vide: '—', modifier: 'Modifier', synthese: 'Ce que l’IA a retenu', enregistre: '✓ Réponse enregistrée',
   connecte: ' ✓', moi: 'Connecté : {email}', attente: 'Un instant…', envoiEnCours: 'Envoi…', errConf: 'Les deux mots de passe ne sont pas les mêmes.', errServeur: 'Le serveur n’est pas joignable pour l’instant.',
   errReseau: 'Le réseau ne répond pas.', errTrop: 'Trop d’essais : réessaie dans {n} min.', errRefus: 'Le serveur a refusé ({code}).',
-  photoTitre: 'Ajouter une photo', photoPrendre: 'Prendre une photo', photoFichier: 'Choisir un fichier', photoCote: 'Changer de côté', errAppareil: 'L’appareil photo ne s’ouvre pas ici. Tu peux choisir un fichier.'};   // V103 (Luc) : la photo : l'appareil (avant ou arrière) ou un fichier   // V103 : plus aucun message écrit en dur
+  demTouche: 'Demander les photos à quelqu’un', demTitre: 'Demander les photos à quelqu’un', demQuoi: 'Ce que vous demandez', demPerso: 'Personnage {n} : {nom}', demAnimal: 'L’animal : {nom}', demPiece: 'Pièce : {nom}', demCachette: 'Cachette : {nom}',
+  demAutre: 'Autre', demAutrePh: 'Précisez ce que vous voulez…', demMsgLib: 'Merci de rédiger un texte qui sera adressé à votre ami', demMsgPh: 'Bonjour ! Peux-tu prendre ces photos pour le jeu que je prépare ? Merci !',
+  demSms: 'Par texto', demMail: 'Par e-mail', demPartager: 'Partager', demCopier: 'Copier le lien', demSujet: 'Des photos pour mon jeu', demRien: 'Cochez au moins une chose à demander.', demPret: 'Le message est prêt ✓ Il ne reste qu’à l’envoyer.', demCopie: 'Le lien est copié ✓',
+  demPerso0: 'Personnage {n}', demAnimal0: 'L’animal', demPiece0: 'Une pièce', demCachette0: 'Une cachette', amiEnvoyer: 'Envoyer les photos', amiValTitre: 'Validez-vous que vous retournez l’ensemble des informations au demandeur ?', amiOui: 'Oui', amiNon: 'Non', amiEnvoi: 'Envoi des photos… {n} sur {t}', amiFini: 'Ce lien n’est plus valable.',
+  amiDeja: 'Les photos sont déjà envoyées. Merci !', amiCharge: 'Un instant…', amiAucune: 'Ajoutez au moins une photo.',
+  recuTout: 'Toutes les photos que vous avez demandées ont été reçues.', recuPartie: 'Une partie des photos a été reçue', recuManque: 'Il manque encore :', recuRelancer: 'Redemander ce qui manque', recuFermer: 'Fermer', recuFiche: '✓ Photos de {nom} reçues', recuAutres: 'Les autres photos reçues',
+  photoTitre: 'Ajouter une photo', photoPrendre: 'Prendre une photo', photoFichier: 'Choisir un fichier', photoCote: 'Changer de côté', photoAnnuler: 'Annuler', errAppareil: 'L’appareil photo ne s’ouvre pas ici. Tu peux choisir un fichier.'};   // V103 (Luc) : la photo : l'appareil (avant ou arrière) ou un fichier   // V103 : plus aucun message écrit en dur
 const norm = J => { const X = J && J.parcours && typeof J.parcours === 'object' ? J.parcours : {}; return {style: Object.assign({}, STYLE0, X.style || {}), textes: Object.assign({}, TEXTES0, X.textes || {})}; };
 const FONTES = {georgia: 'Georgia,"Times New Roman",serif', arial: 'Arial,Helvetica,sans-serif', elegante: '"Cormorant Garamond",Georgia,serif', simple: 'Inter,system-ui,sans-serif', gravee: 'Cinzel,Georgia,serif',
   manuscrite: '"Dancing Script",cursive', machine: '"Special Elite","Courier New",monospace', gothique: 'UnifrakturMaguntia,Georgia,serif'};
@@ -211,13 +225,58 @@ const CSS = `
 .el.pf-zf>.contenu,.pf-msgs p{margin:0;padding:10px 13px;border-radius:14px;max-width:88%;white-space:pre-wrap;background:rgba(9,100,87,.09);align-self:flex-start;box-sizing:border-box}
 .pf-msgs{display:flex;flex-direction:column;gap:8px}.pf-msgs .moi{background:#f2e3c6;align-self:flex-end}
 .el.pf-zs{border:1px solid #aebfb4;background:rgba(255,254,249,.92);border-radius:12px;box-sizing:border-box;padding:10px 12px;color:#667671}
+.el.pf-zk>.contenu{display:none}.el.pf-zk .pf-cartes{display:grid;gap:8px;height:100%;align-content:start}.pf-carte{display:block;width:100%;text-align:left;padding:10px 14px;border:1px solid #aebfb4;border-radius:12px;background:rgba(255,254,249,.92);color:inherit;font:inherit;cursor:pointer}.pf-carte:hover{border-color:currentColor}   /* V104 : les cartes de suggestions */
 .el.pf-zs.vif{padding:0}.el.pf-zs.vif>.contenu{display:none}
 .el.pf-zs textarea{display:block;width:100%;height:100%;box-sizing:border-box;border:0;background:transparent;resize:none;font:inherit;color:#163e38;padding:10px 12px;min-height:0;outline:none}
 .el.pf-zc{font-weight:600}
+/* V104 (Luc : « Dicter et la flèche dans la case, comme ChatGPT ou Claude ») : une grande case aux coins arrondis ; « 🎙 Dicter » en pilule et la flèche ronde, dedans en bas à droite ;
+   pendant la dictée : ✕ (annuler), la bande de la voix, ■ (arrêter), et le texte compris qui entre dans la case (en gris italique, ce qui est en cours) */
+.el.pf-zs{border-radius:22px}.el.pf-zs textarea{padding:12px 16px calc(var(--k,1)*50px)}
+.pf-dlg .el.r-dicter{border-radius:999px!important;white-space:nowrap}.pf-dlg .el.r-dicter>.contenu::before{content:"🎙 ";font-size:.95em}
+.pf-dlg .el.r-envoyer{border-radius:50%!important;padding:0!important;width:auto!important;aspect-ratio:1/1}
+.el.pf-zs.vif textarea:focus{outline:0}.el.pf-zs.vif:focus-within{border-color:#b87e32;box-shadow:0 0 0 2px rgba(184,126,50,.35)}
+.pf-dlg.pf-dicte .el.r-dicter{visibility:hidden}
+.pf-vif{position:absolute;left:16px;right:16px;bottom:calc(var(--k,1)*50px);margin:0;color:#7d8b86;font-style:italic;white-space:pre-wrap;pointer-events:none}.pf-vif:empty{display:none}
+.pf-bande{position:absolute;left:8px;right:calc(14% + 8px);bottom:calc(var(--k,1)*7px);height:calc(var(--k,1)*36px);display:none;align-items:center;gap:8px}
+.pf-dlg.pf-dicte .pf-bande{display:flex}
+.pf-bande button{flex:none;width:calc(var(--k,1)*34px);height:calc(var(--k,1)*34px);border-radius:50%;border:1px solid #aebfb4;background:#fffef9;color:#163e38;font:600 15px Arial,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.pf-bande .pf-stop{background:#096457;color:#fff;border-color:#096457}
+.pf-bande canvas{flex:1;min-width:0;height:calc(var(--k,1)*26px);color:#096457}
 .pf-case-v,.el.pf-zc input{display:block;margin-top:4px;width:100%;box-sizing:border-box;height:calc(var(--k,1)*40px);border:1px solid #aebfb4;background:rgba(255,254,249,.92);border-radius:12px;padding:0 12px;font:400 15px Arial,Helvetica,sans-serif;color:#163e38}
 .el.pf-zc input:focus,.el.pf-zs textarea:focus{outline:3px solid #b87e32;outline-offset:2px}
 .el.pf-ze .pf-ex{opacity:.6;font-style:italic}
 .el.touche[aria-pressed="false"]{opacity:.55}
+/* V104 F : l'entrée (Bienvenue, ses cartes, Mes jeux) */
+.pf.espace .pf-els>.el.touche{display:flex;width:max-content;max-width:100%;margin:14px auto 0}.pf.espace .pf-els>.el.texte:not(.titre){text-align:center}
+.pf.large .pf-col{max-width:min(90%,1180px)}.pf.large .pf-els{display:flex;flex-wrap:wrap;justify-content:center;column-gap:24px}.pf.large .pf-els>.el{flex:1 1 100%}
+.pf .el.carte{flex:1 1 0!important;min-width:240px;margin:18px 0 6px;cursor:pointer;outline:0}.pf .el.carte>.contenu{display:none}
+.pf-ec{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;background:#fffdf7;border:1px solid #d9d3c3;border-radius:16px;padding:30px 24px 32px;box-shadow:0 10px 26px rgba(17,62,57,.10);transition:transform .18s,box-shadow .18s;height:100%;box-sizing:border-box}
+.pf .el.carte:hover .pf-ec,.pf .el.carte:focus-visible .pf-ec{transform:translateY(-3px);box-shadow:0 16px 30px rgba(17,62,57,.16)}.pf .el.carte:focus-visible .pf-ec{outline:3px solid #b87e32;outline-offset:3px}
+.pf .el.carte.plate{cursor:default}.pf .el.carte.plate .pf-ec{background:transparent;border:0;box-shadow:none;transform:none}
+.pf-picto{display:block;width:120px;height:100px}.pf-picto svg{width:100%;height:100%}
+.pf-ec-t{font:400 1.25em var(--pf-titres,Georgia,serif);color:var(--pf-encre,#113e39);letter-spacing:-.4px;line-height:1.15}.pf-ec-s{font:400 .68em/1.5 var(--pf-texte,Arial,sans-serif);color:var(--pf-doux,#4d6b66)}
+.pf .el.texte.pf-regle{display:flex;align-items:center;justify-content:center;gap:12px;color:#c99a3c}.pf .el.texte.pf-regle::before,.pf .el.texte.pf-regle::after{content:'';width:64px;height:1.5px;background:#c99a3c}
+.pf-mj{display:flex;flex-direction:column;gap:14px;margin:6px 0 14px}.pf-mj-c{display:flex;align-items:center;gap:16px;background:#fffdf7;border:1px solid #d9d3c3;border-radius:16px;padding:14px 18px;box-shadow:0 8px 20px rgba(17,62,57,.08)}
+.pf-mj-c .pf-picto{width:64px;height:54px;flex:none}.pf-mj-x{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.pf-mj-x b{font:400 1.2em var(--pf-titres,Georgia,serif);color:var(--pf-encre,#113e39)}.pf-mj-x small{font:400 .85em var(--pf-texte,Arial,sans-serif);color:var(--pf-etiquette,#925117)}
+.pf-mj-go{border:0;background:var(--pf-vert,#096457);color:#fff;border-radius:12px;padding:11px 16px;font:600 15px var(--pf-texte,Arial,sans-serif);cursor:pointer;flex:none}
+@media (max-width:850px){.pf .el.carte{flex:1 1 100%!important;min-width:0;margin:10px 0 2px}.pf-ec{flex-direction:row;text-align:left;gap:14px;padding:14px 16px;display:grid;grid-template-columns:76px 1fr;grid-template-rows:auto auto;column-gap:14px;row-gap:4px}
+  .pf-ec .pf-picto{width:76px;height:64px;grid-row:1/3}.pf-ec-t{align-self:end}.pf-ec-s{align-self:start}.pf .el.carte.plate .pf-ec{display:flex;flex-direction:column;text-align:center}.pf .el.carte.plate .pf-picto{width:110px;height:92px}.pf .el.carte.plate .pf-ec-t,.pf .el.carte.plate .pf-ec-s{align-self:center}
+  .pf-mj-c{flex-wrap:wrap}.pf-mj-go{width:100%}}
+.pf-recu{margin:2px 0 10px;color:var(--pf-vert,#096457);font-weight:600;font-size:15px}   /* V104 E : demander les photos à quelqu'un */
+.pf .el.touche.pf-dem-t{margin-top:4px}
+.el.pf-zl{overflow-y:auto;scrollbar-width:none;padding:0}.el.pf-zl>.contenu{display:none}.pf-zl::-webkit-scrollbar{display:none}
+.pf-dem{display:flex;flex-direction:column;gap:2px;font:15px/1.35 var(--pf-texte,Arial,sans-serif);color:var(--pf-encre,#113e39)}
+.pf-coche{display:flex;align-items:center;gap:10px;padding:5px 2px;cursor:pointer;border-bottom:1px solid color-mix(in srgb,var(--pf-encre,#113e39) 12%,transparent)}
+.pf-coche input{appearance:none;-webkit-appearance:none;width:20px;height:20px;flex:none;margin:0;border:1.5px solid var(--pf-encre,#113e39);border-radius:5px;background:#fffdf7;display:grid;place-items:center;cursor:pointer}
+.pf-coche input:checked{background:var(--pf-vert,#096457);border-color:var(--pf-vert,#096457)}.pf-coche input:checked::after{content:'';width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}.pf-coche small{color:var(--pf-doux,#4d6b66)}
+.pf-autre-t{font:15px var(--pf-texte,Arial,sans-serif);border:0;border-bottom:1.5px solid color-mix(in srgb,var(--pf-encre,#113e39) 30%,transparent);background:transparent;padding:6px 2px;margin:2px 0 0 29px;color:var(--pf-encre,#113e39);outline:none}
+.el.pf-zs.pf-zm textarea{resize:none;padding:10px 14px}
+.pf-manques{font:15px/1.4 var(--pf-texte,Arial,sans-serif)}.pf-manques p{margin:0 0 4px;padding-left:14px;position:relative}.pf-manques p::before{content:'•';position:absolute;left:0;color:var(--pf-etiquette,#925117)}
+.pf-ami{display:flex;flex-direction:column;gap:12px}
+.pf-ami-intro{font:20px/1.4 var(--pf-titres);margin:0}
+.pf-ami-msg{margin:0;padding:12px 16px;border-left:3px solid var(--pf-vert,#096457);background:color-mix(in srgb,var(--pf-papier,#fff7e8) 70%,#fff);border-radius:0 10px 10px 0;font-style:italic;white-space:pre-wrap}
+.pf-ami-it h3{font:bold 19px var(--pf-titres);margin:10px 0 8px}
+.pf-ami-etat{font:18px var(--pf-titres);margin:20px 0}
 @media (max-width:850px){
   .pf.accueil .pf-els .el.touche{margin-left:7px;margin-right:7px}.pf.accueil .pf-els .el.touche.pf-lien-t{margin-left:auto;margin-right:auto}
   .pf{background-size:175% 100%}
@@ -282,6 +341,7 @@ function rendreFiche(n, el, ctx){
     const titre = F.nomme ? `<span class="pf-nomp" contenteditable="${ctx.edition ? 'false' : 'plaintext-only'}" data-nom="${i}" data-ph="${esc(F.phNom)}" spellcheck="true">${esc(f.nom)}</span>`
       : `<span>${esc(nomF + ' ' + (i + 1))}${f.ch.prenom || f.ch.nom ? ' · ' + esc(f.ch.prenom || f.ch.nom) : ''}</span>`;
     let h = `<details class="pf-dep" data-i="${i}"${ctx.edition || ouvert.has(f.id) || F.nomme ? ' open' : ''}><summary>${titre}${i > 0 || L.length > 1 ? `<button type="button" class="pf-moins" data-moins="${i}" aria-label="Retirer" title="Retirer">×</button>` : ''}</summary><div class="pf-corps">`;
+    if(f.recu) h += `<p class="pf-recu">${esc(norm(ctx.jeu).textes.recuFiche.replace('{nom}', S(f.ch.prenom) || S(f.nom) || S(f.ch.nom) || nomF + ' ' + (i + 1)))}</p>`;   // V104 E : les photos venues d'un ami
     const C = F.champs || [], courts = C.filter(c => c[3]), longs = C.filter(c => !c[3]);
     const champ = c => { const [lib, ph] = libChamp(el, c); return `<div class="pf-champ"><span class="pf-lib">${esc(lib)}</span>` + (c[3] ? `<input class="pf-court" data-ch="${c[0]}" data-i="${i}" value="${esc(f.ch[c[0]] || '')}" placeholder="${esc(ph)}"${ctx.edition ? ' readonly tabindex="-1"' : ''}>`
       : `<textarea data-ch="${c[0]}" data-i="${i}" rows="3" placeholder="${esc(ph)}"${ctx.edition ? ' readonly tabindex="-1"' : ''}>${esc(f.ch[c[0]] || '')}</textarea>`) + '</div>'; };
@@ -350,15 +410,16 @@ function rendreRecap(n, el, ctx){
     [['concept', 'Le concept'], ['histoire', 'L’histoire']].forEach(([k, l]) => { if(S(sy[k]).trim()) h += `<b>${l}</b><div class="pf-rep-t">${esc(sy[k])}</div>`; });
     if(Array.isArray(sy.personnages) && sy.personnages.length) h += '<b>Les personnages</b>' + sy.personnages.map(x => `<div class="pf-rep-t">${esc(typeof x === 'string' ? x : [x.nom, x.role || x.description].filter(Boolean).join(' : '))}</div>`).join('');
     if(Array.isArray(sy.enigmes) && sy.enigmes.length) h += '<b>Les énigmes proposées</b>' + sy.enigmes.map(x => `<div class="pf-rep-t">${esc(typeof x === 'string' ? x : [x.titre || x.nom, x.principe || x.description].filter(Boolean).join(' : '))}</div>`).join(''); }
+  const PA = liste(R._photosAmi).filter(Boolean); if(PA.length) h += `<h3><span>${esc(T.recuAutres || 'Les autres photos reçues')}</span></h3>` + vigs(PA.map(k => [srcPh(k), '']));   // V104 E : « Autre »
   box.innerHTML = h;
   box.onclick = ev => { const b = ev.target.closest('[data-modif]'); if(!b || ctx.edition) return; ev.stopPropagation(); ctx.aller(b.dataset.modif); };
 }
-const etapeDe = p => !p.cote && (p.elements || []).some(e => e.type === 'question' || e.type === 'photo' || e.type === 'fiche');
+const etapeDe = p => !p.cote && !p.hors && (p.elements || []).some(e => e.type === 'question' || e.type === 'photo' || e.type === 'fiche');
 
 /* ---------- la page : l'en-tête (la boussole et son nom, puis ses touches : « Mode d'emploi », « Discuter avec l'IA », « Mon espace »), l'étape (et sa touche « ← Retour »),
    les éléments en colonne, les touches en bas. V103 (Luc, 13/12 : « Encore une fois ») : plus aucune touche écrite par le moteur : ce sont toutes des touches de la page
    (l'onglet Touches de l'atelier), chacune à sa place (el.zone : tete, etape, page, bas), qui se déplacent, changent de police, de cadre, d'image ---------- */
-const NAV = {suivant: 'pf-cta fleche', demarrer: 'pf-cta fleche', retour: 'pf-ret', passer: 'pf-lien-t', telecharger: 'pf-cta', envoyer: 'pf-cta fleche', accueil: 'pf-ret', emploi: 'pf-lien-t', ia: 'pf-lien-t', espace: 'pf-lien-t', identifier: 'pf-ret', inscrire: 'pf-cta fleche', reprendre: 'pf-cta fleche', sanscompte: 'pf-lien-t'};
+const NAV = {precedente: 'pf-lien-t', mesjeux: 'pf-cta fleche', creerJeu: 'pf-cta fleche', acheter: 'pf-ret', suivant: 'pf-cta fleche', demarrer: 'pf-cta fleche', retour: 'pf-ret', passer: 'pf-lien-t', telecharger: 'pf-cta', envoyer: 'pf-cta fleche', accueil: 'pf-ret', emploi: 'pf-lien-t', ia: 'pf-lien-t', espace: 'pf-lien-t', identifier: 'pf-ret', inscrire: 'pf-cta fleche', reprendre: 'pf-cta fleche', sanscompte: 'pf-lien-t', photosAmi: 'pf-ret pf-dem-t', amiEnvoyer: 'pf-cta fleche'};
 const ZONES = [['tete', 'En haut (l’en-tête)'], ['etape', 'À côté de l’étape'], ['page', 'Dans la page'], ['bas', 'En bas (avec « Suivant »)']];   // V103 : une place proposée ; de là, elle se glisse où l’on veut
 const SI = [['', 'Toujours'], ['sans', 'Sans compte'], ['connecte', 'Une fois connecté']];   // V103 : l'accueil : « S'identifier » sans compte, « Reprendre mon jeu » une fois connecté
 const siVu = el => !el.si || (el.si === 'connecte') === !!compte();
@@ -377,7 +438,7 @@ function rendre(scene, ctx){
   s.setProperty('--pf-titres', FONTES[ST.titres] || FONTES.georgia); s.setProperty('--pf-texte', FONTES[ST.texte] || FONTES.arial);
   pf.classList.toggle('fond-page', pageFond);
   const ps = ctx.pages, etapes = ps.filter(etapeDe), ie = etapes.indexOf(p), acc = ps.indexOf(p) === 0;
-  pf.classList.toggle('accueil', acc);
+  pf.classList.toggle('accueil', acc); pf.classList.toggle('large', (p.elements || []).some(e => e.type === 'carte')); pf.classList.toggle('espace', !!p.espace && !acc);   // V104 F : les cartes côte à côte (ordinateur)
   const tete = pf.querySelector('.pf-tete');
   if(!tete.querySelector('.pf-marque')) tete.innerHTML = `<span class="pf-marque" data-pf="marque">${BOUSSOLE}<span></span></span><nav class="pf-liens"></nav>`;
   tete.querySelector('.pf-marque > span').textContent = T.marque;
@@ -395,11 +456,14 @@ function rendre(scene, ctx){
     vus.add(el.id);
     let o = ctx.noeuds.get(el.id);
     if(o && o.type !== el.type){ o.n.remove(); o = null; }
-    if(!o){ o = ['question', 'photo', 'fiche', 'recap'].includes(el.type) ? {n: noeudPropre(el), type: el.type, flux: true} : ctx.noeud(el); ctx.noeuds.set(el.id, o); }
+    if(!o){ o = ['question', 'photo', 'fiche', 'recap', 'ami', 'carte', 'mesjeux'].includes(el.type) ? {n: noeudPropre(el), type: el.type, flux: true} : ctx.noeud(el); ctx.noeuds.set(el.id, o); }
     const n = o.n, m = ctx.mise(p, el.id);
     if(o.flux){ const c = n.querySelector(':scope > .contenu'); if(c) c.textContent = el.texte || ''; police(n, el, m); }
     else ctx.styler(p, el, m, o);
-    if(el.type === 'question') rendreQuestion(n, el, ctx); else if(el.type === 'photo') rendrePhoto(n, el, ctx); else if(el.type === 'fiche') rendreFiche(n, el, ctx); else if(el.type === 'recap') rendreRecap(n, el, ctx);
+    if(el.marque){ const c = n.querySelector(':scope > .contenu'); if(c && !c.isContentEditable && c.textContent !== T.marque) c.textContent = T.marque; }   // V104 F : le nom de l'application (un seul réglage)
+    if(el.type === 'texte') n.classList.toggle('pf-regle', el.regle === true);   // V104 F : la règle dorée (✦ entre deux traits)
+    if(el.type === 'carte') rendreCarte(n, el, ctx); else if(el.type === 'mesjeux') rendreMesJeux(n, el, ctx);
+    if(el.type === 'question') rendreQuestion(n, el, ctx); else if(el.type === 'photo') rendrePhoto(n, el, ctx); else if(el.type === 'fiche') rendreFiche(n, el, ctx); else if(el.type === 'recap') rendreRecap(n, el, ctx); else if(el.type === 'ami') rendreAmi(n, el, ctx);
     const f = el.type === 'touche' && el.fonction ? el.fonction.type : '', z = zoneDe(el, acc);
     if(el.type === 'touche'){ ['pf-cta', 'pf-ret', 'pf-lien-t', 'fleche', 'pf-lien'].forEach(k => n.classList.remove(k)); (z === 'tete' || z === 'etape' ? 'pf-lien' : NAV[f] || 'pf-cta').split(' ').forEach(k => n.classList.add(k));
       n.classList.toggle('connecte', f === 'espace' && !!compte()); if(f === 'espace') n.dataset.coche = T.connecte; }   // V103 : « Mon espace ✓ » (le signe se règle dans « Le parcours »)
@@ -424,6 +488,7 @@ function rendre(scene, ctx){
   const voir = ctx.edition ? ctx.voir || '' : dlg;
   rendreDlg(scene, voir, ctx, T);
   if(!ctx.edition && !rendre._photos){ rendre._photos = true; chargerPhotos().then(a => { if(a) ctx0().rendre(); }); }
+  if(!ctx.edition && !AMI.jeton && !rendre._suivi){ rendre._suivi = true; setTimeout(() => suivreDemandes(ctx0()), 400); addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && CTX) suivreDemandes(CTX); }); }   // V104 E : les photos demandées à quelqu'un sont-elles arrivées ?
 }
 let CTX = null; const ctx0 = () => CTX;
 function noeudPropre(el){ const n = document.createElement('div'); n.className = 'el ' + el.type; n.dataset.id = el.id; const c = document.createElement('span'); c.className = 'contenu'; n.appendChild(c); return n; }
@@ -434,12 +499,13 @@ function police(n, el, m){ const s = n.style; s.fontFamily = FONTES[el.police] |
    V103 (Luc : « l'intérieur de ces fenêtres doit être visible et modifiable dans l'atelier, comme les fenêtres d'indice ») : chacune est une petite page (J.parcours.fenetres[k],
    faite une fois d'après les mots d'avant) : son fond, son cadre, ses titres, textes, images, touches, ses sons ; le moteur la dessine (dessinerFen) comme les fenêtres des énigmes.
    Ce que le joueur y fait vient de leur rôle : la zone des messages (fil), la case où l'on écrit (saisie), les cases e-mail et mot de passe, les messages (etat) ---------- */
-const FENS = ['emploi', 'ia', 'espace', 'compte', 'envoi', 'photo'];
-const NOMS_FEN = {emploi: 'Mode d’emploi', ia: 'Discuter avec l’IA', espace: 'Mon espace (se connecter, créer un compte)', compte: 'Mon espace (une fois connecté)', envoi: 'L’envoi des réponses', photo: 'Ajouter une photo'};
-const ROLES_PF = {aide: 'Ce qu’on photographie', camera: 'Prendre une photo', fichier: 'Choisir un fichier', fil: 'Les messages', saisie: 'La case où l’on écrit', email: 'La case e-mail', mdp: 'La case mot de passe', conf: 'La confirmation', oubli: 'Mot de passe oublié', etat: 'Les messages d’erreur',
+const FENS = ['emploi', 'ia', 'espace', 'compte', 'envoi', 'photo', 'demande', 'amiValider', 'recu'];   // V104 E : demander les photos à quelqu'un, la validation de l'ami, le message « reçues »
+const NOMS_FEN = {emploi: 'Mode d’emploi', ia: 'Discuter avec l’IA', espace: 'Mon espace (se connecter, créer un compte)', compte: 'Mon espace (une fois connecté)', envoi: 'L’envoi des réponses', photo: 'Ajouter une photo', demande: 'Demander les photos à quelqu’un', amiValider: 'L’ami valide l’envoi des photos', recu: 'Les photos demandées sont arrivées'};
+const ROLES_PF = {aide: 'Ce qu’on photographie', camera: 'Prendre une photo', fichier: 'Choisir un fichier', annuler: 'Annuler (sortir sans photo)', fil: 'Les messages', saisie: 'La case où l’on écrit', email: 'La case e-mail', mdp: 'La case mot de passe', conf: 'La confirmation', oubli: 'Mot de passe oublié', etat: 'Les messages d’erreur',
+  liste: 'Ce qui est demandé (les cases à cocher)', message: 'La case du message à l’ami', manques: 'Ce qui manque encore', recuTitre: 'Le message (tout reçu, ou une partie)',
   moi: 'L’adresse du compte', ok: 'Quand c’est enregistré', propose: 'La proposition de l’IA', texte: 'Le texte', titre: 'Le titre'};
 function fenNeuve(k, T0){
-  const T = Object.assign({}, TEXTES0, T0 || {}), id = 'fw-pf-' + k, petite = k === 'emploi' || k === 'compte' || k === 'photo';
+  const T = Object.assign({}, TEXTES0, T0 || {}), id = 'fw-pf-' + k, petite = k === 'emploi' || k === 'compte' || k === 'photo' || k === 'amiValider' || k === 'recu';
   const W = {id, type: 'fenetre', nom: '', cle: 'pf:' + k, fonds: [{id: id + '-f', nom: '', couleur: '#fff9ed', image: ''}], elements: [], mises: {tel: {}, pc: {}},
     boite: petite ? {tel: {x: 4, y: 20, l: 92, h: 56}, pc: {x: 32, y: 20, l: 36, h: 56}} : {tel: {x: 4, y: 6, l: 92, h: 88}, pc: {x: 31, y: 6, l: 38, h: 88}}, cadre: {forme: 'plein', coins: 'arrondi'}, sons: []};
   let n = 0;
@@ -453,7 +519,8 @@ function fenNeuve(k, T0){
   if(k === 'emploi'){ titre(T.emploiTitre); texte(T.emploiTexte, 'texte', {x: 8, y: 26, l: 84, h: 60}, 16); }
   if(k === 'ia'){ titre(T.iaTitre); texte(T.iaIntro, 'fil', {x: 6, y: 14, l: 88, h: 46}); texte(T.iaRemplir, 'propose', {x: 6, y: 61, l: 88, h: 5}, 14);
     touche(T.iaOui, 'oui', 'oui', {x: 6, y: 67, l: 42, h: 7}); touche(T.iaNon, 'non', 'non', {x: 52, y: 67, l: 42, h: 7}, true);
-    texte(T.iaPh, 'saisie', {x: 6, y: 77, l: 62, h: 12}); touche(T.iaEnvoyer, 'envoyer', 'dire', {x: 71, y: 78, l: 23, h: 9}); texte('', 'etat', {x: 6, y: 91, l: 88, h: 5}, 13); }
+    iaChatGPT(W, poser, T);   // V104 : « Quel jeu veux-tu créer ? », la grande case, Dicter, la flèche, les cartes
+    texte('', 'etat', {x: 6, y: 95, l: 88, h: 4}, 13); }
   if(k === 'espace' || k === 'envoi'){ const ev = k === 'envoi';
     titre(ev ? T.envoiTitre : T.espaceTitre); texte(ev ? T.envoiTexte : T.espaceTexte, 'texte', {x: 8, y: 13, l: 84, h: 12}, 14);
     touche(T.espaceCreer, 'ongletCreer', 'creer', {x: 8, y: 27, l: 41, h: 6}, true); touche(T.espaceConnexion, 'ongletConnexion', 'connexion', {x: 51, y: 27, l: 41, h: 6}, true);
@@ -465,11 +532,50 @@ function fenNeuve(k, T0){
   if(k === 'compte'){ titre(T.espaceTitre); texte(T.moi, 'moi', {x: 8, y: 26, l: 84, h: 8}); texte(T.enregistre, 'ok', {x: 8, y: 36, l: 84, h: 8}, 14);
     touche(T.envoiTitre, 'sauver', 'sauver', {x: 8, y: 48, l: 84, h: 13}); touche(T.deconnexion, 'deco', 'deco', {x: 8, y: 65, l: 84, h: 13}, true); texte('', 'etat', {x: 8, y: 83, l: 84, h: 8}, 13); }
   if(k === 'photo'){ titre(T.photoTitre); texte('', 'aide', {x: 8, y: 22, l: 84, h: 8}, 15);   // V103 (Luc : « Prendre une photo » ou « Choisir un fichier », au toucher de la case)
-    touche(T.photoPrendre, 'camera', 'camera', {x: 8, y: 36, l: 84, h: 14}); touche(T.photoFichier, 'fichier', 'fichier', {x: 8, y: 55, l: 84, h: 14}, true); texte('', 'etat', {x: 8, y: 74, l: 84, h: 16}, 14); }
+    touche(T.photoPrendre, 'camera', 'camera', {x: 8, y: 34, l: 84, h: 13}); touche(T.photoFichier, 'fichier', 'fichier', {x: 8, y: 50, l: 84, h: 13}, true);
+    annulerPh(W, poser, T); texte('', 'etat', {x: 8, y: 80, l: 84, h: 14}, 14); }   // V104 (Luc) : « Annuler », pour sortir sans prendre de photo
+  if(k === 'demande'){ poser({type: 'texte', style: 'titre', texte: T.demTitre, role: 'titre', police: 'georgia', couleur: ENC}, {x: 8, y: 3, l: 76, h: 8}, 23);   // V104 E (Luc, points 24-25) : les cases à cocher, le message, les quatre façons d'envoyer (l'une sous l'autre)
+    texte(T.demQuoi, 'texte', {x: 8, y: 12, l: 84, h: 4}, 15); texte('', 'liste', {x: 8, y: 16.5, l: 84, h: 30}, 15);
+    texte(T.demMsgLib, 'texte', {x: 8, y: 48, l: 84, h: 6}, 15); texte(T.demMsgPh, 'message', {x: 8, y: 55, l: 84, h: 13}, 15);
+    touche(T.demSms, 'sms', 'sms', {x: 8, y: 69.5, l: 84, h: 5}); touche(T.demMail, 'mail', 'mail', {x: 8, y: 75.5, l: 84, h: 5});
+    touche(T.demPartager, 'partager', 'partager', {x: 8, y: 81.5, l: 84, h: 5}, true); touche(T.demCopier, 'copier', 'copier', {x: 8, y: 87.5, l: 84, h: 5}, true);
+    texte('', 'etat', {x: 8, y: 93.5, l: 84, h: 4}, 13); }
+  if(k === 'amiValider'){ texte(T.amiValTitre, 'titre', {x: 8, y: 12, l: 84, h: 30}, 21); touche(T.amiOui, 'amiOui', 'amiOui', {x: 8, y: 50, l: 84, h: 14}); touche(T.amiNon, 'non', 'fermer', {x: 8, y: 68, l: 84, h: 14}, true);
+    texte('', 'etat', {x: 8, y: 86, l: 84, h: 10}, 13); }   // V104 E (point 26) : « Oui » envoie tout, « Non » ferme
+  if(k === 'recu'){ texte(T.recuTout, 'recuTitre', {x: 8, y: 9, l: 76, h: 18}, 20); texte(T.recuManque, 'manques', {x: 8, y: 30, l: 84, h: 34}, 15);   // V104 E (point 27) : le message au demandeur, jusqu'à ce qu'il le ferme
+    touche(T.recuRelancer, 'relancer', 'relancer', {x: 8, y: 66, l: 84, h: 12}); touche(T.recuFermer, 'vuRecu', 'vuRecu', {x: 8, y: 81, l: 84, h: 12}, true); }
   croix();
   return W;
 }
-const fenDe = (J, k) => { const F = J && J.parcours && J.parcours.fenetres; return (F && F[k] && typeof F[k] === 'object' && Array.isArray(F[k].elements) ? F[k] : null) || fenNeuve(k, norm(J).textes); };
+/* V104 (Luc : « la présentation façon ChatGPT […] pour « Discuter avec l'IA » du parcours, dans le style du parcours, entièrement réglable dans l'atelier ») :
+   le titre centré, la grande case, Dicter, la flèche, les cartes de suggestions ; ce sont des éléments de la fenêtre (textes et touches) : tout se règle dans l'atelier */
+function iaChatGPT(W, poser, T){ const ENC = '#113e39', VERT = '#096457', id = W.id;
+  const ici = (e, w, ta) => poser ? poser(e, w, ta) : (e.id = id + '-v104-' + e.role, W.elements.push(e), ['tel', 'pc'].forEach(f => { W.mises[f][e.id] = Object.assign({z: W.elements.length}, w, {taille: ta}); }), e);
+  ici({type: 'texte', style: 'titre', texte: T.iaAccueil, role: 'accueil', police: 'georgia', couleur: ENC, align: 'center'}, {x: 6, y: 22, l: 88, h: 12, align: 'center'}, 30);
+  if(!W.elements.some(e => e.role === 'saisie')) ici({type: 'texte', style: 'normal', texte: T.iaPh, role: 'saisie', police: 'arial', couleur: ENC}, PLACES_IA.saisie, 16);
+  ici({type: 'touche', texte: T.iaDicter, role: 'dicter', police: 'arial', style: 'contour', couleur: VERT, encre: VERT, fonction: {type: 'fenetre', action: 'dicter'}}, PLACES_IA.dicter, 13);
+  if(!W.elements.some(e => e.role === 'envoyer')) ici({type: 'touche', texte: '↑', role: 'envoyer', police: 'arial', couleur: VERT, encre: '#ffffff', fonction: {type: 'fenetre', action: 'dire'}}, PLACES_IA.envoyer, 20);
+  W.caseIA = 104;
+  ici({type: 'texte', style: 'normal', texte: T.iaCartes, role: 'cartes', police: 'arial', couleur: ENC}, {x: 6, y: 38, l: 88, h: 32}, 14);
+}
+/* V104 (Luc : « une touche Annuler ou ← Retour dans l'appareil photo et dans la fenêtre Ajouter une photo, pour sortir sans prendre de photo ») : une vraie touche de la fenêtre
+   (fonction « Fermer la fenêtre ») ; une fenêtre faite avant la reçoit une fois, en bas (ses autres éléments restent à leur place) */
+function annulerPh(W, poser, T){ const VERT = '#096457', e = {type: 'touche', texte: T.photoAnnuler || 'Annuler', role: 'annuler', police: 'arial', style: 'contour', couleur: VERT, encre: VERT, fonction: {type: 'fenetre', action: 'fermer'}};
+  if(poser) return poser(e, {x: 8, y: 66, l: 84, h: 11}, 15);
+  e.id = W.id + '-v104-annuler'; W.elements.push(e); ['tel', 'pc'].forEach(f => { W.mises[f] = W.mises[f] || {}; W.mises[f][e.id] = {z: W.elements.length, x: 8, y: 89, l: 84, h: 9, taille: 15}; }); return e; }
+/* V104 (Luc : « Dicter et la flèche DANS la case de saisie, en bas à droite ») : leurs places par défaut ; une fenêtre d'avant les reçoit une fois (W.caseIA),
+   seulement si la case, Dicter et la flèche sont encore à leur place de départ (V103 ou V104 A) : ce que Luc a déplacé ne bouge pas */
+const PLACES_IA = {saisie: {x: 6, y: 72, l: 88, h: 18}, dicter: {x: 54, y: 83.5, l: 26, h: 5}, envoyer: {x: 81.5, y: 83.5, l: 10.5, h: 5}};
+const PLACES_IA0 = {saisie: [[6, 77, 62, 12], [6, 75, 88, 13]], dicter: [[6, 89, 30, 6]], envoyer: [[71, 78, 23, 9], [80, 89, 14, 6]]};
+function caseIA(W){ if(W.caseIA) return; W.caseIA = 104;
+  const E = r => W.elements.find(e => e.role === r), auDepart = (r, e) => e && ['tel', 'pc'].every(f => { const m = (W.mises[f] || {})[e.id]; return !m || PLACES_IA0[r].some(a => +m.x === a[0] && +m.y === a[1] && +m.l === a[2] && +m.h === a[3]); });
+  const L = ['saisie', 'dicter', 'envoyer'].map(r => [r, E(r)]); if(!L.every(([r, e]) => auDepart(r, e))) return;
+  L.forEach(([r, e]) => ['tel', 'pc'].forEach(f => { W.mises[f] = W.mises[f] || {}; W.mises[f][e.id] = Object.assign({}, W.mises[f][e.id] || {z: W.elements.length}, PLACES_IA[r]); })); }
+const fenDe = (J, k) => { const F = J && J.parcours && J.parcours.fenetres; const W = (F && F[k] && typeof F[k] === 'object' && Array.isArray(F[k].elements) ? F[k] : null) || fenNeuve(k, norm(J).textes);
+  if(k === 'ia' && !W.elements.some(e => e.role === 'accueil')) iaChatGPT(W, null, norm(J).textes);   // V104 : une fenêtre faite avant : elle reçoit la présentation (une fois, ses autres éléments restent à leur place)
+  if(k === 'photo' && !W.elements.some(e => e.role === 'annuler')) annulerPh(W, null, norm(J).textes);   // V104 : « Annuler »
+  if(k === 'ia') caseIA(W);   // V104 : Dicter et la flèche dans la case (une fois)
+  return W; };
 // ce que le joueur y fait, d'après le rôle de chaque élément (dans l'atelier : à quoi cela ressemble)
 function decorer(n, el, o){
   style(); o = o || {}; const r = el.role || '', T = o.T || TEXTES0;
@@ -478,38 +584,56 @@ function decorer(n, el, o){
   if(r === 'fil'){ n.classList.add('pf-zf'); n.style.height = n.style.minHeight;
     const L = o.edition ? [{role: 'user', vu: '…'}] : (o.dia ? o.dia.fil : []), m = add('div', 'pf-msgs');
     m.innerHTML = L.map(x => `<p class="${x.role === 'user' ? 'moi' : 'ia'}">${esc(x.vu || x.content)}</p>`).join('') + (o.dia && o.dia.attente ? '<p class="ia">…</p>' : ''); }
+  if(r === 'cartes'){ n.classList.add('pf-zk'); const c = add('div', 'pf-cartes'); c.innerHTML = String(el.texte || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => `<button type="button" class="pf-carte" data-carte="${esc(x)}">${esc(x)}</button>`).join(''); }   // V104 : les cartes de suggestions
   if(r === 'saisie'){ n.classList.add('pf-zs'); n.style.height = n.style.minHeight;
-    if(!o.edition){ n.classList.add('vif'); const t = add('textarea', 'pf-dit'); t.rows = 2; t.placeholder = el.texte || ''; t.setAttribute('aria-label', el.texte || T.iaPh); } }
+    if(!o.edition){ n.classList.add('vif'); const t = add('textarea', 'pf-dit'); t.rows = 2; t.placeholder = el.texte || ''; t.setAttribute('aria-label', el.texte || T.iaPh);
+      add('p', 'pf-vif').setAttribute('aria-live', 'polite');   // V104 : ce qui est en train d'être compris
+      const b = add('div', 'pf-bande'); b.innerHTML = '<button type="button" class="pf-annul" data-dic="annuler" aria-label="Annuler la dictée" title="Annuler la dictée">✕</button><canvas aria-hidden="true"></canvas><button type="button" class="pf-stop" data-dic="stop" aria-label="Arrêter la dictée" title="Arrêter">■</button>';
+      t.addEventListener('input', () => grandirPf(n, t)); } }
   if(r === 'email' || r === 'mdp' || r === 'conf'){ n.classList.add('pf-zc');
     if(o.edition) add('span', 'pf-case-v'); else { const i = add('input', 'pf-champ-i'); i.type = r === 'email' ? 'email' : 'password'; i.name = r;
       i.autocomplete = r === 'email' ? 'email' : r === 'conf' || o.mode !== 'connexion' ? 'new-password' : 'current-password'; i.setAttribute('aria-label', el.texte || ''); } }
+  if(r === 'liste'){ n.classList.add('pf-zl'); n.style.height = n.style.minHeight; const c = add('div', 'pf-dem'); c.innerHTML = listeDemHtml(o); }   // V104 E : ce qui est demandé (cases à cocher)
+  if(r === 'message'){ n.classList.add('pf-zs', 'pf-zm'); n.style.height = n.style.minHeight; if(!o.edition){ n.classList.add('vif'); const t = add('textarea', 'pf-dit'); t.rows = 3; t.placeholder = el.texte || ''; t.value = DEM.msg || ''; t.setAttribute('aria-label', T.demMsgLib); t.oninput = () => { DEM.msg = t.value; }; } }
+  if(r === 'manques'){ n.classList.add('pf-zmq'); const c = add('div', 'pf-manques'); const M = o.edition ? [{lib: 'Léa', angles: ['dos', 'prg']}, {lib: 'Cuisine', angles: []}] : (RECU ? RECU.manques : []);
+    c.innerHTML = M.map(x => `<p>${esc(x.lib)}${x.angles && x.angles.length ? ' : ' + esc(x.angles.map(a => angleLib(a).toLowerCase()).join(', ')) : ''}</p>`).join(''); }
   if(r === 'etat'){ n.classList.add('pf-ze'); n.setAttribute('role', 'status'); if(o.edition && !(el.texte || '').trim()) add('span', 'pf-ex').textContent = T.errConf; }
   if(r === 'ongletCreer' || r === 'ongletConnexion') n.setAttribute('aria-pressed', String((r === 'ongletCreer') === ((o.mode || 'creer') === 'creer')));
 }
+function grandirPf(n, t){   // V104 : la case grandit avec le texte (jusqu'à 2,5 fois sa hauteur), vers le haut
+  if(!n._h0){ n._h0 = n.offsetHeight; n._t0 = n.offsetTop; } if(!n._h0) return;
+  const pad = n._h0 - t.clientHeight; t.style.height = 'auto'; const voulu = Math.min(n._h0*2.5, Math.max(n._h0, t.scrollHeight + Math.max(0, pad))); t.style.height = '';
+  n.style.height = voulu + 'px'; n.style.minHeight = voulu + 'px'; n.style.top = (n._t0 - (voulu - n._h0)) + 'px'; }
 // V103 : toucher une case photo : la fenêtre « Ajouter une photo » (Prendre une photo, Choisir un fichier), en superposition, centrée ; elle rend la photo (ou rien)
 function prendre(o, ctx){ return new Promise(ok => { if(PHOTO) PHOTO.ok(''); PHOTO = {o, ok, err: false}; dlg = 'photo'; ctx.rendre(); }); }
 function rendreDlg(scene, k, ctx, T){
   let box = scene.querySelector(':scope > .pf-dlgs'); if(!box){ box = document.createElement('div'); box.className = 'pf-dlgs'; scene.appendChild(box); }
-  if(!k){ if(box.firstChild && !ctx.edition && ctx.sons) ctx.sons(ctx.p); box.replaceChildren(); box.dataset.k = ''; return; }
+  if(!k){ if(dicPf) finDictee(false); if(box.firstChild && !ctx.edition && ctx.sons) ctx.sons(ctx.p); box.replaceChildren(); box.dataset.k = ''; return; }
   const W = fenDe(ctx.jeu, k), c = compte(), mode = MODE;
-  const sig = [k, mode, c ? c.email : '', DIA.fil.length, DIA.attente, !!DIA.propose, PHOTO ? PHOTO.err + PHOTO.o.aide : '', ctx.edition ? JSON.stringify(W) : ''].join('|');
+  const sig = [k, mode, c ? c.email : '', DEM.n, RECU ? RECU.suivi + RECU.manques.length : '', DIA.fil.length, DIA.attente, !!DIA.propose, PHOTO ? PHOTO.err + PHOTO.o.aide : '', ctx.edition ? JSON.stringify(W) : ''].join('|');
   if(box.dataset.k === sig && box.firstChild) return;
   const neuve = !box.firstChild || String(box.dataset.k || '').split('|')[0] !== k; box.dataset.k = sig;
   const voile = document.createElement('div'); voile.className = 'pf-dlg'; voile.dataset.pf = k; if(ctx.k) voile.style.setProperty('--k', ctx.k());
   const b = document.createElement('div'); voile.appendChild(b); box.replaceChildren(voile);
   const cacher = [];
   if(k === 'ia' && !DIA.propose && !ctx.edition) cacher.push('propose', 'oui', 'non');
+  if(k === 'ia' && !ctx.edition) cacher.push(...(DIA.fil.length ? ['accueil', 'cartes'] : ['fil']));   // V104 : l'accueil façon ChatGPT, puis la conversation
   if(k === 'espace' || k === 'envoi') cacher.push(...(mode === 'creer' ? ['validerConnexion', 'oubli'] : ['validerCreer', 'conf']));
-  const textes = {etat: k === 'photo' && PHOTO && PHOTO.err ? T.errAppareil : '', aide: k === 'photo' && PHOTO ? PHOTO.o.aide || '' : ''}, moi = W.elements.find(e => e.role === 'moi'); if(moi) textes.moi = String(moi.texte || '').replace(/\{email\}/g, c ? c.email || '' : '');
+  if(k === 'recu' && !ctx.edition && RECU && !RECU.manques.length) cacher.push('manques', 'relancer');   // V104 E : tout est arrivé
+  if(k === 'demande' && !ctx.edition && !navigator.share) cacher.push('partager');
+  const textes = {etat: k === 'photo' && PHOTO && PHOTO.err ? T.errAppareil : '', aide: k === 'photo' && PHOTO ? PHOTO.o.aide || '' : ''}, moi = W.elements.find(e => e.role === 'moi');
+  if(k === 'recu' && RECU && !ctx.edition){ const rt = W.elements.find(e => e.role === 'recuTitre'); if(rt) textes.recuTitre = RECU.manques.length ? T.recuPartie : (rt.texte || T.recuTout); }   // V104 E : le titre écrit dans l'atelier est celui de « tout reçu »
+  if(moi) textes.moi = String(moi.texte || '').replace(/\{email\}/g, c ? c.email || '' : '');
   const etat = t => { const e = voile.querySelector('.r-etat > .contenu'); if(e) e.textContent = t || ''; };
   const val = r => { const i = voile.querySelector('.r-' + r + ' input'); return i ? i.value : ''; };
-  const fermer = () => { dlg = ''; APRES = ''; if(PHOTO){ const P = PHOTO; PHOTO = null; P.ok(''); } ctx.rendre(); };
+  const fermer = () => { if(k === 'recu' && RECU && !ctx.edition){ vuRecu(ctx); return; } dlg = ''; APRES = ''; if(PHOTO){ const P = PHOTO; PHOTO = null; P.ok(''); } ctx.rendre(); };
   const finPh = v => { const P = PHOTO; PHOTO = null; if(P) P.ok(v || ''); };
   const actions = {fermer, continuer: fermer, rien: () => {},
     camera: () => { const P = PHOTO; if(!P) return; dlg = ''; P.err = false; ctx.rendre();   // l'appareil (« Changer de côté » : avant, arrière) ; s'il ne s'ouvre pas : la fenêtre revient, avec son message
-      ctx.photo(Object.assign({}, P.o, {cote: T.photoCote, erreur: () => { P.err = true; dlg = 'photo'; ctx.rendre(); }})).then(finPh); },
+      ctx.photo(Object.assign({}, P.o, {cote: T.photoCote, annuler: T.photoAnnuler, erreur: () => { P.err = true; dlg = 'photo'; ctx.rendre(); }})).then(finPh); },
     fichier: () => { const P = PHOTO; if(!P) return; dlg = ''; ctx.rendre(); ctx.fichier().then(v => { if(PHOTO === P) finPh(v); }); },
-    dire: async () => { const t = voile.querySelector('.r-saisie textarea'), v = t ? t.value.trim() : ''; if(!v || DIA.attente) return; t.value = ''; await direIA(v, ctx, etat); },
+    dire: async () => { const t = voile.querySelector('.r-saisie textarea'), v = t ? t.value.trim() : ''; if(!v) return; t.value = ''; await direIA(v, ctx, etat); },   // V104 : même pendant qu'elle réfléchit (le complément part avec la demande)
+    dicter: () => dicterPf(voile),
     oui: () => { remplir(DIA.propose, ctx.jeu); DIA.propose = null; ctx.rendre(); }, non: () => { DIA.propose = null; ctx.rendre(); },
     creer: () => { MODE = 'creer'; box.dataset.k = ''; ctx.rendre(); }, connexion: () => { MODE = 'connexion'; box.dataset.k = ''; ctx.rendre(); },
     valider: async () => { const em = val('email').trim(), md = val('mdp'), cf = val('conf'), cr = mode === 'creer';
@@ -519,40 +643,82 @@ function rendreDlg(scene, k, ctx, T){
       garderCompte({jeton: r.d.jeton, fin: r.d.fin, email: (r.d.compte || {}).email || em});
       if(k === 'envoi'){ await envoyer(ctx, etat, T); return; }
       if(!cr){ const g = await api(ctx, '/compte/concept', 'GET'); if(g.ok && g.d.concept) reprendre(g.d.concept); }
-      if(APRES){ APRES = ''; dlg = ''; const e1 = (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); else ctx.rendre(); return; }   // V103 : de l'accueil : à l'étape 1
+      if(APRES){ APRES = ''; dlg = ''; const e1 = pageDe(ctx, 'pp-choix') || (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); else ctx.rendre(); return; }   // V104 F : de l'accueil : « Bienvenue »   // V103 : de l'accueil : à l'étape 1
       dlg = 'compte'; box.dataset.k = ''; ctx.rendre(); },
     sans: async () => { etat(T.attente); const r = await api(ctx, '/public/parcours', 'POST', await concept(ctx.jeu)); etat(r.ok ? T.envoye : r.erreur); },
     sauver: async () => { await envoyer(ctx, etat, T); },
-    deco: async () => { await api(ctx, '/compte/deconnexion', 'POST', {}); garderCompte(null); dlg = 'espace'; box.dataset.k = ''; ctx.rendre(); }};
+    deco: async () => { await api(ctx, '/compte/deconnexion', 'POST', {}); garderCompte(null); dlg = 'espace'; box.dataset.k = ''; ctx.rendre(); },
+    sms: () => partirDem(ctx, 'sms', etat, T), mail: () => partirDem(ctx, 'mail', etat, T), partager: () => partirDem(ctx, 'partager', etat, T), copier: () => partirDem(ctx, 'copier', etat, T),   // V104 E
+    amiOui: () => envoyerAmi(ctx, etat, T), relancer: () => relancer(ctx), vuRecu: () => vuRecu(ctx)};
   ctx.dessinerFen(b, W, {textes, actions, cacher});
   b.setAttribute('aria-modal', 'true');
-  W.elements.forEach(el => { const n = b.querySelector(`:scope > [data-id="${el.id}"]`); if(n) decorer(n, el, {edition: !!ctx.edition, T, dia: DIA, mode}); });
+  W.elements.forEach(el => { const n = b.querySelector(`:scope > [data-id="${el.id}"]`); if(n) decorer(n, el, {edition: !!ctx.edition, T, dia: DIA, mode, jeu: ctx.jeu}); });
   if(ctx.edition) return;
-  voile.onclick = ev => { if(ev.target === voile) fermer(); };
+  if(k === 'demande') brancherDem(voile, T);   // V104 E : les cases à cocher, « Autre »
+  voile.onclick = ev => { if(ev.target === voile) fermer(); const c = ev.target.closest && ev.target.closest('[data-carte]'); if(c) direIA(c.dataset.carte, ctx, etat);
+    const dc = ev.target.closest && ev.target.closest('[data-dic]'); if(dc) finDictee(dc.dataset.dic === 'annuler'); };   // V104 : ✕ annule la dictée, ■ l'arrête
   const t = voile.querySelector('.r-saisie textarea');
   if(t){ t.onkeydown = ev => { if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); actions.dire(); } }; setTimeout(() => t.focus(), 30); const fil = voile.querySelector('.r-fil'); if(fil) fil.scrollTop = fil.scrollHeight; }
   if(neuve && ctx.sons && (W.sons || []).length) ctx.sons(W);   // V103 : ses sons (onglet Son de la fenêtre)
 }
+let dicPf = null;   // V104 : « Dicter » dans « Discuter avec l'IA » (la reconnaissance du navigateur, en français), avec le bandeau de la voix (comme l'application Claude)
+function dicterPf(voile){ const R = window.SpeechRecognition || window.webkitSpeechRecognition, t = voile && voile.querySelector('.r-saisie textarea');
+  if(dicPf){ finDictee(false); return; } if(!R || !t) return;
+  const r = new R(), d = {r, voile, t, avant: t.value, vif: ''}; r.lang = 'fr-FR'; r.continuous = true; r.interimResults = true;
+  const vif = () => { const p = voile.querySelector('.r-saisie .pf-vif'); if(p) p.textContent = d.vif.trim(); };
+  r.onresult = ev => { if(dicPf !== d) return; let en = ''; for(let i = ev.resultIndex; i < ev.results.length; i++){ const x = ev.results[i][0].transcript.trim(); if(ev.results[i].isFinal){ if(x) t.value = (t.value.trim() ? t.value.trim() + ' ' : '') + x; } else en += ' ' + x; }
+    d.vif = en; vif(); t.dispatchEvent(new Event('input')); };
+  r.onerror = ev => { if(/not-allowed|audio-capture/.test(ev.error || '')) finDictee(false); };
+  r.onend = () => { if(dicPf === d){ try{ r.start(); }catch(e){ finDictee(false); } } };   // un silence l'arrête : il repart tant qu'on n'a pas appuyé sur ■
+  dicPf = d; try{ r.start(); }catch(e){ dicPf = null; return; }
+  voile.classList.add('pf-dicte'); alignerBande(voile); ondePf(d); t.focus(); }
+/* V104 (Luc : « la touche stop et envoyer [doivent être] alignées correctement ») : la bande de la dictée prend la hauteur et le centre de la flèche ↑, et ■ et ✕ ont sa taille */
+function alignerBande(voile){ const b = voile.querySelector('.r-saisie .pf-bande'), f = voile.querySelector('.el.r-envoyer'); if(!b || !f || !b.offsetParent) return;
+  const z = b.offsetParent.getBoundingClientRect(), r = f.getBoundingClientRect(); if(!r.height) return; const tl = Math.round(r.height), g = Math.max(6, Math.round(r.width * .25));
+  b.style.bottom = Math.round(z.bottom - r.bottom) + 'px'; b.style.height = tl + 'px'; b.style.right = Math.round(z.right - r.left + g) + 'px';
+  b.querySelectorAll('button').forEach(x => { x.style.width = x.style.height = tl + 'px'; }); }
+/* V104 (Luc : « comme l'application Claude ») : la bande de la voix sur toute la largeur : une ligne de points, et des barres qui montent avec la voix (elles défilent vers la gauche) */
+function dessinerOnde(cv, N, k){ const W = cv.clientWidth, H = cv.clientHeight, pas = 5, n = Math.max(1, Math.floor(W/pas)); while(N.length < n) N.unshift(0); while(N.length > n) N.shift();
+  cv.width = W*k; cv.height = H*k; const g = cv.getContext('2d'); g.scale(k, k); g.fillStyle = getComputedStyle(cv).color || '#096457';
+  N.forEach((v, i) => { const x = i*pas + 1; if(v < .04){ g.globalAlpha = .5; g.fillRect(x, H/2 - 1, 2, 2); } else { const h = Math.max(4, v*H); g.globalAlpha = .95; g.fillRect(x, (H - h)/2, 2, h); } }); }
+function ondePf(d){ const cv = d.voile.querySelector('.r-saisie .pf-bande canvas'); if(!cv || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  navigator.mediaDevices.getUserMedia({audio: true}).then(fl => { if(dicPf !== d){ fl.getTracks().forEach(x => x.stop()); return; }
+    const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(fl).connect(an);
+    const buf = new Float32Array(an.fftSize), N = [], k = window.devicePixelRatio || 1;
+    const dess = () => { if(dicPf !== d) return; an.getFloatTimeDomainData(buf); let q = 0; for(let i = 0; i < buf.length; i++) q += buf[i]*buf[i];
+      N.push(Math.min(1, Math.sqrt(q/buf.length)*6)); dessinerOnde(cv, N, k); };
+    d.onde = {fl, ac, t: setInterval(dess, 70)}; d.onde.dessiner = dess; }).catch(() => {}); }
+function finDictee(annuler){ const d = dicPf; dicPf = null; if(!d) return; try{ d.r.stop(); }catch(e){}
+  if(d.onde){ clearInterval(d.onde.t); d.onde.fl.getTracks().forEach(x => x.stop()); try{ d.onde.ac.close(); }catch(e){} }
+  if(annuler) d.t.value = d.avant; else if(d.vif.trim()) d.t.value = (d.t.value.trim() ? d.t.value.trim() + ' ' : '') + d.vif.trim();
+  d.vif = ''; const p = d.voile.querySelector('.r-saisie .pf-vif'); if(p) p.textContent = ''; d.voile.classList.remove('pf-dicte'); d.t.dispatchEvent(new Event('input')); d.t.focus(); }
 /* ---------- le serveur : l'IA du parcours, les comptes (Serveur Cloudflare/src/index.js) ---------- */
 const K_CPT = 'jeu-perso-compte';
 const compte = () => { try{ const c = JSON.parse(localStorage.getItem(K_CPT) || 'null'); return c && c.jeton && (!c.fin || c.fin > Date.now()) ? c : null; }catch(e){ return null; } };
 const garderCompte = c => { try{ if(c) localStorage.setItem(K_CPT, JSON.stringify(c)); else localStorage.removeItem(K_CPT); }catch(e){} };
-async function api(ctx, chemin, methode, corps){
+async function api(ctx, chemin, methode, corps, signal){
   const T = norm(ctx.jeu).textes, base = ctx.serveur; if(!base) return {ok: false, erreur: T.errServeur};   // V103 : les messages se règlent dans « Le parcours »
   const c = compte(), h = {'content-type': 'application/json'}; if(c) h.authorization = 'Bearer ' + c.jeton;
-  try{ const r = await fetch(base + chemin, {method: methode, headers: h, body: methode === 'GET' ? undefined : JSON.stringify(corps || {})}); let d = {}; try{ d = await r.json(); }catch(e){}
+  try{ const r = await fetch(base + chemin, {method: methode, headers: h, body: methode === 'GET' ? undefined : JSON.stringify(corps || {}), signal}); let d = {}; try{ d = await r.json(); }catch(e){}
     if(r.status === 429) return {ok: false, erreur: T.errTrop.replace('{n}', Math.ceil((+d.apres || 60)/60))};
     return r.ok ? {ok: true, d} : {ok: false, erreur: S(d.erreur) || T.errRefus.replace('{code}', r.status)}; }
-  catch(e){ return {ok: false, erreur: T.errReseau}; }
+  catch(e){ return signal && signal.aborted ? {ok: false, arrete: true} : {ok: false, erreur: T.errReseau}; }
 }
 async function concept(J){ return {version: 102, reponses: reponses(J, true), envoye: new Date().toISOString()}; }
-async function envoyer(ctx, etat, T){ etat(T.envoiEnCours); await chargerPhotos(); const r = await api(ctx, '/compte/concept', 'PUT', await concept(ctx.jeu)); etat(r.ok ? T.envoye : r.erreur); return r.ok; }
+async function envoyer(ctx, etat, T){ etat(T.envoiEnCours); await chargerPhotos(); const r = await api(ctx, '/compte/concept', 'PUT', await concept(ctx.jeu)); if(r.ok) poser('_envoye', Date.now()); etat(r.ok ? T.envoye : r.erreur); return r.ok; }   // V104 F : « Mes jeux » le dira
 function reprendre(c){ /* les réponses gardées sur le serveur reviennent sur ce téléphone (les textes ; les photos restent sur le serveur) */
   if(c && c.local && typeof c.local === 'object') ecrireTout(Object.assign(lire(), c.local)); }
 // l'IA : la conversation, puis (avec l'accord de la personne) les cases remplies ; la synthèse va dans le carnet
+const joindreMsg = L => L.reduce((a, m) => { const x = a[a.length - 1]; if(x && x.role === m.role) x.content += '\n\n' + m.content; else a.push({role: m.role, content: m.content}); return a; }, []);   // V104 : deux messages de suite de la personne n'en font qu'un
+/* V104 (Luc : « toutes les IA, atelier et parcours, en tiennent compte ») : le niveau de difficulté et les genres de réflexion choisis dans l'atelier (Son concept) partent avec le concept */
+const NIV_PF = {tresfacile: 'Très facile', facile: 'Facile', difficile: 'Difficile', expert: 'Expert'};
+function cadreIA(J){ const o = {}; if(J && NIV_PF[J.difficulte]) o.difficulte = NIV_PF[J.difficulte]; if(J && Array.isArray(J.genres) && J.genres.length) o.genresDeReflexion = J.genres.map(String).slice(0, 7); return o; }
 async function direIA(v, ctx, etat){
+  if(DIA.ctrl) DIA.ctrl.abort();   // V104 (point 2) : compléter pendant que l'IA réfléchit : la réponse en cours s'arrête, la demande repart avec le complément
+  const ctrl = DIA.ctrl = new AbortController();
   DIA.fil.push({role: 'user', content: v}); DIA.attente = true; ctx.rendre();
-  const r = await api(ctx, '/public/ia/messages', 'POST', {messages: DIA.fil.slice(-20).map(m => ({role: m.role, content: m.content})), concept: reponses(ctx.jeu, false)});
+  const r = await api(ctx, '/public/ia/messages', 'POST', {messages: joindreMsg(DIA.fil.slice(-20)), concept: Object.assign(reponses(ctx.jeu, false), cadreIA(ctx.jeu))}, ctrl.signal);
+  if(DIA.ctrl !== ctrl) return; DIA.ctrl = null;
   DIA.attente = false;
   if(!r.ok){ DIA.fil.pop(); ctx.rendre(); setTimeout(() => { const e = document.querySelector('.pf-dlgs .r-etat > .contenu'); if(e) e.textContent = r.erreur; }, 20); return; }
   const t = S(r.d.texte), blocs = jsons(t), vu = t.replace(/```(?:json)?[\s\S]*?```/g, '').replace(/\{[\s\S]*\}/g, m => blocs.length ? '' : m).trim();
@@ -613,13 +779,13 @@ function jeuDefaut(){
     pg('pp-merci', 'Merci', [T('Merci !'), X('Nous préparons ton jeu. Tu le recevras bientôt.')])];
   const J = {id: 'j-perso', nom: 'Création d’un jeu personnalisé', personnages: [], enigmes: [], images: [], adresse: null, enLigne: null, pages, cote: [], concept: '', joueurs: 1, prix: 'gratuit',
     parcours: {style: {}, textes: {}, lien: {adresse: ADRESSE0, anciennes: []}}};
-  ajouterTete(J); ajouterAccueil(J); assurerFens(J); J.parcours.version = V_PF; return J;
+  ajouterTete(J); ajouterAccueil(J); ajouterAmi(J); ajouterEspace(J); assurerFens(J); J.parcours.version = V_PF; return J;
 }
 /* V103 (Luc : « Mode d'emploi, Discuter avec l'IA, Mon espace et ← Retour deviennent de vraies touches de la page ») : une fois, sur chaque page du parcours,
    elles deviennent des touches (à la place et avec l'allure qu'elles avaient) ; « ← Retour » : à côté de l'étape, dès la 2e étape (comme avant). Puis plus rien ne bouge tout seul */
-const V_PF = 103;
+const V_PF = 104;
 function ajouterTete(J){ const T = norm(J).textes, ps = J.pages || [], etapes = ps.filter(etapeDe);
-  ps.forEach(p => { p.elements = Array.isArray(p.elements) ? p.elements : []; p.mises = p.mises || {}; ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; });
+  ps.forEach(p => { if(p.hors) return; p.elements = Array.isArray(p.elements) ? p.elements : []; p.mises = p.mises || {}; ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; });
     const pose = (k, texte, f, extra, y) => { const id = p.id + '-t-' + k; if(p.elements.some(e => e.id === id)) return;
       p.elements.push(Object.assign({id, type: 'touche', texte, fonction: {type: f}, police: 'arial'}, extra));
       p.mises.tel[id] = {x: 0, y, l: 30, h: 5, z: 0, taille: 13}; p.mises.pc[id] = {x: 0, y, l: 20, h: 5, z: 0, taille: 15}; };
@@ -644,14 +810,216 @@ function assurerFens(J){ const X = J.parcours, T = norm(J).textes; if(!X.fenetre
 // un jeu personnalisé d'avant (la V94, sans « parcours ») : ses pages sont mises de côté, le parcours proposé prend leur place (rien n'est perdu)
 function migrer(j){ if(!j || typeof j !== 'object') return jeuDefaut();
   if(j.parcours && typeof j.parcours === 'object'){ (j.pages || []).forEach(p => (p.elements || []).forEach(e => { if(e.type === 'question' && e.plus === undefined && ['occasion', 'nom', 'ambiance'].includes(e.cle)) e.plus = false; }));   // V102 (Luc) : les réponses uniques n'ont pas de +
-    if((+j.parcours.version || 0) < V_PF){ ajouterTete(j); ajouterAccueil(j); j.parcours.version = V_PF; } assurerFens(j); return j; }   // V103 : une fois
+    const v0 = +j.parcours.version || 0; if(v0 < 103){ ajouterTete(j); ajouterAccueil(j); } if(v0 < 104){ ajouterAmi(j); const tx = j.parcours.textes; if(tx && tx.marque === 'Sur la piste') delete tx.marque; } if(v0 < V_PF) j.parcours.version = V_PF; ajouterEspace(j); assurerFens(j); return j; }   // V104 F : une fois (j.parcours.espace)   // V103, V104 E : une fois
   const d = jeuDefaut(); d.cote = (Array.isArray(j.cote) ? j.cote : []).concat(Array.isArray(j.pages) ? j.pages : []); return d; }
+/* ---------- V104 F (Luc, cahier points 29-33) : l'accès à l'application « Énigmaison » : l'accueil (S'identifier, Créer un compte, Continuer sans compte), puis « Bienvenue »
+   et ses trois cartes : « Accéder à mes jeux » (Mes jeux, ou « Aucun jeu actuellement. »), « Créer un nouveau jeu » (le parcours, tel qu'il est), « Acheter un nouveau jeu »
+   (« Cette page est en cours de création. »). Des pages à part (hors des étapes : p.hors, p.espace), chacune avec « ← Retour » ; tout y est libre (onglets de la page). ---------- */
+const pageDe = (ctx, id) => (ctx.jeu && ctx.jeu.pages || []).find(p => p.id === id && !p.cote) || null;
+function mesJeux(J){   // les jeux de ce téléphone (avec un compte : ses réponses sont revenues ici) : le jeu personnalisé en cours, s'il a commencé
+  const R = lire(), rien = v => v == null || v === '' || (Array.isArray(v) && !v.some(x => typeof x === 'string' ? x.trim() : x && (Object.values(x.ch || {}).some(y => String(y).trim()) || S(x.nom).trim())));
+  if(!Object.keys(R).some(k => k[0] !== '_' && !rien(R[k]))) return [];
+  const qn = (J.pages || []).flatMap(p => p.elements || []).find(e => e.type === 'question' && e.cle === 'nom'), nom = qn ? liste(R[qn.id]).filter(x => x.trim())[0] || '' : '';
+  return [{nom, envoye: +R._envoye || 0}]; }
+function rendreCarte(n, el, ctx){
+  let b = n.querySelector(':scope > .pf-ec');
+  if(!b){ b = document.createElement('div'); b.className = 'pf-ec'; b.innerHTML = '<span class="pf-picto"></span><b class="pf-ec-t"></b><span class="pf-ec-s"></span>'; n.appendChild(b);
+    n.setAttribute('role', 'button'); n.tabIndex = 0;
+    const va = ev => { const c = CTX; if(!c || c.edition || (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ')) return; ev.preventDefault(); const e = (c.p.elements || []).find(x => x.id === n.dataset.id); if(e && e.fonction) c.agir(e.fonction); };
+    n.addEventListener('click', va); n.addEventListener('keydown', va); }
+  const pi = b.querySelector('.pf-picto'), k = PICTOS[el.picto] ? el.picto : ''; if(pi.dataset.k !== k){ pi.dataset.k = k; pi.innerHTML = k ? PICTOS[k] : ''; } pi.hidden = !k;
+  n.classList.toggle('plate', !el.fonction || el.fonction.type === 'rien');
+  b.querySelector('.pf-ec-t').textContent = el.texte || ''; b.querySelector('.pf-ec-s').textContent = el.sous || ''; n.setAttribute('aria-label', el.texte || ''); }
+function rendreMesJeux(n, el, ctx){ const T = norm(ctx.jeu).textes;
+  let box = n.querySelector(':scope > .pf-mj'); if(!box){ box = document.createElement('div'); box.className = 'pf-mj'; n.appendChild(box); }
+  const L = ctx.edition ? [{nom: S(el.exemple) || T.mjExemple, envoye: 0}] : mesJeux(ctx.jeu);
+  box.innerHTML = L.map((x, i) => `<div class="pf-mj-c"><span class="pf-picto">${PICTOS.livre}</span><span class="pf-mj-x"><b>${esc(x.nom || S(el.sansNom) || T.mjSansNom)}</b><small>${esc(x.envoye ? S(el.envoye) || T.mjEnvoye : S(el.enCours) || T.mjEnCours)}</small></span>`
+    + `<button type="button" class="pf-mj-go" data-mj="${i}">${esc(S(el.reprendre) || T.mjReprendre)} →</button></div>`).join('');
+  box.querySelectorAll('[data-mj]').forEach(x => x.onclick = () => { if(!ctx.edition) ctx.agir({type: 'creerJeu'}); }); }
+function ajouterEspace(J){   // une fois : les pages de l'entrée (ce que Luc retire ensuite ne revient pas : J.parcours.espace)
+  const X = J.parcours || (J.parcours = {}); if(X.espace) return; X.espace = 104; const ps = J.pages || (J.pages = []), acc = ps.find(p => !p.cote && !p.hors);
+  if(acc){ acc.espace = true; const t = (acc.elements || []).find(e => e.type === 'texte' && e.style === 'titre' && (e.texte || '').trim() === 'Créons ton jeu'); if(t){ t.texte = norm(J).textes.marque; t.marque = true; const m = (acc.mises || {}).pc || {}; if(m[t.id] && +m[t.id].taille > 66) m[t.id].taille = 66; } }   // un mot plus long que « Créons ton jeu » : il tient sur une ligne   // l'accueil : le nom de l'application
+  const T = norm(J).textes, e1 = ps.filter(etapeDe)[0];
+  if(e1 && !(e1.elements || []).some(e => e.type === 'touche' && e.fonction && e.fonction.type === 'retour')){ const id = e1.id + '-t-retour'; e1.elements = e1.elements || []; e1.mises = e1.mises || {tel: {}, pc: {}};   // l'étape 1 a maintenant d'où venir : « ← Retour » (vers « Bienvenue »)
+    e1.elements.push({id, type: 'touche', texte: T.retour, fonction: {type: 'retour'}, police: 'arial', zone: 'etape'}); ['tel', 'pc'].forEach(f => { e1.mises[f] = e1.mises[f] || {}; e1.mises[f][id] = {x: 0, y: -30, l: f === 'tel' ? 30 : 20, h: 5, z: 0, taille: f === 'tel' ? 13 : 15}; }); }
+  const pg = (id, nom, L, larg) => { if(ps.some(p => p.id === id)) return; const p = {id, nom, hors: true, espace: true, fonds: [{id: 'fd-' + id, nom: '', couleur: '#fff7e8', image: '', vide: true}], elements: [], mises: {tel: {}, pc: {}}};
+    const pose = (e, k, y, tel, pc) => { e.id = id + '-' + k; p.elements.push(e); p.mises.tel[e.id] = Object.assign({x: 5, y, l: 90, h: 6, z: 0}, tel); p.mises.pc[e.id] = Object.assign({x: 20, y, l: 60, h: 6, z: 0}, pc); };
+    pose({type: 'touche', texte: T.emploi, fonction: {type: 'emploi'}, police: 'arial', zone: 'tete', pile: true}, 't-emploi', -40, {l: 30, h: 5, taille: 13}, {l: 20, h: 5, taille: 15});
+    pose({type: 'touche', texte: T.ia, fonction: {type: 'ia'}, police: 'arial', zone: 'tete', pile: true}, 't-ia', -38, {l: 30, h: 5, taille: 13}, {l: 20, h: 5, taille: 15});
+    pose({type: 'touche', texte: T.espace, fonction: {type: 'espace'}, police: 'arial', zone: 'tete'}, 't-espace', -36, {l: 30, h: 5, taille: 13}, {l: 20, h: 5, taille: 15});
+    pose({type: 'touche', texte: T.retour, fonction: {type: 'precedente'}, police: 'arial', zone: 'etape'}, 't-retour', -30, {l: 30, h: 5, taille: 13}, {l: 20, h: 5, taille: 15});
+    L.forEach((e, i) => { const t = e.taille || {}, al = e.align ? {align: e.align} : {}; delete e.taille; delete e.align; pose(e, String(i), i*6, Object.assign({z: i, taille: t.tel || 16}, al), Object.assign({z: i, taille: t.pc || 17}, al)); });
+    ps.push(p); };
+  const Ti = (t, tel, pc, plus) => Object.assign({type: 'texte', style: 'titre', texte: t, police: 'georgia', taille: {tel, pc}, align: 'center'}, plus || {}), Tx = (t, plus) => Object.assign({type: 'texte', style: 'normal', texte: t, police: 'arial'}, plus || {});
+  const Ca = (t, s, picto, f) => ({type: 'carte', texte: t, sous: s, picto, fonction: {type: f}, police: 'georgia', taille: {tel: 20, pc: 24}});
+  const To = (t, f) => ({type: 'touche', texte: t, fonction: {type: f}, police: 'arial', dansPage: true, taille: {tel: 17, pc: 17}});
+  pg('pp-choix', 'Bienvenue', [Ti('Bienvenue', 38, 64), Tx('✦', {regle: true}), Ca('Accéder à mes jeux', 'Retrouve tes enquêtes et reprends une partie.', 'livre', 'mesjeux'),
+    Ca('Créer un nouveau jeu', 'Transforme tes photos et tes souvenirs en énigmes.', 'maison', 'creerJeu'), Ca('Acheter un nouveau jeu', 'Choisis une aventure à thème prête à jouer.', 'boutique', 'acheter')]);
+  pg('pp-mesjeux', 'Mes jeux', [Ti('Mes jeux', 34, 52), {type: 'mesjeux', texte: '', police: 'arial'}, To('Créer un nouveau jeu', 'creerJeu'), Object.assign(To('Acheter un nouveau jeu', 'acheter'), {})]);
+  pg('pp-aucun', 'Mes jeux : aucun jeu', [Ti('Mes jeux', 34, 52), Tx('Aucun jeu actuellement.', {align: 'center'}), To('Créer un nouveau jeu', 'creerJeu'), To('Acheter un nouveau jeu', 'acheter')]);
+  pg('pp-acheter', 'Acheter un nouveau jeu', [Ca('Acheter un nouveau jeu', 'Cette page est en cours de création.', 'boutique', 'rien')]); }
+/* ---------- V104 E (Luc, 13/12 : « Le créateur du jeu n'est pas toujours avec la personne à photographier ») : demander les photos à quelqu'un d'autre.
+   Le créateur coche ce qu'il demande (les personnages, l'animal, les pièces, les cachettes, « Autre »), écrit son message, l'envoie par texto, e-mail, « Partager »
+   ou « Copier le lien » : SA messagerie s'ouvre ; le serveur ne voit jamais le numéro ni l'adresse. L'ami ouvre le lien (#photos=<jeton>) : la page de l'ami
+   (pp-ami, une page du parcours « hors parcours », modifiable dans l'atelier), les photos demandées, « Envoyer les photos », « Validez-vous… ? » Oui / Non.
+   Le créateur, à sa prochaine visite (ou tout de suite), reçoit les photos à leur place et le message « reçues » (tout, ou ce qui manque), jusqu'à ce qu'il le ferme.
+   Serveur : /demande/* (Serveur Cloudflare/src/index.js, Durable Object DemandePhotos, effacé à 30 jours). ---------- */
+const K_DEM = 'jeu-perso-demandes', K_AMI = 'jeu-perso-ami';
+const lireDem = () => { try{ const L = JSON.parse(localStorage.getItem(K_DEM) || '[]'); return Array.isArray(L) ? L.filter(x => x && typeof x.suivi === 'string') : []; }catch(e){ return []; } };
+const ecrireDem = L => { try{ localStorage.setItem(K_DEM, JSON.stringify(L.slice(-40))); }catch(e){} };
+let DEM = {items: [], coches: new Set(), autre: false, autreTxt: '', msg: '', n: 0, cache: {}}, RECU = null, DERNIER_LIEN = '';
+const AMI = {jeton: (() => { try{ const m = /(?:^#|&)photos=([0-9a-f]{64})(?=&|$)/.exec(location.hash); return m ? m[1] : ''; }catch(e){ return ''; } })(), etat: 'charge', d: null, ph: {}};
+const angleLib = a => { const x = ANGLES.concat(ANGLES_CHIEN).find(y => y[0] === a); return x ? x[1] : a; };
+const groupe = sorte => sorte === 'personnage' || sorte === 'animal' ? 'persos' : sorte === 'piece' ? 'pieces' : sorte === 'cachette' ? 'cachettes' : '';
+function itemsDem(J){   // ce qu'on peut demander : chaque personnage, l'animal, chaque pièce, chaque cachette saisis dans le parcours ; sans nom : « L'animal », « Une cachette »…
+  const T = norm(J).textes, R = lire(), L = [];   // (retouche du 14/12) une pièce ou une cachette pas du tout saisie n'apparaît pas ; l'animal et les personnages (leurs cases photo) restent
+  (J.pages || []).filter(p => !p.cote && !p.hors).forEach(p => (p.elements || []).forEach(e => { if(e.type !== 'fiche') return; const F = FICHES[e.sorte] || FICHES.personnage;
+    let fl = fiches(R[e.id]);
+    if(!fl.length && F.depart && !R['_dep_' + e.id]){ fl = F.depart.map(nom => ({id: nid(), nom, ch: {}, ph: {}, phs: []})); poser(e.id, fl); poser('_dep_' + e.id, 1); }   // les pièces proposées (L'entrée, Le séjour…)
+    if(!fl.length && F.angles){ fl = [{id: nid(), nom: '', ch: {}, ph: {}, phs: []}]; poser(e.id, fl); }   // un personnage, l'animal : leurs cases photo sont là
+    fl.forEach((f, i) => { const nom = (S(f.ch.prenom) || S(f.nom) || S(f.ch.nom)).trim(), rien = !nom && !Object.values(f.ch).some(v => S(v).trim()) && !Object.values(f.ph).some(Boolean) && !f.phs.some(Boolean);
+      if(rien && !F.angles) return;
+      const avec = {personnage: T.demPerso, animal: T.demAnimal, piece: T.demPiece, cachette: T.demCachette}[e.sorte] || T.demPerso, sans = {personnage: T.demPerso0, animal: T.demAnimal0, piece: T.demPiece0, cachette: T.demCachette0}[e.sorte] || T.demPerso0;
+      const lib = (nom ? avec.replace('{nom}', nom) : sans).replace('{n}', i + 1);
+      L.push({id: e.id + '_' + f.id, lib, court: nom || lib, sorte: e.sorte, angles: F.angles ? F.angles.map(a => a[0]) : [], g: groupe(e.sorte), anon: !nom}); }); }));
+  return L; }
+function ouvrirDem(ctx, pour, manques){
+  const J = ctx.jeu; let items = itemsDem(J), autre = false;
+  if(manques){ const M = new Map(manques.map(m => [m.element, m])); autre = M.has('autre'); items = items.filter(x => M.has(x.id)).map(x => { const m = M.get(x.id); return Object.assign({}, x, {angles: x.angles.length ? x.angles.filter(a => (m.angles || []).includes(a)) : []}); }); }
+  DEM = {items, coches: new Set(items.filter(x => manques || (x.g === pour && !x.anon)).map(x => x.id)), autre, autreTxt: '', msg: '', n: DEM.n + 1, cache: {}};
+  dlg = 'demande'; ctx.rendre(); }
+function listeDemHtml(o){ const T = o.T || TEXTES0;
+  const L = o.edition ? [{id: 'a', lib: T.demPerso.replace('{n}', 1).replace('{nom}', 'Léa'), g: 'persos'}, {id: 'b', lib: T.demAnimal0, g: 'persos'}, {id: 'c', lib: T.demPiece.replace('{nom}', 'Cuisine'), g: 'pieces'}, {id: 'd', lib: T.demCachette.replace('{nom}', 'Sous l’escalier'), g: 'cachettes'}] : DEM.items;
+  const coche = x => o.edition ? x.g === 'persos' : DEM.coches.has(x.id);
+  return L.map((x, i) => `<label class="pf-coche"><input type="checkbox" data-dc="${esc(x.id)}"${coche(x) ? ' checked' : ''}${o.edition ? ' tabindex="-1"' : ''}><span>${esc(x.lib)}${x.angles && x.angles.length && x.angles.length < (x.sorte === 'animal' ? 3 : 8) ? ' <small>(' + esc(x.angles.map(a => angleLib(a).toLowerCase()).join(', ')) + ')</small>' : ''}</span></label>`).join('')
+    + `<label class="pf-coche pf-autre"><input type="checkbox" data-dc="autre"${!o.edition && DEM.autre ? ' checked' : ''}${o.edition ? ' tabindex="-1"' : ''}><span>${esc(T.demAutre)}</span></label>`
+    + `<input class="pf-autre-t" data-dautre type="text" placeholder="${esc(T.demAutrePh)}" value="${esc(o.edition ? '' : DEM.autreTxt)}"${o.edition ? ' readonly tabindex="-1"' : ''}>`; }
+function brancherDem(voile){ const z = voile.querySelector('.pf-dem'); if(!z) return;
+  z.addEventListener('change', ev => { const c = ev.target.closest('[data-dc]'); if(!c) return; const id = c.dataset.dc; if(id === 'autre') DEM.autre = c.checked; else if(c.checked) DEM.coches.add(id); else DEM.coches.delete(id); });
+  z.addEventListener('input', ev => { if(ev.target.hasAttribute('data-dautre')){ DEM.autreTxt = ev.target.value; if(ev.target.value.trim() && !DEM.autre){ DEM.autre = true; const c = z.querySelector('[data-dc="autre"]'); if(c) c.checked = true; } } }); }
+const lienAmi = (J, jeton) => location.origin + '/' + (((J.parcours || {}).lien || {}).adresse || ADRESSE0) + '/#photos=' + jeton;
+function ouvrirLien(u){ DERNIER_LIEN = u; const a = document.createElement('a'); a.href = u; a.target = '_top'; a.rel = 'noopener'; document.body.appendChild(a); try{ a.click(); }catch(e){} a.remove(); }
+async function partirDem(ctx, comment, etat, T){
+  const liste = DEM.items.filter(x => DEM.coches.has(x.id)).map(x => ({id: x.id, lib: x.court, sorte: x.sorte, angles: x.angles}));
+  if(DEM.autre) liste.push({id: 'autre', lib: T.demAutre, sorte: 'autre', texte: DEM.autreTxt.trim()});
+  if(!liste.length){ etat(T.demRien); return; }
+  const em = fenDe(ctx.jeu, 'demande').elements.find(e => e.role === 'message'), msg = (DEM.msg || '').trim() || S(em && em.texte).trim() || T.demMsgPh;   // vide : le texte proposé (écrit dans l'atelier)
+  const sig = JSON.stringify([liste, msg]);
+  if(DEM.cache.sig !== sig){ etat(T.attente); const r = await api(ctx, '/demande/creer', 'POST', {liste, message: msg}); if(!r.ok){ etat(r.erreur); return; }
+    DEM.cache = {sig, lien: lienAmi(ctx.jeu, r.d.jeton)}; const L = lireDem(); L.push({suivi: r.d.suivi, cree: Date.now(), expire: +r.d.expire || 0, liste, recu: 0, vu: 0}); ecrireDem(L); }
+  const lien = DEM.cache.lien, texte = msg + '\n' + lien; etat('');
+  if(comment === 'sms') ouvrirLien('sms:?&body=' + encodeURIComponent(texte));   // le numéro : la personne le choisit dans SA messagerie (le serveur ne le voit jamais)
+  else if(comment === 'mail') ouvrirLien('mailto:?subject=' + encodeURIComponent(T.demSujet) + '&body=' + encodeURIComponent(texte));
+  else if(comment === 'partager'){ DERNIER_LIEN = lien; try{ await navigator.share({title: T.demSujet, text: msg, url: lien}); }catch(e){} }
+  else { DERNIER_LIEN = lien; let ok = false; try{ await navigator.clipboard.writeText(texte); ok = true; }catch(e){ const t = document.createElement('textarea'); t.value = texte; document.body.appendChild(t); t.select(); try{ ok = document.execCommand('copy'); }catch(e2){} t.remove(); }
+    etat(ok ? T.demCopie : lien); return; }
+  etat(T.demPret); }
+/* la page de l'ami : ce qui est demandé, les mêmes cases photo (un personnage : ses 8 angles et les mannequins ; une pièce : plusieurs photos, sans mannequin) */
+const lireAmi = () => { try{ const o = JSON.parse(localStorage.getItem(K_AMI) || 'null'); return o && o.jeton === AMI.jeton && o.ph && typeof o.ph === 'object' ? o.ph : {}; }catch(e){ return {}; } };
+const ecrireAmi = () => { try{ localStorage.setItem(K_AMI, JSON.stringify({jeton: AMI.jeton, ph: AMI.ph})); }catch(e){} };
+async function chargerAmi(ctx){ if(chargerAmi.en) return; chargerAmi.en = true;
+  const r = await api(ctx, '/demande/' + AMI.jeton, 'GET');
+  if(!r.ok){ AMI.etat = 'perdu'; ctx.rendre(); return; }
+  AMI.d = r.d; AMI.etat = r.d.envoye ? 'envoye' : 'ok'; AMI.ph = lireAmi();
+  const cles = []; Object.values(AMI.ph).forEach(v => (Array.isArray(v) ? v : [v]).forEach(k => { if(typeof k === 'string' && k.startsWith('idb:') && !PH.has(k)) cles.push(k); }));
+  const d = cles.length ? await idb() : null; if(d) await Promise.all(cles.map(k => new Promise(ok => { try{ const q = d.transaction('photos').objectStore('photos').get(k); q.onsuccess = () => { if(q.result) PH.set(k, q.result); ok(); }; q.onerror = ok; }catch(e){ ok(); } })));
+  ctx.rendre(); }
+const AMI_EX = {message: 'Bonjour ! Peux-tu prendre ces photos pour le jeu que je prépare ? Merci !', liste: [{id: 'x1', lib: 'Léa', sorte: 'personnage', angles: ANGLES.map(a => a[0])}, {id: 'x2', lib: 'La cuisine', sorte: 'piece', angles: []}]};
+function rendreAmi(n, el, ctx){
+  const T = norm(ctx.jeu).textes, box = n.querySelector(':scope > .pf-ami') || n.appendChild(Object.assign(document.createElement('div'), {className: 'pf-ami'}));
+  const net = t => `<p class="pf-ami-etat">${esc(t)}</p>`;
+  if(!ctx.edition && !AMI.jeton){ box.innerHTML = net(S(el.fini) || T.amiFini); return; }
+  if(!ctx.edition && AMI.etat === 'charge'){ box.innerHTML = net(T.amiCharge); chargerAmi(ctx); return; }
+  if(!ctx.edition && AMI.etat === 'perdu'){ box.innerHTML = net(S(el.fini) || T.amiFini); return; }
+  if(!ctx.edition && AMI.etat === 'envoye'){ box.innerHTML = net(S(el.deja) || T.amiDeja); return; }
+  const D = ctx.edition ? AMI_EX : AMI.d, P = ctx.edition ? {} : AMI.ph, gens = D.liste.some(x => x.sorte === 'personnage' || x.sorte === 'animal'), maison = D.liste.some(x => x.sorte === 'piece' || x.sorte === 'cachette');
+  const intro = gens && maison ? S(el.texteTous) || 'Nous désirons prendre des photos de vous et de votre maison.' : maison ? S(el.texteMaison) || 'Nous désirons prendre des photos de votre maison.' : S(el.texteGens) || 'Nous désirons prendre des photos de vous.';
+  let h = `<p class="pf-ami-intro">${esc(intro)}</p>` + (S(D.message).trim() ? `<span class="pf-lib">${esc(S(el.libMessage) || 'Son message :')}</span><blockquote class="pf-ami-msg">${esc(D.message)}</blockquote>` : '');
+  D.liste.forEach((x, i) => { const sorte = x.sorte === 'animal' ? 'chien' : 'tete';
+    h += `<div class="pf-ami-it"><h3>${esc(x.lib)}${x.sorte === 'autre' && S(x.texte) ? ' : ' + esc(x.texte) : ''}</h3><div class="pf-phs">`;
+    if(x.angles && x.angles.length) h += x.angles.map(a => { const k = P[x.id + '|' + a]; return k ? `<span class="pf-phw a">${casePh(i + ':' + a, angleLib(a), sorte, a, k)}${phX(i + ':' + a, k)}</span>` : casePh(i + ':' + a, angleLib(a), sorte, a, ''); }).join('');
+    else { const L = (P[x.id] || []).filter(Boolean); h += L.map((k, j) => caseL(i + ':#' + j, '', 'tete', '', k)).join('') + casePh(i + ':#+', L.length ? '' : '', 'tete', '', ''); }
+    h += '</div></div>'; });
+  box.innerHTML = h;
+  if(ctx.edition) return;
+  box.onclick = async ev => { const b = ev.target.closest('button'); if(!b) return; ev.stopPropagation();
+    if(b.dataset.phx){ const [i, a] = b.dataset.phx.split(':'), x = D.liste[+i]; if(!x) return; if(a[0] === '#'){ const L = (AMI.ph[x.id] || []).filter(Boolean); L.splice(+a.slice(1), 1); AMI.ph[x.id] = L; } else delete AMI.ph[x.id + '|' + a]; ecrireAmi(); rendreAmi(n, el, ctx); return; }
+    if(b.dataset.ph){ const [i, a] = b.dataset.ph.split(':'), x = D.liste[+i]; if(!x) return;
+      const v = await prendre({guide: x.sorte === 'personnage' ? 'visage' : '', aide: x.lib + (a[0] === '#' ? '' : ' — ' + angleLib(a))}, ctx); if(!v) return;
+      const k = await garderPhoto(v); if(a[0] === '#'){ const L = (AMI.ph[x.id] || []).filter(Boolean); L[a === '#+' ? L.length : +a.slice(1)] = k; AMI.ph[x.id] = L; } else AMI.ph[x.id + '|' + a] = k;
+      ecrireAmi(); rendreAmi(n, el, ctx); } };
+}
+async function envoyerAmi(ctx, etat, T){   // « Oui » : chaque photo part (une à une), puis la demande est close ; la page « Merci »
+  if(envoyerAmi.en || !AMI.d) return; const L = [];
+  AMI.d.liste.forEach(x => { if(x.angles && x.angles.length) x.angles.forEach(a => { const k = AMI.ph[x.id + '|' + a]; if(k) L.push({element: x.id, angle: a, k}); }); else (AMI.ph[x.id] || []).filter(Boolean).forEach(k => L.push({element: x.id, angle: '', k})); });
+  if(!L.length){ etat(T.amiAucune); return; }
+  envoyerAmi.en = true;
+  try{ for(let i = 0; i < L.length; i++){ etat(T.amiEnvoi.replace('{n}', i + 1).replace('{t}', L.length)); const image = srcPh(L[i].k); if(!image) continue;
+      const r = await api(ctx, '/demande/' + AMI.jeton + '/photo', 'POST', {element: L[i].element, angle: L[i].angle, image}); if(!r.ok){ etat(r.erreur); return; } }
+    const v = await api(ctx, '/demande/' + AMI.jeton + '/valider', 'POST', {}); if(!v.ok){ etat(v.erreur); return; }
+    AMI.etat = 'envoye'; try{ localStorage.removeItem(K_AMI); }catch(e){} dlg = '';
+    if((ctx.pages0 || []).some(p => p.id === 'pp-ami-fin') || (ctx.jeu.pages || []).some(p => p.id === 'pp-ami-fin')) ctx.aller('pp-ami-fin'); else ctx.rendre(); }
+  finally { envoyerAmi.en = false; } }
+/* le créateur : les demandes qu'il a faites (sur ce téléphone, et celles de son compte) ; ce qui est arrivé va à sa place, puis le message */
+function placerPhoto(J, R, element, angle, k){
+  if(element !== 'autre'){ const u = element.indexOf('_'), eid = element.slice(0, u), fid = element.slice(u + 1), e = (J.pages || []).flatMap(p => p.elements || []).find(x => x.id === eid);
+    if(e && e.type === 'fiche'){ const fl = fiches(R[eid]), f = fl.find(x => x.id === fid); if(f){ if(angle) f.ph[angle] = k; else f.phs = f.phs.filter(Boolean).concat(k); f.recu = 1; R[eid] = fl; return; } } }
+  R._photosAmi = liste(R._photosAmi).filter(Boolean).concat(k); }   // « Autre » (ou une fiche retirée depuis) : dans le carnet, « Les autres photos reçues »
+async function importer(ctx, x){ let de = 0;
+  for(let tour = 0; tour < 30; tour++){ const r = await api(ctx, '/demande/photos', 'POST', {suivi: x.suivi, de}); if(!r.ok) return false;
+    const R = lire(); for(const ph of r.d.photos || []){ const k = await garderPhoto(ph.image); placerPhoto(ctx.jeu, R, S(ph.element), S(ph.angle), k); } ecrireTout(R);
+    if(!r.d.suite) break; de = r.d.suite; }
+  if(compte()) api(ctx, '/compte/concept', 'PUT', await concept(ctx.jeu));   // avec un compte : son concept a aussi les photos reçues
+  return true; }
+async function suivreDemandes(ctx){
+  if(!ctx || ctx.edition || AMI.jeton || suivreDemandes.en) return; suivreDemandes.en = true;
+  try{ let L = lireDem();
+    if(compte()){ const r = await api(ctx, '/compte/demandes', 'GET'); if(r.ok) (r.d.demandes || []).forEach(d => { if(!L.some(x => x.suivi === d.suivi)) L.push({suivi: d.suivi, cree: d.cree, expire: d.expire, liste: d.liste, recu: 0, vu: d.vu ? 1 : 0}); }); }
+    L = L.filter(x => !x.expire || x.expire > Date.now()); ecrireDem(L);
+    const att = L.filter(x => !x.vu); if(!att.length || !ctx.serveur) return;
+    const r = await api(ctx, '/demande/suivi', 'POST', {suivis: att.map(x => x.suivi).slice(0, 20)}); if(!r.ok) return;
+    let change = false;
+    for(const d of r.d.demandes || []){ const x = L.find(y => y.suivi === d.suivi); if(!x) continue;
+      if(d.perdu){ L = L.filter(y => y !== x); continue; }
+      if(!d.envoye) continue;
+      if(!x.recu && await importer(ctx, x)){ x.recu = 1; change = true; }
+      x.manques = d.manques || []; }
+    ecrireDem(L); if(change) ctx.rendre();
+    const a = L.find(x => x.recu && !x.vu);
+    if(a && !RECU && !dlg){ RECU = {suivi: a.suivi, manques: (a.manques || []).map(m => ({element: m.element, lib: m.lib, angles: m.angles || []}))}; dlg = 'recu'; ctx.rendre(); }
+  } finally { suivreDemandes.en = false; } }
+function vuRecu(ctx, garder){ const R0 = RECU; if(!R0) return; RECU = null; const L = lireDem(), x = L.find(y => y.suivi === R0.suivi); if(x) x.vu = 1; ecrireDem(L);
+  api(ctx, '/demande/vu', 'POST', {suivi: R0.suivi}); if(garder) return R0; dlg = ''; ctx.rendre(); setTimeout(() => suivreDemandes(ctx), 300); return R0; }
+function relancer(ctx){ const R0 = vuRecu(ctx, true); if(!R0) return; ouvrirDem(ctx, '', R0.manques); }   // « Redemander ce qui manque » : un nouveau lien, la même fenêtre, cochée de ce qui manque
+/* une fois (V_PF 104) : « Demander les photos à quelqu'un » au bout des personnages, des pièces, des cachettes ; la page de l'ami et sa page « Merci » (hors parcours) */
+function ajouterAmi(J){ const T = norm(J).textes, ps = J.pages || [];
+  ps.filter(p => !p.hors && (p.elements || []).some(e => e.type === 'fiche')).forEach(p => { const id = p.id + '-t-photosami'; if(p.elements.some(e => e.id === id)) return;
+    const fs = p.elements.filter(e => e.type === 'fiche'); p.elements.push({id, type: 'touche', texte: T.demTouche, fonction: {type: 'photosAmi'}, police: 'arial', dansPage: true});
+    ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; const y = Math.max(...fs.map(e => +((p.mises[f][e.id] || {}).y) || 0)); p.mises[f][id] = {x: f === 'tel' ? 5 : 20, y: y + .5, l: f === 'tel' ? 90 : 60, h: 6, z: p.elements.length, taille: 16}; }); });
+  const pg = (id, nom, L) => { if(ps.some(p => p.id === id)) return; const p = {id, nom, hors: true, fonds: [{id: 'fd-' + id, nom: '', couleur: '#fff7e8', image: '', vide: true}], elements: [], mises: {tel: {}, pc: {}}};
+    L.forEach((e, i) => { e.id = id.replace(/^pp-/, 'pe-') + '-' + i; p.elements.push(e); const t = e.taille || {}; delete e.taille;
+      p.mises.tel[e.id] = {x: 5, y: i*6, l: 90, h: 6, z: i, taille: t.tel || (e.style === 'titre' ? 30 : 17)}; p.mises.pc[e.id] = {x: 20, y: i*6, l: 60, h: 6, z: i, taille: t.pc || (e.style === 'titre' ? 44 : 17)}; });
+    ps.push(p); };
+  pg('pp-ami', 'La page de l’ami (photos demandées)', [{type: 'texte', style: 'titre', texte: 'Quelqu’un désire créer un jeu qui nécessite votre intervention.', police: 'georgia', taille: {tel: 23, pc: 36}},   // (retouche du 14/12) le message se voit sans défiler
+    {type: 'ami', texte: '', police: 'arial', texteGens: 'Nous désirons prendre des photos de vous.', texteMaison: 'Nous désirons prendre des photos de votre maison.', texteTous: 'Nous désirons prendre des photos de vous et de votre maison.', libMessage: 'Son message :', fini: T.amiFini, deja: T.amiDeja},
+    {type: 'touche', texte: T.amiEnvoyer, fonction: {type: 'amiEnvoyer'}, police: 'arial'}]);
+  pg('pp-ami-fin', 'La page de l’ami : merci', [{type: 'texte', style: 'titre', texte: 'Merci !', police: 'georgia'}, {type: 'texte', style: 'normal', texte: 'Vos photos sont envoyées. Elles arrivent dans le jeu de la personne qui vous les a demandées.', police: 'arial'}]);
+  J.pages = ps; }
 window.Parcours = Object.freeze({jeuDefaut, migrer, ADRESSE0, ZONES, SI, zoneDe, FENS, NOMS_FEN, ROLES_PF, fenNeuve, decorer, QUESTIONS, ORDRE_IA, ANGLES, ANGLES_CHIEN, FICHES, STYLE0, TEXTES0, FONTES, tete, chien, mannequin: MQ, norm, reponses, liste, fiches, lire,
   rendre(scene, ctx){ CTX = ctx; rendre(scene, ctx); }, quitter(scene){ const pf = scene.querySelector(':scope > .pf'); if(pf) pf.remove(); const d = scene.querySelector(':scope > .pf-dlgs'); if(d) d.remove(); dlg = ''; },
   agir(f, ctx){ CTX = ctx; if(f.type === 'telecharger'){ telecharger(ctx.jeu); return true; } if(f.type === 'envoyer'){ envoi(ctx); return true; } if(f.type === 'passer'){ ctx.agir({type: 'suivant'}); return true; }
     if(FDLG.includes(f.type)){ dlg = f.type === 'espace' && compte() ? 'compte' : f.type; ctx.rendre(); return true; }
+    if(f.type === 'precedente'){ if(!ctx.edition && history.length > 1) history.back(); else { const a = (ctx.pages || [])[0]; if(a) ctx.aller(a.id); } return true; }   // V104 F : « ← Retour » (comme la touche retour d'Android)
+    if(f.type === 'mesjeux'){ const v = mesJeux(ctx.jeu).length ? 'pp-mesjeux' : 'pp-aucun'; if(pageDe(ctx, v)) ctx.aller(v); return true; }   // V104 F : « Accéder à mes jeux »
+    if(f.type === 'creerJeu'){ const e1 = (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); return true; }   // « Créer un nouveau jeu » : le parcours, tel qu'il est
+    if(f.type === 'acheter'){ if(pageDe(ctx, 'pp-acheter')) ctx.aller('pp-acheter'); return true; }
+    if(f.type === 'retour' && pageDe(ctx, 'pp-choix') && (ctx.pages || []).filter(etapeDe)[0] === ctx.p){ ctx.aller('pp-choix'); return true; }   // l'étape 1 revient au choix (« Bienvenue »)
     if(f.type === 'identifier' || f.type === 'inscrire'){ MODE = f.type === 'identifier' ? 'connexion' : 'creer'; APRES = 'etape'; dlg = compte() ? 'compte' : 'espace'; ctx.rendre(); return true; }   // V103 : Mon espace, sur son onglet
     if(f.type === 'reprendre'){ const e1 = (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); return true; }
-    if(f.type === 'sanscompte'){ ctx.agir({type: 'suivant'}); return true; } return false; },   // V103 : « Ouvrir le mode d'emploi », « Discuter avec l'IA », « Ouvrir Mon espace »
-  ouvrir(k){ dlg = k || ''; if(CTX) CTX.rendre(); }, dlg: () => dlg, dia: () => DIA, compte, remplir, jsons, concept});
+    if(f.type === 'photosAmi'){ const e = (ctx.p.elements || []).find(x => x.type === 'fiche'); ouvrirDem(ctx, e ? groupe(e.sorte) : 'persos'); return true; }   // V104 E : « Demander des photos »
+    if(f.type === 'amiEnvoyer'){ dlg = 'amiValider'; ctx.rendre(); return true; }   // V104 E : l'ami envoie ses photos (après « Validez-vous… ? »)
+    if(f.type === 'sanscompte'){ if(pageDe(ctx, 'pp-choix')) ctx.aller('pp-choix'); else ctx.agir({type: 'suivant'}); return true; } return false; },   // V104 F : puis « Bienvenue »   // V103 : « Ouvrir le mode d'emploi », « Discuter avec l'IA », « Ouvrir Mon espace »
+  ouvrir(k){ dlg = k || ''; if(CTX) CTX.rendre(); }, dlg: () => dlg,
+  fermer(){ dlg = ''; APRES = ''; if(PHOTO){ const P = PHOTO; PHOTO = null; P.ok(''); } if(CTX) CTX.rendre(); },   // V104 : la touche retour du téléphone ferme la fenêtre (comme sa ×)
+  dia: () => DIA, cadreIA, compte, remplir, jsons, concept, ami: () => AMI.jeton, PICTOS, mesJeux, dernierLien: () => DERNIER_LIEN, recu: () => RECU, suivre: () => CTX && suivreDemandes(CTX)});
 })();
