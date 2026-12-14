@@ -1150,8 +1150,8 @@ html.enq-agrippe,html.enq-agrippe *{cursor:grabbing!important}
 .enq-appel .ap-non{background:#b8433a;color:#fff}
 /* V106 : les cases de BD : la bulle posée par le jeu */
 .enq .o-img{position:relative}
-.enq .o-bulle{position:absolute;z-index:2;max-width:78%;padding:5px 9px;border-radius:14px;background:#fffdf6;color:#1b1712;border:2px solid #1b1712;font:600 12px/1.25 'Comic Neue','Comic Sans MS',Inter,sans-serif;text-align:left}
-.enq .o-bulle.c-hg{top:6px;left:6px}.enq .o-bulle.c-hd{top:6px;right:6px}.enq .o-bulle.c-bg{bottom:6px;left:6px}.enq .o-bulle.c-bd{bottom:6px;right:6px}
+.enq .o-bulle{position:absolute;z-index:2;max-width:78%;padding:5px 9px;border-radius:14px;background:#fffdf6;color:#1b1712;border:2px solid #1b1712;font:500 12px/1.25 'Comic Neue','Comic Sans MS',Inter,sans-serif;text-align:left}
+.enq .o-bulle b{font-weight:800}.enq .o-bulle.c-hg{top:6px;left:6px}.enq .o-bulle.c-hd{top:6px;right:6px}.enq .o-bulle.c-bg{bottom:6px;left:6px}.enq .o-bulle.c-bd{bottom:6px;right:6px}
 .enq .o-bd-vide{display:grid;place-items:center;aspect-ratio:4/3;width:100%;padding:8px;background:#f4ecd8;color:#5a4a30;font:500 12px Inter,sans-serif;text-align:center;border:2px solid #1b1712}
 .enq .g-plateau{position:relative;display:grid;grid-template-columns:repeat(var(--g-cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);width:100%;max-width:calc(var(--g-cols) * 66px);aspect-ratio:var(--g-cols)/var(--g-rangs);margin:16px auto 0;border:4px solid #3b2a1c;border-radius:6px;background:#3b2a1c;container-type:inline-size;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;box-shadow:0 10px 26px rgba(0,0,0,.35)}
 .enq.pc .g-plateau{max-width:calc(var(--g-cols) * 78px)}
@@ -1978,7 +1978,7 @@ function rendre(hote, data0, opts0){
       return `<div class="o-case"><button type="button" class="tuile${sel}" data-p="${pos}" data-i="${i}">${num}${corps}</button>`
         + (sonDe(en) || (peutParler && e.texte.trim()) ? `<button type="button" class="micro o-dire" data-dire="${i}" aria-label="Écouter${e.qui.trim() ? ' ' + esc(e.qui) : ''}" aria-pressed="false">${MICRO}</button>` : '') + '</div>';
     }
-    const bd = R.sorte === 'bd', bul = bd && e.bulle.trim() ? `<span class="o-bulle c-${e.coin}"${zk('ordre.liste.' + i + '.bulle')}>${e.bulleQui.trim() ? `<b>${esc(e.bulleQui)}</b> ` : ''}${esc(e.bulle)}</span>` : '';   // V106 : la bulle, posée par le jeu
+    const bd = R.sorte === 'bd', bul = bd && e.bulle.trim() ? `<span class="o-bulle c-${e.coin}"${zk('ordre.liste.' + i + '.bulle')}>${e.bulleQui.trim() ? `<b>${esc(e.bulleQui)} :</b> ` : ''}${esc(e.bulle)}</span>` : '';   // V106 : la bulle, posée par le jeu
     const dedans = `<span class="o-img"${ph ? intS(e) : ''}>${ph ? media(ph, 'o-photo') : O.edition && e.photoIdee.trim() ? '<span class="c-afaire" title="L’image, à faire">📷</span>' : bd ? `<span class="o-bd-vide">${esc(e.photoIdee || e.texte || '…')}</span>` : ''}${bul}</span>${e.texte.trim() ? `<span class="o-txt"${zk('ordre.liste.' + i + '.texte')}>${esc(e.texte)}</span>` : ''}`;
     if(nb && !O.edition){ const t = S.tourne.has(i);   // V69 (Luc : « Quand on clique sur la photo, elle fait un tour et on voit son numéro ») : son numéro au dos
       return `<button type="button" class="tuile o-flip${t ? ' tourne' : ''}" data-p="${pos}" data-i="${i}" aria-pressed="${t}" aria-label="${t ? 'Numéro ' + e.num : 'Retourner la photo'}"><span class="o-face">${dedans}</span><span class="o-dos" aria-hidden="true"><b>${e.num}</b></span></button>`; }
