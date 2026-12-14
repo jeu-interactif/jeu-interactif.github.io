@@ -118,7 +118,7 @@ const TEXTES0 = {marque: 'Énigmaison',   // V104 F (Luc) : le nom de l'applicat
   errReseau: 'Le réseau ne répond pas.', errTrop: 'Trop d’essais : réessaie dans {n} min.', errRefus: 'Le serveur a refusé ({code}).',
   demTouche: 'Demander les photos à quelqu’un', demTitre: 'Demander les photos à quelqu’un', demQuoi: 'Ce que vous demandez', demPerso: 'Personnage {n} : {nom}', demAnimal: 'L’animal : {nom}', demPiece: 'Pièce : {nom}', demCachette: 'Cachette : {nom}',
   demAutre: 'Autre', demAutrePh: 'Précisez ce que vous voulez…', demMsgLib: 'Merci de rédiger un texte qui sera adressé à votre ami', demMsgPh: 'Bonjour ! Peux-tu prendre ces photos pour le jeu que je prépare ? Merci !',
-  demSms: 'Par texto', demMail: 'Par e-mail', demPartager: 'Partager', demCopier: 'Copier le lien', demSujet: 'Des photos pour mon jeu', demRien: 'Cochez au moins une chose à demander.', demPret: 'Le message est prêt ✓ Il ne reste qu’à l’envoyer.', demCopie: 'Le lien est copié ✓',
+  demSms: 'Par texto', demMail: 'Par e-mail', demPartager: 'Partager', demCopier: 'Copier le lien', demSujet: 'Des photos pour mon jeu', demRien: 'Cochez au moins une chose à demander.', demPret: 'Le message est prêt ✓ Il ne reste qu’à l’envoyer.', demCopie: 'Le lien est copié ✓', demSmsTel: 'Ta messagerie s’ouvre avec le message : choisis à qui l’envoyer.', demSmsPc: 'Sur l’ordinateur, les textos ne partent pas : le lien est copié ✓ Colle-le dans un message, ou envoie-le par e-mail.', demMailOk: 'Ta messagerie devrait s’ouvrir avec le message. Si rien ne s’ouvre, le lien est copié ✓ : colle-le dans un e-mail.', demPartageOk: 'C’est envoyé ✓',
   demPerso0: 'Personnage {n}', demAnimal0: 'L’animal', demPiece0: 'Une pièce', demCachette0: 'Une cachette', amiEnvoyer: 'Envoyer les photos', amiValTitre: 'Validez-vous que vous retournez l’ensemble des informations au demandeur ?', amiOui: 'Oui', amiNon: 'Non', amiEnvoi: 'Envoi des photos… {n} sur {t}', amiFini: 'Ce lien n’est plus valable.',
   amiDeja: 'Les photos sont déjà envoyées. Merci !', amiCharge: 'Un instant…', amiAucune: 'Ajoutez au moins une photo.',
   recuTout: 'Toutes les photos que vous avez demandées ont été reçues.', recuPartie: 'Une partie des photos a été reçue', recuManque: 'Il manque encore :', recuRelancer: 'Redemander ce qui manque', recuFermer: 'Fermer', recuFiche: '✓ Photos de {nom} reçues', recuAutres: 'Les autres photos reçues',
@@ -151,7 +151,11 @@ const CSS = `
 .pf .el{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-height:0!important;transform:none;text-shadow:none!important;display:block;margin:18px 0 6px;z-index:auto!important}
 .pf .el.choisi{outline:2px dashed #b87e32;outline-offset:4px}
 .pf .el{translate:calc(var(--pfdx,0)*1cqw) calc(var(--pfdy,0)*1cqw)}   /* V103 (Luc : « tout doit se déplacer au pixel près ») : sa place libre (en % de la largeur), à partir de sa place proposée */
-.pf .el.pf-si-non{opacity:.45;outline:1px dashed currentColor}
+.pf .el.pf-l{width:calc(var(--pfl)*1cqw)!important;max-width:none;box-sizing:border-box;flex:0 0 auto!important}.pf .el.pf-h{height:calc(var(--pfh)*1cqw)!important;box-sizing:border-box}
+.pf .el.texte.pf-h{height:auto!important;min-height:calc(var(--pfh)*1cqw)!important}.pf .el.touche.pf-l,.pf .el.touche.pf-h{justify-content:center;white-space:normal;text-align:center}   /* V105 : sa taille, réglée dans l'aperçu (le rond blanc) ou dans son dossier */
+.pf .el.carte.pf-h>.pf-ec,.pf .el.mesjeux.pf-h>.pf-mj{height:100%;box-sizing:border-box}
+.pf .el>.poignee,.pf .el>.cadenas{position:absolute}
+.pf .el.pf-si-non{outline:1px dashed color-mix(in srgb,currentColor 55%,transparent);outline-offset:3px}   /* V105 (Luc : « délavé ») : dans l’atelier, une touche qui ne se voit qu’avec (ou sans) compte : seulement un pointillé, à sa vraie couleur */
 .pf.accueil .pf-els .el.touche{margin:14px 14px 0 0}.pf.accueil .pf-els .el.touche.pf-lien-t{display:flex;width:max-content;margin-top:8px}   /* V103 : les touches de l'accueil, un peu d'air entre elles */   /* V103 : dans l'atelier, une touche qui ne se voit qu'avec (ou sans) compte */
 .pf .el.texte.titre{font-family:var(--pf-titres);letter-spacing:-.04em;line-height:1.02;margin:22px 0}
 .pf .el.texte.normal{color:var(--pf-doux)}
@@ -207,6 +211,7 @@ const CSS = `
 .pf .el.touche.pf-ret{background:transparent;color:var(--pf-vert);border:1.5px solid var(--pf-vert);border-radius:14px;padding:15px 22px;font:600 16px var(--pf-texte);box-shadow:none;opacity:.9}
 .pf .el.touche.pf-lien-t{background:none;border:0;box-shadow:none;padding:8px 0;font:600 16px var(--pf-texte);color:var(--pf-encre)}
 .pf .el.touche.pf-lien-t:hover{color:var(--pf-etiquette)}
+.pf .el.touche.pf-lien-t,.pf .el.touche.pf-lien{color:var(--pf-vert-t,var(--pf-encre))}.pf .el.touche.pf-flou{background:color-mix(in srgb,var(--pf-vert) 55%,transparent);backdrop-filter:blur(6px);box-shadow:none}
 .pf-accueil-ph{margin:0;transform:rotate(2deg);padding:10px;background:#fffcf4;box-shadow:rgba(73,49,13,.19) 0 12px 32px,rgba(68,51,37,.125) 0 1px 5px;border-radius:6px;position:relative}
 .pf-accueil-ph::before{content:"";position:absolute;top:-12px;left:36%;width:28%;height:34px;background:rgba(232,199,138,.8);transform:rotate(-7deg);clip-path:polygon(0 0,100% 0,98% 22%,100% 50%,98% 73%,100% 100%,0 100%,2% 74%,0 50%,2% 23%)}
 .pf-accueil-ph img{display:block;width:100%;aspect-ratio:1.22/1;object-fit:cover;border-radius:3px}
@@ -259,6 +264,8 @@ const CSS = `
 .pf-mj{display:flex;flex-direction:column;gap:14px;margin:6px 0 14px}.pf-mj-c{display:flex;align-items:center;gap:16px;background:#fffdf7;border:1px solid #d9d3c3;border-radius:16px;padding:14px 18px;box-shadow:0 8px 20px rgba(17,62,57,.08)}
 .pf-mj-c .pf-picto{width:64px;height:54px;flex:none}.pf-mj-x{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.pf-mj-x b{font:400 1.2em var(--pf-titres,Georgia,serif);color:var(--pf-encre,#113e39)}.pf-mj-x small{font:400 .85em var(--pf-texte,Arial,sans-serif);color:var(--pf-etiquette,#925117)}
 .pf-mj-go{border:0;background:var(--pf-vert,#096457);color:#fff;border-radius:12px;padding:11px 16px;font:600 15px var(--pf-texte,Arial,sans-serif);cursor:pointer;flex:none}
+.pf-mj-go.contour{background:transparent;color:var(--pf-vert,#096457);box-shadow:inset 0 0 0 1.5px var(--pf-vert,#096457)}
+.pf-c-sans{border-color:transparent!important;box-shadow:none!important}.pf-c-flou{backdrop-filter:blur(6px)}
 @media (max-width:850px){.pf .el.carte{flex:1 1 100%!important;min-width:0;margin:10px 0 2px}.pf-ec{flex-direction:row;text-align:left;gap:14px;padding:14px 16px;display:grid;grid-template-columns:76px 1fr;grid-template-rows:auto auto;column-gap:14px;row-gap:4px}
   .pf-ec .pf-picto{width:76px;height:64px;grid-row:1/3}.pf-ec-t{align-self:end}.pf-ec-s{align-self:start}.pf .el.carte.plate .pf-ec{display:flex;flex-direction:column;text-align:center}.pf .el.carte.plate .pf-picto{width:110px;height:92px}.pf .el.carte.plate .pf-ec-t,.pf .el.carte.plate .pf-ec-s{align-self:center}
   .pf-mj-c{flex-wrap:wrap}.pf-mj-go{width:100%}}
@@ -279,6 +286,8 @@ const CSS = `
 .pf-ami-etat{font:18px var(--pf-titres);margin:20px 0}
 @media (max-width:850px){
   .pf.accueil .pf-els .el.touche{margin-left:7px;margin-right:7px}.pf.accueil .pf-els .el.touche.pf-lien-t{margin-left:auto;margin-right:auto}
+  /* V105 : au téléphone, les touches de l'accueil (sauf un lien, et sauf celles que Luc a lui-même élargies ou réduites) : toutes de la même largeur, centrées, l'une sous l'autre */
+  .pf.accueil .pf-els .el.touche:not(.pf-lien-t):not(.pf-lien):not(.pf-l){display:flex!important;width:min(100%,320px)!important;box-sizing:border-box;margin-left:auto;margin-right:auto;justify-content:center;text-align:center}
   .pf{background-size:175% 100%}
   .pf-tete{padding:18px 0;width:89%}.pf-marque{font-size:22px;gap:6px}.pf-marque svg{width:33px}.pf-liens{margin:0;gap:12px}
   .pf.accueil .pf-col{display:flex;flex-direction:column-reverse;gap:30px;text-align:center;min-height:0;max-width:530px}
@@ -420,6 +429,12 @@ const etapeDe = p => !p.cote && !p.hors && (p.elements || []).some(e => e.type =
    les éléments en colonne, les touches en bas. V103 (Luc, 13/12 : « Encore une fois ») : plus aucune touche écrite par le moteur : ce sont toutes des touches de la page
    (l'onglet Touches de l'atelier), chacune à sa place (el.zone : tete, etape, page, bas), qui se déplacent, changent de police, de cadre, d'image ---------- */
 const NAV = {precedente: 'pf-lien-t', mesjeux: 'pf-cta fleche', creerJeu: 'pf-cta fleche', acheter: 'pf-ret', suivant: 'pf-cta fleche', demarrer: 'pf-cta fleche', retour: 'pf-ret', passer: 'pf-lien-t', telecharger: 'pf-cta', envoyer: 'pf-cta fleche', accueil: 'pf-ret', emploi: 'pf-lien-t', ia: 'pf-lien-t', espace: 'pf-lien-t', identifier: 'pf-ret', inscrire: 'pf-cta fleche', reprendre: 'pf-cta fleche', sanscompte: 'pf-lien-t', photosAmi: 'pf-ret pf-dem-t', amiEnvoyer: 'pf-cta fleche'};
+/* V105 (Luc : « des touches vertes et des touches beige : où se choisit la couleur ? ») : une touche du parcours a un style proposé d'après ce qu'elle fait (la touche principale :
+   Pleine, verte ; une touche secondaire (Retour, S'identifier) : Contour ; un lien (en-tête, Passer) : Sans cadre). Luc le change sur chaque touche (el.style, el.couleur) */
+const STYLES_PF = {plein: 'pf-cta', contour: 'pf-ret', sans: 'pf-lien-t', flou: 'pf-cta pf-flou'};
+const clsDefaut = (el, z) => z === 'tete' || z === 'etape' ? 'pf-lien' : NAV[el.fonction && el.fonction.type] || 'pf-cta';
+function clsTouche(el, z){ const d = clsDefaut(el, z), st = STYLES_PF[el.style]; if(!st) return d; return st + (el.style === 'plein' && / fleche/.test(d) ? ' fleche' : ''); }
+function styleTouche(el, acc){ if(STYLES_PF[el.style]) return el.style; const d = clsDefaut(el, zoneDe(el, acc)); return /pf-ret/.test(d) ? 'contour' : /pf-lien/.test(d) ? 'sans' : 'plein'; }
 const ZONES = [['tete', 'En haut (l’en-tête)'], ['etape', 'À côté de l’étape'], ['page', 'Dans la page'], ['bas', 'En bas (avec « Suivant »)']];   // V103 : une place proposée ; de là, elle se glisse où l’on veut
 const SI = [['', 'Toujours'], ['sans', 'Sans compte'], ['connecte', 'Une fois connecté']];   // V103 : l'accueil : « S'identifier » sans compte, « Reprendre mon jeu » une fois connecté
 const siVu = el => !el.si || (el.si === 'connecte') === !!compte();
@@ -465,12 +480,16 @@ function rendre(scene, ctx){
     if(el.type === 'carte') rendreCarte(n, el, ctx); else if(el.type === 'mesjeux') rendreMesJeux(n, el, ctx);
     if(el.type === 'question') rendreQuestion(n, el, ctx); else if(el.type === 'photo') rendrePhoto(n, el, ctx); else if(el.type === 'fiche') rendreFiche(n, el, ctx); else if(el.type === 'recap') rendreRecap(n, el, ctx); else if(el.type === 'ami') rendreAmi(n, el, ctx);
     const f = el.type === 'touche' && el.fonction ? el.fonction.type : '', z = zoneDe(el, acc);
-    if(el.type === 'touche'){ ['pf-cta', 'pf-ret', 'pf-lien-t', 'fleche', 'pf-lien'].forEach(k => n.classList.remove(k)); (z === 'tete' || z === 'etape' ? 'pf-lien' : NAV[f] || 'pf-cta').split(' ').forEach(k => n.classList.add(k));
+    if(el.type === 'touche'){ ['pf-cta', 'pf-ret', 'pf-lien-t', 'fleche', 'pf-lien', 'pf-flou'].forEach(k => n.classList.remove(k)); clsTouche(el, z).split(' ').forEach(k => n.classList.add(k));
+      if(/^#[0-9a-f]{6}$/i.test(el.couleur || '')){ n.style.setProperty('--pf-vert', el.couleur); n.style.setProperty('--pf-ombre', 'color-mix(in srgb, ' + el.couleur + ' 62%, #000)'); n.style.setProperty('--pf-vert-t', el.couleur); } else ['--pf-vert', '--pf-ombre', '--pf-vert-t'].forEach(k => n.style.removeProperty(k));   // V105 : sa couleur à elle
       n.classList.toggle('connecte', f === 'espace' && !!compte()); if(f === 'espace') n.dataset.coche = T.connecte; }   // V103 : « Mon espace ✓ » (le signe se règle dans « Le parcours »)
     if(el.type === 'texte' && el.style !== 'titre') n.classList.toggle('petit', el.petit === true);
     n.classList.toggle('choisi', ctx.edition && ctx.choisi === el.id);
     n.classList.toggle('pf-si-non', !!ctx.edition && !!el.si); if(ctx.edition && el.si) n.title = (SI.find(x => x[0] === el.si) || ['', ''])[1]; else n.removeAttribute('title');
     n.style.setProperty('--pfdx', +m.dx || 0); n.style.setProperty('--pfdy', +m.dy || 0);   // V103 : sa place libre
+    { const pl = +m.pl || 0, ph = +m.ph || 0; n.classList.toggle('pf-l', pl > 0); n.classList.toggle('pf-h', ph > 0);   // V105 (Luc : « une touche s'agrandit et se réduit dans l'aperçu ») : sa largeur, sa hauteur (en % de la largeur de la page)
+      if(pl) n.style.setProperty('--pfl', pl); else n.style.removeProperty('--pfl'); if(ph) n.style.setProperty('--pfh', ph); else n.style.removeProperty('--pfh'); }
+    if(ctx.edition && ctx.marques) ctx.marques(n, el.id, m);   // V105 : choisi : son rond blanc ; bloqué : le cadenas
     if(z === 'tete'){ if(el.pile){ if(!pile){ pile = document.createElement('span'); pile.className = 'pf-pile'; liens.appendChild(pile); } pile.appendChild(n); } else { pile = null; liens.appendChild(n); } }   // V102 : les touches « en colonne » l'une sous l'autre
     else if(z === 'etape') etz.appendChild(n);
     else if(z === 'bas'){ (f === 'passer' ? G : Dr).appendChild(n); if(f === 'retour') Dr.insertBefore(n, Dr.firstChild); }
@@ -810,11 +829,23 @@ function assurerFens(J){ const X = J.parcours, T = norm(J).textes; if(!X.fenetre
 // un jeu personnalisé d'avant (la V94, sans « parcours ») : ses pages sont mises de côté, le parcours proposé prend leur place (rien n'est perdu)
 function migrer(j){ if(!j || typeof j !== 'object') return jeuDefaut();
   if(j.parcours && typeof j.parcours === 'object'){ (j.pages || []).forEach(p => (p.elements || []).forEach(e => { if(e.type === 'question' && e.plus === undefined && ['occasion', 'nom', 'ambiance'].includes(e.cle)) e.plus = false; }));   // V102 (Luc) : les réponses uniques n'ont pas de +
-    const v0 = +j.parcours.version || 0; if(v0 < 103){ ajouterTete(j); ajouterAccueil(j); } if(v0 < 104){ ajouterAmi(j); const tx = j.parcours.textes; if(tx && tx.marque === 'Sur la piste') delete tx.marque; } if(v0 < V_PF) j.parcours.version = V_PF; ajouterEspace(j); assurerFens(j); return j; }   // V104 F : une fois (j.parcours.espace)   // V103, V104 E : une fois
+    const v0 = +j.parcours.version || 0; if(v0 < 103){ ajouterTete(j); ajouterAccueil(j); } if(v0 < 104){ ajouterAmi(j); const tx = j.parcours.textes; if(tx && tx.marque === 'Sur la piste') delete tx.marque; } if(v0 < V_PF) j.parcours.version = V_PF; ajouterEspace(j); reparerEspace(j); assurerFens(j); return j; }   // V104 F : une fois (j.parcours.espace)   // V103, V104 E : une fois
   const d = jeuDefaut(); d.cote = (Array.isArray(j.cote) ? j.cote : []).concat(Array.isArray(j.pages) ? j.pages : []); return d; }
 /* ---------- V104 F (Luc, cahier points 29-33) : l'accès à l'application « Énigmaison » : l'accueil (S'identifier, Créer un compte, Continuer sans compte), puis « Bienvenue »
    et ses trois cartes : « Accéder à mes jeux » (Mes jeux, ou « Aucun jeu actuellement. »), « Créer un nouveau jeu » (le parcours, tel qu'il est), « Acheter un nouveau jeu »
    (« Cette page est en cours de création. »). Des pages à part (hors des étapes : p.hors, p.espace), chacune avec « ← Retour » ; tout y est libre (onglets de la page). ---------- */
+/* V105 (Luc, 14/12 : « la 1re page doit avoir la zone d'identification ») : l'atelier perdait les marques p.hors et p.espace au rechargement ; Bienvenue passait alors devant
+   l'Accueil (et l'Accueil, plus en tête, n'était plus dessiné comme un accueil : ses touches écrasées). Chaque fois : les pages de l'entrée retrouvent leurs marques, l'Accueil repasse en tête */
+const ESPACE_IDS = ['pp-choix', 'pp-mesjeux', 'pp-aucun', 'pp-acheter'], HORS_IDS = ['pp-ami', 'pp-ami-fin'];
+function reparerEspace(J){ const ps = J.pages || []; if(!J.parcours || !J.parcours.espace) return;
+  ps.forEach(p => { if(ESPACE_IDS.includes(p.id)){ p.hors = true; p.espace = true; } else if(HORS_IDS.includes(p.id)) p.hors = true; });
+  const acc = ps.find(p => p.id === 'pp-accueil' && !p.cote) || ps.find(p => !p.cote && !p.hors); if(!acc) return; acc.espace = true;
+  if(ps.filter(p => !p.cote)[0] !== acc){ ps.splice(ps.indexOf(acc), 1); ps.unshift(acc); replacerAccueil(acc); } }   // l'Accueil : la 1re page, toujours (avant Bienvenue et avant le parcours)
+function replacerAccueil(p){   // V105 : pendant que l'Accueil n'était plus en tête, ses touches (S'identifier, Créer un compte…) étaient dessinées en bas, à part ; les décalages faits là n'ont plus de sens :
+  const E = p.elements || [], M = p.mises || (p.mises = {}), bas = E.filter(e => e.type === 'touche' && zoneDe(e, false) === 'bas'); if(!bas.length) return;   // elles reviennent sous les textes, dans leur ordre
+  ['tel', 'pc'].forEach(f => { const m = M[f] || (M[f] = {}), y = e => +(m[e.id] || {}).y || 0;
+    const y0 = Math.max(0, ...E.filter(e => !bas.includes(e) && e.zone !== 'tete' && e.zone !== 'etape').map(y)) + 1;
+    bas.slice().sort((a, b) => y(a) - y(b)).forEach((e, k) => { const w = m[e.id] || (m[e.id] = {x: 5, y: 0, l: 90, h: 6, z: 3}); delete w.dx; delete w.dy; w.y = Math.round((y0 + k/10)*100)/100; }); }); }
 const pageDe = (ctx, id) => (ctx.jeu && ctx.jeu.pages || []).find(p => p.id === id && !p.cote) || null;
 function mesJeux(J){   // les jeux de ce téléphone (avec un compte : ses réponses sont revenues ici) : le jeu personnalisé en cours, s'il a commencé
   const R = lire(), rien = v => v == null || v === '' || (Array.isArray(v) && !v.some(x => typeof x === 'string' ? x.trim() : x && (Object.values(x.ch || {}).some(y => String(y).trim()) || S(x.nom).trim())));
@@ -829,13 +860,26 @@ function rendreCarte(n, el, ctx){
     n.addEventListener('click', va); n.addEventListener('keydown', va); }
   const pi = b.querySelector('.pf-picto'), k = PICTOS[el.picto] ? el.picto : ''; if(pi.dataset.k !== k){ pi.dataset.k = k; pi.innerHTML = k ? PICTOS[k] : ''; } pi.hidden = !k;
   n.classList.toggle('plate', !el.fonction || el.fonction.type === 'rien');
-  b.querySelector('.pf-ec-t').textContent = el.texte || ''; b.querySelector('.pf-ec-s').textContent = el.sous || ''; n.setAttribute('aria-label', el.texte || ''); }
+  b.querySelector('.pf-ec-t').textContent = el.texte || ''; b.querySelector('.pf-ec-s').textContent = el.sous || ''; n.setAttribute('aria-label', el.texte || '');
+  lettresPf(b.querySelector('.pf-ec-t'), el); cadrePf(b, el.cadre); }
+/* V105 (Luc : « la carte n'est pas accessible […] tout doit être modifiable ») : une carte (Bienvenue) et les cartes de « Mes jeux » : la police, la couleur, le gras, l'italique
+   de leur titre ; leur cadre (Plein, Flou, Sans ; son fond, son bord, ses coins) ; « Mes jeux » : l'allure de sa touche « Reprendre » (Pleine, Contour ; sa couleur) */
+const COINS_PF = {carre: 0, arrondi: 16, rond: 30};
+function lettresPf(t, el, pol0){ if(!t) return; const s = t.style; s.fontFamily = el.police && el.police !== pol0 ? FONTES[el.police] || '' : '';   // pol0 : la police d'origine de l'élément (le titre garde la sienne) s.color = /^#[0-9a-f]{3,8}$/i.test(el.couleur || '') ? el.couleur : '';
+  s.fontWeight = el.gras === true ? '700' : el.gras === false ? '400' : ''; s.fontStyle = el.italique ? 'italic' : ''; }
+function cadrePf(b, C){ const s = b.style; C = C && typeof C === 'object' ? C : {}; const hex = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '';
+  b.classList.toggle('pf-c-sans', C.forme === 'sans'); b.classList.toggle('pf-c-flou', C.forme === 'flou');
+  s.background = C.forme === 'sans' ? 'transparent' : hex(C.fond) ? (C.forme === 'flou' ? 'color-mix(in srgb, ' + C.fond + ' 55%, transparent)' : C.fond) : '';
+  s.borderColor = C.forme !== 'sans' && hex(C.bord) ? C.bord : ''; s.borderRadius = COINS_PF[C.coins] != null ? COINS_PF[C.coins] + 'px' : ''; }
+function toucheMj(bt, el){ const st = el.toucheStyle === 'contour' ? 'contour' : 'plein', c = /^#[0-9a-f]{6}$/i.test(el.toucheCouleur || '') ? el.toucheCouleur : '';
+  bt.classList.toggle('contour', st === 'contour'); if(c) bt.style.setProperty('--pf-vert', c); else bt.style.removeProperty('--pf-vert'); }
 function rendreMesJeux(n, el, ctx){ const T = norm(ctx.jeu).textes;
   let box = n.querySelector(':scope > .pf-mj'); if(!box){ box = document.createElement('div'); box.className = 'pf-mj'; n.appendChild(box); }
   const L = ctx.edition ? [{nom: S(el.exemple) || T.mjExemple, envoye: 0}] : mesJeux(ctx.jeu);
   box.innerHTML = L.map((x, i) => `<div class="pf-mj-c"><span class="pf-picto">${PICTOS.livre}</span><span class="pf-mj-x"><b>${esc(x.nom || S(el.sansNom) || T.mjSansNom)}</b><small>${esc(x.envoye ? S(el.envoye) || T.mjEnvoye : S(el.enCours) || T.mjEnCours)}</small></span>`
     + `<button type="button" class="pf-mj-go" data-mj="${i}">${esc(S(el.reprendre) || T.mjReprendre)} →</button></div>`).join('');
-  box.querySelectorAll('[data-mj]').forEach(x => x.onclick = () => { if(!ctx.edition) ctx.agir({type: 'creerJeu'}); }); }
+  box.querySelectorAll('[data-mj]').forEach(x => { x.onclick = () => { if(!ctx.edition) ctx.agir({type: 'creerJeu'}); }; toucheMj(x, el); });
+  box.querySelectorAll('.pf-mj-x b').forEach(t => lettresPf(t, el, 'arial')); box.querySelectorAll('.pf-mj-c').forEach(c => cadrePf(c, el.cadre)); }
 function ajouterEspace(J){   // une fois : les pages de l'entrée (ce que Luc retire ensuite ne revient pas : J.parcours.espace)
   const X = J.parcours || (J.parcours = {}); if(X.espace) return; X.espace = 104; const ps = J.pages || (J.pages = []), acc = ps.find(p => !p.cote && !p.hors);
   if(acc){ acc.espace = true; const t = (acc.elements || []).find(e => e.type === 'texte' && e.style === 'titre' && (e.texte || '').trim() === 'Créons ton jeu'); if(t){ t.texte = norm(J).textes.marque; t.marque = true; const m = (acc.mises || {}).pc || {}; if(m[t.id] && +m[t.id].taille > 66) m[t.id].taille = 66; } }   // un mot plus long que « Créons ton jeu » : il tient sur une ligne   // l'accueil : le nom de l'application
@@ -908,12 +952,14 @@ async function partirDem(ctx, comment, etat, T){
   if(DEM.cache.sig !== sig){ etat(T.attente); const r = await api(ctx, '/demande/creer', 'POST', {liste, message: msg}); if(!r.ok){ etat(r.erreur); return; }
     DEM.cache = {sig, lien: lienAmi(ctx.jeu, r.d.jeton)}; const L = lireDem(); L.push({suivi: r.d.suivi, cree: Date.now(), expire: +r.d.expire || 0, liste, recu: 0, vu: 0}); ecrireDem(L); }
   const lien = DEM.cache.lien, texte = msg + '\n' + lien; etat('');
-  if(comment === 'sms') ouvrirLien('sms:?&body=' + encodeURIComponent(texte));   // le numéro : la personne le choisit dans SA messagerie (le serveur ne le voit jamais)
-  else if(comment === 'mail') ouvrirLien('mailto:?subject=' + encodeURIComponent(T.demSujet) + '&body=' + encodeURIComponent(texte));
-  else if(comment === 'partager'){ DERNIER_LIEN = lien; try{ await navigator.share({title: T.demSujet, text: msg, url: lien}); }catch(e){} }
-  else { DERNIER_LIEN = lien; let ok = false; try{ await navigator.clipboard.writeText(texte); ok = true; }catch(e){ const t = document.createElement('textarea'); t.value = texte; document.body.appendChild(t); t.select(); try{ ok = document.execCommand('copy'); }catch(e2){} t.remove(); }
-    etat(ok ? T.demCopie : lien); return; }
-  etat(T.demPret); }
+  /* V105 (Luc : « le message est prêt s'affiche alors que, sur un ordinateur, rien ne s'ouvre ») : ne dire que ce qui est vrai. Un texto sur un téléphone : sa messagerie s'ouvre ;
+     sur un ordinateur, les textos ne partent pas : le lien est copié tout de suite. Un e-mail : la messagerie devrait s'ouvrir, et le lien est copié au cas où. Mots réglables dans l'atelier */
+  if(comment === 'sms'){ if(estTelephone()){ ouvrirLien('sms:?&body=' + encodeURIComponent(texte)); etat(T.demSmsTel); } else { DERNIER_LIEN = lien; const ok = await copierTexte(texte); etat(ok ? T.demSmsPc : lien); } return; }   // le numéro : la personne le choisit dans SA messagerie (le serveur ne le voit jamais)
+  if(comment === 'mail'){ ouvrirLien('mailto:?subject=' + encodeURIComponent(T.demSujet) + '&body=' + encodeURIComponent(texte)); DERNIER_LIEN = lien; const ok = await copierTexte(texte); etat(ok ? T.demMailOk : T.demMailOk.replace(/ Si rien[\s\S]*$/, '') + ' ' + lien); return; }
+  if(comment === 'partager'){ DERNIER_LIEN = lien; let ok = false; try{ await navigator.share({title: T.demSujet, text: msg, url: lien}); ok = true; }catch(e){} etat(ok ? T.demPartageOk : ''); return; }
+  DERNIER_LIEN = lien; const ok = await copierTexte(texte); etat(ok ? T.demCopie : lien); }
+const estTelephone = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints > 1 && !!window.matchMedia && matchMedia('(pointer: coarse)').matches);
+async function copierTexte(texte){ try{ await navigator.clipboard.writeText(texte); return true; }catch(e){ const t = document.createElement('textarea'); t.value = texte; document.body.appendChild(t); t.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(e2){} t.remove(); return ok; } }
 /* la page de l'ami : ce qui est demandé, les mêmes cases photo (un personnage : ses 8 angles et les mannequins ; une pièce : plusieurs photos, sans mannequin) */
 const lireAmi = () => { try{ const o = JSON.parse(localStorage.getItem(K_AMI) || 'null'); return o && o.jeton === AMI.jeton && o.ph && typeof o.ph === 'object' ? o.ph : {}; }catch(e){ return {}; } };
 const ecrireAmi = () => { try{ localStorage.setItem(K_AMI, JSON.stringify({jeton: AMI.jeton, ph: AMI.ph})); }catch(e){} };
@@ -1005,7 +1051,7 @@ function ajouterAmi(J){ const T = norm(J).textes, ps = J.pages || [];
     {type: 'touche', texte: T.amiEnvoyer, fonction: {type: 'amiEnvoyer'}, police: 'arial'}]);
   pg('pp-ami-fin', 'La page de l’ami : merci', [{type: 'texte', style: 'titre', texte: 'Merci !', police: 'georgia'}, {type: 'texte', style: 'normal', texte: 'Vos photos sont envoyées. Elles arrivent dans le jeu de la personne qui vous les a demandées.', police: 'arial'}]);
   J.pages = ps; }
-window.Parcours = Object.freeze({jeuDefaut, migrer, ADRESSE0, ZONES, SI, zoneDe, FENS, NOMS_FEN, ROLES_PF, fenNeuve, decorer, QUESTIONS, ORDRE_IA, ANGLES, ANGLES_CHIEN, FICHES, STYLE0, TEXTES0, FONTES, tete, chien, mannequin: MQ, norm, reponses, liste, fiches, lire,
+window.Parcours = Object.freeze({jeuDefaut, migrer, styleTouche, reparerEspace, estTelephone, copierTexte, ADRESSE0, ZONES, SI, zoneDe, FENS, NOMS_FEN, ROLES_PF, fenNeuve, decorer, QUESTIONS, ORDRE_IA, ANGLES, ANGLES_CHIEN, FICHES, STYLE0, TEXTES0, FONTES, tete, chien, mannequin: MQ, norm, reponses, liste, fiches, lire,
   rendre(scene, ctx){ CTX = ctx; rendre(scene, ctx); }, quitter(scene){ const pf = scene.querySelector(':scope > .pf'); if(pf) pf.remove(); const d = scene.querySelector(':scope > .pf-dlgs'); if(d) d.remove(); dlg = ''; },
   agir(f, ctx){ CTX = ctx; if(f.type === 'telecharger'){ telecharger(ctx.jeu); return true; } if(f.type === 'envoyer'){ envoi(ctx); return true; } if(f.type === 'passer'){ ctx.agir({type: 'suivant'}); return true; }
     if(FDLG.includes(f.type)){ dlg = f.type === 'espace' && compte() ? 'compte' : f.type; ctx.rendre(); return true; }

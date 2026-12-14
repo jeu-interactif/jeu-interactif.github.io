@@ -141,6 +141,17 @@ a{color:var(--acc)}
 .ds-outils svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ds-outils .ds-envoi{background:var(--acc);color:#0b1513}.ds-outils .ds-envoi:hover{background:var(--acc);color:#0b1513;filter:brightness(1.1)}
 .ds-outils .ds-envoi:disabled{opacity:.35;cursor:default}
+/* V105 (Luc : « le mot Arrêter dépasse du rond rouge ») : pendant la réponse de l'IA, un petit ■ dans un rond de la taille de ↑, aligné ; « Arrêter » en bulle (toutes les conversations) */
+.ds-outils .ds-stop{background:#ffffff1f;color:var(--ink);font-size:13px}.ds-outils .ds-stop:hover{background:#ef4444;color:#fff}.ds-outils .ds-stop[hidden]{display:none}
+.ds-outils .ds-micro[aria-pressed="true"] span{font-size:13px;line-height:1}
+/* V105 (Luc : « que l'IA me propose des choix ») : les choix de l'IA, de petites touches discrètes ; le choix fait devient la proposition */
+.ia-choix{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ia-choix button{min-height:28px;padding:3px 11px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.ia-choix button:hover{border-color:var(--acc);color:var(--acc)}.ia-choix button[aria-pressed="true"]{border-color:var(--acc);background:rgba(124,196,176,.12);color:var(--acc)}
+.ia-prop-q{margin:6px 0 0;font-size:12.5px;color:var(--soft)}
+.ds-auto .ds-stop{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;border:0;background:#ffffff1f;color:var(--ink);font-size:13px;cursor:pointer}.ds-auto .ds-stop:hover{background:#ef4444;color:#fff}   /* V105 : ■ arrête la finition */
+.ds-carte.ia-finir{border-color:rgba(124,196,176,.45)}.ds-carte.ia-finir b{color:var(--acc)}
+#confTitre[contenteditable],#confTexte[contenteditable]{outline:none;border-bottom:1px dashed transparent;cursor:text}#confTitre[contenteditable]:hover,#confTexte[contenteditable]:hover,#confTitre[contenteditable]:focus,#confTexte[contenteditable]:focus{border-bottom-color:var(--line)}
 /* V91 : le micro de la dictée, comme celui du formulaire de Luc : une pilule « Dicter », rouge « Arrêter » qui pulse pendant l'écoute */
 .ds-outils .ds-micro{width:auto;height:36px;padding:0 13px;gap:7px;display:flex;align-items:center;border-radius:18px;background:#ffffff14;color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;line-height:1;white-space:nowrap}
 .ds-outils .ds-micro .ds-ic{width:10px;height:14px;fill:currentColor;stroke:none}
@@ -612,6 +623,13 @@ h3.titre-el{font-size:16px;margin:18px 0 4px;display:flex;align-items:center;gap
 .ctx-pas span{flex:1;font-size:14px;color:var(--soft)}
 .ctx .ctx-pas button{flex:none;width:36px;height:36px;min-height:36px;justify-content:center;padding:0;border:1px solid var(--line);border-radius:50%;font-size:18px}
 .ctx-pas output{min-width:50px;text-align:center;font-weight:600;font-size:14px}
+/* V105 : le clic droit donne tout : la police, la couleur des lettres, l'allure et la couleur d'une touche */
+.ctx-lib{margin:6px 10px 2px;font-size:12.5px;color:var(--soft)}
+.ctx-pts{display:flex;flex-wrap:wrap;gap:5px;padding:2px 10px 6px}
+.ctx .ctx-pts .ctx-pt{flex:none;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;border:1px solid #ffffff40;justify-content:center;font-size:12px;color:var(--soft)}
+.ctx .ctx-pts .ctx-pt[aria-pressed="true"]{box-shadow:0 0 0 2px var(--acc)}
+.ctx .ctx-pol output{min-width:96px;font-weight:600}
+.ctx .ctx-style button{white-space:nowrap;font-size:13px;padding:0 4px}
 .ctx-note{margin:0 10px 6px;font-size:12.5px;color:var(--soft)}   /* V43 : sous la hauteur d'un espace */
 .menu{position:fixed;inset:0;z-index:15}
 .menu-fond{position:absolute;inset:0;background:rgba(0,0,0,.55)}
@@ -642,7 +660,11 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .app.galerie .panneau > section{max-width:900px;margin-left:auto;margin-right:auto}
 .app.galerie .panneau > section#p-images{max-width:1180px}   /* V30 : l'arbre des chapitres à gauche, l'image choisie à droite */
 /* V19 : « Essayer » : le jeu prend toute la place, comme pour un joueur ; « Modifier » (ou Échap) ramène l'atelier */
-.app.essai .cote,.app.essai .onglets,.app.essai .panneau,.app.essai #agrandir{display:none!important}
+.app.essai .onglets,.app.essai .panneau,.app.essai #agrandir{display:none!important}
+/* V105 (Luc : « en Essayer, la colonne de gauche doit être celle des pages du jeu ») : en Essayer, à gauche, seulement les pages du jeu (on saute d'un écran à l'autre) ;
+   ni « Ajouter », ni « Mis de côté », ni le changement de jeu */
+.app.essai .cote #jeuNom,.app.essai .cote #ajouterPage,.app.essai .cote #coteTitre,.app.essai .cote #pagesCote,.app.essai .cote #ecranOuvrir,.app.essai .cote #persoCreer{display:none!important}
+.app.essai .cote #jeuTitre{pointer-events:none}
 #debut[hidden]{display:none}
 /* V79 (Luc, 09/12) : « Répartir entre les téléphones » : la touche en haut à droite de l'écran central (4 téléphones côte à côte) ; le jeu au complet au centre (son halo),
    les téléphones 1 et 2 à gauche, 3 et 4 à droite ; un clic : ses téléphones ; un appui long : on le glisse sur un téléphone */
@@ -696,8 +718,8 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .boite.plusieurs .cadre{justify-self:center}
 .tel-nom{justify-self:center;font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}
 .tel-nom b{color:var(--acc);font-weight:700}
-@media (max-width:899px){.app.essai{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tete" "apercu"}.app.essai .apercu{height:auto}}
-@media (min-width:900px){.app.essai{grid-template-columns:0 minmax(0,1fr) 0}.app.essai .apercu{border-right:0}}
+@media (max-width:899px){.app.essai{grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"tete" "cote" "apercu"}.app.essai .apercu{height:auto}}
+@media (min-width:900px){.app.essai{grid-template-columns:180px minmax(0,1fr) 0}.app.essai .apercu{border-right:0}}   /* V105 : la colonne des pages du jeu */
 .vue-grande .vue{width:min(100cqw - 40px,(100cqh - 40px)*1.6);aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#08100f;box-shadow:0 0 0 1px var(--line),0 12px 32px rgba(0,0,0,.6)}
 .vue-grande canvas,.vue-grande img{display:block;width:100%;height:100%;object-fit:contain}
 @media (min-width:900px){
@@ -1297,7 +1319,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V104</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V105</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1310,6 +1332,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
         <textarea id="dsMsg" rows="1" placeholder="Écrire à l’IA…" aria-label="Ton message à l’IA"></textarea><div class="ds-vif" id="dsVif" aria-live="polite" hidden></div>
         <div class="ds-outils"><button type="button" class="ds-nouv" id="dsNouv" title="Nouvelle conversation (l’histoire reste)" aria-label="Nouvelle conversation">＋</button><button type="button" class="ds-annul" id="dsAnnulD" title="Annuler la dictée" aria-label="Annuler la dictée" hidden>✕</button><span class="ds-vide"><canvas class="ds-onde" id="dsOnde" aria-hidden="true" hidden></canvas></span>
           <button type="button" class="ds-micro" id="dsMicro" aria-pressed="false" aria-label="Dicter le texte"><svg class="ds-ic" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M192 0C139 0 96 43 96 96V256c0 53 43 96 96 96s96-43 96-96V96c0-53-43-96-96-96zM64 216c0-13.3-10.7-24-24-24s-24 10.7-24 24v40c0 89.1 66.2 162.7 152 174.4V464H120c-13.3 0-24 10.7-24 24s10.7 24 24 24h72 72c13.3 0 24-10.7 24-24s-10.7-24-24-24H216V430.4c85.8-11.7 152-85.3 152-174.4V216c0-13.3-10.7-24-24-24s-24 10.7-24 24v40c0 70.7-57.3 128-128 128s-128-57.3-128-128V216z"/></svg><span>Dicter</span></button>
+          <button type="button" class="ds-stop" id="dsStop" title="Arrêter" aria-label="Arrêter la réponse de l’IA" hidden><span aria-hidden="true">■</span></button>
           <button type="button" class="ds-envoi" id="dsEnvoi" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
       </div>
       <div class="ds-cartes" id="dsCartes"></div>
@@ -1321,7 +1344,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=104"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=105"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1627,15 +1650,15 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=104"></script>
-<script src="qr.js?v=104"></script>
+<script src="../decors/manoir.js?v=105"></script>
+<script src="qr.js?v=105"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=104"></script>
-<script src="../moteur/sons.js?v=104"></script>
-<script src="../moteur/parcours.js?v=104"></script>
-<script src="../moteur/ecran.js?v=104"></script>
-<script src="../moteur/projet.js?v=104"></script>
-<script src="stock.js?v=104"></script>
-<script src="atelier.js?v=104"></script>
+<script src="../moteur/enigmes.js?v=105"></script>
+<script src="../moteur/sons.js?v=105"></script>
+<script src="../moteur/parcours.js?v=105"></script>
+<script src="../moteur/ecran.js?v=105"></script>
+<script src="../moteur/projet.js?v=105"></script>
+<script src="stock.js?v=105"></script>
+<script src="atelier.js?v=105"></script>
 </body>
 </html>

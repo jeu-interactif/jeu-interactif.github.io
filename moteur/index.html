@@ -34,6 +34,10 @@ button{font:inherit;color:inherit}
 body:not(.edition) .el.image.img-vide{visibility:hidden}   /* V76 : en jouant, une image pas encore choisie (sa demande attend dans « Les images à faire ») */
 /* V43 (Luc : « une photo […] pas encore générée […] on pourrait écrire ce qu'on voudrait faire de la photo ») : dans l'atelier, une image pas encore choisie dit ce qu'elle doit montrer */
 .el.image .a-faire{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;padding:6% 8%;box-sizing:border-box;text-align:center;border:calc(1.5px/var(--e,1)) dashed rgba(232,193,112,.6);border-radius:inherit;color:#e8c170;font:500 calc(var(--k)*14px)/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+.fond-image .a-faire{position:absolute;inset:1.2%;box-sizing:border-box;border:1.5px dashed rgba(232,193,112,.55);border-radius:12px;pointer-events:none}   /* V105 : le fond à faire : toute la page en pointillés dorés, son étiquette debout sur le bord gauche (dans la marge : elle ne cache rien) */
+.fond-image .a-faire b{position:absolute;left:0;top:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;max-height:84%;padding:8px 1px;border-radius:999px;background:#0d1a17;border:1px solid rgba(232,193,112,.55);color:#e8c170;font:500 10px/1.3 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fond-image .a-faire b span{color:#d9d2c2;font-style:italic;font-weight:400}
+body:not(.edition) .fond-image .a-faire{display:none}
 .el.image .a-faire span{color:#d9d2c2;font-style:italic;font-weight:400}
 body:not(.edition) .el.image .a-faire{display:none}   /* V43 : en jouant, rien ne s'en voit (comme la photo d'une énigme) */
 /* V43 (Luc : « faire des insertions qui permettent de descendre tout l'ensemble de ce qu'il y a après […] j'ai toujours les traits de l'espace libre ») : un espace,
@@ -181,14 +185,14 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V104</p>
-<script src="/decors/manoir.js?v=104"></script>
-<script src="/atelier/qr.js?v=104"></script>
-<script src="/moteur/enigmes.js?v=104"></script>
-<script src="/moteur/sons.js?v=104"></script>
-<script src="/moteur/parcours.js?v=104"></script>
-<script src="/moteur/ecran.js?v=104"></script>
-<script src="/moteur/relais.js?v=104"></script>
+<p class="ver" id="ver">V105</p>
+<script src="/decors/manoir.js?v=105"></script>
+<script src="/atelier/qr.js?v=105"></script>
+<script src="/moteur/enigmes.js?v=105"></script>
+<script src="/moteur/sons.js?v=105"></script>
+<script src="/moteur/parcours.js?v=105"></script>
+<script src="/moteur/ecran.js?v=105"></script>
+<script src="/moteur/relais.js?v=105"></script>
 <script>
 (function(){
 'use strict';
@@ -259,6 +263,9 @@ function texteVu(p, el){   // V97 : dans une fenêtre, {n} : le numéro de l'ind
 }
 const fondsDe = p => Array.isArray(p.fonds) ? p.fonds.map(x => x || {})   // V17 : plusieurs fonds, les mêmes sur le téléphone et l'ordinateur
                    : [(p.fonds && p.fonds[format()]) || {couleur: p.fond, image: p.fondImage || ''}];   // V16 : un seul, par version ; avant : p.fond
+function fondAFaire(n, t){ let af = n.querySelector(':scope > .a-faire'); if(!t){ if(af) af.remove(); return; } if(!af){ af = document.createElement('div'); af.className = 'a-faire'; n.appendChild(af); }
+  const b = document.createElement('b'), sp = document.createElement('span'), k = String(t).trim(); b.textContent = (VID_FOND.test(k) ? '🎬' : '📷') + ' À faire : le fond — '; sp.textContent = k.length > 70 ? k.slice(0, 70).replace(/\s+\S*$/, '') + '…' : k; b.appendChild(sp); af.replaceChildren(b); }
+const VID_FOND = /vid[ée]o|anim[ée]/i;
 function fondsPoser(L, hote, liste, sansProg){   // chaque fond couvre tout l'écran : sa couleur, et son image de la galerie s'il en a une ; V97 : ou toute une fenêtre (hote)
   const A = liste || fondsO, H = hote || scene;
   while(A.length > L.length){ const o = A.pop(); if(o.manoir) o.manoir.arreter(); o.n.remove(); }
@@ -271,6 +278,7 @@ function fondsPoser(L, hote, liste, sansProg){   // chaque fond couvre tout l'é
     o.n.style.setProperty('--fx', cad ? cad.x + '%' : '50%'); o.n.style.setProperty('--fy', cad ? cad.y + '%' : '50%');
     o.n.hidden = !liste && edition && fondMax !== null && i > fondMax;
     contenuImage(o, {image: id});
+    fondAFaire(o.n, ATELIER && !id && String(F.montrer || '').trim());   // V105 : le fond à faire se voit dans l'atelier (ce qu'il doit montrer)
     if(id) o.n.setAttribute('role', 'img'); else { o.n.removeAttribute('role'); o.n.removeAttribute('aria-label'); }
     if(neuf && !edition && !fige() && !sansProg) programmer(o, F);   // V21 : un joueur arrive sur la page : chaque fond arrive à sa façon, à son heure
   });
@@ -373,7 +381,7 @@ function contenuImage(o, el){
   let af = o.n.querySelector('.a-faire');   // V43 : dans l'atelier, une image pas encore choisie : « Photo à faire », et ce qu'elle doit montrer
   if(im || !ATELIER){ if(af) af.remove(); return; }
   if(!af){ af = document.createElement('div'); af.className = 'a-faire'; o.n.appendChild(af); }
-  const t = String(el.montrer || '').trim(), b = document.createElement('b'), vi = el.son || el.video || /vid[ée]o/i.test(t); b.textContent = el.attente ? (vi ? '🎬 ' : '📷 ') + el.attente : vi ? '🎬 Vidéo à faire' : '📷 Photo à faire'; af.replaceChildren(b); af.removeAttribute('title'); o.n.dataset.sb = (el.attente ? el.attente + ' : ' : '') + t;   // V104 partie C : sa bulle (le storyboard), au survol ou en tenant le doigt   // V104 : l'élément « en attente » : son titre (son storyboard : dans son dossier, et dessous)   // V84 (Luc : « Quand on parle de photos, il faut que ça soit des photos. Quand on parle de vidéos, il faut que ça soit des vidéos »)
+  const t = String(el.montrer || '').trim(), b = document.createElement('b'), vi = el.son || el.video || /vid[ée]o/i.test(t); b.textContent = el.attente ? (vi ? '🎬 À faire : ' : '📷 À faire : ') + el.attente : vi ? '🎬 Vidéo à faire' : '📷 Photo à faire'; af.replaceChildren(b); af.removeAttribute('title'); o.n.dataset.sb = t ? (el.attente ? el.attente + ' : ' : '') + t : '';   /* V105 : pas de storyboard : pas de bulle (plus de « Le fond : » qui flotte) */   // V104 partie C : sa bulle (le storyboard), au survol ou en tenant le doigt   // V104 : l'élément « en attente » : son titre (son storyboard : dans son dossier, et dessous)   // V84 (Luc : « Quand on parle de photos, il faut que ça soit des photos. Quand on parle de vidéos, il faut que ça soit des vidéos »)
   if(t){ const sp = document.createElement('span'); sp.textContent = t; af.appendChild(sp); }
 }
 /* V104 partie C (Luc : « survoler une photo ou une vidéo dans l'aperçu de l'atelier, ou faire un appui long sur tablette, affiche son storyboard dans une bulle. La bulle disparaît
@@ -592,19 +600,25 @@ async function appareil(el, b, cb){   // l'appareil photo, plein écran, avec so
   moi.annuler = () => { moi.annule = true; if(moi.fermer) moi.fermer(); else { if(CAM === moi) CAM = null; fin(''); histPlus(); } };
   const rate = () => { if(CAM === moi) CAM = null; if(el.erreur) el.erreur(); else choix(); histPlus(); };   // V103 : le parcours montre son message (en superposition, centré) et propose un fichier
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ rate(); return; }
-  let cote = 'environment', flux; try{ flux = await navigator.mediaDevices.getUserMedia({video: {facingMode: cote}, audio: false}); }catch(e){ if(!moi.annule) rate(); return; }
+  let cote = 'environment', flux; try{ flux = await camera(cote); }catch(e){ if(!moi.annule) rate(); return; }
   if(moi.annule){ flux.getTracks().forEach(t => t.stop()); return; }   // fermé pendant qu'il s'ouvrait
   const v = document.createElement('div'); v.className = 'app-photo';
   v.innerHTML = `<video autoplay playsinline muted></video>${GUIDE_SVG[el.guide] ? `<svg class="app-guide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${GUIDE_SVG[el.guide]}</svg>` : ''}`
     + `<p class="app-aide"></p><div class="app-bas"><button type="button" class="app-non"></button><button type="button" class="app-oui" aria-label="Prendre la photo"></button><button type="button" class="app-cote"></button></div>`;
   v.querySelector('.app-aide').textContent = el.aide || el.theme || ''; document.body.appendChild(v);
   const vid = v.querySelector('video'); vid.srcObject = flux;
-  const fermer = () => { flux.getTracks().forEach(t => t.stop()); v.remove(); if(CAM === moi) CAM = null; histPlus(); };
+  let ferme = false, tourne = false;   // V105 : fermé (un flux qui arrive après est arrêté tout de suite) ; en train de changer de côté (un seul à la fois)
+  const fermer = () => { ferme = true; flux.getTracks().forEach(t => t.stop()); v.remove(); if(CAM === moi) CAM = null; histPlus(); };
   moi.fermer = () => { fermer(); fin(''); };   // V104 : « Annuler » : on sort sans photo (le parcours retrouve sa page)
   const bn = v.querySelector('.app-non'); bn.textContent = el.annuler || 'Annuler'; bn.onclick = moi.fermer;   // son texte : « Le parcours »
   const bc = v.querySelector('.app-cote'); bc.textContent = el.cote || 'Changer de côté';   /* V103 (Luc : « on ne peut pas se prendre en photo soi-même ») : la caméra avant ou arrière (son texte : « Le parcours ») */
-  bc.onclick = async () => { const autre = cote === 'environment' ? 'user' : 'environment';
-    try{ const f2 = await navigator.mediaDevices.getUserMedia({video: {facingMode: autre}, audio: false}); flux.getTracks().forEach(t => t.stop()); flux = f2; cote = autre; vid.srcObject = flux; v.classList.toggle('selfie', cote === 'user'); }catch(e){} };
+  /* V105 : changer de côté : la caméra d'avant s'arrête AVANT d'ouvrir l'autre (un téléphone n'en ouvre souvent qu'une à la fois) ; si l'autre ne s'ouvre pas, celle d'avant revient ;
+     fermé entre-temps (« Annuler », la touche retour) : le flux qui arrive est arrêté, la caméra n'est jamais laissée allumée */
+  const ouvrir = async sens => { const f2 = await camera(sens); if(ferme){ f2.getTracks().forEach(t => t.stop()); return false; } flux = f2; cote = sens; vid.srcObject = flux; v.classList.toggle('selfie', cote === 'user'); return true; };
+  bc.onclick = async () => { if(tourne || ferme) return; tourne = true; bc.disabled = true; const avant = cote, autre = cote === 'environment' ? 'user' : 'environment';
+    flux.getTracks().forEach(t => t.stop());
+    try{ await ouvrir(autre); }catch(e){ try{ await ouvrir(avant); }catch(e2){} }
+    finally{ tourne = false; bc.disabled = false; } };
   v.querySelector('.app-oui').onclick = () => { const c = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(vid.videoWidth || 1280, vid.videoHeight || 720));
     c.width = Math.round((vid.videoWidth || 1280) * k); c.height = Math.round((vid.videoHeight || 720) * k); c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
     fermer(); fin(c.toDataURL('image/jpeg', .78)); };
@@ -625,6 +639,10 @@ addEventListener('popstate', ev => { if(!histActif()) return;
   if(HIST.couche){ HIST.couche = 0; if(CAM){ CAM.annuler(); return; } if(Parcours.dlg()){ Parcours.fermer(); return; } }
   const id = (ev.state && ev.state.page) || HIST.page0, cur = pageCourante();
   if(id && cur && id !== cur.id && pages().some(q => q.id === id)){ HIST.retour = true; try{ aller(id); } finally { HIST.retour = false; } } });
+/* V105 : ouvrir la caméra ; juste après l'avoir fermée, un téléphone (et Chrome) la rend parfois occupée un instant (NotReadableError, AbortError) : on réessaie une fois, une demi-seconde après */
+async function camera(sens){ const o = {video: {facingMode: sens}, audio: false};
+  try{ return await navigator.mediaDevices.getUserMedia(o); }
+  catch(e){ if(e && /NotReadable|Abort|TrackStart|Timeout/.test(e.name || '')){ await new Promise(r => setTimeout(r, 500)); return navigator.mediaDevices.getUserMedia(o); } throw e; } }
 function reduire(src){ return new Promise(ok => { const i = new Image(); i.onload = () => { const k = Math.min(1, 1280 / Math.max(i.width, i.height)), c = document.createElement('canvas');
   c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .78)); }; i.onerror = () => ok(src); i.src = src; }); }
 /* V97 : un élément de la page (ou d'une fenêtre : moteur/enigmes.js) : son nœud, puis son allure */
@@ -708,7 +726,7 @@ const ctxP = (p, vus) => ({edition, choisi, jeu: JEU, p, pages: jouables(), vus:
   imageSrc: id => { const im = id && (JEU.images || {})[id]; return im && im.src || ''; }, photo: o => new Promise(ok => appareil(o, null, ok)),
   fichier: () => new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';   // V103 (Luc) : « Choisir un fichier » (l'ordinateur, la galerie du téléphone), sans l'appareil
     i.onchange = () => { const f = i.files && i.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => reduire(r.result).then(ok); r.readAsDataURL(f); }; i.click(); }),
-  dessinerFen, k: () => parseFloat(scene.style.getPropertyValue('--k')) || 1, sons: q => { if(!edition) sonsPage(q); }});   // V103 : les fenêtres du parcours, dessinées comme celles des énigmes ; leurs sons
+  dessinerFen, k: () => parseFloat(scene.style.getPropertyValue('--k')) || 1, sons: q => { if(!edition) sonsPage(q); }, marques: (n, id, m) => marques(n, id, m, false)});   // V105 : dans le parcours aussi, le rond blanc (agrandir) et le cadenas (bloqué)   // V103 : les fenêtres du parcours, dessinées comme celles des énigmes ; leurs sons
 function rendreFlux(p){
   const neuve = scene.dataset.page !== p.id;
   if(neuve){ vider(); scene.dataset.page = p.id; if(!edition) sonsPage(p); }
@@ -1248,7 +1266,7 @@ function marques(n, id, m, plein){   // l'élément choisi : sa poignée blanche
   if(ch && bl){ if(!cd){ cd = document.createElement('span'); cd.className = 'cadenas'; cd.textContent = '🔒'; cd.title = 'Bloqué à sa place'; cd.setAttribute('aria-hidden', 'true'); n.appendChild(cd); } } else if(cd) cd.remove();
 }
 /* ---------- l'atelier : choisir, déplacer, agrandir, écrire, le menu du clic droit ---------- */
-let geste = null, appui = 0, dernierMenu = 0;
+let geste = null, appui = 0, dernierMenu = 0, ECR = null;   // V105 : ECR : un glisser commencé sur l'élément qu'on écrit
 const arrondi = v => Math.round(v*2)/2;
 const ecrivable = n => n && (n.classList.contains('texte') || n.classList.contains('touche'));
 const texteDe = s => (s.innerText || '').replace(/\u00a0/g, ' ').replace(/\n$/, '');
@@ -1307,7 +1325,12 @@ scene.addEventListener('contextmenu', e => {
 scene.addEventListener('pointerdown', e => {
   if(!edition || e.target.closest('.enq-hote:not(.libre)') || e.target.closest('.bloc-in.solution')) return;   // V32 : une énigme d'avant : elle choisit ses blocs elle-même ; V37 : en plaçant la solution, le plan est au joueur
   clearTimeout(appui);
-  if(ecrit){ const o = noeuds.get(ecrit); if(o && o.n.contains(e.target) && !e.target.classList.contains('poignee')) return; finirEcrire(); }
+  if(ecrit){ const o = noeuds.get(ecrit); if(o && o.n.contains(e.target) && !e.target.classList.contains('poignee')){
+      /* V105 (Luc : « après Débloquer, impossible de la déplacer ») : touchée une 2e fois, une touche passait en écriture et ne se glissait plus. Maintenant : glissée (plus de 8 px),
+         elle se déplace (l'écriture s'arrête) ; un texte aussi, pris par son bord (dans ses lettres, le glisser choisit des mots) ; bloqué, rien ne bouge */
+      if(e.button === 0 && !(o.n.classList.contains('texte') && e.target.closest('.contenu')) && !miseDe(pageCourante(), ecrit).bloque) ECR = {id: ecrit, ptr: e.pointerId, x0: e.clientX, y0: e.clientY, pt: e.pointerType};
+      return; }
+    finirEcrire(); }
   const n = e.target.closest('.el');
   if(!n && FENB && edition && e.button === 0 && FENB.contains(e.target) && enFenetre(pageCourante()) && !pageCourante().zone){   // V97 : la fenêtre elle-même : glissée (son fond), agrandie (son rond blanc)
     e.preventDefault(); if(choisi) choisir(null, true); const r = scene.getBoundingClientRect();
@@ -1409,6 +1432,31 @@ function reperes(boite, r){   // les pointillés de l'alignement trouvé, dans l
     else if(d) d.remove(); });
 }
 const sansReperes = () => document.querySelectorAll('.repere').forEach(d => d.remove());
+/* V105 (Luc : « les traits d'alignement aussi pour les touches et les textes, pour tout élément qu'on déplace ») : dans le parcours et l'espace de jeu (en colonne), le glisser
+   et le rond blanc s'aimantent aux bords et aux centres des autres éléments (et au milieu de la page) ; les pointillés le montrent */
+function ciblesPf(g, pf){ const C = {x: [], y: []}, R = pf.getBoundingClientRect(); C.x.push(R.left + pf.clientWidth/2);
+  pf.querySelectorAll('.el').forEach(n => { if(n === g.n || g.n.contains(n) || n.contains(g.n) || !n.offsetWidth) return; const r = n.getBoundingClientRect(); if(r.bottom < R.top - 400 || r.top > R.bottom + 400) return;
+    C.x.push(r.left, (r.left + r.right)/2, r.right); C.y.push(r.top, (r.top + r.bottom)/2, r.bottom); });
+  return C; }
+function presPf(V, T){ let b = null; V.forEach(v => T.forEach(t => { const d = t - v; if(Math.abs(d) <= AIMANT && (!b || Math.abs(d) < Math.abs(b.d))) b = {d, t}; })); return b; }
+function reperesPf(pf, x, y){ const R = pf.getBoundingClientRect();
+  [['x', x], ['y', y]].forEach(([k, v]) => { let d = pf.querySelector(':scope > .repere-' + k);
+    if(v == null){ if(d) d.remove(); return; }
+    if(!d){ d = document.createElement('i'); d.className = 'repere repere-' + k; d.setAttribute('aria-hidden', 'true'); pf.appendChild(d); }
+    if(k === 'x'){ d.style.left = (v - R.left) + 'px'; d.style.top = '0'; d.style.height = Math.max(pf.clientHeight, pf.scrollHeight) + 'px'; }
+    else { d.style.top = (v - R.top + pf.scrollTop) + 'px'; d.style.left = '0'; d.style.width = pf.clientWidth + 'px'; } }); }
+function glisserPf(g, e){ const pf = g.n.closest('.pf'), W = pf.clientWidth || 1, fin = v => Math.round(v*20)/20;
+  if(!g.r0){ g.r0 = g.n.getBoundingClientRect(); g.cib = ciblesPf(g, pf); }
+  let ddx = e.clientX - g.x0, ddy = e.clientY - g.y0; const r = g.r0;
+  if(g.agrandir){ let w = Math.max(16, r.width + ddx), h = Math.max(12, r.height + ddy);
+    const bx = presPf([r.left + w], g.cib.x), by = presPf([r.top + h], g.cib.y); if(bx) w += bx.d; if(by) h += by.d; reperesPf(pf, bx && bx.t, by && by.t);
+    g.pl = fin(w/W*100); g.ph = fin(h/W*100); g.n.classList.add('pf-l', 'pf-h'); g.n.style.setProperty('--pfl', g.pl); g.n.style.setProperty('--pfh', g.ph); g.taillePf = true; g.bouge = true;
+    const q = g.n.getBoundingClientRect(), cx = r.left - q.left, cy = r.top - q.top;   // son coin haut gauche ne bouge pas (une rangée alignée à droite le ferait partir vers la gauche)
+    if(Math.abs(cx) > .3 || Math.abs(cy) > .3){ g.dx = fin((parseFloat(g.n.style.getPropertyValue('--pfdx')) || 0) + cx/W*100); g.dy = fin((parseFloat(g.n.style.getPropertyValue('--pfdy')) || 0) + cy/W*100); g.n.style.setProperty('--pfdx', g.dx); g.n.style.setProperty('--pfdy', g.dy); g.coin = true; }
+    return; }
+  const bx = presPf([r.left + ddx, (r.left + r.right)/2 + ddx, r.right + ddx], g.cib.x), by = presPf([r.top + ddy, (r.top + r.bottom)/2 + ddy, r.bottom + ddy], g.cib.y);
+  if(bx) ddx += bx.d; if(by) ddy += by.d; reperesPf(pf, bx && bx.t, by && by.t);
+  g.dx = fin((+g.m.dx || 0) + ddx/W*100); g.dy = fin((+g.m.dy || 0) + ddy/W*100); g.n.style.setProperty('--pfdx', g.dx); g.n.style.setProperty('--pfdy', g.dy); g.libre = true; g.bouge = true; }
 function ciblesCarte(L, part){   // le centre de la carte, et les bords et centres des autres parties
   const C = {x: [50], y: [50]};
   Object.keys(L).forEach(k => { const o = L[k]; if(k === part || k === 'uphoto' || !o || o.cache || o.x === undefined) return;
@@ -1506,8 +1554,8 @@ scene.addEventListener('pointermove', e => {
     else if(g.mode === 'bouger'){ w.x = arrondi(v.x + dx/g.W*100); w.y = arrondi(v.y + dy/g.H*100); reperes(g.boite, aimanter(w, 'bouger', g.cibles, AIMANT/g.W*100, AIMANT/g.H*100)); }   // V58
     else { const k = glisseDe(g); if(Math.abs(k.x) > .05) w.cx = borne(v.cx - dx/k.x); if(Math.abs(k.y) > .05) w.cy = borne(v.cy - dy/k.y); }
     g.w = w; g.bouge = true; poserPart(g.part, w); return; }
-  if(FLUXP() && g.n.closest('.pf')){ if(!g.agrandir){ const W = g.n.closest('.pf').clientWidth || 1;   /* V103 (Luc : « des zones imposées » ; « tout doit se déplacer au pixel près comme dans les énigmes ») : glissé librement, rien ne le range */
-    const fin = v => Math.round(v*20)/20; g.dx = fin((+g.m.dx || 0) + (e.clientX - g.x0)/W*100); g.dy = fin((+g.m.dy || 0) + (e.clientY - g.y0)/W*100); g.n.style.setProperty('--pfdx', g.dx); g.n.style.setProperty('--pfdy', g.dy); g.libre = true; g.bouge = true; } return; }   // au 1/20 de % : au pixel près
+  if(FLUXP() && g.n.closest('.pf')){ glisserPf(g, e); return; }   /* V103 (Luc : « des zones imposées » ; « tout doit se déplacer au pixel près comme dans les énigmes ») : glissé librement, rien ne le range ;
+     V105 : son rond blanc l'agrandit (largeur, hauteur) ; les pointillés montrent qu'il s'aligne sur un autre (bords, centre) */
   const dx = (e.clientX - g.x0)/g.W*100, dy = (e.clientY - g.y0)/g.H*100, s = g.n.style, txt = g.n.classList.contains('texte');
   const c = g.n.parentNode, P = noeuds.get(g.id).pousse || 0, kx = AIMANT/g.W*100, ky = AIMANT/((c && c.clientHeight) || g.H)*100;
   if(!g.cibles) g.cibles = ciblesPage(g);   // V58 : les alignements de la page
@@ -1532,10 +1580,16 @@ const lacher = e => {
   if(g.photo){ g.n.classList.remove('cadrage'); if(g.bouge) rappel('quandInterieur', g.id, {ix: g.w.ix, iy: g.w.iy}); return; }   // V88
   if(g.dedans){ if(g.bouge) rappel('quandCarte', g.part, g.w); return; }   // V54 : la fiche type a changé
   if(!g.bouge){ if(e.type === 'pointerup' && g.deja && !g.agrandir && ecrivable(g.n)) ecrire(g.id); return; }   // touché une 2e fois : on écrit dedans
+  if(g.taillePf){ rappel('quandChange', g.id, Object.assign({pl: g.pl, ph: g.ph}, g.coin ? {dx: g.dx, dy: g.dy} : {})); return; }   // V105 : sa taille dans le parcours (en % de la largeur de la page)
   if(g.libre){ rappel('quandChange', g.id, {dx: g.dx, dy: g.dy}); return; }   // V103 : sa place libre (en % de la largeur de la page)
   rappel('quandChange', g.id, g.agrandir ? {l: g.l, h: g.h} : {x: g.x, y: g.y});
 };
 scene.addEventListener('pointerup', lacher); scene.addEventListener('pointercancel', lacher);
+scene.addEventListener('pointermove', e => { const d = ECR; if(!d || e.pointerId !== d.ptr || geste) return; if(Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 8) return;   // V105 : l'élément qu'on écrivait, glissé : il se déplace
+  ECR = null; const id = d.id; finirEcrire(); const o = noeuds.get(id); if(!o || !edition) return; e.preventDefault(); if(choisi !== id) choisir(id, true);
+  prendreEl({pointerId: d.ptr, pointerType: d.pt, clientX: d.x0, clientY: d.y0, target: o.n}, o.n, id, true, true); if(geste) geste.seuil = 0; try{ scene.setPointerCapture(d.ptr); }catch(er){} });
+['pointerup', 'pointercancel'].forEach(t => scene.addEventListener(t, e => { if(ECR && e.pointerId === ECR.ptr) ECR = null; }));
+scene.addEventListener('dragstart', e => { if(edition && (ECR || ecrit)) e.preventDefault(); });   // V105 : le texte choisi ne part pas en « glisser-déposer » : c'est l'élément qui se déplace
 function choisir(id, parLaMain){
   if(ecrit && ecrit !== id) finirEcrire();
   if(enq && enq.n.dataset.fpart && (id || null) !== choisi) delete enq.n.dataset.fpart;   // V54 : une autre carte (ou rien) : plus de partie choisie dedans
@@ -1571,10 +1625,11 @@ window.Jeu = {
     ['reecouter', 'envoyer'].concat(window.ECRAN_COMMUN ? ['ecran'] : []).forEach(k => { const x = document.createElement('span'), al = E.allureT(env.t[k]);   /* V104 D : « Lire sur l'écran commun » */ x.className = al.cls; x.style.cssText = al.style; x.dataset.envt = k; const s = document.createElement('span'); s.className = 'contenu'; s.textContent = (k === 'reecouter' ? '↻ ' : '') + env[k]; x.appendChild(s); a.appendChild(x); });
     o.n.appendChild(a); },
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
-  version: 104, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 105, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
-  pageDonnees: () => pageCourante() || null,   // V73 : la page jouée, telle quelle (pour les essais)
+  pageDonnees: () => pageCourante() || null,
+  mesure(id){ const o = noeuds.get(id), pf = o && o.n.closest('.pf'); if(!pf || !o.n.offsetWidth) return null; const W = pf.clientWidth || 1, r = v => Math.round(v*10)/10; return {l: r(o.n.offsetWidth/W*100), h: r(o.n.offsetHeight/W*100)}; },   // V105 : la taille d'un élément du parcours (en % de la largeur de la page)   // V73 : la page jouée, telle quelle (pour les essais)
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
   edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); VOIR = null; const avant = edition; edition = !!on; if(avant && !edition && window.Enigmes && Enigmes.oublierPieges) Enigmes.oublierPieges(); document.body.classList.toggle('edition', edition); if(!edition) geste = null; else couper();   // V58 : « Modifier » : plus de partie en direct   // V104 : chaque « Essayer » : l'annonce des pièges peut revenir (une fois)
     clearTimeout(tJouer); fonduSons = .3; sonsPage(!edition ? pageCourante() : null);   // V63 : « Essayer » : ses fonds sonores ; « Modifier » : le silence
@@ -1620,7 +1675,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=104';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=105';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

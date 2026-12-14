@@ -555,6 +555,7 @@ function normPage(p){
              fonds: L.map(x => normFond(x, d)),
              elements: tableau(p.elements) || [],
              mises: {tel: Object.assign({}, m.tel || {}), pc: Object.assign({}, m.pc || {})}};
+  if(p.hors === true) q.hors = true; if(p.espace === true) q.espace = true;   // V105 : une page de l'espace de jeu (Bienvenue, Mes jeux…) ou hors parcours (l'ami) le reste au rechargement (avant, ces marques se perdaient : Bienvenue passait devant l'Accueil)
   if(typeof p.ia === 'string' && p.ia) q.ia = p.ia;   // V86 : l'énigme de « Création de l'histoire » d'où vient la page
   const tr = p.transition;   // V29 : comment on quitte la page
   if(tr && typeof tr === 'object' && tr.type !== 'aucune' && TRANSITIONS.some(x => x[0] === tr.type)) q.transition = {type: tr.type, duree: Math.max(.5, Math.min(5, +tr.duree || 1.5))};
@@ -990,8 +991,9 @@ function changer(direct){
 
 /* ---------- annuler, refaire : ↶ ↷ (Ctrl+Z, Ctrl+Y) ---------- */
 let histo = [], pos = -1, tNote = 0;
+var GEL_HISTO = 0;   // V105 : pendant que l'IA finit un tableau ou le jeu, ↶ ne note rien : toute la finition = UN pas d'annulation
 function noter(){
-  clearTimeout(tNote); tNote = 0;
+  clearTimeout(tNote); tNote = 0; if(GEL_HISTO) return;
   const s = sansDates(P);
   if(histo[pos] !== s){ histo = histo.slice(0, pos + 1); histo.push(s); if(histo.length > 100) histo.shift(); pos = histo.length - 1; }
   majAnnuler();
@@ -1061,7 +1063,8 @@ function brancher(){
     const eI = trouver(p.elements, id); if(eI && eI.type === 'bloc') rendreQ(p); else rendreFiche(); };
   m.quandChange = (id, patch) => { const p = pageCourante(); if(!p) return; const eE = trouver(p.elements, id), mE = mise(p, format, id);
     if(eE && eE.type === 'espace'){ patch = Object.assign({}, patch); if('h' in patch) pousser(p, format, +mE.y + +mE.h, +patch.h - +mE.h, id); patch.x = 0; patch.l = 100; }   // V43 : un espace plus haut pousse ce qui est dessous ; toujours toute la largeur
-    Object.assign(mE, patch); if(eE && eE.type === 'bloc' && /^f-/.test(eE.bloc) && ('l' in patch || 'h' in patch)) synchroFiches(p, eE);   // V54 : toutes les cartes ont la taille de la fiche type
+    Object.assign(mE, patch); mE.main = true; delete mE.ia;   // V105 : placé à la main par Luc : rien ne le range de lui-même
+    if(eE && eE.type === 'bloc' && /^f-/.test(eE.bloc) && ('l' in patch || 'h' in patch)) synchroFiches(p, eE);   // V54 : toutes les cartes ont la taille de la fiche type
     if(eE && eE.type === 'bloc' && /^f-/.test(eE.bloc) && ('l' in patch || 'h' in patch)) rangerCartes(p, eE);   // V84 : les autres cartes se rangent
     changer(true); rendreFiche(); const e = trouver(p.elements, id); if(e && e.type === 'bloc'){ if(famille === 'enigme') rendreQ(p); else if(famille === 'param') rendreParam(p); else if(famille === 'persos') rendrePersosPage(p); } };
   m.quandOrdre = (id, avant) => { const p = pageCourante(); if(!p || !estPerso(jeuCourant())) return;   // V102 : en colonne, glisser un élément change son ordre (les deux formats)
@@ -1721,8 +1724,9 @@ function rendreCote(){
   $('jeuTitre').textContent = estPerso(j) ? (persoVue === 'espace' ? 'L’espace de jeu' : 'Création d’un jeu personnalisé') : 'Les jeux'; $('jeuNom').hidden = estPerso(j); $('app').classList.toggle('perso', estPerso(j)); $('persoCreer').hidden = !estPerso(j);   // V94 ; V104 : « LES JEUX »
   const bouton = p => `<button type="button" data-p="${esc(p.id)}" aria-pressed="${onglet === 'page' && p.id === sel.page}">${p.type === 'enigme' ? '<i class="ic" aria-hidden="true">🗝</i>' : p.type === 'parametrage' ? '<i class="ic" aria-hidden="true">⚙</i>' : p.type === 'personnages' ? '<i class="ic" aria-hidden="true">👥</i>' : ''}${esc(p.nom || 'Sans nom')}</button>`;
   $('pages').innerHTML = j.pages.filter(p => !estPerso(j) || vueDe(p) === persoVue).map(bouton).join('');   // V104 F : l'espace de jeu ou le parcours
-  $('pagesCote').innerHTML = (j.cote || []).map(bouton).join('');
-  $('coteTitre').hidden = $('pagesCote').hidden = !(j.cote || []).length;
+  const cote = (j.cote || []).filter(p => !estPerso(j) || vueDe(p) === persoVue);   // V105 : « Mis de côté » suit aussi l'espace de jeu ou le parcours
+  $('pagesCote').innerHTML = cote.map(bouton).join('');
+  $('coteTitre').hidden = $('pagesCote').hidden = !cote.length;
   $('ecranOuvrir').hidden = estPerso(j); $('ecranOuvrir').setAttribute('aria-pressed', String(!!(FENW && FENW.cle === 'ecran')));   // V104 D : l'écran commun (une page à part, hors du jeu)
   const c = $('cote'), b = c.querySelector('[data-p][aria-pressed="true"]');   // sur le téléphone, la page ouverte reste visible dans la bande
   if(b && c.scrollWidth > c.clientWidth + 2){ const r = b.getBoundingClientRect(), rc = c.getBoundingClientRect(); if(r.left < rc.left) c.scrollLeft += r.left - rc.left - 10; else if(r.right > rc.right) c.scrollLeft += r.right - rc.right + 10; }
@@ -2023,28 +2027,40 @@ function basculerBloque(p, id){ const m = mise(p, format, id); if(m.bloque) dele
   document.querySelectorAll('[data-bloque]').forEach(b => { if(b.dataset.bloque !== id) return; b.setAttribute('aria-pressed', String(!!m.bloque)); b.textContent = libBloque(!!m.bloque); }); }
 const ligneBloque = (p, e) => e ? `<div class="rangee r-bloque"><button type="button" class="petit b-bloque" data-bloque="${esc(e.id)}" aria-pressed="${bloqueDe(p, e.id)}" title="Bloqué : il ne se déplace plus en le glissant dans l’aperçu (il se règle toujours)">${libBloque(bloqueDe(p, e.id))}</button></div>` : '';
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-bloque]'); if(!b) return; const p = pageCourante(); if(p && trouver(p.elements, b.dataset.bloque)) basculerBloque(p, b.dataset.bloque); });
+/* V105 (Luc, 14/12 : « un clic droit sur un élément de l'aperçu doit tout donner, sans passer par la colonne de droite ») : partout (pages, parcours, espace de jeu,
+   fenêtres, blocs), le même menu : écrire, gras, italique, la police, la taille et la couleur des lettres, l'alignement ; une touche : son allure (Pleine, Contour…) et sa couleur ;
+   la largeur et la hauteur du bloc (dans le parcours : sa vraie taille) ; devant, derrière ; Bloquer / Débloquer ; le cacher ou le supprimer. Au téléphone : l'appui long */
+const ENCRES_PF = [['#113e39', 'Encre'], ['#096457', 'Vert'], ['#925117', 'Brun'], ['#b87e32', 'Or'], ['#c2412d', 'Rouge'], ['#2f6fb3', 'Bleu'], ['#14201d', 'Noir'], ['#ffffff', 'Blanc']];
+const POLICES_CTX = flux => (flux ? [['georgia', 'Georgia'], ['arial', 'Arial']] : []).concat(POLICES.map(x => [x[0], x[1]]));
+const AVEC_LETTRES = ['texte', 'touche', 'question', 'photo', 'fiche', 'carte', 'mesjeux', 'recap', 'ami'];
 function menuElement(id, x, y){
   const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
   sel.el = id;
   const blocE = e.type === 'bloc', T0 = blocE ? 16 : 18, bacE = blocE && e.bloc === 'pions';   // V39 : le bac des pions n'a ni lettres ni alignement   // V37 : un bloc d'énigme : ses lettres, sa taille, sa place ; il se cache au lieu de se supprimer
-  const BORNES = {taille: [8, 200, 2, ''], l: [3, 100, 2, ' %'], h: [2, 100, 1, ' %']};
+  const flux = fluxPg(p), BORNES = {taille: [8, 200, 2, ''], l: [3, 100, 2, ' %'], h: [2, 100, 1, ' %'], pl: [4, 100, 1, ' %'], ph: [2, 150, 1, ' %']};
   const ligne = (k, lib, v) => `<div class="ctx-pas"><span>${lib}</span><button type="button" data-a="${k}-" aria-label="${lib} : moins">−</button><output>${String(Math.round(v*10)/10).replace('.', ',')}${BORNES[k][3]}</output><button type="button" data-a="${k}+" aria-label="${lib} : plus">+</button></div>`;
+  const pts = (pre, L, v, orig) => `<div class="ctx-pts" role="group">${orig ? `<button type="button" class="ctx-pt ctx-pt0" data-a="${pre}" aria-pressed="${!v}" title="${esc(orig)}" aria-label="${esc(orig)}">⊘</button>` : ''}${L.map(([c, t]) => `<button type="button" class="ctx-pt" data-a="${pre}${c}" aria-pressed="${v === c}" style="background:${c}" title="${esc(t)}" aria-label="${esc(t)}"></button>`).join('')}</div>`;
+  const taille0 = () => { const m = mise(p, format, e.id); return +m.taille || (flux ? (e.type === 'touche' ? 16 : 17) : T0); };
   const dessiner = () => {
-    const m = mise(p, format, e.id), plein = !!(m.plein && e.type === 'image'), txt = e.type === 'texte' || e.type === 'touche';
+    const m = mise(p, format, e.id), plein = !!(m.plein && e.type === 'image'), txt = e.type === 'texte' || e.type === 'touche', lettres = AVEC_LETTRES.includes(e.type) || (blocE && !bacE);
     let h = `<p class="ctx-titre">${TYPES[genre(e)][0]} ${esc(nomDe(e))}</p>`;
     if(e.type === 'espace') return h + ligne('h', 'Sa hauteur', +m.h) + '<p class="ctx-note">Tout ce qui est dessous suit.</p>'   // V43
       + '<hr><button type="button" role="menuitem" class="danger" data-a="sansespace"><i aria-hidden="true">✕</i><span>Retirer l’espace</span></button>';
     if(txt) h += `<button type="button" role="menuitem" data-a="ecrire"><i aria-hidden="true">✎</i>Écrire le texte</button>`;
-    if(txt || (blocE && !bacE)) h += `<div class="ctx-ligne"><button type="button" role="menuitemcheckbox" data-a="gras" aria-checked="${grasDe(e)}"><b>G</b>&nbsp;Gras</button><button type="button" role="menuitemcheckbox" data-a="italique" aria-checked="${!!e.italique}"><em>I</em>&nbsp;<em>Italique</em></button></div>`;
+    if(lettres) h += `<div class="ctx-ligne"><button type="button" role="menuitemcheckbox" data-a="gras" aria-checked="${grasDe(e)}"><b>G</b>&nbsp;Gras</button><button type="button" role="menuitemcheckbox" data-a="italique" aria-checked="${!!e.italique}"><em>I</em>&nbsp;<em>Italique</em></button></div>`;
+    if(lettres && !blocE){ const L = POLICES_CTX(flux), P0 = L.find(z => z[0] === e.police); h += `<div class="ctx-pas ctx-pol"><span>Police</span><button type="button" data-a="pol-" aria-label="La police d’avant">‹</button><output>${esc(P0 ? P0[1] : 'D’origine')}</output><button type="button" data-a="pol+" aria-label="La police suivante">›</button></div>`; }
     if(e.type === 'texte' || (blocE && !bacE)) h += `<div class="ctx-ligne" role="group" aria-label="L'alignement">${ALIGNS.map(([v, t]) => `<button type="button" role="menuitemradio" class="ctx-al" data-a="align:${v}" aria-checked="${(m.align || 'left') === v}" title="${t}" aria-label="${t}">${icAlign(v)}</button>`).join('')}</div>`;   // V56 : les logos de Windows
-    if(txt || (blocE && !bacE)) h += ligne('taille', 'Taille du texte', +m.taille || T0);
-    if(!plein) h += ligne('l', 'Largeur', +m.l) + ligne('h', 'Hauteur', +m.h);
-    if(!plein) h += '<hr><div class="ctx-ligne"><button type="button" role="menuitem" data-a="espace:dessus">⇡ Un espace au-dessus</button><button type="button" role="menuitem" data-a="espace:dessous">⇣ Un espace au-dessous</button></div>';   // V43
+    if(lettres) h += ligne('taille', 'Taille du texte', taille0());
+    if(lettres && !blocE) h += `<div class="ctx-lib">La couleur des lettres</div>` + pts('coul:', flux ? ENCRES_PF : ENCRES, e.type === 'touche' ? e.encre || '' : e.couleur || '', 'D’origine');
+    if(e.type === 'touche'){ const st = styleEff(p, e); h += `<div class="ctx-lib">Son allure</div><div class="ctx-ligne ctx-style" role="group" aria-label="Son allure">${STYLES_T.map(([k, t]) => `<button type="button" role="menuitemradio" data-a="tstyle:${k}" aria-checked="${st === k}">${t}</button>`).join('')}</div>`
+      + `<div class="ctx-lib">Sa couleur</div>` + pts('tfond:', flux ? COULEURS_PF : COULEURS_TOUCHE, e.couleur || '', 'D’origine'); }
+    if(!plein) h += flux ? '<hr>' + ligne('pl', 'Largeur', lirePf(m, e.id, 'pl')) + ligne('ph', 'Hauteur', lirePf(m, e.id, 'ph')) : '<hr>' + ligne('l', 'Largeur', +m.l) + ligne('h', 'Hauteur', +m.h);
+    if(!plein && !flux) h += '<div class="ctx-ligne"><button type="button" role="menuitem" data-a="espace:dessus">⇡ Un espace au-dessus</button><button type="button" role="menuitem" data-a="espace:dessous">⇣ Un espace au-dessous</button></div>';   // V43
     h += `<hr><div class="ctx-ligne"><button type="button" role="menuitem" data-a="devant">Mettre devant</button><button type="button" role="menuitem" data-a="derriere">Mettre derrière</button></div>
-      <button type="button" role="menuitemcheckbox" data-a="bloquer" aria-checked="${!!m.bloque}"><i aria-hidden="true">${m.bloque ? '🔓' : '🔒'}</i>${m.bloque ? 'Débloquer' : 'Bloquer à sa place'}</button>
+      <button type="button" role="menuitemcheckbox" data-a="bloquer" aria-checked="${!!m.bloque}" title="Bloqué : il ne bouge plus quand on le touche ou le glisse (il se règle toujours)"><i aria-hidden="true">${m.bloque ? '🔓' : '🔒'}</i>${m.bloque ? 'Débloquer' : 'Bloquer à sa place'}</button>
       <button type="button" role="menuitem" data-a="reglages"><i aria-hidden="true">⚙</i>Tous ses réglages</button>
       ${blocE ? (p.type === 'enigme' && !bacE ? '<hr><button type="button" role="menuitem" data-a="cacher"><i aria-hidden="true">◌</i>Cacher ce bloc</button>' : '')
-        : '<hr><button type="button" role="menuitem" class="danger" data-a="suppr"><i aria-hidden="true">🗑</i><span>Supprimer</span></button>'}`;
+        : `<hr><button type="button" role="menuitem" data-a="masquer"><i aria-hidden="true">◌</i>Le cacher ${format === 'tel' ? 'sur le téléphone' : 'sur l’ordinateur'}</button><button type="button" role="menuitem" class="danger" data-a="suppr"><i aria-hidden="true">🗑</i><span>Supprimer</span></button>`}`;
     return h;
   };
   ouvrirCtx(dessiner(), x, y, (a, b) => {
@@ -2053,14 +2069,20 @@ function menuElement(id, x, y){
     if(a.indexOf('espace:') === 0){ fermerCtx(); insererEspace(p, e, a.slice(7)); return; }   // V43
     if(a === 'sansespace'){ fermerCtx(); retirerEspace(p, e); return; }
     if(a === 'cacher'){ fermerCtx(); const bl = (p.enigme.blocs || []).find(x => x.id === e.bloc); if(bl) bl.cache = true; sel.el = null; changer(true); rendreCalques(); return; }
+    if(a === 'masquer'){ fermerCtx(); m.cache = true; sel.el = null; changer(true); rendreCalques(); rendreFiche(); etat('Caché ' + (format === 'tel' ? 'sur le téléphone' : 'sur l’ordinateur') + ' (son œil, dans son dossier, le remontre)', 'info'); return; }
     if(a === 'reglages'){ fermerCtx(); ficheOuverte = true; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); } const c = blocE ? $(panneauBlocs(p)).querySelector('.q-ligne.ouvert') : $('calques').querySelector('.dossier'); if(c) c.scrollIntoView({block: 'start', behavior: RM ? 'auto' : 'smooth'}); return; }
     if(a === 'suppr'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.querySelector('span').textContent = 'Sûr ? Toucher encore'; return; } fermerCtx(); supprimerEl(p, e); return; }
     if(a === 'gras' || a === 'italique'){ basculer(e, a); rendreFiche(); redessinerCtx(dessiner(), a); return; }
     if(a === 'bloquer'){ basculerBloque(p, e.id); redessinerCtx(dessiner(), a); return; }   // V100
-    if(a.indexOf('align:') === 0) m.align = a.slice(6);
+    if(a === 'pol-' || a === 'pol+'){ const L = POLICES_CTX(flux), i = L.findIndex(z => z[0] === e.police), k = (i + (a === 'pol+' ? 1 : -1) + L.length + 1) % (L.length + 1);   // le dernier pas : « D’origine »
+      if(k === L.length) delete e.police; else e.police = L[k][0]; }
+    else if(a.indexOf('coul:') === 0){ const c = a.slice(5), k = e.type === 'touche' ? 'encre' : 'couleur'; if(c) e[k] = c; else delete e[k]; }
+    else if(a.indexOf('tstyle:') === 0) e.style = a.slice(7);
+    else if(a.indexOf('tfond:') === 0){ const c = a.slice(6); if(c) e.couleur = c; else delete e.couleur; }
+    else if(a.indexOf('align:') === 0) m.align = a.slice(6);
     else if(a === 'devant' || a === 'derriere') ordre(p, e, a === 'devant');
-    else if(/^(taille|l|h)[+-]$/.test(a)){
-      const k = a.slice(0, -1), [mini, maxi, saut] = BORNES[k], v = k === 'taille' ? (+m.taille || T0) : +m[k];
+    else if(/^(taille|l|h|pl|ph)[+-]$/.test(a)){
+      const k = a.slice(0, -1), [mini, maxi, saut] = BORNES[k], v = k === 'taille' ? taille0() : k === 'pl' || k === 'ph' ? lirePf(m, e.id, k) : +m[k];
       const nv = Math.min(maxi, Math.max(mini, Math.round((v + (a.slice(-1) === '+' ? saut : -saut))*10)/10));
       if(e.type === 'espace' && k === 'h') pousser(p, format, +m.y + +m.h, nv - +m.h, e.id);   // V43 : ce qui est dessous suit
       m[k] = nv;
@@ -2248,7 +2270,7 @@ function rendreCalques(){
     : FENW && FENW.cle === 'sous' ? ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'enigme', 'chrono', 'transition'] : p.type === 'fenetre' ? (p.zone ? ['fond', 'titre', 'texte', 'image', 'video', 'touche'] : ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son'])   // V98 : une zone : sans son   // V97 : une fenêtre
     : typ === 'enigme' || !typ && !estPerso(jeuCourant()) && p.type !== 'fenetre' ? ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'enigme', 'chrono', 'transition']   // V99 (Luc) : « Énigme(s) » entre Son et la Chronologie, sur chaque tableau
     : typ ? ['fond', typ, 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition']   // V63 : les sons, juste après les touches   // V37 (Luc : « image, texte, titre, touche, chronologie de la page, en plus de ce qu'il y a déjà ») ; V38 : le paramétrage aussi
-    : estPerso(jeuCourant()) && p.hors && p.espace ? ['fond', 'parcours', 'carte', 'mesjeux', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V104 F : les pages de l'espace de jeu (Bienvenue, Mes jeux…)
+    : estPerso(jeuCourant()) && p.espace ? ['fond', 'parcours', 'carte', 'mesjeux', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V104 F : les pages de l'espace de jeu (Bienvenue, Mes jeux…)
     : estPerso(jeuCourant()) && p.hors ? ['fond', 'parcours', 'ami', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V104 E : la page de l'ami (hors parcours)
     : estPerso(jeuCourant()) ? ['fond', 'parcours', 'question', 'photo', 'fiche', 'recap', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V102 : le parcours (son style, ses fenêtres), les fiches, le carnet, le lien internet   // V94 : le questionnaire : ses questions, ses demandes photo
     : ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition'];
@@ -2605,6 +2627,7 @@ function actEl(p, e, m, k, v){   // V56 : la ligne d'outils d'un titre, d'un tex
   else if(k === 'align') m.align = v || 'left';
   else if(k === 'fond'){ if(!v || v === COULEURS_TOUCHE[0][0]) delete e.couleur; else e.couleur = v; }   // la couleur de la touche (la 1re : celle de toujours)
   else if(k === 'style') e.style = FORMES_T.some(x => x[0] === v) ? v : 'plein';   // V67 : plein, contour, flou ou sans
+  else if(k === 'tcoul'){ if(v) e.couleur = v; else delete e.couleur; }   // V105 : sa couleur (« D’origine » : celle de son style)
   else if(k === 'bord'){ if(v) e.bord = v; else delete e.bord; }   // V67 : son bord
   else if(k === 'attoui' || k === 'attplace'){ e.attente = Object.assign({}, e.attente || {});   // V83 : la fenêtre d'attente
     if(k === 'attoui'){ if(v === '0') e.attente.non = true; else delete e.attente.non; } else { if(v === 'milieu') delete e.attente.place; else e.attente.place = v; } }
@@ -2671,6 +2694,17 @@ function majSonT(e){ const n = $('fSonVolL'); if(n) n.hidden = !e.clic; }
    « Le bloc » d'une touche, comme celui d'un bloc d'énigme : le cadre (e.style : plein, contour, flou, sans), son fond (e.couleur), son bord (e.bord), sa largeur, sa hauteur ;
    puis « Une image » (e.image, de la galerie) : la touche devient cette image, un carré au premier choix ; son texte dessus, dessous ou caché (e.imageTexte). */
 const FORMES_T = [['plein', 'Plein'], ['contour', 'Contour'], ['flou', 'Flou'], ['sans', 'Sans']];
+/* V105 (Luc : « des touches vertes et des touches beige sans comprendre où ça se choisit ») : en haut du dossier de chaque touche (et dans son clic droit) : « Son allure » :
+   Pleine / Contour / Floue / Sans cadre, et sa couleur. Dans le parcours, sans choix de Luc, son style vient de ce qu'elle fait (la touche principale : Pleine, verte ;
+   une touche secondaire comme « ← Retour » ou « S'identifier » : Contour ; un lien de l'en-tête : Sans cadre) : le dossier montre ce style-là */
+const STYLES_T = [['plein', 'Pleine'], ['contour', 'Contour'], ['flou', 'Floue'], ['sans', 'Sans cadre']];
+const COULEURS_PF = [['#096457', 'Vert du parcours'], ['#113e39', 'Encre'], ['#925117', 'Brun'], ['#b87e32', 'Or'], ['#c2412d', 'Rouge'], ['#2f6fb3', 'Bleu'], ['#6b3fa0', 'Violet'], ['#5b3a29', 'Bois']];
+const accPf = p => { const j = jeuCourant(); return !!(j && (j.pages || []).filter(q => !q.cote && !q.hors)[0] === p); };
+function styleEff(p, e){ if(FORMES_T.some(x => x[0] === e.style)) return e.style; return fluxPg(p) && Parcours.styleTouche ? Parcours.styleTouche(e, accPf(p)) : 'plein'; }
+function ligneAllureT(p, e, A){ const st = styleEff(p, e), t = (STYLES_T.find(x => x[0] === st) || STYLES_T[0])[1];
+  return `<div class="ligne-to" id="fAllureT"><span class="lib-to" title="Pleine (la touche principale), Contour (une touche secondaire), Floue ou Sans cadre ; et sa couleur">Son allure</span>`
+    + dd(esc(t), STYLES_T.map(([k, l]) => ddOpt(A('style', k), st === k, l)).join(''), {cls: 'ot-dd ot-style', titre: 'Le style de la touche'})
+    + ddCoul('Sa couleur', v => A('tcoul', v), e.couleur || '', fluxPg(p) ? COULEURS_PF : COULEURS_TOUCHE, 'fond') + '</div>'; }
 const BORDS_T = COULEURS_TOUCHE.concat([['#ffffff', 'Blanc'], ['#14201d', 'Noir']]);
 const formeT = e => ['contour', 'flou', 'sans'].includes(e.style) ? e.style : 'plein';
 let toImage = '';   // la touche dont la galerie de l'image est ouverte
@@ -2699,7 +2733,7 @@ function fenAttT(e){
   return h + '</div>';
 }
 function blocTouche(e, LH){
-  const f = formeT(e), A = (k, v) => 'el:' + k + '|' + v, im = e.image && trouver(P.images, e.image);
+  const f = styleEff(pageCourante(), e), A = (k, v) => 'el:' + k + '|' + v, im = e.image && trouver(P.images, e.image);   // V105 : le style qu'on voit (dans le parcours : celui proposé)
   let h = `<div id="fBlocT">${qTitre('Le bloc')}<div class="oui-non"><span>Le cadre</span><div class="seg">${FORMES_T.map(([k, t]) => qPuce(A('style', k), f === k, t)).join('')}</div></div>`;
   if(f !== 'sans') h += '<div class="ligne-coul">'
     + (f !== 'contour' ? `<span class="lib">Son fond</span>${ddCoul('Son fond', v => A('fond', v), COULEURS_TOUCHE.some(c => c[0] === e.couleur) ? e.couleur : COULEURS_TOUCHE[0][0], COULEURS_TOUCHE, 'fond', true)}` : '')
@@ -2748,9 +2782,14 @@ function encadreQ(e){
       + '<p class="aide">Puis, pour chaque chose demandée, les mêmes cases photo que dans le parcours (un personnage : ses 8 côtés et les mannequins ; une pièce : plusieurs photos).</p>';
   if(e.type === 'carte') return qTitre('Ce qu’elle montre') + `<label class="champ"><span class="lib">Sous le titre</span><textarea rows="2" data-qch="sous" placeholder="Ce qu’elle propose.">${esc(e.sous || '')}</textarea></label>`   // V104 F : l'idée de ChatGPT (des cartes illustrées) ; tout se change
       + `<div class="oui-non"><span class="lib">Son pictogramme</span>${segQ('picto', [['livre', 'Le livre et la loupe'], ['maison', 'La maison et le crayon'], ['boutique', 'La boutique'], ['', 'Aucun']], e.picto || '')}</div>`
-      + `<div class="oui-non"><span class="lib">Quand on la touche</span>${segQ('fct', [['mesjeux', 'Mes jeux'], ['creerJeu', 'Créer un nouveau jeu'], ['acheter', 'Acheter un nouveau jeu'], ['rien', 'Rien']], (e.fonction || {}).type || 'rien')}</div>`;
+      + `<div class="oui-non"><span class="lib">Quand on la touche</span>${segQ('fct', [['mesjeux', 'Mes jeux'], ['creerJeu', 'Créer un nouveau jeu'], ['acheter', 'Acheter un nouveau jeu'], ['rien', 'Rien']], (e.fonction || {}).type || 'rien')}</div>`
+      + qTitre('Son cadre') + cadreLignes((k, v) => 'pfc:' + k + '|' + v, e.cadre, {forme: 'plein', coins: 'arrondi', fond: true});   // V105 : son cadre (son titre : la ligne d'outils, plus haut)
   if(e.type === 'mesjeux') return qTitre('Ses mots') + [['sansNom', 'Un jeu sans nom', 'Mon jeu personnalisé'], ['enCours', 'Un jeu en cours', 'En cours de création'], ['envoye', 'Un jeu envoyé', 'Envoyé : nous préparons votre jeu'], ['reprendre', 'Sa touche', 'Reprendre'], ['exemple', 'Le nom montré dans l’atelier', 'Les mystères de Mamie']]
       .map(([k, l, ph]) => `<label class="champ"><span class="lib">${esc(l)}</span><textarea rows="1" class="t1" data-qch="${k}" placeholder="${esc(ph)}">${esc(e[k] || '')}</textarea></label>`).join('')
+      + qTitre('Sa touche « ' + esc(e.reprendre || 'Reprendre') + ' »') + `<div class="ligne-to"><span class="lib-to">Son allure</span>`   // V105 (Luc : « sa touche Reprendre ») : Pleine / Contour, sa couleur
+      + dd(e.toucheStyle === 'contour' ? 'Contour' : 'Pleine', ddOpt('pfr:style|plein', e.toucheStyle !== 'contour', 'Pleine') + ddOpt('pfr:style|contour', e.toucheStyle === 'contour', 'Contour'), {cls: 'ot-dd ot-style', titre: 'Le style de la touche'})
+      + ddCoul('Sa couleur', v => 'pfr:coul|' + v, e.toucheCouleur || '', COULEURS_PF, 'fond') + '</div>'
+      + qTitre('Le cadre de chaque carte') + cadreLignes((k, v) => 'pfc:' + k + '|' + v, e.cadre, {forme: 'plein', coins: 'arrondi', fond: true})
       + '<p class="aide">Une carte par jeu de ce téléphone (avec un compte : ses réponses y reviennent) : son nom (la réponse « Le nom du jeu »), où il en est, et sa touche. Sans jeu, « Accéder à mes jeux » ouvre la page « Mes jeux : aucun jeu ».</p>';
   if(e.type === 'recap') return qTitre('Le carnet') + '<p class="aide">Il reprend chaque page du parcours : chaque question et sa réponse (« — » si elle est vide), les photos en petit, « Modifier » pour revenir à la page. Ses mots se changent dans « Le parcours ».</p>';
   if(e.type === 'photo') return qTitre('La photo') + `<label class="champ"><span class="lib">Son thème</span><textarea rows="1" class="t1" data-qch="theme" placeholder="Ex. : L’entrée">${esc(e.theme || '')}</textarea></label>`
@@ -2763,6 +2802,11 @@ function brancherEncadreQ(f, e){
     f.insertAdjacentHTML('beforeend', `<div class="onglets-dos q-fenp" role="tablist" aria-label="Sa fenêtre"><button type="button" role="tab" class="dos" data-pfen="photo">La fenêtre « Ajouter une photo »</button></div>`);
     f.querySelector('[data-pfen=photo]').onclick = () => ouvrirFenPf('photo'); }
   if(e.type !== 'question' && e.type !== 'photo' && e.type !== 'fiche' && e.type !== 'ami' && e.type !== 'carte' && e.type !== 'mesjeux') return;
+  if((e.type === 'carte' || e.type === 'mesjeux') && !f.dataset.pfc){ f.dataset.pfc = '1';   // V105 : le cadre des cartes, la touche « Reprendre »
+    f.addEventListener('click', ev => { const b = ev.target.closest('[data-a^="pfc:"], [data-a^="pfr:"]'), e = elCourant(); if(!b || !e || (e.type !== 'carte' && e.type !== 'mesjeux')) return; const a = b.dataset.a, i = a.indexOf('|'), k = a.slice(4, i), v = a.slice(i + 1);
+      if(a.indexOf('pfc:') === 0){ const C = e.cadre = Object.assign({}, e.cadre || {}); if(v) C[k] = v; else delete C[k]; if(!Object.keys(C).length) delete e.cadre; }
+      else if(k === 'style'){ if(v === 'contour') e.toucheStyle = v; else delete e.toucheStyle; } else { if(v) e.toucheCouleur = v; else delete e.toucheCouleur; }
+      changer(true); rendreFiche(); }); }
   const cible = k => e.type === 'question' && k !== 'theme' && k !== 'guide' && k !== 'aide' && k !== 'plus' ? (e.rep || (e.rep = {})) : e;
   f.querySelectorAll('[data-fch]').forEach(t => t.oninput = () => { const [c, k] = t.dataset.fch.split('|'); e.champs = e.champs || {}; e.champs[c] = e.champs[c] || {}; e.champs[c][k] = t.value; changer(true); });   // V102
   f.querySelectorAll('[data-qch]').forEach(t => t.oninput = () => { cible(t.dataset.qch)[t.dataset.qch] = t.value; changer(true); if(t.dataset.qch === 'theme') rendreCalques(); });
@@ -2772,6 +2816,16 @@ function brancherEncadreQ(f, e){
 }
 /* V103 (Luc : « tout doit se déplacer au pixel près comme dans les énigmes […] place libre en % ») : sur une page du parcours, chaque élément (titre, texte, case, fiche, touche)
    a sa place libre, à partir de sa place proposée : glissé dans l'aperçu, ou ici (en % de la largeur de la page). Rien ne le range tout seul */
+/* V105 (Luc : « les touches du parcours ne se règlent pas depuis l'écran (largeur, hauteur) ») : sur une page du parcours (en colonne), « Largeur » et « Hauteur » sont la vraie
+   taille de l'élément (m.pl, m.ph : en % de la largeur de la page ; au départ, sa taille proposée, mesurée dans l'aperçu) ; ailleurs, comme avant (m.l, m.h) */
+const fluxPg = p => !!(p && estPerso(jeuCourant()) && p.type !== 'fenetre' && p.type !== 'ecran' && window.Parcours);
+function mesurePf(id){ const j = M(); try{ return (j && j.mesure && j.mesure(id)) || null; }catch(er){ return null; } }
+function lirePf(m, id, k){ if(+m[k] > 0) return +m[k]; const r = mesurePf(id); return r ? (k === 'pl' ? r.l : r.h) : (k === 'pl' ? 30 : 6); }
+function pasLH(p, e, m){ if(!$('fL')) return;
+  if(fluxPg(p)){ pas($('fL'), () => lirePf(m, e.id, 'pl'), v => { m.pl = v; changer(true); }, {mini: 4, maxi: 100, saut: 1, unite: ' %'});
+    pas($('fH'), () => lirePf(m, e.id, 'ph'), v => { m.ph = v; changer(true); }, {mini: 2, maxi: 150, saut: 1, unite: ' %'}); return; }
+  pas($('fL'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 3, maxi: 100, saut: 2, unite: ' %'});
+  pas($('fH'), () => +m.h, v => { m.h = v; changer(true); }, {mini: 2, maxi: 100, saut: 1, unite: ' %'}); }
 function placeLibre(f, p, e, m){
   if(!estPerso(jeuCourant()) || p.type === 'fenetre' || !window.Parcours || e.type === 'son' || e.type === 'fond' || $('fLibre')) return;
   f.insertAdjacentHTML('beforeend', `<div class="ligne-to" id="fLibre"><span class="lib-to" title="À partir de sa place proposée, en % de la largeur de la page">Sa place libre</span><span class="lib-pas">→</span><div id="fDx"></div><span class="lib-pas">↓</span><div id="fDy"></div></div>`);
@@ -2807,7 +2861,7 @@ function rendreFiche(){
   f.classList.toggle('fiche-to', e.type === 'touche');   // V33 : le dossier d'une touche, serré (Luc : « l'objectif étant de gagner en hauteur »)
   if(e.type === 'touche'){   // V33 : son nom (en haut), sa fonction, puis son allure ; V56 : son allure sur une ligne d'outils ; une vidéo : son carré, son storyboard, son texte
     const fv = e.fonction && e.fonction.type === 'video' ? e.fonction : null, fs = e.fonction && e.fonction.type === 'son' ? e.fonction : null;
-    h += ztO('el|' + e.id, outilsT({A, gras: grasDe(e), ital: !!e.italique, soul: e.souligne || '', scoul: e.souligneCouleur || '', scouls: ENCRES, barre: !!e.barre, police: e.police || '', pol0: 'D’origine', tailleId: 'fTaille',
+    h += ligneAllureT(p, e, A) + ztO('el|' + e.id, outilsT({A, gras: grasDe(e), ital: !!e.italique, soul: e.souligne || '', scoul: e.souligneCouleur || '', scouls: ENCRES, barre: !!e.barre, police: e.police || '', pol0: 'D’origine', tailleId: 'fTaille',
           encre: e.encre || '', encres: ENCRES}))   // V62 : ses outils sous son nom, au bout duquel est le stylo ; V67 : son cadre et son fond sont dans « Le bloc »
       + `<div class="ligne-to"><span class="lib-to" id="lfFct">Sa fonction</span><div id="fFonction" data-lab="lfFct"></div></div>`
       + (estPerso(jeuCourant()) && p.type !== 'fenetre' && window.Parcours ? `<div class="ligne-to"><span class="lib-to" id="lfPlace" title="Une place proposée : de là, elle se glisse où l’on veut dans l’aperçu">Sa place proposée</span><div id="fPlace" data-lab="lfPlace"></div></div>`
@@ -2839,8 +2893,7 @@ function rendreFiche(){
       + ligneBloque(p, e)   // V100
       + htmlEffet(e, e.id);   // V66 : son effet visuel
     f.onclick = clic;
-    pas($('fL'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 3, maxi: 100, saut: 2, unite: ' %'});
-    pas($('fH'), () => +m.h, v => { m.h = v; changer(true); }, {mini: 2, maxi: 100, saut: 1, unite: ' %'});
+    pasLH(p, e, m);   // V105 : dans le parcours, sa vraie largeur et sa vraie hauteur
     const fe = $('fEcrit'); fe.value = e.texte || '';   // V25 (Luc : « je veux pouvoir entrer aussi le texte dans le titre ») : le texte s'écrit aussi ici
     const grandir = () => { fe.style.height = 'auto'; fe.style.height = Math.min(240, fe.scrollHeight + 2) + 'px'; }; requestAnimationFrame(grandir);
     fe.onfocus = () => { const m2 = M(); if(m2 && m2.ecrit && m2.ecrit()) m2.finirEcrire(); };   // on n'écrit pas à deux endroits à la fois
@@ -2917,8 +2970,7 @@ function rendreFiche(){
   }
   placeLibre(f, p, e, m);   // V103
   if($('fL')){
-    pas($('fL'), () => +m.l, v => { m.l = v; changer(true); }, {mini: 3, maxi: 100, saut: 2, unite: ' %'});
-    pas($('fH'), () => +m.h, v => { m.h = v; changer(true); }, {mini: 2, maxi: 100, saut: 1, unite: ' %'});
+    pasLH(p, e, m);   // V105 : dans le parcours, sa vraie largeur et sa vraie hauteur
   }
   if($('fI')){   /* V86 (Luc, 10/12) : « Intérieur » : la photo agrandie dans son cadre (100 % : entière) ; le joystick : la partie montrée (1 % par toucher, tenu : elle glisse) */
     const g = () => { if(!(+m.iz > 100)) delete m.iz; if(m.ix === 50 || m.ix == null) delete m.ix; if(m.iy === 50 || m.iy == null) delete m.iy; changer(true); };
@@ -5731,7 +5783,8 @@ function systemeListe(j, H, L, id){
 function messagesDS(L0){ const L = [];
   (L0 || []).forEach(m => { if(m.local) return; const role = m.qui === 'ia' ? 'assistant' : 'user';   // V104 : les messages de l'atelier (la synthèse, l'avancée de « Continuer tout seul ») ne partent pas
     const t = m.qui === 'ia' ? m.texte + (m.histoire ? '\n<histoire>' + m.histoire + '</histoire>' : '') + (m.enigme ? '\n<enigme>' + m.enigme + '</enigme>' : '') + (m.liste && m.tag ? '\n<' + m.tag + '>' + m.liste + '</' + m.tag + '>' : '')
-      + (m.prop && (m.prop.ops || []).length ? '\n<changements>' + JSON.stringify({ops: m.prop.ops}) + '</changements>\n(' + ({fait: 'Luc a accepté ces changements.', refuse: 'Luc a refusé ces changements.', annule: 'Luc les a acceptés puis annulés.', attente: 'Luc n’a pas encore répondu.', echec: 'Ils n’ont pas pu se faire.'}[m.prop.etat] || '') + ')' : '') : m.texte;   // V104
+      + (m.prop && m.prop.choix && m.prop.choisi < 0 && m.prop.etat === 'attente' ? '\n<changements>' + JSON.stringify({choix: m.prop.choix}) + '</changements>\n(Luc n’a pas encore choisi.)' : '')   // V105
+      + (m.prop && (m.prop.ops || []).length ? '\n<changements>' + JSON.stringify({ops: m.prop.ops}) + '</changements>\n(' + (m.prop.choix ? 'Luc a choisi « ' + (m.prop.choix[m.prop.choisi] || {}).titre + ' ». ' : '') + ({fait: 'Luc a accepté ces changements.', refuse: 'Luc a refusé ces changements.', annule: 'Luc les a acceptés puis annulés.', attente: 'Luc n’a pas encore répondu.', echec: 'Ils n’ont pas pu se faire.'}[m.prop.etat] || '') + ')' : '') : m.texte;   // V104
     if(!t.trim()) return; if(L.length && L[L.length - 1].role === role) L[L.length - 1].content += '\n\n' + t; else L.push({role, content: t}); });
   while(L.length && L[0].role !== 'user') L.shift();
   return L; }
@@ -5780,7 +5833,7 @@ var iaCtrl = null;   // V104 (point 2) : la réponse en cours ; un nouvel envoi 
 const CHAP_IA = id => '\n(Chapitre de l’atelier : ' + id + ')';
 async function envoyerDS(texte, auto){ const j = jeuCourant(); if(!j) return; const H = histDe(j), t = String(texte || '').trim(); if(!t) return;
   const S = sujetDS(j, H); if(!S) return; const L = S.L, id = jOng === 'enigmesH' && S.propose ? 'enigmesH-propositions' : jOng;
-  if(AUTO && !auto) arreterAuto('Tu as repris la main : je m’arrête là. « Continuer tout seul » reprendra où j’en étais.');
+  if(AUTO && !auto) arreterAuto('Tu as repris la main : je m’arrête là. « L’IA finit le jeu d’elle-même » reprendra où j’en étais.');
   if(iaCtrl){ iaCtrl.abort(); iaCtrl = null; }   // compléter ou corriger pendant qu'elle réfléchit : ses deux messages partent ensemble
   if(dictee) arreterDictee(); L.push(Object.assign({qui: 'moi', texte: t}, auto ? {auto: true} : {})); dsErreur = ''; if(!auto) $('dsMsg').value = '';
   const ctrl = iaCtrl = new AbortController(); iaEnCours = true; changer(false); rendreDiscussion();
@@ -5791,8 +5844,8 @@ async function envoyerDS(texte, auto){ const j = jeuCourant(); if(!j) return; co
     else { let en = null, prop = null, an = '';
       if(r.x != null && S.propose){ const ops = S.ops(r.x); if(ops.length) prop = {ops, contradictions: [], risque: '', etat: 'attente'}; }
       else if(r.x != null){ an = instantJeu(j); en = S.poser(r.x); if(!en){ delete ANNULS[an]; an = ''; } }
-      if(r.ch && ((r.ch.ops || []).length || r.ch.risque || (r.ch.contradictions || []).length)) prop = {ops: (prop ? prop.ops : []).concat(r.ch.ops || []), contradictions: r.ch.contradictions || [], risque: r.ch.risque || '', etat: 'attente'};
-      L.push(Object.assign({qui: 'ia', texte: dit || (en || prop ? 'Voici ma proposition.' : '…')}, en || {}, an ? {annul: an} : {}, prop ? {prop} : {}));
+      if(propDe(r.ch)){ const q = propDe(r.ch); if(prop && !q.choix) q.ops = prop.ops.concat(q.ops); prop = q; }   // V105 : ses choix
+      L.push(Object.assign({qui: 'ia', texte: direVrai(dit || (en || prop ? 'Voici ma proposition.' : '…'), r.ch, !!(en || prop))}, en || {}, an ? {annul: an} : {}, prop ? {prop} : {}));
       if(en) etat(S.ok(), 'ok'); else if(prop && S.propose) etat(S.ok(), 'ok');
       if(ag && J_NOMS[ag[1]] && ag[1] !== jOng){ va = ag[1]; const T = sujetDS(j, H, va); if(T && T.L) T.L.push({qui: 'ia', texte: dit}); } } }   // V95 : l'aiguillage : sa phrase suit dans l'autre chapitre
   catch(err){ if(err && err.arrete) return; dsErreur = erreurClaire(err); dsDernier = t; if(auto) L.pop(); }
@@ -5816,7 +5869,7 @@ function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j
   else if(jOng === 'videos') acc = '<h2>Les vidéos</h2><p>L’IA propose les vidéos du jeu (une porte qui s’ouvre, un personnage qui parle…) et écrit la demande de chacune pour Google Flow, à droite.</p>';   // V94
   else if(jOng === 'images') acc = '<h2>Les images</h2><p>L’IA écrit la demande de chaque image pour Google Flow : les personnages (de face, de profil, le pion, en pied), les tableaux (le fond, les photos), les vidéos. Dis-lui ce que tu veux changer : elle l’écrit à droite.</p>';
   else acc = `<h2>Sur quelle histoire veux-tu travailler ?</h2><p>${esc(j.nom || 'Le jeu')} : dis à l’IA ce que tu imagines, ou choisis une façon de commencer.</p>`;
-  const au = AUTO && AUTO.jeu === j.id ? `<div class="ds-auto" role="status"><span>▶ Continuer tout seul : étape ${AUTO.etape + 1} sur ${ETAPES_AUTO.length} — ${esc(ETAPES_AUTO[AUTO.etape][1])}…</span><button type="button" class="petit" id="dsAutoStop">Arrêter</button></div>` : '';   // V104 (point 6) : où elle en est
+  const au = AUTO && AUTO.jeu === j.id ? `<div class="ds-auto" role="status"><span>✨ L’IA finit le jeu : ${AUTO.etape + 1} / ${ETAPES_AUTO.length} : ${esc(ETAPES_AUTO[AUTO.etape][1].toLowerCase())}…</span><button type="button" class="ds-stop" id="dsAutoStop" title="Arrêter" aria-label="Arrêter la finition"><span aria-hidden="true">■</span></button></div>` : '';   // V105 : « 3 / 8 : les tableaux… » et ■   // V104 (point 6) : où elle en est
   z.innerHTML = au + (vide ? `<div class="ds-accueil">${acc}</div>`
     : vus.map(m => `<div class="ds-m ${m.qui === 'ia' ? 'ia' : 'moi'}"><div>${m.qui === 'ia' ? mdLeger(m.texte) : esc(m.texte)}${m.qui === 'ia' && MAJ_DS(m) ? '<span class="ds-maj">' + MAJ_DS(m) + '</span>' : ''}${m.qui === 'ia' ? htmlProp(m, L.indexOf(m)) + (m.annul && ANNULS[m.annul] && !m.prop ? '<div class="ia-prop-b"><button type="button" class="petit" data-annul="' + L.indexOf(m) + '">↶ Annuler ce changement</button></div>' : '') : ''}</div></div>`).join(''))
       + (iaEnCours ? '<div class="ds-m ia"><div class="ds-points" aria-label="L’IA écrit"><span></span><span></span><span></span></div></div>' : '')
@@ -5826,22 +5879,26 @@ function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j
     : jOng === 'concept' ? [['questions', '💬 Que l’IA me pose des questions', 'Une à la fois : pour qui, quel âge, quelle ambiance, quel objectif.', 'Pose-moi tes questions pour trouver le concept du jeu.'],
         ['propose', '✨ Que l’IA propose un concept', 'Elle choisit l’ambiance et l’objectif, et écrit le principe du jeu.', 'Propose-moi un concept pour ce jeu.'],
         ['synthese', '📋 La synthèse', 'Tout le jeu en clair : le concept, l’histoire, les personnages, les tableaux, les énigmes, et l’état des images et des vidéos.', ''],   // V104 (point 5)
-        ['auto', '▶ Continuer tout seul jusqu’au bout', 'L’IA remplit tout ce qui manque, étape par étape, jusqu’à la mise en ligne prête, sans rien écraser.', '']]   // V104 (point 6)
+        ['auto', '✨ L’IA finit le jeu d’elle-même', 'Elle termine tout, étape par étape, jusqu’à de vraies pages jouables et les demandes d’images et de vidéos, sans rien écraser.', '']]   // V104 (point 6)
     : LS ? [['propose', LS.carte[0], LS.carte[1], LS.dem]] : jOng === 'images' ? [['propose', '✨ Que l’IA prépare les demandes', 'Les personnages, les tableaux, les vidéos : tout, d’après l’histoire.', IMG_DEM]] : CARTES_DS;
   $('dsCartes').innerHTML = dsCartesCour.map((c, k) => `<button type="button" class="ds-carte" data-ds="${k}"><b>${c[1]}</b><span>${c[2]}</span></button>`).join('')
-    + (L && !AUTO && (!vide || jOng !== 'concept') ? '<p class="ds-note ds-liens" style="grid-column:1/-1"><button type="button" class="ds-lien" data-dsl="synthese">📋 La synthèse</button><button type="button" class="ds-lien" data-dsl="auto">▶ Continuer tout seul jusqu’au bout</button></p>' : '')
+    + (L && !AUTO && (!vide || jOng !== 'concept') ? '<p class="ds-note ds-liens" style="grid-column:1/-1"><button type="button" class="ds-lien" data-dsl="synthese">📋 La synthèse</button><button type="button" class="ds-lien" data-dsl="auto">✨ L’IA finit le jeu d’elle-même</button></p>' : '')
     + (vide && L && !cleIA ? '<p class="ds-note" style="grid-column:1/-1">Pour parler avec l’IA ici : sa clé, dans « ⚙ Paramètres » (en bas du menu ☰).</p>' : '');
   $('dsCartes').classList.toggle('une', dsCartesCour.length === 1);
-  $('dsBoite').hidden = !L; $('dsNouv').hidden = vide; $('dsEnvoi').disabled = false; $('dsMicro').hidden = !(window.SpeechRecognition || window.webkitSpeechRecognition);   // V104 : la case reste active pendant qu'elle réfléchit
+  $('dsBoite').hidden = !L; $('dsNouv').hidden = vide; $('dsEnvoi').disabled = false; $('dsStop').hidden = !iaEnCours || !iaCtrl; $('dsMicro').hidden = !(window.SpeechRecognition || window.webkitSpeechRecognition);   // V104 : la case reste active pendant qu'elle réfléchit
   z.scrollTop = z.scrollHeight;
 }
 $('dsEnvoi').onclick = () => { if(dictee) arreterDictee(); envoyerDS($('dsMsg').value); };
+$('dsStop').onclick = () => { const c = iaCtrl, j = jeuCourant(); if(!c) return; iaCtrl = null; iaEnCours = false; c.abort();   // V105 : ■ : arrêter la réponse de l'IA
+  const S = j && sujetDS(j, histDe(j)); if(S && S.L) S.L.push({qui: 'ia', texte: 'Arrêté. Rien n’a changé.', arret: true}); changer(false); rendreSujet(); };
 $('dsMsg').addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); if(dictee) arreterDictee(); envoyerDS($('dsMsg').value); } });
 function montrerSynthese(){ const j = jeuCourant(); if(!j) return; const H = histDe(j), S = sujetDS(j, H); if(!S || !S.L) return; S.L.push({qui: 'moi', texte: 'La synthèse du jeu', local: true}, {qui: 'ia', texte: syntheseJeu(j), local: true}); changer(false); rendreDiscussion(); }
-$('dsCartes').onclick = ev => { const l = ev.target.closest('[data-dsl]'); if(l){ if(l.dataset.dsl === 'synthese') montrerSynthese(); else continuerSeul(); return; }
-  const b = ev.target.closest('[data-ds]'), c = b && dsCartesCour[+b.dataset.ds]; if(!c) return; if(c[0] === 'synthese') montrerSynthese(); else if(c[0] === 'auto') continuerSeul(); else envoyerDS(c[3]); };
+$('dsCartes').onclick = ev => { const l = ev.target.closest('[data-dsl]'); if(l){ if(l.dataset.dsl === 'synthese') montrerSynthese(); else confirmerIA('jeu', continuerSeul); return; }
+  const b = ev.target.closest('[data-ds]'), c = b && dsCartesCour[+b.dataset.ds]; if(!c) return; if(c[0] === 'synthese') montrerSynthese(); else if(c[0] === 'auto') confirmerIA('jeu', continuerSeul); else envoyerDS(c[3]); };
 $('dsFil').addEventListener('click', ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j), S = sujetDS(j, H), L = S ? S.L : [];   // V104 : accepter, refuser, ↶, arrêter
-  if(b.id === 'dsAutoStop'){ arreterAuto('Arrêté. Ce qui est fait reste ; « Continuer tout seul » reprendra où j’en étais.'); return; }
+  if(b.dataset.afaire != null){ choisirOnglet('afaire'); return; }   // V105
+  if(b.closest('#dsAutoStop')){ arreterAuto('Arrêté. Ce qui est fait reste ; « L’IA finit le jeu d’elle-même » reprendra où j’en étais.'); return; }
+  if(b.dataset.choix != null){ const [k, i] = b.dataset.choix.split('|').map(Number); if(choisirProp(L[k], i)){ changer(false); rendreDiscussion(); } return; }
   if(b.dataset.propOui != null){ accepterProp(j, L[+b.dataset.propOui]); rendreSujet(); return; }
   if(b.dataset.propNon != null){ const m = L[+b.dataset.propNon]; if(m && m.prop){ m.prop.etat = 'refuse'; changer(false); rendreDiscussion(); } return; }
   if(b.dataset.annul != null){ const k = +b.dataset.annul, m = L[k]; if(m && annulerIA(m.annul)){ const S2 = sujetDS(jeuCourant(), histDe(jeuCourant())), m2 = S2 && S2.L[k]; if(m2){ if(m2.prop) m2.prop.etat = 'annule'; m2.annul = ''; } changer(false); rendreSujet(); etat('C’est annulé ↶', 'ok'); } } });
@@ -6172,17 +6229,24 @@ const PONT_IA = '\nLE PONT ENTRE LES ONGLETS : tu peux aussi proposer des change
   + '{"op": "style", "champ": "graphique|palette|epoque|lumiere|notes", "valeur": "…"} ; {"op": "concept", "champ": "principe|ambianceTexte|joueurs", "valeur": "…"} ; {"op": "histoire", "valeur": "l’histoire complète"} ; '
   + '{"op": "tableau", "titre": "titre exact", "champ": "titre|texte|image|photos|videos|touches|son", "valeur": "…"} ; {"op": "ajouter_tableau", "tableau": {"titre": "…", "texte": "…", "image": "…", "photos": "…", "videos": "…", "touches": "…", "son": "…"}} ; '
   + '{"op": "enigme", "titre": "titre exact", "champ": "titre|histoire|modele|decor|decor2|reponse|indice", "valeur": "…"} ; {"op": "ajouter_enigme", "enigme": {"titre": "…", "histoire": "…", "modele": "q-…", "decor": "…", "decor2": "", "reponse": "…", "indice": "…"}}.\n'
-  + 'Une précision qui vaut pour tout le jeu (« le personnage est brun ») va dans une op « precision » : propose-la. Avant de proposer, relis la bible : signale les contradictions entre les tableaux. Apporte de vraies idées (rebondissements, énigmes adaptées à l’âge et à la difficulté). N’utilise que les noms exacts de la bible. Ne recopie jamais ce JSON ailleurs.';
+  + 'Une précision qui vaut pour tout le jeu (« le personnage est brun ») va dans une op « precision » : propose-la. Avant de proposer, relis la bible : signale les contradictions entre les tableaux. Apporte de vraies idées (rebondissements, énigmes adaptées à l’âge et à la difficulté). N’utilise que les noms exacts de la bible. Ne recopie jamais ce JSON ailleurs.\n'
+  + 'DIRE VRAI (V105) : rien ne change dans le jeu tant que Luc n’a pas touché « Accepter ». N’écris donc jamais « j’ai ajouté », « j’ai écrit », « j’ai modifié », « c’est fait » : écris « Je te propose… ». Tout ce que tu dis vouloir changer DOIT être une op dans <changements> ; ce qui n’y est pas, ne dis pas que tu le fais. '
+  + 'Tiens compte de TOUT ce que Luc a déjà dit dans cette conversation (ses choix, ses refus, ses précisions) : ne repropose pas ce qu’il a refusé, ne le contredis pas ; si sa demande contredit ce qu’il a dit avant, dis-le et demande-lui lequel garder.\n'
+  + 'LES CHOIX : quand il y a plusieurs bonnes façons de faire, ou une contradiction à trancher, propose 2 ou 3 choix : écris-les dans ta réponse, chacun sur sa ligne, « Choix 1 : … », « Choix 2 : … », et mets dans <changements>, au lieu de "ops" : "choix": [{"titre": "Choix 1 : …", "ops": [ … ]}, {"titre": "Choix 2 : …", "ops": [ … ]}]. Luc touche le choix qu’il veut, puis « Accepter ».';
 const CH_RE = /<changements>([\s\S]*?)(<\/changements>|$)/i;
 const OPS_CH = {renommer: ['de', 'vers'], personnage: ['nom', 'champ'], ajouter_personnage: ['personnage'], precision: ['texte'], style: ['champ'], concept: ['champ'], histoire: ['valeur'],
   tableau: ['titre', 'champ'], ajouter_tableau: ['tableau'], enigme: ['titre', 'champ'], ajouter_enigme: ['enigme'],
-  texte_page: ['id', 'valeur'], storyboard: ['id', 'valeur'], touche: ['id'], ajouter_element: ['sorte'], enigme_page: ['enigme'], remplir_enigme: ['enigme']};
+  texte_page: ['id', 'valeur'], storyboard: ['id', 'valeur'], touche: ['id'], ajouter_element: ['sorte'], enigme_page: ['enigme'], remplir_enigme: ['enigme'], ambiance: ['son'], ranger: []};
 const CHAMPS_OP = {personnage: ['age', 'role', 'rang', 'allure', 'nom'], style: ['graphique', 'palette', 'epoque', 'lumiere', 'notes'], concept: ['principe', 'ambianceTexte', 'joueurs', 'difficulte', 'genres'],
   tableau: ['titre', 'texte', 'image', 'photos', 'videos', 'touches', 'son', 'fond'], enigme: ['titre', 'histoire', 'modele', 'decor', 'decor2', 'reponse', 'indice']};
 const persoDe = (j, n) => histDe(j).personnages.find(x => memeNom(x.nom, n)) || fichesJeu(j).find(f => memeNom(f.nom, n));
 function validerOps(j, o, p){   // V104 : une réponse mal formée n'est jamais appliquée : la liste des erreurs (vide : tout va bien)
   const H = histDe(j), E = [];
-  if(!o || typeof o !== 'object' || !Array.isArray(o.ops)) return ['il faut un objet {"ops": [...]}'];
+  if(o && typeof o === 'object' && !Array.isArray(o.ops) && Array.isArray(o.choix)){   // V105 : des choix : chacun ses ops, vérifiées
+    if(!o.choix.length) return ['"choix" est vide'];
+    o.choix.forEach((c, i) => { if(!c || !Array.isArray(c.ops) || !c.ops.length) E.push('le choix ' + (i + 1) + ' n’a pas d’ops'); else validerOps(j, {ops: c.ops}, p).forEach(x => E.push('choix ' + (i + 1) + ', ' + x)); });
+    return E; }
+  if(!o || typeof o !== 'object' || !Array.isArray(o.ops)) return ['il faut un objet {"ops": [...]} (ou {"choix": [...]})'];
   o.ops.forEach((x, i) => { const n = 'op ' + (i + 1);
     if(!x || typeof x !== 'object' || !OPS_CH[x.op]){ E.push(n + ' : « ' + (x && x.op) + ' » n’existe pas'); return; }
     OPS_CH[x.op].forEach(c => { if(x[c] == null || (typeof x[c] === 'string' && !x[c].trim())) E.push(n + ' (' + x.op + ') : il manque « ' + c + ' »'); });
@@ -6198,7 +6262,9 @@ function validerOps(j, o, p){   // V104 : une réponse mal formée n'est jamais 
     if(['texte_page', 'storyboard', 'touche'].includes(x.op)){ if(!p) E.push(n + ' : cette op ne sert que dans une page'); else if(x.id && !(p.elements || []).some(e => e.id === x.id) && !(x.op === 'storyboard' && x.id === 'fond')) E.push(n + ' : l’élément « ' + x.id + ' » n’est pas sur la page'); }
     if((x.op === 'ajouter_element' || x.op === 'enigme_page') && !p) E.push(n + ' : cette op ne sert que dans une page');
     if(x.op === 'remplir_enigme'){ if(!p || p.type !== 'enigme' || !p.enigme) E.push(n + ' : cette page n’a pas d’énigme à remplir'); else if(!x.enigme || typeof x.enigme !== 'object' || Array.isArray(x.enigme) || !String(x.enigme.titre || '').trim()) E.push(n + ' : l’énigme à remplir n’a pas de titre'); }   // V104 : l'ancien « Construire avec une IA » (remplirGPT)
-    if(x.op === 'ajouter_element' && !['titre', 'texte', 'touche', 'image', 'video'].includes(x.sorte)) E.push(n + ' : la sorte « ' + x.sorte + ' » n’existe pas'); });
+    if(x.op === 'ajouter_element' && !['titre', 'texte', 'touche', 'image', 'video'].includes(x.sorte)) E.push(n + ' : la sorte « ' + x.sorte + ' » n’existe pas');
+    if(x.op === 'ranger' && !p) E.push(n + ' : cette op ne sert que dans une page');
+    if(x.op === 'ambiance'){ if(!p) E.push(n + ' : cette op ne sert que dans une page'); else if(!(window.Sons && Sons.AMB.some(a => 'a:' + a.id === String(x.son)))) E.push(n + ' : l’ambiance « ' + x.son + ' » n’existe pas'); } });
   return E; }
 /* la propagation d'un nom : partout dans le jeu (histoire, personnages, tableaux, énigmes, pages, fiches, demandes d'images) */
 const SANS_TEXTE = new Set(['id', 'image', 'fichier', 'sha', 'affiche', 'vignette', 'cible', 'photo', 'pion', 'video', 'enreg', 'type', 'police', 'couleur', 'bloc', 'modele', 'ia']);
@@ -6248,7 +6314,11 @@ function appliquerOps(j, ops, p){   // V104 : tout ou rien : une erreur au milie
     else if(x.op === 'tableau'){ const t = H.tableaux.find(y => memeNom(y.titre, x.titre)), q = (j.pages || []).find(y => memeNom(y.nom, x.titre));
       if(t) t[x.champ] = String(x.valeur); if(q && x.champ === 'titre'){ q.nom = String(x.valeur); } if(q && x.champ === 'texte'){ const e = q.elements.find(y => y.type === 'texte' && y.style !== 'titre'); if(e) e.texte = String(x.valeur); }
       if(q && x.champ === 'image' && q.fonds && q.fonds[0] && !q.fonds[0].image) q.fonds[0].montrer = String(x.valeur);
-      faits.push('Le tableau « ' + x.titre + ' » : ' + x.champ + (q ? ' (et sa page)' : '')); }
+      if(q && (x.champ === 'photos' || x.champ === 'videos')) lignesIA(String(x.valeur || '')).forEach(t => { if(q.elements.some(e => e.type === 'image' && memeNom(e.attente || '', t))) return; const e = poserElementIA(q, {sorte: x.champ === 'videos' ? 'video' : 'image', titre: t, storyboard: t}); (faits.ajoutes = faits.ajoutes || []).push(e.id); });   // V105 : chaque image prévue a sa place sur la page
+      let nT = 0; if(q && x.champ === 'touches') String(x.valeur || '').split(/\n|;/).map(t => t.replace(/^[-•\s]+/, '').trim()).filter(Boolean).forEach(t => {   // V105 (Luc : « la touche Entrer au manoir n'apparaît pas ») : une touche nommée dans le tableau arrive aussi sur sa page
+        if(q.elements.some(e => e.type === 'touche' && memeNom(e.texte, t)) || toucheMemeBut(q, {type: 'suivant'})) return; const e = poserElementIA(q, {sorte: 'touche', texte: t, fonction: 'suivant'});   // V105 : pas deux touches vers la suite
+        (faits.ajoutes = faits.ajoutes || []).push(e.id); nT++; });
+      faits.push('Le tableau « ' + x.titre + ' » : ' + x.champ + (q ? ' (et sa page' + (nT ? ' : ' + nT + ' touche(s) ajoutée(s)' : '') + ')' : '')); }
     else if(x.op === 'ajouter_tableau'){ const n = nouvItem(LST.tableauxH); TABL_CH.forEach(([c]) => { if(x.tableau[c] != null) n[c] = Array.isArray(x.tableau[c]) ? x.tableau[c].join('\n') : String(x.tableau[c]); }); H.tableaux.push(n);
       const q = creerPageTableau(j, n); faits.push('Nouveau tableau : « ' + n.titre + ' » (Les tableaux, et sa page' + (q ? '' : '') + ')'); }
     else if(x.op === 'enigme'){ const e = H.enigmes.find(y => memeNom(y.titre, x.titre)); e[x.champ] = String(x.valeur); const q = (j.pages || []).find(y => y.ia === e.id);
@@ -6258,10 +6328,14 @@ function appliquerOps(j, ops, p){   // V104 : tout ou rien : une erreur au milie
       ['titre', 'histoire', 'modele', 'decor', 'decor2', 'reponse', 'indice'].forEach(c => { if(x.enigme[c] != null) n[c] = String(x.enigme[c]); }); H.enigmes.push(n);
       creerPageEnigme(j, n); faits.push('Nouvelle énigme : « ' + n.titre + ' » (Les énigmes, et sa page dans le jeu)'); }
     else if(x.op === 'texte_page'){ const e = p.elements.find(y => y.id === x.id); e.texte = String(x.valeur); faits.push('« ' + (p.nom || '') + ' » : le texte « ' + String(x.valeur).slice(0, 50) + '… »'); }
-    else if(x.op === 'storyboard'){ if(x.id === 'fond'){ p.fonds[0].montrer = String(x.valeur); faits.push('« ' + (p.nom || '') + ' » : le storyboard du fond'); } else { const e = p.elements.find(y => y.id === x.id); e.montrer = String(x.valeur); faits.push('« ' + (p.nom || '') + ' » : le storyboard de « ' + (e.attente || e.nom || 'l’image') + ' »'); } }
+    else if(x.op === 'storyboard'){ if(x.id === 'fond'){ p.fonds[0].montrer = String(x.valeur); (p.elements || []).filter(e => e.type === 'image' && !e.image && !String(e.montrer || '').trim() && (m => (+m.l || 0) >= 80 && (+m.h || 0) >= 80)(((p.mises || {}).tel || {})[e.id] || {})).forEach(e => { e.montrer = String(x.valeur); }); faits.push('« ' + (p.nom || '') + ' » : le storyboard du fond'); } else { const e = p.elements.find(y => y.id === x.id); e.montrer = String(x.valeur); faits.push('« ' + (p.nom || '') + ' » : le storyboard de « ' + (e.attente || e.nom || 'l’image') + ' »'); } }
     else if(x.op === 'touche'){ const e = p.elements.find(y => y.id === x.id); if(x.texte) e.texte = String(x.texte); if(x.fonction) e.fonction = fonctionIA(j, x.fonction); faits.push('« ' + (p.nom || '') + ' » : la touche « ' + (e.texte || '') + ' »'); }
-    else if(x.op === 'ajouter_element'){ const e = poserElementIA(p, x); faits.push('« ' + (p.nom || '') + ' » : ' + ({titre: 'un titre', texte: 'un texte', touche: 'la touche « ' + (e.texte || '') + ' »', image: 'la photo en attente « ' + (e.attente || '') + ' »', video: 'la vidéo en attente « ' + (e.attente || '') + ' »'})[x.sorte]); }
+    else if(x.op === 'ajouter_element' && (x.sorte === 'texte' || x.sorte === 'titre') && dejaDit(p, x.texte)){ const d = dejaDit(p, x.texte); faits.push('« ' + (p.nom || '') + ' » : « ' + court(x.texte, 50) + ' » n’est pas ajouté : la page le dit déjà (dans ' + nomLisible(d) + ')'); }   // V105 : jamais deux fois la même phrase
+    else if(x.op === 'ajouter_element' && x.sorte === 'touche' && toucheMemeBut(p, fonctionIA(j, x.fonction))){ const d = toucheMemeBut(p, fonctionIA(j, x.fonction)); faits.push('« ' + (p.nom || '') + ' » : la touche « ' + String(x.texte || '') + ' » n’est pas ajoutée : « ' + (d.texte || '') + ' » mène déjà ' + BUT_LIB[d.fonction.type] + ' (pas deux touches vers le même endroit)'); }
+    else if(x.op === 'ajouter_element'){ const e = poserElementIA(p, x); (faits.ajoutes = faits.ajoutes || []).push(e.id); faits.push('« ' + (p.nom || '') + ' » : ' + ({titre: 'un titre', texte: 'un texte', touche: 'la touche « ' + (e.texte || '') + ' »', image: 'la photo en attente « ' + (e.attente || '') + ' »', video: 'la vidéo en attente « ' + (e.attente || '') + ' »'})[x.sorte]); }
     else if(x.op === 'enigme_page'){ const r = enigmeDansPage(j, p, x.enigme); faits.push(r); }
+    else if(x.op === 'ranger'){ const k = rangerPage(p, bougeTout); faits.push('« ' + (p.nom || '') + ' » : la page rangée dans l’ordre de lecture (le titre en haut, le texte, l’image ou l’énigme, les touches en bas)' + (k ? '' : ' : elle l’était déjà')); }   // V105
+    else if(x.op === 'ambiance'){ p.sons = Array.isArray(p.sons) ? p.sons : []; if(!p.sons.some(z => z.son === x.son)){ p.sons.push(normSon({son: String(x.son), volume: 'doux'})); } faits.push('« ' + (p.nom || '') + ' » : l’ambiance « ' + (Sons.nom ? Sons.nom(x.son) : x.son) + ' »'); }   // V105
     else if(x.op === 'remplir_enigme'){ remplirGPT(p, x.enigme); assurerBlocs(p); GPT[p.id] = {fait: sansFenP(QE().normaliser(p.enigme))}; const k = problemesQ(p.enigme).length; faits.push('« ' + p.nom + ' » : l’énigme est remplie' + (k ? ' (' + k + ' point' + (k > 1 ? 's' : '') + ' à revoir)' : '')); }
   }); }
   catch(err){ restaurer(j, avant, avantF); throw {appli: true, m: String(err && err.message || err)}; }
@@ -6269,15 +6343,102 @@ function appliquerOps(j, ops, p){   // V104 : tout ou rien : une erreur au milie
 function fonctionIA(j, f){ const s = String(f || 'suivant').trim();
   if(/^page\s*:/.test(s)){ const n = s.replace(/^page\s*:\s*/, ''), q = (j.pages || []).find(y => memeNom(y.nom, n)); return q ? {type: 'page', cible: q.id} : {type: 'suivant'}; }
   return {type: ['suivant', 'retour', 'accueil', 'demarrer'].includes(s) ? s : 'suivant'}; }
-function poserElementIA(p, x){ const id = nouvelId('e'), bas = Math.min(86, Object.values(p.mises.tel || {}).reduce((m, w) => Math.max(m, (+w.y || 0) + (+w.h || 0)), 0) + 2);
+/* V105 : ce que l'IA ajoute se voit : à la première place libre sous ce qui est sur la page (sans compter ce qui couvre toute la page), devant tout ; s'il n'y a plus de place : en bas, devant */
+function placeLibreIA(p, f, h){ const M = (p.mises || {})[f] || {}, W = Object.keys(M).filter(k => (p.elements || []).some(e => e.id === k) && !M[k].cache).map(k => M[k]).filter(w => !((+w.h || 0) >= 80 && (+w.l || 0) >= 80));
+  const bas = W.reduce((m, w) => Math.max(m, (+w.y || 0) + (+w.h || 0)), 0) + 2; return Math.max(0, Math.min(bas, 97 - h)); }
+function poserElementIA(p, x){ const id = nouvelId('e');
   let e;
   if(x.sorte === 'titre') e = {id, type: 'texte', style: 'titre', texte: String(x.texte || ''), police: 'elegante'};
   else if(x.sorte === 'texte') e = {id, type: 'texte', style: 'normal', texte: String(x.texte || '')};
   else if(x.sorte === 'touche') e = {id, type: 'touche', texte: String(x.texte || 'Continuer'), fonction: fonctionIA(jeuCourant() || {pages: []}, x.fonction)};
   else e = Object.assign({id, type: 'image', image: '', attente: String(x.titre || x.texte || (x.sorte === 'video' ? 'Une vidéo' : 'Une photo')), montrer: String(x.storyboard || x.texte || '')}, x.sorte === 'video' ? {video: true} : {});
   const h = x.sorte === 'touche' ? 7 : x.sorte === 'titre' ? 10 : x.sorte === 'texte' ? 14 : 22;
-  p.elements.push(e); ['tel', 'pc'].forEach(f => { p.mises[f][id] = {x: x.sorte === 'touche' ? 20 : 6, y: Math.min(bas, 100 - h), l: x.sorte === 'touche' ? 60 : 88, h, z: p.elements.length}; });
-  return e; }
+  ['tel', 'pc'].forEach(f => { p.mises = p.mises || {}; p.mises[f] = p.mises[f] || {}; const M = p.mises[f], z = Object.values(M).reduce((m, w) => Math.max(m, +w.z || 0), 0) + 1;
+    M[id] = x.sorte === 'titre' ? Object.assign({y: placeLibreIA(p, f, GAB_TITRE[f].h), z, ia: true}, GAB_TITRE[f]) : {x: x.sorte === 'touche' ? 20 : 6, y: placeLibreIA(p, f, h), l: x.sorte === 'touche' ? 60 : 88, h, z, ia: true};
+    const pareil = (p.elements || []).filter(y => y.type === e.type && (y.type !== 'texte' || (y.style === 'titre') === (e.style === 'titre')) && M[y.id] && !M[y.id].cache).pop();   // V105 : comme ses semblables sur la page (sa colonne, sa taille de lettres)
+    if(pareil){ const w = M[pareil.id]; ['x', 'l', 'taille', 'align'].forEach(k => { if(w[k] != null) M[id][k] = w[k]; }); if(e.type === 'touche' && w.h) M[id].h = w.h; } });
+  if(x.sorte === 'texte' || x.sorte === 'titre' || x.sorte === 'touche'){ const pareil = (p.elements || []).filter(y => y.type === e.type && (y.type !== 'texte' || (y.style === 'titre') === (e.style === 'titre'))).pop(); if(pareil) ['police', 'couleur', 'style'].forEach(k => { if(pareil[k] != null && (k !== 'style' || e.type === 'touche')) e[k] = pareil[k]; }); }
+  p.elements.push(e); return e; }
+/* V105 (le coordinateur, sur la capture : « Le titre « Le hall du manoir » est petit, coincé sous la touche […] Un titre se lit en premier : il va en haut […] L'ordre de lecture :
+   titre, texte, image ou énigme, touches en bas. Le titre dans sa police de titre et à une taille de titre. La règle « ce que Luc a placé ne bouge pas » vaut pour ce que Luc a vraiment
+   déplacé ou bloqué. Si tu ne peux pas le savoir, propose la disposition comme un « Choix » ») : chaque place garde qui l'a faite (ia : posé par l'IA ; main : glissé par Luc ; bloque) */
+const GAB_TITRE = {tel: {x: 5, l: 90, h: 8, taille: 38, align: 'center'}, pc: {x: 10, l: 80, h: 10, taille: 58, align: 'center'}};
+/* V105 (Luc, captures 120-121 : « La mise en page n'est pas faite » ; le coordinateur : « Le rangement doit mesurer la VRAIE hauteur de chaque élément dans l'aperçu […]
+   Il ne doit jamais rien superposer […] titre, texte, les « Ici : … » l'un sous l'autre, l'énigme et ses blocs, l'image, les touches en bas ») :
+   la hauteur de chaque élément se mesure dans l'aperçu, sur le téléphone ET sur l'ordinateur ; un texte prend la hauteur de ses lignes ; un bloc garde sa place
+   (s'il grandit, ce qui est dessous descend d'autant : etendre) ; des écarts réguliers ; ce qui n'est pas dans l'aperçu (un bloc caché) ne bouge pas */
+const rangLecture = e => e.type === 'texte' && e.style === 'titre' ? 0 : e.type === 'texte' ? 1 : e.type === 'bloc' || e.type === 'question' ? 2 : e.type === 'touche' ? 4 : 3;
+const bougeTout = (id, m) => !m.bloque && !m.main, bougeIA = A => (id, m) => !m.bloque && !m.main && (A.includes(id) || !!m.ia);
+const ECART_L = 2;   // l'écart entre deux éléments (en % de la hauteur de la page)
+let MESURES = {};   // p.id → {tel: {id: {h, c}}, pc: …} : ce que chaque élément occupe vraiment dans l'aperçu (h), et la hauteur des lignes d'un texte (c)
+const attendreMs = ms => new Promise(r => setTimeout(r, ms));
+function noeudsApercu(p){ let d = null; try{ d = $('jeu').contentDocument; }catch(e){} const s = d && d.querySelector('#scene'); if(!s) return [];
+  return (p.elements || []).map(e => [e, s.querySelector('[data-id="' + CSS.escape(e.id) + '"]')]).filter(([e, n]) => n && !n.parentElement.closest('[data-id]') && !n.closest('.fenp-boite')
+    && n.getClientRects().length && getComputedStyle(n).display !== 'none' && getComputedStyle(n).visibility !== 'hidden' && !n.classList.contains('rep-non')); }
+function mesureIci(p){ const R = {}; noeudsApercu(p).forEach(([e, n]) => { const H = (n.parentElement && n.parentElement.clientHeight) || 1, c = e.type === 'texte' && n.querySelector('.contenu');
+  R[e.id] = {h: n.offsetHeight / H * 100, c: c ? c.offsetHeight / H * 100 : 0}; }); return R; }
+async function mesurerPage(p){ const f0 = format, R = {};
+  for(const f of [f0, f0 === 'tel' ? 'pc' : 'tel']){ if(format !== f) choisirFormat(f); else appliquer(); await attendreMs(f === f0 ? 250 : 600); R[f] = mesureIci(p); }
+  if(format !== f0){ choisirFormat(f0); await attendreMs(250); }
+  MESURES[p.id] = R; return R; }
+function planLecture(p, f, bouge){ const M = (p.mises || {})[f] || {}, Z = (MESURES[p.id] || {})[f] || null, R = {}, n = v => +v || 0, r1 = v => Math.round(v * 10) / 10;
+  const L = (p.elements || []).filter(e => M[e.id] && !M[e.id].cache && !e.cote && e.type !== 'espace' && !(n(M[e.id].l) >= 80 && n(M[e.id].h) >= 80) && (!Z || Z[e.id]));
+  const hDe = e => { const z = Z && Z[e.id]; return e.type === 'texte' && z && z.c > .5 ? Math.ceil((z.c + .6) * 10) / 10 : n(M[e.id].h) || 7; };   // un texte : la hauteur de ses lignes ; le reste : sa place
+  const vu = e => { const z = Z && Z[e.id]; return e.type === 'bloc' ? n(M[e.id].h) : Math.max(n(M[e.id].h), z ? z.h : 0); };   // ce qui ne bouge pas : ce qu'il occupe à l'écran
+  const fixes = L.filter(e => !bouge(e.id, M[e.id])), mob = L.filter(e => bouge(e.id, M[e.id]));
+  const gene = (y, h, w) => fixes.find(e => { const m = M[e.id]; return y < n(m.y) + vu(e) + ECART_L / 2 && n(m.y) < y + h + ECART_L / 2 && n(w.x) < n(m.x) + n(m.l) && n(m.x) < n(w.x) + n(w.l); });
+  const aCote = (a, b) => n(M[a.id].x) + n(M[a.id].l) <= n(M[b.id].x) + .5 || n(M[b.id].x) + n(M[b.id].l) <= n(M[a.id].x) + .5;
+  const rangs = [];   // ce qui est côte à côte (même hauteur, pas la même colonne) reste sur sa ligne : des cartes, deux photos
+  mob.slice().sort((a, b) => n(M[a.id].y) - n(M[b.id].y)).forEach(e => { const c = rangLecture(e), y0 = n(M[e.id].y);
+    const r = rangs.find(r => r.c === c && r.els.some(x => n(M[x.id].y) < y0 + hDe(e) && y0 < n(M[x.id].y) + hDe(x)) && r.els.every(x => aCote(x, e)));
+    if(r) r.els.push(e); else rangs.push({c, els: [e]}); });
+  rangs.forEach(r => { r.y0 = Math.min(...r.els.map(e => n(M[e.id].y))); r.h = Math.max(...r.els.map(e => n(M[e.id].y) - r.y0 + hDe(e))); });
+  rangs.sort((a, b) => a.c - b.c || a.y0 - b.y0);
+  const poser = (r, y) => { let k = 0, g; while(k++ < 60 && (g = r.els.map(e => gene(y + n(M[e.id].y) - r.y0, hDe(e), M[e.id])).find(Boolean))) y = n(M[g.id].y) + vu(g) + ECART_L;
+    r.els.forEach(e => { R[e.id] = {y: r1(y + n(M[e.id].y) - r.y0), h: hDe(e)}; }); return y + r.h + ECART_L; };
+  let y = 2; rangs.filter(r => r.c < 4).forEach(r => { y = poser(r, y); });
+  const T = rangs.filter(r => r.c === 4), hT = T.reduce((s, r) => s + r.h + ECART_L, 0) - ECART_L;
+  let yt = Math.max(y, 97 - hT); T.forEach(r => { yt = poser(r, yt); });
+  return R; }
+const ecartLecture = (p, bouge) => !RANGEABLE(p) ? [] : ['tel', 'pc'].flatMap(f => { const R = planLecture(p, f, bouge), M = p.mises[f]; return Object.keys(R).filter(id => Math.abs((+M[id].y || 0) - R[id].y) > .4 || Math.abs((+M[id].h || 0) - R[id].h) > .4); });
+const RANGEABLE = p => !p.type || p.type === 'enigme' || p.type === 'tableau';   // les pages spéciales (paramétrage, personnages, fenêtres, l'écran commun) ont leur propre disposition
+function rangerPage(p, bouge){ const bouges = new Set(); p.mises = p.mises || {}; if(!RANGEABLE(p)) return 0;
+  ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; const R = planLecture(p, f, bouge), M = p.mises[f];
+    Object.keys(R).forEach(id => { const e = trouver(p.elements, id); if(Math.abs((+M[id].y || 0) - R[id].y) > .4 || Math.abs((+M[id].h || 0) - R[id].h) > .4){ M[id].y = R[id].y; M[id].h = R[id].h; bouges.add(id); }
+      if(e && e.type === 'texte' && e.style === 'titre'){ if(!(+M[id].taille >= 26)){ Object.assign(M[id], {taille: GAB_TITRE[f].taille, align: GAB_TITRE[f].align}); bouges.add(id); } if(!e.police) e.police = 'elegante'; } }); });
+  return bouges.size; }
+/* « Ajoute un contrôle qui vérifie qu'après rangement, aucun rectangle ne recouvre un autre » : ce qui se recouvre dans l'aperçu (sauf ce qui couvre toute la page) */
+function chevauchements(p){ p = p || pageCourante(); if(!p) return []; let d = null; try{ d = $('jeu').contentDocument; }catch(e){} const s = d && d.querySelector('#scene'); if(!s) return [];
+  const S = s.getBoundingClientRect(), L = noeudsApercu(p).map(([e, n]) => [e, n.getBoundingClientRect()]).filter(([e, r]) => r.width > 2 && r.height > 2 && !(r.width >= S.width * .8 && r.height >= S.height * .8)), out = [];
+  L.forEach(([a, ra], i) => L.slice(i + 1).forEach(([b, rb]) => { const ix = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), iy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top); if(ix > 2 && iy > 2) out.push([nomLisible(a), nomLisible(b)]); }));
+  return out; }
+const court = (t, k) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > k ? t.slice(0, k).replace(/\s+\S*$/, '') + '…' : t; };
+function nomLisible(e){ if(!e) return '';   // « Pas de longues listes de « bloc », « image » […] : des noms lisibles »
+  if(e.type === 'texte') return (e.style === 'titre' ? 'le titre « ' : '« ') + court(e.texte, 38) + ' »';
+  if(e.type === 'touche') return 'la touche « ' + court(e.texte, 30) + ' »';
+  if(e.type === 'bloc') return 'le bloc « ' + (libelle(e) || 'de l’énigme') + ' »';
+  if(e.type === 'image') return e.image ? 'la photo « ' + (libelle(e) || 'de la page') + ' »' : (e.video ? 'la vidéo à faire « ' : 'la photo à faire « ') + court(e.attente || e.montrer || 'sans titre', 30) + ' »';
+  return nomDe(e); }
+const listeLisible = L => L.length <= 5 ? L.join(', ') : L.slice(0, 4).join(', ') + ' et ' + (L.length - 4) + ' autres';
+/* V105 (le coordinateur : « Un état clair à la fin […] « Le tableau est prêt ; il attend 2 images (Flow) : … » ») : ce que la page attend encore (les images et vidéos à faire) */
+const aFaireDe = (j, p) => emplacements(j).filter(s => (!p || s.page === p.id || (s.aussi || []).some(c => c.split('|')[0] === p.id)) && !s.im && String(s.idee || '').trim());
+function phraseAttente(j, p){ const A = aFaireDe(j, p), quoi = p ? 'Le tableau' : 'Le jeu';
+  if(!A.length) return quoi + ' est prêt : il n’attend plus aucune image.';
+  const nV = A.filter(s => s.sorte === 'video' || s.sorte === 'enreg').length, nI = A.length - nV;
+  return quoi + ' est prêt ; il attend ' + [nI ? nI + ' image' + (nI > 1 ? 's' : '') : '', nV ? nV + ' vidéo' + (nV > 1 ? 's' : '') : ''].filter(Boolean).join(' et ') + ' (à faire dans Google Flow)'
+    + (p ? ' : ' + A.map(s => 'n° ' + s.n + ' ' + s.quoi + ' — ' + court(s.idee, 70)).join(' ; ') : '') + '. Sur la page, chacune a sa place : un cadre en pointillés dorés « 📷 À faire ». → voir « Les images à faire ».'; }
+/* V105 (le coordinateur : « Deux touches l'une sous l'autre, toutes deux vers la suite […] : l'IA doit voir le doublon et n'en garder qu'une ») : deux touches qui mènent au même endroit */
+/* V105 (le coordinateur : « « Ici : la grande comtoise… » apparaît deux fois […] Avant d'appliquer un ajout de texte, l'atelier vérifie qu'il ne redit pas une phrase déjà sur
+   la page. Un texte qui contient déjà cette phrase, ou une phrase presque identique, compte comme un doublon ») */
+const normPh = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function dejaDit(p, t){ const n = normPh(t); if(n.length < 10) return null; const W = new Set(n.split(' '));
+  const proche = ph => { const q = normPh(ph); if(!q) return false; const V = new Set(q.split(' ')); let k = 0; W.forEach(w => { if(V.has(w)) k++; }); return 2 * k / (W.size + V.size) >= .85; };
+  return (p.elements || []).find(e => e.type === 'texte' && String(e.texte || '').trim() && (normPh(e.texte).includes(n) || proche(e.texte) || String(e.texte).split(/(?<=[.!?…»])\s+|\n+/).some(proche))) || null; }
+const BUT_LIB = {suivant: 'à la suite', retour: 'en arrière', accueil: 'à l’accueil', demarrer: 'au début du jeu', page: 'à la même page'};
+const memeBut = (a, b) => !!(a && b && a.type && a.type === b.type && BUT_LIB[a.type] && (a.type !== 'page' || a.cible === b.cible));
+const toucheMemeBut = (p, f, sauf) => (p.elements || []).find(e => e.type === 'touche' && e.id !== sauf && e.fonction && memeBut(e.fonction, f));
+function doublonsTouches(p){ const T = (p.elements || []).filter(e => e.type === 'touche' && e.fonction && BUT_LIB[e.fonction.type]), D = [];
+  T.forEach((e, i) => { const d = T.slice(0, i).find(x => memeBut(x.fonction, e.fonction)); if(d) D.push([d, e]); }); return D; }
 function poserReponse(X, rep){ const r = String(rep || '').trim(); if(!r || !X || !X.reponse || !Array.isArray(X.reponse.acceptes)) return false;
   const cl = X.reponse.clavier; if(cl === 'chiffres'){ const d = r.replace(/\D/g, ''); if(!d) return false; X.reponse.acceptes = [d]; } else X.reponse.acceptes = [r]; return true; }
 function enigmeDansPage(j, p, o){   // l'IA d'un tableau crée une vraie énigme : la page devient une énigme (si elle n'en a pas), sinon une nouvelle page d'énigme juste après
@@ -6296,13 +6457,13 @@ const lignesIA = v => String(v || '').split('\n').map(t => t.replace(/^\s*[-•*
 function precedentPage(j, liste, x){ const k = liste.indexOf(x); for(let i = k - 1; i >= 0; i--){ const q = j.pages.find(y => y.ia === liste[i].id); if(q) return q; } return null; }
 function creerPageTableau(j, x){ if(!x.titre.trim() || j.pages.some(p => p.ia === x.id)) return null; const H = histDe(j);
   const p = pageVide(x.titre); p.ia = x.id; p.fonds[0].montrer = [x.fond || x.image].filter(Boolean).join(' ');
-  const pose = (e, w) => { p.elements.push(e); p.mises.tel[e.id] = Object.assign({z: p.elements.length}, w); p.mises.pc[e.id] = Object.assign({z: p.elements.length}, w); };
-  pose({id: nouvelId('e'), type: 'texte', style: 'titre', texte: x.titre, police: 'elegante'}, {x: 6, y: 6, l: 88, h: 10});
+  const pose = (e, w, wpc) => { p.elements.push(e); p.mises.tel[e.id] = Object.assign({z: p.elements.length, ia: true}, w); p.mises.pc[e.id] = Object.assign({z: p.elements.length, ia: true}, wpc || w); };
+  pose({id: nouvelId('e'), type: 'texte', style: 'titre', texte: x.titre, police: 'elegante'}, Object.assign({y: 5}, GAB_TITRE.tel), Object.assign({y: 5}, GAB_TITRE.pc));   // V105 : un titre à une taille de titre
   const T = lignesIA(x.touches), Ph = lignesIA(x.photos), Vi = lignesIA(x.videos);
   const I = Ph.map((v, k) => ({attente: v, montrer: (x.photosD || [])[k] || v})).concat(Vi.map((v, k) => ({attente: v, montrer: (x.videosD || [])[k] || v, video: true})));
   I.forEach((v, k) => pose(Object.assign({id: nouvelId('e'), type: 'image', image: '', attente: v.attente, montrer: v.montrer}, v.video ? {video: true} : {}), {x: 6 + (k % 2) * 46, y: 18 + Math.floor(k / 2) * 20, l: I.length > 1 ? 42 : 88, h: 18}));
   if(x.texte.trim()) pose({id: nouvelId('e'), type: 'texte', style: 'normal', texte: x.texte}, {x: 6, y: 18 + Math.ceil(I.length / 2) * 20 + 2, l: 88, h: 20});
-  (T.length ? T : ['Continuer']).forEach((v, k, A) => pose({id: nouvelId('e'), type: 'touche', texte: v, fonction: {type: 'suivant'}}, {x: 20, y: 90 - (A.length - k) * 9, l: 60, h: 7}));
+  (T.length ? T.slice(0, 1) : ['Continuer']).forEach((v, k, A) => pose({id: nouvelId('e'), type: 'touche', texte: v, fonction: {type: 'suivant'}}, {x: 20, y: 90 - (A.length - k) * 9, l: 60, h: 7}));
   if(x.son.trim()) p.sonIdee = x.son;
   placerPageIA(j, p, precedentPage(j, H.tableaux, x)); return p; }
 function creerPageEnigme(j, e, apres){ if(!e.titre.trim() || j.pages.some(p => p.ia === e.id)) return null; const H = histDe(j), E = QE();
@@ -6591,7 +6752,7 @@ function systemeEnigListe(j, H){
 /* V104 (point 8) : l'IA d'une page (d'un tableau) : elle manipule CE tableau */
 function pageJSON(p){ return {nom: p.nom, type: p.type || 'tableau', fond: {storyboard: (p.fonds && p.fonds[0] && !p.fonds[0].image && p.fonds[0].montrer) || '', choisi: !!(p.fonds && p.fonds[0] && p.fonds[0].image)},
   elements: (p.elements || []).filter(e => !e.cote && e.type !== 'bloc' && e.type !== 'espace').map(e => Object.assign({id: e.id, sorte: e.type === 'image' ? (e.video || estVideo(e) ? 'video' : 'image') : e.type === 'texte' ? (e.style === 'titre' ? 'titre' : 'texte') : e.type},
-    e.texte ? {texte: e.texte} : {}, e.type === 'image' ? {choisie: !!e.image, titre: e.attente || e.nom || '', storyboard: e.montrer || ''} : {}, e.type === 'touche' ? {fonction: (e.fonction || {}).type || 'rien'} : {})),
+    e.texte ? {texte: e.texte} : {}, e.type === 'image' ? {choisie: !!e.image, titre: e.attente || e.nom || '', storyboard: e.montrer || ''} : {}, e.type === 'touche' ? {fonction: (e.fonction || {}).type || 'rien'} : {}, (m => m.main || m.bloque ? {place: 'placé par Luc : ne pas déplacer'} : {})(((p.mises || {}).tel || {})[e.id] || {}))),
   enigme: p.enigme ? {titre: p.enigme.titre, texte: p.enigme.texte, modele: p.enigme.modele, reponses: p.enigme.reponse && p.enigme.reponse.acceptes, indices: p.enigme.indices} : null}; }
 function systemePage(j, H, p){
   return 'Tu es l’auteur des jeux d’énigmes de l’atelier de Luc, et tu travailles avec lui sur UNE page de son jeu. Tu écris en français, simplement, pour des familles. Court, chaleureux, tutoiement.\n\nLA BIBLE DU JEU :\n' + bibleJeu(j)
@@ -6599,7 +6760,8 @@ function systemePage(j, H, p){
     + '\nTon travail : construire CE tableau avec Luc : ses textes, ses touches, ses énigmes (de vraies énigmes de l’atelier), les storyboards de ses photos et vidéos (ce qu’elles doivent montrer, pour l’IA qui dessine). Fais une proposition concrète à chaque fois.\n'
     + 'Tes changements sur la page vont aussi dans <changements> (Luc les accepte), avec ces ops en plus : {"op": "texte_page", "id": "id d’un titre ou d’un texte", "valeur": "…"} ; {"op": "storyboard", "id": "id d’une image ou d’une vidéo (ou \\"fond\\")", "valeur": "ce qu’elle montre"} ; '
     + '{"op": "touche", "id": "…", "texte": "…", "fonction": "suivant|retour|accueil|page:<nom d’une page>"} ; {"op": "ajouter_element", "sorte": "titre|texte|touche|image|video", "texte": "…", "titre": "le titre d’une photo ou d’une vidéo", "storyboard": "…", "fonction": "suivant"} (une photo ou une vidéo s’ajoute « en attente », avec son storyboard) ; '
-    + '{"op": "enigme_page", "enigme": {"titre": "…", "histoire": "ce que lit le joueur", "modele": "q-…", "reponse": "la réponse exacte", "indice": "…", "decor": "sa photo"}} (une vraie énigme sur cette page, ou juste après si elle en a déjà une). Les modèles : ' + P.enigmes.map(x => x.id + ' (' + nomType(x) + ')').join(', ') + '.\n' + (p.type === 'enigme' && p.enigme ? '\nCETTE PAGE EST UNE ÉNIGME. Pour la remplir en entier (texte, réponses, messages, indices, photos ; pour le plan : personnages, trajets, coupable), mets dans <changements> {"op": "remplir_enigme", "enigme": {…}} où {…} est le bloc ci-dessous, rempli. Voici ce qu’il faut savoir :\n' + demandeGPT(p).replace(/^Réponds seulement avec ce bloc[^\n]*\n\n/m, 'Le bloc à remplir :\n') + '\n' : '') + PONT_IA; }
+    + '{"op": "enigme_page", "enigme": {"titre": "…", "histoire": "ce que lit le joueur", "modele": "q-…", "reponse": "la réponse exacte", "indice": "…", "decor": "sa photo"}} (une vraie énigme sur cette page, ou juste après si elle en a déjà une) ; {"op": "ranger"} (range la page dans l’ordre de lecture : le titre en haut, le texte, l’image ou l’énigme, les touches en bas ; ce que Luc a placé ne bouge pas). '
+    + 'Jamais deux touches qui mènent au même endroit (deux touches vers la suite, c’est un doublon : garde-en une, ou fais mener l’autre ailleurs avec l’op touche). Les modèles : ' + P.enigmes.map(x => x.id + ' (' + nomType(x) + ')').join(', ') + '.\n' + (p.type === 'enigme' && p.enigme ? '\nCETTE PAGE EST UNE ÉNIGME. Pour la remplir en entier (texte, réponses, messages, indices, photos ; pour le plan : personnages, trajets, coupable), mets dans <changements> {"op": "remplir_enigme", "enigme": {…}} où {…} est le bloc ci-dessous, rempli. Voici ce qu’il faut savoir :\n' + demandeGPT(p).replace(/^Réponds seulement avec ce bloc[^\n]*\n\n/m, 'Le bloc à remplir :\n') + '\n' : '') + PONT_IA; }
 /* V104 : la réponse de l'IA : sa balise (son chapitre), ses changements ; vérifiée avant d'être appliquée (une seule relance, avec l'erreur) */
 function validerTag(tag, x, j){
   if(tag === 'histoire') return String(x || '').trim().length < 30 ? 'l’histoire est vide ou trop courte' : '';
@@ -6619,18 +6781,37 @@ async function repondreIA(sys, L, signal, re, tag, j, p){   // rend {rep, x (le 
     if(essai++) return {rep, err};
     rep = await appelDS(sys, L.concat([{qui: 'ia', texte: rep}, {qui: 'moi', texte: '(Message de l’atelier, pas de Luc) Ta réponse n’a pas pu être appliquée : ' + err + '. Redonne toute ta réponse, corrigée, dans le même format.'}]), signal); } }
 const erreurClaire = e => e && e.appli ? 'Je n’ai rien changé : un changement n’a pas pu se faire (' + e.m + ').' : raisonIA(e);
+/* V105 (Luc : « l'IA dit qu'elle a ajouté la touche, et rien n'apparaît » ; « qu'elle me propose des choix ») : une proposition : ses ops, ou ses choix (Luc en touche un, qui devient
+   la proposition) ; « Accepter » dit ce qu'il fait ; l'IA qui dit « j'ai ajouté » sans rien proposer : l'atelier le dit à Luc, rien n'a changé */
+function propDe(ch){ if(!ch) return null; const C = Array.isArray(ch.choix) && !Array.isArray(ch.ops) ? ch.choix.filter(c => c && Array.isArray(c.ops) && c.ops.length).map((c, i) => ({titre: String(c.titre || 'Choix ' + (i + 1)), ops: c.ops})) : null;
+  const ops = C ? [] : ch.ops || []; if(!ops.length && !(C && C.length) && !ch.risque && !(ch.contradictions || []).length) return null;
+  return Object.assign({ops, contradictions: ch.contradictions || [], risque: ch.risque || '', etat: 'attente'}, C && C.length ? {choix: C, choisi: -1} : {}); }
+function choisirProp(m, i){ const pr = m && m.prop; if(!pr || pr.etat !== 'attente' || !pr.choix || !pr.choix[i]) return false; pr.choisi = i; pr.ops = pr.choix[i].ops; return true; }
+const DIT_FAIT = /\b(j[’']ai|je viens d[’']|c[’']est)\s+(ajouté|écrit|modifié|changé|mis|placé|créé|remplacé|fait)(?![a-zà-öø-ÿ])/i;
+function direVrai(t, ch, avecProp){ if(!DIT_FAIT.test(t)) return t; const rien = !avecProp && !propDe(ch);
+  return t + (rien ? '\n\n⚠ (L’atelier) Rien n’a changé : l’IA n’a rien proposé à accepter. Redemande-lui : « propose-moi ce changement ».' : '\n\n(L’atelier) Rien n’est encore fait : c’est une proposition. « Accepter » la fait.'); }
+const libAccepter = pr => { const n = (pr.ops || []).length; return 'Accepter' + (pr.choix ? ' le choix ' + (pr.choisi + 1) : '') + ' : faire ' + (n > 1 ? 'ces ' + n + ' changements' : 'ce changement'); };
+function verifierAjouts(m, p, fin){ const A = m && m.prop && m.prop.etat === 'fait' && (m.prop.faits || {}).ajoutes; if(!A || !A.length){ if(fin) fin(); return; }   // fin : quand c'est vérifié (la finition : un seul pas de ↶)   // V105 : ce qui est ajouté se voit-il vraiment dans l'aperçu ?
+  if(!m.prop.ajoutes) m.prop.ajoutes = A.slice(); sel.el = A[A.length - 1]; appliquer(); rendreCalques(); rendreFiche();
+  setTimeout(() => { let d = null; try{ d = $('jeu').contentDocument; }catch(e){} if(!d) return; const sc = d.querySelector('.scene, #scene') || d.body, rs = sc.getBoundingClientRect();
+    const vus = A.filter(id => { const n = d.querySelector('[data-id="' + CSS.escape(id) + '"]'); if(!n) return false; const r = n.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > rs.top && r.top < rs.bottom + 4000 && getComputedStyle(n).visibility !== 'hidden'; });
+    m.prop.verif = vus.length === A.length ? '✓ Ajouté sur la page, et choisi dans l’aperçu.' : '⚠ ' + (A.length - vus.length) + ' élément(s) ajouté(s) ne se voi(en)t pas dans l’aperçu : regarde « ' + (p.nom || 'la page') + ' » ou annule ↶.'; changer(false); rendreIAPage(); if(fin) fin(); }, 400); }
 function accepterProp(j, m, p){ if(!m || !m.prop || m.prop.etat !== 'attente') return;
   const id = instantJeu(j); try{ m.prop.faits = appliquerOps(j, m.prop.ops, p); m.prop.etat = 'fait'; m.annul = id; etat('C’est fait ✓ : ' + m.prop.faits.length + ' changement(s)', 'ok'); }
   catch(e){ delete ANNULS[id]; m.prop.etat = 'echec'; m.prop.erreur = erreurClaire(e); etat(m.prop.erreur, 'err'); }
   changer(true); rendreCote(); }
 function htmlProp(m, k){ const pr = m.prop; if(!pr) return '';
-  let h = '<div class="ia-prop" data-k="' + k + '"><b class="ia-prop-t">' + (pr.etat === 'fait' ? 'Ce qui a changé, et où' : pr.etat === 'refuse' ? 'Proposition refusée' : pr.etat === 'annule' ? 'Annulé ↶' : pr.etat === 'echec' ? 'Rien n’a changé' : 'L’IA propose ces changements') + '</b>';
+  let h = '<div class="ia-prop" data-k="' + k + '"><b class="ia-prop-t">' + (pr.etat === 'fait' ? esc(pr.titre || 'Ce qui a changé, et où') : pr.etat === 'refuse' ? (pr.rangement ? 'Rien n’a bougé' : 'Proposition refusée') : pr.rangement && pr.etat === 'attente' ? 'Ranger la page ?' : pr.etat === 'annule' ? 'Annulé ↶' : pr.etat === 'echec' ? 'Rien n’a changé' : 'L’IA propose ces changements') + '</b>';
+  if(pr.choix && pr.etat === 'attente') h += '<div class="ia-choix" role="group" aria-label="Les choix de l’IA">' + pr.choix.map((c, i) => `<button type="button" data-choix="${k}|${i}" aria-pressed="${pr.choisi === i}">${esc(c.titre)}</button>`).join('') + '</div>'
+    + (pr.rangement ? '<p class="ia-prop-q">« Ranger » : chaque chose va à sa place de lecture ; ce que tu as glissé ou bloqué toi-même ne bouge pas. ↶ le défait.</p>' : pr.choisi < 0 ? '<p class="ia-prop-q">Touche le choix que tu veux : il devient la proposition.</p>' : '');
   const L = pr.etat === 'fait' ? pr.faits || [] : (pr.ops || []).map(resumeOp);
-  h += '<ul>' + L.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+  if(L.length) h += '<ul>' + L.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+  if(pr.verif) h += '<p class="ia-prop-w">' + esc(pr.verif) + '</p>';
+  if(pr.afaire) h += '<div class="ia-prop-b"><button type="button" class="petit" data-afaire="1">📷 Voir « Les images à faire » (' + pr.afaire + ')</button></div>';   // V105
   if((pr.contradictions || []).length) h += '<p class="ia-prop-w">⚠ Contradictions : ' + esc(pr.contradictions.join(' ; ')) + '</p>';
   if(pr.risque) h += '<p class="ia-prop-w">⚠ ' + esc(pr.risque) + '</p>';
   if(pr.erreur) h += '<p class="ia-prop-w">' + esc(pr.erreur) + '</p>';
-  if(pr.etat === 'attente' && (pr.ops || []).length) h += '<div class="ia-prop-b"><button type="button" class="petit principal" data-prop-oui="' + k + '">Accepter</button><button type="button" class="petit" data-prop-non="' + k + '">Refuser</button></div>';
+  if(pr.etat === 'attente' && (pr.ops || []).length) h += '<div class="ia-prop-b"><button type="button" class="petit principal" data-prop-oui="' + k + '" title="Rien ne change avant ce toucher">' + esc(libAccepter(pr)) + '</button><button type="button" class="petit" data-prop-non="' + k + '">Refuser</button></div>';
   if(m.annul && ANNULS[m.annul]) h += '<div class="ia-prop-b"><button type="button" class="petit" data-annul="' + k + '">↶ Annuler</button></div>';
   return h + '</div>'; }
 function resumeOp(x){ const v = s => '« ' + String(s == null ? '' : s).slice(0, 70) + (String(s || '').length > 70 ? '…' : '') + ' »';
@@ -6639,7 +6820,7 @@ function resumeOp(x){ const v = s => '« ' + String(s == null ? '' : s).slice(0,
     histoire: () => 'Réécrire l’histoire générale', tableau: () => 'Le tableau ' + v(x.titre) + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_tableau: () => 'Ajouter le tableau ' + v((x.tableau || {}).titre) + ' (et sa page)',
     enigme: () => 'L’énigme ' + v(x.titre) + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_enigme: () => 'Créer l’énigme ' + v((x.enigme || {}).titre) + ((x.enigme || {}).modele ? ' (' + nomType(trouver(P.enigmes, x.enigme.modele)) + ')' : '') + ', avec sa page',
     texte_page: () => 'Le texte ' + v(x.valeur), storyboard: () => 'Le storyboard ' + v(x.valeur), touche: () => 'La touche ' + v(x.texte || ''), ajouter_element: () => 'Ajouter ' + ({titre: 'un titre', texte: 'un texte', touche: 'une touche', image: 'une photo en attente', video: 'une vidéo en attente'})[x.sorte] + ' ' + v(x.titre || x.texte || ''),
-    enigme_page: () => 'Une vraie énigme sur la page : ' + v((x.enigme || {}).titre), remplir_enigme: () => 'Remplir toute l’énigme de la page : ' + v((x.enigme || {}).titre)}[x.op] || (() => x.op))(); }
+    enigme_page: () => 'Une vraie énigme sur la page : ' + v((x.enigme || {}).titre), remplir_enigme: () => 'Remplir toute l’énigme de la page : ' + v((x.enigme || {}).titre), ranger: () => 'Ranger la page dans l’ordre de lecture (le titre en haut, les touches en bas)', ambiance: () => 'L’ambiance ' + v(x.son)}[x.op] || (() => x.op))(); }
 /* V104 (point 6) : « Continuer tout seul jusqu'au bout » : concept → histoire → personnages → tableaux → énigmes → pages → demandes d'images et de vidéos → prêt.
    Rien de ce que Luc a fait n'est écrasé (seulement les cases vides, et ce qui manque) ; elle montre où elle en est ; elle s'arrête si Luc reprend la main. */
 const ETAPES_AUTO = [['concept', 'Le concept'], ['histoire', 'L’histoire'], ['persosH', 'Les personnages'], ['tableauxH', 'Les tableaux'], ['enigmesH', 'Les énigmes'], ['pages', 'Les pages du jeu'], ['images', 'Les demandes d’images et de vidéos'], ['ligne', 'La mise en ligne prête']];
@@ -6662,9 +6843,10 @@ function fusionListe(H, L, arr){ let n = 0;   // ajoute ce qui manque, remplit l
 async function etapeIA(j, sys, msg, re, tag){ const L = [{qui: 'moi', texte: msg}]; AUTO.ctrl = new AbortController();
   const r = await repondreIA(sys, L, AUTO.ctrl.signal, re, tag, j); if(r.err) throw {m: r.err}; return r; }
 async function continuerSeul(){ const j = jeuCourant(); if(!j || AUTO) return; if(!iaDispo()){ etat('Il faut d’abord la clé de l’IA : « ⚙ Paramètres ».', 'err'); return; }
-  const H = histDe(j), A = AUTO = {jeu: j.id, etape: 0, stop: false, ctrl: null}, dire = t => { H.cechange.push({qui: 'ia', texte: t, local: true}); changer(false); rendreDiscussion(); };
+  const H = histDe(j), A = AUTO = {jeu: j.id, etape: 0, stop: false, ctrl: null}, FAIT = [], dire = t => { if(/^[✓⚠]/.test(t)) FAIT.push(t.replace(/^[✓⚠]\s*/, '')); H.cechange.push({qui: 'ia', texte: t, local: true}); changer(false); rendreDiscussion(); };
+  noter(); GEL_HISTO++;   // V105 : toute la finition = un seul pas de ↶
   if(iaCtrl){ iaCtrl.abort(); iaCtrl = null; iaEnCours = false; }
-  const id0 = instantJeu(j); dire('▶ Je continue toute seule jusqu’au bout. Je ne touche à rien de ce que tu as fait ; écris-moi quand tu veux pour reprendre la main.');
+  const id0 = instantJeu(j); dire('✨ Je finis le jeu moi-même, jusqu’au bout. Je ne touche à rien de ce que tu as fait ; ■ ou un message de toi m’arrête.');
   const imp = importerJeu(j); if(imp) dire('J’ai repris ce que le jeu a déjà (' + imp + ' tableau(x), énigme(s) et personnage(s)).');
   try{
     for(let k = 0; k < ETAPES_AUTO.length; k++){ if(A.stop) return; A.etape = k; rendreDiscussion(); const [et] = ETAPES_AUTO[k];
@@ -6694,9 +6876,9 @@ async function continuerSeul(){ const j = jeuCourant(); if(!j || AUTO) return; i
       if(et === 'ligne'){ const n = reparerSuites(j), pb = verifierJeu(j), F = controlerFlow(j); changer(true);
         dire(pb.length || F.pb.length ? '⚠ Presque prêt. À revoir : ' + pb.concat(F.pb).slice(0, 8).join(' ; ') : '✓ Le jeu est prêt pour la mise en ligne' + (n ? ' (j’ai ajouté ' + n + ' touche(s) « Continuer » là où une page n’avait pas de suite)' : '') + ' : onglet « Mise en ligne ». Les demandes pour Google Flow sont prêtes.'); }
     }
-    histDe(j).cechange.push({qui: 'ia', texte: 'Tout est fait. Voici ce qui a changé.', local: true, annul: id0, prop: {etat: 'fait', ops: [], faits: ['Tout le jeu, étape par étape : ' + ETAPES_AUTO.map(x => x[1]).join(' → ')]}});
+    histDe(j).cechange.push({qui: 'ia', texte: 'Tout est fait. Voici ce que j’ai fait, étape par étape (↶ annule tout d’un coup).\n\n' + phraseAttente(j), local: true, annul: id0, prop: {etat: 'fait', ops: [], titre: 'Ce que l’IA a fini dans le jeu', afaire: aFaireDe(j).length, faits: FAIT.length ? FAIT : ['Tout le jeu, étape par étape : ' + ETAPES_AUTO.map(x => x[1]).join(' → ')]}});
   }catch(err){ if(err && err.arrete || A.stop) return; dire('Je m’arrête : ' + (err && err.m ? 'une réponse de l’IA était mal formée deux fois (' + err.m + '). Rien d’abîmé : ce qui était fait reste, ↶ revient au début.' : erreurClaire(err))); }
-  finally{ if(AUTO === A) AUTO = null; changer(true); try{ rendreCote(); rendreDiscussion(); }catch(e){} } }
+  finally{ if(AUTO === A) AUTO = null; GEL_HISTO = Math.max(0, GEL_HISTO - 1); changer(true); noter(); try{ rendreCote(); rendreDiscussion(); }catch(e){} } }
 /* V104 (point 8) : la conversation compacte, dans chaque page et chaque tableau (à la place de l'ancien formulaire « Construire avec une IA ») */
 var iaPgOuvert = false, iaPgErr = {}, iaPgCtrl = {};
 function cartesPage(p){ const L = [];
@@ -6704,7 +6886,7 @@ function cartesPage(p){ const L = [];
   else L.push(['🗝 Propose une énigme pour ce tableau', 'Propose une vraie énigme pour ce tableau, liée à l’histoire.']);
   L.push(['✍ Réécris le texte', 'Réécris le texte de ce tableau, plus vivant, dans le ton du jeu.']);
   if((p.elements || []).some(e => e.type === 'image' && !e.image) || (p.fonds && p.fonds[0] && !p.fonds[0].image)) L.push(['📷 Décris l’image', 'Écris le storyboard de chaque photo et vidéo en attente de ce tableau (et de son fond).']);
-  L.push(['➜ Une touche pour continuer', 'Ajoute la touche qui mène à la suite, avec un texte qui donne envie.']);
+  L.push(['✨ L’IA finit ce tableau', '', 'finir']);   // V105 (Luc : « que l'IA finisse le travail toute seule ») : à la place de « Une touche pour continuer »
   return L; }
 function rendreIAPage(){ const z = $('pgIA'), p = pageCourante(), j = jeuCourant(); if(!z) return;
   if(!p || !j || p.type === 'fenetre' || p.type === 'ecran' || j.id === (typeof PERSO_ID !== 'undefined' ? PERSO_ID : '')){ z.hidden = true; return; } z.hidden = false;
@@ -6715,8 +6897,9 @@ function rendreIAPage(){ const z = $('pgIA'), p = pageCourante(), j = jeuCourant
     + (iaPgErr[p.id] ? `<p class="j-ia-err" role="alert">${esc(iaPgErr[p.id])}</p>` : '')
     + `<div class="ds-boite ia-c-boite"><textarea class="ia-c-msg" rows="1" placeholder="Écrire à l’IA…" aria-label="Ton message à l’IA pour cette page"></textarea><div class="ds-outils"><span class="ds-vide"></span>`
     + ((window.SpeechRecognition || window.webkitSpeechRecognition) ? '<button type="button" class="ds-micro ia-c-micro" aria-pressed="false" aria-label="Dicter le texte"><span>Dicter</span></button>' : '')
+    + (en ? '<button type="button" class="ds-stop ia-c-stop" title="Arrêter" aria-label="Arrêter la réponse de l’IA"><span aria-hidden="true">■</span></button>' : '')   // V105 : arrêter sa réponse
     + '<button type="button" class="ds-envoi ia-c-envoi" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>'
-    + (vus.length ? '' : '<div class="ds-cartes ia-c-cartes">' + cartesPage(p).map((c, k) => `<button type="button" class="ds-carte" data-pc="${k}"><b>${esc(c[0])}</b></button>`).join('') + '</div>')
+    + '<div class="ds-cartes ia-c-cartes">' + cartesPage(p).map((c, k) => vus.length && c[2] !== 'finir' ? '' : `<button type="button" class="ds-carte${c[2] ? ' ia-finir' : ''}" data-pc="${k}"><b>${esc(c[0])}</b></button>`).join('') + '</div>'   // « L'IA finit ce tableau » reste toujours là
     + (iaDispo() ? '' : '<p class="ds-note">Pour parler avec l’IA : sa clé, dans « ⚙ Paramètres » (en bas du menu ☰).</p>') + '</div>'; }
   z.innerHTML = h; const f = z.querySelector('.ia-c-fil'); if(f) f.scrollTop = f.scrollHeight; }
 async function envoyerPage(t){ const p = pageCourante(), j = jeuCourant(); t = String(t || '').trim(); if(!p || !j || !t) return; const H = histDe(j), L = H.pgechange[p.id] || (H.pgechange[p.id] = []), pid = p.id;
@@ -6724,24 +6907,73 @@ async function envoyerPage(t){ const p = pageCourante(), j = jeuCourant(); t = S
   L.push({qui: 'moi', texte: t}); iaPgErr[pid] = ''; const ctrl = iaPgCtrl[pid] = new AbortController(); changer(false); rendreIAPage();
   try{ const r = await repondreIA(systemePage(j, H, p) + CHAP_IA('page'), L, ctrl.signal, null, '', j, p); if(iaPgCtrl[pid] !== ctrl) return;
     if(r.err){ L.push({qui: 'ia', texte: (sansHist(r.rep).replace(CH_RE, '').trim() || '…') + '\n\n⚠ Je n’ai rien changé : ma réponse était mal formée (' + r.err + ').'}); }
-    else { const tx = sansHist(r.rep).replace(CH_RE, '').trim(); L.push(Object.assign({qui: 'ia', texte: tx || 'Voici ma proposition.'}, r.ch && r.ch.ops && r.ch.ops.length || (r.ch && (r.ch.risque || (r.ch.contradictions || []).length)) ? {prop: {ops: r.ch.ops || [], contradictions: r.ch.contradictions || [], risque: r.ch.risque || '', etat: 'attente'}} : {})); } }
+    else { const tx = sansHist(r.rep).replace(CH_RE, '').trim(); L.push(Object.assign({qui: 'ia', texte: direVrai(tx || 'Voici ma proposition.', r.ch)}, propDe(r.ch) ? {prop: propDe(r.ch)} : {})); } }
   catch(e){ if(e && e.arrete) return; iaPgErr[pid] = erreurClaire(e); }
   finally{ if(iaPgCtrl[pid] === ctrl){ delete iaPgCtrl[pid]; changer(false); if(pageCourante() && pageCourante().id === pid) rendreIAPage(); } } }
 $('pgIA').addEventListener('click', ev => { const b = ev.target.closest('button'), p = pageCourante(), j = jeuCourant(); if(!b || !p || !j) return; const H = histDe(j), L = H.pgechange[p.id] || [];
   if(b.classList.contains('ia-c-tete')){ iaPgOuvert = !iaPgOuvert; rendreIAPage(); if(iaPgOuvert){ const t = $('pgIA').querySelector('.ia-c-msg'); if(t) t.focus(); } return; }
   if(b.classList.contains('ia-c-envoi')){ const t = $('pgIA').querySelector('.ia-c-msg'); envoyerPage(t.value); return; }
-  if(b.dataset.pc != null){ const c = cartesPage(p)[+b.dataset.pc]; if(c) envoyerPage(c[1]); return; }
+  if(b.classList.contains('ia-c-stop')){ const c = iaPgCtrl[p.id]; if(c){ delete iaPgCtrl[p.id]; c.abort(); L.push({qui: 'ia', texte: 'Arrêté. Rien n’a changé.', arret: true}); changer(false); rendreIAPage(); } return; }
+  if(b.dataset.choix != null){ const [k, i] = b.dataset.choix.split('|').map(Number), m = L[k];
+    if(m && m.prop && m.prop.rangement && m.prop.etat === 'attente'){ if(i === 0 && choisirProp(m, 0)){ rangerChoisi(j, m, p); } else { m.prop.choisi = 1; m.prop.etat = 'refuse'; changer(false); rendreIAPage(); } return; }   // V105 : « Ranger la page proprement » / « Ne rien déplacer »
+    if(choisirProp(m, i)){ changer(false); rendreIAPage(); } return; }
+  if(b.dataset.afaire != null){ choisirOnglet('afaire'); setTimeout(() => { const n = document.querySelector('.af[data-cle^="' + CSS.escape(p.id) + '|"]'); if(n) n.scrollIntoView({block: 'center', behavior: RM ? 'auto' : 'smooth'}); }, 250); return; }   // V105 : les images de CETTE page
+  if(b.dataset.pc != null){ const c = cartesPage(p)[+b.dataset.pc]; if(c && c[2] === 'finir') confirmerIA('tableau', () => finirTableau()); else if(c) envoyerPage(c[1]); return; }
   if(b.classList.contains('ia-c-micro')){ dicterDans($('pgIA').querySelector('.ia-c-msg'), b); return; }
-  if(b.dataset.propOui != null){ accepterProp(j, L[+b.dataset.propOui], p); rendreIAPage(); appliquer(); rendreMiseEnPage(); return; }
+  if(b.dataset.propOui != null){ const m = L[+b.dataset.propOui]; accepterProp(j, m, p); rendreIAPage(); appliquer(); rendreMiseEnPage(); verifierAjouts(m, p); return; }
   if(b.dataset.propNon != null){ const m = L[+b.dataset.propNon]; if(m && m.prop){ m.prop.etat = 'refuse'; changer(false); rendreIAPage(); } return; }
   if(b.dataset.annul != null){ const m = L[+b.dataset.annul]; if(m && annulerIA(m.annul)){ const H2 = histDe(jeuCourant()), m2 = (H2.pgechange[p.id] || [])[+b.dataset.annul]; if(m2 && m2.prop) m2.prop.etat = 'annule'; changer(false); rendreIAPage(); etat('C’est annulé ↶', 'ok'); } return; } });
 $('pgIA').addEventListener('keydown', ev => { if(ev.target.classList.contains('ia-c-msg') && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); envoyerPage(ev.target.value); } });
+/* V105 (Luc, 14/12 : « je voulais que l'IA finisse le travail toute seule ») : « ✨ L'IA finit ce tableau » : elle termine toute la page ouverte (textes, titres, touches qui mènent
+   au bon endroit, énigme si elle a sa place, fond et images à faire avec ce qu'elles montrent, ambiance), en s'appuyant sur ce que Luc a fait (rien n'est retiré ni écrasé) ;
+   ses changements s'appliquent sans « Accepter » (Luc a dit Oui avant) ; après : le résumé, et ↶ annule toute la finition d'un coup */
+const FINIR_PAGE = '\nLUC TE DEMANDE DE FINIR CE TABLEAU TOI-MÊME, sans lui poser de question. Termine TOUTE la page : un titre s’il n’y en a pas, ses textes (vivants, dans le ton du jeu), '
+  + 'les touches qui mènent au bon endroit (op touche pour corriger une touche existante, ajouter_element pour celle qui manque, avec "fonction"), une énigme (enigme_page) si elle a sa place dans l’histoire, '
+  + 'le storyboard du fond (op storyboard, id "fond") et de chaque photo ou vidéo à faire, et une ambiance sonore : {"op": "ambiance", "son": "a:<id>"} avec un id parmi : ' + (window.Sons ? Sons.AMB.map(a => a.id).join(', ') : '') + '. '
+  + 'Un titre se lit en premier : en haut, en titre. Pas de touche en double (une seule vers la suite). '
+  + 'CHAQUE photo ou vidéo que tu prévois se pose sur la page : ajouter_element (sorte image ou video, avec son titre et son storyboard : ce qu’elle doit montrer), ou le fond (op storyboard, id "fond") ; une photo à faire déjà sur la page sans storyboard : op storyboard. Rien d’autre ne fait une image. '
+  + 'LIS TOUT ce qui est déjà écrit sur la page (LA PAGE ci-dessus) et ne le répète JAMAIS : aucune phrase déjà présente, même dans un autre texte (l’atelier saute un doublon). '
+  + 'Si une phrase de Luc serait mieux ailleurs (par exemple sortie de son texte pour être un texte à part), ne la recopie pas : propose-le seulement comme un choix, à côté de tes ops : '
+  + '{"ops": [...], "choix": [{"titre": "ce que ça change, en clair", "ops": [...]}]} ; Luc l’accepte ou non. '
+  + 'Garde ce que Luc a déjà placé ou écrit : appuie-toi dessus, améliore-le seulement s’il est vide ou à peine commencé. Mets directement tes ops dans <changements> (sauf ce qui changerait le texte de Luc : un choix, voir plus haut). '
+  + 'Dans ton texte, dis en quelques lignes ce que tu as fini (l’atelier l’applique tout de suite, Luc a déjà dit oui).';
+async function rangerChoisi(j, m, p){ try{ await mesurerPage(p); }catch(e){} if(!m.prop || m.prop.etat !== 'attente') return;   // V105 : « Ranger la page proprement » : mesurer, ranger, vérifier dans l'aperçu
+  accepterProp(j, m, p); m.prop.titre = 'La page est rangée'; appliquer(); rendreMiseEnPage(); rendreIAPage(); await attendreMs(450);
+  const C = chevauchements(p); m.prop.verif = C.length ? '⚠ Encore l’un sur l’autre : ' + C.map(x => x.join(' et ')).join(' ; ') + '. Glisse-les à la main, ou dis-le à l’IA.' : '✓ Vérifié dans l’aperçu : rien ne se recouvre.';
+  changer(false); rendreIAPage(); }
+async function finirTableau(){ const p = pageCourante(), j = jeuCourant(); if(!p || !j) return; if(!iaDispo()){ etat('Il faut d’abord la clé de l’IA : « ⚙ Paramètres ».', 'err'); return; }
+  const H = histDe(j), L = H.pgechange[p.id] || (H.pgechange[p.id] = []), pid = p.id; iaPgOuvert = true;
+  if(iaPgCtrl[pid]) iaPgCtrl[pid].abort();
+  L.push({qui: 'moi', texte: '✨ Finis ce tableau toi-même.'}); iaPgErr[pid] = ''; const ctrl = iaPgCtrl[pid] = new AbortController(); changer(false); rendreIAPage();
+  try{ const r = await repondreIA(systemePage(j, H, p) + FINIR_PAGE + CHAP_IA('page-finir'), L, ctrl.signal, null, '', j, p); if(iaPgCtrl[pid] !== ctrl) return;
+    const tx = sansHist(r.rep).replace(CH_RE, '').trim(), q = propDe(r.ch), ops = q && !q.choix ? q.ops : [];
+    const CX = r.ch && Array.isArray(r.ch.choix) ? r.ch.choix.filter(c => c && Array.isArray(c.ops) && c.ops.length).map((c, i) => ({titre: String(c.titre || 'Choix ' + (i + 1)), ops: c.ops})) : [];   // V105 : ce qui toucherait au texte de Luc : un choix à accepter, à part
+    if(r.err || (!ops.length && !CX.length)){ L.push({qui: 'ia', texte: (tx || '…') + '\n\n⚠ Je n’ai rien changé : ' + (r.err ? 'ma réponse était mal formée (' + r.err + ')' : 'je n’ai rien proposé à faire') + '.'}); return; }
+    if(!ops.length){ L.push({qui: 'ia', texte: tx || 'Je te propose ceci.', prop: {ops: [], contradictions: [], risque: '', etat: 'attente', choisi: -1, choix: CX}}); return; }
+    noter(); GEL_HISTO++; const an = instantJeu(j); let faits;
+    try{ faits = appliquerOps(j, ops, p); }
+    catch(e){ GEL_HISTO--; delete ANNULS[an]; L.push({qui: 'ia', texte: tx + '\n\n' + erreurClaire(e)}); return; }
+    const A = faits.ajoutes || [], aj = faits.ajoutes; appliquer(); rendreMiseEnPage();
+    try{ await mesurerPage(p); }catch(e){}
+    if(rangerPage(p, bougeIA(A))) faits.push('« ' + (p.nom || '') + ' » : ce que l’IA a posé est rangé dans l’ordre de lecture (le titre en haut, les touches en bas)'); faits.ajoutes = aj;
+    doublonsTouches(p).forEach(([a, b]) => faits.push('⚠ « ' + (a.texte || '') + ' » et « ' + (b.texte || '') + ' » mènent toutes deux ' + BUT_LIB[a.fonction.type] + ' : garde-en une, ou fais mener l’autre ailleurs (son dossier, « Sa fonction »)'));
+    const att = phraseAttente(j, p);
+    const m = {qui: 'ia', texte: (tx || 'C’est fini.') + '\n\n' + att, annul: an, finition: true, prop: {ops, faits, contradictions: (r.ch || {}).contradictions || [], risque: (r.ch || {}).risque || '', etat: 'fait', titre: 'Ce que l’IA a fini sur ce tableau', afaire: aFaireDe(j, p).length}};
+    L.push(m);
+    if(CX.length) L.push({qui: 'ia', texte: 'Je te propose aussi ceci. Ça toucherait à ce que tu as écrit : rien ne change avant « Accepter ».', prop: {ops: [], contradictions: [], risque: '', etat: 'attente', choisi: -1, choix: CX}});
+    const ec = [...new Set(ecartLecture(p, bougeTout))].filter(id => !A.includes(id)).map(id => trouver(p.elements, id)).filter(Boolean);
+    if(ec.length) L.push({qui: 'ia', texte: 'Pour que la page se lise dans l’ordre (le titre en haut, puis le texte, l’énigme, l’image, les touches en bas, sans rien qui se recouvre), il faudrait aussi déplacer ce qui était déjà sur la page : '
+      + listeLisible(ec.map(nomLisible)) + '. Je ne sais pas si tu l’as placé toi-même : à toi de choisir.',
+      prop: {ops: [], contradictions: [], risque: '', etat: 'attente', rangement: true, choisi: -1, choix: [{titre: 'Ranger la page proprement', ops: [{op: 'ranger'}]}, {titre: 'Ne rien déplacer', ops: []}]}});
+    changer(true); rendreCote(); appliquer(); rendreMiseEnPage(); verifierAjouts(m, p, () => { GEL_HISTO--; changer(false); noter(); }); etat('L’IA a fini ce tableau ✓ : ' + faits.length + ' changement(s)', 'ok'); }
+  catch(e){ if(e && e.arrete) return; iaPgErr[pid] = erreurClaire(e); }
+  finally{ if(iaPgCtrl[pid] === ctrl){ delete iaPgCtrl[pid]; changer(false); if(pageCourante() && pageCourante().id === pid) rendreIAPage(); } } }
 let dicteeC = null;   // la dictée d'une conversation compacte (une à la fois) : la phrase comprise entre dans la case, ponctuée
-function dicterDans(c, b){ if(dicteeC){ try{ dicteeC.stop(); }catch(e){} dicteeC = null; b.setAttribute('aria-pressed', 'false'); b.querySelector('span').textContent = 'Dicter'; return; } if(!RECO || !c) return;
+function dicterDans(c, b){ if(dicteeC){ try{ dicteeC.stop(); }catch(e){} dicteeC = null; b.setAttribute('aria-pressed', 'false'); b.querySelector('span').textContent = 'Dicter'; b.title = ''; return; } if(!RECO || !c) return;
   const r = new RECO(); r.lang = 'fr-FR'; r.continuous = true; r.interimResults = false;
   r.onresult = ev => { for(let i = ev.resultIndex; i < ev.results.length; i++) if(ev.results[i].isFinal){ const x = joint(c.value, ponctuer(ev.results[i][0].transcript), ''); c.value = x.v; } };
-  r.onend = () => { if(dicteeC === r){ dicteeC = null; b.setAttribute('aria-pressed', 'false'); b.querySelector('span').textContent = 'Dicter'; } };
-  dicteeC = r; try{ r.start(); }catch(e){ dicteeC = null; return; } b.setAttribute('aria-pressed', 'true'); b.querySelector('span').textContent = 'Arrêter'; c.focus(); }
+  r.onend = () => { if(dicteeC === r){ dicteeC = null; b.setAttribute('aria-pressed', 'false'); b.querySelector('span').textContent = 'Dicter'; b.title = ''; b.setAttribute('aria-label', 'Dicter le texte'); } };
+  dicteeC = r; try{ r.start(); }catch(e){ dicteeC = null; return; } b.setAttribute('aria-pressed', 'true'); b.querySelector('span').textContent = '■'; b.title = 'Arrêter'; b.setAttribute('aria-label', 'Arrêter la dictée'); c.focus(); }   // V105 : ■ (le mot dépassait du rond)
 /* ---------- les jeux supprimés (V13, Luc le 05/12) : « Retirer ce jeu » le range dans « Jeux supprimés » (menu ☰), d'où on peut le remettre ;
    l'effacer de là l'efface pour de bon. Une question avant chacun des deux. ---------- */
 function supprimerJeuDemande(j){   // V88 (Luc : « Il y a la proposition renommer, par contre, il n'y a pas la proposition supprimer. Il la faudrait. »)
@@ -6774,7 +7006,14 @@ function demander(titre, texte, oui, action){
   $('confTitre').textContent = titre; $('confTexte').textContent = texte; $('confTexte').hidden = !texte;
   $('confOui').textContent = oui; confOui = action; $('confVoile').hidden = false; setTimeout(() => $('confNon').focus(), 30);
 }
-function fermerConf(){ $('confVoile').hidden = true; confOui = null; }
+function fermerConf(){ $('confVoile').hidden = true; confOui = null; ['confTitre', 'confTexte'].forEach(k => { const n = $(k); n.removeAttribute('contenteditable'); n.oninput = null; }); $('confNon').textContent = 'Annuler'; }
+/* V105 (Luc : « avant, une confirmation […] modifiable comme les autres ») : la question avant que l'IA finisse seule ; ses mots s'écrivent sur place (gardés dans P.motsIA) */
+const MOTS_IA0 = {tableauT: 'Confirmez-vous que l’IA finalise elle-même ce tableau ?', tableauX: 'Elle termine toute la page : textes, titres, touches, énigme si elle a sa place, fond et images à faire, ambiance. Ce que tu as déjà placé ou écrit reste. ↶ annule tout d’un coup.',
+  jeuT: 'Confirmez-vous que l’IA finalise elle-même tout le jeu ?', jeuX: 'Elle termine tout : concept, histoire, personnages, tableaux, énigmes, pages jouables, demandes d’images et de vidéos. Ce que tu as fait reste. ↶ annule tout d’un coup.'};
+const motIA = k => ((P.motsIA || {})[k] || '').trim() || MOTS_IA0[k];
+function confirmerIA(cle, action){ demander(motIA(cle + 'T'), motIA(cle + 'X'), 'Oui', action); $('confNon').textContent = 'Non';
+  [['confTitre', cle + 'T'], ['confTexte', cle + 'X']].forEach(([id, k]) => { const n = $(id); n.setAttribute('contenteditable', 'plaintext-only'); n.spellcheck = false; n.title = 'Ces mots s’écrivent ici';
+    n.oninput = () => { P.motsIA = Object.assign({}, P.motsIA, {[k]: n.textContent.trim()}); if(!P.motsIA[k] || P.motsIA[k] === MOTS_IA0[k]) delete P.motsIA[k]; changer(false); }; }); }
 $('confNon').onclick = fermerConf;
 $('confVoile').addEventListener('click', e => { if(e.target === $('confVoile')) fermerConf(); });
 $('confOui').onclick = () => { const a = confOui; fermerConf(); if(a) a(); };
@@ -7755,7 +7994,7 @@ const PAR_TXT = [['L’en-tête', [['marque', 'Le nom à côté de la boussole']
   ['La photo', [['photoCote', '« Changer de côté » (dans l’appareil photo)'], ['photoAnnuler', '« Annuler » (dans l’appareil photo)'], ['errAppareil', 'L’appareil photo ne s’ouvre pas']]],   // V103 ; V104 : « Annuler »
   ['Le carnet', [['vide', 'Une réponse vide'], ['modifier', '« Modifier »'], ['synthese', 'Ce que l’IA a retenu'], ['enregistre', 'Une réponse enregistrée'], ['recuAutres', 'Les autres photos reçues (« Autre »)']]],
   ['Demander les photos à quelqu’un', [['demPerso', 'Un personnage ({n} : son numéro, {nom} : son nom)'], ['demAnimal', 'L’animal ({nom})'], ['demPiece', 'Une pièce ({nom})'], ['demCachette', 'Une cachette ({nom})'], ['demPerso0', 'Un personnage sans nom ({n})'], ['demAnimal0', 'L’animal sans nom'], ['demPiece0', 'Une pièce sans nom'], ['demCachette0', 'Une cachette sans nom'],   // V104 E
-    ['demAutre', '« Autre »'], ['demAutrePh', 'Ce qui est écrit, en gris, à côté d’« Autre »'], ['demSujet', 'Le sujet de l’e-mail'], ['demRien', 'Rien n’est coché'], ['demPret', 'Le message est prêt'], ['demCopie', 'Le lien est copié'],
+    ['demAutre', '« Autre »'], ['demAutrePh', 'Ce qui est écrit, en gris, à côté d’« Autre »'], ['demSujet', 'Le sujet de l’e-mail'], ['demRien', 'Rien n’est coché'], ['demSmsTel', '« Par texto », sur un téléphone (sa messagerie s’ouvre)'], ['demSmsPc', '« Par texto », sur un ordinateur (le lien est copié)'], ['demMailOk', '« Par e-mail » (et le lien copié)'], ['demPartageOk', '« Partager » : c’est envoyé'], ['demCopie', 'Le lien est copié'],   // V105 : dire vrai
     ['amiCharge', 'L’ami : pendant le chargement'], ['amiAucune', 'L’ami : aucune photo'], ['amiEnvoi', 'L’ami : pendant l’envoi ({n} sur {t})'], ['recuPartie', 'Le message : une partie reçue'], ['recuFiche', 'Sur la fiche : les photos reçues ({nom})']]]];
 const PAR_FEN = [['emploi', 'Mode d’emploi'], ['ia', 'Discuter avec l’IA'], ['espace', 'Mon espace'], ['compte', 'Mon espace, une fois connecté'], ['envoi', 'L’envoi des réponses'], ['photo', 'Ajouter une photo'], ['demande', 'Demander les photos à quelqu’un'], ['amiValider', 'L’ami valide l’envoi'], ['recu', 'Les photos demandées sont arrivées']];   // V104 E
 function marqueSuit(e){ if(!e || !e.marque || !estPerso(jeuCourant())) return; const X = parcoursDe(); if((e.texte || '').trim()) X.textes.marque = e.texte.trim(); else delete X.textes.marque; }   // V104 F : « Énigmaison » : un seul réglage (Le parcours ➜ L'en-tête), le titre de l'accueil est le même
@@ -8046,11 +8285,11 @@ function ouvrirDemAtelier(j, manques){   // les personnes du jeu (leurs côtés)
       cache = {sig, lien}; j.demandes = (Array.isArray(j.demandes) ? j.demandes : []).concat({id: d.suivi.slice(0, 16), cree: Date.now(), liste: L, recu: 0, vu: 0}); demSrv = null; changer(true); }
     const texte = msg + '\n' + cache.lien; DEM_LIEN = cache.lien; etatP('');
     const ouvrir = u => { DEM_LIEN = u; const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); try{ a.click(); }catch(e){} a.remove(); };
-    if(comment === 'sms') ouvrir('sms:?&body=' + encodeURIComponent(texte));
-    else if(comment === 'mail') ouvrir('mailto:?subject=' + encodeURIComponent(T.demSujet) + '&body=' + encodeURIComponent(texte));
-    else if(comment === 'partager'){ try{ await navigator.share({title: T.demSujet, text: msg, url: cache.lien}); }catch(e){} }
-    else { try{ await navigator.clipboard.writeText(texte); etatP(T.demCopie); }catch(e){ etatP(cache.lien); } return; }
-    etatP(T.demPret); };
+    const copier = () => window.Parcours && Parcours.copierTexte ? Parcours.copierTexte(texte) : navigator.clipboard.writeText(texte).then(() => true, () => false);   // V105 : ne dire que ce qui est vrai (comme dans le parcours)
+    if(comment === 'sms'){ if(window.Parcours && Parcours.estTelephone && Parcours.estTelephone()){ ouvrir('sms:?&body=' + encodeURIComponent(texte)); etatP(T.demSmsTel); } else etatP(await copier() ? T.demSmsPc : cache.lien); return; }
+    if(comment === 'mail'){ ouvrir('mailto:?subject=' + encodeURIComponent(T.demSujet) + '&body=' + encodeURIComponent(texte)); etatP(await copier() ? T.demMailOk : cache.lien); return; }
+    if(comment === 'partager'){ let ok = false; try{ await navigator.share({title: T.demSujet, text: msg, url: cache.lien}); ok = true; }catch(e){} etatP(ok ? T.demPartageOk : ''); return; }
+    etatP(await copier() ? T.demCopie : cache.lien); };
   fenPfAtelier('demande', {liste, cacher: navigator.share ? [] : ['partager'], actions: {sms: (e, z) => partir('sms', e, z), mail: (e, z) => partir('mail', e, z), partager: (e, z) => partir('partager', e, z), copier: (e, z) => partir('copier', e, z)}});
   setTimeout(() => { const z = $('pfaVoile'); if(z){ const t = z.querySelector('.pfa-autre'); if(t) t.oninput = () => { if(t.value.trim()) z.querySelector('[data-dc="autre"]').checked = true; }; } }, 0); }
 let DEM_LIEN = '';
@@ -8877,7 +9116,7 @@ const typeCourant = () => (elCourant() || {}).type;
 const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une fonction qui la donne)] ; la chose la plus précise gagne
   ['#pgIA .ia-c-tete', 'Construire avec une IA', 'La conversation de cette page : l’IA connaît tout le jeu (sa bible) et propose des changements sur ce tableau (textes, touches, énigmes, storyboards) ; tu les acceptes ou les refuses, ↶ les annule.'],   // V104
   ['.ia-prop [data-prop-oui]', 'Accepter', 'Les changements proposés se font, partout où il faut ; la liste de ce qui a changé s’affiche, et ↶ revient en arrière.'],
-  ['[data-dsl=auto], .ds-carte[data-ds]', 'Avec l’IA', 'Une proposition pour commencer ; « Continuer tout seul jusqu’au bout » remplit tout ce qui manque, étape par étape, sans rien écraser.'],
+  ['[data-dsl=auto], .ds-carte[data-ds]', 'Avec l’IA', 'Une proposition pour commencer ; « ✨ L’IA finit le jeu d’elle-même » termine tout ce qui manque, étape par étape (après une question), sans rien écraser.'],
   ['.dos.ien-prop', 'Les propositions', 'L’IA propose des énigmes pour ce jeu ; acceptées, elles deviennent de vraies énigmes de l’atelier, avec leur page.'],
   // en haut
   ['#menuBtn', 'Le menu ☰', 'Tes jeux et « ＋ Nouveau jeu », les galeries, tes sauvegardes, ta clé GitHub, et ce mode d\'emploi.'],
@@ -9257,7 +9496,7 @@ function modeAide(on, garder){
 })();
 try{ modeAide(localStorage.getItem(K_AIDE) === '1', false); }catch(e){}
 
-window.Atelier = Object.freeze({demandesFlow: id => demandesFlow(id ? trouver(P.jeux, id) : jeuCourant()), controlerFlow: id => controlerFlow(id ? trouver(P.jeux, id) : jeuCourant()), verifierJeu: id => verifierJeu(id ? trouver(P.jeux, id) : jeuCourant()),   // V104 : pour les essais et pour Claude Code (Google Flow)
+window.Atelier = Object.freeze({chevauchements: () => chevauchements(), rangerIci: async () => { const p = pageCourante(); if(!p) return null; await mesurerPage(p); const n = rangerPage(p, bougeTout); changer(true); appliquer(); rendreMiseEnPage(); await attendreMs(500); return {n, chev: chevauchements(p)}; }, mesurerPage: () => mesurerPage(pageCourante()), aFaire: id => aFaireDe(id ? trouver(P.jeux, id) : jeuCourant(), id ? null : pageCourante()).map(s => ({n: s.n, quoi: s.quoi, page: s.page, idee: s.idee})), demandesFlow: id => demandesFlow(id ? trouver(P.jeux, id) : jeuCourant()), controlerFlow: id => controlerFlow(id ? trouver(P.jeux, id) : jeuCourant()), verifierJeu: id => verifierJeu(id ? trouver(P.jeux, id) : jeuCourant()),   // V104 : pour les essais et pour Claude Code (Google Flow)
   demLien: () => DEM_LIEN, demPhotos: () => Object.keys(DEMPH),   // V104 E : pour l'essai
   photoFlow: async ref => { ref = String(ref || ''); if(ref.indexOf('dem:') === 0){ const j = jeuCourant(); if(!DEMPH[ref] && j) await suivreDemAtelier(j, true); return DEMPH[ref] || ''; }   // V104 E : une photo demandée à quelqu'un
     if(ref.indexOf('srv:') === 0){ try{ await lireConcept(ref.split(':')[1]); }catch(e){} return srcGens(ref); } return flUrl(ref); },   // V104 partie C : l'adresse d'une photo d'origine
