@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-15T12:00:44.439Z",
-  "modifie": "2026-12-15T12:00:42.939Z",
+  "enregistre": "2026-12-15T21:01:15.414Z",
+  "modifie": "2026-12-15T21:01:13.856Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -724,6 +724,12 @@
             "rejoint": "{prenom} a rejoint la partie.",
             "pret": "{prenom} est prêt : touchez « {touche} » pour continuer.",
             "compte": "",
+            "recap": "{n} téléphones : {liste}",
+            "recapUn": "1 téléphone : {liste}",
+            "recapTel": "{telephone} {t} : {noms}",
+            "recapManque": "Il manque le téléphone de {noms} : touche « {telephone} » sous son prénom.",
+            "renum": "Les téléphones sont renumérotés sans trou : {de} ➜ {vers}.",
+            "et": " et ",
             "videos": "Les vidéos, sur quel téléphone ?",
             "videosEnsemble": true,
             "videoAilleurs": "La vidéo passe sur le téléphone de"
@@ -14282,7 +14288,9 @@
               "sortieTxt": "Sortie",
               "rolePlanD": "À toi le plan : avance sur les dalles que les autres te disent.",
               "roleRegle": "Lis la règle, et dis-la vite à {plan} !",
-              "roleRienD": "Le plan est chez {plan}, la règle chez {regle}. Ton tour viendra."
+              "roleRienD": "Le plan est chez {plan}, la règle chez {regle}. Ton tour viendra.",
+              "fond": "",
+              "fondIdee": ""
             },
             "reponse": {
               "gagneTitre": "Le registre est à toi !",
@@ -15064,7 +15072,9 @@
               "sortieTxt": "Sortie",
               "rolePlanD": "À toi le plan : avance sur les dalles que les autres te disent.",
               "roleRegle": "Lis la règle, et dis-la vite à {plan} !",
-              "roleRienD": "Le plan est chez {plan}, la règle chez {regle}. Ton tour viendra."
+              "roleRienD": "Le plan est chez {plan}, la règle chez {regle}. Ton tour viendra.",
+              "fond": "",
+              "fondIdee": ""
             },
             "reponse": {
               "gagneTitre": "Oscar est sorti !",
@@ -15082,6 +15092,684 @@
                   "fond": ""
                 }
               ]
+            }
+          }
+        },
+        {
+          "id": "pg-h-finale",
+          "nom": "L’énigme finale",
+          "fonds": [
+            {
+              "id": "fd-h-finale",
+              "nom": "Fond 1",
+              "couleur": "#14211e",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "id": "emxp42a954k4",
+              "type": "texte",
+              "style": "titre",
+              "texte": "L’énigme finale",
+              "de": "titre.0"
+            },
+            {
+              "id": "emxp42a963hi",
+              "type": "image",
+              "image": "",
+              "de": "photo.0"
+            },
+            {
+              "id": "emxp42a962xt",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Toutes vos découvertes de la nuit sont dans la pochette. Victor murmure : « Le premier chiffre du code de ma porte, puis l’initiale de celui qui a cassé le vase bleu. » Écrivez-les à la suite.",
+              "de": "texte.0"
+            },
+            {
+              "id": "bloc-pieges",
+              "type": "bloc",
+              "bloc": "pieges"
+            },
+            {
+              "id": "bloc-reponse",
+              "type": "bloc",
+              "bloc": "reponse"
+            },
+            {
+              "id": "bloc-indices",
+              "type": "bloc",
+              "bloc": "indices"
+            },
+            {
+              "id": "emxp42a9611t",
+              "type": "touche",
+              "texte": "Un indice ?",
+              "fonction": {
+                "type": "indice"
+              },
+              "style": "contour"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "bloc-pieges": {
+                "x": 4,
+                "y": 127.5,
+                "l": 92,
+                "h": 4.7,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-reponse": {
+                "x": 4,
+                "y": 65.9,
+                "l": 92,
+                "h": 16.6,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-indices": {
+                "x": 4,
+                "y": 83.9,
+                "l": 92,
+                "h": 7.8,
+                "z": 0,
+                "taille": 16
+              },
+              "emxp42a954k4": {
+                "x": 4,
+                "y": 1.9,
+                "l": 92,
+                "h": 6,
+                "z": 0,
+                "taille": 26
+              },
+              "emxp42a963hi": {
+                "x": 4,
+                "y": 9.4,
+                "l": 92,
+                "h": 34,
+                "z": 0,
+                "taille": 16
+              },
+              "emxp42a962xt": {
+                "x": 4,
+                "y": 44.8,
+                "l": 92,
+                "h": 19.7,
+                "z": 0,
+                "taille": 16
+              },
+              "emxp42a9611t": {
+                "x": 20,
+                "y": 84.7,
+                "l": 60,
+                "h": 6.5,
+                "z": 0,
+                "taille": 16
+              }
+            },
+            "pc": {
+              "bloc-pieges": {
+                "x": 6.3,
+                "y": 167.3,
+                "l": 87.5,
+                "h": 5,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-reponse": {
+                "x": 6.3,
+                "y": 75.5,
+                "l": 87.5,
+                "h": 17.5,
+                "z": 0,
+                "taille": 16
+              },
+              "bloc-indices": {
+                "x": 6.3,
+                "y": 95,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 16
+              },
+              "emxp42a954k4": {
+                "x": 6.3,
+                "y": 3,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 26
+              },
+              "emxp42a963hi": {
+                "x": 6.3,
+                "y": 13.3,
+                "l": 87.5,
+                "h": 50,
+                "z": 0,
+                "taille": 16
+              },
+              "emxp42a962xt": {
+                "x": 6.3,
+                "y": 65.3,
+                "l": 87.5,
+                "h": 8.3,
+                "z": 0,
+                "taille": 16
+              },
+              "emxp42a9611t": {
+                "x": 35,
+                "y": 96.8,
+                "l": 30,
+                "h": 6,
+                "z": 0,
+                "taille": 17
+              }
+            }
+          },
+          "transition": {
+            "type": "fondu",
+            "duree": 1.5
+          },
+          "type": "enigme",
+          "enigme": {
+            "modele": "simple",
+            "source": "q-finale",
+            "titre": "L’énigme finale",
+            "etiquettes": [],
+            "photo": "",
+            "texte": "Toutes vos découvertes de la nuit sont dans la pochette. Victor murmure : « Le premier chiffre du code de ma porte, puis l’initiale de celui qui a cassé le vase bleu. » Écrivez-les à la suite.",
+            "texteVoix": "",
+            "texteEnreg": "",
+            "photoIdee": "",
+            "indices": [
+              "Ouvrez la pochette (le petit dossier) : le code de la porte y est.",
+              "Le coupable du vase bleu commence par un G."
+            ],
+            "son": {
+              "texte": "",
+              "voix": "",
+              "enreg": "",
+              "bouton": "Écouter"
+            },
+            "video": {
+              "texte": "",
+              "video": "",
+              "idee": "",
+              "fois": 0
+            },
+            "plus": {
+              "photo": [],
+              "texte": [],
+              "son": [],
+              "video": [],
+              "reponses": []
+            },
+            "repartir": {
+              "ou": {},
+              "regles": {
+                "2": [
+                  1,
+                  2,
+                  1,
+                  2
+                ],
+                "3": [
+                  1,
+                  2,
+                  3,
+                  1
+                ]
+              },
+              "blocs": {}
+            },
+            "appel": {
+              "on": false,
+              "apres": 20,
+              "de": "Victor",
+              "titre": "Appel de {de}…",
+              "texte": "",
+              "voix": "homme",
+              "enreg": "",
+              "decrocher": "Décrocher",
+              "raccrocher": "Raccrocher",
+              "rappel": "📞 Réécouter l’appel"
+            },
+            "indiceBouton": "Un indice ?",
+            "blocs": [
+              {
+                "id": "titre",
+                "cache": true,
+                "pc": "large",
+                "pour": "tous"
+              },
+              {
+                "id": "photo",
+                "cache": true,
+                "pc": "large",
+                "pour": "tous"
+              },
+              {
+                "id": "texte",
+                "cache": true,
+                "pc": "large",
+                "pour": "reflexion"
+              },
+              {
+                "id": "son",
+                "cache": true,
+                "pc": "large",
+                "pour": "tous",
+                "neuf": true
+              },
+              {
+                "id": "video",
+                "cache": true,
+                "pc": "large",
+                "pour": "tous",
+                "neuf": true
+              },
+              {
+                "id": "pieges",
+                "cache": true,
+                "pc": "large",
+                "pour": "tous",
+                "neuf": true
+              },
+              {
+                "id": "reponse",
+                "cache": false,
+                "pc": "droite",
+                "pour": "facile"
+              },
+              {
+                "id": "indices",
+                "cache": false,
+                "pc": "large",
+                "pour": "sympathique"
+              }
+            ],
+            "toucheI": true,
+            "troncV99": true,
+            "tronc": [
+              "titre",
+              "photo",
+              "texte",
+              "son",
+              "video"
+            ],
+            "messages": {
+              "bon": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "faux": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "haut",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "vote": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "indice": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              },
+              "attente": {
+                "fond": "",
+                "image": "",
+                "idee": "",
+                "police": "",
+                "gras": null,
+                "italique": false,
+                "souligne": "",
+                "souligneCouleur": "",
+                "barre": false,
+                "taille": "moyenne",
+                "couleur": "",
+                "place": "milieu",
+                "son": "petit",
+                "timbre": "femme",
+                "vibrer": true,
+                "video": "",
+                "musique": "",
+                "pos": null,
+                "parts": {}
+              }
+            },
+            "vote": {
+              "question": "Un des joueurs réclame un indice. Êtes-vous d’accord ?",
+              "oui": "Oui",
+              "non": "Non",
+              "attente": "On attend l’accord des autres…",
+              "refus": "Pas d’indice pour l’instant.",
+              "refusDe": "{prenom} n’est pas d’accord.",
+              "titre": "Indice {n}",
+              "note": "C’est noté",
+              "delai": "Pas de réponse de {prenom} : on continue sans lui."
+            },
+            "fenetres": {
+              "indice": {
+                "fond": {
+                  "couleur": "",
+                  "image": "",
+                  "cx": 50,
+                  "cy": 50,
+                  "zoom": 100
+                },
+                "l": 0,
+                "h": 0,
+                "son": "",
+                "els": []
+              },
+              "bon": {
+                "fond": {
+                  "couleur": "",
+                  "image": "",
+                  "cx": 50,
+                  "cy": 50,
+                  "zoom": 100
+                },
+                "l": 0,
+                "h": 0,
+                "son": "",
+                "els": []
+              },
+              "faux": {
+                "fond": {
+                  "couleur": "",
+                  "image": "",
+                  "cx": 50,
+                  "cy": 50,
+                  "zoom": 100
+                },
+                "l": 0,
+                "h": 0,
+                "son": "",
+                "els": []
+              },
+              "attente": {
+                "fond": {
+                  "couleur": "",
+                  "image": "",
+                  "cx": 50,
+                  "cy": 50,
+                  "zoom": 100
+                },
+                "l": 0,
+                "h": 0,
+                "son": "",
+                "els": []
+              }
+            },
+            "indicesF": [
+              {
+                "sorte": "texte",
+                "image": "",
+                "video": "",
+                "fen": {
+                  "fond": {
+                    "couleur": "",
+                    "image": "",
+                    "cx": 50,
+                    "cy": 50,
+                    "zoom": 100
+                  },
+                  "l": 0,
+                  "h": 0,
+                  "son": "",
+                  "els": []
+                }
+              },
+              {
+                "sorte": "texte",
+                "image": "",
+                "video": "",
+                "fen": {
+                  "fond": {
+                    "couleur": "",
+                    "image": "",
+                    "cx": 50,
+                    "cy": 50,
+                    "zoom": 100
+                  },
+                  "l": 0,
+                  "h": 0,
+                  "son": "",
+                  "els": []
+                }
+              }
+            ],
+            "envoi": {
+              "ecran": "Lire sur l’écran commun",
+              "reecouter": "Réécouter",
+              "envoyer": "Envoyer vers",
+              "telephone": "Téléphone",
+              "envoyee": "Vidéo envoyée.",
+              "recue": "Une vidéo vous est envoyée",
+              "lire": "Lire",
+              "relire": "Relire",
+              "fen": {
+                "fond": {
+                  "couleur": "",
+                  "image": "",
+                  "cx": 50,
+                  "cy": 50,
+                  "zoom": 100
+                },
+                "l": 0,
+                "h": 0,
+                "son": "",
+                "els": []
+              },
+              "t": {
+                "reecouter": {},
+                "envoyer": {},
+                "ecran": {}
+              }
+            },
+            "pieges": {
+              "annonce": "Attention, ce jeu contient des pièges",
+              "informer": true,
+              "effacer": {
+                "on": false,
+                "message": "Piège ! Une partie de ce que tu avais trouvé s’est effacée : refais-la.",
+                "secondes": 20,
+                "nombre": 2,
+                "fois": 3
+              },
+              "pluriel": {
+                "on": false,
+                "message": "Piège ! Le mot passe au pluriel : il lui manque une lettre.",
+                "reste": 1
+              },
+              "melange": {
+                "on": false,
+                "message": "Piège ! Les touches ont changé de place."
+              },
+              "chrono": {
+                "on": false,
+                "message": "Trop lent ! Le dessin avance.",
+                "secondes": 15
+              },
+              "revenir": {
+                "on": false,
+                "message": "Piège ! Une carte écartée est revenue.",
+                "secondes": 20,
+                "fois": 3
+              },
+              "bouger": {
+                "on": false,
+                "message": "Piège ! Deux cases ont changé de place.",
+                "secondes": 20,
+                "fois": 3
+              },
+              "brouillard": {
+                "on": false,
+                "message": "Piège ! La photo s’embue : frotte-la du doigt pour l’essuyer.",
+                "secondes": 25,
+                "fois": 3
+              },
+              "lampe": {
+                "on": false,
+                "message": "Piège ! Plus de lumière : promène la lampe du doigt sur la photo.",
+                "secondes": 60
+              },
+              "temoin": {
+                "on": false,
+                "message": "Ce témoin est pressé : il ne parle que {n} fois.",
+                "fois": 2
+              },
+              "vue": {
+                "on": false,
+                "message": "Attention : la vidéo ne passe qu’une fois !"
+              },
+              "relais": {
+                "on": false,
+                "message": "Piège ! Le texte de l’énigme est parti chez {prenom} !",
+                "secondes": 45,
+                "fois": 2
+              },
+              "collee": {
+                "on": false,
+                "message": "Piège ! Une touche est collée : elle se décolle dans 8 secondes.",
+                "fois": 3
+              },
+              "chat": {
+                "on": false,
+                "message": "Un chat passe… et s’assoit dessus ! Touche-le pour le chasser.",
+                "secondes": 40,
+                "fois": 2
+              }
+            },
+            "astuces": {
+              "vue": "Déjà vue",
+              "presse": "Ce témoin ne veut plus parler. Un indice lui redonnera une écoute.",
+              "paire": "Touche d’abord à gauche, puis ce qui va avec à droite.",
+              "relier": "Relie d’abord tout ({n} sur {t}).",
+              "allumer": "💡 Allumer",
+              "mur": "Par là, on ne passe pas.",
+              "pion": "Touche d’abord un pion, ou fais-le glisser",
+              "glisse": "Tiens-la appuyée, puis glisse-la à sa place",
+              "enregistre": "✓ Réponse enregistrée",
+              "rejouer": "Rejouer",
+              "choisi": "{nom} est choisi(e) : touche une pièce pour l’y mettre, ou le bac pour le retirer.",
+              "personne": "À {heure}, personne n’est encore placé. Glisse les pions sur le plan (au doigt : reste appuyé sur un pion, puis glisse-le), ou touche un pion puis une pièce.",
+              "impossible": "{nom} : {trajet}, c’est impossible : une porte au plus en un quart d’heure.",
+              "croise": "À {heure}, {noms} se croisent {lieu}."
+            },
+            "reponse": {
+              "question": "Le mot de passe de Victor ?",
+              "acceptes": [
+                "2G",
+                "2 G",
+                "2g"
+              ],
+              "gagneTitre": "La nuit vous a tout dit !",
+              "gagneTexte": "Victor sourit : vous avez assemblé toute la pochette.",
+              "faux": "Ce n’est pas ça : rouvrez la pochette.",
+              "bouton": "Valider",
+              "continuer": "Continuer",
+              "attendre": "En attente de la validation des autres joueurs…",
+              "fauxAutres": [],
+              "clavier": "texte",
+              "essais": 7,
+              "reste": "Plus que {n} erreurs",
+              "reste1": "Plus qu’une erreur !",
+              "reste0": "Dernière chance…",
+              "dessin": "potence",
+              "serie": {
+                "images": [],
+                "avance": "erreurs",
+                "secondes": 20,
+                "chapitre": "",
+                "fin": "Catastrophe ! On recommence.",
+                "aide": true
+              },
+              "sablier": "{s} s",
+              "molettes": "chiffres",
+              "paires": [],
+              "zones": {
+                "photo": "",
+                "photoIdee": "",
+                "liste": [],
+                "compte": "{n} sur {t} trouvées"
+              },
+              "justesP": "Bien reliées : {n} sur {t}."
+            },
+            "finale": {
+              "auto": false
             }
           }
         },
@@ -19098,6 +19786,12 @@
             "rejoint": "{prenom} a rejoint la partie.",
             "pret": "{prenom} est prêt : touchez « {touche} » pour continuer.",
             "compte": "",
+            "recap": "{n} téléphones : {liste}",
+            "recapUn": "1 téléphone : {liste}",
+            "recapTel": "{telephone} {t} : {noms}",
+            "recapManque": "Il manque le téléphone de {noms} : touche « {telephone} » sous son prénom.",
+            "renum": "Les téléphones sont renumérotés sans trou : {de} ➜ {vers}.",
+            "et": " et ",
             "videos": "Les vidéos, sur quel téléphone ?",
             "videosEnsemble": true,
             "videoAilleurs": "La vidéo passe sur le téléphone de"
@@ -26829,7 +27523,9 @@
               "sortieTxt": "Sortie",
               "rolePlanD": "À toi le plan : avance sur les dalles que les autres te disent.",
               "roleRegle": "Lis la règle, et dis-la vite à {plan} !",
-              "roleRienD": "Le plan est chez {plan}, la règle chez {regle}. Ton tour viendra."
+              "roleRienD": "Le plan est chez {plan}, la règle chez {regle}. Ton tour viendra.",
+              "fond": "",
+              "fondIdee": ""
             },
             "reponse": {
               "gagneTitre": "Pistache est dehors !",
@@ -27594,7 +28290,9 @@
               "sortieTxt": "Sortie",
               "rolePlanD": "À toi le plan : avance sur les dalles que les autres te disent.",
               "roleRegle": "Lis la règle, et dis-la vite à {plan} !",
-              "roleRienD": "Le plan est chez {plan}, la règle chez {regle}. Ton tour viendra."
+              "roleRienD": "Le plan est chez {plan}, la règle chez {regle}. Ton tour viendra.",
+              "fond": "",
+              "fondIdee": ""
             },
             "reponse": {
               "gagneTitre": "Les traces mènent au fournil !",
@@ -29215,6 +29913,7 @@
               }
             }
           },
+          "ia": "tmxonh2glq0",
           "transition": {
             "type": "noir",
             "duree": 1.5,
@@ -29237,8 +29936,7 @@
             "e-m-accueil-go": [
               1
             ]
-          },
-          "ia": "tmxonh2glq0"
+          }
         },
         {
           "id": "pg-m-joueurs",
@@ -29489,6 +30187,12 @@
             "rejoint": "{prenom} a rejoint la partie.",
             "pret": "{prenom} est prêt : touchez « {touche} » pour continuer.",
             "compte": "",
+            "recap": "{n} téléphones : {liste}",
+            "recapUn": "1 téléphone : {liste}",
+            "recapTel": "{telephone} {t} : {noms}",
+            "recapManque": "Il manque le téléphone de {noms} : touche « {telephone} » sous son prénom.",
+            "renum": "Les téléphones sont renumérotés sans trou : {de} ➜ {vers}.",
+            "et": " et ",
             "videos": "Les vidéos, sur quel téléphone ?",
             "videosEnsemble": true,
             "videoAilleurs": "La vidéo passe sur le téléphone de"
@@ -29564,11 +30268,11 @@
               }
             }
           },
+          "ia": "tmxonh2glja",
           "transition": {
             "type": "fondu",
             "duree": 1.5
-          },
-          "ia": "tmxonh2glja"
+          }
         },
         {
           "id": "pg-m-victor",
@@ -29724,11 +30428,11 @@
               }
             }
           },
+          "ia": "tmxonh2gl6wr",
           "transition": {
             "type": "fondu",
             "duree": 1.5
-          },
-          "ia": "tmxonh2gl6wr"
+          }
         },
         {
           "id": "pg-m-invites",
@@ -30254,11 +30958,11 @@
               }
             }
           },
+          "ia": "tmxonh2gl3o8",
           "transition": {
             "type": "flou",
             "duree": 1.2
-          },
-          "ia": "tmxonh2gl3o8"
+          }
         },
         {
           "id": "pg-m-code",
@@ -30283,7 +30987,7 @@
               "id": "emxlwsvy6f7",
               "type": "texte",
               "style": "normal",
-              "texte": "Dans le salon, la photo de tous les invités a été déchirée en neuf morceaux, puis glissée sous le tapis. Recolle-la pour retrouver qui était là ce soir.",
+              "texte": "Sous une pluie battante, les enquêteurs arrivent devant la grande porte du manoir : elle est fermée par un digicode en laiton. Sous le paillasson, un petit mot de Victor : « Mes amis, le code est facile : d’abord mon âge, puis le nombre de coups que sonnera ma grande horloge à minuit. » Victor a 83 ans et minuit sonne douze coups : le code est 8312. La porte s’ouvre sur le hall.",
               "de": "texte.0"
             },
             {
@@ -30453,6 +31157,7 @@
               }
             }
           },
+          "ia": "hmxonh2gl7n9",
           "transition": {
             "type": "fondu",
             "duree": 1.2
@@ -30466,7 +31171,7 @@
               "Puzzle"
             ],
             "photo": "",
-            "texte": "Dans le salon, la photo de tous les invités a été déchirée en neuf morceaux, puis glissée sous le tapis. Recolle-la pour retrouver qui était là ce soir.",
+            "texte": "Sous une pluie battante, les enquêteurs arrivent devant la grande porte du manoir : elle est fermée par un digicode en laiton. Sous le paillasson, un petit mot de Victor : « Mes amis, le code est facile : d’abord mon âge, puis le nombre de coups que sonnera ma grande horloge à minuit. » Victor a 83 ans et minuit sonne douze coups : le code est 8312. La porte s’ouvre sur le hall.",
             "texteVoix": "",
             "texteEnreg": "",
             "photoIdee": "",
@@ -32086,8 +32791,7 @@
               ],
               "zones": {}
             }
-          },
-          "ia": "hmxonh2gl7n9"
+          }
         },
         {
           "id": "pg-m-apres-code",
@@ -32137,11 +32841,11 @@
               }
             }
           },
+          "ia": "tmxonh2gl4is",
           "transition": {
             "type": "fondu",
             "duree": 1.5
-          },
-          "ia": "tmxonh2gl4is"
+          }
         },
         {
           "id": "pg-m-hall",
@@ -32276,6 +32980,7 @@
               }
             }
           },
+          "ia": "tmxonh2gl2ad",
           "transition": {
             "type": "noir",
             "duree": 1.5
@@ -32286,8 +32991,7 @@
               "son": "a:horloge",
               "volume": "doux"
             }
-          ],
-          "ia": "tmxonh2gl2ad"
+          ]
         },
         {
           "id": "pg-m-noir",
@@ -32487,6 +33191,7 @@
               }
             }
           },
+          "ia": "hmxonh2gl37r",
           "transition": {
             "type": "fondu",
             "duree": 1.2
@@ -34227,8 +34932,7 @@
               ],
               "zones": {}
             }
-          },
-          "ia": "hmxonh2gl37r"
+          }
         },
         {
           "id": "pg-m-ment",
@@ -34426,6 +35130,7 @@
               }
             }
           },
+          "ia": "hmxonh2gl5ie",
           "transition": {
             "type": "fondu",
             "duree": 1.2
@@ -36032,8 +36737,7 @@
               ],
               "zones": {}
             }
-          },
-          "ia": "hmxonh2gl5ie"
+          }
         },
         {
           "id": "pg-m-pendu",
@@ -36210,6 +36914,7 @@
               }
             }
           },
+          "ia": "hmxonh2gl7l1",
           "transition": {
             "type": "fondu",
             "duree": 1.2
@@ -37794,8 +38499,7 @@
               ],
               "zones": {}
             }
-          },
-          "ia": "hmxonh2gl7l1"
+          }
         },
         {
           "id": "pg-m-aveu",
@@ -37956,11 +38660,11 @@
               }
             }
           },
+          "ia": "tmxonh2gl2o9",
           "transition": {
             "type": "flou",
             "duree": 1.2
-          },
-          "ia": "tmxonh2gl2o9"
+          }
         },
         {
           "id": "pg-m-cle",
@@ -38142,6 +38846,7 @@
               }
             }
           },
+          "ia": "hmxonh2gl7oc",
           "transition": {
             "type": "fondu",
             "duree": 1.2
@@ -39776,8 +40481,7 @@
               ],
               "zones": {}
             }
-          },
-          "ia": "hmxonh2gl7oc"
+          }
         },
         {
           "id": "pg-m-apres-cle",
@@ -39827,11 +40531,11 @@
               }
             }
           },
+          "ia": "tmxonh2gl42i",
           "transition": {
             "type": "fondu",
             "duree": 1.5
-          },
-          "ia": "tmxonh2gl42i"
+          }
         },
         {
           "id": "pg-m-coffre",
@@ -40078,6 +40782,7 @@
               }
             }
           },
+          "ia": "hmxonh2gl4fb",
           "transition": {
             "type": "noir",
             "duree": 1
@@ -41736,8 +42441,7 @@
               ],
               "zones": {}
             }
-          },
-          "ia": "hmxonh2gl4fb"
+          }
         },
         {
           "id": "pg-m-apres-coffre",
@@ -41787,11 +42491,11 @@
               }
             }
           },
+          "ia": "tmxonh2gl5ka",
           "transition": {
             "type": "fondu",
             "duree": 1.5
-          },
-          "ia": "tmxonh2gl5ka"
+          }
         },
         {
           "id": "pg-m-veranda",
@@ -41970,6 +42674,7 @@
               }
             }
           },
+          "ia": "hmxonh2gl6nm",
           "transition": {
             "type": "fondu",
             "duree": 1.2
@@ -42561,7 +43266,9 @@
               "sortieTxt": "Sortie",
               "rolePlanD": "À toi le plan : avance sur les dalles que les autres te disent.",
               "roleRegle": "Lis la règle, et dis-la vite à {plan} !",
-              "roleRienD": "Le plan est chez {plan}, la règle chez {regle}. Ton tour viendra."
+              "roleRienD": "Le plan est chez {plan}, la règle chez {regle}. Ton tour viendra.",
+              "fond": "",
+              "fondIdee": ""
             },
             "reponse": {
               "gagneTitre": "Le chat est rattrapé !",
@@ -43641,8 +44348,7 @@
               ],
               "zones": {}
             }
-          },
-          "ia": "hmxonh2gl6nm"
+          }
         },
         {
           "id": "pg-m-apres-veranda",
@@ -43692,11 +44398,11 @@
               }
             }
           },
+          "ia": "tmxonh2gl3ht",
           "transition": {
             "type": "fondu",
             "duree": 1.5
-          },
-          "ia": "tmxonh2gl3ht"
+          }
         },
         {
           "id": "pg-m-minuit",
@@ -43854,13 +44560,13 @@
               }
             }
           },
+          "ia": "tmxonh2gl5ib",
           "sons": [
             {
               "id": "sn-m-minuit",
               "son": "a:horloge"
             }
-          ],
-          "ia": "tmxonh2gl5ib"
+          ]
         }
       ],
       "cote": [],
@@ -43873,21 +44579,52 @@
       "objectif": "",
       "histoireIA": {
         "n": 5,
-        "histoire": "",
-        "lance": false,
+        "histoire": "Ce soir, au manoir de Victor Delmas, horloger à la retraite de 83 ans, on fête ses cent horloges : à minuit, la plus grande sonnera douze coups. Autour de lui, huit invités passent la soirée : Inès, qui tient le domaine, Oscar, l’apprenti cuisinier, Jeanne, qui a grandi ici, Paul, le jardinier, Lise, l’étudiante, Claire, le médecin du village, Gabriel, le notaire, et Malik, le photographe. Mais à 21 h, sous une pluie battante, le courant a été coupé dix minutes, et la montre en or du père de Victor a disparu de sa vitrine. Quatre enquêteurs arrivent au manoir pour la retrouver avant minuit. Il leur faut ouvrir la porte, écouter les témoignages, démasquer celui qui ment et comprendre ce que Gabriel a fait de la montre. Puis, du cabinet de Victor au coffre caché derrière son portrait, jusqu’à la véranda au carrelage piégé où le chat s’est réfugié, ils suivent la piste pas à pas. S’ils réussissent, Victor retrouvera sa montre juste avant que la grande horloge ne sonne minuit.",
+        "lance": true,
         "enigmes": [
           {
             "id": "hmxonh2gl7n9",
             "titre": "Le code de la porte",
-            "histoire": "Dans le salon, la photo de tous les invités a été déchirée en neuf morceaux, puis glissée sous le tapis. Recolle-la pour retrouver qui était là ce soir.",
-            "modele": "ordre",
-            "decor": "",
+            "histoire": "Sous une pluie battante, les enquêteurs arrivent devant la grande porte du manoir : elle est fermée par un digicode en laiton. Sous le paillasson, un petit mot de Victor : « Mes amis, le code est facile : d’abord mon âge, puis le nombre de coups que sonnera ma grande horloge à minuit. » Victor a 83 ans et minuit sonne douze coups : le code est 8312. La porte s’ouvre sur le hall.",
+            "modele": "q-alarme",
+            "decor": "La grande porte en bois sombre d’un vieux manoir, la nuit, sous une pluie battante, éclairée par une lanterne chaude ; au milieu, un digicode en laiton fixé au mur près de la porte, et un paillasson d’où dépasse un petit papier plié ; en paysage.",
             "decor2": "",
-            "reponse": "",
-            "indice": "Commence par les visages : chacun est sur un seul morceau, ou sur deux.",
-            "ok": true,
+            "reponse": "8312",
+            "indice": "Relis la carte de Victor sur la page des invités, puis compte les coups que sonne une horloge à minuit.",
+            "ok": false,
             "souhait": "",
-            "echange": []
+            "echange": [
+              {
+                "qui": "moi",
+                "texte": "Nous débutons l’énigme 1. Fais-moi ta proposition.",
+                "auto": true
+              },
+              {
+                "qui": "ia",
+                "texte": "Nous débutons l’énigme 1, « Le code de la porte » !\n\n**Un souci d’abord.** Le titre et la page 6 (« Devant la porte ») parlent d’une porte fermée par un code, avec un mot de Victor sous le paillasson. Mais l’énigme raconte une photo déchirée dans le salon, alors que les enquêteurs sont encore dehors. Et l’énigme 5 (le plan en neuf morceaux) utilise déjà ce principe de morceaux à remettre en place.\n\n**Ma proposition : le digicode** (modèle q-alarme), comme le prévoit le principe du jeu.\n\n- Sous la pluie, devant la grande porte, un boîtier en laiton attend un code.\n- Sous le paillasson, le mot de Victor : « Mes amis, le code est facile : d’abord mon âge, puis le nombre de coups que sonnera ma grande horloge à minuit. »\n- Victor a 83 ans (sa carte le dit) et minuit sonne 12 coups, donc le code est **8312**.\n\nC’est court, c’est un bon échauffement, et cela oblige à lire les cartes des invités juste avant.\n\n**Tu veux ajouter ou changer quelque chose ?**\n- Un piège doux : la touche « collée » 8 s après une erreur, ou le brouillard de pluie sur la photo, qu’on essuie du doigt.\n- Plus corsé : ajouter le nombre d’horloges (83 100 12), ce qui donne un code de 7 chiffres.\n- À 4 téléphones : chacun lit un morceau du mot de Victor et doit le raconter aux autres.",
+                "enigme": "{\"titre\":\"Le code de la porte\",\"histoire\":\"Sous une pluie battante, les enquêteurs arrivent devant la grande porte du manoir : elle est fermée par un digicode en laiton. Sous le paillasson, un petit mot de Victor : « Mes amis, le code est facile : d’abord mon âge, puis le nombre de coups que sonnera ma grande horloge à minuit. » Victor a 83 ans et minuit sonne douze coups : le code est 8312. La porte s’ouvre sur le hall.\",\"modele\":\"q-alarme\",\"decor\":\"La grande porte en bois sombre d’un vieux manoir, la nuit, sous une pluie battante, éclairée par une lanterne chaude ; au milieu, un digicode en laiton fixé au mur près de la porte, et un paillasson d’où dépasse un petit papier plié ; en paysage.\",\"decor2\":\"\",\"reponse\":\"8312\",\"indice\":\"Relis la carte de Victor sur la page des invités, puis compte les coups que sonne une horloge à minuit.\"}",
+                "annul": "a3",
+                "prop": {
+                  "ops": [
+                    {
+                      "op": "tableau",
+                      "titre": "Le code de la porte",
+                      "champ": "texte",
+                      "valeur": "La porte du manoir est fermée par un digicode. Sous le paillasson, le mot de Victor : « Mes amis, le code est facile : d’abord mon âge, puis le nombre de coups que sonnera ma grande horloge à minuit. » Tape le code pour entrer."
+                    }
+                  ],
+                  "contradictions": [
+                    "L’énigme 1 décrivait une photo déchirée dans le salon, alors que les enquêteurs sont encore devant la porte (page 6) et que le principe du jeu annonce un digicode.",
+                    "Avec la photo en neuf morceaux, l’énigme 1 aurait le même principe que l’énigme 5 (le plan déchiré en neuf morceaux)."
+                  ],
+                  "risque": "",
+                  "etat": "fait",
+                  "faits": [
+                    "Le tableau « Le code de la porte » : texte (et sa page)"
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "hmxonh2gl37r",
@@ -43976,11 +44713,11 @@
             "ok": true,
             "titre": "Accueil",
             "texte": "Ce soir, Victor Delmas fête ses cent horloges.\nÀ minuit, la plus grande sonnera douze coups…",
-            "image": "",
+            "image": "Un grand manoir de pierre la nuit, sous une pluie battante, vu depuis le bas de l’allée. Les fenêtres brillent d’une lumière dorée et chaude. Au centre, une tour avec un grand cadran d’horloge éclairé. Des flaques reflètent les lumières. Format paysage.",
             "photos": "",
-            "videos": "",
+            "videos": "Le manoir sous la pluie (16 s). Plan 1 (0–8 s) : la caméra avance lentement dans l’allée mouillée, vers le manoir aux fenêtres dorées ; la pluie tombe fort, un éclair éclaire la façade. Plan 2 (8–16 s) : la caméra monte vers le grand cadran de la tour, dont les aiguilles marquent 23 h ; on entend un tic-tac grave. Pas de paroles.",
             "touches": "Commencer",
-            "son": "",
+            "son": "Pluie battante, un grondement de tonnerre au loin, et le tic-tac lent d’une grande horloge.",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -43990,11 +44727,11 @@
             "ok": true,
             "titre": "Le portail s’ouvre",
             "texte": "Le portail du domaine s’ouvre tout seul…",
-            "image": "",
+            "image": "Un haut portail en fer forgé, grand ouvert, sous la pluie, la nuit. Derrière, une allée de graviers bordée de lanternes allumées mène au manoir éclairé. Lumière chaude des lanternes, reflets sur les graviers mouillés. Format paysage.",
             "photos": "",
-            "videos": "",
-            "touches": "",
-            "son": "",
+            "videos": "Le portail s’ouvre (8 s). Plan simple : sous la pluie, les deux battants du portail en fer forgé s’ouvrent lentement, tout seuls, en grinçant ; derrière, les lanternes de l’allée s’allument une à une jusqu’au manoir. Pas de paroles.",
+            "touches": "Remonter l’allée",
+            "son": "Grincement de fer, pluie sur les graviers.",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44004,11 +44741,11 @@
             "ok": true,
             "titre": "Victor vous accueille",
             "texte": "« Bienvenue au manoir ! Ce soir, pendant la coupure de courant, la montre en or de mon père a disparu de sa vitrine. Elle doit être de retour avant minuit, quand ma grande horloge sonnera ses douze coups. Je compte sur vous… mais d’abord, entrez ! »",
-            "image": "",
+            "image": "La façade du manoir la nuit, sous la pluie. À une fenêtre éclairée du premier étage, Victor Delmas (vieil homme mince aux cheveux blancs en bataille, petite barbe soignée, lunettes rondes d’horloger, gilet de velours bordeaux sur une chemise blanche, loupe d’horloger pendue à une chaîne) se penche et fait un grand signe de bienvenue. Lumière dorée derrière lui. Format paysage.",
             "photos": "",
-            "videos": "",
+            "videos": "Victor à la fenêtre (16 s). Plan 1 (0–8 s) : la fenêtre du premier étage s’ouvre ; Victor se penche sous la pluie, l’air inquiet mais souriant, et dit : « Bienvenue au manoir ! Ce soir, pendant la coupure de courant, la montre en or de mon père a disparu de sa vitrine. » Plan 2 (8–16 s) : même fenêtre, même lumière ; Victor montre du doigt la tour de l’horloge et dit : « Elle doit être de retour avant minuit. Je compte sur vous… mais d’abord, entrez ! » Puis il referme la fenêtre.",
             "touches": "Rencontrer les invités\nPoursuivre",
-            "son": "",
+            "son": "Pluie, la voix de Victor, une horloge qui tique au loin.",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44018,11 +44755,11 @@
             "ok": true,
             "titre": "Devant la porte",
             "texte": "La porte du manoir est fermée, et la serrure attend son code. Sous le paillasson, un petit mot de Victor…",
-            "image": "",
-            "photos": "",
+            "image": "Une grande porte d’entrée en bois sombre sous un porche éclairé par une lanterne, la nuit. À côté, un vieux digicode en laiton. Sur le paillasson, un coin de papier plié dépasse. La pluie tombe derrière le porche. Format paysage.",
+            "photos": "Le petit mot de Victor, écrit à la plume sur un papier crème un peu mouillé, posé sur le paillasson.",
             "videos": "",
             "touches": "Approcher du digicode\n↺ Réécouter Victor",
-            "son": "",
+            "son": "Pluie sur le toit du porche, et la voix de Victor qui lit son petit mot.",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44031,12 +44768,12 @@
             "id": "tmxonh2gl4is",
             "ok": true,
             "titre": "Après « Le code de la porte »",
-            "texte": "",
-            "image": "",
+            "texte": "Clic ! Le digicode s’allume en vert et la lourde porte s’ouvre. Une odeur de cire et de chocolat chaud vous accueille. À l’intérieur, des dizaines d’horloges font tic-tac.",
+            "image": "La grande porte du manoir entrouverte, vue de dehors. Par l’ouverture, on voit un hall chaud et doré, plein d’horloges anciennes au mur. Format paysage.",
             "photos": "",
-            "videos": "",
-            "touches": "",
-            "son": "",
+            "videos": "La porte s’ouvre (8 s). Plan simple : le digicode en laiton s’allume en vert, la serrure claque, et la lourde porte en bois s’ouvre lentement sur un hall doré plein d’horloges. Pas de paroles.",
+            "touches": "Entrer",
+            "son": "Un clic de serrure, un grincement, puis des dizaines de tic-tac.",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44046,11 +44783,11 @@
             "ok": true,
             "titre": "Le hall",
             "texte": "Victor vous attendait. « Il y a deux heures, pendant la coupure de courant, la vitrine du couloir s’est ouverte, et ma montre en or a disparu. Cinq invités étaient dans le couloir. Écoutez-les… »",
-            "image": "",
-            "photos": "",
-            "videos": "",
+            "image": "Un grand hall de manoir, lumière chaude des lampes, murs couverts d’horloges anciennes. Au fond, un couloir avec une vitrine en verre ouverte et vide, sur un coussin de velours rouge. Victor Delmas (cheveux blancs en bataille, lunettes rondes, gilet bordeaux, loupe à une chaîne) se tient devant, l’air triste. Format paysage.",
+            "photos": "La vitrine vide : un coussin de velours rouge où l’on voit encore la forme ronde de la montre.",
+            "videos": "Victor montre la vitrine (16 s). Plan 1 (0–8 s) : Victor accueille les enquêteurs dans le hall et dit : « Il y a deux heures, pendant la coupure de courant, la vitrine du couloir s’est ouverte, et ma montre en or a disparu. » Plan 2 (8–16 s) : il marche jusqu’à la vitrine vide, pose la main dessus et dit : « Cinq invités étaient dans le couloir. Écoutez-les… »",
             "touches": "Écouter les témoins\n↺ Réécouter Victor",
-            "son": "",
+            "son": "Tic-tac des horloges, pluie contre les vitres, la voix de Victor.",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44060,11 +44797,11 @@
             "ok": true,
             "titre": "Gabriel avoue",
             "texte": "« D’accord, j’ai pris la montre… mais pour la mettre à l’abri ! Victor me l’avait demandé. Je l’ai rangée dans le coffre de son cabinet, et j’ai caché la clé du cabinet. Le plan de la cachette ? Je l’ai déchiré, pour que personne ne le trouve… »",
-            "image": "",
-            "photos": "",
-            "videos": "",
+            "image": "Un petit salon lambrissé, lumière d’une lampe à abat-jour vert. Gabriel Roussel (homme grand et raide, cheveux noirs plaqués, tempes grisonnantes, costume trois-pièces anthracite, cravate sombre, serviette en cuir, chaussures noires cirées qui brillent) est assis, gêné, les yeux baissés. Au sol, quelques morceaux de papier déchiré. Format paysage.",
+            "photos": "Les chaussures cirées de Gabriel, qui brillent sous la lampe.",
+            "videos": "Gabriel avoue (16 s). Plan 1 (0–8 s) : Gabriel, assis, desserre sa cravate et soupire : « D’accord, j’ai pris la montre… mais pour la mettre à l’abri ! Victor me l’avait demandé. » Plan 2 (8–16 s) : même salon ; il montre les morceaux de papier par terre : « Je l’ai rangée dans le coffre de son cabinet, et j’ai caché la clé. Le plan ? Je l’ai déchiré… »",
             "touches": "Recoller le plan\n↺ Réécouter Victor",
-            "son": "",
+            "son": "Le feu qui crépite, la voix de Gabriel, une pendule qui tique.",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44073,12 +44810,12 @@
             "id": "tmxonh2gl42i",
             "ok": true,
             "titre": "Après « La clé du cabinet »",
-            "texte": "",
-            "image": "",
+            "texte": "Le plan est entier : la clé était bien là où Victor l’avait marquée ! Elle tourne dans la serrure, et la porte du cabinet s’ouvre. Au mur, le portrait de Victor vous regarde.",
+            "image": "La porte d’un cabinet de travail qui s’ouvre sur une pièce boisée : un bureau couvert d’outils d’horloger, une cheminée, et au mur un grand portrait peint de Victor. Lumière douce d’une lampe de bureau. Format paysage.",
             "photos": "",
-            "videos": "",
-            "touches": "",
-            "son": "",
+            "videos": "La porte du cabinet (8 s). Plan simple : une vieille clé de laiton tourne dans la serrure, et la porte du cabinet s’ouvre sur le bureau de Victor, avec son grand portrait au mur. Pas de paroles.",
+            "touches": "Entrer dans le cabinet",
+            "son": "Une clé qui tourne, une porte qui grince.",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44087,12 +44824,12 @@
             "id": "tmxonh2gl5ka",
             "ok": true,
             "titre": "Après « Le coffre derrière le portrait »",
-            "texte": "",
-            "image": "",
+            "texte": "Le coffre s’ouvre : la montre en or est là, qui brille ! Mais avant qu’on puisse la prendre, le chat de Victor bondit, attrape la chaîne dans sa gueule… et file vers la véranda !",
+            "image": "Le cabinet de Victor : le portrait est écarté du mur, et un petit coffre-fort est ouvert. Dedans, une place vide sur un coussin. Sur le parquet, un chat tigré s’enfuit en courant vers une porte vitrée, une chaîne dorée dans la gueule. Format paysage.",
             "photos": "",
-            "videos": "",
-            "touches": "",
-            "son": "",
+            "videos": "Le chat et la montre (16 s). Plan 1 (0–8 s) : la porte du petit coffre s’ouvre ; à l’intérieur, la montre en or brille sur un coussin ; Victor sourit : « La voilà ! » Plan 2 (8–16 s) : même cabinet ; un chat tigré saute sur le coffre, attrape la chaîne dorée dans sa gueule et s’enfuit vers la véranda ; Victor crie : « Non, reviens ! »",
+            "touches": "Suivre le chat",
+            "son": "Un déclic de coffre, un miaulement, des petites pattes qui courent.",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44101,12 +44838,12 @@
             "id": "tmxonh2gl3ht",
             "ok": true,
             "titre": "Après « La véranda »",
-            "texte": "",
-            "image": "",
+            "texte": "Oscar pose le pied sur la dernière dalle et atteint la porte du jardin. Le chat est là, sagement assis, la montre entre les pattes. Il ronronne et se laisse prendre dans les bras.",
+            "image": "Une véranda la nuit, pleine d’orchidées, la pluie coule sur les vitres. Près de la porte du jardin, Oscar Le Goff (jeune homme roux aux taches de rousseur, veste de cuisinier blanche tachée de chocolat, torchon sur l’épaule) tient dans ses bras un chat tigré qui ronronne ; dans sa main, la montre en or. Format paysage.",
             "photos": "",
-            "videos": "",
-            "touches": "",
-            "son": "",
+            "videos": "Oscar retrouve le chat (16 s). Plan 1 (0–8 s) : Oscar saute sur la dernière dalle de la véranda et souffle de soulagement : « Ouf ! » Plan 2 (8–16 s) : même véranda ; il s’accroupit, prend le chat qui ronronne, ramasse la montre en or et la montre en souriant : « Je l’ai ! Vite, il est presque minuit ! »",
+            "touches": "Rapporter la montre",
+            "son": "Pluie sur les vitres, un ronronnement, la voix d’Oscar.",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44116,11 +44853,11 @@
             "ok": true,
             "titre": "Minuit",
             "texte": "Victor serre sa montre contre son cœur : « Elle a l’âge de mon manoir… Merci, mes amis ! » Gabriel rougit, le chat ronronne, et la grande horloge sonne ses douze coups.",
-            "image": "",
+            "image": "Le grand salon du manoir, lumière dorée du feu et des lampes. Au centre, une immense horloge ancienne marque minuit. Devant elle, Victor Delmas tient sa montre en or contre son cœur, entouré de tous les invités qui sourient et applaudissent. Un chat tigré est assis à ses pieds. Format paysage.",
             "photos": "",
-            "videos": "",
+            "videos": "Minuit (24 s). Plan 1 (0–8 s) : dans le grand salon, Oscar tend la montre à Victor ; Victor la serre contre son cœur, ému : « Elle a l’âge de mon manoir… Merci, mes amis ! » Plan 2 (8–16 s) : même salon ; les invités applaudissent, Gabriel rougit et baisse les yeux, le chat se frotte aux jambes de Victor en ronronnant. Plan 3 (16–24 s) : la caméra monte vers la grande horloge, dont les aiguilles se rejoignent sur midi ; elle sonne ses douze coups, et toutes les autres horloges du manoir sonnent avec elle.",
             "touches": "Rejouer\n↺ Réécouter Victor",
-            "son": "",
+            "son": "Douze coups profonds de la grande horloge, puis des applaudissements et des rires.",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44134,7 +44871,7 @@
             "age": "83 ans",
             "role": "Horloger à la retraite, 83 ans, votre hôte. Ce manoir et ses cent horloges, c'est toute ma vie.",
             "rang": "principal",
-            "allure": "",
+            "allure": "Vieil homme mince aux cheveux blancs en bataille et à la petite barbe soignée, lunettes rondes d’horloger sur le nez, gilet de velours bordeaux sur une chemise blanche, une loupe d’horloger pendue à une chaîne.",
             "face": "",
             "profil": "",
             "pion": "",
@@ -44148,7 +44885,7 @@
             "age": "44 ans",
             "role": "Je tiens le domaine depuis dix ans : les clés, les plannings, les invités. Ce soir, c’est moi qui ai fermé la vitrine des montres.",
             "rang": "secondaire",
-            "allure": "",
+            "allure": "Femme brune aux cheveux tirés en chignon net, regard vif, tailleur-pantalon bleu marine, un gros trousseau de clés anciennes accroché à la ceinture.",
             "face": "",
             "profil": "",
             "pion": "",
@@ -44162,7 +44899,7 @@
             "age": "21 ans",
             "role": "Apprenti cuisinier, 21 ans. Ce soir, c'est moi qui prépare le dîner… et le dessert !",
             "rang": "secondaire",
-            "allure": "",
+            "allure": "Jeune homme roux aux taches de rousseur et au grand sourire, veste de cuisinier blanche un peu tachée de chocolat, tablier noué à la taille, un torchon sur l’épaule.",
             "face": "",
             "profil": "",
             "pion": "",
@@ -44176,7 +44913,7 @@
             "age": "76 ans",
             "role": "J’ai grandi dans ce manoir. Je connais le chant de chaque pendule : ce soir, la grande a sonné neuf coups juste avant le noir.",
             "rang": "secondaire",
-            "allure": "",
+            "allure": "Vieille dame souriante aux cheveux gris argenté coupés court, yeux pétillants, cardigan lavande sur une robe à fleurs, un châle sur les épaules et une broche en forme d’horloge.",
             "face": "",
             "profil": "",
             "pion": "",
@@ -44190,7 +44927,7 @@
             "age": "67 ans",
             "role": "Je soigne le parc et les orchidées de la véranda. Dans le noir, quelqu’un m’a frôlé en courant… et ça sentait le cirage.",
             "rang": "secondaire",
-            "allure": "",
+            "allure": "Homme trapu au visage buriné et à la moustache grise, casquette en tweed, gros pull vert foncé, pantalon de velours et mains un peu terreuses, un sécateur dans la poche.",
             "face": "",
             "profil": "",
             "pion": "",
@@ -44204,7 +44941,7 @@
             "age": "22 ans",
             "role": "Étudiante en histoire de l'art, 22 ans. Je suis venue voir le fameux vase bleu de Victor.",
             "rang": "secondaire",
-            "allure": "",
+            "allure": "Jeune femme aux longs cheveux châtains ondulés et aux lunettes rondes, pull moutarde, jupe longue, un carnet de croquis et un crayon toujours à la main.",
             "face": "",
             "profil": "",
             "pion": "",
@@ -44218,7 +44955,7 @@
             "age": "55 ans",
             "role": "Je suis le médecin du village, et une vieille amie de Victor. Ce soir, je lisais au salon, près du feu.",
             "rang": "secondaire",
-            "allure": "",
+            "allure": "Femme élégante aux cheveux poivre et sel en carré, visage doux, chemisier crème et gilet gris, des lunettes de lecture retenues par un cordon et un livre sous le bras.",
             "face": "",
             "profil": "",
             "pion": "",
@@ -44232,7 +44969,7 @@
             "age": "48 ans",
             "role": "Notaire, 48 ans. Je suis venu relire les papiers de Victor… rien de plus.",
             "rang": "secondaire",
-            "allure": "",
+            "allure": "Homme grand et raide aux cheveux noirs plaqués et aux tempes grisonnantes, costume trois-pièces anthracite, cravate sombre, une serviette en cuir à la main et des chaussures noires cirées qui brillent.",
             "face": "",
             "profil": "",
             "pion": "",
@@ -44246,7 +44983,7 @@
             "age": "29 ans",
             "role": "Je suis photographe : Victor m’a demandé de photographier ses horloges, de jour comme de nuit.",
             "rang": "secondaire",
-            "allure": "",
+            "allure": "Jeune homme brun à la barbe courte et au sourire franc, chemise en jean sous une veste kaki pleine de poches, un appareil photo en bandoulière.",
             "face": "",
             "profil": "",
             "pion": "",
@@ -44265,9 +45002,49 @@
             "qui": "ia",
             "texte": "J’ai repris ce que le jeu a déjà (27 tableau(x), énigme(s) et personnage(s)).",
             "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✓ L’histoire est écrite.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✓ Les personnages : 9 ajout(s) ou case(s) remplie(s).",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✓ Les tableaux : 44 ajout(s) ou case(s) remplie(s).",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✓ Les énigmes : rien ne manquait.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✓ Les pages : toutes existaient déjà.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "Je m’arrête : une réponse de l’IA était mal formée deux fois (le JSON n’est pas lisible). Rien d’abîmé : ce qui était fait reste, ↶ revient au début.",
+            "local": true
           }
         ],
-        "vechange": [],
+        "vechange": [
+          {
+            "qui": "moi",
+            "texte": "Prépare toutes les demandes d’images et de vidéos.",
+            "auto": true
+          },
+          {
+            "qui": "ia",
+            "texte": "Je t’invite à regarder les différents styles avant de valider.\n\n[[styles]]\n\nRien ne part vers Google Flow tant que le style n’est pas coché. Voici déjà toutes les demandes, prêtes à partir : les 9 personnages (face, profil, pion, pied), les 11 tableaux (fond, photos, vidéos avec leur durée) et les 3 éléments en attente.\n\n**Ce que j’ai repéré en relisant la bible :**\n- **« Victor vous accueille » :** dans le storyboard en attente, Victor est « assis au coin du feu ». Dans le tableau, il est à la fenêtre. Je te propose la fenêtre, parce qu’il dit « d’abord, entrez ! » alors que les enquêteurs sont encore dehors. Si tu préfères le feu, dis-le-moi.\n- **« Le code de la porte » :** la photo déchirée est « sous le tapis du salon », mais les enquêteurs sont encore devant la porte fermée. Je te propose de la mettre sous le paillasson, avec le mot de Victor.\n- **« Minuit » :** dans la vidéo, les aiguilles « se rejoignent sur midi ». Je te propose « sur le 12 ».\n- **La montre et le chat** apparaissent dans plusieurs images. Je te propose de les fixer une fois pour toutes : une montre à gousset en or avec sa chaîne dorée, et un chat tigré brun aux yeux verts.\n\n⚠ Je n’ai rien changé : ma réponse était mal formée, même après une 2e fois (le JSON n’est pas lisible). Redis-moi ce que tu veux."
+          }
+        ],
         "pechange": [],
         "techange": [],
         "qechange": [],
@@ -44345,7 +45122,7 @@
         }
       },
       "cree": "2026-12-14T10:10:07.141Z",
-      "maj": "2026-12-15T12:00:42.939Z"
+      "maj": "2026-12-15T12:40:39.947Z"
     },
     {
       "id": "jmxi7ejjw78l",
@@ -44420,6 +45197,8 @@
             "videos": "Le heurtoir en forme de hibou fait un clin d'œil malicieux",
             "touches": "Trouver comment entrer",
             "son": "Cloches joyeuses du château et hululement de hibou",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44434,6 +45213,8 @@
             "videos": "",
             "touches": "Choisir un chemin",
             "son": "Raclement de pierres qui tournent et battements d'ailes de grimoires",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44448,6 +45229,8 @@
             "videos": "",
             "touches": "S'asseoir près de Lise",
             "son": "Murmure d'élèves et bouillonnement de chaudrons",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44462,6 +45245,8 @@
             "videos": "",
             "touches": "Observer Jean",
             "son": "Rires étouffés et chuchotements",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44476,6 +45261,8 @@
             "videos": "",
             "touches": "Répondre au professeur",
             "son": "Craie sur le tableau et pages qui se tournent",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44490,6 +45277,8 @@
             "videos": "",
             "touches": "Chercher un témoin",
             "son": "Feu de cheminée qui crépite et rire de la directrice",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44504,6 +45293,8 @@
             "videos": "",
             "touches": "Raconter une blague",
             "son": "Grand éclat de rire d'un vieux chevalier",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44518,6 +45309,8 @@
             "videos": "",
             "touches": "Trier les indices",
             "son": "Froissement de parchemins et petit ricanement",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44532,6 +45325,8 @@
             "videos": "",
             "touches": "Fouiller la malle",
             "son": "Grincement de plancher et vent sous les toits",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44546,6 +45341,8 @@
             "videos": "Le chapeau bâille et cligne des yeux sur la tête de Jean",
             "touches": "Démasquer le chapeau",
             "son": "Gros bâillement puis grand silence",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44560,6 +45357,8 @@
             "videos": "Le chapeau saute sur le pupitre et fait une grande révérence",
             "touches": "Aller voir Karine",
             "son": "Rire farceur du chapeau et applaudissements",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44574,6 +45373,8 @@
             "videos": "",
             "touches": "Fin de l'aventure",
             "son": "Musique joyeuse de fête au château",
+            "film": "",
+            "pourquoi": "",
             "fond": "",
             "photosD": [],
             "videosD": []
@@ -44925,6 +45726,469 @@
       ],
       "cree": "2026-12-13T20:52:51.490Z",
       "maj": "2026-12-14T10:07:19.498Z"
+    },
+    {
+      "id": "jmxozkcxb42r",
+      "nom": "Pour Jeano (1)",
+      "personnages": [],
+      "enigmes": [],
+      "images": [],
+      "adresse": null,
+      "enLigne": null,
+      "pages": [
+        {
+          "id": "pgmxi7ejjw1jo",
+          "nom": "Accueil",
+          "fonds": [
+            {
+              "id": "fdmxi7ejjw7n2",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "",
+              "vide": true
+            }
+          ],
+          "elements": [],
+          "mises": {
+            "tel": {},
+            "pc": {}
+          }
+        }
+      ],
+      "cote": [],
+      "concept": "Dans une vieille école de magie, tout le monde parle d’Adrien le Mystérieux, un élève rêveur et maladroit devenu soudain le plus brillant du château. Les joueurs, quatre nouveaux élèves, explorent les couloirs, fouillent les grimoires et interrogent des portraits bavards et farceurs. Ils doivent repérer les détails qui clochent dans les images, croiser les témoignages pour trouver qui dit vrai, et décoder rimes et devinettes. Entre blagues, fausses pistes et vrais indices, ils doivent découvrir ensemble le secret d’Adrien : un chapeau magique et farceur qui lui souffle les réponses à l’oreille !",
+      "chapitre": "",
+      "joueurs": 4,
+      "prix": "gratuit",
+      "ambiance": "conte",
+      "ambianceTexte": "Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
+      "objectif": "secret",
+      "histoireIA": {
+        "n": 5,
+        "histoire": "C’est la rentrée dans un vieux château d’école de magie, plein d’escaliers qui tournent, de grimoires volants et de portraits farceurs. Quatre nouveaux élèves y arrivent et deviennent vite amis avec Lise, une camarade joyeuse qui connaît tous les passages du château. Tout le monde parle d’Adrien le Mystérieux : l’an dernier rêveur et maladroit, il répond maintenant à toutes les questions, en rimes, sans jamais ouvrir un grimoire. Le professeur Jean, qui aime l’ordre et la justice, le soupçonne de tricher et jure avoir vu son chapeau bouger, tandis que Karine, la directrice, se souvient d’une vieille légende de chapeau perdu au grenier. Personne ne sait qu’à la fin de l’année dernière, Adrien a trouvé au fond d’une malle du grenier un chapeau magique oublié depuis des siècles, qui lui souffle les réponses à l’oreille. Avec Lise, les joueurs font rire Sire Gaspard, un portrait blagueur qui mélange vrais indices et fausses pistes, trient le vrai du faux et montent jusqu’au grenier. Un jour où le chapeau, fatigué, rate une rime, Adrien se trompe et le secret est démasqué : le chapeau éclate de rire et avoue qu’il voulait juste s’amuser. Adrien avoue tout à Karine et promet d’apprendre par lui-même, avec l’aide de Lise et du professeur Jean.",
+        "lance": false,
+        "enigmes": [],
+        "echange": [],
+        "anciennes": [],
+        "tableaux": [
+          {
+            "id": "tmxiacl996pq",
+            "ok": false,
+            "titre": "La grande porte",
+            "texte": "C'est la rentrée ! Vous voilà tous les quatre devant la grande porte du vieux château de l'école de magie. Elle est fermée… et le heurtoir en forme de hibou vous fait un clin d'œil. À vous de trouver comment entrer !",
+            "image": "La grande cour d'un vieux château de magie aux tours pointues, au coucher du soleil, lumière dorée et chaude, grimoires qui volent dans le ciel ; au milieu, une immense porte en bois fermée avec un heurtoir doré en forme de hibou, quatre jeunes élèves en cape vus de dos devant elle",
+            "photos": "",
+            "videos": "Le heurtoir en forme de hibou fait un clin d'œil malicieux",
+            "touches": "Trouver comment entrer",
+            "son": "Cloches joyeuses du château et hululement de hibou",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          },
+          {
+            "id": "tmxiacl99vz",
+            "ok": false,
+            "titre": "Les escaliers qui tournent",
+            "texte": "La porte grince et s'ouvre en grand ! Dans le hall, des escaliers en pierre tournent dans tous les sens, et des grimoires volent au-dessus de vos têtes. Votre salle de classe est tout là-haut… mais quel chemin prendre ?",
+            "image": "Le grand hall du château éclairé à la bougie, lumière chaude et dorée ; au milieu, des escaliers en pierre qui tournent dans tous les sens, des grimoires qui volent, et tout en haut une porte avec une plaque dorée sans lettres",
+            "photos": "",
+            "videos": "",
+            "touches": "Choisir un chemin",
+            "son": "Raclement de pierres qui tournent et battements d'ailes de grimoires",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          },
+          {
+            "id": "tmxiacl9929v",
+            "ok": false,
+            "titre": "Lise",
+            "texte": "Enfin, la salle de classe ! Une fille aux yeux rieurs vous fait de grands signes : « Moi, c'est Lise ! Vous êtes nouveaux ? Venez vous asseoir près de moi ! » Puis elle se penche et chuchote : « Cette année, il se passe des choses bizarres ici… »",
+            "image": "Une salle de classe éclairée à la bougie, chaudrons qui bouillonnent, lumière dorée ; au milieu, une fillette de 11 ans aux tresses rousses et taches de rousseur, robe bleu nuit, écharpe dorée, baguette derrière l'oreille, qui fait de grands signes joyeux",
+            "photos": "",
+            "videos": "",
+            "touches": "S'asseoir près de Lise",
+            "son": "Murmure d'élèves et bouillonnement de chaudrons",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          },
+          {
+            "id": "tmxiacl994zw",
+            "ok": false,
+            "titre": "Adrien le Mystérieux",
+            "texte": "Lise montre un garçon au fond de la classe : « C'est Jean. L'an dernier, il rêvait tout le temps et faisait tomber ses potions. Et maintenant, il répond à toutes les questions… en rimes, et sans jamais ouvrir un grimoire ! » Ce garçon cache forcément un secret.",
+            "image": "La salle de classe à la bougie, chaudrons qui bouillonnent ; au milieu, au fond de la classe, un garçon mince de 12 ans aux cheveux bruns en bataille et aux grands yeux rêveurs, robe bleu nuit un peu trop grande, chapeau pointu violet cabossé, qui lève la main d'un air fier, entouré d'élèves étonnés",
+            "photos": "",
+            "videos": "",
+            "touches": "Observer Jean",
+            "son": "Rires étouffés et chuchotements",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          },
+          {
+            "id": "tmxiacl994e4",
+            "ok": false,
+            "titre": "Le professeur Jean",
+            "texte": "Après le cours, le professeur Adrien vous retient : « Ce garçon triche, j'en suis sûr ! Et je jure que j'ai vu son chapeau bouger tout seul ! » Il croise les bras : « Si vous voulez m'aider, répondez d'abord à mes questions. »",
+            "image": "La salle de classe vide après le cours, bougies qui fument doucement, lumière dorée ; au milieu, un professeur grand et droit à la barbe noire taillée, lunettes rondes dorées, cape vert sombre repassée, grimoire sous le bras, qui croise les bras d'un air sévère",
+            "photos": "",
+            "videos": "",
+            "touches": "Répondre au professeur",
+            "son": "Craie sur le tableau et pages qui se tournent",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          },
+          {
+            "id": "tmxiacl992xi",
+            "ok": false,
+            "titre": "Le bureau de Karine",
+            "texte": "Vous suivez Adrien chez Karine, la directrice. Elle éclate de rire : « Un chapeau qui bouge ? Vous manquez de sommeil, Adrien ! » Puis elle s'arrête et se gratte la tête : « Attendez… il y a une vieille légende, celle d'un chapeau perdu au grenier… »",
+            "image": "Le bureau de la directrice, cheminée qui crépite, étagères de grimoires, lumière chaude ; au milieu, une directrice au chignon noir piqué d'une plume, petites lunettes sur le bout du nez, robe pourpre brodée d'étoiles dorées, qui se gratte la tête d'un air songeur",
+            "photos": "Un vieux parchemin jauni montrant un chapeau pointu dessiné à l'encre",
+            "videos": "",
+            "touches": "Chercher un témoin",
+            "son": "Feu de cheminée qui crépite et rire de la directrice",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          },
+          {
+            "id": "tmxiacl99684",
+            "ok": false,
+            "titre": "Sire Gaspard",
+            "texte": "Dans le grand escalier, un portrait se met à parler : « Holà, jeunes gens ! Je suis Sire Gaspard, et j'ai tout vu au grenier ! » Il lisse sa moustache : « Mais je ne parle qu'en devinettes… et d'abord, faites-moi rire ! Une bonne blague, un vrai indice. Une blague ratée… tant pis pour vous ! »",
+            "image": "Un grand escalier de pierre qui tourne, lumière douce de bougies ; au milieu, un portrait en cadre doré d'un vieux chevalier à la moustache en tire-bouchon, armure rouillée, casque à plume de travers, grimace malicieuse",
+            "photos": "",
+            "videos": "",
+            "touches": "Raconter une blague",
+            "son": "Grand éclat de rire d'un vieux chevalier",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          },
+          {
+            "id": "tmxiacl99678",
+            "ok": false,
+            "titre": "Le vrai et le faux",
+            "texte": "Sire Gaspard a parlé, parlé, parlé… mais tout ce qu'il a dit n'est pas vrai ! Lise fronce les sourcils : « Certains indices sont des farces. Il faut trier le vrai du faux. » Ensemble, vous étalez vos notes sur les marches.",
+            "image": "Les marches du grand escalier de pierre à la lueur des bougies, lumière dorée ; au milieu, des parchemins et petits papiers d'indices étalés sur les marches, et en haut du mur le cadre doré du vieux chevalier qui sourit en coin",
+            "photos": "",
+            "videos": "",
+            "touches": "Trier les indices",
+            "son": "Froissement de parchemins et petit ricanement",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          },
+          {
+            "id": "tmxiacl996zo",
+            "ok": false,
+            "titre": "Le grenier",
+            "texte": "Grâce aux vrais indices, vous montez tout en haut de la plus haute tour : le grenier ! Au fond, une vieille malle est ouverte… et dans la poussière, on voit encore la forme d'un chapeau. Quelqu'un l'a pris !",
+            "image": "Un grenier sous les toits de la plus haute tour, rayon de lune et lumière de bougie, poussière qui scintille, toiles d'araignée ; au milieu, une vieille malle ouverte et vide",
+            "photos": "La trace d'un chapeau pointu dessinée dans la poussière, au fond de la malle",
+            "videos": "",
+            "touches": "Fouiller la malle",
+            "son": "Grincement de plancher et vent sous les toits",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          },
+          {
+            "id": "tmxiacl994sm",
+            "ok": false,
+            "titre": "La rime ratée",
+            "texte": "Le lendemain, en classe, Adrien pose une question à Jean. Le chapeau bâille, se trompe de rime… et pour la première fois, Jean donne une mauvaise réponse ! Toute la classe se tait. Vous avez tous vu le chapeau bouger.",
+            "image": "La salle de classe à la bougie, chaudrons qui bouillonnent ; au milieu, un garçon mince de 12 ans aux cheveux bruns en bataille, robe bleu nuit un peu trop grande, tout rouge et gêné, portant un grand chapeau pointu violet délavé, rapiécé et cabossé, avec de petits yeux malicieux et une bouche rieuse dans ses plis qui bâille, la pointe qui se tortille",
+            "photos": "",
+            "videos": "Le chapeau bâille et cligne des yeux sur la tête de Jean",
+            "touches": "Démasquer le chapeau",
+            "son": "Gros bâillement puis grand silence",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          },
+          {
+            "id": "tmxiadu5l2ib",
+            "ok": false,
+            "titre": "Le chapeau démasqué",
+            "texte": "Démasqué, le chapeau saute sur le pupitre et éclate de rire : « Bravo, bravo, petits malins ! Je m'ennuyais tant dans ma malle que j'ai voulu jouer avec Jean ! » Il fait une révérence : « Je n'ai pas fait de mal… juste une petite farce de quelques siècles ! »",
+            "image": "La salle de classe pleine d'élèves rieurs, lumière dorée ; au milieu, sur un pupitre, un grand chapeau pointu violet délavé, rapiécé et cabossé, petits yeux malicieux et bouche rieuse dans ses plis, pointe qui se tortille, qui fait une révérence en riant",
+            "photos": "",
+            "videos": "Le chapeau saute sur le pupitre et fait une grande révérence",
+            "touches": "Aller voir Karine",
+            "son": "Rire farceur du chapeau et applaudissements",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          },
+          {
+            "id": "tmxiadu5l3ze",
+            "ok": false,
+            "titre": "Le secret avoué",
+            "texte": "Jean va voir Karine et lui avoue tout. La directrice sourit : « Le plus important, c'est d'être honnête. » Jean promet d'apprendre par lui-même, et Lise et le professeur Adrien l'aideront. Grâce à vous, le secret de Jean le Mystérieux est enfin dévoilé !",
+            "image": "Le bureau de la directrice au soleil couchant, cheminée qui crépite, lumière dorée ; au milieu, un garçon mince aux cheveux bruns en bataille, robe bleu nuit un peu trop grande, sans chapeau, qui sourit entre une fillette aux tresses rousses à l'écharpe dorée et un professeur à la barbe noire et aux lunettes rondes dorées, face à une directrice en robe pourpre brodée d'étoiles dorées qui tient le chapeau violet rieur dans ses mains",
+            "photos": "",
+            "videos": "",
+            "touches": "Fin de l'aventure",
+            "son": "Musique joyeuse de fête au château",
+            "film": "",
+            "pourquoi": "",
+            "fond": "",
+            "photosD": [],
+            "videosD": []
+          }
+        ],
+        "personnages": [
+          {
+            "id": "pnmxia9iwp6x0",
+            "ok": false,
+            "nom": "Adrien le Mystérieux",
+            "age": "12 ans",
+            "role": "Rêveur et maladroit l’an dernier, il est devenu soudain le plus brillant et répond à tout, toujours en rimes, sans ouvrir un grimoire. Il cache le chapeau du grenier qui lui souffle les réponses. À la fin, il avoue tout à Karine et promet d’apprendre par lui-même.",
+            "rang": "principal",
+            "allure": "Garçon mince aux cheveux bruns en bataille et aux grands yeux rêveurs, robe bleu nuit un peu trop grande et chapeau pointu violet délavé, rapiécé et cabossé.",
+            "face": "",
+            "profil": "",
+            "pion": "",
+            "pied": ""
+          },
+          {
+            "id": "pnmxia9iwq42",
+            "ok": false,
+            "nom": "Le Chapeau Farceur",
+            "age": "Plusieurs siècles",
+            "role": "Vieux chapeau oublié dans une malle du grenier, il s’ennuyait et s’est installé sur la tête d’Adrien, qu’il appelle « mon petit Adri » dans ses rimes. Il sait tout, adore les blagues et parle en rimes, sauf quand il est fatigué : il rate alors une rime et Adrien se trompe. Démasqué, il rit et avoue qu’il voulait juste s’amuser.",
+            "rang": "principal",
+            "allure": "Grand chapeau pointu violet délavé, rapiécé et cabossé, avec de petits yeux malicieux et une bouche rieuse dans ses plis, la pointe qui se tortille.",
+            "face": "",
+            "profil": "",
+            "pion": "",
+            "pied": ""
+          },
+          {
+            "id": "pnmxia9iwq7hn",
+            "ok": false,
+            "nom": "Lise",
+            "age": "11 ans",
+            "role": "Camarade joyeuse qui devient vite l’amie des quatre nouveaux élèves. Elle connaît le château et ses passages, mais ignore le secret d’Adrien. À la fin, elle promet de l’aider à apprendre.",
+            "rang": "secondaire",
+            "allure": "Fille souriante aux tresses rousses et aux taches de rousseur, robe bleu nuit, écharpe dorée et baguette glissée derrière l’oreille.",
+            "face": "",
+            "profil": "",
+            "pion": "",
+            "pied": ""
+          },
+          {
+            "id": "pnmxia9iwq6z1",
+            "ok": false,
+            "nom": "Professeur Jean",
+            "age": "45 ans",
+            "role": "Professeur talentueux qui aime l’ordre et la justice : il redresse tous les cadres de travers, sauf celui de Sire Gaspard, qui se remet toujours de travers. Il soupçonne Adrien de tricher et jure avoir vu son chapeau bouger, mais personne ne le croit ; ses questions difficiles servent d’indices. À la fin, il aide Adrien à progresser honnêtement.",
+            "rang": "secondaire",
+            "allure": "Homme grand et droit à la barbe noire bien taillée et aux lunettes rondes dorées, cape vert sombre repassée et grimoire sous le bras.",
+            "face": "",
+            "profil": "",
+            "pion": "",
+            "pied": ""
+          },
+          {
+            "id": "pnmxia9iwq26k",
+            "ok": false,
+            "nom": "Karine",
+            "age": "40 ans",
+            "role": "Directrice bienveillante de l’école. Elle taquine le professeur Jean en l’appelant « Jean-la-Justice » (« Vous manquez de sommeil, Jean-la-Justice ! »), puis se rappelle la légende d’un chapeau perdu au grenier. C’est à elle qu’Adrien avoue son secret.",
+            "rang": "secondaire",
+            "allure": "Femme au chignon noir piqué d’une plume, petites lunettes sur le bout du nez, robe pourpre brodée d’étoiles dorées.",
+            "face": "",
+            "profil": "",
+            "pion": "",
+            "pied": ""
+          },
+          {
+            "id": "pnmxia9iwq9p",
+            "ok": false,
+            "nom": "Sire Gaspard",
+            "age": "300 ans en peinture",
+            "role": "Portrait farceur du grand escalier, seul témoin de la scène du grenier. Il parle en devinettes et exige une blague avant chacune : une bonne blague donne un vrai indice, une blague ratée une fausse piste. Son cadre se remet toujours de travers, au grand désespoir du professeur Jean.",
+            "rang": "secondaire",
+            "allure": "Vieux chevalier peint dans un cadre doré penché de travers, moustache en tire-bouchon, armure rouillée, casque à plume de travers et grimace malicieuse.",
+            "face": "",
+            "profil": "",
+            "pion": "",
+            "pied": ""
+          }
+        ],
+        "vidchange": [
+          {
+            "qui": "moi",
+            "texte": "🎩 Jeu 5 – Récapitulatif complet Le concept Dans une vieille école de magie, tout le monde parle de Jean le Mystérieux, un élève devenu soudain le plus brillant du château. Les joueurs, une petite équipe de quatre nouveaux élèves, explorent les couloirs, fouillent les grimoires et interrogent des portraits bavards et farceurs qui adorent plaisanter. Entre blagues, fausses pistes et vrais indices, ils doivent découvrir ensemble son secret : un chapeau magique et farceur qui lui souffle les réponses à l’oreille ! • Objectif : le secret de quelqu’un • Joueurs : 4 • Support : téléphone, seul ou à plusieurs L’ambiance Conte de fées. Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui bougent et grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice. L’histoire C’est la rentrée dans le vieux château de l’école de magie. Quatre nouveaux élèves arrivent devant la grande porte. Ils doivent d’abord trouver comment entrer, puis comment rejoindre leur salle de classe. Là, ils rencontrent Lise, une camarade joyeuse qui devient vite leur amie. Très vite, ils sentent que quelque chose a changé depuis l’an dernier : • les portraits chuchotent ; • le professeur Adrien, qui aime l’ordre et la justice, soupçonne une tricherie ; • même Karine, la directrice, se gratte la tête. Au cœur de toutes les conversations, il y a Jean le Mystérieux. L’an passé, c’était un élève rêveur et maladroit. Il est devenu soudain le plus brillant de l’école : il répond à toutes les questions sans jamais ouvrir un grimoire. Ce que personne ne sait, c’est qu’à la fin de l’année dernière, Jean a trouvé au grenier, au fond d’une vieille malle, un chapeau oublié depuis des siècles. Entre livres volants, chaudrons et portraits farceurs, les quatre élèves enquêtent avec Lise. Ils découvrent ce chapeau magique qui souffle les réponses à Jean. Démasqué, le chapeau éclate de rire : il s’ennuyait au grenier et voulait juste s’amuser. Jean avoue son secret à Karine. Il promet d’apprendre par lui-même, avec l’aide de Lise et du professeur Adrien. Les personnages 1. Jean le Mystérieux, 12 ans (principal) - Rôle : rêveur et maladroit l’an dernier, il est devenu soudain le plus brillant. Il répond à tout, toujours en rimes, sans ouvrir un grimoire. Il cache le chapeau du grenier qui lui souffle les réponses. À la fin, il avoue tout à Karine et promet d’apprendre par lui-même. - Allure : garçon mince, cheveux bruns en bataille, grands yeux rêveurs, robe bleu nuit un peu trop grande, chapeau pointu violet cabossé. 2. Le Chapeau farceur, plusieurs siècles (principal) - Rôle : vieux chapeau oublié dans une malle du grenier. Il s’ennuyait et s’est installé sur la tête de Jean. Il sait tout, adore les blagues et parle en rimes, sauf quand il est fatigué : il rate alors une rime, et Jean se trompe. Démasqué, il rit et avoue qu’il voulait s’amuser. - Allure : grand chapeau pointu violet délavé, rapiécé et cabossé, petits yeux malicieux et bouche rieuse dans ses plis, pointe qui se tortille. 3. Lise, 11 ans (secondaire) - Rôle : camarade joyeuse et nouvelle amie. Elle connaît le château et ses passages, mais ignore le secret. À la fin, elle promet d’aider Jean. - Allure : tresses rousses, taches de rousseur, robe bleu nuit, écharpe dorée, baguette derrière l’oreille. 4. Professeur Adrien, 45 ans (secondaire) - Rôle : talentueux, il aime l’ordre et la justice. Il soupçonne Jean de tricher et jure avoir vu son chapeau bouger, mais personne ne le croit. Ses questions difficiles servent d’indices. À la fin, il aide Jean à progresser honnêtement. - Allure : grand et droit, barbe noire taillée, lunettes rondes dorées, cape vert sombre repassée, grimoire sous le bras. 5. Karine, 40 ans (secondaire) - Rôle : directrice bienveillante. Elle taquine Adrien (« Vous manquez de sommeil, Adrien ! »), puis se rappelle la légende d’un chapeau perdu au grenier. Jean lui avoue son secret. - Allure : chignon noir piqué d’une plume, petites lunettes sur le bout du nez, robe pourpre brodée d’étoiles dorées. 6. Sire Gaspard, 300 ans en peinture (secondaire) - Rôle : portrait farceur du grand escalier, seul témoin de la scène du grenier. Il parle en devinettes et exige une blague avant chacune : une bonne blague donne un vrai indice, une blague ratée donne une fausse piste. - Allure : vieux chevalier en cadre doré, moustache en tire-bouchon, armure rouillée, casque à plume de travers, grimace malicieuse. Les énigmes Elles ne sont pas encore écrites dans une liste à part. Voici celles qui apparaissent dans les tableaux, sans solutions rédigées pour l’instant : 1. La grande porte : comment entrer (le heurtoir-hibou fait un clin d’œil). 2. Les escaliers qui tournent : quel chemin mène à la salle de classe. 3. Le professeur Adrien : répondre à ses questions difficiles. 4. Sire Gaspard : lui faire des blagues, puis résoudre ses devinettes. 5. Le vrai et le faux : trier les vrais indices des farces. 6. Le grenier : comprendre que le chapeau a été pris dans la malle. 7. La rime ratée : remarquer le chapeau qui bouge et démasquer le secret. On pourra les écrire ensemble quand tu veux. Les tableaux 1. La grande porte. C’est la rentrée ! Vous voilà tous les quatre devant la grande porte du vieux château de l’école de magie. Elle est fermée… et le heurtoir en forme de hibou vous fait un clin d’œil. À vous de trouver comment entrer ! 2. Les escaliers qui tournent. La porte grince et s’ouvre en grand ! Dans le hall, des escaliers en pierre tournent dans tous les sens, et des grimoires volent au-dessus de vos têtes. Votre salle de classe est tout là-haut… mais quel chemin prendre ? 3. Lise. Enfin, la salle de classe ! Une fille aux yeux rieurs vous fait de grands signes : « Moi, c’est Lise ! Vous êtes nouveaux ? Venez vous asseoir près de moi ! » Puis elle se penche et chuchote : « Cette année, il se passe des choses bizarres ici… » 4. Jean le Mystérieux. Lise montre un garçon au fond de la classe : « C’est Jean. L’an dernier, il rêvait tout le temps et faisait tomber ses potions. Et maintenant, il répond à toutes les questions… en rimes, et sans jamais ouvrir un grimoire ! » Ce garçon cache forcément un secret. 5. Le professeur Adrien. Après le cours, le professeur Adrien vous retient : « Ce garçon triche, j’en suis sûr ! Et je jure que j’ai vu son chapeau bouger tout seul ! » Il croise les bras : « Si vous voulez m’aider, répondez d’abord à mes questions. » 6. Le bureau de Karine. Vous suivez Adrien chez Karine, la directrice. Elle éclate de rire : « Un chapeau qui bouge ? Vous manquez de sommeil, Adrien ! » Puis elle s’arrête et se gratte la tête : « Attendez… il y a une vieille légende, celle d’un chapeau perdu au grenier… » 7. Sire Gaspard. Dans le grand escalier, un portrait se met à parler : « Holà, jeunes gens ! Je suis Sire Gaspard, et j’ai tout vu au grenier ! » Il lisse sa moustache : « Mais je ne parle qu’en devinettes… et d’abord, faites-moi rire ! Une bonne blague, un vrai indice. Une blague ratée… tant pis pour vous ! » 8. Le vrai et le faux. Sire Gaspard a parlé, parlé, parlé… mais tout ce qu’il a dit n’est pas vrai ! Lise fronce les sourcils : « Certains indices sont des farces. Il faut trier le vrai du faux. » Ensemble, vous étalez vos notes sur les marches. 9. Le grenier. Grâce aux vrais indices, vous montez tout en haut de la plus haute tour : le grenier ! Au fond, une vieille malle est ouverte… et dans la poussière, on voit encore la forme d’un chapeau. Quelqu’un l’a pris ! 10. La rime ratée. Le lendemain, en classe, Adrien pose une question à Jean. Le chapeau bâille, se trompe de rime… et pour la première fois, Jean donne une mauvaise réponse ! Toute la classe se tait. Vous avez tous vu le chapeau bouger. 11. Le chapeau démasqué. Démasqué, le chapeau saute sur le pupitre et éclate de rire : « Bravo, bravo, petits malins ! Je m’ennuyais tant dans ma malle que j’ai voulu jouer avec Jean ! » Il fait une révérence : « Je n’ai pas fait de mal… juste une petite farce de quelques siècles ! » 12. Le secret avoué. Jean va voir Karine et lui avoue tout. La directrice sourit : « Le plus important, c’est d’être honnête. » Jean promet d’apprendre par lui-même, et Lise et le professeur Adrien l’aideront. Grâce à vous, le secret de Jean le Mystérieux est enfin dévoilé ! Les choix faits pour les images • Chaque personnage est décrit mot pour mot pareil dans toutes ses images. • Le chapeau de Jean paraît normal jusqu’à La rime ratée. Ses yeux et sa bouche n’apparaissent qu’à partir de là. • Sire Gaspard est un chevalier partout, comme sur sa fiche. • Le panneau « Salle de classe » devient une porte à plaque dorée sans lettres, pour garder le fond sans texte."
+          },
+          {
+            "qui": "ia",
+            "texte": "Salut Luc ! Voici ma proposition : **5 vidéos**, là où le mouvement compte vraiment. Il y a la porte magique, les escaliers qui tournent, Gaspard qui parle, puis le chapeau qui se trahit et qui éclate de rire. Les autres tableaux restent en images fixes, pour garder du rythme.\n\n- **1. La grande porte** : le heurtoir-hibou fait un clin d'œil. C'est le premier « waouh » du jeu.\n- **2. Les escaliers qui tournent** : la porte s'ouvre sur le hall vivant.\n- **7. Sire Gaspard** : le portrait s'anime et se présente.\n- **10. La rime ratée** : le chapeau bâille, et c'est la première fois qu'on voit ses yeux, comme prévu pour les images.\n- **11. Le chapeau démasqué** : il saute sur le pupitre et rit.\n\nLe chapeau reste un chapeau normal dans toutes les vidéos avant le tableau 10. Aucune vidéo n'a de texte à l'écran.\n\nPetite remarque : l'atelier indique 1 joueur, mais ton récap en annonce 4. Les vidéos marchent dans les deux cas, puisqu'on ne voit jamais les joueurs.\n\nTu veux en ajouter une, par exemple le grenier avec la poussière autour de la malle, ou en enlever ?"
+          }
+        ],
+        "cechange": [
+          {
+            "qui": "ia",
+            "texte": "✨ Je finis le jeu moi-même, jusqu’au bout. Je ne touche à rien de ce que tu as fait ; ■ ou un message de toi m’arrête.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✓ Les personnages : rien ne manquait.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "Je m’arrête : une réponse de l’IA était mal formée deux fois (la liste n’est pas un JSON lisible). Rien d’abîmé : ce qui était fait reste, ↶ revient au début.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✨ Je finis le jeu moi-même, jusqu’au bout. Je ne touche à rien de ce que tu as fait ; ■ ou un message de toi m’arrête.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✓ Les personnages : rien ne manquait.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "Je m’arrête : une réponse de l’IA était mal formée deux fois (la liste n’est pas un JSON lisible). Rien d’abîmé : ce qui était fait reste, ↶ revient au début.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✨ Je finis le jeu moi-même, jusqu’au bout, à partir de « Les tableaux » (je reprends ce qui est décidé avant). Je ne touche à rien de ce que tu as fait ; ■ ou un message de toi m’arrête.",
+            "local": true
+          }
+        ],
+        "vechange": [],
+        "pechange": [
+          {
+            "qui": "moi",
+            "texte": "Je veux qu'on inverse les noms je veux que ça soit Adrien le mystérieux et le professeur Jean"
+          },
+          {
+            "qui": "ia",
+            "texte": "C'est noté : le garçon au chapeau devient **Adrien le Mystérieux**, et le professeur devient **le professeur Jean**. Leurs allures et leurs rôles ne bougent pas.\n\n**L'histoire générale utilise déjà ces noms** (Adrien le Mystérieux, le professeur Jean). Avec ce changement, les fiches et l'histoire disent enfin la même chose.\n\nJe te propose aussi de mettre à jour :\n- **les rôles**, pour que chacun parle des bons noms. Karine taquinera maintenant le professeur : « Vous manquez de sommeil, Jean ! »\n- **les titres de deux tableaux** : « Jean le Mystérieux » devient « Adrien le Mystérieux », et « Le professeur Adrien » devient « Le professeur Jean »,\n- **le principe du jeu**, qui parle encore de « Jean le Mystérieux ».\n\n⚠️ Le titre du jeu, « Pour Jeano (1) », ne colle plus vraiment. Tu veux le garder (une dédicace, peut-être ?) ou le changer, par exemple « Pour Adriano » ?\n\nPetites idées en plus :\n- Le chapeau pourrait surnommer Adrien « mon petit Adri » dans ses rimes.\n- Le professeur Jean pourrait avoir une manie : redresser tous les cadres de travers, sauf celui de Sire Gaspard, qui se remet toujours de travers.\n- Karine pourrait appeler le professeur « Jean-la-Justice » quand elle le taquine.",
+            "liste": "[{\"nom\":\"Adrien le Mystérieux\",\"age\":\"12 ans\",\"role\":\"Rêveur et maladroit l’an dernier, il est devenu soudain le plus brillant et répond à tout, toujours en rimes, sans ouvrir un grimoire. Il cache le chapeau du grenier qui lui souffle les réponses. À la fin, il avoue tout à Karine et promet d’apprendre par lui-même.\",\"rang\":\"principal\",\"allure\":\"Garçon mince aux cheveux bruns en bataille et aux grands yeux rêveurs, robe bleu nuit un peu trop grande et chapeau pointu violet délavé, rapiécé et cabossé.\"},{\"nom\":\"Le Chapeau Farceur\",\"age\":\"Plusieurs siècles\",\"role\":\"Vieux chapeau oublié dans une malle du grenier, il s’ennuyait et s’est installé sur la tête d’Adrien. Il sait tout, adore les blagues et parle en rimes, sauf quand il est fatigué : il rate alors une rime et Adrien se trompe. Démasqué, il rit et avoue qu’il voulait juste s’amuser.\",\"rang\":\"principal\",\"allure\":\"Grand chapeau pointu violet délavé, rapiécé et cabossé, avec de petits yeux malicieux et une bouche rieuse dans ses plis, la pointe qui se tortille.\"},{\"nom\":\"Lise\",\"age\":\"11 ans\",\"role\":\"Camarade joyeuse qui devient vite l’amie des quatre nouveaux élèves. Elle connaît le château et ses passages, mais ignore le secret d’Adrien. À la fin, elle promet de l’aider à apprendre.\",\"rang\":\"secondaire\",\"allure\":\"Fille souriante aux tresses rousses et aux taches de rousseur, robe bleu nuit, écharpe dorée et baguette glissée derrière l’oreille.\"},{\"nom\":\"Professeur Jean\",\"age\":\"45 ans\",\"role\":\"Professeur talentueux qui aime l’ordre et la justice. Il soupçonne Adrien de tricher et jure avoir vu son chapeau bouger, mais personne ne le croit ; ses questions difficiles servent d’indices. À la fin, il aide Adrien à progresser honnêtement.\",\"rang\":\"secondaire\",\"allure\":\"Homme grand et droit à la barbe noire bien taillée et aux lunettes rondes dorées, cape vert sombre repassée et grimoire sous le bras.\"},{\"nom\":\"Karine\",\"age\":\"40 ans\",\"role\":\"Directrice bienveillante de l’école. Elle taquine le professeur Jean (« Vous manquez de sommeil, Jean ! »), puis se rappelle la légende d’un chapeau perdu au grenier. C’est à elle qu’Adrien avoue son secret.\",\"rang\":\"secondaire\",\"allure\":\"Femme au chignon noir piqué d’une plume, petites lunettes sur le bout du nez, robe pourpre brodée d’étoiles dorées.\"},{\"nom\":\"Sire Gaspard\",\"age\":\"300 ans en peinture\",\"role\":\"Portrait farceur du grand escalier, seul témoin de la scène du grenier. Il parle en devinettes et exige une blague avant chacune : une bonne blague donne un vrai indice, une blague ratée une fausse piste.\",\"rang\":\"secondaire\",\"allure\":\"Vieux chevalier peint dans un cadre doré, moustache en tire-bouchon, armure rouillée, casque à plume de travers et grimace malicieuse.\"}]",
+            "tag": "personnages",
+            "annul": "a3",
+            "prop": {
+              "ops": [
+                {
+                  "op": "tableau",
+                  "titre": "Jean le Mystérieux",
+                  "champ": "titre",
+                  "valeur": "Adrien le Mystérieux"
+                },
+                {
+                  "op": "tableau",
+                  "titre": "Le professeur Adrien",
+                  "champ": "titre",
+                  "valeur": "Le professeur Jean"
+                },
+                {
+                  "op": "concept",
+                  "champ": "principe",
+                  "valeur": "Dans une vieille école de magie, tout le monde parle d’Adrien le Mystérieux, un élève rêveur et maladroit devenu soudain le plus brillant du château. Les joueurs, quatre nouveaux élèves, explorent les couloirs, fouillent les grimoires et interrogent des portraits bavards et farceurs. Ils doivent repérer les détails qui clochent dans les images, croiser les témoignages pour trouver qui dit vrai, et décoder rimes et devinettes. Entre blagues, fausses pistes et vrais indices, ils doivent découvrir ensemble le secret d’Adrien : un chapeau magique et farceur qui lui souffle les réponses à l’oreille !"
+                }
+              ],
+              "contradictions": [
+                "Avant ce changement, l’histoire générale disait « Adrien le Mystérieux » et « le professeur Jean », alors que les fiches disaient l’inverse : ce changement remet tout d’accord.",
+                "Le titre du jeu « Pour Jeano (1) » renvoie encore à l’ancien nom du garçon : à décider avec Luc."
+              ],
+              "risque": "",
+              "etat": "fait",
+              "faits": [
+                "Le tableau « Jean le Mystérieux » : titre",
+                "Le tableau « Le professeur Adrien » : titre",
+                "Son concept : principe"
+              ]
+            }
+          },
+          {
+            "qui": "moi",
+            "texte": "Oui j'aime bien les idées que tu viens d'évoquer • Le chapeau pourrait surnommer Adrien « mon petit Adri » dans ses rimes.\n• Le professeur Jean pourrait avoir une manie : redresser tous les cadres de travers, sauf celui de Sire Gaspard, qui se remet toujours de travers.\n• Karine pourrait appeler le professeur « Jean-la-Justice » quand elle le taquine."
+          },
+          {
+            "qui": "ia",
+            "texte": "Super, je te propose de les glisser dans les fiches :\n- **Le Chapeau Farceur** appelle Adrien « mon petit Adri » dans ses rimes.\n- **Le professeur Jean** redresse tous les cadres de travers, sauf celui de Sire Gaspard, qui se remet toujours de travers.\n- **Karine** l'appelle « Jean-la-Justice » quand elle le taquine.\n- **Sire Gaspard** a maintenant son **cadre penché de travers** dans son allure. On le verra sur toutes les images, et ça colle avec la manie de Jean.\n\nQuelques idées pour aller plus loin :\n- **Une énigme d'observation** : dans le couloir, tous les cadres sont droits sauf un. Celui-là cache le passage vers le grand escalier.\n- **La rime ratée** : quand le chapeau est fatigué, il oublie de dire « mon petit Adri » et sa rime tombe à plat. Ce serait un indice que les joueurs peuvent remarquer avant la grande scène.\n- **Une rencontre drôle** : le professeur Jean redresse le cadre de Sire Gaspard pendant qu'il parle, et Gaspard râle en se remettant de travers.",
+            "liste": "[{\"nom\":\"Adrien le Mystérieux\",\"age\":\"12 ans\",\"role\":\"Rêveur et maladroit l’an dernier, il est devenu soudain le plus brillant et répond à tout, toujours en rimes, sans ouvrir un grimoire. Il cache le chapeau du grenier qui lui souffle les réponses. À la fin, il avoue tout à Karine et promet d’apprendre par lui-même.\",\"rang\":\"principal\",\"allure\":\"Garçon mince aux cheveux bruns en bataille et aux grands yeux rêveurs, robe bleu nuit un peu trop grande et chapeau pointu violet délavé, rapiécé et cabossé.\"},{\"nom\":\"Le Chapeau Farceur\",\"age\":\"Plusieurs siècles\",\"role\":\"Vieux chapeau oublié dans une malle du grenier, il s’ennuyait et s’est installé sur la tête d’Adrien, qu’il appelle « mon petit Adri » dans ses rimes. Il sait tout, adore les blagues et parle en rimes, sauf quand il est fatigué : il rate alors une rime et Adrien se trompe. Démasqué, il rit et avoue qu’il voulait juste s’amuser.\",\"rang\":\"principal\",\"allure\":\"Grand chapeau pointu violet délavé, rapiécé et cabossé, avec de petits yeux malicieux et une bouche rieuse dans ses plis, la pointe qui se tortille.\"},{\"nom\":\"Lise\",\"age\":\"11 ans\",\"role\":\"Camarade joyeuse qui devient vite l’amie des quatre nouveaux élèves. Elle connaît le château et ses passages, mais ignore le secret d’Adrien. À la fin, elle promet de l’aider à apprendre.\",\"rang\":\"secondaire\",\"allure\":\"Fille souriante aux tresses rousses et aux taches de rousseur, robe bleu nuit, écharpe dorée et baguette glissée derrière l’oreille.\"},{\"nom\":\"Professeur Jean\",\"age\":\"45 ans\",\"role\":\"Professeur talentueux qui aime l’ordre et la justice : il redresse tous les cadres de travers, sauf celui de Sire Gaspard, qui se remet toujours de travers. Il soupçonne Adrien de tricher et jure avoir vu son chapeau bouger, mais personne ne le croit ; ses questions difficiles servent d’indices. À la fin, il aide Adrien à progresser honnêtement.\",\"rang\":\"secondaire\",\"allure\":\"Homme grand et droit à la barbe noire bien taillée et aux lunettes rondes dorées, cape vert sombre repassée et grimoire sous le bras.\"},{\"nom\":\"Karine\",\"age\":\"40 ans\",\"role\":\"Directrice bienveillante de l’école. Elle taquine le professeur Jean en l’appelant « Jean-la-Justice » (« Vous manquez de sommeil, Jean-la-Justice ! »), puis se rappelle la légende d’un chapeau perdu au grenier. C’est à elle qu’Adrien avoue son secret.\",\"rang\":\"secondaire\",\"allure\":\"Femme au chignon noir piqué d’une plume, petites lunettes sur le bout du nez, robe pourpre brodée d’étoiles dorées.\"},{\"nom\":\"Sire Gaspard\",\"age\":\"300 ans en peinture\",\"role\":\"Portrait farceur du grand escalier, seul témoin de la scène du grenier. Il parle en devinettes et exige une blague avant chacune : une bonne blague donne un vrai indice, une blague ratée une fausse piste. Son cadre se remet toujours de travers, au grand désespoir du professeur Jean.\",\"rang\":\"secondaire\",\"allure\":\"Vieux chevalier peint dans un cadre doré penché de travers, moustache en tire-bouchon, armure rouillée, casque à plume de travers et grimace malicieuse.\"}]",
+            "tag": "personnages",
+            "annul": "a5"
+          },
+          {
+            "qui": "moi",
+            "texte": "Oui j'aime bien aussi les énigmes d'observation"
+          },
+          {
+            "qui": "ia",
+            "texte": "Je comprends que tu veux parler des énigmes : je propose qu'on remplisse ensemble le chapitre « Création des énigmes ».\n\nVoici déjà quelques idées d'observation, qui collent avec nos personnages :\n- **Le cadre de travers** : une photo du couloir avec huit portraits. Le professeur Jean les a tous redressés, sauf un. Les joueurs touchent celui qui penche : c'est Sire Gaspard. Sous son cadre, une petite plaque donne un chiffre qui va dans la pochette.\n- **Le chapeau qui bouge** : deux images d'Adrien en classe, presque pareilles. Les joueurs cherchent les différences, et l'une d'elles est la pointe du chapeau qui s'est tortillée. C'est la preuve que le professeur Jean ne rêvait pas !\n- **Le bureau de Karine** : on montre son bureau quelques secondes, puis on le cache. Qu'est-ce qui manquait sur l'étagère ? Un vieux livre sur la légende du chapeau perdu.\n\nOn choisira là-bas ce que chacune met dans la pochette."
+          }
+        ],
+        "techange": [],
+        "qechange": [
+          {
+            "qui": "ia",
+            "texte": "Je comprends que tu veux parler des énigmes : je propose qu'on remplisse ensemble le chapitre « Création des énigmes ».\n\nVoici déjà quelques idées d'observation, qui collent avec nos personnages :\n- **Le cadre de travers** : une photo du couloir avec huit portraits. Le professeur Jean les a tous redressés, sauf un. Les joueurs touchent celui qui penche : c'est Sire Gaspard. Sous son cadre, une petite plaque donne un chiffre qui va dans la pochette.\n- **Le chapeau qui bouge** : deux images d'Adrien en classe, presque pareilles. Les joueurs cherchent les différences, et l'une d'elles est la pointe du chapeau qui s'est tortillée. C'est la preuve que le professeur Jean ne rêvait pas !\n- **Le bureau de Karine** : on montre son bureau quelques secondes, puis on le cache. Qu'est-ce qui manquait sur l'étagère ? Un vieux livre sur la légende du chapeau perdu.\n\nOn choisira là-bas ce que chacune met dans la pochette."
+          },
+          {
+            "qui": "moi",
+            "texte": "Et la rime ratée aussi et la rencontre drôle tu peux les utiliser"
+          }
+        ],
+        "pgechange": {}
+      },
+      "genres": [
+        "Logique",
+        "Observation",
+        "Jeux de mots",
+        "Fouille dans la maison",
+        "Mémoire",
+        "Culture et devinettes",
+        "Adresse et manipulation"
+      ],
+      "classe": {
+        "ch": "dem-encours"
+      },
+      "cree": "2026-12-15T17:39:11.856Z",
+      "maj": "2026-12-15T21:01:13.856Z",
+      "origine": {
+        "sorte": "atelier",
+        "date": "2026-12-15T17:39:12.714Z",
+        "compteId": "c-0ef37c015f2fe41a",
+        "concept": "c-0ef37c015f2fe41a"
+      }
     },
     {
       "id": "jmxm3ewl85xu",
@@ -56817,6 +58081,206 @@
       },
       "cree": "2026-12-13T19:38:16.553Z",
       "maj": "2026-12-13T19:48:01.169Z"
+    },
+    {
+      "id": "jmxp0tb6714",
+      "nom": "Le Meurtre du Chancelier",
+      "personnages": [],
+      "enigmes": [],
+      "images": [],
+      "adresse": null,
+      "enLigne": null,
+      "pages": [
+        {
+          "id": "pgmxp0tb6751g",
+          "nom": "Accueil",
+          "fonds": [
+            {
+              "id": "fdmxp0tb671cb",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "",
+              "vide": true
+            }
+          ],
+          "elements": [],
+          "mises": {
+            "tel": {},
+            "pc": {}
+          }
+        }
+      ],
+      "cote": [],
+      "concept": "Le soir du 13 décembre, le Chancelier Archie a été retrouvé sans vie dans son bureau, et sa précieuse canne d'or a disparu. Les joueurs sont de jeunes apprentis sorciers chargés de découvrir le coupable avant que le fantôme du Chancelier ne hante l'école pour toujours. Pendant le week-end, ils résolvent les énigmes cachées dans la maison, recueillent les témoignages et rassemblent les preuves. À la fin, ils doivent désigner le coupable et retrouver la canne d'or.",
+      "chapitre": "",
+      "joueurs": 4,
+      "prix": "gratuit",
+      "ambiance": "epouvante",
+      "ambianceTexte": "Une vieille école de sorcellerie plongée dans la nuit d'hiver : couloirs éclairés à la bougie, toiles d'araignée, portraits qui semblent observer, brume bleutée et neige derrière les vitraux. L'ambiance est inquiétante et mystérieuse, avec des ombres longues, des chandelles qui vacillent et des reflets dorés, sans jamais montrer de sang.",
+      "objectif": "enquete",
+      "histoireIA": {
+        "n": 5,
+        "histoire": "Dans l'école de sorcellerie de la famille, le vieux Chancelier Archie veillait sur une canne d'or magique qui protège l'école des créatures de la nuit. Le soir du 13 décembre, pendant le grand banquet d'hiver, toutes les bougies se sont éteintes d'un coup. Quand la lumière est revenue, le Chancelier gisait dans son bureau et la canne d'or avait disparu. Près de lui, on a trouvé la casquette de Baba, l'apprenti qui ne l'enlève jamais, même pour dormir. Tout le monde accuse Baba, mais lui jure qu'il est innocent. Depuis cette nuit-là, des bruits de pas résonnent dans les couloirs et on entend frapper une canne contre le sol. Les joueurs n'ont qu'un week-end pour démasquer le vrai coupable et rendre la canne à sa place, avant que les ténèbres n'envahissent l'école.",
+        "lance": false,
+        "enigmes": [
+          {
+            "id": "hmxp0tb685ta",
+            "titre": "Le dernier message du Chancelier",
+            "histoire": "Un miroir ensorcelé a enregistré les dernières secondes du Chancelier Archie, mais l'image s'efface après un seul visionnage. Dans la vidéo, Archie murmure : « Ce n'est pas le garçon à la casquette… cherchez celui qui sent les herbes amères… » puis il frappe trois coups de canne sous un portrait. Les joueurs doivent tout retenir du premier coup. Réponse : le coupable n'est pas Baba, et la piste mène aux herbes amères, donc aux potions.",
+            "modele": "q-video-une",
+            "decor": "Le salon, éclairé seulement par quelques bougies, avec un grand miroir au mur.",
+            "ok": false,
+            "decor2": "",
+            "reponse": "",
+            "indice": "",
+            "souhait": "",
+            "echange": []
+          },
+          {
+            "id": "hmxp0tb684b1",
+            "titre": "Les voix dans le noir",
+            "histoire": "Pendant que les bougies étaient éteintes, trois voix ont été entendues dans les couloirs. Dame Ombeline dit avoir vu une cape noire passer avec une odeur de chaudron. Gribouille affirme qu'il fermait la grille du grenier. Baba raconte qu'il cherchait sa casquette, qu'on lui avait volée pendant le banquet. Réponse : la casquette de Baba a été volée avant le crime, donc quelqu'un l'a déposée exprès près du corps.",
+            "modele": "q-temoignages",
+            "decor": "L'escalier plongé dans la pénombre, une lanterne posée sur une marche.",
+            "ok": false,
+            "decor2": "",
+            "reponse": "",
+            "indice": "",
+            "souhait": "",
+            "echange": []
+          },
+          {
+            "id": "hmxp0tb685ed",
+            "titre": "Le planning qui accuse",
+            "histoire": "Sur le mur de la salle des professeurs est affiché le planning du banquet du 13 décembre. Chaque professeur y a un rôle : servir la soupe, surveiller les apprentis, allumer les bougies. Les joueurs remarquent que Maître Corbin devait éteindre les chandelles à 21 h, exactement au moment où le noir s'est fait. Réponse : c'est Maître Corbin qui a plongé l'école dans l'obscurité.",
+            "modele": "q-planning",
+            "decor": "La cuisine, avec un planning manuscrit accroché sur le frigo comme un vieux parchemin.",
+            "ok": false,
+            "decor2": "",
+            "reponse": "",
+            "indice": "",
+            "souhait": "",
+            "echange": []
+          },
+          {
+            "id": "hmxp0tb683vz",
+            "titre": "L'empreinte qui trahit",
+            "histoire": "Sur le tapis du bureau du Chancelier, une empreinte de chaussure est marquée dans une poudre verte et brillante. Les joueurs comparent les semelles de tous les suspects : les baskets de Baba, les bottes de Gribouille, les bottines de Dame Ombeline et les souliers pointus de Maître Corbin. La poudre verte est de la poussière de potion. Réponse : l'empreinte correspond aux souliers pointus de Maître Corbin.",
+            "modele": "q-empreinte",
+            "decor": "Le bureau, avec un tapis au sol et un fauteuil vide tourné vers la fenêtre.",
+            "ok": false,
+            "decor2": "",
+            "reponse": "",
+            "indice": "",
+            "souhait": "",
+            "echange": []
+          },
+          {
+            "id": "hmxp0tb683dj",
+            "titre": "Le coffre derrière le portrait",
+            "histoire": "Le fantôme d'Archie apparaît et frappe trois coups de canne sous un tableau, comme dans le miroir. Derrière ce tableau se cache un petit coffre fermé par un cadenas à quatre chiffres. Le fantôme murmure : « Le jour où tout s'est éteint… ». Réponse : le code est 1312, pour le 13 décembre, et le coffre contient la lettre de Maître Corbin qui annonce qu'il deviendra bientôt Chancelier.",
+            "modele": "q-coffre",
+            "decor": "Le couloir ou la chambre des parents, avec un tableau accroché au mur.",
+            "ok": false,
+            "decor2": "",
+            "reponse": "",
+            "indice": "",
+            "souhait": "",
+            "echange": []
+          },
+          {
+            "id": "hmxp0tb682kr",
+            "titre": "Le menteur démasqué",
+            "histoire": "Tous les suspects sont réunis à minuit dans la salle du banquet, et chacun fait une dernière déclaration. Maître Corbin jure qu'il était au grenier à 21 h et qu'il n'a jamais touché à la casquette de Baba. Grâce au planning, à l'empreinte verte et à la lettre du coffre, les joueurs prouvent qu'il ment. Réponse : Maître Corbin est le coupable. La canne d'or est cachée dans son chaudron, et Baba récupère enfin sa casquette.",
+            "modele": "q-ment",
+            "decor": "La salle à manger, avec une grande table dressée à la bougie et des chaises vides.",
+            "ok": false,
+            "decor2": "",
+            "reponse": "",
+            "indice": "",
+            "souhait": "",
+            "echange": []
+          }
+        ],
+        "echange": [],
+        "anciennes": [],
+        "tableaux": [],
+        "personnages": [
+          {
+            "id": "pnmxp0tb687pk",
+            "ok": false,
+            "nom": "Le Chancelier Archie",
+            "age": "très âgé",
+            "role": "La victime. Directeur sévère mais juste de l'école, il revient sous forme de fantôme pour guider les enquêteurs.",
+            "rang": "principal",
+            "allure": "Grand vieillard à longue barbe argentée, robe de velours bordeaux brodée d'étoiles, toujours appuyé sur sa canne d'or. En fantôme, il est translucide et bleuté.",
+            "face": "",
+            "profil": "",
+            "pion": "",
+            "pied": ""
+          },
+          {
+            "id": "pnmxp0tb685k4",
+            "ok": false,
+            "nom": "Baba (Baptiste)",
+            "age": "jeune apprenti",
+            "role": "Le suspect idéal. Sa casquette a été retrouvée près du corps, mais il est innocent : on l'a piégé.",
+            "rang": "principal",
+            "allure": "Apprenti sorcier en robe noire un peu trop grande, écharpe rayée, et sa célèbre casquette vissée sur la tête par-dessus tout.",
+            "face": "",
+            "profil": "",
+            "pion": "",
+            "pied": ""
+          },
+          {
+            "id": "pnmxp0tb687k8",
+            "ok": false,
+            "nom": "Maître Corbin",
+            "age": "la cinquantaine",
+            "role": "Le professeur de potions. C'est le coupable : il voulait la canne d'or pour devenir Chancelier à la place d'Archie.",
+            "rang": "principal",
+            "allure": "Homme maigre et pâle aux cheveux noirs plaqués, longue cape sombre, doigts tachés de potions vertes, sourire froid.",
+            "face": "",
+            "profil": "",
+            "pion": "",
+            "pied": ""
+          },
+          {
+            "id": "pnmxp0tb68q",
+            "ok": false,
+            "nom": "Dame Ombeline",
+            "age": "la soixantaine",
+            "role": "La bibliothécaire. Elle a vu passer quelqu'un dans le couloir pendant que les bougies étaient éteintes.",
+            "rang": "secondaire",
+            "allure": "Petite dame au chignon gris, lunettes rondes, châle de laine, une lanterne toujours à la main.",
+            "face": "",
+            "profil": "",
+            "pion": "",
+            "pied": ""
+          },
+          {
+            "id": "pnmxp0tb681lj",
+            "ok": false,
+            "nom": "Gribouille",
+            "age": "sans âge",
+            "role": "Le vieux concierge grincheux qui fait sa ronde chaque nuit et connaît tous les passages secrets.",
+            "rang": "secondaire",
+            "allure": "Homme voûté au gros trousseau de clés, manteau rapiécé, suivi d'un chat noir aux yeux jaunes.",
+            "face": "",
+            "profil": "",
+            "pion": "",
+            "pied": ""
+          }
+        ],
+        "vidchange": [],
+        "cechange": [],
+        "vechange": [],
+        "pechange": [],
+        "techange": [],
+        "qechange": [],
+        "pgechange": {}
+      },
+      "style": "aquarelle"
     }
   ],
   "images": [
@@ -58425,6 +59889,15 @@
       "question": "",
       "reponse": "",
       "indice": "",
+      "id": "q-finale",
+      "nom": "L’énigme finale",
+      "theme": "codes",
+      "principe": "La dernière énigme : toutes les découvertes sont dans la pochette (le code de l’alarme, le mot du pendu, la carte désignée, le puzzle…). Sa question les imbrique : un chiffre ou une lettre de chaque énigme, dans l’ordre, fait le code final."
+    },
+    {
+      "question": "",
+      "reponse": "",
+      "indice": "",
       "id": "q-molettes",
       "nom": "Le cadenas à molettes",
       "theme": "codes",
@@ -58688,7 +60161,9 @@
     "q-etiquettes",
     "q-appel",
     "g-v106-titres",
-    "g-v107-style"
+    "g-v107-style",
+    "q-finale",
+    "g-v109-finale"
   ],
   "tableaux": [],
   "voix": {
@@ -59197,7 +60672,7 @@
           {
             "type": "carte",
             "texte": "Accéder à mes jeux",
-            "sous": "Retrouve tes enquêtes et reprends une partie.",
+            "sous": "Tes jeux prêts à jouer.",
             "picto": "livre",
             "fonction": {
               "type": "mesjeux"
@@ -59207,11 +60682,11 @@
           },
           {
             "type": "carte",
-            "texte": "Créer un nouveau jeu",
-            "sous": "Transforme tes photos et tes souvenirs en énigmes.",
+            "texte": "Création de jeu",
+            "sous": "Reprends un jeu en cours, ou commence-en un nouveau.",
             "picto": "maison",
             "fonction": {
-              "type": "creerJeu"
+              "type": "creation"
             },
             "police": "georgia",
             "id": "pp-choix-3"
@@ -59452,17 +60927,20 @@
             "type": "mesjeux",
             "texte": "",
             "police": "arial",
-            "id": "pp-mesjeux-1"
+            "id": "pp-mesjeux-1",
+            "toucheCouleur": "#096457",
+            "quoi": "fini"
           },
           {
             "type": "touche",
-            "texte": "Créer un nouveau jeu",
+            "texte": "Création de jeu",
             "fonction": {
-              "type": "creerJeu"
+              "type": "creation"
             },
             "police": "arial",
             "dansPage": true,
-            "id": "pp-mesjeux-2"
+            "id": "pp-mesjeux-2",
+            "style": "contour"
           },
           {
             "type": "touche",
@@ -61111,7 +62589,7 @@
           },
           {
             "type": "touche",
-            "texte": "Voir le récapitulatif",
+            "texte": "Suivant",
             "fonction": {
               "type": "suivant"
             },
@@ -61756,6 +63234,16 @@
             },
             "police": "arial",
             "zone": "tete"
+          },
+          {
+            "id": "pp-carnet-t-iahistoire",
+            "type": "touche",
+            "texte": "Échanger avec l’IA pour imaginer l’histoire",
+            "fonction": {
+              "type": "iaHistoire"
+            },
+            "police": "arial",
+            "dansPage": true
           }
         ],
         "mises": {
@@ -61839,6 +63327,14 @@
               "h": 5,
               "z": 0,
               "taille": 13
+            },
+            "pp-carnet-t-iahistoire": {
+              "x": 5,
+              "y": 36.5,
+              "l": 90,
+              "h": 6,
+              "z": 11,
+              "taille": 16
             }
           },
           "pc": {
@@ -61921,6 +63417,14 @@
               "h": 5,
               "z": 0,
               "taille": 15
+            },
+            "pp-carnet-t-iahistoire": {
+              "x": 20,
+              "y": 36.5,
+              "l": 60,
+              "h": 6,
+              "z": 11,
+              "taille": 16
             }
           }
         }
@@ -62309,9 +63813,9 @@
           },
           {
             "type": "touche",
-            "texte": "Créer un nouveau jeu",
+            "texte": "Création de jeu",
             "fonction": {
-              "type": "creerJeu"
+              "type": "creation"
             },
             "police": "arial",
             "dansPage": true,
@@ -62466,6 +63970,210 @@
               "l": 60,
               "h": 6,
               "z": 3,
+              "taille": 17
+            }
+          }
+        },
+        "hors": true,
+        "espace": true
+      },
+      {
+        "id": "pp-creation",
+        "nom": "Création de jeu",
+        "fonds": [
+          {
+            "id": "fd-pp-creation",
+            "nom": "",
+            "couleur": "#fff7e8",
+            "image": "",
+            "vide": true
+          }
+        ],
+        "elements": [
+          {
+            "type": "touche",
+            "texte": "Mode d’emploi",
+            "fonction": {
+              "type": "emploi"
+            },
+            "police": "arial",
+            "zone": "tete",
+            "pile": true,
+            "id": "pp-creation-t-emploi"
+          },
+          {
+            "type": "touche",
+            "texte": "Discuter avec l’IA",
+            "fonction": {
+              "type": "ia"
+            },
+            "police": "arial",
+            "zone": "tete",
+            "pile": true,
+            "id": "pp-creation-t-ia"
+          },
+          {
+            "type": "touche",
+            "texte": "Mon espace",
+            "fonction": {
+              "type": "espace"
+            },
+            "police": "arial",
+            "zone": "tete",
+            "id": "pp-creation-t-espace"
+          },
+          {
+            "type": "touche",
+            "texte": "← Retour",
+            "fonction": {
+              "type": "precedente"
+            },
+            "police": "arial",
+            "zone": "etape",
+            "id": "pp-creation-t-retour"
+          },
+          {
+            "type": "texte",
+            "style": "titre",
+            "texte": "Création de jeu",
+            "police": "georgia",
+            "align": "center",
+            "id": "pp-creation-0"
+          },
+          {
+            "type": "mesjeux",
+            "texte": "",
+            "police": "arial",
+            "quoi": "encours",
+            "id": "pp-creation-1"
+          },
+          {
+            "type": "touche",
+            "texte": "Commencer un nouveau jeu",
+            "fonction": {
+              "type": "nouveauJeu"
+            },
+            "police": "arial",
+            "dansPage": true,
+            "id": "pp-creation-2"
+          }
+        ],
+        "mises": {
+          "tel": {
+            "pp-creation-t-emploi": {
+              "x": 5,
+              "y": -40,
+              "l": 30,
+              "h": 5,
+              "z": 1,
+              "taille": 13
+            },
+            "pp-creation-t-ia": {
+              "x": 5,
+              "y": -38,
+              "l": 30,
+              "h": 5,
+              "z": 2,
+              "taille": 13
+            },
+            "pp-creation-t-espace": {
+              "x": 5,
+              "y": -36,
+              "l": 30,
+              "h": 5,
+              "z": 3,
+              "taille": 13
+            },
+            "pp-creation-t-retour": {
+              "x": 5,
+              "y": -30,
+              "l": 30,
+              "h": 5,
+              "z": 4,
+              "taille": 13
+            },
+            "pp-creation-0": {
+              "x": 5,
+              "y": 0,
+              "l": 90,
+              "h": 6,
+              "z": 5,
+              "taille": 34,
+              "align": "center"
+            },
+            "pp-creation-1": {
+              "x": 5,
+              "y": 6,
+              "l": 90,
+              "h": 14,
+              "z": 6,
+              "taille": 16
+            },
+            "pp-creation-2": {
+              "x": 5,
+              "y": 12,
+              "l": 90,
+              "h": 6,
+              "z": 7,
+              "taille": 17
+            }
+          },
+          "pc": {
+            "pp-creation-t-emploi": {
+              "x": 20,
+              "y": -40,
+              "l": 20,
+              "h": 5,
+              "z": 1,
+              "taille": 15
+            },
+            "pp-creation-t-ia": {
+              "x": 20,
+              "y": -38,
+              "l": 20,
+              "h": 5,
+              "z": 2,
+              "taille": 15
+            },
+            "pp-creation-t-espace": {
+              "x": 20,
+              "y": -36,
+              "l": 20,
+              "h": 5,
+              "z": 3,
+              "taille": 15
+            },
+            "pp-creation-t-retour": {
+              "x": 20,
+              "y": -30,
+              "l": 20,
+              "h": 5,
+              "z": 4,
+              "taille": 15
+            },
+            "pp-creation-0": {
+              "x": 20,
+              "y": 0,
+              "l": 60,
+              "h": 6,
+              "z": 5,
+              "taille": 52,
+              "align": "center"
+            },
+            "pp-creation-1": {
+              "x": 20,
+              "y": 6,
+              "l": 60,
+              "h": 14,
+              "z": 6,
+              "taille": 17
+            },
+            "pp-creation-2": {
+              "x": 20,
+              "y": 12,
+              "l": 60,
+              "h": 6,
+              "z": 7,
               "taille": 17
             }
           }
@@ -63864,8 +65572,9 @@
                 "action": "oui"
               },
               "couleur": "#096457",
-              "encre": "#ffffff",
-              "id": "fw-pf-ia-e4"
+              "encre": "#096457",
+              "id": "fw-pf-ia-e4",
+              "style": "contour"
             },
             {
               "type": "touche",
@@ -64286,8 +65995,9 @@
                 "action": "valider"
               },
               "couleur": "#096457",
-              "encre": "#ffffff",
-              "id": "fw-pf-espace-e9"
+              "encre": "#096457",
+              "id": "fw-pf-espace-e9",
+              "style": "contour"
             },
             {
               "type": "touche",
@@ -64299,8 +66009,9 @@
                 "action": "valider"
               },
               "couleur": "#096457",
-              "encre": "#ffffff",
-              "id": "fw-pf-espace-e10"
+              "encre": "#096457",
+              "id": "fw-pf-espace-e10",
+              "style": "contour"
             },
             {
               "type": "texte",
@@ -64594,8 +66305,9 @@
                 "action": "sauver"
               },
               "couleur": "#096457",
-              "encre": "#ffffff",
-              "id": "fw-pf-compte-e4"
+              "encre": "#096457",
+              "id": "fw-pf-compte-e4",
+              "style": "contour"
             },
             {
               "type": "touche",
@@ -64878,8 +66590,9 @@
                 "action": "valider"
               },
               "couleur": "#096457",
-              "encre": "#ffffff",
-              "id": "fw-pf-envoi-e9"
+              "encre": "#096457",
+              "id": "fw-pf-envoi-e9",
+              "style": "contour"
             },
             {
               "type": "touche",
@@ -64891,8 +66604,9 @@
                 "action": "valider"
               },
               "couleur": "#096457",
-              "encre": "#ffffff",
-              "id": "fw-pf-envoi-e10"
+              "encre": "#096457",
+              "id": "fw-pf-envoi-e10",
+              "style": "contour"
             },
             {
               "type": "touche",
@@ -65207,8 +66921,9 @@
                 "action": "camera"
               },
               "couleur": "#096457",
-              "encre": "#ffffff",
-              "id": "fw-pf-photo-e3"
+              "encre": "#096457",
+              "id": "fw-pf-photo-e3",
+              "style": "contour"
             },
             {
               "type": "touche",
@@ -65468,8 +67183,9 @@
                 "action": "sms"
               },
               "couleur": "#096457",
-              "encre": "#ffffff",
-              "id": "fw-pf-demande-e6"
+              "encre": "#096457",
+              "id": "fw-pf-demande-e6",
+              "style": "contour"
             },
             {
               "type": "touche",
@@ -65481,8 +67197,9 @@
                 "action": "mail"
               },
               "couleur": "#096457",
-              "encre": "#ffffff",
-              "id": "fw-pf-demande-e7"
+              "encre": "#096457",
+              "id": "fw-pf-demande-e7",
+              "style": "contour"
             },
             {
               "type": "touche",
@@ -65770,8 +67487,9 @@
                 "action": "amiOui"
               },
               "couleur": "#096457",
-              "encre": "#ffffff",
-              "id": "fw-pf-amiValider-e2"
+              "encre": "#096457",
+              "id": "fw-pf-amiValider-e2",
+              "style": "contour"
             },
             {
               "type": "touche",
@@ -65958,8 +67676,9 @@
                 "action": "relancer"
               },
               "couleur": "#096457",
-              "encre": "#ffffff",
-              "id": "fw-pf-recu-e3"
+              "encre": "#096457",
+              "id": "fw-pf-recu-e3",
+              "style": "contour"
             },
             {
               "type": "touche",
@@ -66094,9 +67813,404 @@
             "coins": "arrondi"
           },
           "sons": []
+        },
+        "carteEnCours": {
+          "id": "fw-pf-carteEnCours",
+          "type": "fenetre",
+          "nom": "",
+          "cle": "pf:carteEnCours",
+          "fonds": [
+            {
+              "id": "fw-pf-carteEnCours-f",
+              "nom": "",
+              "couleur": "#fffdf7",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "type": "image",
+              "image": "",
+              "role": "picto",
+              "nom": "L’image",
+              "id": "fw-pf-carteEnCours-e1"
+            },
+            {
+              "type": "texte",
+              "style": "titre",
+              "texte": "{nom}",
+              "role": "nom",
+              "police": "arial",
+              "couleur": "#113e39",
+              "id": "fw-pf-carteEnCours-e2"
+            },
+            {
+              "type": "texte",
+              "style": "normal",
+              "texte": "{etat}",
+              "role": "etatJ",
+              "police": "arial",
+              "couleur": "#113e39",
+              "id": "fw-pf-carteEnCours-e3"
+            },
+            {
+              "type": "texte",
+              "style": "normal",
+              "texte": "{n} étapes sur {t} remplies",
+              "role": "avance",
+              "police": "arial",
+              "couleur": "#113e39",
+              "id": "fw-pf-carteEnCours-e4"
+            },
+            {
+              "type": "texte",
+              "style": "normal",
+              "texte": "Les personnages : {noms}",
+              "role": "persos",
+              "police": "arial",
+              "couleur": "#113e39",
+              "id": "fw-pf-carteEnCours-e5"
+            },
+            {
+              "type": "touche",
+              "texte": "Reprendre →",
+              "role": "reprendre",
+              "police": "arial",
+              "fonction": {
+                "type": "fenetre",
+                "action": "reprendre"
+              },
+              "style": "contour",
+              "couleur": "#096457",
+              "encre": "#096457",
+              "id": "fw-pf-carteEnCours-e6"
+            },
+            {
+              "type": "touche",
+              "texte": "Mes réponses",
+              "role": "voir",
+              "police": "arial",
+              "fonction": {
+                "type": "fenetre",
+                "action": "voir"
+              },
+              "style": "sans",
+              "couleur": "#096457",
+              "encre": "#096457",
+              "id": "fw-pf-carteEnCours-e7"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "fw-pf-carteEnCours-e1": {
+                "z": 1,
+                "x": 3,
+                "y": 14,
+                "l": 19,
+                "h": 56,
+                "taille": 16
+              },
+              "fw-pf-carteEnCours-e2": {
+                "z": 2,
+                "x": 25,
+                "y": 5,
+                "l": 46,
+                "h": 20,
+                "taille": 22
+              },
+              "fw-pf-carteEnCours-e3": {
+                "z": 3,
+                "x": 25,
+                "y": 27,
+                "l": 46,
+                "h": 24,
+                "taille": 13
+              },
+              "fw-pf-carteEnCours-e4": {
+                "z": 4,
+                "x": 25,
+                "y": 52,
+                "l": 46,
+                "h": 15,
+                "taille": 13
+              },
+              "fw-pf-carteEnCours-e5": {
+                "z": 5,
+                "x": 25,
+                "y": 68,
+                "l": 46,
+                "h": 28,
+                "taille": 13
+              },
+              "fw-pf-carteEnCours-e6": {
+                "z": 6,
+                "x": 73,
+                "y": 14,
+                "l": 24,
+                "h": 32,
+                "taille": 15
+              },
+              "fw-pf-carteEnCours-e7": {
+                "z": 7,
+                "x": 73,
+                "y": 54,
+                "l": 24,
+                "h": 26,
+                "taille": 15
+              }
+            },
+            "pc": {
+              "fw-pf-carteEnCours-e1": {
+                "z": 1,
+                "x": 3,
+                "y": 14,
+                "l": 19,
+                "h": 56,
+                "taille": 16
+              },
+              "fw-pf-carteEnCours-e2": {
+                "z": 2,
+                "x": 25,
+                "y": 5,
+                "l": 46,
+                "h": 20,
+                "taille": 22
+              },
+              "fw-pf-carteEnCours-e3": {
+                "z": 3,
+                "x": 25,
+                "y": 27,
+                "l": 46,
+                "h": 24,
+                "taille": 13
+              },
+              "fw-pf-carteEnCours-e4": {
+                "z": 4,
+                "x": 25,
+                "y": 52,
+                "l": 46,
+                "h": 15,
+                "taille": 13
+              },
+              "fw-pf-carteEnCours-e5": {
+                "z": 5,
+                "x": 25,
+                "y": 68,
+                "l": 46,
+                "h": 28,
+                "taille": 13
+              },
+              "fw-pf-carteEnCours-e6": {
+                "z": 6,
+                "x": 73,
+                "y": 14,
+                "l": 24,
+                "h": 32,
+                "taille": 15
+              },
+              "fw-pf-carteEnCours-e7": {
+                "z": 7,
+                "x": 73,
+                "y": 54,
+                "l": 24,
+                "h": 26,
+                "taille": 15
+              }
+            }
+          },
+          "boite": {
+            "tel": {
+              "x": 5,
+              "y": 30,
+              "l": 90,
+              "h": 27
+            },
+            "pc": {
+              "x": 20,
+              "y": 30,
+              "l": 60,
+              "h": 24
+            }
+          },
+          "cadre": {
+            "forme": "plein",
+            "coins": "arrondi"
+          },
+          "sons": []
+        },
+        "carteFini": {
+          "id": "fw-pf-carteFini",
+          "type": "fenetre",
+          "nom": "",
+          "cle": "pf:carteFini",
+          "fonds": [
+            {
+              "id": "fw-pf-carteFini-f",
+              "nom": "",
+              "couleur": "#fffdf7",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "type": "image",
+              "image": "",
+              "role": "picto",
+              "nom": "L’image",
+              "id": "fw-pf-carteFini-e1"
+            },
+            {
+              "type": "texte",
+              "style": "titre",
+              "texte": "{nom}",
+              "role": "nom",
+              "police": "arial",
+              "couleur": "#113e39",
+              "id": "fw-pf-carteFini-e2"
+            },
+            {
+              "type": "texte",
+              "style": "normal",
+              "texte": "Prêt à jouer",
+              "role": "etatJ",
+              "police": "arial",
+              "couleur": "#113e39",
+              "id": "fw-pf-carteFini-e3"
+            },
+            {
+              "type": "texte",
+              "style": "normal",
+              "texte": "Les personnages : {noms}",
+              "role": "persos",
+              "police": "arial",
+              "couleur": "#113e39",
+              "id": "fw-pf-carteFini-e4"
+            },
+            {
+              "type": "touche",
+              "texte": "Jouer →",
+              "role": "jouer",
+              "police": "arial",
+              "fonction": {
+                "type": "fenetre",
+                "action": "jouer"
+              },
+              "style": "contour",
+              "couleur": "#096457",
+              "encre": "#096457",
+              "id": "fw-pf-carteFini-e5"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "fw-pf-carteFini-e1": {
+                "z": 1,
+                "x": 3,
+                "y": 14,
+                "l": 19,
+                "h": 56,
+                "taille": 16
+              },
+              "fw-pf-carteFini-e2": {
+                "z": 2,
+                "x": 25,
+                "y": 5,
+                "l": 46,
+                "h": 20,
+                "taille": 22
+              },
+              "fw-pf-carteFini-e3": {
+                "z": 3,
+                "x": 25,
+                "y": 27,
+                "l": 46,
+                "h": 24,
+                "taille": 13
+              },
+              "fw-pf-carteFini-e4": {
+                "z": 4,
+                "x": 25,
+                "y": 52,
+                "l": 46,
+                "h": 28,
+                "taille": 13
+              },
+              "fw-pf-carteFini-e5": {
+                "z": 5,
+                "x": 73,
+                "y": 30,
+                "l": 24,
+                "h": 34,
+                "taille": 15
+              }
+            },
+            "pc": {
+              "fw-pf-carteFini-e1": {
+                "z": 1,
+                "x": 3,
+                "y": 14,
+                "l": 19,
+                "h": 56,
+                "taille": 16
+              },
+              "fw-pf-carteFini-e2": {
+                "z": 2,
+                "x": 25,
+                "y": 5,
+                "l": 46,
+                "h": 20,
+                "taille": 22
+              },
+              "fw-pf-carteFini-e3": {
+                "z": 3,
+                "x": 25,
+                "y": 27,
+                "l": 46,
+                "h": 24,
+                "taille": 13
+              },
+              "fw-pf-carteFini-e4": {
+                "z": 4,
+                "x": 25,
+                "y": 52,
+                "l": 46,
+                "h": 28,
+                "taille": 13
+              },
+              "fw-pf-carteFini-e5": {
+                "z": 5,
+                "x": 73,
+                "y": 30,
+                "l": 24,
+                "h": 34,
+                "taille": 15
+              }
+            }
+          },
+          "boite": {
+            "tel": {
+              "x": 5,
+              "y": 30,
+              "l": 90,
+              "h": 27
+            },
+            "pc": {
+              "x": 20,
+              "y": 30,
+              "l": 60,
+              "h": 24
+            }
+          },
+          "cadre": {
+            "forme": "plein",
+            "coins": "arrondi"
+          },
+          "sons": []
         }
       },
-      "styleV107": true
+      "styleV107": true,
+      "v109": true,
+      "v110": true
     }
   }
 }
