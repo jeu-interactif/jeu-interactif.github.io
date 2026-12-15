@@ -40,6 +40,8 @@ function resoudre(P, j, enLigne, apercuSrc){
     .map(p => Object.assign(p, {elements: (p.elements || []).filter(e => !e.cote)}));   // les éléments mis de côté restent dans l'atelier seulement
   pages.forEach(p => { p.repartRegles = j.repart || null; const R = p.repart || {}, bl = {}; (p.elements || []).forEach(e => { if(e.type === 'bloc' && R[e.id]) bl[e.bloc] = true; });
     if(p.enigme) p.enigme.repartir = {ou: R, regles: j.repart || null, blocs: bl}; });   // V79 : la répartition de la page, les règles du jeu ; V80 : les blocs placés entiers
+  { const APX = {}; Object.values(j.flowEtat && typeof j.flowEtat === 'object' ? j.flowEtat : {}).forEach(E => { const A = E && E.apercu; if(A && A.ou && A.ou.page && A.ou.element && Array.isArray(A.plans) && A.plans.length) APX[A.ou.page + '~' + A.ou.element] = A; });
+    pages.forEach(p => p.elements.forEach(e => { const A = e.type === 'image' && !imgs[e.image] && APX[p.id + '~' + e.id]; if(A){ e.apercu = clone(A); delete e.apercu.ou; } })); }   // V109 (point 24) : l'aperçu d'une vidéo à faire
   pages.forEach(p => p.elements.forEach(e => {   // V25 : une image avec ses propres réglages (l'heure…), ou fixe : sa propre entrée pour le moteur
     const im = e.type === 'image' && imgs[e.image];
     if(im && im.type === 'video' && e.fixe){ const id = e.image + '~fixe'; imgs[id] = {type: 'photo', nom: im.nom, src: im.affiche}; e.image = id; return; }   // V30 : une vidéo « fixe » : son image d'attente
@@ -48,7 +50,7 @@ function resoudre(P, j, enLigne, apercuSrc){
     imgs[id] = Object.assign({}, im, {reglages: Object.assign({}, im.reglages, e.reglages || {}, {fige: !!e.fixe})});
     e.image = id;
   }));
-  return {nom: j.nom, pages, images: imgs, id: j.id, parcours: j.parcours && typeof j.parcours === 'object' ? clone(j.parcours) : undefined, ecran: j.ecran && typeof j.ecran === 'object' ? clone(j.ecran) : undefined,   // V102 : l'écran commun
+  return {nom: j.nom, pages, images: imgs, id: j.id, pochette: j.pochette && typeof j.pochette === 'object' ? clone(j.pochette) : undefined, /* V109 : la pochette à découverte */ parcours: j.parcours && typeof j.parcours === 'object' ? clone(j.parcours) : undefined, ecran: j.ecran && typeof j.ecran === 'object' ? clone(j.ecran) : undefined,   // V102 : l'écran commun
       // V102 : le parcours du jeu personnalisé (son style, ses textes)
           personnages: (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean).map(p => ({id: p.id, nom: p.nom, affiche: p.affiche || '', role: p.role || '', couleur: p.couleur, voix: p.voix,
             resume: p.resume || '', histoire: p.histoire || '', photo: p.photo || '', pion: p.pion || '', video: p.video || '', enreg: p.enreg || '', timbre: p.timbre || 'femme'})),   // V41 : sa fiche ; V61 : son histoire enregistrée
@@ -267,6 +269,16 @@ function retoucher(o){
       if(Array.isArray(X.indices)) X.indices = X.indices.map((t, i) => t === VERANDA0.indices[i] ? VERANDA72.indices[i] : t);
     });
   }
+  if(!o.graines.includes('g-v109-finale')){   // V109 (point 20, Luc : « l'énigme finale fonctionnera avec toute cette pochette ») : le Jeu 2 reçoit, une fois, « L'énigme finale »,
+    const j = o.jeux.find(x => x && x.id === 'j-nuit-horloger');               // juste avant « Le mot de la fin » ; aucune autre page n'est touchée : sa réponse est écrite (auto : false),
+    if(j && Array.isArray(j.pages)){ o.graines.push('g-v109-finale');           // faite du code de l'alarme (2145 : le 1er chiffre) et du coupable du vase (Gabriel : son initiale)
+      if(!j.pages.concat(j.cote || []).some(p => p && (p.id === 'pg-h-finale' || (p.enigme && p.enigme.finale)))){
+        const i = j.pages.findIndex(p => p && p.id === 'pg-h-fin'), pg = {id: 'pg-h-finale', nom: 'L’énigme finale', type: 'enigme', fonds: [{id: 'fd-h-finale', nom: 'Fond 1', couleur: '#14211e', image: ''}], elements: [], mises: {tel: {}, pc: {}}, transition: {type: 'fondu', duree: 1.5},
+          enigme: {modele: 'simple', source: 'q-finale', titre: 'L’énigme finale', finale: {auto: false}, etiquettes: [],
+            texte: 'Toutes vos découvertes de la nuit sont dans la pochette. Victor murmure : « Le premier chiffre du code de ma porte, puis l’initiale de celui qui a cassé le vase bleu. » Écrivez-les à la suite.',
+            reponse: {clavier: 'texte', question: 'Le mot de passe de Victor ?', acceptes: ['2G', '2 G', '2g'], bouton: 'Valider', gagneTitre: 'La nuit vous a tout dit !', gagneTexte: 'Victor sourit : vous avez assemblé toute la pochette.', faux: 'Ce n’est pas ça : rouvrez la pochette.'},
+            indices: ['Ouvrez la pochette (le petit dossier) : le code de la porte y est.', 'Le coupable du vase bleu commence par un G.']}};
+        j.pages.splice(i >= 0 ? i : j.pages.length, 0, pg); } } }
   if(!o.graines.includes('g-jeu4') && typeof EXEMPLES_JEU4 !== 'undefined' && EXEMPLES_JEU4 && o.jeux.some(j => j && j.id === 'j-nuit-horloger')){   // V76 : le Jeu 4 (dans l'atelier qui a le Jeu 2), en dernier : après tout ce que reçoit le Jeu 2 (ses personnages passent après les siens)
     o.graines.push('g-jeu4');
     if(!o.jeux.some(j => j && j.id === 'j-minuit')) exemplesJeu4(o);

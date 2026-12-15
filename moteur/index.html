@@ -72,8 +72,18 @@ body.edition .el.image .ecouter{display:none}
 .app-aide{position:absolute;left:0;right:0;top:14px;margin:0;text-align:center;color:#fff;font:600 16px system-ui,sans-serif;text-shadow:0 1px 4px #000}
 .app-bas{height:96px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px;background:#000}
 .app-non{justify-self:start;background:none;border:0;color:#fff;font:16px system-ui,sans-serif}
-.app-cote{justify-self:end;background:none;border:1.5px solid #fff;border-radius:22px;padding:8px 14px;color:#fff;font:600 15px system-ui,sans-serif}.app-photo.selfie video{transform:scaleX(-1)}
+.app-cote{justify-self:end;background:none;border:1.5px solid #fff;border-radius:22px;padding:8px 14px;color:#fff;font:600 15px system-ui,sans-serif}.app-photo.selfie video{transform:scaleX(-1) scale(var(--zn,1))}
 .app-oui{width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#fff;box-shadow:inset 0 0 0 3px #000}
+/* V109 (Luc : « des zooms ×0,5, ×1, ×2, ×3 ») : de petites pastilles rondes en bas de l'aperçu, comme sur un téléphone ; puis la photo figée, « Reprendre » ou « OK » */
+.app-vue{flex:1;position:relative;overflow:hidden;min-height:0;display:flex}.app-vue video{transform:scale(var(--zn,1));transform-origin:50% 50%}
+.app-zoom{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);display:flex;gap:8px;padding:4px;border-radius:24px;background:rgba(0,0,0,.35);z-index:2}
+.app-non.app-termine{background:#fff7e8;color:#096457;border:1.5px solid #096457;border-radius:12px;padding:9px 14px;font-weight:600}
+.app-z{width:38px;height:38px;border-radius:50%;border:0;background:rgba(30,30,30,.55);color:#fff;font:600 12.5px system-ui,sans-serif;cursor:pointer;padding:0}
+.app-z[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#111;font-size:13.5px}
+.app-fige{position:absolute;inset:0;z-index:3;background:#000;display:flex;flex-direction:column}
+.app-fige img{flex:1;min-height:0;width:100%;object-fit:contain}
+.app-fige-bas{height:96px;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 20px;background:#000}
+.app-fige-bas button{min-width:128px;padding:13px 22px;border-radius:14px;border:1.5px solid #096457;background:#fff7e8;color:#096457;font:600 16px Arial,Helvetica,sans-serif;cursor:pointer}
 .el.texte{white-space:pre-line;overflow-wrap:break-word;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.55)}
 .el.texte.titre{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance}
 .el.texte.normal{line-height:1.45;color:#dde3df}
@@ -186,14 +196,17 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V108</p>
-<script src="/decors/manoir.js?v=108"></script>
-<script src="/atelier/qr.js?v=108"></script>
-<script src="/moteur/enigmes.js?v=108"></script>
-<script src="/moteur/sons.js?v=108"></script>
-<script src="/moteur/parcours.js?v=108"></script>
-<script src="/moteur/ecran.js?v=108"></script>
-<script src="/moteur/relais.js?v=108"></script>
+<p class="ver" id="ver">V109</p>
+<script src="/decors/manoir.js?v=109"></script>
+<script src="/atelier/qr.js?v=109"></script>
+<script src="/moteur/enigmes.js?v=109"></script>
+<script src="/moteur/sons.js?v=109"></script>
+<script src="/moteur/parcours.js?v=109"></script>
+<script src="/moteur/ecran.js?v=109"></script>
+<script src="/moteur/relais.js?v=109"></script>
+<script src="/moteur/retour.js?v=109"></script>
+<script src="/moteur/pochette.js?v=109"></script>
+<script src="/moteur/animatique.js?v=109"></script>
 <script>
 (function(){
 'use strict';
@@ -361,13 +374,14 @@ function interieur(n, m){   /* V86 (Luc, 10/12 : « le pourcentage de la photo �
 }
 function contenuImage(o, el){
   const im = (JEU.images || {})[el.image] || null;
-  const son = !!(el.son && im && im.type === 'video' && !edition);   // V35 : une vidéo avec le son, une fois (dans l'atelier, en « Modifier » : muette, en boucle)
-  const une = !son && !edition && !!im && im.type === 'video' && finAuto(pageCourante());   // V74 : sur un tableau qui se ferme tout seul, la vidéo se joue une fois (la porte s'ouvre, puis reste ouverte)
+  const ap = !im && el.apercu && window.Animatique && Animatique.ok(el.apercu) ? el.apercu : null;   // V109 (point 24) : la vidéo pas encore faite : son aperçu (l'animatique) se joue à sa place
+  const son = !!(el.son && ((im && im.type === 'video') || ap) && !edition);   // V35 : une vidéo avec le son, une fois (dans l'atelier, en « Modifier » : muette, en boucle)
+  const une = !son && !edition && ((!!im && im.type === 'video') || !!ap) && finAuto(pageCourante());   // V74 : sur un tableau qui se ferme tout seul, la vidéo se joue une fois (la porte s'ouvre, puis reste ouverte)
   const auto = son && videosIci();   // V58 : à plusieurs, seulement sur le téléphone des vidéos ; sur les autres, à la demande (▶)
-  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son, auto, une]) : 'aucune';
+  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son, auto, une]) : ap ? JSON.stringify(['apercu', ap.src || '', ap.quand || '', ap.plans.length, son, auto, une]) : 'aucune';
   if(o.cle !== cle){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
-    o.n.querySelectorAll('canvas,img,video,.ecouter,.vid-ailleurs').forEach(x => x.remove()); clearTimeout(o.tSon);
+    o.n.querySelectorAll('canvas,img,video,.anim,.ecouter,.vid-ailleurs').forEach(x => { if(x.pause) try{ x.pause(); }catch(e){} x.remove(); }); clearTimeout(o.tSon);
     o.cle = cle;
     if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
     else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
@@ -377,13 +391,15 @@ function contenuImage(o, el){
       if(son) parler(o, v, el, auto);
       else if(!MOINS){ v.autoplay = true; const j = v.play(); if(j && j.catch) j.catch(() => {}); }
     }
+    else if(ap){ const v = Animatique.lecteur(ap, {couvrir: true, marque: ATELIER, muted: !son, loop: !son && !une}); o.n.prepend(v);   // V109 (point 24) : comme une vidéo (parler : une fois, avec le son ; sinon en boucle)
+      if(son) parler(o, v, el, auto); else if(!MOINS) v.play(); else v.premier(.6); }
     else if(im && im.type === 'dessin'){ const c = document.createElement('canvas'); o.n.prepend(c); if(window.Manoir) o.manoir = window.Manoir.creer(c, im.reglages || {}); }
   } else if(o.manoir && im) o.manoir.regler(im.reglages || {});
-  o.n.setAttribute('aria-label', im ? (im.nom || 'Image') : 'Image vide');
+  o.n.setAttribute('aria-label', im ? (im.nom || 'Image') : ap ? 'Aperçu de la vidéo' : 'Image vide');
   if(o.type !== 'image') return;
-  o.n.classList.toggle('img-vide', !im);   // V76 : en jouant, une image pas encore choisie ne se voit pas (pas de place sombre au milieu du jeu)
+  o.n.classList.toggle('img-vide', !im && !ap);   // V76 : en jouant, une image pas encore choisie ne se voit pas (pas de place sombre au milieu du jeu)
   let af = o.n.querySelector('.a-faire');   // V43 : dans l'atelier, une image pas encore choisie : « Photo à faire », et ce qu'elle doit montrer
-  if(im || !ATELIER){ if(af) af.remove(); return; }
+  if(im || ap || !ATELIER){ if(af) af.remove(); return; }
   if(!af){ af = document.createElement('div'); af.className = 'a-faire'; o.n.appendChild(af); }
   const t = String(el.montrer || '').trim(), b = document.createElement('b'), vi = el.son || el.video || /vid[ée]o/i.test(t); b.textContent = el.attente ? (vi ? '🎬 À faire : ' : '📷 À faire : ') + el.attente : vi ? '🎬 Vidéo à faire' : '📷 Photo à faire'; af.replaceChildren(b); af.removeAttribute('title'); o.n.dataset.sb = t ? (el.attente ? el.attente + ' : ' : '') + t : '';   /* V105 : pas de storyboard : pas de bulle (plus de « Le fond : » qui flotte) */   // V104 partie C : sa bulle (le storyboard), au survol ou en tenant le doigt   // V104 : l'élément « en attente » : son titre (son storyboard : dans son dossier, et dessous)   // V84 (Luc : « Quand on parle de photos, il faut que ça soit des photos. Quand on parle de vidéos, il faut que ça soit des vidéos »)
   if(t){ const sp = document.createElement('span'); sp.textContent = t; af.appendChild(sp); }
@@ -546,7 +562,7 @@ function etendre(){
   L.forEach(x => {
     const o = x.o, n = o.n; x.plus = 0;
     if(n.classList.contains('rep-non') && !edition){ x.plus = -(+x.m.h || 0); return; }   /* V84 (Luc : « il y a un espace énorme entre les éléments. Cet espace vide ne s'est pas résorbé ») : tout ce qui est ailleurs, pas seulement les blocs */
-    if(o.type !== 'bloc' || FIXES.has(o.bloc) || (geste && geste.id === x.id && geste.agrandir)) return;
+    if(o.type !== 'bloc' || (FIXES.has(o.bloc) && !(o.bloc === 'bouton' && n.querySelector('.tel-recap'))) || (geste && geste.id === x.id && geste.agrandir)) return;   // V109 : la touche avec le récapitulatif des téléphones grandit
     n.style.height = x.m.h + '%';
     if(n.classList.contains('rep-non')){ x.plus = -(+x.m.h || 0); return; }   // V79
     const c = n.querySelector('.enq-libre'), vide = !!c && !edition && !c.children.length && !c.textContent.trim();   // V79 : un bloc vide sur ce téléphone (réparti ailleurs)
@@ -607,42 +623,82 @@ async function appareil(el, b, cb){   // l'appareil photo, plein écran, avec so
   let cote = 'environment', flux; try{ flux = await camera(cote); }catch(e){ if(!moi.annule) rate(); return; }
   if(moi.annule){ flux.getTracks().forEach(t => t.stop()); return; }   // fermé pendant qu'il s'ouvrait
   const v = document.createElement('div'); v.className = 'app-photo';
-  v.innerHTML = `<video autoplay playsinline muted></video>${GUIDE_SVG[el.guide] ? `<svg class="app-guide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${GUIDE_SVG[el.guide]}</svg>` : ''}`
-    + `<p class="app-aide"></p><div class="app-bas"><button type="button" class="app-non"></button><button type="button" class="app-oui" aria-label="Prendre la photo"></button><button type="button" class="app-cote"></button></div>`;
+  v.innerHTML = `<div class="app-vue"><video autoplay playsinline muted></video></div>${GUIDE_SVG[el.guide] ? `<svg class="app-guide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${GUIDE_SVG[el.guide]}</svg>` : ''}`
+    + `<p class="app-aide"></p><div class="app-zoom" role="group" aria-label="Le zoom"></div><div class="app-bas"><button type="button" class="app-non"></button><button type="button" class="app-oui" aria-label="Prendre la photo"></button><button type="button" class="app-cote"></button></div>`;
   v.querySelector('.app-aide').textContent = el.aide || el.theme || ''; document.body.appendChild(v);
   const vid = v.querySelector('video'); vid.srcObject = flux;
   let ferme = false, tourne = false;   // V105 : fermé (un flux qui arrive après est arrêté tout de suite) ; en train de changer de côté (un seul à la fois)
   const fermer = () => { ferme = true; flux.getTracks().forEach(t => t.stop()); v.remove(); if(CAM === moi) CAM = null; histPlus(); };
-  moi.fermer = () => { fermer(); fin(''); };   // V104 : « Annuler » : on sort sans photo (le parcours retrouve sa page)
-  const bn = v.querySelector('.app-non'); bn.textContent = el.annuler || 'Annuler'; bn.onclick = moi.fermer;   // son texte : « Le parcours »
+  const pris = [], multi = !!(el.plusieurs && cb);   // V109 (Luc) : enchaîner plusieurs prises : après « OK », la caméra reste ouverte, « Terminé (n) »
+  moi.fermer = () => { fermer(); fin(multi && pris.length ? pris.slice() : ''); };   // V104 : « Annuler » : on sort sans photo (le parcours retrouve sa page)
+  const bn = v.querySelector('.app-non'); bn.textContent = el.annuler || 'Annuler'; bn.onclick = () => moi.fermer();   // son texte : « Le parcours »
+  const majTermine = () => { bn.textContent = multi && pris.length ? (el.termine || 'Terminé') + ' (' + pris.length + ')' : el.annuler || 'Annuler'; bn.classList.toggle('app-termine', multi && pris.length > 0); };
   const bc = v.querySelector('.app-cote'); bc.textContent = el.cote || 'Changer de côté';   /* V103 (Luc : « on ne peut pas se prendre en photo soi-même ») : la caméra avant ou arrière (son texte : « Le parcours ») */
+  /* V109 (Luc, 15/12 : « des zooms ×0,5, ×1, ×2, ×3 ») : le zoom de l'appareil quand il le permet (getCapabilities().zoom, applyConstraints) ; ×0,5 : la caméra ultra grand-angle
+     arrière (son nom : « ultra », « 0,5 »…, ou un zoom minimum sous 1), montré seulement s'il est vraiment possible ; sinon ×2 et ×3 recadrent l'image au moment de la photo */
+  let zoom = 1, num = 1, ultra = null, surUltra = false;   // num : le recadrage fait ici (1 : aucun)
+  const piste = () => flux.getVideoTracks()[0], capZ = () => { try{ const c = piste() && piste().getCapabilities ? piste().getCapabilities() : null; return c && c.zoom && +c.zoom.max > 0 ? c.zoom : null; }catch(e){ return null; } };
+  const chercherUltra = async () => { if(cote !== 'environment') return null; try{ const z = capZ(); if(z && +z.min <= .55) return {hw: true};
+      const L = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'), cur = (piste() && piste().getSettings ? piste().getSettings().deviceId : '') || '';
+      const u = L.find(d => d.deviceId && d.deviceId !== cur && /ultra|0[.,]5\s*x?\b|×\s*0[.,]5/i.test(d.label || '') && !/front|avant|user|selfie/i.test(d.label || '')); return u ? {id: u.deviceId} : null; }catch(e){ return null; } };
+  const zv = v.querySelector('.app-zoom');
+  const majZoom = () => { const L = (ultra ? [.5] : []).concat([1, 2, 3]); zv.innerHTML = L.map(z => `<button type="button" class="app-z" data-z="${z}" aria-pressed="${z === zoom}" aria-label="Zoom ×${String(z).replace('.', ',')}">${z === zoom ? '×' : ''}${String(z).replace('.', ',')}</button>`).join('');
+    v.style.setProperty('--zn', num); v.dataset.zoom = String(zoom); v.dataset.recadre = String(num); };
+  const ouvrirFlux = async o => { flux.getTracks().forEach(t => t.stop()); const f2 = await navigator.mediaDevices.getUserMedia({video: o, audio: false}); if(ferme){ f2.getTracks().forEach(t => t.stop()); return false; } flux = f2; vid.srcObject = flux; return true; };
+  const viser = async z => { if(tourne || ferme) return; tourne = true;
+    try{ if(z === .5 && ultra && ultra.id){ if(await ouvrirFlux({deviceId: {exact: ultra.id}})){ surUltra = true; zoom = .5; num = 1; } }   // la caméra ultra grand-angle (l'autre est éteinte d'abord)
+      else { if(surUltra){ surUltra = false; await ouvrirFlux({facingMode: cote}); }   // retour à la caméra principale (l'ultra grand-angle éteinte d'abord)
+        const c = capZ(), w = Math.max(c ? +c.min : 1, Math.min(c ? +c.max : 1, z));
+        if(c && Math.abs(w - z) < .01){ await piste().applyConstraints({advanced: [{zoom: z}]}); num = 1; } else { if(c && +c.min <= 1) try{ await piste().applyConstraints({advanced: [{zoom: Math.max(+c.min, 1)}]}); }catch(e){} num = Math.max(1, z); }
+        zoom = z; } }
+    catch(e){ if(z !== 1){ zoom = 1; num = 1; } }
+    finally{ tourne = false; majZoom(); } };
+  zv.onclick = ev => { const b = ev.target.closest('[data-z]'); if(b) viser(+b.dataset.z); };
+  chercherUltra().then(u => { ultra = u; if(!ferme) majZoom(); }); majZoom();
   /* V105 : changer de côté : la caméra d'avant s'arrête AVANT d'ouvrir l'autre (un téléphone n'en ouvre souvent qu'une à la fois) ; si l'autre ne s'ouvre pas, celle d'avant revient ;
      fermé entre-temps (« Annuler », la touche retour) : le flux qui arrive est arrêté, la caméra n'est jamais laissée allumée */
   const ouvrir = async sens => { const f2 = await camera(sens); if(ferme){ f2.getTracks().forEach(t => t.stop()); return false; } flux = f2; cote = sens; vid.srcObject = flux; v.classList.toggle('selfie', cote === 'user'); return true; };
   bc.onclick = async () => { if(tourne || ferme) return; tourne = true; bc.disabled = true; const avant = cote, autre = cote === 'environment' ? 'user' : 'environment';
-    flux.getTracks().forEach(t => t.stop());
+    flux.getTracks().forEach(t => t.stop()); surUltra = false; zoom = 1; num = 1;
     try{ await ouvrir(autre); }catch(e){ try{ await ouvrir(avant); }catch(e2){} }
-    finally{ tourne = false; bc.disabled = false; } };
-  v.querySelector('.app-oui').onclick = () => { const c = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(vid.videoWidth || 1280, vid.videoHeight || 720));
-    c.width = Math.round((vid.videoWidth || 1280) * k); c.height = Math.round((vid.videoHeight || 720) * k); c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
-    fermer(); fin(c.toDataURL('image/jpeg', .78)); };
+    finally{ tourne = false; bc.disabled = false; ultra = await chercherUltra(); if(!ferme) majZoom(); } };
+  /* V109 (Luc : « après chaque photo prise, OK ou Reprendre ») : la photo s'affiche figée ; rien n'est gardé ni envoyé avant « OK » ; « Reprendre » revient à la caméra */
+  v.querySelector('.app-oui').onclick = () => { if(tourne || ferme || v.querySelector('.app-fige')) return;
+    const vw = vid.videoWidth || 1280, vh = vid.videoHeight || 720, sw = vw / num, sh = vh / num, k = Math.min(1, 1280 / Math.max(sw, sh)), c = document.createElement('canvas');
+    c.width = Math.round(sw * k); c.height = Math.round(sh * k); const g = c.getContext('2d');
+    g.drawImage(vid, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', .78), fg = document.createElement('div'); fg.className = 'app-fige';
+    fg.innerHTML = '<img alt=""><div class="app-fige-bas"><button type="button" class="app-reprendre"></button><button type="button" class="app-ok"></button></div>';
+    fg.querySelector('img').src = data; fg.querySelector('.app-reprendre').textContent = el.reprendre || 'Reprendre'; fg.querySelector('.app-ok').textContent = el.ok || 'OK';
+    fg.querySelector('.app-reprendre').onclick = () => { fg.remove(); try{ vid.play(); }catch(e){} };
+    fg.querySelector('.app-ok').onclick = () => { if(multi){ pris.push(data); fg.remove(); majTermine(); try{ vid.play(); }catch(e){} return; } fermer(); fin(data); };
+    try{ vid.pause(); }catch(e){} v.appendChild(fg); };
 }
 /* V104 (Luc : « la touche retour d'Android ne doit plus fermer l'application ») : dans le parcours joué (pas dans l'atelier), chaque page, fenêtre et l'appareil photo
    ont leur entrée dans l'historique (history.pushState) ; la touche retour (popstate) ferme l'appareil ou la fenêtre, sinon revient à la page d'avant.
    Une fenêtre fermée par sa touche reprend son entrée (history.back, sans effet : silence) ; ce qui doit s'ajouter entre-temps attend (file). */
 let CAM = null;
-const HIST = {couche: 0, silence: 0, file: [], retour: false, page0: ''};
-const histActif = () => !ATELIER && !edition && FLUXP() && ECRAN === null && !MENEUR;
-function histPousser(st){ if(HIST.silence) HIST.file.push(st); else try{ history.pushState(st, ''); }catch(e){} }
-function histSync(){ if(!histActif()) return; const voulu = CAM || Parcours.dlg() ? 1 : 0;
-  if(voulu && !HIST.couche){ HIST.couche = 1; histPousser({pf: 'couche', page: (pageCourante() || {}).id || ''}); }
-  else if(!voulu && HIST.couche){ HIST.couche = 0; HIST.silence++; try{ history.back(); }catch(e){ HIST.silence--; } } }
-let histT = 0; function histPlus(){ clearTimeout(histT); histT = setTimeout(histSync, 0); }
-addEventListener('popstate', ev => { if(!histActif()) return;
-  if(HIST.silence){ HIST.silence--; if(!HIST.silence) HIST.file.splice(0).forEach(st => { try{ history.pushState(st, ''); }catch(e){} }); return; }
-  if(HIST.couche){ HIST.couche = 0; if(CAM){ CAM.annuler(); return; } if(Parcours.dlg()){ Parcours.fermer(); return; } }
-  const id = (ev.state && ev.state.page) || HIST.page0, cur = pageCourante();
-  if(id && cur && id !== cur.id && pages().some(q => q.id === id)){ HIST.retour = true; try{ aller(id); } finally { HIST.retour = false; } } });
+/* V109 (point 23) : « retour » ne ferme jamais l'application (moteur/retour.js : une entrée de garde toujours là). Ce qu'il fait, dans l'ordre : fermer ce qui est ouvert
+   par-dessus (l'appareil photo, notre grille de choix, une photo en grand, une fenêtre du parcours, la pochette, un indice, une vidéo en grand, le plein écran) ;
+   sinon, la page où l'on était juste avant (la pile des pages visitées, pas l'ordre du jeu ; venu « voir » : comme « Poursuivre ») ; à la 1re page, rien (un petit mot). */
+const HIST = {retour: false, pile: []};
+const histActif = () => !ATELIER && !edition && ECRAN === null && !MENEUR;
+function histPlus(){}   // V104 : l'appareil photo le prévenait ; la garde n'en a plus besoin
+const DESSUS = [['.pmc-voile', '.pmc-non'], ['.poch-g', ''], ['.enq-grand', '.g-x'], ['.pf-grand', '[data-g=fer]'], ['.poch-fen', '.poch-x'], ['.enq-gagne.enq-indice', 'button']];
+function fermerDessus(){
+  if(CAM){ CAM.annuler(); return true; }
+  for(const [s, x] of DESSUS){ const L = document.querySelectorAll(s), n = L[L.length - 1]; if(n){ const b = x ? n.querySelector(x) : null; if(b){ b.click(); return true; } n.remove(); return true; } }
+  if(FLUXP() && window.Parcours && Parcours.dlg()){ Parcours.fermer(); return true; }
+  if(document.fullscreenElement && document.fullscreenElement.tagName === 'VIDEO' && document.exitFullscreen){ document.exitFullscreen().catch(() => {}); return true; }
+  return false; }
+function revenirPage(){   // la page visitée juste avant ; false : on est à la 1re
+  const cur = pageCourante(); if(!cur || trans) return !!trans;
+  if(VOIR && VOIR.cible === cur.id){ HIST.retour = true; try{ agir({type: 'revenir'}); } finally { HIST.retour = false; } const c2 = pageCourante(); if(c2 && HIST.pile[HIST.pile.length - 1] === c2.id) HIST.pile.pop(); return true; }   // revenu là d'où l'on venait : rien à rempiler
+  while(HIST.pile.length){ const id = HIST.pile.pop(); if(id !== cur.id && pages().some(q => q.id === id)){ HIST.retour = true; try{ aller(id); } finally { HIST.retour = false; } return true; } }
+  return false; }
+function retourMoteur(){ if(!histActif()) return false; if(fermerDessus()) return true; return revenirPage(); }
+window.addEventListener('message', ev => { if(ev.origin !== location.origin || !ev.data || ev.data.t !== 'retour' || ev.source !== window.parent) return;   // dans « Les jeux », dans le parcours : la page qui nous porte passe « retour »
+  let ok = false; try{ ok = retourMoteur(); }catch(e){} try{ window.parent.postMessage({t: 'retourFait', id: ev.data.id, ok}, location.origin); }catch(e){} });
 /* V105 : ouvrir la caméra ; juste après l'avoir fermée, un téléphone (et Chrome) la rend parfois occupée un instant (NotReadableError, AbortError) : on réessaie une fois, une demi-seconde après */
 async function camera(sens){ const o = {video: {facingMode: sens}, audio: false};
   try{ return await navigator.mediaDevices.getUserMedia(o); }
@@ -728,15 +784,17 @@ let VOIRP = '';   // dans l'atelier : la fenêtre du parcours qu'on règle (ia, 
 const SERVEUR_HTTP = () => { try{ const s = localStorage.getItem('serveur-jeu'); if(s && /^https?:\/\/\S+$/.test(s)) return s.replace(/\/+$/, ''); }catch(e){} return SERVEUR ? SERVEUR.replace(/^ws/, 'http') : ''; };
 const ctxP = (p, vus) => ({edition, choisi, jeu: JEU, p, pages: jouables(), vus: vus || new Set(), noeuds, noeud: noeudEl, styler, mise: miseDe, agir, aller, rendre, voir: VOIRP, serveur: SERVEUR_HTTP(),
   imageSrc: id => { const im = id && (JEU.images || {})[id]; return im && im.src || ''; }, photo: o => new Promise(ok => appareil(o, null, ok)),
-  fichier: () => new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';   // V103 (Luc) : « Choisir un fichier » (l'ordinateur, la galerie du téléphone), sans l'appareil
-    i.onchange = () => { const f = i.files && i.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => reduire(r.result).then(ok); r.readAsDataURL(f); }; i.click(); }),
+  fichier: plusieurs => new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true;   // V103 (Luc) : « Choisir un fichier » (l'ordinateur, la galerie du téléphone), sans l'appareil
+    /* V109 (Luc) : plusieurs photos d'un coup, puis notre grille (✓ en haut à droite, agrandir au milieu ; « Valider (n) ») : rien n'est gardé avant */
+    const lire1 = f => new Promise(r => { const fr = new FileReader(); fr.onload = () => reduire(fr.result).then(r); fr.onerror = () => r(''); fr.readAsDataURL(f); });
+    i.onchange = async () => { const F = [...(i.files || [])]; if(!F.length) return; const K = window.Parcours && Parcours.choixMedias ? await Parcours.choixMedias(F, {textes: Parcours.norm(JEU).textes}) : F.slice(0, 1);
+      if(!K || !K.length){ ok(''); return; } const V = (await Promise.all((plusieurs ? K : K.slice(0, 1)).map(lire1))).filter(Boolean); ok(plusieurs ? V : V[0] || ''); }; i.click(); }),
   dessinerFen, k: () => parseFloat(scene.style.getPropertyValue('--k')) || 1, sons: q => { if(!edition) sonsPage(q); }, marques: (n, id, m) => marques(n, id, m, false)});   // V105 : dans le parcours aussi, le rond blanc (agrandir) et le cadenas (bloqué)   // V103 : les fenêtres du parcours, dessinées comme celles des énigmes ; leurs sons
 function rendreFlux(p){
   const neuve = scene.dataset.page !== p.id;
   if(neuve){ vider(); scene.dataset.page = p.id; if(!edition) sonsPage(p); }
   sansEnigme(); fondsPoser(fondsDe(p)); unite();
   const vus = new Set(); Parcours.rendre(scene, ctxP(p, vus));
-  if(histActif()){ if(!HIST.page0){ HIST.page0 = p.id; try{ history.replaceState({pf: 'page', page: p.id}, ''); }catch(e){} } histPlus(); }   // V104 : une fenêtre ouverte ou fermée
   noeuds.forEach((o, id) => { if(!vus.has(id)){ o.n.remove(); noeuds.delete(id); } });
   const pf = scene.querySelector(':scope > .pf'); if(neuve && pf) pf.scrollTop = 0;
   if(!ATELIER && JEU.nom) document.title = FLUXP() ? Parcours.norm(JEU).textes.marque || JEU.nom : JEU.nom;   // V104 F : « Énigmaison »
@@ -750,7 +808,48 @@ const ecranMode = () => (ECRAN !== null || !!VOIRE) && !!window.Ecran;
 const ecranJoue = () => ECRAN !== null && !VOIRE;
 function tableauEnCours(p){ if(ecranMode() && ecranJoue()) return (Ecran.etat() || {}).page || ''; return p.tableau || Ecran.exemple(JEU); }
 function lierEcran(){ if(ecranJoue()) Ecran.lier({jeu: JEU, code: ECRAN || '', serveur: SERVEUR, relais: relaisIci(), trouver: idEnvoi, maj: () => { if(JEU) rendre(); }}); }
-function rendre(){
+/* V109 (points 20 et 21) : la pochette à découverte (moteur/pochette.js) : son logo, toujours là pendant la partie dès qu'il y a une découverte (dans l'atelier : toujours,
+   pour le placer) ; ses couleurs tirées du fond de la page ; une pastille compte les nouveautés ; une énigme résolue y entre (une petite animation) ; touchée : sa fenêtre.
+   À plusieurs téléphones, elle est commune : une énigme trouvée par un autre (« trouve », gardé par le serveur dans « reps ») y entre aussi. */
+const POCH = {etat: {trouves: [], vus: [], quand: 0}, nouv: [], logo: null, coul: null, cle: '', moy: {}};
+const CLE_POCH = () => CLE_PARTIE + ':pochette';
+function pochLire(){ if(ATELIER) return POCH.etat; const q = +((lirePartie() || {}).quand) || 0; let e = POCH.etat;
+  if(!e.lu || e.quand !== q){ try{ e = JSON.parse(localStorage.getItem(CLE_POCH())) || null; }catch(x){ e = null; } if(!e || (+e.quand || 0) !== q) e = {trouves: [], vus: [], quand: q}; e.lu = true; POCH.etat = e; } return e; }
+function pochGarder(){ if(ATELIER) return; try{ const e = POCH.etat; localStorage.setItem(CLE_POCH(), JSON.stringify({trouves: e.trouves, vus: e.vus, quand: e.quand})); }catch(x){} }
+function pochVider(){ POCH.etat = {trouves: [], vus: [], quand: +((lirePartie() || {}).quand) || 0, lu: true}; POCH.nouv = []; pochGarder(); }
+function pochTrouve(pid, anime){ if(!window.Pochette || !window.Enigmes || !JEU) return; const e = pochLire(); if(!pid || e.trouves.includes(pid)) return;
+  const p = pages().find(q => q.id === pid); if(!p || p.type !== 'enigme') return; if(Pochette.estFinale(Enigmes.normaliser(p.enigme))) return;
+  e.trouves.push(pid); POCH.nouv.push('q:' + pid); pochGarder(); majPochette(); if(anime) pochAnime(); }
+function pochVu(p){ if(!p || p.type || edition || !(p.elements || []).some(el => el.type === 'image' && el.pochette && el.image)) return; const e = pochLire(); if(e.vus.includes(p.id)) return;
+  e.vus.push(p.id); p.elements.forEach(el => { if(el.type === 'image' && el.pochette && el.image) POCH.nouv.push('e:' + el.id); }); pochGarder(); }
+const pochEntrees = () => window.Pochette ? Pochette.entrees(pages().filter(q => !q.cote), pochLire(), JEU.pochette, X => Enigmes.normaliser(X)) : [];
+function pochBase(p){ const F = (fondsDe(p) || [])[0] || {}, im = F.image && (JEU.images || {})[F.image], src = im ? (im.type === 'photo' ? im.src : im.type === 'video' ? im.affiche : '') : '';
+  if(src){ if(POCH.moy[src] === undefined){ POCH.moy[src] = null; Pochette.moyenne(src).then(c => { POCH.moy[src] = c || couleur(F.couleur) || '#2f4a43'; majPochette(); }); } return POCH.moy[src] || couleur(F.couleur) || '#2f4a43'; }
+  return couleur(F.couleur) || getComputedStyle(scene).backgroundColor || '#2f4a43'; }
+function majPochette(){ if(!window.Pochette || !JEU) return; const cfg = Pochette.normJeu(JEU.pochette), p = pageCourante();
+  const aQ = pages().some(q => q.type === 'enigme' && !q.cote), fin = !!(p && p.type === 'enigme' && Pochette.estFinale(Enigmes.normaliser(p.enigme)));
+  const E = aQ ? pochEntrees() : [], voir = cfg.on && !cfg.logo.cache && aQ && p && !FLUXP() && ECRAN === null && !MENEUR && p.type !== 'parametrage' && !enFenetre(p);   // V109 : le logo est là dès que le jeu a des énigmes (pastille vide tant que rien n'est découvert)
+  let b = POCH.logo; if(!voir){ if(b){ b.remove(); POCH.logo = null; } return; }
+  if(!b || !b.isConnected){ Pochette.style(); b = POCH.logo = document.createElement('button'); b.type = 'button'; b.className = 'poch-logo'; document.body.appendChild(b);
+    b.addEventListener('click', ev => { ev.stopPropagation(); if(edition) return; pochOuvrir(); }); }
+  const C = POCH.coul = Pochette.couleurs(pochBase(p), cfg.couleur === 'auto' ? null : cfg.couleur), n = POCH.nouv.length;
+  const cle = JSON.stringify([C.face, C.dos, C.trait, n, cfg.logo, fin, cfg.ouvrir]);
+  if(POCH.cle !== cle || !b.innerHTML){ POCH.cle = cle; b.innerHTML = Pochette.logo(C) + (n ? `<span class="poch-n">${n}</span>` : ''); }
+  b.style.cssText = `position:fixed;left:${cfg.logo.x}%;top:${cfg.logo.y}%;width:${cfg.logo.taille * (fin ? 1.25 : 1)}px;--pn:${C.pastille};--pt:${C.pastilleTxt}`;
+  b.classList.toggle('finale', fin); b.dataset.face = C.face; b.setAttribute('aria-label', cfg.ouvrir + (n ? ' (' + n + ' nouveau' + (n > 1 ? 'x' : '') + ')' : '')); b.title = cfg.ouvrir; }
+function pochAnime(){ const b = POCH.logo; if(!b) return; b.classList.remove('recoit'); void b.offsetWidth; b.classList.add('recoit');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches || !b.animate) return; const r = b.getBoundingClientRect(), f = document.createElement('div'); f.className = 'poch-vole'; document.body.appendChild(f);
+  const x0 = innerWidth/2 - 13, y0 = innerHeight/2 - 10, x1 = r.left + r.width/2 - 13, y1 = r.top + r.height/2 - 10;
+  const a = f.animate([{transform: `translate(${x0}px,${y0}px) scale(1.6) rotate(-8deg)`, opacity: 1}, {transform: `translate(${x1}px,${y1}px) scale(.4) rotate(6deg)`, opacity: .2}], {duration: 850, easing: 'cubic-bezier(.5,0,.6,1)'});
+  a.onfinish = () => f.remove(); }
+function pochOuvrir(){ if(!window.Pochette) return; const nv = POCH.nouv.slice(); POCH.nouv = []; majPochette();
+  Pochette.ouvrir({cfg: JEU.pochette, entrees: pochEntrees(), couleurs: POCH.coul || Pochette.couleurs(pochBase(pageCourante())), src: id => ((JEU.images || {})[id] || {}).src || '', nouv: nv}); }
+/* V109 (point 20) : l'énigme finale « toujours la réponse calculée » : sa bonne réponse se refait avec les résultats des énigmes du jeu, tel qu'il est */
+function finaleAuto(j){ if(!window.Pochette || !window.Enigmes) return; const L = (j.pages || []).filter(p => !p.cote); let r = null;
+  L.forEach(p => { const X = p.type === 'enigme' && p.enigme; if(!X || !X.finale || X.finale.auto === false || !X.reponse) return; if(r === null) r = Pochette.reponseFinale(L, x => Enigmes.normaliser(x));
+    if(r){ X.reponse.acceptes = [r]; if(X.reponse.clavier !== 'molettes') X.reponse.clavier = /^\d+$/.test(r) ? 'chiffres' : 'texte'; } }); }
+function rendre(){ rendre0(); try{ majPochette(); const p = pageCourante(); if(p && !edition) pochVu(p); }catch(e){} }
+function rendre0(){
   const ecM = ecranMode(); if(ecM) lierEcran();
   const p = ecM ? Ecran.page(JEU) : pageCourante();
   if(!p){ vider(); zonesCSS(null); return; }
@@ -866,12 +965,13 @@ function suivre(t){   // une page vue sur un autre téléphone : celui-ci y va a
 }
 function recevoir(m){
   if(m.t === 'etat' && Array.isArray(m.presents)) D.pres = new Set(m.presents.map(z => +z.moi || 0).filter(Boolean));   // V83
-  if(m.t === 'etat'){ D.reps = m.reps && typeof m.reps === 'object' ? m.reps : {}; D.sts = m.sts && typeof m.sts === 'object' ? m.sts : {}; rejouerReps(); }   // V107 : et l'état partagé de chaque page   // V106 : les réponses déjà trouvées de la partie (un téléphone rechargé)
+  if(m.t === 'etat'){ D.reps = m.reps && typeof m.reps === 'object' ? m.reps : {}; D.sts = m.sts && typeof m.sts === 'object' ? m.sts : {}; rejouerReps();
+    Object.keys(D.reps).forEach(pg => { if((D.reps[pg] || []).some(z => z && z.k === 'trouve')) pochTrouve(pg, false); }); }   // V109 : la pochette commune (ce que la partie a déjà trouvé)   // V107 : et l'état partagé de chaque page   // V106 : les réponses déjà trouvées de la partie (un téléphone rechargé)
   if(m.t === 'arrive' && +m.moi > 0){ if(!D.pres) D.pres = new Set(); D.pres.add(+m.moi); }
   if(m.t === 'part' && +m.moi > 0 && D.pres){ D.pres.delete(+m.moi); if(ATT){ ATT.n = telsPartie(lirePartie() || {}); ATT.oui.delete(+m.moi); if(ATT.ov) majAttente(); verifierAtt(); } }
   if(m.t === 'etat'){ const v = pageVoir(m.page); D.page = v.page; D.vde = v.de; if(D.page) suivre(m.page); else if(!attendQui()){ const id = D.ici || (pageCourante() && pageCourante().id); if(id) envoyer({t: 'page', page: id}); } }   // une partie neuve : elle commence là où est ce téléphone (même pendant une transition)
   else if(m.t === 'page'){ const v = pageVoir(m.page); D.page = v.page; D.vde = v.de; suivre(m.page); }
-  else if(m.t === 'trouve'){ if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
+  else if(m.t === 'trouve'){ pochTrouve(m.page || '', true); if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
   else if(m.t === 'video') videoAilleurs(m.page || '', m.el || '', m.etat);   // V58
   else if(m.t === 'indice'){ if(enq && enq.id === m.page && enq.inst && enq.inst.vote) enq.inst.vote(m); }   // V65 : un indice, avec l'accord de tous
   else if(m.t === 'geste'){ garderGeste(m); if(m.g && m.g.k === 'envoi') videoRecue(m); else if(m.g && (m.g.k === 'pret' || m.g.k === 'paspret')) pretRecu(m); else if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V83 : prêt à continuer   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état   // V95 : « envoi » : une vidéo envoyée à ce téléphone
@@ -888,12 +988,16 @@ const peutEnvoi = () => { const pa = enDirect(), E = window.Enigmes; return !!(p
 function envoiDe(pid, ou){   // ce qu'il faut pour la montrer : la vidéo, ses mots et sa fenêtre
   const E = window.Enigmes, q = pages().find(x => x.id === pid); if(!q || !E) return null; ou = String(ou || '');
   if(ou.indexOf('q:') === 0 && q.type === 'enigme'){ const X = E.normaliser(q.enigme), V = E.versions(X, 'video')[+ou.slice(2) || 0]; return V ? {im: (JEU.images || {})[V.v.video] || null, env: X.envoi} : null; }
-  if(ou.indexOf('e:') === 0){ const el = (q.elements || []).find(x => x.id === ou.slice(2)); return el ? {im: (JEU.images || {})[el.image] || null, env: E.normEnvoi(el.envoi), cle: 'el~' + el.id} : null; }
+  if(ou.indexOf('e:') === 0){ const el = (q.elements || []).find(x => x.id === ou.slice(2)); return el ? {im: (JEU.images || {})[el.image] || null, ap: el.apercu || null, env: E.normEnvoi(el.envoi), cle: 'el~' + el.id} : null; }
   return null;
 }
+function animRecue(A){   // V109 (point 24) : l'aperçu envoyé par un autre téléphone : en grand, avec le son, ✕
+  document.querySelectorAll('.anim-recue').forEach(x => x.remove()); Animatique.style(); const f = document.createElement('div'); f.className = 'anim-recue'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Une vidéo vous est envoyée');
+  const v = Animatique.lecteur(A, {muted: false, marque: ATELIER}), x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Fermer');
+  x.onclick = () => { v.pause(); f.remove(); }; f.append(v, x); document.body.appendChild(f); v.play(); }
 function videoRecue(m){
   const pa = lirePartie(), g = m.g || {}; if(!pa || +g.vers !== (+pa.moi || 0) || !window.Enigmes) return;
-  const z = envoiDe(m.page || '', g.ou); if(!z || !z.im) return;
+  const z = envoiDe(m.page || '', g.ou); if(z && !z.im && z.ap && window.Animatique){ animRecue(z.ap); return; } if(!z || !z.im) return;
   Enigmes.videoRecue(document.body, {im: z.im, env: z.env, O: {images: JEU.images || {}, polices: POLICES, dessinerFen}, de: m.de || ''});   // V97 : dessinerFen (sa fenêtre, faite comme une page)
 }
 const motP = (k, d) => { const t = ((lirePartie() || {}).mots || {})[k]; return typeof t === 'string' && t.trim() ? t : d; };   // V101 : un message des téléphones, écrit sur la page des joueurs
@@ -927,7 +1031,7 @@ function poserEnigme(p, libre){
   const ps = jouables(), i = ps.indexOf(p);
   const opts = {codePartie: () => codeNeuf || (codeNeuf = nouveauCode()), images: JEU.images || {}, format: format(), edition, suite: (i >= 0 && !!ps[i + 1] || !!VOIR && VOIR.cible === p.id) && !MENEUR, meneur: !!MENEUR, partie: lirePartie(), polices: POLICES, lien: lienRejoindre,   // V42 : la police d'un message
     quandBloc: id => rappel('quandBloc', id), quandSolution: s => rappel('quandSolution', s), quandZone: (x, y) => rappel('quandZone', x, y), zoneIci: ZONE_ICI,   // V107 : le rond d'un endroit à trouver, placé en touchant la photo
-    quandGagne: (titre, texte) => { const pa = enDirect(); if(pa && enq) envoyer({t: 'trouve', page: enq.id, prenom: monPrenom(pa), titre, texte}); },   // V51 : les autres téléphones le voient
+    quandGagne: (titre, texte) => { const pa = enDirect(); if(pa && enq) envoyer({t: 'trouve', page: enq.id, prenom: monPrenom(pa), titre, texte}); pochTrouve(p.id, true); },   // V51 : les autres téléphones le voient ; V109 : elle entre dans la pochette
     direct: m => { if(!enDirect() || !D.ws || D.ws.readyState !== 1 || !enq) return false; envoyer(Object.assign({page: enq.id}, m)); return true; },   // V65 : la demande d'un indice, et chaque réponse, à tous les téléphones
     attendreFin: () => attendreTous(FINI, true),   // V86 : « Continuer » attend tous les téléphones
     quandMsg: (k, part, pos) => { if(typeof window.Jeu.quandMsg === 'function') try{ window.Jeu.quandMsg(p.id, k, part, pos); }catch(e){} },   // V86 : l'atelier : la fenêtre glissée
@@ -960,7 +1064,7 @@ function rejouerReps(){ if(!enq || !enq.inst || !enq.inst.geste || enq.rejoue ||
 function garderGeste(m){ const g = m.g, page = String(m.page || ''); if(!g || typeof g !== 'object' || !page) return; const z = Object.assign({}, g, {moi: +m.moi || 0});
   if(g.k === 'st'){ if(!D.sts) D.sts = {}; const E = D.sts[page] || (D.sts[page] = {}); E[String(+g.sous || 0)] = z; }
   else if(g.k === 'trouve' || g.k === 'dit'){ if(!D.reps) D.reps = {}; const L = D.reps[page] || (D.reps[page] = []); L.push(z); if(L.length > 40) L.splice(0, L.length - 40); } }
-function appliquer(j){ if(!j || typeof j !== 'object') return; JEU = j; window.ECRAN_COMMUN = j.ecran && j.ecran.on !== false && window.Ecran ? Ecran.norm(j).nom : '';   // V102 : l'écran commun du jeu (« Lancer sur l'écran commun »)
+function appliquer(j){ if(!j || typeof j !== 'object') return; JEU = j; finaleAuto(j); window.ECRAN_COMMUN = j.ecran && j.ecran.on !== false && window.Ecran ? Ecran.norm(j).nom : '';   // V102 : l'écran commun du jeu (« Lancer sur l'écran commun »)
   if(ECRAN !== null) document.title = (window.ECRAN_COMMUN || 'Écran commun') + ' · ' + (j.nom || ''); rendre(); }
 /* V97 : une fenêtre du jeu (moteur/enigmes.js : un indice, la demande d'un indice, « Quand c'est trouvé »…), dessinée comme une page : sa boîte (box), ses fonds, ses éléments ;
    x : {n (le numéro de l'indice), textes : {rôle : ce que le jeu y met}, actions : {fermer, valider, refuser, continuer} (ses touches), cacher : [rôles]} */
@@ -1175,7 +1279,7 @@ function finPage(p){
   tFinPage = setTimeout(partir, Math.min(600, +p.fin.a)*1000);
 }
 function aller(id){ const p = pageCourante(); if(VOIR && id !== VOIR.cible) VOIR = null;   // V64 : ailleurs, on n'est plus venu « voir »
-  if(histActif() && !HIST.retour && p && id !== p.id){ clearTimeout(histT); histSync(); histPousser({pf: 'page', page: id}); }   // V104 : la page a son entrée (la touche retour y revient)
+  if(!HIST.retour && p && id !== p.id){ HIST.pile.push(p.id); if(HIST.pile.length > 120) HIST.pile.splice(0, HIST.pile.length - 120); }   // V109 (point 23) : la pile des pages visitées (la touche retour y revient)
   D.ici = id + (VOIR ? '<' + VOIR.de : ''); if(!D.loin && !edition && enDirect()) envoyer({t: 'page', page: D.ici});   // V51 : les autres téléphones suivent
   if(!edition && p){ fonduSons = p.transition && TRANS[p.transition.type] ? Math.max(.3, Math.min(5, +p.transition.duree || 1.5)) : .6; sonTransition(p.transition); }   // V63 : le son du passage ; les fonds sonores s'éteignent pendant la transition
   avecTransition(!edition && p && p.transition, () => montrer(id)); if(typeof window.Jeu.quandPage === 'function') window.Jeu.quandPage(pageCourante() && pageCourante().id); }
@@ -1185,7 +1289,7 @@ function agir(f){
   if(FLUXP() && Parcours.agir(f, ctxP(cur))) return;   // V102 : Télécharger les réponses, Envoyer, Passer
   if(VOIR && cur && VOIR.cible === cur.id && (f.type === 'revenir' || f.type === 'suivant')){ const de = VOIR.de; VOIR = null; if(pages().some(p => p.id === de)) aller(de); else if(ps[i + 1]) aller(ps[i + 1].id); return; }   // V64 : « Poursuivre » : là d'où l'on venait
   if(f.type === 'voir'){ if(f.cible && cur && f.cible !== cur.id && pages().some(p => p.id === f.cible)){ VOIR = {cible: f.cible, de: cur.id}; aller(f.cible); } return; }   // V64 : aller la voir, puis revenir
-  if(f.type === 'demarrer'){ pleinEcran(); if(ps[1]) aller(ps[1].id); }
+  if(f.type === 'demarrer'){ pleinEcran(); if(!enDirect()) pochVider(); if(ps[1]) aller(ps[1].id); }   // V109 : une partie neuve : la pochette vide
   else if(f.type === 'page' && f.cible && pages().some(p => p.id === f.cible)) aller(f.cible);
   else if(f.type === 'suivant' && ps[i + 1]) aller(ps[i + 1].id);
   else if(f.type === 'retour' && i > 0) aller(ps[i - 1].id);
@@ -1639,10 +1743,14 @@ window.Jeu = {
     ['reecouter', 'envoyer'].concat(window.ECRAN_COMMUN ? ['ecran'] : []).forEach(k => { const x = document.createElement('span'), al = E.allureT(env.t[k]);   /* V104 D : « Lire sur l'écran commun » */ x.className = al.cls; x.style.cssText = al.style; x.dataset.envt = k; const s = document.createElement('span'); s.className = 'contenu'; s.textContent = (k === 'reecouter' ? '↻ ' : '') + env[k]; x.appendChild(s); a.appendChild(x); });
     o.n.appendChild(a); },
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
-  version: 108, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 109, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,
+  jeuDonnees: () => JEU,   /* V109 : le jeu chargé (lecture, pour les essais) */
+  retour: () => retourMoteur(),
+  pochette: () => ({etat: JSON.parse(JSON.stringify(pochLire())), entrees: pochEntrees(), couleurs: POCH.coul, nouv: POCH.nouv.slice(), logo: !!(POCH.logo && POCH.logo.isConnected)}),   /* V109 : la pochette (lecture) */
+  pochetteOuvrir: () => pochOuvrir(), pochetteVider: () => { pochVider(); majPochette(); },   /* V109 (point 23) : ce que fait « retour » (aussi la touche « ← Retour » du parcours) */
   mesure(id){ const o = noeuds.get(id), pf = o && o.n.closest('.pf'); if(!pf || !o.n.offsetWidth) return null; const W = pf.clientWidth || 1, r = v => Math.round(v*10)/10; return {l: r(o.n.offsetWidth/W*100), h: r(o.n.offsetHeight/W*100)}; },   // V105 : la taille d'un élément du parcours (en % de la largeur de la page)   // V73 : la page jouée, telle quelle (pour les essais)
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
   edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); VOIR = null; const avant = edition; edition = !!on; if(avant && !edition && window.Enigmes && Enigmes.oublierPieges) Enigmes.oublierPieges(); document.body.classList.toggle('edition', edition); if(!edition) geste = null; else couper();   // V58 : « Modifier » : plus de partie en direct   // V104 : chaque « Essayer » : l'annonce des pièges peut revenir (une fois)
@@ -1690,7 +1798,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=108';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=109';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
@@ -1698,6 +1806,9 @@ if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de
   document.head.appendChild(s);
 } else if(!ATELIER) fetch('projet.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(demarrer).catch(() => {});
 if(!ATELIER && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
+/* V109 (point 23) : ouvert seul (pas dans l'atelier, ni dans un cadre du site) : la garde de l'historique ici */
+(() => { let haut = true; try{ haut = window.top === window; }catch(e){ haut = false; }
+  if(haut && !ATELIER && window.Retour) Retour.garder(() => { if(!retourMoteur()) Retour.avis(); }); })();
 })();
 </script>
 </body>

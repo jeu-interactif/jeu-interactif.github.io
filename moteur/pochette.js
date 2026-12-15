@@ -1,0 +1,114 @@
+/* V109 (points 20 et 21, Luc : « La pochette à découverte, sera un logo pochette. Et quand on l'ouvre, c'est une fenêtre qui s'ouvre […] ce sont tous les éléments des énigmes
+   qui sont rajoutés ensemble […] Et l'énigme finale fonctionnera avec toute cette pochette […] une question qui imbrique tous les éléments […] dans les couleurs du thème du jeu,
+   le fond qu'on utilise […] une pochette qui ressemble de style à la pochette Windows, de sa forme ») : partagé par le moteur et l'atelier (window.Pochette).
+   - j.pochette (le réglage du jeu) : {on, couleur ('auto' ou #rrggbb), logo {x, y, taille, cache}, titre, vide, entree} ;
+   - X.pochette (chaque énigme) : {on, texte, image, valeur, prend} : ce qu'elle apporte (texte, image : sinon son résultat), sa valeur (sinon sa bonne réponse),
+     ce que l'énigme finale lui prend (« le 2e chiffre », « la 1re lettre », « tout ») ;
+   - X.finale = {auto} : l'énigme finale ; sa bonne réponse se calcule (une part de chaque énigme, dans l'ordre), toujours modifiable (auto : false) ;
+   - un élément image d'un tableau : e.pochette = true : sa photo va dans la pochette quand on a vu le tableau. */
+(function(){
+'use strict';
+const txt = (v, d) => typeof v === 'string' ? v : (d || '');
+const JEU0 = {on: true, couleur: 'auto', logo: {x: 88, y: 4, taille: 54, cache: false}, titre: 'La pochette à découverte', vide: 'Rien encore : chaque énigme résolue y ajoute ce qu’elle a fait trouver.',
+  entree: 'Énigme {n} · {titre} :', tableau: 'Vu dans « {page} »', ouvrir: 'Ouvrir la pochette'};
+function normJeu(o){ o = o && typeof o === 'object' ? o : {}; const l = o.logo && typeof o.logo === 'object' ? o.logo : {}, n = (v, a, b, d) => { const k = +v; return isFinite(k) && v !== '' && v != null ? Math.max(a, Math.min(b, Math.round(k*10)/10)) : d; };
+  return {on: o.on !== false, couleur: /^#[0-9a-f]{6}$/i.test(o.couleur || '') ? o.couleur : 'auto', logo: {x: n(l.x, 0, 100, JEU0.logo.x), y: n(l.y, 0, 100, JEU0.logo.y), taille: n(l.taille, 28, 120, JEU0.logo.taille), cache: !!l.cache},
+    titre: txt(o.titre, JEU0.titre), vide: txt(o.vide, JEU0.vide), entree: txt(o.entree, JEU0.entree), tableau: txt(o.tableau, JEU0.tableau), ouvrir: txt(o.ouvrir, JEU0.ouvrir)}; }
+function normX(c){ c = c && typeof c === 'object' ? c : {}; return {on: c.on !== false, texte: txt(c.texte), image: txt(c.image), valeur: txt(c.valeur), prend: txt(c.prend)}; }
+const estFinale = X => !!(X && X.finale && typeof X.finale === 'object');
+/* le résultat d'une énigme : ce que la pochette montre (texte, image, images) et sa valeur (pour l'énigme finale) */
+function resultat(X, gens){ X = X || {}; const P = normX(X.pochette), R = X.reponse || {}, m = X.modele || 'simple';
+  let texte = '', image = '', images = [], valeur = '';
+  const a0 = Array.isArray(R.acceptes) && typeof R.acceptes[0] === 'string' ? R.acceptes[0] : '';
+  if(m === 'cartes'){ const L = (X.cartes && X.cartes.liste) || [], c = L.find(z => z.id === R.bonne); if(c){ texte = 'La carte désignée : ' + (c.nom || ''); image = c.photo || ''; valeur = c.nom || ''; } }
+  else if(m === 'ordre'){ const O = X.ordre || {}, L = Array.isArray(O.liste) ? O.liste : [];
+    if(O.sorte === 'puzzle'){ texte = 'Le puzzle reconstitué'; image = O.photo || ''; }
+    else if(L.some(z => z.photo)){ texte = 'Les cases remises dans l’ordre'; images = L.map(z => z.photo).filter(Boolean); }
+    else { texte = 'Dans l’ordre : ' + L.map(z => z.texte || '').filter(Boolean).join(' · '); }
+    valeur = L.map(z => z.num || '').join(''); }
+  else if(m === 'plan'){ const pe = (X.personnages || []).find(z => z.id === R.qui), h = Array.isArray(X.heures) ? X.heures[+R.quand] : ''; texte = 'Le coupable : ' + (pe ? pe.nom : '') + (h ? ', à ' + h : ''); valeur = pe ? pe.nom : ''; image = pe ? pe.photo || '' : ''; }
+  else if(m === 'grille'){ texte = 'Le plateau est traversé.'; }
+  else { const cl = R.clavier; texte = (cl === 'lettres' ? 'Le mot trouvé : ' : cl === 'chiffres' || cl === 'molettes' ? 'Le code : ' : 'La réponse : ') + a0; valeur = a0; }
+  if(!image && !images.length && X.photo) image = X.photo;   // la photo de l'énigme
+  return {texte: P.texte.trim() || texte, image: P.image || image, images: P.image ? [] : images, valeur: P.valeur.trim() || valeur, auto: {texte, valeur}}; }
+/* ce que l'énigme finale prend d'une valeur : « le 2e chiffre », « la 1re lettre », « le dernier chiffre », « tout » */
+function partDe(v, prend){ v = String(v || ''); const p = String(prend || '').toLowerCase().trim(); if(!p || /tout|entier|complet/.test(p)) return v;
+  const chif = /chiffre/.test(p), lett = /lettre/.test(p), L = [...(chif ? v.replace(/\D/g, '') : lett ? v.replace(/[^\p{L}]/gu, '') : v.replace(/\s/g, ''))];
+  if(/dernier|derni[eè]re/.test(p)) return L[L.length - 1] || '';
+  if(/premier|premi[eè]re/.test(p)) return L[0] || '';
+  const m = /(\d+)/.exec(p); if(m) return L[+m[1] - 1] || '';
+  return v; }
+/* les énigmes du jeu (dans l'ordre des pages) : pour la pochette et l'énigme finale */
+function enigmesDe(pages, norm){ const L = []; (pages || []).forEach(p => { if(!p || p.type !== 'enigme' || !p.enigme || p.cote || p.hors) return; const X = norm ? norm(p.enigme) : p.enigme; L.push({p, X, finale: estFinale(X)}); }); return L; }
+const prendDe = X => { const P = normX(X && X.pochette); if(P.prend.trim()) return P.prend; return /\d/.test(resultat(X).valeur) ? 'le 1er chiffre' : 'la 1re lettre'; };   // sinon : le 1er chiffre (ou la 1re lettre)
+function reponseFinale(pages, norm){ return enigmesDe(pages, norm).filter(z => !z.finale && normX(z.X.pochette).on).map(z => partDe(resultat(z.X).valeur, prendDe(z.X))).join(''); }
+/* les entrées de la pochette : une par énigme résolue (dans l'ordre du jeu), puis les photos des tableaux vus marquées « va dans la pochette » */
+function entrees(pages, etat, cfg, norm){ const T = new Set(etat.trouves || []), V = new Set(etat.vus || []), E = [], c = normJeu(cfg); let n = 0;
+  enigmesDe(pages, norm).forEach(z => { if(z.finale) return; n++; if(!T.has(z.p.id) || !normX(z.X.pochette).on) return; const r = resultat(z.X);
+    E.push({cle: 'q:' + z.p.id, tete: c.entree.replace(/\{n\}/g, n).replace(/\{titre\}/g, z.X.titre || z.p.nom || ''), texte: r.texte, image: r.image, images: r.images}); });
+  (pages || []).forEach(p => { if(!p || p.type || !V.has(p.id)) return; (p.elements || []).forEach(e => { if(e.type === 'image' && e.pochette && e.image) E.push({cle: 'e:' + e.id, tete: c.tableau.replace(/\{page\}/g, p.nom || ''), texte: e.nom || '', image: e.image, images: []}); }); });
+  return E; }
+/* les couleurs : tirées du fond de la page (sa couleur moyenne), une teinte assortie un peu plus claire ou plus foncée, pour qu'elle se voie sans détonner */
+const hex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+function rgbDe(s){ s = String(s || '').trim(); let m = /^#([0-9a-f]{6})$/i.exec(s); if(m) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));
+  m = /^#([0-9a-f]{3})$/i.exec(s); if(m) return [...m[1]].map(h => parseInt(h + h, 16)); m = /rgba?\(([^)]+)\)/.exec(s); if(m){ const a = m[1].split(',').map(parseFloat); return a.slice(0, 3); } return null; }
+function hsl([r, g, b]){ r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), mi = Math.min(r, g, b), l = (M + mi)/2; let h = 0, s = 0;
+  if(M !== mi){ const d = M - mi; s = l > .5 ? d/(2 - M - mi) : d/(M + mi); h = M === r ? (g - b)/d + (g < b ? 6 : 0) : M === g ? (b - r)/d + 2 : (r - g)/d + 4; h /= 6; } return [h, s, l]; }
+function rgb([h, s, l]){ if(!s) return [l*255, l*255, l*255]; const q = l < .5 ? l*(1 + s) : l + s - l*s, p = 2*l - q, f = t => { t = (t + 1) % 1; return t < 1/6 ? p + (q - p)*6*t : t < .5 ? q : t < 2/3 ? p + (q - p)*(2/3 - t)*6 : p; };
+  return [f(h + 1/3)*255, f(h)*255, f(h - 1/3)*255]; }
+function couleurs(base, choisie){ const c = rgbDe(choisie) || rgbDe(base) || [60, 80, 70], [h, s0, l0] = hsl(c), choix = !!rgbDe(choisie);
+  const s = choix ? s0 : Math.max(.18, Math.min(.62, s0*1.05)), sombre = l0 < .5, l = choix ? l0 : sombre ? Math.min(.78, l0 + .3) : Math.max(.24, l0 - .3);
+  const face = hex(rgb([h, s, l])), dos = hex(rgb([h, s, Math.max(.08, l - .1)])), trait = hex(rgb([h, Math.min(.7, s + .05), Math.max(.06, l - .3)])), feuille = hex(rgb([h, .12, .95]));
+  return {face, dos, trait, feuille, pastille: l > .55 ? '#7a2d1f' : '#f3c34a', pastilleTxt: l > .55 ? '#fff' : '#2b1d05', base: hex(c)}; }
+/* la couleur moyenne d'une image (un petit canvas) : null si on ne peut pas la lire */
+function moyenne(src){ return new Promise(ok => { if(!src){ ok(null); return; } const i = new Image(); i.crossOrigin = 'anonymous';
+  i.onload = () => { try{ const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 12, 12); const d = x.getImageData(0, 0, 12, 12).data; let r = 0, g = 0, b = 0, n = 0;
+    for(let k = 0; k < d.length; k += 4){ r += d[k]; g += d[k + 1]; b += d[k + 2]; n++; } ok(hex([r/n, g/n, b/n])); }catch(e){ ok(null); } }; i.onerror = () => ok(null); i.src = src; }); }
+/* le logo : un petit dossier à onglet, la forme d'une pochette de Windows (dos avec son onglet, une feuille qui dépasse, la face devant) */
+function logo(C){ return `<svg viewBox="0 0 64 52" aria-hidden="true" focusable="false"><path d="M3 9a4 4 0 0 1 4-4h15.5a3 3 0 0 1 2.2 1l4.6 5H57a4 4 0 0 1 4 4v29a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="${C.dos}" stroke="${C.trait}" stroke-width="1.6"/>`
+  + `<rect x="9" y="12.5" width="43" height="22" rx="1.5" fill="${C.feuille}" stroke="${C.trait}" stroke-width=".8" opacity=".95"/><path d="M14 18h26M14 22.5h20" stroke="${C.trait}" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>`
+  + `<path d="M3 21.5a3.5 3.5 0 0 1 3.5-3.5H57.5a3.5 3.5 0 0 1 3.5 3.5V44a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="${C.face}" stroke="${C.trait}" stroke-width="1.6"/><path d="M5 22h54" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/></svg>`; }
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let css = false;
+function style(){ if(css) return; css = true; const s = document.createElement('style'); s.textContent = `
+.poch-logo{position:absolute;z-index:8000;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;transform:translate(-50%,0);-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.poch-logo svg{display:block;width:100%;height:auto}
+.poch-logo:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
+.poch-logo .poch-n{position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--pn,#f3c34a);color:var(--pt,#2b1d05);font:700 12px/20px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.poch-logo.recoit{animation:poch-recoit .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes poch-recoit{0%{transform:translate(-50%,0) scale(1)}35%{transform:translate(-50%,0) scale(1.28) rotate(-6deg)}70%{transform:translate(-50%,0) scale(.94)}100%{transform:translate(-50%,0) scale(1)}}
+.poch-vole{position:fixed;z-index:8001;width:26px;height:20px;border-radius:3px;background:#fffdf5;box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
+.poch-logo.finale{outline:2px dashed rgba(255,255,255,.75);outline-offset:6px;border-radius:10px}
+.poch-fen{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));background:rgba(4,8,7,.72);font:15px/1.5 Inter,system-ui,sans-serif}
+.poch-boite{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;scrollbar-width:none;border-radius:18px;background:var(--pf,#14211e);color:#f4eee2;border:2px solid var(--pb,#7cc4b0);box-shadow:0 20px 50px rgba(0,0,0,.5);padding:18px 16px 16px}
+.poch-boite::-webkit-scrollbar{display:none}
+.poch-boite h2{display:flex;align-items:center;gap:10px;margin:0 34px 12px 0;font:700 22px/1.2 "Cormorant Garamond",Georgia,serif}
+.poch-boite h2 svg{width:38px;height:auto;flex:none}
+.poch-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:inherit;font-size:18px;cursor:pointer}
+.poch-vide{margin:6px 0;opacity:.8;font-style:italic}
+.poch-e{display:flex;gap:12px;align-items:center;width:100%;margin:0 0 8px;padding:9px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.05);color:inherit;font:inherit;text-align:left;cursor:zoom-in}
+.poch-e img{width:68px;height:52px;object-fit:cover;border-radius:7px;flex:none;background:#0004}
+.poch-e .poch-imgs{display:flex;gap:3px;flex:none}.poch-e .poch-imgs img{width:34px;height:34px}
+.poch-e b{display:block;font-size:13px;opacity:.85;font-weight:700}
+.poch-e span.poch-t{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.poch-e.nouv{border-color:var(--pb,#7cc4b0);box-shadow:0 0 0 2px var(--pb,#7cc4b0) inset}
+.poch-g{position:fixed;inset:0;z-index:2147482500;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.88);color:#fff;font:16px/1.5 Inter,system-ui,sans-serif;text-align:center;cursor:zoom-out}
+.poch-g img{max-width:100%;max-height:72vh;border-radius:10px}.poch-g .poch-imgs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.poch-g .poch-imgs img{max-width:44vw;max-height:36vh}
+.poch-g p{margin:10px 0 0;font-size:18px}
+@media (prefers-reduced-motion:reduce){.poch-logo.recoit{animation:none}}`; document.head.appendChild(s); }
+/* la fenêtre « La pochette à découverte » ; o : {cfg, entrees, couleurs, src(id) → l'adresse d'une image, nouv : clés nouvelles, fermer} */
+function ouvrir(o){ style(); fermer(); const c = normJeu(o.cfg), C = o.couleurs || couleurs(), N = new Set(o.nouv || []), src = id => (o.src && o.src(id)) || '';
+  const f = document.createElement('div'); f.className = 'poch-fen'; f.style.setProperty('--pb', C.face); f.style.setProperty('--pf', hex(rgb((h => [h[0], Math.min(.35, h[1]), .11])(hsl(rgbDe(C.trait) || [20, 30, 28])))));
+  const im = (id, cl) => src(id) ? `<img src="${esc(src(id))}" alt=""${cl ? ` class="${cl}"` : ''}>` : '';
+  f.innerHTML = `<div class="poch-boite" role="dialog" aria-modal="true" aria-label="${esc(c.titre)}"><button type="button" class="poch-x" aria-label="Fermer">✕</button><h2>${logo(C)}<span>${esc(c.titre)}</span></h2>`
+    + (o.entrees.length ? o.entrees.map((e, i) => `<button type="button" class="poch-e${N.has(e.cle) ? ' nouv' : ''}" data-i="${i}">${e.images && e.images.length ? `<span class="poch-imgs">${e.images.slice(0, 4).map(x => im(x)).join('')}</span>` : im(e.image)}<span><b>${esc(e.tete)}</b><span class="poch-t">${esc(e.texte)}</span></span></button>`).join('')
+      : `<p class="poch-vide">${esc(c.vide)}</p>`) + '</div>';
+  f.addEventListener('click', ev => { if(ev.target === f || ev.target.closest('.poch-x')){ fermer(); return; } const b = ev.target.closest('.poch-e'); if(!b) return; const e = o.entrees[+b.dataset.i]; if(!e) return;
+    const g = document.createElement('div'); g.className = 'poch-g'; g.setAttribute('role', 'dialog'); g.innerHTML = (e.images && e.images.length ? `<div class="poch-imgs">${e.images.map(x => im(x)).join('')}</div>` : im(e.image)) + `<p><b>${esc(e.tete)}</b><br>${esc(e.texte)}</p>`;
+    g.onclick = () => g.remove(); document.body.appendChild(g); });
+  document.body.appendChild(f); ouvert = f; ouvert._fin = o.fermer; setTimeout(() => { const x = f.querySelector('.poch-x'); if(x) x.focus({preventScroll: true}); }, 30); return f; }
+let ouvert = null;
+function fermer(){ document.querySelectorAll('.poch-g').forEach(g => g.remove()); if(ouvert){ const fin = ouvert._fin; ouvert.remove(); ouvert = null; if(fin) try{ fin(); }catch(e){} } }
+addEventListener('keydown', e => { if(e.key === 'Escape'){ const g = document.querySelector('.poch-g'); if(g){ g.remove(); return; } if(ouvert) fermer(); } });
+window.Pochette = {version: 109, JEU0, normJeu, normX, estFinale, resultat, partDe, prendDe, enigmesDe, reponseFinale, entrees, couleurs, moyenne, logo, ouvrir, fermer, style, rgbDe, ouverte: () => !!ouvert};
+})();

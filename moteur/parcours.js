@@ -108,7 +108,7 @@ const FICHES = {
   personnage: {nom: 'Personnage', maxi: 8, ajout: 'Personnage', champs: [['prenom', 'Prénom', '', 1], ['age', 'Âge', '', 1], ['details', 'Détails sur ce personnage', 'Son caractère, ce qu’il aime, ses manies…', 0]],
     angles: ANGLES, libPhotos: 'Ses photos'},
   animal: {nom: 'Animal', maxi: 0, ajout: 'Animal', champs: [['nom', 'Son nom', '', 1], ['race', 'Sa race', '', 1], ['drole', 'Ce qu’il fait de drôle', 'Si vous avez un animal, vous pouvez l’intégrer dans l’histoire.', 0]],
-    angles: ANGLES_CHIEN, chien: true, libPhotos: 'Ses photos', note: 'Pas d’inquiétude : si vous n’avez pas de photo, nous ferons avec la race.'},
+    angles: ANGLES_CHIEN, chien: true, plie: true, libPhotos: 'Ses photos', note: 'Pas d’inquiétude : si vous n’avez pas de photo, nous ferons avec la race.'},
   piece: {nom: 'Pièce', maxi: 0, ajout: 'Une autre pièce', nomme: true, depart: ['L’entrée', 'Le séjour', 'La cuisine'], phNom: 'Nommez la pièce', liste: true},
   cachette: {nom: 'Cachette', maxi: 0, ajout: 'Une autre cachette', champs: [['nom', 'Son nom, une précision', 'Le tiroir de ma fille…', 1]], liste: true}};
 
@@ -163,7 +163,16 @@ const BOUSSOLE = '<svg class="pf-logo" width="42" height="42" viewBox="0 0 48 48
 const K_REP = 'jeu-perso-reponses';
 const lire = () => { try{ return JSON.parse(localStorage.getItem(K_REP) || '{}') || {}; }catch(e){ return {}; } };
 const ecrireTout = R => { try{ localStorage.setItem(K_REP, JSON.stringify(R)); }catch(e){} };
-const poser = (id, v) => { const R = lire(); R[id] = v; ecrireTout(R); };
+const poser = (id, v) => { const R = lire(); R[id] = v; ecrireTout(R); if(id !== '_srv' && id !== '_envoye') planifierSauve(); };   // V109 : connecté, chaque réponse part aussi dans le compte (un brouillon, quelques secondes après)
+/* V109 (Luc, 15/12, capture de sa tablette : connecté, « Mes jeux » disait « Aucun jeu actuellement » alors que son jeu en cours avait ses réponses, Jean, 46 ans).
+   La cause : les réponses ne restaient que sur l'appareil où on les tapait ; le compte, sur le serveur, ne recevait rien avant « Envoyer mes réponses » (et, à la connexion,
+   seulement si le compte venait d'être créé). Sur un autre appareil (ou reconnecté), « Mes jeux » ne trouvait donc rien. Maintenant, connecté, les réponses partent dans le compte
+   (PUT /compte/concept, un brouillon sans date d'envoi, 2,5 s après la dernière) ; se connecter avec des réponses sur l'appareil et un compte vide les y met aussi */
+let tSauve = 0;
+function planifierSauve(){ if(!compte() || !CTX || CTX.edition) return; clearTimeout(tSauve); tSauve = setTimeout(() => { sauverBrouillon(); }, 2500); }
+async function sauverBrouillon(){ clearTimeout(tSauve); const ctx = CTX; if(!ctx || ctx.edition || !compte() || !mesJeux(ctx.jeu).length) return false;
+  await chargerPhotos(); const c = await concept(ctx.jeu), R = lire(); if(R._envoye) c.envoye = new Date(+R._envoye).toISOString(); else { delete c.envoye; c.brouillon = true; }
+  const r = await api(ctx, '/compte/concept', 'PUT', c); if(r.ok && r.d && r.d.maj){ const R2 = lire(); R2._srv = r.d.maj; ecrireTout(R2); } return r.ok; }
 // une réponse d'avant (une seule valeur) devient une liste, sans rien perdre (Luc : « les touches + »)
 const liste = v => Array.isArray(v) ? v.map(x => typeof x === 'string' ? x : '').slice() : typeof v === 'string' && v ? [v] : [];
 const fiches = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object').map(x => ({id: S(x.id) || nid(), nom: S(x.nom), ch: x.ch && typeof x.ch === 'object' ? x.ch : {}, ph: x.ph && typeof x.ph === 'object' ? x.ph : {}, phs: liste(x.phs), recu: x.recu ? 1 : undefined})) : [];
@@ -181,7 +190,7 @@ const srcPh = k => !k ? '' : k.startsWith('idb:') ? (PH.get(k) || '') : k;
 /* ---------- le style proposé (celui de la maquette) : tout se change dans l'atelier ---------- */
 const STYLE0 = {fond: 'papier', papier: '#fff7e8', encre: '#113e39', vert: '#096457', ombre: '#043e36', etiquette: '#925117', titres: 'georgia', texte: 'arial', photo: ''};
 const TEXTES0 = {marque: 'Énigmaison',   // V104 F (Luc) : le nom de l'application, partout où le joueur le voit (un seul réglage : Le parcours ➜ L'en-tête)
-  mjSansNom: 'Mon jeu personnalisé', mjEnCours: 'En cours de création', mjEnvoye: 'Envoyé : nous préparons votre jeu', mjReprendre: 'Reprendre', mjExemple: 'Les mystères de Mamie', mjAvance: '{n} étapes sur {t} remplies', mjPersos: 'Les personnages : {noms}', mjVoir: 'Mes réponses', mjEnvoyeLe: 'Envoyé le {date} : nous préparons votre jeu',   // V108 : où en est le jeu, ses personnages, ses réponses
+  mjSansNom: 'Mon jeu en cours', mjEnCours: 'En cours de création', mjEnvoye: 'Envoyé : nous préparons votre jeu', mjReprendre: 'Reprendre', mjExemple: 'Les mystères de Mamie', mjAvance: '{n} étapes sur {t} remplies', mjPersos: 'Les personnages : {noms}', mjVoir: 'Mes réponses', mjEnvoyeLe: 'Envoyé le {date} : nous préparons votre jeu',   // V108 : où en est le jeu, ses personnages, ses réponses
   emploi: 'Mode d’emploi', ia: 'Discuter avec l’IA', espace: 'Mon espace', etape: 'Étape {n} sur {t}', retour: '← Retour',
   emploiTitre: 'Mode d’emploi', emploiTexte: 'Réponds aux questions, page après page, et ajoute tes photos si tu en as. « + » ajoute une case. Rien ne part tant que tu n’envoies pas tes réponses.',
   iaTitre: 'Discuter avec l’IA', iaIntro: 'Je t’aide à imaginer ton jeu. Dis-moi pour quelle occasion tu le prépares.', iaPh: 'Ta réponse…', iaEnvoyer: 'Envoyer', iaRemplir: 'Remplir les cases avec ces réponses ?', iaOui: 'Oui, remplir', iaNon: 'Non merci',
@@ -198,13 +207,37 @@ const TEXTES0 = {marque: 'Énigmaison',   // V104 F (Luc) : le nom de l'applicat
   demPerso0: 'Personnage {n}', demAnimal0: 'L’animal', demPiece0: 'Une pièce', demCachette0: 'Une cachette', amiEnvoyer: 'Envoyer les photos', amiValTitre: 'Validez-vous que vous retournez l’ensemble des informations au demandeur ?', amiOui: 'Oui', amiNon: 'Non', amiEnvoi: 'Envoi des photos… {n} sur {t}', amiFini: 'Ce lien n’est plus valable.',
   amiDeja: 'Les photos sont déjà envoyées. Merci !', amiCharge: 'Un instant…', amiAucune: 'Ajoutez au moins une photo.',
   recuTout: 'Toutes les photos que vous avez demandées ont été reçues.', recuPartie: 'Une partie des photos a été reçue', recuManque: 'Il manque encore :', recuRelancer: 'Redemander ce qui manque', recuFermer: 'Fermer', recuFiche: '✓ Photos de {nom} reçues', recuAutres: 'Les autres photos reçues',
-  photoTitre: 'Ajouter une photo', photoPrendre: 'Prendre une photo', photoFichier: 'Choisir un fichier', photoCote: 'Changer de côté', photoAnnuler: 'Annuler', errAppareil: 'L’appareil photo ne s’ouvre pas ici. Tu peux choisir un fichier.'};   // V103 (Luc) : la photo : l'appareil (avant ou arrière) ou un fichier   // V103 : plus aucun message écrit en dur
+  photoTitre: 'Ajouter une photo', photoPrendre: 'Prendre une photo', photoFichier: 'Choisir un fichier', photoCote: 'Changer de côté', photoAnnuler: 'Annuler', errAppareil: 'L’appareil photo ne s’ouvre pas ici. Tu peux choisir un fichier.',
+  photoOk: 'OK', photoReprendre: 'Reprendre', photoTermine: 'Terminé', photoSupprimer: 'Supprimer', photoFermer: 'Fermer', photosTrop: '{n} photo(s) sans place : il n’y a plus de case vide ici.',   // V109 : plusieurs prises ; la photo en grand
+  choixPhotos: 'Tes photos', choixVideos: 'Tes vidéos', choixValider: 'Valider', choixGarder: 'Garder', choixAnnuler: 'Annuler',   // V109 : notre fenêtre de choix (après celle du téléphone)   // V109 (Luc) : après chaque photo prise, « OK » (on la garde) ou « Reprendre » (on en refait une)
+  iaHistoire: 'Échanger avec l’IA pour imaginer l’histoire', histoireIA: 'L’histoire imaginée avec l’IA', iaTaire: 'Couper la voix', iaEcoute: 'Je t’écoute…',   // V109 : la touche du carnet ; l'histoire gardée ; la conversation à la voix
+  iaOuverture: 'J’ouvre la conversation. Voici ce que j’ai déjà rempli dans mon dossier : {reponses}\nNe me repose aucune question sur ce qui est déjà rempli. Commence par résumer en 2 ou 3 phrases ce que j’ai choisi, propose-moi une courte idée d’histoire tirée de ces réponses, puis demande-moi ce que je préfère : la rédiger moi-même, avoir d’autres idées d’histoire, ou intervenir sur celle-ci (changer un personnage, le ton, la fin…). Ensuite, ne pose des questions que sur ce qui manque, une à la fois.'};   // V103 (Luc) : la photo : l'appareil (avant ou arrière) ou un fichier   // V103 : plus aucun message écrit en dur
 const norm = J => { const X = J && J.parcours && typeof J.parcours === 'object' ? J.parcours : {}; return {style: Object.assign({}, STYLE0, X.style || {}), textes: Object.assign({}, TEXTES0, X.textes || {})}; };
 const FONTES = {georgia: 'Georgia,"Times New Roman",serif', arial: 'Arial,Helvetica,sans-serif', elegante: '"Cormorant Garamond",Georgia,serif', simple: 'Inter,system-ui,sans-serif', gravee: 'Cinzel,Georgia,serif',
   manuscrite: '"Dancing Script",cursive', machine: '"Special Elite","Courier New",monospace', gothique: 'UnifrakturMaguntia,Georgia,serif'};
 const HEX = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '';
 
 const CSS = `
+.pmc-voile{position:fixed;inset:0;z-index:100000;background:rgba(10,14,12,.72);display:flex;align-items:center;justify-content:center;font:15px Arial,Helvetica,sans-serif}
+.pmc-boite{background:#fff7e8;color:#113e39;border-radius:16px;width:min(94vw,760px);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.pmc-t{margin:0;padding:14px 18px 6px;font:bold 20px Georgia,serif}
+.pmc-grille{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:8px 14px}.pmc-grille::-webkit-scrollbar{display:none}
+.pmc-c{position:relative;border-radius:12px;overflow:hidden;background:#1d2421;aspect-ratio:4/3;outline:2px solid transparent;outline-offset:-2px}
+.pmc-c.pris{outline:3px solid #096457}
+.pmc-c img,.pmc-c video{width:100%;height:100%;object-fit:cover;display:block}
+.pmc-ok{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.28);color:#fff;font:bold 15px/1 Arial,sans-serif;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pmc-ok::after{content:"✓";opacity:.55}.pmc-ok[aria-pressed="true"]{background:#096457;border-color:#096457}.pmc-ok[aria-pressed="true"]::after{opacity:1}
+.pmc-lire{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font:18px/1 Arial,sans-serif;padding:0;cursor:pointer}
+.pmc-c.lit .pmc-lire{opacity:.6}
+.pmc-zoom{position:absolute;inset:22% 22%;border:0;background:transparent;cursor:zoom-in;padding:0}
+.pmc-info{position:absolute;left:0;right:0;bottom:0;padding:3px 7px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font:11.5px Arial,sans-serif;white-space:normal;overflow-wrap:anywhere;pointer-events:none}
+.pmc-bas{display:flex;justify-content:flex-end;gap:10px;padding:10px 14px 14px}
+.pmc-bas button{padding:11px 20px;border-radius:12px;border:1.5px solid #096457;background:#fff7e8;color:#096457;font:600 15px Arial,sans-serif;cursor:pointer}.pmc-bas button:disabled{opacity:.45}
+.pmc-grand{position:fixed;inset:0;z-index:2;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;cursor:zoom-out}.pmc-grand img{max-width:96%;max-height:92%;object-fit:contain}
+.pf-grand{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;box-sizing:border-box}
+.pf-grand img{max-width:100%;min-height:0;flex:1;object-fit:contain}
+.pf-grand-bas{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.pf-grand-bas button{padding:11px 18px;border-radius:12px;border:1.5px solid #096457;background:#fff7e8;color:#096457;font:600 15px Arial,sans-serif;cursor:pointer}
+.pf-avis{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100001;margin:0;max-width:86vw;background:#113e39;color:#fff;border-radius:12px;padding:10px 16px;font:600 14.5px Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)}
 .pf{--k:1;container-type:inline-size;position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;color:var(--pf-encre);font:17px/1.5 var(--pf-texte);background:var(--pf-papier) var(--pf-fond) center/100% 100%;text-shadow:none;z-index:5}
 .pf::-webkit-scrollbar{display:none}
 .pf.fond-page{background:transparent}
@@ -251,9 +284,9 @@ const CSS = `
 .pf-moins:hover{color:var(--pf-etiquette)}
 .pf-dlg .fenp-boite.pf-defile{overflow-y:auto;overscroll-behavior:contain}   /* V107 : une fenêtre dont tout ne tient plus : elle défile */
 .pf-sty{margin:6px 0 4px}   /* V107 : la planche des styles (CSS_PST) */
-.pf-plus{display:block;margin:2px 0 0;background:none;border:0;color:var(--pf-vert);font:600 20px/1 var(--pf-texte);cursor:pointer;padding:4px 8px;min-height:32px}
-.pf-plus small{font:600 14px var(--pf-texte);margin-left:6px}
-.pf-plus:hover{color:var(--pf-etiquette)}
+.pf-plus{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;background:#ecebe7;border:1px solid #b9b6af;border-radius:10px;color:#46443f;font:600 17px/1 var(--pf-texte);cursor:pointer;padding:8px 14px;min-height:38px;box-shadow:none}
+.pf-plus small{font:600 14.5px var(--pf-texte);margin-left:0}
+.pf-plus:hover{background:#e3e1dc;color:#2f2e2b}   /* V109 (Luc : « une vraie touche […] GRISE ») : chaque « ＋ … » du parcours (personnage, animal, pièce, cachette, une case de plus) : une touche discrète, grise, coins arrondis */
 .pf-phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
 .pf-ph{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:118px;border:1px dashed #287265;border-radius:12px;background:rgba(255,254,249,.92);cursor:pointer;font:bold 14px var(--pf-texte);color:inherit;padding:10px 6px;text-align:center}
 .pf-ph .mq{width:74px;height:74px}.pf-ph .pf-app{width:30px;height:30px}
@@ -286,7 +319,9 @@ const CSS = `
 .pf .el.touche.pf-cta{background:var(--pf-vert);color:#fff;border-radius:14px;padding:17px 26px;align-items:center;justify-content:center;gap:24px;box-shadow:var(--pf-ombre) 0 4px 0;font:600 17px var(--pf-texte);border:0}
 .pf .el.touche.pf-cta:hover{filter:brightness(.88)}
 .pf .el.touche.pf-cta.fleche::after{content:"→";font:24px/1 var(--pf-texte)}
-.pf .el.touche.pf-ret{background:transparent;color:var(--pf-vert);border:1.5px solid var(--pf-vert);border-radius:14px;padding:15px 22px;font:600 16px var(--pf-texte);box-shadow:none;opacity:.9}
+.pf .el.touche.pf-ret{background:var(--pf-papier,#fff7e8);color:var(--pf-vert);border:1.5px solid var(--pf-vert);border-radius:14px;padding:15px 22px;font:600 16px var(--pf-texte);box-shadow:none;align-items:center;justify-content:center;gap:18px}
+.pf .el.touche.pf-ret:hover{background:color-mix(in srgb,var(--pf-vert) 7%,var(--pf-papier,#fff7e8))}
+.pf .el.touche.pf-ret.fleche::after{content:"→";font:22px/1 var(--pf-texte)}   /* V109 (Luc : « toutes les touches devraient être sur le fond beige ») : le style de « Acheter un nouveau jeu » pour toutes (fond beige, bord et lettres verts) */
 .pf .el.touche.pf-lien-t{background:none;border:0;box-shadow:none;padding:8px 0;font:600 16px var(--pf-texte);color:var(--pf-encre)}
 .pf .el.touche.pf-lien-t:hover{color:var(--pf-etiquette)}
 .pf .el.touche.pf-lien-t,.pf .el.touche.pf-lien{color:var(--pf-vert-t,var(--pf-encre))}.pf .el.touche.pf-flou{background:color-mix(in srgb,var(--pf-vert) 55%,transparent);backdrop-filter:blur(6px);box-shadow:none}
@@ -306,6 +341,7 @@ const CSS = `
 .pf-dlg .fenp-boite{box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .el.pf-zf{overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:8px}.el.pf-zf::-webkit-scrollbar{display:none}
 .el.pf-zf>.contenu,.pf-msgs p{margin:0;padding:10px 13px;border-radius:14px;max-width:88%;white-space:pre-wrap;background:rgba(9,100,87,.09);align-self:flex-start;box-sizing:border-box}
+.pf-taire{display:none;position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;border:1px solid #b9b6af;background:#ecebe7;color:#46443f;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:3}.pf-parle .pf-taire{display:inline-flex}   /* V109 : couper la voix de l'IA */
 .pf-msgs{display:flex;flex-direction:column;gap:8px}.pf-msgs .moi{background:#f2e3c6;align-self:flex-end}
 .el.pf-zs{border:1px solid #aebfb4;background:rgba(255,254,249,.92);border-radius:12px;box-sizing:border-box;padding:10px 12px;color:#667671}
 .el.pf-zk>.contenu{display:none}.el.pf-zk .pf-cartes{display:grid;gap:8px;height:100%;align-content:start}.pf-carte{display:block;width:100%;text-align:left;padding:10px 14px;border:1px solid #aebfb4;border-radius:12px;background:rgba(255,254,249,.92);color:inherit;font:inherit;cursor:pointer}.pf-carte:hover{border-color:currentColor}   /* V104 : les cartes de suggestions */
@@ -344,7 +380,7 @@ const CSS = `
 .pf-mj-go{border:0;background:var(--pf-vert,#096457);color:#fff;border-radius:12px;padding:11px 16px;font:600 15px var(--pf-texte,Arial,sans-serif);cursor:pointer;flex:none}
 .pf-mj-ts{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none}.pf-mj-voir{border:0;background:none;color:var(--pf-vert,#096457);font:600 13px var(--pf-texte,Arial,sans-serif);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:2px 4px}   /* V108 : « Mes réponses », discret */
 .pf-mj-x small.pf-mj-av,.pf-mj-x small.pf-mj-ps{opacity:.85}
-.pf-mj-go.contour{background:transparent;color:var(--pf-vert,#096457);box-shadow:inset 0 0 0 1.5px var(--pf-vert,#096457)}
+.pf-mj-go.contour{background:var(--pf-papier,#fff7e8);color:var(--pf-vert,#096457);box-shadow:inset 0 0 0 1.5px var(--pf-vert,#096457)}
 .pf-c-sans{border-color:transparent!important;box-shadow:none!important}.pf-c-flou{backdrop-filter:blur(6px)}
 @media (max-width:850px){.pf .el.carte{flex:1 1 100%!important;min-width:0;margin:10px 0 2px}.pf-ec{flex-direction:row;text-align:left;gap:14px;padding:14px 16px;display:grid;grid-template-columns:76px 1fr;grid-template-rows:auto auto;column-gap:14px;row-gap:4px}
   .pf-ec .pf-picto{width:76px;height:64px;grid-row:1/3}.pf-ec-t{align-self:end}.pf-ec-s{align-self:start}.pf .el.carte.plate .pf-ec{display:flex;flex-direction:column;text-align:center}.pf .el.carte.plate .pf-picto{width:110px;height:92px}.pf .el.carte.plate .pf-ec-t,.pf .el.carte.plate .pf-ec-s{align-self:center}
@@ -413,8 +449,12 @@ function rendrePhoto(n, el, ctx){
   if(ctx.edition) return;
   box.onclick = async ev => { const x = ev.target.closest('[data-phx]'); if(x){ ev.stopPropagation(); const cur = liste(lire()[el.id]).filter(Boolean); cur.splice(+x.dataset.phx, 1); poser(el.id, cur); rendrePhoto(n, el, ctx); return; }
     const b = ev.target.closest('[data-ph]'); if(!b) return; ev.stopPropagation();
-    const v = await prendre({guide: el.guide, aide: el.aide || el.theme || ''}, ctx); if(!v) return;
-    const k = await garderPhoto(v), cur = liste(lire()[el.id]).filter(Boolean), i = b.dataset.ph === '+' ? cur.length : +b.dataset.ph; cur[i] = k; poser(el.id, cur); rendrePhoto(n, el, ctx); };
+    const prise = async seule => { const V = listePh(await prendre({guide: el.guide, aide: el.aide || el.theme || '', plusieurs: !seule && el.plus !== false}, ctx)); if(!V.length) return;   // V109 : plusieurs photos d'un coup
+      const cur = liste(lire()[el.id]).filter(Boolean), i0 = b.dataset.ph === '+' ? cur.length : +b.dataset.ph; let trop = 0;
+      for(let q = 0; q < V.length; q++){ if(el.plus === false && q > 0){ trop++; continue; } cur[q ? cur.length : i0] = await garderPhoto(V[q]); }
+      poser(el.id, cur.filter(Boolean)); rendrePhoto(n, el, ctx); if(trop) avisPf(norm(ctx.jeu).textes.photosTrop.replace('{n}', trop)); };
+    if(b.classList.contains('pris')){ const im = b.querySelector('img'), x = b.parentNode.querySelector('[data-phx]'); voirPh(im ? im.src : '', {T: norm(ctx.jeu).textes, reprendre: () => prise(true), supprimer: () => { if(x) x.click(); else { poser(el.id, []); rendrePhoto(n, el, ctx); } }}); return; }   // V109 : en grand, Reprendre, Supprimer
+    prise(false); };
 }
 /* ---------- une fiche dépliable : les personnages, l'animal, les pièces, les cachettes ---------- */
 const libChamp = (el, c) => { const o = (el.champs || {})[c[0]] || {}; return [S(o.lib) || c[1], o.ph == null ? c[2] : S(o.ph)]; };
@@ -424,7 +464,7 @@ function rendreFiche(n, el, ctx){
   if(F.depart && !L.length && !lire()['_dep_' + el.id]) L = F.depart.map(nom => ({id: nid(), nom, ch: {}, ph: {}, phs: []}));
   if(!L.length) L = [{id: 'f0', nom: '', ch: {}, ph: {}, phs: []}];
   const nomF = S(el.texte) || F.nom, plein = f => !!(S(f.nom).trim() && !F.depart) || Object.values(f.ch).some(v => S(v).trim()) || Object.values(f.ph).some(Boolean) || f.phs.some(Boolean);
-  const ouvert = n._ouvert || (n._ouvert = new Set([L[0] && L[0].id]));
+  const ouvert = n._ouvert || (n._ouvert = new Set(F.plie && !L.some(plein) ? [] : [L[0] && L[0].id]));   // V109 (Luc) : « Votre animal » plié au départ (tant qu'il n'est pas rempli)
   const plusF = () => `<button type="button" class="pf-plus" data-plusf>＋<small>${esc(S(el.ajout) || (F.nomme || F.liste ? F.ajout : F.ajout + ' ' + (L.length + 1)))}</small></button>`;
   box.innerHTML = L.map((f, i) => {
     const titre = F.nomme ? `<span class="pf-nomp" contenteditable="${ctx.edition ? 'false' : 'plaintext-only'}" data-nom="${i}" data-ph="${esc(F.phNom)}" spellcheck="true">${esc(f.nom)}</span>`
@@ -455,10 +495,15 @@ function rendreFiche(n, el, ctx){
     if(b.dataset.phx){ const [i, k] = b.dataset.phx.split(':'), f = L[+i]; if(f && k[0] === '#'){ f.phs = f.phs.filter(Boolean); f.phs.splice(+k.slice(1), 1); garder(); rendreFiche(n, el, ctx); }
       else if(f && f.ph[k]){ delete f.ph[k]; garder(); rendreFiche(n, el, ctx); } return; }   // V103 (Luc) : un angle (les 8 d'un personnage, les 3 de l'animal) s'enlève aussi
     if(b.dataset.ph){ const [i, k] = b.dataset.ph.split(':'), f = L[+i]; if(!f) return;
-      const a = (F.angles || []).find(x => x[0] === k), v = await prendre({guide: F.angles && !F.chien ? 'visage' : '', aide: a ? a[1] : (f.nom || f.ch.nom || '')}, ctx); if(!v) return;   // V103 (Luc) : le mannequin pour les personnages seulement (rien pour les pièces, les cachettes)
-      const cle = await garderPhoto(v);
-      if(k[0] === '#'){ f.phs = f.phs.filter(Boolean); const j = k === '#+' ? f.phs.length : +k.slice(1); f.phs[j] = cle; } else f.ph[k] = cle;
-      garder(); rendreFiche(n, el, ctx); } };
+      const prise = async seule => { const a = (F.angles || []).find(x => x[0] === k), V = listePh(await prendre({guide: F.angles && !F.chien ? 'visage' : '', aide: a ? a[1] : (f.nom || f.ch.nom || ''), plusieurs: !seule}, ctx)); if(!V.length) return;   // V103 (Luc) : le mannequin pour les personnages seulement (rien pour les pièces, les cachettes)
+        /* V109 (Luc) : plusieurs photos : la 1re dans la case touchée, les suivantes dans les angles vides, dans l'ordre (un personnage, l'animal) ou à la suite (une pièce, une cachette) */
+        let trop = 0; const vides = F.angles ? F.angles.map(x => x[0]).filter(x => x !== k && !f.ph[x]) : [];
+        for(let q = 0; q < V.length; q++){ const cle = await garderPhoto(V[q]);
+          if(k[0] === '#'){ f.phs = f.phs.filter(Boolean); const j = q === 0 && k !== '#+' ? +k.slice(1) : f.phs.length; f.phs[j] = cle; }
+          else if(q === 0) f.ph[k] = cle; else if(vides.length) f.ph[vides.shift()] = cle; else trop++; }
+        garder(); rendreFiche(n, el, ctx); if(trop) avisPf(norm(ctx.jeu).textes.photosTrop.replace('{n}', trop)); };
+      if(b.classList.contains('pris')){ const im = b.querySelector('img'), x = b.parentNode.querySelector('[data-phx]'); voirPh(im ? im.src : '', {T: norm(ctx.jeu).textes, reprendre: () => prise(true), supprimer: () => { if(x) x.click(); }}); return; }   // V109 : en grand, Reprendre, Supprimer
+      prise(false); } };
 }
 /* ---------- les réponses, rangées par la liste unique (pour le carnet, l'IA, l'envoi, l'atelier) ---------- */
 function reponses(J, avecPhotos){
@@ -474,6 +519,7 @@ function reponses(J, avecPhotos){
         .filter(x => Object.keys(x).some(k => k === 'photos' || S(x[k]).trim()) && !(F.depart && Object.keys(x).length === 1 && x.nom && F.depart.includes(x.nom) && !x.photos)); }
   }));
   if(R._synthese && typeof R._synthese === 'object') o.synthese = R._synthese;
+  if(S(R._histoire).trim()) o.histoire = R._histoire.trim();   // V109 : l'histoire imaginée avec l'IA
   return o;
 }
 /* ---------- le carnet d'enquête (le récapitulatif) ---------- */
@@ -501,6 +547,7 @@ function rendreRecap(n, el, ctx){
     [['concept', 'Le concept'], ['histoire', 'L’histoire']].forEach(([k, l]) => { if(S(sy[k]).trim()) h += `<b>${l}</b><div class="pf-rep-t">${esc(sy[k])}</div>`; });
     if(Array.isArray(sy.personnages) && sy.personnages.length) h += '<b>Les personnages</b>' + sy.personnages.map(x => `<div class="pf-rep-t">${esc(typeof x === 'string' ? x : [x.nom, x.role || x.description].filter(Boolean).join(' : '))}</div>`).join('');
     if(Array.isArray(sy.enigmes) && sy.enigmes.length) h += '<b>Les énigmes proposées</b>' + sy.enigmes.map(x => `<div class="pf-rep-t">${esc(typeof x === 'string' ? x : [x.titre || x.nom, x.principe || x.description].filter(Boolean).join(' : '))}</div>`).join(''); }
+  if(S(R._histoire).trim()) h += `<h3><span>${esc(T.histoireIA)}</span></h3><div class="pf-rep-t pf-histoire">${esc(R._histoire)}</div>`;   // V109 : reprise dans le carnet
   const PA = liste(R._photosAmi).filter(Boolean); if(PA.length) h += `<h3><span>${esc(T.recuAutres || 'Les autres photos reçues')}</span></h3>` + vigs(PA.map(k => [srcPh(k), '']));   // V104 E : « Autre »
   box.innerHTML = h;
   box.onclick = ev => { const b = ev.target.closest('[data-modif]'); if(!b || ctx.edition) return; ev.stopPropagation(); ctx.aller(b.dataset.modif); };
@@ -510,12 +557,14 @@ const etapeDe = p => !p.cote && !p.hors && (p.elements || []).some(e => e.type =
 /* ---------- la page : l'en-tête (la boussole et son nom, puis ses touches : « Mode d'emploi », « Discuter avec l'IA », « Mon espace »), l'étape (et sa touche « ← Retour »),
    les éléments en colonne, les touches en bas. V103 (Luc, 13/12 : « Encore une fois ») : plus aucune touche écrite par le moteur : ce sont toutes des touches de la page
    (l'onglet Touches de l'atelier), chacune à sa place (el.zone : tete, etape, page, bas), qui se déplacent, changent de police, de cadre, d'image ---------- */
-const NAV = {precedente: 'pf-lien-t', mesjeux: 'pf-cta fleche', creerJeu: 'pf-cta fleche', acheter: 'pf-ret', suivant: 'pf-cta fleche', demarrer: 'pf-cta fleche', retour: 'pf-ret', passer: 'pf-lien-t', telecharger: 'pf-cta', envoyer: 'pf-cta fleche', accueil: 'pf-ret', emploi: 'pf-lien-t', ia: 'pf-lien-t', espace: 'pf-lien-t', identifier: 'pf-ret', inscrire: 'pf-cta fleche', reprendre: 'pf-cta fleche', sanscompte: 'pf-lien-t', photosAmi: 'pf-ret pf-dem-t', amiEnvoyer: 'pf-cta fleche'};
+const NAV = {precedente: 'pf-lien-t', mesjeux: 'pf-ret fleche', creerJeu: 'pf-ret fleche', acheter: 'pf-ret', suivant: 'pf-ret fleche', demarrer: 'pf-ret fleche', retour: 'pf-ret', passer: 'pf-lien-t', telecharger: 'pf-ret', envoyer: 'pf-ret fleche', accueil: 'pf-ret', emploi: 'pf-lien-t', ia: 'pf-lien-t', espace: 'pf-lien-t', identifier: 'pf-ret', inscrire: 'pf-ret fleche', reprendre: 'pf-ret fleche', sanscompte: 'pf-lien-t', photosAmi: 'pf-ret pf-dem-t', amiEnvoyer: 'pf-ret fleche', iaHistoire: 'pf-ret'};
+/* V109 (Luc, 15/12 : « toutes les touches devraient être sur le fond beige ») : le style proposé de chaque touche du parcours (Continuer, Retour, Créer un nouveau jeu, Reprendre…) est celui de
+   « Acheter un nouveau jeu » : Contour, fond beige, bord et lettres verts. Luc le change toujours sur chaque touche (Son allure : Pleine, Contour, Sans cadre ; sa couleur) */
 /* V105 (Luc : « des touches vertes et des touches beige : où se choisit la couleur ? ») : une touche du parcours a un style proposé d'après ce qu'elle fait (la touche principale :
    Pleine, verte ; une touche secondaire (Retour, S'identifier) : Contour ; un lien (en-tête, Passer) : Sans cadre). Luc le change sur chaque touche (el.style, el.couleur) */
 const STYLES_PF = {plein: 'pf-cta', contour: 'pf-ret', sans: 'pf-lien-t', flou: 'pf-cta pf-flou'};
 const clsDefaut = (el, z) => z === 'tete' || z === 'etape' ? 'pf-lien' : NAV[el.fonction && el.fonction.type] || 'pf-cta';
-function clsTouche(el, z){ const d = clsDefaut(el, z), st = STYLES_PF[el.style]; if(!st) return d; return st + (el.style === 'plein' && / fleche/.test(d) ? ' fleche' : ''); }
+function clsTouche(el, z){ const d = clsDefaut(el, z), st = STYLES_PF[el.style]; if(!st) return d; return st + ((el.style === 'plein' || el.style === 'contour') && / fleche/.test(d) ? ' fleche' : ''); }
 function styleTouche(el, acc){ if(STYLES_PF[el.style]) return el.style; const d = clsDefaut(el, zoneDe(el, acc)); return /pf-ret/.test(d) ? 'contour' : /pf-lien/.test(d) ? 'sans' : 'plein'; }
 const ZONES = [['tete', 'En haut (l’en-tête)'], ['etape', 'À côté de l’étape'], ['page', 'Dans la page'], ['bas', 'En bas (avec « Suivant »)']];   // V103 : une place proposée ; de là, elle se glisse où l’on veut
 const SI = [['', 'Toujours'], ['sans', 'Sans compte'], ['connecte', 'Une fois connecté']];   // V103 : l'accueil : « S'identifier » sans compte, « Reprendre mon jeu » une fois connecté
@@ -589,6 +638,7 @@ function rendre(scene, ctx){
   if(pf.scrollTop !== garde) pf.scrollTop = garde;
   const voir = ctx.edition ? ctx.voir || '' : dlg;
   rendreDlg(scene, voir, ctx, T);
+  if(!ctx.edition && (p.id === 'pp-aucun' || p.id === 'pp-mesjeux')){ const a = mesJeux(J).length ? 'pp-mesjeux' : 'pp-aucun'; if(a !== p.id && pageDe(ctx, a)) setTimeout(() => { if(CTX && CTX.p && CTX.p.id === p.id) CTX.aller(a); }, 0); }   // V109 : « Aucun jeu actuellement » ne reste jamais affiché quand un jeu est en cours (une page revenue par la touche retour)
   if(!ctx.edition && !rendre._photos){ rendre._photos = true; chargerPhotos().then(a => { if(a) ctx0().rendre(); }); }
   if(!ctx.edition && !AMI.jeton && !rendre._suivi){ rendre._suivi = true; setTimeout(() => suivreDemandes(ctx0()), 400); addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && CTX) suivreDemandes(CTX); }); }   // V104 E : les photos demandées à quelqu'un sont-elles arrivées ?
 }
@@ -616,7 +666,7 @@ function fenNeuve(k, T0){
   const titre = t => poser({type: 'texte', style: 'titre', texte: t, role: 'titre', police: 'georgia', couleur: ENC}, {x: 8, y: petite ? 7 : 4, l: 74, h: 9}, 30);
   const texte = (t, r, w, ta) => poser({type: 'texte', style: 'normal', texte: t, role: r, police: 'arial', couleur: ENC}, w, ta || 15);
   const touche = (t, r, a, w, doux) => poser(Object.assign({type: 'touche', texte: t, role: r, police: 'arial', fonction: {type: 'fenetre', action: a}},
-    doux ? {style: 'contour', couleur: VERT, encre: VERT} : {couleur: VERT, encre: '#ffffff'}), w, 15);
+    {style: 'contour', couleur: VERT, encre: VERT}), w, 15);   // V109 (Luc : « toutes les touches […] sur le fond beige ») : les touches des fenêtres aussi
   const croix = () => poser({type: 'touche', texte: '×', role: 'fermer', police: 'arial', style: 'sans', encre: ENC, fonction: {type: 'fenetre', action: 'fermer'}}, {x: 84, y: 1, l: 14, h: petite ? 10 : 7}, 24);
   if(k === 'emploi'){ titre(T.emploiTitre); texte(T.emploiTexte, 'texte', {x: 8, y: 26, l: 84, h: 60}, 16); }
   if(k === 'ia'){ titre(T.iaTitre); texte(T.iaIntro, 'fil', {x: 6, y: 14, l: 88, h: 46}); texte(T.iaRemplir, 'propose', {x: 6, y: 61, l: 88, h: 5}, 14);
@@ -685,7 +735,8 @@ function decorer(n, el, o){
   const add = (tag, cls) => { const x = document.createElement(tag); x.className = 'pf-deco ' + cls; n.appendChild(x); return x; };
   if(r === 'fil'){ n.classList.add('pf-zf'); n.style.height = n.style.minHeight;
     const L = o.edition ? [{role: 'user', vu: '…'}] : (o.dia ? o.dia.fil : []), m = add('div', 'pf-msgs');
-    m.innerHTML = L.map(x => `<p class="${x.role === 'user' ? 'moi' : 'ia'}">${esc(x.vu || x.content)}</p>`).join('') + (o.dia && o.dia.attente ? '<p class="ia">…</p>' : ''); }
+    m.innerHTML = L.filter(x => !x.cache).map(x => `<p class="${x.role === 'user' ? 'moi' : 'ia'}">${esc(x.vu || x.content)}</p>`).join('') + (o.dia && o.dia.attente ? '<p class="ia">…</p>' : '');   // V109 : le message d'ouverture (les réponses déjà données) ne se montre pas
+    if(!o.edition){ const b = add('button', 'pf-taire'); b.type = 'button'; b.dataset.taire = '1'; b.setAttribute('aria-label', T.iaTaire); b.title = T.iaTaire; b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'; } }   // V109 : couper la voix de l'IA
   if(r === 'cartes'){ n.classList.add('pf-zk'); const c = add('div', 'pf-cartes'); c.innerHTML = String(el.texte || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => `<button type="button" class="pf-carte" data-carte="${esc(x)}">${esc(x)}</button>`).join(''); }   // V104 : les cartes de suggestions
   if(r === 'saisie'){ n.classList.add('pf-zs'); n.style.height = n.style.minHeight;
     if(!o.edition){ n.classList.add('vif'); const t = add('textarea', 'pf-dit'); t.rows = 2; t.placeholder = el.texte || ''; t.setAttribute('aria-label', el.texte || T.iaPh);
@@ -707,10 +758,42 @@ function grandirPf(n, t){   // V104 : la case grandit avec le texte (jusqu'à 2,
   const pad = n._h0 - t.clientHeight; t.style.height = 'auto'; const voulu = Math.min(n._h0*2.5, Math.max(n._h0, t.scrollHeight + Math.max(0, pad))); t.style.height = '';
   n.style.height = voulu + 'px'; n.style.minHeight = voulu + 'px'; n.style.top = (n._t0 - (voulu - n._h0)) + 'px'; }
 // V103 : toucher une case photo : la fenêtre « Ajouter une photo » (Prendre une photo, Choisir un fichier), en superposition, centrée ; elle rend la photo (ou rien)
-function prendre(o, ctx){ return new Promise(ok => { if(PHOTO) PHOTO.ok(''); PHOTO = {o, ok, err: false}; dlg = 'photo'; ctx.rendre(); }); }
+function prendre(o, ctx){ return new Promise(ok => { if(PHOTO) PHOTO.ok(''); PHOTO = {o, ok, err: false}; dlg = 'photo'; ctx.rendre(); }); }   // V109 : o.plusieurs : elle rend une liste (plusieurs prises, plusieurs fichiers)
+const listePh = v => (Array.isArray(v) ? v : [v]).filter(x => typeof x === 'string' && x);
+/* V109 (Luc, 15/12) : une photo placée se voit en grand ; « Reprendre » rouvre l'appareil ou le choix pour cette case ; « Supprimer » ; ce qui n'a pas trouvé de place est dit */
+function voirPh(src, o){ style(); const T = o.T || TEXTES0, v = document.createElement('div'); v.className = 'pf-grand'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
+  v.innerHTML = `<img alt=""><div class="pf-grand-bas"><button type="button" data-g="sup">${esc(T.photoSupprimer)}</button><button type="button" data-g="rep">${esc(T.photoReprendre)}</button><button type="button" data-g="fer">${esc(T.photoFermer)}</button></div>`;
+  v.querySelector('img').src = src; document.body.appendChild(v);
+  v.onclick = ev => { const b = ev.target.closest('[data-g]'); if(!b && ev.target !== v) return; v.remove(); if(!b) return; if(b.dataset.g === 'rep' && o.reprendre) o.reprendre(); if(b.dataset.g === 'sup' && o.supprimer) o.supprimer(); }; }
+function avisPf(texte){ if(!texte) return; style(); const a = document.createElement('p'); a.className = 'pf-avis'; a.setAttribute('role', 'status'); a.textContent = texte; document.body.appendChild(a); setTimeout(() => a.remove(), 4200); }
+/* V109 (Luc : « la fenêtre d'Android ne peut pas recevoir nos touches ») : après le choix du téléphone (plusieurs fichiers d'un coup), notre fenêtre : une grille ; chaque case : ✓ en haut à droite
+   (les photos cochées au départ, les vidéos à valider), au milieu ▶ (une vidéo se lit dans sa case, avec le son ; un 2e toucher l'arrête) ou l'agrandir (une photo) ;
+   en bas « Valider (n) » (ou « Garder (n) » pour des vidéos) et « Annuler ». Rien n'est gardé avant. Elle sert au parcours et à l'atelier (Parcours.choixMedias) */
+function choixMedias(files, o){ o = o || {}; style(); const T = Object.assign({}, TEXTES0, o.textes || {});
+  const L = [...(files || [])].filter(f => f && /^(image|video)\//.test(f.type || '')); if(!L.length) return Promise.resolve([]); if(L.length === 1 && !/^video/.test(L[0].type) && !o.toujours) return Promise.resolve(L);   // une seule photo : rien à choisir
+  return new Promise(ok => { const vid = L.some(f => /^video/.test(f.type)), U = L.map(f => URL.createObjectURL(f)), pris = L.map(f => !/^video/.test(f.type));
+    const v = document.createElement('div'); v.className = 'pmc-voile'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
+    const duree = s => !isFinite(s) ? '' : Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+    v.innerHTML = `<div class="pmc-boite"><p class="pmc-t">${esc(vid ? T.choixVideos : T.choixPhotos)}</p><div class="pmc-grille">` + L.map((f, i) => `<div class="pmc-c" data-i="${i}">`
+      + (/^video/.test(f.type) ? `<video src="${U[i]}#t=0.1" preload="metadata" playsinline></video><button type="button" class="pmc-lire" data-lire="${i}" aria-label="Lire la vidéo">▶</button>` : `<img src="${U[i]}" alt=""><button type="button" class="pmc-zoom" data-zoom="${i}" aria-label="Agrandir la photo"></button>`)
+      + `<button type="button" class="pmc-ok" data-ok="${i}" aria-label="Valider"></button><small class="pmc-info"><span class="pmc-d"></span>${esc(f.name || '')}</small></div>`).join('')
+      + `</div><div class="pmc-bas"><button type="button" class="pmc-non">${esc(T.choixAnnuler)}</button><button type="button" class="pmc-oui"></button></div></div>`;
+    document.body.appendChild(v);
+    const maj = () => { v.querySelectorAll('.pmc-c').forEach(c => { const i = +c.dataset.i; c.classList.toggle('pris', pris[i]); c.querySelector('.pmc-ok').setAttribute('aria-pressed', String(pris[i])); });
+      const n = pris.filter(Boolean).length, b = v.querySelector('.pmc-oui'); b.textContent = (vid ? T.choixGarder : T.choixValider) + ' (' + n + ')'; b.disabled = !n; };
+    v.querySelectorAll('video').forEach(x => x.addEventListener('loadedmetadata', () => { const d = x.closest('.pmc-c').querySelector('.pmc-d'); if(d) d.textContent = duree(x.duration) + ' · '; }));
+    const finir = r => { v.querySelectorAll('video').forEach(x => { try{ x.pause(); }catch(e){} }); v.remove(); setTimeout(() => U.forEach(u => URL.revokeObjectURL(u)), 30000); ok(r); };
+    v.onclick = ev => { const b = ev.target.closest('button'); if(!b) return;
+      if(b.dataset.ok != null){ const i = +b.dataset.ok; pris[i] = !pris[i]; maj(); return; }
+      if(b.dataset.lire != null){ const c = b.closest('.pmc-c'), x = c.querySelector('video'); v.querySelectorAll('video').forEach(y => { if(y !== x && !y.paused){ y.pause(); y.closest('.pmc-c').classList.remove('lit'); } });
+        if(x.paused){ x.muted = false; x.play().catch(() => {}); c.classList.add('lit'); b.textContent = '■'; } else { x.pause(); c.classList.remove('lit'); b.textContent = '▶'; } return; }
+      if(b.dataset.zoom != null){ const g = document.createElement('div'); g.className = 'pmc-grand'; g.innerHTML = `<img src="${U[+b.dataset.zoom]}" alt="">`; g.onclick = () => g.remove(); v.appendChild(g); return; }
+      if(b.classList.contains('pmc-non')){ finir(null); return; }
+      if(b.classList.contains('pmc-oui')) finir(L.filter((f, i) => pris[i])); };
+    maj(); }); }
 function rendreDlg(scene, k, ctx, T){
   let box = scene.querySelector(':scope > .pf-dlgs'); if(!box){ box = document.createElement('div'); box.className = 'pf-dlgs'; scene.appendChild(box); }
-  if(!k){ if(dicPf) finDictee(false); if(box.firstChild && !ctx.edition && ctx.sons) ctx.sons(ctx.p); box.replaceChildren(); box.dataset.k = ''; return; }
+  if(!k){ VX.actif = false; taireIA(); if(dicPf) finDictee(false); if(box.firstChild && !ctx.edition && ctx.sons) ctx.sons(ctx.p); box.replaceChildren(); box.dataset.k = ''; return; }
   const W = fenDe(ctx.jeu, k), c = compte(), mode = MODE;
   const sig = [k, innerWidth <= LARGE ? 't' : 'p', mode, c ? c.email : '', DEM.n, RECU ? RECU.suivi + RECU.manques.length : '', DIA.fil.length, DIA.attente, !!DIA.propose, PHOTO ? PHOTO.err + PHOTO.o.aide : '', ctx.edition ? JSON.stringify(W) : ''].join('|');
   if(box.dataset.k === sig && box.firstChild){ if(!ctx.edition) rangerFen(box.querySelector('.fenp-boite')); return; }
@@ -732,8 +815,8 @@ function rendreDlg(scene, k, ctx, T){
   const finPh = v => { const P = PHOTO; PHOTO = null; if(P) P.ok(v || ''); };
   const actions = {fermer, continuer: fermer, rien: () => {},
     camera: () => { const P = PHOTO; if(!P) return; dlg = ''; P.err = false; ctx.rendre();   // l'appareil (« Changer de côté » : avant, arrière) ; s'il ne s'ouvre pas : la fenêtre revient, avec son message
-      ctx.photo(Object.assign({}, P.o, {cote: T.photoCote, annuler: T.photoAnnuler, erreur: () => { P.err = true; dlg = 'photo'; ctx.rendre(); }})).then(finPh); },
-    fichier: () => { const P = PHOTO; if(!P) return; dlg = ''; ctx.rendre(); ctx.fichier().then(v => { if(PHOTO === P) finPh(v); }); },
+      ctx.photo(Object.assign({}, P.o, {cote: T.photoCote, annuler: T.photoAnnuler, ok: T.photoOk, reprendre: T.photoReprendre, termine: T.photoTermine, erreur: () => { P.err = true; dlg = 'photo'; ctx.rendre(); }})).then(finPh); },
+    fichier: () => { const P = PHOTO; if(!P) return; dlg = ''; ctx.rendre(); ctx.fichier(!!P.o.plusieurs).then(v => { if(PHOTO === P) finPh(v); }); },   // V109 : plusieurs fichiers d'un coup, puis notre grille
     dire: async () => { const t = voile.querySelector('.r-saisie textarea'), v = t ? t.value.trim() : ''; if(!v) return; t.value = ''; await direIA(v, ctx, etat); },   // V104 : même pendant qu'elle réfléchit (le complément part avec la demande)
     dicter: () => dicterPf(voile),
     oui: () => { remplir(DIA.propose, ctx.jeu); DIA.propose = null; ctx.rendre(); }, non: () => { DIA.propose = null; ctx.rendre(); },
@@ -744,7 +827,7 @@ function rendreDlg(scene, k, ctx, T){
       if(!r.ok){ etat(r.erreur); return; }
       garderCompte({jeton: r.d.jeton, fin: r.d.fin, email: (r.d.compte || {}).email || em});
       if(k === 'envoi'){ await envoyer(ctx, etat, T); return; }
-      if(!cr) await depuisServeur(ctx, true);   // V108 : les réponses gardées par le serveur reviennent dans toutes les cases (photos comprises)
+      if(!cr){ if(await depuisServeur(ctx, true) === 'vide' && mesJeux(ctx.jeu).length) await sauverBrouillon(); }   // V109 : un compte vide reçoit les réponses déjà sur l'appareil   // V108 : les réponses gardées par le serveur reviennent dans toutes les cases (photos comprises)
       else if(mesJeux(ctx.jeu).length) await envoyer(ctx, () => {}, T);   // V108 : un compte créé alors que des réponses sont déjà là : elles y sont gardées tout de suite
       /* V108 (Luc, 15/12 : « je ne vois pas la zone Bienvenue ») : d'où qu'on vienne (l'accueil, « Mon espace », « Reprendre mon jeu »), une fois connecté : « Bienvenue » */
       const bv = pageDe(ctx, 'pp-choix'); APRES = ''; if(bv){ dlg = ''; ctx.aller(bv.id); return; }
@@ -765,9 +848,12 @@ function rendreDlg(scene, k, ctx, T){
   if(window.ResizeObserver){ let t = 0; const ro = new ResizeObserver(() => { if(!b.isConnected){ ro.disconnect(); return; } cancelAnimationFrame(t); t = requestAnimationFrame(() => rangerFen(b)); }); [...b.children].forEach(n => ro.observe(n)); }   // une image, une police, un texte qui arrive : tout se range de nouveau
   if(k === 'demande') brancherDem(voile, T);   // V104 E : les cases à cocher, « Autre »
   voile.onclick = ev => { if(ev.target === voile) fermer(); const c = ev.target.closest && ev.target.closest('[data-carte]'); if(c) direIA(c.dataset.carte, ctx, etat);
-    const dc = ev.target.closest && ev.target.closest('[data-dic]'); if(dc) finDictee(dc.dataset.dic === 'annuler'); };   // V104 : ✕ annule la dictée, ■ l'arrête
+    const dc = ev.target.closest && ev.target.closest('[data-dic]'); if(dc){ VX.actif = false; finDictee(dc.dataset.dic === 'annuler'); }
+    if(ev.target.closest && ev.target.closest('[data-taire]')){ taireIA(); ecouterIA(); } };   // V109 : ■ (ou ✕) arrête aussi le mode voix ; « couper la voix » : l'IA se tait, l'écoute reprend   // V104 : ✕ annule la dictée, ■ l'arrête
   const t = voile.querySelector('.r-saisie textarea');
-  if(t){ t.onkeydown = ev => { if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); actions.dire(); } }; setTimeout(() => t.focus(), 30); const fil = voile.querySelector('.r-fil'); if(fil) fil.scrollTop = fil.scrollHeight; }
+  if(t){ t.onkeydown = ev => { if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); actions.dire(); } }; if(!tactile() && !VX.actif) setTimeout(() => t.focus(), 30); const fil = voile.querySelector('.r-fil'); if(fil) fil.scrollTop = fil.scrollHeight;
+    t.addEventListener('pointerdown', () => quitterVoix()); }   // V109 (Luc : « sans clavier au départ ») : le clavier ne vient que si l'on touche la case ; la toucher arrête le mode voix
+  if(k === 'ia'){ VX.dire = actions.dire; if(neuve) ouvrirIA(ctx, W, etat); else if(VX.parle) voile.classList.add('pf-parle'); }   // V109 : la conversation à la voix ; le premier message de l'IA quand le dossier a déjà des réponses
   if(neuve && ctx.sons && (W.sons || []).length) ctx.sons(W);   // V103 : ses sons (onglet Son de la fenêtre)
 }
 /* V107 (vu en ligne vers 800 px : le titre sur 2 lignes recouvrait « Ce que vous demandez », le texte passait sous la case du message, les touches d'envoi écrasées) :
@@ -799,16 +885,17 @@ function rangerFen(b){ if(!b || !b.isConnected) return; tenirTouches(b);
   b.classList.toggle('pf-defile', bas > b.clientHeight + 1);
 }
 let dicPf = null;   // V104 : « Dicter » dans « Discuter avec l'IA » (la reconnaissance du navigateur, en français), avec le bandeau de la voix (comme l'application Claude)
-function dicterPf(voile){ const R = window.SpeechRecognition || window.webkitSpeechRecognition, t = voile && voile.querySelector('.r-saisie textarea');
-  if(dicPf){ finDictee(false); return; } if(!R || !t) return;
+function dicterPf(voile, voix){ const R = window.SpeechRecognition || window.webkitSpeechRecognition, t = voile && voile.querySelector('.r-saisie textarea');
+  if(dicPf){ finDictee(false); return; } if(!R || !t){ VX.actif = false; return; }
   const r = new R(), d = {r, voile, t, avant: t.value, vif: ''}; r.lang = 'fr-FR'; r.continuous = true; r.interimResults = true;
   const vif = () => { const p = voile.querySelector('.r-saisie .pf-vif'); if(p) p.textContent = d.vif.trim(); };
   r.onresult = ev => { if(dicPf !== d) return; let en = ''; for(let i = ev.resultIndex; i < ev.results.length; i++){ const x = ev.results[i][0].transcript.trim(); if(ev.results[i].isFinal){ if(x) t.value = (t.value.trim() ? t.value.trim() + ' ' : '') + x; } else en += ' ' + x; }
-    d.vif = en; vif(); t.dispatchEvent(new Event('input')); };
-  r.onerror = ev => { if(/not-allowed|audio-capture/.test(ev.error || '')) finDictee(false); };
+    d.vif = en; vif(); t.dispatchEvent(new Event('input'));
+    if(voix){ clearTimeout(d.sil); d.sil = setTimeout(() => { if(dicPf !== d || !(t.value + ' ' + d.vif).trim()) return; finDictee(false); if(VX.actif && VX.dire) VX.dire(); }, 1500); } };   // V109 : un silence d'environ 1,5 s : le message part
+  r.onerror = ev => { if(/not-allowed|audio-capture|service-not-allowed/.test(ev.error || '')){ VX.actif = false; finDictee(false); } };   // V109 : micro refusé ou absent : on reste en mode écrit
   r.onend = () => { if(dicPf === d){ try{ r.start(); }catch(e){ finDictee(false); } } };   // un silence l'arrête : il repart tant qu'on n'a pas appuyé sur ■
   dicPf = d; try{ r.start(); }catch(e){ dicPf = null; return; }
-  voile.classList.add('pf-dicte'); alignerBande(voile); ondePf(d); t.focus(); }
+  voile.classList.add('pf-dicte'); alignerBande(voile); ondePf(d); if(!voix && !tactile()) t.focus(); }
 /* V104 (Luc : « la touche stop et envoyer [doivent être] alignées correctement ») : la bande de la dictée prend la hauteur et le centre de la flèche ↑, et ■ et ✕ ont sa taille */
 function alignerBande(voile){ const b = voile.querySelector('.r-saisie .pf-bande'), f = voile.querySelector('.el.r-envoyer'); if(!b || !f || !b.offsetParent) return;
   const z = b.offsetParent.getBoundingClientRect(), r = f.getBoundingClientRect(); if(!r.height) return; const tl = Math.round(r.height), g = Math.max(6, Math.round(r.width * .25));
@@ -825,10 +912,46 @@ function ondePf(d){ const cv = d.voile.querySelector('.r-saisie .pf-bande canvas
     const dess = () => { if(dicPf !== d) return; an.getFloatTimeDomainData(buf); let q = 0; for(let i = 0; i < buf.length; i++) q += buf[i]*buf[i];
       N.push(Math.min(1, Math.sqrt(q/buf.length)*6)); dessinerOnde(cv, N, k); };
     d.onde = {fl, ac, t: setInterval(dess, 70)}; d.onde.dessiner = dess; }).catch(() => {}); }
-function finDictee(annuler){ const d = dicPf; dicPf = null; if(!d) return; try{ d.r.stop(); }catch(e){}
+function finDictee(annuler){ const d = dicPf; dicPf = null; if(!d) return; clearTimeout(d.sil); try{ d.r.stop(); }catch(e){}
   if(d.onde){ clearInterval(d.onde.t); d.onde.fl.getTracks().forEach(x => x.stop()); try{ d.onde.ac.close(); }catch(e){} }
   if(annuler) d.t.value = d.avant; else if(d.vif.trim()) d.t.value = (d.t.value.trim() ? d.t.value.trim() + ' ' : '') + d.vif.trim();
-  d.vif = ''; const p = d.voile.querySelector('.r-saisie .pf-vif'); if(p) p.textContent = ''; d.voile.classList.remove('pf-dicte'); d.t.dispatchEvent(new Event('input')); d.t.focus(); }
+  d.vif = ''; const p = d.voile.querySelector('.r-saisie .pf-vif'); if(p) p.textContent = ''; d.voile.classList.remove('pf-dicte'); d.t.dispatchEvent(new Event('input')); if(!tactile() && !VX.actif) d.t.focus(); }
+/* V109 (Luc, 15/12 : « sans clavier au départ, pour dicter et converser avec l'IA à la voix ») : à l'ouverture de « Discuter avec l'IA » (un toucher : le micro peut s'ouvrir),
+   la dictée démarre ; un silence d'environ 1,5 s (ou ↑) envoie ; la réponse de l'IA est lue à voix haute (une voix française), puis l'écoute reprend. Toucher la case ou ■ arrête
+   le mode voix ; sans micro (refusé, absent) : le mode écrit, sans clavier forcé. Réglage de la fenêtre dans l'atelier : « À l'ouverture : la voix / le clavier » (W.ouverture) */
+const VX = {actif: false, parle: false, dire: null, n: 0};
+const tactile = () => { try{ return matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0; }catch(e){ return false; } };
+const voileIA = () => document.querySelector('.pf-dlgs .pf-dlg[data-pf="ia"]');
+function quitterVoix(){ if(!VX.actif && !VX.parle) return; VX.actif = false; taireIA(); if(dicPf) finDictee(false); }
+function ecouterIA(){ if(!VX.actif || dlg !== 'ia' || dicPf || VX.parle || DIA.attente) return; const v = voileIA(); if(v) dicterPf(v, true); }
+function taireIA(){ VX.n++; VX.parle = false; try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} const v = voileIA(); if(v) v.classList.remove('pf-parle'); }
+function lireIA(texte){ const sy = window.speechSynthesis, U = window.SpeechSynthesisUtterance; texte = String(texte || '').replace(/[*_#>`]/g, '').trim();
+  if(!sy || !U || !texte){ ecouterIA(); return; }
+  const n = ++VX.n, ph = texte.match(/[^.!?…]+[.!?…]*\s*/g) || [texte], vs = (sy.getVoices && sy.getVoices()) || [], vf = vs.find(x => /^fr(-|_|$)/i.test(x.lang || '')) || null;
+  VX.parle = true; const v0 = voileIA(); if(v0) v0.classList.add('pf-parle');
+  const fin = () => { if(n !== VX.n) return; VX.parle = false; const v = voileIA(); if(v) v.classList.remove('pf-parle'); ecouterIA(); };
+  let i = 0; const suite = () => { if(n !== VX.n) return; if(i >= ph.length){ fin(); return; } const u = new U(ph[i++].trim()); u.lang = 'fr-FR'; if(vf) u.voice = vf; u.onend = suite; u.onerror = suite; try{ sy.speak(u); }catch(e){ fin(); } };
+  try{ sy.cancel(); }catch(e){} suite(); }
+function ouvrirIA(ctx, W, etat){ if(ctx.edition) return; const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  VX.actif = W.ouverture !== 'clavier' && !!SR;
+  if(!DIA.fil.length && mesJeux(ctx.jeu).length){ const T = norm(ctx.jeu).textes; const m = S(T.iaOuverture || TEXTES0.iaOuverture).replace('{reponses}', resumeReponses(ctx.jeu)) + '\n' + HISTOIRE_JSON; setTimeout(() => direIA(m, ctx, etat, true), 0); return; }   // V109 : l'IA parle la première (résumé, idée d'histoire, puis les trois choix)
+  setTimeout(ecouterIA, 60); }
+/* V109 (Luc : « l'IA ne doit PAS reposer ces questions ») : ce que la personne a déjà rempli, en clair, pour l'IA : les cases remplies (le nombre de photos, jamais les photos) */
+const HISTOIRE_JSON = 'Quand tu proposes une histoire ou que tu la changes, ajoute à la fin de ta réponse un bloc JSON seul sur ses lignes : {"histoire":"le texte complet de l’histoire"}.';
+function resumeReponses(J){ const o = conceptIA(J), L = [];
+  const nb = n => n ? ' (' + n + ' photo' + (n > 1 ? 's' : '') + ')' : '';
+  QUESTIONS.forEach(q => { const v = o[q.cle]; if(v == null) return;
+    if(q.fiche){ const A = (Array.isArray(v) ? v : []).map(x => { if(!x || typeof x !== 'object') return ''; const ch = Object.keys(x).filter(k => k !== 'photos' && S(x[k]).trim()).map(k => (k === 'age' ? S(x[k]) + ' ans' : S(x[k])));
+        return (ch.join(', ') + nb(+x.photos || 0)).trim(); }).filter(Boolean); if(A.length) L.push(q.lib + ' : ' + A.join(' ; ')); }
+    else { const A = (Array.isArray(v) ? v : [v]).filter(x => typeof x === 'string' && x.trim()); if(A.length) L.push(q.lib + ' : ' + A.join(' ; ')); } });
+  if(Array.isArray(o.style) && o.style.length) L.push('Le style des images : ' + o.style.join(', '));
+  if(S(o.histoire).trim()) L.push('L’histoire déjà imaginée : ' + o.histoire.trim());
+  return L.length ? '\n- ' + L.join('\n- ') : ' (rien)'; }
+function conceptIA(J){ const o = reponses(J, false), n = v => Array.isArray(v) ? v.filter(Boolean).length : v && typeof v === 'object' ? Object.values(v).filter(Boolean).length : 0;
+  Object.keys(o).forEach(k => { const v = o[k]; if(!Array.isArray(v)) return;
+    if(v.length && v.every(x => x === '[photo]')) o[k] = v.length + ' photo' + (v.length > 1 ? 's' : '');
+    else o[k] = v.map(x => x && typeof x === 'object' && x.photos ? Object.assign({}, x, {photos: n(x.photos)}) : x); });
+  delete o.styleImages; return Object.assign(o, cadreIA(J)); }
 /* ---------- le serveur : l'IA du parcours, les comptes (Serveur Cloudflare/src/index.js) ---------- */
 const K_CPT = 'jeu-perso-compte';
 const compte = () => { try{ const c = JSON.parse(localStorage.getItem(K_CPT) || 'null'); return c && c.jeton && (!c.fin || c.fin > Date.now()) ? c : null; }catch(e){ return null; } };
@@ -841,7 +964,7 @@ async function api(ctx, chemin, methode, corps, signal){
     return r.ok ? {ok: true, d} : {ok: false, erreur: S(d.erreur) || T.errRefus.replace('{code}', r.status)}; }
   catch(e){ return signal && signal.aborted ? {ok: false, arrete: true} : {ok: false, erreur: T.errReseau}; }
 }
-async function concept(J){ return {version: 102, reponses: reponses(J, true), envoye: new Date().toISOString()}; }
+async function concept(J){ return {version: 109, reponses: reponses(J, true), envoye: new Date().toISOString()}; }
 async function envoyer(ctx, etat, T){ etat(T.envoiEnCours); await chargerPhotos(); const r = await api(ctx, '/compte/concept', 'PUT', await concept(ctx.jeu)); if(r.ok){ const R = lire(); R._envoye = Date.now(); if(r.d && r.d.maj) R._srv = r.d.maj; ecrireTout(R); } etat(r.ok ? T.envoye : r.erreur); return r.ok; }   // V104 F : « Mes jeux » le dira   // V108 : _srv, la date de ce que garde le serveur
 /* V108 (Luc, 15/12 : « je ne vois pas mes réponses […] le nom du jeu, les noms des personnages ») : avant, rien ne revenait (le serveur garde les réponses rangées par la liste
    unique, « reponses », pas les cases de ce téléphone). Maintenant chaque réponse revient dans sa case, par sa clé : l'occasion, le nom, l'ambiance, le thème, les souvenirs,
@@ -867,11 +990,12 @@ async function reprendre(c, J){
       if(L.length){ R[e.id] = L; if(F.depart) R['_dep_' + e.id] = 1; } }
   }
   if(O && O.synthese && typeof O.synthese === 'object') R._synthese = O.synthese;
+  if(O && typeof O.histoire === 'string' && O.histoire.trim()) R._histoire = O.histoire;   // V109
   const t = Date.parse(c.envoye || ''); if(t) R._envoye = t;
   ecrireTout(R); return true; }
 /* V108 : demander au serveur les réponses du compte ; toujours (force : à la connexion) ou seulement si le serveur a plus récent que ce téléphone (un autre appareil, ou Luc depuis l'atelier) */
 async function depuisServeur(ctx, force){ if(!compte()) return false;
-  const g = await api(ctx, '/compte/concept', 'GET'); if(!g.ok || !g.d || !g.d.concept) return false;
+  const g = await api(ctx, '/compte/concept', 'GET'); if(!g.ok || !g.d) return false; if(!g.d.concept) return 'vide';   // V109 : le compte n'a encore rien
   const R = lire(), maj = +g.d.maj || 0; if(!force && maj <= (+R._srv || 0) && mesJeux(ctx.jeu).length) return false;
   await reprendre(g.d.concept, ctx.jeu); poser('_srv', maj); return true; }
 // l'IA : la conversation, puis (avec l'accord de la personne) les cases remplies ; la synthèse va dans le carnet
@@ -879,18 +1003,20 @@ const joindreMsg = L => L.reduce((a, m) => { const x = a[a.length - 1]; if(x && 
 /* V104 (Luc : « toutes les IA, atelier et parcours, en tiennent compte ») : le niveau de difficulté et les genres de réflexion choisis dans l'atelier (Son concept) partent avec le concept */
 const NIV_PF = {tresfacile: 'Très facile', facile: 'Facile', difficile: 'Difficile', expert: 'Expert'};
 function cadreIA(J){ const o = {}; if(J && NIV_PF[J.difficulte]) o.difficulte = NIV_PF[J.difficulte]; if(J && Array.isArray(J.genres) && J.genres.length) o.genresDeReflexion = J.genres.map(String).slice(0, 7); return o; }
-async function direIA(v, ctx, etat){
+async function direIA(v, ctx, etat, cache){
   if(DIA.ctrl) DIA.ctrl.abort();   // V104 (point 2) : compléter pendant que l'IA réfléchit : la réponse en cours s'arrête, la demande repart avec le complément
   const ctrl = DIA.ctrl = new AbortController();
-  DIA.fil.push({role: 'user', content: v}); DIA.attente = true; ctx.rendre();
-  const r = await api(ctx, '/public/ia/messages', 'POST', {messages: joindreMsg(DIA.fil.slice(-20)), concept: Object.assign(reponses(ctx.jeu, false), cadreIA(ctx.jeu))}, ctrl.signal);
+  DIA.fil.push(Object.assign({role: 'user', content: v}, cache ? {cache: true} : {})); DIA.attente = true; ctx.rendre();
+  const r = await api(ctx, '/public/ia/messages', 'POST', {messages: joindreMsg(DIA.fil.slice(-20)), concept: conceptIA(ctx.jeu)}, ctrl.signal);   // V109 : le nombre de photos, jamais les photos
   if(DIA.ctrl !== ctrl) return; DIA.ctrl = null;
   DIA.attente = false;
-  if(!r.ok){ DIA.fil.pop(); ctx.rendre(); setTimeout(() => { const e = document.querySelector('.pf-dlgs .r-etat > .contenu'); if(e) e.textContent = r.erreur; }, 20); return; }
+  if(!r.ok){ DIA.fil.pop(); ctx.rendre(); setTimeout(() => { const e = document.querySelector('.pf-dlgs .r-etat > .contenu'); if(e) e.textContent = r.erreur; ecouterIA(); }, 20); return; }
   const t = S(r.d.texte), blocs = jsons(t), vu = t.replace(/```(?:json)?[\s\S]*?```/g, '').replace(/\{[\s\S]*\}/g, m => blocs.length ? '' : m).trim();
   DIA.fil.push({role: 'assistant', content: t, vu: vu || '✓'});
-  blocs.forEach(o => { if(o.remplir && typeof o.remplir === 'object') DIA.propose = o.remplir; if(o.synthese && typeof o.synthese === 'object') poser('_synthese', o.synthese); });
+  blocs.forEach(o => { if(o.remplir && typeof o.remplir === 'object') DIA.propose = o.remplir; if(o.synthese && typeof o.synthese === 'object') poser('_synthese', o.synthese);
+    if(typeof o.histoire === 'string' && o.histoire.trim()) poser('_histoire', o.histoire.trim().slice(0, 6000)); });   // V109 : « L'histoire imaginée avec l'IA » (le carnet, le jeu de l'atelier)
   ctx.rendre();
+  if(VX.actif) setTimeout(() => lireIA(vu), 40);   // V109 : la réponse lue à voix haute, puis l'écoute reprend
 }
 function jsons(t){ const L = []; const tente = s => { try{ const o = JSON.parse(s); if(o && typeof o === 'object') L.push(o); }catch(e){} };
   (t.match(/```(?:json)?\s*([\s\S]*?)```/g) || []).forEach(b => tente(b.replace(/```(?:json)?/g, '').trim()));
@@ -905,7 +1031,7 @@ function remplir(o, J){   // les cases du parcours, par la liste unique ; une ca
       v.forEach(x => { if(!x || typeof x !== 'object') return; const f = {id: nid(), nom: S(x.nom), ch: {}, ph: {}, phs: []}; (F.champs || []).forEach(c => { if(x[c[0]] != null) f.ch[c[0]] = String(x[c[0]]); }); L.push(f); });
       R[e.id] = L; if(F.depart) R['_dep_' + e.id] = 1; }
   }));
-  ecrireTout(R);
+  ecrireTout(R); planifierSauve();   // V109
 }
 /* ---------- télécharger les réponses (sans serveur : un fichier, photos comprises) ---------- */
 async function telecharger(J){
@@ -934,14 +1060,14 @@ function jeuDefaut(){
       Object.assign(T('Votre animal', {tel: 26, pc: 32}), {}), Fi('animal', 'animal')].concat(nav())),
     pg('pp-souvenirs', 'Vos souvenirs', [T('Vos souvenirs'), Qe('date'), Qe('surnom'), Qe('souvenir'), Qe('objet')].concat(nav())),
     pg('pp-pieces', 'Les pièces de la maison', [T('Les pièces de la maison'), X('Plusieurs photos par pièce : elles deviennent les décors des énigmes.'), Fi('piece', 'pieces')].concat(nav())),
-    pg('pp-cachettes', 'Les cachettes', [T('Les cachettes'), X('Là où l’on pourra cacher des indices.'), Fi('cachette', 'cachettes')].concat(nav('Voir le récapitulatif'))),
+    pg('pp-cachettes', 'Les cachettes', [T('Les cachettes'), X('Là où l’on pourra cacher des indices.'), Fi('cachette', 'cachettes')].concat(nav())),   // V109 : « Suivant » (le style vient après)
     pageStyle(),   // V107
     pg('pp-carnet', 'Ton carnet d’enquête', [K('Récapitulatif'), T('Ton carnet d’enquête'), X('Relis tes réponses, télécharge-les ou envoie-les : nous préparons ton jeu avec elles.'), To('Télécharger les réponses', 'telecharger', {dansPage: true}),
       {type: 'recap', texte: ''}, To('Retour', 'retour'), To('Envoyer mes réponses', 'envoyer')]),
     pg('pp-merci', 'Merci', [T('Merci !'), X('Nous préparons ton jeu. Tu le recevras bientôt.')])];
   const J = {id: 'j-perso', nom: 'Création d’un jeu personnalisé', personnages: [], enigmes: [], images: [], adresse: null, enLigne: null, pages, cote: [], concept: '', joueurs: 1, prix: 'gratuit',
     parcours: {style: {}, textes: {}, lien: {adresse: ADRESSE0, anciennes: []}}};
-  J.parcours.styleV107 = true; ajouterTete(J); ajouterAccueil(J); ajouterAmi(J); ajouterEspace(J); assurerFens(J); J.parcours.version = V_PF; return J;
+  J.parcours.styleV107 = true; ajouterTete(J); ajouterAccueil(J); ajouterAmi(J); ajouterEspace(J); assurerFens(J); ajouterV109(J); J.parcours.version = V_PF; return J;
 }
 /* V103 (Luc : « Mode d'emploi, Discuter avec l'IA, Mon espace et ← Retour deviennent de vraies touches de la page ») : une fois, sur chaque page du parcours,
    elles deviennent des touches (à la place et avec l'allure qu'elles avaient) ; « ← Retour » : à côté de l'étape, dès la 2e étape (comme avant). Puis plus rien ne bouge tout seul */
@@ -982,13 +1108,28 @@ const pageStyle = () => pagePf('pp-style', 'Le style des images', [{type: 'texte
 function ajouterStyle(J){ if(!J || !J.parcours || typeof J.parcours !== 'object' || J.parcours.styleV107) return false; J.parcours.styleV107 = true;
   const ps = J.pages = Array.isArray(J.pages) ? J.pages : []; if(ps.concat(J.cote || []).some(p => p.id === 'pp-style' || (p.elements || []).some(e => e.type === 'styles'))) return false;
   const c = ps.findIndex(p => !p.cote && (p.elements || []).some(e => e.type === 'recap')); const p = pageStyle();
-  ps.splice(c >= 0 ? c : ps.length, 0, p); ajouterTete(J, p); return true; }
+  ps.splice(c >= 0 ? c : ps.length, 0, p); ajouterTete(J, p); libellesSuivant(J); return true; }   // V109 : l'étape d'avant dit « Suivant »
 function assurerFens(J){ const X = J.parcours, T = norm(J).textes; if(!X.fenetres || typeof X.fenetres !== 'object') X.fenetres = {};
   FENS.forEach(k => { const W = X.fenetres[k]; if(!W || typeof W !== 'object' || !Array.isArray(W.elements)) X.fenetres[k] = fenNeuve(k, T); }); }
+/* V109 (Luc, 15/12 : « dans Les cachettes, la touche dit Voir le récapitulatif alors qu'elle doit dire Suivant ») : la cause : en V107, l'étape du style s'est glissée après les cachettes
+   sans changer leur touche. Chaque étape dit « Suivant », sauf la vraie dernière avant le carnet (« Voir le récapitulatif ») ; seulement les mots proposés : un texte écrit par Luc reste */
+function libellesSuivant(J){ const E = (J.pages || []).filter(etapeDe); let n = 0;
+  E.forEach((p, i) => (p.elements || []).forEach(e => { if(e.type !== 'touche' || !e.fonction || e.fonction.type !== 'suivant') return; const der = i === E.length - 1;
+    if(!der && e.texte === 'Voir le récapitulatif'){ e.texte = 'Suivant'; n++; } else if(der && e.texte === 'Suivant'){ e.texte = 'Voir le récapitulatif'; n++; } })); return n; }
+/* V109 : une fois (J.parcours.v109) : les mots des touches « Suivant » ; les touches des fenêtres en beige (seulement celles restées comme proposées : vertes, lettres blanches) ;
+   au carnet, après le récapitulatif, « Échanger avec l'IA pour imaginer l'histoire ». Ce que Luc change ensuite reste à lui */
+function ajouterV109(J){ const X = J && J.parcours; if(!X || typeof X !== 'object' || X.v109) return false; X.v109 = true; const T = norm(J).textes;
+  libellesSuivant(J);
+  Object.values(X.fenetres || {}).forEach(W => (W && Array.isArray(W.elements) ? W.elements : []).forEach(e => { if(e.type === 'touche' && e.role !== 'envoyer' && !e.style && /^#096457$/i.test(e.couleur || '') && /^#fff(fff)?$/i.test(e.encre || '')){ e.style = 'contour'; e.encre = e.couleur; } }));
+  const c = (J.pages || []).find(p => !p.cote && (p.elements || []).some(e => e.type === 'recap'));
+  if(c && !c.elements.some(e => e.type === 'touche' && e.fonction && e.fonction.type === 'iaHistoire')){ const r = c.elements.find(e => e.type === 'recap'), id = c.id + '-t-iahistoire';
+    c.elements.push({id, type: 'touche', texte: T.iaHistoire, fonction: {type: 'iaHistoire'}, police: 'arial', dansPage: true}); c.mises = c.mises || {};
+    ['tel', 'pc'].forEach(f => { const M = c.mises[f] = c.mises[f] || {}, m = M[r.id] || {}; M[id] = {x: f === 'tel' ? 5 : 20, y: (+m.y || 0) + .5, l: f === 'tel' ? 90 : 60, h: 6, z: c.elements.length, taille: 16}; }); }
+  return true; }
 // un jeu personnalisé d'avant (la V94, sans « parcours ») : ses pages sont mises de côté, le parcours proposé prend leur place (rien n'est perdu)
 function migrer(j){ if(!j || typeof j !== 'object') return jeuDefaut();
   if(j.parcours && typeof j.parcours === 'object'){ (j.pages || []).forEach(p => (p.elements || []).forEach(e => { if(e.type === 'question' && e.plus === undefined && ['occasion', 'nom', 'ambiance'].includes(e.cle)) e.plus = false; }));   // V102 (Luc) : les réponses uniques n'ont pas de +
-    const v0 = +j.parcours.version || 0; if(v0 < 103){ ajouterTete(j); ajouterAccueil(j); } if(v0 < 104){ ajouterAmi(j); const tx = j.parcours.textes; if(tx && tx.marque === 'Sur la piste') delete tx.marque; } if(v0 < V_PF) j.parcours.version = V_PF; ajouterStyle(j); ajouterEspace(j); reparerEspace(j); assurerFens(j); return j; }   // V104 F : une fois (j.parcours.espace)   // V103, V104 E : une fois
+    const v0 = +j.parcours.version || 0; if(v0 < 103){ ajouterTete(j); ajouterAccueil(j); } if(v0 < 104){ ajouterAmi(j); const tx = j.parcours.textes; if(tx && tx.marque === 'Sur la piste') delete tx.marque; } if(v0 < V_PF) j.parcours.version = V_PF; ajouterStyle(j); ajouterEspace(j); reparerEspace(j); assurerFens(j); ajouterV109(j); return j; }   // V104 F : une fois (j.parcours.espace)   // V103, V104 E : une fois
   const d = jeuDefaut(); d.cote = (Array.isArray(j.cote) ? j.cote : []).concat(Array.isArray(j.pages) ? j.pages : []); return d; }
 /* ---------- V104 F (Luc, cahier points 29-33) : l'accès à l'application « Énigmaison » : l'accueil (S'identifier, Créer un compte, Continuer sans compte), puis « Bienvenue »
    et ses trois cartes : « Accéder à mes jeux » (Mes jeux, ou « Aucun jeu actuellement. »), « Créer un nouveau jeu » (le parcours, tel qu'il est), « Acheter un nouveau jeu »
@@ -1032,7 +1173,7 @@ function cadrePf(b, C){ const s = b.style; C = C && typeof C === 'object' ? C : 
   b.classList.toggle('pf-c-sans', C.forme === 'sans'); b.classList.toggle('pf-c-flou', C.forme === 'flou');
   s.background = C.forme === 'sans' ? 'transparent' : hex(C.fond) ? (C.forme === 'flou' ? 'color-mix(in srgb, ' + C.fond + ' 55%, transparent)' : C.fond) : '';
   s.borderColor = C.forme !== 'sans' && hex(C.bord) ? C.bord : ''; s.borderRadius = COINS_PF[C.coins] != null ? COINS_PF[C.coins] + 'px' : ''; }
-function toucheMj(bt, el){ const st = el.toucheStyle === 'contour' ? 'contour' : 'plein', c = /^#[0-9a-f]{6}$/i.test(el.toucheCouleur || '') ? el.toucheCouleur : '';
+function toucheMj(bt, el){ const st = el.toucheStyle === 'plein' ? 'plein' : 'contour',   /* V109 : beige au départ, comme toutes les touches du parcours */ c = /^#[0-9a-f]{6}$/i.test(el.toucheCouleur || '') ? el.toucheCouleur : '';
   bt.classList.toggle('contour', st === 'contour'); if(c) bt.style.setProperty('--pf-vert', c); else bt.style.removeProperty('--pf-vert'); }
 function rendreMesJeux(n, el, ctx){ const T = norm(ctx.jeu).textes;
   let box = n.querySelector(':scope > .pf-mj'); if(!box){ box = document.createElement('div'); box.className = 'pf-mj'; n.appendChild(box); }
@@ -1159,9 +1300,14 @@ function rendreAmi(n, el, ctx){
   box.onclick = async ev => { const b = ev.target.closest('button'); if(!b) return; ev.stopPropagation();
     if(b.dataset.phx){ const [i, a] = b.dataset.phx.split(':'), x = D.liste[+i]; if(!x) return; if(a[0] === '#'){ const L = (AMI.ph[x.id] || []).filter(Boolean); L.splice(+a.slice(1), 1); AMI.ph[x.id] = L; } else delete AMI.ph[x.id + '|' + a]; ecrireAmi(); rendreAmi(n, el, ctx); return; }
     if(b.dataset.ph){ const [i, a] = b.dataset.ph.split(':'), x = D.liste[+i]; if(!x) return;
-      const v = await prendre({guide: x.sorte === 'personnage' ? 'visage' : '', aide: x.lib + (a[0] === '#' ? '' : ' — ' + angleLib(a))}, ctx); if(!v) return;
-      const k = await garderPhoto(v); if(a[0] === '#'){ const L = (AMI.ph[x.id] || []).filter(Boolean); L[a === '#+' ? L.length : +a.slice(1)] = k; AMI.ph[x.id] = L; } else AMI.ph[x.id + '|' + a] = k;
-      ecrireAmi(); rendreAmi(n, el, ctx); } };
+      const prise = async seule => { const V = listePh(await prendre({guide: x.sorte === 'personnage' ? 'visage' : '', aide: x.lib + (a[0] === '#' ? '' : ' — ' + angleLib(a)), plusieurs: !seule}, ctx)); if(!V.length) return;
+        let trop = 0; const vides = x.angles && x.angles.length ? x.angles.filter(y => y !== a && !AMI.ph[x.id + '|' + y]) : [];   // V109 : plusieurs photos, dans les cases vides, dans l'ordre
+        for(let q = 0; q < V.length; q++){ const k = await garderPhoto(V[q]);
+          if(a[0] === '#'){ const L = (AMI.ph[x.id] || []).filter(Boolean); L[q === 0 && a !== '#+' ? +a.slice(1) : L.length] = k; AMI.ph[x.id] = L; }
+          else if(q === 0) AMI.ph[x.id + '|' + a] = k; else if(vides.length) AMI.ph[x.id + '|' + vides.shift()] = k; else trop++; }
+        ecrireAmi(); rendreAmi(n, el, ctx); if(trop) avisPf(norm(ctx.jeu).textes.photosTrop.replace('{n}', trop)); };
+      if(b.classList.contains('pris')){ const im = b.querySelector('img'), y = b.parentNode.querySelector('[data-phx]'); voirPh(im ? im.src : '', {T: norm(ctx.jeu).textes, reprendre: () => prise(true), supprimer: () => { if(y) y.click(); }}); return; }
+      prise(false); } };
 }
 async function envoyerAmi(ctx, etat, T){   // « Oui » : chaque photo part (une à une), puis la demande est close ; la page « Merci »
   if(envoyerAmi.en || !AMI.d) return; const L = [];
@@ -1219,17 +1365,18 @@ function ajouterAmi(J){ const T = norm(J).textes, ps = J.pages || [];
     {type: 'touche', texte: T.amiEnvoyer, fonction: {type: 'amiEnvoyer'}, police: 'arial'}]);
   pg('pp-ami-fin', 'La page de l’ami : merci', [{type: 'texte', style: 'titre', texte: 'Merci !', police: 'georgia'}, {type: 'texte', style: 'normal', texte: 'Vos photos sont envoyées. Elles arrivent dans le jeu de la personne qui vous les a demandées.', police: 'arial'}]);
   J.pages = ps; }
-window.Parcours = Object.freeze({LARGE, rangerFen, jeuDefaut, migrer, ajouterStyle, STYLES_IM, STYLE_IM0, N_EX, FEN_STY0, imStyle, stylesDe, fenSty, styleChoisi, panneauStyles, htmlPlanche, brancherPlanche, styleCSS, styleTouche, reparerEspace, estTelephone, copierTexte, ADRESSE0, ZONES, SI, zoneDe, FENS, NOMS_FEN, ROLES_PF, fenNeuve, decorer, QUESTIONS, ORDRE_IA, ANGLES, ANGLES_CHIEN, FICHES, STYLE0, TEXTES0, FONTES, tete, chien, mannequin: MQ, norm, reponses, liste, fiches, lire,
+window.Parcours = Object.freeze({LARGE, rangerFen, choixMedias, voirPh, ajouterV109, libellesSuivant, jeuDefaut, migrer, ajouterStyle, STYLES_IM, STYLE_IM0, N_EX, FEN_STY0, imStyle, stylesDe, fenSty, styleChoisi, panneauStyles, htmlPlanche, brancherPlanche, styleCSS, styleTouche, reparerEspace, estTelephone, copierTexte, ADRESSE0, ZONES, SI, zoneDe, FENS, NOMS_FEN, ROLES_PF, fenNeuve, decorer, QUESTIONS, ORDRE_IA, ANGLES, ANGLES_CHIEN, FICHES, STYLE0, TEXTES0, FONTES, tete, chien, mannequin: MQ, norm, reponses, liste, fiches, lire,
   rendre(scene, ctx){ CTX = ctx; rendre(scene, ctx); }, quitter(scene){ const pf = scene.querySelector(':scope > .pf'); if(pf) pf.remove(); const d = scene.querySelector(':scope > .pf-dlgs'); if(d) d.remove(); dlg = ''; },
   agir(f, ctx){ CTX = ctx; if(f.type === 'telecharger'){ telecharger(ctx.jeu); return true; } if(f.type === 'envoyer'){ envoi(ctx); return true; } if(f.type === 'passer'){ ctx.agir({type: 'suivant'}); return true; }
+    if(f.type === 'iaHistoire'){ dlg = 'ia'; ctx.rendre(); return true; }   // V109 (Luc) : « Échanger avec l'IA pour imaginer l'histoire » (le carnet) : la conversation qui part des réponses déjà données
     if(FDLG.includes(f.type)){ dlg = f.type === 'espace' && compte() ? 'compte' : f.type; ctx.rendre(); return true; }
-    if(f.type === 'precedente'){ if(!ctx.edition && history.length > 1) history.back(); else { const a = (ctx.pages || [])[0]; if(a) ctx.aller(a.id); } return true; }   // V104 F : « ← Retour » (comme la touche retour d'Android)
-    if(f.type === 'mesjeux'){ (async () => { if(!ctx.edition) await depuisServeur(ctx, false); const v = mesJeux(ctx.jeu).length ? 'pp-mesjeux' : 'pp-aucun'; if(pageDe(ctx, v)) ctx.aller(v); })(); return true; }   // V104 F : « Accéder à mes jeux »   // V108 : avec un compte, ce que garde le serveur s'il est plus récent
+    if(f.type === 'precedente'){ if(!ctx.edition && window.Jeu && Jeu.retour && Jeu.retour()) return true; const a = (ctx.pages || [])[0]; if(a && (!ctx.page || ctx.page.id !== a.id)) ctx.aller(a.id); return true; }   // V104 F : « ← Retour » ; V109 (point 23) : comme la touche retour d'Android, sans jamais quitter (la pile des pages visitées)
+    if(f.type === 'mesjeux'){ (async () => { if(!ctx.edition && await depuisServeur(ctx, false) === 'vide' && mesJeux(ctx.jeu).length) sauverBrouillon(); const v = mesJeux(ctx.jeu).length ? 'pp-mesjeux' : 'pp-aucun'; if(pageDe(ctx, v)) ctx.aller(v); })(); return true; }   // V104 F : « Accéder à mes jeux »   // V108 : avec un compte, ce que garde le serveur s'il est plus récent
     if(f.type === 'creerJeu'){ const e1 = (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); return true; }   // « Créer un nouveau jeu » : le parcours, tel qu'il est
     if(f.type === 'acheter'){ if(pageDe(ctx, 'pp-acheter')) ctx.aller('pp-acheter'); return true; }
     if(f.type === 'retour' && pageDe(ctx, 'pp-choix') && (ctx.pages || []).filter(etapeDe)[0] === ctx.p){ ctx.aller('pp-choix'); return true; }   // l'étape 1 revient au choix (« Bienvenue »)
     if(f.type === 'identifier' || f.type === 'inscrire'){ MODE = f.type === 'identifier' ? 'connexion' : 'creer'; APRES = 'etape'; dlg = compte() ? 'compte' : 'espace'; ctx.rendre(); return true; }   // V103 : Mon espace, sur son onglet
-    if(f.type === 'reprendre'){ (async () => { if(!ctx.edition) await depuisServeur(ctx, false); const e1 = pageDe(ctx, 'pp-choix') || (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); })(); return true; }   // V108 : « Reprendre mon jeu » : « Bienvenue », puis « Mes jeux »
+    if(f.type === 'reprendre'){ (async () => { if(!ctx.edition && await depuisServeur(ctx, false) === 'vide' && mesJeux(ctx.jeu).length) sauverBrouillon(); const e1 = pageDe(ctx, 'pp-choix') || (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); })(); return true; }   // V108 : « Reprendre mon jeu » : « Bienvenue », puis « Mes jeux »
     if(f.type === 'photosAmi'){ const e = (ctx.p.elements || []).find(x => x.type === 'fiche'); ouvrirDem(ctx, e ? groupe(e.sorte) : 'persos'); return true; }   // V104 E : « Demander des photos »
     if(f.type === 'amiEnvoyer'){ dlg = 'amiValider'; ctx.rendre(); return true; }   // V104 E : l'ami envoie ses photos (après « Validez-vous… ? »)
     if(f.type === 'sanscompte'){ if(pageDe(ctx, 'pp-choix')) ctx.aller('pp-choix'); else ctx.agir({type: 'suivant'}); return true; } return false; },   // V104 F : puis « Bienvenue »   // V103 : « Ouvrir le mode d'emploi », « Discuter avec l'IA », « Ouvrir Mon espace »
