@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-15T21:01:15.414Z",
-  "modifie": "2026-12-15T21:01:13.856Z",
+  "enregistre": "2026-12-15T23:28:36.634Z",
+  "modifie": "2026-12-15T23:28:35.105Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -46089,9 +46089,35 @@
             "qui": "ia",
             "texte": "✨ Je finis le jeu moi-même, jusqu’au bout, à partir de « Les tableaux » (je reprends ce qui est décidé avant). Je ne touche à rien de ce que tu as fait ; ■ ou un message de toi m’arrête.",
             "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "Je m’arrête : une réponse de l’IA était mal formée deux fois (la liste n’est pas un JSON lisible). Rien d’abîmé : ce qui était fait reste, ↶ revient au début.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✨ Je finis le jeu moi-même, jusqu’au bout, à partir de « Les tableaux » (je reprends ce qui est décidé avant). Je ne touche à rien de ce que tu as fait ; ■ ou un message de toi m’arrête.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "Je m’arrête : une réponse de l’IA était mal formée deux fois (la liste n’est pas un JSON lisible). Rien d’abîmé : ce qui était fait reste, ↶ revient au début.",
+            "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✨ Je finis le jeu moi-même, jusqu’au bout, à partir de « Les tableaux » (je reprends ce qui est décidé avant). Je ne touche à rien de ce que tu as fait ; ■ ou un message de toi m’arrête.",
+            "local": true
           }
         ],
-        "vechange": [],
+        "vechange": [
+          {
+            "qui": "moi",
+            "texte": "Prépare toutes les demandes d’images et de vidéos.",
+            "auto": true
+          }
+        ],
         "pechange": [
           {
             "qui": "moi",
@@ -46165,6 +46191,10 @@
           {
             "qui": "moi",
             "texte": "Et la rime ratée aussi et la rencontre drôle tu peux les utiliser"
+          },
+          {
+            "qui": "moi",
+            "texte": "Donc est-ce que tu as toutes les idées pour rédiger les énigmes"
           }
         ],
         "pgechange": {}
@@ -46182,7 +46212,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-15T17:39:11.856Z",
-      "maj": "2026-12-15T21:01:13.856Z",
+      "maj": "2026-12-15T23:28:35.105Z",
       "origine": {
         "sorte": "atelier",
         "date": "2026-12-15T17:39:12.714Z",
