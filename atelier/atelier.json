@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-15T23:28:36.634Z",
-  "modifie": "2026-12-15T23:28:35.105Z",
+  "enregistre": "2026-12-15T23:30:16.771Z",
+  "modifie": "2026-12-15T23:30:15.242Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -46109,6 +46109,11 @@
             "qui": "ia",
             "texte": "✨ Je finis le jeu moi-même, jusqu’au bout, à partir de « Les tableaux » (je reprends ce qui est décidé avant). Je ne touche à rien de ce que tu as fait ; ■ ou un message de toi m’arrête.",
             "local": true
+          },
+          {
+            "qui": "ia",
+            "texte": "✨ Je finis le jeu moi-même, jusqu’au bout. Je ne touche à rien de ce que tu as fait ; ■ ou un message de toi m’arrête.",
+            "local": true
           }
         ],
         "vechange": [
@@ -46212,7 +46217,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-15T17:39:11.856Z",
-      "maj": "2026-12-15T23:28:35.105Z",
+      "maj": "2026-12-15T23:30:15.242Z",
       "origine": {
         "sorte": "atelier",
         "date": "2026-12-15T17:39:12.714Z",
