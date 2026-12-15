@@ -2819,7 +2819,7 @@ function encadreQ(e){
       + `<div class="oui-non"><span class="lib">Son pictogramme</span>${segQ('picto', [['livre', 'Le livre et la loupe'], ['maison', 'La maison et le crayon'], ['boutique', 'La boutique'], ['', 'Aucun']], e.picto || '')}</div>`
       + `<div class="oui-non"><span class="lib">Quand on la touche</span>${segQ('fct', [['mesjeux', 'Mes jeux'], ['creerJeu', 'Créer un nouveau jeu'], ['acheter', 'Acheter un nouveau jeu'], ['rien', 'Rien']], (e.fonction || {}).type || 'rien')}</div>`
       + qTitre('Son cadre') + cadreLignes((k, v) => 'pfc:' + k + '|' + v, e.cadre, {forme: 'plein', coins: 'arrondi', fond: true});   // V105 : son cadre (son titre : la ligne d'outils, plus haut)
-  if(e.type === 'mesjeux') return qTitre('Ses mots') + [['sansNom', 'Un jeu sans nom', 'Mon jeu personnalisé'], ['enCours', 'Un jeu en cours', 'En cours de création'], ['envoye', 'Un jeu envoyé', 'Envoyé : nous préparons votre jeu'], ['reprendre', 'Sa touche', 'Reprendre'], ['exemple', 'Le nom montré dans l’atelier', 'Les mystères de Mamie']]
+  if(e.type === 'mesjeux') return qTitre('Ses mots') + [['sansNom', 'Un jeu sans nom', 'Mon jeu personnalisé'], ['enCours', 'Un jeu en cours', 'En cours de création'], ['envoye', 'Un jeu envoyé', 'Envoyé : nous préparons votre jeu'], ['reprendre', 'Sa touche', 'Reprendre'], ['voir', 'La touche du carnet', 'Mes réponses'], ['envoyeLe', 'Un jeu envoyé, avec sa date ({date})', 'Envoyé le {date} : nous préparons votre jeu'], ['avance', 'Où il en est ({n}, {t})', '{n} étapes sur {t} remplies'], ['persos', 'Ses personnages ({noms})', 'Les personnages : {noms}'], ['exemple', 'Le nom montré dans l’atelier', 'Les mystères de Mamie']]
       .map(([k, l, ph]) => `<label class="champ"><span class="lib">${esc(l)}</span><textarea rows="1" class="t1" data-qch="${k}" placeholder="${esc(ph)}">${esc(e[k] || '')}</textarea></label>`).join('')
       + qTitre('Sa touche « ' + esc(e.reprendre || 'Reprendre') + ' »') + `<div class="ligne-to"><span class="lib-to">Son allure</span>`   // V105 (Luc : « sa touche Reprendre ») : Pleine / Contour, sa couleur
       + dd(e.toucheStyle === 'contour' ? 'Contour' : 'Pleine', ddOpt('pfr:style|plein', e.toucheStyle !== 'contour', 'Pleine') + ddOpt('pfr:style|contour', e.toucheStyle === 'contour', 'Contour'), {cls: 'ot-dd ot-style', titre: 'Le style de la touche'})
@@ -5657,8 +5657,11 @@ $('calques').addEventListener('pointermove', ev => { const a = appuiCarte; if(a 
 const adresseDe = j => j.adresse ? SITE + 'jeux/' + j.adresse + '/' : '';
 // V63 (Luc, 08/12 : « les personnages […] la présentation est désastreuse […] touches très grossières […] c'est redondant ») : plus de touches des personnages ni des énigmes ici ;
 // un personnage se choisit sur la page des personnages (ses onglets), une énigme entre dans le jeu avec sa page (« ＋ Ajouter »)
+let BT_COMPTE = null;   // V108 : l'onglet « Le compte de l’utilisateur » (gardé même retiré de la rangée)
 function rendreJeu(){
   const j = jeuCourant(); if(!j) return;
+  { const o = j.origine || {}, u = !!(o.compteId || o.concept || o.sorte === 'parcours') || /^dem-/.test(chJ(j)), t = BT_COMPTE || (BT_COMPTE = document.querySelector('#jFam [data-jf="compte"]'));
+    if(t){ t.hidden = !u; if(!u) t.remove(); else if(!t.isConnected){ const c = document.querySelector('#jFam [data-jf="concept"]'); if(c) c.before(t); } }   /* retiré de la rangée (pas seulement caché) quand le jeu n'est pas d'un utilisateur */ if(!u && jOng === 'compte') jOng = 'concept'; }   // V108 : un jeu des utilisateurs : son compte et ses réponses
   choisirJOng(jOng); rendreConceptJ(j);   // V86 : ses onglets, comme une page
   if(document.activeElement !== $('jNomTxt')) $('jNomTxt').textContent = j.nom || '';   // le nom s'écrit dans le titre même
   $('jConcept').value = j.concept || '';
@@ -5701,12 +5704,12 @@ const OBJECTIFS = [['enquete', 'Enquête criminelle', 'Un objet précieux a ét�
   ['tresor', 'Chasse au trésor', 'Une vieille carte mène à un trésor caché : chaque énigme donne le chemin vers l’étape suivante.'],
   ['sauver', 'Sauver quelqu’un', 'Quelqu’un a besoin d’aide : les joueurs réunissent des indices pour le retrouver à temps.']];
 let jOng = 'concept'; var medOng = {};   // V107 : l'onglet ouvert de « Les images » (style, images, vidéos), par jeu
-const J_NOMS = {concept: 'Son concept', histoire: 'Création de l’histoire', persosH: 'Les personnages', tableauxH: 'Les tableaux', enigmesH: 'Les énigmes', images: 'Les images', videos: 'Les vidéos', ligne: 'Mise en ligne'};
+const J_NOMS = {compte: 'Le compte de l’utilisateur', concept: 'Son concept', histoire: 'Création de l’histoire', persosH: 'Les personnages', tableauxH: 'Les tableaux', enigmesH: 'Les énigmes', images: 'Les images', videos: 'Les vidéos', ligne: 'Mise en ligne'};
 function choisirJOng(k){ jOng = J_NOMS[k] ? k : 'concept';
   { const j0 = jeuCourant(); if(j0 && jOng === 'videos') medOng[j0.id] = 'videos'; else if(j0 && jOng === 'images' && medOng[j0.id] === 'videos') medOng[j0.id] = 'images'; }   // V107 : l'onglet du haut ouvre le bon des trois
   document.querySelectorAll('#jFam [data-jf]').forEach(b => { const o = b.dataset.jf === jOng; b.setAttribute('aria-selected', String(o)); b.tabIndex = o ? 0 : -1; });
   document.querySelectorAll('#p-jeu [data-jo]').forEach(d => { d.hidden = d.dataset.jo !== jOng; });
-  $('jTitreFam').textContent = J_NOMS[jOng]; if(window.majFlechesJ) majFlechesJ(); majDiscussion(); if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'enigmesH'){ rendreEnigmesIA(); const j0 = jeuCourant(), H0 = j0 && histDe(j0), e0 = H0 && enigmeSel(H0); if(e0 && e0.modele && !e0.echange.length) demarrerEnigme(e0, debutEnigme(H0, e0)); } if(jOng === 'persosH'){ rendreListeH('persosH'); rendreGens(); } if(jOng === 'tableauxH') rendreTableauxIA(); if(LST && LST[jOng]) autoListe(jOng); if(jOng === 'images'){ rendreImagesH(); autoImages(); } if(jOng === 'videos'){ rendreVideosJ(); autoVideos(); } }
+  $('jTitreFam').textContent = J_NOMS[jOng]; if(window.majFlechesJ) majFlechesJ(); majDiscussion(); if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'enigmesH'){ rendreEnigmesIA(); const j0 = jeuCourant(), H0 = j0 && histDe(j0), e0 = H0 && enigmeSel(H0); if(e0 && e0.modele && !e0.echange.length) demarrerEnigme(e0, debutEnigme(H0, e0)); } if(jOng === 'persosH'){ rendreListeH('persosH'); rendreGens(); } if(jOng === 'compte') rendreCompteJ(); if(jOng === 'tableauxH') rendreTableauxIA(); if(LST && LST[jOng]) autoListe(jOng); if(jOng === 'images'){ rendreImagesH(); autoImages(); } if(jOng === 'videos'){ rendreVideosJ(); autoVideos(); } }
 $('jFam').onclick = ev => { const b = ev.target.closest('[data-jf]'); if(b) choisirJOng(b.dataset.jf); };
 /* V90 (Luc, 10/12 : « sur la page première de jeu, on n'a pas la flèche de gauche, on n'a pas la flèche de droite ») : les onglets de « Le jeu » ont leurs ‹ ›, comme ceux d'une page */
 (function(){ const f = $('jFam'), bo = $('jFamBoite'), G = $('jFamG'), D = $('jFamD'); let gl = null;
@@ -5819,10 +5822,10 @@ const TABL_CH = [['titre', 'Son titre', 1, ''], ['texte', 'Son texte', 3, 'Ce qu
 const normHist = h => { const x = h && typeof h === 'object' ? h : {};
   return {n: Math.max(2, Math.min(10, +x.n || 5)), histoire: typeof x.histoire === 'string' ? x.histoire : '', lance: !!x.lance,
     enigmes: (Array.isArray(x.enigmes) ? x.enigmes : []).filter(e => e && typeof e === 'object').map(e => ({id: e.id || nouvelId('h'), titre: String(e.titre || ''), histoire: String(e.histoire || ''), modele: String(e.modele || ''), decor: String(e.decor || ''), ok: !!e.ok,
-      decor2: String(e.decor2 || ''), reponse: String(e.reponse || ''), indice: String(e.indice || ''), souhait: String(e.souhait || ''), echange: (Array.isArray(e.echange) ? e.echange : []).filter(m => m && typeof m.texte === 'string').slice(-60)})),   // V88 : ce que Luc veut, et son échange avec l'IA (V91 : 60 messages, la mémoire)
+      decor2: String(e.decor2 || ''), reponse: String(e.reponse || ''), indice: String(e.indice || ''), souhait: String(e.souhait || ''), ...(e.pf ? {pf: String(e.pf)} : {}), echange: (Array.isArray(e.echange) ? e.echange : []).filter(m => m && typeof m.texte === 'string').slice(-60)})),   // V88 : ce que Luc veut, et son échange avec l'IA (V91 : 60 messages, la mémoire)
     echange: (Array.isArray(x.echange) ? x.echange : []).filter(m => m && typeof m.texte === 'string').slice(-60), anciennes: (Array.isArray(x.anciennes) ? x.anciennes : []).slice(-10),
-    tableaux: (Array.isArray(x.tableaux) ? x.tableaux : []).filter(e => e && typeof e === 'object').map(e => Object.assign({id: e.id || nouvelId('t'), ok: !!e.ok}, ...TABL_CH.map(([c]) => ({[c]: String(e[c] || '')})), {fond: String(e.fond || ''), photosD: (Array.isArray(e.photosD) ? e.photosD : []).map(String), videosD: (Array.isArray(e.videosD) ? e.videosD : []).map(String)})),   // V88 : les tableaux (V93 : les demandes de leurs images) (V92 : photos, vidéos, touches, son)
-    personnages: (Array.isArray(x.personnages) ? x.personnages : []).filter(e => e && typeof e === 'object').map(e => Object.assign({id: e.id || nouvelId('pn'), ok: !!e.ok}, e.fiche ? {fiche: String(e.fiche)} : {}, ...PERSO_CH.concat(PERSO_IM).map(([c]) => ({[c]: String(e[c] || '')})))),   // V104 : sa fiche dans le jeu (fiche)   // V92 : les personnages (V93 : leurs demandes d'images)
+    tableaux: (Array.isArray(x.tableaux) ? x.tableaux : []).filter(e => e && typeof e === 'object').map(e => Object.assign({id: e.id || nouvelId('t'), ok: !!e.ok}, ...TABL_CH.map(([c]) => ({[c]: String(e[c] || '')})), {fond: String(e.fond || ''), photosD: (Array.isArray(e.photosD) ? e.photosD : []).map(String), videosD: (Array.isArray(e.videosD) ? e.videosD : []).map(String)}, e.pf ? {pf: String(e.pf)} : {})),   // V108 : pf, la case du parcours d'où il vient   // V88 : les tableaux (V93 : les demandes de leurs images) (V92 : photos, vidéos, touches, son)
+    personnages: (Array.isArray(x.personnages) ? x.personnages : []).filter(e => e && typeof e === 'object').map(e => Object.assign({id: e.id || nouvelId('pn'), ok: !!e.ok}, e.fiche ? {fiche: String(e.fiche)} : {}, e.pf ? {pf: String(e.pf)} : {}, ...PERSO_CH.concat(PERSO_IM).map(([c]) => ({[c]: String(e[c] || '')})))),   // V104 : sa fiche dans le jeu (fiche)   // V92 : les personnages (V93 : leurs demandes d'images)
     vidchange: (Array.isArray(x.vidchange) ? x.vidchange : []).filter(m => m && typeof m.texte === 'string').slice(-60),   // V94 : la conversation sur les vidéos
     cechange: (Array.isArray(x.cechange) ? x.cechange : []).filter(m => m && typeof m.texte === 'string').slice(-60),   // V95 : la conversation sur le concept
     vechange: (Array.isArray(x.vechange) ? x.vechange : []).filter(m => m && typeof m.texte === 'string').slice(-60),
@@ -8393,13 +8396,15 @@ const CHAPS = [['Les jeux créés en local', [['local-encours', 'Les jeux en cou
 const SOUS_CH = CHAPS.flatMap(c => c[1]);
 const chJ = j => { const c = (j.classe || {}).ch; return SOUS_CH.some(x => x[0] === c) ? c : (j.origine ? 'dem' : 'local') + '-' + (j.enLigne ? 'fini' : 'encours'); };
 const finiCh = c => /-fini$/.test(c);
-const quiJ = o => { o = o || {}; const e = String(o.compte || o.email || ''); return String(o.prenom || '').trim() || (e ? e.split('@')[0] : '') || 'Sans compte'; };
+const quiJ = o => { o = o || {}; const e = String(o.compte || o.email || (o.compteId && COMPTES_M[o.compteId]) || ''); return String(o.prenom || '').trim() || (e ? e.split('@')[0] : '') || (o.compteId ? 'Un compte' : 'Sans compte'); };   // V108 : l'adresse vient du serveur (compteId)
 const dateFr = d => { const t = d ? new Date(d) : null; return t && !isNaN(t) ? t.toLocaleDateString('fr-FR') : ''; };
-const bulleJ = j => { const o = j.origine; if(o) return [dateFr(o.date) ? 'Demandé le ' + dateFr(o.date) : '', o.compte || 'Sans compte'].filter(Boolean).join(' · ');
+const neufJ = j => { const o = j.origine, id = o && o.concept; return !!(id && MAJ_PF[id] && (!o.maj || MAJ_PF[id] > o.maj)); };   // V108 : de nouvelles réponses sont arrivées
+const bulleJ = j => { const o = j.origine; if(o) return [dateFr(o.date) ? 'Demandé le ' + dateFr(o.date) : '', neufJ(j) ? 'nouvelles réponses reçues le ' + dateFr(MAJ_PF[o.concept]) : '', o.compte || (o.compteId && COMPTES_M[o.compteId]) || (o.compteId ? 'un compte' : 'Sans compte')].filter(Boolean).join(' · ');
   return j.cree && dateFr(j.cree) ? 'Créé le ' + dateFr(j.cree) : ''; };
+function retenirComptes(d){ (d.comptes || []).forEach(c => { COMPTES_M[c.id] = c.email || ''; if(c.concept) MAJ_PF[c.id] = c.concept.maj || 0; }); (d.orphelins || []).forEach(c => { if(c.concept) MAJ_PF[c.id] = c.concept.maj || 0; }); }   // V108 : en mémoire seulement
 let DEMANDES = null, demT = 0;   // les demandes reçues par le serveur du jeu (avec la clé de Luc) ; en mémoire seulement
 async function chargerDemandes(){ if(Date.now() - demT < 30000) return; demT = Date.now();
-  try{ const d = await srvAtelier('/atelier/comptes'); DEMANDES = (d.comptes || []).filter(c => c.concept).map(c => ({id: c.id, email: c.email || '', prenom: c.prenom || '', date: (c.concept || {}).maj || c.cree, nom: (c.concept || {}).nom || 'Concept sans nom'}))
+  try{ const d = await srvAtelier('/atelier/comptes'); retenirComptes(d); DEMANDES = (d.comptes || []).filter(c => c.concept).map(c => ({id: c.id, email: c.email || '', prenom: c.prenom || '', date: (c.concept || {}).maj || c.cree, nom: (c.concept || {}).nom || 'Concept sans nom'}))
       .concat((d.orphelins || []).filter(c => c.concept).map(c => ({id: c.id, email: '', prenom: '', date: (c.concept || {}).maj || c.cree, nom: (c.concept || {}).nom || 'Concept sans nom'}))); listeMenuJeux(); }
   catch(e){ DEMANDES = DEMANDES || []; } }
 function rendreClasse(){
@@ -8409,7 +8414,7 @@ function rendreClasse(){
 }
 function listeMenuJeux(){   // V102 : la liste du menu ☰ (à ne pas confondre avec listeJeux, le menu sous le titre) ; V103 : en chapitres
   const q = sansAcc(classe.q).trim(), vu = j => !q || sansAcc([j.nom, j.concept, occasionJ(j), (j.origine || {}).compte].join(' ')).includes(q);
-  const ligneJ = j => `<button type="button" class="menu-item" draggable="true" data-j="${esc(j.id)}" data-bulle="${esc(bulleJ(j))}" aria-current="${j.id === sel.jeu}"><i aria-hidden="true">•</i><span class="m-nom">${esc(j.nom || 'Sans nom')}</span>${j.enLigne ? '<small class="en-ligne">en ligne</small>' : ''}<span class="m-plus" data-jm="${esc(j.id)}" role="button" aria-label="Son menu" title="Son menu"></span></button>`;
+  const ligneJ = j => `<button type="button" class="menu-item" draggable="true" data-j="${esc(j.id)}" data-bulle="${esc(bulleJ(j))}" aria-current="${j.id === sel.jeu}"><i aria-hidden="true">•</i><span class="m-nom">${esc(j.nom || 'Sans nom')}</span>${j.enLigne ? '<small class="en-ligne">en ligne</small>' : ''}${neufJ(j) ? '<small class="m-neuf" title="De nouvelles réponses">✦</small>' : ''}<span class="m-plus" data-jm="${esc(j.id)}" role="button" aria-label="Son menu" title="Son menu"></span></button>`;
   const ligneD = d => `<button type="button" class="menu-item m-dem" data-dem="${esc(d.id)}" data-bulle="${esc(['Nouvelle demande', dateFr(d.date) ? 'demandé le ' + dateFr(d.date) : '', d.email || 'sans compte'].filter(Boolean).join(' · '))}"><i aria-hidden="true">✦</i><span class="m-nom">${esc(d.nom)}</span></button>`;
   let h = '';
   CHAPS.forEach(([titre, S]) => { h += `<p class="m-ch">${esc(titre)}</p>`;
@@ -8436,7 +8441,8 @@ function bullesJ(z){   // l’infobulle : au survol seulement
     x.onmouseenter = () => { const r = x.getBoundingClientRect(); b.textContent = x.dataset.bulle; b.hidden = false; b.style.left = Math.round(Math.min(r.left + 34, innerWidth - b.offsetWidth - 8)) + 'px'; b.style.top = Math.round(r.bottom + 4) + 'px'; };
     x.onmouseleave = () => { b.hidden = true; }; });
 }
-function mettreCh(j, ch){ if(!SOUS_CH.some(x => x[0] === ch)) return; j.classe = Object.assign({}, j.classe, {ch}); changer(true); listeMenuJeux(); etat('« ' + (j.nom || 'Sans nom') + ' » : ' + SOUS_CH.find(x => x[0] === ch)[1].toLowerCase() + ' ✓', 'ok'); }
+function mettreCh(j, ch){ if(!SOUS_CH.some(x => x[0] === ch)) return; j.classe = Object.assign({}, j.classe, {ch}); changer(true); listeMenuJeux(); etat('« ' + (j.nom || 'Sans nom') + ' » : ' + SOUS_CH.find(x => x[0] === ch)[1].toLowerCase() + ' ✓', 'ok');
+  if(/^dem-/.test(ch) && !(j.origine || {}).compteId && !(j.origine || {}).concept){ fermerMenu(); voirCompteJ(j); } }   // V108 : rangé dans les jeux des utilisateurs : où mettre l'adresse de son compte
 async function ouvrirDemande(id){   // une demande : son espace se crée (ou s'ouvre s'il existe déjà)
   const j0 = P.jeux.find(j => j.origine && j.origine.concept === id); if(j0){ ouvrirJeu(j0.id); fermerMenu(); return; }
   const d = (DEMANDES || []).find(x => x.id === id); let k; try{ k = await lireConcept(id); }catch(e){ etat(ditErr(e), 'err'); return; }
@@ -8444,8 +8450,9 @@ async function ouvrirDemande(id){   // une demande : son espace se crée (ou s'o
 function menuClasse(id, x, y){ const j = P.jeux.find(z => z.id === id); if(!j) return; const c = chJ(j), fini = finiCh(c);
   ouvrirCtx(`<p class="ctx-titre">${esc(j.nom || 'Sans nom')}</p><button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Renommer</button>`
     + `<button type="button" role="menuitem" data-a="dup"><i aria-hidden="true">⧉</i>Dupliquer…</button>`
-    + `<button type="button" role="menuitem" data-a="fini"><i aria-hidden="true">${fini ? '↺' : '✓'}</i>${fini ? 'Remettre en cours' : 'Marquer comme finalisé'}</button>`, x, y,
-    a => { fermerCtx(); if(a === 'fini') mettreCh(j, c.replace(/-(fini|encours)$/, fini ? '-encours' : '-fini')); else if(a === 'dup') ouvrirDup(j); else if(a === 'nom') renommerSide(j); }); }
+    + `<button type="button" role="menuitem" data-a="fini"><i aria-hidden="true">${fini ? '↺' : '✓'}</i>${fini ? 'Remettre en cours' : 'Marquer comme finalisé'}</button>`
+    + `<button type="button" role="menuitem" data-a="compte"><i aria-hidden="true">👤</i>${(j.origine || {}).compteId ? 'Son compte et ses réponses' : 'Rattacher à un compte…'}</button>`, x, y,   // V108 : un jeu des utilisateurs, son compte
+    a => { fermerCtx(); if(a === 'fini') mettreCh(j, c.replace(/-(fini|encours)$/, fini ? '-encours' : '-fini')); else if(a === 'dup') ouvrirDup(j); else if(a === 'nom') renommerSide(j); else if(a === 'compte'){ fermerMenu(); voirCompteJ(j); } }); }
 function renommerSide(j){ const b = $('mListe').querySelector(`[data-j="${CSS.escape(j.id)}"] .m-nom`); if(!b) return;
   b.contentEditable = 'true'; b.focus(); const r = document.createRange(); r.selectNodeContents(b); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
   const fin = () => { b.contentEditable = 'false'; const t = b.textContent.trim(); if(t && t !== j.nom){ j.nom = t.slice(0, 80); changer(true); rendreCote(); } listeMenuJeux(); };
@@ -8456,7 +8463,8 @@ const nomLibre = n => { const b = String(n || 'Sans nom').trim(); let i = 1; whi
 let DUP = null;
 function ouvrirDup(j){ DUP = {j, ch: chJ(j)};
   $('dupTitre').textContent = 'Dupliquer « ' + (j.nom || 'Sans nom') + ' »'; $('dupNom').value = ''; $('dupNom').placeholder = nomLibre(j.nom);
-  liste($('dupCh'), SOUS_CH.map(([k, t]) => [k, t, k.indexOf('dem') === 0 ? 'Les jeux demandés par les utilisateurs' : 'Les jeux créés en local']), DUP.ch, v => { DUP.ch = v; });
+  liste($('dupCh'), SOUS_CH.map(([k, t]) => [k, t, k.indexOf('dem') === 0 ? 'Les jeux demandés par les utilisateurs' : 'Les jeux créés en local']), DUP.ch, v => { DUP.ch = v; $('dupCpt').hidden = !/^dem-/.test(v); });
+  $('dupMail').value = ''; $('dupCpt').hidden = !/^dem-/.test(DUP.ch);   // V108 (Luc : « je n'ai pas vu les éléments de mon adresse mail ») : l'adresse du compte, pour les jeux des utilisateurs
   $('dupVoile').hidden = false; setTimeout(() => $('dupNom').focus(), 30); }
 function dupliquerJeu(j, ch, nom){
   const c = JSON.parse(JSON.stringify(j)); c.id = nouvelId('j'); c.nom = String(nom || '').trim() || nomLibre(j.nom); c.enLigne = null; c.adresse = null;
@@ -8464,7 +8472,11 @@ function dupliquerJeu(j, ch, nom){
   c.classe = Object.assign({}, c.classe, {ch}); c.cree = new Date().toISOString(); delete c.maj;
   P.jeux.splice(P.jeux.indexOf(j) + 1, 0, c); changer(true); listeMenuJeux(); etat('« ' + c.nom + ' » : la copie est faite ✓', 'ok'); return c; }
 $('dupNon').onclick = () => { $('dupVoile').hidden = true; DUP = null; };
-$('dupOui').onclick = () => { if(!DUP) return; const c = dupliquerJeu(DUP.j, DUP.ch, $('dupNom').value); $('dupVoile').hidden = true; DUP = null; return c; };
+$('dupOui').onclick = () => { if(!DUP) return; const dem = /^dem-/.test(DUP.ch), m = $('dupMail').value.trim(), c = dupliquerJeu(DUP.j, DUP.ch, $('dupNom').value); $('dupVoile').hidden = true; DUP = null;
+  if(dem){ if(c.origine){ c.origine = Object.assign({}, c.origine); delete c.origine.compte; }
+    if(m) lierCompte(c, m, true).then(r => { LIEN_MSG = r.cree ? 'Le compte est créé. Son mot de passe : « Donner un mot de passe » (☰ ➜ Les comptes créateurs). Il ne s’affiche jamais.' : 'Le jeu est rattaché au compte.'; voirCompteJ(c); }, e => { LIEN_MSG = ditErr(e); voirCompteJ(c); });
+    else etat('« ' + (c.nom || 'Sans nom') + ' » : l’adresse de son compte se met dans « Le jeu » ➜ « Le compte de l’utilisateur ».', 'ok'); }
+  return c; };
 $('dupNom').onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); $('dupOui').click(); } else if(ev.key === 'Escape') $('dupNon').click(); };
 $('dupVoile').addEventListener('click', ev => { if(ev.target === $('dupVoile')) $('dupNon').click(); });
 
@@ -8475,19 +8487,21 @@ async function srvAtelier(chemin, o){ if(!IA_SRV) throw {pasSrv: true}; if(!cle)
   let r; try{ r = await fetch(IA_SRV + chemin, Object.assign({cache: 'no-store'}, o || {}, {headers: Object.assign({'x-atelier-cle': cle}, (o || {}).headers || {})})); }catch(e){ throw {reseau: true}; }
   let d = null; try{ d = await r.json(); }catch(e){} if(!r.ok) throw {code: r.status, erreur: d && d.erreur}; return d; }
 const ditErr = e => e && e.pasSrv ? 'Le serveur du jeu n’est pas branché sur cet appareil.' : e && e.pasCle ? 'Il faut ta clé GitHub (menu ☰ → Ta clé GitHub).' : e && e.reseau ? 'Le serveur ne répond pas.' : (e && e.erreur) || 'Ça n’a pas marché.';
-async function lireConcept(id){ if(CONCEPTS[id]) return CONCEPTS[id]; const d = await srvAtelier('/atelier/concept/' + encodeURIComponent(id)); CONCEPTS[id] = d.concept || {}; return CONCEPTS[id]; }
+const CMAJ = {};   // V108 : la date de chaque concept lu (relu s'il en est arrivé un plus récent)
+async function lireConcept(id){ if(CONCEPTS[id] && !(MAJ_PF[id] && CMAJ[id] && MAJ_PF[id] > CMAJ[id])) return CONCEPTS[id]; const d = await srvAtelier('/atelier/concept/' + encodeURIComponent(id)); CONCEPTS[id] = d.concept || {}; CMAJ[id] = +d.maj || 0; if(d.maj) MAJ_PF[id] = Math.max(MAJ_PF[id] || 0, +d.maj); return CONCEPTS[id]; }
 async function rendreComptes(){
   const z = $('comptesR'); if(!z) return; z.innerHTML = '<b>Les comptes créateurs</b><p>Un instant…</p>'; let d;
-  try{ d = await srvAtelier('/atelier/comptes'); }catch(e){ z.innerHTML = '<b>Les comptes créateurs</b><p>' + esc(ditErr(e)) + '</p>'; return; }
+  try{ d = await srvAtelier('/atelier/comptes'); retenirComptes(d); }catch(e){ z.innerHTML = '<b>Les comptes créateurs</b><p>' + esc(ditErr(e)) + '</p>'; return; }
   const ligne = (c, orph) => { const k = c.concept; return `<div class="cpt" data-cid="${esc(c.id)}"><p class="cpt-t">${esc(orph ? 'Envoyé sans compte' : c.email)}<small>${c.cree ? ' · ' + esc(dateCourte(new Date(c.cree).toISOString())) : ''}</small></p>`
     + (k ? `<p class="cpt-k">${esc(k.nom || 'Concept sans nom')}${k.occasion ? ' · ' + esc(k.occasion) : ''} · ${+k.photos || 0} photo(s)</p><div class="rangee"><button type="button" class="petit" data-cpa="creer">Créer le jeu avec</button><button type="button" class="petit" data-cpa="voir">Voir le concept</button></div>` : '<p class="cpt-k">Pas encore de concept.</p>')
-    + (orph ? '' : `<div class="rangee"><button type="button" class="petit" data-cpa="mdp">Nouveau mot de passe</button></div><div class="cpt-mdp" hidden><textarea rows="1" class="t1" placeholder="Le nouveau mot de passe (8 signes au moins)"></textarea><button type="button" class="petit" data-cpa="mdpOk">Valider</button></div>`)
+    + (orph ? '' : `<div class="rangee"><button type="button" class="petit" data-cpa="mdp">Nouveau mot de passe</button></div><div class="cpt-mdp" hidden><textarea rows="1" class="t1 masque" autocomplete="off" spellcheck="false" placeholder="Le nouveau mot de passe (8 signes au moins)"></textarea><button type="button" class="petit" data-cpa="mdpOk">Valider</button></div>`)
+    + (() => { const J = P.jeux.filter(x => x.origine && (x.origine.compteId === c.id || x.origine.concept === c.id)); return J.length ? `<p class="cpt-k">Ses jeux dans l’atelier : ${J.map(x => esc(x.nom || 'Sans nom')).join(', ')}</p>` : ''; })()   // V108
     + '<div class="cpt-vu" hidden></div></div>'; };
   z.innerHTML = '<b>Les comptes créateurs</b><p>Mot de passe oublié : pas encore d’e-mail. Tu donnes ici un nouveau mot de passe à la personne.</p>'
     + ((d.comptes || []).map(c => ligne(c, false)).join('') || '<p>Aucun compte pour l’instant.</p>') + ((d.orphelins || []).length ? '<h4>Envoyés sans compte</h4>' + d.orphelins.map(c => ligne(c, true)).join('') : '');
   z.onclick = async ev => { const b = ev.target.closest('[data-cpa]'); if(!b) return; const L = b.closest('[data-cid]'), id = L.dataset.cid, a = b.dataset.cpa, c = (d.comptes || []).find(x => x.id === id);
     if(a === 'mdp'){ L.querySelector('.cpt-mdp').hidden = false; L.querySelector('.cpt-mdp textarea').focus(); return; }
-    if(a === 'mdpOk'){ const v = L.querySelector('.cpt-mdp textarea').value; try{ await srvAtelier('/atelier/compte/' + id + '/mdp', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({motDePasse: v})}); L.querySelector('.cpt-mdp').hidden = true; etat('Le nouveau mot de passe est enregistré ✓', 'ok'); }catch(e){ etat(ditErr(e), 'err'); } return; }
+    if(a === 'mdpOk'){ const v = L.querySelector('.cpt-mdp textarea').value; try{ await srvAtelier('/atelier/compte/' + id + '/mdp', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({motDePasse: v})}); L.querySelector('.cpt-mdp textarea').value = ''; L.querySelector('.cpt-mdp').hidden = true; etat('Le nouveau mot de passe est enregistré ✓', 'ok'); }catch(e){ etat(ditErr(e), 'err'); } return; }
     let k; try{ k = await lireConcept(id); }catch(e){ etat(ditErr(e), 'err'); return; }
     if(a === 'voir'){ const v = L.querySelector('.cpt-vu'); v.hidden = !v.hidden; v.innerHTML = resumeConcept(k); return; }
     if(a === 'creer') creerJeuConcept(id, k, c ? c.email : '', c ? (c.concept || {}).maj || c.cree : ''); };
@@ -8497,12 +8511,13 @@ function resumeConcept(k){ const R = (k && k.reponses) || {}, Q = window.Parcour
   return Q.map(q => { const v = R[q.cle]; const t = Array.isArray(v) ? v.map(x => typeof x === 'string' ? x : x && typeof x === 'object' ? (x.prenom || x.nom || '') + (x.photos ? ' (photos)' : '') : '').filter(Boolean).join(' · ') : premierT(v);
     return `<p><b>${esc(q.lib)}</b> ${esc(t || '—')}</p>`; }).join(''); }
 /* un jeu fait d'un concept reçu : son nom, son concept, ses personnages et son animal (photos de base : gardées sur le serveur, montrées ici seulement) */
-function creerJeuConcept(id, k, email, date, prenom){
+function creerJeuConcept(id, k, email, date, prenom){   // V108 : chaque case du parcours va dans sa case du jeu (appliquerPf, LIEN_PF) ; le compte : son id seulement
   const R = (k && k.reponses) || {}, n = P.jeux.length + 1, j = nouveauJeu(); if(!j) return;
-  j.nom = premierT(R.nom) || premierT(R.nomJeu) || ('Jeu ' + n); j.concept = [premierT(R.theme) && 'Thème : ' + premierT(R.theme), premierT(R.ambiance) && 'Ambiance : ' + premierT(R.ambiance), premierT(R.style) && 'Le style des images : ' + premierT(R.style), (R.synthese && R.synthese.concept) || ''].filter(Boolean).join('\n');
-  if(typeof R.styleId === 'string' && /^[a-z0-9-]{1,24}$/.test(R.styleId)) j.style = R.styleId;   // V107 : le style des images choisi dans le parcours : chaque demande d'image (Google Flow) le reçoit
-  j.origine = {sorte: 'parcours', concept: id, compte: email || '', occasion: premierT(R.occasion), date: (k && k.envoye) || (date ? new Date(date).toISOString() : '')}; if(prenom) j.origine.prenom = prenom; j.classe = {etat: 'concept', ch: 'dem-encours'};   // V103 : sa date, son chapitre
-  j.gens = gensDe(id, R); changer(true); rendreClasse(); etat('Le jeu « ' + j.nom + ' » est créé avec le concept ✓', 'ok');
+  j.nom = ''; if(date) MAJ_PF[id] = MAJ_PF[id] || +new Date(date) || 0;
+  j.origine = {sorte: 'parcours', concept: id, date: (k && k.envoye) || (date ? new Date(date).toISOString() : '')}; if(/^c-/.test(id)){ j.origine.compteId = id; if(email) COMPTES_M[id] = email; } if(prenom) j.origine.prenom = prenom;
+  j.classe = {etat: 'concept', ch: 'dem-encours'};   // V103 : sa date, son chapitre
+  appliquerPf(j, id, k); if(!j.nom) j.nom = 'Jeu ' + n;
+  changer(true); rendreClasse(); etat('Le jeu « ' + j.nom + ' » est créé avec le concept ✓', 'ok');
 }
 function gensDe(id, R){ const L = [];
   (Array.isArray(R.personnages) ? R.personnages : []).forEach((x, i) => { if(!x || typeof x !== 'object') return; const ph = {}; Object.keys(x.photos && !Array.isArray(x.photos) ? x.photos : {}).forEach(a => { ph[a] = 'srv:' + id + ':personnages:' + i + ':' + a; });
@@ -8510,6 +8525,153 @@ function gensDe(id, R){ const L = [];
   (Array.isArray(R.animal) ? R.animal : []).forEach((x, i) => { if(!x || typeof x !== 'object') return; const ph = {}; Object.keys(x.photos && !Array.isArray(x.photos) ? x.photos : {}).forEach(a => { ph[a] = 'srv:' + id + ':animal:' + i + ':' + a; });
     L.push({id: nouvelId('g'), sorte: 'animal', prenom: String(x.nom || ''), race: String(x.race || ''), details: String(x.drole || ''), photos: ph}); });
   return L; }
+/* ---------- V108 (Luc, 15/12 : « il faut un lien complet entre chacune des cases de la zone de création par l'utilisateur et les cases qui sont dans le jeu ») :
+   chaque case du parcours remplit la case qui lui correspond dans le jeu de l'atelier (LIEN_PF : la table, la même que dans le Cahier V108).
+   j.origine : {sorte, concept (l'id des réponses sur le serveur), compteId (le compte : l'adresse n'est JAMAIS écrite dans atelier.json, elle vient du serveur, pour Luc seul),
+   maj (la date des réponses prises), pris {cible: valeur prise}}. Une case du jeu n'est remplie que si elle est vide ou si elle a encore la valeur prise la dernière fois :
+   ce que Luc a écrit lui-même n'est jamais écrasé (« ✎ ta version gardée », avec « Prendre la sienne » s'il le veut). ---------- */
+const LIEN_PF = [
+  ['occasion', 'Pour quelle occasion ?', 'Son concept : « L’occasion : … » (et le classement par occasion)'],
+  ['nom', 'Le nom du jeu', 'Le nom du jeu'],
+  ['ambiance', 'L’ambiance du jeu', 'Son concept ➜ L’ambiance : le type (s’il est reconnu) et son texte'],
+  ['theme', 'Le thème désiré', 'Son concept : « Le thème : … »'],
+  ['personnages', 'Les personnages (prénom, âge, détails, 8 photos)', 'Les personnages : une fiche (nom, âge, rôle) et une personne du jeu (prénom, âge, détails, photos par angle)'],
+  ['animal', 'L’animal (nom, race, ce qu’il fait de drôle, 3 photos)', 'Les personnages : sa fiche et la personne « L’animal » (photos)'],
+  ['date', 'Une date importante', 'Les énigmes : une idée d’énigme (un code avec la date)'],
+  ['surnom', 'Un mot ou un surnom de la famille', 'Les énigmes : une idée d’énigme (un mot à trouver)'],
+  ['souvenir', 'Un souvenir ou une blague de famille', 'Les énigmes : une idée d’énigme (d’après le souvenir)'],
+  ['objet', 'Un objet précieux de la maison', 'Les énigmes : une idée d’énigme (l’objet)'],
+  ['pieces', 'Les pièces de la maison (leurs photos)', 'Les tableaux : un tableau par pièce (son titre, son image) et la pièce dans les personnes du jeu (photos)'],
+  ['cachettes', 'Les cachettes', 'Les énigmes : une idée « un indice caché là »'],
+  ['style', 'Le style des images', 'Les images ➜ Le style des images et vidéos (j.style)'],
+  ['synthese', 'Ce que l’IA a retenu', 'Son concept (le concept retenu) et Création de l’histoire (si elle est vide)']];
+let COMPTES_M = {}, MAJ_PF = {};   // V108 : en mémoire seulement (jamais dans atelier.json) : id du compte → son adresse ; id des réponses → leur date sur le serveur
+const pfT = v => (Array.isArray(v) ? v : v == null ? [] : [v]).filter(x => typeof x === 'string' && x.trim()).map(x => x.trim());
+function ciblesPf(j, id, R){
+  const H = histDe(j), C = [], L1 = (k, lib, v, get, set, ou) => { if(v != null && String(v).trim() !== '') C.push({k, lib, v: String(v), get, set, ou}); };
+  const item = (A, pf, neuf) => A.find(x => x.pf === pf) || null;
+  const champ = (A, pf, c, neuf) => [() => { const x = item(A, pf); return x ? String(x[c] || '') : ''; }, v => { let x = item(A, pf); if(!x){ x = Object.assign(neuf(), {pf}); A.push(x); } x[c] = v; }];
+  const occ = pfT(R.occasion)[0] || '', th = pfT(R.theme), amb = pfT(R.ambiance).join(', '), sy = R.synthese && typeof R.synthese === 'object' ? R.synthese : {};
+  L1('nom', 'Le nom du jeu', pfT(R.nom)[0] || pfT(R.nomJeu)[0], () => j.nom || '', v => { j.nom = v.slice(0, 80); }, 'Le nom du jeu');
+  const bloc = [occ && 'L’occasion : ' + occ, th.length && 'Le thème : ' + th.join(' · '), amb && 'L’ambiance : ' + amb, typeof sy.concept === 'string' && sy.concept.trim() && 'Ce que l’IA a retenu : ' + sy.concept.trim()].filter(Boolean).join('\n');
+  const pc = () => ((j.origine || {}).pris || {}).concept || '';
+  L1('concept', 'L’occasion, le thème, l’ambiance', bloc, () => { const p = pc(); return !p ? '' : (j.concept || '').includes(p) ? p : '\u0000'; },
+    v => { const p = pc(), c = j.concept || ''; j.concept = p && c.includes(p) ? c.replace(p, v) : c.trim() ? c.replace(/\s+$/, '') + '\n' + v : v; }, 'Son concept');
+  if(amb){ L1('ambianceTexte', 'L’ambiance du jeu', amb, () => j.ambianceTexte || '', v => { j.ambianceTexte = v; }, 'Son concept ➜ L’ambiance');
+    const a = AMBIANCES.find(x => sansAcc(amb).includes(sansAcc(x[1]))); if(a) L1('ambiance', 'Le type d’ambiance', a[0], () => j.ambiance || '', v => { j.ambiance = v; }, 'Son concept ➜ Type d’ambiance : ' + a[1]); }
+  if(typeof R.styleId === 'string' && /^[a-z0-9-]{1,24}$/.test(R.styleId)){ L1('style', 'Le style des images', R.styleId, () => j.style || '', v => { j.style = v; }, 'Les images ➜ Le style des images et vidéos'); C[C.length - 1].vu = pfT(R.style)[0] || R.styleId; }
+  if(typeof sy.histoire === 'string' && sy.histoire.trim()) L1('histoire', 'L’histoire retenue par l’IA', sy.histoire.trim(), () => H.histoire || '', v => { H.histoire = v; }, 'Création de l’histoire');
+  const G = Array.isArray(j.gens) ? j.gens : (j.gens = []);
+  const nG = sorte => () => ({id: nouvelId('g'), sorte, prenom: '', photos: {}}), nP = () => ({id: nouvelId('pn'), ok: false, nom: '', age: '', role: '', rang: '', allure: ''});
+  const photosRefs = (x, cle, i) => { const P = x && x.photos, o = {}; if(Array.isArray(P)) P.forEach((v, k) => { if(v) o[k] = 'srv:' + id + ':' + cle + ':' + i + ':' + k; }); else if(P && typeof P === 'object') Object.keys(P).forEach(a => { if(P[a]) o[a] = 'srv:' + id + ':' + cle + ':' + i + ':' + a; }); return o; };
+  const ph = (pf, refs, lib, ou) => { if(!Object.keys(refs).length) return; const s = JSON.stringify(refs);
+    L1('g:' + pf + ':photos', lib, s, () => { const g = item(G, pf); return g && g.photos && Object.keys(g.photos).length ? JSON.stringify(g.photos) : ''; }, v => { let g = item(G, pf); if(!g){ g = Object.assign(nG('personnage')(), {pf}); G.push(g); } g.photos = JSON.parse(v); }, ou); };
+  (Array.isArray(R.personnages) ? R.personnages : []).forEach((x, i) => { if(!x || typeof x !== 'object') return; const pf = 'personnages:' + i, n = String(x.prenom || x.nom || '').trim(), qui = n || 'Personnage ' + (i + 1);
+    [['prenom', 'Prénom', n], ['age', 'Âge', String(x.age || '').trim()], ['details', 'Détails', String(x.details || '').trim()]].forEach(([c, l, v]) => {
+      const [g, s] = champ(G, pf, c, nG('personnage')); L1('g:' + pf + ':' + c, qui + ' : ' + l, v, g, s, 'Les personnages ➜ Les personnes du jeu'); });
+    ph(pf, photosRefs(x, 'personnages', i), qui + ' : ses photos', 'Les personnages ➜ ses photos de base (par angle)');
+    [['nom', 'nom', n], ['age', 'âge', String(x.age || '').trim()], ['role', 'rôle', String(x.details || '').trim()]].forEach(([c, l, v]) => {
+      const [g, s] = champ(H.personnages, pf, c, nP); L1('p:' + pf + ':' + c, qui + ' : son ' + l + ' (sa fiche)', v, g, s, 'Les personnages ➜ ' + qui); }); });
+  (Array.isArray(R.animal) ? R.animal : []).forEach((x, i) => { if(!x || typeof x !== 'object') return; const pf = 'animal:' + i, n = String(x.nom || '').trim(), qui = n || 'L’animal';
+    [['prenom', 'Son nom', n], ['race', 'Sa race', String(x.race || '').trim()], ['details', 'Ce qu’il fait de drôle', String(x.drole || '').trim()]].forEach(([c, l, v]) => {
+      const [g, s] = champ(G, pf, c, nG('animal')); L1('g:' + pf + ':' + c, qui + ' : ' + l, v, g, s, 'Les personnages ➜ L’animal'); });
+    ph(pf, photosRefs(x, 'animal', i), qui + ' : ses photos', 'Les personnages ➜ L’animal (photos)');
+    [['nom', n], ['role', ['L’animal de la maison', String(x.race || '').trim(), String(x.drole || '').trim()].filter(Boolean).join(' : ')]].forEach(([c, v]) => {
+      const [g, s] = champ(H.personnages, pf, c, nP); L1('p:' + pf + ':' + c, qui + ' (sa fiche)', v, g, s, 'Les personnages ➜ ' + qui); }); });
+  (Array.isArray(R.pieces) ? R.pieces : []).forEach((x, i) => { if(!x || typeof x !== 'object') return; const pf = 'pieces:' + i, n = String(x.nom || '').trim() || 'Pièce ' + (i + 1);
+    const nT = () => Object.assign({id: nouvelId('t'), ok: false}, ...TABL_CH.map(([c]) => ({[c]: ''})), {fond: '', photosD: [], videosD: []});
+    const [g1, s1] = champ(H.tableaux, pf, 'titre', nT); L1('t:' + pf + ':titre', 'La pièce : ' + n, n, g1, s1, 'Les tableaux ➜ son titre');
+    const [g2, s2] = champ(H.tableaux, pf, 'image', nT); L1('t:' + pf + ':image', 'La pièce : ' + n + ' (son image)', 'La pièce « ' + n + ' » de la maison, d’après les photos envoyées par la personne', g2, s2, 'Les tableaux ➜ L’image de fond');
+    const refs = photosRefs(x, 'pieces', i); if(Object.keys(refs).length){ const [g3, s3] = champ(G, pf, 'prenom', nG('piece')); L1('g:' + pf + ':prenom', 'La pièce : ' + n, n, g3, s3, 'Les personnages ➜ Les personnes du jeu (la pièce)'); ph(pf, refs, 'La pièce : ' + n + ' (photos)', 'Les personnages ➜ la pièce (photos)'); } });
+  const idee = (cle, lib, titre, souhait) => pfT(R[cle]).forEach((v, i) => { const pf = cle + ':' + i, nE = () => ({id: nouvelId('h'), titre: '', histoire: '', modele: '', decor: '', ok: false, decor2: '', reponse: '', indice: '', souhait: '', echange: []});
+    const [g1, s1] = champ(H.enigmes, pf, 'titre', nE); L1('e:' + pf + ':titre', lib + ' : ' + v, titre(v), g1, s1, 'Les énigmes ➜ une idée (son titre)');
+    const [g2, s2] = champ(H.enigmes, pf, 'souhait', nE); L1('e:' + pf + ':souhait', lib + ' : ' + v + ' (ce qu’on veut)', souhait(v), g2, s2, 'Les énigmes ➜ ce que tu veux'); });
+  idee('date', 'Une date importante', v => 'Un code : ' + v, v => 'Une date importante pour la famille (venue du parcours) : « ' + v + ' ». En faire un code à composer.');
+  idee('surnom', 'Un mot ou un surnom', v => 'Le mot de la famille : ' + v, v => 'Un mot ou un surnom de la famille (venu du parcours) : « ' + v + ' ». Le faire trouver (pendu, lettres…).');
+  idee('souvenir', 'Un souvenir', v => 'Le souvenir : ' + v.slice(0, 60), v => 'Un souvenir ou une blague de la famille (venu du parcours) : « ' + v + ' ». En faire une énigme.');
+  idee('objet', 'Un objet précieux', v => 'L’objet : ' + v.slice(0, 60), v => 'Un objet précieux de la maison (venu du parcours) : « ' + v + ' ». Le retrouver, ou s’en servir pour une énigme.');
+  (Array.isArray(R.cachettes) ? R.cachettes : []).forEach((x, i) => { const v = String((x && (x.nom || x.prenom)) || '').trim(); if(!v) return; const pf = 'cachettes:' + i, nE = () => ({id: nouvelId('h'), titre: '', histoire: '', modele: '', decor: '', ok: false, decor2: '', reponse: '', indice: '', souhait: '', echange: []});
+    const [g1, s1] = champ(H.enigmes, pf, 'titre', nE); L1('e:' + pf + ':titre', 'Une cachette : ' + v, 'Un indice caché : ' + v, g1, s1, 'Les énigmes ➜ une idée (son titre)');
+    const [g2, s2] = champ(H.enigmes, pf, 'souhait', nE); L1('e:' + pf + ':souhait', 'Une cachette : ' + v + ' (ce qu’on veut)', 'Une cachette proposée par la personne (venue du parcours) : « ' + v + ' ». Y cacher un indice.', g2, s2, 'Les énigmes ➜ ce que tu veux'); });
+  return C;
+}
+/* prendre les réponses : chaque cible vide, ou encore comme on l'avait prise, reçoit la nouvelle valeur ; les autres sont gardées (comptées). seul : une seule cible (« Prendre la sienne ») */
+function appliquerPf(j, id, k, seul){
+  const R = (k && k.reponses) || {}, o = j.origine = Object.assign({}, j.origine), pris = o.pris = Object.assign({}, o.pris), C = ciblesPf(j, id, R), res = {pris: 0, garde: 0, deja: 0};
+  C.forEach(c => { if(seul && c.k !== seul) return; const cur = c.get(), av = pris[c.k] != null ? pris[c.k] : '';
+    if(cur === c.v){ res.deja++; pris[c.k] = c.v; return; }
+    if(seul || cur === av || (c.k === 'concept' && cur === '')){ c.set(c.v); pris[c.k] = c.v; res.pris++; } else res.garde++; });
+  const occ = pfT(R.occasion)[0]; if(occ) o.occasion = occ;
+  if(!seul){ o.maj = MAJ_PF[id] || (k && Date.parse(k.envoye || '')) || Date.now(); }
+  delete o.compte; return res;   // V108 : plus d'adresse dans atelier.json (elle reste au serveur, montrée à Luc seul)
+}
+function etatPf(j, id, k){   // pour la table : chaque cible, sa valeur, où elle va, et où elle en est
+  const pris = ((j.origine || {}).pris) || {};
+  return ciblesPf(JSON.parse(JSON.stringify(j)), id, (k && k.reponses) || {}).map(c => { const cur = c.get(); return Object.assign(c, {etat: cur === c.v ? 'ok' : cur === (pris[c.k] != null ? pris[c.k] : '') || (c.k === 'concept' && cur === '') ? 'neuf' : 'garde'}); });
+}
+/* un compte pour un jeu : celui de cette adresse, ou (creer) un nouveau ; mot de passe : ☰ → Les comptes créateurs */
+async function lierCompte(j, email, creer){
+  const d = await srvAtelier('/atelier/compte', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({email: String(email || '').trim(), creer: !!creer})});
+  const c = d.compte; COMPTES_M[c.id] = c.email;
+  const o = j.origine = Object.assign({sorte: 'atelier', date: new Date().toISOString()}, j.origine, {compteId: c.id}); delete o.compte;
+  if(!o.concept) o.concept = c.id;
+  if(!/^dem-/.test(chJ(j))) j.classe = Object.assign({}, j.classe, {ch: 'dem-encours'});
+  changer(true); listeMenuJeux(); demT = 0; chargerDemandes(); return {compte: c, cree: !!d.cree}; }
+/* le jeu de l'atelier dans le compte (« Mes jeux » de la personne) : ses réponses d'avant restent, le nom, l'occasion, l'ambiance, les personnages et le style du jeu les complètent */
+function conceptDuJeu(j, avant){
+  const R = Object.assign({}, (avant && avant.reponses) || {}), H = histDe(j), o = j.origine || {}, s = STYLES().find(x => x.id === j.style);
+  R.nom = [j.nom || '']; if(o.occasion) R.occasion = [o.occasion]; const amb = ambTexte(j); if(amb) R.ambiance = [amb];
+  const ps = (Array.isArray(j.gens) ? j.gens : []).filter(g => g.sorte !== 'animal' && g.sorte !== 'piece'), ancien = Array.isArray(R.personnages) ? R.personnages : [];
+  const fi = (j.personnages || []).map(x => trouver(P.personnages, x)).filter(f => f && f.nom).map(f => ({prenom: f.nom, age: String(f.age || ''), details: f.role || f.resume || ''}));   // les fiches du jeu (galerie)
+  const L = ps.length ? ps.map(g => ({prenom: g.prenom || '', age: g.age || '', details: g.details || ''})) : H.personnages.some(x => x.nom && !/^animal:/.test(x.pf || '')) ? H.personnages.filter(x => x.nom && !/^animal:/.test(x.pf || '')).map(x => ({prenom: x.nom, age: x.age || '', details: x.role || ''})) : fi;
+  if(L.length) R.personnages = L.map(x => { const a = ancien.find(y => y && sansAcc(y.prenom) === sansAcc(x.prenom)); return a && a.photos ? Object.assign({}, x, {photos: a.photos}) : x; });
+  if(s){ R.style = [s.nom]; R.styleId = s.id; }
+  return {version: 108, reponses: R, envoye: new Date().toISOString(), depuis: 'atelier'}; }
+async function mettreDansCompte(j){ const o = j.origine || {}; if(!o.compteId) return;
+  let avant = null; try{ avant = (await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId))).concept; }catch(e){}
+  const k = conceptDuJeu(j, avant), r = await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId), {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(k)});
+  delete CONCEPTS[o.compteId]; MAJ_PF[o.compteId] = r.maj; if(o.concept === o.compteId){ j.origine = Object.assign({}, o, {maj: r.maj}); }
+  appliquerPf(j, o.compteId, k); j.origine.maj = r.maj; changer(true); return r; }
+/* « Le jeu » ➜ « Le compte de l'utilisateur » : le compte (rattacher, créer), ses réponses (reçues le…, la table du lien, reprendre les nouvelles), mettre le jeu dans son compte */
+let LIEN_MSG = '';
+async function rendreCompteJ(){
+  const z = $('jCompte'), j = jeuCourant(); if(!z || !j) return; const o = j.origine || {}, id = o.concept || '', cid = o.compteId || (/^c-/.test(id) ? id : '');
+  const mail = cid ? COMPTES_M[cid] || (cid ? '…' : '') : '';
+  let h = qTitre('Le compte');
+  if(cid) h += `<p class="lien-compte">Rattaché au compte <b>${esc(mail || cid)}</b></p><div class="rangee"><button type="button" class="petit" data-lc="mdp">Donner un mot de passe</button><button type="button" class="petit" data-lc="changer">Changer de compte</button></div>`;
+  if(!cid || z.dataset.changer === '1') h += `<label class="champ"><span class="lib">L’adresse e-mail du compte</span><textarea rows="1" class="t1" id="lcMail" autocomplete="off" spellcheck="false" placeholder="Celle de la personne : son compte, ou un nouveau"></textarea></label>`
+    + `<div class="rangee"><button type="button" class="petit" data-lc="lier">Rattacher à ce compte</button><button type="button" class="petit" data-lc="creer">Créer ce compte</button></div>`;
+  h += `<label class="champ"><span class="lib">Le nom de la personne</span><textarea rows="1" class="t1" id="lcNom" placeholder="Ex. : Luc Marel (le classement des jeux des utilisateurs)">${esc(o.prenom || '')}</textarea></label>`;
+  if(LIEN_MSG) h += `<p class="aide lien-msg">${esc(LIEN_MSG)}</p>`;
+  h += qTitre('Ses réponses');
+  let k = null; if(id){ try{ k = await lireConcept(id); }catch(e){ k = null; } }
+  if(!id) h += '<p class="aide">Pas encore de réponses : rattache le jeu à un compte, ou ouvre une demande reçue (☰ ➜ Les jeux demandés par les utilisateurs).</p>';
+  else if(!k || !k.reponses) h += '<p class="aide">Pas encore de réponses dans ce compte.</p>';
+  else { const maj = MAJ_PF[id] || 0, recu = maj ? 'Reçues le ' + dateCourte(new Date(maj).toISOString()) : '', pris = o.maj ? 'dans le jeu depuis le ' + dateCourte(new Date(o.maj).toISOString()) : 'pas encore dans le jeu';
+    const neuves = maj && (!o.maj || maj > o.maj);
+    h += `<p class="lien-recu">${esc([recu, pris].filter(Boolean).join(' · '))}</p>` + (neuves ? `<p class="lien-neuf">✦ De nouvelles réponses sont arrivées${maj ? ' le ' + esc(dateCourte(new Date(maj).toISOString())) : ''}.</p>` : '')
+      + `<div class="rangee"><button type="button" class="petit${neuves ? ' principal' : ''}" data-lc="prendre">${neuves || !o.maj ? 'Reprendre les nouvelles réponses' : 'Reprendre ses réponses'}</button></div>`;
+    const E = etatPf(j, id, k);
+    h += '<div class="lien-table" role="table">' + E.map(c => `<div class="lien-l ${c.etat}" role="row"><span class="lien-q" role="cell">${esc(c.lib)}</span><span class="lien-v" role="cell">${esc(/^g:.*:photos$/.test(c.k) ? Object.keys(JSON.parse(c.v)).length + ' photo(s)' : c.vu || c.v)}</span><span class="lien-ou" role="cell">${esc(c.ou)}</span>`
+      + `<span class="lien-e" role="cell">${c.etat === 'ok' ? '✓ dans le jeu' : c.etat === 'neuf' ? '＋ à prendre' : '✎ ta version gardée <button type="button" class="petit" data-lc="seul" data-k="' + esc(c.k) + '">Prendre la sienne</button>'}</span></div>`).join('') + '</div>'; }
+  if(cid) h += qTitre('Dans « Mes jeux » de la personne') + '<p class="aide">Le nom du jeu, l’occasion, l’ambiance, les personnages et le style partent dans son compte : elle les retrouve en se connectant.</p><div class="rangee"><button type="button" class="petit" data-lc="pousser">Mettre ce jeu dans son compte</button></div>';
+  z.innerHTML = h;
+  const nom = $('lcNom'); if(nom) nom.oninput = () => { j.origine = Object.assign({}, j.origine, {prenom: nom.value.trim().slice(0, 60)}); if(!j.origine.prenom) delete j.origine.prenom; changer(true); listeMenuJeux(); };
+  z.onclick = async ev => { const b = ev.target.closest('[data-lc]'); if(!b) return; const a = b.dataset.lc; LIEN_MSG = '';
+    try{
+      if(a === 'changer'){ z.dataset.changer = '1'; rendreCompteJ(); return; }
+      if(a === 'mdp'){ ouvrirComptes(cid); return; }
+      if(a === 'lier' || a === 'creer'){ const m = ($('lcMail') || {}).value || ''; const r = await lierCompte(j, m, a === 'creer'); z.dataset.changer = '';
+        LIEN_MSG = r.cree ? 'Le compte est créé. Son mot de passe : « Donner un mot de passe » (☰ ➜ Les comptes créateurs). Il ne s’affiche jamais.' : 'Le jeu est rattaché au compte.'; etat('« ' + j.nom + ' » : rattaché au compte ✓', 'ok'); }
+      if(a === 'prendre' || a === 'seul'){ delete CONCEPTS[id]; const k2 = await lireConcept(id); const r = appliquerPf(j, id, k2, a === 'seul' ? b.dataset.k : ''); changer(true); rendreCote();
+        LIEN_MSG = a === 'seul' ? 'Sa réponse est dans le jeu.' : r.pris + ' case(s) remplie(s)' + (r.garde ? ', ' + r.garde + ' gardée(s) comme tu les as écrites' : '') + '.'; }
+      if(a === 'pousser'){ await mettreDansCompte(j); LIEN_MSG = 'Le jeu est dans son compte : elle le voit dans « Mes jeux ».'; }
+    }catch(e){ LIEN_MSG = a === 'lier' && e && e.code === 404 ? 'Aucun compte avec cette adresse : « Créer ce compte » le crée.' : ditErr(e); }
+    rendreCompteJ(); };
+}
+function ouvrirComptes(cid){ fermerMenu(); const z = $('comptesR'); z.hidden = false;
+  rendreComptes().then(() => { const L = cid && z.querySelector(`[data-cid="${CSS.escape(cid)}"]`); if(!L) return; L.querySelector('.cpt-mdp').hidden = false; L.scrollIntoView({block: 'nearest'}); L.querySelector('.cpt-mdp textarea').focus(); }); }
+function voirCompteJ(j){ fermerMenu(); ouvrirJeu(j.id); choisirOnglet('jeu'); choisirJOng('compte'); }
 
 /* ---------- V102 : « Les personnages du jeu » (Luc : « les personnages déclarés dans le parcours, avec leurs photos, dans l'atelier ; leurs photos deviennent les photos de base
    (image, vidéos, aquarelle) ; on peut aussi les ajouter à la main ») : dans « Le jeu » → « Les personnages », au-dessus des propositions de l'IA. j.gens. ---------- */
@@ -9425,6 +9587,13 @@ const GESTE_F = 'Touche-la pour la choisir, fais-la glisser pour la déplacer, t
 const GESTE_T = 'Touche-la pour la choisir, fais-la glisser pour la déplacer, tire le rond blanc pour l\'agrandir. Touche-la une 2e fois pour écrire son nom. Clic droit (appui long sur le téléphone) : ses réglages.';
 const typeCourant = () => (elCourant() || {}).type;
 const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une fonction qui la donne)] ; la chose la plus précise gagne
+  ['#jFam [data-jf=compte]', 'Le compte de l’utilisateur', 'Le compte rattaché à ce jeu, et ses réponses du parcours : chacune va dans sa case du jeu. Ce que tu as écrit toi-même n’est jamais remplacé.'],   // V108
+  ['[data-lc=lier]', 'Rattacher à ce compte', 'Le jeu va avec le compte de cette adresse (il doit déjà exister) : ses réponses arrivent ici, et le jeu se range dans les jeux des utilisateurs.'],
+  ['[data-lc=creer]', 'Créer ce compte', 'Un nouveau compte à cette adresse, rattaché au jeu. Son mot de passe se donne dans ☰ ➜ Les comptes créateurs (« Donner un mot de passe ») ; il ne s’affiche jamais.'],
+  ['[data-lc=prendre]', 'Reprendre les réponses', 'Chaque réponse du parcours va dans sa case du jeu, si elle est vide ou si tu ne l’as pas changée depuis.'],
+  ['[data-lc=seul]', 'Prendre la sienne', 'Sa réponse remplace ce que tu as écrit dans cette case.'],
+  ['[data-lc=pousser]', 'Mettre ce jeu dans son compte', 'Le nom du jeu, l’occasion, l’ambiance, les personnages et le style partent dans son compte : elle les voit dans « Mes jeux » d’Énigmaison.'],
+  ['#dupMail', 'L’adresse du compte', 'Pour un jeu des utilisateurs : le compte de la personne (créé s’il n’existe pas). Son mot de passe : ☰ ➜ Les comptes créateurs.'],
   ['#pgIA .ia-c-tete', 'Construire avec une IA', 'La conversation de cette page : l’IA connaît tout le jeu (sa bible) et propose des changements sur ce tableau (textes, touches, énigmes, storyboards) ; tu les acceptes ou les refuses, ↶ les annule.'],   // V104
   ['.ia-prop [data-prop-oui]', 'Accepter', 'Les changements proposés se font, partout où il faut ; la liste de ce qui a changé s’affiche, et ↶ revient en arrière.'],
   ['[data-dsl=auto], .ds-carte[data-ds]', 'Avec l’IA', 'Une proposition pour commencer ; « ✨ L’IA finit le jeu d’elle-même » termine tout ce qui manque, étape par étape (après une question), sans rien écraser.'],
@@ -9810,7 +9979,8 @@ function modeAide(on, garder){
 })();
 try{ modeAide(localStorage.getItem(K_AIDE) === '1', false); }catch(e){}
 
-window.Atelier = Object.freeze({chevauchements: () => chevauchements(), rangerIci: async () => { const p = pageCourante(); if(!p) return null; await mesurerPage(p); const n = rangerPage(p, bougeTout); changer(true); appliquer(); rendreMiseEnPage(); await attendreMs(500); return {n, chev: chevauchements(p)}; }, mesurerPage: () => mesurerPage(pageCourante()), aFaire: id => aFaireDe(id ? trouver(P.jeux, id) : jeuCourant(), id ? null : pageCourante()).map(s => ({n: s.n, quoi: s.quoi, page: s.page, idee: s.idee})), demandesFlow: id => demandesFlow(id ? trouver(P.jeux, id) : jeuCourant()), controlerFlow: id => controlerFlow(id ? trouver(P.jeux, id) : jeuCourant()), mdLeger: t => mdLeger(t), styleJeu: id => { const j = id ? trouver(P.jeux, id) : jeuCourant(); return j ? {style: j.style || '', phrase: phraseStyle(j), texte: styleTexte(j), bible: bibleJeu(j).includes('Je t’invite à regarder les différents styles'), videos: bibleJeu(j).includes('Plan 1 (0–8 s)') && systemeVideos(j, histDe(j)).includes('pas un plan qui donne à peine l’eau à la bouche')} : null; },   // V107
+window.Atelier = Object.freeze({LIEN_PF, ciblesPf: (j, id, R) => ciblesPf(j, id, R).map(c => ({k: c.k, lib: c.lib, v: c.v, ou: c.ou})), appliquerPf, conceptDuJeu, voirCompteJ: id => { const j = P.jeux.find(x => x.id === id); if(j) voirCompteJ(j); }, jeux: () => P.jeux, ouvrirDemande, chargerDemandes: () => { demT = 0; return chargerDemandes(); },   // V108
+  chevauchements: () => chevauchements(), rangerIci: async () => { const p = pageCourante(); if(!p) return null; await mesurerPage(p); const n = rangerPage(p, bougeTout); changer(true); appliquer(); rendreMiseEnPage(); await attendreMs(500); return {n, chev: chevauchements(p)}; }, mesurerPage: () => mesurerPage(pageCourante()), aFaire: id => aFaireDe(id ? trouver(P.jeux, id) : jeuCourant(), id ? null : pageCourante()).map(s => ({n: s.n, quoi: s.quoi, page: s.page, idee: s.idee})), demandesFlow: id => demandesFlow(id ? trouver(P.jeux, id) : jeuCourant()), controlerFlow: id => controlerFlow(id ? trouver(P.jeux, id) : jeuCourant()), mdLeger: t => mdLeger(t), styleJeu: id => { const j = id ? trouver(P.jeux, id) : jeuCourant(); return j ? {style: j.style || '', phrase: phraseStyle(j), texte: styleTexte(j), bible: bibleJeu(j).includes('Je t’invite à regarder les différents styles'), videos: bibleJeu(j).includes('Plan 1 (0–8 s)') && systemeVideos(j, histDe(j)).includes('pas un plan qui donne à peine l’eau à la bouche')} : null; },   // V107
   verifierJeu: id => verifierJeu(id ? trouver(P.jeux, id) : jeuCourant()),   // V104 : pour les essais et pour Claude Code (Google Flow)
   demLien: () => DEM_LIEN, demPhotos: () => Object.keys(DEMPH),   // V104 E : pour l'essai
   photoFlow: async ref => { ref = String(ref || ''); if(ref.indexOf('dem:') === 0){ const j = jeuCourant(); if(!DEMPH[ref] && j) await suivreDemAtelier(j, true); return DEMPH[ref] || ''; }   // V104 E : une photo demandée à quelqu'un

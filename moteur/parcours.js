@@ -181,7 +181,7 @@ const srcPh = k => !k ? '' : k.startsWith('idb:') ? (PH.get(k) || '') : k;
 /* ---------- le style proposé (celui de la maquette) : tout se change dans l'atelier ---------- */
 const STYLE0 = {fond: 'papier', papier: '#fff7e8', encre: '#113e39', vert: '#096457', ombre: '#043e36', etiquette: '#925117', titres: 'georgia', texte: 'arial', photo: ''};
 const TEXTES0 = {marque: 'Énigmaison',   // V104 F (Luc) : le nom de l'application, partout où le joueur le voit (un seul réglage : Le parcours ➜ L'en-tête)
-  mjSansNom: 'Mon jeu personnalisé', mjEnCours: 'En cours de création', mjEnvoye: 'Envoyé : nous préparons votre jeu', mjReprendre: 'Reprendre', mjExemple: 'Les mystères de Mamie',
+  mjSansNom: 'Mon jeu personnalisé', mjEnCours: 'En cours de création', mjEnvoye: 'Envoyé : nous préparons votre jeu', mjReprendre: 'Reprendre', mjExemple: 'Les mystères de Mamie', mjAvance: '{n} étapes sur {t} remplies', mjPersos: 'Les personnages : {noms}', mjVoir: 'Mes réponses', mjEnvoyeLe: 'Envoyé le {date} : nous préparons votre jeu',   // V108 : où en est le jeu, ses personnages, ses réponses
   emploi: 'Mode d’emploi', ia: 'Discuter avec l’IA', espace: 'Mon espace', etape: 'Étape {n} sur {t}', retour: '← Retour',
   emploiTitre: 'Mode d’emploi', emploiTexte: 'Réponds aux questions, page après page, et ajoute tes photos si tu en as. « + » ajoute une case. Rien ne part tant que tu n’envoies pas tes réponses.',
   iaTitre: 'Discuter avec l’IA', iaIntro: 'Je t’aide à imaginer ton jeu. Dis-moi pour quelle occasion tu le prépares.', iaPh: 'Ta réponse…', iaEnvoyer: 'Envoyer', iaRemplir: 'Remplir les cases avec ces réponses ?', iaOui: 'Oui, remplir', iaNon: 'Non merci',
@@ -342,11 +342,13 @@ const CSS = `
 .pf-mj{display:flex;flex-direction:column;gap:14px;margin:6px 0 14px}.pf-mj-c{display:flex;align-items:center;gap:16px;background:#fffdf7;border:1px solid #d9d3c3;border-radius:16px;padding:14px 18px;box-shadow:0 8px 20px rgba(17,62,57,.08)}
 .pf-mj-c .pf-picto{width:64px;height:54px;flex:none}.pf-mj-x{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.pf-mj-x b{font:400 1.2em var(--pf-titres,Georgia,serif);color:var(--pf-encre,#113e39)}.pf-mj-x small{font:400 .85em var(--pf-texte,Arial,sans-serif);color:var(--pf-etiquette,#925117)}
 .pf-mj-go{border:0;background:var(--pf-vert,#096457);color:#fff;border-radius:12px;padding:11px 16px;font:600 15px var(--pf-texte,Arial,sans-serif);cursor:pointer;flex:none}
+.pf-mj-ts{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none}.pf-mj-voir{border:0;background:none;color:var(--pf-vert,#096457);font:600 13px var(--pf-texte,Arial,sans-serif);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:2px 4px}   /* V108 : « Mes réponses », discret */
+.pf-mj-x small.pf-mj-av,.pf-mj-x small.pf-mj-ps{opacity:.85}
 .pf-mj-go.contour{background:transparent;color:var(--pf-vert,#096457);box-shadow:inset 0 0 0 1.5px var(--pf-vert,#096457)}
 .pf-c-sans{border-color:transparent!important;box-shadow:none!important}.pf-c-flou{backdrop-filter:blur(6px)}
 @media (max-width:850px){.pf .el.carte{flex:1 1 100%!important;min-width:0;margin:10px 0 2px}.pf-ec{flex-direction:row;text-align:left;gap:14px;padding:14px 16px;display:grid;grid-template-columns:76px 1fr;grid-template-rows:auto auto;column-gap:14px;row-gap:4px}
   .pf-ec .pf-picto{width:76px;height:64px;grid-row:1/3}.pf-ec-t{align-self:end}.pf-ec-s{align-self:start}.pf .el.carte.plate .pf-ec{display:flex;flex-direction:column;text-align:center}.pf .el.carte.plate .pf-picto{width:110px;height:92px}.pf .el.carte.plate .pf-ec-t,.pf .el.carte.plate .pf-ec-s{align-self:center}
-  .pf-mj-c{flex-wrap:wrap}.pf-mj-go{width:100%}}
+  .pf-mj-c{flex-wrap:wrap}.pf-mj-go{width:100%}.pf-mj-ts{width:100%}}
 .pf-recu{margin:2px 0 10px;color:var(--pf-vert,#096457);font-weight:600;font-size:15px}   /* V104 E : demander les photos à quelqu'un */
 .pf .el.touche.pf-dem-t{margin-top:4px}
 .el.pf-zl{overflow-y:auto;scrollbar-width:none;padding:0}.el.pf-zl>.contenu{display:none}.pf-zl::-webkit-scrollbar{display:none}
@@ -736,14 +738,17 @@ function rendreDlg(scene, k, ctx, T){
     dicter: () => dicterPf(voile),
     oui: () => { remplir(DIA.propose, ctx.jeu); DIA.propose = null; ctx.rendre(); }, non: () => { DIA.propose = null; ctx.rendre(); },
     creer: () => { MODE = 'creer'; box.dataset.k = ''; ctx.rendre(); }, connexion: () => { MODE = 'connexion'; box.dataset.k = ''; ctx.rendre(); },
-    valider: async () => { const em = val('email').trim(), md = val('mdp'), cf = val('conf'), cr = mode === 'creer';
+    valider: async () => { const em = val('email').trim(), md = val('mdp'), cf = val('conf'), cr = mode === 'creer', APRES0 = APRES;
       if(cr && md !== cf){ etat(T.errConf); return; }
       etat(T.attente); const r = await api(ctx, '/compte/' + (cr ? 'creer' : 'connexion'), 'POST', cr ? {email: em, motDePasse: md, confirmation: cf} : {email: em, motDePasse: md});
       if(!r.ok){ etat(r.erreur); return; }
       garderCompte({jeton: r.d.jeton, fin: r.d.fin, email: (r.d.compte || {}).email || em});
       if(k === 'envoi'){ await envoyer(ctx, etat, T); return; }
-      if(!cr){ const g = await api(ctx, '/compte/concept', 'GET'); if(g.ok && g.d.concept) reprendre(g.d.concept); }
-      if(APRES){ APRES = ''; dlg = ''; const e1 = pageDe(ctx, 'pp-choix') || (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); else ctx.rendre(); return; }   // V104 F : de l'accueil : « Bienvenue »   // V103 : de l'accueil : à l'étape 1
+      if(!cr) await depuisServeur(ctx, true);   // V108 : les réponses gardées par le serveur reviennent dans toutes les cases (photos comprises)
+      else if(mesJeux(ctx.jeu).length) await envoyer(ctx, () => {}, T);   // V108 : un compte créé alors que des réponses sont déjà là : elles y sont gardées tout de suite
+      /* V108 (Luc, 15/12 : « je ne vois pas la zone Bienvenue ») : d'où qu'on vienne (l'accueil, « Mon espace », « Reprendre mon jeu »), une fois connecté : « Bienvenue » */
+      const bv = pageDe(ctx, 'pp-choix'); APRES = ''; if(bv){ dlg = ''; ctx.aller(bv.id); return; }
+      const e1 = (ctx.pages || []).filter(etapeDe)[0]; if(APRES0 && e1){ dlg = ''; ctx.aller(e1.id); return; }
       dlg = 'compte'; box.dataset.k = ''; ctx.rendre(); },
     sans: async () => { etat(T.attente); const r = await api(ctx, '/public/parcours', 'POST', await concept(ctx.jeu)); etat(r.ok ? T.envoye : r.erreur); },
     sauver: async () => { await envoyer(ctx, etat, T); },
@@ -769,7 +774,14 @@ function rendreDlg(scene, k, ctx, T){
    dans une fenêtre du parcours, chaque élément se range selon sa vraie hauteur. Un élément dont le texte dépasse sa case grandit ; ceux qui étaient dessous (et ne le touchaient
    pas) descendent d'autant ; la fenêtre défile si tout ne tient plus. Rien n'est changé dans ce que Luc a placé : à la largeur où tout tient, rien ne bouge */
 const LARGE = 850, ETROIT = 520, REF_TEL = 390;
-function rangerFen(b){ if(!b || !b.isConnected) return;
+/* V108 (vu à 800 px : « Créer mon compte », l'onglet du haut de « Mon espace », passait sur 2 lignes et sortait de sa touche) : dans une fenêtre du parcours,
+   le texte d'une touche qui ne tient pas sur sa ligne rapetisse juste assez (jusqu'aux 7/10 de sa taille) ; plus long encore, il passe à la ligne et la touche grandit (rangerFen) */
+function tenirTouches(b){ [...b.children].forEach(n => { if(!n.classList || !n.classList.contains('touche') || n.classList.contains('r-fermer') || n.classList.contains('r-envoyer') || n.classList.contains('r-dicter')) return;
+  const c = n.querySelector(':scope > .contenu'); if(!c || !n.clientWidth) return; c.style.fontSize = '';
+  const cs = getComputedStyle(n), dispo = n.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0), ws = c.style.whiteSpace;
+  c.style.whiteSpace = 'nowrap'; const w = Math.max(c.scrollWidth, c.getBoundingClientRect().width); c.style.whiteSpace = ws;
+  if(dispo > 0 && w > dispo + 1) c.style.fontSize = Math.max(70, Math.floor(dispo/w*100)) + '%'; }); }
+function rangerFen(b){ if(!b || !b.isConnected) return; tenirTouches(b);
   const E = [...b.children].filter(n => n.classList && n.classList.contains('el'));
   E.forEach(n => { if(n.dataset.t0 == null){ n.dataset.t0 = n.style.top; n.dataset.h0 = n.style.height; } else { n.style.top = n.dataset.t0; n.style.height = n.dataset.h0; } });
   const V = E.filter(n => n.offsetParent && getComputedStyle(n).display !== 'none' && n.offsetHeight > 0).map(n => {
@@ -830,9 +842,38 @@ async function api(ctx, chemin, methode, corps, signal){
   catch(e){ return signal && signal.aborted ? {ok: false, arrete: true} : {ok: false, erreur: T.errReseau}; }
 }
 async function concept(J){ return {version: 102, reponses: reponses(J, true), envoye: new Date().toISOString()}; }
-async function envoyer(ctx, etat, T){ etat(T.envoiEnCours); await chargerPhotos(); const r = await api(ctx, '/compte/concept', 'PUT', await concept(ctx.jeu)); if(r.ok) poser('_envoye', Date.now()); etat(r.ok ? T.envoye : r.erreur); return r.ok; }   // V104 F : « Mes jeux » le dira
-function reprendre(c){ /* les réponses gardées sur le serveur reviennent sur ce téléphone (les textes ; les photos restent sur le serveur) */
-  if(c && c.local && typeof c.local === 'object') ecrireTout(Object.assign(lire(), c.local)); }
+async function envoyer(ctx, etat, T){ etat(T.envoiEnCours); await chargerPhotos(); const r = await api(ctx, '/compte/concept', 'PUT', await concept(ctx.jeu)); if(r.ok){ const R = lire(); R._envoye = Date.now(); if(r.d && r.d.maj) R._srv = r.d.maj; ecrireTout(R); } etat(r.ok ? T.envoye : r.erreur); return r.ok; }   // V104 F : « Mes jeux » le dira   // V108 : _srv, la date de ce que garde le serveur
+/* V108 (Luc, 15/12 : « je ne vois pas mes réponses […] le nom du jeu, les noms des personnages ») : avant, rien ne revenait (le serveur garde les réponses rangées par la liste
+   unique, « reponses », pas les cases de ce téléphone). Maintenant chaque réponse revient dans sa case, par sa clé : l'occasion, le nom, l'ambiance, le thème, les souvenirs,
+   les personnages (prénom, âge, détails, photos par angle), l'animal, les pièces, les cachettes (leurs photos), le style, la synthèse de l'IA. Une réponse du serveur prend
+   la place de celle du téléphone ; ce que le serveur n'a pas reste. Les photos (data URL) vont dans la base du téléphone (IndexedDB), comme celles prises ici */
+const estPh = x => typeof x === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,/.test(x);
+async function reprendre(c, J){
+  if(!c || typeof c !== 'object') return false;
+  const R = lire(), O = c.reponses && typeof c.reponses === 'object' && !Array.isArray(c.reponses) ? c.reponses : null;
+  if(c.local && typeof c.local === 'object') Object.assign(R, c.local);
+  if(O) for(const p of (J && J.pages) || []) for(const e of p.elements || []){ const cle = e.cle; if(!cle) continue; const v = O[cle];
+    if(e.type === 'styles'){ if(typeof O.styleId === 'string' && stylesDe(e).some(x => x.id === O.styleId)) R[e.id] = [O.styleId]; continue; }
+    if(v == null) continue;
+    if(e.type === 'question'){ const L = liste(Array.isArray(v) ? v : [v]).filter(x => x.trim()); if(L.length) R[e.id] = L; }
+    else if(e.type === 'photo'){ const L = []; for(const x of Array.isArray(v) ? v : []) if(estPh(x)) L.push(await garderPhoto(x)); if(L.length) R[e.id] = L; }
+    else if(e.type === 'fiche' && Array.isArray(v)){ const F = FICHES[e.sorte] || {}, L = [];
+      for(const x of v){ if(!x || typeof x !== 'object') continue; const f = {id: nid(), nom: '', ch: {}, ph: {}, phs: []};
+        (F.champs || []).forEach(cc => { if(x[cc[0]] != null && typeof x[cc[0]] !== 'object') f.ch[cc[0]] = String(x[cc[0]]); });
+        if(x.nom != null && !(F.champs || []).some(cc => cc[0] === 'nom')) f.nom = S(x.nom);
+        const P = x.photos; if(Array.isArray(P)){ for(const y of P) if(estPh(y)) f.phs.push(await garderPhoto(y)); }
+        else if(P && typeof P === 'object') for(const k of Object.keys(P)) if(estPh(P[k])) f.ph[k] = await garderPhoto(P[k]);
+        L.push(f); }
+      if(L.length){ R[e.id] = L; if(F.depart) R['_dep_' + e.id] = 1; } }
+  }
+  if(O && O.synthese && typeof O.synthese === 'object') R._synthese = O.synthese;
+  const t = Date.parse(c.envoye || ''); if(t) R._envoye = t;
+  ecrireTout(R); return true; }
+/* V108 : demander au serveur les réponses du compte ; toujours (force : à la connexion) ou seulement si le serveur a plus récent que ce téléphone (un autre appareil, ou Luc depuis l'atelier) */
+async function depuisServeur(ctx, force){ if(!compte()) return false;
+  const g = await api(ctx, '/compte/concept', 'GET'); if(!g.ok || !g.d || !g.d.concept) return false;
+  const R = lire(), maj = +g.d.maj || 0; if(!force && maj <= (+R._srv || 0) && mesJeux(ctx.jeu).length) return false;
+  await reprendre(g.d.concept, ctx.jeu); poser('_srv', maj); return true; }
 // l'IA : la conversation, puis (avec l'accord de la personne) les cases remplies ; la synthèse va dans le carnet
 const joindreMsg = L => L.reduce((a, m) => { const x = a[a.length - 1]; if(x && x.role === m.role) x.content += '\n\n' + m.content; else a.push({role: m.role, content: m.content}); return a; }, []);   // V104 : deux messages de suite de la personne n'en font qu'un
 /* V104 (Luc : « toutes les IA, atelier et parcours, en tiennent compte ») : le niveau de difficulté et les genres de réflexion choisis dans l'atelier (Son concept) partent avec le concept */
@@ -968,8 +1009,10 @@ const pageDe = (ctx, id) => (ctx.jeu && ctx.jeu.pages || []).find(p => p.id === 
 function mesJeux(J){   // les jeux de ce téléphone (avec un compte : ses réponses sont revenues ici) : le jeu personnalisé en cours, s'il a commencé
   const R = lire(), rien = v => v == null || v === '' || (Array.isArray(v) && !v.some(x => typeof x === 'string' ? x.trim() : x && (Object.values(x.ch || {}).some(y => String(y).trim()) || S(x.nom).trim())));
   if(!Object.keys(R).some(k => k[0] !== '_' && !rien(R[k]))) return [];
-  const qn = (J.pages || []).flatMap(p => p.elements || []).find(e => e.type === 'question' && e.cle === 'nom'), nom = qn ? liste(R[qn.id]).filter(x => x.trim())[0] || '' : '';
-  return [{nom, envoye: +R._envoye || 0}]; }
+  const els = (J.pages || []).flatMap(p => p.elements || []), qn = els.find(e => e.type === 'question' && e.cle === 'nom'), nom = qn ? liste(R[qn.id]).filter(x => x.trim())[0] || '' : '';
+  const E = (J.pages || []).filter(etapeDe), n = E.filter(p => (p.elements || []).some(e => e.id && (e.type === 'question' || e.type === 'photo' || e.type === 'fiche') && !rien(R[e.id]))).length;   // V108 : où il en est
+  const fp = els.find(e => e.type === 'fiche' && e.sorte === 'personnage'), noms = fp ? fiches(R[fp.id]).map(f => S(f.ch.prenom || f.nom).trim()).filter(Boolean) : [];   // V108 : ses personnages
+  return [{nom, envoye: +R._envoye || 0, n, t: E.length, noms}]; }
 function rendreCarte(n, el, ctx){
   let b = n.querySelector(':scope > .pf-ec');
   if(!b){ b = document.createElement('div'); b.className = 'pf-ec'; b.innerHTML = '<span class="pf-picto"></span><b class="pf-ec-t"></b><span class="pf-ec-s"></span>'; n.appendChild(b);
@@ -993,10 +1036,17 @@ function toucheMj(bt, el){ const st = el.toucheStyle === 'contour' ? 'contour' :
   bt.classList.toggle('contour', st === 'contour'); if(c) bt.style.setProperty('--pf-vert', c); else bt.style.removeProperty('--pf-vert'); }
 function rendreMesJeux(n, el, ctx){ const T = norm(ctx.jeu).textes;
   let box = n.querySelector(':scope > .pf-mj'); if(!box){ box = document.createElement('div'); box.className = 'pf-mj'; n.appendChild(box); }
-  const L = ctx.edition ? [{nom: S(el.exemple) || T.mjExemple, envoye: 0}] : mesJeux(ctx.jeu);
-  box.innerHTML = L.map((x, i) => `<div class="pf-mj-c"><span class="pf-picto">${PICTOS.livre}</span><span class="pf-mj-x"><b>${esc(x.nom || S(el.sansNom) || T.mjSansNom)}</b><small>${esc(x.envoye ? S(el.envoye) || T.mjEnvoye : S(el.enCours) || T.mjEnCours)}</small></span>`
-    + `<button type="button" class="pf-mj-go" data-mj="${i}">${esc(S(el.reprendre) || T.mjReprendre)} →</button></div>`).join('');
+  const L = ctx.edition ? [{nom: S(el.exemple) || T.mjExemple, envoye: 0, n: 3, t: 7, noms: ['Jean', 'Lise']}] : mesJeux(ctx.jeu);
+  const mot = (k, k0) => S(el[k]) || T[k0], dateC = t => new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'});
+  /* V108 (Luc : « voir mes jeux en cours de construction […] le nom du jeu, les noms des personnages ») : chaque carte : son nom, où il en est (envoyé le…, n étapes sur t), ses personnages ;
+     « Reprendre » (l'étape 1, toutes les réponses à leur place) et « Mes réponses » (le carnet) ; tous ces mots s'écrivent dans l'atelier */
+  box.innerHTML = L.map((x, i) => `<div class="pf-mj-c"><span class="pf-picto">${PICTOS.livre}</span><span class="pf-mj-x"><b>${esc(x.nom || mot('sansNom', 'mjSansNom'))}</b>`
+    + `<small class="pf-mj-etat">${esc(x.envoye ? (S(el.envoyeLe) || (S(el.envoye) ? S(el.envoye) : T.mjEnvoyeLe)).replace('{date}', dateC(x.envoye)) : mot('enCours', 'mjEnCours'))}</small>`   /* une seule phrase (sans redire « Envoyé ») */
+    + (x.t ? `<small class="pf-mj-av">${esc(mot('avance', 'mjAvance').replace('{n}', x.n).replace('{t}', x.t))}</small>` : '')
+    + ((x.noms || []).length ? `<small class="pf-mj-ps">${esc(mot('persos', 'mjPersos').replace('{noms}', x.noms.join(', ')))}</small>` : '') + '</span>'
+    + `<span class="pf-mj-ts"><button type="button" class="pf-mj-go" data-mj="${i}">${esc(mot('reprendre', 'mjReprendre'))} →</button><button type="button" class="pf-mj-voir" data-mjv="${i}">${esc(mot('voir', 'mjVoir'))}</button></span></div>`).join('');
   box.querySelectorAll('[data-mj]').forEach(x => { x.onclick = () => { if(!ctx.edition) ctx.agir({type: 'creerJeu'}); }; toucheMj(x, el); });
+  box.querySelectorAll('[data-mjv]').forEach(x => { x.onclick = () => { if(ctx.edition) return; const c = (ctx.pages || []).find(p => (p.elements || []).some(e => e.type === 'recap')); if(c) ctx.aller(c.id); }; });
   box.querySelectorAll('.pf-mj-x b').forEach(t => lettresPf(t, el, 'arial')); box.querySelectorAll('.pf-mj-c').forEach(c => cadrePf(c, el.cadre)); }
 function ajouterEspace(J){   // une fois : les pages de l'entrée (ce que Luc retire ensuite ne revient pas : J.parcours.espace)
   const X = J.parcours || (J.parcours = {}); if(X.espace) return; X.espace = 104; const ps = J.pages || (J.pages = []), acc = ps.find(p => !p.cote && !p.hors);
@@ -1174,12 +1224,12 @@ window.Parcours = Object.freeze({LARGE, rangerFen, jeuDefaut, migrer, ajouterSty
   agir(f, ctx){ CTX = ctx; if(f.type === 'telecharger'){ telecharger(ctx.jeu); return true; } if(f.type === 'envoyer'){ envoi(ctx); return true; } if(f.type === 'passer'){ ctx.agir({type: 'suivant'}); return true; }
     if(FDLG.includes(f.type)){ dlg = f.type === 'espace' && compte() ? 'compte' : f.type; ctx.rendre(); return true; }
     if(f.type === 'precedente'){ if(!ctx.edition && history.length > 1) history.back(); else { const a = (ctx.pages || [])[0]; if(a) ctx.aller(a.id); } return true; }   // V104 F : « ← Retour » (comme la touche retour d'Android)
-    if(f.type === 'mesjeux'){ const v = mesJeux(ctx.jeu).length ? 'pp-mesjeux' : 'pp-aucun'; if(pageDe(ctx, v)) ctx.aller(v); return true; }   // V104 F : « Accéder à mes jeux »
+    if(f.type === 'mesjeux'){ (async () => { if(!ctx.edition) await depuisServeur(ctx, false); const v = mesJeux(ctx.jeu).length ? 'pp-mesjeux' : 'pp-aucun'; if(pageDe(ctx, v)) ctx.aller(v); })(); return true; }   // V104 F : « Accéder à mes jeux »   // V108 : avec un compte, ce que garde le serveur s'il est plus récent
     if(f.type === 'creerJeu'){ const e1 = (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); return true; }   // « Créer un nouveau jeu » : le parcours, tel qu'il est
     if(f.type === 'acheter'){ if(pageDe(ctx, 'pp-acheter')) ctx.aller('pp-acheter'); return true; }
     if(f.type === 'retour' && pageDe(ctx, 'pp-choix') && (ctx.pages || []).filter(etapeDe)[0] === ctx.p){ ctx.aller('pp-choix'); return true; }   // l'étape 1 revient au choix (« Bienvenue »)
     if(f.type === 'identifier' || f.type === 'inscrire'){ MODE = f.type === 'identifier' ? 'connexion' : 'creer'; APRES = 'etape'; dlg = compte() ? 'compte' : 'espace'; ctx.rendre(); return true; }   // V103 : Mon espace, sur son onglet
-    if(f.type === 'reprendre'){ const e1 = (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); return true; }
+    if(f.type === 'reprendre'){ (async () => { if(!ctx.edition) await depuisServeur(ctx, false); const e1 = pageDe(ctx, 'pp-choix') || (ctx.pages || []).filter(etapeDe)[0]; if(e1) ctx.aller(e1.id); })(); return true; }   // V108 : « Reprendre mon jeu » : « Bienvenue », puis « Mes jeux »
     if(f.type === 'photosAmi'){ const e = (ctx.p.elements || []).find(x => x.type === 'fiche'); ouvrirDem(ctx, e ? groupe(e.sorte) : 'persos'); return true; }   // V104 E : « Demander des photos »
     if(f.type === 'amiEnvoyer'){ dlg = 'amiValider'; ctx.rendre(); return true; }   // V104 E : l'ami envoie ses photos (après « Validez-vous… ? »)
     if(f.type === 'sanscompte'){ if(pageDe(ctx, 'pp-choix')) ctx.aller('pp-choix'); else ctx.agir({type: 'suivant'}); return true; } return false; },   // V104 F : puis « Bienvenue »   // V103 : « Ouvrir le mode d'emploi », « Discuter avec l'IA », « Ouvrir Mon espace »

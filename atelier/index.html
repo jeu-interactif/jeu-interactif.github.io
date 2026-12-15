@@ -1257,6 +1257,11 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 .ctx-t{margin:6px 10px 2px;font-size:11.5px;opacity:.6;text-transform:uppercase;letter-spacing:.06em}
 .comptes-p .cpt{border-top:1px solid var(--line);padding:6px 0}.comptes-p .cpt-t{margin:0;font-weight:600}.comptes-p .cpt-t small{font-weight:400;opacity:.6}.comptes-p .cpt-k{margin:2px 0;font-size:12.5px;opacity:.8}
 .comptes-p .cpt-vu p{margin:2px 0;font-size:12.5px}.comptes-p .cpt-mdp{display:flex;gap:6px;align-items:flex-end}
+.j-compte .lien-compte{margin:4px 0}.j-compte .lien-msg{color:#7cc4b0}.j-compte .lien-recu{margin:2px 0;font-size:13px;opacity:.85}.j-compte .lien-neuf{margin:4px 0;color:#e8c27a;font-weight:600}   /* V108 : le compte et ses réponses */
+.lien-table{display:flex;flex-direction:column;margin-top:8px;font-size:13px}.lien-l{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1.2fr) auto;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line)}
+.lien-q{font-weight:600}.lien-v{overflow-wrap:anywhere;white-space:pre-line}.lien-ou{opacity:.75}.lien-e{white-space:nowrap;text-align:right}.lien-l.ok .lien-e{color:#7cc4b0}.lien-l.neuf .lien-e{color:#e8c27a}.lien-l.garde .lien-e{white-space:normal}
+@media (max-width:760px){.lien-l{grid-template-columns:1fr 1fr}.lien-ou{grid-column:1}.lien-e{text-align:left}}
+textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a}
 .j-gens .gens{margin-bottom:12px}.j-gens .q-partie-t{display:flex;justify-content:space-between;align-items:center}
 .gens-phs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0}
 .gens-ph{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:1px dashed var(--line);border-radius:10px;background:none;color:inherit;cursor:pointer}
@@ -1342,7 +1347,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V107</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V108</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1367,7 +1372,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=107"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=108"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1468,6 +1473,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
       <h2 id="jTitre"><span id="jNomTxt" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></h2>
       <!-- V86 (Luc, 09/12 : « le nom du jeu à la place de « Accueil » […] en dessous, la ligne d'onglets […] Son concept, Ses images, Les vidéos… et « Mise en ligne » ») -->
       <div class="familles-boite" id="jFamBoite"><button type="button" class="fam-fleche" id="jFamG" aria-label="Voir les onglets à gauche" hidden>‹</button><div class="familles" id="jFam" role="tablist" aria-label="Le jeu">
+        <button type="button" role="tab" data-jf="compte" aria-selected="false" tabindex="-1" hidden>Le compte de l'utilisateur</button>
         <button type="button" role="tab" data-jf="concept" aria-selected="true">Son concept</button>
         <button type="button" role="tab" data-jf="histoire" aria-selected="false" tabindex="-1">Création de l'histoire</button>
         <button type="button" role="tab" data-jf="persosH" aria-selected="false" tabindex="-1">Les personnages</button>
@@ -1478,6 +1484,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
         <button type="button" role="tab" data-jf="ligne" aria-selected="false" tabindex="-1">Mise en ligne</button>
       </div><button type="button" class="fam-fleche" id="jFamD" aria-label="Voir les onglets à droite" hidden>›</button></div>
       <h3 class="titre-fam" id="jTitreFam">Son concept</h3>
+      <div class="j-onglet" data-jo="compte" hidden><div id="jCompte" class="j-compte"></div></div>
       <div class="j-onglet" data-jo="concept">
         <div class="j-ligne"><span class="lib">Nombre de joueurs</span><div id="jJoueurs"></div></div>
         <div class="j-ligne"><span class="lib" id="libJPrix">Type de jeu</span><div class="seg" id="jPrix" role="group" aria-labelledby="libJPrix"></div></div>
@@ -1632,6 +1639,8 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
     <h2 id="dupTitre">Dupliquer</h2>
     <div class="ligne-to"><span class="lib-to" id="ldupCh">Dans le chapitre</span><div id="dupCh" data-lab="ldupCh"></div></div>
     <label class="champ"><span class="lib">Le nouveau nom</span><textarea id="dupNom" rows="1" class="t1" autocomplete="off"></textarea></label>
+    <div id="dupCpt" hidden><label class="champ"><span class="lib">L'adresse e-mail du compte de la personne</span><textarea id="dupMail" rows="1" class="t1" autocomplete="off" spellcheck="false" placeholder="Son compte, ou un nouveau"></textarea></label>
+    <p class="aide">Le jeu est rattaché à ce compte (créé s'il n'existe pas). Le mot de passe : ☰ ➜ Les comptes créateurs.</p></div>
     <p class="aide">Sans nouveau nom : le même, suivi de (1), (2)… La copie est entière ; le jeu d’origine ne change pas.</p>
     <div class="rangee"><button class="principal" id="dupOui">Dupliquer</button><button class="second" id="dupNon">Annuler</button></div>
   </div>
@@ -1673,15 +1682,15 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=107"></script>
-<script src="qr.js?v=107"></script>
+<script src="../decors/manoir.js?v=108"></script>
+<script src="qr.js?v=108"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=107"></script>
-<script src="../moteur/sons.js?v=107"></script>
-<script src="../moteur/parcours.js?v=107"></script>
-<script src="../moteur/ecran.js?v=107"></script>
-<script src="../moteur/projet.js?v=107"></script>
-<script src="stock.js?v=107"></script>
-<script src="atelier.js?v=107"></script>
+<script src="../moteur/enigmes.js?v=108"></script>
+<script src="../moteur/sons.js?v=108"></script>
+<script src="../moteur/parcours.js?v=108"></script>
+<script src="../moteur/ecran.js?v=108"></script>
+<script src="../moteur/projet.js?v=108"></script>
+<script src="stock.js?v=108"></script>
+<script src="atelier.js?v=108"></script>
 </body>
 </html>
