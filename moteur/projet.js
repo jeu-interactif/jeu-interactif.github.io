@@ -186,6 +186,10 @@ function voirConteur(L, c){
 function retoucher(o){
   if(!o || typeof o !== 'object' || !Array.isArray(o.jeux)) return o;
   if(!Array.isArray(o.graines)) o.graines = [];
+  if(!o.graines.includes('g-v107-style') && (!o.perso || (window.Parcours && Parcours.ajouterStyle))){   // V107 (Luc, 14/12) : l'étape « Le style des images » du parcours,
+    o.graines.push('g-v107-style');                                                                       // une seule fois, juste avant le carnet, sans rien déplacer
+    if(o.perso && typeof o.perso === 'object' && o.perso.parcours) Parcours.ajouterStyle(o.perso);
+  }
   if(!o.graines.includes('g-v106-titres')){   // V106 (proposition V106, partie 2) : la galerie rangée par thèmes, avec de meilleurs titres ;
     o.graines.push('g-v106-titres');                                         // le nouveau nom seulement si Luc n'a pas renommé l'énigme ; le thème seulement s'il n'en a pas
     [['q-alarme', 'Désarmer l\'alarme pour entrer dans la maison', 'Le digicode de la porte d’entrée', 'codes'],

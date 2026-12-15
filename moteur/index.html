@@ -117,6 +117,7 @@ body.edition .el.plein{cursor:pointer}
 .el.bloc .bloc-in{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--k)*6px)}
 body.edition .el.bloc .bloc-in{pointer-events:none}
 body.edition .el.bloc .bloc-in.solution{pointer-events:auto;cursor:auto}
+body.edition.zplace .el.bloc .bloc-in .zq-ph{pointer-events:auto;cursor:crosshair}   /* V107 : on place un rond des différences : la photo est à l'atelier */
 body.edition .el.bloc:not(.choisi){outline:calc(1px/var(--e)) dashed rgba(124,196,176,.4)}
 .el.bloc.q-italique .enq-libre,.el.bloc.q-italique .enq-libre *{font-style:italic}   /* Luc : « ni mettre en italique » */
 .el.bloc.q-gras .enq-libre,.el.bloc.q-gras .enq-libre *{font-weight:700}
@@ -185,14 +186,14 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V105</p>
-<script src="/decors/manoir.js?v=106"></script>
-<script src="/atelier/qr.js?v=106"></script>
-<script src="/moteur/enigmes.js?v=106"></script>
-<script src="/moteur/sons.js?v=106"></script>
-<script src="/moteur/parcours.js?v=106"></script>
-<script src="/moteur/ecran.js?v=106"></script>
-<script src="/moteur/relais.js?v=106"></script>
+<p class="ver" id="ver">V107</p>
+<script src="/decors/manoir.js?v=107"></script>
+<script src="/atelier/qr.js?v=107"></script>
+<script src="/moteur/enigmes.js?v=107"></script>
+<script src="/moteur/sons.js?v=107"></script>
+<script src="/moteur/parcours.js?v=107"></script>
+<script src="/moteur/ecran.js?v=107"></script>
+<script src="/moteur/relais.js?v=107"></script>
 <script>
 (function(){
 'use strict';
@@ -209,7 +210,10 @@ const noeuds = new Map();   // id de l'élément → {n, type, cle, manoir}
 let enq = null;   // V32 : une page énigme ou de paramétrage : {id, type, n, inst} (moteur/enigmes.js)
 let fondsO = [], fondMax = null;   // les fonds de la page, Fond 1 en dessous : [{n, cle, manoir}] ; fondMax : dans l'atelier, on ne voit que jusqu'au fond ouvert
 
-const format = () => formatForce || (innerWidth > innerHeight ? 'pc' : 'tel');
+const format = () => formatForce || (JEU && JEU.parcours && window.Parcours ? (innerWidth <= Parcours.LARGE ? 'tel' : 'pc') : innerWidth > innerHeight ? 'pc' : 'tel');
+/* V107 (vu en ligne vers 800 px de large : « Crée ton propre jeu » sur le titre, « S'identifier » sur le texte, la fenêtre « Demander les photos » écrasée) : le parcours se dessine
+   en colonne jusqu'à 850 px (moteur/parcours.js) mais prenait la place réglée pour l'ordinateur dès que l'écran était plus large que haut ; il prend maintenant la place réglée
+   pour le téléphone tant qu'il est dessiné comme au téléphone (et celle de l'ordinateur au-delà). Les jeux d'énigmes, eux, ne changent pas */
 const pages = () => (JEU && Array.isArray(JEU.pages)) ? JEU.pages : [];
 const jouables = () => pages().filter(p => !p.cote && !p.hors);   // V104 E : la page de l'ami (hors parcours) non plus   // dans l'atelier, les pages mises de côté sont là, mais le jeu ne passe pas par elles
 const pageCourante = () => pages().find(p => p.id === page) || pages()[0] || null;
@@ -285,7 +289,7 @@ function fondsPoser(L, hote, liste, sansProg){   // chaque fond couvre tout l'é
 }
 /* V98 (Luc : « voir ce que je décore ») : la zone d'un bloc se fait sur la page de l'énigme : ses autres blocs, pâlis (on ne les touche pas) ; le bloc de la zone, tel qu'en jeu :
    le fond et les éléments de la zone (on les choisit, on les glisse, en % de la zone), ce que montre le bloc par-dessus */
-let ZONE_ED = null, fondsZ = [];
+let ZONE_ED = null, fondsZ = [], ZONE_ICI = -1;   // V107 : ZONE_ICI : le rond qu'on place en touchant la photo (dans l'atelier)
 function rendreZone(W, P){
   const b = String(W.cle || '').replace(/^zone:/, '');
   if(scene.dataset.page !== W.id){ vider(); scene.dataset.page = W.id; scene.scrollTop = 0; }
@@ -825,7 +829,7 @@ function vueVoir(p){   // dans l'atelier : quand « Poursuivre » est choisie ; 
   const els = p.elements || [], aV = els.some(e => e.voir && e.type === 'touche' && !miseDe(p, e.id).cache);
   return edition ? els.some(e => e.voir && e.id === choisi) : aV && !!VOIR && VOIR.cible === p.id;
 }
-const D = {ws: null, code: '', essai: 0, t: 0, ping: 0, page: '', vde: '', ici: '', file: [], vus: new Set(), loin: false, pres: null, reps: null};   // V83 : pres : les numéros des téléphones connectés (le serveur les dit)   // page : celle de la partie ; ici : celle où va ce téléphone
+const D = {ws: null, code: '', essai: 0, t: 0, ping: 0, page: '', vde: '', ici: '', file: [], vus: new Set(), loin: false, pres: null, reps: null, sts: null};   // V107 : sts : le dernier état partagé de chaque page (pendu, pavé, cartes, ordre)   // V83 : pres : les numéros des téléphones connectés (le serveur les dit)   // page : celle de la partie ; ici : celle où va ce téléphone
 /* V104 D : dans l'atelier (« Essayer »), les téléphones et l'écran commun passent par le relais local (moteur/relais.js), qui imite le serveur : jamais le serveur en ligne.
    localStorage « essai-relais » = « serveur » : l'essai sur l'ordinateur peut encore demander le serveur d'essai (wrangler dev), s'il est donné par « serveur-jeu ». */
 const relaisIci = () => { if(!ATELIER || !window.RelaisEssai) return false; try{ if(localStorage.getItem('essai-relais') === 'serveur' && /^wss?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(SERVEUR)) return false; }catch(e){} return true; };
@@ -862,7 +866,7 @@ function suivre(t){   // une page vue sur un autre téléphone : celui-ci y va a
 }
 function recevoir(m){
   if(m.t === 'etat' && Array.isArray(m.presents)) D.pres = new Set(m.presents.map(z => +z.moi || 0).filter(Boolean));   // V83
-  if(m.t === 'etat'){ D.reps = m.reps && typeof m.reps === 'object' ? m.reps : {}; rejouerReps(); }   // V106 : les réponses déjà trouvées de la partie (un téléphone rechargé)
+  if(m.t === 'etat'){ D.reps = m.reps && typeof m.reps === 'object' ? m.reps : {}; D.sts = m.sts && typeof m.sts === 'object' ? m.sts : {}; rejouerReps(); }   // V107 : et l'état partagé de chaque page   // V106 : les réponses déjà trouvées de la partie (un téléphone rechargé)
   if(m.t === 'arrive' && +m.moi > 0){ if(!D.pres) D.pres = new Set(); D.pres.add(+m.moi); }
   if(m.t === 'part' && +m.moi > 0 && D.pres){ D.pres.delete(+m.moi); if(ATT){ ATT.n = telsPartie(lirePartie() || {}); ATT.oui.delete(+m.moi); if(ATT.ov) majAttente(); verifierAtt(); } }
   if(m.t === 'etat'){ const v = pageVoir(m.page); D.page = v.page; D.vde = v.de; if(D.page) suivre(m.page); else if(!attendQui()){ const id = D.ici || (pageCourante() && pageCourante().id); if(id) envoyer({t: 'page', page: id}); } }   // une partie neuve : elle commence là où est ce téléphone (même pendant une transition)
@@ -870,7 +874,7 @@ function recevoir(m){
   else if(m.t === 'trouve'){ if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
   else if(m.t === 'video') videoAilleurs(m.page || '', m.el || '', m.etat);   // V58
   else if(m.t === 'indice'){ if(enq && enq.id === m.page && enq.inst && enq.inst.vote) enq.inst.vote(m); }   // V65 : un indice, avec l'accord de tous
-  else if(m.t === 'geste'){ if(m.g && m.g.k === 'envoi') videoRecue(m); else if(m.g && (m.g.k === 'pret' || m.g.k === 'paspret')) pretRecu(m); else if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V83 : prêt à continuer   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état   // V95 : « envoi » : une vidéo envoyée à ce téléphone
+  else if(m.t === 'geste'){ garderGeste(m); if(m.g && m.g.k === 'envoi') videoRecue(m); else if(m.g && (m.g.k === 'pret' || m.g.k === 'paspret')) pretRecu(m); else if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V83 : prêt à continuer   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état   // V95 : « envoi » : une vidéo envoyée à ce téléphone
   else if(m.t === 'part'){ if(enq && enq.inst && enq.inst.part) enq.inst.part(m.moi); }
   if(m.t === 'arrive' && enq && enq.inst && enq.inst.arrive) enq.inst.arrive(m.moi);   // V106 : un téléphone revenu reprend sa place sur le plateau
   if(m.t === 'arrive' && m.prenom && !D.vus.has(m.prenom)){ D.vus.add(m.prenom); motDirect(motP('rejoint', '{prenom} a rejoint la partie.').replace(/\{prenom\}/g, m.prenom))   /* V101 : écrit dans l'atelier */; }
@@ -922,7 +926,7 @@ function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses bloc
 function poserEnigme(p, libre){
   const ps = jouables(), i = ps.indexOf(p);
   const opts = {codePartie: () => codeNeuf || (codeNeuf = nouveauCode()), images: JEU.images || {}, format: format(), edition, suite: (i >= 0 && !!ps[i + 1] || !!VOIR && VOIR.cible === p.id) && !MENEUR, meneur: !!MENEUR, partie: lirePartie(), polices: POLICES, lien: lienRejoindre,   // V42 : la police d'un message
-    quandBloc: id => rappel('quandBloc', id), quandSolution: s => rappel('quandSolution', s),
+    quandBloc: id => rappel('quandBloc', id), quandSolution: s => rappel('quandSolution', s), quandZone: (x, y) => rappel('quandZone', x, y), zoneIci: ZONE_ICI,   // V107 : le rond d'un endroit à trouver, placé en touchant la photo
     quandGagne: (titre, texte) => { const pa = enDirect(); if(pa && enq) envoyer({t: 'trouve', page: enq.id, prenom: monPrenom(pa), titre, texte}); },   // V51 : les autres téléphones le voient
     direct: m => { if(!enDirect() || !D.ws || D.ws.readyState !== 1 || !enq) return false; envoyer(Object.assign({page: enq.id}, m)); return true; },   // V65 : la demande d'un indice, et chaque réponse, à tous les téléphones
     attendreFin: () => attendreTous(FINI, true),   // V86 : « Continuer » attend tous les téléphones
@@ -950,8 +954,12 @@ function poserEnigme(p, libre){
   rejouerReps();
 }
 /* V106 : un téléphone rechargé (ou arrivé en cours de partie) retrouve les réponses déjà trouvées de la page (gardées par le serveur), sans fenêtre */
-function rejouerReps(){ if(!enq || !enq.inst || !enq.inst.geste || enq.rejoue || !D.reps || edition) return; enq.rejoue = true;
-  const L = D.reps[enq.id]; if(Array.isArray(L)) L.forEach(g => { try{ enq.inst.geste({t: 'geste', page: enq.id, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} }); }
+function rejouerReps(){ if(!enq || !enq.inst || !enq.inst.geste || enq.rejoue || !(D.reps || D.sts) || edition) return; enq.rejoue = true;
+  if(window.Enigmes && Enigmes.rejouer) Enigmes.rejouer(enq.inst, enq.id, D.reps || {}, D.sts || {}); }   // V107 : d'abord l'état partagé, puis les réponses trouvées
+/* V107 : ce qui arrive pendant qu'on est ailleurs (ou sur la page) est gardé comme le serveur le garde : en revenant sur la page, le téléphone la retrouve où en sont les autres */
+function garderGeste(m){ const g = m.g, page = String(m.page || ''); if(!g || typeof g !== 'object' || !page) return; const z = Object.assign({}, g, {moi: +m.moi || 0});
+  if(g.k === 'st'){ if(!D.sts) D.sts = {}; const E = D.sts[page] || (D.sts[page] = {}); E[String(+g.sous || 0)] = z; }
+  else if(g.k === 'trouve' || g.k === 'dit'){ if(!D.reps) D.reps = {}; const L = D.reps[page] || (D.reps[page] = []); L.push(z); if(L.length > 40) L.splice(0, L.length - 40); } }
 function appliquer(j){ if(!j || typeof j !== 'object') return; JEU = j; window.ECRAN_COMMUN = j.ecran && j.ecran.on !== false && window.Ecran ? Ecran.norm(j).nom : '';   // V102 : l'écran commun du jeu (« Lancer sur l'écran commun »)
   if(ECRAN !== null) document.title = (window.ECRAN_COMMUN || 'Écran commun') + ' · ' + (j.nom || ''); rendre(); }
 /* V97 : une fenêtre du jeu (moteur/enigmes.js : un indice, la demande d'un indice, « Quand c'est trouvé »…), dessinée comme une page : sa boîte (box), ses fonds, ses éléments ;
@@ -1329,7 +1337,7 @@ scene.addEventListener('contextmenu', e => {
   menu(n.dataset.id, e.clientX, e.clientY);
 });
 scene.addEventListener('pointerdown', e => {
-  if(!edition || e.target.closest('.enq-hote:not(.libre)') || e.target.closest('.bloc-in.solution')) return;   // V32 : une énigme d'avant : elle choisit ses blocs elle-même ; V37 : en plaçant la solution, le plan est au joueur
+  if(!edition || e.target.closest('.enq-hote:not(.libre)') || e.target.closest('.bloc-in.solution') || (ZONE_ICI >= 0 && e.target.closest('.zq-ph'))) return;   // V107 : un rond des différences qu'on place   // V32 : une énigme d'avant : elle choisit ses blocs elle-même ; V37 : en plaçant la solution, le plan est au joueur
   clearTimeout(appui);
   if(ecrit){ const o = noeuds.get(ecrit); if(o && o.n.contains(e.target) && !e.target.classList.contains('poignee')){
       /* V105 (Luc : « après Débloquer, impossible de la déplacer ») : touchée une 2e fois, une touche passait en écriture et ne se glissait plus. Maintenant : glissée (plus de 8 px),
@@ -1631,7 +1639,7 @@ window.Jeu = {
     ['reecouter', 'envoyer'].concat(window.ECRAN_COMMUN ? ['ecran'] : []).forEach(k => { const x = document.createElement('span'), al = E.allureT(env.t[k]);   /* V104 D : « Lire sur l'écran commun » */ x.className = al.cls; x.style.cssText = al.style; x.dataset.envt = k; const s = document.createElement('span'); s.className = 'contenu'; s.textContent = (k === 'reecouter' ? '↻ ' : '') + env[k]; x.appendChild(s); a.appendChild(x); });
     o.n.appendChild(a); },
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
-  version: 106, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 107, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,
@@ -1643,6 +1651,7 @@ window.Jeu = {
     clearTimeout(tJouerF); rendre(); finPage(pageCourante()); },   // V74 : « Essayer » : un tableau qui se ferme tout seul compte depuis maintenant
   choisir: id => choisir(id, false),
   choisirBloc(id){ if(enq) enq.inst.choisir(id); },   // V32 : l'atelier montre un bloc de l'énigme
+  zoneIci(i){ const v = Number.isInteger(+i) ? +i : -1; document.body.classList.toggle('zplace', v >= 0); if(v === ZONE_ICI) return; ZONE_ICI = v; if(enq && enq.inst && edition) rendre(); },   // V107 : le rond qu'on place (en couleur dans l'aperçu)
   solution(on){ if(enq) enq.inst.solution(on); },   // V32 : placer la vraie position de chacun sur le plan
   message(k, i, calme){ if(enq && enq.inst && enq.inst.message) enq.inst.message(k, i, calme); },
   regle(i){ if(enq && enq.inst && enq.inst.regle) enq.inst.regle(i); },   // V72 : l'atelier montre cette règle des dalles dans l'aperçu   // V62 : calme, pendant qu'on l'écrit ; k vide : il s'en va
@@ -1661,7 +1670,7 @@ window.Jeu = {
     if(partieIci && !edition) brancher(); else couper(); rendre(); if(!edition) sonsPage(pageCourante()); },   // V82 : ses fonds sonores, selon son numéro de téléphone   // V58 : la partie en direct s'arrête aussi
   ecrire, finirEcrire, ecrit: () => ecrit,
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
-  quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null, quandCarte: null, quandPartie: null
+  quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null, quandZone: null, quandCarte: null, quandPartie: null
 };
 function motJeu(t){ let d = $('motJeu'); if(!d){ d = document.createElement('p'); d.id = 'motJeu'; d.style.cssText = 'position:fixed;inset:auto 0 45% 0;margin:0;text-align:center;color:#9fb0aa;font:16px Inter,system-ui,sans-serif;z-index:5'; document.body.appendChild(d); } d.textContent = t; d.hidden = !t; }
 const CODE_LIEN = (() => { if(ATELIER) return ''; const m = /(?:^#|&)p=([a-z0-9]{6,24})(?=&|$)/.exec(location.hash); return m ? m[1] : ''; })();   // V51 : le code de la partie
@@ -1681,7 +1690,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=106';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=107';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

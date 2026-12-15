@@ -23,6 +23,82 @@ const QUESTIONS = [
   {cle: 'objet', lib: 'Un objet précieux de la maison', ph: 'Ex. : la boîte à musique de grand-mère', page: 'souvenirs', plus: true, groupe: 'souvenirs'},
   {cle: 'pieces', lib: 'Les pièces de la maison', fiche: 'piece', page: 'pieces'},
   {cle: 'cachettes', lib: 'Les cachettes', fiche: 'cachette', page: 'cachettes'}];
+/* V107 (Luc, 14/12 : « le style des images », à la fin du parcours, juste avant le carnet) : cinq styles, chacun sa carte (son nom, sa vignette) et son panneau
+   de 5 images d'exemple (atelier/styles/<id>/1.jpg à 5.jpg, 16:9 ; la vignette : v.jpg ; faites par Luc dans Google Flow : tant qu'une image manque, « 📷 À faire »).
+   Un seul style à la fois (l'aquarelle au départ). Ce que reçoit chaque demande d'image (flow) vient d'ici : l'atelier s'en sert aussi (j.style). Tout se change dans l'atelier */
+const STYLES_IM = [
+  {id: 'aquarelle', nom: 'Aquarelle', flow: 'style aquarelle : illustration peinte à l’aquarelle, couleurs douces et transparentes, papier texturé, contours légers', note: ''},
+  {id: 'reel', nom: 'Photo réelle', flow: 'photographie réaliste : vraie lumière, vrais visages, vrais lieux', note: 'Avec des vidéos réelles, il peut y avoir de petites différences entre la personne et la vidéo (un trait du visage, la voix).'},
+  {id: 'bd', nom: 'Bande dessinée', flow: 'style bande dessinée : traits d’encre nets, aplats de couleurs, ombres franches, comme une case de BD', note: ''},
+  {id: 'anime', nom: 'Dessin animé 3D', flow: 'style dessin animé 3D : personnages et décors en images de synthèse, formes arrondies, couleurs vives, lumière douce', note: ''},
+  {id: 'livre', nom: 'Livre pour enfants (crayons de couleur)', flow: 'style livre pour enfants dessiné aux crayons de couleur : traits de crayon visibles, couleurs tendres, papier à grain', note: ''}];
+const STYLE_IM0 = 'aquarelle', N_EX = 5;
+const FEN_STY0 = {titre: 'Le style des images', agrandir: 'Coche le style qui te plaît le plus. Touche une image pour l’agrandir.', fermer: 'Fermer', afaire: '📷 À faire', legendes: 'Le portrait | En famille | L’enquête | Le décor | L’animal'};   // V107 : les mots de la planche (légendes : les 5 scènes, séparées par « | », lues à l’agrandissement)
+const imStyle = (id, k) => '/atelier/styles/' + encodeURIComponent(id) + '/' + k + '.jpg';
+const stylesDe = el => { const L = (Array.isArray(el && el.styles) ? el.styles : []).filter(x => x && typeof x === 'object' && /^[a-z0-9-]{1,24}$/.test(x.id || '') && S(x.nom).trim()); return L.length ? L : STYLES_IM; };
+const fenSty = el => Object.assign({}, FEN_STY0, el && el.fen && typeof el.fen === 'object' ? Object.fromEntries(Object.entries(el.fen).filter(([k, v]) => typeof v === 'string' && v.trim())) : {});
+function styleChoisi(el, R){ const L = stylesDe(el), v = S(liste((R || {})[el.id])[0]); if(L.some(x => x.id === v)) return v; const d = S(el.defaut) || STYLE_IM0; return L.some(x => x.id === d) ? d : (L[0] || {}).id || ''; }
+const elStyles = () => ({type: 'styles', cle: 'style', texte: '',   /* pas de titre en plus : celui de la page le dit déjà */ police: 'arial', styles: STYLES_IM.map(x => Object.assign({}, x)), defaut: STYLE_IM0});
+/* V107 (Luc, 14/12 : « tous les styles en même temps, comme la planche ») : la planche des styles, la même dans le parcours et dans l'atelier :
+   une ligne par style (à gauche son nom et sa case, son petit mot), puis ses 5 images côte à côte ; sur un écran étroit, chaque ligne défile au doigt
+   sur le côté (sans ascenseur visible). Une seule case cochée à la fois ; une image touchée s'agrandit (légende), retouchée ou Échap : elle se referme */
+function htmlPlanche(L, T, choisi, lecture){
+  const lg = String(T.legendes || '').split('|').map(x => S(x).trim());
+  return `<div class="pst-planche" role="radiogroup" aria-label="${esc(T.titre)}">` + L.map(x => `<div class="pst-l${x.id === choisi ? ' on' : ''}" data-pst-l="${esc(x.id)}">`
+    + `<div class="pst-g"><label class="pst-nom"><input type="checkbox" data-pst-c="${esc(x.id)}"${x.id === choisi ? ' checked' : ''}${lecture ? ' disabled' : ''}> <span>${esc(x.nom)}</span></label>`
+    + (S(x.note).trim() ? `<small class="pst-note">${esc(x.note)}</small>` : '') + '</div>'
+    + `<div class="pst-ims">${Array.from({length: N_EX}, (_, k) => `<button type="button" class="pst-im" data-pst-im="${k + 1}" data-lg="${esc(lg[k] || '')}" aria-label="${esc(x.nom + (lg[k] ? ' : ' + lg[k] : ' ' + (k + 1)))}"><img alt="" loading="lazy" src="${esc(imStyle(x.id, k + 1))}"><span class="pst-af">${esc(T.afaire)}</span></button>`).join('')}</div></div>`).join('') + '</div>';
+}
+function zoomStyle(im){ styleCSS(); const g = document.createElement('div'); g.className = 'pst-zoom'; g.setAttribute('role', 'dialog');
+  g.innerHTML = `<img alt="" src="${esc(im.querySelector('img').src)}">` + (im.dataset.lg ? `<p>${esc(im.dataset.lg)}</p>` : ''); document.body.appendChild(g);
+  const fin = () => { g.remove(); removeEventListener('keydown', cle, true); }, cle = ev => { if(ev.key === 'Escape'){ ev.stopPropagation(); fin(); } };
+  g.onclick = fin; addEventListener('keydown', cle, true); return g; }
+function brancherPlanche(box, quand){
+  box.querySelectorAll('.pst-im img').forEach(im => { im.onerror = () => im.parentNode.classList.add('vide'); if(im.complete && !im.naturalWidth && im.src) im.parentNode.classList.add('vide'); });
+  box.onclick = ev => { const im = ev.target.closest('.pst-im'); if(im){ ev.stopPropagation(); if(!im.classList.contains('vide')) zoomStyle(im); return; }
+    const l = ev.target.closest('.pst-l'); if(l && !ev.target.closest('input, label') && quand && !box.querySelector('input[disabled]')){ const c = l.querySelector('[data-pst-c]'); if(c && !c.checked){ c.checked = true; c.dispatchEvent(new Event('change', {bubbles: true})); } } };
+  box.onchange = ev => { const c = ev.target.closest('[data-pst-c]'); if(!c) return; if(!c.checked){ c.checked = true; return; }   // un style reste toujours choisi (un seul à la fois)
+    box.querySelectorAll('[data-pst-c]').forEach(x => { if(x !== c) x.checked = false; x.closest('.pst-l').classList.toggle('on', x === c); }); if(quand) quand(c.dataset.pstC); };
+}
+/* la fenêtre (l'atelier : « 🎨 ») : le titre, la planche, l'aide, × */
+function panneauStyles(o){ o = o || {}; const L = o.styles || STYLES_IM, T = Object.assign({}, FEN_STY0, o.textes || {});
+  document.querySelectorAll('.pst-voile').forEach(x => x.remove()); styleCSS();
+  const v = document.createElement('div'); v.className = 'pst-voile'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); (o.hote || document.body).appendChild(v);
+  v.innerHTML = `<div class="pst-boite"><button type="button" class="pst-x" data-pst="fermer" aria-label="${esc(T.fermer)}">×</button><h2 class="pst-t">${esc(T.titre)}</h2>`
+    + `<p class="pst-aide">${esc(T.agrandir)}</p>${htmlPlanche(L, T, o.choisi || '', o.lecture)}</div>`;
+  const fermer = () => { v.remove(); removeEventListener('keydown', cle); if(o.quandFerme) o.quandFerme(); };
+  const cle = ev => { if(ev.key === 'Escape' && !document.querySelector('.pst-zoom')) fermer(); }; addEventListener('keydown', cle);
+  v.addEventListener('click', ev => { if(ev.target === v || ev.target.closest('[data-pst="fermer"]')) fermer(); });
+  brancherPlanche(v.querySelector('.pst-planche'), id => { if(o.quand) o.quand(id); });
+  return {fermer, voile: v}; }
+const CSS_PST = `.pst-voile{position:fixed;inset:0;z-index:2147483000;background:rgba(12,22,20,.6);display:grid;place-items:center;padding:12px;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+.pst-boite{position:relative;width:min(1180px,100%);max-height:100%;overflow:auto;scrollbar-width:none;background:#fff9ed;color:#113e39;border-radius:18px;padding:16px 18px 18px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.35)}
+.pst-boite::-webkit-scrollbar,.pst-ims::-webkit-scrollbar{display:none}
+.pst-x{position:absolute;top:6px;right:8px;width:38px;height:38px;border:0;background:none;color:#113e39;font:28px/1 Arial,sans-serif;cursor:pointer}
+.pst-t{margin:0 40px 2px 0;font:600 24px/1.2 Georgia,serif}.pst-aide{margin:0 0 10px;font:14px/1.35 Arial,sans-serif;color:#5c736e}
+.pst-planche{container-type:inline-size;display:flex;flex-direction:column;gap:8px;color:#113e39;font-family:Arial,Helvetica,sans-serif}
+.pst-l{display:grid;grid-template-columns:minmax(120px,16%) 1fr;gap:8px;align-items:center;padding:6px;border-radius:12px;border:1px solid transparent;cursor:pointer}
+.pst-l.on{border-color:#096457;background:rgba(9,100,87,.07)}
+.pst-g{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pst-nom{display:flex;align-items:center;gap:8px;font:600 15px/1.25 Arial,sans-serif;cursor:pointer}
+.pst-note{font:12px/1.35 Arial,sans-serif;color:#41605a}
+.pst-ims{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;min-width:0}
+.pst-im{position:relative;aspect-ratio:16/9;padding:0;border:0;border-radius:8px;overflow:hidden;background:#efe6d2;cursor:zoom-in;width:100%}
+.pst-im img{display:block;width:100%;height:100%;object-fit:cover}
+.pst-af{display:none;position:absolute;inset:0;place-items:center;border:2px dashed #c9a25b;border-radius:inherit;color:#8a6a2c;font:12px/1.2 Arial,sans-serif;text-align:center;padding:4px;box-sizing:border-box}
+.pst-im.vide{cursor:default}.pst-im.vide img{visibility:hidden}.pst-im.vide .pst-af{display:grid}
+.pst-nom input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;flex:none;border:2px solid #096457;border-radius:5px;background:#fff;display:inline-grid;place-items:center;cursor:pointer}
+.pst-nom input:checked{background:#096457}.pst-nom input:checked::after{content:'';width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+@container (max-width:460px){.pst-l{grid-template-columns:1fr;gap:6px}.pst-ims{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:2px}.pst-im{flex:0 0 44%;scroll-snap-align:start}}
+.pst-zoom{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:rgba(0,0,0,.88);cursor:zoom-out}.pst-zoom img{max-width:96%;max-height:86%;border-radius:8px}.pst-zoom p{margin:0;color:#fff;font:15px/1.3 Arial,sans-serif}`;
+function styleCSS(){ if(document.getElementById('pst-css')) return; const s = document.createElement('style'); s.id = 'pst-css'; s.textContent = CSS_PST; document.head.appendChild(s); }
+/* dans le parcours : l'étape montre la planche elle-même */
+function rendreStyles(n, el, ctx){ styleCSS();
+  const box = n.querySelector(':scope > .pf-sty') || n.appendChild(Object.assign(document.createElement('div'), {className: 'pf-sty'}));
+  const L = stylesDe(el), T = fenSty(el), ch = styleChoisi(el, ctx.edition ? {} : lire());
+  box.innerHTML = htmlPlanche(L, T, ch, !!ctx.edition);
+  brancherPlanche(box.querySelector('.pst-planche'), ctx.edition ? null : id => poser(el.id, id));
+}
 const ORDRE_IA = ['occasion', 'nom', 'ambiance', 'theme', 'personnages', 'animal', 'souvenirs', 'pieces', 'cachettes'];   // l'ordre des questions de l'IA (le même)
 // les 8 angles d'une tête, tous les 45° (Luc : « de face, trois quarts droit, profil droit… ») ; un animal : 3 photos
 const ANGLES = [['face', 'De face', 0], ['tqd', 'Trois quarts droit', 45], ['prd', 'Profil droit', 90], ['tqdd', 'Trois quarts dos droit', 135], ['dos', 'De dos', 180],
@@ -173,6 +249,8 @@ const CSS = `
 .pf-rep{position:relative;margin:0 0 8px}
 .pf-moins{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:transparent;color:#667671;font:16px/1 var(--pf-texte);cursor:pointer}
 .pf-moins:hover{color:var(--pf-etiquette)}
+.pf-dlg .fenp-boite.pf-defile{overflow-y:auto;overscroll-behavior:contain}   /* V107 : une fenêtre dont tout ne tient plus : elle défile */
+.pf-sty{margin:6px 0 4px}   /* V107 : la planche des styles (CSS_PST) */
 .pf-plus{display:block;margin:2px 0 0;background:none;border:0;color:var(--pf-vert);font:600 20px/1 var(--pf-texte);cursor:pointer;padding:4px 8px;min-height:32px}
 .pf-plus small{font:600 14px var(--pf-texte);margin-left:6px}
 .pf-plus:hover{color:var(--pf-etiquette)}
@@ -385,7 +463,8 @@ function reponses(J, avecPhotos){
   const R = lire(), o = {}, ph = avecPhotos ? srcPh : k => k ? '[photo]' : '';
   (J && J.pages || []).forEach(p => (p.elements || []).forEach(e => {
     const cle = e.cle || ''; if(!cle) return;
-    if(e.type === 'question') o[cle] = liste(R[e.id]).filter(v => v.trim());
+    if(e.type === 'styles'){ const id = styleChoisi(e, R), x = stylesDe(e).find(y => y.id === id); if(x){ o[cle] = [x.nom]; o.styleId = x.id; o.styleImages = S(x.flow); } }   // V107 : le style des images
+    else if(e.type === 'question') o[cle] = liste(R[e.id]).filter(v => v.trim());
     else if(e.type === 'photo') o[cle] = liste(R[e.id]).filter(Boolean).map(ph);
     else if(e.type === 'fiche'){ const F = FICHES[e.sorte] || {}; let L = fiches(R[e.id]); if(F.depart && !L.length && !R['_dep_' + e.id]) L = F.depart.map(nom => ({nom, ch: {}, ph: {}, phs: []}));
       o[cle] = L.map(f => { const x = Object.assign({}, f.ch); if(F.nomme || f.nom) x.nom = x.nom || f.nom; const P = {}; Object.keys(f.ph).forEach(k => { if(f.ph[k]) P[k] = ph(f.ph[k]); });
@@ -404,6 +483,7 @@ function rendreRecap(n, el, ctx){
     const t = (p.elements || []).find(e => e.type === 'texte' && e.style === 'titre');
     let b = `<h3><span>${esc(t ? t.texte : p.nom)}</span><button type="button" data-modif="${esc(p.id)}">${esc(T.modifier)}</button></h3>`;
     (p.elements || []).forEach(e => {
+      if(e.type === 'styles'){ const x = stylesDe(e).find(y => y.id === styleChoisi(e, R)); b += `<b>${esc(e.texte || 'Le style des images')}</b>` + (x ? `<div class="pf-rep-t">${esc(x.nom)}</div>` : vide); }   // V107
       if(e.type === 'question'){ const L = liste(R[e.id]).filter(v => v.trim()); b += `<b>${esc(e.texte)}</b>` + (L.length ? L.map(v => `<div class="pf-rep-t">${esc(v)}</div>`).join('') : vide); }
       else if(e.type === 'photo'){ const L = liste(R[e.id]).filter(Boolean); b += `<b>${esc(e.theme || e.texte)}</b>` + (L.length ? vigs(L.map(k => [srcPh(k), ''])) : vide); }
       else if(e.type === 'fiche'){ const F = FICHES[e.sorte] || FICHES.personnage; let L = fiches(R[e.id]); if(F.depart && !L.length) L = F.depart.map(nom => ({nom, ch: {}, ph: {}, phs: []}));
@@ -423,7 +503,7 @@ function rendreRecap(n, el, ctx){
   box.innerHTML = h;
   box.onclick = ev => { const b = ev.target.closest('[data-modif]'); if(!b || ctx.edition) return; ev.stopPropagation(); ctx.aller(b.dataset.modif); };
 }
-const etapeDe = p => !p.cote && !p.hors && (p.elements || []).some(e => e.type === 'question' || e.type === 'photo' || e.type === 'fiche');
+const etapeDe = p => !p.cote && !p.hors && (p.elements || []).some(e => e.type === 'question' || e.type === 'photo' || e.type === 'fiche' || e.type === 'styles');   // V107 : « Le style des images »
 
 /* ---------- la page : l'en-tête (la boussole et son nom, puis ses touches : « Mode d'emploi », « Discuter avec l'IA », « Mon espace »), l'étape (et sa touche « ← Retour »),
    les éléments en colonne, les touches en bas. V103 (Luc, 13/12 : « Encore une fois ») : plus aucune touche écrite par le moteur : ce sont toutes des touches de la page
@@ -471,13 +551,14 @@ function rendre(scene, ctx){
     vus.add(el.id);
     let o = ctx.noeuds.get(el.id);
     if(o && o.type !== el.type){ o.n.remove(); o = null; }
-    if(!o){ o = ['question', 'photo', 'fiche', 'recap', 'ami', 'carte', 'mesjeux'].includes(el.type) ? {n: noeudPropre(el), type: el.type, flux: true} : ctx.noeud(el); ctx.noeuds.set(el.id, o); }
+    if(!o){ o = ['question', 'photo', 'fiche', 'recap', 'ami', 'carte', 'mesjeux', 'styles'].includes(el.type) ? {n: noeudPropre(el), type: el.type, flux: true} : ctx.noeud(el); ctx.noeuds.set(el.id, o); }
     const n = o.n, m = ctx.mise(p, el.id);
     if(o.flux){ const c = n.querySelector(':scope > .contenu'); if(c) c.textContent = el.texte || ''; police(n, el, m); }
     else ctx.styler(p, el, m, o);
     if(el.marque){ const c = n.querySelector(':scope > .contenu'); if(c && !c.isContentEditable && c.textContent !== T.marque) c.textContent = T.marque; }   // V104 F : le nom de l'application (un seul réglage)
     if(el.type === 'texte') n.classList.toggle('pf-regle', el.regle === true);   // V104 F : la règle dorée (✦ entre deux traits)
     if(el.type === 'carte') rendreCarte(n, el, ctx); else if(el.type === 'mesjeux') rendreMesJeux(n, el, ctx);
+    if(el.type === 'styles') rendreStyles(n, el, ctx);   // V107
     if(el.type === 'question') rendreQuestion(n, el, ctx); else if(el.type === 'photo') rendrePhoto(n, el, ctx); else if(el.type === 'fiche') rendreFiche(n, el, ctx); else if(el.type === 'recap') rendreRecap(n, el, ctx); else if(el.type === 'ami') rendreAmi(n, el, ctx);
     const f = el.type === 'touche' && el.fonction ? el.fonction.type : '', z = zoneDe(el, acc);
     if(el.type === 'touche'){ ['pf-cta', 'pf-ret', 'pf-lien-t', 'fleche', 'pf-lien', 'pf-flou'].forEach(k => n.classList.remove(k)); clsTouche(el, z).split(' ').forEach(k => n.classList.add(k));
@@ -629,8 +710,8 @@ function rendreDlg(scene, k, ctx, T){
   let box = scene.querySelector(':scope > .pf-dlgs'); if(!box){ box = document.createElement('div'); box.className = 'pf-dlgs'; scene.appendChild(box); }
   if(!k){ if(dicPf) finDictee(false); if(box.firstChild && !ctx.edition && ctx.sons) ctx.sons(ctx.p); box.replaceChildren(); box.dataset.k = ''; return; }
   const W = fenDe(ctx.jeu, k), c = compte(), mode = MODE;
-  const sig = [k, mode, c ? c.email : '', DEM.n, RECU ? RECU.suivi + RECU.manques.length : '', DIA.fil.length, DIA.attente, !!DIA.propose, PHOTO ? PHOTO.err + PHOTO.o.aide : '', ctx.edition ? JSON.stringify(W) : ''].join('|');
-  if(box.dataset.k === sig && box.firstChild) return;
+  const sig = [k, innerWidth <= LARGE ? 't' : 'p', mode, c ? c.email : '', DEM.n, RECU ? RECU.suivi + RECU.manques.length : '', DIA.fil.length, DIA.attente, !!DIA.propose, PHOTO ? PHOTO.err + PHOTO.o.aide : '', ctx.edition ? JSON.stringify(W) : ''].join('|');
+  if(box.dataset.k === sig && box.firstChild){ if(!ctx.edition) rangerFen(box.querySelector('.fenp-boite')); return; }
   const neuve = !box.firstChild || String(box.dataset.k || '').split('|')[0] !== k; box.dataset.k = sig;
   const voile = document.createElement('div'); voile.className = 'pf-dlg'; voile.dataset.pf = k; if(ctx.k) voile.style.setProperty('--k', ctx.k());
   const b = document.createElement('div'); voile.appendChild(b); box.replaceChildren(voile);
@@ -673,12 +754,37 @@ function rendreDlg(scene, k, ctx, T){
   b.setAttribute('aria-modal', 'true');
   W.elements.forEach(el => { const n = b.querySelector(`:scope > [data-id="${el.id}"]`); if(n) decorer(n, el, {edition: !!ctx.edition, T, dia: DIA, mode, jeu: ctx.jeu}); });
   if(ctx.edition) return;
+  { const w = voile.clientWidth || innerWidth; if(innerWidth <= LARGE && w > ETROIT && ctx.k){   // V107 : entre téléphone et ordinateur (dessin du téléphone), la fenêtre reste à la taille d'un grand téléphone : sa mise (en %) ne change pas, ses lettres ne doublent pas
+      const B = b.style, l = parseFloat(B.width), x = parseFloat(B.left); if(B.width.endsWith('%') && B.left.endsWith('%')){ const wl = l/100*ETROIT, cx = (x + l/2 - 50)/100*ETROIT; B.width = wl + 'px'; B.left = (w/2 + cx - wl/2) + 'px'; voile.style.setProperty('--k', ETROIT/REF_TEL); } } }
+  rangerFen(b); requestAnimationFrame(() => rangerFen(b)); if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => rangerFen(b));   // V107
+  if(window.ResizeObserver){ let t = 0; const ro = new ResizeObserver(() => { if(!b.isConnected){ ro.disconnect(); return; } cancelAnimationFrame(t); t = requestAnimationFrame(() => rangerFen(b)); }); [...b.children].forEach(n => ro.observe(n)); }   // une image, une police, un texte qui arrive : tout se range de nouveau
   if(k === 'demande') brancherDem(voile, T);   // V104 E : les cases à cocher, « Autre »
   voile.onclick = ev => { if(ev.target === voile) fermer(); const c = ev.target.closest && ev.target.closest('[data-carte]'); if(c) direIA(c.dataset.carte, ctx, etat);
     const dc = ev.target.closest && ev.target.closest('[data-dic]'); if(dc) finDictee(dc.dataset.dic === 'annuler'); };   // V104 : ✕ annule la dictée, ■ l'arrête
   const t = voile.querySelector('.r-saisie textarea');
   if(t){ t.onkeydown = ev => { if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); actions.dire(); } }; setTimeout(() => t.focus(), 30); const fil = voile.querySelector('.r-fil'); if(fil) fil.scrollTop = fil.scrollHeight; }
   if(neuve && ctx.sons && (W.sons || []).length) ctx.sons(W);   // V103 : ses sons (onglet Son de la fenêtre)
+}
+/* V107 (vu en ligne vers 800 px : le titre sur 2 lignes recouvrait « Ce que vous demandez », le texte passait sous la case du message, les touches d'envoi écrasées) :
+   dans une fenêtre du parcours, chaque élément se range selon sa vraie hauteur. Un élément dont le texte dépasse sa case grandit ; ceux qui étaient dessous (et ne le touchaient
+   pas) descendent d'autant ; la fenêtre défile si tout ne tient plus. Rien n'est changé dans ce que Luc a placé : à la largeur où tout tient, rien ne bouge */
+const LARGE = 850, ETROIT = 520, REF_TEL = 390;
+function rangerFen(b){ if(!b || !b.isConnected) return;
+  const E = [...b.children].filter(n => n.classList && n.classList.contains('el'));
+  E.forEach(n => { if(n.dataset.t0 == null){ n.dataset.t0 = n.style.top; n.dataset.h0 = n.style.height; } else { n.style.top = n.dataset.t0; n.style.height = n.dataset.h0; } });
+  const V = E.filter(n => n.offsetParent && getComputedStyle(n).display !== 'none' && n.offsetHeight > 0).map(n => {
+    const c = n.querySelector(':scope > .contenu') || n, plein = Math.max(n.scrollHeight, c.scrollHeight + (n.offsetHeight - n.clientHeight) + (c === n ? 0 : c.offsetTop));
+    const h0 = String(n.dataset.h0 || ''), hp = h0.endsWith('%') ? parseFloat(h0)/100*b.clientHeight : h0.endsWith('px') ? parseFloat(h0) : 0;   // la hauteur que Luc a donnée (pas celle que prend le texte)
+    return {n, hp, t: n.offsetTop, h: hp || Math.min(n.offsetHeight, 1), x: n.offsetLeft, w: n.offsetWidth, vrai: Math.max(n.offsetHeight, Math.ceil(plein)), texte: n.classList.contains('texte') || n.classList.contains('touche')}; })
+    .sort((a, c) => a.t - c.t);
+  let bas = 0;
+  V.forEach((e, i) => { e.nt = e.t;
+    for(let j = 0; j < i; j++){ const d = V[j]; if(d.x >= e.x + e.w || e.x >= d.x + d.w) continue; if(d.t + d.h > e.t + 2) continue;   // côte à côte, ou posés l'un sur l'autre par Luc : rien
+      e.nt = Math.max(e.nt, d.nt + d.vh + (d.hp ? Math.min(24, Math.max(4, e.t - (d.t + d.h))) : 6)); }   // l'écart d'origine (entre 4 et 24 px) ; sans hauteur donnée : 6 px, seulement s'il le faut
+    e.vh = e.texte ? e.vrai : Math.max(e.h, e.n.offsetHeight);
+    if(e.nt !== e.t) e.n.style.top = e.nt + 'px'; if(e.texte && e.vh > e.n.offsetHeight) e.n.style.height = e.vh + 'px';
+    if(!e.n.classList.contains('r-fermer')) bas = Math.max(bas, e.nt + e.vh); });
+  b.classList.toggle('pf-defile', bas > b.clientHeight + 1);
 }
 let dicPf = null;   // V104 : « Dicter » dans « Discuter avec l'IA » (la reconnaissance du navigateur, en français), avec le bandeau de la voix (comme l'application Claude)
 function dicterPf(voile){ const R = window.SpeechRecognition || window.webkitSpeechRecognition, t = voile && voile.querySelector('.r-saisie textarea');
@@ -773,12 +879,7 @@ function envoi(ctx){ if(compte()){ const T = norm(ctx.jeu).textes; dlg = 'compte
 const ADRESSE0 = 'creation-d-un-jeu-personnalise';
 function jeuDefaut(){
   const Q = k => QUESTIONS.find(q => q.cle === k);
-  const pg = (id, nom, L) => { const p = {id, nom, fonds: [{id: 'fd-' + id, nom: '', couleur: '#fff7e8', image: '', vide: true}], elements: [], mises: {tel: {}, pc: {}}};
-    L.forEach((e, i) => { e.id = id.replace(/^pp-/, 'pe-') + '-' + i; p.elements.push(e);
-      const t = e.taille || {}; delete e.taille;
-      p.mises.tel[e.id] = {x: 5, y: i*6, l: 90, h: 6, z: i, taille: t.tel || (e.type === 'texte' && e.style === 'titre' ? 40 : e.type === 'touche' ? 17 : 16)};
-      p.mises.pc[e.id] = {x: 20, y: i*6, l: 60, h: 6, z: i, taille: t.pc || (e.type === 'texte' && e.style === 'titre' ? 56 : e.type === 'touche' ? 17 : 17)}; });
-    return p; };
+  const pg = pagePf;
   const T = (t, taille) => ({type: 'texte', style: 'titre', texte: t, police: 'georgia', taille}), X = t => ({type: 'texte', style: 'normal', texte: t, police: 'arial'});
   const K = t => ({type: 'texte', style: 'normal', texte: t, petit: true});
   const Qe = k => { const q = Q(k); return Object.assign({type: 'question', texte: q.lib, cle: k, police: 'arial', rep: {ph: q.ph}}, q.plus ? {} : {plus: false}); };   // V102 (Luc : « pas de + pour les réponses uniques ») : l'occasion, le nom, l'ambiance
@@ -793,18 +894,19 @@ function jeuDefaut(){
     pg('pp-souvenirs', 'Vos souvenirs', [T('Vos souvenirs'), Qe('date'), Qe('surnom'), Qe('souvenir'), Qe('objet')].concat(nav())),
     pg('pp-pieces', 'Les pièces de la maison', [T('Les pièces de la maison'), X('Plusieurs photos par pièce : elles deviennent les décors des énigmes.'), Fi('piece', 'pieces')].concat(nav())),
     pg('pp-cachettes', 'Les cachettes', [T('Les cachettes'), X('Là où l’on pourra cacher des indices.'), Fi('cachette', 'cachettes')].concat(nav('Voir le récapitulatif'))),
+    pageStyle(),   // V107
     pg('pp-carnet', 'Ton carnet d’enquête', [K('Récapitulatif'), T('Ton carnet d’enquête'), X('Relis tes réponses, télécharge-les ou envoie-les : nous préparons ton jeu avec elles.'), To('Télécharger les réponses', 'telecharger', {dansPage: true}),
       {type: 'recap', texte: ''}, To('Retour', 'retour'), To('Envoyer mes réponses', 'envoyer')]),
     pg('pp-merci', 'Merci', [T('Merci !'), X('Nous préparons ton jeu. Tu le recevras bientôt.')])];
   const J = {id: 'j-perso', nom: 'Création d’un jeu personnalisé', personnages: [], enigmes: [], images: [], adresse: null, enLigne: null, pages, cote: [], concept: '', joueurs: 1, prix: 'gratuit',
     parcours: {style: {}, textes: {}, lien: {adresse: ADRESSE0, anciennes: []}}};
-  ajouterTete(J); ajouterAccueil(J); ajouterAmi(J); ajouterEspace(J); assurerFens(J); J.parcours.version = V_PF; return J;
+  J.parcours.styleV107 = true; ajouterTete(J); ajouterAccueil(J); ajouterAmi(J); ajouterEspace(J); assurerFens(J); J.parcours.version = V_PF; return J;
 }
 /* V103 (Luc : « Mode d'emploi, Discuter avec l'IA, Mon espace et ← Retour deviennent de vraies touches de la page ») : une fois, sur chaque page du parcours,
    elles deviennent des touches (à la place et avec l'allure qu'elles avaient) ; « ← Retour » : à côté de l'étape, dès la 2e étape (comme avant). Puis plus rien ne bouge tout seul */
 const V_PF = 104;
-function ajouterTete(J){ const T = norm(J).textes, ps = J.pages || [], etapes = ps.filter(etapeDe);
-  ps.forEach(p => { if(p.hors) return; p.elements = Array.isArray(p.elements) ? p.elements : []; p.mises = p.mises || {}; ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; });
+function ajouterTete(J, seule){ const T = norm(J).textes, ps = J.pages || [], etapes = ps.filter(etapeDe);
+  ps.forEach(p => { if(p.hors || (seule && p !== seule)) return; p.elements = Array.isArray(p.elements) ? p.elements : []; p.mises = p.mises || {}; ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; });
     const pose = (k, texte, f, extra, y) => { const id = p.id + '-t-' + k; if(p.elements.some(e => e.id === id)) return;
       p.elements.push(Object.assign({id, type: 'touche', texte, fonction: {type: f}, police: 'arial'}, extra));
       p.mises.tel[id] = {x: 0, y, l: 30, h: 5, z: 0, taille: 13}; p.mises.pc[id] = {x: 0, y, l: 20, h: 5, z: 0, taille: 15}; };
@@ -824,12 +926,28 @@ function ajouterAccueil(J){ const p = (J.pages || [])[0]; if(!p) return; p.eleme
   if(c0){ c0.texte = 'Créer un nouveau compte'; c0.fonction = {type: 'inscrire'}; c0.si = 'sans'; } else pose('inscrire', 'Créer un nouveau compte', 'inscrire', 'sans', 0);
   pose('sanscompte', 'Continuer sans compte', 'sanscompte', 'sans', .2);
   pose('reprendre', 'Reprendre mon jeu', 'reprendre', 'connecte', .1); }
+/* V107 : la page « Le style des images » (les mêmes ids partout : les réponses gardées restent à leur place) ; pagePf : une page du parcours en colonne */
+function pagePf(id, nom, L){ const p = {id, nom, fonds: [{id: 'fd-' + id, nom: '', couleur: '#fff7e8', image: '', vide: true}], elements: [], mises: {tel: {}, pc: {}}};
+  L.forEach((e, i) => { e.id = id.replace(/^pp-/, 'pe-') + '-' + i; p.elements.push(e);
+    const t = e.taille || {}; delete e.taille;
+    p.mises.tel[e.id] = {x: 5, y: i*6, l: 90, h: 6, z: i, taille: t.tel || (e.type === 'texte' && e.style === 'titre' ? 40 : e.type === 'touche' ? 17 : 16)};
+    p.mises.pc[e.id] = {x: 20, y: i*6, l: 60, h: 6, z: i, taille: t.pc || (e.type === 'texte' && e.style === 'titre' ? 56 : e.type === 'touche' ? 17 : 17)}; });
+  return p; }
+const pageStyle = () => pagePf('pp-style', 'Le style des images', [{type: 'texte', style: 'titre', texte: 'Le style des images', police: 'georgia'},
+  {type: 'texte', style: 'normal', texte: 'Comment veux-tu que soient faites les images et les vidéos de ton jeu ? Voici les styles, avec des exemples : coche celui qui te plaît le plus. Touche une image pour l’agrandir.', police: 'arial'}, elStyles(),
+  {type: 'touche', texte: 'Passer', fonction: {type: 'passer'}, police: 'arial'}, {type: 'touche', texte: 'Retour', fonction: {type: 'retour'}, police: 'arial'}, {type: 'touche', texte: 'Voir le récapitulatif', fonction: {type: 'suivant'}, police: 'arial'}]);
+/* V107 : une fois (J.parcours.styleV107), un parcours déjà fait reçoit l'étape, juste avant le carnet (rien d'autre ne bouge). La touche « Voir le récapitulatif »
+   de l'étape d'avant reste telle que Luc l'a écrite (elle mène maintenant au style). Retirée ensuite par Luc, l'étape ne revient pas */
+function ajouterStyle(J){ if(!J || !J.parcours || typeof J.parcours !== 'object' || J.parcours.styleV107) return false; J.parcours.styleV107 = true;
+  const ps = J.pages = Array.isArray(J.pages) ? J.pages : []; if(ps.concat(J.cote || []).some(p => p.id === 'pp-style' || (p.elements || []).some(e => e.type === 'styles'))) return false;
+  const c = ps.findIndex(p => !p.cote && (p.elements || []).some(e => e.type === 'recap')); const p = pageStyle();
+  ps.splice(c >= 0 ? c : ps.length, 0, p); ajouterTete(J, p); return true; }
 function assurerFens(J){ const X = J.parcours, T = norm(J).textes; if(!X.fenetres || typeof X.fenetres !== 'object') X.fenetres = {};
   FENS.forEach(k => { const W = X.fenetres[k]; if(!W || typeof W !== 'object' || !Array.isArray(W.elements)) X.fenetres[k] = fenNeuve(k, T); }); }
 // un jeu personnalisé d'avant (la V94, sans « parcours ») : ses pages sont mises de côté, le parcours proposé prend leur place (rien n'est perdu)
 function migrer(j){ if(!j || typeof j !== 'object') return jeuDefaut();
   if(j.parcours && typeof j.parcours === 'object'){ (j.pages || []).forEach(p => (p.elements || []).forEach(e => { if(e.type === 'question' && e.plus === undefined && ['occasion', 'nom', 'ambiance'].includes(e.cle)) e.plus = false; }));   // V102 (Luc) : les réponses uniques n'ont pas de +
-    const v0 = +j.parcours.version || 0; if(v0 < 103){ ajouterTete(j); ajouterAccueil(j); } if(v0 < 104){ ajouterAmi(j); const tx = j.parcours.textes; if(tx && tx.marque === 'Sur la piste') delete tx.marque; } if(v0 < V_PF) j.parcours.version = V_PF; ajouterEspace(j); reparerEspace(j); assurerFens(j); return j; }   // V104 F : une fois (j.parcours.espace)   // V103, V104 E : une fois
+    const v0 = +j.parcours.version || 0; if(v0 < 103){ ajouterTete(j); ajouterAccueil(j); } if(v0 < 104){ ajouterAmi(j); const tx = j.parcours.textes; if(tx && tx.marque === 'Sur la piste') delete tx.marque; } if(v0 < V_PF) j.parcours.version = V_PF; ajouterStyle(j); ajouterEspace(j); reparerEspace(j); assurerFens(j); return j; }   // V104 F : une fois (j.parcours.espace)   // V103, V104 E : une fois
   const d = jeuDefaut(); d.cote = (Array.isArray(j.cote) ? j.cote : []).concat(Array.isArray(j.pages) ? j.pages : []); return d; }
 /* ---------- V104 F (Luc, cahier points 29-33) : l'accès à l'application « Énigmaison » : l'accueil (S'identifier, Créer un compte, Continuer sans compte), puis « Bienvenue »
    et ses trois cartes : « Accéder à mes jeux » (Mes jeux, ou « Aucun jeu actuellement. »), « Créer un nouveau jeu » (le parcours, tel qu'il est), « Acheter un nouveau jeu »
@@ -1051,7 +1169,7 @@ function ajouterAmi(J){ const T = norm(J).textes, ps = J.pages || [];
     {type: 'touche', texte: T.amiEnvoyer, fonction: {type: 'amiEnvoyer'}, police: 'arial'}]);
   pg('pp-ami-fin', 'La page de l’ami : merci', [{type: 'texte', style: 'titre', texte: 'Merci !', police: 'georgia'}, {type: 'texte', style: 'normal', texte: 'Vos photos sont envoyées. Elles arrivent dans le jeu de la personne qui vous les a demandées.', police: 'arial'}]);
   J.pages = ps; }
-window.Parcours = Object.freeze({jeuDefaut, migrer, styleTouche, reparerEspace, estTelephone, copierTexte, ADRESSE0, ZONES, SI, zoneDe, FENS, NOMS_FEN, ROLES_PF, fenNeuve, decorer, QUESTIONS, ORDRE_IA, ANGLES, ANGLES_CHIEN, FICHES, STYLE0, TEXTES0, FONTES, tete, chien, mannequin: MQ, norm, reponses, liste, fiches, lire,
+window.Parcours = Object.freeze({LARGE, rangerFen, jeuDefaut, migrer, ajouterStyle, STYLES_IM, STYLE_IM0, N_EX, FEN_STY0, imStyle, stylesDe, fenSty, styleChoisi, panneauStyles, htmlPlanche, brancherPlanche, styleCSS, styleTouche, reparerEspace, estTelephone, copierTexte, ADRESSE0, ZONES, SI, zoneDe, FENS, NOMS_FEN, ROLES_PF, fenNeuve, decorer, QUESTIONS, ORDRE_IA, ANGLES, ANGLES_CHIEN, FICHES, STYLE0, TEXTES0, FONTES, tete, chien, mannequin: MQ, norm, reponses, liste, fiches, lire,
   rendre(scene, ctx){ CTX = ctx; rendre(scene, ctx); }, quitter(scene){ const pf = scene.querySelector(':scope > .pf'); if(pf) pf.remove(); const d = scene.querySelector(':scope > .pf-dlgs'); if(d) d.remove(); dlg = ''; },
   agir(f, ctx){ CTX = ctx; if(f.type === 'telecharger'){ telecharger(ctx.jeu); return true; } if(f.type === 'envoyer'){ envoi(ctx); return true; } if(f.type === 'passer'){ ctx.agir({type: 'suivant'}); return true; }
     if(FDLG.includes(f.type)){ dlg = f.type === 'espace' && compte() ? 'compte' : f.type; ctx.rendre(); return true; }

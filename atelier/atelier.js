@@ -53,7 +53,7 @@
      titre         ce que c'est, en clair (« La photo « La comtoise de Victor » — Minuit sonne », « Victor Delmas — De face »).
      description   la demande telle que Luc (ou l'IA) l'a écrite : le storyboard. Jamais vide (controlerFlow le vérifie).
      prompt        LE PROMPT FINAL, à coller tel quel dans Flow : la description ; « Personnages présents (décrits toujours pareil) : nom — description fixe » ;
-                   « Style du jeu : … » (la fiche « Le style du jeu ») ; « Une image fixe. » ou « Une vidéo de 8 secondes… » ; le nombre de photos d'origine jointes ;
+                   « Style du jeu : … » (la fiche « Le style du jeu ») ; « Une image fixe. » ou « Une vidéo de N secondes… » (V107 : au-delà de 8 s, ses plans de 8 s numérotés) ; le nombre de photos d'origine jointes ;
                    le format : « Format 16:9 (paysage), l'essentiel au milieu de l'image […], aucun texte, aucune lettre ni aucun chiffre écrit dans l'image. »
      personnages   les noms des personnages présents (leur description fixe est déjà dans le prompt, la même dans toutes les demandes).
      photosOrigine [{ref, url, source, nom}] (peut être VIDE : jamais un défaut) : les photos à JOINDRE dans Flow (images de référence / « ingrédients »), dans cet ordre :
@@ -85,7 +85,7 @@
         Ou sur la demande elle-même (dans son onglet, ou dans le récapitulatif) : « Déposer une image créée ».
      5. Luc choisit (« Choisir celle-ci ») : l'image prend la place de la case en attente (même élément, même place : e.image), ou la photo / la figurine de la fiche.
    CE QUI EST GARDÉ DANS LE JEU : j.styleJeu = {graphique, palette, epoque, lumiere, notes} (la fiche « Le style du jeu ») ;
-     j.flowEtat[id] = {photos: [refs ajoutées par Luc], retirees: [refs liées que Luc a retirées de cette demande], creees: [refs de la galerie], choisie: ref, refaire: bool}.
+     j.flowEtat[id] = {photos: [refs ajoutées par Luc], retirees: [refs liées que Luc a retirées de cette demande], creees: [refs de la galerie], choisie: ref, refaire: bool, duree: s (V107, vidéo), prompt: la demande Flow réécrite par Luc (V107)}.
    ========================================================================================================= */
 (function(){
 'use strict';
@@ -502,7 +502,7 @@ const REGLAGES = [
 // V29 : comment on quitte une page (le moteur les joue : « aucune » = d'un coup, comme avant)
 const TRANSITIONS = [['aucune', 'Directe'], ['flou', 'Trouble'], ['fondu', 'Fondu enchaîné'], ['noir', 'Fondu au noir'], ['glisse', 'Glissement']];
 const GALERIES = [['images', '🖼', 'Galerie photos'], ['persos', '🎭', 'Galerie des personnages'], ['voix', '🎙', 'Galerie des voix'], ['enigmes', '🗝', 'Galerie des énigmes'], ['tableaux', '🗂', 'Galerie des tableaux']];
-const TYPES = {ecran: ['▦', 'Les vidéos déjà vues'], question: ['?', 'Question'], photo: ['📷', 'Photo'], fiche: ['▤', 'Fiche'], recap: ['✎', 'Carnet'], ami: ['📷', 'Photos d’un ami'], carte: ['▢', 'Carte'], mesjeux: ['▤', 'Mes jeux'], image: ['▣', 'Image'], video: ['▶', 'Vidéo'], titre: ['T', 'Titre'], texte: ['¶', 'Texte'], touche: ['◉', 'Touche'], bloc: ['🗝', 'Bloc'], espace: ['⇕', 'Espace']};   // V37 : un bloc d'énigme ; V43 : un espace
+const TYPES = {ecran: ['▦', 'Les vidéos déjà vues'], question: ['?', 'Question'], photo: ['📷', 'Photo'], fiche: ['▤', 'Fiche'], recap: ['✎', 'Carnet'], styles: ['🎨', 'Les styles'], ami: ['📷', 'Photos d’un ami'], carte: ['▢', 'Carte'], mesjeux: ['▤', 'Mes jeux'], image: ['▣', 'Image'], video: ['▶', 'Vidéo'], titre: ['T', 'Titre'], texte: ['¶', 'Texte'], touche: ['◉', 'Touche'], bloc: ['🗝', 'Bloc'], espace: ['⇕', 'Espace']};   // V37 : un bloc d'énigme ; V43 : un espace
 const DEF = {   // la place d'un nouvel élément, en % de l'écran ; la taille du texte pour un écran de 390 px (téléphone) ou 1280 px (ordinateur)
   image: {tel: {x: 5, y: 4, l: 90, h: 28}, pc: {x: 30, y: 8, l: 40, h: 42}},
   video: {tel: {x: 5, y: 4, l: 90, h: 28}, pc: {x: 30, y: 8, l: 40, h: 42}},   // V97 : une vidéo (un élément image dont le choix est une vidéo)
@@ -516,6 +516,7 @@ const DEF = {   // la place d'un nouvel élément, en % de l'écran ; la taille 
   fiche: {tel: {x: 5, y: 30, l: 90, h: 20, taille: 16}, pc: {x: 20, y: 30, l: 60, h: 20, taille: 17}},   // V102 : une fiche dépliable du parcours (personnages, animal, pièces, cachettes)
   ami: {tel: {x: 5, y: 30, l: 90, h: 30, taille: 16}, pc: {x: 20, y: 30, l: 60, h: 30, taille: 17}},
   carte: {tel: {x: 5, y: 30, l: 90, h: 12, taille: 20}, pc: {x: 20, y: 30, l: 30, h: 20, taille: 24}}, mesjeux: {tel: {x: 5, y: 30, l: 90, h: 14, taille: 16}, pc: {x: 20, y: 30, l: 60, h: 14, taille: 17}},   // V104 F   // V104 E : la page de l'ami : les photos demandées
+  styles: {tel: {x: 5, y: 30, l: 90, h: 30, taille: 16}, pc: {x: 20, y: 30, l: 60, h: 30, taille: 17}},   // V107 : le style des images
   recap: {tel: {x: 5, y: 30, l: 90, h: 30, taille: 16}, pc: {x: 20, y: 30, l: 60, h: 30, taille: 17}}   // V102 : le carnet d'enquête (le récapitulatif)   // V94 : une demande photo (son texte, le carré de l'appareil)
 };
 const FONDS = ['#0b1513', '#000000', '#16213a', '#2b1d2e', '#33261a', '#e9e1d3'];
@@ -928,6 +929,7 @@ function completer0(p){
             concept: typeof j.concept === 'string' ? j.concept : '', chapitre: typeof j.chapitre === 'string' ? j.chapitre : '', joueurs: Math.max(1, Math.round(+j.joueurs || 1)), prix: j.prix === 'payant' ? 'payant' : 'gratuit',
             ambiance: typeof j.ambiance === 'string' ? j.ambiance : '', ambianceTexte: typeof j.ambianceTexte === 'string' ? j.ambianceTexte : '', objectif: typeof j.objectif === 'string' ? j.objectif : '',   // V86 : son concept
             ...(j.histoireIA ? {histoireIA: j.histoireIA} : {}),   // V86 : « Création de l'histoire »
+            ...(typeof j.style === 'string' && /^[a-z0-9-]{1,24}$/.test(j.style) ? {style: j.style} : {}),   // V107 : le style des images (validé : 🎨)
             ...(j.styleJeu && typeof j.styleJeu === 'object' ? {styleJeu: j.styleJeu} : {}), ...(j.difficulte ? {difficulte: j.difficulte} : {}), ...(Array.isArray(j.genres) ? {genres: j.genres} : {}),   // V104 : le style du jeu (partie C : sa fiche) ; partie B : la difficulté, les genres de réflexion
             ...(j.flowEtat && typeof j.flowEtat === 'object' ? {flowEtat: j.flowEtat} : {}),   // V104 (partie C) : les photos d'origine et les images créées de chaque demande
             ...(j.repart ? {repart: normRegl(j.repart)} : {}),   // V79 : les règles de répartition entre les téléphones
@@ -1127,6 +1129,8 @@ function brancher(){
     changer(true); montrerPartie(p, part);
   };
   m.quandPartie = (id, part) => { const p = pageCourante(); if(!p || p.type !== 'personnages') return; sel.el = id; montrerPartie(p, part); };
+  m.quandZone = (x, y) => quandZoneV107(x, y);   // V107 : un rond des différences, placé en touchant la photo
+  if(m.zoneIci) m.zoneIci(zPlace);
   m.quandSolution = s => {   // V32 : la vraie position de chacun, placée sur le plan de l'aperçu
     const p = qPagePlan(); if(!p) return; p.enigme.solution = s; changer(false);
     const n = QE().manque(QE().normaliser(p.enigme)), e = $('qSolEtat'); if(e){ e.textContent = n ? 'Il manque ' + n + ' place' + (n > 1 ? 's' : '') + ' dans la solution.' : 'La solution est complète ✓'; e.classList.toggle('ok', !n); }
@@ -1664,6 +1668,7 @@ function creerPerso(){   // V94 : le questionnaire de départ : l'accueil, le je
 function reponsesPerso(){   // les questions, ce qu'on y a répondu (dans l'essai, ou sur ce téléphone), les photos prises
   let R = {}; try{ R = JSON.parse(localStorage.getItem('jeu-perso-reponses') || '{}') || {}; }catch(e){}
   const L = []; persoJeu().pages.forEach(p => p.elements.forEach(e => {
+    if(e.type === 'styles' && window.Parcours){ const x = Parcours.stylesDe(e).find(y => y.id === Parcours.styleChoisi(e, R)); L.push('- ' + p.nom + ' — ' + (e.texte || 'Le style des images') + ' : ' + (x ? x.nom + ' (pour les images : ' + x.flow + ')' : '(pas choisi)')); return; }   // V107
     if(e.type === 'question') L.push('- ' + p.nom + ' — ' + e.texte + ' : ' + (String(R[e.id] || '').trim() || '(pas de réponse : invente au plus juste)'));
     if(e.type === 'photo') L.push('- ' + p.nom + ' — photo « ' + (e.theme || e.texte) + ' » : ' + (R[e.id] ? 'prise' : 'pas encore prise')); }));
   return L.join('\n'); }
@@ -1677,6 +1682,8 @@ async function creerPersoIA(){   // « Pour que moi, je n'ai rien à faire » : 
     let n = P.jeux.length + 1; while(P.jeux.some(x => x.nom === 'Jeu ' + n)) n++;
     const j = {id: nouvelId('j'), nom: String(o.nom || '').trim() || 'Jeu ' + n, personnages: [], enigmes: [], images: [], adresse: null, enLigne: null, pages: [pageVide('Accueil')], cote: [], concept: '', joueurs: 1, prix: 'gratuit'};
     poserConcept(j, o);
+    { let R = {}; try{ R = JSON.parse(localStorage.getItem('jeu-perso-reponses') || '{}') || {}; }catch(er){}   // V107 : le style des images choisi dans le parcours
+      const q = window.Parcours ? persoJeu().pages.flatMap(p => p.elements || []).find(e => e.type === 'styles') : null; if(q) j.style = Parcours.styleChoisi(q, R); }
     const H = normHist({histoire: String(o.histoire).trim()}); HNORM.add(H); j.histoireIA = H;
     if(Array.isArray(o.personnages)) poserListe(H, LST.persosH, o.personnages.filter(x => x && typeof x === 'object'));
     (Array.isArray(o.enigmes) ? o.enigmes : []).forEach(x => { const e = normHist({enigmes: [{}]}).enigmes[0]; if(poserEnigme(e, x)) H.enigmes.push(e); });
@@ -2050,7 +2057,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
    la largeur et la hauteur du bloc (dans le parcours : sa vraie taille) ; devant, derrière ; Bloquer / Débloquer ; le cacher ou le supprimer. Au téléphone : l'appui long */
 const ENCRES_PF = [['#113e39', 'Encre'], ['#096457', 'Vert'], ['#925117', 'Brun'], ['#b87e32', 'Or'], ['#c2412d', 'Rouge'], ['#2f6fb3', 'Bleu'], ['#14201d', 'Noir'], ['#ffffff', 'Blanc']];
 const POLICES_CTX = flux => (flux ? [['georgia', 'Georgia'], ['arial', 'Arial']] : []).concat(POLICES.map(x => [x[0], x[1]]));
-const AVEC_LETTRES = ['texte', 'touche', 'question', 'photo', 'fiche', 'carte', 'mesjeux', 'recap', 'ami'];
+const AVEC_LETTRES = ['texte', 'touche', 'question', 'photo', 'fiche', 'styles', 'carte', 'mesjeux', 'recap', 'ami'];
 function menuElement(id, x, y){
   const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
   sel.el = id;
@@ -2188,7 +2195,7 @@ const ARR_SON = [['direct', 'D\'un coup'], ['fondu', 'En fondu']], DEP_SON = [['
 const sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
 let chrOuvert = '';   // la ligne ouverte dans la Chronologie (l'id du fond ou de l'élément)
 const FAMILLES = {fond: ['Fond'], enigme: ['Énigmes'], param: ['Paramétrage'], persos: ['Les personnages'], question: ['Les questions', 'une question', 'Question'], photo: ['Les demandes photo', 'une demande photo', 'Photo'],
-  fiche: ['Les fiches', 'une fiche', 'Fiche'], recap: ['Le carnet d’enquête', 'un carnet', 'Carnet'], ami: ['Les photos demandées', 'les photos demandées', 'Photos d’un ami'], carte: ['Les cartes', 'une carte', 'Carte'], mesjeux: ['Mes jeux', 'la liste des jeux', 'Mes jeux'], parcours: ['Le parcours'], lien: ['Le lien internet'], ecran: ['L’écran commun'],   // V104 D   // V102
+  fiche: ['Les fiches', 'une fiche', 'Fiche'], recap: ['Le carnet d’enquête', 'un carnet', 'Carnet'], styles: ['Le style des images', 'les styles', 'Les styles'], ami: ['Les photos demandées', 'les photos demandées', 'Photos d’un ami'], carte: ['Les cartes', 'une carte', 'Carte'], mesjeux: ['Mes jeux', 'la liste des jeux', 'Mes jeux'], parcours: ['Le parcours'], lien: ['Le lien internet'], ecran: ['L’écran commun'],   // V104 D   // V102
   titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], image: ['Images', 'une image', 'Image'], video: ['Vidéos', 'une vidéo', 'Vidéo'], touche: ['Touches', 'une touche', 'Touche'],   // V97 : les vidéos à part (Luc : « sépare les vidéos des images »)
   son: ['Sons'], chrono: ['Chronologie de la page'], transition: ['Transition entre les pages']};   // V97 (Luc) : fond, titre, texte, image, vidéo, touche, son, chronologie, transition
 let famille = 'fond', ficheOuverte = false, cleCalques = '';
@@ -2290,7 +2297,7 @@ function rendreCalques(){
     : typ ? ['fond', typ, 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition']   // V63 : les sons, juste après les touches   // V37 (Luc : « image, texte, titre, touche, chronologie de la page, en plus de ce qu'il y a déjà ») ; V38 : le paramétrage aussi
     : estPerso(jeuCourant()) && p.espace ? ['fond', 'parcours', 'carte', 'mesjeux', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V104 F : les pages de l'espace de jeu (Bienvenue, Mes jeux…)
     : estPerso(jeuCourant()) && p.hors ? ['fond', 'parcours', 'ami', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V104 E : la page de l'ami (hors parcours)
-    : estPerso(jeuCourant()) ? ['fond', 'parcours', 'question', 'photo', 'fiche', 'recap', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V102 : le parcours (son style, ses fenêtres), les fiches, le carnet, le lien internet   // V94 : le questionnaire : ses questions, ses demandes photo
+    : estPerso(jeuCourant()) ? ['fond', 'parcours', 'question', 'photo', 'fiche', 'styles', 'recap', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V102 : le parcours (son style, ses fenêtres), les fiches, le carnet, le lien internet   // V94 : le questionnaire : ses questions, ses demandes photo
     : ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition'];
   if(!permis.includes(famille)) famille = typ && typ !== 'enigme' ? typ : 'fond';
   if(famille !== 'enigme') finSolution();
@@ -2332,9 +2339,9 @@ function rendreCalques(){
         <div class="dos-tete"${toZ ? ` data-zt="${esc(toZ)}"` : ''}><span>${x.cote ? '<b class="nom"></b><small></small>'
           : famille === 'image' || famille === 'video' ? '<b class="nom" id="imNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Le nom de l\'image"></b>'
           : famille === 'touche' ? '<b class="nom" id="toNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Ce qui est écrit sur la touche"></b>'   // V33 : son nom s'écrit ici
-          : `<b class="dos-sorte">${famille === 'titre' ? 'Le titre' : famille === 'question' ? 'La question' : famille === 'photo' ? 'La demande photo' : famille === 'fiche' ? 'La fiche' : famille === 'recap' ? 'Le carnet' : famille === 'ami' ? 'Les photos demandées' : famille === 'carte' ? 'La carte' : famille === 'mesjeux' ? 'Mes jeux' : 'Le texte'}</b>`}</span>${toZ ? ztB(toZ, 'la touche') : ''}${x.cote
+          : `<b class="dos-sorte">${famille === 'titre' ? 'Le titre' : famille === 'question' ? 'La question' : famille === 'photo' ? 'La demande photo' : famille === 'fiche' ? 'La fiche' : famille === 'recap' ? 'Le carnet' : famille === 'styles' ? 'Les styles' : famille === 'ami' ? 'Les photos demandées' : famille === 'carte' ? 'La carte' : famille === 'mesjeux' ? 'Mes jeux' : 'Le texte'}</b>`}</span>${toZ ? ztB(toZ, 'la touche') : ''}${x.cote
           ? `<button type="button" class="oeil" data-remettre="${esc(x.id)}">↩ Remettre</button>`
-          : (famille === 'titre' || famille === 'texte' || famille === 'question' || famille === 'photo' || famille === 'fiche' || famille === 'recap' || famille === 'ami' || famille === 'carte' || famille === 'mesjeux' ? `<button type="button" class="oeil oeil-ic" data-oeil="${esc(x.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}"></button>` : '')   // une image, une touche : « Sur le téléphone / Sur l'ordinateur », dans son dossier
+          : (famille === 'titre' || famille === 'texte' || famille === 'question' || famille === 'photo' || famille === 'fiche' || famille === 'recap' || famille === 'styles' || famille === 'ami' || famille === 'carte' || famille === 'mesjeux' ? `<button type="button" class="oeil oeil-ic" data-oeil="${esc(x.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}"></button>` : '')   // une image, une touche : « Sur le téléphone / Sur l'ordinateur », dans son dossier
             + '<button type="button" class="dos-suppr" id="fSuppr" title="Supprimer (ou la touche Suppr du clavier)">Supprimer</button>'}</div>
         ${x.cote ? '' : '<div class="fiche-el" id="elFiche"></div>'}</div>` : '';
     box.innerHTML = `<div class="onglets-dos${x ? ' ouvert' : ''}" role="tablist" aria-label="${esc(nom)}">${onglets}</div>${dossier}`;
@@ -2778,6 +2785,16 @@ const PLUS_Q = [['oui', 'Oui'], ['non', 'Non']];
 const SORTES_F = [['personnage', 'Des personnages'], ['animal', 'Un animal'], ['piece', 'Des pièces'], ['cachette', 'Des cachettes']];
 const segQ = (k, L, v) => `<div class="seg" data-qseg="${k}" role="group">${L.map(([x, n]) => `<button type="button" data-v="${esc(x)}" aria-pressed="${x === v}">${n}</button>`).join('')}</div>`;
 function encadreQ(e){
+  if(e.type === 'styles' && window.Parcours){ const L = Parcours.stylesDe(e), F = Parcours.fenSty(e), d = Parcours.styleChoisi(e, {});   // V107 : chaque style (son nom, son petit mot, ce que reçoivent les images), la fenêtre, celui coché au départ
+    return qTitre('Les styles') + L.map((x, i) => `<div class="gens"><p class="q-partie-t">${esc(x.nom)}${L.length > 1 ? `<button type="button" class="petit" data-sty-a="suppr|${i}">Retirer</button>` : ''}</p>`
+        + `<label class="champ"><span class="lib">Son nom</span><textarea rows="1" class="t1" data-sty-t="nom|${i}">${esc(x.nom || '')}</textarea></label>`
+        + `<label class="champ"><span class="lib">Son petit mot (sous la carte)</span><textarea rows="2" data-sty-t="note|${i}" placeholder="Rien">${esc(x.note || '')}</textarea></label>`
+        + `<label class="champ"><span class="lib">Ce que reçoivent les images (Google Flow)</span><textarea rows="2" data-sty-t="flow|${i}">${esc(x.flow || '')}</textarea></label>`
+        + `<p class="aide">Ses images d’exemple : atelier/styles/${esc(x.id)}/1.jpg à ${Parcours.N_EX}.jpg (16:9), et sa vignette v.jpg.</p></div>`).join('')
+      + `<button type="button" class="petit" data-sty-a="voir|0">🎨 Voir la fenêtre des styles</button>`
+      + `<div class="oui-non"><span class="lib">Coché au départ</span>${segQ('stydef', L.map(x => [x.id, esc(x.nom)]), d)}</div>`
+      + qTitre('La fenêtre') + [['titre', 'Le titre de la fenêtre (atelier)'], ['agrandir', 'L’aide sous le titre'], ['legendes', 'Les légendes des 5 images (séparées par « | »), lues à l’agrandissement'], ['afaire', 'Une image pas encore faite'], ['fermer', 'Fermer (lu à voix haute)']]
+        .map(([k, l]) => `<label class="champ"><span class="lib">${l}</span><textarea rows="1" class="t1" data-sty-f="${k}" placeholder="${esc(Parcours.FEN_STY0[k])}">${esc((e.fen || {})[k] || '')}</textarea></label>`).join(''); }
   if(e.type === 'question'){ const r = e.rep || (e.rep = {});
     return qTitre('L’encadré de la réponse') + `<label class="champ"><span class="lib">Ce qui est écrit dedans (avant la réponse)</span><textarea rows="1" data-qch="ph">${esc(r.ph || '')}</textarea></label>`
       + `<div class="oui-non"><span class="lib">Son fond</span>${segQ('fond', Q_FONDS, r.fond || '#fbf7ef')}</div>`
@@ -2826,10 +2843,17 @@ function brancherEncadreQ(f, e){
       else if(k === 'style'){ if(v === 'contour') e.toucheStyle = v; else delete e.toucheStyle; } else { if(v) e.toucheCouleur = v; else delete e.toucheCouleur; }
       changer(true); rendreFiche(); }); }
   const cible = k => e.type === 'question' && k !== 'theme' && k !== 'guide' && k !== 'aide' && k !== 'plus' ? (e.rep || (e.rep = {})) : e;
+  if(e.type === 'styles' && window.Parcours){   // V107
+    const L0 = () => { if(!Array.isArray(e.styles) || !e.styles.length) e.styles = Parcours.stylesDe(e).map(x => Object.assign({}, x)); return e.styles; };
+    f.querySelectorAll('[data-sty-t]').forEach(t => t.oninput = () => { const [k, i] = t.dataset.styT.split('|'), x = L0()[+i]; if(!x) return; x[k] = t.value; changer(true); });
+    f.querySelectorAll('[data-sty-f]').forEach(t => t.oninput = () => { e.fen = Object.assign({}, e.fen); if(t.value.trim()) e.fen[t.dataset.styF] = t.value; else delete e.fen[t.dataset.styF]; changer(true); });
+    f.querySelectorAll('[data-sty-a]').forEach(b => b.onclick = () => { const [k, i] = b.dataset.styA.split('|');
+      if(k === 'voir'){ Parcours.panneauStyles({styles: Parcours.stylesDe(e), textes: Parcours.fenSty(e), choisi: Parcours.styleChoisi(e, {}), lecture: true}); return; }
+      if(k === 'suppr'){ const L = L0(); if(L.length < 2) return; const x = L.splice(+i, 1)[0]; if(e.defaut === x.id) e.defaut = L[0].id; changer(true); rendreFiche(); } }); }
   f.querySelectorAll('[data-fch]').forEach(t => t.oninput = () => { const [c, k] = t.dataset.fch.split('|'); e.champs = e.champs || {}; e.champs[c] = e.champs[c] || {}; e.champs[c][k] = t.value; changer(true); });   // V102
   f.querySelectorAll('[data-qch]').forEach(t => t.oninput = () => { cible(t.dataset.qch)[t.dataset.qch] = t.value; changer(true); if(t.dataset.qch === 'theme') rendreCalques(); });
   f.querySelectorAll('[data-qseg]').forEach(g => g.addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if(!b) return; const k = g.dataset.qseg;
-    if(k === 'fct') e.fonction = {type: b.dataset.v}; else cible(k)[k] = k === 'lignes' ? +b.dataset.v : k === 'plus' ? b.dataset.v !== 'non' : b.dataset.v;   // V104 F : ce que fait une carte
+    if(k === 'fct') e.fonction = {type: b.dataset.v}; else if(k === 'stydef') e.defaut = b.dataset.v; else cible(k)[k] = k === 'lignes' ? +b.dataset.v : k === 'plus' ? b.dataset.v !== 'non' : b.dataset.v;   // V104 F : ce que fait une carte
     if(k === 'sorte' && window.Parcours){ const F = Parcours.FICHES[b.dataset.v]; e.texte = F.nom; e.cle = {personnage: 'personnages', animal: 'animal', piece: 'pieces', cachette: 'cachettes'}[b.dataset.v]; delete e.champs; setTimeout(() => { rendreCalques(); rendreFiche(); }, 0); } g.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); changer(true); }));
 }
 /* V103 (Luc : « tout doit se déplacer au pixel près comme dans les énigmes […] place libre en % ») : sur une page du parcours, chaque élément (titre, texte, case, fiche, touche)
@@ -2898,7 +2922,7 @@ function rendreFiche(){
           galerie: toBande ? `<div class="fonds-galerie q-galerie">${grilleImages('son', fs.enreg, false, jeuCourant())}</div>` : ''}, fs.enreg, fs.texte) + '</div>' : '')
       + htmlEffet(e, e.id);   // V66 : son effet visuel
   }
-  if(e.type === 'texte' || e.type === 'question' || e.type === 'photo' || e.type === 'fiche' || e.type === 'recap' || e.type === 'ami' || e.type === 'carte' || e.type === 'mesjeux'){   // un titre, un texte : son texte, puis sa ligne d'outils, puis sa voix (V94 : une question, une demande photo : pareil, puis leur encadré) (sa place, sa largeur : dans l'aperçu ; le reste : clic droit)
+  if(e.type === 'texte' || e.type === 'question' || e.type === 'photo' || e.type === 'fiche' || e.type === 'recap' || e.type === 'styles' || e.type === 'ami' || e.type === 'carte' || e.type === 'mesjeux'){   // un titre, un texte : son texte, puis sa ligne d'outils, puis sa voix (V94 : une question, une demande photo : pareil, puis leur encadré) (sa place, sa largeur : dans l'aperçu ; le reste : clic droit)
     const pol0 = e.style === 'titre' ? 'elegante' : 'simple';
     const ce = 'el|' + e.id;   // V62 : ses outils au bout de sa case (le stylo)
     f.innerHTML = `<div class="champ champ-seul"><span class="zt-l" data-zt="${esc(ce)}"><textarea id="fEcrit" rows="1" spellcheck="true" aria-label="${e.style === 'titre' ? 'Le titre' : 'Le texte'}"></textarea>${ztB(ce, e.style === 'titre' ? 'le titre' : 'le texte')}</span></div>`
@@ -3016,6 +3040,7 @@ function ajouter(g, image){
   else if(g === 'photo'){ e.type = 'photo'; const n = p.elements.filter(x => x.type === 'photo').length + 1; e.theme = 'Photo ' + n; e.texte = 'Photo ' + n; e.guide = 'aucun'; e.aide = ''; }   // V94
   else if(g === 'fiche'){ e.type = 'fiche'; e.sorte = 'personnage'; e.cle = 'personnages'; e.texte = 'Personnage'; }   // V102
   else if(g === 'recap'){ e.type = 'recap'; e.texte = ''; }   // V102
+  else if(g === 'styles' && window.Parcours){ const x = Object.assign({}, Parcours.STYLES_IM && {type: 'styles', cle: 'style', texte: 'Le style des images', styles: Parcours.STYLES_IM.map(y => Object.assign({}, y)), defaut: Parcours.STYLE_IM0}); Object.assign(e, x); }   // V107
   else if(g === 'ami'){ e.type = 'ami'; e.texte = ''; }   // V104 E
   else if(g === 'carte'){ e.type = 'carte'; e.texte = 'Une carte'; e.sous = 'Ce qu’elle propose.'; e.picto = 'livre'; e.fonction = {type: 'rien'}; e.police = 'georgia'; }   // V104 F
   else if(g === 'mesjeux'){ e.type = 'mesjeux'; e.texte = ''; }
@@ -3231,9 +3256,21 @@ function qZones(X){ const Z = X.reponse.zones || {liste: []}, E = QE();
   Z.liste.forEach((z, k) => { h += `<div class="q-perso q-case"><p class="q-case-n">${k + 1}</p>` + qChamp('Son nom', 'reponse.zones.liste.' + k + '.nom', z.nom)
     + qChamp('De gauche à droite (en %)', 'reponse.zones.liste.' + k + '.x', String(z.x)) + qChamp('De haut en bas (en %)', 'reponse.zones.liste.' + k + '.y', String(z.y))
     + `<div class="champ"><span class="lib">Sa taille</span><div class="seg">${[[5, 'Petit'], [8, 'Moyen'], [12, 'Grand']].map(([v, t]) => qPuce('zr:' + k + ':' + v, z.r === v, t)).join('')}</div></div>`
-    + `<div class="rangee"><button type="button" class="petit danger" data-a="z-:${k}">Retirer</button></div></div>`; });
+    + `<div class="rangee"><button type="button" class="petit${zPlace === k ? ' on' : ''}" data-a="zpl:${k}" aria-pressed="${zPlace === k}">${zPlace === k ? '✓ Touche la photo de l’aperçu' : '✥ Le placer en touchant la photo'}</button><button type="button" class="petit danger" data-a="z-:${k}">Retirer</button></div></div>`; });   // V107
   if(Z.liste.length < (E.MAXI_Z || 10)) h += '<button type="button" class="petit" data-a="z+">＋ Un endroit</button>';
   return h; }
+/* V107 (Luc : les ronds des différences) : « ✥ Le placer en touchant la photo » : le rond choisi (zPlace) va où l'on touche la photo dans l'aperçu (Jeu.quandZone) ; les champs en % restent */
+let zPlace = -1, zPage = '';
+function quandZoneV107(x, y){ const p = qPagePlan(); if(zPlace < 0 || !p || p.id !== zPage || !p.enigme || !p.enigme.reponse || !p.enigme.reponse.zones) return;
+  const z = p.enigme.reponse.zones.liste[zPlace]; if(!z) return; const b = v => Math.max(0, Math.min(100, Math.round(+v || 0)));
+  z.x = b(x); z.y = b(y); changer(true); rendreQ(p); }
+/* V107 : la série : « Prendre un chapitre de la galerie » : ses images, dans l'ordre de la galerie (celles de ses sous-chapitres s'il n'en a pas lui-même) */
+function imagesChap(id){ const L = imsDe(id); if(L.length) return L; const r = [], v = c => { r.push(...imsDe(c)); sousChap(c).forEach(z => v(z.id)); }; sousChap(id).forEach(z => v(z.id)); return r; }
+function brancherV107(p, box, X){
+  const d = box.querySelector('[data-schap]'); if(!d || !X.reponse || !X.reponse.serie) return; const S = X.reponse.serie, n = numeros(), E = QE();
+  const opts = [['', 'Aucun (je choisis chaque image)']].concat(chapsOrdre().map(c => [c.id, nomChap(n, c.id), imagesChap(c.id).length + ' image' + (imagesChap(c.id).length > 1 ? 's' : '')]));
+  liste(d, opts, S.chapitre || '', v => { S.chapitre = v; if(v){ const L = imagesChap(v).slice(0, E.MAXI_SERIE || 13), av = S.images || [];
+      S.images = L.map((im, k) => ({image: im.id, idee: (av[k] && av[k].idee) || im.nom || ''})); } changer(true); rendreQ(p); }); }
 function qDessin(X){ const R = X.reponse, E = QE(), S = R.serie || {images: []}, cl = R.clavier, N = (+R.essais || 7) + 1;
   let h = `<div class="champ"><span class="lib">Le dessin</span><div class="seg">${Object.entries(E.DESSINS_P || {}).map(([k, t]) => qPuce('pdessin:' + k, (R.dessin || 'potence') === k, esc(t))).join('')}</div></div>`;
   if(cl === 'lettres' || R.dessin === 'serie') h += `<div class="champ"><span class="lib">Les erreurs permises</span><div class="seg">${[3, 4, 5, 6, 7, 8, 10].map(v => qPuce('essais:' + v, R.essais === v, String(v))).join('')}</div></div>`;
@@ -3241,7 +3278,9 @@ function qDessin(X){ const R = X.reponse, E = QE(), S = R.serie || {images: []},
   if(R.dessin !== 'serie') return h;
   h += `<p class="q-aide">${esc(AIDE_SERIE)}</p>`
     + `<div class="champ"><span class="lib">Elle avance</span><div class="seg">${Object.entries(E.AVANCE_S || {}).map(([k, t]) => qPuce('savance:' + k, S.avance === k, esc(t))).join('')}</div></div>`
-    + (S.avance === 'temps' ? `<div class="champ"><span class="lib">Une image toutes les</span><div class="seg">${[10, 15, 20, 30, 45, 60].map(v => qPuce('ssec:' + v, S.secondes === v, v + ' s')).join('')}</div></div><p class="q-aide">Avec le temps : à la catastrophe, tout repart et un indice est offert.</p>` : '')
+    + (S.avance === 'temps' ? `<div class="champ"><span class="lib">Une image toutes les</span><div class="seg">${[10, 15, 20, 30, 45, 60].map(v => qPuce('ssec:' + v, S.secondes === v, v + ' s')).join('')}</div></div><p class="q-aide">Avec le temps : à la catastrophe, tout repart et un indice est offert.</p>`
+      + qChamp('Le sablier ({s} : les secondes qui restent)', 'reponse.sablier', R.sablier == null ? E.SABLIER0 : R.sablier, true) : '')   // V107 : le sablier visible
+    + `<div class="champ"><span class="lib" id="qSChapL">Prendre un chapitre de la galerie</span><div class="q-liste" data-schap="1" data-lab="qSChapL"></div></div>`   // V107 : une série réutilisable
     + qChamp('À la catastrophe (le message)', 'reponse.serie.fin', S.fin || '');
   if(S.images.length && S.images.length < N) h += `<p class="q-etat">La série a ${S.images.length} image${S.images.length > 1 ? 's' : ''} pour ${N - 1} erreurs permises : il en faudrait ${N} ; certaines resteront plus longtemps.</p>`;
   h += `<span class="lib">Les images, dans l’ordre (${S.images.length})</span>`;
@@ -3416,8 +3455,8 @@ function aFaireQ(X){   // les photos et figurines qui manquent à l'énigme, ave
     else if(R.sorte === 'images') R.liste.forEach((e, i) => { if(!e.photo) L.push({quoi: 'L’image ' + (i + 1) + (e.texte ? ' : ' + e.texte : ''), idee: e.photoIdee || '', bloc: 'ordre', k: 'case', i}); }); }
   return L;
 }
-function demandeImage(X, it){
-  const ctx = 'C’est pour « ' + X.titre + ' », une énigme d’un jeu d’enquête. ';
+function demandeImage(X, it){ const st = phraseStyle(jeuCourant());   // V107 : le style des images validé du jeu
+  const ctx = 'C’est pour « ' + X.titre + ' », une énigme d’un jeu d’enquête. ' + (st ? 'Le style des images : ' + st + '. ' : '');
   if(it.k === 'pion') return 'Crée l’image d’une figurine de jeu de société (un pion), en pied, vue un peu de dessus, posée sur un socle rond, sur un fond uni et clair, sans aucun texte. Format paysage 16:9, la figurine bien au milieu, avec de l’espace autour. ' + ctx + 'La figurine : ' + it.idee;
   if(it.k === 'carte') return 'Crée une photo réaliste pour une carte de jeu (comme au « Qui est-ce ? »), au format paysage 16:9, sans aucun texte écrit dans l’image, le sujet bien au milieu (l’image sera recadrée en carré). ' + ctx + 'La carte : ' + it.idee;   // V47
   if(it.k === 'puzzle') return 'Crée une photo réaliste pour un puzzle, au format paysage 16:9, sans aucun texte écrit dans l’image : très détaillée, avec des couleurs et des formes variées dans toute l’image (pour qu’on reconnaisse chaque morceau). ' + ctx + 'Ce qu’elle doit montrer : ' + it.idee;
@@ -3908,7 +3947,8 @@ function dossierQ(p, X, b){
         if(k === 'pluriel'){ const w = pieDanger(X); if(w) x += `<p class="q-etat">${esc(w)}</p>`; }
         x += qChamp('Le message quand il se déclenche', 'pieges.' + k + '.message', z.message, true);
         if(X.astuces && k === 'lampe') x += qChamp('La touche pour rallumer', 'astuces.allumer', X.astuces.allumer, true);   // V106
-        if(X.astuces && k === 'temoin') x += qChamp('Quand le témoin ne veut plus parler', 'astuces.presse', X.astuces.presse, true); }
+        if(X.astuces && k === 'temoin') x += qChamp('Quand le témoin ne veut plus parler', 'astuces.presse', X.astuces.presse, true);
+        if(k === 'chrono' && X.reponse) x += qChamp('Le sablier ({s} : les secondes qui restent)', 'reponse.sablier', X.reponse.sablier == null ? E.SABLIER0 : X.reponse.sablier, true); }   // V107 : le sablier visible
       apres.push(['Piège ' + (i + 1) + ' : ' + E.nomP(d, so), x]); });
     if(L.length){ apres.push(['L’annonce', `<p class="q-aide">${esc(AIDE_ANNONCE_P)}</p>`   // V104 (Luc) : « Le joueur est-il informé des pièges ? Oui / Non » ; Non : aucune annonce
         + `<div class="champ q-pginf"><span class="lib">Le joueur est-il informé des pièges ?</span><div class="seg">${qPuce('pginf:oui', P.informer, 'Oui')}${qPuce('pginf:non', !P.informer, 'Non')}</div></div>`
@@ -3928,10 +3968,11 @@ function dossierQ(p, X, b){
   if(b.id === 'reponse' && X.astuces) apres.push(['Les mots de la fin', qChamp('Une réponse donnée, quand d’autres manquent', 'astuces.enregistre', X.astuces.enregistre) + qChamp('La touche pour rejouer (quand il n’y a pas de suite)', 'astuces.rejouer', X.astuces.rejouer), 'mots']);   // V102 : « ✓ Réponse enregistrée », « Rejouer »
   if(b.id === 'reponse' && ['grille', 'plan', 'ordre'].includes(X.modele) && X.astuces){ const k = X.modele === 'plan' ? 'pion' : X.modele === 'ordre' ? 'glisse' : 'mur';   // V101 : les petits messages du jeu (avant : écrits dans le moteur)
     apres.push(['Les petits messages du jeu', `<p class="q-aide">${esc(AIDE_ASTUCE)}</p>` + qChamp({mur: 'Contre un mur', pion: 'Quand aucun pion n’est choisi', glisse: 'Pour glisser une vignette'}[k], 'astuces.' + k, X.astuces[k], true) + fenOuvre('astuce', 'Les petits messages du jeu', X.astuces[k])]); }
+  if(qPartageIci(X, b)) apres.push(['À plusieurs téléphones', qPartage(X)]);   // V107 (étape 3 du plan) : une seule partie partagée, ou chacun sa copie
   if(b.id !== 'indices' && b.id !== 'pieges' && (eb || p.sousDe) && !b.cache) apres.push(['La zone', `<p class="q-aide">${esc(AIDE_ZONE)}</p>` + zoneOuvre(b.id, 'Fond, textes, images')]);   // V98 : chaque bloc : sa zone
   const partieT = ([t, x, part]) => part && part.indexOf('msg:') === 0 ? qMsgPart(X, part.slice(4), t, x, eb)   // V62 : un message
     : !part || !ZC || ZC.seuls.has(part) ? qTitre(t) + x : ztTitre(t, 'p|' + eb.id + '|' + part, qPartie(eb, part, 'q')) + x;   // une partie (les chiffres, les touches…) : ses outils au bout de son titre
-  const rp = b.id === 'reponse' && X.modele === 'simple' ? qRepPlus(X) : '';   // V86 : « Ajouter une réponse »
+  const rp = b.id === 'reponse' && X.modele !== 'grille' ? qRepPlus(X) : '';   // V86 : « Ajouter une réponse » ; V107 : aussi après des cartes, un ordre, le plan (elle compte)
   if(!eb) return h + apres.map(partieT).join('') + rp;
   const m = mise(p, format, eb.id);
   h += apres.map(partieT).join('') + rp;   // V40 : chaque partie : son contenu ; V62 : son allure au bout de sa case, ou de son titre
@@ -4626,6 +4667,11 @@ function gestionV106(X){ const R = X.reponse, E = QE(), ens = R.ensemble === 'to
     + qChamp('Le compteur ({n} trouvées, {t} en tout)', 'reponse.compteur', R.compteur || '')
     + qChamp(ens === 'toutes' ? 'En attente, chacune enregistrée ({n} : celles qui restent)' : 'En attente ({n} : celles qui restent ; le texte de la fenêtre)', ens === 'toutes' ? 'reponse.attenteT' : 'reponse.attente', ens === 'toutes' ? R.attenteT || '' : R.attente || '', true)
     + (ens === 'toutes' ? qChamp('Toutes données, pas toutes justes ({n} justes sur {t})', 'reponse.justes', R.justes || '') : ''); }
+/* V107 (étape 3 du plan) : à plusieurs téléphones : une seule partie partagée (chaque lettre, chiffre, carte écartée, case échangée se voit chez tous) ou chacun sa copie */
+const qPartageIci = (X, b) => { const E = QE(); return !!(E && E.PARTAGES && E.PARTAGES.includes(E.sorteP(X))) && b.id === (X.modele === 'ordre' ? 'ordre' : 'reponse'); };
+function qPartage(X){ const E = QE(), v = X.partage === 'chacun' ? 'chacun' : 'commun';
+  return `<div class="champ"><div class="seg">${Object.entries(E.PARTAGE).map(([k, t]) => qPuce('partage:' + k, v === k, esc(t))).join('')}</div></div>`
+    + `<p class="q-aide">${v === 'commun' ? 'Ce qu’un joueur fait (une lettre, un chiffre, une carte écartée, deux cases échangées) se voit tout de suite sur les autres téléphones.' : 'Chaque téléphone joue sa propre copie ; le premier qui trouve fait gagner tout le monde.'}</p>`; }
 function supprimerEnigme1(p){   // V99 : Énigme 1 supprimée : l'Énigme 2 prend sa place ; sans autre énigme, la page redevient un tableau (ses éléments restent)
   const X = p && p.enigme; if(!X) return; finSolution(); const L = (X.plus && X.plus.reponses) || [], k = L.findIndex(r => r && r.enigme && r.enq);
   if(k >= 0){ const N = L[k].enq; N.plus = N.plus || {}; N.plus.reponses = L.filter((r, i) => i > k && r && r.enigme); N.troncV99 = true; N.tronc = Q_TRONC0.slice();
@@ -4700,6 +4746,7 @@ function rendreQ(p){
   if($('qChoix')) liste($('qChoix'), optsEnigmes(), q ? q.id : '', qChoisir);   // V106 : rangée par thèmes
   ZC = null;   // V62
   brancherRepPlus(p, box);   // V86
+  brancherV107(p, box, X);   // V107 : le chapitre de la série
   box.querySelectorAll('[data-intc]').forEach(g => { const c = [X.cartes].concat(X.plus.cartes || []).flatMap(C => C.liste || []).find(z => z.id === g.dataset.intc); if(c) brancherInt(g, c, null); });   // V86 : les photos des cartes
   box.querySelectorAll('[data-into]').forEach(g => { const R = X.ordre; if(!R) return; const c = g.dataset.into === 'puzzle' ? R : R.liste[+g.dataset.into]; if(c) brancherInt(g, c, null); });   // V89 : les images à ranger, la photo du puzzle
   if(qOutil === 'gpt') brancherGPT(p);   // V44
@@ -4928,6 +4975,8 @@ function brancherQ(){
     else if(act === 'z+'){ const L = X.reponse.zones.liste; L.push({x: 20 + (L.length*17)%60, y: 30 + (L.length*23)%40, r: 8, nom: 'Endroit ' + (L.length + 1)}); }
     else if(act === 'z-'){ X.reponse.zones.liste.splice(k, 1); }
     else if(act === 'zr'){ const z = X.reponse.zones.liste[k]; if(z) z.r = +y; }
+    else if(act === 'zpl'){ zPlace = zPlace === k ? -1 : k; zPage = p.id; const m = M(); if(m && m.zoneIci) m.zoneIci(zPlace); rendreQ(p); return; }   // V107 : placer ce rond en touchant la photo de l'aperçu
+    else if(act === 'partage'){ if(x === 'chacun') X.partage = 'chacun'; else delete X.partage; }   // V107 : à plusieurs téléphones
     else if(act === 'pdessin'){ X.reponse.dessin = x === 'serie' ? 'serie' : 'potence'; }   // V106 : la série catastrophe
     else if(act === 'savance'){ X.reponse.serie.avance = x === 'temps' ? 'temps' : 'erreurs'; }
     else if(act === 'ssec'){ X.reponse.serie.secondes = k; }
@@ -5050,7 +5099,7 @@ function brancherP(){
    « présentation générale » (une carte par personnage, bloc « f-<son id> ») ou « un à un » (un personnage à la fois, une partie de sa fiche par bloc). ---------- */
 const AIDE_FICHE = {nom: 'Mettre le nom (ex. : Jeanne Vignal)', role: 'Mettre son âge et son métier (ex. : 76 ans, ancienne propriétaire du manoir)', resume: 'Mettre ce qu\'on retient de lui : son lien avec l\'affaire',
   histoire: 'Mettre son histoire : qui est-il ? Que faisait-il ce soir-là ? Que cache-t-il ? Trois à six phrases : sa voix les lit.',
-  videoIdee: 'Mettre ce que doit montrer sa vidéo (ex. : il se tient devant l\'horloge, regarde la caméra et se présente ; 8 secondes, Google Flow)',
+  videoIdee: 'Mettre ce que doit montrer sa vidéo (ex. : il se tient devant l\'horloge, regarde la caméra et se présente, ce qu\'il dit ; 16 secondes, Google Flow)',
   photoIdee: 'Mettre ce que doit montrer sa photo (ex. : une femme de 76 ans, cheveux gris relevés, châle bordeaux, devant une bibliothèque ; lumière de bougie)', pionIdee: 'Mettre ce que doit montrer sa figurine (ex. : la même, en pied, vue d\'un peu au-dessus, sur un socle rond, fond uni)'};   // V43 ; V54 : « Mettre … »
 const AIDE_IMG = {photo: 'Un portrait en buste, de face, bien éclairé ; couché (16:9), le visage au milieu.', pion: 'Sa figurine en pied, détourée : elle lui sert de pion sur le plan.',
   video: 'Il se présente lui-même, avec le son. Dans le jeu, toucher sa carte la montre en grand.'};
@@ -5651,9 +5700,10 @@ const OBJECTIFS = [['enquete', 'Enquête criminelle', 'Un objet précieux a ét�
   ['evasion', 'S’échapper', 'Les joueurs sont enfermés : chaque énigme ouvre une porte, jusqu’à la sortie, avant que le temps ne soit écoulé.'],
   ['tresor', 'Chasse au trésor', 'Une vieille carte mène à un trésor caché : chaque énigme donne le chemin vers l’étape suivante.'],
   ['sauver', 'Sauver quelqu’un', 'Quelqu’un a besoin d’aide : les joueurs réunissent des indices pour le retrouver à temps.']];
-let jOng = 'concept';
+let jOng = 'concept'; var medOng = {};   // V107 : l'onglet ouvert de « Les images » (style, images, vidéos), par jeu
 const J_NOMS = {concept: 'Son concept', histoire: 'Création de l’histoire', persosH: 'Les personnages', tableauxH: 'Les tableaux', enigmesH: 'Les énigmes', images: 'Les images', videos: 'Les vidéos', ligne: 'Mise en ligne'};
 function choisirJOng(k){ jOng = J_NOMS[k] ? k : 'concept';
+  { const j0 = jeuCourant(); if(j0 && jOng === 'videos') medOng[j0.id] = 'videos'; else if(j0 && jOng === 'images' && medOng[j0.id] === 'videos') medOng[j0.id] = 'images'; }   // V107 : l'onglet du haut ouvre le bon des trois
   document.querySelectorAll('#jFam [data-jf]').forEach(b => { const o = b.dataset.jf === jOng; b.setAttribute('aria-selected', String(o)); b.tabIndex = o ? 0 : -1; });
   document.querySelectorAll('#p-jeu [data-jo]').forEach(d => { d.hidden = d.dataset.jo !== jOng; });
   $('jTitreFam').textContent = J_NOMS[jOng]; if(window.majFlechesJ) majFlechesJ(); majDiscussion(); if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'enigmesH'){ rendreEnigmesIA(); const j0 = jeuCourant(), H0 = j0 && histDe(j0), e0 = H0 && enigmeSel(H0); if(e0 && e0.modele && !e0.echange.length) demarrerEnigme(e0, debutEnigme(H0, e0)); } if(jOng === 'persosH'){ rendreListeH('persosH'); rendreGens(); } if(jOng === 'tableauxH') rendreTableauxIA(); if(LST && LST[jOng]) autoListe(jOng); if(jOng === 'images'){ rendreImagesH(); autoImages(); } if(jOng === 'videos'){ rendreVideosJ(); autoVideos(); } }
@@ -5695,43 +5745,47 @@ $('jIntegrer').onclick = () => $('afPlusieurs').click();   // V88 : chaque photo
 var vidSel = {};   // la vidéo ouverte, pour chaque jeu
 function videosH(H, j){ const L = [], pg = j ? new Set(toutes(j).map(p => p.ia).filter(Boolean)) : null; H.tableaux.forEach((x, t) => { if(pg && pg.has(x.id)) return; lignesDe(x.videos).forEach((q, i) => L.push({x, t, i, quoi: q, dem: (x.videosD || [])[i] || '', id: x.id + ':' + i})); }); return L; }   // V104 partie C : j donné : seulement les tableaux qui n'ont pas encore leur page (les autres ont leurs cases)
 function ecrireVideo(x, i, quoi){ const V = lignesDe(x.videos); V[i] = quoi.replace(/\n+/g, ' '); x.videos = V.join('\n'); }
-function rendreVideosJ(){ const j = jeuCourant(), z = $('jVideos'); if(!j || !z) return; const H = histDe(j), V = videosH(H, j), haut = $('panneau') ? $('panneau').scrollTop : 0;
+function rendreVideosJ(z0){ const j = jeuCourant(); if(!j) return; const z = z0 || $('jVideos'); if(!z) return;   // V107 : z0 = la place de « Les images » (onglet Vidéos ouvert là)
+  if(!z0 && medDe(j) !== 'videos'){ rendreMed(j, z, medDe(j)); return; }
+  const H = histDe(j), V = videosH(H, j), haut = $('panneau') ? $('panneau').scrollTop : 0;
   const v = V.find(y => y.id === vidSel[j.id]) || V[0] || null; vidSel[j.id] = v ? v.id : '';
-  let h = H.lance || !H.tableaux.length ? '' : '<div class="rangee img-lancer"><button type="button" class="petit" id="vidLancer">Lancer les propositions de vidéos</button></div>';
-  h += htmlRecap(j, H, 'video');   // V104 partie C : le récapitulatif de toutes les vidéos (les mêmes cases que dans leur onglet)
+  let h = htmlMedOnglets(j, H, 'videos') + '<div class="dossier med-dossier" role="tabpanel">' + (H.lance || !H.tableaux.length ? '' : '<div class="rangee img-lancer"><button type="button" class="petit" id="vidLancer">Lancer les propositions de vidéos</button></div>');   // V107 : les trois onglets
+  h += htmlMedLignes(j, H, 'video');   // V107 : une ligne par vidéo (son lieu, ce qu'elle montre, sa page, sa place, sa durée, sa demande Flow)
   if(!H.tableaux.length) h += '<p class="aide">Les vidéos se mettent dans les tableaux : crée d’abord les tableaux (onglet « Les tableaux »), ou parle à l’IA.</p>';
   else if(V.length || !H.lance){   // les vidéos proposées pour des tableaux qui n'ont pas encore leur page : leur demande, en attendant leur case
     h += qTitre('Avant leurs pages') + '<div class="onglets-dos' + (v ? ' ouvert' : '') + '" role="tablist" aria-label="Les vidéos">' + V.map((y, k) => `<button type="button" role="tab" class="dos" data-vsel="${esc(y.id)}" aria-selected="${y === v}" title="${esc(y.x.titre || '')}">Vidéo ${k + 1}<small>${esc(y.x.titre || 'Tableau ' + (y.t + 1))}</small></button>`).join('')
       + '<button type="button" class="dos ajout" id="vidAjout" aria-label="Ajouter une vidéo">＋</button></div>';
     if(v) h += `<div class="dossier ien-dossier" role="tabpanel"><div class="ien-tete"><b class="ien-num">Vidéo ${V.indexOf(v) + 1} :</b><span class="ien-nom">${esc(v.x.titre || 'Tableau ' + (v.t + 1))}</span><button type="button" class="dos-suppr" id="vidSuppr">Supprimer</button></div>`
       + `<label class="champ"><span class="lib">Ce qu’elle montre</span><textarea rows="2" data-vk="quoi" placeholder="Ex. : la porte du grenier s’ouvre toute seule">${esc(v.quoi)}</textarea></label><hr class="j-trait">`
-      + `<label class="champ"><span class="lib">La demande pour Google Flow</span><textarea rows="4" data-vk="dem" placeholder="Ce qui bouge, la caméra, la lumière, 8 secondes">${esc(v.dem)}</textarea></label></div>`;
+      + `<label class="champ"><span class="lib">La demande pour Google Flow</span><textarea rows="4" data-vk="dem" placeholder="La scène : ce qu’on voit, ce qui bouge, la caméra, ce qui se dit ; 16 s : Plan 1 (0–8 s)…, Plan 2 (8–16 s)…">${esc(v.dem)}</textarea></label></div>`;
     else h += '<p class="aide">Pas encore de vidéo : ＋, ou demande à l’IA (au milieu).</p>';
   }
-  z.innerHTML = h;   // V104 partie C : plus de « Pour faire les vidéos » ni de « Copier la phrase »
+  z.innerHTML = h + '</div>';   // V104 partie C : plus de « Pour faire les vidéos » ni de « Copier la phrase »
   z.querySelectorAll('[data-vk]').forEach(t => t.oninput = () => { if(!v) return;
     if(t.dataset.vk === 'quoi') ecrireVideo(v.x, v.i, t.value); else { const D = Array.isArray(v.x.videosD) ? v.x.videosD : (v.x.videosD = []); while(D.length <= v.i) D.push(''); D[v.i] = t.value; }
     changer(false); });
   if($('panneau')) $('panneau').scrollTop = haut;
   rendreDiscussion(); }
-$('jVideos').addEventListener('click', ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j), V = videosH(H, j), v = V.find(y => y.id === vidSel[j.id]);
+const clicVideos = ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j), V = videosH(H, j), v = V.find(y => y.id === vidSel[j.id]);
   if(b.dataset.vsel){ vidSel[j.id] = b.dataset.vsel; rendreVideosJ(); return; }
   if(b.id === 'vidAjout'){ const x = (v && v.x) || H.tableaux[H.tableaux.length - 1]; if(!x) return; const L0 = lignesDe(x.videos); L0.push('Une vidéo ' + (L0.length + 1)); x.videos = L0.join('\n'); vidSel[j.id] = x.id + ':' + (L0.length - 1); suivreTableau(j, x); changer(!!toutes(j).find(q => q.ia === x.id)); rendreVideosJ(); return; }   // V104 partie C : sa page a déjà sa case
   if(b.id === 'vidSuppr' && v){ demander('Supprimer cette vidéo ?', '« ' + v.quoi + ' » sort de son tableau.', 'Supprimer', () => { const L0 = lignesDe(v.x.videos); L0.splice(v.i, 1); v.x.videos = L0.join('\n'); if(Array.isArray(v.x.videosD)) v.x.videosD.splice(v.i, 1); vidSel[j.id] = ''; changer(false); rendreVideosJ(); }); return; }
-  if(b.id === 'vidLancer'){ lancerImagesHist(j, H, 'videos'); return; }
-});
+  if(b.id === 'vidLancer'){ if(!styleIm(j)){ ouvrirStyles(j, () => lancerImagesHist(j, H, 'videos')); return; } lancerImagesHist(j, H, 'videos'); return; }   // V107 : le style d'abord
+};
+$('jVideos').addEventListener('click', clicVideos); $('jImgSerie').addEventListener('click', ev => { if(ev.target.closest('[data-vsel], #vidAjout, #vidSuppr, #vidLancer')) clicVideos(ev); });
 function systemeVideos(j, H){
   const T0 = H.tableaux.map(x => ({titre: x.titre, texte: x.texte, image: x.image, videos: lignesDe(x.videos), demandes: x.videosD || []})), v = videosH(H).find(y => y.id === vidSel[j.id]);
   return 'Tu es le réalisateur des jeux d’énigmes de l’atelier de Luc. Tu parles avec Luc en français : court, chaleureux, tutoiement.\n\n'
     + 'LA BIBLE DU JEU :\n' + bibleJeu(j) + persosTexte(H)
     + '\nLes tableaux, avec leurs vidéos (ce qu’elles montrent) et leurs demandes déjà écrites : ' + JSON.stringify(T0) + '\n'
     + (v ? 'Luc regarde « Vidéo ' + (videosH(H).indexOf(v) + 1) + ' » (' + v.quoi + ', dans « ' + (v.x.titre || '') + ' ») : quand il dit « elle », c’est d’elle qu’il parle.\n' : '')
-    + '\nTon travail : avec Luc, choisir les vidéos du jeu (quelques-unes, là où une image qui bouge aide l’histoire : une porte qui s’ouvre, un personnage qui parle…) et écrire la demande de chacune pour Google Flow : 8 secondes, ce qui bouge, la caméra, la lumière, le son, dans le style de l’ambiance ; un personnage est décrit comme dans ses images. La 1re fois, fais tout de suite une proposition complète.\n'
-    + 'Quand les vidéos changent, mets à la fin de ta réponse la version COMPLÈTE entre <videos> et </videos>, seulement ce JSON, un objet par tableau, dans l’ordre des tableaux : {"tableaux": [{"titre": "…", "videos": ["ce qu’elle montre, une phrase"], "demandes": ["la demande pour Google Flow"]}]} (un tableau sans vidéo : des listes vides). Ne recopie jamais ce JSON ailleurs.\n' + AIGUILLE;
+    + '\nTon travail : avec Luc, choisir les vidéos du jeu (quelques-unes, là où une image qui bouge aide l’histoire : une porte qui s’ouvre, un personnage qui parle…) et écrire la demande de chacune pour Google Flow : une vraie scène qui raconte quelque chose (pas un plan qui donne à peine l’eau à la bouche), avec ce qui se dit (les paroles, ou le texte affiché), de la durée qu’il faut : 8 s seulement pour un plan simple (une porte qui s’ouvre), sinon 16, 24, 32 s ou plus ; au-delà de 8 s, écris-la en plans de 8 s qui se suivent (« Plan 1 (0–8 s) : … », « Plan 2 (8–16 s) : … »), même lieu, mêmes personnages, même style ; ce qui bouge, la caméra, la lumière, le son, dans le style de l’ambiance ; un personnage est décrit comme dans ses images. La 1re fois, fais tout de suite une proposition complète.\n'
+    + 'Quand les vidéos changent, mets à la fin de ta réponse la version COMPLÈTE entre <videos> et </videos>, seulement ce JSON, un objet par tableau, dans l’ordre des tableaux : {"tableaux": [{"titre": "…", "videos": ["ce qu’elle montre, une phrase"], "demandes": ["la demande pour Google Flow (ses plans si elle dure plus de 8 s)"], "durees": [16]}]} (un tableau sans vidéo : des listes vides). Ne recopie jamais ce JSON ailleurs.\n' + AIGUILLE;
 }
 function poserVideos(H, o){ let n = 0;
   (Array.isArray(o.tableaux) ? o.tableaux : []).forEach((y, i) => { const x = (y && H.tableaux.find(t => t.titre && t.titre === y.titre)) || H.tableaux[i]; if(!x || !y) return;
-    if(Array.isArray(y.videos)){ x.videos = y.videos.map(t => String(t).replace(/\n+/g, ' ')).join('\n'); n++; } if(Array.isArray(y.demandes)){ x.videosD = y.demandes.map(String); n++; } suivreTableau(jeuCourant(), x); });
+    if(Array.isArray(y.videos)){ x.videos = y.videos.map(t => String(t).replace(/\n+/g, ' ')).join('\n'); n++; } if(Array.isArray(y.demandes)){ x.videosD = y.demandes.map(String); n++; }
+    if(Array.isArray(y.durees)){ x.videosT = y.durees.map(dureeVideo); n++; } suivreTableau(jeuCourant(), x); });   // V107 : la durée de chaque vidéo, choisie par l'IA
   return n > 0; }
 /* V104 partie C (« plus aucune demande ne reste sans sa case ») : un tableau qui a déjà sa page : ses photos et ses vidéos proposées gardent leur case en attente ;
    une nouvelle en reçoit une (posée sous le reste : rien de ce que Luc a placé ne bouge), la demande d'une case pas encore choisie suit */
@@ -5739,9 +5793,9 @@ function suivreTableau(j, x){ const p = j && x && toutes(j).find(q => q.ia === x
   const F = (p.fonds || [])[0], fd = String(x.fond || '').trim(); if(F && !F.image && fd && F.montrer !== fd){ F.montrer = fd; n++; }
   [[lignesDe(x.photos), x.photosD || [], false], [lignesDe(x.videos), x.videosD || [], true]].forEach(([L, D, vi]) => {
     const E = (p.elements || []).filter(e => e.type === 'image' && typeof e.attente === 'string' && !!e.video === vi);
-    L.forEach((t, k) => { const m = String(D[k] || t).trim(), e = E[k];
-      if(e){ if(!e.image && (e.montrer !== m || e.attente !== t)){ e.montrer = m; e.attente = t; n++; } }
-      else { poserElementIA(p, {sorte: vi ? 'video' : 'image', titre: t, storyboard: m}); n++; } }); });
+    L.forEach((t, k) => { const m = String(D[k] || t).trim(), e = E[k], du = vi && Array.isArray(x.videosT) && x.videosT[k] ? dureeVideo(x.videosT[k]) : 0;   // V107 : la durée choisie par l'IA suit la case
+      if(e){ if(!e.image && (e.montrer !== m || e.attente !== t)){ e.montrer = m; e.attente = t; n++; } if(du && !e.duree){ e.duree = du; n++; } }
+      else { poserElementIA(p, {sorte: vi ? 'video' : 'image', titre: t, storyboard: m}); const e2 = (p.elements || []).filter(y => y.type === 'image' && typeof y.attente === 'string' && !!y.video === vi)[k]; if(e2 && du) e2.duree = du; n++; } }); });
   return n; }
 const VID_DEM = 'Propose-moi les vidéos du jeu et écris leurs demandes.';
 function autoVideos(){ const j = jeuCourant(); if(!j) return; const H = histDe(j); if(H.tableaux.length && !H.vidchange.length && !H.tableaux.some(x => (x.videosD || []).some(Boolean))) demarrerSujet(VID_DEM); }
@@ -5896,7 +5950,7 @@ var LST = {
   tableauxH: {k: 'tableaux', fil: 'techange', tag: 'tableaux', un: 'Tableau', z: 'jTableauxH', ch: TABL_CH, titre: 'Les tableaux', maj: '↻ Les tableaux sont mis à jour.',
     dem: 'Propose les tableaux du jeu.', carte: ['✨ Que l’IA propose les tableaux', 'Elle les propose d’après l’histoire, les énigmes et les personnages : titre, texte, images, touches, son.'],
     acc: 'Les tableaux racontent l’histoire, entre les énigmes. L’IA les propose ; dis-lui ce que tu veux changer : elle l’écrit à droite.',
-    forme: '[{"titre": "court", "texte": "ce que le joueur lit, 2 à 4 phrases", "image": "l’image de fond : le lieu, la lumière, l’essentiel au milieu, en paysage", "photos": "une photo par ligne, ou \"\"", "videos": "une vidéo par ligne, ou \"\"", "touches": "une touche par ligne (ce qu’elle dit), au moins une", "son": "le son du tableau, ou \"\""}]',
+    forme: '[{"titre": "court", "texte": "ce que le joueur lit, 2 à 4 phrases", "image": "l’image de fond : le lieu, la lumière, l’essentiel au milieu, en paysage", "photos": "une photo par ligne, ou \"\"", "videos": "une vidéo par ligne (une vraie scène, avec ce qui se dit, et sa durée : 8, 16, 24 s…), ou \"\"", "touches": "une touche par ligne (ce qu’elle dit), au moins une", "son": "le son du tableau, ou \"\""}]',
     tache: 'les tableaux du jeu : les pages qui racontent l’histoire entre les énigmes (le début, des passages entre les énigmes, la fin), chacun avec son image de fond, ses photos et vidéos si besoin, ses touches et son son'}};
 function nouvItem(L){ return Object.assign({id: nouvelId(L.k === 'personnages' ? 'pn' : 't'), ok: false}, ...L.ch.map(([c]) => ({[c]: ''})),
   L.k === 'tableaux' ? {fond: '', photosD: [], videosD: []} : Object.fromEntries(PERSO_IM.map(([c]) => [c, '']))); }   // V93 : aussi ses demandes d'images
@@ -6016,7 +6070,8 @@ function demarrerSujet(msg){   // la 1re fois : l'IA propose d'elle-même
 const demarrerEnigme = (e, msg) => { if(e) demarrerSujet(msg); };
 function autoListe(id){ const j = jeuCourant(), L = LST[id]; if(!j || !L) return; const H = histDe(j); if(!H[L.k].length && !H[L.fil].length && H.histoire.trim()) demarrerSujet(L.dem); }
 const sansEtoiles = t => String(t || '').replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?![*\w])/g, '$1$2');   // V100 : les cases de droite n'ont pas de gras : le texte seul
-const mdLeger = t => esc(t).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?![*\w])/g, '$1<i>$2</i>').replace(/(^|\n)[-•]\s+([^\n]*)/g, '$1<span class="ds-li">•&nbsp;$2</span>').replace(/(^|\n)#{1,3}\s+([^\n]*)/g, '$1<b>$2</b>');   // V96
+const mdLeger = t => mdLeger0(t).replace(/\[\[styles\]\]/g, '<button type="button" class="petit ds-styles" data-styles-ouvrir>🎨 Voir les styles des images</button>');   // V107
+const mdLeger0 = t => esc(t).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?![*\w])/g, '$1<i>$2</i>').replace(/(^|\n)[-•]\s+([^\n]*)/g, '$1<span class="ds-li">•&nbsp;$2</span>').replace(/(^|\n)#{1,3}\s+([^\n]*)/g, '$1<b>$2</b>');   // V96
 function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j || $('discussion').hidden) return; const H = histDe(j), cleIA = iaDispo();
   const S = sujetDS(j, H), L = S ? S.L : null, prop = !!(S && S.propose), enig = jOng === 'enigmesH' && !prop, LS = LST[jOng], e = enig ? enigmeSel(H) : null, q = e && e.modele && trouver(P.enigmes, e.modele);
   const vus = (L || []).filter(m => !m.auto), vide = !vus.length && !iaEnCours;
@@ -6171,10 +6226,10 @@ function rendreEnigmesIA(){   // V91 : les énigmes en onglets (« Énigme 1, 2�
   rendreDiscussion();
 }
 const debutEnigme = (H, e) => { const q = e.modele && trouver(P.enigmes, e.modele); return 'Nous débutons l’énigme ' + (H.enigmes.indexOf(e) + 1) + (q ? ' : j’ai choisi « ' + nomType(q) + ' ».' : '.') + ' Fais-moi ta proposition.'; };
-$('jImgSerie').addEventListener('click', ev => { if(ev.target.closest('#iaLancer')){ const j = jeuCourant(); if(j) lancerImagesHist(j, histDe(j)); } });   // V97
+$('jImgSerie').addEventListener('click', ev => { if(ev.target.closest('#iaLancer')){ const j = jeuCourant(); if(!j) return; if(!styleIm(j)){ ouvrirStyles(j, () => lancerImagesHist(j, histDe(j))); return; } lancerImagesHist(j, histDe(j)); } });   // V97 ; V107 : sans style validé, les styles d'abord
 $('jEnigmesH').addEventListener('click', ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j);
   if(b.id === 'iaAjout'){ const n = {id: nouvelId('h'), titre: '', histoire: '', modele: '', decor: '', decor2: '', ok: false, souhait: '', echange: []}; H.enigmes.push(n); ienSel = n.id; dsErreur = ''; changer(false); rendreEnigmesIA(); return; }
-  if(b.id === 'iaLancer'){ lancerImagesHist(j, H); return; }
+  if(b.id === 'iaLancer'){ if(!styleIm(j)){ ouvrirStyles(j, () => lancerImagesHist(j, H)); return; } lancerImagesHist(j, H); return; }   // V107
   if(b.dataset.ienp){ ienSel = '__prop'; dsErreur = ''; rendreEnigmesIA(); return; }
   if(b.dataset.ien){ ienSel = b.dataset.ien; dsErreur = ''; rendreEnigmesIA(); const e = enigmeSel(H); if(e && e.modele && !e.echange.length) demarrerEnigme(e, debutEnigme(H, e)); return; }
   if(b.dataset.qtype){ const e = enigmeSel(H); if(!e) return; fermerDD(); const neuf = !e.echange.length; e.modele = b.dataset.qtype; changer(false); rendreEnigmesIA();
@@ -6239,7 +6294,7 @@ function systemeImages(j, H){
     + (() => { const d = flOuvert[j.id + ':image'] && flDe(j, flOuvert[j.id + ':image']); return d ? '\nLuc regarde la demande « ' + d.titre + ' » : quand il dit « elle », c’est d’elle qu’il parle.\n' : '\nLuc regarde le récapitulatif de toutes les images du jeu.\n'; })()
     + '\nTon travail : écrire avec Luc la demande de chaque image et de chaque vidéo, pour Google Flow (qui dessine et filme d’après un texte). Chaque demande : un paragraphe précis, autonome (le lieu, la lumière, le cadrage, le style), dans le style de l’ambiance du jeu.'
     + ' Un personnage est décrit pareil dans toutes ses images, pour qu’on le reconnaisse. Pour chaque personnage : « face » (le visage de face, les épaules, fond uni), « profil » (le même de profil), « pion » (une figurine vue de dessus, comme un pion de jeu de société, qui se déplace sur un plan), « pied » (le personnage complet, debout, fond uni).'
-    + ' Pour chaque tableau : « fond » (l’image de fond, en paysage, sans texte), « photos » (une demande par photo, dans l’ordre de ses photos), « videos » (une demande par vidéo : 8 secondes, ce qui bouge, la caméra). Ne réinvente pas les personnages ni les tableaux : pars de ce qui est écrit.\n'
+    + ' Pour chaque tableau : « fond » (l’image de fond, en paysage, sans texte), « photos » (une demande par photo, dans l’ordre de ses photos), « videos » (une demande par vidéo : une vraie scène, avec ce qui se dit, de la durée qu’il faut ; au-delà de 8 s, ses plans de 8 s numérotés « Plan 1 (0–8 s) : … »). Ne réinvente pas les personnages ni les tableaux : pars de ce qui est écrit.\n'
     + '\nLes photos et vidéos en attente dans les pages (leur storyboard) : ' + JSON.stringify(j.pages.map(p => ({page: p.nom, elements: p.elements.filter(e => e.type === 'image' && !e.image).map(e => ({id: e.id, titre: e.attente || e.nom || '', storyboard: e.montrer || ''}))})).filter(x => x.elements.length)) + '\n'
     + '\nLe style du jeu (fiche « Le style du jeu ») : ' + JSON.stringify(j.styleJeu || {}) + ' ; chaque demande le suit (l’atelier l’ajoute aussi tout seul, avec la description fixe des personnages présents et le format 16:9, l’essentiel au milieu, sans texte écrit).\n'
     + 'Quand des demandes changent, mets à la fin de ta réponse la version COMPLÈTE entre <images> et </images>, seulement ce JSON, dans le même ordre : {"style": {"graphique": "…", "palette": "…", "epoque": "…", "lumiere": "…"}, "personnages": [{"nom": "…", "allure": "sa description fixe", "face": "…", "profil": "…", "pion": "…", "pied": "…"}], "tableaux": [{"titre": "…", "fond": "…", "photos": ["…"], "videos": ["…"]}], "pages": [{"page": "nom de la page", "elements": [{"id": "…", "storyboard": "…"}]}]}. Ne recopie jamais ce JSON ailleurs.';
@@ -6256,7 +6311,7 @@ function autoImages(){ const j = jeuCourant(); if(!j) return; const H = histDe(j
   if((H.personnages.length || H.tableaux.length) && !H.vechange.length && !H.personnages.some(x => x.face) && !H.tableaux.some(x => x.fond)) demarrerSujet(IMG_DEM); }
 function rendreImagesH(){   // V93 : « Ses images » ; V104 partie C : le récapitulatif de toutes les demandes d'images (par personnage, tableau, énigme), les mêmes cases, la fiche « Le style du jeu »
   const j = jeuCourant(), z = $('jImgSerie'); if(!j || !z) return; const H = histDe(j), haut = $('panneau') ? $('panneau').scrollTop : 0;
-  z.innerHTML = (H.lance ? '' : '<div class="rangee img-lancer"><button type="button" class="petit" id="iaLancer">Lancer les propositions d’images</button></div>') + htmlRecap(j, H, 'image');   // V97
+  rendreMed(j, z, medDe(j));   // V107 (Luc : « cette présentation-là, elle me gêne ») : trois onglets ; l'onglet « Les vidéos » montre les mêmes, ouvert sur « Vidéos »
   $('jStory').hidden = true; $('jCopier').hidden = true;   // V104 : la rangée du bas reste (📎 Intégrer plusieurs photos, 🖼 les images du jeu dans la Galerie photos : V31) ; plus de « Copier : »
   $('jImgFin').innerHTML = '';   // V104 partie C : plus de « Pour faire les images » ni de « Copier la phrase » (le format pour Claude est en tête d'atelier.js)
   if($('panneau')) $('panneau').scrollTop = haut;
@@ -6363,15 +6418,29 @@ function persosFixes(j){   // chaque personnage, une fois, avec sa description f
   L.forEach(x => { x.court = x.nom.split(/\s+/)[0]; if(!x.desc) x.desc = 'tel qu’il est décrit dans sa fiche'; });
   return L;
 }
+/* V107 (Luc, 14/12) : « 🎨 Le style des images » : les styles (la même liste que l'étape du parcours, avec ce qu'en a changé Luc : Parcours.stylesDe),
+   le style validé du jeu (j.style), la phrase que reçoit chaque demande d'image et de vidéo (Google Flow, ChatGPT). Sans style validé : rien ne part vers Flow */
+const STYLES = () => { if(!window.Parcours) return []; const q = P.perso && (P.perso.pages || []).flatMap(p => p.elements || []).find(e => e.type === 'styles'); return q ? Parcours.stylesDe(q) : Parcours.STYLES_IM; };
+const styleIm = j => (j && j.style && STYLES().find(x => x.id === j.style)) || null;
+const phraseStyle = j => { const x = styleIm(j); return x ? String(x.flow || x.nom).trim() : ''; };
+function ouvrirStyles(j, apres){ if(!j || !window.Parcours) return; const q = P.perso && (P.perso.pages || []).flatMap(p => p.elements || []).find(e => e.type === 'styles');
+  const W = Parcours.panneauStyles({styles: STYLES(), textes: q ? Parcours.fenSty(q) : {}, choisi: j.style || '', ouvert: j.style || Parcours.STYLE_IM0,
+    quand: id => { j.style = id; changer(false); etat('Le style des images : ' + ((styleIm(j) || {}).nom || id) + ' ✓', 'ok'); if(apres){ W.fermer(); apres(); } },   // venu de « Lancer » : coché, on continue
+    quandFerme: () => { if(jOng === 'images') rendreImagesH(); else if(jOng === 'videos') rendreVideosJ(); }}); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-styles-ouvrir]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); ouvrirStyles(jeuCourant()); }, true);
 function styleTexte(j){ const s = j.styleJeu || {}, amb = AMBIANCES.find(x => x[0] === j.ambiance);
-  const L = [s.graphique && 'Style graphique : ' + s.graphique, s.palette && 'Palette : ' + s.palette, s.epoque && 'Époque : ' + s.epoque, s.lumiere && 'Lumière : ' + s.lumiere, s.notes];
+  const L = [phraseStyle(j) && 'Le style des images : ' + phraseStyle(j) + '.', s.graphique && 'Style graphique : ' + s.graphique, s.palette && 'Palette : ' + s.palette, s.epoque && 'Époque : ' + s.epoque, s.lumiere && 'Lumière : ' + s.lumiere, s.notes];
   if(!s.graphique) L.unshift((amb ? amb[1] + ' — ' : '') + (ambTexte(j) || ''));
   return L.filter(t => String(t || '').trim()).join(' ').trim() || 'Un style réaliste et chaleureux, le même dans tout le jeu.'; }
 /* La bible du jeu : ce que reçoit chaque IA de l'atelier (et chaque page) */
+/* V107 (Luc, 14/12 : « pas des vidéos courtes […] qui donnent à peine l'eau à la bouche ») : ce que toutes les IA savent des vidéos */
+const REGLES_VIDEO_IA = 'Les vidéos du jeu : chacune raconte vraiment une scène (ce qu’on voit, ce qui se passe, ce qui se dit : les paroles d’un personnage, ou le texte affiché), de la durée qu’il faut : 8 s seulement pour un plan simple (une porte qui s’ouvre), sinon 16, 24, 32 s ou plus. Google Flow fait des plans de 8 s qui se suivent : une vidéo de plus de 8 s s’écrit en plans numérotés, « Plan 1 (0–8 s) : … », « Plan 2 (8–16 s) : … », même lieu, mêmes personnages, même style, l’histoire continue d’un plan à l’autre. Dis toujours sa durée.';
 function bibleJeu(j){ const H = histDe(j), PF = persosFixes(j), Q = QE();
   let t = contexteJeu(j);
   t += '\nLe style du jeu (toutes les images et vidéos le suivent) : ' + styleTexte(j) + '\n';
-  t += REGLES_PIEGES_IA + '\n' + REGLES_V106_IA + '\n';   // V104 partie B ; V106
+  t += styleIm(j) ? 'Le style des images est validé par Luc : ' + styleIm(j).nom + '.\n'   // V107 (Luc, 14/12)
+    : 'Le style des images n’est PAS encore validé. Dès que Luc veut faire les images ou les vidéos (ou les propositions d’images), dis-lui d’abord : « Je t’invite à regarder les différents styles avant de valider », et mets [[styles]] seul sur une ligne (une touche s’y affiche, qui ouvre les styles). Rien ne part vers Google Flow tant que le style n’est pas coché.\n';
+  t += REGLES_PIEGES_IA + '\n' + REGLES_V106_IA + '\n' + REGLES_VIDEO_IA + '\n';   // V104 partie B ; V106 ; V107 : des vidéos qui racontent
   t += H.histoire.trim() ? '\nL’histoire générale :\n' + H.histoire.trim() + '\n' : '\nL’histoire générale n’est pas encore écrite.\n';
   if(PF.length) t += '\nLes fiches des personnages (leur description fixe, la même partout) :\n' + PF.map(x => { const h = H.personnages.find(y => memeNom(y.nom, x.nom)); return '- ' + x.nom + ' : ' + x.desc + (h && h.role ? ' — ' + h.role : ''); }).join('\n') + '\n';
   const pg = (j.pages || []).map((p, i) => { const tx = (p.elements || []).filter(e => e.type === 'texte' && e.style !== 'titre' && e.texte).map(e => e.texte)[0] || (p.enigme && p.enigme.texte) || '';
@@ -6683,14 +6752,32 @@ function flPhotos(j, id, auto){ const E = flLire(j, id), ret = Array.isArray(E.r
   return L; }
 function flOnglet(j, H, p){ if(!p) return {onglet: '', item: ''}; const t = H.tableaux.find(x => x.id === p.ia); if(t) return {onglet: 'tableauxH', item: t.id};
   const e = H.enigmes.find(x => x.id === p.ia); if(e) return {onglet: 'enigmesH', item: e.id}; return {onglet: '', item: ''}; }
+/* V107 (Luc, 14/12 : « 16 secondes, voire 24 secondes, le temps qu'il faut […] du texte, quelque chose d'élaboré ») : chaque vidéo a sa durée (8, 16, 24, 32 s…) ;
+   au-delà de 8 s, Google Flow la fait en plans de 8 s qui se suivent (« Étendre », scènes) : la demande donne la liste numérotée de ses plans */
+const DUREES_V = [8, 16, 24, 32, 40, 48];
+const dureeVideo = n => { n = Math.round(+n || 8); return Math.max(8, Math.min(120, Math.ceil(n / 8) * 8)); };
+const ligneVideo = n => n > 8 ? 'Une vidéo de ' + n + ' secondes, en ' + Math.ceil(n / 8) + ' plans de 8 secondes qui se suivent (Google Flow : « Étendre » ou scènes) : même lieu, mêmes personnages, même style ; l’histoire continue d’un plan à l’autre. Pour chaque plan : ce qu’on voit, ce qui bouge, la caméra, et ce qui se dit (les paroles, ou le texte affiché).'
+  : 'Une vidéo de 8 secondes : ce qui bouge, la caméra, la lumière, et ce qui se dit s’il y a des paroles.';
+function plansVideo(d, n){ d = String(d || '').trim(); const P = Math.ceil(n / 8);
+  if(/(^|\n)\s*plan\s*1\b/i.test(d)) return d;   // l'IA (ou Luc) a déjà écrit ses plans
+  const ph = d.split(/(?<=[.!?…»])\s+(?=[A-ZÀ-ÖØ-Ý«“"])/).filter(x => x.trim()), L = [];
+  for(let k = 0; k < P; k++){ const a = Math.round(k * ph.length / P), b = Math.round((k + 1) * ph.length / P), t = ph.slice(a, b).join(' ').trim();
+    L.push('Plan ' + (k + 1) + ' (' + k * 8 + '–' + Math.min(n, (k + 1) * 8) + ' s) : ' + (t || 'la scène continue, dans le même lieu, avec les mêmes personnages.')); }
+  return L.join('\n'); }
+const lieuDe = p => { const F = (p.fonds || [])[0], m = String((F && F.montrer) || '').trim(); return (m ? m.split(/[.;:]/)[0].trim().slice(0, 90) : '') || p.nom || 'Sans nom'; };
+function placeDe(p, el, F, s){ if(F) return 'Le fond de la page'; if(!el) return s.quoi;
+  const m = (p.mises && (p.mises.tel || {})[el.id]) || (p.mises && (p.mises.pc || {})[el.id]); if(!m) return 'Sur la page';
+  const y = (+m.y || 0) + (+m.h || 0) / 2, x = (+m.x || 0) + (+m.l || 0) / 2;
+  return (y < 34 ? 'En haut' : y < 67 ? 'Au milieu' : 'En bas') + (m.l >= 70 ? ', sur toute la largeur' : x < 40 ? ', à gauche' : x > 60 ? ', à droite' : ', au centre'); }
 function demandesFlow(j){ const H = histDe(j), st = styleTexte(j), PF = persosFixes(j), out = [];
   const presents = t => PF.filter(x => nomRe(x.nom).test(t) || (x.court.length > 2 && nomRe(x.court).test(t)));
-  const prompt = (d, sorte, pres, nph) => [d.trim().replace(/\s+$/, ''), pres.length ? 'Personnages présents (décrits toujours pareil) : ' + pres.map(x => x.nom + ' — ' + x.desc).join(' ; ') + '.' : '',
-    'Style du jeu : ' + st, sorte === 'video' ? 'Une vidéo de 8 secondes : ce qui bouge, la caméra, la lumière.' : 'Une image fixe.',
+  const prompt = (d, sorte, pres, nph, n) => [sorte === 'video' && n > 8 ? plansVideo(d, n) : d.trim().replace(/\s+$/, ''), pres.length ? 'Personnages présents (décrits toujours pareil) : ' + pres.map(x => x.nom + ' — ' + x.desc).join(' ; ') + '.' : '',
+    'Style du jeu : ' + st, sorte === 'video' ? ligneVideo(n) : 'Une image fixe.',
     nph ? 'Photos d’origine jointes : ' + nph + ' (garder la ressemblance des visages, des lieux et des objets).' : '', FORMAT_FLOW].filter(Boolean).join('\n');
-  const ajout = (id, sorte, titre, d, pres, ou, choisie, auto) => { const E = flLire(j, id), ph = flPhotos(j, id, auto), cr = Array.isArray(E.creees) ? E.creees : [];
-    out.push({id, sorte, titre, description: d, personnages: pres.map(x => x.nom), prompt: prompt(d, sorte, pres, ph.length), photosOrigine: ph,
-      creees: cr.map(r => ({ref: r, url: flUrl(r)})), choisie: choisie || '', format: '16:9', duree: sorte === 'video' ? 8 : 0,
+  const ajout = (id, sorte, titre, d, pres, ou, choisie, auto, d0) => { const E = flLire(j, id), ph = flPhotos(j, id, auto), cr = Array.isArray(E.creees) ? E.creees : [];
+    const n = sorte === 'video' ? dureeVideo(E.duree || d0) : 0, auto0 = prompt(d, sorte, pres, ph.length, n), pm = typeof E.prompt === 'string' && E.prompt.trim() ? E.prompt : '';   // V107 : la durée de la vidéo ; la demande Flow réécrite par Luc
+    out.push({id, sorte, titre, description: d, personnages: pres.map(x => x.nom), prompt: pm || auto0, promptAuto: auto0, promptLuc: !!pm, plans: n ? Math.ceil(n / 8) : 0, photosOrigine: ph,
+      creees: cr.map(r => ({ref: r, url: flUrl(r)})), choisie: choisie || '', format: '16:9', duree: n,
       etat: choisie ? 'choisi' : cr.length && !E.refaire ? 'fait' : 'a_faire', ou}); };
   const autoDe = (pres, sauf) => pres.reduce((L, x) => L.concat(flRefsPerso(j, H, x.nom, x.nom === sauf)), []);
   const lie = new Map();   // fiche du jeu → le personnage de l'IA du même nom : sa vue « De face » remplit la photo de la fiche, « Le pion » sa figurine
@@ -6700,16 +6787,19 @@ function demandesFlow(j){ const H = histDe(j), st = styleTexte(j), PF = persosFi
     const p = s.page ? toutes(j).find(q => q.id === s.page) : null, el = p && s.ch[0] === 'elements' ? p.elements[+s.ch[1]] : null, pres = presents(d + ' ' + s.quoi);
     const o = p ? flOnglet(j, H, p) : (() => { const x = lie.get(s.ch[1]); return {onglet: 'persosH', item: x ? x.id : ''}; })();
     const tx = p ? 'Page « ' + (p.nom || 'Sans nom') + ' » : ' + (el ? 'remplace la case en attente « ' + (el.attente || el.nom || s.quoi) + ' » (même élément, même place)' : s.quoi) : 'La fiche du personnage : ' + s.quoi;
-    ajout(flIdEmpl(j, s), so, s.quoi + (s.theme ? ' — ' + s.theme : ''), d, pres, Object.assign({jeu: j.id, page: s.page, cle: s.cle, element: el ? el.id : '', texte: tx}, o), s.im, autoDe(pres)); });
+    const F0 = p && s.ch[0] === 'fonds' ? p.fonds[+s.ch[1]] : null, lieu = p ? lieuDe(p) : 'La fiche du personnage', place = p ? placeDe(p, el, F0, s) : 'Sa fiche (' + s.quoi.toLowerCase() + ')';
+    ajout(flIdEmpl(j, s), so, s.quoi + (s.theme ? ' — ' + s.theme : ''), d, pres, Object.assign({jeu: j.id, page: s.page, cle: s.cle, element: el ? el.id : '', texte: tx, lieu, place, explication: el ? (el.attente || el.nom || s.quoi) : s.quoi, pageNom: p ? p.nom || 'Sans nom' : ''}, o), s.im, autoDe(pres), el ? el.duree : 0); });
   H.personnages.filter(x => x.nom.trim()).forEach(x => { const me = PF.find(y => memeNom(y.nom, x.nom)), f = (x.fiche && trouver(P.personnages, x.fiche)) || flPersoDe(j, H, x.nom).f;
     PERSO_IM.forEach(([c, lib]) => { const d = String(x[c] || '').trim(); if(!d) return; const id = 'f-perso-' + flSur(x.id) + '-' + c, E = flLire(j, id);
       const ch = E.choisie || (f && c === 'face' ? f.photo : '') || (f && c === 'pion' ? f.pion : '') || '';
       ajout(id, 'image', x.nom + ' — ' + lib, d, me ? [me] : [], {jeu: j.id, onglet: 'persosH', item: x.id, perso: x.id, vue: c, fiche: f ? f.id : '',
-        texte: 'Le personnage « ' + x.nom + ' », ' + lib.toLowerCase() + (f && (c === 'face' || c === 'pion') ? ' : ' + (c === 'face' ? 'la photo' : 'la figurine') + ' de sa fiche' : ' : son image de référence')}, ch,
+        texte: 'Le personnage « ' + x.nom + ' », ' + lib.toLowerCase() + (f && (c === 'face' || c === 'pion') ? ' : ' + (c === 'face' ? 'la photo' : 'la figurine') + ' de sa fiche' : ' : son image de référence'),
+        lieu: 'Le personnage « ' + x.nom + ' »', place: f && (c === 'face' || c === 'pion') ? (c === 'face' ? 'La photo de sa fiche' : 'Sa figurine sur le plan') : 'Image de référence (pour le reconnaître partout)', explication: lib, pageNom: ''}, ch,
         flRefsPerso(j, H, x.nom, c === 'face')); }); });
   return out; }
 function controlerFlow(j){   // ce qui ne va pas dans les demandes (vide, sans style, sans format, un personnage inconnu, sans destination, deux fois le même id)
   const D = demandesFlow(j), PF = persosFixes(j), pb = [], st = styleTexte(j), ids = new Set();
+  if(D.length && !styleIm(j)) pb.push('Le style des images n’est pas validé (🎨 Le style des images) : rien ne part vers Google Flow');   // V107
   D.forEach(d => { if(!d.description.trim()) pb.push(d.titre + ' : demande vide'); if(!d.prompt.includes(st)) pb.push(d.titre + ' : sans le style du jeu');
     if(!d.prompt.includes('16:9') || !/aucun texte/.test(d.prompt) || d.format !== '16:9') pb.push(d.titre + ' : sans le format');
     if(!/^f-[\w.~-]+$/.test(d.id)) pb.push(d.titre + ' : identifiant mal formé'); if(ids.has(d.id)) pb.push(d.titre + ' : identifiant en double'); ids.add(d.id);
@@ -6759,7 +6849,7 @@ function htmlFlow(d, o){ o = o || {}; const vi = d.sorte === 'video', mot = vi ?
     + `<button type="button" class="fl-x" data-fla="crx" data-ref="${esc(c.ref)}" title="Supprimer" aria-label="Supprimer cette ${vi ? 'vidéo' : 'image'}">×</button></div>`; }).join('');
   return `<div class="fl" data-fl="${esc(d.id)}"><p class="fl-tete"><span class="fl-etat e-${d.etat}">${FL_ETAT[d.etat]}</span><b>${esc(o.titre || d.titre)}</b>`
     + (o.voir && (d.ou.onglet || d.ou.page) ? `<button type="button" class="fl-voir" data-fla="voir">Ouvrir ›</button>` : '') + '</p>'
-    + (o.sansTexte ? '' : `<label class="champ"><span class="lib">${vi ? 'La demande de la vidéo' : 'La demande de l’image'}</span><textarea rows="2" data-fld="1" placeholder="${esc(o.ph || (vi ? 'Ce qui bouge, la caméra, la lumière, 8 secondes' : 'Ce qu’elle montre : le lieu, la lumière, le cadrage'))}">${esc(d.description)}</textarea></label>`)
+    + (o.sansTexte ? '' : `<label class="champ"><span class="lib">${vi ? 'La demande de la vidéo' : 'La demande de l’image'}</span><textarea rows="2" data-fld="1" placeholder="${esc(o.ph || (vi ? 'La scène : ce qu’on voit, ce qui bouge, la caméra, ce qui se dit' : 'Ce qu’elle montre : le lieu, la lumière, le cadrage'))}">${esc(d.description)}</textarea></label>`)
     + (d.vide ? '<p class="aide fl-aide">Écris la demande : sans elle, rien ne part vers Google Flow.</p>' : `<details class="fl-prompt"><summary>Le prompt complet pour Google Flow</summary><p>${esc(d.prompt)}</p>${d.ou.texte ? `<p class="fl-ou">Le résultat : ${esc(d.ou.texte)}</p>` : ''}</details>`)
     + `<p class="fl-t">Photos d’origine <small>${d.photosOrigine.length || ''}</small></p><div class="fl-ligne-ph">${ph}${flPlus(d, 'photos')}</div>`
     + `<p class="fl-t">${mot} <small>${d.creees.length || ''}</small>${flLire(jeuCourant() || {}, d.id).refaire ? ' <small class="fl-refaire">· à refaire</small>' : ''}</p><div class="fl-ligne-ph">${cr || `<div class="fl-cr fl-afaire" data-sb="${esc(d.description || '')}"><span class="fl-case"><small>À faire</small></span></div>`}${flPlus(d, 'creees')}</div></div>`; }
@@ -6781,7 +6871,9 @@ const STYLE_CH = [['graphique', 'Le style graphique', 'Ex. : aquarelle douce, tr
 function htmlStyle(j, H){ const s = j.styleJeu || {}, PF = persosFixes(j);
   let h = `<div class="onglets-dos${flStyleFerme ? '' : ' ouvert'} fl-style-dos" role="tablist"><button type="button" role="tab" class="dos" data-fla="style" aria-selected="${!flStyleFerme}" aria-expanded="${!flStyleFerme}">🎨 Le style du jeu</button></div>`;
   if(flStyleFerme) return h + `<p class="fl-style-resume" data-fla="style">${esc(styleTexte(j))}${PF.length ? ' · ' + PF.length + ' personnage' + (PF.length > 1 ? 's' : '') + ' décrit' + (PF.length > 1 ? 's' : '') + ' toujours pareil' : ''}</p>`;
-  h += '<div class="dossier fl-style" role="tabpanel"><p class="aide">Chaque demande d’image ou de vidéo reprend toute seule cette fiche, et la description de chaque personnage présent : tout le jeu se tient.</p>'
+  return h + '<div class="dossier fl-style" role="tabpanel">' + htmlStyleCorps(j, H) + '</div>'; }
+function htmlStyleCorps(j, H){ const s = j.styleJeu || {}, PF = persosFixes(j);   // V107 : le corps de la fiche du style, rangé dans l'onglet « Le style des images et vidéos »
+  let h = '<p class="aide">Chaque demande d’image ou de vidéo reprend toute seule ce style, ces détails, et la description de chaque personnage présent : tout le jeu se tient.</p>'
     + STYLE_CH.map(([c, lib, ph]) => `<label class="champ"><span class="lib">${lib}</span><textarea rows="1" class="t1" data-sty="${c}" placeholder="${esc(ph)}">${esc(s[c] || '')}</textarea></label>`).join('')
     + qTitre('Les personnages, toujours décrits pareil');
   h += PF.length ? PF.map(x => { const h0 = H.personnages.find(y => memeNom(y.nom, x.nom)), f = fichesJeu(j).find(y => memeNom(y.nom, x.nom)), ref = flRefsPerso(j, H, x.nom).filter(p => p.source === 'personnage')[0];
@@ -6789,7 +6881,42 @@ function htmlStyle(j, H){ const s = j.styleJeu || {}, PF = persosFixes(j);
         + `<textarea rows="2" data-stp="${esc(h0 ? 'h:' + h0.id : f ? 'f:' + f.id : '')}" placeholder="Son visage, ses habits : la même description dans toutes ses images">${esc(h0 ? h0.allure : f ? (f.allure || f.photoIdee || '') : '')}</textarea>`
         + `<small class="fl-ref">${ref ? 'Image de référence : choisie' : 'Image de référence : pas encore (sa vue « De face », dans « Les personnages »)'}</small></label></div>`; }).join('')
     : '<p class="aide">Pas encore de personnage.</p>';
-  return h + `<p class="fl-t">Ce que reçoit chaque demande</p><p class="fl-recu">${esc('Style du jeu : ' + styleTexte(j) + '\n' + FORMAT_FLOW)}</p></div>`; }
+  return h + `<p class="fl-t">Ce que reçoit chaque demande</p><p class="fl-recu">${esc('Style du jeu : ' + styleTexte(j) + '\n' + FORMAT_FLOW)}</p>`; }
+/* V107 (Luc, 14/12 : « des onglets en partie haute […] Le style des images et vidéos […] Images […] Vidéos ») : « Les images » de « Le jeu » en trois onglets discrets ;
+   chaque image ou vidéo à faire ou faite : une ligne (son lieu, ce qu'elle doit montrer, sa page, son storyboard, sa place dans la page, sa case : pointillés ou vignette) ;
+   une vidéo a aussi sa durée et sa demande pour Google Flow (modifiable). « Le style des images » et « Le style du jeu » ne font qu'un (le 1er onglet) */
+
+const medDe = j => medOng[j.id] || (jOng === 'videos' ? 'videos' : 'images');
+function rendreMed(j, z, o){ const H = histDe(j);
+  if(o === 'videos'){ rendreVideosJ(z); return; }
+  z.innerHTML = htmlMedOnglets(j, H, o) + (o === 'style' ? htmlMedStyle(j, H) : '<div class="dossier med-dossier" role="tabpanel">' + (H.lance ? '' : '<div class="rangee img-lancer"><button type="button" class="petit" id="iaLancer">Lancer les propositions d’images</button></div>') + htmlMedLignes(j, H, 'image') + '</div>');
+  if(o === 'style') brancherMedStyle(j, z); }
+function htmlMedOnglets(j, H, o){ const D = flTous(j, H), n = so => { const L = D.filter(d => d.sorte === so); return L.length ? L.filter(d => d.etat === 'choisi').length + ' / ' + L.length + ' faite' + (L.filter(d => d.etat === 'choisi').length > 1 ? 's' : '') : 'aucune'; };
+  return '<div class="onglets-dos ouvert med-dos" role="tablist" aria-label="Les images et les vidéos">' + [['style', 'Le style des images et vidéos', styleIm(j) ? styleIm(j).nom : 'à choisir'], ['images', 'Images', n('image')], ['videos', 'Vidéos', n('video')]]
+    .map(([k, t, sm]) => `<button type="button" role="tab" class="dos" data-fla="med" data-o="${k}" aria-selected="${k === o}">${t}<small>${esc(sm)}</small></button>`).join('') + '</div>'; }
+function htmlMedStyle(j, H){ const x = styleIm(j);
+  return '<div class="dossier med-dossier med-style" role="tabpanel">' + (x ? `<p class="med-nom">${esc(x.nom)}</p><p class="med-expl">${esc(x.flow || '')}</p>` : '<p class="med-nom vide">Pas encore choisi</p><p class="med-expl">Coche le style qui te plaît le plus : rien ne part vers Google Flow avant.</p>')
+    + qTitre('Tous les styles') + '<p class="aide">Coche celui qui te plaît le plus. Touche une image pour l’agrandir.</p><div class="med-planche"></div>'
+    + qTitre('Les détails du style') + htmlStyleCorps(j, H) + '</div>'; }
+function brancherMedStyle(j, z){ const el = z.querySelector('.med-planche'); if(!el || !window.Parcours) return; Parcours.styleCSS();
+  const q = P.perso && (P.perso.pages || []).flatMap(p => p.elements || []).find(e => e.type === 'styles');
+  el.innerHTML = Parcours.htmlPlanche(STYLES(), q ? Parcours.fenSty(q) : Parcours.FEN_STY0, j.style || '', false);
+  Parcours.brancherPlanche(el.querySelector('.pst-planche'), id => { j.style = id; changer(false); etat('Le style des images : ' + ((styleIm(j) || {}).nom || id) + ' ✓', 'ok'); rendreFlowIci(); }); }
+function htmlMedLignes(j, H, sorte){ const vi = sorte === 'video', D = flTous(j, H).filter(d => d.sorte === sorte), ouv = flOuvert[j.id + ':' + sorte] || '', mot = vi ? 'vidéo' : 'image';
+  const n = k => D.filter(d => d.etat === k).length;
+  let h = `<p class="fl-compte">${D.length ? D.length + ' ' + mot + (D.length > 1 ? 's' : '') + ' : ' + n('choisi') + ' à leur place, ' + n('fait') + ' à choisir, ' + (n('a_faire') + n('a_ecrire')) + ' à faire' : 'Aucune ' + mot + ' pour l’instant : parle à l’IA (au milieu), ou « Lancer les propositions ».'}</p>`
+    + `<div class="rangee"><button type="button" class="petit" data-fla="deposeTout">Déposer les ${vi ? 'vidéos' : 'images'} créées</button></div>`;
+  h += D.map(d => { const im = d.choisie || (d.creees[0] || {}).ref || '', o = d.ou || {}, ouvre = d.id === ouv;
+    const ln = (lib, t, cls) => t ? `<span class="md-i${cls ? ' ' + cls : ''}"><em>${lib}</em> ${esc(t)}</span>` : '';
+    return `<div class="fl-rl md-l${ouvre ? ' ouverte' : ''}" data-fl="${esc(d.id)}"><button type="button" class="fl-r md-r" data-fla="ouvrir" aria-expanded="${ouvre}" data-sb="${esc(d.description || 'Pas encore de demande : à écrire.')}">`
+      + `<span class="fl-case md-case${im ? ' pleine' : ''}">${im ? flMini(im, sorte) : `<small>${vi ? 'Vidéo' : 'Image'}<br>à faire</small>`}</span>`
+      + `<span class="md-t"><b>${esc(o.explication || d.titre)}</b>${ln('Lieu :', o.lieu)}${ln('Page :', o.pageNom || (o.page ? '' : 'Les personnages'))}${ln('Place :', o.place)}${ln(vi ? 'Ce qu’elle montre :' : 'Ce qu’elle doit montrer :', d.description || 'à écrire', 'md-sb')}${vi ? ln('Durée :', d.duree + ' s' + (d.duree > 8 ? ' (' + d.plans + ' plans de 8 s)' : '')) : ''}</span>`
+      + `<span class="fl-etat e-${d.etat}">${FL_ETAT[d.etat]}</span></button>`
+      + (vi ? `<div class="md-plus"><div class="md-duree" role="group" aria-label="La durée"><span class="lib">Durée</span>${DUREES_V.map(k => `<button type="button" class="md-d" data-fla="duree" data-n="${k}" aria-pressed="${d.duree === k}">${k} s</button>`).join('')}</div>`
+        + `<label class="champ md-flow"><span class="lib">La demande pour Google Flow${d.duree > 8 ? ' (ses ' + d.plans + ' plans)' : ''}</span><textarea rows="${Math.min(12, 3 + d.plans * 2)}" data-flprompt="1">${esc(d.prompt)}</textarea></label>`
+        + (d.promptLuc ? '<div class="rangee"><button type="button" class="petit" data-fla="promptAuto">↺ Reprendre la demande faite par l’atelier</button></div>' : '') + '</div>' : '')
+      + (ouvre ? htmlFlow(d, {voir: true}) : '') + '</div>'; }).join('');
+  return h; }
 /* « Les images » et « Les vidéos » : le récapitulatif, rangé par personnage, tableau et énigme ; ce qui est fait et ce qui manque ; les mêmes cases */
 function htmlRecap(j, H, sorte){ const D = flTous(j, H).filter(d => d.sorte === sorte), ouv = flOuvert[j.id + ':' + sorte] || '';
   const n = k => D.filter(d => d.etat === k).length, mot = sorte === 'video' ? 'vidéo' : 'image';
@@ -6854,10 +6981,13 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-fl
   if(b.dataset.flp){ ouvrirPage(b.dataset.flp); return; }
   const a = b.dataset.fla;
   if(a === 'style'){ flStyleFerme = !flStyleFerme; rendreFlowIci(); return; }
-  if(a === 'deposeTout'){ flDeposerTout(j, jOng === 'videos' ? 'video' : 'image'); return; }
+  if(a === 'deposeTout'){ flDeposerTout(j, medDe(j) === 'videos' ? 'video' : 'image'); return; }
+  if(a === 'med'){ medOng[j.id] = b.dataset.o; rendreFlowIci(); return; }   // V107 : les trois onglets de « Les images »
   const z = b.closest('[data-fl]'), d = z && flDe(j, z.dataset.fl); if(!d) return;
   const ref = b.dataset.ref || '', k = j.id + ':' + d.sorte;
   if(a === 'ouvrir'){ flOuvert[k] = flOuvert[k] === d.id ? '' : d.id; rendreFlowIci(); return; }
+  if(a === 'duree'){ flEcr(j, d.id).duree = dureeVideo(b.dataset.n); changer(false); rendreFlowIci(); return; }   // V107 : la durée de la vidéo
+  if(a === 'promptAuto'){ delete flEcr(j, d.id).prompt; changer(false); rendreFlowIci(); return; }
   if(a === 'voir'){ flVoir(j, d); return; }
   if(a === 'prendre'){ fermerDD(); flCamera(L => flEnvoyer(j, d.id, 'photos', L.map(f => [f, d.id]))); return; }
   if(a === 'fichier'){ fermerDD(); flPrendre({accept: 'image/*', plusieurs: true, fin: L => flEnvoyer(j, d.id, 'photos', L.map(f => [f, d.id])) }); return; }
@@ -6873,6 +7003,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-fl
   changer(true); rendreFlowIci(); });
 document.addEventListener('input', ev => { const t = ev.target; if(!t.closest || !t.closest('#p-jeu')) return; const j = jeuCourant(); if(!j) return;
   if(t.dataset.fld){ const z = t.closest('[data-fl]'), d = z && flDe(j, z.dataset.fl); if(d && flEcrire(j, d, t.value)){ changer(false); z.dataset.sb = t.value; } return; }
+  if(t.dataset.flprompt){ const z = t.closest('[data-fl]'), d = z && flDe(j, z.dataset.fl); if(!d) return; const E = flEcr(j, d.id); if(t.value.trim() && t.value !== d.promptAuto) E.prompt = t.value; else delete E.prompt; changer(false); return; }   // V107 : la demande Flow, réécrite par Luc
   if(t.dataset.sty){ j.styleJeu = Object.assign({}, j.styleJeu, {[t.dataset.sty]: t.value}); changer(false); document.querySelectorAll('#p-jeu .fl-recu').forEach(r => { r.textContent = 'Style du jeu : ' + styleTexte(j) + '\n' + FORMAT_FLOW; }); return; }
   if(t.dataset.stp){ const [s, id] = t.dataset.stp.split(':'), H = histDe(j), x = s === 'h' ? trouver(H.personnages, id) : trouver(P.personnages, id); if(x){ x.allure = t.value; changer(false); } } });
 /* La bulle du storyboard (Luc : « survoler une photo ou une vidéo […] affiche son storyboard dans une bulle […] elle disparaît dès qu'on bouge et ne gêne jamais le glisser ni le choix ») :
@@ -7778,7 +7909,7 @@ function emplacementsQ(p, ajout){   // dans une énigme, partout : « xIdee » �
   va(X, []);
 }
 function demandeEmpl(j, s){   // la demande à copier : pour ChatGPT (une image) ou Google Flow (une vidéo)
-  const idee = String(s.idee || '').trim(), ctx = 'C’est pour « ' + (j.nom || 'un jeu') + ' », un jeu d’enquête (la page « ' + s.theme + ' »). ';
+  const idee = String(s.idee || '').trim(), ctx = 'C’est pour « ' + (j.nom || 'un jeu') + ' », un jeu d’enquête (la page « ' + s.theme + ' »). ' + (phraseStyle(j) ? 'Le style des images : ' + phraseStyle(j) + '. ' : '');   // V107
   if(s.sorte !== 'image'){
     const m = /(\d+(?:[.,]\d+)?)\s*(?:s\b|sec|secondes?)/i.exec(idee), d = m ? Math.max(1, Math.round(parseFloat(m[1].replace(',', '.')))) : 8;
     return 'Crée une vidéo réaliste de ' + d + ' secondes (Google Flow), au format paysage 16:9, caméra stable, sans aucun texte écrit ni sous-titre, l’essentiel au milieu de l’image (elle sera recadrée sur un téléphone)'
@@ -8368,7 +8499,8 @@ function resumeConcept(k){ const R = (k && k.reponses) || {}, Q = window.Parcour
 /* un jeu fait d'un concept reçu : son nom, son concept, ses personnages et son animal (photos de base : gardées sur le serveur, montrées ici seulement) */
 function creerJeuConcept(id, k, email, date, prenom){
   const R = (k && k.reponses) || {}, n = P.jeux.length + 1, j = nouveauJeu(); if(!j) return;
-  j.nom = premierT(R.nom) || premierT(R.nomJeu) || ('Jeu ' + n); j.concept = [premierT(R.theme) && 'Thème : ' + premierT(R.theme), premierT(R.ambiance) && 'Ambiance : ' + premierT(R.ambiance), (R.synthese && R.synthese.concept) || ''].filter(Boolean).join('\n');
+  j.nom = premierT(R.nom) || premierT(R.nomJeu) || ('Jeu ' + n); j.concept = [premierT(R.theme) && 'Thème : ' + premierT(R.theme), premierT(R.ambiance) && 'Ambiance : ' + premierT(R.ambiance), premierT(R.style) && 'Le style des images : ' + premierT(R.style), (R.synthese && R.synthese.concept) || ''].filter(Boolean).join('\n');
+  if(typeof R.styleId === 'string' && /^[a-z0-9-]{1,24}$/.test(R.styleId)) j.style = R.styleId;   // V107 : le style des images choisi dans le parcours : chaque demande d'image (Google Flow) le reçoit
   j.origine = {sorte: 'parcours', concept: id, compte: email || '', occasion: premierT(R.occasion), date: (k && k.envoye) || (date ? new Date(date).toISOString() : '')}; if(prenom) j.origine.prenom = prenom; j.classe = {etat: 'concept', ch: 'dem-encours'};   // V103 : sa date, son chapitre
   j.gens = gensDe(id, R); changer(true); rendreClasse(); etat('Le jeu « ' + j.nom + ' » est créé avec le concept ✓', 'ok');
 }
@@ -9432,6 +9564,9 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['[data-a="gsol"]', 'Son regard coloré au sol', 'Allumé : en jouant, les cases que voit le gardien se colorent en jaune. Éteint : seule sa tête dit où il regarde.'],
   ['[data-a="groles"]', 'Chacun son rôle', 'À plusieurs téléphones : un voit le plan, un autre la tête du gardien, et les flèches sont partagées.'],
   ['[data-a^="pg:"]', 'Ce piège joue', 'Allume ou éteins ce piège. Allumé, il joue dès que le joueur commence ; ses réglages et son message s’ouvrent dessous.'],
+  ['[data-a^="zpl:"]', 'Le placer en touchant la photo', 'Allumé : touche la photo dans l’aperçu, le rond de cet endroit s’y pose (son numéro est dans le rond). Retouche pour finir.'],
+  ['[data-a^="partage:"]', 'À plusieurs téléphones', 'Une seule partie : ce que fait un joueur se voit chez tous. Chacun sa copie : chaque téléphone joue de son côté.'],
+  ['[data-schap]', 'Prendre un chapitre de la galerie', 'Les images de ce chapitre deviennent la série, dans l’ordre de la galerie ; la même série peut servir à plusieurs jeux.'],
   ['[data-a^="pgp:"]', 'Le réglage du piège', 'Combien de secondes, combien de lettres, combien de fois : le piège s’y tient.'],
   ['[data-a^="csorte:"]', 'Ce que montrent ces cartes', 'Des personnes, des objets ou des lieux. Chaque série a sa réponse : sa question, sa bonne carte, sa touche « Désigner ».'],
   ['[data-a^="omode:"]', 'Comment le joueur répond', 'Par les numéros : il écrit les numéros des cases dans l’ordre, sur un pavé, comme le code de l’alarme. En glissant les vignettes : il range de petites images (un dessin avec un haut-parleur pour un son).'],
@@ -9675,7 +9810,8 @@ function modeAide(on, garder){
 })();
 try{ modeAide(localStorage.getItem(K_AIDE) === '1', false); }catch(e){}
 
-window.Atelier = Object.freeze({chevauchements: () => chevauchements(), rangerIci: async () => { const p = pageCourante(); if(!p) return null; await mesurerPage(p); const n = rangerPage(p, bougeTout); changer(true); appliquer(); rendreMiseEnPage(); await attendreMs(500); return {n, chev: chevauchements(p)}; }, mesurerPage: () => mesurerPage(pageCourante()), aFaire: id => aFaireDe(id ? trouver(P.jeux, id) : jeuCourant(), id ? null : pageCourante()).map(s => ({n: s.n, quoi: s.quoi, page: s.page, idee: s.idee})), demandesFlow: id => demandesFlow(id ? trouver(P.jeux, id) : jeuCourant()), controlerFlow: id => controlerFlow(id ? trouver(P.jeux, id) : jeuCourant()), verifierJeu: id => verifierJeu(id ? trouver(P.jeux, id) : jeuCourant()),   // V104 : pour les essais et pour Claude Code (Google Flow)
+window.Atelier = Object.freeze({chevauchements: () => chevauchements(), rangerIci: async () => { const p = pageCourante(); if(!p) return null; await mesurerPage(p); const n = rangerPage(p, bougeTout); changer(true); appliquer(); rendreMiseEnPage(); await attendreMs(500); return {n, chev: chevauchements(p)}; }, mesurerPage: () => mesurerPage(pageCourante()), aFaire: id => aFaireDe(id ? trouver(P.jeux, id) : jeuCourant(), id ? null : pageCourante()).map(s => ({n: s.n, quoi: s.quoi, page: s.page, idee: s.idee})), demandesFlow: id => demandesFlow(id ? trouver(P.jeux, id) : jeuCourant()), controlerFlow: id => controlerFlow(id ? trouver(P.jeux, id) : jeuCourant()), mdLeger: t => mdLeger(t), styleJeu: id => { const j = id ? trouver(P.jeux, id) : jeuCourant(); return j ? {style: j.style || '', phrase: phraseStyle(j), texte: styleTexte(j), bible: bibleJeu(j).includes('Je t’invite à regarder les différents styles'), videos: bibleJeu(j).includes('Plan 1 (0–8 s)') && systemeVideos(j, histDe(j)).includes('pas un plan qui donne à peine l’eau à la bouche')} : null; },   // V107
+  verifierJeu: id => verifierJeu(id ? trouver(P.jeux, id) : jeuCourant()),   // V104 : pour les essais et pour Claude Code (Google Flow)
   demLien: () => DEM_LIEN, demPhotos: () => Object.keys(DEMPH),   // V104 E : pour l'essai
   photoFlow: async ref => { ref = String(ref || ''); if(ref.indexOf('dem:') === 0){ const j = jeuCourant(); if(!DEMPH[ref] && j) await suivreDemAtelier(j, true); return DEMPH[ref] || ''; }   // V104 E : une photo demandée à quelqu'un
     if(ref.indexOf('srv:') === 0){ try{ await lireConcept(ref.split(':')[1]); }catch(e){} return srcGens(ref); } return flUrl(ref); },   // V104 partie C : l'adresse d'une photo d'origine
