@@ -1217,7 +1217,13 @@ const K_AUTRES = 'jeu-perso-autres', K_FINIS = 'jeu-perso-finis', K_SRV = 'jeu-p
    qui sont connectés à mon adresse mail ») : la liste des jeux du compte (GET /compte/jeux : nom, finalisé, adresse), gardée sur le téléphone (K_SRV) ; chacun a sa carte,
    dans « Création de jeu » ou « Mes jeux » ; « Reprendre » le fait venir (GET /compte/jeux?jeu=<id>) et range celui d'avant à côté */
 async function jeuxDuCompte(ctx){ if(!compte() || ctx.edition) return; const g = await api(ctx, '/compte/jeux', 'GET'); if(!g.ok || !g.d || !Array.isArray(g.d.jeux)) return;
-  try{ localStorage.setItem(K_SRV, JSON.stringify(g.d.jeux.slice(0, 40).map(x => ({jeu: S(x.jeu).slice(0, 40), nom: S(x.nom).slice(0, 80), fini: !!x.fini, adresse: /^https:\/\//.test(S(x.adresse)) ? S(x.adresse) : '', maj: +x.maj || 0})))); }catch(e){} }
+  const t = JSON.stringify(g.d.jeux.slice(0, 40).map(x => ({jeu: S(x.jeu).slice(0, 40), nom: S(x.nom).slice(0, 80), fini: !!x.fini, adresse: /^https:\/\//.test(S(x.adresse)) ? S(x.adresse) : '', maj: +x.maj || 0})));
+  let avant = ''; try{ avant = localStorage.getItem(K_SRV) || ''; localStorage.setItem(K_SRV, t); }catch(e){} return avant !== t; }
+/* V116.1 (Luc, 17/12 : « Il a fallu que je me déconnecte et reconnecte pour voir les jeux. une simple actualisation n'a pas marché ») : « Création de jeu » et « Mes jeux »
+   redemandent la liste du compte chaque fois qu'ils s'affichent (au plus toutes les 10 s), même rouverts directement après un rechargement ; la page se redessine si elle a changé */
+let T_SRV = 0;
+try{ document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && CTX && !CTX.edition && compte()){ T_SRV = 0; CTX.rendre(); } }); }catch(e){}   // le téléphone revient sur la page : la liste se remet à jour
+function rafraichirJeux(ctx){ if(ctx.edition || !compte() || Date.now() - T_SRV < 10000) return; T_SRV = Date.now(); jeuxDuCompte(ctx).then(ch => { if(ch && CTX) CTX.rendre(); }).catch(() => {}); }
 async function reprendreSrv(ctx, jid){ const g = await api(ctx, '/compte/jeux?jeu=' + encodeURIComponent(jid), 'GET'); if(!g.ok || !g.d || !g.d.concept) return false;
   const R = lire(), x = infoJeu(ctx.jeu, R);
   if(x && !x.fini){ const A = lireL(K_AUTRES).filter(y => { const z = y && y.R && infoJeu(ctx.jeu, y.R); return !z || S((y.R._jeu || {}).id) !== S((R._jeu || {}).id) || !S((R._jeu || {}).id); }); A.push({R}); ecrireL(K_AUTRES, A); }
@@ -1262,7 +1268,7 @@ function cadrePf(b, C){ const s = b.style; C = C && typeof C === 'object' ? C : 
   s.borderColor = C.forme !== 'sans' && hex(C.bord) ? C.bord : ''; s.borderRadius = COINS_PF[C.coins] != null ? COINS_PF[C.coins] + 'px' : ''; }
 function toucheMj(bt, el){ const st = el.toucheStyle === 'plein' ? 'plein' : 'contour',   /* V109 : beige au départ, comme toutes les touches du parcours */ c = /^#[0-9a-f]{6}$/i.test(el.toucheCouleur || '') ? el.toucheCouleur : '';
   bt.classList.toggle('contour', st === 'contour'); if(c) bt.style.setProperty('--pf-vert', c); else bt.style.removeProperty('--pf-vert'); }
-function rendreMesJeux(n, el, ctx){ const T = norm(ctx.jeu).textes, quoi = el.quoi === 'encours' ? 'encours' : 'fini';
+function rendreMesJeux(n, el, ctx){ const T = norm(ctx.jeu).textes, quoi = el.quoi === 'encours' ? 'encours' : 'fini'; rafraichirJeux(ctx);
   let box = n.querySelector(':scope > .pf-mj'); if(!box){ box = document.createElement('div'); box.className = 'pf-mj'; n.appendChild(box); }
   const L = ctx.edition ? [quoi === 'fini' ? {nom: S(el.exempleFini) || 'La nuit au manoir', envoye: 0, n: 0, t: 0, noms: ['Jean', 'Lise'], fini: true} : {nom: S(el.exemple) || T.mjExemple, envoye: 0, n: 3, t: 7, noms: ['Jean', 'Lise']}] : listeJeux(ctx.jeu, quoi);
   const mot = (k, k0) => S(el[k]) || T[k0], dateC = t => new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'});
