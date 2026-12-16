@@ -184,6 +184,8 @@ a{color:var(--acc)}
 .ds-carte b{font-size:15px}.ds-carte span{color:var(--soft);font-size:13.5px;line-height:1.4}
 .ds-note{max-width:760px;margin:8px auto 0;color:var(--soft);font-size:13px;text-align:center}
 .j-ia-chatgpt{margin-top:14px}
+.onglets-dos .dos .fam-marque{display:block;font-style:normal;font-size:10.5px;font-weight:400;color:var(--soft);opacity:.85;margin-top:-1px}   /* V110 : la marque discrète « famille - ami » */
+.fam-ligne{margin:2px 0 8px}   /* V110 : « Personnage de la famille - ami : Oui / Non » (une rangée de choix, comme les autres) */
 .onglets-dos .dos small{display:block;max-width:150px;margin:-1px 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:400;color:var(--soft)}   /* V92 : le nom sous l'onglet, pour s'y retrouver */
 .img-seg{margin:0 0 14px;flex-wrap:wrap}
 .img-flow{margin:22px 0 8px;padding:14px 16px;border:1px solid var(--acc);border-radius:12px;background:#7cc4b00f}.img-flow p{margin:6px 0;color:var(--soft);font-size:14px}.img-flow b{font-size:15px}
@@ -331,6 +333,7 @@ a.bouton{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .sauv .txt small{color:var(--soft);font-size:12.5px}
 .sauv.securite{border-style:dashed}
 .encadre p{margin:6px 0}
+.ia-guide{margin:4px 0 10px;padding-left:22px;font-size:14.5px;line-height:1.5}.ia-guide li{margin:0 0 6px}.ia-guide code{font-size:13px}   /* V110 : la clé IA, pas à pas */
 #pleinBtn{font-size:17px;padding:0 10px}
 :fullscreen #pleinBtn,:-webkit-full-screen #pleinBtn{background:var(--bg3)}
 /* V30 : la Galerie photos rangée par chapitres : l'arbre à gauche ; l'image choisie, en petit, et sa fiche à droite (téléphone : sous sa ligne) */
@@ -842,6 +845,7 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 #persos .q-blocs{margin-bottom:12px}
 #qSol.actif{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:600}
 .cote .pages button .ic{font-style:normal;margin-right:6px}
+.cote .pages .pg-sec{margin:10px 4px 2px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);flex:none;align-self:center;white-space:nowrap}   /* V110 : « La création d’un jeu », dans l’espace de jeu et création */
 .ctx small.ctx-plus{margin-left:4px;color:var(--soft);font-size:12px}
 #cachette{position:fixed;left:-10000px;top:0;width:320px;height:220px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.liste-fl{transition:none}}
@@ -1134,6 +1138,9 @@ html.agrippe,html.agrippe *{cursor:grabbing!important}
 #panneau .a-aide{cursor:help}   /* V63 (Luc : « tu as souligné sous les vidéos […] enlèves ces traits ») : plus de pointillé ; l'aide se lit au survol */
 /* V64 : « Voir » une page : dans la liste des fonctions, deux sections ; en bas du dossier, la page qu'on vient voir, en petit (la toucher : sa touche « Poursuivre ») */
 .liste-menu .liste-sec{padding:9px 10px 3px;color:var(--soft);font-size:12px;font-style:italic;border-top:1px solid rgba(255,255,255,.08);margin-top:4px}
+.onglets-dos .dos.poch-onglet{margin-left:auto}.poch-d .poch-pas{display:flex;align-items:center;gap:10px}.poch-d .poch-pas b{min-width:4em;text-align:center;font-weight:600}   /* V110 : l’onglet Pochette, à droite des touches */
+.liste-arbre .liste-menu .liste-sec{padding:10px 10px 3px;color:var(--ink);font-size:14.5px;font-weight:700;font-style:normal;cursor:default}.liste-arbre .liste-menu .liste-sec:first-child{border-top:0;margin-top:0}
+.liste-arbre .liste-menu > button{padding-left:30px;position:relative}.liste-arbre .liste-menu > button::before{content:'';position:absolute;left:17px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--soft)}   /* V110 : l’arborescence des chapitres de jeux */
 .dos.d-voir::before{content:"↩ ";opacity:.7}
 #fVoir{margin-top:10px}
 .mp-btn{display:block;padding:0;margin:6px 0 2px;border:0;background:none;cursor:pointer;border-radius:10px}
@@ -1260,7 +1267,7 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 /* V102 : l'écran commun (non joueur) dans « Répartir », sa fenêtre */
 .boite .cadre.ecran-r{position:relative;outline:1px dashed rgba(224,184,96,.55);outline-offset:3px}
 .boite .cadre.ecran-r .ec-clic{position:absolute;inset:0;background:transparent;border:0;cursor:pointer;padding:0}
-.boite .tel-nom.ec-nom{color:#e0b860}
+.boite .tel-nom.ec-nom{color:#e0b860}.boite .tel-nom.ec-ouvre{cursor:pointer;text-decoration:underline dotted rgba(224,184,96,.6);text-underline-offset:3px}   /* V110 : son nom ouvre sa page */
 .regles-r.ecran-p{right:auto;left:196px;top:90px;bottom:auto;max-height:calc(100vh - 120px);overflow:auto;scrollbar-width:none;max-width:400px}.regles-r.ecran-p::-webkit-scrollbar{display:none}
 .ecran-p h4{margin:10px 0 2px;font-size:13px;color:#e0b860;font-weight:600}
 .ecran-p textarea{width:100%;box-sizing:border-box;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--line);font:inherit;resize:none;padding:3px 0}
@@ -1280,14 +1287,30 @@ textarea.t1{field-sizing:content;resize:none;overflow:hidden;white-space:pre-wra
 .m-qui{margin:4px 10px 0 46px;font-size:12.5px;font-weight:600;opacity:.75}.m-qui~.menu-item{padding-left:46px}
 .menu-item.m-dem{font-style:italic}.menu-item .m-nom{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.menu-item .m-nom[contenteditable=true]{outline:1px solid var(--line);background:rgba(0,0,0,.25);white-space:normal;cursor:text}
 .m-bulle{position:fixed;z-index:60;max-width:300px;padding:5px 9px;border-radius:7px;background:#0d1a17;color:#e8f1ee;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}
+.m-bulle.serre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;padding:3px 8px}   /* V110 : à droite de la ligne ; au bout de la ligne quand il n’y a pas la place */
 #dupVoile .feuille{display:flex;flex-direction:column;gap:12px}
 .ctx-t{margin:6px 10px 2px;font-size:11.5px;opacity:.6;text-transform:uppercase;letter-spacing:.06em}
 .comptes-p .cpt{border-top:1px solid var(--line);padding:6px 0}.comptes-p .cpt-t{margin:0;font-weight:600}.comptes-p .cpt-t small{font-weight:400;opacity:.6}.comptes-p .cpt-k{margin:2px 0;font-size:12.5px;opacity:.8}
 .comptes-p .cpt-vu p{margin:2px 0;font-size:12.5px}.comptes-p .cpt-mdp{display:flex;gap:6px;align-items:flex-end}
+.regles-r.comptes-p{max-width:min(820px,calc(100vw - 210px))}@media (max-width:899px){.regles-r.comptes-p{left:2vw;right:2vw;top:70px;max-width:none}}
+.comptes-p .cpt-table{display:flex;flex-direction:column;margin:6px 0 4px}
+.comptes-p .cpt-l,.comptes-p .cpt-tete{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) minmax(0,1.3fr) auto;gap:4px 10px;align-items:baseline}
+.comptes-p .cpt-tete{border-top:0;padding:2px 0;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+.comptes-p .cpt-suite{border-top:1px dashed rgba(255,255,255,.06)}.comptes-p .cpt-qui{font-weight:600}.comptes-p .cpt-qui small,.comptes-p .cpt-jeu small{display:block;font-weight:400;font-size:11.5px;opacity:.6}
+.comptes-p .cpt-ouvrir{padding:0;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(124,196,176,.5);text-underline-offset:3px}
+.comptes-p .cpt-mail{overflow-wrap:anywhere}.comptes-p .cpt-mdpc{display:flex;gap:6px;align-items:center;white-space:nowrap}.comptes-p .cpt-pts{letter-spacing:1.5px;opacity:.8}
+.comptes-p .cpt-a{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.comptes-p .cpt-l > .cpt-mdp,.comptes-p .cpt-l > .cpt-vu{grid-column:1/-1}.comptes-p .cpt-mdp[hidden],.comptes-p .cpt-vu[hidden]{display:none}
+@media (max-width:640px){.comptes-p .cpt-l,.comptes-p .cpt-tete{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.comptes-p .cpt-tete span:nth-child(n+3){display:none}}   /* V110 : le tableau des comptes créateurs */
+.j-compte .lc-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0;font-size:15.5px}.j-compte .lc-lib{color:var(--soft)}.j-compte .lc-v{min-width:4em;overflow-wrap:anywhere}
+.j-compte .lc-nom{outline:none;border-bottom:1px dashed transparent;font-weight:600}.j-compte .lc-nom:hover,.j-compte .lc-nom:focus{border-bottom-color:var(--line)}.j-compte .lc-nom:empty::before{content:attr(data-ph);color:var(--soft);font-style:italic;font-weight:400}
+.j-compte .lc-pts{letter-spacing:2px}.j-compte .lc-nouv{margin-left:auto}.j-compte .lc-mdp{display:flex;gap:6px;align-items:center;margin:4px 0}.j-compte .lc-mdp[hidden]{display:none}.j-compte .lc-mdp textarea{flex:1}
+.j-compte .lc-l-mail textarea{flex:1 1 220px}.j-compte .lc-note{font-size:12.5px;margin-top:2px}.j-compte .lien-sous{margin:12px 0 4px;font-size:13px;color:var(--soft)}
+.j-compte .lien-r .lien-v small{display:block;font-size:11px;color:var(--soft)}.j-compte .lien-r.jeu .lien-v:nth-child(3){color:#7cc4b0}   /* V110 : le jeu de l’utilisateur, dans la colonne de droite */
 .j-compte .lien-compte{margin:4px 0}.j-compte .lien-msg{color:#7cc4b0}.j-compte .lien-recu{margin:2px 0;font-size:13px;opacity:.85}.j-compte .lien-neuf{margin:4px 0;color:#e8c27a;font-weight:600}   /* V108 : le compte et ses réponses */
 .lien-table{display:flex;flex-direction:column;margin-top:8px;font-size:13px}.lien-l{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1.2fr) auto;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line)}
 .lien-q{font-weight:600}.lien-v{overflow-wrap:anywhere;white-space:pre-line}.lien-ou{opacity:.75}.lien-e{white-space:nowrap;text-align:right}.lien-l.ok .lien-e{color:#7cc4b0}.lien-l.neuf .lien-e{color:#e8c27a}.lien-l.garde .lien-e{white-space:normal}
 @media (max-width:760px){.lien-l{grid-template-columns:1fr 1fr}.lien-ou{grid-column:1}.lien-e{text-align:left}}
+.j-compte .lien-l{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.j-compte .lien-q{grid-column:1/-1}.j-compte .lien-mj .lien-l{grid-template-columns:1fr}.j-compte .lien-e{text-align:left;white-space:normal}   /* V110 : dans la colonne de droite */
 textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a}
 .j-gens .gens{margin-bottom:12px}.j-gens .q-partie-t{display:flex;justify-content:space-between;align-items:center}
 .gens-phs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0}
@@ -1378,7 +1401,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V109</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V110</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1403,7 +1426,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=109"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=110"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1504,7 +1527,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
       <h2 id="jTitre"><span id="jNomTxt" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></h2>
       <!-- V86 (Luc, 09/12 : « le nom du jeu à la place de « Accueil » […] en dessous, la ligne d'onglets […] Son concept, Ses images, Les vidéos… et « Mise en ligne » ») -->
       <div class="familles-boite" id="jFamBoite"><button type="button" class="fam-fleche" id="jFamG" aria-label="Voir les onglets à gauche" hidden>‹</button><div class="familles" id="jFam" role="tablist" aria-label="Le jeu">
-        <button type="button" role="tab" data-jf="compte" aria-selected="false" tabindex="-1" hidden>Le compte de l'utilisateur</button>
+        <button type="button" role="tab" data-jf="compte" aria-selected="false" tabindex="-1" hidden>Le jeu de l'utilisateur</button>
         <button type="button" role="tab" data-jf="concept" aria-selected="true">Son concept</button>
         <button type="button" role="tab" data-jf="histoire" aria-selected="false" tabindex="-1">Création de l'histoire</button>
         <button type="button" role="tab" data-jf="persosH" aria-selected="false" tabindex="-1">Les personnages</button>
@@ -1608,7 +1631,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     </section>
 
     <section id="p-parametres" role="region" aria-labelledby="parTitre" hidden>
-      <h2 id="parTitre">Paramètres</h2>
+      <h2 id="parTitre">La clé IA</h2>
       <div id="paramBox"></div>
     </section>
 
@@ -1645,20 +1668,18 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="menu-sous" id="mCorbeilleListe" hidden></div>
     <button type="button" class="menu-item" id="mIdees"><i aria-hidden="true">💡</i>Idées de jeux<small id="mIdeesNb"></small></button>
     <button type="button" class="menu-item" id="mAfaire" hidden><i aria-hidden="true">📋</i>Les images à faire<small id="mAfaireNb"></small></button>
+    <!-- V110 (Luc, 15/12) : « L'accès à l'application », puis les galeries, puis « L'atelier » (la clé GitHub, la clé IA, le mode d'emploi, la colonne de droite) -->
+    <h3>L'accès à l'application</h3>
+    <button type="button" class="menu-item" id="mEspace"><i aria-hidden="true">🧭</i>L'espace de jeu et création<small id="mUtilNb"></small></button>
+    <button type="button" class="menu-item" id="mComptes"><i aria-hidden="true">👥</i>Les comptes créateurs</button>
     <h3>Les galeries</h3>
     <div id="mGaleries"></div>
     <h3>L'atelier</h3>
-    <button type="button" class="menu-item" id="mSauvegardes"><i aria-hidden="true">💾</i>Mes sauvegardes</button>
-    <button type="button" class="menu-item" id="mCle"><i aria-hidden="true">🔑</i>Ta clé GitHub<small id="mCleEtat"></small></button>
+    <button type="button" class="menu-item" id="mCle"><i aria-hidden="true">🔑</i>La clé GitHub<small id="mCleEtat"></small></button>
+    <button type="button" class="menu-item" id="mParam"><i aria-hidden="true">✦</i>La clé IA</button>
+    <button type="button" class="menu-item interrupteur" id="mAide" role="switch" aria-checked="false"><i aria-hidden="true">?</i>Le mode d'emploi<span class="glissiere" aria-hidden="true"><span></span></span></button>
     <a class="menu-item" id="mMaquette" href="maquette.html"><i aria-hidden="true">🎨</i>La colonne de droite : ta mise en page</a>
-    <div class="menu-bas">
-      <h3>L'accès à l'application</h3>
-      <button type="button" class="menu-item" id="mEspace"><i aria-hidden="true">🧭</i>L'espace de jeu</button>
-      <button type="button" class="menu-item" id="mUtil"><i aria-hidden="true">👤</i>Création d'un jeu personnalisé<small id="mUtilNb"></small></button>
-      <button type="button" class="menu-item" id="mComptes"><i aria-hidden="true">👥</i>Les comptes créateurs</button>
-      <button type="button" class="menu-item" id="mParam"><i aria-hidden="true">⚙</i>Paramètres</button>
-    </div>
-    <button type="button" class="menu-item interrupteur" id="mAide" role="switch" aria-checked="false"><i aria-hidden="true">?</i>Mode d'emploi<span class="glissiere" aria-hidden="true"><span></span></span></button>
+    <button type="button" class="menu-item" id="mSauvegardes"><i aria-hidden="true">💾</i>Mes sauvegardes</button>
   </nav>
 </div>
 <div class="ctx" id="menuCtx" role="menu" aria-label="Le menu" hidden></div>
@@ -1687,7 +1708,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 
 <div class="voile" id="cleVoile" hidden>
   <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="cleTitre">
-    <h2 id="cleTitre">Ta clé GitHub</h2>
+    <h2 id="cleTitre">La clé GitHub</h2>
     <div class="encadre">
       <p><b>À quoi elle sert ?</b> Sans clé, ton travail est gardé seulement sur cet appareil. Avec la clé, l'atelier écrit aussi sur ton site : il y garde ton travail (tu le retrouves sur ton téléphone et sur ton ordinateur), tes sauvegardes et tes photos, et c'est elle qui met tes jeux en ligne.</p>
       <p><b>Pourquoi une clé ?</b> L'atelier est une page internet. Pour qu'une page ait le droit d'écrire sur ton site, GitHub demande la preuve que c'est bien toi : cette clé, que toi seul crées. (Quand Claude envoie des fichiers depuis ton ordinateur, il passe par la connexion que tu as faite une fois : tu ne vois pas cette étape.)</p>
@@ -1713,18 +1734,18 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=109"></script>
-<script src="qr.js?v=109"></script>
+<script src="../decors/manoir.js?v=110"></script>
+<script src="qr.js?v=110"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=109"></script>
-<script src="../moteur/sons.js?v=109"></script>
-<script src="../moteur/parcours.js?v=109"></script>
-<script src="../moteur/ecran.js?v=109"></script>
-<script src="../moteur/projet.js?v=109"></script>
-<script src="stock.js?v=109"></script>
-<script src="../moteur/retour.js?v=109"></script>
-<script src="../moteur/pochette.js?v=109"></script>
-<script src="../moteur/animatique.js?v=109"></script>
-<script src="atelier.js?v=109"></script>
+<script src="../moteur/enigmes.js?v=110"></script>
+<script src="../moteur/sons.js?v=110"></script>
+<script src="../moteur/parcours.js?v=110"></script>
+<script src="../moteur/ecran.js?v=110"></script>
+<script src="../moteur/projet.js?v=110"></script>
+<script src="stock.js?v=110"></script>
+<script src="../moteur/retour.js?v=110"></script>
+<script src="../moteur/pochette.js?v=110"></script>
+<script src="../moteur/animatique.js?v=110"></script>
+<script src="atelier.js?v=110"></script>
 </body>
 </html>

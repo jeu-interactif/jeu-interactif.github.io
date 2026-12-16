@@ -578,7 +578,7 @@ const REGLES0 = {3: [1, 2, 3, 1], 2: [1, 2, 1, 2]};
 const normReglesR = v => { const x = v && typeof v === 'object' ? v : {}, o = {};
   [3, 2].forEach(N => { const a = Array.isArray(x[N]) ? x[N] : REGLES0[N]; o[N] = [0, 1, 2, 3].map(k => { const n = Math.round(+a[k]); return n >= 1 && n <= N ? n : REGLES0[N][k]; }); });
   return o; };
-const normListe = v => [...new Set((Array.isArray(v) ? v : [v]).map(n => Math.round(+n)).filter(n => n >= 1 && n <= 4))].sort((a, b) => a - b);   // V80 : [1, 2, 3, 4] : sur tous ; rien : pas encore placé
+const normListe = v => [...new Set((Array.isArray(v) ? v : [v]).map(n => Math.round(+n)).filter(n => (n >= 1 && n <= 4) || n === 99))].sort((a, b) => a - b);   // V110 : 99, l'écran commun (comme un téléphone)   // V80 : [1, 2, 3, 4] : sur tous ; rien : pas encore placé
 const normRepart = v => { const o = {}; if(v && typeof v === 'object') Object.keys(v).forEach(k => { if(k.length > 80) return; const L = normListe(v[k]); if(L.length) o[k] = L; }); return o; };
 const normRep = v => { const x = v && typeof v === 'object' ? v : {}, bl = {}; if(x.blocs && typeof x.blocs === 'object') Object.keys(x.blocs).forEach(k => { if(x.blocs[k]) bl[k] = true; });
   return {ou: normRepart(x.ou), regles: normReglesR(x.regles), blocs: bl}; };   // V80 : blocs : les blocs placés entiers
@@ -587,6 +587,7 @@ function repA(liste, Rp, regles){   // sur ce téléphone ? Rp : {N : combien de
   if(Rp.N >= 4) return liste.includes(Rp.moi);
   const G = normReglesR(regles)[Rp.N]; return liste.some(t => G[t - 1] === Rp.moi); }
 function telIci(pa, sansRep){   // le téléphone de cette partie : {N, moi}, ou null
+  if(pa && pa.ecran) return {N: 4, moi: 99};   // V110 : l'écran commun : ce qui y est placé, seulement
   if(sansRep || !pa || pa.ensemble !== 'chacun') return null;
   const T = [...new Set((Array.isArray(pa.joueurs) ? pa.joueurs : []).filter(j => j && String(j.prenom || '').trim()).map(j => +j.tel || 1))].sort((a, b) => a - b), i = T.indexOf(+pa.moi || 0), N = T.length;
   return N >= 2 && N <= 4 && i >= 0 ? {N, moi: i + 1} : null; }
@@ -2563,7 +2564,7 @@ function rendre(hote, data0, opts0){
   // V68 : chaque version (jusqu'à 4) : une photo, un texte, une bande sonore, une vidéo ; un seul téléphone : toutes se voient
   const aMoi = (id, k) => { const r = X.repartir || {}, ou = r.ou || {}, Rp = telIci(O.partie, O.edition || O.meneur); if(!Rp) return true;   // V79 : cette partie d'un bloc, sur ce téléphone ?
     const L = ou[id + '.' + k]; if(L) return repA(L, Rp, r.regles);
-    if(!Object.keys(ou).length && !(O.partie && O.partie.apercuRep)) return true;   // V80 : rien de réparti sur cette page : tout partout
+    if(!Object.keys(ou).length && !(O.partie && (O.partie.apercuRep || O.partie.ecran))) return true;   // V80 : rien de réparti sur cette page : tout partout
     return !!(r.blocs || {})[id]; };   // V80 : pas encore placée : seulement si son bloc entier l'est (il est caché ailleurs)
   const VPi = () => versions(X, 'photo').map((o, i) => ({i, v: o.v})).filter(o => aMoi('photo', o.i) && o.v.photo && srcDe(O, o.v.photo)), VP = () => VPi().map(o => o.v);
   const VT = () => versions(X, 'texte').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('texte', o.i) && o.v.texte.trim());
@@ -3830,6 +3831,6 @@ function rejouer(inst, page, reps, sts){ if(!inst || typeof inst.geste !== 'func
   const E = sts && typeof sts === 'object' && sts[page] && typeof sts[page] === 'object' ? sts[page] : {};
   Object.keys(E).forEach(k => { const g = E[k]; if(g && typeof g === 'object') try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} });
   const L = reps && Array.isArray(reps[page]) ? reps[page] : []; L.forEach(g => { try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} }); }
-window.Enigmes = {PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 109, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 110, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, ecranLa, ECRAN_TEL, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

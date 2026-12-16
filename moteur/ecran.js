@@ -21,20 +21,22 @@ function norm(J){ const E = J && J.ecran && typeof J.ecran === 'object' ? J.ecra
 function stock(J){ const I = (J && J.images) || {}, E = norm(J); const ids = Object.keys(I).filter(k => I[k] && I[k].type === 'video' && !/~/.test(k));
   return (E.videos.length ? E.videos.filter(k => I[k]) : ids).map(k => ({id: k, im: I[k], nom: I[k].nom || 'Vidéo'})); }
 /* la page de départ : le logo (un petit titre en haut à droite), le texte du tableau en cours, « Les vidéos déjà vues » et leur zone ; ce n'est qu'une proposition */
+/* V110 (Luc, 15/12 : « l'écran commun fonctionne comme les téléphones 1 à 4 […] la seule chose en plus : Les vidéos déjà vues, en bas ; enlève le texte qui s'est mis tout seul ») :
+   plus de « texte du tableau en cours » ; l'écran montre ce que Luc y a placé dans « Répartir » (les éléments du tableau où en sont les joueurs : la case « Écran commun »),
+   puis, en dessous, « Les vidéos déjà vues » (le moteur les descend sous ce qui est placé) */
 const MISES0 = {
-  tel: {'ec-logo': {x: 58, y: 1.2, l: 39, h: 3.6, taille: 12, align: 'right'}, 'ec-tableau': {x: 6, y: 7, l: 88, h: 12, taille: 17, align: 'center'}, 'ec-titre': {x: 5, y: 21, l: 90, h: 5, taille: 24}, 'ec-vues': {x: 4, y: 28, l: 92, h: 69}},
-  pc: {'ec-logo': {x: 76, y: 2, l: 22, h: 4.5, taille: 15, align: 'right'}, 'ec-tableau': {x: 10, y: 8, l: 80, h: 10, taille: 24, align: 'center'}, 'ec-titre': {x: 10, y: 21, l: 80, h: 7, taille: 34}, 'ec-vues': {x: 5, y: 30, l: 90, h: 66}}};
+  tel: {'ec-logo': {x: 58, y: 1.2, l: 39, h: 3.6, taille: 12, align: 'right'}, 'ec-titre': {x: 5, y: 6, l: 90, h: 5, taille: 24}, 'ec-vues': {x: 4, y: 13, l: 92, h: 84}},
+  pc: {'ec-logo': {x: 76, y: 2, l: 22, h: 4.5, taille: 15, align: 'right'}, 'ec-titre': {x: 10, y: 8, l: 80, h: 7, taille: 34}, 'ec-vues': {x: 5, y: 17, l: 90, h: 80}}};
 function pageNeuve(J){ const E = norm(J), S = E.S, M = f => JSON.parse(JSON.stringify(MISES0[f]));
   return {id: 'ecran', type: 'ecran', nom: E.nom, fonds: [{id: 'ec-fond', nom: 'Fond 1', couleur: S.fond, image: ''}],
     elements: [{id: 'ec-logo', type: 'texte', style: 'titre', logo: true, nom: 'Le logo', texte: E.nom, police: 'simple', couleur: /^#[0-9a-f]{6}$/i.test(S.accent) ? S.accent + 'b3' : S.accent},
-      {id: 'ec-tableau', type: 'texte', tableau: true, nom: 'Le texte du tableau en cours', texte: '', police: 'elegante', couleur: S.encre, italique: true},
       {id: 'ec-titre', type: 'texte', style: 'titre', nom: 'Le titre des vidéos', texte: E.T.liste, police: 'elegante', couleur: S.accent},
       {id: 'ec-vues', type: 'vues', nom: E.T.liste}],
     mises: {tel: M('tel'), pc: M('pc')}, sons: []}; }
 function page(J){ const P = J && J.ecran && J.ecran.page;
   if(!P || typeof P !== 'object' || !Array.isArray(P.elements)) return pageNeuve(J);
   const o = Object.assign({}, P, {id: 'ecran', type: 'ecran'}); if(!Array.isArray(o.fonds) || !o.fonds.length) o.fonds = pageNeuve(J).fonds;
-  o.mises = Object.assign({tel: {}, pc: {}}, P.mises || {}); o.elements = o.elements.map(e => e && e.id === 'ec-logo' && e.logo === undefined ? Object.assign({}, e, {logo: true}) : e); return o; }
+  o.mises = Object.assign({tel: {}, pc: {}}, P.mises || {}); o.elements = o.elements.filter(e => e && !e.tableau).map(e => e.id === 'ec-logo' && e.logo === undefined ? Object.assign({}, e, {logo: true}) : e); return o; }   // V110 : jamais le texte qui se mettait tout seul
 /* le texte du tableau en cours : le premier texte (pas un titre) de la page où en sont les joueurs */
 function texteTableau(J, pid){ const L = (J && Array.isArray(J.pages) ? J.pages : []).filter(q => q && q.type !== 'ecran' && q.type !== 'fenetre');
   const q = L.find(x => x.id === pid); if(!q) return '';
@@ -120,6 +122,6 @@ function brancher(){ if(!ST || !ST.code || !window.WebSocket && !ST.relais) retu
   w.onopen = () => { try{ w.send(JSON.stringify({t: 'bonjour', moi: 0, prenom: ''})); }catch(e){} clearInterval(S0.ping); S0.ping = setInterval(() => { if(w.readyState === 1) w.send('{"t":"ping"}'); }, 30000); };   // sans prénom : pas compté parmi les joueurs
   w.onmessage = ev => { let m = null; try{ m = JSON.parse(ev.data); }catch(e){} if(m && ST === S0) recevoir(m); };
   w.onclose = () => { clearInterval(S0.ping); if(ST !== S0 || ST.ws !== w) return; ST.ws = null; setTimeout(() => { if(ST === S0 && !ST.ws && ST.code) brancher(); }, 3000); }; }
-window.Ecran = {TEL, TEXTES0, STYLE0, norm, stock, pageNeuve, page, texteTableau, exemple, vignettes, lier, apres, couper, recevoir, jouer,
+window.Ecran = {version: 110, TEL, TEXTES0, STYLE0, norm, stock, pageNeuve, page, texteTableau, exemple, vignettes, lier, apres, couper, recevoir, jouer,
   etat: () => ST ? {code: ST.code, vues: ST.vues.slice(), joue: ST.joue, page: ST.page, branche: !!(ST.ws && ST.ws.readyState === 1)} : null};
 })();

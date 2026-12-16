@@ -9,11 +9,17 @@
 (function(){
 'use strict';
 const txt = (v, d) => typeof v === 'string' ? v : (d || '');
-const JEU0 = {on: true, couleur: 'auto', logo: {x: 88, y: 4, taille: 54, cache: false}, titre: 'La pochette à découverte', vide: 'Rien encore : chaque énigme résolue y ajoute ce qu’elle a fait trouver.',
+const JEU0 = {on: true, couleur: 'auto', logo: {x: null, y: null, taille: 40, cache: false, bloque: true}, titre: 'La pochette à découverte', vide: 'Rien encore : chaque énigme résolue y ajoute ce qu’elle a fait trouver.',
   entree: 'Énigme {n} · {titre} :', tableau: 'Vu dans « {page} »', ouvrir: 'Ouvrir la pochette'};
+/* V110 (Luc, 15/12 : « la pochette cachait le titre […] elle ne doit rien cacher : une place libre par défaut, plus discrète ») : logo.x / logo.y vides : sa place se trouve toute seule
+   (un coin libre, sans rien recouvrir) ; posée par Luc (glissée dans l'aperçu) : elle n'en bouge plus. logo.bloque : fixe à l'écran (true) ou posée dans la page (elle défile avec).
+   L'ancienne place proposée (88 %, 4 %, 54 px) redevient « libre ». Une page peut avoir son réglage à elle (p.pochette, propre : true) : pourPage */
 function normJeu(o){ o = o && typeof o === 'object' ? o : {}; const l = o.logo && typeof o.logo === 'object' ? o.logo : {}, n = (v, a, b, d) => { const k = +v; return isFinite(k) && v !== '' && v != null ? Math.max(a, Math.min(b, Math.round(k*10)/10)) : d; };
-  return {on: o.on !== false, couleur: /^#[0-9a-f]{6}$/i.test(o.couleur || '') ? o.couleur : 'auto', logo: {x: n(l.x, 0, 100, JEU0.logo.x), y: n(l.y, 0, 100, JEU0.logo.y), taille: n(l.taille, 28, 120, JEU0.logo.taille), cache: !!l.cache},
+  const ancien = +l.x === 88 && +l.y === 4, x = ancien ? null : n(l.x, 0, 100, null), y = ancien ? null : n(l.y, 0, 100, null), libre = x === null || y === null;
+  return {on: o.on !== false, couleur: /^#[0-9a-f]{6}$/i.test(o.couleur || '') ? o.couleur : 'auto', logo: {x: libre ? null : x, y: libre ? null : y, taille: n(ancien && +l.taille === 54 ? null : l.taille, 24, 120, JEU0.logo.taille), cache: !!l.cache, bloque: l.bloque !== false},
     titre: txt(o.titre, JEU0.titre), vide: txt(o.vide, JEU0.vide), entree: txt(o.entree, JEU0.entree), tableau: txt(o.tableau, JEU0.tableau), ouvrir: txt(o.ouvrir, JEU0.ouvrir)}; }
+function pourPage(o, p){ const P = p && p.pochette && typeof p.pochette === 'object' && p.pochette.propre ? p.pochette : null; if(!P) return normJeu(o);
+  const J = o && typeof o === 'object' ? o : {}; return normJeu(Object.assign({}, J, {couleur: P.couleur || J.couleur, logo: Object.assign({}, J.logo || {}, P.logo || {})})); }
 function normX(c){ c = c && typeof c === 'object' ? c : {}; return {on: c.on !== false, texte: txt(c.texte), image: txt(c.image), valeur: txt(c.valeur), prend: txt(c.prend)}; }
 const estFinale = X => !!(X && X.finale && typeof X.finale === 'object');
 /* le résultat d'une énigme : ce que la pochette montre (texte, image, images) et sa valeur (pour l'énigme finale) */
@@ -71,14 +77,15 @@ function logo(C){ return `<svg viewBox="0 0 64 52" aria-hidden="true" focusable=
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 let css = false;
 function style(){ if(css) return; css = true; const s = document.createElement('style'); s.textContent = `
-.poch-logo{position:absolute;z-index:8000;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;transform:translate(-50%,0);-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.poch-logo{position:absolute;z-index:8000;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;transform:translate(-50%,0);-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.28));opacity:.9;transition:opacity .2s}.poch-logo:hover{opacity:1}   /* V110 : plus discrète */
+body.edition .poch-logo{cursor:move;touch-action:none}
 .poch-logo svg{display:block;width:100%;height:auto}
 .poch-logo:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
 .poch-logo .poch-n{position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--pn,#f3c34a);color:var(--pt,#2b1d05);font:700 12px/20px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .poch-logo.recoit{animation:poch-recoit .9s cubic-bezier(.3,1.6,.5,1)}
 @keyframes poch-recoit{0%{transform:translate(-50%,0) scale(1)}35%{transform:translate(-50%,0) scale(1.28) rotate(-6deg)}70%{transform:translate(-50%,0) scale(.94)}100%{transform:translate(-50%,0) scale(1)}}
 .poch-vole{position:fixed;z-index:8001;width:26px;height:20px;border-radius:3px;background:#fffdf5;box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
-.poch-logo.finale{outline:2px dashed rgba(255,255,255,.75);outline-offset:6px;border-radius:10px}
+.poch-logo.finale{opacity:1}   /* V110 : plus de cadre blanc autour */
 .poch-fen{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));background:rgba(4,8,7,.72);font:15px/1.5 Inter,system-ui,sans-serif}
 .poch-boite{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;scrollbar-width:none;border-radius:18px;background:var(--pf,#14211e);color:#f4eee2;border:2px solid var(--pb,#7cc4b0);box-shadow:0 20px 50px rgba(0,0,0,.5);padding:18px 16px 16px}
 .poch-boite::-webkit-scrollbar{display:none}
@@ -110,5 +117,5 @@ function ouvrir(o){ style(); fermer(); const c = normJeu(o.cfg), C = o.couleurs 
 let ouvert = null;
 function fermer(){ document.querySelectorAll('.poch-g').forEach(g => g.remove()); if(ouvert){ const fin = ouvert._fin; ouvert.remove(); ouvert = null; if(fin) try{ fin(); }catch(e){} } }
 addEventListener('keydown', e => { if(e.key === 'Escape'){ const g = document.querySelector('.poch-g'); if(g){ g.remove(); return; } if(ouvert) fermer(); } });
-window.Pochette = {version: 109, JEU0, normJeu, normX, estFinale, resultat, partDe, prendDe, enigmesDe, reponseFinale, entrees, couleurs, moyenne, logo, ouvrir, fermer, style, rgbDe, ouverte: () => !!ouvert};
+window.Pochette = {version: 110, JEU0, normJeu, pourPage, normX, estFinale, resultat, partDe, prendDe, enigmesDe, reponseFinale, entrees, couleurs, moyenne, logo, ouvrir, fermer, style, rgbDe, ouverte: () => !!ouvert};
 })();
