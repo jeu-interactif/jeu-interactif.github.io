@@ -997,14 +997,23 @@ const temps = o => o ? (Date.parse(o.modifie || o.enregistre || '') || 0) : -1;
 let charge = false;   // vrai quand le travail gardé a été lu : avant, on n'écrit rien nulle part
 /* V110 : le travail de cet appareil est gardé dans IndexedDB (beaucoup plus de place que les ~5 Mo du navigateur) ; localStorage n'est plus qu'une copie de plus, quand il y a la place */
 const K_IDB = 'atelier-brouillon-idb';
-const IDB = { db: null,
-  ouvrir(){ if(this.db) return this.db; this.db = new Promise((ok, ko) => { try{ const r = indexedDB.open('atelier', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }catch(e){ ko(e); } }); this.db.catch(() => { this.db = null; }); return this.db; },
-  async lire(k){ const d = await this.ouvrir(); return new Promise((ok, ko) => { const r = d.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); },
-  async ecrire(k, v){ const d = await this.ouvrir(); return new Promise((ok, ko) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(true); t.onerror = t.onabort = () => ko(t.error); }); } };
+const IDB = { db: null, err: '',   /* V110.1 : une liaison fermée par Chrome (atelier ouvert longtemps) est rouverte ; une base abîmée est refaite */
+  ouvrir(){ if(this.db) return this.db; this.db = new Promise((ok, ko) => { try{ const r = indexedDB.open('atelier', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => { const d = r.result; d.onclose = () => { this.db = null; }; d.onversionchange = () => { try{ d.close(); }catch(e){} this.db = null; }; ok(d); }; r.onerror = () => ko(r.error); r.onblocked = () => ko(new Error('blocked')); }catch(e){ ko(e); } });
+    this.db.catch(() => { this.db = null; }); return this.db; },
+  async lire(k){ const d = await this.ouvrir(); return new Promise((ok, ko) => { try{ const r = d.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }catch(e){ this.db = null; ko(e); } }); },
+  async ecrire1(k, v){ const d = await this.ouvrir(); return new Promise((ok, ko) => { try{ const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(true); t.onerror = t.onabort = () => ko(t.error || new Error('abort')); }catch(e){ this.db = null; ko(e); } }); },
+  async ecrire(k, v){ try{ return await this.ecrire1(k, v); }catch(e1){ this.db = null;
+      try{ return await this.ecrire1(k, v); }catch(e2){ this.db = null; const n = (e2 && e2.name) || '';
+        if(n !== 'QuotaExceededError') try{ await new Promise(ok => { const r = indexedDB.deleteDatabase('atelier'); r.onsuccess = r.onerror = r.onblocked = () => ok(); }); return await this.ecrire1(k, v); }catch(e3){ e2 = e3; }
+        this.err = ((e2 && (e2.name || e2.message)) || 'inconnu'); throw e2; } } } };
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(e){}   // V110.1 : Chrome ne vide pas cette copie quand il cherche de la place
+let ennuiIdb = 0;
 function garderIci(){ if(!charge) return false;
   const s = JSON.stringify(P); let ls = true;
   try{ localStorage.setItem(K_BROUILLON, s); localStorage.removeItem(K_IDB); }catch(e){ ls = false; try{ localStorage.removeItem(K_BROUILLON); localStorage.setItem(K_IDB, '1'); }catch(e2){} }   // plus de place : l'ancienne copie, périmée, est retirée, et une petite marque dit de reprendre celle d'IndexedDB
-  IDB.ecrire(K_BROUILLON, s).catch(() => { if(!ls) etat('Cet appareil n\'a plus de place pour garder ton travail.', 'err'); });
+  IDB.ecrire(K_BROUILLON, s).then(() => { if(ennuiIdb){ ennuiIdb = 0; const x = document.getElementById('etat'); if(x && /copie de secours/.test(x.textContent)) etat(''); } })
+    .catch(() => { if(!ls && ++ennuiIdb >= 2) etat('La copie de secours de cet appareil ne s’écrit pas (' + IDB.err + ') : ton travail reste gardé sur le site.', 'err'); });   // V110.1 : un seul raté ne dit rien ; le message dit la vraie cause
   return true; }
 const lireVu = () => { try{ return localStorage.getItem(K_VU) || ''; }catch(e){ return ''; } };   // le dernier travail envoyé (ou repris) sur le site par cet appareil
 const marquerVu = m => { try{ localStorage.setItem(K_VU, m || ''); }catch(e){} };
@@ -6573,7 +6582,7 @@ function bibleJeu(j){ const H = histDe(j), PF = persosFixes(j), Q = QE();
   if(PF.length) t += '\nLes fiches des personnages (leur description fixe, la même partout) :\n' + PF.map(x => { const h = H.personnages.find(y => memeNom(y.nom, x.nom)); return '- ' + x.nom + ' : ' + x.desc + (h && h.role ? ' — ' + h.role : ''); }).join('\n') + '\n';
   const pg = (j.pages || []).map((p, i) => { const tx = (p.elements || []).filter(e => e.type === 'texte' && e.style !== 'titre' && e.texte).map(e => e.texte)[0] || (p.enigme && p.enigme.texte) || '';
     const att = (p.elements || []).filter(e => e.type === 'image' && !e.image && (e.montrer || e.attente)).length;
-    return (i + 1) + '. « ' + (p.nom || 'Sans nom') + ' »' + (p.type === 'enigme' ? ' (énigme' + (p.enigme && p.enigme.modele ? ' ' + p.enigme.modele : '') + ')' : p.type ? ' (' + p.type + ')' : '') + (tx ? ' — ' + String(tx).replace(/\s+/g, ' ').slice(0, 140) : '') + (att ? ' [' + att + ' image(s) en attente]' : ''); });
+    return (i + 1) + '. « ' + (p.nom || 'Sans nom') + ' »' + (p.type === 'enigme' ? ' (énigme' + (p.enigme && p.enigme.modele ? ' ' + p.enigme.modele : '') + ')' : p.type ? ' (' + p.type + ')' : '') + (tx ? ' — ' + String(tx).replace(/\s+/g, ' ').slice(0, 500) : '') + (att ? ' [' + att + ' image(s) en attente]' : ''); });
   if(pg.length) t += '\nLes pages du jeu, dans l’ordre (le résumé des tableaux) :\n' + pg.join('\n') + '\n';
   if(H.enigmes.some(e => e.titre)) t += '\nLes énigmes prévues :\n' + H.enigmes.filter(e => e.titre).map((e, k) => (k + 1) + '. ' + e.titre + ' — ' + e.histoire + (e.reponse ? ' (réponse : ' + e.reponse + ')' : '')).join('\n') + '\n';
   const fil = filJeu(j, H);   // V109 (Luc : « comme un petit film complet ») : la suite complète, tableaux et énigmes, avec leurs histoires et leurs transitions
@@ -6605,6 +6614,7 @@ function poserFilm(j, H, o){ let n = 0; o = o && typeof o === 'object' ? o : {};
 /* Le pont : chaque IA peut proposer des changements dans tout le jeu ; Luc accepte (ou refuse), ↶ annule */
 const PONT_IA = '\nLE PONT ENTRE LES ONGLETS : tu peux aussi proposer des changements AILLEURS dans le jeu (le concept, l’histoire, les personnages, les tableaux, les énigmes, le style, les images). Tu ne les fais pas : Luc les voit et les accepte. Mets-les à la toute fin, entre <changements> et </changements>, seulement ce JSON :\n'
   + '{"ops": [ … ], "contradictions": ["ce qui se contredit entre les tableaux, s’il y en a"], "risque": "si un changement est risqué (il casse une énigme, efface le travail de Luc), dis-le ici au lieu de le proposer"}\n'
+  + 'CORRIGER UN PASSAGE (V110.1) : pour corriger un nom inversé, un mot ou une phrase dans un tableau, une page ou une énigme, sans tout réécrire : {"op": "corriger", "ou": "titre exact du tableau, de la page ou de l’énigme", "de": "le passage exact tel qu’il est écrit (court, quelques mots)", "vers": "le passage corrigé"} : une op par passage. Elle vaut aussi pour les personnages de la famille - ami (elle ne les renomme pas : elle remet leur nom juste dans un texte). Tu ne demandes JAMAIS à Luc de corriger lui-même : tu proposes ces ops ; un texte que tu ne vois qu’en partie se corrige ainsi, passage par passage. Si deux noms sont inversés (ex. « le professeur Adrien » au lieu de « le professeur Jean »), corrige chaque passage d’après les fiches des personnages.\n'
   + 'Les ops possibles : {"op": "renommer", "de": "ancien nom exact d’un personnage", "vers": "nouveau nom"} (l’atelier le change PARTOUT : tableaux, énigmes, demandes d’images) ; '
   + '{"op": "personnage", "nom": "nom exact", "champ": "age|role|rang|allure", "valeur": "…"} ; {"op": "ajouter_personnage", "personnage": {"nom": "…", "age": "…", "role": "…", "rang": "principal|secondaire", "allure": "…"}} ; '
   + '{"op": "precision", "nom": "nom exact du personnage (ou rien pour tout le jeu)", "texte": "la précision, ex. : il est brun"} (elle REMONTE dans sa fiche ou dans le style du jeu, et vaut pour toutes ses images) ; '
@@ -6616,7 +6626,7 @@ const PONT_IA = '\nLE PONT ENTRE LES ONGLETS : tu peux aussi proposer des change
   + 'Tiens compte de TOUT ce que Luc a déjà dit dans cette conversation (ses choix, ses refus, ses précisions) : ne repropose pas ce qu’il a refusé, ne le contredis pas ; si sa demande contredit ce qu’il a dit avant, dis-le et demande-lui lequel garder.\n'
   + 'LES CHOIX : quand il y a plusieurs bonnes façons de faire, ou une contradiction à trancher, propose 2 ou 3 choix : écris-les dans ta réponse, chacun sur sa ligne, « Choix 1 : … », « Choix 2 : … », et mets dans <changements>, au lieu de "ops" : "choix": [{"titre": "Choix 1 : …", "ops": [ … ]}, {"titre": "Choix 2 : …", "ops": [ … ]}]. Luc touche le choix qu’il veut, puis « Accepter ».';
 const CH_RE = /<changements>([\s\S]*?)(<\/changements>|$)/i;
-const OPS_CH = {renommer: ['de', 'vers'], personnage: ['nom', 'champ'], ajouter_personnage: ['personnage'], precision: ['texte'], style: ['champ'], concept: ['champ'], histoire: ['valeur'],
+const OPS_CH = {renommer: ['de', 'vers'], corriger: ['ou', 'de', 'vers'], personnage: ['nom', 'champ'], ajouter_personnage: ['personnage'], precision: ['texte'], style: ['champ'], concept: ['champ'], histoire: ['valeur'],
   tableau: ['titre', 'champ'], ajouter_tableau: ['tableau'], enigme: ['titre', 'champ'], ajouter_enigme: ['enigme'],
   texte_page: ['id', 'valeur'], storyboard: ['id', 'valeur'], touche: ['id'], ajouter_element: ['sorte'], enigme_page: ['enigme'], remplir_enigme: ['enigme'], ambiance: ['son'], ranger: []};
 const CHAMPS_OP = {personnage: ['age', 'role', 'rang', 'allure', 'nom'], style: ['graphique', 'palette', 'epoque', 'lumiere', 'notes'], concept: ['principe', 'ambianceTexte', 'joueurs', 'difficulte', 'genres'],
@@ -6637,6 +6647,7 @@ function validerOps(j, o, p){   // V104 : une réponse mal formée n'est jamais 
     if((x.op === 'renommer' && x.de && !persoDe(j, x.de)) || (x.op === 'personnage' && x.nom && !persoDe(j, x.nom)) || (x.op === 'precision' && x.nom && !persoDe(j, x.nom))) E.push(n + ' : le personnage « ' + (x.de || x.nom) + ' » n’est pas dans le jeu');
     if(x.op === 'tableau' && x.titre && !H.tableaux.some(t => memeNom(t.titre, x.titre)) && !(j.pages || []).some(q => memeNom(q.nom, x.titre))) E.push(n + ' : le tableau « ' + x.titre + ' » n’existe pas');
     if(x.op === 'enigme' && x.titre && !H.enigmes.some(e => memeNom(e.titre, x.titre))) E.push(n + ' : l’énigme « ' + x.titre + ' » n’existe pas');
+    if(x.op === 'corriger' && x.ou && x.de && !corrigerDans(j, x.ou, x.de, x.vers, true)) E.push(n + ' : le passage « ' + String(x.de).slice(0, 60) + ' » n’est pas dans « ' + x.ou + ' »');   // V110.1
     const md = x.op === 'ajouter_enigme' || x.op === 'enigme_page' ? (x.enigme || {}).modele : x.op === 'enigme' && x.champ === 'modele' ? x.valeur : '';
     if(md && !trouver(P.enigmes, md)){ if(x.enigme) x.enigme.modele = ''; else E.push(n + ' : le modèle « ' + md + ' » n’existe pas'); }   // V110 : une énigme au modèle inventé est gardée (son type reste à choisir)
     if((x.op === 'ajouter_enigme' || x.op === 'enigme_page') && x.enigme && !String(x.enigme.titre || '').trim()) E.push(n + ' : l’énigme n’a pas de titre');
@@ -6649,6 +6660,13 @@ function validerOps(j, o, p){   // V104 : une réponse mal formée n'est jamais 
     if(x.op === 'ranger' && !p) E.push(n + ' : cette op ne sert que dans une page');
     if(x.op === 'ambiance'){ if(!p) E.push(n + ' : cette op ne sert que dans une page'); else if(!(window.Sons && Sons.AMB.some(a => 'a:' + a.id === String(x.son)))) E.push(n + ' : l’ambiance « ' + x.son + ' » n’existe pas'); } });
   return E; }
+/* V110.1 : corriger un passage exact dans un tableau, sa page (textes, énigme) ou une énigme du même titre ; voir = compter sans rien changer */
+function corrigerDans(j, ou, de, vers, voir){ const H = histDe(j), d = String(de || ''), w = String(vers == null ? '' : vers); if(!d) return 0;
+  const re = new RegExp('()' + d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'); let n = 0;
+  const f = o => { if(!o) return; if(voir){ const c = JSON.parse(JSON.stringify(o)); n += remplacerTout(c, re, w); } else n += remplacerTout(o, re, w); };
+  H.tableaux.filter(t => memeNom(t.titre, ou)).forEach(f); H.enigmes.filter(e => memeNom(e.titre, ou)).forEach(f);
+  toutes(j).filter(q => memeNom(q.nom, ou) || (q.ia && H.tableaux.some(t => t.id === q.ia && memeNom(t.titre, ou)))).forEach(q => { f(q.elements); if(q.enigme) f(q.enigme); });
+  return n; }
 /* la propagation d'un nom : partout dans le jeu (histoire, personnages, tableaux, énigmes, pages, fiches, demandes d'images) */
 const SANS_TEXTE = new Set(['id', 'image', 'fichier', 'sha', 'affiche', 'vignette', 'cible', 'photo', 'pion', 'video', 'enreg', 'type', 'police', 'couleur', 'bloc', 'modele', 'ia']);
 function remplacerTout(o, re, vers){ let n = 0;
@@ -6681,7 +6699,8 @@ function annulerIA(id){ const a = ANNULS[id]; if(!a) return false; const j = tro
 function appliquerOps(j, ops, p){   // V104 : tout ou rien : une erreur au milieu, et le jeu revient comme avant ; rend la liste claire de ce qui a changé et où
   const H = histDe(j), faits = [], avant = JSON.stringify(j), avantF = JSON.stringify(P.personnages);
   try{ ops.forEach(x => {
-    if((x.op === 'renommer' && familleDe(j, x.de)) || (x.op === 'personnage' && familleDe(j, x.nom))){ faits.push('« ' + (x.de || x.nom) + ' » est un personnage de la famille - ami : je n’y touche pas'); }   // V110 : le garde-fou, même si la demande passe
+    if(x.op === 'corriger'){ const k = corrigerDans(j, x.ou, x.de, x.vers); faits.push('« ' + String(x.de).slice(0, 60) + ' » → « ' + String(x.vers).slice(0, 60) + ' » dans « ' + x.ou + ' »' + (k > 1 ? ' (' + k + ' endroits)' : '')); }   // V110.1
+    else if((x.op === 'renommer' && familleDe(j, x.de)) || (x.op === 'personnage' && familleDe(j, x.nom))){ faits.push('« ' + (x.de || x.nom) + ' » est un personnage de la famille - ami : je n’y touche pas'); }   // V110 : le garde-fou, même si la demande passe
     else if(x.op === 'renommer'){ const C = propagerNom(j, x.de, x.vers); faits.push('« ' + x.de + ' » devient « ' + x.vers + ' » : ' + dirCompte(C)); }
     else if(x.op === 'personnage'){ const h = H.personnages.find(y => memeNom(y.nom, x.nom)), f = fichesJeu(j).find(y => memeNom(y.nom, x.nom));
       if(h) h[x.champ] = String(x.valeur); if(f && x.champ === 'allure') f.allure = String(x.valeur); if(f && x.champ === 'role') f.histoire = String(x.valeur);
@@ -7557,7 +7576,7 @@ function htmlProp(m, k){ const pr = m.prop; if(!pr) return '';
   if(m.annul && ANNULS[m.annul]) h += '<div class="ia-prop-b"><button type="button" class="petit" data-annul="' + k + '">↶ Annuler</button></div>';
   return h + '</div>'; }
 function resumeOp(x){ const v = s => '« ' + String(s == null ? '' : s).slice(0, 70) + (String(s || '').length > 70 ? '…' : '') + ' »';
-  return ({renommer: () => 'Renommer ' + v(x.de) + ' en ' + v(x.vers) + ', partout (tableaux, énigmes, demandes d’images)', personnage: () => x.nom + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_personnage: () => 'Ajouter le personnage ' + v((x.personnage || {}).nom),
+  return ({corriger: () => 'Dans ' + v(x.ou) + ' : ' + v(x.de) + ' → ' + v(x.vers), renommer: () => 'Renommer ' + v(x.de) + ' en ' + v(x.vers) + ', partout (tableaux, énigmes, demandes d’images)', personnage: () => x.nom + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_personnage: () => 'Ajouter le personnage ' + v((x.personnage || {}).nom),
     precision: () => (x.nom ? 'Dans la fiche de ' + x.nom : 'Dans « Le style du jeu »') + ' : ' + v(x.texte) + ' (pour toutes les images)', style: () => 'Le style du jeu : ' + x.champ + ' → ' + v(x.valeur), concept: () => 'Son concept : ' + x.champ + ' → ' + v(x.valeur),
     histoire: () => 'Réécrire l’histoire générale', tableau: () => 'Le tableau ' + v(x.titre) + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_tableau: () => 'Ajouter le tableau ' + v((x.tableau || {}).titre) + ' (et sa page)',
     enigme: () => 'L’énigme ' + v(x.titre) + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_enigme: () => 'Créer l’énigme ' + v((x.enigme || {}).titre) + ((x.enigme || {}).modele ? ' (' + nomType(trouver(P.enigmes, x.enigme.modele)) + ')' : '') + ', avec sa page',
@@ -10534,7 +10553,7 @@ window.Atelier = Object.freeze({LIEN_PF, stockageEssai: v => { const j = P.jeux[
   photoFlow: async ref => { ref = String(ref || ''); if(ref.indexOf('dem:') === 0){ const j = jeuCourant(); if(!DEMPH[ref] && j) await suivreDemAtelier(j, true); return DEMPH[ref] || ''; }   // V104 E : une photo demandée à quelqu'un
     if(ref.indexOf('srv:') === 0){ try{ await lireConcept(ref.split(':')[1]); }catch(e){} return srcGens(ref); } return flUrl(ref); },   // V104 partie C : l'adresse d'une photo d'origine
   bulleSB: () => window.__bulleSB ? window.__bulleSB() : '',
-  syntheseJeu: () => syntheseJeu(jeuCourant()), bibleJeu: () => bibleJeu(jeuCourant()), continuerSeul: () => continuerSeul(), enCours: () => !!AUTO, validerOps: o => validerOps(jeuCourant(), o), systemePage: () => systemePage(jeuCourant(), histDe(jeuCourant()), pageCourante()), remplirGPT: (id, t) => { const p = trouver(jeuCourant().pages, id); if(!p || !p.enigme) return false; const o = lireGPT(t); if(!o) return false; finSolution(); remplirGPT(p, o); assurerBlocs(p); GPT[p.id] = {fait: sansFenP(QE().normaliser(p.enigme))}; changer(true); rafraichir(); return true; },   // l'essai : ce que fait l'op « remplir_enigme »
+  syntheseJeu: () => syntheseJeu(jeuCourant()), bibleJeu: () => bibleJeu(jeuCourant()), continuerSeul: () => continuerSeul(), enCours: () => !!AUTO, validerOps: o => validerOps(jeuCourant(), o), appliquerOpsEssai: ops => appliquerOps(jeuCourant(), ops), systemePage: () => systemePage(jeuCourant(), histDe(jeuCourant()), pageCourante()), remplirGPT: (id, t) => { const p = trouver(jeuCourant().pages, id); if(!p || !p.enigme) return false; const o = lireGPT(t); if(!o) return false; finSolution(); remplirGPT(p, o); assurerBlocs(p); GPT[p.id] = {fait: sansFenP(QE().normaliser(p.enigme))}; changer(true); rafraichir(); return true; },   // l'essai : ce que fait l'op « remplir_enigme »
   demanderIA: t => demanderIA(t), assurerVideoTexte: p => assurerVideoTexte(p), assurerBlocs: p => assurerBlocs(p), ponctuer: t => ponctuer(t), joint: (a, t, b) => joint(a, t, b), mdLeger: t => mdLeger(t), creerJeuUtil: u => creerJeuUtil(normUtil(u)), sansEtoiles: t => sansEtoiles(t)});   // V91 : la dictée   // V39 : pour les essais (outils/essai_atelier.py) : la conversion d'une page d'avant
 /* V98 (Luc, sur sa tablette : « j'ai du mal à faire défiler l'aperçu du téléphone, la plupart du temps je déplace le contenu ; je veux faire défiler le contenu en faisant défiler
    sur la zone vide à droite ou à gauche du téléphone ») : autour du téléphone (ou de l'ordinateur, ou des 4 téléphones de « Répartir », le plus proche), la molette, le doigt
