@@ -1025,7 +1025,7 @@ function changer(direct){
   if(s !== dernier){   // un vrai changement : gardé tout de suite sur l'appareil, puis envoyé sur le site
     dernier = s; P.modifie = new Date().toISOString();
     { const jc = sel.jeu && P.jeux.find(x => x.id === sel.jeu); if(jc){ jc.maj = P.modifie; if(!jc.cree) jc.cree = P.modifie; dernier = sansDates(P); } }   // V102 : le classement (par modification, par création)
-    garderIci(); clearTimeout(tNote); tNote = setTimeout(noter, 700); majAnnuler(); prevoirEnvoi(); montrerEtat(); copieDuJour();
+    garderIci(); clearTimeout(tNote); tNote = setTimeout(noter, 700); majAnnuler(); prevoirEnvoi(); montrerEtat(); copieDuJour(); prevoirComptes();
   }
   if(direct === false) return;
   clearTimeout(tApp); tApp = setTimeout(appliquer, direct ? 0 : 150);
@@ -9318,6 +9318,14 @@ function conceptDuJeu(j, avant){   // V110 : tout ce qui est dans le jeu (repons
   Object.keys(J).forEach(c => { R[c] = c === 'personnages' ? avecPhotos(J[c], A.personnages, 'prenom') : c === 'animal' ? avecPhotos(J[c], A.animal, 'nom') : c === 'pieces' ? avecPhotos(J[c], A.pieces, 'nom') : J[c]; });
   const fini = finiCh(chJ(j)) || !!j.enLigne;
   return {version: 110, reponses: R, envoye: new Date().toISOString(), depuis: 'atelier', jeu: {fini, adresse: fini && j.enLigne ? adresseDe(j) : '', nom: j.nom || ''}}; }
+/* V112.1 (Luc, 16/12 : « dans l'espace en cours de création, je ne vois pas le jeu qui a déjà débuté pour lucmareel@ ») : un jeu rattaché à un compte y va tout seul,
+   au chargement et 6 s après chaque changement de ce qu'il dit à la personne (avant : seulement avec « Mettre ce jeu dans son compte » ou en changeant de chapitre) */
+const SIG_PF = {}; let tComptes = 0;
+const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.reponses, k.jeu]); };
+function prevoirComptes(){ clearTimeout(tComptes); tComptes = setTimeout(pousserComptes, 6000); }
+async function pousserComptes(){ if(!cle || !IA_SRV || !P || !Array.isArray(P.jeux)) return;
+  for(const j of P.jeux){ const cid = (j.origine || {}).compteId; if(!cid) continue; let s; try{ s = sigPf(j); }catch(e){ continue; } if(SIG_PF[cid + '|' + j.id] === s) continue;
+    try{ await mettreDansCompte(j); SIG_PF[cid + '|' + j.id] = sigPf(j); }catch(e){} } }
 async function mettreDansCompte(j){ const o = j.origine || {}; if(!o.compteId) return;
   let avant = null; try{ avant = (await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId))).concept; }catch(e){}
   const k = conceptDuJeu(j, avant), r = await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId), {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(k)});
@@ -10294,7 +10302,7 @@ async function charger(){
   // le plus récent gagne (à égalité : celui de cet appareil) ; ce qu'il remplace est gardé dans « Mes sauvegardes »
   let choisi = ici || travail || site;
   [travail, site].forEach(o => { if(o && temps(o) > temps(choisi)) choisi = o; });
-  P = completer(choisi); dernier = sansDates(P); charge = true;
+  P = completer(choisi); dernier = sansDates(P); charge = true; prevoirComptes();
   try{   // une nouvelle version de l'atelier : une copie de sécurité du travail de cet appareil, au cas où
     const V = +($('marqueV') ? $('marqueV').textContent.replace(/\D+/g, '') : 0), v0 = +localStorage.getItem('atelier-version') || 0;
     if(V && v0 !== V){ if(ici && (ici.jeux || []).length) garderSecurite(ici, 'ton travail juste avant la V' + V); localStorage.setItem('atelier-version', String(V)); }
@@ -10725,7 +10733,7 @@ function modeAide(on, garder){
 })();
 try{ modeAide(localStorage.getItem(K_AIDE) === '1', false); }catch(e){}
 
-window.Atelier = Object.freeze({LIEN_PF, v112: {verifierJeu: id => verifierJeu(trouver(P.jeux, id)), rangerChrono: id => { const j = trouver(P.jeux, id); return j ? rangerChrono(j, histDe(j), []) : 0; }, contientRep, repsDe, doublons: id => doublonsPages(trouver(P.jeux, id)), continuer: k => continuerSeul(k), auto: () => !!AUTO, croquis: id => flTous(trouver(P.jeux, id), histDe(trouver(P.jeux, id))).map(d => ({id: d.id, sorte: d.sorte, choisie: d.choisie, croquis: !!flLire(trouver(P.jeux, id), d.id).croquis, apercu: !!flLire(trouver(P.jeux, id), d.id).apercu, cles: croqCles(d)})), resoudre: (id, enLigne) => resoudre(trouver(P.jeux, id), !!enLigne)},   // V112 : pour l'essai
+window.Atelier = Object.freeze({LIEN_PF, v112: {changer: () => changer(true), comptesSig: () => Object.assign({}, SIG_PF), verifierJeu: id => verifierJeu(trouver(P.jeux, id)), rangerChrono: id => { const j = trouver(P.jeux, id); return j ? rangerChrono(j, histDe(j), []) : 0; }, contientRep, repsDe, doublons: id => doublonsPages(trouver(P.jeux, id)), continuer: k => continuerSeul(k), auto: () => !!AUTO, croquis: id => flTous(trouver(P.jeux, id), histDe(trouver(P.jeux, id))).map(d => ({id: d.id, sorte: d.sorte, choisie: d.choisie, croquis: !!flLire(trouver(P.jeux, id), d.id).croquis, apercu: !!flLire(trouver(P.jeux, id), d.id).apercu, cles: croqCles(d)})), resoudre: (id, enLigne) => resoudre(trouver(P.jeux, id), !!enLigne)},   // V112 : pour l'essai
   stockageEssai: v => { const j = P.jeux[0]; if(!j) return null; if(v !== undefined){ j.nom = v; changer(true); } return j.nom; },   // V110 : l'essai de la copie dans IndexedDB
   apercusAuto: id => apercusAuto(trouver(P.jeux, id)), apercuEnCours: () => apTourne || Object.values(apEnCours).some(Boolean), ouvrirJeu: id => ouvrirJeu(id), ouvrirPage: id => ouvrirPage(id), vue: () => vueAct(), assurerFin: id => { const j = trouver(P.jeux, id); return j ? assurerFin(j, histDe(j), []) && true : false; }, rangerFin: id => { const j = trouver(P.jeux, id); if(j) rangerFin(j); }, demandePlateau: (id, pid) => { const j = trouver(P.jeux, id), p = j && toutes(j).find(q => q.id === pid); return p && p.enigme ? demandePlateau(j, p, p.enigme) : ''; },   // V109 : pour les essais
    ciblesPf: (j, id, R) => ciblesPf(j, id, R).map(c => ({k: c.k, lib: c.lib, v: c.v, ou: c.ou})), appliquerPf, conceptDuJeu, voirCompteJ: id => { const j = P.jeux.find(x => x.id === id); if(j) voirCompteJ(j); }, jeux: () => P.jeux, ouvrirDemande, chargerDemandes: () => { demT = 0; return chargerDemandes(); },   // V108
