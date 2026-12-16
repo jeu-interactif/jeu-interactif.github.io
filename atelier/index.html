@@ -1434,13 +1434,14 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 .pfa-fen .pfa-t{background:#096457;color:#fff;border:0;border-radius:10px;padding:9px 12px;font:600 15px Arial,sans-serif}.pfa-fen .pfa-t.doux{background:transparent;color:#096457;border:1.5px solid #096457}
 .pfa-etat{margin:0;min-height:1.2em;font-size:13px}.pfa-manques p{margin:0 0 3px}
 .gens-recu{color:#7cc4b0;font-weight:600;margin:4px 0}.gens-dem{margin-top:8px}
+.j-souv{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px}.j-souv textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;resize:vertical;background:transparent;color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 8px}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V116.2</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V117</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1465,7 +1466,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=116.2"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=117"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1585,6 +1586,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
         <textarea id="jAmbianceTxt" class="j-ambtxt" rows="3" aria-label="L'ambiance, en quelques mots" placeholder="Type d'ambiance à préciser"></textarea>
         <h3 class="q-partie-t" id="libJConcept">Le principe du jeu</h3><div class="j-ligne j-dd" id="jObjectif"></div>
         <textarea id="jConcept" class="j-principe" aria-labelledby="libJConcept" placeholder="Le principe du jeu à préciser"></textarea>
+        <h3 class="q-partie-t">Les souvenirs de la famille</h3><div id="jSouvenirs" class="j-souvs"></div>
         <h3 class="q-partie-t" id="libJDiff">Niveau de difficulté</h3><div class="j-ligne j-dd" id="jDifficulte"></div>
         <h3 class="q-partie-t" id="libJGenres">Quel genre de réflexion préférez-vous ?</h3><div class="j-genres" id="jGenres" role="group" aria-labelledby="libJGenres"></div>
       </div>
@@ -1779,19 +1781,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=116.2"></script>
-<script src="qr.js?v=116.2"></script>
+<script src="../decors/manoir.js?v=117"></script>
+<script src="qr.js?v=117"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=116.2"></script>
-<script src="../moteur/sons.js?v=116.2"></script>
-<script src="../moteur/parcours.js?v=116.2"></script>
-<script src="../moteur/ecran.js?v=116.2"></script>
-<script src="../moteur/projet.js?v=116.2"></script>
-<script src="stock.js?v=116.2"></script>
-<script src="../moteur/retour.js?v=116.2"></script>
-<script src="../moteur/pochette.js?v=116.2"></script>
-<script src="../moteur/animatique.js?v=116.2"></script>
-<script src="../moteur/croquis.js?v=116.2"></script>
-<script src="atelier.js?v=116.2"></script>
+<script src="../moteur/enigmes.js?v=117"></script>
+<script src="../moteur/sons.js?v=117"></script>
+<script src="../moteur/parcours.js?v=117"></script>
+<script src="../moteur/ecran.js?v=117"></script>
+<script src="../moteur/projet.js?v=117"></script>
+<script src="stock.js?v=117"></script>
+<script src="../moteur/retour.js?v=117"></script>
+<script src="../moteur/pochette.js?v=117"></script>
+<script src="../moteur/animatique.js?v=117"></script>
+<script src="../moteur/croquis.js?v=117"></script>
+<script src="atelier.js?v=117"></script>
 </body>
 </html>
