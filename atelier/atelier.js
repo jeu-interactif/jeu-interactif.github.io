@@ -6679,7 +6679,7 @@ function bibleJeu(j){ const H = histDe(j), PF = persosFixes(j), Q = QE();
     : 'Le style des images n’est PAS encore validé. Dès que Luc veut faire les images ou les vidéos (ou les propositions d’images), dis-lui d’abord : « Je t’invite à regarder les différents styles avant de valider », et mets [[styles]] seul sur une ligne (une touche s’y affiche, qui ouvre les styles). Rien ne part vers Google Flow tant que le style n’est pas coché.\n';
   t += REGLES_PIEGES_IA + '\n' + REGLES_V106_IA + '\n' + REGLES_VIDEO_IA + '\n';   // V104 partie B ; V106 ; V107 : des vidéos qui racontent
   t += H.histoire.trim() ? '\nL’histoire générale :\n' + H.histoire.trim() + '\n' : '\nL’histoire générale n’est pas encore écrite.\n';
-  const FA = famillePerso(j); if(FA.length) t += '\nLES PERSONNAGES DE LA FAMILLE - AMI (intouchables) : ' + FA.join(', ') + '. Ce sont de vraies personnes (le compte, les réponses, les photos) : ne les renomme pas, ne les retire pas, ne change ni leur âge, ni leur rôle, ni leur allure, ni leurs photos. Les personnages inventés autour peuvent changer.\n';   // V110
+  const FA = famillePerso(j); if(FA.length) t += '\nLES PERSONNAGES DE LA FAMILLE - AMI (intouchables) : ' + FA.join(', ') + '. Ce sont de vraies personnes (le compte, les réponses, les photos) : ne les renomme pas, ne les retire pas, ne change ni leur âge, ni leur rôle, ni leur allure, ni leurs photos. Les personnages inventés autour peuvent changer. SAUF quand Luc te le demande lui-même (« mets Adrien au lieu de Jean ») : alors tu le fais, et PARTOUT d’un coup (une op « renommer » : le personnage, l’histoire, les tableaux, les énigmes, les pages, le concept), sans rien oublier.\n';   // V110   // V114.1
   if(PF.length) t += '\nLes fiches des personnages (leur description fixe, la même partout) :\n' + PF.map(x => { const h = H.personnages.find(y => memeNom(y.nom, x.nom)); return '- ' + x.nom + ' : ' + x.desc + (h && h.role ? ' — ' + h.role : ''); }).join('\n') + '\n';
   const pg = (j.pages || []).map((p, i) => { const tx = (p.elements || []).filter(e => e.type === 'texte' && e.style !== 'titre' && e.texte).map(e => e.texte)[0] || (p.enigme && p.enigme.texte) || '';
     const att = (p.elements || []).filter(e => e.type === 'image' && !e.image && (e.montrer || e.attente)).length;
@@ -6744,7 +6744,7 @@ function validerOps(j, o, p){   // V104 : une réponse mal formée n'est jamais 
     if(!x || typeof x !== 'object' || !OPS_CH[x.op]){ E.push(n + ' : « ' + (x && x.op) + ' » n’existe pas'); return; }
     OPS_CH[x.op].forEach(c => { if(x[c] == null || (typeof x[c] === 'string' && !x[c].trim())) E.push(n + ' (' + x.op + ') : il manque « ' + c + ' »'); });
     if(CHAMPS_OP[x.op] && x.champ && !CHAMPS_OP[x.op].includes(x.champ)) E.push(n + ' : le champ « ' + x.champ + ' » n’existe pas');
-    if((x.op === 'renommer' && x.de && familleDe(j, x.de)) || (x.op === 'personnage' && x.nom && familleDe(j, x.nom))) E.push(n + ' : « ' + (x.de || x.nom) + ' » est un personnage de la famille - ami : on ne le renomme pas, on ne change ni son rôle, ni son âge, ni son allure, ni ses photos');   // V110
+    if((x.op === 'renommer' && x.de && bloqueFam(j, x.de)) || (x.op === 'personnage' && x.nom && bloqueFam(j, x.nom))) E.push(n + ' : « ' + (x.de || x.nom) + ' » est un personnage de la famille - ami : on ne le renomme pas, on ne change ni son rôle, ni son âge, ni son allure, ni ses photos');   // V110
     if((x.op === 'renommer' && x.de && !persoDe(j, x.de)) || (x.op === 'personnage' && x.nom && !persoDe(j, x.nom)) || (x.op === 'precision' && x.nom && !persoDe(j, x.nom))) E.push(n + ' : le personnage « ' + (x.de || x.nom) + ' » n’est pas dans le jeu');
     if(x.op === 'tableau' && x.titre && !H.tableaux.some(t => memeNom(t.titre, x.titre)) && !(j.pages || []).some(q => memeNom(q.nom, x.titre))) E.push(n + ' : le tableau « ' + x.titre + ' » n’existe pas');
     if(x.op === 'enigme' && x.titre && !H.enigmes.some(e => memeNom(e.titre, x.titre))) E.push(n + ' : l’énigme « ' + x.titre + ' » n’existe pas');
@@ -6786,6 +6786,7 @@ function propagerNom(j, de, vers){ const H = histDe(j), re = nomRe(de), compte =
     const o = {nom: p.nom}; remplacerTout(o, re, vers); p.nom = o.nom;
     if(JSON.stringify([p.elements, p.fonds, p.enigme, p.nom, p.personnages]) !== avant) c('les pages', 1); });
   fichesJeu(j).forEach(f => c('les fiches des personnages', remplacerTout(f, re, vers) ? 1 : 0));
+  (Array.isArray(j.gens) ? j.gens : []).forEach(g => { const o = {prenom: g.prenom, details: g.details}; if(remplacerTout(o, re, vers)){ g.prenom = o.prenom; g.details = o.details; c('les personnes du jeu', 1); } });   // V114.1 : leurs photos restent les leurs
   return compte; }
 const dirCompte = C => Object.keys(C).map(k => k + (C[k] > 1 && !/histoire|concept/.test(k) ? ' (' + C[k] + ')' : '')).join(', ') || 'rien à changer';
 /* un instant du jeu (pour ↶) : le jeu et les fiches ; les conversations restent telles qu'elles sont */
@@ -6801,7 +6802,7 @@ function appliquerOps(j, ops, p){   // V104 : tout ou rien : une erreur au milie
   const H = histDe(j), faits = [], avant = JSON.stringify(j), avantF = JSON.stringify(P.personnages);
   try{ ops.forEach(x => {
     if(x.op === 'corriger'){ const k = corrigerDans(j, x.ou, x.de, x.vers); faits.push('« ' + String(x.de).slice(0, 60) + ' » → « ' + String(x.vers).slice(0, 60) + ' » dans « ' + x.ou + ' »' + (k > 1 ? ' (' + k + ' endroits)' : '')); }   // V110.1
-    else if((x.op === 'renommer' && familleDe(j, x.de)) || (x.op === 'personnage' && familleDe(j, x.nom))){ faits.push('« ' + (x.de || x.nom) + ' » est un personnage de la famille - ami : je n’y touche pas'); }   // V110 : le garde-fou, même si la demande passe
+    else if((x.op === 'renommer' && bloqueFam(j, x.de)) || (x.op === 'personnage' && bloqueFam(j, x.nom))){ faits.push('« ' + (x.de || x.nom) + ' » est un personnage de la famille - ami : je n’y touche pas'); }   // V110 : le garde-fou, même si la demande passe
     else if(x.op === 'renommer'){ const C = propagerNom(j, x.de, x.vers); faits.push('« ' + x.de + ' » devient « ' + x.vers + ' » : ' + dirCompte(C)); }
     else if(x.op === 'personnage'){ const h = H.personnages.find(y => memeNom(y.nom, x.nom)), f = fichesJeu(j).find(y => memeNom(y.nom, x.nom));
       if(h) h[x.champ] = String(x.valeur); if(f && x.champ === 'allure') f.allure = String(x.valeur); if(f && x.champ === 'role') f.histoire = String(x.valeur);
@@ -7632,10 +7633,11 @@ const enigmeSure = e => { if(!e || typeof e !== 'object') return e; const t = v 
     indice: t(e.indice || (Array.isArray(e.indices) ? e.indices[0] : e.indices)), decor: t(e.decor || e['décor']), decor2: t(e.decor2), modele: e.modele && trouver(P.enigmes, String(e.modele)) ? String(e.modele) : ''}); };
 const lireEnigmes = x => lireEnigmes0(x).map(enigmeSure);
 /* V110 : une réponse qui touche à un personnage de la famille - ami : ces changements-là sont retirés, le reste (les énigmes…) est gardé ; avant, toute la réponse était refusée */
-function retirerFamille(j, ch){ const out = [], f = L => (L || []).filter(x => { const k = x && ((x.op === 'renommer' && familleDe(j, x.de)) || (x.op === 'personnage' && familleDe(j, x.nom))); if(k) out.push('« ' + (x.de || x.nom) + ' »'); return !k; });
+function retirerFamille(j, ch){ const out = [], f = L => (L || []).filter(x => { const k = x && ((x.op === 'renommer' && bloqueFam(j, x.de)) || (x.op === 'personnage' && bloqueFam(j, x.nom))); if(k) out.push('« ' + (x.de || x.nom) + ' »'); return !k; });
   if(ch && typeof ch === 'object'){ if(Array.isArray(ch.ops)) ch.ops = f(ch.ops); if(Array.isArray(ch.choix)) ch.choix.forEach(c => { if(c && Array.isArray(c.ops)) c.ops = f(c.ops); }); }
   return [...new Set(out)]; }
 async function repondreIA(sys, L, signal, re, tag, j, p, max, sansCh){   // rend {rep, x (le contenu de la balise), ch (les changements)} ; mal formé : une relance avec l'erreur ; encore mal formé : {err}
+  { const m = AUTO ? null : (L || []).filter(y => y && y.qui === 'moi' && !y.auto && !y.cache).pop(); FAM_LUC = m ? String(m.texte || '') : ''; }   // V114.1 : ce que Luc vient de demander lui-même (jamais pendant « L'IA finit le jeu »)
   let rep = await appelDS(sys, L, signal, max), essai = 0, coupee = iaCoupee;
   for(;;){ const m = re && rep.match(re), x = m && sansEtoiles(m[1].trim()), c = sansCh ? null : rep.match(CH_RE); let ch = null, err = x != null && tag ? validerTag(tag, x, j) : '';
     if(c){ ch = lireJSON(c[1]); const fx = retirerFamille(j, ch); if(fx.length) rep += '\n\n(L’atelier) Je n’ai pas gardé ' + fx.join(', ') + ' : ' + (fx.length > 1 ? 'ce sont des personnages' : 'c’est un personnage') + ' de la famille - ami.'; const E = validerOps(j, ch, p); if(E.length) err = (err ? err + ' ; ' : '') + 'les changements : ' + E.join(' ; '); }
@@ -7879,6 +7881,13 @@ function importerJeu(j){   // ce que le jeu a déjà (ses pages, ses fiches) ent
    ou marqué famille) : l'IA ne le renomme pas, ne le retire pas, ne change ni son rôle, ni son âge, ni son allure, ni ses photos. Les personnages inventés autour s'adaptent. */
 function estFamille(j, x){ if(!j || !x) return false; if(x.famille === false) return false; if(x.pf || x.famille) return true;   /* V110 : « Personnage de la famille - ami : Oui / Non » (la ligne de sa fiche) l’emporte */ const n = String(x.nom || x.prenom || '').trim(); if(!n) return false;
   return (Array.isArray(j.gens) ? j.gens : []).some(g => g && g.sorte !== 'piece' && String(g.prenom || '').trim() && memeNom(g.prenom, n)); }
+/* V114.1 (Luc, 16/12 : « l'IA n'a pas modifié personnage 1 alors que je lui ai demandé de marquer Adrien le mystérieux au lieu de Jean le mystérieux ») : un personnage de la
+   famille - ami est protégé contre ce que l'IA change d'elle-même (« L'IA finit le jeu », ses idées), mais JAMAIS contre ce que Luc demande : quand le dernier message de Luc
+   le nomme (son nom ou le nouveau), le changement passe, partout (propagerNom : l'histoire, les personnages, les personnes du jeu, les tableaux, les énigmes, les pages, le concept, les fiches) */
+let FAM_LUC = '';
+const famNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const mentionneLuc = nom => { const n = famNorm(nom); return !!n && n.length > 2 && famNorm(FAM_LUC).includes(n); };
+const bloqueFam = (j, nom) => familleDe(j, nom) && !mentionneLuc(nom);
 const familleDe = (j, nom) => { const H = histDe(j), x = H.personnages.find(y => memeNom(y.nom, nom)); return estFamille(j, x || {nom}); };
 const famillePerso = j => histDe(j).personnages.filter(x => estFamille(j, x)).map(x => x.nom).filter(Boolean);
 function fusionListe(H, L, arr, j){ let n = 0;   // ajoute ce qui manque, remplit les cases vides ; ne touche à rien d'écrit (V110 : ni à la famille)
@@ -11065,7 +11074,7 @@ window.Atelier = Object.freeze({LIEN_PF, v113: {credits: id => texteCredits(trou
   photoFlow: async ref => { ref = String(ref || ''); if(ref.indexOf('dem:') === 0){ const j = jeuCourant(); if(!DEMPH[ref] && j) await suivreDemAtelier(j, true); return DEMPH[ref] || ''; }   // V104 E : une photo demandée à quelqu'un
     if(ref.indexOf('srv:') === 0){ try{ await lireConcept(ref.split(':')[1]); }catch(e){} return srcGens(ref); } return flUrl(ref); },   // V104 partie C : l'adresse d'une photo d'origine
   bulleSB: () => window.__bulleSB ? window.__bulleSB() : '',
-  syntheseJeu: () => syntheseJeu(jeuCourant()), bibleJeu: () => bibleJeu(jeuCourant()), continuerSeul: () => continuerSeul(), enCours: () => !!AUTO, validerOps: o => validerOps(jeuCourant(), o), appliquerOpsEssai: ops => appliquerOps(jeuCourant(), ops), systemePage: () => systemePage(jeuCourant(), histDe(jeuCourant()), pageCourante()), remplirGPT: (id, t) => { const p = trouver(jeuCourant().pages, id); if(!p || !p.enigme) return false; const o = lireGPT(t); if(!o) return false; finSolution(); remplirGPT(p, o); assurerBlocs(p); GPT[p.id] = {fait: sansFenP(QE().normaliser(p.enigme))}; changer(true); rafraichir(); return true; },   // l'essai : ce que fait l'op « remplir_enigme »
+  syntheseJeu: () => syntheseJeu(jeuCourant()), bibleJeu: () => bibleJeu(jeuCourant()), continuerSeul: () => continuerSeul(), enCours: () => !!AUTO, validerOps: o => validerOps(jeuCourant(), o), appliquerOpsEssai: ops => appliquerOps(jeuCourant(), ops), famLucEssai: t => { FAM_LUC = String(t || ''); }, systemePage: () => systemePage(jeuCourant(), histDe(jeuCourant()), pageCourante()), remplirGPT: (id, t) => { const p = trouver(jeuCourant().pages, id); if(!p || !p.enigme) return false; const o = lireGPT(t); if(!o) return false; finSolution(); remplirGPT(p, o); assurerBlocs(p); GPT[p.id] = {fait: sansFenP(QE().normaliser(p.enigme))}; changer(true); rafraichir(); return true; },   // l'essai : ce que fait l'op « remplir_enigme »
   demanderIA: t => demanderIA(t), assurerVideoTexte: p => assurerVideoTexte(p), assurerBlocs: p => assurerBlocs(p), ponctuer: t => ponctuer(t), joint: (a, t, b) => joint(a, t, b), mdLeger: t => mdLeger(t), creerJeuUtil: u => creerJeuUtil(normUtil(u)), sansEtoiles: t => sansEtoiles(t)});   // V91 : la dictée   // V39 : pour les essais (outils/essai_atelier.py) : la conversion d'une page d'avant
 /* V98 (Luc, sur sa tablette : « j'ai du mal à faire défiler l'aperçu du téléphone, la plupart du temps je déplace le contenu ; je veux faire défiler le contenu en faisant défiler
    sur la zone vide à droite ou à gauche du téléphone ») : autour du téléphone (ou de l'ordinateur, ou des 4 téléphones de « Répartir », le plus proche), la molette, le doigt
