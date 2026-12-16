@@ -7978,7 +7978,7 @@ function rangerChrono(j, H, faits){ H = H || histDe(j); const T = H.tableaux.fil
   /* la meilleure suite qui ne recule jamais (programmation dynamique) */
   const nQ = Q.length, nT = finT || 1, best = Array.from({length: nQ}, () => new Array(nT).fill(-1e12)), from = Array.from({length: nQ}, () => new Array(nT).fill(0));
   for(let i = 0; i < nT; i++) best[0][i] = sc[0][i];
-  const strict = nT >= nQ;   // V115 (Luc : « un tableau […] une énigme. De nouveau, un tableau […] puis une énigme ») : jamais deux énigmes après le même tableau, quand il y a assez de tableaux
+  const strict = false;   // V116 : le « strict » de la V115 décalait toutes les énigmes d'un tableau quand deux énigmes suivent le même tableau (l'ordre de l'histoire passe d'abord) ; le rythme est tenu par fusionTableaux et les règles de l'IA   // V115 (Luc : « un tableau […] une énigme. De nouveau, un tableau […] puis une énigme ») : jamais deux énigmes après le même tableau, quand il y a assez de tableaux
   for(let k = 1; k < nQ; k++){ let m = -1e12, mi = 0; for(let i = 0; i < nT; i++){ if(!strict && best[k - 1][i] > m){ m = best[k - 1][i]; mi = i; } best[k][i] = m + sc[k][i]; from[k][i] = mi; if(strict && best[k - 1][i] > m){ m = best[k - 1][i]; mi = i; } } }
   const A = new Array(nQ); let bi = 0; for(let i = 1; i < nT; i++) if(best[nQ - 1][i] > best[nQ - 1][bi]) bi = i; A[nQ - 1] = bi; for(let k = nQ - 1; k > 0; k--) A[k - 1] = from[k][A[k]];
   const pg = x => j.pages.find(p => p.ia === x.id) || null, pgIA = x => x.importe ? null : pg(x);   // V113 (règle de Luc : ce qu'il a placé ne bouge jamais tout seul) : seules les pages créées par l'IA changent de place
@@ -9639,6 +9639,14 @@ function assurerCredits(j){ if(!j || j.id === PERSO_ID || !Array.isArray(j.pages
   return false; }
 const SIG_PF = {}; let tComptes = 0;
 const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.reponses, k.jeu]); };
+/* V116.2 (Luc, 16-17/12 : « je veux surtout que tu me laisses ta nouvelle version pour qu'on puisse échanger ») : « Pour Jeano — l'exemple de Claude », un jeu À PART
+   (son id, ses fiches : rien de « Pour Jeano (2) » n'est touché), semé UNE fois (graine) ; ensuite il est à Luc : changé ou supprimé, il ne revient pas */
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return;
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=116.2', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G);
+  if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
+    const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
+  changer(false); try{ rendreMenu(); }catch(e){} }
 function prevoirComptes(){ clearTimeout(tComptes); tComptes = setTimeout(pousserComptes, 6000); }
 async function pousserComptes(){ if(!cle || !IA_SRV || !P || !Array.isArray(P.jeux)) return;
   /* V113.1 (Luc, 16/12 : « Pour Jeano (2) » rattaché au même compte que « Pour Jeano (1) », sa copie) : un compte ne garde qu'UN jeu ; deux jeux rattachés au même compte
@@ -10789,7 +10797,7 @@ async function charger(){
   // le plus récent gagne (à égalité : celui de cet appareil) ; ce qu'il remplace est gardé dans « Mes sauvegardes »
   let choisi = ici || travail || site;
   [travail, site].forEach(o => { if(o && temps(o) > temps(choisi)) choisi = o; });
-  P = completer(choisi); dernier = sansDates(P); charge = true; prevoirComptes();
+  P = completer(choisi); dernier = sansDates(P); charge = true; prevoirComptes(); semerJeanoClaude();
   try{   // une nouvelle version de l'atelier : une copie de sécurité du travail de cet appareil, au cas où
     const V = +($('marqueV') ? $('marqueV').textContent.replace(/\D+/g, '') : 0), v0 = +localStorage.getItem('atelier-version') || 0;
     if(V && v0 !== V){ if(ici && (ici.jeux || []).length) garderSecurite(ici, 'ton travail juste avant la V' + V); localStorage.setItem('atelier-version', String(V)); }
