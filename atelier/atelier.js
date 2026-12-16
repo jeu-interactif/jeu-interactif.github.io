@@ -1054,6 +1054,7 @@ let tApp = 0, dernier = '';
 function changer(direct){
   if(!charge) return;   // l'atelier n'a pas encore lu ton travail : surtout ne rien écrire par-dessus
   lierImages(P);   // V31 : une image posée sur une page entre dans la sélection de son jeu
+  try{ const jc = trouver(P.jeux, sel.jeu); if(jc && assurerCredits(jc)) setTimeout(rendreCote, 0); }catch(e){}   // V113 : la page « Crédits »
   const s = sansDates(P);
   if(s !== dernier){   // un vrai changement : gardé tout de suite sur l'appareil, puis envoyé sur le site
     dernier = s; P.modifie = new Date().toISOString();
@@ -3061,6 +3062,8 @@ function rendreFiche(){
       + htmlEffet(e, e.id);   // V66 : son effet visuel
     f.onclick = clic;
     pasLH(p, e, m);   // V105 : dans le parcours, sa vraie largeur et sa vraie hauteur
+    if(e.credits === 'auto' && e.creditsNeuf){ const b = document.createElement('button'); b.type = 'button'; b.className = 'petit'; b.id = 'crReprendre'; b.textContent = '↻ Reprendre la liste à jour des crédits';
+      b.onclick = () => { e.texte = e.creditsTexte = e.creditsNeuf; delete e.creditsNeuf; changer(true); rendreFiche(); }; f.querySelector('.champ-seul').after(b); }   // V113 : la liste récrite par Luc ; le jeu a changé depuis
     const fe = $('fEcrit'); fe.value = e.texte || '';   // V25 (Luc : « je veux pouvoir entrer aussi le texte dans le titre ») : le texte s'écrit aussi ici
     const grandir = () => { fe.style.height = 'auto'; fe.style.height = Math.min(240, fe.scrollHeight + 2) + 'px'; }; requestAnimationFrame(grandir);
     fe.onfocus = () => { const m2 = M(); if(m2 && m2.ecrit && m2.ecrit()) m2.finirEcrire(); };   // on n'écrit pas à deux endroits à la fois
@@ -9376,9 +9379,45 @@ function conceptDuJeu(j, avant){   // V110 : tout ce qui est dans le jeu (repons
   const avecPhotos = (L, ancien, k) => L.map(x => { const a = (Array.isArray(ancien) ? ancien : []).find(y => y && typeof y === 'object' && sansAcc(y[k] || y.prenom || y.nom || '') === sansAcc(x[k] || '')); return a && a.photos ? Object.assign({}, x, {photos: a.photos}) : x; });
   Object.keys(J).forEach(c => { R[c] = c === 'personnages' ? avecPhotos(J[c], A.personnages, 'prenom') : c === 'animal' ? avecPhotos(J[c], A.animal, 'nom') : c === 'pieces' ? avecPhotos(J[c], A.pieces, 'nom') : J[c]; });
   const fini = finiCh(chJ(j)) || !!j.enLigne;
-  return {version: 112, reponses: R, envoye: new Date().toISOString(), depuis: 'atelier', jeu: {fini, adresse: fini && j.enLigne ? adresseDe(j) : '', nom: j.nom || ''}}; }
+  return {version: 113, reponses: R, envoye: new Date().toISOString(), depuis: 'atelier', jeu: {fini, adresse: fini && j.enLigne ? adresseDe(j) : '', nom: j.nom || ''}}; }
 /* V112.1 (Luc, 16/12 : « dans l'espace en cours de création, je ne vois pas le jeu qui a déjà débuté pour lucmareel@ ») : un jeu rattaché à un compte y va tout seul,
    au chargement et 6 s après chaque changement de ce qu'il dit à la personne (avant : seulement avec « Mettre ce jeu dans son compte » ou en changeant de chapitre) */
+/* V113 (Luc, 16/12 : « une page à la fin du jeu spécifique pour donner les noms, les auteurs et tous les éléments qui font que je reste conforme aux attentes ») : la page « Crédits ».
+   Dès qu'un jeu utilise un son, une image ou une vidéo qui a un auteur, une licence ou une source, une page ordinaire « Crédits » est mise à la fin (titre, la liste, « Rejouer »),
+   et la dernière page d'avant reçoit une petite touche « Crédits » (une fois). Tout y reste libre (déplacer, police, écrire) ; la liste suit le jeu tant que Luc ne l'a pas récrite.
+   Les règles : Incompetech (CC BY 4.0) : le crédit exact demandé par Kevin MacLeod ; Pixabay : le titre et l'auteur (facultatif mais apprécié) ; Gemini et toute IA : « créée avec l'IA »
+   (Google interdit de faire passer une création de l'IA pour une œuvre humaine). */
+const ORIG_INTERNE = /^(atelier|parcours|personnage)$/i, PAR_IA = /gemini|lyria|google flow|\bflow\b|chatgpt|dall|midjourney|kling|hedra|\bia\b|intelligence artificielle/i;
+const aCredit = im => im && (im.auteur || im.licence || (im.source && !ORIG_INTERNE.test(im.source)));
+function ligneCredit(im){ const t = '« ' + (im.nom || 'Sans titre') + ' »', a = String(im.auteur || '').trim(), l = String(im.licence || '').trim(), src = String(im.source || '').trim();
+  if(/incompetech/i.test(a + ' ' + src)) return t + ' Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/';
+  if(/gemini|lyria/i.test(a + ' ' + src)) return t + ' : musique créée avec Gemini (Google), une intelligence artificielle';
+  if(/pixabay/i.test(l + ' ' + src)) return t + (a ? ', par ' + a : '') + ' : Pixabay (pixabay.com), Pixabay Content License';
+  const dom = /^https?:\/\//.test(src) ? src.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : src;
+  return t + [a && 'par ' + a, l, dom].filter(Boolean).map((x, i) => (i ? ', ' : ' : ') + x).join(''); }
+function texteCredits(j){ const ids = [...imagesPosees(j)], ims = ids.map(id => trouver(P.images, id)).filter(aCredit);
+  const sons = ims.filter(im => im.type === 'son'), vues = ims.filter(im => im.type !== 'son'), L = [];
+  if(sons.length) L.push('Les musiques et les sons', ...sons.map(ligneCredit), '');
+  if(vues.length) L.push('Les images et les vidéos', ...vues.map(ligneCredit), '');
+  if(ims.some(im => PAR_IA.test([im.auteur, im.source, im.licence].join(' ')))) L.push('Certaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.');
+  return {n: ims.length, texte: L.join('\n').trim()}; }
+function assurerCredits(j){ if(!j || j.id === PERSO_ID || !Array.isArray(j.pages)) return false;
+  const C = texteCredits(j); let pc = j.pages.concat(j.cote || []).find(p => p.credits);
+  if(!pc && !C.n) return false;
+  if(!pc){ pc = pageVide('Crédits'); pc.credits = {auto: true};
+    const id = (k, e, t, d) => { e.id = 'e-cr-' + k + '-' + pc.id.slice(2); pc.elements.push(e); pc.mises.tel[e.id] = t; pc.mises.pc[e.id] = d; return e; };
+    id('titre', {type: 'texte', style: 'titre', texte: 'Crédits', police: 'elegante'}, {x: 5, y: 5, l: 90, h: 8, taille: 36, align: 'center'}, {x: 10, y: 5, l: 80, h: 10, taille: 52, align: 'center'});
+    id('liste', {type: 'texte', style: 'normal', texte: C.texte, credits: 'auto', creditsTexte: C.texte}, {x: 6, y: 15, l: 88, h: 64, taille: 13, align: 'center'}, {x: 15, y: 17, l: 70, h: 60, taille: 16, align: 'center'});
+    id('rejouer', {type: 'touche', texte: 'Rejouer', fonction: {type: 'accueil'}}, {x: 20, y: 86, l: 60, h: 6.5, taille: 18}, {x: 40, y: 86, l: 20, h: 8, taille: 20});
+    const der = j.pages[j.pages.length - 1]; j.pages.push(pc);
+    if(der && !der.lienCredits){ der.lienCredits = pc.id; const e = {id: 'e-cr-lien-' + pc.id.slice(2), type: 'touche', texte: 'Crédits', fonction: {type: 'page', cible: pc.id}};
+      der.elements = der.elements || []; der.elements.push(e); der.mises = der.mises || {tel: {}, pc: {}}; der.mises.tel = der.mises.tel || {}; der.mises.pc = der.mises.pc || {};
+      der.mises.tel[e.id] = {x: 32, y: 93, l: 36, h: 5, taille: 14}; der.mises.pc[e.id] = {x: 44, y: 92, l: 12, h: 5.5, taille: 15}; }
+    return true; }
+  const e = (pc.elements || []).find(x => x.credits === 'auto');
+  if(e && e.texte === e.creditsTexte && C.texte && e.texte !== C.texte){ e.texte = C.texte; e.creditsTexte = C.texte; return true; }   // Luc ne l'a pas récrite : elle suit le jeu
+  if(e && e.texte !== e.creditsTexte && C.texte !== e.creditsTexte){ e.creditsNeuf = C.texte; } else if(e) delete e.creditsNeuf;   // récrite par Luc : la liste à jour attend (« Reprendre la liste à jour »)
+  return false; }
 const SIG_PF = {}; let tComptes = 0;
 const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.reponses, k.jeu]); };
 function prevoirComptes(){ clearTimeout(tComptes); tComptes = setTimeout(pousserComptes, 6000); }
@@ -10696,6 +10735,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#fReglages', 'Ses réglages', 'L\'heure, les nuages, la brume… pour cette image, sur cette page. La galerie garde les siens.'],
   ['#fPlein', 'En fond', 'Oui : l\'image couvre tout l\'écran, derrière tout le reste.'],
   ['#toNom', 'Son nom', 'Ce qui est écrit sur la touche : touche-le pour l\'écrire. Tu peux aussi l\'écrire dans l\'aperçu : touche-la une 2e fois.'],
+  ['#crReprendre', 'La liste à jour', 'Tu as récrit la liste des crédits, et le jeu a changé depuis (un son, une image…). Touche pour reprendre la liste faite d’après le jeu.'],
   ['#fEcrit', 'Le texte', 'Ce qui est écrit. Tu peux aussi l\'écrire directement dans l\'aperçu : touche-le une 2e fois.'],
   ['#chrJouer', 'Jouer la page', 'L\'aperçu joue la page depuis son ouverture (0 s) : chaque fond, chaque élément arrive et repart à son heure ; un trait blanc avance sur la ligne du temps.'],
   ['.chr-ligne', 'Sa ligne du temps', 'Touche-la pour régler son apparition et sa disparition. En vert : il arrive ; le trait : il est là ; en orangé : il repart.'],
@@ -10964,7 +11004,7 @@ function modeAide(on, garder){
 })();
 try{ modeAide(localStorage.getItem(K_AIDE) === '1', false); }catch(e){}
 
-window.Atelier = Object.freeze({LIEN_PF, sons: () => JSON.parse(JSON.stringify(P.images.filter(im => im.type === 'son'))), chapSons: () => JSON.parse(JSON.stringify(P.chapSons || [])), /* V111 : pour l'essai */ prompt: () => GM.prompt, resoudre: id => resoudre(trouver(P.jeux, id) || jeuCourant(), true), v112: {changer: () => changer(true), comptesSig: () => Object.assign({}, SIG_PF), verifierJeu: id => verifierJeu(trouver(P.jeux, id)), rangerChrono: id => { const j = trouver(P.jeux, id); return j ? rangerChrono(j, histDe(j), []) : 0; }, contientRep, repsDe, doublons: id => doublonsPages(trouver(P.jeux, id)), continuer: k => continuerSeul(k), auto: () => !!AUTO, croquis: id => flTous(trouver(P.jeux, id), histDe(trouver(P.jeux, id))).map(d => ({id: d.id, sorte: d.sorte, choisie: d.choisie, croquis: !!flLire(trouver(P.jeux, id), d.id).croquis, apercu: !!flLire(trouver(P.jeux, id), d.id).apercu, cles: croqCles(d)})), resoudre: (id, enLigne) => resoudre(trouver(P.jeux, id), !!enLigne)},   // V112 : pour l'essai
+window.Atelier = Object.freeze({LIEN_PF, v113: {credits: id => texteCredits(trouver(P.jeux, id)), assurer: id => { const r = assurerCredits(trouver(P.jeux, id)); changer(true); return r; }, ligne: ligneCredit}, sons: () => JSON.parse(JSON.stringify(P.images.filter(im => im.type === 'son'))), chapSons: () => JSON.parse(JSON.stringify(P.chapSons || [])), /* V111 : pour l'essai */ prompt: () => GM.prompt, resoudre: id => resoudre(trouver(P.jeux, id) || jeuCourant(), true), v112: {changer: () => changer(true), comptesSig: () => Object.assign({}, SIG_PF), verifierJeu: id => verifierJeu(trouver(P.jeux, id)), rangerChrono: id => { const j = trouver(P.jeux, id); return j ? rangerChrono(j, histDe(j), []) : 0; }, contientRep, repsDe, doublons: id => doublonsPages(trouver(P.jeux, id)), continuer: k => continuerSeul(k), auto: () => !!AUTO, croquis: id => flTous(trouver(P.jeux, id), histDe(trouver(P.jeux, id))).map(d => ({id: d.id, sorte: d.sorte, choisie: d.choisie, croquis: !!flLire(trouver(P.jeux, id), d.id).croquis, apercu: !!flLire(trouver(P.jeux, id), d.id).apercu, cles: croqCles(d)})), resoudre: (id, enLigne) => resoudre(trouver(P.jeux, id), !!enLigne)},   // V112 : pour l'essai
   stockageEssai: v => { const j = P.jeux[0]; if(!j) return null; if(v !== undefined){ j.nom = v; changer(true); } return j.nom; },   // V110 : l'essai de la copie dans IndexedDB
   apercusAuto: id => apercusAuto(trouver(P.jeux, id)), apercuEnCours: () => apTourne || Object.values(apEnCours).some(Boolean), ouvrirJeu: id => ouvrirJeu(id), ouvrirPage: id => ouvrirPage(id), vue: () => vueAct(), assurerFin: id => { const j = trouver(P.jeux, id); return j ? assurerFin(j, histDe(j), []) && true : false; }, rangerFin: id => { const j = trouver(P.jeux, id); if(j) rangerFin(j); }, demandePlateau: (id, pid) => { const j = trouver(P.jeux, id), p = j && toutes(j).find(q => q.id === pid); return p && p.enigme ? demandePlateau(j, p, p.enigme) : ''; },   // V109 : pour les essais
    ciblesPf: (j, id, R) => ciblesPf(j, id, R).map(c => ({k: c.k, lib: c.lib, v: c.v, ou: c.ou})), appliquerPf, conceptDuJeu, voirCompteJ: id => { const j = P.jeux.find(x => x.id === id); if(j) voirCompteJ(j); }, jeux: () => P.jeux, ouvrirDemande, chargerDemandes: () => { demT = 0; return chargerDemandes(); },   // V108

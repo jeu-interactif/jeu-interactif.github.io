@@ -122,6 +122,6 @@ function brancher(){ if(!ST || !ST.code || !window.WebSocket && !ST.relais) retu
   w.onopen = () => { try{ w.send(JSON.stringify({t: 'bonjour', moi: 0, prenom: ''})); }catch(e){} clearInterval(S0.ping); S0.ping = setInterval(() => { if(w.readyState === 1) w.send('{"t":"ping"}'); }, 30000); };   // sans prénom : pas compté parmi les joueurs
   w.onmessage = ev => { let m = null; try{ m = JSON.parse(ev.data); }catch(e){} if(m && ST === S0) recevoir(m); };
   w.onclose = () => { clearInterval(S0.ping); if(ST !== S0 || ST.ws !== w) return; ST.ws = null; setTimeout(() => { if(ST === S0 && !ST.ws && ST.code) brancher(); }, 3000); }; }
-window.Ecran = {version: 112, TEL, TEXTES0, STYLE0, norm, stock, pageNeuve, page, texteTableau, exemple, vignettes, lier, apres, couper, recevoir, jouer,
+window.Ecran = {version: 113, TEL, TEXTES0, STYLE0, norm, stock, pageNeuve, page, texteTableau, exemple, vignettes, lier, apres, couper, recevoir, jouer,
   etat: () => ST ? {code: ST.code, vues: ST.vues.slice(), joue: ST.joue, page: ST.page, branche: !!(ST.ws && ST.ws.readyState === 1)} : null};
 })();
