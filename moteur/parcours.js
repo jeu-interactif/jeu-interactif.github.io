@@ -1355,6 +1355,9 @@ function itemsDem(J){   // ce qu'on peut demander : chaque personnage, l'animal,
       const avec = {personnage: T.demPerso, animal: T.demAnimal, piece: T.demPiece, cachette: T.demCachette}[e.sorte] || T.demPerso, sans = {personnage: T.demPerso0, animal: T.demAnimal0, piece: T.demPiece0, cachette: T.demCachette0}[e.sorte] || T.demPerso0;
       const lib = (nom ? avec.replace('{nom}', nom) : sans).replace('{n}', i + 1);
       L.push({id: e.id + '_' + f.id, lib, court: nom || lib, sorte: e.sorte, angles: F.angles ? F.angles.map(a => a[0]) : [], g: groupe(e.sorte), anon: !nom}); }); }));
+  /* V117 (Luc, 17/12 : « quand on demande les photos, on peut peut-être aussi demander les souvenirs. Ça peut faire aussi partie des éléments à cocher ») : chaque question des souvenirs */
+  (J.pages || []).filter(p => !p.cote && !p.hors).forEach(p => (p.elements || []).forEach(e => { if(e.type !== 'question' || !['date', 'surnom', 'souvenir', 'objet'].includes(e.cle)) return; const lib = S(e.texte).trim() || e.cle;
+    L.push({id: e.id, lib, court: lib, sorte: 'souvenir', angles: [], g: 'souvenirs', anon: false}); }));
   return L; }
 function ouvrirDem(ctx, pour, manques){
   const J = ctx.jeu; let items = itemsDem(J), autre = false;
@@ -1408,15 +1411,17 @@ function rendreAmi(n, el, ctx){
   if(!ctx.edition && AMI.etat === 'perdu'){ box.innerHTML = net(S(el.fini) || T.amiFini); return; }
   if(!ctx.edition && AMI.etat === 'envoye'){ box.innerHTML = net(S(el.deja) || T.amiDeja); return; }
   const D = ctx.edition ? AMI_EX : AMI.d, P = ctx.edition ? {} : AMI.ph, gens = D.liste.some(x => x.sorte === 'personnage' || x.sorte === 'animal'), maison = D.liste.some(x => x.sorte === 'piece' || x.sorte === 'cachette');
-  const intro = gens && maison ? S(el.texteTous) || 'Nous désirons prendre des photos de vous et de votre maison.' : maison ? S(el.texteMaison) || 'Nous désirons prendre des photos de votre maison.' : S(el.texteGens) || 'Nous désirons prendre des photos de vous.';
+  const souv = D.liste.some(x => x.sorte === 'souvenir'), intro = !gens && !maison && souv ? S(el.texteSouv) || 'Nous aimerions connaître quelques souvenirs de votre famille.' : gens && maison ? S(el.texteTous) || 'Nous désirons prendre des photos de vous et de votre maison.' : maison ? S(el.texteMaison) || 'Nous désirons prendre des photos de votre maison.' : S(el.texteGens) || 'Nous désirons prendre des photos de vous.';
   let h = `<p class="pf-ami-intro">${esc(intro)}</p>` + (S(D.message).trim() ? `<span class="pf-lib">${esc(S(el.libMessage) || 'Son message :')}</span><blockquote class="pf-ami-msg">${esc(D.message)}</blockquote>` : '');
   D.liste.forEach((x, i) => { const sorte = x.sorte === 'animal' ? 'chien' : 'tete';
+    if(x.sorte === 'souvenir'){ h += `<div class="pf-ami-it"><h3>${esc(x.lib)}</h3><textarea class="pf-ami-tx" rows="3" data-amitx="${i}" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1.5px solid #9bb">${esc(S(P['tx|' + x.id]))}</textarea></div>`; return; }   // V117 : un souvenir s'écrit
     h += `<div class="pf-ami-it"><h3>${esc(x.lib)}${x.sorte === 'autre' && S(x.texte) ? ' : ' + esc(x.texte) : ''}</h3><div class="pf-phs">`;
     if(x.angles && x.angles.length) h += x.angles.map(a => { const k = P[x.id + '|' + a]; return k ? `<span class="pf-phw a">${casePh(i + ':' + a, angleLib(a), sorte, a, k)}${phX(i + ':' + a, k)}</span>` : casePh(i + ':' + a, angleLib(a), sorte, a, ''); }).join('');
     else { const L = (P[x.id] || []).filter(Boolean); h += L.map((k, j) => caseL(i + ':#' + j, '', 'tete', '', k)).join('') + casePh(i + ':#+', L.length ? '' : '', 'tete', '', ''); }
     h += '</div></div>'; });
   box.innerHTML = h;
   if(ctx.edition) return;
+  box.oninput = ev => { const t = ev.target.closest('[data-amitx]'); if(!t) return; const x = D.liste[+t.dataset.amitx]; if(!x) return; AMI.ph['tx|' + x.id] = t.value.slice(0, 1000); ecrireAmi(); };
   box.onclick = async ev => { const b = ev.target.closest('button'); if(!b) return; ev.stopPropagation();
     if(b.dataset.phx){ const [i, a] = b.dataset.phx.split(':'), x = D.liste[+i]; if(!x) return; if(a[0] === '#'){ const L = (AMI.ph[x.id] || []).filter(Boolean); L.splice(+a.slice(1), 1); AMI.ph[x.id] = L; } else delete AMI.ph[x.id + '|' + a]; ecrireAmi(); rendreAmi(n, el, ctx); return; }
     if(b.dataset.ph){ const [i, a] = b.dataset.ph.split(':'), x = D.liste[+i]; if(!x) return;
@@ -1432,9 +1437,11 @@ function rendreAmi(n, el, ctx){
 async function envoyerAmi(ctx, etat, T){   // « Oui » : chaque photo part (une à une), puis la demande est close ; la page « Merci »
   if(envoyerAmi.en || !AMI.d) return; const L = [];
   AMI.d.liste.forEach(x => { if(x.angles && x.angles.length) x.angles.forEach(a => { const k = AMI.ph[x.id + '|' + a]; if(k) L.push({element: x.id, angle: a, k}); }); else (AMI.ph[x.id] || []).filter(Boolean).forEach(k => L.push({element: x.id, angle: '', k})); });
-  if(!L.length){ etat(T.amiAucune); return; }
+  const TX = AMI.d.liste.filter(x => x.sorte === 'souvenir' && S(AMI.ph['tx|' + x.id]).trim());
+  if(!L.length && !TX.length){ etat(T.amiAucune); return; }
   envoyerAmi.en = true;
-  try{ for(let i = 0; i < L.length; i++){ etat(T.amiEnvoi.replace('{n}', i + 1).replace('{t}', L.length)); const image = srcPh(L[i].k); if(!image) continue;
+  try{ for(const x of TX){ const r = await api(ctx, '/demande/' + AMI.jeton + '/texte', 'POST', {element: x.id, texte: S(AMI.ph['tx|' + x.id]).trim()}); if(!r.ok){ etat(r.erreur); return; } }   // V117 : les souvenirs écrits
+    for(let i = 0; i < L.length; i++){ etat(T.amiEnvoi.replace('{n}', i + 1).replace('{t}', L.length)); const image = srcPh(L[i].k); if(!image) continue;
       const r = await api(ctx, '/demande/' + AMI.jeton + '/photo', 'POST', {element: L[i].element, angle: L[i].angle, image}); if(!r.ok){ etat(r.erreur); return; } }
     const v = await api(ctx, '/demande/' + AMI.jeton + '/valider', 'POST', {}); if(!v.ok){ etat(v.erreur); return; }
     AMI.etat = 'envoye'; try{ localStorage.removeItem(K_AMI); }catch(e){} dlg = '';
@@ -1447,7 +1454,8 @@ function placerPhoto(J, R, element, angle, k){
   R._photosAmi = liste(R._photosAmi).filter(Boolean).concat(k); }   // « Autre » (ou une fiche retirée depuis) : dans le carnet, « Les autres photos reçues »
 async function importer(ctx, x){ let de = 0;
   for(let tour = 0; tour < 30; tour++){ const r = await api(ctx, '/demande/photos', 'POST', {suivi: x.suivi, de}); if(!r.ok) return false;
-    const R = lire(); for(const ph of r.d.photos || []){ const k = await garderPhoto(ph.image); placerPhoto(ctx.jeu, R, S(ph.element), S(ph.angle), k); } ecrireTout(R);
+    const R = lire(); Object.entries(r.d.textes || {}).forEach(([eid, t]) => { if(typeof t !== 'string' || !t.trim()) return; const Lq = liste(R[eid]).filter(v => S(v).trim()); if(!Lq.includes(t.trim())) Lq.push(t.trim()); R[eid] = Lq; });   // V117 : un souvenir reçu va dans sa question
+    for(const ph of r.d.photos || []){ const k = await garderPhoto(ph.image); placerPhoto(ctx.jeu, R, S(ph.element), S(ph.angle), k); } ecrireTout(R);
     if(!r.d.suite) break; de = r.d.suite; }
   if(compte()) api(ctx, '/compte/concept', 'PUT', await concept(ctx.jeu));   // avec un compte : son concept a aussi les photos reçues
   return true; }
