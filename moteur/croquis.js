@@ -65,5 +65,5 @@ function auto(d){ d = d || {}; const t = String(d.description || d.titre || ''),
 function apercuAuto(d, D){ const A = auto(d), T = Array.isArray(d.texte) && d.texte.length ? d.texte : [{passe: d.description || '', dit: ''}], n = Array.isArray(D) && D.length ? D.length : T.length;
   return {plans: Array.from({length: n}, (_, k) => { const x = T[k] || T[T.length - 1] || {}; return {du: (D || [])[k] || 2, fond: A.fond, sol: A.sol, formes: A.formes, objets: A.objets.map(b => Object.assign({apparait: .3}, b)),
     persos: A.persos.map((p, i) => Object.assign({}, p, {vers: [Math.min(150, p.x + 12 - i * 6), p.y]})), zoom: 1.1, dit: txt(x.dit, 200), passe: txt(x.passe, 200)}; }), auto: true}; }
-window.Croquis = {version: 115, W, H, norm, ok, svg, url, auto, apercuAuto};
+window.Croquis = {version: 116, W, H, norm, ok, svg, url, auto, apercuAuto};
 })();
