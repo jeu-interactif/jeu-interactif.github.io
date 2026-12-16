@@ -43,6 +43,10 @@ body:not(.edition) .el.image .a-faire{display:none}   /* V43 : en jouant, rien n
 .el.image .a-faire.sur-croquis{justify-content:flex-end;padding:0 4% 4%;pointer-events:none;border-color:rgba(232,193,112,.45)}   /* V113 : sur un croquis ou un aperçu : le titre en bas, sur une pastille, le dessin reste visible */
 .el.image .a-faire.sur-croquis b{max-width:100%;padding:.2em .7em;border-radius:999px;background:#0d1a17d9;font-size:.82em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .el.image .a-faire.sur-croquis span{display:none}
+.el.image .a-faire.sur-croquis b{opacity:0;transition:opacity .2s}   /* V115 (Luc : « tout est additionné les uns sur les autres ») : sur un croquis ou un aperçu, son titre seulement au survol ou quand l'élément est choisi ; le dessin reste lisible */
+.el.image:hover .a-faire.sur-croquis b,.el.choisi .a-faire.sur-croquis b{opacity:1}
+.el.image .vid-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:3.2em;height:3.2em;display:flex;align-items:center;justify-content:center;padding-left:.2em;box-sizing:border-box;border-radius:50%;background:#0d1a17b3;border:2px solid #ffffffcc;color:#fff;font-size:calc(15px * var(--k, 1));pointer-events:none;transition:opacity .25s;z-index:3}
+.el.image .vid-play.vu{opacity:0}
 /* V43 (Luc : « faire des insertions qui permettent de descendre tout l'ensemble de ce qu'il y a après […] j'ai toujours les traits de l'espace libre ») : un espace,
    invisible pour le joueur ; dans l'atelier, des pointillés. Une page plus haute que l'écran défile (le fond reste en place). */
 .el.espace{pointer-events:none}
@@ -199,18 +203,18 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V114</p>
-<script src="/decors/manoir.js?v=114"></script>
-<script src="/atelier/qr.js?v=114"></script>
-<script src="/moteur/enigmes.js?v=114"></script>
-<script src="/moteur/sons.js?v=114"></script>
-<script src="/moteur/parcours.js?v=114"></script>
-<script src="/moteur/ecran.js?v=114"></script>
-<script src="/moteur/relais.js?v=114"></script>
-<script src="/moteur/retour.js?v=114"></script>
-<script src="/moteur/pochette.js?v=114"></script>
-<script src="/moteur/animatique.js?v=114"></script>
-<script src="/moteur/croquis.js?v=114"></script>
+<p class="ver" id="ver">V115</p>
+<script src="/decors/manoir.js?v=115"></script>
+<script src="/atelier/qr.js?v=115"></script>
+<script src="/moteur/enigmes.js?v=115"></script>
+<script src="/moteur/sons.js?v=115"></script>
+<script src="/moteur/parcours.js?v=115"></script>
+<script src="/moteur/ecran.js?v=115"></script>
+<script src="/moteur/relais.js?v=115"></script>
+<script src="/moteur/retour.js?v=115"></script>
+<script src="/moteur/pochette.js?v=115"></script>
+<script src="/moteur/animatique.js?v=115"></script>
+<script src="/moteur/croquis.js?v=115"></script>
 <script>
 (function(){
 'use strict';
@@ -376,6 +380,13 @@ function interieur(n, m){   /* V86 (Luc, 10/12 : « le pourcentage de la photo �
   s.setProperty('--ix', x + '%'); s.setProperty('--iy', y + '%'); s.setProperty('--iz', String(z));
   s.setProperty('--iclip', `inset(${r(y/100*f)}% ${r((1 - x/100)*f)}% ${r((1 - y/100)*f)}% ${r(x/100*f)}% round calc(var(--k) * 14px / ${z}))`);
 }
+/* V115 (Luc, 16/12 : « je ne vois aucune vidéo qui fonctionne. J'ai beau cliquer, il n'y a aucune vidéo qui démarre ») : en jouant, toucher une vidéo (ou l'aperçu d'une vidéo
+   à faire) la lance, la met en pause, ou la reprend du début quand elle est finie ; arrêtée (téléphone réglé pour moins d'animations, fin d'une vidéo jouée une fois) : ▶ au milieu */
+function toucherVideo(o, son){ const n = o.n, v = n.querySelector(':scope > video, :scope > .anim'), cle = [v, edition, son]; if(o.tv && o.tv.every((x, i) => x === cle[i])) return; o.tv = cle;
+  n.querySelectorAll(':scope > .vid-play').forEach(x => x.remove()); n.onclick = null; n.style.cursor = ''; if(edition || !v) return;
+  const b = document.createElement('span'); b.className = 'vid-play'; b.setAttribute('aria-hidden', 'true'); b.textContent = '▶'; if(!son) n.appendChild(b);   // avec le son : sa touche ▶ / ↻ (parler) reste la sienne
+  const maj = () => b.classList.toggle('vu', !v.paused); ['play', 'pause', 'ended'].forEach(t => v.addEventListener(t, maj)); setTimeout(maj, 60);
+  n.style.cursor = 'pointer'; n.onclick = ev => { if(ev.target.closest && ev.target.closest('button, .ecouter, .vid-ailleurs')) return; ev.stopPropagation(); if(v.paused || v.ended){ if(v.ended) try{ v.currentTime = 0; }catch(e){} const j = v.play(); if(j && j.catch) j.catch(() => {}); } else v.pause(); maj(); }; }
 function contenuImage(o, el){
   const im = (JEU.images || {})[el.image] || null;
   const ap = !im && el.apercu && window.Animatique && Animatique.ok(el.apercu) ? el.apercu : null;   // V109 (point 24) : la vidéo pas encore faite : son aperçu (l'animatique) se joue à sa place
@@ -399,6 +410,7 @@ function contenuImage(o, el){
       if(son) parler(o, v, el, auto); else if(!MOINS) v.play(); else v.premier(.6); }
     else if(im && im.type === 'dessin'){ const c = document.createElement('canvas'); o.n.prepend(c); if(window.Manoir) o.manoir = window.Manoir.creer(c, im.reglages || {}); }
   } else if(o.manoir && im) o.manoir.regler(im.reglages || {});
+  toucherVideo(o, son);
   o.n.setAttribute('aria-label', im ? (im.nom || 'Image') : ap ? 'Aperçu de la vidéo' : 'Image vide');
   if(o.type !== 'image') return;
   o.n.classList.toggle('img-vide', !im && !ap);   // V76 : en jouant, une image pas encore choisie ne se voit pas (pas de place sombre au milieu du jeu)
@@ -1794,7 +1806,7 @@ window.Jeu = {
     ['reecouter', 'envoyer'].concat(window.ECRAN_COMMUN ? ['ecran'] : []).forEach(k => { const x = document.createElement('span'), al = E.allureT(env.t[k]);   /* V104 D : « Lire sur l'écran commun » */ x.className = al.cls; x.style.cssText = al.style; x.dataset.envt = k; const s = document.createElement('span'); s.className = 'contenu'; s.textContent = (k === 'reecouter' ? '↻ ' : '') + env[k]; x.appendChild(s); a.appendChild(x); });
     o.n.appendChild(a); },
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
-  version: 114, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 115, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,
@@ -1849,7 +1861,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=114';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=115';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

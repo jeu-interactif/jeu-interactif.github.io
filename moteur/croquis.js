@@ -26,24 +26,25 @@ function norm(o){ o = o && typeof o === 'object' ? o : {};
 const ok = A => !!(A && typeof A === 'object' && /^#/.test(A.fond || ''));
 const ff = 'Inter, system-ui, sans-serif';
 /* le dessin, écrit par le code (comme Animatique.dessiner, figé) ; marque : le mot « croquis » en haut, au milieu (la bande qui reste sur un téléphone debout ; dans l'atelier seulement) */
-function svg(A, marque){ A = norm(A); const L = [];
+/* V115 (Luc, 16/12 : « il marque le mot croquis dessus […] je ne peux plus voir le mot grande porte » ; « il ne faut pas qu'il surcharge ») : plus de mot « croquis »
+   ni de bande de titre dans le dessin (l'atelier le marque en pointillés autour) ; les étiquettes restent dans l'image (jamais coupées au bord) ; nu : un FOND, sans aucune
+   étiquette (sur un téléphone debout, un fond est agrandi et ses mots devenaient énormes, par-dessus la page). marque n'est plus dessiné (gardé pour les appels d'avant). */
+function svg(A, marque, nu){ A = norm(A); const L = [];
   L.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" width="${W * 4}" height="${H * 4}">`);
   L.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="${A.fond}"/><rect x="-40" y="70" width="${W + 80}" height="40" fill="${A.sol}"/>`);
   A.formes.forEach(f => { if(f.f === 'rect') L.push(`<rect x="${f.x}" y="${f.y}" width="${f.l}" height="${f.h}" rx="1.5" fill="${f.c}" opacity=".9"/>`);
     else if(f.f === 'cercle') L.push(`<circle cx="${f.x}" cy="${f.y}" r="${f.r}" fill="${f.c}" opacity=".9"/>`);
     else if(f.f === 'chemin') L.push(`<path d="${esc(f.d)}" fill="none" stroke="${f.c}" stroke-width="1.4" stroke-linecap="round"/>`);
-    else L.push(`<text x="${f.x}" y="${f.y}" fill="${f.c}" font-size="6" font-family="${ff}">${esc(f.t)}</text>`); });
-  const etiq = (x, y, t, n) => t ? `<text x="${x}" y="${y}" fill="#fff" font-size="${n}" text-anchor="middle" font-family="${ff}" paint-order="stroke" stroke="#0009" stroke-width="1.1">${esc(t)}</text>` : '';
+    else if(!nu) L.push(`<text x="${f.x}" y="${f.y}" fill="${f.c}" font-size="6" font-family="${ff}">${esc(f.t)}</text>`); });
+  const etiq = (x, y, t, n) => { if(!t || nu) return ''; const w = String(t).length * n * .3 + 2; x = Math.max(w, Math.min(W - w, x)); return `<text x="${x}" y="${y}" fill="#fff" font-size="${n}" text-anchor="middle" font-family="${ff}" paint-order="stroke" stroke="#0009" stroke-width="1.1">${esc(t)}</text>`; };
   A.objets.forEach(b => { let f;
     if(b.forme === 'rect') f = `<rect x="${b.x - 4}" y="${b.y - 3}" width="8" height="6" rx="1" fill="${b.c}" stroke="#fff" stroke-width=".6"/>`;
     else if(b.forme === 'etoile') f = `<path d="M${b.x} ${b.y - 5} L${b.x + 1.6} ${b.y - 1.5} L${b.x + 5} ${b.y - 1.2} L${b.x + 2.4} ${b.y + 1.2} L${b.x + 3.2} ${b.y + 5} L${b.x} ${b.y + 3} L${b.x - 3.2} ${b.y + 5} L${b.x - 2.4} ${b.y + 1.2} L${b.x - 5} ${b.y - 1.2} L${b.x - 1.6} ${b.y - 1.5} Z" fill="${b.c}" stroke="#fff" stroke-width=".5"/>`;
     else f = `<circle cx="${b.x}" cy="${b.y}" r="3.6" fill="${b.c}" stroke="#fff" stroke-width=".6"/>`;
     L.push(f + etiq(b.x, b.y - 6.5, b.nom, 4.6)); });
   A.persos.forEach(p => { L.push(`<g transform="translate(${p.x} ${p.y})"><circle cx="0" cy="-19" r="4.2" fill="${p.c}"/><path d="M-6 0 Q-6 -14 0 -14 Q6 -14 6 0 Z" fill="${p.c}"/>${etiq(0, -25.5, p.nom, 5)}</g>`); });
-  if(A.titre) L.push(`<rect x="0" y="80" width="${W}" height="10" fill="#0007"/>` + etiq(W / 2, 87, A.titre, 5.2));
-  if(marque) L.push(`<rect x="${W / 2 - 13.5}" y="3" width="27" height="7" rx="3.5" fill="#7a4a14" opacity=".88"/><text x="${W / 2}" y="8.3" fill="#ffe9c7" font-size="4.6" font-weight="600" text-anchor="middle" font-family="${ff}">croquis</text>`);
   L.push('</svg>'); return L.join(''); }
-const url = (A, marque) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(A, marque));
+const url = (A, marque, nu) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(A, marque, nu));
 /* le croquis du code seul (l'IA n'a pas répondu) : des couleurs d'après le texte, les personnages présents, les objets nommés, un petit titre */
 const OBJETS = [['porte', 'rect', '#8a5a2b'], ['heurtoir', 'cercle', '#d4a73a'], ['hibou', 'cercle', '#b88a4a'], ['clé', 'etoile', '#f3c34a'], ['cle', 'etoile', '#f3c34a'], ['livre', 'rect', '#7a3b2e'],
   ['grimoire', 'rect', '#5b3b7a'], ['parchemin', 'rect', '#e8d6a8'], ['chapeau', 'cercle', '#6b4aa0'], ['bougie', 'etoile', '#ffd56b'], ['escalier', 'rect', '#9a9a8a'], ['coffre', 'rect', '#8a5a2b'],
@@ -64,5 +65,5 @@ function auto(d){ d = d || {}; const t = String(d.description || d.titre || ''),
 function apercuAuto(d, D){ const A = auto(d), T = Array.isArray(d.texte) && d.texte.length ? d.texte : [{passe: d.description || '', dit: ''}], n = Array.isArray(D) && D.length ? D.length : T.length;
   return {plans: Array.from({length: n}, (_, k) => { const x = T[k] || T[T.length - 1] || {}; return {du: (D || [])[k] || 2, fond: A.fond, sol: A.sol, formes: A.formes, objets: A.objets.map(b => Object.assign({apparait: .3}, b)),
     persos: A.persos.map((p, i) => Object.assign({}, p, {vers: [Math.min(150, p.x + 12 - i * 6), p.y]})), zoom: 1.1, dit: txt(x.dit, 200), passe: txt(x.passe, 200)}; }), auto: true}; }
-window.Croquis = {version: 114, W, H, norm, ok, svg, url, auto, apercuAuto};
+window.Croquis = {version: 115, W, H, norm, ok, svg, url, auto, apercuAuto};
 })();

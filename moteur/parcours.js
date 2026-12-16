@@ -984,7 +984,7 @@ async function api(ctx, chemin, methode, corps, signal){
     return r.ok ? {ok: true, d} : {ok: false, erreur: S(d.erreur) || T.errRefus.replace('{code}', r.status)}; }
   catch(e){ return signal && signal.aborted ? {ok: false, arrete: true} : {ok: false, erreur: T.errReseau}; }
 }
-async function concept(J){ const R = lire(); return Object.assign({version: 114, reponses: reponses(J, true), envoye: new Date().toISOString()}, R._jeu && typeof R._jeu === 'object' ? {jeu: R._jeu} : {}); }   // V110 : ce que l'atelier en a dit reste
+async function concept(J){ const R = lire(); return Object.assign({version: 115, reponses: reponses(J, true), envoye: new Date().toISOString()}, R._jeu && typeof R._jeu === 'object' ? {jeu: R._jeu} : {}); }   // V110 : ce que l'atelier en a dit reste
 async function envoyer(ctx, etat, T){ etat(T.envoiEnCours); await chargerPhotos(); const r = await api(ctx, '/compte/concept', 'PUT', await concept(ctx.jeu)); if(r.ok){ const R = lire(); R._envoye = Date.now(); if(r.d && r.d.maj) R._srv = r.d.maj; ecrireTout(R); } etat(r.ok ? T.envoye : r.erreur); return r.ok; }   // V104 F : « Mes jeux » le dira   // V108 : _srv, la date de ce que garde le serveur
 /* V108 (Luc, 15/12 : « je ne vois pas mes réponses […] le nom du jeu, les noms des personnages ») : avant, rien ne revenait (le serveur garde les réponses rangées par la liste
    unique, « reponses », pas les cases de ce téléphone). Maintenant chaque réponse revient dans sa case, par sa clé : l'occasion, le nom, l'ambiance, le thème, les souvenirs,

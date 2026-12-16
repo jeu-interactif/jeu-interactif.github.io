@@ -43,7 +43,11 @@ function resoudre(P, j, enLigne, apercuSrc, opts){
     if(p.enigme) p.enigme.repartir = {ou: R, regles: j.repart || null, blocs: bl}; });   // V79 : la répartition de la page, les règles du jeu ; V80 : les blocs placés entiers
   { const APX = {}; Object.values(j.flowEtat && typeof j.flowEtat === 'object' ? j.flowEtat : {}).forEach(E => { const A = E && E.apercu; if(A && A.ou && A.ou.page && A.ou.element && Array.isArray(A.plans) && A.plans.length) APX[A.ou.page + '~' + A.ou.element] = A; });
     pages.forEach(p => p.elements.forEach(e => { const A = e.type === 'image' && !imgs[e.image] && APX[p.id + '~' + e.id]; if(A){ e.apercu = clone(A); delete e.apercu.ou; } })); }   // V109 (point 24) : l'aperçu d'une vidéo à faire
-  const PC = poserCroquis(j, pages, imgs, marque);   // V112 : le croquis de chaque image à faire, l'aperçu de chaque vidéo à faire (énigmes, indices, séries, cartes compris)
+  const PC = poserCroquis(j, pages, imgs, marque);   // V112
+  if(window.Croquis) pages.forEach(p => (p.fonds || []).forEach(F => { const t = String(F.montrer || '').trim(); if(F.commun || !t || (F.image && imgs[F.image])) return;   /* V115 : un fond à faire sans croquis encore : celui du code seul (sans mots), jamais un fond vide */
+    const key = 'croquis~auto~' + p.id + '~' + (F.id || ''); imgs[key] = {type: 'photo', nom: 'Croquis', src: Croquis.url(Croquis.auto({description: t, titre: p.nom || ''}), marque, true), croquis: true}; F.image = key; }));
+  { const F0 = pages[0] && pages[0].fonds && pages[0].fonds[0]; pages.forEach((p, i) => { const F = i && p.fonds && p.fonds[0]; if(F && F.commun && !(F.image && imgs[F.image]) && F0 && F0.image) F.image = F0.image; }); }   /* V115 (Luc, 16/12 : « l'accueil a le fond principal […] c'est celui-là qui sera utilisé plusieurs fois lorsqu'on est en mode tableau avec des cases qui montrent des vidéos par-dessus et des touches ») : un fond « commun » prend celui de l'accueil (sa vraie image, sinon son croquis) */
+  // V112 : le croquis de chaque image à faire, l'aperçu de chaque vidéo à faire (énigmes, indices, séries, cartes compris)
   pages.forEach(p => p.elements.forEach(e => {   // V25 : une image avec ses propres réglages (l'heure…), ou fixe : sa propre entrée pour le moteur
     const im = e.type === 'image' && imgs[e.image];
     if(im && im.type === 'video' && e.fixe){ const id = e.image + '~fixe'; imgs[id] = {type: 'photo', nom: im.nom, src: im.affiche}; e.image = id; return; }   // V30 : une vidéo « fixe » : son image d'attente
@@ -73,8 +77,9 @@ function poserCroquis(j, pages, imgs, marque){
     fait(o, k); };
   Object.keys(FE).forEach(id => { const E = FE[id]; if(!E || typeof E !== 'object') return;
     const C = E.croquis; if(CQ && C && C.ou && Array.isArray(C.ou.cles) && CQ.ok(C)){ const key = 'croquis~' + id; let mis = false;
-      C.ou.cles.forEach(c => viser(c, (o, k) => { if(!o){ PC[k] = key; mis = true; return; } o[k] = key; mis = true; }));
-      if(mis) imgs[key] = {type: 'photo', nom: 'Croquis', src: CQ.url(C, marque), croquis: true}; }
+      let nu = false; C.ou.cles.forEach(c => viser(c, (o, k) => { if(!o){ PC[k] = key; mis = true; return; } if(/\|fonds\./.test(c)){ if(o.commun || !String(o.montrer || '').trim()) return; o[k] = key + '~nu'; nu = true; return; }   /* V115 : un fond rendu uni (ou celui de l'accueil) ne reprend pas son ancien croquis */ o[k] = key; mis = true; }));   // V115 : un fond : son croquis sans aucun mot (agrandi sur un téléphone, ses mots couvraient la page)
+      if(mis) imgs[key] = {type: 'photo', nom: 'Croquis', src: CQ.url(C, marque), croquis: true};
+      if(nu) imgs[key + '~nu'] = {type: 'photo', nom: 'Croquis', src: CQ.url(C, marque, true), croquis: true}; }
     const A = E.apercu; if(A && A.ou && Array.isArray(A.ou.cles) && Array.isArray(A.plans) && A.plans.length){ const key = 'apercu~' + id, B = clone(A); delete B.ou; let mis = false;
       A.ou.cles.forEach(c => viser(c, (o, k) => { if(!o || k === 'enreg') return; if(o.type === 'image' && k === 'image'){ if(!o.apercu) o.apercu = clone(B); return; } o[k] = key; mis = true; }));
       if(mis){ const af = CQ ? CQ.url(B.plans[0], marque) : ''; imgs[key] = {type: 'video', nom: 'Aperçu', src: af, affiche: af, apercu: B}; } } });
