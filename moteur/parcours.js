@@ -984,7 +984,7 @@ async function api(ctx, chemin, methode, corps, signal){
     return r.ok ? {ok: true, d} : {ok: false, erreur: S(d.erreur) || T.errRefus.replace('{code}', r.status)}; }
   catch(e){ return signal && signal.aborted ? {ok: false, arrete: true} : {ok: false, erreur: T.errReseau}; }
 }
-async function concept(J){ const R = lire(); return Object.assign({version: 115, reponses: reponses(J, true), envoye: new Date().toISOString()}, R._jeu && typeof R._jeu === 'object' ? {jeu: R._jeu} : {}); }   // V110 : ce que l'atelier en a dit reste
+async function concept(J){ const R = lire(); return Object.assign({version: 116, reponses: reponses(J, true), envoye: new Date().toISOString()}, R._jeu && typeof R._jeu === 'object' ? {jeu: R._jeu} : {}); }   // V110 : ce que l'atelier en a dit reste
 async function envoyer(ctx, etat, T){ etat(T.envoiEnCours); await chargerPhotos(); const r = await api(ctx, '/compte/concept', 'PUT', await concept(ctx.jeu)); if(r.ok){ const R = lire(); R._envoye = Date.now(); if(r.d && r.d.maj) R._srv = r.d.maj; ecrireTout(R); } etat(r.ok ? T.envoye : r.erreur); return r.ok; }   // V104 F : « Mes jeux » le dira   // V108 : _srv, la date de ce que garde le serveur
 /* V108 (Luc, 15/12 : « je ne vois pas mes réponses […] le nom du jeu, les noms des personnages ») : avant, rien ne revenait (le serveur garde les réponses rangées par la liste
    unique, « reponses », pas les cases de ce téléphone). Maintenant chaque réponse revient dans sa case, par sa clé : l'occasion, le nom, l'ambiance, le thème, les souvenirs,
@@ -1012,10 +1012,11 @@ async function reprendre(c, J){
   if(O && O.synthese && typeof O.synthese === 'object') R._synthese = O.synthese;
   if(O && typeof O.histoire === 'string' && O.histoire.trim()) R._histoire = O.histoire;   // V109
   const t = Date.parse(c.envoye || ''); if(t) R._envoye = t;
-  if(c.jeu && typeof c.jeu === 'object') R._jeu = {fini: !!c.jeu.fini, adresse: /^https?:\/\//.test(S(c.jeu.adresse)) ? S(c.jeu.adresse) : '', nom: S(c.jeu.nom).slice(0, 80)};   // V110 : finalisé par l'atelier (« Mes jeux »), ou en cours (« Création de jeu »)
+  if(c.jeu && typeof c.jeu === 'object') R._jeu = {fini: !!c.jeu.fini, adresse: /^https?:\/\//.test(S(c.jeu.adresse)) ? S(c.jeu.adresse) : '', nom: S(c.jeu.nom).slice(0, 80), id: S(c.jeu.id).slice(0, 40)};   // V110 : finalisé par l'atelier (« Mes jeux »), ou en cours (« Création de jeu »)
   ecrireTout(R); return true; }
 /* V108 : demander au serveur les réponses du compte ; toujours (force : à la connexion) ou seulement si le serveur a plus récent que ce téléphone (un autre appareil, ou Luc depuis l'atelier) */
 async function depuisServeur(ctx, force){ if(!compte()) return false;
+  await jeuxDuCompte(ctx);   // V116 : tous les jeux de l'atelier rattachés à ce compte
   const g = await api(ctx, '/compte/concept', 'GET'); if(!g.ok || !g.d) return false; if(!g.d.concept) return 'vide';   // V109 : le compte n'a encore rien
   const R = lire(), maj = +g.d.maj || 0, ici = mesJeux(ctx.jeu).length;
   if(!force && ici && maj <= (+R._srv || 0)) return false;   // ce téléphone a son jeu, et le serveur n'a rien de plus récent
@@ -1113,6 +1114,8 @@ function ajouterTete(J, seule){ const T = norm(J).textes, ps = J.pages || [], et
 /* V103 (Luc : « au lieu de Commencer seul, deux touches : S'identifier et Créer un nouveau compte » ; « si la personne est déjà connectée, l'accueil le montre ») :
    une fois, « Commencer » devient « Créer un nouveau compte » (sa place, son allure) ; « S'identifier », « Continuer sans compte » (sans compte) et « Reprendre mon jeu »
    (une fois connecté) s'ajoutent. Ce sont des touches de la page (onglet Touches), chacune avec sa fonction et « Quand la voir ». */
+function ajouterV116(J){ const X = J.parcours || (J.parcours = {}); if(X.v116) return; X.v116 = true;   // V116 (Luc : « J'ai toujours reprendre mon jeu alors que j'ai remplacé par accéder à mon espace ») : une fois
+  (J.pages || []).forEach(p => (p.elements || []).forEach(e => { if(e.type === 'touche' && e.fonction && e.fonction.type === 'reprendre' && /^\s*Reprendre mon jeu\s*$/i.test(S(e.texte))) e.texte = 'Accéder à mon espace'; })); }
 function ajouterAccueil(J){ const p = (J.pages || [])[0]; if(!p) return; p.elements = Array.isArray(p.elements) ? p.elements : []; p.mises = p.mises || {}; ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; });
   const c0 = p.elements.find(e => e.type === 'touche' && e.fonction && e.fonction.type === 'demarrer');
   const m0 = f => Object.assign({x: 5, y: 30, l: 90, h: 6, z: 3, taille: 17}, (c0 && p.mises[f][c0.id]) || {});
@@ -1122,7 +1125,7 @@ function ajouterAccueil(J){ const p = (J.pages || [])[0]; if(!p) return; p.eleme
   pose('identifier', 'S’identifier', 'identifier', 'sans', -.2);
   if(c0){ c0.texte = 'Créer un nouveau compte'; c0.fonction = {type: 'inscrire'}; c0.si = 'sans'; } else pose('inscrire', 'Créer un nouveau compte', 'inscrire', 'sans', 0);
   pose('sanscompte', 'Continuer sans compte', 'sanscompte', 'sans', .2);
-  pose('reprendre', 'Reprendre mon jeu', 'reprendre', 'connecte', .1); }
+  pose('reprendre', 'Accéder à mon espace', 'reprendre', 'connecte', .1); }
 /* V107 : la page « Le style des images » (les mêmes ids partout : les réponses gardées restent à leur place) ; pagePf : une page du parcours en colonne */
 function pagePf(id, nom, L){ const p = {id, nom, fonds: [{id: 'fd-' + id, nom: '', couleur: '#fff7e8', image: '', vide: true}], elements: [], mises: {tel: {}, pc: {}}};
   L.forEach((e, i) => { e.id = id.replace(/^pp-/, 'pe-') + '-' + i; p.elements.push(e);
@@ -1180,7 +1183,7 @@ function ajouterV110(J){ const X = J && J.parcours; if(!X || typeof X !== 'objec
 // un jeu personnalisé d'avant (la V94, sans « parcours ») : ses pages sont mises de côté, le parcours proposé prend leur place (rien n'est perdu)
 function migrer(j){ if(!j || typeof j !== 'object') return jeuDefaut();
   if(j.parcours && typeof j.parcours === 'object'){ (j.pages || []).forEach(p => (p.elements || []).forEach(e => { if(e.type === 'question' && e.plus === undefined && ['occasion', 'nom', 'ambiance'].includes(e.cle)) e.plus = false; }));   // V102 (Luc) : les réponses uniques n'ont pas de +
-    const v0 = +j.parcours.version || 0; if(v0 < 103){ ajouterTete(j); ajouterAccueil(j); } if(v0 < 104){ ajouterAmi(j); const tx = j.parcours.textes; if(tx && tx.marque === 'Sur la piste') delete tx.marque; } if(v0 < V_PF) j.parcours.version = V_PF; ajouterStyle(j); ajouterEspace(j); reparerEspace(j); assurerFens(j); ajouterV109(j); ajouterV110(j); return j; }   // V104 F : une fois (j.parcours.espace)   // V103, V104 E : une fois
+    const v0 = +j.parcours.version || 0; if(v0 < 103){ ajouterTete(j); ajouterAccueil(j); } if(v0 < 104){ ajouterAmi(j); const tx = j.parcours.textes; if(tx && tx.marque === 'Sur la piste') delete tx.marque; } if(v0 < V_PF) j.parcours.version = V_PF; ajouterStyle(j); ajouterEspace(j); reparerEspace(j); assurerFens(j); ajouterV109(j); ajouterV110(j); ajouterV116(j); return j; }   // V104 F : une fois (j.parcours.espace)   // V103, V104 E : une fois
   const d = jeuDefaut(); d.cote = (Array.isArray(j.cote) ? j.cote : []).concat(Array.isArray(j.pages) ? j.pages : []); return d; }
 /* ---------- V104 F (Luc, cahier points 29-33) : l'accès à l'application « Énigmaison » : l'accueil (S'identifier, Créer un compte, Continuer sans compte), puis « Bienvenue »
    et ses trois cartes : « Accéder à mes jeux » (Mes jeux, ou « Aucun jeu actuellement. »), « Créer un nouveau jeu » (le parcours, tel qu'il est), « Acheter un nouveau jeu »
@@ -1209,12 +1212,27 @@ function infoJeu(J, R){   // un jeu (ses réponses R) : son nom, où il en est, 
 function mesJeux(J){ const x = infoJeu(J, lire()); return x ? [x] : []; }   // le jeu de ce téléphone (avec un compte : ses réponses sont revenues ici), s'il a commencé
 /* V110 (Luc, 15/12 : « Mes jeux = les jeux FINALISÉS seulement […] Création de jeu : en haut les jeux en cours de création, puis de quoi en commencer un nouveau ») :
    le jeu de ce téléphone (lire()), les autres jeux commencés ici et mis de côté par « Commencer un nouveau jeu » (K_AUTRES : leurs réponses), les jeux finis gardés (K_FINIS) */
-const K_AUTRES = 'jeu-perso-autres', K_FINIS = 'jeu-perso-finis';
+const K_AUTRES = 'jeu-perso-autres', K_FINIS = 'jeu-perso-finis', K_SRV = 'jeu-perso-srv';
+/* V116 (Luc, 17/12 : « quand je vais sur l'espace utilisateur, et que je suis dans l'espace de Luc Mareel, je puisse avoir tous les jeux qui sont dans l'atelier,
+   qui sont connectés à mon adresse mail ») : la liste des jeux du compte (GET /compte/jeux : nom, finalisé, adresse), gardée sur le téléphone (K_SRV) ; chacun a sa carte,
+   dans « Création de jeu » ou « Mes jeux » ; « Reprendre » le fait venir (GET /compte/jeux?jeu=<id>) et range celui d'avant à côté */
+async function jeuxDuCompte(ctx){ if(!compte() || ctx.edition) return; const g = await api(ctx, '/compte/jeux', 'GET'); if(!g.ok || !g.d || !Array.isArray(g.d.jeux)) return;
+  try{ localStorage.setItem(K_SRV, JSON.stringify(g.d.jeux.slice(0, 40).map(x => ({jeu: S(x.jeu).slice(0, 40), nom: S(x.nom).slice(0, 80), fini: !!x.fini, adresse: /^https:\/\//.test(S(x.adresse)) ? S(x.adresse) : '', maj: +x.maj || 0})))); }catch(e){} }
+async function reprendreSrv(ctx, jid){ const g = await api(ctx, '/compte/jeux?jeu=' + encodeURIComponent(jid), 'GET'); if(!g.ok || !g.d || !g.d.concept) return false;
+  const R = lire(), x = infoJeu(ctx.jeu, R);
+  if(x && !x.fini){ const A = lireL(K_AUTRES).filter(y => { const z = y && y.R && infoJeu(ctx.jeu, y.R); return !z || S((y.R._jeu || {}).id) !== S((R._jeu || {}).id) || !S((R._jeu || {}).id); }); A.push({R}); ecrireL(K_AUTRES, A); }
+  ecrireTout(R._srv ? {_srv: R._srv} : {}); await reprendre(g.d.concept, ctx.jeu);
+  const R1 = lire(); if(!R1._jeu || typeof R1._jeu !== 'object') R1._jeu = {}; R1._jeu.id = jid; ecrireTout(R1); DIA.fil = []; return true; }
 const lireL = k => { try{ const L = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(L) ? L.filter(x => x && typeof x === 'object') : []; }catch(e){ return []; } };
 const ecrireL = (k, L) => { try{ localStorage.setItem(k, JSON.stringify(L.slice(-12))); }catch(e){} };
 function listeJeux(J, quoi){ const L = [], x = infoJeu(J, lire()); if(x) L.push(Object.assign(x, {ou: 'ici'}));
   lireL(K_AUTRES).forEach((R, i) => { const y = R && R.R && infoJeu(J, R.R); if(y) L.push(Object.assign(y, {ou: 'autre', i})); });
   lireL(K_FINIS).forEach((f, i) => { if(f && f.nom) L.push({nom: S(f.nom), envoye: +f.envoye || 0, n: 0, t: 0, noms: Array.isArray(f.noms) ? f.noms.map(S) : [], fini: true, adresse: /^https?:\/\//.test(S(f.adresse)) ? f.adresse : '', ou: 'fini', i}); });
+  if(compte()){ const ids = new Set(), noms = new Set(); const R0 = lire(); if(R0._jeu && R0._jeu.id && x) ids.add(S(R0._jeu.id));
+    lireL(K_AUTRES).forEach(y => { if(y && y.R && y.R._jeu && y.R._jeu.id) ids.add(S(y.R._jeu.id)); });
+    L.forEach(y => noms.add(S(y.nom).trim().toLowerCase()));
+    lireL(K_SRV).forEach(s => { if(!s.jeu || ids.has(s.jeu)) return; const nm = S(s.nom).trim(); if(nm && noms.has(nm.toLowerCase()) && !L.some(y => y.ou === 'ici' && !S((R0._jeu || {}).id))) return;
+      L.push({nom: nm, envoye: 0, n: 0, t: 0, noms: [], fini: !!s.fini, adresse: s.adresse || '', ou: 'srv', jeu: s.jeu}); }); }
   return quoi === 'fini' ? L.filter(y => y.fini) : quoi === 'encours' ? L.filter(y => !y.fini) : L; }
 function nouveauJeuPf(ctx){   // « Commencer un nouveau jeu » : celui en cours est gardé (sur ce téléphone), on repart de l'étape 1, les cases vides
   const R = lire(), x = infoJeu(ctx.jeu, R);
@@ -1260,8 +1278,8 @@ function rendreMesJeux(n, el, ctx){ const T = norm(ctx.jeu).textes, quoi = el.qu
     if(!W || !ctx.dessinerFen) return;
     const cacher = []; if(!(x.noms || []).length) cacher.push('persos'); if(!x.t) cacher.push('avance'); if(x.fini && !x.adresse && !ctx.edition) cacher.push('jouer');
     const Wv = Object.assign({}, W, {elements: W.elements.map(e => e.type === 'texte' || e.type === 'touche' ? Object.assign({}, e, {texte: sub(e.texte)}) : e)});
-    const go = () => { if(ctx.edition) return; if(x.ou === 'autre') reprendreAutre(ctx, x.i); ctx.agir({type: 'creerJeu'}); };
-    const voir = () => { if(ctx.edition) return; if(x.ou === 'autre'){ reprendreAutre(ctx, x.i); } const p = (ctx.pages || []).find(q => (q.elements || []).some(e => e.type === 'recap')); if(p) ctx.aller(p.id); };
+    const go = async () => { if(ctx.edition) return; if(x.ou === 'srv' && !(await reprendreSrv(ctx, x.jeu))) return; if(x.ou === 'autre') reprendreAutre(ctx, x.i); ctx.agir({type: 'creerJeu'}); };
+    const voir = async () => { if(ctx.edition) return; if(x.ou === 'srv' && !(await reprendreSrv(ctx, x.jeu))) return; if(x.ou === 'autre'){ reprendreAutre(ctx, x.i); } const p = (ctx.pages || []).find(q => (q.elements || []).some(e => e.type === 'recap')); if(p) ctx.aller(p.id); };
     const jouer = () => { if(ctx.edition || !x.adresse) return; try{ (window.top || window).location.href = x.adresse; }catch(e){ location.href = x.adresse; } };
     const inner = document.createElement('div'); c.appendChild(inner);
     ctx.dessinerFen(inner, Wv, {cacher, actions: {reprendre: go, voir, jouer, fermer: () => {}, rien: () => {}}});

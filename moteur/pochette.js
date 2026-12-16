@@ -117,5 +117,5 @@ function ouvrir(o){ style(); fermer(); const c = normJeu(o.cfg), C = o.couleurs 
 let ouvert = null;
 function fermer(){ document.querySelectorAll('.poch-g').forEach(g => g.remove()); if(ouvert){ const fin = ouvert._fin; ouvert.remove(); ouvert = null; if(fin) try{ fin(); }catch(e){} } }
 addEventListener('keydown', e => { if(e.key === 'Escape'){ const g = document.querySelector('.poch-g'); if(g){ g.remove(); return; } if(ouvert) fermer(); } });
-window.Pochette = {version: 115, JEU0, normJeu, pourPage, normX, estFinale, resultat, partDe, prendDe, enigmesDe, reponseFinale, entrees, couleurs, moyenne, logo, ouvrir, fermer, style, rgbDe, ouverte: () => !!ouvert};
+window.Pochette = {version: 116, JEU0, normJeu, pourPage, normX, estFinale, resultat, partDe, prendDe, enigmesDe, reponseFinale, entrees, couleurs, moyenne, logo, ouvrir, fermer, style, rgbDe, ouverte: () => !!ouvert};
 })();

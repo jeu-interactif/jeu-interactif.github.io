@@ -274,5 +274,5 @@ function niveau(){ if(!ana) return 0; const d = new Float32Array(ana.fftSize); a
 const etat = () => ctx ? ctx.state : 'aucun';
 const etatBaisse = () => ({on: baisseOn(), raisons: [...raisons], medias: medias.size, gain: bus ? Math.round(bus.gain.value*1000)/1000 : 1, cible: BAISSE});   // V111 : pour l'essai
 const actifs = () => [...ACTIFS].map(c => c.etat());
-window.Sons = {version: 115, AMB, EFFETS, VOLUMES, nom, jouer, essai, taireEssai, reveiller, niveau, etat, baisser, regler, etatBaisse, actifs, BAISSE, coupeDe: src => REG.get(String(src || '')) || null, normCoupe};
+window.Sons = {version: 116, AMB, EFFETS, VOLUMES, nom, jouer, essai, taireEssai, reveiller, niveau, etat, baisser, regler, etatBaisse, actifs, BAISSE, coupeDe: src => REG.get(String(src || '')) || null, normCoupe};
 })();
