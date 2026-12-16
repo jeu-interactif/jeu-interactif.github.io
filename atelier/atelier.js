@@ -9427,7 +9427,11 @@ const SIG_PF = {}; let tComptes = 0;
 const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.reponses, k.jeu]); };
 function prevoirComptes(){ clearTimeout(tComptes); tComptes = setTimeout(pousserComptes, 6000); }
 async function pousserComptes(){ if(!cle || !IA_SRV || !P || !Array.isArray(P.jeux)) return;
-  for(const j of P.jeux){ const cid = (j.origine || {}).compteId; if(!cid) continue; let s; try{ s = sigPf(j); }catch(e){ continue; } if(SIG_PF[cid + '|' + j.id] === s) continue;
+  /* V113.1 (Luc, 16/12 : « Pour Jeano (2) » rattaché au même compte que « Pour Jeano (1) », sa copie) : un compte ne garde qu'UN jeu ; deux jeux rattachés au même compte
+     s'écrasaient à tour de rôle (le dernier de la liste gagnait). Seul le plus récemment modifié (ou celui ouvert) va tout seul dans le compte */
+  const dateJ = j => (sel.jeu === j.id ? '~' : '') + (j.maj || j.cree || ''), meilleur = {};
+  P.jeux.forEach(j => { const cid = (j.origine || {}).compteId; if(cid && (!meilleur[cid] || dateJ(j) > dateJ(meilleur[cid]))) meilleur[cid] = j; });
+  for(const j of P.jeux){ const cid = (j.origine || {}).compteId; if(!cid || meilleur[cid] !== j) continue; let s; try{ s = sigPf(j); }catch(e){ continue; } if(SIG_PF[cid + '|' + j.id] === s) continue;
     try{ await mettreDansCompte(j); SIG_PF[cid + '|' + j.id] = sigPf(j); }catch(e){} } }
 async function mettreDansCompte(j){ const o = j.origine || {}; if(!o.compteId) return;
   let avant = null; try{ avant = (await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId))).concept; }catch(e){}

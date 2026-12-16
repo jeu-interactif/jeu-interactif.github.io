@@ -1017,7 +1017,16 @@ async function reprendre(c, J){
 /* V108 : demander au serveur les réponses du compte ; toujours (force : à la connexion) ou seulement si le serveur a plus récent que ce téléphone (un autre appareil, ou Luc depuis l'atelier) */
 async function depuisServeur(ctx, force){ if(!compte()) return false;
   const g = await api(ctx, '/compte/concept', 'GET'); if(!g.ok || !g.d) return false; if(!g.d.concept) return 'vide';   // V109 : le compte n'a encore rien
-  const R = lire(), maj = +g.d.maj || 0; if(!force && maj <= (+R._srv || 0) && (mesJeux(ctx.jeu).length || R._neuf)) return false;   // V110 : un jeu tout neuf ne reprend pas l'ancien
+  const R = lire(), maj = +g.d.maj || 0, ici = mesJeux(ctx.jeu).length;
+  if(!force && ici && maj <= (+R._srv || 0)) return false;   // ce téléphone a son jeu, et le serveur n'a rien de plus récent
+  /* V113.1 (Luc, 16/12 : « j'ai beau connecter le jeu au compte […] il n'y a pas le jeu ») : après « Commencer un nouveau jeu » (_neuf), le téléphone ne reprenait plus JAMAIS
+     le jeu du compte, même mis là par l'atelier. Maintenant : un jeu tout neuf (encore vide) n'est pas remplacé, mais le jeu du compte est rangé à côté, dans « Création de jeu »
+     (ou « Mes jeux » s'il est finalisé), avec « Reprendre » ; un téléphone sans jeu le reprend toujours */
+  if(!force && !ici && R._neuf){ const R0 = lire(); ecrireTout({}); await reprendre(g.d.concept, ctx.jeu); const R1 = lire(); ecrireTout(R0); poser('_srv', maj);
+    const x = infoJeu(ctx.jeu, R1); if(!x) return false; const cle = v => S(v).trim().toLowerCase();
+    if(x.fini){ const F = lireL(K_FINIS).filter(f => cle(f.nom) !== cle(x.nom)); F.push({nom: x.nom, adresse: x.adresse, envoye: x.envoye, noms: x.noms}); ecrireL(K_FINIS, F); }
+    else { const A = lireL(K_AUTRES).filter(y => { const z = y && y.R && infoJeu(ctx.jeu, y.R); return !z || cle(z.nom) !== cle(x.nom); }); A.push({R: R1}); ecrireL(K_AUTRES, A); }
+    return true; }
   await reprendre(g.d.concept, ctx.jeu); poser('_srv', maj); return true; }
 // l'IA : la conversation, puis (avec l'accord de la personne) les cases remplies ; la synthèse va dans le carnet
 const joindreMsg = L => L.reduce((a, m) => { const x = a[a.length - 1]; if(x && x.role === m.role) x.content += '\n\n' + m.content; else a.push({role: m.role, content: m.content}); return a; }, []);   // V104 : deux messages de suite de la personne n'en font qu'un
