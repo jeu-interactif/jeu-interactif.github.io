@@ -21,8 +21,8 @@ const imagesSons = p => (p.sons || []).map(x => x && x.son).concat([(p.transitio
 const imagesEnvoi = p => window.Enigmes && Enigmes.imagesFen ? (p.elements || []).filter(e => e.type === 'image' && !e.cote && e.envoi).flatMap(e => [...Enigmes.imagesFen({envoi: e.envoi}, new Set())]).map(id => ({type: 'image', image: id})) : [];   // V95 : la fenêtre d'une vidéo envoyée
 const imagesPage = (P, p, j) => imagesEnigme(p).concat(imagesPersos(P, p, j), imagesTouches(p), imagesVoix(p), imagesSons(p), imagesEnvoi(p));
 // enLigne : le jeu fini (ses photos dans son dossier, sans les pages mises de côté) ; sinon : le moteur est dans moteur/, les photos de l'atelier dans ../atelier/images/
-function resoudre(P, j, enLigne, apercuSrc){
-  const imgs = {}, AP = apercuSrc || {};
+function resoudre(P, j, enLigne, apercuSrc, opts){
+  const imgs = {}, AP = apercuSrc || {}, marque = !!(opts && opts.marque);   // V112 : marque : le mot « croquis » sur les croquis (dans l'atelier seulement)
   const fenPf = j.parcours && j.parcours.fenetres && typeof j.parcours.fenetres === 'object' ? Object.values(j.parcours.fenetres).filter(W => W && Array.isArray(W.elements)) : [];   // V103 : les fenêtres du parcours
   const ecP = j.ecran && j.ecran.page && Array.isArray(j.ecran.page.elements) ? [j.ecran.page] : [];   // V104 D : la page de l'écran commun (ses fonds, ses images)
   (enLigne ? j.pages : toutes(j)).concat(fenPf, ecP).forEach(p => imagesDuFond(p).concat(p.elements || [], imagesPage(P, p, j)).forEach(e => {
@@ -43,6 +43,7 @@ function resoudre(P, j, enLigne, apercuSrc){
     if(p.enigme) p.enigme.repartir = {ou: R, regles: j.repart || null, blocs: bl}; });   // V79 : la répartition de la page, les règles du jeu ; V80 : les blocs placés entiers
   { const APX = {}; Object.values(j.flowEtat && typeof j.flowEtat === 'object' ? j.flowEtat : {}).forEach(E => { const A = E && E.apercu; if(A && A.ou && A.ou.page && A.ou.element && Array.isArray(A.plans) && A.plans.length) APX[A.ou.page + '~' + A.ou.element] = A; });
     pages.forEach(p => p.elements.forEach(e => { const A = e.type === 'image' && !imgs[e.image] && APX[p.id + '~' + e.id]; if(A){ e.apercu = clone(A); delete e.apercu.ou; } })); }   // V109 (point 24) : l'aperçu d'une vidéo à faire
+  const PC = poserCroquis(j, pages, imgs, marque);   // V112 : le croquis de chaque image à faire, l'aperçu de chaque vidéo à faire (énigmes, indices, séries, cartes compris)
   pages.forEach(p => p.elements.forEach(e => {   // V25 : une image avec ses propres réglages (l'heure…), ou fixe : sa propre entrée pour le moteur
     const im = e.type === 'image' && imgs[e.image];
     if(im && im.type === 'video' && e.fixe){ const id = e.image + '~fixe'; imgs[id] = {type: 'photo', nom: im.nom, src: im.affiche}; e.image = id; return; }   // V30 : une vidéo « fixe » : son image d'attente
@@ -54,9 +55,30 @@ function resoudre(P, j, enLigne, apercuSrc){
   return {nom: j.nom, pages, images: imgs, id: j.id, credits: Object.values(imgs).filter(x => x.type === 'son' && x.credit).map(x => Object.assign({titre: x.nom}, x.credit)), /* V111 : les crédits des sons */ pochette: j.pochette && typeof j.pochette === 'object' ? clone(j.pochette) : undefined, /* V109 : la pochette à découverte */ parcours: j.parcours && typeof j.parcours === 'object' ? clone(j.parcours) : undefined, ecran: j.ecran && typeof j.ecran === 'object' ? clone(j.ecran) : undefined,   // V102 : l'écran commun
       // V102 : le parcours du jeu personnalisé (son style, ses textes)
           personnages: (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean).map(p => ({id: p.id, nom: p.nom, affiche: p.affiche || '', role: p.role || '', couleur: p.couleur, voix: p.voix,
-            resume: p.resume || '', histoire: p.histoire || '', photo: p.photo || '', pion: p.pion || '', video: p.video || '', enreg: p.enreg || '', timbre: p.timbre || 'femme'})),   // V41 : sa fiche ; V61 : son histoire enregistrée
+            resume: p.resume || '', histoire: p.histoire || '', photo: (p.photo && imgs[p.photo] ? p.photo : PC['perso.' + p.id + '.photo'] || p.photo || ''), pion: p.pion || '', video: p.video || '', enreg: p.enreg || '', timbre: p.timbre || 'femme'})),   // V41 : sa fiche ; V61 : son histoire enregistrée
           enigmes: (j.enigmes || []).map(id => trouver(P.enigmes, id)).filter(Boolean).map(e => ({id: e.id, nom: e.nom, question: e.question || '', reponse: e.reponse || '', indice: e.indice || ''}))};
 }
+/* V112 (Luc : « un jeu qui fonctionne avec des dessins basiques et des vidéos basiques ») : chaque demande d'image a son croquis (j.flowEtat[id].croquis), chaque vidéo son aperçu
+   (j.flowEtat[id].apercu) ; ou.cles = les places qu'ils remplissent (« <page>|<chemin> », celles de « Les images à faire ») ; posés seulement là où il n'y a pas encore de vraie image.
+   Une image : une photo (data:image/svg+xml, dessinée par moteur/croquis.js) ; une vidéo d'énigme ou d'indice : une « vidéo » qui porte son aperçu (im.apercu : moteur/enigmes.js le joue) ;
+   une vidéo posée sur la page : e.apercu (comme la V109). Rend les croquis des portraits des fiches (« perso.<id>.photo »). */
+function poserCroquis(j, pages, imgs, marque){
+  const CQ = window.Croquis, FE = j.flowEtat && typeof j.flowEtat === 'object' ? j.flowEtat : {}, PC = {}, brut = id => toutes(j).find(p => p.id === id);
+  const viser = (cle, fait) => { const i = String(cle || '').indexOf('|'); if(i < 0) return; const pid = cle.slice(0, i), ch = cle.slice(i + 1).split('.');
+    if(pid === 'jeu'){ if(ch[0] === 'perso') fait(null, ch.join('.')); return; }
+    const q = pages.find(p => p.id === pid); if(!q) return; let o = q, n0 = 0;
+    if(ch[0] === 'elements'){ const b = brut(pid), e0 = b && (b.elements || [])[+ch[1]]; o = e0 && (q.elements || []).find(x => x.id === e0.id); n0 = 2; }
+    for(let n = n0; n < ch.length - 1 && o; n++) o = o[ch[n]];
+    const k = ch[ch.length - 1]; if(!o || typeof o !== 'object') return; const v = o[k]; if(v && imgs[v]) return; if(v != null && typeof v !== 'string') return;
+    fait(o, k); };
+  Object.keys(FE).forEach(id => { const E = FE[id]; if(!E || typeof E !== 'object') return;
+    const C = E.croquis; if(CQ && C && C.ou && Array.isArray(C.ou.cles) && CQ.ok(C)){ const key = 'croquis~' + id; let mis = false;
+      C.ou.cles.forEach(c => viser(c, (o, k) => { if(!o){ PC[k] = key; mis = true; return; } o[k] = key; mis = true; }));
+      if(mis) imgs[key] = {type: 'photo', nom: 'Croquis', src: CQ.url(C, marque), croquis: true}; }
+    const A = E.apercu; if(A && A.ou && Array.isArray(A.ou.cles) && Array.isArray(A.plans) && A.plans.length){ const key = 'apercu~' + id, B = clone(A); delete B.ou; let mis = false;
+      A.ou.cles.forEach(c => viser(c, (o, k) => { if(!o || k === 'enreg') return; if(o.type === 'image' && k === 'image'){ if(!o.apercu) o.apercu = clone(B); return; } o[k] = key; mis = true; }));
+      if(mis){ const af = CQ ? CQ.url(B.plans[0], marque) : ''; imgs[key] = {type: 'video', nom: 'Aperçu', src: af, affiche: af, apercu: B}; } } });
+  return PC; }
 /* V51 : les retouches acceptées par Luc dans SON travail : l'atelier les fait une fois (P.graines, au chargement, en mémoire : elles entrent dans atelier.json à son
    prochain changement) ; la page « Les jeux » les fait aussi, en mémoire, sinon un joueur ne les voyait qu'après ce changement (la V50 : vue dans l'atelier, pas dans « Les jeux »). */
 /* V54 (Luc, 07/12 : « je croyais que le jeu numéro 2 allait être énormément alimenté de tous les jeux que tu as fait. Or, je ne vois rien […] Il faudrait que tu le

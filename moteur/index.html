@@ -196,17 +196,18 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V111</p>
-<script src="/decors/manoir.js?v=111"></script>
-<script src="/atelier/qr.js?v=111"></script>
-<script src="/moteur/enigmes.js?v=111"></script>
-<script src="/moteur/sons.js?v=111"></script>
-<script src="/moteur/parcours.js?v=111"></script>
-<script src="/moteur/ecran.js?v=111"></script>
-<script src="/moteur/relais.js?v=111"></script>
-<script src="/moteur/retour.js?v=111"></script>
-<script src="/moteur/pochette.js?v=111"></script>
-<script src="/moteur/animatique.js?v=111"></script>
+<p class="ver" id="ver">V112</p>
+<script src="/decors/manoir.js?v=112"></script>
+<script src="/atelier/qr.js?v=112"></script>
+<script src="/moteur/enigmes.js?v=112"></script>
+<script src="/moteur/sons.js?v=112"></script>
+<script src="/moteur/parcours.js?v=112"></script>
+<script src="/moteur/ecran.js?v=112"></script>
+<script src="/moteur/relais.js?v=112"></script>
+<script src="/moteur/retour.js?v=112"></script>
+<script src="/moteur/pochette.js?v=112"></script>
+<script src="/moteur/animatique.js?v=112"></script>
+<script src="/moteur/croquis.js?v=112"></script>
 <script>
 (function(){
 'use strict';
@@ -455,6 +456,7 @@ function envoiPage(o, v, el, b, pid){   // V95 : une vidéo de la page, vue sur 
   ec.onclick = ev => { ev.stopPropagation(); if(envoiVideo(pid, E.ECRAN_TEL || 99, 'e:' + el.id)) E.motEnvoi(o.n, env.envoyee); };
   a.append(re); if(pE) a.append(en); if(pC) a.append(ec);
 }
+const VUS_F = {}, BONUS_F = {};   // V112 : combien de fois chaque vidéo « vue N fois » a été vue ; un indice demandé redonne une écoute (BONUS_F[page])
 function parler(o, v, el, auto){   // V35 (Luc, 06/12 : « mettre la séquence vidéo à un endroit pour montrer comment on pourrait s'en servir ») : le conteur parle, une fois, avec le son
   const b = document.createElement('button'); b.type = 'button'; b.className = 'ecouter'; b.hidden = true; o.n.appendChild(b);
   const montrerB = (t, nom) => { b.textContent = t; b.setAttribute('aria-label', nom); b.title = nom; b.hidden = false; };
@@ -465,7 +467,8 @@ function parler(o, v, el, auto){   // V35 (Luc, 06/12 : « mettre la séquence v
   };
   b.onclick = e => { e.stopPropagation(); if(v.ended) v.currentTime = 0; lancer(); };
   const pid = (pageCourante() || {}).id || '';
-  v.addEventListener('ended', () => { montrerB('↻', 'Réécouter'); envoiPage(o, v, el, b, pid); });   // V95 : vue, elle peut partir vers un autre téléphone
+  const fois = Math.max(0, Math.min(9, +el.fois || 0)), cleF = 'vus:' + pid + '|' + el.id;   // V112 : une vidéo vue N fois (l'énigme « la vidéo vue une fois ») : après la N-ième, plus de ↻ (un indice redonne une écoute)
+  v.addEventListener('ended', () => { const n = (VUS_F[cleF] = (VUS_F[cleF] || 0) + 1); if(fois && n >= fois + (BONUS_F[pid] || 0) && !edition){ b.hidden = true; const m = document.createElement('p'); m.className = 'vid-ailleurs vid-fois'; m.textContent = el.foisTexte || 'Tu as vu la vidéo. Souviens-toi de ce que tu as vu !'; o.n.appendChild(m); return; } montrerB('↻', 'Réécouter'); envoiPage(o, v, el, b, pid); });   // V95 : vue, elle peut partir vers un autre téléphone
   if(auto === false){   // V58 : sur un autre téléphone que celui des vidéos
     if(!enDirect() || !ensembleVid()){ montrerB('▶', 'Regarder la vidéo'); return; }   // sans le serveur, ou si le jeu ne veut pas qu'on la regarde ensemble : à la demande
     const mot = document.createElement('p'); mot.className = 'vid-ailleurs'; mot.dataset.zk = 'videoAilleurs'; mot.setAttribute('role', 'status'); mot.hidden = true; o.n.appendChild(mot);
@@ -1339,7 +1342,8 @@ function agir(f){
   else if(f.type === 'accueil' && ps[0]) aller(ps[0].id);
   else if(f.type === 'video' && window.Enigmes && Enigmes.voirVideo){ const im = (JEU.images || {})[f.video]; if(im) Enigmes.voirVideo(im, ''); }   // V41 : une vidéo en grand, avec le son
   else if(f.type === 'son') bandeSon(f);   // V67 : démarrer une bande son
-  else if(f.type === 'indice' && enq && enq.inst && enq.inst.indice) enq.inst.indice();   // V101 (Luc : « il faut juste une touche ») : la touche « Un indice ? » de la page
+  else if(f.type === 'indice' && enq && enq.inst && enq.inst.indice){ enq.inst.indice(); const pid = (pageCourante() || {}).id || ''; BONUS_F[pid] = (BONUS_F[pid] || 0) + 1;   // V112 : un indice redonne une écoute de la vidéo « vue N fois »
+    document.querySelectorAll('.vid-fois').forEach(m => { const b = m.parentNode && m.parentNode.querySelector('.ecouter'); m.remove(); if(b){ b.textContent = '↻'; b.setAttribute('aria-label', 'Réécouter'); b.hidden = false; } }); }   // V101 (Luc : « il faut juste une touche ») : la touche « Un indice ? » de la page
 }
 /* V67 (Luc, 08/12 : « Pour les touches, on pourrait avoir aussi comme fonction démarrer une bande son […] le texte à dire, le choix de la voix ou le petit carré qui dit
    choisir un enregistrement ») : l'enregistrement s'il y en a un, sinon la voix lit le texte ; la même touche retouchée l'arrête ; une autre page la fait taire */
@@ -1786,7 +1790,7 @@ window.Jeu = {
     ['reecouter', 'envoyer'].concat(window.ECRAN_COMMUN ? ['ecran'] : []).forEach(k => { const x = document.createElement('span'), al = E.allureT(env.t[k]);   /* V104 D : « Lire sur l'écran commun » */ x.className = al.cls; x.style.cssText = al.style; x.dataset.envt = k; const s = document.createElement('span'); s.className = 'contenu'; s.textContent = (k === 'reecouter' ? '↻ ' : '') + env[k]; x.appendChild(s); a.appendChild(x); });
     o.n.appendChild(a); },
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
-  version: 111, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 112, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,
@@ -1841,7 +1845,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=111';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=112';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
