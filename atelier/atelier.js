@@ -6144,6 +6144,9 @@ function lireListe(t, L){ const x = String(t || '').trim(); let v = null;
 function poserListe(H, L, arr){ if(!arr) return false; const A = H[L.k], j = jeuCourant();   // la liste complète, dans l'ordre : chaque place garde son onglet (son id)
   const fam = L.k === 'personnages' ? A.filter(x => estFamille(j, x)) : [], libres = A.filter(x => !fam.includes(x)), out = []; let k = 0;   // V110 : la famille de la personne reste telle quelle, à sa place
   arr.forEach(o => { const f = fam.find(x => memeNom(x.nom, o && o.nom)); if(f){ if(!out.includes(f)) out.push(f); return; }
+    const k0 = L.ch[0][0], meme = o && String(o[k0] || '').trim() && (out.find(y => memeNom(y[k0], o[k0])) || libres.find(y => !out.includes(y) && memeNom(y[k0], o[k0])));   // V114 : le même nom : on améliore celui qui est là, jamais un doublon
+    if(meme){ L.ch.forEach(([c]) => { if(o[c] != null && String(o[c]).trim()) meme[c] = Array.isArray(o[c]) ? o[c].join('\n') : String(o[c]); }); if(!out.includes(meme)) out.push(meme); return; }
+    while(libres[k] && (out.includes(libres[k]) || arr.some(z => z && memeNom(libres[k][k0], z[k0])))) k++;
     const x = libres[k++] || nouvItem(L); L.ch.forEach(([c]) => { if(o[c] != null) x[c] = Array.isArray(o[c]) ? o[c].join('\n') : String(o[c]); }); out.push(x); });
   fam.forEach(f => { if(!out.includes(f)) out.splice(Math.min(A.indexOf(f), out.length), 0, f); });
   H[L.k] = out; return true; }
@@ -6177,7 +6180,8 @@ function systemeListe(j, H, L, id){
     + '\n' + L.titre + ' tels qu’ils sont maintenant (Luc a pu les retoucher à la main : pars de cette version) : ' + (A.length ? JSON.stringify(A.map(y => Object.fromEntries(L.ch.map(([c]) => [c, y[c]])))) : 'aucun pour l’instant.') + '\n'
     + (x ? 'Luc regarde l’onglet « ' + nomItem(L, x, i) + ' »' + (x[L.ch[0][0]] ? ' (' + x[L.ch[0][0]] + ')' : '') + ' : quand il dit « il », « son », « ce tableau », c’est de lui qu’il parle.\n' : '')
     + '\nTon travail : construire avec Luc ' + L.tache + ', cohérents avec l’histoire, les énigmes et toute la conversation. La 1re fois, fais tout de suite une proposition complète ; ensuite, change ce qu’il demande et propose 2 ou 3 idées courtes.\n'
-    + 'Chaque fois que la liste change, mets à la fin de ta réponse la liste COMPLÈTE, dans l’ordre, entre <' + L.tag + '> et </' + L.tag + '>, seulement ce JSON : ' + L.forme + '. Tu peux en ajouter, en retirer, les remettre dans un autre ordre. Ne recopie jamais ce JSON ailleurs.\n' + AIGUILLE;
+    + 'Chaque fois que la liste change, mets à la fin de ta réponse la liste COMPLÈTE, dans l’ordre, entre <' + L.tag + '> et </' + L.tag + '>, seulement ce JSON : ' + L.forme + '. Tu peux en ajouter, en retirer, les remettre dans un autre ordre. Ne recopie jamais ce JSON ailleurs.\n'
+    + 'JAMAIS DE DOUBLON (V114) : chaque ' + L.un.toLowerCase() + ' n’apparaît qu’UNE fois dans la liste. Un' + (L.k === 'personnages' ? ' personnage' : ' tableau') + ' qui existe déjà (même nom, ou la même personne sous un autre nom) n’est pas ajouté une 2e fois : tu l’améliores à sa place, sous son nom.\n' + AIGUILLE;
 }
 function messagesDS(L0){ const L = [];
   (L0 || []).forEach(m => { if(m.local) return; const role = m.qui === 'ia' ? 'assistant' : 'user';   // V104 : les messages de l'atelier (la synthèse, l'avancée de « Continuer tout seul ») ne partent pas
@@ -6445,7 +6449,33 @@ function demandeTableaux(j, H, msg){
 function poserTableaux(H, o){ if(!o || !Array.isArray(o.tableaux)) return false; const ok = H.tableaux.filter(x => x.ok);
   const neufs = o.tableaux.filter(x => x && x.titre).map(x => ({id: nouvelId('t'), titre: String(x.titre), texte: String(x.texte || ''), image: String(x.image || ''), ok: false}));
   H.tableaux = ok.concat(neufs.filter(n => !ok.some(x => x.titre === n.titre))); return true; }
+/* V114 (Luc, 16/12 : « les fiches de personnages ont été mises l'une sur l'autre, alors que je le voulais dans les onglets » ; « il a écrit des doublons pour les personnages […]
+   il améliore le personnage qui est déjà dedans ») : les personnes du jeu (j.gens, venues du parcours, avec leurs photos de base) et les personnages de l'histoire (H.personnages)
+   ne font qu'UNE liste, en onglets. Un même nom n'a qu'un onglet : les doublons sont réunis (le 1er garde sa place ; ses cases vides prennent ce que l'autre avait). */
+const persoDeGens = (H, g) => H.personnages.find(x => (g.pf && x.pf === g.pf) || (x.gid && x.gid === g.id)) || H.personnages.find(x => memeNom(x.nom, g.prenom) && String(g.prenom || '').trim());
+function gensDePerso(j, H, x, creer){ const G = Array.isArray(j.gens) ? j.gens : (j.gens = []);
+  let g = G.find(y => y.sorte !== 'animal' && y.sorte !== 'piece' && ((x.gid && y.id === x.gid) || (x.pf && y.pf === x.pf))) || G.find(y => y.sorte !== 'animal' && y.sorte !== 'piece' && String(x.nom || '').trim() && memeNom(y.prenom, x.nom));
+  if(!g && creer){ g = {id: nouvelId('g'), sorte: 'personnage', prenom: x.nom || '', age: x.age || '', details: x.role || '', photos: {}}; if(x.pf) g.pf = x.pf; G.push(g); }
+  if(g && x.gid !== g.id) x.gid = g.id; return g; }
+function unirPersos(j, H){ let ch = false; const L = LST.persosH, A = H.personnages, plein = v => String(v == null ? '' : v).trim() !== '';
+  for(let a = 0; a < A.length; a++) for(let b = A.length - 1; b > a; b--){ const x = A[a], y = A[b]; if(!plein(x.nom) || !memeNom(x.nom, y.nom)) continue;
+    L.ch.concat(PERSO_IM).forEach(([c]) => { if(!plein(x[c]) && plein(y[c])) x[c] = y[c]; }); ['pf', 'gid', 'fiche'].forEach(c => { if(!x[c] && y[c]) x[c] = y[c]; }); if(y.famille === true && x.famille == null) x.famille = true; if(y.ok) x.ok = true;
+    A.splice(b, 1); ch = true; }
+  const G = Array.isArray(j.gens) ? j.gens : [];   // les personnes du jeu en double (même prénom) : réunies, leurs photos aussi
+  for(let a = 0; a < G.length; a++) for(let b = G.length - 1; b > a; b--){ const g = G[a], h = G[b]; if(g.sorte !== h.sorte || g.sorte === 'piece' || !plein(g.prenom) || !memeNom(g.prenom, h.prenom)) continue;
+    ['age', 'race', 'details', 'pf'].forEach(c => { if(!plein(g[c]) && plein(h[c])) g[c] = h[c]; }); g.photos = Object.assign({}, h.photos, g.photos); if(h.recu) g.recu = h.recu; A.forEach(x => { if(x.gid === h.id) x.gid = g.id; }); G.splice(b, 1); ch = true; }
+  G.forEach(g => { if(g.sorte === 'animal' || g.sorte === 'piece') return; const x = persoDeGens(H, g);   // une personne venue du parcours sans onglet : elle a le sien (famille - ami)
+    if(x){ if(x.gid !== g.id){ x.gid = g.id; ch = true; } return; }
+    if(!plein(g.prenom) && !Object.keys(g.photos || {}).length) return;
+    const y = Object.assign(nouvItem(L), {nom: g.prenom || '', age: g.age || '', role: g.details || '', gid: g.id, famille: true}, g.pf ? {pf: g.pf} : {}); A.push(y); ch = true; });
+  return ch; }
+const CH_PERSO_VU = {nom: 'Prénom', age: 'Âge', role: 'Détails sur ce personnage'};   // V114 : dans l'onglet, les mêmes mots que les personnes du jeu (Luc)
+function photosPerso(j, H, x){ const g = gensDePerso(j, H, x, false), Pz = (g && g.photos) || {};
+  return `<p class="lib">Ses photos de base (pour les images, les vidéos, l’aquarelle)</p><div class="gens-phs">${Parcours.ANGLES.map(([a, t]) => { const s = srcGens(Pz[a]);
+    return `<button type="button" class="gens-ph" data-lph="${a}" title="${esc(t)}">${s ? `<img alt="" src="${esc(s)}">` : Parcours.mannequin('tete', a)}<small>${esc(t)}</small></button>`; }).join('')}</div>`
+    + (g && g.recu ? `<p class="gens-recu">${esc((motsPf().recuFiche || '✓ Photos de {nom} reçues').replace('{nom}', g.prenom || ''))}</p>` : ''); }
 function rendreListeH(id){   // V92 : « Personnage 1, 2… ＋ » ou « Tableau 1, 2… ＋ » ; dedans, chaque information : son titre, sa case (à la main, ou par l'IA du milieu)
+  const j0 = jeuCourant(), L0 = LST[id]; if(j0 && L0 && L0.k === 'personnages' && window.Parcours && unirPersos(j0, histDe(j0))) changer(false);
   const j = jeuCourant(), L = LST[id], z = L && $(L.z); if(!j || !z) return; const H = histDe(j), A = H[L.k], x = itemSel(H, id), i = A.indexOf(x);
   let h = '';
   if(!H.histoire.trim()) h += '<p class="aide">Écris d’abord l’histoire (onglet « Création de l’histoire ») : l’IA ' + (L.k === 'personnages' ? 'propose les personnages' : 'propose les tableaux') + ' d’après elle.</p>';
@@ -6453,10 +6483,14 @@ function rendreListeH(id){   // V92 : « Personnage 1, 2… ＋ » ou « Tableau
     + `<button type="button" class="dos ajout" data-lajout="1" aria-label="Ajouter : ${L.un.toLowerCase()}">＋</button></div>`;
   if(x) h += `<div class="dossier ien-dossier" role="tabpanel" data-lit="${esc(x.id)}"><div class="ien-tete"><b class="ien-num">${nomItem(L, x, i)} :</b><span class="ien-nom">${esc(x[L.ch[0][0]] || '')}</span><button type="button" class="dos-suppr" data-lx="${esc(x.id)}">Supprimer</button></div>`
     + (L.k === 'personnages' ? `<div class="oui-non fam-ligne"><span class="lib">Personnage de la famille - ami :</span><div class="seg" role="group" aria-label="Personnage de la famille - ami">${[['1', 'Oui'], ['0', 'Non']].map(([v, l]) => `<button type="button" data-lfam="${v}" aria-pressed="${String(estFamille(j, x) === (v === '1'))}">${l}</button>`).join('')}</div></div>` : '')   // V110 (Luc) : visible et modifiable ; l’IA ne le renomme pas, ne le retire pas, ne change ni son rôle ni ses photos
-    + L.ch.map(([c, lib, r, ph]) => `<label class="champ"><span class="lib">${lib}</span><textarea rows="${r}"${r === 1 ? ' class="t1"' : ''} data-lch="${c}"${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(x[c])}</textarea></label>`).join('')
+    + L.ch.map(([c, lib, r, ph]) => (L.k === 'personnages' && c === 'rang' ? '' : `<label class="champ"><span class="lib">${L.k === 'personnages' && CH_PERSO_VU[c] || lib}</span><textarea rows="${r}"${r === 1 ? ' class="t1"' : ''} data-lch="${c}"${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(x[c])}</textarea></label>`)
+      + (L.k === 'personnages' && c === 'role' && window.Parcours ? photosPerso(j, H, x) : '')).join('')
+    + (L.k === 'personnages' ? (([c, lib, r, ph]) => `<label class="champ"><span class="lib">${lib}</span><textarea rows="${r}" class="t1" data-lch="${c}" placeholder="${esc(ph)}">${esc(x[c])}</textarea></label>`)(L.ch.find(y => y[0] === 'rang')) : '')   // V114 : dans l'ordre de Luc : prénom, âge, détails, photos, allure, principal ou secondaire
     + htmlFlowItem(j, H, id, x) + '</div>';   // V104 partie C : ses images (et ses vidéos), chacune avec ses photos d'origine et ses images créées
   z.innerHTML = h;
-  z.querySelectorAll('[data-lch]').forEach(t => t.oninput = () => { const y = trouver(H[L.k], t.closest('[data-lit]').dataset.lit); if(y){ y[t.dataset.lch] = t.value; changer(false);
+  z.querySelectorAll('[data-lch]').forEach(t => t.oninput = () => { const y = trouver(H[L.k], t.closest('[data-lit]').dataset.lit); if(y){ y[t.dataset.lch] = t.value;
+    if(L.k === 'personnages'){ const g = gensDePerso(j, H, y, false), c = {nom: 'prenom', age: 'age', role: 'details'}[t.dataset.lch]; if(g && c) g[c] = t.value; }   // V114 : la personne du jeu suit son onglet
+    changer(false);
     if(t.dataset.lch === L.ch[0][0]){ const n = z.querySelector('.ien-nom'); if(n) n.textContent = t.value; } } });
   z.querySelectorAll('[data-lx]').forEach(bt => confirmer(bt, () => { H[L.k] = H[L.k].filter(y => y.id !== bt.dataset.lx); lstSel[id] = ''; changer(false); rendreListeH(id); }));
   rendreDiscussion();
@@ -6468,6 +6502,7 @@ function rendreTableauxIA(){ rendreListeH('tableauxH'); }
     if(b.dataset.lajout){ const n = nouvItem(L); H[L.k].push(n); lstSel[id] = n.id; changer(false); rendreListeH(id); return; }
     if(b.dataset.lsel){ lstSel[id] = b.dataset.lsel; rendreListeH(id); return; }
     if(b.dataset.lfam){ const y = trouver(H[L.k], b.closest('[data-lit]').dataset.lit); if(y){ y.famille = b.dataset.lfam === '1'; changer(false); rendreListeH(id); } return; }   // V110
+    if(b.dataset.lph){ const y = trouver(H[L.k], b.closest('[data-lit]').dataset.lit); if(!y) return; menuPhotoGens(j, b, () => gensDePerso(j, H, y, true), () => rendreListeH(id)); return; }   // V114
     if(b.dataset.lcop){ copier(systemeListe(j, H, L, id) + '\n\nPropose maintenant la liste complète.', 'La demande est copiée : colle-la dans ChatGPT, puis sa réponse dans « Coller la réponse ».'); return; }
     if(b.dataset.lv){ const y = trouver(H[L.k], b.dataset.lv); if(y){ y.ok = !y.ok; changer(false); rendreListeH(id); } } });
   $(zid).addEventListener('input', ev => { const t = ev.target; if(!t.dataset || !t.dataset.lcol) return; const j = jeuCourant(); if(!j) return; const H = histDe(j), m = t.value.match(new RegExp('<' + L.tag + '>([\\s\\S]*?)(</' + L.tag + '>|$)', 'i'));
@@ -9384,7 +9419,7 @@ function conceptDuJeu(j, avant){   // V110 : tout ce qui est dans le jeu (repons
   const avecPhotos = (L, ancien, k) => L.map(x => { const a = (Array.isArray(ancien) ? ancien : []).find(y => y && typeof y === 'object' && sansAcc(y[k] || y.prenom || y.nom || '') === sansAcc(x[k] || '')); return a && a.photos ? Object.assign({}, x, {photos: a.photos}) : x; });
   Object.keys(J).forEach(c => { R[c] = c === 'personnages' ? avecPhotos(J[c], A.personnages, 'prenom') : c === 'animal' ? avecPhotos(J[c], A.animal, 'nom') : c === 'pieces' ? avecPhotos(J[c], A.pieces, 'nom') : J[c]; });
   const fini = finiCh(chJ(j)) || !!j.enLigne;
-  return {version: 113, reponses: R, envoye: (avant && typeof avant.envoye === 'string' && avant.envoye) || new Date().toISOString(), depuis: 'atelier',   /* V113 : « Envoyé le … » reste le jour où la personne a envoyé ses réponses (l'atelier pousse le jeu tout seul depuis la V112.1) */ jeu: {fini, adresse: fini && j.enLigne ? adresseDe(j) : '', nom: j.nom || ''}}; }
+  return {version: 114, reponses: R, envoye: (avant && typeof avant.envoye === 'string' && avant.envoye) || new Date().toISOString(), depuis: 'atelier',   /* V113 : « Envoyé le … » reste le jour où la personne a envoyé ses réponses (l'atelier pousse le jeu tout seul depuis la V112.1) */ jeu: {fini, adresse: fini && j.enLigne ? adresseDe(j) : '', nom: j.nom || ''}}; }
 /* V112.1 (Luc, 16/12 : « dans l'espace en cours de création, je ne vois pas le jeu qui a déjà débuté pour lucmareel@ ») : un jeu rattaché à un compte y va tout seul,
    au chargement et 6 s après chaque changement de ce qu'il dit à la personne (avant : seulement avec « Mettre ce jeu dans son compte » ou en changeant de chapitre) */
 /* V113 (Luc, 16/12 : « une page à la fin du jeu spécifique pour donner les noms, les auteurs et tous les éléments qui font que je reste conforme aux attentes ») : la page « Crédits ».
@@ -9529,11 +9564,12 @@ function voirCompteJ(j){ fermerMenu(); ouvrirJeu(j.id); choisirOnglet('jeu'); ch
 
 /* ---------- V102 : « Les personnages du jeu » (Luc : « les personnages déclarés dans le parcours, avec leurs photos, dans l'atelier ; leurs photos deviennent les photos de base
    (image, vidéos, aquarelle) ; on peut aussi les ajouter à la main ») : dans « Le jeu » → « Les personnages », au-dessus des propositions de l'IA. j.gens. ---------- */
-function srcGens(ref){ ref = String(ref || ''); if(ref.indexOf('dem:') === 0){ if(!DEMPH[ref]){ const j = jeuCourant(); if(j) suivreDemAtelier(j, true); } return DEMPH[ref] || ''; } if(ref.indexOf('srv:') === 0){ const [, id, c, i, a] = ref.split(':'), k = CONCEPTS[id]; if(!k){ lireConcept(id).then(() => rendreGens()).catch(() => {}); return ''; }
+function srcGens(ref){ ref = String(ref || ''); if(ref.indexOf('dem:') === 0){ if(!DEMPH[ref]){ const j = jeuCourant(); if(j) suivreDemAtelier(j, true); } return DEMPH[ref] || ''; } if(ref.indexOf('srv:') === 0){ const [, id, c, i, a] = ref.split(':'), k = CONCEPTS[id]; if(!k){ if(!srcGens.vu) srcGens.vu = {}; if(!srcGens.vu[id]){ srcGens.vu[id] = 1; lireConcept(id).then(() => { rendreGens(); if($('jPersosH') && $('jPersosH').offsetParent) rendreListeH('persosH'); }).catch(() => {}); } return ''; }   // V114 : les photos de base sont aussi dans les onglets des personnages
     const x = (((k.reponses || {})[c] || [])[+i] || {}); return (x.photos || {})[a] || ''; }
   const im = trouver(P.images, ref); return im ? vign(im) : ''; }
 function rendreGens(){
   const z = $('jGens'), j = jeuCourant(); if(!z || !j || !window.Parcours) return; const G = Array.isArray(j.gens) ? j.gens : [];
+  if(unirPersos(j, histDe(j))) changer(false);   // V114 : les personnages sont dans les onglets « Personnage 1, 2… » (au-dessus) ; ici : l'animal et les pièces
   const fiche = (g, i) => { if(g.sorte === 'piece'){ const L = Object.keys(g.photos || {}).map(a => g.photos[a]).filter(Boolean);   // V104 E : une pièce (ses photos, sans mannequin)
       return `<div class="gens" data-gi="${i}"><p class="q-partie-t">${esc('Pièce : ' + (g.prenom || 'sans nom'))}<button type="button" class="petit" data-ga="suppr">Retirer</button></p><label class="champ"><span class="lib">Son nom</span><textarea rows="1" class="t1" data-gc="prenom">${esc(g.prenom || '')}</textarea></label>`
         + (g.recu ? `<p class="gens-recu">${esc((motsPf().recuFiche || '✓ Photos de {nom} reçues').replace('{nom}', g.prenom || ''))}</p>` : '') + `<div class="gens-phs">${L.map(r => `<span class="gens-ph"><img alt="" src="${esc(srcGens(r))}"></span>`).join('')}</div></div>`; }
@@ -9545,8 +9581,8 @@ function rendreGens(){
       + (g.recu ? `<p class="gens-recu">${esc((motsPf().recuFiche || '✓ Photos de {nom} reçues').replace('{nom}', g.prenom || ''))}</p>` : '')
       + `<p class="lib">Ses photos de base (pour les images, les vidéos, l’aquarelle)</p><div class="gens-phs">${A.map(([a, t]) => { const s = srcGens((g.photos || {})[a]);
         return `<button type="button" class="gens-ph" data-gp="${a}" title="${esc(t)}">${s ? `<img alt="" src="${esc(s)}">` : Parcours.mannequin(g.sorte === 'animal' ? 'chien' : 'tete', a)}<small>${esc(t)}</small></button>`; }).join('')}</div></div>`; };
-  z.innerHTML = qTitre('Les personnes du jeu') + (j.origine ? `<p class="aide">Venues du parcours${j.origine.compte ? ' (' + esc(j.origine.compte) + ')' : ''} : leurs photos restent sur le serveur du jeu, jamais sur le site public.</p>` : '')
-    + G.map(fiche).join('') + '<div class="rangee"><button type="button" class="petit" data-ga="perso">＋ Un personnage</button><button type="button" class="petit" data-ga="animal">＋ Un animal</button><button type="button" class="petit" data-ga="piece">＋ Une pièce</button></div>'
+  z.innerHTML = qTitre('L’animal et les pièces') + (j.origine ? `<p class="aide">Venues du parcours${j.origine.compte ? ' (' + esc(j.origine.compte) + ')' : ''} : leurs photos restent sur le serveur du jeu, jamais sur le site public.</p>` : '')
+    + G.map((g, i) => g.sorte === 'animal' || g.sorte === 'piece' ? fiche(g, i) : '').join('') + '<div class="rangee"><button type="button" class="petit" data-ga="animal">＋ Un animal</button><button type="button" class="petit" data-ga="piece">＋ Une pièce</button></div>'
     + `<button type="button" class="petit gens-dem" data-ga="demander">${esc(motsPf().demTouche || 'Demander les photos à quelqu’un')}</button>`   // V104 E : la même demande que dans le parcours
     + (Array.isArray(j.demandes) && j.demandes.length ? `<div class="gens-dems">${j.demandes.map(x => `<p class="aide">${esc(dateCourte(new Date(x.cree).toISOString()))} · ${esc((x.liste || []).map(y => y.lib).join(', '))} · ${x.recu ? (x.manques && x.manques.length ? 'une partie reçue' : 'tout est reçu ✓') : 'en attente'}</p>`).join('')}</div>` : '');
   if(Array.isArray(j.demandes) && j.demandes.some(x => !x.recu || !x.vu)) suivreDemAtelier(j, false);
@@ -9555,10 +9591,14 @@ function rendreGens(){
     if(b.dataset.ga === 'demander'){ ouvrirDemAtelier(j); return; }   // V104 E
     if(b.dataset.ga === 'perso' || b.dataset.ga === 'animal' || b.dataset.ga === 'piece'){ j.gens = G.concat({id: nouvelId('g'), sorte: b.dataset.ga === 'animal' ? 'animal' : b.dataset.ga === 'piece' ? 'piece' : 'personnage', prenom: '', photos: {}}); changer(true); rendreGens(); return; }
     if(b.dataset.ga === 'suppr' && g){ j.gens = G.filter(x => x !== g); changer(true); rendreGens(); return; }
-    if(b.dataset.gp && g){ const r = b.getBoundingClientRect(), ims = (j.images || []).map(id => trouver(P.images, id)).concat(P.images).filter((im, k, T) => im && im.type === 'photo' && T.indexOf(im) === k).slice(0, 40);
-      ouvrirCtx('<p class="ctx-t">Une photo de la galerie</p>' + (ims.map(im => `<button type="button" data-a="${esc(im.id)}">${esc(im.nom || 'Photo')}</button>`).join('') || '<p class="ctx-t">Aucune photo dans la galerie.</p>') + ((g.photos || {})[b.dataset.gp] ? '<button type="button" data-a="-">Retirer la photo</button>' : ''), r.left, r.bottom + 4,
-        a => { g.photos = Object.assign({}, g.photos); if(a === '-') delete g.photos[b.dataset.gp]; else g.photos[b.dataset.gp] = a; changer(true); fermerCtx(); rendreGens(); }); } };
+    if(b.dataset.gp && g){ b.dataset.lph = b.dataset.gp; menuPhotoGens(j, b, () => g, rendreGens); } };
 }
+/* V114 (Luc, 16/12 : « ça fait apparaître toute une liste […] au crépuscule, le portail fermé […] ce ne sont pas du tout des personnages […] c'est les photos que les personnes
+   nous transmettent. Et si on fait sans […] c'est le détail sur leur personnage […] son allure ») : une photo de base vient de la personne (« Demander les photos à quelqu'un »),
+   jamais de la galerie de l'atelier ; sans photo, l'image se fait d'après ses détails et son allure */
+function menuPhotoGens(j, b, gDe, apres){ const a = b.dataset.lph, g0 = gDe(), a0 = g0 && (g0.photos || {})[a], r = b.getBoundingClientRect();
+  ouvrirCtx('<p class="ctx-t">' + esc(b.title || 'Photo') + '</p><button type="button" data-a="dem">' + esc(motsPf().demTouche || 'Demander les photos à quelqu’un') + '</button>' + (a0 ? '<button type="button" data-a="-">Retirer la photo</button>' : '<p class="ctx-t">Sans photo : l’image se fait d’après ses détails et son allure.</p>'), r.left, r.bottom + 4,
+    v => { fermerCtx(); if(v === 'dem'){ gDe(); changer(true); ouvrirDemAtelier(j); return; } if(v === '-'){ const g = gDe(); g.photos = Object.assign({}, g.photos); delete g.photos[a]; changer(true); apres(); } }); }
 /* ---------- V104 E (Luc, point 28) : demander les photos à quelqu'un, depuis l'atelier (« Le jeu » → « Les personnages » : les personnes du jeu, les pièces).
    La même fenêtre que dans le parcours (ses mots : « Le parcours » → « Demander les photos à quelqu’un ») ; la demande part avec la clé GitHub de l'atelier (propriétaire « atelier »).
    Les photos reçues restent sur le serveur du jeu (30 jours, jamais sur le site public) : réf. « dem:<demande>:<n> », dans les photos de base de la personne → « Photos d'origine ».
