@@ -11,10 +11,8 @@ const S = v => typeof v === 'string' ? v : '';
 
 /* ---------- la liste unique des questions (Luc : « une seule liste de questions ») ---------- */
 const QUESTIONS = [
-  {cle: 'occasion', lib: 'Pour quelle occasion ?', ph: 'Un anniversaire, Noël, une soirée en famille, un week-end…', page: 'jeu'},
   {cle: 'nom', lib: 'Le nom du jeu', ph: 'Ex. : Le mystère de la famille Martin', page: 'jeu'},
   {cle: 'ambiance', lib: 'L’ambiance du jeu', ph: 'Mystérieux, gai, qui fait un peu peur…', page: 'jeu'},
-  {cle: 'theme', lib: 'Le thème désiré', ph: 'Les pirates, les détectives, la magie, l’espace…', page: 'jeu', plus: true},
   {cle: 'personnages', lib: 'Les personnages', fiche: 'personnage', page: 'personnages'},
   {cle: 'animal', lib: 'L’animal', fiche: 'animal', page: 'personnages'},
   {cle: 'date', lib: 'Une date importante (pour un code)', ph: 'Ex. : le 12 mars, l’anniversaire de mariage', page: 'souvenirs', plus: true, groupe: 'souvenirs'},
@@ -99,7 +97,7 @@ function rendreStyles(n, el, ctx){ styleCSS();
   box.innerHTML = htmlPlanche(L, T, ch, !!ctx.edition);
   brancherPlanche(box.querySelector('.pst-planche'), ctx.edition ? null : id => poser(el.id, id));
 }
-const ORDRE_IA = ['occasion', 'nom', 'ambiance', 'theme', 'personnages', 'animal', 'souvenirs', 'pieces', 'cachettes'];   // l'ordre des questions de l'IA (le même)
+const ORDRE_IA = ['nom', 'ambiance', 'personnages', 'animal', 'souvenirs', 'pieces', 'cachettes'];   // l'ordre des questions de l'IA (le même)
 // les 8 angles d'une tête, tous les 45° (Luc : « de face, trois quarts droit, profil droit… ») ; un animal : 3 photos
 const ANGLES = [['face', 'De face', 0], ['tqd', 'Trois quarts droit', 45], ['prd', 'Profil droit', 90], ['tqdd', 'Trois quarts dos droit', 135], ['dos', 'De dos', 180],
   ['tqdg', 'Trois quarts dos gauche', 225], ['prg', 'Profil gauche', 270], ['tqg', 'Trois quarts gauche', 315]];
@@ -194,8 +192,8 @@ const TEXTES0 = {marque: 'Énigmaison',   // V104 F (Luc) : le nom de l'applicat
   mjFini: 'Prêt à jouer', mjJouer: 'Jouer', mjCreation: 'Création de jeu', mjNouveau: 'Commencer un nouveau jeu', mjAucunEnCours: 'Aucun jeu en cours de création.',   // V110 : « Mes jeux » (les jeux finalisés), « Création de jeu » (les jeux en cours)   // V108 : où en est le jeu, ses personnages, ses réponses
   emploi: 'Mode d’emploi', ia: 'Discuter avec l’IA', espace: 'Mon espace', etape: 'Étape {n} sur {t}', retour: '← Retour',
   emploiTitre: 'Mode d’emploi', emploiTexte: 'Réponds aux questions, page après page, et ajoute tes photos si tu en as. « + » ajoute une case. Rien ne part tant que tu n’envoies pas tes réponses.',
-  iaTitre: 'Discuter avec l’IA', iaIntro: 'Je t’aide à imaginer ton jeu. Dis-moi pour quelle occasion tu le prépares.', iaPh: 'Ta réponse…', iaEnvoyer: 'Envoyer', iaRemplir: 'Remplir les cases avec ces réponses ?', iaOui: 'Oui, remplir', iaNon: 'Non merci',
-  iaAccueil: 'Quel jeu veux-tu créer ?', iaCartes: 'Un anniversaire surprise pour ma fille\nUne enquête en famille à la maison\nUne chasse au trésor pour Noël', iaDicter: 'Dicter',   // V104 : la présentation façon ChatGPT
+  iaTitre: 'Discuter avec l’IA', iaIntro: 'Je t’aide à imaginer ton jeu. Dis-moi pour qui tu le prépares, et à quelle occasion.', iaPh: 'Ta réponse…', iaEnvoyer: 'Envoyer', iaRemplir: 'Remplir les cases avec ces réponses ?', iaOui: 'Oui, remplir', iaNon: 'Non merci',
+  iaAccueil: 'Pour qui et à quelle occasion prépares-tu ce jeu ?', iaCartes: 'Un anniversaire surprise pour ma fille\nUne enquête en famille à la maison\nUne chasse au trésor pour Noël', iaDicter: 'Dicter',   // V104 : la présentation façon ChatGPT
   espaceTitre: 'Mon espace', espaceTexte: 'Crée ton compte pour retrouver tes réponses, tes photos et ton carnet, et reprendre plus tard.', espaceCreer: 'Créer mon compte', espaceConnexion: 'Me reconnecter',
   email: 'Adresse e-mail', mdp: 'Mot de passe', confirmation: 'Confirmation du mot de passe', oubli: 'Mot de passe oublié ? (bientôt)', deconnexion: 'Me déconnecter',
   envoiTitre: 'Envoyer tes réponses', envoiTexte: 'Pour les retrouver plus tard, crée ton compte. Tu peux aussi les envoyer sans compte.', envoiSans: 'Envoyer sans compte', envoye: 'C’est envoyé ✓ Merci !',
@@ -456,7 +454,7 @@ function rendrePhoto(n, el, ctx){
       const cur = liste(lire()[el.id]).filter(Boolean), i0 = b.dataset.ph === '+' ? cur.length : +b.dataset.ph; let trop = 0;
       for(let q = 0; q < V.length; q++){ if(el.plus === false && q > 0){ trop++; continue; } cur[q ? cur.length : i0] = await garderPhoto(V[q]); }
       poser(el.id, cur.filter(Boolean)); rendrePhoto(n, el, ctx); if(trop) avisPf(norm(ctx.jeu).textes.photosTrop.replace('{n}', trop)); };
-    if(b.classList.contains('pris')){ const im = b.querySelector('img'), x = b.parentNode.querySelector('[data-phx]'); voirPh(im ? im.src : '', {T: norm(ctx.jeu).textes, reprendre: () => prise(true), supprimer: () => { if(x) x.click(); else { poser(el.id, []); rendrePhoto(n, el, ctx); } }}); return; }   // V109 : en grand, Reprendre, Supprimer
+    if(b.classList.contains('pris')){ const im = b.querySelector('img'), x = b.parentNode.querySelector('[data-phx]'); voirPh(im ? im.src : '', {de: b, T: norm(ctx.jeu).textes, reprendre: () => prise(true), supprimer: () => { if(x) x.click(); else { poser(el.id, []); rendrePhoto(n, el, ctx); } }}); return; }   // V109 : en grand, Reprendre, Supprimer
     prise(false); };
 }
 /* ---------- une fiche dépliable : les personnages, l'animal, les pièces, les cachettes ---------- */
@@ -505,7 +503,7 @@ function rendreFiche(n, el, ctx){
           if(k[0] === '#'){ f.phs = f.phs.filter(Boolean); const j = q === 0 && k !== '#+' ? +k.slice(1) : f.phs.length; f.phs[j] = cle; }
           else if(q === 0) f.ph[k] = cle; else if(vides.length) f.ph[vides.shift()] = cle; else trop++; }
         garder(); rendreFiche(n, el, ctx); if(trop) avisPf(norm(ctx.jeu).textes.photosTrop.replace('{n}', trop)); };
-      if(b.classList.contains('pris')){ const im = b.querySelector('img'), x = b.parentNode.querySelector('[data-phx]'); voirPh(im ? im.src : '', {T: norm(ctx.jeu).textes, reprendre: () => prise(true), supprimer: () => { if(x) x.click(); }}); return; }   // V109 : en grand, Reprendre, Supprimer
+      if(b.classList.contains('pris')){ const im = b.querySelector('img'), x = b.parentNode.querySelector('[data-phx]'); voirPh(im ? im.src : '', {de: b, T: norm(ctx.jeu).textes, reprendre: () => prise(true), supprimer: () => { if(x) x.click(); }}); return; }   // V109 : en grand, Reprendre, Supprimer
       prise(false); } };
 }
 /* ---------- les réponses, rangées par la liste unique (pour le carnet, l'IA, l'envoi, l'atelier) ---------- */
@@ -522,6 +520,7 @@ function reponses(J, avecPhotos){
         .filter(x => Object.keys(x).some(k => k === 'photos' || S(x[k]).trim()) && !(F.depart && Object.keys(x).length === 1 && x.nom && F.depart.includes(x.nom) && !x.photos)); }
   }));
   if(R._synthese && typeof R._synthese === 'object') o.synthese = R._synthese;
+  { const oc = liste(R._occasion).filter(x => S(x).trim()); if(oc.length && !(o.occasion || []).length) o.occasion = oc; }   // V117
   if(S(R._histoire).trim()) o.histoire = R._histoire.trim();   // V109 : l'histoire imaginée avec l'IA
   return o;
 }
@@ -784,7 +783,16 @@ const listePh = v => (Array.isArray(v) ? v : [v]).filter(x => typeof x === 'stri
 function voirPh(src, o){ style(); const T = o.T || TEXTES0, v = document.createElement('div'); v.className = 'pf-grand'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
   v.innerHTML = `<img alt=""><div class="pf-grand-bas"><button type="button" data-g="sup">${esc(T.photoSupprimer)}</button><button type="button" data-g="rep">${esc(T.photoReprendre)}</button><button type="button" data-g="fer">${esc(T.photoFermer)}</button></div>`;
   v.querySelector('img').src = src; document.body.appendChild(v);
-  v.onclick = ev => { const b = ev.target.closest('[data-g]'); if(!b && ev.target !== v) return; v.remove(); if(!b) return; if(b.dataset.g === 'rep' && o.reprendre) o.reprendre(); if(b.dataset.g === 'sup' && o.supprimer) o.supprimer(); }; }
+  /* V117 (Luc, 17/12 : « quand on clique une photo, si on circule de droite à gauche, on pourrait passer sur la photo d'avant, d'après ») : les autres photos de la même fiche */
+  const W = o.de ? [...(o.de.closest('.pf-fi, .pf-phs, .pf-phw') || o.de.parentNode.parentNode || document).querySelectorAll('.pris')].filter(x => x.querySelector('img')) : [], ici = W.indexOf(o.de);
+  const aller = d => { const k = ici + d; if(ici < 0 || k < 0 || k >= W.length) return false; v.remove(); W[k].click(); return true; };
+  if(W.length > 1 && ici >= 0){ const fl = (d, t) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pf-grand-fl'; b.textContent = t; b.setAttribute('aria-label', d < 0 ? 'Photo d’avant' : 'Photo d’après'); b.style.cssText = 'position:fixed;top:45%;' + (d < 0 ? 'left' : 'right') + ':6px;z-index:100001;width:44px;height:64px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-size:30px;cursor:pointer' + (ici + d < 0 || ici + d >= W.length ? ';opacity:.25' : ''); b.onclick = ev => { ev.stopPropagation(); aller(d); }; v.appendChild(b); };
+    fl(-1, '‹'); fl(1, '›'); const n0 = document.createElement('small'); n0.textContent = (ici + 1) + ' / ' + W.length; n0.style.cssText = 'color:#fff;opacity:.8;font:14px system-ui'; v.querySelector('.pf-grand-bas').before(n0);
+    let x0 = null, y0 = 0; v.addEventListener('pointerdown', ev => { x0 = ev.clientX; y0 = ev.clientY; });
+    v.addEventListener('pointerup', ev => { if(x0 == null) return; const dx = ev.clientX - x0, dy = ev.clientY - y0; x0 = null; if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3){ v.dataset.glisse = '1'; aller(dx < 0 ? 1 : -1); } });
+    const kb = ev => { if(!v.isConnected){ document.removeEventListener('keydown', kb); return; } if(ev.key === 'ArrowLeft' || ev.key === 'ArrowRight'){ ev.preventDefault(); document.removeEventListener('keydown', kb); if(!aller(ev.key === 'ArrowLeft' ? -1 : 1)) document.addEventListener('keydown', kb); } };
+    document.addEventListener('keydown', kb); }
+  v.onclick = ev => { if(v.dataset.glisse){ delete v.dataset.glisse; return; } const b = ev.target.closest('[data-g]'); if(!b && ev.target !== v) return; v.remove(); if(!b) return; if(b.dataset.g === 'rep' && o.reprendre) o.reprendre(); if(b.dataset.g === 'sup' && o.supprimer) o.supprimer(); }; }
 function avisPf(texte){ if(!texte) return; style(); const a = document.createElement('p'); a.className = 'pf-avis'; a.setAttribute('role', 'status'); a.textContent = texte; document.body.appendChild(a); setTimeout(() => a.remove(), 4200); }
 /* V109 (Luc : « la fenêtre d'Android ne peut pas recevoir nos touches ») : après le choix du téléphone (plusieurs fichiers d'un coup), notre fenêtre : une grille ; chaque case : ✓ en haut à droite
    (les photos cochées au départ, les vidéos à valider), au milieu ▶ (une vidéo se lit dans sa case, avec le son ; un 2e toucher l'arrête) ou l'agrandir (une photo) ;
@@ -1062,6 +1070,7 @@ function remplir(o, J){   // les cases du parcours, par la liste unique ; une ca
       v.forEach(x => { if(!x || typeof x !== 'object') return; const f = {id: nid(), nom: S(x.nom), ch: {}, ph: {}, phs: []}; (F.champs || []).forEach(c => { if(x[c[0]] != null) f.ch[c[0]] = String(x[c[0]]); }); L.push(f); });
       R[e.id] = L; if(F.depart) R['_dep_' + e.id] = 1; }
   }));
+  if(o.occasion != null){ const L = liste(R._occasion).filter(x => S(x).trim()); (Array.isArray(o.occasion) ? o.occasion : [o.occasion]).filter(x => typeof x === 'string' && x.trim()).forEach(x => { if(!L.includes(x)) L.push(x); }); R._occasion = L.slice(-4); }   // V117 : pour qui, quelle occasion (dit à l'IA) : va dans « Son concept » de l'atelier
   ecrireTout(R); planifierSauve();   // V109
 }
 /* ---------- télécharger les réponses (sans serveur : un fichier, photos comprises) ---------- */
@@ -1086,8 +1095,8 @@ function jeuDefaut(){
   const nav = (dernier) => [To('Passer', 'passer'), To('Retour', 'retour'), To(dernier || 'Suivant', 'suivant')];
   const pages = [
     pg('pp-accueil', 'Accueil', [K('Un jeu d’énigmes rien que pour vous'), T('Créons ton jeu', {tel: 44, pc: 84}), X('Réponds à quelques questions et prends quelques photos de ta maison : nous fabriquons ton jeu d’énigmes, rien que pour vous.'), To('Commencer', 'demarrer')]),
-    pg('pp-jeu', 'Le jeu', [T('Le jeu'), Qe('occasion'), Qe('nom'), Qe('ambiance'), Qe('theme'), To('Passer', 'passer'), To('Suivant', 'suivant')]),
-    pg('pp-persos', 'Les personnages', [T('Les personnages qui font partie intégrante de l’histoire du jeu', {tel: 30, pc: 44}), X('Nous pouvons intégrer les personnes que vous désirez dans l’histoire.'), Fi('personnage', 'personnages'),
+    pg('pp-jeu', 'Le jeu', [T('Le jeu'), Qe('nom'), Qe('ambiance'), To('Passer', 'passer'), To('Suivant', 'suivant')]),
+    pg('pp-persos', 'Les personnages', [T('Les membres de la famille', {tel: 30, pc: 44}), X('Leur prénom, leur âge et leurs photos : l’histoire, ses autres personnages et ses énigmes, c’est nous qui les inventons.'), Fi('personnage', 'personnages'),
       Object.assign(T('Votre animal', {tel: 26, pc: 32}), {}), Fi('animal', 'animal')].concat(nav())),
     pg('pp-souvenirs', 'Vos souvenirs', [T('Vos souvenirs'), Qe('date'), Qe('surnom'), Qe('souvenir'), Qe('objet')].concat(nav())),
     pg('pp-pieces', 'Les pièces de la maison', [T('Les pièces de la maison'), X('Plusieurs photos par pièce : elles deviennent les décors des énigmes.'), Fi('piece', 'pieces')].concat(nav())),
@@ -1098,7 +1107,7 @@ function jeuDefaut(){
     pg('pp-merci', 'Merci', [T('Merci !'), X('Nous préparons ton jeu. Tu le recevras bientôt.')])];
   const J = {id: 'j-perso', nom: 'Création d’un jeu personnalisé', personnages: [], enigmes: [], images: [], adresse: null, enLigne: null, pages, cote: [], concept: '', joueurs: 1, prix: 'gratuit',
     parcours: {style: {}, textes: {}, lien: {adresse: ADRESSE0, anciennes: []}}};
-  J.parcours.styleV107 = true; ajouterTete(J); ajouterAccueil(J); ajouterAmi(J); ajouterEspace(J); assurerFens(J); ajouterV109(J); ajouterV110(J); J.parcours.version = V_PF; return J;
+  J.parcours.styleV107 = true; ajouterTete(J); ajouterAccueil(J); ajouterAmi(J); ajouterEspace(J); assurerFens(J); ajouterV109(J); ajouterV110(J); J.parcours.v116 = J.parcours.v117 = true; J.parcours.version = V_PF; return J;
 }
 /* V103 (Luc : « Mode d'emploi, Discuter avec l'IA, Mon espace et ← Retour deviennent de vraies touches de la page ») : une fois, sur chaque page du parcours,
    elles deviennent des touches (à la place et avec l'allure qu'elles avaient) ; « ← Retour » : à côté de l'étape, dès la 2e étape (comme avant). Puis plus rien ne bouge tout seul */
@@ -1114,6 +1123,11 @@ function ajouterTete(J, seule){ const T = norm(J).textes, ps = J.pages || [], et
 /* V103 (Luc : « au lieu de Commencer seul, deux touches : S'identifier et Créer un nouveau compte » ; « si la personne est déjà connectée, l'accueil le montre ») :
    une fois, « Commencer » devient « Créer un nouveau compte » (sa place, son allure) ; « S'identifier », « Continuer sans compte » (sans compte) et « Reprendre mon jeu »
    (une fois connecté) s'ajoutent. Ce sont des touches de la page (onglet Touches), chacune avec sa fonction et « Quand la voir ». */
+function ajouterV117(J){ const X = J.parcours || (J.parcours = {}); if(X.v117) return; X.v117 = true;   /* V117 (Luc, 17/12 : « on peut enlever les questions pour quelle occasion […] Pareil, le thème désiré […] L'utilisateur met simplement les prénoms des membres de sa famille, et les photos et l'âge ») : une fois */
+  (J.pages || []).forEach(p => { p.elements = (p.elements || []).filter(e => !(e.type === 'question' && (e.cle === 'occasion' || e.cle === 'theme')));
+    (p.elements || []).forEach(e => { if(e.type === 'texte' && /^\s*Les personnages qui font partie intégrante de l.histoire du jeu\s*$/i.test(S(e.texte))) e.texte = 'Les membres de la famille';
+      if(e.type === 'texte' && /^\s*Nous pouvons intégrer les personnes que vous désirez dans l.histoire\.?\s*$/i.test(S(e.texte))) e.texte = 'Leur prénom, leur âge et leurs photos : l’histoire, ses autres personnages et ses énigmes, c’est nous qui les inventons.'; }); });
+  const T = (J.parcours.textes || {}); if(/^\s*Quel jeu veux-tu créer\s*\?\s*$/i.test(S(T.iaAccueil))) T.iaAccueil = 'Pour qui et à quelle occasion prépares-tu ce jeu ?'; if(/pour quelle occasion/i.test(S(T.iaIntro))) T.iaIntro = 'Je t’aide à imaginer ton jeu. Dis-moi pour qui tu le prépares, et à quelle occasion.'; }
 function ajouterV116(J){ const X = J.parcours || (J.parcours = {}); if(X.v116) return; X.v116 = true;   // V116 (Luc : « J'ai toujours reprendre mon jeu alors que j'ai remplacé par accéder à mon espace ») : une fois
   (J.pages || []).forEach(p => (p.elements || []).forEach(e => { if(e.type === 'touche' && e.fonction && e.fonction.type === 'reprendre' && /^\s*Reprendre mon jeu\s*$/i.test(S(e.texte))) e.texte = 'Accéder à mon espace'; })); }
 function ajouterAccueil(J){ const p = (J.pages || [])[0]; if(!p) return; p.elements = Array.isArray(p.elements) ? p.elements : []; p.mises = p.mises || {}; ['tel', 'pc'].forEach(f => { p.mises[f] = p.mises[f] || {}; });
@@ -1183,7 +1197,7 @@ function ajouterV110(J){ const X = J && J.parcours; if(!X || typeof X !== 'objec
 // un jeu personnalisé d'avant (la V94, sans « parcours ») : ses pages sont mises de côté, le parcours proposé prend leur place (rien n'est perdu)
 function migrer(j){ if(!j || typeof j !== 'object') return jeuDefaut();
   if(j.parcours && typeof j.parcours === 'object'){ (j.pages || []).forEach(p => (p.elements || []).forEach(e => { if(e.type === 'question' && e.plus === undefined && ['occasion', 'nom', 'ambiance'].includes(e.cle)) e.plus = false; }));   // V102 (Luc) : les réponses uniques n'ont pas de +
-    const v0 = +j.parcours.version || 0; if(v0 < 103){ ajouterTete(j); ajouterAccueil(j); } if(v0 < 104){ ajouterAmi(j); const tx = j.parcours.textes; if(tx && tx.marque === 'Sur la piste') delete tx.marque; } if(v0 < V_PF) j.parcours.version = V_PF; ajouterStyle(j); ajouterEspace(j); reparerEspace(j); assurerFens(j); ajouterV109(j); ajouterV110(j); ajouterV116(j); return j; }   // V104 F : une fois (j.parcours.espace)   // V103, V104 E : une fois
+    const v0 = +j.parcours.version || 0; if(v0 < 103){ ajouterTete(j); ajouterAccueil(j); } if(v0 < 104){ ajouterAmi(j); const tx = j.parcours.textes; if(tx && tx.marque === 'Sur la piste') delete tx.marque; } if(v0 < V_PF) j.parcours.version = V_PF; ajouterStyle(j); ajouterEspace(j); reparerEspace(j); assurerFens(j); ajouterV109(j); ajouterV110(j); ajouterV116(j); ajouterV117(j); return j; }   // V104 F : une fois (j.parcours.espace)   // V103, V104 E : une fois
   const d = jeuDefaut(); d.cote = (Array.isArray(j.cote) ? j.cote : []).concat(Array.isArray(j.pages) ? j.pages : []); return d; }
 /* ---------- V104 F (Luc, cahier points 29-33) : l'accès à l'application « Énigmaison » : l'accueil (S'identifier, Créer un compte, Continuer sans compte), puis « Bienvenue »
    et ses trois cartes : « Accéder à mes jeux » (Mes jeux, ou « Aucun jeu actuellement. »), « Créer un nouveau jeu » (le parcours, tel qu'il est), « Acheter un nouveau jeu »
@@ -1412,7 +1426,7 @@ function rendreAmi(n, el, ctx){
           if(a[0] === '#'){ const L = (AMI.ph[x.id] || []).filter(Boolean); L[q === 0 && a !== '#+' ? +a.slice(1) : L.length] = k; AMI.ph[x.id] = L; }
           else if(q === 0) AMI.ph[x.id + '|' + a] = k; else if(vides.length) AMI.ph[x.id + '|' + vides.shift()] = k; else trop++; }
         ecrireAmi(); rendreAmi(n, el, ctx); if(trop) avisPf(norm(ctx.jeu).textes.photosTrop.replace('{n}', trop)); };
-      if(b.classList.contains('pris')){ const im = b.querySelector('img'), y = b.parentNode.querySelector('[data-phx]'); voirPh(im ? im.src : '', {T: norm(ctx.jeu).textes, reprendre: () => prise(true), supprimer: () => { if(y) y.click(); }}); return; }
+      if(b.classList.contains('pris')){ const im = b.querySelector('img'), y = b.parentNode.querySelector('[data-phx]'); voirPh(im ? im.src : '', {de: b, T: norm(ctx.jeu).textes, reprendre: () => prise(true), supprimer: () => { if(y) y.click(); }}); return; }
       prise(false); } };
 }
 async function envoyerAmi(ctx, etat, T){   // « Oui » : chaque photo part (une à une), puis la demande est close ; la page « Merci »

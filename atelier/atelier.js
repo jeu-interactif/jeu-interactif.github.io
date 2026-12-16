@@ -474,6 +474,21 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
     if(o.chapitres.some(x => x.id === 'ch-manoir-enfantin')) o.images.forEach(im => { if(im.type === 'dessin' && !im.chapitre) im.chapitre = 'ch-manoir-enfantin'; });
   }
   normChapitres(o);
+  if(!o.graines.includes('g-v117-karine')){ o.graines.push('g-v117-karine');   /* V117 (Luc, 17/12 : « Karine a disparu. Elle a même disparu dans le jeu totalement ») : le lien par la place (corrigé) avait donné à Karine le nom
+       de Sire Gaspard et fait partir le professeur Jean. Une fois, si c'est encore le cas : Karine et le professeur Jean reviennent tels qu'ils étaient dans la sauvegarde du 16/12 à 23 h 49 ; Sire Gaspard redevient un personnage de l'histoire */
+    const j = (o.jeux || []).find(x => x.id === 'jmxqise5s3yr'), R0 = {"gJean": {"id": "gmxqiwmqm4ym", "sorte": "personnage", "prenom": "Professeur Jean", "photos": {}, "pf": "personnages:2", "age": "45 ans", "details": "Professeur talentueux qui aime l’ordre et la justice. Il soupçonne Jean de tricher et jure avoir vu son chapeau bouger, mais personne ne le croit ; ses questions difficiles servent d’indices. À la fin, il aide Jean à progresser honnêtement."}, "gKarine": {"id": "gmxqiwmqn504", "sorte": "personnage", "prenom": "Karine", "photos": {}, "pf": "personnages:4", "age": "40 ans", "details": "Directrice bienveillante de l’école. Elle taquine Adrien (« Vous manquez de sommeil, Adrien ! »), puis se rappelle la légende d’un chapeau perdu au grenier. C’est à elle que Jean avoue son secret."}, "hKarine": {"id": "pnmxqp6ynl5kj", "ok": false, "pf": "personnages:4", "famille": true, "nom": "Karine", "age": "40 ans", "role": "Directrice bienveillante de l’école. Elle taquine Adrien (« Vous manquez de sommeil, Adrien ! »), puis se rappelle la légende d’un chapeau perdu au grenier. C’est à elle que Jean avoue son secret.", "rang": "", "allure": "", "face": "", "profil": "", "pion": "", "pied": ""}, "hGaspard": {"id": "pnmxqp6ynl2m8", "ok": false, "pf": "personnages:5", "famille": true, "nom": "Sire Gaspard", "age": "300 ans en peinture", "role": "Portrait farceur du grand escalier, seul témoin de la scène du grenier. Il parle en devinettes et exige une blague avant chacune : une bonne blague donne un vrai indice, une blague ratée une fausse piste.", "rang": "", "allure": "", "face": "", "profil": "", "pion": "", "pied": ""}};
+    const H = j && j.histoireIA && typeof j.histoireIA === 'object' ? j.histoireIA : null, G = j && Array.isArray(j.gens) ? j.gens : null;
+    const hk = H && Array.isArray(H.personnages) ? H.personnages.find(x => x.id === 'pnmxqp6ynl5kj') : null;
+    if(hk && G && /sire gaspard/i.test(String(hk.nom || '')) && !H.personnages.some(x => /^karine$/i.test(String(x.nom || '').trim()))){
+      const gid = hk.gid; Object.assign(hk, R0.hKarine, {gid: gid || 'gmxqiwmqn504', famille: true});
+      const gk = G.find(g => g.id === 'gmxqiwmqn504'); if(gk) Object.assign(gk, R0.gKarine, {photos: Object.keys(gk.photos || {}).length && !/gaspard/i.test(gk.prenom || '') ? gk.photos : R0.gKarine.photos}); else G.push(Object.assign({}, R0.gKarine));
+      if(!G.some(g => /professeur jean/i.test(String(g.prenom || '')))){ G.push(Object.assign({}, R0.gJean)); const hj = H.personnages.find(x => /^professeur jean$/i.test(String(x.nom || '').trim())); if(hj){ hj.gid = R0.gJean.id; hj.pf = hj.pf || R0.gJean.pf; hj.famille = true; } }
+      if(!H.personnages.some(x => /sire gaspard/i.test(String(x.nom || '')) && x !== hk)) H.personnages.push(Object.assign({}, R0.hGaspard, {famille: false, pf: undefined}));
+      if(j.origine && j.origine.pris) Object.keys(j.origine.pris).forEach(k => { if(/^[gp]:personnages:/.test(k)) delete j.origine.pris[k]; }); } }
+  if(!o.graines.includes('g-v117-famille-jeano2')){ o.graines.push('g-v117-famille-jeano2');   /* V117 (Luc, 17/12 : « Adrien, c'est le fils, Lise, c'est la fille, et Jean, c'est le père, et Karine, c'est la mère. Donc, les autres personnages, ce sont des éléments qui vont faire partie de l'histoire ») : une fois, dans « Pour Jeano (2) » */
+    const j = (o.jeux || []).find(x => x.id === 'jmxqise5s3yr'), hors = n => /chapeau farceur|sire gaspard/i.test(String(n || ''));
+    if(j){ (Array.isArray(j.gens) ? j.gens : []).forEach(g => { if(hors(g.prenom)) g.famille = false; if(/^professeur jean$/i.test(String(g.prenom || '').trim()) && /^\s*camarade joyeuse/i.test(String(g.details || ''))) g.prenom = 'Lise'; });
+      const H = j.histoireIA && typeof j.histoireIA === 'object' ? j.histoireIA : null; if(H && Array.isArray(H.personnages)) H.personnages.forEach(x => { if(hors(x.nom)) x.famille = false; }); } }
   if(!o.graines.includes(EXEMPLE)){   // V35 : le jeu n° 2 inventé par Claude, une fois, et seulement si l'atelier a déjà un jeu
     o.graines.push(EXEMPLE);
     const j = o.jeux.length && !o.jeux.some(x => x.id === EXEMPLE) ? jeuExemple() : null;
@@ -5918,7 +5933,15 @@ $('jFam').onclick = ev => { const b = ev.target.closest('[data-jf]'); if(b) choi
 /* V87 (Luc, 10/12 : « à côté du mot ambiance […] en dessous, je veux le mot type d'ambiance, et là, le carré, et quand je clique, ça développe […] je veux pas toutes ces touches
    qui gênent à la vue […] je ne peux pas modifier le texte […] j'ai besoin de le modifier ») : une liste déroulante (comme Word), puis son texte, qu'on écrit ; pareil pour l'objectif */
 const ambTexte = j => { const a = AMBIANCES.find(x => x[0] === j.ambiance); return typeof j.ambianceTexte === 'string' && j.ambianceTexte.trim() ? j.ambianceTexte : a ? a[2] : ''; };
-function rendreConceptJ(j){
+/* V117 (Luc, 17/12 : « il n'y a aucun lien avec la création de l'histoire. On ne voit à aucun moment dans la touche du jeu les éléments qui pourront servir comme les souvenirs, les mots surnoms,
+   une blague de famille, un objet précieux ») : « Les souvenirs de la famille » dans « Son concept » (j.souvenirs : une ligne par souvenir), venus du parcours, écrits ici aussi ; l'IA s'en sert pour l'histoire */
+const SOUV_J = [['date', 'Une date importante (pour un code)', 'Ex. : le 12 mars, l’anniversaire de mariage'], ['surnom', 'Un mot ou un surnom de la famille', 'Ex. : Cannelle, le nom du chat'],
+  ['souvenir', 'Un souvenir ou une blague de famille', 'Ex. : les vacances où la tente s’est envolée'], ['objet', 'Un objet précieux de la maison', 'Ex. : la boîte à musique de grand-mère'], ['cachette', 'Une cachette de la maison', 'Ex. : sous l’escalier']];
+function souvenirsJ(j){ const o = j.souvenirs && typeof j.souvenirs === 'object' ? j.souvenirs : {}, R = {}; SOUV_J.forEach(([k]) => { R[k] = (Array.isArray(o[k]) ? o[k] : typeof o[k] === 'string' ? o[k].split('\n') : []).map(x => String(x || '').trim()).filter(Boolean).slice(0, 12); }); return R; }
+function rendreSouvJ(j){ const b = $('jSouvenirs'); if(!b) return; if(b.contains(document.activeElement)) return; const S0 = souvenirsJ(j);
+  b.innerHTML = SOUV_J.map(([k, lib, ph]) => `<label class="j-souv"><span class="lib">${esc(lib)}</span><textarea rows="2" data-souv="${k}" placeholder="${esc(ph)}">${esc(S0[k].join('\n'))}</textarea></label>`).join('');
+  b.oninput = ev => { const t = ev.target.closest('[data-souv]'); if(!t) return; const o = j.souvenirs && typeof j.souvenirs === 'object' ? j.souvenirs : (j.souvenirs = {}); o[t.dataset.souv] = t.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 12); changer(false); }; }
+function rendreConceptJ(j){ rendreSouvJ(j);
   const a = AMBIANCES.find(x => x[0] === j.ambiance), o = OBJECTIFS.find(x => x[0] === j.objectif);
   $('jAmbiance').innerHTML = `<span class="lib">Type d’ambiance :</span>` + dd(esc(a ? a[1] : 'À choisir'), `<button type="button" data-amb="" aria-pressed="${!a}">Aucune</button>` + AMBIANCES.map(([k, n]) => `<button type="button" data-amb="${k}" aria-pressed="${j.ambiance === k}">${esc(n)}</button>`).join(''), {titre: 'Type d’ambiance'});
   const t = $('jAmbianceTxt'); if(document.activeElement !== t) t.value = ambTexte(j);
@@ -6734,6 +6757,7 @@ function bibleJeu(j){ const H = histDe(j), PF = persosFixes(j), Q = QE();
     : 'Le style des images n’est PAS encore validé. Dès que Luc veut faire les images ou les vidéos (ou les propositions d’images), dis-lui d’abord : « Je t’invite à regarder les différents styles avant de valider », et mets [[styles]] seul sur une ligne (une touche s’y affiche, qui ouvre les styles). Rien ne part vers Google Flow tant que le style n’est pas coché.\n';
   t += REGLES_PIEGES_IA + '\n' + REGLES_V106_IA + '\n' + REGLES_VIDEO_IA + '\n' + REGLES_PAGES_IA + '\n';   // V115   // V104 partie B ; V106 ; V107 : des vidéos qui racontent
   t += H.histoire.trim() ? '\nL’histoire générale :\n' + H.histoire.trim() + '\n' : '\nL’histoire générale n’est pas encore écrite.\n';
+  { const S0 = souvenirsJ(j), L0 = SOUV_J.filter(([k]) => S0[k].length).map(([k, lib]) => '- ' + lib + ' : ' + S0[k].join(' ; ')); if(L0.length) t += '\nLES SOUVENIRS DE LA FAMILLE (donnés par la famille : l’histoire et les énigmes S’EN SERVENT, ce sont eux qui rendent le jeu personnel : un code avec la date, un mot à trouver avec le surnom, une énigme autour du souvenir ou de la blague, l’objet précieux à retrouver, un indice dans la cachette) :\n' + L0.join('\n') + '\n'; }   // V117
   const FA = famillePerso(j); if(FA.length) t += '\nLES PERSONNAGES DE LA FAMILLE - AMI (intouchables) : ' + FA.join(', ') + '. Ce sont de vraies personnes (le compte, les réponses, les photos) : ne les renomme pas, ne les retire pas, ne change ni leur âge, ni leur rôle, ni leur allure, ni leurs photos. Les personnages inventés autour peuvent changer. SAUF quand Luc te le demande lui-même (« mets Adrien au lieu de Jean ») : alors tu le fais, et PARTOUT d’un coup (une op « renommer » : le personnage, l’histoire, les tableaux, les énigmes, les pages, le concept), sans rien oublier.\n';   // V110   // V114.1
   if(PF.length) t += '\nLes fiches des personnages (leur description fixe, la même partout) :\n' + PF.map(x => { const h = H.personnages.find(y => memeNom(y.nom, x.nom)); return '- ' + x.nom + ' : ' + x.desc + (h && h.role ? ' — ' + h.role : ''); }).join('\n') + '\n';
   const pg = (j.pages || []).map((p, i) => { const tx = (p.elements || []).filter(e => e.type === 'texte' && e.style !== 'titre' && e.texte).map(e => e.texte)[0] || (p.enigme && p.enigme.texte) || '';
@@ -9504,7 +9528,7 @@ function gensDe(id, R){ const L = [];
    maj (la date des réponses prises), pris {cible: valeur prise}}. Une case du jeu n'est remplie que si elle est vide ou si elle a encore la valeur prise la dernière fois :
    ce que Luc a écrit lui-même n'est jamais écrasé (« ✎ ta version gardée », avec « Prendre la sienne » s'il le veut). ---------- */
 const LIEN_PF = [
-  ['occasion', 'Pour quelle occasion ?', 'Son concept : « L’occasion : … » (et le classement par occasion)'],
+  ['occasion', 'Pour qui et à quelle occasion (dit à l’IA du parcours)', 'Son concept : « Pour qui, à quelle occasion : … » (et le classement par occasion)'],
   ['nom', 'Le nom du jeu', 'Le nom du jeu'],
   ['ambiance', 'L’ambiance du jeu', 'Son concept ➜ L’ambiance : le type (s’il est reconnu) et son texte'],
   ['theme', 'Le thème désiré', 'Son concept : « Le thème : … »'],
@@ -9527,9 +9551,9 @@ function ciblesPf(j, id, R){
   const champ = (A, pf, c, neuf) => [() => { const x = item(A, pf); return x ? String(x[c] || '') : ''; }, v => { let x = item(A, pf); if(!x){ x = Object.assign(neuf(), {pf}, A === H.personnages ? {famille: true} : {}); A.push(x); } else if(A === H.personnages && x.famille !== false) x.famille = true; x[c] = v; }];   // V110 : un personnage venu des réponses : « famille - ami »
   const occ = pfT(R.occasion)[0] || '', th = pfT(R.theme), amb = pfT(R.ambiance).join(', '), sy = R.synthese && typeof R.synthese === 'object' ? R.synthese : {};
   L1('nom', 'Le nom du jeu', pfT(R.nom)[0] || pfT(R.nomJeu)[0], () => j.nom || '', v => { j.nom = v.slice(0, 80); }, 'Le nom du jeu');
-  const bloc = [occ && 'L’occasion : ' + occ, th.length && 'Le thème : ' + th.join(' · '), amb && 'L’ambiance : ' + amb, typeof sy.concept === 'string' && sy.concept.trim() && 'Ce que l’IA a retenu : ' + sy.concept.trim()].filter(Boolean).join('\n');
+  const bloc = [occ && 'Pour qui, à quelle occasion : ' + occ, th.length && 'Le thème : ' + th.join(' · '), amb && 'L’ambiance : ' + amb, typeof sy.concept === 'string' && sy.concept.trim() && 'Ce que l’IA a retenu : ' + sy.concept.trim()].filter(Boolean).join('\n');
   const pc = () => ((j.origine || {}).pris || {}).concept || '';
-  L1('concept', 'L’occasion, le thème, l’ambiance', bloc, () => { const p = pc(); return !p ? '' : (j.concept || '').includes(p) ? p : '\u0000'; },
+  L1('concept', 'Pour qui, à quelle occasion ; l’ambiance', bloc, () => { const p = pc(); return !p ? '' : (j.concept || '').includes(p) ? p : '\u0000'; },
     v => { const p = pc(), c = j.concept || ''; j.concept = p && c.includes(p) ? c.replace(p, v) : c.trim() ? c.replace(/\s+$/, '') + '\n' + v : v; }, 'Son concept');
   if(amb){ L1('ambianceTexte', 'L’ambiance du jeu', amb, () => j.ambianceTexte || '', v => { j.ambianceTexte = v; }, 'Son concept ➜ L’ambiance');
     const a = AMBIANCES.find(x => sansAcc(amb).includes(sansAcc(x[1]))); if(a) L1('ambiance', 'Le type d’ambiance', a[0], () => j.ambiance || '', v => { j.ambiance = v; }, 'Son concept ➜ Type d’ambiance : ' + a[1]); }
@@ -9541,7 +9565,16 @@ function ciblesPf(j, id, R){
   const photosRefs = (x, cle, i) => { const P = x && x.photos, o = {}; if(Array.isArray(P)) P.forEach((v, k) => { if(v) o[k] = 'srv:' + id + ':' + cle + ':' + i + ':' + k; }); else if(P && typeof P === 'object') Object.keys(P).forEach(a => { if(P[a]) o[a] = 'srv:' + id + ':' + cle + ':' + i + ':' + a; }); return o; };
   const ph = (pf, refs, lib, ou) => { if(!Object.keys(refs).length) return; const s = JSON.stringify(refs);
     L1('g:' + pf + ':photos', lib, s, () => { const g = item(G, pf); return g && g.photos && Object.keys(g.photos).length ? JSON.stringify(g.photos) : ''; }, v => { let g = item(G, pf); if(!g){ g = Object.assign(nG('personnage')(), {pf}); G.push(g); } g.photos = JSON.parse(v); }, ou); };
-  (Array.isArray(R.personnages) ? R.personnages : []).forEach((x, i) => { if(!x || typeof x !== 'object') return; const pf = 'personnages:' + i, n = String(x.prenom || x.nom || '').trim(), qui = n || 'Personnage ' + (i + 1);
+  /* V117 (Luc, 17/12 : « quand je changeais les personnages […] Karine a disparu. Elle a même disparu dans le jeu ») : le lien se faisait par la PLACE dans la liste (personnages:4) ; quand la liste
+     du téléphone changeait d'ordre ou perdait une ligne, la personne d'à côté recevait le nom d'une autre. Maintenant, par le PRÉNOM : une réponse va à la personne du même prénom ;
+     un prénom nouveau devient une personne nouvelle ; jamais une personne n'est renommée par sa place */
+  const pfPris = new Set(), nomDe = y => String((y && (y.prenom || y.nom)) || '').trim();
+  const pfPerso = (i, n) => { const ok = y => y && y.pf && !pfPris.has(y.pf) && String(y.pf).indexOf('personnages:') === 0;
+    let y = n && (G.find(g => ok(g) && memeNom(nomDe(g), n)) || H.personnages.find(h => ok(h) && memeNom(nomDe(h), n)) || G.find(g => ok(g) && prenomPareil(nomDe(g), n)) || H.personnages.find(h => ok(h) && prenomPareil(nomDe(h), n)));
+    let pf = y ? y.pf : 'personnages:' + i; const pris0 = [].concat(G, H.personnages).find(z => z && z.pf === pf);
+    if(!y && (pfPris.has(pf) || (pris0 && nomDe(pris0) && n && !prenomPareil(nomDe(pris0), n)))){ let k = 0; do pf = 'personnages:n' + (++k) + '~' + sansAcc(n).replace(/[^a-z0-9]+/g, '-').slice(0, 20); while([].concat(G, H.personnages).some(z => z && z.pf === pf)); }
+    pfPris.add(pf); return pf; };
+  (Array.isArray(R.personnages) ? R.personnages : []).forEach((x, i) => { if(!x || typeof x !== 'object') return; const n = String(x.prenom || x.nom || '').trim(); if(n && H.personnages.some(h => h.famille === false && memeNom(nomDe(h), n))) return;   /* V117 : un personnage de l'histoire (famille - ami : Non) n'est pas une personne du téléphone */ const pf = pfPerso(i, n), qui = n || 'Personnage ' + (i + 1);
     [['prenom', 'Prénom', n], ['age', 'Âge', String(x.age || '').trim()], ['details', 'Détails', String(x.details || '').trim()]].forEach(([c, l, v]) => {
       const [g, s] = champ(G, pf, c, nG('personnage')); L1('g:' + pf + ':' + c, qui + ' : ' + l, v, g, s, 'Les personnages ➜ Les personnes du jeu'); });
     ph(pf, photosRefs(x, 'personnages', i), qui + ' : ses photos', 'Les personnages ➜ ses photos de base (par angle)');
@@ -9561,6 +9594,9 @@ function ciblesPf(j, id, R){
   const idee = (cle, lib, titre, souhait) => pfT(R[cle]).forEach((v, i) => { const pf = cle + ':' + i, nE = () => ({id: nouvelId('h'), titre: '', histoire: '', modele: '', decor: '', ok: false, decor2: '', reponse: '', indice: '', souhait: '', echange: []});
     const [g1, s1] = champ(H.enigmes, pf, 'titre', nE); L1('e:' + pf + ':titre', lib + ' : ' + v, titre(v), g1, s1, 'Les énigmes ➜ une idée (son titre)');
     const [g2, s2] = champ(H.enigmes, pf, 'souhait', nE); L1('e:' + pf + ':souhait', lib + ' : ' + v + ' (ce qu’on veut)', souhait(v), g2, s2, 'Les énigmes ➜ ce que tu veux'); });
+  [['date', 'date'], ['surnom', 'surnom'], ['souvenir', 'souvenir'], ['objet', 'objet']].forEach(([c, k]) => { const V = pfT(R[c]); if(!V.length) return;
+    L1('s:' + k, 'Les souvenirs : ' + (SOUV_J.find(x => x[0] === k) || [0, k])[1], V.join('\n'), () => souvenirsJ(j)[k].join('\n'), v => { (j.souvenirs = j.souvenirs && typeof j.souvenirs === 'object' ? j.souvenirs : {})[k] = v.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 12); }, 'Son concept ➜ Les souvenirs de la famille'); });
+  { const V = (Array.isArray(R.cachettes) ? R.cachettes : []).map(x => String((x && (x.nom || x.prenom)) || '').trim()).filter(Boolean); if(V.length) L1('s:cachette', 'Les souvenirs : les cachettes', V.join('\n'), () => souvenirsJ(j).cachette.join('\n'), v => { (j.souvenirs = j.souvenirs && typeof j.souvenirs === 'object' ? j.souvenirs : {}).cachette = v.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 12); }, 'Son concept ➜ Les souvenirs de la famille'); }
   idee('date', 'Une date importante', v => 'Un code : ' + v, v => 'Une date importante pour la famille (venue du parcours) : « ' + v + ' ». En faire un code à composer.');
   idee('surnom', 'Un mot ou un surnom', v => 'Le mot de la famille : ' + v, v => 'Un mot ou un surnom de la famille (venu du parcours) : « ' + v + ' ». Le faire trouver (pendu, lettres…).');
   idee('souvenir', 'Un souvenir', v => 'Le souvenir : ' + v.slice(0, 60), v => 'Un souvenir ou une blague de la famille (venu du parcours) : « ' + v + ' ». En faire une énigme.');
@@ -9730,16 +9766,19 @@ async function rendreCompteJ(){
 function reponsesDuJeu(j){
   const R = {}, H = histDe(j), o = j.origine || {}, s = STYLES().find(x => x.id === j.style), G = Array.isArray(j.gens) ? j.gens : [];
   if(String(j.nom || '').trim()) R.nom = [j.nom.trim()];
-  if(o.occasion) R.occasion = [o.occasion]; else { const m = /L’occasion : (.+)/.exec(j.concept || ''); if(m) R.occasion = [m[1].trim()]; }
+  if(o.occasion) R.occasion = [o.occasion]; else { const m = /(?:L’occasion|Pour qui, à quelle occasion) : (.+)/.exec(j.concept || ''); if(m) R.occasion = [m[1].trim()]; }
   const amb = ambTexte(j); if(amb) R.ambiance = [amb];
   { const m = /Le thème : (.+)/.exec(j.concept || ''); if(m) R.theme = m[1].split(' · ').map(x => x.trim()).filter(Boolean); }
   const ps = G.filter(g => g.sorte !== 'animal' && g.sorte !== 'piece'), fi = H.personnages.filter(x => x.nom && !/^animal:/.test(x.pf || ''));
-  const ga = (j.personnages || []).map(x => trouver(P.personnages, x)).filter(f => f && f.nom).map(f => ({prenom: f.nom, age: String(f.age || ''), details: f.role || f.resume || ''}));   // les fiches du jeu (galerie)
-  const L = ps.length ? ps.map(g => ({prenom: g.prenom || '', age: g.age || '', details: g.details || ''})) : fi.length ? fi.map(x => ({prenom: x.nom, age: x.age || '', details: x.role || ''})) : ga;
-  if(L.filter(x => x.prenom).length) R.personnages = L.filter(x => x.prenom);
+  /* V117 (Luc, 17/12 : « L'utilisateur met simplement les prénoms des membres de sa famille, et les photos et l'âge. Le chapeau farceur, c'est pas l'utilisateur qui va l'inventer […] Lise, de nouveau Lise ») :
+     seulement les vraies personnes (famille - ami), chacune une fois ; les personnages inventés par l'IA restent dans l'atelier */
+  const nonFam = n => H.personnages.some(x => x.famille === false && memeNom(x.nom, n)), vu = new Set(), une = x => { const k = sansAcc(x.prenom).trim(); if(!k || vu.has(k)) return false; vu.add(k); return true; };
+  const L = (ps.length ? ps.filter(g => g.famille !== false && !nonFam(g.prenom)).map(g => ({prenom: g.prenom || '', age: g.age || '', details: g.details || ''}))
+    : fi.filter(x => estFamille(j, x)).map(x => ({prenom: x.nom, age: x.age || '', details: x.role || ''}))).filter(une);
+  if(L.length) R.personnages = L;
   const an = G.filter(g => g.sorte === 'animal' && g.prenom).map(g => ({nom: g.prenom, race: g.race || '', drole: g.details || ''})); if(an.length) R.animal = an;
   const cite = e => { const m = /«\s*([^»]+?)\s*»/.exec(e.souhait || ''); return m ? m[1] : String(e.titre || '').replace(/^[^:]*:\s*/, ''); };
-  ['date', 'surnom', 'souvenir', 'objet'].forEach(c => { const V = H.enigmes.filter(e => String(e.pf || '').indexOf(c + ':') === 0).map(cite).filter(Boolean); if(V.length) R[c] = V; });
+  ['date', 'surnom', 'souvenir', 'objet'].forEach(c => { const S0 = souvenirsJ(j)[c], V = S0.length ? S0 : H.enigmes.filter(e => String(e.pf || '').indexOf(c + ':') === 0).map(cite).filter(Boolean); if(V.length) R[c] = V; });
   const ca = H.enigmes.filter(e => String(e.pf || '').indexOf('cachettes:') === 0).map(cite).filter(Boolean); if(ca.length) R.cachettes = ca.map(nom => ({nom}));
   const pi = H.tableaux.filter(t => String(t.pf || '').indexOf('pieces:') === 0 && String(t.titre || '').trim()).map(t => ({nom: t.titre.trim()})); if(pi.length) R.pieces = pi;
   if(s){ R.style = [s.nom]; R.styleId = s.id; }
