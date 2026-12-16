@@ -332,7 +332,7 @@ function fenDe(base, propre){   // V95 : la fenêtre d'un indice : son fond (s'i
   const B = normFenetre(base), P = propre ? normFenetre(propre) : null; if(!P) return B;
   return Object.assign({}, B, {fond: P.fond.couleur || P.fond.image ? P.fond : B.fond, els: B.els.concat(P.els.map(e => Object.assign({}, e, {id: e.id, propre: true})))});
 }
-const normIndiceF = z0 => { const z = z0 && typeof z0 === 'object' ? z0 : {}; return {sorte: ['texte', 'image', 'video'].includes(z.sorte) ? z.sorte : 'texte', image: txt(z.image), video: txt(z.video), fen: normFenetre(z.fen)}; };
+const normIndiceF = z0 => { const z = z0 && typeof z0 === 'object' ? z0 : {}; return {sorte: ['texte', 'image', 'video'].includes(z.sorte) ? z.sorte : 'texte', image: txt(z.image), video: txt(z.video), fen: normFenetre(z.fen), idee: txt(z.idee).slice(0, 1200)}; };   // V112 : idee : ce que doit montrer l'image ou la vidéo de l'indice (sa demande Flow, son croquis)
 /* V97 (Luc, 11/12 : « je veux que ce soit complètement modulable, comme on l'a toujours dit, avec les présentations qu'on a faites sur toutes les autres zones […] cette fenêtre
    doit avoir toutes les mêmes fonctions que les tableaux : choisir ses dimensions, son fond, supprimer ce qu'il y a dedans, déplacer ce qu'il y a dedans ») : chaque fenêtre qui
    s'ouvre par-dessus le jeu est une petite page (X.fenP) : ses fonds (comme p.fonds), ses éléments (images, titres, textes, touches : les mêmes que sur une page, avec leur place
@@ -2588,7 +2588,7 @@ function rendre(hote, data0, opts0){
     if(finiV(i)){ if(x) x.outerHTML = `<span class="bv-fin">${esc(X.astuces.vue)}</span>`; } else if(!deja && x && x.classList.contains('bv-voir')) x.outerHTML = bvActs(i); })); }
   function regarderV(i){ const o = VV().find(z => z.i === i), v = o && image(o.v.video); if(!v || (!O.edition && finiV(i))) return; if(!O.edition){ S.vusN[i] = (S.vusN[i] || 0) + 1; if(foisV(i) && S.vusN[i] === 1 && pgOn('vue')) toastP('vue'); }
     taire(); const g = voirVideo(v, ''); if(!g) return;
-    const fin = () => vueVideo(i), w = g.querySelector('video'); if(w) w.addEventListener('ended', fin);
+    const fin = () => vueVideo(i), w = g.querySelector('video, .anim'); if(w) w.addEventListener('ended', fin);   // V112 : .anim : l'aperçu
     const t = setInterval(() => { if(!g.isConnected){ clearInterval(t); fin(); } }, 400); }
   let PARTS = null;
   // V64 (Luc, 08/12 : « On va enlever les étiquettes où il est marqué facile. Et le chapitre, là où il est marqué à plusieurs, facile, sympathique, ça on va l'enlever ») :
@@ -2862,7 +2862,7 @@ function rendre(hote, data0, opts0){
   }
   function fenIndice(k, n, calme){   // V95 : l'indice k (son rang dans l'atelier), le n-ième donné : son texte, son image ou sa vidéo, dans sa fenêtre
     const M = X.messages.indice, titre = vt('titre', {n: n + 1}), t = String(X.indices[k] || ''), m = indMedia(k);
-    const med = !m ? '' : m.type === 'video' ? `<video class="fen-media" controls playsinline preload="auto"${m.affiche ? ` poster="${esc(m.affiche)}"` : ''} src="${esc(m.src)}"></video>` : `<img class="fen-media" alt="" src="${esc(m.src)}" draggable="false">`;
+    const med = !m ? '' : m.apercu && window.Animatique ? apHtml(m, 'fen-media') : m.type === 'video' ? `<video class="fen-media" controls playsinline preload="auto"${m.affiche ? ` poster="${esc(m.affiche)}"` : ''} src="${esc(m.src)}"></video>` : `<img class="fen-media" alt="" src="${esc(m.src)}" draggable="false">`;
     let ov = null;
     const W = X.fenP && X.fenP.indices[k];
     if(W && O.dessinerFen){   // V97 : sa fenêtre, une petite page ; {n} : son numéro ; « C'est noté » la ferme
@@ -3543,8 +3543,16 @@ function voirGrand(h, nom){
   setTimeout(() => { const x = g.querySelector('.g-x'); if(x && grand === g) x.focus({preventScroll: true}); }, 30);
   return g;
 }
+/* V112 : une vidéo pas encore faite qui a son aperçu (im.apercu : l'animatique, posée par Projet.resoudre) se joue à la place de la vidéo, partout dans l'énigme :
+   en grand (voirVideo), dans la fenêtre d'un indice (une place .ap-ici, remplie dès qu'elle est dans la page). */
+const APX = new Map(); let apN = 0;
+function apHtml(im, cls){ const k = 'ap' + (++apN); APX.set(k, im.apercu); if(APX.size > 200) APX.delete(APX.keys().next().value); return `<div class="${cls} ap-ici" data-ap="${k}"></div>`; }
+function apPoser(r){ if(!window.Animatique || !r || !r.querySelectorAll) return; r.querySelectorAll('.ap-ici[data-ap]').forEach(d => { const A = APX.get(d.dataset.ap); d.removeAttribute('data-ap'); if(!A) return;
+  const n = Animatique.lecteur(A, {couvrir: false, muted: false, loop: false}); n.className += ' ' + d.className.replace('ap-ici', '').trim(); n.style.cssText = 'aspect-ratio:16/9;width:min(94vw,760px);max-width:100%;height:auto;max-height:60vh;background:#000;border-radius:12px;position:relative;overflow:hidden'; d.replaceWith(n); try{ n.play(); }catch(e){} }); }
+if(typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') new MutationObserver(L => { if(L.some(m => m.addedNodes.length)) apPoser(document); }).observe(document.documentElement, {childList: true, subtree: true});
 function voirVideo(im, nom){   // une vidéo de la galerie (ou une photo), en grand
   if(!im || !im.src) return null;
+  if(im.apercu && window.Animatique){ const g = voirGrand(apHtml(im, 'g-video'), nom); apPoser(g); return g; }   // V112 : l'aperçu de la vidéo à faire
   return voirGrand(im.type === 'video' ? `<video class="g-video" controls playsinline preload="auto"${im.affiche ? ` poster="${esc(im.affiche)}"` : ''} src="${esc(im.src)}"></video>` : `<img class="g-video" alt="" src="${esc(im.src)}">`, nom);
 }
 /* V95 : envoyer une vidéo vue à un autre téléphone de la partie. autresTels : les autres téléphones, avec les prénoms liés à chacun (la page des joueurs) ;
@@ -3831,6 +3839,6 @@ function rejouer(inst, page, reps, sts){ if(!inst || typeof inst.geste !== 'func
   const E = sts && typeof sts === 'object' && sts[page] && typeof sts[page] === 'object' ? sts[page] : {};
   Object.keys(E).forEach(k => { const g = E[k]; if(g && typeof g === 'object') try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} });
   const L = reps && Array.isArray(reps[page]) ? reps[page] : []; L.forEach(g => { try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} }); }
-window.Enigmes = {PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 110, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 112, apPoser, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, ecranLa, ECRAN_TEL, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();
