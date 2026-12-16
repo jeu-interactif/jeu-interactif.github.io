@@ -5988,9 +5988,9 @@ const TABL_CH = [['titre', 'Son titre', 1, ''], ['texte', 'Son texte', 3, 'Ce qu
 const normHist = h => { const x = h && typeof h === 'object' ? h : {};
   return {n: Math.max(2, Math.min(10, +x.n || 5)), histoire: typeof x.histoire === 'string' ? x.histoire : '', lance: !!x.lance,
     enigmes: (Array.isArray(x.enigmes) ? x.enigmes : []).filter(e => e && typeof e === 'object').map(e => ({id: e.id || nouvelId('h'), titre: String(e.titre || ''), histoire: String(e.histoire || ''), modele: String(e.modele || ''), decor: String(e.decor || ''), ok: !!e.ok,
-      decor2: String(e.decor2 || ''), reponse: String(e.reponse || ''), indice: String(e.indice || ''), souhait: String(e.souhait || ''), film: String(e.film || ''), pourquoi: String(e.pourquoi || ''), ...(e.pf ? {pf: String(e.pf)} : {}), ...(e.fin ? {fin: String(e.fin)} : {}), ...(e.jeu && typeof e.jeu === 'object' && !Array.isArray(e.jeu) ? {jeu: e.jeu} : {}), ...(e.v112 ? {v112: true} : {}), echange: (Array.isArray(e.echange) ? e.echange : []).filter(m => m && typeof m.texte === 'string').slice(-60)})),   // V88 : ce que Luc veut, et son échange avec l'IA (V91 : 60 messages, la mémoire)
+      decor2: String(e.decor2 || ''), reponse: String(e.reponse || ''), indice: String(e.indice || ''), souhait: String(e.souhait || ''), film: String(e.film || ''), pourquoi: String(e.pourquoi || ''), ...(e.pf ? {pf: String(e.pf)} : {}), ...(e.fin ? {fin: String(e.fin)} : {}), ...(e.jeu && typeof e.jeu === 'object' && !Array.isArray(e.jeu) ? {jeu: e.jeu} : {}), ...(e.v112 ? {v112: true} : {}), ...(e.importe ? {importe: true} : {}), echange: (Array.isArray(e.echange) ? e.echange : []).filter(m => m && typeof m.texte === 'string').slice(-60)})),   // V88 : ce que Luc veut, et son échange avec l'IA (V91 : 60 messages, la mémoire)
     echange: (Array.isArray(x.echange) ? x.echange : []).filter(m => m && typeof m.texte === 'string').slice(-60), anciennes: (Array.isArray(x.anciennes) ? x.anciennes : []).slice(-10),
-    tableaux: (Array.isArray(x.tableaux) ? x.tableaux : []).filter(e => e && typeof e === 'object').map(e => Object.assign({id: e.id || nouvelId('t'), ok: !!e.ok}, ...TABL_CH.map(([c]) => ({[c]: String(e[c] || '')})), {fond: String(e.fond || ''), photosD: (Array.isArray(e.photosD) ? e.photosD : []).map(String), videosD: (Array.isArray(e.videosD) ? e.videosD : []).map(String)}, e.pf ? {pf: String(e.pf)} : {}, e.fin ? {fin: String(e.fin)} : {},
+    tableaux: (Array.isArray(x.tableaux) ? x.tableaux : []).filter(e => e && typeof e === 'object').map(e => Object.assign({id: e.id || nouvelId('t'), ok: !!e.ok}, ...TABL_CH.map(([c]) => ({[c]: String(e[c] || '')})), {fond: String(e.fond || ''), photosD: (Array.isArray(e.photosD) ? e.photosD : []).map(String), videosD: (Array.isArray(e.videosD) ? e.videosD : []).map(String)}, e.pf ? {pf: String(e.pf)} : {}, e.fin ? {fin: String(e.fin)} : {}, e.importe ? {importe: true} : {},
       Array.isArray(e.videosT) ? {videosT: e.videosT.map(dureeVideo)} : {}, Array.isArray(e.videosTx) ? {videosTx: e.videosTx.map(v => (Array.isArray(v) ? v : []).filter(o => o && typeof o === 'object').map(o => ({passe: String(o.passe || ''), dit: String(o.dit || '')})))} : {})),   // V109 : le texte des vidéos proposé par l'IA   // V108 : pf, la case du parcours d'où il vient   // V88 : les tableaux (V93 : les demandes de leurs images) (V92 : photos, vidéos, touches, son)
     personnages: (Array.isArray(x.personnages) ? x.personnages : []).filter(e => e && typeof e === 'object').map(e => Object.assign({id: e.id || nouvelId('pn'), ok: !!e.ok}, e.fiche ? {fiche: String(e.fiche)} : {}, e.pf ? {pf: String(e.pf)} : {}, typeof e.famille === 'boolean' ? {famille: e.famille} : {}, ...PERSO_CH.concat(PERSO_IM).map(([c]) => ({[c]: String(e[c] || '')})))),   // V104 : sa fiche dans le jeu (fiche)   // V92 : les personnages (V93 : leurs demandes d'images)
     vidchange: (Array.isArray(x.vidchange) ? x.vidchange : []).filter(m => m && typeof m.texte === 'string').slice(-60),   // V94 : la conversation sur les vidéos
@@ -6934,7 +6934,7 @@ function precedentPage(j, liste, x){ const k = liste.indexOf(x); for(let i = k -
 const pagesIA = [], reprisesIA = () => { const L = pagesIA.splice(0); return L.length ? L.map(x => '« ' + x + ' » : ta page existante est reprise').join(' ; ') : ''; };
 function pageMemeNom(j, x){ const H = histDe(j), ids = new Set([].concat(H.tableaux || [], H.enigmes || []).map(y => y.id));
   return [].concat(j.pages || [], j.cote || []).find(p => memeNom(p.nom || '', x.titre) && (!p.ia || !ids.has(p.ia) || p.ia === x.id)) || null; }
-function reprendrePage(j, p, x, I){ p.ia = x.id; let n = 0; p.mises = p.mises || {tel: {}, pc: {}}; p.mises.tel = p.mises.tel || {}; p.mises.pc = p.mises.pc || {};
+function reprendrePage(j, p, x, I){ p.ia = x.id; x.importe = true;   /* V113 : c'est la page de Luc : jamais refaite ni déplacée */ let n = 0; p.mises = p.mises || {tel: {}, pc: {}}; p.mises.tel = p.mises.tel || {}; p.mises.pc = p.mises.pc || {};
   (I || []).forEach(v => { if((p.elements || []).some(e => e.type === 'image' && (memeNom(e.attente || '', v.attente) || memeNom(e.montrer || '', v.montrer)))) return;
     const e = Object.assign({id: nouvelId('e'), type: 'image', image: '', attente: v.attente, montrer: v.montrer}, v.video ? {video: true} : {}); p.elements = (p.elements || []).concat(e);
     const w = {x: 6 + (n % 2) * 46, y: 60 + Math.floor(n / 2) * 14, l: 42, h: 12, z: p.elements.length, ia: true}; p.mises.tel[e.id] = Object.assign({}, w); p.mises.pc[e.id] = Object.assign({}, w); n++; });
@@ -7047,7 +7047,7 @@ function placeDe(p, el, F, s){ if(F) return 'Le fond de la page'; if(!el) return
 const MOTS_FIN = ['On a réussi !', 'Je savais qu’on y arriverait.', 'Quelle aventure !', 'Bravo à tous !', 'On recommence quand ?', 'Je n’ai jamais douté de vous.', 'Quelle équipe !', 'Ça se fête !'];
 function assurerFin(j, H, faits){ const dit = s => { if(faits) faits.push(s); };
   const pf = toutes(j).find(p => p.type === 'enigme' && p.enigme && p.enigme.finale && !H.enigmes.some(e => e.id === p.ia));
-  let f = H.enigmes.find(e => e.fin === 'finale') || H.enigmes.find(e => e.modele === 'q-finale');
+  let f = H.enigmes.find(e => e.fin === 'finale') || H.enigmes.find(e => e.modele === 'q-finale') || H.enigmes.find(e => toutes(j).some(p => p.ia === e.id && p.type === 'enigme' && p.enigme && p.enigme.finale));   // V113 : l'énigme finale déjà en page (reprise des pages du jeu) : pas une 2e « L’énigme finale »
   if(!f && !pf){ f = {id: nouvelId('h'), titre: 'L’énigme finale', histoire: 'Toutes les découvertes sont dans la pochette : chaque énigme y a laissé un résultat. Assemblez-les, dans l’ordre, pour trouver le code final.', modele: 'q-finale',
       decor: 'La pochette ouverte sur une table, ses découvertes étalées', decor2: '', reponse: '', indice: 'Ouvre la pochette : prends dans chaque énigme ce que la question demande, dans l’ordre.', ok: true, souhait: '', echange: [], film: '', pourquoi: '', fin: 'finale'};
     H.enigmes.push(f); dit('L’énigme finale, reliée à la pochette'); }
@@ -7750,9 +7750,9 @@ function finirPageEnigme(j, p, e){ const X = p.enigme; if(!X) return; p.nom = p.
   if(e) e.v112 = true; }
 /* une page d'énigme faite par l'IA avant la V112, jamais finie : son texte est l'histoire pour le créateur, ou il lui reste du stock ; Luc n'y a rien placé */
 const histDe0 = e => [e.titre, e.histoire, e.pourquoi];
-function enigmePasFinie(p, e){ if(!p || p.type !== 'enigme' || !p.enigme || !e || e.v112) return false; const X = p.enigme, st = X.source && STOCK()[X.source] && STOCK()[X.source].enigme;
+function enigmePasFinie(p, e){ if(!p || p.type !== 'enigme' || !p.enigme || !e || e.v112 || e.importe) return false; const X = p.enigme, st = X.source && STOCK()[X.source] && STOCK()[X.source].enigme;   // V113 : une page qui était déjà là (importe) n'est jamais refaite
   const main = ['tel', 'pc'].some(f => Object.values((p.mises || {})[f] || {}).some(m => m && (m.main || m.bloque)));
-  if(main) return false;
+  if(main || X.photo || (p.elements || []).some(el => el && el.image)) return false;   // V113 : une image choisie : Luc y a mis la main
   if(String(X.texte || '').trim() === String(e.histoire || '').trim()) return true;
   if(X.appel && /^Victor$/i.test(String(X.appel.de || '')) && !/victor/i.test(JSON.stringify(histDe0(e)))) return true;   // l'appel de Victor (un reste du stock)
   if(st){ const s = JSON.stringify(st); return [X.reponse && X.reponse.gagneTitre, X.reponse && X.reponse.question, X.video && X.video.idee].some(v => v && v.length > 3 && s.includes(JSON.stringify(v).slice(1, -1))); }
@@ -7774,12 +7774,12 @@ function rangerChrono(j, H, faits){ H = H || histDe(j); const T = H.tableaux.fil
   for(let i = 0; i < nT; i++) best[0][i] = sc[0][i];
   for(let k = 1; k < nQ; k++){ let m = -1e12, mi = 0; for(let i = 0; i < nT; i++){ if(best[k - 1][i] > m){ m = best[k - 1][i]; mi = i; } best[k][i] = m + sc[k][i]; from[k][i] = mi; } }
   const A = new Array(nQ); let bi = 0; for(let i = 1; i < nT; i++) if(best[nQ - 1][i] > best[nQ - 1][bi]) bi = i; A[nQ - 1] = bi; for(let k = nQ - 1; k > 0; k--) A[k - 1] = from[k][A[k]];
-  const pg = x => j.pages.find(p => p.ia === x.id) || null;
-  const ordre = []; T.forEach((t, i) => { const pt = pg(t); if(pt) ordre.push(pt); Q.forEach((e, k) => { if(A[k] === i && i < finT){ const pe = pg(e); if(pe) ordre.push(pe); } }); });
+  const pg = x => j.pages.find(p => p.ia === x.id) || null, pgIA = x => x.importe ? null : pg(x);   // V113 (règle de Luc : ce qu'il a placé ne bouge jamais tout seul) : seules les pages créées par l'IA changent de place
+  const ordre = []; T.forEach((t, i) => { const pt = t.fin === 'victoire' ? null : pgIA(t); if(pt) ordre.push(pt); Q.forEach((e, k) => { if(A[k] === i && i < finT){ const pe = e.fin === 'finale' ? null : pgIA(e); if(pe) ordre.push(pe); } }); });   // V113 : l'énigme finale et la victoire : rangerFin les met à la fin (leur place d'avant ne sert à aucune autre page)
   const places = j.pages.map((p, i) => ordre.includes(p) ? i : -1).filter(i => i >= 0), L = j.pages.slice(); let bouge = 0;
   places.forEach((i, k) => { if(L[i] !== ordre[k]) bouge++; L[i] = ordre[k]; }); j.pages = L;
   /* deux pages du même nom : le tableau prend le nom donné par l'IA, sinon « Avant « … » » ; ses touches mènent à la page suivante */
-  let ren = 0; Q.forEach(e => { const t = T.find(x => egalT(x.titre, e.titre)), pt = t && pg(t); if(!t || !pt) return; const nv = (e.jeu && S0(e.jeu.nouveauNomTableau)) || (e.fin === 'finale' ? 'Tout est dans la pochette' : 'En route vers « ' + e.titre + ' »');
+  let ren = 0; Q.forEach(e => { const t = T.find(x => egalT(x.titre, e.titre)), pt = t && pgIA(t);   /* V113 : la page de Luc garde son nom */ if(!t || !pt) return; const nv = (e.jeu && S0(e.jeu.nouveauNomTableau)) || (e.fin === 'finale' ? 'Tout est dans la pochette' : 'En route vers « ' + e.titre + ' »');
     if(egalT(nv, e.titre)) return; const av = pt.nom; t.titre = nv; pt.nom = nv; (pt.elements || []).forEach(el => { if(el.type === 'texte' && el.style === 'titre' && egalT(el.texte || '', av)) el.texte = nv; }); ren++; });
   j.pages.forEach(p => { if(!p.ia || p.type || !T.some(t => t.id === p.ia)) return; (p.elements || []).forEach(el => { if(el.type === 'touche' && el.fonction && el.fonction.type === 'page' && !el.fonction.cible) el.fonction = {type: 'suivant'}; }); });
   rangerFin(j, H);
@@ -7834,9 +7834,9 @@ function importerJeu(j){   // ce que le jeu a déjà (ses pages, ses fiches) ent
   const H = histDe(j); let n = 0;
   if(!H.personnages.length) fichesJeu(j).forEach((f, i) => { const x = nouvItem(LST.persosH), ag = String(f.role || f.resume || '').match(/(\d{1,3})\s*ans/); x.nom = f.nom || ''; x.role = f.histoire || f.role || f.resume || ''; x.age = ag ? ag[1] + ' ans' : ''; x.rang = i ? 'secondaire' : 'principal'; x.allure = f.allure || f.photoIdee || ''; x.fiche = f.id; H.personnages.push(x); n++; });
   if(!H.tableaux.length) (j.pages || []).forEach(p => { if(p.type || p.ia) return; const x = nouvItem(LST.tableauxH); x.titre = p.nom || ''; x.texte = ((p.elements || []).find(e => e.type === 'texte' && e.style !== 'titre') || {}).texte || '';
-    x.image = (p.fonds && p.fonds[0] && (p.fonds[0].montrer || '')) || ''; x.touches = (p.elements || []).filter(e => e.type === 'touche').map(e => e.texte).join('\n'); x.ok = true; p.ia = x.id; H.tableaux.push(x); n++; });
+    x.image = (p.fonds && p.fonds[0] && (p.fonds[0].montrer || '')) || ''; x.touches = (p.elements || []).filter(e => e.type === 'touche').map(e => e.texte).join('\n'); x.ok = true; x.importe = true; p.ia = x.id;   /* V113 : importe = une page qui était déjà là (de Luc) : l'IA ne la refait pas, ne la déplace pas */ H.tableaux.push(x); n++; });
   if(!H.enigmes.length) (j.pages || []).forEach(p => { if(p.type !== 'enigme' || !p.enigme || p.ia) return; const X = p.enigme;
-    const e = {id: nouvelId('h'), titre: X.titre || p.nom || '', histoire: X.texte || '', modele: X.modele || '', decor: X.photoIdee || '', decor2: '', reponse: ((X.reponse || {}).acceptes || [])[0] || '', indice: (X.indices || [])[0] || '', ok: true, souhait: '', echange: []};
+    const e = {id: nouvelId('h'), titre: X.titre || p.nom || '', histoire: X.texte || '', modele: X.modele || '', decor: X.photoIdee || '', decor2: '', reponse: ((X.reponse || {}).acceptes || [])[0] || '', indice: (X.indices || [])[0] || '', ok: true, souhait: '', echange: [], importe: true};   // V113 : sa page était déjà là : elle reste telle quelle (modèle, réponses, cartes…)
     p.ia = e.id; H.enigmes.push(e); n++; });
   return n; }
 /* V110 (Luc, 15/12 : « elle garde intacts les personnages de la famille ») : un personnage qui vient de la personne (ses réponses, son compte : pf ; ses photos : j.gens ;
@@ -9356,10 +9356,10 @@ function ciblesPf(j, id, R){
   return C;
 }
 /* prendre les réponses : chaque cible vide, ou encore comme on l'avait prise, reçoit la nouvelle valeur ; les autres sont gardées (comptées). seul : une seule cible (« Prendre la sienne ») */
-function appliquerPf(j, id, k, seul){
+function appliquerPf(j, id, k, seul, atelier){   // V113 : atelier = ce que l'atelier vient de mettre dans le compte (ses propres valeurs) : ce n'est pas une réponse de la personne
   const R = (k && k.reponses) || {}, o = j.origine = Object.assign({}, j.origine), pris = o.pris = Object.assign({}, o.pris), C = ciblesPf(j, id, R), res = {pris: 0, garde: 0, deja: 0};
   C.forEach(c => { if(seul && c.k !== seul) return; const cur = c.get(), av = pris[c.k] != null ? pris[c.k] : '';
-    if(cur === c.v){ res.deja++; pris[c.k] = c.v; return; }
+    if(cur === c.v){ res.deja++; if(!atelier) pris[c.k] = c.v; return; }   // V113 : la version de Luc, poussée dans le compte (V112.1 : tout seul), ne devient pas « prise de la personne » : une nouvelle réponse ne l'écrase pas (« ✎ ta version gardée »)
     if(seul || cur === av || (c.k === 'concept' && cur === '')){ c.set(c.v); pris[c.k] = c.v; res.pris++; } else res.garde++; });
   const occ = pfT(R.occasion)[0]; if(occ) o.occasion = occ;
   if(!seul){ o.maj = MAJ_PF[id] || (k && Date.parse(k.envoye || '')) || Date.now(); }
@@ -9383,7 +9383,7 @@ function conceptDuJeu(j, avant){   // V110 : tout ce qui est dans le jeu (repons
   const avecPhotos = (L, ancien, k) => L.map(x => { const a = (Array.isArray(ancien) ? ancien : []).find(y => y && typeof y === 'object' && sansAcc(y[k] || y.prenom || y.nom || '') === sansAcc(x[k] || '')); return a && a.photos ? Object.assign({}, x, {photos: a.photos}) : x; });
   Object.keys(J).forEach(c => { R[c] = c === 'personnages' ? avecPhotos(J[c], A.personnages, 'prenom') : c === 'animal' ? avecPhotos(J[c], A.animal, 'nom') : c === 'pieces' ? avecPhotos(J[c], A.pieces, 'nom') : J[c]; });
   const fini = finiCh(chJ(j)) || !!j.enLigne;
-  return {version: 113, reponses: R, envoye: new Date().toISOString(), depuis: 'atelier', jeu: {fini, adresse: fini && j.enLigne ? adresseDe(j) : '', nom: j.nom || ''}}; }
+  return {version: 113, reponses: R, envoye: (avant && typeof avant.envoye === 'string' && avant.envoye) || new Date().toISOString(), depuis: 'atelier',   /* V113 : « Envoyé le … » reste le jour où la personne a envoyé ses réponses (l'atelier pousse le jeu tout seul depuis la V112.1) */ jeu: {fini, adresse: fini && j.enLigne ? adresseDe(j) : '', nom: j.nom || ''}}; }
 /* V112.1 (Luc, 16/12 : « dans l'espace en cours de création, je ne vois pas le jeu qui a déjà débuté pour lucmareel@ ») : un jeu rattaché à un compte y va tout seul,
    au chargement et 6 s après chaque changement de ce qu'il dit à la personne (avant : seulement avec « Mettre ce jeu dans son compte » ou en changeant de chapitre) */
 /* V113 (Luc, 16/12 : « une page à la fin du jeu spécifique pour donner les noms, les auteurs et tous les éléments qui font que je reste conforme aux attentes ») : la page « Crédits ».
@@ -9432,7 +9432,7 @@ async function mettreDansCompte(j){ const o = j.origine || {}; if(!o.compteId) r
   let avant = null; try{ avant = (await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId))).concept; }catch(e){}
   const k = conceptDuJeu(j, avant), r = await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId), {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(k)});
   delete CONCEPTS[o.compteId]; MAJ_PF[o.compteId] = r.maj; if(o.concept === o.compteId){ j.origine = Object.assign({}, o, {maj: r.maj}); }
-  appliquerPf(j, o.compteId, k); j.origine.maj = r.maj; changer(true); return r; }
+  appliquerPf(j, o.compteId, k, '', true); j.origine.maj = r.maj; changer(true); return r; }
 /* « Le jeu » ➜ « Le compte de l'utilisateur » : le compte (rattacher, créer), ses réponses (reçues le…, la table du lien, reprendre les nouvelles), mettre le jeu dans son compte */
 let LIEN_MSG = '';
 async function rendreCompteJ(){

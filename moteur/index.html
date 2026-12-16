@@ -40,6 +40,9 @@ body:not(.edition) .el.image.img-vide{visibility:hidden}   /* V76 : en jouant, u
 body:not(.edition) .fond-image .a-faire{display:none}
 .el.image .a-faire span{color:#d9d2c2;font-style:italic;font-weight:400}
 body:not(.edition) .el.image .a-faire{display:none}   /* V43 : en jouant, rien ne s'en voit (comme la photo d'une énigme) */
+.el.image .a-faire.sur-croquis{justify-content:flex-end;padding:0 4% 4%;pointer-events:none;border-color:rgba(232,193,112,.45)}   /* V113 : sur un croquis ou un aperçu : le titre en bas, sur une pastille, le dessin reste visible */
+.el.image .a-faire.sur-croquis b{max-width:100%;padding:.2em .7em;border-radius:999px;background:#0d1a17d9;font-size:.82em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el.image .a-faire.sur-croquis span{display:none}
 /* V43 (Luc : « faire des insertions qui permettent de descendre tout l'ensemble de ce qu'il y a après […] j'ai toujours les traits de l'espace libre ») : un espace,
    invisible pour le joueur ; dans l'atelier, des pointillés. Une page plus haute que l'écran défile (le fond reste en place). */
 .el.espace{pointer-events:none}
@@ -400,8 +403,9 @@ function contenuImage(o, el){
   if(o.type !== 'image') return;
   o.n.classList.toggle('img-vide', !im && !ap);   // V76 : en jouant, une image pas encore choisie ne se voit pas (pas de place sombre au milieu du jeu)
   let af = o.n.querySelector('.a-faire');   // V43 : dans l'atelier, une image pas encore choisie : « Photo à faire », et ce qu'elle doit montrer
-  if(im || ap || !ATELIER){ if(af) af.remove(); return; }
+  if((im && !im.croquis) || !ATELIER){ if(af) af.remove(); return; }   /* V113 : un croquis ou un aperçu tient la place d'une image encore à faire : dans l'atelier, son titre et sa bulle (le storyboard) restent, en bas, sans cacher le dessin */
   if(!af){ af = document.createElement('div'); af.className = 'a-faire'; o.n.appendChild(af); }
+  af.classList.toggle('sur-croquis', !!(im || ap));
   const t = String(el.montrer || '').trim(), b = document.createElement('b'), vi = el.son || el.video || /vid[ée]o/i.test(t); b.textContent = el.attente ? (vi ? '🎬 À faire : ' : '📷 À faire : ') + el.attente : vi ? '🎬 Vidéo à faire' : '📷 Photo à faire'; af.replaceChildren(b); af.removeAttribute('title'); o.n.dataset.sb = t ? (el.attente ? el.attente + ' : ' : '') + t : '';   /* V105 : pas de storyboard : pas de bulle (plus de « Le fond : » qui flotte) */   // V104 partie C : sa bulle (le storyboard), au survol ou en tenant le doigt   // V104 : l'élément « en attente » : son titre (son storyboard : dans son dossier, et dessous)   // V84 (Luc : « Quand on parle de photos, il faut que ça soit des photos. Quand on parle de vidéos, il faut que ça soit des vidéos »)
   if(t){ const sp = document.createElement('span'); sp.textContent = t; af.appendChild(sp); }
 }
