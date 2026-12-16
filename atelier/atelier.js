@@ -251,6 +251,29 @@ const IMAGES_DEPART = [
   {id: 'i-film-oscar', nom: 'Oscar : le café (vidéo)', type: 'video', fichier: 'images/i-film-oscar.mp4', sha: '18b24bbf6aaa11591d102e55975a0d92b2f63c14',
    affiche: 'images/i-film-oscar.jpg', shaAffiche: '433742254f2742b17af7b0468bf3ba31633a5ba8', vignette: 'images/i-film-oscar-v.jpg', chapitre: 'ch-voix'}
 ];
+/* V111 (Luc, 15-16/12 : « des musiques, des sons libres de droit […] ne pas avoir de problème si j'utilise une musique » ; « les sons de l'atelier en chapitres : Bruitages,
+   Musiques de fond, Musiques d'introduction » ; « un chapitre de plus : Musiques type film ») : la Galerie des sons. Ses chapitres (P.chapSons), et les sons gardés par Luc
+   (Sons libres\Crédits.md : « Gardée par Luc »), copiés dans atelier/sons/ (le rap en 128 kb/s : il dépassait 5 Mo), semés UNE fois (graines) avec leurs crédits.
+   Les morceaux de Gemini (Lyria) : « Droits commerciaux incertains : jeu offert seulement ». Leur sha : git hash-object (un jeu les copie sans les renvoyer). */
+const CHAP_SONS_DEPART = [{id: 'cs-bruitages', nom: 'Bruitages'}, {id: 'cs-fond', nom: 'Musiques de fond'}, {id: 'cs-intro', nom: 'Musiques d’introduction'}, {id: 'cs-film', nom: 'Musiques type film'}];
+const DROITS_GEM = 'Droits commerciaux incertains : jeu offert seulement';
+const GEM = {auteur: 'Luc, avec Gemini (Lyria)', source: 'Gemini (Lyria)', droits: DROITS_GEM};   // pas de licence écrite (conditions de Google)
+const SONS_DEPART = [
+  {id: 's-pluie-jungle', nom: 'La pluie (Rain Jungle SFX)', type: 'son', fichier: 'sons/rain-jungle-sfx.mp3', sha: '6d2a9b09db0f96b783a8b23d11a2f028a31e6612', duree: 48, sonCh: 'cs-bruitages',
+   auteur: 'SoundReality', licence: 'Pixabay Content License', source: 'https://pixabay.com/sound-effects/film-special-effects-rain-jungle-sfx-523251/'},
+  {id: 's-zauberlehrling', nom: 'Der Zauberlehrling – Klassik trifft Rap', type: 'son', fichier: 'sons/der-zauberlehrling-klassik-trifft-rap.mp3', sha: '6e6a7a7b5a390e3d632df00e7135b92f1b16efea', duree: 209.9, sonCh: 'cs-fond',
+   auteur: 'Lisa9977', licence: 'Pixabay Content License', source: 'https://pixabay.com/music/alternative-hip-hop-der-zauberlehrling-klassik-trifft-rap-425568/'},
+  Object.assign({id: 's-midnight-archive', nom: 'The Midnight Archive — ouverture sans voix', type: 'son', fichier: 'sons/ouverture-sans-voix-complete.mp3', sha: '154117f3cbf77d3669606ecfdcb5aa318160f2f8', duree: 119.9, sonCh: 'cs-intro',
+   prompt: 'Ouverture orchestrale instrumentale, sans aucune voix ni chœur : elle démarre directement sur l’attaque de l’orchestre ; mélodie aux cordes graves (alto, violoncelle), cuivres, percussions de cinéma.'}, GEM),
+  Object.assign({id: 's-midnight-archive-10s', nom: 'The Midnight Archive — les 10 premières secondes', type: 'son', fichier: 'sons/ouverture-sans-voix-10s.mp3', sha: '09274ce51973204e20a43c4121f4ed8ece0e023a', duree: 10, sonCh: 'cs-intro',
+   prompt: 'Les 10 premières secondes de « The Midnight Archive », avec un fondu de sortie.'}, GEM),
+  Object.assign({id: 's-sceau-eveil-8s', nom: 'Le Sceau de l’Éveil — à partir de 8 s', type: 'son', fichier: 'sons/ouverture-orchestrale-des-8s.mp3', sha: '7b6617eff792f5c6476343f067d3ec5ebc45f6e0', duree: 112.7, sonCh: 'cs-intro',
+   prompt: 'Grand orchestre, violons poignants qui attaquent, cuivres, percussions de cinéma (coupé pour démarrer à 8 s).'}, GEM),
+  Object.assign({id: 's-ecole-magie', nom: 'Upon the Great Threshold — école de magie', type: 'son', fichier: 'sons/ecole-de-magie-complete.mp3', sha: '915c252cfbc10e256ae0081435111c36b50ce2a4', duree: 177.7, sonCh: 'cs-film',
+   prompt: 'Musique originale de grand film, sans nommer de film : célesta en valse mineure, harpe, cordes, puis l’orchestre jusqu’à un final majestueux ; sans voix.'}, GEM),
+  Object.assign({id: 's-ecole-magie-20s', nom: 'Upon the Great Threshold — les 20 premières secondes', type: 'son', fichier: 'sons/ecole-de-magie-20s.mp3', sha: '53a0038a47653e0ad28e41caf6bbef49a7039d74', duree: 20, sonCh: 'cs-film',
+   prompt: 'Les 20 premières secondes de « Upon the Great Threshold ».'}, GEM)
+];
 // une énigme de départ que Luc a précisée ensuite : [id, son ancien texte] ; mise à jour seulement s'il n'a pas changé ce texte lui-même
 const RETOUCHES = [['q-plan', 'À partir des témoignages des personnes présentes, on dessine le plan du lieu et le trajet de chacun, avec les moments où ils se sont croisés : on retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.'],
   ['q-temoignages', 'Remettre les témoignages dans l\'ordre', 'nom'],   // V61 : les témoignages audio, à part des vidéo
@@ -414,6 +437,10 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
     o.graines.push(im.id);
     if(!o.images.some(x => x.id === im.id)) o.images.push(normImage(Object.assign({}, im, {chapitre: o.chapitres.some(x => x.id === im.chapitre) ? im.chapitre : ''})));
   });
+  if(!Array.isArray(o.chapSons)) o.chapSons = [];
+  CHAP_SONS_DEPART.forEach(c => { if(o.graines.includes(c.id)) return; o.graines.push(c.id); if(!o.chapSons.some(x => x.id === c.id)) o.chapSons.push(Object.assign({}, c)); });   // V111 : la Galerie des sons
+  SONS_DEPART.forEach(im => { if(o.graines.includes(im.id)) return; o.graines.push(im.id);
+    if(!o.images.some(x => x.id === im.id)) o.images.push(normImage(Object.assign({}, im, {chapitre: ''}, o.chapSons.some(c => c.id === im.sonCh) ? {} : {sonCh: ''}))); });
   IMAGES_DEPART.forEach(d => {   // V31 : une image semée avant la V31 reçoit sa petite vignette (si elle a gardé son fichier)
     const im = o.images.find(x => x.id === d.id);
     if(im && d.vignette && !im.vignette && im.fichier === d.fichier) im.vignette = d.vignette;
@@ -502,7 +529,7 @@ const REGLAGES = [
 ];
 // V29 : comment on quitte une page (le moteur les joue : « aucune » = d'un coup, comme avant)
 const TRANSITIONS = [['aucune', 'Directe'], ['flou', 'Trouble'], ['fondu', 'Fondu enchaîné'], ['noir', 'Fondu au noir'], ['glisse', 'Glissement']];
-const GALERIES = [['images', '🖼', 'Galerie photos'], ['persos', '🎭', 'Galerie des personnages'], ['voix', '🎙', 'Galerie des voix'], ['enigmes', '🗝', 'Galerie des énigmes'], ['tableaux', '🗂', 'Galerie des tableaux']];
+const GALERIES = [['images', '🖼', 'Galerie photos'], ['sons', '🎵', 'Galerie des sons'], ['persos', '🎭', 'Galerie des personnages'], ['voix', '🎙', 'Galerie des voix'], ['enigmes', '🗝', 'Galerie des énigmes'], ['tableaux', '🗂', 'Galerie des tableaux']];
 const TYPES = {ecran: ['▦', 'Les vidéos déjà vues'], question: ['?', 'Question'], photo: ['📷', 'Photo'], fiche: ['▤', 'Fiche'], recap: ['✎', 'Carnet'], styles: ['🎨', 'Les styles'], ami: ['📷', 'Photos d’un ami'], carte: ['▢', 'Carte'], mesjeux: ['▤', 'Mes jeux'], image: ['▣', 'Image'], video: ['▶', 'Vidéo'], titre: ['T', 'Titre'], texte: ['¶', 'Texte'], touche: ['◉', 'Touche'], bloc: ['🗝', 'Bloc'], espace: ['⇕', 'Espace']};   // V37 : un bloc d'énigme ; V43 : un espace
 const DEF = {   // la place d'un nouvel élément, en % de l'écran ; la taille du texte pour un écran de 390 px (téléphone) ou 1280 px (ordinateur)
   image: {tel: {x: 5, y: 4, l: 90, h: 28}, pc: {x: 30, y: 8, l: 40, h: 42}},
@@ -545,8 +572,13 @@ function normImage(x){   // V30 : son chapitre (im.chapitre), et les vidéos (le
   if(x.type === 'video') return Object.assign({id: x.id, nom: x.nom || 'Vidéo', type: 'video', fichier: x.fichier || 'images/' + x.id + '.mp4', sha: x.sha || null,
                                  affiche: x.affiche || 'images/' + x.id + '.jpg', shaAffiche: x.shaAffiche || null, chapitre}, vg);
   if(x.type === 'son') return Object.assign({id: x.id, nom: x.nom || 'Son', type: 'son', fichier: x.fichier || 'images/' + x.id + '.m4a', sha: x.sha || null,   // V61 : une voix enregistrée
-                                 duree: +x.duree > 0 ? Math.round(+x.duree*10)/10 : 0, chapitre}, vg);
+                                 duree: +x.duree > 0 ? Math.round(+x.duree*10)/10 : 0, chapitre}, vg, infoSon(x));
   return {id: x.id, nom: x.nom || 'Dessin', type: 'dessin', base: x.base || 'manoir', reglages: Object.assign({}, REGLAGES_DEPART, x.reglages || {}), chapitre};
+}
+function infoSon(x){   // V111 : la Galerie des sons : son chapitre (sonCh), ses crédits (auteur, licence, source), le prompt et la mention (Gemini), sa coupe (début, fin, fondus)
+  const r = {}; ['sonCh', 'auteur', 'licence', 'source', 'prompt', 'droits'].forEach(k => { if(typeof x[k] === 'string' && x[k]) r[k] = x[k]; });
+  const c = window.Sons && Sons.normCoupe ? Sons.normCoupe(x.coupe) : null; if(c) r.coupe = c;
+  return r;
 }
 const TEMPS = ['apparition', 'delai', 'duree', 'sortie', 'sortieA', 'sortieDuree'];   // V21 : la Chronologie d'un fond
 const tempsDe = x => { const r = {}; TEMPS.forEach(k => { if(x[k] !== undefined && x[k] !== null) r[k] = x[k]; }); return r; };
@@ -913,6 +945,7 @@ function completer0(p){
   o.images = (tableau(p.images) || o.images).map(normImage);
   o.chapitres = (tableau(p.chapitres) || []).map(c => ({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre', parent: typeof c.parent === 'string' ? c.parent : ''}));
   normChapitres(o);
+  o.chapSons = (tableau(p.chapSons) || []).map(c => ({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre'}));   // V111 : les chapitres de la Galerie des sons
   o.personnages = tableau(p.personnages) || [];
   o.enigmes = tableau(p.enigmes) || [];
   o.ideesJeux = tableau(p.ideesJeux) || [];
@@ -1329,6 +1362,7 @@ document.addEventListener('click', e => {
   const t = e.target; if(!t || !t.closest) return;
   const b = t.closest('.dd-btn');
   if(b){ const d = b.parentNode; if(d.classList.contains('ouverte')) fermerDD(); else ouvrirDD(d); return; }
+  const ec = t.closest('.voix-menu [data-ec]'); if(ec){ ecouterSon(ec, ec.dataset.ec); return; }   // V111 : ▶ : l'écouter sans le choisir
   const vx = t.closest('.voix-menu [data-vx]'); if(vx){ choisirVoix(vx); return; }   // V63 : une voix : choisie et lue ; la liste reste ouverte
   const o = t.closest('.dd-menu button');
   if(o){ const d = o.closest('.dd'); fermerDD(); if(d && d.isConnected) majDD(d); return; }
@@ -1547,7 +1581,7 @@ function ddVoix(cle, o){
   GROUPES_VOIX.forEach(([g, t]) => { const L = V.filter(v => g === 'e' ? v.id === 'enfant' : v.genre === g && v.id !== 'enfant'); if(L.length) g1 += `<p class="vx-s">${t}</p>` + L.map(v => it('t:' + v.id, v.nom)).join(''); });
   g1 += '</div>';
   let g2 = '';
-  if(o.sons !== false){ const S = ordreImages().filter(im => im.type === 'son');
+  if(o.sons !== false){ const S = ordreImages().filter(im => im.type === 'son');   // (V111 : ordreImages n'a pas les sons de la Galerie des sons : une musique n'est pas une voix)
     g2 = '<div class="vx-col"><p class="vx-t">Voix enregistrées</p>' + (S.length ? S.map(im => { const D = ditSon(im.id); return it('s:' + im.id, im.nom || 'Sans nom', (im.nom || '') + (D.length ? ' — « ' + D[0] + ' »' : '')); }).join('')
       : '<p class="vx-vide">Pas encore de voix enregistrée : ajoute un son dans la galerie.</p>') + '</div>'; }
   const nom = son ? son.nom || 'Sans nom' : cur ? (V.find(v => 't:' + v.id === cur) || {}).nom || '' : 'Aucune', dit = ditVoix(o, son);
@@ -1564,9 +1598,9 @@ const srcSonore = v => /^[ae]:/.test(v || '') ? v : srcSon(v);
 function ddSon(cle, o){   // o : {v, ecrire(v), effets (des sons courts : la transition), lib, apres()}
   o.sorte = 'son'; VOIXC.set(cle, o);
   const S = window.Sons, cur = o.v || '', it = (v, nom) => `<button type="button" data-vx="${esc(v)}" aria-pressed="${v === cur}">${esc(nom)}</button>`;
-  const L = ordreImages().filter(im => im.type === 'son');
-  const gal = '<div class="vx-col"><p class="vx-t">Tes sons (la galerie)</p>' + (L.length ? L.map(im => it(im.id, im.nom || 'Sans nom')).join('')
-    : '<p class="vx-vide">Pas encore de son : ajoute-en un dans la Galerie photos (＋ Une photo, une vidéo ou un son).</p>') + '</div>';
+  const G = groupesSons(), itG = im => `<span class="vx-it"><button type="button" class="vx-ec" data-ec="${esc(im.id)}" aria-label="${esc('Écouter ' + (im.nom || 'ce son') + ' (sans le choisir)')}">▶</button>${it(im.id, im.nom || 'Sans nom')}</span>`;
+  const gal = '<div class="vx-col"><p class="vx-t">Tes sons (la galerie)</p>' + (G.length ? G.map(g => `<p class="vx-s">${esc(g.nom)}</p>` + g.L.map(itG).join('')).join('')   // V111 : rangés par chapitres ; ▶ : l'écouter sans le choisir
+    : '<p class="vx-vide">Pas encore de son : ajoute-en un dans la Galerie des sons (☰ ➜ Galerie des sons).</p>') + '</div>';
   const A = S ? S.AMB : [], grp = g => A.filter(x => x.g === g).map(x => it('a:' + x.id, x.nom)).join('');
   const cols = o.effets ? '<div class="vx-col"><p class="vx-t">Pour passer</p>' + it('', 'Aucun') + (S ? S.EFFETS.map(x => it('e:' + x.id, x.nom)).join('') : '') + '</div>' + gal
     : '<div class="vx-col"><p class="vx-t">Dehors</p>' + it('', 'Aucun') + grp('Dehors') + '</div>'
@@ -1575,6 +1609,20 @@ function ddSon(cle, o){   // o : {v, ecrire(v), effets (des sons courts : la tra
   return `<div class="ligne-voix vx-ligne son-ligne"><span class="lib">${esc(lib)}</span><div class="dd dd-voix dd-son" data-voix="${esc(cle)}">`
     + `<button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" aria-label="${esc(lib + ' : ' + nom)}"><span class="dd-txt">${esc(nom)}</span>${DD_FL}</button>`
     + `<div class="dd-menu voix-menu ${o.effets ? 'deux' : 'trois'}" role="group" aria-label="Les sons" hidden>${cols}</div></div></div>`;
+}
+function groupesSons(){   // V111 : les sons de la galerie, chapitre par chapitre (Bruitages, Musiques de fond…), puis les autres (les voix enregistrées)
+  const S = P.images.filter(im => im.type === 'son'), C = P.chapSons || [], ids = new Set(C.map(c => c.id));
+  return C.map(c => ({id: c.id, nom: c.nom || 'Sans titre', L: S.filter(im => im.sonCh === c.id)})).concat([{id: '', nom: 'Les autres sons', L: S.filter(im => !ids.has(im.sonCh || ''))}]).filter(g => g.L.length);
+}
+let ecSon = null;   // V111 : le son qui joue par ▶ ({id}) : un seul à la fois
+const remettreEc = id => document.querySelectorAll('[data-gec],[data-ec]').forEach(x => { if((x.dataset.gec || x.dataset.ec) === id){ x.classList.remove('joue'); x.textContent = '▶'; } });
+function ecouterSon(b, id){   // toucher : il joue (▶ devient ■) ; retoucher (ou en toucher un autre) : il s'arrête ; jamais choisi
+  if(!window.Sons) return;
+  const avant = ecSon; ecSon = null; Sons.taireEssai(); if(window.Enigmes) Enigmes.taire();
+  if(avant){ remettreEc(avant.id); if(avant.id === id) return; }
+  const src = srcSon(id); if(!src) return;
+  const moi = {id};
+  if(Sons.essai(src, () => { if(ecSon === moi) ecSon = null; remettreEc(id); })){ ecSon = moi; b.classList.add('joue'); b.textContent = '■'; }
 }
 function choisirSon(b, d, o){
   const v = b.dataset.vx, lisait = b.classList.contains('joue');
@@ -1599,8 +1647,12 @@ function normSon(x){
   if(x.apparition === 'fondu') r.apparition = 'fondu';
   if(x.sortie === 'fondu' || x.sortie === 'direct') r.sortie = x.sortie;
   ['delai', 'duree', 'sortieA', 'sortieDuree'].forEach(k => { if(+x[k] > 0) r[k] = Math.round(+x[k]*10)/10; });
+  if(x.enchaine !== undefined && x.enchaine !== null && +x.enchaine >= 0) r.enchaine = Math.min(10, Math.round(+x.enchaine*10)/10);   // V111 : le fondu enchaîné en changeant de page (0 : d'un coup)
+  if(x.baisse === false) r.baisse = false;   // V111 : il ne baisse pas sous les vidéos et les voix
   return r;
 }
+const musiqueGal = v => { const im = v && !/^[ae]:/.test(v) && trouver(P.images, v); return !!(im && im.type === 'son' && ['cs-fond', 'cs-intro', 'cs-film'].includes(im.sonCh)); };
+const enchaineDe = x => x && x.enchaine !== undefined ? +x.enchaine || 0 : (/^[ae]:/.test(String(x && x.son || '')) ? 0 : 2);   // V111 : comme le moteur : 2 s pour un son de la galerie
 function rendreSons(p){   // V63 : l'onglet Sons : Son 1, Son 2… ; chacun : le fond sonore, son volume, en boucle ou une fois ; quand : dans la Chronologie
   const L = Array.isArray(p.sons) ? p.sons : [], cur = sonCourant(p); sonSel = cur ? cur.id : '';
   const gal = !!(cur && cur.son && !/^[ae]:/.test(cur.son));
@@ -1610,7 +1662,8 @@ function rendreSons(p){   // V63 : l'onglet Sons : Son 1, Son 2… ; chacun : le
   $('pgSons').innerHTML = `<div class="onglets-dos ouvert" role="tablist" aria-label="Les fonds sonores">${onglets}</div>
     <div class="dossier son-dossier" role="tabpanel">
       <div class="son-tete">${ddSon('sn:' + p.id + ':' + sonSel, {v: cur ? cur.son : '', apres: () => majSons(p), ecrire: v => {
-          let x = sonCourant(p); if(!x){ x = {id: nouvelId('sn'), son: ''}; p.sons = [x]; sonSel = x.id; } x.son = v; }})}
+          let x = sonCourant(p); if(!x){ x = {id: nouvelId('sn'), son: ''}; p.sons = [x]; sonSel = x.id; } x.son = v;
+          if(musiqueGal(v) && !x.apparition){ x.apparition = 'fondu'; x.duree = 2; } }})}
         <button type="button" class="dos-suppr" id="sonSuppr"${cur ? '' : ' hidden'}>Supprimer</button></div>
       <div class="ligne-voix son-l" id="snVolL"${cur ? '' : ' hidden'}><span class="lib">Le volume</span>${seg('snVol', [['doux', 'Doux'], ['moyen', 'Moyen'], ['fort', 'Fort']], (cur && cur.volume) || 'moyen')}</div>
       <div class="ligne-voix son-l" id="snBouL"${gal ? '' : ' hidden'}><span class="lib">Il joue</span>${seg('snBou', [['oui', 'En boucle'], ['non', 'Une fois']], cur && cur.boucle === false ? 'non' : 'oui')}</div>
@@ -1654,7 +1707,7 @@ $('menuFermer').onclick = fermerMenu;
 $('menuFond').onclick = fermerMenu;
 $('mJeux').onclick = () => { const o = $('mJeux').getAttribute('aria-expanded') !== 'true'; $('mJeux').setAttribute('aria-expanded', String(o)); $('mJeuxListe').hidden = !o; };
 const dateCourte = iso => { const d = new Date(iso); if(isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' à ' + d.getHours() + ' h ' + z(d.getMinutes()); };
-const compte = g => g === 'images' ? P.images.length : g === 'persos' ? P.personnages.length : g === 'voix' ? VOIX.filter(v => !v.ecoute).length : g === 'tableaux' ? P.tableaux.length : P.enigmes.length;
+const compte = g => g === 'images' ? P.images.filter(im => !im.sonCh).length : g === 'sons' ? P.images.filter(im => im.type === 'son').length : g === 'persos' ? P.personnages.length : g === 'voix' ? VOIX.filter(v => !v.ecoute).length : g === 'tableaux' ? P.tableaux.length : P.enigmes.length;
 function rendreMenu(){
   rendreClasse();   // V102 : le classement des jeux (trier, filtrer, dossiers, chercher)
   $('mGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="menu-item" data-g="${g}" aria-current="${onglet === g}"><i aria-hidden="true">${ic}</i>${nom}<small>${compte(g)}</small></button>`).join('');
@@ -1740,7 +1793,7 @@ $('mCle').onclick = () => { fermerMenu(); ouvrirCle(); };
 $('bNouveau').onclick = nouveauJeu;
 
 /* ---------- les onglets (la construction du jeu) et les galeries ---------- */
-const ONGLETS = ['page', 'jeu', 'afaire'], PANNEAUX = ['bienvenue', 'page', 'jeu', 'afaire', 'images', 'persos', 'voix', 'enigmes', 'tableaux', 'sauvegardes', 'ideesJeux', 'utilisateur', 'parametres'];
+const ONGLETS = ['page', 'jeu', 'afaire'], PANNEAUX = ['bienvenue', 'page', 'jeu', 'afaire', 'images', 'sons', 'persos', 'voix', 'enigmes', 'tableaux', 'sauvegardes', 'ideesJeux', 'utilisateur', 'parametres'];
 /* V109 (point 23, Luc : « retour » ne doit JAMAIS fermer l'atelier installé) : moteur/retour.js garde une entrée dans l'historique ; « retour » ferme d'abord ce qui est ouvert
    par-dessus (une liste, le clic droit, une question, le menu ☰, la clé, la grille de choix, l'appareil photo, les menus de Répartir), puis Essayer ou Répartir ➜ Modifier,
    puis la vue d'avant (VUES : la galerie ➜ le jeu, une page ➜ la page d'avant ouverte, un onglet de « Le jeu » ➜ celui d'avant). À la vue de départ : un petit mot, jamais quitter. */
@@ -1791,7 +1844,7 @@ function choisirOnglet(o){
   rendrePanneau(); appliquer();
 }
 function rendrePanneau(){
-  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, jeu: rendreJeu, afaire: rendreAfaire, images: rendreImages, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux, sauvegardes: rendreSauvegardes, ideesJeux: rendreIdees, utilisateur: rendreUtil, parametres: rendreParametres})[onglet]();
+  ({bienvenue: rendreBienvenue, page: rendreMiseEnPage, jeu: rendreJeu, afaire: rendreAfaire, images: rendreImages, sons: rendreGalSons, persos: rendrePersos, voix: rendreVoix, enigmes: rendreEnigmes, tableaux: rendreTableaux, sauvegardes: rendreSauvegardes, ideesJeux: rendreIdees, utilisateur: rendreUtil, parametres: rendreParametres})[onglet]();
 }
 function rendreBienvenue(){
   $('bGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="petit" data-g="${g}">${ic} ${nom}</button>`).join('');
@@ -2601,6 +2654,10 @@ function dossierChrono(p, L, l){
       <div class="champ chr-l"><span class="lib chap" id="lcDep">Disparition</span><div id="cDep" data-lab="lcDep"></div></div>
       ${s !== 'aucune' ? `<div class="ligne-pas"><span class="lib-pas">Commence à</span><div id="cSortieA"></div>${s !== 'direct' ? '<span class="lib-pas">En</span><div id="cSortieD"></div>' : ''}</div>
       <p class="chr-fini">Parti à <b>${sec(t.t)}</b></p>` : ''}
+      ${so ? `<div class="champ chr-l chr-son-l"><span class="lib chap">En changeant de page</span></div>
+      <div class="ligne-pas" id="cEnchL"><span class="lib-pas">Fondu enchaîné</span><div id="cEnch"></div><span class="lib-pas chr-ench-t">${enchaineDe(x) ? 'il monte pendant que la musique d’avant baisse' : 'd’un coup'}</span></div>
+      <div class="champ chr-l chr-son-l"><span class="lib chap" id="lcBaisse">Pendant une vidéo ou une voix</span><div id="cBaisse" data-lab="lcBaisse"></div></div>
+      <p class="q-aide">La musique baisse de 12 dB pendant une vidéo avec le son, une voix ou une bande son, puis remonte en douceur.</p>` : ''}
     </div>`;
   const maj = jouer => { changer(false); appliquer(); rendreChrono(p); if(jouer){ const m = M(); if(m && m.jouer) m.jouer(x.id); } };   // un nouveau mode : l'aperçu le joue aussitôt
   const temps = {mini: 0, maxi: 600, saut: .5, unite: ' s', fleches: true}, duree = {mini: .1, maxi: 120, saut: .5, unite: ' s', fleches: true};
@@ -2615,6 +2672,8 @@ function dossierChrono(p, L, l){
   });
   if($('cSortieA')) pas($('cSortieA'), () => +x.sortieA || 0, v => { x.sortieA = v; maj(); }, temps);
   if($('cSortieD')) pas($('cSortieD'), () => dureeChr(x, s, 'sortieDuree'), v => { x.sortieDuree = v; maj(); }, duree);
+  if($('cEnch')) pas($('cEnch'), () => enchaineDe(x), v => { x.enchaine = v; changer(false); const t2 = document.querySelector('.chr-ench-t'); if(t2) t2.textContent = v ? 'il monte pendant que la musique d’avant baisse' : 'd’un coup'; }, {mini: 0, maxi: 10, saut: .5, unite: ' s', fleches: true});   // V111
+  if($('cBaisse')) liste($('cBaisse'), [['oui', 'Elle baisse (−12 dB), puis remonte'], ['non', 'Elle ne baisse pas']], x.baisse === false ? 'non' : 'oui', v => { if(v === 'non') x.baisse = false; else delete x.baisse; changer(false); });   // V111
 }
 /* V64 (Luc, 08/12 : « Soit c'est une touche qui revient à cette page et qui recommence la chronologie normale, soit c'est une touche qui refait juste d'y aller une fois […]
    reprendre depuis Victor le conteur […] ce sera voir Victor le conteur ») : pour chaque page, « Reprendre depuis » (le jeu continue depuis elle) et « Voir » (on y va, puis
@@ -7870,7 +7929,7 @@ function vignetteSon(){   // V61 : l'image d'un son (un haut-parleur), faite une
   try{ vSon = c.toDataURL('image/png'); }catch(e){ vSon = ''; }
   return vSon;
 }
-const srcSon = id => { const im = id && trouver(P.images, id); return im && im.type === 'son' ? (apercuSrc[im.id] || im.fichier) : ''; };
+const srcSon = id => { const im = id && trouver(P.images, id); if(!(im && im.type === 'son')) return ''; const s = apercuSrc[im.id] || im.fichier; if(window.Sons && Sons.regler) Sons.regler(s, im.coupe); return s; };   // V111 : sa coupe (début, fin, fondus) suit
 const srcImage = im => im.type === 'photo' ? (apercuSrc[im.id] || im.fichier) : im.type === 'video' ? (apercuSrc[im.id + '#a'] || im.affiche) : im.type === 'son' ? vignetteSon() : vignetteDessin(im);
 const vign = im => im.type === 'dessin' ? vignetteDessin(im) : im.type === 'son' ? (apercuSrc[im.id + '#v'] || im.vignette || vignetteSon()) : (apercuSrc[im.id + '#v'] || im.vignette || srcImage(im));   // V31 : la petite vignette (la liste, « Choisir », le dossier) ; en grand : srcImage
 const usages = im => {
@@ -7915,7 +7974,7 @@ const K_PLIES = 'atelier-plies', LARGE = matchMedia('(min-width:900px)');
 const plies = new Set((() => { try{ const v = JSON.parse(localStorage.getItem(K_PLIES) || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } })());
 const garderPlies = () => { try{ localStorage.setItem(K_PLIES, JSON.stringify([...plies])); }catch(e){} };
 const sousChap = id => P.chapitres.filter(c => (c.parent || '') === id);
-const imsDe = id => P.images.filter(im => (im.chapitre || '') === id);
+const imsDe = id => P.images.filter(im => (im.chapitre || '') === id && !im.sonCh);   // V111 : les sons rangés dans la Galerie des sons n'y sont pas
 function numeros(){   // id (chapitre ou image) → « 1.2.1 »
   const n = {};
   const visiter = (par, pre) => {
@@ -7931,7 +7990,7 @@ function ordreImages(){ const r = [], v = c => { sousChap(c.id).forEach(v); r.pu
 const nomChap = (n, id) => { const c = trouver(P.chapitres, id); return c ? n[id] + ' ' + (c.nom || 'Sans titre') : 'À classer'; };
 const dansSousArbre = (id, racine) => { for(let c = trouver(P.chapitres, id), k = 0; c && k < 99; c = trouver(P.chapitres, c.parent), k++) if(c.id === racine) return true; return false; };
 function ouvrirChemin(id){ for(let c = trouver(P.chapitres, id), k = 0; c && k < 99; c = trouver(P.chapitres, c.parent), k++) plies.delete(c.id); garderPlies(); }
-function finChapitre(ch){ for(let i = P.images.length - 1; i >= 0; i--) if((P.images[i].chapitre || '') === ch) return i + 1; return P.images.length; }
+function finChapitre(ch){ for(let i = P.images.length - 1; i >= 0; i--) if((P.images[i].chapitre || '') === ch && !P.images[i].sonCh) return i + 1; return P.images.length; }   // V111 : les sons de la Galerie des sons ne comptent pas
 /* V31 (Luc, 06/12 : « je veux aussi trier par jeu […] quand on va l'utiliser dans le jeu, je peux faire glisser toutes ces photos-là dans le jeu […] Et si je veux,
    je peux alimenter les photos directement dans la galerie du jeu ») : chaque jeu a sa sélection (j.images), prise dans la galerie (qui reste le stock).
    En haut : « Toute la galerie », puis un bouton par jeu (la vue de ce jeu : le même arbre, seulement ses images). ＋ au bout d'une ligne (le jeu regardé,
@@ -7980,7 +8039,7 @@ function rendreImages(){
   if(galJeu && !trouver(P.jeux, galJeu)) galJeu = '';   // V31 : « Toute la galerie », ou les images d'un jeu
   const J = galJeu ? trouver(P.jeux, galJeu) : null, cible = jeuGal(), gj = $('galJeux');
   gj.hidden = !P.jeux.length;
-  gj.innerHTML = `<button type="button" data-jeu="" aria-pressed="${!J}">Toute la galerie <small>${P.images.length}</small></button>`
+  gj.innerHTML = `<button type="button" data-jeu="" aria-pressed="${!J}">Toute la galerie <small>${P.images.filter(im => !im.sonCh).length}</small></button>`
     + P.jeux.map(j => `<button type="button" data-jeu="${esc(j.id)}" aria-pressed="${j === J}"><i aria-hidden="true">🎮</i> ${esc(j.nom || 'Sans nom')} <small>${(j.images || []).length}</small></button>`).join('');
   $('galChapitre').hidden = !!J;
   const n = numeros(), passe = im => (galSorte === 'tous' || (galSorte === 'son' ? im.type === 'son' : im.type !== 'son' && (galSorte === 'anime') === anime(im))) && (!J || dansJeu(J, im.id));
@@ -9136,7 +9195,7 @@ function conceptDuJeu(j, avant){   // V110 : tout ce qui est dans le jeu (repons
   const avecPhotos = (L, ancien, k) => L.map(x => { const a = (Array.isArray(ancien) ? ancien : []).find(y => y && typeof y === 'object' && sansAcc(y[k] || y.prenom || y.nom || '') === sansAcc(x[k] || '')); return a && a.photos ? Object.assign({}, x, {photos: a.photos}) : x; });
   Object.keys(J).forEach(c => { R[c] = c === 'personnages' ? avecPhotos(J[c], A.personnages, 'prenom') : c === 'animal' ? avecPhotos(J[c], A.animal, 'nom') : c === 'pieces' ? avecPhotos(J[c], A.pieces, 'nom') : J[c]; });
   const fini = finiCh(chJ(j)) || !!j.enLigne;
-  return {version: 110, reponses: R, envoye: new Date().toISOString(), depuis: 'atelier', jeu: {fini, adresse: fini && j.enLigne ? adresseDe(j) : '', nom: j.nom || ''}}; }
+  return {version: 111, reponses: R, envoye: new Date().toISOString(), depuis: 'atelier', jeu: {fini, adresse: fini && j.enLigne ? adresseDe(j) : '', nom: j.nom || ''}}; }
 async function mettreDansCompte(j){ const o = j.origine || {}; if(!o.compteId) return;
   let avant = null; try{ avant = (await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId))).concept; }catch(e){}
   const k = conceptDuJeu(j, avant), r = await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId), {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(k)});
@@ -9392,6 +9451,155 @@ function jouer(id, b){
   const p = lecteur.play(); if(p && p.catch) p.catch(() => { arreter(); etat('Le son ne démarre pas ici : monte le volume, ou ouvre la page dans Chrome ou Safari.', 'err'); });
 }
 lecteur.onended = arreter;
+/* ---------- V111 : la Galerie des sons (Luc, 15-16/12 : « une galerie « Musiques et sons libres » : chaque son avec sa source, sa licence, l'auteur à citer » ;
+   « chaque son a sa touche ▶ : un toucher l'écoute, un second l'arrête » ; « une galerie qui reprend Pixabay, son lien DANS l'application » ; « Chercher sur Incompetech
+   (CC BY : citer Kevin MacLeod) » ; « Créer une musique avec Gemini : Luc décrit le style, l'IA écrit le prompt, puis Copier et Ouvrir Gemini. Le MP3 est importé avec sa
+   source, son prompt et la mention sur les droits, et se coupe début/fin avec un fondu ») : les sons de P.images (type 'son') rangés dans P.chapSons (im.sonCh) ;
+   tout s'écrit sur place ; ⋯ : son chapitre, le prompt, la mention, couper et fondre (à la lecture : Sons.jouer, le fichier ne change pas). ---------- */
+const PROV_SONS = [['', 'Ailleurs (à remplir)'], ['pixabay', 'Pixabay'], ['incompetech', 'Incompetech'], ['gemini', 'Gemini']];
+const PROV_INFO = {pixabay: () => ({licence: 'Pixabay Content License', source: 'Pixabay (pixabay.com)'}),
+  incompetech: () => ({auteur: 'Kevin MacLeod (incompetech.com)', licence: 'CC BY 4.0', source: 'incompetech.com'}),   // le crédit : « Kevin MacLeod (incompetech.com), licence CC BY 4.0 »
+  gemini: () => Object.assign({}, GEM, {prompt: GM.prompt || ''}, {coupe: {fe: 1, fs: 2}})};
+const creditSon = im => [im.auteur, im.licence ? 'licence ' + im.licence : ''].filter(x => String(x || '').trim()).join(', ');
+const mmss = d => { d = Math.round(+d || 0); return Math.floor(d/60) + ':' + String(d % 60).padStart(2, '0'); };
+let gsOuvert = '', gsProv = '', gsChImport = '', gmOuvert = false;
+const GM = {style: '', prompt: '', note: ''};   // ce que Luc a décrit, le prompt écrit (pour Gemini)
+const PROTEGES = /harry\s*potter|poudlard|hogwarts|john\s*williams|hans\s*zimmer|star\s*wars|zelda|disney|pixar|ghibli|hisaishi|danny\s*elfman|morricone|howard\s*shore|seigneur\s*des\s*anneaux|lord\s*of\s*the\s*rings|pirates?\s*des\s*cara[ïi]bes|pirates?\s*of\s*the\s*caribbean|game\s*of\s*thrones|marvel|james\s*bond|indiana\s*jones|jurassic|titanic|reine\s*des\s*neiges|frozen|nintendo|pok[ée]mon|super\s*mario|beatles|michael\s*jackson|mozart|beethoven\s*(?=\d)|dans\s+le\s+style\s+de|à\s+la\s+manière\s+de|façon\s+[A-Z]/i;
+function nettoyerPrompt(t){   // jamais une œuvre ou un compositeur protégé : la phrase qui en nomme un est retirée
+  const P0 = String(t || '').replace(/^["«\s]+|["»\s]+$/g, '').trim(), ph = P0.match(/[^.!?…]+[.!?…]*/g) || [];
+  const gardees = ph.filter(x => !PROTEGES.test(x));
+  return {t: gardees.join('').replace(/\s+/g, ' ').trim(), retirees: ph.length - gardees.length};
+}
+function promptDeBase(mots){   // sans l'IA : un prompt de départ, fait des mots de Luc (sans les noms protégés)
+  const m = String(mots || '').split(/[,;\n]+/).map(x => x.trim()).filter(x => x && !PROTEGES.test(x)).join(', ') || 'mystérieuse et douce';
+  return 'Musique instrumentale originale, sans paroles ni voix. Ambiance : ' + m + '. Instruments : choisis ceux qui servent cette ambiance (par exemple des cordes, un piano, un célesta, des percussions légères). '
+    + 'Tempo : modéré, environ 90 battements par minute. Un début qui s’installe doucement et une fin qui se pose, pour un jeu d’énigmes en famille. Ne t’inspire d’aucune œuvre existante.';
+}
+const SYS_GEM = 'Tu écris des prompts pour Gemini (Lyria), qui compose de la musique. (Chapitre de l’atelier : musique-gemini)\n'
+  + 'Luc décrit le style en quelques mots. Tu écris UN prompt en français, de 3 à 5 phrases : l’ambiance, les instruments, le tempo (en battements par minute), la forme '
+  + '(un début qui s’installe, une fin qui se pose), instrumental, sans paroles ni voix. JAMAIS le nom d’une œuvre, d’un film, d’un jeu, d’une série, d’un compositeur ou d’un artiste, '
+  + 'ni « dans le style de » : si Luc en cite un, décris seulement le caractère de la musique avec tes propres mots. Réponds seulement le prompt, sans titre ni guillemets.';
+async function ecrirePromptGem(){
+  const mots = String(GM.style || '').trim(); if(!mots){ etat('Écris d’abord le style, en quelques mots.', 'err'); const z = $('gmStyle'); if(z) z.focus(); return; }
+  if(iaEnCours) return; iaEnCours = true; const b = $('gmEcrire'); if(b) b.disabled = true; etat('L’IA écrit le prompt…');
+  try{ const r = await appelIA({model: 'claude-opus-5-5', max_tokens: 1200, system: SYS_GEM, messages: [{role: 'user', content: 'Le style voulu : ' + mots}]});
+    const n = nettoyerPrompt(r); if(!n.t) throw {status: 'vide'};
+    GM.prompt = n.t; GM.note = n.retirees ? 'Une phrase qui nommait une œuvre ou un artiste a été retirée.' : '';
+    etat('Le prompt est prêt ✓ : copie-le, puis ouvre Gemini.', 'ok'); }
+  catch(e){ GM.prompt = promptDeBase(mots); GM.note = (e && e.pasCle ? 'Sans la clé de l’IA : ' : 'L’IA n’a pas répondu : ') + 'un prompt de départ, fait de tes mots. Retouche-le si tu veux.'; etat(GM.note, e && e.pasCle ? '' : 'err'); }
+  finally{ iaEnCours = false; if(onglet === 'sons') rendreGalSons(); }
+}
+async function copierTexte(t){ try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
+  const z = document.createElement('textarea'); z.value = t; z.style.position = 'fixed'; z.style.opacity = '0'; document.body.appendChild(z); z.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(e){} z.remove(); return ok; }
+function sonsDuChap(id){ const ids = new Set((P.chapSons || []).map(c => c.id)); return P.images.filter(im => im.type === 'son' && (id ? im.sonCh === id : !ids.has(im.sonCh || ''))); }
+function ligneGalSon(im){
+  const ed = (k, ph, cls) => `<span class="${cls || ''}" contenteditable="plaintext-only" spellcheck="false" data-gk="${k}" data-gs="${esc(im.id)}" data-ph="${esc(ph)}" role="textbox" aria-label="${esc(ph)}">${esc(im[k] || '')}</span>`;
+  const cr = creditSon(im), joue = !!(ecSon && ecSon.id === im.id), ouv = gsOuvert === im.id;
+  return `<div class="gs-son" data-son="${esc(im.id)}"><button type="button" class="gs-ec${joue ? ' joue' : ''}" data-gec="${esc(im.id)}" aria-label="${esc('Écouter ' + (im.nom || 'ce son'))}">${joue ? '■' : '▶'}</button>
+    <div class="gs-txt">${ed('nom', 'Son titre', 'gs-titre')}${im.duree ? `<small class="gs-duree">${mmss(im.duree)}</small>` : ''}
+      <div class="gs-meta">${ed('auteur', 'Son auteur')}<span class="gs-sep">·</span>${ed('licence', 'Sa licence')}<span class="gs-sep">·</span>${ed('source', 'Sa source')}${/^https?:\/\//.test(im.source || '') ? ` <a href="${esc(im.source)}" target="_blank" rel="noopener" aria-label="Ouvrir sa source">↗</a>` : ''}</div>
+      <em class="gs-credit" data-gcr="${esc(im.id)}"${cr ? '' : ' hidden'}>Crédit : ${esc(cr)}</em>${im.droits ? `<em class="gs-droits">${esc(im.droits)}</em>` : ''}</div>
+    <button type="button" class="gs-plus" data-gou="${esc(im.id)}" aria-expanded="${ouv}" aria-label="${esc('Ses réglages : ' + (im.nom || 'ce son'))}">⋯</button></div>`
+    + (ouv ? detailGalSon(im) : '');
+}
+function detailGalSon(im){
+  const U = usages(im), gem = !!(im.prompt || /gemini/i.test(im.source || ''));
+  return `<div class="gs-detail" data-gd="${esc(im.id)}">
+    <div class="champ"><span class="lib" id="lgsCh">Rangé dans</span><div id="gsCh" data-lab="lgsCh"></div></div>
+    ${gem ? `<label class="champ"><span class="lib">Le prompt (Gemini)</span><textarea rows="3" data-gk="prompt" data-gs="${esc(im.id)}">${esc(im.prompt || '')}</textarea></label>` : ''}
+    <div class="champ"><span class="lib">La mention sur les droits</span><span class="gs-mention" contenteditable="plaintext-only" data-gk="droits" data-gs="${esc(im.id)}" data-ph="Rien à dire (libre)" role="textbox" aria-label="La mention sur les droits">${esc(im.droits || '')}</span></div>
+    <p class="lib chap">Couper et fondre <small class="gs-duree">à la lecture : le fichier ne change pas</small></p>
+    <div class="ligne-pas"><span class="lib-pas">Début</span><div id="gsDeb"></div><span class="lib-pas">Fin</span><div id="gsFin"></div><span class="lib-pas" id="gsFinT">${coupeDe(im).fin ? '' : 'jusqu’au bout'}</span></div>
+    <div class="ligne-pas"><span class="lib-pas">Fondu d’entrée</span><div id="gsFe"></div><span class="lib-pas">Fondu de sortie</span><div id="gsFs"></div></div>
+    <p class="aide">${U.length ? 'Utilisé dans : ' + esc(U.join(' ; ')) : 'Pas encore utilisé dans un jeu. Il part avec le jeu dès qu’une page l’utilise.'}</p>
+    <div class="rangee"><button type="button" class="petit danger" id="gsSuppr">Supprimer ce son</button></div></div>`;
+}
+const coupeDe = im => Object.assign({debut: 0, fin: 0, fe: 0, fs: 0}, im.coupe || {});
+function ecrireCoupe(im, k, v){ const c = coupeDe(im); c[k] = v; const n = window.Sons && Sons.normCoupe ? Sons.normCoupe(c) : c; if(n) im.coupe = n; else delete im.coupe; srcSon(im.id); changer(false); }
+function gemHtml(){
+  return `<div class="gs-gem" id="gsGemBoite"><p class="aide">Décris le style en quelques mots. L’IA de l’atelier écrit le prompt : l’ambiance, les instruments, le tempo, sans nommer d’œuvre ni de compositeur.</p>
+    <label class="champ"><span class="lib">Le style</span><textarea id="gmStyle" rows="2" placeholder="Ex. : mystérieux, boîte à musique, lent">${esc(GM.style)}</textarea></label>
+    <div class="gs-outils"><button type="button" class="petit" id="gmEcrire">✨ L’IA écrit le prompt</button></div>
+    <label class="champ"><span class="lib">Le prompt pour Gemini</span><textarea id="gmPrompt" rows="5" placeholder="Le prompt s’écrit ici (tu peux le retoucher)">${esc(GM.prompt)}</textarea></label>
+    ${GM.note ? `<p class="q-aide" id="gmNote">${esc(GM.note)}</p>` : ''}
+    <div class="gs-outils"><button type="button" class="petit" id="gmCopier">Copier le prompt</button><a class="petit gs-lien" id="gmOuvrir" href="https://gemini.google.com/" target="_blank" rel="noopener">Ouvrir Gemini ↗</a><button type="button" class="petit" id="gmImporter">＋ Importer le mp3 de Gemini</button></div>
+    <p class="aide">Le mp3 garde sa source « Gemini (Lyria) », le prompt, et la mention « ${esc(DROITS_GEM)} ». Ensuite, ⋯ : couper le début et la fin, avec un fondu.</p></div>`;
+}
+function rendreGalSons(){
+  const box = $('gsBox'); if(!box) return;
+  if(!Array.isArray(P.chapSons)) P.chapSons = [];
+  const chap = (c, L) => `<div class="gs-ch" data-ch="${esc(c ? c.id : '')}">${c ? `<span class="gs-ch-nom" contenteditable="plaintext-only" spellcheck="false" data-gch="${esc(c.id)}" data-ph="Le titre du chapitre" role="textbox" aria-label="Le titre du chapitre">${esc(c.nom || '')}</span>`
+      : '<span class="gs-ch-nom">Les autres sons</span>'}<small>${L.length}</small>${c ? `<button type="button" class="petit gs-ch-imp" data-gimp="${esc(c.id)}">＋ Un mp3 ici</button>${L.length ? '' : `<button type="button" class="petit danger" data-gchs="${esc(c.id)}">Supprimer</button>`}` : ''}</div>`
+    + (L.length ? L.map(ligneGalSon).join('') : '<p class="aide gs-vide">Pas encore de son dans ce chapitre.</p>');
+  const autres = sonsDuChap('');
+  box.innerHTML = `<p class="aide">Tes musiques et tes bruitages, rangés par chapitres. ▶ pour écouter, ■ pour arrêter. Le titre, l’auteur, la licence et la source s’écrivent sur place.</p>
+    <div class="gs-outils"><button type="button" class="petit" id="gsImporter">＋ Importer un mp3</button><span class="gs-prov"><span class="lib" id="lgsProv">Il vient de</span><div id="gsProv" data-lab="lgsProv"></div></span></div>
+    <div class="gs-outils"><a class="petit gs-lien" id="gsPixabay" href="https://pixabay.com/music/" target="_blank" rel="noopener">Chercher sur Pixabay ↗</a><a class="petit gs-lien" id="gsIncompetech" href="https://incompetech.com/" target="_blank" rel="noopener">Chercher sur Incompetech ↗</a>
+      <button type="button" class="petit" id="gsGem" aria-expanded="${gmOuvert}" aria-pressed="${gmOuvert}">Créer une musique avec Gemini</button></div>
+    ${gmOuvert ? gemHtml() : ''}
+    ${P.chapSons.map(c => chap(c, sonsDuChap(c.id))).join('')}${autres.length ? chap(null, autres) : ''}
+    <div class="gs-outils" style="margin-top:16px"><button type="button" class="petit" id="gsChap">＋ Un chapitre</button></div>`;
+  liste($('gsProv'), PROV_SONS, gsProv, v => { gsProv = v; });
+  box.querySelectorAll('[data-gchs]').forEach(b => confirmer(b, () => { const i = P.chapSons.findIndex(c => c.id === b.dataset.gchs); if(i >= 0 && !sonsDuChap(b.dataset.gchs).length){ P.chapSons.splice(i, 1); changer(true); rendreGalSons(); } }));
+  const im = gsOuvert && trouver(P.images, gsOuvert);
+  if(im && $('gsCh')){
+    liste($('gsCh'), P.chapSons.map(c => [c.id, c.nom || 'Sans titre']).concat([['', 'Les autres sons']]), P.chapSons.some(c => c.id === im.sonCh) ? im.sonCh : '', v => { if(v) im.sonCh = v; else delete im.sonCh; changer(true); rendreGalSons(); });
+    const D = Math.max(1, +im.duree || 600), C = () => coupeDe(im);
+    pas($('gsDeb'), () => C().debut, v => { ecrireCoupe(im, 'debut', Math.min(v, D)); }, {mini: 0, maxi: D, saut: .5, unite: ' s'});
+    pas($('gsFin'), () => C().fin, v => { if(v > 0 && v <= C().debut) v = C().fin ? 0 : C().debut + .5; ecrireCoupe(im, 'fin', Math.min(v, D));   /* une fin avant le début : elle saute après lui (ou revient à « jusqu’au bout ») */ const t = $('gsFinT'); if(t) t.textContent = coupeDe(im).fin ? '' : 'jusqu’au bout'; }, {mini: 0, maxi: D, saut: .5, unite: ' s'});
+    pas($('gsFe'), () => C().fe, v => ecrireCoupe(im, 'fe', v), {mini: 0, maxi: 20, saut: .5, unite: ' s'});
+    pas($('gsFs'), () => C().fs, v => ecrireCoupe(im, 'fs', v), {mini: 0, maxi: 20, saut: .5, unite: ' s'});
+    confirmer($('gsSuppr'), () => { const U = usages(im); if(U.length){ etat('Ce son est utilisé (' + U.join(' ; ') + ') : retire-le d’abord de ces pages.', 'err'); return; }
+      if(ecSon && ecSon.id === im.id && window.Sons) Sons.taireEssai();
+      const i = P.images.indexOf(im); if(i >= 0) P.images.splice(i, 1); P.jeux.forEach(j => { j.images = (j.images || []).filter(x => x !== im.id); }); gsOuvert = ''; changer(true); rendreGalSons(); etat('Son supprimé.', 'ok'); });
+  }
+}
+function importerSon(ch, prov){ gsChImport = ch || ''; if(prov !== undefined) gsProv = prov;
+  if(!cle){ ouvrirCle('Pour ajouter un son, il faut d’abord ta clé GitHub (une fois sur cet appareil) : le son va sur ton site.'); return; }
+  $('gsFichier').click(); }
+$('gsBox').addEventListener('click', ev => {
+  const t = ev.target;
+  const ec = t.closest('[data-gec]'); if(ec){ ecouterSon(ec, ec.dataset.gec); return; }
+  const ou = t.closest('[data-gou]'); if(ou){ gsOuvert = gsOuvert === ou.dataset.gou ? '' : ou.dataset.gou; rendreGalSons(); return; }
+  const ip = t.closest('[data-gimp]'); if(ip){ importerSon(ip.dataset.gimp); return; }
+  if(t.closest('#gsImporter')){ importerSon(''); return; }
+  if(t.closest('#gsPixabay')){ gsProv = 'pixabay'; const L = $('gsProv'); if(L) liste(L, PROV_SONS, gsProv, v => { gsProv = v; }); return; }   // le lien s'ouvre ; le prochain mp3 vient de Pixabay
+  if(t.closest('#gsIncompetech')){ gsProv = 'incompetech'; const L = $('gsProv'); if(L) liste(L, PROV_SONS, gsProv, v => { gsProv = v; }); return; }
+  if(t.closest('#gsGem')){ gmOuvert = !gmOuvert; rendreGalSons(); if(gmOuvert){ const z = $('gmStyle'); if(z) z.focus(); } return; }
+  if(t.closest('#gmEcrire')){ ecrirePromptGem(); return; }
+  if(t.closest('#gmCopier')){ const v = String(GM.prompt || '').trim(); if(!v){ etat('Le prompt est vide : « L’IA écrit le prompt » d’abord.', 'err'); return; } copierTexte(v).then(ok => etat(ok ? 'Prompt copié ✓ : colle-le dans Gemini.' : 'Copie impossible ici : sélectionne le prompt et copie-le.', ok ? 'ok' : 'err')); return; }
+  if(t.closest('#gmOuvrir')){ gsProv = 'gemini'; return; }
+  if(t.closest('#gmImporter')){ importerSon('', 'gemini'); return; }
+  if(t.closest('#gsChap')){ const c = {id: nouvelId('cs'), nom: 'Nouveau chapitre'}; P.chapSons.push(c); changer(true); rendreGalSons(); const z = document.querySelector('[data-gch="' + c.id + '"]'); if(z){ z.focus(); const r = document.createRange(); r.selectNodeContents(z); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } return; }
+});
+$('gsBox').addEventListener('input', ev => {
+  const t = ev.target;
+  if(t.id === 'gmStyle'){ GM.style = t.value; return; }
+  if(t.id === 'gmPrompt'){ GM.prompt = t.value; return; }
+  const ch = t.closest('[data-gch]'); if(ch){ const c = trouver(P.chapSons, ch.dataset.gch); if(c){ c.nom = ch.textContent.replace(/\s+/g, ' ').trim(); changer(false); } return; }
+  const f = t.closest('[data-gk]'); if(!f) return; const im = trouver(P.images, f.dataset.gs); if(!im) return;
+  const k = f.dataset.gk, v = (f.tagName === 'TEXTAREA' ? f.value : f.textContent).replace(k === 'prompt' ? /[ \t]+/g : /\s+/g, ' ').trim();
+  if(k === 'nom') im.nom = v || 'Son'; else if(v) im[k] = v; else delete im[k];
+  if(k === 'auteur' || k === 'licence'){ const c = document.querySelector('[data-gcr="' + im.id + '"]'), cr = creditSon(im); if(c){ c.textContent = 'Crédit : ' + cr; c.hidden = !cr; } }
+  changer(false);
+});
+$('gsBox').addEventListener('keydown', ev => { const t = ev.target; if((ev.key === 'Enter' && t.isContentEditable) || ev.key === 'Escape' && t.isContentEditable){ ev.preventDefault(); t.blur(); } });
+$('gsBox').addEventListener('focusout', ev => { const t = ev.target; if(t.isContentEditable && t.dataset.gk === 'nom'){ const im = trouver(P.images, t.dataset.gs); if(im && !t.textContent.trim()) t.textContent = im.nom; } });
+$('gsFichier').onchange = async ev => {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if(!f || enCours) return;
+  if(sorteFichier(f) !== 'son'){ etat('Ce fichier n’est pas un son : prends un mp3.', 'err'); return; }
+  const lourd = tropLourd(f); if(lourd){ etat(lourd, 'err'); return; }
+  const prov = gsProv, ch = gsChImport && P.chapSons.some(c => c.id === gsChImport) ? gsChImport : (P.chapSons.some(c => c.id === 'cs-fond') ? 'cs-fond' : (P.chapSons[0] || {}).id || '');
+  enCours = true; etat('Envoi du son sur ton site…');
+  try{
+    const im0 = await envoyerFichier(f, '');
+    const im = normImage(Object.assign(im0, PROV_INFO[prov] ? PROV_INFO[prov]() : {}, ch ? {sonCh: ch} : {}));
+    P.images.push(im); gsOuvert = im.id; changer(true); rendreGalSons(); srcSon(im.id);
+    const c = trouver(P.chapSons, ch); etat('Son ajouté ✓' + (c ? ' (dans « ' + (c.nom || 'Sans titre') + ' »)' : '') + (prov === 'incompetech' ? ' : crédit « ' + creditSon(im) + ' »' : prov === 'gemini' ? ' : ' + DROITS_GEM : ''), 'ok');
+  }catch(r){ etat(await raisonFichier(r, f), 'err'); }
+  finally{ enCours = false; gsChImport = ''; }
+};
+
 function rendreVoix(){
   const box = $('listeVoix'); if(!VOIX.length){ box.innerHTML = '<p class="aide">Chargement des voix…</p>'; return; }
   const qui = id => P.personnages.filter(p => p.voix === id).map(p => p.nom || 'sans nom');
@@ -10149,6 +10357,29 @@ const GESTE_F = 'Touche-la pour la choisir, fais-la glisser pour la déplacer, t
 const GESTE_T = 'Touche-la pour la choisir, fais-la glisser pour la déplacer, tire le rond blanc pour l\'agrandir. Touche-la une 2e fois pour écrire son nom. Clic droit (appui long sur le téléphone) : ses réglages.';
 const typeCourant = () => (elCourant() || {}).type;
 const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une fonction qui la donne)] ; la chose la plus précise gagne
+  // V111 : la Galerie des sons, Gemini, la Chronologie des musiques
+  ['[data-g=sons]', 'La Galerie des sons', 'Tes musiques et tes bruitages, rangés par chapitres (Bruitages, Musiques de fond, d’introduction, type film). Chaque son : ▶ pour l’écouter, son titre, son auteur, sa licence, sa source.'],
+  ['#gsImporter', 'Importer un mp3', 'Choisis un mp3 sur l’appareil : il va sur ton site, dans la galerie. « Il vient de » remplit ses crédits (Incompetech : « Kevin MacLeod (incompetech.com), licence CC BY 4.0 »).'],
+  ['#gsProv', 'Il vient de', 'D’où vient le prochain mp3 importé : Pixabay, Incompetech, Gemini, ou ailleurs. Ses crédits se remplissent tout seuls ; tu peux les changer sur place.'],
+  ['#gsPixabay', 'Chercher sur Pixabay', 'Ouvre la musique libre de Pixabay. Télécharge le mp3, puis « ＋ Importer un mp3 » : il vient de Pixabay.'],
+  ['#gsIncompetech', 'Chercher sur Incompetech', 'Ouvre les musiques de Kevin MacLeod (licence CC BY 4.0 : il faut le citer). L’import remplit son crédit.'],
+  ['#gsGem', 'Créer une musique avec Gemini', 'Décris le style en quelques mots : l’IA écrit le prompt (ambiance, instruments, tempo), tu le copies dans Gemini, puis tu importes le mp3.'],
+  ['#gmEcrire', 'L’IA écrit le prompt', 'D’après tes mots : l’ambiance, les instruments, le tempo. Jamais le nom d’une œuvre ou d’un compositeur.'],
+  ['#gmCopier', 'Copier le prompt', 'Le prompt va dans le presse-papiers : colle-le dans Gemini.'],
+  ['#gmOuvrir', 'Ouvrir Gemini', 'Ouvre Gemini dans un nouvel onglet : colle le prompt, demande la musique, télécharge le mp3.'],
+  ['#gmImporter', 'Importer le mp3 de Gemini', 'Il garde sa source « Gemini (Lyria) », le prompt, et la mention « Droits commerciaux incertains : jeu offert seulement ».'],
+  ['.gs-ec', 'Écouter', 'Un toucher : il joue (■). Un second : il s’arrête. Un seul son à la fois.'],
+  ['.gs-titre', 'Son titre', 'Écris-le directement ici.'],
+  ['.gs-meta', 'Ses crédits', 'Son auteur, sa licence, sa source : écris-les directement ici. Ils partent avec le jeu.'],
+  ['.gs-plus', 'Ses réglages', 'Son chapitre, le prompt et la mention (Gemini), couper le début et la fin avec un fondu, le supprimer.'],
+  ['.gs-ch-nom', 'Le titre du chapitre', 'Écris-le directement ici.'],
+  ['.gs-ch-imp', 'Un mp3 dans ce chapitre', 'Importe un mp3 rangé directement dans ce chapitre.'],
+  ['#gsChap', 'Un chapitre', 'Un nouveau chapitre de sons ; écris son titre.'],
+  ['#gsDeb, #gsFin', 'Couper', 'Le son commence et finit là, à la lecture (Fin à 0 : jusqu’au bout). Le fichier ne change pas.'],
+  ['#gsFe, #gsFs', 'Les fondus', 'Le son monte doucement au début, et baisse doucement à la fin.'],
+  ['.vx-ec', 'Écouter sans choisir', 'Un toucher : il joue ; un second : il s’arrête. Touche son nom pour le choisir.'],
+  ['#cEnch', 'Le fondu enchaîné', 'En arrivant sur cette page, la musique monte pendant que celle de la page d’avant baisse, en autant de secondes (0 : d’un coup).'],
+  ['#cBaisse', 'Pendant une vidéo ou une voix', 'La musique baisse de 12 dB pendant une vidéo avec le son, une voix ou une bande son, puis remonte en douceur. « Elle ne baisse pas » l’éteint.'],
   ['#jFam [data-jf=compte]', 'Le compte de l’utilisateur', 'Le compte rattaché à ce jeu, et ses réponses du parcours : chacune va dans sa case du jeu. Ce que tu as écrit toi-même n’est jamais remplacé.'],   // V108
   ['[data-lc=lier]', 'Rattacher à ce compte', 'Le jeu va avec le compte de cette adresse (il doit déjà exister) : ses réponses arrivent ici, et le jeu se range dans les jeux des utilisateurs.'],
   ['[data-lc=creer]', 'Créer ce compte', 'Un nouveau compte à cette adresse, rattaché au jeu. Son mot de passe se donne dans ☰ ➜ Les comptes créateurs (« Donner un mot de passe ») ; il ne s’affiche jamais.'],
@@ -10544,7 +10775,7 @@ function modeAide(on, garder){
 })();
 try{ modeAide(localStorage.getItem(K_AIDE) === '1', false); }catch(e){}
 
-window.Atelier = Object.freeze({LIEN_PF, stockageEssai: v => { const j = P.jeux[0]; if(!j) return null; if(v !== undefined){ j.nom = v; changer(true); } return j.nom; },   // V110 : l'essai de la copie dans IndexedDB
+window.Atelier = Object.freeze({LIEN_PF, sons: () => JSON.parse(JSON.stringify(P.images.filter(im => im.type === 'son'))), chapSons: () => JSON.parse(JSON.stringify(P.chapSons || [])), /* V111 : pour l'essai */ prompt: () => GM.prompt, resoudre: id => resoudre(trouver(P.jeux, id) || jeuCourant(), true), stockageEssai: v => { const j = P.jeux[0]; if(!j) return null; if(v !== undefined){ j.nom = v; changer(true); } return j.nom; },   // V110 : l'essai de la copie dans IndexedDB
   apercusAuto: id => apercusAuto(trouver(P.jeux, id)), apercuEnCours: () => apTourne || Object.values(apEnCours).some(Boolean), ouvrirJeu: id => ouvrirJeu(id), ouvrirPage: id => ouvrirPage(id), vue: () => vueAct(), assurerFin: id => { const j = trouver(P.jeux, id); return j ? assurerFin(j, histDe(j), []) && true : false; }, rangerFin: id => { const j = trouver(P.jeux, id); if(j) rangerFin(j); }, demandePlateau: (id, pid) => { const j = trouver(P.jeux, id), p = j && toutes(j).find(q => q.id === pid); return p && p.enigme ? demandePlateau(j, p, p.enigme) : ''; },   // V109 : pour les essais
    ciblesPf: (j, id, R) => ciblesPf(j, id, R).map(c => ({k: c.k, lib: c.lib, v: c.v, ou: c.ou})), appliquerPf, conceptDuJeu, voirCompteJ: id => { const j = P.jeux.find(x => x.id === id); if(j) voirCompteJ(j); }, jeux: () => P.jeux, ouvrirDemande, chargerDemandes: () => { demT = 0; return chargerDemandes(); },   // V108
   chevauchements: () => chevauchements(), rangerIci: async () => { const p = pageCourante(); if(!p) return null; await mesurerPage(p); const n = rangerPage(p, bougeTout); changer(true); appliquer(); rendreMiseEnPage(); await attendreMs(500); return {n, chev: chevauchements(p)}; }, mesurerPage: () => mesurerPage(pageCourante()), aFaire: id => aFaireDe(id ? trouver(P.jeux, id) : jeuCourant(), id ? null : pageCourante()).map(s => ({n: s.n, quoi: s.quoi, page: s.page, idee: s.idee})), demandesFlow: id => demandesFlow(id ? trouver(P.jeux, id) : jeuCourant()), controlerFlow: id => controlerFlow(id ? trouver(P.jeux, id) : jeuCourant()), mdLeger: t => mdLeger(t), styleJeu: id => { const j = id ? trouver(P.jeux, id) : jeuCourant(); return j ? {style: j.style || '', phrase: phraseStyle(j), texte: styleTexte(j), bible: bibleJeu(j).includes('Je t’invite à regarder les différents styles'), videos: bibleJeu(j).includes('Plan 1 (0–8 s)') && systemeVideos(j, histDe(j)).includes('pas un plan qui donne à peine l’eau à la bouche')} : null; },   // V107

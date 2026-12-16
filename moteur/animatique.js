@@ -85,5 +85,5 @@ function lecteur(A, o){ style(); o = o || {}; const n = document.createElement('
   montrer(); return n; }
 /* une vignette (le 1er plan, un peu avancé) */
 function vignette(A){ const s = el('svg', {viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true'}); if(ok(A)) dessiner(s, A.plans[0], .6); return s; }
-window.Animatique = {version: 110, W, H, MAX, norm, ok, dessiner, lecteur, vignette, style};
+window.Animatique = {version: 111, W, H, MAX, norm, ok, dessiner, lecteur, vignette, style};
 })();

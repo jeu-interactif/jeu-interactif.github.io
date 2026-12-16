@@ -20,5 +20,5 @@ function versCadre(cadre, sinon){ const w = cadre && cadre.contentWindow; if(!w)
   const id = Math.random().toString(36).slice(2), fin = setTimeout(() => { removeEventListener('message', rep); if(sinon) sinon(); }, 700);
   function rep(ev){ if(ev.origin !== location.origin || !ev.data || ev.data.t !== 'retourFait' || ev.data.id !== id) return; removeEventListener('message', rep); clearTimeout(fin); if(!ev.data.ok && sinon) sinon(); }
   addEventListener('message', rep); try{ w.postMessage({t: 'retour', id}, location.origin); }catch(e){ clearTimeout(fin); removeEventListener('message', rep); if(sinon) sinon(); } }
-window.Retour = {version: 110, garder, avis, versCadre};
+window.Retour = {version: 111, garder, avis, versCadre};
 })();

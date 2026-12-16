@@ -941,30 +941,31 @@ const plH = n => +n > 1 ? ' heures' : ' heure';
 const pourDire = t => String(t || '').replace(/(\d{1,2})\s*h\s*(\d{2})/g, (m, h, mn) => h + plH(h) + (mn === '00' ? '' : ' ' + mn))   // « 20 h 15 » : vingt heures quinze
   .replace(/(\d{1,2})\s*h(?![a-zà-ÿ0-9])/gi, (m, h) => h + plH(h)).replace(/[«»"]/g, ' ').replace(/\s+/g, ' ').trim();
 let parole = null;   // ce qui parle en ce moment : {fin} (et {a} : un son enregistré)
-function taire(){ const p = parole; parole = null; if(p && p.a) try{ p.a.pause(); p.a.removeAttribute('src'); p.a.load(); }catch(e){} if(peutParler) try{ speechSynthesis.cancel(); }catch(e){} if(p && p.fin) p.fin(); }
+const baisseV = on => { try{ if(window.Sons && Sons.baisser) Sons.baisser('voix', on); }catch(e){} };   // V111 : pendant qu'une voix parle, la musique de la page baisse
+function taire(){ const p = parole; parole = null; if(p) baisseV(false); if(p && p.a) try{ p.a.pause(); p.a.removeAttribute('src'); p.a.load(); }catch(e){} if(peutParler) try{ speechSynthesis.cancel(); }catch(e){} if(p && p.fin) p.fin(); }
 function jouerSon(src, fin){   // V61 : une voix enregistrée (un son de la galerie) ; fin() quand c'est fini ou arrêté
   taire(); if(!src || typeof Audio !== 'function') return false;
-  const a = new Audio(src), moi = {fin, a}; parole = moi;
-  const fini = () => { if(parole === moi){ parole = null; if(fin) fin(); } };
+  const a = new Audio(src), moi = {fin, a}; parole = moi; a.__sons = true; baisseV(true);
+  const fini = () => { if(parole === moi){ parole = null; baisseV(false); if(fin) fin(); } };
   a.onended = fini; a.onerror = fini;
   try{ const r = a.play(); if(r && r.catch) r.catch(fini); }catch(e){ fini(); return false; }
   return true;
 }
-const sonDe = im => im && im.type === 'son' && im.src ? im.src : '';
+const sonDe = im => { if(im && im.type === 'son' && im.src && im.coupe && window.Sons && Sons.regler) Sons.regler(im.src, im.coupe); return im && im.type === 'son' && im.src ? im.src : ''; };   // V111 : sa coupe (début, fin, fondus) suit le son
 function ecouterEnreg(im, texte, voix, fin){ const s = sonDe(im); return s ? jouerSon(s, fin) : dire(texte, voix, fin); }   // V61 : l'enregistrement (pas « ecouter » : une énigme a déjà sa fonction ecouter, qui la cachait) s'il y en a un, sinon la voix de l'appareil
 function dire(texte, voix, fin){   // lit le texte, phrase par phrase (Chrome coupe les longs textes) ; fin() quand c'est fini ou arrêté
   taire(); if(!peutParler) return false;
   const T = VOIX.find(v => v.id === voix) || VOIX.find(v => v.id === 'femme'), moi = {fin}, v = voixFr(T.genre);
   const morceaux = (pourDire(texte).match(/[^.!?…;:]+[.!?…;:]*/g) || []).map(s => s.trim()).filter(Boolean);
   if(!morceaux.length) return false;
-  parole = moi; let i = 0;
+  parole = moi; baisseV(true); let i = 0;
   const suite = () => {
     if(parole !== moi) return;
-    if(i >= morceaux.length){ parole = null; if(fin) fin(); return; }
+    if(i >= morceaux.length){ parole = null; baisseV(false); if(fin) fin(); return; }
     const u = new SpeechSynthesisUtterance(morceaux[i++]);
     u.lang = v ? v.lang : 'fr-FR'; if(v) u.voice = v; u.pitch = T.hauteur; u.rate = T.debit;
     u.onend = suite; u.onerror = suite;
-    try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){ parole = null; if(fin) fin(); }
+    try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){ parole = null; baisseV(false); if(fin) fin(); }
   };
   suite(); return true;
 }
@@ -3831,6 +3832,6 @@ function rejouer(inst, page, reps, sts){ if(!inst || typeof inst.geste !== 'func
   const E = sts && typeof sts === 'object' && sts[page] && typeof sts[page] === 'object' ? sts[page] : {};
   Object.keys(E).forEach(k => { const g = E[k]; if(g && typeof g === 'object') try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} });
   const L = reps && Array.isArray(reps[page]) ? reps[page] : []; L.forEach(g => { try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} }); }
-window.Enigmes = {PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 110, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 111, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, ecranLa, ECRAN_TEL, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();

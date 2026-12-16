@@ -984,6 +984,45 @@ a.menu-item{color:inherit;text-decoration:none}   /* V55 : la page d'exemple de 
 .ligne-coul,.ligne-voix{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0}
 .ligne-voix .dd-btn{min-width:150px}
 /* V63 : une seule liste pour la voix : à gauche les voix de l'appareil, à droite les voix enregistrées ; elle reste ouverte pour en essayer plusieurs */
+/* V111 : la Galerie des sons (chapitres, ▶ / ■, crédits écrits sur place, Pixabay, Incompetech, Gemini, couper et fondre) */
+#p-sons{max-width:860px}
+.gs-outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+a.gs-lien{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.gs-prov{display:inline-flex;align-items:center;gap:6px}.gs-prov .lib{font-size:13px;color:var(--soft);margin:0}
+.gs-ch{display:flex;align-items:baseline;gap:10px;margin:22px 0 4px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.gs-ch-nom{font:700 21px/1.2 "Cormorant Garamond",Georgia,serif;outline:none;min-width:2ch}
+.gs-ch-nom[contenteditable]:focus{color:var(--acc)}
+.gs-ch small{color:var(--soft);font-size:12.5px}
+.gs-ch .petit{min-height:28px;font-size:13px;padding:0 10px}.gs-ch .gs-ch-imp{margin-left:auto}
+.gs-son{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.gs-ec{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--acc);background:transparent;color:var(--acc);font-size:13px;padding:0;display:grid;place-items:center;margin-top:1px}
+.gs-ec.joue{background:var(--acc);color:#06201a}
+.gs-txt{flex:1;min-width:0}
+.gs-titre{font-weight:600;font-size:15px;outline:none}
+.gs-titre:focus,.gs-meta [contenteditable]:focus,.gs-detail [contenteditable]:focus{color:var(--acc)}
+.gs-duree{color:var(--soft);font-size:12px;margin-left:6px}
+.gs-meta{font-size:12.5px;color:var(--soft);margin-top:2px;line-height:1.5}.gs-meta [contenteditable]{outline:none}
+.gs-meta .gs-sep{opacity:.5;margin:0 5px}
+.gs-credit{display:block;font-size:12px;color:var(--acc);font-style:normal;margin-top:1px}
+.gs-droits{display:block;font-size:12px;color:var(--warn);font-style:normal}
+.gs-plus{flex:none;background:none;border:0;color:var(--soft);font-size:18px;padding:0 6px;min-height:30px;line-height:1}
+.gs-plus[aria-expanded="true"]{color:var(--acc)}
+.gs-detail{margin:2px 0 12px 44px;padding:6px 0 4px 12px;border-left:2px solid var(--line)}
+.gs-detail .ligne-pas{flex-wrap:wrap}
+.gs-detail textarea{width:100%;box-sizing:border-box}
+.gs-mention{outline:none;font-size:14px;display:inline-block;min-width:8ch}
+[data-ph]:empty::before{content:attr(data-ph);color:#6c7a75;font-style:italic}
+.gs-gem{margin:0 0 14px;padding:10px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gs-gem textarea{width:100%;box-sizing:border-box;margin:4px 0 8px}
+.gs-gem .gs-outils{margin:4px 0 6px}
+.vx-it{display:flex;align-items:center;gap:2px}
+.vx-it > button[data-vx]{position:relative;display:flex;align-items:center;flex:1;min-height:30px;margin:0;padding:3px 26px 3px 22px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:400;text-align:left;line-height:1.25;cursor:pointer}
+.vx-it > button[data-vx]:hover,.vx-it > button[data-vx]:focus-visible{background:#1d332d;outline:none}
+.vx-it > button[data-vx][aria-pressed="true"]{background:rgba(124,196,176,.16)}
+.vx-it > button[data-vx][aria-pressed="true"]::before{content:'✓';position:absolute;left:7px;color:var(--acc);font-weight:700}
+.vx-it > button[data-vx].joue::after{content:'♪';position:absolute;right:9px;color:#d9a25b}
+.vx-ec{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid rgba(124,196,176,.45);background:transparent;color:var(--acc);font-size:10px;padding:0;display:grid;place-items:center;cursor:pointer}
+.vx-ec.joue{background:var(--acc);color:#06201a}
 .voix-menu{flex-direction:row!important;align-items:flex-start;gap:0!important;padding:6px 4px!important}
 .voix-menu.deux{max-width:min(560px,96vw)}
 .vx-col{display:flex;flex-direction:column;gap:1px;min-width:150px;flex:1 1 auto;padding:0 4px}
@@ -1401,7 +1440,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V110.1</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V111</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1426,7 +1465,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=110"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=111"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1607,6 +1646,12 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
       <textarea id="idees" placeholder="Décris le lieu, l'heure, l'ambiance, ce qui bouge…"></textarea>
     </section>
 
+    <section id="p-sons" role="region" aria-labelledby="gsTitre" hidden>
+      <h2 id="gsTitre">Galerie des sons</h2>
+      <div id="gsBox"></div>
+      <input type="file" id="gsFichier" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus" hidden>
+    </section>
+
     <section id="p-persos" role="region" aria-labelledby="peTitre" hidden>
       <h2 id="peTitre">Galerie des personnages</h2>
       <div id="persos"></div>
@@ -1734,18 +1779,18 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=110"></script>
-<script src="qr.js?v=110"></script>
+<script src="../decors/manoir.js?v=111"></script>
+<script src="qr.js?v=111"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=110"></script>
-<script src="../moteur/sons.js?v=110"></script>
-<script src="../moteur/parcours.js?v=110"></script>
-<script src="../moteur/ecran.js?v=110"></script>
-<script src="../moteur/projet.js?v=110"></script>
-<script src="stock.js?v=110"></script>
-<script src="../moteur/retour.js?v=110"></script>
-<script src="../moteur/pochette.js?v=110"></script>
-<script src="../moteur/animatique.js?v=110"></script>
-<script src="atelier.js?v=110"></script>
+<script src="../moteur/enigmes.js?v=111"></script>
+<script src="../moteur/sons.js?v=111"></script>
+<script src="../moteur/parcours.js?v=111"></script>
+<script src="../moteur/ecran.js?v=111"></script>
+<script src="../moteur/projet.js?v=111"></script>
+<script src="stock.js?v=111"></script>
+<script src="../moteur/retour.js?v=111"></script>
+<script src="../moteur/pochette.js?v=111"></script>
+<script src="../moteur/animatique.js?v=111"></script>
+<script src="atelier.js?v=111"></script>
 </body>
 </html>

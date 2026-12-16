@@ -196,17 +196,17 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V110</p>
-<script src="/decors/manoir.js?v=110"></script>
-<script src="/atelier/qr.js?v=110"></script>
-<script src="/moteur/enigmes.js?v=110"></script>
-<script src="/moteur/sons.js?v=110"></script>
-<script src="/moteur/parcours.js?v=110"></script>
-<script src="/moteur/ecran.js?v=110"></script>
-<script src="/moteur/relais.js?v=110"></script>
-<script src="/moteur/retour.js?v=110"></script>
-<script src="/moteur/pochette.js?v=110"></script>
-<script src="/moteur/animatique.js?v=110"></script>
+<p class="ver" id="ver">V111</p>
+<script src="/decors/manoir.js?v=111"></script>
+<script src="/atelier/qr.js?v=111"></script>
+<script src="/moteur/enigmes.js?v=111"></script>
+<script src="/moteur/sons.js?v=111"></script>
+<script src="/moteur/parcours.js?v=111"></script>
+<script src="/moteur/ecran.js?v=111"></script>
+<script src="/moteur/relais.js?v=111"></script>
+<script src="/moteur/retour.js?v=111"></script>
+<script src="/moteur/pochette.js?v=111"></script>
+<script src="/moteur/animatique.js?v=111"></script>
 <script>
 (function(){
 'use strict';
@@ -1230,23 +1230,29 @@ function sonsPage(p, seul){   // p : la page qui s'ouvre (null : plus rien) ; se
   if(!window.Sons) return 0;
   const L = p && !MENEUR && !fige() ? (p.sons || []).filter(s => s && srcSonore(s.son) && (!seul || s.id === seul) && sonMien(p, s)) : [];
   const garde = new Set(); let fin = 0;
+  /* V111 (Luc : « un fond sonore qui change de page passe en fondu enchaîné : l'un baisse pendant que l'autre monte ») : en jouant, une musique de la galerie qui arrive
+     sur une page monte pendant que celle d'avant baisse, en s.enchaine secondes (2 s si rien n'est réglé ; 0 : d'un coup) */
+  const ench = !edition && !seul && sonsJ.size ? L.reduce((m, s) => Math.max(m, enchaineDe(s)), 0) : 0;
   L.forEach(s => {
     const src = srcSonore(s.son); let cle = src; while(garde.has(cle)) cle += '#'; garde.add(cle);
-    const d = Math.max(0, +s.delai || 0), a = s.apparition === 'fondu' ? dureeDe(s, 'fondu', 'duree') : 0, vol = VOL_SON[s.volume] || VOL_SON.moyen;
+    const d = Math.max(0, +s.delai || 0), vol = VOL_SON[s.volume] || VOL_SON.moyen;
+    let a = s.apparition === 'fondu' ? dureeDe(s, 'fondu', 'duree') : 0;
     let o = sonsJ.get(cle);
     const continuer = !!(o && o.ctrl && !o.ctrl.fini && !d && !a && !seul);   // le même fond sonore sur la page d'avant : il continue
     if(o){ o.t.forEach(clearTimeout); if(!continuer && o.ctrl) o.ctrl.arreter(.25); }
     if(!continuer){ o = {t: []}; sonsJ.set(cle, o); } else o.t = [];
     o.s = s;
     if(continuer) o.ctrl.volume(vol, .6);
-    else o.t.push(setTimeout(() => { o.ctrl = Sons.jouer(src, {volume: vol, boucle: s.boucle !== false, fondu: a}); }, d*1000));
+    else { if(ench && !d && enchaineDe(s)) a = Math.max(a, enchaineDe(s));   // V111 : le fondu enchaîné : elle monte pendant que l'autre baisse
+      const fa = a; o.t.push(setTimeout(() => { o.ctrl = Sons.jouer(src, {volume: vol, boucle: s.boucle !== false, fondu: fa, baisse: s.baisse !== false}); }, d*1000)); }   // V111 : baisse sous les vidéos et les voix (sauf « Non »)
     fin = Math.max(fin, (d + a)*1000);
     if(repart(s)){ const sa = Math.max(0, +s.sortieA || 0), sd = s.sortie === 'fondu' ? dureeDe(s, 'fondu', 'sortieDuree') : 0;
       o.t.push(setTimeout(() => { if(o.ctrl) o.ctrl.arreter(sd); }, sa*1000)); fin = Math.max(fin, (sa + sd)*1000); }
   });
-  sonsJ.forEach((o, k) => { if(!garde.has(k)){ o.t.forEach(clearTimeout); if(o.ctrl) o.ctrl.arreter(fonduSons); sonsJ.delete(k); } });
+  sonsJ.forEach((o, k) => { if(!garde.has(k)){ o.t.forEach(clearTimeout); if(o.ctrl) o.ctrl.arreter(ench || fonduSons); sonsJ.delete(k); } });
   return fin;
 }
+const enchaineDe = s => s && s.enchaine !== undefined ? Math.max(0, Math.min(10, +s.enchaine || 0)) : (/^[ae]:/.test(String(s && s.son || '')) ? 0 : 2);   // V111
 function sonTransition(tr){ const src = tr && srcSonore(tr.son); if(src && window.Sons && !MENEUR && (edition || videosIci())) Sons.jouer(src, {volume: VOL_SON[tr.volume] || .7, boucle: false}); }
 function montrer(id){ finirEcrire(); if(ATT && ATT.page && ATT.page !== id) finAttente(); if(VOIR && id !== VOIR.cible) VOIR = null; if(window.Enigmes && Enigmes.fermerGrand) Enigmes.fermerGrand(); if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
 /* ---------- passer d'une page à l'autre (V29, Luc : « on clique et soudain, la page devient trouble et elle se retransforme en une autre page ») ----------
@@ -1780,7 +1786,7 @@ window.Jeu = {
     ['reecouter', 'envoyer'].concat(window.ECRAN_COMMUN ? ['ecran'] : []).forEach(k => { const x = document.createElement('span'), al = E.allureT(env.t[k]);   /* V104 D : « Lire sur l'écran commun » */ x.className = al.cls; x.style.cssText = al.style; x.dataset.envt = k; const s = document.createElement('span'); s.className = 'contenu'; s.textContent = (k === 'reecouter' ? '↻ ' : '') + env[k]; x.appendChild(s); a.appendChild(x); });
     o.n.appendChild(a); },
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
-  version: 110, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
+  version: 111, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
   page: () => pageCourante() && pageCourante().id,
   pageDonnees: () => pageCourante() || null,
@@ -1835,7 +1841,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=110';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=111';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

@@ -30,7 +30,8 @@ function resoudre(P, j, enLigne, apercuSrc){
     const im = trouver(P.images, e.image); if(!im) return;
     imgs[im.id] = im.type === 'photo' ? {type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + extDe(im) : (AP[im.id] || im.fichier)}
                 : im.type === 'video' ? {type: 'video', nom: im.nom, src: enLigne ? im.fichier : (AP[im.id] || im.fichier), affiche: enLigne ? im.affiche : (AP[im.id + '#a'] || im.affiche)}
-                : im.type === 'son' ? {type: 'son', nom: im.nom, src: enLigne ? im.fichier : (AP[im.id] || im.fichier), duree: im.duree || 0}   // V61 : une voix enregistrée
+                : im.type === 'son' ? Object.assign({type: 'son', nom: im.nom, src: enLigne ? im.fichier : (AP[im.id] || im.fichier), duree: im.duree || 0}, im.coupe ? {coupe: clone(im.coupe)} : {},   // V61 : une voix enregistrée ; V111 : sa coupe (début, fin, fondus)
+                    im.auteur || im.licence || im.source ? {credit: {auteur: im.auteur || '', licence: im.licence || '', source: im.source || ''}} : {})   // V111 : ses crédits partent avec le jeu
                                       : {type: 'dessin', nom: im.nom, base: im.base, reglages: Object.assign(clone(im.reglages || {}), {fige: false})};
   }));
   const ici = s => s && !/^(data|blob):/.test(s) ? '../atelier/' + s : s;
@@ -50,7 +51,7 @@ function resoudre(P, j, enLigne, apercuSrc){
     imgs[id] = Object.assign({}, im, {reglages: Object.assign({}, im.reglages, e.reglages || {}, {fige: !!e.fixe})});
     e.image = id;
   }));
-  return {nom: j.nom, pages, images: imgs, id: j.id, pochette: j.pochette && typeof j.pochette === 'object' ? clone(j.pochette) : undefined, /* V109 : la pochette à découverte */ parcours: j.parcours && typeof j.parcours === 'object' ? clone(j.parcours) : undefined, ecran: j.ecran && typeof j.ecran === 'object' ? clone(j.ecran) : undefined,   // V102 : l'écran commun
+  return {nom: j.nom, pages, images: imgs, id: j.id, credits: Object.values(imgs).filter(x => x.type === 'son' && x.credit).map(x => Object.assign({titre: x.nom}, x.credit)), /* V111 : les crédits des sons */ pochette: j.pochette && typeof j.pochette === 'object' ? clone(j.pochette) : undefined, /* V109 : la pochette à découverte */ parcours: j.parcours && typeof j.parcours === 'object' ? clone(j.parcours) : undefined, ecran: j.ecran && typeof j.ecran === 'object' ? clone(j.ecran) : undefined,   // V102 : l'écran commun
       // V102 : le parcours du jeu personnalisé (son style, ses textes)
           personnages: (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean).map(p => ({id: p.id, nom: p.nom, affiche: p.affiche || '', role: p.role || '', couleur: p.couleur, voix: p.voix,
             resume: p.resume || '', histoire: p.histoire || '', photo: p.photo || '', pion: p.pion || '', video: p.video || '', enreg: p.enreg || '', timbre: p.timbre || 'femme'})),   // V41 : sa fiche ; V61 : son histoire enregistrée

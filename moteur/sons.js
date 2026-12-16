@@ -3,7 +3,11 @@
    les fonds sonores et les sons de passage, fabriqués par le code (Web Audio) : rien à télécharger, gratuit, les mêmes sur tous les appareils.
    Sons.jouer(source, o) : source : 'a:<ambiance>' (elle dure tant qu'on ne l'arrête pas), 'e:<effet>' (un son court), ou le lien d'un son de la galerie ;
    o : {volume (0 à 1), boucle (un son de la galerie), fondu (s), fin()} ; rend {arreter(fondu), volume(v, fondu), fini}.
-   Sons.essai(source, fin) : l'écouter dans l'atelier (une ambiance : 10 s). Chargé par l'atelier et le moteur (jeux finis compris : /moteur/sons.js). */
+   Sons.essai(source, fin) : l'écouter dans l'atelier (une ambiance : 10 s). Chargé par l'atelier et le moteur (jeux finis compris : /moteur/sons.js).
+   V111 (Luc, 15-16/12 : « jamais de départ sec ni de fin sèche […] quand une vidéo avec son se lance (ou une voix, un témoignage), la musique de fond baisse petit à petit
+   pour lui laisser la place, puis remonte doucement à la fin ») : o.baisse : ce son passe par le bus des musiques (bus), qui baisse de 12 dB tant qu'une vidéo avec le son,
+   un son de la page (<audio>) ou une voix (Sons.baisser(cle, oui) : Enigmes.dire, jouerSon) parle, puis remonte en douceur. o.coupe (ou Sons.regler(src, coupe)) :
+   {debut, fin, fe, fs} : un son de la galerie joué de debut à fin (s), avec un fondu d'entrée (fe) et de sortie (fs), sans recouper le fichier. */
 (function(){
 'use strict';
 const AMB = [
@@ -29,7 +33,8 @@ const VOLUMES = {doux: .35, moyen: .6, fort: .9};
 const NOMS = {}; AMB.forEach(a => { NOMS['a:' + a.id] = a.nom; }); EFFETS.forEach(a => { NOMS['e:' + a.id] = a.nom; });
 const nom = s => NOMS[s] || '';
 
-let ctx = null, sortie = null, bruitB = null, ana = null;
+let ctx = null, sortie = null, bruitB = null, ana = null, bus = null;   // V111 : bus : les musiques (elles baissent sous les vidéos et les voix)
+const BAISSE = Math.pow(10, -12/20), REG = new Map(), raisons = new Set(), medias = new Set(), ACTIFS = new Set();   // V111 : -12 dB ≈ 0,25 ; REG : src → sa coupe
 function C(){
   if(ctx) return ctx;
   const K = window.AudioContext || window.webkitAudioContext; if(!K) return null;
@@ -37,8 +42,25 @@ function C(){
   sortie = ctx.createDynamicsCompressor();   // plusieurs sons à la fois ne saturent pas
   sortie.threshold.value = -14; sortie.ratio.value = 4; sortie.connect(ctx.destination);
   ana = ctx.createAnalyser(); ana.fftSize = 2048; sortie.connect(ana);   // pour l'essai : le niveau de ce qui sort
+  bus = ctx.createGain(); bus.gain.value = (raisons.size || medias.size) ? BAISSE : 1; bus.connect(sortie);
   return ctx;
 }
+/* V111 : la musique baisse (-12 dB en 0,6 s) tant que quelque chose parle, puis remonte en douceur (1,5 s) */
+const baisseOn = () => raisons.size > 0 || medias.size > 0;
+function majBaisse(){
+  if(!ctx || !bus) return;
+  const g = bus.gain, t = ctx.currentTime, on = baisseOn();
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? BAISSE : 1, t + (on ? .6 : 1.5));
+}
+function baisser(cle, on){ cle = String(cle || 'voix'); if(on) raisons.add(cle); else raisons.delete(cle); majBaisse(); }
+const parle = m => !m.__sons && !m.muted && !m.paused && !m.ended && m.readyState > 0;   // une vidéo ou un son de la page qui joue AVEC le son
+function suivreMedia(e){ const m = e.target; if(!(typeof HTMLMediaElement === 'function' && m instanceof HTMLMediaElement) || m.__sons) return;
+  const avant = medias.size; if(parle(m)) medias.add(m); else medias.delete(m); if(medias.size !== avant) majBaisse(); }
+['play', 'playing', 'pause', 'ended', 'emptied', 'volumechange', 'abort'].forEach(k => document.addEventListener(k, suivreMedia, true));
+function normCoupe(c){ if(!c || typeof c !== 'object') return null; const n = v => Math.max(0, Math.round((+v || 0)*10)/10);
+  const r = {debut: n(c.debut), fin: n(c.fin), fe: Math.min(20, n(c.fe)), fs: Math.min(20, n(c.fs))}; if(r.fin && r.fin <= r.debut) r.fin = 0;
+  return r.debut || r.fin || r.fe || r.fs ? r : null; }
+function regler(src, c){ if(!src) return; const r = normCoupe(c); if(r) REG.set(String(src), r); else REG.delete(String(src)); }
 function reveiller(){ if(ctx && ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {}); }   // le navigateur attend que le joueur touche l'écran
 ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, reveiller, {capture: true, passive: true}));
 document.addEventListener('visibilitychange', () => { if(!ctx) return; if(document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {}); });   // l'appli rangée : silence
@@ -182,13 +204,15 @@ function jouer(src, o){
   const m = /^([ae]):(.+)$/.exec(src), fab = m ? (m[1] === 'a' ? AMBF : EFFF)[m[2]] : null;
   if(m && !fab) return null;
   const c = C(), vol = Math.max(0, Math.min(1, o.volume == null ? .6 : +o.volume)), fo = Math.max(0, +o.fondu || 0);
-  const k = {fini: false, noeuds: [], timers: new Set(), fins: [], g: null, a: null};
+  const k = {fini: false, noeuds: [], timers: new Set(), fins: [], g: null, a: null, cg: null, src, baisse: !!o.baisse};
+  const cp = m ? null : normCoupe(o.coupe) || REG.get(src) || null;   // V111 : le début, la fin, les fondus d'un son de la galerie
   const finir = () => {   // tout s'arrête, sans bruit
     k.timers.forEach(clearTimeout); k.timers.clear(); k.fins.forEach(f => f()); k.fins = [];
     k.noeuds.forEach(n => { try{ n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} }); k.noeuds = [];
     if(k.a){ try{ k.a.pause(); k.a.removeAttribute('src'); k.a.load(); }catch(e){} }
     if(k.g) try{ k.g.disconnect(); }catch(e){}
     if(c && k.attente) c.removeEventListener('statechange', k.attente);
+    ACTIFS.delete(ctrl);
   };
   const ctrl = {
     get fini(){ return k.fini; },
@@ -196,25 +220,39 @@ function jouer(src, o){
       if(k.g && c){ const t = c.currentTime; k.g.gain.cancelScheduledValues(t); k.g.gain.setValueAtTime(k.g.gain.value, t); k.g.gain.linearRampToValueAtTime(0, t + d); setTimeout(finir, d*1000 + 60); }
       else if(k.a && !c){ k.a.pause(); finir(); } else finir();
       if(o.fin) o.fin(); },
-    volume(v, f){ if(k.fini || !k.g || !c) return; const t = c.currentTime; k.g.gain.cancelScheduledValues(t); k.g.gain.setValueAtTime(k.g.gain.value, t); k.g.gain.linearRampToValueAtTime(Math.max(0, Math.min(1, +v)), t + Math.max(.03, +f || 0)); }
+    volume(v, f){ if(k.fini || !k.g || !c) return; const t = c.currentTime; k.g.gain.cancelScheduledValues(t); k.g.gain.setValueAtTime(k.g.gain.value, t); k.g.gain.linearRampToValueAtTime(Math.max(0, Math.min(1, +v)), t + Math.max(.03, +f || 0)); },
+    etat(){ return {src: k.src, fini: k.fini, gain: k.g ? k.g.gain.value : null, coupe: cp, gainCoupe: k.cg ? k.cg.gain.value : null, temps: k.a ? k.a.currentTime : null, baisse: k.baisse, fondu: fo}; }   // V111 : pour l'essai
   };
+  ACTIFS.add(ctrl);
   if(!c){   // un appareil sans Web Audio : seulement les sons de la galerie
     if(m || typeof Audio !== 'function') return null;
-    const a = new Audio(src); a.loop = !!o.boucle; a.volume = vol; k.a = a; a.onended = () => { if(!k.fini){ k.fini = true; finir(); if(o.fin) o.fin(); } };
+    const a = new Audio(src); a.__sons = true; a.loop = !!o.boucle; a.volume = vol; k.a = a; if(cp && cp.debut) a.addEventListener('loadedmetadata', () => { try{ a.currentTime = cp.debut; }catch(e){} }, {once: true}); a.onended = () => { if(!k.fini){ k.fini = true; finir(); if(o.fin) o.fin(); } };
     try{ const r = a.play(); if(r && r.catch) r.catch(() => {}); }catch(e){}
     return ctrl;
   }
-  const g = c.createGain(); g.gain.value = 0; g.connect(sortie); k.g = g;
+  const g = c.createGain(); g.gain.value = 0; g.connect(o.baisse && bus ? bus : sortie); k.g = g;   // V111 : une musique de la page passe par le bus (elle baisse sous les voix)
   const lancer = () => {
     if(k.fini) return;
     const t = c.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.max(.04, fo));
     if(m && m[1] === 'a') fab(g, k);
     else if(m){ const d = fab(g, k); plus_tard(k, (d + .3)*1000, () => { k.fini = true; finir(); if(o.fin) o.fin(); }); }
     else {
-      const a = new Audio(src); a.loop = !!o.boucle; a.preload = 'auto'; k.a = a;
-      try{ const s = c.createMediaElementSource(a); s.connect(g); }catch(e){ a.volume = vol; }
-      a.onended = () => { if(!k.fini){ k.fini = true; finir(); if(o.fin) o.fin(); } };
-      a.onerror = a.onended;
+      const a = new Audio(src); a.__sons = true; a.loop = !!o.boucle && !cp; a.preload = 'auto'; k.a = a;
+      const cg = c.createGain(); cg.gain.value = cp && cp.fe ? 0 : 1; cg.connect(g); k.cg = cg;   // V111 : les fondus de la coupe
+      try{ const s = c.createMediaElementSource(a); s.connect(cg); }catch(e){ a.volume = vol; }
+      const finSon = () => { if(!k.fini){ k.fini = true; finir(); if(o.fin) o.fin(); } };
+      if(cp){   // V111 : de cp.debut à cp.fin, fondu d'entrée (fe) et de sortie (fs) ; en boucle : il repart de cp.debut, avec son fondu d'entrée
+        const entree = () => { const t = c.currentTime; k.sortie = false; cg.gain.cancelScheduledValues(t); cg.gain.setValueAtTime(cp.fe ? 0 : 1, t); if(cp.fe) cg.gain.linearRampToValueAtTime(1, t + cp.fe); };
+        const repartir = () => { try{ a.currentTime = cp.debut; }catch(e){} entree(); try{ const r = a.play(); if(r && r.catch) r.catch(() => {}); }catch(e){} };
+        if(cp.debut) a.addEventListener('loadedmetadata', () => { try{ a.currentTime = cp.debut; }catch(e){} }, {once: true});
+        entree();
+        const iv = setInterval(() => { if(k.fini || a.paused) return; const F = cp.fin > cp.debut ? Math.min(cp.fin, a.duration || Infinity) : (a.duration || Infinity), x = a.currentTime;
+          if(cp.fs && !k.sortie && isFinite(F) && x >= F - cp.fs){ k.sortie = true; const t = c.currentTime; cg.gain.cancelScheduledValues(t); cg.gain.setValueAtTime(cg.gain.value, t); cg.gain.linearRampToValueAtTime(0, t + Math.max(.03, F - x)); }
+          if(isFinite(F) && cp.fin > cp.debut && x >= F - .03){ if(o.boucle) repartir(); else { a.pause(); finSon(); } } }, 40);
+        k.fins.push(() => clearInterval(iv));
+        a.onended = () => { if(o.boucle && !k.fini) repartir(); else finSon(); };
+      } else a.onended = finSon;
+      a.onerror = finSon;
       try{ const r = a.play(); if(r && r.catch) r.catch(() => {}); }catch(e){}
     }
   };
@@ -234,5 +272,7 @@ function essai(src, fin){   // l'atelier : écouter un son de la liste (une ambi
 }
 function niveau(){ if(!ana) return 0; const d = new Float32Array(ana.fftSize); ana.getFloatTimeDomainData(d); let x = 0; for(const v of d) x += v*v; return Math.sqrt(x/d.length); }   // l'essai : on entend quelque chose ?
 const etat = () => ctx ? ctx.state : 'aucun';
-window.Sons = {version: 110, AMB, EFFETS, VOLUMES, nom, jouer, essai, taireEssai, reveiller, niveau, etat};
+const etatBaisse = () => ({on: baisseOn(), raisons: [...raisons], medias: medias.size, gain: bus ? Math.round(bus.gain.value*1000)/1000 : 1, cible: BAISSE});   // V111 : pour l'essai
+const actifs = () => [...ACTIFS].map(c => c.etat());
+window.Sons = {version: 111, AMB, EFFETS, VOLUMES, nom, jouer, essai, taireEssai, reveiller, niveau, etat, baisser, regler, etatBaisse, actifs, BAISSE, coupeDe: src => REG.get(String(src || '')) || null, normCoupe};
 })();
