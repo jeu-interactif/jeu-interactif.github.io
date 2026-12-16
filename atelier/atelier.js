@@ -3022,6 +3022,8 @@ function rendreFiche(){
   }
   if(bouge) h += `<div class="oui-non"><span id="lfAnime">L'image</span><div class="seg" id="fAnime" role="group" aria-labelledby="lfAnime"></div></div>`;
   if(imF && imF.type === 'video' && !e.fixe) h += `<div class="oui-non"><span id="lfSon">Le son</span><div class="seg" id="fSon" role="group" aria-labelledby="lfSon"></div></div>`;   // V35
+  if(imF && imF.type === 'video' && !e.fixe && e.son) h += `<div class="oui-non"><span id="lfFois">On peut la voir</span><div class="seg" id="fFois" role="group" aria-labelledby="lfFois"></div></div>`
+    + (+e.fois ? `<div class="champ"><span class="lib">Quand elle a été vue</span><textarea rows="1" class="t1" id="fFoisTxt" autocomplete="off" placeholder="Tu as vu la vidéo. Souviens-toi de ce que tu as vu !">${esc(e.foisTexte || '')}</textarea></div>` : '');   // V113 : la vidéo vue N fois (V112) : son nombre et son message se règlent ici
   if(imF && imF.type === 'video' && e.son && !e.fixe) h += envoiElUI(e);   // V95 : vue sur un téléphone, elle s'envoie à un autre
   if(dessin) h += '<div class="reglages-el" id="fReglages"></div>';
   if(e.type === 'image') h += htmlEffet(e, e.id);   // V66
@@ -3094,6 +3096,8 @@ function rendreFiche(){
   if($('fMontrer')){ const fm = $('fMontrer'); fm.oninput = () => { if(fm.value.trim()) e.montrer = fm.value; else delete e.montrer; changer(); }; }   // V43 ; V56 : le storyboard, dans le carré
   if(bouge) seg($('fAnime'), [[false, 'Animée'], [true, 'Fixe']], () => !!e.fixe, v => { if(v) e.fixe = true; else delete e.fixe; changer(true); rendreFiche(); });
   if($('fPoch')) seg($('fPoch'), [[false, 'Non'], [true, 'Va dans la pochette']], () => !!e.pochette, v => { if(v) e.pochette = true; else delete e.pochette; changer(true); });   // V109 (point 20)
+  if($('fFois')) seg($('fFois'), [[0, 'Sans limite'], [1, '1 fois'], [2, '2 fois'], [3, '3 fois']], () => +e.fois || 0, v => { if(v) e.fois = v; else delete e.fois; changer(true); rendreFiche(); });   // V113
+  if($('fFoisTxt')) $('fFoisTxt').oninput = ev => { const t = ev.target.value.replace(/\n/g, ' '); if(t.trim()) e.foisTexte = t; else delete e.foisTexte; changer(); };
   if($('fSon')) seg($('fSon'), [[false, 'Sans, en boucle'], [true, 'Avec, une fois']], () => !!e.son, v => { if(v) e.son = true; else delete e.son; changer(true); rendreFiche(); });   // V95 : avec le son, « Envoyer vers » se règle dessous   // V35 : un personnage qui parle
   if(dessin){
     const r = $('fReglages');
@@ -10735,6 +10739,8 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#fReglages', 'Ses réglages', 'L\'heure, les nuages, la brume… pour cette image, sur cette page. La galerie garde les siens.'],
   ['#fPlein', 'En fond', 'Oui : l\'image couvre tout l\'écran, derrière tout le reste.'],
   ['#toNom', 'Son nom', 'Ce qui est écrit sur la touche : touche-le pour l\'écrire. Tu peux aussi l\'écrire dans l\'aperçu : touche-la une 2e fois.'],
+  ['#fFois', 'On peut la voir', 'Combien de fois le joueur peut voir cette vidéo. Après, la touche ↻ disparaît et ce message s’affiche (un indice peut redonner une écoute).'],
+  ['#fFoisTxt', 'Quand elle a été vue', 'Le message montré au joueur quand il a vu la vidéo autant de fois que permis.'],
   ['#crReprendre', 'La liste à jour', 'Tu as récrit la liste des crédits, et le jeu a changé depuis (un son, une image…). Touche pour reprendre la liste faite d’après le jeu.'],
   ['#fEcrit', 'Le texte', 'Ce qui est écrit. Tu peux aussi l\'écrire directement dans l\'aperçu : touche-le une 2e fois.'],
   ['#chrJouer', 'Jouer la page', 'L\'aperçu joue la page depuis son ouverture (0 s) : chaque fond, chaque élément arrive et repart à son heure ; un trait blanc avance sur la ligne du temps.'],
