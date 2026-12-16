@@ -5652,7 +5652,7 @@ function ajouterPageDe(type, q){
   }
   else { let n = j.pages.filter(x => !x.type).length; while(j.pages.some(x => x.nom === 'Tableau ' + n)) n++; p = pageVide('Tableau ' + n); if(famille === 'enigme' || famille === 'param' || famille === 'persos') famille = 'fond'; }
   if(estPerso(j) && persoVue === 'espace'){ p.hors = true; p.espace = true; }   // V104 F : une page ajoutée dans l'espace de jeu y reste (hors des étapes du parcours)
-  j.pages.push(p); sel.page = p.id; sel.el = null;
+  j.pages.splice(finPages(j), 0, p); sel.page = p.id; sel.el = null;   // V113 : avant la page « Crédits » si elle est la dernière (elle reste à la fin)
   changer(true); rendreCote(); choisirOnglet('page');
   return p;
 }
@@ -7067,9 +7067,10 @@ function assurerFin(j, H, faits){ const dit = s => { if(faits) faits.push(s); };
   const i = H.tableaux.indexOf(v); if(i !== H.tableaux.length - 1){ H.tableaux.splice(i, 1); H.tableaux.push(v); }
   return {f, v}; }
 /* l'énigme finale puis la victoire, en dernier dans les pages ; la réponse de l'énigme finale calculée (si elle l'est encore) */
+const finPages = j => { const L = j.pages || [], d = L[L.length - 1]; return d && d.credits ? L.length - 1 : L.length; };   // V113 : la place « à la fin » : avant la page « Crédits » quand elle est la dernière
 function rangerFin(j, H){ H = H || histDe(j); const L = j.pages || [], vx = H.tableaux.find(x => x.fin === 'victoire'), fx = H.enigmes.find(e => e.fin === 'finale');
   const pv = vx && L.find(p => p.ia === vx.id), pf = (fx && L.find(p => p.ia === fx.id)) || L.find(p => p.type === 'enigme' && p.enigme && p.enigme.finale);
-  [pf, pv].forEach(p => { if(!p) return; const i = L.indexOf(p); if(i >= 0){ L.splice(i, 1); L.push(p); } });
+  [pf, pv].forEach(p => { if(!p) return; const i = L.indexOf(p); if(i >= 0){ L.splice(i, 1); L.splice(finPages(j), 0, p); } });   // V113 : la page « Crédits » (si elle est la dernière) reste après la victoire
   if(pf && pf.enigme && !pf.enigme.finale) pf.enigme.finale = {auto: true};
   majFinale(j); }
 function majFinale(j){ if(!window.Pochette) return false; const E = QE(); let ch = false;
@@ -9662,7 +9663,7 @@ function reprendreTableau(t){   // une copie du tableau archivé, à la fin du j
   p.id = nouvelId('pg');
   p.elements.forEach(e => { ids[e.id] = nouvelId('e'); e.id = ids[e.id]; if(e.fonction && (e.fonction.type === 'page' || e.fonction.type === 'voir') && !trouver(toutes(j), e.fonction.cible)) e.fonction = {type: 'rien'}; });
   ['tel', 'pc'].forEach(f => { const m = {}; Object.keys(p.mises[f] || {}).forEach(k => { if(ids[k]) m[ids[k]] = p.mises[f][k]; }); p.mises[f] = m; });
-  j.pages.push(p); sel.page = p.id; sel.el = null;
+  j.pages.splice(finPages(j), 0, p); sel.page = p.id; sel.el = null;   // V113 : avant la page « Crédits » si elle est la dernière (elle reste à la fin)
   changer(true); rendreCote(); choisirOnglet('page');
   etat('« ' + (p.nom || 'Sans nom') + ' » est ajouté en dernière page.', 'ok'); setTimeout(montrerEtat, 4000);
 }
