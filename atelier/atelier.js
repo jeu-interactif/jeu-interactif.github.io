@@ -6452,9 +6452,11 @@ function poserTableaux(H, o){ if(!o || !Array.isArray(o.tableaux)) return false;
 /* V114 (Luc, 16/12 : « les fiches de personnages ont été mises l'une sur l'autre, alors que je le voulais dans les onglets » ; « il a écrit des doublons pour les personnages […]
    il améliore le personnage qui est déjà dedans ») : les personnes du jeu (j.gens, venues du parcours, avec leurs photos de base) et les personnages de l'histoire (H.personnages)
    ne font qu'UNE liste, en onglets. Un même nom n'a qu'un onglet : les doublons sont réunis (le 1er garde sa place ; ses cases vides prennent ce que l'autre avait). */
-const persoDeGens = (H, g) => H.personnages.find(x => (g.pf && x.pf === g.pf) || (x.gid && x.gid === g.id)) || H.personnages.find(x => memeNom(x.nom, g.prenom) && String(g.prenom || '').trim());
+const motsN = t => String(t || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+const prenomPareil = (a, b) => { const A = motsN(a), B = motsN(b); if(!A.length || !B.length) return false; return A.join(' ') === B.join(' ') || (A.length === 1 && A[0] === B[0]) || (B.length === 1 && B[0] === A[0]); };   // V114 : « Lise » (le parcours) est « Lise Morel » (l'histoire), comme pour ses photos (flGens)
+const persoDeGens = (H, g) => H.personnages.find(x => (g.pf && x.pf === g.pf) || (x.gid && x.gid === g.id)) || H.personnages.find(x => !x.gid && prenomPareil(x.nom, g.prenom)) || H.personnages.find(x => prenomPareil(x.nom, g.prenom));
 function gensDePerso(j, H, x, creer){ const G = Array.isArray(j.gens) ? j.gens : (j.gens = []);
-  let g = G.find(y => y.sorte !== 'animal' && y.sorte !== 'piece' && ((x.gid && y.id === x.gid) || (x.pf && y.pf === x.pf))) || G.find(y => y.sorte !== 'animal' && y.sorte !== 'piece' && String(x.nom || '').trim() && memeNom(y.prenom, x.nom));
+  let g = G.find(y => y.sorte !== 'animal' && y.sorte !== 'piece' && ((x.gid && y.id === x.gid) || (x.pf && y.pf === x.pf))) || G.find(y => y.sorte !== 'animal' && y.sorte !== 'piece' && prenomPareil(y.prenom, x.nom));
   if(!g && creer){ g = {id: nouvelId('g'), sorte: 'personnage', prenom: x.nom || '', age: x.age || '', details: x.role || '', photos: {}}; if(x.pf) g.pf = x.pf; G.push(g); }
   if(g && x.gid !== g.id) x.gid = g.id; return g; }
 function unirPersos(j, H){ let ch = false; const L = LST.persosH, A = H.personnages, plein = v => String(v == null ? '' : v).trim() !== '';
@@ -9636,6 +9638,9 @@ function fenPfAtelier(k, o){   // une fenêtre du parcours, dessinée dans l'ate
     const a = b.dataset.pfa; if(a === 'fermer'){ (o.fermer || (() => z.remove()))(); return; } const f = (o.actions || {})[a]; if(f) f(etatP, z); });
   return z; }
 function ouvrirDemAtelier(j, manques){   // les personnes du jeu (leurs côtés), l'animal, les pièces, « Autre »
+  if(window.Parcours){ const H = histDe(j); unirPersos(j, H); H.personnages.forEach(x => { if(String(x.nom || '').trim() && estFamille(j, x)) gensDePerso(j, H, x, true); });   // V114 : chaque personnage de la famille - ami a sa ligne
+    const rg = g => { const i = H.personnages.findIndex(x => x.gid === g.id); return i < 0 ? 999 : i; }, G0 = Array.isArray(j.gens) ? j.gens : [], PP = G0.filter(g => g.sorte !== 'animal' && g.sorte !== 'piece').sort((a, b) => rg(a) - rg(b));
+    const R = PP.concat(G0.filter(g => g.sorte === 'animal'), G0.filter(g => g.sorte === 'piece')); G0.splice(0, G0.length, ...R); }   // les personnages d'abord, dans l'ordre des onglets, puis l'animal, puis les pièces
   const T = motsPf(), G = Array.isArray(j.gens) ? j.gens : [], A = window.Parcours ? Parcours.ANGLES : [], AC = window.Parcours ? Parcours.ANGLES_CHIEN : [];
   const np = g => G.filter(x => x.sorte !== 'animal' && x.sorte !== 'piece').indexOf(g) + 1;
   let items = G.filter(g => g.sorte !== 'piece' || (g.prenom || '').trim() || Object.keys(g.photos || {}).length).map(g => ({id: g.id, gid: g.id, sorte: g.sorte === 'animal' ? 'animal' : g.sorte === 'piece' ? 'piece' : 'personnage', court: g.prenom || '',
@@ -9682,7 +9687,7 @@ async function suivreDemAtelier(j, vite){   // ce qui est arrivé : les photos �
         if(!r.suite) break; de = r.suite; }
       if(!x.recu){ x.recu = 1; change = true; } }
     if(change) changer(true);
-    rendreGens();
+    rendreGens(); if(change && $('jPersosH') && $('jPersosH').offsetParent) rendreListeH('persosH');   // V114 : les photos reçues se voient dans l'onglet du personnage
     const a = D.find(x => x.recu && !x.vu); if(a && !$('pfaVoile')) messageDemAtelier(j, a);
   })().finally(() => { demCharge = null; });
   return demCharge; }
@@ -11074,7 +11079,7 @@ window.Atelier = Object.freeze({LIEN_PF, v113: {credits: id => texteCredits(trou
   photoFlow: async ref => { ref = String(ref || ''); if(ref.indexOf('dem:') === 0){ const j = jeuCourant(); if(!DEMPH[ref] && j) await suivreDemAtelier(j, true); return DEMPH[ref] || ''; }   // V104 E : une photo demandée à quelqu'un
     if(ref.indexOf('srv:') === 0){ try{ await lireConcept(ref.split(':')[1]); }catch(e){} return srcGens(ref); } return flUrl(ref); },   // V104 partie C : l'adresse d'une photo d'origine
   bulleSB: () => window.__bulleSB ? window.__bulleSB() : '',
-  syntheseJeu: () => syntheseJeu(jeuCourant()), bibleJeu: () => bibleJeu(jeuCourant()), continuerSeul: () => continuerSeul(), enCours: () => !!AUTO, validerOps: o => validerOps(jeuCourant(), o), appliquerOpsEssai: ops => appliquerOps(jeuCourant(), ops), famLucEssai: t => { FAM_LUC = String(t || ''); }, systemePage: () => systemePage(jeuCourant(), histDe(jeuCourant()), pageCourante()), remplirGPT: (id, t) => { const p = trouver(jeuCourant().pages, id); if(!p || !p.enigme) return false; const o = lireGPT(t); if(!o) return false; finSolution(); remplirGPT(p, o); assurerBlocs(p); GPT[p.id] = {fait: sansFenP(QE().normaliser(p.enigme))}; changer(true); rafraichir(); return true; },   // l'essai : ce que fait l'op « remplir_enigme »
+  syntheseJeu: () => syntheseJeu(jeuCourant()), bibleJeu: () => bibleJeu(jeuCourant()), continuerSeul: () => continuerSeul(), enCours: () => !!AUTO, validerOps: o => validerOps(jeuCourant(), o), appliquerOpsEssai: ops => appliquerOps(jeuCourant(), ops), famLucEssai: t => { FAM_LUC = String(t || ''); }, jeuOuvertEssai: () => jeuCourant(), rafraichirEssai: () => { changer(false); rendreGens(); rendreListeH('persosH'); }, systemePage: () => systemePage(jeuCourant(), histDe(jeuCourant()), pageCourante()), remplirGPT: (id, t) => { const p = trouver(jeuCourant().pages, id); if(!p || !p.enigme) return false; const o = lireGPT(t); if(!o) return false; finSolution(); remplirGPT(p, o); assurerBlocs(p); GPT[p.id] = {fait: sansFenP(QE().normaliser(p.enigme))}; changer(true); rafraichir(); return true; },   // l'essai : ce que fait l'op « remplir_enigme »
   demanderIA: t => demanderIA(t), assurerVideoTexte: p => assurerVideoTexte(p), assurerBlocs: p => assurerBlocs(p), ponctuer: t => ponctuer(t), joint: (a, t, b) => joint(a, t, b), mdLeger: t => mdLeger(t), creerJeuUtil: u => creerJeuUtil(normUtil(u)), sansEtoiles: t => sansEtoiles(t)});   // V91 : la dictée   // V39 : pour les essais (outils/essai_atelier.py) : la conversion d'une page d'avant
 /* V98 (Luc, sur sa tablette : « j'ai du mal à faire défiler l'aperçu du téléphone, la plupart du temps je déplace le contenu ; je veux faire défiler le contenu en faisant défiler
    sur la zone vide à droite ou à gauche du téléphone ») : autour du téléphone (ou de l'ordinateur, ou des 4 téléphones de « Répartir », le plus proche), la molette, le doigt
