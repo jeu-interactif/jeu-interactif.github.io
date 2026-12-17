@@ -9796,7 +9796,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1222', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1223', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9804,7 +9804,7 @@ async function majJeanoClaude(G){
   const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.splice(i, 1, d.jeu);
   changer(false); try{ rendreMenu(); if(typeof sel !== 'undefined' && sel.jeu === d.jeu.id) ouvrirJeu(d.jeu.id); }catch(e){} }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ majJeanoClaude(G); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1222', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1223', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
@@ -9925,7 +9925,7 @@ function voirCompteJ(j){ fermerMenu(); ouvrirJeu(j.id); choisirOnglet('jeu'); ch
 
 /* ---------- V102 : « Les personnages du jeu » (Luc : « les personnages déclarés dans le parcours, avec leurs photos, dans l'atelier ; leurs photos deviennent les photos de base
    (image, vidéos, aquarelle) ; on peut aussi les ajouter à la main ») : dans « Le jeu » → « Les personnages », au-dessus des propositions de l'IA. j.gens. ---------- */
-function srcGens(ref){ ref = String(ref || ''); if(ref.indexOf('dem:') === 0){ if(!DEMPH[ref]){ const j = jeuCourant(); if(j) suivreDemAtelier(j, true); } return DEMPH[ref] || ''; } if(ref.indexOf('srv:') === 0){ const [, id, c, i, a] = ref.split(':'), k = CONCEPTS[id]; if(!k){ if(!srcGens.vu) srcGens.vu = {}; if(!srcGens.vu[id]){ srcGens.vu[id] = 1; lireConcept(id).then(() => { rendreGens(); if($('jPersosH') && $('jPersosH').offsetParent) rendreListeH('persosH'); }).catch(() => {}); } return ''; }   // V114 : les photos de base sont aussi dans les onglets des personnages
+function srcGens(ref){ ref = String(ref || ''); if(ref.indexOf('dem:') === 0){ if(!DEMPH[ref]){ const id = ref.split(':')[1], j = P.jeux.find(g => (g.demandes || []).some(x => x.id === id)) || jeuCourant(); if(j) suivreDemAtelier(j, true); } return DEMPH[ref] || ''; } if(ref.indexOf('srv:') === 0){ const [, id, c, i, a] = ref.split(':'), k = CONCEPTS[id]; if(!k){ if(!srcGens.vu) srcGens.vu = {}; if(!srcGens.vu[id]){ srcGens.vu[id] = 1; lireConcept(id).then(() => { rendreGens(); if($('jPersosH') && $('jPersosH').offsetParent) rendreListeH('persosH'); }).catch(() => {}); } return ''; }   // V114 : les photos de base sont aussi dans les onglets des personnages
     const x = (((k.reponses || {})[c] || [])[+i] || {}); return (x.photos || {})[a] || ''; }
   const im = trouver(P.images, ref); return im ? vign(im) : ''; }
 function rendreGens(){
@@ -9945,12 +9945,15 @@ function rendreGens(){
   z.innerHTML = qTitre('L’animal et les pièces') + (j.origine ? `<p class="aide">Venues du parcours${j.origine.compte ? ' (' + esc(j.origine.compte) + ')' : ''} : leurs photos restent sur le serveur du jeu, jamais sur le site public.</p>` : '')
     + G.map((g, i) => g.sorte === 'animal' || g.sorte === 'piece' ? fiche(g, i) : '').join('') + '<div class="rangee"><button type="button" class="petit" data-ga="animal">＋ Un animal</button><button type="button" class="petit" data-ga="piece">＋ Une pièce</button></div>'
     + (Array.isArray(j.demAutres) && j.demAutres.length ? `<p class="q-partie-t">${esc(motsPf().recuAutres || 'Les autres photos reçues')}</p><div class="gens-phs gens-autres">${j.demAutres.map(r => `<figure class="gens-ph"><img alt="" src="${esc(srcGens(r))}"><figcaption>${esc(DEMLIB[r] || '')}</figcaption></figure>`).join('')}</div>` : '')   // V122.1 : les photos reçues qui ne sont pas celles d'une personne (souvenirs, objets…)
+    + (() => { const A = P.jeux.filter(x => x !== j && (x.demandes || []).some(d => d.recu && !(j.demandes || []).some(y => y.id === d.id)));   // V122.3 (Luc : « que tu les mettes dans ta version aussi ») : les photos reçues pour un autre jeu
+      return A.length ? `<p class="q-partie-t">Les photos reçues pour un autre jeu</p><p class="q-aide">Elles vont sur les personnes du même prénom ; le reste dans « Les autres photos reçues ».</p><div class="rangee">${A.map(x => `<button type="button" class="petit" data-ga="copdem:${esc(x.id)}">Prendre celles de « ${esc(x.nom || 'Sans nom')} »</button>`).join('')}</div>` : ''; })()
     + `<button type="button" class="petit gens-dem" data-ga="demander">${esc(motsPf().demTouche || 'Demander les photos à quelqu’un')}</button>`   // V104 E : la même demande que dans le parcours
     + (Array.isArray(j.demandes) && j.demandes.length ? `<div class="gens-dems">${j.demandes.map(x => `<p class="aide">${esc(dateCourte(new Date(x.cree).toISOString()))} · ${esc((x.liste || []).map(y => y.lib).join(', '))} · ${x.recu ? (x.manques && x.manques.length ? 'une partie reçue' : 'tout est reçu ✓') : 'en attente'}</p>`).join('')}</div>` : '');
   if(Array.isArray(j.demandes) && (j.demandes.some(x => !x.recu || !x.vu) || (Array.isArray(j.demAutres) && j.demAutres.length))) suivreDemAtelier(j, false);   // V122.1 : les photos restées « autres » se rangent
   z.querySelectorAll('[data-gc]').forEach(t => t.oninput = () => { const g = G[+t.closest('[data-gi]').dataset.gi]; g[t.dataset.gc] = t.value; changer(true); });
   z.onclick = ev => { const b = ev.target.closest('button'); if(!b) return; const L = b.closest('[data-gi]'), g = L ? G[+L.dataset.gi] : null;
     if(b.dataset.ga === 'demander'){ ouvrirDemAtelier(j); return; }   // V104 E
+    if(b.dataset.ga.indexOf('copdem:') === 0){ const src = P.jeux.find(x => x.id === b.dataset.ga.slice(7)); if(src){ copierDemandes(src, j); b.disabled = true; b.textContent = 'Les photos arrivent…'; suivreDemAtelier(j, true).then(() => { rendreGens(); if($('jPersosH') && $('jPersosH').offsetParent) rendreListeH('persosH'); }); } return; }   // V122.3
     if(b.dataset.ga === 'perso' || b.dataset.ga === 'animal' || b.dataset.ga === 'piece'){ j.gens = G.concat({id: nouvelId('g'), sorte: b.dataset.ga === 'animal' ? 'animal' : b.dataset.ga === 'piece' ? 'piece' : 'personnage', prenom: '', photos: {}}); changer(true); rendreGens(); return; }
     if(b.dataset.ga === 'suppr' && g){ j.gens = G.filter(x => x !== g); changer(true); rendreGens(); return; }
     if(b.dataset.gp && g){ b.dataset.lph = b.dataset.gp; menuPhotoGens(j, b, () => g, rendreGens); } };
@@ -9967,6 +9970,8 @@ function menuPhotoGens(j, b, gDe, apres){ const a = b.dataset.lph, g0 = gDe(), a
    j.demandes = [{id, cree, liste, recu, vu, manques}] (l'id seul : le suivi, secret, n'est jamais écrit dans atelier.json ; il revient de /atelier/demandes) ---------- */
 const DEMPH = {};   // dem:<id>:<n> → data URL (en mémoire)
 const DEMLIB = {};   // V122.1 : dem:<id>:<n> → ce qui était demandé (« Lise », « Un objet précieux de la maison »)
+function copierDemandes(src, cible){ const D = Array.isArray(cible.demandes) ? cible.demandes : (cible.demandes = []);   // V122.3 : les demandes (et donc leurs photos) d'un jeu, aussi dans un autre ; le message n'y revient pas
+  (src.demandes || []).forEach(x => { if(x.recu && !D.some(y => y.id === x.id)) D.push(Object.assign(JSON.parse(JSON.stringify(x)), {vu: 1, recu: 0})); }); changer(true); }
 function gensDem(j, x, el){ const G = Array.isArray(j.gens) ? j.gens : []; const g = G.find(y => y.id === el); if(g) return g;
   const lib = ((x.liste || []).find(l => l.id === el) || {}).lib || ''; return lib ? G.find(y => y.sorte !== 'piece' && prenomPareil(y.prenom, lib)) || G.find(y => y.sorte === 'piece' && prenomPareil(y.prenom, lib)) || null : null; }
 let demSrv = null, demCharge = null;
@@ -10065,6 +10070,9 @@ async function photosArrivees(){ if(phEnCours || !IA_SRV || !cle) return; phEnCo
       const els = new Set((s.liste || []).map(y => y.id)), j = s.compte ? P.jeux.find(g => g.origine && g.origine.compteId === s.compte) : P.jeux.find(g => (g.gens || []).some(y => els.has(y.id)));
       if(!j) continue; j.demandes = (Array.isArray(j.demandes) ? j.demandes : []).concat({id, cree: +s.cree || Date.now(), liste: (s.liste || []).map(y => ({id: y.id, lib: y.lib})), recu: 0, vu: !s.compte && s.vu ? 1 : 0, ...(s.compte ? {compte: 1} : {})}); ch = true; }
     if(ch) changer(true);
+    P.graines = Array.isArray(P.graines) ? P.graines : [];   // V122.3 (Luc, 17/12 : « je voudrais que tu mettes les photos dans, pour Jeannot, l'exemple de Claude ») : une fois
+    { const ex = P.jeux.find(g => g.id === 'j-exemple-jeano'), src = P.jeux.find(g => g.id === 'jmxqise5s3yr' && (g.demandes || []).some(x => x.recu || S.some(s => s && s.envoye && s.suivi && s.suivi.slice(0, 16) === x.id)));
+      if(ex && src && !P.graines.includes('g-v1223-photos-jeano')){ (src.demandes || []).forEach(x => { if(!x.recu && S.some(s => s && s.envoye && s.suivi.slice(0, 16) === x.id)) x.recu = 1; }); copierDemandes(src, ex); P.graines.push('g-v1223-photos-jeano'); changer(true); try{ await suivreDemAtelier(ex, false, true); }catch(e){} } }
     for(const j of P.jeux.slice()){ if(!Array.isArray(j.demandes) || !(j.demandes.some(x => !x.vu && !TARD_PH.has(x.id)) || (Array.isArray(j.demAutres) && j.demAutres.length))) continue;   // V122.1 : aussi pour ranger les photos restées « autres »
       try{ await suivreDemAtelier(j, false, true); }catch(e){ continue; }
       for(const x of j.demandes){ if(x.recu && !x.vu && !TARD_PH.has(x.id)){ while($('pfaVoile')) await new Promise(ok => setTimeout(ok, 1500)); await new Promise(ok => messageDemAtelier(j, x, ok)); } } } }
