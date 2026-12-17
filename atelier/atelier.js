@@ -9936,7 +9936,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1228', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1229', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9952,8 +9952,16 @@ function allureV1226(){ const G = 'g-v1226-allure-jeano'; if(!P || !Array.isArra
     if(o && typeof o === 'object'){ for(const k of Object.keys(o)) o[k] = rep(o[k]); } return o; };
   P.jeux.filter(j => j.id === 'j-exemple-jeano').forEach(rep); P.personnages.filter(f => f && /^pf-xj-/.test(f.id)).forEach(rep);
   if(n) changer(true); }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1228', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+/* V122.9 (Luc, 18/12 : « J'ai essayé de marquer une dizaine ou quinzaine de fois que Adrien avait 13 ans et à chaque fois sur l'application, ça remet 12 ans ») : Adrien a 13 ans,
+   une fois, dans chaque jeu où il a encore 12 ans (l'onglet, la personne du jeu, sa fiche) ; et l'exemple de Claude lui donne 13 ans */
+function ageAdrienV1229(){ const G = 'g-v1229-adrien-13'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G); let n = 0;
+  const ad = t => /adrien/i.test(String(t || '')) && !/professeur/i.test(String(t || '')), a13 = t => String(t || '').replace(/\b12 ans\b/, '13 ans');
+  P.jeux.forEach(j => { (j.gens || []).forEach(g => { if(ad(g.prenom) && /\b12 ans\b/.test(g.age || '')){ g.age = a13(g.age); n++; } });
+    const H = j.histoireIA; if(H && Array.isArray(H.personnages)) H.personnages.forEach(x => { if(ad(x.nom) && /\b12 ans\b/.test(x.age || '')){ x.age = a13(x.age); n++; } }); });
+  P.personnages.forEach(f => { if(f && ad(f.nom) && /\b12 ans\b/.test(f.role || '')){ f.role = a13(f.role); n++; } });
+  if(n) changer(true); }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1229', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
@@ -9974,8 +9982,11 @@ async function pousserComptes(){ if(!cle || !IA_SRV || !P || !Array.isArray(P.je
 async function jeuDansCompte(j, k){ const o = j.origine || {}; if(!o.compteId) return;   // V116 : le jeu à sa place à lui dans le compte
   if(!k){ let avant = null; try{ avant = (await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId))).concept; }catch(e){} k = conceptDuJeu(j, avant); }
   return srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId) + '?jeu=' + encodeURIComponent(j.id), {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(k)}); }
-async function mettreDansCompte(j){ const o = j.origine || {}; if(!o.compteId) return;
+async function mettreDansCompte(j){ let o = j.origine || {}; if(!o.compteId) return;
   let avant = null; try{ avant = (await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId))).concept; }catch(e){}
+  /* V122.9 (Luc, 18/12 : Adrien remis à 12 ans à chaque fois) : ce que la personne a changé dans l'application (le compte, pas écrit par l'atelier) entre d'abord dans le jeu
+     (seulement les cases que Luc n'a pas changées dans l'atelier) ; avant, l'atelier renvoyait tout de suite ses anciennes valeurs par-dessus */
+  if(avant && avant.reponses && avant.depuis !== 'atelier'){ try{ const r = appliquerPf(j, o.compteId, avant); if(r && r.pris) changer(false); }catch(e){} o = j.origine || o; }
   const k = conceptDuJeu(j, avant), r = await srvAtelier('/atelier/concept/' + encodeURIComponent(o.compteId), {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(k)});
   try{ await jeuDansCompte(j, k); }catch(e){}   // V116 : aussi à sa place à lui (la liste « Mon espace »)
   delete CONCEPTS[o.compteId]; MAJ_PF[o.compteId] = r.maj; if(o.concept === o.compteId){ j.origine = Object.assign({}, o, {maj: r.maj}); }
