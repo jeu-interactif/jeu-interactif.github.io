@@ -675,7 +675,8 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
     if(id === 'texte'){ const T = VS('texte').filter(v => v.texte.trim()); return T.length > 1 ? T.reduce((n, v) => n + 16 + lignes(v.texte, cw/9.2)*25, 0) : 16 + lignes(X.texte, cw/9.2)*25; }
     if(id === 'son') return 64 + 50*(Math.ceil(Math.max(1, VS('son').length)/(pc ? 4 : 2)) - 1);   // V67 : la bande sonore (sa touche) ; la vidéo, en 16:9 ; V68 : une touche par bande sonore
     if(id === 'video') return Math.round(pc ? Math.min(w*9/16, H*.5) : w*9/16);
-    if(id === 'coupe') return hautCoupe(X, w);   // V120 : la feuille découpée (dans l'atelier : la feuille entière, pour 4 téléphones)
+    if(id === 'coupe') return hautCoupe(X, w);
+    if(id === 'code') return hautCode(X, w);   // V121 : le message codé   // V120 : la feuille découpée (dans l'atelier : la feuille entière, pour 4 téléphones)
     if(id === 'regles') return 76 + lignes(X.regles.texte, (cw - 34)/9.2)*25;
     if(id === 'heures') return 56;
     if(id === 'pieges') return 16 + lignes(X.pieges ? X.pieges.annonce : '', cw/9.2)*24;   // V73 : l'annonce des pièges
@@ -706,7 +707,7 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
   const pose = (b, x, y, w, h) => { r[idBloc(b.id)] = Object.assign({x: +(x/W*100).toFixed(1), y: +(y/H*100).toFixed(1), l: +(w/W*100).toFixed(1), h: +(h/H*100).toFixed(1), z: 0, taille: 16}, b.id === 'grille' ? {align: 'center'} : {}); };   // V48 : le plateau et sa touche, au centre
   const VV = k => window.Enigmes && Enigmes.versions ? Enigmes.versions(X, k).map(o => o.v) : [];   // V68 : plein si une de ses versions l'est
   const plein = b => b.id === 'photo' ? !!X.photo || VV('photo').some(v => v.photo) : b.id === 'texte' ? VV('texte').some(v => v.texte.trim()) || !!X.texte.trim() : b.id === 'indices' ? X.indices.some(t => t.trim())
-    : b.id === 'son' ? VV('son').some(v => v.texte.trim() || v.enreg) || !!(X.son.texte.trim() || X.son.enreg) : b.id === 'video' ? VV('video').some(v => v.video) || !!X.video.video : b.id === 'coupe' ? !videNeuf(X, 'coupe') : true;   // V67 ; V120
+    : b.id === 'son' ? VV('son').some(v => v.texte.trim() || v.enreg) || !!(X.son.texte.trim() || X.son.enreg) : b.id === 'video' ? VV('video').some(v => v.video) || !!X.video.video : b.id === 'coupe' ? !videNeuf(X, 'coupe') : b.id === 'code' ? !videNeuf(X, 'code') : true;   // V67 ; V120
   const L = X.blocs.filter(b => !b.cache && (plein(b) || b.id === 'photo')).concat(X.blocs.filter(b => b.cache || (!plein(b) && b.id !== 'photo')));   // cachés ou vides : à la suite, s'ils viennent un jour ; V39 : la photo garde sa place sous le titre, même vide
   let y = pc ? 24 : 16;
   if(!pc){ const x = W*.04, w = W*.92; L.forEach(b => { const h = haut(b.id, w); pose(b, x, y, w, h); y += h + GAP; }); return r; }
@@ -820,15 +821,17 @@ const hautRepO = (X, w) => X.reponse.mode === 'numeros' ? 470 : Math.round(70 + 
 function hautCoupe(X, w){ const C = X.coupe || {}, V = 4*300, t = +C.taille || 24;
   const virt = C.sorte === 'photo' ? V*9/16 : 36 + String(C.texte || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length*t*.55/(V - 32))), 0)*t*1.5;
   return Math.round(virt*w/V + 50 + 44); }
+const hautCode = (X, w) => { const C = X.code || {}, t = +C.taille || 22, par = Math.max(4, Math.floor((w - 12)/(t*1.55))), n = String(C.texte || '').trim().length;
+  return Math.round((String(C.titre || '').trim() ? 34 : 0) + Math.max(1, Math.ceil(n*1.15/par))*(t*1.3 + t*.45) + 16); };   // V121
 function montrerNeuf(p, id){
   const X = p && p.enigme, b = X && X.blocs.find(z => z.id === id); if(!b || !b.neuf) return false;
   delete b.neuf; b.cache = false;
   const e = elBloc(p, id); if(!e) return true;
-  const avant = id === 'pieges' ? ['pieges', 'grille', 'cartes', 'ordre', 'coupe', 'video', 'son', 'texte', 'photo', 'titre'] : ['ordre', 'coupe', 'video', 'son', 'texte', 'photo', 'titre'], ref = avant.slice(avant.indexOf(id) + 1)   /* V73 : les pièges : sous ce qui se joue */.map(r => X.blocs.find(z => z.id === r)).find(z => z && !z.cache && elBloc(p, z.id));
+  const avant = id === 'pieges' ? ['pieges', 'grille', 'cartes', 'ordre', 'code', 'coupe', 'video', 'son', 'texte', 'photo', 'titre'] : ['ordre', 'code', 'coupe', 'video', 'son', 'texte', 'photo', 'titre'], ref = avant.slice(avant.indexOf(id) + 1)   /* V73 : les pièges : sous ce qui se joue */.map(r => X.blocs.find(z => z.id === r)).find(z => z && !z.cache && elBloc(p, z.id));
   ['tel', 'pc'].forEach(f => {
     const [W, H] = FORMATS[f], M = p.mises[f] = p.mises[f] || {}, mr = ref && M[elBloc(p, ref.id).id], g = (f === 'pc' ? 16 : 12)/H*100, m0 = M[e.id] || {};
     const l = mr ? +mr.l : f === 'pc' ? +(1120/W*100).toFixed(1) : 92, x = mr ? +mr.x : +((100 - l)/2).toFixed(1), wpx = l/100*W;
-    const h = +((id === 'son' ? 64 : id === 'coupe' ? hautCoupe(X, wpx) : id === 'pieges' ? 16 + Math.ceil(X.pieges.annonce.length*9.2/Math.max(100, wpx - 12))*24 : id === 'reponse' ? hautRepO(X, wpx) : Math.min(wpx*9/16, H*(f === 'pc' ? .5 : .45)))/H*100).toFixed(1), y = mr ? +(+mr.y + +mr.h + g).toFixed(1) : 2;
+    const h = +((id === 'son' ? 64 : id === 'coupe' ? hautCoupe(X, wpx) : id === 'code' ? hautCode(X, wpx) : id === 'pieges' ? 16 + Math.ceil(X.pieges.annonce.length*9.2/Math.max(100, wpx - 12))*24 : id === 'reponse' ? hautRepO(X, wpx) : Math.min(wpx*9/16, H*(f === 'pc' ? .5 : .45)))/H*100).toFixed(1), y = mr ? +(+mr.y + +mr.h + g).toFixed(1) : 2;
     pousser(p, f, y, +(h + g).toFixed(1), e.id);
     M[e.id] = Object.assign({}, m0, {x, y, l, h, z: m0.z || 0, taille: m0.taille || 16, cache: false});
   });
@@ -840,6 +843,7 @@ function videNeuf(X, id){
   const L = k => [X[k]].concat(((X.plus || {})[k]) || []).filter(Boolean);
   if(id === 'son') return L('son').every(v => !String(v.texte || '').trim() && !v.enreg);
   if(id === 'video') return L('video').every(v => !String(v.texte || '').trim() && !v.video);
+  if(id === 'code') return !String((X.code || {}).texte || '').trim();   // V121
   if(id === 'coupe'){ const C = X.coupe || {}; return C.sorte === 'photo' ? !C.photo : !String(C.texte || '').trim(); }   // V120
   if(id === 'pieges') return !Object.values(X.pieges || {}).some(z => z && typeof z === 'object' && z.on);
   return false;
@@ -3088,6 +3092,10 @@ function rendreFiche(){
   if(imF && imF.type === 'video' && !e.fixe) h += `<div class="oui-non"><span id="lfSon">Le son</span><div class="seg" id="fSon" role="group" aria-labelledby="lfSon"></div></div>`;   // V35
   if(imF && imF.type === 'video' && !e.fixe && e.son) h += `<div class="oui-non"><span id="lfFois">On peut la voir</span><div class="seg" id="fFois" role="group" aria-labelledby="lfFois"></div></div>`
     + (+e.fois ? `<div class="champ"><span class="lib">Quand elle a été vue</span><textarea rows="1" class="t1" id="fFoisTxt" autocomplete="off" placeholder="Tu as vu la vidéo. Souviens-toi de ce que tu as vu !">${esc(e.foisTexte || '')}</textarea></div>` : '');   // V113 : la vidéo vue N fois (V112) : son nombre et son message se règlent ici
+  if(genre(e) === 'video' && !e.fixe){ const C = Enigmes.normCleV(e.cle);   // V121 : la clé cachée (le code du clavier), vue seulement la vidéo en pause
+    h += `<div class="oui-non"><span id="lfCle">La clé cachée (en pause)</span><div class="seg" id="fCle" role="group" aria-labelledby="lfCle"></div></div>`
+      + (C.on ? `<div class="oui-non"><span id="lfClePos">Sa place</span><div class="seg" id="fClePos" role="group" aria-labelledby="lfClePos"></div></div><div class="oui-non"><span id="lfCleT">Sa taille</span><div class="seg" id="fCleT" role="group" aria-labelledby="lfCleT"></div></div>`
+        + `<div class="champ"><span class="lib">Seulement entre (secondes ; 0 et 0 : à tout moment)</span><span class="cle-temps"><input type="number" min="0" step="0.5" id="fCleDe" value="${C.de}" aria-label="De"> et <input type="number" min="0" step="0.5" id="fCleA" value="${C.a}" aria-label="À"></span></div><div class="cle-apercu">${Enigmes.cleSVG()}</div>` : ''); }
   if(imF && imF.type === 'video' && e.son && !e.fixe) h += envoiElUI(e);   // V95 : vue sur un téléphone, elle s'envoie à un autre
   if(dessin) h += '<div class="reglages-el" id="fReglages"></div>';
   if(e.type === 'image') h += htmlEffet(e, e.id);   // V66
@@ -3161,6 +3169,11 @@ function rendreFiche(){
   if(bouge) seg($('fAnime'), [[false, 'Animée'], [true, 'Fixe']], () => !!e.fixe, v => { if(v) e.fixe = true; else delete e.fixe; changer(true); rendreFiche(); });
   if($('fPoch')) seg($('fPoch'), [[false, 'Non'], [true, 'Va dans la pochette']], () => !!e.pochette, v => { if(v) e.pochette = true; else delete e.pochette; changer(true); });   // V109 (point 20)
   if($('fFois')) seg($('fFois'), [[0, 'Sans limite'], [1, '1 fois'], [2, '2 fois'], [3, '3 fois']], () => +e.fois || 0, v => { if(v) e.fois = v; else delete e.fois; changer(true); rendreFiche(); });   // V113
+  if($('fCle')){ const C0 = () => Object.assign({}, Enigmes.normCleV(e.cle)), poser = (f, refaire) => { const C = C0(); f(C); if(C.on) e.cle = C; else delete e.cle; changer(true); if(refaire) rendreFiche(); };   // V121
+    seg($('fCle'), [[0, 'Non'], [1, 'Oui']], () => C0().on ? 1 : 0, v => poser(C => { C.on = !!v; }, true));
+    if($('fClePos')) seg($('fClePos'), Object.entries({hg: 'En haut à gauche', hd: 'En haut à droite', mi: 'Au milieu', bg: 'En bas à gauche', bd: 'En bas à droite'}), () => { const C = C0(); return (Object.entries(Enigmes.POS_CLE).find(([k, z]) => z[0] === C.x && z[1] === C.y) || [''])[0]; }, v => poser(C => { C.x = Enigmes.POS_CLE[v][0]; C.y = Enigmes.POS_CLE[v][1]; }, true));
+    if($('fCleT')) seg($('fCleT'), Object.entries(Enigmes.TAILLE_CLE).map(([k]) => [k, k[0].toUpperCase() + k.slice(1)]), () => (Object.entries(Enigmes.TAILLE_CLE).find(([k, l]) => l === C0().l) || [''])[0], v => poser(C => { C.l = Enigmes.TAILLE_CLE[v]; }, true));
+    ['De', 'A'].forEach(q => { const n = $('fCle' + q); if(n) n.oninput = () => poser(C => { C[q === 'De' ? 'de' : 'a'] = Math.max(0, +n.value || 0); }); }); }
   if($('fFoisTxt')) $('fFoisTxt').oninput = ev => { const t = ev.target.value.replace(/\n/g, ' '); if(t.trim()) e.foisTexte = t; else delete e.foisTexte; changer(); };
   if($('fSon')) seg($('fSon'), [[false, 'Sans, en boucle'], [true, 'Avec, une fois']], () => !!e.son, v => { if(v) e.son = true; else delete e.son; changer(true); rendreFiche(); });   // V95 : avec le son, « Envoyer vers » se règle dessous   // V35 : un personnage qui parle
   if(dessin){
@@ -3749,12 +3762,19 @@ const qApercu = (id, act, vide, fig) => { const im = id && trouver(P.images, id)
   return im ? `<button type="button" class="q-apercu${fig ? ' fig' : ''}" data-a="${esc(act)}" title="Changer"><img src="${esc(vign(im))}" alt=""><span>${esc(im.nom || 'Sans nom')}</span></button>` : `<p class="q-etat">${esc(vide)}</p>`; };
 // V36 (Luc, 06/12/2026 : « les énigmes sont des éléments en tiroir […] on pourrait penser plus tard à une boulangerie […] il faut qu'il y ait une petite
 // zone d'aide pour dire ce qu'on doit rédiger dans chacun des endroits ») : ce qu'on écrit dans chaque bloc, quel que soit le lieu de l'histoire
+/* V121 : « La clé cachée » d'une vidéo (énigme : cleQ ; élément de la page : #fCle…) : le code du clavier, vu seulement la vidéo en pause */
+const cleQ = (C, P) => `<div class="champ"><span class="lib">Vue seulement quand la vidéo est en pause</span><div class="seg">${qPuce('vcle:0', !C.on, 'Non')}${qPuce('vcle:1', !!C.on, 'Oui')}</div></div>`
+  + (C.on ? `<div class="champ"><span class="lib">Sa place</span><div class="seg">${Object.entries({hg: 'En haut à gauche', hd: 'En haut à droite', mi: 'Au milieu', bg: 'En bas à gauche', bd: 'En bas à droite'}).map(([k, t]) => qPuce('vclepos:' + k, +C.x === Enigmes.POS_CLE[k][0] && +C.y === Enigmes.POS_CLE[k][1], t)).join('')}</div></div>`
+    + `<div class="champ"><span class="lib">Sa taille</span><div class="seg">${Object.entries(Enigmes.TAILLE_CLE).map(([k, l]) => qPuce('vclet:' + k, +C.l === l, k[0].toUpperCase() + k.slice(1))).join('')}</div></div>`
+    + `<div class="champ"><span class="lib">Seulement entre (secondes ; 0 et 0 : à tout moment)</span><span class="cle-temps"><input type="number" min="0" step="0.5" data-k="${P}cle.de" value="${+C.de || 0}" aria-label="De"> et <input type="number" min="0" step="0.5" data-k="${P}cle.a" value="${+C.a || 0}" aria-label="À"></span></div>`
+    + `<div class="cle-apercu">${Enigmes.cleSVG()}</div>` : '');
 const AIDE_BLOC = {
   titre: 'Le nom de l’énigme, en haut de la page : court, et qui donne envie (par exemple « Qui a mangé la galette ? »).',
   photo: 'Une image qui pose le décor : le lieu, ou l’objet de l’énigme. Facultative.',
   texte: 'L’histoire en deux ou trois phrases : ce qui s’est passé, puis ce que le joueur doit trouver.',
   son: 'Le texte, lu par une voix, ou un enregistrement : le joueur l’écoute avec sa touche. Elle peut remplacer le texte (cache-le alors : l’œil de « Le bloc »).',
   video: 'Une vidéo que le joueur regarde en grand, avec le son. Elle peut remplacer le texte (cache-le alors : l’œil de « Le bloc »).',
+  code: 'Une phrase écrite avec le code du clavier (9 touches, comme un téléphone ; la lettre : la forme de sa touche et ses points). Le joueur la décode avec la clé cachée dans une vidéo, qu’on ne voit qu’en la mettant en pause.',
   coupe: 'Un texte ou une photo coupé en bandes verticales, une par téléphone : les joueurs mettent leurs téléphones côte à côte pour lire la feuille entière. Le jeu la coupe tout seul en 4, 3 ou 2 selon le nombre de téléphones. À mettre dans une ou deux énigmes du jeu, pas partout.',
   regles: 'Ce qu’il faut savoir pour jouer : comment on se déplace d’une pièce à l’autre, et ce qui compte pour trouver.',
   heures: 'Les moments de l’histoire, dans l’ordre. Des heures (« 20 h 15 ») ou des moments qui vont avec le lieu (« À l’ouverture », « La fournée de midi »). Le joueur place chacun à chaque moment.',
@@ -3965,6 +3985,7 @@ function dossierQ(p, X, b){
           idee: {attr: `data-k="${P}idee"`, v: W.idee, ph: 'Ce que la vidéo doit montrer (pour la demander à une IA, Google Flow…)'}, galerie: qGalerie('qvideo', W.video, '', 'video')})
       + `<div class="champ"><span class="lib">On peut la voir</span><div class="seg">${[[0, 'Sans limite'], [1, '1 fois'], [2, '2 fois'], [3, '3 fois']].map(([v, t]) => qPuce('vfois:' + v, (+W.fois || 0) === v, t)).join('')}</div></div>`
       + (+W.fois ? `<p class="q-aide">Vue ${W.fois} fois, elle ne se rejoue plus ; un indice la rejoue une fois.</p>` + (X.astuces ? qChamp('Ce qui est écrit à sa place', 'astuces.vue', X.astuces.vue, true) : '') : '');   // V106 (3.1)
+    apres.push(['La clé cachée', cleQ(W.cle || {}, P), '']);   // V121
     envoiUI(X).forEach(z => apres.push(z)); }   // V95 : vue, elle s'envoie à un autre téléphone ; la fenêtre qu'il reçoit
   else if(b.id === 'coupe'){   // V120 (Luc, 17/12) : la feuille découpée entre les téléphones : un texte ou une photo
     const C = X.coupe;
@@ -3976,6 +3997,12 @@ function dossierQ(p, X, b){
       + `<p class="q-aide">Le jeu la coupe tout seul : 4 téléphones, 4 bandes ; 3 téléphones, 3 bandes ; 2, deux bandes ; seul, la feuille entière. Chaque téléphone a sa bande (le téléphone 1 la première). Dans l’aperçu : la feuille entière, coupée pour 4 téléphones (les pointillés).</p>`;
     apres.push(['La touche', qChamp('Son texte', 'coupe.bouton', C.bouton), 'touche']);
     apres.push(['Sous la feuille', qChamp('Le numéro du morceau ({k} : le sien, {n} : combien)', 'coupe.morceau', C.morceau) + qChamp('La phrase pour les joueurs', 'coupe.aide', C.aide, true), '']);
+  }
+  else if(b.id === 'code'){   // V121 (Luc, 17/12) : la phrase codée ; la clé est sur une vidéo (de cette énigme ou de la page : « La clé cachée »)
+    const C = X.code;
+    h += qChampV('La phrase à coder', 'code.texte', C.texte, '') + qChamp('Ce qui est écrit au-dessus (facultatif)', 'code.titre', C.titre)
+      + `<div class="champ"><span class="lib">La taille des signes</span><div class="seg">${qPuce('codet:-2', false, '−')}<button type="button" disabled aria-pressed="false">${C.taille}</button>${qPuce('codet:2', false, '＋')}</div></div>`
+      + `<p class="q-aide">Les accents disparaissent, les chiffres et la ponctuation restent écrits. La clé : sur une vidéo, « La clé cachée » (dans son dossier) ; elle ne se voit que la vidéo en pause.</p><div class="cle-apercu">${E.cleSVG()}</div>`;
   }
   else if(b.id === 'regles') h += qChamp('Le titre', 'regles.titre', X.regles.titre) + qChamp('Les règles', 'regles.texte', X.regles.texte, true);
   else if(b.id === 'heures') h += `<div class="champ"><span class="lib">Les heures (${X.heures.length})</span>${qListe(X.heures, 'heures', 'heure', false, 2)}${X.heures.length < E.MAXI_H ? '<button type="button" class="petit" data-a="heure+">＋ Une heure</button>' : ''}</div>`;
@@ -4993,6 +5020,9 @@ function brancherQ(){
     qPoser(p.enigme, k, e.target.value); changer();
     if(/^(son|plus\.son\.\d+)\.texte$/.test(k) && e.target.value.trim() && montrerNeuf(p, 'son')){ const c0 = e.target.selectionStart; changer(true); rendreQ(p);   // V67 : la bande sonore écrite : elle se montre (V68 : chacune)
       const z = box.querySelector('[data-k="' + k + '"]'); if(z){ z.focus(); try{ z.setSelectionRange(c0, c0); }catch(_){} } }
+    if(k === 'code.texte' && e.target.value.trim() && montrerNeuf(p, 'code')){ const c0 = e.target.selectionStart; changer(true); rendreQ(p);   // V121
+      const z = box.querySelector('[data-k="code.texte"]'); if(z){ z.focus(); try{ z.setSelectionRange(c0, c0); }catch(_){} } }
+    if(k === 'code.texte' && !e.target.value.trim() && cacherNeuf(p, 'code')){ changer(true); rendreQ(p); const z = box.querySelector('[data-k="code.texte"]'); if(z) z.focus(); }
     if(k === 'coupe.texte' && e.target.value.trim() && montrerNeuf(p, 'coupe')){ const c0 = e.target.selectionStart; changer(true); rendreQ(p);   // V120 : la feuille écrite : elle se montre
       const z = box.querySelector('[data-k="coupe.texte"]'); if(z){ z.focus(); try{ z.setSelectionRange(c0, c0); }catch(_){} } }
     if(k === 'coupe.texte' && !e.target.value.trim() && cacherNeuf(p, 'coupe')){ changer(true); rendreQ(p); const z = box.querySelector('[data-k="coupe.texte"]'); if(z) z.focus(); }
@@ -5241,6 +5271,9 @@ function brancherQ(){
     else if(act === 'pgp'){ const [pk, q] = x.split('.'), z = X.pieges[pk]; if(z && q in z) z[q] = +y; }   // V73 : ses réglages
     else if(act === 'senreg' || act === 'qvideo'){ qPhoto = qPhoto === act ? '' : act; rendreQ(p); return; }   // V67
     else if(act === 'sensans'){ Enigmes.taire(); qSetV(X, 'son', 'enreg', ''); cacherNeuf(p, 'son'); }   // V68 : la bande sonore, la vidéo ouvertes
+    else if(act === 'codet'){ X.code.taille = Math.max(14, Math.min(40, (+X.code.taille || 22) + k)); }   // V121
+    else if(act === 'vcle' || act === 'vclepos' || act === 'vclet'){ const W = qVers(X, 'video')[qVi(X, 'video')].v; W.cle = Object.assign({}, Enigmes.normCleV(W.cle));
+      if(act === 'vcle') W.cle.on = k === 1; else if(act === 'vclepos'){ const z = Enigmes.POS_CLE[x]; if(z){ W.cle.x = z[0]; W.cle.y = z[1]; } } else { const l = Enigmes.TAILLE_CLE[x]; if(l) W.cle.l = l; } }
     else if(act === 'cphoto'){ qPhoto = qPhoto === act ? '' : act; rendreQ(p); return; }   // V120 : la feuille découpée
     else if(act === 'csans'){ X.coupe.photo = ''; cacherNeuf(p, 'coupe'); }
     else if(act === 'csorte'){ X.coupe.sorte = x === 'photo' ? 'photo' : 'texte'; if(videNeuf(X, 'coupe')) cacherNeuf(p, 'coupe'); else montrerNeuf(p, 'coupe'); }
@@ -6790,6 +6823,7 @@ const REGLES_PAGES_IA = 'LA MISE EN PAGE DU JEU (règles de Luc, à suivre parto
   + '- DEUX ÉNIGMES À LA FOIS ET ASSEZ D’INDICES POUR 4 TÉLÉPHONES (V116, règle de Luc) : une page d’énigme peut avoir DEUX énigmes à résoudre en même temps, liées aux indices de la page. Chaque énigme a assez de matière pour être répartie sur 4 téléphones : au moins 4 indices différents (textes, photos, séquences audio, vidéos, témoignages), chacun utile, aucun suffisant seul : c’est en les mettant ensemble que les joueurs trouvent.\n'
   + '- LES MOTS DE PASSE ET LES INDICES (V118, règle de Luc) : un mot de passe n’est jamais un mot répété : une petite phrase de 3 mots différents (la formule qui ouvre la porte), dont deux se trouvent grâce aux indices et aux éléments de la page ; le titre de la page ne donne pas la réponse. Les indices ne sont pas seulement du texte : aussi des messages audio et des vidéos (chaque indice peut être un texte, une image ou une vidéo).\n'
   + '- LES DEUX ÉNIGMES D’UNE PAGE (V118.4, règle de Luc) : on ne les annonce pas (jamais « deux énigmes » dans un texte) ; elles sont vérifiées ENSEMBLE (reponse.ensemble « toutes ») : une réponse donnée attend l’autre sans dire si elle est juste ; la fenêtre « En attente » nomme ce qui reste avec {reste}. Les niveaux de difficulté et les pièges restent.\n'
+  + '- LE MESSAGE CODÉ (V121, idée de Luc) : une fois par jeu au plus : la clé du code du clavier (9 touches comme un téléphone, la lettre = la forme de sa touche + ses points) est cachée dans une VIDÉO de la page (élément vidéo : cle = {on: true, de, a : les secondes où on la voit en pause}), décrite aussi dans ce que la vidéo doit montrer (« sur un mur, une grille de 9 cases à la craie, avec des lettres et des points ») ; la phrase codée est dans enigme.code = {texte, titre} ; décodée, elle résout la SECONDE énigme de la page. Le texte de la page invite à mettre la vidéo en pause au bon moment.\n'
   + '- LA FEUILLE DÉCOUPÉE (V120, idée de Luc) : DEUX fois par jeu, pas plus : une énigme où un TEXTE est coupé en bandes verticales, une autre où c’est une PHOTO (enigme.coupe = {sorte: "texte" | "photo", texte, idee : ce que la photo doit montrer}). Le jeu la coupe tout seul en autant de bandes que de téléphones (4, 3, 2 ; seul : entière) : les joueurs mettent leurs téléphones côte à côte pour la lire. Elle donne de quoi résoudre une des deux énigmes de la page (un code, un mot, une année écrite sur la photo), et le texte de la page dit qu’elle a été découpée (sans parler de téléphones).\n'
   + '- CHAQUE PAGE D’ÉNIGME (V118, règle de Luc) : AU MOINS 4 éléments : 1 texte, 2 vidéos (avec des dialogues), 1 audio ; ensemble ils résolvent DEUX énigmes à la fois (Énigme 1 et Énigme 2 sur la même page : c’est le cas normal, pas l’exception). Un audio n’a JAMAIS son texte écrit à côté (on l’écoute seulement : un joueur écoute, un autre a une autre partie). Les indices sont SUBTILS : un petit objet au fond d’un plan, un mot dit en passant, une date à moitié cachée ; chacun utile, aucun suffisant seul ; pas seulement « la couleur de la cape ». Répartis sur 4 téléphones : chaque élément sur un téléphone. Et ces vidéos, cet audio et ce texte font AVANCER l’histoire. Les deux énigmes d’une page se TIENNENT : ce que l’une montre aide à résoudre l’autre (par exemple, des moments à remettre dans l’ordre en images, audios ou vidéos, dans un encadré réponse à part et répartis entre les téléphones, dont un moment ne se place qu’après avoir vu les vidéos de la page, qui répondent aussi à la 2e énigme).\n'
   + '- LE FOND DE L’ACCUEIL (V118, règle de Luc) : il est remis sur les pages qui en ont besoin (les tableaux avec leur vidéo), pas partout : une page d’énigme remplie de vidéos, d’audios et de textes est plus lisible sur un fond uni.\n'
@@ -9744,7 +9778,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=120', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=121', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9752,7 +9786,7 @@ async function majJeanoClaude(G){
   const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.splice(i, 1, d.jeu);
   changer(false); try{ rendreMenu(); if(typeof sel !== 'undefined' && sel.jeu === d.jeu.id) ouvrirJeu(d.jeu.id); }catch(e){} }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ majJeanoClaude(G); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=120', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=121', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
