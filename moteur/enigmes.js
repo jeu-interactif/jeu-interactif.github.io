@@ -332,7 +332,8 @@ function fenDe(base, propre){   // V95 : la fenêtre d'un indice : son fond (s'i
   const B = normFenetre(base), P = propre ? normFenetre(propre) : null; if(!P) return B;
   return Object.assign({}, B, {fond: P.fond.couleur || P.fond.image ? P.fond : B.fond, els: B.els.concat(P.els.map(e => Object.assign({}, e, {id: e.id, propre: true})))});
 }
-const normIndiceF = z0 => { const z = z0 && typeof z0 === 'object' ? z0 : {}; return {sorte: ['texte', 'image', 'video'].includes(z.sorte) ? z.sorte : 'texte', image: txt(z.image), video: txt(z.video), fen: normFenetre(z.fen), idee: txt(z.idee).slice(0, 1200)}; };   // V112 : idee : ce que doit montrer l'image ou la vidéo de l'indice (sa demande Flow, son croquis)
+const normIndiceF = z0 => { const z = z0 && typeof z0 === 'object' ? z0 : {}; const so = z.son && typeof z.son === 'object' ? z.son : {}; return {sorte: ['texte', 'image', 'video', 'son'].includes(z.sorte) ? z.sorte : 'texte', image: txt(z.image), video: txt(z.video), fen: normFenetre(z.fen), idee: txt(z.idee).slice(0, 1200),
+    son: {texte: txt(so.texte).slice(0, 2000), voix: txt(so.voix), enreg: txt(so.enreg), bouton: txt(so.bouton).trim() ? txt(so.bouton) : 'Écouter'}}; };   /* V118.1 (Luc, 17/12 : « Je veux bien que tu construises l'indice en audio ») : un indice qu'on écoute (une voix de l'appareil, ou un enregistrement de la galerie), jamais écrit */   // V112 : idee : ce que doit montrer l'image ou la vidéo de l'indice (sa demande Flow, son croquis)
 /* V97 (Luc, 11/12 : « je veux que ce soit complètement modulable, comme on l'a toujours dit, avec les présentations qu'on a faites sur toutes les autres zones […] cette fenêtre
    doit avoir toutes les mêmes fonctions que les tableaux : choisir ses dimensions, son fond, supprimer ce qu'il y a dedans, déplacer ce qu'il y a dedans ») : chaque fenêtre qui
    s'ouvre par-dessus le jeu est une petite page (X.fenP) : ses fonds (comme p.fonds), ses éléments (images, titres, textes, touches : les mêmes que sur une page, avec leur place
@@ -828,7 +829,7 @@ function imagesFen(x, s){   // V95 : ce dont ont besoin les fenêtres (aussi cel
   const F = f => { if(!f || typeof f !== 'object') return; const fo = f.fond || {}; if(fo.image) s.add(fo.image); if(f.son && !/^[ae]:/.test(f.son)) s.add(f.son);
     (Array.isArray(f.els) ? f.els : []).forEach(e => { if(e && e.image) s.add(e.image); }); };
   Object.values(x.fenetres || {}).forEach(F);
-  (Array.isArray(x.indicesF) ? x.indicesF : []).forEach(z => { if(!z) return; if(z.sorte === 'image' && z.image) s.add(z.image); if(z.sorte === 'video' && z.video) s.add(z.video); F(z.fen); });
+  (Array.isArray(x.indicesF) ? x.indicesF : []).forEach(z => { if(!z) return; if(z.sorte === 'image' && z.image) s.add(z.image); if(z.sorte === 'video' && z.video) s.add(z.video); if(z.sorte === 'son' && z.son && z.son.enreg) s.add(z.son.enreg); F(z.fen); });
   if(x.envoi) F(x.envoi.fen);
   if(x.fenP) [...FENP_CLES.map(k => x.fenP[k]), ...(Array.isArray(x.fenP.indices) ? x.fenP.indices : []), ...Object.values(x.fenP.zones || {})].forEach(W => { if(!W || typeof W !== 'object') return;   // V97 : leurs fonds, leurs images, leurs sons
     (W.fonds || []).forEach(f => { if(f && f.image) s.add(f.image); }); (W.elements || []).forEach(e => { if(e && e.image) s.add(e.image); }); (W.sons || []).forEach(z => { if(z && z.son && !/^[ae]:/.test(z.son)) s.add(z.son); }); });
@@ -2059,7 +2060,8 @@ function rendre(hote, data0, opts0){
   const indF = k => X.indicesF[k] || normIndiceF(null);   // V95 : ce que montre l'indice k (texte, image, vidéo) et sa fenêtre
   const indMedia = k => { const W = X.fenP && X.fenP.indices[k]; if(W){ const e = W.elements.find(z => z.type === 'image' && z.image); return e ? image(e.image) : null; }   // V97 : l'image posée dans sa fenêtre
     const z = indF(k), id = z.sorte === 'image' ? z.image : z.sorte === 'video' ? z.video : ''; return id ? image(id) : null; };
-  const indPlein = k => !!String(X.indices[k] || '').trim() || !!indMedia(k);
+  const indSon = k => { const z = indF(k); return z.sorte === 'son' && (!!String(z.son.texte || '').trim() || !!sonDe(image(z.son.enreg))) ? z.son : null; };   // V118.1 : l'indice qu'on écoute
+  const indPlein = k => !!String(X.indices[k] || '').trim() || !!indMedia(k) || !!indSon(k);
   const indicesL = () => X.indices.map((t, k) => [t, k]).filter(([t, k]) => indPlein(k));   // V62 : [l'indice, son rang dans l'atelier] ; V95 : une image ou une vidéo seule compte aussi
   function majOrdre(){ const g = $r('.ordre-g:not(.o-vign)'); if(g) g.innerHTML = ordreVu().map((i, pos) => repO() && !aMoi('ordre', i) ? '' : tuileR(i, pos)).join(''); const v = $r('.o-vign'); if(v) v.innerHTML = ordreVuR().map(vignette).join('');   // V69 : les vignettes aussi
     zones().forEach(z => z.querySelectorAll('.o-etat').forEach(e => { e.textContent = ''; })); }
@@ -2861,6 +2863,14 @@ function rendre(hote, data0, opts0){
     if(!calme && !O.edition){ S.vBonus = (S.vBonus || 0) + 1; setTimeout(() => { if(racine.isConnected) VV().forEach(o => { if(!finiV(o.i)) zones().forEach(z => z.querySelectorAll('.bv[data-i="' + o.i + '"] .bv-fin').forEach(f => { f.outerHTML = `<button type="button" class="bv-voir" data-i="${o.i}" aria-label="Regarder la vidéo">▶</button>`; })); }); }, 50); }   // V106 : un indice rejoue la vidéo, redonne une écoute
     fenIndice(e[1], n, calme);
   }
+  /* V118.1 : la touche « Écouter » d'un indice audio, dans sa fenêtre ; un second toucher l'arrête ; la fenêtre fermée, il se tait */
+  function ecouteInd(box, k){ const s = indSon(k); if(!s || !box) return; const ici = box.querySelector('.ind-ec-ici');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ind-ecouter t-bloc'; b.textContent = '🔊 ' + s.bouton; b.setAttribute('aria-pressed', 'false');
+    if(ici) ici.replaceWith(b); else { b.style.cssText = 'position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:5;min-width:46%;padding:12px 18px;font-size:17px'; box.appendChild(b); }
+    let on = false; const fin = () => { on = false; b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 ' + s.bouton; };
+    b.addEventListener('click', ev => { ev.stopPropagation(); if(on){ taire(); fin(); return; } on = true; b.setAttribute('aria-pressed', 'true'); b.textContent = '■ ' + s.bouton;
+      ecouterEnreg(image(s.enreg), s.texte, s.voix, fin); });
+    const obs = new MutationObserver(() => { if(!b.isConnected){ obs.disconnect(); if(on) taire(); } }); obs.observe(hote, {childList: true, subtree: true}); }
   function fenIndice(k, n, calme){   // V95 : l'indice k (son rang dans l'atelier), le n-ième donné : son texte, son image ou sa vidéo, dans sa fenêtre
     const M = X.messages.indice, titre = vt('titre', {n: n + 1}), t = String(X.indices[k] || ''), m = indMedia(k);
     const med = !m ? '' : m.apercu && window.Animatique ? apHtml(m, 'fen-media') : m.type === 'video' ? `<video class="fen-media" controls playsinline preload="auto"${m.affiche ? ` poster="${esc(m.affiche)}"` : ''} src="${esc(m.src)}"></video>` : `<img class="fen-media" alt="" src="${esc(m.src)}" draggable="false">`;
@@ -2872,14 +2882,14 @@ function rendre(hote, data0, opts0){
       hote.querySelectorAll('.enq-gagne.enq-vote, .enq-gagne.enq-indice').forEach(x => x.remove());
       ov = document.createElement('div'); ov.className = 'enq-gagne enq-indice enq-fenp';
       const fermerW = () => { if(M.son === 'voix') taire(); ov.remove(); if(calme || O.edition) return; const av = S.ind; S.ind = Math.max(S.ind, n + 1); poserIndices(S.ind > av); };
-      const box = fenPOuvrir(ov, W, O, {n: n + 1, actions: {fermer: fermerW, continuer: fermerW, valider: fermerW}}); hote.appendChild(ov);
+      const box = fenPOuvrir(ov, W, O, {n: n + 1, actions: {fermer: fermerW, continuer: fermerW, valider: fermerW}}); hote.appendChild(ov); ecouteInd(box, k);
       if(!calme) setTimeout(() => { const b = box.querySelector('.r-ok') || box.querySelector('.el.touche'); if(b && b.isConnected) b.focus({preventScroll: true}); }, 30);
       return; }
     if(!calme){ if(M.son === 'petit') son('ok'); else if(M.son === 'voix') dire([titre, t].filter(x => String(x).trim()).join('. '), M.timbre); if(M.vibrer) vib(120); }
     const fermer = () => { if(M.son === 'voix') taire(); const v = ov && ov.querySelector('video.fen-media'); if(v) try{ v.pause(); }catch(er){} if(ov) ov.remove(); if(calme || O.edition) return; const av = S.ind; S.ind = Math.max(S.ind, n + 1); poserIndices(S.ind > av); };
-    ov = fenetre('enq-indice', M, `${titre.trim() ? `<h2${zk('vote.titre')}>${esc(titre)}</h2>` : ''}${med}${t.trim() || (O.edition && !m) ? `<p${zk('indices.' + k)}>${esc(t)}</p>` : ''}<button class="btn note-ok" type="button"${zk('vote.note')}>${esc(X.vote.note)}</button>`,
+    ov = fenetre('enq-indice', M, `${titre.trim() ? `<h2${zk('vote.titre')}>${esc(titre)}</h2>` : ''}${med}${indSon(k) ? '<p class="ind-ec-ici"></p>' : ''}${t.trim() || (O.edition && !m) ? `<p${zk('indices.' + k)}>${esc(t)}</p>` : ''}<button class="btn note-ok" type="button"${zk('vote.note')}>${esc(X.vote.note)}</button>`,
       fenDe(X.fenetres.indice, indF(k).fen), 'indice', fermer, 'i' + k);
-    ov.querySelector('.note-ok').onclick = fermer;
+    ov.querySelector('.note-ok').onclick = fermer; ecouteInd(ov, k);   // V118.1
     if(!calme) setTimeout(() => { const b = ov.querySelector('.note-ok'); if(b && b.isConnected) b.focus({preventScroll: true}); }, 30);
   }
   function fenetreVote(){
