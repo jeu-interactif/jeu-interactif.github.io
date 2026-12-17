@@ -77,7 +77,7 @@
      (profil, pion, en pied, tableaux, énigmes, vidéos où il est présent) : relire demandesFlow après avoir déposé les portraits, puis faire le reste en joignant cette référence.
    CE QUE FAIT CLAUDE CODE, DEMANDE PAR DEMANDE (il pilote Flow sur l'ordinateur de Luc)
      1. Prendre les demandes etat 'a_faire' (toutes si Luc le dit) ; vérifier controlerFlow (pb vide) ; annoncer d'abord le coût en crédits et attendre l'accord de Luc.
-     2. Les personnages d'abord (les 'f-perso-…-face', puis les autres vues), les montrer à Luc ; puis les images des tableaux et des énigmes ; puis les vidéos.
+     2. Les personnages d'abord (les 'f-perso-…-face', puis les autres vues), les montrer à Luc ; puis l'image de la page de garde (l'accueil) ; puis les autres images des tableaux et des énigmes ; puis les vidéos (V118, Luc : demandesFlow les donne dans cet ordre).
         Dans Flow : format 16:9 ; joindre les photosOrigine (leur url) ; coller le prompt tel quel (rien à ajouter : le style et les personnages y sont).
      3. Télécharger le résultat et le nommer <id>.png (ou .jpg, .mp4) ; plusieurs essais : <id>-2.png, <id>-3.png…
      4. Le déposer dans l'atelier : « Le jeu » → « Les images » (ou « Les vidéos ») → « Déposer les images créées » : plusieurs fichiers d'un coup, chacun va dans
@@ -6548,6 +6548,7 @@ function rendreListeH(id){   // V92 : « Personnage 1, 2… ＋ » ou « Tableau
     + (L.k === 'personnages' ? `<div class="oui-non fam-ligne"><span class="lib">Personnage de la famille - ami :</span><div class="seg" role="group" aria-label="Personnage de la famille - ami">${[['1', 'Oui'], ['0', 'Non']].map(([v, l]) => `<button type="button" data-lfam="${v}" aria-pressed="${String(estFamille(j, x) === (v === '1'))}">${l}</button>`).join('')}</div></div>` : '')   // V110 (Luc) : visible et modifiable ; l’IA ne le renomme pas, ne le retire pas, ne change ni son rôle ni ses photos
     + L.ch.map(([c, lib, r, ph]) => (L.k === 'personnages' && c === 'rang' ? '' : `<label class="champ"><span class="lib">${L.k === 'personnages' && CH_PERSO_VU[c] || lib}</span><textarea rows="${r}"${r === 1 ? ' class="t1"' : ''} data-lch="${c}"${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(x[c])}</textarea></label>`)
       + (L.k === 'personnages' && c === 'role' && window.Parcours ? photosPerso(j, H, x) : '')).join('')
+    + (L.k === 'personnages' ? `<label class="champ"><span class="lib">Son pion (sa figurine vue de dessus, pour le plan)</span><textarea rows="2" data-lch="pion" placeholder="${esc(PERSO_IM[2][2])}">${esc(x.pion || '')}</textarea></label>` : '')   /* V118 (Luc, 17/12 : « dans le tableau des personnages, tu n'aurais pas enlevé le pion ? ») : son pion, visible dans son onglet */
     + (L.k === 'personnages' ? (([c, lib, r, ph]) => `<label class="champ"><span class="lib">${lib}</span><textarea rows="${r}" class="t1" data-lch="${c}" placeholder="${esc(ph)}">${esc(x[c])}</textarea></label>`)(L.ch.find(y => y[0] === 'rang')) : '')   // V114 : dans l'ordre de Luc : prénom, âge, détails, photos, allure, principal ou secondaire
     + htmlFlowItem(j, H, id, x) + '</div>';   // V104 partie C : ses images (et ses vidéos), chacune avec ses photos d'origine et ses images créées
   z.innerHTML = h;
@@ -7424,7 +7425,10 @@ function demandesFlow(j){ const H = histDe(j), st = styleTexte(j), PF = persosFi
         texte: 'Le personnage « ' + x.nom + ' », ' + lib.toLowerCase() + (f && (c === 'face' || c === 'pion') ? ' : ' + (c === 'face' ? 'la photo' : 'la figurine') + ' de sa fiche' : ' : son image de référence'),
         lieu: 'Le personnage « ' + x.nom + ' »', place: f && (c === 'face' || c === 'pion') ? (c === 'face' ? 'La photo de sa fiche' : 'Sa figurine sur le plan') : 'Image de référence (pour le reconnaître partout)', explication: lib, pageNom: ''}, ch,
         flRefsPerso(j, H, x.nom, c === 'face')); }); });
-  return out; }
+  /* V118 (Luc, 17/12 : « commencer par les images des personnages, les photos de chacun ; puis l'image de la page de garde, puis les différentes images du jeu ; puis c'est à partir de là
+     qu'on ferait les vidéos ») : l'ordre de fabrication */
+  const p0 = (j.pages || [])[0], rang = d => d.ou && (d.ou.perso || d.ou.fiche || d.ou.onglet === 'persosH') ? 0 : d.sorte === 'video' ? 3 : p0 && d.ou && d.ou.page === p0.id ? 1 : 2;
+  return out.map((d, k) => [rang(d), k, d]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(z => z[2]); }
 function controlerFlow(j){   // ce qui ne va pas dans les demandes (vide, sans style, sans format, un personnage inconnu, sans destination, deux fois le même id)
   const D = demandesFlow(j), PF = persosFixes(j), pb = [], st = styleTexte(j), ids = new Set();
   if(D.length && !styleIm(j)) pb.push('Le style des images n’est pas validé (🎨 Le style des images) : rien ne part vers Google Flow');   // V107
