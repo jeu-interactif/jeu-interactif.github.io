@@ -485,6 +485,13 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
       if(!G.some(g => /professeur jean/i.test(String(g.prenom || '')))){ G.push(Object.assign({}, R0.gJean)); const hj = H.personnages.find(x => /^professeur jean$/i.test(String(x.nom || '').trim())); if(hj){ hj.gid = R0.gJean.id; hj.pf = hj.pf || R0.gJean.pf; hj.famille = true; } }
       if(!H.personnages.some(x => /sire gaspard/i.test(String(x.nom || '')) && x !== hk)) H.personnages.push(Object.assign({}, R0.hGaspard, {famille: false, pf: undefined}));
       if(j.origine && j.origine.pris) Object.keys(j.origine.pris).forEach(k => { if(/^[gp]:personnages:/.test(k)) delete j.origine.pris[k]; }); } }
+  if(!o.graines.includes('g-v118-ages')){ o.graines.push('g-v118-ages');   /* V118.3 (Luc, 17/12 : « Dans tous les jeux qu'on a là, est-ce que tu peux préciser que Lise a 18 ans et que Jean a 46 ans ? ») : les jeux « Pour Jeano » */
+    const AGE = n => { const t = String(n || '').trim(); return /^lise$/i.test(t) ? '18 ans' : /^(professeur\s+)?jean$/i.test(t) ? '46 ans' : ''; }, fiches = new Set();
+    (o.jeux || []).filter(j => /jeano/i.test(String(j.nom || ''))).forEach(j => {
+      (j.gens || []).forEach(g => { const a = AGE(g.prenom); if(a) g.age = a; });
+      ((j.histoireIA || {}).personnages || []).forEach(x => { const a = AGE(x.nom); if(a) x.age = a; });
+      (j.personnages || []).forEach(id => fiches.add(id)); });
+    (o.personnages || []).filter(f => fiches.has(f.id)).forEach(f => { const a = AGE(f.nom); if(!a) return; if(typeof f.age === 'string' || f.age != null) f.age = a; if(/^\s*\d+\s*ans\b/.test(String(f.role || ''))) f.role = String(f.role).replace(/^\s*\d+\s*ans\b/, a); }); }
   if(!o.graines.includes('g-v117-famille-jeano2')){ o.graines.push('g-v117-famille-jeano2');   /* V117 (Luc, 17/12 : « Adrien, c'est le fils, Lise, c'est la fille, et Jean, c'est le père, et Karine, c'est la mère. Donc, les autres personnages, ce sont des éléments qui vont faire partie de l'histoire ») : une fois, dans « Pour Jeano (2) » */
     const j = (o.jeux || []).find(x => x.id === 'jmxqise5s3yr'), hors = n => /chapeau farceur|sire gaspard/i.test(String(n || ''));
     if(j){ (Array.isArray(j.gens) ? j.gens : []).forEach(g => { if(hors(g.prenom)) g.famille = false; if(/^professeur jean$/i.test(String(g.prenom || '').trim()) && /^\s*camarade joyeuse/i.test(String(g.details || ''))) g.prenom = 'Lise'; });
@@ -9708,7 +9715,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=118', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=118.3', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9716,7 +9723,7 @@ async function majJeanoClaude(G){
   const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.splice(i, 1, d.jeu);
   changer(false); try{ rendreMenu(); if(typeof sel !== 'undefined' && sel.jeu === d.jeu.id) ouvrirJeu(d.jeu.id); }catch(e){} }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ majJeanoClaude(G); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=118', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=118.3', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
