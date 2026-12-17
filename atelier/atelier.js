@@ -988,6 +988,8 @@ function completer0(p){
   o.tableaux = (tableau(p.tableaux) || []).filter(t => t && t.page).map(t => ({id: t.id || nouvelId('t'), nom: t.nom || 'Tableau', depuis: t.depuis || '', page: normPage(t.page)}));
   o.voix = Object.assign({retenues: []}, p.voix || {}); if(!Array.isArray(o.voix.retenues)) o.voix.retenues = [];
   const idsIm = new Set(o.images.map(im => im.id));   // V31 : la sélection d'images de chaque jeu (j.images)
+  const normDems = L => L.filter(x => x && typeof x.id === 'string' && /^[0-9a-f]{16}$/.test(x.id)).slice(-40).map(x => ({id: x.id, cree: +x.cree || 0, liste: (Array.isArray(x.liste) ? x.liste : []).filter(y => y && typeof y === 'object').map(y => ({id: String(y.id || ''), lib: String(y.lib || '').slice(0, 120)})),
+    recu: x.recu ? 1 : 0, vu: x.vu ? 1 : 0, ...(x.qui ? {qui: String(x.qui).slice(0, 40)} : {}), ...(x.compte ? {compte: 1} : {}), ...(Array.isArray(x.manques) ? {manques: x.manques.slice(0, 40)} : {})}));   // V122 : les demandes de photos ne se perdaient plus… elles se perdaient : gardées maintenant
   const normJeu = j => {
     const pages = (tableau(j.pages) || []).map(normPage);
     return {id: j.id, nom: j.nom || 'Jeu', personnages: Array.isArray(j.personnages) ? j.personnages.slice() : [], enigmes: Array.isArray(j.enigmes) ? j.enigmes.slice() : [], images: Array.isArray(j.images) ? [...new Set(j.images.filter(x => idsIm.has(x)))] : [],
@@ -1005,7 +1007,7 @@ function completer0(p){
             ...(j.parcours && typeof j.parcours === 'object' ? {parcours: j.parcours} : {}), ...(j.ecran && typeof j.ecran === 'object' ? {ecran: j.ecran} : {}),   // V102 : l'écran commun (non joueur)
    // V102 : le parcours du jeu personnalisé (son style, ses textes, son lien)
             ...(j.classe && typeof j.classe === 'object' ? {classe: j.classe} : {}), ...(j.cree ? {cree: j.cree} : {}), ...(j.maj ? {maj: j.maj} : {}),   // V102 : le classement des jeux
-            ...(Array.isArray(j.gens) ? {gens: j.gens} : {}), ...(j.origine && typeof j.origine === 'object' ? {origine: j.origine} : {})};   // V102 : les personnages du jeu (photos) ; d'où vient le jeu   // V79 : les règles de répartition entre les téléphones
+            ...(Array.isArray(j.gens) ? {gens: j.gens} : {}), ...(Array.isArray(j.demandes) ? {demandes: normDems(j.demandes)} : {}), ...(j.origine && typeof j.origine === 'object' ? {origine: j.origine} : {})};   // V102 : les personnages du jeu (photos) ; d'où vient le jeu   // V79 : les règles de répartition entre les téléphones
   };
   o.jeux = (tableau(p.jeux) || []).map(normJeu);
   o.perso = p.perso && typeof p.perso === 'object' ? normJeu(Object.assign({}, window.Parcours ? Parcours.migrer(p.perso) : p.perso, {id: PERSO_ID, nom: 'Création d’un jeu personnalisé'})) : null;   // V94
@@ -4904,6 +4906,9 @@ const Q_TRONC = ['titre', 'photo', 'texte', 'son', 'video'];
    « Pour celui qui a répondu » = « En attente » (attente) ; « Réponse fausse » = « Une mauvaise réponse » (faux) ; « Réponse correcte » = « Quand c'est trouvé » (bon) ;
    « Pour ceux qui n'ont pas répondu » : la nouvelle (pasrep), montrée sur les autres téléphones quand une réponse est trouvée et qu'il en manque */
 let gmTab = 'part';
+document.addEventListener('click', ev => { if(!ev.target.closest('.q-voir-malle')) return; const p = pageReelle(), X = p && p.enigme, R = (X && X.reponse) || {};   // V122 : la malle s'ouvre dans l'aperçu
+  try{ const w = jeu.contentWindow; if(!w || !w.Enigmes || !w.Enigmes.ouvrirMalle) return; const a = (R.acceptes || []).find(v => String(v).trim()) || '';
+    w.Enigmes.ouvrirMalle(w.document.body, {mot: String(R.cadMot || '').trim() || a, texte: R.cadOuvre || ''}); }catch(e){} });
 function gestionQ(X, n){
   const o = qOuvert === 'multi', F = X.fenP || {}, T = (k, t) => `<button type="button" role="tab" class="dos" data-gm="${k}"${F[k] ? '' : ' disabled'}>${t}</button>`;
   return `<div class="q-ligne q-gm${o ? ' q-ouv' : ''}" data-b="multi"><button type="button" class="q-btn q-etiq" aria-expanded="${o}"><span class="q-nom">Gestion des réponses multiples</span></button>`
@@ -4915,7 +4920,13 @@ function gestionQ(X, n){
 }   // V98 : le tronc commun de la page énigme
 /* V106 (Luc : « félicitations seulement quand TOUTES les réponses sont justes en même temps ») : comment on vérifie (chacune tout de suite, ou toutes à la fin, ensemble),
    le compteur (en haut de « La réponse », dans l'aperçu), la fenêtre « En attente » de chaque mode, « Justes : 2 sur 3 » */
-function gestionV106(X){ const R = X.reponse, E = QE(), ens = R.ensemble === 'toutes' ? 'toutes' : 'chacune';
+function gestionV106(X){ const R = X.reponse, E = QE(), ens = R.ensemble === 'toutes' ? 'toutes' : R.ensemble === 'cadenas' ? 'cadenas' : 'chacune';
+  if(ens === 'cadenas') return `<div class="champ"><span class="lib">Comment on vérifie</span><div class="seg q-ens">${Object.entries(E.ENSEMBLE).map(([k, t]) => qPuce('ens:' + k, ens === k, esc(t))).join('')}</div></div>`   // V122 : le cadenas et la malle
+    + `<p class="q-aide">L’énigme 2 reste enfermée dans une malle. Quand l’énigme 1 est trouvée, son mot se grave sur un cadenas, la clé en sort, descend, ouvre la malle, et l’énigme 2 en sort. Le mot trouvé sert à résoudre l’énigme 2.</p>`
+    + qChamp('Le mot gravé sur le cadenas (vide : la réponse de l’énigme 1)', 'reponse.cadMot', R.cadMot || '')
+    + qChamp('Ce qui est écrit sous la malle fermée', 'reponse.cadMalle', R.cadMalle || '', true)
+    + qChamp('Quand la malle s’ouvre', 'reponse.cadOuvre', R.cadOuvre || '')
+    + `<div class="rangee"><button type="button" class="petit q-voir-malle">▶ Voir la malle s’ouvrir</button></div>`;
   return `<div class="champ"><span class="lib">Comment on vérifie</span><div class="seg q-ens">${Object.entries(E.ENSEMBLE).map(([k, t]) => qPuce('ens:' + k, ens === k, esc(t))).join('')}</div></div>`
     + `<p class="q-aide">${ens === 'toutes' ? 'Chaque réponse est enregistrée sans dire si elle est juste ; quand toutes sont données, le jeu dit combien sont justes, et on ne refait que les fausses (une énigme entière compte dès qu’elle est résolue).' : 'Chaque réponse est jugée tout de suite ; les félicitations viennent quand toutes sont trouvées.'}</p>`
     + qChamp('Le compteur ({n} trouvées, {t} en tout)', 'reponse.compteur', R.compteur || '')
@@ -5265,7 +5276,7 @@ function brancherQ(){
     else if(act === 'apres'){ X.appel.apres = k; }
     else if(act === 'apvoir'){ voirMsg('appel'); return; }
     else if(act === 'etiq'){ imprimerEtiquettes(X); return; }
-    else if(act === 'ens'){ if(X.reponse) X.reponse.ensemble = x === 'toutes' ? 'toutes' : 'chacune'; }   // V106 : comment on vérifie
+    else if(act === 'ens'){ if(X.reponse) X.reponse.ensemble = x === 'toutes' ? 'toutes' : x === 'cadenas' ? 'cadenas' : 'chacune'; }   // V122 : le cadenas   // V106 : comment on vérifie
     else if(act === 'pg'){ const z = X.pieges[x]; if(!z) return; z.on = !z.on; if(z.on) montrerNeuf(p, 'pieges'); else cacherNeuf(p, 'pieges'); }   // V73 : un piège allumé (le 1er : la case se montre, avec son annonce)
     else if(act === 'pginf') X.pieges.informer = x === 'oui';   // V104
     else if(act === 'pgp'){ const [pk, q] = x.split('.'), z = X.pieges[pk]; if(z && q in z) z[q] = +y; }   // V73 : ses réglages
@@ -6822,6 +6833,7 @@ const REGLES_PAGES_IA = 'LA MISE EN PAGE DU JEU (règles de Luc, à suivre parto
   + '- DES ÉNIGMES VARIÉES ET VRAIMENT JOUABLES (V116, règle de Luc) : chaque énigme a un vrai mécanisme à manipuler ; JAMAIS une simple question avec une case à remplir quand un modèle jouable existe ; jamais deux fois le même mécanisme de suite. Dans un jeu, propose au moins : une énigme de PLAN vu de dessus (modèle « plan » : le plan du lieu en fond, les personnages à placer, qui était où et à quelle heure) ; un JEU DE MOTS (par exemple une comptine ou un poème dont une rime est ratée : le mot qui ne rime pas est la clé) ; une SÉRIE D’IMAGES qui évolue peu à peu jusqu’à la catastrophe (la série remplace la potence du pendu : à chaque erreur l’image avance) ; et, selon l’histoire : un code sur un pavé, des cartes à écarter, des images ou des témoignages à remettre dans l’ordre, un puzzle, des différences à toucher, un plateau (une ronde à éviter, des dalles).\n'
   + '- DEUX ÉNIGMES À LA FOIS ET ASSEZ D’INDICES POUR 4 TÉLÉPHONES (V116, règle de Luc) : une page d’énigme peut avoir DEUX énigmes à résoudre en même temps, liées aux indices de la page. Chaque énigme a assez de matière pour être répartie sur 4 téléphones : au moins 4 indices différents (textes, photos, séquences audio, vidéos, témoignages), chacun utile, aucun suffisant seul : c’est en les mettant ensemble que les joueurs trouvent.\n'
   + '- LES MOTS DE PASSE ET LES INDICES (V118, règle de Luc) : un mot de passe n’est jamais un mot répété : une petite phrase de 3 mots différents (la formule qui ouvre la porte), dont deux se trouvent grâce aux indices et aux éléments de la page ; le titre de la page ne donne pas la réponse. Les indices ne sont pas seulement du texte : aussi des messages audio et des vidéos (chaque indice peut être un texte, une image ou une vidéo).\n'
+  + '- LE CADENAS ET LA MALLE (V122, idée de Luc) : parfois, la 1re énigme donne un mot qui sert à résoudre la 2e : reponse.ensemble « cadenas » ; la 2e reste dans une malle fermée ; trouvée, la 1re grave son mot sur le cadenas (reponse.cadMot, sinon sa réponse), la clé en sort, ouvre la malle, et la 2e énigme en sort. reponse.cadMalle : ce qui est écrit sous la malle fermée ; reponse.cadOuvre : la phrase quand elle s’ouvre. Une ou deux fois par jeu, pas plus.\n'
   + '- LES DEUX ÉNIGMES D’UNE PAGE (V118.4, règle de Luc) : on ne les annonce pas (jamais « deux énigmes » dans un texte) ; elles sont vérifiées ENSEMBLE (reponse.ensemble « toutes ») : une réponse donnée attend l’autre sans dire si elle est juste ; la fenêtre « En attente » nomme ce qui reste avec {reste}. Les niveaux de difficulté et les pièges restent.\n'
   + '- LE MESSAGE CODÉ (V121, idée de Luc) : une fois par jeu au plus : la clé du code du clavier (9 touches comme un téléphone, la lettre = la forme de sa touche + ses points) est cachée dans une VIDÉO de la page (élément vidéo : cle = {on: true, de, a : les secondes où on la voit en pause}), décrite aussi dans ce que la vidéo doit montrer (« sur un mur, une grille de 9 cases à la craie, avec des lettres et des points ») ; la phrase codée est dans enigme.code = {texte, titre} ; décodée, elle résout la SECONDE énigme de la page. Le texte de la page invite à mettre la vidéo en pause au bon moment.\n'
   + '- LA FEUILLE DÉCOUPÉE (V120, idée de Luc) : DEUX fois par jeu, pas plus : une énigme où un TEXTE est coupé en bandes verticales, une autre où c’est une PHOTO (enigme.coupe = {sorte: "texte" | "photo", texte, idee : ce que la photo doit montrer}). Le jeu la coupe tout seul en autant de bandes que de téléphones (4, 3, 2 ; seul : entière) : les joueurs mettent leurs téléphones côte à côte pour la lire. Elle donne de quoi résoudre une des deux énigmes de la page (un code, un mot, une année écrite sur la photo), et le texte de la page dit qu’elle a été découpée (sans parler de téléphones).\n'
@@ -9778,7 +9790,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=121', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=122', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9786,7 +9798,7 @@ async function majJeanoClaude(G){
   const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.splice(i, 1, d.jeu);
   changer(false); try{ rendreMenu(); if(typeof sel !== 'undefined' && sel.jeu === d.jeu.id) ouvrirJeu(d.jeu.id); }catch(e){} }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ majJeanoClaude(G); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=121', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=122', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
@@ -9948,7 +9960,10 @@ function menuPhotoGens(j, b, gDe, apres){ const a = b.dataset.lph, g0 = gDe(), a
    j.demandes = [{id, cree, liste, recu, vu, manques}] (l'id seul : le suivi, secret, n'est jamais écrit dans atelier.json ; il revient de /atelier/demandes) ---------- */
 const DEMPH = {};   // dem:<id>:<n> → data URL (en mémoire)
 let demSrv = null, demCharge = null;
-async function demandesAtelier(force){ if(demSrv && !force) return demSrv; const d = await srvAtelier('/atelier/demandes'); demSrv = (d && d.demandes) || []; return demSrv; }
+async function demandesAtelier(force){ if(demSrv && !force) return demSrv; const d = await srvAtelier('/atelier/demandes'); let L = (d && d.demandes) || [];
+  const C = [...new Set(P.jeux.map(j => j.origine && j.origine.compteId).filter(c => typeof c === 'string' && /^[a-z0-9-]{1,40}$/.test(c)))];   // V122 : aussi les demandes faites depuis le compte d'un utilisateur
+  for(const c of C){ try{ const e = await srvAtelier('/atelier/demandes?compte=' + encodeURIComponent(c)); L = L.concat(((e && e.demandes) || []).map(x => Object.assign({}, x, {compte: c}))); }catch(er){} }
+  demSrv = L; return demSrv; }
 const motsPf = () => window.Parcours ? Object.assign({}, Parcours.TEXTES0, (parcoursDe().textes || {})) : {};
 function fenPfAtelier(k, o){   // une fenêtre du parcours, dessinée dans l'atelier : ses éléments dans leur ordre (version ordinateur), leurs mots
   const W = assurerFenPf(k); if(!W) return null; let z = $('pfaVoile'); if(z) z.remove();
@@ -9991,7 +10006,8 @@ function ouvrirDemAtelier(j, manques){   // les personnes du jeu (leurs côtés)
     const W = assurerFenPf('demande'), em = W.elements.find(e => e.role === 'message'), msg = z.querySelector('.pfa-msg').value.trim() || (em && em.texte) || T.demMsgPh, sig = JSON.stringify([L, msg]);
     if(cache.sig !== sig){ etatP(T.attente); let d; try{ d = await srvAtelier('/demande/creer', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({liste: L, message: msg})}); }catch(e){ etatP(ditErr(e)); return; }
       const lien = 'https://jeu-interactif.github.io/' + ((parcoursDe().lien || {}).adresse || 'creation-d-un-jeu-personnalise') + '/#photos=' + d.jeton;
-      cache = {sig, lien}; j.demandes = (Array.isArray(j.demandes) ? j.demandes : []).concat({id: d.suivi.slice(0, 16), cree: Date.now(), liste: L, recu: 0, vu: 0}); demSrv = null; changer(true); }
+      cache = {sig, lien, id: d.suivi.slice(0, 16)}; j.demandes = (Array.isArray(j.demandes) ? j.demandes : []).concat({id: cache.id, cree: Date.now(), liste: L, recu: 0, vu: 0}); demSrv = null; changer(true); }
+    { const qz = z.querySelector('.pfa-qui input'), xq = (j.demandes || []).find(y => y.id === cache.id), q = qz ? qz.value.trim().slice(0, 40) : ''; if(xq && (xq.qui || '') !== q){ if(q) xq.qui = q; else delete xq.qui; changer(true); } }   // V122 : à qui (pour le message quand ses photos arrivent)
     const texte = msg + '\n' + cache.lien; DEM_LIEN = cache.lien; etatP('');
     const ouvrir = u => { DEM_LIEN = u; const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); try{ a.click(); }catch(e){} a.remove(); };
     const copier = () => window.Parcours && Parcours.copierTexte ? Parcours.copierTexte(texte) : navigator.clipboard.writeText(texte).then(() => true, () => false);   // V105 : ne dire que ce qui est vrai (comme dans le parcours)
@@ -10000,9 +10016,10 @@ function ouvrirDemAtelier(j, manques){   // les personnes du jeu (leurs côtés)
     if(comment === 'partager'){ let ok = false; try{ await navigator.share({title: T.demSujet, text: msg, url: cache.lien}); ok = true; }catch(e){} etatP(ok ? T.demPartageOk : ''); return; }
     etatP(await copier() ? T.demCopie : cache.lien); };
   fenPfAtelier('demande', {liste, cacher: navigator.share ? [] : ['partager'], actions: {sms: (e, z) => partir('sms', e, z), mail: (e, z) => partir('mail', e, z), partager: (e, z) => partir('partager', e, z), copier: (e, z) => partir('copier', e, z)}});
-  setTimeout(() => { const z = $('pfaVoile'); if(z){ const t = z.querySelector('.pfa-autre'); if(t) t.oninput = () => { if(t.value.trim()) z.querySelector('[data-dc="autre"]').checked = true; }; } }, 0); }
+  setTimeout(() => { const z = $('pfaVoile'); if(z){ const t = z.querySelector('.pfa-autre'); if(t) t.oninput = () => { if(t.value.trim()) z.querySelector('[data-dc="autre"]').checked = true; };
+    const l = z.querySelector('.pfa-liste'); if(l && !z.querySelector('.pfa-qui')){ const q = document.createElement('label'); q.className = 'pfa-qui'; q.innerHTML = '<span>À qui tu l’envoies (pour te prévenir quand ses photos arrivent)</span><input type="text" maxlength="40" autocomplete="off" placeholder="Son prénom">'; l.parentNode.insertBefore(q, l); } } }, 0); }   // V122
 let DEM_LIEN = '';
-async function suivreDemAtelier(j, vite){   // ce qui est arrivé : les photos à leur place (les photos de base de la personne), puis le message (jusqu'à ce qu'il soit fermé)
+async function suivreDemAtelier(j, vite, muet){   // ce qui est arrivé : les photos à leur place (les photos de base de la personne), puis le message (jusqu'à ce qu'il soit fermé)
   const D = Array.isArray(j.demandes) ? j.demandes : []; if(!D.length || !IA_SRV || !cle) return;
   if(demCharge) return demCharge;
   demCharge = (async () => { let S; try{ S = await demandesAtelier(!vite); }catch(e){ return; }
@@ -10020,14 +10037,42 @@ async function suivreDemAtelier(j, vite){   // ce qui est arrivé : les photos �
       if(!x.recu){ x.recu = 1; change = true; } }
     if(change) changer(true);
     rendreGens(); if(change && $('jPersosH') && $('jPersosH').offsetParent) rendreListeH('persosH');   // V114 : les photos reçues se voient dans l'onglet du personnage
-    const a = D.find(x => x.recu && !x.vu); if(a && !$('pfaVoile')) messageDemAtelier(j, a);
+    if(!muet){ const a = D.find(x => x.recu && !x.vu && !TARD_PH.has(x.id)); if(a && !$('pfaVoile')) messageDemAtelier(j, a); }   // V122 : « Plus tard » : pas avant la prochaine ouverture
   })().finally(() => { demCharge = null; });
   return demCharge; }
-function messageDemAtelier(j, x){ const T = motsPf(), M = x.manques || [], nomA = a => { const L = window.Parcours ? Parcours.ANGLES.concat(Parcours.ANGLES_CHIEN) : []; const y = L.find(z => z[0] === a); return (y ? y[1] : a).toLowerCase(); };
-  const vu = () => { x.vu = 1; changer(true); const s = (demSrv || []).find(d => d.suivi.slice(0, 16) === x.id); if(s) srvAtelier('/demande/vu', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({suivi: s.suivi})}).catch(() => {}); };
-  fenPfAtelier('recu', {textes: {recuTitre: M.length ? T.recuPartie : (assurerFenPf('recu').elements.find(e => e.role === 'recuTitre') || {}).texte || T.recuTout},
-    manques: M.map(m => `<p>${esc(m.lib)}${m.angles && m.angles.length ? ' : ' + esc(m.angles.map(nomA).join(', ')) : ''}</p>`).join(''), cacher: M.length ? [] : ['manques', 'relancer'],
-    fermer: () => { vu(); $('pfaVoile').remove(); }, actions: {vuRecu: () => { vu(); $('pfaVoile').remove(); }, relancer: () => { vu(); ouvrirDemAtelier(j, M); }}}); }
+/* V122 (Luc, 17/12 : « un message qui va apparaître quand je vais ouvrir l'application et qui va me dire telle personne a envoyé des photos pour le jeu, et en disant le nom du jeu,
+   et que je valide ou que je dis plus tard […] une touche qui est écrite plus tard et une autre touche où il est marqué c'est noté ») : à l'ouverture de l'atelier (puis toutes les 5 minutes,
+   et au retour dans l'application), chaque jeu qui attend des photos est regardé ; « Plus tard » : le message revient à la prochaine ouverture ; « C'est noté » : il ne revient plus, et le jeu s'ouvre sur ses personnages */
+const TARD_PH = new Set();   // « Plus tard » (en mémoire : jusqu'à la prochaine ouverture)
+let phEnCours = false;
+async function photosArrivees(){ if(phEnCours || !IA_SRV || !cle) return; phEnCours = true;
+  try{ let S = []; try{ S = await demandesAtelier(true); }catch(e){}   // V122 : une demande que l'atelier avait oubliée (avant la V122) ou faite depuis le compte d'un utilisateur : rattachée à son jeu
+    let ch = false;
+    for(const s of S){ if(!s || !s.suivi || !s.envoye) continue; const id = s.suivi.slice(0, 16); if(P.jeux.some(j => (j.demandes || []).some(x => x.id === id))) continue;
+      const els = new Set((s.liste || []).map(y => y.id)), j = s.compte ? P.jeux.find(g => g.origine && g.origine.compteId === s.compte) : P.jeux.find(g => (g.gens || []).some(y => els.has(y.id)));
+      if(!j) continue; j.demandes = (Array.isArray(j.demandes) ? j.demandes : []).concat({id, cree: +s.cree || Date.now(), liste: (s.liste || []).map(y => ({id: y.id, lib: y.lib})), recu: 0, vu: !s.compte && s.vu ? 1 : 0, ...(s.compte ? {compte: 1} : {})}); ch = true; }
+    if(ch) changer(true);
+    for(const j of P.jeux.slice()){ if(!Array.isArray(j.demandes) || !j.demandes.some(x => !x.vu && !TARD_PH.has(x.id))) continue;
+      try{ await suivreDemAtelier(j, false, true); }catch(e){ continue; }
+      for(const x of j.demandes){ if(x.recu && !x.vu && !TARD_PH.has(x.id)){ while($('pfaVoile')) await new Promise(ok => setTimeout(ok, 1500)); await new Promise(ok => messageDemAtelier(j, x, ok)); } } } }
+  finally{ phEnCours = false; } }
+function messageDemAtelier(j, x, fini){ const M = x.manques || [], nomA = a => { const L = window.Parcours ? Parcours.ANGLES.concat(Parcours.ANGLES_CHIEN) : []; const y = L.find(z => z[0] === a); return (y ? y[1] : a).toLowerCase(); };
+  const vu = () => { x.vu = 1; changer(true); const s = (demSrv || []).find(d => d.suivi.slice(0, 16) === x.id); if(s && !x.compte) srvAtelier('/demande/vu', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({suivi: s.suivi})}).catch(() => {}); };
+  let z = $('pfaVoile'); if(z) z.remove(); z = document.createElement('div'); z.id = 'pfaVoile'; z.className = 'pfa-voile ph-arrive'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true');
+  const qui = String(x.qui || '').trim() || 'Quelqu’un', libs = (x.liste || []).map(y => y.lib).filter(Boolean);
+  z.innerHTML = `<div class="pfa-fen"><p class="pfa-titre">${esc(qui)} a envoyé des photos pour le jeu « ${esc(j.nom || 'Sans nom')} »</p>`
+    + (libs.length ? `<p class="pfa-texte">Les photos demandées le ${esc(dateCourte(new Date(x.cree).toISOString()))} : ${esc(libs.join(', '))}.</p>` : '')
+    + (M.length ? `<div class="pfa-manques"><p class="pfa-texte">Il manque encore :</p>${M.map(m => `<p>${esc(m.lib)}${m.angles && m.angles.length ? ' : ' + esc(m.angles.map(nomA).join(', ')) : ''}</p>`).join('')}<button type="button" class="petit doux pfa-t" data-ph="relancer">Redemander ce qui manque</button></div>` : '<p class="pfa-texte">Tout ce qui était demandé est arrivé.</p>')
+    + `<div class="rangee ph-touches"><button type="button" class="petit doux pfa-t" data-ph="tard">Plus tard</button><button type="button" class="petit pfa-t" data-ph="note">C’est noté</button></div></div>`;
+  document.body.appendChild(z);
+  const fin = () => { z.remove(); if(fini) fini(); };
+  z.addEventListener('click', ev => { const b = ev.target.closest('[data-ph]'); if(!b) return; const a = b.dataset.ph;
+    if(a === 'tard'){ TARD_PH.add(x.id); fin(); return; }
+    if(a === 'note'){ vu(); fin(); if(P.jeux.includes(j)){ if(sel.jeu !== j.id) ouvrirJeu(j.id); choisirOnglet('jeu'); choisirJOng('persosH'); } return; }
+    if(a === 'relancer'){ vu(); fin(); ouvrirDemAtelier(j, M); } });
+  setTimeout(() => { const b = z.querySelector('[data-ph=note]'); if(b) b.focus({preventScroll: true}); }, 30); }
+setInterval(() => { if(!document.hidden) photosArrivees(); }, 5*60*1000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) photosArrivees(); });
 $('mEspace').onclick = () => ouvrirPerso('espace');   // V104 F : l'espace de jeu (les pages de l'entrée) ; V110 (Luc) : « L'espace de jeu et création », un seul onglet : l'entrée puis le parcours
 $('mComptes').onclick = () => { fermerMenu(); const z = $('comptesR'); z.hidden = false; rendreComptes(); };   // V102
 document.addEventListener('pointerdown', ev => { const z = $('comptesR'); if(z && !z.hidden && !z.contains(ev.target) && !ev.target.closest('#menuCtx')) z.hidden = true; }, true);
@@ -10969,6 +11014,7 @@ async function charger(){
   verifierSelection(); onglet = jeuCourant() ? 'page' : 'bienvenue';
   toutRendre(); majAnnuler(); montrerEtat();
   if(repris) etat('Repris ton travail le plus récent (fait sur ton autre appareil) ✓', 'ok');
+  setTimeout(photosArrivees, 2500);   // V122 : les photos arrivées depuis la dernière fois
 }
 
 /* ---------- le mode d'emploi (V13, Luc le 05/12 : pas de textes d'explication dans l'atelier, « comme un mode d'emploi interactif

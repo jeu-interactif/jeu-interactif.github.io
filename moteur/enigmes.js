@@ -244,8 +244,8 @@ const ATTENTE = {attenteTitre: 'En attente', attente: 'Réponse enregistrée. Il
 const ATTENTE_V0 = 'Réponse enregistrée, en attente du résultat des autres indices.';   // V106 : l'ancien texte de départ (faux quand on joue seul) : il devient le nouveau
 /* V106 (Luc, 14/12 : « plusieurs énigmes simultanées dans un même tableau […] félicitations seulement quand TOUTES les réponses sont justes en même temps ») : comment on vérifie
    (chacune tout de suite, ou toutes à la fin, ensemble), le compteur en haut de « La réponse », et la fenêtre « En attente » du mode « toutes » */
-const ENSEMBLE = {chacune: 'Chacune tout de suite', toutes: 'Toutes à la fin, ensemble'};
-const MULTI0 = {compteur: '', attenteT: 'Réponse enregistrée. Il reste : {reste}. On saura si tout est juste quand tout sera donné.'};   /* V118.4 (Luc : « il n'est peut-être pas utile de préciser qu'il y a 2 énigmes » ; « attendre la réponse de l'autre sans dire si la première était bonne ») */
+const ENSEMBLE = {chacune: 'Chacune tout de suite', toutes: 'Toutes à la fin, ensemble', cadenas: 'Le cadenas : la 1re ouvre la malle'};   // V122
+const MULTI0 = {cadMot: '', cadMalle: 'Une malle fermée par un cadenas. Trouvez d’abord l’autre énigme : sa réponse en est la clé.', cadOuvre: 'La clé tourne… la malle s’ouvre !', compteur: '', attenteT: 'Réponse enregistrée. Il reste : {reste}. On saura si tout est juste quand tout sera donné.'};   /* V118.4 (Luc : « il n'est peut-être pas utile de préciser qu'il y a 2 énigmes » ; « attendre la réponse de l'autre sans dire si la première était bonne ») */
 const nouvelleSerie = (sorte, neuf) => { const so = SORTES_C[sorte] ? sorte : 'objets';   // une série de plus, dans l'atelier : 3 cartes à remplir
   return {titre: SERIE0[so].titre, aide: CARTES.aide, sorte: so, liste: [1, 2, 3].map(i => ({id: neuf(), nom: 'Carte ' + i, texte: '', photo: '', photoIdee: ''})), question: SERIE0[so].question, bonne: '', bouton: 'Désigner'}; };
 const ORDRE = {sorte: 'images', grille: 3, titre: '', aide: aideO('images', 'numeros'), verifier: 'Vérifier l’ordre', bien: '{n} sur {t} à la bonne place.', photo: '', photoIdee: '',
@@ -593,6 +593,38 @@ function cleSVG(){ let s = '<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/
     [...g].forEach((ch, i) => { const cx = x0 + w*(i + 1); s += `<text x="${cx}" y="${y0 + 62}" font-size="30" text-anchor="middle" fill="currentColor" font-family="Special Elite, Courier New, monospace">${ch}</text>`;
       for(let d = 0; d <= i; d++) s += `<circle cx="${cx - i*5 + d*10}" cy="${y0 + 80}" r="3.4" fill="currentColor"/>`; }); });
   return s + '</svg>'; }
+/* V122 (Luc, 17/12 : « la première énigme donne un mot qui permet de résoudre une partie de la seconde énigme. Comme si on ouvrait une clé […] à partir d'un cadenas, la clé sortir
+   du cadenas et aller en dessous et ouvrir une malle ») : « Comment on vérifie » = « Le cadenas » (reponse.ensemble 'cadenas') : la 2e énigme (et les suivantes) reste dans une malle
+   fermée tant que la 1re n'est pas trouvée ; trouvée, son mot est gravé sur le cadenas, la clé en sort, descend, tourne dans la serrure de la malle, le couvercle s'ouvre, l'énigme en sort */
+const MALLE_SVG = (cad) => `<svg viewBox="0 0 200 130" aria-hidden="true"><ellipse cx="100" cy="124" rx="86" ry="6" fill="rgba(0,0,0,.35)"/>`
+  + `<path d="M24 50 Q24 18 100 18 Q176 18 176 50 Z" fill="#7a4a22" stroke="#3b220e" stroke-width="3"/><path d="M40 46 Q42 26 100 26 Q158 26 160 46" fill="none" stroke="#a36a35" stroke-width="3"/>`
+  + `<rect x="20" y="48" width="160" height="72" rx="6" fill="#8b5529" stroke="#3b220e" stroke-width="3"/><rect x="20" y="48" width="160" height="10" fill="#c79a3d" stroke="#3b220e" stroke-width="2"/>`
+  + `<rect x="40" y="48" width="10" height="72" fill="#c79a3d" opacity=".9"/><rect x="150" y="48" width="10" height="72" fill="#c79a3d" opacity=".9"/>`
+  + `<rect x="86" y="56" width="28" height="30" rx="4" fill="#d9b04a" stroke="#5a3d10" stroke-width="2"/><circle cx="100" cy="67" r="4" fill="#2a1a08"/><rect x="98" y="68" width="4" height="10" fill="#2a1a08"/>`
+  + (cad ? `<path d="M90 80 V70 Q90 58 100 58 Q110 58 110 70 V80" fill="none" stroke="#9aa4ad" stroke-width="5" transform="translate(0 22)"/><rect x="84" y="98" width="32" height="24" rx="4" fill="#b8c2cb" stroke="#4d565e" stroke-width="2"/><circle cx="100" cy="108" r="3" fill="#2b3036"/>` : '') + '</svg>';
+function ouvrirMalle(hote, o, fini){
+  o = o || {}; const fin = () => { if(fini) try{ fini(); }catch(e){} };
+  if(MOINS || !hote){ fin(); return null; }
+  const z = document.createElement('div'); z.className = 'enq-malle'; z.setAttribute('role', 'status');
+  const mot = String(o.mot || '').trim().toUpperCase().slice(0, 14), fs = mot.length > 9 ? 9 : mot.length > 6 ? 11 : 14;
+  z.innerHTML = `<div class="ml-box"><svg viewBox="0 0 200 330" aria-hidden="true">`
+    + `<g class="ml-cadenas"><path class="ml-anse" d="M76 66 V44 Q76 16 100 16 Q124 16 124 44 V66" fill="none" stroke="#aeb8c1" stroke-width="10" stroke-linecap="round"/>`
+    + `<rect x="62" y="60" width="76" height="66" rx="10" fill="#d8b24c" stroke="#6b4c12" stroke-width="3"/><rect x="68" y="66" width="64" height="20" rx="4" fill="#b8902e" opacity=".7"/>`
+    + `<text x="100" y="${80 + (14 - fs) / 3}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="${fs}" fill="#3a2608" letter-spacing="1">${esc(mot)}</text>`
+    + `<circle cx="100" cy="100" r="6" fill="#2a1a08"/><rect x="97.5" y="101" width="5" height="13" fill="#2a1a08"/></g>`
+    + `<g transform="translate(0 200)"><ellipse cx="100" cy="124" rx="90" ry="7" fill="rgba(0,0,0,.45)"/>`
+    + `<ellipse class="ml-lueur" cx="100" cy="46" rx="70" ry="44" fill="#ffe08a" opacity="0"/>`
+    + `<rect x="20" y="48" width="160" height="72" rx="6" fill="#8b5529" stroke="#3b220e" stroke-width="3"/><rect x="40" y="48" width="10" height="72" fill="#c79a3d"/><rect x="150" y="48" width="10" height="72" fill="#c79a3d"/>`
+    + `<rect x="86" y="54" width="28" height="30" rx="4" fill="#d9b04a" stroke="#5a3d10" stroke-width="2"/><circle cx="100" cy="62" r="4" fill="#2a1a08"/><rect x="98" y="63" width="4" height="10" fill="#2a1a08"/>`
+    + `<g class="ml-couv"><path d="M20 50 Q20 16 100 16 Q180 16 180 50 Z" fill="#7a4a22" stroke="#3b220e" stroke-width="3"/><rect x="20" y="44" width="160" height="8" fill="#c79a3d" stroke="#3b220e" stroke-width="2"/></g></g>`
+    + `<g transform="translate(100 92)"><g class="ml-cle"><rect x="0" y="-2.5" width="34" height="5" rx="2" fill="#f1cf5d" stroke="#7a5a10" stroke-width="1"/><rect x="5" y="2" width="4" height="7" fill="#f1cf5d" stroke="#7a5a10" stroke-width="1"/><rect x="12" y="2" width="4" height="5" fill="#f1cf5d" stroke="#7a5a10" stroke-width="1"/>`
+    + `<circle cx="42" cy="0" r="10" fill="none" stroke="#f1cf5d" stroke-width="5"/><circle cx="42" cy="0" r="10" fill="none" stroke="#7a5a10" stroke-width="1" opacity=".6"/></g></g>`
+    + `</svg><p class="ml-t">${esc(o.texte || '')}</p></div>`;
+  (document.body || hote).appendChild(z);
+  setTimeout(() => { try{ son('ok'); }catch(e){} vib(30); }, 2900);
+  const t1 = setTimeout(fin, 3900), t2 = setTimeout(() => z.remove(), 4700);
+  z.addEventListener('click', () => { clearTimeout(t1); clearTimeout(t2); z.remove(); fin(); }, {once: true});   // toucher : on passe
+  return z; }
 const normCleV = v => { const x = v && typeof v === 'object' ? v : {}, n = (k, a, b, d) => { const z = +x[k]; return x[k] !== '' && x[k] != null && Number.isFinite(z) ? Math.max(a, Math.min(b, z)) : d; };
   return {on: !!x.on, de: n('de', 0, 600, 0), a: n('a', 0, 600, 0), x: n('x', 0, 90, 62), y: n('y', 0, 90, 6), l: n('l', 10, 80, 32)}; };
 const POS_CLE = {hg: [4, 6], hd: [62, 6], mi: [34, 22], bg: [4, 40], bd: [62, 40]}, TAILLE_CLE = {petite: 24, moyenne: 32, grande: 44};
@@ -666,7 +698,7 @@ function normaliser(x0){
     acceptes: (Array.isArray(z.acceptes) ? z.acceptes : []).filter(a => typeof a === 'string'), bouton: txt(z.bouton).trim() ? z.bouton : 'Valider', ...(z.enigme ? {enigme: true} : {}),
     ...(z.enigme ? {type: TYPES_ENQ[z.type] ? z.type : 'texte', enq: normaliser(Object.assign({}, z.enq && typeof z.enq === 'object' ? z.enq : sousNeuve(TYPES_ENQ[z.type] ? z.type : 'texte', z), {plus: Object.assign({}, (z.enq || {}).plus, {reponses: []})}))} : {})}));   // V98 : une énigme rajoutée : une énigme entière (celles d'avant aussi)
   if(o.plus.reponses.length && o.reponse){ const rx = x.reponse && typeof x.reponse === 'object' ? x.reponse : {}; Object.keys(ATTENTE).forEach(k => { if(typeof o.reponse[k] !== 'string') o.reponse[k] = typeof rx[k] === 'string' ? rx[k] : ATTENTE[k]; }); if(o.reponse.attente === ATTENTE_V0 || o.reponse.attente === 'Bravo ! Encore {n} à trouver.') o.reponse.attente = ATTENTE.attente;   /* V118 : ce qui est écrit dans l'atelier est gardé (une réponse simple le perdait) */
-    const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {}; o.reponse.ensemble = r.ensemble === 'chacune' ? 'chacune' : 'toutes';   // V106 ; V118.4 (Luc : « il les fallait en même temps ») : par défaut, toutes vérifiées ensemble
+    const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {}; o.reponse.ensemble = r.ensemble === 'chacune' ? 'chacune' : r.ensemble === 'cadenas' ? 'cadenas' : 'toutes';   // V122 : le cadenas   // V106 ; V118.4 (Luc : « il les fallait en même temps ») : par défaut, toutes vérifiées ensemble
     Object.keys(MULTI0).forEach(k => { o.reponse[k] = typeof r[k] === 'string' ? r[k] : MULTI0[k]; }); }
   if(x.fenP && typeof x.fenP === 'object'){ o.fenP = normFenP(x.fenP); deriverFenP(o); }   // V97 : les fenêtres, des petites pages
   if(x.pochette && typeof x.pochette === 'object'){ const c = x.pochette; o.pochette = {on: c.on !== false, texte: txt(c.texte), image: txt(c.image), valeur: txt(c.valeur), prend: txt(c.prend)}; }   // V109 (point 20) : ce qu'elle apporte à la pochette
@@ -1079,6 +1111,30 @@ const CSS = `
 .cv-cadre{position:relative;display:inline-block;max-width:100%;line-height:0;cursor:pointer}
 .cv-cle{position:absolute;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;transform:rotate(-4deg);color:#f4efe2;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.8))}
 .cv-cle.vue{opacity:.92}
+/* V122 : le cadenas et la malle */
+.rp-malle{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;text-align:center}
+.rp-malle svg{width:min(150px,46%);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.rp-malle p{margin:0;font-size:.95em;opacity:.9}
+.rp-malle-note{margin:0 0 6px;font-size:.85em;opacity:.75}
+.sort-malle{animation:sortMalle .9s cubic-bezier(.2,.8,.3,1.2) both}
+@keyframes sortMalle{from{opacity:0;transform:translateY(40px) scale(.8)}to{opacity:1;transform:none}}
+.enq-malle{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;background:rgba(5,10,12,.78);animation:mlVoile 4.6s ease both;pointer-events:auto}
+.enq-malle .ml-box{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(340px,86vw)}
+.enq-malle svg{width:100%;height:auto;overflow:visible}
+.enq-malle .ml-t{color:#f6e7b8;font:600 20px/1.3 Georgia,serif;text-align:center;opacity:0;animation:mlTexte 4.6s ease both;min-height:1.3em}
+.enq-malle g,.enq-malle path,.enq-malle rect,.enq-malle ellipse{transform-box:fill-box}
+.enq-malle .ml-anse{animation:mlAnse 4.6s ease both;transform-origin:50% 100%}
+.enq-malle .ml-cadenas{animation:mlCad 4.6s ease both;transform-origin:50% 50%}
+.enq-malle .ml-cle{animation:mlCle 4.6s cubic-bezier(.45,.05,.4,1) both;transform-origin:0% 50%}
+.enq-malle .ml-couv{animation:mlCouv 4.6s ease both;transform-origin:50% 100%}
+.enq-malle .ml-lueur{animation:mlLueur 4.6s ease both;transform-origin:50% 100%}
+@keyframes mlVoile{0%{opacity:0}6%{opacity:1}88%{opacity:1}100%{opacity:0}}
+@keyframes mlTexte{0%,58%{opacity:0;transform:translateY(8px)}66%,90%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes mlAnse{0%,8%{transform:none}16%,100%{transform:translateY(-14px)}}
+@keyframes mlCad{0%{transform:none}4%{transform:rotate(-6deg)}8%{transform:rotate(6deg)}12%{transform:none}60%{opacity:1}70%,100%{opacity:.25}}
+@keyframes mlCle{0%,12%{opacity:0;transform:translate(0,0) scale(.3)}18%{opacity:1;transform:translate(6px,0) scale(.5)}30%{opacity:1;transform:translate(40px,0) scale(1)}48%{transform:translate(40px,170px) scale(1)}56%{transform:translate(0,170px) scale(1)}64%{opacity:1;transform:translate(0,170px) rotate(90deg)}74%{opacity:1;transform:translate(0,170px) rotate(90deg)}82%,100%{opacity:0;transform:translate(0,170px) rotate(90deg)}}
+@keyframes mlCouv{0%,64%{transform:none}76%,100%{transform:scaleY(-.55)}}
+@keyframes mlLueur{0%,66%{opacity:0;transform:scaleY(.2)}78%{opacity:.95;transform:scaleY(1.1)}92%{opacity:.8}100%{opacity:0}}
 .cv-cle svg{display:block;width:100%;height:auto}
 .enq .fc{display:grid;gap:8px}   /* V120 : la feuille découpée */
 .enq .fc-vue{position:relative;width:100%;min-height:40px;overflow:hidden;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -3314,14 +3370,28 @@ function rendre(hote, data0, opts0){
   }
   function hRepPlus(){   // V86 : les autres réponses de l'énigme (Réponse 2, 3…)
     const L = X.plus && X.plus.reponses || []; if(!L.length) return '';   // V98 : une énigme rajoutée : avec toutes les sortes ; V107 : une réponse écrite aussi (après des cartes, un ordre…)
+    const ferme = cadenas() && !S.trouve.has(0) && !O.edition;   // V122 : dans la malle, tant que l'énigme 1 n'est pas trouvée
     return L.map((r, i) => { const k = i + 1, fait = donnee(k);   /* V118.4 : donnée (pas encore jugée) : « Réponse enregistrée » aussi */ if(!aMoi('reponse', String(k))) return '';   // V86 : répartie sur un autre téléphone
+      if(ferme) return k > 1 ? '' : `<div class="card rp-plus rp-malle" data-rp="${k}" data-rep="reponse.${k}">${MALLE_SVG(true)}<p${zk('reponse.cadMalle')}>${esc(X.reponse.cadMalle || '')}</p></div>`;
+      const sm = S.malleNeuve ? ' sort-malle' : '', nm = cadenas() && O.edition && k === 1 ? `<p class="rp-malle-note">🔒 Dans la malle : elle s’ouvre quand l’énigme 1 est trouvée</p>` : '';
+      if(sm || nm){ const h0 = hRepUne(r, i, k, fait); return nm + (sm ? h0.replace(/class="([^"]*rp-plus)/, 'class="$1' + sm) : h0); }
+      return hRepUne(r, i, k, fait); }).join('');
+  }
+  function hRepUne(r, i, k, fait){
       if(r.enq) return `<div class="rp-plus rp-sous${fait && !O.edition ? ' fait' : ''}" data-rp="${k}" data-rep="reponse.${k}">` + (fait && !O.edition ? `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>` : `<div class="rp-sous-h" data-rps="${k}"></div>`) + '</div>';   // V98 : une énigme entière   // V98 : dans l'atelier, elle se voit toujours
       return `<div class="card choix rp-plus${fait ? ' fait' : ''}" data-rp="${k}" data-rep="reponse.${k}"><h3${zk('plus.reponses.' + i + '.question')}>${esc(r.question)}</h3>`
-        + (fait ? `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>` : `<div class="row" style="flex-wrap:nowrap"><input type="text" class="rep-p" autocomplete="off" autocapitalize="off"${r.type === 'chiffres' ? ' inputmode="numeric"' : ''} aria-label="${esc(r.question)}" value="${esc(S.repP[k] || '')}"><button class="btn valider-p t-bloc" type="button"${zk('plus.reponses.' + i + '.bouton')}>${esc(r.bouton)}</button></div>`) + '</div>'; }).join('');
+        + (fait ? `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>` : `<div class="row" style="flex-wrap:nowrap"><input type="text" class="rep-p" autocomplete="off" autocapitalize="off"${r.type === 'chiffres' ? ' inputmode="numeric"' : ''} aria-label="${esc(r.question)}" value="${esc(S.repP[k] || '')}"><button class="btn valider-p t-bloc" type="button"${zk('plus.reponses.' + i + '.bouton')}>${esc(r.bouton)}</button></div>`) + '</div>';
   }
   /* V106 (D1) : les réponses à trouver : la 1re (0), et chaque réponse de plus (une énigme entière ; V107 : une réponse écrite aussi, quelle que soit l'énigme 1 : cartes, ordre…) */
   const aTrouver = () => [0].concat((X.plus && X.plus.reponses || []).map((r, i) => i + 1));
   const toutes = () => X.reponse && X.reponse.ensemble === 'toutes' && aTrouver().length > 1;
+  const cadenas = () => !!(X.reponse && X.reponse.ensemble === 'cadenas' && aTrouver().length > 1);   // V122
+  const motCad = () => { const R = X.reponse || {}; if(String(R.cadMot || '').trim()) return R.cadMot; const a = (R.acceptes || []).find(v => String(v).trim()); if(a) return a;
+    if(X.modele === 'cartes' && X.cartes){ const c = (X.cartes.liste || []).find(z => z.id === R.bonne); if(c) return c.nom; } return ''; };
+  function malleS(calme){   // V122 : l'énigme 1 trouvée : la clé ouvre la malle (sur chaque téléphone), puis l'énigme 2 en sort
+    marquerR(); if(calme || O.edition){ tout(); marquerR(); return; }
+    ouvrirMalle(hote, {mot: motCad(), texte: X.reponse.cadOuvre}, () => { S.malleNeuve = true; tout(); marquerR(); S.malleNeuve = false;
+      const n = zones().map(z => z.querySelector('.rp-sous, .rp-plus')).find(Boolean); if(n) n.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'center'}); }); }
   const donnee = k => S.trouve.has(k) || Object.prototype.hasOwnProperty.call(S.dits, k);   // trouvée, ou donnée (mode « toutes ») : « ✓ Réponse enregistrée »
   function trouveR(k){   // V86 : une réponse trouvée ; toutes : gagné ; sinon « En attente »
     if(aTrouver().length < 2){ gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return; }   // V98 : toutes les sortes
@@ -3332,6 +3402,7 @@ function rendre(hote, data0, opts0){
     const L = aTrouver(); if(S.bravoVu || !Number.isInteger(k) || !L.includes(k)) return; S.trouve.add(k); delete S.dits[k];   // V107 : S.bravoVu (un plateau gagné a déjà S.fin)
     if(L.every(z => S.trouve.has(z))){ gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return; }
     if(toutes() && L.every(donnee)){ juger(ici, calme); return; }
+    if(k === 0 && cadenas()){ malleS(calme); return; }   // V122 : la clé du cadenas ouvre la malle
     tout(); marquerR(); if(calme) return; if(ici) attendre(); else pasRep();   // V98 : les autres téléphones : « Pour ceux qui n'ont pas répondu »
   }
   /* V106 : mode « toutes » : une réponse écrite (ou un code) donnée est enregistrée sans dire si elle est juste ; quand toutes sont données : « Justes : 2 sur 3 »,
@@ -3988,6 +4059,6 @@ function rejouer(inst, page, reps, sts){ if(!inst || typeof inst.geste !== 'func
   const E = sts && typeof sts === 'object' && sts[page] && typeof sts[page] === 'object' ? sts[page] : {};
   Object.keys(E).forEach(k => { const g = E[k]; if(g && typeof g === 'object') try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} });
   const L = reps && Array.isArray(reps[page]) ? reps[page] : []; L.forEach(g => { try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} }); }
-window.Enigmes = {normCode, normCleV, cleVideo, cleSVG, texteCode, glypheC, lettreC, CLAVIER_C, POS_CLE, TAILLE_CLE, normCoupe, LARG_FC, PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 116, apPoser, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {ouvrirMalle, MALLE_SVG, normCode, normCleV, cleVideo, cleSVG, texteCode, glypheC, lettreC, CLAVIER_C, POS_CLE, TAILLE_CLE, normCoupe, LARG_FC, PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 116, apPoser, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, ecranLa, ECRAN_TEL, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();
