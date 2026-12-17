@@ -338,6 +338,7 @@ const CSS = `
 .pf-dlgs{position:fixed;inset:0;z-index:30;pointer-events:none}.pf-dlgs:empty{display:none}
 .pf-dlg{position:absolute;inset:0;background:rgba(9,43,41,.667);pointer-events:auto}   /* V103 : une fenêtre du parcours : une petite page (moteur : dessinerFen), réglée dans l'atelier */
 .pf-dlg .fenp-boite{box-shadow:0 18px 50px rgba(0,0,0,.35)}
+@media (max-width:600px){.pf-dlg[data-pf="demande"]{background:transparent}.pf-dlg[data-pf="demande"] .fenp-boite{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important;overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}}   /* V118.2 (Luc : « la fenêtre ne prend pas tout l'écran du téléphone alors qu'il devrait ») */
 .el.pf-zf{overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:8px}.el.pf-zf::-webkit-scrollbar{display:none}
 .el.pf-zf>.contenu,.pf-msgs p{margin:0;padding:10px 13px;border-radius:14px;max-width:88%;white-space:pre-wrap;background:rgba(9,100,87,.09);align-self:flex-start;box-sizing:border-box}
 .pf-taire{display:none;position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;border:1px solid #b9b6af;background:#ecebe7;color:#46443f;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:3}.pf-parle .pf-taire{display:inline-flex}   /* V109 : couper la voix de l'IA */
@@ -766,7 +767,10 @@ function decorer(n, el, o){
     if(o.edition) add('span', 'pf-case-v'); else { const i = add('input', 'pf-champ-i'); i.type = r === 'email' ? 'email' : 'password'; i.name = r;
       i.autocomplete = r === 'email' ? 'email' : r === 'conf' || o.mode !== 'connexion' ? 'new-password' : 'current-password'; i.setAttribute('aria-label', el.texte || ''); } }
   if(r === 'liste'){ n.classList.add('pf-zl'); n.style.height = n.style.minHeight; const c = add('div', 'pf-dem'); c.innerHTML = listeDemHtml(o); }   // V104 E : ce qui est demandé (cases à cocher)
-  if(r === 'message'){ n.classList.add('pf-zs', 'pf-zm'); n.style.height = n.style.minHeight; if(!o.edition){ n.classList.add('vif'); const t = add('textarea', 'pf-dit'); t.rows = 3; t.placeholder = el.texte || ''; t.value = DEM.msg || ''; t.setAttribute('aria-label', T.demMsgLib); t.oninput = () => { DEM.msg = t.value; }; } }
+  if(r === 'message'){ n.classList.add('pf-zs', 'pf-zm'); n.style.height = n.style.minHeight; if(!o.edition){ n.classList.add('vif'); const t = add('textarea', 'pf-dit'); t.rows = 3; t.placeholder = ''; if(!DEM.msg) DEM.msg = el.texte || T.demMsgPh || ''; t.value = DEM.msg; t.setAttribute('aria-label', T.demMsgLib);
+    /* V118.2 (Luc, 17/12 : « je ne peux pas changer le texte qui est dans la zone de texte et je ne peux pas aller à la ligne ») : le texte proposé est un vrai texte, qu'on change ; la case grandit avec ses lignes */
+    const h0 = parseFloat(n.style.minHeight) || 0, grandir = () => { t.style.height = 'auto'; const hh = Math.max(h0, t.scrollHeight + 4); t.style.height = ''; if(Math.abs((parseFloat(n.style.height) || 0) - hh) > 2){ n.style.height = hh + 'px'; n.style.minHeight = hh + 'px'; const bx = n.closest('.fenp-boite'); if(bx) try{ rangerFen(bx); }catch(e){} } };
+    t.oninput = () => { DEM.msg = t.value; grandir(); }; t.addEventListener('keydown', ev => ev.stopPropagation()); setTimeout(grandir, 60); } }
   if(r === 'manques'){ n.classList.add('pf-zmq'); const c = add('div', 'pf-manques'); const M = o.edition ? [{lib: 'Léa', angles: ['dos', 'prg']}, {lib: 'Cuisine', angles: []}] : (RECU ? RECU.manques : []);
     c.innerHTML = M.map(x => `<p>${esc(x.lib)}${x.angles && x.angles.length ? ' : ' + esc(x.angles.map(a => angleLib(a).toLowerCase()).join(', ')) : ''}</p>`).join(''); }
   if(r === 'etat'){ n.classList.add('pf-ze'); n.setAttribute('role', 'status'); if(o.edition && !(el.texte || '').trim()) add('span', 'pf-ex').textContent = T.errConf; }
