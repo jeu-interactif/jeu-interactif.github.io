@@ -203,18 +203,18 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V120</p>
-<script src="/decors/manoir.js?v=120"></script>
-<script src="/atelier/qr.js?v=120"></script>
-<script src="/moteur/enigmes.js?v=120"></script>
-<script src="/moteur/sons.js?v=120"></script>
-<script src="/moteur/parcours.js?v=120"></script>
-<script src="/moteur/ecran.js?v=120"></script>
-<script src="/moteur/relais.js?v=120"></script>
-<script src="/moteur/retour.js?v=120"></script>
-<script src="/moteur/pochette.js?v=120"></script>
-<script src="/moteur/animatique.js?v=120"></script>
-<script src="/moteur/croquis.js?v=120"></script>
+<p class="ver" id="ver">V121</p>
+<script src="/decors/manoir.js?v=121"></script>
+<script src="/atelier/qr.js?v=121"></script>
+<script src="/moteur/enigmes.js?v=121"></script>
+<script src="/moteur/sons.js?v=121"></script>
+<script src="/moteur/parcours.js?v=121"></script>
+<script src="/moteur/ecran.js?v=121"></script>
+<script src="/moteur/relais.js?v=121"></script>
+<script src="/moteur/retour.js?v=121"></script>
+<script src="/moteur/pochette.js?v=121"></script>
+<script src="/moteur/animatique.js?v=121"></script>
+<script src="/moteur/croquis.js?v=121"></script>
 <script>
 (function(){
 'use strict';
@@ -411,6 +411,8 @@ function contenuImage(o, el){
     else if(im && im.type === 'dessin'){ const c = document.createElement('canvas'); o.n.prepend(c); if(window.Manoir) o.manoir = window.Manoir.creer(c, im.reglages || {}); }
   } else if(o.manoir && im) o.manoir.regler(im.reglages || {});
   toucherVideo(o, son);
+  if(window.Enigmes && Enigmes.cleVideo && !edition){ const v = o.n.querySelector(':scope > video, :scope > .anim'), ck = JSON.stringify(el.cle || null) + (v ? '' : '-');   // V121 : la clé cachée, vue seulement en pause
+    if(o.cleK !== ck || (v && o.cleV !== v)){ o.cleK = ck; o.cleV = v; if(v) Enigmes.cleVideo(o.n, v, el.cle); else o.n.querySelectorAll(':scope > .cv-cle').forEach(x => x.remove()); } }
   o.n.setAttribute('aria-label', im ? (im.nom || 'Image') : ap ? 'Aperçu de la vidéo' : 'Image vide');
   if(o.type !== 'image') return;
   o.n.classList.toggle('img-vide', !im && !ap);   // V76 : en jouant, une image pas encore choisie ne se voit pas (pas de place sombre au milieu du jeu)
@@ -1867,7 +1869,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=120';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=121';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
