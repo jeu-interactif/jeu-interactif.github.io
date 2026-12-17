@@ -1085,7 +1085,26 @@ function garderIci(){ if(!charge) return false;
     .catch(() => { if(!ls && ++ennuiIdb >= 2) etat('La copie de secours de cet appareil ne s’écrit pas (' + IDB.err + ') : ton travail reste gardé sur le site.', 'err'); });   // V110.1 : un seul raté ne dit rien ; le message dit la vraie cause
   return true; }
 const lireVu = () => { try{ return localStorage.getItem(K_VU) || ''; }catch(e){ return ''; } };   // le dernier travail envoyé (ou repris) sur le site par cet appareil
-const marquerVu = m => { try{ localStorage.setItem(K_VU, m || ''); }catch(e){} };
+const K_VU_IDS = 'atelier-vu-ids';
+/* V123.2 (Luc, 18/12 : « J'avais rédigé un autre tableau après le tableau accueil. Il a disparu » ; « est-ce que ça veut dire que mon travail n'est jamais conservé ») :
+   deux ateliers ouverts en même temps (son ordinateur et un autre onglet) : le plus récent remplaçait TOUT l'autre, et la page « Vidéo d'accueil » écrite sur l'autre a disparu.
+   Maintenant, ce que l'autre avait AJOUTÉ depuis le dernier travail commun (jeux, pages, éléments, images, fiches, chapitres) est gardé dans celui qui gagne.
+   « Le dernier travail commun » : les ids vus au dernier envoi ou à la dernière reprise (K_VU_IDS) ; ce qui a été supprimé d'un côté ne revient pas. */
+const idsDe = o => { const L = []; (o.jeux || []).forEach(j => { L.push('j:' + j.id); (j.pages || []).concat(j.cote || []).forEach(p => { L.push('p:' + p.id); (p.elements || []).forEach(e => L.push('e:' + p.id + '/' + e.id)); }); (j.images || []).forEach(i => L.push('ji:' + j.id + '/' + i)); });
+  (o.images || []).forEach(i => L.push('i:' + i.id)); (o.personnages || []).forEach(f => f && L.push('f:' + f.id)); (o.chapitres || []).forEach(c => L.push('c:' + c.id)); (o.corbeille || []).forEach(c => c && c.jeu && L.push('j:' + c.jeu.id)); return L; };
+const marquerVu = (m, o) => { try{ localStorage.setItem(K_VU, m || ''); if(o) localStorage.setItem(K_VU_IDS, JSON.stringify(idsDe(o))); }catch(e){} };
+function fusionAjouts(dest, src){ let vu; try{ vu = new Set(JSON.parse(localStorage.getItem(K_VU_IDS) || 'null') || []); }catch(e){ vu = new Set(); } if(!vu.size || !dest || !src) return 0;
+  const la = new Set(idsDe(dest)), neuf = k => !vu.has(k) && !la.has(k), cl = x => JSON.parse(JSON.stringify(x)); let n = 0;
+  (src.jeux || []).forEach(js => { const jd = (dest.jeux || []).find(x => x.id === js.id);
+    if(!jd){ if(neuf('j:' + js.id)){ dest.jeux.push(cl(js)); n++; } return; }
+    const toutes = (jd.pages || []).concat(jd.cote || []);
+    (js.pages || []).forEach((ps, i) => { const pd = toutes.find(x => x.id === ps.id);
+      if(!pd){ if(!neuf('p:' + ps.id)) return; const av = i ? (jd.pages || []).findIndex(x => x.id === js.pages[i - 1].id) : -1; jd.pages.splice(av + 1, 0, cl(ps)); n++; return; }
+      (ps.elements || []).forEach(es => { if(!neuf('e:' + ps.id + '/' + es.id)) return; pd.elements = pd.elements || []; pd.elements.push(cl(es));
+        ['tel', 'pc'].forEach(f => { const m = ps.mises && ps.mises[f] && ps.mises[f][es.id]; if(m){ pd.mises = pd.mises || {tel: {}, pc: {}}; pd.mises[f] = pd.mises[f] || {}; pd.mises[f][es.id] = cl(m); } }); n++; }); });
+    (js.images || []).forEach(i => { if(neuf('ji:' + js.id + '/' + i)){ jd.images = jd.images || []; jd.images.push(i); n++; } }); });
+  [['images', 'i:'], ['personnages', 'f:'], ['chapitres', 'c:']].forEach(([k, pre]) => (src[k] || []).forEach(x => { if(x && neuf(pre + x.id)){ dest[k] = dest[k] || []; dest[k].push(cl(x)); n++; } }));
+  return n; }
 let tApp = 0, dernier = '';
 function changer(direct){
   if(!charge) return;   // l'atelier n'a pas encore lu ton travail : surtout ne rien écrire par-dessus
@@ -9936,7 +9955,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1231', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1232', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10021,7 +10040,7 @@ function accordsV1231(t){ for(let k = 0; k < 4; k++){ const u = t.replace(new Re
   (m, a, b) => a + ({pris: 'prise', fier: 'fière', normal: 'normale', 'tout seul': 'toute seule', 'magique et farceur': 'magique et farceuse'}[b] || b + 'e')); if(u === t) break; t = u; } return t; }
 /* et les faits que Luc a déjà corrigés (tronc commun) : Adrien a 13 ans, Lise 18 ans et de longs cheveux blonds */
 const FAITS_V1231 = [
-  [/garçon mince de 12 ans/g, 'garçon mince de 13 ans'], [/Adrien \(12 ans/g, 'Adrien (13 ans'], [/Adrien le Mystérieux, 12 ans/g, 'Adrien le Mystérieux, 13 ans'], [/^12 ans · principal$/g, '13 ans · principal'],
+  [/garçon mince de 12 ans/g, 'garçon mince de 13 ans'], [/Adrien \(12 ans/g, 'Adrien (13 ans'], [/Adrien, 12 ans/g, 'Adrien, 13 ans'], [/Adrien le Mystérieux, 12 ans/g, 'Adrien le Mystérieux, 13 ans'], [/^12 ans · principal$/g, '13 ans · principal'],
   [/fillette de 11 ans aux tresses rousses et taches de rousseur/g, 'jeune fille de 18 ans aux longs cheveux blonds'], [/fille de 11 ans souriante aux tresses rousses/g, 'jeune fille de 18 ans souriante aux longs cheveux blonds'],
   [/Lise \(11 ans, /g, 'Lise (18 ans, '], [/Lise, 11 ans/g, 'Lise, 18 ans'], [/^11 ans · secondaire$/g, '18 ans · secondaire'],
   [/,? ?tresses rousses, taches de rousseur/g, ', longs cheveux blonds'], [/aux tresses rousses et taches de rousseur/g, 'aux longs cheveux blonds'], [/aux tresses rousses et aux taches de rousseur/g, 'aux longs cheveux blonds'],
@@ -10039,8 +10058,20 @@ function echarpeJeanoV1231(){ const G = 'g-v1231-echarpe'; if(!P || !Array.isArr
   const avant = JSON.stringify([J, P.personnages]);
   J.forEach(j => echarperV1231(j, '')); P.personnages.forEach(f => { if(f && (F.has(f.id) || /^pf-xj-/.test(f.id))) echarperV1231(f, ''); });
   if(JSON.stringify([J, P.personnages]) !== avant) changer(true); }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1231', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+/* V123.2 (Luc, 18/12 : « J'avais rédigé un autre tableau après le tableau accueil. Il a disparu ») : sa page « Vidéo d'accueil », la touche « Tenez-vous prêts Débutons le jeu ! »
+   et les sons de l'accueil, écrits sur son autre appareil le 17/12 à 23 h 36, remplacés par le travail plus récent de cet ordinateur (gardés dans « Mes sauvegardes ») : remis une fois. */
+const RETOUR_V1232 = {"page":{"id":"pgmxs3xk6o22e","nom":"Vidéo d'accueil","fonds":[{"id":"fdmxs3xk6o5ur","nom":"","couleur":"#0b1513","image":"","vide":true}],"elements":[{"id":"emxs3ycpy5pu","type":"image","image":"","video":true,"montrer":"Durée : 48 s (6 plans de 8 s). Univers : vieux château médiéval d'école de magie, illustration de conte de fées peinte à la main, façon beau livre d'images ; tours pointues, escaliers de pierre, vitraux éclairés à la bougie, grimoires qui volent comme des oiseaux, chaudron qui fume à une fenêtre ; couleurs or, miel, ambre, brun pierre, touches de bleu nuit, violet délavé et pourpre ; ombres douces jamais noires ; rien de moderne. Sous-titres tout en bas de l'image. Personnages (allure fixe) : Lise, 18 ans, grande jeune fille souriante aux tresses rousses et taches de rousseur, robe bleu nuit, écharpe dorée, baguette glissée derrière l'oreille. Adrien, 12 ans, garçon mince aux cheveux bruns en bataille et aux grands yeux rêveurs, robe bleu nuit un peu trop grande, chapeau pointu violet délavé, rapiécé et cabossé (le chapeau ne bouge jamais tout seul). Plan 1 (0–8 s) : ciel d'orage, gros nuages bleu nuit et violet délavé, éclairs dorés, pluie fine qui scintille ; la caméra plonge doucement à travers les nuages ; seulement le bruit du tonnerre et de la pluie. Plan 2 (8–16 s) : on sort des nuages ; en bas, le château sur sa colline, tours pointues, fenêtres et vitraux qui brillent d'une lumière chaude et dorée malgré la pluie ; la caméra descend en spirale. Plan 3 (16–24 s) : on fait le tour du château en vol : grimoires volants qui s'abritent sous un toit, fenêtre ronde d'une tour, serre en verre, cour avec deux grands anneaux dorés, chaudron qui fume derrière une fenêtre ; la caméra descend vers l'allée pavée qui mène à la grande porte. Plan 4 (24–32 s) : de face, assez loin, sur l'allée mouillée, Lise et Adrien marchent vers la porte (vers la caméra), bien reconnaissables ; Adrien retient son chapeau d'une main contre le vent. Lise : « Ça y est, Adrien, on est arrivés ! Même sous l'orage, il brille, notre château. » Adrien : « La pluie tombe, le tonnerre gronde, mais c'est le plus beau château du monde ! » Lise : « Tu parles en rimes, maintenant ? Toi qui oubliais même ta baguette ! » Plan 5 (32–40 s) : la caméra tourne lentement autour d'eux pendant qu'ils marchent, passe à côté d'eux et se place derrière ; le tonnerre s'éloigne, la pluie devient plus douce. Adrien : « Les vacances m'ont fait du bien… je t'expliquerai demain ! » Lise, en riant : « Toi, tu me caches quelque chose ! » Plan 6 (40–48 s) : de dos, Lise et Adrien devant la grande porte en bois sculpté, immense et FERMÉE ; le heurtoir doré en forme de hibou dort, les yeux clos ; une lueur dorée passe sous la porte. Lise : « La grande porte… Elle ne s'ouvre pas comme ça, tu sais. » Adrien : « Le hibou dort, parlons tout bas, pour entrer, il faut savoir quoi ! » Lise lève la main vers le heurtoir ; la porte reste fermée. Fin."},{"id":"emxs483io2z7","type":"texte","style":"normal","texte":"Sous l'orage, Lise et Adrien arrivent devant la grande porte du château. La rentrée commence…"},{"id":"emxs483ip19z","type":"touche","texte":"Continuer","fonction":{"type":"suivant"}}],"mises":{"tel":{"emxs3ycpy5pu":{"x":5,"y":29.5,"l":90,"h":28,"z":0,"main":true},"emxs483io2z7":{"x":6,"y":11,"l":88,"h":14,"z":1,"main":true},"emxs483ip19z":{"x":20,"y":90,"l":60,"h":7,"z":2,"ia":true}},"pc":{"emxs3ycpy5pu":{"x":30,"y":18,"l":40,"h":42,"z":0},"emxs483io2z7":{"x":6,"y":2,"l":88,"h":14,"z":1,"ia":true},"emxs483ip19z":{"x":20,"y":90,"l":60,"h":7,"z":2,"ia":true}}}},"accueilId":"pg-xj-accueil","touche":{"id":"e-xj-acc-go","texte":"Tenez-vous prêts Débutons le jeu !"},"sons":[{"id":"snmxs4jl2k1f7","son":"a:feu"},{"id":"snmxs4km5s56s","son":"i-voix-oscar"}],"images":["i-voix-oscar","i-voix-jeanne","s-pluie-jungle","s-ecole-magie-20s","s-ecole-magie","s-sceau-eveil-8s","s-midnight-archive","s-zauberlehrling"]};
+function retourAccueilV1232(){ const G = 'g-v1232-video-accueil'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G);
+  const j = P.jeux.find(x => x.id === 'j-exemple-jeano'); if(!j || !Array.isArray(j.pages)) return; const R = JSON.parse(JSON.stringify(RETOUR_V1232)); let ch = false;
+  if(!j.pages.concat(j.cote || []).some(x => x.id === R.page.id)){ const i = j.pages.findIndex(x => x.id === R.accueilId); echarperV1231(R.page, ''); j.pages.splice(i < 0 ? 1 : i + 1, 0, R.page); ch = true; }
+  const acc = j.pages.find(x => x.id === R.accueilId);
+  if(acc){ const t = (acc.elements || []).find(e => e.id === R.touche.id); if(t && t.texte === 'Débuter le jeu'){ t.texte = R.touche.texte; ch = true; }
+    if(!(acc.sons || []).length && R.sons){ acc.sons = R.sons; ch = true; } }
+  const ids = new Set((P.images || []).map(im => im.id)); j.images = j.images || [];
+  R.images.slice().reverse().forEach(id => { if(ids.has(id) && !j.images.includes(id)){ j.images.unshift(id); ch = true; } });
+  if(ch){ changer(true); try{ rendreMenu(); }catch(e){} } }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1232', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
@@ -10632,7 +10663,7 @@ async function envoyerTravail(){
       try{ await api('PATCH', '/git/refs/heads/' + BRANCHE, {sha: c.sha, force: true}); }
       catch(r){ if(r && (r.status === 404 || r.status === 422)) await api('POST', '/git/refs', {ref: 'refs/heads/' + BRANCHE, sha: c.sha}); else throw r; }
     }
-    branche = true; envoye = s; marquerVu(copie.modifie); ennuiEnvoi = '';
+    branche = true; envoye = s; marquerVu(copie.modifie, copie); ennuiEnvoi = '';
   }catch(r){
     const avant = ennuiEnvoi; ennuiEnvoi = await raison(r);
     if(ennuiEnvoi !== avant) etat(ennuiEnvoi, 'err');
@@ -10650,13 +10681,13 @@ async function synchroniser(){   // au retour sur l'atelier, ou quand la clé ar
   try{ o = await lireTravail(); }catch(r){ return; }
   if(!o || o.format !== 3){ prevoirEnvoi(true); return; }
   const q = completer(o), sq = sansDates(q), vu = lireVu();
-  if(sq === sansDates(P)){ envoye = sq; marquerVu(P.modifie); if(ennuiEnvoi){ ennuiEnvoi = ''; montrerEtat(); } return; }
+  if(sq === sansDates(P)){ envoye = sq; marquerVu(P.modifie, P); if(ennuiEnvoi){ ennuiEnvoi = ''; montrerEtat(); } return; }
   if(temps(q) > temps(P)){   // le plus récent gagne ; l'autre est gardé dans « Mes sauvegardes »
-    if(P.modifie && P.modifie !== vu) garderSecurite(P, 'ton travail sur cet appareil, remplacé par celui de ton autre appareil (plus récent)');
-    remplacer(q); envoye = sq; marquerVu(q.modifie); if(sansDates(P) !== envoye) prevoirEnvoi();
+    let nf = 0; if(P.modifie && P.modifie !== vu){ garderSecurite(P, 'ton travail sur cet appareil, remplacé par celui de ton autre appareil (plus récent)'); nf = fusionAjouts(q, clone(P)); }   // V123.2 : ce que cet appareil avait ajouté reste
+    remplacer(q); envoye = sq; marquerVu(o.modifie, o); if(nf) changer(true); if(sansDates(P) !== envoye) prevoirEnvoi();
     etat('Repris le travail de ton autre appareil ✓', 'ok');
   } else {
-    if(q.modifie && q.modifie !== vu) garderSecurite(q, 'le travail de ton autre appareil, remplacé par celui de cet appareil (plus récent)');
+    if(q.modifie && q.modifie !== vu){ garderSecurite(q, 'le travail de ton autre appareil, remplacé par celui de cet appareil (plus récent)'); if(fusionAjouts(P, q)){ changer(true); etat('Gardé aussi ce que ton autre appareil avait ajouté ✓', 'ok'); try{ rendreMenu(); rendreCote(); }catch(e){} } }   // V123.2
     prevoirEnvoi(true);
   }
 }
@@ -11261,9 +11292,10 @@ async function charger(){
     if(ici.modifie && ici.modifie !== vu) garderSecurite(ici, 'ton travail sur cet appareil, remplacé par celui de ton site (plus récent)');
     histo.push(sansDates(completer(ici))); repris = true;
   }
-  if(autre(travail) && travail.modifie && travail.modifie !== vu) garderSecurite(travail, 'le travail de ton autre appareil, remplacé par celui de cet appareil (plus récent)');
+  if(autre(travail) && travail.modifie && travail.modifie !== vu){ garderSecurite(travail, 'le travail de ton autre appareil, remplacé par celui de cet appareil (plus récent)'); fusionAjouts(P, completer(travail)); }   // V123.2 : ses ajouts restent
+  if(autre(ici) && ici.modifie && ici.modifie !== vu) fusionAjouts(P, completer(ici));
   envoye = travail ? sansDates(completer(travail)) : '';
-  if(envoye === dernier) marquerVu(P.modifie);
+  if(envoye === dernier) marquerVu(P.modifie, P);
   dernier = sansDates(P);
   histo.push(dernier); pos = histo.length - 1;
   garderIci(); tSynchro = Date.now();
