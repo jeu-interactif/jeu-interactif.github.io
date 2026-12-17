@@ -6316,7 +6316,7 @@ async function lireIA(r){
 }
 async function demanderIA(texte, hist){   // Claude (claude-opus-5-5) : V99 : par le serveur du jeu (la clé gardée pour tous les appareils), sinon la clé de cet appareil
   return appelIA({model: 'claude-opus-5-5', max_tokens: 16000, system: 'Tu es l’auteur des jeux d’énigmes de l’atelier de Luc. Tu écris en français, simplement, pour des familles. Quand on te demande du JSON, tu ne réponds que par le JSON.',
-    messages: (hist || []).concat([{role: 'user', content: texte}])});
+    messages: await avecPhotosIA((hist || []).concat([{role: 'user', content: texte}]))});
 }
 const raisonIA = e => e && e.perimee ? PERIMEE : e && e.pasCle ? 'Il faut d’abord la clé de l’IA (Anthropic) : « ⚙ Paramètres », en bas de la colonne de gauche.' : e && e.reseau ? 'L’IA ne répond pas (pas de réseau ?). Réessaie dans un moment.'
   : e && e.refus ? 'L’IA a refusé cette demande : reformule l’idée.' : 'L’IA a eu un souci' + (e && e.status ? ' (' + e.status + (e.m ? ' : ' + e.m : '') + ')' : '') + '. Réessaie.';
@@ -6423,8 +6423,31 @@ function messagesDS(L0){ const L = [];
     if(!t.trim()) return; if(L.length && L[L.length - 1].role === role) L[L.length - 1].content += '\n\n' + t; else L.push({role, content: t}); });
   while(L.length && L[0].role !== 'user') L.shift();
   return L; }
+/* V122.6 (Luc, 17/12 : « l'IA […] me dit qu'il ne voit pas les photos […] il est marqué que Lise a des tresses rousses. Or, c'est une fille qui a les cheveux blonds longs […]
+   faire correspondre tous les textes avec les photos qu'on a ») : l'IA reçoit les photos des personnes du jeu (une par personne, 448 px), avec la règle : la photo dit vrai */
+const PH_IA = new Map();
+function petiteIA(src){ if(PH_IA.has(src)) return PH_IA.get(src);
+  const pr = new Promise(ok => { const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { try{ const k = Math.min(1, 448 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.8).split(',')[1] || ''); }catch(e){ ok(''); } };
+    im.onerror = () => ok(''); im.src = src; setTimeout(() => ok(''), 15000); });
+  pr.then(d => { if(!d) PH_IA.delete(src); }); PH_IA.set(src, pr); return pr; }
+async function photosPersosIA(j){
+  const G = (j && Array.isArray(j.gens) ? j.gens : []).filter(g => g && g.photos && Object.values(g.photos).some(Boolean)); if(!G.length) return [];
+  const ref = g => g.photos.face || g.photos[Object.keys(g.photos).find(k => g.photos[k])] || '';
+  if(G.some(g => String(ref(g)).indexOf('dem:') === 0 && !DEMPH[ref(g)])){ const ids = new Set(G.map(g => String(ref(g)).split(':')[1]).filter(Boolean));
+    for(const x of P.jeux.filter(y => (y.demandes || []).some(d => ids.has(d.id)))){ try{ await Promise.race([suivreDemAtelier(x, true, true), new Promise(ok => setTimeout(ok, 12000))]); }catch(e){} } }
+  const B = [];
+  for(const g of G.slice(0, 12)){ const src = srcGens(ref(g)); if(!src) continue; const d = await petiteIA(src); if(!d) continue;
+    B.push({type: 'text', text: 'Photo de ' + (g.prenom || 'une personne') + (g.sorte === 'animal' ? ' (l’animal)' : g.sorte === 'piece' ? ' (un lieu, un objet)' : '') + ' :'}, {type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: d}}); }
+  if(!B.length) return [];
+  return [{type: 'text', text: 'LES PHOTOS DU JEU (de vraies personnes : la famille et les amis). Tu les VOIS : elles disent la vérité sur chacun (couleur et longueur des cheveux, coiffure, couleur de peau, yeux, âge, lunettes, barbe, allure). Tout texte du jeu (les personnages, leur allure, l’histoire, les tableaux, les énigmes, les storyboards, les demandes d’images et de vidéos) qui les contredit est une ERREUR : corrige-le d’après la photo (par exemple, si la photo montre de longs cheveux blonds, jamais « des tresses rousses »). Ne demande pas les photos : tu les as.'}].concat(B); }
+async function avecPhotosIA(M){ let ph = []; try{ ph = await photosPersosIA(jeuCourant()); }catch(e){} M = M.slice();   // V122.6 : aussi pour « L'IA finit le jeu » et les autres demandes
+  const i = M.findIndex(m => m.role === 'user'); if(ph.length && i >= 0 && typeof M[i].content === 'string') M[i] = {role: 'user', content: ph.concat([{type: 'text', text: M[i].content}])}; return M; }
 async function appelDS(systeme, L0, signal, max){   // Claude, avec toute la conversation (sa mémoire) et l'état du moment (V99 : par le serveur du jeu, sinon la clé de cet appareil)
-  return appelIA({model: 'claude-opus-5-5', max_tokens: max || 8000, system: systeme, messages: messagesDS(L0)}, signal);   // V110 : « L'IA finit le jeu » : 16 000
+  const M = messagesDS(L0); let ph = []; try{ ph = await photosPersosIA(jeuCourant()); }catch(e){}
+  if(ph.length && M.length && typeof M[0].content === 'string') M[0] = {role: 'user', content: ph.concat([{type: 'text', text: M[0].content}])};
+  return appelIA({model: 'claude-opus-5-5', max_tokens: max || 8000, system: systeme + (ph.length ? '\n\nTu as les photos des personnes du jeu (au début de la conversation) : décris-les toujours comme elles sont sur ces photos.' : ''), messages: M}, signal);   // V110 : « L'IA finit le jeu » : 16 000
 }
 /* V95 : « Son concept » : l'IA au milieu pose ses questions (pour qui, quel âge, mystérieux, gai, épouvante…), choisit l'ambiance et l'objectif, écrit leurs textes à droite */
 function systemeConcept(j, H){
@@ -9880,15 +9903,24 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1225', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1226', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
   (d.fiches || []).forEach(f => { if(!f || !f.id) return; const k = P.personnages.findIndex(x => x.id === f.id); if(k < 0) P.personnages.push(f); else P.personnages[k] = Object.assign({}, P.personnages[k], f); });
   const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.splice(i, 1, d.jeu);
   changer(false); try{ rendreMenu(); if(typeof sel !== 'undefined' && sel.jeu === d.jeu.id) ouvrirJeu(d.jeu.id); }catch(e){} }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ majJeanoClaude(G); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1225', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+/* V122.6 (Luc, 17/12 : « Lise a des tresses rousses. Or, c'est une fille qui a les cheveux blonds longs ») : l'allure inventée des vraies personnes de l'exemple de Claude
+   suit leurs photos ; une fois, et seulement les phrases que Luc n'a pas changées (le reste de son travail ne bouge pas) */
+const ALLURE_V1226 = [["18 ans, grande, tresses rousses, robe bleu nuit, écharpe dorée.", "18 ans, grande, longs cheveux blonds, robe bleu nuit, écharpe dorée."], ["Grande, tresses rousses ; a peur des araignées.", "Grande, longs cheveux blonds ; a peur des araignées."], ["aux tresses rousses et aux taches de rousseur,", "aux longs cheveux blonds (son visage et ses cheveux : comme sur sa photo),"], ["Garçon mince aux cheveux bruns en bataille et aux grands yeux rêveurs,", "Garçon mince (son visage et ses cheveux : comme sur sa photo), lair rêveur,"], ["Homme grand et droit à la barbe noire bien taillée, lunettes rondes dorées,", "Homme grand et droit (son visage, ses cheveux, sa barbe ou non, ses lunettes ou non : comme sur sa photo),"], ["Femme élégante aux cheveux châtains relevés en chignon, longue robe pourpre brodée détoiles, petites lunettes en demi-lune,", "Femme élégante (son visage et ses cheveux : comme sur sa photo), longue robe pourpre brodée détoiles,"], ["regarde Adrien par-dessus ses lunettes", "regarde Adrien, un sourcil levé"]];
+function allureV1226(){ const G = 'g-v1226-allure-jeano'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G); let n = 0;
+  const rep = o => { if(typeof o === 'string'){ let t = o; ALLURE_V1226.forEach(([a, b]) => { if(t.includes(a)){ t = t.split(a).join(b); n++; } }); return t; }
+    if(Array.isArray(o)){ for(let i = 0; i < o.length; i++) o[i] = rep(o[i]); return o; }
+    if(o && typeof o === 'object'){ for(const k of Object.keys(o)) o[k] = rep(o[k]); } return o; };
+  P.jeux.filter(j => j.id === 'j-exemple-jeano').forEach(rep); P.personnages.filter(f => f && /^pf-xj-/.test(f.id)).forEach(rep);
+  if(n) changer(true); }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1226', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
@@ -11552,7 +11584,7 @@ function modeAide(on, garder){
 })();
 try{ modeAide(localStorage.getItem(K_AIDE) === '1', false); }catch(e){}
 
-window.Atelier = Object.freeze({LIEN_PF, v115: {finition: id => { const j = trouver(P.jeux, id); if(j) delete j.v115; finitionV115(id); verifierSelection(); rendreCote(); }, desempiler: p => desempiler(p), videosGroupees}, v113: {credits: id => texteCredits(trouver(P.jeux, id)), assurer: id => { const r = assurerCredits(trouver(P.jeux, id)); changer(true); return r; }, ligne: ligneCredit}, sons: () => JSON.parse(JSON.stringify(P.images.filter(im => im.type === 'son'))), chapSons: () => JSON.parse(JSON.stringify(P.chapSons || [])), /* V111 : pour l'essai */ prompt: () => GM.prompt, resoudre: id => resoudre(trouver(P.jeux, id) || jeuCourant(), true), v112: {changer: () => changer(true), comptesSig: () => Object.assign({}, SIG_PF), verifierJeu: id => verifierJeu(trouver(P.jeux, id)), rangerChrono: id => { const j = trouver(P.jeux, id); return j ? rangerChrono(j, histDe(j), []) : 0; }, contientRep, repsDe, doublons: id => doublonsPages(trouver(P.jeux, id)), continuer: k => continuerSeul(k), auto: () => !!AUTO, croquis: id => flTous(trouver(P.jeux, id), histDe(trouver(P.jeux, id))).map(d => ({id: d.id, sorte: d.sorte, choisie: d.choisie, croquis: !!flLire(trouver(P.jeux, id), d.id).croquis, apercu: !!flLire(trouver(P.jeux, id), d.id).apercu, cles: croqCles(d)})), resoudre: (id, enLigne) => resoudre(trouver(P.jeux, id), !!enLigne)},   // V112 : pour l'essai
+window.Atelier = Object.freeze({LIEN_PF, photosIA: id => photosPersosIA(trouver(P.jeux, id)), essaiP: () => ({jeux: P.jeux, personnages: P.personnages, graines: P.graines}), v115: {finition: id => { const j = trouver(P.jeux, id); if(j) delete j.v115; finitionV115(id); verifierSelection(); rendreCote(); }, desempiler: p => desempiler(p), videosGroupees}, v113: {credits: id => texteCredits(trouver(P.jeux, id)), assurer: id => { const r = assurerCredits(trouver(P.jeux, id)); changer(true); return r; }, ligne: ligneCredit}, sons: () => JSON.parse(JSON.stringify(P.images.filter(im => im.type === 'son'))), chapSons: () => JSON.parse(JSON.stringify(P.chapSons || [])), /* V111 : pour l'essai */ prompt: () => GM.prompt, resoudre: id => resoudre(trouver(P.jeux, id) || jeuCourant(), true), v112: {changer: () => changer(true), comptesSig: () => Object.assign({}, SIG_PF), verifierJeu: id => verifierJeu(trouver(P.jeux, id)), rangerChrono: id => { const j = trouver(P.jeux, id); return j ? rangerChrono(j, histDe(j), []) : 0; }, contientRep, repsDe, doublons: id => doublonsPages(trouver(P.jeux, id)), continuer: k => continuerSeul(k), auto: () => !!AUTO, croquis: id => flTous(trouver(P.jeux, id), histDe(trouver(P.jeux, id))).map(d => ({id: d.id, sorte: d.sorte, choisie: d.choisie, croquis: !!flLire(trouver(P.jeux, id), d.id).croquis, apercu: !!flLire(trouver(P.jeux, id), d.id).apercu, cles: croqCles(d)})), resoudre: (id, enLigne) => resoudre(trouver(P.jeux, id), !!enLigne)},   // V112 : pour l'essai
   stockageEssai: v => { const j = P.jeux[0]; if(!j) return null; if(v !== undefined){ j.nom = v; changer(true); } return j.nom; },   // V110 : l'essai de la copie dans IndexedDB
   apercusAuto: id => apercusAuto(trouver(P.jeux, id)), apercuEnCours: () => apTourne || Object.values(apEnCours).some(Boolean), ouvrirJeu: id => ouvrirJeu(id), ouvrirPage: id => ouvrirPage(id), vue: () => vueAct(), assurerFin: id => { const j = trouver(P.jeux, id); return j ? assurerFin(j, histDe(j), []) && true : false; }, rangerFin: id => { const j = trouver(P.jeux, id); if(j) rangerFin(j); }, demandePlateau: (id, pid) => { const j = trouver(P.jeux, id), p = j && toutes(j).find(q => q.id === pid); return p && p.enigme ? demandePlateau(j, p, p.enigme) : ''; },   // V109 : pour les essais
    ciblesPf: (j, id, R) => ciblesPf(j, id, R).map(c => ({k: c.k, lib: c.lib, v: c.v, ou: c.ou})), appliquerPf, conceptDuJeu, voirCompteJ: id => { const j = P.jeux.find(x => x.id === id); if(j) voirCompteJ(j); }, jeux: () => P.jeux, ouvrirDemande, chargerDemandes: () => { demT = 0; return chargerDemandes(); },   // V108
