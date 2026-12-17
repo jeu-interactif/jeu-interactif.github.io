@@ -240,12 +240,12 @@ const CARTES = {titre: 'Les suspects', aide: 'Touche une carte pour l’écarter
 const SORTES_C = {personnes: 'Des personnes', objets: 'Des objets', lieux: 'Des lieux'};
 const SERIE0 = {personnes: {titre: 'Les suspects', question: 'Qui est-ce ?'}, objets: {titre: 'Les objets', question: 'Quel objet ?'}, lieux: {titre: 'Les lieux', question: 'Quel lieu ?'}};
 const ATTENTE_P = {attenteTitre: 'Réponse enregistrée', attente: 'En attente de la réponse à la seconde question.', attenteBouton: 'D’accord'};   // V83 : le plan, entre ses deux réponses
-const ATTENTE = {attenteTitre: 'En attente', attente: 'Réponse enregistrée. Il reste encore {n} énigme(s) à résoudre sur cette page.',   /* V118 (Luc : « Bravo » faisait croire que c'était gagné) */ attenteBouton: 'D’accord', justes: 'Justes : {n} sur {t}.'};
+const ATTENTE = {attenteTitre: 'En attente', attente: 'Réponse enregistrée. Il reste : {reste}.',   /* V118 (Luc : « Bravo » faisait croire que c'était gagné) */ attenteBouton: 'D’accord', justes: 'Justes : {n} sur {t}.'};
 const ATTENTE_V0 = 'Réponse enregistrée, en attente du résultat des autres indices.';   // V106 : l'ancien texte de départ (faux quand on joue seul) : il devient le nouveau
 /* V106 (Luc, 14/12 : « plusieurs énigmes simultanées dans un même tableau […] félicitations seulement quand TOUTES les réponses sont justes en même temps ») : comment on vérifie
    (chacune tout de suite, ou toutes à la fin, ensemble), le compteur en haut de « La réponse », et la fenêtre « En attente » du mode « toutes » */
 const ENSEMBLE = {chacune: 'Chacune tout de suite', toutes: 'Toutes à la fin, ensemble'};
-const MULTI0 = {compteur: '{n} sur {t} trouvées', attenteT: 'Réponse enregistrée. Encore {n} à donner : on saura ensuite si tout est juste.'};
+const MULTI0 = {compteur: '', attenteT: 'Réponse enregistrée. Il reste : {reste}. On saura si tout est juste quand tout sera donné.'};   /* V118.4 (Luc : « il n'est peut-être pas utile de préciser qu'il y a 2 énigmes » ; « attendre la réponse de l'autre sans dire si la première était bonne ») */
 const nouvelleSerie = (sorte, neuf) => { const so = SORTES_C[sorte] ? sorte : 'objets';   // une série de plus, dans l'atelier : 3 cartes à remplir
   return {titre: SERIE0[so].titre, aide: CARTES.aide, sorte: so, liste: [1, 2, 3].map(i => ({id: neuf(), nom: 'Carte ' + i, texte: '', photo: '', photoIdee: ''})), question: SERIE0[so].question, bonne: '', bouton: 'Désigner'}; };
 const ORDRE = {sorte: 'images', grille: 3, titre: '', aide: aideO('images', 'numeros'), verifier: 'Vérifier l’ordre', bien: '{n} sur {t} à la bonne place.', photo: '', photoIdee: '',
@@ -623,7 +623,7 @@ function normaliser(x0){
     acceptes: (Array.isArray(z.acceptes) ? z.acceptes : []).filter(a => typeof a === 'string'), bouton: txt(z.bouton).trim() ? z.bouton : 'Valider', ...(z.enigme ? {enigme: true} : {}),
     ...(z.enigme ? {type: TYPES_ENQ[z.type] ? z.type : 'texte', enq: normaliser(Object.assign({}, z.enq && typeof z.enq === 'object' ? z.enq : sousNeuve(TYPES_ENQ[z.type] ? z.type : 'texte', z), {plus: Object.assign({}, (z.enq || {}).plus, {reponses: []})}))} : {})}));   // V98 : une énigme rajoutée : une énigme entière (celles d'avant aussi)
   if(o.plus.reponses.length && o.reponse){ const rx = x.reponse && typeof x.reponse === 'object' ? x.reponse : {}; Object.keys(ATTENTE).forEach(k => { if(typeof o.reponse[k] !== 'string') o.reponse[k] = typeof rx[k] === 'string' ? rx[k] : ATTENTE[k]; }); if(o.reponse.attente === ATTENTE_V0 || o.reponse.attente === 'Bravo ! Encore {n} à trouver.') o.reponse.attente = ATTENTE.attente;   /* V118 : ce qui est écrit dans l'atelier est gardé (une réponse simple le perdait) */
-    const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {}; o.reponse.ensemble = r.ensemble === 'toutes' ? 'toutes' : 'chacune';   // V106
+    const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {}; o.reponse.ensemble = r.ensemble === 'chacune' ? 'chacune' : 'toutes';   // V106 ; V118.4 (Luc : « il les fallait en même temps ») : par défaut, toutes vérifiées ensemble
     Object.keys(MULTI0).forEach(k => { o.reponse[k] = typeof r[k] === 'string' ? r[k] : MULTI0[k]; }); }
   if(x.fenP && typeof x.fenP === 'object'){ o.fenP = normFenP(x.fenP); deriverFenP(o); }   // V97 : les fenêtres, des petites pages
   if(x.pochette && typeof x.pochette === 'object'){ const c = x.pochette; o.pochette = {on: c.on !== false, texte: txt(c.texte), image: txt(c.image), valeur: txt(c.valeur), prend: txt(c.prend)}; }   // V109 (point 20) : ce qu'elle apporte à la pochette
@@ -1949,10 +1949,16 @@ function rendre(hote, data0, opts0){
   function restants(){   // V106 : combien restent à trouver ({n}) sur combien ({t}) : les séries de cartes, ou les énigmes et réponses de la page
     if(X.modele === 'cartes'){ const L = series(); if(L.length > 1) return [L.filter(z => !S.desig[z.i]).length, L.length]; }
     const L = aTrouver(); return [L.filter(z => !donnee(z)).length, L.length]; }
+  /* V118.4 (Luc, 17/12 : « Quand je résous une énigme sur les deux, il me dit de continuer de résoudre l'énigme que j'ai déjà réalisée, alors qu'il ne me dit pas de poursuivre l'autre ») :
+     {reste} : le nom de ce qui reste à donner (sa question, sinon son titre) */
+  const nomR = k => { const pr = (x, d) => String(x || '').trim() || d; if(!k) return pr(X.reponse && X.reponse.question, pr(X.titre, 'l’autre énigme'));
+    const r = (X.plus && X.plus.reponses || [])[k - 1] || {}; return pr(r.question, pr(r.nom, pr(r.enq && r.enq.reponse && r.enq.reponse.question, pr(r.enq && r.enq.titre, 'l’autre énigme')))); };
+  const resteNoms = () => { if(X.modele === 'cartes'){ const L = series(); if(L.length > 1) return L.filter(z => !S.desig[z.i]).map(z => '« ' + String(z.question || z.titre || '').trim() + ' »').join(', '); }
+    return aTrouver().filter(z => !donnee(z)).map(z => '« ' + nomR(z).replace(/[\s?.!:]+$/, '') + ' »').join(', '); };
   function motsAttente(ov){   // V106 : {n} et {t} dans la fenêtre « En attente » ; en mode « toutes », son texte à elle (on ne dit pas si c'est juste)
-    const R = X.reponse, [n, t] = restants(), sub = v => String(v).replace(/\{n\}/g, n).replace(/\{t\}/g, t), T = toutes() && typeof R.attenteT === 'string' ? R.attenteT : null;
+    const R = X.reponse, [n, t] = restants(), sub = v => String(v).replace(/\{n\}/g, n).replace(/\{t\}/g, t).replace(/\{reste\}/g, resteNoms()), T = toutes() && typeof R.attenteT === 'string' ? R.attenteT : null;
     const w = document.createTreeWalker(ov, NodeFilter.SHOW_TEXT); const L = []; while(w.nextNode()) L.push(w.currentNode);
-    L.forEach(z => { let v = z.nodeValue; if(T && R.attente.trim() && v.trim() === R.attente.trim()) v = T; if(/\{[nt]\}/.test(v) || v !== z.nodeValue) z.nodeValue = sub(v); }); }
+    L.forEach(z => { let v = z.nodeValue; if(T && R.attente.trim() && v.trim() === R.attente.trim()) v = T; if(/\{(n|t|reste)\}/.test(v) || v !== z.nodeValue) z.nodeValue = sub(v); }); }
   function attendre(calme){   // V70 : la fenêtre « En attente » : une réponse désignée attend celles des autres séries
     const R = X.reponse; hote.querySelectorAll('.enq-gagne').forEach(x => x.remove());
     const ov = document.createElement('div'); ov.className = 'enq-gagne enq-attente';
@@ -1989,6 +1995,7 @@ function rendre(hote, data0, opts0){
   }
   function designer(i){   // V70 : la touche « Désigner » d'une série
     if(S.fin || !S.choix[i]) return; const L = series();
+    if(L.length < 2 && (O.donneSous || toutes()) && donner(0, S.choix[0] === X.reponse.bonne)) return;   // V118.4
     if(L.length < 2){ if(S.choix[0] === X.reponse.bonne) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); else { rate(null); partager('faux'); } return; }   // une seule série : comme avant
     S.desig[i] = S.choix[i]; S.justes = '';
     if(L.some(z => !S.desig[z.i])){ majRepC(); attendre(); partager(); return; }
@@ -2836,8 +2843,8 @@ function rendre(hote, data0, opts0){
       const rq = Object.assign({}, r.enq, {repartir: {ou: so, regles: (X.repartir || {}).regles || null, blocs: {}}});
       let s = SOUS[k]; const cle = JSON.stringify(rq);
       if(!s){ const n = document.createElement('div'); n.className = 'enq-sous';
-        s = SOUS[k] = {n, cle, inst: rendre(n, rq, Object.assign({}, O, {libre: null, suite: false, direct: directSous(k), sousK: k, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k)}))}; }
-      else if(s.cle !== cle && s.inst && s.inst.maj){ s.cle = cle; s.inst.maj(rq, Object.assign({}, O, {libre: null, suite: false, direct: directSous(k), sousK: k, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k)})); }
+        s = SOUS[k] = {n, cle, inst: rendre(n, rq, Object.assign({}, O, {libre: null, suite: false, direct: directSous(k), sousK: k, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k), donneSous: toutes() ? ok => donner(k, ok) : null}))}; }
+      else if(s.cle !== cle && s.inst && s.inst.maj){ s.cle = cle; s.inst.maj(rq, Object.assign({}, O, {libre: null, suite: false, direct: directSous(k), sousK: k, quandGagne: null, quandFini: null, quandBloc: null, gagneSous: () => trouveR(k), donneSous: toutes() ? ok => donner(k, ok) : null})); }
       if(!s.isole){ s.isole = true; ['click', 'input', 'change', 'keydown', 'keyup', 'pointerdown', 'pointerup', 'mousedown', 'touchstart', 'dragstart', 'dragover', 'drop', 'contextmenu'].forEach(t => s.n.addEventListener(t, e => e.stopPropagation())); }   // ses touches, ses écritures : les siennes (pas celles de l'énigme 1)
       h.appendChild(s.n); }));
   }
@@ -3213,13 +3220,14 @@ function rendre(hote, data0, opts0){
   });
   function validerO(){   // V69 : les numéros des cases, dans l'ordre (comme le code de l'alarme)
     if(S.fin || !S.rep) return; const c = codeO(), t = c.length, n = [...c].filter((ch, i) => S.rep[i] === ch).length;
+    if((O.donneSous || toutes()) && donner(0, S.rep === c)){ S.rep = ''; return; }   // V118.4 : vérifié avec l'autre
     if(S.rep === c){ gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); return; }
     const e = $r('.o-code .o-etat'); if(e) e.textContent = X.ordre.bien.replace('{n}', n).replace('{t}', t);
     rate(null); S.rep = ''; partager('faux'); setTimeout(() => { const z = $r('.o-code .code-cases'); if(z) z.innerHTML = hCases(); }, 500);
   }
   function hRepPlus(){   // V86 : les autres réponses de l'énigme (Réponse 2, 3…)
     const L = X.plus && X.plus.reponses || []; if(!L.length) return '';   // V98 : une énigme rajoutée : avec toutes les sortes ; V107 : une réponse écrite aussi (après des cartes, un ordre…)
-    return L.map((r, i) => { const k = i + 1, fait = r.enq ? S.trouve.has(k) : donnee(k); if(!aMoi('reponse', String(k))) return '';   // V86 : répartie sur un autre téléphone
+    return L.map((r, i) => { const k = i + 1, fait = donnee(k);   /* V118.4 : donnée (pas encore jugée) : « Réponse enregistrée » aussi */ if(!aMoi('reponse', String(k))) return '';   // V86 : répartie sur un autre téléphone
       if(r.enq) return `<div class="rp-plus rp-sous${fait && !O.edition ? ' fait' : ''}" data-rp="${k}" data-rep="reponse.${k}">` + (fait && !O.edition ? `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>` : `<div class="rp-sous-h" data-rps="${k}"></div>`) + '</div>';   // V98 : une énigme entière   // V98 : dans l'atelier, elle se voit toujours
       return `<div class="card choix rp-plus${fait ? ' fait' : ''}" data-rp="${k}" data-rep="reponse.${k}"><h3${zk('plus.reponses.' + i + '.question')}>${esc(r.question)}</h3>`
         + (fait ? `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>` : `<div class="row" style="flex-wrap:nowrap"><input type="text" class="rep-p" autocomplete="off" autocapitalize="off"${r.type === 'chiffres' ? ' inputmode="numeric"' : ''} aria-label="${esc(r.question)}" value="${esc(S.repP[k] || '')}"><button class="btn valider-p t-bloc" type="button"${zk('plus.reponses.' + i + '.bouton')}>${esc(r.bouton)}</button></div>`) + '</div>'; }).join('');
@@ -3242,6 +3250,7 @@ function rendre(hote, data0, opts0){
   /* V106 : mode « toutes » : une réponse écrite (ou un code) donnée est enregistrée sans dire si elle est juste ; quand toutes sont données : « Justes : 2 sur 3 »,
      les justes restent, on redonne les fausses. À plusieurs : par le serveur (« geste » {k: 'dit'}), chaque téléphone juge de la même façon */
   function donner(k, ok){
+    if(O.donneSous){ O.donneSous(!!ok); return true; }   // V118.4 : une énigme rajoutée, la page vérifie tout ensemble : sa réponse est donnée à la page, sans dire si elle est juste
     if(!toutes()){ if(ok) trouveR(k); return false; }
     if(!O.edition && O.direct && O.direct({t: 'geste', g: {k: 'dit', n: k, ok: !!ok}})){ vib(8); return true; }
     recuDit(k, !!ok, true); return true;
@@ -3259,7 +3268,7 @@ function rendre(hote, data0, opts0){
     tout(); if(calme) return; if(ici) rate(null); else secouer();
   }
   function hCompteur(){   // V106 : « 1 sur 3 trouvées » et une pastille par énigme (✓ trouvée) ; dans l'atelier aussi (il s'écrit dans « Gestion des réponses multiples »)
-    const L = aTrouver(); if(L.length < 2) return ''; const R = X.reponse, n = L.filter(z => S.trouve.has(z)).length, t = String(R.compteur || '');
+    const L = aTrouver(); if(L.length < 2) return ''; const R = X.reponse, n = L.filter(z => S.trouve.has(z)).length, t = String(R.compteur || ''); if(!t.trim() && !S.justes && !O.edition) return '';   // V118.4 : pas d'annonce « 2 énigmes »
     const pas = L.map((z, i) => `<span class="rp-pas${S.trouve.has(z) ? ' ok' : donnee(z) ? ' dit' : ''}">${i + 1}${S.trouve.has(z) ? ' ✓' : ''}</span>`).join('');
     return `<div class="rp-compteur" aria-live="polite">${t.trim() ? `<span class="rp-c-t"${zk('reponse.compteur')}>${esc(t.replace('{n}', n).replace('{t}', L.length))}</span>` : ''}<span class="rp-pass">${pas}</span>${S.justes ? `<span class="rp-justes"${zk('reponse.justes')}>${esc(S.justes)}</span>` : ''}</div>`;
   }
