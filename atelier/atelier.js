@@ -2588,11 +2588,13 @@ function brancherImage(p, e){   // (V56 : le carré de la photo se branche dans 
   n.onblur = () => { n.textContent = libelle(e); n.scrollLeft = 0; };
   n.onpaste = ev => { ev.preventDefault(); const t = ((ev.clipboardData || window.clipboardData).getData('text') || '').replace(/\s+/g, ' '); document.execCommand('insertText', false, t); };
 }
+const texteCE = n => String(n.innerText || '').replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n+$/, '').replace(/^\s+/, '');   // V122.2 : ce qui est écrit dans une case sans case (avec ses retours à la ligne)
 function brancherTouche(p, e){   // V33 (Luc : « touche 1, la première ligne, ça devrait être son nom, que je peux marquer directement ») : ce qui est écrit sur la touche
   const n = $('toNom');
   n.onfocus = () => { const m2 = M(); if(m2 && m2.ecrit && m2.ecrit()) m2.finirEcrire(); };   // on n'écrit pas à deux endroits à la fois
-  n.onkeydown = ev => { if(ev.key === 'Enter' || ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); n.blur(); } };
-  n.oninput = () => { const v = n.textContent.replace(/\s+/g, ' ').trim(); if(v){ e.texte = v; changer(); } };   // vide : on garde l'ancien nom
+  n.onkeydown = ev => { if(ev.key === 'Enter' && ev.shiftKey){ ev.preventDefault(); ev.stopPropagation(); document.execCommand('insertLineBreak'); return; }   // V122.2 : Maj + Entrée : à la ligne
+    if(ev.key === 'Enter' || ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); n.blur(); } };
+  n.oninput = () => { const v = texteCE(n); if(v.trim()){ e.texte = v; changer(); } };   // vide : on garde l'ancien nom
   n.onblur = () => { n.textContent = libelle(e); n.scrollLeft = 0; };
   n.onpaste = ev => { ev.preventDefault(); const t = ((ev.clipboardData || window.clipboardData).getData('text') || '').replace(/\s+/g, ' '); document.execCommand('insertText', false, t); };
 }
@@ -2901,9 +2903,13 @@ if(window.MutationObserver && $('panneau')) new MutationObserver(() => document.
    de saut de ligne (un texte collé sur plusieurs lignes en fait une seule). Sans field-sizing (navigateurs d'avant), sa hauteur suit son texte (tailleT1). */
 const T1_CSS = !!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
 function tailleT1(n){ if(T1_CSS || !n || !n.isConnected) return; n.style.height = 'auto'; n.style.height = (n.scrollHeight + (n.offsetHeight - n.clientHeight)) + 'px'; }
-document.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.classList && ev.target.classList.contains('t1') && !ev.isComposing) ev.preventDefault(); }, true);
+/* V122.2 (Luc, 17/12 : « en appuyant sur la touche Shift, Enter, ça puisse aller à la ligne […] dans toutes les cases de texte, dans les touches, dans les titres ») : Maj + Entrée va à la ligne ;
+   Entrée seule ne fait toujours rien ; un texte collé sur plusieurs lignes en fait toujours une seule */
+document.addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey && ev.target.classList && ev.target.classList.contains('t1') && !ev.isComposing) ev.preventDefault(); }, true);
+document.addEventListener('beforeinput', ev => { const n = ev.target; if(!n.classList || !n.classList.contains('t1') || (ev.inputType !== 'insertFromPaste' && ev.inputType !== 'insertFromDrop')) return;
+  const d = ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : ev.data; if(!d || !/[\r\n]/.test(d)) return;
+  ev.preventDefault(); n.setRangeText(d.replace(/\s*[\r\n]+\s*/g, ' '), n.selectionStart, n.selectionEnd, 'end'); n.dispatchEvent(new Event('input', {bubbles: true})); }, true);
 document.addEventListener('input', ev => { const n = ev.target; if(!n.classList || !n.classList.contains('t1')) return;
-  if(/[\r\n]/.test(n.value)){ const a = n.selectionStart; n.value = n.value.replace(/\s*[\r\n]+\s*/g, ' '); try{ n.setSelectionRange(Math.min(a, n.value.length), Math.min(a, n.value.length)); }catch(e){} }
   tailleT1(n); }, true);
 if(!T1_CSS && window.MutationObserver) new MutationObserver(() => document.querySelectorAll('textarea.t1').forEach(tailleT1)).observe(document.body, {childList: true, subtree: true});
 /* V66 (Luc, 08/12 : « Dans les zones qui concernent les touches, il faut rajouter un chapitre qui s'appelle le son. Comme ça, quand on clique une touche, ça peut lancer un son » ;
@@ -4742,11 +4748,11 @@ let tFenVoir = 0;
 document.addEventListener('input', ev => {
   const t = ev.target; if(!t || !t.dataset) return;
   if(t.dataset.fk){ const [cle, id, ch] = t.dataset.fk.split('|'), c = fenCible(cle), e = c && c.F.els.find(x => x.id === id); if(!e) return;
-    e[ch] = t.isContentEditable ? t.textContent : t.value; changer(); clearTimeout(tFenVoir); tFenVoir = setTimeout(() => c.voir(), 300); return; }
+    e[ch] = t.isContentEditable ? texteCE(t) : t.value; changer(); clearTimeout(tFenVoir); tFenVoir = setTimeout(() => c.voir(), 300); return; }
   if(t.dataset.fenv){ const [id, k] = t.dataset.fenv.split('|'), p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
     e.envoi = QE().normEnvoi(e.envoi); e.envoi[k] = t.value; changer(); clearTimeout(tFenVoir); tFenVoir = setTimeout(() => voirEnvoiEl(id), 300); }
 });
-document.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.fk && ev.target.isContentEditable){ ev.preventDefault(); ev.target.blur(); } });   // le nom d'une touche : Entrée, fini
+document.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.fk && ev.target.isContentEditable){ ev.preventDefault(); if(ev.shiftKey) document.execCommand('insertLineBreak'); else ev.target.blur(); } });   // V122.2 : Maj + Entrée : à la ligne   // le nom d'une touche : Entrée, fini
 document.addEventListener('pointerdown', ev => {   // la place d'un élément (ou de l'image du fond) : ◀ ▶ ▲ ▼ ; tenue, elle glisse
   const t = ev.target.closest && ev.target.closest('#panneau [data-fjoy] [data-icad]');
   if(!t){ const w = ev.target.closest && ev.target.closest('#panneau .fen-envel'); if(w) voirEnvoiEl(w.dataset.fenel); else if(document.querySelector('#panneau .fen-envel')){ const m = M(); if(m && m.voirEnvoi) try{ m.voirEnvoi(''); }catch(e){} } return; }
@@ -9790,7 +9796,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1221', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1222', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9798,7 +9804,7 @@ async function majJeanoClaude(G){
   const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.splice(i, 1, d.jeu);
   changer(false); try{ rendreMenu(); if(typeof sel !== 'undefined' && sel.jeu === d.jeu.id) ouvrirJeu(d.jeu.id); }catch(e){} }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ majJeanoClaude(G); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1221', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1222', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
