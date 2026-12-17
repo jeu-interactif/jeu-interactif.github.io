@@ -675,6 +675,7 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
     if(id === 'texte'){ const T = VS('texte').filter(v => v.texte.trim()); return T.length > 1 ? T.reduce((n, v) => n + 16 + lignes(v.texte, cw/9.2)*25, 0) : 16 + lignes(X.texte, cw/9.2)*25; }
     if(id === 'son') return 64 + 50*(Math.ceil(Math.max(1, VS('son').length)/(pc ? 4 : 2)) - 1);   // V67 : la bande sonore (sa touche) ; la vidéo, en 16:9 ; V68 : une touche par bande sonore
     if(id === 'video') return Math.round(pc ? Math.min(w*9/16, H*.5) : w*9/16);
+    if(id === 'coupe') return hautCoupe(X, w);   // V120 : la feuille découpée (dans l'atelier : la feuille entière, pour 4 téléphones)
     if(id === 'regles') return 76 + lignes(X.regles.texte, (cw - 34)/9.2)*25;
     if(id === 'heures') return 56;
     if(id === 'pieges') return 16 + lignes(X.pieges ? X.pieges.annonce : '', cw/9.2)*24;   // V73 : l'annonce des pièges
@@ -705,7 +706,7 @@ function dispositionEnigme(X, f){   // rend {id de l'élément : {x, y, l, h, z,
   const pose = (b, x, y, w, h) => { r[idBloc(b.id)] = Object.assign({x: +(x/W*100).toFixed(1), y: +(y/H*100).toFixed(1), l: +(w/W*100).toFixed(1), h: +(h/H*100).toFixed(1), z: 0, taille: 16}, b.id === 'grille' ? {align: 'center'} : {}); };   // V48 : le plateau et sa touche, au centre
   const VV = k => window.Enigmes && Enigmes.versions ? Enigmes.versions(X, k).map(o => o.v) : [];   // V68 : plein si une de ses versions l'est
   const plein = b => b.id === 'photo' ? !!X.photo || VV('photo').some(v => v.photo) : b.id === 'texte' ? VV('texte').some(v => v.texte.trim()) || !!X.texte.trim() : b.id === 'indices' ? X.indices.some(t => t.trim())
-    : b.id === 'son' ? VV('son').some(v => v.texte.trim() || v.enreg) || !!(X.son.texte.trim() || X.son.enreg) : b.id === 'video' ? VV('video').some(v => v.video) || !!X.video.video : true;   // V67
+    : b.id === 'son' ? VV('son').some(v => v.texte.trim() || v.enreg) || !!(X.son.texte.trim() || X.son.enreg) : b.id === 'video' ? VV('video').some(v => v.video) || !!X.video.video : b.id === 'coupe' ? !videNeuf(X, 'coupe') : true;   // V67 ; V120
   const L = X.blocs.filter(b => !b.cache && (plein(b) || b.id === 'photo')).concat(X.blocs.filter(b => b.cache || (!plein(b) && b.id !== 'photo')));   // cachés ou vides : à la suite, s'ils viennent un jour ; V39 : la photo garde sa place sous le titre, même vide
   let y = pc ? 24 : 16;
   if(!pc){ const x = W*.04, w = W*.92; L.forEach(b => { const h = haut(b.id, w); pose(b, x, y, w, h); y += h + GAP; }); return r; }
@@ -815,15 +816,19 @@ function assurerBlocs0(p){   // chaque bloc de l'énigme a son élément (ceux q
 /* V67 : la bande sonore ou la vidéo, remplie (ou montrée) pour la première fois : elle se montre sous le texte (sinon la photo, le titre), à sa largeur ;
    ce qui est dessous descend d'autant, sur le téléphone et l'ordinateur (comme un espace qu'on insère). Ensuite, elle est à Luc. */
 const hautRepO = (X, w) => X.reponse.mode === 'numeros' ? 470 : Math.round(70 + Math.ceil(X.ordre.liste.length/Math.max(1, Math.floor((w - 24)/94)))*(w < 500 ? 84 : 96) + 86);   // V69 : la réponse d'un ordre (le pavé, ou les vignettes)
+/* V120 : la hauteur de la feuille découpée, montrée entière (pour 4 téléphones : 4 × LARG_FC de large) à w px de large, avec sa touche et sa phrase */
+function hautCoupe(X, w){ const C = X.coupe || {}, V = 4*300, t = +C.taille || 24;
+  const virt = C.sorte === 'photo' ? V*9/16 : 36 + String(C.texte || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length*t*.55/(V - 32))), 0)*t*1.5;
+  return Math.round(virt*w/V + 50 + 44); }
 function montrerNeuf(p, id){
   const X = p && p.enigme, b = X && X.blocs.find(z => z.id === id); if(!b || !b.neuf) return false;
   delete b.neuf; b.cache = false;
   const e = elBloc(p, id); if(!e) return true;
-  const avant = id === 'pieges' ? ['pieges', 'grille', 'cartes', 'ordre', 'video', 'son', 'texte', 'photo', 'titre'] : ['ordre', 'video', 'son', 'texte', 'photo', 'titre'], ref = avant.slice(avant.indexOf(id) + 1)   /* V73 : les pièges : sous ce qui se joue */.map(r => X.blocs.find(z => z.id === r)).find(z => z && !z.cache && elBloc(p, z.id));
+  const avant = id === 'pieges' ? ['pieges', 'grille', 'cartes', 'ordre', 'coupe', 'video', 'son', 'texte', 'photo', 'titre'] : ['ordre', 'coupe', 'video', 'son', 'texte', 'photo', 'titre'], ref = avant.slice(avant.indexOf(id) + 1)   /* V73 : les pièges : sous ce qui se joue */.map(r => X.blocs.find(z => z.id === r)).find(z => z && !z.cache && elBloc(p, z.id));
   ['tel', 'pc'].forEach(f => {
     const [W, H] = FORMATS[f], M = p.mises[f] = p.mises[f] || {}, mr = ref && M[elBloc(p, ref.id).id], g = (f === 'pc' ? 16 : 12)/H*100, m0 = M[e.id] || {};
     const l = mr ? +mr.l : f === 'pc' ? +(1120/W*100).toFixed(1) : 92, x = mr ? +mr.x : +((100 - l)/2).toFixed(1), wpx = l/100*W;
-    const h = +((id === 'son' ? 64 : id === 'pieges' ? 16 + Math.ceil(X.pieges.annonce.length*9.2/Math.max(100, wpx - 12))*24 : id === 'reponse' ? hautRepO(X, wpx) : Math.min(wpx*9/16, H*(f === 'pc' ? .5 : .45)))/H*100).toFixed(1), y = mr ? +(+mr.y + +mr.h + g).toFixed(1) : 2;
+    const h = +((id === 'son' ? 64 : id === 'coupe' ? hautCoupe(X, wpx) : id === 'pieges' ? 16 + Math.ceil(X.pieges.annonce.length*9.2/Math.max(100, wpx - 12))*24 : id === 'reponse' ? hautRepO(X, wpx) : Math.min(wpx*9/16, H*(f === 'pc' ? .5 : .45)))/H*100).toFixed(1), y = mr ? +(+mr.y + +mr.h + g).toFixed(1) : 2;
     pousser(p, f, y, +(h + g).toFixed(1), e.id);
     M[e.id] = Object.assign({}, m0, {x, y, l, h, z: m0.z || 0, taille: m0.taille || 16, cache: false});
   });
@@ -835,6 +840,7 @@ function videNeuf(X, id){
   const L = k => [X[k]].concat(((X.plus || {})[k]) || []).filter(Boolean);
   if(id === 'son') return L('son').every(v => !String(v.texte || '').trim() && !v.enreg);
   if(id === 'video') return L('video').every(v => !String(v.texte || '').trim() && !v.video);
+  if(id === 'coupe'){ const C = X.coupe || {}; return C.sorte === 'photo' ? !C.photo : !String(C.texte || '').trim(); }   // V120
   if(id === 'pieges') return !Object.values(X.pieges || {}).some(z => z && typeof z === 'object' && z.on);
   return false;
 }
@@ -3749,6 +3755,7 @@ const AIDE_BLOC = {
   texte: 'L’histoire en deux ou trois phrases : ce qui s’est passé, puis ce que le joueur doit trouver.',
   son: 'Le texte, lu par une voix, ou un enregistrement : le joueur l’écoute avec sa touche. Elle peut remplacer le texte (cache-le alors : l’œil de « Le bloc »).',
   video: 'Une vidéo que le joueur regarde en grand, avec le son. Elle peut remplacer le texte (cache-le alors : l’œil de « Le bloc »).',
+  coupe: 'Un texte ou une photo coupé en bandes verticales, une par téléphone : les joueurs mettent leurs téléphones côte à côte pour lire la feuille entière. Le jeu la coupe tout seul en 4, 3 ou 2 selon le nombre de téléphones. À mettre dans une ou deux énigmes du jeu, pas partout.',
   regles: 'Ce qu’il faut savoir pour jouer : comment on se déplace d’une pièce à l’autre, et ce qui compte pour trouver.',
   heures: 'Les moments de l’histoire, dans l’ordre. Des heures (« 20 h 15 ») ou des moments qui vont avec le lieu (« À l’ouverture », « La fournée de midi »). Le joueur place chacun à chaque moment.',
   plan: 'Le lieu vu de dessus, et la solution : où était vraiment chacun, à chaque moment. Les témoignages doivent permettre de la retrouver.',
@@ -3927,7 +3934,7 @@ function dossierQ(p, X, b){
     return qOnglets(X, 'photo') + casePh({act: 'photo', im: V.v.photo, sorte: 'photo', ouvert: qPhoto === 'photo', aide: AIDE_BLOC.photo, idee: {attr: `data-k="${V.ki}"`, v: V.v.idee}, sans: 'sansphoto',
         galerie: qGalerie('photo', V.v.photo), plus: qPlusB(X, 'photo'), cote: '<span class="lib-pas">Largeur</span><div id="qL"></div><span class="lib-pas">Hauteur</span><div id="qH"></div>' + (V.v.photo ? intHtml() : '') + oeilB(!b.cache, b.cache ? 'montre' : 'cache', 'sur la page')}) + htmlEffet(eb, eb.id);   // V57 : l'œil ; V58 : à côté de sa taille
   }
-  ZC = eb && (!b.cache || E.NEUFS.includes(b.id)) ? {eb, pre: 'q', seul: {'reponse.bouton': 'touche', 'indiceBouton': 'touche', 'son.bouton': 'touche', 'grille.attendre': 'touche', 'ordre.verifier': 'touche'}, seuls: new Set()} : null;   // V62
+  ZC = eb && (!b.cache || E.NEUFS.includes(b.id)) ? {eb, pre: 'q', seul: {'reponse.bouton': 'touche', 'indiceBouton': 'touche', 'son.bouton': 'touche', 'coupe.bouton': 'touche', 'grille.attendre': 'touche', 'ordre.verifier': 'touche'}, seuls: new Set()} : null;   // V62
   const vu = oeilB(!b.cache, b.cache ? 'montre' : 'cache', 'sur la page'), apres = [];   // V57 : l'œil ; V58 : à côté de « Le bloc »   // V40 : dans « Le bloc », à la fin ; apres : les autres parties du bloc
   let h = eb ? '' : `<div class="q-haut">${ligneOeil('Sur la page', !b.cache, b.cache ? 'montre' : 'cache', 'sur la page')}`
     + (eb ? '' : (format === 'pc' ? `<div class="seg" aria-label="Sur l'ordinateur">${qPuce('pc:large', b.pc === 'large', 'Toute la largeur')}${qPuce('pc:gauche', b.pc === 'gauche', 'À gauche')}${qPuce('pc:droite', b.pc === 'droite', 'À droite')}</div>` : '')
@@ -3959,6 +3966,17 @@ function dossierQ(p, X, b){
       + `<div class="champ"><span class="lib">On peut la voir</span><div class="seg">${[[0, 'Sans limite'], [1, '1 fois'], [2, '2 fois'], [3, '3 fois']].map(([v, t]) => qPuce('vfois:' + v, (+W.fois || 0) === v, t)).join('')}</div></div>`
       + (+W.fois ? `<p class="q-aide">Vue ${W.fois} fois, elle ne se rejoue plus ; un indice la rejoue une fois.</p>` + (X.astuces ? qChamp('Ce qui est écrit à sa place', 'astuces.vue', X.astuces.vue, true) : '') : '');   // V106 (3.1)
     envoiUI(X).forEach(z => apres.push(z)); }   // V95 : vue, elle s'envoie à un autre téléphone ; la fenêtre qu'il reçoit
+  else if(b.id === 'coupe'){   // V120 (Luc, 17/12) : la feuille découpée entre les téléphones : un texte ou une photo
+    const C = X.coupe;
+    h += `<div class="champ"><span class="lib">Sur la feuille</span><div class="seg">${qPuce('csorte:texte', C.sorte !== 'photo', 'Un texte')}${qPuce('csorte:photo', C.sorte === 'photo', 'Une photo')}</div></div>`
+      + (C.sorte === 'photo' ? casePh({act: 'cphoto', im: C.photo, sorte: 'photo', ouvert: qPhoto === 'cphoto', aide: 'La photo coupée en bandes, une par téléphone.', sans: 'csans',
+          idee: {attr: 'data-k="coupe.idee"', v: C.idee, ph: 'Ce que la photo doit montrer (pour la demander à une IA)'}, galerie: qGalerie('cphoto', C.photo)})
+        : qChampV('Le texte de la feuille', 'coupe.texte', C.texte, '')
+          + `<div class="champ"><span class="lib">La taille des lettres</span><div class="seg">${qPuce('ctaille:-2', false, '−')}<button type="button" disabled aria-pressed="false">${C.taille}</button>${qPuce('ctaille:2', false, '＋')}</div></div>`)
+      + `<p class="q-aide">Le jeu la coupe tout seul : 4 téléphones, 4 bandes ; 3 téléphones, 3 bandes ; 2, deux bandes ; seul, la feuille entière. Chaque téléphone a sa bande (le téléphone 1 la première). Dans l’aperçu : la feuille entière, coupée pour 4 téléphones (les pointillés).</p>`;
+    apres.push(['La touche', qChamp('Son texte', 'coupe.bouton', C.bouton), 'touche']);
+    apres.push(['Sous la feuille', qChamp('Le numéro du morceau ({k} : le sien, {n} : combien)', 'coupe.morceau', C.morceau) + qChamp('La phrase pour les joueurs', 'coupe.aide', C.aide, true), '']);
+  }
   else if(b.id === 'regles') h += qChamp('Le titre', 'regles.titre', X.regles.titre) + qChamp('Les règles', 'regles.texte', X.regles.texte, true);
   else if(b.id === 'heures') h += `<div class="champ"><span class="lib">Les heures (${X.heures.length})</span>${qListe(X.heures, 'heures', 'heure', false, 2)}${X.heures.length < E.MAXI_H ? '<button type="button" class="petit" data-a="heure+">＋ Une heure</button>' : ''}</div>`;
   else if(b.id === 'plan'){
@@ -4975,6 +4993,9 @@ function brancherQ(){
     qPoser(p.enigme, k, e.target.value); changer();
     if(/^(son|plus\.son\.\d+)\.texte$/.test(k) && e.target.value.trim() && montrerNeuf(p, 'son')){ const c0 = e.target.selectionStart; changer(true); rendreQ(p);   // V67 : la bande sonore écrite : elle se montre (V68 : chacune)
       const z = box.querySelector('[data-k="' + k + '"]'); if(z){ z.focus(); try{ z.setSelectionRange(c0, c0); }catch(_){} } }
+    if(k === 'coupe.texte' && e.target.value.trim() && montrerNeuf(p, 'coupe')){ const c0 = e.target.selectionStart; changer(true); rendreQ(p);   // V120 : la feuille écrite : elle se montre
+      const z = box.querySelector('[data-k="coupe.texte"]'); if(z){ z.focus(); try{ z.setSelectionRange(c0, c0); }catch(_){} } }
+    if(k === 'coupe.texte' && !e.target.value.trim() && cacherNeuf(p, 'coupe')){ changer(true); rendreQ(p); const z = box.querySelector('[data-k="coupe.texte"]'); if(z) z.focus(); }
     const kn = /^(?:plus\.)?(son|video)(?:\.\d+)?\.texte$/.exec(k);   // V77 : tout effacé : le chapitre se cache de nouveau (barré)
     if(kn && !e.target.value.trim() && cacherNeuf(p, kn[1])){ changer(true); rendreQ(p); const z = box.querySelector('[data-k="' + k + '"]'); if(z) z.focus(); }
     if(k.startsWith('grille.signes.')){ const n = box.querySelector('.q-gr [data-a="gcase:' + k.split('.')[2] + '"]'); if(n) n.textContent = e.target.value; }   // V48
@@ -5012,6 +5033,7 @@ function brancherQ(){
       if(pour === 'photo') qSetV(X, 'photo', 'photo', id); else if(pour === 'plan') X.plan.fond = id;   // V68 : la photo ouverte (Photo 1, Photo 2…)
       else if(pour === 'senreg'){ Enigmes.taire(); qSetV(X, 'son', 'enreg', id); montrerNeuf(p, 'son'); }   // V67 : l'enregistrement de la bande sonore
       else if(pour === 'qvideo'){ qSetV(X, 'video', 'video', id); montrerNeuf(p, 'video'); }   // V67 : la vidéo
+      else if(pour === 'cphoto'){ X.coupe.photo = id; montrerNeuf(p, 'coupe'); }   // V120 : la photo de la feuille découpée
       else if(pour.startsWith('pion:')){ const pe = X.personnages.find(x => 'pion:' + x.id === pour); if(pe) pe.pion = id; }   // V36 : sa figurine
       else if(pour.startsWith('msgv:')){ const Mx = (X.messages || {})[pour.slice(5)]; if(Mx){ Mx.video = id; qPhoto = ''; qRefaire(p); voirMsg(pour.slice(5)); } return; }   // V83 : sa vidéo
       else if(pour.startsWith('msg:')){ const Mx = (X.messages || {})[pour.slice(4)]; if(Mx){ Mx.image = id; Mx.fond = ''; qPhoto = ''; qRefaire(p); voirMsg(pour.slice(4)); } return; }   // V42
@@ -5219,6 +5241,10 @@ function brancherQ(){
     else if(act === 'pgp'){ const [pk, q] = x.split('.'), z = X.pieges[pk]; if(z && q in z) z[q] = +y; }   // V73 : ses réglages
     else if(act === 'senreg' || act === 'qvideo'){ qPhoto = qPhoto === act ? '' : act; rendreQ(p); return; }   // V67
     else if(act === 'sensans'){ Enigmes.taire(); qSetV(X, 'son', 'enreg', ''); cacherNeuf(p, 'son'); }   // V68 : la bande sonore, la vidéo ouvertes
+    else if(act === 'cphoto'){ qPhoto = qPhoto === act ? '' : act; rendreQ(p); return; }   // V120 : la feuille découpée
+    else if(act === 'csans'){ X.coupe.photo = ''; cacherNeuf(p, 'coupe'); }
+    else if(act === 'csorte'){ X.coupe.sorte = x === 'photo' ? 'photo' : 'texte'; if(videNeuf(X, 'coupe')) cacherNeuf(p, 'coupe'); else montrerNeuf(p, 'coupe'); }
+    else if(act === 'ctaille'){ X.coupe.taille = Math.max(14, Math.min(48, (+X.coupe.taille || 24) + k)); }
     else if(act === 'vsans'){ qSetV(X, 'video', 'video', ''); cacherNeuf(p, 'video'); }
     else if(act === 'indice+'){ X.indices.push(''); if(X.indicesF) X.indicesF.push(E.normIndiceF(null)); }
     else if(act === 'indice-'){ X.indices.splice(k, 1); if(X.indicesF) X.indicesF.splice(k, 1); }
@@ -6764,6 +6790,7 @@ const REGLES_PAGES_IA = 'LA MISE EN PAGE DU JEU (règles de Luc, à suivre parto
   + '- DEUX ÉNIGMES À LA FOIS ET ASSEZ D’INDICES POUR 4 TÉLÉPHONES (V116, règle de Luc) : une page d’énigme peut avoir DEUX énigmes à résoudre en même temps, liées aux indices de la page. Chaque énigme a assez de matière pour être répartie sur 4 téléphones : au moins 4 indices différents (textes, photos, séquences audio, vidéos, témoignages), chacun utile, aucun suffisant seul : c’est en les mettant ensemble que les joueurs trouvent.\n'
   + '- LES MOTS DE PASSE ET LES INDICES (V118, règle de Luc) : un mot de passe n’est jamais un mot répété : une petite phrase de 3 mots différents (la formule qui ouvre la porte), dont deux se trouvent grâce aux indices et aux éléments de la page ; le titre de la page ne donne pas la réponse. Les indices ne sont pas seulement du texte : aussi des messages audio et des vidéos (chaque indice peut être un texte, une image ou une vidéo).\n'
   + '- LES DEUX ÉNIGMES D’UNE PAGE (V118.4, règle de Luc) : on ne les annonce pas (jamais « deux énigmes » dans un texte) ; elles sont vérifiées ENSEMBLE (reponse.ensemble « toutes ») : une réponse donnée attend l’autre sans dire si elle est juste ; la fenêtre « En attente » nomme ce qui reste avec {reste}. Les niveaux de difficulté et les pièges restent.\n'
+  + '- LA FEUILLE DÉCOUPÉE (V120, idée de Luc) : DEUX fois par jeu, pas plus : une énigme où un TEXTE est coupé en bandes verticales, une autre où c’est une PHOTO (enigme.coupe = {sorte: "texte" | "photo", texte, idee : ce que la photo doit montrer}). Le jeu la coupe tout seul en autant de bandes que de téléphones (4, 3, 2 ; seul : entière) : les joueurs mettent leurs téléphones côte à côte pour la lire. Elle donne de quoi résoudre une des deux énigmes de la page (un code, un mot, une année écrite sur la photo), et le texte de la page dit qu’elle a été découpée (sans parler de téléphones).\n'
   + '- CHAQUE PAGE D’ÉNIGME (V118, règle de Luc) : AU MOINS 4 éléments : 1 texte, 2 vidéos (avec des dialogues), 1 audio ; ensemble ils résolvent DEUX énigmes à la fois (Énigme 1 et Énigme 2 sur la même page : c’est le cas normal, pas l’exception). Un audio n’a JAMAIS son texte écrit à côté (on l’écoute seulement : un joueur écoute, un autre a une autre partie). Les indices sont SUBTILS : un petit objet au fond d’un plan, un mot dit en passant, une date à moitié cachée ; chacun utile, aucun suffisant seul ; pas seulement « la couleur de la cape ». Répartis sur 4 téléphones : chaque élément sur un téléphone. Et ces vidéos, cet audio et ce texte font AVANCER l’histoire. Les deux énigmes d’une page se TIENNENT : ce que l’une montre aide à résoudre l’autre (par exemple, des moments à remettre dans l’ordre en images, audios ou vidéos, dans un encadré réponse à part et répartis entre les téléphones, dont un moment ne se place qu’après avoir vu les vidéos de la page, qui répondent aussi à la 2e énigme).\n'
   + '- LE FOND DE L’ACCUEIL (V118, règle de Luc) : il est remis sur les pages qui en ont besoin (les tableaux avec leur vidéo), pas partout : une page d’énigme remplie de vidéos, d’audios et de textes est plus lisible sur un fond uni.\n'
   + '- UN TABLEAU AMÈNE SON ÉNIGME (V118, règle de Luc) : ce que montre un tableau (son lieu, son objet : des escaliers qui tournent, un portrait, une malle) sert à l’énigme qui le suit ; jamais un tableau dont rien ne sert ensuite.\n'
@@ -8907,6 +8934,7 @@ function emplacementsQ(p, ajout){   // dans une énigme, partout : « xIdee » �
     if(ch[0] === 'plus' && ch[1] === 'photo') return 'La photo ' + (+ch[2] + 2) + ' de l’énigme';
     if(ch[0] === 'plus' && ch[1] === 'video') return 'La vidéo ' + (+ch[2] + 2) + ' de l’énigme';
     if(ch[0] === 'video') return 'La vidéo de l’énigme';
+    if(ch[0] === 'coupe') return 'La photo de la feuille découpée';   // V120
     if(!ch.length && k === 'photo') return 'La photo de l’énigme';
     return n ? 'L’image de « ' + n + ' »' : 'Une image de l’énigme';
   };
@@ -8915,7 +8943,7 @@ function emplacementsQ(p, ajout){   // dans une énigme, partout : « xIdee » �
     if(Array.isArray(o)){ o.forEach((x, i) => va(x, ch.concat(i))); return; }
     Object.keys(o).forEach(c => { const m = /^(.+)Idee$/.exec(c), k = m && m[1];
       if(k && ok(o[c]) && typeof o[k] === 'string'){ const s = sorteDe(k, o[c], ch); ajout(th, p, ['enigme'].concat(ch, k), nom(ch, o, k), o, k, c, s, s === 'image' ? kdDe(ch, k) : 'video', X); } });
-    if(ok(o.idee)){ const k = ch.length === 1 && ch[0] === 'plan' ? 'fond' : (o.sorte === 'image' || o.sorte === 'video') && typeof o[o.sorte] === 'string' ? o.sorte /* V112 : un indice : son image ou sa vidéo */ : ['photo', 'video', 'image'].find(x => typeof o[x] === 'string');
+    if(ok(o.idee) && !(ch.length === 1 && ch[0] === 'coupe' && o.sorte !== 'photo')){ const k = ch.length === 1 && ch[0] === 'plan' ? 'fond' : (o.sorte === 'image' || o.sorte === 'video') && typeof o[o.sorte] === 'string' ? o.sorte /* V112 : un indice : son image ou sa vidéo */ : ['photo', 'video', 'image'].find(x => typeof o[x] === 'string');
       if(k){ const s = sorteDe(k, o.idee, ch); ajout(th, p, ['enigme'].concat(ch, k), nom(ch, o, k), o, k, 'idee', s, s === 'image' ? kdDe(ch, k) : 'video', X); } }
     Object.keys(o).forEach(c => { if(o[c] && typeof o[c] === 'object') va(o[c], ch.concat(c)); });
   };
@@ -9716,7 +9744,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=119', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=120', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9724,7 +9752,7 @@ async function majJeanoClaude(G){
   const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.splice(i, 1, d.jeu);
   changer(false); try{ rendreMenu(); if(typeof sel !== 'undefined' && sel.jeu === d.jeu.id) ouvrirJeu(d.jeu.id); }catch(e){} }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ majJeanoClaude(G); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=119', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=120', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
@@ -10714,7 +10742,7 @@ function sousR(X, bloc){   // les parties d'un bloc qui se placent une à une (s
 }
 function unitesR(p, f){   // V80 : tout ce qui se place sur les téléphones, sur cette page : chaque élément (ou chaque partie d'un bloc qui en a plusieurs)
   const X = p.type === 'enigme' ? p.enigme : null, M = (p.mises || {})[f || format] || {}, caches = X ? new Set(X.blocs.filter(b => b.cache).map(b => b.id)) : new Set(), U = [];
-  (p.elements || []).forEach(e => { if((M[e.id] || {}).cache || e.cote || e.voir) return;   // V81 : « Poursuivre » (seulement quand on revient voir la page) : ne se place pas, il suit tous les téléphones
+  (p.elements || []).forEach(e => { if((M[e.id] || {}).cache || e.cote || e.voir || (e.type === 'bloc' && e.bloc === 'coupe')) return;   // V120 : la feuille découpée se répartit toute seule ; V81 : « Poursuivre » (seulement quand on revient voir la page) : ne se place pas, il suit tous les téléphones
     if(e.type === 'bloc' && X){ if(caches.has(e.bloc) || sansBlocQ(p, e.bloc)) return; const S = sousR(X, e.bloc);   // V101 : les pièges (une fenêtre), les indices (« Un indice ? », une touche) : rien à placer
       if(e.bloc === 'reponse') (X.plus.reponses || []).forEach((r, i) => { if(r && r.enq) r.enq.blocs.filter(b => !b.cache).forEach(b => sousR(r.enq, b.id).forEach(k => U.push({cle: 'e' + (i + 1) + ':' + k, parent: e.id, sq: 'reponse.' + (i + 1)}))); });   // V99 : les parties de l'Énigme 2 (ses témoignages), chacune à part
       if(S.length){ S.forEach(k => U.push({cle: k, parent: e.id})); return; } }
