@@ -22,12 +22,12 @@ const MOINS = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-m
 const NOMS = {titre: 'Le titre',   // V64 : plus d'étiquettes (Luc : « j'en ai pas besoin »)
                photo: 'La photo', texte: 'Le texte', son: 'La bande sonore', video: 'La vidéo', regles: 'Les règles', heures: 'Les heures', plan: 'Le plan',
               temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices', pions: 'Les pions à placer', etat: 'Les messages du plan',
-              cartes: 'Les cartes', ordre: 'À remettre dans l’ordre', grille: 'Le plateau', pieges: 'Les pièges'};   // V73   // V47 ; V48 : le plateau
-const BLOCS = {plan: ['titre', 'photo', 'texte', 'son', 'video', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'pieges', 'reponse', 'indices'],   // V73 : « Les pièges », avant « La réponse »   // V39 : les pions à placer et les messages du plan, à part du plan
-               simple: ['titre', 'photo', 'texte', 'son', 'video', 'pieges', 'reponse', 'indices'],
-               cartes: ['titre', 'photo', 'texte', 'son', 'video', 'cartes', 'pieges', 'reponse', 'indices'],   // V47 : des cartes à écarter, comme « Qui est-ce ? »
-               ordre: ['titre', 'photo', 'texte', 'son', 'video', 'ordre', 'pieges', 'reponse', 'indices'],   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
-               grille: ['titre', 'photo', 'texte', 'son', 'video', 'grille', 'pieges', 'indices']};   // V73 : pas de « La réponse » : « Les pièges » avant « Les indices »   // V48 : un plateau à traverser, case par case (la ronde d'un gardien, les dalles sûres)
+              cartes: 'Les cartes', ordre: 'À remettre dans l’ordre', grille: 'Le plateau', pieges: 'Les pièges', coupe: 'La feuille découpée'};   // V73   // V47 ; V48 : le plateau
+const BLOCS = {plan: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'pieges', 'reponse', 'indices'],   // V73 : « Les pièges », avant « La réponse »   // V39 : les pions à placer et les messages du plan, à part du plan
+               simple: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'pieges', 'reponse', 'indices'],
+               cartes: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'cartes', 'pieges', 'reponse', 'indices'],   // V47 : des cartes à écarter, comme « Qui est-ce ? »
+               ordre: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'ordre', 'pieges', 'reponse', 'indices'],   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
+               grille: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'grille', 'pieges', 'indices']};   // V73 : pas de « La réponse » : « Les pièges » avant « Les indices »   // V48 : un plateau à traverser, case par case (la ronde d'un gardien, les dalles sûres)
 /* V47 (Luc, 07/12 : « fais un usage de toutes les énigmes que l'on a mises en stock. Il faut que tu les fasses évoluer. Peut-être qu'elles sont trop de base ») :
    quatre modèles. « simple » : une réponse à écrire, ou un code sur un pavé de chiffres (reponse.clavier 'chiffres'), ou un mot à deviner lettre par lettre
    (le pendu : 'lettres') ; « plan » : le plan et les trajets ; « cartes » : des cartes (des suspects, des chaussures…) que le joueur écarte une à une, puis il désigne
@@ -159,7 +159,7 @@ function repartir(J, N){   // J : les joueurs ({prenom, age}) ; N : les sortes d
   I.filter(i => !pris.has(i)).forEach(i => { const s = sorteAge(age(i)), n = ordre.includes(s) ? s : ordre.slice().sort((a, b) => Math.abs(age(i) - CIBLE_AGE[a]) - Math.abs(age(i) - CIBLE_AGE[b]))[0]; R[n].push(i); });   // les autres aident ceux de leur âge
   return R;
 }
-const PC0 = {titre: 'large', photo: 'large', texte: 'large', son: 'large', video: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large', cartes: 'gauche', ordre: 'large', grille: 'large', pieges: 'large'};
+const PC0 = {titre: 'large', photo: 'large', texte: 'large', son: 'large', video: 'large', coupe: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large', cartes: 'gauche', ordre: 'large', grille: 'large', pieges: 'large'};
 const COULEURS = ['#c2412d', '#2f6fb0', '#a8790a', '#6b3fa0', '#2e8b57', '#c2185b', '#00838f', '#6d4c41'];
 const MAXI_P = 8, MAXI_H = 8;
 
@@ -504,7 +504,8 @@ const normAutres = L => (Array.isArray(L) ? L : []).filter(v => v && typeof v ==
    chapitre 4, bande sonore, chapitre 5, vidéo […] le texte de la bande sonore qu'on écrit, Et il y aura la voix et il y aura aussi le carré enregistrement avec le haut-parleur ») :
    deux blocs après le texte. La bande sonore (X.son) : son texte, lu par une voix de l'appareil, ou un enregistrement de la galerie à la place ; le joueur l'écoute avec sa touche.
    La vidéo (X.video) : une vidéo de la galerie, que le joueur regarde en grand, avec le son ; son texte (ce qui y est dit) et son storyboard. Cachés tant qu'ils sont vides (neuf). */
-const NEUFS = ['son', 'video', 'pieges'];   // V73 : « Les pièges » aussi : cachés tant qu'aucun n'est choisi
+const NEUFS = ['son', 'video', 'coupe', 'pieges'];   // V120 : la feuille découpée aussi : on ne la met qu'aux énigmes qui en ont besoin
+   // V73 : « Les pièges » aussi : cachés tant qu'aucun n'est choisi
 /* V73 (Luc, 09/12 : « pour le pendu, on va rajouter […] le chapitre les pièges. Et par exemple, comme piège numéro 1, c'est que toutes les 3 secondes, il y a une série de lettres qu'ils
    avaient données qui va redisparaître et qui sera obligé de refaire. Ou piège numéro 2, à la fin, quand il est presque à la fin, pour un mot qui n'a pas de S, eh ben, on rajoute un petit
    tiret pour mettre le mot au pluriel. Cela ne marche pas s'il y a un S dans le mot. […] Et si tu as d'autres idées de pièges, autant le préciser. Il faut d'ailleurs peut-être penser à faire
@@ -561,6 +562,17 @@ function normPieges(v){ const x = v && typeof v === 'object' ? v : {}, o = {anno
     Object.entries(d.p).forEach(([q, [v0, mi, ma]]) => { const n = Math.round(+z[q]); o[k][q] = Number.isFinite(n) && z[q] !== '' && z[q] != null ? Math.max(mi, Math.min(ma, n)) : v0; }); });
   return o; }
 const normBS = v => { const x = v && typeof v === 'object' ? v : {}; return {texte: txt(x.texte), voix: VOIX_ID.has(x.voix) ? x.voix : '', enreg: txt(x.enreg), bouton: txt(x.bouton).trim() ? x.bouton : 'Écouter'}; };
+/* V120 (Luc, 17/12 : « la phrase d'énigme coupée en 4 verticalement […] mettre les 4 téléphones les uns à côté des autres pour avoir le texte complet […] soit un texte,
+   soit une photo […] la touche grand écran […] avec les 2 doigts d'agrandir ou de rétrécir […] quand il y a 3 téléphones, ça se divise en 3 […] il faut que ça soit automatisé ») :
+   X.coupe : un texte (ou une photo) posé sur une feuille, coupée en autant de bandes verticales qu'il y a de téléphones dans la partie ; chaque téléphone a SA bande (le téléphone 1
+   la 1re…), personne n'a à répartir. La feuille est mise en page une fois pour N téléphones (LARG_FC px par bande) : les lignes se coupent au même endroit sur tous les téléphones,
+   quelle que soit leur taille. Seul sur un téléphone : la feuille entière. Pas dans chaque énigme (Luc : « une énigme où c'est un texte qui est divisé en 3, une énigme où c'est
+   une photo […] par jeu 2 fois le même concept ») : cachée tant qu'elle est vide (NEUFS). */
+const LARG_FC = 300;
+const normCoupe = v => { const x = v && typeof v === 'object' ? v : {}, t = Math.round(+x.taille);
+  return {sorte: x.sorte === 'photo' ? 'photo' : 'texte', texte: txt(x.texte), photo: txt(x.photo), idee: txt(x.idee), police: txt(x.police), fond: HEX(x.fond) || '#efe3c8', encre: HEX(x.encre) || '#2b2116',
+    taille: Number.isFinite(t) && t >= 14 && t <= 48 ? t : 24, aide: txt(x.aide, 'Mettez vos téléphones côte à côte, dans l’ordre des numéros, pour lire la feuille entière.'),
+    bouton: txt(x.bouton).trim() ? x.bouton : '⤢ Plein écran', morceau: txt(x.morceau, 'Morceau {k} sur {n}')}; };
 const normBV = v => { const x = v && typeof v === 'object' ? v : {}; return {texte: txt(x.texte), video: txt(x.video), idee: txt(x.idee), fois: Math.max(0, Math.min(5, Math.round(+x.fois) || 0))}; };   // V106 (3.1) : fois : on ne la voit que N fois (0 : sans limite)
 /* V68 (Luc, 08-09/12 : « j'aurais besoin de plusieurs photos et j'aurais besoin de plusieurs textes […] quatre textes permettent de résoudre l'énigme […] quand il n'y a qu'un seul
    téléphone, qu'il y ait tous les indices sur le même téléphone […] 4 photos […] Il faudra la même chose donc pour les textes […] chaque ligne pourront être séparées en 4. Excepté le titre ») :
@@ -637,7 +649,7 @@ function normaliser0(x0){   // répare une énigme (venue d'un ancien atelier, o
   o.texteVoix = VOIX_ID.has(x.texteVoix) ? x.texteVoix : ''; o.texteEnreg = txt(x.texteEnreg);   // V77 : le texte a sa voix, comme un texte de la page (le petit micro à côté)
   o.photoIdee = txt(x.photoIdee);   // V43 (Luc : « si on n'a pas encore généré la photo […] on pourrait écrire ce qu'on voudrait faire de la photo ») : ce qu'elle doit montrer
   o.indices = Array.isArray(x.indices) ? x.indices.filter(s => typeof s === 'string') : d.indices;
-  o.son = normBS(x.son); o.video = normBV(x.video);   // V67
+  o.son = normBS(x.son); o.video = normBV(x.video); o.coupe = normCoupe(x.coupe);   // V67 ; V120 : la feuille découpée
   o.plus = normPlus(x.plus);   // V68 : les autres photos, textes, bandes sonores, vidéos
   o.repartir = normRep(x.repartir);   // V78 : répartir entre les téléphones
   o.appel = normAppel(x.appel);   // V106 : le coup de téléphone
@@ -839,7 +851,7 @@ function images(x){   // les images de la galerie dont l'énigme a besoin (pour 
   const s = new Set(); if(!x) return [];
   if(x.photo) s.add(x.photo); if(x.pochette && x.pochette.image) s.add(x.pochette.image);   // V109 : l'image de la pochette
   if(x.grille && x.grille.fond) s.add(x.grille.fond);   // V109 (point 22) : le décor du plateau
-  if(x.son && x.son.enreg) s.add(x.son.enreg); if(x.video && x.video.video) s.add(x.video.video);   // V67 : la bande sonore, la vidéo
+  if(x.son && x.son.enreg) s.add(x.son.enreg); if(x.video && x.video.video) s.add(x.video.video); if(x.coupe && x.coupe.sorte === 'photo' && x.coupe.photo) s.add(x.coupe.photo);   // V67 ; V120 : la bande sonore, la vidéo
   const PL = x.plus || {}; (PL.photo || []).forEach(z => { if(z && z.photo) s.add(z.photo); }); (PL.son || []).forEach(z => { if(z && z.enreg) s.add(z.enreg); });   // V68 : les autres
   (PL.video || []).forEach(z => { if(z && z.video) s.add(z.video); });
   Object.keys(x.messages || {}).forEach(k => { const m = x.messages[k]; if(!m) return; [m.image, m.video, m.musique].forEach(v => { if(v && !/^[ae]:/.test(v)) s.add(v); }); });   // V42 : l'image derrière un message ; V83 : toutes les fenêtres, leur vidéo, leur musique
@@ -1027,6 +1039,24 @@ const CSS = `
 .enq .o-videos .o-img:empty + .o-corps{padding-top:28px}
 .enq .o-vplay{position:absolute;left:9px;right:9px;top:9px;aspect-ratio:16/9;display:grid;place-items:center;pointer-events:none}
 .enq .o-voir{pointer-events:auto;width:50px;height:50px;padding:0 0 0 4px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(11,21,19,.62);color:#fff;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.enq .fc{display:grid;gap:8px}   /* V120 : la feuille découpée */
+.enq .fc-vue{position:relative;width:100%;min-height:40px;overflow:hidden;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.fc-feuille{position:absolute;left:0;top:0;transform-origin:0 0;box-sizing:border-box}
+.fc-feuille .fc-txt{padding:18px 16px;font-family:'Special Elite','Courier New',monospace;line-height:1.5;overflow-wrap:break-word;text-align:left}
+.fc-feuille img{display:block;width:100%;height:auto}
+.fc-feuille .enq-place{width:100%;min-height:220px}
+.fc-coupe{position:absolute;top:0;bottom:0;border-left:2px dashed rgba(150,40,30,.6)}
+.enq .fc-bas{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.enq .fc-num{font-size:.9em;opacity:.85}
+.enq .fc-aide{margin:0;font-size:.9em;opacity:.85}
+.enq-fc{position:fixed;inset:0;z-index:2147483000;background:#050807;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;font:16px/1.4 Inter,system-ui,sans-serif;color:#fff}
+.enq-fc .fcg-clip{position:absolute;left:0;top:0;overflow:hidden}
+.enq-fc .fcg-bas{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:10px;pointer-events:none}
+.enq-fc .fcg-b{pointer-events:auto;position:static;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,18,16,.6);color:#fff;font-size:20px;line-height:1;cursor:pointer;opacity:.75}
+.enq-fc .fcg-b:hover,.enq-fc .fcg-b:focus-visible{opacity:1}
+.enq-fc .fcg-num{padding:4px 10px;border-radius:12px;background:rgba(10,18,16,.6);font-size:14px;opacity:.8}
+.enq-fc .fcg-aide{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;margin:0;text-align:center;font-size:14px;padding:6px 10px;border-radius:10px;background:rgba(10,18,16,.7);pointer-events:none;transition:opacity .8s}
+.enq-fc .fcg-aide.parti{opacity:0}
 .enq .bs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:var(--q-justif,center);min-height:100%}   /* V67 : la bande sonore, la vidéo */
 .enq .bs-joue{min-width:9em}
 .enq .bs-joue.on{box-shadow:0 0 0 3px rgba(242,183,102,.55)}
@@ -2581,7 +2611,7 @@ function rendre(hote, data0, opts0){
   const VS = () => versions(X, 'son').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('son', o.i) && (sonDe(image(o.v.enreg)) || (o.v.texte.trim() && (peutParler || O.edition))));
   const VV = () => versions(X, 'video').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('video', o.i) && image(o.v.video));
   const plein = b => b.id === 'photo' ? (O.edition && X.plus.photo.length ? true : VP().length > 0) : b.id === 'texte' ? VT().length > 0 : b.id === 'indices' ? X.indices.some((s, k) => indPlein(k))
-    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'pieges' ? !O.dessinerFen && X.pieges.informer && !!X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn) :   /* V101 : l'annonce est une fenêtre */ b.id === 'reponse' ? (X.modele === 'plan' ? aMoi('reponse', 'qui') || aMoi('reponse', 'quand') : X.modele !== 'ordre' || X.ordre.sorte !== 'puzzle')
+    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'coupe' ? coupePleine() : b.id === 'pieges' ? !O.dessinerFen && X.pieges.informer && !!X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn) :   /* V101 : l'annonce est une fenêtre */ b.id === 'reponse' ? (X.modele === 'plan' ? aMoi('reponse', 'qui') || aMoi('reponse', 'quand') : X.modele !== 'ordre' || X.ordre.sorte !== 'puzzle')
     : b.id === 'ordre' && repO() ? X.ordre.liste.some((e, i) => aMoi('ordre', i)) : b.id === 'temoignages' ? X.personnages.some((p, i) => aMoi('temoignages', i)) : true;   // V81 : chaque témoignage sur son téléphone   // V67 ; V69 : un puzzle n'a pas de réponse ; V79 : la réponse et les cases, chacune sur son téléphone
   const libSon = (L, o) => o.v.bouton + (L.length > 1 && L.every(z => z.v.bouton === o.v.bouton) ? ' ' + (o.i + 1) : '');   // V68 : plusieurs bandes sonores au même nom : numérotées
   const hVideo = (o, n) => { const v = image(o.v.video); if(!v) return '';
@@ -2600,6 +2630,17 @@ function rendre(hote, data0, opts0){
     taire(); const g = voirVideo(v, ''); if(!g) return;
     const fin = () => vueVideo(i), w = g.querySelector('video, .anim'); if(w) w.addEventListener('ended', fin);   // V112 : .anim : l'aperçu
     const t = setInterval(() => { if(!g.isConnected){ clearInterval(t); fin(); } }, 400); }
+  /* V120 : la feuille découpée : ma bande (k sur N) ; dans l'atelier, la feuille entière, mise en page pour 4 téléphones, avec ses coupes en pointillés ;
+     sur l'écran commun ou seul : la feuille entière */
+  const coupePleine = () => { const C = X.coupe; return C.sorte === 'photo' ? !!(C.photo && image(C.photo)) || (O.edition && !!C.photo) : !!C.texte.trim(); };
+  const hCoupe = () => { const C = X.coupe, Rp = O.edition ? null : telIci(O.partie, O.meneur), N = O.edition ? 4 : Rp && Rp.moi !== 99 ? Rp.N : 1, k = O.edition || N < 2 ? 0 : Math.min(Rp.moi, N);
+    const im = C.sorte === 'photo' && C.photo ? image(C.photo) : null, pol = ((O.polices || {})[C.police]) || '';
+    const fe = C.sorte === 'photo' ? (im && im.src ? `<img alt="" src="${esc(im.type === 'video' && im.affiche ? im.affiche : im.src)}" draggable="false">` : O.edition ? aFaire(C.idee) : '')
+      : `<div class="fc-txt" style="font-size:${C.taille}px${pol ? ';font-family:' + esc(pol) : ''}">${esc(C.texte).replace(/\n/g, '<br>')}</div>`;
+    const coupes = !k && N > 1 ? Array.from({length: N - 1}, (z, i) => `<span class="fc-coupe" style="left:${(i + 1)*LARG_FC}px"></span>`).join('') : '';
+    return `<div class="fc" data-n="${N}" data-k="${k}"><div class="fc-vue"><div class="fc-feuille${C.sorte === 'photo' ? ' fc-ph' : ''}" style="width:${N*LARG_FC}px;background:${C.fond};color:${C.encre}">${fe}${coupes}</div></div>`
+      + `<div class="fc-bas">${k ? `<span class="fc-num"${zk('coupe.morceau')}>${esc(C.morceau.replace(/\{k\}/g, k).replace(/\{n\}/g, N))}</span>` : '<span></span>'}<button type="button" class="btn ghost fc-grand t-bloc"${zk('coupe.bouton')}>${esc(C.bouton)}</button></div>`
+      + ((N > 1 || O.edition) && C.aide.trim() ? `<p class="note fc-aide"${zk('coupe.aide')}>${esc(C.aide)}</p>` : '') + '</div>'; };
   let PARTS = null;
   // V64 (Luc, 08/12 : « On va enlever les étiquettes où il est marqué facile. Et le chapitre, là où il est marqué à plusieurs, facile, sympathique, ça on va l'enlever ») :
   // l'atelier ne règle plus à qui va chaque partie : à plusieurs, chacun voit toute l'énigme (b.pour reste dans les données ; PARTAGER remet la répartition d'avant)
@@ -2625,6 +2666,7 @@ function rendre(hote, data0, opts0){
       son: () => { const L = VS(); return `<div class="bs">${L.map(o => `<button type="button" class="btn bs-joue t-bloc" data-i="${o.i}" data-rep="son.${o.i}" aria-pressed="false"${zk(o.k + 'bouton')}>🔊 ${esc(libSon(L, o))}</button>`).join('')}</div>`; },   // V67 : la bande sonore : sa touche ; V68 : une par bande sonore
       video: () => { const L = VV(); if(!L.length) return '';   // V67 : la vidéo : son image, ▶ : en grand, avec le son ; V68 : plusieurs, côte à côte
         return L.length < 2 ? hVideo(L[0], 1) : `<div class="multi bvs m-${L.length}">${L.map(o => hVideo(o, L.length)).join('')}</div>`; },
+      coupe: () => hCoupe(),   // V120
       regles: () => `<div class="card"><h3${zk('regles.titre')}>${esc(X.regles.titre)}</h3><p${zk('regles.texte')}>${esc(X.regles.texte)}</p></div>`,
       heures: () => `<div class="onglets heures" aria-label="L'heure"></div>`,
       plan: () => `${sol ? '<p class="sol-titre">La solution : place chacun où il était vraiment.</p>' : ''}<div class="plan"></div>${dans('pions') ? H_PIONS : ''}${dans('etat') ? H_ETAT : ''}`,
@@ -3155,6 +3197,7 @@ function rendre(hote, data0, opts0){
       zones().flatMap(z0 => [...z0.querySelectorAll(".bs-joue.on")]).forEach(z => { z.classList.remove('on'); z.setAttribute('aria-pressed', 'false'); const w = L.find(y => y.i === +(z.dataset.i || 0)); if(w) z.textContent = '🔊 ' + libSon(L, w); });
       const fini = () => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 ' + libSon(L, o); };
       if(ecouterEnreg(image(o.v.enreg), o.v.texte, o.v.voix || 'femme', fini)){ b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); b.textContent = '■ ' + libSon(L, o); } return true; }
+    if((b = c('.fc-grand'))){ voirCoupe(b.closest('.fc')); return true; }   // V120 : la feuille découpée, en plein écran
     if((b = c('.bv-voir, .bv-re'))){ regarderV(+(b.dataset.i || 0)); return true; }   // V67 : la vidéo, en grand ; V68 : laquelle ; V95 : vue, elle se réécoute
     if((b = c('.bv-ec'))){ const i = +(b.dataset.i || 0); if(O.envoyerVideo(ECRAN_TEL, 'q:' + i)) motEnvoi(b.closest('.bv'), X.envoi.envoyee); return true; }   // V104 D : sur l'écran commun
     if((b = c('.bv-env'))){ const i = +(b.dataset.i || 0); menuEnvoi(b, O.partie, X.envoi, n => { O.envoyerVideo(n, 'q:' + i); motEnvoi(b.closest('.bv'), X.envoi.envoyee); }); return true; }   // V95 : vers un autre téléphone
@@ -3575,6 +3618,48 @@ function voirVideo(im, nom){   // une vidéo de la galerie (ou une photo), en gr
   if(im.apercu && window.Animatique){ const g = voirGrand(apHtml(im, 'g-video'), nom); apPoser(g); return g; }   // V112 : l'aperçu de la vidéo à faire
   return voirGrand(im.type === 'video' ? `<video class="g-video" controls playsinline preload="auto"${im.affiche ? ` poster="${esc(im.affiche)}"` : ''} src="${esc(im.src)}"></video>` : `<img class="g-video" alt="" src="${esc(im.src)}">`, nom);
 }
+/* V120 : la feuille découpée. fcMesurer : la bande tient toute la largeur de sa case (la feuille est mise à l'échelle, décalée jusqu'à la bande du téléphone) ;
+   voirCoupe : en plein écran, la bande sur toute la largeur de l'écran ; deux doigts (ou la molette, ou − ＋) l'agrandissent ou la rétrécissent, un doigt la déplace,
+   pour que les lignes se suivent d'un téléphone à l'autre quand ils n'ont pas la même taille ; ce réglage est gardé sur le téléphone (localStorage fc-zoom). */
+function fcMesurer(v){ const fc = v.closest('.fc'), f = v.querySelector('.fc-feuille'); if(!fc || !f) return; const n = +fc.dataset.n || 1, k = +fc.dataset.k || 0, W = v.clientWidth; if(!W) return;
+  const s = W/(k ? LARG_FC : n*LARG_FC); f.style.transform = `scale(${s})` + (k > 1 ? ` translateX(${-(k - 1)*LARG_FC}px)` : ''); const h = Math.ceil(f.offsetHeight*s) + 'px'; if(v.style.height !== h) v.style.height = h; }
+const FC_RO = typeof ResizeObserver === 'function' ? new ResizeObserver(L => L.forEach(z => { const v = z.target.closest('.fc-vue'); if(v) fcMesurer(v); })) : null;
+function fcPoser(r){ if(!r || !r.querySelectorAll) return; r.querySelectorAll('.fc-vue:not([data-fco])').forEach(v => { v.dataset.fco = '1'; fcMesurer(v);
+  const f = v.querySelector('.fc-feuille'); if(FC_RO){ FC_RO.observe(v); if(f) FC_RO.observe(f); } v.querySelectorAll('img').forEach(i => { if(!i.complete) i.addEventListener('load', () => fcMesurer(v)); }); }); }
+if(typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') new MutationObserver(L => { if(L.some(m => m.addedNodes.length)) fcPoser(document); }).observe(document.documentElement, {childList: true, subtree: true});
+function voirCoupe(fc){
+  if(!fc) return null; const f0 = fc.querySelector('.fc-feuille'); if(!f0) return null;
+  style(); fermerGrand();
+  const n = +fc.dataset.n || 1, k = +fc.dataset.k || 0, base = k ? LARG_FC : n*LARG_FC, f = f0.cloneNode(true); f.style.transform = '';
+  const g = document.createElement('div'); g.className = 'enq-fc';
+  g.innerHTML = `<div class="fcg-clip" role="img" aria-label="La feuille${k ? ', morceau ' + k + ' sur ' + n : ''}"></div><p class="fcg-aide">Deux doigts pour agrandir ou rétrécir, un doigt pour déplacer.</p>`
+    + `<div class="fcg-bas"><button type="button" class="fcg-b" data-z="-1" aria-label="Plus petit">−</button><button type="button" class="fcg-b" data-z="0" aria-label="Remettre">⟲</button><button type="button" class="fcg-b" data-z="1" aria-label="Plus grand">＋</button>${k ? `<span class="fcg-num">${k} / ${n}</span>` : ''}<button type="button" class="fcg-b g-x" aria-label="Fermer">✕</button></div>`;
+  const clip = g.firstElementChild; clip.appendChild(f);
+  document.body.appendChild(g); grand = g; document.addEventListener('keydown', echapGrand, true);
+  let z = 1; try{ const v = +localStorage.getItem('fc-zoom'); if(v >= .3 && v <= 4) z = v; }catch(e){}
+  let tx = 0, ty = 0;
+  const S = () => innerWidth/base*z, haut = () => f.offsetHeight*S();
+  const poser = () => { const s = S(); clip.style.width = base*s + 'px'; clip.style.height = haut() + 'px'; clip.style.transform = `translate(${tx}px,${ty}px)`;
+    f.style.transform = `scale(${s})` + (k > 1 ? ` translateX(${-(k - 1)*LARG_FC}px)` : ''); };
+  const centrer = () => { tx = (innerWidth - base*S())/2; ty = Math.max(0, (innerHeight - haut())/2); poser(); };
+  const zoomer = (z1, cx, cy) => { z1 = Math.max(.3, Math.min(4, z1)); const r = z1/z; tx = cx - (cx - tx)*r; ty = cy - (cy - ty)*r; z = z1; poser(); try{ localStorage.setItem('fc-zoom', String(+z.toFixed(3))); }catch(e){} };
+  centrer(); f.querySelectorAll('img').forEach(i => { if(!i.complete) i.addEventListener('load', centrer); });
+  const P = new Map(); let d0 = 0, z0 = 1;
+  const dist = () => { const [a, b] = [...P.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }, milieu = () => { const [a, b] = [...P.values()]; return {x: (a.x + b.x)/2, y: (a.y + b.y)/2}; };
+  g.addEventListener('pointerdown', e => { if(e.target.closest('button')) return; P.set(e.pointerId, {x: e.clientX, y: e.clientY}); try{ g.setPointerCapture(e.pointerId); }catch(er){} if(P.size === 2){ d0 = dist(); z0 = z; } });
+  g.addEventListener('pointermove', e => { const p = P.get(e.pointerId); if(!p) return; e.preventDefault();
+    if(P.size >= 2){ const m0 = milieu(); p.x = e.clientX; p.y = e.clientY; const m = milieu(); tx += m.x - m0.x; ty += m.y - m0.y; if(d0 > 10) zoomer(z0*dist()/d0, m.x, m.y); else poser(); }
+    else { tx += e.clientX - p.x; ty += e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; poser(); } });
+  const fin = e => { P.delete(e.pointerId); if(P.size === 2){ d0 = dist(); z0 = z; } };
+  g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin);
+  g.addEventListener('wheel', e => { e.preventDefault(); zoomer(z*Math.exp(-e.deltaY*.0015), e.clientX, e.clientY); }, {passive: false});
+  g.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; if(b.classList.contains('g-x')){ fermerGrand(); return; }
+    const d = +b.dataset.z; if(!d){ z = 1; try{ localStorage.removeItem('fc-zoom'); }catch(er){} centrer(); } else zoomer(z*(d > 0 ? 1.15 : 1/1.15), innerWidth/2, innerHeight/2); });
+  const surTaille = () => { if(!g.isConnected){ removeEventListener('resize', surTaille); return; } centrer(); }; addEventListener('resize', surTaille);
+  if(typeof document.fonts !== 'undefined' && document.fonts.ready) document.fonts.ready.then(() => { if(g.isConnected) centrer(); });
+  setTimeout(() => { const a = g.querySelector('.fcg-aide'); if(a) a.classList.add('parti'); }, 3500);
+  return g;
+}
 /* V95 : envoyer une vidéo vue à un autre téléphone de la partie. autresTels : les autres téléphones, avec les prénoms liés à chacun (la page des joueurs) ;
    menuEnvoi : « Téléphone 2 : Emma », … sous la touche « Envoyer vers » ; videoRecue : sur le téléphone qui la reçoit, la fenêtre « Une vidéo vous est envoyée »,
    « Lire », la vidéo, « Relire » à la fin ; la croix la ferme : elle n'est gardée que par le premier joueur */
@@ -3859,6 +3944,6 @@ function rejouer(inst, page, reps, sts){ if(!inst || typeof inst.geste !== 'func
   const E = sts && typeof sts === 'object' && sts[page] && typeof sts[page] === 'object' ? sts[page] : {};
   Object.keys(E).forEach(k => { const g = E[k]; if(g && typeof g === 'object') try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} });
   const L = reps && Array.isArray(reps[page]) ? reps[page] : []; L.forEach(g => { try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} }); }
-window.Enigmes = {PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 116, apPoser, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {normCoupe, LARG_FC, PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 116, apPoser, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, ecranLa, ECRAN_TEL, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();
