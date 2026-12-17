@@ -240,7 +240,7 @@ const CARTES = {titre: 'Les suspects', aide: 'Touche une carte pour l’écarter
 const SORTES_C = {personnes: 'Des personnes', objets: 'Des objets', lieux: 'Des lieux'};
 const SERIE0 = {personnes: {titre: 'Les suspects', question: 'Qui est-ce ?'}, objets: {titre: 'Les objets', question: 'Quel objet ?'}, lieux: {titre: 'Les lieux', question: 'Quel lieu ?'}};
 const ATTENTE_P = {attenteTitre: 'Réponse enregistrée', attente: 'En attente de la réponse à la seconde question.', attenteBouton: 'D’accord'};   // V83 : le plan, entre ses deux réponses
-const ATTENTE = {attenteTitre: 'En attente', attente: 'Bravo ! Encore {n} à trouver.', attenteBouton: 'D’accord', justes: 'Justes : {n} sur {t}.'};
+const ATTENTE = {attenteTitre: 'En attente', attente: 'Réponse enregistrée. Il reste encore {n} énigme(s) à résoudre sur cette page.',   /* V118 (Luc : « Bravo » faisait croire que c'était gagné) */ attenteBouton: 'D’accord', justes: 'Justes : {n} sur {t}.'};
 const ATTENTE_V0 = 'Réponse enregistrée, en attente du résultat des autres indices.';   // V106 : l'ancien texte de départ (faux quand on joue seul) : il devient le nouveau
 /* V106 (Luc, 14/12 : « plusieurs énigmes simultanées dans un même tableau […] félicitations seulement quand TOUTES les réponses sont justes en même temps ») : comment on vérifie
    (chacune tout de suite, ou toutes à la fin, ensemble), le compteur en haut de « La réponse », et la fenêtre « En attente » du mode « toutes » */
@@ -621,7 +621,7 @@ function normaliser(x0){
   o.plus.reponses = L.filter(z => z && typeof z === 'object').slice(0, MAXI_V - 1).map((z, i) => ({nom: txt(z.nom), type: TYPES_R[z.type] ? z.type : 'texte', question: txt(z.question, 'Réponse ' + (i + 2)),
     acceptes: (Array.isArray(z.acceptes) ? z.acceptes : []).filter(a => typeof a === 'string'), bouton: txt(z.bouton).trim() ? z.bouton : 'Valider', ...(z.enigme ? {enigme: true} : {}),
     ...(z.enigme ? {type: TYPES_ENQ[z.type] ? z.type : 'texte', enq: normaliser(Object.assign({}, z.enq && typeof z.enq === 'object' ? z.enq : sousNeuve(TYPES_ENQ[z.type] ? z.type : 'texte', z), {plus: Object.assign({}, (z.enq || {}).plus, {reponses: []})}))} : {})}));   // V98 : une énigme rajoutée : une énigme entière (celles d'avant aussi)
-  if(o.plus.reponses.length && o.reponse){ Object.keys(ATTENTE).forEach(k => { if(typeof o.reponse[k] !== 'string') o.reponse[k] = ATTENTE[k]; }); if(o.reponse.attente === ATTENTE_V0) o.reponse.attente = ATTENTE.attente;
+  if(o.plus.reponses.length && o.reponse){ const rx = x.reponse && typeof x.reponse === 'object' ? x.reponse : {}; Object.keys(ATTENTE).forEach(k => { if(typeof o.reponse[k] !== 'string') o.reponse[k] = typeof rx[k] === 'string' ? rx[k] : ATTENTE[k]; }); if(o.reponse.attente === ATTENTE_V0 || o.reponse.attente === 'Bravo ! Encore {n} à trouver.') o.reponse.attente = ATTENTE.attente;   /* V118 : ce qui est écrit dans l'atelier est gardé (une réponse simple le perdait) */
     const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {}; o.reponse.ensemble = r.ensemble === 'toutes' ? 'toutes' : 'chacune';   // V106
     Object.keys(MULTI0).forEach(k => { o.reponse[k] = typeof r[k] === 'string' ? r[k] : MULTI0[k]; }); }
   if(x.fenP && typeof x.fenP === 'object'){ o.fenP = normFenP(x.fenP); deriverFenP(o); }   // V97 : les fenêtres, des petites pages
