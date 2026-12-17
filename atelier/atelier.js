@@ -1007,7 +1007,7 @@ function completer0(p){
             ...(j.parcours && typeof j.parcours === 'object' ? {parcours: j.parcours} : {}), ...(j.ecran && typeof j.ecran === 'object' ? {ecran: j.ecran} : {}),   // V102 : l'écran commun (non joueur)
    // V102 : le parcours du jeu personnalisé (son style, ses textes, son lien)
             ...(j.classe && typeof j.classe === 'object' ? {classe: j.classe} : {}), ...(j.cree ? {cree: j.cree} : {}), ...(j.maj ? {maj: j.maj} : {}),   // V102 : le classement des jeux
-            ...(Array.isArray(j.gens) ? {gens: j.gens} : {}), ...(Array.isArray(j.demandes) ? {demandes: normDems(j.demandes)} : {}), ...(j.origine && typeof j.origine === 'object' ? {origine: j.origine} : {})};   // V102 : les personnages du jeu (photos) ; d'où vient le jeu   // V79 : les règles de répartition entre les téléphones
+            ...(Array.isArray(j.gens) ? {gens: j.gens} : {}), ...(Array.isArray(j.demandes) ? {demandes: normDems(j.demandes)} : {}), ...(Array.isArray(j.demAutres) ? {demAutres: j.demAutres.filter(r => typeof r === 'string' && /^dem:[0-9a-f]{16}:\d+$/.test(r)).slice(0, 200)} : {}), ...(j.origine && typeof j.origine === 'object' ? {origine: j.origine} : {})};   // V102 : les personnages du jeu (photos) ; d'où vient le jeu   // V79 : les règles de répartition entre les téléphones
   };
   o.jeux = (tableau(p.jeux) || []).map(normJeu);
   o.perso = p.perso && typeof p.perso === 'object' ? normJeu(Object.assign({}, window.Parcours ? Parcours.migrer(p.perso) : p.perso, {id: PERSO_ID, nom: 'Création d’un jeu personnalisé'})) : null;   // V94
@@ -9790,7 +9790,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=122', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1221', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9798,7 +9798,7 @@ async function majJeanoClaude(G){
   const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.splice(i, 1, d.jeu);
   changer(false); try{ rendreMenu(); if(typeof sel !== 'undefined' && sel.jeu === d.jeu.id) ouvrirJeu(d.jeu.id); }catch(e){} }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ majJeanoClaude(G); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=122', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1221', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
@@ -9938,9 +9938,10 @@ function rendreGens(){
         return `<button type="button" class="gens-ph" data-gp="${a}" title="${esc(t)}">${s ? `<img alt="" src="${esc(s)}">` : Parcours.mannequin(g.sorte === 'animal' ? 'chien' : 'tete', a)}<small>${esc(t)}</small></button>`; }).join('')}</div></div>`; };
   z.innerHTML = qTitre('L’animal et les pièces') + (j.origine ? `<p class="aide">Venues du parcours${j.origine.compte ? ' (' + esc(j.origine.compte) + ')' : ''} : leurs photos restent sur le serveur du jeu, jamais sur le site public.</p>` : '')
     + G.map((g, i) => g.sorte === 'animal' || g.sorte === 'piece' ? fiche(g, i) : '').join('') + '<div class="rangee"><button type="button" class="petit" data-ga="animal">＋ Un animal</button><button type="button" class="petit" data-ga="piece">＋ Une pièce</button></div>'
+    + (Array.isArray(j.demAutres) && j.demAutres.length ? `<p class="q-partie-t">${esc(motsPf().recuAutres || 'Les autres photos reçues')}</p><div class="gens-phs gens-autres">${j.demAutres.map(r => `<figure class="gens-ph"><img alt="" src="${esc(srcGens(r))}"><figcaption>${esc(DEMLIB[r] || '')}</figcaption></figure>`).join('')}</div>` : '')   // V122.1 : les photos reçues qui ne sont pas celles d'une personne (souvenirs, objets…)
     + `<button type="button" class="petit gens-dem" data-ga="demander">${esc(motsPf().demTouche || 'Demander les photos à quelqu’un')}</button>`   // V104 E : la même demande que dans le parcours
     + (Array.isArray(j.demandes) && j.demandes.length ? `<div class="gens-dems">${j.demandes.map(x => `<p class="aide">${esc(dateCourte(new Date(x.cree).toISOString()))} · ${esc((x.liste || []).map(y => y.lib).join(', '))} · ${x.recu ? (x.manques && x.manques.length ? 'une partie reçue' : 'tout est reçu ✓') : 'en attente'}</p>`).join('')}</div>` : '');
-  if(Array.isArray(j.demandes) && j.demandes.some(x => !x.recu || !x.vu)) suivreDemAtelier(j, false);
+  if(Array.isArray(j.demandes) && (j.demandes.some(x => !x.recu || !x.vu) || (Array.isArray(j.demAutres) && j.demAutres.length))) suivreDemAtelier(j, false);   // V122.1 : les photos restées « autres » se rangent
   z.querySelectorAll('[data-gc]').forEach(t => t.oninput = () => { const g = G[+t.closest('[data-gi]').dataset.gi]; g[t.dataset.gc] = t.value; changer(true); });
   z.onclick = ev => { const b = ev.target.closest('button'); if(!b) return; const L = b.closest('[data-gi]'), g = L ? G[+L.dataset.gi] : null;
     if(b.dataset.ga === 'demander'){ ouvrirDemAtelier(j); return; }   // V104 E
@@ -9959,6 +9960,9 @@ function menuPhotoGens(j, b, gDe, apres){ const a = b.dataset.lph, g0 = gDe(), a
    Les photos reçues restent sur le serveur du jeu (30 jours, jamais sur le site public) : réf. « dem:<demande>:<n> », dans les photos de base de la personne → « Photos d'origine ».
    j.demandes = [{id, cree, liste, recu, vu, manques}] (l'id seul : le suivi, secret, n'est jamais écrit dans atelier.json ; il revient de /atelier/demandes) ---------- */
 const DEMPH = {};   // dem:<id>:<n> → data URL (en mémoire)
+const DEMLIB = {};   // V122.1 : dem:<id>:<n> → ce qui était demandé (« Lise », « Un objet précieux de la maison »)
+function gensDem(j, x, el){ const G = Array.isArray(j.gens) ? j.gens : []; const g = G.find(y => y.id === el); if(g) return g;
+  const lib = ((x.liste || []).find(l => l.id === el) || {}).lib || ''; return lib ? G.find(y => y.sorte !== 'piece' && prenomPareil(y.prenom, lib)) || G.find(y => y.sorte === 'piece' && prenomPareil(y.prenom, lib)) || null : null; }
 let demSrv = null, demCharge = null;
 async function demandesAtelier(force){ if(demSrv && !force) return demSrv; const d = await srvAtelier('/atelier/demandes'); let L = (d && d.demandes) || [];
   const C = [...new Set(P.jeux.map(j => j.origine && j.origine.compteId).filter(c => typeof c === 'string' && /^[a-z0-9-]{1,40}$/.test(c)))];   // V122 : aussi les demandes faites depuis le compte d'un utilisateur
@@ -10030,9 +10034,12 @@ async function suivreDemAtelier(j, vite, muet){   // ce qui est arrivé : les ph
       const deja = Object.keys(DEMPH).some(r => r.indexOf('dem:' + x.id + ':') === 0);
       if(x.recu && deja) continue;
       let de = 0; for(let t = 0; t < 30; t++){ let r; try{ r = await srvAtelier('/demande/photos', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({suivi: s.suivi, de})}); }catch(e){ break; }
-        (r.photos || []).forEach(ph => { const ref = 'dem:' + x.id + ':' + ph.n; DEMPH[ref] = ph.image;
-          if(x.recu) return; const g = (j.gens || []).find(y => y.id === ph.element);
-          if(g){ g.photos = Object.assign({}, g.photos); g.photos[ph.angle || ('#' + ph.n)] = ref; g.recu = 1; } else j.demAutres = (Array.isArray(j.demAutres) ? j.demAutres : []).concat(ref); });
+        (r.photos || []).forEach(ph => { const ref = 'dem:' + x.id + ':' + ph.n; DEMPH[ref] = ph.image; DEMLIB[ref] = ((x.liste || []).find(l => l.id === ph.element) || {}).lib || '';
+          if((j.gens || []).some(y => Object.values(y.photos || {}).includes(ref))) return;   // déjà à sa place
+          const autre = Array.isArray(j.demAutres) && j.demAutres.includes(ref);
+          const g = gensDem(j, x, ph.element);   // V122.1 : une demande faite depuis le compte : la personne se retrouve par son prénom (avant, ses photos restaient dans « les autres », que rien ne montrait)
+          if(g){ g.photos = Object.assign({}, g.photos); g.photos[ph.angle || ('#' + ph.n)] = ref; g.recu = 1; if(autre) j.demAutres = j.demAutres.filter(z => z !== ref); change = true; }
+          else if(!autre){ j.demAutres = (Array.isArray(j.demAutres) ? j.demAutres : []).concat(ref); change = true; } });
         if(!r.suite) break; de = r.suite; }
       if(!x.recu){ x.recu = 1; change = true; } }
     if(change) changer(true);
@@ -10052,7 +10059,7 @@ async function photosArrivees(){ if(phEnCours || !IA_SRV || !cle) return; phEnCo
       const els = new Set((s.liste || []).map(y => y.id)), j = s.compte ? P.jeux.find(g => g.origine && g.origine.compteId === s.compte) : P.jeux.find(g => (g.gens || []).some(y => els.has(y.id)));
       if(!j) continue; j.demandes = (Array.isArray(j.demandes) ? j.demandes : []).concat({id, cree: +s.cree || Date.now(), liste: (s.liste || []).map(y => ({id: y.id, lib: y.lib})), recu: 0, vu: !s.compte && s.vu ? 1 : 0, ...(s.compte ? {compte: 1} : {})}); ch = true; }
     if(ch) changer(true);
-    for(const j of P.jeux.slice()){ if(!Array.isArray(j.demandes) || !j.demandes.some(x => !x.vu && !TARD_PH.has(x.id))) continue;
+    for(const j of P.jeux.slice()){ if(!Array.isArray(j.demandes) || !(j.demandes.some(x => !x.vu && !TARD_PH.has(x.id)) || (Array.isArray(j.demAutres) && j.demAutres.length))) continue;   // V122.1 : aussi pour ranger les photos restées « autres »
       try{ await suivreDemAtelier(j, false, true); }catch(e){ continue; }
       for(const x of j.demandes){ if(x.recu && !x.vu && !TARD_PH.has(x.id)){ while($('pfaVoile')) await new Promise(ok => setTimeout(ok, 1500)); await new Promise(ok => messageDemAtelier(j, x, ok)); } } } }
   finally{ phEnCours = false; } }
