@@ -9936,7 +9936,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1230', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1231', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9968,8 +9968,79 @@ function profJeanV123(){ const G = 'g-v123-prof-jean'; if(!P || !Array.isArray(P
     if(Array.isArray(o)){ for(let i = 0; i < o.length; i++) o[i] = rep(o[i], ''); return o; }
     if(o && typeof o === 'object'){ for(const c of Object.keys(o)) o[c] = rep(o[c], c); } return o; };
   P.jeux.forEach(j => rep(j, '')); P.personnages.forEach(f => rep(f, '')); if(n) changer(true); }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1230', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+/* V123.1 (Luc, 18/12, à la voix : « enlever le chapeau farceur qui est dans l'histoire […] que ça soit une écharpe désormais […] je voudrais pas qu'on mette des chapeaux sur les personnages ») :
+   le Chapeau Farceur devient l'Écharpe Farceuse dans les jeux « Pour Jeano » et leurs fiches ; les portraits (Sire Gaspard, la dame au grand chapeau) gardent leurs chapeaux,
+   et la règle « Personne ne porte de chapeau » reste ; les ids ne changent pas */
+const PORTRAIT_C = '(?! melon| de paille| à voilette| à plumes)';
+const ADJ_E = {grand: 'longue', vieux: 'vieille', 'très vieux': 'très vieille', 'très grand': 'très longue'};
+const ART_E = {le: ['l’', 'la '], Le: ['L’', 'La '], du: ['de l’', 'de la '], au: ['à l’', 'à la '], ce: ['cette ', 'cette '], Ce: ['Cette ', 'Cette '], son: ['son ', 'sa '], Son: ['Son ', 'Sa '],
+  un: ['une ', 'une '], Un: ['Une ', 'Une '], de: ['d’', 'de '], 'pas de': ['pas d’', 'pas de '], 'd’un': ['d’une ', 'd’une '], "d'un": ['d’une ', 'd’une '], 'D’un': ['D’une ', 'D’une '], "D'un": ['D’une ', 'D’une ']};
+const PART_E = 'oublié|perdu|fatigué|démasqué|emporté|volé|caché|posé|vexé|pris|dessiné|collé|installé|fier|normal|tout seul|magique et farceur|très savant';
+const ECHARPE_V1231 = [
+  // ce qui reste (portraits, la règle des images) : protégé
+  [/plumet rouge sur le chapeau/g, 'plumet rouge sur le CHAP§EAU'], [/une dame à grand chapeau/g, 'une dame à grand CHAP§EAU'], [/pas un chapeau\./g, 'pas un CHAP§EAU.'],
+  [/Personne ne porte de chapeau sur la tête/g, 'Personne ne porte de CHAP§EAU sur la tête'],
+  // les phrases où le chapeau parle ou agit (il → elle)
+  [/il s[’']ennuyait et s[’']est installé sur la tête (de |d[’'])/g, 'elle s’ennuyait et s’est enroulée autour du cou $1'],
+  [/Il sait tout, adore les blagues et parle en rimes, sauf quand il est fatigué : il rate/g, 'Elle sait tout, adore les blagues et parle en rimes, sauf quand elle est fatiguée : elle rate'],
+  [/Démasqué, il rit et avoue qu[’']il voulait/g, 'Démasquée, elle rit et avoue qu’elle voulait'],
+  [/avoue qu[’']il voulait juste s[’']amuser/g, 'avoue qu’elle voulait juste s’amuser'],
+  [/éclate de rire : il s[’']ennuyait/g, 'éclate de rire : elle s’ennuyait'],
+  [/Le chapeau était fatigué : il /g, 'L’écharpe était fatiguée : elle '],
+  [/Le chapeau démasqué\*\* : il /g, 'L’écharpe démasquée** : elle '],
+  [/Où le chapeau a-t-il passé/g, 'Où l’écharpe a-t-elle passé'],
+  [/Il ne le quitte donc jamais/g, 'Il ne la quitte donc jamais'],
+  [/qu[’']il appelle « mon petit Adri »/g, 'qu’elle appelle « mon petit Adri »'],
+  [/le petit nom qu[’']il donne/g, 'le petit nom qu’elle donne'],
+  [/qu[’']il cite, sa première lettre s[’']allume en or au-dessus de lui/g, 'qu’elle cite, sa première lettre s’allume en or au-dessus d’elle'],
+  [/chante ; au-dessus de lui/g, 'chante ; au-dessus d’elle'],
+  [/Pris sur le fait, le chapeau/g, 'Prise sur le fait, l’écharpe'],
+  [/quelqu[’']un l[’']a emporté/g, 'quelqu’un l’a emportée'],
+  [/on ne voit plus que le chapeau du professeur qui dépasse/g, 'on ne voit plus que le crâne chauve du professeur qui dépasse'],
+  [/([Ll])e chapeau reste un chapeau normal/g, '$1’écharpe reste une écharpe normale'],
+  [/chapeau tout cabossé sur la tête/g, 'chapeau toute froissée autour du cou'],
+  [/sur sa tête, le chapeau/g, 'autour de son cou, le chapeau'], [/sur la tête (de |d[’'])/g, 'autour du cou $1'],
+  [/dort un chapeau tout pointu/g, 'dort une écharpe toute menue'], [/Malle et pointu, ça ne rime/g, 'Malle et menue, ça ne rime'], [/« pointu » ne riment pas/g, '« menue » ne riment pas'],
+  // le nom
+  [/\b(le|Le|du|au|un|Un) Chapeau [Ff]arce(ur)?/g, (m, a, u) => ({le: 'l’', Le: 'L’', du: 'de l’', au: 'à l’', un: 'une ', Un: 'Une '}[a]) + 'Écharpe Farce' + (u ? 'use' : '')],
+  [/Chapeau [Ff]arceur/g, 'Écharpe Farceuse'], [/\bLe Chapeau\b/g, 'L’Écharpe'],
+  // l'article (et grand, vieux) devant le chapeau
+  [new RegExp("(?<!dame |élégante )\\b(pas de|[dD][’']un|le|Le|du|au|ce|Ce|son|Son|un|Un|de) ((?:très )?(?:grand|vieux) )?chapeau" + PORTRAIT_C, 'g'), (m, a, adj) => { const A = ART_E[a]; if(!A) return m; const j = adj ? ADJ_E[adj.trim()] : ''; return j ? A[1] + j + ' écharpe' : A[0] + 'écharpe'; }],
+  [/(grand|vieux) chapeau(?! melon| de paille| à voilette| à plumes)/g, (m, a) => ADJ_E[a] + ' écharpe'], [/Vieux chapeau/g, 'Vieille écharpe'], [/Grand chapeau/g, 'Longue écharpe'],
+  [/\bchapeaux\b/g, 'écharpes'], [/(?<!grand |au )\bchapeau\b(?! melon| de paille| à voilette| à plumes)/g, 'écharpe'], [/\bChapeau\b/g, 'Écharpe'], [/\bCHAPEAU\b/g, 'ÉCHARPE'],
+  // son allure : ce qui suit l'écharpe
+  [/(écharpe|Écharpe Farceuse|écharpes) pointus?/g, '$1'],
+  [/(écharpe|Écharpe Farceuse) violet délavé, rapiécé(?: et cabossé)?/g, '$1 violette délavée, rapiécée'],
+  [/(écharpe|Écharpe Farceuse) violet délavé/g, '$1 violette délavée'], [/(écharpe|Écharpe Farceuse) violet cabossé/g, '$1 violette froissée'],
+  [/(écharpe|Écharpe Farceuse) violet rieur/g, '$1 violette rieuse'], [/(écharpe|Écharpe Farceuse) violet\b/g, '$1 violette'], [/(écharpe) cabossée?/g, '$1 froissée'],
+  [/(écharpe violette délavée, rapiécée) et cabossé/g, '$1 et froissée'], [/délavée, rapiécée et cabossé\b/g, 'délavée, rapiécée et froissée'],
+  [/Pointu, violet\./g, 'Longue, violette.'], [/\(pointu\)/g, '(longue)'],
+  [/(écharpe[^.;:!?«»]{0,50}?\b)(paraît normal|très fier)(?![a-zé])/g, (m, a, b) => a + b + 'e']
+];
+function accordsV1231(t){ for(let k = 0; k < 4; k++){ const u = t.replace(new RegExp('((?:écharpe|Écharpe)[^.;:!?«»\\n]{0,50}?)(?<![a-zàâçéèêëîïôûù])(' + PART_E + ')(?![a-zàâçéèêëîïôûù])', 'g'),
+  (m, a, b) => a + ({pris: 'prise', fier: 'fière', normal: 'normale', 'tout seul': 'toute seule', 'magique et farceur': 'magique et farceuse'}[b] || b + 'e')); if(u === t) break; t = u; } return t; }
+/* et les faits que Luc a déjà corrigés (tronc commun) : Adrien a 13 ans, Lise 18 ans et de longs cheveux blonds */
+const FAITS_V1231 = [
+  [/garçon mince de 12 ans/g, 'garçon mince de 13 ans'], [/Adrien \(12 ans/g, 'Adrien (13 ans'], [/Adrien le Mystérieux, 12 ans/g, 'Adrien le Mystérieux, 13 ans'], [/^12 ans · principal$/g, '13 ans · principal'],
+  [/fillette de 11 ans aux tresses rousses et taches de rousseur/g, 'jeune fille de 18 ans aux longs cheveux blonds'], [/fille de 11 ans souriante aux tresses rousses/g, 'jeune fille de 18 ans souriante aux longs cheveux blonds'],
+  [/Lise \(11 ans, /g, 'Lise (18 ans, '], [/Lise, 11 ans/g, 'Lise, 18 ans'], [/^11 ans · secondaire$/g, '18 ans · secondaire'],
+  [/,? ?tresses rousses, taches de rousseur/g, ', longs cheveux blonds'], [/aux tresses rousses et taches de rousseur/g, 'aux longs cheveux blonds'], [/aux tresses rousses et aux taches de rousseur/g, 'aux longs cheveux blonds'],
+  [/fillette aux tresses rousses/g, 'jeune fille aux longs cheveux blonds'], [/aux tresses rousses/g, 'aux longs cheveux blonds'], [/tresses rousses/g, 'longs cheveux blonds']
+];
+function echarperV1231(o, k){
+  if(typeof o === 'string'){ if(/^[\wà-ÿ]+(-[\wà-ÿ]+)+$/.test(o) || /^(id|fiche|gid|ia|pf)$/.test(k || '')) return o;
+    let t = o; FAITS_V1231.forEach(([re, by]) => { t = t.replace(re, by); }); if(!/[Cc]hapeau|CHAPEAU/.test(t)) return t; ECHARPE_V1231.forEach(([re, by]) => { t = t.replace(re, by); }); return accordsV1231(t).replace(/CHAP§EAU/g, 'chapeau'); }
+  if(/echange$|^pris$|^origine$/.test(k || '')) return o;
+  if(Array.isArray(o)){ for(let i = 0; i < o.length; i++) o[i] = echarperV1231(o[i], k === 'acceptes' ? 'acceptes' : ''); return o; }
+  if(o && typeof o === 'object'){ for(const c of Object.keys(o)) o[c] = echarperV1231(o[c], c); } return o; }
+function echarpeJeanoV1231(){ const G = 'g-v1231-echarpe'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G);
+  const J = P.jeux.filter(j => /Jeano/i.test(j.nom || '') || j.id === 'j-exemple-jeano'), F = new Set();
+  J.forEach(j => { (j.personnages || []).forEach(id => F.add(id)); ((j.histoireIA || {}).personnages || []).forEach(x => { if(x && x.fiche) F.add(x.fiche); }); });
+  const avant = JSON.stringify([J, P.personnages]);
+  J.forEach(j => echarperV1231(j, '')); P.personnages.forEach(f => { if(f && (F.has(f.id) || /^pf-xj-/.test(f.id))) echarperV1231(f, ''); });
+  if(JSON.stringify([J, P.personnages]) !== avant) changer(true); }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1231', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
