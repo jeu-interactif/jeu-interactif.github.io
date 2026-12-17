@@ -6215,7 +6215,8 @@ const TABL_CH = [['titre', 'Son titre', 1, ''], ['texte', 'Son texte', 3, 'Ce qu
   ['touches', 'Les touches', 2, 'Une par ligne, ex. : Entrer dans la maison'], ['son', 'Le son', 1, 'Ex. : le vent dans les arbres'],
   /* V109 (Luc, 15/12 : « comme un petit film complet ») : l'histoire de chaque tableau, le côté sympathique, et surtout la transition */
   ['film', 'L’histoire de ce tableau', 3, 'Ce qui s’y passe, comme dans un petit film : le côté sympathique'], ['pourquoi', 'Pourquoi on arrive ici', 2, 'La transition : d’où l’on vient (l’énigme d’avant), vers quoi l’on va (celle d’après)']];
-const DESSINS = [['face', 'De face'], ['prg', 'Profil gauche'], ['prd', 'Profil droit'], ['pied', 'En pied'], ['pion', 'Son pion (vu de dessus)']];
+const DESSINS = [['face', 'De face'], ['prg', 'Profil gauche'], ['prd', 'Profil droit'], ['pied', 'En pied'], ['pion', 'Son pion (vu de dessus)'],
+  ['pionF', 'Pion : de face'], ['pionD', 'Pion : de dos'], ['pionG', 'Pion : tourné à gauche'], ['pionDr', 'Pion : tourné à droite']];   // V122.8 (Luc : « classer aussi les pions ») : le pion vu des 4 côtés
 const normHist = h => { const x = h && typeof h === 'object' ? h : {};
   return {n: Math.max(2, Math.min(10, +x.n || 5)), histoire: typeof x.histoire === 'string' ? x.histoire : '', lance: !!x.lance,
     enigmes: (Array.isArray(x.enigmes) ? x.enigmes : []).filter(e => e && typeof e === 'object').map(e => ({id: e.id || nouvelId('h'), titre: String(e.titre || ''), histoire: String(e.histoire || ''), modele: String(e.modele || ''), decor: String(e.decor || ''), ok: !!e.ok,
@@ -6731,8 +6732,10 @@ const CH_PERSO_VU = {nom: 'Prénom', age: 'Âge', role: 'Détails sur ce personn
 /* V122.7 (Luc, 17/12 : « on a mis la place pour les photos reçues, mais on n'a pas mis la place pour les photos produites ») : ses images dessinées (Flow, ChatGPT…), sous ses photos de base ;
    x.dessins = {face, prg, prd, pied, pion} : des images de la galerie (chapitre du jeu) ; « De face » devient aussi la photo de sa fiche si elle n'en a pas */
 function dessinsPerso(j, H, x){ const D = x.dessins || {};
-  return `<p class="lib">Ses images dessinées (pour le jeu)</p><div class="gens-phs gens-dess">${DESSINS.map(([a, t]) => { const im = D[a] && trouver(P.images, D[a]);
-    return `<button type="button" class="gens-ph" data-ldes="${a}" title="${esc(t + (im ? ' : touche pour la changer ou la retirer' : ' : touche pour mettre une image, ou dépose un fichier ici'))}">${im ? `<img alt="" src="${esc(vign(im))}">` : '<span class="gens-dess-vide">＋</span>'}<small>${esc(t)}</small></button>`; }).join('')}</div>`; }
+  const caseD = ([a, t]) => { const im = D[a] && trouver(P.images, D[a]);
+    return `<button type="button" class="gens-ph" data-ldes="${a}" title="${esc(t + (im ? ' : touche pour la changer ou la retirer' : ' : touche pour mettre une image, ou dépose un fichier ici'))}">${im ? `<img alt="" src="${esc(vign(im))}">` : '<span class="gens-dess-vide">＋</span>'}<small>${esc(t)}</small></button>`; };
+  return `<p class="lib">Ses images dessinées (pour le jeu)</p><div class="gens-phs gens-dess">${DESSINS.slice(0, 5).map(caseD).join('')}</div>`
+    + `<p class="lib">Son pion vu des 4 côtés (sur le plateau)</p><div class="gens-phs gens-dess gens-pions">${DESSINS.slice(5).map(caseD).join('')}</div>`; }
 async function poserDessin(j, x, a, f, apres){
   if(!f || !/^image\//.test(f.type)){ etat('Ce fichier n’est pas une image.', 'err'); return; }
   if(!cle){ ouvrirCle('Pour mettre une image à sa place, il faut d\'abord ta clé GitHub (une fois sur cet appareil).'); return; }
@@ -9933,7 +9936,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1227', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1228', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9950,7 +9953,7 @@ function allureV1226(){ const G = 'g-v1226-allure-jeano'; if(!P || !Array.isArra
   P.jeux.filter(j => j.id === 'j-exemple-jeano').forEach(rep); P.personnages.filter(f => f && /^pf-xj-/.test(f.id)).forEach(rep);
   if(n) changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1227', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1228', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
