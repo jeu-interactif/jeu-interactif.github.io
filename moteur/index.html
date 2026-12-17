@@ -102,6 +102,7 @@ body.edition .el.image .ecouter{display:none}
 .el.texte .micro.on{background:#f2b766;color:#0b1513;animation:micro 1.3s ease-in-out infinite}
 @keyframes micro{50%{box-shadow:0 0 0 calc(var(--k)*7px) rgba(242,183,102,.22)}}
 @media (prefers-reduced-motion:reduce){.el.texte .micro.on{animation:none}}
+.el.touche .contenu{white-space:pre-line}   /* V122.2 : Maj + Entrée */
 .el.touche{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 .6em;border:0;border-radius:calc(var(--k)*14px);background:var(--acc);color:#06201a;font-weight:600;line-height:1.15;cursor:pointer}
 .el.touche.contour{background:rgba(11,21,19,.55);color:var(--ink);border:calc(var(--k)*1.5px) solid var(--acc)}
 /* V67 : les touches personnalisées : flou, sans cadre, un bord ; une image (son texte dessus, dessous, caché) */
@@ -203,18 +204,18 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V122.1</p>
-<script src="/decors/manoir.js?v=1221"></script>
-<script src="/atelier/qr.js?v=1221"></script>
-<script src="/moteur/enigmes.js?v=1221"></script>
-<script src="/moteur/sons.js?v=1221"></script>
-<script src="/moteur/parcours.js?v=1221"></script>
-<script src="/moteur/ecran.js?v=1221"></script>
-<script src="/moteur/relais.js?v=1221"></script>
-<script src="/moteur/retour.js?v=1221"></script>
-<script src="/moteur/pochette.js?v=1221"></script>
-<script src="/moteur/animatique.js?v=1221"></script>
-<script src="/moteur/croquis.js?v=1221"></script>
+<p class="ver" id="ver">V122.2</p>
+<script src="/decors/manoir.js?v=1222"></script>
+<script src="/atelier/qr.js?v=1222"></script>
+<script src="/moteur/enigmes.js?v=1222"></script>
+<script src="/moteur/sons.js?v=1222"></script>
+<script src="/moteur/parcours.js?v=1222"></script>
+<script src="/moteur/ecran.js?v=1222"></script>
+<script src="/moteur/relais.js?v=1222"></script>
+<script src="/moteur/retour.js?v=1222"></script>
+<script src="/moteur/pochette.js?v=1222"></script>
+<script src="/moteur/animatique.js?v=1222"></script>
+<script src="/moteur/croquis.js?v=1222"></script>
 <script>
 (function(){
 'use strict';
@@ -1869,7 +1870,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=1221';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=1222';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

@@ -1111,6 +1111,7 @@ const CSS = `
 .cv-cadre{position:relative;display:inline-block;max-width:100%;line-height:0;cursor:pointer}
 .cv-cle{position:absolute;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;transform:rotate(-4deg);color:#f4efe2;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.8))}
 .cv-cle.vue{opacity:.92}
+.enq h2,.enq h3,.enq .btn,.enq .lead,.enq-gagne p,.enq-gagne h2{white-space:pre-line}   /* V122.2 : Maj + Entrée : à la ligne */
 /* V122 : le cadenas et la malle */
 .rp-malle{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;text-align:center}
 .rp-malle svg{width:min(150px,46%);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
