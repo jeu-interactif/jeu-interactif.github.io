@@ -979,6 +979,7 @@ function completer0(p){
   o.chapitres = (tableau(p.chapitres) || []).map(c => ({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre', parent: typeof c.parent === 'string' ? c.parent : ''}));
   normChapitres(o);
   o.chapSons = (tableau(p.chapSons) || []).map(c => ({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre'}));   // V111 : les chapitres de la Galerie des sons
+  if(p.sonsListe && typeof p.sonsListe === 'object') o.sonsListe = p.sonsListe; if(p.sonsCaches && typeof p.sonsCaches === 'object') o.sonsCaches = p.sonsCaches;   // V122.5 : la liste des sons de Luc
   o.personnages = tableau(p.personnages) || [];
   o.enigmes = tableau(p.enigmes) || [];
   o.ideesJeux = tableau(p.ideesJeux) || [];
@@ -1631,16 +1632,99 @@ function ddVoix(cle, o){
    ailleurs, elle se range et se tait. Les ambiances (moteur/sons.js) sont fabriquées par le code ; à droite, les sons de la galerie. */
 const nomSon = v => !v ? 'Aucun' : /^[ae]:/.test(v) ? (window.Sons && Sons.nom(v)) || 'Un son' : ((trouver(P.images, v) || {}).nom || 'Sans nom');
 const srcSonore = v => /^[ae]:/.test(v || '') ? v : srcSon(v);
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.vx-galsons'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); document.querySelectorAll('.dd-menu.voix-menu').forEach(m => { m.hidden = true; }); choisirOnglet('sons'); }, true);   // V122.4
+/* V122.5 (Luc, 17/12 : « Il y a des sons qui ne m'intéressent pas, je voudrais pouvoir les supprimer, ou voire même les reclasser […] créer les titres, comme dedans, dehors […]
+   un clic droit […] de là où je clique droit, je peux créer un titre […] un clic gauche maintenu […] une main […] je peux déplacer le son […] choisir quand je crée un titre ou un sous-titre ») :
+   la liste des sons est à Luc : P.sonsListe = {fond: [...], passer: [...]} ; {t:'t', nom} un titre (une colonne), {t:'s', nom} un sous-titre, {t:'v', v} un son ; P.sonsCaches = {fond: [v], passer: [v]} */
+const sorteSL = o => o.effets ? 'passer' : 'fond';
+function listeSonsDepart(sorte){ const S = window.Sons, A = S ? S.AMB : [], L = [], v = x => L.push({t: 'v', v: x});
+  if(sorte === 'passer'){ L.push({t: 't', nom: 'Pour passer'}); v(''); (S ? S.EFFETS : []).forEach(x => v('e:' + x.id)); }
+  else { L.push({t: 't', nom: 'Dehors'}); v(''); A.filter(x => x.g === 'Dehors').forEach(x => v('a:' + x.id));
+    L.push({t: 't', nom: 'Dedans'}); A.filter(x => x.g === 'Dedans').forEach(x => v('a:' + x.id));
+    ['Le suspense', 'La musique'].forEach(g => { L.push({t: 's', nom: g}); A.filter(x => x.g === g).forEach(x => v('a:' + x.id)); }); }
+  L.push({t: 't', nom: 'Tes sons (la galerie)'}); groupesSons().forEach(g => { L.push({t: 's', nom: g.nom}); g.L.forEach(im => v(im.id)); });
+  return L; }
+const sonConnu = v => v === '' || (/^[ae]:/.test(v) ? !!(window.Sons && Sons.nom(v)) : !!sonDeGalerie(v));
+function listeSons(sorte){   // la liste de Luc ; les sons nouveaux (pas retirés) s'ajoutent à la fin, sous leur chapitre
+  const SL = P.sonsListe && Array.isArray(P.sonsListe[sorte]) ? P.sonsListe[sorte] : null, dep = listeSonsDepart(sorte); if(!SL) return dep;
+  const L = SL.filter(x => x && (x.t !== 'v' || sonConnu(x.v))), vus = new Set(L.filter(x => x.t === 'v').map(x => x.v)), cach = new Set(((P.sonsCaches || {})[sorte]) || []);
+  let sous = '';
+  dep.forEach(x => { if(x.t === 's') sous = x.nom; if(x.t !== 'v' || vus.has(x.v) || cach.has(x.v)) return;
+    if(sous && !L.some(y => y.t === 's' && y.nom === sous)) L.push({t: 's', nom: sous}); L.push(x); vus.add(x.v); });
+  return L; }
+function colsSon(o){
+  const cur = o.v || '', sorte = sorteSL(o), L = listeSons(sorte); let h = '', ouvert = false;
+  const it = (v, k) => `<button type="button" data-vx="${esc(v)}" data-sl="${k}" aria-pressed="${v === cur}">${esc(nomSon(v))}</button>`;
+  const itG = (v, k) => `<span class="vx-it" data-sl="${k}"><button type="button" class="vx-ec" data-ec="${esc(v)}" aria-label="${esc('Écouter ' + nomSon(v) + ' (sans le choisir)')}">▶</button><button type="button" data-vx="${esc(v)}" aria-pressed="${v === cur}">${esc(nomSon(v))}</button></span>`;
+  L.forEach((x, k) => {
+    if(x.t === 't' || !ouvert){ if(ouvert) h += '</div>'; h += '<div class="vx-col">'; ouvert = true; if(x.t === 't'){ h += `<p class="vx-t" data-sl="${k}">${esc(x.nom || 'Sans titre')}</p>`; return; } }
+    if(x.t === 's') h += `<p class="vx-s" data-sl="${k}">${esc(x.nom || 'Sans titre')}</p>`;
+    else h += (x.v && !/^[ae]:/.test(x.v)) ? itG(x.v, k) : it(x.v, k);
+  });
+  if(ouvert) h += '</div>';
+  return h + '<div class="vx-liens"><a class="vx-lien" href="https://pixabay.com/music/" target="_blank" rel="noopener">Chercher sur Pixabay ↗</a><a class="vx-lien" href="https://incompetech.com/" target="_blank" rel="noopener">Chercher sur Incompetech ↗</a>'
+    + '<button type="button" class="vx-lien vx-galsons">Importer un mp3, créer avec Gemini : la Galerie des sons ›</button><span class="vx-astuce">Clic droit : un titre, un sous-titre, retirer un son · tenir appuyé : le déplacer</span></div>';   // V122.4 : les deux sites, ici aussi
+}
+function slEcrire(sorte, L){ P.sonsListe = Object.assign({}, P.sonsListe || {}); P.sonsListe[sorte] = L.map(x => x.t === 'v' ? {t: 'v', v: x.v} : {t: x.t, nom: x.nom || ''}); changer(true); }
+function slRefaire(d, ecrireK){ const o = VOIXC.get(d.dataset.voix), m = d.querySelector(':scope > .dd-menu'); if(!o || !m) return; const st = m.scrollTop;
+  m.innerHTML = colsSon(o); setTimeout(() => { ouvrirDD(d); m.scrollTop = st;
+    if(ecrireK != null){ const n = m.querySelector(`[data-sl="${ecrireK}"]`); if(n) slNommer(d, n, +ecrireK); } }, 0); }
+function slNommer(d, n, k){ const o = VOIXC.get(d.dataset.voix), sorte = sorteSL(o);
+  n.contentEditable = 'plaintext-only'; n.classList.add('sl-ecrit'); n.focus(); const r = document.createRange(); r.selectNodeContents(n); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  const fin = garde => { n.onblur = null; n.onkeydown = null; n.contentEditable = 'false'; n.classList.remove('sl-ecrit');
+    const L = listeSons(sorte); if(garde && L[k] && L[k].t !== 'v'){ L[k].nom = n.textContent.replace(/\s+/g, ' ').trim() || L[k].nom; slEcrire(sorte, L); } slRefaire(d); };
+  n.onkeydown = ev => { ev.stopPropagation(); if(ev.key === 'Enter'){ ev.preventDefault(); fin(true); } else if(ev.key === 'Escape'){ ev.preventDefault(); fin(false); } };
+  n.onblur = () => fin(true); }
+document.addEventListener('contextmenu', ev => {
+  const m = ev.target.closest && ev.target.closest('.dd-son > .voix-menu'); if(!m) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const d = m.parentNode, o = VOIXC.get(d.dataset.voix); if(!o) return; const sorte = sorteSL(o), L = listeSons(sorte);
+  let n = ev.target.closest('[data-sl]'), k = n ? +n.dataset.sl : -1;
+  if(!n){ const col = ev.target.closest('.vx-col'); const ds = col ? [...col.querySelectorAll('[data-sl]')] : []; k = ds.length ? +ds[ds.length - 1].dataset.sl + 1 : L.length; }   // à côté : à la fin de la colonne
+  const x = n ? L[k] : null, cach = ((P.sonsCaches || {})[sorte]) || [];
+  const b = (a, t, cls) => `<button type="button" data-a="${a}"${cls ? ` class="${cls}"` : ''}>${t}</button>`;
+  MC.classList.add('sl-ctx'); ouvrirCtx(b('titre', '＋ Un titre ici') + b('sous', '＋ Un sous-titre ici')
+    + (x && x.t !== 'v' ? b('nom', 'Renommer') + b('supt', 'Supprimer ce ' + (x.t === 't' ? 'titre' : 'sous-titre'), 'danger') : '')
+    + (x && x.t === 'v' && x.v ? b('supv', 'Retirer ce son de la liste', 'danger') : '')
+    + (cach.length ? b('remet', `Remettre les sons retirés (${cach.length})`) : '')
+    + (P.sonsListe && P.sonsListe[sorte] ? b('depart', 'Revenir à la liste de départ') : ''), ev.clientX, ev.clientY, a => {
+    fermerCtx(); MC.classList.remove('sl-ctx'); let L2 = listeSons(sorte), ecr = null;
+    if(a === 'titre' || a === 'sous'){ L2.splice(k, 0, {t: a === 'titre' ? 't' : 's', nom: a === 'titre' ? 'Nouveau titre' : 'Nouveau sous-titre'}); ecr = k; }
+    else if(a === 'nom'){ slEcrire(sorte, L2); slRefaire(d, k); return; }
+    else if(a === 'supt') L2.splice(k, 1);
+    else if(a === 'supv'){ P.sonsCaches = Object.assign({}, P.sonsCaches || {}); P.sonsCaches[sorte] = cach.concat(L2[k].v); L2.splice(k, 1); }
+    else if(a === 'remet'){ P.sonsCaches = Object.assign({}, P.sonsCaches || {}); P.sonsCaches[sorte] = []; }
+    else if(a === 'depart'){ P.sonsListe = Object.assign({}, P.sonsListe); delete P.sonsListe[sorte]; changer(true); slRefaire(d); return; }
+    slEcrire(sorte, L2); slRefaire(d, ecr);
+  });
+}, true);
+let slTire = null, slSansClic = 0;
+document.addEventListener('pointerdown', ev => {
+  if(ev.button !== 0) return; const n = ev.target.closest && ev.target.closest('.dd-son > .voix-menu [data-sl]'); if(!n || n.isContentEditable || ev.target.closest('.vx-ec')) return;
+  const d = n.closest('.dd-son'), x0 = ev.clientX, y0 = ev.clientY;
+  const T = {n, d, x0, y0, id: ev.pointerId, prise: false, fant: null, cible: null, apres: false};
+  T.minut = setTimeout(() => { if(slTire !== T) return; T.prise = true; n.classList.add('sl-prise'); document.body.classList.add('sl-glisse');
+    const f = n.cloneNode(true); f.className = 'sl-fantome'; f.removeAttribute('data-sl'); f.style.left = x0 + 8 + 'px'; f.style.top = y0 - 14 + 'px'; document.body.appendChild(f); T.fant = f;
+    if(navigator.vibrate) try{ navigator.vibrate(20); }catch(e){} }, 300);
+  slTire = T;
+}, true);
+document.addEventListener('pointermove', ev => { const T = slTire; if(!T || ev.pointerId !== T.id) return;
+  if(!T.prise){ if(Math.hypot(ev.clientX - T.x0, ev.clientY - T.y0) > 8){ clearTimeout(T.minut); slTire = null; } return; }
+  ev.preventDefault(); T.fant.style.left = ev.clientX + 8 + 'px'; T.fant.style.top = ev.clientY - 14 + 'px';
+  const e = document.elementFromPoint(ev.clientX, ev.clientY), c = e && e.closest && e.closest('[data-sl]');
+  if(T.cible) T.cible.classList.remove('sl-avant', 'sl-apres'); T.cible = null;
+  if(c && c !== T.n && T.d.contains(c)){ const r = c.getBoundingClientRect(); T.apres = ev.clientY > r.top + r.height / 2; c.classList.add(T.apres ? 'sl-apres' : 'sl-avant'); T.cible = c; }
+}, true);
+function slFin(ev){ const T = slTire; if(!T || ev.pointerId !== T.id) return; slTire = null; clearTimeout(T.minut); if(!T.prise) return;
+  slSansClic = Date.now(); document.body.classList.remove('sl-glisse'); T.n.classList.remove('sl-prise'); if(T.fant) T.fant.remove();
+  if(!T.cible || ev.type === 'pointercancel') return; T.cible.classList.remove('sl-avant', 'sl-apres');
+  const o = VOIXC.get(T.d.dataset.voix), sorte = sorteSL(o), L = listeSons(sorte), a = +T.n.dataset.sl; let b = +T.cible.dataset.sl + (T.apres ? 1 : 0);
+  const [x] = L.splice(a, 1); if(b > a) b--; L.splice(b, 0, x); slEcrire(sorte, L); slRefaire(T.d); }
+document.addEventListener('pointerup', slFin, true); document.addEventListener('pointercancel', slFin, true);
+document.addEventListener('click', ev => { if(Date.now() - slSansClic < 400 && ev.target.closest && ev.target.closest('.dd-son')){ ev.stopPropagation(); ev.preventDefault(); } }, true);
 function ddSon(cle, o){   // o : {v, ecrire(v), effets (des sons courts : la transition), lib, apres()}
   o.sorte = 'son'; VOIXC.set(cle, o);
-  const S = window.Sons, cur = o.v || '', it = (v, nom) => `<button type="button" data-vx="${esc(v)}" aria-pressed="${v === cur}">${esc(nom)}</button>`;
-  const G = groupesSons(), itG = im => `<span class="vx-it"><button type="button" class="vx-ec" data-ec="${esc(im.id)}" aria-label="${esc('Écouter ' + (im.nom || 'ce son') + ' (sans le choisir)')}">▶</button>${it(im.id, im.nom || 'Sans nom')}</span>`;
-  const gal = '<div class="vx-col"><p class="vx-t">Tes sons (la galerie)</p>' + (G.length ? G.map(g => `<p class="vx-s">${esc(g.nom)}</p>` + g.L.map(itG).join('')).join('')   // V111 : rangés par chapitres ; ▶ : l'écouter sans le choisir
-    : '<p class="vx-vide">Pas encore de son : ajoute-en un dans la Galerie des sons (☰ ➜ Galerie des sons).</p>') + '</div>';
-  const A = S ? S.AMB : [], grp = g => A.filter(x => x.g === g).map(x => it('a:' + x.id, x.nom)).join('');
-  const cols = o.effets ? '<div class="vx-col"><p class="vx-t">Pour passer</p>' + it('', 'Aucun') + (S ? S.EFFETS.map(x => it('e:' + x.id, x.nom)).join('') : '') + '</div>' + gal
-    : '<div class="vx-col"><p class="vx-t">Dehors</p>' + it('', 'Aucun') + grp('Dehors') + '</div>'
-      + '<div class="vx-col"><p class="vx-t">Dedans</p>' + grp('Dedans') + '<p class="vx-s">Le suspense</p>' + grp('Le suspense') + '<p class="vx-s">La musique</p>' + grp('La musique') + '</div>' + gal;
+  const cur = o.v || '', cols = colsSon(o);
   const lib = o.lib || 'Fond sonore', nom = nomSon(cur);
   return `<div class="ligne-voix vx-ligne son-ligne"><span class="lib">${esc(lib)}</span><div class="dd dd-voix dd-son" data-voix="${esc(cle)}">`
     + `<button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" aria-label="${esc(lib + ' : ' + nom)}"><span class="dd-txt">${esc(nom)}</span>${DD_FL}</button>`
@@ -2122,7 +2206,7 @@ function ouvrirCtx(html, x, y, action){
   MC.style.top = Math.round(y + h > innerHeight - 8 ? Math.max(8, Math.min(y, innerHeight - 8) - h) : y) + 'px';
   const b = MC.querySelector('button:not(:disabled)'); if(b) b.focus({preventScroll: true});
 }
-function fermerCtx(){ if(MC.hidden) return; MC.hidden = true; MC.innerHTML = ''; mcAction = null; }
+function fermerCtx(){ MC.classList.remove('sl-ctx'); if(MC.hidden) return; MC.hidden = true; MC.innerHTML = ''; mcAction = null; }
 function redessinerCtx(html, a){ MC.innerHTML = html; const b = MC.querySelector('[data-a="' + a + '"]'); if(b) b.focus({preventScroll: true}); }
 MC.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if(b && !b.disabled && mcAction) mcAction(b.dataset.a, b); });
 MC.addEventListener('keydown', e => {
@@ -9796,7 +9880,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1223', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1225', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9804,7 +9888,7 @@ async function majJeanoClaude(G){
   const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.splice(i, 1, d.jeu);
   changer(false); try{ rendreMenu(); if(typeof sel !== 'undefined' && sel.jeu === d.jeu.id) ouvrirJeu(d.jeu.id); }catch(e){} }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ majJeanoClaude(G); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1223', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1225', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
