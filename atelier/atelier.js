@@ -9936,7 +9936,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1229', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1230', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9960,8 +9960,16 @@ function ageAdrienV1229(){ const G = 'g-v1229-adrien-13'; if(!P || !Array.isArra
     const H = j.histoireIA; if(H && Array.isArray(H.personnages)) H.personnages.forEach(x => { if(ad(x.nom) && /\b12 ans\b/.test(x.age || '')){ x.age = a13(x.age); n++; } }); });
   P.personnages.forEach(f => { if(f && ad(f.nom) && /\b12 ans\b/.test(f.role || '')){ f.role = a13(f.role); n++; } });
   if(n) changer(true); }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1229', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+/* V123 (Luc, 18/12 : « Ça fait une quinzaine de fois qu'on dit que c'est professeur Jean ») : « Professeur Adrien » n'existe pas : c'est le professeur Jean, partout
+   (personnages, tableaux, énigmes, pages, fiches) ; les anciennes conversations avec l'IA et ce qui a été pris du compte ne sont pas récrits */
+function profJeanV123(){ const G = 'g-v123-prof-jean'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G); let n = 0;
+  const rep = (o, k) => { if(typeof o === 'string'){ if(/[Pp]rofesseur Adrien/.test(o)){ n++; return o.replace(/([Pp]rofesseur) Adrien/g, '$1 Jean'); } return o; }
+    if(/echange$|^pris$|^origine$/.test(k || '')) return o;
+    if(Array.isArray(o)){ for(let i = 0; i < o.length; i++) o[i] = rep(o[i], ''); return o; }
+    if(o && typeof o === 'object'){ for(const c of Object.keys(o)) o[c] = rep(o[c], c); } return o; };
+  P.jeux.forEach(j => rep(j, '')); P.personnages.forEach(f => rep(f, '')); if(n) changer(true); }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1230', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
