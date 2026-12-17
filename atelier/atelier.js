@@ -6215,6 +6215,7 @@ const TABL_CH = [['titre', 'Son titre', 1, ''], ['texte', 'Son texte', 3, 'Ce qu
   ['touches', 'Les touches', 2, 'Une par ligne, ex. : Entrer dans la maison'], ['son', 'Le son', 1, 'Ex. : le vent dans les arbres'],
   /* V109 (Luc, 15/12 : « comme un petit film complet ») : l'histoire de chaque tableau, le côté sympathique, et surtout la transition */
   ['film', 'L’histoire de ce tableau', 3, 'Ce qui s’y passe, comme dans un petit film : le côté sympathique'], ['pourquoi', 'Pourquoi on arrive ici', 2, 'La transition : d’où l’on vient (l’énigme d’avant), vers quoi l’on va (celle d’après)']];
+const DESSINS = [['face', 'De face'], ['prg', 'Profil gauche'], ['prd', 'Profil droit'], ['pied', 'En pied'], ['pion', 'Son pion (vu de dessus)']];
 const normHist = h => { const x = h && typeof h === 'object' ? h : {};
   return {n: Math.max(2, Math.min(10, +x.n || 5)), histoire: typeof x.histoire === 'string' ? x.histoire : '', lance: !!x.lance,
     enigmes: (Array.isArray(x.enigmes) ? x.enigmes : []).filter(e => e && typeof e === 'object').map(e => ({id: e.id || nouvelId('h'), titre: String(e.titre || ''), histoire: String(e.histoire || ''), modele: String(e.modele || ''), decor: String(e.decor || ''), ok: !!e.ok,
@@ -6222,7 +6223,7 @@ const normHist = h => { const x = h && typeof h === 'object' ? h : {};
     echange: (Array.isArray(x.echange) ? x.echange : []).filter(m => m && typeof m.texte === 'string').slice(-60), anciennes: (Array.isArray(x.anciennes) ? x.anciennes : []).slice(-10),
     tableaux: (Array.isArray(x.tableaux) ? x.tableaux : []).filter(e => e && typeof e === 'object').map(e => Object.assign({id: e.id || nouvelId('t'), ok: !!e.ok}, ...TABL_CH.map(([c]) => ({[c]: String(e[c] || '')})), {fond: String(e.fond || ''), photosD: (Array.isArray(e.photosD) ? e.photosD : []).map(String), videosD: (Array.isArray(e.videosD) ? e.videosD : []).map(String)}, e.pf ? {pf: String(e.pf)} : {}, e.fin ? {fin: String(e.fin)} : {}, e.importe ? {importe: true} : {},
       Array.isArray(e.videosT) ? {videosT: e.videosT.map(dureeVideo)} : {}, Array.isArray(e.videosTx) ? {videosTx: e.videosTx.map(v => (Array.isArray(v) ? v : []).filter(o => o && typeof o === 'object').map(o => ({passe: String(o.passe || ''), dit: String(o.dit || '')})))} : {})),   // V109 : le texte des vidéos proposé par l'IA   // V108 : pf, la case du parcours d'où il vient   // V88 : les tableaux (V93 : les demandes de leurs images) (V92 : photos, vidéos, touches, son)
-    personnages: (Array.isArray(x.personnages) ? x.personnages : []).filter(e => e && typeof e === 'object').map(e => Object.assign({id: e.id || nouvelId('pn'), ok: !!e.ok}, e.fiche ? {fiche: String(e.fiche)} : {}, e.pf ? {pf: String(e.pf)} : {}, typeof e.famille === 'boolean' ? {famille: e.famille} : {}, ...PERSO_CH.concat(PERSO_IM).map(([c]) => ({[c]: String(e[c] || '')})))),   // V104 : sa fiche dans le jeu (fiche)   // V92 : les personnages (V93 : leurs demandes d'images)
+    personnages: (Array.isArray(x.personnages) ? x.personnages : []).filter(e => e && typeof e === 'object').map(e => Object.assign({id: e.id || nouvelId('pn'), ok: !!e.ok}, e.fiche ? {fiche: String(e.fiche)} : {}, e.pf ? {pf: String(e.pf)} : {}, typeof e.famille === 'boolean' ? {famille: e.famille} : {}, e.dessins && typeof e.dessins === 'object' ? {dessins: Object.fromEntries(Object.entries(e.dessins).filter(([k, v]) => DESSINS.some(d => d[0] === k) && typeof v === 'string' && v))} : {}, ...PERSO_CH.concat(PERSO_IM).map(([c]) => ({[c]: String(e[c] || '')})))),   // V104 : sa fiche dans le jeu (fiche)   // V92 : les personnages (V93 : leurs demandes d'images)
     vidchange: (Array.isArray(x.vidchange) ? x.vidchange : []).filter(m => m && typeof m.texte === 'string').slice(-60),   // V94 : la conversation sur les vidéos
     cechange: (Array.isArray(x.cechange) ? x.cechange : []).filter(m => m && typeof m.texte === 'string').slice(-60),   // V95 : la conversation sur le concept
     vechange: (Array.isArray(x.vechange) ? x.vechange : []).filter(m => m && typeof m.texte === 'string').slice(-60),
@@ -6727,6 +6728,30 @@ function unirPersos(j, H){ let ch = false; const L = LST.persosH, A = H.personna
     const y = Object.assign(nouvItem(L), {nom: g.prenom || '', age: g.age || '', role: g.details || '', gid: g.id, famille: true}, g.pf ? {pf: g.pf} : {}); A.push(y); ch = true; });
   return ch; }
 const CH_PERSO_VU = {nom: 'Prénom', age: 'Âge', role: 'Détails sur ce personnage'};   // V114 : dans l'onglet, les mêmes mots que les personnes du jeu (Luc)
+/* V122.7 (Luc, 17/12 : « on a mis la place pour les photos reçues, mais on n'a pas mis la place pour les photos produites ») : ses images dessinées (Flow, ChatGPT…), sous ses photos de base ;
+   x.dessins = {face, prg, prd, pied, pion} : des images de la galerie (chapitre du jeu) ; « De face » devient aussi la photo de sa fiche si elle n'en a pas */
+function dessinsPerso(j, H, x){ const D = x.dessins || {};
+  return `<p class="lib">Ses images dessinées (pour le jeu)</p><div class="gens-phs gens-dess">${DESSINS.map(([a, t]) => { const im = D[a] && trouver(P.images, D[a]);
+    return `<button type="button" class="gens-ph" data-ldes="${a}" title="${esc(t + (im ? ' : touche pour la changer ou la retirer' : ' : touche pour mettre une image, ou dépose un fichier ici'))}">${im ? `<img alt="" src="${esc(vign(im))}">` : '<span class="gens-dess-vide">＋</span>'}<small>${esc(t)}</small></button>`; }).join('')}</div>`; }
+async function poserDessin(j, x, a, f, apres){
+  if(!f || !/^image\//.test(f.type)){ etat('Ce fichier n’est pas une image.', 'err'); return; }
+  if(!cle){ ouvrirCle('Pour mettre une image à sa place, il faut d\'abord ta clé GitHub (une fois sur cet appareil).'); return; }
+  const t0 = Date.now(); while(enCours && Date.now() - t0 < 90000) await new Promise(r => setTimeout(r, 300)); if(enCours){ etat('Un envoi est encore en cours : réessaie dans un moment.', 'err'); return; }
+  const lib = (DESSINS.find(d => d[0] === a) || [a, a])[1]; enCours = true; etat('Envoi de « ' + (x.nom || 'Personnage') + ' — ' + lib + ' » sur ton site…');
+  try{ const ch = chapJeu(j), im = await envoyerFichier(f, ch, (x.nom || 'Personnage') + ' — ' + lib);
+    P.images.splice(finChapitre(ch), 0, im); if(!j.images.includes(im.id)) j.images.push(im.id);
+    x.dessins = Object.assign({}, x.dessins, {[a]: im.id});
+    const fi = x.fiche && trouver(P.personnages, x.fiche); if(fi && a === 'face' && !fi.photo) fi.photo = im.id; if(fi && a === 'pion' && !fi.pion) fi.pion = im.id;
+    changer(true); etat('« ' + (x.nom || 'Personnage') + ' — ' + lib + ' » est à sa place ✓', 'ok');
+  }catch(r){ etat(await raisonFichier(r, f), 'err'); } finally { enCours = false; }
+  if(apres) apres(); }
+function menuDessin(j, H, x, b, apres){ const a = b.dataset.ldes, D = x.dessins || {}, im = D[a] && trouver(P.images, D[a]), r = b.getBoundingClientRect();
+  const choisir = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { if(inp.files[0]) poserDessin(j, x, a, inp.files[0], apres); }; inp.click(); };
+  if(!im){ choisir(); return; }
+  ouvrirCtx('<button type="button" data-a="voir">Voir en grand</button><button type="button" data-a="fich">Mettre une autre image…</button><button type="button" data-a="ret" class="danger">Retirer cette image</button>', r.left, r.bottom + 4, k => { fermerCtx();
+    if(k === 'voir'){ const s = srcImage(im); if(s) window.open(s, '_blank', 'noopener'); }
+    else if(k === 'fich') choisir();
+    else if(k === 'ret'){ const d = Object.assign({}, x.dessins); delete d[a]; x.dessins = d; changer(true); apres(); } }); }
 function photosPerso(j, H, x){ const g = gensDePerso(j, H, x, false), Pz = (g && g.photos) || {};
   return `<p class="lib">Ses photos de base (pour les images, les vidéos, l’aquarelle)</p><div class="gens-phs">${Parcours.ANGLES.map(([a, t]) => { const s = srcGens(Pz[a]);
     return `<button type="button" class="gens-ph" data-lph="${a}" title="${esc(t)}">${s ? `<img alt="" src="${esc(s)}">` : Parcours.mannequin('tete', a)}<small>${esc(t)}</small></button>`; }).join('')}</div>`
@@ -6741,7 +6766,7 @@ function rendreListeH(id){   // V92 : « Personnage 1, 2… ＋ » ou « Tableau
   if(x) h += `<div class="dossier ien-dossier" role="tabpanel" data-lit="${esc(x.id)}"><div class="ien-tete"><b class="ien-num">${nomItem(L, x, i)} :</b><span class="ien-nom">${esc(x[L.ch[0][0]] || '')}</span><button type="button" class="dos-suppr" data-lx="${esc(x.id)}">Supprimer</button></div>`
     + (L.k === 'personnages' ? `<div class="oui-non fam-ligne"><span class="lib">Personnage de la famille - ami :</span><div class="seg" role="group" aria-label="Personnage de la famille - ami">${[['1', 'Oui'], ['0', 'Non']].map(([v, l]) => `<button type="button" data-lfam="${v}" aria-pressed="${String(estFamille(j, x) === (v === '1'))}">${l}</button>`).join('')}</div></div>` : '')   // V110 (Luc) : visible et modifiable ; l’IA ne le renomme pas, ne le retire pas, ne change ni son rôle ni ses photos
     + L.ch.map(([c, lib, r, ph]) => (L.k === 'personnages' && c === 'rang' ? '' : `<label class="champ"><span class="lib">${L.k === 'personnages' && CH_PERSO_VU[c] || lib}</span><textarea rows="${r}"${r === 1 ? ' class="t1"' : ''} data-lch="${c}"${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(x[c])}</textarea></label>`)
-      + (L.k === 'personnages' && c === 'role' && window.Parcours ? photosPerso(j, H, x) : '')).join('')
+      + (L.k === 'personnages' && c === 'role' && window.Parcours ? photosPerso(j, H, x) + dessinsPerso(j, H, x) : '')).join('')
     + (L.k === 'personnages' ? `<label class="champ"><span class="lib">Son pion (sa figurine vue de dessus, pour le plan)</span><textarea rows="2" data-lch="pion" placeholder="${esc(PERSO_IM[2][2])}">${esc(x.pion || '')}</textarea></label>` : '')   /* V118 (Luc, 17/12 : « dans le tableau des personnages, tu n'aurais pas enlevé le pion ? ») : son pion, visible dans son onglet */
     + (L.k === 'personnages' ? (([c, lib, r, ph]) => `<label class="champ"><span class="lib">${lib}</span><textarea rows="${r}" class="t1" data-lch="${c}" placeholder="${esc(ph)}">${esc(x[c])}</textarea></label>`)(L.ch.find(y => y[0] === 'rang')) : '')   // V114 : dans l'ordre de Luc : prénom, âge, détails, photos, allure, principal ou secondaire
     + htmlFlowItem(j, H, id, x) + '</div>';   // V104 partie C : ses images (et ses vidéos), chacune avec ses photos d'origine et ses images créées
@@ -6761,8 +6786,13 @@ function rendreTableauxIA(){ rendreListeH('tableauxH'); }
     if(b.dataset.lsel){ lstSel[id] = b.dataset.lsel; rendreListeH(id); return; }
     if(b.dataset.lfam){ const y = trouver(H[L.k], b.closest('[data-lit]').dataset.lit); if(y){ y.famille = b.dataset.lfam === '1'; changer(false); rendreListeH(id); } return; }   // V110
     if(b.dataset.lph){ const y = trouver(H[L.k], b.closest('[data-lit]').dataset.lit); if(!y) return; menuPhotoGens(j, b, () => gensDePerso(j, H, y, true), () => rendreListeH(id)); return; }   // V114
+    if(b.dataset.ldes){ const y = trouver(H[L.k], b.closest('[data-lit]').dataset.lit); if(y) menuDessin(j, H, y, b, () => rendreListeH(id)); return; }   // V122.7
     if(b.dataset.lcop){ copier(systemeListe(j, H, L, id) + '\n\nPropose maintenant la liste complète.', 'La demande est copiée : colle-la dans ChatGPT, puis sa réponse dans « Coller la réponse ».'); return; }
     if(b.dataset.lv){ const y = trouver(H[L.k], b.dataset.lv); if(y){ y.ok = !y.ok; changer(false); rendreListeH(id); } } });
+  $(zid).addEventListener('dragover', ev => { const b = ev.target.closest && ev.target.closest('[data-ldes]'); if(b){ ev.preventDefault(); b.classList.add('dess-sur'); } });   // V122.7 : un fichier déposé sur une case
+  $(zid).addEventListener('dragleave', ev => { const b = ev.target.closest && ev.target.closest('[data-ldes]'); if(b) b.classList.remove('dess-sur'); });
+  $(zid).addEventListener('drop', ev => { const b = ev.target.closest && ev.target.closest('[data-ldes]'); if(!b) return; ev.preventDefault(); b.classList.remove('dess-sur'); const j = jeuCourant(), f = ev.dataTransfer && ev.dataTransfer.files[0]; if(!j || !f) return;
+    const H = histDe(j), y = trouver(H[L.k], b.closest('[data-lit]').dataset.lit); if(y) poserDessin(j, y, b.dataset.ldes, f, () => rendreListeH(id)); });
   $(zid).addEventListener('input', ev => { const t = ev.target; if(!t.dataset || !t.dataset.lcol) return; const j = jeuCourant(); if(!j) return; const H = histDe(j), m = t.value.match(new RegExp('<' + L.tag + '>([\\s\\S]*?)(</' + L.tag + '>|$)', 'i'));
     if(poserListe(H, L, lireListe(m ? m[1] : t.value, L))){ changer(false); rendreListeH(id); etat(L.titre + ' : remplis ✓', 'ok'); } });
 });
@@ -9903,7 +9933,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1226', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1227', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -9920,7 +9950,7 @@ function allureV1226(){ const G = 'g-v1226-allure-jeano'; if(!P || !Array.isArra
   P.jeux.filter(j => j.id === 'j-exemple-jeano').forEach(rep); P.personnages.filter(f => f && /^pf-xj-/.test(f.id)).forEach(rep);
   if(n) changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1226', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1227', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
