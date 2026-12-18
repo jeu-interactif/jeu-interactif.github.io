@@ -608,7 +608,8 @@ function normFond(x, d){   // un fond : {id, nom, couleur, image} ; celui de la 
   const t = x.tel && typeof x.tel === 'object' ? x.tel : x, c = x.pc && typeof x.pc === 'object' ? x.pc : {};
   const im = [t.image, c.image].find(v => typeof v === 'string' && v);
   return Object.assign(tempsDe(x), {id: x.id || nouvelId('fd'), nom: typeof x.nom === 'string' ? x.nom : '',
-          couleur: /^#[0-9a-f]{3,8}$/i.test(t.couleur || '') ? t.couleur : d.couleur, image: im || (typeof t.image === 'string' ? '' : d.image)}, x.vide === true && !im ? {vide: true} : {},
+          couleur: /^#[0-9a-f]{3,8}$/i.test(t.couleur || '') ? t.couleur : d.couleur, image: im || (typeof t.image === 'string' ? '' : d.image)}, x.vide === true && !im ? {vide: true} : {}, typeof x.imagePc === 'string' && x.imagePc ? {imagePc: x.imagePc} : {},   // V123.7 : le fond peut avoir une autre image sur l'ordinateur (16:9) que sur le téléphone (9:16)
+
           cadreDe(x.cadre), x.effet && typeof x.effet === 'object' && x.effet.type ? {effet: x.effet} : {},   // V66 : son effet visuel
           typeof x.montrer === 'string' && x.montrer.trim() ? {montrer: x.montrer} : {},   // V74 : ce qu'il doit montrer (gardé au rechargement)
           x.commun === true ? {commun: true} : {});   // V115 : le fond de l'accueil, repris sous les vidéos des tableaux
@@ -948,7 +949,7 @@ function assurerParam(p){   // chaque partie de la page de paramétrage a son bl
 }
 let fondSel = '';   // le fond ouvert dans l'onglet Fond
 const fondCourant = p => { if(!Array.isArray(p.fonds) || !p.fonds.length) p.fonds = [fondNouveau()]; return trouver(p.fonds, fondSel) || p.fonds[0]; };
-const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x && x.image).map(x => ({type: 'image', image: x.image}));
+const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x && (x.image || x.imagePc)).flatMap(x => [x.image, x.imagePc].filter(Boolean).map(i => ({type: 'image', image: i})));   // V123.7 : aussi l'image du fond pour l'ordinateur
 const imagesEnigme = p => p.type === 'enigme' && window.Enigmes ? Enigmes.images(p.enigme).map(id => ({type: 'image', image: id})) : [];   // V32 : la photo, le plan, les personnages
 const imagesPersos = (p, j) => p.type === 'personnages' && j ? (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean)   // V41 : la photo de près, le pion, la vidéo de chacun
   .flatMap(f => ['photo', 'pion', 'video', 'enreg'].map(k => f[k])).filter(Boolean).map(id => ({type: 'image', image: id})) : [];   // V61 : son histoire enregistrée
@@ -2500,7 +2501,9 @@ function sousTitre(p, e, sansFonction){   // V33 : le haut du dossier d'une touc
   return t.join(' · ');
 }
 let fondSorte = 'tous', fondOuvert = '';   // V57 : le fond dont la case est ouverte (ses choix dessous)
-function poserFond(p, quoi){ const F = fondCourant(p); Object.assign(F, quoi); delete F.vide; delete F.commun;   /* V118 : choisir un fond détache celui de l'accueil */ fondOuvert = ''; changer(true); rendreFond(p); }   // V57 : choisi, tout se referme sur sa case
+function poserFond(p, quoi){ const F = fondCourant(p);   /* V123.7 : sur l'ordinateur, un fond qui a sa propre image (16:9) change celle-là seulement */
+  if(format === 'pc' && F.imagePc && quoi.image){ F.imagePc = quoi.image; delete F.vide; fondOuvert = ''; changer(true); rendreFond(p); return; }
+  if(quoi.image === '' ) delete F.imagePc; Object.assign(F, quoi); delete F.vide; delete F.commun;   /* V118 : choisir un fond détache celui de l'accueil */ fondOuvert = ''; changer(true); rendreFond(p); }   // V57 : choisi, tout se referme sur sa case
 /* V57 (Luc, 08/12 : « le fond, c'est pareil [que l'image]. Donc, je veux une case où tant que le fond n'est pas choisi dans la case, il est marqué « Choisir le fond ». Et quand on clique
    sur la case, on a la première proposition, les fonds unis ou les images […] couleur unie, on a une case dans laquelle il y a la couleur qui est dedans et on a ce petit développé […]
    Puis, de la galerie, on est le mot « tous » qui soit à droite avec son petit développé […] Et quand on a choisi […] tous, couleur unie et galerie disparaissent pour ne laisser que
@@ -2520,12 +2523,12 @@ function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossi
   /* V118 (Luc, 17/12 : « tu as mis en fond une image, mais elle n'apparaît pas dans le travail de l'atelier […] on ne puisse pas faire les modifications ? ») : un fond « commun » (V115 : le fond de l'accueil,
      repris sous les vidéos des tableaux) se montre ici comme ce qu'il est : l'image du fond de l'accueil, nommée ; en choisir un autre (ou une couleur) le détache */
   const jC = jeuCourant(), F0c = cur.commun && !cur.image && jC && jC.pages && jC.pages[0] && jC.pages[0] !== p && (jC.pages[0].fonds || [])[0], imC = F0c ? trouver(P.images, F0c.image) : null;
-  const F = cur, im0 = trouver(P.images, F.image) || imC, vide = !!F.vide && !im0, ouvert = fondOuvert === F.id;
+  const F = cur, imF = format === 'pc' && F.imagePc ? F.imagePc : F.image, im0 = trouver(P.images, imF) || imC, vide = !!F.vide && !im0, ouvert = fondOuvert === F.id;
   const uni = !im0 && !vide ? F.couleur : '', dosF = $('fondZone').parentNode;
   if(sup.parentNode !== dosF) dosF.appendChild(sup);   // « Supprimer ce fond » sort de la case avant qu'on la refasse
   const quoi = F0c ? `<b class="fond-nom">Le fond de l’accueil${imC ? ' : ' + esc(imC.nom || 'Sans nom') : ''}</b><small>le même que sur l’accueil (le changer là-bas le change ici) ; « Choisir » en met un autre${!imC && F0c.montrer ? ' · à faire : ' + esc(String(F0c.montrer).slice(0, 80)) : ''}</small>`
     : im0 ? `<b class="fond-nom">${esc(im0.nom || 'Sans nom')}</b><small>${anime(im0) ? 'animé' : 'fixe'}</small>` : vide ? '' : '<b class="fond-nom">Couleur unie</b>';   // à côté de la case : ce qui a été choisi
-  $('fondZone').innerHTML = casePh({cote: quoi, act: 'fondchoisir', id: 'fondChoisir', idChoix: 'fondChoix', im: im0 ? (imC && !trouver(P.images, F.image) ? F0c.image : F.image) : '', couleur: vide ? '' : F.couleur, sorte: 'image', la: 'le fond', mot: 'Choisir le fond', idee: {attr: 'id="fondIdee"', v: F.montrer, ph: AIDE_MONTRER_FD},   // V74 : son storyboard (ce qu'il doit montrer)
+  $('fondZone').innerHTML = casePh({cote: quoi, act: 'fondchoisir', id: 'fondChoisir', idChoix: 'fondChoix', im: im0 ? (imC && !trouver(P.images, imF) ? F0c.image : imF) : '', couleur: vide ? '' : F.couleur, sorte: 'image', la: 'le fond', mot: 'Choisir le fond', idee: {attr: 'id="fondIdee"', v: F.montrer, ph: AIDE_MONTRER_FD},   // V74 : son storyboard (ce qu'il doit montrer)
    
     cls: 'fond-case' + (format === 'tel' ? ' tel' : ''), ouvert,
     galerie: `<div class="oui-non fond-ligne"><span class="lib" id="lfUni">Couleur unie</span><div id="fondsUnis">${dd(`<span class="ot-fond" style="background:${esc(uni || 'transparent')}"></span>`,
@@ -2559,6 +2562,15 @@ function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossi
       garder(w); rendreFond(p);
       const n = $('fondCadre') && $('fondCadre').querySelector('[data-fcad="' + d + '"]'); if(n) n.focus();
     };
+  }
+  if(!ouvert && im0 && !F0c){   /* V123.7 (Luc, 18/12 : une image verticale pour le téléphone, une 16:9 pour la tablette et la télé) : l'image de l'ordinateur, à part */
+    const autre = F.imagePc ? trouver(P.images, format === 'pc' ? F.image : F.imagePc) : null;
+    $('fondZone').insertAdjacentHTML('beforeend', `<div class="oui-non fond-ligne" id="fondPc"><span class="lib">Sur l’ordinateur</span><div class="seg" role="group" aria-label="L’image du fond sur l’ordinateur">`
+      + `<button type="button" data-fpc="meme" aria-pressed="${!F.imagePc}">La même</button><button type="button" data-fpc="autre" aria-pressed="${!!F.imagePc}">Une autre (16:9)</button></div>`
+      + (autre ? `<small>${format === 'pc' ? 'sur le téléphone' : 'sur l’ordinateur'} : ${esc(autre.nom || 'Sans nom')}</small>` : '') + '</div>');
+    $('fondPc').onclick = ev => { const b = ev.target.closest('[data-fpc]'); if(!b) return;
+      if(b.dataset.fpc === 'meme'){ if(format === 'pc' && F.imagePc) F.image = F.image || F.imagePc; delete F.imagePc; changer(true); rendreFond(p); }
+      else if(!F.imagePc){ F.imagePc = F.image; changer(true); if(format !== 'pc'){ etat('Passe en « Ordinateur » pour choisir son image 16:9.', 'ok'); } fondOuvert = format === 'pc' ? F.id : ''; rendreFond(p); } };
   }
   if(!ouvert && !vide) $('fondZone').insertAdjacentHTML('beforeend', htmlEffet(F, F.id));   // V66 : son effet visuel
   const lg = $('fondZone').querySelector('.cph-ligne'); if(lg) lg.appendChild(sup);   // V57 : comme une image : « Supprimer » à droite de la case, en haut
@@ -9991,7 +10003,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1236', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1237', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10146,8 +10158,22 @@ function hibouV1236(){ const G = 'g-v1236-hibou'; if(!P || !Array.isArray(P.grai
     if(e.type === 'touche' && e.fonction && /gravé sous la fenêtre de la tour de gauche/.test(e.fonction.texte || '')){ e.fonction.texte = H.son; ch = true; } });
   const X = p.enigme; if(X && Array.isArray(X.indices)){ if(/au-dessus de la tour Étoile/.test(X.indices[1] || '')){ X.indices[1] = H.i1; ch = true; } if(/le nom gravé sous la tour de gauche/.test(X.indices[2] || '')){ X.indices[2] = H.i2; ch = true; } }
   if(ch) changer(true); }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1236', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+/* V123.7 (Luc, 18/12 : « C'est cette photo-là qui semble la mieux. Il faudrait nous la mettre en fond d'écran. Sur celle qui utilise le même fond d'écran ») :
+   l'école dans la brume du soir (Flow), verticale pour le téléphone, 16:9 pour l'ordinateur, en fond de l'accueil de « Pour Jeano — l'exemple de Claude » ;
+   les tableaux qui attendaient « l'image principale du jeu » (et la Vidéo d'accueil) prennent le fond de l'accueil (commun) */
+const FOND_V1237 = [
+  {id: 'i-acc-brume-tel', nom: 'L’école dans la brume du soir (téléphone)', type: 'photo', fichier: 'images/i-acc-brume-tel.jpg', sha: 'f54d758c0cd186ea062c7e2d1077ba7d26130d8f', vignette: 'images/i-acc-brume-tel-v.jpg'},
+  {id: 'i-acc-brume-pc', nom: 'L’école dans la brume du soir (ordinateur, 16:9)', type: 'photo', fichier: 'images/i-acc-brume-pc.jpg', sha: 'ad6675a47fa617c069ecf12abbcc455c7d7b3a47', vignette: 'images/i-acc-brume-pc-v.jpg'}];
+function fondAccueilV1237(){ const G = 'g-v1237-fond-accueil'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return;
+  const j = P.jeux.find(x => x.id === 'j-exemple-jeano'), acc = j && (j.pages || [])[0]; if(!acc || !Array.isArray(acc.fonds) || !acc.fonds[0]) return; P.graines.push(G);
+  const ch = chapJeu(j); if(!Array.isArray(j.images)) j.images = [];
+  FOND_V1237.forEach(d => { if(!trouver(P.images, d.id)) P.images.splice(finChapitre(ch), 0, Object.assign({}, d, {chapitre: ch})); if(!j.images.includes(d.id)) j.images.push(d.id); });
+  const F0 = acc.fonds[0]; if(!F0.image || !trouver(P.images, F0.image)){ F0.image = 'i-acc-brume-tel'; F0.imagePc = 'i-acc-brume-pc'; delete F0.vide; delete F0.commun; }
+  (j.pages || []).slice(1).forEach(p => { const F = (p.fonds || [])[0]; if(!F || (F.image && trouver(P.images, F.image))) return;
+    if(/^L’image principale du jeu/.test(F.montrer || '') || p.id === 'pgmxs3xk6o22e'){ F.commun = true; F.image = ''; delete F.vide; } });
+  changer(true); }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); fichesDepuisCases(); return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1237', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
