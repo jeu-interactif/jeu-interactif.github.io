@@ -3239,6 +3239,7 @@ function rendreFiche(){
       galerie: '<div class="oui-non fond-ligne"><span class="lib">De la galerie</span><div class="seg" id="imSorte" role="group" aria-label="Toutes, animées ou fixes"></div></div><div class="fonds-galerie" id="imGalerie"></div>', cote: plein ? '' : LHI});   // V57 : « De la galerie » et « Toutes ▾ » sur une ligne
   }
   if(bouge) h += `<div class="oui-non"><span id="lfAnime">L'image</span><div class="seg" id="fAnime" role="group" aria-labelledby="lfAnime"></div></div>`;
+  if(!imF || imF.type === 'photo') h += `<div class="oui-non"><span id="lf360">Sa forme</span><div class="seg" id="f360" role="group" aria-labelledby="lf360"></div></div>`;   /* V123.12 (Luc, 18/12 : « quand le téléphone tourne […] on croit qu'on la voit à partir du téléphone ») : une photo panoramique qu'on regarde en tournant le téléphone */
   if(imF && imF.type === 'video' && !e.fixe) h += `<div class="oui-non"><span id="lfSon">Le son</span><div class="seg" id="fSon" role="group" aria-labelledby="lfSon"></div></div>`;   // V35
   if(imF && imF.type === 'video' && !e.fixe && e.son) h += `<div class="oui-non"><span id="lfFois">On peut la voir</span><div class="seg" id="fFois" role="group" aria-labelledby="lfFois"></div></div>`
     + (+e.fois ? `<div class="champ"><span class="lib">Quand elle a été vue</span><textarea rows="1" class="t1" id="fFoisTxt" autocomplete="off" placeholder="Tu as vu la vidéo. Souviens-toi de ce que tu as vu !">${esc(e.foisTexte || '')}</textarea></div>` : '');   // V113 : la vidéo vue N fois (V112) : son nombre et son message se règlent ici
@@ -3325,6 +3326,7 @@ function rendreFiche(){
     if($('fCleT')) seg($('fCleT'), Object.entries(Enigmes.TAILLE_CLE).map(([k]) => [k, k[0].toUpperCase() + k.slice(1)]), () => (Object.entries(Enigmes.TAILLE_CLE).find(([k, l]) => l === C0().l) || [''])[0], v => poser(C => { C.l = Enigmes.TAILLE_CLE[v]; }, true));
     ['De', 'A'].forEach(q => { const n = $('fCle' + q); if(n) n.oninput = () => poser(C => { C[q === 'De' ? 'de' : 'a'] = Math.max(0, +n.value || 0); }); }); }
   if($('fFoisTxt')) $('fFoisTxt').oninput = ev => { const t = ev.target.value.replace(/\n/g, ' '); if(t.trim()) e.foisTexte = t; else delete e.foisTexte; changer(); };
+  if($('f360')) seg($('f360'), [['', 'Normale'], ['pano', 'Panoramique'], ['sphere', '360°']], () => e.vue360 === true ? 'pano' : (e.vue360 || ''), v => { if(v) e.vue360 = v; else delete e.vue360; changer(true); rendreFiche(); });   // V123.12 : panoramique (on tourne à gauche, à droite) ou 360° (aussi le plafond et le sol)
   if($('fSon')) seg($('fSon'), [[false, 'Sans, en boucle'], [true, 'Avec, une fois']], () => !!e.son, v => { if(v) e.son = true; else delete e.son; changer(true); rendreFiche(); });   // V95 : avec le son, « Envoyer vers » se règle dessous   // V35 : un personnage qui parle
   if(dessin){
     const r = $('fReglages');
@@ -9168,7 +9170,7 @@ function emplacements(j){   // [{n, cle, theme, page, quoi, sorte, kd, X, ch, id
   const ajout = (theme, page, ch, quoi, o, k, kIdee, sorte, kd, X) => {
     const v = o[k], im = typeof v === 'string' && v ? trouver(P.images, v) : null;
     if(sorte === 'video') quoi = quoi.replace(/^Une (image|photo)/, 'Une vidéo').replace(/^L’image/, 'La vidéo').replace(/^La photo/, 'La vidéo');   // V84 : une vidéo s'appelle une vidéo
-    L.push({cle: (page ? page.id : 'jeu') + '|' + ch.join('.'), theme, page: page ? page.id : '', quoi, sorte, kd, X: X || null, ch, idee: o[kIdee], im: im ? im.id : '',
+    L.push({cle: (page ? page.id : 'jeu') + '|' + ch.join('.'), theme, page: page ? page.id : '', quoi, sorte, kd, X: X || null, ch, idee: o[kIdee], im: im ? im.id : '', forme: o.vue360 ? (o.vue360 === 'sphere' ? 'sphere' : 'pano') : '',
             poser: x => { o[k] = x; }, ecrire: t => { o[kIdee] = t; }});
   };
   toutes(j).forEach(p => {
@@ -9233,6 +9235,8 @@ function demandeEmpl(j, s){   // la demande à copier : pour ChatGPT (une image)
     return 'Crée une vidéo réaliste de ' + d + ' secondes (Google Flow), au format paysage 16:9, caméra stable, sans aucun texte écrit ni sous-titre, l’essentiel au milieu de l’image (elle sera recadrée sur un téléphone)'
       + (s.sorte === 'enreg' || /\b(son|parle|dit|voix|crie|sonne|raconte|chante)\b/i.test(idee) ? ', avec le son' : '') + '. ' + ctx + 'Ce qu’elle doit montrer : ' + idee;
   }
+  if(s.forme === 'sphere') return 'Crée une image à 360° (photo sphérique équirectangulaire, format 2:1, deux fois plus large que haute), sans aucun texte écrit : la vue complète depuis le milieu de la pièce, à hauteur d’yeux, le plafond en haut et le sol en bas ; le bord gauche et le bord droit se raccordent parfaitement. Personne dans la pièce. ' + ctx + 'Ce qu’elle doit montrer : ' + idee;   // V123.12
+  if(s.forme === 'pano') return 'Crée une image PANORAMIQUE, au format le plus large possible (21:9), sans aucun texte écrit : la pièce vue à hauteur d’yeux, comme si on tournait sur soi-même en son milieu ; le bord gauche et le bord droit se raccordent pour faire le tour complet. Personne dans la pièce. Les objets à chercher bien visibles. ' + ctx + 'Ce qu’elle doit montrer : ' + idee;   // V123.12
   if(s.kd === 'fond') return 'Crée une photo réaliste, au format paysage 16:9, sans aucun texte écrit dans l’image : c’est le fond d’une page (tout l’écran) ; l’essentiel doit être au milieu (l’image sera recadrée en hauteur sur un téléphone). ' + ctx + 'Ce qu’elle doit montrer : ' + idee;
   const X = s.X || {titre: j.nom || 'un jeu', ordre: {liste: []}}, i = s.ch.indexOf('liste');
   return demandeImage(X, {k: s.kd, idee, i: i >= 0 ? +s.ch[i + 1] || 0 : 0});
@@ -10021,7 +10025,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12311', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12312', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10202,7 +10206,7 @@ function videoAccueilV1238(){ const G = 'g-v1238-video-accueil'; if(!P || !Array
   e.image = VIDEO_V1238.id; e.son = true; if(/deux grands anneaux dorés/.test(e.montrer || '')) e.montrer = String(e.montrer).replace(/, cour avec deux grands anneaux dorés/, ', la cour pavée').replace(/ Sous-titres tout en bas de l'image\./, '');
   changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12311', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12312', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
@@ -11595,6 +11599,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#imNom', 'Son nom', 'Touche-le pour l\'écrire : le nom de cette image sur cette page. Efface-le : elle reprend le nom de la galerie.'],
   ['#fAnime', 'Animée ou fixe', 'Animée : elle bouge (le dessin : les nuages, les fenêtres, les hiboux… ; la vidéo tourne en boucle). Fixe : une image arrêtée.'],
   ['.dd-voix .dd-btn', 'La voix', 'La voix qui lit ce texte : le joueur touche le petit micro à côté. Touche-la : la liste s’ouvre ; touche une voix : elle est choisie et lit le texte, la liste reste ouverte pour en essayer d’autres. À gauche, les voix du téléphone ou de l’ordinateur (elles changent un peu d’un appareil à l’autre) ; à droite, les voix enregistrées (les sons de la galerie).'],   // V36, V63
+  ['#f360', 'Sa forme', 'Panoramique : le joueur regarde la pièce comme par une fenêtre ; en tournant son téléphone (ou en glissant le doigt, la souris), il voit le reste, à gauche et à droite. 360° : il voit aussi le plafond et le sol (une photo sphérique, deux fois plus large que haute). Deux doigts écartés : il s’approche.'],
   ['#fSon', 'Le son', 'Sans : la vidéo tourne en boucle, muette. Avec : quand le joueur arrive sur la page, elle se joue une fois, avec le son (un personnage qui parle) ; à la fin, ↻ pour la réécouter.'],
   ['#fReglages', 'Ses réglages', 'L\'heure, les nuages, la brume… pour cette image, sur cette page. La galerie garde les siens.'],
   ['#fPlein', 'En fond', 'Oui : l\'image couvre tout l\'écran, derrière tout le reste.'],
