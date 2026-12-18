@@ -204,18 +204,18 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V123.6</p>
-<script src="/decors/manoir.js?v=1236"></script>
-<script src="/atelier/qr.js?v=1236"></script>
-<script src="/moteur/enigmes.js?v=1236"></script>
-<script src="/moteur/sons.js?v=1236"></script>
-<script src="/moteur/parcours.js?v=1236"></script>
-<script src="/moteur/ecran.js?v=1236"></script>
-<script src="/moteur/relais.js?v=1236"></script>
-<script src="/moteur/retour.js?v=1236"></script>
-<script src="/moteur/pochette.js?v=1236"></script>
-<script src="/moteur/animatique.js?v=1236"></script>
-<script src="/moteur/croquis.js?v=1236"></script>
+<p class="ver" id="ver">V123.7</p>
+<script src="/decors/manoir.js?v=1237"></script>
+<script src="/atelier/qr.js?v=1237"></script>
+<script src="/moteur/enigmes.js?v=1237"></script>
+<script src="/moteur/sons.js?v=1237"></script>
+<script src="/moteur/parcours.js?v=1237"></script>
+<script src="/moteur/ecran.js?v=1237"></script>
+<script src="/moteur/relais.js?v=1237"></script>
+<script src="/moteur/retour.js?v=1237"></script>
+<script src="/moteur/pochette.js?v=1237"></script>
+<script src="/moteur/animatique.js?v=1237"></script>
+<script src="/moteur/croquis.js?v=1237"></script>
 <script>
 (function(){
 'use strict';
@@ -298,7 +298,8 @@ function fondsPoser(L, hote, liste, sansProg){   // chaque fond couvre tout l'é
   L.forEach((F, i) => {
     let o = A[i]; const neuf = !o;
     if(!o){ const n = document.createElement('div'); n.className = 'fond-image'; o = A[i] = {n, cle: null, manoir: null}; if(i) A[i - 1].n.after(n); else H.prepend(n); }
-    const id = F.image && (JEU.images || {})[F.image] ? F.image : '';
+    const imF = format() === 'pc' && F.imagePc && (JEU.images || {})[F.imagePc] ? F.imagePc : F.image;   // V123.7 : sur l'ordinateur, son image en 16:9 si elle en a une
+    const id = imF && (JEU.images || {})[imF] ? imF : '';
     o.n.style.background = couleur(F.couleur);
     const cad = F.cadre && F.cadre[format()];   // V59 : le cadrage de l'image, sur cette version
     o.n.style.setProperty('--fx', cad ? cad.x + '%' : '50%'); o.n.style.setProperty('--fy', cad ? cad.y + '%' : '50%');
@@ -1870,7 +1871,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=1236';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=1237';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

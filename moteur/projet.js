@@ -7,7 +7,7 @@ const trouver = (L, id) => (L || []).find(x => x && x.id === id);
 const clone = o => JSON.parse(JSON.stringify(o));
 const extDe = im => (/\.png$/i.test(im.fichier || '') ? '.png' : '.jpg');   // V36 : les figurines gardent leur fond transparent
 const toutes = j => (j.pages || []).concat(j.cote || []);   // les pages du jeu, puis celles mises de côté
-const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x && x.image).map(x => ({type: 'image', image: x.image}));
+const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x && (x.image || x.imagePc)).flatMap(x => [x.image, x.imagePc].filter(Boolean).map(i => ({type: 'image', image: i})));   // V123.7 : aussi l'image du fond pour l'ordinateur
 const imagesEnigme = p => p.type === 'enigme' && window.Enigmes ? Enigmes.images(p.enigme).map(id => ({type: 'image', image: id})) : [];   // V32 : la photo, le plan, les personnages
 const imagesPersos = (P, p, j) => p.type === 'personnages' && j ? (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean)   // V41 : la photo de près, le pion, la vidéo de chacun
   .flatMap(f => ['photo', 'pion', 'video', 'enreg'].map(k => f[k])).filter(Boolean).map(id => ({type: 'image', image: id})) : [];
@@ -46,7 +46,7 @@ function resoudre(P, j, enLigne, apercuSrc, opts){
   const PC = poserCroquis(j, pages, imgs, marque);   // V112
   if(window.Croquis) pages.forEach(p => (p.fonds || []).forEach(F => { const t = String(F.montrer || '').trim(); if(F.commun || !t || (F.image && imgs[F.image])) return;   /* V115 : un fond à faire sans croquis encore : celui du code seul (sans mots), jamais un fond vide */
     const key = 'croquis~auto~' + p.id + '~' + (F.id || ''); imgs[key] = {type: 'photo', nom: 'Croquis', src: Croquis.url(Croquis.auto({description: t, titre: p.nom || ''}), marque, true), croquis: true}; F.image = key; }));
-  { const F0 = pages[0] && pages[0].fonds && pages[0].fonds[0]; pages.forEach((p, i) => { const F = i && p.fonds && p.fonds[0]; if(F && F.commun && !(F.image && imgs[F.image]) && F0 && F0.image) F.image = F0.image; }); }   /* V115 (Luc, 16/12 : « l'accueil a le fond principal […] c'est celui-là qui sera utilisé plusieurs fois lorsqu'on est en mode tableau avec des cases qui montrent des vidéos par-dessus et des touches ») : un fond « commun » prend celui de l'accueil (sa vraie image, sinon son croquis) */
+  { const F0 = pages[0] && pages[0].fonds && pages[0].fonds[0]; pages.forEach((p, i) => { const F = i && p.fonds && p.fonds[0]; if(F && F.commun && !(F.image && imgs[F.image]) && F0 && F0.image){ F.image = F0.image; if(F0.imagePc) F.imagePc = F0.imagePc; } }); }   /* V115 (Luc, 16/12 : « l'accueil a le fond principal […] c'est celui-là qui sera utilisé plusieurs fois lorsqu'on est en mode tableau avec des cases qui montrent des vidéos par-dessus et des touches ») : un fond « commun » prend celui de l'accueil (sa vraie image, sinon son croquis) */
   // V112 : le croquis de chaque image à faire, l'aperçu de chaque vidéo à faire (énigmes, indices, séries, cartes compris)
   pages.forEach(p => p.elements.forEach(e => {   // V25 : une image avec ses propres réglages (l'heure…), ou fixe : sa propre entrée pour le moteur
     const im = e.type === 'image' && imgs[e.image];
