@@ -1449,12 +1449,23 @@ const decoS = (st, c) => 'text-decoration-line:underline;text-decoration-style:'
 const icAlign = a => { const x = a === 'center' ? 3 : a === 'right' ? 6 : 0, w = a === 'justify' ? 16 : 10; return `<svg class="ot-al" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M${x} 4.5h${w}M0 8h16M${x} 11.5h${w}" stroke="currentColor" stroke-width="1.5"/></svg>`; };
 const ALIGNS = [['left', 'Aligné à gauche'], ['center', 'Centré'], ['right', 'Aligné à droite'], ['justify', 'Justifié']];
 const ptsDe = L => L.map(x => Array.isArray(x) ? x : [x, x]);
+/* V123.9 : la grande palette : 12 teintes en 6 nuances (du clair au sombre), puis 12 gris, du blanc au noir */
+const PALETTE_PLUS = (() => { const hx = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h/30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+    return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
+  const L = []; [88, 76, 64, 52, 40, 28].forEach(l => [0, 20, 35, 50, 90, 140, 170, 195, 215, 250, 280, 320].forEach(h => L.push(hx(h, l > 80 ? 70 : 62, l))));
+  for(let i = 0; i < 12; i++) L.push(hx(0, 0, 100 - i * 100 / 11));
+  return L; })();
+document.addEventListener('change', e => { const t = e.target; if(!t || !t.matches || !t.matches('.dd-libre input[type=color]')) return;   // V123.9 : une couleur prise dans le grand tableau
+  const m = t.closest('.dd-menu'); if(!m) return; const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.a = t.dataset.amod.replace('§c§', t.value.toLowerCase()); m.appendChild(b); b.click(); b.remove(); });
 function ddCoul(titre, A, v, L, forme, sansOrig){   // une couleur dans sa liste ; sa touche montre ce qu'elle colore : la lettre (A), le trait (S), le fond, le bord, un point
   const c = esc(v || ''), ic = forme === 'lettre' ? `<span class="ot-a" style="color:${c || 'inherit'}">A</span>`
     : forme === 'trait' ? `<span class="ot-s" style="${esc(decoS('simple', v))};text-decoration-thickness:3px">S</span>`
     : forme === 'bord' ? `<span class="ot-bord" style="border-color:${c || 'rgba(255,255,255,.35)'}"></span>`
     : `<span class="${forme === 'pt' ? 'ot-pt' : 'ot-fond'}" style="background:${c || 'transparent'}"></span>`;
-  return dd(ic, (sansOrig ? '' : ddOpt(A(''), !v, 'D’origine')) + '<div class="dd-pts">' + ptsDe(L).map(([k, t]) => ddOpt(A(k), v === k, '', 'background:' + k, t)).join('') + '</div>',
+  const L0 = ptsDe(L), dans = L0.some(([k]) => k === v);   /* V123.9 (Luc, 18/12 : « il n'y a pas assez de couleurs […] proposer une plus large palette, voire même faire un choix sur un tableau de couleurs plus vaste ») */
+  return dd(ic, (sansOrig ? '' : ddOpt(A(''), !v, 'D’origine')) + '<div class="dd-pts">' + L0.map(([k, t]) => ddOpt(A(k), v === k, '', 'background:' + k, t)).join('') + '</div>'
+      + '<div class="dd-plus-t">Plus de couleurs</div><div class="dd-pts dd-pts-plus">' + PALETTE_PLUS.map(k => ddOpt(A(k), v === k && !dans, '', 'background:' + k, k)).join('') + '</div>'
+      + `<label class="dd-libre"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(v || '') ? esc(v) : '#7cc4b0'}" data-amod="${esc(A('§c§'))}" aria-label="Toutes les couleurs"><span>Toutes les couleurs…</span>${v && !dans && !PALETTE_PLUS.includes(v) ? `<i style="background:${c}"></i><small>${c}</small>` : ''}</label>`,
     {cls: 'ot-dd ot-coul ot-c-' + (forme || 'fond'), titre});
 }
 function outilsT(o){   // o.A(outil, valeur) : l'action de chaque outil ; chaque outil n'est là que si sa valeur est donnée
@@ -3086,7 +3097,7 @@ function blocTouche(e, LH){
   const f = styleEff(pageCourante(), e), A = (k, v) => 'el:' + k + '|' + v, im = e.image && trouver(P.images, e.image);   // V105 : le style qu'on voit (dans le parcours : celui proposé)
   let h = `<div id="fBlocT">${qTitre('Le bloc')}<div class="oui-non"><span>Le cadre</span><div class="seg">${FORMES_T.map(([k, t]) => qPuce(A('style', k), f === k, t)).join('')}</div></div>`;
   if(f !== 'sans') h += '<div class="ligne-coul">'
-    + (f !== 'contour' ? `<span class="lib">Son fond</span>${ddCoul('Son fond', v => A('fond', v), COULEURS_TOUCHE.some(c => c[0] === e.couleur) ? e.couleur : COULEURS_TOUCHE[0][0], COULEURS_TOUCHE, 'fond', true)}` : '')
+    + (f !== 'contour' ? `<span class="lib">Son fond</span>${ddCoul('Son fond', v => A('fond', v), e.couleur || COULEURS_TOUCHE[0][0], COULEURS_TOUCHE, 'fond', true)}` : '')
     + `<span class="lib">Son bord</span>${ddCoul('Son bord', v => A('bord', v), e.bord || (f === 'contour' ? e.couleur || COULEURS_TOUCHE[0][0] : ''), BORDS_T, 'bord', f === 'contour')}</div>`;   // un contour a toujours son bord
   h += `<div class="ligne-pas">${LH}</div>`;
   const it = e.imageTexte === 'sous' || e.imageTexte === 'sans' ? e.imageTexte : 'sur';
@@ -10003,7 +10014,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1238', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1239', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10184,7 +10195,7 @@ function videoAccueilV1238(){ const G = 'g-v1238-video-accueil'; if(!P || !Array
   e.image = VIDEO_V1238.id; e.son = true; if(/deux grands anneaux dorés/.test(e.montrer || '')) e.montrer = String(e.montrer).replace(/, cour avec deux grands anneaux dorés/, ', la cour pavée').replace(/ Sous-titres tout en bas de l'image\./, '');
   changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1238', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1239', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
