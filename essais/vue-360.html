@@ -66,14 +66,15 @@ function panoPoser(o, src, sphere){
   const tour = () => { if(!d.isConnected) return;
     if(PANO.yaw != null && !glis && !pince && !edition){ if(!base) base = {a: PANO.yaw, p: PANO.pitch, yaw, pitch};   // V123.14 : la main au départ = le milieu
       const cible = base.yaw + norm(PANO.yaw - base.a), cp = Math.max(sphere ? -85 : -60, Math.min(sphere ? 85 : 60, base.pitch + PANO.pitch - base.p));
-      yaw += norm(cible - yaw) * .22; pitch += (cp - pitch) * .22; }   // lissé : plus d'à-coups
+      const dy = norm(cible - yaw); if(Math.abs(dy) > .6) yaw += dy * .15;   // V123.15 : les petits tremblements ne font plus bouger la vue
+      if(sphere || zoom > 1.02) pitch += (cp - pitch) * .15; else pitch = 0; }
     const cw = d.clientWidth, ch = d.clientHeight;
     if(cw && ch && sphere){ if(gl && P){ const dp = Math.min(2, devicePixelRatio || 1), w = Math.round(cw * dp), h = Math.round(ch * dp);
         if(d.width !== w || d.height !== h){ d.width = w; d.height = h; } gl.viewport(0, 0, w, h);
         gl.uniform2f(gl.getUniformLocation(P, 'r'), w, h); gl.uniform1f(gl.getUniformLocation(P, 'yw'), yaw * Math.PI / 180);
         gl.uniform1f(gl.getUniformLocation(P, 'pt'), -pitch * Math.PI / 180); gl.uniform1f(gl.getUniformLocation(P, 'fv'), 75 / zoom * Math.PI / 180);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
-    else if(cw && ch){ let H = ch * 1.6 * zoom, W = H * ratio; if(W < cw * 1.4 * zoom){ W = cw * 1.4 * zoom; H = W / ratio; }   // V123.14 : plus de marge en haut et en bas
+    else if(cw && ch){ let H = ch * zoom, W = H * ratio; if(W < cw * 1.4 * zoom){ W = cw * 1.4 * zoom; H = W / ratio; }   // V123.15 (Luc : « que la photo soit à la taille de l'écran ») : toute la hauteur se voit ; on ne monte ou descend qu'après s'être approché
       const enTour = ratio >= 1.7; if(!enTour) yaw = Math.max(-35, Math.min(35, yaw));
       const x = enTour ? (cw - W) / 2 - yaw / 360 * W : (cw - W) / 2 - yaw / 35 * (W - cw) / 2;
       const y = (ch - H) / 2 + Math.tanh(pitch / 22) * (H - ch) / 2;   // V123.14 : freine en douceur au bord, plus de butée
