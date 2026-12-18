@@ -6236,6 +6236,27 @@ const PERSO_CH = [['nom', 'Son nom', 1, 'Ex. : Grand-mère Rose'], ['age', 'Son 
   ['rang', 'Personnage principal ou secondaire', 1, 'Principal, ou secondaire'], ['allure', 'Son allure (le storyboard de son image)', 2, 'Son visage, ses habits : pour l’IA qui dessine']];
 /* V93 (Luc, 10/12 : « une première série d'onglets, ça va être les personnages […] la photo de face, la photo de profil […] les photos de type pion qui se déplacent sur un plan
    […] une photo […] le personnage complet […] Les tableaux, il y aura aussi les explications de chacune des photos […] image de fond, photo 1, photo 2 […] Les vidéos, pareil ») */
+/* V123.4 (Luc, 18/12 : « il faut que tu règles les problèmes de concordance entre photos que l'on reçoit, photos que l'on crée, et ces zones de rangement. Et il faut que tu retiennes
+   quelque part les demandes qu'on a faites à Flow qui seront à répéter pour les suivantes fois. Ça veut dire les pions de chaque côté, les angles ») :
+   LA RECETTE DES IMAGES D'UN PERSONNAGE : une demande par case de « Ses images dessinées » et de « Son pion vu des 4 côtés » (mêmes clés que DESSINS) ; l'image choisie va dans SA case,
+   et de là dans sa fiche (De face → sa photo, Pion de face → son pion) : ce que voit la page « Les personnages ». Les règles apprises avec Luc (17-18/12) sont dans chaque demande. */
+const REGLES_PERSO_FLOW = 'Toujours LA MÊME TENUE sur toutes ses images (même col, mêmes couleurs, mêmes détails) ; le même visage que sur ses photos de base (jointes) ; '
+  + 'aucun chapeau sur la tête (on garde les cheveux) ; aucun texte écrit. Une personne mineure : décrite seulement par des mots, sans photo (Flow refuse les photos d’un mineur), jamais vieillie.';
+const PION_FLOW = 'Son pion : une figurine réaliste aux vraies proportions (pas de grosse tête), debout sur un socle rond doré, VUE D’EN HAUT EN FORTE PLONGÉE comme une pièce d’échiquier '
+  + 'qu’on regarde du dessus, exactement le même angle pour tous les pions du jeu, fond blanc uni, format 1:1';
+const RECETTE_PERSO = [
+  ['face', 'De face', 'En buste, de face, dans le lieu principal du jeu, lumière douce, format 16:9, l’essentiel au milieu'],
+  ['prg', 'Profil gauche', 'Le même personnage, même tenue, même lieu, tourné vers la gauche (profil gauche), format 16:9'],
+  ['prd', 'Profil droit', 'Le même personnage, même tenue, même lieu, tourné vers la droite (profil droit), format 16:9'],
+  ['pied', 'En pied', 'De la tête aux pieds, debout, même tenue, format 16:9'],
+  ['pionF', 'Pion : de face', PION_FLOW + ' ; la figurine regarde vers nous (de face)'],
+  ['pionD', 'Pion : de dos', PION_FLOW + ' ; la figurine est vue de dos'],
+  ['pionG', 'Pion : tourné à gauche', PION_FLOW + ' ; la figurine est tournée vers la gauche'],
+  ['pionDr', 'Pion : tourné à droite', PION_FLOW + ' ; la figurine est tournée vers la droite']];
+const VUE_DESSIN = {face: 'face', profil: 'prg', pion: 'pionF', pied: 'pied'};   // les anciennes vues → leur case
+function dessinVers(j, x, cle, ref){ if(!x || !cle) return; x.dessins = Object.assign({}, x.dessins); if(ref) x.dessins[cle] = ref; else delete x.dessins[cle];
+  const f = x.fiche && trouver(P.personnages, x.fiche); if(!f || !ref) return;
+  if(cle === 'face' && (!f.photo || !trouver(P.images, f.photo) || /^dem:/.test(f.photo))) f.photo = ref; if(cle === 'pionF' && (!f.pion || !trouver(P.images, f.pion))) f.pion = ref; }
 const PERSO_IM = [['face', 'De face', 'Son visage de face, les épaules, un fond uni'], ['profil', 'De profil', 'Le même personnage, de profil'],
   ['pion', 'Le pion (vu de dessus : il se déplace sur le plan)', 'Une figurine vue de dessus, comme un pion de jeu de société'], ['pied', 'En pied (le personnage complet)', 'De la tête aux pieds, debout, un fond uni']];
 const TABL_CH = [['titre', 'Son titre', 1, ''], ['texte', 'Son texte', 3, 'Ce qui s’y passe, ce que le joueur lit'], ['image', 'L’image de fond (son storyboard)', 2, 'Le lieu, la lumière, l’essentiel au milieu'],
@@ -6762,7 +6783,7 @@ const CH_PERSO_VU = {nom: 'Prénom', age: 'Âge', role: 'Détails sur ce personn
 function dessinsPerso(j, H, x){ const D = x.dessins || {};
   const caseD = ([a, t]) => { const im = D[a] && trouver(P.images, D[a]);
     return `<button type="button" class="gens-ph" data-ldes="${a}" title="${esc(t + (im ? ' : touche pour la changer ou la retirer' : ' : touche pour mettre une image, ou dépose un fichier ici'))}">${im ? `<img alt="" src="${esc(vign(im))}">` : '<span class="gens-dess-vide">＋</span>'}<small>${esc(t)}</small></button>`; };
-  return `<p class="lib">Ses images dessinées (pour le jeu)</p><div class="gens-phs gens-dess">${DESSINS.slice(0, 5).map(caseD).join('')}</div>`
+  return `<p class="lib">Ses images dessinées (pour le jeu)</p><div class="gens-phs gens-dess">${DESSINS.slice(0, 4).map(caseD).join('')}</div>`   /* V123.3 (Luc : « le chapitre son pion […] ne sert à rien ») : plus la case « Son pion (vu de dessus) » ni la case écrite du pion ; le pion = ses 4 côtés */
     + `<p class="lib">Son pion vu des 4 côtés (sur le plateau)</p><div class="gens-phs gens-dess gens-pions">${DESSINS.slice(5).map(caseD).join('')}</div>`; }
 async function poserDessin(j, x, a, f, apres){
   if(!f || !/^image\//.test(f.type)){ etat('Ce fichier n’est pas une image.', 'err'); return; }
@@ -6772,7 +6793,7 @@ async function poserDessin(j, x, a, f, apres){
   try{ const ch = chapJeu(j), im = await envoyerFichier(f, ch, (x.nom || 'Personnage') + ' — ' + lib);
     P.images.splice(finChapitre(ch), 0, im); if(!j.images.includes(im.id)) j.images.push(im.id);
     x.dessins = Object.assign({}, x.dessins, {[a]: im.id});
-    const fi = x.fiche && trouver(P.personnages, x.fiche); if(fi && a === 'face' && !fi.photo) fi.photo = im.id; if(fi && a === 'pion' && !fi.pion) fi.pion = im.id;
+    const fi = x.fiche && trouver(P.personnages, x.fiche); if(fi && a === 'face' && (!fi.photo || !trouver(P.images, fi.photo) || /^dem:/.test(fi.photo))) fi.photo = im.id; if(fi && (a === 'pion' || a === 'pionF') && !fi.pion) fi.pion = im.id;
     changer(true); etat('« ' + (x.nom || 'Personnage') + ' — ' + lib + ' » est à sa place ✓', 'ok');
   }catch(r){ etat(await raisonFichier(r, f), 'err'); } finally { enCours = false; }
   if(apres) apres(); }
@@ -6798,7 +6819,7 @@ function rendreListeH(id){   // V92 : « Personnage 1, 2… ＋ » ou « Tableau
     + (L.k === 'personnages' ? `<div class="oui-non fam-ligne"><span class="lib">Personnage de la famille - ami :</span><div class="seg" role="group" aria-label="Personnage de la famille - ami">${[['1', 'Oui'], ['0', 'Non']].map(([v, l]) => `<button type="button" data-lfam="${v}" aria-pressed="${String(estFamille(j, x) === (v === '1'))}">${l}</button>`).join('')}</div></div>` : '')   // V110 (Luc) : visible et modifiable ; l’IA ne le renomme pas, ne le retire pas, ne change ni son rôle ni ses photos
     + L.ch.map(([c, lib, r, ph]) => (L.k === 'personnages' && c === 'rang' ? '' : `<label class="champ"><span class="lib">${L.k === 'personnages' && CH_PERSO_VU[c] || lib}</span><textarea rows="${r}"${r === 1 ? ' class="t1"' : ''} data-lch="${c}"${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(x[c])}</textarea></label>`)
       + (L.k === 'personnages' && c === 'role' && window.Parcours ? photosPerso(j, H, x) + dessinsPerso(j, H, x) : '')).join('')
-    + (L.k === 'personnages' ? `<label class="champ"><span class="lib">Son pion (sa figurine vue de dessus, pour le plan)</span><textarea rows="2" data-lch="pion" placeholder="${esc(PERSO_IM[2][2])}">${esc(x.pion || '')}</textarea></label>` : '')   /* V118 (Luc, 17/12 : « dans le tableau des personnages, tu n'aurais pas enlevé le pion ? ») : son pion, visible dans son onglet */
+    + (false ? `<label class="champ"><span class="lib">Son pion (sa figurine vue de dessus, pour le plan)</span><textarea rows="2" data-lch="pion" placeholder="${esc(PERSO_IM[2][2])}">${esc(x.pion || '')}</textarea></label>` : '')   /* V118 (Luc, 17/12 : « dans le tableau des personnages, tu n'aurais pas enlevé le pion ? ») : son pion, visible dans son onglet */
     + (L.k === 'personnages' ? (([c, lib, r, ph]) => `<label class="champ"><span class="lib">${lib}</span><textarea rows="${r}" class="t1" data-lch="${c}" placeholder="${esc(ph)}">${esc(x[c])}</textarea></label>`)(L.ch.find(y => y[0] === 'rang')) : '')   // V114 : dans l'ordre de Luc : prénom, âge, détails, photos, allure, principal ou secondaire
     + (L.k === 'personnages' ? '' : htmlFlowItem(j, H, id, x)) + '</div>';   /* V123.3 (Luc, 18/12 : « 5 séries d'affilée […] je pense que ça, c'est inutile. Je pense qu'on pourrait s'arrêter au terme personnage principal ou secondaire ») : l'onglet d'un personnage finit à « Principal ou secondaire » ; ses demandes d'images restent calculées (demandesFlow) */ // V104 partie C : ses images (et ses vidéos), chacune avec ses photos d'origine et ses images créées
   z.innerHTML = h;
@@ -7689,12 +7710,14 @@ function demandesFlow(j){ const H = histDe(j), st = styleTexte(j), PF = persosFi
   (Array.isArray(j.medMain) ? j.medMain : []).forEach(m => { if(!m || !m.id) return; const id = 'f-main-' + flSur(m.id), d = String(m.texte || '').trim(), p = m.page ? toutes(j).find(q => q.id === m.page) : null, pres = presents(d);   // V109 : « ＋ Image / vidéo » : une ligne ajoutée à la main
     ajout(id, m.sorte === 'video' ? 'video' : 'image', 'Ajoutée à la main', d, pres, {jeu: j.id, page: p ? p.id : '', main: m.id, sorteChoisie: m.sorte === 'video' || m.sorte === 'image' ? m.sorte : '', texte: p ? pageLib(j, p) : 'Ajoutée à la main', lieu: String(m.lieu || ''), place: p ? 'Sur la page' : '', explication: String(m.titre || '') || (d ? d.split(/[.!?\n]/)[0].slice(0, 70) : (m.sorte === 'video' ? 'Une vidéo' : m.sorte === 'image' ? 'Une image' : 'Une image ou une vidéo')), pageNom: p ? pageLib(j, p) : '', onglet: '', item: ''}, flLire(j, id).choisie || '', autoDe(pres), +m.duree || 8); });
   H.personnages.filter(x => x.nom.trim()).forEach(x => { const me = PF.find(y => memeNom(y.nom, x.nom)), f = (x.fiche && trouver(P.personnages, x.fiche)) || flPersoDe(j, H, x.nom).f;
-    PERSO_IM.forEach(([c, lib]) => { const d = String(x[c] || '').trim(); if(!d) return; const id = 'f-perso-' + flSur(x.id) + '-' + c, E = flLire(j, id);
-      const ch = E.choisie || (f && c === 'face' ? f.photo : '') || (f && c === 'pion' ? f.pion : '') || '';
-      ajout(id, 'image', x.nom + ' — ' + lib, d, me ? [me] : [], {jeu: j.id, onglet: 'persosH', item: x.id, perso: x.id, vue: c, fiche: f ? f.id : '',
-        texte: 'Le personnage « ' + x.nom + ' », ' + lib.toLowerCase() + (f && (c === 'face' || c === 'pion') ? ' : ' + (c === 'face' ? 'la photo' : 'la figurine') + ' de sa fiche' : ' : son image de référence'),
-        lieu: 'Le personnage « ' + x.nom + ' »', place: f && (c === 'face' || c === 'pion') ? (c === 'face' ? 'La photo de sa fiche' : 'Sa figurine sur le plan') : 'Image de référence (pour le reconnaître partout)', explication: lib, pageNom: ''}, ch,
-        flRefsPerso(j, H, x.nom, c === 'face')); }); });
+    RECETTE_PERSO.forEach(([c, lib, rec]) => { const vieux = Object.keys(VUE_DESSIN).find(k => VUE_DESSIN[k] === c), propre = String(x['flow_' + c] || (vieux && x[vieux]) || '').trim();
+      const d = [x.nom + (x.age ? ' (' + x.age + ')' : '') + (x.allure ? ' : ' + String(x.allure).trim() : ''), propre || rec, REGLES_PERSO_FLOW].join('. ');
+      const id = 'f-perso-' + flSur(x.id) + '-' + (vieux || c), E = flLire(j, id), Dx = x.dessins || {};
+      const ch = E.choisie || Dx[c] || (f && c === 'face' ? f.photo : '') || (f && c === 'pionF' ? f.pion : '') || '';
+      ajout(id, 'image', x.nom + ' — ' + lib, d, me ? [me] : [], {jeu: j.id, onglet: 'persosH', item: x.id, perso: x.id, vue: c, dessin: c, fiche: f ? f.id : '',
+        texte: 'Le personnage « ' + x.nom + ' », ' + lib.toLowerCase() + ' : sa case « ' + lib + ' »' + (f && (c === 'face' || c === 'pionF') ? ' (et ' + (c === 'face' ? 'la photo' : 'la figurine') + ' de sa fiche)' : ''),
+        lieu: 'Le personnage « ' + x.nom + ' »', place: 'Sa case « ' + lib + ' » (Les personnages)', explication: lib, pageNom: ''}, ch,
+        flRefsPerso(j, H, x.nom, c === 'face')); }); });   // V123.4 : la recette (RECETTE_PERSO)
   /* V118 (Luc, 17/12 : « commencer par les images des personnages, les photos de chacun ; puis l'image de la page de garde, puis les différentes images du jeu ; puis c'est à partir de là
      qu'on ferait les vidéos ») : l'ordre de fabrication */
   const p0 = (j.pages || [])[0], rang = d => d.ou && (d.ou.perso || d.ou.fiche || d.ou.onglet === 'persosH') ? 0 : d.sorte === 'video' ? 3 : p0 && d.ou && d.ou.page === p0.id ? 1 : 2;
@@ -7755,7 +7778,7 @@ function htmlFlow(d, o){ o = o || {}; const vi = d.sorte === 'video', mot = vi ?
     + (d.vide ? '<p class="aide fl-aide">Écris la demande : sans elle, rien ne part vers Google Flow.</p>' : `<details class="fl-prompt"><summary>Le prompt complet pour Google Flow</summary><p>${esc(d.prompt)}</p>${d.ou.texte ? `<p class="fl-ou">Le résultat : ${esc(d.ou.texte)}</p>` : ''}</details>`)
     + `<p class="fl-t">Photos d’origine <small>${d.photosOrigine.length || ''}</small></p><div class="fl-ligne-ph">${ph}${flPlus(d, 'photos')}</div>`
     + `<p class="fl-t">${mot} <small>${d.creees.length || ''}</small>${flLire(jeuCourant() || {}, d.id).refaire ? ' <small class="fl-refaire">· à refaire</small>' : ''}</p><div class="fl-ligne-ph">${cr || `<div class="fl-cr fl-afaire" data-sb="${esc(d.description || '')}"><span class="fl-case"><small>À faire</small></span></div>`}${flPlus(d, 'creees')}</div></div>`; }
-const flTous = (j, H) => { const D = demandesFlow(j); H.personnages.filter(x => x.nom.trim()).forEach(x => PERSO_IM.forEach(([c, lib]) => { if(!String(x[c] || '').trim()) D.push(flVide(j, H, x, c, lib)); })); return D; };
+const flTous = (j, H) => demandesFlow(j);   // V123.4 : chaque personnage a déjà ses 8 demandes (RECETTE_PERSO)
 function flDe(j, id){ const H = histDe(j); return flTous(j, H).find(d => d.id === id) || null; }
 /* l'onglet d'une chose (un personnage, un tableau, une énigme) : ses demandes, chacune avec ses deux zones */
 function flDemandesItem(j, H, onglet, item){ const D = flTous(j, H).filter(d => d.ou.onglet === onglet && d.ou.item === item);
@@ -7952,15 +7975,18 @@ function flVoir(j, d){ const H = histDe(j);
   else if(d.ou.onglet === 'enigmesH'){ ienSel = d.ou.item; choisirJOng('enigmesH'); }
   else if(d.ou.page){ ouvrirPage(d.ou.page); return; }
   setTimeout(() => { const z = document.querySelector('#p-jeu [data-jo="' + d.ou.onglet + '"] .fl[data-fl="' + CSS.escape(d.id) + '"]'); if(z){ z.scrollIntoView({block: 'center'}); z.classList.add('fl-montre'); setTimeout(() => z.classList.remove('fl-montre'), 1600); } }, 80); }
-function flRetirerChoisie(j, d){ if(d.ou.cle){ const s = emplacements(j).find(x => x.cle === d.ou.cle); if(s) s.poser(''); }
+function flRetirerChoisie(j, d){ if(d.ou.dessin){ const x = trouver(histDe(j).personnages, d.ou.perso); if(x && x.dessins && x.dessins[d.ou.dessin] === d.choisie) dessinVers(j, x, d.ou.dessin, ''); }
+  if(d.ou.cle){ const s = emplacements(j).find(x => x.cle === d.ou.cle); if(s) s.poser(''); }
   else if(d.ou.fiche){ const f = trouver(P.personnages, d.ou.fiche); if(f && d.ou.vue === 'face' && f.photo === d.choisie) f.photo = ''; if(f && d.ou.vue === 'pion' && f.pion === d.choisie) f.pion = ''; } }
 function flChoisir(j, d, ref){ const E = flEcr(j, d.id); E.choisie = ref; E.refaire = false; if(!E.creees.includes(ref)) E.creees.push(ref);
   if(d.ou.cle){ const s = emplacements(j).find(x => x.cle === d.ou.cle); if(s) s.poser(ref); }   // l'image prend la place de la case en attente : même élément, même place
+  else if(d.ou.dessin){ dessinVers(j, trouver(histDe(j).personnages, d.ou.perso), d.ou.dessin, ref); }   // V123.4 : dans sa case, et de là dans sa fiche
   else if(d.ou.fiche){ const f = trouver(P.personnages, d.ou.fiche); if(f && d.ou.vue === 'face') f.photo = ref; if(f && d.ou.vue === 'pion') f.pion = ref; }
   else if(d.ou.plateau){ const p = toutes(j).find(q => q.id === d.ou.plateau); if(p && p.enigme){ p.enigme.grille = Object.assign({}, p.enigme.grille || {}, {fond: ref}); } }   // V109 (point 22) : le décor sous les cases
   if(trouver(P.images, ref) && !(j.images || []).includes(ref)) (j.images = j.images || []).push(ref); }
 function flEcrire(j, d, v){   // la demande, écrite à sa source (le storyboard de la case, la vue du personnage)
   if(d.ou.cle){ const s = emplacements(j).find(x => x.cle === d.ou.cle); if(s){ s.ecrire(v); return true; } }
+  if(d.ou.perso && d.ou.dessin){ const x = trouver(histDe(j).personnages, d.ou.perso); if(x){ const vieux = Object.keys(VUE_DESSIN).find(k => VUE_DESSIN[k] === d.ou.dessin); x[vieux || 'flow_' + d.ou.dessin] = v; return true; } }
   if(d.ou.perso && d.ou.vue){ const x = trouver(histDe(j).personnages, d.ou.perso); if(x){ x[d.ou.vue] = v; return true; } }
   if(d.ou.plateau){ const p = toutes(j).find(q => q.id === d.ou.plateau); if(p && p.enigme){ p.enigme.grille = Object.assign({}, p.enigme.grille || {}, {fondIdee: v}); return true; } }   // V109 (point 22)
   return false; }
@@ -9964,7 +9990,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1233', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1234', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10079,8 +10105,34 @@ function retourAccueilV1232(){ const G = 'g-v1232-video-accueil'; if(!P || !Arra
   const ids = new Set((P.images || []).map(im => im.id)); j.images = j.images || [];
   R.images.slice().reverse().forEach(id => { if(ids.has(id) && !j.images.includes(id)){ j.images.unshift(id); ch = true; } });
   if(ch){ changer(true); try{ rendreMenu(); }catch(e){} } }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1233', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+/* V123.4 (Luc, 18/12 : la concordance entre les images faites et ce qui est écrit) : l'allure de Jean et de Karine suit leurs images validées par Luc
+   (Jean : crâne chauve, petites lunettes rondes, sans barbe, longue robe bordeaux bordée d'or au col rabattu ; Karine : longs cheveux châtains en queue de cheval haute, sans lunettes,
+   robe vert émeraude brodée d'or avec une cape). Partout dans les jeux « Pour Jeano » et leurs fiches (sauf les conversations). */
+const ALLURE_V1234 = [
+  [/\(son visage, ses cheveux, sa barbe ou non, ses lunettes ou non : comme sur sa photo\)/g, '(crâne chauve, petites lunettes rondes, sans barbe)'],
+  [/à la barbe noire bien taillée et aux lunettes rondes dorées/g, 'au crâne chauve et aux petites lunettes rondes, sans barbe'],
+  [/à la barbe noire (bien )?taillée/g, 'au crâne chauve, sans barbe'], [/barbe noire (bien )?taillée/g, 'crâne chauve, sans barbe'], [/à la barbe noire/g, 'au crâne chauve'],
+  [/lunettes rondes dorées/g, 'petites lunettes rondes'],
+  [/cape vert sombre( repassée)?/g, 'longue robe bordeaux bordée d’or au col rabattu'],
+  [/chignon noir piqué d['’]une plume/g, 'longs cheveux châtains ondulés en queue de cheval haute'],
+  [/au chignon piqué d['’]une plume/g, 'aux longs cheveux châtains en queue de cheval haute'], [/cheveux châtains relevés en chignon/g, 'longs cheveux châtains ondulés en queue de cheval haute'],
+  [/,? ?petites lunettes sur le bout du nez/g, ''], [/,? ?petites lunettes en demi-lune/g, ''],
+  [/(longue )?robe pourpre brodée d['’]étoiles( dorées)?/g, 'longue robe vert émeraude brodée d’or, avec sa cape émeraude et un col blanc montant'],
+  [/[Rr]obe pourpre/g, m => (m[0] === 'R' ? 'R' : 'r') + 'obe vert émeraude brodée d’or'],
+  [/\(son visage et ses cheveux : comme sur sa photo\)/g, '(longs cheveux châtains ondulés en queue de cheval haute, sans lunettes)']];
+function allurerV1234(o, k){
+  if(typeof o === 'string'){ if(/^[\wà-ÿ]+(-[\wà-ÿ]+)+$/.test(o) || /^(id|fiche|gid|ia|pf)$/.test(k || '')) return o; let t = o; ALLURE_V1234.forEach(([re, by]) => { t = t.replace(re, by); }); return t; }
+  if(/echange$|^pris$|^origine$/.test(k || '')) return o;
+  if(Array.isArray(o)){ for(let i = 0; i < o.length; i++) o[i] = allurerV1234(o[i], ''); return o; }
+  if(o && typeof o === 'object'){ for(const c of Object.keys(o)) o[c] = allurerV1234(o[c], c); } return o; }
+function allureJeanoV1234(){ const G = 'g-v1234-allure-jean-karine'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G);
+  const J = P.jeux.filter(j => /Jeano/i.test(j.nom || '') || j.id === 'j-exemple-jeano'), F = new Set();
+  J.forEach(j => { (j.personnages || []).forEach(id => F.add(id)); ((j.histoireIA || {}).personnages || []).forEach(x => { if(x && x.fiche) F.add(x.fiche); }); });
+  const avant = JSON.stringify([J, P.personnages]);
+  J.forEach(j => allurerV1234(j, '')); P.personnages.forEach(f => { if(f && (F.has(f.id) || /^pf-xj-/.test(f.id))) allurerV1234(f, ''); });
+  if(JSON.stringify([J, P.personnages]) !== avant) changer(true); }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1234', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
