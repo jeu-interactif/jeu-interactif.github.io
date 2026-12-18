@@ -208,18 +208,18 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V123.15</p>
-<script src="/decors/manoir.js?v=12315"></script>
-<script src="/atelier/qr.js?v=12315"></script>
-<script src="/moteur/enigmes.js?v=12315"></script>
-<script src="/moteur/sons.js?v=12315"></script>
-<script src="/moteur/parcours.js?v=12315"></script>
-<script src="/moteur/ecran.js?v=12315"></script>
-<script src="/moteur/relais.js?v=12315"></script>
-<script src="/moteur/retour.js?v=12315"></script>
-<script src="/moteur/pochette.js?v=12315"></script>
-<script src="/moteur/animatique.js?v=12315"></script>
-<script src="/moteur/croquis.js?v=12315"></script>
+<p class="ver" id="ver">V123.16</p>
+<script src="/decors/manoir.js?v=12316"></script>
+<script src="/atelier/qr.js?v=12316"></script>
+<script src="/moteur/enigmes.js?v=12316"></script>
+<script src="/moteur/sons.js?v=12316"></script>
+<script src="/moteur/parcours.js?v=12316"></script>
+<script src="/moteur/ecran.js?v=12316"></script>
+<script src="/moteur/relais.js?v=12316"></script>
+<script src="/moteur/retour.js?v=12316"></script>
+<script src="/moteur/pochette.js?v=12316"></script>
+<script src="/moteur/animatique.js?v=12316"></script>
+<script src="/moteur/croquis.js?v=12316"></script>
 <script>
 (function(){
 'use strict';
@@ -405,7 +405,7 @@ function panoCapteur(){ if(PANO.on) return; PANO.on = true;
     PANO.yaw = Math.atan2(dx, dy) / r; PANO.pitch = Math.asin(Math.max(-1, Math.min(1, dz))) / r; PANO.t = t; }, true); }
 function panoPermission(){ if(PANO.demande) return; PANO.demande = true; const D = window.DeviceOrientationEvent;   // l'iPhone demande la permission au premier toucher
   if(D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if(r === 'granted') panoCapteur(); }).catch(() => {}); else panoCapteur(); }
-function panoPoser(o, src, sphere){
+function panoPoser(o, src, sphere, bords){   // V123.16 : bords = une photo large qui ne fait pas le tour (elle s'arrête à ses bords)
   const d = document.createElement(sphere ? 'canvas' : 'div'); d.className = 'pano';
   if(!sphere) d.style.backgroundImage = 'url("' + String(src).replace(/"/g, '%22') + '")';
   o.n.prepend(d);
@@ -413,7 +413,7 @@ function panoPoser(o, src, sphere){
   let ratio = 2, yaw = 0, pitch = 0, zoom = 1, base = null, glis = null, gl = null, P = null;
   const doigts = new Map(); let pince = null;
   const i = new Image(); i.crossOrigin = 'anonymous';
-  i.onload = () => { ratio = i.naturalWidth / i.naturalHeight || 2; d.classList.toggle('tour', ratio >= 1.7); if(sphere) glPret(); }; i.src = src;
+  i.onload = () => { ratio = i.naturalWidth / i.naturalHeight || 2; d.classList.toggle('tour', ratio >= 1.7 && !bords); if(sphere) glPret(); }; i.src = src;
   const norm = v => ((v % 360) + 540) % 360 - 180;
   function glPret(){ gl = d.getContext('webgl', {premultipliedAlpha: false}); if(!gl) return;
     const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); return x; };
@@ -455,8 +455,8 @@ function panoPoser(o, src, sphere){
         gl.uniform1f(gl.getUniformLocation(P, 'pt'), -pitch * Math.PI / 180); gl.uniform1f(gl.getUniformLocation(P, 'fv'), 75 / zoom * Math.PI / 180);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
     else if(cw && ch){ let H = ch * zoom, W = H * ratio; if(W < cw * 1.4 * zoom){ W = cw * 1.4 * zoom; H = W / ratio; }   // V123.15 (Luc : « que la photo soit à la taille de l'écran ») : toute la hauteur se voit ; on ne monte ou descend qu'après s'être approché
-      const enTour = ratio >= 1.7; if(!enTour) yaw = Math.max(-35, Math.min(35, yaw));
-      const x = enTour ? (cw - W) / 2 - yaw / 360 * W : (cw - W) / 2 - yaw / 35 * (W - cw) / 2;
+      const enTour = ratio >= 1.7 && !bords, lim = bords ? 55 : 35; if(!enTour) yaw = Math.max(-lim, Math.min(lim, yaw));
+      const x = enTour ? (cw - W) / 2 - yaw / 360 * W : (cw - W) / 2 - yaw / lim * (W - cw) / 2;
       const y = (ch - H) / 2 + Math.tanh(pitch / 22) * (H - ch) / 2;   // V123.14 : freine en douceur au bord, plus de butée
       d.style.backgroundSize = W + 'px ' + H + 'px'; d.style.backgroundPosition = x + 'px ' + y + 'px'; }
     requestAnimationFrame(tour); };
@@ -473,7 +473,7 @@ function contenuImage(o, el){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
     o.n.querySelectorAll('canvas,img,video,.anim,.ecouter,.vid-ailleurs').forEach(x => { if(x.pause) try{ x.pause(); }catch(e){} x.remove(); }); clearTimeout(o.tSon);
     o.cle = cle;
-    if(im && im.type === 'photo' && im.src && el.vue360) panoPoser(o, im.src, el.vue360 === 'sphere');   // V123.12 : panoramique ou 360°
+    if(im && im.type === 'photo' && im.src && el.vue360) panoPoser(o, im.src, el.vue360 === 'sphere', el.vue360 === 'large');   // V123.12 : panoramique ou 360°
     else if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
     else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
       const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.draggable = false;
@@ -1945,7 +1945,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12315';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12316';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

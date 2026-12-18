@@ -12,7 +12,7 @@
 </style></head><body>
 <div id="vue" class="el image"></div>
 <div id="aide">Touche l’image, puis tourne ton téléphone.<br>Deux doigts écartés : s’approcher.</div>
-<div id="barre"><button data-m="pano" class="on">Panoramique</button><button data-m="sphere">360°</button></div>
+<div id="barre"><button data-m="luc" class="on">Ta classe</button><button data-m="pano">Panoramique</button><button data-m="sphere">360°</button></div>
 <script>
 const ATELIER = false, edition = false;
 const PANO = {yaw: null, pitch: null, on: false, demande: false};   /* V123.13 : la direction où regarde le dos du téléphone (stable, même tenu droit) */
@@ -25,7 +25,7 @@ function panoCapteur(){ if(PANO.on) return; PANO.on = true;
     PANO.yaw = Math.atan2(dx, dy) / r; PANO.pitch = Math.asin(Math.max(-1, Math.min(1, dz))) / r; PANO.t = t; }, true); }
 function panoPermission(){ if(PANO.demande) return; PANO.demande = true; const D = window.DeviceOrientationEvent;   // l'iPhone demande la permission au premier toucher
   if(D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if(r === 'granted') panoCapteur(); }).catch(() => {}); else panoCapteur(); }
-function panoPoser(o, src, sphere){
+function panoPoser(o, src, sphere, bords){   // V123.16 : bords = une photo large qui ne fait pas le tour (elle s'arrête à ses bords)
   const d = document.createElement(sphere ? 'canvas' : 'div'); d.className = 'pano';
   if(!sphere) d.style.backgroundImage = 'url("' + String(src).replace(/"/g, '%22') + '")';
   o.n.prepend(d);
@@ -33,7 +33,7 @@ function panoPoser(o, src, sphere){
   let ratio = 2, yaw = 0, pitch = 0, zoom = 1, base = null, glis = null, gl = null, P = null;
   const doigts = new Map(); let pince = null;
   const i = new Image(); i.crossOrigin = 'anonymous';
-  i.onload = () => { ratio = i.naturalWidth / i.naturalHeight || 2; d.classList.toggle('tour', ratio >= 1.7); if(sphere) glPret(); }; i.src = src;
+  i.onload = () => { ratio = i.naturalWidth / i.naturalHeight || 2; d.classList.toggle('tour', ratio >= 1.7 && !bords); if(sphere) glPret(); }; i.src = src;
   const norm = v => ((v % 360) + 540) % 360 - 180;
   function glPret(){ gl = d.getContext('webgl', {premultipliedAlpha: false}); if(!gl) return;
     const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); return x; };
@@ -75,8 +75,8 @@ function panoPoser(o, src, sphere){
         gl.uniform1f(gl.getUniformLocation(P, 'pt'), -pitch * Math.PI / 180); gl.uniform1f(gl.getUniformLocation(P, 'fv'), 75 / zoom * Math.PI / 180);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
     else if(cw && ch){ let H = ch * zoom, W = H * ratio; if(W < cw * 1.4 * zoom){ W = cw * 1.4 * zoom; H = W / ratio; }   // V123.15 (Luc : « que la photo soit à la taille de l'écran ») : toute la hauteur se voit ; on ne monte ou descend qu'après s'être approché
-      const enTour = ratio >= 1.7; if(!enTour) yaw = Math.max(-35, Math.min(35, yaw));
-      const x = enTour ? (cw - W) / 2 - yaw / 360 * W : (cw - W) / 2 - yaw / 35 * (W - cw) / 2;
+      const enTour = ratio >= 1.7 && !bords, lim = bords ? 55 : 35; if(!enTour) yaw = Math.max(-lim, Math.min(lim, yaw));
+      const x = enTour ? (cw - W) / 2 - yaw / 360 * W : (cw - W) / 2 - yaw / lim * (W - cw) / 2;
       const y = (ch - H) / 2 + Math.tanh(pitch / 22) * (H - ch) / 2;   // V123.14 : freine en douceur au bord, plus de butée
       d.style.backgroundSize = W + 'px ' + H + 'px'; d.style.backgroundPosition = x + 'px ' + y + 'px'; }
     requestAnimationFrame(tour); };
@@ -84,9 +84,9 @@ function panoPoser(o, src, sphere){
 }
 
 const vue = document.getElementById('vue');
-function montrer(m){ vue.innerHTML = ''; panoPoser({n: vue}, m === 'sphere' ? 'classe-360.jpg?2' : 'classe-panoramique.jpg', m === 'sphere');
+function montrer(m){ vue.innerHTML = ''; panoPoser({n: vue}, m === 'luc' ? 'classe-luc.jpg' : m === 'sphere' ? 'classe-360.jpg?2' : 'classe-panoramique.jpg', m === 'sphere', m === 'luc');
   document.querySelectorAll('#barre button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); }
 document.getElementById('barre').addEventListener('click', ev => { const b = ev.target.closest('button'); if(b){ panoPermission(); montrer(b.dataset.m); } });
-montrer('pano');
+montrer('luc');
 setTimeout(() => document.getElementById('aide').style.opacity = .0, 9000);
 </script></body></html>
