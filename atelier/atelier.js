@@ -618,7 +618,8 @@ function normFond(x, d){   // un fond : {id, nom, couleur, image} ; celui de la 
    version (où est le milieu de ce qu'on voit, en % de l'image : 0 = son bord gauche ou haut, 50 = son milieu) */
 function cadreDe(c){
   const r = {}, n = v => Math.max(0, Math.min(100, Math.round(+v*10)/10));   // V63 : au dixième (la flèche tenue glisse en douceur)
-  ['tel', 'pc'].forEach(f => { const v = c && typeof c === 'object' && c[f]; if(v && isFinite(v.x) && isFinite(v.y) && (+v.x !== 50 || +v.y !== 50)) r[f] = {x: n(v.x), y: n(v.y)}; });
+  ['tel', 'pc'].forEach(f => { const v = c && typeof c === 'object' && c[f]; if(!v) return; const x = isFinite(v.x) ? n(v.x) : 50, y = isFinite(v.y) ? n(v.y) : 50, z = isFinite(v.z) ? Math.max(100, Math.min(400, Math.round(+v.z))) : 100;   // V123.10 : z, l'agrandissement (« Intérieur », 100 à 400 %)
+    if(x !== 50 || y !== 50 || z > 100) r[f] = Object.assign({x, y}, z > 100 ? {z} : {}); });
   return Object.keys(r).length ? {cadre: r} : {};
 }
 function normPage(p){
@@ -2553,7 +2554,7 @@ function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossi
     const v = (F.cadre && F.cadre[format]) || {x: 50, y: 50}, b = (d, t, l) => `<button type="button" class="ot-b${d === 'c' ? '' : ' tenir'}" data-fcad="${d}" aria-label="${esc(l)}" title="${esc(l)}">${t}</button>`;
     $('fondZone').insertAdjacentHTML('beforeend', `<div class="ligne-pas q-cadrage" id="fondCadre"><span class="lib-pas">Le cadrage ${format === 'tel' ? 'sur le téléphone' : 'sur l’ordinateur'}</span>`
       + `<span class="joy" role="group" aria-label="L’image dans l’écran">${b('h', '▲', 'L’image vers le haut')}${b('g', '◀', 'L’image vers la gauche')}${b('c', '⊙', 'L’image au milieu')}${b('d', '▶', 'L’image vers la droite')}${b('b', '▼', 'L’image vers le bas')}</span>`
-      + `<span class="q-val"></span></div>`);
+      + `<span class="q-val"></span><span class="lib-pas">Intérieur</span><div id="fondInt"></div></div>`);   // V123.10 (Luc, 18/12 : « agrandir la photo qui était à l'intérieur […] comme dans Images […] intérieur 100 % »)
     // V63 (Luc : « trop d'un coup et trop grands […] quand on garde appuyé, c'est un déplacement qui se fait fluide et régulier ») : 1 % par toucher ;
     // tenue, la flèche fait glisser l'image (10 % par seconde), l'aperçu suit en direct ; lâchée, c'est gardé
     const zc = $('fondCadre'), val = zc.querySelector('.q-val'), iF = p.fonds.indexOf(F), DIR = {g: [1, 0], d: [-1, 0], h: [0, 1], b: [0, -1]};   // l'image vers la gauche : on voit plus de sa droite
@@ -2561,10 +2562,11 @@ function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossi
     const dire = w => { val.textContent = w.x === 50 && w.y === 50 ? 'au milieu' : Math.round(w.x) + ' % · ' + Math.round(w.y) + ' %'; };
     const garder = w => { const c = cadreDe(Object.assign({}, F.cadre, {[format]: w})).cadre; if(c) F.cadre = c; else delete F.cadre; changer(true); };
     dire(lire());
+    pas($('fondInt'), () => +lire().z || 100, v => { const w = lire(); w.z = v; garder(w); const m = M(); if(m && m.cadrerFond) m.cadrerFond(iF, w.x, w.y, v); }, {mini: 100, maxi: 400, saut: 5, unite: ' %'});
     zc.addEventListener('pointerdown', ev => {
       const t = ev.target.closest('[data-fcad]'), D = t && DIR[t.dataset.fcad]; if(!D) return;
       const w = lire(), m = M();
-      tenir(ev, t, {pas: 1, vitesse: 10, bouger: d => { w.x = bord(w.x + D[0]*d); w.y = bord(w.y + D[1]*d); dire(w); if(m && m.cadrerFond) m.cadrerFond(iF, w.x, w.y); }, fin: () => garder(w)});
+      tenir(ev, t, {pas: 1, vitesse: 10, bouger: d => { w.x = bord(w.x + D[0]*d); w.y = bord(w.y + D[1]*d); dire(w); if(m && m.cadrerFond) m.cadrerFond(iF, w.x, w.y, w.z); }, fin: () => garder(w)});
     });
     zc.onclick = ev => {
       const t = ev.target.closest('[data-fcad]'); if(!t) return;
@@ -10014,7 +10016,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1239', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12310', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10195,7 +10197,7 @@ function videoAccueilV1238(){ const G = 'g-v1238-video-accueil'; if(!P || !Array
   e.image = VIDEO_V1238.id; e.son = true; if(/deux grands anneaux dorés/.test(e.montrer || '')) e.montrer = String(e.montrer).replace(/, cour avec deux grands anneaux dorés/, ', la cour pavée').replace(/ Sous-titres tout en bas de l'image\./, '');
   changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1239', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12310', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
