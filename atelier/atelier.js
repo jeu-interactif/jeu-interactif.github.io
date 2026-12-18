@@ -3326,7 +3326,7 @@ function rendreFiche(){
     if($('fCleT')) seg($('fCleT'), Object.entries(Enigmes.TAILLE_CLE).map(([k]) => [k, k[0].toUpperCase() + k.slice(1)]), () => (Object.entries(Enigmes.TAILLE_CLE).find(([k, l]) => l === C0().l) || [''])[0], v => poser(C => { C.l = Enigmes.TAILLE_CLE[v]; }, true));
     ['De', 'A'].forEach(q => { const n = $('fCle' + q); if(n) n.oninput = () => poser(C => { C[q === 'De' ? 'de' : 'a'] = Math.max(0, +n.value || 0); }); }); }
   if($('fFoisTxt')) $('fFoisTxt').oninput = ev => { const t = ev.target.value.replace(/\n/g, ' '); if(t.trim()) e.foisTexte = t; else delete e.foisTexte; changer(); };
-  if($('f360')) seg($('f360'), [['', 'Normale'], ['pano', 'Panoramique'], ['sphere', '360°']], () => e.vue360 === true ? 'pano' : (e.vue360 || ''), v => { if(v) e.vue360 = v; else delete e.vue360; changer(true); rendreFiche(); });   // V123.12 : panoramique (on tourne à gauche, à droite) ou 360° (aussi le plafond et le sol)
+  if($('f360')) seg($('f360'), [['', 'Normale'], ['large', 'Large'], ['pano', 'Panoramique'], ['sphere', '360°']], () => e.vue360 === true ? 'pano' : (e.vue360 || ''), v => { if(v) e.vue360 = v; else delete e.vue360; changer(true); rendreFiche(); });   // V123.12 : panoramique (on tourne à gauche, à droite) ou 360° (aussi le plafond et le sol)
   if($('fSon')) seg($('fSon'), [[false, 'Sans, en boucle'], [true, 'Avec, une fois']], () => !!e.son, v => { if(v) e.son = true; else delete e.son; changer(true); rendreFiche(); });   // V95 : avec le son, « Envoyer vers » se règle dessous   // V35 : un personnage qui parle
   if(dessin){
     const r = $('fReglages');
@@ -10025,7 +10025,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12315', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12316', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10206,7 +10206,7 @@ function videoAccueilV1238(){ const G = 'g-v1238-video-accueil'; if(!P || !Array
   e.image = VIDEO_V1238.id; e.son = true; if(/deux grands anneaux dorés/.test(e.montrer || '')) e.montrer = String(e.montrer).replace(/, cour avec deux grands anneaux dorés/, ', la cour pavée').replace(/ Sous-titres tout en bas de l'image\./, '');
   changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12315', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12316', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
@@ -11599,7 +11599,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#imNom', 'Son nom', 'Touche-le pour l\'écrire : le nom de cette image sur cette page. Efface-le : elle reprend le nom de la galerie.'],
   ['#fAnime', 'Animée ou fixe', 'Animée : elle bouge (le dessin : les nuages, les fenêtres, les hiboux… ; la vidéo tourne en boucle). Fixe : une image arrêtée.'],
   ['.dd-voix .dd-btn', 'La voix', 'La voix qui lit ce texte : le joueur touche le petit micro à côté. Touche-la : la liste s’ouvre ; touche une voix : elle est choisie et lit le texte, la liste reste ouverte pour en essayer d’autres. À gauche, les voix du téléphone ou de l’ordinateur (elles changent un peu d’un appareil à l’autre) ; à droite, les voix enregistrées (les sons de la galerie).'],   // V36, V63
-  ['#f360', 'Sa forme', 'Panoramique : le joueur regarde la pièce comme par une fenêtre ; en tournant son téléphone (ou en glissant le doigt, la souris), il voit le reste, à gauche et à droite. 360° : il voit aussi le plafond et le sol (une photo sphérique, deux fois plus large que haute). Deux doigts écartés : il s’approche.'],
+  ['#f360', 'Sa forme', 'Large : une photo plus large que l’écran ; en tournant son téléphone, le joueur la parcourt, elle s’arrête à ses bords. Panoramique : le joueur regarde la pièce comme par une fenêtre ; en tournant son téléphone (ou en glissant le doigt, la souris), il voit le reste, à gauche et à droite. 360° : il voit aussi le plafond et le sol (une photo sphérique, deux fois plus large que haute). Deux doigts écartés : il s’approche.'],
   ['#fSon', 'Le son', 'Sans : la vidéo tourne en boucle, muette. Avec : quand le joueur arrive sur la page, elle se joue une fois, avec le son (un personnage qui parle) ; à la fin, ↻ pour la réécouter.'],
   ['#fReglages', 'Ses réglages', 'L\'heure, les nuages, la brume… pour cette image, sur cette page. La galerie garde les siens.'],
   ['#fPlein', 'En fond', 'Oui : l\'image couvre tout l\'écran, derrière tout le reste.'],
