@@ -1090,9 +1090,13 @@ const K_VU_IDS = 'atelier-vu-ids';
    deux ateliers ouverts en même temps (son ordinateur et un autre onglet) : le plus récent remplaçait TOUT l'autre, et la page « Vidéo d'accueil » écrite sur l'autre a disparu.
    Maintenant, ce que l'autre avait AJOUTÉ depuis le dernier travail commun (jeux, pages, éléments, images, fiches, chapitres) est gardé dans celui qui gagne.
    « Le dernier travail commun » : les ids vus au dernier envoi ou à la dernière reprise (K_VU_IDS) ; ce qui a été supprimé d'un côté ne revient pas. */
-const idsDe = o => { const L = []; (o.jeux || []).forEach(j => { L.push('j:' + j.id); (j.pages || []).concat(j.cote || []).forEach(p => { L.push('p:' + p.id); (p.elements || []).forEach(e => L.push('e:' + p.id + '/' + e.id)); }); (j.images || []).forEach(i => L.push('ji:' + j.id + '/' + i)); });
+const idsDe = o => { const L = []; (o.jeux || []).forEach(j => { L.push('j:' + j.id); (j.pages || []).concat(j.cote || []).forEach(p => { L.push('p:' + p.id); (p.elements || []).forEach(e => L.push('e:' + p.id + '/' + e.id)); }); (j.images || []).forEach(i => L.push('ji:' + j.id + '/' + i)); casesDe(j).forEach(c => L.push(c.cle)); });
   (o.images || []).forEach(i => L.push('i:' + i.id)); (o.personnages || []).forEach(f => f && L.push('f:' + f.id)); (o.chapitres || []).forEach(c => L.push('c:' + c.id)); (o.corbeille || []).forEach(c => c && c.jeu && L.push('j:' + c.jeu.id)); return L; };
 const marquerVu = (m, o) => { try{ localStorage.setItem(K_VU, m || ''); if(o) localStorage.setItem(K_VU_IDS, JSON.stringify(idsDe(o))); }catch(e){} };
+/* V123.3 : les cases d'images d'un personnage (ses images dessinées, ses pions, ses photos de base) : une case remplie sur un appareil n'est plus vidée par l'autre */
+function casesDe(j){ const L = []; ((j.histoireIA || {}).personnages || []).forEach(x => { if(x && x.id && x.dessins) Object.keys(x.dessins).forEach(k => { if(x.dessins[k]) L.push({cle: 'd:' + j.id + '/' + x.id + '/' + k + '=' + x.dessins[k], o: x, k, v: x.dessins[k], ou: 'dessins', id: x.id}); }); });
+  (j.gens || []).forEach(g => { if(g && g.id && g.photos && typeof g.photos === 'object') Object.keys(g.photos).forEach(k => { if(g.photos[k]) L.push({cle: 'g:' + j.id + '/' + g.id + '/' + k + '=' + g.photos[k], o: g, k, v: g.photos[k], ou: 'photos', id: g.id}); }); });
+  return L; }
 function fusionAjouts(dest, src){ let vu; try{ vu = new Set(JSON.parse(localStorage.getItem(K_VU_IDS) || 'null') || []); }catch(e){ vu = new Set(); } if(!vu.size || !dest || !src) return 0;
   const la = new Set(idsDe(dest)), neuf = k => !vu.has(k) && !la.has(k), cl = x => JSON.parse(JSON.stringify(x)); let n = 0;
   (src.jeux || []).forEach(js => { const jd = (dest.jeux || []).find(x => x.id === js.id);
@@ -1102,7 +1106,12 @@ function fusionAjouts(dest, src){ let vu; try{ vu = new Set(JSON.parse(localStor
       if(!pd){ if(!neuf('p:' + ps.id)) return; const av = i ? (jd.pages || []).findIndex(x => x.id === js.pages[i - 1].id) : -1; jd.pages.splice(av + 1, 0, cl(ps)); n++; return; }
       (ps.elements || []).forEach(es => { if(!neuf('e:' + ps.id + '/' + es.id)) return; pd.elements = pd.elements || []; pd.elements.push(cl(es));
         ['tel', 'pc'].forEach(f => { const m = ps.mises && ps.mises[f] && ps.mises[f][es.id]; if(m){ pd.mises = pd.mises || {tel: {}, pc: {}}; pd.mises[f] = pd.mises[f] || {}; pd.mises[f][es.id] = cl(m); } }); n++; }); });
-    (js.images || []).forEach(i => { if(neuf('ji:' + js.id + '/' + i)){ jd.images = jd.images || []; jd.images.push(i); n++; } }); });
+    (js.images || []).forEach(i => { if(neuf('ji:' + js.id + '/' + i)){ jd.images = jd.images || []; jd.images.push(i); n++; } });
+    const casesD = casesDe(jd);
+    casesDe(js).forEach(c => { if(!neuf(c.cle)) return; const d = casesD.find(x => x.ou === c.ou && x.id === c.id && x.k === c.k);
+      if(d && !vu.has(d.cle)) return;   // les deux appareils ont changé cette case : le plus récent la garde
+      const L = c.ou === 'dessins' ? ((jd.histoireIA || {}).personnages || []) : (jd.gens || []), o = L.find(x => x && x.id === c.id); if(!o) return;
+      o[c.ou] = o[c.ou] || {}; o[c.ou][c.k] = c.v; n++; }); });
   [['images', 'i:'], ['personnages', 'f:'], ['chapitres', 'c:']].forEach(([k, pre]) => (src[k] || []).forEach(x => { if(x && neuf(pre + x.id)){ dest[k] = dest[k] || []; dest[k].push(cl(x)); n++; } }));
   return n; }
 let tApp = 0, dernier = '';
@@ -6791,7 +6800,7 @@ function rendreListeH(id){   // V92 : « Personnage 1, 2… ＋ » ou « Tableau
       + (L.k === 'personnages' && c === 'role' && window.Parcours ? photosPerso(j, H, x) + dessinsPerso(j, H, x) : '')).join('')
     + (L.k === 'personnages' ? `<label class="champ"><span class="lib">Son pion (sa figurine vue de dessus, pour le plan)</span><textarea rows="2" data-lch="pion" placeholder="${esc(PERSO_IM[2][2])}">${esc(x.pion || '')}</textarea></label>` : '')   /* V118 (Luc, 17/12 : « dans le tableau des personnages, tu n'aurais pas enlevé le pion ? ») : son pion, visible dans son onglet */
     + (L.k === 'personnages' ? (([c, lib, r, ph]) => `<label class="champ"><span class="lib">${lib}</span><textarea rows="${r}" class="t1" data-lch="${c}" placeholder="${esc(ph)}">${esc(x[c])}</textarea></label>`)(L.ch.find(y => y[0] === 'rang')) : '')   // V114 : dans l'ordre de Luc : prénom, âge, détails, photos, allure, principal ou secondaire
-    + htmlFlowItem(j, H, id, x) + '</div>';   // V104 partie C : ses images (et ses vidéos), chacune avec ses photos d'origine et ses images créées
+    + (L.k === 'personnages' ? '' : htmlFlowItem(j, H, id, x)) + '</div>';   /* V123.3 (Luc, 18/12 : « 5 séries d'affilée […] je pense que ça, c'est inutile. Je pense qu'on pourrait s'arrêter au terme personnage principal ou secondaire ») : l'onglet d'un personnage finit à « Principal ou secondaire » ; ses demandes d'images restent calculées (demandesFlow) */ // V104 partie C : ses images (et ses vidéos), chacune avec ses photos d'origine et ses images créées
   z.innerHTML = h;
   z.querySelectorAll('[data-lch]').forEach(t => t.oninput = () => { const y = trouver(H[L.k], t.closest('[data-lit]').dataset.lit); if(y){ y[t.dataset.lch] = t.value;
     if(L.k === 'personnages'){ const g = gensDePerso(j, H, y, false), c = {nom: 'prenom', age: 'age', role: 'details'}[t.dataset.lch]; if(g && c) g[c] = t.value; }   // V114 : la personne du jeu suit son onglet
@@ -9955,7 +9964,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1232', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1233', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10071,7 +10080,7 @@ function retourAccueilV1232(){ const G = 'g-v1232-video-accueil'; if(!P || !Arra
   R.images.slice().reverse().forEach(id => { if(ids.has(id) && !j.images.includes(id)){ j.images.unshift(id); ch = true; } });
   if(ch){ changer(true); try{ rendreMenu(); }catch(e){} } }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1232', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1233', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
