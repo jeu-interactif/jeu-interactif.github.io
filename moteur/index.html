@@ -208,18 +208,18 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V123.12</p>
-<script src="/decors/manoir.js?v=12312"></script>
-<script src="/atelier/qr.js?v=12312"></script>
-<script src="/moteur/enigmes.js?v=12312"></script>
-<script src="/moteur/sons.js?v=12312"></script>
-<script src="/moteur/parcours.js?v=12312"></script>
-<script src="/moteur/ecran.js?v=12312"></script>
-<script src="/moteur/relais.js?v=12312"></script>
-<script src="/moteur/retour.js?v=12312"></script>
-<script src="/moteur/pochette.js?v=12312"></script>
-<script src="/moteur/animatique.js?v=12312"></script>
-<script src="/moteur/croquis.js?v=12312"></script>
+<p class="ver" id="ver">V123.13</p>
+<script src="/decors/manoir.js?v=12313"></script>
+<script src="/atelier/qr.js?v=12313"></script>
+<script src="/moteur/enigmes.js?v=12313"></script>
+<script src="/moteur/sons.js?v=12313"></script>
+<script src="/moteur/parcours.js?v=12313"></script>
+<script src="/moteur/ecran.js?v=12313"></script>
+<script src="/moteur/relais.js?v=12313"></script>
+<script src="/moteur/retour.js?v=12313"></script>
+<script src="/moteur/pochette.js?v=12313"></script>
+<script src="/moteur/animatique.js?v=12313"></script>
+<script src="/moteur/croquis.js?v=12313"></script>
 <script>
 (function(){
 'use strict';
@@ -395,10 +395,14 @@ function toucherVideo(o, son){ const n = o.n, v = n.querySelector(':scope > vide
   n.style.cursor = 'pointer'; n.onclick = ev => { if(ev.target.closest && ev.target.closest('button, .ecouter, .vid-ailleurs')) return; ev.stopPropagation(); if(v.paused || v.ended){ if(v.ended) try{ v.currentTime = 0; }catch(e){} const j = v.play(); if(j && j.catch) j.catch(() => {}); } else v.pause(); maj(); }; }
 /* V123.12 (Luc, 18/12 : « une image fixe dans laquelle on regarde dans le téléphone et quand le téléphone tourne à droite […] on croit qu'on la voit à partir du téléphone ») :
    la photo est une fenêtre : le gyroscope (deviceorientation) la fait tourner ; au doigt ou à la souris, on la glisse. Une photo panoramique (au moins 1,8 fois plus large que haute) fait le tour complet. */
-const PANO = {a: null, b: null, on: false, demande: false};
+const PANO = {yaw: null, pitch: null, on: false, demande: false};   /* V123.13 : la direction où regarde le dos du téléphone (stable, même tenu droit) */
 function panoCapteur(){ if(PANO.on) return; PANO.on = true;
-  addEventListener('deviceorientation', ev => { if(ev.alpha == null && ev.webkitCompassHeading == null) return;
-    PANO.a = ev.webkitCompassHeading != null ? -ev.webkitCompassHeading : ev.alpha; PANO.b = ev.beta; }, true); }
+  addEventListener('deviceorientation', ev => { if(ev.alpha == null || ev.beta == null || ev.gamma == null) return;
+    const r = Math.PI / 180, a = ev.alpha * r, b = ev.beta * r, g = ev.gamma * r, cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
+    const R = [cA*cG - sA*sB*sG, -cB*sA, cA*sG + cG*sA*sB,  cG*sA + cA*sB*sG, cA*cB, sA*sG - cA*cG*sB,  -cB*sG, sB, cB*cG];   // repère du téléphone → est, nord, haut
+    const t = (((screen.orientation && screen.orientation.angle) || window.orientation || 0) * r);   // écran tourné : on ne s'en sert pas pour la direction du dos, seulement pour la stabilité
+    const dx = -R[2], dy = -R[5], dz = -R[8];   // le dos du téléphone (−Z)
+    PANO.yaw = Math.atan2(dx, dy) / r; PANO.pitch = Math.asin(Math.max(-1, Math.min(1, dz))) / r; PANO.t = t; }, true); }
 function panoPermission(){ if(PANO.demande) return; PANO.demande = true; const D = window.DeviceOrientationEvent;   // l'iPhone demande la permission au premier toucher
   if(D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if(r === 'granted') panoCapteur(); }).catch(() => {}); else panoCapteur(); }
 function panoPoser(o, src, sphere){
@@ -440,8 +444,9 @@ function panoPoser(o, src, sphere){
     d.addEventListener('pointerup', fin); d.addEventListener('pointercancel', fin);
     d.addEventListener('wheel', ev => { ev.preventDefault(); zoom = Math.max(1, Math.min(3, zoom * (ev.deltaY < 0 ? 1.1 : 1/1.1))); }, {passive: false}); }
   const tour = () => { if(!d.isConnected) return;
-    if(PANO.a != null && !glis && !pince && !edition){ if(!base) base = {a: PANO.a, yaw}; yaw = base.yaw - norm(PANO.a - base.a);
-      if(PANO.b != null) pitch = sphere ? Math.max(-85, Math.min(85, PANO.b - 90)) : Math.max(-30, Math.min(30, (PANO.b - 90) * .8)); }
+    if(PANO.yaw != null && !glis && !pince && !edition){ if(!base) base = {a: PANO.yaw, yaw};
+      const cible = base.yaw + norm(PANO.yaw - base.a), cp = sphere ? Math.max(-85, Math.min(85, PANO.pitch)) : Math.max(-30, Math.min(30, PANO.pitch * .8));
+      yaw += norm(cible - yaw) * .22; pitch += (cp - pitch) * .22; }   // lissé : plus d'à-coups
     const cw = d.clientWidth, ch = d.clientHeight;
     if(cw && ch && sphere){ if(gl && P){ const dp = Math.min(2, devicePixelRatio || 1), w = Math.round(cw * dp), h = Math.round(ch * dp);
         if(d.width !== w || d.height !== h){ d.width = w; d.height = h; } gl.viewport(0, 0, w, h);
@@ -1939,7 +1944,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12312';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12313';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
