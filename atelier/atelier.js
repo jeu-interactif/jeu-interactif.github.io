@@ -10003,7 +10003,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1237', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1238', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10172,8 +10172,19 @@ function fondAccueilV1237(){ const G = 'g-v1237-fond-accueil'; if(!P || !Array.i
   (j.pages || []).slice(1).forEach(p => { const F = (p.fonds || [])[0]; if(!F || (F.image && trouver(P.images, F.image))) return;
     if(/^L’image principale du jeu/.test(F.montrer || '') || p.id === 'pgmxs3xk6o22e'){ F.commun = true; F.image = ''; delete F.vide; } });
   changer(true); }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1237', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+/* V123.8 (Luc, 18/12 : « je voudrais que tu fasses la vidéo qui a été expliquée dans la vidéo d'accueil ») : la vidéo faite dans Flow (6 plans Veo Lite, 60 crédits accordés),
+   montée en une (45 s) : l'orage, les nuages s'ouvrent sur l'école dans la brume du soir, le tour du château, Lise et Adrien sur l'allée, la grande porte au hibou endormi */
+const VIDEO_V1238 = {id: 'i-acc-video', nom: 'La rentrée sous l’orage (vidéo d’accueil)', type: 'video', fichier: 'images/i-acc-video.mp4', sha: '934e380a17350386cde52b2f8ade02eaacdaa234',
+  affiche: 'images/i-acc-video.jpg', shaAffiche: '54f4ef0ee1d6a3d7bfaf66c7d4c551700fd74f39', vignette: 'images/i-acc-video-v.jpg'};
+function videoAccueilV1238(){ const G = 'g-v1238-video-accueil'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return;
+  const j = P.jeux.find(x => x.id === 'j-exemple-jeano'), p = j && (j.pages || []).find(x => x.id === 'pgmxs3xk6o22e'), e = p && (p.elements || []).find(x => x.id === 'emxs3ycpy5pu'); if(!e) return; P.graines.push(G);
+  if(e.image && trouver(P.images, e.image)) return;
+  const ch = chapJeu(j); if(!trouver(P.images, VIDEO_V1238.id)) P.images.splice(finChapitre(ch), 0, Object.assign({}, VIDEO_V1238, {chapitre: ch}));
+  if(!Array.isArray(j.images)) j.images = []; if(!j.images.includes(VIDEO_V1238.id)) j.images.push(VIDEO_V1238.id);
+  e.image = VIDEO_V1238.id; e.son = true; if(/deux grands anneaux dorés/.test(e.montrer || '')) e.montrer = String(e.montrer).replace(/, cour avec deux grands anneaux dorés/, ', la cour pavée').replace(/ Sous-titres tout en bas de l'image\./, '');
+  changer(true); }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); fichesDepuisCases(); return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=1238', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
