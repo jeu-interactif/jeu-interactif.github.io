@@ -7064,9 +7064,20 @@ document.addEventListener('click', ev => { const t = ev.target.closest && ev.tar
   if(t.dataset.plp){ ouvrirPlanche(t.dataset.plp); return; }
   if(t.dataset.pltout){ PL_TOUT = !PL_TOUT; ouvrirPlanche(t.dataset.pltout); return; }
   const g = v.querySelector('.pl-grand');
-  if(t.dataset.plv){ const im = trouver(P.images, t.dataset.plv); if(!im) return; g.innerHTML = `<img alt="" src="${esc(srcImage(im))}"><p>${esc(im.nom)}</p><small>Touche pour revenir à la planche</small>`; g.hidden = false; return; }
-  if(ev.target.closest('.pl-grand')){ g.hidden = true; } }, true);
-document.addEventListener('keydown', ev => { const v = document.getElementById('plancheVoile'); if(ev.key !== 'Escape' || !v || v.hidden) return; const g = v.querySelector('.pl-grand'); if(g && !g.hidden) g.hidden = true; else v.hidden = true; });
+  if(t.dataset.plv){ plMontrer(v, t.dataset.plv); return; }
+  const n = ev.target.closest('[data-plnav]'); if(n){ ev.stopPropagation(); plPas(v, +n.dataset.plnav); return; }
+  if(ev.target.closest('.pl-gx') || ev.target === g){ g.hidden = true; } }, true);
+/* V123.66 (Luc : « la touche qui va à droite, à gauche, pour aller de photo en photo […] la petite croix en haut à droite ») : l'image en grand défile (‹ ›, flèches du clavier, glisser du doigt) et se ferme par ✕ */
+function plListe(v){ return [...v.querySelectorAll('.pl-grille [data-plv], [data-plv]')].map(b => b.dataset.plv).filter((x, i, A) => A.indexOf(x) === i); }
+function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector('.pl-grand'); if(!im || !g) return; const L = plListe(v), k = L.indexOf(id);
+  g.dataset.cur = id;
+  g.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button>${L.length > 1 ? '<button type="button" class="pl-nav pl-g" data-plnav="-1" aria-label="Image précédente">‹</button><button type="button" class="pl-nav pl-d" data-plnav="1" aria-label="Image suivante">›</button>' : ''}<img alt="" src="${esc(srcImage(im))}"><p>${esc(im.nom)}</p><small>${k + 1} sur ${L.length}</small>`; g.hidden = false; }
+function plPas(v, d){ const g = v.querySelector('.pl-grand'), L = plListe(v); if(!g || !L.length) return; const k = L.indexOf(g.dataset.cur); plMontrer(v, L[(k + d + L.length) % L.length]); }
+document.addEventListener('keydown', ev => { const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return; const g = v.querySelector('.pl-grand'), ouvert = g && !g.hidden;
+  if(ouvert && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')){ ev.preventDefault(); plPas(v, ev.key === 'ArrowRight' ? 1 : -1); return; }
+  if(ev.key !== 'Escape') return; if(ouvert) g.hidden = true; else v.hidden = true; });
+{ let x0 = null; document.addEventListener('touchstart', ev => { x0 = ev.target.closest && ev.target.closest('.pl-grand') ? ev.touches[0].clientX : null; }, {passive: true});
+  document.addEventListener('touchend', ev => { if(x0 == null) return; const dx = ev.changedTouches[0].clientX - x0; x0 = null; if(Math.abs(dx) > 50){ const v = document.getElementById('plancheVoile'); if(v) plPas(v, dx < 0 ? 1 : -1); } }, {passive: true}); }
 /* V123.53 (Luc, 19/12 : « un essai en donnant les consignes à l'IA de l'atelier, et il faut qu'il range toutes les photos au bon endroit […] qu'il redémarre des 8 photos
    qu'on a en stock […] les tenues […] retenues dans le jeu au cas où ce jeu soit réutilisé […] en donnant uniquement la consigne qui prépare le personnage, tout arrive au bon
    endroit ») : PRÉPARER UN PERSONNAGE AVEC CHATGPT, la même méthode que Claude pour Jean, Adrien, Lise et Karine (`Méthode univers d'images.md`) :
