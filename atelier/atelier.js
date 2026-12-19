@@ -1019,7 +1019,8 @@ function completer0(p){
   if(p.format !== 3) return o;
   o.enregistre = p.enregistre || null; o.modifie = p.modifie || null; o.idees = typeof p.idees === 'string' ? p.idees : '';
   o.images = (tableau(p.images) || o.images).map(normImage);
-  o.chapitres = (tableau(p.chapitres) || []).map(c => ({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre', parent: typeof c.parent === 'string' ? c.parent : ''}));
+  o.chapitres = (tableau(p.chapitres) || []).map(c => Object.assign({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre', parent: typeof c.parent === 'string' ? c.parent : ''},   // V123.76 : un lieu garde sa sorte, ses côtés et son modèle
+    /^(piece|dehors)$/.test(c.sorte) ? {sorte: c.sorte} : {}, Array.isArray(c.cotes) ? {cotes: c.cotes.filter(x => Array.isArray(x) && x.length === 2).map(x => [String(x[0]), String(x[1])])} : {}, typeof c.ref === 'string' ? {ref: c.ref} : {}));
   normChapitres(o);
   o.chapSons = (tableau(p.chapSons) || []).map(c => ({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre'}));   // V111 : les chapitres de la Galerie des sons
   if(p.sonsListe && typeof p.sonsListe === 'object') o.sonsListe = p.sonsListe; if(p.sonsCaches && typeof p.sonsCaches === 'object') o.sonsCaches = p.sonsCaches;   // V122.5 : la liste des sons de Luc
@@ -8536,7 +8537,7 @@ function dehorsV12372(){ const G = 'g-v12372-dehors'; if(!P || !Array.isArray(P.
   const v = trouver(P.chapitres, 'ch-xl-dehors'); if(v){ v.nom = 'L’école vue de dehors (anciennes)'; v.parent = trouver(P.chapitres, 'ch-xl-lieux').parent; }
   DEHORS_V12372.slice().reverse().forEach(c => { if(P.chapitres.some(x => x.id === c.id)) return; const i = P.chapitres.findIndex(x => x.parent === 'ch-xl-lieux');
     P.chapitres.splice(i < 0 ? P.chapitres.length : i, 0, {id: c.id, nom: c.nom, parent: 'ch-xl-lieux', sorte: 'dehors', cotes: c.cotes, ref: 'i-xl-dehors-2'}); }); }
-async function faireCotes(g){ const j = jeuCourant(), ch = trouver(P.chapitres || [], g.chap); if(!j || !ch || !ch.cotes || AMB_EN) return; const base = ambBase(g.sorte), {M} = grilleLieu(g);
+async function faireCotes(g){ const j = jeuCourant(), ch = chLieu(g.chap); if(!j || !ch || !ch.cotes || AMB_EN) return; const base = ambBase(g.sorte), {M} = grilleLieu(g);
   const Q = ch.cotes.filter(([c]) => !M[c + '|' + base]); if(!Q.length) return; AMB_EN = g.chap; let n = 0, rates = 0;
   const r0 = ch.ref && trouver(P.images, ch.ref), porte = trouver(P.images, (lieuxChatGPT().map(x => grilleLieu(x).M['1. La porte|Midi']).find(Boolean) || {}).id);
   etat('ChatGPT fait « ' + g.nom + ' » (0 sur ' + Q.length + ')…', 'ok'); ouvrirPlancheG('l', g.cle);
@@ -8549,11 +8550,13 @@ async function faireCotes(g){ const j = jeuCourant(), ch = trouver(P.chapitres |
   AMB_EN = ''; etat('« ' + g.nom + ' » : ' + n + ' côté' + (n > 1 ? 's' : '') + ' fait' + (n > 1 ? 's' : '') + ' ✓' + (rates ? ' (' + rates + ' raté' + (rates > 1 ? 's' : '') + ')' : ''), rates ? 'err' : 'ok');
   const v = document.getElementById('plancheVoile'); if(v && !v.hidden) ouvrirPlancheG('l', g.cle); }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-cotg]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); const g = (MD_GR.l || []).find(x => x.cle === b.dataset.cotg); if(!g) return;
-  const ch = trouver(P.chapitres || [], g.chap), {M} = grilleLieu(g), n = (ch.cotes || []).filter(([c]) => !M[c + '|' + ambBase(g.sorte)]).length;
+  const ch = chLieu(g.chap), {M} = grilleLieu(g), n = (ch.cotes || []).filter(([c]) => !M[c + '|' + ambBase(g.sorte)]).length;
   demander('ChatGPT fait « ' + g.nom + ' »', n + ' image' + (n > 1 ? 's' : '') + ', environ ' + (n * 0.07).toFixed(2).replace('.', ',') + ' $ : ses 4 côtés à midi, raccord avec la porte au hibou. Ensuite « ✨ Faire ses ambiances » fait les heures, la pluie et le printemps.', 'Lancer', () => { fermerConf(); faireCotes(g); }); }, true);
 function lieuxChatGPT(){ const H = (P.chapitres || []).filter(c => /^Les lieux \(ChatGPT\)$/.test(c.nom || '')).map(c => c.id);
-  return (P.chapitres || []).filter(c => H.includes(c.parent)).map(c => ({cle: 'x:' + c.id, nom: c.nom, chap: c.id, sorte: c.sorte || (/dehors|façade|jardin|cour\b/i.test(c.nom) ? 'dehors' : 'piece')})); }
-function grilleLieu(g){ const L = (P.images || []).filter(im => im.chapitre === g.chap), ch = trouver(P.chapitres || [], g.chap) || {}, C = (ch.cotes || []).map(c => c[0]), R = ambsDe(g.sorte), M = {};
+  return (P.chapitres || []).filter(c => H.includes(c.parent)).map(c => (chLieu(c.id), {cle: 'x:' + c.id, nom: c.nom, chap: c.id, sorte: c.sorte || (/dehors|façade|jardin|cour\b/i.test(c.nom) ? 'dehors' : 'piece')})); }
+const defLieu = id => DEHORS_V12372.find(c => c.id === id) || LIEUX_V12370.find(c => c.id === id) || {};
+function chLieu(id){ const c = trouver(P.chapitres || [], id); if(!c) return {}; const d = defLieu(id); if(!c.cotes && d.cotes) c.cotes = d.cotes; if(!c.sorte && (d.sorte || d.cotes)) c.sorte = d.sorte || 'dehors'; if(!c.ref && d.cotes) c.ref = 'i-xl-dehors-2'; return c; }
+function grilleLieu(g){ const L = (P.images || []).filter(im => im.chapitre === g.chap), ch = chLieu(g.chap), C = (ch.cotes || []).map(c => c[0]), R = ambsDe(g.sorte), M = {};
   L.forEach(im => { const p = String(im.nom || '').split(/\s—\s/); const cote = p[1] || '?', amb = p.slice(2).join(' — ') || ambBase(g.sorte);
     if(!C.includes(cote)) C.push(cote); if(!R.includes(amb)) R.push(amb); M[cote + '|' + amb] = im; });   // la plus récente gagne
   C.sort((a, b) => (parseInt(a) || 9) - (parseInt(b) || 9)); return {C, R, M}; }
@@ -8581,7 +8584,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
 function ouvrirPlancheG(sorte, cle){ const Gs = MD_GR[sorte] || [], g = Gs.find(x => x.cle === cle) || Gs[0]; if(!g) return;
   let v = document.getElementById('plancheVoile'); if(!v){ v = document.createElement('div'); v.id = 'plancheVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
   if(g.chap){ const {h, manque} = htmlGrilleLieu(g);
-    v.innerHTML = `<div class="pl-boite" role="dialog" aria-label="La planche : ${esc(g.nom)}"><div class="pl-haut"><h2>${esc(g.nom)}</h2><small>${g.sorte === 'dehors' ? 'dehors' : 'ses 4 côtés'} · une ligne par ambiance</small>${(() => { const ch = trouver(P.chapitres || [], g.chap) || {}, M = grilleLieu(g).M, n = (ch.cotes || []).filter(([c]) => !M[c + '|' + ambBase(g.sorte)]).length; return n ? `<button type="button" class="petit pl-dems pl-360" data-cotg="${esc(g.cle)}"${AMB_EN ? ' disabled' : ''}>${AMB_EN === g.chap ? '⏳ ChatGPT fait ses côtés…' : '✨ Faire ses 4 côtés (' + n + ')'}</button>` : ''; })()}${manque.length && manque.some(([c]) => grilleLieu(g).M[c + '|' + ambBase(g.sorte)]) ? `<button type="button" class="petit pl-dems pl-360" data-ambg="${esc(g.cle)}"${AMB_EN ? ' disabled' : ''}>${AMB_EN === g.chap ? '⏳ ChatGPT fait ses ambiances…' : '✨ Faire ses ambiances (' + manque.length + ')'}</button>` : ''}<button type="button" class="pl-x" data-plx aria-label="Fermer">✕</button></div>`
+    v.innerHTML = `<div class="pl-boite" role="dialog" aria-label="La planche : ${esc(g.nom)}"><div class="pl-haut"><h2>${esc(g.nom)}</h2><small>${g.sorte === 'dehors' ? 'dehors' : 'ses 4 côtés'} · une ligne par ambiance</small>${(() => { const ch = chLieu(g.chap), M = grilleLieu(g).M, n = (ch.cotes || []).filter(([c]) => !M[c + '|' + ambBase(g.sorte)]).length; return n ? `<button type="button" class="petit pl-dems pl-360" data-cotg="${esc(g.cle)}"${AMB_EN ? ' disabled' : ''}>${AMB_EN === g.chap ? '⏳ ChatGPT fait ses côtés…' : '✨ Faire ses 4 côtés (' + n + ')'}</button>` : ''; })()}${manque.length && manque.some(([c]) => grilleLieu(g).M[c + '|' + ambBase(g.sorte)]) ? `<button type="button" class="petit pl-dems pl-360" data-ambg="${esc(g.cle)}"${AMB_EN ? ' disabled' : ''}>${AMB_EN === g.chap ? '⏳ ChatGPT fait ses ambiances…' : '✨ Faire ses ambiances (' + manque.length + ')'}</button>` : ''}<button type="button" class="pl-x" data-plx aria-label="Fermer">✕</button></div>`
       + `<div class="pl-persos">${Gs.map(x => `<button type="button" data-plg="${esc(sorte)}" data-plc="${esc(x.cle)}" aria-pressed="${x.cle === g.cle}">${esc(x.nom)}</button>`).join('')}</div><div class="pl-corps">${h}</div><div class="pl-grand" hidden></div></div>`;
     v.hidden = false; return; }
   const faites = g.L.filter(imDem).length;
