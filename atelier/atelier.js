@@ -7046,18 +7046,19 @@ function persosPlanche(){ const j = jeuCourant(), H = j && j.histoireIA, L = ((H
 /* V123.64 : la planche montre LA série du personnage dans ce jeu (le chapitre ChatGPT de son « De face »), pas toutes celles des essais ; « Toutes ses séries » les montre toutes. */
 function serieDe(nom){ const j = jeuCourant(), H = j && j.histoireIA, x = H && (H.personnages || []).find(y => clePerso(y.nom) === clePerso(nom)), f = x && x.dessins && x.dessins.face && trouver(P.images, x.dessins.face);
   if(!f) return null; let c = trouver(P.chapitres || [], f.chapitre), haut = null; for(let k = 0; c && k < 12; k++, c = c.parent && trouver(P.chapitres || [], c.parent)) if(/ChatGPT/i.test(c.nom || '')){ haut = c.id; break; }
-  if(!haut) return null; const dans = id => { for(let k = 0, c = trouver(P.chapitres || [], id); c && k < 12; k++, c = c.parent && trouver(P.chapitres || [], c.parent)) if(c.id === haut) return true; return false; }; return dans; }
+  if(!haut) return null; const H2 = [haut, 'ch-prep-' + x.id];   /* V123.67 : une partie refaite (✨ « Son pion »…) va dans « ch-prep-<id> » : elle fait partie de la série */
+  const dans = id => { for(let k = 0, c = trouver(P.chapitres || [], id); c && k < 12; k++, c = c.parent && trouver(P.chapitres || [], c.parent)) if(H2.includes(c.id)) return true; return false; }; return dans; }
 let PL_TOUT = false;
 function ouvrirPlanche(nom){ let v = document.getElementById('plancheVoile'); if(!v){ v = document.createElement('div'); v.id = 'plancheVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
-  const L0 = imagesDuPerso(nom).filter(estChatGPT), dans = serieDe(nom), L1 = dans ? L0.filter(im => dans(im.chapitre)) : L0, L = PL_TOUT || !L1.length ? L0 : L1, Gs = new Map(); L.forEach(im => { const c = im.chapitre || ''; if(!Gs.has(c)) Gs.set(c, []); Gs.get(c).push(im); });
+  const L0 = imagesDuPerso(nom).filter(estChatGPT), dans = serieDe(nom), lab = im => String(im.nom || '').replace(/^.*?—\s*/, '').replace(/tourné à gauche/, 'de profil gauche').replace(/tourné à droite/, 'de profil droit'), L1a = dans ? L0.filter(im => dans(im.chapitre)) : L0, der = new Map(); L1a.forEach(im => der.set(lab(im), im)); const L1 = L1a.filter(im => der.get(lab(im)) === im),   /* la plus récente de chaque image (une partie refaite remplace l'ancienne) */ L = PL_TOUT || !L1.length ? L0 : L1, Gs = new Map(); L.forEach(im => { const c = im.chapitre || ''; if(!Gs.has(c)) Gs.set(c, []); Gs.get(c).push(im); });
   const autres = persosPlanche(); if(!autres.some(n => clePerso(n) === clePerso(nom))) autres.unshift(nom);
-  v.innerHTML = `<div class="pl-boite" role="dialog" aria-label="La planche de ${esc(nom)}"><div class="pl-haut"><h2>${esc(nom)}</h2><small>${L.length} image${L.length > 1 ? 's' : ''}</small>${L1.length && L1.length < L0.length ? `<button type="button" class="petit pl-dems" data-pltout="${esc(nom)}">${PL_TOUT ? 'Seulement sa série de ce jeu' : 'Toutes ses séries (' + L0.length + ')'}</button>` : ''}${document.querySelector(`details.md-p[data-mdg="p:${CSS.escape(clePerso(nom))}"]`) ? `<button type="button" class="petit pl-dems" data-pldem="p:${esc(clePerso(nom))}">📝 Ses demandes</button>` : ''}<button type="button" class="pl-x" data-plx aria-label="Fermer">✕</button></div>`
+  v.innerHTML = `<div class="pl-boite" role="dialog" aria-label="La planche de ${esc(nom)}"><div class="pl-haut"><h2>${esc(nom)}</h2><small>${L.length} image${L.length > 1 ? 's' : ''}</small>${pions360(document.createElement('div')) && L.filter(im => /— Pion/.test(im.nom || '')).length >= 3 ? '<button type="button" class="petit pl-dems pl-360" data-pl360="1">🔄 Son pion en 360°</button>' : ''}${L1.length && L1.length < L0.length ? `<button type="button" class="petit pl-dems" data-pltout="${esc(nom)}">${PL_TOUT ? 'Seulement sa série de ce jeu' : 'Toutes ses séries (' + L0.length + ')'}</button>` : ''}${document.querySelector(`details.md-p[data-mdg="p:${CSS.escape(clePerso(nom))}"]`) ? `<button type="button" class="petit pl-dems" data-pldem="p:${esc(clePerso(nom))}">📝 Ses demandes</button>` : ''}<button type="button" class="pl-x" data-plx aria-label="Fermer">✕</button></div>`
     + `<div class="pl-persos">${autres.map(n => `<button type="button" data-plp="${esc(n)}" aria-pressed="${clePerso(n) === clePerso(nom)}">${esc(n)}</button>`).join('')}</div><div class="pl-corps">`
     + [[0, L]].map(([c, I]) => `<div class="pl-grille">`   // une seule grille, comme les planches envoyées à Luc
       + I.map(im => `<button type="button" class="pl-im" data-plv="${esc(im.id)}"><img alt="" loading="lazy" src="${esc(vign(im))}"><small>${esc(String(im.nom).split(/\s—\s/).slice(1).join(' — ') || im.nom)}</small></button>`).join('') + '</div>').join('')
     + (L.length ? '' : '<p class="pl-ch">Pas encore d’image faite avec ChatGPT pour ce personnage : « ✨ Préparer ses images avec ChatGPT » dans son onglet.</p>') + '</div><div class="pl-grand" hidden></div></div>';
   v.hidden = false; v.dataset.nom = nom; }
-document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-planche], [data-plx], [data-plp], [data-pltout], [data-plv], .pl-grand, .pl-voile'); if(!t) return;
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-planche], [data-plx], [data-plp], [data-pltout], [data-plv], [data-pl360], .pl-grand, .pl-voile'); if(!t) return;
   if(t.dataset.planche != null){ ev.preventDefault(); ev.stopPropagation(); ouvrirPlanche(t.dataset.planche); return; }
   const v = document.getElementById('plancheVoile'); if(!v) return;
   if(t.dataset.plx != null || ev.target === v){ v.hidden = true; return; }
@@ -7065,9 +7066,22 @@ document.addEventListener('click', ev => { const t = ev.target.closest && ev.tar
   if(t.dataset.pltout){ PL_TOUT = !PL_TOUT; ouvrirPlanche(t.dataset.pltout); return; }
   const g = v.querySelector('.pl-grand');
   if(t.dataset.plv){ plMontrer(v, t.dataset.plv); return; }
+  if(t.dataset.pl360 != null){ pl360(v); return; }
   const n = ev.target.closest('[data-plnav]'); if(n){ ev.stopPropagation(); plPas(v, +n.dataset.plnav); return; }
   if(ev.target.closest('.pl-gx') || ev.target === g){ g.hidden = true; } }, true);
 /* V123.66 (Luc : « la touche qui va à droite, à gauche, pour aller de photo en photo […] la petite croix en haut à droite ») : l'image en grand défile (‹ ›, flèches du clavier, glisser du doigt) et se ferme par ✕ */
+/* V123.67 : son pion en 360° : les côtés du pion dans l'ordre d'un tour ; il tourne seul, on le fait tourner en glissant (souris ou doigt) ou avec ‹ › */
+function pions360(v){ const M = new Map(); [...v.querySelectorAll('[data-plv]')].forEach(b => { const im = trouver(P.images, b.dataset.plv); if(!im) return; const lib = String(im.nom || '').replace(/^.*?—\s*/, '').replace('tourné à gauche', 'de profil gauche').replace('tourné à droite', 'de profil droit'); M.set(lib, im); });
+  return PION_TOUR.map(l => M.get(l)).filter(Boolean); }
+function pl360(v){ const L = pions360(v), g = v.querySelector('.pl-grand'); if(!g || L.length < 3) return;
+  g.dataset.cur = ''; g.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="p360">${L.map((im, i) => `<img alt="" draggable="false" src="${esc(srcImage(im))}"${i ? ' hidden' : ''}>`).join('')}</div><p>Son pion en 360°</p><small>${L.length} côtés · glisse pour le faire tourner${L.length < 8 ? ' (8 côtés pour un tour fluide : ✨ « Son pion vu des 8 côtés »)' : ''}</small>`;
+  g.hidden = false; const I = [...g.querySelectorAll('.p360 img')]; let k = 0, x0 = null, k0 = 0, auto = true;
+  const voir = n => { k = ((n % I.length) + I.length) % I.length; I.forEach((im, i) => { im.hidden = i !== k; }); };
+  const z = g.querySelector('.p360'), pas = Math.max(30, 240 / I.length);
+  z.onpointerdown = e => { auto = false; x0 = e.clientX; k0 = k; z.setPointerCapture(e.pointerId); };
+  z.onpointermove = e => { if(x0 != null) voir(k0 + Math.round((x0 - e.clientX) / pas)); };
+  z.onpointerup = z.onpointercancel = () => { x0 = null; };
+  const tic = setInterval(() => { if(g.hidden || !g.contains(z)){ clearInterval(tic); return; } if(auto) voir(k + 1); }, 450); }
 function plListe(v){ return [...v.querySelectorAll('.pl-grille [data-plv], [data-plv]')].map(b => b.dataset.plv).filter((x, i, A) => A.indexOf(x) === i); }
 function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector('.pl-grand'); if(!im || !g) return; const L = plListe(v), k = L.indexOf(id);
   g.dataset.cur = id;
@@ -7095,8 +7109,12 @@ const PREP_EX = [['pensif', 'Pensif', 'Pensive', ['pensif : une main au menton, 
   ['rire', 'Il éclate de rire', 'Elle éclate de rire', ['il éclate de rire : la tête en arrière, les yeux plissés', 'il rit : une main sur le ventre', 'il rit : une main devant la bouche, les épaules secouées']],
   ['souriant', 'Souriant', 'Souriante', ['souriant : un sourire franc et chaleureux, les mains le long du corps', 'souriant : il fait un petit signe de la main', 'souriant : les mains derrière le dos, un sourire doux']],
   ['clin', 'Clin d’œil', 'Clin d’œil', ['clin d’œil : un clin d’œil malicieux, un sourire en coin', 'clin d’œil : clin d’œil et index pointé vers nous', 'clin d’œil : clin d’œil, une main sur la hanche']]];
-const PREP_PIONS = [['pionF', 'Pion de face', 'de face'], ['pionD', 'Pion de dos', 'de dos'], ['pionG', 'Pion de profil gauche', 'vu DE PROFIL, TOUT LE CORPS tourné vers la gauche de l’image (pieds, hanches, épaules et visage de profil, comme une silhouette de côté ; PAS de face avec seulement la tête tournée)'], ['pionDr', 'Pion de profil droit', 'vu DE PROFIL, TOUT LE CORPS tourné vers la droite de l’image (pieds, hanches, épaules et visage de profil, comme une silhouette de côté ; PAS de face avec seulement la tête tournée)']];   /* V123.65 (Luc : « Il est toujours de face, il n'y a que la tête qui est tournée […] il faut que tu fasses son profil ») */;
-const PREP_COUT = '37 images, environ 2,60 $ (ChatGPT, qualité haute)';
+const PREP_PIONS = [['pionF', 'Pion de face', 'de face'], ['pionD', 'Pion de dos', 'de dos'], ['pionG', 'Pion de profil gauche', 'vu DE PROFIL, TOUT LE CORPS tourné vers la gauche de l’image (pieds, hanches, épaules et visage de profil, comme une silhouette de côté ; PAS de face avec seulement la tête tournée)'], ['pionDr', 'Pion de profil droit', 'vu DE PROFIL, TOUT LE CORPS tourné vers la droite de l’image (pieds, hanches, épaules et visage de profil, comme une silhouette de côté ; PAS de face avec seulement la tête tournée)'],
+  ['pion3FG', 'Pion de trois quarts face gauche', 'de TROIS QUARTS : TOUT LE CORPS tourné à 45° vers la gauche de l’image, on voit encore le visage'], ['pion3DG', 'Pion de trois quarts dos gauche', 'de TROIS QUARTS DOS : TOUT LE CORPS tourné à 135°, le dos à moitié vers nous, vers la gauche de l’image'],
+  ['pion3DD', 'Pion de trois quarts dos droit', 'de TROIS QUARTS DOS : TOUT LE CORPS tourné à 135°, le dos à moitié vers nous, vers la droite de l’image'], ['pion3FD', 'Pion de trois quarts face droite', 'de TROIS QUARTS : TOUT LE CORPS tourné à 45° vers la droite de l’image, on voit encore le visage']];   /* V123.67 : 8 côtés, pour le tourner à 360° (Luc : « une photo 360 […] la visionneuse des éléments en 360 ») */
+/* l'ordre d'un tour complet (la figurine tourne toujours dans le même sens) */
+const PION_TOUR = ['Pion de face', 'Pion de trois quarts face gauche', 'Pion de profil gauche', 'Pion de trois quarts dos gauche', 'Pion de dos', 'Pion de trois quarts dos droit', 'Pion de profil droit', 'Pion de trois quarts face droite'];   /* V123.65 (Luc : « Il est toujours de face, il n'y a que la tête qui est tournée […] il faut que tu fasses son profil ») */;
+const PREP_COUT = '41 images, environ 2,90 $ (ChatGPT, qualité haute)';
 const PREP_EN = new Set();
 const estFem = x => /\b(elle|femme|fille|directrice|professeure|madame|sœur|soeur|mère|grand-mère|reine|princesse|sorcière|jeune femme)\b/i.test([x.role, x.allure, x.tenue].join(' '));
 const femTxt = (t, f) => f ? t.replace(/\bil\b/g, 'elle').replace(/\blui\b/g, 'elle').replace(/\bson vêtement\b/g, 'son vêtement').replace(/\b(pensif|inquiet|ravi|émerveillé|songeur|surpris|souriant|penché|tourné|décidé)\b/g, m => ({pensif: 'pensive', inquiet: 'inquiète', ravi: 'ravie', émerveillé: 'émerveillée', songeur: 'songeuse', surpris: 'surprise', souriant: 'souriante', penché: 'penchée', tourné: 'tournée', décidé: 'décidée'})[m]).replace(/sûr de lui/g, 'sûre d’elle') : t;
@@ -7124,7 +7142,7 @@ async function imageOA(prompt, refs, taille){ for(let k = 0; k < 3; k++){ try{
     const d = await r.json().catch(() => ({})); if(r.ok && d.b64) return d.b64; if(r.status === 400 || r.status === 401 || r.status === 403) throw {m: d.erreur || 'ChatGPT refuse'}; }catch(e){ if(e && e.m) throw e; } await new Promise(r => setTimeout(r, 4000)); }
   throw {m: 'ChatGPT ne répond pas'}; }
 function htmlTenue(x){ return `<div class="champ champ-cote prep-perso"><span class="lib">Sa tenue :</span><div class="t1 prep-tenue" contenteditable="true" spellcheck="true" data-prept="${esc(x.id)}" data-ph="Ex. : une grande cape bleu nuit, une écharpe moutarde… (gardée pour ce jeu, la même sur toutes ses images)">${esc(x.tenue || '')}</div></div>`; }
-const PREP_PARTS = [['tout', 'Toutes ses images', '37 images, environ 2,60 $'], ['vues', 'Ses vues : de face et ses profils', '3 images, environ 0,20 $ (les autres gardent leur modèle)'], ['pions', 'Son pion vu des 4 côtés', '4 images, environ 0,25 $'], ['expr', 'Ses 10 expressions × 3', '30 images, environ 2,10 $']];
+const PREP_PARTS = [['tout', 'Toutes ses images', '41 images, environ 2,90 $'], ['vues', 'Ses vues : de face et ses profils', '3 images, environ 0,20 $ (les autres gardent leur modèle)'], ['pions', 'Son pion vu des 8 côtés (pour le tourner à 360°)', '8 images, environ 0,55 $'], ['expr', 'Ses 10 expressions × 3', '30 images, environ 2,10 $']];
 function menuRefaire(j, x){ let v = document.getElementById('prepVoile'); if(!v){ v = document.createElement('div'); v.id = 'prepVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
   v.innerHTML = `<div class="pl-boite prep-boite" role="dialog"><div class="pl-haut"><h2>Refaire avec l’IA</h2><button type="button" class="pl-x" data-prepx aria-label="Fermer">✕</button></div><div class="prep-corps"><p>Tu peux refaire les images de « ${esc(x.nom || '')} », toutes ou en partie, avec ChatGPT. Sa tenue : ${esc(x.tenue || x.allure || '(à écrire dans son onglet)')}. Les images d’avant restent dans la galerie.</p>`
     + PREP_PARTS.map(([k, t, c]) => `<button type="button" class="prep-choix" data-prepq="${k}" data-prepid="${esc(x.id)}"><b>${t}</b><small>${c}</small></button>`).join('')
@@ -7159,7 +7177,7 @@ async function preparerPerso(j, x, sansQuestion, quoi){ const H = histDe(j); if(
     const style = 'LE RENDU : ' + (rendu ? 'exactement celui de l’image jointe d’un autre personnage du jeu (même peinture, même lumière ; ne reprends rien d’autre de lui que le rendu et l’univers des vêtements). ' : '') + 'Le style du jeu : ' + styleTexte(j) + '.' + (univers ? '\n' + univers : '');
     const regle = 'Le personnage seul, en pied, de la tête aux pieds, entier dans l’image avec un peu de marge, FOND TRANSPARENT (aucun décor, aucune ombre au sol), mains vides. Aucun chapeau. Aucun texte écrit dans l’image. Format portrait.';
     const qui = nom + (x.role ? ' — ' + x.role : '');
-    const faceAvant = !fait('vues') && x.dessins && x.dessins.face && trouver(P.images, x.dessins.face), total = quoi === 'tout' ? 37 : quoi === 'vues' ? 3 : quoi === 'pions' ? 4 : 30;
+    const faceAvant = !fait('vues') && x.dessins && x.dessins.face && trouver(P.images, x.dessins.face), total = quoi === 'tout' ? 41 : quoi === 'vues' ? 3 : quoi === 'pions' ? 8 : 30;
     if(!fait('vues') && !estChatGPT(faceAvant)) throw {m: 'refais d’abord ses vues (son « De face » ChatGPT sert de modèle)'};
     etat('ChatGPT fait « ' + nom + ' » (1 sur ' + total + ')…', 'ok');
     const b0 = faceAvant ? null : await imageOA([qui + ', de face, debout, droit, un léger sourire, les bras le long du corps.',
@@ -7168,7 +7186,7 @@ async function preparerPerso(j, x, sansQuestion, quoi){ const H = histDe(j); if(
     const haut = 'ch-prep-' + x.id; if(!Array.isArray(P.chapitres)) P.chapitres = [];
     if(!P.chapitres.some(c => c.id === haut)) P.chapitres.push({id: haut, nom: nom + ' (ChatGPT)', parent: chapJeu(j)});
     const sous = (k, t) => { const id = haut + '-' + k; if(!P.chapitres.some(c => c.id === id)) P.chapitres.push({id, nom: t, parent: haut}); return id; };
-    const chV = sous('vues', 'Ses vues'), chP = sous('pions', 'Son pion vu des 4 côtés');
+    const chV = sous('vues', 'Ses vues'), chP = sous('pions', 'Son pion vu des 8 côtés');
     if(!x.dessinsAvant){ const fi0 = x.fiche && trouver(P.personnages, x.fiche); x.dessinsAvant = {dessins: Object.assign({}, x.dessins || {}), photo: fi0 ? fi0.photo || '' : '', pion: fi0 ? fi0.pion || '' : ''}; }   // V123.60 (Luc : « je ne veux pas que tu écrases notre travail ») : les anciennes cases sont gardées, ↺ les remet
     const poser = (a, im) => { x.dessins = Object.assign({}, x.dessins, {[a]: im.id}); const fi = x.fiche && trouver(P.personnages, x.fiche);
       if(fi && a === 'face') fi.photo = im.id; if(fi && a === 'pionF') fi.pion = im.id; changer(true); };
@@ -7687,7 +7705,7 @@ function appliquerOps(j, ops, p){   // V104 : tout ou rien : une erreur au milie
   const H = histDe(j), faits = [], avant = JSON.stringify(j), avantF = JSON.stringify(P.personnages);
   try{ ops.forEach(x => {
     if(x.op === 'preparer_personnage'){ const h = H.personnages.find(y => memeNom(y.nom, x.nom)); if(h){ if(String(x.tenue || '').trim()) h.tenue = String(x.tenue).trim();   // V123.53 : la tenue reste dans le jeu
-        setTimeout(() => preparerPerso(j, h, true), 400); faits.push(h.nom + ' : sa tenue est gardée dans le jeu ; ChatGPT fait ses 37 images (' + PREP_COUT + '), rangées dans ses cases, ses chapitres et sa planche'); } }
+        setTimeout(() => preparerPerso(j, h, true), 400); faits.push(h.nom + ' : sa tenue est gardée dans le jeu ; ChatGPT fait ses 41 images (' + PREP_COUT + '), rangées dans ses cases, ses chapitres et sa planche'); } }
     else if(x.op === 'corriger'){ const k = corrigerDans(j, x.ou, x.de, x.vers); faits.push('« ' + String(x.de).slice(0, 60) + ' » → « ' + String(x.vers).slice(0, 60) + ' » dans « ' + x.ou + ' »' + (k > 1 ? ' (' + k + ' endroits)' : '')); }   // V110.1
     else if((x.op === 'renommer' && bloqueFam(j, x.de)) || (x.op === 'personnage' && bloqueFam(j, x.nom))){ faits.push('« ' + (x.de || x.nom) + ' » est un personnage de la famille - ami : je n’y touche pas'); }   // V110 : le garde-fou, même si la demande passe
     else if(x.op === 'renommer'){ const C = propagerNom(j, x.de, x.vers); faits.push('« ' + x.de + ' » devient « ' + x.vers + ' » : ' + dirCompte(C)); }
@@ -8762,7 +8780,7 @@ function htmlProp(m, k){ const pr = m.prop; if(!pr) return '';
   if(m.annul && ANNULS[m.annul]) h += '<div class="ia-prop-b"><button type="button" class="petit" data-annul="' + k + '">↶ Annuler</button></div>';
   return h + '</div>'; }
 function resumeOp(x){ const v = s => '« ' + String(s == null ? '' : s).slice(0, 70) + (String(s || '').length > 70 ? '…' : '') + ' »';
-  return ({preparer_personnage: () => 'Préparer « ' + (x.nom || '') + ' » avec ChatGPT : ses 37 images (environ 2,60 $)' + (x.tenue ? ', sa tenue : ' + v(x.tenue) : ''), corriger: () => 'Dans ' + v(x.ou) + ' : ' + v(x.de) + ' → ' + v(x.vers), renommer: () => 'Renommer ' + v(x.de) + ' en ' + v(x.vers) + ', partout (tableaux, énigmes, demandes d’images)', personnage: () => x.nom + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_personnage: () => 'Ajouter le personnage ' + v((x.personnage || {}).nom),
+  return ({preparer_personnage: () => 'Préparer « ' + (x.nom || '') + ' » avec ChatGPT : ses 41 images (environ 2,90 $)' + (x.tenue ? ', sa tenue : ' + v(x.tenue) : ''), corriger: () => 'Dans ' + v(x.ou) + ' : ' + v(x.de) + ' → ' + v(x.vers), renommer: () => 'Renommer ' + v(x.de) + ' en ' + v(x.vers) + ', partout (tableaux, énigmes, demandes d’images)', personnage: () => x.nom + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_personnage: () => 'Ajouter le personnage ' + v((x.personnage || {}).nom),
     precision: () => (x.nom ? 'Dans la fiche de ' + x.nom : 'Dans « Le style du jeu »') + ' : ' + v(x.texte) + ' (pour toutes les images)', style: () => 'Le style du jeu : ' + x.champ + ' → ' + v(x.valeur), concept: () => 'Son concept : ' + x.champ + ' → ' + v(x.valeur),
     histoire: () => 'Réécrire l’histoire générale', tableau: () => 'Le tableau ' + v(x.titre) + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_tableau: () => 'Ajouter le tableau ' + v((x.tableau || {}).titre) + ' (et sa page)',
     enigme: () => 'L’énigme ' + v(x.titre) + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_enigme: () => 'Créer l’énigme ' + v((x.enigme || {}).titre) + ((x.enigme || {}).modele ? ' (' + nomType(trouver(P.enigmes, x.enigme.modele)) + ')' : '') + ', avec sa page',
