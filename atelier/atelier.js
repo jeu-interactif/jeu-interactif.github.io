@@ -255,7 +255,7 @@ const IMAGES_DEPART = [
    Musiques de fond, Musiques d'introduction » ; « un chapitre de plus : Musiques type film ») : la Galerie des sons. Ses chapitres (P.chapSons), et les sons gardés par Luc
    (Sons libres\Crédits.md : « Gardée par Luc »), copiés dans atelier/sons/ (le rap en 128 kb/s : il dépassait 5 Mo), semés UNE fois (graines) avec leurs crédits.
    Les morceaux de Gemini (Lyria) : « Droits commerciaux incertains : jeu offert seulement ». Leur sha : git hash-object (un jeu les copie sans les renvoyer). */
-const CHAP_SONS_DEPART = [{id: 'cs-bruitages', nom: 'Bruitages'}, {id: 'cs-fond', nom: 'Musiques de fond'}, {id: 'cs-intro', nom: 'Musiques d’introduction'}, {id: 'cs-film', nom: 'Musiques type film'}];
+const CHAP_SONS_DEPART = [{id: 'cs-bruitages', nom: 'Bruitages'}, {id: 'cs-fond', nom: 'Musiques de fond'}, {id: 'cs-intro', nom: 'Musiques d’introduction'}, {id: 'cs-film', nom: 'Musiques type film'}, {id: 'cs-musiques', nom: 'Musiques'}];
 const DROITS_GEM = 'Droits commerciaux incertains : jeu offert seulement';
 const GEM = {auteur: 'Luc, avec Gemini (Lyria)', source: 'Gemini (Lyria)', droits: DROITS_GEM};   // pas de licence écrite (conditions de Google)
 const SONS_DEPART = [
@@ -274,7 +274,7 @@ const SONS_DEPART = [
   Object.assign({id: 's-ecole-magie-20s', nom: 'Upon the Great Threshold — les 20 premières secondes', type: 'son', fichier: 'sons/ecole-de-magie-20s.mp3', sha: '53a0038a47653e0ad28e41caf6bbef49a7039d74', duree: 20, sonCh: 'cs-film',
    prompt: 'Les 20 premières secondes de « Upon the Great Threshold ».'}, GEM),
   // V123.18 (Luc, 19/12 : « Ne pas oublier de sauvegarder la musique dans le jeu ») : la musique de la vidéo d'accueil, faite avec Gemini
-  Object.assign({id: 's-porte-mysterieuse', nom: 'Behind the Iron Gate — la porte mystérieuse (cordes)', type: 'son', fichier: 'sons/porte-mysterieuse.mp3', sha: '9bf8e41221b3775cad53959d8f6128b2758f9d00', duree: 64.9, sonCh: 'cs-film',
+  Object.assign({id: 's-porte-mysterieuse', nom: 'Behind the Iron Gate — la porte mystérieuse (cordes)', type: 'son', fichier: 'sons/porte-mysterieuse.mp3', sha: '9bf8e41221b3775cad53959d8f6128b2758f9d00', duree: 64.9, sonCh: 'cs-musiques',
    prompt: 'Cordes seules (violons et violoncelles), sans arpège ni pizzicati, notes longues et liées ; mineur, lent ; mélodie de 0 à 20 s, accords tenus très doux de 20 à 55 s (sous les dialogues), la mélodie revient et finit en suspens. Soir de pluie, mystérieux.'}, GEM)
 ];
 // une énigme de départ que Luc a précisée ensuite : [id, son ancien texte] ; mise à jour seulement s'il n'a pas changé ce texte lui-même
@@ -451,6 +451,13 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
     SONS_DEPART.forEach(d => { const im = o.images.find(x => x.id === d.id); if(im && im.type === 'son' && !im.sonCh) im.sonCh = d.sonCh; }); }
   SONS_DEPART.forEach(d => { const im = o.images.find(x => x.id === d.id); if(!im || im.type !== 'son') return;
     ['auteur', 'licence', 'source', 'prompt', 'droits'].forEach(k => { if(d[k] && !im[k]) im[k] = d[k]; }); });
+  /* V123.19 (Luc, 19/12 : « il y a une musique de fond dans la vidéo d'accueil. Je voudrais qu'elle soit conservée pour d'autres plans. Il faut donc me la mettre dans
+     la zone son avec les musiques. Il faudra un chapitre musique ») : le chapitre « Musiques » (CHAP_SONS_DEPART) reçoit la musique de la vidéo d'accueil, une fois ;
+     et la page « Vidéo d'accueil » ne joue plus en plus sa musique de fond d'avant (la vidéo porte maintenant la sienne : deux musiques se superposaient) */
+  if(!o.graines.includes('g-v12319-musiques')){ o.graines.push('g-v12319-musiques');
+    const im = o.images.find(x => x.id === 's-porte-mysterieuse'); if(im && o.chapSons.some(c => c.id === 'cs-musiques') && (!im.sonCh || im.sonCh === 'cs-film')) im.sonCh = 'cs-musiques';
+    const j = (o.jeux || []).find(x => x.id === 'j-exemple-jeano'), pg = j && (j.pages || []).find(x => x.id === 'pgmxs3xk6o22e'), e = pg && (pg.elements || []).find(x => x.id === 'emxs3ycpy5pu');
+    if(pg && e && e.image === 'i-acc-porte' && Array.isArray(pg.sons)) pg.sons = pg.sons.filter(x => !(x && x.son === 's-ecole-magie-20s')); }
   IMAGES_DEPART.forEach(d => {   // V31 : une image semée avant la V31 reçoit sa petite vignette (si elle a gardé son fichier)
     const im = o.images.find(x => x.id === d.id);
     if(im && d.vignette && !im.vignette && im.fichier === d.fichier) im.vignette = d.vignette;
@@ -10035,7 +10042,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12318', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12319', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10227,7 +10234,7 @@ function videoAccueilV12318(){ const G = 'g-v12318-video-porte'; if(!P || !Array
   if(!e.image || e.image === VIDEO_V1238.id || !trouver(P.images, e.image)){ e.image = VIDEO_V12318.id; e.son = true; }
   changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12318', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12319', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
