@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les voix d'Adrien : vitesse et hauteur</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
+  body { margin: 0; background: #101418; color: #e8e2d4; font: 17px/1.45 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 22px 18px 60px; }
+  h1 { font: 600 26px/1.2 Georgia, serif; text-align: center; margin: 4px 0 6px; }
+  .phrase { text-align: center; color: #a9b3b8; font-style: italic; margin: 0 0 22px; }
+  .reglage { margin: 0 0 20px; }
+  .reglage .haut { display: flex; justify-content: space-between; align-items: baseline; }
+  .reglage b { font-size: 18px; }
+  .val { color: #8fd3c7; font-variant-numeric: tabular-nums; }
+  .bornes { display: flex; justify-content: space-between; color: #7d878c; font-size: 14px; }
+  input[type=range] { width: 100%; accent-color: #3aa58f; height: 34px; }
+  .remettre { background: none; border: 0; color: #7d878c; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 0; }
+  .voix { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-top: 1px solid #263038; cursor: pointer; }
+  .voix:last-child { border-bottom: 1px solid #263038; }
+  .voix .jouer { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #1b5e74; color: #fff; font-size: 18px; flex: none; cursor: pointer; }
+  .voix.joue .jouer { background: #3aa58f; }
+  .voix .nom { flex: 1; }
+  .voix .nom small { display: block; color: #7d878c; font-size: 14px; }
+  .voix.choisie { background: #16232a; }
+  .voix .coche { color: #3aa58f; font-size: 22px; visibility: hidden; }
+  .voix.choisie .coche { visibility: visible; }
+  .resume { margin-top: 24px; padding: 14px 16px; border-radius: 10px; background: #16232a; text-align: center; }
+  .resume button { margin-top: 10px; background: #1b5e74; color: #fff; border: 0; border-radius: 8px; padding: 9px 18px; font-size: 16px; cursor: pointer; }
+  .calc { color: #7d878c; font-size: 14px; min-height: 1.4em; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Les voix d'Adrien</h1>
+  <p class="phrase">« Bienvenue au château ! Moi, c'est Adrien. Vous entendez la pluie ? Elle tombe toujours, le soir de la rentrée ! »</p>
+
+  <div class="reglage">
+    <div class="haut"><b>La vitesse</b> <span class="val" id="vV">normale</span></div>
+    <input type="range" id="vitesse" min="0.7" max="1.6" step="0.05" value="1">
+    <div class="bornes"><span>plus lente</span><button class="remettre" data-r="vitesse">normale</button><span>plus rapide</span></div>
+  </div>
+
+  <div class="reglage">
+    <div class="haut"><b>La hauteur</b> <span class="val" id="vH">d'origine</span></div>
+    <input type="range" id="hauteur" min="-8" max="8" step="0.5" value="0">
+    <div class="bornes"><span>plus grave</span><button class="remettre" data-r="hauteur">d'origine</button><span>plus aiguë</span></div>
+  </div>
+
+  <div class="calc" id="calc"></div>
+  <div id="liste"></div>
+
+  <div class="resume">
+    <div id="resume">Touche une voix pour l'écouter avec ces réglages.</div>
+    <button id="copier">Copier mon choix</button>
+  </div>
+</main>
+<script>
+const VOIX = [
+  ['Pulcherrima', 'voix ni homme ni femme, assez aiguë'],
+  ['Leda', 'voix jeune'],
+  ['Puck', 'garçon, enjoué'],
+  ['Zephyr', 'claire, lumineuse'],
+  ['Fenrir', 'garçon, vif'],
+  ['Laomedeia', 'enjouée, assez aiguë'],
+  ['Alnilam', "la voix actuelle d'Adrien"]
+];
+const $ = s => document.querySelector(s);
+let ctx, source, choisie = -1, joue = -1, n0 = 0;
+const bruts = {};
+
+function fmt(x, d = 2) { return String(Math.round(x * 10 ** d) / 10 ** d).replace('.', ','); }
+function majValeurs() {
+  const v = +$('#vitesse').value, h = +$('#hauteur').value;
+  $('#vV').textContent = v === 1 ? 'normale' : '×' + fmt(v);
+  $('#vH').textContent = h === 0 ? "d'origine" : (h > 0 ? '+' : '−') + fmt(Math.abs(h), 1) + (Math.abs(h) <= 1 ? ' demi-ton' : ' demi-tons');
+  const r = choisie < 0 ? 'Touche une voix pour l’écouter avec ces réglages.'
+    : `Voix ${choisie + 1} (${VOIX[choisie][0]}) · vitesse ${$('#vV').textContent} · hauteur ${$('#vH').textContent}`;
+  $('#resume').textContent = r;
+}
+
+/* Changer la vitesse sans changer la hauteur (WSOLA), et la hauteur sans changer la vitesse. */
+function etirer(x, r) {               // r > 1 : plus rapide
+  const N = 1024, Hs = N / 2, Ha = Hs * r, D = 200;
+  const w = new Float32Array(N); for (let i = 0; i < N; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+  const K = Math.floor((x.length - N - D) / Ha);
+  const y = new Float32Array(Math.max(1, K) * Hs + N);
+  let prec = 0;
+  for (let k = 0; k < K; k++) {
+    const cible = Math.round(k * Ha); let pos = cible;
+    if (k > 0) {
+      const nat = prec + Hs; let best = -Infinity;
+      for (let o = -D; o <= D; o += 2) {
+        const p = cible + o; if (p < 0 || p + N > x.length || nat + N > x.length) continue;
+        let c = 0; for (let i = 0; i < N; i += 4) c += x[p + i] * x[nat + i];
+        if (c > best) { best = c; pos = p; }
+      }
+    }
+    const o = k * Hs; for (let i = 0; i < N; i++) y[o + i] += x[pos + i] * w[i];
+    prec = pos;
+  }
+  return y;
+}
+function reechantillonner(x, p) {      // p > 1 : plus aigu (et plus court)
+  const n = Math.floor(x.length / p), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const t = i * p, a = Math.floor(t), f = t - a; y[i] = x[a] * (1 - f) + (x[a + 1] || 0) * f; }
+  return y;
+}
+async function brut(i) {
+  if (!bruts[i]) {
+    const b = await (await fetch(`voix-adrien/${i + 1}.mp3`)).arrayBuffer();
+    bruts[i] = await ctx.decodeAudioData(b);
+  }
+  return bruts[i];
+}
+function arreter() {
+  if (source) { source.onended = null; try { source.stop(); } catch (e) {} source = null; }
+  joue = -1; document.querySelectorAll('.voix').forEach(v => v.classList.remove('joue'));
+  document.querySelectorAll('.jouer').forEach(b => b.textContent = '▶');
+}
+async function jouer(i) {
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') await ctx.resume();
+  arreter();
+  const n = ++n0;
+  choisie = i; document.querySelectorAll('.voix').forEach((v, k) => v.classList.toggle('choisie', k === i)); majValeurs();
+  $('#calc').textContent = 'Préparation…';
+  const b = await brut(i); if (n !== n0) return;
+  const v = +$('#vitesse').value, p = 2 ** (+$('#hauteur').value / 12);
+  let x = b.getChannelData(0);
+  if (p !== 1) x = reechantillonner(x, p);
+  if (v / p !== 1) x = etirer(x, v / p);
+  if (n !== n0) return;
+  const out = ctx.createBuffer(1, x.length, b.sampleRate); out.copyToChannel(x, 0);
+  source = ctx.createBufferSource(); source.buffer = out; source.connect(ctx.destination);
+  source.onended = arreter; source.start();
+  joue = i; const el = document.querySelectorAll('.voix')[i]; el.classList.add('joue'); el.querySelector('.jouer').textContent = '■';
+  $('#calc').textContent = '';
+}
+
+$('#liste').innerHTML = VOIX.map(([n, d], i) =>
+  `<div class="voix" data-i="${i}"><button class="jouer" aria-label="Écouter">▶</button>
+   <div class="nom">${i + 1} · ${n}<small>${d}</small></div><span class="coche">✓</span></div>`).join('');
+document.querySelectorAll('.voix').forEach(el => el.addEventListener('click', () => {
+  const i = +el.dataset.i; if (joue === i) arreter(); else jouer(i);
+}));
+let tempo;
+['vitesse', 'hauteur'].forEach(id => $('#' + id).addEventListener('input', () => {
+  majValeurs(); clearTimeout(tempo);
+  if (choisie >= 0) tempo = setTimeout(() => jouer(choisie), 350);   // on réécoute la voix choisie avec le nouveau réglage
+}));
+document.querySelectorAll('.remettre').forEach(b => b.addEventListener('click', () => {
+  const r = $('#' + b.dataset.r); r.value = b.dataset.r === 'vitesse' ? 1 : 0; r.dispatchEvent(new Event('input'));
+}));
+$('#copier').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#resume').textContent); $('#copier').textContent = 'Copié ✓'; }
+  catch (e) { $('#copier').textContent = 'Impossible de copier'; }
+  setTimeout(() => $('#copier').textContent = 'Copier mon choix', 1800);
+});
+majValeurs();
+</script>
+</body>
+</html>
