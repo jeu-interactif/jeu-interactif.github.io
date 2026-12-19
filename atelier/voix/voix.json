@@ -1,15 +1,210 @@
 [
  {
+  "id": "flow-pulcherrima",
+  "nom": "Pulcherrima",
+  "groupe": "flow",
+  "note": "ni homme ni femme, assez aiguë",
+  "fichier": "flow/1.mp3"
+ },
+ {
+  "id": "flow-leda",
+  "nom": "Leda",
+  "groupe": "flow",
+  "note": "jeune",
+  "fichier": "flow/2.mp3"
+ },
+ {
+  "id": "flow-puck",
+  "nom": "Puck",
+  "groupe": "flow",
+  "note": "garçon, enjoué",
+  "fichier": "flow/3.mp3"
+ },
+ {
+  "id": "flow-zephyr",
+  "nom": "Zephyr",
+  "groupe": "flow",
+  "note": "claire, lumineuse",
+  "fichier": "flow/4.mp3"
+ },
+ {
+  "id": "flow-fenrir",
+  "nom": "Fenrir",
+  "groupe": "flow",
+  "note": "garçon, vif",
+  "fichier": "flow/5.mp3"
+ },
+ {
+  "id": "flow-laomedeia",
+  "nom": "Laomedeia",
+  "groupe": "flow",
+  "note": "enjouée, assez aiguë",
+  "fichier": "flow/6.mp3"
+ },
+ {
+  "id": "flow-alnilam",
+  "nom": "Alnilam",
+  "groupe": "flow",
+  "note": "la voix actuelle d'Adrien",
+  "fichier": "flow/7.mp3"
+ },
+ {
   "id": "siwis",
-  "nom": "Siwis (la voix du jeu aujourd'hui)",
-  "groupe": "jeu",
-  "note": "voix de synthèse libre (Piper), française",
-  "fichier": "siwis.mp3"
+  "nom": "Siwis",
+  "groupe": "piper",
+  "note": "femme · la voix du jeu aujourd’hui",
+  "fichier": "piper/siwis-medium.mp3",
+  "g": "femme",
+  "hz": 214
+ },
+ {
+  "id": "piper-siwis-low",
+  "nom": "Siwis (qualité basse)",
+  "groupe": "piper",
+  "note": "femme",
+  "g": "femme",
+  "hz": 200,
+  "fichier": "piper/siwis-low.mp3"
+ },
+ {
+  "id": "piper-upmc-medium-jessica",
+  "nom": "Jessica (UPMC)",
+  "groupe": "piper",
+  "note": "femme",
+  "g": "femme",
+  "hz": 222,
+  "fichier": "piper/upmc-medium-jessica.mp3"
+ },
+ {
+  "id": "piper-tom-medium",
+  "nom": "Tom",
+  "groupe": "piper",
+  "note": "homme",
+  "g": "homme",
+  "hz": 143,
+  "fichier": "piper/tom-medium.mp3"
+ },
+ {
+  "id": "piper-upmc-medium-pierre",
+  "nom": "Pierre (UPMC)",
+  "groupe": "piper",
+  "note": "homme",
+  "g": "homme",
+  "hz": 129,
+  "fichier": "piper/upmc-medium-pierre.mp3"
+ },
+ {
+  "id": "piper-gilles-low",
+  "nom": "Gilles (qualité basse)",
+  "groupe": "piper",
+  "note": "homme",
+  "g": "homme",
+  "hz": 101,
+  "fichier": "piper/gilles-low.mp3"
+ },
+ {
+  "id": "openai-alloy",
+  "nom": "Alloy",
+  "groupe": "openai",
+  "note": "",
+  "fichier": null,
+  "lien": "https://www.openai.fm/#4243839d-fad3-46e6-b9d6-05664ec8f6fd",
+  "ecoute": true
+ },
+ {
+  "id": "openai-ash",
+  "nom": "Ash",
+  "groupe": "openai",
+  "note": "",
+  "fichier": null,
+  "lien": "https://www.openai.fm/#e2ca6531-22d3-4a01-8bd7-c5d2c1d8a01b",
+  "ecoute": true
+ },
+ {
+  "id": "openai-ballad",
+  "nom": "Ballad",
+  "groupe": "openai",
+  "note": "",
+  "fichier": null,
+  "lien": "https://www.openai.fm/#164ecd3f-1956-42f0-bc8a-4029ff23f55d",
+  "ecoute": true
+ },
+ {
+  "id": "openai-cedar",
+  "nom": "Cedar",
+  "groupe": "openai",
+  "note": "",
+  "fichier": null,
+  "lien": "https://www.openai.fm/#d0d231c1-c7b6-4b68-9456-9052a2b14644",
+  "ecoute": true
+ },
+ {
+  "id": "openai-coral",
+  "nom": "Coral",
+  "groupe": "openai",
+  "note": "",
+  "fichier": null,
+  "lien": "https://www.openai.fm/#f41a6923-88a8-40d5-be5d-bbcfc8b055af",
+  "ecoute": true
+ },
+ {
+  "id": "openai-fable",
+  "nom": "Fable",
+  "groupe": "openai",
+  "note": "",
+  "fichier": null,
+  "lien": "https://www.openai.fm/#553bd22c-8b4d-4ae8-9241-877ffdafb944",
+  "ecoute": true
+ },
+ {
+  "id": "openai-marin",
+  "nom": "Marin",
+  "groupe": "openai",
+  "note": "",
+  "fichier": null,
+  "lien": "https://www.openai.fm/#35f2e023-799e-4abb-b479-beed0b98cec3",
+  "ecoute": true
+ },
+ {
+  "id": "openai-nova",
+  "nom": "Nova",
+  "groupe": "openai",
+  "note": "",
+  "fichier": null,
+  "lien": "https://www.openai.fm/#7e501c4d-6e2c-4d2f-ae9f-cf2369f07d73",
+  "ecoute": true
+ },
+ {
+  "id": "openai-onyx",
+  "nom": "Onyx",
+  "groupe": "openai",
+  "note": "",
+  "fichier": null,
+  "lien": "https://www.openai.fm/#9f6b9a98-3056-4704-b927-20d1f29594d3",
+  "ecoute": true
+ },
+ {
+  "id": "openai-sage",
+  "nom": "Sage",
+  "groupe": "openai",
+  "note": "",
+  "fichier": null,
+  "lien": "https://www.openai.fm/#7211a7e2-b8ba-477f-b45c-88501090d617",
+  "ecoute": true
+ },
+ {
+  "id": "openai-verse",
+  "nom": "Verse",
+  "groupe": "openai",
+  "note": "",
+  "fichier": null,
+  "lien": "https://www.openai.fm/#3e201522-4de3-4ac2-a808-322e02bd35e3",
+  "ecoute": true
  },
  {
   "id": "essai-marie",
   "nom": "L'appel dit par Marie (essai du 5/12)",
-  "groupe": "jeu",
+  "groupe": "femme",
   "note": "Mistral, sur le vrai texte de l'appel",
   "fichier": "essai-marie.mp3",
   "ecoute": true
@@ -98,40 +293,40 @@
   "id": "paul-calme",
   "nom": "Paul, calme",
   "groupe": "homme",
-  "note": "américain ; détendu",
-  "fichier": "paul-calme.mp3",
+  "note": "américain  ; échantillon en anglais retiré",
+  "fichier": null,
   "mistral": "c69964a6-ab8b-4f8a-9465-ec0925096ec8"
  },
  {
   "id": "paul-grave",
   "nom": "Paul, grave",
   "groupe": "homme",
-  "note": "américain ; bas, feutré",
-  "fichier": "paul-grave.mp3",
+  "note": "américain  ; échantillon en anglais retiré",
+  "fichier": null,
   "mistral": "530e2e20-58e2-45d8-b0a5-4594f4915944"
  },
  {
   "id": "oliver-calme",
   "nom": "Oliver, calme",
   "groupe": "homme",
-  "note": "anglais ; posé",
-  "fichier": "oliver-calme.mp3",
+  "note": "anglais  ; échantillon en anglais retiré",
+  "fichier": null,
   "mistral": "e3596645-b1af-469e-b857-f18ddedc7652"
  },
  {
   "id": "oliver-sombre",
   "nom": "Oliver, sombre",
   "groupe": "homme",
-  "note": "anglais ; bas, creux",
-  "fichier": "oliver-sombre.mp3",
+  "note": "anglais  ; échantillon en anglais retiré",
+  "fichier": null,
   "mistral": "d4101b8f-12c3-450d-a812-7d700b3a3245"
  },
  {
   "id": "oliver-ferme",
   "nom": "Oliver, ferme",
   "groupe": "homme",
-  "note": "anglais ; décidé",
-  "fichier": "oliver-ferme.mp3",
+  "note": "anglais  ; échantillon en anglais retiré",
+  "fichier": null,
   "mistral": "8169ab87-bc99-4669-a5ec-6855860ace24"
  },
  {

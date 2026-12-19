@@ -9440,7 +9440,7 @@ $('afPlusieurs').onchange = async ev => {
 /* ---------- Galerie des personnages ---------- */
 const initiale = n => (String(n || '?').replace(/^(l'|l’|le |la |les )/i, '').trim().charAt(0) || '?').toUpperCase();
 function optionsVoix(){
-  const g = {jeu: 'voix de synthèse libre', femme: 'femme, Mistral', homme: 'homme, Mistral (accent)', luc: 'à enregistrer'};
+  const g = {jeu: 'voix de synthèse libre', flow: 'Google Flow', piper: 'Piper, libre', femme: 'femme, Mistral', homme: 'homme, Mistral (accent)', luc: 'à enregistrer'};
   return VOIX.filter(v => !v.ecoute).map(v => [v.id, v.nom, (g[v.groupe] || '') + (v.fichier || v.groupe === 'luc' ? '' : ' · pas encore d\'échantillon')]);
 }
 function rendrePersos(){   // V41 : la Galerie des personnages : une ligne par personnage ; sa fiche (la même que sur la page des personnages)
@@ -10713,7 +10713,7 @@ $('ajouterEnigme').onclick = () => {
 
 /* ---------- Galerie des voix ---------- */
 const lecteur = new Audio(); let boutonJoue = null;
-function arreter(){ try{ lecteur.pause(); }catch(e){} if(boutonJoue){ boutonJoue.classList.remove('joue'); boutonJoue.innerHTML = boutonJoue._txt; boutonJoue = null; } }
+function arreter(){ try{ lecteur.pause(); }catch(e){} vxArreter(); if(boutonJoue){ boutonJoue.classList.remove('joue'); boutonJoue.innerHTML = boutonJoue._txt; boutonJoue = null; } }
 function jouer(id, b){
   const v = VOIX.find(x => x.id === id); if(!v || !v.fichier) return;
   const deja = boutonJoue === b; arreter(); if(deja) return;
@@ -10870,20 +10870,93 @@ $('gsFichier').onchange = async ev => {
   finally{ enCours = false; gsChImport = ''; }
 };
 
+/* V123.36 (Luc, 19/12 : « Il faut que cette page de voix soit accessible dans l'atelier […] il faut que tu utilises ce mode de présentation avec la vitesse, la tonalité […]
+   faire une seule présentation unique » ; « tu me dis d'où viennent les sources » ; « inutile de m'envoyer des audios en anglais ») : la Galerie des voix, par source
+   (Google Flow, Piper, OpenAI, Mistral, ElevenLabs, ta voix), chacune avec d'où elle vient et ce qu'elle coûte ; en haut, la vitesse et la hauteur, appliquées en direct
+   à la voix écoutée (Web Audio : rééchantillonnage pour la hauteur, WSOLA pour la vitesse : l'une ne change pas l'autre). Les échantillons en anglais ne s'écoutent plus. */
+const SOURCES_VOIX = [
+  ['flow', 'Google Flow', 'Les voix de l’aperçu de Flow (Google), avec la consigne « voix d’enfant de 11 ans, parle en français ». Gratuites (0 crédit). Source : <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">labs.google/fx/tools/flow</a>, fiche d’un personnage → « Sélectionnez une voix ». L’intonation se choisit à chaque phrase (joyeux, chuchote, inquiet…).'],
+  ['piper', 'Piper TTS', 'Un moteur de synthèse vocale libre, sur l’ordinateur, gratuit et sans compte (la voix « Tom » citée par ChatGPT). Toutes ses voix françaises ; le modèle « mls » (125 lecteurs) est écarté : il bredouille. Source : <a href="https://github.com/OHF-Voice/piper1-gpl" target="_blank" rel="noopener">Piper</a>, voix sur <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR" target="_blank" rel="noopener">huggingface.co/rhasspy/piper-voices</a>. Licences : Siwis CC BY 4.0 (citer l’auteur), Jessica et Pierre CC BY-SA 4.0, Gilles CC0 (libre), Tom AGPL v3. Toujours le même ton. Le nombre en Hz : la hauteur moyenne (un enfant ≈ 250-300 Hz).'],
+  ['openai', 'OpenAI (GPT-4o mini TTS)', 'La démonstration gratuite d’OpenAI, sans compte (nombre d’essais limité). Le lien ouvre <a href="https://www.openai.fm" target="_blank" rel="noopener">openai.fm</a> avec la phrase d’Adrien et la consigne « garçon de 12 ans, français de France » : touche « Play ». La case « Vibe » change l’intonation. La vitesse et la hauteur d’ici ne s’y appliquent pas : leur site empêche de reprendre ses sons. Dans un jeu : leur service payant, environ 1,5 centime de dollar par minute de voix.'],
+  ['femme', 'Mistral', 'Les voix de Mistral (compte de Thomas), payantes : environ 0,016 $ les 1 000 caractères. Les voix de femmes parlent français. « Pas d’échantillon gratuit » : Claude peut lui faire dire une phrase (environ 0,002 $), demande-lui.'],
+  ['homme', 'Mistral : voix d’hommes', 'Pas encore de voix d’homme en français chez Mistral : leurs échantillons étaient en anglais, ils ne s’écoutent plus ici.'],
+  ['elevenlabs', 'ElevenLabs', 'Pas encore d’essai : il faut un compte, que tu crées toi-même. La version gratuite donne environ 10 minutes de voix par mois, sans usage commercial (il faut citer ElevenLabs ; un jeu vendu n’est pas permis). Source : <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.'],
+  ['luc', 'Ta voix', 'Quand tu auras lu le texte (5 humeurs), Claude fabrique ta voix pour tes personnages.']];
+const VX = {ctx: null, src: null, el: null, choisie: null, n: 0, bruts: {}, vitesse: 1, hauteur: 0, ouverts: {flow: true, piper: true}};
+const vxFmt = (x, d) => String(Math.round(x * 10 ** d) / 10 ** d).replace('.', ',');
+const vxVitesseT = () => VX.vitesse === 1 ? 'normale' : '×' + vxFmt(VX.vitesse, 2);
+const vxHauteurT = () => VX.hauteur === 0 ? 'd’origine' : (VX.hauteur > 0 ? '+' : '−') + vxFmt(Math.abs(VX.hauteur), 1) + (Math.abs(VX.hauteur) <= 1 ? ' demi-ton' : ' demi-tons');
+function vxEtirer(x, r){   // la vitesse sans la hauteur (WSOLA) : r > 1, plus rapide
+  const N = 1024, Hs = N / 2, Ha = Hs * r, D = 200, w = new Float32Array(N);
+  for(let i = 0; i < N; i++) w[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  const K = Math.floor((x.length - N - D) / Ha), y = new Float32Array(Math.max(1, K) * Hs + N); let prec = 0;
+  for(let k = 0; k < K; k++){
+    const c = Math.round(k * Ha); let pos = c;
+    if(k > 0){ const nat = prec + Hs; let best = -Infinity;
+      for(let o = -D; o <= D; o += 2){ const p = c + o; if(p < 0 || p + N > x.length || nat + N > x.length) continue; let v = 0; for(let i = 0; i < N; i += 4) v += x[p + i] * x[nat + i]; if(v > best){ best = v; pos = p; } } }
+    const o = k * Hs; for(let i = 0; i < N; i++) y[o + i] += x[pos + i] * w[i]; prec = pos;
+  }
+  return y;
+}
+function vxReech(x, p){ const n = Math.floor(x.length / p), y = new Float32Array(n); for(let i = 0; i < n; i++){ const t = i * p, a = Math.floor(t), f = t - a; y[i] = x[a] * (1 - f) + (x[a + 1] || 0) * f; } return y; }
+function vxArreter(){
+  if(VX.src){ VX.src.onended = null; try{ VX.src.stop(); }catch(e){} VX.src = null; }
+  if(VX.el){ VX.el.classList.remove('joue'); VX.el.textContent = '▶'; VX.el = null; }
+}
+async function vxJouer(id, b){
+  const v = VOIX.find(x => x.id === id); if(!v || !v.fichier) return;
+  if(boutonJoue){ try{ lecteur.pause(); }catch(e){} boutonJoue.classList.remove('joue'); boutonJoue.innerHTML = boutonJoue._txt; boutonJoue = null; }
+  vxArreter(); const n = ++VX.n; VX.choisie = id; vxResume();
+  document.querySelectorAll('#listeVoix .voix').forEach(d => d.classList.toggle('choisie', d.dataset.v === id));
+  try{
+    VX.ctx = VX.ctx || new (window.AudioContext || window.webkitAudioContext)(); if(VX.ctx.state === 'suspended') await VX.ctx.resume();
+    if(!VX.bruts[id]) VX.bruts[id] = await VX.ctx.decodeAudioData(await (await fetch('voix/' + v.fichier)).arrayBuffer());
+    const B = VX.bruts[id]; if(n !== VX.n) return;
+    const p = 2 ** (VX.hauteur / 12); let x = B.getChannelData(0);
+    if(p !== 1) x = vxReech(x, p); if(VX.vitesse / p !== 1) x = vxEtirer(x, VX.vitesse / p); if(n !== VX.n) return;
+    const o = VX.ctx.createBuffer(1, x.length, B.sampleRate); o.copyToChannel(x, 0);
+    VX.src = VX.ctx.createBufferSource(); VX.src.buffer = o; VX.src.connect(VX.ctx.destination); VX.src.onended = vxArreter; VX.src.start();
+    VX.el = b && b.isConnected ? b : document.querySelector('#listeVoix [data-j="' + id + '"]'); if(VX.el){ VX.el.classList.add('joue'); VX.el.textContent = '■'; }
+  }catch(e){ etat('Le son ne démarre pas ici : monte le volume, ou ouvre la page dans Chrome ou Safari.', 'err'); }
+}
+function vxResume(){
+  const v = VX.choisie && VOIX.find(x => x.id === VX.choisie), s = v && SOURCES_VOIX.find(z => z[0] === v.groupe);
+  const r = $('vxResume'); if(r) r.textContent = v ? `${s ? s[1] : ''} · ${v.nom} · vitesse ${vxVitesseT()} · hauteur ${vxHauteurT()}` : 'Touche ▶ : la voix lit avec ces réglages.';
+  const c = $('vxCopier'); if(c) c.hidden = !v;
+  const a = $('vxV'), h = $('vxH'); if(a) a.textContent = vxVitesseT(); if(h) h.textContent = vxHauteurT();
+}
 function rendreVoix(){
   const box = $('listeVoix'); if(!VOIX.length){ box.innerHTML = '<p class="aide">Chargement des voix…</p>'; return; }
   const qui = id => P.personnages.filter(p => p.voix === id).map(p => p.nom || 'sans nom');
   const ligne = v => {
     const q = qui(v.id), ret = P.voix.retenues.includes(v.id);
-    return `<div class="voix"><button type="button" class="jouer" data-j="${esc(v.id)}" aria-label="Écouter ${esc(v.nom)}" ${v.fichier ? '' : 'disabled'}>▶</button>
-      <div class="txt"><b>${esc(v.nom)}</b><small>${esc(v.note || '')}${v.fichier || v.groupe === 'luc' ? '' : ' · pas d\'échantillon gratuit'}</small>${q.length ? `<em>Voix de : ${esc(q.join(', '))}</em>` : ''}</div>
-      ${v.ecoute ? '' : `<button type="button" class="etoile" data-e="${esc(v.id)}" aria-pressed="${ret}" aria-label="Garder ${esc(v.nom)}">${ret ? '★' : '☆'}</button>`}</div>`;
+    if(v.lien) return `<div class="voix" data-v="${esc(v.id)}"><div class="txt"><b>${esc(v.nom)}</b></div><a class="vx-lien" href="${esc(v.lien)}" target="_blank" rel="noopener">Écouter sur openai.fm ↗</a></div>`;
+    return `<div class="voix${VX.choisie === v.id ? ' choisie' : ''}" data-v="${esc(v.id)}" data-g="${esc(v.g || '')}"><button type="button" class="jouer" data-j="${esc(v.id)}" aria-label="Écouter ${esc(v.nom)}" ${v.fichier ? '' : 'disabled'}>▶</button>
+      <div class="txt"><b>${esc(v.nom)}</b><small>${esc(v.note || '')}${v.fichier || v.groupe === 'luc' || /anglais/.test(v.note || '') ? '' : ' · pas d\'échantillon gratuit'}</small>${q.length ? `<em>Voix de : ${esc(q.join(', '))}</em>` : ''}</div>
+      ${v.hz ? `<span class="vx-hz">${v.hz} Hz</span>` : ''}${v.ecoute ? '' : `<button type="button" class="etoile" data-e="${esc(v.id)}" aria-pressed="${ret}" aria-label="Garder ${esc(v.nom)}">${ret ? '★' : '☆'}</button>`}</div>`;
   };
-  const groupe = (g, titre) => { const l = VOIX.filter(v => v.groupe === g); return l.length ? `<h2 data-g="${g}">${titre}</h2>${l.map(ligne).join('')}` : ''; };
-  box.innerHTML =
-    groupe('jeu', 'Voix libres, et un essai') + groupe('femme', 'Voix de femmes, en français (Mistral)')
-    + groupe('homme', 'Voix d\'hommes (Mistral)') + groupe('luc', 'Ta voix');
-  box.querySelectorAll('[data-j]').forEach(b => { b.onclick = () => jouer(b.dataset.j, b); });
+  const groupe = ([g, titre, info]) => { const L = VOIX.filter(v => v.groupe === g || (g === 'piper' && v.groupe === 'jeu' && !v.ecoute)), ouv = !!VX.ouverts[g];
+    return `<details class="vx-src" data-g="${g}"${ouv ? ' open' : ''}><summary><h2 data-g="${g}">${titre}</h2><small>${L.length ? L.length + (L.length > 1 ? ' voix' : ' voix') : ''}</small></summary>
+      <p class="aide vx-info">${info}</p>${g === 'piper' ? '<div class="vx-filtres"><button type="button" class="petit" data-vf="" aria-pressed="true">Toutes</button><button type="button" class="petit" data-vf="femme" aria-pressed="false">Femmes</button><button type="button" class="petit" data-vf="homme" aria-pressed="false">Hommes</button></div>' : ''}
+      ${L.map(ligne).join('')}</details>`; };
+  box.innerHTML = `<div class="vx-regl">
+      <div class="vx-r"><span class="lib">La vitesse</span><span class="vx-val" id="vxV"></span></div>
+      <input type="range" id="vxVitesse" min="0.7" max="1.6" step="0.05" value="${VX.vitesse}" aria-label="La vitesse">
+      <div class="vx-b"><span>plus lente</span><button type="button" class="vx-rem" data-vr="vitesse">normale</button><span>plus rapide</span></div>
+      <div class="vx-r"><span class="lib">La hauteur</span><span class="vx-val" id="vxH"></span></div>
+      <input type="range" id="vxHauteur" min="-8" max="8" step="0.5" value="${VX.hauteur}" aria-label="La hauteur">
+      <div class="vx-b"><span>plus grave</span><button type="button" class="vx-rem" data-vr="hauteur">d’origine</button><span>plus aiguë</span></div>
+      <p class="vx-resume"><span id="vxResume"></span> <button type="button" class="petit" id="vxCopier" hidden>Copier</button></p></div>
+    <p class="aide vx-phrase">Les essais disent : « Bienvenue au château ! Moi, c’est Adrien. Vous entendez la pluie ? Elle tombe toujours, le soir de la rentrée ! »</p>`
+    + SOURCES_VOIX.map(groupe).join('');
+  vxResume();
+  box.querySelectorAll('details.vx-src').forEach(d => d.addEventListener('toggle', () => { VX.ouverts[d.dataset.g] = d.open; }));
+  box.querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { const v = VOIX.find(x => x.id === b.dataset.j); if(VX.el === b) vxArreter(); else if(v && v.fichier) vxJouer(v.id, b); }; });
+  let tempo;
+  [['vxVitesse', 'vitesse'], ['vxHauteur', 'hauteur']].forEach(([i, k]) => { $(i).oninput = ev => { VX[k] = +ev.target.value; vxResume(); clearTimeout(tempo); if(VX.choisie) tempo = setTimeout(() => vxJouer(VX.choisie), 350); }; });
+  box.querySelectorAll('[data-vr]').forEach(b => { b.onclick = () => { const k = b.dataset.vr, z = $(k === 'vitesse' ? 'vxVitesse' : 'vxHauteur'); z.value = k === 'vitesse' ? 1 : 0; z.oninput({target: z}); }; });
+  $('vxCopier').onclick = () => copierTexte($('vxResume').textContent).then(ok => etat(ok ? 'Choix copié ✓ : colle-le à Claude.' : 'Copie impossible ici.', ok ? 'ok' : 'err'));
+  box.querySelectorAll('[data-vf]').forEach(b => { b.onclick = () => { const d = b.closest('details'); d.querySelectorAll('[data-vf]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); d.querySelectorAll('.voix').forEach(x => { x.hidden = !!b.dataset.vf && x.dataset.g !== b.dataset.vf; }); }; });
   box.querySelectorAll('[data-e]').forEach(b => { b.onclick = () => {
     const id = b.dataset.e, r = P.voix.retenues, i = r.indexOf(id);
     if(i < 0) r.push(id); else r.splice(i, 1);
@@ -11909,9 +11982,14 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['.perso .couleurs', 'Sa couleur', 'La couleur de sa pastille.'],
   ['#ajouterPerso', '＋ Un personnage', 'Ajoute un personnage à la galerie.'],
   ['#vTitre', 'Galerie des voix', 'Écoute-les (▶), garde celles qui te plaisent (★), puis donne-les à tes personnages.'],
-  ['#listeVoix h2[data-g=jeu]', 'Voix libres', 'Siwis, une voix de synthèse libre ; et un appel entier dit par une voix de Mistral.'],
-  ['#listeVoix h2[data-g=femme]', 'Voix de femmes', 'En français, par Mistral. Mistral n\'a pas encore de voix d\'homme en français.'],
-  ['#listeVoix h2[data-g=homme]', 'Voix d\'hommes', 'Leurs échantillons sont en anglais : en français, elles parleront avec un accent. Ça peut aller à un personnage étranger.'],
+  ['#vxVitesse', 'La vitesse', 'Plus lente ou plus rapide, sans changer la hauteur. La voix écoutée se relit avec le nouveau réglage.'],
+  ['#vxHauteur', 'La hauteur', 'Plus grave ou plus aiguë (en demi-tons), sans changer la vitesse. Monter de 3 à 5 demi-tons rajeunit une voix.'],
+  ['#vxCopier', 'Copier', 'Copie la voix et son réglage, pour les donner à Claude.'],
+  ['#listeVoix h2[data-g=flow]', 'Google Flow', 'Les voix de l’aperçu de Flow, gratuites ; l’intonation se choisit à chaque phrase.'],
+  ['#listeVoix h2[data-g=piper]', 'Piper', 'Voix libres et gratuites, sur l’ordinateur ; toujours le même ton.'],
+  ['#listeVoix h2[data-g=openai]', 'OpenAI', 'Le lien ouvre leur démonstration gratuite : touche « Play » là-bas.'],
+  ['#listeVoix h2[data-g=femme]', 'Mistral', 'En français, par Mistral (payant). Mistral n\'a pas encore de voix d\'homme en français.'],
+  ['#listeVoix h2[data-g=homme]', 'Voix d\'hommes', 'Leurs échantillons étaient en anglais : ils ne s’écoutent plus.'],
   ['#listeVoix h2[data-g=luc]', 'Ta voix', 'Quand tu auras lu le texte (5 humeurs), Claude fabrique ta voix pour tes personnages. Un proche peut aussi prêter la sienne, avec son accord : jamais la voix de quelqu\'un sans son accord.'],
   ['#listeVoix .etoile', 'Garder', '★ : tu la gardes pour tes personnages.'],
   ['#listeVoix .voix', 'Une voix', '▶ pour l\'écouter. « Pas d\'échantillon gratuit » : Claude peut lui faire dire une phrase pour l\'écouter (environ 0,002 $), demande-lui.'],
