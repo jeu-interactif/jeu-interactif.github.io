@@ -6948,6 +6948,17 @@ async function faireOA(j, H, x, a, apres){ const lib = (DESSINS.find(d => d[0] =
     const u = Uint8Array.from(atob(d.b64), c => c.charCodeAt(0)), f = new File([u], 'chatgpt-' + a + '.png', {type: 'image/png'});
     await poserDessin(j, x, a, f, apres); }
   catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } }
+/* V123.41 (Luc, 19/12 : « elle sert aussi pour les photos […] qui se font par page ») : une demande d'image (d'une page, d'un tableau, d'une énigme) faite par GPT Image :
+   son prompt complet (le même que pour Flow) + ses photos d'origine (jusqu'à 4) ; l'image arrive dans « Images créées », à choisir comme une image de Flow */
+async function faireOAPage(j, d){ const ims = [];
+  for(const p of d.photosOrigine || []){ if(ims.length >= 4) break; const r = String(p.ref || ''), im = trouver(P.images, r), s = /^(dem|srv):/.test(r) ? srcGens(r) : im ? srcImage(im) : ''; if(!s) continue; const b = await photoOA(s, 1024); if(b) ims.push(b); }
+  const t = String(d.prompt || d.description || ''), taille = /\b1:1\b|carr[ée]/i.test(t) ? '1024x1024' : /9:16|portrait/i.test(t) && !/16:9/.test(t) ? '1024x1536' : '1536x1024';
+  etat('ChatGPT fait « ' + (d.titre || 'l’image') + ' »' + (ims.length ? ' d’après ' + ims.length + ' photo' + (ims.length > 1 ? 's' : '') : '') + '… (environ une minute)', 'ok');
+  try{ const r = await iaServeur('openai-image', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({prompt: t + '\nAucun texte écrit dans l’image, sauf si la demande le dit.', images: ims, taille, qualite: 'medium'})});
+    const x = await r.json().catch(() => ({})); if(!r.ok || !x.b64){ etat('ChatGPT : ' + (x.erreur || 'pas d’image'), 'err'); return; }
+    const u = Uint8Array.from(atob(x.b64), c => c.charCodeAt(0)); await flEnvoyer(j, d.id, 'creees', [[new File([u], d.id.replace(/[^\w~.-]/g, '_') + '-chatgpt.png', {type: 'image/png'}), d.id]]);
+    etat('L’image de ChatGPT est dans « Images créées » : « Choisir celle-ci » la met à sa place ✓', 'ok'); }
+  catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } }
 function menuDessin(j, H, x, b, apres){ const a = b.dataset.ldes, D = x.dessins || {}, im = D[a] && trouver(P.images, D[a]), r = b.getBoundingClientRect();
   const choisir = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { if(inp.files[0]) poserDessin(j, x, a, inp.files[0], apres); }; inp.click(); };
   const oa = oaSrv.gardee ? `<button type="button" data-a="oa">✨ ${im ? 'La refaire' : 'La faire'} avec ChatGPT (environ 5 centimes)</button>` : '';
@@ -7101,7 +7112,7 @@ function oaHtml(){ const tous = !!(cle && IA_SRV), S = oaSrv;
     + (!tous ? '<p class="aide">Elle se garde sur le serveur du jeu : ouvre l’atelier avec ta clé GitHub de l’atelier.</p>'
       : S.gardee ? `<p class="aide">🔑 Gardée pour tous tes appareils (…${esc(S.fin)})</p><div class="rangee"><button type="button" class="petit" id="oaRetirer">Retirer</button></div>`
       : '<label class="champ"><span class="lib">La clé</span><input type="password" id="oaCle" autocomplete="off" spellcheck="false" placeholder="sk-…"></label><div class="rangee"><button type="button" class="petit" id="oaGarder">Garder pour tous mes appareils</button></div>')
-    + '<p class="aide">Elle sert aux voix OpenAI de la Galerie des voix : chaque phrase dite coûte environ 0,2 centime (GPT-4o mini TTS). Gardée sur le serveur du jeu, jamais sur GitHub ; seul un appareil qui a ta clé GitHub de l’atelier peut s’en servir.</p>'
+    + '<p class="aide">Elle sert aux images faites par ChatGPT (GPT Image, environ 5 centimes l’image) : les images des personnages d’après leurs vraies photos, et les images de chaque page (« Le jeu » ➜ Les images, ou l’onglet d’un tableau ou d’une énigme : « ✨ Faire avec ChatGPT »). Et aux voix OpenAI de la Galerie des voix (environ 0,2 centime la phrase). Les vidéos restent dans Google Flow : OpenAI n’a plus de service de vidéo. Gardée sur le serveur du jeu, jamais sur GitHub ; seul un appareil qui a ta clé GitHub de l’atelier peut s’en servir.</p>'
     + '<h3 class="q-partie-t">Obtenir une clé chez OpenAI, pas à pas</h3><ol class="ia-guide">'
     + '<li>Ouvre <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a> et connecte-toi.</li>'
     + '<li><b>Billing</b> (la facturation) : un peu de crédit, sinon la clé ne marche pas. <b>Limits</b> fixe un plafond par mois.</li>'
@@ -7956,6 +7967,7 @@ function htmlFlow(d, o){ o = o || {}; const vi = d.sorte === 'video', mot = vi ?
     + (o.sansTexte ? '' : `<label class="champ"><span class="lib">${vi ? 'La demande de la vidéo' : 'La demande de l’image'}</span><textarea rows="2" data-fld="1" placeholder="${esc(o.ph || (vi ? 'La scène : ce qu’on voit, ce qui bouge, la caméra, ce qui se dit' : 'Ce qu’elle montre : le lieu, la lumière, le cadrage'))}">${esc(d.description)}</textarea></label>`)
     + (d.vide ? '<p class="aide fl-aide">Écris la demande : sans elle, rien ne part vers Google Flow.</p>' : `<details class="fl-prompt"><summary>Le prompt complet pour Google Flow</summary><p>${esc(d.prompt)}</p>${d.ou.texte ? `<p class="fl-ou">Le résultat : ${esc(d.ou.texte)}</p>` : ''}</details>`)
     + `<p class="fl-t">Photos d’origine <small>${d.photosOrigine.length || ''}</small></p><div class="fl-ligne-ph">${ph}${flPlus(d, 'photos')}</div>`
+    + (!vi && !d.vide && oaSrv.gardee ? `<div class="rangee"><button type="button" class="petit" data-fla="oa">✨ Faire avec ChatGPT (environ 5 centimes)</button></div>` : '')   // V123.41 : l'image d'une page, par GPT Image
     + `<p class="fl-t">${mot} <small>${d.creees.length || ''}</small>${flLire(jeuCourant() || {}, d.id).refaire ? ' <small class="fl-refaire">· à refaire</small>' : ''}</p><div class="fl-ligne-ph">${cr || `<div class="fl-cr fl-afaire" data-sb="${esc(d.description || '')}"><span class="fl-case"><small>À faire</small></span></div>`}${flPlus(d, 'creees')}</div></div>`; }
 const flTous = (j, H) => demandesFlow(j);   // V123.4 : chaque personnage a déjà ses 8 demandes (RECETTE_PERSO)
 function flDe(j, id){ const H = histDe(j); return flTous(j, H).find(d => d.id === id) || null; }
@@ -8223,6 +8235,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-fl
   if(a === 'apAnnuler'){ const c = apConv[d.id]; if(c && c.prop && c.prop.annul && annulerIA(c.prop.annul)){ c.prop.etat = 'annule'; c.prop.annul = ''; rendreFlowIci(); etat('↶ La vidéo est revenue comme avant (son storyboard, son texte, son aperçu).', 'ok'); } return; }
   if(a === 'prendre'){ fermerDD(); flCamera(L => flEnvoyer(j, d.id, 'photos', L.map(f => [f, d.id]))); return; }
   if(a === 'fichier'){ fermerDD(); flPrendre({accept: 'image/*', plusieurs: true, fin: L => flEnvoyer(j, d.id, 'photos', L.map(f => [f, d.id])) }); return; }
+  if(a === 'oa'){ fermerDD(); faireOAPage(j, d); return; }
   if(a === 'depose'){ fermerDD(); flPrendre({accept: d.sorte === 'video' ? 'video/*' : 'image/*', plusieurs: true, fin: L => flEnvoyer(j, d.id, 'creees', L.map(f => [f, d.id])) }); return; }
   fermerDD();
   if(a === 'phgal' && ref){ const E = flEcr(j, d.id); if(!E.photos.includes(ref)) E.photos.push(ref); E.retirees = E.retirees.filter(r => r !== ref); }
@@ -10887,7 +10900,8 @@ function rendreGalSons(){
   box.innerHTML = `<p class="aide">Tes musiques et tes bruitages, rangés par chapitres. ▶ pour écouter, ■ pour arrêter. Le titre, l’auteur, la licence et la source s’écrivent sur place.</p>
     <div class="gs-outils"><button type="button" class="petit" id="gsImporter">＋ Importer un mp3</button><span class="gs-prov"><span class="lib" id="lgsProv">Il vient de</span><div id="gsProv" data-lab="lgsProv"></div></span></div>
     <div class="gs-outils"><a class="petit gs-lien" id="gsPixabay" href="https://pixabay.com/music/" target="_blank" rel="noopener">Chercher sur Pixabay ↗</a><a class="petit gs-lien" id="gsIncompetech" href="https://incompetech.com/" target="_blank" rel="noopener">Chercher sur Incompetech ↗</a>
-      <button type="button" class="petit" id="gsGem" aria-expanded="${gmOuvert}" aria-pressed="${gmOuvert}">Créer une musique avec Gemini</button></div>
+      <button type="button" class="petit" id="gsGem" aria-expanded="${gmOuvert}" aria-pressed="${gmOuvert}">Créer une musique avec Gemini</button>
+      <button type="button" class="petit" id="gsVoix" title="Les voix de Google Flow, Piper, OpenAI… avec le lien vers Flow et des phrases à essayer">🎙 Les voix (Google Flow…) ›</button></div>
     ${gmOuvert ? gemHtml() : ''}
     ${P.chapSons.map(c => chap(c, sonsDuChap(c.id))).join('')}${autres.length ? chap(null, autres) : ''}
     <div class="gs-outils" style="margin-top:16px"><button type="button" class="petit" id="gsChap">＋ Un chapitre</button></div>`;
@@ -11022,6 +11036,21 @@ function vxResume(){
 }
 const vxDetail = r => { const v = VOIX.find(x => x.id === r.base), s = v && SOURCES_VOIX.find(z => z[0] === (v.groupe === 'jeu' ? 'piper' : v.groupe));
   return `${s ? s[1] + ' · ' : ''}${v ? v.nom : r.base} · vitesse ${r.vitesse === 1 ? 'normale' : '×' + vxFmt(r.vitesse, 2)} · hauteur ${r.hauteur === 0 ? 'd’origine' : (r.hauteur > 0 ? '+' : '−') + vxFmt(Math.abs(r.hauteur), 1) + ' demi-ton' + (Math.abs(r.hauteur) > 1 ? 's' : '')}`; };
+/* V123.41 (Luc, 19/12 : « les voix de Google Flow que je peux y travailler […] le lien […] pour que je puisse tout de suite arriver sur la bonne page […] ou me donner des exemples que je puisse travailler ») */
+const FLOW_PHRASES = [['souriant', 'Bienvenue au château ! Moi, c’est Adrien. Vous entendez la pluie ? Elle tombe toujours, le soir de la rentrée.'],
+  ['explique', 'Cette porte, c’est la plus vieille du château. Mille ans, au moins.'], ['chuchote', 'Et le hibou doré, là… on raconte qu’il est vivant.'],
+  ['surpris', 'Chaque année, à la rentrée, il ouvre les yeux… et il pose sa devinette !'], ['inquiet', 'Mais attention : à chaque erreur, il bâille… ses paupières tombent…'],
+  ['éclate de rire', 'L’an dernier, un grand a dormi sur les marches !'], ['sûr de lui', 'Moi, je connais la formule… mais c’est à vous de la trouver !']];
+function vxFlowAtelier(){ return `<div class="vx-flow"><p class="vx-sous">Travailler une voix dans Flow</p>
+  <div class="rangee"><a class="petit gs-lien" href="https://labs.google/fx/fr/tools/flow" target="_blank" rel="noopener">Ouvrir Google Flow ↗</a></div>
+  <ol class="ia-guide"><li>Ouvre ton projet (par exemple celui d’Adrien), puis la fiche du personnage (« Personnages »).</li><li>« Sélectionnez une voix » : écoute-les, garde celle qui va (Pulcherrima, Leda, Puck…).</li>
+  <li>Dans la case de la vidéo, écris la consigne et la phrase, par exemple : <i>Adrien, garçon de 12 ans, parle en français de France, ton joyeux : « … »</i>. L’aperçu de la voix est gratuit ; une vidéo coûte des crédits.</li>
+  <li>Télécharge le son (ou la vidéo) et dépose-le ici dans la Galerie des sons (« ＋ Importer un mp3 »), ou donne-le à Claude.</li></ol>
+  <p class="vx-sous">Des phrases à essayer (une intonation chacune)</p>${FLOW_PHRASES.map(([ton, t], k) => `<div class="vx-ex"><span><em>${esc(ton)}</em> ${esc(t)}</span><button type="button" class="petit" data-vxcop="${k}">Copier</button></div>`).join('')}</div>`; }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-vxcop]'); if(!b) return; const [ton, t] = FLOW_PHRASES[+b.dataset.vxcop] || [];
+  const txt = 'Adrien, garçon de 12 ans, parle en français de France, ton ' + ton + ' : « ' + t + ' »';
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => etat('Copié : à coller dans Flow ✓', 'ok'), () => etat('La copie n’a pas marché : sélectionne la phrase à la main.', 'err')); });
+document.addEventListener('click', ev => { if(!(ev.target.closest && ev.target.closest('#gsVoix'))) return; VX.ouverts.flow = true; choisirOnglet('voix'); });
 function rendreVoix(){
   const box = $('listeVoix'); if(!VOIX.length){ box.innerHTML = '<p class="aide">Chargement des voix…</p>'; return; }
   const qui = id => P.personnages.filter(p => p.voix === id).map(p => p.nom || 'sans nom');
@@ -11040,7 +11069,7 @@ function rendreVoix(){
   const groupe = ([g, titre, info]) => { const L = VOIX.filter(v => v.groupe === g || (g === 'piper' && v.groupe === 'jeu' && !v.ecoute)), ouv = !!VX.ouverts[g];
     const RR = vxReglages().filter(r => { const b = VOIX.find(v => v.id === r.base); return b && (b.groupe === g || (g === 'piper' && b.groupe === 'jeu')); });
     return `<details class="vx-src" data-g="${g}"${ouv ? ' open' : ''}><summary><h2 data-g="${g}">${titre}</h2><small>${L.length ? L.length + ' voix' : ''}${RR.length ? ' · ' + RR.length + (RR.length > 1 ? ' réglages à toi' : ' réglage à toi') : ''}</small></summary>
-      <p class="aide vx-info">${info}</p>${g === 'piper' ? '<div class="vx-filtres"><button type="button" class="petit" data-vf="" aria-pressed="true">Toutes</button><button type="button" class="petit" data-vf="femme" aria-pressed="false">Femmes</button><button type="button" class="petit" data-vf="homme" aria-pressed="false">Hommes</button></div>' : ''}
+      <p class="aide vx-info">${info}</p>${g === 'flow' ? vxFlowAtelier() : ''}${g === 'piper' ? '<div class="vx-filtres"><button type="button" class="petit" data-vf="" aria-pressed="true">Toutes</button><button type="button" class="petit" data-vf="femme" aria-pressed="false">Femmes</button><button type="button" class="petit" data-vf="homme" aria-pressed="false">Hommes</button></div>' : ''}
       ${RR.length ? `<p class="vx-sous">Tes voix réglées</p>${RR.map(ligneR).join('')}<p class="vx-sous">Les voix d’origine</p>` : ''}${L.map(ligne).join('')}</details>`; };
   box.innerHTML = `<div class="vx-regl">
       <div class="vx-r"><span class="lib">La vitesse</span><span class="vx-val" id="vxV"></span></div>
