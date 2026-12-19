@@ -7058,7 +7058,7 @@ function ouvrirPlanche(nom){ let v = document.getElementById('plancheVoile'); if
       + I.map(im => `<button type="button" class="pl-im" data-plv="${esc(im.id)}"><img alt="" loading="lazy" src="${esc(vign(im))}"><small>${esc(String(im.nom).split(/\s—\s/).slice(1).join(' — ') || im.nom)}</small></button>`).join('') + '</div>').join('')
     + (L.length ? '' : '<p class="pl-ch">Pas encore d’image faite avec ChatGPT pour ce personnage : « ✨ Préparer ses images avec ChatGPT » dans son onglet.</p>') + '</div><div class="pl-grand" hidden></div></div>';
   v.hidden = false; v.dataset.nom = nom; }
-document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-planche], [data-plx], [data-plp], [data-pltout], [data-plv], [data-pl360], .pl-grand, .pl-voile'); if(!t) return;
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-planche], [data-plx], [data-plp], [data-pltout], [data-plv], [data-pl360], [data-plre], [data-plec], .pl-grand, .pl-voile'); if(!t) return;
   if(t.dataset.planche != null){ ev.preventDefault(); ev.stopPropagation(); ouvrirPlanche(t.dataset.planche); return; }
   const v = document.getElementById('plancheVoile'); if(!v) return;
   if(t.dataset.plx != null || ev.target === v){ v.hidden = true; return; }
@@ -7067,6 +7067,10 @@ document.addEventListener('click', ev => { const t = ev.target.closest && ev.tar
   const g = v.querySelector('.pl-grand');
   if(t.dataset.plv){ plMontrer(v, t.dataset.plv); return; }
   if(t.dataset.pl360 != null){ pl360(v); return; }
+  const re = ev.target.closest('[data-plre], [data-plec]'); if(re){ ev.stopPropagation(); const im = trouver(P.images, re.dataset.plre || re.dataset.plec), j = jeuCourant(); if(!im || !j) return;
+    const pn = String(im.nom || '').split(/\s—\s/), x = ((j.histoireIA || {}).personnages || []).find(y => clePerso(y.nom) === clePerso(pn[0])), nom = v.querySelector('h2') && v.querySelector('h2').textContent;
+    if(re.dataset.plec){ im.ecarte = true; changer(true); ouvrirPlanche(nom); etat('« ' + im.nom + ' » est écartée : la version d’avant revient dans la planche (l’image reste dans la galerie).', 'ok'); return; }
+    if(x){ im.ecarte = true; changer(true); v.hidden = true; preparerPerso(j, x, true, 'un:' + pn.slice(1).join(' — ')); } return; }
   const n = ev.target.closest('[data-plnav]'); if(n){ ev.stopPropagation(); plPas(v, +n.dataset.plnav); return; }
   if(ev.target.closest('.pl-gx') || ev.target === g){ g.hidden = true; } }, true);
 /* V123.66 (Luc : « la touche qui va à droite, à gauche, pour aller de photo en photo […] la petite croix en haut à droite ») : l'image en grand défile (‹ ›, flèches du clavier, glisser du doigt) et se ferme par ✕ */
@@ -7085,7 +7089,9 @@ function pl360(v){ const L = pions360(v), g = v.querySelector('.pl-grand'); if(!
 function plListe(v){ return [...v.querySelectorAll('.pl-grille [data-plv], [data-plv]')].map(b => b.dataset.plv).filter((x, i, A) => A.indexOf(x) === i); }
 function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector('.pl-grand'); if(!im || !g) return; const L = plListe(v), k = L.indexOf(id);
   g.dataset.cur = id;
-  g.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button>${L.length > 1 ? '<button type="button" class="pl-nav pl-g" data-plnav="-1" aria-label="Image précédente">‹</button><button type="button" class="pl-nav pl-d" data-plnav="1" aria-label="Image suivante">›</button>' : ''}<img alt="" src="${esc(srcImage(im))}"><p>${esc(im.nom)}</p><small>${k + 1} sur ${L.length}</small>`; g.hidden = false; }
+  const pn = String(im.nom || '').split(/\s—\s/), j = jeuCourant(), x = j && pn.length > 1 && ((j.histoireIA || {}).personnages || []).find(y => clePerso(y.nom) === clePerso(pn[0])), lib = pn.slice(1).join(' — ');
+  const outils = x && estChatGPT(im) ? `<div class="pl-gout"><button type="button" class="petit" data-plre="${esc(im.id)}">↻ Refaire cette image (~0,07 $)</button><button type="button" class="petit" data-plec="${esc(im.id)}">Écarter cette image</button></div>` : '';   /* V123.73 (Luc : « sur le pion du professeur Jean, je ne vois pas son pion vu de dos, alors qu'on l'avait avant ») : une image ratée s'écarte (la version d'avant revient) ou se refait seule */
+  g.innerHTML = outils + `<button type="button" class="pl-gx" aria-label="Fermer">✕</button>${L.length > 1 ? '<button type="button" class="pl-nav pl-g" data-plnav="-1" aria-label="Image précédente">‹</button><button type="button" class="pl-nav pl-d" data-plnav="1" aria-label="Image suivante">›</button>' : ''}<img alt="" src="${esc(srcImage(im))}"><p>${esc(im.nom)}</p><small>${k + 1} sur ${L.length}</small>`; g.hidden = false; }
 function plPas(v, d){ const g = v.querySelector('.pl-grand'), L = plListe(v); if(!g || !L.length) return; const k = L.indexOf(g.dataset.cur); plMontrer(v, L[(k + d + L.length) % L.length]); }
 document.addEventListener('keydown', ev => { const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return; const g = v.querySelector('.pl-grand'), ouvert = g && !g.hidden;
   if(ouvert && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')){ ev.preventDefault(); plPas(v, ev.key === 'ArrowRight' ? 1 : -1); return; }
@@ -7182,7 +7188,7 @@ async function preparerPerso(j, x, sansQuestion, quoi){ const H = histDe(j); if(
     const style = 'LE RENDU : ' + (rendu ? 'exactement celui de l’image jointe d’un autre personnage du jeu (même peinture, même lumière ; ne reprends rien d’autre de lui que le rendu et l’univers des vêtements). ' : '') + 'Le style du jeu : ' + styleTexte(j) + '.' + (univers ? '\n' + univers : '');
     const regle = 'Le personnage seul, en pied, de la tête aux pieds, entier dans l’image avec un peu de marge, FOND TRANSPARENT (aucun décor, aucune ombre au sol), mains vides. Aucun chapeau. Aucun texte écrit dans l’image. Format portrait.';
     const qui = nom + (x.role ? ' — ' + x.role : '');
-    const faceAvant = !fait('vues') && x.dessins && x.dessins.face && trouver(P.images, x.dessins.face), total = quoi === 'tout' ? 41 : quoi === 'vues' ? 3 : quoi === 'pions' ? 8 : quoi === 'pions34' ? 4 : 30;
+    const faceAvant = !fait('vues') && x.dessins && x.dessins.face && trouver(P.images, x.dessins.face), total = quoi === 'tout' ? 41 : quoi === 'vues' ? 3 : quoi === 'pions' ? 8 : quoi === 'pions34' ? 4 : /^un:/.test(quoi) ? 1 : 30;
     if(!fait('vues') && !estChatGPT(faceAvant)) throw {m: 'refais d’abord ses vues (son « De face » ChatGPT sert de modèle)'};
     etat('ChatGPT fait « ' + nom + ' » (1 sur ' + total + ')…', 'ok');
     const b0 = faceAvant ? null : await imageOA([qui + ', de face, debout, droit, un léger sourire, les bras le long du corps.',
@@ -7203,7 +7209,7 @@ async function preparerPerso(j, x, sansQuestion, quoi){ const H = histDe(j); if(
     const dosIm = x.dessins && x.dessins.pionD && trouver(P.images, x.dessins.pionD), refDos = dosIm && estChatGPT(dosIm) ? await refOA(srcImage(dosIm), 1024) : '';   // son pion de dos : modèle des trois-quarts dos
     PREP_PIONS.forEach(([a, t, c]) => T.push([a, chP, t, 'Son pion pour un plateau de jeu : une figurine réaliste aux vraies proportions (pas de grosse tête), ' + femTxt(c, f) + ', debout sur un socle rond doré, VUE D’EN HAUT EN FORTE PLONGÉE comme une pièce d’échiquier qu’on regarde du dessus' + (refPion ? ', exactement le même angle et le même socle que le pion de la DERNIÈRE image jointe' : '') + '. Format carré, la figurine entière au centre.', '1024x1024', [refFace].concat(/^pion3D/.test(a) && refDos ? [refDos] : [], refPion ? [refPion] : [])]));
     PREP_EX.forEach(([k, m, fm, L], n) => { const ch = sous(k, (n + 1) + '. ' + (f ? fm : m)); L.forEach((d, i) => T.push([k + '-' + (i + 1), ch, (f ? fm : m) + ' ' + (i + 1), 'En pied, ' + femTxt(d, f) + '. Le corps entier visible, les mains vides.', '1024x1536', refsB])); });
-    let n = b0 ? 1 : 0, rates = 0; const grp = a => ['prd', 'prg'].includes(a) ? 'vues' : /^pion/.test(a) ? 'pions' : 'expr'; const Q = T.filter(t => fait(grp(t[0])) || (quoi === 'pions34' && /^pion3/.test(t[0])));
+    let n = b0 ? 1 : 0, rates = 0; const grp = a => ['prd', 'prg'].includes(a) ? 'vues' : /^pion/.test(a) ? 'pions' : 'expr'; const un = /^un:/.test(quoi) ? quoi.slice(3) : '', Q = un ? T.filter(t => t[2] === un) : T.filter(t => fait(grp(t[0])) || (quoi === 'pions34' && /^pion3/.test(t[0])));
     const W = async () => { while(Q.length){ const [a, ch, lib, t, taille, refs] = Q.shift(), pion = taille === '1024x1024';
       try{ const b = await imageOA([base, t, style, pion ? 'FOND TRANSPARENT, aucune ombre, aucun texte, aucun chapeau.' : regle].join('\n'), refs, taille);
         const im = await envoyerPrep(j, b, ch, court + ' — ' + lib, pion); if(DESSINS.some(d => d[0] === a)) poser(a, im); n++; etat('ChatGPT prépare « ' + nom + ' » : ' + n + ' sur ' + total + '…', 'ok'); }
@@ -8461,7 +8467,7 @@ const MD_PLIS = new Set(JSON.parse(localStorage.getItem('atelier-md-plis') || '[
 const clePerso = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^\s*(le |la |l'|l’)?(professeur|directrice|directeur|sire|madame|monsieur)\s+/, '').split(/[\s—-]+/)[0];
 function persoDeDem(d){ const o = d.ou || {}; let m = /^Le personnage « (.+) »$/.exec(o.lieu || ''); if(m) return m[1];
   if(o.lieu === 'La fiche du personnage'){ m = /^(?:Le visage|La figurine|La vidéo) d(?:e |’|')(.+?)(?: — .*)?$/.exec(o.explication || d.titre || ''); if(m) return m[1]; } return ''; }
-function imagesDuPerso(nom){ const k = clePerso(nom); if(!k) return []; return (P.images || []).filter(im => im.type !== 'son' && im.type !== 'video' && /\s—\s/.test(im.nom || '') && clePerso(String(im.nom).split(/\s—\s/)[0]) === k && !(im.chapitre && /anciennes/i.test(((trouver(P.chapitres || [], im.chapitre) || {}).nom) || ''))); }
+function imagesDuPerso(nom){ const k = clePerso(nom); if(!k) return []; return (P.images || []).filter(im => !im.ecarte && im.type !== 'son' && im.type !== 'video' && /\s—\s/.test(im.nom || '') && clePerso(String(im.nom).split(/\s—\s/)[0]) === k && !(im.chapitre && /anciennes/i.test(((trouver(P.chapitres || [], im.chapitre) || {}).nom) || ''))); }
 function htmlToutesImages(nom, cle){ const L = imagesDuPerso(nom); if(!L.length) return '';
   return `<details class="md-p md-tout" data-mdg="${esc(cle)}"${MD_PLIS.has(cle) ? ' open' : ''}><summary><span class="md-pn">Toutes ses images de la galerie</span><button type="button" class="petit" data-planche="${esc(nom)}">🖼 Sa planche</button><small>${L.length}</small><span class="md-tog" aria-hidden="true"></span></summary>`
     + `<div class="md-grille">${L.map(im => `<button type="button" class="md-gi" data-mdvoir="${esc(im.id)}" title="${esc(im.nom)}"><img alt="" loading="lazy" src="${esc(vign(im))}"><small>${esc(String(im.nom).split(/\s—\s/).slice(1).join(' — ') || im.nom)}</small></button>`).join('')}</div></details>`; }
