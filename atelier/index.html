@@ -1114,6 +1114,13 @@ body.sl-glisse,body.sl-glisse *{cursor:grabbing!important;user-select:none}.sl-f
 .pl-haut .pl-dems{margin-left:auto;margin-right:10px}.pl-larges{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important}.pl-larges .pl-im img{aspect-ratio:16/10;object-fit:cover}
 .pl-afaire{border:1px dashed rgba(255,255,255,.3)!important;border-radius:8px}.pl-afaire span{display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;opacity:.65;font-size:15px}
 details.md-p:not([open]) > summary{cursor:zoom-in}
+/* V123.61 : l'onglet d'un personnage plus serré */
+.pn-ligne{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:6px 0}.champ-cote{display:flex!important;align-items:baseline;gap:10px}.champ-cote>.lib{flex:0 0 auto;white-space:nowrap;margin:0}
+.champ-cote textarea,.champ-cote .prep-tenue{flex:1;min-width:0}.pn-ligne .champ-cote:first-child{flex:1}.pn-age{flex:0 0 170px}
+.pl-rangee{display:flex;gap:8px;align-items:stretch}.pl-rangee .pl-ouvrir{flex:1;margin-bottom:10px}.pl-ia{flex:0 0 auto;margin:4px 0 10px;width:46px;border-radius:10px;border:1px solid rgba(143,211,191,.55);background:rgba(143,211,191,.08);font-size:18px;cursor:pointer;color:inherit}
+.pl-ia:hover{background:rgba(143,211,191,.22)}.pl-prep{justify-content:center}
+.prep-boite{max-width:560px;height:auto!important;margin:auto}.prep-corps{padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px}.prep-corps p{margin:0 0 6px;opacity:.85}
+.prep-choix{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:inherit;cursor:pointer;text-align:left}.prep-choix:hover{background:rgba(143,211,191,.16)}.prep-choix small{opacity:.65}
 /* V123.53 : chercher toutes les voix françaises d'ElevenLabs dans la liste */
 .vx-elcherche{padding:2px 8px 8px}.vx-elqin{width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:inherit;padding:7px 10px;font-size:14px}
 .vx-elf{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.vx-elf button{border:1px solid rgba(255,255,255,.18);background:none;color:inherit;border-radius:14px;padding:3px 10px;font-size:12.5px;cursor:pointer}.vx-elf button[aria-pressed=true],.vx-elgo{background:rgba(143,211,191,.2)!important}
@@ -1548,7 +1555,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V123.60</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V123.61</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1573,7 +1580,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12360"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12361"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1888,19 +1895,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=12360"></script>
-<script src="qr.js?v=12360"></script>
+<script src="../decors/manoir.js?v=12361"></script>
+<script src="qr.js?v=12361"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=12360"></script>
-<script src="../moteur/sons.js?v=12360"></script>
-<script src="../moteur/parcours.js?v=12360"></script>
-<script src="../moteur/ecran.js?v=12360"></script>
-<script src="../moteur/projet.js?v=12360"></script>
-<script src="stock.js?v=12360"></script>
-<script src="../moteur/retour.js?v=12360"></script>
-<script src="../moteur/pochette.js?v=12360"></script>
-<script src="../moteur/animatique.js?v=12360"></script>
-<script src="../moteur/croquis.js?v=12360"></script>
-<script src="atelier.js?v=12360"></script>
+<script src="../moteur/enigmes.js?v=12361"></script>
+<script src="../moteur/sons.js?v=12361"></script>
+<script src="../moteur/parcours.js?v=12361"></script>
+<script src="../moteur/ecran.js?v=12361"></script>
+<script src="../moteur/projet.js?v=12361"></script>
+<script src="stock.js?v=12361"></script>
+<script src="../moteur/retour.js?v=12361"></script>
+<script src="../moteur/pochette.js?v=12361"></script>
+<script src="../moteur/animatique.js?v=12361"></script>
+<script src="../moteur/croquis.js?v=12361"></script>
+<script src="atelier.js?v=12361"></script>
 </body>
 </html>

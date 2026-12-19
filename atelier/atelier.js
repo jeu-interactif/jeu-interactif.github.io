@@ -1707,7 +1707,7 @@ const phraseVx = o => String(o.phrase != null ? o.phrase : (o.texte() || ''));
 function htmlPhraseVx(cle, o){ return `<div class="vx-phrase"><p class="vx-t">La phrase qu’elle dira</p><div class="vx-ph" contenteditable="true" spellcheck="true" data-vxph="${esc(cle)}" data-ph="Écris la phrase à faire dire">${esc(phraseVx(o))}</div></div>`; }
 document.addEventListener('input', ev => { const z = ev.target.closest && ev.target.closest('[data-vxph]'); if(!z) return; const o = VOIXC.get(z.dataset.vxph); if(!o) return;
   o.phrase = z.innerText.replace(/\s+$/, ''); if(o.majTexte){ o.majTexte(o.phrase); changer(false); } });
-function ditVoix(o, son){ if(!son) return ''; const D = ditSon(son.id, o.sauf), t = phraseVx(o), autre = D.length && !D.some(x => memeTexte(x, t)) ? D[0] : '';
+function ditVoix(o, son){ if(!son || o.pasDit) return ''; const D = ditSon(son.id, o.sauf), t = phraseVx(o), autre = D.length && !D.some(x => memeTexte(x, t)) ? D[0] : '';
   return autre ? 'Elle ne lit pas ce texte. Elle dit : « ' + (autre.length > 110 ? autre.slice(0, 108) + '…' : autre) + ' »' : ''; }
 /* V123.53 (Luc, 19/12 : « je n'arrive toujours pas à avoir la possibilité de changer les vitesses des voix ni la tonalité […] on me parle de tellement de voix, je ne comprends
    pas pourquoi j'ai pas accès à toutes ces voix » ; « une zone où les langues sont françaises ») : la colonne ElevenLabs est toujours là (la clé se vérifie en arrière-plan) ;
@@ -2103,7 +2103,19 @@ let persoVue = 'creation';   // V104 F : « L'accès à l'application » : « L'
 const vueDe = p => p && p.espace ? 'espace' : 'creation';
 function ouvrirPerso(vue){ const v = vue === 'espace' ? 'espace' : 'creation'; const j = persoJeu(); changer(false); ouvrirJeu(PERSO_ID);
   const p0 = toutes(j).find(p => !p.cote && vueDe(p) === v); persoVue = v; if(p0 && vueDe(trouver(toutes(j), sel.page)) !== v) ouvrirPage(p0.id); else rendreCote(); fermerMenu(); }
-function ouvrirJeu(id){ memoVue(); sel.jeu = id; sel.page = ''; sel.el = null; proposerAvantV115(id); verifierSelection(); rendreCote(); choisirOnglet('page'); }
+function ouvrirJeu(id){ memoVue(); sel.jeu = id; sel.page = ''; sel.el = null; proposerAvantV115(id); verifierSelection(); rendreCote(); choisirOnglet('page'); restaurerVue(id); }
+/* V123.61 (Luc, 19/12 : « quand le jeu se ferme et qui se réouvre, par rapport à chacun des jeux […] on se retrouve toujours dans la même case de la sidebar […] comme j'étais sur
+   les personnages […] je voudrais bien y revenir ») : pour chaque jeu, la vue où on en était (onglet, page, onglet de « Le jeu », personnage ou tableau choisi) est gardée sur
+   l'appareil et reprise à l'ouverture de l'atelier et du jeu. */
+const K_VUEJ = 'atelier-vue-jeux';
+const vuesJeux = () => { try{ return JSON.parse(localStorage.getItem(K_VUEJ) || '{}') || {}; }catch(e){ return {}; } };
+let vueGardee = '';
+setInterval(() => { if(!sel.jeu || VUE_RESTAUREE) return; const v = {onglet, page: sel.page || '', jOng: onglet === 'jeu' ? jOng : '', items: Object.assign({}, lstSel)}, t = JSON.stringify(v);
+  if(t === vueGardee) return; vueGardee = t; const M = vuesJeux(); M[sel.jeu] = v; try{ localStorage.setItem(K_VUEJ, JSON.stringify(M)); }catch(e){} }, 1500);
+function restaurerVue(id){ const V = id && vuesJeux()[id], j = jeuCourant(); if(!V || !j || j.id !== id) return;
+  try{ if(V.items && typeof V.items === 'object') Object.assign(lstSel, V.items);
+    if(V.page && trouver(toutes(j), V.page)){ sel.page = V.page; sel.el = null; rendreCote(); }
+    if(V.onglet === 'jeu'){ choisirOnglet('jeu'); if(V.jOng) choisirJOng(V.jOng); } else if(V.onglet && V.onglet !== onglet && !['images', 'bienvenue'].includes(V.onglet)) choisirOnglet(V.onglet); }catch(e){} }
 /* V115 : un jeu déjà fait par l'IA reçoit UNE fois la nouvelle mise en page (j.v115), à son ouverture : un seul pas de ↶ pour revenir comme avant */
 /* V116 (Luc, 17/12 : « Tu m'avais dit que tu faisais un nouveau jeu en parallèle […] en me laissant mon Jano 2. […] Tu as rédigé dans Jano 2 ») : plus JAMAIS de remise
    en forme toute seule à l'ouverture (finitionIA ne joue plus qu'à l'étape « pages » de « L'IA finit le jeu ») ; « Pour Jeano (2) », retouché par la V115, peut revenir tel qu'il était
@@ -7094,13 +7106,25 @@ async function imageOA(prompt, refs, taille){ for(let k = 0; k < 3; k++){ try{
     const r = await iaServeur('openai-image', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({prompt, images: refs.filter(Boolean).slice(0, 6), taille, qualite: 'high', fond: 'transparent'})});
     const d = await r.json().catch(() => ({})); if(r.ok && d.b64) return d.b64; if(r.status === 400 || r.status === 401 || r.status === 403) throw {m: d.erreur || 'ChatGPT refuse'}; }catch(e){ if(e && e.m) throw e; } await new Promise(r => setTimeout(r, 4000)); }
   throw {m: 'ChatGPT ne répond pas'}; }
+function htmlTenue(x){ return `<div class="champ champ-cote prep-perso"><span class="lib">Sa tenue :</span><div class="t1 prep-tenue" contenteditable="true" spellcheck="true" data-prept="${esc(x.id)}" data-ph="Ex. : une grande cape bleu nuit, une écharpe moutarde… (gardée pour ce jeu, la même sur toutes ses images)">${esc(x.tenue || '')}</div></div>`; }
+const PREP_PARTS = [['tout', 'Toutes ses images', '37 images, environ 2,60 $'], ['vues', 'Ses vues : de face et ses profils', '3 images, environ 0,20 $ (les autres gardent leur modèle)'], ['pions', 'Son pion vu des 4 côtés', '4 images, environ 0,25 $'], ['expr', 'Ses 10 expressions × 3', '30 images, environ 2,10 $']];
+function menuRefaire(j, x){ let v = document.getElementById('prepVoile'); if(!v){ v = document.createElement('div'); v.id = 'prepVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
+  v.innerHTML = `<div class="pl-boite prep-boite" role="dialog"><div class="pl-haut"><h2>Refaire avec l’IA</h2><button type="button" class="pl-x" data-prepx aria-label="Fermer">✕</button></div><div class="prep-corps"><p>Tu peux refaire les images de « ${esc(x.nom || '')} », toutes ou en partie, avec ChatGPT. Sa tenue : ${esc(x.tenue || x.allure || '(à écrire dans son onglet)')}. Les images d’avant restent dans la galerie.</p>`
+    + PREP_PARTS.map(([k, t, c]) => `<button type="button" class="prep-choix" data-prepq="${k}" data-prepid="${esc(x.id)}"><b>${t}</b><small>${c}</small></button>`).join('') + '</div></div>';
+  v.hidden = false; }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-prepmenu], [data-prepq], [data-prepx], #prepVoile'); if(!b) return; const v = document.getElementById('prepVoile');
+  if(b.id === 'prepVoile'){ if(ev.target === b) b.hidden = true; return; }
+  ev.preventDefault(); ev.stopPropagation(); const j = jeuCourant(), id = b.dataset.prepmenu || b.dataset.prepid, x = j && id && (histDe(j).personnages || []).find(y => y.id === id);
+  if(b.dataset.prepx != null){ if(v) v.hidden = true; return; }
+  if(b.dataset.prepmenu){ if(x) menuRefaire(j, x); return; }
+  if(v) v.hidden = true; if(x) preparerPerso(j, x, true, b.dataset.prepq); }, true);
 function htmlPrep(x){ const en = PREP_EN.has(x.id);
   return `<div class="champ prep-perso"><span class="lib">Sa tenue (gardée pour ce jeu)</span><div class="t1 prep-tenue" contenteditable="true" spellcheck="true" data-prept="${esc(x.id)}" data-ph="Ex. : une longue robe vert émeraude, une grande cape bleu nuit au haut col, une petite clé d’argent au cou">${esc(x.tenue || '')}</div>`
     + `<button type="button" class="petit" data-prep="${esc(x.id)}"${en ? ' disabled' : ''}>${en ? '⏳ ChatGPT prépare ses images…' : '✨ Préparer ses images avec ChatGPT'}</button><small class="prep-cout">${PREP_COUT} : de face, ses profils, son pion des 4 côtés, 10 expressions × 3 ; tout va dans ses cases et sa planche.</small>${x.dessinsAvant ? `<button type="button" class="petit" data-prepavant="${esc(x.id)}">↺ Remettre ses images d’avant</button>` : ''}</div>`; }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-prepavant]'); if(!b) return; ev.preventDefault(); const j = jeuCourant(), x = j && (histDe(j).personnages || []).find(y => y.id === b.dataset.prepavant); if(!x || !x.dessinsAvant) return;
   demander('Remettre les images d’avant de « ' + (x.nom || '') + ' » ?', 'Les images faites par ChatGPT restent dans la galerie et sa planche.', 'Remettre', () => { fermerConf(); const A = x.dessinsAvant, fi = x.fiche && trouver(P.personnages, x.fiche);
     x.dessins = Object.assign({}, A.dessins); if(fi){ fi.photo = A.photo; fi.pion = A.pion; } delete x.dessinsAvant; changer(true); rendreListeH('persosH'); }); }, true);
-async function preparerPerso(j, x, sansQuestion){ const H = histDe(j); if(!x || PREP_EN.has(x.id)) return;
+async function preparerPerso(j, x, sansQuestion, quoi){ const H = histDe(j); if(!x || PREP_EN.has(x.id)) return; quoi = quoi || 'tout'; const fait = k => quoi === 'tout' || quoi === k;
   if(!sansQuestion){ demander('ChatGPT fait les images de « ' + (x.nom || 'ce personnage') + ' »', PREP_COUT + ' : de face d’après ses photos et sa tenue, puis ses profils, son pion des 4 côtés et 10 expressions × 3. Tout va dans ses cases et sa planche.', 'Lancer', () => { fermerConf(); preparerPerso(j, x, true); }); return; }
   PREP_EN.add(x.id); changer(false); const nom = String(x.nom || 'Personnage').trim(), court = nom.replace(/^(professeur|directrice|directeur|sire|madame|monsieur)\s+/i, ''), f = estFem(x);
   const age = parseInt(x.age, 10), mineur = age > 0 && age < 18, tenue = String(x.tenue || '').trim() || String(x.allure || '').trim();
@@ -7113,8 +7137,10 @@ async function preparerPerso(j, x, sansQuestion){ const H = histDe(j); if(!x || 
     const style = 'LE RENDU : ' + (rendu ? 'exactement celui de l’image jointe d’un autre personnage du jeu (même peinture, même lumière ; ne reprends rien d’autre de lui). ' : '') + 'Le style du jeu : ' + styleTexte(j) + '.';
     const regle = 'Le personnage seul, en pied, de la tête aux pieds, entier dans l’image avec un peu de marge, FOND TRANSPARENT (aucun décor, aucune ombre au sol), mains vides. Aucun chapeau. Aucun texte écrit dans l’image. Format portrait.';
     const qui = nom + (x.role ? ' — ' + x.role : '');
-    etat('ChatGPT fait « ' + nom + ' — De face » (1 sur 37)…', 'ok');
-    const b0 = await imageOA([qui + ', de face, debout, droit, un léger sourire, les bras le long du corps.',
+    const faceAvant = !fait('vues') && x.dessins && x.dessins.face && trouver(P.images, x.dessins.face), total = quoi === 'tout' ? 37 : quoi === 'vues' ? 3 : quoi === 'pions' ? 4 : 30;
+    if(!fait('vues') && !estChatGPT(faceAvant)) throw {m: 'refais d’abord ses vues (son « De face » ChatGPT sert de modèle)'};
+    etat('ChatGPT fait « ' + nom + ' » (1 sur ' + total + ')…', 'ok');
+    const b0 = faceAvant ? null : await imageOA([qui + ', de face, debout, droit, un léger sourire, les bras le long du corps.',
       mineur ? 'Décrit seulement par ces mots (aucune photo) : ' + (x.allure || '') : (reel.length ? 'Les PREMIÈRES images jointes sont ses vraies photos : garde EXACTEMENT son visage, ses cheveux, ses yeux, sa morphologie et son âge.' : 'Son allure : ' + (x.allure || '')),
       'SA TENUE (la même sur toutes ses images) : ' + (tenue || 'une tenue sobre, accordée au style du jeu') + '.', style, regle].join('\n'), reel.concat(refRendu), '1024x1536');
     const haut = 'ch-prep-' + x.id; if(!Array.isArray(P.chapitres)) P.chapitres = [];
@@ -7124,17 +7150,17 @@ async function preparerPerso(j, x, sansQuestion){ const H = histDe(j); if(!x || 
     if(!x.dessinsAvant){ const fi0 = x.fiche && trouver(P.personnages, x.fiche); x.dessinsAvant = {dessins: Object.assign({}, x.dessins || {}), photo: fi0 ? fi0.photo || '' : '', pion: fi0 ? fi0.pion || '' : ''}; }   // V123.60 (Luc : « je ne veux pas que tu écrases notre travail ») : les anciennes cases sont gardées, ↺ les remet
     const poser = (a, im) => { x.dessins = Object.assign({}, x.dessins, {[a]: im.id}); const fi = x.fiche && trouver(P.personnages, x.fiche);
       if(fi && a === 'face') fi.photo = im.id; if(fi && a === 'pionF') fi.pion = im.id; changer(true); };
-    const face = await envoyerPrep(j, b0, chV, court + ' — De face'); poser('face', face);
-    const refFace = await refOA('data:image/png;base64,' + b0, 1024), base = 'Le personnage de la PREMIÈRE image jointe (sa vue de face, la référence) : ' + qui + '. Garde EXACTEMENT son visage, ses cheveux, sa silhouette et sa tenue (' + (tenue || 'la même') + ').' + (reel.length ? ' La DEUXIÈME image est sa vraie photo.' : '');
+    if(b0){ const face = await envoyerPrep(j, b0, chV, court + ' — De face'); poser('face', face); }
+    const refFace = b0 ? await refOA('data:image/png;base64,' + b0, 1024) : await refOA(srcImage(faceAvant), 1024), base = 'Le personnage de la PREMIÈRE image jointe (sa vue de face, la référence) : ' + qui + '. Garde EXACTEMENT son visage, ses cheveux, sa silhouette et sa tenue (' + (tenue || 'la même') + ').' + (reel.length ? ' La DEUXIÈME image est sa vraie photo.' : '');
     const refsB = [refFace].concat(reel.slice(0, 1), refRendu ? [refRendu] : []);
     const T = [['prd', chV, 'Profil droit', f ? 'De profil, tournée vers la droite de l’image, debout, bras le long du corps, regard droit devant.' : 'De profil, tourné vers la droite de l’image, debout, bras le long du corps, regard droit devant.', '1024x1536', refsB],
       ['prg', chV, 'Profil gauche', f ? 'De profil, tournée vers la gauche de l’image, debout, bras le long du corps, regard droit devant.' : 'De profil, tourné vers la gauche de l’image, debout, bras le long du corps, regard droit devant.', '1024x1536', refsB]];
     PREP_PIONS.forEach(([a, t, c]) => T.push([a, chP, t, 'Son pion pour un plateau de jeu : une figurine réaliste aux vraies proportions (pas de grosse tête), ' + femTxt(c, f) + ', debout sur un socle rond doré, VUE D’EN HAUT EN FORTE PLONGÉE comme une pièce d’échiquier qu’on regarde du dessus' + (refPion ? ', exactement le même angle et le même socle que le pion de la DERNIÈRE image jointe' : '') + '. Format carré, la figurine entière au centre.', '1024x1024', [refFace].concat(refPion ? [refPion] : [])]));
     PREP_EX.forEach(([k, m, fm, L], n) => { const ch = sous(k, (n + 1) + '. ' + (f ? fm : m)); L.forEach((d, i) => T.push([k + '-' + (i + 1), ch, (f ? fm : m) + ' ' + (i + 1), 'En pied, ' + femTxt(d, f) + '. Le corps entier visible, les mains vides.', '1024x1536', refsB])); });
-    let n = 1, rates = 0; const Q = T.slice();
+    let n = b0 ? 1 : 0, rates = 0; const grp = a => ['prd', 'prg'].includes(a) ? 'vues' : /^pion/.test(a) ? 'pions' : 'expr'; const Q = T.filter(t => fait(grp(t[0])));
     const W = async () => { while(Q.length){ const [a, ch, lib, t, taille, refs] = Q.shift(), pion = taille === '1024x1024';
       try{ const b = await imageOA([base, t, style, pion ? 'FOND TRANSPARENT, aucune ombre, aucun texte, aucun chapeau.' : regle].join('\n'), refs, taille);
-        const im = await envoyerPrep(j, b, ch, court + ' — ' + lib, pion); if(DESSINS.some(d => d[0] === a)) poser(a, im); n++; etat('ChatGPT prépare « ' + nom + ' » : ' + n + ' sur 37…', 'ok'); }
+        const im = await envoyerPrep(j, b, ch, court + ' — ' + lib, pion); if(DESSINS.some(d => d[0] === a)) poser(a, im); n++; etat('ChatGPT prépare « ' + nom + ' » : ' + n + ' sur ' + total + '…', 'ok'); }
       catch(e){ rates++; etat('« ' + nom + ' — ' + lib + ' » : ' + ((e && e.m) || 'raté'), 'err'); } } };
     await Promise.all([W(), W(), W()]); await PREP_FILE;
     etat('« ' + nom + ' » est prêt : ' + n + ' images dans ses cases et sa planche' + (rates ? ' (' + rates + ' ratée' + (rates > 1 ? 's' : '') + ')' : '') + ' ✓', rates ? 'err' : 'ok'); }
@@ -7145,8 +7171,10 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
 function dessinsPerso(j, H, x){ const D = x.dessins || {};
   const caseD = ([a, t]) => { const im = D[a] && trouver(P.images, D[a]);
     return `<button type="button" class="gens-ph" data-ldes="${a}" title="${esc(t + (im ? ' : touche pour la changer ou la retirer' : ' : touche pour mettre une image, ou dépose un fichier ici'))}">${im ? `<img alt="" src="${esc(vign(im))}">` : '<span class="gens-dess-vide">＋</span>'}<small>${esc(t)}</small></button>`; };
-  return `<p class="lib">Ses images dessinées (pour le jeu) </p><button type="button" class="pl-ouvrir" data-planche="${esc(x.nom || '')}">🖼 Voir sa planche : toutes ses images ›</button><div class="gens-phs gens-dess">${DESSINS.slice(0, 3).map(caseD).join('')}</div>`   /* V123.50 (Luc : « la photo en pied […] je vois même pas ce que ça veut dire ») : « De face » montre déjà le personnage entier : plus de case « En pied » */   /* V123.3 (Luc : « le chapitre son pion […] ne sert à rien ») : plus la case « Son pion (vu de dessus) » ni la case écrite du pion ; le pion = ses 4 côtés */
-    + `<p class="lib">Son pion vu des 4 côtés (sur le plateau)</p><div class="gens-phs gens-dess gens-pions">${DESSINS.slice(5).map(caseD).join('')}</div>`; }
+  const fait = imagesDuPerso(x.nom || '').some(estChatGPT), en = PREP_EN.has(x.id);   /* V123.61 (Luc, 19/12 : « voir sa planche d'images dessinées pour le jeu […] une seule touche […] enlever les 4 pions sur cette présentation […] Quand la planche d'image n'a pas été créée […] préparer ces images avec ChatGPT […] prendra la place […] une petite touche à droite avec l'IA […] refaire les images toutes ou en partie ») */
+  return (fait ? `<div class="pl-rangee"><button type="button" class="pl-ouvrir" data-planche="${esc(x.nom || '')}">🖼 Voir sa planche d’images dessinées pour le jeu ›</button><button type="button" class="pl-ia" data-prepmenu="${esc(x.id)}" title="Refaire ses images avec l’IA, toutes ou en partie"${en ? ' disabled' : ''}>${en ? '⏳' : '✨'}</button></div>`
+      : `<button type="button" class="pl-ouvrir pl-prep" data-prep="${esc(x.id)}"${en ? ' disabled' : ''}>${en ? '⏳ ChatGPT prépare ses images…' : '✨ Préparer ses images dessinées avec ChatGPT ›'}</button>`)
+    + htmlTenue(x) + `<div class="gens-phs gens-dess">${DESSINS.slice(0, 3).map(caseD).join('')}</div>`; }
 async function poserDessin(j, x, a, f, apres){
   if(!f || !/^image\//.test(f.type)){ etat('Ce fichier n’est pas une image.', 'err'); return; }
   if(!cle){ ouvrirCle('Pour mettre une image à sa place, il faut d\'abord ta clé GitHub (une fois sur cet appareil).'); return; }
@@ -7202,13 +7230,13 @@ function menuDessin(j, H, x, b, apres){ const a = b.dataset.ldes, D = x.dessins 
     else if(k === 'fich') choisir();
     else if(k === 'ret'){ const d = Object.assign({}, x.dessins); delete d[a]; x.dessins = d; changer(true); apres(); } }); }
 function voixPersoOnglet(x){ const f = x.fiche && trouver(P.personnages, x.fiche), pr = String(x.nom || x.prenom || '').trim().replace(/^(le |la )?(professeur|professeure|directrice|directeur|sire|madame|monsieur|docteur)\s+/i, '').split(/\s+/)[0];   // V123.55 : « je m'appelle Jean », pas « Professeur »
-  return '<div class="champ voix-perso">' + ddVoix('hp:' + x.id, {t: x.voix || (f && f.timbre) || '', s: x.enreg || (f && f.enreg) || '', aucune: true, lib: 'Sa voix',
+  return '<div class="champ voix-perso">' + ddVoix('hp:' + x.id, {t: x.voix || (f && f.timbre) || '', s: x.enreg || (f && f.enreg) || '', aucune: true, lib: 'Sa voix', pasDit: true,
     texte: () => x.phraseVoix || (pr ? 'Bonjour, je m’appelle ' + pr + '.' : 'Bonjour !'), majTexte: t => { x.phraseVoix = t; },
     ecrire: (t, sn) => { x.voix = t || ''; x.enreg = sn || ''; if(f){ if(t) f.timbre = t; f.enreg = sn || ''; } }}) + '</div>'; }
 function photosPerso(j, H, x){ const g = gensDePerso(j, H, x, false), Pz = (g && g.photos) || {};
-  return `<p class="lib">Ses photos de base (pour les images, les vidéos, l’aquarelle)</p><div class="gens-phs">${Parcours.ANGLES.map(([a, t]) => { const s = srcGens(Pz[a]);
+  return `<p class="lib">Ses photos de base</p><div class="gens-phs">${Parcours.ANGLES.map(([a, t]) => { const s = srcGens(Pz[a]);
     return `<button type="button" class="gens-ph" data-lph="${a}" title="${esc(t)}">${s ? `<img alt="" src="${esc(s)}">` : String(Pz[a] || '').indexOf('dem:') === 0 ? '<span class="gens-att" title="Ta photo arrive du serveur du jeu">⏳</span>' : Parcours.mannequin('tete', a)}<small>${esc(t)}</small></button>`; }).join('')}</div>`
-    + (g && g.recu ? `<p class="gens-recu">${esc((motsPf().recuFiche || '✓ Photos de {nom} reçues').replace('{nom}', g.prenom || ''))}</p>` : ''); }
+; }
 function rendreListeH(id){   // V92 : « Personnage 1, 2… ＋ » ou « Tableau 1, 2… ＋ » ; dedans, chaque information : son titre, sa case (à la main, ou par l'IA du milieu)
   const j0 = jeuCourant(), L0 = LST[id]; if(j0 && L0 && L0.k === 'personnages' && window.Parcours && unirPersos(j0, histDe(j0))) changer(false);
   const j = jeuCourant(), L = LST[id], z = L && $(L.z); if(!j || !z) return; const H = histDe(j), A = H[L.k], x = itemSel(H, id), i = A.indexOf(x);
@@ -7218,11 +7246,12 @@ function rendreListeH(id){   // V92 : « Personnage 1, 2… ＋ » ou « Tableau
     + `<button type="button" class="dos ajout" data-lajout="1" aria-label="Ajouter : ${L.un.toLowerCase()}">＋</button></div>`;
   if(x) h += `<div class="dossier ien-dossier" role="tabpanel" data-lit="${esc(x.id)}"><div class="ien-tete"><b class="ien-num">${nomItem(L, x, i)} :</b><span class="ien-nom">${esc(x[L.ch[0][0]] || '')}</span><button type="button" class="dos-suppr" data-lx="${esc(x.id)}">Supprimer</button></div>`
     + (L.k === 'personnages' ? `<div class="oui-non fam-ligne"><span class="lib">Personnage de la famille - ami :</span><div class="seg" role="group" aria-label="Personnage de la famille - ami">${[['1', 'Oui'], ['0', 'Non']].map(([v, l]) => `<button type="button" data-lfam="${v}" aria-pressed="${String(estFamille(j, x) === (v === '1'))}">${l}</button>`).join('')}</div></div>` : '')   // V110 (Luc) : visible et modifiable ; l’IA ne le renomme pas, ne le retire pas, ne change ni son rôle ni ses photos
-    + L.ch.map(([c, lib, r, ph]) => (L.k === 'personnages' && c === 'rang' ? '' : `<label class="champ"><span class="lib">${L.k === 'personnages' && CH_PERSO_VU[c] || lib}</span><textarea rows="${r}"${r === 1 ? ' class="t1"' : ''} data-lch="${c}"${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(x[c])}</textarea></label>`)
+    + (L.k === 'personnages' ? `<div class="pn-ligne"><label class="champ-cote"><span class="lib">Prénom :</span><textarea rows="1" class="t1" data-lch="nom">${esc(x.nom)}</textarea></label><label class="champ-cote pn-age"><span class="lib">Âge :</span><textarea rows="1" class="t1" data-lch="age">${esc(x.age)}</textarea></label></div>` : '')   // V123.61 (Luc : « Prénom, 2 points […] sur la même ligne […] à droite, âge »)
+    + L.ch.map(([c, lib, r, ph]) => (L.k === 'personnages' && (c === 'rang' || c === 'nom' || c === 'age') ? '' : `<label class="champ${L.k === 'personnages' && c === 'role' ? ' champ-cote' : ''}"><span class="lib">${L.k === 'personnages' && c === 'role' ? 'Détails :' : L.k === 'personnages' && CH_PERSO_VU[c] || lib}</span><textarea rows="${r}"${r === 1 ? ' class="t1"' : ''} data-lch="${c}"${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(x[c])}</textarea></label>`)
       + (L.k === 'personnages' && c === 'role' && window.Parcours ? photosPerso(j, H, x) + dessinsPerso(j, H, x) : '')).join('')
     + (false ? `<label class="champ"><span class="lib">Son pion (sa figurine vue de dessus, pour le plan)</span><textarea rows="2" data-lch="pion" placeholder="${esc(PERSO_IM[2][2])}">${esc(x.pion || '')}</textarea></label>` : '')   /* V118 (Luc, 17/12 : « dans le tableau des personnages, tu n'aurais pas enlevé le pion ? ») : son pion, visible dans son onglet */
-    + (L.k === 'personnages' ? (([c, lib, r, ph]) => `<label class="champ"><span class="lib">${lib}</span><textarea rows="${r}" class="t1" data-lch="${c}" placeholder="${esc(ph)}">${esc(x[c])}</textarea></label>`)(L.ch.find(y => y[0] === 'rang')) : '')   // V114 : dans l'ordre de Luc : prénom, âge, détails, photos, allure, principal ou secondaire
-    + (L.k === 'personnages' ? voixPersoOnglet(x) + htmlPrep(x) : '')   // V123.45 (Luc, 19/12 : « Quand je vais dans le personnage Adrien, il n'y a aucune possibilité de rentrer une voix ») : « Sa voix », pour chaque personnage
+    + (L.k === 'personnages' ? `<div class="oui-non fam-ligne"><span class="lib">Personnage :</span><div class="seg" role="group" aria-label="Personnage principal ou secondaire">${[['principal', 'Principal'], ['secondaire', 'Secondaire']].map(([v, l]) => `<button type="button" data-lrang="${v}" aria-pressed="${String((/^second/i.test(x.rang || '') ? 'secondaire' : /^princ/i.test(x.rang || '') ? 'principal' : '') === v)}">${l}</button>`).join('')}</div></div>` : '')   // V123.61 (Luc : « il faut que ça soit quelque chose qui se clique »)   // V114 : dans l'ordre de Luc : prénom, âge, détails, photos, allure, principal ou secondaire
+    + (L.k === 'personnages' ? voixPersoOnglet(x) : '')   // V123.45 (Luc, 19/12 : « Quand je vais dans le personnage Adrien, il n'y a aucune possibilité de rentrer une voix ») : « Sa voix », pour chaque personnage
     + (L.k === 'personnages' ? '' : htmlFlowItem(j, H, id, x)) + '</div>';   /* V123.3 (Luc, 18/12 : « 5 séries d'affilée […] je pense que ça, c'est inutile. Je pense qu'on pourrait s'arrêter au terme personnage principal ou secondaire ») : l'onglet d'un personnage finit à « Principal ou secondaire » ; ses demandes d'images restent calculées (demandesFlow) */ // V104 partie C : ses images (et ses vidéos), chacune avec ses photos d'origine et ses images créées
   z.innerHTML = h;
   z.querySelectorAll('[data-lch]').forEach(t => t.oninput = () => { const y = trouver(H[L.k], t.closest('[data-lit]').dataset.lit); if(y){ y[t.dataset.lch] = t.value;
@@ -10813,6 +10842,14 @@ const ALLURES_V12351 = [
   [/^Femme élégante aux longs cheveux châtains ondulés en queue de cheval haute, longue robe vert émeraude/, 'Femme élégante et droite, cheveux châtains tirés en arrière ; longue robe vert émeraude foncé au col montant, grande cape bleu nuit doublée de vert au haut col droit, broche de l’école, petite clé d’argent au cou, ceinture fine, bottines : la directrice, digne et très sûre d’elle.'],
   [/^Garçon mince \(longs cheveux châtains ondulés en queue de cheval haute, sans lunettes\)/, 'Garçon mince, cheveux bruns courts et bouclés, quelques taches de rousseur, sans lunettes, l’air malicieux ; grande cape bleu nuit à capuche, écharpe violette à franges, tunique gris-brun, ceinture de cuir à boucle, pantalon sombre, bottes de cuir lacées.']];
 function allure12351(v){ const t = String(v || ''); for(const [re, n] of ALLURES_V12351) if(re.test(t)) return n; return null; }
+/* V123.61 (Luc : « je ne vois toujours pas le texte sa tenue […] il faut que tu mettes les informations de la tenue de Lise dans l'atelier » ; « les 4 membres de la famille sont les
+   personnages principaux ») : dans chaque jeu, un personnage dont l'allure est celle des images ChatGPT reçoit sa tenue (la partie après « ; ») si elle est vide, et la famille est « principal ». */
+function tenuesV12361(){ const G = 'g-v12361-tenues'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G); let n = 0;
+  (P.jeux || []).forEach(j => { const H = j.histoireIA; if(!H || !Array.isArray(H.personnages)) return;
+    H.personnages.forEach(x => { const a = String(x.allure || ''), k = ALLURES_V12351.find(([, t]) => t === a);
+      if(k && !String(x.tenue || '').trim()){ x.tenue = a.split(' ; ').slice(1).join(' ; ').replace(/\s*:\s*la directrice.*$/, '').replace(/\.$/, ''); n++; }
+      if(/Jeano/.test(j.nom || '') && /^(Adrien|Lise|Professeur Jean|Jean|Karine|Directrice Karine)/.test(String(x.nom || '').trim())){ if(x.rang !== 'principal'){ x.rang = 'principal'; n++; } } }); });
+  if(n) changer(false); }
 function persosV12351(){
   rangerChatGPT('g-v12351-lise', {haut: 'ch-xj-lise-chatgpt', nomHaut: 'Lise (ChatGPT)', data: LISE_V12351, pn: 'pn-xj-lise',
     neuf: {face: 'i-xj-lise-face', prd: 'i-xj-lise-droite', prg: 'i-xj-lise-gauche', pionF: 'i-xj-lise-pionf', pionD: 'i-xj-lise-piond', pionG: 'i-xj-lise-piong', pionDr: 'i-xj-lise-piondr'}, anciens: /^Lise — /});
@@ -10892,7 +10929,7 @@ function voixAdrienV12337(){ const G = 'g-v12337-voix-adrien'; if(!P || !Array.i
   P.voix = P.voix || {retenues: []}; const R = P.voix.reglages = Array.isArray(P.voix.reglages) ? P.voix.reglages : [];
   if(!R.some(r => /adrien/i.test(r.nom || ''))) R.push({id: 'r-voix-adrien', nom: 'Voix Adrien', base: 'piper-tom-medium', vitesse: 1.2, hauteur: 2});
 }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); dorianV12354(); alexV12355(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); tenuesV12361(); dorianV12354(); alexV12355(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
   let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
@@ -11032,7 +11069,7 @@ function rendreGens(){
       + (g.sorte === 'animal' ? `<label class="champ"><span class="lib">Sa race</span><textarea rows="1" class="t1" data-gc="race">${esc(g.race || '')}</textarea></label>` : `<label class="champ"><span class="lib">Âge</span><textarea rows="1" class="t1" data-gc="age">${esc(g.age || '')}</textarea></label>`)
       + `<label class="champ"><span class="lib">${g.sorte === 'animal' ? 'Ce qu’il fait de drôle' : 'Détails sur ce personnage'}</span><textarea rows="2" data-gc="details">${esc(g.details || '')}</textarea></label>`
       + (g.recu ? `<p class="gens-recu">${esc((motsPf().recuFiche || '✓ Photos de {nom} reçues').replace('{nom}', g.prenom || ''))}</p>` : '')
-      + `<p class="lib">Ses photos de base (pour les images, les vidéos, l’aquarelle)</p><div class="gens-phs">${A.map(([a, t]) => { const s = srcGens((g.photos || {})[a]);
+      + `<p class="lib">Ses photos de base</p><div class="gens-phs">${A.map(([a, t]) => { const s = srcGens((g.photos || {})[a]);
         return `<button type="button" class="gens-ph" data-gp="${a}" title="${esc(t)}">${s ? `<img alt="" src="${esc(s)}">` : Parcours.mannequin(g.sorte === 'animal' ? 'chien' : 'tete', a)}<small>${esc(t)}</small></button>`; }).join('')}</div></div>`; };
   z.innerHTML = qTitre('L’animal et les pièces') + (j.origine ? `<p class="aide">Venues du parcours${j.origine.compte ? ' (' + esc(j.origine.compte) + ')' : ''} : leurs photos restent sur le serveur du jeu, jamais sur le site public.</p>` : '')
     + G.map((g, i) => g.sorte === 'animal' || g.sorte === 'piece' ? fiche(g, i) : '').join('') + '<div class="rangee"><button type="button" class="petit" data-ga="animal">＋ Un animal</button><button type="button" class="petit" data-ga="piece">＋ Une pièce</button></div>'
@@ -12356,7 +12393,7 @@ async function charger(){
   if(!VOIX.length) VOIX = [{id: 'siwis', nom: 'Siwis', groupe: 'jeu', fichier: null}];
   if(!sel.jeu && P.jeux.length) sel.jeu = P.jeux[0].id;
   verifierSelection(); onglet = jeuCourant() ? 'page' : 'bienvenue';
-  toutRendre(); majAnnuler(); montrerEtat();
+  toutRendre(); majAnnuler(); montrerEtat(); restaurerVue(sel.jeu);
   if(repris) etat('Repris ton travail le plus récent (fait sur ton autre appareil) ✓', 'ok');
   setTimeout(photosArrivees, 2500);   // V122 : les photos arrivées depuis la dernière fois
 }
@@ -12859,3 +12896,6 @@ majCleBtn(); cadrer(); brancher(); charger();
 document.addEventListener('input', ev => { const i = ev.target; if(!i.dataset || !i.dataset.eldet) return; const V = elTrouveTout(i.dataset.eldet); if(!V) return;
   V.quoi = i.value; const k = elListe().find(w => w.id === V.id); if(k && k !== V) k.quoi = i.value;
   const b = i.closest('.vx-elbloc') && i.closest('.vx-elbloc').querySelector('[data-vx] .vx-elq-q'); if(b) b.textContent = i.value; clearTimeout(window.__eldetT); window.__eldetT = setTimeout(() => changer(false), 600); }, true);
+
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-lrang]'); if(!b) return; ev.preventDefault(); const j = jeuCourant(), z = b.closest('[data-lit]'), H = j && histDe(j), x = H && z && trouver(H.personnages, z.dataset.lit); if(!x) return;
+  x.rang = b.dataset.lrang; b.parentElement.querySelectorAll('[data-lrang]').forEach(y => y.setAttribute('aria-pressed', String(y === b))); changer(true); }, true);
