@@ -7669,7 +7669,7 @@ function appliquerOps(j, ops, p){   // V104 : tout ou rien : une erreur au milie
   const H = histDe(j), faits = [], avant = JSON.stringify(j), avantF = JSON.stringify(P.personnages);
   try{ ops.forEach(x => {
     if(x.op === 'preparer_personnage'){ const h = H.personnages.find(y => memeNom(y.nom, x.nom)); if(h){ if(String(x.tenue || '').trim()) h.tenue = String(x.tenue).trim();   // V123.53 : la tenue reste dans le jeu
-        setTimeout(() => preparerPerso(j, h), 400); faits.push(h.nom + ' : sa tenue est gardée dans le jeu ; ChatGPT va faire ses images (' + PREP_COUT + ', demandé avant de lancer)'); } }
+        setTimeout(() => preparerPerso(j, h, true), 400); faits.push(h.nom + ' : sa tenue est gardée dans le jeu ; ChatGPT fait ses 37 images (' + PREP_COUT + '), rangées dans ses cases, ses chapitres et sa planche'); } }
     else if(x.op === 'corriger'){ const k = corrigerDans(j, x.ou, x.de, x.vers); faits.push('« ' + String(x.de).slice(0, 60) + ' » → « ' + String(x.vers).slice(0, 60) + ' » dans « ' + x.ou + ' »' + (k > 1 ? ' (' + k + ' endroits)' : '')); }   // V110.1
     else if((x.op === 'renommer' && bloqueFam(j, x.de)) || (x.op === 'personnage' && bloqueFam(j, x.nom))){ faits.push('« ' + (x.de || x.nom) + ' » est un personnage de la famille - ami : je n’y touche pas'); }   // V110 : le garde-fou, même si la demande passe
     else if(x.op === 'renommer'){ const C = propagerNom(j, x.de, x.vers); faits.push('« ' + x.de + ' » devient « ' + x.vers + ' » : ' + dirCompte(C)); }
@@ -8442,7 +8442,7 @@ function ouvrirPlancheG(sorte, cle){ const Gs = MD_GR[sorte] || [], g = Gs.find(
   v.hidden = false; }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-plg], [data-pldem]'); if(t){ ev.preventDefault(); ev.stopPropagation();
     if(t.dataset.plg){ ouvrirPlancheG(t.dataset.plg, t.dataset.plc); return; }
-    const v = document.getElementById('plancheVoile'); if(v) v.hidden = true; const d = document.querySelector(`details.md-p[data-mdg="${CSS.escape(t.dataset.pldem)}"]`); if(d){ d.open = true; d.scrollIntoView({block: 'start', behavior: 'smooth'}); } return; }
+    const v = document.getElementById('plancheVoile'); if(v) v.hidden = true; const d = document.querySelector(`details.md-p[data-mdg="${CSS.escape(t.dataset.pldem)}"]`); if(d){ for(let p = d; p; p = p.parentElement && p.parentElement.closest('details')) p.open = true; d.scrollIntoView({block: 'start', behavior: 'smooth'}); } return; }
   const sm = ev.target.closest && ev.target.closest('details.md-p > summary'); if(!sm || ev.target.closest('.md-tog') || ev.target.closest('button:not(.md-face)')) return;
   const d = sm.parentElement, c = d.dataset.mdg || ''; if(d.open || d.classList.contains('md-tout')) return;   // ouvert : le toucher le replie, comme avant
   if(/^p:/.test(c)){ const f = sm.querySelector('[data-planche]'); if(f){ ev.preventDefault(); ev.stopPropagation(); ouvrirPlanche(f.dataset.planche); } return; }
@@ -8482,7 +8482,12 @@ function htmlMedLignes(j, H, sorte){ const vi = sorte === 'video', D = flTous(j,
         + `<label class="champ md-flow"><span class="lib">La demande pour Google Flow${d.duree > 8 ? ' (ses ' + d.plans + ' plans)' : ''}</span><textarea rows="${Math.min(12, 3 + d.plans * 2)}" data-flprompt="1">${esc(d.prompt)}</textarea></label>`
         + (d.promptLuc ? `<p class="aide">${d.texteLuc ? 'Ta demande écrite à la main est gardée ; « ↺ Reprendre la demande faite par l’atelier » la refait à partir du texte de la vidéo.' : ''}</p><div class="rangee"><button type="button" class="petit" data-fla="promptAuto">↺ Reprendre la demande faite par l’atelier</button></div>` : '') + '</div>' : '')
       + (ouvre ? htmlFlow(d, {voir: true}) : '') + '</div>'; };
-  h += mdGrouper(j, D, ligne, ouv, sorte);
+  if(sorte === 'image'){ const gr = mdGrouper(j, D, ligne, ouv, sorte);   /* V123.63 (Luc : « une touche les personnages, une touche les pièces et les décors, une touche les énigmes et leurs pages […] quand je touche sur les personnages, je tombe de nouveau sur cette planche ») */
+    const p0 = persosPlanche()[0];
+    h += `<div class="md-3">${[['p', '👥 Les personnages', p0 ? 'data-planche="' + esc(p0) + '"' : ''], ['l', '🏰 Les pièces et les décors', MD_GR.l.length ? 'data-plg="l" data-plc="' + esc(MD_GR.l[0].cle) + '"' : ''], ['a', '🧩 Les énigmes et leurs pages', MD_GR.a.length ? 'data-plg="a" data-plc="' + esc(MD_GR.a[0].cle) + '"' : '']]
+      .map(([k, t, at]) => `<button type="button" class="md-3b"${at ? ' ' + at : ' disabled'}>${t}<small>${k === 'p' ? persosPlanche().length + ' personnages' : (MD_GR[k] || []).length + (k === 'l' ? ' lieux' : ' énigmes et pages')}</small></button>`).join('')}</div>`
+      + `<details class="md-toutes" data-mdg="g:liste"${MD_PLIS.has('g:liste') ? ' open' : ''}><summary>📝 Toutes les demandes d’images, une par une</summary>${gr}</details>`; }
+  else h += mdGrouper(j, D, ligne, ouv, sorte);
   return h; }
 /* V109 (Luc) : le texte de la vidéo, en clair, dans sa ligne : des cases qui grandissent avec le texte (rien de caché, ni à droite, ni en bas) */
 function htmlTexteVideo(d){ const L = d.texte || [], n = d.duree || 8;
@@ -8739,7 +8744,7 @@ function htmlProp(m, k){ const pr = m.prop; if(!pr) return '';
   if(m.annul && ANNULS[m.annul]) h += '<div class="ia-prop-b"><button type="button" class="petit" data-annul="' + k + '">↶ Annuler</button></div>';
   return h + '</div>'; }
 function resumeOp(x){ const v = s => '« ' + String(s == null ? '' : s).slice(0, 70) + (String(s || '').length > 70 ? '…' : '') + ' »';
-  return ({corriger: () => 'Dans ' + v(x.ou) + ' : ' + v(x.de) + ' → ' + v(x.vers), renommer: () => 'Renommer ' + v(x.de) + ' en ' + v(x.vers) + ', partout (tableaux, énigmes, demandes d’images)', personnage: () => x.nom + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_personnage: () => 'Ajouter le personnage ' + v((x.personnage || {}).nom),
+  return ({preparer_personnage: () => 'Préparer « ' + (x.nom || '') + ' » avec ChatGPT : ses 37 images (environ 2,60 $)' + (x.tenue ? ', sa tenue : ' + v(x.tenue) : ''), corriger: () => 'Dans ' + v(x.ou) + ' : ' + v(x.de) + ' → ' + v(x.vers), renommer: () => 'Renommer ' + v(x.de) + ' en ' + v(x.vers) + ', partout (tableaux, énigmes, demandes d’images)', personnage: () => x.nom + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_personnage: () => 'Ajouter le personnage ' + v((x.personnage || {}).nom),
     precision: () => (x.nom ? 'Dans la fiche de ' + x.nom : 'Dans « Le style du jeu »') + ' : ' + v(x.texte) + ' (pour toutes les images)', style: () => 'Le style du jeu : ' + x.champ + ' → ' + v(x.valeur), concept: () => 'Son concept : ' + x.champ + ' → ' + v(x.valeur),
     histoire: () => 'Réécrire l’histoire générale', tableau: () => 'Le tableau ' + v(x.titre) + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_tableau: () => 'Ajouter le tableau ' + v((x.tableau || {}).titre) + ' (et sa page)',
     enigme: () => 'L’énigme ' + v(x.titre) + ' : ' + x.champ + ' → ' + v(x.valeur), ajouter_enigme: () => 'Créer l’énigme ' + v((x.enigme || {}).titre) + ((x.enigme || {}).modele ? ' (' + nomType(trouver(P.enigmes, x.enigme.modele)) + ')' : '') + ', avec sa page',
