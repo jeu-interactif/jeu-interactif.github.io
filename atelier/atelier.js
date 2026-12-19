@@ -8492,9 +8492,48 @@ function lieuxV12370(){ const G = 'g-v12370-lieux'; if(!P || !Array.isArray(P.gr
   LIEUX_V12370.forEach(c => { if(!P.chapitres.some(x => x.id === c.id)) P.chapitres.push({id: c.id, nom: c.nom, parent: haut, sorte: c.sorte});
     c.images.forEach(d => { if(!trouver(P.images, d.id)) P.images.splice(finChapitre(c.id), 0, Object.assign({}, d, {chapitre: c.id})); if(!j.images.includes(d.id)) j.images.push(d.id); }); }); }
 /* un lieu ChatGPT : ses images rangées par côté (colonne) et par ambiance (ligne), d'après leur nom « Lieu — n. côté — Ambiance » */
+/* V123.72 (Luc, 19/12 : « l'école vue de dehors […] une seule série […] la porte principale avec un hibou enchaîné […] devant la porte, et des 4 côtés […] tourne de 90 degrés vers la droite […]
+   une vue du jardin […] le chemin menant à l'école […] les 4 angles et les 4 périodes de la journée ») : trois lieux du dehors, chacun ses 4 côtés, faits par ChatGPT depuis l'atelier
+   (« ✨ Faire ses 4 côtés ») d'après la porte au hibou ; l'ancienne « école vue de dehors » (2 façades) sort de la planche. */
+const STYLE_DEHORS = 'Le même style de dessin que les images jointes : illustration peinte, douce et détaillée, couleurs naturelles. L’école de magie des images jointes : pierre beige apparente, toits d’ardoise bleu-gris, deux tours rondes aux toits pointus, lucarnes, lanternes noires de chaque côté de la porte, petite bannière bleue à étoile, lierre sur les murs, un tonneau, un muret de pierre sèche à droite, un grand arbre à gauche, chemin de terre, herbe et fleurs blanches. Sobre, à taille humaine, aucune dorure. Lumière de MIDI en plein jour, ciel clair, végétation ordinaire. Aucun personnage, aucun texte écrit. Vue à hauteur d’yeux, paysage, de la place au milieu et au sol pour poser des personnages. Tout ce qu’on voit est raccord avec les autres vues jointes (mêmes pierres, mêmes lanternes, même bannière, même muret, même arbre, même végétation).';
+const DEHORS_V12372 = [
+  {id: 'ch-xl-porte', nom: 'Devant la porte de l’école', cotes: [
+    ['1. La porte', 'Reprends EXACTEMENT la première image jointe (même cadrage, même façade, même porte à double battant en bois, même hibou de pierre au-dessus de la porte, retenu par une chaîne de fer), mais en plein jour à MIDI : ciel bleu clair, lumière franche, ombres courtes, fenêtres sans lumière.'],
+    ['2. Tourné à droite', 'On est debout devant la porte de l’école et on a tourné de 90° VERS LA DROITE. À GAUCHE de l’image : une portion de la façade vue en biais (la tour ronde de droite, le lierre, une lanterne) ; à DROITE et au fond : le muret de pierre sèche qui part vers le fond, la prairie, des collines boisées au loin.'],
+    ['3. Dos à la porte', 'On est debout devant la porte de l’école, la porte DANS NOTRE DOS : on voit ce qu’il y a en face : le chemin de terre qui s’éloigne entre l’herbe et les fleurs, les rochers, la campagne et des collines au loin. On ne voit pas l’école.'],
+    ['4. Tourné à gauche', 'On est debout devant la porte de l’école et on a tourné de 90° VERS LA GAUCHE. À DROITE de l’image : une portion de la façade vue en biais (la tour ronde de gauche, le tonneau, le lierre) ; à GAUCHE et au fond : le grand arbre, l’herbe, un sentier qui mène vers le jardin.']]},
+  {id: 'ch-xl-jardin', nom: 'Le jardin de l’école', cotes: [
+    ['1. Vers l’école', 'Le jardin de l’école : on regarde vers l’arrière de l’école (mêmes pierres, mêmes toits, mêmes tours), le jardin devant : potager, allées de terre.'],
+    ['2. Le côté droit', 'Le jardin de l’école, tourné de 90° vers la droite : les carrés de potager, une serre en verre et bois, un muret.'],
+    ['3. Dos à l’école', 'Le jardin de l’école, l’école dans notre dos : le fond du jardin, des arbres fruitiers, une petite barrière en bois, la campagne derrière.'],
+    ['4. Le côté gauche', 'Le jardin de l’école, tourné de 90° vers la gauche : un vieux puits de pierre, un banc de bois sous un arbre, des massifs.']]},
+  {id: 'ch-xl-chemin', nom: 'Le chemin de l’école', cotes: [
+    ['1. Vers l’école', 'Sur le chemin de terre qui mène à l’école, bordé d’herbe, de fleurs et de quelques arbres : on voit l’école pas trop loin, au bout du chemin, avec ses deux tours rondes et sa porte.'],
+    ['2. Le côté droit', 'Sur le chemin de l’école, tourné de 90° vers la droite : la prairie, un muret de pierre sèche, des collines boisées.'],
+    ['3. Dos à l’école', 'Sur le chemin de l’école, l’école dans notre dos : le chemin qui repart vers la campagne, un petit village au loin.'],
+    ['4. Le côté gauche', 'Sur le chemin de l’école, tourné de 90° vers la gauche : un bosquet d’arbres, des fleurs sauvages, un vieux panneau de bois sans texte.']]}];
+function dehorsV12372(){ const G = 'g-v12372-dehors'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; if(!(P.chapitres || []).some(c => c.id === 'ch-xl-lieux')) return; P.graines.push(G);
+  const v = trouver(P.chapitres, 'ch-xl-dehors'); if(v){ v.nom = 'L’école vue de dehors (anciennes)'; v.parent = trouver(P.chapitres, 'ch-xl-lieux').parent; }
+  DEHORS_V12372.slice().reverse().forEach(c => { if(P.chapitres.some(x => x.id === c.id)) return; const i = P.chapitres.findIndex(x => x.parent === 'ch-xl-lieux');
+    P.chapitres.splice(i < 0 ? P.chapitres.length : i, 0, {id: c.id, nom: c.nom, parent: 'ch-xl-lieux', sorte: 'dehors', cotes: c.cotes, ref: 'i-xl-dehors-2'}); }); }
+async function faireCotes(g){ const j = jeuCourant(), ch = trouver(P.chapitres || [], g.chap); if(!j || !ch || !ch.cotes || AMB_EN) return; const base = ambBase(g.sorte), {M} = grilleLieu(g);
+  const Q = ch.cotes.filter(([c]) => !M[c + '|' + base]); if(!Q.length) return; AMB_EN = g.chap; let n = 0, rates = 0;
+  const r0 = ch.ref && trouver(P.images, ch.ref), porte = trouver(P.images, (lieuxChatGPT().map(x => grilleLieu(x).M['1. La porte|Midi']).find(Boolean) || {}).id);
+  etat('ChatGPT fait « ' + g.nom + ' » (0 sur ' + Q.length + ')…', 'ok'); ouvrirPlancheG('l', g.cle);
+  for(const [c, t] of Q){ try{ const un = grilleLieu(g).M[ch.cotes[0][0] + '|' + base], refs = [];
+      for(const im of [un, porte, r0].filter((x, i, A) => x && A.indexOf(x) === i).slice(0, 3)) refs.push(await refOA(srcImage(im), 1536));
+      const b = await imageOA(t + '\n' + STYLE_DEHORS, refs, '1536x1024', 'opaque');
+      await envoyerPrep(j, b, g.chap, g.nom + ' — ' + c + ' — ' + base, false, [1536, 1024, 360, 240]); n++; changer(true); etat('ChatGPT fait « ' + g.nom + ' » (' + n + ' sur ' + Q.length + ')…', 'ok');
+      const v = document.getElementById('plancheVoile'); if(v && !v.hidden && v.querySelector('[data-cotg="' + CSS.escape(g.cle) + '"], [data-ambg="' + CSS.escape(g.cle) + '"]')) ouvrirPlancheG('l', g.cle); }
+    catch(e){ rates++; if(rates > 2) break; } }
+  AMB_EN = ''; etat('« ' + g.nom + ' » : ' + n + ' côté' + (n > 1 ? 's' : '') + ' fait' + (n > 1 ? 's' : '') + ' ✓' + (rates ? ' (' + rates + ' raté' + (rates > 1 ? 's' : '') + ')' : ''), rates ? 'err' : 'ok');
+  const v = document.getElementById('plancheVoile'); if(v && !v.hidden) ouvrirPlancheG('l', g.cle); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-cotg]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); const g = (MD_GR.l || []).find(x => x.cle === b.dataset.cotg); if(!g) return;
+  const ch = trouver(P.chapitres || [], g.chap), {M} = grilleLieu(g), n = (ch.cotes || []).filter(([c]) => !M[c + '|' + ambBase(g.sorte)]).length;
+  demander('ChatGPT fait « ' + g.nom + ' »', n + ' image' + (n > 1 ? 's' : '') + ', environ ' + (n * 0.07).toFixed(2).replace('.', ',') + ' $ : ses 4 côtés à midi, raccord avec la porte au hibou. Ensuite « ✨ Faire ses ambiances » fait les heures, la pluie et le printemps.', 'Lancer', () => { fermerConf(); faireCotes(g); }); }, true);
 function lieuxChatGPT(){ const H = (P.chapitres || []).filter(c => /^Les lieux \(ChatGPT\)$/.test(c.nom || '')).map(c => c.id);
   return (P.chapitres || []).filter(c => H.includes(c.parent)).map(c => ({cle: 'x:' + c.id, nom: c.nom, chap: c.id, sorte: c.sorte || (/dehors|façade|jardin|cour\b/i.test(c.nom) ? 'dehors' : 'piece')})); }
-function grilleLieu(g){ const L = (P.images || []).filter(im => im.chapitre === g.chap), C = [], R = ambsDe(g.sorte), M = {};
+function grilleLieu(g){ const L = (P.images || []).filter(im => im.chapitre === g.chap), ch = trouver(P.chapitres || [], g.chap) || {}, C = (ch.cotes || []).map(c => c[0]), R = ambsDe(g.sorte), M = {};
   L.forEach(im => { const p = String(im.nom || '').split(/\s—\s/); const cote = p[1] || '?', amb = p.slice(2).join(' — ') || ambBase(g.sorte);
     if(!C.includes(cote)) C.push(cote); if(!R.includes(amb)) R.push(amb); M[cote + '|' + amb] = im; });   // la plus récente gagne
   C.sort((a, b) => (parseInt(a) || 9) - (parseInt(b) || 9)); return {C, R, M}; }
@@ -8522,7 +8561,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
 function ouvrirPlancheG(sorte, cle){ const Gs = MD_GR[sorte] || [], g = Gs.find(x => x.cle === cle) || Gs[0]; if(!g) return;
   let v = document.getElementById('plancheVoile'); if(!v){ v = document.createElement('div'); v.id = 'plancheVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
   if(g.chap){ const {h, manque} = htmlGrilleLieu(g);
-    v.innerHTML = `<div class="pl-boite" role="dialog" aria-label="La planche : ${esc(g.nom)}"><div class="pl-haut"><h2>${esc(g.nom)}</h2><small>${g.sorte === 'dehors' ? 'dehors' : 'ses 4 côtés'} · une ligne par ambiance</small>${manque.length ? `<button type="button" class="petit pl-dems pl-360" data-ambg="${esc(g.cle)}"${AMB_EN ? ' disabled' : ''}>${AMB_EN === g.chap ? '⏳ ChatGPT fait ses ambiances…' : '✨ Faire ses ambiances (' + manque.length + ')'}</button>` : ''}<button type="button" class="pl-x" data-plx aria-label="Fermer">✕</button></div>`
+    v.innerHTML = `<div class="pl-boite" role="dialog" aria-label="La planche : ${esc(g.nom)}"><div class="pl-haut"><h2>${esc(g.nom)}</h2><small>${g.sorte === 'dehors' ? 'dehors' : 'ses 4 côtés'} · une ligne par ambiance</small>${(() => { const ch = trouver(P.chapitres || [], g.chap) || {}, M = grilleLieu(g).M, n = (ch.cotes || []).filter(([c]) => !M[c + '|' + ambBase(g.sorte)]).length; return n ? `<button type="button" class="petit pl-dems pl-360" data-cotg="${esc(g.cle)}"${AMB_EN ? ' disabled' : ''}>${AMB_EN === g.chap ? '⏳ ChatGPT fait ses côtés…' : '✨ Faire ses 4 côtés (' + n + ')'}</button>` : ''; })()}${manque.length && manque.some(([c]) => grilleLieu(g).M[c + '|' + ambBase(g.sorte)]) ? `<button type="button" class="petit pl-dems pl-360" data-ambg="${esc(g.cle)}"${AMB_EN ? ' disabled' : ''}>${AMB_EN === g.chap ? '⏳ ChatGPT fait ses ambiances…' : '✨ Faire ses ambiances (' + manque.length + ')'}</button>` : ''}<button type="button" class="pl-x" data-plx aria-label="Fermer">✕</button></div>`
       + `<div class="pl-persos">${Gs.map(x => `<button type="button" data-plg="${esc(sorte)}" data-plc="${esc(x.cle)}" aria-pressed="${x.cle === g.cle}">${esc(x.nom)}</button>`).join('')}</div><div class="pl-corps">${h}</div><div class="pl-grand" hidden></div></div>`;
     v.hidden = false; return; }
   const faites = g.L.filter(imDem).length;
@@ -11038,7 +11077,7 @@ function voixAdrienV12337(){ const G = 'g-v12337-voix-adrien'; if(!P || !Array.i
   P.voix = P.voix || {retenues: []}; const R = P.voix.reglages = Array.isArray(P.voix.reglages) ? P.voix.reglages : [];
   if(!R.some(r => /adrien/i.test(r.nom || ''))) R.push({id: 'r-voix-adrien', nom: 'Voix Adrien', base: 'piper-tom-medium', vitesse: 1.2, hauteur: 2});
 }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); tenuesV12361(); lieuxV12370(); dorianV12354(); alexV12355(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); tenuesV12361(); lieuxV12370(); dehorsV12372(); dorianV12354(); alexV12355(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
   let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
