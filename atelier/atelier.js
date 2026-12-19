@@ -6926,11 +6926,35 @@ async function poserDessin(j, x, a, f, apres){
     changer(true); etat('« ' + (x.nom || 'Personnage') + ' — ' + lib + ' » est à sa place ✓', 'ok');
   }catch(r){ etat(await raisonFichier(r, f), 'err'); } finally { enCours = false; }
   if(apres) apres(); }
+/* V123.40 (Luc, 19/12 : « générer des photos […] en utilisant la clé API de ChatGPT […] il sait générer les personnages depuis les vraies photos de façon assez propre ») :
+   une case d'un personnage se fait avec GPT Image (par le serveur du jeu, la clé OpenAI) : la recette de la case + son allure + le style du jeu + ses photos de base (sauf un mineur : des mots seulement) */
+function photoOA(src, max){ return new Promise(ok => { const im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = () => { try{ const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.88).split(',')[1] || ''); }catch(e){ ok(''); } };
+  im.onerror = () => ok(''); im.src = src; setTimeout(() => ok(''), 20000); }); }
+function demandeOA(j, H, x, a){ const R = RECETTE_PERSO.find(r => r[0] === a) || RECETTE_PERSO[0], age = parseInt(x.age, 10), mineur = age > 0 && age < 18;
+  return {mineur, texte: [(R[2] || '').replace(/format 16:9, ?/, '').replace(/, format 1:1/, ''),
+    'Le personnage : ' + (x.nom || 'un personnage') + (x.age ? ', ' + x.age : '') + (x.role ? ' — ' + x.role : '') + '.',
+    x.allure && 'Son allure : ' + x.allure,
+    'Le style : ' + styleTexte(j),
+    mineur ? 'Une personne mineure : décrite seulement par ces mots, jamais vieillie.' : 'Les photos jointes sont ses vraies photos de base : garde EXACTEMENT son visage, sa coiffure, la couleur de ses cheveux et de ses yeux, sa morphologie et son âge.',
+    'Toujours la même tenue sur toutes ses images. Aucun chapeau. Aucun texte écrit dans l’image.' + (/^pion/.test(a) ? ' Fond blanc uni.' : ' L’essentiel au milieu (l’image sera aussi recadrée en hauteur sur un téléphone).')].filter(Boolean).join('\n'),
+    taille: /^pion/.test(a) ? '1024x1024' : '1536x1024'}; }
+async function faireOA(j, H, x, a, apres){ const lib = (DESSINS.find(d => d[0] === a) || [a, a])[1], D = demandeOA(j, H, x, a), g = gensDePerso(j, H, x, false), Pz = (g && g.photos) || {};
+  const ims = []; if(!D.mineur) for(const k of ['face', 'tqd', 'tqg', 'prd', 'prg', 'pied']){ if(!Pz[k] || ims.length >= 4) continue; const s = srcGens(Pz[k]); if(!s) continue; const b = await photoOA(s, 1024); if(b) ims.push(b); }
+  etat('ChatGPT dessine « ' + (x.nom || 'Personnage') + ' — ' + lib + ' »' + (ims.length ? ' d’après ' + ims.length + ' photo' + (ims.length > 1 ? 's' : '') : '') + '… (environ une minute)', 'ok');
+  try{ const r = await iaServeur('openai-image', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({prompt: D.texte, images: ims, taille: D.taille, qualite: 'medium'})});
+    const d = await r.json().catch(() => ({})); if(!r.ok || !d.b64){ etat('ChatGPT : ' + (d.erreur || 'pas d’image'), 'err'); return; }
+    const u = Uint8Array.from(atob(d.b64), c => c.charCodeAt(0)), f = new File([u], 'chatgpt-' + a + '.png', {type: 'image/png'});
+    await poserDessin(j, x, a, f, apres); }
+  catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } }
 function menuDessin(j, H, x, b, apres){ const a = b.dataset.ldes, D = x.dessins || {}, im = D[a] && trouver(P.images, D[a]), r = b.getBoundingClientRect();
   const choisir = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { if(inp.files[0]) poserDessin(j, x, a, inp.files[0], apres); }; inp.click(); };
-  if(!im){ choisir(); return; }
-  ouvrirCtx('<button type="button" data-a="voir">Voir en grand</button><button type="button" data-a="fich">Mettre une autre image…</button><button type="button" data-a="ret" class="danger">Retirer cette image</button>', r.left, r.bottom + 4, k => { fermerCtx();
+  const oa = oaSrv.gardee ? `<button type="button" data-a="oa">✨ ${im ? 'La refaire' : 'La faire'} avec ChatGPT (environ 5 centimes)</button>` : '';
+  if(!im && !oa){ choisir(); return; }
+  ouvrirCtx((im ? '<button type="button" data-a="voir">Voir en grand</button>' : '') + oa + `<button type="button" data-a="fich">${im ? 'Mettre une autre image…' : 'Mettre une image…'}</button>` + (im ? '<button type="button" data-a="ret" class="danger">Retirer cette image</button>' : ''), r.left, r.bottom + 4, k => { fermerCtx();
     if(k === 'voir'){ const s = srcImage(im); if(s) window.open(s, '_blank', 'noopener'); }
+    else if(k === 'oa') faireOA(j, H, x, a, apres);
     else if(k === 'fich') choisir();
     else if(k === 'ret'){ const d = Object.assign({}, x.dessins); delete d[a]; x.dessins = d; changer(true); apres(); } }); }
 function photosPerso(j, H, x){ const g = gensDePerso(j, H, x, false), Pz = (g && g.photos) || {};
@@ -7109,7 +7133,8 @@ $('paramBox').addEventListener('click', async ev => { const b = ev.target.closes
       oaSrv = {vu: true, gardee: true, fin: String(d.fin || ''), pour: cle}; etat('La clé OpenAI est gardée pour tous tes appareils ✓', 'ok'); }
     catch(e){ etat((e && e.m) || 'Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); return; }
   if(b.id === 'oaRetirer'){ b.disabled = true; try{ const r = await iaServeur('openai-cle', {method: 'DELETE'}); if(r.ok){ oaSrv = {vu: true, gardee: false, fin: '', pour: cle}; etat('La clé OpenAI est retirée du serveur.', 'ok'); } }catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); } });
-if(cle && IA_SRV) iaEtat().then(() => { try{ rendreDiscussion(); }catch(e){} });   // V99 : la clé gardée sur le serveur, dès l'ouverture
+if(cle && IA_SRV) iaEtat().then(() => { try{ rendreDiscussion(); }catch(e){} });
+if(cle && IA_SRV) oaEtat();   // V123.40 : la clé OpenAI gardée ? (les cases des personnages proposent alors ChatGPT)   // V99 : la clé gardée sur le serveur, dès l'ouverture
 $('mParam').onclick = () => { choisirOnglet('parametres'); fermerMenu(); };   // V92 ; V110 : « La clé IA », dans le chapitre « L'atelier » du menu ☰
 function lancerImagesHist(j, H, dest){   // chaque énigme, chaque tableau devient sa page (V104 : avec ses éléments « en attente », leur titre et leur storyboard)
   let n = 0, m = 0;
