@@ -441,6 +441,13 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
   CHAP_SONS_DEPART.forEach(c => { if(o.graines.includes(c.id)) return; o.graines.push(c.id); if(!o.chapSons.some(x => x.id === c.id)) o.chapSons.push(Object.assign({}, c)); });   // V111 : la Galerie des sons
   SONS_DEPART.forEach(im => { if(o.graines.includes(im.id)) return; o.graines.push(im.id);
     if(!o.images.some(x => x.id === im.id)) o.images.push(normImage(Object.assign({}, im, {chapitre: ''}, o.chapSons.some(c => c.id === im.sonCh) ? {} : {sonCh: ''}))); });
+  /* V123.17 (Luc, 19/12 : « On avait créé des musiques avec Gemini, mais je ne vois pas où est-ce qu'elles sont ») : dans son atelier, les 4 chapitres
+     de la Galerie des sons avaient disparu et ses musiques avaient perdu leur chapitre et leurs crédits. Tant qu'il n'y a plus aucun chapitre de sons,
+     ils reviennent ; une musique de départ qui a perdu son chapitre ou ses crédits les retrouve (ce que Luc a écrit lui-même reste). */
+  if(!o.chapSons.length){ CHAP_SONS_DEPART.forEach(c => o.chapSons.push(Object.assign({}, c)));
+    SONS_DEPART.forEach(d => { const im = o.images.find(x => x.id === d.id); if(im && im.type === 'son' && !im.sonCh) im.sonCh = d.sonCh; }); }
+  SONS_DEPART.forEach(d => { const im = o.images.find(x => x.id === d.id); if(!im || im.type !== 'son') return;
+    ['auteur', 'licence', 'source', 'prompt', 'droits'].forEach(k => { if(d[k] && !im[k]) im[k] = d[k]; }); });
   IMAGES_DEPART.forEach(d => {   // V31 : une image semée avant la V31 reçoit sa petite vignette (si elle a gardé son fichier)
     const im = o.images.find(x => x.id === d.id);
     if(im && d.vignette && !im.vignette && im.fichier === d.fichier) im.vignette = d.vignette;
@@ -10025,7 +10032,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12316', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12317', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10206,7 +10213,7 @@ function videoAccueilV1238(){ const G = 'g-v1238-video-accueil'; if(!P || !Array
   e.image = VIDEO_V1238.id; e.son = true; if(/deux grands anneaux dorés/.test(e.montrer || '')) e.montrer = String(e.montrer).replace(/, cour avec deux grands anneaux dorés/, ', la cour pavée').replace(/ Sous-titres tout en bas de l'image\./, '');
   changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12316', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12317', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
