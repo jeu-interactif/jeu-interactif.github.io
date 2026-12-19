@@ -1958,7 +1958,7 @@ const EL_REGS = [['speed', 'La vitesse', 0.7, 1.2, 0.05, x => x === 1 ? 'normale
   ['stability', 'La régularité', 0, 1, 0.05, x => Math.round(x * 100) + ' %'], ['style', 'L’expressivité', 0, 1, 0.05, x => Math.round(x * 100) + ' %']];
 const elReg = V => Object.assign({}, EL_REG0, V && V.reg);
 function elRegHtml(V){ const R = elReg(V);
-  return `<div class="vx-elreg" data-elregp="${esc(V.id)}" hidden>` + EL_REGS.map(([k, t, a, b, p, f]) => `<label class="vx-er"><span>${t}</span><input type="range" min="${a}" max="${b}" step="${p}" value="${R[k]}" data-elr="${k}"><output>${esc(f(R[k]))}</output></label>`).join('')
+  return `<div class="vx-elreg" data-elregp="${esc(V.id)}" hidden><label class="vx-er vx-det"><span>Détail</span><input type="text" data-eldet="${esc(V.id)}" value="${esc(V.quoi || '')}" placeholder="ex. : présentateur de télé, conteur, voix de fille…"></label>` + EL_REGS.map(([k, t, a, b, p, f]) => `<label class="vx-er"><span>${t}</span><input type="range" min="${a}" max="${b}" step="${p}" value="${R[k]}" data-elr="${k}"><output>${esc(f(R[k]))}</output></label>`).join('')
     + `<div class="rangee"><button type="button" class="petit" data-eless="${esc(V.id)}">▶ Essayer</button><button type="button" class="petit" data-elzero="${esc(V.id)}">↺ D’origine</button></div></div>`; }
 function enWav(y, sr){ const n = y.length, B = new ArrayBuffer(44 + n * 2), v = new DataView(B), s = (o, t) => { for(let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
   s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 2, true);
@@ -11451,9 +11451,14 @@ function dorianV12354(){ const G = 'g-v12354-dorian'; if(!P || !Array.isArray(P.
 /* V123.55 (Luc, 19/12 : « https://elevenlabs.io/voices/JXCp5XUUU2mOc4G1Ylkg Cette voix, il faudrait la mettre pour la porte, si la porte a besoin de parler » ; « glDtoWIoIgk38YbycCwG Pour les voix de dame et les voix de filles » ; « obmcfXCePmPgsNsLIWIj pour les voix de dame » ; « IUMjMKphBqUYIGErW6Be […] c'est pour les voix d'homme ») : Alex, Clara Dupont, Harmonie, Florian ; « C4TrIysi6hK6vchin9Os pour les voix d'homme ») : Arnaud */
 const VOIX_LUC_V12355 = [{id: 'JXCp5XUUU2mOc4G1Ylkg', nom: 'Alex', g: 'h', quoi: 'conteur : la voix de la porte, quand elle parle (choisie par Luc)'},
   {id: 'IUMjMKphBqUYIGErW6Be', nom: 'Florian', g: 'h', quoi: 'voix d’homme (choisie par Luc)'}, {id: 'C4TrIysi6hK6vchin9Os', nom: 'Arnaud', g: 'h', quoi: 'voix d’homme (choisie par Luc)'},
-  {id: 'glDtoWIoIgk38YbycCwG', nom: 'Clara Dupont', g: 'f', quoi: 'pour les dames et les filles (choisie par Luc)'}, {id: 'obmcfXCePmPgsNsLIWIj', nom: 'Harmonie', g: 'f', quoi: 'pour les dames (choisie par Luc)'}];
+  {id: 'glDtoWIoIgk38YbycCwG', nom: 'Clara Dupont', g: 'f', quoi: 'pour les dames et les filles (choisie par Luc)'}, {id: 'obmcfXCePmPgsNsLIWIj', nom: 'Harmonie', g: 'f', quoi: 'pour les dames (choisie par Luc)'},
+  {id: 'kuhfKSumgV0xTgtZhfIY', nom: 'Agathe', g: 'f', quoi: 'voix de fille (choisie par Luc)'}, {id: 'Y0sWhzWnCMOo6YIZw6PL', nom: 'Océane', g: 'f', quoi: 'voix de fille (choisie par Luc)'},
+  {id: 'RlynaiseqcfHE3bZpqe4', nom: 'Andy', g: 'h', quoi: 'présentateur de télé'}, {id: 'dcbUcEjFfmgpM8W4YTRG', nom: 'Roland Lescalde', g: 'h', quoi: 'conteur ; pourrait être celui du tableau'},
+  {id: '592QbnMQfByEAOJe8maw', nom: 'Charles Pestel', g: 'h', quoi: 'conteur'}, {id: 'Fgf7ZfILlUOkErHkkl2Y', nom: 'Jessica', g: 'f', quoi: 'femme créole'},
+  {id: 'cTNP6ZM2mLTKj2BFhxEh', nom: 'Paul', g: 'h', quoi: 'voix de garçon'}];   // V123.56 : Agathe, Océane
 function alexV12355(){ const L = elListe(); let n = 0; P.graines = Array.isArray(P.graines) ? P.graines : [];   // chaque voix une fois (sa graine) : Luc peut la retirer, elle ne revient pas
-  VOIX_LUC_V12355.forEach(v => { const G = 'g-v12355-el-' + v.id; if(P.graines.includes(G)) return; P.graines.push(G); n++; if(L.some(w => w.id === v.id)) return;
+  VOIX_LUC_V12355.forEach(v => { const G = 'g-v12355-el-' + v.id; if(P.graines.includes(G)) return; P.graines.push(G); n++;
+    const w = L.find(x => x.id === v.id); if(w){ if(!w.quoi) w.quoi = v.quoi; return; }
     if(v.g === 'f') L.unshift(Object.assign({}, v)); else { const k = L.findIndex(w => w.g === 'h'); L.splice(k < 0 ? L.length : k, 0, Object.assign({}, v)); } });
   if(n) changer(false); }
 function elListe(){ if(!P.voix || typeof P.voix !== 'object') P.voix = {retenues: []}; if(!Array.isArray(P.voix.el)) P.voix.el = VOIX_EL.map(v => Object.assign({}, v)); return P.voix.el; }
@@ -12809,3 +12814,8 @@ document.addEventListener('click', ev => { const g = ev.target.closest && ev.tar
   v.onended = () => { v.remove(); g.textContent = '▶'; }; v.play().catch(() => {}); g.textContent = '■'; }, true);
 majCleBtn(); cadrer(); brancher(); charger();
 })();
+
+/* V123.56 (Luc : « si on pouvait mettre pour chaque ligne […] 3 petits points […] on pourrait rajouter des commentaires. Comme par exemple […] voix de présentateur ») : sous ⋯, « Détail » s'écrit, gardé dans la voix (v.quoi), montré sous son nom */
+document.addEventListener('input', ev => { const i = ev.target; if(!i.dataset || !i.dataset.eldet) return; const V = elTrouveTout(i.dataset.eldet); if(!V) return;
+  V.quoi = i.value; const k = elListe().find(w => w.id === V.id); if(k && k !== V) k.quoi = i.value;
+  const b = i.closest('.vx-elbloc') && i.closest('.vx-elbloc').querySelector('[data-vx] .vx-elq-q'); if(b) b.textContent = i.value; clearTimeout(window.__eldetT); window.__eldetT = setTimeout(() => changer(false), 600); }, true);
