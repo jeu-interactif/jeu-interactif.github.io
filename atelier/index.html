@@ -1094,6 +1094,19 @@ body.sl-glisse,body.sl-glisse *{cursor:grabbing!important;user-select:none}.sl-f
 /* V123.44 : ElevenLabs dans la Galerie des voix */
 .vx-el .vx-cherche{display:flex;gap:8px;margin:6px 0}.vx-el .vx-cherche input{flex:1;min-width:0}.vx-el textarea{width:100%;box-sizing:border-box}.vx-el .voix{gap:6px}.vx-el .voix .petit{flex:0 0 auto}.jouer.attend,[data-vx].attend{opacity:.5;cursor:progress}
 .voix-menu.deux{max-width:min(760px,96vw)}
+/* V123.49 : « Le jeu ➜ Les images » rangées en groupes qui se plient, avec un ascenseur visible (demandé par Luc) */
+.md-defile{max-height:calc(100vh - 230px);overflow-y:auto;scrollbar-width:auto!important;scrollbar-color:rgba(143,211,191,.55) rgba(255,255,255,.06);padding-right:6px}
+.md-defile::-webkit-scrollbar{display:block!important;width:11px}.md-defile::-webkit-scrollbar-thumb{background:rgba(143,211,191,.5);border-radius:6px}.md-defile::-webkit-scrollbar-track{background:rgba(255,255,255,.05)}
+.md-g{margin:0 0 10px}.md-g>summary,.md-p>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}.md-g>summary::-webkit-details-marker,.md-p>summary::-webkit-details-marker{display:none}
+.md-g>summary{font-size:19px;font-weight:600;padding:8px 4px;border-bottom:2px solid rgba(143,211,191,.4)}.md-gt{flex:1}
+.md-p{margin:4px 0 4px 6px;border-bottom:1px solid rgba(255,255,255,.07)}.md-p>summary{padding:6px 4px;font-size:15.5px}.md-pn{flex:1;min-width:0}
+.md-g>summary small,.md-p>summary small{opacity:.6;font-size:12.5px}
+.md-tog{width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);flex:0 0 auto}.md-tog::before{content:'▸';font-size:13px}details[open]>summary .md-tog::before{content:'▾'}
+.md-face{width:44px;height:44px;border-radius:8px;overflow:hidden;flex:0 0 auto;background:rgba(255,255,255,.05)}.md-face img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.md-defile .md-l:not(.ouverte) .md-i{display:none}
+.md-tout{margin-left:14px}.md-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;padding:6px 0 10px}.md-gi{border:0;background:rgba(255,255,255,.04);border-radius:8px;padding:4px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;gap:3px}.md-gi img{width:100%;aspect-ratio:2/3;object-fit:contain}.md-gi small{font-size:11px;opacity:.75;text-align:center;line-height:1.2}
+/* V123.50 : toucher une voix = l'écouter ; le petit carré ✓ à droite = la choisir */
+.voix-menu [data-vx]{position:relative}.vx-ok{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:10px;border:1.5px solid var(--acc);border-radius:5px;color:var(--acc);font-weight:700;font-size:13px;vertical-align:middle;cursor:pointer}.vx-ok:hover{background:var(--acc);color:#0f1c19}
 /* V123.48 : régler une voix ElevenLabs (⋯) */
 .vx-site{display:block;padding:2px 8px 4px;font-size:13px;color:#8fd3bf}.vx-galvoix{display:block;text-align:left;font-size:12.5px;padding:0 8px 6px}.vx-elr{display:flex;align-items:center}.vx-elr>[data-vx]{flex:1;min-width:0}.vx-elplus{flex:0 0 auto;border:0;background:none;color:inherit;opacity:.65;font-size:17px;padding:2px 8px;cursor:pointer;border-radius:6px}.vx-elplus:hover,.vx-elplus[aria-expanded=true]{opacity:1;background:rgba(255,255,255,.08)}.vx-elreg{padding:4px 8px 8px 14px;border-left:2px solid rgba(143,211,191,.35);margin:0 0 6px 8px}.vx-er{display:grid;grid-template-columns:7.5em 1fr 6.5em;align-items:center;gap:6px;font-size:13px}.vx-er input{width:100%}.vx-er output{font-size:12px;opacity:.8}.vx-el .vx-elreg{margin-left:30px}
 /* V123.45 : la phrase en haut de la liste des voix */
@@ -1415,7 +1428,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 .gens-ph .mq-tete,.gens-ph .mq-corps{fill:#1d2b28;stroke:#7fd1b9;stroke-width:1.6}.gens-ph .mq-oreille{fill:#1d2b28;stroke:#7fd1b9;stroke-width:1.4}.gens-ph .mq-oeil,.gens-ph .mq-nez-p{fill:#7fd1b9}.gens-ph .mq-nez,.gens-ph .mq-dos,.gens-ph .mq-patte{fill:none;stroke:#7fd1b9;stroke-width:1.8;stroke-linecap:round}
 .gens-dess{grid-template-columns:repeat(5,1fr)}.gens-dess-vide{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;font-size:20px;color:var(--soft)}.gens-dess img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}.gens-pions{grid-template-columns:repeat(4,1fr)}
 /* V123.47 : une image dessinée se voit en entier (le personnage debout, de la tête aux pieds) */
-.gens-dess:not(.gens-pions){grid-template-columns:repeat(4,1fr)}.gens-dess:not(.gens-pions) img,.gens-dess:not(.gens-pions) .gens-dess-vide{aspect-ratio:2/3!important;object-fit:contain!important;background:rgba(255,255,255,.04)}.gens-pions .gens-dess-vide,.gens-pions img{aspect-ratio:1/1!important;object-fit:contain!important}   /* V122.8 */
+.gens-dess:not(.gens-pions){grid-template-columns:repeat(3,1fr)}.gens-dess:not(.gens-pions) img,.gens-dess:not(.gens-pions) .gens-dess-vide{aspect-ratio:2/3!important;object-fit:contain!important;background:rgba(255,255,255,.04)}.gens-pions .gens-dess-vide,.gens-pions img{aspect-ratio:1/1!important;object-fit:contain!important}   /* V122.8 */
 .gens-ph.dess-sur{border-color:#7fd1b9;background:rgba(127,209,185,.12)}   /* V122.7 */
 .gens-autres figure.gens-ph{margin:0;cursor:default}.gens-autres figcaption{font-size:11px;opacity:.8;text-align:center;line-height:1.2}   /* V122.1 : les autres photos reçues */
 /* V104 partie C : les demandes d'images et de vidéos (Photos d'origine, Images créées), le récapitulatif, « Le style du jeu », la bulle du storyboard : discret, comme le reste de la colonne */
@@ -1510,7 +1523,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V123.48</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V123.50</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1535,7 +1548,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12348"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12350"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1850,19 +1863,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=12348"></script>
-<script src="qr.js?v=12348"></script>
+<script src="../decors/manoir.js?v=12350"></script>
+<script src="qr.js?v=12350"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=12348"></script>
-<script src="../moteur/sons.js?v=12348"></script>
-<script src="../moteur/parcours.js?v=12348"></script>
-<script src="../moteur/ecran.js?v=12348"></script>
-<script src="../moteur/projet.js?v=12348"></script>
-<script src="stock.js?v=12348"></script>
-<script src="../moteur/retour.js?v=12348"></script>
-<script src="../moteur/pochette.js?v=12348"></script>
-<script src="../moteur/animatique.js?v=12348"></script>
-<script src="../moteur/croquis.js?v=12348"></script>
-<script src="atelier.js?v=12348"></script>
+<script src="../moteur/enigmes.js?v=12350"></script>
+<script src="../moteur/sons.js?v=12350"></script>
+<script src="../moteur/parcours.js?v=12350"></script>
+<script src="../moteur/ecran.js?v=12350"></script>
+<script src="../moteur/projet.js?v=12350"></script>
+<script src="stock.js?v=12350"></script>
+<script src="../moteur/retour.js?v=12350"></script>
+<script src="../moteur/pochette.js?v=12350"></script>
+<script src="../moteur/animatique.js?v=12350"></script>
+<script src="../moteur/croquis.js?v=12350"></script>
+<script src="atelier.js?v=12350"></script>
 </body>
 </html>
