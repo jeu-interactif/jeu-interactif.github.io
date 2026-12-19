@@ -7034,7 +7034,7 @@ function persosPlanche(){ const j = jeuCourant(), H = j && j.histoireIA, L = ((H
 function ouvrirPlanche(nom){ let v = document.getElementById('plancheVoile'); if(!v){ v = document.createElement('div'); v.id = 'plancheVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
   const L = imagesDuPerso(nom), Gs = new Map(); L.forEach(im => { const c = im.chapitre || ''; if(!Gs.has(c)) Gs.set(c, []); Gs.get(c).push(im); });
   const autres = persosPlanche(); if(!autres.some(n => clePerso(n) === clePerso(nom))) autres.unshift(nom);
-  v.innerHTML = `<div class="pl-boite" role="dialog" aria-label="La planche de ${esc(nom)}"><div class="pl-haut"><h2>${esc(nom)}</h2><small>${L.length} image${L.length > 1 ? 's' : ''}</small><button type="button" class="pl-x" data-plx aria-label="Fermer">✕</button></div>`
+  v.innerHTML = `<div class="pl-boite" role="dialog" aria-label="La planche de ${esc(nom)}"><div class="pl-haut"><h2>${esc(nom)}</h2><small>${L.length} image${L.length > 1 ? 's' : ''}</small>${document.querySelector(`details.md-p[data-mdg="p:${CSS.escape(clePerso(nom))}"]`) ? `<button type="button" class="petit pl-dems" data-pldem="p:${esc(clePerso(nom))}">📝 Ses demandes</button>` : ''}<button type="button" class="pl-x" data-plx aria-label="Fermer">✕</button></div>`
     + `<div class="pl-persos">${autres.map(n => `<button type="button" data-plp="${esc(n)}" aria-pressed="${clePerso(n) === clePerso(nom)}">${esc(n)}</button>`).join('')}</div><div class="pl-corps">`
     + [[0, L]].map(([c, I]) => `<div class="pl-grille">`   // une seule grille, comme les planches envoyées à Luc
       + I.map(im => `<button type="button" class="pl-im" data-plv="${esc(im.id)}"><img alt="" loading="lazy" src="${esc(vign(im))}"><small>${esc(String(im.nom).split(/\s—\s/).slice(1).join(' — ') || im.nom)}</small></button>`).join('') + '</div>').join('')
@@ -7141,7 +7141,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
 function dessinsPerso(j, H, x){ const D = x.dessins || {};
   const caseD = ([a, t]) => { const im = D[a] && trouver(P.images, D[a]);
     return `<button type="button" class="gens-ph" data-ldes="${a}" title="${esc(t + (im ? ' : touche pour la changer ou la retirer' : ' : touche pour mettre une image, ou dépose un fichier ici'))}">${im ? `<img alt="" src="${esc(vign(im))}">` : '<span class="gens-dess-vide">＋</span>'}<small>${esc(t)}</small></button>`; };
-  return `<p class="lib">Ses images dessinées (pour le jeu) <button type="button" class="petit pl-ouvrir" data-planche="${esc(x.nom || '')}">🖼 Sa planche : toutes ses images</button></p><div class="gens-phs gens-dess">${DESSINS.slice(0, 3).map(caseD).join('')}</div>`   /* V123.50 (Luc : « la photo en pied […] je vois même pas ce que ça veut dire ») : « De face » montre déjà le personnage entier : plus de case « En pied » */   /* V123.3 (Luc : « le chapitre son pion […] ne sert à rien ») : plus la case « Son pion (vu de dessus) » ni la case écrite du pion ; le pion = ses 4 côtés */
+  return `<p class="lib">Ses images dessinées (pour le jeu) </p><button type="button" class="pl-ouvrir" data-planche="${esc(x.nom || '')}">🖼 Voir sa planche : toutes ses images ›</button><div class="gens-phs gens-dess">${DESSINS.slice(0, 3).map(caseD).join('')}</div>`   /* V123.50 (Luc : « la photo en pied […] je vois même pas ce que ça veut dire ») : « De face » montre déjà le personnage entier : plus de case « En pied » */   /* V123.3 (Luc : « le chapitre son pion […] ne sert à rien ») : plus la case « Son pion (vu de dessus) » ni la case écrite du pion ; le pion = ses 4 côtés */
     + `<p class="lib">Son pion vu des 4 côtés (sur le plateau)</p><div class="gens-phs gens-dess gens-pions">${DESSINS.slice(5).map(caseD).join('')}</div>`; }
 async function poserDessin(j, x, a, f, apres){
   if(!f || !/^image\//.test(f.type)){ etat('Ce fichier n’est pas une image.', 'err'); return; }
@@ -8383,17 +8383,41 @@ function imagesDuPerso(nom){ const k = clePerso(nom); if(!k) return []; return (
 function htmlToutesImages(nom, cle){ const L = imagesDuPerso(nom); if(!L.length) return '';
   return `<details class="md-p md-tout" data-mdg="${esc(cle)}"${MD_PLIS.has(cle) ? ' open' : ''}><summary><span class="md-pn">Toutes ses images de la galerie</span><button type="button" class="petit" data-planche="${esc(nom)}">🖼 Sa planche</button><small>${L.length}</small><span class="md-tog" aria-hidden="true"></span></summary>`
     + `<div class="md-grille">${L.map(im => `<button type="button" class="md-gi" data-mdvoir="${esc(im.id)}" title="${esc(im.nom)}"><img alt="" loading="lazy" src="${esc(vign(im))}"><small>${esc(String(im.nom).split(/\s—\s/).slice(1).join(' — ') || im.nom)}</small></button>`).join('')}</div></details>`; }
+/* V123.58 (Luc, 19/12 : « quand je clique sur les personnages, tu me montres les planches des personnages […] Après les pièces et les décors, je clique et je tombe sur une planche
+   photo […] on peut zapper de pièce en pièce. Et après, les photos des énigmes, énigme par énigme, tous les éléments qui sont préparés ») : toucher un personnage, une pièce ou
+   une énigme dans « Le jeu ➜ Les images » ouvre sa planche (onglets en haut pour passer à l'autre) ; « 📝 Ses demandes » dans la planche (et ▸ à droite) déplie la liste. */
+let MD_GR = {l: [], a: []};
+const imDem = d => { const r = d.choisie || ((d.creees || [])[0] || {}).ref; return r && trouver(P.images, r); };
+function ouvrirPlancheG(sorte, cle){ const Gs = MD_GR[sorte] || [], g = Gs.find(x => x.cle === cle) || Gs[0]; if(!g) return;
+  let v = document.getElementById('plancheVoile'); if(!v){ v = document.createElement('div'); v.id = 'plancheVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
+  const faites = g.L.filter(imDem).length;
+  const lib = d => { const t = String(d.titre || ''), u = t.split(/\s—\s/).filter(x => x.trim() !== g.nom.trim()).join(' — '); return u || t; };
+  v.innerHTML = `<div class="pl-boite" role="dialog" aria-label="La planche : ${esc(g.nom)}"><div class="pl-haut"><h2>${esc(g.nom)}</h2><small>${faites} / ${g.L.length} image${g.L.length > 1 ? 's' : ''}</small><button type="button" class="petit pl-dems" data-pldem="${esc(g.cle)}">📝 Ses demandes</button><button type="button" class="pl-x" data-plx aria-label="Fermer">✕</button></div>`
+    + `<div class="pl-persos">${Gs.map(x => `<button type="button" data-plg="${esc(sorte)}" data-plc="${esc(x.cle)}" aria-pressed="${x.cle === g.cle}">${esc(x.nom)}</button>`).join('')}</div><div class="pl-corps"><div class="pl-grille pl-larges">`
+    + g.L.map(d => { const im = imDem(d); return im ? `<button type="button" class="pl-im" data-plv="${esc(im.id)}"><img alt="" loading="lazy" src="${esc(vign(im))}"><small>${esc(lib(d) || im.nom)}</small></button>`
+        : `<button type="button" class="pl-im pl-afaire" data-pldem="${esc(g.cle)}" title="À faire : ouvrir sa demande"><span>📷 À faire</span><small>${esc(lib(d))}</small></button>`; }).join('')
+    + '</div></div><div class="pl-grand" hidden></div></div>';
+  v.hidden = false; }
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-plg], [data-pldem]'); if(t){ ev.preventDefault(); ev.stopPropagation();
+    if(t.dataset.plg){ ouvrirPlancheG(t.dataset.plg, t.dataset.plc); return; }
+    const v = document.getElementById('plancheVoile'); if(v) v.hidden = true; const d = document.querySelector(`details.md-p[data-mdg="${CSS.escape(t.dataset.pldem)}"]`); if(d){ d.open = true; d.scrollIntoView({block: 'start', behavior: 'smooth'}); } return; }
+  const sm = ev.target.closest && ev.target.closest('details.md-p > summary'); if(!sm || ev.target.closest('.md-tog') || ev.target.closest('button:not(.md-face)')) return;
+  const d = sm.parentElement, c = d.dataset.mdg || ''; if(d.open || d.classList.contains('md-tout')) return;   // ouvert : le toucher le replie, comme avant
+  if(/^p:/.test(c)){ const f = sm.querySelector('[data-planche]'); if(f){ ev.preventDefault(); ev.stopPropagation(); ouvrirPlanche(f.dataset.planche); } return; }
+  if(/^[la]:/.test(c)){ ev.preventDefault(); ev.stopPropagation(); ouvrirPlancheG(c[0], c); } }, true);
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('details.md-p > summary .md-tog'); if(!t) return; ev.preventDefault(); ev.stopPropagation(); const d = t.closest('details'); d.open = !d.open; }, true);
 function mdGrouper(j, D, ligne, ouv, sorte){ const G = {persos: new Map(), pieces: new Map(), autres: new Map()};
   D.forEach(d => { const o = d.ou || {}, pn = persoDeDem(d);
     if(pn){ const k = clePerso(pn); if(!G.persos.has(k)) G.persos.set(k, {nom: pn, L: []}); const g = G.persos.get(k); if(/^Le personnage/.test(o.lieu || '') && pn.length > g.nom.length) g.nom = pn; g.L.push(d); return; }
     const piece = /\bfond\b/i.test((o.explication || d.titre || '') + ' ' + (o.place || '')) || /pièce|décor|salle/i.test(o.lieu || ''), M = piece ? G.pieces : G.autres, k = o.lieu || o.pageNom || 'Ailleurs';
     if(!M.has(k)) M.set(k, {nom: k, L: []}); M.get(k).L.push(d); });
+  MD_GR = {l: [...G.pieces.entries()].map(([k, g]) => ({cle: 'l:' + k, nom: g.nom, L: g.L})), a: [...G.autres.entries()].map(([k, g]) => ({cle: 'a:' + k, nom: g.nom, L: g.L}))};
   const fait = L => L.filter(d => d.etat === 'choisi').length, ouvert = (cle, L) => MD_PLIS.has(cle) || L.some(d => d.id === ouv);
   const sous = (cle, tete, L, plus) => `<details class="md-p" data-mdg="${esc(cle)}"${ouvert(cle, L) ? ' open' : ''}><summary>${tete}<small>${fait(L)} / ${L.length}</small><span class="md-tog" aria-hidden="true"></span></summary>${L.map(ligne).join('')}${plus || ''}</details>`;
   const grand = (cle, titre, n, corps) => corps ? `<details class="md-g" data-mdg="${esc(cle)}"${MD_PLIS.has(cle) || !MD_PLIS.has('§vu') ? ' open' : ''}><summary><span class="md-gt">${titre}</span><small>${n}</small><span class="md-tog" aria-hidden="true"></span></summary>${corps}</details>` : '';
   let h = '';
   h += grand('g:persos', 'Les personnages', G.persos.size, [...G.persos.entries()].map(([k, g]) => { const face = g.L.map(d => d.choisie || (d.creees[0] || {}).ref).find(Boolean), im = face && trouver(P.images, face);
-    return sous('p:' + k, `<span class="md-face" data-planche="${esc(g.nom)}" title="Sa planche : toutes ses images">${im ? `<img alt="" src="${esc(vign(im))}">` : ''}</span><span class="md-pn">${esc(g.nom)}</span>`, g.L, sorte === 'image' ? htmlToutesImages(g.nom, 't:' + k) : ''); }).join(''));
+    return sous('p:' + k, `<span class="md-face" data-planche="${esc(g.nom)}" title="Sa planche : toutes ses images">${im ? `<img alt="" src="${esc(vign(im))}">` : ''}</span><span class="md-pn">${esc(g.nom)}</span>`, g.L); }).join(''));
   h += grand('g:pieces', 'Les pièces et les décors', G.pieces.size, [...G.pieces.entries()].map(([k, g]) => sous('l:' + k, `<span class="md-pn">${esc(g.nom)}</span>`, g.L)).join(''));
   h += grand('g:autres', 'Les énigmes et les pages', G.autres.size, [...G.autres.entries()].map(([k, g]) => sous('a:' + k, `<span class="md-pn">${esc(g.nom)}</span>`, g.L)).join(''));
   return '<div class="md-defile">' + h + '</div>'; }
