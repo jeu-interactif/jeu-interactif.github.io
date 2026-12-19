@@ -125,6 +125,7 @@ body.edition .el.image .ecouter{display:none}
 /* V21 : la Chronologie (chaque fond, chaque élément arrive et repart à sa façon, à son heure) : des animations du navigateur, voir « la chronologie » dans le script */
 /* les fonds d'une page (V16 ; plusieurs en V17, Fond 1 en dessous) : une couleur, ou une image de la galerie, derrière tout le reste */
 .fond-image{position:absolute;inset:0;z-index:-1;pointer-events:none;background:#08100f;overflow:hidden}
+.fond-image{overflow:hidden}.fond-image.flou canvas,.fond-image.flou img,.fond-image.flou video{filter:blur(var(--fb,0px))}   /* V123.19 : le flou d'un fond */
 .fond-image canvas,.fond-image img,.fond-image video{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--fx,50%) var(--fy,50%);transform:scale(var(--fz,1));transform-origin:var(--fx,50%) var(--fy,50%)}   /* V59 : son cadrage ; V123.10 : son agrandissement (Intérieur) */
 /* V29 : en passant d'une page à l'autre, l'ancienne page reste un moment par-dessus (ses dessins bougent encore), le temps de la transition */
 .ancienne{position:fixed;inset:0;overflow:hidden;z-index:4000;isolation:isolate}
@@ -208,18 +209,18 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V123.19</p>
-<script src="/decors/manoir.js?v=12319"></script>
-<script src="/atelier/qr.js?v=12319"></script>
-<script src="/moteur/enigmes.js?v=12319"></script>
-<script src="/moteur/sons.js?v=12319"></script>
-<script src="/moteur/parcours.js?v=12319"></script>
-<script src="/moteur/ecran.js?v=12319"></script>
-<script src="/moteur/relais.js?v=12319"></script>
-<script src="/moteur/retour.js?v=12319"></script>
-<script src="/moteur/pochette.js?v=12319"></script>
-<script src="/moteur/animatique.js?v=12319"></script>
-<script src="/moteur/croquis.js?v=12319"></script>
+<p class="ver" id="ver">V123.20</p>
+<script src="/decors/manoir.js?v=12320"></script>
+<script src="/atelier/qr.js?v=12320"></script>
+<script src="/moteur/enigmes.js?v=12320"></script>
+<script src="/moteur/sons.js?v=12320"></script>
+<script src="/moteur/parcours.js?v=12320"></script>
+<script src="/moteur/ecran.js?v=12320"></script>
+<script src="/moteur/relais.js?v=12320"></script>
+<script src="/moteur/retour.js?v=12320"></script>
+<script src="/moteur/pochette.js?v=12320"></script>
+<script src="/moteur/animatique.js?v=12320"></script>
+<script src="/moteur/croquis.js?v=12320"></script>
 <script>
 (function(){
 'use strict';
@@ -306,7 +307,7 @@ function fondsPoser(L, hote, liste, sansProg){   // chaque fond couvre tout l'é
     const id = imF && (JEU.images || {})[imF] ? imF : '';
     o.n.style.background = couleur(F.couleur);
     const cad = F.cadre && F.cadre[format()];   // V59 : le cadrage de l'image, sur cette version
-    o.n.style.setProperty('--fx', cad ? cad.x + '%' : '50%'); o.n.style.setProperty('--fy', cad ? cad.y + '%' : '50%'); o.n.style.setProperty('--fz', cad && +cad.z > 100 ? String(cad.z / 100) : '1');
+    o.n.style.setProperty('--fx', cad ? cad.x + '%' : '50%'); o.n.style.setProperty('--fy', cad ? cad.y + '%' : '50%'); { const fl = Math.max(0, Math.min(20, +F.flou || 0)), z0 = cad && +cad.z > 100 ? cad.z / 100 : 1; o.n.classList.toggle('flou', fl > 0); o.n.style.setProperty('--fb', (fl * 0.6) + 'px'); o.n.style.setProperty('--fz', String(fl ? Math.max(z0, 1 + fl * 0.012) : z0)); }   // V123.19 : flou, un peu agrandi (pas de bord clair)
     o.n.hidden = !liste && edition && fondMax !== null && i > fondMax;
     contenuImage(o, {image: id});
     fondAFaire(o.n, ATELIER && !id && String(F.montrer || '').trim());   // V105 : le fond à faire se voit dans l'atelier (ce qu'il doit montrer)
@@ -1945,7 +1946,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12319';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12320';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

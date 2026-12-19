@@ -454,6 +454,8 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
   /* V123.19 (Luc, 19/12 : « il y a une musique de fond dans la vidéo d'accueil. Je voudrais qu'elle soit conservée pour d'autres plans. Il faut donc me la mettre dans
      la zone son avec les musiques. Il faudra un chapitre musique ») : le chapitre « Musiques » (CHAP_SONS_DEPART) reçoit la musique de la vidéo d'accueil, une fois ;
      et la page « Vidéo d'accueil » ne joue plus en plus sa musique de fond d'avant (la vidéo porte maintenant la sienne : deux musiques se superposaient) */
+  if(!o.graines.includes('g-v12319-video-porte')){ const j = (o.jeux || []).find(x => x.id === 'j-exemple-jeano'), pg = j && (j.pages || []).find(x => x.id === 'pgmxs3xk6o22e'), e = pg && (pg.elements || []).find(x => x.id === 'emxs3ycpy5pu');
+    if(e && o.images.some(x => x.id === 'i-acc-porte')){ o.graines.push('g-v12319-video-porte'); if(!e.image || e.image === 'i-acc-video'){ e.image = 'i-acc-porte'; e.son = true; } } }   // V123.19 (Luc : « mettre la seconde vidéo ») : aussi sur un appareil qui avait gardé l'ancienne
   if(!o.graines.includes('g-v12319-musiques')){ o.graines.push('g-v12319-musiques');
     const im = o.images.find(x => x.id === 's-porte-mysterieuse'); if(im && o.chapSons.some(c => c.id === 'cs-musiques') && (!im.sonCh || im.sonCh === 'cs-film')) im.sonCh = 'cs-musiques';
     const j = (o.jeux || []).find(x => x.id === 'j-exemple-jeano'), pg = j && (j.pages || []).find(x => x.id === 'pgmxs3xk6o22e'), e = pg && (pg.elements || []).find(x => x.id === 'emxs3ycpy5pu');
@@ -629,6 +631,7 @@ function normFond(x, d){   // un fond : {id, nom, couleur, image} ; celui de la 
 
           cadreDe(x.cadre), x.effet && typeof x.effet === 'object' && x.effet.type ? {effet: x.effet} : {},   // V66 : son effet visuel
           typeof x.montrer === 'string' && x.montrer.trim() ? {montrer: x.montrer} : {},   // V74 : ce qu'il doit montrer (gardé au rechargement)
+          +x.flou > 0 ? {flou: Math.min(20, Math.round(+x.flou))} : {},   // V123.19 : son flou (0 à 20), pour que la vidéo posée dessus ressorte
           x.commun === true ? {commun: true} : {});   // V115 : le fond de l'accueil, repris sous les vidéos des tableaux
 }
 /* V59 (le Jeu 3 : un dessin en paysage, sur le téléphone, ne montrait que son milieu : l'étagère du fournil n'y était plus) : le cadrage d'un fond, pour chaque
@@ -2576,7 +2579,11 @@ function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossi
     const v = (F.cadre && F.cadre[format]) || {x: 50, y: 50}, b = (d, t, l) => `<button type="button" class="ot-b${d === 'c' ? '' : ' tenir'}" data-fcad="${d}" aria-label="${esc(l)}" title="${esc(l)}">${t}</button>`;
     $('fondZone').insertAdjacentHTML('beforeend', `<div class="ligne-pas q-cadrage" id="fondCadre"><span class="lib-pas">Le cadrage ${format === 'tel' ? 'sur le téléphone' : 'sur l’ordinateur'}</span>`
       + `<span class="joy" role="group" aria-label="L’image dans l’écran">${b('h', '▲', 'L’image vers le haut')}${b('g', '◀', 'L’image vers la gauche')}${b('c', '⊙', 'L’image au milieu')}${b('d', '▶', 'L’image vers la droite')}${b('b', '▼', 'L’image vers le bas')}</span>`
-      + `<span class="q-val"></span><span class="lib-pas">Intérieur</span><div id="fondInt"></div></div>`);   // V123.10 (Luc, 18/12 : « agrandir la photo qui était à l'intérieur […] comme dans Images […] intérieur 100 % »)
+      + `<span class="q-val"></span><span class="lib-pas">Intérieur</span><div id="fondInt"></div></div>`);
+    /* V123.19 (Luc, 19/12 : « Pour les fonds, je n'ai pas le choix. J'aurais voulu qu'il y ait la possibilité de mettre en flou pour pouvoir accentuer la vidéo ») : le flou du fond,
+       0 (net) à 20 ; le même sur le téléphone et l'ordinateur ; l'aperçu le montre tout de suite */
+    $('fondZone').insertAdjacentHTML('beforeend', '<div class="ligne-pas" id="fondFlouL"><span class="lib-pas">Le flou</span><div id="fondFlou"></div><span class="q-val">' + (+F.flou ? '' : 'net') + '</span></div>');
+    pas($('fondFlou'), () => +F.flou || 0, v => { if(v > 0) F.flou = v; else delete F.flou; changer(true); const q = $('fondFlouL') && $('fondFlouL').querySelector('.q-val'); if(q) q.textContent = v ? '' : 'net'; }, {mini: 0, maxi: 20, saut: 1, unite: ''});   // V123.10 (Luc, 18/12 : « agrandir la photo qui était à l'intérieur […] comme dans Images […] intérieur 100 % »)
     // V63 (Luc : « trop d'un coup et trop grands […] quand on garde appuyé, c'est un déplacement qui se fait fluide et régulier ») : 1 % par toucher ;
     // tenue, la flèche fait glisser l'image (10 % par seconde), l'aperçu suit en direct ; lâchée, c'est gardé
     const zc = $('fondCadre'), val = zc.querySelector('.q-val'), iF = p.fonds.indexOf(F), DIR = {g: [1, 0], d: [-1, 0], h: [0, 1], b: [0, -1]};   // l'image vers la gauche : on voit plus de sa droite
@@ -10042,7 +10049,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12319', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12320', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10234,7 +10241,7 @@ function videoAccueilV12318(){ const G = 'g-v12318-video-porte'; if(!P || !Array
   if(!e.image || e.image === VIDEO_V1238.id || !trouver(P.images, e.image)){ e.image = VIDEO_V12318.id; e.son = true; }
   changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12319', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12320', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
