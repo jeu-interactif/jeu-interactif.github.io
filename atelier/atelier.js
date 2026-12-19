@@ -7203,7 +7203,7 @@ function voixPersoOnglet(x){ const f = x.fiche && trouver(P.personnages, x.fiche
     ecrire: (t, sn) => { x.voix = t || ''; x.enreg = sn || ''; if(f){ if(t) f.timbre = t; f.enreg = sn || ''; } }}) + '</div>'; }
 function photosPerso(j, H, x){ const g = gensDePerso(j, H, x, false), Pz = (g && g.photos) || {};
   return `<p class="lib">Ses photos de base (pour les images, les vidéos, l’aquarelle)</p><div class="gens-phs">${Parcours.ANGLES.map(([a, t]) => { const s = srcGens(Pz[a]);
-    return `<button type="button" class="gens-ph" data-lph="${a}" title="${esc(t)}">${s ? `<img alt="" src="${esc(s)}">` : Parcours.mannequin('tete', a)}<small>${esc(t)}</small></button>`; }).join('')}</div>`
+    return `<button type="button" class="gens-ph" data-lph="${a}" title="${esc(t)}">${s ? `<img alt="" src="${esc(s)}">` : String(Pz[a] || '').indexOf('dem:') === 0 ? '<span class="gens-att" title="Ta photo arrive du serveur du jeu">⏳</span>' : Parcours.mannequin('tete', a)}<small>${esc(t)}</small></button>`; }).join('')}</div>`
     + (g && g.recu ? `<p class="gens-recu">${esc((motsPf().recuFiche || '✓ Photos de {nom} reçues').replace('{nom}', g.prenom || ''))}</p>` : ''); }
 function rendreListeH(id){   // V92 : « Personnage 1, 2… ＋ » ou « Tableau 1, 2… ＋ » ; dedans, chaque information : son titre, sa case (à la main, ou par l'IA du milieu)
   const j0 = jeuCourant(), L0 = LST[id]; if(j0 && L0 && L0.k === 'personnages' && window.Parcours && unirPersos(j0, histDe(j0))) changer(false);
@@ -11029,6 +11029,13 @@ function menuPhotoGens(j, b, gDe, apres){ const a = b.dataset.lph, g0 = gDe(), a
    Les photos reçues restent sur le serveur du jeu (30 jours, jamais sur le site public) : réf. « dem:<demande>:<n> », dans les photos de base de la personne → « Photos d'origine ».
    j.demandes = [{id, cree, liste, recu, vu, manques}] (l'id seul : le suivi, secret, n'est jamais écrit dans atelier.json ; il revient de /atelier/demandes) ---------- */
 const DEMPH = {};   // dem:<id>:<n> → data URL (en mémoire)
+/* V123.57 (Luc, 19/12 : « les photos de Adrien ont disparu […] elles sont apparues plus tard […] un sujet concernant le délai ? ») : les vraies photos ne sont jamais sur le site
+   public ; elles venaient du serveur du jeu à chaque ouverture, et l'onglet ouvert n'était redessiné que si une photo changeait de place. Maintenant : une copie reste sur
+   CET appareil (IndexedDB, jamais en ligne), elles sont là tout de suite ; l'onglet se redessine dès qu'elles arrivent ; en attendant, « ⏳ ». */
+const DEMPH_K = 'atelier-photos-recues';
+const demphPret = IDB.lire(DEMPH_K).then(o => { if(o && typeof o === 'object'){ let n = 0; for(const k in o) if(!DEMPH[k]){ DEMPH[k] = o[k]; n++; }
+    if(n) setTimeout(() => { try{ rendreGens(); if($('jPersosH') && $('jPersosH').offsetParent) rendreListeH('persosH'); }catch(e){} }, 0); } }).catch(() => {});
+let demphT = 0; function garderDemph(){ clearTimeout(demphT); demphT = setTimeout(() => IDB.ecrire(DEMPH_K, Object.assign({}, DEMPH)).catch(() => {}), 1500); }
 const DEMLIB = {};   // V122.1 : dem:<id>:<n> → ce qui était demandé (« Lise », « Un objet précieux de la maison »)
 function copierDemandes(src, cible){ const D = Array.isArray(cible.demandes) ? cible.demandes : (cible.demandes = []);   // V122.3 : les demandes (et donc leurs photos) d'un jeu, aussi dans un autre ; le message n'y revient pas
   (src.demandes || []).forEach(x => { if(x.recu && !D.some(y => y.id === x.id)) D.push(Object.assign(JSON.parse(JSON.stringify(x)), {vu: 1, recu: 0})); }); changer(true); }
@@ -11098,14 +11105,14 @@ async function suivreDemAtelier(j, vite, muet){   // ce qui est arrivé : les ph
   const D = Array.isArray(j.demandes) ? j.demandes : []; if(!D.length || !IA_SRV || !cle) return;
   if(demCharge) return demCharge;
   demCharge = (async () => { let S; try{ S = await demandesAtelier(!vite); }catch(e){ return; }
-    let change = false;
+    let change = false, nouv = 0;
     for(const x of D){ const s = S.find(d => d.suivi.slice(0, 16) === x.id); if(!s){ continue; }
       x.manques = s.manques || [];
       if(!s.envoye) continue;
       const deja = Object.keys(DEMPH).some(r => r.indexOf('dem:' + x.id + ':') === 0);
       if(x.recu && deja) continue;
       let de = 0; for(let t = 0; t < 30; t++){ let r; try{ r = await srvAtelier('/demande/photos', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({suivi: s.suivi, de})}); }catch(e){ break; }
-        (r.photos || []).forEach(ph => { const ref = 'dem:' + x.id + ':' + ph.n; DEMPH[ref] = ph.image; DEMLIB[ref] = ((x.liste || []).find(l => l.id === ph.element) || {}).lib || '';
+        (r.photos || []).forEach(ph => { const ref = 'dem:' + x.id + ':' + ph.n; if(DEMPH[ref] !== ph.image) nouv++; DEMPH[ref] = ph.image; DEMLIB[ref] = ((x.liste || []).find(l => l.id === ph.element) || {}).lib || '';
           if((j.gens || []).some(y => Object.values(y.photos || {}).includes(ref))) return;   // déjà à sa place
           const autre = Array.isArray(j.demAutres) && j.demAutres.includes(ref);
           const g = gensDem(j, x, ph.element);   // V122.1 : une demande faite depuis le compte : la personne se retrouve par son prénom (avant, ses photos restaient dans « les autres », que rien ne montrait)
@@ -11114,7 +11121,8 @@ async function suivreDemAtelier(j, vite, muet){   // ce qui est arrivé : les ph
         if(!r.suite) break; de = r.suite; }
       if(!x.recu){ x.recu = 1; change = true; } }
     if(change) changer(true);
-    rendreGens(); if(change && $('jPersosH') && $('jPersosH').offsetParent) rendreListeH('persosH');   // V114 : les photos reçues se voient dans l'onglet du personnage
+    if(nouv) garderDemph();
+    rendreGens(); if((change || nouv) && $('jPersosH') && $('jPersosH').offsetParent) rendreListeH('persosH');   // V114 : les photos reçues se voient dans l'onglet du personnage
     if(!muet){ const a = D.find(x => x.recu && !x.vu && !TARD_PH.has(x.id)); if(a && !$('pfaVoile')) messageDemAtelier(j, a); }   // V122 : « Plus tard » : pas avant la prochaine ouverture
   })().finally(() => { demCharge = null; });
   return demCharge; }

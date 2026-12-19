@@ -1107,6 +1107,7 @@ body.sl-glisse,body.sl-glisse *{cursor:grabbing!important;user-select:none}.sl-f
 .md-tout{margin-left:14px}.md-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;padding:6px 0 10px}.md-gi{border:0;background:rgba(255,255,255,.04);border-radius:8px;padding:4px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;gap:3px}.md-gi img{width:100%;aspect-ratio:2/3;object-fit:contain}.md-gi small{font-size:11px;opacity:.75;text-align:center;line-height:1.2}
 .prep-perso .prep-tenue{min-height:2.4em}.prep-perso>button{margin-top:8px}.prep-cout{display:block;opacity:.6;font-size:12px;margin-top:4px}
 .vx-det input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:inherit;padding:4px 8px;font-size:13px}
+.gens-att{display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;font-size:22px;opacity:.55}
 /* V123.53 : chercher toutes les voix françaises d'ElevenLabs dans la liste */
 .vx-elcherche{padding:2px 8px 8px}.vx-elqin{width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:inherit;padding:7px 10px;font-size:14px}
 .vx-elf{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.vx-elf button{border:1px solid rgba(255,255,255,.18);background:none;color:inherit;border-radius:14px;padding:3px 10px;font-size:12.5px;cursor:pointer}.vx-elf button[aria-pressed=true],.vx-elgo{background:rgba(143,211,191,.2)!important}
@@ -1541,7 +1542,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V123.56</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V123.57</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1566,7 +1567,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12356"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12357"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1881,19 +1882,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=12356"></script>
-<script src="qr.js?v=12356"></script>
+<script src="../decors/manoir.js?v=12357"></script>
+<script src="qr.js?v=12357"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=12356"></script>
-<script src="../moteur/sons.js?v=12356"></script>
-<script src="../moteur/parcours.js?v=12356"></script>
-<script src="../moteur/ecran.js?v=12356"></script>
-<script src="../moteur/projet.js?v=12356"></script>
-<script src="stock.js?v=12356"></script>
-<script src="../moteur/retour.js?v=12356"></script>
-<script src="../moteur/pochette.js?v=12356"></script>
-<script src="../moteur/animatique.js?v=12356"></script>
-<script src="../moteur/croquis.js?v=12356"></script>
-<script src="atelier.js?v=12356"></script>
+<script src="../moteur/enigmes.js?v=12357"></script>
+<script src="../moteur/sons.js?v=12357"></script>
+<script src="../moteur/parcours.js?v=12357"></script>
+<script src="../moteur/ecran.js?v=12357"></script>
+<script src="../moteur/projet.js?v=12357"></script>
+<script src="stock.js?v=12357"></script>
+<script src="../moteur/retour.js?v=12357"></script>
+<script src="../moteur/pochette.js?v=12357"></script>
+<script src="../moteur/animatique.js?v=12357"></script>
+<script src="../moteur/croquis.js?v=12357"></script>
+<script src="atelier.js?v=12357"></script>
 </body>
 </html>
