@@ -10860,7 +10860,7 @@ function voixAdrienV12337(){ const G = 'g-v12337-voix-adrien'; if(!P || !Array.i
   P.voix = P.voix || {retenues: []}; const R = P.voix.reglages = Array.isArray(P.voix.reglages) ? P.voix.reglages : [];
   if(!R.some(r => /adrien/i.test(r.nom || ''))) R.push({id: 'r-voix-adrien', nom: 'Voix Adrien', base: 'piper-tom-medium', vitesse: 1.2, hauteur: 2});
 }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); dorianV12354(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
   let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
@@ -11443,6 +11443,11 @@ document.addEventListener('click', ev => { if(!(ev.target.closest && ev.target.c
    « Créer une voix d'après une description » (3 propositions, « Garder celle-ci ») */
 const VXE = {q: '', genre: '', age: '', res: null, plus: false, page: 0, desc: '', prop: null, attente: '', cache: new Map()};
 const PHRASE_EL = 'Bonjour ! Voici ma voix. Bienvenue à l’école : aujourd’hui, on déjoue les sortilèges !';
+/* V123.54 (Luc, 19/12 : « https://elevenlabs.io/voices/vp2FCFmQCE4NzuQj9QNe […] rajouter cette voix pour les hommes […] la sélectionner pour le professeur Jean » ; « 9yao1BJUgRRGpU3FYoSX Celle-là aussi pour le professeur Jean ») : Dorian et Arthur
+   dans « Tes voix ElevenLabs » (voix d'homme), une fois ; sa phrase pour Jean est faite dans l'atelier (le son gardé devient la voix de Jean). */
+function dorianV12354(){ const G = 'g-v12354-dorian'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G);
+  const L = elListe(); [{id: '9yao1BJUgRRGpU3FYoSX', nom: 'Arthur', g: 'h', quoi: 'posé, pédagogue (proposé par Luc pour le professeur Jean)'}, {id: 'vp2FCFmQCE4NzuQj9QNe', nom: 'Dorian', g: 'h', quoi: 'clair et posé, pédagogue (choisi par Luc pour le professeur Jean)'}].forEach(v => {
+    if(L.some(w => w.id === v.id)) return; const k = L.findIndex(w => w.g === 'h'); L.splice(k < 0 ? L.length : k, 0, v); }); changer(false); }
 function elListe(){ if(!P.voix || typeof P.voix !== 'object') P.voix = {retenues: []}; if(!Array.isArray(P.voix.el)) P.voix.el = VOIX_EL.map(v => Object.assign({}, v)); return P.voix.el; }
 function vxEL(){ if(!cle || !IA_SRV) return '<p class="aide">Ouvre l’atelier avec ta clé GitHub de l’atelier.</p>';
   if(!elSrv.vu){ elEtat().then(() => { if($('p-voix') && !$('p-voix').hidden) rendreVoix(); }); return '<p class="aide">…</p>'; }
