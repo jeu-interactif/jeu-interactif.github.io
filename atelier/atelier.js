@@ -1699,7 +1699,14 @@ function casePh(o){   // o : act (l'ouvre), im (son id), sorte (photo, image, fi
 const VOIXC = new Map();   // la clé d'une liste → o : {t : la voix de l'appareil, s : le son choisi, ecrire(t, s), texte(), sauf, aucune, def, sons, lib}
 const GROUPES_VOIX = [['f', 'Voix de femme'], ['h', 'Voix d’homme'], ['e', 'Voix d’enfant']];
 const sonDeGalerie = id => { const x = id && trouver(P.images, id); return x && x.type === 'son' ? x : null; };
-function ditVoix(o, son){ if(!son) return ''; const D = ditSon(son.id, o.sauf), t = o.texte(), autre = D.length && !D.some(x => memeTexte(x, t)) ? D[0] : '';
+/* V123.45 (Luc, 19/12 : « En partie supérieure du choix des voix, il faut remettre la phrase […] je voudrais bien changer peut-être le texte ou la phrase ») :
+   en haut de chaque liste des voix, la phrase qu'elle dira, écrite sur place ; changée, c'est elle qu'on écoute et qu'ElevenLabs enregistre (o.phrase),
+   et si la liste sait écrire son texte (o.majTexte), le texte change aussi */
+const phraseVx = o => String(o.phrase != null ? o.phrase : (o.texte() || ''));
+function htmlPhraseVx(cle, o){ return `<div class="vx-phrase"><p class="vx-t">La phrase qu’elle dira</p><div class="vx-ph" contenteditable="true" spellcheck="true" data-vxph="${esc(cle)}" data-ph="Écris la phrase à faire dire">${esc(phraseVx(o))}</div></div>`; }
+document.addEventListener('input', ev => { const z = ev.target.closest && ev.target.closest('[data-vxph]'); if(!z) return; const o = VOIXC.get(z.dataset.vxph); if(!o) return;
+  o.phrase = z.innerText.replace(/\s+$/, ''); if(o.majTexte){ o.majTexte(o.phrase); changer(false); } });
+function ditVoix(o, son){ if(!son) return ''; const D = ditSon(son.id, o.sauf), t = phraseVx(o), autre = D.length && !D.some(x => memeTexte(x, t)) ? D[0] : '';
   return autre ? 'Elle ne lit pas ce texte. Elle dit : « ' + (autre.length > 110 ? autre.slice(0, 108) + '…' : autre) + ' »' : ''; }
 function ddVoix(cle, o){
   VOIXC.set(cle, o);
@@ -1721,7 +1728,7 @@ function ddVoix(cle, o){
   const nom = son ? son.nom || 'Sans nom' : cur ? (V.find(v => 't:' + v.id === cur) || {}).nom || '' : 'Aucune', dit = ditVoix(o, son);
   return `<div class="ligne-voix vx-ligne">${o.lib === '' ? '' : `<span class="lib">${esc(o.lib || 'La voix')}</span>`}<div class="dd dd-voix" data-voix="${esc(cle)}">`
     + `<button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" aria-label="${esc((o.lib || 'La voix') + ' : ' + nom)}"><span class="dd-txt">${esc(nom)}</span>${DD_FL}</button>`
-    + `<div class="dd-menu voix-menu${g2 ? ' deux' : ''}" role="group" aria-label="Les voix" hidden>${g1}${g2}</div></div></div><p class="cph-dit vx-dit"${dit ? '' : ' hidden'}>${esc(dit)}</p>`;
+    + `<div class="dd-menu voix-menu${g2 ? ' deux' : ''}" role="group" aria-label="Les voix" hidden>${htmlPhraseVx(cle, o)}${g1}${g2}</div></div></div><p class="cph-dit vx-dit"${dit ? '' : ' hidden'}>${esc(dit)}</p>`;
 }
 /* V63 (Luc, 08/12 : « Juste après touche, il faudra la touche son […] un fond sonore sur cette page […] plusieurs fonds sonores […] avec chronologie […] un autre son
    pendant la transition entre les pages […] comme je t'ai demandé pour la voix, 2 points, et là où il est marqué, que ce soit en menu déroulant, qui ne déplace pas tout […]
@@ -1910,7 +1917,7 @@ const VOIX_EL = [   // V123.44 : des voix françaises de la bibliothèque d'Elev
   {id: 'VT167ILRE8ZsLpWyknXw', nom: 'Anne Sophie', g: 'f', quoi: 'calme, inspirante'}, {id: 'tD8cnNbusTVrDGetYMSl', nom: 'Juliette', g: 'f', quoi: 'jeune, sympathique'},
   {id: 'FvmvwvObRqIHojkEGh5N', nom: 'Adina', g: 'f', quoi: 'jeune, joyeuse'}, {id: 'boKEAcZl0fpZf1TN18O6', nom: 'Yara', g: 'f', quoi: 'jeune, claire'}, {id: 'Crnn8UaAugljbB6XhAKo', nom: 'Emi', g: 'f', quoi: 'jeune, parisienne'}];
 const VITESSE_EL = 1.2;   // Luc : « les accélérer un peu, les mettre à 1,25 » (ElevenLabs va jusqu'à 1,2)
-async function voixEL(b, d, o){ const id = b.dataset.vx.slice(2), V = elTrouve(id), texte = String(o.texte() || '').trim();
+async function voixEL(b, d, o){ const id = b.dataset.vx.slice(2), V = elTrouve(id), texte = phraseVx(o).trim();
   if(!V) return; if(!texte){ etat('Rien à dire : le texte est vide', 'err'); return; } if(texte.length > 600){ etat('Le texte est trop long pour une voix (600 signes au plus)', 'err'); return; }
   if(b.classList.contains('attend')) return; b.classList.add('attend'); etat('ElevenLabs fait dire ce texte par ' + V.nom + '…');
   try{ const r = await iaServeur('elevenlabs-voix', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({texte, voix: id, reglages: {speed: VITESSE_EL, stability: 0.45, similarity_boost: 0.8}})});
@@ -1938,7 +1945,7 @@ function choisirVoix(b){
   d.querySelector('.dd-txt').textContent = b.textContent;
   const n = d.closest('.vx-ligne').nextElementSibling; if(n && n.classList.contains('vx-dit')){ const m = ditVoix(o, sonDeGalerie(sn)); n.textContent = m; n.hidden = !m; }
   if(lisait) return;   // retouchée pendant qu'elle lit : elle s'arrête
-  const texte = o.texte(), fin = () => b.classList.remove('joue'), src = sn && srcSon(sn);
+  const texte = phraseVx(o), fin = () => b.classList.remove('joue'), src = sn && srcSon(sn);
   if(src ? Enigmes.jouerSon(src, fin) : t && Enigmes.dire(texte, t, fin)) b.classList.add('joue');
   else if(t && !String(texte || '').trim()) etat('Rien à lire : le texte est vide', 'err');
 }
@@ -7001,6 +7008,10 @@ function menuDessin(j, H, x, b, apres){ const a = b.dataset.ldes, D = x.dessins 
     else if(k === 'oa') faireOA(j, H, x, a, apres);
     else if(k === 'fich') choisir();
     else if(k === 'ret'){ const d = Object.assign({}, x.dessins); delete d[a]; x.dessins = d; changer(true); apres(); } }); }
+function voixPersoOnglet(x){ const f = x.fiche && trouver(P.personnages, x.fiche), pr = String(x.nom || x.prenom || '').trim().split(/\s+/)[0];
+  return '<div class="champ voix-perso">' + ddVoix('hp:' + x.id, {t: x.voix || (f && f.timbre) || '', s: x.enreg || (f && f.enreg) || '', aucune: true, lib: 'Sa voix',
+    texte: () => x.phraseVoix || (pr ? 'Bonjour, je m’appelle ' + pr + '.' : 'Bonjour !'), majTexte: t => { x.phraseVoix = t; },
+    ecrire: (t, sn) => { x.voix = t || ''; x.enreg = sn || ''; if(f){ if(t) f.timbre = t; f.enreg = sn || ''; } }}) + '</div>'; }
 function photosPerso(j, H, x){ const g = gensDePerso(j, H, x, false), Pz = (g && g.photos) || {};
   return `<p class="lib">Ses photos de base (pour les images, les vidéos, l’aquarelle)</p><div class="gens-phs">${Parcours.ANGLES.map(([a, t]) => { const s = srcGens(Pz[a]);
     return `<button type="button" class="gens-ph" data-lph="${a}" title="${esc(t)}">${s ? `<img alt="" src="${esc(s)}">` : Parcours.mannequin('tete', a)}<small>${esc(t)}</small></button>`; }).join('')}</div>`
@@ -7018,6 +7029,7 @@ function rendreListeH(id){   // V92 : « Personnage 1, 2… ＋ » ou « Tableau
       + (L.k === 'personnages' && c === 'role' && window.Parcours ? photosPerso(j, H, x) + dessinsPerso(j, H, x) : '')).join('')
     + (false ? `<label class="champ"><span class="lib">Son pion (sa figurine vue de dessus, pour le plan)</span><textarea rows="2" data-lch="pion" placeholder="${esc(PERSO_IM[2][2])}">${esc(x.pion || '')}</textarea></label>` : '')   /* V118 (Luc, 17/12 : « dans le tableau des personnages, tu n'aurais pas enlevé le pion ? ») : son pion, visible dans son onglet */
     + (L.k === 'personnages' ? (([c, lib, r, ph]) => `<label class="champ"><span class="lib">${lib}</span><textarea rows="${r}" class="t1" data-lch="${c}" placeholder="${esc(ph)}">${esc(x[c])}</textarea></label>`)(L.ch.find(y => y[0] === 'rang')) : '')   // V114 : dans l'ordre de Luc : prénom, âge, détails, photos, allure, principal ou secondaire
+    + (L.k === 'personnages' ? voixPersoOnglet(x) : '')   // V123.45 (Luc, 19/12 : « Quand je vais dans le personnage Adrien, il n'y a aucune possibilité de rentrer une voix ») : « Sa voix », pour chaque personnage
     + (L.k === 'personnages' ? '' : htmlFlowItem(j, H, id, x)) + '</div>';   /* V123.3 (Luc, 18/12 : « 5 séries d'affilée […] je pense que ça, c'est inutile. Je pense qu'on pourrait s'arrêter au terme personnage principal ou secondaire ») : l'onglet d'un personnage finit à « Principal ou secondaire » ; ses demandes d'images restent calculées (demandesFlow) */ // V104 partie C : ses images (et ses vidéos), chacune avec ses photos d'origine et ses images créées
   z.innerHTML = h;
   z.querySelectorAll('[data-lch]').forEach(t => t.oninput = () => { const y = trouver(H[L.k], t.closest('[data-lit]').dataset.lit); if(y){ y[t.dataset.lch] = t.value;
