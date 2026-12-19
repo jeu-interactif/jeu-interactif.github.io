@@ -5,7 +5,7 @@
 'use strict';
 const trouver = (L, id) => (L || []).find(x => x && x.id === id);
 const clone = o => JSON.parse(JSON.stringify(o));
-const extDe = im => (/\.png$/i.test(im.fichier || '') ? '.png' : '.jpg');   // V36 : les figurines gardent leur fond transparent
+const extDe = im => { const m = /\.(png|webp)$/i.exec(im.fichier || ''); return m ? '.' + m[1].toLowerCase() : '.jpg'; };   // V36 : les figurines gardent leur fond transparent
 const toutes = j => (j.pages || []).concat(j.cote || []);   // les pages du jeu, puis celles mises de côté
 const imagesDuFond = p => (Array.isArray(p.fonds) ? p.fonds : []).filter(x => x && (x.image || x.imagePc)).flatMap(x => [x.image, x.imagePc].filter(Boolean).map(i => ({type: 'image', image: i})));   // V123.7 : aussi l'image du fond pour l'ordinateur
 const imagesEnigme = p => p.type === 'enigme' && window.Enigmes ? Enigmes.images(p.enigme).map(id => ({type: 'image', image: id})) : [];   // V32 : la photo, le plan, les personnages
