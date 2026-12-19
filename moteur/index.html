@@ -209,18 +209,18 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V123.33</p>
-<script src="/decors/manoir.js?v=12333"></script>
-<script src="/atelier/qr.js?v=12333"></script>
-<script src="/moteur/enigmes.js?v=12333"></script>
-<script src="/moteur/sons.js?v=12333"></script>
-<script src="/moteur/parcours.js?v=12333"></script>
-<script src="/moteur/ecran.js?v=12333"></script>
-<script src="/moteur/relais.js?v=12333"></script>
-<script src="/moteur/retour.js?v=12333"></script>
-<script src="/moteur/pochette.js?v=12333"></script>
-<script src="/moteur/animatique.js?v=12333"></script>
-<script src="/moteur/croquis.js?v=12333"></script>
+<p class="ver" id="ver">V123.34</p>
+<script src="/decors/manoir.js?v=12334"></script>
+<script src="/atelier/qr.js?v=12334"></script>
+<script src="/moteur/enigmes.js?v=12334"></script>
+<script src="/moteur/sons.js?v=12334"></script>
+<script src="/moteur/parcours.js?v=12334"></script>
+<script src="/moteur/ecran.js?v=12334"></script>
+<script src="/moteur/relais.js?v=12334"></script>
+<script src="/moteur/retour.js?v=12334"></script>
+<script src="/moteur/pochette.js?v=12334"></script>
+<script src="/moteur/animatique.js?v=12334"></script>
+<script src="/moteur/croquis.js?v=12334"></script>
 <script>
 (function(){
 'use strict';
@@ -536,6 +536,14 @@ function motVideos(){
   const noms = (pa.joueurs || []).filter(j => (+j.tel || 1) === t).map(j => j.prenom).filter(Boolean).join(' et ');
   return '📺 ' + (noms ? mot + ' ' + noms : 'La vidéo passe sur le téléphone ' + t) + '.';
 }
+/* V123.34 (Luc, 19/12 : « je ne veux pas que 2 vidéos puissent se lancer en même temps. Donc, quand une vidéo est lancée sur un téléphone, quand quelqu'un d'autre appuie sur Play
+   […] regarde la vidéo qui tourne sur l'autre téléphone ») : chaque téléphone dit quand SA vidéo avec le son passe ; ailleurs, ▶ ne la lance pas : un mot le dit */
+const VID_LOIN = {fin: 0, de: ''};
+const vidLoin = () => VID_LOIN.fin > Date.now();
+function motVidLoin(n, de, garder, mot0){ const pa = lirePartie() || {}, mot = String(mot0 || (pa.mots && pa.mots.video) || 'La vidéo passe sur le téléphone de').trim(), qui = de == null ? VID_LOIN.de : de;
+  let m = n.querySelector(':scope > .vid-loin'); if(!m){ m = document.createElement('p'); m.className = 'vid-ailleurs vid-loin'; m.dataset.zk = 'videoAilleurs'; m.setAttribute('role', 'status'); n.appendChild(m); }
+  m.textContent = '📺 ' + mot + ' ' + (qui || 'un autre joueur') + '.'; m.hidden = false;   // le même mot que « La vidéo passe sur le téléphone de » (la page des joueurs), la même allure
+  clearTimeout(m._t); if(!garder) m._t = setTimeout(() => { m.hidden = true; }, 5000); }
 function videoAilleurs(page, id, etat){ const x = VIDS.get(page + '|' + id); if(!x) return; if(!x.v.isConnected){ VIDS.delete(page + '|' + id); return; } if(etat === 'joue') x.ailleurs(((x.v.duration || 170) + 10)*1000); else x.libre(); }
 function envoiPage(o, v, el, b, pid){   // V95 : une vidéo de la page, vue sur ce téléphone, à plusieurs en direct : « ↻ Réécouter » et « Envoyer vers » sur son image ; V104 D : « Lire sur l'écran commun »
   const E = window.Enigmes, pE = peutEnvoi(), pC = peutEcranE(); if(edition || !E || !(pE || pC)) return; if(E.style) E.style();
@@ -557,6 +565,8 @@ function parler(o, v, el, auto){   // V35 (Luc, 06/12 : « mettre la séquence v
   const montrerB = (t, nom) => { b.textContent = t; b.setAttribute('aria-label', nom); b.title = nom; b.hidden = false; };
   const lancer = () => {   // l'appareil peut refuser le son sans un toucher du joueur : alors ▶
     if(!v.isConnected) return;
+    if(!edition && enDirect() && ensembleVid() && vidLoin()){ montrerB('▶', 'Regarder la vidéo'); motVidLoin(o.n); return; }   // V123.34 : une seule vidéo à la fois
+    document.querySelectorAll('video').forEach(x => { if(x !== v && !x.muted && !x.paused) try{ x.pause(); }catch(e){} });
     b.hidden = true; v.muted = false;
     const j = v.play(); if(j && j.catch) j.catch(() => montrerB('▶', 'Écouter'));
   };
@@ -564,6 +574,8 @@ function parler(o, v, el, auto){   // V35 (Luc, 06/12 : « mettre la séquence v
   const pid = (pageCourante() || {}).id || '';
   const fois = Math.max(0, Math.min(9, +el.fois || 0)), cleF = 'vus:' + pid + '|' + el.id;   // V112 : une vidéo vue N fois (l'énigme « la vidéo vue une fois ») : après la N-ième, plus de ↻ (un indice redonne une écoute)
   v.addEventListener('ended', () => { const n = (VUS_F[cleF] = (VUS_F[cleF] || 0) + 1); if(fois && n >= fois + (BONUS_F[pid] || 0) && !edition){ b.hidden = true; const m = document.createElement('p'); m.className = 'vid-ailleurs vid-fois'; m.textContent = el.foisTexte || 'Tu as vu la vidéo. Souviens-toi de ce que tu as vu !'; o.n.appendChild(m); return; } montrerB('↻', 'Réécouter'); envoiPage(o, v, el, b, pid); });   // V95 : vue, elle peut partir vers un autre téléphone
+  if(ensembleVid()){ const dire = etat => { if(enDirect() && !edition) envoyer({t: 'video', page: pid, el: el.id, etat}); };   // V58 : le téléphone qui la passe le dit aux autres (V123.34 : chacun, pas seulement celui des vidéos)
+    v.addEventListener('playing', () => dire('joue')); v.addEventListener('pause', () => dire('fin')); v.addEventListener('ended', () => dire('fin')); }
   if(auto === false){   // V58 : sur un autre téléphone que celui des vidéos
     if(!enDirect() || !ensembleVid()){ montrerB('▶', 'Regarder la vidéo'); return; }   // sans le serveur, ou si le jeu ne veut pas qu'on la regarde ensemble : à la demande
     const mot = document.createElement('p'); mot.className = 'vid-ailleurs'; mot.dataset.zk = 'videoAilleurs'; mot.setAttribute('role', 'status'); mot.hidden = true; o.n.appendChild(mot);
@@ -574,8 +586,6 @@ function parler(o, v, el, auto){   // V35 (Luc, 06/12 : « mettre la séquence v
     x.ailleurs((Math.max(0, +el.delai || 0) + 12)*1000);   // elle va passer là-bas ; si rien n'arrive, à la demande
     return;
   }
-  if(auto && ensembleVid()){ const dire = etat => { if(enDirect()) envoyer({t: 'video', page: pid, el: el.id, etat}); };   // V58 : le téléphone des vidéos le dit aux autres
-    v.addEventListener('playing', () => dire('joue')); v.addEventListener('pause', () => dire('fin')); }
   /* V123.32 (Luc, 19/12 : « je voudrais quand même appuyer sur la touche play […] J'ai besoin d'appuyer sur lecture pour me concentrer sur une vidéo ») : par défaut, la vidéo
      attend qu'on touche ▶ ; « Tout de suite » (el.demarre === 'auto') : à son heure, comme avant */
   if(el.demarre !== 'auto'){ o.tSon = setTimeout(() => { if(v.isConnected && v.paused) montrerB('▶', 'Regarder la vidéo'); }, Math.max(0, +el.delai || 0)*1000); return; }
@@ -1109,7 +1119,7 @@ function recevoir(m){
   if(m.t === 'etat'){ const v = pageVoir(m.page); D.page = v.page; D.vde = v.de; if(D.page) suivre(m.page); else if(!attendQui()){ const id = D.ici || (pageCourante() && pageCourante().id); if(id) envoyer({t: 'page', page: id}); } }   // une partie neuve : elle commence là où est ce téléphone (même pendant une transition)
   else if(m.t === 'page'){ const v = pageVoir(m.page); D.page = v.page; D.vde = v.de; suivre(m.page); }
   else if(m.t === 'trouve'){ pochTrouve(m.page || '', true); if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
-  else if(m.t === 'video') videoAilleurs(m.page || '', m.el || '', m.etat);   // V58
+  else if(m.t === 'video'){ videoAilleurs(m.page || '', m.el || '', m.etat); if(m.etat === 'joue'){ VID_LOIN.fin = Date.now() + 180000; VID_LOIN.de = m.de || ''; } else { VID_LOIN.fin = 0; VID_LOIN.de = ''; } }   // V58 ; V123.34
   else if(m.t === 'indice'){ if(enq && enq.id === m.page && enq.inst && enq.inst.vote) enq.inst.vote(m); }   // V65 : un indice, avec l'accord de tous
   else if(m.t === 'geste'){ garderGeste(m); if(m.g && m.g.k === 'envoi') videoRecue(m); else if(m.g && (m.g.k === 'pret' || m.g.k === 'paspret')) pretRecu(m); else if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V83 : prêt à continuer   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état   // V95 : « envoi » : une vidéo envoyée à ce téléphone
   else if(m.t === 'part'){ if(enq && enq.inst && enq.inst.part) enq.inst.part(m.moi); }
@@ -1884,6 +1894,8 @@ function vignette(t){
 window.Jeu = {
   toucher(id){ if(id === FINI.id){ const b = document.querySelector('.enq-gagne .btn:not(.attend)'); if(b) b.click(); else if(!attendreTous(FINI, true)) agir(FINI.fonction); return; }   // V86
     const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el && el.fonction && !attendreTous(el)) agir(el.fonction); },   // V84 : l'essai de l'atelier : un autre téléphone touche cette touche
+  voirVidLoin(id, mot){ document.querySelectorAll('.vid-loin').forEach(x => x.remove()); if(!id) return; const o = noeuds.get(id); if(!o || !o.n) return;   // V123.34 : l'atelier montre le mot « une vidéo passe ailleurs » sur la vidéo
+    motVidLoin(o.n, 'Emma', true, mot); },
   voirEnvoi(id, calme){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id), E = window.Enigmes;   // V95 : l'atelier montre la fenêtre de la vidéo envoyée (une vidéo de la page)
     document.querySelectorAll('.enq-gagne.enq-envoi').forEach(x => x.remove()); if(!el || !E) return;
     E.videoRecue(document.body, {im: (JEU.images || {})[el.image] || null, env: E.normEnvoi(el.envoi), O: {images: JEU.images || {}, polices: POLICES, edition, quandFen: (cle, fid, pos) => { if(typeof window.Jeu.quandFen === 'function') try{ window.Jeu.quandFen(p.id, cle, fid, pos); }catch(e){} }}, calme: calme !== false, cle: 'el~' + el.id}); },
@@ -1949,7 +1961,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12333';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12334';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

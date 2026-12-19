@@ -1666,6 +1666,8 @@ const IC_SON = '<svg class="cph-ic" viewBox="0 0 24 24" aria-hidden="true"><path
 const IC_VIDEO = '<svg class="cph-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const AIDE_MONTRER_FD = 'Ce que le fond doit montrer (pour le demander à une IA, Google Flow…) : le lieu, le moment, la lumière ; une image, ou une vidéo de quelques secondes';   // V74
 const AIDE_MONTRER_CT = 'Ce qu’elle doit montrer (pour la demander à une IA) : le lieu, le moment, la lumière, ce qui doit se voir au milieu ; couchée, 16:9';
+let vidLoinVu = '';   // V123.34 : la vidéo où l'aperçu montre le mot des autres téléphones
+const paramDuJeuV12334 = () => { const j = jeuCourant(); return j ? toutes(j).find(q => q.type === 'parametrage' && q.parametrage) || null : null; };
 const vid0V12332 = (e, imF) => !e.fixe && ((imF && imF.type === 'video' && e.son) || (!imF && genre(e) === 'video'));   // V123.32 : une vidéo avec le son, ou une vidéo à faire (son aperçu)
 function casePh(o){   // o : act (l'ouvre), im (son id), sorte (photo, image, figurine, video), ouvert, galerie (html), aide (au survol), idee {attr, v, ph} (le storyboard), sans, cote (sa taille, à côté), lib, id, idChoix
   const s = o.sorte || 'photo', x = o.im && trouver(P.images, o.im), son = x ? x.type === 'son' : s === 'son' || s === 'enreg', vid = !son && (s === 'video' || !!(x && x.type === 'video'));   // V61 : un son, un enregistrement (son ou vidéo)
@@ -3292,6 +3294,10 @@ function rendreFiche(){
   if(!imF || imF.type === 'photo') h += `<div class="oui-non"><span id="lf360">Sa forme</span><div class="seg" id="f360" role="group" aria-labelledby="lf360"></div></div>`;   /* V123.12 (Luc, 18/12 : « quand le téléphone tourne […] on croit qu'on la voit à partir du téléphone ») : une photo panoramique qu'on regarde en tournant le téléphone */
   if(imF && imF.type === 'video' && !e.fixe) h += `<div class="oui-non"><span id="lfSon">Le son</span><div class="seg" id="fSon" role="group" aria-labelledby="lfSon"></div></div>`;   // V35
   if(vid0V12332(e, imF)) h += `<div class="oui-non"><span id="lfDem">Elle démarre</span><div class="seg" id="fDemarre" role="group" aria-labelledby="lfDem"></div></div>`;   // V123.32
+  if(vid0V12332(e, imF)){ const pq = paramDuJeuV12334(), mv = pq ? pq.parametrage.videoAilleurs || '' : '';   // V123.34 : le mot des autres téléphones pendant qu'elle passe, visible et modifiable
+    h += `<div class="champ"><span class="lib">Sur les autres téléphones, pendant qu’elle passe</span><textarea rows="1" class="t1" id="fVidLoin" placeholder="La vidéo passe sur le téléphone de"${pq ? '' : ' disabled'}>${esc(mv)}</textarea>`
+      + `<div class="rangee"><button type="button" class="petit" id="fVidLoinV" aria-pressed="${vidLoinVu === e.id}">${vidLoinVu === e.id ? '✓ Sur le téléphone' : '👁 Le voir sur le téléphone'}</button></div>`
+      + (pq ? '<p class="q-aide">Suivi du prénom de celui qui la regarde. Le même mot sur toutes les vidéos du jeu (la page des joueurs).</p>' : '<p class="q-aide">Le jeu n’a pas encore de page des joueurs : ce mot s’écrira dans la sienne.</p>') + '</div>'; }
   if(imF && imF.type === 'video' && !e.fixe && e.son) h += `<div class="oui-non"><span id="lfFois">On peut la voir</span><div class="seg" id="fFois" role="group" aria-labelledby="lfFois"></div></div>`
     + (+e.fois ? `<div class="champ"><span class="lib">Quand elle a été vue</span><textarea rows="1" class="t1" id="fFoisTxt" autocomplete="off" placeholder="Tu as vu la vidéo. Souviens-toi de ce que tu as vu !">${esc(e.foisTexte || '')}</textarea></div>` : '');   // V113 : la vidéo vue N fois (V112) : son nombre et son message se règlent ici
   if(genre(e) === 'video' && !e.fixe){ const C = Enigmes.normCleV(e.cle);   // V121 : la clé cachée (le code du clavier), vue seulement la vidéo en pause
@@ -3378,6 +3384,8 @@ function rendreFiche(){
     ['De', 'A'].forEach(q => { const n = $('fCle' + q); if(n) n.oninput = () => poser(C => { C[q === 'De' ? 'de' : 'a'] = Math.max(0, +n.value || 0); }); }); }
   if($('fFoisTxt')) $('fFoisTxt').oninput = ev => { const t = ev.target.value.replace(/\n/g, ' '); if(t.trim()) e.foisTexte = t; else delete e.foisTexte; changer(); };
   if($('f360')) seg($('f360'), [['', 'Normale'], ['large', 'Large'], ['pano', 'Panoramique'], ['sphere', '360°']], () => e.vue360 === true ? 'pano' : (e.vue360 || ''), v => { if(v) e.vue360 = v; else delete e.vue360; changer(true); rendreFiche(); });   // V123.12 : panoramique (on tourne à gauche, à droite) ou 360° (aussi le plafond et le sol)
+  if($('fVidLoin')) $('fVidLoin').oninput = ev => { const pq = paramDuJeuV12334(); if(!pq) return; const t = ev.target.value.replace(/\n/g, ' '); pq.parametrage.videoAilleurs = t; changer(); if(vidLoinVu === e.id){ const m = M(); if(m && m.voirVidLoin) m.voirVidLoin(e.id, t.trim() || 'La vidéo passe sur le téléphone de'); } };
+  if($('fVidLoinV')) $('fVidLoinV').onclick = () => { vidLoinVu = vidLoinVu === e.id ? '' : e.id; const m = M(), pq = paramDuJeuV12334(); if(m && m.voirVidLoin) m.voirVidLoin(vidLoinVu, (pq && String(pq.parametrage.videoAilleurs || '').trim()) || 'La vidéo passe sur le téléphone de'); rendreFiche(); };
   if($('fDemarre')) seg($('fDemarre'), [['touche', 'Avec la touche ▶'], ['auto', 'Tout de suite']], () => e.demarre === 'auto' ? 'auto' : 'touche', v => { if(v === 'auto') e.demarre = 'auto'; else delete e.demarre; changer(true); });   // V123.32
   if($('fSon')) seg($('fSon'), [[false, 'Sans, en boucle'], [true, 'Avec, une fois']], () => !!e.son, v => { if(v) e.son = true; else delete e.son; changer(true); rendreFiche(); });   // V95 : avec le son, « Envoyer vers » se règle dessous   // V35 : un personnage qui parle
   if(dessin){
@@ -10117,7 +10125,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12333', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12334', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10362,7 +10370,7 @@ function hibouAccueilV12331(){ const G = 'g-v12331-hibou-accueil'; if(!P || !Arr
   if(r){ if(!String(r.question || '').trim()) r.question = 'Le nom de votre tour'; if(!Array.isArray(r.acceptes) || !r.acceptes.length) r.acceptes = ['COMETE', 'COMÈTE']; }
   changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); hibouSerieV12325(); hibouAccueilV12331(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12333', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12334', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
