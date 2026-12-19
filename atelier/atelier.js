@@ -7153,12 +7153,41 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
   const {C, M} = grilleLieu(g), L = C.map(c => M[c + '|' + b.dataset.ramb]).filter(Boolean);
   demander('Refaire « ' + b.dataset.ramb + ' » de « ' + g.nom + ' »', L.length + ' image' + (L.length > 1 ? 's' : '') + ', environ ' + (L.length * 0.07).toFixed(2).replace('.', ',') + ' $. Les images d’avant restent dans la galerie.', 'Refaire', () => { fermerConf(); L.forEach(im => { im.ecarte = true; }); changer(true); faireAmbiances(g); }); }, true);
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tour]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); tourLieu(b.dataset.tour, b.dataset.tamb); }, true);
+
+/* V123.81 (Luc, 19/12 : « dans la salle de classe […] le côté gauche montre un mur avec deux bibliothèques et une rangée de tables plaquées contre le mur, alors que […] sur toutes
+   les autres photos, c'est deux rangées […] et qu'il y a une fenêtre […] il faut une corrélation parfaite entre les pièces ») : refaire un côté d'un lieu en joignant les AUTRES côtés
+   (même ambiance de base) : mêmes rangées, mêmes fenêtres, mêmes meubles ; ce qui ne va pas peut être dit. L'ancien côté et ses ambiances sont écartés, puis ses ambiances sont refaites. */
+async function refaireRaccord(im, remarque){ const j = jeuCourant(), g = lieuxChatGPT().find(l => l.chap === im.chapitre); if(!j || !g || AMB_EN) return;
+  const base = ambBase(g.sorte), {C, M} = grilleLieu(g), pn = String(im.nom || '').split(/\s—\s/), cote = pn[1] || '', autres = C.filter(c => c !== cote).map(c => M[c + '|' + base]).filter(Boolean).slice(0, 3);
+  if(!autres.length){ etat('Il faut au moins un autre côté de ce lieu pour faire le raccord.', 'err'); return; }
+  const src = M[cote + '|' + base] || im; AMB_EN = g.chap; etat('ChatGPT refait « ' + cote + ' » en raccord avec les autres côtés…', 'ok');
+  try{ const refs = [await refOA(srcImage(src), 1536)]; for(const a of autres) refs.push(await refOA(srcImage(a), 1024));
+    const p = ['La PREMIÈRE image jointe est le côté « ' + cote.replace(/^\d+\.\s*/, '') + ' » de « ' + g.nom + ' ». Les AUTRES images jointes sont les autres côtés de la MÊME pièce (' + autres.map(a => String(a.nom).split(/\s—\s/)[1]).join(', ') + ').',
+      'Refais ce côté pour qu’il soit en raccord PARFAIT avec les autres : le même nombre de rangées de tables, dans la même disposition et la même direction ; les mêmes fenêtres sur les mêmes murs (une fenêtre vue sur un côté doit se retrouver sur l’autre vue de ce mur) ; les mêmes meubles, au même endroit ; rien qui n’existe pas dans les autres vues (pas de meuble, bibliothèque ou objet inventé).',
+      'Garde le point de vue de la première image (on regarde le même mur), le même style de dessin, la même lumière ' + (g.sorte === 'dehors' ? 'de midi' : 'de jour normale') + '.',
+      remarque ? 'Ce qui ne va pas aujourd’hui et doit être corrigé : ' + remarque + '.' : '', 'Aucun personnage, aucun texte écrit. Format paysage.'].filter(Boolean).join('\n');
+    const b = await imageOA(p, refs, '1536x1024', 'opaque');
+    (P.images || []).filter(x => x.chapitre === g.chap && !x.ecarte && String(x.nom || '').split(/\s—\s/)[1] === cote).forEach(x => { x.ecarte = true; });
+    await envoyerPrep(j, b, g.chap, g.nom + ' — ' + cote + ' — ' + base, false, [1536, 1024, 360, 240]); changer(true); }
+  catch(e){ AMB_EN = ''; etat('Le côté n’a pas pu être refait' + (e && e.m ? ' : ' + e.m : '') + '.', 'err'); return; }
+  AMB_EN = ''; etat('« ' + cote + ' » refait en raccord ✓ ; ChatGPT refait ses ambiances…', 'ok'); const v = document.getElementById('plancheVoile'); if(v && !v.hidden) ouvrirPlancheG('l', g.cle);
+  faireAmbiances(g); }
+function formRaccord(im){ const g = lieuxChatGPT().find(l => l.chap === im.chapitre); if(!g) return; const n = ambsDe(g.sorte).length - 1;
+  let v = document.getElementById('prepVoile'); if(!v){ v = document.createElement('div'); v.id = 'prepVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
+  v.innerHTML = `<div class="pl-boite prep-boite" role="dialog"><div class="pl-haut"><h2>Refaire ce côté en raccord</h2><button type="button" class="pl-x" data-prepx aria-label="Fermer">✕</button></div><div class="prep-corps">
+    <p>ChatGPT refait « ${esc(String(im.nom).split(/\s—\s/)[1] || im.nom)} » en regardant les autres côtés de la pièce : mêmes rangées, mêmes fenêtres, mêmes meubles. Puis il refait ses ${n} ambiances. Environ ${((n + 1) * 0.07).toFixed(2).replace('.', ',')} $.</p>
+    <label class="aj-l">Ce qui ne va pas (facultatif)<textarea id="racRem" rows="3" placeholder="Ex. : deux bibliothèques et une rangée de tables contre le mur, alors qu’ailleurs il y a deux rangées et une fenêtre"></textarea></label>
+    <button type="button" class="prep-choix" data-racok="${esc(im.id)}"><b>↻ Refaire en raccord</b><small>Environ ${((n + 1) * 0.07).toFixed(2).replace('.', ',')} $</small></button></div></div>`;
+  v.hidden = false; }
+document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-plrac], [data-racok]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
+  if(a.dataset.plrac){ const im = trouver(P.images, a.dataset.plrac); if(im) formRaccord(im); return; }
+  const im = trouver(P.images, a.dataset.racok); document.getElementById('prepVoile').hidden = true; if(im) refaireRaccord(im, document.getElementById('racRem').value.trim()); }, true);
 function plListe(v){ return [...v.querySelectorAll('.pl-grille [data-plv], [data-plv]')].map(b => b.dataset.plv).filter((x, i, A) => A.indexOf(x) === i); }
 function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector('.pl-grand'); if(!im || !g) return; const L = plListe(v), k = L.indexOf(id);
   g.dataset.cur = id;
   const pn = String(im.nom || '').split(/\s—\s/), j = jeuCourant(), x = j && pn.length > 1 && ((j.histoireIA || {}).personnages || []).find(y => clePerso(y.nom) === clePerso(pn[0])), lib = pn.slice(1).join(' — ');
   const lieuG = !x && im.chapitre && (lieuxChatGPT().find(l => l.chap === im.chapitre));
-  const outils = lieuG ? `<div class="pl-gout"><button type="button" class="petit" data-plajout="${esc(im.id)}">＋ Ajouter un élément sur cette image</button></div>` : x && estChatGPT(im) ? `<div class="pl-gout"><button type="button" class="petit" data-plre="${esc(im.id)}">↻ Refaire cette image (~0,07 $)</button><button type="button" class="petit" data-plec="${esc(im.id)}">Écarter cette image</button></div>` : '';   /* V123.73 (Luc : « sur le pion du professeur Jean, je ne vois pas son pion vu de dos, alors qu'on l'avait avant ») : une image ratée s'écarte (la version d'avant revient) ou se refait seule */
+  const outils = lieuG ? `<div class="pl-gout"><button type="button" class="petit" data-plajout="${esc(im.id)}">＋ Ajouter un élément sur cette image</button><button type="button" class="petit" data-plrac="${esc(im.id)}">↻ Refaire ce côté en raccord</button></div>` : x && estChatGPT(im) ? `<div class="pl-gout"><button type="button" class="petit" data-plre="${esc(im.id)}">↻ Refaire cette image (~0,07 $)</button><button type="button" class="petit" data-plec="${esc(im.id)}">Écarter cette image</button></div>` : '';   /* V123.73 (Luc : « sur le pion du professeur Jean, je ne vois pas son pion vu de dos, alors qu'on l'avait avant ») : une image ratée s'écarte (la version d'avant revient) ou se refait seule */
   g.innerHTML = outils + `<button type="button" class="pl-gx" aria-label="Fermer">✕</button>${L.length > 1 ? '<button type="button" class="pl-nav pl-g" data-plnav="-1" aria-label="Image précédente">‹</button><button type="button" class="pl-nav pl-d" data-plnav="1" aria-label="Image suivante">›</button>' : ''}<img alt="" src="${esc(srcImage(im))}"><p>${esc(im.nom)}</p><small>${k + 1} sur ${L.length}</small>`; g.hidden = false; }
 function plPas(v, d){ const g = v.querySelector('.pl-grand'), L = plListe(v); if(!g || !L.length) return; const k = L.indexOf(g.dataset.cur); plMontrer(v, L[(k + d + L.length) % L.length]); }
 document.addEventListener('keydown', ev => { const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return; const g = v.querySelector('.pl-grand'), ouvert = g && !g.hidden;
