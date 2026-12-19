@@ -454,6 +454,16 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
   /* V123.19 (Luc, 19/12 : « il y a une musique de fond dans la vidéo d'accueil. Je voudrais qu'elle soit conservée pour d'autres plans. Il faut donc me la mettre dans
      la zone son avec les musiques. Il faudra un chapitre musique ») : le chapitre « Musiques » (CHAP_SONS_DEPART) reçoit la musique de la vidéo d'accueil, une fois ;
      et la page « Vidéo d'accueil » ne joue plus en plus sa musique de fond d'avant (la vidéo porte maintenant la sienne : deux musiques se superposaient) */
+  /* V123.21 (Luc, 19/12 : « Dans la page accueil, il y a une touche où il y a marqué « Tenez-vous prêt, débutons le jeu ». Il y a une couleur de fond que j'ai utilisée.
+     Cette couleur-là, il faut que tu la mettes pour toutes les touches […] Qui avait une couleur de fond ») : dans « Pour Jeano — l'exemple de Claude », chaque touche
+     à fond (pleine ou floue : pas les contours ni les « sans cadre »), sur les pages, les pages mises de côté et les fenêtres, prend l'allure de cette touche, une fois */
+  if(!o.graines.includes('g-v12321-touches')){ const j = (o.jeux || []).find(x => x.id === 'j-exemple-jeano'), pg = j && (j.pages || []).find(x => x.id === 'pg-xj-accueil'),
+      src = pg && (pg.elements || []).find(x => x.id === 'e-xj-acc-go');
+    if(src && /^#[0-9a-f]{6}$/i.test(src.couleur || '')){ o.graines.push('g-v12321-touches'); const st = ['plein', 'flou'].includes(src.style) ? src.style : '';
+      const voir = x => { if(Array.isArray(x)) return x.forEach(voir); if(!x || typeof x !== 'object') return;
+        if(x.type === 'touche' && x !== src && x.fonction !== undefined && !['contour', 'sans'].includes(x.style)){ x.couleur = src.couleur; if(st === 'flou') x.style = 'flou'; else delete x.style; }
+        Object.keys(x).forEach(k => voir(x[k])); };
+      voir(j.pages); voir(j.cote || []); if(j.ecran) voir(j.ecran); } }
   if(!o.graines.includes('g-v12319-video-porte')){ const j = (o.jeux || []).find(x => x.id === 'j-exemple-jeano'), pg = j && (j.pages || []).find(x => x.id === 'pgmxs3xk6o22e'), e = pg && (pg.elements || []).find(x => x.id === 'emxs3ycpy5pu');
     if(e && o.images.some(x => x.id === 'i-acc-porte')){ o.graines.push('g-v12319-video-porte'); if(!e.image || e.image === 'i-acc-video'){ e.image = 'i-acc-porte'; e.son = true; } } }   // V123.19 (Luc : « mettre la seconde vidéo ») : aussi sur un appareil qui avait gardé l'ancienne
   if(!o.graines.includes('g-v12319-musiques')){ o.graines.push('g-v12319-musiques');
@@ -10049,7 +10059,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12320', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12321', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10241,7 +10251,7 @@ function videoAccueilV12318(){ const G = 'g-v12318-video-porte'; if(!P || !Array
   if(!e.image || e.image === VIDEO_V1238.id || !trouver(P.images, e.image)){ e.image = VIDEO_V12318.id; e.son = true; }
   changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12320', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12321', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
