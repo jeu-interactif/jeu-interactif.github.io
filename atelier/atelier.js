@@ -7101,11 +7101,64 @@ async function pl360(v){ const L = pions360(v), g = v.querySelector('.pl-grand')
   z.onpointermove = e => { if(x0 != null) voir(k0 + Math.round((x0 - e.clientX) / pas)); };
   z.onpointerup = z.onpointercancel = () => { x0 = null; };
   const tic = setInterval(() => { if(g.hidden || !g.contains(z)){ clearInterval(tic); return; } if(auto) voir(k + 1); }, 350); }
+
+/* V123.78 (Luc, 19/12 : « un exemple de photo où on a rajouté le hibou ou l'indice […] si ça se fait correctement » ; puis « la pancarte […] énorme […] sur une fenêtre […] Il faut que ça s'intègre avec justesse » ; « Alors là, oui, c'est très correct ») :
+   ajouter un élément (un indice, une pancarte, un objet) sur l'image d'un lieu : ChatGPT l'ajoute dans l'image à l'endroit et à la taille dits ; l'atelier ne garde que la zone
+   qui a changé (bords adoucis) posée sur l'image d'origine : rien d'autre ne bouge. Le résultat va dans la planche du lieu, une ligne « <ambiance> + <élément> ». */
+function zoneChangee(cb, ce){ const W = cb.width, H = cb.height, db = cb.getContext('2d').getImageData(0, 0, W, H).data, de = ce.getContext('2d').getImageData(0, 0, W, H).data, B = 8, bw = W / B | 0, bh = H / B | 0, F = new Uint8Array(bw * bh);
+  for(let by = 0; by < bh; by++) for(let bx = 0; bx < bw; bx++){ let s = 0; for(let y = 0; y < B; y += 2) for(let x = 0; x < B; x += 2){ const i = ((by * B + y) * W + bx * B + x) * 4; s += Math.abs(db[i] - de[i]) + Math.abs(db[i + 1] - de[i + 1]) + Math.abs(db[i + 2] - de[i + 2]); } F[by * bw + bx] = s / 48 > 40 ? 1 : 0; }
+  const vu = new Uint8Array(bw * bh); let best = [];
+  for(let i = 0; i < F.length; i++) if(F[i] && !vu[i]){ const q = [i], z = []; vu[i] = 1; while(q.length){ const k = q.pop(); z.push(k); const x = k % bw, y = k / bw | 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy, n = ny * bw + nx; if(nx >= 0 && ny >= 0 && nx < bw && ny < bh && F[n] && !vu[n]){ vu[n] = 1; q.push(n); } }); } if(z.length > best.length) best = z; }
+  if(!best.length) return null; let x0 = bw, y0 = bh, x1 = 0, y1 = 0; best.forEach(k => { const x = k % bw, y = k / bw | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(bw - 1, x1 + 2); y1 = Math.min(bh - 1, y1 + 2); return [x0 * B, y0 * B, (x1 - x0 + 1) * B, (y1 - y0 + 1) * B]; }
+const chargerIm = s => new Promise((ok, ko) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = ko; i.src = s; });
+async function ajouterElement(im, quoi, ou, taille){ const j = jeuCourant(); if(!j) return; const W = 1536, H = 1024, toile = i => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(i, 0, 0, W, H); return c; };
+  etat('ChatGPT ajoute « ' + quoi + ' »…', 'ok');
+  try{ const base = toile(await chargerIm(srcImage(im))), ref = await refOA(srcImage(im), 1536);
+    const p = 'Reprends EXACTEMENT l’image jointe : même cadrage, mêmes murs, mêmes fenêtres, mêmes meubles et objets, même lumière, rien ne bouge. Ajoute UNE seule chose : ' + quoi + '. Où : ' + ou + ' (sur une surface libre et plausible, jamais sur une fenêtre, une porte ou un autre objet). Sa taille : ' + (taille || 'sa taille réelle, petite, en proportion avec la porte et les meubles') + '. Il suit la perspective, prend la même lumière que le lieu et porte une ombre légère. Aucun personnage, aucun texte écrit (sauf des symboles simples si on les demande).';
+    const b = await imageOA(p, [ref], '1536x1024', 'opaque'), ed = toile(await chargerIm('data:image/png;base64,' + b)), z = zoneChangee(base, ed);
+    if(!z){ etat('ChatGPT n’a rien ajouté de visible : redis l’endroit plus précisément.', 'err'); return; }
+    const m = document.createElement('canvas'); m.width = W; m.height = H; const mg = m.getContext('2d'); mg.filter = 'blur(6px)'; mg.fillRect(z[0] + 6, z[1] + 6, z[2] - 12, z[3] - 12);
+    const t = document.createElement('canvas'); t.width = W; t.height = H; const tg = t.getContext('2d'); tg.drawImage(m, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.drawImage(ed, 0, 0); base.getContext('2d').drawImage(t, 0, 0);
+    const pn = String(im.nom || '').split(/\s—\s/), nom = pn[0] + ' — ' + (pn[1] || '') + ' — ' + (pn.slice(2).join(' — ') || 'Jour') + ' + ' + quoi.replace(/^(une?|la|le|les|l’|l')\s*/i, '').slice(0, 40);
+    const n = await envoyerPrep(j, base.toDataURL('image/png').split(',')[1], im.chapitre, nom, false, [1536, 1024, 360, 240]); changer(true);
+    etat('« ' + quoi + ' » est posé, rien d’autre n’a bougé ✓ (dans la planche du lieu)', 'ok'); const v = document.getElementById('plancheVoile'); if(v && !v.hidden){ const g = (MD_GR.l || []).find(x => x.chap === im.chapitre); if(g) ouvrirPlancheG('l', g.cle); plMontrer(v, n.id); } }
+  catch(e){ etat('L’élément n’a pas pu être ajouté' + (e && e.m ? ' : ' + e.m : '') + '.', 'err'); } }
+function formAjout(im){ let v = document.getElementById('prepVoile'); if(!v){ v = document.createElement('div'); v.id = 'prepVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
+  v.innerHTML = `<div class="pl-boite prep-boite" role="dialog"><div class="pl-haut"><h2>Ajouter un élément</h2><button type="button" class="pl-x" data-prepx aria-label="Fermer">✕</button></div><div class="prep-corps">
+    <p>Sur « ${esc(im.nom)} ». ChatGPT le pose à l’endroit dit ; seul l’endroit change (environ 0,07 $).</p>
+    <label class="aj-l">Quoi ?<textarea id="ajQuoi" rows="2" placeholder="Ex. : une petite pancarte de bois avec une lune, une étoile et une clé gravées"></textarea></label>
+    <label class="aj-l">Où exactement ?<textarea id="ajOu" rows="2" placeholder="Ex. : clouée sur le mur de pierre plein entre la lanterne de droite et la bannière, à hauteur d’épaule"></textarea></label>
+    <label class="aj-l">Sa taille ?<textarea id="ajTaille" rows="1" placeholder="Ex. : petite, un cinquième de la largeur de la porte"></textarea></label>
+    <button type="button" class="prep-choix" data-ajok="${esc(im.id)}"><b>✨ Ajouter</b><small>Environ 0,07 $</small></button></div></div>`;
+  v.hidden = false; }
+document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-plajout], [data-ajok]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
+  if(a.dataset.plajout){ const im = trouver(P.images, a.dataset.plajout); if(im) formAjout(im); return; }
+  const im = trouver(P.images, a.dataset.ajok), q = document.getElementById('ajQuoi').value.trim(), o = document.getElementById('ajOu').value.trim(), t = document.getElementById('ajTaille').value.trim();
+  if(!im || !q || !o){ etat('Dis quoi ajouter et où.', 'err'); return; } document.getElementById('prepVoile').hidden = true; ajouterElement(im, q, o, t); }, true);
+
+/* V123.79 (Luc, 19/12 : « pour chacune des pièces […] créer la touche 360 […] dans chacune des pièces qu'on crée, on a le 360 et on peut intégrer les indices ») :
+   les 4 côtés d'une ambiance mis bout à bout en un tour complet (fond → droite → entrée → gauche) : on se tourne en glissant, ou en tournant le téléphone ;
+   les indices ajoutés sur un côté (« ＋ Ajouter un élément ») ont leur propre ligne, donc leur propre tour. */
+function tourLieu(cle, amb){ const g = (MD_GR.l || []).find(x => x.cle === cle); if(!g) return; const {C, M} = grilleLieu(g), L = C.map(c => M[c + '|' + amb]).filter(Boolean); if(L.length < 4) return;
+  const v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(!G) return;
+  G.dataset.cur = ''; G.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="tour360"><div class="tour-bande">${L.concat(L.slice(0, 2)).map(im => `<img alt="" draggable="false" src="${esc(srcImage(im))}">`).join('')}</div></div><p>${esc(g.nom)} — ${esc(amb)}</p><small>Glisse pour te tourner${'ondeviceorientation' in window ? ', ou tourne le téléphone' : ''}</small>`;
+  G.hidden = false; const z = G.querySelector('.tour360'), b = G.querySelector('.tour-bande'); let ang = 0, x0 = null, a0 = 0, cap0 = null;
+  const voir = () => { const w = z.clientWidth, larg = w, rec = Math.round(larg * 0.14), pasL = larg - rec, tot = pasL * L.length; let p = ((ang % 360) + 360) % 360 / 360 * tot; b.style.transform = `translateX(${-p}px)`;   // les côtés se fondent l'un dans l'autre sur 14 %
+    b.querySelectorAll('img').forEach((i, n) => { i.style.width = larg + 'px'; i.style.marginLeft = n ? -rec + 'px' : '0'; const m = n ? `linear-gradient(90deg, transparent 0, #000 ${rec}px)` : 'none'; i.style.webkitMaskImage = m; i.style.maskImage = m; }); };
+  z.onpointerdown = e => { x0 = e.clientX; a0 = ang; z.setPointerCapture(e.pointerId); }; z.onpointermove = e => { if(x0 == null) return; ang = a0 + (x0 - e.clientX) / z.clientWidth * 90; voir(); }; z.onpointerup = z.onpointercancel = () => { x0 = null; };
+  const gyro = e => { if(G.hidden || !G.contains(z)){ window.removeEventListener('deviceorientation', gyro); return; } if(e.alpha == null) return; if(cap0 == null) cap0 = e.alpha + ang; ang = cap0 - e.alpha; voir(); };
+  window.addEventListener('deviceorientation', gyro); requestAnimationFrame(voir); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-refrow]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); const g = (MD_GR.l || []).find(x => x.cle === b.dataset.refrow); if(!g || AMB_EN) return;
+  const {C, M} = grilleLieu(g), L = C.map(c => M[c + '|' + b.dataset.ramb]).filter(Boolean);
+  demander('Refaire « ' + b.dataset.ramb + ' » de « ' + g.nom + ' »', L.length + ' image' + (L.length > 1 ? 's' : '') + ', environ ' + (L.length * 0.07).toFixed(2).replace('.', ',') + ' $. Les images d’avant restent dans la galerie.', 'Refaire', () => { fermerConf(); L.forEach(im => { im.ecarte = true; }); changer(true); faireAmbiances(g); }); }, true);
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tour]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); tourLieu(b.dataset.tour, b.dataset.tamb); }, true);
 function plListe(v){ return [...v.querySelectorAll('.pl-grille [data-plv], [data-plv]')].map(b => b.dataset.plv).filter((x, i, A) => A.indexOf(x) === i); }
 function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector('.pl-grand'); if(!im || !g) return; const L = plListe(v), k = L.indexOf(id);
   g.dataset.cur = id;
   const pn = String(im.nom || '').split(/\s—\s/), j = jeuCourant(), x = j && pn.length > 1 && ((j.histoireIA || {}).personnages || []).find(y => clePerso(y.nom) === clePerso(pn[0])), lib = pn.slice(1).join(' — ');
-  const outils = x && estChatGPT(im) ? `<div class="pl-gout"><button type="button" class="petit" data-plre="${esc(im.id)}">↻ Refaire cette image (~0,07 $)</button><button type="button" class="petit" data-plec="${esc(im.id)}">Écarter cette image</button></div>` : '';   /* V123.73 (Luc : « sur le pion du professeur Jean, je ne vois pas son pion vu de dos, alors qu'on l'avait avant ») : une image ratée s'écarte (la version d'avant revient) ou se refait seule */
+  const lieuG = !x && im.chapitre && (lieuxChatGPT().find(l => l.chap === im.chapitre));
+  const outils = lieuG ? `<div class="pl-gout"><button type="button" class="petit" data-plajout="${esc(im.id)}">＋ Ajouter un élément sur cette image</button></div>` : x && estChatGPT(im) ? `<div class="pl-gout"><button type="button" class="petit" data-plre="${esc(im.id)}">↻ Refaire cette image (~0,07 $)</button><button type="button" class="petit" data-plec="${esc(im.id)}">Écarter cette image</button></div>` : '';   /* V123.73 (Luc : « sur le pion du professeur Jean, je ne vois pas son pion vu de dos, alors qu'on l'avait avant ») : une image ratée s'écarte (la version d'avant revient) ou se refait seule */
   g.innerHTML = outils + `<button type="button" class="pl-gx" aria-label="Fermer">✕</button>${L.length > 1 ? '<button type="button" class="pl-nav pl-g" data-plnav="-1" aria-label="Image précédente">‹</button><button type="button" class="pl-nav pl-d" data-plnav="1" aria-label="Image suivante">›</button>' : ''}<img alt="" src="${esc(srcImage(im))}"><p>${esc(im.nom)}</p><small>${k + 1} sur ${L.length}</small>`; g.hidden = false; }
 function plPas(v, d){ const g = v.querySelector('.pl-grand'), L = plListe(v); if(!g || !L.length) return; const k = L.indexOf(g.dataset.cur); plMontrer(v, L[(k + d + L.length) % L.length]); }
 document.addEventListener('keydown', ev => { const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return; const g = v.querySelector('.pl-grand'), ouvert = g && !g.hidden;
@@ -8504,6 +8557,14 @@ const LIEUX_V12370 = [{"id": "ch-xl-dehors", "nom": "L'école vue de dehors", "s
 const AMB_PIECE = [['Jour', 'la lumière du jour, claire et douce (l’image de départ)'], ['Bougies', 'le soir : lumière tamisée et chaude des bougies et des lanternes allumées, les coins dans la pénombre, petites flammes visibles ; plus de lumière du jour aux fenêtres (nuit dehors)'], ['Soleil', 'un grand soleil entre par les fenêtres : rayons de lumière visibles dans l’air, taches de soleil sur le sol et les meubles, ambiance lumineuse et joyeuse'], ['Pluie', 'le jour, mais dehors il pleut, le ciel est sombre et capricieux : par les fenêtres on voit la pluie et un ciel gris, gouttes sur les vitres ; la lumière du jour est faible et grise, la pièce est dans la pénombre, avec des ombres ; quelques bougies et lanternes sont allumées : à mi-chemin entre le jour et les bougies']];   // V123.77 (Luc : « la pluie dehors […] des ombres dans la pièce […] la pénombre […] les lumières allument […] un mi-chemin […] bougie et jour »)
 const AMB_DEHORS = [['Matin', 'le matin tôt : lumière dorée et basse, un peu de brume légère, ombres longues'], ['Midi', 'en plein jour à midi : lumière franche, ciel clair (l’image de départ)'], ['Soir', 'le soir au coucher du soleil : ciel orangé et rose, fenêtres éclairées de l’intérieur'], ['Nuit', 'la nuit : obscurité, ciel étoilé et lune, fenêtres éclairées en jaune chaud, lanternes allumées'], ['Pluie', 'sous la pluie : ciel gris bas, pluie visible, pavés mouillés et brillants, flaques']];
 const VEG = [['', 'la végétation ordinaire (l’image de départ)'], ['Printemps', 'au printemps, la végétation magnifique : arbres en fleurs, massifs fleuris, herbe d’un vert vif, lierre en fleurs ; tout est beau et vivant']];
+/* V123.80 (Luc : « le soleil ne rentre que d'un côté […] la fenêtre qui fait rentrer la lumière, c'est bien elle qui a les rayons, et l'autre fenêtre […] très éclairée uniquement […] une corrélation […] droite ou gauche ») :
+   le soleil entre par les fenêtres d'UN mur (celui de droite quand on regarde le fond) ; chaque côté le dit depuis là où on regarde */
+function soleilDe(c){ const t = String(c).toLowerCase(), r = 'Le soleil n’entre que par les fenêtres d’UN SEUL mur (le mur de droite quand on regarde le fond de la pièce). Les fenêtres des autres murs sont claires mais SANS rayons de soleil. ';
+  if(/fond/.test(t)) return r + 'Ici : les rayons viennent de la DROITE de l’image et traversent la pièce vers la gauche ; taches de soleil allongées au sol et sur les meubles, vers la gauche ; les fenêtres à gauche, s’il y en a, sont claires sans rayons.';
+  if(/droit/.test(t)) return r + 'Ici on regarde ce mur-là : ses fenêtres sont éclatantes de soleil, les rayons viennent VERS nous, taches de soleil au sol devant les fenêtres.';
+  if(/entr/.test(t)) return r + 'Ici (on s’est retourné) : les rayons viennent de la GAUCHE de l’image et traversent la pièce vers la droite ; taches de soleil au sol vers la droite.';
+  if(/gauche/.test(t)) return r + 'Ici le soleil vient de DERRIÈRE nous : les formes des fenêtres se dessinent en taches de soleil sur le mur qu’on regarde et au sol ; les fenêtres de ce mur, s’il y en a, sont claires sans rayons.';
+  return r; }
 const ambsDe = sorte => sorte === 'dehors' ? VEG.flatMap(([v]) => AMB_DEHORS.map(([a]) => v ? a + ' — ' + v : a)) : AMB_PIECE.map(a => a[0]);
 const ambBase = sorte => sorte === 'dehors' ? 'Midi' : 'Jour';
 function lieuxV12370(){ const G = 'g-v12370-lieux'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return;
@@ -8556,24 +8617,25 @@ function lieuxChatGPT(){ const H = (P.chapitres || []).filter(c => /^Les lieux \
   return (P.chapitres || []).filter(c => H.includes(c.parent)).map(c => (chLieu(c.id), {cle: 'x:' + c.id, nom: c.nom, chap: c.id, sorte: c.sorte || (/dehors|façade|jardin|cour\b/i.test(c.nom) ? 'dehors' : 'piece')})); }
 const defLieu = id => DEHORS_V12372.find(c => c.id === id) || LIEUX_V12370.find(c => c.id === id) || {};
 function chLieu(id){ const c = trouver(P.chapitres || [], id); if(!c) return {}; const d = defLieu(id); if(!c.cotes && d.cotes) c.cotes = d.cotes; if(!c.sorte && (d.sorte || d.cotes)) c.sorte = d.sorte || 'dehors'; if(!c.ref && d.cotes) c.ref = 'i-xl-dehors-2'; return c; }
-function grilleLieu(g){ const L = (P.images || []).filter(im => im.chapitre === g.chap), ch = chLieu(g.chap), C = (ch.cotes || []).map(c => c[0]), R = ambsDe(g.sorte), M = {};
+function grilleLieu(g){ const L = (P.images || []).filter(im => im.chapitre === g.chap && !im.ecarte), ch = chLieu(g.chap), C = (ch.cotes || []).map(c => c[0]), R = ambsDe(g.sorte), M = {};
   L.forEach(im => { const p = String(im.nom || '').split(/\s—\s/); const cote = p[1] || '?', amb = p.slice(2).join(' — ') || ambBase(g.sorte);
     if(!C.includes(cote)) C.push(cote); if(!R.includes(amb)) R.push(amb); M[cote + '|' + amb] = im; });   // la plus récente gagne
   C.sort((a, b) => (parseInt(a) || 9) - (parseInt(b) || 9)); return {C, R, M}; }
 function htmlGrilleLieu(g){ const {C, R, M} = grilleLieu(g), manque = [];
   let h = `<div class="pl-lieu" style="--nc:${C.length}"><div class="pl-lt"></div>${C.map(c => `<div class="pl-lc">${esc(c.replace(/^\d+\.\s*/, ''))}</div>`).join('')}`;
-  R.forEach(a => { h += `<div class="pl-la">${esc(a)}</div>` + C.map(c => { const im = M[c + '|' + a]; if(!im) manque.push([c, a]);
+  R.forEach(a => { const tour = C.length >= 4 && C.every(c => M[c + '|' + a]); h += `<div class="pl-la">${esc(a)}${a !== ambBase(g.sorte) && C.some(c => M[c + '|' + a]) ? `<button type="button" class="pl-360b" data-refrow="${esc(g.cle)}" data-ramb="${esc(a)}" title="Refaire cette ligne">↻ refaire</button>` : ''}${tour ? `<button type="button" class="pl-360b" data-tour="${esc(g.cle)}" data-tamb="${esc(a)}" title="Se tourner dans le lieu">🔄 360°</button>` : ''}</div>` + C.map(c => { const im = M[c + '|' + a]; if(!im) manque.push([c, a]);
     return im ? `<button type="button" class="pl-im" data-plv="${esc(im.id)}"><img alt="" loading="lazy" src="${esc(vign(im))}"></button>` : `<div class="pl-im pl-afaire pl-vide"><span>à faire</span></div>`; }).join(''); });
   return {h: h + '</div>', manque}; }
 let AMB_EN = '';
 async function faireAmbiances(g){ const j = jeuCourant(); if(!j || AMB_EN) return; const {C, M} = grilleLieu(g), {manque} = htmlGrilleLieu(g), base = ambBase(g.sorte);
   const Q = manque.filter(([c]) => M[c + '|' + base]); if(!Q.length){ etat('Toutes ses ambiances sont faites ✓', 'ok'); return; }
   AMB_EN = g.chap; let n = 0, rates = 0; etat('ChatGPT fait les ambiances de « ' + g.nom + ' » (0 sur ' + Q.length + ')…', 'ok'); if(document.getElementById('plancheVoile')) ouvrirPlancheG('l', g.cle);
-  for(const [c, a] of Q){ const src = M[c + '|' + base], [amb, veg] = a.split(' — '), A = (g.sorte === 'dehors' ? AMB_DEHORS : AMB_PIECE).find(x => x[0] === amb), V = VEG.find(x => x[0] === (veg || ''));
+  for(const [c, a] of Q){ const src = M[c + '|' + base], [amb, veg] = a.split(' — '), A0 = (g.sorte === 'dehors' ? AMB_DEHORS : AMB_PIECE).find(x => x[0] === amb), V = VEG.find(x => x[0] === (veg || ''));
+    const A = A0 && amb === 'Soleil' && g.sorte !== 'dehors' ? [amb, soleilDe(c)] : A0, deja = C.map(x => grilleLieu(g).M[x + '|' + a]).find(Boolean);
     const prompt = ['Reprends EXACTEMENT l’image jointe : le même lieu, le même cadrage, le même point de vue, les mêmes murs, meubles, fenêtres et objets, à la même place, le même style de dessin. Rien n’est ajouté ni retiré.',
       'Ne change QUE ' + (veg ? 'la lumière et la saison' : 'la lumière') + ' : ' + (A ? A[1] : amb) + (veg && V ? ' ; ' + V[1] : '') + '.',
       'Aucun personnage, aucun texte écrit. Format paysage.'].join('\n');
-    try{ const ref = await refOA(srcImage(src), 1536), b = await imageOA(prompt, [ref], '1536x1024', 'opaque');
+    try{ const ref = await refOA(srcImage(src), 1536), ref2 = deja ? await refOA(srcImage(deja), 1024) : '', b = await imageOA(prompt + (ref2 ? '\nLa DEUXIÈME image jointe est un autre côté de la même pièce dans la même ambiance : même lumière, même heure, même direction du soleil.' : ''), [ref, ref2].filter(Boolean), '1536x1024', 'opaque');
       await envoyerPrep(j, b, g.chap, g.nom + ' — ' + c + ' — ' + a, false, [1536, 1024, 360, 240]); n++; changer(true); etat('ChatGPT fait les ambiances de « ' + g.nom + ' » (' + n + ' sur ' + Q.length + ')…', 'ok');
       const v = document.getElementById('plancheVoile'); if(v && !v.hidden && v.querySelector('[data-ambg="' + CSS.escape(g.cle) + '"]')) ouvrirPlancheG('l', g.cle); }
     catch(e){ rates++; if(rates > 2) break; } }
