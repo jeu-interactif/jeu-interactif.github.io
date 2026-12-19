@@ -1031,6 +1031,7 @@ function completer0(p){
   o.graines = Array.isArray(p.graines) ? p.graines.filter(x => typeof x === 'string') : [];
   o.tableaux = (tableau(p.tableaux) || []).filter(t => t && t.page).map(t => ({id: t.id || nouvelId('t'), nom: t.nom || 'Tableau', depuis: t.depuis || '', page: normPage(t.page)}));
   o.voix = Object.assign({retenues: []}, p.voix || {}); if(!Array.isArray(o.voix.retenues)) o.voix.retenues = [];
+  o.voix.reglages = (Array.isArray(o.voix.reglages) ? o.voix.reglages : []).filter(r => r && r.id && r.base).map(r => ({id: String(r.id), nom: String(r.nom || 'Ma voix'), base: String(r.base), vitesse: Math.min(1.6, Math.max(.7, +r.vitesse || 1)), hauteur: Math.min(8, Math.max(-8, +r.hauteur || 0))}));
   const idsIm = new Set(o.images.map(im => im.id));   // V31 : la sélection d'images de chaque jeu (j.images)
   const normDems = L => L.filter(x => x && typeof x.id === 'string' && /^[0-9a-f]{16}$/.test(x.id)).slice(-40).map(x => ({id: x.id, cree: +x.cree || 0, liste: (Array.isArray(x.liste) ? x.liste : []).filter(y => y && typeof y === 'object').map(y => ({id: String(y.id || ''), lib: String(y.lib || '').slice(0, 120)})),
     recu: x.recu ? 1 : 0, vu: x.vu ? 1 : 0, ...(x.qui ? {qui: String(x.qui).slice(0, 40)} : {}), ...(x.compte ? {compte: 1} : {}), ...(Array.isArray(x.manques) ? {manques: x.manques.slice(0, 40)} : {})}));   // V122 : les demandes de photos ne se perdaient plus… elles se perdaient : gardées maintenant
@@ -10381,7 +10382,12 @@ function hibouIndicesV12335(){ const G = 'g-v12335-hibou-indices'; if(!P || !Arr
   if(F[0] && F[0].son && /tombe de mes ailes/.test(F[0].son.texte || '')) F[0].son.texte = 'Hou hou… Mon premier mot ? Relisez le mot de Karine : on le trempe dans l’encre pour écrire les sortilèges. Et votre tour ? Celle où le soleil se couche.';
   if(F[1] && /tour Étoile/.test(F[1].idee || '')) F[1].idee = 'La cour au coucher du soleil : la girouette dorée en forme d’étoile, sur la tour de gauche ; juste au-dessus, un fin croissant de lune pâle se lève.';
   changer(true); }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); fichesDepuisCases(); return; }
+/* V123.37 (Luc, 19/12 : « la voix d'Adrien […] Piper TTS, Tom, avec 2 demi-tons au-dessus, et la vitesse 1,2 ») : son réglage gardé sous le nom « Voix Adrien », une fois. */
+function voixAdrienV12337(){ const G = 'g-v12337-voix-adrien'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G);
+  P.voix = P.voix || {retenues: []}; const R = P.voix.reglages = Array.isArray(P.voix.reglages) ? P.voix.reglages : [];
+  if(!R.some(r => /adrien/i.test(r.nom || ''))) R.push({id: 'r-voix-adrien', nom: 'Voix Adrien', base: 'piper-tom-medium', vitesse: 1.2, hauteur: 2});
+}
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); fichesDepuisCases(); return; }
   let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
@@ -10903,11 +10909,14 @@ function vxArreter(){
   if(VX.src){ VX.src.onended = null; try{ VX.src.stop(); }catch(e){} VX.src = null; }
   if(VX.el){ VX.el.classList.remove('joue'); VX.el.textContent = '▶'; VX.el = null; }
 }
+const vxReglages = () => (P && P.voix && Array.isArray(P.voix.reglages)) ? P.voix.reglages : [];
 async function vxJouer(id, b){
+  const r = vxReglages().find(x => x.id === id);
+  if(r){ VX.vitesse = r.vitesse; VX.hauteur = r.hauteur; const a = $('vxVitesse'), h = $('vxHauteur'); if(a) a.value = r.vitesse; if(h) h.value = r.hauteur; VX.regl = r.id; return vxJouer(r.base, b); }
   const v = VOIX.find(x => x.id === id); if(!v || !v.fichier) return;
   if(boutonJoue){ try{ lecteur.pause(); }catch(e){} boutonJoue.classList.remove('joue'); boutonJoue.innerHTML = boutonJoue._txt; boutonJoue = null; }
   vxArreter(); const n = ++VX.n; VX.choisie = id; vxResume();
-  document.querySelectorAll('#listeVoix .voix').forEach(d => d.classList.toggle('choisie', d.dataset.v === id));
+  document.querySelectorAll('#listeVoix .voix').forEach(d => d.classList.toggle('choisie', d.dataset.v === (VX.regl || id)));
   try{
     VX.ctx = VX.ctx || new (window.AudioContext || window.webkitAudioContext)(); if(VX.ctx.state === 'suspended') await VX.ctx.resume();
     if(!VX.bruts[id]) VX.bruts[id] = await VX.ctx.decodeAudioData(await (await fetch('voix/' + v.fichier)).arrayBuffer());
@@ -10916,15 +10925,19 @@ async function vxJouer(id, b){
     if(p !== 1) x = vxReech(x, p); if(VX.vitesse / p !== 1) x = vxEtirer(x, VX.vitesse / p); if(n !== VX.n) return;
     const o = VX.ctx.createBuffer(1, x.length, B.sampleRate); o.copyToChannel(x, 0);
     VX.src = VX.ctx.createBufferSource(); VX.src.buffer = o; VX.src.connect(VX.ctx.destination); VX.src.onended = vxArreter; VX.src.start();
-    VX.el = b && b.isConnected ? b : document.querySelector('#listeVoix [data-j="' + id + '"]'); if(VX.el){ VX.el.classList.add('joue'); VX.el.textContent = '■'; }
+    VX.el = b && b.isConnected ? b : document.querySelector('#listeVoix [data-j="' + (VX.regl || id) + '"]'); if(VX.el){ VX.el.classList.add('joue'); VX.el.textContent = '■'; }
   }catch(e){ etat('Le son ne démarre pas ici : monte le volume, ou ouvre la page dans Chrome ou Safari.', 'err'); }
 }
 function vxResume(){
-  const v = VX.choisie && VOIX.find(x => x.id === VX.choisie), s = v && SOURCES_VOIX.find(z => z[0] === v.groupe);
+  const v = VX.choisie && VOIX.find(x => x.id === VX.choisie), s = v && SOURCES_VOIX.find(z => z[0] === (v.groupe === 'jeu' ? 'piper' : v.groupe));
   const r = $('vxResume'); if(r) r.textContent = v ? `${s ? s[1] : ''} · ${v.nom} · vitesse ${vxVitesseT()} · hauteur ${vxHauteurT()}` : 'Touche ▶ : la voix lit avec ces réglages.';
-  const c = $('vxCopier'); if(c) c.hidden = !v;
+  const g = vxReglages().find(x => x.id === VX.regl), change = g && (g.vitesse !== VX.vitesse || g.hauteur !== VX.hauteur || g.base !== VX.choisie);
+  const c = $('vxGarder'); if(c) c.hidden = !v;
+  const m = $('vxMaj'); if(m){ m.hidden = !change; m.textContent = g ? `Mettre à jour « ${g.nom} »` : ''; }
   const a = $('vxV'), h = $('vxH'); if(a) a.textContent = vxVitesseT(); if(h) h.textContent = vxHauteurT();
 }
+const vxDetail = r => { const v = VOIX.find(x => x.id === r.base), s = v && SOURCES_VOIX.find(z => z[0] === (v.groupe === 'jeu' ? 'piper' : v.groupe));
+  return `${s ? s[1] + ' · ' : ''}${v ? v.nom : r.base} · vitesse ${r.vitesse === 1 ? 'normale' : '×' + vxFmt(r.vitesse, 2)} · hauteur ${r.hauteur === 0 ? 'd’origine' : (r.hauteur > 0 ? '+' : '−') + vxFmt(Math.abs(r.hauteur), 1) + ' demi-ton' + (Math.abs(r.hauteur) > 1 ? 's' : '')}`; };
 function rendreVoix(){
   const box = $('listeVoix'); if(!VOIX.length){ box.innerHTML = '<p class="aide">Chargement des voix…</p>'; return; }
   const qui = id => P.personnages.filter(p => p.voix === id).map(p => p.nom || 'sans nom');
@@ -10935,10 +10948,16 @@ function rendreVoix(){
       <div class="txt"><b>${esc(v.nom)}</b><small>${esc(v.note || '')}${v.fichier || v.groupe === 'luc' || /anglais/.test(v.note || '') ? '' : ' · pas d\'échantillon gratuit'}</small>${q.length ? `<em>Voix de : ${esc(q.join(', '))}</em>` : ''}</div>
       ${v.hz ? `<span class="vx-hz">${v.hz} Hz</span>` : ''}${v.ecoute ? '' : `<button type="button" class="etoile" data-e="${esc(v.id)}" aria-pressed="${ret}" aria-label="Garder ${esc(v.nom)}">${ret ? '★' : '☆'}</button>`}</div>`;
   };
+  const ligneR = r => { const q = qui(r.id), o = VX.ouvreR === r.id;
+    const bg = (VOIX.find(v => v.id === r.base) || {}).g || '';
+    return `<div class="voix vx-mienne${VX.regl === r.id ? ' choisie' : ''}" data-v="${esc(r.id)}" data-g="${esc(bg)}"><button type="button" class="jouer" data-j="${esc(r.id)}" aria-label="Écouter ${esc(r.nom)}">▶</button>
+      <div class="txt"><b class="vx-nomR" data-rn="${esc(r.id)}">${esc(r.nom)}</b><small>${o ? esc(vxDetail(r)) : 'ton réglage · touche son nom pour les précisions'}</small>${q.length ? `<em>Voix de : ${esc(q.join(', '))}</em>` : ''}
+      ${o ? `<div class="vx-actR"><button type="button" class="petit" data-ra="nom:${esc(r.id)}">Renommer</button><button type="button" class="petit" data-ra="maj:${esc(r.id)}">Mettre à jour avec les curseurs</button><button type="button" class="petit danger" data-ra="sup:${esc(r.id)}">Supprimer</button></div>` : ''}</div></div>`; };
   const groupe = ([g, titre, info]) => { const L = VOIX.filter(v => v.groupe === g || (g === 'piper' && v.groupe === 'jeu' && !v.ecoute)), ouv = !!VX.ouverts[g];
-    return `<details class="vx-src" data-g="${g}"${ouv ? ' open' : ''}><summary><h2 data-g="${g}">${titre}</h2><small>${L.length ? L.length + (L.length > 1 ? ' voix' : ' voix') : ''}</small></summary>
+    const RR = vxReglages().filter(r => { const b = VOIX.find(v => v.id === r.base); return b && (b.groupe === g || (g === 'piper' && b.groupe === 'jeu')); });
+    return `<details class="vx-src" data-g="${g}"${ouv ? ' open' : ''}><summary><h2 data-g="${g}">${titre}</h2><small>${L.length ? L.length + ' voix' : ''}${RR.length ? ' · ' + RR.length + (RR.length > 1 ? ' réglages à toi' : ' réglage à toi') : ''}</small></summary>
       <p class="aide vx-info">${info}</p>${g === 'piper' ? '<div class="vx-filtres"><button type="button" class="petit" data-vf="" aria-pressed="true">Toutes</button><button type="button" class="petit" data-vf="femme" aria-pressed="false">Femmes</button><button type="button" class="petit" data-vf="homme" aria-pressed="false">Hommes</button></div>' : ''}
-      ${L.map(ligne).join('')}</details>`; };
+      ${RR.length ? `<p class="vx-sous">Tes voix réglées</p>${RR.map(ligneR).join('')}<p class="vx-sous">Les voix d’origine</p>` : ''}${L.map(ligne).join('')}</details>`; };
   box.innerHTML = `<div class="vx-regl">
       <div class="vx-r"><span class="lib">La vitesse</span><span class="vx-val" id="vxV"></span></div>
       <input type="range" id="vxVitesse" min="0.7" max="1.6" step="0.05" value="${VX.vitesse}" aria-label="La vitesse">
@@ -10946,16 +10965,34 @@ function rendreVoix(){
       <div class="vx-r"><span class="lib">La hauteur</span><span class="vx-val" id="vxH"></span></div>
       <input type="range" id="vxHauteur" min="-8" max="8" step="0.5" value="${VX.hauteur}" aria-label="La hauteur">
       <div class="vx-b"><span>plus grave</span><button type="button" class="vx-rem" data-vr="hauteur">d’origine</button><span>plus aiguë</span></div>
-      <p class="vx-resume"><span id="vxResume"></span> <button type="button" class="petit" id="vxCopier" hidden>Copier</button></p></div>
+      <p class="vx-resume"><span id="vxResume"></span></p>
+      <div class="vx-garde"><button type="button" class="petit" id="vxGarder" hidden>Garder ce réglage…</button><button type="button" class="petit" id="vxMaj" hidden></button>
+        <span id="vxNomBox" hidden><span class="vx-nomE" id="vxNomE" contenteditable="true" data-ph="Son nom (ex. : Voix Adrien)"></span><button type="button" class="petit" id="vxNomOk">Garder</button><button type="button" class="petit" id="vxNomNon">Annuler</button></span></div></div>
     <p class="aide vx-phrase">Les essais disent : « Bienvenue au château ! Moi, c’est Adrien. Vous entendez la pluie ? Elle tombe toujours, le soir de la rentrée ! »</p>`
     + SOURCES_VOIX.map(groupe).join('');
   vxResume();
   box.querySelectorAll('details.vx-src').forEach(d => d.addEventListener('toggle', () => { VX.ouverts[d.dataset.g] = d.open; }));
-  box.querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { const v = VOIX.find(x => x.id === b.dataset.j); if(VX.el === b) vxArreter(); else if(v && v.fichier) vxJouer(v.id, b); }; });
+  box.querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { const id = b.dataset.j, v = VOIX.find(x => x.id === id);
+    if(VX.el === b) return vxArreter(); if(vxReglages().some(r => r.id === id)) return vxJouer(id, b); if(v && v.fichier){ VX.regl = ''; vxJouer(v.id, b); } }; });
   let tempo;
-  [['vxVitesse', 'vitesse'], ['vxHauteur', 'hauteur']].forEach(([i, k]) => { $(i).oninput = ev => { VX[k] = +ev.target.value; vxResume(); clearTimeout(tempo); if(VX.choisie) tempo = setTimeout(() => vxJouer(VX.choisie), 350); }; });
+  [['vxVitesse', 'vitesse'], ['vxHauteur', 'hauteur']].forEach(([i, k]) => { $(i).oninput = ev => { VX[k] = +ev.target.value; vxResume(); clearTimeout(tempo); if(VX.choisie) tempo = setTimeout(() => { const g = VX.regl; vxJouer(VX.choisie).then(() => { VX.regl = g; vxResume(); }); VX.regl = g; }, 350); }; });
   box.querySelectorAll('[data-vr]').forEach(b => { b.onclick = () => { const k = b.dataset.vr, z = $(k === 'vitesse' ? 'vxVitesse' : 'vxHauteur'); z.value = k === 'vitesse' ? 1 : 0; z.oninput({target: z}); }; });
-  $('vxCopier').onclick = () => copierTexte($('vxResume').textContent).then(ok => etat(ok ? 'Choix copié ✓ : colle-le à Claude.' : 'Copie impossible ici.', ok ? 'ok' : 'err'));
+  const garder = () => { const nom = ($('vxNomE').textContent || '').trim(); if(!nom){ $('vxNomE').focus(); return; }
+    const R = P.voix.reglages = vxReglages(), r = {id: 'r-' + Date.now().toString(36), nom, base: VX.choisie, vitesse: VX.vitesse, hauteur: VX.hauteur};
+    R.push(r); VX.regl = r.id; VX.ouvreR = r.id; changer(false); rendreVoix(); etat(`« ${nom} » est gardée ✓`, 'ok'); };
+  $('vxGarder').onclick = () => { $('vxNomBox').hidden = false; $('vxGarder').hidden = true; const e = $('vxNomE'); e.textContent = ''; e.focus(); };
+  $('vxNomNon').onclick = () => { $('vxNomBox').hidden = true; vxResume(); };
+  $('vxNomOk').onclick = garder;
+  $('vxNomE').onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); garder(); } if(ev.key === 'Escape') $('vxNomNon').onclick(); };
+  const maj = id => { const r = vxReglages().find(x => x.id === id); if(!r || !VX.choisie) return; Object.assign(r, {base: VX.choisie, vitesse: VX.vitesse, hauteur: VX.hauteur}); VX.regl = id; changer(false); rendreVoix(); etat(`« ${r.nom} » est à jour ✓`, 'ok'); };
+  $('vxMaj').onclick = () => maj(VX.regl);
+  box.querySelectorAll('[data-rn]').forEach(b => { b.onclick = () => { VX.ouvreR = VX.ouvreR === b.dataset.rn ? '' : b.dataset.rn; rendreVoix(); }; });
+  box.querySelectorAll('[data-ra]').forEach(b => { b.onclick = () => { const [a, id] = [b.dataset.ra.slice(0, 3), b.dataset.ra.slice(4)], R = vxReglages(), r = R.find(x => x.id === id); if(!r) return;
+    if(a === 'maj') return maj(id);
+    if(a === 'sup'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.textContent = 'Sûr ? Toucher encore'; return; } R.splice(R.indexOf(r), 1); if(VX.regl === id) VX.regl = ''; changer(false); rendreVoix(); return; }
+    const n = box.querySelector(`[data-rn="${id}"]`); n.contentEditable = 'true'; n.focus(); document.getSelection().selectAllChildren(n); n.onclick = null;
+    const fin = () => { const t = (n.textContent || '').trim(); if(t) r.nom = t; n.contentEditable = 'false'; changer(false); rendreVoix(); };
+    n.onkeydown = ev => { if(ev.key === 'Enter' || ev.key === 'Escape'){ ev.preventDefault(); n.blur(); } }; n.onblur = fin; }; });
   box.querySelectorAll('[data-vf]').forEach(b => { b.onclick = () => { const d = b.closest('details'); d.querySelectorAll('[data-vf]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); d.querySelectorAll('.voix').forEach(x => { x.hidden = !!b.dataset.vf && x.dataset.g !== b.dataset.vf; }); }; });
   box.querySelectorAll('[data-e]').forEach(b => { b.onclick = () => {
     const id = b.dataset.e, r = P.voix.retenues, i = r.indexOf(id);
@@ -11984,7 +12021,8 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#vTitre', 'Galerie des voix', 'Écoute-les (▶), garde celles qui te plaisent (★), puis donne-les à tes personnages.'],
   ['#vxVitesse', 'La vitesse', 'Plus lente ou plus rapide, sans changer la hauteur. La voix écoutée se relit avec le nouveau réglage.'],
   ['#vxHauteur', 'La hauteur', 'Plus grave ou plus aiguë (en demi-tons), sans changer la vitesse. Monter de 3 à 5 demi-tons rajeunit une voix.'],
-  ['#vxCopier', 'Copier', 'Copie la voix et son réglage, pour les donner à Claude.'],
+  ['#vxGarder', 'Garder ce réglage', 'Donne-lui un nom (ex. : Voix Adrien) : il est gardé dans la galerie, sous sa source, et Claude le retrouve.'],
+  ['#vxMaj', 'Mettre à jour', 'La voix réglée prend la vitesse et la hauteur des curseurs.'],
   ['#listeVoix h2[data-g=flow]', 'Google Flow', 'Les voix de l’aperçu de Flow, gratuites ; l’intonation se choisit à chaque phrase.'],
   ['#listeVoix h2[data-g=piper]', 'Piper', 'Voix libres et gratuites, sur l’ordinateur ; toujours le même ton.'],
   ['#listeVoix h2[data-g=openai]', 'OpenAI', 'Le lien ouvre leur démonstration gratuite : touche « Play » là-bas.'],
