@@ -7062,8 +7062,26 @@ function rendreParametres(){   // V99 : la clé gardée sur le serveur du jeu, p
     + (tous ? '<p class="aide">Elle est gardée sur le serveur du jeu, jamais sur GitHub. Seul un appareil qui a ta clé GitHub de l’atelier peut s’en servir. Périmée : un message le dit, il faut en mettre une autre.</p>'
       : '<p class="aide">Elle reste sur cet appareil (jamais dans le jeu ni sur GitHub) et ne part que vers Anthropic. ' + (IA_SRV ? 'Avec la clé GitHub de l’atelier, elle peut suivre sur tous tes appareils.' : '') + '</p>')
     + (tous && S.refus ? '<p class="aide err">Le serveur ne reconnaît pas cette clé GitHub.</p>' : '')
-    + iaGuide();
+    + iaGuide() + oaHtml();
 }
+/* V123.39 (Luc, 19/12 : « Je viens de créer une clé API ChatGPT. Dis-moi où est-ce que je peux la ranger. Il faudrait la mettre dans les mêmes zones que celle qu'on a déjà créée ») :
+   la clé OpenAI, gardée sur le serveur du jeu comme celle d'Anthropic (jamais sur GitHub, jamais rendue) ; elle sert aux voix OpenAI de la Galerie des voix. */
+let oaSrv = {vu: false, gardee: false, fin: '', pour: ''};
+async function oaEtat(force){ if(!IA_SRV || !cle){ oaSrv = {vu: true, gardee: false, fin: '', pour: cle}; return oaSrv; }
+  if(oaSrv.vu && oaSrv.pour === cle && !force) return oaSrv;
+  try{ const r = await iaServeur('openai-etat'); const d = r.ok ? await r.json() : {}; oaSrv = {vu: true, gardee: !!d.gardee, fin: String(d.fin || ''), pour: cle}; }
+  catch(e){ oaSrv = {vu: true, gardee: false, fin: '', pour: cle, horsLigne: true}; } return oaSrv; }
+function oaHtml(){ const tous = !!(cle && IA_SRV), S = oaSrv;
+  if(tous && (!S.vu || S.pour !== cle)){ oaEtat().then(rendreParametres); return '<h3 class="q-partie-t">La clé OpenAI (ChatGPT)</h3><p class="aide">…</p>'; }
+  return '<h3 class="q-partie-t">La clé OpenAI (ChatGPT)</h3>'
+    + (!tous ? '<p class="aide">Elle se garde sur le serveur du jeu : ouvre l’atelier avec ta clé GitHub de l’atelier.</p>'
+      : S.gardee ? `<p class="aide">🔑 Gardée pour tous tes appareils (…${esc(S.fin)})</p><div class="rangee"><button type="button" class="petit" id="oaRetirer">Retirer</button></div>`
+      : '<label class="champ"><span class="lib">La clé</span><input type="password" id="oaCle" autocomplete="off" spellcheck="false" placeholder="sk-…"></label><div class="rangee"><button type="button" class="petit" id="oaGarder">Garder pour tous mes appareils</button></div>')
+    + '<p class="aide">Elle sert aux voix OpenAI de la Galerie des voix : chaque phrase dite coûte environ 0,2 centime (GPT-4o mini TTS). Gardée sur le serveur du jeu, jamais sur GitHub ; seul un appareil qui a ta clé GitHub de l’atelier peut s’en servir.</p>'
+    + '<h3 class="q-partie-t">Obtenir une clé chez OpenAI, pas à pas</h3><ol class="ia-guide">'
+    + '<li>Ouvre <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a> et connecte-toi.</li>'
+    + '<li><b>Billing</b> (la facturation) : un peu de crédit, sinon la clé ne marche pas. <b>Limits</b> fixe un plafond par mois.</li>'
+    + '<li><b>Create new secret key</b>, nom « Atelier » ; copie-la tout de suite (elle commence par <code>sk-</code>), colle-la ci-dessus, « Garder ».</li></ol>'; }
 /* V110 (Luc, 15/12 : « La clé IA […] plus un mode d'emploi pour obtenir la clé IA chez Claude / Anthropic ») : la marche à suivre, pas à pas */
 function iaGuide(){ return '<h3 class="q-partie-t">Obtenir une clé chez Anthropic, pas à pas</h3><ol class="ia-guide">'
   + '<li>Ouvre <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a> (la console d’Anthropic, la maison de Claude) et connecte-toi (ou crée ton compte avec ton adresse e-mail).</li>'
@@ -7084,7 +7102,13 @@ $('paramBox').addEventListener('click', async ev => { const b = ev.target.closes
     localStorage.setItem(K_CLE_IA, v); iaErreur = ''; rendreParametres(); etat('La clé de l’IA est gardée sur cet appareil ✓', 'ok'); return; }
   if(b.id === 'iaTous'){ const v = iaLocale(); if(v){ b.disabled = true; await iaGarderTous(v); } return; }
   if(b.id === 'iaRetirer'){ b.disabled = true; try{ const r = await iaServeur('cle', {method: 'DELETE'}); if(r.ok){ iaSrv = {vu: true, gardee: false, fin: '', pour: cle}; etat('La clé de l’IA est retirée du serveur.', 'ok'); } }catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); return; }
-  if(b.id === 'iaOubli'){ localStorage.removeItem(K_CLE_IA); rendreParametres(); } });
+  if(b.id === 'iaOubli'){ localStorage.removeItem(K_CLE_IA); rendreParametres(); }
+  if(b.id === 'oaGarder'){ const v = ($('oaCle').value || '').trim(); if(!v) return; b.disabled = true;
+    try{ const r = await iaServeur('openai-cle', {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify({cle: v})}); const d = await r.json().catch(() => ({}));
+      if(!r.ok) throw {m: d.erreur || (r.status === 401 ? 'Le serveur ne reconnaît pas la clé GitHub.' : 'Le serveur du jeu refuse.')};
+      oaSrv = {vu: true, gardee: true, fin: String(d.fin || ''), pour: cle}; etat('La clé OpenAI est gardée pour tous tes appareils ✓', 'ok'); }
+    catch(e){ etat((e && e.m) || 'Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); return; }
+  if(b.id === 'oaRetirer'){ b.disabled = true; try{ const r = await iaServeur('openai-cle', {method: 'DELETE'}); if(r.ok){ oaSrv = {vu: true, gardee: false, fin: '', pour: cle}; etat('La clé OpenAI est retirée du serveur.', 'ok'); } }catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); } });
 if(cle && IA_SRV) iaEtat().then(() => { try{ rendreDiscussion(); }catch(e){} });   // V99 : la clé gardée sur le serveur, dès l'ouverture
 $('mParam').onclick = () => { choisirOnglet('parametres'); fermerMenu(); };   // V92 ; V110 : « La clé IA », dans le chapitre « L'atelier » du menu ☰
 function lancerImagesHist(j, H, dest){   // chaque énigme, chaque tableau devient sa page (V104 : avec ses éléments « en attente », leur titre et leur storyboard)
@@ -10932,6 +10956,14 @@ function vxEtirer(x, r){   // la vitesse sans la hauteur (WSOLA) : r > 1, plus r
   return y;
 }
 function vxReech(x, p){ const n = Math.floor(x.length / p), y = new Float32Array(n); for(let i = 0; i < n; i++){ const t = i * p, a = Math.floor(t), f = t - a; y[i] = x[a] * (1 - f) + (x[a + 1] || 0) * f; } return y; }
+/* V123.39 : une voix OpenAI dite par leur service (la clé gardée sur le serveur du jeu) : la phrase des essais, environ 0,2 centime ; gardée le temps de la séance */
+const PHRASE_VX = 'Bienvenue au château ! Moi, c’est Adrien. Vous entendez la pluie ? Elle tombe toujours, le soir de la rentrée !';
+async function oaDire(v){ const voix = String(v.id || '').replace(/^openai-/, '');
+  etat('OpenAI prépare la voix « ' + v.nom + ' »…', 'ok');
+  const r = await iaServeur('openai-voix', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({input: PHRASE_VX, voice: voix,
+    instructions: 'Un garçon de 12 ans, français de France, accent français natif, enjoué et un peu mystérieux.'})});
+  if(!r.ok){ const d = await r.json().catch(() => ({})); etat('OpenAI : ' + (d.erreur || 'pas de réponse'), 'err'); throw new Error('oa'); }
+  return await r.arrayBuffer(); }
 function vxArreter(){
   if(VX.src){ VX.src.onended = null; try{ VX.src.stop(); }catch(e){} VX.src = null; }
   if(VX.el){ VX.el.classList.remove('joue'); VX.el.textContent = '▶'; VX.el = null; }
@@ -10940,13 +10972,13 @@ const vxReglages = () => (P && P.voix && Array.isArray(P.voix.reglages)) ? P.voi
 async function vxJouer(id, b){
   const r = vxReglages().find(x => x.id === id);
   if(r){ VX.vitesse = r.vitesse; VX.hauteur = r.hauteur; const a = $('vxVitesse'), h = $('vxHauteur'); if(a) a.value = r.vitesse; if(h) h.value = r.hauteur; VX.regl = r.id; return vxJouer(r.base, b); }
-  const v = VOIX.find(x => x.id === id); if(!v || !v.fichier) return;
+  const v = VOIX.find(x => x.id === id); if(!v || (!v.fichier && !(v.groupe === 'openai' && oaSrv.gardee))) return;
   if(boutonJoue){ try{ lecteur.pause(); }catch(e){} boutonJoue.classList.remove('joue'); boutonJoue.innerHTML = boutonJoue._txt; boutonJoue = null; }
   vxArreter(); const n = ++VX.n; VX.choisie = id; vxResume();
   document.querySelectorAll('#listeVoix .voix').forEach(d => d.classList.toggle('choisie', d.dataset.v === (VX.regl || id)));
   try{
     VX.ctx = VX.ctx || new (window.AudioContext || window.webkitAudioContext)(); if(VX.ctx.state === 'suspended') await VX.ctx.resume();
-    if(!VX.bruts[id]) VX.bruts[id] = await VX.ctx.decodeAudioData(await (await fetch('voix/' + v.fichier)).arrayBuffer());
+    if(!VX.bruts[id]) VX.bruts[id] = await VX.ctx.decodeAudioData(v.fichier ? await (await fetch('voix/' + v.fichier)).arrayBuffer() : await oaDire(v));
     const B = VX.bruts[id]; if(n !== VX.n) return;
     const p = 2 ** (VX.hauteur / 12); let x = B.getChannelData(0);
     if(p !== 1) x = vxReech(x, p); if(VX.vitesse / p !== 1) x = vxEtirer(x, VX.vitesse / p); if(n !== VX.n) return;
@@ -10970,7 +11002,7 @@ function rendreVoix(){
   const qui = id => P.personnages.filter(p => p.voix === id).map(p => p.nom || 'sans nom');
   const ligne = v => {
     const q = qui(v.id), ret = P.voix.retenues.includes(v.id);
-    if(v.lien) return `<div class="voix" data-v="${esc(v.id)}"><div class="txt"><b>${esc(v.nom)}</b></div><a class="vx-lien" href="${esc(v.lien)}" target="_blank" rel="noopener">Écouter sur openai.fm ↗</a></div>`;
+    if(v.lien) return `<div class="voix${VX.choisie === v.id ? ' choisie' : ''}" data-v="${esc(v.id)}">${oaSrv.gardee ? `<button type="button" class="jouer" data-j="${esc(v.id)}" aria-label="Écouter ${esc(v.nom)}">▶</button>` : ''}<div class="txt"><b>${esc(v.nom)}</b>${oaSrv.gardee ? '<small>avec ta clé OpenAI · environ 0,2 centime la 1re écoute</small>' : ''}</div><a class="vx-lien" href="${esc(v.lien)}" target="_blank" rel="noopener">openai.fm ↗</a></div>`;
     return `<div class="voix${VX.choisie === v.id ? ' choisie' : ''}" data-v="${esc(v.id)}" data-g="${esc(v.g || '')}"><button type="button" class="jouer" data-j="${esc(v.id)}" aria-label="Écouter ${esc(v.nom)}" ${v.fichier ? '' : 'disabled'}>▶</button>
       <div class="txt"><b>${esc(v.nom)}</b><small>${esc(v.note || '')}${v.fichier || v.groupe === 'luc' || /anglais/.test(v.note || '') ? '' : ' · pas d\'échantillon gratuit'}</small>${q.length ? `<em>Voix de : ${esc(q.join(', '))}</em>` : ''}</div>
       ${v.hz ? `<span class="vx-hz">${v.hz} Hz</span>` : ''}${v.ecoute ? '' : `<button type="button" class="etoile" data-e="${esc(v.id)}" aria-pressed="${ret}" aria-label="Garder ${esc(v.nom)}">${ret ? '★' : '☆'}</button>`}</div>`;
@@ -11000,7 +11032,8 @@ function rendreVoix(){
   vxResume();
   box.querySelectorAll('details.vx-src').forEach(d => d.addEventListener('toggle', () => { VX.ouverts[d.dataset.g] = d.open; }));
   box.querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { const id = b.dataset.j, v = VOIX.find(x => x.id === id);
-    if(VX.el === b) return vxArreter(); if(vxReglages().some(r => r.id === id)) return vxJouer(id, b); if(v && v.fichier){ VX.regl = ''; vxJouer(v.id, b); } }; });
+    if(VX.el === b) return vxArreter(); if(vxReglages().some(r => r.id === id)) return vxJouer(id, b); if(v && (v.fichier || (v.groupe === 'openai' && oaSrv.gardee))){ VX.regl = ''; vxJouer(v.id, b); } }; });
+  if(cle && IA_SRV && !oaSrv.vu) oaEtat().then(() => { if(oaSrv.gardee && $('p-voix') && !$('p-voix').hidden) rendreVoix(); });
   let tempo;
   [['vxVitesse', 'vitesse'], ['vxHauteur', 'hauteur']].forEach(([i, k]) => { $(i).oninput = ev => { VX[k] = +ev.target.value; vxResume(); clearTimeout(tempo); if(VX.choisie) tempo = setTimeout(() => { const g = VX.regl; vxJouer(VX.choisie).then(() => { VX.regl = g; vxResume(); }); VX.regl = g; }, 350); }; });
   box.querySelectorAll('[data-vr]').forEach(b => { b.onclick = () => { const k = b.dataset.vr, z = $(k === 'vitesse' ? 'vxVitesse' : 'vxHauteur'); z.value = k === 'vitesse' ? 1 : 0; z.oninput({target: z}); }; });
