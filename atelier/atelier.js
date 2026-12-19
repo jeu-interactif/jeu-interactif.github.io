@@ -3688,6 +3688,12 @@ function brancherV107(p, box, X){
   const opts = [['', 'Aucun (je choisis chaque image)']].concat(chapsOrdre().map(c => [c.id, nomChap(n, c.id), imagesChap(c.id).length + ' image' + (imagesChap(c.id).length > 1 ? 's' : '')]));
   liste(d, opts, S.chapitre || '', v => { S.chapitre = v; if(v){ const L = imagesChap(v).slice(0, E.MAXI_SERIE || 13), av = S.images || [];
       S.images = L.map((im, k) => ({image: im.id, idee: (av[k] && av[k].idee) || im.nom || ''})); } changer(true); rendreQ(p); }); }
+/* V123.33 (Luc, 19/12 : « quand je clique sur les photos 1, 2, 3, 4, impossible de pouvoir les sélectionner […] l'objectif, c'était quand même de pouvoir changer la dimension
+   intérieure […] l'encadré qui cache la photo […] le faire glisser […] c'est partout que je le veux ») : chaque image de la série : la voir sur le téléphone, sa taille intérieure, son cadrage */
+function coteSerieV12333(S, z, k){ const zm = z.zoom || 100;
+  return `<div class="q-serie-cote"><button type="button" class="petit${S.vue === k ? ' on' : ''}" data-a="svue:${k}" aria-pressed="${S.vue === k}">${S.vue === k ? '✓ Sur le téléphone' : '👁 La voir sur le téléphone'}</button>`
+    + `<span class="lib-pas">Intérieur</span><span class="rangee"><button type="button" class="petit" data-a="szoom:${k}:-">−</button><b>${zm} %</b><button type="button" class="petit" data-a="szoom:${k}:+">＋</button></span>`
+    + `<span class="lib-pas">Dans le cadre</span><span class="joy" role="group" aria-label="La photo dans son cadre">${['h:▲', 'g:◀', 'c:⊙', 'd:▶', 'b:▼'].map(t => `<button type="button" data-a="spos:${k}:${t[0]}">${t.slice(2)}</button>`).join('')}</span></div>`; }
 function qDessin(X){ const R = X.reponse, E = QE(), S = R.serie || {images: []}, cl = R.clavier, N = (+R.essais || 7) + 1;
   let h = `<div class="champ"><span class="lib">Le dessin</span><div class="seg">${Object.entries(E.DESSINS_P || {}).map(([k, t]) => qPuce('pdessin:' + k, (R.dessin || 'potence') === k, esc(t))).join('')}</div></div>`;
   if(cl === 'lettres' || R.dessin === 'serie') h += `<div class="champ"><span class="lib">Les erreurs permises</span><div class="seg">${[3, 4, 5, 6, 7, 8, 10].map(v => qPuce('essais:' + v, R.essais === v, String(v))).join('')}</div></div>`;
@@ -3700,9 +3706,11 @@ function qDessin(X){ const R = X.reponse, E = QE(), S = R.serie || {images: []},
     + `<div class="champ"><span class="lib" id="qSChapL">Prendre un chapitre de la galerie</span><div class="q-liste" data-schap="1" data-lab="qSChapL"></div></div>`   // V107 : une série réutilisable
     + qChamp('À la catastrophe (le message)', 'reponse.serie.fin', S.fin || '');
   if(S.images.length && S.images.length < N) h += `<p class="q-etat">La série a ${S.images.length} image${S.images.length > 1 ? 's' : ''} pour ${N - 1} erreurs permises : il en faudrait ${N} ; certaines resteront plus longtemps.</p>`;
+  h += `<div class="champ"><span class="lib">La pastille sur l’image</span><span class="joy" role="group" aria-label="Déplacer la pastille">${['h:▲', 'g:◀', 'c:⊙', 'd:▶', 'b:▼'].map(t => `<button type="button" data-a="spast:0:${t[0]}">${t.slice(2)}</button>`).join('')}</span></div>`;   // V123.33
   h += `<span class="lib">Les images, dans l’ordre (${S.images.length})</span>`;
   S.images.forEach((z, k) => { h += `<div class="q-perso q-case"><p class="q-case-n">${k + 1}${k === 0 ? ' (au départ)' : k === S.images.length - 1 ? ' (la catastrophe)' : ''}</p>`
-    + casePh({act: 'sim:' + k, im: z.image, sorte: 'image', ouvert: qPhoto === 'sim:' + k, lib: 'Son image', idee: {attr: `data-k="reponse.serie.images.${k}.idee"`, v: z.idee, ph: 'Ce qu’elle montre'}, sans: 'simsans:' + k, galerie: qGalerie('sim:' + k, z.image)})
+    + casePh({act: 'sim:' + k, im: z.image, sorte: 'image', ouvert: qPhoto === 'sim:' + k, lib: 'Son image', idee: {attr: `data-k="reponse.serie.images.${k}.idee"`, v: z.idee, ph: 'Ce qu’elle montre'}, sans: 'simsans:' + k, galerie: qGalerie('sim:' + k, z.image),
+      cote: z.image ? coteSerieV12333(S, z, k) : ''})
     + `<div class="rangee"><button type="button" class="petit" data-a="sim^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit danger" data-a="sim-:${k}">Retirer</button></div></div>`; });
   h += '<div class="rangee">' + (S.images.length < (E.MAXI_SERIE || 13) ? '<button type="button" class="petit" data-a="sim+">＋ Une image</button>' : '')
     + (S.images.length < N ? `<button type="button" class="petit" data-a="simN">＋ Les ${N - S.images.length} qui manquent (📷 À faire)</button>` : '')
@@ -5470,6 +5478,11 @@ function brancherQ(){
     else if(act === 'sim-'){ X.reponse.serie.images.splice(k, 1); }
     else if(act === 'sim^'){ const L = X.reponse.serie.images; if(k > 0) [L[k - 1], L[k]] = [L[k], L[k - 1]]; }
     else if(act === 'sim'){ const id = 'sim:' + k; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
+    else if(act === 'svue'){ X.reponse.serie.vue = X.reponse.serie.vue === k ? -1 : k; }   // V123.33
+    else if(act === 'szoom'){ const z = X.reponse.serie.images[k]; if(z){ const v = Math.max(100, Math.min(400, (z.zoom || 100) + (y === '-' ? -10 : 10))); if(v === 100) delete z.zoom; else z.zoom = v; X.reponse.serie.vue = k; } }
+    else if(act === 'spos'){ const z = X.reponse.serie.images[k]; if(z){ const cx = z.cx == null ? 50 : z.cx, cy = z.cy == null ? 50 : z.cy;
+      if(y === 'c'){ delete z.cx; delete z.cy; } else { z.cx = Math.max(0, Math.min(100, cx + (y === 'g' ? -5 : y === 'd' ? 5 : 0))); z.cy = Math.max(0, Math.min(100, cy + (y === 'h' ? -5 : y === 'b' ? 5 : 0))); } X.reponse.serie.vue = k; } }
+    else if(act === 'spast'){ const S = X.reponse.serie, q = S.pastille || {x: 82, y: 10}; if(y === 'c') S.pastille = null; else S.pastille = {x: Math.max(4, Math.min(96, q.x + (y === 'g' ? -4 : y === 'd' ? 4 : 0))), y: Math.max(4, Math.min(96, q.y + (y === 'h' ? -4 : y === 'b' ? 4 : 0)))}; }
     else if(act === 'simsans'){ const z = X.reponse.serie.images[k]; if(z) z.image = ''; }
     else if(act === 'sflow'){ const S = X.reponse.serie; copier(demandeSerie({n: Math.max(S.images.length, (+X.reponse.essais || 7) + 1), sujet: X.titre, etapes: S.images.map(z => z.idee)}), 'La demande est copiée : colle-la dans ChatGPT, puis dans Flow'); return; }
     else if(act === 'vfois'){ qSetV(X, 'video', 'fois', k); }   // V106 : la vidéo vue N fois
@@ -10104,7 +10117,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12332', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12333', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10349,7 +10362,7 @@ function hibouAccueilV12331(){ const G = 'g-v12331-hibou-accueil'; if(!P || !Arr
   if(r){ if(!String(r.question || '').trim()) r.question = 'Le nom de votre tour'; if(!Array.isArray(r.acceptes) || !r.acceptes.length) r.acceptes = ['COMETE', 'COMÈTE']; }
   changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); hibouSerieV12325(); hibouAccueilV12331(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12332', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12333', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
