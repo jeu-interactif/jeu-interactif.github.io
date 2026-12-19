@@ -7081,10 +7081,16 @@ function pions360(v){ const M = new Map(); [...v.querySelectorAll('[data-plv]')]
    UN seul côté de chaque sorte (trois-quarts face, profil, trois-quarts dos) et son reflet pour l'autre moitié : face → ¾ → profil → ¾ dos → dos → reflets → face. Toujours dans le même sens.
    « ⇄ L'autre côté » prend les images de l'autre côté si celles-ci sont mieux réussies. */
 let P360_COTE = 0;
-function pl360(v){ const L = pions360(v), g = v.querySelector('.pl-grand'); if(!g || L.length < 3) return;
+/* le sens d'une image : sa silhouette (canal alpha, 40×40) comparée à celle du profil et à son reflet ; on retourne celle qui regarde de l'autre côté */
+function masque(src){ return new Promise(ok => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try{ const c = document.createElement('canvas'); c.width = c.height = 40; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 40, 40);
+  const d = g.getImageData(0, 0, 40, 40).data, m = new Float32Array(1600); for(let i = 0; i < 1600; i++) m[i] = d[i * 4 + 3] / 255; ok(m); }catch(e){ ok(null); } }; im.onerror = () => ok(null); im.src = src; }); }
+const ressemble = (a, b, mir) => { let s = 0; for(let y = 0; y < 40; y++) for(let x = 0; x < 40; x++) s += a[y * 40 + x] * b[y * 40 + (mir ? 39 - x : x)]; return s; };
+async function sensDe(im, ref){ const a = await masque(srcImage(im)), b = ref && await masque(srcImage(ref)); if(!a || !b) return 0; return ressemble(a, b, true) > ressemble(a, b, false) ? 1 : 0; }
+async function pl360(v){ const L = pions360(v), g = v.querySelector('.pl-grand'); if(!g || L.length < 3) return;
   const lab = im => String(im.nom || '').replace(/^.*?—\s*/, '').replace('tourné à gauche', 'de profil gauche').replace('tourné à droite', 'de profil droit'), par = re => L.find(im => re.test(lab(im)));
   const A = P360_COTE ? [/trois quarts face droite/, /profil droit/, /trois quarts dos droit/] : [/trois quarts face gauche/, /profil gauche/, /trois quarts dos gauche/];
-  const face = par(/^Pion de face/), dos = par(/^Pion de dos/), [q, p, qd] = A.map(par), I = [[face, 0], [q, 0], [p, 0], [qd, 0], [dos, 0], [qd, 1], [p, 1], [q, 1]].filter(([im]) => im);
+  const face = par(/^Pion de face/), dos = par(/^Pion de dos/), [q, p, qd] = A.map(par), mq = q && p ? await sensDe(q, p) : 0, mqd = qd && p ? await sensDe(qd, p) : 0;   // chaque ¾ tourné du même côté que le profil
+  const I = [[face, 0], [q, mq], [p, 0], [qd, mqd], [dos, 0], [qd, 1 - mqd], [p, 1], [q, 1 - mq]].filter(([im]) => im);
   g.dataset.cur = ''; g.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="pl-gout"><button type="button" class="petit" data-p360c="1">⇄ L’autre côté</button></div><div class="p360">${I.map(([im, m], i) => `<img alt="" draggable="false" src="${esc(srcImage(im))}"${m ? ' style="transform:scaleX(-1)"' : ''}${i ? ' hidden' : ''}>`).join('')}</div><p>Son pion en 360°</p><small>Il tourne sur lui-même · glisse pour le faire tourner</small>`;
   g.hidden = false; const T = [...g.querySelectorAll('.p360 img')]; let k = 0, x0 = null, k0 = 0, auto = true;
   g.querySelector('[data-p360c]').onclick = e => { e.stopPropagation(); P360_COTE = 1 - P360_COTE; pl360(v); };
