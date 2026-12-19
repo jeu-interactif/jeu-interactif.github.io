@@ -10125,7 +10125,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12334', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10369,8 +10369,20 @@ function hibouAccueilV12331(){ const G = 'g-v12331-hibou-accueil'; if(!P || !Arr
   const r = p.enigme && p.enigme.plus && (p.enigme.plus.reponses || []).find(x => x && x.nom === 'La tour des nouveaux');
   if(r){ if(!String(r.question || '').trim()) r.question = 'Le nom de votre tour'; if(!Array.isArray(r.acceptes) || !r.acceptes.length) r.acceptes = ['COMETE', 'COMÈTE']; }
   changer(true); }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); hibouSerieV12325(); hibouAccueilV12331(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12334', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+/* V123.35 (Luc, 19/12 : « est-ce que tu es en train d'améliorer les énigmes et les textes […] Je parle déjà actuellement pour la formule qui ouvre la porte ») : les indices
+   suivent la nouvelle formule (plus de « tour Étoile » ni de « nom gravé », que plus rien ne montre) : 1. le hibou renvoie au mot de Karine ; 2. la girouette de gauche et ce qui se lève
+   au-dessus ; 3. la solution, avec les points de la plaque */
+function hibouIndicesV12335(){ const G = 'g-v12335-hibou-indices'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return;
+  const j = P.jeux.find(x => x.id === 'j-exemple-jeano'), p = j && (j.pages || []).find(x => x.id === 'pg-xj-hibou'), X = p && p.enigme; if(!X) return; P.graines.push(G);
+  const I = Array.isArray(X.indices) ? X.indices : (X.indices = []);
+  if(/tour Étoile/.test(I[1] || '')) I[1] = 'Regardez la girouette de la tour de gauche : quelle forme a-t-elle ? Et que voit-on se lever juste au-dessus, le soir ?';
+  if(/nom gravé|PLUME ÉTOILE LUNE/.test(I[2] || '')) I[2] = 'La formule : PLUME ÉTOILE LUNE (5, 6 et 4 lettres, comme les points de la plaque). Votre tour : celle de droite, où le soleil se couche : la tour COMÈTE.';
+  const F = X.indicesF || [];
+  if(F[0] && F[0].son && /tombe de mes ailes/.test(F[0].son.texte || '')) F[0].son.texte = 'Hou hou… Mon premier mot ? Relisez le mot de Karine : on le trempe dans l’encre pour écrire les sortilèges. Et votre tour ? Celle où le soleil se couche.';
+  if(F[1] && /tour Étoile/.test(F[1].idee || '')) F[1].idee = 'La cour au coucher du soleil : la girouette dorée en forme d’étoile, sur la tour de gauche ; juste au-dessus, un fin croissant de lune pâle se lève.';
+  changer(true); }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); fichesDepuisCases(); return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
