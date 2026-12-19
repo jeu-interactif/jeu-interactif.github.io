@@ -3700,9 +3700,16 @@ function brancherV107(p, box, X){
 /* V123.33 (Luc, 19/12 : « quand je clique sur les photos 1, 2, 3, 4, impossible de pouvoir les sélectionner […] l'objectif, c'était quand même de pouvoir changer la dimension
    intérieure […] l'encadré qui cache la photo […] le faire glisser […] c'est partout que je le veux ») : chaque image de la série : la voir sur le téléphone, sa taille intérieure, son cadrage */
 function coteSerieV12333(S, z, k){ const zm = z.zoom || 100;
-  return `<div class="q-serie-cote"><button type="button" class="petit${S.vue === k ? ' on' : ''}" data-a="svue:${k}" aria-pressed="${S.vue === k}">${S.vue === k ? '✓ Sur le téléphone' : '👁 La voir sur le téléphone'}</button>`
-    + `<span class="lib-pas">Intérieur</span><span class="rangee"><button type="button" class="petit" data-a="szoom:${k}:-">−</button><b>${zm} %</b><button type="button" class="petit" data-a="szoom:${k}:+">＋</button></span>`
-    + `<span class="lib-pas">Dans le cadre</span><span class="joy" role="group" aria-label="La photo dans son cadre">${['h:▲', 'g:◀', 'c:⊙', 'd:▶', 'b:▼'].map(t => `<button type="button" data-a="spos:${k}:${t[0]}">${t.slice(2)}</button>`).join('')}</span></div>`; }
+  return `<div class="q-serie-cote" data-sk="${k}"><div class="sc-l"><button type="button" class="petit${S.vue === k ? ' on' : ''}" data-a="svue:${k}" aria-pressed="${S.vue === k}">${S.vue === k ? '✓ Sur le téléphone' : '👁 La voir sur le téléphone'}</button></div>`
+    + `<div class="sc-l"><span class="lib-pas">Intérieur</span><button type="button" class="petit" data-a="szoom:${k}:-" aria-label="Plus petite">−</button><b class="sc-z">${zm} %</b><button type="button" class="petit" data-a="szoom:${k}:+" aria-label="Plus grande">＋</button>`
+    + `<span class="lib-pas sc-cad">Dans le cadre</span><span class="joy" role="group" aria-label="La photo dans son cadre">${['h:▲', 'g:◀', 'c:⊙', 'd:▶', 'b:▼'].map(t => `<button type="button" class="ot-b" data-a="spos:${k}:${t[0]}">${t.slice(2)}</button>`).join('')}</span></div></div>`; }
+/* V123.38 (Luc, 19/12 : « Quand je clique dans la case 4, ça reste souvent dans la case 3 […] trop de scintillements ») : ces touches ne redessinent plus
+   tout le dossier (il sautait, le clic suivant tombait sur la case d'au-dessus) : seules les touches des images changent, et l'image touchée passe sur le téléphone. */
+function majSerieCote(p){ const S = p.enigme && p.enigme.reponse && p.enigme.reponse.serie; if(!S) return;
+  document.querySelectorAll('.q-serie-cote[data-sk]').forEach(el => { const k = +el.dataset.sk, z = S.images[k]; if(z) el.outerHTML = coteSerieV12333(S, z, k); });
+  document.querySelectorAll('.q-case').forEach((c, k) => c.classList.toggle('sc-vue', S.vue === k));
+  setTimeout(() => { try{ const f = document.querySelector('#apercu iframe, iframe'), d = f && f.contentDocument, z = d && d.querySelector('[data-b="reponse"] .rp-dessin, [data-b="reponse"] img, [data-b="reponse"]');
+    if(z) z.scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(e){} }, 250); }
 function qDessin(X){ const R = X.reponse, E = QE(), S = R.serie || {images: []}, cl = R.clavier, N = (+R.essais || 7) + 1;
   let h = `<div class="champ"><span class="lib">Le dessin</span><div class="seg">${Object.entries(E.DESSINS_P || {}).map(([k, t]) => qPuce('pdessin:' + k, (R.dessin || 'potence') === k, esc(t))).join('')}</div></div>`;
   if(cl === 'lettres' || R.dessin === 'serie') h += `<div class="champ"><span class="lib">Les erreurs permises</span><div class="seg">${[3, 4, 5, 6, 7, 8, 10].map(v => qPuce('essais:' + v, R.essais === v, String(v))).join('')}</div></div>`;
@@ -3717,7 +3724,7 @@ function qDessin(X){ const R = X.reponse, E = QE(), S = R.serie || {images: []},
   if(S.images.length && S.images.length < N) h += `<p class="q-etat">La série a ${S.images.length} image${S.images.length > 1 ? 's' : ''} pour ${N - 1} erreurs permises : il en faudrait ${N} ; certaines resteront plus longtemps.</p>`;
   h += `<div class="champ"><span class="lib">La pastille sur l’image</span><span class="joy" role="group" aria-label="Déplacer la pastille">${['h:▲', 'g:◀', 'c:⊙', 'd:▶', 'b:▼'].map(t => `<button type="button" data-a="spast:0:${t[0]}">${t.slice(2)}</button>`).join('')}</span></div>`;   // V123.33
   h += `<span class="lib">Les images, dans l’ordre (${S.images.length})</span>`;
-  S.images.forEach((z, k) => { h += `<div class="q-perso q-case"><p class="q-case-n">${k + 1}${k === 0 ? ' (au départ)' : k === S.images.length - 1 ? ' (la catastrophe)' : ''}</p>`
+  S.images.forEach((z, k) => { h += `<div class="q-perso q-case${S.vue === k ? ' sc-vue' : ''}"><p class="q-case-n">${k + 1}${k === 0 ? ' (au départ)' : k === S.images.length - 1 ? ' (la catastrophe)' : ''}</p>`
     + casePh({act: 'sim:' + k, im: z.image, sorte: 'image', ouvert: qPhoto === 'sim:' + k, lib: 'Son image', idee: {attr: `data-k="reponse.serie.images.${k}.idee"`, v: z.idee, ph: 'Ce qu’elle montre'}, sans: 'simsans:' + k, galerie: qGalerie('sim:' + k, z.image),
       cote: z.image ? coteSerieV12333(S, z, k) : ''})
     + `<div class="rangee"><button type="button" class="petit" data-a="sim^:${k}"${k ? '' : ' disabled'}>↑</button><button type="button" class="petit danger" data-a="sim-:${k}">Retirer</button></div></div>`; });
@@ -4182,7 +4189,9 @@ function dossierQ(p, X, b){
       + `<span class="q-fl"><button type="button" data-a="haut" aria-label="Plus haut"${i <= 0 ? ' disabled' : ''}>↑</button><button type="button" data-a="bas" aria-label="Plus bas"${i >= X.blocs.length - 1 ? ' disabled' : ''}>↓</button></span>`) + '</div>';
   const plan = X.modele === 'plan', aide = b.id === 'reponse' && X.modele === 'cartes' ? AIDE_REPONSE_CARTES : b.id === 'reponse' && X.modele === 'ordre' ? AIDE_REPONSE_ORDRE : b.id === 'reponse' && !plan ? AIDE_REPONSE_SIMPLE : AIDE_BLOC[b.id];
   if(aide) h += `<p class="q-aide q-aide-bloc">${esc(aide)}</p>`;
-  if(b.id === 'titre') h += qChamp('Le titre', 'titre', X.titre);   // V64 : plus d'étiquettes
+  if(/^reponse[234]$/.test(b.id)){ const i = +b.id.slice(7) - 2, r = (X.plus.reponses || [])[i];   // V123.38 : la case à part d'une énigme rajoutée
+    h += r ? qRepUne(r, i, r.enigme ? 'Énigme ' + (i + 2) : 'Réponse ' + (i + 2)) : '<p class="q-aide">Il n’y a plus d’énigme rajoutée pour cette case.</p>'; }
+  else if(b.id === 'titre') h += qChamp('Le titre', 'titre', X.titre);   // V64 : plus d'étiquettes
   else if(b.id === 'photo'){ const V = qVers(X, 'photo')[qVi(X, 'photo')];   // V68 : la photo ouverte
     h += qOnglets(X, 'photo') + casePh({act: 'photo', im: V.v.photo, sorte: 'photo', ouvert: qPhoto === 'photo', idee: {attr: `data-k="${V.ki}"`, v: V.v.idee}, sans: 'sansphoto', galerie: qGalerie('photo', V.v.photo), plus: qPlusB(X, 'photo'), cote: V.v.photo && elBloc(p, 'photo') ? intHtml() : ''}); }
   else if(b.id === 'texte'){ const L = qVers(X, 'texte'), V = L[qVi(X, 'texte')];   // V68 : une seule : « Le texte ＋ » ; plusieurs : les onglets, puis la case du texte ouvert
@@ -5069,17 +5078,29 @@ function brancherPres(p, eb, pre, suite){   // la taille, la largeur, la hauteur
    « Réponse 1 », « Réponse 2 », qui commence par « Quel type de réponse désirez-vous ? ») : X.plus.reponses (moteur : Enigmes.normaliser) ; enigme: true = une énigme de plus du tableau */
 const TYPES_REP = [['texte', 'Une réponse écrite'], ['chiffres', 'Un code en chiffres']];
 const repsPlus = X => (X.plus && X.plus.reponses || []).map((r, i) => ({r, i}));
+/* V123.38 (Luc, 19/12 : « elle aurait dû être dans la case énigme numéro 2. Comme ça, je pouvais aussi la décaler […] la réponse de l'énigme numéro 2 […] téléphone numéro 3 ») :
+   une énigme ou une réponse rajoutée a sa case à elle (bloc reponse2…4 du moteur) : on la déplace, on la donne à un téléphone (Répartir) ; au départ juste sous « La réponse » */
+let PAGE_SEP = null;
+const repSeparee = (r, i) => { const p = PAGE_SEP, b = p && p.enigme && (p.enigme.blocs || []).find(z => z.id === 'reponse' + (i + 2)); return !!(b && !b.cache); };
+function separerRep(p, i, oui){ const X = p.enigme, id = 'reponse' + (i + 2), b = (X.blocs || []).find(z => z.id === id); if(!b) return;
+  b.cache = !oui; delete b.neuf; assurerBlocs(p); const e = elBloc(p, id), er = elBloc(p, 'reponse'); if(!e) return;
+  if(oui) ['tel', 'pc'].forEach(f => { p.mises = p.mises || {tel: {}, pc: {}}; const M0 = p.mises[f] = p.mises[f] || {}, mr = er && M0[er.id];
+    const avant = Object.keys(M0).filter(k => /^reponse[234]$/.test((p.elements.find(x => x.id === k) || {}).bloc || '') && k !== e.id && !(X.blocs.find(z => z.id === (p.elements.find(x => x.id === k) || {}).bloc) || {}).cache).map(k => M0[k]);
+    const bas = [mr].concat(avant).filter(Boolean).reduce((m, z) => Math.max(m, (+z.y || 0) + (+z.h || 0)), 0);
+    if(!M0[e.id] || !e.place) M0[e.id] = Object.assign({}, mr || {x: 4, l: 92, z: 0, taille: 16}, {y: +(bas + 1.5).toFixed(1), h: 14}); e.place = 1; }); }
 function qRepUne(r, i, titre){
   if(r.enq) return `<div class="q-rp" data-rpi="${i}">${qTitre(titre)}`   // V98 : une énigme entière : sa sorte, ce qu'on lit au-dessus, puis elle-même
     + `<div class="champ"><span class="lib">Quel type de réponse désirez-vous ?</span><div data-rptype="${i}"></div></div>`
     + qChamp('Ce qui est écrit au-dessus', `plus.reponses.${i}.question`, r.question)
     + `<div class="onglets-dos q-fenp q-sous-o" role="tablist" aria-label="${esc(titre)}"><button type="button" role="tab" class="dos" data-a="fenp:sous:${i}">Ouvrir ${esc(titre.replace(/^É/, 'l’é'))}</button></div>`
+    + `<div class="champ"><span class="lib">Sa case</span><div class="seg">${qPuce('rpsep:' + i + ':non', !repSeparee(r, i), 'Dans « La réponse »')}${qPuce('rpsep:' + i + ':oui', repSeparee(r, i), 'À part : à déplacer, sur un autre téléphone')}</div></div>`
     + `<div class="rangee"><button type="button" class="petit" data-a="rpRetire:${i}">Retirer cette énigme</button></div></div>`;
   return `<div class="q-rp" data-rpi="${i}">${qTitre(titre)}`
     + `<div class="champ"><span class="lib">Quel type de réponse désirez-vous ?</span><div data-rptype="${i}"></div></div>`
     + qChamp('La question', `plus.reponses.${i}.question`, r.question)
     + `<div class="champ"><span class="lib">Les bonnes réponses (séparées par une virgule)</span><input type="text" data-rpok="${i}" value="${esc(r.acceptes.join(', '))}" placeholder="${r.type === 'chiffres' ? 'ex. : 1203' : 'ex. : coffre, le coffre'}"></div>`
     + qChamp('La touche', `plus.reponses.${i}.bouton`, r.bouton)
+    + `<div class="champ"><span class="lib">Sa case</span><div class="seg">${qPuce('rpsep:' + i + ':non', !repSeparee(r, i), 'Dans « La réponse »')}${qPuce('rpsep:' + i + ':oui', repSeparee(r, i), 'À part : à déplacer, sur un autre téléphone')}</div></div>`
     + `<div class="rangee"><button type="button" class="petit" data-a="rpRetire:${i}">Retirer ${r.enigme ? 'cette énigme' : 'cette réponse'}</button></div></div>`;
 }
 function qRepPlus(X){
@@ -5177,7 +5198,7 @@ function rendreQVide(p){   // V99 (Luc) : un tableau sans énigme : « Énigme 1
     famille = 'enigme'; qPage = ''; qOuvert = 'enigmes'; changer(true); rendreCote(); rendrePanneau(); appliquer(); });
 }
 function rendreQ(p){
-  const box = $('pgEnigme'), E = QE(); if(!box || !E) return;
+  const box = $('pgEnigme'), E = QE(); if(!box || !E) return; try{ PAGE_SEP = (FENW && typeof pageReelle === 'function' && pageReelle()) || p; }catch(e){ PAGE_SEP = p; }
   if(qPage !== p.id){ qPage = p.id; qSol = false; qPhoto = ''; qOutil = ''; msgVu = ''; qVar = {}; indOuv = -1; fenPh = ''; const e0 = elCourant(); qOuvert = e0 && e0.type === 'bloc' ? e0.bloc : ''; }   // V37 : un bloc choisi dans l'aperçu
   p.enigme = E.normaliser(p.enigme); assurerFenP(p, fenCles(p.enigme));   // V97 : ses fenêtres, faites comme des pages
   if(assurerVideoTexte(p)) changer(true);   // V97 : plus de texte attaché à la vidéo : un texte de la page
@@ -5192,7 +5213,7 @@ function rendreQ(p){
   const enqs = [{n: 1, i: -1}].concat(repsPlus(XR).filter(z => z.r.enigme).map((z, k) => ({n: k + 2, i: z.i})));
   const haut = $('panneau').scrollTop;
   const nomQ = q ? q.nom || 'Sans nom' : X.source ? (X.titre || '').trim() : '';   // une énigme vierge : « Choisir l’énigme »   // V86 : sans énigme de la galerie, son titre
-  const ligneQ = (b, k) => `<div class="q-ligne${b.cache ? ' cache' : ''}${b.id === qOuvert ? ' ouvert' : ''}" data-b="${b.id}">`
+  const ligneQ = (b, k) => /^reponse[234]$/.test(b.id) && (SOUS || !(X.plus.reponses || [])[+b.id.slice(7) - 2]) ? '' : `<div class="q-ligne${b.cache ? ' cache' : ''}${b.id === qOuvert ? ' ouvert' : ''}" data-b="${b.id}">`
       + `<button type="button" class="q-btn" aria-expanded="${b.id === qOuvert}"><span class="q-nom">${esc(E.NOMS[b.id])}</span>${b.cache ? '<small>caché</small>' : ''}</button>`
       + (b.id === qOuvert ? `<div class="dossier q-dos">${dossierQ(p, X, b)}${SOUS || sansBlocQ(p, b.id) ? '' : ligneBloque(p, elBloc(p, b.id))}</div>` : '') + '</div>';   // V100 : « Bloquer à sa place »
   const tronc = XR.blocs.filter(b => Q_TRONC.includes(b.id));
@@ -5205,7 +5226,8 @@ function rendreQ(p){
       + (repsPlus(XR).length < 3 ? '<button type="button" class="dos ajout" data-qenq="plus" aria-label="Rajouter une énigme" title="Rajouter une énigme">＋</button>' : '') + '</div>'
     + `<div class="dossier q-enq-d"><div class="onglets-dos ouvert q-enq-s" role="tablist" aria-label="Énigme ${(enqs.find(z => z.i === ici) || {n: 1}).n}">${[['enigme', 'Énigme'], ['reponse', 'La réponse'], ['pieges', 'Les pièges'], ['indices', 'Les indices']].map(([v, t]) => `<button type="button" role="tab" class="dos" aria-selected="${ong === v}" data-qong="${v}">${t}</button>`).join('')}</div>`
     + `<div class="dossier q-enq-p">`
-    + pan('enigme', `<div class="dos-tete"><span><b class="dos-sorte">Énigme ${(enqs.find(z => z.i === ici) || {n: 1}).n}</b></span><button type="button" class="dos-suppr" data-qsupp="1" title="${SOUS || !enqs[1] ? 'Supprimer cette énigme' : 'Supprimer cette énigme : l’Énigme 2 prend sa place'}">Supprimer</button></div>`   // V99 : « Supprimer » dans l'onglet, comme pour les autres éléments
+    + pan('enigme', `<div class="dos-tete"><span><b class="dos-sorte">Énigme ${(enqs.find(z => z.i === ici) || {n: 1}).n}</b></span><button type="button" class="dos-suppr" data-qsupp="1" title="${SOUS || !enqs[1] ? 'Supprimer cette énigme' : 'Supprimer cette énigme : l’Énigme 2 prend sa place'}">Supprimer</button></div>`
+      + (SOUS && FENW && (XR.plus.reponses || [])[FENW.k] ? (PAGE_SEP = pageReelle() || PAGE_SEP, `<div class="champ"><span class="lib">Sa case</span><div class="seg">${qPuce('rpsep:' + FENW.k + ':non', !repSeparee(XR.plus.reponses[FENW.k], FENW.k), 'Dans « La réponse » de l’énigme 1')}${qPuce('rpsep:' + FENW.k + ':oui', repSeparee(XR.plus.reponses[FENW.k], FENW.k), 'À part : à déplacer, sur un autre téléphone')}</div></div>`) : '')   // V99 : « Supprimer » dans l'onglet, comme pour les autres éléments
       + gal + (eB.length ? `<div class="q-blocs">${eB.map(ligneQ).join('')}</div>` : ''))
     + pan('reponse', rb ? `<div class="q-blocs">${ligneQ(rb, 0)}</div>` : '<p class="note">Ce plateau se gagne en le traversant : pas de réponse à écrire.</p>')
     + pan('pieges', pb ? `<div class="q-blocs">${ligneQ(pb, 0)}</div>` : '')
@@ -5264,6 +5286,7 @@ function brancherQ(){
   box.addEventListener('click', e => {
     const p = qPagePlan(); if(!p) return;
     const X = p.enigme, E = QE();
+    const rs = e.target.closest('[data-a^="rpsep:"]'); if(rs){ const [, i, v] = rs.dataset.a.split(':'), R = (FENW && FENW.cle === 'sous' && pageReelle()) || p; separerRep(R, +i, v === 'oui'); changer(true); rendreQ(p); appliquer(); return; }   // V123.38 : sa case à part
     const rpb = e.target.closest('[data-a=rpPlus],[data-a=enqPlus],[data-a^="rpRetire:"]');   // V86 : une réponse, une énigme de plus
     if(rpb){ const a = rpb.dataset.a; if(a === 'rpPlus' || a === 'enqPlus'){ ajouterRep(p, a === 'enqPlus'); return; }
       if(armerQ(rpb, rpb.textContent)) return; X.plus.reponses.splice(+a.split(':')[1], 1); if(qOuvert.indexOf('enq') === 0) qOuvert = ''; changer(true); rendreQ(p); return; }
@@ -5486,12 +5509,12 @@ function brancherQ(){
     else if(act === 'simN'){ const N = (+X.reponse.essais || 7) + 1; while(X.reponse.serie.images.length < N) X.reponse.serie.images.push({image: '', idee: ''}); }
     else if(act === 'sim-'){ X.reponse.serie.images.splice(k, 1); }
     else if(act === 'sim^'){ const L = X.reponse.serie.images; if(k > 0) [L[k - 1], L[k]] = [L[k], L[k - 1]]; }
-    else if(act === 'sim'){ const id = 'sim:' + k; qPhoto = qPhoto === id ? '' : id; rendreQ(p); return; }
-    else if(act === 'svue'){ X.reponse.serie.vue = X.reponse.serie.vue === k ? -1 : k; }   // V123.33
-    else if(act === 'szoom'){ const z = X.reponse.serie.images[k]; if(z){ const v = Math.max(100, Math.min(400, (z.zoom || 100) + (y === '-' ? -10 : 10))); if(v === 100) delete z.zoom; else z.zoom = v; X.reponse.serie.vue = k; } }
+    else if(act === 'sim'){ const id = 'sim:' + k; qPhoto = qPhoto === id ? '' : id; if(X.reponse.serie.images[k] && X.reponse.serie.images[k].image){ X.reponse.serie.vue = k; changer(); } rendreQ(p); return; }
+    else if(act === 'svue'){ X.reponse.serie.vue = k; changer(); majSerieCote(p); return; }   // V123.33 ; V123.38 : sans tout redessiner
+    else if(act === 'szoom'){ const z = X.reponse.serie.images[k]; if(z){ const v = Math.max(100, Math.min(400, (z.zoom || 100) + (y === '-' ? -10 : 10))); if(v === 100) delete z.zoom; else z.zoom = v; X.reponse.serie.vue = k; } changer(); majSerieCote(p); return; }
     else if(act === 'spos'){ const z = X.reponse.serie.images[k]; if(z){ const cx = z.cx == null ? 50 : z.cx, cy = z.cy == null ? 50 : z.cy;
-      if(y === 'c'){ delete z.cx; delete z.cy; } else { z.cx = Math.max(0, Math.min(100, cx + (y === 'g' ? -5 : y === 'd' ? 5 : 0))); z.cy = Math.max(0, Math.min(100, cy + (y === 'h' ? -5 : y === 'b' ? 5 : 0))); } X.reponse.serie.vue = k; } }
-    else if(act === 'spast'){ const S = X.reponse.serie, q = S.pastille || {x: 82, y: 10}; if(y === 'c') S.pastille = null; else S.pastille = {x: Math.max(4, Math.min(96, q.x + (y === 'g' ? -4 : y === 'd' ? 4 : 0))), y: Math.max(4, Math.min(96, q.y + (y === 'h' ? -4 : y === 'b' ? 4 : 0)))}; }
+      if(y === 'c'){ delete z.cx; delete z.cy; } else { z.cx = Math.max(0, Math.min(100, cx + (y === 'g' ? -5 : y === 'd' ? 5 : 0))); z.cy = Math.max(0, Math.min(100, cy + (y === 'h' ? -5 : y === 'b' ? 5 : 0))); } X.reponse.serie.vue = k; } changer(); majSerieCote(p); return; }
+    else if(act === 'spast'){ const S = X.reponse.serie, q = S.pastille || {x: 82, y: 10}; if(y === 'c') S.pastille = null; else S.pastille = {x: Math.max(4, Math.min(96, q.x + (y === 'g' ? -4 : y === 'd' ? 4 : 0))), y: Math.max(4, Math.min(96, q.y + (y === 'h' ? -4 : y === 'b' ? 4 : 0)))}; changer(); return; }
     else if(act === 'simsans'){ const z = X.reponse.serie.images[k]; if(z) z.image = ''; }
     else if(act === 'sflow'){ const S = X.reponse.serie; copier(demandeSerie({n: Math.max(S.images.length, (+X.reponse.essais || 7) + 1), sujet: X.titre, etapes: S.images.map(z => z.idee)}), 'La demande est copiée : colle-la dans ChatGPT, puis dans Flow'); return; }
     else if(act === 'vfois'){ qSetV(X, 'video', 'fois', k); }   // V106 : la vidéo vue N fois
@@ -10383,11 +10406,15 @@ function hibouIndicesV12335(){ const G = 'g-v12335-hibou-indices'; if(!P || !Arr
   if(F[1] && /tour Étoile/.test(F[1].idee || '')) F[1].idee = 'La cour au coucher du soleil : la girouette dorée en forme d’étoile, sur la tour de gauche ; juste au-dessus, un fin croissant de lune pâle se lève.';
   changer(true); }
 /* V123.37 (Luc, 19/12 : « la voix d'Adrien […] Piper TTS, Tom, avec 2 demi-tons au-dessus, et la vitesse 1,2 ») : son réglage gardé sous le nom « Voix Adrien », une fois. */
+/* V123.38 (Luc, 19/12) : « Le nom de votre tour » (La formule du hibou) dans sa propre case, sous le pendu, une fois */
+function tourAPartV12338(){ const G = 'g-v12338-tour-a-part'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return;
+  const j = P.jeux.find(x => x.id === 'j-exemple-jeano'), p = j && (j.pages || []).find(x => x.id === 'pg-xj-hibou'); if(!p || !p.enigme) return; P.graines.push(G);
+  try{ p.enigme = Enigmes.normaliser(p.enigme); const i = (p.enigme.plus.reponses || []).findIndex(r => r && /tour/i.test((r.nom || '') + ' ' + (r.question || ''))); if(i >= 0 && i < 3) separerRep(p, i, true); }catch(e){} }
 function voixAdrienV12337(){ const G = 'g-v12337-voix-adrien'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G);
   P.voix = P.voix || {retenues: []}; const R = P.voix.reglages = Array.isArray(P.voix.reglages) ? P.voix.reglages : [];
   if(!R.some(r => /adrien/i.test(r.nom || ''))) R.push({id: 'r-voix-adrien', nom: 'Voix Adrien', base: 'piper-tom-medium', vitesse: 1.2, hauteur: 2});
 }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); fichesDepuisCases(); return; }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
   let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });

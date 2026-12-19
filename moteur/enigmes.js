@@ -22,11 +22,11 @@ const MOINS = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-m
 const NOMS = {titre: 'Le titre',   // V64 : plus d'étiquettes (Luc : « j'en ai pas besoin »)
                photo: 'La photo', texte: 'Le texte', son: 'La bande sonore', video: 'La vidéo', regles: 'Les règles', heures: 'Les heures', plan: 'Le plan',
               temoignages: 'Les témoignages', carnet: 'Le carnet', reponse: 'La réponse', indices: 'Les indices', pions: 'Les pions à placer', etat: 'Les messages du plan',
-              cartes: 'Les cartes', ordre: 'À remettre dans l’ordre', grille: 'Le plateau', pieges: 'Les pièges', coupe: 'La feuille découpée', code: 'Le message codé'};   // V73   // V47 ; V48 : le plateau
-const BLOCS = {plan: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'code', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'pieges', 'reponse', 'indices'],   // V73 : « Les pièges », avant « La réponse »   // V39 : les pions à placer et les messages du plan, à part du plan
-               simple: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'code', 'pieges', 'reponse', 'indices'],
-               cartes: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'code', 'cartes', 'pieges', 'reponse', 'indices'],   // V47 : des cartes à écarter, comme « Qui est-ce ? »
-               ordre: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'code', 'ordre', 'pieges', 'reponse', 'indices'],   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
+              cartes: 'Les cartes', ordre: 'À remettre dans l’ordre', grille: 'Le plateau', pieges: 'Les pièges', coupe: 'La feuille découpée', code: 'Le message codé', reponse2: 'Énigme 2 (sa case)', reponse3: 'Énigme 3 (sa case)', reponse4: 'Énigme 4 (sa case)'};   // V73   // V47 ; V48 : le plateau
+const BLOCS = {plan: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'code', 'regles', 'heures', 'plan', 'pions', 'etat', 'temoignages', 'carnet', 'pieges', 'reponse', 'reponse2', 'reponse3', 'reponse4', 'indices'],   // V73 : « Les pièges », avant « La réponse »   // V39 : les pions à placer et les messages du plan, à part du plan
+               simple: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'code', 'pieges', 'reponse', 'reponse2', 'reponse3', 'reponse4', 'indices'],
+               cartes: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'code', 'cartes', 'pieges', 'reponse', 'reponse2', 'reponse3', 'reponse4', 'indices'],   // V47 : des cartes à écarter, comme « Qui est-ce ? »
+               ordre: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'code', 'ordre', 'pieges', 'reponse', 'reponse2', 'reponse3', 'reponse4', 'indices'],   // V47 : des images, des témoignages ou les morceaux d'un puzzle, à remettre dans l'ordre
                grille: ['titre', 'photo', 'texte', 'son', 'video', 'coupe', 'code', 'grille', 'pieges', 'indices']};   // V73 : pas de « La réponse » : « Les pièges » avant « Les indices »   // V48 : un plateau à traverser, case par case (la ronde d'un gardien, les dalles sûres)
 /* V47 (Luc, 07/12 : « fais un usage de toutes les énigmes que l'on a mises en stock. Il faut que tu les fasses évoluer. Peut-être qu'elles sont trop de base ») :
    quatre modèles. « simple » : une réponse à écrire, ou un code sur un pavé de chiffres (reponse.clavier 'chiffres'), ou un mot à deviner lettre par lettre
@@ -161,7 +161,7 @@ function repartir(J, N){   // J : les joueurs ({prenom, age}) ; N : les sortes d
   I.filter(i => !pris.has(i)).forEach(i => { const s = sorteAge(age(i)), n = ordre.includes(s) ? s : ordre.slice().sort((a, b) => Math.abs(age(i) - CIBLE_AGE[a]) - Math.abs(age(i) - CIBLE_AGE[b]))[0]; R[n].push(i); });   // les autres aident ceux de leur âge
   return R;
 }
-const PC0 = {titre: 'large', photo: 'large', texte: 'large', son: 'large', video: 'large', coupe: 'large', code: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', indices: 'large', cartes: 'gauche', ordre: 'large', grille: 'large', pieges: 'large'};
+const PC0 = {titre: 'large', photo: 'large', texte: 'large', son: 'large', video: 'large', coupe: 'large', code: 'large', regles: 'droite', heures: 'gauche', plan: 'gauche', pions: 'gauche', etat: 'gauche', temoignages: 'droite', carnet: 'droite', reponse: 'droite', reponse2: 'droite', reponse3: 'droite', reponse4: 'droite', indices: 'large', cartes: 'gauche', ordre: 'large', grille: 'large', pieges: 'large'};
 const COULEURS = ['#c2412d', '#2f6fb0', '#a8790a', '#6b3fa0', '#2e8b57', '#c2185b', '#00838f', '#6d4c41'];
 const MAXI_P = 8, MAXI_H = 8;
 
@@ -506,7 +506,8 @@ const normAutres = L => (Array.isArray(L) ? L : []).filter(v => v && typeof v ==
    chapitre 4, bande sonore, chapitre 5, vidéo […] le texte de la bande sonore qu'on écrit, Et il y aura la voix et il y aura aussi le carré enregistrement avec le haut-parleur ») :
    deux blocs après le texte. La bande sonore (X.son) : son texte, lu par une voix de l'appareil, ou un enregistrement de la galerie à la place ; le joueur l'écoute avec sa touche.
    La vidéo (X.video) : une vidéo de la galerie, que le joueur regarde en grand, avec le son ; son texte (ce qui y est dit) et son storyboard. Cachés tant qu'ils sont vides (neuf). */
-const NEUFS = ['son', 'video', 'coupe', 'code', 'pieges'];   // V120 : la feuille découpée aussi : on ne la met qu'aux énigmes qui en ont besoin
+const NEUFS = ['son', 'video', 'coupe', 'code', 'pieges', 'reponse2', 'reponse3', 'reponse4'];   // V123.38 : la case à part d'une énigme rajoutée
+   // V120 : la feuille découpée aussi : on ne la met qu'aux énigmes qui en ont besoin
    // V73 : « Les pièges » aussi : cachés tant qu'aucun n'est choisi
 /* V73 (Luc, 09/12 : « pour le pendu, on va rajouter […] le chapitre les pièges. Et par exemple, comme piège numéro 1, c'est que toutes les 3 secondes, il y a une série de lettres qu'ils
    avaient données qui va redisparaître et qui sera obligé de refaire. Ou piège numéro 2, à la fin, quand il est presque à la fin, pour un mot qui n'a pas de S, eh ben, on rajoute un petit
@@ -2715,7 +2716,7 @@ function rendre(hote, data0, opts0){
   const VS = () => versions(X, 'son').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('son', o.i) && (sonDe(image(o.v.enreg)) || (o.v.texte.trim() && (peutParler || O.edition))));
   const VV = () => versions(X, 'video').map((o, i) => Object.assign({i}, o)).filter(o => aMoi('video', o.i) && image(o.v.video));
   const plein = b => b.id === 'photo' ? (O.edition && X.plus.photo.length ? true : VP().length > 0) : b.id === 'texte' ? VT().length > 0 : b.id === 'indices' ? X.indices.some((s, k) => indPlein(k))
-    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'coupe' ? coupePleine() : b.id === 'code' ? !!X.code.texte.trim() : b.id === 'pieges' ? !O.dessinerFen && X.pieges.informer && !!X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn) :   /* V101 : l'annonce est une fenêtre */ b.id === 'reponse' ? (X.modele === 'plan' ? aMoi('reponse', 'qui') || aMoi('reponse', 'quand') : X.modele !== 'ordre' || X.ordre.sorte !== 'puzzle')
+    : b.id === 'son' ? VS().length > 0 : b.id === 'video' ? VV().length > 0 : b.id === 'coupe' ? coupePleine() : b.id === 'code' ? !!X.code.texte.trim() : b.id === 'pieges' ? !O.dessinerFen && X.pieges.informer && !!X.pieges.annonce.trim() && Object.keys(PIEGES).some(pgOn) :   /* V101 : l'annonce est une fenêtre */ /^reponse[234]$/.test(b.id) ? !!hRepK(+b.id.slice(7) - 1) : b.id === 'reponse' ? (X.modele === 'plan' ? aMoi('reponse', 'qui') || aMoi('reponse', 'quand') : X.modele !== 'ordre' || X.ordre.sorte !== 'puzzle')
     : b.id === 'ordre' && repO() ? X.ordre.liste.some((e, i) => aMoi('ordre', i)) : b.id === 'temoignages' ? X.personnages.some((p, i) => aMoi('temoignages', i)) : true;   // V81 : chaque témoignage sur son téléphone   // V67 ; V69 : un puzzle n'a pas de réponse ; V79 : la réponse et les cases, chacune sur son téléphone
   const libSon = (L, o) => o.v.bouton + (L.length > 1 && L.every(z => z.v.bouton === o.v.bouton) ? ' ' + (o.i + 1) : '');   // V68 : plusieurs bandes sonores au même nom : numérotées
   const hVideo = (o, n) => { const v = image(o.v.video); if(!v) return '';
@@ -2794,6 +2795,7 @@ function rendre(hote, data0, opts0){
         : X.modele === 'plan'
         ? `<div class="card choix"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3>${X.reponse.aide ? `<p${zk('reponse.aide')}>${esc(X.reponse.aide)}</p>` : ''}${aMoi('reponse', 'qui') ? `<div class="rp-part" data-rep="reponse.qui">${X.reponse.libQui.trim() ? `<p class="lib"${zk('reponse.libQui')}>${esc(X.reponse.libQui)}</p>` : ''}<div class="row qui"></div><div class="row"><button class="btn full accuser valp t-bloc" data-part="qui" type="button" disabled${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div><p class="rp-ok" data-part="qui" hidden>✓ ${esc(X.reponse.attenteTitre)}</p></div>` : ''}${aMoi('reponse', 'quand') ? `<div class="rp-part" data-rep="reponse.quand">${X.reponse.libQuand.trim() ? `<p class="lib"${zk('reponse.libQuand')}>${esc(X.reponse.libQuand)}</p>` : ''}<div class="row quand"></div><div class="row"><button class="btn full valp t-bloc" data-part="quand" type="button" disabled${zk('reponse.boutonQuand')}>${esc(X.reponse.boutonQuand)}</button></div><p class="rp-ok" data-part="quand" hidden>✓ ${esc(X.reponse.attenteTitre)}</p></div>` : ''}</div>`
         : `<div class="card choix"><h3${zk('reponse.question')}>${esc(X.reponse.question)}</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="rep" autocomplete="off" autocapitalize="off" aria-label="${esc(X.reponse.question)}"><button class="btn valider t-bloc" type="button"${zk('reponse.bouton')}>${esc(X.reponse.bouton)}</button></div></div>`).replace(/^<div class="card choix/, m => X.modele === 'simple' && (X.plus.reponses || []).length ? (aMoi('reponse', '0') ? '<div data-rep="reponse.0" class="card choix' : '<div hidden class="card choix') : m) + hRepPlus(),   // V86 : les autres réponses ; chacune peut aller sur son téléphone
+      reponse2: () => hRepK(1), reponse3: () => hRepK(2), reponse4: () => hRepK(3),
       indices: () => X.indices.some((s, k) => indPlein(k)) ? (O.toucheIndice ? '<div class="hints"></div>' : zoneDe('indices') ?   /* V101 : la touche « Un indice ? » est une touche de la page */ '<div class="hints"></div><div class="bz-place"></div>' : `<div class="hints"></div><div class="row"><button class="btn ghost indice t-bloc" type="button"${zk('indiceBouton')}>${esc(X.indiceBouton)}</button></div>`) : ''
     }[id]();
     const A = PARTS, qui = A && b.pour !== 'tous' && A.R[b.pour];
@@ -3377,12 +3379,20 @@ function rendre(hote, data0, opts0){
   function hRepPlus(){   // V86 : les autres réponses de l'énigme (Réponse 2, 3…)
     const L = X.plus && X.plus.reponses || []; if(!L.length) return '';   // V98 : une énigme rajoutée : avec toutes les sortes ; V107 : une réponse écrite aussi (après des cartes, un ordre…)
     const ferme = cadenas() && !S.trouve.has(0) && !O.edition;   // V122 : dans la malle, tant que l'énigme 1 n'est pas trouvée
-    return L.map((r, i) => { const k = i + 1, fait = donnee(k);   /* V118.4 : donnée (pas encore jugée) : « Réponse enregistrée » aussi */ if(!aMoi('reponse', String(k))) return '';   // V86 : répartie sur un autre téléphone
+    return L.map((r, i) => { const k = i + 1, fait = donnee(k);   /* V118.4 : donnée (pas encore jugée) : « Réponse enregistrée » aussi */ if(!aMoi('reponse', String(k)) || sepR(k)) return '';   // V123.38 : dans sa propre case   // V86 : répartie sur un autre téléphone
       if(ferme) return k > 1 ? '' : `<div class="card rp-plus rp-malle" data-rp="${k}" data-rep="reponse.${k}">${MALLE_SVG(true)}<p${zk('reponse.cadMalle')}>${esc(X.reponse.cadMalle || '')}</p></div>`;
       const sm = S.malleNeuve ? ' sort-malle' : '', nm = cadenas() && O.edition && k === 1 ? `<p class="rp-malle-note">🔒 Dans la malle : elle s’ouvre quand l’énigme 1 est trouvée</p>` : '';
       if(sm || nm){ const h0 = hRepUne(r, i, k, fait); return nm + (sm ? h0.replace(/class="([^"]*rp-plus)/, 'class="$1' + sm) : h0); }
       return hRepUne(r, i, k, fait); }).join('');
   }
+  /* V123.38 (Luc, 19/12 : « elle a été insérée dans la première. Or, normalement, elle aurait dû être dans la case énigme numéro 2. Comme ça, je pouvais aussi la décaler […]
+     la réponse énigme numéro 1 […] téléphone 2 […] l'énigme numéro 2 […] téléphone numéro 3 ») : une énigme (ou réponse) rajoutée peut avoir sa case à elle (bloc reponse2…4) */
+  function sepR(k){ const id = 'reponse' + (k + 1), bx = boites(); return k >= 1 && k <= 3 && X.blocs.some(b => b.id === id && !b.cache) && (!bx || !!bx[id]); }
+  function hRepK(k){ const L = X.plus && X.plus.reponses || [], r = L[k - 1]; if(!r || !aMoi('reponse', String(k))) return '';
+    const ferme = cadenas() && !S.trouve.has(0) && !O.edition, fait = donnee(k);
+    if(ferme) return `<div class="card rp-plus rp-malle" data-rp="${k}" data-rep="reponse.${k}">${MALLE_SVG(true)}<p${zk('reponse.cadMalle')}>${esc(X.reponse.cadMalle || '')}</p></div>`;
+    const nm = cadenas() && O.edition ? `<p class="rp-malle-note">🔒 Dans la malle : elle s’ouvre quand l’énigme 1 est trouvée</p>` : '', h0 = hRepUne(r, k - 1, k, fait);
+    return nm + (S.malleNeuve ? h0.replace(/class="([^"]*rp-plus)/, 'class="$1 sort-malle') : h0); }
   function hRepUne(r, i, k, fait){
       if(r.enq) return `<div class="rp-plus rp-sous${fait && !O.edition ? ' fait' : ''}" data-rp="${k}" data-rep="reponse.${k}">` + (fait && !O.edition ? `<p class="note c-enreg">${esc(X.astuces.enregistre)}</p>` : `<div class="rp-sous-h" data-rps="${k}"></div>`) + '</div>';   // V98 : une énigme entière   // V98 : dans l'atelier, elle se voit toujours
       return `<div class="card choix rp-plus${fait ? ' fait' : ''}" data-rp="${k}" data-rep="reponse.${k}"><h3${zk('plus.reponses.' + i + '.question')}>${esc(r.question)}</h3>`
