@@ -12,7 +12,7 @@
 <iframe id="jeu" title="Création d’un jeu personnalisé" allow="camera; clipboard-write; fullscreen; web-share"></iframe>
 <script>document.getElementById("jeu").src = "/moteur/?jouer=j-perso" + location.hash;
 /* V109 (point 23) : « retour » ne quitte jamais : il est passé au parcours (comme « ← Retour ») */
-</script><script src="/moteur/retour.js?v=12322"></script><script>
+</script><script src="/moteur/retour.js?v=12323"></script><script>
 Retour.garder(function(){ Retour.versCadre(document.getElementById("jeu"), function(){ Retour.avis(); }); });
 setInterval(function(){ try{ var t = document.getElementById("jeu").contentDocument.title; if(t && t !== document.title) document.title = t; }catch(e){} }, 1000);</script>
 </body>

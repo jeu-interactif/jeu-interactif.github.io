@@ -457,6 +457,16 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
   /* V123.21 (Luc, 19/12 : « Dans la page accueil, il y a une touche où il y a marqué « Tenez-vous prêt, débutons le jeu ». Il y a une couleur de fond que j'ai utilisée.
      Cette couleur-là, il faut que tu la mettes pour toutes les touches […] Qui avait une couleur de fond ») : dans « Pour Jeano — l'exemple de Claude », chaque touche
      à fond (pleine ou floue : pas les contours ni les « sans cadre »), sur les pages, les pages mises de côté et les fenêtres, prend l'allure de cette touche, une fois */
+  /* V123.23 : les pages « Crédits » en double (une de plus à chaque ouverture, normPage oubliait la marque `credits`) : dans chaque jeu, on garde la première (reconnue à sa liste
+     `e-cr-liste-…`), les autres et les touches qui y menaient sont retirées ; une fois */
+  if(!o.graines.includes('g-v12323-credits')){ o.graines.push('g-v12323-credits');
+    (o.jeux || []).forEach(j => { const L = (j.pages || []).concat(j.cote || []), cr = L.filter(p => p.credits || (p.elements || []).some(e => /^e-cr-liste-/.test(e.id || '')));
+      if(!cr.length) return; const garde = cr[0], parti = new Set(cr.slice(1).map(p => p.id)); garde.credits = garde.credits || {auto: true};
+      if(!parti.size) return; j.pages = (j.pages || []).filter(p => !parti.has(p.id)); if(Array.isArray(j.cote)) j.cote = j.cote.filter(p => !parti.has(p.id));
+      (j.pages || []).concat(j.cote || []).forEach(p => { if(parti.has(p.lienCredits)) delete p.lienCredits;
+        const ids = (p.elements || []).filter(e => e.type === 'touche' && e.fonction && e.fonction.type === 'page' && parti.has(e.fonction.cible)).map(e => e.id);
+        if(ids.length){ p.elements = p.elements.filter(e => !ids.includes(e.id)); ids.forEach(id => { if(p.mises){ delete (p.mises.tel || {})[id]; delete (p.mises.pc || {})[id]; } }); } });
+      const av = (j.pages || [])[j.pages.indexOf(garde) - 1]; if(av && !av.lienCredits && (av.elements || []).some(e => e.fonction && e.fonction.cible === garde.id)) av.lienCredits = garde.id; }); }
   if(!o.graines.includes('g-v12321-touches')){ const j = (o.jeux || []).find(x => x.id === 'j-exemple-jeano'), pg = j && (j.pages || []).find(x => x.id === 'pg-xj-accueil'),
       src = pg && (pg.elements || []).find(x => x.id === 'e-xj-acc-go');
     if(src && /^#[0-9a-f]{6}$/i.test(src.couleur || '')){ o.graines.push('g-v12321-touches'); const st = ['plein', 'flou'].includes(src.style) ? src.style : '';
@@ -663,6 +673,7 @@ function normPage(p){
              elements: tableau(p.elements) || [],
              mises: {tel: Object.assign({}, m.tel || {}), pc: Object.assign({}, m.pc || {})}};
   if(p.hors === true) q.hors = true; if(p.espace === true) q.espace = true;   // V105 : une page de l'espace de jeu (Bienvenue, Mes jeux…) ou hors parcours (l'ami) le reste au rechargement (avant, ces marques se perdaient : Bienvenue passait devant l'Accueil)
+  if(p.credits && typeof p.credits === 'object') q.credits = {auto: p.credits.auto !== false}; if(typeof p.lienCredits === 'string' && p.lienCredits) q.lienCredits = p.lienCredits;   // V123.23 : la page « Crédits » le reste au rechargement (avant, une nouvelle page « Crédits » s'ajoutait à chaque ouverture)
   if(typeof p.ia === 'string' && p.ia) q.ia = p.ia;   // V86 : l'énigme de « Création de l'histoire » d'où vient la page
   const tr = p.transition;   // V29 : comment on quitte la page
   if(tr && typeof tr === 'object' && tr.type !== 'aucune' && TRANSITIONS.some(x => x[0] === tr.type)) q.transition = {type: tr.type, duree: Math.max(.5, Math.min(5, +tr.duree || 1.5))};
@@ -10059,7 +10070,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12322', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12323', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10263,7 +10274,7 @@ function finitionV12322(){ const G = 'g-v12322-finition'; if(!P || !Array.isArra
     voir(j.pages); voir(j.cote || []); if(j.ecran) voir(j.ecran); }
   changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12322', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12323', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
