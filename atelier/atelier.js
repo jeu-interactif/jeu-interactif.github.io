@@ -1721,8 +1721,8 @@ function ddVoix(cle, o){
       : '<p class="vx-vide">Pas encore de voix enregistrée : ajoute un son dans la galerie.</p>') + '</div>'; }
   /* V123.44 (Luc, 19/12 : « quand je vais dans les voix dans l'atelier, je ne vois pas d'amélioration. Je vois toujours les mêmes choses ») : avec la clé ElevenLabs gardée,
      une 3e colonne « Voix ElevenLabs » : toucher une voix fait dire CE texte par elle (accélérée), l'enregistre dans la galerie (« Les voix ElevenLabs ») et la choisit */
-  let g3 = ''; if(o.sons !== false && elSrv.gardee){ g3 = '<div class="vx-col"><p class="vx-t">Voix ElevenLabs</p>';
-    [['f', 'Voix de femme'], ['h', 'Voix d’homme']].forEach(([g, t]) => { const L = elListe().filter(v => v.g === g); if(L.length) g3 += `<p class="vx-s">${t}</p>` + L.map(v => it('l:' + v.id, v.nom, v.quoi + ' — touche : ElevenLabs dit ce texte (quelques centimes de crédits), puis il est gardé dans la galerie')).join(''); });
+  let g3 = ''; if(o.sons !== false && elSrv.gardee){ g3 = '<div class="vx-col"><p class="vx-t">Voix ElevenLabs</p><a class="vx-site" href="https://elevenlabs.io/app/voice-library?language=fr" target="_blank" rel="noopener">elevenlabs.io : toutes leurs voix ↗</a><button type="button" class="vx-lien vx-galvoix">Chercher et garder d’autres voix : la Galerie des voix ›</button>';
+    [['f', 'Voix de femme'], ['h', 'Voix d’homme']].forEach(([g, t]) => { const L = elListe().filter(v => v.g === g); if(L.length) g3 += `<p class="vx-s">${t}</p>` + L.map(v => `<div class="vx-elbloc"><div class="vx-elr">${it('l:' + v.id, v.nom, v.quoi + ' — touche : ElevenLabs dit ce texte (quelques centimes de crédits), puis il est gardé dans la galerie')}<button type="button" class="vx-elplus" data-elreg="${esc(v.id)}" aria-expanded="false" aria-label="Régler la voix de ${esc(v.nom)}" title="La vitesse, la hauteur…">⋯</button></div>${elRegHtml(v)}</div>`).join(''); });
     g3 += '</div>'; }
   g2 += g3;
   const nom = son ? son.nom || 'Sans nom' : cur ? (V.find(v => 't:' + v.id === cur) || {}).nom || '' : 'Aucune', dit = ditVoix(o, son);
@@ -1917,12 +1917,43 @@ const VOIX_EL = [   // V123.44 : des voix françaises de la bibliothèque d'Elev
   {id: 'VT167ILRE8ZsLpWyknXw', nom: 'Anne Sophie', g: 'f', quoi: 'calme, inspirante'}, {id: 'tD8cnNbusTVrDGetYMSl', nom: 'Juliette', g: 'f', quoi: 'jeune, sympathique'},
   {id: 'FvmvwvObRqIHojkEGh5N', nom: 'Adina', g: 'f', quoi: 'jeune, joyeuse'}, {id: 'boKEAcZl0fpZf1TN18O6', nom: 'Yara', g: 'f', quoi: 'jeune, claire'}, {id: 'Crnn8UaAugljbB6XhAKo', nom: 'Emi', g: 'f', quoi: 'jeune, parisienne'}];
 const VITESSE_EL = 1.2;   // Luc : « les accélérer un peu, les mettre à 1,25 » (ElevenLabs va jusqu'à 1,2)
+/* V123.48 (Luc, 19/12 : « il faudrait quand même que je puisse choisir les voix et de toucher les vitesses, les tonalités […] avec les voix d'Eleven Labs […] le lien du site internet
+   dans lequel je peux cliquer […] cliquer sur les personnages, les noms, avoir les 3 petits points sur le côté pour pouvoir régler la vitesse. Parce que là, soudain, j'ai l'impression
+   que c'est rapide ») : chaque voix ElevenLabs a ⋯ (dans « La voix » d'un texte et dans la Galerie des voix) : La vitesse (0,7 à 1,2 : ElevenLabs), La hauteur (−6 à +6 demi-tons :
+   faite dans l'atelier, le son gardé devient un wav), La régularité (stability), L'expressivité (style) ; ▶ Essayer (la phrase, sans rien garder), ↺ D'origine. Gardé dans P.voix.el[].reg.
+   Au départ : vitesse normale (avant : ×1,2, trop rapide). En haut de la colonne : le lien vers la bibliothèque d'ElevenLabs et la Galerie des voix. */
+const EL_REG0 = {speed: 1, hauteur: 0, stability: 0.45, style: 0};
+const EL_REGS = [['speed', 'La vitesse', 0.7, 1.2, 0.05, x => x === 1 ? 'normale' : '×' + vxFmt(x, 2)], ['hauteur', 'La hauteur', -6, 6, 1, x => x === 0 ? 'd’origine' : (x > 0 ? '+' : '−') + Math.abs(x) + ' demi-ton' + (Math.abs(x) > 1 ? 's' : '')],
+  ['stability', 'La régularité', 0, 1, 0.05, x => Math.round(x * 100) + ' %'], ['style', 'L’expressivité', 0, 1, 0.05, x => Math.round(x * 100) + ' %']];
+const elReg = V => Object.assign({}, EL_REG0, V && V.reg);
+function elRegHtml(V){ const R = elReg(V);
+  return `<div class="vx-elreg" data-elregp="${esc(V.id)}" hidden>` + EL_REGS.map(([k, t, a, b, p, f]) => `<label class="vx-er"><span>${t}</span><input type="range" min="${a}" max="${b}" step="${p}" value="${R[k]}" data-elr="${k}"><output>${esc(f(R[k]))}</output></label>`).join('')
+    + `<div class="rangee"><button type="button" class="petit" data-eless="${esc(V.id)}">▶ Essayer</button><button type="button" class="petit" data-elzero="${esc(V.id)}">↺ D’origine</button></div></div>`; }
+function enWav(y, sr){ const n = y.length, B = new ArrayBuffer(44 + n * 2), v = new DataView(B), s = (o, t) => { for(let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 2, true);
+  for(let i = 0; i < n; i++){ const x = Math.max(-1, Math.min(1, y[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); } return new Blob([B], {type: 'audio/wav'}); }
+let AC_EL = null;
+async function elAudio(texte, V){ const R = elReg(V);
+  const r = await iaServeur('elevenlabs-voix', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({texte, voix: V.id, reglages: {speed: R.speed, stability: R.stability, style: R.style, similarity_boost: 0.8}})});
+  if(!r.ok){ const e = await r.json().catch(() => ({})); throw {m: e.erreur || 'ElevenLabs refuse.'}; }
+  const b = await r.blob(); if(!R.hauteur) return {blob: b, ext: 'mp3'};
+  AC_EL = AC_EL || new (window.AudioContext || window.webkitAudioContext)(); const buf = await AC_EL.decodeAudioData(await b.arrayBuffer()), p = 2 ** (R.hauteur / 12);
+  return {blob: enWav(vxEtirer(vxReech(buf.getChannelData(0), p), 1 / p), buf.sampleRate), ext: 'wav'}; }
+const elPhraseDe = b => { const d = b.closest('.dd-voix'), o = d && VOIXC.get(d.dataset.voix); return (o ? phraseVx(o) : '').trim() || PHRASE_EL; };
+document.addEventListener('click', async ev => { const t = ev.target.closest && ev.target.closest('[data-elreg], [data-eless], [data-elzero], .vx-galvoix'); if(!t) return;
+  ev.preventDefault(); ev.stopPropagation();
+  if(t.classList.contains('vx-galvoix')){ document.querySelectorAll('.dd-menu.voix-menu').forEach(m => { m.hidden = true; }); choisirOnglet('voix'); return; }
+  if(t.dataset.elreg){ const p = t.closest('.vx-elbloc, .vx-el, .voix-menu').querySelector(`[data-elregp="${CSS.escape(t.dataset.elreg)}"]`); if(p){ p.hidden = !p.hidden; t.setAttribute('aria-expanded', String(!p.hidden)); } return; }
+  const V = elTrouve(t.dataset.eless || t.dataset.elzero); if(!V) return;
+  if(t.dataset.elzero){ delete V.reg; changer(false); const p = t.closest('.vx-elreg'); p.querySelectorAll('[data-elr]').forEach(i => { const D = EL_REGS.find(x => x[0] === i.dataset.elr); i.value = EL_REG0[i.dataset.elr]; i.nextElementSibling.textContent = D[5](EL_REG0[i.dataset.elr]); }); return; }
+  if(VX.el === t){ vxArreter(); return; } vxArreter(); t.classList.add('attend');
+  try{ const A = await elAudio(elPhraseDe(t), V); t.classList.remove('attend'); elJouerUrl(URL.createObjectURL(A.blob), t); }catch(e){ t.classList.remove('attend'); etat((e && e.m) || 'ElevenLabs ne répond pas.', 'err'); } }, true);
+document.addEventListener('input', ev => { const i = ev.target; if(!i.dataset || !i.dataset.elr) return; const p = i.closest('.vx-elreg'), V = p && elTrouve(p.dataset.elregp); if(!V) return;
+  const D = EL_REGS.find(x => x[0] === i.dataset.elr), x = +i.value; V.reg = Object.assign(elReg(V), {[D[0]]: x}); i.nextElementSibling.textContent = D[5](x); changer(false); });
 async function voixEL(b, d, o){ const id = b.dataset.vx.slice(2), V = elTrouve(id), texte = phraseVx(o).trim();
   if(!V) return; if(!texte){ etat('Rien à dire : le texte est vide', 'err'); return; } if(texte.length > 600){ etat('Le texte est trop long pour une voix (600 signes au plus)', 'err'); return; }
   if(b.classList.contains('attend')) return; b.classList.add('attend'); etat('ElevenLabs fait dire ce texte par ' + V.nom + '…');
-  try{ const r = await iaServeur('elevenlabs-voix', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({texte, voix: id, reglages: {speed: VITESSE_EL, stability: 0.45, similarity_boost: 0.8}})});
-    if(!r.ok){ const e = await r.json().catch(() => ({})); throw {m: e.erreur || 'ElevenLabs refuse.'}; }
-    const f = new File([await r.blob()], 'voix.mp3', {type: 'audio/mpeg'}), j = jeuCourant();
+  try{ const A = await elAudio(texte, V), f = new File([A.blob], 'voix.' + A.ext, {type: A.ext === 'wav' ? 'audio/wav' : 'audio/mpeg'}), j = jeuCourant();
     if(!Array.isArray(P.chapitres)) P.chapitres = []; const ch = 'ch-voix-el'; if(!P.chapitres.some(c => c.id === ch)) P.chapitres.push({id: ch, nom: 'Les voix ElevenLabs', parent: j ? chapJeu(j) : ''});
     etat('Envoi de la voix sur ton site…');
     const im = await envoyerFichier(f, ch, V.nom + ' : « ' + (texte.length > 40 ? texte.slice(0, 38) + '…' : texte) + ' »');
@@ -11183,7 +11214,7 @@ function vxEL(){ if(!cle || !IA_SRV) return '<p class="aide">Ouvre l’atelier a
   const tri = (k, v) => `<button type="button" class="petit" data-elf="${k}:${v}" aria-pressed="${VXE[k] === v}">${esc(NOMS[k][v])}</button>`;
   let h = '<p class="vx-sous">Tes voix ElevenLabs <small>(celles que propose « La voix » d’un texte)</small></p>'
     + (L.length ? L.map((v, i) => `<div class="voix" data-elv="${esc(v.id)}">${ec(v.id, v.nom)}<div class="txt"><b>${esc(v.nom)}</b><small>${esc([gq(v.g), v.quoi].filter(Boolean).join(' · '))}</small></div>`
-      + `<button type="button" class="petit" data-elm="h:${i}" aria-label="Plus haut"${i ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-elm="b:${i}" aria-label="Plus bas"${i < L.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="petit danger" data-elm="x:${i}">Retirer</button></div>`).join('')
+      + `<button type="button" class="petit" data-elm="h:${i}" aria-label="Plus haut"${i ? '' : ' disabled'}>↑</button><button type="button" class="petit" data-elm="b:${i}" aria-label="Plus bas"${i < L.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="petit danger" data-elm="x:${i}">Retirer</button><button type="button" class="petit vx-elplus" data-elreg="${esc(v.id)}" aria-expanded="false" aria-label="Régler la voix de ${esc(v.nom)}">⋯</button></div>${elRegHtml(v)}`).join('')
       : '<p class="aide">Aucune : cherches-en une, ou crées-en une, plus bas.</p>');
   h += '<p class="vx-sous">Chercher une voix (voix françaises d’ElevenLabs)</p>'
     + `<div class="vx-cherche"><input type="search" id="elQ" value="${esc(VXE.q)}" placeholder="Des mots, ex. : grave, conteur, douce, jeune garçon…" spellcheck="false"><button type="button" class="petit" id="elGo">Chercher</button></div>`
@@ -11202,8 +11233,8 @@ function vxEL(){ if(!cle || !IA_SRV) return '<p class="aide">Ouvre l’atelier a
   return '<div class="vx-el">' + h + '</div>'; }
 function elJouerUrl(u, b){ vxArreter(); const a = new Audio(u); VX.el = b; VX.audio = a; b.classList.add('joue'); a.onended = () => { b.classList.remove('joue'); if(VX.el === b){ VX.el = null; VX.audio = null; } }; a.play().catch(() => {}); }
 async function elDire(id, b){ if(VX.el === b){ vxArreter(); return; } let u = VXE.cache.get(id);
-  if(!u){ b.classList.add('attend'); try{ const r = await iaServeur('elevenlabs-voix', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({texte: PHRASE_EL, voix: id, reglages: {speed: VITESSE_EL}})});
-      if(!r.ok){ const e = await r.json().catch(() => ({})); throw {m: e.erreur}; } u = URL.createObjectURL(await r.blob()); VXE.cache.set(id, u); }
+  const V0 = elTrouve(id) || {id}, ck = id + JSON.stringify(V0.reg || {}); u = VXE.cache.get(ck);
+  if(!u){ b.classList.add('attend'); try{ u = URL.createObjectURL((await elAudio(PHRASE_EL, V0)).blob); VXE.cache.set(ck, u); }
     catch(e){ etat((e && e.m) || 'ElevenLabs ne répond pas.', 'err'); b.classList.remove('attend'); return; } b.classList.remove('attend'); }
   elJouerUrl(u, b); }
 async function elChercher(suite){ const q = $('elQ'); if(q) VXE.q = q.value; if(!suite){ VXE.page = 0; VXE.res = null; } VXE.attente = 'cherche'; rendreVoix();
