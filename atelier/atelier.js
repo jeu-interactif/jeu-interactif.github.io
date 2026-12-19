@@ -7030,15 +7030,15 @@ const CH_PERSO_VU = {nom: 'Prénom', age: 'Âge', role: 'Détails sur ce personn
    personnages du jeu (le stock des planches) ; toucher une image l'agrandit. S'ouvre par « 🖼 Sa planche » (onglet du personnage), son visage dans « Le jeu ➜ Les images ». */
 function persosPlanche(){ const j = jeuCourant(), H = j && j.histoireIA, L = ((H && H.personnages) || []).map(x => String(x.nom || '').trim()).filter(Boolean);
   (j ? (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean).map(f => f.nom) : []).forEach(n => { if(n && !L.some(m => clePerso(m) === clePerso(n))) L.push(n); });
-  return L.filter(n => imagesDuPerso(n).length); }
+  return L.filter(n => imagesDuPerso(n).some(estChatGPT)); }
 function ouvrirPlanche(nom){ let v = document.getElementById('plancheVoile'); if(!v){ v = document.createElement('div'); v.id = 'plancheVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
-  const L = imagesDuPerso(nom), Gs = new Map(); L.forEach(im => { const c = im.chapitre || ''; if(!Gs.has(c)) Gs.set(c, []); Gs.get(c).push(im); });
+  const L = imagesDuPerso(nom).filter(estChatGPT), Gs = new Map(); L.forEach(im => { const c = im.chapitre || ''; if(!Gs.has(c)) Gs.set(c, []); Gs.get(c).push(im); });
   const autres = persosPlanche(); if(!autres.some(n => clePerso(n) === clePerso(nom))) autres.unshift(nom);
   v.innerHTML = `<div class="pl-boite" role="dialog" aria-label="La planche de ${esc(nom)}"><div class="pl-haut"><h2>${esc(nom)}</h2><small>${L.length} image${L.length > 1 ? 's' : ''}</small>${document.querySelector(`details.md-p[data-mdg="p:${CSS.escape(clePerso(nom))}"]`) ? `<button type="button" class="petit pl-dems" data-pldem="p:${esc(clePerso(nom))}">📝 Ses demandes</button>` : ''}<button type="button" class="pl-x" data-plx aria-label="Fermer">✕</button></div>`
     + `<div class="pl-persos">${autres.map(n => `<button type="button" data-plp="${esc(n)}" aria-pressed="${clePerso(n) === clePerso(nom)}">${esc(n)}</button>`).join('')}</div><div class="pl-corps">`
     + [[0, L]].map(([c, I]) => `<div class="pl-grille">`   // une seule grille, comme les planches envoyées à Luc
       + I.map(im => `<button type="button" class="pl-im" data-plv="${esc(im.id)}"><img alt="" loading="lazy" src="${esc(vign(im))}"><small>${esc(String(im.nom).split(/\s—\s/).slice(1).join(' — ') || im.nom)}</small></button>`).join('') + '</div>').join('')
-    + (L.length ? '' : '<p class="pl-ch">Pas encore d’image pour ce personnage.</p>') + '</div><div class="pl-grand" hidden></div></div>';
+    + (L.length ? '' : '<p class="pl-ch">Pas encore d’image faite avec ChatGPT pour ce personnage : « ✨ Préparer ses images avec ChatGPT » dans son onglet.</p>') + '</div><div class="pl-grand" hidden></div></div>';
   v.hidden = false; v.dataset.nom = nom; }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-planche], [data-plx], [data-plp], [data-plv], .pl-grand, .pl-voile'); if(!t) return;
   if(t.dataset.planche != null){ ev.preventDefault(); ev.stopPropagation(); ouvrirPlanche(t.dataset.planche); return; }
@@ -8387,7 +8387,11 @@ function htmlToutesImages(nom, cle){ const L = imagesDuPerso(nom); if(!L.length)
    photo […] on peut zapper de pièce en pièce. Et après, les photos des énigmes, énigme par énigme, tous les éléments qui sont préparés ») : toucher un personnage, une pièce ou
    une énigme dans « Le jeu ➜ Les images » ouvre sa planche (onglets en haut pour passer à l'autre) ; « 📝 Ses demandes » dans la planche (et ▸ à droite) déplie la liste. */
 let MD_GR = {l: [], a: []};
-const imDem = d => { const r = d.choisie || ((d.creees || [])[0] || {}).ref; return r && trouver(P.images, r); };
+/* V123.59 (Luc, 19/12 : « tu es en train de me présenter des photos de façade qui concernent l'ancienne façade […] on est en train de refaire toutes les photos avec ChatGPT […]
+   aucune contradiction entre les images […] pas mélanger les styles ») : une planche ne montre QUE les images faites par ChatGPT ; une ancienne (Flow…) y est « 📷 À refaire avec ChatGPT ». */
+const chGPT = c => { for(let k = 0, x = trouver(P.chapitres || [], c); x && k < 12; k++, x = x.parent && trouver(P.chapitres || [], x.parent)) if(/ChatGPT/i.test(x.nom || '')) return true; return false; };
+const estChatGPT = im => !!im && (/ChatGPT|GPT Image/i.test(im.source || '') || chGPT(im.chapitre) || /\.webp$/i.test(im.fichier || ''));
+const imDem = d => { const r = d.choisie || ((d.creees || [])[0] || {}).ref, im = r && trouver(P.images, r); return estChatGPT(im) ? im : null; };
 function ouvrirPlancheG(sorte, cle){ const Gs = MD_GR[sorte] || [], g = Gs.find(x => x.cle === cle) || Gs[0]; if(!g) return;
   let v = document.getElementById('plancheVoile'); if(!v){ v = document.createElement('div'); v.id = 'plancheVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
   const faites = g.L.filter(imDem).length;
@@ -8395,7 +8399,7 @@ function ouvrirPlancheG(sorte, cle){ const Gs = MD_GR[sorte] || [], g = Gs.find(
   v.innerHTML = `<div class="pl-boite" role="dialog" aria-label="La planche : ${esc(g.nom)}"><div class="pl-haut"><h2>${esc(g.nom)}</h2><small>${faites} / ${g.L.length} image${g.L.length > 1 ? 's' : ''}</small><button type="button" class="petit pl-dems" data-pldem="${esc(g.cle)}">📝 Ses demandes</button><button type="button" class="pl-x" data-plx aria-label="Fermer">✕</button></div>`
     + `<div class="pl-persos">${Gs.map(x => `<button type="button" data-plg="${esc(sorte)}" data-plc="${esc(x.cle)}" aria-pressed="${x.cle === g.cle}">${esc(x.nom)}</button>`).join('')}</div><div class="pl-corps"><div class="pl-grille pl-larges">`
     + g.L.map(d => { const im = imDem(d); return im ? `<button type="button" class="pl-im" data-plv="${esc(im.id)}"><img alt="" loading="lazy" src="${esc(vign(im))}"><small>${esc(lib(d) || im.nom)}</small></button>`
-        : `<button type="button" class="pl-im pl-afaire" data-pldem="${esc(g.cle)}" title="À faire : ouvrir sa demande"><span>📷 À faire</span><small>${esc(lib(d))}</small></button>`; }).join('')
+        : `<button type="button" class="pl-im pl-afaire" data-pldem="${esc(g.cle)}" title="À faire avec ChatGPT : ouvrir sa demande"><span>📷 À faire avec ChatGPT</span><small>${esc(lib(d))}</small></button>`; }).join('')
     + '</div></div><div class="pl-grand" hidden></div></div>';
   v.hidden = false; }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-plg], [data-pldem]'); if(t){ ev.preventDefault(); ev.stopPropagation();
@@ -8416,7 +8420,7 @@ function mdGrouper(j, D, ligne, ouv, sorte){ const G = {persos: new Map(), piece
   const sous = (cle, tete, L, plus) => `<details class="md-p" data-mdg="${esc(cle)}"${ouvert(cle, L) ? ' open' : ''}><summary>${tete}<small>${fait(L)} / ${L.length}</small><span class="md-tog" aria-hidden="true"></span></summary>${L.map(ligne).join('')}${plus || ''}</details>`;
   const grand = (cle, titre, n, corps) => corps ? `<details class="md-g" data-mdg="${esc(cle)}"${MD_PLIS.has(cle) || !MD_PLIS.has('§vu') ? ' open' : ''}><summary><span class="md-gt">${titre}</span><small>${n}</small><span class="md-tog" aria-hidden="true"></span></summary>${corps}</details>` : '';
   let h = '';
-  h += grand('g:persos', 'Les personnages', G.persos.size, [...G.persos.entries()].map(([k, g]) => { const face = g.L.map(d => d.choisie || (d.creees[0] || {}).ref).find(Boolean), im = face && trouver(P.images, face);
+  h += grand('g:persos', 'Les personnages', G.persos.size, [...G.persos.entries()].map(([k, g]) => { const im = g.L.map(imDem).find(Boolean) || imagesDuPerso(g.nom).filter(estChatGPT)[0];
     return sous('p:' + k, `<span class="md-face" data-planche="${esc(g.nom)}" title="Sa planche : toutes ses images">${im ? `<img alt="" src="${esc(vign(im))}">` : ''}</span><span class="md-pn">${esc(g.nom)}</span>`, g.L); }).join(''));
   h += grand('g:pieces', 'Les pièces et les décors', G.pieces.size, [...G.pieces.entries()].map(([k, g]) => sous('l:' + k, `<span class="md-pn">${esc(g.nom)}</span>`, g.L)).join(''));
   h += grand('g:autres', 'Les énigmes et les pages', G.autres.size, [...G.autres.entries()].map(([k, g]) => sous('a:' + k, `<span class="md-pn">${esc(g.nom)}</span>`, g.L)).join(''));
