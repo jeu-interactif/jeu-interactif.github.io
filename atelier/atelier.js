@@ -9266,6 +9266,12 @@ function vignetteSon(){   // V61 : l'image d'un son (un haut-parleur), faite une
 }
 const srcSon = id => { const im = id && trouver(P.images, id); if(!(im && im.type === 'son')) return ''; const s = apercuSrc[im.id] || im.fichier; if(window.Sons && Sons.regler) Sons.regler(s, im.coupe); return s; };   // V111 : sa coupe (début, fin, fondus) suit
 const srcImage = im => im.type === 'photo' ? (apercuSrc[im.id] || im.fichier) : im.type === 'video' ? (apercuSrc[im.id + '#a'] || im.affiche) : im.type === 'son' ? vignetteSon() : vignetteDessin(im);
+/* V123.69 (Luc : « la photo de face, profil gauche, profil droit […] on ne les voit pas ») : une image tout juste envoyée n'est sur le site qu'une minute plus tard ;
+   si elle manque, on la prend tout de suite dans le dépôt (raw, branche main), puis on la redemande sur le site toutes les 20 s (6 fois) */
+document.addEventListener('error', ev => { const i = ev.target; if(!i || i.tagName !== 'IMG') return; const u = i.currentSrc || i.src || '', m = /\/atelier\/(images\/[^?#]+)/.exec(u); if(!m) return;
+  const n = +(i.dataset.essai || 0); if(n >= 7) return; i.dataset.essai = n + 1;
+  if(n === 0 && !/raw\.githubusercontent/.test(u)){ i.src = 'https://raw.githubusercontent.com/jeu-interactif/jeu-interactif.github.io/main/atelier/' + m[1]; return; }
+  setTimeout(() => { if(i.isConnected) i.src = location.origin + '/atelier/' + m[1] + '?r=' + Date.now(); }, 20000); }, true);
 const vign = im => im.type === 'dessin' ? vignetteDessin(im) : im.type === 'son' ? (apercuSrc[im.id + '#v'] || im.vignette || vignetteSon()) : (apercuSrc[im.id + '#v'] || im.vignette || srcImage(im));   // V31 : la petite vignette (la liste, « Choisir », le dossier) ; en grand : srcImage
 const usages = im => {
   const r = [], a = (p, j) => imagesDuFond(p).concat(p.elements, imagesPage(p, j)).some(e => e.type === 'image' && e.image === im.id);   // V30 : un fond aussi
