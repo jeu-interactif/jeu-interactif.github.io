@@ -7077,15 +7077,23 @@ document.addEventListener('click', ev => { const t = ev.target.closest && ev.tar
 /* V123.67 : son pion en 360° : les côtés du pion dans l'ordre d'un tour ; il tourne seul, on le fait tourner en glissant (souris ou doigt) ou avec ‹ › */
 function pions360(v){ const M = new Map(); [...v.querySelectorAll('[data-plv]')].forEach(b => { const im = trouver(P.images, b.dataset.plv); if(!im) return; const lib = String(im.nom || '').replace(/^.*?—\s*/, '').replace('tourné à gauche', 'de profil gauche').replace('tourné à droite', 'de profil droit'); M.set(lib, im); });
   return PION_TOUR.map(l => M.get(l)).filter(Boolean); }
+/* V123.74 (Luc : « le pion ne fait pas la rotation normale […] qu'il fasse un tour sur soi-même ») : ChatGPT ne tient pas toujours le sens des côtés ; le tour se fait avec
+   UN seul côté de chaque sorte (trois-quarts face, profil, trois-quarts dos) et son reflet pour l'autre moitié : face → ¾ → profil → ¾ dos → dos → reflets → face. Toujours dans le même sens.
+   « ⇄ L'autre côté » prend les images de l'autre côté si celles-ci sont mieux réussies. */
+let P360_COTE = 0;
 function pl360(v){ const L = pions360(v), g = v.querySelector('.pl-grand'); if(!g || L.length < 3) return;
-  g.dataset.cur = ''; g.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="p360">${L.map((im, i) => `<img alt="" draggable="false" src="${esc(srcImage(im))}"${i ? ' hidden' : ''}>`).join('')}</div><p>Son pion en 360°</p><small>${L.length} côtés · glisse pour le faire tourner${L.length < 8 ? ' (8 côtés pour un tour fluide : ✨ « Son pion vu des 8 côtés »)' : ''}</small>`;
-  g.hidden = false; const I = [...g.querySelectorAll('.p360 img')]; let k = 0, x0 = null, k0 = 0, auto = true;
-  const voir = n => { k = ((n % I.length) + I.length) % I.length; I.forEach((im, i) => { im.hidden = i !== k; }); };
-  const z = g.querySelector('.p360'), pas = Math.max(30, 240 / I.length);
+  const lab = im => String(im.nom || '').replace(/^.*?—\s*/, '').replace('tourné à gauche', 'de profil gauche').replace('tourné à droite', 'de profil droit'), par = re => L.find(im => re.test(lab(im)));
+  const A = P360_COTE ? [/trois quarts face droite/, /profil droit/, /trois quarts dos droit/] : [/trois quarts face gauche/, /profil gauche/, /trois quarts dos gauche/];
+  const face = par(/^Pion de face/), dos = par(/^Pion de dos/), [q, p, qd] = A.map(par), I = [[face, 0], [q, 0], [p, 0], [qd, 0], [dos, 0], [qd, 1], [p, 1], [q, 1]].filter(([im]) => im);
+  g.dataset.cur = ''; g.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="pl-gout"><button type="button" class="petit" data-p360c="1">⇄ L’autre côté</button></div><div class="p360">${I.map(([im, m], i) => `<img alt="" draggable="false" src="${esc(srcImage(im))}"${m ? ' style="transform:scaleX(-1)"' : ''}${i ? ' hidden' : ''}>`).join('')}</div><p>Son pion en 360°</p><small>Il tourne sur lui-même · glisse pour le faire tourner</small>`;
+  g.hidden = false; const T = [...g.querySelectorAll('.p360 img')]; let k = 0, x0 = null, k0 = 0, auto = true;
+  g.querySelector('[data-p360c]').onclick = e => { e.stopPropagation(); P360_COTE = 1 - P360_COTE; pl360(v); };
+  const voir = n => { k = ((n % T.length) + T.length) % T.length; T.forEach((im, i) => { im.hidden = i !== k; }); };
+  const z = g.querySelector('.p360'), pas = Math.max(30, 240 / T.length);
   z.onpointerdown = e => { auto = false; x0 = e.clientX; k0 = k; z.setPointerCapture(e.pointerId); };
   z.onpointermove = e => { if(x0 != null) voir(k0 + Math.round((x0 - e.clientX) / pas)); };
   z.onpointerup = z.onpointercancel = () => { x0 = null; };
-  const tic = setInterval(() => { if(g.hidden || !g.contains(z)){ clearInterval(tic); return; } if(auto) voir(k + 1); }, 450); }
+  const tic = setInterval(() => { if(g.hidden || !g.contains(z)){ clearInterval(tic); return; } if(auto) voir(k + 1); }, 350); }
 function plListe(v){ return [...v.querySelectorAll('.pl-grille [data-plv], [data-plv]')].map(b => b.dataset.plv).filter((x, i, A) => A.indexOf(x) === i); }
 function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector('.pl-grand'); if(!im || !g) return; const L = plListe(v), k = L.indexOf(id);
   g.dataset.cur = id;
