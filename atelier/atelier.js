@@ -7197,7 +7197,7 @@ function menuDessin(j, H, x, b, apres){ const a = b.dataset.ldes, D = x.dessins 
     else if(k === 'oa') faireOA(j, H, x, a, apres);
     else if(k === 'fich') choisir();
     else if(k === 'ret'){ const d = Object.assign({}, x.dessins); delete d[a]; x.dessins = d; changer(true); apres(); } }); }
-function voixPersoOnglet(x){ const f = x.fiche && trouver(P.personnages, x.fiche), pr = String(x.nom || x.prenom || '').trim().split(/\s+/)[0];
+function voixPersoOnglet(x){ const f = x.fiche && trouver(P.personnages, x.fiche), pr = String(x.nom || x.prenom || '').trim().replace(/^(le |la )?(professeur|professeure|directrice|directeur|sire|madame|monsieur|docteur)\s+/i, '').split(/\s+/)[0];   // V123.55 : « je m'appelle Jean », pas « Professeur »
   return '<div class="champ voix-perso">' + ddVoix('hp:' + x.id, {t: x.voix || (f && f.timbre) || '', s: x.enreg || (f && f.enreg) || '', aucune: true, lib: 'Sa voix',
     texte: () => x.phraseVoix || (pr ? 'Bonjour, je m’appelle ' + pr + '.' : 'Bonjour !'), majTexte: t => { x.phraseVoix = t; },
     ecrire: (t, sn) => { x.voix = t || ''; x.enreg = sn || ''; if(f){ if(t) f.timbre = t; f.enreg = sn || ''; } }}) + '</div>'; }
@@ -10860,7 +10860,7 @@ function voixAdrienV12337(){ const G = 'g-v12337-voix-adrien'; if(!P || !Array.i
   P.voix = P.voix || {retenues: []}; const R = P.voix.reglages = Array.isArray(P.voix.reglages) ? P.voix.reglages : [];
   if(!R.some(r => /adrien/i.test(r.nom || ''))) R.push({id: 'r-voix-adrien', nom: 'Voix Adrien', base: 'piper-tom-medium', vitesse: 1.2, hauteur: 2});
 }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); dorianV12354(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); dorianV12354(); alexV12355(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
   let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
@@ -11448,6 +11448,14 @@ const PHRASE_EL = 'Bonjour ! Voici ma voix. Bienvenue à l’école : aujourd’
 function dorianV12354(){ const G = 'g-v12354-dorian'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G);
   const L = elListe(); [{id: '9yao1BJUgRRGpU3FYoSX', nom: 'Arthur', g: 'h', quoi: 'posé, pédagogue (proposé par Luc pour le professeur Jean)'}, {id: 'vp2FCFmQCE4NzuQj9QNe', nom: 'Dorian', g: 'h', quoi: 'clair et posé, pédagogue (choisi par Luc pour le professeur Jean)'}].forEach(v => {
     if(L.some(w => w.id === v.id)) return; const k = L.findIndex(w => w.g === 'h'); L.splice(k < 0 ? L.length : k, 0, v); }); changer(false); }
+/* V123.55 (Luc, 19/12 : « https://elevenlabs.io/voices/JXCp5XUUU2mOc4G1Ylkg Cette voix, il faudrait la mettre pour la porte, si la porte a besoin de parler » ; « glDtoWIoIgk38YbycCwG Pour les voix de dame et les voix de filles » ; « obmcfXCePmPgsNsLIWIj pour les voix de dame » ; « IUMjMKphBqUYIGErW6Be […] c'est pour les voix d'homme ») : Alex, Clara Dupont, Harmonie, Florian ; « C4TrIysi6hK6vchin9Os pour les voix d'homme ») : Arnaud */
+const VOIX_LUC_V12355 = [{id: 'JXCp5XUUU2mOc4G1Ylkg', nom: 'Alex', g: 'h', quoi: 'conteur : la voix de la porte, quand elle parle (choisie par Luc)'},
+  {id: 'IUMjMKphBqUYIGErW6Be', nom: 'Florian', g: 'h', quoi: 'voix d’homme (choisie par Luc)'}, {id: 'C4TrIysi6hK6vchin9Os', nom: 'Arnaud', g: 'h', quoi: 'voix d’homme (choisie par Luc)'},
+  {id: 'glDtoWIoIgk38YbycCwG', nom: 'Clara Dupont', g: 'f', quoi: 'pour les dames et les filles (choisie par Luc)'}, {id: 'obmcfXCePmPgsNsLIWIj', nom: 'Harmonie', g: 'f', quoi: 'pour les dames (choisie par Luc)'}];
+function alexV12355(){ const L = elListe(); let n = 0; P.graines = Array.isArray(P.graines) ? P.graines : [];   // chaque voix une fois (sa graine) : Luc peut la retirer, elle ne revient pas
+  VOIX_LUC_V12355.forEach(v => { const G = 'g-v12355-el-' + v.id; if(P.graines.includes(G)) return; P.graines.push(G); n++; if(L.some(w => w.id === v.id)) return;
+    if(v.g === 'f') L.unshift(Object.assign({}, v)); else { const k = L.findIndex(w => w.g === 'h'); L.splice(k < 0 ? L.length : k, 0, Object.assign({}, v)); } });
+  if(n) changer(false); }
 function elListe(){ if(!P.voix || typeof P.voix !== 'object') P.voix = {retenues: []}; if(!Array.isArray(P.voix.el)) P.voix.el = VOIX_EL.map(v => Object.assign({}, v)); return P.voix.el; }
 function vxEL(){ if(!cle || !IA_SRV) return '<p class="aide">Ouvre l’atelier avec ta clé GitHub de l’atelier.</p>';
   if(!elSrv.vu){ elEtat().then(() => { if($('p-voix') && !$('p-voix').hidden) rendreVoix(); }); return '<p class="aide">…</p>'; }
