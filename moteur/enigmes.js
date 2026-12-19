@@ -59,7 +59,9 @@ const PARTAGE = {commun: 'Une seule partie, partagée', chacun: 'Chacun sa copie
 function semence(s){ let h = 2166136261; for(const c of String(s)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }   // un hasard qui donne le même mélange sur tous les téléphones de la partie
   return () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const normSerie = v => { const x = v && typeof v === 'object' ? v : {};
-  return {images: (Array.isArray(x.images) ? x.images : []).filter(z => z && typeof z === 'object').slice(0, MAXI_SERIE).map(z => ({image: txt(z.image), idee: txt(z.idee)})),
+  return {images: (Array.isArray(x.images) ? x.images : []).filter(z => z && typeof z === 'object').slice(0, MAXI_SERIE).map(z => { const o = {image: txt(z.image), idee: txt(z.idee)}, n = (v, a, b) => Number.isFinite(+v) && v !== '' && v != null ? Math.max(a, Math.min(b, +v)) : null;   // V123.33 : sa taille intérieure et son cadrage
+      const cx = n(z.cx, 0, 100), cy = n(z.cy, 0, 100), zm = n(z.zoom, 100, 400); if(cx != null) o.cx = cx; if(cy != null) o.cy = cy; if(zm != null && zm !== 100) o.zoom = zm; return o; }),
+    vue: Number.isInteger(x.vue) && x.vue >= 0 ? x.vue : -1, pastille: x.pastille && typeof x.pastille === 'object' && Number.isFinite(+x.pastille.x) && Number.isFinite(+x.pastille.y) ? {x: Math.max(0, Math.min(100, +x.pastille.x)), y: Math.max(0, Math.min(100, +x.pastille.y))} : null,
     avance: x.avance === 'temps' ? 'temps' : 'erreurs', secondes: Math.max(5, Math.min(120, Math.round(+x.secondes) || 20)), chapitre: txt(x.chapitre),
     fin: txt(x.fin, 'Catastrophe ! On recommence.'), aide: x.aide !== false}; };
 const normPaires = v => (Array.isArray(v) ? v : []).filter(z => z && typeof z === 'object').slice(0, MAXI_PA).map((z, i) => ({g: txt(z.g, 'Voix ' + (i + 1)), gEnreg: txt(z.gEnreg), gVoix: VOIX_ID.has(z.gVoix) ? z.gVoix : '', d: txt(z.d, 'Portrait ' + (i + 1)), dPhoto: txt(z.dPhoto), dIdee: txt(z.dIdee)}));
@@ -2226,13 +2228,16 @@ function rendre(hote, data0, opts0){
   /* V106 (5.3) : le dessin : la potence, ou l'image k de la série (k = erreurs × (N − 1) / erreurs permises ; toutes chargées d'avance, en fondu) ; une image manquante : la potence ;
      la pastille « Plus que N erreurs », sur l'image, en haut à droite */
   const serieIms = () => X.reponse.serie.images.map(z => z.image ? image(z.image) : null);
+  const serieSty = z => { const cx = z.cx == null ? 50 : z.cx, cy = z.cy == null ? 50 : z.cy, zm = (z.zoom || 100)/100;   // V123.33 : sa taille intérieure, son cadrage
+    return ` style="object-position:${cx}% ${cy}%;transform-origin:${cx}% ${cy}%${zm !== 1 ? `;transform:scale(${zm})` : ''}"`; };
   function hDessin(n){
     const R = X.reponse, reste = Math.max(0, n - S.nErr), t = reste === 0 ? R.reste0 : reste === 1 ? R.reste1 : R.reste, cle = reste === 0 ? 'reponse.reste0' : reste === 1 ? 'reponse.reste1' : 'reponse.reste';
     const past = (String(t).trim() ? `<span class="p-reste${reste <= 1 ? ' fort' : ''}"${zk(cle)}>${esc(String(t).replace('{n}', reste))}</span>` : '') + hSab();   // V107 : et le sablier
     if(R.dessin !== 'serie') return `<div class="p-dessin">${svgPendu(S.nErr, n)}${past}</div>`;
-    const L = serieIms(), N = L.length, k = N ? Math.min(N - 1, Math.round(S.nErr*(N - 1)/n)) : 0;
+    const L = serieIms(), N = L.length, vu = R.serie.vue, k = N ? (O.edition && vu >= 0 && vu < N ? vu : Math.min(N - 1, Math.round(S.nErr*(N - 1)/n))) : 0;   // V123.33 : dans l'atelier, l'image choisie à droite
     if(!N || !L[k]) return `<div class="p-dessin p-dessin-s${O.edition ? ' p-afaire' : ''}">${O.edition ? `<span class="c-afaire" title="L’image ${k + 1} de la série, à faire">📷 ${k + 1}/${Math.max(N, n + 1)}</span>` : svgPendu(S.nErr, n)}${past}</div>`;
-    return `<div class="p-dessin p-dessin-s">${L.map((im, i) => im ? `<img class="p-im${i === k ? ' on' : ''}" alt="" src="${esc(im.type === 'video' && im.affiche ? im.affiche : im.src)}" draggable="false">` : '').join('')}${past}</div>`;
+    const pa = R.serie.pastille, pst = pa ? past.replace('<span class="p-reste', `<span style="left:${pa.x}%;top:${pa.y}%;right:auto;transform:translate(-50%,-50%)" class="p-reste`) : past;   // V123.33 : la pastille où Luc l'a mise
+    return `<div class="p-dessin p-dessin-s">${L.map((im, i) => im ? `<img class="p-im${i === k ? ' on' : ''}" alt=""${serieSty(R.serie.images[i] || {})} src="${esc(im.type === 'video' && im.affiche ? im.affiche : im.src)}" draggable="false">` : '').join('')}${pst}</div>`;
   }
   function majDessin(){ const n = X.reponse.essais; zones().forEach(z => z.querySelectorAll('.p-dessin').forEach(d => { d.outerHTML = hDessin(n); })); }
   /* V107 : le sablier (en haut à gauche de l'image) : il se vide avec le temps ; dans l'atelier, il est plein (et son texte s'écrit) */
