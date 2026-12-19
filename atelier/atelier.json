@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-19T00:11:04.902Z",
-  "modifie": "2026-12-19T00:11:03.334Z",
+  "enregistre": "2026-12-19T00:36:28.072Z",
+  "modifie": "2026-12-19T00:36:26.444Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -83879,7 +83879,7 @@
         "date": "2026-12-16T19:28:17.120Z",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1797557333736,
+        "maj": 1797639557674,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "g:personnages:0:prenom": "Jean le Mystérieux",
@@ -97378,7 +97378,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1797557334224
+        "maj": 1797639558140
       }
     },
     {
@@ -97457,7 +97457,20 @@
         "imxs8fkr91g1",
         "i-acc-brume-tel",
         "i-acc-brume-pc",
-        "i-acc-video"
+        "i-acc-video",
+        "s-midnight-archive-10s",
+        "i-b-voix-aveu",
+        "i-b-voix-histoire-basile",
+        "i-voix-ines",
+        "i-voix-paul",
+        "i-voix-lise",
+        "i-b-voix-adele",
+        "i-b-voix-jules",
+        "i-b-voix-pistache",
+        "i-b-voix-margot",
+        "i-b-voix-basile",
+        "i-acc-porte",
+        "s-porte-mysterieuse"
       ],
       "adresse": null,
       "enLigne": null,
@@ -97612,7 +97625,7 @@
             {
               "id": "emxs3ycpy5pu",
               "type": "image",
-              "image": "i-acc-video",
+              "image": "i-acc-porte",
               "video": true,
               "montrer": "Durée : 48 s (6 plans de 8 s). Univers : vieux château médiéval d'école de magie, illustration de conte de fées peinte à la main, façon beau livre d'images ; tours pointues, escaliers de pierre, vitraux éclairés à la bougie, grimoires qui volent comme des oiseaux, chaudron qui fume à une fenêtre ; couleurs or, miel, ambre, brun pierre, touches de bleu nuit, violet délavé et pourpre ; ombres douces jamais noires ; rien de moderne. Personnages (allure fixe) : Lise, 18 ans, grande jeune fille souriante aux longs cheveux blonds, robe bleu nuit, écharpe dorée, baguette glissée derrière l'oreille. Adrien, 13 ans, garçon mince aux cheveux bruns en bataille et aux grands yeux rêveurs, robe bleu nuit un peu trop grande, écharpe violette délavée, rapiécée (l’écharpe ne bouge jamais toute seule). Plan 1 (0–8 s) : ciel d'orage, gros nuages bleu nuit et violet délavé, éclairs dorés, pluie fine qui scintille ; la caméra plonge doucement à travers les nuages ; seulement le bruit du tonnerre et de la pluie. Plan 2 (8–16 s) : on sort des nuages ; en bas, le château sur sa colline, tours pointues, fenêtres et vitraux qui brillent d'une lumière chaude et dorée malgré la pluie ; la caméra descend en spirale. Plan 3 (16–24 s) : on fait le tour du château en vol : grimoires volants qui s'abritent sous un toit, fenêtre ronde d'une tour, serre en verre, la cour pavée, chaudron qui fume derrière une fenêtre ; la caméra descend vers l'allée pavée qui mène à la grande porte. Plan 4 (24–32 s) : de face, assez loin, sur l'allée mouillée, Lise et Adrien marchent vers la porte (vers la caméra), bien reconnaissables ; Adrien retient son écharpe d'une main contre le vent. Lise : « Ça y est, Adrien, on est arrivés ! Même sous l'orage, il brille, notre château. » Adrien : « La pluie tombe, le tonnerre gronde, mais c'est le plus beau château du monde ! » Lise : « Tu parles en rimes, maintenant ? Toi qui oubliais même ta baguette ! » Plan 5 (32–40 s) : la caméra tourne lentement autour d'eux pendant qu'ils marchent, passe à côté d'eux et se place derrière ; le tonnerre s'éloigne, la pluie devient plus douce. Adrien : « Les vacances m'ont fait du bien… je t'expliquerai demain ! » Lise, en riant : « Toi, tu me caches quelque chose ! » Plan 6 (40–48 s) : de dos, Lise et Adrien devant la grande porte en bois sculpté, immense et FERMÉE ; le heurtoir doré en forme de hibou dort, les yeux clos ; une lueur dorée passe sous la porte. Lise : « La grande porte… Elle ne s'ouvre pas comme ça, tu sais. » Adrien : « Le hibou dort, parlons tout bas, pour entrer, il faut savoir quoi ! » Lise lève la main vers le heurtoir ; la porte reste fermée. Fin.",
               "son": true
@@ -97635,16 +97648,16 @@
           "mises": {
             "tel": {
               "emxs3ycpy5pu": {
-                "x": 4,
-                "y": 22.038,
-                "l": 90,
-                "h": 28,
+                "x": 15,
+                "y": 19.481,
+                "l": 69,
+                "h": 53,
                 "z": 0,
                 "main": true
               },
               "emxs483io2z7": {
                 "x": 6,
-                "y": 11,
+                "y": 5.5,
                 "l": 88,
                 "h": 14,
                 "z": 1,
@@ -97684,7 +97697,15 @@
                 "ia": true
               }
             }
-          }
+          },
+          "sons": [
+            {
+              "id": "snmxto6w4e70s",
+              "son": "s-ecole-magie-20s",
+              "apparition": "fondu",
+              "duree": 2
+            }
+          ]
         },
         {
           "id": "pg-xj-persos",
@@ -124419,6 +124440,12 @@
             "type": "flou",
             "duree": 1.2
           },
+          "sons": [
+            {
+              "id": "snmxtnvuha4me",
+              "son": "s-sceau-eveil-8s"
+            }
+          ],
           "repart": {
             "e-xj-36": [
               1,
@@ -126632,13 +126659,7 @@
               "valeur": "ABSENT",
               "prend": "la 1re lettre"
             }
-          },
-          "sons": [
-            {
-              "id": "snmxtnvuha4me",
-              "son": "a:mystere"
-            }
-          ]
+          }
         },
         {
           "id": "pg-xj-biblio",
@@ -150867,6 +150888,15 @@
               "apparition": "fondu",
               "delai": 3.3000000000000003,
               "duree": 1
+            },
+            {
+              "id": "e-cr-lien-mxto6gco65",
+              "type": "touche",
+              "texte": "Crédits",
+              "fonction": {
+                "type": "page",
+                "cible": "pgmxto6gco65"
+              }
             }
           ],
           "mises": {
@@ -150904,6 +150934,13 @@
                 "h": 7,
                 "z": 1,
                 "ia": true
+              },
+              "e-cr-lien-mxto6gco65": {
+                "x": 32,
+                "y": 93,
+                "l": 36,
+                "h": 5,
+                "taille": 14
               }
             },
             "pc": {
@@ -150940,6 +150977,13 @@
                 "h": 9,
                 "z": 1,
                 "ia": true
+              },
+              "e-cr-lien-mxto6gco65": {
+                "x": 44,
+                "y": 92,
+                "l": 12,
+                "h": 5.5,
+                "taille": 15
               }
             }
           },
@@ -150947,6 +150991,213 @@
           "transition": {
             "type": "flou",
             "duree": 1.2
+          }
+        },
+        {
+          "id": "pgmxto6gco65",
+          "nom": "Crédits",
+          "fonds": [
+            {
+              "id": "fdmxto6gco3u2",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "",
+              "vide": true
+            }
+          ],
+          "elements": [
+            {
+              "type": "texte",
+              "style": "titre",
+              "texte": "Crédits",
+              "police": "elegante",
+              "id": "e-cr-titre-mxto6gco65"
+            },
+            {
+              "type": "texte",
+              "style": "normal",
+              "texte": "Les musiques et les sons\n« Upon the Great Threshold — les 20 premières secondes » : musique créée avec Gemini (Google), une intelligence artificielle\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
+              "credits": "auto",
+              "creditsTexte": "Les musiques et les sons\n« Upon the Great Threshold — les 20 premières secondes » : musique créée avec Gemini (Google), une intelligence artificielle\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
+              "id": "e-cr-liste-mxto6gco65"
+            },
+            {
+              "type": "touche",
+              "texte": "Rejouer",
+              "fonction": {
+                "type": "accueil"
+              },
+              "id": "e-cr-rejouer-mxto6gco65"
+            },
+            {
+              "id": "e-cr-lien-mxtoshpq4i3",
+              "type": "touche",
+              "texte": "Crédits",
+              "fonction": {
+                "type": "page",
+                "cible": "pgmxtoshpq4i3"
+              }
+            }
+          ],
+          "mises": {
+            "tel": {
+              "e-cr-titre-mxto6gco65": {
+                "x": 5,
+                "y": 5,
+                "l": 90,
+                "h": 8,
+                "taille": 36,
+                "align": "center"
+              },
+              "e-cr-liste-mxto6gco65": {
+                "x": 6,
+                "y": 15,
+                "l": 88,
+                "h": 64,
+                "taille": 13,
+                "align": "center"
+              },
+              "e-cr-rejouer-mxto6gco65": {
+                "x": 20,
+                "y": 86,
+                "l": 60,
+                "h": 6.5,
+                "taille": 18
+              },
+              "e-cr-lien-mxtoshpq4i3": {
+                "x": 32,
+                "y": 93,
+                "l": 36,
+                "h": 5,
+                "taille": 14
+              }
+            },
+            "pc": {
+              "e-cr-titre-mxto6gco65": {
+                "x": 10,
+                "y": 5,
+                "l": 80,
+                "h": 10,
+                "taille": 52,
+                "align": "center"
+              },
+              "e-cr-liste-mxto6gco65": {
+                "x": 15,
+                "y": 17,
+                "l": 70,
+                "h": 60,
+                "taille": 16,
+                "align": "center"
+              },
+              "e-cr-rejouer-mxto6gco65": {
+                "x": 40,
+                "y": 86,
+                "l": 20,
+                "h": 8,
+                "taille": 20
+              },
+              "e-cr-lien-mxtoshpq4i3": {
+                "x": 44,
+                "y": 92,
+                "l": 12,
+                "h": 5.5,
+                "taille": 15
+              }
+            }
+          },
+          "lienCredits": "pgmxtoshpq4i3"
+        },
+        {
+          "id": "pgmxtoshpq4i3",
+          "nom": "Crédits",
+          "fonds": [
+            {
+              "id": "fdmxtoshpq6ap",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "",
+              "vide": true
+            }
+          ],
+          "elements": [
+            {
+              "type": "texte",
+              "style": "titre",
+              "texte": "Crédits",
+              "police": "elegante",
+              "id": "e-cr-titre-mxtoshpq4i3"
+            },
+            {
+              "type": "texte",
+              "style": "normal",
+              "texte": "Les musiques et les sons\n« Upon the Great Threshold — les 20 premières secondes » : musique créée avec Gemini (Google), une intelligence artificielle\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
+              "credits": "auto",
+              "creditsTexte": "Les musiques et les sons\n« Upon the Great Threshold — les 20 premières secondes » : musique créée avec Gemini (Google), une intelligence artificielle\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
+              "id": "e-cr-liste-mxtoshpq4i3"
+            },
+            {
+              "type": "touche",
+              "texte": "Rejouer",
+              "fonction": {
+                "type": "accueil"
+              },
+              "id": "e-cr-rejouer-mxtoshpq4i3"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "e-cr-titre-mxtoshpq4i3": {
+                "x": 5,
+                "y": 5,
+                "l": 90,
+                "h": 8,
+                "taille": 36,
+                "align": "center"
+              },
+              "e-cr-liste-mxtoshpq4i3": {
+                "x": 6,
+                "y": 15,
+                "l": 88,
+                "h": 64,
+                "taille": 13,
+                "align": "center"
+              },
+              "e-cr-rejouer-mxtoshpq4i3": {
+                "x": 20,
+                "y": 86,
+                "l": 60,
+                "h": 6.5,
+                "taille": 18
+              }
+            },
+            "pc": {
+              "e-cr-titre-mxtoshpq4i3": {
+                "x": 10,
+                "y": 5,
+                "l": 80,
+                "h": 10,
+                "taille": 52,
+                "align": "center"
+              },
+              "e-cr-liste-mxtoshpq4i3": {
+                "x": 15,
+                "y": 17,
+                "l": 70,
+                "h": 60,
+                "taille": 16,
+                "align": "center"
+              },
+              "e-cr-rejouer-mxtoshpq4i3": {
+                "x": 40,
+                "y": 86,
+                "l": 20,
+                "h": 8,
+                "taille": 20
+              }
+            }
+          },
+          "credits": {
+            "auto": true
           }
         }
       ],
@@ -181873,7 +182124,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-19T00:11:03.334Z",
+      "maj": "2026-12-19T00:36:26.444Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -183161,7 +183412,11 @@
       "fichier": "sons/rain-jungle-sfx.mp3",
       "sha": "6d2a9b09db0f96b783a8b23d11a2f028a31e6612",
       "duree": 48,
-      "chapitre": ""
+      "chapitre": "",
+      "sonCh": "cs-bruitages",
+      "auteur": "SoundReality",
+      "licence": "Pixabay Content License",
+      "source": "https://pixabay.com/sound-effects/film-special-effects-rain-jungle-sfx-523251/"
     },
     {
       "id": "s-zauberlehrling",
@@ -183170,7 +183425,11 @@
       "fichier": "sons/der-zauberlehrling-klassik-trifft-rap.mp3",
       "sha": "6e6a7a7b5a390e3d632df00e7135b92f1b16efea",
       "duree": 209.9,
-      "chapitre": ""
+      "chapitre": "",
+      "sonCh": "cs-fond",
+      "auteur": "Lisa9977",
+      "licence": "Pixabay Content License",
+      "source": "https://pixabay.com/music/alternative-hip-hop-der-zauberlehrling-klassik-trifft-rap-425568/"
     },
     {
       "id": "s-midnight-archive",
@@ -183179,7 +183438,12 @@
       "fichier": "sons/ouverture-sans-voix-complete.mp3",
       "sha": "154117f3cbf77d3669606ecfdcb5aa318160f2f8",
       "duree": 119.9,
-      "chapitre": ""
+      "chapitre": "",
+      "sonCh": "cs-intro",
+      "auteur": "Luc, avec Gemini (Lyria)",
+      "source": "Gemini (Lyria)",
+      "prompt": "Ouverture orchestrale instrumentale, sans aucune voix ni chœur : elle démarre directement sur l’attaque de l’orchestre ; mélodie aux cordes graves (alto, violoncelle), cuivres, percussions de cinéma.",
+      "droits": "Droits commerciaux incertains : jeu offert seulement"
     },
     {
       "id": "s-midnight-archive-10s",
@@ -183188,7 +183452,12 @@
       "fichier": "sons/ouverture-sans-voix-10s.mp3",
       "sha": "09274ce51973204e20a43c4121f4ed8ece0e023a",
       "duree": 10,
-      "chapitre": ""
+      "chapitre": "",
+      "sonCh": "cs-intro",
+      "auteur": "Luc, avec Gemini (Lyria)",
+      "source": "Gemini (Lyria)",
+      "prompt": "Les 10 premières secondes de « The Midnight Archive », avec un fondu de sortie.",
+      "droits": "Droits commerciaux incertains : jeu offert seulement"
     },
     {
       "id": "s-sceau-eveil-8s",
@@ -183197,7 +183466,12 @@
       "fichier": "sons/ouverture-orchestrale-des-8s.mp3",
       "sha": "7b6617eff792f5c6476343f067d3ec5ebc45f6e0",
       "duree": 112.7,
-      "chapitre": ""
+      "chapitre": "",
+      "sonCh": "cs-intro",
+      "auteur": "Luc, avec Gemini (Lyria)",
+      "source": "Gemini (Lyria)",
+      "prompt": "Grand orchestre, violons poignants qui attaquent, cuivres, percussions de cinéma (coupé pour démarrer à 8 s).",
+      "droits": "Droits commerciaux incertains : jeu offert seulement"
     },
     {
       "id": "s-ecole-magie",
@@ -183206,7 +183480,12 @@
       "fichier": "sons/ecole-de-magie-complete.mp3",
       "sha": "915c252cfbc10e256ae0081435111c36b50ce2a4",
       "duree": 177.7,
-      "chapitre": ""
+      "chapitre": "",
+      "sonCh": "cs-film",
+      "auteur": "Luc, avec Gemini (Lyria)",
+      "source": "Gemini (Lyria)",
+      "prompt": "Musique originale de grand film, sans nommer de film : célesta en valse mineure, harpe, cordes, puis l’orchestre jusqu’à un final majestueux ; sans voix.",
+      "droits": "Droits commerciaux incertains : jeu offert seulement"
     },
     {
       "id": "s-ecole-magie-20s",
@@ -183215,7 +183494,12 @@
       "fichier": "sons/ecole-de-magie-20s.mp3",
       "sha": "53a0038a47653e0ad28e41caf6bbef49a7039d74",
       "duree": 20,
-      "chapitre": ""
+      "chapitre": "",
+      "sonCh": "cs-film",
+      "auteur": "Luc, avec Gemini (Lyria)",
+      "source": "Gemini (Lyria)",
+      "prompt": "Les 20 premières secondes de « Upon the Great Threshold ».",
+      "droits": "Droits commerciaux incertains : jeu offert seulement"
     },
     {
       "id": "imxs62dgf31b",
@@ -183731,6 +184015,31 @@
       "shaAffiche": "54f4ef0ee1d6a3d7bfaf66c7d4c551700fd74f39",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/i-acc-video-v.jpg"
+    },
+    {
+      "id": "i-acc-porte",
+      "nom": "La marche jusqu’à la porte au hibou (vidéo d’accueil, 65 s)",
+      "type": "video",
+      "fichier": "images/i-acc-porte.mp4",
+      "sha": "84e065608e47f17ab57807232e1582c94f571e6f",
+      "affiche": "images/i-acc-porte.jpg",
+      "shaAffiche": "3b81197508ef5ca35a361b678f6f8f18e1169c79",
+      "vignette": "images/i-acc-porte-v.jpg",
+      "chapitre": "chmxs62dge5i0"
+    },
+    {
+      "id": "s-porte-mysterieuse",
+      "nom": "Behind the Iron Gate — la porte mystérieuse (cordes)",
+      "type": "son",
+      "fichier": "sons/porte-mysterieuse.mp3",
+      "sha": "9bf8e41221b3775cad53959d8f6128b2758f9d00",
+      "duree": 64.9,
+      "chapitre": "",
+      "sonCh": "cs-film",
+      "auteur": "Luc, avec Gemini (Lyria)",
+      "source": "Gemini (Lyria)",
+      "prompt": "Cordes seules (violons et violoncelles), sans arpège ni pizzicati, notes longues et liées ; mineur, lent ; mélodie de 0 à 20 s, accords tenus très doux de 20 à 55 s (sous les dialogues), la mélodie revient et finit en suspens. Soir de pluie, mystérieux.",
+      "droits": "Droits commerciaux incertains : jeu offert seulement"
     }
   ],
   "personnages": [
@@ -184682,7 +184991,9 @@
     "g-v1234-allure-jean-karine",
     "g-v1236-hibou",
     "g-v1237-fond-accueil",
-    "g-v1238-video-accueil"
+    "g-v1238-video-accueil",
+    "s-porte-mysterieuse",
+    "g-v12318-video-porte"
   ],
   "tableaux": [],
   "voix": {
@@ -184810,7 +185121,146 @@
     }
   ],
   "utilisateurs": [],
-  "chapSons": [],
+  "chapSons": [
+    {
+      "id": "cs-bruitages",
+      "nom": "Bruitages"
+    },
+    {
+      "id": "cs-fond",
+      "nom": "Musiques de fond"
+    },
+    {
+      "id": "cs-intro",
+      "nom": "Musiques d’introduction"
+    },
+    {
+      "id": "cs-film",
+      "nom": "Musiques type film"
+    }
+  ],
+  "sonsListe": {
+    "fond": [
+      {
+        "t": "t",
+        "nom": "Dehors"
+      },
+      {
+        "t": "v",
+        "v": ""
+      },
+      {
+        "t": "v",
+        "v": "a:vent"
+      },
+      {
+        "t": "v",
+        "v": "a:chouettes"
+      },
+      {
+        "t": "v",
+        "v": "a:orage"
+      },
+      {
+        "t": "v",
+        "v": "a:mer"
+      },
+      {
+        "t": "v",
+        "v": "a:oiseaux"
+      },
+      {
+        "t": "v",
+        "v": "a:grillons"
+      },
+      {
+        "t": "t",
+        "nom": "Dedans"
+      },
+      {
+        "t": "v",
+        "v": "a:feu"
+      },
+      {
+        "t": "v",
+        "v": "a:horloge"
+      },
+      {
+        "t": "s",
+        "nom": "Le suspense"
+      },
+      {
+        "t": "v",
+        "v": "a:coeur"
+      },
+      {
+        "t": "v",
+        "v": "a:mystere"
+      },
+      {
+        "t": "s",
+        "nom": "La musique"
+      },
+      {
+        "t": "v",
+        "v": "a:boite"
+      },
+      {
+        "t": "t",
+        "nom": "Tes sons (la galerie)"
+      },
+      {
+        "t": "s",
+        "nom": "Les autres sons"
+      },
+      {
+        "t": "v",
+        "v": "s-pluie-jungle"
+      },
+      {
+        "t": "v",
+        "v": "s-zauberlehrling"
+      },
+      {
+        "t": "v",
+        "v": "s-midnight-archive"
+      },
+      {
+        "t": "v",
+        "v": "s-midnight-archive-10s"
+      },
+      {
+        "t": "v",
+        "v": "s-sceau-eveil-8s"
+      },
+      {
+        "t": "v",
+        "v": "s-ecole-magie"
+      },
+      {
+        "t": "v",
+        "v": "s-ecole-magie-20s"
+      }
+    ]
+  },
+  "sonsCaches": {
+    "fond": [
+      "a:pluie",
+      "i-voix-oscar",
+      "i-voix-ines",
+      "i-voix-jeanne",
+      "i-voix-paul",
+      "i-voix-lise",
+      "i-b-voix-adele",
+      "i-b-voix-jules",
+      "i-b-voix-pistache",
+      "i-b-voix-margot",
+      "i-b-voix-basile",
+      "i-b-voix-plan-jules",
+      "i-b-voix-histoire-basile",
+      "i-b-voix-aveu"
+    ]
+  },
   "dossiersJeux": [],
   "perso": {
     "id": "j-perso",
