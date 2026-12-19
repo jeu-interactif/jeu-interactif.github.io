@@ -3282,6 +3282,10 @@ function rendreFiche(){
     h += casePh({act: 'imchoisir', id: 'imChoisir', idChoix: 'imChoix', im: e.image, sorte: vid ? 'video' : 'image', ouvert: imOuvert === e.id,
       aide: e.montrer || '', idee: {attr: 'id="fMontrer"', v: e.montrer, ph: vid ? 'Ce que doit montrer la vidéo' : undefined}, sans: 'el:imsans',   // V97 : la case ouverte : changer, ou « Sans photo »   // V57 (Luc, 08/12 : « inutile de faire apparaître cette phrase […] ça semble évident ») : au survol, seulement son storyboard
       galerie: '<div class="oui-non fond-ligne"><span class="lib">De la galerie</span><div class="seg" id="imSorte" role="group" aria-label="Toutes, animées ou fixes"></div></div><div class="fonds-galerie" id="imGalerie"></div>', cote: plein ? '' : LHI});   // V57 : « De la galerie » et « Toutes ▾ » sur une ligne
+    /* V123.28 (Luc, 19/12 : « la storyboard devrait avoir les éléments de la vidéo, et […] une autre case pour le texte dit dans la vidéo […] je voudrais pouvoir le corriger.
+       Et ça, il faudrait pouvoir faire cette méthode-là pour toutes les vidéos ») : sous le storyboard d'une vidéo, son texte plan par plan (le même que dans « Les vidéos ») */
+    if(vid){ const jj = jeuCourant(), dv = jj && (() => { try { return flDe(jj, 'f-' + p.id + '~el-' + e.id); } catch(_){ return null; } })();
+      if(dv && dv.sorte === 'video') h += `<div class="el-tv" data-fl="${esc(dv.id)}">${htmlTexteVideo(dv)}</div>`; }
   }
   if(bouge) h += `<div class="oui-non"><span id="lfAnime">L'image</span><div class="seg" id="fAnime" role="group" aria-labelledby="lfAnime"></div></div>`;
   if(!imF || imF.type === 'photo') h += `<div class="oui-non"><span id="lf360">Sa forme</span><div class="seg" id="f360" role="group" aria-labelledby="lf360"></div></div>`;   /* V123.12 (Luc, 18/12 : « quand le téléphone tourne […] on croit qu'on la voit à partir du téléphone ») : une photo panoramique qu'on regarde en tournant le téléphone */
@@ -8132,6 +8136,9 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-fl
   else if(a === 'refaire'){ const E = flEcr(j, d.id); E.refaire = !E.refaire; }
   else return;
   changer(true); rendreFlowIci(); });
+document.addEventListener('input', ev => { const t = ev.target; if(!t.closest || t.dataset.vtx == null) return; const z = t.closest('.el-tv'); if(!z) return;   // V123.28 : le texte d'une vidéo, depuis son dossier
+  const j = jeuCourant(), d = j && flDe(j, z.dataset.fl); if(!d) return; grandirMd(t);
+  const L = (d.texte || []).map(x => Object.assign({}, x)); z.querySelectorAll('[data-vtx]').forEach(x => { const k = +x.dataset.vtx; if(L[k]) L[k][x.dataset.vtk] = x.value; }); flEcr(j, d.id).texte = L; changer(false); });
 document.addEventListener('input', ev => { const t = ev.target; if(!t.closest || !t.closest('#p-jeu')) return; const j = jeuCourant(); if(!j) return;
   if(t.dataset.fld){ const z = t.closest('[data-fl]'), d = z && flDe(j, z.dataset.fl); if(d && flEcrire(j, d, t.value)){ changer(false); z.dataset.sb = t.value; } return; }
   if(t.dataset.vtx != null || t.dataset.fmain){ const z = t.closest('[data-fl]'), d = z && flDe(j, z.dataset.fl); if(!d) return; grandirMd(t);   // V109 : le texte de la vidéo ; une ligne ajoutée à la main
@@ -10085,7 +10092,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12327', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12328', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10313,7 +10320,7 @@ function hibouSerieV12325(){ const G = 'g-v12325-hibou-serie'; if(!P || !Array.i
     const z = R.serie.images[i]; if(z && (!z.image || !trouver(P.images, z.image))) z.image = d.id; });
   R.dessin = 'serie'; changer(true); }
 async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); hibouSerieV12325(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12327', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12328', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
