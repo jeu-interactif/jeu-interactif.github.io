@@ -3279,13 +3279,13 @@ function rendreFiche(){
   if(e.type === 'image'){   // V56 : en haut, le carré de la photo (« Choisir » dedans) ; à côté, sa largeur et sa hauteur
     if(imOuvert && imOuvert !== e.id) imOuvert = '';
     const vid = genre(e) === 'video';
+    const jv = vid && jeuCourant(), dvid = jv && (() => { try { const d = flDe(jv, 'f-' + p.id + '~el-' + e.id); return d && d.sorte === 'video' ? d : null; } catch(_){ return null; } })();   // V123.31
     h += casePh({act: 'imchoisir', id: 'imChoisir', idChoix: 'imChoix', im: e.image, sorte: vid ? 'video' : 'image', ouvert: imOuvert === e.id,
-      aide: e.montrer || '', idee: {attr: 'id="fMontrer"', v: e.montrer, ph: vid ? 'Ce que doit montrer la vidéo' : undefined}, sans: 'el:imsans',   // V97 : la case ouverte : changer, ou « Sans photo »   // V57 (Luc, 08/12 : « inutile de faire apparaître cette phrase […] ça semble évident ») : au survol, seulement son storyboard
+      aide: e.montrer || '', idee: dvid ? undefined : {attr: 'id="fMontrer"', v: e.montrer, ph: vid ? 'Ce que doit montrer la vidéo' : undefined}, sans: 'el:imsans',   // V97 : la case ouverte : changer, ou « Sans photo »   // V57 (Luc, 08/12 : « inutile de faire apparaître cette phrase […] ça semble évident ») : au survol, seulement son storyboard
       galerie: '<div class="oui-non fond-ligne"><span class="lib">De la galerie</span><div class="seg" id="imSorte" role="group" aria-label="Toutes, animées ou fixes"></div></div><div class="fonds-galerie" id="imGalerie"></div>', cote: plein ? '' : LHI});   // V57 : « De la galerie » et « Toutes ▾ » sur une ligne
     /* V123.28 (Luc, 19/12 : « la storyboard devrait avoir les éléments de la vidéo, et […] une autre case pour le texte dit dans la vidéo […] je voudrais pouvoir le corriger.
        Et ça, il faudrait pouvoir faire cette méthode-là pour toutes les vidéos ») : sous le storyboard d'une vidéo, son texte plan par plan (le même que dans « Les vidéos ») */
-    if(vid){ const jj = jeuCourant(), dv = jj && (() => { try { return flDe(jj, 'f-' + p.id + '~el-' + e.id); } catch(_){ return null; } })();
-      if(dv && dv.sorte === 'video') h += `<div class="el-tv" data-fl="${esc(dv.id)}">${htmlTexteVideo(dv)}</div>`; }
+    if(dvid) h += `<div class="el-tv" data-fl="${esc(dvid.id)}" data-el="${esc(e.id)}">${htmlTexteVideo(dvid)}</div>`;
   }
   if(bouge) h += `<div class="oui-non"><span id="lfAnime">L'image</span><div class="seg" id="fAnime" role="group" aria-labelledby="lfAnime"></div></div>`;
   if(!imF || imF.type === 'photo') h += `<div class="oui-non"><span id="lf360">Sa forme</span><div class="seg" id="f360" role="group" aria-labelledby="lf360"></div></div>`;   /* V123.12 (Luc, 18/12 : « quand le téléphone tourne […] on croit qu'on la voit à partir du téléphone ») : une photo panoramique qu'on regarde en tournant le téléphone */
@@ -8019,10 +8019,10 @@ function htmlMedLignes(j, H, sorte){ const vi = sorte === 'video', D = flTous(j,
   return h; }
 /* V109 (Luc) : le texte de la vidéo, en clair, dans sa ligne : des cases qui grandissent avec le texte (rien de caché, ni à droite, ni en bas) */
 function htmlTexteVideo(d){ const L = d.texte || [], n = d.duree || 8;
-  return `<div class="md-texte"><p class="md-tt">Le texte de la vidéo${d.texteLuc ? '' : d.texteIA ? ' <small>proposé par l’IA : à toi de le changer</small>' : ' <small>proposé par l’atelier : à toi de l’écrire</small>'}</p>`
-    + L.map((x, k) => `<div class="md-plan">${n > 8 ? `<b class="md-pn">Plan ${k + 1} · ${k * 8}–${Math.min(n, (k + 1) * 8)} s</b>` : ''}`
-      + `<label class="champ md-c"><span class="lib">Ce qui se passe</span><textarea class="md-grand" rows="1" data-vtx="${k}" data-vtk="passe" placeholder="Ce qu’on voit, ce qui bouge, la caméra">${esc(x.passe)}</textarea></label>`
-      + `<label class="champ md-c"><span class="lib">Ce qui se dit (les dialogues : qui parle, ses mots)</span><textarea class="md-grand" rows="1" data-vtx="${k}" data-vtk="dit" placeholder="Jean : « … » — Adrien : « … » (ou le texte affiché)">${esc(x.dit)}</textarea></label></div>`).join('')
+  return `<div class="md-texte"><p class="md-tt">Le storyboard, plan par plan${d.texteLuc ? '' : d.texteIA ? ' <small>proposé par l’IA : à toi de le changer</small>' : ' <small>proposé par l’atelier : à toi de l’écrire</small>'}</p>`
+    + L.map((x, k) => `<div class="md-plan"><b class="md-pn">Plan ${k + 1} · de ${k * 8} à ${Math.min(n, (k + 1) * 8)} s</b>`
+      + `<label class="champ md-c"><span class="lib">Ce qu’on voit</span><textarea class="md-grand" rows="1" data-vtx="${k}" data-vtk="passe" placeholder="Le lieu, qui est là, ce qui bouge, la caméra">${esc(x.passe)}</textarea></label>`
+      + `<label class="champ md-c"><span class="lib">Ce qu’on entend (qui parle, et ses mots)</span><textarea class="md-grand" rows="1" data-vtx="${k}" data-vtk="dit" placeholder="Jean : « … » — Adrien : « … » (ou le texte affiché)">${esc(x.dit)}</textarea></label></div>`).join('')
     + (d.texteLuc ? '<div class="rangee"><button type="button" class="petit" data-fla="texteAuto">↺ Reprendre le texte proposé</button></div>' : '') + '</div>'; }
 /* V109 (Luc : « ajouter une image ou une vidéo à la main ») : sa ligne : image ou vidéo, son lieu, sa page, son texte (storyboard) ; la durée d'une vidéo comme les autres */
 function htmlMedMain(j, d){ const m = (j.medMain || []).find(x => x.id === d.ou.main) || {}, so = d.ou.sorteChoisie, ps = toutes(j);
@@ -8138,7 +8138,10 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-fl
   changer(true); rendreFlowIci(); });
 document.addEventListener('input', ev => { const t = ev.target; if(!t.closest || t.dataset.vtx == null) return; const z = t.closest('.el-tv'); if(!z) return;   // V123.28 : le texte d'une vidéo, depuis son dossier
   const j = jeuCourant(), d = j && flDe(j, z.dataset.fl); if(!d) return; grandirMd(t);
-  const L = (d.texte || []).map(x => Object.assign({}, x)); z.querySelectorAll('[data-vtx]').forEach(x => { const k = +x.dataset.vtx; if(L[k]) L[k][x.dataset.vtk] = x.value; }); flEcr(j, d.id).texte = L; changer(false); });
+  const L = (d.texte || []).map(x => Object.assign({}, x)); z.querySelectorAll('[data-vtx]').forEach(x => { const k = +x.dataset.vtx; if(L[k]) L[k][x.dataset.vtk] = x.value; }); flEcr(j, d.id).texte = L;
+  const el = z.dataset.el && toutes(j).reduce((r, q) => r || (q.elements || []).find(x => x.id === z.dataset.el), null), n = d.duree || 8;   // V123.31 : le storyboard de la vidéo, refait d'après ses plans
+  if(el) el.montrer = L.map((x, k) => 'Plan ' + (k + 1) + ' (' + k * 8 + '–' + Math.min(n, (k + 1) * 8) + ' s) : ' + (x.passe || '').trim() + ((x.dit || '').trim() ? ' On entend : ' + x.dit.trim() : '')).join('\n');
+  changer(false); });
 document.addEventListener('input', ev => { const t = ev.target; if(!t.closest || !t.closest('#p-jeu')) return; const j = jeuCourant(); if(!j) return;
   if(t.dataset.fld){ const z = t.closest('[data-fl]'), d = z && flDe(j, z.dataset.fl); if(d && flEcrire(j, d, t.value)){ changer(false); z.dataset.sb = t.value; } return; }
   if(t.dataset.vtx != null || t.dataset.fmain){ const z = t.closest('[data-fl]'), d = z && flDe(j, z.dataset.fl); if(!d) return; grandirMd(t);   // V109 : le texte de la vidéo ; une ligne ajoutée à la main
@@ -10098,7 +10101,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12330', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12331', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10325,8 +10328,25 @@ function hibouSerieV12325(){ const G = 'g-v12325-hibou-serie'; if(!P || !Array.i
   HIBOU_V12325.forEach((d, i) => { if(!trouver(P.images, d.id)) P.images.splice(finChapitre(ch), 0, Object.assign({}, d, {chapitre: ch})); if(!j.images.includes(d.id)) j.images.push(d.id);
     const z = R.serie.images[i]; if(z && (!z.image || !trouver(P.images, z.image))) z.image = d.id; });
   R.dessin = 'serie'; changer(true); }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); hibouSerieV12325(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12330', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+/* V123.31 (Luc, 19/12 : « je veux des énigmes, des éléments qui me permettent de comprendre l'énigme et qui me dévoilent pas toute l'histoire […] On vient à peine de débuter le jeu
+   […] on ouvre à peine la porte » ; « l'objectif, c'est de dire bienvenue les élèves et d'avoir espéré qu'ils aient passé de bonnes vacances et qu'il est désormais temps de
+   déjouer les sortilèges ») : « La formule qui ouvre la porte » ne parle plus d'Adrien ni de ses rimes ; le hibou accueille les élèves ; le texte des deux vidéos suit leur storyboard */
+const HIBOU_V12331 = {"intro": "Bienvenue au château ! Pour entrer, dites au heurtoir-hibou sa formule de trois mots… et trouvez le nom de la tour où dorment les nouveaux.", "audio": "Hou hou ! Bienvenue, chers élèves ! J’espère que vous avez passé de bonnes vacances. Il est désormais temps de déjouer les sortilèges… à commencer par le mien ! Ma formule a trois mots. Le premier, Karine vous l’a dit. Le deuxième brille sur la girouette de la tour de gauche. Le troisième se lève, le soir, juste au-dessus d’elle. Et votre tour ? Celle où le soleil se couche.", "m0": "Plan 1 (0–8 s) : gros plan sur la grande porte à la nuit tombante, sous la pluie ; le heurtoir doré en forme de hibou ouvre lentement les yeux et sourit. À côté de lui, une plaque de cuivre bien visible porte trois groupes de points gravés : 5 points, puis 6 points, puis 4 points. Le hibou : « Hou hou ! Bienvenue, chers élèves ! J’espère que vous avez passé de bonnes vacances. » Plan 2 (8–16 s) : le hibou se redresse, malicieux, et montre du bout de l’aile les points de la plaque. Le hibou : « Il est désormais temps de déjouer les sortilèges… à commencer par le mien ! Trois mots m’ouvrent. Le premier, Karine vous l’a dit. »", "t0": [{"passe": "Gros plan sur la grande porte à la nuit tombante, sous la pluie ; le heurtoir-hibou doré ouvre lentement les yeux et sourit. À côté de lui, une plaque de cuivre : 5 points, 6 points, 4 points.", "dit": "Le hibou : « Hou hou ! Bienvenue, chers élèves ! J’espère que vous avez passé de bonnes vacances. »"}, {"passe": "Le hibou se redresse, malicieux, et montre du bout de l’aile les points de la plaque.", "dit": "Le hibou : « Il est désormais temps de déjouer les sortilèges… à commencer par le mien ! Trois mots m’ouvrent. Le premier, Karine vous l’a dit. »"}], "t1": [{"passe": "La cour du château au coucher du soleil, vue de face : deux tours. Sur la tour de gauche, une grande girouette dorée en forme d’étoile ; sur la tour de droite, une girouette dorée en forme de comète ; le soleil se couche juste derrière la tour de droite.", "dit": "Le hibou (sa voix) : « Le deuxième mot brille sur la girouette de la tour de gauche. Et vous, les nouveaux, vous dormirez dans la tour où le soleil se couche. »"}, {"passe": "Le ciel s’assombrit ; un fin croissant de lune se lève juste au-dessus de la girouette en étoile ; des grimoires volants rentrent se percher aux fenêtres de la tour à la comète.", "dit": "Le hibou (sa voix) : « Et le troisième mot se lève, le soir, juste au-dessus d’elle. »"}]};
+function hibouAccueilV12331(){ const G = 'g-v12331-hibou-accueil'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return;
+  const j = P.jeux.find(x => x.id === 'j-exemple-jeano'), p = j && (j.pages || []).find(x => x.id === 'pg-xj-hibou'); if(!p) return; P.graines.push(G); const H = HIBOU_V12331;
+  (p.elements || []).forEach(e => {
+    if(e.id === 'e-xj-hibou-intro' && /Trois mots perdus/.test(e.texte || '')) e.texte = H.intro;
+    if(e.id === 'e-xj-hibou-audio' && e.fonction && /Le soir du bal|rimes/.test(e.fonction.texte || '')) e.fonction.texte = H.audio;
+    if(e.id === 'e-xj-hibou-video-0' && /Trois mots m’ouvrent/.test(e.montrer || '')) e.montrer = H.m0; });
+  j.flowEtat = j.flowEtat || {};
+  const fv = (id, L, test) => { const E = j.flowEtat[id] = j.flowEtat[id] || {}; if(!Array.isArray(E.texte) || test.test(JSON.stringify(E.texte))) E.texte = L.map(x => Object.assign({}, x)); };
+  fv('f-pg-xj-hibou~el-e-xj-hibou-video-0', H.t0, /Je le perds quand|mot du milieu/);
+  fv('f-pg-xj-hibou~el-e-xj-hibou-video-1', H.t1, /Un élève ne m|Vos valises sont déjà/);
+  const r = p.enigme && p.enigme.plus && (p.enigme.plus.reponses || []).find(x => x && x.nom === 'La tour des nouveaux');
+  if(r){ if(!String(r.question || '').trim()) r.question = 'Le nom de votre tour'; if(!Array.isArray(r.acceptes) || !r.acceptes.length) r.acceptes = ['COMETE', 'COMÈTE']; }
+  changer(true); }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); hibouSerieV12325(); hibouAccueilV12331(); fichesDepuisCases(); return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12331', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
