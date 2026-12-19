@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-19T23:02:05.848Z",
-  "modifie": "2026-12-19T23:02:04.777Z",
+  "enregistre": "2026-12-19T23:38:06.101Z",
+  "modifie": "2026-12-19T23:38:05.041Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -87204,7 +87204,7 @@
         "date": "2026-12-16T19:28:17.120Z",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1797721324256,
+        "maj": 1797723484470,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "g:personnages:0:prenom": "Jean le Mystérieux",
@@ -101241,7 +101241,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1797721324765
+        "maj": 1797723485021
       }
     },
     {
@@ -101658,7 +101658,15 @@
         "imxv0hige3vz",
         "imxv0ifd85kr",
         "imxv0jd8k2ct",
-        "imxv0k6wzps"
+        "imxv0k6wzps",
+        "imxv0w8i17kr",
+        "imxv0x38b1yp",
+        "imxv0xwpz2bq",
+        "imxv0yshb44h",
+        "imxv1136d5ct",
+        "imxv11xznre",
+        "imxv12rdu46w",
+        "imxv13n4v4fm"
       ],
       "adresse": null,
       "enLigne": null,
@@ -189481,7 +189489,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-19T23:02:04.777Z",
+      "maj": "2026-12-19T23:38:05.041Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -194547,6 +194555,78 @@
       "sha": "81f9f7420a8df76f4b3188d088ed902b9c3a548d",
       "chapitre": "ch-xl-la-salle-de-classe",
       "vignette": "images/imxv0k6wzps-v.webp"
+    },
+    {
+      "id": "imxv0w8i17kr",
+      "nom": "La salle de classe — 4. Le côté gauche — Jour",
+      "type": "photo",
+      "fichier": "images/imxv0w8i17kr.webp",
+      "sha": "c1c7d2b87844e820c4dcdcbf2a076bdd4115766b",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxv0w8i17kr-v.webp"
+    },
+    {
+      "id": "imxv0x38b1yp",
+      "nom": "La salle de classe — 4. Le côté gauche — Bougies",
+      "type": "photo",
+      "fichier": "images/imxv0x38b1yp.webp",
+      "sha": "8121e8672c3463eb0ac9d6a36e2e348d2e6f9781",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxv0x38b1yp-v.webp"
+    },
+    {
+      "id": "imxv0xwpz2bq",
+      "nom": "La salle de classe — 4. Le côté gauche — Soleil",
+      "type": "photo",
+      "fichier": "images/imxv0xwpz2bq.webp",
+      "sha": "c57d7ffec1ed70a052d7f73fea837fc6f4d16d4d",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxv0xwpz2bq-v.webp"
+    },
+    {
+      "id": "imxv0yshb44h",
+      "nom": "La salle de classe — 4. Le côté gauche — Pluie",
+      "type": "photo",
+      "fichier": "images/imxv0yshb44h.webp",
+      "sha": "6ab34c2a57f86021a249b0974f10cd54a66e57d3",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxv0yshb44h-v.webp"
+    },
+    {
+      "id": "imxv1136d5ct",
+      "nom": "La salle de classe — 1. Le fond — Soleil",
+      "type": "photo",
+      "fichier": "images/imxv1136d5ct.webp",
+      "sha": "281e52317d5cd10b5e79222451405f6346686205",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxv1136d5ct-v.webp"
+    },
+    {
+      "id": "imxv11xznre",
+      "nom": "La salle de classe — 2. Le côté droit — Soleil",
+      "type": "photo",
+      "fichier": "images/imxv11xznre.webp",
+      "sha": "832b85600c8133e8b63f849484600897a27220d7",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxv11xznre-v.webp"
+    },
+    {
+      "id": "imxv12rdu46w",
+      "nom": "La salle de classe — 3. Le côté de l’entrée — Soleil",
+      "type": "photo",
+      "fichier": "images/imxv12rdu46w.webp",
+      "sha": "1d7f5903574ac3f862eec04c8a1fd9fde5ea04a7",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxv12rdu46w-v.webp"
+    },
+    {
+      "id": "imxv13n4v4fm",
+      "nom": "La salle de classe — 4. Le côté gauche — Soleil",
+      "type": "photo",
+      "fichier": "images/imxv13n4v4fm.webp",
+      "sha": "84893d3051b24503b41d537f3d1d1a2ec335e8af",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxv13n4v4fm-v.webp"
     },
     {
       "id": "i-xl-la-serre-1",
