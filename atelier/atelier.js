@@ -272,7 +272,10 @@ const SONS_DEPART = [
   Object.assign({id: 's-ecole-magie', nom: 'Upon the Great Threshold — école de magie', type: 'son', fichier: 'sons/ecole-de-magie-complete.mp3', sha: '915c252cfbc10e256ae0081435111c36b50ce2a4', duree: 177.7, sonCh: 'cs-film',
    prompt: 'Musique originale de grand film, sans nommer de film : célesta en valse mineure, harpe, cordes, puis l’orchestre jusqu’à un final majestueux ; sans voix.'}, GEM),
   Object.assign({id: 's-ecole-magie-20s', nom: 'Upon the Great Threshold — les 20 premières secondes', type: 'son', fichier: 'sons/ecole-de-magie-20s.mp3', sha: '53a0038a47653e0ad28e41caf6bbef49a7039d74', duree: 20, sonCh: 'cs-film',
-   prompt: 'Les 20 premières secondes de « Upon the Great Threshold ».'}, GEM)
+   prompt: 'Les 20 premières secondes de « Upon the Great Threshold ».'}, GEM),
+  // V123.18 (Luc, 19/12 : « Ne pas oublier de sauvegarder la musique dans le jeu ») : la musique de la vidéo d'accueil, faite avec Gemini
+  Object.assign({id: 's-porte-mysterieuse', nom: 'Behind the Iron Gate — la porte mystérieuse (cordes)', type: 'son', fichier: 'sons/porte-mysterieuse.mp3', sha: '9bf8e41221b3775cad53959d8f6128b2758f9d00', duree: 64.9, sonCh: 'cs-film',
+   prompt: 'Cordes seules (violons et violoncelles), sans arpège ni pizzicati, notes longues et liées ; mineur, lent ; mélodie de 0 à 20 s, accords tenus très doux de 20 à 55 s (sous les dialogues), la mélodie revient et finit en suspens. Soir de pluie, mystérieux.'}, GEM)
 ];
 // une énigme de départ que Luc a précisée ensuite : [id, son ancien texte] ; mise à jour seulement s'il n'a pas changé ce texte lui-même
 const RETOUCHES = [['q-plan', 'À partir des témoignages des personnes présentes, on dessine le plan du lieu et le trajet de chacun, avec les moments où ils se sont croisés : on retrouve ainsi à quel moment le crime a été commis, ou l’objet cassé.'],
@@ -10032,7 +10035,7 @@ const sigPf = j => { const k = conceptDuJeu(j, null); return JSON.stringify([k.r
 /* V117.1 (Luc, 17/12 : « Il y a deux histoires l'une sur l'autre, à la grande porte […] ça ne doit pas chercher une autre histoire que celle qui concerne le fait d'accéder au lieu ») : la version 2 de l'exemple
    remplace la 1re UNE fois ; la 1re va dans « Jeux supprimés » (« … (version 1) », Remettre la ramène) : rien de ce que Luc y aurait changé n'est perdu */
 async function majJeanoClaude(G){
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12317', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12318', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d) return; const N = +d.version || 1, G2 = G + '-' + N; if(!d || !d.jeu || N < 2 || !P || P.graines.includes(G2)) return; P.graines.push(G2);   /* V118 : chaque nouvelle version (2, 3…) remplace une fois la précédente */
   const i = P.jeux.findIndex(x => x.id === d.jeu.id); if(i < 0){ changer(false); return; }
   const v1 = P.jeux[i]; v1.id = d.jeu.id + '-v' + (N - 1) + '-' + Date.now().toString(36); v1.nom = String(v1.nom || '').replace(/ \(version \d+\)$/, '') + ' (version ' + (N - 1) + ')'; P.corbeille.unshift({quand: new Date().toISOString(), jeu: v1});
@@ -10212,8 +10215,19 @@ function videoAccueilV1238(){ const G = 'g-v1238-video-accueil'; if(!P || !Array
   if(!Array.isArray(j.images)) j.images = []; if(!j.images.includes(VIDEO_V1238.id)) j.images.push(VIDEO_V1238.id);
   e.image = VIDEO_V1238.id; e.son = true; if(/deux grands anneaux dorés/.test(e.montrer || '')) e.montrer = String(e.montrer).replace(/, cour avec deux grands anneaux dorés/, ', la cour pavée').replace(/ Sous-titres tout en bas de l'image\./, '');
   changer(true); }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); fichesDepuisCases(); return; }
-  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12317', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+/* V123.18 (Luc, 19/12 : « toute la séquence vidéo, il faut que tu la mettes en une seule fois » ; « Ne pas oublier de sauvegarder la musique dans le jeu ») : la vidéo
+   d'accueil devient la séquence entière de 65 s (la marche, Lise et Adrien, les enfants qui s'effacent, le recul jusqu'à la porte entière, la musique de Gemini dedans),
+   seulement si la case a encore la vidéo de la V123.8 ; la musique entre dans la Galerie des sons (SONS_DEPART) et dans la sélection du jeu */
+const VIDEO_V12318 = {id: 'i-acc-porte', nom: 'La marche jusqu’à la porte au hibou (vidéo d’accueil, 65 s)', type: 'video', fichier: 'images/i-acc-porte.mp4', sha: '84e065608e47f17ab57807232e1582c94f571e6f',
+  affiche: 'images/i-acc-porte.jpg', shaAffiche: '3b81197508ef5ca35a361b678f6f8f18e1169c79', vignette: 'images/i-acc-porte-v.jpg'};
+function videoAccueilV12318(){ const G = 'g-v12318-video-porte'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return;
+  const j = P.jeux.find(x => x.id === 'j-exemple-jeano'), p = j && (j.pages || []).find(x => x.id === 'pgmxs3xk6o22e'), e = p && (p.elements || []).find(x => x.id === 'emxs3ycpy5pu'); if(!e) return; P.graines.push(G);
+  const ch = chapJeu(j); if(!trouver(P.images, VIDEO_V12318.id)) P.images.splice(finChapitre(ch), 0, Object.assign({}, VIDEO_V12318, {chapitre: ch}));
+  if(!Array.isArray(j.images)) j.images = []; [VIDEO_V12318.id, 's-porte-mysterieuse'].forEach(id => { if(trouver(P.images, id) && !j.images.includes(id)) j.images.push(id); });
+  if(!e.image || e.image === VIDEO_V1238.id || !trouver(P.images, e.image)){ e.image = VIDEO_V12318.id; e.son = true; }
+  changer(true); }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); fichesDepuisCases(); return; }
+  let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12318', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
     const ids = new Set((P.images || []).map(im => im.id)); d.jeu.images = (d.jeu.images || []).filter(id => ids.has(id)); d.jeu.maj = Date.now(); P.jeux.push(d.jeu); }
