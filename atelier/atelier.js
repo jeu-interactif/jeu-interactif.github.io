@@ -1472,7 +1472,8 @@ document.addEventListener('click', e => {
   const b = t.closest('.dd-btn');
   if(b){ const d = b.parentNode; if(d.classList.contains('ouverte')) fermerDD(); else ouvrirDD(d); return; }
   const ec = t.closest('.voix-menu [data-ec]'); if(ec){ ecouterSon(ec, ec.dataset.ec); return; }   // V111 : ▶ : l'écouter sans le choisir
-  const vx = t.closest('.voix-menu [data-vx]'); if(vx){ choisirVoix(vx); return; }   // V63 : une voix : choisie et lue ; la liste reste ouverte
+  const vx = t.closest('.voix-menu [data-vx]'); if(vx){ const dv = vx.closest('.dd-voix'), ov = dv && VOIXC.get(dv.dataset.voix);   // V123.50 : toucher = écouter ; le petit carré ✓ = la choisir
+    if(t.closest('.vx-ok') || (ov && ov.sorte === 'son')) choisirVoix(vx, true); else essayerVoix(vx, ov); return; }   // V63 : une voix : choisie et lue ; la liste reste ouverte
   const o = t.closest('.dd-menu button');
   if(o && o.closest('.dd.ot-coul')){   /* V123.11 (Luc, 18/12 : « ça ferme la palette de couleurs tout de suite […] je peux pas faire plusieurs essais ») : elle reste ouverte ; un clic ailleurs la ferme */
     const d = o.closest('.dd.ot-coul'), ti = (d.querySelector(':scope > .dd-btn') || {}).title || '', L = [...document.querySelectorAll('.dd.ot-coul')], i = L.indexOf(d);
@@ -1711,7 +1712,7 @@ function ditVoix(o, son){ if(!son) return ''; const D = ditSon(son.id, o.sauf), 
 function ddVoix(cle, o){
   VOIXC.set(cle, o);
   const V = VOIX_JEU(), son = sonDeGalerie(o.s), cur = son ? 's:' + son.id : o.t ? 't:' + o.t : o.aucune ? '' : 't:' + (o.def || 'femme');
-  const it = (v, nom, titre) => `<button type="button" data-vx="${esc(v)}" aria-pressed="${v === cur}"${titre ? ` title="${esc(titre)}"` : ''}>${esc(nom)}</button>`;
+  const it = (v, nom, titre) => `<button type="button" data-vx="${esc(v)}" aria-pressed="${v === cur || !!(son && son.elVoix && v === 'l:' + son.elVoix)}"${titre ? ` title="${esc(titre)}"` : ''}>${esc(nom)}</button>`;
   let g1 = '<div class="vx-col"><p class="vx-t">Voix de l’appareil</p>' + (o.aucune ? it('', 'Aucune') : '');
   GROUPES_VOIX.forEach(([g, t]) => { const L = V.filter(v => g === 'e' ? v.id === 'enfant' : v.genre === g && v.id !== 'enfant'); if(L.length) g1 += `<p class="vx-s">${t}</p>` + L.map(v => it('t:' + v.id, v.nom)).join(''); });
   g1 += '</div>';
@@ -1854,7 +1855,7 @@ function choisirSon(b, d, o){
   if(v !== (o.v || '')){
     o.ecrire(v); o.v = v; changer(true);
     d.querySelectorAll('.voix-menu [data-vx]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    d.querySelector('.dd-txt').textContent = b.textContent;
+    d.querySelector('.dd-txt').textContent = b.firstChild ? b.firstChild.textContent : b.textContent;
     if(o.apres) o.apres();
   }
   if(lisait || !v || !window.Sons) return;   // retouché pendant qu'il joue : il s'arrête
@@ -1957,15 +1958,30 @@ async function voixEL(b, d, o){ const id = b.dataset.vx.slice(2), V = elTrouve(i
     if(!Array.isArray(P.chapitres)) P.chapitres = []; const ch = 'ch-voix-el'; if(!P.chapitres.some(c => c.id === ch)) P.chapitres.push({id: ch, nom: 'Les voix ElevenLabs', parent: j ? chapJeu(j) : ''});
     etat('Envoi de la voix sur ton site…');
     const im = await envoyerFichier(f, ch, V.nom + ' : « ' + (texte.length > 40 ? texte.slice(0, 38) + '…' : texte) + ' »');
-    Object.assign(im, {source: 'ElevenLabs', auteur: 'Voix « ' + V.nom + ' » (ElevenLabs)', licence: 'Abonnement ElevenLabs de Luc', dit: texte});
+    Object.assign(im, {elVoix: V.id, source: 'ElevenLabs', auteur: 'Voix « ' + V.nom + ' » (ElevenLabs)', licence: 'Abonnement ElevenLabs de Luc', dit: texte});
     P.images.splice(finChapitre(ch), 0, im); if(j){ if(!Array.isArray(j.images)) j.images = []; if(!j.images.includes(im.id)) j.images.push(im.id); }
     o.ecrire('', im.id); o.t = ''; o.s = im.id; changer(true);
-    d.querySelector('.dd-txt').textContent = im.nom; d.querySelectorAll('.voix-menu [data-vx]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    d.querySelector('.dd-txt').textContent = im.nom; d.querySelectorAll('.voix-menu [data-vx]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     etat('La voix de ' + V.nom + ' est gardée dans la galerie ✓', 'ok');
     if(window.Enigmes){ Enigmes.taire(); Enigmes.jouerSon(srcSon(im.id), () => b.classList.remove('joue')) && b.classList.add('joue'); } }
   catch(e){ etat((e && e.m) || 'ElevenLabs ne répond pas.', 'err'); }
   b.classList.remove('attend'); }
-function choisirVoix(b){
+/* V123.50 (Luc, 19/12 : « la petite coche devant la voix qu'on avait sélectionnée […] ce n'est pas parce que j'ai cliqué dessus pour écouter la voix que je l'ai sélectionnée […]
+   quand je clique dessus, j'écoute la voix […] il y a le petit carré qui apparaît à droite […] surtout pas une collection de petits carrés […] et là je peux le valider ») :
+   toucher une voix la fait ENTENDRE (la phrase en haut de la liste) sans la choisir ; un seul petit carré ✓ apparaît à sa droite : le toucher la choisit (✓ devant elle). */
+const VX_ESSAI = new Map();
+async function essayerVoix(b, o){ const m = b.closest('.voix-menu'); if(!o || !m) return;
+  if(b.classList.contains('joue')){ if(window.Enigmes) Enigmes.taire(); vxArreter(); b.classList.remove('joue'); return; }
+  m.querySelectorAll('.vx-ok').forEach(x => x.remove()); m.querySelectorAll('.joue').forEach(x => x.classList.remove('joue'));
+  b.insertAdjacentHTML('beforeend', '<span class="vx-ok" role="button" tabindex="0" title="Choisir cette voix" aria-label="Choisir cette voix">✓</span>');
+  if(window.Enigmes) Enigmes.taire(); vxArreter();
+  const v = b.dataset.vx, ph = phraseVx(o).trim() || PHRASE_EL, fin = () => b.classList.remove('joue');
+  if(v.indexOf('l:') === 0){ const V = elTrouve(v.slice(2)); if(!V) return; const k = V.id + JSON.stringify(V.reg || {}) + ph; let u = VX_ESSAI.get(k);
+    if(!u){ b.classList.add('attend'); try{ u = URL.createObjectURL((await elAudio(ph, V)).blob); VX_ESSAI.set(k, u); }catch(e){ b.classList.remove('attend'); etat((e && e.m) || 'ElevenLabs ne répond pas.', 'err'); return; } b.classList.remove('attend'); }
+    const a = new Audio(u); VX.audio = a; b.classList.add('joue'); a.onended = fin; a.play().catch(fin); return; }
+  if(!window.Enigmes) return; const sn = v.indexOf('s:') === 0 ? v.slice(2) : '', t = v.indexOf('t:') === 0 ? v.slice(2) : '';
+  if(sn ? Enigmes.jouerSon(srcSon(sn), fin) : t && Enigmes.dire(ph, t, fin)) b.classList.add('joue'); }
+function choisirVoix(b, muet){ b.querySelectorAll('.vx-ok').forEach(x => x.remove());
   const d = b.closest('.dd-voix'), o = d && VOIXC.get(d.dataset.voix); if(o && o.sorte === 'son'){ choisirSon(b, d, o); return; }
   if(!o || !window.Enigmes) return;
   if(b.dataset.vx.indexOf('l:') === 0){ voixEL(b, d, o); return; }
@@ -1973,9 +1989,9 @@ function choisirVoix(b){
   Enigmes.taire(); d.querySelectorAll('.voix-menu .joue').forEach(x => x.classList.remove('joue'));
   o.ecrire(t, sn); o.t = t; o.s = sn; changer(true);
   d.querySelectorAll('.voix-menu [data-vx]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  d.querySelector('.dd-txt').textContent = b.textContent;
+  d.querySelector('.dd-txt').textContent = b.firstChild ? b.firstChild.textContent : b.textContent;
   const n = d.closest('.vx-ligne').nextElementSibling; if(n && n.classList.contains('vx-dit')){ const m = ditVoix(o, sonDeGalerie(sn)); n.textContent = m; n.hidden = !m; }
-  if(lisait) return;   // retouchée pendant qu'elle lit : elle s'arrête
+  if(lisait || muet) return;   // retouchée pendant qu'elle lit : elle s'arrête ; V123.50 : choisie par le carré ✓ : déjà entendue
   const texte = phraseVx(o), fin = () => b.classList.remove('joue'), src = sn && srcSon(sn);
   if(src ? Enigmes.jouerSon(src, fin) : t && Enigmes.dire(texte, t, fin)) b.classList.add('joue');
   else if(t && !String(texte || '').trim()) etat('Rien à lire : le texte est vide', 'err');
@@ -6445,10 +6461,9 @@ const REGLES_PERSO_FLOW = 'Toujours LA MÊME TENUE sur toutes ses images (même 
 const PION_FLOW = 'Son pion : une figurine réaliste aux vraies proportions (pas de grosse tête), debout sur un socle rond doré, VUE D’EN HAUT EN FORTE PLONGÉE comme une pièce d’échiquier '
   + 'qu’on regarde du dessus, exactement le même angle pour tous les pions du jeu, fond blanc uni, format 1:1';
 const RECETTE_PERSO = [
-  ['face', 'De face', 'En buste, de face, dans le lieu principal du jeu, lumière douce, format 16:9, l’essentiel au milieu'],
+  ['face', 'De face', 'De face, en entier, de la tête aux pieds, debout, lumière douce, fond uni, format portrait'],
   ['prg', 'Profil gauche', 'Le même personnage, même tenue, même lieu, tourné vers la gauche (profil gauche), format 16:9'],
   ['prd', 'Profil droit', 'Le même personnage, même tenue, même lieu, tourné vers la droite (profil droit), format 16:9'],
-  ['pied', 'En pied', 'De la tête aux pieds, debout, même tenue, format 16:9'],
   ['pionF', 'Pion : de face', PION_FLOW + ' ; la figurine regarde vers nous (de face)'],
   ['pionD', 'Pion : de dos', PION_FLOW + ' ; la figurine est vue de dos'],
   ['pionG', 'Pion : tourné à gauche', PION_FLOW + ' ; la figurine est tournée vers la gauche'],
@@ -6983,7 +6998,7 @@ const CH_PERSO_VU = {nom: 'Prénom', age: 'Âge', role: 'Détails sur ce personn
 function dessinsPerso(j, H, x){ const D = x.dessins || {};
   const caseD = ([a, t]) => { const im = D[a] && trouver(P.images, D[a]);
     return `<button type="button" class="gens-ph" data-ldes="${a}" title="${esc(t + (im ? ' : touche pour la changer ou la retirer' : ' : touche pour mettre une image, ou dépose un fichier ici'))}">${im ? `<img alt="" src="${esc(vign(im))}">` : '<span class="gens-dess-vide">＋</span>'}<small>${esc(t)}</small></button>`; };
-  return `<p class="lib">Ses images dessinées (pour le jeu)</p><div class="gens-phs gens-dess">${DESSINS.slice(0, 4).map(caseD).join('')}</div>`   /* V123.3 (Luc : « le chapitre son pion […] ne sert à rien ») : plus la case « Son pion (vu de dessus) » ni la case écrite du pion ; le pion = ses 4 côtés */
+  return `<p class="lib">Ses images dessinées (pour le jeu)</p><div class="gens-phs gens-dess">${DESSINS.slice(0, 3).map(caseD).join('')}</div>`   /* V123.50 (Luc : « la photo en pied […] je vois même pas ce que ça veut dire ») : « De face » montre déjà le personnage entier : plus de case « En pied » */   /* V123.3 (Luc : « le chapitre son pion […] ne sert à rien ») : plus la case « Son pion (vu de dessus) » ni la case écrite du pion ; le pion = ses 4 côtés */
     + `<p class="lib">Son pion vu des 4 côtés (sur le plateau)</p><div class="gens-phs gens-dess gens-pions">${DESSINS.slice(5).map(caseD).join('')}</div>`; }
 async function poserDessin(j, x, a, f, apres){
   if(!f || !/^image\//.test(f.type)){ etat('Ce fichier n’est pas une image.', 'err'); return; }
@@ -8208,11 +8223,41 @@ new MutationObserver(() => { const j = typeof jeuCourant === 'function' && jeuCo
     const v = Animatique.lecteur(A, {numero: true, muted: true}); n.appendChild(v); const b = z.querySelector('.md-ap-lire');
     v.addEventListener('ended', () => { if(b){ b.textContent = '▶'; b.setAttribute('aria-label', 'Lire l’aperçu'); } }); }); })
   .observe(document.documentElement, {childList: true, subtree: true});
+/* V123.49 (Luc, 19/12 : « les photos des personnages, il faut qu'elles soient classées dans les personnages. Dans Images, il faudrait classer Image personnage, Image pièce,
+   et que c'est des éléments qu'on puisse développer […] l'ascenseur, parce que je ne peux que faire avec la molette […] le visage d'Adrien […] une petite touche en haut à droite
+   de son visage, comme si on développait ce qu'il y avait dedans et comme si on pouvait le réduire. Parce que sinon, on a trop de texte par page ») : « Le jeu ➜ Les images »
+   (et Les vidéos) rangées en groupes qui se plient : Les personnages (un par personnage : son visage, son nom, ce qui est fait ; ▸ pour déplier ses demandes et « Toutes ses
+   images de la galerie »), Les pièces et les décors, Les énigmes et les pages (un groupe par lieu). Une ligne fermée ne montre que son image et son titre. Ascenseur visible. */
+const MD_PLIS = new Set(JSON.parse(localStorage.getItem('atelier-md-plis') || '[]'));
+const clePerso = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^\s*(le |la |l'|l’)?(professeur|directrice|directeur|sire|madame|monsieur)\s+/, '').split(/[\s—-]+/)[0];
+function persoDeDem(d){ const o = d.ou || {}; let m = /^Le personnage « (.+) »$/.exec(o.lieu || ''); if(m) return m[1];
+  if(o.lieu === 'La fiche du personnage'){ m = /^(?:Le visage|La figurine|La vidéo) d(?:e |’|')(.+?)(?: — .*)?$/.exec(o.explication || d.titre || ''); if(m) return m[1]; } return ''; }
+function imagesDuPerso(nom){ const k = clePerso(nom); if(!k) return []; return (P.images || []).filter(im => im.type !== 'son' && im.type !== 'video' && /\s—\s/.test(im.nom || '') && clePerso(String(im.nom).split(/\s—\s/)[0]) === k && !(im.chapitre && /anciennes/i.test(((trouver(P.chapitres || [], im.chapitre) || {}).nom) || ''))); }
+function htmlToutesImages(nom, cle){ const L = imagesDuPerso(nom); if(!L.length) return '';
+  return `<details class="md-p md-tout" data-mdg="${esc(cle)}"${MD_PLIS.has(cle) ? ' open' : ''}><summary><span class="md-pn">Toutes ses images de la galerie</span><small>${L.length}</small><span class="md-tog" aria-hidden="true"></span></summary>`
+    + `<div class="md-grille">${L.map(im => `<button type="button" class="md-gi" data-mdvoir="${esc(im.id)}" title="${esc(im.nom)}"><img alt="" loading="lazy" src="${esc(vign(im))}"><small>${esc(String(im.nom).split(/\s—\s/).slice(1).join(' — ') || im.nom)}</small></button>`).join('')}</div></details>`; }
+function mdGrouper(j, D, ligne, ouv, sorte){ const G = {persos: new Map(), pieces: new Map(), autres: new Map()};
+  D.forEach(d => { const o = d.ou || {}, pn = persoDeDem(d);
+    if(pn){ const k = clePerso(pn); if(!G.persos.has(k)) G.persos.set(k, {nom: pn, L: []}); const g = G.persos.get(k); if(/^Le personnage/.test(o.lieu || '') && pn.length > g.nom.length) g.nom = pn; g.L.push(d); return; }
+    const piece = /\bfond\b/i.test((o.explication || d.titre || '') + ' ' + (o.place || '')) || /pièce|décor|salle/i.test(o.lieu || ''), M = piece ? G.pieces : G.autres, k = o.lieu || o.pageNom || 'Ailleurs';
+    if(!M.has(k)) M.set(k, {nom: k, L: []}); M.get(k).L.push(d); });
+  const fait = L => L.filter(d => d.etat === 'choisi').length, ouvert = (cle, L) => MD_PLIS.has(cle) || L.some(d => d.id === ouv);
+  const sous = (cle, tete, L, plus) => `<details class="md-p" data-mdg="${esc(cle)}"${ouvert(cle, L) ? ' open' : ''}><summary>${tete}<small>${fait(L)} / ${L.length}</small><span class="md-tog" aria-hidden="true"></span></summary>${L.map(ligne).join('')}${plus || ''}</details>`;
+  const grand = (cle, titre, n, corps) => corps ? `<details class="md-g" data-mdg="${esc(cle)}"${MD_PLIS.has(cle) || !MD_PLIS.has('§vu') ? ' open' : ''}><summary><span class="md-gt">${titre}</span><small>${n}</small><span class="md-tog" aria-hidden="true"></span></summary>${corps}</details>` : '';
+  let h = '';
+  h += grand('g:persos', 'Les personnages', G.persos.size, [...G.persos.entries()].map(([k, g]) => { const face = g.L.map(d => d.choisie || (d.creees[0] || {}).ref).find(Boolean), im = face && trouver(P.images, face);
+    return sous('p:' + k, `<span class="md-face">${im ? `<img alt="" src="${esc(vign(im))}">` : ''}</span><span class="md-pn">${esc(g.nom)}</span>`, g.L, sorte === 'image' ? htmlToutesImages(g.nom, 't:' + k) : ''); }).join(''));
+  h += grand('g:pieces', 'Les pièces et les décors', G.pieces.size, [...G.pieces.entries()].map(([k, g]) => sous('l:' + k, `<span class="md-pn">${esc(g.nom)}</span>`, g.L)).join(''));
+  h += grand('g:autres', 'Les énigmes et les pages', G.autres.size, [...G.autres.entries()].map(([k, g]) => sous('a:' + k, `<span class="md-pn">${esc(g.nom)}</span>`, g.L)).join(''));
+  return '<div class="md-defile">' + h + '</div>'; }
+document.addEventListener('toggle', ev => { const d = ev.target; if(!d.matches || !d.matches('details[data-mdg]')) return; MD_PLIS.add('§vu');
+  if(d.open) MD_PLIS.add(d.dataset.mdg); else MD_PLIS.delete(d.dataset.mdg); localStorage.setItem('atelier-md-plis', JSON.stringify([...MD_PLIS])); }, true);
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-mdvoir]'); if(!b) return; ev.preventDefault(); const im = trouver(P.images, b.dataset.mdvoir), s = im && srcImage(im); if(s) window.open(s, '_blank', 'noopener'); });
 function htmlMedLignes(j, H, sorte){ const vi = sorte === 'video', D = flTous(j, H).filter(d => d.sorte === sorte || (d.ou.main && !d.ou.sorteChoisie)) /* V109 : une ligne ajoutée à la main, image ou vidéo pas encore choisie : dans les deux onglets */, ouv = flOuvert[j.id + ':' + sorte] || '', mot = vi ? 'vidéo' : 'image';
   const n = k => D.filter(d => d.etat === k).length;
   let h = `<p class="fl-compte">${D.length ? D.length + ' ' + mot + (D.length > 1 ? 's' : '') + ' : ' + n('choisi') + ' à leur place, ' + n('fait') + ' à choisir, ' + (n('a_faire') + n('a_ecrire')) + ' à faire' : 'Aucune ' + mot + ' pour l’instant : parle à l’IA (au milieu), ou « Lancer les propositions ».'}</p>`
     + `<div class="rangee"><button type="button" class="petit" data-fla="deposeTout">Déposer les ${vi ? 'vidéos' : 'images'} créées</button></div>`;
-  h += D.map(d => { const im = d.choisie || (d.creees[0] || {}).ref || '', o = d.ou || {}, ouvre = d.id === ouv, vi = d.sorte === 'video'; if(vi) apMaj(j, d);
+  const ligne = d => { const im = d.choisie || (d.creees[0] || {}).ref || '', o = d.ou || {}, ouvre = d.id === ouv, vi = d.sorte === 'video'; if(vi) apMaj(j, d);
     const ln = (lib, t, cls) => t ? `<span class="md-i${cls ? ' ' + cls : ''}"><em>${lib}</em> ${esc(t)}</span>` : '';
     return `<div class="fl-rl md-l${ouvre ? ' ouverte' : ''}" data-fl="${esc(d.id)}"><button type="button" class="fl-r md-r" data-fla="ouvrir" aria-expanded="${ouvre}" data-sb="${esc(d.description || 'Pas encore de demande : à écrire.')}">`
       + (() => { const A = vi && !im && apDe(j, d);   // V109 (point 24) : le storyboard d'abord ; un aperçu fait : sa 1re image avec ▶ ; la vraie vidéo passe devant
@@ -8223,7 +8268,8 @@ function htmlMedLignes(j, H, sorte){ const vi = sorte === 'video', D = flTous(j,
       + (vi ? `<div class="md-plus">${htmlTexteVideo(d)}${htmlApercu(j, d)}<div class="md-duree" role="group" aria-label="La durée"><span class="lib">Durée</span>${DUREES_V.map(k => `<button type="button" class="md-d" data-fla="duree" data-n="${k}" aria-pressed="${d.duree === k}">${k} s</button>`).join('')}</div>`
         + `<label class="champ md-flow"><span class="lib">La demande pour Google Flow${d.duree > 8 ? ' (ses ' + d.plans + ' plans)' : ''}</span><textarea rows="${Math.min(12, 3 + d.plans * 2)}" data-flprompt="1">${esc(d.prompt)}</textarea></label>`
         + (d.promptLuc ? `<p class="aide">${d.texteLuc ? 'Ta demande écrite à la main est gardée ; « ↺ Reprendre la demande faite par l’atelier » la refait à partir du texte de la vidéo.' : ''}</p><div class="rangee"><button type="button" class="petit" data-fla="promptAuto">↺ Reprendre la demande faite par l’atelier</button></div>` : '') + '</div>' : '')
-      + (ouvre ? htmlFlow(d, {voir: true}) : '') + '</div>'; }).join('');
+      + (ouvre ? htmlFlow(d, {voir: true}) : '') + '</div>'; };
+  h += mdGrouper(j, D, ligne, ouv, sorte);
   return h; }
 /* V109 (Luc) : le texte de la vidéo, en clair, dans sa ligne : des cases qui grandissent avec le texte (rien de caché, ni à droite, ni en bas) */
 function htmlTexteVideo(d){ const L = d.texte || [], n = d.duree || 8;
@@ -10554,6 +10600,30 @@ function adrienAllureV12347(){ const G = 'g-v12347-adrien-allure'; if(!P || !Arr
   (P.personnages || []).forEach(f => { if(/^adrien\b/i.test(String(f.nom || '').trim()) && vieux(f.allure)){ f.allure = ALLURE_ADR_V12347; ch = true; } });
   if(ch) changer(true); }
 const ADRIEN_V12346 = [{"id": "ch-xj-adrien-vues", "nom": "Ses vues", "images": [{"id": "i-xj-adrien-face", "nom": "Adrien — De face", "type": "photo", "fichier": "images/i-xj-adrien-face.png", "sha": "cb87bc0dffa5893c2cc6996d4f79d5d919aa80c9", "vignette": "images/i-xj-adrien-face-v.png"}, {"id": "i-xj-adrien-droite", "nom": "Adrien — Profil droit", "type": "photo", "fichier": "images/i-xj-adrien-droite.png", "sha": "dfc479484cff4e29391590f90f71b72642a74417", "vignette": "images/i-xj-adrien-droite-v.png"}, {"id": "i-xj-adrien-gauche", "nom": "Adrien — Profil gauche", "type": "photo", "fichier": "images/i-xj-adrien-gauche.png", "sha": "a945ad6b1fc281088d549ca13da59dab2a4137fe", "vignette": "images/i-xj-adrien-gauche-v.png"}]}, {"id": "ch-xj-adrien-pions", "nom": "Son pion vu des 4 côtés", "images": [{"id": "i-xj-adrien-pionf", "nom": "Adrien — Pion de face", "type": "photo", "fichier": "images/i-xj-adrien-pionf.png", "sha": "7903a2b8bccd7d523e774b2aec2c6e1e1fc49a2d", "vignette": "images/i-xj-adrien-pionf-v.png"}, {"id": "i-xj-adrien-piond", "nom": "Adrien — Pion de dos", "type": "photo", "fichier": "images/i-xj-adrien-piond.png", "sha": "ab90a21abf804be90e78dcd59a16e9a66f50b78c", "vignette": "images/i-xj-adrien-piond-v.png"}, {"id": "i-xj-adrien-piong", "nom": "Adrien — Pion tourné à gauche", "type": "photo", "fichier": "images/i-xj-adrien-piong.png", "sha": "98fb80574230d8aa52c456f8d6ba0557549db0e3", "vignette": "images/i-xj-adrien-piong-v.png"}, {"id": "i-xj-adrien-piondr", "nom": "Adrien — Pion tourné à droite", "type": "photo", "fichier": "images/i-xj-adrien-piondr.png", "sha": "28a657f764388874c7205f8763155c61b2456045", "vignette": "images/i-xj-adrien-piondr-v.png"}]}, {"id": "ch-xj-adrien-pensif", "nom": "1. Pensif", "images": [{"id": "i-xj-adrien-pensif-1", "nom": "Adrien — Pensif 1", "type": "photo", "fichier": "images/i-xj-adrien-pensif-1.png", "sha": "649d9de07fd113346df952547c781581dd71cbdb", "vignette": "images/i-xj-adrien-pensif-1-v.png"}, {"id": "i-xj-adrien-pensif-2", "nom": "Adrien — Pensif 2", "type": "photo", "fichier": "images/i-xj-adrien-pensif-2.png", "sha": "bd9e8d2bc3963befc5a1aad346ceb1084faf5697", "vignette": "images/i-xj-adrien-pensif-2-v.png"}, {"id": "i-xj-adrien-pensif-3", "nom": "Adrien — Pensif 3", "type": "photo", "fichier": "images/i-xj-adrien-pensif-3.png", "sha": "5f6bc772d1d2f5d22fe86a4af52654b43111cbd0", "vignette": "images/i-xj-adrien-pensif-3-v.png"}]}, {"id": "ch-xj-adrien-inquiet", "nom": "2. Inquiet", "images": [{"id": "i-xj-adrien-inquiet-1", "nom": "Adrien — Inquiet 1", "type": "photo", "fichier": "images/i-xj-adrien-inquiet-1.png", "sha": "0adf2d0d796d9b2d92d616dd1c4f1b3a8466bc1c", "vignette": "images/i-xj-adrien-inquiet-1-v.png"}, {"id": "i-xj-adrien-inquiet-2", "nom": "Adrien — Inquiet 2", "type": "photo", "fichier": "images/i-xj-adrien-inquiet-2.png", "sha": "d59c0fc63447802120037bea1fa998ed90e85ca9", "vignette": "images/i-xj-adrien-inquiet-2-v.png"}, {"id": "i-xj-adrien-inquiet-3", "nom": "Adrien — Inquiet 3", "type": "photo", "fichier": "images/i-xj-adrien-inquiet-3.png", "sha": "1d61e945b0a5718dc480b13e4253b99fb69eb44f", "vignette": "images/i-xj-adrien-inquiet-3-v.png"}]}, {"id": "ch-xj-adrien-chuchote", "nom": "3. Il chuchote", "images": [{"id": "i-xj-adrien-chuchote-1", "nom": "Adrien — Il chuchote 1", "type": "photo", "fichier": "images/i-xj-adrien-chuchote-1.png", "sha": "8cc3e20edebdc98d96d87a9aca4175d79ce4bf2f", "vignette": "images/i-xj-adrien-chuchote-1-v.png"}, {"id": "i-xj-adrien-chuchote-2", "nom": "Adrien — Il chuchote 2", "type": "photo", "fichier": "images/i-xj-adrien-chuchote-2.png", "sha": "7b16ece1ab3b26ac57bc9bef46206538a055751a", "vignette": "images/i-xj-adrien-chuchote-2-v.png"}, {"id": "i-xj-adrien-chuchote-3", "nom": "Adrien — Il chuchote 3", "type": "photo", "fichier": "images/i-xj-adrien-chuchote-3.png", "sha": "95b9633af153b5f27294026d6282ca7926ee6732", "vignette": "images/i-xj-adrien-chuchote-3-v.png"}]}, {"id": "ch-xj-adrien-explique", "nom": "4. Il explique", "images": [{"id": "i-xj-adrien-explique-1", "nom": "Adrien — Il explique 1", "type": "photo", "fichier": "images/i-xj-adrien-explique-1.png", "sha": "e7aa8bfd0f55d72365a9be848f09f5344ec551a6", "vignette": "images/i-xj-adrien-explique-1-v.png"}, {"id": "i-xj-adrien-explique-2", "nom": "Adrien — Il explique 2", "type": "photo", "fichier": "images/i-xj-adrien-explique-2.png", "sha": "b7c70b518e65e0e2fd2b5367a540ede3f2cd9d5b", "vignette": "images/i-xj-adrien-explique-2-v.png"}, {"id": "i-xj-adrien-explique-3", "nom": "Adrien — Il explique 3", "type": "photo", "fichier": "images/i-xj-adrien-explique-3.png", "sha": "61a6521c6c41bff6aec6f97ab1ccd4e173354b92", "vignette": "images/i-xj-adrien-explique-3-v.png"}]}, {"id": "ch-xj-adrien-a-une-idee", "nom": "5. Il a une idée", "images": [{"id": "i-xj-adrien-idee-1", "nom": "Adrien — Il a une idée 1", "type": "photo", "fichier": "images/i-xj-adrien-idee-1.png", "sha": "c55c902bec718ee2161a96bfd126e0bb64a8cdf1", "vignette": "images/i-xj-adrien-idee-1-v.png"}, {"id": "i-xj-adrien-idee-2", "nom": "Adrien — Il a une idée 2", "type": "photo", "fichier": "images/i-xj-adrien-idee-2.png", "sha": "774513d08cbfc859d9599541386c81e07a16e76c", "vignette": "images/i-xj-adrien-idee-2-v.png"}, {"id": "i-xj-adrien-idee-3", "nom": "Adrien — Il a une idée 3", "type": "photo", "fichier": "images/i-xj-adrien-idee-3.png", "sha": "7697d33bcafb5a5a9877c98ff992685ee75296b4", "vignette": "images/i-xj-adrien-idee-3-v.png"}]}, {"id": "ch-xj-adrien-sur-de-lui", "nom": "6. Sûr de lui", "images": [{"id": "i-xj-adrien-sur-1", "nom": "Adrien — Sûr de lui 1", "type": "photo", "fichier": "images/i-xj-adrien-sur-1.png", "sha": "79a24b361cc7e97932fdb82b003c94385c8d9318", "vignette": "images/i-xj-adrien-sur-1-v.png"}, {"id": "i-xj-adrien-sur-2", "nom": "Adrien — Sûr de lui 2", "type": "photo", "fichier": "images/i-xj-adrien-sur-2.png", "sha": "8f233a9e64c63fa6c340454d4d34f5c47b4b1209", "vignette": "images/i-xj-adrien-sur-2-v.png"}, {"id": "i-xj-adrien-sur-3", "nom": "Adrien — Sûr de lui 3", "type": "photo", "fichier": "images/i-xj-adrien-sur-3.png", "sha": "65e9d22595e8f3835ae365b2e5cf58302589c795", "vignette": "images/i-xj-adrien-sur-3-v.png"}]}, {"id": "ch-xj-adrien-surpris", "nom": "7. Surpris", "images": [{"id": "i-xj-adrien-surpris-1", "nom": "Adrien — Surpris 1", "type": "photo", "fichier": "images/i-xj-adrien-surpris-1.png", "sha": "dac046c1cfa719ca6f8af5588b32e6ee71d5a5c1", "vignette": "images/i-xj-adrien-surpris-1-v.png"}, {"id": "i-xj-adrien-surpris-2", "nom": "Adrien — Surpris 2", "type": "photo", "fichier": "images/i-xj-adrien-surpris-2.png", "sha": "3b05defef6abccf43ecbe26fdda7e48d3601002c", "vignette": "images/i-xj-adrien-surpris-2-v.png"}, {"id": "i-xj-adrien-surpris-3", "nom": "Adrien — Surpris 3", "type": "photo", "fichier": "images/i-xj-adrien-surpris-3.png", "sha": "d0bc57b1573157a66b1ed4f8cd50be3d4d37ece2", "vignette": "images/i-xj-adrien-surpris-3-v.png"}]}, {"id": "ch-xj-adrien-eclate-de-rire", "nom": "8. Il éclate de rire", "images": [{"id": "i-xj-adrien-rire-1", "nom": "Adrien — Il éclate de rire 1", "type": "photo", "fichier": "images/i-xj-adrien-rire-1.png", "sha": "7e09e973b7a5d377f7fe00b61ca81ac6a34b62ab", "vignette": "images/i-xj-adrien-rire-1-v.png"}, {"id": "i-xj-adrien-rire-2", "nom": "Adrien — Il éclate de rire 2", "type": "photo", "fichier": "images/i-xj-adrien-rire-2.png", "sha": "534bf6673ad2889d2415faaf17cc77041f9ff371", "vignette": "images/i-xj-adrien-rire-2-v.png"}, {"id": "i-xj-adrien-rire-3", "nom": "Adrien — Il éclate de rire 3", "type": "photo", "fichier": "images/i-xj-adrien-rire-3.png", "sha": "59bea412133e56e8eca91d92a435967fbf0e79ef", "vignette": "images/i-xj-adrien-rire-3-v.png"}]}, {"id": "ch-xj-adrien-souriant", "nom": "9. Souriant", "images": [{"id": "i-xj-adrien-souriant-1", "nom": "Adrien — Souriant 1", "type": "photo", "fichier": "images/i-xj-adrien-souriant-1.png", "sha": "39b8d38c95a998def6bb138bd50824e7e9201f95", "vignette": "images/i-xj-adrien-souriant-1-v.png"}, {"id": "i-xj-adrien-souriant-2", "nom": "Adrien — Souriant 2", "type": "photo", "fichier": "images/i-xj-adrien-souriant-2.png", "sha": "e05c3cc439f626eb4f9ea27862a378d7e1c2ee91", "vignette": "images/i-xj-adrien-souriant-2-v.png"}, {"id": "i-xj-adrien-souriant-3", "nom": "Adrien — Souriant 3", "type": "photo", "fichier": "images/i-xj-adrien-souriant-3.png", "sha": "d855b8070cc20d020f8f8a5b5644e6001e395da0", "vignette": "images/i-xj-adrien-souriant-3-v.png"}]}, {"id": "ch-xj-adrien-clin-d-oeil", "nom": "10. Clin d’œil", "images": [{"id": "i-xj-adrien-clin-1", "nom": "Adrien — Clin d’œil 1", "type": "photo", "fichier": "images/i-xj-adrien-clin-1.png", "sha": "3a6d9ecb9f371d4cf0da61889ffcee6eb475f22c", "vignette": "images/i-xj-adrien-clin-1-v.png"}, {"id": "i-xj-adrien-clin-2", "nom": "Adrien — Clin d’œil 2", "type": "photo", "fichier": "images/i-xj-adrien-clin-2.png", "sha": "c08b8c4a4530eaf84f009d15bb1713aa269b39c4", "vignette": "images/i-xj-adrien-clin-2-v.png"}, {"id": "i-xj-adrien-clin-3", "nom": "Adrien — Clin d’œil 3", "type": "photo", "fichier": "images/i-xj-adrien-clin-3.png", "sha": "963bf9cf5b1748b92fc76a09278d2b5d813ce2f5", "vignette": "images/i-xj-adrien-clin-3-v.png"}]}];
+/* V123.50 : un personnage refait par ChatGPT (Jean, Adrien ; puis Lise et Karine) entre dans son chapitre et dans ses cases ; ses anciennes images faites dans Flow
+   (« Professeur Jean — … », « Adrien le Mystérieux — … ») vont dans « Les anciennes images (Flow) », hors de la sélection du jeu (Luc, 19/12 : « n'oublie pas d'enlever
+   l'ancien professeur Jean, ça n'a pas de sens […] il y en a 2 »). Rien n'est effacé : elles restent dans la galerie. */
+function rangerChatGPT(G, o){ if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; const j = P.jeux.find(x => x.id === 'j-exemple-jeano'); if(!j) return; P.graines.push(G);
+  const ch = chapJeu(j); if(!Array.isArray(j.images)) j.images = []; if(!Array.isArray(P.chapitres)) P.chapitres = [];
+  if(o.haut && !P.chapitres.some(x => x.id === o.haut)) P.chapitres.push({id: o.haut, nom: o.nomHaut, parent: ch});
+  (o.data || []).forEach(c => { if(!P.chapitres.some(x => x.id === c.id)) P.chapitres.push({id: c.id, nom: c.nom, parent: o.haut || ch});
+    c.images.forEach(d => { if(!trouver(P.images, d.id)) P.images.splice(finChapitre(c.id), 0, Object.assign({}, d, {chapitre: c.id})); if(!j.images.includes(d.id)) j.images.push(d.id); }); });
+  const H = j.histoireIA, x = H && (H.personnages || []).find(y => y.id === o.pn);
+  if(x && o.neuf){ if(!x.dessins || typeof x.dessins !== 'object') x.dessins = {}; const D = x.dessins, avant = {photo: D.face, pion: D.pionF || D.pion};
+    Object.assign(D, o.neuf); if(o.neuf.pionF) delete D.pion; const f = x.fiche && trouver(P.personnages, x.fiche);
+    if(f){ const vieux = v => !v || v === avant.photo || v === avant.pion || !/^i-xj-/.test(v);   // une image faite dans Flow (ids « im… ») laisse la place
+      if(o.neuf.face && vieux(f.photo)) f.photo = o.neuf.face; if(o.neuf.pionF && vieux(f.pion)) f.pion = o.neuf.pionF; } }
+  if(o.anciens){ const garde = new Set(); ((H || {}).personnages || []).forEach(y => Object.values(y.dessins || {}).forEach(v => garde.add(v)));
+    (j.personnages || []).map(id => trouver(P.personnages, id)).filter(Boolean).forEach(f => { garde.add(f.photo); garde.add(f.pion); });
+    const A = 'ch-xj-anciennes'; let n = 0;
+    P.images.filter(im => /^im/.test(im.id) && o.anciens.test(String(im.nom || '')) && !garde.has(im.id)).forEach(im => {
+      if(!P.chapitres.some(c => c.id === A)) P.chapitres.push({id: A, nom: 'Les anciennes images (Flow)', parent: ch});
+      P.images.splice(P.images.indexOf(im), 1); im.chapitre = A; P.images.splice(finChapitre(A), 0, im); j.images = j.images.filter(id => id !== im.id); n++; }); }
+  changer(true); }
+const JEAN_PIONS_V12350 = [{"id": "ch-xj-jean-pions", "nom": "Son pion vu des 4 côtés", "images": [{"id": "i-xj-jean-pionf", "nom": "Jean — Pion de face", "type": "photo", "fichier": "images/i-xj-jean-pionf.png", "sha": "d8b11f26e398fd96c94cff8134949dec5100a438", "vignette": "images/i-xj-jean-pionf-v.png"}, {"id": "i-xj-jean-piond", "nom": "Jean — Pion de dos", "type": "photo", "fichier": "images/i-xj-jean-piond.png", "sha": "70b3bf892758ce0731f9d414fdf8f9b105200a37", "vignette": "images/i-xj-jean-piond-v.png"}, {"id": "i-xj-jean-piong", "nom": "Jean — Pion tourné à gauche", "type": "photo", "fichier": "images/i-xj-jean-piong.png", "sha": "6dbd06640130ad024bd40a492a488a90238f47f9", "vignette": "images/i-xj-jean-piong-v.png"}, {"id": "i-xj-jean-piondr", "nom": "Jean — Pion tourné à droite", "type": "photo", "fichier": "images/i-xj-jean-piondr.png", "sha": "4b378a70d491aab755245c2d7838f46746ec2cb7", "vignette": "images/i-xj-jean-piondr-v.png"}]}];
+function persosChatGPTV12350(){
+  rangerChatGPT('g-v12350-jean-pions', {haut: 'ch-xj-jean-chatgpt', nomHaut: 'Professeur Jean (ChatGPT)', data: JEAN_PIONS_V12350, pn: 'pn-xj-jean',
+    neuf: {face: 'i-xj-jean-face', pied: 'i-xj-jean-face', pionF: 'i-xj-jean-pionf', pionD: 'i-xj-jean-piond', pionG: 'i-xj-jean-piong', pionDr: 'i-xj-jean-piondr'}, anciens: /^(Professeur Jean|Adrien le Mystérieux) — /}); }
 function adrienChatGPTV12346(){ const G = 'g-v12346-adrien-chatgpt'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return;
   const j = P.jeux.find(x => x.id === 'j-exemple-jeano'); if(!j) return; P.graines.push(G);
   const ch = chapJeu(j); if(!Array.isArray(j.images)) j.images = []; if(!Array.isArray(P.chapitres)) P.chapitres = [];
@@ -10620,7 +10690,7 @@ function voixAdrienV12337(){ const G = 'g-v12337-voix-adrien'; if(!P || !Array.i
   P.voix = P.voix || {retenues: []}; const R = P.voix.reglages = Array.isArray(P.voix.reglages) ? P.voix.reglages : [];
   if(!R.some(r => /adrien/i.test(r.nom || ''))) R.push({id: 'r-voix-adrien', nom: 'Voix Adrien', base: 'piper-tom-medium', vitesse: 1.2, hauteur: 2});
 }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
   let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
