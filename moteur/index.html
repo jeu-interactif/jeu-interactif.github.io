@@ -209,18 +209,18 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V123.31</p>
-<script src="/decors/manoir.js?v=12331"></script>
-<script src="/atelier/qr.js?v=12331"></script>
-<script src="/moteur/enigmes.js?v=12331"></script>
-<script src="/moteur/sons.js?v=12331"></script>
-<script src="/moteur/parcours.js?v=12331"></script>
-<script src="/moteur/ecran.js?v=12331"></script>
-<script src="/moteur/relais.js?v=12331"></script>
-<script src="/moteur/retour.js?v=12331"></script>
-<script src="/moteur/pochette.js?v=12331"></script>
-<script src="/moteur/animatique.js?v=12331"></script>
-<script src="/moteur/croquis.js?v=12331"></script>
+<p class="ver" id="ver">V123.32</p>
+<script src="/decors/manoir.js?v=12332"></script>
+<script src="/atelier/qr.js?v=12332"></script>
+<script src="/moteur/enigmes.js?v=12332"></script>
+<script src="/moteur/sons.js?v=12332"></script>
+<script src="/moteur/parcours.js?v=12332"></script>
+<script src="/moteur/ecran.js?v=12332"></script>
+<script src="/moteur/relais.js?v=12332"></script>
+<script src="/moteur/retour.js?v=12332"></script>
+<script src="/moteur/pochette.js?v=12332"></script>
+<script src="/moteur/animatique.js?v=12332"></script>
+<script src="/moteur/croquis.js?v=12332"></script>
 <script>
 (function(){
 'use strict';
@@ -484,7 +484,7 @@ function contenuImage(o, el){
       else if(!MOINS){ v.autoplay = true; const j = v.play(); if(j && j.catch) j.catch(() => {}); }
     }
     else if(ap){ const v = Animatique.lecteur(ap, {couvrir: true, marque: ATELIER, muted: !son, loop: !son && !une}); o.n.prepend(v);   // V109 (point 24) : comme une vidéo (parler : une fois, avec le son ; sinon en boucle)
-      if(son) parler(o, v, el, auto); else if(!MOINS) v.play(); else v.premier(.6); }
+      if(son) parler(o, v, el, auto); else if(!MOINS && (el.demarre === 'auto' || une)) v.play(); else v.premier(.6); }   // V123.32 : l'aperçu d'une vidéo à faire attend ▶ aussi
     else if(im && im.type === 'dessin'){ const c = document.createElement('canvas'); o.n.prepend(c); if(window.Manoir) o.manoir = window.Manoir.creer(c, im.reglages || {}); }
   } else if(o.manoir && im) o.manoir.regler(im.reglages || {});
   toucherVideo(o, son);
@@ -576,6 +576,9 @@ function parler(o, v, el, auto){   // V35 (Luc, 06/12 : « mettre la séquence v
   }
   if(auto && ensembleVid()){ const dire = etat => { if(enDirect()) envoyer({t: 'video', page: pid, el: el.id, etat}); };   // V58 : le téléphone des vidéos le dit aux autres
     v.addEventListener('playing', () => dire('joue')); v.addEventListener('pause', () => dire('fin')); }
+  /* V123.32 (Luc, 19/12 : « je voudrais quand même appuyer sur la touche play […] J'ai besoin d'appuyer sur lecture pour me concentrer sur une vidéo ») : par défaut, la vidéo
+     attend qu'on touche ▶ ; « Tout de suite » (el.demarre === 'auto') : à son heure, comme avant */
+  if(el.demarre !== 'auto'){ o.tSon = setTimeout(() => { if(v.isConnected && v.paused) montrerB('▶', 'Regarder la vidéo'); }, Math.max(0, +el.delai || 0)*1000); return; }
   o.tSon = setTimeout(lancer, Math.max(0, +el.delai || 0)*1000);   // à son heure (la Chronologie de la page)
 }
 function partie(n, s, k, o){   // V40 (Luc : « je ne peux pas changer le style d'écriture des chiffres […] ni du mot valider ») : l'allure d'une partie d'un bloc ; k : 'c' (chiffres), 't' (touches)
@@ -1946,7 +1949,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12331';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12332';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
