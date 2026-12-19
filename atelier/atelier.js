@@ -7097,11 +7097,28 @@ function rendreParametres(){   // V99 : la clé gardée sur le serveur du jeu, p
     + (tous ? '<p class="aide">Elle est gardée sur le serveur du jeu, jamais sur GitHub. Seul un appareil qui a ta clé GitHub de l’atelier peut s’en servir. Périmée : un message le dit, il faut en mettre une autre.</p>'
       : '<p class="aide">Elle reste sur cet appareil (jamais dans le jeu ni sur GitHub) et ne part que vers Anthropic. ' + (IA_SRV ? 'Avec la clé GitHub de l’atelier, elle peut suivre sur tous tes appareils.' : '') + '</p>')
     + (tous && S.refus ? '<p class="aide err">Le serveur ne reconnaît pas cette clé GitHub.</p>' : '')
-    + iaGuide() + oaHtml();
+    + iaGuide() + oaHtml() + elHtml();
 }
 /* V123.39 (Luc, 19/12 : « Je viens de créer une clé API ChatGPT. Dis-moi où est-ce que je peux la ranger. Il faudrait la mettre dans les mêmes zones que celle qu'on a déjà créée ») :
    la clé OpenAI, gardée sur le serveur du jeu comme celle d'Anthropic (jamais sur GitHub, jamais rendue) ; elle sert aux voix OpenAI de la Galerie des voix. */
 let oaSrv = {vu: false, gardee: false, fin: '', pour: ''};
+/* V123.42 (Luc, 19/12 : « une zone pour Eleven Labs, pour conserver la clé API de Eleven Labs. Aussi bien dans l'atelier que dans nos échanges et que dans mon ordinateur ») :
+   la clé ElevenLabs, gardée sur le serveur du jeu comme les autres (jamais sur GitHub, jamais rendue) ; copie sur l'ordinateur : Clés\elevenlabs_cle.json */
+let elSrv = {vu: false, gardee: false, fin: '', pour: ''};
+async function elEtat(){ if(!IA_SRV || !cle){ elSrv = {vu: true, gardee: false, fin: '', pour: cle}; return elSrv; }
+  try{ const r = await iaServeur('elevenlabs-etat'); const d = r.ok ? await r.json() : {}; elSrv = {vu: true, gardee: !!d.gardee, fin: String(d.fin || ''), pour: cle}; }
+  catch(e){ elSrv = {vu: true, gardee: false, fin: '', pour: cle, horsLigne: true}; } return elSrv; }
+function elHtml(){ const tous = !!(cle && IA_SRV), S = elSrv;
+  if(tous && (!S.vu || S.pour !== cle)){ elEtat().then(rendreParametres); return '<h3 class="q-partie-t">La clé ElevenLabs (voix)</h3><p class="aide">…</p>'; }
+  return '<h3 class="q-partie-t">La clé ElevenLabs (voix)</h3>'
+    + (!tous ? '<p class="aide">Elle se garde sur le serveur du jeu : ouvre l’atelier avec ta clé GitHub de l’atelier.</p>'
+      : S.gardee ? `<p class="aide">🔑 Gardée pour tous tes appareils (…${esc(S.fin)})</p><div class="rangee"><button type="button" class="petit" id="elRetirer">Retirer</button></div>`
+      : '<label class="champ"><span class="lib">La clé</span><input type="password" id="elCle" autocomplete="off" spellcheck="false" placeholder="sk_…"></label><div class="rangee"><button type="button" class="petit" id="elGarder">Garder pour tous mes appareils</button></div>')
+    + '<p class="aide">Elle sert aux voix d’ElevenLabs (faire parler les personnages, changer une voix enregistrée, les bruitages). Gardée sur le serveur du jeu, jamais sur GitHub ; seul un appareil qui a ta clé GitHub de l’atelier peut s’en servir. Sa copie sur l’ordinateur : <code>jeu interactif\Clés\elevenlabs_cle.json</code>.</p>'
+    + '<h3 class="q-partie-t">Obtenir une clé chez ElevenLabs, pas à pas</h3><ol class="ia-guide">'
+    + '<li>Ouvre <a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener">elevenlabs.io ➜ MCP et API ➜ Clés API</a> (pas « Connecter un agent »).</li>'
+    + '<li>« Créer une clé », nom « Atelier », « Restreindre la clé » ; une limite de crédits par mois ; Accès : Text to Speech, Speech to Speech, Sound Effects ; Lecture : Voix, Modèles, Utilisateur.</li>'
+    + '<li>Copie-la tout de suite (elle ne s’affiche qu’une fois), colle-la ci-dessus, « Garder ».</li></ol>'; }
 async function oaEtat(force){ if(!IA_SRV || !cle){ oaSrv = {vu: true, gardee: false, fin: '', pour: cle}; return oaSrv; }
   if(oaSrv.vu && oaSrv.pour === cle && !force) return oaSrv;
   try{ const r = await iaServeur('openai-etat'); const d = r.ok ? await r.json() : {}; oaSrv = {vu: true, gardee: !!d.gardee, fin: String(d.fin || ''), pour: cle}; }
@@ -7143,6 +7160,12 @@ $('paramBox').addEventListener('click', async ev => { const b = ev.target.closes
       if(!r.ok) throw {m: d.erreur || (r.status === 401 ? 'Le serveur ne reconnaît pas la clé GitHub.' : 'Le serveur du jeu refuse.')};
       oaSrv = {vu: true, gardee: true, fin: String(d.fin || ''), pour: cle}; etat('La clé OpenAI est gardée pour tous tes appareils ✓', 'ok'); }
     catch(e){ etat((e && e.m) || 'Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); return; }
+  if(b.id === 'elGarder'){ const v = ($('elCle').value || '').trim(); if(!v) return; b.disabled = true;
+    try{ const r = await iaServeur('elevenlabs-cle', {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify({cle: v})}); const d = await r.json().catch(() => ({}));
+      if(!r.ok) throw {m: d.erreur || (r.status === 401 ? 'Le serveur ne reconnaît pas la clé GitHub.' : 'Le serveur du jeu refuse.')};
+      elSrv = {vu: true, gardee: true, fin: String(d.fin || ''), pour: cle}; etat('La clé ElevenLabs est gardée pour tous tes appareils ✓', 'ok'); }
+    catch(e){ etat((e && e.m) || 'Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); return; }
+  if(b.id === 'elRetirer'){ b.disabled = true; try{ const r = await iaServeur('elevenlabs-cle', {method: 'DELETE'}); if(r.ok){ elSrv = {vu: true, gardee: false, fin: '', pour: cle}; etat('La clé ElevenLabs est retirée du serveur.', 'ok'); } }catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); return; }
   if(b.id === 'oaRetirer'){ b.disabled = true; try{ const r = await iaServeur('openai-cle', {method: 'DELETE'}); if(r.ok){ oaSrv = {vu: true, gardee: false, fin: '', pour: cle}; etat('La clé OpenAI est retirée du serveur.', 'ok'); } }catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); } });
 if(cle && IA_SRV) iaEtat().then(() => { try{ rendreDiscussion(); }catch(e){} });
 if(cle && IA_SRV) oaEtat();   // V123.40 : la clé OpenAI gardée ? (les cases des personnages proposent alors ChatGPT)   // V99 : la clé gardée sur le serveur, dès l'ouverture
@@ -10976,7 +10999,7 @@ const SOURCES_VOIX = [
   ['openai', 'OpenAI (GPT-4o mini TTS)', 'La démonstration gratuite d’OpenAI, sans compte (nombre d’essais limité). Le lien ouvre <a href="https://www.openai.fm" target="_blank" rel="noopener">openai.fm</a> avec la phrase d’Adrien et la consigne « garçon de 12 ans, français de France » : touche « Play ». La case « Vibe » change l’intonation. La vitesse et la hauteur d’ici ne s’y appliquent pas : leur site empêche de reprendre ses sons. Dans un jeu : leur service payant, environ 1,5 centime de dollar par minute de voix.'],
   ['femme', 'Mistral', 'Les voix de Mistral (compte de Thomas), payantes : environ 0,016 $ les 1 000 caractères. Les voix de femmes parlent français. « Pas d’échantillon gratuit » : Claude peut lui faire dire une phrase (environ 0,002 $), demande-lui.'],
   ['homme', 'Mistral : voix d’hommes', 'Pas encore de voix d’homme en français chez Mistral : leurs échantillons étaient en anglais, ils ne s’écoutent plus ici.'],
-  ['elevenlabs', 'ElevenLabs', 'Pas encore d’essai : il faut un compte, que tu crées toi-même. La version gratuite donne environ 10 minutes de voix par mois, sans usage commercial (il faut citer ElevenLabs ; un jeu vendu n’est pas permis). Source : <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.'],
+  ['elevenlabs', 'ElevenLabs', 'Sa clé se garde dans ☰ ➜ La clé IA ➜ « La clé ElevenLabs ». Pas encore d’essai ici. La version gratuite donne environ 10 minutes de voix par mois, sans usage commercial (il faut citer ElevenLabs ; un jeu vendu n’est pas permis). Source : <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.'],
   ['luc', 'Ta voix', 'Quand tu auras lu le texte (5 humeurs), Claude fabrique ta voix pour tes personnages.']];
 const VX = {ctx: null, src: null, el: null, choisie: null, n: 0, bruts: {}, vitesse: 1, hauteur: 0, ouverts: {flow: true, piper: true}};
 const vxFmt = (x, d) => String(Math.round(x * 10 ** d) / 10 ** d).replace('.', ',');
@@ -12162,7 +12185,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#mCle', 'La clé GitHub', 'Avec elle, l\'atelier écrit sur ton site : ton travail te suit du téléphone à l\'ordinateur, et tes jeux se mettent en ligne. Une fois par appareil.'],
   ['#mEspace', 'L’espace de jeu et création', 'L’application des utilisateurs : l’accueil, Bienvenue, Mes jeux, Création de jeu, puis les étapes du parcours ; tout se règle comme une page.'],
   ['#mComptes', 'Les comptes créateurs', 'Chaque personne et chacun de ses jeux : son mail identifiant, un nouveau mot de passe ; toucher un jeu l’ouvre.'],
-  ['#mParam', 'La clé IA', 'La clé de l’IA (Anthropic) : où la créer, pas à pas, puis la garder pour tous tes appareils.'],
+  ['#mParam', 'Les clés IA', 'Les clés d’Anthropic (l’IA de l’atelier), d’OpenAI (ChatGPT : images, voix) et d’ElevenLabs (voix) : où les créer, pas à pas, puis les garder pour tous tes appareils.'],
   ['#mAide', 'Le mode d\'emploi', 'Glissé à droite : une bulle explique chaque chose sous ta souris (sur le téléphone : au toucher, à la place de l\'action). Glissé à gauche : plus de bulles.'],
   // les menus du clic droit
   ['#menuCtx [data-a=copier]', 'Reprendre la mise en page', 'Met chaque élément à la place et à la taille qu\'il a sur l\'autre version (téléphone ou ordinateur).'],
