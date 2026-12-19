@@ -210,17 +210,17 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <body>
 <div id="scene" role="main"></div>
 <p class="ver" id="ver">V123.35</p>
-<script src="/decors/manoir.js?v=12343"></script>
-<script src="/atelier/qr.js?v=12343"></script>
-<script src="/moteur/enigmes.js?v=12343"></script>
-<script src="/moteur/sons.js?v=12343"></script>
-<script src="/moteur/parcours.js?v=12343"></script>
-<script src="/moteur/ecran.js?v=12343"></script>
-<script src="/moteur/relais.js?v=12343"></script>
-<script src="/moteur/retour.js?v=12343"></script>
-<script src="/moteur/pochette.js?v=12343"></script>
-<script src="/moteur/animatique.js?v=12343"></script>
-<script src="/moteur/croquis.js?v=12343"></script>
+<script src="/decors/manoir.js?v=12344"></script>
+<script src="/atelier/qr.js?v=12344"></script>
+<script src="/moteur/enigmes.js?v=12344"></script>
+<script src="/moteur/sons.js?v=12344"></script>
+<script src="/moteur/parcours.js?v=12344"></script>
+<script src="/moteur/ecran.js?v=12344"></script>
+<script src="/moteur/relais.js?v=12344"></script>
+<script src="/moteur/retour.js?v=12344"></script>
+<script src="/moteur/pochette.js?v=12344"></script>
+<script src="/moteur/animatique.js?v=12344"></script>
+<script src="/moteur/croquis.js?v=12344"></script>
 <script>
 (function(){
 'use strict';
@@ -1961,7 +1961,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12343';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12344';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
