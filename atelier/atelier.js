@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 128900;
+const V_ATELIER = 129000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7400,7 +7400,7 @@ const PLIX = {ouvert: false, pose: false};
    chaque ambiance d'une pièce a ses périodes (c.l3d.periodes = {Jour: 3, …}) ; un indice a l.quand = ['Jour 1', 'Bougies 1'…] (absent : partout) ; PLPER.n = la période regardée. */
 const PLPER = {n: 1};
 const ambDe = im => { const b = baseDe(im); return b && b.amb ? String(b.amb).split(' — ')[0] : 'Jour'; };
-function ambsPiece(c){ const v = new Set(); (P.images || []).forEach(im => { if(im.chapitre === c.id && !im.ecarte && !im.pano){ try{ const B = baseDe(im); if(B && B.amb) v.add(String(B.amb).split(' — ')[0]); }catch(e){} } });
+function ambsPiece(c){ const v = new Set(); (P.images || []).forEach(im => { if(im.chapitre === c.id && !im.ecarte && !im.pano){ try{ const B = baseDe(im); if(B && B.amb){ const a = String(B.amb).split(' — ')[0]; if(AMB_PIECE.concat(typeof AMB_DEHORS !== 'undefined' ? AMB_DEHORS : []).some(x => x[0] === a)) v.add(a); } }catch(e){} } });
   const ordre = AMB_PIECE.map(x => x[0]); if(!v.size) v.add('Jour'); return [...v].sort((a, b) => (ordre.indexOf(a) + 1 || 99) - (ordre.indexOf(b) + 1 || 99)); }
 const nPer = (c, a) => Math.max(1, +((c.l3d && c.l3d.periodes) || {})[a] || 1);
 const clesPer = c => ambsPiece(c).flatMap(a => Array.from({length: nPer(c, a)}, (_, k) => a + ' ' + (k + 1)));
