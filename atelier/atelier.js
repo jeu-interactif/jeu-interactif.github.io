@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 127900;
+const V_ATELIER = 128000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7554,9 +7554,10 @@ function surVue(M, B, u, v){   // le dessus (table, meuble, sinon le sol) le plu
 const TAP2 = {}, ZOOMG = {k: 1, x: 0, y: 0, id: ''}, SC3 = {};
 function sablierGeste(t){ sablier('geste', t || ''); }
 function zoomPhoto(G){ if(ZOOMG.id !== G.dataset.cur){ ZOOMG.id = G.dataset.cur; ZOOMG.k = 1; ZOOMG.x = ZOOMG.y = 0; } const f = G.querySelector('.cq-fond'), z = G.querySelector('.cq-cal.cq-grand'); if(!f || !z) return;
+  if(ZOOMG.k < 1.02) ZOOMG.k = 1; G.classList.toggle('zoome', ZOOMG.k > 1.001);   // d'abord : « zoome » change la mise en page (35 px)
   Object.assign(z.style, {left: f.offsetLeft + 'px', top: f.offsetTop + 'px', width: f.offsetWidth + 'px', height: f.offsetHeight + 'px'});   // V124.39 : la photo a pu bouger (la liste au-dessus a changé) : les objets restent collés
   if(ZOOMG.k < 1.02) ZOOMG.k = 1; const w = f.offsetWidth, h = f.offsetHeight; ZOOMG.x = Math.min(0, Math.max(w - w * ZOOMG.k, ZOOMG.x)); ZOOMG.y = Math.min(0, Math.max(h - h * ZOOMG.k, ZOOMG.y));
-  const t = ZOOMG.k > 1.001 ? `translate(${ZOOMG.x}px,${ZOOMG.y}px) scale(${ZOOMG.k})` : ''; [f, z].forEach(e => { e.style.transformOrigin = '0 0'; e.style.transform = t; }); G.classList.toggle('zoome', ZOOMG.k > 1.001); }
+  const t = ZOOMG.k > 1.001 ? `translate(${ZOOMG.x}px,${ZOOMG.y}px) scale(${ZOOMG.k})` : ''; [f, z].forEach(e => { e.style.transformOrigin = '0 0'; e.style.transform = t; }); }
 function zoomer(G, k, cx, cy){ const f = G.querySelector('.cq-fond'); if(!f) return; const r = f.getBoundingClientRect(), k1 = Math.max(1, Math.min(5, ZOOMG.k * k)), px = cx - r.left, py = cy - r.top;
   ZOOMG.x += px - px * k1 / ZOOMG.k; ZOOMG.y += py - py * k1 / ZOOMG.k; ZOOMG.k = k1; zoomPhoto(G); clearTimeout(SC3.zt); SC3.zt = setTimeout(() => rendu3D(G), 150); }
 async function sceneObjet(o){ if(SC3[o.id] && SC3[o.id].glb === o.glb) return SC3[o.id]; await glbDe(o); const {m: T, L} = await troisJS(), g = await new Promise((ok, ko) => new L().parse(GLB[o.id].slice(0), '', ok, ko)), obj = g.scene;
