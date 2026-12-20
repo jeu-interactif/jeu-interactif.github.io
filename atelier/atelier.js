@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 128200;
+const V_ATELIER = 128300;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -8027,10 +8027,13 @@ async function pngDe(e, max){ const i = await chargerIm(srcImage(e)), k = Math.m
   c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/png').split(',')[1]; }
 function vuesParAngle(M, o){ const ks = Object.keys(M.cotes).sort(), d1 = (M.cotes[ks[0]] || {}).dir || 0, R = {};
   ks.forEach(k => { const r = Math.round(((((M.cotes[k].dir || 0) - d1) % 360) + 360) % 360 / 90) % 4, e = trouver(P.images, (o.vues || {})[k]); if(e) R[r] = e; }); return R; }   // 0 face, 1 son côté droit, 2 dos, 3 son côté gauche
-async function faire3D(ch, o){ const M = await maqCharge(ch); if(!M || !o) return; const V = vuesParAngle(M, o), S = T3.etat[o.id] = {msg: '⏳ Tripo reçoit ses côtés…'}; majObjet(o); sablier('t' + o.id, '« ' + o.nom + ' » : Tripo le fabrique en 3D…');
+async function faire3D(ch, o, reprise){ const M = await maqCharge(ch); if(!M || !o) return; const V = vuesParAngle(M, o), S = T3.etat[o.id] = {msg: '⏳ Tripo reçoit ses côtés…'}; majObjet(o); sablier('t' + o.id, '« ' + o.nom + ' » : Tripo le fabrique en 3D…');
   try{ const ims = V[0] && V[1] && V[2] && V[3] ? [V[0], V[3], V[2], V[1]] : [V[0] || trouver(P.images, o.el)];
-    const b64 = []; for(const e of ims) b64.push(await pngDe(e, 1024));
-    let r = await iaServeur('tripo-tache', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({images: b64})}), d = await r.json().catch(() => ({})); if(!r.ok || !d.id) throw {m: d.erreur || 'Tripo ne répond pas.'};
+    let r, d = {};
+    if(reprise){ d = {id: reprise}; S.msg = '⏳ Je reprends le travail de Tripo…'; majObjet(o); }
+    else { const b64 = []; for(const e of ims) b64.push(await pngDe(e, 1024));
+      r = await iaServeur('tripo-tache', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({images: b64})}); d = await r.json().catch(() => ({})); if(!r.ok || !d.id) throw {m: d.erreur || 'Tripo ne répond pas.'};
+      o.tripo = {id: d.id, t: Date.now()}; changer(true); }   // V124.43 (Luc : « si je suis en train de fermer l'atelier […] ça perdrait le travail ? ») : le n° de la tâche est gardé : l'atelier rouvert la reprend
     const id = d.id, t0 = Date.now(); let fin = null;
     while(Date.now() - t0 < 600000){ await new Promise(z => setTimeout(z, 5000)); r = await iaServeur('tripo-tache?id=' + encodeURIComponent(id)); d = await r.json().catch(() => ({}));
       if(!r.ok) throw {m: d.erreur || 'Tripo ne répond pas.'}; S.msg = '⏳ Tripo le fabrique en 3D… ' + (d.progres || 0) + ' %'; majObjet(o); sablier('t' + o.id, '« ' + o.nom + ' » : Tripo le fabrique en 3D… ' + (d.progres || 0) + ' %');
@@ -8039,9 +8042,12 @@ async function faire3D(ch, o){ const M = await maqCharge(ch); if(!M || !o) retur
     r = await iaServeur('tripo-modele?u=' + encodeURIComponent(fin.modele)); if(!r.ok) throw {m: 'Le modèle ne se télécharge pas.'}; const buf = await r.arrayBuffer(); GLB[o.id] = buf;
     let bin = ''; const u8 = new Uint8Array(buf); for(let i = 0; i < u8.length; i += 32768) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
     const f = 'modeles/' + o.id + '-' + Date.now().toString(36) + '.glb'; await envoyer([{chemin: 'atelier/' + f, b64: btoa(bin)}], 'Atelier : ' + o.nom + ' en 3D (Tripo) le ' + quand(new Date()));
-    o.glb = f; o.glbTache = id; delete SC3[o.id]; delete T3.etat[o.id]; changer(true); etat('« ' + o.nom + ' » est un vrai objet 3D ✓', 'ok'); }
-  catch(e){ S.msg = '⚠ ' + ((e && (e.m || e.message)) || 'Ça n’a pas marché.'); etat('« ' + o.nom + ' » en 3D : ' + S.msg, 'err'); }
+    o.glb = f; o.glbTache = id; delete o.tripo; delete SC3[o.id]; delete T3.etat[o.id]; changer(true); etat('« ' + o.nom + ' » est un vrai objet 3D ✓', 'ok'); }
+  catch(e){ if(o.tripo && !(e && e.reseau)){ delete o.tripo; changer(true); } S.msg = '⚠ ' + ((e && (e.m || e.message)) || 'Ça n’a pas marché.'); etat('« ' + o.nom + ' » en 3D : ' + S.msg, 'err'); }
   sablier('t' + o.id); majObjet(o); }
+{ const VU = new Set(); setInterval(() => { try{ if(typeof P === 'undefined' || !P || !P.chapitres) return;   // V124.43 : à l'ouverture, une fabrication Tripo laissée en route est reprise (moins de 24 h)
+  for(const c of P.chapitres) for(const o of ((c.l3d && c.l3d.objets) || [])){ if(!o.tripo || !o.tripo.id || VU.has(o.tripo.id) || T3.etat[o.id]) continue; VU.add(o.tripo.id);
+    if(Date.now() - (+o.tripo.t || 0) > 864e5){ delete o.tripo; changer(true); continue; } O3EN[o.id] = 1; faire3D(c.id, o, o.tripo.id).finally(() => { delete O3EN[o.id]; try{ majObjet(o); }catch(e){} }); } }catch(e){} }, 15000); }
 async function glbDe(o){ if(GLB[o.id]) return GLB[o.id]; for(const u of [o.glb, 'https://raw.githubusercontent.com/jeu-interactif/jeu-interactif.github.io/main/atelier/' + o.glb]){ try{ const r = await fetch(u, {cache: 'no-store'}); if(r.ok) return GLB[o.id] = await r.arrayBuffer(); }catch(e){} } throw {m: 'Le modèle 3D ne se charge pas.'}; }
 async function scene3D(o){ const {m: T, L} = await troisJS(), g = await new Promise((ok, ko) => new L().parse(GLB[o.id], '', ok, ko)), obj = g.scene;
   const b = new T.Box3().setFromObject(obj), c = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()); obj.position.sub(c); return {T, obj, taille: z}; }
