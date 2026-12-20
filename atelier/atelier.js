@@ -6851,7 +6851,7 @@ function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j
         ['synthese', '📋 La synthèse', 'Tout le jeu en clair : le concept, l’histoire, les personnages, les tableaux, les énigmes, et l’état des images et des vidéos.', ''],   // V104 (point 5)
         ['auto', '✨ L’IA finit le jeu d’elle-même', 'Elle termine tout, étape par étape, jusqu’à de vraies pages jouables et les demandes d’images et de vidéos, sans rien écraser.', '']]   // V104 (point 6)
     : LS ? [['propose', LS.carte[0], LS.carte[1], LS.dem]] : jOng === 'images' ? [['propose', '✨ Que l’IA prépare les demandes', 'Les personnages, les tableaux, les vidéos : tout, d’après l’histoire.', IMG_DEM]] : CARTES_DS;
-  $('dsCartes').innerHTML = dsCartesCour.map((c, k) => `<button type="button" class="ds-carte" data-ds="${k}"><b>${c[1]}</b><span>${c[2]}</span></button>`).join('')
+  $('dsCartes').innerHTML = (dsCartesCour.length ? '<div class="ds-rang"><button type="button" class="ds-fl g" data-dsfl="-1" aria-label="Voir les touches à gauche" hidden>‹</button><div class="ds-defile">' + dsCartesCour.map((c, k) => `<button type="button" class="ds-carte" data-ds="${k}"><b>${c[1]}</b><span>${c[2]}</span></button>`).join('') + '</div><button type="button" class="ds-fl d" data-dsfl="1" aria-label="Voir les touches à droite" hidden>›</button></div>' : '')   // V123.89 : une seule rangée qui glisse
     + (L && !AUTO && (!vide || jOng !== 'concept') ? '<p class="ds-note ds-liens" style="grid-column:1/-1"><button type="button" class="ds-lien" data-dsl="synthese">📋 La synthèse</button><button type="button" class="ds-lien" data-dsl="auto">✨ L’IA finit le jeu d’elle-même</button></p>' : '')
     + (vide && L && !cleIA ? '<p class="ds-note" style="grid-column:1/-1">Pour parler avec l’IA ici : sa clé, dans « ⚙ Paramètres » (en bas du menu ☰).</p>' : '');
   $('dsCartes').classList.toggle('une', dsCartesCour.length === 1);
@@ -6864,7 +6864,7 @@ $('dsStop').onclick = () => { const c = iaCtrl, j = jeuCourant(); if(!c) return;
   const S = j && sujetDS(j, histDe(j)); if(S && S.L) S.L.push({qui: 'ia', texte: 'Arrêté. Rien n’a changé.', arret: true}); changer(false); rendreSujet(); };
 $('dsMsg').addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); if(dictee) arreterDictee(); envoyerDS($('dsMsg').value); } });
 function montrerSynthese(){ const j = jeuCourant(); if(!j) return; const H = histDe(j), S = sujetDS(j, H); if(!S || !S.L) return; S.L.push({qui: 'moi', texte: 'La synthèse du jeu', local: true}, {qui: 'ia', texte: syntheseJeu(j), local: true}); changer(false); rendreDiscussion(); }
-$('dsCartes').onclick = ev => { const l = ev.target.closest('[data-dsl]'); if(l){ if(l.dataset.dsl === 'synthese') montrerSynthese(); else confirmerIA('jeu', continuerSeul); return; }
+$('dsCartes').onclick = ev => { if(ev.target.closest('[data-dsfl]')) return; const l = ev.target.closest('[data-dsl]'); if(l){ if(l.dataset.dsl === 'synthese') montrerSynthese(); else confirmerIA('jeu', continuerSeul); return; }
   const b = ev.target.closest('[data-ds]'), c = b && dsCartesCour[+b.dataset.ds]; if(!c) return; if(c[0] === 'synthese') montrerSynthese(); else if(c[0] === 'auto') confirmerIA('jeu', continuerSeul); else envoyerDS(c[3]); };
 $('dsFil').addEventListener('click', ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j), S = sujetDS(j, H), L = S ? S.L : [];   // V104 : accepter, refuser, ↶, arrêter
   if(b.dataset.afaire != null){ choisirOnglet('afaire'); return; }   // V105
@@ -9477,7 +9477,7 @@ function rendreIAPage(){ const z = $('pgIA'), p = pageCourante(), j = jeuCourant
     + ((window.SpeechRecognition || window.webkitSpeechRecognition) ? '<button type="button" class="ds-micro ia-c-micro" aria-pressed="false" aria-label="Dicter le texte"><span>Dicter</span></button>' : '')
     + (en ? '<button type="button" class="ds-stop ia-c-stop" title="Arrêter" aria-label="Arrêter la réponse de l’IA"><span aria-hidden="true">■</span></button>' : '')   // V105 : arrêter sa réponse
     + '<button type="button" class="ds-envoi ia-c-envoi" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>'
-    + '<div class="ds-cartes ia-c-cartes">' + cartesPage(p).map((c, k) => vus.length && c[2] !== 'finir' ? '' : `<button type="button" class="ds-carte${c[2] ? ' ia-finir' : ''}" data-pc="${k}"><b>${esc(c[0])}</b></button>`).join('') + '</div>'   // « L'IA finit ce tableau » reste toujours là
+    + '<div class="ds-rang"><button type="button" class="ds-fl g" data-dsfl="-1" aria-label="Voir les touches à gauche" hidden>‹</button><div class="ds-cartes ia-c-cartes ds-defile">' + cartesPage(p).map((c, k) => vus.length && c[2] !== 'finir' ? '' : `<button type="button" class="ds-carte${c[2] ? ' ia-finir' : ''}" data-pc="${k}"><b>${esc(c[0])}</b></button>`).join('') + '</div><button type="button" class="ds-fl d" data-dsfl="1" aria-label="Voir les touches à droite" hidden>›</button></div>'   // « L'IA finit ce tableau » reste toujours là
     + (iaDispo() ? '' : '<p class="ds-note">Pour parler avec l’IA : sa clé, dans « ⚙ Paramètres » (en bas du menu ☰).</p>') + '</div>'; }
   z.innerHTML = h; const f = z.querySelector('.ia-c-fil'); if(f) f.scrollTop = f.scrollHeight; }
 async function envoyerPage(t){ const p = pageCourante(), j = jeuCourant(); t = String(t || '').trim(); if(!p || !j || !t) return; const H = histDe(j), L = H.pgechange[p.id] || (H.pgechange[p.id] = []), pid = p.id;
@@ -13411,3 +13411,16 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
     quitter = Date.now(); history.pushState({atelier: 1}, '');
     try{ etat('Appuie encore sur « retour » pour quitter l’atelier.', 'ok'); }catch(e){} });
 })();
+
+/* V123.89 (Luc, 20/12 : « les touches qui prennent toute la place […] écrites plus petites pour le téléphone et […] l'ordinateur […] des déplacements latéraux pour que ça prenne une seule
+   hauteur […] des petites flèches […] pas saccadés […] le glisser du doigt ») : les touches de l'IA sur UNE rangée qui glisse (doigt, molette, flèches ‹ ›, défilement doux). */
+(function dsRangV12389(){   // toute rangée .ds-defile (IA du jeu, IA d'une page) : flèches et molette
+  const maj = d => { const r = d.closest('.ds-rang'); if(!r) return; const g = r.querySelector(':scope > .ds-fl.g'), dr = r.querySelector(':scope > .ds-fl.d');
+    const trop = d.scrollWidth > d.clientWidth + 4; g.hidden = !trop || d.scrollLeft < 4; dr.hidden = !trop || d.scrollLeft > d.scrollWidth - d.clientWidth - 4;
+    d.classList.toggle('fg', !g.hidden); d.classList.toggle('fd', !dr.hidden); };
+  const ro = new ResizeObserver(es => es.forEach(e => maj(e.target)));
+  const brancher = () => document.querySelectorAll('.ds-defile').forEach(d => { if(d.__rang){ maj(d); return; } d.__rang = true; d.addEventListener('scroll', () => maj(d), {passive: true});
+    d.addEventListener('wheel', ev => { if(Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && d.scrollWidth > d.clientWidth){ ev.preventDefault(); d.scrollBy({left: ev.deltaY, behavior: 'auto'}); } }, {passive: false});
+    ro.observe(d); maj(d); });
+  document.addEventListener('click', ev => { const f = ev.target.closest('[data-dsfl]'); if(!f) return; ev.stopPropagation(); const d = f.parentElement.querySelector(':scope > .ds-defile'); if(d) d.scrollBy({left: +f.dataset.dsfl * d.clientWidth * .8, behavior: 'smooth'}); }, true);
+  let t = 0; new MutationObserver(() => { if(!t) t = requestAnimationFrame(() => { t = 0; brancher(); }); }).observe(document.body, {childList: true, subtree: true}); brancher(); })();
