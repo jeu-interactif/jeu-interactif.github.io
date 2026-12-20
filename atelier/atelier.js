@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 123100;
+const V_ATELIER = 124100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7432,7 +7432,7 @@ const RETIRES3D = new Set();
 const est3D = ch => !!(MAQ3D[ch] || ((P.chapitres || []).find(x => x.id === ch) || {}).maq3d);
 function maqDe(ch){ const cm = ((P.chapitres || []).find(x => x.id === ch) || {}).maq3d; if(cm && Array.isArray(cm.meubles)){ const k = JSON.stringify(cm).length, m = MQ[ch]; if(m && m.blocs && m.k === k) return m; return MQ[ch] = Object.assign(construireMaq(cm), {k}); }
   const d = MAQ3D[ch]; if(!d) return null; const m = MQ[ch]; if(m && m.blocs) return m; if(!m){ MQ[ch] = {charge: true};
-    fetch(d.fichier, {cache: 'no-cache'}).then(r => r.json()).then(o => { MQ[ch] = o; try{ if(sync3D()) changer(true); }catch(e){} }).catch(() => { delete MQ[ch]; }); } return null; }
+    fetch(d.fichier, {cache: 'no-cache'}).then(r => r.json()).then(o => { MQ[ch] = o; let n = false; try{ const g0 = (P.graines || []).length; bougiesV1241(); n = (P.graines || []).length > g0; }catch(e){} try{ if(sync3D() || n) changer(true); }catch(e){} try{ const v = document.getElementById('plancheVoile'), G = v && !v.hidden && v.querySelector('.pl-grand'), b = v && !v.hidden && v.querySelector('[data-maqg]'); if(G && !G.hidden && G.dataset.cur) plMontrer(v, G.dataset.cur); else if(b) ouvrirPlancheG('l', b.dataset.maqg); }catch(e){} }).catch(() => { delete MQ[ch]; }); } return null; }
 async function maqCharge(ch){ for(let i = 0; i < 40; i++){ const m = maqDe(ch); if(m) return m; if(!MQ[ch]) return null; await new Promise(r => setTimeout(r, 250)); } return maqDe(ch); }   // V123.100 : attendre la maquette (avant : « il ne s'est rien passé »)
 const V3 = {sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]};
 function camB(c, ratio){ const d = c.dir * Math.PI / 180, pi = (c.p || 0) * Math.PI / 180;
@@ -7463,6 +7463,10 @@ function visible(M, w, p){ const O = w.pano ? [w.pano.x, w.pano.y, w.pano.z] : w
 function sync3D(){ let fait = false;
   Object.keys(MAQ3D).concat((P.chapitres || []).filter(c => c.maq3d && !MAQ3D[c.id]).map(c => c.id)).forEach(ch => { const X = vuesL3D(ch); if(!X) return; const c = (P.chapitres || []).find(x => x.id === ch); if(!c) return;
     const L = c.l3d = c.l3d || {indices: [], objets: []}; L.indices = L.indices || []; L.objets = L.objets || [];
+    // 0. V124.1 : un indice attaché à un élément (« 🔎 C'est un indice ») suit l'élément ; l'élément retiré, son indice part avec lui
+    L.indices.forEach(l => { if(!l.obj) return; const o = L.objets.find(x => x.id === l.obj); if(!o){ l._mort = true; return; } const z = +(o.mur ? o.z : o.z + o.t * .6).toFixed(3), r = +Math.max(.12, o.t * .7).toFixed(3);
+      if(l.x !== o.x || l.y !== o.y || l.z !== z || l.r !== r){ Object.assign(l, {x: o.x, y: o.y, z, r}); fait = true; } });
+    if(L.indices.some(l => l._mort)){ L.indices = L.indices.filter(l => !l._mort); fait = true; }
     // 1. une vue où Luc a retiré un indice qu'elle montrait : il quitte la pièce
     if(RETIRES3D.size){ const n = L.indices.length; L.indices = L.indices.filter(l => !RETIRES3D.has(l.id)); if(L.indices.length !== n) fait = true; }
     // 2. une vue où Luc a posé, glissé, agrandi ou écrit un indice : le point de la pièce suit
@@ -7483,7 +7487,18 @@ function sync3D(){ let fait = false;
 function objets3D(im, edit){ const b = baseDe(im), ch = im && im.chapitre, c = ch && (P.chapitres || []).find(x => x.id === ch), M = maqDe(ch); if(!b || !c || !c.l3d || !M || !(c.l3d.objets || []).length) return '';
   const k = parseInt(b.cote, 10), cam = M.cotes[String(k)]; if(!cam) return ''; const B = camB(cam, M.ratio), f = (AMB_FILTRE[b.amb.split(' — ')[0]] || '') + ' drop-shadow(2px 4px 3px rgba(30,20,10,.45))';
   return c.l3d.objets.map((o, i) => { const q = projCam(B, [o.x, o.y, o.z]), e = trouver(P.images, (o.vues || {})[k] || o.el); if(!q || !e || q.u < -.1 || q.u > 1.1) return '';
-    return `<img class="cq cq-3d${o.mur ? ' mur' : ''}${edit ? ' cq-ed' : ''}" data-o3="${i}" alt="" draggable="false" src="${esc(srcImage(e))}" style="left:${q.u * 100}%;top:${q.v * 100}%;width:${o.t * B.F / q.d * 100}%;filter:${f};z-index:${Math.round(100 - q.d * 5)}">`; }).join(''); }
+    return `<img class="cq cq-3d${o.mur ? ' mur' : ''}${edit ? ' cq-ed' : ''}${O3EN[o.id] ? ' o3-en' : ''}" data-o3="${i}" alt="" draggable="false" src="${esc(srcImage(e))}" style="left:${q.u * 100}%;top:${q.v * 100}%;width:${o.t * B.F / q.d * 100}%;filter:${f};z-index:${Math.round(100 - q.d * 5)}">`; }).join(''); }
+/* V124.1 (Luc : les bougies glissées sur une table se retrouvaient accrochées au mur derrière, et fausses sur les autres photos) : un objet POSÉ reste toujours sur un dessus
+   (table, meuble, sol) : si le rayon touche un mur ou le devant d'un meuble, on cherche en revenant vers la caméra le dessus le plus proche sous la ligne de visée. Seul un objet
+   « accroché au mur » (accroche: 'mur') va sur les murs. */
+function surSupport(M, O, D, h){ if(h.n && h.n[2] > .5) return h.p;
+  for(let t = h.t - .02; t > Math.max(.3, h.t - 3); t -= .04){ const p = [O[0] + D[0] * t, O[1] + D[1] * t, O[2] + D[2] * t], d = lancer(M, p, [0, 0, -1]); if(d && d.n && d.n[2] > .5 && d.t < .3) return d.p; }
+  const p = [h.p[0] + (h.n ? h.n[0] : 0) * .15, h.p[1] + (h.n ? h.n[1] : 0) * .15, h.p[2]], d = lancer(M, p, [0, 0, -1]); return d ? d.p : [p[0], p[1], 0]; }
+function surVue(M, B, u, v){   // le dessus (table, meuble, sinon le sol) le plus proche, SUR LA PHOTO, du point visé
+  const h0 = lancer(M, B.C, rayCam(B, u, v)); if(h0 && h0.n && h0.n[2] > .5 && h0.p[2] > .05) return h0.p; let best = null;
+  for(let r = .006; r <= .07; r += .006) for(let a = 0; a < 16; a++){ const h = lancer(M, B.C, rayCam(B, u + r * Math.cos(a * Math.PI / 8), v + r * 1.5 * Math.sin(a * Math.PI / 8)));
+    if(h && h.n && h.n[2] > .5){ const sc = r + (h.p[2] < .05 ? .035 : 0); if(!best || sc < best.sc) best = {p: h.p, sc}; } }
+  if(best) return best.p; return h0 ? surSupport(M, B.C, rayCam(B, u, v), h0) : [0, 0, 0]; }
 function placerObjet3D(G, el){ const im = trouver(P.images, G.dataset.cur), b = baseDe(im), c = (P.chapitres || []).find(x => x.id === im.chapitre), M = maqDe(im.chapitre), o = c && c.l3d && c.l3d.objets[+el.dataset.o3];
   if(!o || !M) return; const B = camB(M.cotes[String(parseInt(b.cote, 10))], M.ratio), q = projCam(B, [o.x, o.y, o.z]); if(!q) return;
   Object.assign(el.style, {left: q.u * 100 + '%', top: q.v * 100 + '%', width: o.t * B.F / q.d * 100 + '%'}); el.classList.toggle('mur', !!o.mur); }
@@ -7492,13 +7507,16 @@ document.addEventListener('pointerdown', ev => { const el = ev.target.closest &&
   if(!o || !M) return; const B = camB(M.cotes[String(parseInt(b.cote, 10))], M.ratio), z = el.parentElement.getBoundingClientRect(), q0 = projCam(B, [o.x, o.y, o.z]);
   const du = q0 ? q0.u - (ev.clientX - z.left) / z.width : 0, dv = q0 ? q0.v - (ev.clientY - z.top) / z.height : 0; el.classList.add('prise'); try{ el.setPointerCapture(ev.pointerId); }catch(e){}
   el.onpointermove = e => { const u = (e.clientX - z.left) / z.width + du, v = (e.clientY - z.top) / z.height + dv, h = lancer(M, B.C, rayCam(B, u, v)); if(!h) return;
-    o.mur = h.n[2] < .5; o.x = +h.p[0].toFixed(3); o.y = +h.p[1].toFixed(3); o.z = +(h.p[2] - (o.mur ? 0 : .005)).toFixed(3); placerObjet3D(G, el); };
+    const p = o.accroche === 'mur' ? h.p : surVue(M, B, u, v); o.mur = o.accroche === 'mur' && h.n[2] < .5; o.x = +p[0].toFixed(3); o.y = +p[1].toFixed(3); o.z = +(p[2] - (o.mur ? 0 : .005)).toFixed(3); placerObjet3D(G, el); };
   el.onpointerup = el.onpointercancel = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; el.classList.remove('prise'); changer(true); }; }, true);
-document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-o3t], [data-o3x], [data-o3v]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
+document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-o3t], [data-o3x], [data-o3v], [data-o3ix]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
   const G = a.closest('.pl-grand'), im = trouver(P.images, G.dataset.cur), c = (P.chapitres || []).find(x => x.id === im.chapitre), L = c && c.l3d && c.l3d.objets; if(!L) return;
   if(a.dataset.o3t){ const o = L[+a.dataset.o3t]; if(o) o.t = +Math.min(4, Math.max(.03, o.t * +a.dataset.o3k)).toFixed(3); }
   else if(a.dataset.o3x){ L.splice(+a.dataset.o3x, 1); etat('Élément retiré de la pièce (son image reste dans la galerie).', 'ok'); }
-  else if(a.dataset.o3v){ const o = L[+a.dataset.o3v]; if(o) redessinerObjet3D(im, o); return; }
+  else if(a.dataset.o3v){ const o = L[+a.dataset.o3v]; if(o && !O3EN[o.id]) redessinerObjet3D(im, o); return; }
+  else if(a.dataset.o3ix){ const o = L[+a.dataset.o3ix], I = c.l3d.indices = c.l3d.indices || []; if(!o) return; if(!o.id) o.id = 'o3' + Date.now().toString(36); const l = I.find(x => x.obj === o.id);
+    if(l){ RETIRES3D.add(l.id); I.splice(I.indexOf(l), 1); etat('« ' + o.nom + ' » n’est plus un indice.', 'ok'); }
+    else { I.push({id: 'ix-' + o.id, obj: o.id, nom: o.nom, texte: '', x: o.x, y: o.y, z: o.z, r: .15, pos: {}}); etat('« ' + o.nom + ' » est un indice de la pièce (n° ' + I.length + '), sur toutes ses photos. Son texte s’écrit dans « 🔎 Les indices ».', 'ok'); } }
   changer(true); plMontrer(G.closest('.pl-voile') || document.getElementById('plancheVoile'), G.dataset.cur); }, true);
 async function dessinDetoure(j, refSrc, quoi, chapitre, nomImg){   // ChatGPT peint l'élément seul, détouré, recadré ; rendu : l'image rangée dans la galerie
   const ref = await refOA(refSrc, 1024);
@@ -7676,7 +7694,7 @@ async function executerPose(im, o){ const j = jeuCourant(), b = baseDe(im), M = 
   const k = parseInt(b.cote, 10); let p = [+o.x, +o.y, +o.z || 0]; const mur = o.accroche === 'mur'; if(!mur){ const h = lancer(M, [p[0], p[1], Math.max(p[2] + .6, 1.2)], [0, 0, -1]); if(h) p = h.p; }
   try{ etat('ChatGPT peint « ' + (o.nom || 'l’objet') + ' »…', 'ok');
     const e = await dessinDetoure(j, srcImage(b.base), o.dessin || o.nom, im.chapitre, c.nom + ' — Éléments — ' + String(o.nom || 'objet').slice(0, 40));
-    c.l3d = c.l3d || {indices: [], objets: []}; (c.l3d.objets = c.l3d.objets || []).push({id: 'o3' + Date.now().toString(36), el: e.id, nom: String(o.nom || 'objet'), dessin: String(o.dessin || o.nom || ''), x: +p[0].toFixed(3), y: +p[1].toFixed(3), z: +p[2].toFixed(3), t: Math.min(3, Math.max(.12, +o.taille || .2)), mur, vues: {[k]: e.id}});
+    c.l3d = c.l3d || {indices: [], objets: []}; (c.l3d.objets = c.l3d.objets || []).push({id: 'o3' + Date.now().toString(36), el: e.id, nom: String(o.nom || 'objet'), dessin: String(o.dessin || o.nom || ''), x: +p[0].toFixed(3), y: +p[1].toFixed(3), z: +p[2].toFixed(3), t: Math.min(3, Math.max(.12, +o.taille || .2)), mur, accroche: mur ? 'mur' : 'pose', vues: {[k]: e.id}});
     changer(true); etat('« ' + (o.nom || 'L’objet') + ' » est dans la pièce ✓', 'ok'); remontrer(im); return true; }
   catch(x){ etat('Pas peint' + (x && x.m ? ' : ' + x.m : '') + '.', 'err'); return false; } }
 async function poserObjet3D(im, demande){ etat('Je prépare la pièce en 3D…', 'ok'); const j = jeuCourant(), b = baseDe(im), M = await maqCharge(im.chapitre), c = (P.chapitres || []).find(x => x.id === im.chapitre);
@@ -7691,15 +7709,16 @@ async function poserObjet3D(im, demande){ etat('Je prépare la pièce en 3D…',
     if(!mur){ const h = lancer(M, [p[0], p[1], Math.max(p[2] + .6, 1.2)], [0, 0, -1]); if(h) p = h.p; }
     etat('Claude le met ' + (o.ou || 'dans la pièce') + '. ChatGPT le peint…', 'ok');
     const e = await dessinDetoure(j, srcImage(b.base), o.dessin || demande, im.chapitre, c.nom + ' — Éléments — ' + String(o.nom || demande).slice(0, 40));
-    c.l3d = c.l3d || {indices: [], objets: []}; (c.l3d.objets = c.l3d.objets || []).push({id: 'o3' + Date.now().toString(36), el: e.id, nom: String(o.nom || demande), dessin: String(o.dessin || demande), x: +p[0].toFixed(3), y: +p[1].toFixed(3), z: +p[2].toFixed(3), t: Math.min(3, Math.max(.12, +o.taille || .2)), mur, vues: {[k]: e.id}});
+    c.l3d = c.l3d || {indices: [], objets: []}; (c.l3d.objets = c.l3d.objets || []).push({id: 'o3' + Date.now().toString(36), el: e.id, nom: String(o.nom || demande), dessin: String(o.dessin || demande), x: +p[0].toFixed(3), y: +p[1].toFixed(3), z: +p[2].toFixed(3), t: Math.min(3, Math.max(.12, +o.taille || .2)), mur, accroche: mur ? 'mur' : 'pose', vues: {[k]: e.id}});
     changer(true); etat('« ' + (o.nom || demande) + ' » est dans la pièce : ' + (o.ou || '') + ' Il est sur toutes les photos où on le voit. Glisse-le pour le déplacer.', 'ok');
     const v = document.getElementById('plancheVoile'); if(v && !v.hidden) plMontrer(v, im.id); }
   catch(x){ etat('L’élément n’a pas pu être posé' + (x && x.m ? ' : ' + x.m : x && x.pasCle ? ' : la clé IA manque (☰ → Les clés IA)' : '') + '.', 'err'); } }
+const O3EN = {};   // V124.1 (Luc : « aucun élément qui montre qu'il y a quelque chose qui est en cours ») : l'élément en train d'être repeint
 async function redessinerObjet3D(im, o){ const j = jeuCourant(), b = baseDe(im); if(!j || !b || !b.base) return; const k = parseInt(b.cote, 10);
-  etat('ChatGPT peint « ' + o.nom + ' » vu de ce côté…', 'ok');
+  O3EN[o.id] = true; etat('ChatGPT peint « ' + o.nom + ' » vu de ce côté… (environ 30 s)', 'ok'); { const v = document.getElementById('plancheVoile'); if(v && !v.hidden) plMontrer(v, im.id); }
   try{ const e = await dessinDetoure(j, srcImage(b.base), o.dessin || o.nom, im.chapitre, String(im.nom).split(/\s—\s/)[0] + ' — Éléments — ' + o.nom + ' (vu de « ' + b.cote.replace(/^\d+\.\s*/, '') + ' »)');
-    (o.vues = o.vues || {})[k] = e.id; changer(true); etat('« ' + o.nom + ' » est repeint vu de ce côté ✓', 'ok'); const v = document.getElementById('plancheVoile'); if(v && !v.hidden) plMontrer(v, im.id); }
-  catch(x){ etat('Pas repeint' + (x && x.m ? ' : ' + x.m : '') + '.', 'err'); } }
+    (o.vues = o.vues || {})[k] = e.id; delete O3EN[o.id]; changer(true); etat('« ' + o.nom + ' » est repeint vu de ce côté ✓', 'ok'); const v = document.getElementById('plancheVoile'); if(v && !v.hidden) plMontrer(v, im.id); }
+  catch(x){ delete O3EN[o.id]; etat('Pas repeint' + (x && x.m ? ' : ' + x.m : '') + '.', 'err'); const v = document.getElementById('plancheVoile'); if(v && !v.hidden) plMontrer(v, im.id); } }
 // le mode « Modifier » d'une photo de lieu : les touches de travail, la photo ne change plus quand on glisse ; « Enregistrer » le referme
 const PLED = {on: false};
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-pledit], [data-plsave]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
@@ -7707,7 +7726,7 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
   if(!PLED.on){ try{ sync3D(); }catch(e){} changer(true); etat('Enregistré ✓ Les éléments et les indices de la pièce sont à leur place sur toutes ses photos et dans son 360°.', 'ok'); }
   plMontrer(G.closest('.pl-voile') || document.getElementById('plancheVoile'), G.dataset.cur); }, true);
 function o3rows(im){ const c = im && (P.chapitres || []).find(x => x.id === im.chapitre); if(!c || !c.l3d || !maqDe(im.chapitre)) return '';
-  return (c.l3d.objets || []).map((o, i) => `<span class="cq-out"><b>${esc(o.nom)}</b> : glisse-le, il reste sur les meubles et les murs <button type="button" class="petit" data-o3t="${i}" data-o3k="0.8">− petit</button><button type="button" class="petit" data-o3t="${i}" data-o3k="1.25">+ grand</button><button type="button" class="petit" data-o3v="${i}">🎨 Le repeindre vu d’ici (~0,07 $)</button><button type="button" class="petit" data-o3x="${i}">Retirer</button></span>`).join(''); }
+  return (c.l3d.objets || []).map((o, i) => `<span class="cq-out"><b>${esc(o.nom)}</b> : glisse-le, il suit sur toutes les photos <button type="button" class="petit" data-o3t="${i}" data-o3k="0.8">− petit</button><button type="button" class="petit" data-o3t="${i}" data-o3k="1.25">+ grand</button>${(() => { const n = (c.l3d.indices || []).findIndex(l => l.obj === o.id); return `<button type="button" class="petit${n >= 0 ? ' o3-ix' : ''}" data-o3ix="${i}" title="${n >= 0 ? 'Il est un indice de la pièce : toucher pour qu’il ne le soit plus' : 'Il devient un indice de la pièce, sur toutes ses photos et son 360°, et le suit quand tu le déplaces'}">${n >= 0 ? '🔎 Indice ✓' : '🔎 C’est un indice'}</button>`; })()}<button type="button" class="petit" data-o3v="${i}"${O3EN[o.id] ? ' disabled' : ''} title="Si, sur cette photo, il n’est pas vu sous le bon angle : ChatGPT le redessine vu de ce côté. Pas besoin pour les raccords : il est déjà sur toutes les photos.">${O3EN[o.id] ? '⏳ ChatGPT le repeint… (environ 30 s)' : '🎨 Le repeindre vu de ce côté (~0,07 $)'}</button><button type="button" class="petit" data-o3x="${i}">Retirer</button></span>`).join(''); }
 /* V123.83 (Luc, 20/12 : « à partir du moment où la pièce est créée en 360 degrés, tu puisses revoir les défauts de raccord qu'il y a entre les murs, parce que je pense que ça peut
    mettre en évidence des éléments ») : chaque côté est regardé DANS le 360° (la même direction, le même angle) et mis à côté de sa photo : ce qui ne raccorde pas saute aux yeux ;
    « ↻ Refaire ce côté d'après le 360° » : ChatGPT redessine le côté net à partir de la vue du 360° (la pièce raccorde alors partout), puis ses ambiances sont refaites. */
@@ -9212,6 +9231,11 @@ function classeV12393(){ const G = 'g-v12393-classe-raccord'; if(!P || !Array.is
    les indices du 360° de la classe aussi sur les photos des côtés où on les voit, à la place calculée depuis la maquette (caméra de chaque côté, `__COTES`) ;
    vérifié en marquant ces places sur les photos : les cercles tombent sur les clés et sur le carnet. Même nom, même texte que dans le 360° (ce que Luc y a écrit). */
 const IX_COTES_V12397 = {1: {'ix-carnet-rouge': [.802, .624, 3], 'ix-cles-clou': [.683, .455, 2.5]}, 2: {'ix-carnet-rouge': [.483, .549, 2.5], 'ix-cles-clou': [.181, .456, 2.5]}, 4: {'ix-carnet-rouge': [.547, .739, 4]}};
+function bougiesV1241(){ const G = 'g-v1241-poses'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; P.graines.push(G);
+  (P.chapitres || []).forEach(c => { const L = c.l3d && c.l3d.objets; if(!L || !L.length || !est3D(c.id)) return; const M = maqDe(c.id); if(!M){ P.graines.splice(P.graines.indexOf(G), 1); return; }
+    L.forEach(o => { if(o.accroche || !o.mur || /tableau|cadre|affiche|horloge|miroir|portrait|bannière|pancarte/i.test(o.nom + ' ' + (o.dessin || ''))) { if(!o.accroche) o.accroche = o.mur ? 'mur' : 'pose'; return; }
+      const k = Object.keys(o.vues || {})[0] || '1', cam = M.cotes[k]; if(!cam) return; const B = camB(cam, M.ratio), q = projCam(B, [o.x, o.y, o.z]); if(!q) return;
+      const p = surVue(M, B, q.u, q.v); Object.assign(o, {x: +p[0].toFixed(3), y: +p[1].toFixed(3), z: +(p[2] - .005).toFixed(3), mur: false, accroche: 'pose'}); }); }); }
 function reparerClasseV123100(){ const G = 'g-v123100-reparer-classe'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; if(!trouver(P.images, 'i-xl-classe-m5-1-jour')) return; P.graines.push(G);
   const ch = 'ch-xl-la-salle-de-classe', neufs = CLASSE_V12393.map(x => x.id).concat(PANO_V12391.id);
   (P.images || []).forEach(x => { if(x.chapitre === ch && /—\s*360°\s*—/.test(x.nom || '')) x.pano = true; });   // la marque « 360° » perdue
