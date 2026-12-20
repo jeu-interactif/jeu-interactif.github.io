@@ -7244,19 +7244,21 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
     if(z < .05) return null; const f = Math.tan(fov / 2), w = cv.clientWidth, h = cv.clientHeight; return [(x / z / f / (w / h) + 1) / 2 * w, (1 - y / z / f) / 2 * h]; };
   majIx = () => { if(pan.hidden){ if(cal.childElementCount) cal.innerHTML = ''; return; } const L = ixL();
     if(cal.childElementCount !== L.length){ cal.innerHTML = L.map((x, k) => `<span class="pano-pt" data-k="${k}" data-n="${k + 1}"></span>`).join(''); }
-    L.forEach((x, k) => { const e = cal.children[k], q = ecran(x.u, x.v); if(!e) return; e.hidden = !q; if(q){ e.style.left = q[0] + 'px'; e.style.top = q[1] + 'px'; } }); };
+    const px = cv.clientHeight / 2 / Math.tan(fov / 2);   // V123.92 : l'anneau a la taille de la zone à toucher
+    L.forEach((x, k) => { const e = cal.children[k], q = ecran(x.u, x.v); if(!e) return; e.hidden = !q; if(q){ const d = Math.max(22, 2 * (x.r || 7) * Math.PI / 180 * px); e.style.left = q[0] + 'px'; e.style.top = q[1] + 'px'; e.style.width = e.style.height = d + 'px'; } }); };
+  const vif = k => { const e = cal.children[k]; if(!e) return; e.classList.remove('vif'); void e.offsetWidth; e.classList.add('vif'); };
   const garderIx = () => { changer(); const b = G.querySelector('[data-panoix]'); if(b) b.textContent = '🔎 Les indices' + (ixL().length ? ' (' + ixL().length + ')' : ''); };
   const listeIx = () => { const L = ixL(); pan.innerHTML = `<div class="pano-ix-t">Les indices cachés dans cette pièce</div>`
-      + (L.length ? L.map((x, k) => `<div class="pano-ix-l" data-k="${k}"><span class="pano-pt">${k + 1}</span><div><b contenteditable="true" spellcheck="false" data-c="nom">${esc(x.nom)}</b><span contenteditable="true" data-c="texte" data-vide="Ce qu’il apprend au joueur…">${esc(x.texte || '')}</span></div><button type="button" class="petit" data-ixvoir="${k}" title="Y regarder">⌖</button><button type="button" class="petit" data-ixmoins="${k}" title="Plus petit">−</button><button type="button" class="petit" data-ixplus="${k}" title="Plus grand">＋</button><button type="button" class="petit" data-ixsup="${k}">Retirer</button></div>`).join('')
+      + (L.length ? L.map((x, k) => `<div class="pano-ix-l" data-k="${k}"><span class="pano-pt">${k + 1}</span><div><b contenteditable="true" spellcheck="false" data-c="nom">${esc(x.nom)}</b><span contenteditable="true" data-c="texte" data-vide="Ce qu’il apprend au joueur…">${esc(x.texte || '')}</span></div><button type="button" class="petit" data-ixvoir="${k}">⌖ Le voir</button><span class="pano-ix-z">La zone à toucher</span><button type="button" class="petit" data-ixmoins="${k}" aria-label="Zone plus petite">−</button><button type="button" class="petit" data-ixplus="${k}" aria-label="Zone plus grande">＋</button><button type="button" class="petit" data-ixsup="${k}">Retirer</button></div>`).join('')
         : '<p class="pano-ix-vide">Aucun indice pour l’instant.</p>')
       + `<button type="button" class="petit${poser ? ' on' : ''}" data-ixposer>${poser ? '👆 Touche l’endroit dans la pièce…' : '＋ Poser un indice'}</button>`; majIx(); };
   G.querySelector('[data-panoix]').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); pan.hidden = !pan.hidden; poser = false; if(!pan.hidden) listeIx(); else majIx(); dessin(); });
   pan.addEventListener('click', ev => { const b = ev.target.closest('button'); if(!b) return; ev.stopPropagation(); const L = ixL();
     if(b.dataset.ixposer != null){ poser = !poser; listeIx(); return; }
     const k = +(b.dataset.ixvoir ?? b.dataset.ixsup ?? b.dataset.ixmoins ?? b.dataset.ixplus), x = L[k]; if(!x) return;
-    if(b.dataset.ixvoir != null){ Y = (x.u - .5) * 2 * Math.PI; Pi = (.5 - x.v) * Math.PI; viser(); return; }
+    if(b.dataset.ixvoir != null){ const Yt = (x.u - .5) * 2 * Math.PI; if(gyro && cap) y0 = cap.yaw - Yt; Y = Yt; Pi = (.5 - x.v) * Math.PI; viser(); vif(k); return; }   // V123.92 : avec le téléphone, on décale aussi son repère
     if(b.dataset.ixsup != null){ L.splice(k, 1); garderIx(); listeIx(); return; }
-    x.r = Math.max(3, Math.min(20, (x.r || 7) + (b.dataset.ixplus != null ? 1 : -1))); garderIx(); etat('La zone à toucher : ' + x.r + '°', 'ok'); });
+    x.r = Math.max(3, Math.min(20, (x.r || 7) + (b.dataset.ixplus != null ? 1 : -1))); garderIx(); majIx(); vif(k); });
   pan.addEventListener('input', ev => { const c = ev.target.closest('[data-c]'), l = c && c.closest('[data-k]'); if(!l) return; const x = ixL()[+l.dataset.k]; if(!x) return; x[c.dataset.c] = c.textContent.trim(); garderIx(); });
   pan.addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey && ev.target.closest('[data-c]')){ ev.preventDefault(); ev.target.blur(); } ev.stopPropagation(); });
   let t0 = null; cv.addEventListener('pointerdown', ev => { t0 = pts.size <= 1 ? {x: ev.clientX, y: ev.clientY} : null; });
