@@ -56,7 +56,8 @@ body.edition .el.espace::before{content:"⇕ Espace";font:500 calc(var(--k)*13px
 #scene.longue{overflow-y:auto;overflow-x:hidden}
 #scene.longue .fond-image{position:fixed}
 .el.image canvas,.el.image img,.el.image video{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.el.image .pano{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit;background-repeat:no-repeat;touch-action:none;cursor:grab}   /* V123.12 : la vue à travers le téléphone */
+.el.image .p360-logo{position:absolute;right:6%;bottom:6%;width:clamp(42px,14%,72px);aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;z-index:4;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5));animation:p360b 2.4s ease-in-out infinite}.p360-logo svg{width:100%;height:100%;display:block}@keyframes p360b{50%{transform:scale(1.08)}}.p360-voile{position:fixed;inset:0;z-index:9800;background:#000}.p360-n{position:absolute;inset:0}.p360-x{position:absolute;right:14px;top:14px;z-index:9;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}.p360-c{position:absolute;right:14px;bottom:14px;z-index:9;padding:10px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}.p360-voile .pano-outils{right:auto;left:14px;bottom:14px}
+.pano{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit;background-repeat:no-repeat;touch-action:none;cursor:grab}   /* V123.12 : la vue à travers le téléphone */
 .el.image .pano.tour{background-repeat:repeat-x}
 .el.image .pano:active{cursor:grabbing}
 .el.image .pano-outils{position:absolute;right:8px;bottom:8px;display:flex;gap:8px;z-index:3}.el.image .pano-outils button{width:46px;height:46px;border-radius:50%;border:none;background:rgba(0,0,0,.5);color:#fff;font-size:22px;display:grid;place-items:center;cursor:pointer;padding:6px}.el.image .pano-outils svg{width:100%;height:100%}
@@ -410,6 +411,15 @@ function panoCapteur(){ if(PANO.on) return; PANO.on = true;
     PANO.yaw = Math.atan2(dx, dy) / r; PANO.pitch = Math.asin(Math.max(-1, Math.min(1, dz))) / r; PANO.t = t; }, true); }
 function panoPermission(){ if(PANO.demande) return; PANO.demande = true; const D = window.DeviceOrientationEvent;   // l'iPhone demande la permission au premier toucher
   if(D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if(r === 'granted') panoCapteur(); }).catch(() => {}); else panoCapteur(); }
+/* V124.52 (Luc : « on choisit la photo des 4 plans […] il y aura le logo, un joli dessin 360 degrés […] quand on clique, on tombe directement sur la page qui permet les rotations […]
+   une touche recentrer en bas à droite et la touche fermer […] si on revient en arrière […] on retourne sur la page du jeu ») */
+const LOGO360 = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="rgba(10,16,15,.55)" stroke="#f3d27a" stroke-width="2.5"/><ellipse cx="32" cy="32" rx="22" ry="8" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M50 26l4 6-7 1" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="23" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="12" fill="#fff">360°</text></svg>';
+function ouvrir360(src, indices){ document.querySelectorAll('.p360-voile').forEach(x => x.remove());
+  const v = document.createElement('div'); v.className = 'p360-voile'; const n = document.createElement('div'); n.className = 'p360-n'; v.appendChild(n);
+  v.insertAdjacentHTML('beforeend', '<button type="button" class="p360-x" aria-label="Fermer">✕</button><button type="button" class="p360-c">⊙ Recentrer</button>');
+  document.body.appendChild(v); panoPoser({n}, src, true, false, indices);
+  v.querySelector('.p360-x').onclick = () => v.remove(); v.querySelector('.p360-c').onclick = () => { const d = n.querySelector('canvas.pano'); if(d && d.__centre) d.__centre(); };
+  v.addEventListener('keydown', ev => { if(ev.key === 'Escape') v.remove(); }); }
 function panoPoser(o, src, sphere, bords, indices){   // V123.16 : bords = une photo large qui ne fait pas le tour (elle s'arrête à ses bords)
   const d = document.createElement(sphere ? 'canvas' : 'div'); d.className = 'pano';
   if(!sphere) d.style.backgroundImage = 'url("' + String(src).replace(/"/g, '%22') + '")';
@@ -437,6 +447,7 @@ function panoPoser(o, src, sphere, bords, indices){   // V123.16 : bords = une p
   const hdS = sphere && /\.webp$/.test(src) && !/-hd\.webp$/.test(src) && maxT >= 8192 ? src.replace(/\.webp$/, '-hd.webp') : null;
   i.onerror = () => { if(hdS && /-hd\.webp$/.test(i.src)) i.src = src; }; i.src = hdS || src;
   const norm = v => ((v % 360) + 540) % 360 - 180;
+  d.__centre = () => { yaw = 0; pitch = 0; zoom = 1; base = null; };   // V124.52 : « Recentrer »
   function glPret(){ gl = d.getContext('webgl', {premultipliedAlpha: false, preserveDrawingBuffer: true}); if(!gl) return;   // V123.83 : preserveDrawingBuffer : la photo de ce qu'on voit
     const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); return x; };
     P = gl.createProgram();
@@ -507,12 +518,16 @@ function contenuImage(o, el){
   const son = !!(el.son && ((im && im.type === 'video') || ap) && !edition);   // V35 : une vidéo avec le son, une fois (dans l'atelier, en « Modifier » : muette, en boucle)
   const une = !son && !edition && ((!!im && im.type === 'video') || !!ap) && finAuto(pageCourante());   // V74 : sur un tableau qui se ferme tout seul, la vidéo se joue une fois (la porte s'ouvre, puis reste ouverte)
   const auto = son && videosIci();   // V58 : à plusieurs, seulement sur le téléphone des vidéos ; sur les autres, à la demande (▶)
-  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son, auto, une, el.vue360 || ''])  : ap ? JSON.stringify(['apercu', ap.src || '', ap.quand || '', ap.plans.length, son, auto, une]) : 'aucune';
+  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son, auto, une, el.vue360 || '', el.photo360 || ''])  : ap ? JSON.stringify(['apercu', ap.src || '', ap.quand || '', ap.plans.length, son, auto, une]) : 'aucune';
   if(o.cle !== cle){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
     o.n.querySelectorAll('canvas,img,video,.anim,.ecouter,.vid-ailleurs').forEach(x => { if(x.pause) try{ x.pause(); }catch(e){} x.remove(); }); clearTimeout(o.tSon);
     o.cle = cle;
-    if(im && im.type === 'photo' && im.src && el.vue360) panoPoser(o, im.src, el.vue360 === 'sphere', el.vue360 === 'large', im.indices);   // V123.12 : panoramique ou 360°
+    const ph = el.vue360 === 'sphere' && el.photo360 && (JEU.images || {})[el.photo360];
+    if(im && im.type === 'photo' && im.src && ph && ph.src){ const i = document.createElement('img'); i.alt = ''; i.src = ph.src; i.draggable = false; o.n.prepend(i);   // V124.52 : la photo d'un côté, son logo 360°, le 360° s'ouvre en la touchant
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'p360-logo'; b.setAttribute('aria-label', 'Regarder tout autour (360°)'); b.innerHTML = LOGO360; o.n.appendChild(b);
+      const ouvrir = ev => { if(edition) return; ev.stopPropagation(); ouvrir360(im.src, im.indices); }; b.onclick = ouvrir; i.onclick = ouvrir; }
+    else if(im && im.type === 'photo' && im.src && el.vue360) panoPoser(o, im.src, el.vue360 === 'sphere', el.vue360 === 'large', im.indices);   // V123.12 : panoramique ou 360°
     else if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
     else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
       const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.draggable = false;
@@ -833,7 +848,7 @@ let CAM = null;
 const HIST = {retour: false, pile: []};
 const histActif = () => !ATELIER && !edition && ECRAN === null && !MENEUR;
 function histPlus(){}   // V104 : l'appareil photo le prévenait ; la garde n'en a plus besoin
-const DESSUS = [['.pmc-voile', '.pmc-non'], ['.poch-g', ''], ['.enq-grand', '.g-x'], ['.pf-grand', '[data-g=fer]'], ['.poch-fen', '.poch-x'], ['.enq-gagne.enq-indice', 'button']];
+const DESSUS = [['.p360-voile', '.p360-x'], ['.pmc-voile', '.pmc-non'], ['.poch-g', ''], ['.enq-grand', '.g-x'], ['.pf-grand', '[data-g=fer]'], ['.poch-fen', '.poch-x'], ['.enq-gagne.enq-indice', 'button']];
 function fermerDessus(){
   if(CAM){ CAM.annuler(); return true; }
   for(const [s, x] of DESSUS){ const L = document.querySelectorAll(s), n = L[L.length - 1]; if(n){ const b = x ? n.querySelector(x) : null; if(b){ b.click(); return true; } n.remove(); return true; } }
@@ -2003,7 +2018,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12383';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12452';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
