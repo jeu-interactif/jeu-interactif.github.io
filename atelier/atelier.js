@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 127500;
+const V_ATELIER = 127600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7263,7 +7263,7 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
       cg.save(); cg.filter = (f + ' drop-shadow(2px 4px 3px rgba(30,20,10,.45))').trim(); [0, -W, W].forEach(s0 => cg.drawImage(i, x + s0, y, lp, hp)); cg.restore(); }
     return c; };
   const tx = new Image(); tx.crossOrigin = 'anonymous'; tx.onload = async () => { try{ const pp = [...G.querySelectorAll('p')].find(x => x.textContent.startsWith(g.nom)), hd = /-hd\.webp/.test(tx.src); if(pp){ const sp = document.createElement('span'); sp.className = 'pano-net';   // V124.35 : dire quelle version est montrée
-      sp.textContent = hd ? ' · ✨ version nette (' + tx.naturalWidth + ' px)' : ' · version légère (' + tx.naturalWidth + ' px)' + (HD[im.fichier] ? (innerWidth < 900 ? ' : écran trop étroit pour la nette' : ' : la carte graphique ne prend pas la nette') : ''); pp.appendChild(sp); } }catch(er){} let src = tx; try{ src = await composer(); }catch(er){} const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      sp.textContent = hd ? ' · ✨ version nette (' + tx.naturalWidth + ' px)' : ' · version légère (' + tx.naturalWidth + ' px)' + (HD[im.fichier] ? ' : la carte graphique de cet appareil ne prend pas la nette' : ''); pp.appendChild(sp); } }catch(er){} let src = tx; try{ src = await composer(); }catch(er){} const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); pret = true; dessin(); };
   tx.src = srcHD(im, gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192); const lim = () => { fov = Math.max(.6, Math.min(1.7, fov)); dessin(); };
   const pts = new Map(); let d0 = 0, f0 = fov;
@@ -10584,7 +10584,7 @@ const srcSon = id => { const im = id && trouver(P.images, id); if(!(im && im.typ
 /* V124.34 (Luc : « améliorer la qualité de l'image » ; « Real-ESRGAN peinture est plus qualitatif ») : images/hd.json (fait sur le PC par outils\realesrgan\agrandir.py)
    donne pour une photo sa version nette ; sur ordinateur, la grande photo et le 360° la prennent ; le téléphone garde la légère. */
 const HD = {}; fetch('images/hd.json?' + Date.now()).then(r => r.ok ? r.json() : {}).then(o => Object.assign(HD, o)).catch(() => {});
-const srcHD = (im, ok = true) => { const h = im && im.type === 'photo' && !apercuSrc[im.id] && HD[im.fichier]; return h && ok && innerWidth >= 900 ? h.hd : srcImage(im); };
+const srcHD = (im, ok = true) => { const h = im && im.type === 'photo' && !apercuSrc[im.id] && HD[im.fichier]; return h && ok ? h.hd : srcImage(im); };   // V124.36 : le téléphone aussi (Luc : « je voulais la version nette pour le téléphone »)
 const srcImage = im => im.type === 'photo' ? (apercuSrc[im.id] || im.fichier) : im.type === 'video' ? (apercuSrc[im.id + '#a'] || im.affiche) : im.type === 'son' ? vignetteSon() : vignetteDessin(im);
 /* V123.69 (Luc : « la photo de face, profil gauche, profil droit […] on ne les voit pas ») : une image tout juste envoyée n'est sur le site qu'une minute plus tard ;
    si elle manque, on la prend tout de suite dans le dépôt (raw, branche main), puis on la redemande sur le site toutes les 20 s (6 fois) */

@@ -430,7 +430,12 @@ function panoPoser(o, src, sphere, bords, indices){   // V123.16 : bords = une p
   let ratio = 2, yaw = 0, pitch = 0, zoom = 1, base = null, glis = null, gl = null, P = null;
   const doigts = new Map(); let pince = null;
   const i = new Image(); i.crossOrigin = 'anonymous';
-  i.onload = () => { ratio = i.naturalWidth / i.naturalHeight || 2; d.classList.toggle('tour', ratio >= 1.7 && !bords); if(sphere) glPret(); }; i.src = src;
+  i.onload = () => { ratio = i.naturalWidth / i.naturalHeight || 2; d.classList.toggle('tour', ratio >= 1.7 && !bords); if(sphere) glPret(); };
+  /* V124.36 (Luc : « moi je voulais la version nette pour le téléphone ») : un 360° prend sa version nette (<nom>-hd.webp, 8192 px) partout où la carte graphique l'accepte,
+     téléphone compris ; sinon (ou si elle n'existe pas) la version d'origine. */
+  let maxT = 0; try{ const g0 = document.createElement('canvas').getContext('webgl'); maxT = g0 ? g0.getParameter(g0.MAX_TEXTURE_SIZE) : 0; }catch(e){}
+  const hdS = sphere && /\.webp$/.test(src) && !/-hd\.webp$/.test(src) && maxT >= 8192 ? src.replace(/\.webp$/, '-hd.webp') : null;
+  i.onerror = () => { if(hdS && /-hd\.webp$/.test(i.src)) i.src = src; }; i.src = hdS || src;
   const norm = v => ((v % 360) + 540) % 360 - 180;
   function glPret(){ gl = d.getContext('webgl', {premultipliedAlpha: false, preserveDrawingBuffer: true}); if(!gl) return;   // V123.83 : preserveDrawingBuffer : la photo de ce qu'on voit
     const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); return x; };
