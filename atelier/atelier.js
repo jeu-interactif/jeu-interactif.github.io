@@ -1102,7 +1102,15 @@ function etat(texte, cls){   // un message passager ; ensuite, l'état du travai
   const e = $('etat'); e.className = cls || ''; e.textContent = texte; e.title = '';
   const duree = cls === 'err' ? 9000 : cls === 'sale' ? 8000 : cls ? 4000 : 120000;
   messageJusqua = Date.now() + duree; clearTimeout(tMsg); tMsg = setTimeout(() => { messageJusqua = 0; montrerEtat(); }, duree);
+  etatFlot(texte, cls, duree);
 }
+/* V123.94 (Luc, 20/12 : « ça m'a fait revenir sur la page, mais […] on ne voit aucune réflexion se faire en cours et l'élément n'apparaît pas ») : la barre d'état est cachée
+   sous les fenêtres (planches, 360°) : quand une fenêtre est ouverte, le message s'y montre aussi, en haut, par-dessus tout ; « … » (en cours) reste jusqu'au message suivant. */
+function etatFlot(texte, cls, duree){ const ouvert = [...document.querySelectorAll('.pl-voile, #confVoile')].some(v => !v.hidden && v.offsetParent !== null);
+  let f = document.getElementById('etatFlot'); if(!ouvert){ if(f) f.hidden = true; return; }
+  if(!f){ f = document.createElement('div'); f.id = 'etatFlot'; f.setAttribute('role', 'status'); document.body.appendChild(f); f.onclick = () => { f.hidden = true; }; }
+  const enCours = /…\s*$/.test(texte) && cls !== 'err'; f.className = (cls || '') + (enCours ? ' cours' : ''); f.textContent = (enCours ? '⏳ ' : cls === 'err' ? '⚠ ' : '') + texte; f.hidden = false;
+  clearTimeout(f._t); if(!enCours) f._t = setTimeout(() => { f.hidden = true; }, Math.min(duree, 9000)); }
 function montrerEtat(){
   if(Date.now() < messageJusqua) return;
   const e = $('etat');
@@ -7349,7 +7357,7 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
   else if(a.dataset.cqx){ L.splice(+a.dataset.cqx, 1); etat('Élément retiré de ce côté (il reste dans la galerie).', 'ok'); }
   else if(a.dataset.cqa){ const q = L[+a.dataset.cqa], o = grilleLieu(b.g).M[a.dataset.cqc + '|' + ambBase(b.g.sorte)]; if(q && o){ (o.calques = o.calques || []).push(Object.assign({}, q)); etat('Posé aussi sur « ' + a.dataset.cqc.replace(/^\d+\.\s*/, '') + ' » : ouvre ce côté pour le recaler.', 'ok'); } }
   changer(true); recharger(); }, true);
-async function creerCalque(im, quoi, taille){ const j = jeuCourant(), b = baseDe(im); if(!j || !b || !b.base) return; etat('ChatGPT dessine « ' + quoi + ' »…', 'ok');
+async function creerCalque(im, quoi, taille){ const j = jeuCourant(), b = baseDe(im); if(!j){ etat('Ouvre d’abord le jeu.', 'err'); return; } if(!b || !b.base){ etat('Cette image n’est pas un côté de la pièce : ouvre une photo d’un côté (Jour, Bougies…) pour y poser un élément.', 'err'); return; } etat('ChatGPT dessine « ' + quoi + ' »…', 'ok');
   try{ const ref = await refOA(srcImage(b.base), 1024);
     const p = 'Dessine SEULEMENT cet élément, seul : ' + quoi + '. Il sera posé dans le lieu de l’image jointe : même style de dessin peint, mêmes couleurs, même lumière, vu sous le même angle que les murs de cette image (de face). Détouré sur FOND TRANSPARENT : aucun décor, aucun mur, aucune ombre au sol, aucun personnage, aucun texte écrit (des symboles simples seulement si on les demande).';
     const png = await imageOA(p, [ref], '1024x1024', 'transparent'), i0 = await chargerIm('data:image/png;base64,' + png), c = document.createElement('canvas'); c.width = i0.naturalWidth; c.height = i0.naturalHeight;
