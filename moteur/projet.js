@@ -28,7 +28,7 @@ function resoudre(P, j, enLigne, apercuSrc, opts){
   (enLigne ? j.pages : toutes(j)).concat(fenPf, ecP).forEach(p => imagesDuFond(p).concat(p.elements || [], imagesPage(P, p, j)).forEach(e => {
     if(e.type !== 'image' || e.cote) return;
     const im = trouver(P.images, e.image); if(!im) return;
-    imgs[im.id] = im.type === 'photo' ? Object.assign({type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + extDe(im) : (AP[im.id] || im.fichier)}, Array.isArray(im.indices) && im.indices.length ? {indices: JSON.parse(JSON.stringify(im.indices))} : {})   // V123.91 : les indices d'un 360°
+    imgs[im.id] = im.type === 'photo' ? Object.assign({type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + extDe(im) : ((im.jeu && im.jeu.fichier) || AP[im.id] || im.fichier)}, Array.isArray(im.indices) && im.indices.length ? {indices: JSON.parse(JSON.stringify(im.indices))} : {})   // V123.91 : les indices d'un 360°
                 : im.type === 'video' ? {type: 'video', nom: im.nom, src: enLigne ? im.fichier : (AP[im.id] || im.fichier), affiche: enLigne ? im.affiche : (AP[im.id + '#a'] || im.affiche)}
                 : im.type === 'son' ? Object.assign({type: 'son', nom: im.nom, src: enLigne ? im.fichier : (AP[im.id] || im.fichier), duree: im.duree || 0}, im.coupe ? {coupe: clone(im.coupe)} : {},   // V61 : une voix enregistrée ; V111 : sa coupe (début, fin, fondus)
                     im.auteur || im.licence || im.source ? {credit: {auteur: im.auteur || '', licence: im.licence || '', source: im.source || ''}} : {})   // V111 : ses crédits partent avec le jeu

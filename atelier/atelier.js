@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 127700;
+const V_ATELIER = 127800;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -633,7 +633,7 @@ function normImage(x){   // V30 : son chapitre (im.chapitre), et les vidéos (le
   const chapitre = typeof x.chapitre === 'string' ? x.chapitre : '';
   const vg = typeof x.vignette === 'string' && x.vignette ? {vignette: x.vignette} : {};   // V31 : sa petite vignette (la liste, « Choisir »)
   if(x.type === 'photo') return Object.assign({id: x.id, nom: x.nom || 'Photo', type: 'photo', fichier: x.fichier || 'images/' + x.id + '.jpg', sha: x.sha || null, chapitre}, vg,
-    x.ecarte === true ? {ecarte: true} : {}, x.calque === true ? {calque: true} : {}, x.pano === true ? {pano: true} : {}, x.propre && typeof x.propre.fichier === 'string' ? {propre: {fichier: x.propre.fichier, vignette: x.propre.vignette || '', sha: x.propre.sha || null}} : {}, typeof x.fmaj === 'string' ? {fmaj: x.fmaj} : {},   // V123.82 : une image écartée le reste ; un élément détouré (calque) ; les éléments posés sur ce côté de lieu
+    x.jeu && typeof x.jeu.fichier === 'string' ? {jeu: {fichier: x.jeu.fichier, sha: x.jeu.sha || null, hd: x.jeu.hd || '', shaHd: x.jeu.shaHd || null, cle: String(x.jeu.cle || '')}} : {}, x.ecarte === true ? {ecarte: true} : {}, x.calque === true ? {calque: true} : {}, x.pano === true ? {pano: true} : {}, x.propre && typeof x.propre.fichier === 'string' ? {propre: {fichier: x.propre.fichier, vignette: x.propre.vignette || '', sha: x.propre.sha || null}} : {}, typeof x.fmaj === 'string' ? {fmaj: x.fmaj} : {},   // V123.82 : une image écartée le reste ; un élément détouré (calque) ; les éléments posés sur ce côté de lieu
     Array.isArray(x.calques) && x.calques.length ? {calques: x.calques.filter(c => c && (typeof c.el === 'string' || typeof c.texte === 'string')).map(c => typeof c.el === 'string' ? {el: c.el, x: +c.x || .5, y: +c.y || .5, w: +c.w || .15} : {texte: c.texte, police: c.police === 'simple' ? 'simple' : 'craie', couleur: /^#[0-9a-f]{3,8}$/i.test(c.couleur || '') ? c.couleur : '#f4f1e8', x: +c.x || .5, y: +c.y || .5, w: +c.w || .05})} : {},
     Array.isArray(x.indices) && x.indices.length ? {indices: x.indices.filter(c => c && isFinite(+c.u) && isFinite(+c.v)).map(c => ({id: String(c.id || 'ix' + Math.random().toString(36).slice(2, 8)), nom: String(c.nom || 'Un indice'), texte: String(c.texte || ''), u: +c.u, v: +c.v, r: +c.r > 0 ? +c.r : 7}))} : {});   // V123.91 : les indices cachés dans un 360°
   if(x.type === 'video') return Object.assign({id: x.id, nom: x.nom || 'Vidéo', type: 'video', fichier: x.fichier || 'images/' + x.id + '.mp4', sha: x.sha || null,
@@ -7261,9 +7261,9 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
       if(!e) continue; let i; try{ i = await chargerIm(srcImage(e)); }catch(er){ continue; }
       const lp = o.t / q.d * W / (2 * Math.PI), hp = lp * i.naturalHeight / i.naturalWidth, x = q.u * W - lp / 2, y = q.v * H - (o.mur ? hp / 2 : hp * .96);
       cg.save(); cg.filter = (f + ' drop-shadow(2px 4px 3px rgba(30,20,10,.45))').trim(); [0, -W, W].forEach(s0 => cg.drawImage(i, x + s0, y, lp, hp)); cg.restore(); }
-    return c; };
+    G.__comp = {cv: c, cle: cleObjPano(L)}; return c; };
   const tx = new Image(); tx.crossOrigin = 'anonymous'; tx.onload = async () => { try{ const pp = [...G.querySelectorAll('p')].find(x => x.textContent.startsWith(g.nom)), hd = /-hd\.webp/.test(tx.src); if(pp){ const sp = document.createElement('span'); sp.className = 'pano-net';   // V124.35 : dire quelle version est montrée
-      sp.textContent = hd ? ' · ✨ version nette (' + tx.naturalWidth + ' px)' : ' · version légère (' + tx.naturalWidth + ' px)' + (HD[im.fichier] ? ' : la carte graphique de cet appareil ne prend pas la nette' : ''); pp.appendChild(sp); } }catch(er){} let src = tx; try{ src = await composer(); }catch(er){} const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      sp.textContent = hd ? ' · ✨ version nette (' + tx.naturalWidth + ' px)' : ' · version légère (' + tx.naturalWidth + ' px)' + (HD[im.fichier] ? ' : la carte graphique de cet appareil ne prend pas la nette' : ''); pp.appendChild(sp); } }catch(er){} let src = tx; try{ src = await composer(); }catch(er){} try{ boutonGraver(G, im); }catch(er){} const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); pret = true; dessin(); };
   tx.src = srcHD(im, gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192); const lim = () => { fov = Math.max(.6, Math.min(1.7, fov)); dessin(); };
   const pts = new Map(); let d0 = 0, f0 = fov;
@@ -10588,6 +10588,22 @@ const srcSon = id => { const im = id && trouver(P.images, id); if(!(im && im.typ
    donne pour une photo sa version nette ; sur ordinateur, la grande photo et le 360° la prennent ; le téléphone garde la légère. */
 const HD = {}; fetch('images/hd.json?' + Date.now()).then(r => r.ok ? r.json() : {}).then(o => Object.assign(HD, o)).catch(() => {});
 const srcHD = (im, ok = true) => { const h = im && im.type === 'photo' && !apercuSrc[im.id] && HD[im.fichier]; return h && ok ? h.hd : srcImage(im); };   // V124.36 : le téléphone aussi (Luc : « je voulais la version nette pour le téléphone »)
+/* V124.38 (Luc : « est-ce qu'il va falloir que on refasse tout le dessin pour juste poser un objet sur le 360, ou est-ce qu'il y a une méthode pour juste installer l'élément ») :
+   l'atelier pose les objets dans la texture du 360° (composer) ; « 📌 Les poser dans le 360° du jeu » enregistre cette image (légère + nette) : im.jeu = {fichier, hd, cle}.
+   Le jeu (projet.js) la prend à la place ; un objet déplacé ensuite : la touche redit « à remettre ». Gratuit, aucun dessin refait. */
+const cleObjPano = L => JSON.stringify((L || []).map(o => [o.id, o.x, o.y, o.z, o.t, o.rot || 0, o.glb || '', o.vues || 0]));
+function boutonGraver(G, im){ const C = G.__comp, pp = [...G.querySelectorAll('p')].find(x => x.querySelector('.pano-net')); if(!pp || !C || !C.cle || C.cle === '[]') return;
+  let b = G.querySelector('[data-panograve]'); if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'petit'; b.dataset.panograve = ''; pp.after(b); }
+  const ok = im.jeu && im.jeu.cle === C.cle; b.textContent = ok ? '✓ Les objets sont dans le 360° du jeu' : im.jeu ? '📌 Objets changés : les remettre dans le 360° du jeu' : '📌 Poser les objets dans le 360° du jeu';
+  b.disabled = ok; b.onclick = () => graverPano(G, im, b); }
+async function graverPano(G, im, b){ const C = G.__comp; if(!C || !C.cv) return; b.disabled = true; b.textContent = '⏳ J’enregistre le 360° avec ses objets…'; sablier('g' + im.id, 'Les objets entrent dans le 360° du jeu…');
+  try{ const cv = C.cv, t = Date.now().toString(36), base = 'images/' + im.id + '-obj-' + t, ech = (w) => { const k = document.createElement('canvas'); k.width = w; k.height = Math.round(w * cv.height / cv.width); k.getContext('2d').drawImage(cv, 0, 0, k.width, k.height); return k; };
+    const leg = (cv.width > 3072 ? ech(3072) : cv).toDataURL('image/webp', .86), F = [{chemin: 'atelier/' + base + '.webp', b64: leg.split(',')[1]}];
+    if(cv.width >= 6000) F.push({chemin: 'atelier/' + base + '-hd.webp', b64: cv.toDataURL('image/webp', .88).split(',')[1]});
+    const arbre = await envoyer(F, 'Atelier : ' + im.nom + ' — les objets dans le 360° du jeu le ' + quand(new Date()));
+    im.jeu = {fichier: base + '.webp', sha: arbre[0].sha, hd: F[1] ? base + '-hd.webp' : '', shaHd: F[1] ? arbre[1].sha : null, cle: C.cle}; changer(true); etat('Les objets sont dans le 360° du jeu ✓', 'ok'); }
+  catch(e){ etat('Le 360° n’a pas pu être enregistré : ' + (e.message || e)); }
+  finally { sablier('g' + im.id); boutonGraver(G, im); } }
 const srcImage = im => im.type === 'photo' ? (apercuSrc[im.id] || im.fichier) : im.type === 'video' ? (apercuSrc[im.id + '#a'] || im.affiche) : im.type === 'son' ? vignetteSon() : vignetteDessin(im);
 /* V123.69 (Luc : « la photo de face, profil gauche, profil droit […] on ne les voit pas ») : une image tout juste envoyée n'est sur le site qu'une minute plus tard ;
    si elle manque, on la prend tout de suite dans le dépôt (raw, branche main), puis on la redemande sur le site toutes les 20 s (6 fois) */
@@ -13276,7 +13292,7 @@ async function finaliser(){
       {chemin: FICHIER, texte: JSON.stringify(nouveau, null, 2) + '\n'}
     ].concat(...photos.map(im => im.type === 'video' ? [{chemin: dossier + im.fichier, sha: im.sha}, {chemin: dossier + im.affiche, sha: im.shaAffiche}]   // V30 : la vidéo et son image d'attente
                                                     : im.type === 'son' ? [{chemin: dossier + im.fichier, sha: im.sha}]   // V61 : une voix enregistrée
-                                                    : [{chemin: dossier + 'images/' + im.id + extDe(im), sha: im.sha}]));
+                                                    : [{chemin: dossier + 'images/' + im.id + extDe(im), sha: (im.jeu && im.jeu.sha) || im.sha}].concat(im.jeu && im.jeu.shaHd ? [{chemin: dossier + 'images/' + im.id + '-hd.webp', sha: im.jeu.shaHd}] : [])));
     await envoyer(fichiers, (j.enLigne ? 'Atelier : le jeu « ' + j.nom + ' » mis à jour' : 'Atelier : le jeu « ' + j.nom + ' » mis en ligne') + ' le ' + quand(d));
     const jc = trouver(P.jeux, j.id); if(jc){ jc.adresse = adr; jc.enLigne = d.toISOString(); }   // ce qui a changé pendant l'envoi reste
     changer(false); prevoirEnvoi(true); rendreMenu();
