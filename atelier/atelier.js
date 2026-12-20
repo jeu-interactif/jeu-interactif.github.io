@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 125900;
+const V_ATELIER = 126000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7398,8 +7398,9 @@ let MAJV = 0;
 function majVignettes(){ clearTimeout(MAJV); MAJV = setTimeout(() => { const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return;
   v.querySelectorAll('.pl-im[data-plv]').forEach(btn => { const im = trouver(P.images, btn.dataset.plv); if(!im) return; const h = htmlCalques(im), old = btn.querySelector(':scope > .cq-cal');
     if(old) old.remove(); if(h) btn.insertAdjacentHTML('beforeend', h); }); }, 90); }
-function caleCalques(G){ const f = G.querySelector('.cq-fond'), z = G.querySelector('.cq-cal.cq-grand'); if(!f || !z) return; const a = f.getBoundingClientRect(), r = G.getBoundingClientRect();
-  Object.assign(z.style, {left: a.left - r.left + 'px', top: a.top - r.top + 'px', width: a.width + 'px', height: a.height + 'px'}); const inner = z.querySelector('.cq-cal'); if(inner) inner.style.inset = '0'; }
+function caleCalques(G){ const f = G.querySelector('.cq-fond'), z = G.querySelector('.cq-cal.cq-grand'); if(!f || !z) return;   // V124.20 : la place SANS le zoom (offset*), suivie par un ResizeObserver
+  Object.assign(z.style, {left: f.offsetLeft + 'px', top: f.offsetTop + 'px', width: f.offsetWidth + 'px', height: f.offsetHeight + 'px'}); const inner = z.querySelector('.cq-cal'); if(inner) inner.style.inset = '0';
+  zoomPhoto(G); rendu3D(G); }
 window.addEventListener('resize', () => { const G = document.querySelector('#plancheVoile .pl-grand:not([hidden])'); if(G) caleCalques(G); });
 function recharger(){ const v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'), id = G && G.dataset.cur; const b = id && baseDe(trouver(P.images, id)); if(!b) return;
   ouvrirPlancheG('l', b.g.cle); plMontrer(v, id); }
@@ -7525,7 +7526,7 @@ function objets3D(im, edit){ const b = baseDe(im), ch = im && im.chapitre, c = c
   const k = parseInt(b.cote, 10), cam = M.cotes[String(k)]; if(!cam) return ''; const B = camB(cam, M.ratio), f = (AMB_FILTRE[b.amb.split(' — ')[0]] || '') + ' drop-shadow(2px 4px 3px rgba(30,20,10,.45))';
   return c.l3d.objets.map((o, i) => { const q = projCam(B, [o.x, o.y, o.z]), e = vueRot(M, o, k); if(!q || !e || q.u < -.1 || q.u > 1.1) return '';
     if(estFondu(o, im)) return `<img class="cq cq-3d cq-fondu${edit ? ' cq-ed' : ''}" data-o3="${i}" alt="" draggable="false" src="${esc(srcImage(e))}" style="left:${q.u * 100}%;top:${q.v * 100}%;width:${o.t * B.F / q.d * 100}%;opacity:0;z-index:${Math.round(100 - q.d * 5)}">`;
-    return `<img class="cq cq-3d${o.mur ? ' mur' : ''}${edit ? ' cq-ed' : ''}${O3EN[o.id] ? ' o3-en' : ''}" data-o3="${i}" alt="" draggable="false" src="${esc(srcImage(e))}" style="left:${q.u * 100}%;top:${q.v * 100}%;width:${o.t * B.F / q.d * 100}%;filter:${f};z-index:${Math.round(100 - q.d * 5)}">`; }).join(''); }
+    return `<img class="cq cq-3d${o.mur ? ' mur' : ''}${edit ? ' cq-ed' : ''}${O3EN[o.id] ? ' o3-en' : ''}${o.glb ? ' cq-glb' : ''}" data-o3="${i}" alt="" draggable="false" src="${esc(srcImage(e))}" style="left:${q.u * 100}%;top:${q.v * 100}%;width:${o.t * B.F / q.d * 100}%;filter:${f};z-index:${Math.round(100 - q.d * 5)}">`; }).join(''); }
 /* V124.1 (Luc : les bougies glissées sur une table se retrouvaient accrochées au mur derrière, et fausses sur les autres photos) : un objet POSÉ reste toujours sur un dessus
    (table, meuble, sol) : si le rayon touche un mur ou le devant d'un meuble, on cherche en revenant vers la caméra le dessus le plus proche sous la ligne de visée. Seul un objet
    « accroché au mur » (accroche: 'mur') va sur les murs. */
@@ -7537,15 +7538,62 @@ function surVue(M, B, u, v){   // le dessus (table, meuble, sinon le sol) le plu
   for(let r = .006; r <= .07; r += .006) for(let a = 0; a < 16; a++){ const h = lancer(M, B.C, rayCam(B, u + r * Math.cos(a * Math.PI / 8), v + r * 1.5 * Math.sin(a * Math.PI / 8)));
     if(h && h.n && h.n[2] > .5){ const sc = r + (h.p[2] < .05 ? .035 : 0); if(!best || sc < best.sc) best = {p: h.p, sc}; } }
   if(best) return best.p; return h0 ? surSupport(M, B.C, rayCam(B, u, v), h0) : [0, 0, 0]; }
+/* V124.20 (Luc : « vu qu'on a pu faire le livre en 3D, je voudrais pouvoir, moi-même en zoomant sur la photo, poser le livre correctement visuellement » ; « avec le doigt maintenu
+   appuyé, le déplacer […] double-clic et qu'on maintient appuyé, ça pourrait le faire tourner ») : un objet qui a son modèle 3D (Tripo, `o.glb`) est DESSINÉ dans la photo par three.js
+   sous la caméra exacte du côté (maquette) : vraie perspective, à plat sur son support, tourné de `o.rot`, avec le filtre de l'ambiance. Sa petite image reste, invisible, pour le
+   prendre. Glisser = déplacer ; double appui puis glisser = tourner ; molette sur l'objet = taille ; molette ou deux doigts sur la photo = zoom (glisser la photo pour s'y promener,
+   double appui sur la photo = revenir). Le cadre des éléments suit la photo (ResizeObserver) : avant, la fenêtre de l'objet ouverte, ils restaient à l'ancienne place. */
+const TAP2 = {}, ZOOMG = {k: 1, x: 0, y: 0, id: ''}, SC3 = {};
+function sablierGeste(t){ sablier('geste', t || ''); }
+function zoomPhoto(G){ if(ZOOMG.id !== G.dataset.cur){ ZOOMG.id = G.dataset.cur; ZOOMG.k = 1; ZOOMG.x = ZOOMG.y = 0; } const f = G.querySelector('.cq-fond'), z = G.querySelector('.cq-cal.cq-grand'); if(!f || !z) return;
+  const w = f.offsetWidth, h = f.offsetHeight; ZOOMG.x = Math.min(0, Math.max(w - w * ZOOMG.k, ZOOMG.x)); ZOOMG.y = Math.min(0, Math.max(h - h * ZOOMG.k, ZOOMG.y));
+  const t = ZOOMG.k > 1.001 ? `translate(${ZOOMG.x}px,${ZOOMG.y}px) scale(${ZOOMG.k})` : ''; [f, z].forEach(e => { e.style.transformOrigin = '0 0'; e.style.transform = t; }); G.classList.toggle('zoome', ZOOMG.k > 1.001); }
+function zoomer(G, k, cx, cy){ const f = G.querySelector('.cq-fond'); if(!f) return; const r = f.getBoundingClientRect(), k1 = Math.max(1, Math.min(5, ZOOMG.k * k)), px = cx - r.left, py = cy - r.top;
+  ZOOMG.x += px - px * k1 / ZOOMG.k; ZOOMG.y += py - py * k1 / ZOOMG.k; ZOOMG.k = k1; zoomPhoto(G); clearTimeout(SC3.zt); SC3.zt = setTimeout(() => rendu3D(G), 150); }
+async function sceneObjet(o){ if(SC3[o.id] && SC3[o.id].glb === o.glb) return SC3[o.id]; await glbDe(o); const {m: T, L} = await troisJS(), g = await new Promise((ok, ko) => new L().parse(GLB[o.id].slice(0), '', ok, ko)), obj = g.scene;
+  const b = new T.Box3().setFromObject(obj), c = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()); obj.position.set(-c.x, -b.min.y, -c.z);   // pied au sol, centré
+  return SC3[o.id] = {glb: o.glb, obj, taille: z}; }
+async function rendu3D(G){ if(!G || !G.isConnected) return; const im = trouver(P.images, G.dataset.cur), b = im && baseDe(im), c = im && (P.chapitres || []).find(x => x.id === im.chapitre), M = im && maqDe(im.chapitre), z = G.querySelector('.cq-cal.cq-grand');
+  const L = (c && c.l3d && c.l3d.objets || []).filter(o => o.glb && !estFondu(o, im)); let cv = z && z.querySelector('canvas.cq-gl'); if(!z || !b || !M || !L.length){ if(cv) cv.remove(); return; }
+  const jeton = SC3.j = (SC3.j || 0) + 1; let T; try{ T = (await troisJS()).m; await Promise.all(L.map(sceneObjet)); }catch(e){ return; } if(jeton !== SC3.j || !G.isConnected) return;
+  const k = parseInt(b.cote, 10), cam = M.cotes[String(k)]; if(!cam) return; const B = camB(cam, M.ratio), W = z.offsetWidth, H = z.offsetHeight; if(!W || !H) return;
+  if(!G.__r3){ G.__r3 = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); G.__r3.outputColorSpace = T.SRGBColorSpace; G.__r3.domElement.className = 'cq-gl'; }
+  const R = G.__r3; cv = R.domElement; if(cv.parentElement !== z) z.insertBefore(cv, z.firstChild); R.setPixelRatio(Math.min(3, (devicePixelRatio || 1) * ZOOMG.k)); R.setSize(W, H, false);
+  const S = new T.Scene(); S.add(new T.HemisphereLight(0xfff2dc, 0x4a3828, 2.1)); const sol = new T.DirectionalLight(0xfff0d8, 1.6); sol.position.set(B.C[0] + 2, B.C[1] + 1, 6); S.add(sol);
+  const ks = Object.keys(M.cotes).sort(), d1 = (M.cotes[ks[0]] || {}).dir || 0;
+  L.forEach(o => { const X = SC3[o.id], gr = new T.Group(), inn = new T.Group(); inn.add(X.obj.clone()); inn.rotation.x = Math.PI / 2;   // le modèle (y en haut) → la pièce (z en haut)
+    const s = o.t / Math.max(X.taille.x, o.mur ? X.taille.y : X.taille.z, .0001); inn.scale.setScalar(s); gr.add(inn);
+    gr.rotation.z = (d1 + 180 + (o.rot || 0)) * Math.PI / 180;   // sa face regarde la caméra du 1er côté, puis sa rotation
+    if(o.mur){ gr.position.set(o.x, o.y, o.z - X.taille.y * s / 2); } else gr.position.set(o.x, o.y, o.z); S.add(gr); });
+  const C = new T.PerspectiveCamera(2 * Math.atan(B.H / 2 / B.F) * 180 / Math.PI, 1 / B.H, .03, 60); C.position.set(...B.C); C.up.set(...B.u); C.lookAt(B.C[0] + B.f[0], B.C[1] + B.f[1], B.C[2] + B.f[2]); C.updateProjectionMatrix();
+  R.render(S, C); cv.style.filter = (AMB_FILTRE[b.amb.split(' — ')[0]] || '') + ' drop-shadow(2px 5px 4px rgba(30,20,10,.5))'; }
+document.addEventListener('wheel', ev => { const G = ev.target.closest && ev.target.closest('#plancheVoile .pl-grand'); if(!G || !G.querySelector('.cq-cal.cq-grand')) return;
+  const el = ev.target.closest('.cq-3d.cq-ed'); ev.preventDefault();
+  if(el){ const im = trouver(P.images, G.dataset.cur), c = (P.chapitres || []).find(x => x.id === im.chapitre), o = c && c.l3d && c.l3d.objets[+el.dataset.o3]; if(!o) return;
+    o.t = +Math.min(4, Math.max(.03, o.t * (ev.deltaY > 0 ? .95 : 1.05))).toFixed(3); placerObjet3D(G, el); clearTimeout(SC3.wt); SC3.wt = setTimeout(() => changer(true), 500); return; }
+  zoomer(G, ev.deltaY > 0 ? .88 : 1.14, ev.clientX, ev.clientY); }, {passive: false});
+{ const PT = new Map(); let pan = null, d0 = 0, tFond = 0;
+  document.addEventListener('pointerdown', ev => { const f = ev.target.closest && ev.target.closest('#plancheVoile .pl-grand .cq-fond, #plancheVoile .pl-grand .cq-cal.cq-grand'); if(!f || ev.target.closest('.cq-ed, .cq-ix, button')) return;
+    const G = f.closest('.pl-grand'); if(!PLED.on) return; PT.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if(PT.size === 1){ if(Date.now() - tFond < 380){ ZOOMG.k = 1; ZOOMG.x = ZOOMG.y = 0; zoomPhoto(G); rendu3D(G); tFond = 0; return; } tFond = Date.now(); if(ZOOMG.k > 1.001){ pan = {G, x: ev.clientX, y: ev.clientY, X: ZOOMG.x, Y: ZOOMG.y}; ev.preventDefault(); } }
+    if(PT.size === 2){ const [a, b] = [...PT.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); pan = null; } }, true);
+  document.addEventListener('pointermove', ev => { if(!PT.has(ev.pointerId)) return; PT.set(ev.pointerId, [ev.clientX, ev.clientY]); const G = document.querySelector('#plancheVoile .pl-grand:not([hidden])'); if(!G) return;
+    if(PT.size === 2 && d0){ const [a, b] = [...PT.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomer(G, d / d0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); d0 = d; }
+    else if(pan){ ZOOMG.x = pan.X + ev.clientX - pan.x; ZOOMG.y = pan.Y + ev.clientY - pan.y; zoomPhoto(G); } });
+  const fin = ev => { PT.delete(ev.pointerId); if(PT.size < 2) d0 = 0; if(!PT.size && pan){ pan = null; } }; document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin); }
 function placerObjet3D(G, el){ const im = trouver(P.images, G.dataset.cur), b = baseDe(im), c = (P.chapitres || []).find(x => x.id === im.chapitre), M = maqDe(im.chapitre), o = c && c.l3d && c.l3d.objets[+el.dataset.o3];
   if(!o || !M) return; const B = camB(M.cotes[String(parseInt(b.cote, 10))], M.ratio), q = projCam(B, [o.x, o.y, o.z]); if(!q) return;
-  Object.assign(el.style, {left: q.u * 100 + '%', top: q.v * 100 + '%', width: o.t * B.F / q.d * 100 + '%'}); el.classList.toggle('mur', !!o.mur); try{ majVignettes(); }catch(e){} }
+  Object.assign(el.style, {left: q.u * 100 + '%', top: q.v * 100 + '%', width: o.t * B.F / q.d * 100 + '%'}); el.classList.toggle('mur', !!o.mur); rendu3D(G); try{ majVignettes(); }catch(e){} }
 document.addEventListener('pointerdown', ev => { const el = ev.target.closest && ev.target.closest('.pl-grand .cq-3d.cq-ed'); if(!el) return; ev.preventDefault(); ev.stopPropagation();
   const G = el.closest('.pl-grand'), im = trouver(P.images, G.dataset.cur), b = baseDe(im), c = (P.chapitres || []).find(x => x.id === im.chapitre), M = maqDe(im.chapitre), o = c && c.l3d && c.l3d.objets[+el.dataset.o3];
   if(!o || !M) return; if(o.fondu){ delete o.fondu.cle; defondre(); changer(true); plMontrer(G.closest('.pl-voile') || document.getElementById('plancheVoile'), G.dataset.cur); etat('« ' + o.nom + ' » se déplace : les photos reviennent comme avant ; « 🪄 Le poser proprement » quand il est à sa place.', 'ok'); return; }
   allumer(G, 'o' + el.dataset.o3); const B = camB(M.cotes[String(parseInt(b.cote, 10))], M.ratio), z = el.parentElement.getBoundingClientRect(), q0 = projCam(B, [o.x, o.y, o.z]);
+  const deux = TAP2.el === o.id && Date.now() - TAP2.t < 420; TAP2.el = o.id; TAP2.t = Date.now();
+  if(deux){ const x0 = ev.clientX, r0 = o.rot || 0; el.classList.add('prise', 'tourne'); try{ el.setPointerCapture(ev.pointerId); }catch(e){} sablierGeste('↻ Il tourne : glisse à droite ou à gauche');
+    el.onpointermove = e => { o.rot = ((Math.round(r0 + (e.clientX - x0) * .6) % 360) + 360) % 360; placerObjet3D(G, el); sablierGeste('↻ ' + o.rot + '°'); };
+    el.onpointerup = el.onpointercancel = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; el.classList.remove('prise', 'tourne'); sablierGeste(); TAP2.el = null; changer(true); }; return; }
   const du = q0 ? q0.u - (ev.clientX - z.left) / z.width : 0, dv = q0 ? q0.v - (ev.clientY - z.top) / z.height : 0; el.classList.add('prise'); try{ el.setPointerCapture(ev.pointerId); }catch(e){}
-  el.onpointermove = e => { const u = (e.clientX - z.left) / z.width + du, v = (e.clientY - z.top) / z.height + dv, h = lancer(M, B.C, rayCam(B, u, v)); if(!h) return;
+  el.onpointermove = e => { const u = Math.max(.02, Math.min(.98, (e.clientX - z.left) / z.width + du)), v = Math.max(.02, Math.min(.98, (e.clientY - z.top) / z.height + dv)), h = lancer(M, B.C, rayCam(B, u, v)); if(!h) return;
     const p = o.accroche === 'mur' ? h.p : surVue(M, B, u, v); o.mur = o.accroche === 'mur' && h.n[2] < .5; o.x = +p[0].toFixed(3); o.y = +p[1].toFixed(3); o.z = +(p[2] - (o.mur ? 0 : .005)).toFixed(3); placerObjet3D(G, el); };
   el.onpointerup = el.onpointercancel = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; el.classList.remove('prise'); changer(true); }; }, true);
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-o3t], [data-o3x], [data-o3v], [data-o3ix], [data-o3f], [data-o3r]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
@@ -8050,7 +8098,8 @@ function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector
       const e = trouver(P.images, c.el), n = e ? String(e.nom).split(/\s—\s/).pop() : 'élément';
       return `<span class="cq-out"><b>${esc(n)}</b> : glisse-le sur l’image <button type="button" class="petit" data-cqt="${i}" data-cqk="0.8">− petit</button><button type="button" class="petit" data-cqt="${i}" data-cqk="1.25">+ grand</button>${autresC.map(o => `<button type="button" class="petit" data-cqa="${i}" data-cqc="${esc(o)}">aussi sur ${esc(o.replace(/^\d+\.\s*/, ''))}</button>`).join('')}<button type="button" class="petit" data-cqx="${i}">Retirer</button></span>`; }).join('')}</div>` : x && estChatGPT(im) ? `<div class="pl-gout"><button type="button" class="petit" data-plre="${esc(im.id)}">↻ Refaire cette image (~0,07 $)</button><button type="button" class="petit" data-plec="${esc(im.id)}">Écarter cette image</button></div>` : '';   /* V123.73 (Luc : « sur le pion du professeur Jean, je ne vois pas son pion vu de dos, alors qu'on l'avait avant ») : une image ratée s'écarte (la version d'avant revient) ou se refait seule */
   g.innerHTML = outils + `<button type="button" class="pl-gx" aria-label="Fermer">✕</button>${L.length > 1 && !(lieuG && PLED.on) ? '<button type="button" class="pl-nav pl-g" data-plnav="-1" aria-label="Image précédente">‹</button><button type="button" class="pl-nav pl-d" data-plnav="1" aria-label="Image suivante">›</button>' : ''}<img alt="" class="cq-fond" src="${esc(srcImage(im))}">${lieuG ? `<div class="cq-cal cq-grand">${htmlCalques(im, PLED.on)}</div>` : ''}<p>${esc(im.nom)}</p><small>${k + 1} sur ${L.length}</small>`; g.hidden = false;
-  if(lieuG){ const f = g.querySelector('.cq-fond'); const cale = () => caleCalques(g); f.complete ? cale() : f.addEventListener('load', cale); } }
+  if(lieuG){ const f = g.querySelector('.cq-fond'); const cale = () => caleCalques(g); f.complete ? cale() : f.addEventListener('load', cale);
+    if(!g.__ro){ g.__ro = new ResizeObserver(() => { const f2 = g.querySelector('.cq-fond'); if(f2 && f2.complete) caleCalques(g); }); } g.__ro.disconnect(); g.__ro.observe(f); g.__ro.observe(g); } }
 function plPas(v, d){ if(PLED.on) return; const g = v.querySelector('.pl-grand'), L = plListe(v); if(!g || !L.length) return; const k = L.indexOf(g.dataset.cur); plMontrer(v, L[(k + d + L.length) % L.length]); }
 document.addEventListener('keydown', ev => { const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return; const g = v.querySelector('.pl-grand'), ouvert = g && !g.hidden;
   if(ouvert && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')){ ev.preventDefault(); plPas(v, ev.key === 'ArrowRight' ? 1 : -1); return; }
