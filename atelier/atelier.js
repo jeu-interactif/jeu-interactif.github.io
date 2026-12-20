@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 127000;
+const V_ATELIER = 127100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7385,6 +7385,8 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
    un élément ajouté est un CALQUE détouré (ChatGPT le dessine seul, dans le style et la lumière du lieu), posé flottant sur le côté du lieu : on le glisse, on le grandit,
    on le retire, rien n'est écrasé. Il est rangé sur l'image de base du côté (calques: [{el, x, y, w}]) et se voit donc à la même place sur TOUTES les ambiances de ce côté,
    avec le filtre de lumière de chaque ambiance ; « aussi sur <côté> » le met sur un autre côté, où on le recale. Il se voit aussi dans le 360°. */
+{ let tV = null; const obs = new MutationObserver(() => { clearTimeout(tV); tV = setTimeout(() => { try{ vignettes3D(); }catch(e){} }, 400); });   // V124.30 : les aperçus 3D dès que la planche s'ouvre
+  const go = () => { const v = document.getElementById('plancheVoile'); if(v){ obs.observe(v, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']}); } else setTimeout(go, 1000); }; go(); }
 const AMB_FILTRE = {Bougies: 'brightness(.62) sepia(.35) saturate(1.15)', Pluie: 'brightness(.6) saturate(.7)', Soleil: 'brightness(1.08) sepia(.12)', Nuit: 'brightness(.42) saturate(.6)', Soir: 'brightness(.75) sepia(.3)', Matin: 'brightness(.96) sepia(.05)'};
 function baseDe(im){ const g = im && lieuxChatGPT().find(l => l.chap === im.chapitre); if(!g) return null; const pn = String(im.nom || '').split(/\s—\s/), cote = pn[1] || '', {M} = grilleLieu(g);
   return {g, cote, amb: pn.slice(2).join(' — ') || ambBase(g.sorte), base: M[cote + '|' + ambBase(g.sorte)] || null}; }
@@ -7568,7 +7570,7 @@ async function peindre3D(im, W, H, pr, opt){   // V124.26 : UNE seule façon de 
     const s = o.t / Math.max(X.taille.x, o.mur ? X.taille.y : X.taille.z, .0001); inn.scale.set(-s, s, s); gr.add(inn); gr.rotation.z = (d1 + 180 + (o.rot || 0)) * Math.PI / 180;
     if(o.mur) gr.position.set(o.x, o.y, o.z - X.taille.y * s / 2); else gr.position.set(o.x, o.y, o.z); rac.add(gr); return [o, gr]; });
   const C = new T.PerspectiveCamera(2 * Math.atan(B.H / 2 / B.F) * 180 / Math.PI, 1 / B.H, .03, 60); C.position.set(-B.C[0], B.C[1], B.C[2]); C.up.set(-B.u[0], B.u[1], B.u[2]); C.lookAt(-B.C[0] - B.f[0], B.C[1] + B.f[1], B.C[2] + B.f[2]); C.updateProjectionMatrix();
-  S.updateMatrixWorld(true); const boites = {};
+  S.updateMatrixWorld(true); C.updateMatrixWorld(true); const boites = {};
   grs.forEach(([o, gr]) => { const bx = new T.Box3().setFromObject(gr); let u0 = 9, v0 = 9, u1 = -9, v1 = -9;
     for(const x of [bx.min.x, bx.max.x]) for(const y of [bx.min.y, bx.max.y]) for(const z of [bx.min.z, bx.max.z]){ const q = new T.Vector3(x, y, z).project(C); const u = (q.x + 1) / 2, v = (1 - q.y) / 2; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
     boites[o.id] = [u0, v0, u1, v1]; });
@@ -7595,6 +7597,7 @@ async function rendu3D(G){ if(!G || !G.isConnected) return; const im = trouver(P
   const c = (P.chapitres || []).find(x => x.id === im.chapitre); z.querySelectorAll('.cq-3d.cq-glb').forEach(el => { const o = c.l3d.objets[+el.dataset.o3], bx = o && r.boites[o.id]; if(!bx) return;
     const m = .02; Object.assign(el.style, {left: (bx[0] - m) * 100 + '%', top: (bx[1] - m) * 100 + '%', width: (bx[2] - bx[0] + 2 * m) * 100 + '%', height: (bx[3] - bx[1] + 2 * m) * 100 + '%'}); el.classList.add('cale'); }); }
 async function vignettes3D(){ const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return; for(const btn of v.querySelectorAll('.pl-im[data-plv]')){ const im = trouver(P.images, btn.dataset.plv), z = btn.querySelector(':scope > .cq-cal'); if(!im || !z) continue;
+    const c0 = (P.chapitres || []).find(x => x.id === im.chapitre), cle = JSON.stringify(((c0 && c0.l3d && c0.l3d.objets) || []).filter(o => o.glb).map(o => [o.glb, o.x, o.y, o.z, o.t, o.rot, !!o.fondu])); if(z.dataset.gl === cle && z.querySelector('img.cq-gl')) continue; z.dataset.gl = cle;
     let r = null; try{ r = await peindre3D(im, z.offsetWidth || 160, z.offsetHeight || 107, 2); }catch(e){ console.warn('vignettes3D', e); window.__err3d = String(e && e.stack || e); } const old = z.querySelector('img.cq-gl'); if(!r){ if(old) old.remove(); continue; }
     const i = old || document.createElement('img'); i.className = 'cq-gl'; i.alt = ''; i.src = r.cv.toDataURL('image/png'); i.style.filter = r.filtre; if(!old) z.insertBefore(i, z.firstChild); } }
 document.addEventListener('wheel', ev => { const G = ev.target.closest && ev.target.closest('#plancheVoile .pl-grand'); if(!G || !G.querySelector('.cq-cal.cq-grand')) return;
