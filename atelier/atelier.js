@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 124900;
+const V_ATELIER = 125000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7570,7 +7570,7 @@ async function reeffacer(im, ixId, seul){ const ch = im.chapitre, c = (P.chapitr
   await Promise.all([0, 1, 2, 3].map(async () => { for(let z; (z = file.shift());){ try{ await remplacerImage(z.im, await effacerZone(z, nom)); }catch(x){ rates++; (window.__effErr = window.__effErr || []).push(z.im.id + ' : ' + ((x && (x.m || x.message)) || x)); } n++; pas('effacé du décor, photo ' + n + ' sur ' + O.length + '…'); } }));
   delete DETACH[ixId]; changer(true); etat('« ' + l.nom + ' » effacé du décor ✓ (' + (O.length - rates) + ' photo' + (O.length - rates > 1 ? 's' : '') + (rates ? ', ' + rates + ' sans rien à effacer ou ratée' + (rates > 1 ? 's' : '') : '') + ').', 'ok');
   const v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(v && !v.hidden && G && !G.hidden && G.dataset.cur) plMontrer(v, G.dataset.cur); }
-setTimeout(() => { if(window.__maq3d) window.__maq3d.refaire4 = (ch, id, dessin) => { const c = (P.chapitres || []).find(x => x.id === ch), o = c && c.l3d && c.l3d.objets.find(x => x.id === id); if(!o) return 0; if(dessin) o.dessin = dessin; return quatreAngles(ch, o, true); }; }, 0);
+setTimeout(() => { if(window.__maq3d) window.__maq3d.refaire4 = (ch, id, dessin, consigne) => { const c = (P.chapitres || []).find(x => x.id === ch), o = c && c.l3d && c.l3d.objets.find(x => x.id === id); if(!o) return 0; if(dessin) o.dessin = dessin; return quatreAngles(ch, o, true, consigne); }; }, 0);
 setTimeout(() => { if(window.__maq3d) window.__maq3d.reeffacer = (imId, ixId, seul) => reeffacer(trouver(P.images, imId), ixId, seul); }, 0);   // pour les essais
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-plixeff]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
   const G = a.closest('.pl-grand'), im = trouver(P.images, G.dataset.cur), b = baseDe(im), x = b && b.base && (b.base.indices || [])[+a.dataset.plixeff]; if(!x) return;
@@ -7836,6 +7836,12 @@ async function quatreAngles(ch, o, tout, consigne){ const j = jeuCourant(), M = 
      puis découpées : c'est le même objet, qui tourne vraiment. */
   o.vues = o.vues || {}; if(!tout && W.every(w => trouver(P.images, o.vues[w.k]))) return 0; const k0 = W[0].k, modele = !consigne && trouver(P.images, o.vues[k0] || o.el);
   O3EN[o.id] = true; majObjet(o); let n = 0;
+  /* V124.10 (Luc : « les clés […] il a même plus le principe que c'est pendu. Et il n'y a même pas le même nombre de clés ») : un objet accroché au mur ne se voit que de face :
+     UN seul dessin, le même sur toutes les photos (seule sa place et sa taille changent). */
+  if(o.mur){ try{ const quoi = (o.dessin || o.nom) + (consigne ? '. CHANGEMENT DEMANDÉ : ' + consigne : '') + '. Accroché au mur, vu de face.';
+      const e = await dessinDetoure(j, srcImage(W[0].im), quoi, ch, c.nom + ' — Éléments — ' + String(o.nom).slice(0, 40)); W.forEach(w => { o.vues[w.k] = e.id; }); o.el = e.id; n = W.length; }
+    catch(x){ etat('« ' + o.nom + ' » : pas dessiné' + (x && x.m ? ' : ' + x.m : '') + '.', 'err'); }
+    delete O3EN[o.id]; changer(true); majObjet(o); return n; }
   try{ const ref = await refOA(srcImage(W[0].im), 1024), ref2 = modele ? await refOA(srcImage(modele), 768) : null;
     const quoi = (o.dessin || o.nom) + (consigne ? '. CHANGEMENT DEMANDÉ : ' + consigne + ' (tout le reste de l’objet ne change pas)' : '');
     const p = 'Planche de modèle d’UN SEUL objet : ' + quoi + '. Dessine 4 fois EXACTEMENT le même objet, côte à côte sur une seule rangée, de gauche à droite, bien séparés par du vide : 1) vu de face ; 2) le même, tourné d’un quart de tour (on voit son côté droit) ; 3) le même, de dos ; 4) le même, tourné de trois quarts de tour (on voit son côté gauche). Les 4 : même taille, même échelle, même hauteur de regard (un peu en plongée, comme un objet posé vu par quelqu’un debout dans la pièce), même état (s’il est fermé, il est fermé sur les 4 ; rien n’est ouvert, déplacé ou ajouté d’une vue à l’autre), mêmes couleurs, même matière, mêmes détails. Chaque vue le montre DANS SA POSITION dans la pièce : ' + (o.mur ? 'accroché au mur, vu de face, à hauteur des yeux' : 'posé sur une table ou au sol ; un objet plat (livre, carnet, lettre, feuille) est COUCHÉ À PLAT, vu un peu de dessus (on voit le dessus et un peu la tranche), jamais debout') + '. Style : le même dessin peint, les mêmes couleurs et la même lumière que la 1re image jointe (le lieu)' + (ref2 ? ' ; l’objet est celui de la 2e image jointe' : '') + '. Détouré sur FOND TRANSPARENT : aucun décor, aucune table, aucune ombre au sol, aucun texte, aucun numéro.';
