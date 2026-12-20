@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 126900;
+const V_ATELIER = 127000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7588,14 +7588,14 @@ function teinteDe(ph, bx){   // la clarté et la couleur moyennes de la photo au
   for(let y = Math.max(0, Math.floor((cv - rv) * ph.h)); y < Math.min(ph.h, Math.ceil((cv + rv) * ph.h)); y++) for(let x = Math.max(0, Math.floor((cu - ru) * ph.w)); x < Math.min(ph.w, Math.ceil((cu + ru) * ph.w)); x++){ const i = (y * ph.w + x) * 4; r += ph.d[i]; g += ph.d[i + 1]; b += ph.d[i + 2]; n++; }
   if(!n) return null; r /= n; g /= n; b /= n; return {r, g, b, l: (.2126 * r + .7152 * g + .0722 * b) / 255}; }
 async function rendu3D(G){ if(!G || !G.isConnected) return; const im = trouver(P.images, G.dataset.cur), z = G.querySelector('.cq-cal.cq-grand'); if(!z) return;
-  const jeton = SC3.j = (SC3.j || 0) + 1, W = z.offsetWidth, H = z.offsetHeight; let r = null; try{ r = W && H ? await peindre3D(im, W, H, Math.min(3, (devicePixelRatio || 1) * ZOOMG.k)) : null; }catch(e){ r = null; }
+  const jeton = SC3.j = (SC3.j || 0) + 1, W = z.offsetWidth, H = z.offsetHeight; let r = null; try{ r = W && H ? await peindre3D(im, W, H, Math.min(3, (devicePixelRatio || 1) * ZOOMG.k)) : null; }catch(e){ console.warn('rendu3D', e); window.__err3d = String(e && e.stack || e); r = null; }
   if(jeton !== SC3.j || !G.isConnected) return; let cv = z.querySelector('canvas.cq-gl'); if(!r){ if(cv) cv.remove(); return; }
   if(!cv){ cv = document.createElement('canvas'); cv.className = 'cq-gl'; z.insertBefore(cv, z.firstChild); } cv.width = r.cv.width; cv.height = r.cv.height; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(r.cv, 0, 0); cv.style.filter = r.filtre;
   // la poignée (invisible) prend exactement la place de l'objet dessiné : on le prend et on le tourne là où on le voit
   const c = (P.chapitres || []).find(x => x.id === im.chapitre); z.querySelectorAll('.cq-3d.cq-glb').forEach(el => { const o = c.l3d.objets[+el.dataset.o3], bx = o && r.boites[o.id]; if(!bx) return;
     const m = .02; Object.assign(el.style, {left: (bx[0] - m) * 100 + '%', top: (bx[1] - m) * 100 + '%', width: (bx[2] - bx[0] + 2 * m) * 100 + '%', height: (bx[3] - bx[1] + 2 * m) * 100 + '%'}); el.classList.add('cale'); }); }
 async function vignettes3D(){ const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return; for(const btn of v.querySelectorAll('.pl-im[data-plv]')){ const im = trouver(P.images, btn.dataset.plv), z = btn.querySelector(':scope > .cq-cal'); if(!im || !z) continue;
-    let r = null; try{ r = await peindre3D(im, z.offsetWidth || 160, z.offsetHeight || 107, 2); }catch(e){} const old = z.querySelector('img.cq-gl'); if(!r){ if(old) old.remove(); continue; }
+    let r = null; try{ r = await peindre3D(im, z.offsetWidth || 160, z.offsetHeight || 107, 2); }catch(e){ console.warn('vignettes3D', e); window.__err3d = String(e && e.stack || e); } const old = z.querySelector('img.cq-gl'); if(!r){ if(old) old.remove(); continue; }
     const i = old || document.createElement('img'); i.className = 'cq-gl'; i.alt = ''; i.src = r.cv.toDataURL('image/png'); i.style.filter = r.filtre; if(!old) z.insertBefore(i, z.firstChild); } }
 document.addEventListener('wheel', ev => { const G = ev.target.closest && ev.target.closest('#plancheVoile .pl-grand'); if(!G || !G.querySelector('.cq-cal.cq-grand')) return;
   const el = ev.target.closest('.cq-3d.cq-ed'); ev.preventDefault();
