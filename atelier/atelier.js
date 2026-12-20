@@ -7248,7 +7248,7 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
     L.forEach((x, k) => { const e = cal.children[k], q = ecran(x.u, x.v); if(!e) return; e.hidden = !q; if(q){ const d = Math.max(22, 2 * (x.r || 7) * Math.PI / 180 * px); e.style.left = q[0] + 'px'; e.style.top = q[1] + 'px'; e.style.width = e.style.height = d + 'px'; } }); };
   const vif = k => { const e = cal.children[k]; if(!e) return; e.classList.remove('vif'); void e.offsetWidth; e.classList.add('vif'); };
   const garderIx = () => { changer(); const b = G.querySelector('[data-panoix]'); if(b) b.textContent = '🔎 Les indices' + (ixL().length ? ' (' + ixL().length + ')' : ''); };
-  const listeIx = () => { const L = ixL(); pan.innerHTML = `<div class="pano-ix-t">Les indices cachés dans cette pièce</div>`
+  const listeIx = () => { const L = ixL(); pan.innerHTML = `<div class="pano-ix-t">Les indices cachés dans cette pièce</div><p class="pano-ix-aide">Glisse un anneau pour déplacer son indice. L’anneau, c’est l’endroit où le joueur doit toucher pour le trouver : − ＋ le rendent plus petit (plus dur à trouver) ou plus grand.</p>`
       + (L.length ? L.map((x, k) => `<div class="pano-ix-l" data-k="${k}"><span class="pano-pt">${k + 1}</span><div><b contenteditable="true" spellcheck="false" data-c="nom">${esc(x.nom)}</b><span contenteditable="true" data-c="texte" data-vide="Ce qu’il apprend au joueur…">${esc(x.texte || '')}</span></div><button type="button" class="petit" data-ixvoir="${k}">⌖ Le voir</button><span class="pano-ix-z">La zone à toucher</span><button type="button" class="petit" data-ixmoins="${k}" aria-label="Zone plus petite">−</button><button type="button" class="petit" data-ixplus="${k}" aria-label="Zone plus grande">＋</button><button type="button" class="petit" data-ixsup="${k}">Retirer</button></div>`).join('')
         : '<p class="pano-ix-vide">Aucun indice pour l’instant.</p>')
       + `<button type="button" class="petit${poser ? ' on' : ''}" data-ixposer>${poser ? '👆 Touche l’endroit dans la pièce…' : '＋ Poser un indice'}</button>`; majIx(); };
@@ -7261,6 +7261,14 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
     x.r = Math.max(3, Math.min(20, (x.r || 7) + (b.dataset.ixplus != null ? 1 : -1))); garderIx(); majIx(); vif(k); });
   pan.addEventListener('input', ev => { const c = ev.target.closest('[data-c]'), l = c && c.closest('[data-k]'); if(!l) return; const x = ixL()[+l.dataset.k]; if(!x) return; x[c.dataset.c] = c.textContent.trim(); garderIx(); });
   pan.addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey && ev.target.closest('[data-c]')){ ev.preventDefault(); ev.target.blur(); } ev.stopPropagation(); });
+  /* V123.94 (Luc, 20/12 : « si je veux déplacer un indice, j'arrive pas à le faire ») : liste ouverte, l'anneau se prend au doigt ou à la souris et se pose ailleurs ; la molette sur l'anneau change la zone. */
+  cal.addEventListener('pointerdown', ev => { const e = ev.target.closest('.pano-pt'); if(!e) return; ev.preventDefault(); ev.stopPropagation(); const k = +e.dataset.k, x = ixL()[k]; if(!x) return;
+    e.classList.add('prise'); try{ e.setPointerCapture(ev.pointerId); }catch(er){}
+    const bouge = m => { const [u, v] = uvDe(m.clientX, m.clientY); x.u = Math.round(u * 1e4) / 1e4; x.v = Math.round(v * 1e4) / 1e4; majIx(); };
+    const fin = () => { e.classList.remove('prise'); e.removeEventListener('pointermove', bouge); e.removeEventListener('pointerup', fin); e.removeEventListener('pointercancel', fin); garderIx(); vif(k); };
+    e.addEventListener('pointermove', bouge); e.addEventListener('pointerup', fin); e.addEventListener('pointercancel', fin); });
+  cal.addEventListener('wheel', ev => { const e = ev.target.closest('.pano-pt'); if(!e) return; ev.preventDefault(); ev.stopPropagation(); const x = ixL()[+e.dataset.k]; if(!x) return;
+    x.r = Math.max(3, Math.min(20, (x.r || 7) + (ev.deltaY < 0 ? 1 : -1))); majIx(); clearTimeout(cal._g); cal._g = setTimeout(garderIx, 400); }, {passive: false});
   let t0 = null; cv.addEventListener('pointerdown', ev => { t0 = pts.size <= 1 ? {x: ev.clientX, y: ev.clientY} : null; });
   cv.addEventListener('pointerup', ev => { const t = t0; t0 = null; if(!t || Math.hypot(ev.clientX - t.x, ev.clientY - t.y) > 8) return; const [u, v] = uvDe(ev.clientX, ev.clientY);
     if(poser){ ixL().push({id: 'ix' + Date.now().toString(36), nom: 'Indice ' + (ixL().length + 1), texte: '', u: Math.round(u * 1e4) / 1e4, v: Math.round(v * 1e4) / 1e4, r: 7}); poser = false; garderIx(); listeIx();
