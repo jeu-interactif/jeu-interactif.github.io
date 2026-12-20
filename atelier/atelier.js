@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 125800;
+const V_ATELIER = 125900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7598,6 +7598,11 @@ function detachable(im, x){ const c = (P.chapitres || []).find(y => y.id === im.
    finition soit propre ») : « 🪄 Le poser proprement » : sur chaque photo de la pièce, l'élément est d'abord collé à sa place (son dessin du bon côté), puis ChatGPT reçoit un carré
    autour de lui et le REPEINT dans la photo (à plat sur son support, perspective, ombre, lumière) ; on ne recolle que ce qui a changé (zoneMasque). La photo d'avant reste
    (`im.propre`) : si l'élément bouge, les photos qu'il avait touchées reviennent et il redevient un calque (`defondre`). */
+/* V124.19 (Luc : « J'ai cliqué sur le poser proprement […] je ne vois rien qui est actif […] il me faudrait quand même un sablier ») : un sablier en haut de l'écran, par-dessus
+   tout, tant qu'un travail payant tourne (poser, dessiner les 4 côtés, l'objet 3D, rendre mobile) ; et la question d'avant passe par-dessus les fenêtres (elle était derrière). */
+const SABLIER = {};
+function sablier(id, txt){ if(txt) SABLIER[id] = txt; else delete SABLIER[id]; let b = document.getElementById('sablier'); if(!b){ b = document.createElement('div'); b.id = 'sablier'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  const L = Object.values(SABLIER); b.hidden = !L.length; b.innerHTML = L.map(t => `<div><span class="sab-i">⏳</span>${esc(t)}</div>`).join(''); }
 const cleFondu = o => [o.x, o.y, o.z, o.t, o.rot || 0, o.el, JSON.stringify(o.vues || {})].join('|');
 /* V124.16 (Luc : « je pourrais même pas le faire tourner ») : `o.rot` (degrés) : l'élément tourne sur lui-même ; chaque photo prend le dessin du côté qu'elle voit vraiment. */
 function vueRot(M, o, k){ const ks = Object.keys(M.cotes).sort(), d1 = (M.cotes[ks[0]] || {}).dir || 0, rel = ((((M.cotes[String(k)] || {}).dir || 0) - d1 - (o.rot || 0)) % 360 + 360) % 360;
@@ -7631,8 +7636,9 @@ async function fondreUne(M, o, im){ const i0 = await chargerIm(srcImage(im)), W 
   const z = zoneMasque(cr, ed); if(!z) return false; const m = document.createElement('canvas'); m.width = S; m.height = S; const mg = m.getContext('2d'); mg.drawImage(ed, 0, 0); mg.globalCompositeOperation = 'destination-in'; mg.drawImage(z, 0, 0);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(i0, 0, 0); g.drawImage(m, x0, y0);
   if(!im.propre) im.propre = {fichier: im.fichier, vignette: im.vignette, sha: im.sha}; await remplacerImage(im, c); return true; }
-async function fondreObjet(ch, o){ const M = await maqCharge(ch); if(!M || !o) return 0; const L = photosFondre(ch), cle = cleFondu(o), faits = [], err = []; O3EN[o.id] = true; majObjet(o); let i = 0;
-  await Promise.all([0, 1, 2, 3].map(async () => { while(i < L.length){ const im = L[i++]; try{ if(await fondreUne(M, o, im)) faits.push(im.id); }catch(e){ err.push(im.nom + ' : ' + (e && (e.m || e.message) || e)); } etat('⏳ « ' + o.nom + ' » posé dans ' + faits.length + ' photo' + (faits.length > 1 ? 's' : '') + ' sur ' + L.length + '…'); } }));
+async function fondreObjet(ch, o){ const M = await maqCharge(ch); if(!M || !o) return 0; const L = photosFondre(ch), cle = cleFondu(o), faits = [], err = []; O3EN[o.id] = true; majObjet(o); let i = 0; sablier('f' + o.id, '« ' + o.nom + ' » : ChatGPT le pose dans ' + L.length + ' photos…');
+  await Promise.all([0, 1, 2, 3].map(async () => { while(i < L.length){ const im = L[i++]; try{ if(await fondreUne(M, o, im)) faits.push(im.id); }catch(e){ err.push(im.nom + ' : ' + (e && (e.m || e.message) || e)); } sablier('f' + o.id, '« ' + o.nom + ' » : posé dans ' + faits.length + ' photo' + (faits.length > 1 ? 's' : '') + ' sur ' + L.length + '…'); } }));
+  sablier('f' + o.id);
   window.__fondErr = err; delete O3EN[o.id]; if(cleFondu(o) === cle && faits.length) o.fondu = {cle, ims: faits}; changer(true); majObjet(o); try{ majVignettes(); }catch(e){} return faits.length; }
 setTimeout(() => { if(window.__maq3d) window.__maq3d.faire3D = (ch, id) => { const c = (P.chapitres || []).find(x => x.id === ch), o = c && c.l3d && c.l3d.objets.find(x => x.id === id); return o ? faire3D(ch, o) : 0; }; }, 0);
 setTimeout(() => { if(window.__maq3d) window.__maq3d.fondre = (ch, id) => { const c = (P.chapitres || []).find(x => x.id === ch), o = c && c.l3d && c.l3d.objets.find(x => x.id === id); return o ? fondreObjet(ch, o) : 0; }; }, 0);
@@ -7894,7 +7900,7 @@ async function quatreAngles(ch, o, tout, consigne){ const j = jeuCourant(), M = 
      ni l'objet ni l'angle. Les 4 vues sont maintenant peintes dans UNE seule image (une planche de modèle : de face, son côté droit, de dos, son côté gauche, côte à côte),
      puis découpées : c'est le même objet, qui tourne vraiment. */
   o.vues = o.vues || {}; if(!tout && W.every(w => trouver(P.images, o.vues[w.k]))) return 0; const k0 = W[0].k, modele = !consigne && trouver(P.images, o.vues[k0] || o.el);
-  O3EN[o.id] = true; majObjet(o); let n = 0;
+  O3EN[o.id] = true; majObjet(o); let n = 0; sablier('q' + o.id, '« ' + o.nom + ' » : ChatGPT le dessine sur ses 4 côtés…');
   /* V124.14 (Luc : « les dents de la clé ne sont jamais dans l'autre sens, et on voit jamais les 3 clés dans le champ perpendiculaire ») : un objet au mur tourne aussi sur ses 4 côtés. */
   try{ const ref = await refOA(srcImage(W[0].im), 1024), ref2 = modele ? await refOA(srcImage(modele), 768) : null;
     const quoi = (o.dessin || o.nom) + (consigne ? '. CHANGEMENT DEMANDÉ : ' + consigne + ' (tout le reste de l’objet ne change pas)' : '');
@@ -7921,7 +7927,7 @@ async function quatreAngles(ch, o, tout, consigne){ const j = jeuCourant(), M = 
       const e = await envoyerPrep(j, oc.toDataURL('image/png').split(',')[1], ch, c.nom + ' — Éléments — ' + String(o.nom).slice(0, 40) + ' (vu de « ' + String(w.cote).replace(/^\d+\.\s*/, '') + ' »)', false, [Wv, Hv, Math.round(Wv * kv), Math.round(Hv * kv)]);
       e.calque = true; o.vues[w.k] = e.id; n++; majObjet(o); } }
   catch(x){ etat('« ' + o.nom + ' » : pas dessiné' + (x && x.m ? ' : ' + x.m : '') + '.', 'err'); }
-  if(o.vues[k0]) o.el = o.vues[k0]; delete O3EN[o.id]; changer(true); majObjet(o); return n; }
+  if(o.vues[k0]) o.el = o.vues[k0]; delete O3EN[o.id]; sablier('q' + o.id); changer(true); majObjet(o); return n; }
 function majObjet(o){ try{ const v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(v && !v.hidden && G && !G.hidden && G.dataset.cur) plMontrer(v, G.dataset.cur); }catch(e){}
   try{ const p = document.getElementById('ia3d'); if(p && !p.hidden && p.dataset.obj === o.id) rendreObjet(); }catch(e){} }
 function vign4(ch, o, i){ const W = cotesPiece(ch); return `<span class="o4" data-o4="${esc(o.id)}" title="${esc(o.nom)} : ses 4 côtés — toucher pour l’ouvrir en grand et en parler">${W.map(w => { const e = trouver(P.images, (o.vues || {})[w.k]);
@@ -7935,13 +7941,13 @@ async function pngDe(e, max){ const i = await chargerIm(srcImage(e)), k = Math.m
   c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/png').split(',')[1]; }
 function vuesParAngle(M, o){ const ks = Object.keys(M.cotes).sort(), d1 = (M.cotes[ks[0]] || {}).dir || 0, R = {};
   ks.forEach(k => { const r = Math.round(((((M.cotes[k].dir || 0) - d1) % 360) + 360) % 360 / 90) % 4, e = trouver(P.images, (o.vues || {})[k]); if(e) R[r] = e; }); return R; }   // 0 face, 1 son côté droit, 2 dos, 3 son côté gauche
-async function faire3D(ch, o){ const M = await maqCharge(ch); if(!M || !o) return; const V = vuesParAngle(M, o), S = T3.etat[o.id] = {msg: '⏳ Tripo reçoit ses côtés…'}; majObjet(o);
+async function faire3D(ch, o){ const M = await maqCharge(ch); if(!M || !o) return; const V = vuesParAngle(M, o), S = T3.etat[o.id] = {msg: '⏳ Tripo reçoit ses côtés…'}; majObjet(o); sablier('t' + o.id, '« ' + o.nom + ' » : Tripo le fabrique en 3D…');
   try{ const ims = V[0] && V[1] && V[2] && V[3] ? [V[0], V[3], V[2], V[1]] : [V[0] || trouver(P.images, o.el)];
     const b64 = []; for(const e of ims) b64.push(await pngDe(e, 1024));
     let r = await iaServeur('tripo-tache', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({images: b64})}), d = await r.json().catch(() => ({})); if(!r.ok || !d.id) throw {m: d.erreur || 'Tripo ne répond pas.'};
     const id = d.id, t0 = Date.now(); let fin = null;
     while(Date.now() - t0 < 600000){ await new Promise(z => setTimeout(z, 5000)); r = await iaServeur('tripo-tache?id=' + encodeURIComponent(id)); d = await r.json().catch(() => ({}));
-      if(!r.ok) throw {m: d.erreur || 'Tripo ne répond pas.'}; S.msg = '⏳ Tripo le fabrique en 3D… ' + (d.progres || 0) + ' %'; majObjet(o);
+      if(!r.ok) throw {m: d.erreur || 'Tripo ne répond pas.'}; S.msg = '⏳ Tripo le fabrique en 3D… ' + (d.progres || 0) + ' %'; majObjet(o); sablier('t' + o.id, '« ' + o.nom + ' » : Tripo le fabrique en 3D… ' + (d.progres || 0) + ' %');
       if(d.etat === 'success'){ fin = d; break; } if(/failed|banned|expired|cancelled|unknown/.test(d.etat || '')) throw {m: 'Tripo n’a pas réussi (' + d.etat + ').'}; }
     if(!fin || !fin.modele) throw {m: 'Tripo a mis trop longtemps.'}; S.msg = '⏳ Je récupère le modèle…'; majObjet(o);
     r = await iaServeur('tripo-modele?u=' + encodeURIComponent(fin.modele)); if(!r.ok) throw {m: 'Le modèle ne se télécharge pas.'}; const buf = await r.arrayBuffer(); GLB[o.id] = buf;
@@ -7949,7 +7955,7 @@ async function faire3D(ch, o){ const M = await maqCharge(ch); if(!M || !o) retur
     const f = 'modeles/' + o.id + '-' + Date.now().toString(36) + '.glb'; await envoyer([{chemin: 'atelier/' + f, b64: btoa(bin)}], 'Atelier : ' + o.nom + ' en 3D (Tripo) le ' + quand(new Date()));
     o.glb = f; o.glbTache = id; delete T3.etat[o.id]; changer(true); etat('« ' + o.nom + ' » est un vrai objet 3D ✓', 'ok'); }
   catch(e){ S.msg = '⚠ ' + ((e && (e.m || e.message)) || 'Ça n’a pas marché.'); etat('« ' + o.nom + ' » en 3D : ' + S.msg, 'err'); }
-  majObjet(o); }
+  sablier('t' + o.id); majObjet(o); }
 async function glbDe(o){ if(GLB[o.id]) return GLB[o.id]; for(const u of [o.glb, 'https://raw.githubusercontent.com/jeu-interactif/jeu-interactif.github.io/main/atelier/' + o.glb]){ try{ const r = await fetch(u, {cache: 'no-store'}); if(r.ok) return GLB[o.id] = await r.arrayBuffer(); }catch(e){} } throw {m: 'Le modèle 3D ne se charge pas.'}; }
 async function scene3D(o){ const {m: T, L} = await troisJS(), g = await new Promise((ok, ko) => new L().parse(GLB[o.id], '', ok, ko)), obj = g.scene;
   const b = new T.Box3().setFromObject(obj), c = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()); obj.position.sub(c); return {T, obj, taille: z}; }
@@ -8004,7 +8010,7 @@ function allumer(G, k){ PLED.actif = k; G.querySelectorAll('.o3-actif').forEach(
 document.addEventListener('pointerover', ev => { const r = ev.target.closest && ev.target.closest('.pl-grand [data-o3row], .pl-grand [data-ixrow]'); if(!r) return; const G = r.closest('.pl-grand');
   allumer(G, r.dataset.o3row != null ? 'o' + r.dataset.o3row : 'x' + r.dataset.ixrow); });
 function o3rows(im){ const c = im && (P.chapitres || []).find(x => x.id === im.chapitre); if(!c || !c.l3d || !maqDe(im.chapitre)) return '';
-  return (c.l3d.objets || []).map((o, i) => `<span class="cq-out${PLED.actif === 'o' + i ? ' o3-actif' : ''}" data-o3row="${i}">${vign4(im.chapitre, o, i)}<button type="button" class="petit" data-o3t="${i}" data-o3k="0.8">− petit</button><button type="button" class="petit" data-o3t="${i}" data-o3k="1.25">+ grand</button><button type="button" class="petit" data-o3r="${i}" data-o3a="-30" title="Le faire tourner sur lui-même">↺</button><button type="button" class="petit" data-o3r="${i}" data-o3a="30" title="Le faire tourner sur lui-même">↻</button>${(() => { const n = (c.l3d.indices || []).findIndex(l => l.obj === o.id); return `<button type="button" class="petit${n >= 0 ? ' o3-ix' : ''}" data-o3ix="${i}" title="${n >= 0 ? 'Il est un indice de la pièce : toucher pour qu’il ne le soit plus' : 'Il devient un indice de la pièce, sur toutes ses photos et son 360°, et le suit quand tu le déplaces'}">${n >= 0 ? '🔎 Indice : oui' : '🔎 Indice : non'}</button>`; })()}<button type="button" class="petit${o.fondu && o.fondu.cle === cleFondu(o) ? ' o3-ix' : ''}" data-o3f="${i}" title="ChatGPT le peint DANS chaque photo de la pièce, à sa place : bien posé, en perspective, avec son ombre et la lumière de la photo. S’il est déplacé ensuite, les photos reviennent comme avant et il faudra le reposer.">${o.fondu && o.fondu.cle === cleFondu(o) ? '🪄 Posé proprement ✓' : '🪄 Le poser proprement'}</button><button type="button" class="petit" data-o3x="${i}">Retirer</button></span>`).join(''); }
+  return (c.l3d.objets || []).map((o, i) => `<span class="cq-out${PLED.actif === 'o' + i ? ' o3-actif' : ''}" data-o3row="${i}">${vign4(im.chapitre, o, i)}<button type="button" class="petit" data-o3t="${i}" data-o3k="0.8">− petit</button><button type="button" class="petit" data-o3t="${i}" data-o3k="1.25">+ grand</button><button type="button" class="petit" data-o3r="${i}" data-o3a="-30" title="Le faire tourner sur lui-même">↺</button><button type="button" class="petit" data-o3r="${i}" data-o3a="30" title="Le faire tourner sur lui-même">↻</button>${(() => { const n = (c.l3d.indices || []).findIndex(l => l.obj === o.id); return `<button type="button" class="petit${n >= 0 ? ' o3-ix' : ''}" data-o3ix="${i}" title="${n >= 0 ? 'Il est un indice de la pièce : toucher pour qu’il ne le soit plus' : 'Il devient un indice de la pièce, sur toutes ses photos et son 360°, et le suit quand tu le déplaces'}">${n >= 0 ? '🔎 Indice : oui' : '🔎 Indice : non'}</button>`; })()}${O3EN[o.id] ? '<span class="petit o3-att">⏳ en cours…</span>' : ''}<button type="button" class="petit${o.fondu && o.fondu.cle === cleFondu(o) ? ' o3-ix' : ''}"${O3EN[o.id] ? ' hidden' : ''} data-o3f="${i}" title="ChatGPT le peint DANS chaque photo de la pièce, à sa place : bien posé, en perspective, avec son ombre et la lumière de la photo. S’il est déplacé ensuite, les photos reviennent comme avant et il faudra le reposer.">${o.fondu && o.fondu.cle === cleFondu(o) ? '🪄 Posé proprement ✓' : '🪄 Le poser proprement'}</button><button type="button" class="petit" data-o3x="${i}">Retirer</button></span>`).join(''); }
 /* V123.83 (Luc, 20/12 : « à partir du moment où la pièce est créée en 360 degrés, tu puisses revoir les défauts de raccord qu'il y a entre les murs, parce que je pense que ça peut
    mettre en évidence des éléments ») : chaque côté est regardé DANS le 360° (la même direction, le même angle) et mis à côté de sa photo : ce qui ne raccorde pas saute aux yeux ;
    « ↻ Refaire ce côté d'après le 360° » : ChatGPT redessine le côté net à partir de la vue du 360° (la pièce raccorde alors partout), puis ses ambiances sont refaites. */
