@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 124600;
+const V_ATELIER = 124700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7558,7 +7558,7 @@ async function reeffacer(im, ixId, seul){ const ch = im.chapitre, c = (P.chapitr
   const O = photosOu(ch, l).filter(o => !seul || o.im.id === seul), nom = String(l.nom || 'l’objet').replace(/^(Le|La|Les|L’|L')\s*/i, m => m.toLowerCase()), file = O.slice(); let n = 0, rates = 0;
   const pas = t => { DETACH[ixId] = t; etat('« ' + l.nom + ' » : ' + t, 'ok'); const v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(v && !v.hidden && G && !G.hidden && G.dataset.cur) plMontrer(v, G.dataset.cur); };
   pas('effacé du décor, photo 0 sur ' + O.length + '…');
-  await Promise.all([0, 1, 2, 3].map(async () => { for(let z; (z = file.shift());){ try{ await remplacerImage(z.im, await effacerZone(z, nom)); }catch(x){ rates++; } n++; pas('effacé du décor, photo ' + n + ' sur ' + O.length + '…'); } }));
+  await Promise.all([0, 1, 2, 3].map(async () => { for(let z; (z = file.shift());){ try{ await remplacerImage(z.im, await effacerZone(z, nom)); }catch(x){ rates++; (window.__effErr = window.__effErr || []).push(z.im.id + ' : ' + ((x && (x.m || x.message)) || x)); } n++; pas('effacé du décor, photo ' + n + ' sur ' + O.length + '…'); } }));
   delete DETACH[ixId]; changer(true); etat('« ' + l.nom + ' » effacé du décor ✓ (' + (O.length - rates) + ' photo' + (O.length - rates > 1 ? 's' : '') + (rates ? ', ' + rates + ' sans rien à effacer ou ratée' + (rates > 1 ? 's' : '') : '') + ').', 'ok');
   const v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(v && !v.hidden && G && !G.hidden && G.dataset.cur) plMontrer(v, G.dataset.cur); }
 setTimeout(() => { if(window.__maq3d) window.__maq3d.reeffacer = (imId, ixId, seul) => reeffacer(trouver(P.images, imId), ixId, seul); }, 0);   // pour les essais
@@ -7585,7 +7585,8 @@ async function effacerZone(o, nom){ const i0 = await chargerIm(srcImage(o.im)), 
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(i0, 0, 0); g.drawImage(m, x0, y0);
   return c; }
 function zoneMasque(cb, ce){ const W = cb.width, H = cb.height, db = cb.getContext('2d').getImageData(0, 0, W, H).data, de = ce.getContext('2d').getImageData(0, 0, W, H).data, B = 6, bw = W / B | 0, bh = H / B | 0, F = new Uint8Array(bw * bh);
-  for(let by = 0; by < bh; by++) for(let bx = 0; bx < bw; bx++){ let t = 0, n = 0; for(let y = 0; y < B; y += 2) for(let x = 0; x < B; x += 2){ const i = ((by * B + y) * W + bx * B + x) * 4; t += Math.abs(db[i] - de[i]) + Math.abs(db[i + 1] - de[i + 1]) + Math.abs(db[i + 2] - de[i + 2]); n++; } F[by * bw + bx] = t / n / 3 > 28 ? 1 : 0; }
+  let lum = 0; for(let i = 0; i < db.length; i += 64) lum += (db[i] + db[i + 1] + db[i + 2]) / 3; lum /= db.length / 64; const SEUIL = 28 * Math.max(.35, Math.min(1, lum / 120));   // V124.7 : une photo sombre (bougies, pluie) change moins
+  for(let by = 0; by < bh; by++) for(let bx = 0; bx < bw; bx++){ let t = 0, n = 0; for(let y = 0; y < B; y += 2) for(let x = 0; x < B; x += 2){ const i = ((by * B + y) * W + bx * B + x) * 4; t += Math.abs(db[i] - de[i]) + Math.abs(db[i + 1] - de[i + 1]) + Math.abs(db[i + 2] - de[i + 2]); n++; } F[by * bw + bx] = t / n / 3 > SEUIL ? 1 : 0; }
   const vu = new Uint8Array(bw * bh), zs = [];
   for(let i = 0; i < F.length; i++) if(F[i] && !vu[i]){ const q = [i], z = []; vu[i] = 1; while(q.length){ const k = q.pop(); z.push(k); const x = k % bw, y = k / bw | 0; for(let dy = -2; dy <= 2; dy++) for(let dx = -2; dx <= 2; dx++){ const nx = x + dx, ny = y + dy, n = ny * bw + nx; if(nx >= 0 && ny >= 0 && nx < bw && ny < bh && F[n] && !vu[n]){ vu[n] = 1; q.push(n); } } } zs.push(z); }
   zs.sort((a, b) => b.length - a.length); if(!zs.length || zs[0].length < 6) return null; const garde = zs.filter(z => z.length >= zs[0].length * .25);
@@ -7606,7 +7607,7 @@ async function detacherIndice(im, ixId){ const j = jeuCourant(), ch = im.chapitr
     let p = [l.x, l.y, l.z]; if(!mur){ const h = lancer(M, [l.x, l.y, l.z + .3], [0, 0, -1]); if(h) p = h.p; }
     const o = {id: 'o3' + Date.now().toString(36), el: e.id, nom: String(l.nom || 'objet'), dessin: nom, x: +p[0].toFixed(3), y: +p[1].toFixed(3), z: +(p[2] - (mur ? 0 : .005)).toFixed(3), t: +Math.min(.6, Math.max(.12, (l.r || .15) * 1.4)).toFixed(3), mur, accroche: mur ? 'mur' : 'pose', vues: {}};
     { const kb = base && !base.pano && parseInt((baseDe(base.im) || {}).cote, 10); if(kb) o.vues[kb] = e.id; }
-    let n = 0, rates = 0; const file = O.slice(); pas('effacé du décor, photo 0 sur ' + O.length + '…'); await Promise.all([0, 1, 2, 3].map(async () => { for(let z; (z = file.shift());){ try{ await remplacerImage(z.im, await effacerZone(z, nom)); }catch(x){ rates++; } n++; pas('effacé du décor, photo ' + n + ' sur ' + O.length + '…'); } }));   // V124.5 : 4 photos à la fois
+    let n = 0, rates = 0; const file = O.slice(); pas('effacé du décor, photo 0 sur ' + O.length + '…'); await Promise.all([0, 1, 2, 3].map(async () => { for(let z; (z = file.shift());){ try{ await remplacerImage(z.im, await effacerZone(z, nom)); }catch(x){ rates++; (window.__effErr = window.__effErr || []).push(z.im.id + ' : ' + ((x && (x.m || x.message)) || x)); } n++; pas('effacé du décor, photo ' + n + ' sur ' + O.length + '…'); } }));   // V124.5 : 4 photos à la fois
     (L.objets = L.objets || []).push(o); l.obj = o.id; delete DETACH[ixId]; changer(true); pas('ChatGPT le dessine sur les 4 côtés…'); await quatreAngles(ch, o, false);
     etat('« ' + l.nom + ' » est mobile ✓ (' + (O.length - rates) + ' photo' + (O.length - rates > 1 ? 's' : '') + ' retouchée' + (O.length - rates > 1 ? 's' : '') + (rates ? ', ' + rates + ' ratée' + (rates > 1 ? 's' : '') : '') + '). Glisse-le, agrandis-le ou retire-le comme une bougie.', rates ? 'err' : 'ok'); pas(''); delete DETACH[ixId];
     const v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(v && !v.hidden && G && !G.hidden && G.dataset.cur) plMontrer(v, G.dataset.cur); }
