@@ -8747,6 +8747,12 @@ function lieuxV12370(){ const G = 'g-v12370-lieux'; if(!P || !Array.isArray(P.gr
   const haut = 'ch-xl-lieux'; if(!P.chapitres.some(x => x.id === haut)) P.chapitres.push({id: haut, nom: 'Les lieux (ChatGPT)', parent: chapJeu(j)});
   LIEUX_V12370.forEach(c => { if(!P.chapitres.some(x => x.id === c.id)) P.chapitres.push({id: c.id, nom: c.nom, parent: haut, sorte: c.sorte});
     c.images.forEach(d => { if(!trouver(P.images, d.id)) P.images.splice(finChapitre(c.id), 0, Object.assign({}, d, {chapitre: c.id})); if(!j.images.includes(d.id)) j.images.push(d.id); }); }); }
+/* V123.84 (Luc, 20/12 : « La pièce 360 degrés, la salle de classe, est toujours dans « À faire » » sur son téléphone) : le 360° fait sur l'ordinateur
+   n'était pas arrivé dans l'atelier du téléphone ; il y entre une fois s'il manque (graine). */
+const PANO_V12384 = [{id: 'imxv2j4v959x', nom: 'La salle de classe — 360° — Jour', type: 'photo', fichier: 'images/imxv2j4v959x.webp', sha: '2e6685333facd40b5808084a35e744fbd71c5728', chapitre: 'ch-xl-la-salle-de-classe', vignette: 'images/imxv2j4v959x-v.webp', pano: true}];
+function panoV12384(){ const G = 'g-v12384-pano-classe'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return;
+  const j = P.jeux.find(x => x.id === 'j-exemple-jeano'); if(!j) return; P.graines.push(G); if(!Array.isArray(j.images)) j.images = [];
+  PANO_V12384.forEach(d => { if(!trouver(P.images, d.id)) P.images.push(Object.assign({}, d)); if(!j.images.includes(d.id)) j.images.push(d.id); }); }
 /* un lieu ChatGPT : ses images rangées par côté (colonne) et par ambiance (ligne), d'après leur nom « Lieu — n. côté — Ambiance » */
 /* V123.72 (Luc, 19/12 : « l'école vue de dehors […] une seule série […] la porte principale avec un hibou enchaîné […] devant la porte, et des 4 côtés […] tourne de 90 degrés vers la droite […]
    une vue du jardin […] le chemin menant à l'école […] les 4 angles et les 4 périodes de la journée ») : trois lieux du dehors, chacun ses 4 côtés, faits par ChatGPT depuis l'atelier
@@ -11336,7 +11342,7 @@ function voixAdrienV12337(){ const G = 'g-v12337-voix-adrien'; if(!P || !Array.i
   P.voix = P.voix || {retenues: []}; const R = P.voix.reglages = Array.isArray(P.voix.reglages) ? P.voix.reglages : [];
   if(!R.some(r => /adrien/i.test(r.nom || ''))) R.push({id: 'r-voix-adrien', nom: 'Voix Adrien', base: 'piper-tom-medium', vitesse: 1.2, hauteur: 2});
 }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); tenuesV12361(); lieuxV12370(); dehorsV12372(); dorianV12354(); alexV12355(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); tenuesV12361(); lieuxV12370(); dehorsV12372(); panoV12384(); dorianV12354(); alexV12355(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
   let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
@@ -13306,3 +13312,63 @@ document.addEventListener('input', ev => { const i = ev.target; if(!i.dataset ||
 
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-lrang]'); if(!b) return; ev.preventDefault(); const j = jeuCourant(), z = b.closest('[data-lit]'), H = j && histDe(j), x = H && z && trouver(H.personnages, z.dataset.lit); if(!x) return;
   x.rang = b.dataset.lrang; b.parentElement.querySelectorAll('[data-lrang]').forEach(y => y.setAttribute('aria-pressed', String(y === b))); changer(true); }, true);
+
+/* V123.84 (Luc, 20/12 : « ça ne fait pas moitié-moitié et en plus, ce serait presque de la surcharge […] une touche qui dépasse du côté droit […] glisser vers la gauche, ça fait
+   apparaître la colonne de droite. Et inversement […] la colonne de gauche […] j'ai les 3 colonnes accessibles ») : sur un écran de moins de 900 px, quand le milieu est l'aperçu
+   ou l'IA, il prend toute la place ; la colonne des pages et celle des réglages sont des tiroirs (classe .tiroirs ; .t-g / .t-d ouverts) : leur languette, ou le doigt glissé
+   depuis le bord ; on referme en touchant à côté, en glissant vers le bord, ou par la languette. CSS : <style id="tiroirsV12384"> de index.html. */
+(function tiroirsV12384(){ const $ = id => document.getElementById(id);
+  const A = $('app'); if(!A) return; let ferme = false;
+  const actif = () => A.classList.contains('tiroirs');
+  function ouvrir(c){ A.classList.toggle('t-g', c === 'g'); A.classList.toggle('t-d', c === 'd'); $('tirG').setAttribute('aria-expanded', String(c === 'g')); $('tirD').setAttribute('aria-expanded', String(c === 'd')); mesurer(); }
+  function mesurer(){ const t = A.querySelector('.tete'), o = A.querySelector('.onglets');
+    A.style.setProperty('--teteH', (t ? t.getBoundingClientRect().height : 56) + 'px');
+    A.style.setProperty('--ongH', (o && getComputedStyle(o).display !== 'none' ? o.getBoundingClientRect().height : 0) + 'px'); }
+  function maj(){ if(ferme) return; ferme = true;
+    const c = A.classList, milieu = c.contains('ds-on') || !(c.contains('jeu-large') || c.contains('galerie') || c.contains('sans-jeu') || c.contains('essai') || c.contains('repartir'));
+    const on = innerWidth < 900 && milieu;
+    if(on !== actif()){ c.toggle('tiroirs', on); if(!on){ c.remove('t-g', 't-d'); } }
+    mesurer(); ferme = false; }
+  new MutationObserver(maj).observe(A, {attributes: true, attributeFilter: ['class']});
+  addEventListener('resize', maj); maj();
+  $('tirG').addEventListener('click', () => ouvrir(A.classList.contains('t-g') ? '' : 'g'));
+  $('tirD').addEventListener('click', () => ouvrir(A.classList.contains('t-d') ? '' : 'd'));
+  $('tirVoile').addEventListener('click', () => ouvrir(''));
+  // une page choisie dans le tiroir de gauche : il se referme, on voit la page
+  $('cote').addEventListener('click', ev => { if(actif() && ev.target.closest('#pages button, #pagesCote button')) setTimeout(() => ouvrir(''), 120); });
+  // le doigt glissé depuis un bord (ou vers le bord pour refermer)
+  let d = null;
+  document.addEventListener('touchstart', ev => { if(!actif() || ev.touches.length !== 1) { d = null; return; } const t = ev.touches[0], w = innerWidth;
+    d = {x: t.clientX, y: t.clientY, bord: t.clientX < 28 ? 'g' : t.clientX > w - 28 ? 'd' : ''}; if(ev.target.closest && ev.target.closest('.onglets, .familles, #famBoite, .dd-menu, .ctx, input, textarea, select, [contenteditable="true"], .pas, .glissiere, canvas')) d = null; }, {passive: true});
+  document.addEventListener('touchend', ev => { if(!d || !actif()) return; const t = ev.changedTouches[0], dx = t.clientX - d.x, dy = t.clientY - d.y; const o = d; d = null;
+    if(Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
+    const c = A.classList;
+    if(c.contains('t-g')){ if(dx < 0) ouvrir(''); return; }
+    if(c.contains('t-d')){ if(dx > 0) ouvrir(''); return; }
+    if(o.bord === 'g' && dx > 0) ouvrir('g'); else if(o.bord === 'd' && dx < 0) ouvrir('d'); }, {passive: true});
+  addEventListener('keydown', ev => { if(ev.key === 'Escape' && actif() && (A.classList.contains('t-g') || A.classList.contains('t-d')) && !document.querySelector('.dd-menu, .ctx:not([hidden])')) ouvrir(''); });
+  window.tiroirAtelier = ouvrir;
+})();
+
+/* V123.84 (Luc, 20/12 : « comme je voulais me faire la touche en arrière pour justement aller en arrière, ça ne marchait pas, ça ferme de suite l'application, ce que je ne veux pas.
+   Je veux que quand je clique sur la touche en arrière, ça revienne en arrière ») : la touche « retour » du téléphone (et du navigateur) ferme ce qui est ouvert, le plus haut
+   d'abord : l'image en grand, une planche ou une fenêtre, le menu ☰, un tiroir ; s'il n'y a rien, elle demande une 2e fois avant de quitter l'atelier. */
+(function retourV12384(){
+  const vis = e => !!e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  function fermerHaut(){
+    const gx = [...document.querySelectorAll('.pl-gx')].filter(vis).pop(); if(gx){ gx.click(); return true; }
+    const V = [...document.querySelectorAll('.voile, [id$="Voile"]')].filter(v => v.id !== 'tirVoile' && vis(v));
+    if(V.length){ V.sort((a, b) => (parseInt(getComputedStyle(a).zIndex) || 0) - (parseInt(getComputedStyle(b).zIndex) || 0)); const v = V.pop();
+      const x = [...v.querySelectorAll('[aria-label="Fermer"], .pl-x, [data-plx], [data-prepx], [data-fermer]')].filter(vis)[0];
+      if(x) x.click(); else v.hidden = true; return true; }
+    const mb = document.getElementById('menuBtn'); if(mb && mb.getAttribute('aria-expanded') === 'true'){ mb.click(); return true; }
+    const A = document.getElementById('app'); if(A && (A.classList.contains('t-g') || A.classList.contains('t-d')) && window.tiroirAtelier){ window.tiroirAtelier(''); return true; }
+    return false; }
+  let quitter = 0;
+  try{ history.replaceState({atelier: 0}, ''); history.pushState({atelier: 1}, ''); }catch(e){ return; }
+  addEventListener('popstate', () => {
+    if(fermerHaut()){ history.pushState({atelier: 1}, ''); return; }
+    if(Date.now() - quitter < 2500) return;   // 2e appui : on laisse partir
+    quitter = Date.now(); history.pushState({atelier: 1}, '');
+    try{ etat('Appuie encore sur « retour » pour quitter l’atelier.', 'ok'); }catch(e){} });
+})();

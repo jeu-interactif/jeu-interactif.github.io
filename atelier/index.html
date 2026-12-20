@@ -1127,7 +1127,7 @@ details.md-p:not([open]) > summary{cursor:zoom-in}
 .pl-lieu{display:grid;grid-template-columns:110px repeat(var(--nc),minmax(0,1fr));gap:8px;align-items:center}.pl-lc{font-size:13px;opacity:.75;text-align:center}.pl-la{font-size:14px;font-weight:600;opacity:.9}
 .pl-lieu .pl-im{aspect-ratio:3/2;padding:0;overflow:hidden}.pl-lieu .pl-im img{width:100%;height:100%;object-fit:cover}.pl-vide{white-space:nowrap;flex-direction:row;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(255,255,255,.25);border-radius:10px;opacity:.6;font-size:12px}
 @media (max-width:700px){.pl-lieu{grid-template-columns:64px repeat(var(--nc),minmax(0,1fr));gap:4px}.pl-la{font-size:11px}.pl-lc{font-size:10px}}
-.pl-gout{position:absolute;top:12px;left:14px;display:flex;gap:8px;z-index:2}
+.pl-gout{position:absolute;top:12px;left:14px;right:70px;display:flex;flex-wrap:wrap;gap:8px;z-index:2}.pl-gx{z-index:3}
 .aj-l{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:14px}.aj-l textarea{border-radius:8px;padding:8px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.2);font:inherit;resize:vertical}
 .tour360{width:min(92%,105vh);aspect-ratio:3/2;overflow:hidden;border-radius:10px;cursor:grab;touch-action:none;user-select:none;position:relative}.tour-bande{display:flex;height:100%;will-change:transform}.tr-c{position:relative;height:100%;flex:none}.pl-grand .tr-c>img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;pointer-events:none;display:block}
 .pl-360b{display:block;margin-top:4px;font-size:11px;padding:2px 6px;border-radius:8px;border:1px solid rgba(143,211,191,.5);background:rgba(143,211,191,.12);color:inherit;cursor:pointer}
@@ -1570,12 +1570,38 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 .cle-temps input{width:5.5em}
 #toNom,[data-fk][contenteditable]{white-space:pre-line}   /* V122.2 : Maj + Entrée */
 </style>
+<style id="tiroirsV12384">
+/* V123.84 (Luc, 20/12 : « une touche qui dépasse du côté droit. Et quand on fait glisser vers la gauche, ça fait apparaître la colonne de droite. Et inversement […] je peux travailler
+   sur les 3 colonnes […] depuis une tablette ou depuis un téléphone ») : sur un écran étroit, le milieu (l'aperçu ou l'IA) prend toute la place ; les pages (à gauche) et les réglages
+   (à droite) sortent du bord, par leur languette ou en glissant le doigt depuis le bord. */
+.tir-l,.tir-voile{display:none}
+@media (max-width:899px){
+  .app.tiroirs{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tete" "apercu"}
+  .app.tiroirs .apercu,.app.tiroirs .discussion{height:auto}
+  .app.tiroirs .cote{position:fixed;z-index:40;left:0;top:var(--teteH,56px);bottom:0;width:min(82vw,340px);flex-direction:column;align-items:stretch;flex-wrap:nowrap;overflow-x:hidden;overflow-y:auto;padding:14px 10px max(20px,env(safe-area-inset-bottom));gap:8px;background:var(--bg);border-right:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.5);transform:translateX(-104%);transition:transform .26s ease}
+  .app.tiroirs .cote h3{display:block;margin:6px 4px 0}
+  .app.tiroirs .cote .pages{flex-direction:column}
+  .app.tiroirs .cote button{width:100%;text-align:left;border-radius:10px;white-space:normal;padding:8px 12px;line-height:1.25}
+  .app.tiroirs .onglets,.app.tiroirs .panneau{position:fixed;z-index:40;right:0;width:min(94vw,470px);background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.5);transform:translateX(104%);transition:transform .26s ease}
+  .app.tiroirs .onglets{top:var(--teteH,56px)}
+  .app.tiroirs .panneau{top:calc(var(--teteH,56px) + var(--ongH,0px));bottom:0}
+  .app.tiroirs.t-g .cote,.app.tiroirs.t-d .onglets,.app.tiroirs.t-d .panneau{transform:none}
+  .app.tiroirs .tir-l{display:flex;position:fixed;z-index:41;top:50%;width:26px;height:74px;margin-top:-37px;align-items:center;justify-content:center;padding:0;border:1px solid rgba(124,196,176,.45);background:#163029;color:#cfe9e1;font-size:20px;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.45);transition:left .26s ease,right .26s ease}
+  .app.tiroirs .tir-g{left:0;border-left:0;border-radius:0 12px 12px 0}
+  .app.tiroirs .tir-d{right:0;border-right:0;border-radius:12px 0 0 12px}
+  .app.tiroirs.t-g .tir-g{left:min(82vw,340px)}
+  .app.tiroirs.t-d .tir-d{right:min(94vw,470px)}
+  .app.tiroirs.t-g .tir-d,.app.tiroirs.t-d .tir-g{display:none}
+  .app.tiroirs.t-g .tir-voile,.app.tiroirs.t-d .tir-voile{display:block;position:fixed;z-index:39;left:0;right:0;top:var(--teteH,56px);bottom:0;background:rgba(0,0,0,.35)}
+}
+@media (prefers-reduced-motion:reduce){.app.tiroirs .cote,.app.tiroirs .onglets,.app.tiroirs .panneau,.app.tiroirs .tir-l{transition:none}}
+</style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V123.83</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V123.84</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1600,7 +1626,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12383"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12384"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1629,6 +1655,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   <div class="regles-r" id="reglesR" hidden></div>
   <div class="regles-r ecran-p" id="ecranR" hidden></div>
   <div class="regles-r ecran-p comptes-p" id="comptesR" hidden></div>
+  <button type="button" class="tir-l tir-g" id="tirG" aria-label="Les pages du jeu" aria-expanded="false">›</button><button type="button" class="tir-l tir-d" id="tirD" aria-label="Les réglages (la colonne de droite)" aria-expanded="false">‹</button><div class="tir-voile" id="tirVoile"></div>
   <main class="panneau" id="panneau">
     <div class="bandeau installer" id="installer" hidden>
       <span id="installerTxt">Installe l'atelier comme une application : sa fenêtre aura une barre noire, sans le bleu de Windows.</span>
@@ -1916,19 +1943,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=12383"></script>
-<script src="qr.js?v=12383"></script>
+<script src="../decors/manoir.js?v=12384"></script>
+<script src="qr.js?v=12384"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=12383"></script>
-<script src="../moteur/sons.js?v=12383"></script>
-<script src="../moteur/parcours.js?v=12383"></script>
-<script src="../moteur/ecran.js?v=12383"></script>
-<script src="../moteur/projet.js?v=12383"></script>
-<script src="stock.js?v=12383"></script>
-<script src="../moteur/retour.js?v=12383"></script>
-<script src="../moteur/pochette.js?v=12383"></script>
-<script src="../moteur/animatique.js?v=12383"></script>
-<script src="../moteur/croquis.js?v=12383"></script>
-<script src="atelier.js?v=12383"></script>
+<script src="../moteur/enigmes.js?v=12384"></script>
+<script src="../moteur/sons.js?v=12384"></script>
+<script src="../moteur/parcours.js?v=12384"></script>
+<script src="../moteur/ecran.js?v=12384"></script>
+<script src="../moteur/projet.js?v=12384"></script>
+<script src="stock.js?v=12384"></script>
+<script src="../moteur/retour.js?v=12384"></script>
+<script src="../moteur/pochette.js?v=12384"></script>
+<script src="../moteur/animatique.js?v=12384"></script>
+<script src="../moteur/croquis.js?v=12384"></script>
+<script src="atelier.js?v=12384"></script>
 </body>
 </html>
