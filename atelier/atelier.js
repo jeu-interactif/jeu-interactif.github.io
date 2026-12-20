@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 127800;
+const V_ATELIER = 127900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7554,7 +7554,8 @@ function surVue(M, B, u, v){   // le dessus (table, meuble, sinon le sol) le plu
 const TAP2 = {}, ZOOMG = {k: 1, x: 0, y: 0, id: ''}, SC3 = {};
 function sablierGeste(t){ sablier('geste', t || ''); }
 function zoomPhoto(G){ if(ZOOMG.id !== G.dataset.cur){ ZOOMG.id = G.dataset.cur; ZOOMG.k = 1; ZOOMG.x = ZOOMG.y = 0; } const f = G.querySelector('.cq-fond'), z = G.querySelector('.cq-cal.cq-grand'); if(!f || !z) return;
-  const w = f.offsetWidth, h = f.offsetHeight; ZOOMG.x = Math.min(0, Math.max(w - w * ZOOMG.k, ZOOMG.x)); ZOOMG.y = Math.min(0, Math.max(h - h * ZOOMG.k, ZOOMG.y));
+  Object.assign(z.style, {left: f.offsetLeft + 'px', top: f.offsetTop + 'px', width: f.offsetWidth + 'px', height: f.offsetHeight + 'px'});   // V124.39 : la photo a pu bouger (la liste au-dessus a changé) : les objets restent collés
+  if(ZOOMG.k < 1.02) ZOOMG.k = 1; const w = f.offsetWidth, h = f.offsetHeight; ZOOMG.x = Math.min(0, Math.max(w - w * ZOOMG.k, ZOOMG.x)); ZOOMG.y = Math.min(0, Math.max(h - h * ZOOMG.k, ZOOMG.y));
   const t = ZOOMG.k > 1.001 ? `translate(${ZOOMG.x}px,${ZOOMG.y}px) scale(${ZOOMG.k})` : ''; [f, z].forEach(e => { e.style.transformOrigin = '0 0'; e.style.transform = t; }); G.classList.toggle('zoome', ZOOMG.k > 1.001); }
 function zoomer(G, k, cx, cy){ const f = G.querySelector('.cq-fond'); if(!f) return; const r = f.getBoundingClientRect(), k1 = Math.max(1, Math.min(5, ZOOMG.k * k)), px = cx - r.left, py = cy - r.top;
   ZOOMG.x += px - px * k1 / ZOOMG.k; ZOOMG.y += py - py * k1 / ZOOMG.k; ZOOMG.k = k1; zoomPhoto(G); clearTimeout(SC3.zt); SC3.zt = setTimeout(() => rendu3D(G), 150); }
@@ -7603,6 +7604,7 @@ async function vignettes3D(){ const v = document.getElementById('plancheVoile');
     let r = null; try{ r = await peindre3D(im, z.offsetWidth || 160, z.offsetHeight || 107, 2); }catch(e){ console.warn('vignettes3D', e); window.__err3d = String(e && e.stack || e); } const old = z.querySelector('img.cq-gl'); if(!r){ if(old) old.remove(); continue; }
     const i = old || document.createElement('img'); i.className = 'cq-gl'; i.alt = ''; i.src = r.cv.toDataURL('image/png'); i.style.filter = r.filtre; if(!old) z.insertBefore(i, z.firstChild); } }
 document.addEventListener('wheel', ev => { const G = ev.target.closest && ev.target.closest('#plancheVoile .pl-grand'); if(!G || !G.querySelector('.cq-cal.cq-grand')) return;
+  if(!ev.target.closest('.cq-fond, .cq-cal.cq-grand')) return;   // V124.39 (Luc : « la molette sur la zone des indices […] agrandit et réduit l'image ») : hors de la photo, la molette fait défiler
   const el = ev.target.closest('.cq-3d.cq-ed'); ev.preventDefault();
   if(el){ const im = trouver(P.images, G.dataset.cur), c = (P.chapitres || []).find(x => x.id === im.chapitre), o = c && c.l3d && c.l3d.objets[+el.dataset.o3]; if(!o) return;
     o.t = +Math.min(4, Math.max(.03, o.t * (ev.deltaY > 0 ? .95 : 1.05))).toFixed(3); placerObjet3D(G, el); clearTimeout(SC3.wt); SC3.wt = setTimeout(() => changer(true), 500); return; }
@@ -8170,7 +8172,7 @@ function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector
   g.innerHTML = outils + `<button type="button" class="pl-gx" aria-label="Fermer">✕</button>${L.length > 1 && !(lieuG && PLED.on) ? '<button type="button" class="pl-nav pl-g" data-plnav="-1" aria-label="Image précédente">‹</button><button type="button" class="pl-nav pl-d" data-plnav="1" aria-label="Image suivante">›</button>' : ''}<img alt="" class="cq-fond" src="${esc(srcHD(im))}">${lieuG ? `<div class="cq-cal cq-grand">${htmlCalques(im, PLED.on)}</div>` : ''}<p>${esc(im.nom)}</p><small>${k + 1} sur ${L.length}</small>`; g.hidden = false;
   [...g.querySelectorAll('.pl-gout, .plix-l')].forEach((e, i) => { if(garde[i]) e.scrollTop = garde[i]; majDeborde(e); e.addEventListener('scroll', () => majDeborde(e), {passive: true}); });
   if(lieuG){ const f = g.querySelector('.cq-fond'); const cale = () => caleCalques(g); f.complete ? cale() : f.addEventListener('load', cale);
-    if(!g.__ro){ g.__ro = new ResizeObserver(() => { const f2 = g.querySelector('.cq-fond'); if(f2 && f2.complete) caleCalques(g); }); } g.__ro.disconnect(); g.__ro.observe(f); g.__ro.observe(g); } }
+    if(!g.__ro){ g.__ro = new ResizeObserver(() => { const f2 = g.querySelector('.cq-fond'); if(f2 && f2.complete) caleCalques(g); }); } g.__ro.disconnect(); g.__ro.observe(f); g.__ro.observe(g); g.querySelectorAll('.pl-gout, .o3-cartes, .plix-l').forEach(x => g.__ro.observe(x)); } }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-plixplus]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); const r = b.closest('.plix-i'); r && r.classList.toggle('plus-ouvert'); }, true);   // V124.24 : « 🧽 Effacer ce qui reste du décor » rangé derrière ⋯ (Luc : « je ne veux pas que ça soit mis en évidence »)
 document.addEventListener('input', ev => { const a = ev.target.closest && ev.target.closest('[data-o3nom]'); if(!a) return; const G = a.closest('.pl-grand'), im = trouver(P.images, G.dataset.cur), c = (P.chapitres || []).find(x => x.id === im.chapitre), o = c && c.l3d && c.l3d.objets[+a.dataset.o3nom];
   if(!o) return; o.nom = a.textContent.trim() || o.nom; clearTimeout(SC3.nt); SC3.nt = setTimeout(() => changer(true), 700); });
