@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 126800;
+const V_ATELIER = 126900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7254,7 +7254,8 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
     const W = c.width, H = c.height, f = (AMB_FILTRE[String(amb).split(' — ')[0]] || '');
     const imP = panoDe(g, amb); for(const o of L){ if(imP && estFondu(o, imP)) continue; const q = projPano(M.pano, [o.x, o.y, o.z]), dx = o.x - M.pano.x, dy = o.y - M.pano.y, az = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
       if(o.glb){ try{ const h = Math.hypot(dx, dy), pit = Math.atan2(o.z + (o.mur ? 0 : o.t * .25) - M.pano.z, h) * 180 / Math.PI, fov = Math.min(80, Math.max(6, 2.6 * Math.atan2(o.t, q.d) * 180 / Math.PI)), S = 512;   // V124.28 : le vrai objet 3D, vu depuis le centre du 360°
-          const r = await peindre3D(null, S, S, 1, {cam: {x: M.pano.x, y: M.pano.y, z: M.pano.z, dir: az, p: pit, fov}, ch: g.chap, amb: String(amb), seul: o});
+          let te = null; try{ const ph = {w: 128, h: 64}, c2 = document.createElement('canvas'); c2.width = 128; c2.height = 64; const g2 = c2.getContext('2d'); g2.drawImage(tx, 0, 0, 128, 64); ph.d = g2.getImageData(0, 0, 128, 64).data; const ru = fov / 360 / 2; te = teinteDe(ph, [q.u - ru, q.v - ru * 2, q.u + ru, q.v + ru * 2]); }catch(er){}
+          const r = await peindre3D(null, S, S, 1, {cam: {x: M.pano.x, y: M.pano.y, z: M.pano.z, dir: az, p: pit, fov}, ch: g.chap, amb: String(amb), seul: o, teinte: te});
           if(r){ const lp = W * fov / 360, x = q.u * W - lp / 2 + (((az / 360 + .5) % 1) - q.u) * W, y = (.5 - pit / 180) * H - lp / 2; cg.save(); cg.filter = r.filtre; [0, -W, W].forEach(s0 => cg.drawImage(r.cv, x + s0, y, lp, lp)); cg.restore(); continue; } }catch(er){} }
       const e = vuePanoObj(M, o);
       if(!e) continue; let i; try{ i = await chargerIm(srcImage(e)); }catch(er){ continue; }
@@ -7561,17 +7562,31 @@ async function peindre3D(im, W, H, pr, opt){   // V124.26 : UNE seule façon de 
   const L = (c.l3d.objets || []).filter(o => o.glb && (opt.seul ? o === opt.seul : !estFondu(o, im))); if(!L.length) return null; const T = (await troisJS()).m; await Promise.all(L.map(sceneObjet));
   const cam = opt.cam || M.cotes[String(parseInt(b.cote, 10))]; if(!cam) return null; const B = camB(cam, opt.cam ? W / H : M.ratio);
   if(!SC3.R){ SC3.R = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); SC3.R.outputColorSpace = T.SRGBColorSpace; } const R = SC3.R; R.setPixelRatio(1); R.setSize(Math.round(W * pr), Math.round(H * pr), false);
-  const S = new T.Scene(); S.add(new T.HemisphereLight(0xfff2dc, 0x4a3828, 2.1)); const sol = new T.DirectionalLight(0xfff0d8, 1.6); sol.position.set(-B.C[0] - 2, B.C[1] + 1, 6); S.add(sol);
+  const S = new T.Scene(), hemi = new T.HemisphereLight(0xfff2dc, 0x4a3828, 2.1), sol = new T.DirectionalLight(0xfff0d8, 1.6); S.add(hemi); sol.position.set(-B.C[0] - 2, B.C[1] + 1, 6); S.add(sol);
   const ks = Object.keys(M.cotes).sort(), d1 = (M.cotes[ks[0]] || {}).dir || 0, rac = new T.Group(); rac.scale.x = -1; S.add(rac);   // la maquette est « main gauche » : on la retourne (et la caméra), l'objet est retourné deux fois
   const grs = L.map(o => { const X = SC3[o.id], gr = new T.Group(), inn = new T.Group(); inn.add(X.obj.clone()); inn.rotation.x = Math.PI / 2;
     const s = o.t / Math.max(X.taille.x, o.mur ? X.taille.y : X.taille.z, .0001); inn.scale.set(-s, s, s); gr.add(inn); gr.rotation.z = (d1 + 180 + (o.rot || 0)) * Math.PI / 180;
     if(o.mur) gr.position.set(o.x, o.y, o.z - X.taille.y * s / 2); else gr.position.set(o.x, o.y, o.z); rac.add(gr); return [o, gr]; });
   const C = new T.PerspectiveCamera(2 * Math.atan(B.H / 2 / B.F) * 180 / Math.PI, 1 / B.H, .03, 60); C.position.set(-B.C[0], B.C[1], B.C[2]); C.up.set(-B.u[0], B.u[1], B.u[2]); C.lookAt(-B.C[0] - B.f[0], B.C[1] + B.f[1], B.C[2] + B.f[2]); C.updateProjectionMatrix();
-  R.render(S, C); S.updateMatrixWorld(true); const boites = {};
+  S.updateMatrixWorld(true); const boites = {};
   grs.forEach(([o, gr]) => { const bx = new T.Box3().setFromObject(gr); let u0 = 9, v0 = 9, u1 = -9, v1 = -9;
     for(const x of [bx.min.x, bx.max.x]) for(const y of [bx.min.y, bx.max.y]) for(const z of [bx.min.z, bx.max.z]){ const q = new T.Vector3(x, y, z).project(C); const u = (q.x + 1) / 2, v = (1 - q.y) / 2; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
     boites[o.id] = [u0, v0, u1, v1]; });
-  return {cv: R.domElement, filtre: (AMB_FILTRE[b.amb.split(' — ')[0]] || '') + ' drop-shadow(2px 5px 4px rgba(30,20,10,.5))', boites, L}; }
+  /* V124.29 (Luc : « tu n'as qu'à faire calculer la lumière, vu que c'est gratuit ») : la lumière de chaque objet vient de LA PHOTO, autour de lui (sa clarté et sa couleur),
+     au lieu d'un filtre fixe par ambiance : chaque objet est éclairé à part, puis tous sont réunis. */
+  const pho = opt.teinte ? null : await photoPetite(im), out = document.createElement('canvas'); out.width = R.domElement.width; out.height = R.domElement.height; const og = out.getContext('2d');
+  grs.forEach(([o, gr]) => { grs.forEach(([, g2]) => { g2.visible = g2 === gr; }); const bx = boites[o.id], te = opt.teinte || (pho ? teinteDe(pho, bx) : null);
+    if(te){ const k = Math.max(.22, Math.min(1.7, te.l / .42)), m = Math.max(te.r, te.g, te.b, 1), col = new T.Color((.5 + .5 * te.r / m), (.5 + .5 * te.g / m), (.5 + .5 * te.b / m));
+      hemi.color.copy(col); hemi.groundColor.copy(col).multiplyScalar(.35); hemi.intensity = 2.1 * k; sol.color.copy(col); sol.intensity = 1.6 * k; }
+    R.render(S, C); og.drawImage(R.domElement, 0, 0); });
+  return {cv: out, filtre: (pho || opt.teinte ? '' : (AMB_FILTRE[b.amb.split(' — ')[0]] || '')) + ' drop-shadow(2px 5px 4px rgba(30,20,10,.5))', boites, L}; }
+const PHO = {};
+async function photoPetite(im){ if(!im) return null; const k = im.id + '|' + (im.fichier || ''); if(PHO[k]) return PHO[k]; try{ const i = await chargerIm(srcImage(im)), c = document.createElement('canvas'); c.width = 96; c.height = Math.round(96 * i.naturalHeight / i.naturalWidth);
+  const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(i, 0, 0, c.width, c.height); return PHO[k] = {w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data}; }catch(e){ return null; } }
+function teinteDe(ph, bx){   // la clarté et la couleur moyennes de la photo autour de l'objet (sa boîte, élargie)
+  const cu = (bx[0] + bx[2]) / 2, cv = (bx[1] + bx[3]) / 2, ru = Math.max(.06, (bx[2] - bx[0]) * 1.6), rv = Math.max(.06, (bx[3] - bx[1]) * 1.6); let r = 0, g = 0, b = 0, n = 0;
+  for(let y = Math.max(0, Math.floor((cv - rv) * ph.h)); y < Math.min(ph.h, Math.ceil((cv + rv) * ph.h)); y++) for(let x = Math.max(0, Math.floor((cu - ru) * ph.w)); x < Math.min(ph.w, Math.ceil((cu + ru) * ph.w)); x++){ const i = (y * ph.w + x) * 4; r += ph.d[i]; g += ph.d[i + 1]; b += ph.d[i + 2]; n++; }
+  if(!n) return null; r /= n; g /= n; b /= n; return {r, g, b, l: (.2126 * r + .7152 * g + .0722 * b) / 255}; }
 async function rendu3D(G){ if(!G || !G.isConnected) return; const im = trouver(P.images, G.dataset.cur), z = G.querySelector('.cq-cal.cq-grand'); if(!z) return;
   const jeton = SC3.j = (SC3.j || 0) + 1, W = z.offsetWidth, H = z.offsetHeight; let r = null; try{ r = W && H ? await peindre3D(im, W, H, Math.min(3, (devicePixelRatio || 1) * ZOOMG.k)) : null; }catch(e){ r = null; }
   if(jeton !== SC3.j || !G.isConnected) return; let cv = z.querySelector('canvas.cq-gl'); if(!r){ if(cv) cv.remove(); return; }
