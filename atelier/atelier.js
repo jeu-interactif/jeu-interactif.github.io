@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 127100;
+const V_ATELIER = 127200;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7578,7 +7578,7 @@ async function peindre3D(im, W, H, pr, opt){   // V124.26 : UNE seule façon de 
      au lieu d'un filtre fixe par ambiance : chaque objet est éclairé à part, puis tous sont réunis. */
   const pho = opt.teinte ? null : await photoPetite(im), out = document.createElement('canvas'); out.width = R.domElement.width; out.height = R.domElement.height; const og = out.getContext('2d');
   grs.forEach(([o, gr]) => { grs.forEach(([, g2]) => { g2.visible = g2 === gr; }); const bx = boites[o.id], te = opt.teinte || (pho ? teinteDe(pho, bx) : null);
-    if(te){ const k = Math.max(.22, Math.min(1.7, te.l / .42)), m = Math.max(te.r, te.g, te.b, 1), col = new T.Color((.5 + .5 * te.r / m), (.5 + .5 * te.g / m), (.5 + .5 * te.b / m));
+    if(te){ const k = Math.max(.12, Math.min(1.6, Math.pow(te.l / .5, 1.6))), m = Math.max(te.r, te.g, te.b, 1), col = new T.Color((.25 + .75 * te.r / m), (.25 + .75 * te.g / m), (.25 + .75 * te.b / m));
       hemi.color.copy(col); hemi.groundColor.copy(col).multiplyScalar(.35); hemi.intensity = 2.1 * k; sol.color.copy(col); sol.intensity = 1.6 * k; }
     R.render(S, C); og.drawImage(R.domElement, 0, 0); });
   return {cv: out, filtre: (pho || opt.teinte ? '' : (AMB_FILTRE[b.amb.split(' — ')[0]] || '')) + ' drop-shadow(2px 5px 4px rgba(30,20,10,.5))', boites, L}; }
