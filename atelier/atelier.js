@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 125100;
+const V_ATELIER = 125200;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7246,7 +7246,18 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
   const viser = () => { Pi = Math.max(-1.45, Math.min(1.45, Pi)); if(!anim) anim = requestAnimationFrame(tour); };
   const dessin = () => { if(!pret || !cv.isConnected) return; const w = cv.clientWidth * devicePixelRatio, h = cv.clientHeight * devicePixelRatio; if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h); gl.uniform2f(U('r'), w, h); gl.uniform1f(U('yaw'), yaw); gl.uniform1f(U('pitch'), pitch); gl.uniform1f(U('fov'), fov); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); majIx(); };
-  const tx = new Image(); tx.crossOrigin = 'anonymous'; tx.onload = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tx);
+  /* V124.12 (Luc : « sur la vue 360 […] ce n'est pas bien posé […] une petite modification entre le mouvement de la table et le mouvement de la bougie ») : les éléments
+     ne sont plus posés PAR-DESSUS la vue, ils sont peints DANS l'image du 360° (à leur place, à leur taille, à la lumière de l'ambiance) : ils bougent exactement avec la pièce. */
+  const composer = async () => { const M = est3D(g.chap) ? await maqCharge(g.chap) : null, ch3 = (P.chapitres || []).find(x => x.id === g.chap), L = (M && M.pano && ch3 && ch3.l3d && ch3.l3d.objets) || [];
+    if(!L.length) return tx; const c = document.createElement('canvas'); c.width = tx.naturalWidth; c.height = tx.naturalHeight; const cg = c.getContext('2d'); cg.drawImage(tx, 0, 0);
+    const W = c.width, H = c.height, f = (AMB_FILTRE[String(amb).split(' — ')[0]] || '');
+    for(const o of L){ const q = projPano(M.pano, [o.x, o.y, o.z]), dx = o.x - M.pano.x, dy = o.y - M.pano.y, az = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+      let best = null, bd = 999; Object.keys(o.vues || {}).forEach(kk => { const cam = M.cotes[kk], e = trouver(P.images, o.vues[kk]); if(!cam || !e) return; const d = Math.abs(((cam.dir - az) % 360 + 540) % 360 - 180); if(d < bd){ bd = d; best = e; } });
+      const e = best || trouver(P.images, o.el); if(!e) continue; let i; try{ i = await chargerIm(srcImage(e)); }catch(er){ continue; }
+      const lp = o.t / q.d * W / (2 * Math.PI), hp = lp * i.naturalHeight / i.naturalWidth, x = q.u * W - lp / 2, y = q.v * H - (o.mur ? hp / 2 : hp * .96);
+      cg.save(); cg.filter = (f + ' drop-shadow(2px 4px 3px rgba(30,20,10,.45))').trim(); [0, -W, W].forEach(s0 => cg.drawImage(i, x + s0, y, lp, hp)); cg.restore(); }
+    return c; };
+  const tx = new Image(); tx.crossOrigin = 'anonymous'; tx.onload = async () => { let src = tx; try{ src = await composer(); }catch(er){} const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); pret = true; dessin(); };
   tx.src = srcImage(im); const lim = () => { fov = Math.max(.6, Math.min(1.7, fov)); dessin(); };
   const pts = new Map(); let d0 = 0, f0 = fov;
@@ -7285,7 +7296,7 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
       let best = null, bd = 999; Object.keys(o.vues || {}).forEach(kk => { const cam = M.cotes[kk], e = trouver(P.images, o.vues[kk]); if(!cam || !e) return; const d = Math.abs(((cam.dir - az) % 360 + 540) % 360 - 180); if(d < bd){ bd = d; best = e; } });
       const e = best || trouver(P.images, o.el); return e ? `<img alt="" draggable="false" class="${o.mur ? 'mur' : ''}" data-k="${k}" data-u="${q.u}" data-v="${q.v}" data-d="${q.d}" data-t="${o.t}" src="${esc(srcImage(e))}" style="filter:${filtre}">` : '<i></i>'; }).join('');
     const px = cv.clientHeight / 2 / Math.tan(fov / 2); obj.querySelectorAll('img').forEach(e => { const q = ecran(+e.dataset.u, +e.dataset.v); e.hidden = !q; if(q){ e.style.left = q[0] + 'px'; e.style.top = q[1] + 'px'; e.style.width = (+e.dataset.t) / (+e.dataset.d) * px + 'px'; } }); };
-  majIx = () => { try{ majObj(); }catch(er){} if(pan.hidden){ if(cal.childElementCount) cal.innerHTML = ''; return; } const L = ixL();
+  majIx = () => { if(pan.hidden){ if(cal.childElementCount) cal.innerHTML = ''; return; } const L = ixL();
     if(cal.childElementCount !== L.length){ cal.innerHTML = L.map((x, k) => `<span class="pano-pt" data-k="${k}" data-n="${k + 1}"></span>`).join(''); }
     const px = cv.clientHeight / 2 / Math.tan(fov / 2);   // V123.92 : l'anneau a la taille de la zone à toucher
     L.forEach((x, k) => { const e = cal.children[k], q = ecran(x.u, x.v); if(!e) return; e.hidden = !q; if(q){ const d = Math.max(22, 2 * (x.r || 7) * Math.PI / 180 * px); e.style.left = q[0] + 'px'; e.style.top = q[1] + 'px'; e.style.width = e.style.height = d + 'px'; } }); };
