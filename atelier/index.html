@@ -1140,13 +1140,13 @@ details.md-p:not([open]) > summary{cursor:zoom-in}
 .plix-l{flex-basis:100%;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.55);border-radius:10px;padding:8px 10px;max-height:38vh;overflow:auto;scrollbar-width:none}.plix-i{display:flex;gap:8px;align-items:flex-start}.plix-i>div{flex:1}.plix-n{background:#f3d27a;color:#222;border-radius:9px;padding:0 7px;font-size:12px}.plix-nom{font-weight:600}.plix-tx{opacity:.8;font-size:13px;min-height:1.2em}.plix-tx:empty::before{content:attr(data-ph);opacity:.55;font-style:italic}.cq-tx{font:inherit;width:min(260px,60vw);background:rgba(255,255,255,.1);color:inherit;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:2px 6px;resize:vertical}
 .cq-cal img.cq.cq-3d{transform:translate(-50%,-96%)}.cq-cal img.cq.cq-3d.mur{transform:translate(-50%,-50%)}.pl-grand img.cq.cq-3d.prise{outline-color:#fff;cursor:grabbing}
 .pl-gout .pl-mod{font-size:15px;padding:8px 16px;background:#1b5e74;color:#fff;border-color:transparent}.pl-gout .pl-save{background:#2f7d4f;color:#fff;border-color:transparent;font-weight:600}.pl-mod-aide{align-self:center;font-size:12.5px;opacity:.75}.prep-ia{border-color:#7fd1c0 !important}
-#ia3d{position:fixed;right:16px;bottom:16px;width:min(420px,calc(100vw - 32px));max-height:min(70vh,640px);z-index:9990;display:flex;flex-direction:column;background:rgba(24,30,34,.97);color:#fff;border:1px solid rgba(127,209,192,.55);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);font:15px/1.4 system-ui,sans-serif}#ia3d[hidden]{display:none}
-.ia3d-t{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.12)}.ia3d-t small{opacity:.65;flex:1}.ia3d-t .pl-x{position:static;width:32px;height:32px;font-size:16px}
-.ia3d-m{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}.ia3d-m::-webkit-scrollbar{display:none}
-.ia3d-user{align-self:flex-end;background:#1b5e74;border-radius:12px 12px 2px 12px;padding:7px 11px;max-width:85%}.ia3d-assistant{align-self:flex-start;background:rgba(255,255,255,.08);border-radius:12px 12px 12px 2px;padding:7px 11px;max-width:92%}.ia3d-att{opacity:.6}
-.ia3d-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:7px}.ia3d-act span{font-size:12.5px;opacity:.65}.ia3d-ok{background:#2f7d4f !important;color:#fff !important;border-color:transparent !important}.ia3d-fait{margin-top:6px;font-size:13px;color:#a8e0c8}
-.ia3d-s{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.12)}.ia3d-s textarea{flex:1;resize:none;font:inherit;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 8px}
-.ia3d-autres{background:none;border:none;color:inherit;opacity:.6;font-size:12.5px;padding:0 12px 10px;text-align:left;cursor:pointer;text-decoration:underline}
+#ia3d{position:fixed;right:16px;top:16px;bottom:16px;width:min(480px,calc(100vw - 32px));z-index:9990;display:flex;flex-direction:column;background:var(--bg,#101719);color:var(--ink,#fff);border:1px solid var(--line,#ffffff22);border-radius:18px;box-shadow:0 12px 48px rgba(0,0,0,.6)}#ia3d[hidden]{display:none}
+@media (max-width:640px){#ia3d{left:0;right:0;bottom:0;top:auto;height:88vh;width:auto;border-radius:18px 18px 0 0}}
+.ia3d-t{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line,#ffffff22)}.ia3d-t b{font:600 17px/1.2 inherit}.ia3d-t small{color:var(--soft,#aaa);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ia3d-t .pl-x{position:static;width:34px;height:34px;font-size:16px}
+#ia3d .ia3d-m{padding:18px 14px 8px;gap:14px;scrollbar-width:none}#ia3d .ia3d-m::-webkit-scrollbar{display:none}#ia3d .ds-accueil h2{font-size:28px}
+@media (min-width:1000px){body:has(#ia3d:not([hidden])) .pl-voile{right:500px}}
+.ia3d-s{padding:8px 12px 14px}#ia3d .ds-boite{border-radius:22px}
+.ia3d-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;white-space:normal}.ia3d-act span{font-size:12.5px;color:var(--soft,#aaa)}.ia3d-ok{background:var(--acc,#7fd1c0) !important;color:#0b1513 !important;border-color:transparent !important}.ia3d-fait{margin-top:6px;font-size:13px;color:var(--acc,#7fd1c0);white-space:normal}
 .pl-grand img.cq.cq-ed{pointer-events:auto;cursor:grab;touch-action:none;outline:1px dashed rgba(255,255,255,.55);outline-offset:3px}
 .cq-out{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:8px;font-size:13px}
 .pano{position:relative;width:94%;height:78%;border-radius:10px;overflow:hidden}.pano-fsb{display:none}.pano:fullscreen{width:100%;height:100%;border-radius:0;background:#000}.pano:fullscreen .pano-fsb{display:flex;gap:10px;position:absolute;top:max(12px,env(safe-area-inset-top));right:12px}.pano-fsb button{width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:22px}.pano canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
@@ -1660,7 +1660,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V123.100</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V124</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1685,7 +1685,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=123100"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2002,19 +2002,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=123100"></script>
-<script src="qr.js?v=123100"></script>
+<script src="../decors/manoir.js?v=124"></script>
+<script src="qr.js?v=124"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=123100"></script>
-<script src="../moteur/sons.js?v=123100"></script>
-<script src="../moteur/parcours.js?v=123100"></script>
-<script src="../moteur/ecran.js?v=123100"></script>
-<script src="../moteur/projet.js?v=123100"></script>
-<script src="stock.js?v=123100"></script>
-<script src="../moteur/retour.js?v=123100"></script>
-<script src="../moteur/pochette.js?v=123100"></script>
-<script src="../moteur/animatique.js?v=123100"></script>
-<script src="../moteur/croquis.js?v=123100"></script>
-<script src="atelier.js?v=123100"></script>
+<script src="../moteur/enigmes.js?v=124"></script>
+<script src="../moteur/sons.js?v=124"></script>
+<script src="../moteur/parcours.js?v=124"></script>
+<script src="../moteur/ecran.js?v=124"></script>
+<script src="../moteur/projet.js?v=124"></script>
+<script src="stock.js?v=124"></script>
+<script src="../moteur/retour.js?v=124"></script>
+<script src="../moteur/pochette.js?v=124"></script>
+<script src="../moteur/animatique.js?v=124"></script>
+<script src="../moteur/croquis.js?v=124"></script>
+<script src="atelier.js?v=124"></script>
 </body>
 </html>
