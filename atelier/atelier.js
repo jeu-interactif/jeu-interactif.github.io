@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 126500;
+const V_ATELIER = 126600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7397,7 +7397,7 @@ function htmlCalques(im, edit){ const b = baseDe(im), o3 = b ? objets3D(im, edit
 let MAJV = 0;
 function majVignettes(){ clearTimeout(MAJV); MAJV = setTimeout(() => { const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return;
   v.querySelectorAll('.pl-im[data-plv]').forEach(btn => { const im = trouver(P.images, btn.dataset.plv); if(!im) return; const h = htmlCalques(im), old = btn.querySelector(':scope > .cq-cal');
-    if(old) old.remove(); if(h) btn.insertAdjacentHTML('beforeend', h); }); }, 90); }
+    if(old) old.remove(); if(h) btn.insertAdjacentHTML('beforeend', h); }); vignettes3D(); }, 90); }
 function caleCalques(G){ const f = G.querySelector('.cq-fond'), z = G.querySelector('.cq-cal.cq-grand'); if(!f || !z) return;   // V124.20 : la place SANS le zoom (offset*), suivie par un ResizeObserver
   Object.assign(z.style, {left: f.offsetLeft + 'px', top: f.offsetTop + 'px', width: f.offsetWidth + 'px', height: f.offsetHeight + 'px'}); const inner = z.querySelector('.cq-cal'); if(inner) inner.style.inset = '0';
   zoomPhoto(G); rendu3D(G); }
@@ -7553,20 +7553,32 @@ function zoomer(G, k, cx, cy){ const f = G.querySelector('.cq-fond'); if(!f) ret
 async function sceneObjet(o){ if(SC3[o.id] && SC3[o.id].glb === o.glb) return SC3[o.id]; await glbDe(o); const {m: T, L} = await troisJS(), g = await new Promise((ok, ko) => new L().parse(GLB[o.id].slice(0), '', ok, ko)), obj = g.scene;
   const b = new T.Box3().setFromObject(obj), c = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()); obj.position.set(-c.x, -b.min.y, -c.z);   // pied au sol, centré
   return SC3[o.id] = {glb: o.glb, obj, taille: z}; }
-async function rendu3D(G){ if(!G || !G.isConnected) return; const im = trouver(P.images, G.dataset.cur), b = im && baseDe(im), c = im && (P.chapitres || []).find(x => x.id === im.chapitre), M = im && maqDe(im.chapitre), z = G.querySelector('.cq-cal.cq-grand');
-  const L = (c && c.l3d && c.l3d.objets || []).filter(o => o.glb && !estFondu(o, im)); let cv = z && z.querySelector('canvas.cq-gl'); if(!z || !b || !M || !L.length){ if(cv) cv.remove(); return; }
-  const jeton = SC3.j = (SC3.j || 0) + 1; let T; try{ T = (await troisJS()).m; await Promise.all(L.map(sceneObjet)); }catch(e){ return; } if(jeton !== SC3.j || !G.isConnected) return;
-  const k = parseInt(b.cote, 10), cam = M.cotes[String(k)]; if(!cam) return; const B = camB(cam, M.ratio), W = z.offsetWidth, H = z.offsetHeight; if(!W || !H) return;
-  if(!G.__r3){ G.__r3 = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); G.__r3.outputColorSpace = T.SRGBColorSpace; G.__r3.domElement.className = 'cq-gl'; }
-  const R = G.__r3; cv = R.domElement; if(cv.parentElement !== z) z.insertBefore(cv, z.firstChild); R.setPixelRatio(Math.min(3, (devicePixelRatio || 1) * ZOOMG.k)); R.setSize(W, H, false);
+async function peindre3D(im, W, H, pr){   // V124.26 : UNE seule façon de dessiner les objets 3D d'une photo (la grande ET ses aperçus) ; rend {cv, filtre, boites}
+  const b = im && baseDe(im), c = im && (P.chapitres || []).find(x => x.id === im.chapitre), M = im && maqDe(im.chapitre); if(!b || !M || !c || !c.l3d) return null;
+  const L = (c.l3d.objets || []).filter(o => o.glb && !estFondu(o, im)); if(!L.length) return null; const T = (await troisJS()).m; await Promise.all(L.map(sceneObjet));
+  const k = parseInt(b.cote, 10), cam = M.cotes[String(k)]; if(!cam) return null; const B = camB(cam, M.ratio);
+  if(!SC3.R){ SC3.R = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); SC3.R.outputColorSpace = T.SRGBColorSpace; } const R = SC3.R; R.setPixelRatio(1); R.setSize(Math.round(W * pr), Math.round(H * pr), false);
   const S = new T.Scene(); S.add(new T.HemisphereLight(0xfff2dc, 0x4a3828, 2.1)); const sol = new T.DirectionalLight(0xfff0d8, 1.6); sol.position.set(-B.C[0] - 2, B.C[1] + 1, 6); S.add(sol);
   const ks = Object.keys(M.cotes).sort(), d1 = (M.cotes[ks[0]] || {}).dir || 0, rac = new T.Group(); rac.scale.x = -1; S.add(rac);   // la maquette est « main gauche » : on la retourne (et la caméra), l'objet est retourné deux fois
-  L.forEach(o => { const X = SC3[o.id], gr = new T.Group(), inn = new T.Group(); inn.add(X.obj.clone()); inn.rotation.x = Math.PI / 2;   // le modèle (y en haut) → la pièce (z en haut)
-    const s = o.t / Math.max(X.taille.x, o.mur ? X.taille.y : X.taille.z, .0001); inn.scale.set(-s, s, s); gr.add(inn);
-    gr.rotation.z = (d1 + 180 + (o.rot || 0)) * Math.PI / 180;   // sa face regarde la caméra du 1er côté, puis sa rotation
-    if(o.mur){ gr.position.set(o.x, o.y, o.z - X.taille.y * s / 2); } else gr.position.set(o.x, o.y, o.z); rac.add(gr); });
+  const grs = L.map(o => { const X = SC3[o.id], gr = new T.Group(), inn = new T.Group(); inn.add(X.obj.clone()); inn.rotation.x = Math.PI / 2;
+    const s = o.t / Math.max(X.taille.x, o.mur ? X.taille.y : X.taille.z, .0001); inn.scale.set(-s, s, s); gr.add(inn); gr.rotation.z = (d1 + 180 + (o.rot || 0)) * Math.PI / 180;
+    if(o.mur) gr.position.set(o.x, o.y, o.z - X.taille.y * s / 2); else gr.position.set(o.x, o.y, o.z); rac.add(gr); return [o, gr]; });
   const C = new T.PerspectiveCamera(2 * Math.atan(B.H / 2 / B.F) * 180 / Math.PI, 1 / B.H, .03, 60); C.position.set(-B.C[0], B.C[1], B.C[2]); C.up.set(-B.u[0], B.u[1], B.u[2]); C.lookAt(-B.C[0] - B.f[0], B.C[1] + B.f[1], B.C[2] + B.f[2]); C.updateProjectionMatrix();
-  R.render(S, C); cv.style.filter = (AMB_FILTRE[b.amb.split(' — ')[0]] || '') + ' drop-shadow(2px 5px 4px rgba(30,20,10,.5))'; }
+  R.render(S, C); S.updateMatrixWorld(true); const boites = {};
+  grs.forEach(([o, gr]) => { const bx = new T.Box3().setFromObject(gr); let u0 = 9, v0 = 9, u1 = -9, v1 = -9;
+    for(const x of [bx.min.x, bx.max.x]) for(const y of [bx.min.y, bx.max.y]) for(const z of [bx.min.z, bx.max.z]){ const q = new T.Vector3(x, y, z).project(C); const u = (q.x + 1) / 2, v = (1 - q.y) / 2; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    boites[o.id] = [u0, v0, u1, v1]; });
+  return {cv: R.domElement, filtre: (AMB_FILTRE[b.amb.split(' — ')[0]] || '') + ' drop-shadow(2px 5px 4px rgba(30,20,10,.5))', boites, L}; }
+async function rendu3D(G){ if(!G || !G.isConnected) return; const im = trouver(P.images, G.dataset.cur), z = G.querySelector('.cq-cal.cq-grand'); if(!z) return;
+  const jeton = SC3.j = (SC3.j || 0) + 1, W = z.offsetWidth, H = z.offsetHeight; let r = null; try{ r = W && H ? await peindre3D(im, W, H, Math.min(3, (devicePixelRatio || 1) * ZOOMG.k)) : null; }catch(e){ r = null; }
+  if(jeton !== SC3.j || !G.isConnected) return; let cv = z.querySelector('canvas.cq-gl'); if(!r){ if(cv) cv.remove(); return; }
+  if(!cv){ cv = document.createElement('canvas'); cv.className = 'cq-gl'; z.insertBefore(cv, z.firstChild); } cv.width = r.cv.width; cv.height = r.cv.height; const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(r.cv, 0, 0); cv.style.filter = r.filtre;
+  // la poignée (invisible) prend exactement la place de l'objet dessiné : on le prend et on le tourne là où on le voit
+  const c = (P.chapitres || []).find(x => x.id === im.chapitre); z.querySelectorAll('.cq-3d.cq-glb').forEach(el => { const o = c.l3d.objets[+el.dataset.o3], bx = o && r.boites[o.id]; if(!bx) return;
+    const m = .02; Object.assign(el.style, {left: (bx[0] - m) * 100 + '%', top: (bx[1] - m) * 100 + '%', width: (bx[2] - bx[0] + 2 * m) * 100 + '%', height: (bx[3] - bx[1] + 2 * m) * 100 + '%'}); el.classList.add('cale'); }); }
+async function vignettes3D(){ const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return; for(const btn of v.querySelectorAll('.pl-im[data-plv]')){ const im = trouver(P.images, btn.dataset.plv), z = btn.querySelector(':scope > .cq-cal'); if(!im || !z) continue;
+    let r = null; try{ r = await peindre3D(im, z.offsetWidth || 160, z.offsetHeight || 107, 2); }catch(e){} const old = z.querySelector('img.cq-gl'); if(!r){ if(old) old.remove(); continue; }
+    const i = old || document.createElement('img'); i.className = 'cq-gl'; i.alt = ''; i.src = r.cv.toDataURL('image/png'); i.style.filter = r.filtre; if(!old) z.insertBefore(i, z.firstChild); } }
 document.addEventListener('wheel', ev => { const G = ev.target.closest && ev.target.closest('#plancheVoile .pl-grand'); if(!G || !G.querySelector('.cq-cal.cq-grand')) return;
   const el = ev.target.closest('.cq-3d.cq-ed'); ev.preventDefault();
   if(el){ const im = trouver(P.images, G.dataset.cur), c = (P.chapitres || []).find(x => x.id === im.chapitre), o = c && c.l3d && c.l3d.objets[+el.dataset.o3]; if(!o) return;
@@ -7588,7 +7600,7 @@ document.addEventListener('pointerdown', ev => { const el = ev.target.closest &&
   const G = el.closest('.pl-grand'), im = trouver(P.images, G.dataset.cur), b = baseDe(im), c = (P.chapitres || []).find(x => x.id === im.chapitre), M = maqDe(im.chapitre), o = c && c.l3d && c.l3d.objets[+el.dataset.o3];
   if(!o || !M) return; if(o.fondu){ delete o.fondu.cle; defondre(); changer(true); plMontrer(G.closest('.pl-voile') || document.getElementById('plancheVoile'), G.dataset.cur); etat('« ' + o.nom + ' » se déplace : les photos reviennent comme avant ; « 🪄 Le poser proprement » quand il est à sa place.', 'ok'); return; }
   allumer(G, 'o' + el.dataset.o3); const B = camB(M.cotes[String(parseInt(b.cote, 10))], M.ratio), z = el.parentElement.getBoundingClientRect(), q0 = projCam(B, [o.x, o.y, o.z]);
-  const deux = TAP2.el === o.id && Date.now() - TAP2.t < 420; TAP2.el = o.id; TAP2.t = Date.now();
+  const deux = (TAP2.el === o.id && Date.now() - TAP2.t < 500) || ev.shiftKey || ev.button === 2; TAP2.el = o.id; TAP2.t = Date.now();
   if(deux){ const x0 = ev.clientX, r0 = o.rot || 0; el.classList.add('prise', 'tourne'); try{ el.setPointerCapture(ev.pointerId); }catch(e){} sablierGeste('↻ Il tourne : glisse à droite ou à gauche');
     el.onpointermove = e => { o.rot = ((Math.round(r0 + (e.clientX - x0) * .6) % 360) + 360) % 360; placerObjet3D(G, el); sablierGeste('↻ ' + o.rot + '°'); };
     el.onpointerup = el.onpointercancel = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; el.classList.remove('prise', 'tourne'); sablierGeste(); TAP2.el = null; changer(true); }; return; }
@@ -14284,3 +14296,4 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
     ro.observe(d); maj(d); });
   document.addEventListener('click', ev => { const f = ev.target.closest('[data-dsfl]'); if(!f) return; ev.stopPropagation(); const d = f.parentElement.querySelector(':scope > .ds-defile'); if(d) d.scrollBy({left: +f.dataset.dsfl * d.clientWidth * .8, behavior: 'smooth'}); }, true);
   let t = 0; new MutationObserver(() => { if(!t) t = requestAnimationFrame(() => { t = 0; brancher(); }); }).observe(document.body, {childList: true, subtree: true}); brancher(); })();
+document.addEventListener('contextmenu', ev => { if(ev.target.closest && ev.target.closest('.pl-grand .cq-3d.cq-ed')) ev.preventDefault(); }, true);   // V124.26 : clic droit maintenu sur un objet = le tourner
