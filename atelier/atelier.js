@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 125600;
+const V_ATELIER = 125700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -8329,7 +8329,7 @@ function rendreParametres(){   // V99 : la clé gardée sur le serveur du jeu, p
     + (tous ? '<p class="aide">Elle est gardée sur le serveur du jeu, jamais sur GitHub. Seul un appareil qui a ta clé GitHub de l’atelier peut s’en servir. Périmée : un message le dit, il faut en mettre une autre.</p>'
       : '<p class="aide">Elle reste sur cet appareil (jamais dans le jeu ni sur GitHub) et ne part que vers Anthropic. ' + (IA_SRV ? 'Avec la clé GitHub de l’atelier, elle peut suivre sur tous tes appareils.' : '') + '</p>')
     + (tous && S.refus ? '<p class="aide err">Le serveur ne reconnaît pas cette clé GitHub.</p>' : '')
-    + iaGuide() + oaHtml() + elHtml();
+    + iaGuide() + oaHtml() + elHtml() + trHtml();
 }
 /* V123.39 (Luc, 19/12 : « Je viens de créer une clé API ChatGPT. Dis-moi où est-ce que je peux la ranger. Il faudrait la mettre dans les mêmes zones que celle qu'on a déjà créée ») :
    la clé OpenAI, gardée sur le serveur du jeu comme celle d'Anthropic (jamais sur GitHub, jamais rendue) ; elle sert aux voix OpenAI de la Galerie des voix. */
@@ -8337,6 +8337,23 @@ let oaSrv = {vu: false, gardee: false, fin: '', pour: ''};
 /* V123.42 (Luc, 19/12 : « une zone pour Eleven Labs, pour conserver la clé API de Eleven Labs. Aussi bien dans l'atelier que dans nos échanges et que dans mon ordinateur ») :
    la clé ElevenLabs, gardée sur le serveur du jeu comme les autres (jamais sur GitHub, jamais rendue) ; copie sur l'ordinateur : Clés\elevenlabs_cle.json */
 let elSrv = {vu: false, gardee: false, fin: '', pour: ''};
+/* V124.17 (Luc, 20/12 : le vrai objet 3D, chez Tripo) : la clé Tripo, gardée sur le serveur du jeu comme les autres (jamais sur GitHub, jamais rendue). */
+let trSrv = {vu: false, gardee: false, fin: '', pour: ''};
+async function trEtat(){ if(!IA_SRV || !cle){ trSrv = {vu: true, gardee: false, fin: '', pour: cle}; return trSrv; }
+  try{ const r = await iaServeur('tripo-etat'); const d = r.ok ? await r.json() : {}; trSrv = {vu: true, gardee: !!d.gardee, fin: String(d.fin || ''), pour: cle};
+    if(trSrv.gardee){ try{ const r2 = await iaServeur('tripo-solde'); const d2 = await r2.json().catch(() => ({})); trSrv.solde = r2.ok ? d2.solde : null; trSrv.err = r2.ok ? '' : d2.erreur || ''; }catch(e){} } }
+  catch(e){ trSrv = {vu: true, gardee: false, fin: '', pour: cle, horsLigne: true}; } return trSrv; }
+function trHtml(){ const tous = !!(cle && IA_SRV), S = trSrv;
+  if(tous && (!S.vu || S.pour !== cle)){ trEtat().then(rendreParametres); return '<h3 class="q-partie-t">La clé Tripo (objets en 3D)</h3><p class="aide">…</p>'; }
+  return '<h3 class="q-partie-t">La clé Tripo (objets en 3D)</h3>'
+    + (!tous ? '<p class="aide">Elle se garde sur le serveur du jeu : ouvre l’atelier avec ta clé GitHub de l’atelier.</p>'
+      : S.gardee ? `<p class="aide">🔑 Gardée pour tous tes appareils (…${esc(S.fin)})${S.solde != null ? ' · crédits Tripo : ' + esc(String(S.solde)) : S.err ? ' · ' + esc(S.err) : ''}</p><div class="rangee"><button type="button" class="petit" id="trRetirer">Retirer</button></div>`
+      : '<label class="champ"><span class="lib">La clé</span><input type="password" id="trCle" autocomplete="off" spellcheck="false" placeholder="tsk_…"></label><div class="rangee"><button type="button" class="petit" id="trGarder">Garder pour tous mes appareils</button></div>')
+    + '<p class="aide">Elle sert à faire de VRAIS objets en 3D (un objet qu’on tourne à 360°, vu sous l’angle exact de chaque photo). Gardée sur le serveur du jeu, jamais sur GitHub ; seul un appareil qui a ta clé GitHub de l’atelier peut s’en servir.</p>'
+    + '<h3 class="q-partie-t">Obtenir une clé chez Tripo, pas à pas</h3><ol class="ia-guide">'
+    + '<li>Ouvre <a href="https://platform.tripo3d.ai/api-keys" target="_blank" rel="noopener">platform.tripo3d.ai ➜ API Keys</a>.</li>'
+    + '<li>« Create new secret key », nom « Atelier ».</li>'
+    + '<li>Copie-la tout de suite (elle ne s’affiche qu’une fois), colle-la ci-dessus, « Garder ». Les crédits de l’API s’achètent sur la même plateforme (Billing).</li></ol>'; }
 async function elEtat(){ if(!IA_SRV || !cle){ elSrv = {vu: true, gardee: false, fin: '', pour: cle}; return elSrv; }
   try{ const r = await iaServeur('elevenlabs-etat'); const d = r.ok ? await r.json() : {}; elSrv = {vu: true, gardee: !!d.gardee, fin: String(d.fin || ''), pour: cle}; }
   catch(e){ elSrv = {vu: true, gardee: false, fin: '', pour: cle, horsLigne: true}; } return elSrv; }
@@ -8397,6 +8414,12 @@ $('paramBox').addEventListener('click', async ev => { const b = ev.target.closes
       if(!r.ok) throw {m: d.erreur || (r.status === 401 ? 'Le serveur ne reconnaît pas la clé GitHub.' : 'Le serveur du jeu refuse.')};
       elSrv = {vu: true, gardee: true, fin: String(d.fin || ''), pour: cle}; etat('La clé ElevenLabs est gardée pour tous tes appareils ✓', 'ok'); }
     catch(e){ etat((e && e.m) || 'Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); return; }
+  if(b.id === 'trGarder'){ const v = ($('trCle').value || '').trim(); if(!v) return; b.disabled = true;
+    try{ const r = await iaServeur('tripo-cle', {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify({cle: v})}); const d = await r.json().catch(() => ({}));
+      if(!r.ok) throw {m: d.erreur || (r.status === 401 ? 'Le serveur ne reconnaît pas la clé GitHub.' : 'Le serveur du jeu refuse.')};
+      trSrv = {vu: false, pour: ''}; etat('La clé Tripo est gardée pour tous tes appareils ✓', 'ok'); }
+    catch(e){ etat((e && e.m) || 'Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); return; }
+  if(b.id === 'trRetirer'){ b.disabled = true; try{ const r = await iaServeur('tripo-cle', {method: 'DELETE'}); if(r.ok){ trSrv = {vu: true, gardee: false, fin: '', pour: cle}; etat('La clé Tripo est retirée du serveur.', 'ok'); } }catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); return; }
   if(b.id === 'elRetirer'){ b.disabled = true; try{ const r = await iaServeur('elevenlabs-cle', {method: 'DELETE'}); if(r.ok){ elSrv = {vu: true, gardee: false, fin: '', pour: cle}; etat('La clé ElevenLabs est retirée du serveur.', 'ok'); } }catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); return; }
   if(b.id === 'oaRetirer'){ b.disabled = true; try{ const r = await iaServeur('openai-cle', {method: 'DELETE'}); if(r.ok){ oaSrv = {vu: true, gardee: false, fin: '', pour: cle}; etat('La clé OpenAI est retirée du serveur.', 'ok'); } }catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); } });
 if(cle && IA_SRV) iaEtat().then(() => { try{ rendreDiscussion(); }catch(e){} });
