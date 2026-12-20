@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 129400;
+const V_ATELIER = 129500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7431,7 +7431,7 @@ async function dessinerPlan(j, demande){ if(PLAN.en) return; const H = histDe(j)
     const r = String(await appelIA({model: 'claude-opus-5-5', max_tokens: 16000, system: PLAN_IA, messages: [{role: 'user', content: parts}]}));
     const m = r.match(/```json\s*([\s\S]*?)```/) || [0, r.slice(r.indexOf('{'), r.lastIndexOf('}') + 1)]; let S; try{ S = normPlan(JSON.parse(m[1])); }catch(e){ throw {m: 'le plan de Claude ne se lit pas'}; }
     if(!S.pieces.length) throw {m: 'le plan de Claude est vide'};
-    j.plan = Object.assign(S, A ? {avant: Object.assign({}, A, {avant: undefined})} : {}); if(j.plan.avant) delete j.plan.avant.avant; PLAN.et = 0; changer(true);
+    j.plan = Object.assign(S, A && A.images ? {images: A.images} : {}, A && A.image ? {image: A.image} : {}, A ? {avant: Object.assign({}, A, {avant: undefined})} : {}); if(j.plan.avant) delete j.plan.avant.avant; PLAN.et = 0; changer(true);
     etat('✓ Le plan est dessiné (' + S.pieces.length + ' lieux).', 'ok'); }
   catch(e){ etat('Le plan n’a pas pu se faire : ' + ((e && e.m) || (e && e.pasCle ? 'il faut la clé IA' : 'réessaie')) + '.', 'err'); }
   finally { PLAN.en = ''; rendrePlan(); } }
@@ -7448,7 +7448,8 @@ function svgPlan(A, et, opt){ const o = opt || {}, R = A.pieces.filter(p => p.et
       s += f.mur === 'N' || f.mur === 'S' ? `<path d="M${a} ${b} L${a} ${b + sgn * L} A${L} ${L} 0 0 ${sgn > 0 ? 0 : 1} ${c} ${d}" fill="none" stroke="#7a5b3a" stroke-width="${sw * .5}"/>` : `<path d="M${a} ${b} L${a + sgn * L} ${b} A${L} ${L} 0 0 ${sgn > 0 ? 1 : 0} ${c} ${d}" fill="none" stroke="#7a5b3a" stroke-width="${sw * .5}"/>`; }); }
   if(o.noms !== false) R.forEach(p => { const fs = Math.max(W / 70, Math.min(p.l / Math.max(6, p.nom.length) * 1.6, p.h / 3, W / 32)); s += `<text x="${p.x + p.l / 2}" y="${p.y + p.h / 2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" fill="#2b2218" stroke="${o.etiquettes ? 'rgba(255,250,235,.85)' : 'none'}" stroke-width="${fs * .18}" paint-order="stroke" pointer-events="none">${esc(p.nom)}</text>`; });
   return s + '</svg>'; }
-function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) return; const A = j.plan, im = A && A.image && trouver(P.images, A.image);
+const imPlan = (A, et) => { const id = (A.images || {})[et] || (et === 0 ? A.image : ''); return id ? trouver(P.images, id) : null; };   // une peinture par étage
+function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) return; const A = j.plan, im = A && imPlan(A, PLAN.et);
   const nb = lieuxChatGPT().length;
   if(!A){ z.innerHTML = `<p class="plan-aide">Le plan, vu de dessus, de tous les lieux du jeu (${nb} lieu${nb > 1 ? 'x' : ''} dans « Les images »). Claude le dessine comme une maquette : chaque pièce à sa place, ses portes, ses fenêtres, les couloirs pour circuler. Ensuite ChatGPT le peint, et chaque pièce suivra ce plan (ses portes et fenêtres) : tout raccorde.</p><button type="button" class="petit plan-go" data-plan="dessiner"${PLAN.en ? ' disabled' : ''}>${PLAN.en ? '⏳ ' + esc(PLAN.en) : '✏ Claude dessine le plan (~0,15 $)'}</button>`; return; }
   const E = A.etages.length > 1 ? `<div class="plan-et">${A.etages.map((n, i) => `<button type="button" class="petit${i === PLAN.et ? ' on' : ''}" data-planet="${i}">${esc(n)}</button>`).join('')}</div>` : '';
@@ -7465,7 +7466,7 @@ async function peindrePlan(j){ const A = j.plan; if(!A || PLAN.en) return; PLAN.
     const ref = c.toDataURL('image/jpeg', .9).split(',')[1], noms = A.pieces.filter(p => p.etage === PLAN.et).map(p => p.nom + (p.sol ? ' (sol : ' + p.sol + ')' : '')).join(' ; ');
     const b64 = await imageOA('Peins EXACTEMENT ce plan d’architecte vu du dessus, comme la belle carte illustrée d’un jeu, à l’aquarelle, vue de dessus en coupe (sans toit ni plafond). Garde au centimètre près : chaque pièce à sa place et à sa taille, chaque mur, chaque porte (là où le mur est ouvert, avec son arc) et chaque fenêtre (les traits bleus), les extérieurs (en pointillés) en herbe, pavés ou chemin. Dans chaque pièce, son sol et quelques meubles typiques vus de dessus, sans boucher les portes. Les pièces : ' + noms + '. AUCUN texte, aucune lettre, aucun chiffre : les noms écrits sur le plan joint sont seulement pour toi, remplace-les par le décor. Rien d’ajouté, aucune pièce en plus, aucun personnage. Couleurs douces, sobre, sans dorures.', [ref], '1536x1024', 'opaque');
     const ch = (P.chapitres || []).find(x => /^Les lieux \(ChatGPT\)$/.test(x.nom || '')), im = await envoyerPrep(j, b64, ch ? ch.id : '', 'Le plan — ' + (A.etages[PLAN.et] || 'Rez-de-chaussée'), false, [1536, 1024, 360, 240]);
-    A.image = im.id; changer(true); etat('✓ ChatGPT a peint le plan.', 'ok'); }
+    A.images = Object.assign({}, A.images || {}, A.image && !(A.images || {})[0] ? {0: A.image} : {}, {[PLAN.et]: im.id}); delete A.image; changer(true); etat('✓ ChatGPT a peint le plan.', 'ok'); }
   catch(e){ etat('ChatGPT n’a pas pu peindre le plan : ' + ((e && e.m) || 'réessaie') + '.', 'err'); }
   finally { PLAN.en = ''; rendrePlan(); } }
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-plan], [data-planet], [data-planli]'); if(!a || !a.closest('#jPlan')) return; const j = jeuCourant(); if(!j) return;
@@ -7474,7 +7475,7 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
   const k = a.dataset.plan;
   if(k === 'dessiner' || k === 'refaire') dessinerPlan(j);
   else if(k === 'changer'){ const t = ($('planDem') || {}).innerText || ''; if(!t.trim()){ etat('Écris d’abord ce que Claude doit changer.', 'err'); return; } dessinerPlan(j, t.trim()); }
-  else if(k === 'avant' && j.plan && j.plan.avant){ const im = j.plan.image; j.plan = Object.assign({}, j.plan.avant); if(!j.plan.image && im) j.plan.image = im; changer(true); rendrePlan(); }
+  else if(k === 'avant' && j.plan && j.plan.avant){ const im = j.plan.images, im0 = j.plan.image; j.plan = Object.assign({}, j.plan.avant); if(im) j.plan.images = im; if(im0 && !j.plan.image) j.plan.image = im0; changer(true); rendrePlan(); }
   else if(k === 'peindre') peindrePlan(j); }, true);
 document.addEventListener('input', ev => { const n = ev.target.closest && ev.target.closest('#jPlan [data-plannom]'); if(!n) return; const j = jeuCourant(), p = j && j.plan && j.plan.pieces.find(x => x.id === n.dataset.plannom); if(p){ p.nom = n.textContent.trim() || p.nom; changer(false); } });
 document.addEventListener('pointerdown', ev => { const r = ev.target.closest && ev.target.closest('#jPlan [data-pp]'); if(!r) return; const j = jeuCourant(), p = j && j.plan && j.plan.pieces.find(x => x.id === r.dataset.pp); if(!p) return;
