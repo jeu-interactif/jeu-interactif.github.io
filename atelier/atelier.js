@@ -94,6 +94,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
+/* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
+   elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
+const V_ATELIER = 123100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1020,6 +1023,7 @@ function completer0(p){
   if(!p || typeof p !== 'object') return o;
   // les anciens ateliers (V8 et avant) contenaient l'essai « L'Héritage Valmont » : on n'en reprend rien
   if(p.format !== 3) return o;
+  o.vAtelier = +p.vAtelier || 0;
   o.enregistre = p.enregistre || null; o.modifie = p.modifie || null; o.idees = typeof p.idees === 'string' ? p.idees : '';
   o.images = (tableau(p.images) || o.images).map(normImage);
   o.chapitres = (tableau(p.chapitres) || []).map(c => Object.assign({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre', parent: typeof c.parent === 'string' ? c.parent : ''},   // V123.76 : un lieu garde sa sorte, ses côtés et son modèle
@@ -7160,7 +7164,7 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
   const im = trouver(P.images, a.dataset.ajcq), q = document.getElementById('ajQuoi').value.trim(); if(!im || !q){ etat('Dis quoi ajouter.', 'err'); return; }
   document.getElementById('prepVoile').hidden = true; creerCalque(im, q, document.getElementById('ajTaille').value.trim()); }, true);
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-plajout], [data-ajok]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
-  if(a.dataset.plajout){ const im = trouver(P.images, a.dataset.plajout); if(im) formAjout(im); return; }
+  if(a.dataset.plajout){ const im = trouver(P.images, a.dataset.plajout); if(im){ if(MAQ3D[im.chapitre]) ouvrirIA3D(im); else formAjout(im); } return; }
   const im = trouver(P.images, a.dataset.ajok), q = document.getElementById('ajQuoi').value.trim(), o = document.getElementById('ajOu').value.trim(), t = document.getElementById('ajTaille').value.trim();
   if(!im || !q || !o){ etat('Dis quoi ajouter et où.', 'err'); return; } document.getElementById('prepVoile').hidden = true; ajouterElement(im, q, o, t); }, true);
 
@@ -7277,7 +7281,7 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
     if(b.dataset.ixposer != null){ poser = !poser; listeIx(); return; }
     const k = +(b.dataset.ixvoir ?? b.dataset.ixsup ?? b.dataset.ixmoins ?? b.dataset.ixplus), x = L[k]; if(!x) return;
     if(b.dataset.ixvoir != null){ const Yt = (x.u - .5) * 2 * Math.PI; if(gyro && cap) y0 = cap.yaw - Yt; Y = Yt; Pi = (.5 - x.v) * Math.PI; viser(); vif(k); return; }   // V123.92 : avec le téléphone, on décale aussi son repère
-    if(b.dataset.ixsup != null){ L.splice(k, 1); garderIx(); listeIx(); return; }
+    if(b.dataset.ixsup != null){ try{ RETIRES3D.add(x.id); }catch(e){} L.splice(k, 1); garderIx(); listeIx(); return; }
     x.r = Math.max(3, Math.min(20, (x.r || 7) + (b.dataset.ixplus != null ? 1 : -1))); garderIx(); majIx(); vif(k); });
   pan.addEventListener('input', ev => { const c = ev.target.closest('[data-c]'), l = c && c.closest('[data-k]'); if(!l) return; const x = ixL()[+l.dataset.k]; if(!x) return; x[c.dataset.c] = c.textContent.trim(); garderIx(); });
   pan.addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey && ev.target.closest('[data-c]')){ ev.preventDefault(); ev.target.blur(); } ev.stopPropagation(); });
@@ -7375,7 +7379,7 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
   if(a.dataset.plix != null){ PLIX.ouvert = !PLIX.ouvert; PLIX.pose = false; }
   else if(a.dataset.plixpose != null){ PLIX.ouvert = true; PLIX.pose = !PLIX.pose; if(PLIX.pose) etat('Touche l’endroit de la photo où se cache l’indice.', 'ok'); }
   else if(a.dataset.plixr){ const x = L[+a.dataset.plixr]; if(x){ x.r = Math.min(20, Math.max(2, Math.round(x.r * +a.dataset.plixk * 10) / 10)); changer(true); } }
-  else if(a.dataset.plixx){ L.splice(+a.dataset.plixx, 1); changer(true); }
+  else if(a.dataset.plixx){ const x = L[+a.dataset.plixx]; if(x) RETIRES3D.add(x.id); L.splice(+a.dataset.plixx, 1); changer(true); }
   else if(a.dataset.cqpol){ const q = (b.base.calques || [])[+a.dataset.cqpol]; if(q){ q.police = q.police === 'simple' ? 'craie' : 'simple'; changer(true); } }
   if(!L.length) delete b.base.indices;
   plMontrer(G.closest('.pl-voile') || document.getElementById('plancheVoile'), G.dataset.cur); }, true);
@@ -7422,8 +7426,12 @@ async function creerCalque(im, quoi, taille){ const j = jeuCourant(), b = baseDe
    « Ajouter un élément » : Claude lit la maquette et la demande, choisit le point (sur quelle table…), ChatGPT ne fait que peindre l'élément (détouré, vu sous l'angle de la photo). */
 const MAQ3D = {'ch-xl-la-salle-de-classe': {fichier: 'maquettes/salle-de-classe.json', panos: /^i-xl-classe-360-maquette5/}};
 const MQ = {};
+/* V123.100 (Luc, 20/12 : « il ne voit pas les indices. Il me marque indice 0 alors qu'il y en a 2 sur l'image ») : un indice ne quitte la pièce QUE par « Retirer » (ici, dans
+   une photo ou dans le 360°) ; avant, une photo qui ne l'avait pas (une copie plus ancienne de l'atelier, venue d'un autre appareil) l'effaçait de toutes les vues. */
+const RETIRES3D = new Set();
 function maqDe(ch){ const d = MAQ3D[ch]; if(!d) return null; const m = MQ[ch]; if(m && m.blocs) return m; if(!m){ MQ[ch] = {charge: true};
     fetch(d.fichier, {cache: 'no-cache'}).then(r => r.json()).then(o => { MQ[ch] = o; try{ if(sync3D()) changer(true); }catch(e){} }).catch(() => { delete MQ[ch]; }); } return null; }
+async function maqCharge(ch){ for(let i = 0; i < 40; i++){ const m = maqDe(ch); if(m) return m; if(!MQ[ch]) return null; await new Promise(r => setTimeout(r, 250)); } return maqDe(ch); }   // V123.100 : attendre la maquette (avant : « il ne s'est rien passé »)
 const V3 = {sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]};
 function camB(c, ratio){ const d = c.dir * Math.PI / 180, pi = (c.p || 0) * Math.PI / 180;
   return {C: [c.x, c.y, c.z], f: [Math.sin(d) * Math.cos(pi), -Math.cos(d) * Math.cos(pi), Math.sin(pi)], r: [Math.cos(d), Math.sin(d), 0], u: [-Math.sin(d) * Math.sin(pi), Math.cos(d) * Math.sin(pi), Math.cos(pi)], F: .5 / Math.tan(c.fov * Math.PI / 360), H: 1 / (ratio || 1.5)}; }
@@ -7454,7 +7462,7 @@ function sync3D(){ let fait = false;
   Object.keys(MAQ3D).forEach(ch => { const X = vuesL3D(ch); if(!X) return; const c = (P.chapitres || []).find(x => x.id === ch); if(!c) return;
     const L = c.l3d = c.l3d || {indices: [], objets: []}; L.indices = L.indices || []; L.objets = L.objets || [];
     // 1. une vue où Luc a retiré un indice qu'elle montrait : il quitte la pièce
-    X.vues.forEach(w => { const I = w.im.indices || []; L.indices = L.indices.filter(l => { if((l.vus || []).includes(w.im.id) && !I.some(x => x.id === l.id)){ fait = true; return false; } return true; }); });
+    if(RETIRES3D.size){ const n = L.indices.length; L.indices = L.indices.filter(l => !RETIRES3D.has(l.id)); if(L.indices.length !== n) fait = true; }
     // 2. une vue où Luc a posé, glissé, agrandi ou écrit un indice : le point de la pièce suit
     X.vues.forEach(w => (w.im.indices || []).forEach(x => { let l = L.indices.find(y => y.id === x.id), rec = l && (l.pos || {})[w.im.id];   // rec : ce que cette vue montrait au dernier calcul
       const bouge = !l || (rec && Math.abs(rec[0] - x.u) + Math.abs(rec[1] - x.v) > .002);
@@ -7468,7 +7476,7 @@ function sync3D(){ let fait = false;
       L.indices.forEach(l => { const p = [l.x, l.y, l.z], q = projVue(w, p); if(!q || !visible(X.M, w, p)) return; l.vus.push(w.im.id);
         const o = I.find(x => x.id === l.id) || {id: l.id}; Object.assign(o, {nom: l.nom, texte: l.texte, u: +q.u.toFixed(4), v: +q.v.toFixed(4), r: +rVue(w, l.r, q.d).toFixed(2)}); neuf.push(o); (l.pos = l.pos || {})[w.im.id] = [o.u, o.v, o.r, o.nom, o.texte]; });
       I.splice(0, I.length, ...neuf); if(JSON.stringify(I) !== av) fait = true; }); });
-  return fait; }
+  RETIRES3D.clear(); return fait; }
 // les éléments 3D sur une photo de côté
 function objets3D(im, edit){ const b = baseDe(im), ch = im && im.chapitre, c = ch && (P.chapitres || []).find(x => x.id === ch), M = maqDe(ch); if(!b || !c || !c.l3d || !M || !(c.l3d.objets || []).length) return '';
   const k = parseInt(b.cote, 10), cam = M.cotes[String(k)]; if(!cam) return ''; const B = camB(cam, M.ratio), f = (AMB_FILTRE[b.amb.split(' — ')[0]] || '') + ' drop-shadow(2px 4px 3px rgba(30,20,10,.45))';
@@ -7503,8 +7511,65 @@ async function dessinDetoure(j, refSrc, quoi, chapitre, nomImg){   // ChatGPT pe
 function resumeMaq(M, B){ const n = {}; return M.blocs.filter(b => b.n && !/^(LIVRES|RIDEAU|POUTRE|LANTERNE|CAPE)$/.test(b.n)).map(b => { n[b.n] = (n[b.n] || 0) + 1;
   const q = B && projCam(B, [b.x + b.l / 2, b.y + b.h / 2, b.z + b.t]); return b.n + (n[b.n] > 1 || M.blocs.filter(x => x.n === b.n).length > 1 ? ' ' + n[b.n] : '') + ' : x ' + b.x.toFixed(2) + '→' + (b.x + b.l).toFixed(2) + ', y ' + b.y.toFixed(2) + '→' + (b.y + b.h).toFixed(2) + ', dessus à z ' + (b.z + b.t).toFixed(2)
     + (q && q.u > 0 && q.u < 1 && q.v > 0 && q.v < 1 ? ' — sur la photo : à ' + Math.round(q.u * 100) + ' % depuis la gauche, ' + Math.round(q.v * 100) + ' % depuis le haut' : ' — pas visible sur la photo'); }).join('\n'); }
-async function poserObjet3D(im, demande){ const j = jeuCourant(), b = baseDe(im), M = maqDe(im.chapitre), c = (P.chapitres || []).find(x => x.id === im.chapitre);
-  if(!j || !b || !b.base || !M || !c){ etat('Ouvre une photo d’un côté de la pièce pour y poser un élément.', 'err'); return; }
+/* V123.100 (Luc, 20/12 : « je n'ai pas l'impression que je parle à une IA […] est-ce qu'on ne devrait pas faire comme l'espace de l'IA qui est central ? […] une zone
+   d'échange pour permettre d'être précis ») : « ＋ Ajouter un élément » d'un lieu en 3D ouvre une CONVERSATION avec Claude (`#ia3d`) : il connaît la maquette, la photo ouverte,
+   les éléments et les indices déjà posés ; il répond, demande une précision s'il le faut, propose où il met l'objet (« ✓ Oui, peins-le » : ChatGPT le peint), et déplace,
+   agrandit ou retire un élément déjà posé tout de suite. L'échange est gardé tant que l'atelier est ouvert (par pièce). */
+const IA3D = {h: {}, att: false};
+function ouvrirIA3D(im){ let p = document.getElementById('ia3d'); if(!p){ p = document.createElement('div'); p.id = 'ia3d'; p.setAttribute('role', 'dialog'); document.body.appendChild(p); }
+  p.dataset.im = im.id; p.hidden = false; maqDe(im.chapitre); rendreIA3D(); setTimeout(() => { const t = document.getElementById('ia3dTx'); if(t) t.focus(); }, 50); }
+function rendreIA3D(){ const p = document.getElementById('ia3d'), im = p && trouver(P.images, p.dataset.im); if(!im) return; const H = IA3D.h[im.chapitre] = IA3D.h[im.chapitre] || [];
+  const b = baseDe(im), msg = (m, i) => `<div class="ia3d-${m.role}">${esc(m.vu != null ? m.vu : m.content).replace(/\n/g, '<br>')}${m.act && !m.fait ? `<div class="ia3d-act"><button type="button" class="petit ia3d-ok" data-ia3dok="${i}">✓ Oui, peins-le (~0,07 $)</button><span>ou réponds pour changer quelque chose</span></div>` : m.fait ? `<div class="ia3d-fait">${esc(m.fait)}</div>` : ''}</div>`;
+  p.innerHTML = `<div class="ia3d-t"><b>✨ L’IA de la pièce</b><small>${esc(b ? b.cote.replace(/^\d+\.\s*/, '') : '')}</small><button type="button" class="pl-x" data-ia3dx aria-label="Fermer">✕</button></div>
+    <div class="ia3d-m">${H.length ? '' : '<div class="ia3d-assistant">Dis-moi ce que tu veux ajouter, déplacer ou changer dans cette pièce, aussi précisément que tu veux (« une bougie allumée sur la table de devant à droite, côté fenêtre »). Je te dis où je le mets avant de le faire peindre ; ensuite tu peux encore me demander de le bouger.</div>'}${H.map(msg).join('')}${IA3D.att ? '<div class="ia3d-assistant ia3d-att">…</div>' : ''}</div>
+    <div class="ia3d-s"><textarea id="ia3dTx" rows="2" placeholder="Écris ici… (Entrée pour envoyer)"></textarea><button type="button" class="petit" data-ia3denv${IA3D.att ? ' disabled' : ''}>Envoyer</button></div>
+    <button type="button" class="ia3d-autres" data-ia3dform>Autres façons : écrire un texte à la craie, le fondre dans l’image…</button>`;
+  const m = p.querySelector('.ia3d-m'); m.scrollTop = m.scrollHeight; }
+function contexteIA3D(im){ const b = baseDe(im), M = maqDe(im.chapitre), c = (P.chapitres || []).find(x => x.id === im.chapitre), k = parseInt(b.cote, 10), cam = M.cotes[String(k)], B = camB(cam, M.ratio), L = (c && c.l3d) || {};
+  const ou = p => { const q = projCam(B, p); return q && q.u > 0 && q.u < 1 && q.v > 0 && q.v < 1 ? ' — sur la photo : à ' + Math.round(q.u * 100) + ' % depuis la gauche, ' + Math.round(q.v * 100) + ' % depuis le haut' : ' — pas visible sur cette photo'; };
+  return 'Tu es l’IA de l’atelier de jeux de Luc, dans la pièce « ' + c.nom + ' ». Tu l’aides à poser des objets dans la maquette 3D de la pièce : tu es précis, tu parles simplement, en français, en le tutoyant, en 1 à 4 phrases. Si sa demande n’est pas claire (quelle table ?), tu poses UNE question. Gauche et droite = celles de la photo qu’il regarde.\n'
+    + 'Mesures en mètres : x de 0 (mur gauche quand on regarde le tableau) à ' + M.w + ' ; y de 0 (mur du tableau, au nord) à ' + M.h + ' ; z = hauteur (sol 0, plafond ' + M.z + ').\n'
+    + 'Il regarde la photo « ' + b.cote + ' » : caméra en x ' + cam.x + ', y ' + cam.y + ', à ' + cam.z + ' m de haut, tournée vers ' + ({0: 'le tableau (nord)', 90: 'l’est (x croissants)', 180: 'le fond de la classe (sud)', 270: 'l’ouest (x décroissants)'}[cam.dir] || cam.dir + '°') + '.\n'
+    + 'Les meubles :\n' + resumeMaq(M, B) + '\n'
+    + 'Les éléments déjà posés :\n' + ((L.objets || []).map(o => '- id ' + o.id + ' : ' + o.nom + ' en x ' + o.x + ', y ' + o.y + ', z ' + o.z + ', largeur ' + o.t + ' m' + ou([o.x, o.y, o.z])).join('\n') || '(aucun)') + '\n'
+    + 'Les indices :\n' + ((L.indices || []).map((o, i) => '- ' + (i + 1) + '. ' + o.nom + ' en x ' + o.x + ', y ' + o.y + ', z ' + o.z + ou([o.x, o.y, o.z])).join('\n') || '(aucun)') + '\n\n'
+    + 'Quand tu agis, termine ta réponse par UN bloc ```json``` :\n'
+    + '- un NOUVEL objet : {"action": "poser", "nom": "nom court", "dessin": "ce que ChatGPT doit peindre : l’objet seul, sa matière, ses couleurs (sans la table ni le mur)", "x": 0, "y": 0, "z": 0, "taille": largeur en m AVEC son support (bougie dans son bougeoir : 0.15), "accroche": "pose" (sur un meuble ou le sol : x, y au-dessus, z = hauteur du dessus) ou "mur" (x, y sur la face du mur, z = milieu de l’objet)} — Luc confirmera avant qu’il soit peint : dis-lui où tu le mets ;\n'
+    + '- déplacer un objet posé : {"action": "deplacer", "id": "…", "x": 0, "y": 0, "z": 0, "accroche": "pose"|"mur"} ; changer sa taille : {"action": "taille", "id": "…", "taille": 0.2} ; l’enlever : {"action": "retirer", "id": "…"} (ces trois-là sont faits tout de suite).\n'
+    + 'Sans action (une question, une explication) : pas de bloc json.'; }
+async function envoyerIA3D(){ const p = document.getElementById('ia3d'), im = p && trouver(P.images, p.dataset.im), t = document.getElementById('ia3dTx'), q = t && t.value.trim(); if(!im || !q || IA3D.att) return;
+  const M = await maqCharge(im.chapitre); if(!M){ etat('La maquette 3D de la pièce ne se charge pas : vérifie le réseau.', 'err'); return; }
+  const H = IA3D.h[im.chapitre] = IA3D.h[im.chapitre] || []; H.push({role: 'user', content: q}); IA3D.att = true; rendreIA3D();
+  try{ const r = String(await appelIA({model: 'claude-opus-5-5', max_tokens: 1500, system: contexteIA3D(im), messages: H.slice(-16).map(m => ({role: m.role, content: m.content}))}));
+    const jm = r.match(/```json\s*([\s\S]*?)```/) || r.match(/(\{[\s\S]*"action"[\s\S]*\})\s*$/); let a = null; try{ a = jm && JSON.parse(jm[1]); }catch(e){}
+    const m = {role: 'assistant', content: r, vu: r.replace(/```json[\s\S]*?```/, '').replace(jm && !/```/.test(jm[0]) ? jm[0] : '\u0000', '').trim()}; H.push(m);
+    if(a && a.action === 'poser') m.act = a; else if(a) m.fait = agirIA3D(im, a); }
+  catch(x){ H.push({role: 'assistant', content: '(pas de réponse)', vu: 'Je n’ai pas pu répondre' + (x && x.pasCle ? ' : la clé IA manque (☰ → Les clés IA).' : x && x.reseau ? ' : le réseau ne répond pas.' : '.')}); }
+  IA3D.att = false; rendreIA3D(); }
+function agirIA3D(im, a){ const c = (P.chapitres || []).find(x => x.id === im.chapitre), L = c && c.l3d && c.l3d.objets || [], o = L.find(x => x.id === a.id), M = maqDe(im.chapitre); if(!o) return 'Je n’ai pas trouvé cet élément.';
+  if(a.action === 'retirer'){ L.splice(L.indexOf(o), 1); changer(true); remontrer(im); return '✓ Retiré de la pièce.'; }
+  if(a.action === 'taille' && +a.taille > 0){ o.t = Math.min(3, Math.max(.04, +a.taille)); changer(true); remontrer(im); return '✓ Nouvelle taille : ' + o.t + ' m.'; }
+  if(a.action === 'deplacer' && isFinite(+a.x) && isFinite(+a.y)){ let p = [+a.x, +a.y, +a.z || 0]; o.mur = a.accroche === 'mur'; if(!o.mur && M){ const h = lancer(M, [p[0], p[1], Math.max(p[2] + .6, 1.2)], [0, 0, -1]); if(h) p = h.p; }
+    o.x = +p[0].toFixed(3); o.y = +p[1].toFixed(3); o.z = +p[2].toFixed(3); changer(true); remontrer(im); return '✓ Déplacé : regarde la photo.'; }
+  return ''; }
+function remontrer(im){ const v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(v && !v.hidden && G && !G.hidden) plMontrer(v, G.dataset.cur || im.id); }
+document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ia3dx], [data-ia3denv], [data-ia3dok], [data-ia3dform]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
+  const p = document.getElementById('ia3d'), im = p && trouver(P.images, p.dataset.im); if(!im) return;
+  if(a.dataset.ia3dx != null){ p.hidden = true; return; }
+  if(a.dataset.ia3denv != null){ envoyerIA3D(); return; }
+  if(a.dataset.ia3dform != null){ p.hidden = true; formAjout(im); return; }
+  const m = (IA3D.h[im.chapitre] || [])[+a.dataset.ia3dok]; if(!m || !m.act || m.fait) return; m.fait = '⏳ ChatGPT le peint…'; rendreIA3D();
+  executerPose(im, m.act).then(ok => { m.fait = ok ? '✓ « ' + (m.act.nom || 'l’objet') + ' » est dans la pièce, sur toutes les photos où on le voit. Tu peux me demander de le bouger, ou le glisser toi-même.' : '✗ Il n’a pas pu être peint : réessaie.'; if(!ok) delete m.fait; rendreIA3D(); }); }, true);
+document.addEventListener('keydown', ev => { if(ev.target && ev.target.id === 'ia3dTx' && ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); envoyerIA3D(); } }, true);
+async function executerPose(im, o){ const j = jeuCourant(), b = baseDe(im), M = await maqCharge(im.chapitre), c = (P.chapitres || []).find(x => x.id === im.chapitre); if(!j || !b || !b.base || !M || !c) return false;
+  const k = parseInt(b.cote, 10); let p = [+o.x, +o.y, +o.z || 0]; const mur = o.accroche === 'mur'; if(!mur){ const h = lancer(M, [p[0], p[1], Math.max(p[2] + .6, 1.2)], [0, 0, -1]); if(h) p = h.p; }
+  try{ etat('ChatGPT peint « ' + (o.nom || 'l’objet') + ' »…', 'ok');
+    const e = await dessinDetoure(j, srcImage(b.base), o.dessin || o.nom, im.chapitre, c.nom + ' — Éléments — ' + String(o.nom || 'objet').slice(0, 40));
+    c.l3d = c.l3d || {indices: [], objets: []}; (c.l3d.objets = c.l3d.objets || []).push({id: 'o3' + Date.now().toString(36), el: e.id, nom: String(o.nom || 'objet'), dessin: String(o.dessin || o.nom || ''), x: +p[0].toFixed(3), y: +p[1].toFixed(3), z: +p[2].toFixed(3), t: Math.min(3, Math.max(.12, +o.taille || .2)), mur, vues: {[k]: e.id}});
+    changer(true); etat('« ' + (o.nom || 'L’objet') + ' » est dans la pièce ✓', 'ok'); remontrer(im); return true; }
+  catch(x){ etat('Pas peint' + (x && x.m ? ' : ' + x.m : '') + '.', 'err'); return false; } }
+async function poserObjet3D(im, demande){ etat('Je prépare la pièce en 3D…', 'ok'); const j = jeuCourant(), b = baseDe(im), M = await maqCharge(im.chapitre), c = (P.chapitres || []).find(x => x.id === im.chapitre);
+  if(!j || !b || !b.base || !M || !c){ etat(!M ? 'La maquette 3D de la pièce ne se charge pas : vérifie le réseau et réessaie.' : 'Ouvre une photo d’un côté de la pièce pour y poser un élément.', 'err'); return; }
   const k = parseInt(b.cote, 10), cam = M.cotes[String(k)], B = camB(cam, M.ratio);
   etat('Claude cherche où poser « ' + demande + ' » dans la pièce…', 'ok');
   try{ const sys = 'Tu places des objets dans la maquette 3D d’une pièce d’un jeu. Mesures en mètres. x va de 0 (mur gauche quand on regarde le tableau) à ' + M.w + ' ; y va de 0 (mur du tableau, au nord) à ' + M.h + ' ; z est la hauteur (0 = sol, plafond à ' + M.z + '). Tu réponds UNIQUEMENT par un JSON.';
@@ -7562,7 +7627,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
   const G = b.closest('.pl-grand'), vue = G && G._vues && G._vues[+b.dataset.rack]; if(!vue) return;
   demander('Refaire « ' + b.dataset.racc.replace(/^\d+\.\s*/, '') + ' » d’après le 360°', 'ChatGPT redessine ce côté net, tel qu’il est dans le 360°, puis ses ambiances. Environ ' + (0.07 * ambsDe(g.sorte).length).toFixed(2).replace('.', ',') + ' $. Les images d’avant restent dans la galerie.', 'Refaire', () => { fermerConf(); coteDuPano(g, b.dataset.racc, vue); }); }, true);
 function plListe(v){ return [...v.querySelectorAll('.pl-grille [data-plv], [data-plv]')].map(b => b.dataset.plv).filter((x, i, A) => A.indexOf(x) === i); }
-function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector('.pl-grand'); if(!im || !g) return; const L = plListe(v), k = L.indexOf(id);
+function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector('.pl-grand'); if(!im || !g) return; try{ if(MAQ3D[im.chapitre]) maqDe(im.chapitre); }catch(e){} const L = plListe(v), k = L.indexOf(id);
   g.dataset.cur = id;
   const pn = String(im.nom || '').split(/\s—\s/), j = jeuCourant(), x = j && pn.length > 1 && ((j.histoireIA || {}).personnages || []).find(y => clePerso(y.nom) === clePerso(pn[0])), lib = pn.slice(1).join(' — ');
   const lieuG = !x && im.chapitre && (lieuxChatGPT().find(l => l.chap === im.chapitre));
@@ -9036,6 +9101,15 @@ function classeV12393(){ const G = 'g-v12393-classe-raccord'; if(!P || !Array.is
    les indices du 360° de la classe aussi sur les photos des côtés où on les voit, à la place calculée depuis la maquette (caméra de chaque côté, `__COTES`) ;
    vérifié en marquant ces places sur les photos : les cercles tombent sur les clés et sur le carnet. Même nom, même texte que dans le 360° (ce que Luc y a écrit). */
 const IX_COTES_V12397 = {1: {'ix-carnet-rouge': [.802, .624, 3], 'ix-cles-clou': [.683, .455, 2.5]}, 2: {'ix-carnet-rouge': [.483, .549, 2.5], 'ix-cles-clou': [.181, .456, 2.5]}, 4: {'ix-carnet-rouge': [.547, .739, 4]}};
+function reparerClasseV123100(){ const G = 'g-v123100-reparer-classe'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; if(!trouver(P.images, 'i-xl-classe-m5-1-jour')) return; P.graines.push(G);
+  const ch = 'ch-xl-la-salle-de-classe', neufs = CLASSE_V12393.map(x => x.id).concat(PANO_V12391.id);
+  (P.images || []).forEach(x => { if(x.chapitre === ch && /—\s*360°\s*—/.test(x.nom || '')) x.pano = true; });   // la marque « 360° » perdue
+  (P.images || []).forEach(x => { if(x.chapitre !== ch || x.calque) return; if(neufs.includes(x.id)) delete x.ecarte; else x.ecarte = true; });   // la classe raccordée seule, comme la V123.93   // les anciennes images de la classe, comme la V123.93
+  [PANO_V12391.id].concat(neufs.filter(id => /360/.test(id))).forEach(id => { const im = trouver(P.images, id); if(im && !(im.indices || []).length) im.indices = JSON.parse(JSON.stringify(PANO_V12391.indices)); });
+  Object.entries(IX_COTES_V12397).forEach(([k, M]) => { const im = trouver(P.images, 'i-xl-classe-m5-' + k + '-jour'); if(!im) return; const L = im.indices = im.indices || [];
+    L.unshift(...Object.entries(M).filter(([id]) => !L.some(x => x.id === id)).map(([id, [u, v, r]]) => { const o = PANO_V12391.indices.find(x => x.id === id); return {id, nom: o.nom, texte: o.texte, u, v, r}; })); });
+  const c = (P.chapitres || []).find(x => x.id === ch); if(c){ c.l3d = c.l3d || {indices: [], objets: []}; c.l3d.indices = []; c.l3d.objets = c.l3d.objets || [];   // les indices de la pièce se refont d'après les photos
+    if(trouver(P.images, 'imxvz7euq604') && !c.l3d.objets.some(o => o.el === 'imxvz7euq604')) c.l3d.objets.push({id: 'o3-bougie', el: 'imxvz7euq604', nom: 'bougie allumée', dessin: 'une bougie de cire allumée dans un petit bougeoir en laiton', x: 7.35, y: 3.78, z: .74, t: .2, mur: false, vues: {1: 'imxvz7euq604'}}); } }
 function ixCotesV12397(){ const G = 'g-v12397-ix-cotes'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return; if(!trouver(P.images, 'i-xl-classe-m5-1-jour')) return; P.graines.push(G);
   const pano = trouver(P.images, PANO_V12391.id), src = (pano && pano.indices && pano.indices.length ? pano.indices : PANO_V12391.indices);
   Object.entries(IX_COTES_V12397).forEach(([k, M]) => { const im = trouver(P.images, 'i-xl-classe-m5-' + k + '-jour'); if(!im) return; const L = im.indices = im.indices || [];   // ceux que Luc a déjà posés restent ; les deux de la maquette s'ajoutent devant
@@ -11629,7 +11703,7 @@ function voixAdrienV12337(){ const G = 'g-v12337-voix-adrien'; if(!P || !Array.i
   P.voix = P.voix || {retenues: []}; const R = P.voix.reglages = Array.isArray(P.voix.reglages) ? P.voix.reglages : [];
   if(!R.some(r => /adrien/i.test(r.nom || ''))) R.push({id: 'r-voix-adrien', nom: 'Voix Adrien', base: 'piper-tom-medium', vitesse: 1.2, hauteur: 2});
 }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); tenuesV12361(); lieuxV12370(); dehorsV12372(); panoV12384(); panoV12386(); panoV12388(); panoV12390(); panoV12391(); classeV12393(); ixCotesV12397(); dorianV12354(); alexV12355(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); tenuesV12361(); lieuxV12370(); dehorsV12372(); panoV12384(); panoV12386(); panoV12388(); panoV12390(); panoV12391(); classeV12393(); ixCotesV12397(); reparerClasseV123100(); dorianV12354(); alexV12355(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
   let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });
@@ -12441,6 +12515,8 @@ function prevoirEnvoi(vite){   // quelques secondes après le dernier changement
 async function envoyerTravail(){
   if(!cle) return;
   if(envoiEnCours){ prevoirEnvoi(); return; }
+  if((+P.vAtelier || 0) > V_ATELIER){ const m = 'Une version plus récente de l’atelier a enregistré ton travail : recharge la page pour l’avoir. Rien n’est envoyé d’ici.'; if(ennuiEnvoi !== m){ ennuiEnvoi = m; etat(m, 'err'); } return; }
+  P.vAtelier = V_ATELIER;
   const copie = clone(P), s = sansDates(copie);
   if(s === envoye){ if(ennuiEnvoi){ ennuiEnvoi = ''; montrerEtat(); } return; }
   envoiEnCours = true; dernierEnvoi = Date.now();
