@@ -1023,7 +1023,7 @@ function completer0(p){
   o.enregistre = p.enregistre || null; o.modifie = p.modifie || null; o.idees = typeof p.idees === 'string' ? p.idees : '';
   o.images = (tableau(p.images) || o.images).map(normImage);
   o.chapitres = (tableau(p.chapitres) || []).map(c => Object.assign({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre', parent: typeof c.parent === 'string' ? c.parent : ''},   // V123.76 : un lieu garde sa sorte, ses côtés et son modèle
-    /^(piece|dehors)$/.test(c.sorte) ? {sorte: c.sorte} : {}, Array.isArray(c.cotes) ? {cotes: c.cotes.filter(x => Array.isArray(x) && x.length === 2).map(x => [String(x[0]), String(x[1])])} : {}, typeof c.ref === 'string' ? {ref: c.ref} : {}));
+    /^(piece|dehors)$/.test(c.sorte) ? {sorte: c.sorte} : {}, Array.isArray(c.cotes) ? {cotes: c.cotes.filter(x => Array.isArray(x) && x.length === 2).map(x => [String(x[0]), String(x[1])])} : {}, typeof c.ref === 'string' ? {ref: c.ref} : {}, c.l3d && typeof c.l3d === 'object' ? {l3d: {indices: Array.isArray(c.l3d.indices) ? c.l3d.indices.filter(x => x && x.id && isFinite(+x.x)) : [], objets: Array.isArray(c.l3d.objets) ? c.l3d.objets.filter(x => x && x.el && isFinite(+x.x)) : []}} : {}));
   normChapitres(o);
   o.chapSons = (tableau(p.chapSons) || []).map(c => ({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre'}));   // V111 : les chapitres de la Galerie des sons
   if(p.sonsListe && typeof p.sonsListe === 'object') o.sonsListe = p.sonsListe; if(p.sonsCaches && typeof p.sonsCaches === 'object') o.sonsCaches = p.sonsCaches;   // V122.5 : la liste des sons de Luc
@@ -1173,6 +1173,7 @@ function fusionAjouts(dest, src){ let vu; try{ vu = new Set(JSON.parse(localStor
 let tApp = 0, dernier = '';
 function changer(direct){
   if(!charge) return;   // l'atelier n'a pas encore lu ton travail : surtout ne rien écrire par-dessus
+  try{ sync3D(); }catch(e){}   // V123.98 : les éléments et indices de la pièce en 3D sur toutes ses vues
   lierImages(P);   // V31 : une image posée sur une page entre dans la sélection de son jeu
   try{ const jc = trouver(P.jeux, sel.jeu); if(jc && assurerCredits(jc)) setTimeout(rendreCote, 0); }catch(e){}   // V113 : la page « Crédits »
   const s = sansDates(P);
@@ -7073,7 +7074,7 @@ function ouvrirPlanche(nom){ let v = document.getElementById('plancheVoile'); if
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-planche], [data-plx], [data-plp], [data-pltout], [data-plv], [data-pl360], [data-plre], [data-plec], .pl-grand, .pl-voile'); if(!t) return;
   if(t.dataset.planche != null){ ev.preventDefault(); ev.stopPropagation(); ouvrirPlanche(t.dataset.planche); return; }
   const v = document.getElementById('plancheVoile'); if(!v) return;
-  if(t.dataset.plx != null || ev.target === v){ v.hidden = true; return; }
+  if(t.dataset.plx != null || ev.target === v){ v.hidden = true; PLED.on = false; return; }
   if(t.dataset.plp){ ouvrirPlanche(t.dataset.plp); return; }
   if(t.dataset.pltout){ PL_TOUT = !PL_TOUT; ouvrirPlanche(t.dataset.pltout); return; }
   const g = v.querySelector('.pl-grand');
@@ -7084,7 +7085,7 @@ document.addEventListener('click', ev => { const t = ev.target.closest && ev.tar
     if(re.dataset.plec){ im.ecarte = true; changer(true); ouvrirPlanche(nom); etat('« ' + im.nom + ' » est écartée : la version d’avant revient dans la planche (l’image reste dans la galerie).', 'ok'); return; }
     if(x){ im.ecarte = true; changer(true); v.hidden = true; preparerPerso(j, x, true, 'un:' + pn.slice(1).join(' — ')); } return; }
   const n = ev.target.closest('[data-plnav]'); if(n){ ev.stopPropagation(); plPas(v, +n.dataset.plnav); return; }
-  if(ev.target.closest('.pl-gx') || ev.target === g){ g.hidden = true; } }, true);
+  if(ev.target.closest('.pl-gx') || (ev.target === g && !PLED.on)){ g.hidden = true; PLED.on = false; } }, true);
 /* V123.66 (Luc : « la touche qui va à droite, à gauche, pour aller de photo en photo […] la petite croix en haut à droite ») : l'image en grand défile (‹ ›, flèches du clavier, glisser du doigt) et se ferme par ✕ */
 /* V123.67 : son pion en 360° : les côtés du pion dans l'ordre d'un tour ; il tourne seul, on le fait tourner en glissant (souris ou doigt) ou avec ‹ › */
 function pions360(v){ const M = new Map(); [...v.querySelectorAll('[data-plv]')].forEach(b => { const im = trouver(P.images, b.dataset.plv); if(!im) return; const lib = String(im.nom || '').replace(/^.*?—\s*/, '').replace('tourné à gauche', 'de profil gauche').replace('tourné à droite', 'de profil droit'); M.set(lib, im); });
@@ -7138,13 +7139,17 @@ async function ajouterElement(im, quoi, ou, taille){ const j = jeuCourant(); if(
 function formAjout(im){ let v = document.getElementById('prepVoile'); if(!v){ v = document.createElement('div'); v.id = 'prepVoile'; v.className = 'pl-voile'; document.body.appendChild(v); }
   v.innerHTML = `<div class="pl-boite prep-boite" role="dialog"><div class="pl-haut"><h2>Ajouter un élément</h2><button type="button" class="pl-x" data-prepx aria-label="Fermer">✕</button></div><div class="prep-corps">
     <p>Sur « ${esc(im.nom)} ». Rien n’est écrasé : l’image d’origine reste.</p>
-    <label class="aj-l">Quoi ?<textarea id="ajQuoi" rows="2" placeholder="Ex. : une petite pancarte de bois avec une lune, une étoile et une clé gravées"></textarea></label>
+    <label class="aj-l">Quoi ?<textarea id="ajQuoi" rows="2" placeholder="Ex. : une bougie allumée sur la table de devant à gauche"></textarea></label>
     <label class="aj-l">Où exactement ? (seulement pour le fondre)<textarea id="ajOu" rows="2" placeholder="Ex. : clouée sur le mur de pierre plein entre la lanterne de droite et la bannière, à hauteur d’épaule"></textarea></label>
     <label class="aj-l">Sa taille ?<textarea id="ajTaille" rows="1" placeholder="Ex. : petite, un cinquième de la largeur de la porte"></textarea></label>
+    ${MAQ3D[im.chapitre] ? `<button type="button" class="prep-choix prep-ia" data-aj3d="${esc(im.id)}"><b>✨ Claude le pose dans la pièce, ChatGPT le peint</b><small>Dis-le comme à moi (« une bougie sur la table de devant à gauche ») : il est mis en 3D dans la pièce, donc sur toutes ses photos, à sa place ; tu le glisses ensuite · environ 0,08 $</small></button>` : ''}
     <button type="button" class="prep-choix" data-ajtx="${esc(im.id)}"><b>✍ L’écrire dessus (un texte, à la craie)</b><small>Ce que tu as mis dans « Quoi ? » s’écrit tel quel, tout de suite, gratuit · tu le glisses à sa place (le tableau…)</small></button>
     <button type="button" class="prep-choix" data-ajcq="${esc(im.id)}"><b>✨ Le poser flottant, je le cale moi-même</b><small>Il reste modifiable et se voit sur toutes les ambiances de ce côté · environ 0,07 $</small></button>
     <button type="button" class="prep-choix" data-ajok="${esc(im.id)}"><b>Le fondre dans l’image (ChatGPT le place)</b><small>Une nouvelle image en plus, l’ancienne reste · il faut dire « où » · environ 0,07 $</small></button></div></div>`;
   v.hidden = false; }
+document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-aj3d]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
+  const im = trouver(P.images, a.dataset.aj3d), q = document.getElementById('ajQuoi').value.trim(); if(!im || !q){ etat('Dis ce que tu veux ajouter, et où.', 'err'); return; }
+  document.getElementById('prepVoile').hidden = true; poserObjet3D(im, q); }, true);
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ajtx]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
   const im = trouver(P.images, a.dataset.ajtx), q = document.getElementById('ajQuoi').value.trim(), b = im && baseDe(im); if(!im || !q){ etat('Écris le texte dans « Quoi ? ».', 'err'); return; }
   if(!b || !b.base){ etat('Ouvre une photo d’un côté de la pièce (Jour, Bougies…) pour y écrire.', 'err'); return; }
@@ -7349,9 +7354,9 @@ function calquesDe(im){ const b = baseDe(im); return b && b.base && Array.isArra
    sur un côté de lieu, un calque peut être un TEXTE (écrit à la craie, gratuit, sans ChatGPT : {texte, police, couleur, x, y, w = taille des lettres / largeur}) ;
    et le côté a ses indices (`indices` de l'image de base : u, v = place dans l'image de 0 à 1, r = rayon en % de la largeur), comme le 360°. */
 const PLIX = {ouvert: false, pose: false};
-function htmlCalques(im, edit){ const b = baseDe(im); if(!b || !b.base || !((b.base.calques || []).length || (edit && (b.base.indices || []).length))) return ''; const f = (AMB_FILTRE[b.amb.split(' — ')[0]] || '') + ' drop-shadow(2px 4px 3px rgba(30,20,10,.45))';
+function htmlCalques(im, edit){ const b = baseDe(im), o3 = b ? objets3D(im, edit) : ''; if(!b || !b.base || !((b.base.calques || []).length || o3 || (edit && (b.base.indices || []).length))) return ''; const f = (AMB_FILTRE[b.amb.split(' — ')[0]] || '') + ' drop-shadow(2px 4px 3px rgba(30,20,10,.45))';
   return `<span class="cq-cal${edit ? ' cq-grand' : ''}">` + (b.base.calques || []).map((c, i) => { if(typeof c.texte === 'string') return `<span class="cq cq-txt${c.police === 'simple' ? ' simple' : ''}${edit ? ' cq-ed' : ''}" data-cqi="${i}" style="left:${c.x * 100}%;top:${c.y * 100}%;font-size:${c.w * 100}cqw;color:${esc(c.couleur || '#f4f1e8')}">${esc(c.texte).replace(/\n/g, '<br>')}</span>`;
-    const e = trouver(P.images, c.el); return e ? `<img class="cq${edit ? ' cq-ed' : ''}" data-cqi="${i}" alt="" draggable="false" src="${esc(srcImage(e))}" style="left:${c.x * 100}%;top:${c.y * 100}%;width:${c.w * 100}%;filter:${f}">` : ''; }).join('') + (edit ? (b.base.indices || []).map((x, i) => `<span class="cq-ix${PLIX.ouvert ? ' vu' : ''}" data-ixi="${i}" style="left:${x.u * 100}%;top:${x.v * 100}%;width:${x.r * 2}%"><b>${i + 1}</b></span>`).join('') : '') + '</span>'; }
+    const e = trouver(P.images, c.el); return e ? `<img class="cq${edit ? ' cq-ed' : ''}" data-cqi="${i}" alt="" draggable="false" src="${esc(srcImage(e))}" style="left:${c.x * 100}%;top:${c.y * 100}%;width:${c.w * 100}%;filter:${f}">` : ''; }).join('') + (edit ? (b.base.indices || []).map((x, i) => `<span class="cq-ix${PLIX.ouvert ? ' vu' : ''}" data-ixi="${i}" style="left:${x.u * 100}%;top:${x.v * 100}%;width:${x.r * 2}%"><b>${i + 1}</b></span>`).join('') : '') + o3 + '</span>'; }
 function caleCalques(G){ const f = G.querySelector('.cq-fond'), z = G.querySelector('.cq-cal.cq-grand'); if(!f || !z) return; const a = f.getBoundingClientRect(), r = G.getBoundingClientRect();
   Object.assign(z.style, {left: a.left - r.left + 'px', top: a.top - r.top + 'px', width: a.width + 'px', height: a.height + 'px'}); const inner = z.querySelector('.cq-cal'); if(inner) inner.style.inset = '0'; }
 window.addEventListener('resize', () => { const G = document.querySelector('#plancheVoile .pl-grand:not([hidden])'); if(G) caleCalques(G); });
@@ -7407,6 +7412,126 @@ async function creerCalque(im, quoi, taille){ const j = jeuCourant(), b = baseDe
     etat('« ' + quoi + ' » est posé au milieu : glisse-le à sa place, « − petit » / « + grand » pour sa taille ✓', 'ok'); recharger(); }
   catch(e){ etat('L’élément n’a pas pu être dessiné' + (e && e.m ? ' : ' + e.m : '') + '.', 'err'); } }
 
+/* V123.98 (Luc, 20/12 : « dès que mon doigt glisse sur la touche de gauche ou la touche de droite, ça change de photo. Il faudrait que je sois dans l'espace modifié […]
+   on clique sur enregistrer » ; « c'est pas une IA […] je veux poser une bougie sur la table […] pouvoir déplacer cette bougie sur la table […] que ça soit toi qui coordonne
+   […] qu'elle soit dessinée même instantanément sur ces 4 angles […] L'indice est toujours correctement le même ») :
+   LA PIÈCE EN 3D. Un lieu qui a sa maquette (`MAQ3D` : les blocs mesurés en mètres, la caméra de chaque côté, le centre du 360°) garde ses éléments et ses indices
+   comme des POINTS DE LA PIÈCE (`chapitre.l3d = {indices: [{id, nom, texte, x, y, z, r (m)}], objets: [{id, el, nom, dessin, x, y, z, t (largeur en m), mur, vues}]}`).
+   Chaque photo (4 côtés, toutes ambiances) et le 360° les montrent à leur place, calculée par la caméra : poser ou glisser sur UNE vue, c'est déplacer le point dans la pièce
+   (le rayon de la caméra touche la table, le mur, le sol…), et toutes les autres vues suivent (`sync3D`, appelé à chaque changement).
+   « Ajouter un élément » : Claude lit la maquette et la demande, choisit le point (sur quelle table…), ChatGPT ne fait que peindre l'élément (détouré, vu sous l'angle de la photo). */
+const MAQ3D = {'ch-xl-la-salle-de-classe': {fichier: 'maquettes/salle-de-classe.json', panos: /^i-xl-classe-360-maquette5/}};
+const MQ = {};
+function maqDe(ch){ const d = MAQ3D[ch]; if(!d) return null; const m = MQ[ch]; if(m && m.blocs) return m; if(!m){ MQ[ch] = {charge: true};
+    fetch(d.fichier, {cache: 'no-cache'}).then(r => r.json()).then(o => { MQ[ch] = o; try{ if(sync3D()) changer(true); }catch(e){} }).catch(() => { delete MQ[ch]; }); } return null; }
+const V3 = {sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]};
+function camB(c, ratio){ const d = c.dir * Math.PI / 180, pi = (c.p || 0) * Math.PI / 180;
+  return {C: [c.x, c.y, c.z], f: [Math.sin(d) * Math.cos(pi), -Math.cos(d) * Math.cos(pi), Math.sin(pi)], r: [Math.cos(d), Math.sin(d), 0], u: [-Math.sin(d) * Math.sin(pi), Math.cos(d) * Math.sin(pi), Math.cos(pi)], F: .5 / Math.tan(c.fov * Math.PI / 360), H: 1 / (ratio || 1.5)}; }
+function projCam(B, p){ const v = V3.sub(p, B.C), z = V3.dot(v, B.f); if(z < .1) return null; const x = .5 + V3.dot(v, B.r) / z * B.F, y = B.H / 2 - V3.dot(v, B.u) / z * B.F; return {u: x, v: y / B.H, d: z}; }
+function rayCam(B, u, v){ const x = u - .5, y = (.5 - v) * B.H, D = [0, 1, 2].map(i => B.f[i] * B.F + B.r[i] * x + B.u[i] * y), n = Math.hypot(...D); return D.map(a => a / n); }
+function projPano(c, p){ const dx = p[0] - c.x, dy = p[1] - c.y, dz = p[2] - c.z, h = Math.hypot(dx, dy), b = Math.atan2(dx, -dy) * 180 / Math.PI, pi = Math.atan2(dz, h) * 180 / Math.PI;
+  return {u: (((.5 + b / 360) % 1) + 1) % 1, v: .5 - pi / 180, d: Math.hypot(h, dz)}; }
+function rayPano(u, v){ const b = (u - .5) * 2 * Math.PI, pi = (.5 - v) * Math.PI; return [Math.sin(b) * Math.cos(pi), -Math.cos(b) * Math.cos(pi), Math.sin(pi)]; }
+function lancer(M, O, D){   // le premier bloc (ou mur, sol, plafond) touché par le rayon ; {p, n, t, bloc}
+  let best = {t: Infinity}; const lo = [0, 0, 0], hi = [M.w, M.h, M.z];
+  for(let i = 0; i < 3; i++){ if(Math.abs(D[i]) < 1e-9) continue; const t = ((D[i] > 0 ? hi[i] : lo[i]) - O[i]) / D[i]; if(t > .01 && t < best.t){ const n = [0, 0, 0]; n[i] = D[i] > 0 ? -1 : 1; best = {t, n, bloc: null}; } }
+  for(const b of M.blocs){ const a = [b.x, b.y, b.z], c = [b.x + b.l, b.y + b.h, b.z + b.t]; let t0 = -Infinity, t1 = Infinity, ax = -1;
+    for(let i = 0; i < 3; i++){ if(Math.abs(D[i]) < 1e-9){ if(O[i] < a[i] || O[i] > c[i]){ t0 = Infinity; break; } continue; }
+      let ta = (a[i] - O[i]) / D[i], tb = (c[i] - O[i]) / D[i]; if(ta > tb){ const s = ta; ta = tb; tb = s; } if(ta > t0){ t0 = ta; ax = i; } if(tb < t1) t1 = tb; if(t0 > t1) break; }
+    if(t0 <= t1 && t0 > .01 && t0 < best.t && ax >= 0){ const n = [0, 0, 0]; n[ax] = D[ax] > 0 ? -1 : 1; best = {t: t0, n, bloc: b}; } }
+  if(!isFinite(best.t)) return null; best.p = O.map((o, i) => o + D[i] * best.t); return best; }
+function vuesL3D(ch){   // les vues d'un lieu en 3D : ses 4 côtés (image de base Jour) et ses 360°
+  const M = maqDe(ch), d = MAQ3D[ch], g = M && lieuxChatGPT().find(l => l.chap === ch); if(!g) return null; const {M: G, C} = grilleLieu(g), out = [];
+  C.forEach(cote => { const k = parseInt(cote, 10), im = G[cote + '|' + ambBase(g.sorte)], c = M.cotes[String(k)]; if(im && c) out.push({im, cote, k, B: camB(c, M.ratio)}); });
+  (P.images || []).filter(x => x.chapitre === ch && x.pano && !x.ecarte && d.panos.test(x.id)).forEach(im => out.push({im, pano: M.pano}));
+  return {M, g, vues: out}; }
+const projVue = (w, p) => { const q = w.pano ? projPano(w.pano, p) : projCam(w.B, p); if(!q) return null; return w.pano || (q.u > -.02 && q.u < 1.02 && q.v > -.02 && q.v < 1.02) ? q : null; };
+const rayVue = (w, u, v) => w.pano ? {O: [w.pano.x, w.pano.y, w.pano.z], D: rayPano(u, v)} : {O: w.B.C, D: rayCam(w.B, u, v)};
+const rVue = (w, rm, d) => w.pano ? Math.min(20, Math.max(3, Math.atan2(rm, d) * 180 / Math.PI)) : Math.min(20, Math.max(1.2, rm * w.B.F / d * 100));
+const rMetres = (w, r, d) => w.pano ? Math.tan(r * Math.PI / 180) * d : r / 100 * d / w.B.F;
+function visible(M, w, p){ const O = w.pano ? [w.pano.x, w.pano.y, w.pano.z] : w.B.C, D = V3.sub(p, O), L = Math.hypot(...D), h = lancer(M, O, D.map(a => a / L)); return !h || h.t > L - .12; }
+function sync3D(){ let fait = false;
+  Object.keys(MAQ3D).forEach(ch => { const X = vuesL3D(ch); if(!X) return; const c = (P.chapitres || []).find(x => x.id === ch); if(!c) return;
+    const L = c.l3d = c.l3d || {indices: [], objets: []}; L.indices = L.indices || []; L.objets = L.objets || [];
+    // 1. une vue où Luc a retiré un indice qu'elle montrait : il quitte la pièce
+    X.vues.forEach(w => { const I = w.im.indices || []; L.indices = L.indices.filter(l => { if((l.vus || []).includes(w.im.id) && !I.some(x => x.id === l.id)){ fait = true; return false; } return true; }); });
+    // 2. une vue où Luc a posé, glissé, agrandi ou écrit un indice : le point de la pièce suit
+    X.vues.forEach(w => (w.im.indices || []).forEach(x => { let l = L.indices.find(y => y.id === x.id), rec = l && (l.pos || {})[w.im.id];   // rec : ce que cette vue montrait au dernier calcul
+      const bouge = !l || (rec && Math.abs(rec[0] - x.u) + Math.abs(rec[1] - x.v) > .002);
+      if(bouge){ const R = rayVue(w, x.u, x.v), h = lancer(X.M, R.O, R.D); if(!h) return; if(!l){ l = {id: x.id, nom: x.nom, texte: x.texte, r: +rMetres(w, x.r, h.t).toFixed(3), pos: {}}; L.indices.push(l); }
+        l.x = +h.p[0].toFixed(3); l.y = +h.p[1].toFixed(3); l.z = +h.p[2].toFixed(3); fait = true; }
+      else if(rec && Math.abs(rec[2] - x.r) > .05){ const q = projVue(w, [l.x, l.y, l.z]); if(q){ l.r = +rMetres(w, x.r, q.d).toFixed(3); fait = true; } }
+      if(rec && (x.nom !== rec[3] || x.texte !== rec[4])){ l.nom = x.nom; l.texte = x.texte; fait = true; } }));
+    // 3. chaque vue montre tous les indices de la pièce qu'elle voit, dans le même ordre (mêmes numéros)
+    L.indices.forEach(l => { l.vus = []; });
+    X.vues.forEach(w => { const I = w.im.indices = w.im.indices || [], av = JSON.stringify(I), neuf = [];
+      L.indices.forEach(l => { const p = [l.x, l.y, l.z], q = projVue(w, p); if(!q || !visible(X.M, w, p)) return; l.vus.push(w.im.id);
+        const o = I.find(x => x.id === l.id) || {id: l.id}; Object.assign(o, {nom: l.nom, texte: l.texte, u: +q.u.toFixed(4), v: +q.v.toFixed(4), r: +rVue(w, l.r, q.d).toFixed(2)}); neuf.push(o); (l.pos = l.pos || {})[w.im.id] = [o.u, o.v, o.r, o.nom, o.texte]; });
+      I.splice(0, I.length, ...neuf); if(JSON.stringify(I) !== av) fait = true; }); });
+  return fait; }
+// les éléments 3D sur une photo de côté
+function objets3D(im, edit){ const b = baseDe(im), ch = im && im.chapitre, c = ch && (P.chapitres || []).find(x => x.id === ch), M = maqDe(ch); if(!b || !c || !c.l3d || !M || !(c.l3d.objets || []).length) return '';
+  const k = parseInt(b.cote, 10), cam = M.cotes[String(k)]; if(!cam) return ''; const B = camB(cam, M.ratio), f = (AMB_FILTRE[b.amb.split(' — ')[0]] || '') + ' drop-shadow(2px 4px 3px rgba(30,20,10,.45))';
+  return c.l3d.objets.map((o, i) => { const q = projCam(B, [o.x, o.y, o.z]), e = trouver(P.images, (o.vues || {})[k] || o.el); if(!q || !e || q.u < -.1 || q.u > 1.1) return '';
+    return `<img class="cq cq-3d${o.mur ? ' mur' : ''}${edit ? ' cq-ed' : ''}" data-o3="${i}" alt="" draggable="false" src="${esc(srcImage(e))}" style="left:${q.u * 100}%;top:${q.v * 100}%;width:${o.t * B.F / q.d * 100}%;filter:${f};z-index:${Math.round(100 - q.d * 5)}">`; }).join(''); }
+function placerObjet3D(G, el){ const im = trouver(P.images, G.dataset.cur), b = baseDe(im), c = (P.chapitres || []).find(x => x.id === im.chapitre), M = maqDe(im.chapitre), o = c && c.l3d && c.l3d.objets[+el.dataset.o3];
+  if(!o || !M) return; const B = camB(M.cotes[String(parseInt(b.cote, 10))], M.ratio), q = projCam(B, [o.x, o.y, o.z]); if(!q) return;
+  Object.assign(el.style, {left: q.u * 100 + '%', top: q.v * 100 + '%', width: o.t * B.F / q.d * 100 + '%'}); el.classList.toggle('mur', !!o.mur); }
+document.addEventListener('pointerdown', ev => { const el = ev.target.closest && ev.target.closest('.pl-grand .cq-3d.cq-ed'); if(!el) return; ev.preventDefault(); ev.stopPropagation();
+  const G = el.closest('.pl-grand'), im = trouver(P.images, G.dataset.cur), b = baseDe(im), c = (P.chapitres || []).find(x => x.id === im.chapitre), M = maqDe(im.chapitre), o = c && c.l3d && c.l3d.objets[+el.dataset.o3];
+  if(!o || !M) return; const B = camB(M.cotes[String(parseInt(b.cote, 10))], M.ratio), z = el.parentElement.getBoundingClientRect(), q0 = projCam(B, [o.x, o.y, o.z]);
+  const du = q0 ? q0.u - (ev.clientX - z.left) / z.width : 0, dv = q0 ? q0.v - (ev.clientY - z.top) / z.height : 0; el.classList.add('prise'); try{ el.setPointerCapture(ev.pointerId); }catch(e){}
+  el.onpointermove = e => { const u = (e.clientX - z.left) / z.width + du, v = (e.clientY - z.top) / z.height + dv, h = lancer(M, B.C, rayCam(B, u, v)); if(!h) return;
+    o.mur = h.n[2] < .5; o.x = +h.p[0].toFixed(3); o.y = +h.p[1].toFixed(3); o.z = +(h.p[2] - (o.mur ? 0 : .005)).toFixed(3); placerObjet3D(G, el); };
+  el.onpointerup = el.onpointercancel = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; el.classList.remove('prise'); changer(true); }; }, true);
+document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-o3t], [data-o3x], [data-o3v]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
+  const G = a.closest('.pl-grand'), im = trouver(P.images, G.dataset.cur), c = (P.chapitres || []).find(x => x.id === im.chapitre), L = c && c.l3d && c.l3d.objets; if(!L) return;
+  if(a.dataset.o3t){ const o = L[+a.dataset.o3t]; if(o) o.t = +Math.min(4, Math.max(.03, o.t * +a.dataset.o3k)).toFixed(3); }
+  else if(a.dataset.o3x){ L.splice(+a.dataset.o3x, 1); etat('Élément retiré de la pièce (son image reste dans la galerie).', 'ok'); }
+  else if(a.dataset.o3v){ const o = L[+a.dataset.o3v]; if(o) redessinerObjet3D(im, o); return; }
+  changer(true); plMontrer(G.closest('.pl-voile') || document.getElementById('plancheVoile'), G.dataset.cur); }, true);
+async function dessinDetoure(j, refSrc, quoi, chapitre, nomImg){   // ChatGPT peint l'élément seul, détouré, recadré ; rendu : l'image rangée dans la galerie
+  const ref = await refOA(refSrc, 1024);
+  const p = 'Dessine SEULEMENT cet élément, seul : ' + quoi + '. Il sera posé dans le lieu de l’image jointe : même style de dessin peint, mêmes couleurs, même lumière, vu sous le même angle et à la même hauteur de regard que cette image. Détouré sur FOND TRANSPARENT : aucun décor, aucun mur, aucun meuble, aucune table, aucune ombre au sol, aucun personnage.';
+  const png = await imageOA(p, [ref], '1024x1024', 'transparent'), i0 = await chargerIm('data:image/png;base64,' + png), c = document.createElement('canvas'); c.width = i0.naturalWidth; c.height = i0.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(i0, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+  for(let y = 0; y < c.height; y += 2) for(let x = 0; x < c.width; x += 2) if(d[(y * c.width + x) * 4 + 3] > 20){ x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if(x1 <= x0) throw {m: 'ChatGPT n’a rien dessiné de visible'};
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 4; o.height = y1 - y0 + 4; o.getContext('2d').drawImage(c, x0 - 2, y0 - 2, o.width, o.height, 0, 0, o.width, o.height);
+  const k = Math.min(1, 768 / Math.max(o.width, o.height)), W = Math.round(o.width * k), H = Math.round(o.height * k), kv = 160 / Math.max(W, H);
+  const e = await envoyerPrep(j, o.toDataURL('image/png').split(',')[1], chapitre, nomImg, false, [W, H, Math.round(W * kv), Math.round(H * kv)]); e.calque = true; return e; }
+function resumeMaq(M, B){ const n = {}; return M.blocs.filter(b => b.n && !/^(LIVRES|RIDEAU|POUTRE|LANTERNE|CAPE)$/.test(b.n)).map(b => { n[b.n] = (n[b.n] || 0) + 1;
+  const q = B && projCam(B, [b.x + b.l / 2, b.y + b.h / 2, b.z + b.t]); return b.n + (n[b.n] > 1 || M.blocs.filter(x => x.n === b.n).length > 1 ? ' ' + n[b.n] : '') + ' : x ' + b.x.toFixed(2) + '→' + (b.x + b.l).toFixed(2) + ', y ' + b.y.toFixed(2) + '→' + (b.y + b.h).toFixed(2) + ', dessus à z ' + (b.z + b.t).toFixed(2)
+    + (q && q.u > 0 && q.u < 1 && q.v > 0 && q.v < 1 ? ' — sur la photo : à ' + Math.round(q.u * 100) + ' % depuis la gauche, ' + Math.round(q.v * 100) + ' % depuis le haut' : ' — pas visible sur la photo'); }).join('\n'); }
+async function poserObjet3D(im, demande){ const j = jeuCourant(), b = baseDe(im), M = maqDe(im.chapitre), c = (P.chapitres || []).find(x => x.id === im.chapitre);
+  if(!j || !b || !b.base || !M || !c){ etat('Ouvre une photo d’un côté de la pièce pour y poser un élément.', 'err'); return; }
+  const k = parseInt(b.cote, 10), cam = M.cotes[String(k)], B = camB(cam, M.ratio);
+  etat('Claude cherche où poser « ' + demande + ' » dans la pièce…', 'ok');
+  try{ const sys = 'Tu places des objets dans la maquette 3D d’une pièce d’un jeu. Mesures en mètres. x va de 0 (mur gauche quand on regarde le tableau) à ' + M.w + ' ; y va de 0 (mur du tableau, au nord) à ' + M.h + ' ; z est la hauteur (0 = sol, plafond à ' + M.z + '). Tu réponds UNIQUEMENT par un JSON.';
+    const q = 'La pièce : « ' + c.nom + ' ». Ses meubles (blocs de la maquette) :\n' + resumeMaq(M, B) + '\n\nLuc regarde la photo « ' + b.cote + ' » : la caméra est en x ' + cam.x + ', y ' + cam.y + ', à ' + cam.z + ' m de haut, elle regarde vers ' + ({0: 'le tableau (nord)', 90: 'l’est (x croissants)', 180: 'le fond de la classe (sud)', 270: 'l’ouest (x décroissants)'}[cam.dir] || cam.dir + '°') + '. Gauche et droite dans sa demande = celles de CETTE photo (les pourcentages ci-dessus).\n\nSa demande : « ' + demande + ' ».\n\nRéponds : {"nom": "nom court de l’objet", "dessin": "ce que ChatGPT doit peindre (l’objet seul, sa matière, ses couleurs, son époque ; sans la table ni le mur)", "x": 0, "y": 0, "z": 0, "taille": largeur réelle de l’objet en mètres, "accroche": "pose" (posé sur un meuble ou le sol : x, y au-dessus du meuble choisi, z = la hauteur du dessus) ou "mur" (accroché : x, y sur la face du mur, z = hauteur du milieu de l’objet), "ou": "en une phrase, où tu l’as mis"}';
+    const r = await appelIA({model: 'claude-opus-5-5', max_tokens: 1200, system: sys, messages: [{role: 'user', content: q}]}), m = String(r).match(/\{[\s\S]*\}/), o = m && JSON.parse(m[0]);
+    if(!o || !isFinite(+o.x) || !isFinite(+o.y)) throw {m: 'Claude n’a pas su placer l’objet'};
+    let p = [+o.x, +o.y, +o.z || 0], mur = o.accroche === 'mur';
+    if(!mur){ const h = lancer(M, [p[0], p[1], Math.max(p[2] + .6, 1.2)], [0, 0, -1]); if(h) p = h.p; }
+    etat('Claude le met ' + (o.ou || 'dans la pièce') + '. ChatGPT le peint…', 'ok');
+    const e = await dessinDetoure(j, srcImage(b.base), o.dessin || demande, im.chapitre, c.nom + ' — Éléments — ' + String(o.nom || demande).slice(0, 40));
+    c.l3d = c.l3d || {indices: [], objets: []}; (c.l3d.objets = c.l3d.objets || []).push({id: 'o3' + Date.now().toString(36), el: e.id, nom: String(o.nom || demande), dessin: String(o.dessin || demande), x: +p[0].toFixed(3), y: +p[1].toFixed(3), z: +p[2].toFixed(3), t: Math.min(3, Math.max(.04, +o.taille || .2)), mur, vues: {[k]: e.id}});
+    changer(true); etat('« ' + (o.nom || demande) + ' » est dans la pièce : ' + (o.ou || '') + ' Il est sur toutes les photos où on le voit. Glisse-le pour le déplacer.', 'ok');
+    const v = document.getElementById('plancheVoile'); if(v && !v.hidden) plMontrer(v, im.id); }
+  catch(x){ etat('L’élément n’a pas pu être posé' + (x && x.m ? ' : ' + x.m : x && x.pasCle ? ' : la clé IA manque (☰ → Les clés IA)' : '') + '.', 'err'); } }
+async function redessinerObjet3D(im, o){ const j = jeuCourant(), b = baseDe(im); if(!j || !b || !b.base) return; const k = parseInt(b.cote, 10);
+  etat('ChatGPT peint « ' + o.nom + ' » vu de ce côté…', 'ok');
+  try{ const e = await dessinDetoure(j, srcImage(b.base), o.dessin || o.nom, im.chapitre, String(im.nom).split(/\s—\s/)[0] + ' — Éléments — ' + o.nom + ' (vu de « ' + b.cote.replace(/^\d+\.\s*/, '') + ' »)');
+    (o.vues = o.vues || {})[k] = e.id; changer(true); etat('« ' + o.nom + ' » est repeint vu de ce côté ✓', 'ok'); const v = document.getElementById('plancheVoile'); if(v && !v.hidden) plMontrer(v, im.id); }
+  catch(x){ etat('Pas repeint' + (x && x.m ? ' : ' + x.m : '') + '.', 'err'); } }
+// le mode « Modifier » d'une photo de lieu : les touches de travail, la photo ne change plus quand on glisse ; « Enregistrer » le referme
+const PLED = {on: false};
+document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-pledit], [data-plsave]'); if(!a) return; ev.preventDefault(); ev.stopPropagation();
+  const G = a.closest('.pl-grand'); PLED.on = a.dataset.pledit != null; PLIX.pose = false; PLIX.ouvert = PLED.on && PLIX.ouvert;
+  if(!PLED.on){ try{ sync3D(); }catch(e){} changer(true); etat('Enregistré ✓ Les éléments et les indices de la pièce sont à leur place sur toutes ses photos et dans son 360°.', 'ok'); }
+  plMontrer(G.closest('.pl-voile') || document.getElementById('plancheVoile'), G.dataset.cur); }, true);
+function o3rows(im){ const c = im && (P.chapitres || []).find(x => x.id === im.chapitre); if(!c || !c.l3d || !maqDe(im.chapitre)) return '';
+  return (c.l3d.objets || []).map((o, i) => `<span class="cq-out"><b>${esc(o.nom)}</b> : glisse-le, il reste sur les meubles et les murs <button type="button" class="petit" data-o3t="${i}" data-o3k="0.8">− petit</button><button type="button" class="petit" data-o3t="${i}" data-o3k="1.25">+ grand</button><button type="button" class="petit" data-o3v="${i}">🎨 Le repeindre vu d’ici (~0,07 $)</button><button type="button" class="petit" data-o3x="${i}">Retirer</button></span>`).join(''); }
 /* V123.83 (Luc, 20/12 : « à partir du moment où la pièce est créée en 360 degrés, tu puisses revoir les défauts de raccord qu'il y a entre les murs, parce que je pense que ça peut
    mettre en évidence des éléments ») : chaque côté est regardé DANS le 360° (la même direction, le même angle) et mis à côté de sa photo : ce qui ne raccorde pas saute aux yeux ;
    « ↻ Refaire ce côté d'après le 360° » : ChatGPT redessine le côté net à partir de la vue du 360° (la pièce raccorde alors partout), puis ses ambiances sont refaites. */
@@ -7442,15 +7567,15 @@ function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector
   const pn = String(im.nom || '').split(/\s—\s/), j = jeuCourant(), x = j && pn.length > 1 && ((j.histoireIA || {}).personnages || []).find(y => clePerso(y.nom) === clePerso(pn[0])), lib = pn.slice(1).join(' — ');
   const lieuG = !x && im.chapitre && (lieuxChatGPT().find(l => l.chap === im.chapitre));
   const cqs = lieuG ? calquesDe(im) : [], bd = lieuG ? baseDe(im) : null, autresC = bd ? grilleLieu(bd.g).C.filter(c => c !== bd.cote) : [];
-  const outils = lieuG ? `<div class="pl-gout"><button type="button" class="petit" data-plajout="${esc(im.id)}">＋ Ajouter un élément</button><button type="button" class="petit" data-plrac="${esc(im.id)}">↻ Refaire ce côté en raccord</button>${`<button type="button" class="petit${PLIX.ouvert ? ' on' : ''}" data-plix>🔎 Les indices (${((bd && bd.base && bd.base.indices) || []).length})</button>` + (PLIX.ouvert && bd && bd.base ? `<div class="plix-l"><p class="pano-ix-aide">Les indices de ce côté (toutes ses ambiances). Glisse un anneau pour le déplacer ; c’est l’endroit où le joueur doit toucher : − ＋ le rendent plus dur ou plus facile à trouver.</p>${(bd.base.indices || []).map((x, i) => `<div class="plix-i"><b class="plix-n">${i + 1}</b><div><div class="plix-nom" contenteditable="true" data-ixn="${i}">${esc(x.nom)}</div><div class="plix-tx" contenteditable="true" data-ixt="${i}" data-ph="Ce qu’il apprend au joueur…">${esc(x.texte)}</div></div><span><button type="button" class="petit" data-plixr="${i}" data-plixk="0.8" aria-label="Zone plus petite">−</button><button type="button" class="petit" data-plixr="${i}" data-plixk="1.25" aria-label="Zone plus grande">＋</button><button type="button" class="petit" data-plixx="${i}">Retirer</button></span></div>`).join('')}<button type="button" class="petit${PLIX.pose ? ' on' : ''}" data-plixpose>${PLIX.pose ? '👆 Touche l’endroit sur la photo…' : '＋ Poser un indice'}</button></div>` : '') + cqs.map((c, i) => { if(typeof c.texte === 'string') return `<span class="cq-out"><b>✍ Texte</b> <textarea class="cq-tx" rows="1" data-cqtx="${i}">${esc(c.texte)}</textarea> glisse-le sur l’image <button type="button" class="petit" data-cqpol="${i}">${c.police === 'simple' ? 'À la craie' : 'Lettres simples'}</button><button type="button" class="petit" data-cqt="${i}" data-cqk="0.8">− petit</button><button type="button" class="petit" data-cqt="${i}" data-cqk="1.25">+ grand</button>${autresC.map(o => `<button type="button" class="petit" data-cqa="${i}" data-cqc="${esc(o)}">aussi sur ${esc(o.replace(/^\d+\.\s*/, ''))}</button>`).join('')}<button type="button" class="petit" data-cqx="${i}">Retirer</button></span>`;
+  const outils = lieuG && !PLED.on ? `<div class="pl-gout"><button type="button" class="petit pl-mod" data-pledit>✏ Modifier cette photo</button><span class="pl-mod-aide">ajouter un élément, écrire, les indices, refaire ce côté</span></div>` : lieuG ? `<div class="pl-gout"><button type="button" class="petit pl-save" data-plsave>✓ Enregistrer</button><button type="button" class="petit" data-plajout="${esc(im.id)}">＋ Ajouter un élément</button><button type="button" class="petit" data-plrac="${esc(im.id)}">↻ Refaire ce côté en raccord</button>${`<button type="button" class="petit${PLIX.ouvert ? ' on' : ''}" data-plix>🔎 Les indices (${((bd && bd.base && bd.base.indices) || []).length})</button>` + (PLIX.ouvert && bd && bd.base ? `<div class="plix-l"><p class="pano-ix-aide">Les indices de ce côté (toutes ses ambiances). Glisse un anneau pour le déplacer ; c’est l’endroit où le joueur doit toucher : − ＋ le rendent plus dur ou plus facile à trouver.</p>${(bd.base.indices || []).map((x, i) => `<div class="plix-i"><b class="plix-n">${i + 1}</b><div><div class="plix-nom" contenteditable="true" data-ixn="${i}">${esc(x.nom)}</div><div class="plix-tx" contenteditable="true" data-ixt="${i}" data-ph="Ce qu’il apprend au joueur…">${esc(x.texte)}</div></div><span><button type="button" class="petit" data-plixr="${i}" data-plixk="0.8" aria-label="Zone plus petite">−</button><button type="button" class="petit" data-plixr="${i}" data-plixk="1.25" aria-label="Zone plus grande">＋</button><button type="button" class="petit" data-plixx="${i}">Retirer</button></span></div>`).join('')}<button type="button" class="petit${PLIX.pose ? ' on' : ''}" data-plixpose>${PLIX.pose ? '👆 Touche l’endroit sur la photo…' : '＋ Poser un indice'}</button></div>` : '') + o3rows(im) + cqs.map((c, i) => { if(typeof c.texte === 'string') return `<span class="cq-out"><b>✍ Texte</b> <textarea class="cq-tx" rows="1" data-cqtx="${i}">${esc(c.texte)}</textarea> glisse-le sur l’image <button type="button" class="petit" data-cqpol="${i}">${c.police === 'simple' ? 'À la craie' : 'Lettres simples'}</button><button type="button" class="petit" data-cqt="${i}" data-cqk="0.8">− petit</button><button type="button" class="petit" data-cqt="${i}" data-cqk="1.25">+ grand</button>${autresC.map(o => `<button type="button" class="petit" data-cqa="${i}" data-cqc="${esc(o)}">aussi sur ${esc(o.replace(/^\d+\.\s*/, ''))}</button>`).join('')}<button type="button" class="petit" data-cqx="${i}">Retirer</button></span>`;
       const e = trouver(P.images, c.el), n = e ? String(e.nom).split(/\s—\s/).pop() : 'élément';
       return `<span class="cq-out"><b>${esc(n)}</b> : glisse-le sur l’image <button type="button" class="petit" data-cqt="${i}" data-cqk="0.8">− petit</button><button type="button" class="petit" data-cqt="${i}" data-cqk="1.25">+ grand</button>${autresC.map(o => `<button type="button" class="petit" data-cqa="${i}" data-cqc="${esc(o)}">aussi sur ${esc(o.replace(/^\d+\.\s*/, ''))}</button>`).join('')}<button type="button" class="petit" data-cqx="${i}">Retirer</button></span>`; }).join('')}</div>` : x && estChatGPT(im) ? `<div class="pl-gout"><button type="button" class="petit" data-plre="${esc(im.id)}">↻ Refaire cette image (~0,07 $)</button><button type="button" class="petit" data-plec="${esc(im.id)}">Écarter cette image</button></div>` : '';   /* V123.73 (Luc : « sur le pion du professeur Jean, je ne vois pas son pion vu de dos, alors qu'on l'avait avant ») : une image ratée s'écarte (la version d'avant revient) ou se refait seule */
-  g.innerHTML = outils + `<button type="button" class="pl-gx" aria-label="Fermer">✕</button>${L.length > 1 ? '<button type="button" class="pl-nav pl-g" data-plnav="-1" aria-label="Image précédente">‹</button><button type="button" class="pl-nav pl-d" data-plnav="1" aria-label="Image suivante">›</button>' : ''}<img alt="" class="cq-fond" src="${esc(srcImage(im))}">${lieuG ? `<div class="cq-cal cq-grand">${htmlCalques(im, true)}</div>` : ''}<p>${esc(im.nom)}</p><small>${k + 1} sur ${L.length}</small>`; g.hidden = false;
+  g.innerHTML = outils + `<button type="button" class="pl-gx" aria-label="Fermer">✕</button>${L.length > 1 && !(lieuG && PLED.on) ? '<button type="button" class="pl-nav pl-g" data-plnav="-1" aria-label="Image précédente">‹</button><button type="button" class="pl-nav pl-d" data-plnav="1" aria-label="Image suivante">›</button>' : ''}<img alt="" class="cq-fond" src="${esc(srcImage(im))}">${lieuG ? `<div class="cq-cal cq-grand">${htmlCalques(im, PLED.on)}</div>` : ''}<p>${esc(im.nom)}</p><small>${k + 1} sur ${L.length}</small>`; g.hidden = false;
   if(lieuG){ const f = g.querySelector('.cq-fond'); const cale = () => caleCalques(g); f.complete ? cale() : f.addEventListener('load', cale); } }
-function plPas(v, d){ const g = v.querySelector('.pl-grand'), L = plListe(v); if(!g || !L.length) return; const k = L.indexOf(g.dataset.cur); plMontrer(v, L[(k + d + L.length) % L.length]); }
+function plPas(v, d){ if(PLED.on) return; const g = v.querySelector('.pl-grand'), L = plListe(v); if(!g || !L.length) return; const k = L.indexOf(g.dataset.cur); plMontrer(v, L[(k + d + L.length) % L.length]); }
 document.addEventListener('keydown', ev => { const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return; const g = v.querySelector('.pl-grand'), ouvert = g && !g.hidden;
   if(ouvert && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')){ ev.preventDefault(); plPas(v, ev.key === 'ArrowRight' ? 1 : -1); return; }
-  if(ev.key !== 'Escape') return; if(ouvert) g.hidden = true; else v.hidden = true; });
+  if(ev.key !== 'Escape') return; if(ouvert && PLED.on){ PLED.on = false; plMontrer(v, g.dataset.cur); return; } PLED.on = false; if(ouvert) g.hidden = true; else v.hidden = true; });
 { let x0 = null; document.addEventListener('touchstart', ev => { x0 = ev.target.closest && ev.target.closest('.pl-grand') ? ev.touches[0].clientX : null; }, {passive: true});
   document.addEventListener('touchend', ev => { if(x0 == null) return; const dx = ev.changedTouches[0].clientX - x0; x0 = null; if(Math.abs(dx) > 50){ const v = document.getElementById('plancheVoile'); if(v) plPas(v, dx < 0 ? 1 : -1); } }, {passive: true}); }
 /* V123.53 (Luc, 19/12 : « un essai en donnant les consignes à l'IA de l'atelier, et il faut qu'il range toutes les photos au bon endroit […] qu'il redémarre des 8 photos

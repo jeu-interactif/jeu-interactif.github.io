@@ -1138,6 +1138,8 @@ details.md-p:not([open]) > summary{cursor:zoom-in}
 .pl-grand .cq-txt.cq-ed{pointer-events:auto;cursor:grab;touch-action:none;outline:1px dashed rgba(255,255,255,.55);outline-offset:3px}
 .cq-ix{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:2px dashed rgba(243,210,122,.85);background:rgba(243,210,122,.08);display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:grab;touch-action:none;min-width:22px}.cq-ix b{font:700 12px system-ui;background:#f3d27a;color:#222;border-radius:9px;padding:1px 6px}.cq-ix.vu{border-style:solid}.cq-ix.prise{border-color:#fff;cursor:grabbing}
 .plix-l{flex-basis:100%;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.55);border-radius:10px;padding:8px 10px;max-height:38vh;overflow:auto;scrollbar-width:none}.plix-i{display:flex;gap:8px;align-items:flex-start}.plix-i>div{flex:1}.plix-n{background:#f3d27a;color:#222;border-radius:9px;padding:0 7px;font-size:12px}.plix-nom{font-weight:600}.plix-tx{opacity:.8;font-size:13px;min-height:1.2em}.plix-tx:empty::before{content:attr(data-ph);opacity:.55;font-style:italic}.cq-tx{font:inherit;width:min(260px,60vw);background:rgba(255,255,255,.1);color:inherit;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:2px 6px;resize:vertical}
+.cq-cal img.cq.cq-3d{transform:translate(-50%,-96%)}.cq-cal img.cq.cq-3d.mur{transform:translate(-50%,-50%)}.pl-grand img.cq.cq-3d.prise{outline-color:#fff;cursor:grabbing}
+.pl-gout .pl-mod{font-size:15px;padding:8px 16px;background:#1b5e74;color:#fff;border-color:transparent}.pl-gout .pl-save{background:#2f7d4f;color:#fff;border-color:transparent;font-weight:600}.pl-mod-aide{align-self:center;font-size:12.5px;opacity:.75}.prep-ia{border-color:#7fd1c0 !important}
 .pl-grand img.cq.cq-ed{pointer-events:auto;cursor:grab;touch-action:none;outline:1px dashed rgba(255,255,255,.55);outline-offset:3px}
 .cq-out{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:8px;font-size:13px}
 .pano{position:relative;width:94%;height:78%;border-radius:10px;overflow:hidden}.pano-fsb{display:none}.pano:fullscreen{width:100%;height:100%;border-radius:0;background:#000}.pano:fullscreen .pano-fsb{display:flex;gap:10px;position:absolute;top:max(12px,env(safe-area-inset-top));right:12px}.pano-fsb button{width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:22px}.pano canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
@@ -1651,7 +1653,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V123.97</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V123.98</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1676,7 +1678,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12397"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12398"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1993,19 +1995,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=12397"></script>
-<script src="qr.js?v=12397"></script>
+<script src="../decors/manoir.js?v=12398"></script>
+<script src="qr.js?v=12398"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=12397"></script>
-<script src="../moteur/sons.js?v=12397"></script>
-<script src="../moteur/parcours.js?v=12397"></script>
-<script src="../moteur/ecran.js?v=12397"></script>
-<script src="../moteur/projet.js?v=12397"></script>
-<script src="stock.js?v=12397"></script>
-<script src="../moteur/retour.js?v=12397"></script>
-<script src="../moteur/pochette.js?v=12397"></script>
-<script src="../moteur/animatique.js?v=12397"></script>
-<script src="../moteur/croquis.js?v=12397"></script>
-<script src="atelier.js?v=12397"></script>
+<script src="../moteur/enigmes.js?v=12398"></script>
+<script src="../moteur/sons.js?v=12398"></script>
+<script src="../moteur/parcours.js?v=12398"></script>
+<script src="../moteur/ecran.js?v=12398"></script>
+<script src="../moteur/projet.js?v=12398"></script>
+<script src="stock.js?v=12398"></script>
+<script src="../moteur/retour.js?v=12398"></script>
+<script src="../moteur/pochette.js?v=12398"></script>
+<script src="../moteur/animatique.js?v=12398"></script>
+<script src="../moteur/croquis.js?v=12398"></script>
+<script src="atelier.js?v=12398"></script>
 </body>
 </html>
