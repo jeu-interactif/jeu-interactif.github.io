@@ -7194,7 +7194,7 @@ async function panoCouture(b64){ try{ const i0 = await chargerIm('data:image/png
     const o = document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d'); og.drawImage(r, -W / 2, 0); og.drawImage(r, W / 2, 0); return o.toDataURL('image/png').split(',')[1]; }
   catch(e){ return b64; } }
 function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(!im || !G) return;
-  G.dataset.cur = ''; G.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="pano"><canvas></canvas></div><p>${esc(g.nom)} — ${esc(amb)}</p><small>Glisse pour regarder partout (plafond et sol aussi) · molette ou deux doigts pour zoomer · <button type="button" class="petit" data-panocentre>⊙ Recentrer</button>${'DeviceOrientationEvent' in window ? ' · <button type="button" class="petit" data-panogyro>📱 Bouger le téléphone</button>' : ''} · <button type="button" class="petit" data-panore="${esc(g.cle)}" data-panoa="${esc(amb)}">↻ Refaire ce 360°</button>${amb === ambBase(g.sorte) ? ` · <button type="button" class="petit" data-panorac="${esc(g.cle)}">🔍 Revoir les raccords</button>` : ''}</small>`;
+  G.dataset.cur = ''; G.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="pano"><canvas></canvas><div class="pano-fsb"><button type="button" data-panocentre aria-label="Recentrer">⊙</button><button type="button" data-panofs aria-label="Quitter le plein écran">✕</button></div></div><p>${esc(g.nom)} — ${esc(amb)}</p><small>Glisse pour regarder partout (plafond et sol aussi) · molette ou deux doigts pour zoomer · <button type="button" class="petit" data-panocentre>⊙ Recentrer</button> · <button type="button" class="petit" data-panofs>⛶ Plein écran</button>${'DeviceOrientationEvent' in window ? ' · <button type="button" class="petit" data-panogyro>📱 Bouger le téléphone</button>' : ''} · <button type="button" class="petit" data-panore="${esc(g.cle)}" data-panoa="${esc(amb)}">↻ Refaire ce 360°</button>${amb === ambBase(g.sorte) ? ` · <button type="button" class="petit" data-panorac="${esc(g.cle)}">🔍 Revoir les raccords</button>` : ''}</small>`;
   G.hidden = false; const cv = G.querySelector('canvas'), gl = cv.getContext('webgl'); if(!gl){ etat('Ce navigateur ne sait pas afficher le 360°.', 'err'); return; }
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
@@ -7222,7 +7222,13 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
     if(gyro){ y0 += dx; Y -= dx; } else { Y -= dx; Pi += dy; } viser(); };
   cv.onpointerup = cv.onpointercancel = e => pts.delete(e.pointerId); cv.onwheel = e => { e.preventDefault(); fov *= Math.exp(e.deltaY * .001); lim(); };
   const recentrer = () => { if(gyro && cap){ y0 = cap.yaw; } else { Y = 0; Pi = 0; } fov = 1.2; lim(); viser(); };
-  G.querySelector('[data-panocentre]').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); recentrer(); });
+  G.querySelectorAll('[data-panocentre]').forEach(x => x.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); recentrer(); }));
+  /* V123.87 (Luc, 20/12 : « avoir le mode plein écran quand je fais l'essai ») : la vue seule sur tout l'écran ; ⊙ et ✕ en haut à droite ; « retour » ou Échap en sort. */
+  const boite = G.querySelector('.pano');
+  G.querySelectorAll('[data-panofs]').forEach(x => x.addEventListener('click', async ev => { ev.preventDefault(); ev.stopPropagation();
+    try{ if(document.fullscreenElement) await document.exitFullscreen(); else if(boite.requestFullscreen) await boite.requestFullscreen({navigationUI: 'hide'}); else if(boite.webkitRequestFullscreen) boite.webkitRequestFullscreen(); }catch(e){}
+    setTimeout(dessin, 120); }));
+  document.addEventListener('fullscreenchange', () => setTimeout(dessin, 120));
   window.__panoGyro = e => { if(!cv.isConnected){ window.removeEventListener('deviceorientation', window.__panoGyro); return; } if(e.alpha == null || e.beta == null || e.gamma == null) return;
     const r = Math.PI / 180, a = e.alpha * r, b = e.beta * r, g = e.gamma * r, cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
     const dx = -(cA*sG + cG*sA*sB), dyN = -(sA*sG - cA*cG*sB), dz = -(cB*cG);   // le dos du téléphone : est, nord, haut
