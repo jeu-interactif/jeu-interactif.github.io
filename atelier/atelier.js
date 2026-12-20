@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 126000;
+const V_ATELIER = 126100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7559,13 +7559,13 @@ async function rendu3D(G){ if(!G || !G.isConnected) return; const im = trouver(P
   const k = parseInt(b.cote, 10), cam = M.cotes[String(k)]; if(!cam) return; const B = camB(cam, M.ratio), W = z.offsetWidth, H = z.offsetHeight; if(!W || !H) return;
   if(!G.__r3){ G.__r3 = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); G.__r3.outputColorSpace = T.SRGBColorSpace; G.__r3.domElement.className = 'cq-gl'; }
   const R = G.__r3; cv = R.domElement; if(cv.parentElement !== z) z.insertBefore(cv, z.firstChild); R.setPixelRatio(Math.min(3, (devicePixelRatio || 1) * ZOOMG.k)); R.setSize(W, H, false);
-  const S = new T.Scene(); S.add(new T.HemisphereLight(0xfff2dc, 0x4a3828, 2.1)); const sol = new T.DirectionalLight(0xfff0d8, 1.6); sol.position.set(B.C[0] + 2, B.C[1] + 1, 6); S.add(sol);
-  const ks = Object.keys(M.cotes).sort(), d1 = (M.cotes[ks[0]] || {}).dir || 0;
+  const S = new T.Scene(); S.add(new T.HemisphereLight(0xfff2dc, 0x4a3828, 2.1)); const sol = new T.DirectionalLight(0xfff0d8, 1.6); sol.position.set(-B.C[0] - 2, B.C[1] + 1, 6); S.add(sol);
+  const ks = Object.keys(M.cotes).sort(), d1 = (M.cotes[ks[0]] || {}).dir || 0, rac = new T.Group(); rac.scale.x = -1; S.add(rac);   // la maquette est « main gauche » : on la retourne (et la caméra), l'objet est retourné deux fois
   L.forEach(o => { const X = SC3[o.id], gr = new T.Group(), inn = new T.Group(); inn.add(X.obj.clone()); inn.rotation.x = Math.PI / 2;   // le modèle (y en haut) → la pièce (z en haut)
-    const s = o.t / Math.max(X.taille.x, o.mur ? X.taille.y : X.taille.z, .0001); inn.scale.setScalar(s); gr.add(inn);
+    const s = o.t / Math.max(X.taille.x, o.mur ? X.taille.y : X.taille.z, .0001); inn.scale.set(-s, s, s); gr.add(inn);
     gr.rotation.z = (d1 + 180 + (o.rot || 0)) * Math.PI / 180;   // sa face regarde la caméra du 1er côté, puis sa rotation
-    if(o.mur){ gr.position.set(o.x, o.y, o.z - X.taille.y * s / 2); } else gr.position.set(o.x, o.y, o.z); S.add(gr); });
-  const C = new T.PerspectiveCamera(2 * Math.atan(B.H / 2 / B.F) * 180 / Math.PI, 1 / B.H, .03, 60); C.position.set(...B.C); C.up.set(...B.u); C.lookAt(B.C[0] + B.f[0], B.C[1] + B.f[1], B.C[2] + B.f[2]); C.updateProjectionMatrix();
+    if(o.mur){ gr.position.set(o.x, o.y, o.z - X.taille.y * s / 2); } else gr.position.set(o.x, o.y, o.z); rac.add(gr); });
+  const C = new T.PerspectiveCamera(2 * Math.atan(B.H / 2 / B.F) * 180 / Math.PI, 1 / B.H, .03, 60); C.position.set(-B.C[0], B.C[1], B.C[2]); C.up.set(-B.u[0], B.u[1], B.u[2]); C.lookAt(-B.C[0] - B.f[0], B.C[1] + B.f[1], B.C[2] + B.f[2]); C.updateProjectionMatrix();
   R.render(S, C); cv.style.filter = (AMB_FILTRE[b.amb.split(' — ')[0]] || '') + ' drop-shadow(2px 5px 4px rgba(30,20,10,.5))'; }
 document.addEventListener('wheel', ev => { const G = ev.target.closest && ev.target.closest('#plancheVoile .pl-grand'); if(!G || !G.querySelector('.cq-cal.cq-grand')) return;
   const el = ev.target.closest('.cq-3d.cq-ed'); ev.preventDefault();
