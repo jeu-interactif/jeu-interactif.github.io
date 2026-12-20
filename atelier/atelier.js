@@ -7194,25 +7194,42 @@ async function panoCouture(b64){ try{ const i0 = await chargerIm('data:image/png
     const o = document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d'); og.drawImage(r, -W / 2, 0); og.drawImage(r, W / 2, 0); return o.toDataURL('image/png').split(',')[1]; }
   catch(e){ return b64; } }
 function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(!im || !G) return;
-  G.dataset.cur = ''; G.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="pano"><canvas></canvas></div><p>${esc(g.nom)} — ${esc(amb)}</p><small>Glisse pour regarder partout (plafond et sol aussi) · molette ou deux doigts pour zoomer${'DeviceOrientationEvent' in window ? ' · <button type="button" class="petit" data-panogyro>📱 Bouger le téléphone</button>' : ''} · <button type="button" class="petit" data-panore="${esc(g.cle)}" data-panoa="${esc(amb)}">↻ Refaire ce 360°</button>${amb === ambBase(g.sorte) ? ` · <button type="button" class="petit" data-panorac="${esc(g.cle)}">🔍 Revoir les raccords</button>` : ''}</small>`;
+  G.dataset.cur = ''; G.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="pano"><canvas></canvas></div><p>${esc(g.nom)} — ${esc(amb)}</p><small>Glisse pour regarder partout (plafond et sol aussi) · molette ou deux doigts pour zoomer · <button type="button" class="petit" data-panocentre>⊙ Recentrer</button>${'DeviceOrientationEvent' in window ? ' · <button type="button" class="petit" data-panogyro>📱 Bouger le téléphone</button>' : ''} · <button type="button" class="petit" data-panore="${esc(g.cle)}" data-panoa="${esc(amb)}">↻ Refaire ce 360°</button>${amb === ambBase(g.sorte) ? ` · <button type="button" class="petit" data-panorac="${esc(g.cle)}">🔍 Revoir les raccords</button>` : ''}</small>`;
   G.hidden = false; const cv = G.querySelector('canvas'), gl = cv.getContext('webgl'); if(!gl){ etat('Ce navigateur ne sait pas afficher le 360°.', 'err'); return; }
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
   gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D t;uniform vec2 r;uniform float yaw,pitch,fov;void main(){vec2 p=(gl_FragCoord.xy/r)*2.-1.;p.x*=r.x/r.y;float f=tan(fov/2.);vec3 d=normalize(vec3(p.x*f,p.y*f,1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);gl_FragColor=texture2D(t,vec2(atan(d.x,d.z)/6.2831853+.5,.5-asin(clamp(d.y,-1.,1.))/3.1415926));}'));
   gl.linkProgram(pr); gl.useProgram(pr); const bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-  const U = n => gl.getUniformLocation(pr, n); let yaw = 0, pitch = 0, fov = 1.45, pret = false;
+  const U = n => gl.getUniformLocation(pr, n); let yaw = 0, pitch = 0, fov = 1.2, pret = false;
+  /* V123.84 (Luc, 20/12 : « des sursauts, des saccades […] Il n'y a pas la touche recentrer […] remettre le tableau au bon endroit ») : on vise (Y, Pi), l'image suit en douceur
+     (une image par rafraîchissement de l'écran) ; le téléphone : la direction de son dos (matrice, comme le moteur V123.13), pas alpha/beta qui sautent ; « ⊙ Recentrer » remet le fond
+     de la pièce en face, l'horizon droit. */
+  let Y = 0, Pi = 0, gyro = false, cap = null, y0 = 0, anim = 0;
+  const tour = () => { anim = 0; if(!cv.isConnected) return; let dy = Y - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const dp = Pi - pitch, k = gyro ? .18 : .45;
+    yaw += dy * k; pitch += dp * k; dessin(); if(Math.abs(dy) > .0004 || Math.abs(dp) > .0004) anim = requestAnimationFrame(tour); };
+  const viser = () => { Pi = Math.max(-1.45, Math.min(1.45, Pi)); if(!anim) anim = requestAnimationFrame(tour); };
   const dessin = () => { if(!pret || !cv.isConnected) return; const w = cv.clientWidth * devicePixelRatio, h = cv.clientHeight * devicePixelRatio; if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h); gl.uniform2f(U('r'), w, h); gl.uniform1f(U('yaw'), yaw); gl.uniform1f(U('pitch'), pitch); gl.uniform1f(U('fov'), fov); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   const tx = new Image(); tx.crossOrigin = 'anonymous'; tx.onload = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tx);
     [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); pret = true; dessin(); };
-  tx.src = srcImage(im); const lim = () => { pitch = Math.max(-1.5, Math.min(1.5, pitch)); fov = Math.max(.6, Math.min(1.9, fov)); dessin(); };
+  tx.src = srcImage(im); const lim = () => { fov = Math.max(.6, Math.min(1.7, fov)); dessin(); };
   const pts = new Map(); let d0 = 0, f0 = fov;
+  cv.style.touchAction = 'none';
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if(pts.size === 2){ const [p, q] = [...pts.values()]; d0 = Math.hypot(p[0] - q[0], p[1] - q[1]); f0 = fov; } };
   cv.onpointermove = e => { const o = pts.get(e.pointerId); if(!o) return; if(pts.size === 2){ pts.set(e.pointerId, [e.clientX, e.clientY]); const [p, q] = [...pts.values()]; fov = f0 * d0 / Math.max(10, Math.hypot(p[0] - q[0], p[1] - q[1])); lim(); return; }
-    const k = fov / cv.clientHeight; yaw -= (e.clientX - o[0]) * k; pitch += (e.clientY - o[1]) * k; pts.set(e.pointerId, [e.clientX, e.clientY]); lim(); };
+    const k = fov / cv.clientHeight, dx = (e.clientX - o[0]) * k, dy = (e.clientY - o[1]) * k; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if(gyro){ y0 += dx; Y -= dx; } else { Y -= dx; Pi += dy; } viser(); };
   cv.onpointerup = cv.onpointercancel = e => pts.delete(e.pointerId); cv.onwheel = e => { e.preventDefault(); fov *= Math.exp(e.deltaY * .001); lim(); };
-  window.__panoGyro = e => { if(!cv.isConnected){ window.removeEventListener('deviceorientation', window.__panoGyro); return; } if(e.alpha == null) return; yaw = -e.alpha * Math.PI / 180; pitch = (e.beta - 90) * Math.PI / 180; lim(); };
+  const recentrer = () => { if(gyro && cap){ y0 = cap.yaw; } else { Y = 0; Pi = 0; } fov = 1.2; lim(); viser(); };
+  G.querySelector('[data-panocentre]').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); recentrer(); });
+  window.__panoGyro = e => { if(!cv.isConnected){ window.removeEventListener('deviceorientation', window.__panoGyro); return; } if(e.alpha == null || e.beta == null || e.gamma == null) return;
+    const r = Math.PI / 180, a = e.alpha * r, b = e.beta * r, g = e.gamma * r, cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
+    const dx = -(cA*sG + cG*sA*sB), dyN = -(sA*sG - cA*cG*sB), dz = -(cB*cG);   // le dos du téléphone : est, nord, haut
+    const c = {yaw: Math.atan2(dx, dyN), pitch: Math.asin(Math.max(-1, Math.min(1, dz)))};
+    if(!gyro){ gyro = true; y0 = c.yaw - yaw; }   // au départ, la pièce reste où elle est
+    if(cap){ const d = Math.atan2(Math.sin(c.yaw - cap.yaw), Math.cos(c.yaw - cap.yaw)); if(Math.abs(d) < .004 && Math.abs(c.pitch - cap.pitch) < .004) return; }   // moins d'un quart de degré : rien
+    cap = c; Y = c.yaw - y0; Pi = c.pitch; viser(); };
   window.addEventListener('resize', dessin); }
 document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('[data-tour], [data-panore], [data-panogyro]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
   if(b.hasAttribute('data-panogyro')){ try{ if(DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return; }catch(e){} window.addEventListener('deviceorientation', window.__panoGyro); b.textContent = '📱 actif'; return; }
