@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 126700;
+const V_ATELIER = 126800;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7253,6 +7253,9 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
     if(!L.length) return tx; const c = document.createElement('canvas'); c.width = tx.naturalWidth; c.height = tx.naturalHeight; const cg = c.getContext('2d'); cg.drawImage(tx, 0, 0);
     const W = c.width, H = c.height, f = (AMB_FILTRE[String(amb).split(' — ')[0]] || '');
     const imP = panoDe(g, amb); for(const o of L){ if(imP && estFondu(o, imP)) continue; const q = projPano(M.pano, [o.x, o.y, o.z]), dx = o.x - M.pano.x, dy = o.y - M.pano.y, az = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+      if(o.glb){ try{ const h = Math.hypot(dx, dy), pit = Math.atan2(o.z + (o.mur ? 0 : o.t * .25) - M.pano.z, h) * 180 / Math.PI, fov = Math.min(80, Math.max(6, 2.6 * Math.atan2(o.t, q.d) * 180 / Math.PI)), S = 512;   // V124.28 : le vrai objet 3D, vu depuis le centre du 360°
+          const r = await peindre3D(null, S, S, 1, {cam: {x: M.pano.x, y: M.pano.y, z: M.pano.z, dir: az, p: pit, fov}, ch: g.chap, amb: String(amb), seul: o});
+          if(r){ const lp = W * fov / 360, x = q.u * W - lp / 2 + (((az / 360 + .5) % 1) - q.u) * W, y = (.5 - pit / 180) * H - lp / 2; cg.save(); cg.filter = r.filtre; [0, -W, W].forEach(s0 => cg.drawImage(r.cv, x + s0, y, lp, lp)); cg.restore(); continue; } }catch(er){} }
       const e = vuePanoObj(M, o);
       if(!e) continue; let i; try{ i = await chargerIm(srcImage(e)); }catch(er){ continue; }
       const lp = o.t / q.d * W / (2 * Math.PI), hp = lp * i.naturalHeight / i.naturalWidth, x = q.u * W - lp / 2, y = q.v * H - (o.mur ? hp / 2 : hp * .96);
@@ -7553,10 +7556,10 @@ function zoomer(G, k, cx, cy){ const f = G.querySelector('.cq-fond'); if(!f) ret
 async function sceneObjet(o){ if(SC3[o.id] && SC3[o.id].glb === o.glb) return SC3[o.id]; await glbDe(o); const {m: T, L} = await troisJS(), g = await new Promise((ok, ko) => new L().parse(GLB[o.id].slice(0), '', ok, ko)), obj = g.scene;
   const b = new T.Box3().setFromObject(obj), c = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()); obj.position.set(-c.x, -b.min.y, -c.z);   // pied au sol, centré
   return SC3[o.id] = {glb: o.glb, obj, taille: z}; }
-async function peindre3D(im, W, H, pr){   // V124.26 : UNE seule façon de dessiner les objets 3D d'une photo (la grande ET ses aperçus) ; rend {cv, filtre, boites}
-  const b = im && baseDe(im), c = im && (P.chapitres || []).find(x => x.id === im.chapitre), M = im && maqDe(im.chapitre); if(!b || !M || !c || !c.l3d) return null;
-  const L = (c.l3d.objets || []).filter(o => o.glb && !estFondu(o, im)); if(!L.length) return null; const T = (await troisJS()).m; await Promise.all(L.map(sceneObjet));
-  const k = parseInt(b.cote, 10), cam = M.cotes[String(k)]; if(!cam) return null; const B = camB(cam, M.ratio);
+async function peindre3D(im, W, H, pr, opt){   // V124.26 : UNE seule façon de dessiner les objets 3D d'une photo (la grande ET ses aperçus) ; rend {cv, filtre, boites}
+  opt = opt || {}; const b = opt.cam ? {amb: opt.amb || ''} : im && baseDe(im), ch = opt.ch || (im && im.chapitre), c = (P.chapitres || []).find(x => x.id === ch), M = maqDe(ch); if(!b || !M || !c || !c.l3d) return null;
+  const L = (c.l3d.objets || []).filter(o => o.glb && (opt.seul ? o === opt.seul : !estFondu(o, im))); if(!L.length) return null; const T = (await troisJS()).m; await Promise.all(L.map(sceneObjet));
+  const cam = opt.cam || M.cotes[String(parseInt(b.cote, 10))]; if(!cam) return null; const B = camB(cam, opt.cam ? W / H : M.ratio);
   if(!SC3.R){ SC3.R = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); SC3.R.outputColorSpace = T.SRGBColorSpace; } const R = SC3.R; R.setPixelRatio(1); R.setSize(Math.round(W * pr), Math.round(H * pr), false);
   const S = new T.Scene(); S.add(new T.HemisphereLight(0xfff2dc, 0x4a3828, 2.1)); const sol = new T.DirectionalLight(0xfff0d8, 1.6); sol.position.set(-B.C[0] - 2, B.C[1] + 1, 6); S.add(sol);
   const ks = Object.keys(M.cotes).sort(), d1 = (M.cotes[ks[0]] || {}).dir || 0, rac = new T.Group(); rac.scale.x = -1; S.add(rac);   // la maquette est « main gauche » : on la retourne (et la caméra), l'objet est retourné deux fois
