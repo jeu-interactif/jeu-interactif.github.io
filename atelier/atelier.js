@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 124500;
+const V_ATELIER = 124600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7574,7 +7574,7 @@ function photosOu(ch, l){   // chaque image de la pièce où l'indice se voit, a
     soeurs.forEach(im => { if(!out.some(o => o.im === im)) out.push({im, u: x.u, v: x.v, r: x.r, pano: !!w.pano}); }); });
   return out; }
 async function effacerZone(o, nom){ const i0 = await chargerIm(srcImage(o.im)), W = i0.naturalWidth, H = i0.naturalHeight, rp = o.pano ? o.r / 360 * W : o.r / 100 * W;
-  const S = Math.round(Math.min(720, Math.max(300, rp * 7))), cx = Math.round(o.u * W), cy = Math.round(o.v * H), x0 = Math.max(0, Math.min(W - S, cx - S / 2)), y0 = Math.max(0, Math.min(H - S, cy - S / 2));
+  const S = Math.round(Math.min(900, Math.max(420, rp * 10))), cx = Math.round(o.u * W), cy = Math.round(o.v * H), x0 = Math.max(0, Math.min(W - S, cx - S / 2)), y0 = Math.max(0, Math.min(H - S, cy - S / 2));
   const cr = document.createElement('canvas'); cr.width = S; cr.height = S; cr.getContext('2d').drawImage(i0, x0, y0, S, S, 0, 0, S, S);
   const b = await imageOA('L’image jointe est un petit morceau d’une illustration peinte (une pièce). Au milieu, il y a ' + nom + '. RETIRE-LE, et lui seul : peins à sa place exactement ce qu’il y a derrière lui (le plateau de la table, le mur de pierre, le sol…), qui continue sans rupture, dans le même style peint, la même lumière, les mêmes couleurs. Tout le reste reste EXACTEMENT pareil, au même endroit (même cadrage, chaque contour à la même place). Aucun objet ajouté, aucun texte.', [cr.toDataURL('image/png').split(',')[1]], '1024x1024', 'opaque');
   /* V124.5 : l'anneau de l'indice n'est pas toujours pile sur l'objet peint : on recolle EXACTEMENT ce que ChatGPT a changé (la plus grande zone qui diffère, élargie et
@@ -7869,7 +7869,7 @@ function allumer(G, k){ PLED.actif = k; G.querySelectorAll('.o3-actif').forEach(
 document.addEventListener('pointerover', ev => { const r = ev.target.closest && ev.target.closest('.pl-grand [data-o3row], .pl-grand [data-ixrow]'); if(!r) return; const G = r.closest('.pl-grand');
   allumer(G, r.dataset.o3row != null ? 'o' + r.dataset.o3row : 'x' + r.dataset.ixrow); });
 function o3rows(im){ const c = im && (P.chapitres || []).find(x => x.id === im.chapitre); if(!c || !c.l3d || !maqDe(im.chapitre)) return '';
-  return (c.l3d.objets || []).map((o, i) => `<span class="cq-out${PLED.actif === 'o' + i ? ' o3-actif' : ''}" data-o3row="${i}">${vign4(im.chapitre, o, i)}<button type="button" class="petit" data-o3t="${i}" data-o3k="0.8">− petit</button><button type="button" class="petit" data-o3t="${i}" data-o3k="1.25">+ grand</button>${(() => { const n = (c.l3d.indices || []).findIndex(l => l.obj === o.id); return `<button type="button" class="petit${n >= 0 ? ' o3-ix' : ''}" data-o3ix="${i}" title="${n >= 0 ? 'Il est un indice de la pièce : toucher pour qu’il ne le soit plus' : 'Il devient un indice de la pièce, sur toutes ses photos et son 360°, et le suit quand tu le déplaces'}">${n >= 0 ? '🔎 Indice ✓' : '🔎 C’est un indice'}</button>`; })()}<button type="button" class="petit" data-o3x="${i}">Retirer</button></span>`).join(''); }
+  return (c.l3d.objets || []).map((o, i) => `<span class="cq-out${PLED.actif === 'o' + i ? ' o3-actif' : ''}" data-o3row="${i}">${vign4(im.chapitre, o, i)}<button type="button" class="petit" data-o3t="${i}" data-o3k="0.8">− petit</button><button type="button" class="petit" data-o3t="${i}" data-o3k="1.25">+ grand</button>${(() => { const n = (c.l3d.indices || []).findIndex(l => l.obj === o.id); return `<button type="button" class="petit${n >= 0 ? ' o3-ix' : ''}" data-o3ix="${i}" title="${n >= 0 ? 'Il est un indice de la pièce : toucher pour qu’il ne le soit plus' : 'Il devient un indice de la pièce, sur toutes ses photos et son 360°, et le suit quand tu le déplaces'}">${n >= 0 ? '🔎 Indice : oui' : '🔎 Indice : non'}</button>`; })()}<button type="button" class="petit" data-o3x="${i}">Retirer</button></span>`).join(''); }
 /* V123.83 (Luc, 20/12 : « à partir du moment où la pièce est créée en 360 degrés, tu puisses revoir les défauts de raccord qu'il y a entre les murs, parce que je pense que ça peut
    mettre en évidence des éléments ») : chaque côté est regardé DANS le 360° (la même direction, le même angle) et mis à côté de sa photo : ce qui ne raccorde pas saute aux yeux ;
    « ↻ Refaire ce côté d'après le 360° » : ChatGPT redessine le côté net à partir de la vue du 360° (la pièce raccorde alors partout), puis ses ambiances sont refaites. */
