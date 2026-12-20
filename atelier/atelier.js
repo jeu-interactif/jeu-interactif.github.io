@@ -631,7 +631,8 @@ function normImage(x){   // V30 : son chapitre (im.chapitre), et les vidéos (le
   const vg = typeof x.vignette === 'string' && x.vignette ? {vignette: x.vignette} : {};   // V31 : sa petite vignette (la liste, « Choisir »)
   if(x.type === 'photo') return Object.assign({id: x.id, nom: x.nom || 'Photo', type: 'photo', fichier: x.fichier || 'images/' + x.id + '.jpg', sha: x.sha || null, chapitre}, vg,
     x.ecarte === true ? {ecarte: true} : {}, x.calque === true ? {calque: true} : {}, x.pano === true ? {pano: true} : {},   // V123.82 : une image écartée le reste ; un élément détouré (calque) ; les éléments posés sur ce côté de lieu
-    Array.isArray(x.calques) && x.calques.length ? {calques: x.calques.filter(c => c && typeof c.el === 'string').map(c => ({el: c.el, x: +c.x || .5, y: +c.y || .5, w: +c.w || .15}))} : {});
+    Array.isArray(x.calques) && x.calques.length ? {calques: x.calques.filter(c => c && typeof c.el === 'string').map(c => ({el: c.el, x: +c.x || .5, y: +c.y || .5, w: +c.w || .15}))} : {},
+    Array.isArray(x.indices) && x.indices.length ? {indices: x.indices.filter(c => c && isFinite(+c.u) && isFinite(+c.v)).map(c => ({id: String(c.id || 'ix' + Math.random().toString(36).slice(2, 8)), nom: String(c.nom || 'Un indice'), texte: String(c.texte || ''), u: +c.u, v: +c.v, r: +c.r > 0 ? +c.r : 7}))} : {});   // V123.91 : les indices cachés dans un 360°
   if(x.type === 'video') return Object.assign({id: x.id, nom: x.nom || 'Vidéo', type: 'video', fichier: x.fichier || 'images/' + x.id + '.mp4', sha: x.sha || null,
                                  affiche: x.affiche || 'images/' + x.id + '.jpg', shaAffiche: x.shaAffiche || null, chapitre}, vg);
   if(x.type === 'son') return Object.assign({id: x.id, nom: x.nom || 'Son', type: 'son', fichier: x.fichier || 'images/' + x.id + '.m4a', sha: x.sha || null,   // V61 : une voix enregistrée
@@ -7194,7 +7195,7 @@ async function panoCouture(b64){ try{ const i0 = await chargerIm('data:image/png
     const o = document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d'); og.drawImage(r, -W / 2, 0); og.drawImage(r, W / 2, 0); return o.toDataURL('image/png').split(',')[1]; }
   catch(e){ return b64; } }
 function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(!im || !G) return;
-  G.dataset.cur = ''; G.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="pano"><canvas></canvas><div class="pano-fsb"><button type="button" data-panocentre aria-label="Recentrer">⊙</button><button type="button" data-panofs aria-label="Quitter le plein écran">✕</button></div></div><p>${esc(g.nom)} — ${esc(amb)}</p><small>Glisse pour regarder partout (plafond et sol aussi) · molette ou deux doigts pour zoomer · <button type="button" class="petit" data-panocentre>⊙ Recentrer</button> · <button type="button" class="petit" data-panofs>⛶ Plein écran</button>${'DeviceOrientationEvent' in window ? ' · <button type="button" class="petit" data-panogyro>📱 Bouger le téléphone</button>' : ''} · <button type="button" class="petit" data-panore="${esc(g.cle)}" data-panoa="${esc(amb)}">↻ Refaire ce 360°</button>${amb === ambBase(g.sorte) ? ` · <button type="button" class="petit" data-panorac="${esc(g.cle)}">🔍 Revoir les raccords</button>` : ''}</small>`;
+  G.dataset.cur = ''; G.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="pano"><canvas></canvas><div class="pano-fsb"><button type="button" data-panocentre aria-label="Recentrer">⊙</button><button type="button" data-panofs aria-label="Quitter le plein écran">✕</button></div></div><p>${esc(g.nom)} — ${esc(amb)}</p><small>Glisse pour regarder partout (plafond et sol aussi) · molette ou deux doigts pour zoomer · <button type="button" class="petit" data-panocentre>⊙ Recentrer</button> · <button type="button" class="petit" data-panofs>⛶ Plein écran</button> · <button type="button" class="petit" data-panoix>🔎 Les indices${(im.indices || []).length ? ' (' + im.indices.length + ')' : ''}</button>${'DeviceOrientationEvent' in window ? ' · <button type="button" class="petit" data-panogyro>📱 Bouger le téléphone</button>' : ''} · <button type="button" class="petit" data-panore="${esc(g.cle)}" data-panoa="${esc(amb)}">↻ Refaire ce 360°</button>${amb === ambBase(g.sorte) ? ` · <button type="button" class="petit" data-panorac="${esc(g.cle)}">🔍 Revoir les raccords</button>` : ''}</small>`;
   G.hidden = false; const cv = G.querySelector('canvas'), gl = cv.getContext('webgl'); if(!gl){ etat('Ce navigateur ne sait pas afficher le 360°.', 'err'); return; }
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
@@ -7205,12 +7206,12 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
   /* V123.84 (Luc, 20/12 : « des sursauts, des saccades […] Il n'y a pas la touche recentrer […] remettre le tableau au bon endroit ») : on vise (Y, Pi), l'image suit en douceur
      (une image par rafraîchissement de l'écran) ; le téléphone : la direction de son dos (matrice, comme le moteur V123.13), pas alpha/beta qui sautent ; « ⊙ Recentrer » remet le fond
      de la pièce en face, l'horizon droit. */
-  let Y = 0, Pi = 0, gyro = false, cap = null, y0 = 0, anim = 0;
+  let Y = 0, Pi = 0, gyro = false, cap = null, y0 = 0, anim = 0, majIx = () => {};
   const tour = () => { anim = 0; if(!cv.isConnected) return; let dy = Y - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const dp = Pi - pitch, k = gyro ? .18 : .45;
     yaw += dy * k; pitch += dp * k; dessin(); if(Math.abs(dy) > .0004 || Math.abs(dp) > .0004) anim = requestAnimationFrame(tour); };
   const viser = () => { Pi = Math.max(-1.45, Math.min(1.45, Pi)); if(!anim) anim = requestAnimationFrame(tour); };
   const dessin = () => { if(!pret || !cv.isConnected) return; const w = cv.clientWidth * devicePixelRatio, h = cv.clientHeight * devicePixelRatio; if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
-    gl.viewport(0, 0, w, h); gl.uniform2f(U('r'), w, h); gl.uniform1f(U('yaw'), yaw); gl.uniform1f(U('pitch'), pitch); gl.uniform1f(U('fov'), fov); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    gl.viewport(0, 0, w, h); gl.uniform2f(U('r'), w, h); gl.uniform1f(U('yaw'), yaw); gl.uniform1f(U('pitch'), pitch); gl.uniform1f(U('fov'), fov); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); majIx(); };
   const tx = new Image(); tx.crossOrigin = 'anonymous'; tx.onload = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tx);
     [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); pret = true; dessin(); };
   tx.src = srcImage(im); const lim = () => { fov = Math.max(.6, Math.min(1.7, fov)); dessin(); };
@@ -7229,6 +7230,42 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
     try{ if(document.fullscreenElement) await document.exitFullscreen(); else if(boite.requestFullscreen) await boite.requestFullscreen({navigationUI: 'hide'}); else if(boite.webkitRequestFullscreen) boite.webkitRequestFullscreen(); }catch(e){}
     setTimeout(dessin, 120); }));
   document.addEventListener('fullscreenchange', () => setTimeout(dessin, 120));
+  /* V123.91 (Luc, 20/12 : « installe les indices dans le 360° ») : un indice = un point de l'image (u, v), gardé sur l'image 360° (im.indices) : les ambiances et le jeu le retrouvent.
+     « 🔎 Les indices » : les pastilles se voient, « ＋ Poser un indice » puis toucher l'endroit ; son nom et ce qu'il apprend s'écrivent sur place ; ⌖ y regarde ; Retirer.
+     Sans la liste ouverte, on joue : toucher un indice le montre, comme dans le jeu. */
+  const box = G.querySelector('.pano'), cal = document.createElement('div'); cal.className = 'pano-cal'; box.appendChild(cal);
+  const pan = document.createElement('div'); pan.className = 'pano-ix'; pan.hidden = true; G.appendChild(pan); let poser = false;
+  const ixL = () => Array.isArray(im.indices) ? im.indices : (im.indices = []);
+  const vers = (u, v) => { const lo = (u - .5) * 2 * Math.PI, la = (.5 - v) * Math.PI; return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]; };
+  const uvDe = (qx, qy) => { const R = cv.getBoundingClientRect(), f = Math.tan(fov / 2); let x = ((qx - R.left) / R.width * 2 - 1) * R.width / R.height * f, y = (1 - (qy - R.top) / R.height * 2) * f, z = 1;
+    const n = Math.hypot(x, y, z); x /= n; y /= n; z /= n; const cp = Math.cos(pitch), sp = Math.sin(pitch); [y, z] = [y * cp + z * sp, -y * sp + z * cp];
+    const cy = Math.cos(yaw), sy = Math.sin(yaw); [x, z] = [x * cy + z * sy, -x * sy + z * cy]; return [Math.atan2(x, z) / (2 * Math.PI) + .5, .5 - Math.asin(Math.max(-1, Math.min(1, y))) / Math.PI]; };
+  const ecran = (u, v) => { let [x, y, z] = vers(u, v); const cy = Math.cos(yaw), sy = Math.sin(yaw); [x, z] = [x * cy - z * sy, x * sy + z * cy]; const cp = Math.cos(pitch), sp = Math.sin(pitch); [y, z] = [y * cp - z * sp, y * sp + z * cp];
+    if(z < .05) return null; const f = Math.tan(fov / 2), w = cv.clientWidth, h = cv.clientHeight; return [(x / z / f / (w / h) + 1) / 2 * w, (1 - y / z / f) / 2 * h]; };
+  majIx = () => { if(pan.hidden){ if(cal.childElementCount) cal.innerHTML = ''; return; } const L = ixL();
+    if(cal.childElementCount !== L.length){ cal.innerHTML = L.map((x, k) => `<span class="pano-pt" data-k="${k}" data-n="${k + 1}"></span>`).join(''); }
+    L.forEach((x, k) => { const e = cal.children[k], q = ecran(x.u, x.v); if(!e) return; e.hidden = !q; if(q){ e.style.left = q[0] + 'px'; e.style.top = q[1] + 'px'; } }); };
+  const garderIx = () => { changer(); const b = G.querySelector('[data-panoix]'); if(b) b.textContent = '🔎 Les indices' + (ixL().length ? ' (' + ixL().length + ')' : ''); };
+  const listeIx = () => { const L = ixL(); pan.innerHTML = `<div class="pano-ix-t">Les indices cachés dans cette pièce</div>`
+      + (L.length ? L.map((x, k) => `<div class="pano-ix-l" data-k="${k}"><span class="pano-pt">${k + 1}</span><div><b contenteditable="true" spellcheck="false" data-c="nom">${esc(x.nom)}</b><span contenteditable="true" data-c="texte" data-vide="Ce qu’il apprend au joueur…">${esc(x.texte || '')}</span></div><button type="button" class="petit" data-ixvoir="${k}" title="Y regarder">⌖</button><button type="button" class="petit" data-ixmoins="${k}" title="Plus petit">−</button><button type="button" class="petit" data-ixplus="${k}" title="Plus grand">＋</button><button type="button" class="petit" data-ixsup="${k}">Retirer</button></div>`).join('')
+        : '<p class="pano-ix-vide">Aucun indice pour l’instant.</p>')
+      + `<button type="button" class="petit${poser ? ' on' : ''}" data-ixposer>${poser ? '👆 Touche l’endroit dans la pièce…' : '＋ Poser un indice'}</button>`; majIx(); };
+  G.querySelector('[data-panoix]').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); pan.hidden = !pan.hidden; poser = false; if(!pan.hidden) listeIx(); else majIx(); dessin(); });
+  pan.addEventListener('click', ev => { const b = ev.target.closest('button'); if(!b) return; ev.stopPropagation(); const L = ixL();
+    if(b.dataset.ixposer != null){ poser = !poser; listeIx(); return; }
+    const k = +(b.dataset.ixvoir ?? b.dataset.ixsup ?? b.dataset.ixmoins ?? b.dataset.ixplus), x = L[k]; if(!x) return;
+    if(b.dataset.ixvoir != null){ Y = (x.u - .5) * 2 * Math.PI; Pi = (.5 - x.v) * Math.PI; viser(); return; }
+    if(b.dataset.ixsup != null){ L.splice(k, 1); garderIx(); listeIx(); return; }
+    x.r = Math.max(3, Math.min(20, (x.r || 7) + (b.dataset.ixplus != null ? 1 : -1))); garderIx(); etat('La zone à toucher : ' + x.r + '°', 'ok'); });
+  pan.addEventListener('input', ev => { const c = ev.target.closest('[data-c]'), l = c && c.closest('[data-k]'); if(!l) return; const x = ixL()[+l.dataset.k]; if(!x) return; x[c.dataset.c] = c.textContent.trim(); garderIx(); });
+  pan.addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey && ev.target.closest('[data-c]')){ ev.preventDefault(); ev.target.blur(); } ev.stopPropagation(); });
+  let t0 = null; cv.addEventListener('pointerdown', ev => { t0 = pts.size <= 1 ? {x: ev.clientX, y: ev.clientY} : null; });
+  cv.addEventListener('pointerup', ev => { const t = t0; t0 = null; if(!t || Math.hypot(ev.clientX - t.x, ev.clientY - t.y) > 8) return; const [u, v] = uvDe(ev.clientX, ev.clientY);
+    if(poser){ ixL().push({id: 'ix' + Date.now().toString(36), nom: 'Indice ' + (ixL().length + 1), texte: '', u: Math.round(u * 1e4) / 1e4, v: Math.round(v * 1e4) / 1e4, r: 7}); poser = false; garderIx(); listeIx();
+      const e = pan.querySelector('.pano-ix-l:last-of-type [data-c="nom"]'); if(e){ e.focus(); const r = document.createRange(); r.selectNodeContents(e); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } return; }
+    const a = vers(u, v); let best = null, bd = 1e9; ixL().forEach(x => { const b2 = vers(x.u, x.v), ang = Math.acos(Math.max(-1, Math.min(1, a[0]*b2[0] + a[1]*b2[1] + a[2]*b2[2]))) * 180 / Math.PI; if(ang < (x.r || 7) && ang < bd){ bd = ang; best = x; } });
+    if(!best) return; box.querySelectorAll('.pano-carte').forEach(x => x.remove()); const c = document.createElement('div'); c.className = 'pano-carte'; c.innerHTML = '<b></b><p></p>';
+    c.querySelector('b').textContent = '🔎 ' + best.nom; c.querySelector('p').textContent = best.texte || ''; c.onclick = x => { x.stopPropagation(); c.remove(); }; box.appendChild(c); setTimeout(() => c.remove(), 5500); });
   window.__panoGyro = e => { if(!cv.isConnected){ window.removeEventListener('deviceorientation', window.__panoGyro); return; } if(e.alpha == null || e.beta == null || e.gamma == null) return;
     const r = Math.PI / 180, a = e.alpha * r, b = e.beta * r, g = e.gamma * r, cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
     const dx = -(cA*sG + cG*sA*sB), dyN = -(sA*sG - cA*cG*sB), dz = -(cB*cG);   // le dos du téléphone : est, nord, haut
@@ -8799,6 +8836,16 @@ function panoV12390(){ const G = 'g-v12390-pano-maquette3'; if(!P || !Array.isAr
   const j = P.jeux.find(x => x.id === 'j-exemple-jeano'); if(!j) return; P.graines.push(G); if(!Array.isArray(j.images)) j.images = [];
   (P.images || []).forEach(x => { if(x.pano && x.chapitre === PANO_V12390.chapitre && x.id !== PANO_V12390.id && /— Jour$/.test(x.nom || '')) x.ecarte = true; });
   if(!trouver(P.images, PANO_V12390.id)) P.images.push(Object.assign({}, PANO_V12390)); if(!j.images.includes(PANO_V12390.id)) j.images.push(PANO_V12390.id); }
+/* V123.91 (Luc, 20/12 : « il n'y a pas toutes les fenêtres […] la commode […] mise en angle […] l'estrade vient manger le placard […] tu dois vraiment tout dessiner jusqu'au détail
+   […] et que ChatGPT ne fasse que la peinture » ; « installe les indices dans le 360° ») : la classe entière en maquette détaillée d'après ses 4 côtés (4 fenêtres et leurs rideaux,
+   l'estrade et sa marche, les bibliothèques à plat contre le mur, l'armoire, la porte, le porte-manteau, le banc, les bannières) ; deux indices posés dans la maquette (le carnet rouge
+   sur une table, les clés au clou près du tableau), leur place (u, v) calculée depuis la maquette. */
+const PANO_V12391 = {id: 'i-xl-classe-360-maquette5', nom: 'La salle de classe — 360° — Jour', type: 'photo', fichier: 'images/i-xl-classe-360-maquette5.webp', sha: 'eb1713ab17a90444aad326bbdf055cef0c7437ef', chapitre: 'ch-xl-la-salle-de-classe', vignette: 'images/i-xl-classe-360-maquette5-v.webp', pano: true, source: 'ChatGPT d’après la maquette 3D (en une image)',
+  indices: [{id: 'ix-carnet-rouge', nom: 'Le carnet rouge', texte: 'Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.', u: .7348, v: .6211, r: 7}, {id: 'ix-cles-clou', nom: 'Le trousseau de clés', texte: 'Trois vieilles clés en laiton pendues à un clou, près du tableau.', u: .5894, v: .5082, r: 6}]};
+function panoV12391(){ const G = 'g-v12391-pano-indices'; if(!P || !Array.isArray(P.graines) || P.graines.includes(G)) return;
+  const j = P.jeux.find(x => x.id === 'j-exemple-jeano'); if(!j) return; P.graines.push(G); if(!Array.isArray(j.images)) j.images = [];
+  (P.images || []).forEach(x => { if(x.pano && x.chapitre === PANO_V12391.chapitre && x.id !== PANO_V12391.id && /— Jour$/.test(x.nom || '')) x.ecarte = true; });
+  if(!trouver(P.images, PANO_V12391.id)) P.images.push(JSON.parse(JSON.stringify(PANO_V12391))); if(!j.images.includes(PANO_V12391.id)) j.images.push(PANO_V12391.id); }
 /* un lieu ChatGPT : ses images rangées par côté (colonne) et par ambiance (ligne), d'après leur nom « Lieu — n. côté — Ambiance » */
 /* V123.72 (Luc, 19/12 : « l'école vue de dehors […] une seule série […] la porte principale avec un hibou enchaîné […] devant la porte, et des 4 côtés […] tourne de 90 degrés vers la droite […]
    une vue du jardin […] le chemin menant à l'école […] les 4 angles et les 4 périodes de la journée ») : trois lieux du dehors, chacun ses 4 côtés, faits par ChatGPT depuis l'atelier
@@ -11388,7 +11435,7 @@ function voixAdrienV12337(){ const G = 'g-v12337-voix-adrien'; if(!P || !Array.i
   P.voix = P.voix || {retenues: []}; const R = P.voix.reglages = Array.isArray(P.voix.reglages) ? P.voix.reglages : [];
   if(!R.some(r => /adrien/i.test(r.nom || ''))) R.push({id: 'r-voix-adrien', nom: 'Voix Adrien', base: 'piper-tom-medium', vitesse: 1.2, hauteur: 2});
 }
-async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); tenuesV12361(); lieuxV12370(); dehorsV12372(); panoV12384(); panoV12386(); panoV12388(); panoV12390(); dorianV12354(); alexV12355(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
+async function semerJeanoClaude(){ const G = 'g-v116-exemple-jeano'; if(!P || !Array.isArray(P.graines)) return; if(P.graines.includes(G)){ await majJeanoClaude(G); allureV1226(); ageAdrienV1229(); profJeanV123(); echarpeJeanoV1231(); retourAccueilV1232(); allureJeanoV1234(); hibouV1236(); fondAccueilV1237(); videoAccueilV1238(); videoAccueilV12318(); finitionV12322(); imagesJeanoV12324(); jeanChatGPTV12343(); adrienChatGPTV12346(); adrienAllureV12347(); persosChatGPTV12350(); persosV12351(); karineV12352(); tenuesV12361(); lieuxV12370(); dehorsV12372(); panoV12384(); panoV12386(); panoV12388(); panoV12390(); panoV12391(); dorianV12354(); alexV12355(); hibouSerieV12325(); hibouAccueilV12331(); hibouIndicesV12335(); voixAdrienV12337(); tourAPartV12338(); fichesDepuisCases(); return; }
   let d; try{ const r = await fetch('exemples/jeano-claude.json?v=12335', {cache: 'no-store'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   if(!d || !d.jeu || !P || P.graines.includes(G)) return; P.graines.push(G); for(let n = 2; n <= (+d.version || 1); n++) P.graines.push(G + '-' + n);
   if(!P.jeux.some(x => x.id === d.jeu.id)){ (d.fiches || []).forEach(f => { if(f && f.id && !P.personnages.some(x => x.id === f.id)) P.personnages.push(f); });

@@ -207,6 +207,8 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 .rep-pris.rep-pris{outline:2px solid #7cc4b0!important;outline-offset:-2px;border-radius:4px}   /* V81 : choisi dans une sélection groupée (l'atelier, « Répartir ») */
 .rep-manque{outline:2px solid #e5484d!important;outline-offset:-2px;border-radius:4px}   /* V80 : pas encore placé sur un téléphone (l'atelier, « Répartir ») */
 .el.rep-non{display:none!important}   /* V79 : réparti sur un autre téléphone */
+.pano-trouve{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #f3d27a;border-radius:50%;pointer-events:none;z-index:6;animation:panoTr .9s ease-out forwards}@keyframes panoTr{to{transform:scale(4);opacity:0}}
+.pano-carte{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:7;max-width:min(86%,420px);padding:12px 16px;border-radius:14px;background:rgba(20,28,26,.88);border:1px solid rgba(243,210,122,.6);color:#fff;font:15px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45);transition:opacity .5s}.pano-carte.part{opacity:0}.pano-carte b{display:block;font-size:16px;color:#f3d27a}.pano-carte p{margin:6px 0 0}.pano-carte p:empty{display:none}.pano-carte small{display:block;margin-top:6px;opacity:.7;font-size:12px}
 </style>
 </head>
 <body>
@@ -408,7 +410,7 @@ function panoCapteur(){ if(PANO.on) return; PANO.on = true;
     PANO.yaw = Math.atan2(dx, dy) / r; PANO.pitch = Math.asin(Math.max(-1, Math.min(1, dz))) / r; PANO.t = t; }, true); }
 function panoPermission(){ if(PANO.demande) return; PANO.demande = true; const D = window.DeviceOrientationEvent;   // l'iPhone demande la permission au premier toucher
   if(D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if(r === 'granted') panoCapteur(); }).catch(() => {}); else panoCapteur(); }
-function panoPoser(o, src, sphere, bords){   // V123.16 : bords = une photo large qui ne fait pas le tour (elle s'arrête à ses bords)
+function panoPoser(o, src, sphere, bords, indices){   // V123.16 : bords = une photo large qui ne fait pas le tour (elle s'arrête à ses bords)
   const d = document.createElement(sphere ? 'canvas' : 'div'); d.className = 'pano';
   if(!sphere) d.style.backgroundImage = 'url("' + String(src).replace(/"/g, '%22') + '")';
   o.n.prepend(d);
@@ -455,7 +457,24 @@ function panoPoser(o, src, sphere, bords){   // V123.16 : bords = une photo larg
       if(pince && doigts.size >= 2){ const [p1, p2] = [...doigts.values()]; zoom = Math.max(1, Math.min(3, pince.z * Math.hypot(p1.x - p2.x, p1.y - p2.y) / pince.d)); return; }
       if(!glis) return; const W = d.clientWidth || 1, H = d.clientHeight || 1, k = 1 / zoom;
       yaw = glis.yaw - (ev.clientX - glis.x) / W * 70 * k; pitch = Math.max(sphere ? -85 : -60, Math.min(sphere ? 85 : 60, glis.pitch + (ev.clientY - glis.y) / H * 50 * k)); });
-    const fin = ev => { doigts.delete(ev.pointerId); if(doigts.size < 2) pince = null; if(!doigts.size){ glis = null; base = null; } };
+    const fin = ev => { const g0 = glis, tape = g0 && doigts.size === 1 && Math.hypot(ev.clientX - g0.x, ev.clientY - g0.y) < 9 && ev.type === 'pointerup';
+      doigts.delete(ev.pointerId); if(doigts.size < 2) pince = null; if(!doigts.size){ glis = null; base = null; } if(tape && sphere) toucherIndice(ev); };
+    /* V123.91 (Luc, 20/12 : « installe les indices dans le 360° ») : un indice est un point de l'image (u, v) ; le joueur qui le touche le trouve : une carte, et il va dans la pochette. */
+    const uvDe = (sx, sy) => { const R = d.getBoundingClientRect(), w = R.width, h = R.height, ux = (sx - R.left) / w * 2 - 1, uy = 1 - (sy - R.top) / h * 2, k = Math.tan(75 / zoom * Math.PI / 360);
+      let x = ux * k * w / h, y = uy * k, z = -1; const n = Math.hypot(x, y, z); x /= n; y /= n; z /= n; const pt = -pitch * Math.PI / 180, yw = yaw * Math.PI / 180;
+      const cp = Math.cos(pt), sp = Math.sin(pt); [y, z] = [y * cp + z * sp, -y * sp + z * cp]; const cy = Math.cos(yw), sy2 = Math.sin(yw); [x, z] = [x * cy - z * sy2, x * sy2 + z * cy];
+      return [Math.atan2(x, -z) / (2 * Math.PI) + .5, .5 - Math.asin(Math.max(-1, Math.min(1, y))) / Math.PI]; };
+    const dir = (u, v) => { const lo = (u - .5) * 2 * Math.PI, la = (.5 - v) * Math.PI; return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]; };
+    const toucherIndice = ev => { const L = Array.isArray(indices) ? indices : []; if(!L.length) return; const [u, v] = uvDe(ev.clientX, ev.clientY), a = dir(u, v);
+      let best = null, bd = 1e9; L.forEach(ix => { const b2 = dir(ix.u, ix.v), ang = Math.acos(Math.max(-1, Math.min(1, a[0]*b2[0] + a[1]*b2[1] + a[2]*b2[2]))) * 180 / Math.PI; if(ang < (ix.r || 7) / Math.sqrt(zoom) && ang < bd){ bd = ang; best = ix; } });
+      if(!best) return; const e = pochLire(), deja = (e.photos || []).some(f => f.ix === best.id);
+      const R = d.getBoundingClientRect(), rond = document.createElement('div'); rond.className = 'pano-trouve'; rond.style.left = (ev.clientX - R.left) + 'px'; rond.style.top = (ev.clientY - R.top) + 'px'; o.n.appendChild(rond); setTimeout(() => rond.remove(), 900);
+      const c = document.createElement('div'); c.className = 'pano-carte'; c.innerHTML = '<b></b><p></p><small></small>'; c.querySelector('b').textContent = '🔎 ' + (best.nom || 'Un indice'); c.querySelector('p').textContent = best.texte || '';
+      c.querySelector('small').textContent = deja ? 'Déjà dans ta pochette.' : 'Rangé dans ta pochette.'; c.addEventListener('pointerdown', x => x.stopPropagation()); c.onclick = x => { x.stopPropagation(); c.remove(); };
+      o.n.querySelectorAll('.pano-carte').forEach(x => x.remove()); o.n.appendChild(c); setTimeout(() => c.isConnected && c.classList.add('part'), 5200); setTimeout(() => c.remove(), 5800);
+      if(!deja && gl){ const k = Math.min(1, 900 / Math.max(d.width, d.height)), cv2 = document.createElement('canvas'); cv2.width = Math.round(d.width * k); cv2.height = Math.round(d.height * k);
+        try{ cv2.getContext('2d').drawImage(d, 0, 0, cv2.width, cv2.height); pochPhoto(cv2.toDataURL('image/jpeg', .82), o.n.dataset.id || '', best); }catch(x){} }
+      try{ navigator.vibrate && navigator.vibrate(30); }catch(x){} };
     d.addEventListener('pointerup', fin); d.addEventListener('pointercancel', fin);
     d.addEventListener('wheel', ev => { ev.preventDefault(); zoom = Math.max(1, Math.min(3, zoom * (ev.deltaY < 0 ? 1.1 : 1/1.1))); }, {passive: false}); }
   const tour = () => { if(!d.isConnected) return;
@@ -488,7 +507,7 @@ function contenuImage(o, el){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
     o.n.querySelectorAll('canvas,img,video,.anim,.ecouter,.vid-ailleurs').forEach(x => { if(x.pause) try{ x.pause(); }catch(e){} x.remove(); }); clearTimeout(o.tSon);
     o.cle = cle;
-    if(im && im.type === 'photo' && im.src && el.vue360) panoPoser(o, im.src, el.vue360 === 'sphere', el.vue360 === 'large');   // V123.12 : panoramique ou 360°
+    if(im && im.type === 'photo' && im.src && el.vue360) panoPoser(o, im.src, el.vue360 === 'sphere', el.vue360 === 'large', im.indices);   // V123.12 : panoramique ou 360°
     else if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
     else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
       const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.draggable = false;
@@ -956,8 +975,8 @@ function pochTrouve(pid, anime){ if(!window.Pochette || !window.Enigmes || !JEU)
   e.trouves.push(pid); POCH.nouv.push('q:' + pid); pochGarder(); majPochette(); if(anime) pochAnime(); }
 function pochVu(p){ if(!p || p.type || edition || !(p.elements || []).some(el => el.type === 'image' && el.pochette && el.image)) return; const e = pochLire(); if(e.vus.includes(p.id)) return;
   e.vus.push(p.id); p.elements.forEach(el => { if(el.type === 'image' && el.pochette && el.image) POCH.nouv.push('e:' + el.id); }); pochGarder(); }
-function pochPhoto(src, el){ const e = pochLire(), p = pageCourante(), id = 'ph' + Date.now().toString(36); if(!Array.isArray(e.photos)) e.photos = [];
-  const h = new Date(); e.photos.push({id, src, page: p ? p.nom || '' : '', quand: String(h.getHours()).padStart(2, '0') + 'h' + String(h.getMinutes()).padStart(2, '0')});
+function pochPhoto(src, el, ix){ const e = pochLire(), p = pageCourante(), id = 'ph' + Date.now().toString(36); if(!Array.isArray(e.photos)) e.photos = [];
+  const h = new Date(); e.photos.push(Object.assign({id, src, page: p ? p.nom || '' : '', quand: String(h.getHours()).padStart(2, '0') + 'h' + String(h.getMinutes()).padStart(2, '0')}, ix ? {indice: ix.nom || 'Un indice', texte: ix.texte || '', ix: ix.id} : {}));   // V123.91 : un indice trouvé dans un 360°
   while(e.photos.length > 30) e.photos.shift();   // la place du téléphone : les 30 dernières
   POCH.nouv.push('ph:' + id); try{ pochGarder(); }catch(x){} if(ATELIER){ POCH.etat = e; } majPochette(); pochAnime(); }
 const pochEntrees = () => window.Pochette ? Pochette.entrees(pages().filter(q => !q.cote), pochLire(), JEU.pochette, X => Enigmes.normaliser(X)) : [];
