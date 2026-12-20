@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-19T23:38:06.101Z",
-  "modifie": "2026-12-19T23:38:05.041Z",
+  "enregistre": "2026-12-20T23:03:59.005Z",
+  "modifie": "2026-12-20T23:03:57.003Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -87204,7 +87204,7 @@
         "date": "2026-12-16T19:28:17.120Z",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1797723484470,
+        "maj": 1797807514210,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "g:personnages:0:prenom": "Jean le Mystérieux",
@@ -101241,7 +101241,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1797723485021
+        "maj": 1797807514865
       }
     },
     {
@@ -101666,7 +101666,92 @@
         "imxv1136d5ct",
         "imxv11xznre",
         "imxv12rdu46w",
-        "imxv13n4v4fm"
+        "imxv13n4v4fm",
+        "imxv2j4v959x",
+        "i-xl-classe-360-maquette",
+        "i-xl-classe-360-maquette2",
+        "i-xl-classe-360-maquette3",
+        "i-xl-classe-360-maquette5",
+        "i-xl-classe-m5-1-jour",
+        "i-xl-classe-m5-1-bougies",
+        "i-xl-classe-m5-1-soleil",
+        "i-xl-classe-m5-1-pluie",
+        "i-xl-classe-m5-2-jour",
+        "i-xl-classe-m5-2-bougies",
+        "i-xl-classe-m5-2-soleil",
+        "i-xl-classe-m5-2-pluie",
+        "i-xl-classe-m5-3-jour",
+        "i-xl-classe-m5-3-bougies",
+        "i-xl-classe-m5-3-soleil",
+        "i-xl-classe-m5-3-pluie",
+        "i-xl-classe-m5-4-jour",
+        "i-xl-classe-m5-4-bougies",
+        "i-xl-classe-m5-4-soleil",
+        "i-xl-classe-m5-4-pluie",
+        "i-xl-classe-360-maquette5-bougies",
+        "i-xl-classe-360-maquette5-soleil",
+        "i-xl-classe-360-maquette5-pluie",
+        "imxvz7euq604",
+        "imxvzhk6p7en",
+        "imxw0cqo65gk",
+        "imxw0cv0s12f",
+        "imxw0czhe6f0",
+        "imxw0d3hv5fy",
+        "imxw20dwe2xr",
+        "imxw20i4i31c",
+        "imxw20m3s3wg",
+        "imxw20pv53o",
+        "imxw20tts1is",
+        "imxw20xk54ay",
+        "imxw211ji7op",
+        "imxw2g5s035m",
+        "imxw2g9hj677",
+        "imxw2gdat7iy",
+        "imxw3au0p4tu",
+        "imxw3ayd213m",
+        "imxw3b2ng7ce",
+        "imxw3b6xs7e7",
+        "imxw3idmq6he",
+        "imxw3ii0n3b9",
+        "imxw3ilrhpo",
+        "imxw3ipnh5h",
+        "imxw3m60o4w",
+        "imxw3ma1v2e4",
+        "imxw3me0a51w",
+        "imxw3mht06ep",
+        "imxw3mlld702",
+        "imxw3mpm610e",
+        "imxw3mtko4z2",
+        "imxw3mxgb3vw",
+        "imxw3n1a65s9",
+        "imxw3n508l5",
+        "imxw3n8vk5jp",
+        "imxw3ncpwai",
+        "imxw3ngkr1ch",
+        "imxw3nktr6o0",
+        "imxw3noyo33u",
+        "imxw3nt8d5s5",
+        "imxw3uxox202",
+        "imxw3v1g323n",
+        "imxw3v5an691",
+        "imxw3v93852l",
+        "imxw3vcus2kl",
+        "imxw3vh37rx",
+        "imxw3vl2q2qp",
+        "imxw3vovf7m2",
+        "imxw3vsue53a",
+        "imxw3vx1g1fd",
+        "imxw3w0pr2ub",
+        "imxw3w4wfdb",
+        "imxw3w9691wx",
+        "imxw46xvi1li",
+        "imxw471ow2rl",
+        "imxw4763p4kp",
+        "imxw479wa3t6",
+        "imxwgcssbl0",
+        "imxwgcwwz1bj",
+        "imxwgd0ys443",
+        "imxwgd53o3qp"
       ],
       "adresse": null,
       "enLigne": null,
@@ -159234,7 +159319,17 @@
             "pied": ""
           }
         ],
-        "vidchange": [],
+        "vidchange": [
+          {
+            "qui": "moi",
+            "texte": "Propose-moi les vidéos du jeu et écris leurs demandes.",
+            "auto": true
+          },
+          {
+            "qui": "ia",
+            "texte": "…"
+          }
+        ],
         "cechange": [],
         "vechange": [],
         "pechange": [
@@ -189489,7 +189584,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-19T23:38:05.041Z",
+      "maj": "2026-12-20T23:03:57.003Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -194419,7 +194514,8 @@
       "fichier": "images/i-xl-la-salle-de-classe-1.webp",
       "sha": "65c3fd76d8176228ce8a7633915397db8efb6f53",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/i-xl-la-salle-de-classe-1-v.webp"
+      "vignette": "images/i-xl-la-salle-de-classe-1-v.webp",
+      "ecarte": true
     },
     {
       "id": "i-xl-la-salle-de-classe-2",
@@ -194428,7 +194524,8 @@
       "fichier": "images/i-xl-la-salle-de-classe-2.webp",
       "sha": "0894ac4bb95e5aab44696c98a39b17f2338038ce",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/i-xl-la-salle-de-classe-2-v.webp"
+      "vignette": "images/i-xl-la-salle-de-classe-2-v.webp",
+      "ecarte": true
     },
     {
       "id": "i-xl-la-salle-de-classe-3",
@@ -194437,7 +194534,8 @@
       "fichier": "images/i-xl-la-salle-de-classe-3.webp",
       "sha": "c5a52cc1f58ac7f7ae64124fb8a02999bf98090a",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/i-xl-la-salle-de-classe-3-v.webp"
+      "vignette": "images/i-xl-la-salle-de-classe-3-v.webp",
+      "ecarte": true
     },
     {
       "id": "i-xl-la-salle-de-classe-4",
@@ -194446,7 +194544,8 @@
       "fichier": "images/i-xl-la-salle-de-classe-4.webp",
       "sha": "8bf0b55a5d37b964b625d1cc07ff3bfafb0ff30b",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/i-xl-la-salle-de-classe-4-v.webp"
+      "vignette": "images/i-xl-la-salle-de-classe-4-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxuzl89d6ko",
@@ -194455,7 +194554,8 @@
       "fichier": "images/imxuzl89d6ko.webp",
       "sha": "8772ba5029b5146158a313b44a8a89c72bfea250",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxuzl89d6ko-v.webp"
+      "vignette": "images/imxuzl89d6ko-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxuzm21e3dm",
@@ -194464,7 +194564,8 @@
       "fichier": "images/imxuzm21e3dm.webp",
       "sha": "20e5ea8ad44122978678336aa1bcf3930fb12081",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxuzm21e3dm-v.webp"
+      "vignette": "images/imxuzm21e3dm-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxuzn0fy1j9",
@@ -194473,7 +194574,8 @@
       "fichier": "images/imxuzn0fy1j9.webp",
       "sha": "864164c01ba699fa6cc576d5106a528b974be1b3",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxuzn0fy1j9-v.webp"
+      "vignette": "images/imxuzn0fy1j9-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxuzntne58e",
@@ -194482,7 +194584,8 @@
       "fichier": "images/imxuzntne58e.webp",
       "sha": "7472cf754d382716ef989b307ce0cc1bb7b1c1ea",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxuzntne58e-v.webp"
+      "vignette": "images/imxuzntne58e-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxuzoqzl524",
@@ -194491,7 +194594,8 @@
       "fichier": "images/imxuzoqzl524.webp",
       "sha": "de6edb83b98e74adbf0353000885e28a0d330de5",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxuzoqzl524-v.webp"
+      "vignette": "images/imxuzoqzl524-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxuzpruy4w",
@@ -194500,7 +194604,8 @@
       "fichier": "images/imxuzpruy4w.webp",
       "sha": "22959614a9c5bdfd5dd3aa86b15e5bb47a5d3b37",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxuzpruy4w-v.webp"
+      "vignette": "images/imxuzpruy4w-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxuzqmyp6ue",
@@ -194509,7 +194614,8 @@
       "fichier": "images/imxuzqmyp6ue.webp",
       "sha": "cfb7ad9ae1b58c4d30e3efc7f22f55c524c5a0ee",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxuzqmyp6ue-v.webp"
+      "vignette": "images/imxuzqmyp6ue-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxuzrgnk18t",
@@ -194518,7 +194624,8 @@
       "fichier": "images/imxuzrgnk18t.webp",
       "sha": "ae06f723d8d9867435962ec152b648461b87da2d",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxuzrgnk18t-v.webp"
+      "vignette": "images/imxuzrgnk18t-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv0hige3vz",
@@ -194527,7 +194634,8 @@
       "fichier": "images/imxv0hige3vz.webp",
       "sha": "ecb9dafb34be04e57aeb9d175968b3a2e1603812",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv0hige3vz-v.webp"
+      "vignette": "images/imxv0hige3vz-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv0ifd85kr",
@@ -194536,7 +194644,8 @@
       "fichier": "images/imxv0ifd85kr.webp",
       "sha": "b9b22342357621d787b87a6b86af80f07c58b1d5",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv0ifd85kr-v.webp"
+      "vignette": "images/imxv0ifd85kr-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv0jd8k2ct",
@@ -194545,7 +194654,8 @@
       "fichier": "images/imxv0jd8k2ct.webp",
       "sha": "a94233a1545de4cafc3383c611b362237e957632",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv0jd8k2ct-v.webp"
+      "vignette": "images/imxv0jd8k2ct-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv0k6wzps",
@@ -194554,7 +194664,8 @@
       "fichier": "images/imxv0k6wzps.webp",
       "sha": "81f9f7420a8df76f4b3188d088ed902b9c3a548d",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv0k6wzps-v.webp"
+      "vignette": "images/imxv0k6wzps-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv0w8i17kr",
@@ -194563,7 +194674,8 @@
       "fichier": "images/imxv0w8i17kr.webp",
       "sha": "c1c7d2b87844e820c4dcdcbf2a076bdd4115766b",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv0w8i17kr-v.webp"
+      "vignette": "images/imxv0w8i17kr-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv0x38b1yp",
@@ -194572,7 +194684,8 @@
       "fichier": "images/imxv0x38b1yp.webp",
       "sha": "8121e8672c3463eb0ac9d6a36e2e348d2e6f9781",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv0x38b1yp-v.webp"
+      "vignette": "images/imxv0x38b1yp-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv0xwpz2bq",
@@ -194581,7 +194694,8 @@
       "fichier": "images/imxv0xwpz2bq.webp",
       "sha": "c57d7ffec1ed70a052d7f73fea837fc6f4d16d4d",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv0xwpz2bq-v.webp"
+      "vignette": "images/imxv0xwpz2bq-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv0yshb44h",
@@ -194590,7 +194704,8 @@
       "fichier": "images/imxv0yshb44h.webp",
       "sha": "6ab34c2a57f86021a249b0974f10cd54a66e57d3",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv0yshb44h-v.webp"
+      "vignette": "images/imxv0yshb44h-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv1136d5ct",
@@ -194599,7 +194714,8 @@
       "fichier": "images/imxv1136d5ct.webp",
       "sha": "281e52317d5cd10b5e79222451405f6346686205",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv1136d5ct-v.webp"
+      "vignette": "images/imxv1136d5ct-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv11xznre",
@@ -194608,7 +194724,8 @@
       "fichier": "images/imxv11xznre.webp",
       "sha": "832b85600c8133e8b63f849484600897a27220d7",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv11xznre-v.webp"
+      "vignette": "images/imxv11xznre-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv12rdu46w",
@@ -194617,7 +194734,8 @@
       "fichier": "images/imxv12rdu46w.webp",
       "sha": "1d7f5903574ac3f862eec04c8a1fd9fde5ea04a7",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv12rdu46w-v.webp"
+      "vignette": "images/imxv12rdu46w-v.webp",
+      "ecarte": true
     },
     {
       "id": "imxv13n4v4fm",
@@ -194626,7 +194744,19 @@
       "fichier": "images/imxv13n4v4fm.webp",
       "sha": "84893d3051b24503b41d537f3d1d1a2ec335e8af",
       "chapitre": "ch-xl-la-salle-de-classe",
-      "vignette": "images/imxv13n4v4fm-v.webp"
+      "vignette": "images/imxv13n4v4fm-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxv2j4v959x",
+      "nom": "La salle de classe — 360° — Jour",
+      "type": "photo",
+      "fichier": "images/imxv2j4v959x.webp",
+      "sha": "2e6685333facd40b5808084a35e744fbd71c5728",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxv2j4v959x-v.webp",
+      "ecarte": true,
+      "pano": true
     },
     {
       "id": "i-xl-la-serre-1",
@@ -194987,6 +195117,1040 @@
       "sha": "b933cd80a3885c493a6307293d67bc09a47c1e59",
       "chapitre": "ch-xl-porte",
       "vignette": "images/imxv06tze6yd-v.webp"
+    },
+    {
+      "id": "i-xl-classe-360-maquette",
+      "nom": "La salle de classe — 360° — Jour",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-360-maquette.webp",
+      "sha": "6f04f7bd149c20537fa9928cb9e9fcf395bcbb35",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-360-maquette-v.webp",
+      "ecarte": true,
+      "pano": true
+    },
+    {
+      "id": "i-xl-classe-360-maquette2",
+      "nom": "La salle de classe — 360° — Jour",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-360-maquette2.webp",
+      "sha": "f552f16196eeb614f2cb1973ebb4820dcbcffbea",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-360-maquette2-v.webp",
+      "ecarte": true,
+      "pano": true
+    },
+    {
+      "id": "i-xl-classe-360-maquette3",
+      "nom": "La salle de classe — 360° — Jour",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-360-maquette3.webp",
+      "sha": "064f5b522e6cd6d3444fca94ce18c2e8832d124b",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-360-maquette3-v.webp",
+      "ecarte": true,
+      "pano": true
+    },
+    {
+      "id": "i-xl-classe-360-maquette5",
+      "nom": "La salle de classe — 360° — Jour",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-360-maquette5-e3.webp",
+      "sha": "2c60e33f4cb2086dd466fdec0b544f3bf31fd6e7",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-360-maquette5-e3-v.webp",
+      "jeu": {
+        "fichier": "images/i-xl-classe-360-maquette5-obj-mxwfk1p9.webp",
+        "sha": "b1d9da87c60f610666f4267c1dda0d573aa09fef",
+        "hd": "images/i-xl-classe-360-maquette5-obj-mxwfk1p9-hd.webp",
+        "shaHd": "a94c02c95e9301b13cc47742712608ba47c29aaf",
+        "cle": "[[\"o3mxvzhnux\",2.614,3.582,0.735,0.235,240,\"\",{\"1\":\"imxw3v5an691\",\"2\":\"imxw3vl2q2qp\",\"3\":\"imxw3vx1g1fd\",\"4\":\"imxw3w9691wx\"}],[\"o3mxw2157n\",6.958,3.961,0.735,0.408,182,\"modeles/o3mxw2157n-mxw92n5r.glb\",{\"1\":\"imxw46xvi1li\",\"2\":\"imxw471ow2rl\",\"3\":\"imxw4763p4kp\",\"4\":\"imxw479wa3t6\"}],[\"o3-cles\",7.608,0,1.69,0.45,315,\"\",{\"1\":\"imxw3vcus2kl\",\"2\":\"imxw3vcus2kl\",\"3\":\"imxw3vcus2kl\",\"4\":\"imxw3vcus2kl\"}]]"
+      },
+      "pano": true,
+      "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "u": 0.2776,
+          "v": 0.5924,
+          "r": 3.71,
+          "cache": false
+        },
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.7463,
+          "v": 0.5952,
+          "r": 7.74,
+          "cache": false
+        },
+        {
+          "id": "ix-cles-clou",
+          "nom": "Le trousseau de clés",
+          "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
+          "u": 0.592,
+          "v": 0.494,
+          "r": 3.77,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "i-xl-classe-m5-1-jour",
+      "nom": "La salle de classe — 1. Le fond — Jour",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-1-jour-e3.webp",
+      "sha": "dd39a540565d858b110681895012cb8cbc5a6181",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-1-jour-e3-v.webp",
+      "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "u": 0.1736,
+          "v": 0.5907,
+          "r": 2.24,
+          "cache": false
+        },
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.8032,
+          "v": 0.5824,
+          "r": 4.31,
+          "cache": false
+        },
+        {
+          "id": "ix-cles-clou",
+          "nom": "Le trousseau de clés",
+          "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
+          "u": 0.6912,
+          "v": 0.4318,
+          "r": 2.31,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "i-xl-classe-m5-1-bougies",
+      "nom": "La salle de classe — 1. Le fond — Bougies",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-1-bougies-e3.webp",
+      "sha": "740d889f1aa004ee85dfc0ffa762f7aeab305968",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-1-bougies-e3-v.webp"
+    },
+    {
+      "id": "i-xl-classe-m5-1-soleil",
+      "nom": "La salle de classe — 1. Le fond — Soleil",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-1-soleil-e3.webp",
+      "sha": "066a376f2bb90956356dbefce2ced2088759ecbd",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-1-soleil-e3-v.webp"
+    },
+    {
+      "id": "i-xl-classe-m5-1-pluie",
+      "nom": "La salle de classe — 1. Le fond — Pluie",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-1-pluie-e3.webp",
+      "sha": "a52de6a732115a2dc0cee48d6c7c9125f8eddc59",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-1-pluie-e3-v.webp"
+    },
+    {
+      "id": "i-xl-classe-m5-2-jour",
+      "nom": "La salle de classe — 2. Le côté droit — Jour",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-2-jour-e3.webp",
+      "sha": "e51b32c8eedb9e3f74a641221dccb73b312eda80",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-2-jour-e3-v.webp",
+      "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "u": 0.3873,
+          "v": 0.7353,
+          "r": 4.42,
+          "cache": false
+        },
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.4959,
+          "v": 0.5222,
+          "r": 2.47,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "i-xl-classe-m5-2-bougies",
+      "nom": "La salle de classe — 2. Le côté droit — Bougies",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-2-bougies-e3.webp",
+      "sha": "d04116b998124cec4ea0dbc8fd831a680496c7c1",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-2-bougies-e3-v.webp"
+    },
+    {
+      "id": "i-xl-classe-m5-2-soleil",
+      "nom": "La salle de classe — 2. Le côté droit — Soleil",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-2-soleil-e3.webp",
+      "sha": "24cc0bae3ac8556945ea4751df271b2a3cc361b4",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-2-soleil-e3-v.webp"
+    },
+    {
+      "id": "i-xl-classe-m5-2-pluie",
+      "nom": "La salle de classe — 2. Le côté droit — Pluie",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-2-pluie-e3.webp",
+      "sha": "3e049dc096a9dba82e098178b720630bbf4e19b4",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-2-pluie-e3-v.webp"
+    },
+    {
+      "id": "i-xl-classe-m5-3-jour",
+      "nom": "La salle de classe — 3. Le côté de l’entrée — Jour",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-3-jour.webp",
+      "sha": "e9130be030c2c9e250bb7394859e9fdb446e775a",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-3-jour-v.webp",
+      "indices": [
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.0019,
+          "v": 0.6728,
+          "r": 7.09,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "i-xl-classe-m5-3-bougies",
+      "nom": "La salle de classe — 3. Le côté de l’entrée — Bougies",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-3-bougies.webp",
+      "sha": "ba66c0cc89fbfa4d2f197ac7ee1c620b8598c910",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-3-bougies-v.webp"
+    },
+    {
+      "id": "i-xl-classe-m5-3-soleil",
+      "nom": "La salle de classe — 3. Le côté de l’entrée — Soleil",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-3-soleil.webp",
+      "sha": "e98c32cb47f55dead9f8eff5f97988fdcdaaa0d2",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-3-soleil-v.webp"
+    },
+    {
+      "id": "i-xl-classe-m5-3-pluie",
+      "nom": "La salle de classe — 3. Le côté de l’entrée — Pluie",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-3-pluie.webp",
+      "sha": "a615389a8ef17774f7260dd71d3235e9f10603ab",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-3-pluie-v.webp"
+    },
+    {
+      "id": "i-xl-classe-m5-4-jour",
+      "nom": "La salle de classe — 4. Le côté gauche — Jour",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-4-jour-e1.webp",
+      "sha": "fb814e6440e9db19c5529cfd91a3ba9c92fe9760",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-4-jour-e1-v.webp",
+      "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "u": 0.534,
+          "v": 0.5304,
+          "r": 1.34,
+          "cache": false
+        },
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.5108,
+          "v": 0.655,
+          "r": 6.54,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "i-xl-classe-m5-4-bougies",
+      "nom": "La salle de classe — 4. Le côté gauche — Bougies",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-4-bougies-e1.webp",
+      "sha": "7a7b29b97f3092ab5a88013e26c0f512c7841336",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-4-bougies-e1-v.webp"
+    },
+    {
+      "id": "i-xl-classe-m5-4-soleil",
+      "nom": "La salle de classe — 4. Le côté gauche — Soleil",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-4-soleil-e2.webp",
+      "sha": "9c85a17861715387f00467cd07e92c9fe2ce3b3f",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-4-soleil-e2-v.webp"
+    },
+    {
+      "id": "i-xl-classe-m5-4-pluie",
+      "nom": "La salle de classe — 4. Le côté gauche — Pluie",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-m5-4-pluie-e1.webp",
+      "sha": "7a1fbd248cccdb56a78165f98915df994369c104",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-m5-4-pluie-e1-v.webp"
+    },
+    {
+      "id": "i-xl-classe-360-maquette5-bougies",
+      "nom": "La salle de classe — 360° — Bougies",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-360-maquette5-bougies-e3.webp",
+      "sha": "31852c23cac4148912d877aed7073a2db86073df",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-360-maquette5-bougies-e3-v.webp",
+      "pano": true,
+      "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "u": 0.2776,
+          "v": 0.5924,
+          "r": 3.71,
+          "cache": false
+        },
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.7463,
+          "v": 0.5952,
+          "r": 7.74,
+          "cache": false
+        },
+        {
+          "id": "ix-cles-clou",
+          "nom": "Le trousseau de clés",
+          "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
+          "u": 0.592,
+          "v": 0.494,
+          "r": 3.77,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "i-xl-classe-360-maquette5-soleil",
+      "nom": "La salle de classe — 360° — Soleil",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-360-maquette5-soleil-e3.webp",
+      "sha": "8c5df4c363cc4758352c651e58088fb7376e71ee",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-360-maquette5-soleil-e3-v.webp",
+      "pano": true,
+      "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "u": 0.2776,
+          "v": 0.5924,
+          "r": 3.71,
+          "cache": false
+        },
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.7463,
+          "v": 0.5952,
+          "r": 7.74,
+          "cache": false
+        },
+        {
+          "id": "ix-cles-clou",
+          "nom": "Le trousseau de clés",
+          "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
+          "u": 0.592,
+          "v": 0.494,
+          "r": 3.77,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "i-xl-classe-360-maquette5-pluie",
+      "nom": "La salle de classe — 360° — Pluie",
+      "type": "photo",
+      "fichier": "images/i-xl-classe-360-maquette5-pluie-e3.webp",
+      "sha": "7c7484674e5ab6bfd5c21f1df5ba7059b826d3f4",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/i-xl-classe-360-maquette5-pluie-e3-v.webp",
+      "pano": true,
+      "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "u": 0.2776,
+          "v": 0.5924,
+          "r": 3.71,
+          "cache": false
+        },
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.7463,
+          "v": 0.5952,
+          "r": 7.74,
+          "cache": false
+        },
+        {
+          "id": "ix-cles-clou",
+          "nom": "Le trousseau de clés",
+          "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
+          "u": 0.592,
+          "v": 0.494,
+          "r": 3.77,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "imxvz7euq604",
+      "nom": "La salle de classe — Éléments — bougie allumée",
+      "type": "photo",
+      "fichier": "images/imxvz7euq604.webp",
+      "sha": "703ec6ffa5ba39eec476546bba85eb816db2daf3",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxvz7euq604-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxvzhk6p7en",
+      "nom": "La salle de classe — Éléments — bougie allumée",
+      "type": "photo",
+      "fichier": "images/imxvzhk6p7en.webp",
+      "sha": "2183cdeeba0a7b01a4d4f474951e8f2b6d54e76c",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxvzhk6p7en-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw0cqo65gk",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw0cqo65gk.webp",
+      "sha": "b882fd92c3dd2f40c798268fc13f58153bde9d10",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw0cqo65gk-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw0cv0s12f",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw0cv0s12f.webp",
+      "sha": "f2b6c495e1983cef24c5a5da8d472ef57910620d",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw0cv0s12f-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw0czhe6f0",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw0czhe6f0.webp",
+      "sha": "5d24b930fabb051ba53d996ee271dea55b61b6e4",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw0czhe6f0-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw0d3hv5fy",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw0d3hv5fy.webp",
+      "sha": "43fb58cf3960715ca81205124f1021785ea2992c",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw0d3hv5fy-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw20dwe2xr",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw20dwe2xr.webp",
+      "sha": "01dde08aa79fe6fcf91de49c74c2ca847454c903",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw20dwe2xr-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw20i4i31c",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw20i4i31c.webp",
+      "sha": "677632b6a3d0d636366261211e8fea88661f6399",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw20i4i31c-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw20m3s3wg",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw20m3s3wg.webp",
+      "sha": "1f2e3c8c14a4eb788fe69d96388f7bced32d8bd2",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw20m3s3wg-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw20pv53o",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw20pv53o.webp",
+      "sha": "350825f3158ec898c331fc35cec13ba376f9e7a4",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw20pv53o-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw20tts1is",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw20tts1is.webp",
+      "sha": "6cd30f010b3122718d8e55bbd8794315969c844f",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw20tts1is-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw20xk54ay",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw20xk54ay.webp",
+      "sha": "183d4d91088981970aaf96b4886f9167e9c16ad1",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw20xk54ay-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw211ji7op",
+      "nom": "La salle de classe — Éléments — Le carnet rouge",
+      "type": "photo",
+      "fichier": "images/imxw211ji7op.webp",
+      "sha": "56c8cbd3a60665d30fc10af4b0ba581b96133409",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw211ji7op-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw2g5s035m",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw2g5s035m.webp",
+      "sha": "3e53087cc65798dd6279bfeda14824a68ebfff6b",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw2g5s035m-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw2g9hj677",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw2g9hj677.webp",
+      "sha": "2700d6634d31da842cc3c7a0cc01927a0b400baa",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw2g9hj677-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw2gdat7iy",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw2gdat7iy.webp",
+      "sha": "11dca0d7e4b035867dad7891dbba68f3835b7c6b",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw2gdat7iy-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3au0p4tu",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw3au0p4tu.webp",
+      "sha": "5aa42b563478307af8106137e4753333b9e61c80",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3au0p4tu-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3ayd213m",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw3ayd213m.webp",
+      "sha": "e8cdc99158c6585a49a4f3eb7f20bc0b4ec16419",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3ayd213m-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3b2ng7ce",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw3b2ng7ce.webp",
+      "sha": "eb3eded303a0169a2d00c32ad5784b60fe9abb69",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3b2ng7ce-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3b6xs7e7",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw3b6xs7e7.webp",
+      "sha": "38bf56011d512ccb30d2498902c3df68dd86810a",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3b6xs7e7-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3idmq6he",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw3idmq6he.webp",
+      "sha": "b075eafe94a47a9a291a2409092c262b89dfc5cf",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3idmq6he-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3ii0n3b9",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw3ii0n3b9.webp",
+      "sha": "ef22108609f91ff491bc855600f96efba6856205",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3ii0n3b9-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3ilrhpo",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw3ilrhpo.webp",
+      "sha": "aa926598aee1bc3ea6c73b9693606021b9ccdf2a",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3ilrhpo-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3ipnh5h",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw3ipnh5h.webp",
+      "sha": "6d543a158b2f5d2abe920066aa11f3a4f855a668",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3ipnh5h-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3m60o4w",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw3m60o4w.webp",
+      "sha": "c5267c1bdfc4f0e2a1332447d27deec2f1aab73c",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3m60o4w-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3ma1v2e4",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw3ma1v2e4.webp",
+      "sha": "35c2b858708f7011adfb00bd23d443c2c50f1921",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3ma1v2e4-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3me0a51w",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw3me0a51w.webp",
+      "sha": "7ec27f56f40b6fd420391883f96151b1dcb17f13",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3me0a51w-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3mht06ep",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw3mht06ep.webp",
+      "sha": "e62ff98d28726b40d35a9fa8096e981c05518520",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3mht06ep-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3mlld702",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw3mlld702.webp",
+      "sha": "656aef0cad9ac1f5b00fbf98bef4ccd424e18a91",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3mlld702-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3mpm610e",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw3mpm610e.webp",
+      "sha": "be7488c764d611c9b7ae836164603083c8c1fdd3",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3mpm610e-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3mtko4z2",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw3mtko4z2.webp",
+      "sha": "a1209d94814c724f52585d7d6bc10ecffbdc410e",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3mtko4z2-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3mxgb3vw",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw3mxgb3vw.webp",
+      "sha": "c2cd2fbbe6486886eb617c9550c8cdb88dfc3bba",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3mxgb3vw-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3n1a65s9",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw3n1a65s9.webp",
+      "sha": "8fc5b9e70b13cc7e8422343b744db2c0c7c3b79b",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3n1a65s9-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3n508l5",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw3n508l5.webp",
+      "sha": "335caf2ded026b37d1b15d1a0f9197ce48053552",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3n508l5-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3n8vk5jp",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw3n8vk5jp.webp",
+      "sha": "09aa66b418d29e2ffde3b0158e852b26cc67454b",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3n8vk5jp-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3ncpwai",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw3ncpwai.webp",
+      "sha": "886407b633b5245297e4e2d8499367027ba0307b",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3ncpwai-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3ngkr1ch",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw3ngkr1ch.webp",
+      "sha": "a422a12b93bb084239d72dd7c87db2bcea3606c3",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3ngkr1ch-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3nktr6o0",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw3nktr6o0.webp",
+      "sha": "38ebb50ee79e6b2769a0ea2554adee1f1a7785da",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3nktr6o0-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3noyo33u",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw3noyo33u.webp",
+      "sha": "191840dc80563482b30a4830dab9a2201cbd2e23",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3noyo33u-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3nt8d5s5",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw3nt8d5s5.webp",
+      "sha": "0b8c14f98207d427767fcc399e0c0c4961dcec99",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3nt8d5s5-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3uxox202",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw3uxox202.webp",
+      "sha": "45da4cf7890cbe7a4d6ede2d167c5c0a8d319ce6",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3uxox202-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3v1g323n",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw3v1g323n.webp",
+      "sha": "aac685e0ab0fc0f05d6df163b00cfbb96ca286e0",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3v1g323n-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3v5an691",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw3v5an691.webp",
+      "sha": "0e48ae22f3ee8187674f0ba6b68267520fad0bc6",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3v5an691-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3v93852l",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw3v93852l.webp",
+      "sha": "59d0c4c895888d4bf92f0d435d561b21dfa0820b",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3v93852l-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3vcus2kl",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés",
+      "type": "photo",
+      "fichier": "images/imxw3vcus2kl.webp",
+      "sha": "f88d4a2631db805b2f35752a51ade08ebe595621",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3vcus2kl-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3vh37rx",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw3vh37rx.webp",
+      "sha": "17d75c2af0353afde1cb1af5158d5aa8d61a600e",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3vh37rx-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3vl2q2qp",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw3vl2q2qp.webp",
+      "sha": "8507a1b0245a87080c4bfdf1446fd089a7a3100b",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3vl2q2qp-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3vovf7m2",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw3vovf7m2.webp",
+      "sha": "77dbd1b5ed51fbce4db5f7c425bbde0b27341949",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3vovf7m2-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3vsue53a",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw3vsue53a.webp",
+      "sha": "1f345d504db85dab449a5b55a771258ae73f034d",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3vsue53a-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3vx1g1fd",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw3vx1g1fd.webp",
+      "sha": "0761fb52a0d84bf6eab6d9b7a7599c69cc262ea4",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3vx1g1fd-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3w0pr2ub",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw3w0pr2ub.webp",
+      "sha": "531bd8ce555dd65ac32d2dba480861661c0f6c7c",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3w0pr2ub-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3w4wfdb",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw3w4wfdb.webp",
+      "sha": "9fe53a52158618120eeacd823ef019dcb259f9f5",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3w4wfdb-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw3w9691wx",
+      "nom": "La salle de classe — Éléments — bougie allumée (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw3w9691wx.webp",
+      "sha": "b786a1765f31380bd0c9ce7036e7ab808339e513",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw3w9691wx-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw46xvi1li",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxw46xvi1li.webp",
+      "sha": "a33894a0052f30a801268e89f115d083227e64c4",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw46xvi1li-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw471ow2rl",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxw471ow2rl.webp",
+      "sha": "cad9cd9532995f5a58c4666e3b6029eab364cb2a",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw471ow2rl-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw4763p4kp",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxw4763p4kp.webp",
+      "sha": "bd738fb1fb6084e06b0cf2ea5f357730ffdad0d7",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw4763p4kp-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxw479wa3t6",
+      "nom": "La salle de classe — Éléments — Le carnet rouge (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxw479wa3t6.webp",
+      "sha": "7397d649c05457bae399d41938f6e5441e65f4c4",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxw479wa3t6-v.webp",
+      "calque": true
+    },
+    {
+      "id": "imxwgcssbl0",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le fond »)",
+      "type": "photo",
+      "fichier": "images/imxwgcssbl0.webp",
+      "sha": "3e7510d84ed336dc556a40bb6243d9e6963a0f91",
+      "vignette": "images/imxwgcssbl0-v.webp",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "source": "ChatGPT (GPT Image)",
+      "calque": true
+    },
+    {
+      "id": "imxwgcwwz1bj",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le côté droit »)",
+      "type": "photo",
+      "fichier": "images/imxwgcwwz1bj.webp",
+      "sha": "9ff38a850a07f2ffda9797f5f9a3b94f6fc51f5f",
+      "vignette": "images/imxwgcwwz1bj-v.webp",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "source": "ChatGPT (GPT Image)",
+      "calque": true
+    },
+    {
+      "id": "imxwgd0ys443",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le côté de l’entrée »)",
+      "type": "photo",
+      "fichier": "images/imxwgd0ys443.webp",
+      "sha": "62707c4f8202e575281ce8e2b0021c2d7acd050d",
+      "vignette": "images/imxwgd0ys443-v.webp",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "source": "ChatGPT (GPT Image)",
+      "calque": true
+    },
+    {
+      "id": "imxwgd53o3qp",
+      "nom": "La salle de classe — Éléments — Le trousseau de clés (vu de « Le côté gauche »)",
+      "type": "photo",
+      "fichier": "images/imxwgd53o3qp.webp",
+      "sha": "30fd54ab4d33a6cfd72e6f3a67a37099e030588a",
+      "vignette": "images/imxwgd53o3qp-v.webp",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "source": "ChatGPT (GPT Image)",
+      "calque": true
     }
   ],
   "personnages": [
@@ -195978,7 +197142,18 @@
     "g-v12355-el-cTNP6ZM2mLTKj2BFhxEh",
     "g-v12361-tenues",
     "g-v12370-lieux",
-    "g-v12372-dehors"
+    "g-v12372-dehors",
+    "g-v12384-pano-classe",
+    "g-v12386-pano-maquette",
+    "g-v12388-pano-maquette2",
+    "g-v12390-pano-maquette3",
+    "g-v12391-pano-indices",
+    "g-v12393-classe-raccord",
+    "g-v12397-ix-cotes",
+    "g-v123100-reparer-classe",
+    "g-v1241-poses",
+    "g-v1248-cles",
+    "g-v12416-propre"
   ],
   "tableaux": [],
   "voix": {
@@ -196993,7 +198168,286 @@
       "id": "ch-xl-la-salle-de-classe",
       "nom": "La salle de classe",
       "parent": "ch-xl-lieux",
-      "sorte": "piece"
+      "sorte": "piece",
+      "l3d": {
+        "indices": [
+          {
+            "id": "ix-o3mxvzhnux",
+            "nom": "bougie allumée",
+            "texte": "",
+            "r": 0.164,
+            "pos": {
+              "i-xl-classe-m5-1-jour": [
+                0.1736,
+                0.5907,
+                2.24,
+                "bougie allumée",
+                ""
+              ],
+              "i-xl-classe-360-maquette5": [
+                0.2776,
+                0.5924,
+                3.71,
+                "bougie allumée",
+                ""
+              ],
+              "i-xl-classe-360-maquette5-bougies": [
+                0.2776,
+                0.5924,
+                3.71,
+                "bougie allumée",
+                ""
+              ],
+              "i-xl-classe-360-maquette5-soleil": [
+                0.2776,
+                0.5924,
+                3.71,
+                "bougie allumée",
+                ""
+              ],
+              "i-xl-classe-360-maquette5-pluie": [
+                0.2776,
+                0.5924,
+                3.71,
+                "bougie allumée",
+                ""
+              ],
+              "i-xl-classe-m5-2-jour": [
+                0.3873,
+                0.7353,
+                4.42,
+                "bougie allumée",
+                ""
+              ],
+              "i-xl-classe-m5-4-jour": [
+                0.534,
+                0.5304,
+                1.34,
+                "bougie allumée",
+                ""
+              ]
+            },
+            "x": 2.614,
+            "y": 3.582,
+            "z": 0.876,
+            "vus": [
+              "i-xl-classe-m5-1-jour",
+              "i-xl-classe-m5-2-jour",
+              "i-xl-classe-m5-4-jour",
+              "i-xl-classe-360-maquette5",
+              "i-xl-classe-360-maquette5-bougies",
+              "i-xl-classe-360-maquette5-soleil",
+              "i-xl-classe-360-maquette5-pluie"
+            ],
+            "obj": "o3mxvzhnux",
+            "cache": false
+          },
+          {
+            "id": "ix-carnet-rouge",
+            "nom": "Le carnet rouge",
+            "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+            "r": 0.286,
+            "pos": {
+              "i-xl-classe-m5-1-jour": [
+                0.8032,
+                0.5824,
+                4.31,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ],
+              "i-xl-classe-m5-2-jour": [
+                0.4959,
+                0.5222,
+                2.47,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ],
+              "i-xl-classe-m5-3-jour": [
+                0.0019,
+                0.6728,
+                7.09,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ],
+              "i-xl-classe-m5-4-jour": [
+                0.5108,
+                0.655,
+                6.54,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ],
+              "i-xl-classe-360-maquette5": [
+                0.7463,
+                0.5952,
+                7.74,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ],
+              "i-xl-classe-360-maquette5-bougies": [
+                0.7463,
+                0.5952,
+                7.74,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ],
+              "i-xl-classe-360-maquette5-soleil": [
+                0.7463,
+                0.5952,
+                7.74,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ],
+              "i-xl-classe-360-maquette5-pluie": [
+                0.7463,
+                0.5952,
+                7.74,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ]
+            },
+            "x": 7.01,
+            "y": 3.953,
+            "z": 0.98,
+            "vus": [
+              "i-xl-classe-m5-1-jour",
+              "i-xl-classe-m5-2-jour",
+              "i-xl-classe-m5-3-jour",
+              "i-xl-classe-m5-4-jour",
+              "i-xl-classe-360-maquette5",
+              "i-xl-classe-360-maquette5-bougies",
+              "i-xl-classe-360-maquette5-soleil",
+              "i-xl-classe-360-maquette5-pluie"
+            ],
+            "obj": "o3mxw2157n"
+          },
+          {
+            "id": "ix-cles-clou",
+            "nom": "Le trousseau de clés",
+            "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
+            "r": 0.315,
+            "pos": {
+              "i-xl-classe-m5-1-jour": [
+                0.6912,
+                0.4318,
+                2.31,
+                "Le trousseau de clés",
+                "Trois vieilles clés en laiton pendues à un clou, près du tableau."
+              ],
+              "i-xl-classe-m5-2-jour": [
+                0.1797,
+                0.4041,
+                2.52,
+                "Le trousseau de clés",
+                "Trois vieilles clés en laiton pendues à un clou, près du tableau."
+              ],
+              "i-xl-classe-360-maquette5": [
+                0.592,
+                0.494,
+                3.77,
+                "Le trousseau de clés",
+                "Trois vieilles clés en laiton pendues à un clou, près du tableau."
+              ],
+              "i-xl-classe-360-maquette5-bougies": [
+                0.592,
+                0.494,
+                3.77,
+                "Le trousseau de clés",
+                "Trois vieilles clés en laiton pendues à un clou, près du tableau."
+              ],
+              "i-xl-classe-360-maquette5-soleil": [
+                0.592,
+                0.494,
+                3.77,
+                "Le trousseau de clés",
+                "Trois vieilles clés en laiton pendues à un clou, près du tableau."
+              ],
+              "i-xl-classe-360-maquette5-pluie": [
+                0.592,
+                0.494,
+                3.77,
+                "Le trousseau de clés",
+                "Trois vieilles clés en laiton pendues à un clou, près du tableau."
+              ]
+            },
+            "x": 7.608,
+            "y": 0,
+            "z": 1.69,
+            "vus": [
+              "i-xl-classe-m5-1-jour",
+              "i-xl-classe-360-maquette5",
+              "i-xl-classe-360-maquette5-bougies",
+              "i-xl-classe-360-maquette5-soleil",
+              "i-xl-classe-360-maquette5-pluie"
+            ],
+            "obj": "o3-cles"
+          }
+        ],
+        "objets": [
+          {
+            "id": "o3mxvzhnux",
+            "el": "imxw3v5an691",
+            "nom": "bougie allumée",
+            "dessin": "Une bougie de cire blanche allumée, avec une petite flamme jaune orangé et quelques coulures de cire, plantée dans un bougeoir rond en laiton patiné à poignée en anneau. Style ancien, XIXe siècle, objet seul sur fond neutre.",
+            "x": 2.614,
+            "y": 3.582,
+            "z": 0.735,
+            "t": 0.235,
+            "mur": false,
+            "vues": {
+              "1": "imxw3v5an691",
+              "2": "imxw3vl2q2qp",
+              "3": "imxw3vx1g1fd",
+              "4": "imxw3w9691wx"
+            },
+            "accroche": "pose",
+            "rot": 240,
+            "glb": "modeles/o3mxvzhnux-mxwg2rky.glb",
+            "glbTache": "150eeaea-d218-4531-8823-5807e9d840dc"
+          },
+          {
+            "id": "o3mxw2157n",
+            "el": "imxw46xvi1li",
+            "nom": "Le carnet rouge",
+            "dessin": "un petit carnet FERMÉ à couverture de cuir rouge usé, posé HORIZONTALEMENT et COUCHÉ À PLAT sur une table, couverture vers le haut, jamais debout. Il a deux côtés bien différents : d'un côté le DOS en cuir rouge arrondi et lisse ; du côté opposé, l'ARRIÈRE du carnet où l'on voit la tranche des pages crème légèrement jaunies, empilées. Une fine lanière de cuir brun fait le tour du carnet pour le tenir fermé. Coins un peu arrondis et usés, style carnet ancien d'écolier.",
+            "x": 7.01,
+            "y": 3.953,
+            "z": 0.735,
+            "t": 0.408,
+            "mur": false,
+            "accroche": "pose",
+            "vues": {
+              "1": "imxw46xvi1li",
+              "2": "imxw471ow2rl",
+              "3": "imxw4763p4kp",
+              "4": "imxw479wa3t6"
+            },
+            "glb": "modeles/o3mxw2157n-mxw92n5r.glb",
+            "glbTache": "5286eb21-0e68-4971-b1c9-df23ec7f1b90",
+            "rot": 260
+          },
+          {
+            "id": "o3-cles",
+            "el": "imxwgcssbl0",
+            "nom": "Le trousseau de clés",
+            "dessin": "Un trousseau de EXACTEMENT TROIS vieilles clés en laiton doré un peu terni, de style ancien (tige ronde, panneton simple, tête en anneau ouvragé), enfilées sur UN SEUL anneau métallique rond. L'anneau est suspendu à un clou planté dans le mur (on voit bien la tête du clou). Les trois clés pendent vers le bas et reposent à plat contre la surface du mur, toutes dans le même plan, comme plaquées contre lui : aucune clé ne dépasse vers l'avant, l'ensemble est plat et sans profondeur. Pas d'autre anneau, pas d'autre clé.",
+            "x": 7.608,
+            "y": 0,
+            "z": 1.69,
+            "t": 0.45,
+            "mur": true,
+            "accroche": "mur",
+            "vues": {
+              "1": "imxwgcssbl0",
+              "2": "imxwgcwwz1bj",
+              "3": "imxwgd0ys443",
+              "4": "imxwgd53o3qp"
+            },
+            "rot": 315,
+            "glb": "modeles/o3-cles-mxwg3xhm.glb",
+            "glbTache": "f242088b-275e-4f38-b402-a9af975f4992"
+          }
+        ]
+      }
     },
     {
       "id": "ch-xl-la-serre",
@@ -197051,6 +198505,7 @@
     }
   ],
   "utilisateurs": [],
+  "vAtelier": 128100,
   "chapSons": [
     {
       "id": "cs-bruitages",
