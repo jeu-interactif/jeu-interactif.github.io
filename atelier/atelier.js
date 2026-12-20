@@ -594,7 +594,7 @@ const GALERIES = [['images', '🖼', 'Galerie photos'], ['sons', '🎵', 'Galeri
 const TYPES = {ecran: ['▦', 'Les vidéos déjà vues'], question: ['?', 'Question'], photo: ['📷', 'Photo'], fiche: ['▤', 'Fiche'], recap: ['✎', 'Carnet'], styles: ['🎨', 'Les styles'], ami: ['📷', 'Photos d’un ami'], carte: ['▢', 'Carte'], mesjeux: ['▤', 'Mes jeux'], image: ['▣', 'Image'], video: ['▶', 'Vidéo'], titre: ['T', 'Titre'], texte: ['¶', 'Texte'], touche: ['◉', 'Touche'], bloc: ['🗝', 'Bloc'], espace: ['⇕', 'Espace']};   // V37 : un bloc d'énigme ; V43 : un espace
 const DEF = {   // la place d'un nouvel élément, en % de l'écran ; la taille du texte pour un écran de 390 px (téléphone) ou 1280 px (ordinateur)
   image: {tel: {x: 5, y: 4, l: 90, h: 28}, pc: {x: 30, y: 8, l: 40, h: 42}},
-  video: {tel: {x: 5, y: 4, l: 90, h: 28}, pc: {x: 30, y: 8, l: 40, h: 42}},   // V97 : une vidéo (un élément image dont le choix est une vidéo)
+  video: {tel: {x: 5, y: 4, l: 90, h: 28}, pc: {x: 30, y: 8, l: 40, h: 42}}, vue360: {tel: {x: 0, y: 0, l: 100, h: 100}, pc: {x: 0, y: 0, l: 100, h: 100}},   // V97 : une vidéo (un élément image dont le choix est une vidéo)
   titre: {tel: {x: 5, y: 35, l: 90, h: 7, taille: 40}, pc: {x: 10, y: 54, l: 80, h: 10, taille: 60}},
   texte: {tel: {x: 5, y: 44, l: 90, h: 9, taille: 16}, pc: {x: 20, y: 66, l: 60, h: 8, taille: 20}},
   touche: {tel: {x: 5, y: 56, l: 90, h: 6.5, taille: 18}, pc: {x: 38, y: 78, l: 24, h: 8, taille: 20}},
@@ -1082,7 +1082,7 @@ function verifierSelection(){
   try{ localStorage.setItem(K_COURANT, sel.jeu); }catch(e){}
 }
 const estVideo = e => { if(e.type !== 'image') return false; const im = e.image && trouver(P.images, e.image); return im ? im.type === 'video' : !!e.video; };   // V97 : une vidéo de la galerie (ou une vidéo pas encore choisie)
-const genre = e => e.type === 'texte' ? (e.style === 'titre' ? 'titre' : 'texte') : estVideo(e) ? 'video' : e.type === 'vues' ? 'ecran' : e.type;   // V104 D : la zone des vidéos vues : « L'écran commun »
+const genre = e => e.type === 'texte' ? (e.style === 'titre' ? 'titre' : 'texte') : e.type === 'image' && e.vue360 === 'sphere' ? 'vue360' : estVideo(e) ? 'video' : e.type === 'vues' ? 'ecran' : e.type;   // V104 D : la zone des vidéos vues : « L'écran commun »
 function mise(p, f, id){
   p.mises[f] = p.mises[f] || {};
   if(!p.mises[f][id]){ const e = trouver(p.elements, id); p.mises[f][id] = Object.assign({z: 0}, DEF[e ? genre(e) : 'texte'][f]); }
@@ -2683,7 +2683,7 @@ const sec = v => String(Math.round(v*10)/10).replace('.', ',') + ' s';
 let chrOuvert = '';   // la ligne ouverte dans la Chronologie (l'id du fond ou de l'élément)
 const FAMILLES = {fond: ['Fond'], enigme: ['Énigmes'], param: ['Paramétrage'], persos: ['Les personnages'], question: ['Les questions', 'une question', 'Question'], photo: ['Les demandes photo', 'une demande photo', 'Photo'],
   fiche: ['Les fiches', 'une fiche', 'Fiche'], recap: ['Le carnet d’enquête', 'un carnet', 'Carnet'], styles: ['Le style des images', 'les styles', 'Les styles'], ami: ['Les photos demandées', 'les photos demandées', 'Photos d’un ami'], carte: ['Les cartes', 'une carte', 'Carte'], mesjeux: ['Mes jeux', 'la liste des jeux', 'Mes jeux'], parcours: ['Le parcours'], lien: ['Le lien internet'], ecran: ['L’écran commun'],   // V104 D   // V102
-  titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], image: ['Images', 'une image', 'Image'], video: ['Vidéos', 'une vidéo', 'Vidéo'], touche: ['Touches', 'une touche', 'Touche'],   // V97 : les vidéos à part (Luc : « sépare les vidéos des images »)
+  titre: ['Titres', 'un titre', 'Titre'], texte: ['Textes', 'un texte', 'Texte'], image: ['Images', 'une image', 'Image'], video: ['Vidéos', 'une vidéo', 'Vidéo'], vue360: ['360°', 'une vue 360°', '360°'], touche: ['Touches', 'une touche', 'Touche'],   // V97 : les vidéos à part (Luc : « sépare les vidéos des images »)
   son: ['Sons'], chrono: ['Chronologie de la page'], transition: ['Transition entre les pages']};   // V97 (Luc) : fond, titre, texte, image, vidéo, touche, son, chronologie, transition
 let famille = 'fond', ficheOuverte = false, cleCalques = '', pochOuv = false;   // V110 : pochOuv : le dossier « Pochette » (famille des touches)
 function sousTitre(p, e, sansFonction){   // V33 : le haut du dossier d'une touche ne redit pas sa fonction (elle est juste dessous)
@@ -2798,14 +2798,14 @@ function rendreCalques(){
     else { if(qOuvert !== e0.bloc){ if(qOuvert === 'plan') finSolution(); qPhoto = ''; qOuvert = e0.bloc; } famille = 'enigme'; } }
   else if(e0 && famille !== 'chrono' && genre(e0) !== famille && e0.type !== 'espace') famille = genre(e0);   // l'onglet suit l'élément choisi (pas la Chronologie : elle les a tous ; V43 : ni un espace, qui se règle au clic droit)
   const typ = p.type === 'enigme' ? 'enigme' : p.type === 'parametrage' ? 'param' : p.type === 'personnages' ? 'persos' : '';   // V32 : une énigme, la page de paramétrage : le fond, elle, la transition
-  const permis = p.type === 'ecran' ? ['fond', 'ecran', 'titre', 'texte', 'image', 'video', 'touche']   // V104 D : l'écran commun, construit comme une page
-    : FENW && FENW.cle === 'sous' ? ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'enigme', 'chrono', 'transition'] : p.type === 'fenetre' ? (p.zone ? ['fond', 'titre', 'texte', 'image', 'video', 'touche'] : ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son'])   // V98 : une zone : sans son   // V97 : une fenêtre
-    : typ === 'enigme' || !typ && !estPerso(jeuCourant()) && p.type !== 'fenetre' ? ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'enigme', 'chrono', 'transition']   // V99 (Luc) : « Énigme(s) » entre Son et la Chronologie, sur chaque tableau
-    : typ ? ['fond', typ, 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition']   // V63 : les sons, juste après les touches   // V37 (Luc : « image, texte, titre, touche, chronologie de la page, en plus de ce qu'il y a déjà ») ; V38 : le paramétrage aussi
-    : estPerso(jeuCourant()) && p.espace ? ['fond', 'parcours', 'carte', 'mesjeux', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V104 F : les pages de l'espace de jeu (Bienvenue, Mes jeux…)
-    : estPerso(jeuCourant()) && p.hors ? ['fond', 'parcours', 'ami', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V104 E : la page de l'ami (hors parcours)
-    : estPerso(jeuCourant()) ? ['fond', 'parcours', 'question', 'photo', 'fiche', 'styles', 'recap', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition', 'lien']   // V102 : le parcours (son style, ses fenêtres), les fiches, le carnet, le lien internet   // V94 : le questionnaire : ses questions, ses demandes photo
-    : ['fond', 'titre', 'texte', 'image', 'video', 'touche', 'son', 'chrono', 'transition'];
+  const permis = p.type === 'ecran' ? ['fond', 'ecran', 'titre', 'texte', 'image', 'video', 'vue360', 'touche']   // V104 D : l'écran commun, construit comme une page
+    : FENW && FENW.cle === 'sous' ? ['fond', 'titre', 'texte', 'image', 'video', 'vue360', 'touche', 'son', 'enigme', 'chrono', 'transition'] : p.type === 'fenetre' ? (p.zone ? ['fond', 'titre', 'texte', 'image', 'video', 'vue360', 'touche'] : ['fond', 'titre', 'texte', 'image', 'video', 'vue360', 'touche', 'son'])   // V98 : une zone : sans son   // V97 : une fenêtre
+    : typ === 'enigme' || !typ && !estPerso(jeuCourant()) && p.type !== 'fenetre' ? ['fond', 'titre', 'texte', 'image', 'video', 'vue360', 'touche', 'son', 'enigme', 'chrono', 'transition']   // V99 (Luc) : « Énigme(s) » entre Son et la Chronologie, sur chaque tableau
+    : typ ? ['fond', typ, 'titre', 'texte', 'image', 'video', 'vue360', 'touche', 'son', 'chrono', 'transition']   // V63 : les sons, juste après les touches   // V37 (Luc : « image, texte, titre, touche, chronologie de la page, en plus de ce qu'il y a déjà ») ; V38 : le paramétrage aussi
+    : estPerso(jeuCourant()) && p.espace ? ['fond', 'parcours', 'carte', 'mesjeux', 'titre', 'texte', 'image', 'video', 'vue360', 'touche', 'son', 'chrono', 'transition', 'lien']   // V104 F : les pages de l'espace de jeu (Bienvenue, Mes jeux…)
+    : estPerso(jeuCourant()) && p.hors ? ['fond', 'parcours', 'ami', 'titre', 'texte', 'image', 'video', 'vue360', 'touche', 'son', 'chrono', 'transition', 'lien']   // V104 E : la page de l'ami (hors parcours)
+    : estPerso(jeuCourant()) ? ['fond', 'parcours', 'question', 'photo', 'fiche', 'styles', 'recap', 'titre', 'texte', 'image', 'video', 'vue360', 'touche', 'son', 'chrono', 'transition', 'lien']   // V102 : le parcours (son style, ses fenêtres), les fiches, le carnet, le lien internet   // V94 : le questionnaire : ses questions, ses demandes photo
+    : ['fond', 'titre', 'texte', 'image', 'video', 'vue360', 'touche', 'son', 'chrono', 'transition'];
   if(!permis.includes(famille)) famille = typ && typ !== 'enigme' ? typ : 'fond';
   if(famille !== 'enigme') finSolution();
   $('familles').querySelectorAll('[data-fam]').forEach(b => { b.hidden = !permis.includes(b.dataset.fam); });
@@ -2844,9 +2844,9 @@ function rendreCalques(){
       + `<button type="button" class="dos ajout" id="ajoutFam" aria-label="Ajouter ${un}">${els.length ? '＋' : '＋ Ajouter'}</button>`
       + (pochIci ? `<button type="button" role="tab" class="dos poch-onglet${pochOuv ? ' choisi' : ''}" id="pochOng" aria-selected="${pochOuv}">Pochette</button>` : '');   // V110 (Luc) : la pochette, de la famille des touches, sur la même ligne, à droite
     const toZ = x && famille === 'touche' && !x.cote ? 'el|' + x.id : '';   // V62 : une touche : le stylo au bout de son nom
-    const dossier = x ? `<div class="dossier${(famille === 'image' || famille === 'video') && !x.cote ? ' d-image' : ''}" data-ligne="${esc(x.id)}" role="tabpanel">
+    const dossier = x ? `<div class="dossier${(famille === 'image' || famille === 'video' || famille === 'vue360') && !x.cote ? ' d-image' : ''}" data-ligne="${esc(x.id)}" role="tabpanel">
         <div class="dos-tete"${toZ ? ` data-zt="${esc(toZ)}"` : ''}><span>${x.cote ? '<b class="nom"></b><small></small>'
-          : famille === 'image' || famille === 'video' ? '<b class="nom" id="imNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Le nom de l\'image"></b>'
+          : famille === 'image' || famille === 'video' || famille === 'vue360' ? '<b class="nom" id="imNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Le nom de l\'image"></b>'
           : famille === 'touche' ? '<b class="nom" id="toNom" contenteditable="true" spellcheck="false" role="textbox" aria-label="Ce qui est écrit sur la touche"></b>'   // V33 : son nom s'écrit ici
           : `<b class="dos-sorte">${famille === 'titre' ? 'Le titre' : famille === 'question' ? 'La question' : famille === 'photo' ? 'La demande photo' : famille === 'fiche' ? 'La fiche' : famille === 'recap' ? 'Le carnet' : famille === 'styles' ? 'Les styles' : famille === 'ami' ? 'Les photos demandées' : famille === 'carte' ? 'La carte' : famille === 'mesjeux' ? 'Mes jeux' : 'Le texte'}</b>`}</span>${toZ ? ztB(toZ, 'la touche') : ''}${x.cote
           ? `<button type="button" class="oeil" data-remettre="${esc(x.id)}">↩ Remettre</button>`
@@ -2864,7 +2864,7 @@ function rendreCalques(){
     $('ajoutFam').onclick = () => { const e = ajouter(famille); rendreMiseEnPage(); if(e && e.type !== 'image') ecrireDans(e.id); else if(e) imOuvert = ''; };   // V57 (Luc, 08/12 : « je ne veux pas toutes les photos affichées nativement. Ce sera que quand je vais cliquer sur choisir ») : une image : son carré « Choisir », la galerie fermée
     box.querySelectorAll('[data-oeil]').forEach(b => { b.onclick = () => { const m = mise(p, format, b.dataset.oeil); m.cache = !m.cache; changer(true); rendreCalques(); rendreFiche(); }; });
     box.querySelectorAll('[data-remettre]').forEach(b => { b.onclick = () => { const y = trouver(p.elements, b.dataset.remettre); if(y) elDeCote(p, y, false); }; });
-    if(x && (famille === 'image' || famille === 'video') && !x.cote) brancherImage(p, x);
+    if(x && (famille === 'image' || famille === 'video' || famille === 'vue360') && !x.cote) brancherImage(p, x);
     if(x && famille === 'touche' && !x.cote) brancherTouche(p, x);
     if(x && !x.cote){ confirmer($('fSuppr'), () => supprimerEl(p, x)); rendreFiche(); }
   }
@@ -2891,9 +2891,9 @@ function ouvrirChoix(p, e, oui){
   if(oui) rendreChoix(p, e);
 }
 function rendreChoix(p, e){
-  const box = $('imGalerie'); if(!box) return; const vid = genre(e) === 'video', ls = $('imSorte').closest('.oui-non'); if(ls) ls.hidden = vid;   // V97 : une vidéo : les vidéos seules ; une image : les images seules
+  const box = $('imGalerie'); if(!box) return; const vid = genre(e) === 'video', v3 = genre(e) === 'vue360', ls = $('imSorte').closest('.oui-non'); if(ls) ls.hidden = vid || v3;   // V97 : une vidéo : les vidéos seules ; une image : les images seules
   seg($('imSorte'), [['tous', 'Toutes'], ['anime', 'Animées'], ['fixe', 'Fixes']], () => imSorte, v => { imSorte = v; rendreChoix(p, e); });
-  box.innerHTML = grilleImages(vid ? 'video' : 'i-' + imSorte, e.image, true, jeuCourant());   // V30 : rangée par chapitre ; V31 : d'abord les images du jeu
+  box.innerHTML = grilleImages(v3 ? '360' : vid ? 'video' : 'i-' + imSorte, e.image, true, jeuCourant());   // V123.83 : une vue 360° : les pièces faites en 360° seules   // V30 : rangée par chapitre ; V31 : d'abord les images du jeu
   box.onclick = ev => {
     const b = ev.target.closest('[data-fim]'); if(!b) return;
     if(b.dataset.fim !== e.image){ e.image = b.dataset.fim; delete e.reglages; changer(true); }   // une autre image : ses réglages repartent de ceux de la galerie
@@ -3588,7 +3588,7 @@ function rendreFiche(){
 function ajouter(g, image){
   const p = pageCourante(); if(!p) return null;
   const e = {id: nouvelId('e')};
-  if(g === 'image' || g === 'video'){ e.type = 'image'; e.image = image || ''; if(g === 'video') e.video = true; }   // V97 : une vidéo, à choisir parmi les vidéos   // V28 : « ＋ » : vide, jusqu'à ce que Luc la choisisse (la galerie s'ouvre)
+  if(g === 'image' || g === 'video' || g === 'vue360'){ e.type = 'image'; e.image = image || ''; if(g === 'video') e.video = true; if(g === 'vue360') e.vue360 = 'sphere'; }   // V97 : une vidéo, à choisir parmi les vidéos   // V28 : « ＋ » : vide, jusqu'à ce que Luc la choisisse (la galerie s'ouvre)
   else if(g === 'titre'){ e.type = 'texte'; e.style = 'titre'; e.texte = 'Un titre'; }
   else if(g === 'texte'){ e.type = 'texte'; e.style = 'normal'; e.texte = 'Un texte.'; }
   else if(g === 'question'){ e.type = 'question'; e.texte = 'Question ' + (p.elements.filter(x => x.type === 'question').length + 1) + ' ?'; e.rep = {ph: 'Ta réponse', fond: '#fbf7ef', forme: 'arrondi', contour: '#7cc4b0', epais: 'fin'}; }   // V94
@@ -4834,7 +4834,7 @@ function ajouterIndiceFenP(p){   // « ＋ » : un indice de plus ; sa fenêtre 
   p.enigme = E.normaliser(X); changer(true); ouvrirFenP('indice', k);
 }
 function placerDansFen(W, f, e, g){   // un nouvel élément d'une fenêtre : sous ce qui y est déjà, sans rien couvrir ; s'il n'y a pas la place, la fenêtre grandit et le reste se resserre
-  const m = W.mises[f][e.id], r = v => Math.round(v*10)/10, H = {image: 34, video: 34, titre: 12, texte: 16, touche: 12}[g] || 14, L = g === 'touche' ? 50 : g === 'image' || g === 'video' ? 76 : 88;
+  const m = W.mises[f][e.id], r = v => Math.round(v*10)/10, H = {image: 34, video: 34, titre: 12, texte: 16, touche: 12}[g] || 14, L = g === 'touche' ? 50 : g === 'image' || g === 'video' || g === 'vue360' ? 76 : 88;
   const autres = W.elements.filter(x => x !== e).map(x => mise(W, f, x.id)).filter(q => !q.cache), bas = autres.length ? Math.max(...autres.map(q => (+q.y || 0) + (+q.h || 0))) : 0;
   Object.assign(m, {x: r((100 - L)/2), y: r(bas + 2), l: L, h: H});
   const fin = m.y + m.h + 2; if(fin <= 100) return;
@@ -6250,13 +6250,13 @@ $('familles').onkeydown = ev => {
 let appuiCarte = null, sansClicCarte = 0;
 function menuCarte(id, x, y){
   const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
-  const g = genre(e), nommer = g === 'image' || g === 'video' || g === 'touche';   // V97 : une vidéo se renomme comme une image
+  const g = genre(e), nommer = g === 'image' || g === 'video' || g === 'vue360' || g === 'touche';   // V97 : une vidéo se renomme comme une image
   const h = `<p class="ctx-titre">${esc(nomDe(e))}${e.cote ? ' · mis de côté' : ''}</p>
     ${nommer ? '<button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Renommer</button>'
              : e.cote ? '' : '<button type="button" role="menuitem" data-a="ecrire"><i aria-hidden="true">✎</i>Écrire le texte</button>'}
     ${e.cote ? '<button type="button" role="menuitem" data-a="remettre"><i aria-hidden="true">↩</i>Remettre sur la page</button>'
              : '<button type="button" role="menuitem" data-a="cote"><i aria-hidden="true">⇣</i>Mettre de côté</button>'}
-    ${g === 'image' || g === 'video' ? '<button type="button" role="menuitem" data-a="galerie"><i aria-hidden="true">🗂</i>Mettre dans la galerie</button>' : ''}
+    ${g === 'image' || g === 'video' || g === 'vue360' ? '<button type="button" role="menuitem" data-a="galerie"><i aria-hidden="true">🗂</i>Mettre dans la galerie</button>' : ''}
     <hr><button type="button" role="menuitem" class="danger" data-a="suppr"><i aria-hidden="true">🗑</i><span>Supprimer</span></button>`;
   ouvrirCtx(h, x, y, (a, b) => {
     if(a === 'suppr'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.querySelector('span').textContent = 'Sûr ? Toucher encore'; return; } fermerCtx(); supprimerEl(p, e); return; }
@@ -7194,7 +7194,7 @@ async function panoCouture(b64){ try{ const i0 = await chargerIm('data:image/png
     const o = document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d'); og.drawImage(r, -W / 2, 0); og.drawImage(r, W / 2, 0); return o.toDataURL('image/png').split(',')[1]; }
   catch(e){ return b64; } }
 function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(!im || !G) return;
-  G.dataset.cur = ''; G.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="pano"><canvas></canvas></div><p>${esc(g.nom)} — ${esc(amb)}</p><small>Glisse pour regarder partout (plafond et sol aussi) · molette ou deux doigts pour zoomer${'DeviceOrientationEvent' in window ? ' · <button type="button" class="petit" data-panogyro>📱 Bouger le téléphone</button>' : ''} · <button type="button" class="petit" data-panore="${esc(g.cle)}" data-panoa="${esc(amb)}">↻ Refaire ce 360°</button></small>`;
+  G.dataset.cur = ''; G.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="pano"><canvas></canvas></div><p>${esc(g.nom)} — ${esc(amb)}</p><small>Glisse pour regarder partout (plafond et sol aussi) · molette ou deux doigts pour zoomer${'DeviceOrientationEvent' in window ? ' · <button type="button" class="petit" data-panogyro>📱 Bouger le téléphone</button>' : ''} · <button type="button" class="petit" data-panore="${esc(g.cle)}" data-panoa="${esc(amb)}">↻ Refaire ce 360°</button>${amb === ambBase(g.sorte) ? ` · <button type="button" class="petit" data-panorac="${esc(g.cle)}">🔍 Revoir les raccords</button>` : ''}</small>`;
   G.hidden = false; const cv = G.querySelector('canvas'), gl = cv.getContext('webgl'); if(!gl){ etat('Ce navigateur ne sait pas afficher le 360°.', 'err'); return; }
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
@@ -7294,6 +7294,36 @@ async function creerCalque(im, quoi, taille){ const j = jeuCourant(), b = baseDe
     (b.base.calques = b.base.calques || []).push({el: e.id, x: .5, y: .45, w: t}); changer(true);
     etat('« ' + quoi + ' » est posé au milieu : glisse-le à sa place, « − petit » / « + grand » pour sa taille ✓', 'ok'); recharger(); }
   catch(e){ etat('L’élément n’a pas pu être dessiné' + (e && e.m ? ' : ' + e.m : '') + '.', 'err'); } }
+
+/* V123.83 (Luc, 20/12 : « à partir du moment où la pièce est créée en 360 degrés, tu puisses revoir les défauts de raccord qu'il y a entre les murs, parce que je pense que ça peut
+   mettre en évidence des éléments ») : chaque côté est regardé DANS le 360° (la même direction, le même angle) et mis à côté de sa photo : ce qui ne raccorde pas saute aux yeux ;
+   « ↻ Refaire ce côté d'après le 360° » : ChatGPT redessine le côté net à partir de la vue du 360° (la pièce raccorde alors partout), puis ses ambiances sont refaites. */
+async function vueDuPano(im, lonDeg, W, H){ const i0 = await chargerIm(srcImage(im)), c0 = document.createElement('canvas'); c0.width = i0.naturalWidth; c0.height = i0.naturalHeight;
+  const g0 = c0.getContext('2d'); g0.drawImage(i0, 0, 0); const S = g0.getImageData(0, 0, c0.width, c0.height).data, SW = c0.width, SH = c0.height;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), O = g.createImageData(W, H), D = O.data, t = Math.tan(50 * Math.PI / 180), L = lonDeg * Math.PI / 180, cl = Math.cos(L), sl = Math.sin(L);
+  for(let py = 0; py < H; py++) for(let px = 0; px < W; px++){ const x = (px / W * 2 - 1) * t, y = (1 - py / H * 2) * t * H / W, n = Math.hypot(x, y, 1), dx = x / n, dy = y / n, dz = 1 / n;
+    const rx = dx * cl + dz * sl, rz = -dx * sl + dz * cl, u = Math.atan2(rx, rz) / (2 * Math.PI) + .5, v = .5 - Math.asin(dy) / Math.PI;
+    const sx = Math.min(SW - 1, Math.max(0, u * SW | 0)), sy = Math.min(SH - 1, Math.max(0, v * SH | 0)), k = (sy * SW + sx) * 4, o = (py * W + px) * 4; D[o] = S[k]; D[o + 1] = S[k + 1]; D[o + 2] = S[k + 2]; D[o + 3] = 255; }
+  g.putImageData(O, 0, 0); return c; }
+async function revoirRaccords(g){ const base = ambBase(g.sorte), pb = panoDe(g, base), {C, M} = grilleLieu(g), v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(!pb || !G) return;
+  G.innerHTML = '<button type="button" class="pl-gx" aria-label="Fermer">✕</button><p>Je regarde chaque côté dans le 360°…</p>'; G.hidden = false;
+  const vues = []; for(let k = 0; k < Math.min(4, C.length); k++) vues.push(await vueDuPano(pb, k * 90, 768, 512));
+  G.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="rac-grille"><b>Sa photo</b><b>Le même côté vu dans le 360°</b>${C.slice(0, 4).map((c, k) => { const im = M[c + '|' + base];
+    return `<div class="rac-c"><img alt="" src="${esc(im ? srcImage(im) : '')}"><span>${esc(c.replace(/^\d+\.\s*/, ''))}</span></div><div class="rac-c"><img alt="" data-racv="${k}"><button type="button" class="petit" data-racfait="${esc(g.cle)}" data-racc="${esc(c)}" data-rack="${k}">↻ Refaire ce côté d’après le 360° (~${(0.07 * ambsDe(g.sorte).length).toFixed(2).replace('.', ',')} $)</button></div>`; }).join('')}</div><small>Ce qui diffère entre les deux colonnes ne raccorde pas : le 360° montre la pièce d’un seul tenant.</small>`;
+  G.querySelectorAll('[data-racv]').forEach(i => { i.src = vues[+i.dataset.racv].toDataURL('image/jpeg', .85); }); G._vues = vues; }
+async function coteDuPano(g, cote, vue){ const j = jeuCourant(); if(!j || AMB_EN) return; const base = ambBase(g.sorte), {M} = grilleLieu(g), old = M[cote + '|' + base]; AMB_EN = g.chap;
+  etat('ChatGPT refait « ' + cote + ' » d’après le 360°…', 'ok');
+  try{ const refs = [vue.toDataURL('image/jpeg', .9).split(',')[1]]; if(old) refs.push(await refOA(srcImage(old), 1024));
+    const b = await imageOA('La PREMIÈRE image jointe est la vue exacte du côté « ' + cote.replace(/^\d+\.\s*/, '') + ' » de « ' + g.nom + ' », tirée de son panorama 360° (un peu floue et déformée). Redessine-la NETTE, en format paysage, avec un objectif normal (lignes droites), EXACTEMENT ce qu’elle montre : les mêmes murs, fenêtres, portes, meubles, tables et objets, à la même place, dans le même nombre. ' + (old ? 'La deuxième image jointe donne le style de dessin et la finesse des détails à retrouver (pas sa disposition). ' : '') + 'Même lumière de jour. Aucun personnage, aucun texte écrit.', refs, '1536x1024', 'opaque');
+    (P.images || []).filter(x => x.chapitre === g.chap && !x.ecarte && !x.pano && !x.calque && String(x.nom || '').split(/\s—\s/)[1] === cote).forEach(x => { x.ecarte = true; });
+    const n = await envoyerPrep(j, b, g.chap, g.nom + ' — ' + cote + ' — ' + base, false, [1536, 1024, 360, 240]); if(old && old.calques) n.calques = old.calques; changer(true); }
+  catch(e){ AMB_EN = ''; etat('Le côté n’a pas pu être refait' + (e && e.m ? ' : ' + e.m : '') + '.', 'err'); return; }
+  AMB_EN = ''; etat('« ' + cote + ' » refait d’après le 360° ✓ ; ChatGPT refait ses ambiances…', 'ok'); faireAmbiances(g); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-panorac], [data-racfait]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
+  const g = (MD_GR.l || []).find(x => x.cle === (b.dataset.panorac || b.dataset.racfait)); if(!g) return;
+  if(b.dataset.panorac){ revoirRaccords(g); return; }
+  const G = b.closest('.pl-grand'), vue = G && G._vues && G._vues[+b.dataset.rack]; if(!vue) return;
+  demander('Refaire « ' + b.dataset.racc.replace(/^\d+\.\s*/, '') + ' » d’après le 360°', 'ChatGPT redessine ce côté net, tel qu’il est dans le 360°, puis ses ambiances. Environ ' + (0.07 * ambsDe(g.sorte).length).toFixed(2).replace('.', ',') + ' $. Les images d’avant restent dans la galerie.', 'Refaire', () => { fermerConf(); coteDuPano(g, b.dataset.racc, vue); }); }, true);
 function plListe(v){ return [...v.querySelectorAll('.pl-grille [data-plv], [data-plv]')].map(b => b.dataset.plv).filter((x, i, A) => A.indexOf(x) === i); }
 function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector('.pl-grand'); if(!im || !g) return; const L = plListe(v), k = L.indexOf(id);
   g.dataset.cur = id;
@@ -9688,7 +9718,7 @@ function mettreDansJeu(ims, j, oui){   // retirer d'un jeu ne l'enlève pas de l
 const galOuverts = new Set();   // V123.26 : les groupes de la galerie « Choisir » ouverts à la main (gardés quand le dossier est refait)
 document.addEventListener('toggle', ev => { const d = ev.target; if(d && d.classList && d.classList.contains('gal-pli')) d.open ? galOuverts.add(d.dataset.k) : galOuverts.delete(d.dataset.k); }, true);
 function grilleImages(sorte, choisi, f, j, chap){   // la galerie du dossier d'une image (Choisir) et de l'onglet Fond : rangée par chapitre, son titre au-dessus ;
-  const n = numeros(), ok = im => sorte === 'son' ? im.type === 'son' : sorte === 'enreg' ? im.type === 'son' || im.type === 'video'   // V61 : les sons ; un enregistrement (un son ou une vidéo)
+  const n = numeros(), ok = im => sorte === '360' ? !!im.pano && !im.ecarte : sorte === 'son' ? im.type === 'son' : sorte === 'enreg' ? im.type === 'son' || im.type === 'video'   // V61 : les sons ; un enregistrement (un son ou une vidéo)
     : /^i-/.test(sorte) ? im.type !== 'son' && im.type !== 'video' && (sorte === 'i-tous' || (sorte === 'i-anime') === anime(im))   // V97 : les images, sans les vidéos
     : im.type !== 'son' && (sorte === 'tous' || (sorte === 'video' ? im.type === 'video' : (sorte === 'anime') === anime(im)));   // V41 : « video » : les vidéos seules   // V31 : d'abord les images du jeu (j), puis toute la galerie
   const tit = im => { if(im.type !== 'son') return ''; const D = ditSon(im.id); return ` title="${esc((im.nom || 'Sans nom') + (D.length ? ' — « ' + (D[0].length > 120 ? D[0].slice(0, 118) + '…' : D[0]) + ' »' : ''))}"`; };   // V63 : un son : son nom en entier, ce qu'il dit

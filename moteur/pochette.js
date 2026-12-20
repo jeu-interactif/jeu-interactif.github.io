@@ -53,6 +53,7 @@ function entrees(pages, etat, cfg, norm){ const T = new Set(etat.trouves || []),
   enigmesDe(pages, norm).forEach(z => { if(z.finale) return; n++; if(!T.has(z.p.id) || !normX(z.X.pochette).on) return; const r = resultat(z.X);
     E.push({cle: 'q:' + z.p.id, tete: c.entree.replace(/\{n\}/g, n).replace(/\{titre\}/g, z.X.titre || z.p.nom || ''), texte: r.texte, image: r.image, images: r.images}); });
   (pages || []).forEach(p => { if(!p || p.type || !V.has(p.id)) return; (p.elements || []).forEach(e => { if(e.type === 'image' && e.pochette && e.image) E.push({cle: 'e:' + e.id, tete: c.tableau.replace(/\{page\}/g, p.nom || ''), texte: e.nom || '', image: e.image, images: []}); }); });
+  (etat.photos || []).forEach(f => E.push({cle: 'ph:' + f.id, tete: '📷 Ta photo' + (f.page ? ' · ' + f.page : ''), texte: f.quand ? 'Prise à ' + f.quand : '', image: 'ph:' + f.id, images: []}));   // V123.83 : les photos prises dans un 360°
   return E; }
 /* les couleurs : tirées du fond de la page (sa couleur moyenne), une teinte assortie un peu plus claire ou plus foncée, pour qu'elle se voie sans détonner */
 const hex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
