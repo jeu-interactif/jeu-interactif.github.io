@@ -1159,6 +1159,7 @@ details.md-p:not([open]) > summary{cursor:zoom-in}
 #ia3d{position:fixed;right:16px;top:16px;bottom:16px;width:min(480px,calc(100vw - 32px));z-index:9990;display:flex;flex-direction:column;background:var(--bg,#101719);color:var(--ink,#fff);border:1px solid var(--line,#ffffff22);border-radius:18px;box-shadow:0 12px 48px rgba(0,0,0,.6)}#ia3d[hidden]{display:none}
 @media (max-width:640px){#ia3d{left:0;right:0;bottom:0;top:auto;height:88vh;width:auto;border-radius:18px 18px 0 0}}
 .ia3d-t{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line,#ffffff22)}.ia3d-t b{font:600 17px/1.2 inherit}.ia3d-t small{color:var(--soft,#aaa);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ia3d-t .pl-x{position:static;width:34px;height:34px;font-size:16px}
+#ia3d{overflow-y:auto;scrollbar-width:none}#ia3d::-webkit-scrollbar{display:none}#ia3d>*{flex-shrink:0}#ia3d .ia3d-m{min-height:140px;flex:1 0 auto !important;overflow:visible !important}#ia3d .ia3d-s{position:sticky;bottom:0;background:var(--bg,#101719)}#ia3d .ia3d-t{position:sticky;top:0;z-index:2;background:var(--bg,#101719)}
 #ia3d .ia3d-m{padding:18px 14px 8px;gap:14px;scrollbar-width:none}#ia3d .ia3d-m::-webkit-scrollbar{display:none}#ia3d .ds-accueil h2{font-size:28px}
 @media (min-width:1000px){body:has(#ia3d:not([hidden])) .pl-voile{right:calc(var(--ia3d-l,480px) + 20px)}}
 .ia3d-s{padding:8px 12px 14px}#ia3d .ds-boite{border-radius:22px}
@@ -1676,7 +1677,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V124.26</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V124.27</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1701,7 +1702,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12426"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12427"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2018,19 +2019,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=12426"></script>
-<script src="qr.js?v=12426"></script>
+<script src="../decors/manoir.js?v=12427"></script>
+<script src="qr.js?v=12427"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=12426"></script>
-<script src="../moteur/sons.js?v=12426"></script>
-<script src="../moteur/parcours.js?v=12426"></script>
-<script src="../moteur/ecran.js?v=12426"></script>
-<script src="../moteur/projet.js?v=12426"></script>
-<script src="stock.js?v=12426"></script>
-<script src="../moteur/retour.js?v=12426"></script>
-<script src="../moteur/pochette.js?v=12426"></script>
-<script src="../moteur/animatique.js?v=12426"></script>
-<script src="../moteur/croquis.js?v=12426"></script>
-<script src="atelier.js?v=12426"></script>
+<script src="../moteur/enigmes.js?v=12427"></script>
+<script src="../moteur/sons.js?v=12427"></script>
+<script src="../moteur/parcours.js?v=12427"></script>
+<script src="../moteur/ecran.js?v=12427"></script>
+<script src="../moteur/projet.js?v=12427"></script>
+<script src="stock.js?v=12427"></script>
+<script src="../moteur/retour.js?v=12427"></script>
+<script src="../moteur/pochette.js?v=12427"></script>
+<script src="../moteur/animatique.js?v=12427"></script>
+<script src="../moteur/croquis.js?v=12427"></script>
+<script src="atelier.js?v=12427"></script>
 </body>
 </html>

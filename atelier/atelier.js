@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 126600;
+const V_ATELIER = 126700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -8013,7 +8013,7 @@ async function faire3D(ch, o){ const M = await maqCharge(ch); if(!M || !o) retur
     r = await iaServeur('tripo-modele?u=' + encodeURIComponent(fin.modele)); if(!r.ok) throw {m: 'Le modèle ne se télécharge pas.'}; const buf = await r.arrayBuffer(); GLB[o.id] = buf;
     let bin = ''; const u8 = new Uint8Array(buf); for(let i = 0; i < u8.length; i += 32768) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
     const f = 'modeles/' + o.id + '-' + Date.now().toString(36) + '.glb'; await envoyer([{chemin: 'atelier/' + f, b64: btoa(bin)}], 'Atelier : ' + o.nom + ' en 3D (Tripo) le ' + quand(new Date()));
-    o.glb = f; o.glbTache = id; delete T3.etat[o.id]; changer(true); etat('« ' + o.nom + ' » est un vrai objet 3D ✓', 'ok'); }
+    o.glb = f; o.glbTache = id; delete SC3[o.id]; delete T3.etat[o.id]; changer(true); etat('« ' + o.nom + ' » est un vrai objet 3D ✓', 'ok'); }
   catch(e){ S.msg = '⚠ ' + ((e && (e.m || e.message)) || 'Ça n’a pas marché.'); etat('« ' + o.nom + ' » en 3D : ' + S.msg, 'err'); }
   sablier('t' + o.id); majObjet(o); }
 async function glbDe(o){ if(GLB[o.id]) return GLB[o.id]; for(const u of [o.glb, 'https://raw.githubusercontent.com/jeu-interactif/jeu-interactif.github.io/main/atelier/' + o.glb]){ try{ const r = await fetch(u, {cache: 'no-store'}); if(r.ok) return GLB[o.id] = await r.arrayBuffer(); }catch(e){} } throw {m: 'Le modèle 3D ne se charge pas.'}; }
@@ -8028,7 +8028,7 @@ async function cotes3D(p, o, ch){   // V124.22 : les 4 côtés de la fenêtre ti
       const z = X.taille, d = Math.max(z.x, z.y, z.z), C = new T.PerspectiveCamera(30, 4 / 3, d / 100, d * 50), pl = o.mur ? 0 : .5; C.position.set(0, z.y / 2 + Math.sin(pl) * d * 2.6, Math.cos(pl) * d * 2.6); C.lookAt(0, z.y / 2, 0);
       R.render(S, C); el.innerHTML = `<img alt="" src="${R.domElement.toDataURL('image/png')}">`; });
     R.dispose(); }catch(e){ p.querySelectorAll('[data-o4r] i').forEach(i => i.textContent = '—'); } }
-async function voir3D(el, o){ if(!el || el.dataset.pret) return; el.dataset.pret = '1'; try{ await glbDe(o); const {T, obj, taille} = await scene3D(o), W = el.clientWidth || 320, H = Math.round(W * .75);
+async function voir3D(el, o){ if(!el || el.dataset.pret) return; el.dataset.pret = '1'; try{ await glbDe(o); const {T, obj, taille} = await scene3D(o), W = el.clientWidth || 320, H = Math.round(W * .5);
   const R = new T.WebGLRenderer({antialias: true, alpha: true}); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.setSize(W, H); R.outputColorSpace = T.SRGBColorSpace; el.innerHTML = ''; el.appendChild(R.domElement);
   const S = new T.Scene(), piv = new T.Group(); piv.add(obj); S.add(piv); S.add(new T.HemisphereLight(0xfff4e0, 0x403020, 2.2)); const sol = new T.DirectionalLight(0xffffff, 2); sol.position.set(2, 4, 3); S.add(sol);
   const d = Math.max(taille.x, taille.y, taille.z) || 1, cam = new T.PerspectiveCamera(35, W / H, d / 100, d * 50); let ya = 0, pi = .35, auto = true, dist = d * 2.4;
@@ -8042,7 +8042,7 @@ function ouvrirObjet(ch, id){ let p = document.getElementById('ia3d'); if(!p){ p
   p.dataset.obj = id; p.dataset.ch = ch; p.hidden = false; rendreObjet(); if(!document.querySelector('.ia3d-trait')){ const t = document.createElement('div'); t.className = 'ia3d-trait'; t.title = 'Tirer pour élargir ou rétrécir'; document.body.appendChild(t); } }
 function objetOuvert(){ const p = document.getElementById('ia3d'), c = p && (P.chapitres || []).find(x => x.id === p.dataset.ch), o = c && c.l3d && (c.l3d.objets || []).find(x => x.id === p.dataset.obj); return o ? {p, c, o, ch: c.id} : null; }
 function rendreObjet(){ const X = objetOuvert(); if(!X) return; const {p, o, ch} = X, H = O4.h[o.id] = O4.h[o.id] || [], W = cotesPiece(ch), tx = document.getElementById('ia3dTx'), garde = tx ? tx.value : '';
-  const manque = W.filter(w => !trouver(P.images, (o.vues || {})[w.k])).length, msg = (m, i) => `<div class="ds-m ${m.role === 'user' ? 'moi' : 'ia'}"><div>${m.role === 'user' ? esc(m.content) : mdLeger(m.vu != null ? m.vu : m.content)}${m.act && !m.fait ? `<div class="ia3d-act"><button type="button" class="petit ia3d-ok" data-o4ok="${i}">✓ Oui, redessine-le sur les 4 côtés (~0,10 $)</button><span>ou réponds pour changer quelque chose</span></div>` : m.fait ? `<div class="ia3d-fait">${esc(m.fait)}</div>` : ''}</div></div>`;
+  const manque = W.filter(w => !trouver(P.images, (o.vues || {})[w.k])).length, msg = (m, i) => `<div class="ds-m ${m.role === 'user' ? 'moi' : 'ia'}"><div>${m.role === 'user' ? esc(m.content) : mdLeger(m.vu != null ? m.vu : m.content)}${m.act && !m.fait ? `<div class="ia3d-act"><button type="button" class="petit ia3d-ok" data-o4ok="${i}">${o.glb ? '✓ Oui : ses 4 côtés redessinés, puis Tripo refait l’objet 3D (~0,40 $)' : '✓ Oui, redessine-le sur les 4 côtés (~0,10 $)'}</button><span>ou réponds pour changer quelque chose</span></div>` : m.fait ? `<div class="ia3d-fait">${esc(m.fait)}</div>` : ''}</div></div>`;
   const mic = (window.SpeechRecognition || window.webkitSpeechRecognition) ? '<button type="button" class="ds-micro" data-o4mic aria-pressed="false" aria-label="Dicter le texte"><span>Dicter</span></button>' : '';
   p.innerHTML = `<div class="ia3d-t"><b>${esc(o.nom)}</b><small>${O3EN[o.id] ? '⏳ ChatGPT le dessine…' : 'ses 4 côtés dans la pièce'}</small><button type="button" class="pl-x" data-o4x aria-label="Fermer">✕</button></div>
     ${o.glb ? '<p class="o3d-msg">Ses 4 côtés, vus du vrai objet 3D (le même que dans les photos) :</p>' : ''}<div class="o4-grand">${W.map((w, i) => { const e = trouver(P.images, (o.vues || {})[w.k]); return `<figure>${o.glb ? `<div class="o4-3d" data-o4r="${i}"><i>⏳</i></div>` : e ? `<img alt="" src="${esc(srcImage(e))}">` : `<i>${O3EN[o.id] ? '⏳' : 'pas encore dessiné'}</i>`}<figcaption>${esc(String(w.cote).replace(/^\d+\.\s*/, ''))}</figcaption></figure>`; }).join('')}</div>
@@ -8069,7 +8069,8 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
   if(a.dataset.o4manque != null){ quatreAngles(ch, o, true).then(n => etat(n ? '« ' + o.nom + ' » est dessiné sur ses 4 côtés ✓' : 'Pas dessiné : réessaie.', n ? 'ok' : 'err')); return; }
   const m = (O4.h[o.id] || [])[+a.dataset.o4ok]; if(!m || !m.act || m.fait) return; m.fait = '⏳ ChatGPT le redessine sur les 4 côtés… (environ 1 min)'; rendreObjet();
   const avant = o.dessin; o.dessin = String(m.act.dessin); if(m.act.nom) o.nom = String(m.act.nom).slice(0, 60);
-  quatreAngles(ch, o, true, m.act.changement || '').then(n => { m.fait = n ? '✓ Redessiné sur ' + n + ' côté' + (n > 1 ? 's' : '') + '. Regarde : tu peux encore me demander autre chose.' : '✗ ChatGPT n’a pas pu le redessiner : réessaie.'; if(!n){ o.dessin = avant; delete m.fait; } rendreObjet(); }); }, true);
+  quatreAngles(ch, o, true, m.act.changement || '').then(n => { m.fait = n ? '✓ Redessiné sur ' + n + ' côté' + (n > 1 ? 's' : '') + '. Regarde : tu peux encore me demander autre chose.' : '✗ ChatGPT n’a pas pu le redessiner : réessaie.'; if(!n){ o.dessin = avant; delete m.fait; } rendreObjet();
+    if(n && o.glb){ m.fait = '✓ Redessiné. ⏳ Tripo refait l’objet 3D d’après ces côtés…'; rendreObjet(); faire3D(ch, o).then(() => { m.fait = o.glb && !(T3.etat[o.id] && /^⚠/.test(T3.etat[o.id].msg)) ? '✓ Redessiné et refait en 3D. Regarde : tu peux encore me demander autre chose.' : '✓ Redessiné ; ⚠ Tripo n’a pas pu le refaire en 3D (bouton 🧊 plus haut).'; delete SC3[o.id]; rendreObjet(); }); } }); }, true);   // V124.27 : un objet 3D modifié est refait chez Tripo dans la foulée
 document.addEventListener('keydown', ev => { const p = document.getElementById('ia3d'); if(ev.target && ev.target.id === 'ia3dTx' && p && p.dataset.obj && ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); ev.stopImmediatePropagation(); envoyerObjet(); } }, true);
 /* V124.3 (Luc : « l'indice qu'on est en train de déplacer, la ligne qui lui est dédiée ne se met pas en valeur ») : toucher un élément ou un anneau allume sa ligne
    (et la fait venir à l'écran) ; passer sur une ligne allume son élément sur la photo. */
