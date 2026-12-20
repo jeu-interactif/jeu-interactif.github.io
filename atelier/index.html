@@ -1146,6 +1146,7 @@ details.md-p:not([open]) > summary{cursor:zoom-in}
 .cq-out.o3-actif,.plix-i.o3-actif{background:rgba(243,210,122,.18);outline:2px solid #f3d27a;border-radius:8px}
 .pl-grand img.cq.cq-3d.o3-actif{outline:2px solid #f3d27a;outline-offset:2px;border-radius:4px}   /* V124.3 */
 .o4{display:inline-flex;gap:3px;padding:3px;border-radius:8px;background:rgba(255,255,255,.07);cursor:pointer;margin-right:4px}.o4 img,.o4 i{width:30px;height:30px;object-fit:contain;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;opacity:.85}.o4:hover{background:rgba(243,210,122,.22)}
+#ia3d .o3d{padding:10px 14px 0;text-align:center}#ia3d .o3d-v{width:100%;min-height:200px;border-radius:12px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.12),rgba(255,255,255,.02));display:flex;align-items:center;justify-content:center;cursor:grab}#ia3d .o3d-v canvas{display:block;border-radius:12px}#ia3d .o3d small{opacity:.7;display:block;margin:4px 0}#ia3d .o3d-msg{margin:6px 0}
 #ia3d .o4-grand{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 0}#ia3d .o4-grand figure{margin:0;background:rgba(255,255,255,.05);border-radius:12px;padding:6px;text-align:center}#ia3d .o4-grand img{width:100%;height:min(150px,18vh);object-fit:contain}#ia3d .o4-grand i{display:flex;height:min(150px,18vh);align-items:center;justify-content:center;font-style:normal;opacity:.6;font-size:13px}#ia3d .o4-grand figcaption{font-size:12px;opacity:.75}#ia3d .o4-manque{margin:8px 14px 0}   /* V124.4 */
 .pano-obj{position:absolute;inset:0;pointer-events:none;overflow:hidden}.pano-obj img{position:absolute;transform:translate(-50%,-96%);max-width:none}.pano-obj img.mur{transform:translate(-50%,-50%)}   /* V124.5 */.pl-im .cq-cal{z-index:0}   /* V124.1 : les éléments des vignettes ne passent plus par-dessus l'image en grand */
 .pl-grand img.cq.cq-3d.o3-en{outline:3px solid #ffd76a !important;outline-offset:4px;animation:o3en 1s ease-in-out infinite}@keyframes o3en{50%{outline-color:rgba(255,215,106,.25);opacity:.55}}
@@ -1671,7 +1672,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V124.17</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V124.18</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1696,7 +1697,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12417"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=12418"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2013,19 +2014,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=12417"></script>
-<script src="qr.js?v=12417"></script>
+<script src="../decors/manoir.js?v=12418"></script>
+<script src="qr.js?v=12418"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=12417"></script>
-<script src="../moteur/sons.js?v=12417"></script>
-<script src="../moteur/parcours.js?v=12417"></script>
-<script src="../moteur/ecran.js?v=12417"></script>
-<script src="../moteur/projet.js?v=12417"></script>
-<script src="stock.js?v=12417"></script>
-<script src="../moteur/retour.js?v=12417"></script>
-<script src="../moteur/pochette.js?v=12417"></script>
-<script src="../moteur/animatique.js?v=12417"></script>
-<script src="../moteur/croquis.js?v=12417"></script>
-<script src="atelier.js?v=12417"></script>
+<script src="../moteur/enigmes.js?v=12418"></script>
+<script src="../moteur/sons.js?v=12418"></script>
+<script src="../moteur/parcours.js?v=12418"></script>
+<script src="../moteur/ecran.js?v=12418"></script>
+<script src="../moteur/projet.js?v=12418"></script>
+<script src="stock.js?v=12418"></script>
+<script src="../moteur/retour.js?v=12418"></script>
+<script src="../moteur/pochette.js?v=12418"></script>
+<script src="../moteur/animatique.js?v=12418"></script>
+<script src="../moteur/croquis.js?v=12418"></script>
+<script src="atelier.js?v=12418"></script>
 </body>
 </html>
