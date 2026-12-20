@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 127300;
+const V_ATELIER = 127400;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7264,7 +7264,7 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
     return c; };
   const tx = new Image(); tx.crossOrigin = 'anonymous'; tx.onload = async () => { let src = tx; try{ src = await composer(); }catch(er){} const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); pret = true; dessin(); };
-  tx.src = srcImage(im); const lim = () => { fov = Math.max(.6, Math.min(1.7, fov)); dessin(); };
+  tx.src = srcHD(im, gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192); const lim = () => { fov = Math.max(.6, Math.min(1.7, fov)); dessin(); };
   const pts = new Map(); let d0 = 0, f0 = fov;
   cv.style.touchAction = 'none';
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if(pts.size === 2){ const [p, q] = [...pts.values()]; d0 = Math.hypot(p[0] - q[0], p[1] - q[1]); f0 = fov; } };
@@ -8163,7 +8163,7 @@ function plMontrer(v, id){ const im = trouver(P.images, id), g = v.querySelector
       const e = trouver(P.images, c.el), n = e ? String(e.nom).split(/\s—\s/).pop() : 'élément';
       return `<span class="cq-out"><b>${esc(n)}</b> : glisse-le sur l’image <button type="button" class="petit" data-cqt="${i}" data-cqk="0.8">− petit</button><button type="button" class="petit" data-cqt="${i}" data-cqk="1.25">+ grand</button>${autresC.map(o => `<button type="button" class="petit" data-cqa="${i}" data-cqc="${esc(o)}">aussi sur ${esc(o.replace(/^\d+\.\s*/, ''))}</button>`).join('')}<button type="button" class="petit" data-cqx="${i}">Retirer</button></span>`; }).join('')}</div>` : x && estChatGPT(im) ? `<div class="pl-gout"><button type="button" class="petit" data-plre="${esc(im.id)}">↻ Refaire cette image (~0,07 $)</button><button type="button" class="petit" data-plec="${esc(im.id)}">Écarter cette image</button></div>` : '';   /* V123.73 (Luc : « sur le pion du professeur Jean, je ne vois pas son pion vu de dos, alors qu'on l'avait avant ») : une image ratée s'écarte (la version d'avant revient) ou se refait seule */
   const garde = [...g.querySelectorAll('.pl-gout, .plix-l')].map(e => e.scrollTop);   // V124.23 : les listes ne remontent plus à chaque toucher
-  g.innerHTML = outils + `<button type="button" class="pl-gx" aria-label="Fermer">✕</button>${L.length > 1 && !(lieuG && PLED.on) ? '<button type="button" class="pl-nav pl-g" data-plnav="-1" aria-label="Image précédente">‹</button><button type="button" class="pl-nav pl-d" data-plnav="1" aria-label="Image suivante">›</button>' : ''}<img alt="" class="cq-fond" src="${esc(srcImage(im))}">${lieuG ? `<div class="cq-cal cq-grand">${htmlCalques(im, PLED.on)}</div>` : ''}<p>${esc(im.nom)}</p><small>${k + 1} sur ${L.length}</small>`; g.hidden = false;
+  g.innerHTML = outils + `<button type="button" class="pl-gx" aria-label="Fermer">✕</button>${L.length > 1 && !(lieuG && PLED.on) ? '<button type="button" class="pl-nav pl-g" data-plnav="-1" aria-label="Image précédente">‹</button><button type="button" class="pl-nav pl-d" data-plnav="1" aria-label="Image suivante">›</button>' : ''}<img alt="" class="cq-fond" src="${esc(srcHD(im))}">${lieuG ? `<div class="cq-cal cq-grand">${htmlCalques(im, PLED.on)}</div>` : ''}<p>${esc(im.nom)}</p><small>${k + 1} sur ${L.length}</small>`; g.hidden = false;
   [...g.querySelectorAll('.pl-gout, .plix-l')].forEach((e, i) => { if(garde[i]) e.scrollTop = garde[i]; majDeborde(e); e.addEventListener('scroll', () => majDeborde(e), {passive: true}); });
   if(lieuG){ const f = g.querySelector('.cq-fond'); const cale = () => caleCalques(g); f.complete ? cale() : f.addEventListener('load', cale);
     if(!g.__ro){ g.__ro = new ResizeObserver(() => { const f2 = g.querySelector('.cq-fond'); if(f2 && f2.complete) caleCalques(g); }); } g.__ro.disconnect(); g.__ro.observe(f); g.__ro.observe(g); } }
@@ -10580,6 +10580,10 @@ function vignetteSon(){   // V61 : l'image d'un son (un haut-parleur), faite une
   return vSon;
 }
 const srcSon = id => { const im = id && trouver(P.images, id); if(!(im && im.type === 'son')) return ''; const s = apercuSrc[im.id] || im.fichier; if(window.Sons && Sons.regler) Sons.regler(s, im.coupe); return s; };   // V111 : sa coupe (début, fin, fondus) suit
+/* V124.34 (Luc : « améliorer la qualité de l'image » ; « Real-ESRGAN peinture est plus qualitatif ») : images/hd.json (fait sur le PC par outils\realesrgan\agrandir.py)
+   donne pour une photo sa version nette ; sur ordinateur, la grande photo et le 360° la prennent ; le téléphone garde la légère. */
+const HD = {}; fetch('images/hd.json?' + Date.now()).then(r => r.ok ? r.json() : {}).then(o => Object.assign(HD, o)).catch(() => {});
+const srcHD = (im, ok = true) => { const h = im && im.type === 'photo' && !apercuSrc[im.id] && HD[im.fichier]; return h && ok && innerWidth >= 900 ? h.hd : srcImage(im); };
 const srcImage = im => im.type === 'photo' ? (apercuSrc[im.id] || im.fichier) : im.type === 'video' ? (apercuSrc[im.id + '#a'] || im.affiche) : im.type === 'son' ? vignetteSon() : vignetteDessin(im);
 /* V123.69 (Luc : « la photo de face, profil gauche, profil droit […] on ne les voit pas ») : une image tout juste envoyée n'est sur le site qu'une minute plus tard ;
    si elle manque, on la prend tout de suite dans le dépôt (raw, branche main), puis on la redemande sur le site toutes les 20 s (6 fois) */
