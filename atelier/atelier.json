@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-21T19:46:21.518Z",
-  "modifie": "2026-12-21T19:46:20.681Z",
+  "enregistre": "2026-12-21T23:01:22.090Z",
+  "modifie": "2026-12-21T23:01:20.525Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -205,6 +205,7 @@
       "concept": "",
       "chapitre": "",
       "joueurs": 1,
+      "typeJeu": "",
       "prix": "gratuit",
       "ambiance": "",
       "ambianceTexte": "",
@@ -251,7 +252,7 @@
         "pgechange": {}
       },
       "cree": "2026-12-14T09:31:50.944Z",
-      "maj": "2026-12-19T21:38:59.199Z"
+      "maj": "2026-12-21T21:26:59.946Z"
     },
     {
       "id": "j-nuit-horloger",
@@ -37580,6 +37581,7 @@
       "concept": "Le jeu n° 2, inventé par Claude avec la galerie, pour montrer ce que l'atelier sait faire : des pages, des touches pour aller de l'une à l'autre (et revenir en arrière), deux énigmes (le code de l'alarme, le plan et les trajets) et Victor, le conteur de la vidéo, qui parle avec le son.",
       "chapitre": "",
       "joueurs": 1,
+      "typeJeu": "",
       "prix": "gratuit",
       "ambiance": "",
       "ambianceTexte": "",
@@ -52021,6 +52023,7 @@
       "concept": "Le jeu n° 3, fait par Claude comme un utilisateur de l’atelier, avec des dessins à la place des photos, pour montrer toutes les options : deux fonds qui s’enchaînent, une vidéo avec le son, les deux pages de personnages, chaque sorte d’énigme (une devinette à écrire, un code sur le pavé de chiffres, le pendu, des cartes, des images, des témoignages audio, des témoignages vidéo et un puzzle à remettre dans l’ordre, la ronde du gardien, les dalles avec l’écran du meneur, le plan et les trajets, avec des témoins enregistrés et filmés), les messages à la carte, les polices, les transitions et toutes les sortes de touches.",
       "chapitre": "",
       "joueurs": 4,
+      "typeJeu": "",
       "prix": "gratuit",
       "ambiance": "",
       "ambianceTexte": "",
@@ -68099,6 +68102,7 @@
       "concept": "Le jeu n° 4, fait par Claude avec le manoir et tout ce que l’atelier sait faire : la montre en or de Victor a disparu pendant la coupure de courant ; il faut la retrouver avant minuit. Six énigmes enchaînées (le digicode, les témoignages, qui ment, le plan déchiré, le coffre, la véranda aux règles qui changent), des pièges, trois tableaux juste après une victoire (ils se ferment tout seuls), les sons, les voix enregistrées. Ce qui manque encore (les vidéos des portes qui s’ouvrent, de minuit, des invités) est décrit : « Les images à faire » en donne les demandes, et y met chaque fichier à sa place.",
       "chapitre": "",
       "joueurs": 4,
+      "typeJeu": "",
       "prix": "gratuit",
       "ambiance": "",
       "ambianceTexte": "",
@@ -68682,6 +68686,7 @@
       "concept": "Dans une vieille école de magie, tout le monde parle de Jean le Mystérieux, un élève rêveur et maladroit devenu soudain le plus brillant du château. Les joueurs, quatre nouveaux élèves, explorent les couloirs, fouillent les grimoires et interrogent des portraits bavards et farceurs. Ils doivent repérer les détails qui clochent dans les images, croiser les témoignages pour trouver qui dit vrai, et décoder rimes et devinettes. Entre blagues, fausses pistes et vrais indices, ils doivent découvrir ensemble le secret de Jean : une écharpe magique et farceuse qui lui souffle les réponses à l’oreille !",
       "chapitre": "",
       "joueurs": 4,
+      "typeJeu": "",
       "prix": "gratuit",
       "ambiance": "conte",
       "ambianceTexte": "Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
@@ -78308,6 +78313,7 @@
       "concept": "Dans une vieille école de magie, tout le monde parle d’Adrien le Mystérieux, un élève rêveur et maladroit devenu soudain le plus brillant du château. Les joueurs, quatre nouveaux élèves, explorent les couloirs, fouillent les grimoires et interrogent des portraits bavards et farceurs. Ils doivent repérer les détails qui clochent dans les images, croiser les témoignages pour trouver qui dit vrai, et décoder rimes et devinettes. Entre blagues, fausses pistes et vrais indices, ils doivent découvrir ensemble le secret d’Adrien : une écharpe magique et farceuse qui lui souffle les réponses à l’oreille !",
       "chapitre": "chmxuw16k42z6",
       "joueurs": 4,
+      "typeJeu": "",
       "prix": "gratuit",
       "ambiance": "conte",
       "ambianceTexte": "Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
@@ -87120,7 +87126,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T19:25:05.584Z",
-      "maj": "2026-12-21T19:46:20.681Z",
+      "maj": "2026-12-19T21:09:28.176Z",
       "gens": [
         {
           "id": "gmxqiwmqm21k",
@@ -87269,7 +87275,7 @@
         "date": "2026-12-16T19:28:17.120Z",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1797882379777,
+        "maj": 1797888418963,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "g:personnages:0:prenom": "Jean le Mystérieux",
@@ -87364,6 +87370,7 @@
       "concept": "Dans une vieille école de magie, tout le monde parle d’Adrien le Mystérieux, un élève rêveur et maladroit devenu soudain le plus brillant du château. Les joueurs, quatre nouveaux élèves, explorent les couloirs, fouillent les grimoires et interrogent des portraits bavards et farceurs. Ils doivent repérer les détails qui clochent dans les images, croiser les témoignages pour trouver qui dit vrai, et décoder rimes et devinettes. Entre blagues, fausses pistes et vrais indices, ils doivent découvrir ensemble le secret d’Adrien : une écharpe magique et farceuse qui lui souffle les réponses à l’oreille !\nL’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
       "chapitre": "",
       "joueurs": 4,
+      "typeJeu": "",
       "prix": "gratuit",
       "ambiance": "conte",
       "ambianceTexte": "Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
@@ -100660,6 +100667,7 @@
       "concept": "Les joueurs doivent retrouver la boîte à musique de Mamie Jeanne avant le gâteau d’anniversaire. Ils passent de pièce en pièce et résolvent une énigme dans chacune. Chaque réponse donne un indice ou un chiffre pour la suite. À la fin, ils découvrent qui a caché la boîte et ils la rendent à Mamie pour la fête. Le jeu dure environ une heure, pour des enfants à partir de 7 ans accompagnés d’adultes.",
       "chapitre": "",
       "joueurs": 4,
+      "typeJeu": "",
       "prix": "gratuit",
       "ambiance": "enfant",
       "ambianceTexte": "Une maison de famille chaleureuse et lumineuse, dessinée avec des couleurs douces, des guirlandes de fête et des ballons pour un anniversaire. Le style est rond, drôle et rassurant, avec un gros chat roux malicieux qui apparaît discrètement dans chaque image.",
@@ -101081,6 +101089,7 @@
       "concept": "Le soir du 13 décembre, le Chancelier Archie a été retrouvé sans vie dans son bureau, et sa précieuse canne d'or a disparu. Les joueurs sont de jeunes apprentis sorciers chargés de découvrir le coupable avant que le fantôme du Chancelier ne hante l'école pour toujours. Pendant le week-end, ils résolvent les énigmes cachées dans la maison, recueillent les témoignages et rassemblent les preuves. À la fin, ils doivent désigner le coupable et retrouver la canne d'or.",
       "chapitre": "",
       "joueurs": 4,
+      "typeJeu": "",
       "prix": "gratuit",
       "ambiance": "epouvante",
       "ambianceTexte": "Une vieille école de sorcellerie plongée dans la nuit d'hiver : couloirs éclairés à la bougie, toiles d'araignée, portraits qui semblent observer, brume bleutée et neige derrière les vitraux. L'ambiance est inquiétante et mystérieuse, avec des ombres longues, des chandelles qui vacillent et des reflets dorés, sans jamais montrer de sang.",
@@ -101281,6 +101290,7 @@
       "concept": "",
       "chapitre": "",
       "joueurs": 1,
+      "typeJeu": "",
       "prix": "gratuit",
       "ambiance": "",
       "ambianceTexte": "",
@@ -101318,7 +101328,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1797882380532
+        "maj": 1797893903628
       }
     },
     {
@@ -101888,7 +101898,35 @@
         "imxxokls52i4",
         "imxxolj6v1of",
         "imxxomh575xv",
-        "imxxonfz4215"
+        "imxxonfz4215",
+        "imxxovccm1gc",
+        "imxxoxpdh1vj",
+        "imxxoyyc44fc",
+        "imxxp05ty3id",
+        "imxxp1cmm4kq",
+        "imxxp2atr3sp",
+        "imxxp37ko4kj",
+        "imxxp45p439w",
+        "imxxp50lv5iu",
+        "imxxp5yxi6qq",
+        "imxxp6uz692",
+        "imxxp7q382zz",
+        "imxxp8krohw",
+        "imxxp9hz8653",
+        "imxxpaev32l8",
+        "imxxpbgaz21o",
+        "imxxpcek970z",
+        "imxxpddq55a6",
+        "imxxpebnk50r",
+        "imxxpfffg48d",
+        "imxxqsca939t",
+        "imxxqvfrv6eg",
+        "imxxqxbso2ti",
+        "imxxqzecy1sw",
+        "imxxumbj331g",
+        "imxxuni5we8",
+        "imxxuolja7e5",
+        "imxxupp3eu"
       ],
       "adresse": null,
       "enLigne": null,
@@ -105598,7 +105636,7 @@
               "etage": 0,
               "acces": {
                 "p5": {
-                  "image": "imxxo0uxm1pv",
+                  "image": "imxxovccm1gc",
                   "pano": true
                 }
               },
@@ -105883,11 +105921,11 @@
               },
               "emxwokagg2yt": {
                 "x": 2,
-                "y": 14,
+                "y": 19.917,
                 "l": 96,
                 "h": 42,
                 "z": 3,
-                "ia": true
+                "main": true
               }
             },
             "pc": {
@@ -158949,9 +158987,10 @@
         }
       ],
       "cote": [],
-      "concept": "Dans une vieille école de magie, tout le monde parle d’Adrien le Mystérieux, un élève rêveur et maladroit devenu soudain le plus brillant du château. Les joueurs, quatre nouveaux élèves, explorent les couloirs, fouillent les grimoires et interrogent des portraits bavards et farceurs. Ils doivent repérer les détails qui clochent dans les images, croiser les témoignages pour trouver qui dit vrai, et décoder rimes et devinettes. Entre blagues, fausses pistes et vrais indices, ils doivent découvrir ensemble le secret d’Adrien : une écharpe magique et farceuse qui lui souffle les réponses à l’oreille !",
+      "concept": "Dans une vieille école de magie, tout le monde parle d’Adrien le Mystérieux, un élève rêveur et maladroit devenu soudain le plus brillant du château. Les joueurs, quatre nouveaux élèves, explorent les couloirs, fouillent les grimoires et interrogent des portraits bavards et farceurs. Ils doivent repérer les détails qui clochent dans les images, croiser les témoignages pour trouver qui dit vrai, et décoder rimes et devinettes. Entre blagues, fausses pistes et vrais indices, ils doivent découvrir ensemble le secret d’Adrien : une écharpe magique et farceuse qui lui souffle les réponses à l’oreille !\nL’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
       "chapitre": "chmxs62dge5i0",
       "joueurs": 4,
+      "typeJeu": "",
       "prix": "gratuit",
       "ambiance": "conte",
       "ambianceTexte": "Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
@@ -159332,6 +159371,70 @@
             "v112": true,
             "importe": true,
             "echange": []
+          },
+          {
+            "id": "hmxxsdhsi9i",
+            "titre": "Un code : 15/02/2009 (anniversaire de Lise... c'est elle qui a bondi pour le lire)",
+            "histoire": "",
+            "modele": "",
+            "decor": "",
+            "ok": false,
+            "decor2": "",
+            "reponse": "",
+            "indice": "",
+            "souhait": "Une date importante pour la famille (venue du parcours) : « 15/02/2009 (anniversaire de Lise... c'est elle qui a bondi pour le lire) ». En faire un code à composer.",
+            "film": "",
+            "pourquoi": "",
+            "pf": "date:0",
+            "echange": []
+          },
+          {
+            "id": "hmxxsdhsi3p7",
+            "titre": "Le mot de la famille : Les Hameaux",
+            "histoire": "",
+            "modele": "",
+            "decor": "",
+            "ok": false,
+            "decor2": "",
+            "reponse": "",
+            "indice": "",
+            "souhait": "Un mot ou un surnom de la famille (venu du parcours) : « Les Hameaux ». Le faire trouver (pendu, lettres…).",
+            "film": "",
+            "pourquoi": "",
+            "pf": "surnom:0",
+            "echange": []
+          },
+          {
+            "id": "hmxxsdhsi529",
+            "titre": "Le souvenir : J'ai surfé un an sur la vague",
+            "histoire": "",
+            "modele": "",
+            "decor": "",
+            "ok": false,
+            "decor2": "",
+            "reponse": "",
+            "indice": "",
+            "souhait": "Un souvenir ou une blague de la famille (venu du parcours) : « J'ai surfé un an sur la vague ». En faire une énigme.",
+            "film": "",
+            "pourquoi": "",
+            "pf": "souvenir:0",
+            "echange": []
+          },
+          {
+            "id": "hmxxsdhsi35p",
+            "titre": "L’objet : La télé ! Les chargeurs de téléphone !",
+            "histoire": "",
+            "modele": "",
+            "decor": "",
+            "ok": false,
+            "decor2": "",
+            "reponse": "",
+            "indice": "",
+            "souhait": "Un objet précieux de la maison (venu du parcours) : « La télé ! Les chargeurs de téléphone ! ». Le retrouver, ou s’en servir pour une énigme.",
+            "film": "",
+            "pourquoi": "",
+            "pf": "objet:0",
+            "echange": []
           }
         ],
         "echange": [],
@@ -159547,6 +159650,7 @@
             "id": "pn-xj-adrien",
             "ok": true,
             "fiche": "pf-xj-adrien",
+            "pf": "personnages:0",
             "famille": true,
             "tenue": "grande cape bleu nuit à capuche, écharpe violette à franges, tunique gris-brun, ceinture de cuir à boucle, pantalon sombre, bottes de cuir lacées",
             "dessinsAvant": {
@@ -159573,7 +159677,7 @@
               "prd": "i-xj-adrien-droite",
               "pied": "i-xj-adrien-face"
             },
-            "nom": "Adrien le Mystérieux",
+            "nom": "Adrien Le mystérieux",
             "age": "13 ans",
             "role": "L’an dernier rêveur et maladroit, il répond maintenant à tout… en rimes.",
             "rang": "principal",
@@ -159587,6 +159691,7 @@
             "id": "pn-xj-lise",
             "ok": true,
             "fiche": "pf-xj-lise",
+            "pf": "personnages:1",
             "famille": true,
             "tenue": "Grande cape bleu nuit à capuche, en laine épaisse et douce, capuche baissée dans le dos ; écharpe moutarde à franges, en laine, nouée autour du cou ; longue tunique gris-brun en lin épais, qui descend à mi-cuisse ; ceinture de cuir brun à boucle de laiton ; pantalon sombre en toile ; bottes de cuir brun lacées jusqu’au mollet. Longs cheveux blonds lisses et libres, tête nue, sans chapeau ni bijou.",
             "dessinsAvant": {
@@ -159625,6 +159730,7 @@
             "id": "pn-xj-jean",
             "ok": true,
             "fiche": "pf-xj-jean",
+            "pf": "personnages:2",
             "famille": true,
             "tenue": "longue cape bleu nuit bordée d’un fin galon doré, broche de l’école, redingote brune boutonnée, ceinture de cuir, bottes",
             "dessinsAvant": {
@@ -159667,6 +159773,7 @@
             "id": "pn-xj-karine",
             "ok": true,
             "fiche": "pf-xj-karine",
+            "pf": "personnages:3",
             "famille": true,
             "tenue": "longue robe vert émeraude foncé au col montant, grande cape bleu nuit doublée de vert au haut col droit, broche de l’école, petite clé d’argent au cou, ceinture fine, bottines",
             "dessinsAvant": {
@@ -159705,7 +159812,8 @@
             "id": "pn-xj-chapeau",
             "ok": true,
             "fiche": "pf-xj-chapeau",
-            "famille": true,
+            "pf": "personnages:4",
+            "famille": false,
             "dessins": {
               "face": "imxs8evif2cj",
               "pied": "imxs8f0f51lb",
@@ -159725,7 +159833,8 @@
             "id": "pn-xj-gaspard",
             "ok": true,
             "fiche": "pf-xj-gaspard",
-            "famille": true,
+            "pf": "personnages:5",
+            "famille": false,
             "dessins": {
               "face": "imxs8faxl2ii",
               "pied": "imxs8ffubdz",
@@ -159973,6 +160082,7 @@
           ]
         }
       },
+      "style": "aquarelle",
       "styleJeu": {
         "graphique": "Illustration de conte de fées peinte à la main, façon beau livre d'images : traits doux, formes arrondies, personnages expressifs aux mines rigolotes, décors riches en détails magiques (tours pointues, escaliers de pierre qui tournent, grimoires qui volent, chaudrons qui bouillonnent, portraits qui grimacent).",
         "palette": "Couleurs chaudes et dorées : or, miel, ambre, brun pierre, avec des touches de bleu nuit, violet délavé, vert sombre et pourpre ; ombres douces, jamais noires.",
@@ -159992,6 +160102,62 @@
       "medMain": [
         {
           "id": "mmmxuxuun269n",
+          "sorte": "",
+          "lieu": "",
+          "page": "",
+          "texte": "",
+          "duree": 8
+        },
+        {
+          "id": "mmmxxv212dtf",
+          "sorte": "image",
+          "lieu": "",
+          "page": "",
+          "texte": "",
+          "duree": 8
+        },
+        {
+          "id": "mmmxxv22eg3n1",
+          "sorte": "image",
+          "lieu": "",
+          "page": "",
+          "texte": "",
+          "duree": 8
+        },
+        {
+          "id": "mmmxxv23935oe",
+          "sorte": "image",
+          "lieu": "",
+          "page": "",
+          "texte": "",
+          "duree": 8
+        },
+        {
+          "id": "mmmxxv24i36d4",
+          "sorte": "image",
+          "lieu": "",
+          "page": "",
+          "texte": "",
+          "duree": 8
+        },
+        {
+          "id": "mmmxxv25tc53u",
+          "sorte": "image",
+          "lieu": "",
+          "page": "",
+          "texte": "",
+          "duree": 8
+        },
+        {
+          "id": "mmmxxvi3uo30k",
+          "sorte": "",
+          "lieu": "",
+          "page": "",
+          "texte": "",
+          "duree": 8
+        },
+        {
+          "id": "mmmxxvi4rd3bz",
           "sorte": "",
           "lieu": "",
           "page": "",
@@ -198241,6 +198407,10 @@
                 }
               ]
             }
+          },
+          {
+            "qui": "moi",
+            "texte": "Il me dit qu'il ne peut pas faire la représentante 3D avec tripo pour la vue générale parce qu'il manque une vue quelle ville vont-ils"
           }
         ],
         "avant": {
@@ -199912,18 +200082,25 @@
           "0": "imxwlxpj02km",
           "1": "imxwm00p97ks",
           "2": "imxwm2b3l6z3"
+        },
+        "maj": "2026-12-21T22:33:24.053Z",
+        "dehors": {
+          "face": "imxxumbj331g",
+          "tq": "imxxuni5we8",
+          "est": "imxxuolja7e5",
+          "dos": "imxxupp3eu"
         }
       },
       "classe": {
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-21T19:45:20.767Z",
+      "maj": "2026-12-21T23:01:20.525Z",
       "gens": [
         {
           "id": "g-xj-adrien",
           "sorte": "personnage",
-          "prenom": "Adrien le Mystérieux",
+          "prenom": "Adrien Le mystérieux",
           "photos": {
             "face": "dem:e4566bc7c6b66e43:0",
             "tqd": "dem:e4566bc7c6b66e43:1",
@@ -200059,7 +200236,49 @@
           "textes": 1,
           "manques": []
         }
-      ]
+      ],
+      "origine": {
+        "sorte": "atelier",
+        "date": "2026-12-21T21:27:38.067Z",
+        "prenom": "Luc Mareel",
+        "compteId": "c-0ef37c015f2fe41a",
+        "concept": "c-0ef37c015f2fe41a",
+        "maj": 1797893903877,
+        "pris": {
+          "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
+          "style": "aquarelle",
+          "p:personnages:0:nom": "Adrien le Mystérieux",
+          "p:personnages:0:age": "13 ans",
+          "p:personnages:0:role": "L’an dernier rêveur et maladroit, il répond maintenant à tout… en rimes.",
+          "p:personnages:1:nom": "Lise",
+          "p:personnages:1:age": "18 ans",
+          "p:personnages:1:role": "Joyeuse, elle connaît tous les passages secrets du château.",
+          "p:personnages:2:nom": "Professeur Jean",
+          "p:personnages:2:age": "46 ans",
+          "p:personnages:2:role": "Il aime l’ordre, la justice et les questions difficiles.",
+          "p:personnages:3:nom": "Karine",
+          "p:personnages:3:age": "40 ans",
+          "p:personnages:3:role": "Bienveillante et taquine, elle connaît toutes les légendes du château.",
+          "p:personnages:4:nom": "L’Écharpe Farceuse",
+          "p:personnages:4:age": "plusieurs siècles",
+          "p:personnages:4:role": "Une très vieille écharpe qui adore les blagues et les rimes.",
+          "p:personnages:5:nom": "Sire Gaspard",
+          "p:personnages:5:age": "300 ans en peinture",
+          "p:personnages:5:role": "Un portrait farceur : une blague d’abord, et il vous parle.",
+          "s:date": "15/02/2009 (anniversaire de Lise... c'est elle qui a bondi pour le lire)",
+          "s:surnom": "Les Hameaux",
+          "s:souvenir": "J'ai surfé un an sur la vague",
+          "s:objet": "La télé ! Les chargeurs de téléphone !",
+          "e:date:0:titre": "Un code : 15/02/2009 (anniversaire de Lise... c'est elle qui a bondi pour le lire)",
+          "e:date:0:souhait": "Une date importante pour la famille (venue du parcours) : « 15/02/2009 (anniversaire de Lise... c'est elle qui a bondi pour le lire) ». En faire un code à composer.",
+          "e:surnom:0:titre": "Le mot de la famille : Les Hameaux",
+          "e:surnom:0:souhait": "Un mot ou un surnom de la famille (venu du parcours) : « Les Hameaux ». Le faire trouver (pendu, lettres…).",
+          "e:souvenir:0:titre": "Le souvenir : J'ai surfé un an sur la vague",
+          "e:souvenir:0:souhait": "Un souvenir ou une blague de la famille (venu du parcours) : « J'ai surfé un an sur la vague ». En faire une énigme.",
+          "e:objet:0:titre": "L’objet : La télé ! Les chargeurs de téléphone !",
+          "e:objet:0:souhait": "Un objet précieux de la maison (venu du parcours) : « La télé ! Les chargeurs de téléphone ! ». Le retrouver, ou s’en servir pour une énigme."
+        }
+      }
     }
   ],
   "images": [
@@ -205741,253 +205960,6 @@
       "calque": true
     },
     {
-      "id": "imxxo0uxm1pv",
-      "nom": "Le hall — 360° — Jour",
-      "type": "photo",
-      "fichier": "images/imxxo0uxm1pv.webp",
-      "sha": "368b8020417f655fc6b583d91b98e3db97915ef3",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxo0uxm1pv-v.webp",
-      "pano": true,
-      "indices": [
-        {
-          "id": "ix-o3mxwnoinv",
-          "nom": "clé dorée ancienne",
-          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
-          "u": 0.3821,
-          "v": 0.6009,
-          "r": 3,
-          "prend": true,
-          "cache": false
-        }
-      ]
-    },
-    {
-      "id": "imxxo37923in",
-      "nom": "Le hall — 1. Le fond — Jour",
-      "type": "photo",
-      "fichier": "images/imxxo37923in.webp",
-      "sha": "1fc44e3f14e13d98fa7a7343f4725d4d38a16a22",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxo37923in-v.webp",
-      "indices": [
-        {
-          "id": "ix-o3mxwnoinv",
-          "nom": "clé dorée ancienne",
-          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
-          "u": 0.394,
-          "v": 0.5192,
-          "r": 1.2,
-          "prend": true,
-          "cache": false
-        }
-      ]
-    },
-    {
-      "id": "imxxo4hkq5yd",
-      "nom": "Le hall — 2. Le côté droit — Jour",
-      "type": "photo",
-      "fichier": "images/imxxo4hkq5yd.webp",
-      "sha": "e2d09be4b09383469af2dc5e9b6788d05068091e",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxo4hkq5yd-v.webp",
-      "indices": []
-    },
-    {
-      "id": "imxxo6ke13u3",
-      "nom": "Le hall — 3. Le côté de l’entrée — Jour",
-      "type": "photo",
-      "fichier": "images/imxxo6ke13u3.webp",
-      "sha": "61e890ba4d8f86d38469dd9dfcaf3c3735535c90",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxo6ke13u3-v.webp",
-      "indices": []
-    },
-    {
-      "id": "imxxo91ts54s",
-      "nom": "Le hall — 4. Le côté gauche — Jour",
-      "type": "photo",
-      "fichier": "images/imxxo91ts54s.webp",
-      "sha": "ec3a232f8f7a4ce6363bdeb4a411077d1b421f80",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxo91ts54s-v.webp",
-      "indices": []
-    },
-    {
-      "id": "imxxoa62a165",
-      "nom": "Le hall — 1. Le fond — Bougies",
-      "type": "photo",
-      "fichier": "images/imxxoa62a165.webp",
-      "sha": "9fed5f3d646057cc0b70c49b202393b92639de1b",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxoa62a165-v.webp"
-    },
-    {
-      "id": "imxxob30g3bi",
-      "nom": "Le hall — 2. Le côté droit — Bougies",
-      "type": "photo",
-      "fichier": "images/imxxob30g3bi.webp",
-      "sha": "7f4588b6ad249fa29b7537c96c8e9a1ab1e4e5e4",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxob30g3bi-v.webp"
-    },
-    {
-      "id": "imxxoby8q628",
-      "nom": "Le hall — 3. Le côté de l’entrée — Bougies",
-      "type": "photo",
-      "fichier": "images/imxxoby8q628.webp",
-      "sha": "9cedf28c50500352e067bf7b5f9ee17a3847d9d8",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxoby8q628-v.webp"
-    },
-    {
-      "id": "imxxocx9n2j1",
-      "nom": "Le hall — 4. Le côté gauche — Bougies",
-      "type": "photo",
-      "fichier": "images/imxxocx9n2j1.webp",
-      "sha": "a86d6081b9fdc28ce0a47473de2e83028e1d2d08",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxocx9n2j1-v.webp"
-    },
-    {
-      "id": "imxxodx7a4nl",
-      "nom": "Le hall — 1. Le fond — Soleil",
-      "type": "photo",
-      "fichier": "images/imxxodx7a4nl.webp",
-      "sha": "b93f7d595bd6d5bd51af28d640a8775cac99e04b",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxodx7a4nl-v.webp"
-    },
-    {
-      "id": "imxxoew5z21f",
-      "nom": "Le hall — 2. Le côté droit — Soleil",
-      "type": "photo",
-      "fichier": "images/imxxoew5z21f.webp",
-      "sha": "a3f0ad80d2810d03394ff7a6806bc061ca30c70e",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxoew5z21f-v.webp"
-    },
-    {
-      "id": "imxxofvb73x6",
-      "nom": "Le hall — 3. Le côté de l’entrée — Soleil",
-      "type": "photo",
-      "fichier": "images/imxxofvb73x6.webp",
-      "sha": "c716a5dc663b8c24c63c131e2d26a15858e9f9c7",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxofvb73x6-v.webp"
-    },
-    {
-      "id": "imxxogu6z44m",
-      "nom": "Le hall — 4. Le côté gauche — Soleil",
-      "type": "photo",
-      "fichier": "images/imxxogu6z44m.webp",
-      "sha": "e696e4b134e0756d5a761384b99e16f5921c2d21",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxogu6z44m-v.webp"
-    },
-    {
-      "id": "imxxoht0y1j7",
-      "nom": "Le hall — 1. Le fond — Pluie",
-      "type": "photo",
-      "fichier": "images/imxxoht0y1j7.webp",
-      "sha": "10f2afb10aaff8f0386583330bf62b3fa916d3b0",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxoht0y1j7-v.webp"
-    },
-    {
-      "id": "imxxoiqhx1h7",
-      "nom": "Le hall — 2. Le côté droit — Pluie",
-      "type": "photo",
-      "fichier": "images/imxxoiqhx1h7.webp",
-      "sha": "b6e1b587c357fa1fcb51c6473d9db55ae9f8bedc",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxoiqhx1h7-v.webp"
-    },
-    {
-      "id": "imxxojqel3tl",
-      "nom": "Le hall — 3. Le côté de l’entrée — Pluie",
-      "type": "photo",
-      "fichier": "images/imxxojqel3tl.webp",
-      "sha": "5fd532f8b0337d7d5368a262d024bbfe47000712",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxojqel3tl-v.webp"
-    },
-    {
-      "id": "imxxokls52i4",
-      "nom": "Le hall — 4. Le côté gauche — Pluie",
-      "type": "photo",
-      "fichier": "images/imxxokls52i4.webp",
-      "sha": "26932bf9b249a83fc5bff0c6689b4eba428b7a75",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxokls52i4-v.webp"
-    },
-    {
-      "id": "imxxolj6v1of",
-      "nom": "Le hall — 360° — Bougies",
-      "type": "photo",
-      "fichier": "images/imxxolj6v1of.webp",
-      "sha": "3784ed09df59a87a501c3f7c34d74243c456d047",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxolj6v1of-v.webp",
-      "pano": true,
-      "indices": [
-        {
-          "id": "ix-o3mxwnoinv",
-          "nom": "clé dorée ancienne",
-          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
-          "u": 0.3821,
-          "v": 0.6009,
-          "r": 3,
-          "prend": true,
-          "cache": false
-        }
-      ]
-    },
-    {
-      "id": "imxxomh575xv",
-      "nom": "Le hall — 360° — Soleil",
-      "type": "photo",
-      "fichier": "images/imxxomh575xv.webp",
-      "sha": "9adad6a84a3decf6a87153033c275c5e44a1f779",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxomh575xv-v.webp",
-      "pano": true,
-      "indices": [
-        {
-          "id": "ix-o3mxwnoinv",
-          "nom": "clé dorée ancienne",
-          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
-          "u": 0.3821,
-          "v": 0.6009,
-          "r": 3,
-          "prend": true,
-          "cache": false
-        }
-      ]
-    },
-    {
-      "id": "imxxonfz4215",
-      "nom": "Le hall — 360° — Pluie",
-      "type": "photo",
-      "fichier": "images/imxxonfz4215.webp",
-      "sha": "92684ab7505ca599f6ece4c1704db464296c102d",
-      "chapitre": "ch-xl-le-hall",
-      "vignette": "images/imxxonfz4215-v.webp",
-      "pano": true,
-      "indices": [
-        {
-          "id": "ix-o3mxwnoinv",
-          "nom": "clé dorée ancienne",
-          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
-          "u": 0.3821,
-          "v": 0.6009,
-          "r": 3,
-          "prend": true,
-          "cache": false
-        }
-      ]
-    },
-    {
       "id": "i-xl-le-refectoire-1",
       "nom": "Le réfectoire — 1. Le fond — Jour",
       "type": "photo",
@@ -207326,6 +207298,750 @@
       "sha": "9e4e2f2024c092de2c436f8e5f98a8542f6bc044",
       "chapitre": "ch-xl-lieux",
       "vignette": "images/imxwm2b3l6z3-v.webp"
+    },
+    {
+      "id": "imxxumbj331g",
+      "nom": "Le bâtiment — La façade de l’entrée",
+      "type": "photo",
+      "fichier": "images/imxxumbj331g.webp",
+      "sha": "19a353642f2cf004ba75f03ec506db47550bcd19",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxxumbj331g-v.webp"
+    },
+    {
+      "id": "imxxuni5we8",
+      "nom": "Le bâtiment — Vue d’ensemble, de trois quarts, d’en haut",
+      "type": "photo",
+      "fichier": "images/imxxuni5we8.webp",
+      "sha": "b29f73e48eefb5893825fb105bc26b4c3ba6a988",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxxuni5we8-v.webp"
+    },
+    {
+      "id": "imxxuolja7e5",
+      "nom": "Le bâtiment — Le côté est",
+      "type": "photo",
+      "fichier": "images/imxxuolja7e5.webp",
+      "sha": "0d08fb7f70a1d4dc9b3a92b9bcd1b2887f035ba3",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxxuolja7e5-v.webp"
+    },
+    {
+      "id": "imxxupp3eu",
+      "nom": "Le bâtiment — L’arrière",
+      "type": "photo",
+      "fichier": "images/imxxupp3eu.webp",
+      "sha": "0c9ee29c4cc0d617b83c29ed802e36b39b247488",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxxupp3eu-v.webp"
+    },
+    {
+      "id": "imxxo0uxm1pv",
+      "nom": "Le hall — 360° — Jour",
+      "type": "photo",
+      "fichier": "images/imxxo0uxm1pv.webp",
+      "sha": "368b8020417f655fc6b583d91b98e3db97915ef3",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxo0uxm1pv-v.webp",
+      "ecarte": true,
+      "pano": true,
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.3821,
+          "v": 0.6009,
+          "r": 3,
+          "prend": true
+        }
+      ]
+    },
+    {
+      "id": "imxxo37923in",
+      "nom": "Le hall — 1. Le fond — Jour",
+      "type": "photo",
+      "fichier": "images/imxxo37923in.webp",
+      "sha": "1fc44e3f14e13d98fa7a7343f4725d4d38a16a22",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxo37923in-v.webp",
+      "ecarte": true,
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.394,
+          "v": 0.5192,
+          "r": 1.2,
+          "prend": true
+        }
+      ]
+    },
+    {
+      "id": "imxxo4hkq5yd",
+      "nom": "Le hall — 2. Le côté droit — Jour",
+      "type": "photo",
+      "fichier": "images/imxxo4hkq5yd.webp",
+      "sha": "e2d09be4b09383469af2dc5e9b6788d05068091e",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxo4hkq5yd-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxo6ke13u3",
+      "nom": "Le hall — 3. Le côté de l’entrée — Jour",
+      "type": "photo",
+      "fichier": "images/imxxo6ke13u3.webp",
+      "sha": "61e890ba4d8f86d38469dd9dfcaf3c3735535c90",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxo6ke13u3-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxo91ts54s",
+      "nom": "Le hall — 4. Le côté gauche — Jour",
+      "type": "photo",
+      "fichier": "images/imxxo91ts54s.webp",
+      "sha": "ec3a232f8f7a4ce6363bdeb4a411077d1b421f80",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxo91ts54s-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxoa62a165",
+      "nom": "Le hall — 1. Le fond — Bougies",
+      "type": "photo",
+      "fichier": "images/imxxoa62a165.webp",
+      "sha": "9fed5f3d646057cc0b70c49b202393b92639de1b",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxoa62a165-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxob30g3bi",
+      "nom": "Le hall — 2. Le côté droit — Bougies",
+      "type": "photo",
+      "fichier": "images/imxxob30g3bi.webp",
+      "sha": "7f4588b6ad249fa29b7537c96c8e9a1ab1e4e5e4",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxob30g3bi-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxoby8q628",
+      "nom": "Le hall — 3. Le côté de l’entrée — Bougies",
+      "type": "photo",
+      "fichier": "images/imxxoby8q628.webp",
+      "sha": "9cedf28c50500352e067bf7b5f9ee17a3847d9d8",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxoby8q628-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxocx9n2j1",
+      "nom": "Le hall — 4. Le côté gauche — Bougies",
+      "type": "photo",
+      "fichier": "images/imxxocx9n2j1.webp",
+      "sha": "a86d6081b9fdc28ce0a47473de2e83028e1d2d08",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxocx9n2j1-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxodx7a4nl",
+      "nom": "Le hall — 1. Le fond — Soleil",
+      "type": "photo",
+      "fichier": "images/imxxodx7a4nl.webp",
+      "sha": "b93f7d595bd6d5bd51af28d640a8775cac99e04b",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxodx7a4nl-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxoew5z21f",
+      "nom": "Le hall — 2. Le côté droit — Soleil",
+      "type": "photo",
+      "fichier": "images/imxxoew5z21f.webp",
+      "sha": "a3f0ad80d2810d03394ff7a6806bc061ca30c70e",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxoew5z21f-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxofvb73x6",
+      "nom": "Le hall — 3. Le côté de l’entrée — Soleil",
+      "type": "photo",
+      "fichier": "images/imxxofvb73x6.webp",
+      "sha": "c716a5dc663b8c24c63c131e2d26a15858e9f9c7",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxofvb73x6-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxogu6z44m",
+      "nom": "Le hall — 4. Le côté gauche — Soleil",
+      "type": "photo",
+      "fichier": "images/imxxogu6z44m.webp",
+      "sha": "e696e4b134e0756d5a761384b99e16f5921c2d21",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxogu6z44m-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxoht0y1j7",
+      "nom": "Le hall — 1. Le fond — Pluie",
+      "type": "photo",
+      "fichier": "images/imxxoht0y1j7.webp",
+      "sha": "10f2afb10aaff8f0386583330bf62b3fa916d3b0",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxoht0y1j7-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxoiqhx1h7",
+      "nom": "Le hall — 2. Le côté droit — Pluie",
+      "type": "photo",
+      "fichier": "images/imxxoiqhx1h7.webp",
+      "sha": "b6e1b587c357fa1fcb51c6473d9db55ae9f8bedc",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxoiqhx1h7-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxojqel3tl",
+      "nom": "Le hall — 3. Le côté de l’entrée — Pluie",
+      "type": "photo",
+      "fichier": "images/imxxojqel3tl.webp",
+      "sha": "5fd532f8b0337d7d5368a262d024bbfe47000712",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxojqel3tl-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxokls52i4",
+      "nom": "Le hall — 4. Le côté gauche — Pluie",
+      "type": "photo",
+      "fichier": "images/imxxokls52i4.webp",
+      "sha": "26932bf9b249a83fc5bff0c6689b4eba428b7a75",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxokls52i4-v.webp",
+      "ecarte": true
+    },
+    {
+      "id": "imxxolj6v1of",
+      "nom": "Le hall — 360° — Bougies",
+      "type": "photo",
+      "fichier": "images/imxxolj6v1of.webp",
+      "sha": "3784ed09df59a87a501c3f7c34d74243c456d047",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxolj6v1of-v.webp",
+      "ecarte": true,
+      "pano": true,
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.3821,
+          "v": 0.6009,
+          "r": 3,
+          "prend": true
+        }
+      ]
+    },
+    {
+      "id": "imxxomh575xv",
+      "nom": "Le hall — 360° — Soleil",
+      "type": "photo",
+      "fichier": "images/imxxomh575xv.webp",
+      "sha": "9adad6a84a3decf6a87153033c275c5e44a1f779",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxomh575xv-v.webp",
+      "ecarte": true,
+      "pano": true,
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.3821,
+          "v": 0.6009,
+          "r": 3,
+          "prend": true
+        }
+      ]
+    },
+    {
+      "id": "imxxonfz4215",
+      "nom": "Le hall — 360° — Pluie",
+      "type": "photo",
+      "fichier": "images/imxxonfz4215.webp",
+      "sha": "92684ab7505ca599f6ece4c1704db464296c102d",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxonfz4215-v.webp",
+      "ecarte": true,
+      "pano": true,
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.3821,
+          "v": 0.6009,
+          "r": 3,
+          "prend": true
+        }
+      ]
+    },
+    {
+      "id": "imxxovccm1gc",
+      "nom": "Le hall — 360° — Jour",
+      "type": "photo",
+      "fichier": "images/imxxovccm1gc.webp",
+      "sha": "46739a69f62efaa08ca76cdc108c1d28b1b74e0c",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxovccm1gc-v.webp",
+      "jeu": {
+        "fichier": "images/imxxovccm1gc-obj-mxxq0y7v.webp",
+        "sha": "ecf0d4b431baebf3c6388e04472947fdc098407d",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
+      },
+      "pano": true,
+      "sauts": [
+        {
+          "u": 0.8976,
+          "v": 0.5986,
+          "vers": "imxxqxbso2ti"
+        },
+        {
+          "u": 0.1024,
+          "v": 0.5986,
+          "vers": "imxxqzecy1sw"
+        }
+      ],
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.3821,
+          "v": 0.6009,
+          "r": 3,
+          "prend": true,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "imxxoxpdh1vj",
+      "nom": "Le hall — 1. Le fond — Jour",
+      "type": "photo",
+      "fichier": "images/imxxoxpdh1vj.webp",
+      "sha": "f3d7b2e01701e53455ca2a3b17d930b34f1071fa",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxoxpdh1vj-v.webp",
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.394,
+          "v": 0.5192,
+          "r": 1.2,
+          "prend": true,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "imxxoyyc44fc",
+      "nom": "Le hall — 2. Le côté droit — Jour",
+      "type": "photo",
+      "fichier": "images/imxxoyyc44fc.webp",
+      "sha": "3498a6b3f4f65beb57603bf5ace1153b2748e508",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxoyyc44fc-v.webp",
+      "indices": []
+    },
+    {
+      "id": "imxxp05ty3id",
+      "nom": "Le hall — 3. Le côté de l’entrée — Jour",
+      "type": "photo",
+      "fichier": "images/imxxp05ty3id.webp",
+      "sha": "bd6cf0b9670fafb1e4906922a73383127df539fd",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxp05ty3id-v.webp",
+      "indices": []
+    },
+    {
+      "id": "imxxp1cmm4kq",
+      "nom": "Le hall — 4. Le côté gauche — Jour",
+      "type": "photo",
+      "fichier": "images/imxxp1cmm4kq.webp",
+      "sha": "15f1150faf5254b366f89b08235544935bee036d",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxp1cmm4kq-v.webp",
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.5846,
+          "v": 0.5459,
+          "r": 1.2,
+          "prend": true,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "imxxp2atr3sp",
+      "nom": "Le hall — 1. Le fond — Bougies",
+      "type": "photo",
+      "fichier": "images/imxxp2atr3sp.webp",
+      "sha": "e2e09b70d75bd35de92225d66b14923318bfc608",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxp2atr3sp-v.webp"
+    },
+    {
+      "id": "imxxp37ko4kj",
+      "nom": "Le hall — 2. Le côté droit — Bougies",
+      "type": "photo",
+      "fichier": "images/imxxp37ko4kj.webp",
+      "sha": "8d6e73d7f31a3869b003ccf32ce68d97969e0ac6",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxp37ko4kj-v.webp"
+    },
+    {
+      "id": "imxxp45p439w",
+      "nom": "Le hall — 3. Le côté de l’entrée — Bougies",
+      "type": "photo",
+      "fichier": "images/imxxp45p439w.webp",
+      "sha": "1aef527e6da1586e3e5bd4ceeebbf94612906032",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxp45p439w-v.webp"
+    },
+    {
+      "id": "imxxp50lv5iu",
+      "nom": "Le hall — 4. Le côté gauche — Bougies",
+      "type": "photo",
+      "fichier": "images/imxxp50lv5iu.webp",
+      "sha": "cb4eecaedff2cea956734ca2bf5813b36725d41a",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxp50lv5iu-v.webp"
+    },
+    {
+      "id": "imxxp5yxi6qq",
+      "nom": "Le hall — 1. Le fond — Soleil",
+      "type": "photo",
+      "fichier": "images/imxxp5yxi6qq.webp",
+      "sha": "b1e293fa309cc78aa65808edff0b94757d07cd04",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxp5yxi6qq-v.webp"
+    },
+    {
+      "id": "imxxp6uz692",
+      "nom": "Le hall — 2. Le côté droit — Soleil",
+      "type": "photo",
+      "fichier": "images/imxxp6uz692.webp",
+      "sha": "9479a3ff90391963ad678ca161f96db0968b327e",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxp6uz692-v.webp"
+    },
+    {
+      "id": "imxxp7q382zz",
+      "nom": "Le hall — 3. Le côté de l’entrée — Soleil",
+      "type": "photo",
+      "fichier": "images/imxxp7q382zz.webp",
+      "sha": "bf0f301269c57af986389e19b49702e1304d3579",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxp7q382zz-v.webp"
+    },
+    {
+      "id": "imxxp8krohw",
+      "nom": "Le hall — 4. Le côté gauche — Soleil",
+      "type": "photo",
+      "fichier": "images/imxxp8krohw.webp",
+      "sha": "ce8c95a935e27543629e2a9a2196a821f83ebb9c",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxp8krohw-v.webp"
+    },
+    {
+      "id": "imxxp9hz8653",
+      "nom": "Le hall — 1. Le fond — Pluie",
+      "type": "photo",
+      "fichier": "images/imxxp9hz8653.webp",
+      "sha": "ff59b42ffb9d68decfa66dfed47e8ab1af510e15",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxp9hz8653-v.webp"
+    },
+    {
+      "id": "imxxpaev32l8",
+      "nom": "Le hall — 2. Le côté droit — Pluie",
+      "type": "photo",
+      "fichier": "images/imxxpaev32l8.webp",
+      "sha": "9642b4eb7be0fab42b6241116dc600dadf6b481b",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxpaev32l8-v.webp"
+    },
+    {
+      "id": "imxxpbgaz21o",
+      "nom": "Le hall — 3. Le côté de l’entrée — Pluie",
+      "type": "photo",
+      "fichier": "images/imxxpbgaz21o.webp",
+      "sha": "419856e96905bf8ce56b012253774db0f38b2e72",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxpbgaz21o-v.webp"
+    },
+    {
+      "id": "imxxpcek970z",
+      "nom": "Le hall — 4. Le côté gauche — Pluie",
+      "type": "photo",
+      "fichier": "images/imxxpcek970z.webp",
+      "sha": "538976ac64ab8308b93672a71ffcaa92232ce494",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxpcek970z-v.webp"
+    },
+    {
+      "id": "imxxpddq55a6",
+      "nom": "Le hall — 360° — Bougies",
+      "type": "photo",
+      "fichier": "images/imxxpddq55a6.webp",
+      "sha": "3cad57c589d570b1fa06cca9e7b25aba83ff70f4",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxpddq55a6-v.webp",
+      "jeu": {
+        "fichier": "images/imxxpddq55a6-obj-mxxq1880.webp",
+        "sha": "ad4323e9a6ff417dac8a4daee4c0ff8e78c772c2",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
+      },
+      "pano": true,
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.3821,
+          "v": 0.6009,
+          "r": 3,
+          "prend": true,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "imxxpebnk50r",
+      "nom": "Le hall — 360° — Soleil",
+      "type": "photo",
+      "fichier": "images/imxxpebnk50r.webp",
+      "sha": "8a7ad245065aa3249d16edc437876929d02bfacf",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxpebnk50r-v.webp",
+      "jeu": {
+        "fichier": "images/imxxpebnk50r-obj-mxxq1i6k.webp",
+        "sha": "398ce5ca607298854241517f938b2b987ea68c79",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
+      },
+      "pano": true,
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.3821,
+          "v": 0.6009,
+          "r": 3,
+          "prend": true,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "imxxpfffg48d",
+      "nom": "Le hall — 360° — Pluie",
+      "type": "photo",
+      "fichier": "images/imxxpfffg48d.webp",
+      "sha": "464a552c9bd167afc2b410c1b1c4cc1c0b1b3d0d",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxpfffg48d-v.webp",
+      "jeu": {
+        "fichier": "images/imxxpfffg48d-obj-mxxqzjj5.webp",
+        "sha": "2f498646d3aa88a40a920a8c0950267359e0e711",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
+      },
+      "pano": true,
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.3821,
+          "v": 0.6009,
+          "r": 3,
+          "prend": true,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "imxxqsca939t",
+      "nom": "Le hall — 360° depuis le coin du fond, à gauche — Jour",
+      "type": "photo",
+      "fichier": "images/imxxqsca939t.webp",
+      "sha": "0ca843b3bd41ad3229e6c923bd63e1fb30da3a31",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxqsca939t-v.webp",
+      "jeu": {
+        "fichier": "images/imxxqsca939t-obj-mxxqznb2.webp",
+        "sha": "5949a6f7a04a23b9b4c569f68098735701a9d6a0",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
+      },
+      "coin360": {
+        "x": 2,
+        "y": 3.2,
+        "z": 1.6,
+        "n": 1
+      },
+      "sauts": [
+        {
+          "u": 0,
+          "v": 0.5955,
+          "vers": "imxxqzecy1sw"
+        }
+      ],
+      "indices": []
+    },
+    {
+      "id": "imxxqvfrv6eg",
+      "nom": "Le hall — 360° depuis le coin du fond, à droite — Jour",
+      "type": "photo",
+      "fichier": "images/imxxqvfrv6eg.webp",
+      "sha": "76f3217e94dddd313a89a1c08e00808b356f5932",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxqvfrv6eg-v.webp",
+      "jeu": {
+        "fichier": "images/imxxqvfrv6eg-obj-mxxqzri5.webp",
+        "sha": "4678d6090b85866def1e5de56c4e022e8df76c5a",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
+      },
+      "coin360": {
+        "x": 8,
+        "y": 3.2,
+        "z": 1.6,
+        "n": 2
+      },
+      "sauts": [
+        {
+          "u": 0,
+          "v": 0.5955,
+          "vers": "imxxqxbso2ti"
+        }
+      ],
+      "indices": []
+    },
+    {
+      "id": "imxxqxbso2ti",
+      "nom": "Le hall — 360° depuis le coin de l’entrée, à droite — Jour",
+      "type": "photo",
+      "fichier": "images/imxxqxbso2ti.webp",
+      "sha": "7ed849fd6c3edaa2558d50015cc9cf9ff02cb2ec",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxqxbso2ti-v.webp",
+      "jeu": {
+        "fichier": "images/imxxqxbso2ti-obj-mxxqzw0p.webp",
+        "sha": "0b3a663277c9b054d5a5440174246209252ca244",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
+      },
+      "coin360": {
+        "x": 8,
+        "y": 12.6,
+        "z": 1.6,
+        "n": 3
+      },
+      "sauts": [
+        {
+          "u": 0.3976,
+          "v": 0.5986,
+          "vers": "imxxovccm1gc"
+        },
+        {
+          "u": 0.4096,
+          "v": 0.5889,
+          "vers": "imxxqsca939t"
+        },
+        {
+          "u": 0.25,
+          "v": 0.583,
+          "vers": "imxxqzecy1sw"
+        }
+      ],
+      "indices": [
+        {
+          "id": "ix-o3mxwnoinv",
+          "nom": "clé dorée ancienne",
+          "texte": "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée.",
+          "u": 0.3926,
+          "v": 0.5335,
+          "r": 3,
+          "prend": true,
+          "cache": false
+        }
+      ]
+    },
+    {
+      "id": "imxxqzecy1sw",
+      "nom": "Le hall — 360° depuis le coin de l’entrée, à gauche — Jour",
+      "type": "photo",
+      "fichier": "images/imxxqzecy1sw.webp",
+      "sha": "9a490664c8dc1eb7c3db891baee3a5f930edee28",
+      "chapitre": "ch-xl-le-hall",
+      "vignette": "images/imxxqzecy1sw-v.webp",
+      "jeu": {
+        "fichier": "images/imxxqzecy1sw-obj-mxxr005f.webp",
+        "sha": "8bebfd4d33eae999480af31df3f3718b6de237f6",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
+      },
+      "coin360": {
+        "x": 2,
+        "y": 12.6,
+        "z": 1.6,
+        "n": 4
+      },
+      "sauts": [
+        {
+          "u": 0.6024,
+          "v": 0.5986,
+          "vers": "imxxovccm1gc"
+        },
+        {
+          "u": 0.5904,
+          "v": 0.5889,
+          "vers": "imxxqvfrv6eg"
+        },
+        {
+          "u": 0.75,
+          "v": 0.583,
+          "vers": "imxxqxbso2ti"
+        }
+      ],
+      "indices": []
     }
   ],
   "personnages": [
@@ -209346,6 +210062,7 @@
       "nom": "La salle de classe",
       "parent": "ch-xl-lieux",
       "sorte": "piece",
+      "planSig": "LE PLAN DES LIEUX (dessiné avant, il fait foi pour que toutes les pièces raccordent) : cette pièce fait w = 10 m (le long du mur du fond), h = 8 m. Ses portes et fenêtres, à garder EXACTEMENT (et aucune autre porte ni fenêtre) : [{\"type\":\"porte\",\"mur\":3,\"depuis\":4.4,\"largeur\":1.2,\"vers\":\"La galerie est\"},{\"type\":\"fenetre\",\"mur\":2,\"depuis\":5.7,\"largeur\":1.2},{\"type\":\"fenetre\",\"mur\":2,\"depuis\":3.6,\"largeur\":1.2},{\"type\":\"fenetre\",\"mur\":2,\"depuis\":1.5,\"largeur\":1.2},{\"type\":\"fenetre\",\"mur\":4,\"depuis\":5.5,\"largeur\":1.2}]. Si les photos montrent autre chose, c’est le plan qui gagne.",
       "l3d": {
         "indices": [
           {
@@ -209741,933 +210458,981 @@
       "maq3d": {
         "w": 10,
         "h": 15.6,
-        "z": 8,
-        "matieres": "Murs en moellons de pierre beige et gris aux joints irréguliers ; sol en grandes dalles carrées de pierre brun-gris ; plafond en planches de bois brun chaud.",
-        "legende": "MARCHE = marche massive en pierre beige taillée ; LIMON = mur rampant en moellons de pierre sous la rampe ; RAMPE = rampe de chêne miel à balustres tournés et main courante ; POTEAU_RAMPE = gros poteau de départ en chêne sculpté ; COLONNE = pilier carré en blocs de pierre blonde avec chapiteau mouluré ; PLANCHER_ETAGE = plancher de l'étage en grosses solives de chêne sombre ; BALUSTRADE = garde-corps de chêne miel à balustres tournés ; POUTRE = grosse poutre de chêne brun ; LANTERNE = lanterne de fer forgé noir à vitres, bougie allumée, pendue à une chaîne ; COFFRE = coffre de bois brun cerclé de fer, fermé ; PANIER_LAVANDE = panier d'osier rempli de lavande en fleurs ; BANC = banc à dossier en chêne ; HORLOGE = horloge comtoise en bois brun au cadran crème ; PORTEMANTEAU = portemanteau sur pied en bois tourné avec une cape bleue ; PORTE = grande porte de planches de chêne à pentures de fer et anneau ; FENETRE = haute fenêtre à petits carreaux avec rideaux bleu nuit retenus par des embrasses dorées ; TABLEAU_AFFICHAGE = panneau de liège encadré de bois avec des feuilles épinglées ; BANNIERE = bannière bleu nuit à étoile dorée, bord en pointe ; CADRE = petit cadre de bois sombre ; APPLIQUE = applique murale en fer avec une bougie allumée ; PATERE = rangée de patères en bois avec des capes bleues et brunes suspendues.",
+        "z": 4,
+        "matieres": "murs en moellons de pierre beige et grise irréguliers avec encadrements en pierre de taille claire, sol en grandes dalles de pierre brun-gris usées, plafond en planches de bois brun soutenu par de grosses poutres de chêne sombre.",
+        "legende": "FENETRE = haute fenêtre cintrée à petits carreaux et cadre de bois, rideaux de velours bleu nuit retenus par des embrasses de corde ; PORTE_ENTREE = grande porte double cintrée en planches de chêne avec pentures et anneaux de fer forgé ; PORTE_COULOIR et PORTE_GALERIE = portes cintrées en planches de chêne à pentures de fer sous un arc de pierre ; BANNIERE = bannière en tissu bleu nuit à pointe, brodée d’une étoile dorée, pendue à une tringle de bois ; TABLEAU_AFFICHES = grand panneau de liège encadré de bois avec des feuilles de parchemin punaisées ; APPLIQUE = applique murale en fer forgé avec une bougie allumée ; PATERE_MURALE = planche de bois à crochets de fer où pendent trois capes de laine bleue et brune ; MARCHE_ESCALIER = marche massive en pierre de taille claire ; LIMON_RAMPE = limon de pierre surmonté d’une rampe et de balustres en chêne ; COLONNE = pilier carré en pierre de taille claire ; LANTERNE = lanterne de fer noir à vitres et bougie, pendue à une chaîne ; POUTRE = grosse poutre de chêne sombre ; BANC = banc à dossier et accoudoirs en chêne patiné ; PANIER_LAVANDE = panier en osier rempli de bouquets de lavande ; HORLOGE = horloge comtoise en bois sombre sculpté à cadran crème ; PORTEMANTEAU = portemanteau sur pied en bois tourné avec une cape bleue et une besace de cuir accrochées ; COFFRE = coffre de bois cerclé de fer, fermé.",
         "ouvertures": [
+          {
+            "type": "fenetre",
+            "nom": "FENETRE",
+            "mur": 1,
+            "depuis": 1,
+            "largeur": 1.2,
+            "hauteur": 1.9,
+            "bas": 0.9,
+            "saillie": 0.06
+          },
+          {
+            "type": "fenetre",
+            "nom": "FENETRE",
+            "mur": 1,
+            "depuis": 7.8,
+            "largeur": 1.2,
+            "hauteur": 1.9,
+            "bas": 0.9,
+            "saillie": 0.06
+          },
+          {
+            "type": "cadre",
+            "nom": "BANNIERE",
+            "mur": 1,
+            "depuis": 6.2,
+            "largeur": 0.6,
+            "hauteur": 1,
+            "bas": 1.6,
+            "saillie": 0.03
+          },
+          {
+            "type": "autre",
+            "nom": "APPLIQUE",
+            "mur": 1,
+            "depuis": 3,
+            "largeur": 0.15,
+            "hauteur": 0.4,
+            "bas": 1.6,
+            "saillie": 0.15
+          },
+          {
+            "type": "porte",
+            "nom": "PORTE_GALERIE",
+            "mur": 2,
+            "depuis": 12.8,
+            "largeur": 2,
+            "hauteur": 2.8,
+            "bas": 0,
+            "saillie": 0.06
+          },
+          {
+            "type": "autre",
+            "nom": "APPLIQUE",
+            "mur": 2,
+            "depuis": 12.4,
+            "largeur": 0.15,
+            "hauteur": 0.4,
+            "bas": 1.7,
+            "saillie": 0.15
+          },
+          {
+            "type": "cadre",
+            "nom": "BANNIERE",
+            "mur": 2,
+            "depuis": 4.6,
+            "largeur": 0.6,
+            "hauteur": 1,
+            "bas": 1.6,
+            "saillie": 0.03
+          },
+          {
+            "type": "tableau",
+            "nom": "TABLEAU_AFFICHES",
+            "mur": 2,
+            "depuis": 5.8,
+            "largeur": 2.2,
+            "hauteur": 1.3,
+            "bas": 1.3,
+            "saillie": 0.05
+          },
           {
             "type": "porte",
             "nom": "PORTE_ENTREE",
             "mur": 3,
             "depuis": 3.7,
             "largeur": 2.5,
+            "hauteur": 3,
+            "bas": 0,
+            "saillie": 0.06
+          },
+          {
+            "type": "fenetre",
+            "nom": "FENETRE",
+            "mur": 3,
+            "depuis": 0.8,
+            "largeur": 1.2,
+            "hauteur": 1.9,
+            "bas": 0.9,
+            "saillie": 0.06
+          },
+          {
+            "type": "fenetre",
+            "nom": "FENETRE",
+            "mur": 3,
+            "depuis": 8,
+            "largeur": 1.2,
+            "hauteur": 1.9,
+            "bas": 0.9,
+            "saillie": 0.06
+          },
+          {
+            "type": "cadre",
+            "nom": "BANNIERE",
+            "mur": 3,
+            "depuis": 2.3,
+            "largeur": 0.6,
+            "hauteur": 1,
+            "bas": 1.6,
+            "saillie": 0.03
+          },
+          {
+            "type": "autre",
+            "nom": "APPLIQUE",
+            "mur": 3,
+            "depuis": 6.95,
+            "largeur": 0.15,
+            "hauteur": 0.4,
+            "bas": 1.7,
+            "saillie": 0.15
+          },
+          {
+            "type": "porte",
+            "nom": "PORTE_COULOIR",
+            "mur": 4,
+            "depuis": 3.9,
+            "largeur": 2.4,
             "hauteur": 2.8,
             "bas": 0,
             "saillie": 0.06
           },
           {
-            "type": "porte",
-            "nom": "PORTE_COULOIR_PORTRAITS",
-            "mur": 4,
-            "depuis": 3.9,
-            "largeur": 2.4,
-            "hauteur": 2.6,
-            "bas": 0,
-            "saillie": 0.06
-          },
-          {
-            "type": "porte",
-            "nom": "PORTE_GALERIE_EST",
-            "mur": 2,
-            "depuis": 12.8,
-            "largeur": 2,
-            "hauteur": 2.4,
-            "bas": 0,
-            "saillie": 0.06
-          },
-          {
-            "type": "fenetre",
-            "nom": "FENETRE_SUD_EST",
-            "mur": 3,
-            "depuis": 0.8,
-            "largeur": 1.2,
-            "hauteur": 1.6,
-            "bas": 0.9,
-            "saillie": 0.06
-          },
-          {
-            "type": "fenetre",
-            "nom": "FENETRE_SUD_OUEST",
-            "mur": 3,
-            "depuis": 8,
-            "largeur": 1.2,
-            "hauteur": 1.6,
-            "bas": 0.9,
-            "saillie": 0.06
-          },
-          {
-            "type": "fenetre",
-            "nom": "FENETRE_NORD_OUEST",
-            "mur": 1,
-            "depuis": 1,
-            "largeur": 1.2,
-            "hauteur": 1.6,
-            "bas": 0.9,
-            "saillie": 0.06
-          },
-          {
-            "type": "fenetre",
-            "nom": "FENETRE_NORD_EST",
-            "mur": 1,
-            "depuis": 7.8,
-            "largeur": 1.2,
-            "hauteur": 1.6,
-            "bas": 0.9,
-            "saillie": 0.06
-          },
-          {
-            "type": "fenetre",
-            "nom": "FENETRE_HAUTE_SUD_EST",
-            "mur": 3,
-            "depuis": 0.8,
-            "largeur": 1.2,
-            "hauteur": 2,
-            "bas": 5,
-            "saillie": 0.06
-          },
-          {
-            "type": "fenetre",
-            "nom": "FENETRE_HAUTE_SUD_OUEST",
-            "mur": 3,
-            "depuis": 8,
-            "largeur": 1.2,
-            "hauteur": 2,
-            "bas": 5,
-            "saillie": 0.06
-          },
-          {
-            "type": "fenetre",
-            "nom": "FENETRE_HAUTE_NORD_OUEST",
-            "mur": 1,
-            "depuis": 1,
-            "largeur": 1.2,
-            "hauteur": 2,
-            "bas": 5,
-            "saillie": 0.06
-          },
-          {
-            "type": "fenetre",
-            "nom": "FENETRE_HAUTE_NORD_EST",
-            "mur": 1,
-            "depuis": 7.8,
-            "largeur": 1.2,
-            "hauteur": 2,
-            "bas": 5,
-            "saillie": 0.06
-          },
-          {
-            "type": "porte",
-            "nom": "PORTE_ETAGE_PALIER_NORD",
-            "mur": 1,
-            "depuis": 4.5,
-            "largeur": 1,
-            "hauteur": 2.1,
-            "bas": 4,
-            "saillie": 0.06
-          },
-          {
-            "type": "porte",
-            "nom": "PORTE_ETAGE_PALIER_EST",
-            "mur": 2,
-            "depuis": 1,
-            "largeur": 1,
-            "hauteur": 2.1,
-            "bas": 4,
-            "saillie": 0.06
-          },
-          {
-            "type": "porte",
-            "nom": "PORTE_ETAGE_COULOIR_1",
-            "mur": 4,
-            "depuis": 3.9,
-            "largeur": 1.2,
-            "hauteur": 2.1,
-            "bas": 4,
-            "saillie": 0.06
-          },
-          {
-            "type": "porte",
-            "nom": "PORTE_ETAGE_COULOIR_2",
-            "mur": 4,
-            "depuis": 9.5,
-            "largeur": 1.2,
-            "hauteur": 2.1,
-            "bas": 4,
-            "saillie": 0.06
-          },
-          {
-            "type": "tableau",
-            "nom": "TABLEAU_AFFICHAGE",
-            "mur": 2,
-            "depuis": 9.5,
-            "largeur": 1.4,
-            "hauteur": 1,
-            "bas": 1.3,
-            "saillie": 0.06
-          },
-          {
-            "type": "autre",
+            "type": "cadre",
             "nom": "BANNIERE",
             "mur": 4,
-            "depuis": 6.6,
+            "depuis": 7.1,
             "largeur": 0.6,
             "hauteur": 1,
-            "bas": 1.5,
-            "saillie": 0.04
-          },
-          {
-            "type": "cadre",
-            "nom": "CADRE",
-            "mur": 1,
-            "depuis": 2.5,
-            "largeur": 0.25,
-            "hauteur": 0.3,
             "bas": 1.6,
-            "saillie": 0.04
+            "saillie": 0.03
           },
           {
             "type": "autre",
-            "nom": "APPLIQUE_NORD_1",
-            "mur": 1,
-            "depuis": 2.85,
-            "largeur": 0.15,
-            "hauteur": 0.35,
-            "bas": 1.8,
+            "nom": "PATERE_MURALE",
+            "mur": 4,
+            "depuis": 8.6,
+            "largeur": 2,
+            "hauteur": 0.15,
+            "bas": 1.75,
             "saillie": 0.15
           },
           {
             "type": "autre",
-            "nom": "APPLIQUE_NORD_2",
-            "mur": 1,
-            "depuis": 7.05,
+            "nom": "APPLIQUE",
+            "mur": 4,
+            "depuis": 11.15,
             "largeur": 0.15,
-            "hauteur": 0.35,
-            "bas": 1.8,
+            "hauteur": 0.4,
+            "bas": 1.6,
             "saillie": 0.15
           },
           {
             "type": "autre",
-            "nom": "APPLIQUE_SUD",
-            "mur": 3,
-            "depuis": 3.4,
+            "nom": "APPLIQUE",
+            "mur": 4,
+            "depuis": 14.05,
             "largeur": 0.15,
-            "hauteur": 0.35,
-            "bas": 1.8,
+            "hauteur": 0.4,
+            "bas": 1.6,
             "saillie": 0.15
-          },
-          {
-            "type": "autre",
-            "nom": "PATERE",
-            "mur": 3,
-            "depuis": 2.15,
-            "largeur": 0.55,
-            "hauteur": 0.9,
-            "bas": 0.9,
-            "saillie": 0.12
           }
         ],
         "meubles": [
           {
             "type": "bloc",
-            "nom": "MARCHE_01",
-            "x": 3.15,
-            "y": 7.38,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 0.2,
+            "nom": "COLONNE",
+            "x": 1.4,
+            "y": 8.6,
+            "l": 0.8,
+            "p": 0.8,
+            "t": 3.7,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_02",
-            "x": 3.15,
-            "y": 7.16,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 0.4,
+            "nom": "COLONNE",
+            "x": 1.4,
+            "y": 11.1,
+            "l": 0.8,
+            "p": 0.8,
+            "t": 3.7,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_03",
-            "x": 3.15,
-            "y": 6.94,
-            "l": 3.7,
-            "p": 0.22,
+            "nom": "COLONNE",
+            "x": 1.4,
+            "y": 13.6,
+            "l": 0.8,
+            "p": 0.8,
+            "t": 3.7,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "COLONNE",
+            "x": 7.8,
+            "y": 8.6,
+            "l": 0.8,
+            "p": 0.8,
+            "t": 3.7,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "COLONNE",
+            "x": 7.8,
+            "y": 11.1,
+            "l": 0.8,
+            "p": 0.8,
+            "t": 3.7,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "COLONNE",
+            "x": 7.8,
+            "y": 13.6,
+            "l": 0.8,
+            "p": 0.8,
+            "t": 3.7,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "poutre",
+            "nom": "POUTRE",
+            "x": 0,
+            "y": 1.2,
+            "l": 10,
+            "p": 0.3,
+            "t": 0.3,
+            "z": 3.7,
+            "face": "S"
+          },
+          {
+            "type": "poutre",
+            "nom": "POUTRE",
+            "x": 0,
+            "y": 8.85,
+            "l": 10,
+            "p": 0.3,
+            "t": 0.3,
+            "z": 3.7,
+            "face": "S"
+          },
+          {
+            "type": "poutre",
+            "nom": "POUTRE",
+            "x": 0,
+            "y": 11.35,
+            "l": 10,
+            "p": 0.3,
+            "t": 0.3,
+            "z": 3.7,
+            "face": "S"
+          },
+          {
+            "type": "poutre",
+            "nom": "POUTRE",
+            "x": 0,
+            "y": 13.85,
+            "l": 10,
+            "p": 0.3,
+            "t": 0.3,
+            "z": 3.7,
+            "face": "S"
+          },
+          {
+            "type": "suspension",
+            "nom": "LANTERNE",
+            "x": 1.85,
+            "y": 2,
+            "l": 0.3,
+            "p": 0.3,
             "t": 0.6,
+            "z": 2.6,
+            "face": "S"
+          },
+          {
+            "type": "suspension",
+            "nom": "LANTERNE",
+            "x": 7.85,
+            "y": 2,
+            "l": 0.3,
+            "p": 0.3,
+            "t": 0.6,
+            "z": 2.6,
+            "face": "S"
+          },
+          {
+            "type": "suspension",
+            "nom": "LANTERNE",
+            "x": 4.85,
+            "y": 9.95,
+            "l": 0.3,
+            "p": 0.3,
+            "t": 0.6,
+            "z": 2.6,
+            "face": "S"
+          },
+          {
+            "type": "suspension",
+            "nom": "LANTERNE",
+            "x": 4.85,
+            "y": 12.45,
+            "l": 0.3,
+            "p": 0.3,
+            "t": 0.6,
+            "z": 2.6,
+            "face": "S"
+          },
+          {
+            "type": "suspension",
+            "nom": "LANTERNE",
+            "x": 4.85,
+            "y": 14.6,
+            "l": 0.3,
+            "p": 0.3,
+            "t": 0.6,
+            "z": 2.6,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 7.3,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 0.25,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_04",
-            "x": 3.15,
-            "y": 6.72,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 0.8,
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 7,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 0.5,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_05",
-            "x": 3.15,
-            "y": 6.5,
-            "l": 3.7,
-            "p": 0.22,
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 6.7,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 0.75,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 6.4,
+            "l": 3.8,
+            "p": 0.3,
             "t": 1,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_06",
-            "x": 3.15,
-            "y": 6.28,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 1.2,
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 6.1,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 1.25,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_07",
-            "x": 3.15,
-            "y": 6.06,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 1.4,
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 5.8,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 1.5,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_08",
-            "x": 3.15,
-            "y": 5.84,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 1.6,
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 5.5,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 1.75,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_09",
-            "x": 3.15,
-            "y": 5.62,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 1.8,
-            "z": 0,
-            "face": "S"
-          },
-          {
-            "type": "bloc",
-            "nom": "MARCHE_10",
-            "x": 3.15,
-            "y": 5.4,
-            "l": 3.7,
-            "p": 0.22,
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 5.2,
+            "l": 3.8,
+            "p": 0.3,
             "t": 2,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_11",
-            "x": 3.15,
-            "y": 5.18,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 2.2,
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 4.9,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 2.25,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_12",
-            "x": 3.15,
-            "y": 4.96,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 2.4,
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 4.6,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 2.5,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_13",
-            "x": 3.15,
-            "y": 4.74,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 2.6,
-            "z": 0,
-            "face": "S"
-          },
-          {
-            "type": "bloc",
-            "nom": "MARCHE_14",
-            "x": 3.15,
-            "y": 4.52,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 2.8,
-            "z": 0,
-            "face": "S"
-          },
-          {
-            "type": "bloc",
-            "nom": "MARCHE_15",
-            "x": 3.15,
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
             "y": 4.3,
-            "l": 3.7,
-            "p": 0.22,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 2.75,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 4,
+            "l": 3.8,
+            "p": 0.3,
             "t": 3,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_16",
-            "x": 3.15,
-            "y": 4.08,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 3.2,
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 3.7,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 3.25,
             "z": 0,
             "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_17",
-            "x": 3.15,
-            "y": 3.86,
-            "l": 3.7,
-            "p": 0.22,
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 3.4,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 3.5,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 3.1,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 3.75,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "MARCHE_ESCALIER",
+            "x": 3.1,
+            "y": 2.8,
+            "l": 3.8,
+            "p": 0.3,
+            "t": 4,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 7.3,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 1.15,
+            "z": 0,
+            "face": "E"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 7,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 1.4,
+            "z": 0,
+            "face": "E"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 6.7,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 1.65,
+            "z": 0,
+            "face": "E"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 6.4,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 1.9,
+            "z": 0,
+            "face": "E"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 6.1,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 2.15,
+            "z": 0,
+            "face": "E"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 5.8,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 2.4,
+            "z": 0,
+            "face": "E"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 5.5,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 2.65,
+            "z": 0,
+            "face": "E"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 5.2,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 2.9,
+            "z": 0,
+            "face": "E"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 4.9,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 3.15,
+            "z": 0,
+            "face": "E"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 4.6,
+            "l": 0.1,
+            "p": 0.3,
             "t": 3.4,
             "z": 0,
-            "face": "S"
+            "face": "E"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_18",
-            "x": 3.15,
-            "y": 3.64,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 3.6,
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 4.3,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 3.65,
             "z": 0,
-            "face": "S"
+            "face": "E"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_19",
-            "x": 3.15,
-            "y": 3.42,
-            "l": 3.7,
-            "p": 0.22,
-            "t": 3.8,
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 4,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 3.9,
             "z": 0,
-            "face": "S"
+            "face": "E"
           },
           {
             "type": "bloc",
-            "nom": "MARCHE_20",
-            "x": 3.15,
-            "y": 3.2,
-            "l": 3.7,
-            "p": 0.22,
+            "nom": "LIMON_RAMPE",
+            "x": 3,
+            "y": 3.7,
+            "l": 0.1,
+            "p": 0.3,
             "t": 4,
             "z": 0,
-            "face": "S"
+            "face": "E"
           },
           {
             "type": "bloc",
-            "nom": "LIMON_OUEST_1",
+            "nom": "LIMON_RAMPE",
             "x": 3,
-            "y": 6.72,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.8,
+            "y": 3.4,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 4,
             "z": 0,
             "face": "E"
           },
           {
             "type": "bloc",
-            "nom": "LIMON_OUEST_2",
+            "nom": "LIMON_RAMPE",
             "x": 3,
-            "y": 5.84,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 1.6,
+            "y": 3.1,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 4,
             "z": 0,
             "face": "E"
           },
           {
             "type": "bloc",
-            "nom": "LIMON_OUEST_3",
+            "nom": "LIMON_RAMPE",
             "x": 3,
-            "y": 4.96,
-            "l": 0.15,
-            "p": 0.88,
+            "y": 2.8,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 4,
+            "z": 0,
+            "face": "E"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 7.3,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 1.15,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 7,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 1.4,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 6.7,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 1.65,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 6.4,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 1.9,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 6.1,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 2.15,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 5.8,
+            "l": 0.1,
+            "p": 0.3,
             "t": 2.4,
             "z": 0,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "LIMON_OUEST_4",
-            "x": 3,
-            "y": 4.08,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 3.2,
-            "z": 0,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "LIMON_OUEST_5",
-            "x": 3,
-            "y": 3.2,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 4,
-            "z": 0,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "LIMON_EST_1",
-            "x": 6.85,
-            "y": 6.72,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.8,
-            "z": 0,
             "face": "O"
           },
           {
             "type": "bloc",
-            "nom": "LIMON_EST_2",
-            "x": 6.85,
-            "y": 5.84,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 1.6,
-            "z": 0,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "LIMON_EST_3",
-            "x": 6.85,
-            "y": 4.96,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 2.4,
-            "z": 0,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "LIMON_EST_4",
-            "x": 6.85,
-            "y": 4.08,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 3.2,
-            "z": 0,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "LIMON_EST_5",
-            "x": 6.85,
-            "y": 3.2,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 4,
-            "z": 0,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "RAMPE_OUEST_1",
-            "x": 3,
-            "y": 6.72,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.9,
-            "z": 0.8,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "RAMPE_OUEST_2",
-            "x": 3,
-            "y": 5.84,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.9,
-            "z": 1.6,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "RAMPE_OUEST_3",
-            "x": 3,
-            "y": 4.96,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.9,
-            "z": 2.4,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "RAMPE_OUEST_4",
-            "x": 3,
-            "y": 4.08,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.9,
-            "z": 3.2,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "RAMPE_OUEST_5",
-            "x": 3,
-            "y": 3.2,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.9,
-            "z": 4,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "RAMPE_EST_1",
-            "x": 6.85,
-            "y": 6.72,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.9,
-            "z": 0.8,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "RAMPE_EST_2",
-            "x": 6.85,
-            "y": 5.84,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.9,
-            "z": 1.6,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "RAMPE_EST_3",
-            "x": 6.85,
-            "y": 4.96,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.9,
-            "z": 2.4,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "RAMPE_EST_4",
-            "x": 6.85,
-            "y": 4.08,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.9,
-            "z": 3.2,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "RAMPE_EST_5",
-            "x": 6.85,
-            "y": 3.2,
-            "l": 0.15,
-            "p": 0.88,
-            "t": 0.9,
-            "z": 4,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "POTEAU_RAMPE_OUEST",
-            "x": 3,
-            "y": 7.6,
-            "l": 0.18,
-            "p": 0.18,
-            "t": 1.2,
-            "z": 0,
-            "face": "S"
-          },
-          {
-            "type": "bloc",
-            "nom": "POTEAU_RAMPE_EST",
-            "x": 6.82,
-            "y": 7.6,
-            "l": 0.18,
-            "p": 0.18,
-            "t": 1.2,
-            "z": 0,
-            "face": "S"
-          },
-          {
-            "type": "bloc",
-            "nom": "PLANCHER_ETAGE",
-            "x": 0,
-            "y": 0,
-            "l": 10,
-            "p": 3.2,
-            "t": 0.3,
-            "z": 3.7,
-            "face": "S"
-          },
-          {
-            "type": "bloc",
-            "nom": "PLANCHER_ETAGE",
-            "x": 0,
-            "y": 3.2,
-            "l": 3,
-            "p": 12.4,
-            "t": 0.3,
-            "z": 3.7,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "BALUSTRADE_PALIER",
-            "x": 7,
-            "y": 3.08,
-            "l": 3,
-            "p": 0.12,
-            "t": 1,
-            "z": 4,
-            "face": "S"
-          },
-          {
-            "type": "bloc",
-            "nom": "BALUSTRADE_COULOIR",
-            "x": 2.88,
-            "y": 3.2,
-            "l": 0.12,
-            "p": 12.4,
-            "t": 1,
-            "z": 4,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "COLONNE_OUEST_1",
-            "x": 1.4,
-            "y": 8.6,
-            "l": 0.8,
-            "p": 0.8,
-            "t": 3.7,
-            "z": 0,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "COLONNE_OUEST_2",
-            "x": 1.4,
-            "y": 11.1,
-            "l": 0.8,
-            "p": 0.8,
-            "t": 3.7,
-            "z": 0,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "COLONNE_OUEST_3",
-            "x": 1.4,
-            "y": 13.6,
-            "l": 0.8,
-            "p": 0.8,
-            "t": 3.7,
-            "z": 0,
-            "face": "E"
-          },
-          {
-            "type": "bloc",
-            "nom": "COLONNE_EST_1",
-            "x": 7.8,
-            "y": 8.6,
-            "l": 0.8,
-            "p": 0.8,
-            "t": 8,
-            "z": 0,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "COLONNE_EST_2",
-            "x": 7.8,
-            "y": 11.1,
-            "l": 0.8,
-            "p": 0.8,
-            "t": 8,
-            "z": 0,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "COLONNE_EST_3",
-            "x": 7.8,
-            "y": 13.6,
-            "l": 0.8,
-            "p": 0.8,
-            "t": 8,
-            "z": 0,
-            "face": "O"
-          },
-          {
-            "type": "poutre",
-            "nom": "POUTRE_1",
-            "x": 0,
-            "y": 1.5,
-            "l": 10,
-            "p": 0.3,
-            "t": 0.3,
-            "z": 7.7,
-            "face": "S"
-          },
-          {
-            "type": "poutre",
-            "nom": "POUTRE_2",
-            "x": 0,
-            "y": 4.5,
-            "l": 10,
-            "p": 0.3,
-            "t": 0.3,
-            "z": 7.7,
-            "face": "S"
-          },
-          {
-            "type": "poutre",
-            "nom": "POUTRE_3",
-            "x": 0,
-            "y": 7.5,
-            "l": 10,
-            "p": 0.3,
-            "t": 0.3,
-            "z": 7.7,
-            "face": "S"
-          },
-          {
-            "type": "poutre",
-            "nom": "POUTRE_4",
-            "x": 0,
-            "y": 10.5,
-            "l": 10,
-            "p": 0.3,
-            "t": 0.3,
-            "z": 7.7,
-            "face": "S"
-          },
-          {
-            "type": "poutre",
-            "nom": "POUTRE_5",
-            "x": 0,
-            "y": 13.5,
-            "l": 10,
-            "p": 0.3,
-            "t": 0.3,
-            "z": 7.7,
-            "face": "S"
-          },
-          {
-            "type": "suspension",
-            "nom": "LANTERNE_1",
-            "x": 4.8,
-            "y": 5,
-            "l": 0.4,
-            "p": 0.4,
-            "t": 0.8,
-            "z": 5.5,
-            "face": "S"
-          },
-          {
-            "type": "suspension",
-            "nom": "LANTERNE_2",
-            "x": 4.85,
-            "y": 9.5,
-            "l": 0.4,
-            "p": 0.4,
-            "t": 0.8,
-            "z": 4.5,
-            "face": "S"
-          },
-          {
-            "type": "suspension",
-            "nom": "LANTERNE_3",
-            "x": 4.85,
-            "y": 12.4,
-            "l": 0.4,
-            "p": 0.4,
-            "t": 0.8,
-            "z": 4.5,
-            "face": "S"
-          },
-          {
-            "type": "bloc",
-            "nom": "COFFRE_1",
-            "x": 0.1,
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
             "y": 5.5,
-            "l": 0.5,
-            "p": 0.9,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 2.65,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 5.2,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 2.9,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 4.9,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 3.15,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 4.6,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 3.4,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 4.3,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 3.65,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 4,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 3.9,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 3.7,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 4,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 3.4,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 4,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 3.1,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 4,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "LIMON_RAMPE",
+            "x": 6.9,
+            "y": 2.8,
+            "l": 0.1,
+            "p": 0.3,
+            "t": 4,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "banc",
+            "nom": "BANC",
+            "x": 0.55,
+            "y": 0,
+            "l": 1.6,
+            "p": 0.45,
+            "t": 0.9,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "PANIER_LAVANDE",
+            "x": 0.05,
+            "y": 0.05,
+            "l": 0.4,
+            "p": 0.4,
             "t": 0.6,
             "z": 0,
-            "face": "E"
+            "face": "S"
           },
           {
             "type": "bloc",
-            "nom": "COFFRE_2",
-            "x": 0.8,
-            "y": 15.1,
-            "l": 0.9,
-            "p": 0.45,
+            "nom": "HORLOGE",
+            "x": 2.4,
+            "y": 0,
+            "l": 0.5,
+            "p": 0.35,
+            "t": 2.1,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "PORTEMANTEAU",
+            "x": 7,
+            "y": 0.1,
+            "l": 0.5,
+            "p": 0.5,
+            "t": 1.8,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "bloc",
+            "nom": "COFFRE",
+            "x": 7.9,
+            "y": 0,
+            "l": 1,
+            "p": 0.5,
             "t": 0.55,
+            "z": 0,
+            "face": "S"
+          },
+          {
+            "type": "banc",
+            "nom": "BANC",
+            "x": 9.55,
+            "y": 6.1,
+            "l": 0.45,
+            "p": 1.6,
+            "t": 0.9,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "PANIER_LAVANDE",
+            "x": 9.55,
+            "y": 7.85,
+            "l": 0.4,
+            "p": 0.4,
+            "t": 0.6,
+            "z": 0,
+            "face": "O"
+          },
+          {
+            "type": "bloc",
+            "nom": "HORLOGE",
+            "x": 2.3,
+            "y": 15.25,
+            "l": 0.5,
+            "p": 0.35,
+            "t": 2.1,
             "z": 0,
             "face": "N"
           },
           {
             "type": "bloc",
-            "nom": "PANIER_LAVANDE_1",
-            "x": 9.3,
-            "y": 7,
-            "l": 0.4,
-            "p": 0.4,
-            "t": 0.6,
-            "z": 0,
-            "face": "O"
-          },
-          {
-            "type": "bloc",
-            "nom": "PANIER_LAVANDE_2",
-            "x": 9.4,
-            "y": 15.15,
-            "l": 0.4,
-            "p": 0.4,
-            "t": 0.6,
+            "nom": "COFFRE",
+            "x": 6.7,
+            "y": 15.1,
+            "l": 0.9,
+            "p": 0.5,
+            "t": 0.55,
             "z": 0,
             "face": "N"
           },
@@ -210675,39 +211440,51 @@
             "type": "banc",
             "nom": "BANC",
             "x": 7.9,
-            "y": 15.05,
-            "l": 1.4,
-            "p": 0.5,
+            "y": 15.15,
+            "l": 1.6,
+            "p": 0.45,
             "t": 0.9,
             "z": 0,
             "face": "N"
           },
           {
             "type": "bloc",
-            "nom": "HORLOGE",
-            "x": 6.7,
+            "nom": "PANIER_LAVANDE",
+            "x": 9.55,
             "y": 15.15,
-            "l": 0.5,
+            "l": 0.4,
             "p": 0.4,
-            "t": 2.1,
+            "t": 0.6,
             "z": 0,
             "face": "N"
           },
           {
             "type": "bloc",
-            "nom": "PORTEMANTEAU",
-            "x": 2.6,
-            "y": 15.05,
-            "l": 0.45,
-            "p": 0.45,
-            "t": 1.8,
+            "nom": "COFFRE",
+            "x": 0,
+            "y": 2.6,
+            "l": 0.5,
+            "p": 1,
+            "t": 0.55,
             "z": 0,
-            "face": "N"
+            "face": "E"
+          },
+          {
+            "type": "bloc",
+            "nom": "PANIER_LAVANDE",
+            "x": 0.05,
+            "y": 7.9,
+            "l": 0.4,
+            "p": 0.4,
+            "t": 0.6,
+            "z": 0,
+            "face": "E"
           }
         ],
         "nom": "Le hall",
-        "note": "J’ai suivi le plan partout où les photos le contredisaient. L’escalier d’honneur est contre le mur nord (la photo 3 le montrait au sud). Il monte en 20 marches de y = 7,6 jusqu’au palier, à y = 3,2 et z = 4. La pièce est ouverte jusqu’à 8 m, sauf au-dessus du palier nord et du couloir ouest, qui ont leur plancher à 3,7 m. Le tableau d’affichage et la bannière apparaissent sur deux photos à deux endroits différents : je n’en ai gardé qu’un de chaque, le tableau sur le mur est (photos 1 et 2) et la bannière près de la porte ouest (photo 4). Les deux coffres et les deux paniers de lavande sont, eux, gardés comme deux objets distincts."
+        "note": "J’ai suivi le plan des lieux. J’ai gardé ses seules ouvertures : deux fenêtres au nord, deux au sud, la grande porte double au sud, une porte à l’ouest, une porte à l’est au bout sud du mur. J’ai donc supprimé la porte au coin nord‑est (photo 1), la fenêtre est (photo 2) et la fenêtre ouest (photo 4), mais gardé les meubles placés devant. L’escalier est un escalier d’honneur plein de 16 marches entre deux limons à balustre, qui monte vers le nord jusqu’au plafond, et non une arche dans le mur du fond. Les objets vus en double sur plusieurs photos (horloge, portemanteau, bancs, coffres, paniers, bannières) sont répartis une fois par mur là où chaque photo les montre ; le portemanteau du sud est supprimé, car il aurait gêné la porte d’entrée."
       },
+      "planSig": "LE PLAN DES LIEUX (dessiné avant, il fait foi pour que toutes les pièces raccordent) : cette pièce fait w = 10 m (le long du mur du fond), h = 15.6 m. Ses portes et fenêtres, à garder EXACTEMENT (et aucune autre porte ni fenêtre) : [{\"type\":\"porte\",\"mur\":3,\"depuis\":3.7,\"largeur\":2.5,\"vers\":\"Devant la porte de l’école\"},{\"type\":\"porte\",\"mur\":4,\"depuis\":3.9,\"largeur\":2.4,\"vers\":\"Le couloir des portraits\"},{\"type\":\"porte\",\"mur\":2,\"depuis\":12.8,\"largeur\":2,\"vers\":\"La galerie est\"},{\"type\":\"fenetre\",\"mur\":3,\"depuis\":8,\"largeur\":1.2},{\"type\":\"fenetre\",\"mur\":3,\"depuis\":0.8,\"largeur\":1.2},{\"type\":\"fenetre\",\"mur\":1,\"depuis\":1,\"largeur\":1.2},{\"type\":\"fenetre\",\"mur\":1,\"depuis\":7.8,\"largeur\":1.2}]. Si les photos montrent autre chose, c’est le plan qui gagne. CE QUE LE PLAN MET DANS LA PIÈCE (à faire dans la maquette, à ces places ; repère du plan : x depuis le mur 4 vers le mur 2, y depuis le mur 1 vers le mur 3, en mètres) : [{\"quoi\":\"colonne\",\"x\":1.4,\"y\":8.6,\"l\":0.8,\"h\":0.8},{\"quoi\":\"colonne\",\"x\":1.4,\"y\":11.1,\"l\":0.8,\"h\":0.8},{\"quoi\":\"colonne\",\"x\":1.4,\"y\":13.6,\"l\":0.8,\"h\":0.8},{\"quoi\":\"colonne\",\"x\":7.8,\"y\":8.6,\"l\":0.8,\"h\":0.8},{\"quoi\":\"colonne\",\"x\":7.8,\"y\":11.1,\"l\":0.8,\"h\":0.8},{\"quoi\":\"colonne\",\"x\":7.8,\"y\":13.6,\"l\":0.8,\"h\":0.8},{\"quoi\":\"escalier\",\"x\":3,\"y\":2.8,\"l\":4,\"h\":4.8,\"monte_vers\":\"le mur 1\"}]. Un escalier qui monte vers un étage est un vrai escalier d’honneur (marches, rampes). L’ESCALIER MONTE À UN VRAI ÉTAGE (règle de Luc) : il part du sol de cette pièce et arrive SUR LE SOL de l’étage du dessus, jamais dans un plafond. Hauteur d’un niveau : 4 m (le sol de l’étage du dessus est à z = 4). Au-dessus de cette pièce, l’étage du dessus a ces lieux (même repère, en mètres) : [{\"nom\":\"Le palier de l’escalier\",\"sorte\":\"escalier\",\"x\":0,\"y\":0,\"l\":10,\"p\":3.2},{\"nom\":\"Le couloir du premier\",\"sorte\":\"couloir\",\"x\":0,\"y\":3.2,\"l\":3,\"p\":12.4}]. Fais donc : 1) sous chacun de ces lieux, son plancher : un « bloc » nommé PLANCHER_ETAGE (z = 3.7, t = 0.3) qui couvre exactement sa place (c’est là qu’arrive la dernière marche : le palier) ; 2) partout ailleurs au-dessus de la pièce, RIEN : la pièce est ouverte sur deux niveaux, son plafond est à z = 8 (« z » de la pièce = 8), les poutres « poutre » sont à ce plafond haut, les lanternes pendent de lui ; 3) au bord de chaque plancher, côté vide, une BALUSTRADE (« bloc », z = 4, t = 1, épaisseur 0.12), sauf là où arrive l’escalier ; 4) les colonnes qui portent un plancher montent jusqu’à z = 3.7 ; les autres vont jusqu’au plafond haut ; 5) dans la partie haute des murs (de z = 4 à 8), des fenêtres hautes au-dessus de celles du bas (« bas » vers 5), et sur les planchers, les portes des lieux du dessus. Les photos jointes montrent peut-être un plafond bas au-dessus de l’escalier : c’est le plan qui gagne.",
       "l3d": {
         "indices": [
           {
@@ -210769,48 +211546,64 @@
                 "clé dorée ancienne",
                 "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée."
               ],
-              "imxxo37923in": [
+              "imxxoxpdh1vj": [
                 0.394,
                 0.5192,
                 1.2,
                 "clé dorée ancienne",
                 "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée."
               ],
-              "imxxo0uxm1pv": [
+              "imxxp1cmm4kq": [
+                0.5846,
+                0.5459,
+                1.2,
+                "clé dorée ancienne",
+                "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée."
+              ],
+              "imxxovccm1gc": [
                 0.3821,
                 0.6009,
                 3,
                 "clé dorée ancienne",
                 "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée."
               ],
-              "imxxolj6v1of": [
+              "imxxpddq55a6": [
                 0.3821,
                 0.6009,
                 3,
                 "clé dorée ancienne",
                 "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée."
               ],
-              "imxxomh575xv": [
+              "imxxpebnk50r": [
                 0.3821,
                 0.6009,
                 3,
                 "clé dorée ancienne",
                 "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée."
               ],
-              "imxxonfz4215": [
+              "imxxpfffg48d": [
                 0.3821,
                 0.6009,
+                3,
+                "clé dorée ancienne",
+                "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée."
+              ],
+              "imxxqxbso2ti": [
+                0.3926,
+                0.5335,
                 3,
                 "clé dorée ancienne",
                 "Une petite clé dorée, tiède comme si quelqu'un venait de la lâcher. Sur l'anneau, une étoile gravée."
               ]
             },
             "vus": [
-              "imxxo37923in",
-              "imxxo0uxm1pv",
-              "imxxolj6v1of",
-              "imxxomh575xv",
-              "imxxonfz4215"
+              "imxxoxpdh1vj",
+              "imxxp1cmm4kq",
+              "imxxovccm1gc",
+              "imxxpddq55a6",
+              "imxxpebnk50r",
+              "imxxpfffg48d",
+              "imxxqxbso2ti"
             ],
             "prend": true
           }
@@ -210852,7 +211645,7 @@
     }
   ],
   "utilisateurs": [],
-  "vAtelier": 132900,
+  "vAtelier": 137300,
   "chapSons": [
     {
       "id": "cs-bruitages",
@@ -216089,6 +216882,7 @@
     "concept": "",
     "chapitre": "",
     "joueurs": 1,
+    "typeJeu": "",
     "prix": "gratuit",
     "ambiance": "",
     "ambianceTexte": "",
