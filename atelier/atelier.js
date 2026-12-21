@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 135500;
+const V_ATELIER = 135600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -6457,6 +6457,17 @@ function souvenirsJ(j){ const o = j.souvenirs && typeof j.souvenirs === 'object'
 function rendreSouvJ(j){ const b = $('jSouvenirs'); if(!b) return; if(b.contains(document.activeElement)) return; const S0 = souvenirsJ(j);
   b.innerHTML = SOUV_J.map(([k, lib, ph]) => `<label class="j-souv"><span class="lib">${esc(lib)}</span><textarea rows="2" data-souv="${k}" placeholder="${esc(ph)}">${esc(S0[k].join('\n'))}</textarea></label>`).join('');
   b.oninput = ev => { const t = ev.target.closest('[data-souv]'); if(!t) return; const o = j.souvenirs && typeof j.souvenirs === 'object' ? j.souvenirs : (j.souvenirs = {}); o[t.dataset.souv] = t.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 12); changer(false); }; }
+/* V124.116 (Luc, 21/12 : « les souvenirs de famille, on va l'enlever [de Son concept], puisqu'ils sont dans la zone Le jeu de l'utilisateur. Par contre […] s'en souvenir comme élément
+   de réponse qui pourrait être dans les énigmes […] dans les énigmes, rappeler ces éléments […] comme un code, ça pourrait être télé, ou passer une année de surf ») :
+   plus de cases dans « Son concept » ; dans « Les énigmes », un rappel : ce que la famille a donné (le jeu, sinon ses réponses du parcours) */
+function souvenirsTous(j){ const S = souvenirsJ(j), k = (j.origine || {}).concept, R = (k && CONCEPTS[k] && CONCEPTS[k].reponses) || {};
+  [['date', 'date'], ['surnom', 'surnom'], ['souvenir', 'souvenir'], ['objet', 'objet']].forEach(([c, x]) => { if(!S[x].length) S[x] = pfT(R[c]); });
+  if(!S.cachette.length && Array.isArray(R.cachettes)) S.cachette = R.cachettes.map(x => String((x && (x.nom || x.prenom)) || '').trim()).filter(Boolean);
+  if(k && !CONCEPTS[k] && typeof lireConcept === 'function' && cle && IA_SRV && !souvenirsTous.lu){ souvenirsTous.lu = 1; lireConcept(k).then(() => { if($('jEnigmesH') && $('jEnigmesH').offsetParent) rendreEnigmesIA(); }, () => {}); }
+  return S; }
+function souvRappel(j){ const S = souvenirsTous(j), L = SOUV_J.filter(([k]) => S[k].length); if(!L.length) return '';
+  return '<div class="souv-rappel"><p class="souv-t">🧺 Les souvenirs de la famille, à glisser dans les énigmes</p>' + L.map(([k, lib]) => `<p class="souv-l"><span>${esc(lib.replace(/ \(pour un code\)/, ''))} :</span> ${S[k].map(v => '<b>' + esc(v) + '</b>').join(' · ')}</p>`).join('')
+    + '<p class="aide">Une date → un code ; un mot → un pendu ou des lettres ; un objet → à retrouver. Ils viennent de « Le jeu de l’utilisateur ».</p></div>'; }
 function rendreConceptJ(j){ rendreSouvJ(j);
   const a = AMBIANCES.find(x => x[0] === j.ambiance), o = OBJECTIFS.find(x => x[0] === j.objectif);
   $('jAmbiance').innerHTML = `<span class="lib">Type d’ambiance :</span>` + dd(esc(a ? a[1] : 'À choisir'), `<button type="button" data-amb="" aria-pressed="${!a}">Aucune</button>` + AMBIANCES.map(([k, n]) => `<button type="button" data-amb="${k}" aria-pressed="${j.ambiance === k}">${esc(n)}</button>`).join(''), {titre: 'Type d’ambiance'});
@@ -7026,7 +7037,7 @@ $('jHistoire').addEventListener('input', ev => { if(ev.target.id !== 'iaColle') 
   if(o && o.histoire){ H.histoire = String(o.histoire).trim(); changer(false); rendreHistoireIA(); etat('L’histoire est remplie ✓', 'ok'); } });
 function rendreEnigmesIA(){   // V91 : les énigmes en onglets (« Énigme 1, 2… ＋ »), comme les images ; l'échange avec l'IA est au milieu
   const j = jeuCourant(), z = $('jEnigmesH'); if(!j || !z) return; const H = histDe(j), e = enigmeSel(H);
-  let h = '';
+  let h = souvRappel(j);
   if(!H.histoire.trim()) h += '<p class="aide">Écris d’abord l’histoire (onglet « Création de l’histoire ») : l’IA propose chaque énigme d’après elle.</p>';
   const pr = ienSel === '__prop' || !H.enigmes.length;   // V104 (point 1) : les propositions de l'IA, toujours là (même sans énigme)
   h += `<div class="onglets-dos${e || pr ? ' ouvert' : ''}" role="tablist" aria-label="Les énigmes"><button type="button" role="tab" class="dos ien-prop" data-ienp="1" aria-selected="${pr}" title="Les propositions d’énigmes de l’IA">✨ Propositions</button>` + H.enigmes.map((x, k) => `<button type="button" role="tab" class="dos${x.ok ? ' choisi' : ''}" data-ien="${esc(x.id)}" aria-selected="${x === e}"${x.titre ? ` title="${esc(x.titre)}"` : ''}>Énigme ${k + 1}${x.ok ? ' ✓' : ''}${x.titre ? '<small>' + esc(x.titre) + '</small>' : ''}</button>`).join('')
