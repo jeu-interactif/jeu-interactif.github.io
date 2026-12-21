@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 134800;
+const V_ATELIER = 134900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -2272,7 +2272,7 @@ function rendreBienvenue(){
 /* ---------- la barre des pages (accueil, tableau 1, 2…) ---------- */
 function rendreCote(){
   const j = jeuCourant(); $('app').classList.toggle('sans-jeu', !j); if(!j) return;
-  $('jeuNom').textContent = j.nom || 'Sans nom'; $('jeuNom').setAttribute('aria-pressed', String(onglet === 'jeu'));
+  majNomJeu(j); $('jeuNom').setAttribute('aria-pressed', String(onglet === 'jeu'));
   if(estPerso(j) && sel.page && trouver(toutes(j), sel.page)) persoVue = vueDe(trouver(toutes(j), sel.page));   // V104 F : la page ouverte dit dans quelle partie on est
   $('jeuTitre').textContent = estPerso(j) ? 'L’espace de jeu et création' : 'Les jeux';   /* V110 (Luc) : un seul onglet */ $('jeuNom').hidden = estPerso(j); $('app').classList.toggle('perso', estPerso(j)); $('persoCreer').hidden = !estPerso(j);   // V94 ; V104 : « LES JEUX »
   const bouton = p => `<button type="button" data-p="${esc(p.id)}" aria-pressed="${onglet === 'page' && p.id === sel.page}">${p.type === 'enigme' ? '<i class="ic" aria-hidden="true">🗝</i>' : p.type === 'parametrage' ? '<i class="ic" aria-hidden="true">⚙</i>' : p.type === 'personnages' ? '<i class="ic" aria-hidden="true">👥</i>' : ''}${esc(p.nom || 'Sans nom')}</button>`;
@@ -2665,7 +2665,11 @@ const titreJeuVu = () => !!$('jeuTitre').offsetParent;
 $('jeuTitre').onclick = () => { if(!estPerso(jeuCourant())) listeJeux(); };
 $('jeuTitre').onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); listeJeux(); } };
 $('jeuNom').onclick = () => { if(titreJeuVu()) choisirOnglet('jeu'); else listeJeux(); };
-function listeJeux(){
+/* V124.109 (Luc, 21/12 : « sur le bandeau supérieur, on va marquer le titre du jeu […] au lieu de la touche Pour Jeano, cette touche aura comme titre Construction » ;
+   « Le mot Les jeux, c'est aussi une touche qui permet de changer de jeu […] tomber sur la même page que Choisir un autre jeu ») */
+function majNomJeu(j){ j = j || jeuCourant(); const n = j ? (j.nom || 'Sans nom') : ''; $('jeuNom').textContent = 'Construction'; $('jeuNom').title = n; const m = $('marqueJeu'); if(m){ m.textContent = n; m.title = n; } document.title = n ? n + ' — Atelier' : 'Atelier — jeux interactifs'; }
+function listeJeux(){ ouvrirChoixJeux(); }
+function listeJeuxAncienne(){
   const r = (titreJeuVu() ? $('jeuTitre') : $('jeuNom')).getBoundingClientRect();
   ouvrirCtx(P.jeux.map(j => `<button type="button" role="menuitemradio" aria-checked="${j.id === sel.jeu}" data-a="j:${esc(j.id)}"><i aria-hidden="true">${j.id === sel.jeu ? '✓' : ''}</i>${esc(j.nom || 'Sans nom')}</button>`).join('')
     + `<hr class="ctx-sep"><button type="button" role="menuitem" data-a="neuf"><i aria-hidden="true">＋</i>Nouveau jeu</button>`, r.left, r.bottom + 4,   // V102 (Luc, 11/12 : « au lieu de son concept, ses images […] le logo plus […] nouveau jeu »)
@@ -11048,9 +11052,9 @@ $('pgTitre').onblur = () => {
   const v = (p.nom || '').trim(); if(!v && pgAvant){ p.nom = pgAvant; } else if(v !== p.nom) p.nom = v;
   pgAvant = null; changer(false); $('pgTitre').textContent = p.nom || ''; rendreCote(); rendreCalques(); rendreFiche();
 };
-$('jNomTxt').oninput = () => { const j = jeuCourant(); if(!j) return; j.nom = $('jNomTxt').textContent.replace(/\s+/g, ' ').trimStart(); changer(false); $('jeuNom').textContent = j.nom || 'Sans nom'; };
+$('jNomTxt').oninput = () => { const j = jeuCourant(); if(!j) return; j.nom = $('jNomTxt').textContent.replace(/\s+/g, ' ').trimStart(); changer(false); majNomJeu(j); };
 $('jNomTxt').onkeydown = e => { if(e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); $('jNomTxt').blur(); } };   // une seule ligne
-$('jNomTxt').onblur = () => { const j = jeuCourant(); if(!j) return; const v = (j.nom || '').trim(); if(v !== j.nom){ j.nom = v; changer(false); } $('jNomTxt').textContent = j.nom; $('jeuNom').textContent = j.nom || 'Sans nom'; };
+$('jNomTxt').onblur = () => { const j = jeuCourant(); if(!j) return; const v = (j.nom || '').trim(); if(v !== j.nom){ j.nom = v; changer(false); } $('jNomTxt').textContent = j.nom; majNomJeu(j); };
 $('jConcept').oninput = () => { const j = jeuCourant(); if(!j) return; j.concept = $('jConcept').value; changer(false); };
 
 /* ---------- Galerie photos ---------- */
