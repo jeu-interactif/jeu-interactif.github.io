@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 136300;
+const V_ATELIER = 136400;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7536,7 +7536,7 @@ async function dessinerPlan(j, demande){ if(PLAN.en) return; const H = histDe(j)
     const r = String(await appelIAFlux({model: 'claude-opus-5-5', max_tokens: 48000, system: PLAN_IA, messages: [{role: 'user', content: parts}]}));
     const m = r.match(/```json\s*([\s\S]*?)```/) || [0, r.slice(r.indexOf('{'), r.lastIndexOf('}') + 1)]; let S; try{ S = normPlan(JSON.parse(m[1])); }catch(e){ throw {m: iaCoupee ? 'le plan de Claude est trop long (coupé)' : 'le plan de Claude ne se lit pas'}; }
     if(!S.pieces.length) throw {m: 'le plan de Claude est vide'};
-    const ech = A && A.echange; j.plan = Object.assign(S, ech ? {echange: ech} : {}, A && !demande ? {} : A && A.images ? {images: A.images} : {}, A ? {avant: Object.assign({}, A, {avant: undefined})} : {}); if(j.plan.avant){ delete j.plan.avant.avant; delete j.plan.avant.echange; if(!(j.plan.avant.pieces || []).length) delete j.plan.avant; } PLAN.et = S.rdc || 0; if(Array.isArray(j.plan.echange)) j.plan.echange.push({qui: 'ia', texte: '✓ Voici le plan (' + S.pieces.length + ' lieux).', plan: JSON.parse(JSON.stringify({etages: S.etages, rdc: S.rdc, pieces: S.pieces, portes: S.portes, fenetres: S.fenetres, decors: S.decors}))}); planMaj(j.plan); changer(true); if(jOng === 'plan') rendreDiscussion();
+    const ech = A && A.echange; j.plan = Object.assign(S, ech ? {echange: ech} : {}, A && !demande ? {} : A && A.images ? {images: A.images} : {}, A && A.dehors ? {dehors: A.dehors} : {}, A ? {avant: Object.assign({}, A, {avant: undefined})} : {}); if(j.plan.avant){ delete j.plan.avant.avant; delete j.plan.avant.echange; if(!(j.plan.avant.pieces || []).length) delete j.plan.avant; } PLAN.et = S.rdc || 0; if(Array.isArray(j.plan.echange)) j.plan.echange.push({qui: 'ia', texte: '✓ Voici le plan (' + S.pieces.length + ' lieux).', plan: JSON.parse(JSON.stringify({etages: S.etages, rdc: S.rdc, pieces: S.pieces, portes: S.portes, fenetres: S.fenetres, decors: S.decors}))}); planMaj(j.plan); changer(true); if(jOng === 'plan') rendreDiscussion();
     etat('✓ Le plan est dessiné (' + S.pieces.length + ' lieux).' + (demande ? '' : ' Fais-le peindre étage par étage.'), 'ok'); }
   catch(e){ const t = 'Le plan n’a pas pu se faire : ' + ((e && e.m) || (e && e.pasCle ? 'il faut la clé IA' : e && e.status ? 'erreur ' + e.status : 'réessaie')) + '.'; etat(t, 'err'); if(j.plan && Array.isArray(j.plan.echange)){ j.plan.echange.push({qui: 'ia', texte: '⚠ ' + t}); changer(false); if(jOng === 'plan') rendreDiscussion(); } }
   finally { PLAN.en = ''; rendrePlan(); } }
@@ -7607,6 +7607,10 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) retu
     <h3 class="plan-t">Le plan peint par ChatGPT</h3>
     ${im ? `<div class="plan-peint"><img alt="" src="${esc(srcImage(im))}">${svgPlan(A, PLAN.et, {etiquettes: true})}</div>` : ''}
     <button type="button" class="petit" data-plan="peindre"${PLAN.en ? ' disabled' : ''}>${PLAN.en === 'peint' ? '⏳ ChatGPT peint le plan… (environ 1 min)' : im ? '↻ Le repeindre (~0,07 $)' : '🎨 ChatGPT le peint (~0,07 $)'}</button>
+    <h3 class="plan-t">Le bâtiment vu de dehors</h3>
+    ${A.dehors && Object.keys(A.dehors).length ? `<div class="plan-bat">${VUES_BAT.filter(v => A.dehors[v[0]]).map(v => { const x = trouver(P.images, A.dehors[v[0]]); return x ? `<figure><img alt="" src="${esc(srcImage(x))}"><figcaption>${esc(v[1])}</figcaption></figure>` : ''; }).join('')}</div>` : '<p class="plan-aide">Tiré du plan : chaque lieu devient un volume, avec ses toits, ses fenêtres, ses portes et les jardins autour. ChatGPT le repeint vu de dehors, pour l’image principale du jeu.</p>'}
+    <div class="plan-dem"><button type="button" class="petit" data-plan="batmaq">🧱 Voir la maquette (gratuit)</button><button type="button" class="petit" data-plan="bat"${BAT.en || PLAN.en ? ' disabled' : ''}>${BAT.en ? '⏳ ' + esc(BAT.en) : (A.dehors && Object.keys(A.dehors).length ? '↻ Le repeindre' : '🏰 ChatGPT le peint') + ' (5 vues, ~0,35 $)'}</button></div>
+    <div class="plan-bat" id="planBatMaq"></div>
     <h3 class="plan-t">Les lieux</h3><div class="plan-l">${A.pieces.filter(p => p.etage === PLAN.et).map(p => `<div class="plan-li${PLAN.sel === p.id ? ' sel' : ''}" data-planli="${esc(p.id)}"><span class="plan-c" style="background:${PLAN_COUL[p.sorte]}"></span><b contenteditable="true" data-plannom="${esc(p.id)}">${esc(p.nom)}</b><small>${p.l} × ${p.h} m${p.chap ? '' : ' · ajouté par Claude'} · ${A.portes.filter(o => o.piece === p.id || o.vers === p.id).length} porte(s), ${A.fenetres.filter(o => o.piece === p.id).length} fenêtre(s)${aRepeindre(p) ? (() => { const g = lieuxChatGPT().find(l => l.chap === p.chap); return ' · <span class="plan-rep">⚠ le plan a changé depuis ses images</span>' + (g ? ` <button type="button" class="petit" data-maqg="${esc(g.cle)}">↻ La repeindre</button>` : ''); })() : ''}</small></div>`).join('')}</div>`; }
 async function peindrePlan(j){ const A = j.plan; if(!A || PLAN.en) return; PLAN.en = 'peint'; rendrePlan(); const et = PLAN.et;
   try{ const svg = svgPlan(A, et, {noms: true}), img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
@@ -7617,6 +7621,73 @@ async function peindrePlan(j){ const A = j.plan; if(!A || PLAN.en) return; PLAN.
     A.images = Object.assign({}, A.images || {}, A.image && !(A.images || {})[0] ? {0: A.image} : {}, {[et]: im.id}); delete A.image; planMaj(A); changer(true); etat('✓ ChatGPT a peint le plan.', 'ok'); }
   catch(e){ etat('ChatGPT n’a pas pu peindre le plan : ' + ((e && e.m) || 'réessaie') + '.', 'err'); }
   finally { PLAN.en = ''; rendrePlan(); } }
+/* V124.124 (Luc, 21/12 : « à partir du plan, on puisse dessiner tout le bâtiment. Comme ça, on aurait des vues extérieures pour l'image principale avec le décor autour. Il faut démarrer à partir du plan ») :
+   le bâtiment entier en maquette 3D tirée du plan (chaque lieu = un volume de 4 m par niveau, toits d'ardoise en gradins, tours à toit pointu, fenêtres et portes du plan,
+   jardins, allées, arbres), photographié de dehors depuis 5 points, puis repeint par ChatGPT (« peins exactement la maquette »). */
+const VUES_BAT = [['face', 'La façade de l’entrée', 0], ['tq', 'Vue d’ensemble, de trois quarts, d’en haut', 0], ['est', 'Le côté est', 270], ['dos', 'L’arrière', 180], ['ouest', 'Le côté ouest', 90]];
+function batMaq(A){ const O = 100, HN = 4, B = [], rdc = A.rdc || 0, bx = (n, x, y, z, l, h, t, c) => { if(l > .02 && h > .02 && t > .02) B.push({n, x: x + O, y: y + O, z, l, h, t, c}); };
+  const bat = A.pieces.filter(p => p.sorte !== 'dehors' && p.etage >= rdc), dehors = A.pieces.filter(p => p.sorte === 'dehors');
+  const z0 = p => (p.etage - rdc) * HN, dessus = p => bat.some(q => q.etage === p.etage + 1 && dansPiece(q, p.x + p.l / 2, p.y + p.h / 2));
+  bat.forEach(p => { const z = z0(p), c = '#cdbd9c';
+    if(p.forme === 'ronde' || p.forme === 'octogone'){ const a = .29; bx('TOUR', p.x + p.l * a, p.y, z, p.l * (1 - 2 * a), p.h, HN, c); bx('TOUR', p.x, p.y + p.h * a, z, p.l, p.h * (1 - 2 * a), HN, c); bx('TOUR', p.x + p.l * .12, p.y + p.h * .12, z, p.l * .76, p.h * .76, HN, c); }
+    else bx('MUR', p.x, p.y, z, p.l, p.h, HN, c);
+    if(!dessus(p)){ const tour = p.forme === 'ronde' || p.forme === 'octogone', n = tour ? 6 : 4, s = Math.min(p.l, p.h) / 2 / (n + .5), dh = tour ? 1.1 : .75;
+      for(let k = 0; k < n; k++){ const e = -.3 + k * s; bx('TOIT', p.x + e, p.y + e, z + HN + k * dh, p.l - 2 * e, p.h - 2 * e, dh, '#4b505c'); } } });
+  const byId = {}; A.pieces.forEach(p => byId[p.id] = p);
+  const ouv = (f, haut, bas, c, n, sail) => { const r = byId[f.piece]; if(!r || r.sorte === 'dehors' || r.etage < rdc) return; const [a, b, cc, d] = murSeg(r, f.mur, f.d, f.largeur), z = z0(r) + bas, e = sail;
+    if(f.mur === 'N') bx(n, a, b - e, z, cc - a, e * 2, haut, c); else if(f.mur === 'S') bx(n, a, b - e, z, cc - a, e * 2, haut, c); else bx(n, a - e, b, z, e * 2, d - b, haut, c); };
+  (A.fenetres || []).forEach(f => ouv(f, 1.6, 1.1, '#6f9cc4', 'FENETRE', .12));
+  (A.portes || []).forEach(f => { const v = byId[f.vers]; if(v && v.sorte === 'dehors') ouv(f, 2.8, 0, '#6b4a2b', 'PORTE', .14); });
+  (A.decors || []).filter(d => d.etage === rdc || d.etage === 0).forEach(d => { const t = d.type;
+    if(t === 'arbre'){ bx('TRONC', d.x + d.l / 2 - .2, d.y + d.h / 2 - .2, 0, .4, .4, 2.6, '#6a4b30'); bx('ARBRE', d.x - .6, d.y - .6, 2.2, d.l + 1.2, d.h + 1.2, 3.4, '#4f7a3c'); bx('ARBRE', d.x, d.y, 5.4, d.l, d.h, 1.2, '#5b8645'); }
+    else if(t === 'buisson') bx('BUISSON', d.x, d.y, 0, d.l, d.h, 1.1, '#5d8a48');
+    else if(t === 'fontaine'){ bx('FONTAINE', d.x, d.y, 0, d.l, d.h, .6, '#a9a59c'); bx('FONTAINE', d.x + d.l * .4, d.y + d.h * .4, .6, d.l * .2, d.h * .2, 1, '#a9a59c'); }
+    else if(t === 'banc') bx('BANC', d.x, d.y, 0, d.l, d.h, .5, '#7a5b3a');
+    else if(t === 'haie' && d.points){ const P2 = d.points, w = (d.largeur || .8); for(let i = 1; i < P2.length; i++){ const [x1, y1] = P2[i - 1], [x2, y2] = P2[i], L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.ceil(L / .8));
+      for(let k = 0; k < n; k++){ const x = x1 + (x2 - x1) * (k + .5) / n, y = y1 + (y2 - y1) * (k + .5) / n; bx('HAIE', x - w / 2, y - w / 2, 0, w, w, 1.3, '#4c7a3a'); } } } });
+  const xs = bat.map(p => p.x), ys = bat.map(p => p.y), X0 = Math.min(...xs), X1 = Math.max(...bat.map(p => p.x + p.l)), Y0 = Math.min(...ys), Y1 = Math.max(...bat.map(p => p.y + p.h)), Hm = Math.max(...bat.map(p => z0(p))) + HN + 4;
+  const sol = (x, y) => { x -= O; y -= O; for(const d of (A.decors || [])){ if(!d.points || (d.type !== 'allee' && d.type !== 'massif')) continue; if(d.type === 'massif'){ if(dansPiece({forme: 'libre', contour: d.points}, x, y)) return [196, 128, 150]; continue; }
+      const w = (d.largeur || 1.5) / 2; for(let i = 1; i < d.points.length; i++){ const [x1, y1] = d.points[i - 1], [x2, y2] = d.points[i], L2 = (x2 - x1) ** 2 + (y2 - y1) ** 2 || 1, u = Math.max(0, Math.min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / L2)); if(Math.hypot(x - x1 - u * (x2 - x1), y - y1 - u * (y2 - y1)) < w) return [205, 192, 165]; } }
+    if(dehors.some(p => dansPiece(p, x, y))) return [124, 158, 88]; return [150, 172, 112]; };
+  return {B, sol, O, X0, X1, Y0, Y1, Hm, W: 2 * O + Math.max(X1, Y1) + 100}; }
+function batCam(S, k){ const cx = (S.X0 + S.X1) / 2 + S.O, cy = (S.Y0 + S.Y1) / 2 + S.O, lx = S.X1 - S.X0, ly = S.Y1 - S.Y0, f = 62, t = Math.tan(f * Math.PI / 360);
+  const D = (larg, prof) => larg / 2 / t * 1.18 + prof / 2;
+  if(k === 'face') return {x: cx, y: cy + D(lx, ly), z: 7, dir: 0, p: -7, fov: f};
+  if(k === 'dos') return {x: cx, y: cy - D(lx, ly), z: 7, dir: 180, p: -7, fov: f};
+  if(k === 'est') return {x: cx + D(ly, lx), y: cy, z: 7, dir: 270, p: -7, fov: f};
+  if(k === 'ouest') return {x: cx - D(ly, lx), y: cy, z: 7, dir: 90, p: -7, fov: f};
+  const d = Math.max(lx, ly) / 2 / t * 1.25; return {x: cx + d * .62, y: cy + d * .78, z: d * .62, dir: -38.5, p: -30, fov: f}; }
+async function photoBat(S, c0, W, H){ const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), I = g.createImageData(W, H), d = I.data, id = new Int32Array(W * H);
+  const M = {w: S.W, h: S.W, z: 400, blocs: S.B}, Bc = camB(c0, W / H), Ld = [.45, .6, .66];
+  S.B.forEach((b, i) => { b._i = i; const n = parseInt(b.c.slice(1), 16); b._rgb = [n >> 16 & 255, n >> 8 & 255, n & 255]; });
+  for(let j = 0; j < H; j++){ if(j % 16 === 0) await new Promise(r => setTimeout(r, 0));
+    for(let i = 0; i < W; i++){ const D = rayCam(Bc, (i + .5) / W, (j + .5) / H), h = lancer(M, Bc.C, D), k = j * W + i; let rgb, s = 1;
+      if(!h || (!h.bloc && !(h.n[2] > .5))){ const v = Math.max(0, D[2]); rgb = [168 - 60 * v, 196 - 40 * v, 222 - 10 * v]; id[k] = -1; }
+      else if(h.bloc){ rgb = h.bloc._rgb; id[k] = h.bloc._i; const n = h.n; s = .6 + .4 * Math.abs(n[0] * Ld[0] + n[1] * Ld[1] + n[2] * Ld[2]); }
+      else { rgb = S.sol(h.p[0], h.p[1]); id[k] = -2 - (rgb[0] + rgb[1]); }
+      d[k * 4] = rgb[0] * s; d[k * 4 + 1] = rgb[1] * s; d[k * 4 + 2] = rgb[2] * s; d[k * 4 + 3] = 255; } }
+  for(let j = 0; j < H - 1; j++) for(let i = 0; i < W - 1; i++){ const k = j * W + i; if(id[k] >= 0 && (id[k] !== id[k + 1] || id[k] !== id[k + W])){ d[k * 4] *= .45; d[k * 4 + 1] *= .45; d[k * 4 + 2] *= .45; } }
+  g.putImageData(I, 0, 0); return c; }
+const BAT = {en: ''};
+async function peindreBatiment(j){ const A = j.plan; if(!A || BAT.en || PLAN.en) return; const S = batMaq(A); if(!isFinite(S.X0)){ etat('Le plan n’a pas encore de bâtiment.', 'err'); return; }
+  const dehorsG = lieuxChatGPT().filter(g => g.sorte === 'dehors'), st = dehorsG.map(g => { const G = grilleLieu(g); return G.M[G.C[0] + '|' + ambBase(g.sorte)]; }).find(Boolean), imP = imPlan(A, A.rdc || 0);
+  const ch = (P.chapitres || []).find(x => /^Les lieux \(ChatGPT\)$/.test(x.nom || '')), D = Object.assign({}, A.dehors || {});
+  try{ const refSt = st ? await refOA(srcImage(st), 1024) : '', refP = imP ? await refOA(srcImage(imP), 1024) : '';
+    for(let n = 0; n < VUES_BAT.length; n++){ const [k, nom] = VUES_BAT[n]; BAT.en = 'La maquette du bâtiment, ' + nom.toLowerCase() + ' (' + (n + 1) + ' sur 5)…'; rendrePlan();
+      const cv = await photoBat(S, batCam(S, k), 1152, 768), mq = cv.toDataURL('image/jpeg', .9).split(',')[1];
+      BAT.en = 'ChatGPT peint ' + nom.toLowerCase() + ' (' + (n + 1) + ' sur 5, environ 1 min)…'; rendrePlan();
+      const pr = 'Images jointes : 1) la MAQUETTE 3D exacte du bâtiment entier du jeu « ' + (j.nom || '') + ' », vue de dehors : ' + nom.toLowerCase() + ' (des blocs : murs beiges = les murs en pierre, gradins gris foncé = les toits d’ardoise, toits en gradins pointus = toits coniques des tours, bleu = les fenêtres, brun = les portes, vert foncé = arbres, buissons et haies, vert clair = pelouse et prés, beige clair = les allées de gravier, rose = massifs de fleurs, ciel bleu)'
+        + (refSt ? ' ; 2) une vue déjà peinte du dehors de ce lieu : SEULEMENT pour le style, les matières, la pierre, la végétation, la lumière' : '') + (refP ? ' ; ' + (refSt ? 3 : 2) + ') le plan peint vu du dessus, pour comprendre le lieu' : '') + '.\n'
+        + 'Peins EXACTEMENT ce que montre la maquette, sous ce point de vue exact : chaque volume à sa place et à sa hauteur, chaque tour, chaque toit, chaque fenêtre et chaque porte là où elle est, les arbres, les allées et les jardins à leur place. Transforme les blocs en un vrai bâtiment élégant et majestueux : pierre, encadrements de fenêtres, toits d’ardoise bien pentus (pas en gradins), tours à toit conique, cheminées, perron devant la porte, du lierre par endroits. '
+        + 'Autour, le décor : les jardins du plan, puis des prés, des collines et une forêt au loin, un beau ciel. Le lieu : ' + String(j.concept || '').slice(0, 300).replace(/\s+/g, ' ') + '. Style : ' + styleTexte(j) + ' Aquarelle, comme l’illustration d’un livre, lumière douce de fin d’après-midi. Aucune personne, aucun texte, aucune lettre.';
+      const b64 = await imageOA(pr, [mq, refSt, refP].filter(Boolean), '1536x1024', 'opaque');
+      const im = await envoyerPrep(j, b64, ch ? ch.id : '', 'Le bâtiment — ' + nom, false, [1536, 1024, 360, 240]); D[k] = im.id; A.dehors = Object.assign({}, D); planMaj(A); changer(true); }
+    etat('✓ ChatGPT a peint le bâtiment vu de dehors.', 'ok'); }
+  catch(e){ etat('ChatGPT n’a pas pu peindre le bâtiment : ' + ((e && e.m) || 'réessaie') + '.', 'err'); }
+  finally { BAT.en = ''; rendrePlan(); } }
+async function voirMaqBat(j){ const A = j.plan; if(!A) return; const S = batMaq(A), z = $('planBatMaq'); if(!z) return; z.innerHTML = '<p class="plan-aide">⏳ La maquette…</p>';
+  const L = []; for(const [k, nom] of VUES_BAT){ const c = await photoBat(S, batCam(S, k), 480, 320); L.push(`<figure><img alt="" src="${c.toDataURL('image/jpeg', .85)}"><figcaption>${esc(nom)}</figcaption></figure>`); } z.innerHTML = L.join(''); }
+window.__bat = {batMaq, batCam, photoBat};
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-plan], [data-planet], [data-planli]'); if(!a || !a.closest('#jPlan')) return; const j = jeuCourant(); if(!j) return;
   if(a.dataset.planet != null){ PLAN.et = +a.dataset.planet; rendrePlan(); return; }
   if(a.dataset.planli){ if(ev.target.closest('[contenteditable]')) return; PLAN.sel = PLAN.sel === a.dataset.planli ? '' : a.dataset.planli; rendrePlan(); return; }
@@ -7624,7 +7695,8 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
   if(k === 'dessiner' || k === 'refaire') dessinerPlan(j);
   else if(k === 'changer'){ const t = ($('planDem') || {}).innerText || ''; if(!t.trim()){ etat('Écris d’abord ce que Claude doit changer.', 'err'); return; } dessinerPlan(j, t.trim()); }
   else if(k === 'avant' && j.plan && j.plan.avant){ const im = j.plan.images, im0 = j.plan.image; j.plan = Object.assign({}, j.plan.avant); if(im) j.plan.images = im; if(im0 && !j.plan.image) j.plan.image = im0; changer(true); rendrePlan(); }
-  else if(k === 'peindre') peindrePlan(j); }, true);
+  else if(k === 'peindre') peindrePlan(j);
+  else if(k === 'bat') peindreBatiment(j); else if(k === 'batmaq') voirMaqBat(j); }, true);
 document.addEventListener('input', ev => { const n = ev.target.closest && ev.target.closest('#jPlan [data-plannom]'); if(!n) return; const j = jeuCourant(), p = j && j.plan && j.plan.pieces.find(x => x.id === n.dataset.plannom); if(p){ p.nom = n.textContent.trim() || p.nom; changer(false); } });
 /* V124.75 (Luc : « un système qui permet de corriger le plan avec des gestes simples ») : toucher une pièce la choisit ; la glisser la déplace (avec son contour et ses décors) ;
    tirer son rond l'agrandit ; « Retirer » ; « ↶ Annuler mon geste » ; Claude sait laquelle est touchée. verifPlan dit ce qui ne tient pas debout. */
