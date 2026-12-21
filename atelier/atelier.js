@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 131800;
+const V_ATELIER = 131900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1167,6 +1167,9 @@ function fusionAjouts(dest, src){ let vu; try{ vu = new Set(JSON.parse(localStor
       (ps.elements || []).forEach(es => { if(!neuf('e:' + ps.id + '/' + es.id)) return; pd.elements = pd.elements || []; pd.elements.push(cl(es));
         ['tel', 'pc'].forEach(f => { const m = ps.mises && ps.mises[f] && ps.mises[f][es.id]; if(m){ pd.mises = pd.mises || {tel: {}, pc: {}}; pd.mises[f] = pd.mises[f] || {}; pd.mises[f][es.id] = cl(m); } }); n++; }); });
     (js.images || []).forEach(i => { if(neuf('ji:' + js.id + '/' + i)){ jd.images = jd.images || []; jd.images.push(i); n++; } });
+    /* V124.79 (Luc : « le plan n'apparaît pas ») : le plan le plus récent (ou le seul qui a des pièces) est gardé */
+    const pn = x => x && x.plan && (x.plan.pieces || []).length ? x.plan : null, ps = pn(js), pd = pn(jd);
+    if(ps && (!pd || (ps.maj || '') > (pd.maj || ''))){ const ech = jd.plan && jd.plan.echange; jd.plan = cl(ps); if(ech && ech.length > (jd.plan.echange || []).length) jd.plan.echange = ech; n++; }
     const casesD = casesDe(jd);
     casesDe(js).forEach(c => { if(!neuf(c.cle)) return; const d = casesD.find(x => x.ou === c.ou && x.id === c.id && x.k === c.k);
       if(d && !vu.has(d.cle)) return;   // les deux appareils ont changé cette case : le plus récent la garde
@@ -7481,7 +7484,7 @@ async function dessinerPlan(j, demande){ if(PLAN.en) return; const H = histDe(j)
     const r = String(await appelIAFlux({model: 'claude-opus-5-5', max_tokens: 48000, system: PLAN_IA, messages: [{role: 'user', content: parts}]}));
     const m = r.match(/```json\s*([\s\S]*?)```/) || [0, r.slice(r.indexOf('{'), r.lastIndexOf('}') + 1)]; let S; try{ S = normPlan(JSON.parse(m[1])); }catch(e){ throw {m: iaCoupee ? 'le plan de Claude est trop long (coupé)' : 'le plan de Claude ne se lit pas'}; }
     if(!S.pieces.length) throw {m: 'le plan de Claude est vide'};
-    const ech = A && A.echange; j.plan = Object.assign(S, ech ? {echange: ech} : {}, A && !demande ? {} : A && A.images ? {images: A.images} : {}, A ? {avant: Object.assign({}, A, {avant: undefined})} : {}); if(j.plan.avant){ delete j.plan.avant.avant; delete j.plan.avant.echange; if(!(j.plan.avant.pieces || []).length) delete j.plan.avant; } PLAN.et = S.rdc || 0; if(Array.isArray(j.plan.echange)) j.plan.echange.push({qui: 'ia', texte: '✓ Voici le plan (' + S.pieces.length + ' lieux).', plan: JSON.parse(JSON.stringify({etages: S.etages, rdc: S.rdc, pieces: S.pieces, portes: S.portes, fenetres: S.fenetres, decors: S.decors}))}); changer(true); if(jOng === 'plan') rendreDiscussion();
+    const ech = A && A.echange; j.plan = Object.assign(S, ech ? {echange: ech} : {}, A && !demande ? {} : A && A.images ? {images: A.images} : {}, A ? {avant: Object.assign({}, A, {avant: undefined})} : {}); if(j.plan.avant){ delete j.plan.avant.avant; delete j.plan.avant.echange; if(!(j.plan.avant.pieces || []).length) delete j.plan.avant; } PLAN.et = S.rdc || 0; if(Array.isArray(j.plan.echange)) j.plan.echange.push({qui: 'ia', texte: '✓ Voici le plan (' + S.pieces.length + ' lieux).', plan: JSON.parse(JSON.stringify({etages: S.etages, rdc: S.rdc, pieces: S.pieces, portes: S.portes, fenetres: S.fenetres, decors: S.decors}))}); planMaj(j.plan); changer(true); if(jOng === 'plan') rendreDiscussion();
     etat('✓ Le plan est dessiné (' + S.pieces.length + ' lieux).' + (demande ? '' : ' Fais-le peindre étage par étage.'), 'ok'); }
   catch(e){ const t = 'Le plan n’a pas pu se faire : ' + ((e && e.m) || (e && e.pasCle ? 'il faut la clé IA' : e && e.status ? 'erreur ' + e.status : 'réessaie')) + '.'; etat(t, 'err'); if(j.plan && Array.isArray(j.plan.echange)){ j.plan.echange.push({qui: 'ia', texte: '⚠ ' + t}); changer(false); if(jOng === 'plan') rendreDiscussion(); } }
   finally { PLAN.en = ''; rendrePlan(); } }
@@ -7557,7 +7560,7 @@ async function peindrePlan(j){ const A = j.plan; if(!A || PLAN.en) return; PLAN.
     const ref = c.toDataURL('image/jpeg', .9).split(',')[1], noms = A.pieces.filter(p => p.etage === et).map(p => p.nom + (p.sol ? ' (sol : ' + p.sol + ')' : '')).join(' ; ');
     const b64 = await imageOA('Peins EXACTEMENT ce plan d’architecte vu du dessus (le lieu du jeu « ' + (j.nom || '') + ' » : ' + String(j.concept || '').slice(0, 300).replace(/\s+/g, ' ') + '), comme la belle carte illustrée d’un jeu, à l’aquarelle, vue de dessus en coupe (sans toit ni plafond). Garde au centimètre près : chaque pièce à sa place et à sa taille, chaque mur, chaque porte (là où le mur est ouvert, avec son arc) et chaque fenêtre (les traits bleus), les tours rondes, les colonnes (petits ronds), les escaliers (les marches), les bassins, les arbres, les extérieurs (en pointillés) en herbe, pavés ou chemin, AUX FORMES SOUPLES ET VIVANTES (allées qui serpentent, massifs fleuris, buissons, arbres : jamais de bandes droites, ni grilles ni barrières entre eux), collés au bâtiment. Les meubles dessinés (rectangles bruns) sont à peindre EXACTEMENT à leur place, vus de dessus (tables, bureaux, bibliothèques, lits…), aucun autre. Les pièces : ' + noms + '. AUCUN texte, aucune lettre, aucun chiffre : les noms écrits sur le plan joint sont seulement pour toi, remplace-les par le décor. Rien d’ajouté, aucune pièce en plus, aucun personnage. Couleurs douces, sobre, sans dorures.' + (et > (A.rdc || 0) ? ' C’est un ÉTAGE (' + (A.etages[et] || 'étage') + ') : autour du bâtiment, PAS de jardin, pas d’herbe ni de chemin, seulement le fond uni couleur parchemin.' : et < (A.rdc || 0) ? ' C’est un SOUS-SOL (' + (A.etages[et] || 'sous-sol') + ') : sous terre, murs de pierre épais, aucune fenêtre sur un jardin ; autour, la terre ou le fond uni couleur parchemin.' : ''), [ref], '1536x1024', 'opaque');
     const ch = (P.chapitres || []).find(x => /^Les lieux \(ChatGPT\)$/.test(x.nom || '')), im = await envoyerPrep(j, b64, ch ? ch.id : '', 'Le plan — ' + (A.etages[et] || 'Rez-de-chaussée'), false, [1536, 1024, 360, 240]);
-    A.images = Object.assign({}, A.images || {}, A.image && !(A.images || {})[0] ? {0: A.image} : {}, {[et]: im.id}); delete A.image; changer(true); etat('✓ ChatGPT a peint le plan.', 'ok'); }
+    A.images = Object.assign({}, A.images || {}, A.image && !(A.images || {})[0] ? {0: A.image} : {}, {[et]: im.id}); delete A.image; planMaj(A); changer(true); etat('✓ ChatGPT a peint le plan.', 'ok'); }
   catch(e){ etat('ChatGPT n’a pas pu peindre le plan : ' + ((e && e.m) || 'réessaie') + '.', 'err'); }
   finally { PLAN.en = ''; rendrePlan(); } }
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-plan], [data-planet], [data-planli]'); if(!a || !a.closest('#jPlan')) return; const j = jeuCourant(); if(!j) return;
@@ -7571,6 +7574,7 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
 document.addEventListener('input', ev => { const n = ev.target.closest && ev.target.closest('#jPlan [data-plannom]'); if(!n) return; const j = jeuCourant(), p = j && j.plan && j.plan.pieces.find(x => x.id === n.dataset.plannom); if(p){ p.nom = n.textContent.trim() || p.nom; changer(false); } });
 /* V124.75 (Luc : « un système qui permet de corriger le plan avec des gestes simples ») : toucher une pièce la choisit ; la glisser la déplace (avec son contour et ses décors) ;
    tirer son rond l'agrandit ; « Retirer » ; « ↶ Annuler mon geste » ; Claude sait laquelle est touchée. verifPlan dit ce qui ne tient pas debout. */
+const planMaj = A => { if(A) A.maj = new Date().toISOString(); };
 const planCopie = A => JSON.stringify({etages: A.etages, rdc: A.rdc, pieces: A.pieces, portes: A.portes, fenetres: A.fenetres, decors: A.decors, note: A.note});
 function planNoter(A){ PLAN.hist.push(planCopie(A)); if(PLAN.hist.length > 40) PLAN.hist.shift(); }
 const dansBoite = (p, x, y) => x >= p.x && x <= p.x + p.l && y >= p.y && y <= p.y + p.h;
@@ -7602,14 +7606,14 @@ document.addEventListener('pointerdown', ev => { const hr = ev.target.closest &&
       D.forEach(o => { o.d.x = +(o.x + ddx).toFixed(2); o.d.y = +(o.y + ddy).toFixed(2); if(o.pts) o.d.points = o.pts.map(([x, y]) => [+(x + ddx).toFixed(2), +(y + ddy).toFixed(2)]); }); }
     dessin(); };
   const fin = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', fin);
-    if(bouge){ PLAN.hist.push(avant); if(PLAN.hist.length > 40) PLAN.hist.shift(); if(hr){ (A.portes || []).concat(A.fenetres || []).forEach(o => { if(o.piece !== p.id) return; const L = o.mur === 'N' || o.mur === 'S' ? p.l : p.h; o.d = Math.max(0, Math.min(o.d, +(L - o.largeur).toFixed(2))); }); } changer(true); }
+    if(bouge){ PLAN.hist.push(avant); if(PLAN.hist.length > 40) PLAN.hist.shift(); if(hr){ (A.portes || []).concat(A.fenetres || []).forEach(o => { if(o.piece !== p.id) return; const L = o.mur === 'N' || o.mur === 'S' ? p.l : p.h; o.d = Math.max(0, Math.min(o.d, +(L - o.largeur).toFixed(2))); }); } planMaj(A); changer(true); }
     rendrePlan(); };
   addEventListener('pointermove', mv); addEventListener('pointerup', fin); }, true);
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('#jPlan [data-plang]'); if(!a) return; ev.preventDefault(); const j = jeuCourant(), A = j && j.plan; if(!A) return; const k = a.dataset.plang;
   if(k === 'grand'){ PLAN.grand = !PLAN.grand; }
   else if(k === 'lacher'){ PLAN.sel = ''; PLAN.retirer = ''; }
-  else if(k === 'retirer'){ if(PLAN.retirer !== PLAN.sel){ PLAN.retirer = PLAN.sel; rendrePlan(); return; } planNoter(A); const id = PLAN.sel; A.pieces = A.pieces.filter(p => p.id !== id); A.portes = (A.portes || []).filter(o => o.piece !== id && o.vers !== id); A.fenetres = (A.fenetres || []).filter(o => o.piece !== id); PLAN.sel = PLAN.retirer = ''; changer(true); etat('Pièce retirée ✓ (↶ pour la remettre)', 'ok'); }
-  else if(k === 'annuler' && PLAN.hist.length){ const o = JSON.parse(PLAN.hist.pop()); Object.assign(A, o); if(PLAN.sel && !A.pieces.some(p => p.id === PLAN.sel)) PLAN.sel = ''; changer(true); etat('Geste annulé ✓', 'ok'); }
+  else if(k === 'retirer'){ if(PLAN.retirer !== PLAN.sel){ PLAN.retirer = PLAN.sel; rendrePlan(); return; } planNoter(A); const id = PLAN.sel; A.pieces = A.pieces.filter(p => p.id !== id); A.portes = (A.portes || []).filter(o => o.piece !== id && o.vers !== id); A.fenetres = (A.fenetres || []).filter(o => o.piece !== id); PLAN.sel = PLAN.retirer = ''; planMaj(A); changer(true); etat('Pièce retirée ✓ (↶ pour la remettre)', 'ok'); }
+  else if(k === 'annuler' && PLAN.hist.length){ const o = JSON.parse(PLAN.hist.pop()); Object.assign(A, o); if(PLAN.sel && !A.pieces.some(p => p.id === PLAN.sel)) PLAN.sel = ''; planMaj(A); changer(true); etat('Geste annulé ✓', 'ok'); }
   else if(k === 'corriger'){ const V = verifPlan(A); if(V.length) dessinerPlan(j, 'Corrige ces défauts (et seulement eux) : ' + V.join(' ; ') + '. Un escalier est un décor DANS une pièce (le hall), son arrivée sous une pièce du niveau du dessus ; un extérieur ne recouvre jamais une pièce : il l’entoure.'); return; }
   rendrePlan(); }, true);
 function planPourPiece(chap){ const j = jeuCourant(), A = j && j.plan; if(!A) return ''; const r = A.pieces.find(p => p.chap === chap); if(!r) return '';
