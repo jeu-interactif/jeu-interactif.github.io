@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 136500;
+const V_ATELIER = 136600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -13064,7 +13064,8 @@ async function rendreCompteJ(){
   h += lignes ? '<div class="lien-table lien-resume" role="table">' + lignes + '</div>' : '<p class="aide">Rien encore, ni envoyé, ni dans le jeu.</p>';
   if(!id) h += '<p class="aide">Rien d’envoyé par la personne : rattache le jeu à son compte (plus haut), ou ouvre une demande reçue (☰ ➜ Les jeux demandés par les utilisateurs).</p>';
   else if(!k || !k.reponses) h += '<p class="aide">La personne n’a encore rien envoyé : ce qui est dans le jeu est montré ci-dessus.</p>';
-  else { const maj = MAJ_PF[id] || 0, recu = maj ? 'Reçues le ' + dateCourte(new Date(maj).toISOString()) : '', pris = o.maj ? 'dans le jeu depuis le ' + dateCourte(new Date(o.maj).toISOString()) : 'pas encore dans le jeu';
+  else { const maj = MAJ_PF[id] || 0, recu = dateFr(o.date) ? 'Remplies le ' + dateCourte(new Date(o.date).toISOString()) : maj ? 'Reçues le ' + dateCourte(new Date(maj).toISOString()) : '',   // V124.126 (Luc : « c'est le moment où l'élément a été rempli […] il ne faut pas donner une fausse réponse ») : la date de la demande, pas celle de la dernière écriture sur le serveur
+      pris = o.maj ? 'dans le jeu depuis le ' + dateCourte(new Date(o.maj).toISOString()) : 'pas encore dans le jeu';
     const neuves = maj && (!o.maj || maj > o.maj);
     h += `<p class="lien-recu">${esc([recu, pris].filter(Boolean).join(' · '))}</p>` + (neuves ? `<p class="lien-neuf">✦ De nouvelles réponses sont arrivées${maj ? ' le ' + esc(dateCourte(new Date(maj).toISOString())) : ''}.</p>` : '')
       + `<div class="rangee"><button type="button" class="petit${neuves ? ' principal' : ''}" data-lc="prendre">${neuves || !o.maj ? 'Reprendre les nouvelles réponses' : 'Reprendre ses réponses'}</button></div>`;
