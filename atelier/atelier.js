@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 129700;
+const V_ATELIER = 129800;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -6814,6 +6814,8 @@ function sujetDS(j, H, id){   // ce dont on parle au milieu : sa conversation, s
     ops: x => lireEnigmes(x).filter(e => e && e.titre && !H.enigmes.some(y => memeNom(y.titre, e.titre))).map(e => ({op: 'ajouter_enigme', enigme: e})), ok: () => 'Les propositions d’énigmes sont prêtes'};
   if(id === 'enigmesH'){ const e = enigmeSel(H); return e && {L: e.echange, tag: 'enigme', sys: () => systemeEnig(j, H, e), re: ENIG_DEB,
     poser: x => { const o = lireJSON(x); return o && poserEnigme(e, o) ? {enigme: JSON.stringify(o)} : null; }, ok: () => 'L’énigme ' + (H.enigmes.indexOf(e) + 1) + ' est à jour ✓'}; }
+  if(id === 'plan'){ if(!j.plan || typeof j.plan !== 'object') j.plan = {etages: ['Rez-de-chaussée'], pieces: [], portes: [], fenetres: [], decors: [], note: ''}; if(!Array.isArray(j.plan.echange)) j.plan.echange = [];   // V124.58 : le plan, avec l'IA au milieu (Luc)
+    return {L: j.plan.echange, tag: 'plan', sys: () => systemePlan(j), re: /<plan>([\s\S]*?)(<\/plan>|$)/i, poser: x => { const t = String(x || '').trim(); if(!t) return null; dessinerPlan(j, t); return {liste: '', tag: 'plan'}; }, ok: () => 'Claude dessine le plan d’après tes photos (2 à 4 min) : il s’affiche à droite.'}; }
   if(id === 'videos') return {L: H.vidchange, tag: 'videos', sys: () => systemeVideos(j, H), re: /<videos>([\s\S]*?)(<\/videos>|$)/i,
     poser: x => { const o = lireJSON(x); const r = o && poserVideos(H, o) ? {liste: JSON.stringify(o), tag: 'videos'} : null; if(r) apercusAuto(j); return r; }, /* V109 (point 24) : leurs aperçus */ ok: () => 'Les vidéos : à jour ✓'};   // V94
   if(id === 'images') return {L: H.vechange, tag: 'images', sys: () => systemeImages(j, H), re: /<images>([\s\S]*?)(<\/images>|$)/i,
@@ -6823,8 +6825,8 @@ function sujetDS(j, H, id){   // ce dont on parle au milieu : sa conversation, s
     poser: x => poserListe(H, L, lireListe(x, L)) ? {liste: x, tag: L.tag} : null, ok: () => L.titre + ' : à jour ✓'};
   return {L: H.echange, tag: 'histoire', sys: () => systemeHist(j, H), re: HIST_DEB, poser: x => { H.histoire = x; return {histoire: x}; }, ok: () => 'L’histoire est à jour ✓'};
 }
-const MAJ_DS = m => m.histoire ? '↻ L’histoire générale est mise à jour.' : m.enigme ? '↻ L’énigme est mise à jour.' : m.liste ? (m.tag === 'concept' ? '↻ Le concept est mis à jour.' : m.tag === 'videos' ? '↻ Les vidéos sont mises à jour.' : m.tag === 'personnages' ? LST.persosH.maj : m.tag === 'images' ? '↻ Les demandes d’images sont mises à jour.' : LST.tableauxH.maj) : '';
-const rendreSujet = () => { if(jOng === 'concept') rendreJeu(); else if(jOng === 'videos') rendreVideosJ(); else if(jOng === 'enigmesH') rendreEnigmesIA(); else if(jOng === 'images') rendreImagesH(); else if(LST[jOng]) rendreListeH(jOng); else rendreHistoireIA(); };
+const MAJ_DS = m => m.histoire ? '↻ L’histoire générale est mise à jour.' : m.enigme ? '↻ L’énigme est mise à jour.' : m.liste ? (m.tag === 'concept' ? '↻ Le concept est mis à jour.' : m.tag === 'videos' ? '↻ Les vidéos sont mises à jour.' : m.tag === 'personnages' ? LST.persosH.maj : m.tag === 'images' ? '↻ Les demandes d’images sont mises à jour.' : m.tag === 'plan' ? '✏ Claude dessine le plan : il arrive à droite.' : LST.tableauxH.maj) : '';
+const rendreSujet = () => { if(jOng === 'plan') rendrePlan(); else if(jOng === 'concept') rendreJeu(); else if(jOng === 'videos') rendreVideosJ(); else if(jOng === 'enigmesH') rendreEnigmesIA(); else if(jOng === 'images') rendreImagesH(); else if(LST[jOng]) rendreListeH(jOng); else rendreHistoireIA(); };
 var iaCtrl = null;   // V104 (point 2) : la réponse en cours ; un nouvel envoi l'arrête et la demande repart, avec le complément
 const CHAP_IA = id => '\n(Chapitre de l’atelier : ' + id + ')';
 async function envoyerDS(texte, auto){ const j = jeuCourant(); if(!j) return; const H = histDe(j), t = String(texte || '').trim(); if(!t) return;
@@ -6972,7 +6974,7 @@ $('dsMicro').onclick = () => { if(dictee){ arreterDictee(); return; } if(!RECO) 
   dictee = d; try{ r.start(); }catch(e){ dictee = null; return; }
   boutonDictee('rec'); ondeDictee(d); $('dsMsg').focus(); };
 if($('dsAnnulD')) $('dsAnnulD').onclick = () => arreterDictee(true);   // V104
-function majDiscussion(){ const d = onglet === 'jeu' && (jOng === 'concept' || jOng === 'videos' || jOng === 'histoire' || jOng === 'enigmesH' || !!(LST && LST[jOng]) || jOng === 'images') && !!jeuCourant();   // V91 : aussi les énigmes (V92 : les personnages, les tableaux)   // V90 : sur « Le jeu », pas de téléphone ; l'histoire : l'échange au milieu
+function majDiscussion(){ const d = onglet === 'jeu' && (jOng === 'concept' || jOng === 'plan' || jOng === 'videos' || jOng === 'histoire' || jOng === 'enigmesH' || !!(LST && LST[jOng]) || jOng === 'images') && !!jeuCourant();   // V91 : aussi les énigmes (V92 : les personnages, les tableaux)   // V90 : sur « Le jeu », pas de téléphone ; l'histoire : l'échange au milieu
   if(d && mode === 'essayer') choisirMode('modifier');
   $('app').classList.toggle('ds-on', d); $('app').classList.toggle('jeu-large', onglet === 'jeu' && !d && jOng !== 'compte' && !!jeuCourant()); $('discussion').hidden = !d;   /* V110 (Luc) : « Le jeu de l'utilisateur » dans la colonne de droite, l'aperçu au milieu */
   if(!d) arreterDictee(); else rendreDiscussion(); }
@@ -7417,6 +7419,11 @@ const PLAN_IA = ['Tu es l’architecte de l’atelier de jeux de Luc. Tu dessine
   'RÈGLES : 1) Chaque lieu donné a SA pièce (chap = son id). 2) Des pièces voisines partagent leur mur, sans se chevaucher ; une porte entre deux pièces est écrite UNE fois. 3) Ajoute vestibule, galeries, couloirs, escaliers (escalier d’honneur, colimaçon dans une tour) pour circuler comme le raconte l’histoire. 4) Fenêtres seulement sur un mur qui donne dehors (ou sur une cour). 5) Plusieurs étages si l’histoire le demande, chaque escalier au même endroit à chaque étage ; les extérieurs seulement au rez-de-chaussée. 6) Des tailles vraies : porte 1 à 1,4 m (portail d’entrée 2,5 m), couloir 2,5 à 4 m, vestibule 8 × 10 m.'].join('\n');
 const PLAN_COUL = {piece: '#ead9b8', couloir: '#d8cbb0', escalier: '#cdbb98', dehors: '#c9d6b4'};
 const PLAN = {et: 0, en: '', sel: '', maq: {}};
+function systemePlan(j){ const A = j.plan || {}, R = (A.pieces || []);
+  return ['Tu es Claude, l’architecte de l’atelier de jeux de Luc. Tu parles avec Luc du PLAN DES LIEUX de son jeu « ' + j.nom + ' » (vu de dessus, montré à droite) : comment les pièces s’emboîtent, le vestibule d’entrée, les escaliers, les tours, les extérieurs, les portes et les fenêtres. Le plan reprend au maximum les pièces déjà dessinées (leurs photos) ; tout reste modifiable ensuite.',
+    R.length ? 'Le plan actuel : ' + JSON.stringify({etages: A.etages, pieces: R.map(p => ({id: p.id, nom: p.nom, etage: p.etage, sorte: p.sorte, forme: p.forme, x: p.x, y: p.y, l: p.l, h: p.h})), portes: (A.portes || []).length, fenetres: (A.fenetres || []).length, note: A.note}) : 'Il n’y a pas encore de plan.',
+    'Lieux du jeu (dans « Les images ») : ' + lieuxChatGPT().map(g => g.nom).join(', ') + '.',
+    'Réponds en français, court, avec « tu ». Quand Luc veut que le plan soit dessiné ou changé, dis en une phrase ce que tu vas faire, puis écris la consigne pour l’architecte dans <plan>…</plan> (précise : quoi, où, quelle taille). Claude le redessine alors d’après les photos des lieux (environ 0,40 $ ; dis-le la première fois). Sans changement demandé, pas de balise.'].join('\n'); }
 const murSeg = (r, m, d, w) => m === 'N' ? [r.x + d, r.y, r.x + d + w, r.y] : m === 'S' ? [r.x + d, r.y + r.h, r.x + d + w, r.y + r.h] : m === 'E' ? [r.x + r.l, r.y + d, r.x + r.l, r.y + d + w] : [r.x, r.y + d, r.x, r.y + d + w];
 function normPlan(S){ const n = v => Math.round((+v || 0) * 100) / 100, M = ['N', 'E', 'S', 'O'];
   const pieces = (Array.isArray(S.pieces) ? S.pieces : []).filter(p => p && +p.l > 0 && +p.h > 0).map((p, i) => ({id: String(p.id || 'p' + (i + 1)), nom: String(p.nom || 'Pièce'), chap: String(p.chap || ''), sorte: PLAN_COUL[p.sorte] ? p.sorte : 'piece', forme: ['ronde', 'octogone'].includes(p.forme) ? p.forme : 'rect', rot: [90, 180, 270].includes(+p.rot) ? +p.rot : 0, etage: Math.max(0, Math.round(+p.etage || 0)), x: n(p.x), y: n(p.y), l: n(p.l), h: n(p.h), sol: String(p.sol || ''),
@@ -7441,12 +7448,13 @@ async function lieuxPourPlan(){ const parts = [];
 async function dessinerPlan(j, demande){ if(PLAN.en) return; const H = histDe(j), A = j.plan;
   PLAN.en = demande ? 'Claude change le plan…' : 'Claude regarde les photos de chaque lieu et dessine le plan… (2 à 4 min)'; rendrePlan();
   try{ const parts = [{type: 'text', text: 'Le jeu : « ' + j.nom + ' ».\nSon histoire : ' + String(H.histoire || j.concept || '').slice(0, 3000) + '\n\nSes lieux, déjà dessinés un par un :'}].concat(await lieuxPourPlan());
-    if(demande && A) parts.push({type: 'text', text: 'Voici le plan actuel :\n```json\n' + JSON.stringify({nom: A.nom, etages: A.etages, pieces: A.pieces, portes: A.portes, fenetres: A.fenetres, decors: A.decors, note: A.note}) + '\n```\nChange SEULEMENT ce que demande Luc, garde tout le reste à l’identique : ' + demande});
-    else parts.push({type: 'text', text: 'Dessine le plan de tous ces lieux.'});
+    if(demande && !(A && (A.pieces || []).length)) parts.push({type: 'text', text: 'Ce que demande Luc : ' + demande});
+    if(demande && A && (A.pieces || []).length) parts.push({type: 'text', text: 'Voici le plan actuel :\n```json\n' + JSON.stringify({nom: A.nom, etages: A.etages, pieces: A.pieces, portes: A.portes, fenetres: A.fenetres, decors: A.decors, note: A.note}) + '\n```\nChange SEULEMENT ce que demande Luc, garde tout le reste à l’identique : ' + demande});
+    if(!(demande && A && (A.pieces || []).length)) parts.push({type: 'text', text: 'Dessine le plan de tous ces lieux.'});
     const r = String(await appelIA({model: 'claude-opus-5-5', max_tokens: 32000, system: PLAN_IA, messages: [{role: 'user', content: parts}]}));
     const m = r.match(/```json\s*([\s\S]*?)```/) || [0, r.slice(r.indexOf('{'), r.lastIndexOf('}') + 1)]; let S; try{ S = normPlan(JSON.parse(m[1])); }catch(e){ throw {m: 'le plan de Claude ne se lit pas'}; }
     if(!S.pieces.length) throw {m: 'le plan de Claude est vide'};
-    j.plan = Object.assign(S, A && !demande ? {} : A && A.images ? {images: A.images} : {}, A ? {avant: Object.assign({}, A, {avant: undefined})} : {}); if(j.plan.avant) delete j.plan.avant.avant; PLAN.et = 0; changer(true);
+    const ech = A && A.echange; j.plan = Object.assign(S, ech ? {echange: ech} : {}, A && !demande ? {} : A && A.images ? {images: A.images} : {}, A ? {avant: Object.assign({}, A, {avant: undefined})} : {}); if(j.plan.avant){ delete j.plan.avant.avant; delete j.plan.avant.echange; if(!(j.plan.avant.pieces || []).length) delete j.plan.avant; } PLAN.et = 0; changer(true);
     etat('✓ Le plan est dessiné (' + S.pieces.length + ' lieux).' + (demande ? '' : ' Fais-le peindre étage par étage.'), 'ok'); }
   catch(e){ etat('Le plan n’a pas pu se faire : ' + ((e && e.m) || (e && e.pasCle ? 'il faut la clé IA' : 'réessaie')) + '.', 'err'); }
   finally { PLAN.en = ''; rendrePlan(); } }
@@ -7483,9 +7491,9 @@ function svgPlan(A, et, opt){ const o = opt || {}, R = A.pieces.filter(p => p.et
   return s + '</svg>'; }
 const imPlan = (A, et) => { const id = (A.images || {})[et] || (et === 0 ? A.image : ''); return id ? trouver(P.images, id) : null; };   // une peinture par étage
 function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) return; const A = j.plan, im = A && imPlan(A, PLAN.et);
-  if(A && !PLAN.maqOk){ PLAN.maqOk = true; Promise.all(A.pieces.filter(p => p.chap).map(p => maqPlan(p.chap))).then(() => rendrePlan()); }
+  if(A && (A.pieces || []).length && !PLAN.maqOk){ PLAN.maqOk = true; Promise.all(A.pieces.filter(p => p.chap).map(p => maqPlan(p.chap))).then(() => rendrePlan()); }
   const nb = lieuxChatGPT().length;
-  if(!A){ z.innerHTML = `<p class="plan-aide">Le plan, vu de dessus, de tous les lieux du jeu (${nb} lieu${nb > 1 ? 'x' : ''} dans « Les images »). Claude le dessine comme une maquette : chaque pièce à sa place, ses portes, ses fenêtres, les couloirs pour circuler. Ensuite ChatGPT le peint, et chaque pièce suivra ce plan (ses portes et fenêtres) : tout raccorde.</p><button type="button" class="petit plan-go" data-plan="dessiner"${PLAN.en ? ' disabled' : ''}>${PLAN.en ? '⏳ ' + esc(PLAN.en) : '✏ Claude dessine le plan d’après les photos des lieux (~0,40 $)'}</button>`; return; }
+  if(!A || !(A.pieces || []).length){ z.innerHTML = `<p class="plan-aide">Le plan, vu de dessus, de tous les lieux du jeu (${nb} lieu${nb > 1 ? 'x' : ''} dans « Les images »). Claude le dessine comme une maquette : chaque pièce à sa place, ses portes, ses fenêtres, les couloirs pour circuler. Ensuite ChatGPT le peint, et chaque pièce suivra ce plan (ses portes et fenêtres) : tout raccorde.</p><button type="button" class="petit plan-go" data-plan="dessiner"${PLAN.en ? ' disabled' : ''}>${PLAN.en ? '⏳ ' + esc(PLAN.en) : '✏ Claude dessine le plan d’après les photos des lieux (~0,40 $)'}</button>`; return; }
   const E = A.etages.length > 1 ? `<div class="plan-et">${A.etages.map((n, i) => `<button type="button" class="petit${i === PLAN.et ? ' on' : ''}" data-planet="${i}">${esc(n)}</button>`).join('')}</div>` : '';
   z.innerHTML = `${E}<div class="plan-boite">${svgPlan(A, PLAN.et)}</div>
     <p class="plan-aide">Glisse une pièce pour la déplacer. ${esc(A.note)}</p>
