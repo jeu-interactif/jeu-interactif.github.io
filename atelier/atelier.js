@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 136000;
+const V_ATELIER = 136100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -6412,7 +6412,7 @@ function rendreJeu(){
   if(j.enLigne) brancherPartage(j, a);
   $('finaliser').textContent = j.enLigne ? 'Mettre à jour le jeu en ligne' : 'Mettre ce jeu en ligne';
   $('jSuppr').onclick = () => demander('Es-tu sûr de retirer ce jeu de l\'atelier ?',
-    '« ' + (j.nom || 'Sans nom') + ' » sera gardé dans « Jeux supprimés », dans le menu ☰ : tu pourras le reprendre.' + (j.enLigne ? ' Sa page en ligne reste.' : ''),
+    '« ' + (j.nom || 'Sans nom') + ' » ira dans « Les jeux supprimés », en bas de « Choisir un autre jeu » : tu pourras le remettre.' + (j.enLigne ? ' Sa page en ligne reste.' : ''),
     'Oui, le retirer', () => retirerJeu(j));
 }
 /* ---------- V86 : le jeu, mis en page comme une page (Luc, 09/12 : « le nom du jeu à la place de « Accueil » […] la ligne d'onglets déroulante comme « Fond, Images,
@@ -10991,23 +10991,24 @@ function dicterDans(c, b){ if(dicteeC){ try{ dicteeC.stop(); }catch(e){} dicteeC
 /* ---------- les jeux supprimés (V13, Luc le 05/12) : « Retirer ce jeu » le range dans « Jeux supprimés » (menu ☰), d'où on peut le remettre ;
    l'effacer de là l'efface pour de bon. Une question avant chacun des deux. ---------- */
 function supprimerJeuDemande(j){   // V88 (Luc : « Il y a la proposition renommer, par contre, il n'y a pas la proposition supprimer. Il la faudrait. »)
-  demander('Es-tu sûr de supprimer ce jeu ?', '« ' + (j.nom || 'Sans nom') + ' » sera gardé dans « Jeux supprimés », dans le menu ☰ : tu pourras le reprendre.' + (j.enLigne ? ' Sa page en ligne reste.' : ''), 'Oui, le supprimer', () => retirerJeu(j));
+  demander('Es-tu sûr de supprimer ce jeu ?', '« ' + (j.nom || 'Sans nom') + ' » ira dans « Les jeux supprimés », en bas de « Choisir un autre jeu » : tu pourras le remettre.' + (j.enLigne ? ' Sa page en ligne reste.' : ''), 'Oui, le supprimer', () => retirerJeu(j));
 }
 function retirerJeu(j){
   const i = P.jeux.indexOf(j); if(i < 0) return;
   P.jeux.splice(i, 1); P.corbeille.unshift({quand: new Date().toISOString(), jeu: j});
-  sel.jeu = ''; verifierSelection(); changer(true); rendreCote(); rendreMenu(); choisirOnglet('bienvenue');
-  etat('« ' + (j.nom || 'Sans nom') + ' » est dans « Jeux supprimés » (menu ☰).' + (j.enLigne ? ' Sa page en ligne reste.' : ''), 'ok'); setTimeout(montrerEtat, 5000);
+  const ouvert = sel.jeu === j.id;   // V124.121 : supprimer un autre jeu (depuis « Choisir un autre jeu ») ne ferme pas celui qui est ouvert
+  if(ouvert){ sel.jeu = ''; verifierSelection(); } changer(true); rendreCote(); rendreMenu(); listeMenuJeux(); if(ouvert) choisirOnglet('bienvenue');
+  etat('« ' + (j.nom || 'Sans nom') + ' » est dans « Les jeux supprimés » (en bas de « Choisir un autre jeu »).' + (j.enLigne ? ' Sa page en ligne reste.' : ''), 'ok'); setTimeout(montrerEtat, 5000);
 }
 function remettreJeu(x){
   const i = P.corbeille.indexOf(x); if(i < 0) return;
-  P.corbeille.splice(i, 1); P.jeux.push(x.jeu); changer(false); fermerMenu(); ouvrirJeu(x.jeu.id); rendreMenu();
+  P.corbeille.splice(i, 1); P.jeux.push(x.jeu); changer(false); fermerChoix(); ouvrirJeu(x.jeu.id); rendreMenu(); listeMenuJeux(); garderMenu();
 }
-function effacerJeu(x){ const i = P.corbeille.indexOf(x); if(i < 0) return; P.corbeille.splice(i, 1); changer(false); rendreMenu(); }
+function effacerJeu(x){ const i = P.corbeille.indexOf(x); if(i < 0) return; P.corbeille.splice(i, 1); changer(false); rendreMenu(); listeMenuJeux(); }
 $('mCorbeille').onclick = () => { const o = $('mCorbeille').getAttribute('aria-expanded') !== 'true'; $('mCorbeille').setAttribute('aria-expanded', String(o)); $('mCorbeilleListe').hidden = !o; };
 function rendreCorbeille(){
   const cb = P.corbeille || [], l = $('mCorbeilleListe');
-  $('mCorbeille').hidden = !cb.length; $('mCorbeilleNb').textContent = cb.length ? String(cb.length) : '';
+  $('mCorbeille').hidden = true; $('mCorbeilleNb').textContent = cb.length ? String(cb.length) : '';
   l.hidden = !cb.length || $('mCorbeille').getAttribute('aria-expanded') !== 'true';
   l.innerHTML = cb.map((x, i) => `<div class="menu-suppr"><span>${esc(x.jeu.nom || 'Sans nom')}<small>${x.quand ? 'retiré le ' + esc(dateCourte(x.quand)) : ''}</small></span><button type="button" class="petit" data-r="${i}">Remettre</button><button type="button" class="petit danger" data-x="${i}">Effacer</button></div>`).join('');
   l.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => remettreJeu(cb[+b.dataset.r]); });
@@ -12229,8 +12230,23 @@ function listeMenuJeux(){
     h += `<section class="cj-zone" data-cjz="${zn}"><p class="m-ch">${esc(titre)} <small class="cj-nb">${V.length}${V.length !== L.length ? ' sur ' + L.length : ''}</small></p>`
       + `<div class="cj-filtres">${puce(zn, 'etat')}${puce(zn, 'joueurs')}${puce(zn, 'type')}${prive ? puce(zn, 'qui', quis) : ''}${aF ? `<button type="button" class="cj-f cj-tout" data-cjtout="${zn}">✕ Tout montrer</button>` : ''}</div>`
       + (V.length ? V.map(x => ligne(zn, x)).join('') : `<p class="m-rien">${L.length ? 'Aucun jeu avec ces filtres.' : 'Aucun jeu ici.'}</p>`) + '</section>'; });
+  /* V124.121 (Luc, 21/12 : « une zone de poubelle […] juste en bas, les jeux supprimés […] toujours avec des filtres par date de suppression ») : les plus récents d'abord */
+  const QF = [['', 'Tous'], ['jour', 'Aujourd’hui'], ['7', 'Les 7 derniers jours'], ['30', 'Les 30 derniers jours'], ['vieux', 'Il y a plus de 30 jours']];
+  const CB = (P.corbeille || []).filter(x => x && x.jeu);
+  { const f = cjf('corb', 'quand'), maintenant = Date.now(), jours = x => (maintenant - (Date.parse(x.quand) || 0)) / 864e5;
+    const D = CB.slice().sort((a, b) => (Date.parse(b.quand) || 0) - (Date.parse(a.quand) || 0)).filter(x => !f || (f === 'jour' ? new Date(x.quand).toDateString() === new Date().toDateString() : f === '7' ? jours(x) <= 7 : f === '30' ? jours(x) <= 30 : jours(x) > 30));
+    h += `<section class="cj-zone cj-corb"><p class="m-ch">🗑 Les jeux supprimés <small class="cj-nb">${D.length}${D.length !== CB.length ? ' sur ' + CB.length : ''}</small></p>`
+      + `<div class="cj-filtres"><button type="button" class="cj-f${f ? ' actif' : ''}" data-cjq="1">Supprimés : <b>${esc((QF.find(o => o[0] === f) || QF[0])[1])}</b> ▾</button>${f ? '<button type="button" class="cj-f cj-tout" data-cjtout="corb">✕ Tout montrer</button>' : ''}</div>`
+      + (D.length ? D.map(x => `<div class="cj-l cj-sup"><span class="cj-nom m-nom">${esc(x.jeu.nom || 'Sans nom')}</span><span class="cj-c">supprimé le ${esc(x.quand ? dateCourte(x.quand) : '?')}</span><button type="button" class="petit" data-cjr="${CB.indexOf(x)}">↩ Remettre</button><button type="button" class="petit danger" data-cjx="${CB.indexOf(x)}">Effacer pour de bon</button></div>`).join('')
+        : `<p class="m-rien">${CB.length ? 'Aucun jeu supprimé à ces dates.' : 'Aucun jeu supprimé.'}</p>`) + '</section>'; }
   z.innerHTML = h;
   const garder = () => { try{ localStorage.setItem(K_CJF, JSON.stringify(CJF)); }catch(e){} };
+  z.querySelectorAll('[data-cjr]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const x = CB[+b.dataset.cjr]; if(x) remettreJeu(x); });
+  z.querySelectorAll('[data-cjx]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const x = CB[+b.dataset.cjx]; if(!x) return;
+    demander('Effacer « ' + (x.jeu.nom || 'Sans nom') + ' » pour de bon ?', 'Il ne sera plus dans « Les jeux supprimés » : on ne pourra plus le remettre.' + (x.jeu.enLigne ? ' Sa page en ligne reste.' : ''), 'Oui, l\'effacer', () => effacerJeu(x)); });
+  { const bq = z.querySelector('[data-cjq]'); if(bq) bq.onclick = () => { const r = bq.getBoundingClientRect(), f = cjf('corb', 'quand');
+      ouvrirCtx(QF.map((o, i) => `<button type="button" role="menuitemradio" aria-checked="${f === o[0]}" data-a="${i}"><i aria-hidden="true">${f === o[0] ? '✓' : ''}</i>${esc(o[1])}</button>`).join(''), r.left, r.bottom + 4,
+        a => { fermerCtx(); CJF.corb = {quand: QF[+a][0]}; garder(); listeMenuJeux(); }); }; }
   z.querySelectorAll('[data-cjf]').forEach(b => b.onclick = ev => { const [zn, k] = b.dataset.cjf.split(':'), r = b.getBoundingClientRect();
     const quis = k === 'qui' ? [...new Set(lignes(true).map(x => x.qui))].sort((a, c) => sansAcc(a).localeCompare(sansAcc(c))) : [];
     const O = [['', 'Tous']].concat(k === 'qui' ? quis.map(q => [q, q]) : FILTRES_CJ[k][1].filter(o => zn === 'priv' || o[0] !== 'neuf'));
@@ -12309,8 +12325,9 @@ function menuClasse(id, x, y){ const j = P.jeux.find(z => z.id === id); if(!j) r
   ouvrirCtx(`<p class="ctx-titre">${esc(j.nom || 'Sans nom')}</p><button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Renommer</button>`
     + `<button type="button" role="menuitem" data-a="dup"><i aria-hidden="true">⧉</i>Dupliquer…</button>`
     + `<button type="button" role="menuitem" data-a="fini"><i aria-hidden="true">${fini ? '↺' : '✓'}</i>${fini ? 'Remettre en cours' : 'Marquer comme finalisé'}</button>`
-    + `<button type="button" role="menuitem" data-a="compte"><i aria-hidden="true">👤</i>${(j.origine || {}).compteId ? 'Son compte et ses réponses' : 'Rattacher à un compte…'}</button>`, x, y,   // V108 : un jeu des utilisateurs, son compte
-    a => { fermerCtx(); if(a === 'fini') mettreCh(j, c.replace(/-(fini|encours)$/, fini ? '-encours' : '-fini')); else if(a === 'dup') ouvrirDup(j); else if(a === 'nom') renommerSide(j); else if(a === 'compte'){ fermerMenu(); voirCompteJ(j); } }); }
+    + `<button type="button" role="menuitem" data-a="compte"><i aria-hidden="true">👤</i>${(j.origine || {}).compteId ? 'Son compte et ses réponses' : 'Rattacher à un compte…'}</button>`
+    + `<hr class="ctx-sep"><button type="button" role="menuitem" data-a="suppr"><i aria-hidden="true">🗑</i>Supprimer</button>`, x, y,   // V124.121 (Luc : « Il faudrait aussi le mot supprimer […] dans une zone de poubelle […] juste en bas »)   // V108 : un jeu des utilisateurs, son compte
+    a => { fermerCtx(); if(a === 'fini') mettreCh(j, c.replace(/-(fini|encours)$/, fini ? '-encours' : '-fini')); else if(a === 'dup') ouvrirDup(j); else if(a === 'nom') renommerSide(j); else if(a === 'compte'){ fermerMenu(); voirCompteJ(j); } else if(a === 'suppr') supprimerJeuDemande(j); }); }
 function renommerSide(j){ const b = $('mListe').querySelector(`[data-j="${CSS.escape(j.id)}"] .m-nom`); if(!b) return;
   b.contentEditable = 'true'; b.focus(); const r = document.createRange(); r.selectNodeContents(b); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
   const fin = () => { b.contentEditable = 'false'; const t = b.textContent.trim(); if(t && t !== j.nom){ j.nom = t.slice(0, 80); changer(true); rendreCote(); } listeMenuJeux(); };
