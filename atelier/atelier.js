@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 135800;
+const V_ATELIER = 135900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -13053,8 +13053,7 @@ function rendreGens(){
       + (g.recu ? `<p class="gens-recu">${esc((motsPf().recuFiche || '✓ Photos de {nom} reçues').replace('{nom}', g.prenom || ''))}</p>` : '')
       + `<p class="lib">Ses photos de base</p><div class="gens-phs">${A.map(([a, t]) => { const s = srcGens((g.photos || {})[a]);
         return `<button type="button" class="gens-ph" data-gp="${a}" title="${esc(t)}">${s ? `<img alt="" src="${esc(s)}">` : Parcours.mannequin(g.sorte === 'animal' ? 'chien' : 'tete', a)}<small>${esc(t)}</small></button>`; }).join('')}</div></div>`; };
-  z.innerHTML = qTitre('L’animal et les pièces') + (j.origine ? `<p class="aide">Venues du parcours${j.origine.compte ? ' (' + esc(j.origine.compte) + ')' : ''} : leurs photos restent sur le serveur du jeu, jamais sur le site public.</p>` : '')
-    + G.map((g, i) => g.sorte === 'animal' || g.sorte === 'piece' ? fiche(g, i) : '').join('') + '<div class="rangee"><button type="button" class="petit" data-ga="animal">＋ Un animal</button><button type="button" class="petit" data-ga="piece">＋ Une pièce</button></div>'
+  z.innerHTML = ''   // V124.119 (Luc, 21/12 : « Dans les personnages, on peut enlever l'animal et les pièces […] ça risque d'être déjà bien trop compliqué ») : plus de partie « L'animal et les pièces »
     + (Array.isArray(j.demAutres) && j.demAutres.length ? `<p class="q-partie-t">${esc(motsPf().recuAutres || 'Les autres photos reçues')}</p><div class="gens-phs gens-autres">${j.demAutres.map(r => `<figure class="gens-ph"><img alt="" src="${esc(srcGens(r))}"><figcaption>${esc(DEMLIB[r] || '')}</figcaption></figure>`).join('')}</div>` : '')   // V122.1 : les photos reçues qui ne sont pas celles d'une personne (souvenirs, objets…)
     + (() => { const A = P.jeux.filter(x => x !== j && (x.demandes || []).some(d => d.recu && !(j.demandes || []).some(y => y.id === d.id)));   // V122.3 (Luc : « que tu les mettes dans ta version aussi ») : les photos reçues pour un autre jeu
       return A.length ? `<p class="q-partie-t">Les photos reçues pour un autre jeu</p><p class="q-aide">Elles vont sur les personnes du même prénom ; le reste dans « Les autres photos reçues ».</p><div class="rangee">${A.map(x => `<button type="button" class="petit" data-ga="copdem:${esc(x.id)}">Prendre celles de « ${esc(x.nom || 'Sans nom')} »</button>`).join('')}</div>` : ''; })()
