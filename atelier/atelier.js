@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 137000;
+const V_ATELIER = 137100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7614,7 +7614,7 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) retu
     <button type="button" class="petit" data-plan="peindre"${PLAN.en ? ' disabled' : ''}>${PLAN.en === 'peint' ? '⏳ ChatGPT peint le plan… (environ 1 min)' : im ? '↻ Le repeindre (~0,07 $)' : '🎨 ChatGPT le peint (~0,07 $)'}</button>
     <h3 class="plan-t">Le bâtiment vu de dehors</h3>
     ${A.dehors && Object.keys(A.dehors).length ? `<div class="plan-bat">${VUES_BAT.filter(v => A.dehors[v[0]]).map(v => { const x = trouver(P.images, A.dehors[v[0]]); return x ? `<figure><img alt="" src="${esc(srcImage(x))}"><figcaption>${esc(v[1])}</figcaption></figure>` : ''; }).join('')}</div>` : '<p class="plan-aide">Tiré du plan : chaque lieu devient un volume, avec ses toits, ses fenêtres, ses portes et les jardins autour. ChatGPT le repeint vu de dehors, pour l’image principale du jeu.</p>'}
-    <div class="plan-dem"><button type="button" class="petit" data-plan="batmaq">🧱 Voir la maquette (gratuit)</button><button type="button" class="petit" data-plan="bat"${BAT.en || PLAN.en ? ' disabled' : ''}>${BAT.en ? '⏳ ' + esc(BAT.en) : (A.dehors && Object.keys(A.dehors).length ? '↻ Le repeindre' : '🏰 ChatGPT le peint') + ' (5 vues, ~0,35 $)'}</button></div>
+    <div class="plan-dem"><button type="button" class="petit" data-plan="batmaq">🧱 Voir la maquette (gratuit)</button><button type="button" class="petit" data-plan="bat"${BAT.en || PLAN.en ? ' disabled' : ''}>${BAT.en ? '⏳ ' + esc(BAT.en) : (() => { const m = VUES_BAT.filter(v => !trouver(P.images, (A.dehors || {})[v[0]])).length; return m === 5 ? '🏰 ChatGPT le peint (5 vues, ~0,35 $)' : m ? '🎨 Peindre ' + (m > 1 ? 'les ' + m + ' vues qui manquent' : 'la vue qui manque') + ' (~' + (m * .07).toFixed(2).replace('.', ',') + ' $)' : '↻ Le repeindre (5 vues, ~0,35 $)'; })()}</button></div>
     ${A.dehors && A.dehors.face ? `<div class="plan-dem"><button type="button" class="petit" data-plan="bat3d"${BAT.en || PLAN.en ? ' disabled' : ''}>🧊 ${A.bat3d ? 'Le refaire' : 'Le faire'} en 3D avec Tripo (~0,28 $ de ChatGPT + des crédits Tripo)</button></div>` : ''}
     ${A.bat3d ? '<div class="plan-3d" id="planBat3D"></div>' : ''}
     <div class="plan-bat" id="planBatMaq"></div>
@@ -7678,9 +7678,9 @@ async function photoBat(S, c0, W, H){ const c = document.createElement('canvas')
 const BAT = {en: ''};
 async function peindreBatiment(j){ const A = j.plan; if(!A || BAT.en || PLAN.en) return; const S = batMaq(A); if(!isFinite(S.X0)){ etat('Le plan n’a pas encore de bâtiment.', 'err'); return; }
   const dehorsG = lieuxChatGPT().filter(g => g.sorte === 'dehors'), st = dehorsG.map(g => { const G = grilleLieu(g); return G.M[G.C[0] + '|' + ambBase(g.sorte)]; }).find(Boolean), imP = imPlan(A, A.rdc || 0);
-  const ch = (P.chapitres || []).find(x => /^Les lieux \(ChatGPT\)$/.test(x.nom || '')), D = Object.assign({}, A.dehors || {});
+  const ch = (P.chapitres || []).find(x => /^Les lieux \(ChatGPT\)$/.test(x.nom || '')), D = Object.assign({}, A.dehors || {}), seulManque = VUES_BAT.some(v => trouver(P.images, D[v[0]])) && VUES_BAT.some(v => !trouver(P.images, D[v[0]]));   // V124.131 : s'il en manque, seulement celles qui manquent
   try{ const refSt = st ? await refOA(srcImage(st), 1024) : '', refP = imP ? await refOA(srcImage(imP), 1024) : '';
-    for(let n = 0; n < VUES_BAT.length; n++){ const [k, nom] = VUES_BAT[n]; BAT.en = 'La maquette du bâtiment, ' + nom.toLowerCase() + ' (' + (n + 1) + ' sur 5)…'; rendrePlan();
+    for(let n = 0; n < VUES_BAT.length; n++){ const [k, nom] = VUES_BAT[n]; if(seulManque && trouver(P.images, D[k])) continue; BAT.en = 'La maquette du bâtiment, ' + nom.toLowerCase() + ' (' + (n + 1) + ' sur 5)…'; rendrePlan();
       const cv = await photoBat(S, batCam(S, k), 1152, 768), mq = cv.toDataURL('image/jpeg', .9).split(',')[1];
       BAT.en = 'ChatGPT peint ' + nom.toLowerCase() + ' (' + (n + 1) + ' sur 5, environ 1 min)…'; rendrePlan();
       const pr = 'Images jointes : 1) la MAQUETTE 3D exacte du bâtiment entier du jeu « ' + (j.nom || '') + ' », vue de dehors : ' + nom.toLowerCase() + ' (des blocs : murs beiges = les murs en pierre, gradins gris foncé = les toits d’ardoise, toits en gradins pointus = toits coniques des tours, bleu = les fenêtres, brun = les portes, vert foncé = arbres, buissons et haies, vert clair = pelouse et prés, beige clair = les allées de gravier, rose = massifs de fleurs, ciel bleu)'
