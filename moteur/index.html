@@ -213,6 +213,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 .rep-pris.rep-pris{outline:2px solid #7cc4b0!important;outline-offset:-2px;border-radius:4px}   /* V81 : choisi dans une sélection groupée (l'atelier, « Répartir ») */
 .rep-manque{outline:2px solid #e5484d!important;outline-offset:-2px;border-radius:4px}   /* V80 : pas encore placé sur un téléphone (l'atelier, « Répartir ») */
 .el.rep-non{display:none!important}   /* V79 : réparti sur un autre téléphone */
+.pano-flash{position:absolute;inset:0;background:#000;pointer-events:none;z-index:5;animation:panoFl .45s ease-out forwards}@keyframes panoFl{from{opacity:.85}to{opacity:0}}
 .pano-trouve{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #f3d27a;border-radius:50%;pointer-events:none;z-index:6;animation:panoTr .9s ease-out forwards}@keyframes panoTr{to{transform:scale(4);opacity:0}}
 .pano-carte{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:7;max-width:min(86%,420px);padding:12px 16px;border-radius:14px;background:rgba(20,28,26,.88);border:1px solid rgba(243,210,122,.6);color:#fff;font:15px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45);transition:opacity .5s}.pano-carte.part{opacity:0}.pano-carte b{display:block;font-size:16px;color:#f3d27a}.pano-carte p{margin:6px 0 0}.pano-carte p:empty{display:none}.pano-carte small{display:block;margin-top:6px;opacity:.7;font-size:12px}
 .plz{position:absolute;inset:0;width:100%;height:100%;display:block}.plz-z{cursor:pointer}.plz-z rect,.plz-z ellipse{fill:rgba(255,214,120,.06);stroke:rgba(255,224,150,.95);stroke-width:5;stroke-dasharray:16 9;animation:plzb 2.6s ease-in-out infinite}.plz-z:hover rect,.plz-z:hover ellipse{fill:rgba(255,214,120,.28)}.plz-z text{fill:#fff;font-family:Georgia,serif;font-weight:600;paint-order:stroke;stroke:rgba(30,20,10,.75);stroke-width:6;pointer-events:none}@keyframes plzb{50%{stroke-opacity:.45}}.p360-img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain}</style>
@@ -426,7 +427,7 @@ function planPoser(o, el, src){ const NS = 'http://www.w3.org/2000/svg', sv = do
     const X = z.x * 15.36, Y = z.y * 10.24, L = z.l * 15.36, H = z.h * 10.24, f = document.createElementNS(NS, z.forme === 'ronde' ? 'ellipse' : 'rect');
     if(z.forme === 'ronde'){ f.setAttribute('cx', X + L / 2); f.setAttribute('cy', Y + H / 2); f.setAttribute('rx', L / 2); f.setAttribute('ry', H / 2); } else { f.setAttribute('x', X); f.setAttribute('y', Y); f.setAttribute('width', L); f.setAttribute('height', H); f.setAttribute('rx', 10); }
     const t = document.createElementNS(NS, 'text'); t.setAttribute('x', X + L / 2); t.setAttribute('y', Y + H / 2); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'middle'); t.setAttribute('font-size', Math.max(22, Math.min(40, L / Math.max(6, z.nom.length) * 1.7))); t.textContent = z.nom;
-    g.appendChild(f); g.appendChild(t); g.addEventListener('click', ev => { if(edition) return; ev.stopPropagation(); if(a.pano || ph.pano) ouvrir360(ph.src, ph.indices); else ouvrirPhoto(ph.src); }); sv.appendChild(g); });
+    g.appendChild(f); g.appendChild(t); g.addEventListener('click', ev => { if(edition) return; ev.stopPropagation(); if(a.pano || ph.pano) ouvrir360(ph.src, ph.indices, ph.sauts); else ouvrirPhoto(ph.src); }); sv.appendChild(g); });
   o.n.prepend(sv); }
 function ouvrirPhoto(src){ document.querySelectorAll('.p360-voile').forEach(x => x.remove());   // V124.63 : une photo d'une pièce du plan, en grand
   const v = document.createElement('div'); v.className = 'p360-voile'; const im = document.createElement('img'); im.className = 'p360-img'; im.alt = ''; im.src = src; v.appendChild(im);
@@ -447,13 +448,16 @@ function outilsFondus(z){ if(z.querySelector(':scope > .p360-m')) return; const 
     dc.addEventListener('pointerdown', ev => ev.stopPropagation()); dc.onclick = ev => { ev.stopPropagation(); if(prendre) prendre.call(ph, ev); };
     ph.onclick = ev => { ev.stopPropagation(); z.classList.toggle('declic-vu'); }; z.appendChild(dc); }
   if(g.children.length) z.appendChild(g); z.appendChild(b); }
-function ouvrir360(src, indices){ document.querySelectorAll('.p360-voile').forEach(x => x.remove());
+function ouvrir360(src, indices, sauts){ document.querySelectorAll('.p360-voile').forEach(x => x.remove());
   const v = document.createElement('div'); v.className = 'p360-voile'; const n = document.createElement('div'); n.className = 'p360-n'; v.appendChild(n);
   v.insertAdjacentHTML('beforeend', '<button type="button" class="p360-x" aria-label="Fermer">✕</button><button type="button" class="p360-c">⊙ Recentrer</button>');
-  document.body.appendChild(v); panoPoser({n}, src, true, false, indices); v.classList.add('fondu'); outilsFondus(v);
+  document.body.appendChild(v); panoPoser({n}, src, true, false, indices, sauts); v.classList.add('fondu'); outilsFondus(v);
   v.querySelector('.p360-x').onclick = () => v.remove(); v.querySelector('.p360-c').onclick = () => { const d = n.querySelector('canvas.pano'); if(d && d.__centre) d.__centre(); };
   v.addEventListener('keydown', ev => { if(ev.key === 'Escape') v.remove(); }); }
-function panoPoser(o, src, sphere, bords, indices){   // V123.16 : bords = une photo large qui ne fait pas le tour (elle s'arrête à ses bords)
+/* V124.92 (Luc, 21/12 : « me déplacer à l'intérieur […] des ronds au sol, et quand je clique sur le rond, ça me permet de me déplacer […] une au centre de la pièce […] 4 coins ») :
+   un 360° a ses « sauts » (u, v du point du sol où se tenir, vers : l'autre 360°) ; le moteur dessine un rond au sol (dans le shader, à 1,6 m sous l'œil) ; le toucher change de 360°, la vue garde sa direction. */
+function sautSol(u, v){ const lo = (u - .5) * 2 * Math.PI, la = (.5 - v) * Math.PI, y = Math.sin(la); if(y > -.03) return null; const t = -1.6 / y; return [Math.cos(la) * Math.sin(lo) * t, -Math.cos(la) * Math.cos(lo) * t]; }
+function panoPoser(o, src, sphere, bords, indices, sauts){   // V123.16 : bords = une photo large qui ne fait pas le tour (elle s'arrête à ses bords)
   const d = document.createElement(sphere ? 'canvas' : 'div'); d.className = 'pano';
   if(!sphere) d.style.backgroundImage = 'url("' + String(src).replace(/"/g, '%22') + '")';
   o.n.prepend(d);
@@ -485,10 +489,12 @@ function panoPoser(o, src, sphere, bords, indices){   // V123.16 : bords = une p
     const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); return x; };
     P = gl.createProgram();
     gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
-    gl.attachShader(P, sh(gl.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D t;uniform vec2 r;uniform float yw,pt,fv;'
+    gl.attachShader(P, sh(gl.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D t;uniform vec2 r;uniform float yw,pt,fv;uniform vec3 sj[6];'
       + 'void main(){vec2 u=gl_FragCoord.xy/r*2.-1.;float k=tan(fv*.5);vec3 v=normalize(vec3(u.x*k*r.x/r.y,u.y*k,-1.));'
       + 'float cp=cos(pt),sp=sin(pt);v=vec3(v.x,v.y*cp+v.z*sp,-v.y*sp+v.z*cp);float cy=cos(yw),sy=sin(yw);v=vec3(v.x*cy-v.z*sy,v.y,v.x*sy+v.z*cy);'
-      + 'float lo=atan(v.x,-v.z),la=asin(clamp(v.y,-1.,1.));gl_FragColor=texture2D(t,vec2(lo/6.2831853+.5,.5-la/3.1415927));}'));
+      + 'float lo=atan(v.x,-v.z),la=asin(clamp(v.y,-1.,1.));vec4 c=texture2D(t,vec2(lo/6.2831853+.5,.5-la/3.1415927));'
+      + 'if(v.y<-.03){vec2 q=vec2(v.x,v.z)*(-1.6/v.y);for(int k=0;k<6;k++){if(sj[k].z>.5){float dd=length(q-sj[k].xy);float an=smoothstep(.1,.045,abs(dd-.42));c.rgb=mix(c.rgb,vec3(1.,.97,.86),an*.92);c.rgb=mix(c.rgb,vec3(1.),smoothstep(.42,.0,dd)*.16*(1.-an));}}}'
+      + 'gl_FragColor=c;}'));
     gl.linkProgram(P); gl.useProgram(P);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(P, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
@@ -507,7 +513,15 @@ function panoPoser(o, src, sphere, bords, indices){   // V123.16 : bords = une p
       if(!glis) return; const W = d.clientWidth || 1, H = d.clientHeight || 1, k = 1 / zoom;
       yaw = glis.yaw - (ev.clientX - glis.x) / W * 70 * k; pitch = Math.max(sphere ? -85 : -60, Math.min(sphere ? 85 : 60, glis.pitch + (ev.clientY - glis.y) / H * 50 * k)); });
     const fin = ev => { const g0 = glis, tape = g0 && doigts.size === 1 && Math.hypot(ev.clientX - g0.x, ev.clientY - g0.y) < 9 && ev.type === 'pointerup';
-      doigts.delete(ev.pointerId); if(doigts.size < 2) pince = null; if(!doigts.size){ glis = null; base = null; } if(tape && sphere) toucherIndice(ev); };
+      doigts.delete(ev.pointerId); if(doigts.size < 2) pince = null; if(!doigts.size){ glis = null; base = null; } if(tape && sphere && !toucherSaut(ev)) toucherIndice(ev); };
+    const toucherSaut = ev => { const L = Array.isArray(sauts) ? sauts : []; if(!L.length || !gl) return false; const [u, v] = uvDe(ev.clientX, ev.clientY), q = sautSol(u, v); if(!q) return false;
+      let best = null, bd = .75; L.forEach(s => { const c = sautSol(+s.u, +s.v); if(!c) return; const dd = Math.hypot(q[0] - c[0], q[1] - c[1]); if(dd < bd){ bd = dd; best = s; } }); if(!best) return false;
+      const t = (JEU.images || {})[best.vers]; if(!t || !t.src) return false;
+      const i2 = new Image(); i2.crossOrigin = 'anonymous'; const h2 = /\.webp$/.test(t.src) && !/-hd\.webp$/.test(t.src) && maxT >= 8192 ? t.src.replace(/\.webp$/, '-hd.webp') : null;
+      i2.onerror = () => { if(h2 && /-hd\.webp$/.test(i2.src)) i2.src = t.src; };
+      i2.onload = () => { try{ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, i2); }catch(e){ return; } indices = t.indices || []; sauts = t.sauts || [];
+        const f = document.createElement('div'); f.className = 'pano-flash'; o.n.appendChild(f); setTimeout(() => f.remove(), 450); };
+      i2.src = h2 || t.src; return true; };
     /* V123.91 (Luc, 20/12 : « installe les indices dans le 360° ») : un indice est un point de l'image (u, v) ; le joueur qui le touche le trouve : une carte, et il va dans la pochette. */
     const uvDe = (sx, sy) => { const R = d.getBoundingClientRect(), w = R.width, h = R.height, ux = (sx - R.left) / w * 2 - 1, uy = 1 - (sy - R.top) / h * 2, k = Math.tan(75 / zoom * Math.PI / 360);
       let x = ux * k * w / h, y = uy * k, z = -1; const n = Math.hypot(x, y, z); x /= n; y /= n; z /= n; const pt = -pitch * Math.PI / 180, yw = yaw * Math.PI / 180;
@@ -536,6 +550,7 @@ function panoPoser(o, src, sphere, bords, indices){   // V123.16 : bords = une p
         if(d.width !== w || d.height !== h){ d.width = w; d.height = h; } gl.viewport(0, 0, w, h);
         gl.uniform2f(gl.getUniformLocation(P, 'r'), w, h); gl.uniform1f(gl.getUniformLocation(P, 'yw'), yaw * Math.PI / 180);
         gl.uniform1f(gl.getUniformLocation(P, 'pt'), -pitch * Math.PI / 180); gl.uniform1f(gl.getUniformLocation(P, 'fv'), 75 / zoom * Math.PI / 180);
+        { const SJ = new Float32Array(18); (Array.isArray(sauts) ? sauts : []).slice(0, 6).forEach((s, k) => { const q = sautSol(+s.u, +s.v); if(q && Math.hypot(q[0], q[1]) < 14){ SJ[k * 3] = q[0]; SJ[k * 3 + 1] = q[1]; SJ[k * 3 + 2] = 1; } }); gl.uniform3fv(gl.getUniformLocation(P, 'sj'), SJ); }
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
     else if(cw && ch){ let H = ch * zoom, W = H * ratio; if(W < cw * 1.4 * zoom){ W = cw * 1.4 * zoom; H = W / ratio; }   // V123.15 (Luc : « que la photo soit à la taille de l'écran ») : toute la hauteur se voit ; on ne monte ou descend qu'après s'être approché
       const enTour = ratio >= 1.7 && !bords, lim = bords ? 55 : 35; if(!enTour) yaw = Math.max(-lim, Math.min(lim, yaw));
@@ -560,8 +575,8 @@ function contenuImage(o, el){
     if(el.planLieux && im && im.src) planPoser(o, el, im.src);   // V124.63 : le plan des lieux, ses pièces accessibles
     else if(im && im.type === 'photo' && im.src && ph && ph.src){ const i = document.createElement('img'); i.alt = ''; i.src = ph.src; i.draggable = false; o.n.prepend(i);   // V124.52 : la photo d'un côté, son logo 360°, le 360° s'ouvre en la touchant
       const b = document.createElement('button'); b.type = 'button'; b.className = 'p360-logo'; b.setAttribute('aria-label', 'Regarder tout autour (360°)'); b.innerHTML = LOGO360; o.n.appendChild(b);
-      const ouvrir = ev => { if(edition) return; ev.stopPropagation(); ouvrir360(im.src, im.indices); }; b.onclick = ouvrir; i.onclick = ouvrir; }
-    else if(im && im.type === 'photo' && im.src && el.vue360) panoPoser(o, im.src, el.vue360 === 'sphere', el.vue360 === 'large', im.indices);   // V123.12 : panoramique ou 360°
+      const ouvrir = ev => { if(edition) return; ev.stopPropagation(); ouvrir360(im.src, im.indices, im.sauts); }; b.onclick = ouvrir; i.onclick = ouvrir; }
+    else if(im && im.type === 'photo' && im.src && el.vue360) panoPoser(o, im.src, el.vue360 === 'sphere', el.vue360 === 'large', im.indices, im.sauts);   // V123.12 : panoramique ou 360°
     else if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
     else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
       const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.draggable = false;

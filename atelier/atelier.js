@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 133100;
+const V_ATELIER = 133200;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -633,7 +633,7 @@ function normImage(x){   // V30 : son chapitre (im.chapitre), et les vidéos (le
   const chapitre = typeof x.chapitre === 'string' ? x.chapitre : '';
   const vg = typeof x.vignette === 'string' && x.vignette ? {vignette: x.vignette} : {};   // V31 : sa petite vignette (la liste, « Choisir »)
   if(x.type === 'photo') return Object.assign({id: x.id, nom: x.nom || 'Photo', type: 'photo', fichier: x.fichier || 'images/' + x.id + '.jpg', sha: x.sha || null, chapitre}, vg,
-    x.jeu && typeof x.jeu.fichier === 'string' ? {jeu: {fichier: x.jeu.fichier, sha: x.jeu.sha || null, hd: x.jeu.hd || '', shaHd: x.jeu.shaHd || null, cle: String(x.jeu.cle || '')}} : {}, x.ecarte === true ? {ecarte: true} : {}, x.calque === true ? {calque: true} : {}, x.pano === true ? {pano: true} : {}, x.propre && typeof x.propre.fichier === 'string' ? {propre: {fichier: x.propre.fichier, vignette: x.propre.vignette || '', sha: x.propre.sha || null}} : {}, typeof x.fmaj === 'string' ? {fmaj: x.fmaj} : {},   // V123.82 : une image écartée le reste ; un élément détouré (calque) ; les éléments posés sur ce côté de lieu
+    x.jeu && typeof x.jeu.fichier === 'string' ? {jeu: {fichier: x.jeu.fichier, sha: x.jeu.sha || null, hd: x.jeu.hd || '', shaHd: x.jeu.shaHd || null, cle: String(x.jeu.cle || '')}} : {}, x.ecarte === true ? {ecarte: true} : {}, x.calque === true ? {calque: true} : {}, x.pano === true ? {pano: true} : {}, x.coin360 && isFinite(+x.coin360.x) ? {coin360: {x: +x.coin360.x, y: +x.coin360.y, z: +x.coin360.z || 1.6, n: +x.coin360.n || 0}} : {}, Array.isArray(x.sauts) && x.sauts.length ? {sauts: x.sauts.filter(c => c && isFinite(+c.u) && isFinite(+c.v) && c.vers).map(c => ({u: +c.u, v: +c.v, vers: String(c.vers)}))} : {}, x.propre && typeof x.propre.fichier === 'string' ? {propre: {fichier: x.propre.fichier, vignette: x.propre.vignette || '', sha: x.propre.sha || null}} : {}, typeof x.fmaj === 'string' ? {fmaj: x.fmaj} : {},   // V123.82 : une image écartée le reste ; un élément détouré (calque) ; les éléments posés sur ce côté de lieu
     Array.isArray(x.calques) && x.calques.length ? {calques: x.calques.filter(c => c && (typeof c.el === 'string' || typeof c.texte === 'string')).map(c => typeof c.el === 'string' ? {el: c.el, x: +c.x || .5, y: +c.y || .5, w: +c.w || .15} : {texte: c.texte, police: c.police === 'simple' ? 'simple' : 'craie', couleur: /^#[0-9a-f]{3,8}$/i.test(c.couleur || '') ? c.couleur : '#f4f1e8', x: +c.x || .5, y: +c.y || .5, w: +c.w || .05})} : {},
     Array.isArray(x.indices) && x.indices.length ? {indices: x.indices.filter(c => c && isFinite(+c.u) && isFinite(+c.v)).map(c => ({id: String(c.id || 'ix' + Math.random().toString(36).slice(2, 8)), nom: String(c.nom || 'Un indice'), texte: String(c.texte || ''), u: +c.u, v: +c.v, r: +c.r > 0 ? +c.r : 7, ...(c.prend ? {prend: true} : {})}))} : {});   // V123.91 : les indices cachés dans un 360°
   if(x.type === 'video') return Object.assign({id: x.id, nom: x.nom || 'Vidéo', type: 'video', fichier: x.fichier || 'images/' + x.id + '.mp4', sha: x.sha || null,
@@ -7251,7 +7251,7 @@ async function panoCouture(b64){ try{ const i0 = await chargerIm('data:image/png
     mg.globalCompositeOperation = 'source-in'; mg.drawImage(i1, 0, 0, W, H); g.drawImage(m, 0, 0);
     const o = document.createElement('canvas'); o.width = W; o.height = H; const og = o.getContext('2d'); og.drawImage(r, -W / 2, 0); og.drawImage(r, W / 2, 0); return o.toDataURL('image/png').split(',')[1]; }
   catch(e){ return b64; } }
-function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(!im || !G) return;
+function voirPano(g, amb, imF){ const im = imF || panoDe(g, amb), v = document.getElementById('plancheVoile'), G = v && v.querySelector('.pl-grand'); if(!im || !G) return;
   G.dataset.cur = ''; G.innerHTML = `<button type="button" class="pl-gx" aria-label="Fermer">✕</button><div class="pano"><canvas></canvas><div class="pano-fsb"><button type="button" data-panocentre aria-label="Recentrer">⊙</button><button type="button" data-panofs aria-label="Quitter le plein écran">✕</button></div></div><p>${esc(g.nom)} — ${esc(amb)}</p><small>Glisse pour regarder partout (plafond et sol aussi) · molette ou deux doigts pour zoomer · <button type="button" class="petit" data-panocentre>⊙ Recentrer</button> · <button type="button" class="petit" data-panofs>⛶ Plein écran</button> · <button type="button" class="petit" data-panoix>🔎 Les indices${(im.indices || []).length ? ' (' + im.indices.length + ')' : ''}</button>${'DeviceOrientationEvent' in window ? ' · <button type="button" class="petit" data-panogyro>📱 Bouger le téléphone</button>' : ''} · <button type="button" class="petit" data-panore="${esc(g.cle)}" data-panoa="${esc(amb)}">↻ Refaire ce 360°</button>${amb === ambBase(g.sorte) ? ` · <button type="button" class="petit" data-panorac="${esc(g.cle)}">🔍 Revoir les raccords</button>` : ''}</small>`;
   G.hidden = false; const cv = G.querySelector('canvas'), gl = cv.getContext('webgl'); if(!gl){ etat('Ce navigateur ne sait pas afficher le 360°.', 'err'); return; }
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram();
@@ -7271,10 +7271,11 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
     gl.viewport(0, 0, w, h); gl.uniform2f(U('r'), w, h); gl.uniform1f(U('yaw'), yaw); gl.uniform1f(U('pitch'), pitch); gl.uniform1f(U('fov'), fov); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); majIx(); };
   /* V124.12 (Luc : « sur la vue 360 […] ce n'est pas bien posé […] une petite modification entre le mouvement de la table et le mouvement de la bougie ») : les éléments
      ne sont plus posés PAR-DESSUS la vue, ils sont peints DANS l'image du 360° (à leur place, à leur taille, à la lumière de l'ambiance) : ils bougent exactement avec la pièce. */
-  const composer = async () => { const M = est3D(g.chap) ? await maqCharge(g.chap) : null, ch3 = (P.chapitres || []).find(x => x.id === g.chap), L = (M && M.pano && ch3 && ch3.l3d && ch3.l3d.objets) || [];
+  const composer = async () => { let M = est3D(g.chap) ? await maqCharge(g.chap) : null; if(M && im.coin360) M = Object.assign({}, M, {pano: im.coin360});   // V124.92 : un coin voit les objets depuis sa place
+    const ch3 = (P.chapitres || []).find(x => x.id === g.chap), L = (M && M.pano && ch3 && ch3.l3d && ch3.l3d.objets) || [];
     if(!L.length) return tx; const c = document.createElement('canvas'); c.width = tx.naturalWidth; c.height = tx.naturalHeight; const cg = c.getContext('2d'); cg.drawImage(tx, 0, 0);
     const W = c.width, H = c.height, f = (AMB_FILTRE[String(amb).split(' — ')[0]] || '');
-    const imP = panoDe(g, amb); for(const o of L){ if(imP && estFondu(o, imP)) continue; const q = projPano(M.pano, [o.x, o.y, o.z]), dx = o.x - M.pano.x, dy = o.y - M.pano.y, az = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+    const imP = im; for(const o of L){ if(imP && estFondu(o, imP)) continue; const q = projPano(M.pano, [o.x, o.y, o.z]), dx = o.x - M.pano.x, dy = o.y - M.pano.y, az = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
       if(o.glb){ try{ const h = Math.hypot(dx, dy), pit = Math.atan2(o.z + (o.mur ? 0 : o.t * .25) - M.pano.z, h) * 180 / Math.PI, fov = Math.min(80, Math.max(6, 2.6 * Math.atan2(o.t, q.d) * 180 / Math.PI)), S = 512;   // V124.28 : le vrai objet 3D, vu depuis le centre du 360°
           let te = null; try{ const ph = {w: 128, h: 64}, c2 = document.createElement('canvas'); c2.width = 128; c2.height = 64; const g2 = c2.getContext('2d'); g2.drawImage(tx, 0, 0, 128, 64); ph.d = g2.getImageData(0, 0, 128, 64).data; const ru = fov / 360 / 2; te = teinteDe(ph, [q.u - ru, q.v - ru * 2, q.u + ru, q.v + ru * 2]); }catch(er){}
           const r = await peindre3D(null, S, S, 1, {cam: {x: M.pano.x, y: M.pano.y, z: M.pano.z, dir: az, p: pit, fov}, ch: g.chap, amb: String(amb), seul: o, teinte: te});
@@ -7369,6 +7370,7 @@ function voirPano(g, amb){ const im = panoDe(g, amb), v = document.getElementByI
 document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('[data-tour], [data-panore], [data-panogyro]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
   if(b.hasAttribute('data-panogyro')){ try{ if(DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return; }catch(e){} window.addEventListener('deviceorientation', window.__panoGyro); b.textContent = '📱 actif'; return; }
   const g = (MD_GR.l || []).find(x => x.cle === (b.dataset.tour || b.dataset.panore)), amb = b.dataset.tamb || b.dataset.panoa; if(!g) return;
+  if(b.dataset.coin){ const ic = trouver(P.images, b.dataset.coin); if(ic){ voirPano(g, amb, ic); return; } }   // V124.92 : le 360° d'un coin
   if(b.dataset.tour && panoDe(g, amb)){ voirPano(g, amb); return; }
   const n = amb === ambBase(g.sorte) || panoDe(g, ambBase(g.sorte)) ? 1 : 2, cout = (amb === ambBase(g.sorte) ? 0.14 : 0.07) + (n === 2 ? 0.14 : 0);
   demander('« ' + g.nom + ' » en 360° (' + amb + ')', 'ChatGPT fait la pièce en photo sphérique à partir de ses 4 côtés, corrige les raccords' + (amb !== ambBase(g.sorte) ? ', puis la met dans cette lumière' : '') + '. Environ ' + cout.toFixed(2).replace('.', ',') + ' $.', 'Faire', () => { fermerConf();
@@ -7808,6 +7810,7 @@ function vuesL3D(ch){   // les vues d'un lieu en 3D : ses 4 côtés (image de ba
   const M = maqDe(ch), d = MAQ3D[ch], g = M && lieuxChatGPT().find(l => l.chap === ch); if(!g) return null; const {M: G, C} = grilleLieu(g), out = [];
   C.forEach(cote => { const k = parseInt(cote, 10), im = G[cote + '|' + ambBase(g.sorte)], c = M.cotes[String(k)]; if(im && c) out.push({im, cote, k, B: camB(c, M.ratio)}); });
   (P.images || []).filter(x => x.chapitre === ch && x.pano && !x.ecarte && (d ? d.panos.test(x.id) : /—\s*360°\s*—/.test(x.nom || ''))).forEach(im => out.push({im, pano: M.pano}));
+  (P.images || []).filter(x => x.chapitre === ch && x.coin360 && !x.ecarte).forEach(im => out.push({im, pano: im.coin360}));   // V124.92 : les 360° des coins
   return {M, g, vues: out}; }
 const projVue = (w, p) => { const q = w.pano ? projPano(w.pano, p) : projCam(w.B, p); if(!q) return null; return w.pano || (q.u > -.02 && q.u < 1.02 && q.v > -.02 && q.v < 1.02) ? q : null; };
 const rayVue = (w, u, v) => w.pano ? {O: [w.pano.x, w.pano.y, w.pano.z], D: rayPano(u, v)} : {O: w.B.C, D: rayCam(w.B, u, v)};
@@ -8169,6 +8172,36 @@ async function verifierPeinture(maqB64, peintB64, quoi){ try{   // Claude compar
     const o = JSON.parse((r.match(/\{[\s\S]*\}/) || ['{}'])[0]); return {ok: o.ok !== false, defauts: String(o.defauts || '')}; }catch(e){ return {ok: true, defauts: ''}; } }
 const b64De = (cv, q) => cv.toDataURL('image/jpeg', q || .9).split(',')[1];
 async function petitB64(b64, max){ return refOA('data:image/png;base64,' + b64, max || 1024); }
+/* V124.92 (Luc, 21/12 : « me déplacer à l'intérieur de cette place […] des ronds au sol […] une au centre de la pièce, et […] 4 coins ») : 4 autres 360° par pièce, peints d'après la même maquette,
+   chacun depuis un coin (à 0,6 m au moins des meubles) ; chaque 360° a ses « sauts » vers les autres (le point du sol où se tenir) : le moteur y dessine un rond à toucher. */
+const NOMS_COINS = ['le coin du fond, à gauche', 'le coin du fond, à droite', 'le coin de l’entrée, à droite', 'le coin de l’entrée, à gauche'];
+function pointsCoins(M){ const O = M.blocs.filter(b => b.z < 2.1 && b.t > .03), dist = (x, y) => Math.min(9, ...O.map(b => Math.hypot(Math.max(b.x - x, 0, x - b.x - b.l), Math.max(b.y - y, 0, y - b.y - b.h))));
+  return [[.2, .2], [.8, .2], [.8, .8], [.2, .8]].map(([fx, fy], k) => { const tx = fx * M.w, ty = fy * M.h; let best = null;
+    for(let x = .8; x <= M.w - .8; x += .2) for(let y = .8; y <= M.h - .8; y += .2){ if((x < M.w / 2) !== (fx < .5) || (y < M.h / 2) !== (fy < .5)) continue; if(dist(x, y) < .6) continue; const sc = Math.hypot(x - tx, y - ty); if(!best || sc < best.sc) best = {x, y, sc}; }
+    return best ? {x: +best.x.toFixed(2), y: +best.y.toFixed(2), z: 1.6, n: k + 1} : null; }).filter(Boolean); }
+function coinsDe(chap){ return (P.images || []).filter(x => x.chapitre === chap && x.coin360 && !x.ecarte).sort((a, b) => a.coin360.n - b.coin360.n); }
+function coinsHtml(g, a){ const L = coinsDe(g.chap);
+  return L.map(im => `<button type="button" class="pl-360b" data-tour="${esc(g.cle)}" data-tamb="${esc(a)}" data-coin="${esc(im.id)}" title="Le 360° depuis ${esc(NOMS_COINS[im.coin360.n - 1] || 'un coin')}">📍 ${im.coin360.n}</button>`).join('')
+    + (L.length < 4 ? `<button type="button" class="pl-360b" data-coinsg="${esc(g.cle)}" title="Pouvoir se déplacer dans la pièce : un 360° dans chaque coin, des ronds au sol pour passer de l’un à l’autre">📍 Ses 4 coins</button>` : ''); }
+function majSauts(g){ const M = maqDe(g.chap), c0 = panoDe(g, ambBase(g.sorte)); if(!M || !c0) return; const L = [{im: c0, p: M.pano}].concat(coinsDe(g.chap).map(im => ({im, p: im.coin360})));
+  L.forEach(A => { const S = L.filter(B => B !== A).map(B => { const q = projPano(A.p, [B.p.x, B.p.y, 0]); return {u: +q.u.toFixed(4), v: +q.v.toFixed(4), vers: B.im.id}; }); if(S.length) A.im.sauts = S; else delete A.im.sauts; }); }
+async function faireCoins(g){ const j = jeuCourant(); if(!j || PIECE_EN || AMB_EN || PANO_EN) return; const base = ambBase(g.sorte), centre = panoDe(g, base), M = await maqCharge(g.chap);
+  if(!centre || !M){ etat('« ' + g.nom + ' » : il faut d’abord sa maquette 3D et son 360°.', 'err'); return; }
+  PIECE_EN = g.chap; const pas = t => { PIECE_ETAPE = t; etat('« ' + g.nom + ' » : ' + t, 'ok'); }; const anciens = coinsDe(g.chap), neufs = [];
+  try{ const ref = await refOA(srcImage(centre), 1536), leg = (M.legende ? 'Ce que sont les blocs : ' + M.legende + '\n' : '') + (M.matieres ? 'Murs, sol, plafond : ' + M.matieres + '\n' : '');
+    for(const pt of pointsCoins(M)){ const nm = NOMS_COINS[pt.n - 1]; pas('la maquette depuis ' + nm + '…'); const Mp = Object.assign({}, M, {pano: pt}), mq = await photoMaq(Mp, {pano: true}, 1152, 768), mqB = b64De(mq), mqR = await refOA(mq.toDataURL('image/jpeg', .9), 1536);
+      const pP = 'Images jointes : 1) la MAQUETTE 3D exacte de la pièce « ' + g.nom + ' » en PANORAMA 360° ÉQUIRECTANGULAIRE, vue depuis ' + nm + ' (projection sphérique : toute la pièce autour de soi, le plafond en haut, le sol en bas ; les lignes droites y paraissent courbes, c’est normal) : des blocs de couleur avec leur nom écrit dessus, le sol quadrillé en carrés d’un mètre ; 2) le 360° de la MÊME pièce déjà peint, vu depuis son centre : SEULEMENT pour l’apparence (matières, couleurs, allure exacte de chaque chose, lumière, style), pas pour le point de vue.\n'
+        + 'PEINS EXACTEMENT LA MAQUETTE (image 1), PIXEL POUR PIXEL : même projection équirectangulaire, même point de vue, chaque contour exactement à la même place ; chaque bloc remplacé par la vraie chose nommée, à sa place, à sa taille et dans son sens, EXACTEMENT de la même apparence que dans l’image 2 ; le sol suit exactement le quadrillage. Même nombre de fenêtres et de portes. Le bord gauche et le bord droit de l’image se raccordent parfaitement. Aucun meuble ajouté, déplacé ou retiré. Les tables et les meubles sont VIDES. Les noms écrits n’apparaissent PAS. Personne dans la pièce. Lumière douce du jour. Style : exactement celui de l’image 2. Aucun texte lisible.\n' + leg;
+      let pb = null, def = '';
+      for(let essai = 0; essai < 2; essai++){ pas('ChatGPT peint ' + nm + (essai ? ' (2e essai)' : '') + ' (' + pt.n + ' sur 4)…'); const b = await imageOA(pP + (def ? 'CORRIGE ces erreurs de l’essai précédent : ' + def : ''), [mqR, ref], '1536x1024', 'opaque');
+        pas('Claude vérifie ' + nm + '…'); const vf = await verifierPeinture(mqB, await petitB64(b), 'un panorama 360°'); pb = b; if(vf.ok) break; def = vf.defauts; }
+      pb = await panoCouture(pb); const i0 = await chargerIm('data:image/png;base64,' + pb), cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024; cv.getContext('2d').drawImage(i0, 0, 0, 2048, 1024);
+      const ip = await envoyerPrep(j, cv.toDataURL('image/png').split(',')[1], g.chap, g.nom + ' — 360° depuis ' + nm + ' — ' + base, false, [2048, 1024, 360, 180]); ip.coin360 = pt; neufs.push(ip); }
+    anciens.forEach(im => { im.ecarte = true; }); majSauts(g); changer(true); PIECE_EN = ''; PIECE_ETAPE = ''; etat('« ' + g.nom + ' » : ses 4 coins en 360° ✓ (un rond au sol pour passer de l’un à l’autre)', 'ok'); ouvrirPlancheG('l', g.cle); }
+  catch(e){ neufs.forEach(im => { im.ecarte = true; }); if(neufs.length) changer(true); PIECE_EN = ''; PIECE_ETAPE = ''; etat('« ' + g.nom + ' » : les coins n’ont pas pu être faits' + (e && e.m ? ' : ' + e.m : '') + '.', 'err'); } }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-coinsg]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
+  const g = (MD_GR.l || []).find(x => x.cle === b.dataset.coinsg) || lieuxChatGPT().find(x => x.cle === b.dataset.coinsg); if(!g) return;
+  demander('« ' + g.nom + ' » : ses 4 coins', 'Pour se déplacer dans la pièce : ChatGPT peint un 360° depuis chacun des 4 coins, d’après la maquette, et Claude vérifie chacun. Dans le jeu, des ronds au sol permettent de passer du centre aux coins. Environ 0,60 $, 5 à 8 minutes.', 'Faire', () => { fermerConf(); faireCoins(g); }); }, true);
 async function fairePieceSeule(g, avecAmb){ const j = jeuCourant(), c = (P.chapitres || []).find(x => x.id === g.chap); if(!j || !c || PIECE_EN || AMB_EN || PANO_EN) return false;
   const base = ambBase(g.sorte), anciennes = (P.images || []).filter(im => im.chapitre === g.chap && !im.calque && !im.ecarte), neuves = [];
   PIECE_EN = g.chap; const pas = t => { PIECE_ETAPE = t; etat('« ' + g.nom + ' » : ' + t, 'ok'); const v = document.getElementById('plancheVoile'); if(v && !v.hidden && v.querySelector('[data-maqg="' + CSS.escape(g.cle) + '"]')) ouvrirPlancheG('l', g.cle); };
@@ -8191,7 +8224,7 @@ async function fairePieceSeule(g, avecAmb){ const j = jeuCourant(), c = (P.chapi
       for(let essai = 0; essai < 2; essai++){ pas('ChatGPT peint ' + cote.replace(/^\d+\.\s*/, '').toLowerCase() + (essai ? ' (2e essai)' : '') + ' (' + k + ' sur 4)…'); b = await imageOA(p + (def ? 'CORRIGE ces erreurs de l’essai précédent : ' + def : ''), [mvR, pano], '1536x1024', 'opaque');
         pas('Claude vérifie ' + cote.replace(/^\d+\.\s*/, '').toLowerCase() + '…'); const vf = await verifierPeinture(mvB, await petitB64(b), 'un côté de la pièce'); if(vf.ok) break; def = vf.defauts; }
       neuves.push(await envoyerPrep(j, b, g.chap, g.nom + ' — ' + cote + ' — ' + base, false, [1536, 1024, 360, 240])); }
-    anciennes.forEach(im => { im.ecarte = true; }); c.maq3d = S; delete MQ[g.chap]; c.l3d = c.l3d || {indices: [], objets: []}; changer(true);
+    anciennes.forEach(im => { im.ecarte = true; }); c.maq3d = S; delete MQ[g.chap]; c.l3d = c.l3d || {indices: [], objets: []}; try{ majSauts(g); }catch(er){} changer(true);
     PIECE_EN = ''; PIECE_ETAPE = ''; etat('« ' + g.nom + ' » est en 3D : son 360° et ses 4 côtés d’après la maquette ✓', 'ok'); ouvrirPlancheG('l', g.cle);
     if(avecAmb){ await faireAmbiances(g); for(const [a] of AMB_PIECE.slice(1)) await fairePano(g, a, true); ouvrirPlancheG('l', g.cle); }
     return true; }
@@ -10142,7 +10175,7 @@ function grilleLieu(g){ const L = (P.images || []).filter(im => im.chapitre === 
   C.sort((a, b) => (parseInt(a) || 9) - (parseInt(b) || 9)); return {C, R, M}; }
 function htmlGrilleLieu(g){ const {C, R, M} = grilleLieu(g), manque = [];
   let h = `<div class="pl-lieu" style="--nc:${C.length}"><div class="pl-lt"></div>${C.map(c => `<div class="pl-lc">${esc(c.replace(/^\d+\.\s*/, ''))}</div>`).join('')}`;
-  R.forEach(a => { const tour = C.length >= 4 && C.every(c => M[c + '|' + a]); h += `<div class="pl-la">${esc(a)}${a !== ambBase(g.sorte) && C.some(c => M[c + '|' + a]) ? `<button type="button" class="pl-360b" data-refrow="${esc(g.cle)}" data-ramb="${esc(a)}" title="Refaire cette ligne">↻ refaire</button>` : ''}${tour ? `<button type="button" class="pl-360b" data-tour="${esc(g.cle)}" data-tamb="${esc(a)}" title="Être dans la pièce, en 360°">🔄 360°${panoDe(g, a) ? '' : ' (à faire)'}</button>` : ''}</div>` + C.map(c => { const im = M[c + '|' + a]; if(!im) manque.push([c, a]);
+  R.forEach(a => { const tour = C.length >= 4 && C.every(c => M[c + '|' + a]); h += `<div class="pl-la">${esc(a)}${a !== ambBase(g.sorte) && C.some(c => M[c + '|' + a]) ? `<button type="button" class="pl-360b" data-refrow="${esc(g.cle)}" data-ramb="${esc(a)}" title="Refaire cette ligne">↻ refaire</button>` : ''}${tour ? `<button type="button" class="pl-360b" data-tour="${esc(g.cle)}" data-tamb="${esc(a)}" title="Être dans la pièce, en 360°">🔄 360°${panoDe(g, a) ? '' : ' (à faire)'}</button>` : ''}${tour && a === ambBase(g.sorte) && panoDe(g, a) && est3D(g.chap) ? coinsHtml(g, a) : ''}</div>` + C.map(c => { const im = M[c + '|' + a]; if(!im) manque.push([c, a]);
     return im ? `<button type="button" class="pl-im" data-plv="${esc(im.id)}"><img alt="" loading="lazy" src="${esc(vign(im))}">${htmlCalques(im)}</button>` : `<div class="pl-im pl-afaire pl-vide"><span>à faire</span></div>`; }).join(''); });
   return {h: h + '</div>', manque}; }
 let AMB_EN = '';

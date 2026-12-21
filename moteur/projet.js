@@ -24,18 +24,21 @@ const images360 = p => (p.elements || []).filter(e => e.type === 'image' && !e.c
 const imagesPage = (P, p, j) => imagesEnigme(p).concat(imagesPersos(P, p, j), imagesTouches(p), imagesVoix(p), imagesSons(p), imagesEnvoi(p), images360(p));
 // enLigne : le jeu fini (ses photos dans son dossier, sans les pages mises de côté) ; sinon : le moteur est dans moteur/, les photos de l'atelier dans ../atelier/images/
 function resoudre(P, j, enLigne, apercuSrc, opts){
-  const imgs = {}, AP = apercuSrc || {}, marque = !!(opts && opts.marque);   // V112 : marque : le mot « croquis » sur les croquis (dans l'atelier seulement)
+  const imgs = {}, AP = apercuSrc || {}, marque = !!(opts && opts.marque);
+  const photoE = im => Object.assign({type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + extDe(im) : ((im.jeu && im.jeu.fichier) || AP[im.id] || im.fichier)}, Array.isArray(im.indices) && im.indices.length ? {indices: JSON.parse(JSON.stringify(im.indices))} : {},   // V123.91 : les indices d'un 360°
+    Array.isArray(im.sauts) && im.sauts.length ? {sauts: im.sauts.map(x => ({u: +x.u, v: +x.v, vers: String(x.vers)}))} : {});   // V124.92 : les ronds au sol vers les autres 360° de la pièce   // V112 : marque : le mot « croquis » sur les croquis (dans l'atelier seulement)
   const fenPf = j.parcours && j.parcours.fenetres && typeof j.parcours.fenetres === 'object' ? Object.values(j.parcours.fenetres).filter(W => W && Array.isArray(W.elements)) : [];   // V103 : les fenêtres du parcours
   const ecP = j.ecran && j.ecran.page && Array.isArray(j.ecran.page.elements) ? [j.ecran.page] : [];   // V104 D : la page de l'écran commun (ses fonds, ses images)
   (enLigne ? j.pages : toutes(j)).concat(fenPf, ecP).forEach(p => imagesDuFond(p).concat(p.elements || [], imagesPage(P, p, j)).forEach(e => {
     if(e.type !== 'image' || e.cote) return;
     const im = trouver(P.images, e.image); if(!im) return;
-    imgs[im.id] = im.type === 'photo' ? Object.assign({type: 'photo', nom: im.nom, src: enLigne ? 'images/' + im.id + extDe(im) : ((im.jeu && im.jeu.fichier) || AP[im.id] || im.fichier)}, Array.isArray(im.indices) && im.indices.length ? {indices: JSON.parse(JSON.stringify(im.indices))} : {})   // V123.91 : les indices d'un 360°
+    imgs[im.id] = im.type === 'photo' ? photoE(im)   // V123.91 : les indices d'un 360°
                 : im.type === 'video' ? {type: 'video', nom: im.nom, src: enLigne ? im.fichier : (AP[im.id] || im.fichier), affiche: enLigne ? im.affiche : (AP[im.id + '#a'] || im.affiche)}
                 : im.type === 'son' ? Object.assign({type: 'son', nom: im.nom, src: enLigne ? im.fichier : (AP[im.id] || im.fichier), duree: im.duree || 0}, im.coupe ? {coupe: clone(im.coupe)} : {},   // V61 : une voix enregistrée ; V111 : sa coupe (début, fin, fondus)
                     im.auteur || im.licence || im.source ? {credit: {auteur: im.auteur || '', licence: im.licence || '', source: im.source || ''}} : {})   // V111 : ses crédits partent avec le jeu
                                       : {type: 'dessin', nom: im.nom, base: im.base, reglages: Object.assign(clone(im.reglages || {}), {fige: false})};
   }));
+  for(let n = 0, plus = true; plus && n < 4; n++){ plus = false; Object.keys(imgs).forEach(id => { const im = trouver(P.images, id); ((im && im.sauts) || []).forEach(x => { if(imgs[x.vers]) return; const t = trouver(P.images, x.vers); if(t && t.type === 'photo' && !t.ecarte){ imgs[t.id] = photoE(t); plus = true; } }); }); }   // V124.92 : les autres 360° d'une pièce partent avec le jeu
   const ici = s => s && !/^(data|blob):/.test(s) ? '../atelier/' + s : s;
   if(!enLigne) Object.values(imgs).forEach(im => { if(im.type === 'photo' || im.type === 'video' || im.type === 'son'){ im.src = ici(im.src); if(im.affiche) im.affiche = ici(im.affiche); } });
   // dans l'aperçu, les pages mises de côté sont là aussi (pour les modifier), mais le jeu ne passe pas par elles ; le jeu fini ne les a pas
