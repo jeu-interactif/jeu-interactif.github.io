@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 132200;
+const V_ATELIER = 132300;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -9057,7 +9057,7 @@ function ideesLuc(j){ const H = histDe(j), L = [], vu = new Set(), ok = /\b(oui|
 function bibleJeu(j){ const H = histDe(j), PF = persosFixes(j), Q = QE();
   let t = contexteJeu(j);
   t += '\nLe style du jeu (toutes les images et vidéos le suivent) : ' + styleTexte(j) + '\n';
-  { const A = j.plan; if(A && (A.pieces || []).length) t += 'LE PLAN DES LIEUX (« Le jeu ➜ Le plan ») : ' + A.etages.map((n, k) => n + ' : ' + A.pieces.filter(q => q.etage === k).map(q => q.nom + (q.chap && panoDeChap(q.chap) ? ' (360° fait)' : '')).join(', ')).join(' ; ') + '.\n'; }   // V124.81
+  { const A = j.plan; if(A && (A.pieces || []).length) t += 'LE PLAN DES LIEUX (« Le jeu ➜ Le plan ») : ' + A.etages.map((n, k) => n + ' : ' + A.pieces.filter(q => q.etage === k).map(q => q.nom + (q.chap && panoDeChap(q.chap) ? ' (360° fait)' : '')).join(', ')).join(' ; ') + '. Sur une page, l’op « plan » le pose : toucher une pièce y fait entrer le joueur.\n'; }   // V124.81
   t += styleIm(j) ? 'Le style des images est validé par Luc : ' + styleIm(j).nom + '.\n'   // V107 (Luc, 14/12)
     : 'Le style des images n’est PAS encore validé. Dès que Luc veut faire les images ou les vidéos (ou les propositions d’images), dis-lui d’abord : « Je t’invite à regarder les différents styles avant de valider », et mets [[styles]] seul sur une ligne (une touche s’y affiche, qui ouvre les styles). Rien ne part vers Google Flow tant que le style n’est pas coché.\n';
   t += REGLES_PIEGES_IA + '\n' + REGLES_V106_IA + '\n' + REGLES_VIDEO_IA + '\n' + REGLES_PAGES_IA + '\n';   // V115   // V104 partie B ; V106 ; V107 : des vidéos qui racontent
@@ -9118,7 +9118,7 @@ const PONT_IA = '\nLE PONT ENTRE LES ONGLETS : tu peux aussi proposer des change
 const CH_RE = /<changements>([\s\S]*?)(<\/changements>|$)/i;
 const OPS_CH = {preparer_personnage: ['nom'], renommer: ['de', 'vers'], corriger: ['ou', 'de', 'vers'], personnage: ['nom', 'champ'], ajouter_personnage: ['personnage'], precision: ['texte'], style: ['champ'], concept: ['champ'], histoire: ['valeur'],
   tableau: ['titre', 'champ'], ajouter_tableau: ['tableau'], enigme: ['titre', 'champ'], ajouter_enigme: ['enigme'],
-  texte_page: ['id', 'valeur'], storyboard: ['id', 'valeur'], touche: ['id'], ajouter_element: ['sorte'], enigme_page: ['enigme'], remplir_enigme: ['enigme'], ambiance: ['son'], ranger: []};
+  texte_page: ['id', 'valeur'], storyboard: ['id', 'valeur'], touche: ['id'], ajouter_element: ['sorte'], plan: ['pieces'], enigme_page: ['enigme'], remplir_enigme: ['enigme'], ambiance: ['son'], ranger: []};
 const CHAMPS_OP = {personnage: ['age', 'role', 'rang', 'allure', 'nom'], style: ['graphique', 'palette', 'epoque', 'lumiere', 'notes'], concept: ['principe', 'ambianceTexte', 'joueurs', 'difficulte', 'genres'],
   tableau: ['titre', 'texte', 'image', 'photos', 'videos', 'touches', 'son', 'fond'], enigme: ['titre', 'histoire', 'modele', 'decor', 'decor2', 'reponse', 'indice']};
 const persoDe = (j, n) => histDe(j).personnages.find(x => memeNom(x.nom, n)) || fichesJeu(j).find(f => memeNom(f.nom, n));
