@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 137200;
+const V_ATELIER = 137300;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -10089,10 +10089,10 @@ function rendreMed(j, z, o){ const H = histDe(j);
   if(o === 'videos'){ rendreVideosJ(z); return; }
   z.innerHTML = htmlMedOnglets(j, H, o) + (o === 'style' ? htmlMedStyle(j, H) : '<div class="dossier med-dossier" role="tabpanel">' + (H.lance ? '' : '<div class="rangee img-lancer"><button type="button" class="petit" id="iaLancer">Lancer les propositions d’images</button></div>') + htmlMedLignes(j, H, 'image') + '</div>');
   if(o === 'style') brancherMedStyle(j, z); }
-function htmlMedOnglets(j, H, o){ const D = flTous(j, H), n = so => { const L = D.filter(d => d.sorte === so); return L.length ? L.filter(d => d.etat === 'choisi').length + ' / ' + L.length + ' faite' + (L.filter(d => d.etat === 'choisi').length > 1 ? 's' : '') : 'aucune'; };
+function htmlMedOnglets(j, H, o){ if(jOng !== 'videos') return '';   // V124.133 (Luc : « on peut enlever l'onglet image 44/94 faites […] le plus une image […] sert à rien ») const D = flTous(j, H), n = so => { const L = D.filter(d => d.sorte === so); return L.length ? L.filter(d => d.etat === 'choisi').length + ' / ' + L.length + ' faite' + (L.filter(d => d.etat === 'choisi').length > 1 ? 's' : '') : 'aucune'; };
   return '<div class="onglets-dos ouvert med-dos" role="tablist" aria-label="Les images et les vidéos">' + [['images', 'Images', n('image')]].concat(jOng === 'videos' ? [['videos', 'Vidéos', n('video')]] : [])   // V124.122 (Luc : « Dans les images, tu as encore gardé le terme vidéo, alors qu'on a la touche les vidéos »)
     .map(([k, t, sm]) => `<button type="button" role="tab" class="dos" data-fla="med" data-o="${k}" aria-selected="${k === o}">${t}<small>${esc(sm)}</small></button>`).join('') + '</div>'
-    + '<div class="rangee med-ajout"><button type="button" class="petit" data-fla="mainAjout" id="medAjout">＋ Une image</button></div>'; }   // V109 (Luc : « UNE touche en partie haute ») : une ligne vide, image ou vidéo à choisir
+    + (jOng === 'videos' ? '<div class="rangee med-ajout"><button type="button" class="petit" data-fla="mainAjout" id="medAjout">＋ Une vidéo</button></div>' : ''); }   // V109 (Luc : « UNE touche en partie haute ») : une ligne vide, image ou vidéo à choisir
 function htmlMedStyle(j, H){ const x = styleIm(j);
   return '<div class="dossier med-dossier med-style" role="tabpanel">' + (x ? `<p class="med-nom">${esc(x.nom)}</p><p class="med-expl">${esc(x.flow || '')}</p>` : '<p class="med-nom vide">Pas encore choisi</p><p class="med-expl">Coche le style qui te plaît le plus : rien ne part vers Google Flow avant.</p>')
     + qTitre('Tous les styles') + '<p class="aide">Coche celui qui te plaît le plus. Touche une image pour l’agrandir.</p><div class="med-planche"></div>'
@@ -10445,8 +10445,8 @@ document.addEventListener('toggle', ev => { const d = ev.target; if(!d.matches |
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-mdvoir]'); if(!b) return; ev.preventDefault(); const im = trouver(P.images, b.dataset.mdvoir), s = im && srcImage(im); if(s) window.open(s, '_blank', 'noopener'); });
 function htmlMedLignes(j, H, sorte){ const vi = sorte === 'video', D = flTous(j, H).filter(d => d.sorte === sorte || (d.ou.main && !d.ou.sorteChoisie)) /* V109 : une ligne ajoutée à la main, image ou vidéo pas encore choisie : dans les deux onglets */, ouv = flOuvert[j.id + ':' + sorte] || '', mot = vi ? 'vidéo' : 'image';
   const n = k => D.filter(d => d.etat === k).length;
-  let h = `<p class="fl-compte">${D.length ? D.length + ' ' + mot + (D.length > 1 ? 's' : '') + ' : ' + n('choisi') + ' à leur place, ' + n('fait') + ' à choisir, ' + (n('a_faire') + n('a_ecrire')) + ' à faire' : 'Aucune ' + mot + ' pour l’instant : parle à l’IA (au milieu), ou « Lancer les propositions ».'}</p>`
-    + `<div class="rangee"><button type="button" class="petit" data-fla="deposeTout">Déposer les ${vi ? 'vidéos' : 'images'} créées</button></div>`;
+  let h = sorte === 'image' ? '' : `<p class="fl-compte">${D.length ? D.length + ' ' + mot + (D.length > 1 ? 's' : '') + ' : ' + n('choisi') + ' à leur place, ' + n('fait') + ' à choisir, ' + (n('a_faire') + n('a_ecrire')) + ' à faire' : 'Aucune ' + mot + ' pour l’instant : parle à l’IA (au milieu), ou « Lancer les propositions ».'}</p>`
+    + (sorte === 'image' ? '' : `<div class="rangee"><button type="button" class="petit" data-fla="deposeTout">Déposer les vidéos créées</button></div>`);   // V124.133 (Luc : « 44 sur 94 faites à plusieurs reprises […] ça sert à rien de le répéter »)
   const ligne = d => { const im = d.choisie || (d.creees[0] || {}).ref || '', o = d.ou || {}, ouvre = d.id === ouv, vi = d.sorte === 'video'; if(vi) apMaj(j, d);
     const ln = (lib, t, cls) => t ? `<span class="md-i${cls ? ' ' + cls : ''}"><em>${lib}</em> ${esc(t)}</span>` : '';
     return `<div class="fl-rl md-l${ouvre ? ' ouverte' : ''}" data-fl="${esc(d.id)}"><button type="button" class="fl-r md-r" data-fla="ouvrir" aria-expanded="${ouvre}" data-sb="${esc(d.description || 'Pas encore de demande : à écrire.')}">`
@@ -10459,11 +10459,15 @@ function htmlMedLignes(j, H, sorte){ const vi = sorte === 'video', D = flTous(j,
         + `<label class="champ md-flow"><span class="lib">La demande pour Google Flow${d.duree > 8 ? ' (ses ' + d.plans + ' plans)' : ''}</span><textarea rows="${Math.min(12, 3 + d.plans * 2)}" data-flprompt="1">${esc(d.prompt)}</textarea></label>`
         + (d.promptLuc ? `<p class="aide">${d.texteLuc ? 'Ta demande écrite à la main est gardée ; « ↺ Reprendre la demande faite par l’atelier » la refait à partir du texte de la vidéo.' : ''}</p><div class="rangee"><button type="button" class="petit" data-fla="promptAuto">↺ Reprendre la demande faite par l’atelier</button></div>` : '') + '</div>' : '')
       + (ouvre ? htmlFlow(d, {voir: true}) : '') + '</div>'; };
-  if(sorte === 'image'){ const gr = mdGrouper(j, D, ligne, ouv, sorte);   /* V123.63 (Luc : « une touche les personnages, une touche les pièces et les décors, une touche les énigmes et leurs pages […] quand je touche sur les personnages, je tombe de nouveau sur cette planche ») */
+  if(sorte === 'image'){ const gr = mdGrouper(j, D, ligne, ouv, sorte);
+    const dans = new Set([].concat(...MD_GR.l.map(g => g.L || []), ...MD_GR.a.map(g => g.L || [])).map(d => d.id)), fait = d => d.etat === 'choisi';
+    const cpt3 = k => { if(k === 'p'){ const L = D.filter(d => !dans.has(d.id)); return {n: L.length, f: L.filter(fait).length}; }
+      if(k === 'a'){ const L = [].concat(...MD_GR.a.map(g => g.L || [])); return {n: L.length, f: L.filter(fait).length}; }
+      let n = 0, f = 0; MD_GR.l.forEach(g => { if(g.L){ n += g.L.length; f += g.L.filter(fait).length; } else { try{ const G = grilleLieu(g), b = ambBase(g.sorte); n += G.C.length; f += G.C.filter(c => G.M[c + '|' + b]).length; }catch(e){} } }); return {n, f}; };   /* V123.63 (Luc : « une touche les personnages, une touche les pièces et les décors, une touche les énigmes et leurs pages […] quand je touche sur les personnages, je tombe de nouveau sur cette planche ») */
     const p0 = persosPlanche()[0];
     h += `<div class="md-3">${[['p', '👥 Les personnages', p0 ? 'data-planche="' + esc(p0) + '"' : ''], ['l', '🏰 Les pièces et les décors', MD_GR.l.length ? 'data-plg="l" data-plc="' + esc(MD_GR.l[0].cle) + '"' : ''], ['a', '🧩 Les énigmes et leurs pages', MD_GR.a.length ? 'data-plg="a" data-plc="' + esc(MD_GR.a[0].cle) + '"' : '']]
-      .map(([k, t, at]) => `<button type="button" class="md-3b"${at ? ' ' + at : ' disabled'}>${t}<small>${k === 'p' ? persosPlanche().length + ' personnages' : (MD_GR[k] || []).length + (k === 'l' ? ' lieux' : ' énigmes et pages')}</small></button>`).join('')}</div>`
-      + `<details class="md-toutes" data-mdg="g:liste"${MD_PLIS.has('g:liste') ? ' open' : ''}><summary>📝 Toutes les demandes d’images, une par une</summary>${gr}</details>`; }
+      .map(([k, t, at]) => { const c = cpt3(k); return `<button type="button" class="md-3b"${at ? ' ' + at : ' disabled'}>${t}<small>${k === 'p' ? persosPlanche().length + ' personnages' : (MD_GR[k] || []).length + (k === 'l' ? ' lieux' : ' énigmes et pages')}${c.n ? (c.f >= c.n ? ' <b class="md-ok">✓ tout est fait</b>' : ' · ' + c.f + ' / ' + c.n + ' faites') : ''}</small></button>`; }).join('')}</div>`
+      + `<div class="rangee"><button type="button" class="petit" data-fla="deposeTout">Déposer les images créées</button></div>`; }   // V124.133 (Luc) : plus de « Toutes les demandes d'images, une par une » ; chaque touche dit ce qui est fait (✓ quand tout l'est)
   else h += mdGrouper(j, D, ligne, ouv, sorte);
   return h; }
 /* V109 (Luc) : le texte de la vidéo, en clair, dans sa ligne : des cases qui grandissent avec le texte (rien de caché, ni à droite, ni en bas) */
