@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 133200;
+const V_ATELIER = 133300;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1027,7 +1027,7 @@ function completer0(p){
   o.enregistre = p.enregistre || null; o.modifie = p.modifie || null; o.idees = typeof p.idees === 'string' ? p.idees : '';
   o.images = (tableau(p.images) || o.images).map(normImage);
   o.chapitres = (tableau(p.chapitres) || []).map(c => Object.assign({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre', parent: typeof c.parent === 'string' ? c.parent : ''},   // V123.76 : un lieu garde sa sorte, ses côtés et son modèle
-    /^(piece|dehors)$/.test(c.sorte) ? {sorte: c.sorte} : {}, Array.isArray(c.cotes) ? {cotes: c.cotes.filter(x => Array.isArray(x) && x.length === 2).map(x => [String(x[0]), String(x[1])])} : {}, typeof c.ref === 'string' ? {ref: c.ref} : {}, c.maq3d && typeof c.maq3d === 'object' && Array.isArray(c.maq3d.meubles) ? {maq3d: c.maq3d} : {}, c.l3d && typeof c.l3d === 'object' ? {l3d: {indices: Array.isArray(c.l3d.indices) ? c.l3d.indices.filter(x => x && x.id && isFinite(+x.x)) : [], objets: Array.isArray(c.l3d.objets) ? c.l3d.objets.filter(x => x && x.el && isFinite(+x.x)) : [], periodes: c.l3d.periodes && typeof c.l3d.periodes === 'object' ? c.l3d.periodes : {}}} : {}));
+    /^(piece|dehors)$/.test(c.sorte) ? {sorte: c.sorte} : {}, Array.isArray(c.cotes) ? {cotes: c.cotes.filter(x => Array.isArray(x) && x.length === 2).map(x => [String(x[0]), String(x[1])])} : {}, typeof c.ref === 'string' ? {ref: c.ref} : {}, c.maq3d && typeof c.maq3d === 'object' && Array.isArray(c.maq3d.meubles) ? {maq3d: c.maq3d} : {}, typeof c.planSig === 'string' ? {planSig: c.planSig} : {}, c.l3d && typeof c.l3d === 'object' ? {l3d: {indices: Array.isArray(c.l3d.indices) ? c.l3d.indices.filter(x => x && x.id && isFinite(+x.x)) : [], objets: Array.isArray(c.l3d.objets) ? c.l3d.objets.filter(x => x && x.el && isFinite(+x.x)) : [], periodes: c.l3d.periodes && typeof c.l3d.periodes === 'object' ? c.l3d.periodes : {}}} : {}));
   normChapitres(o);
   o.chapSons = (tableau(p.chapSons) || []).map(c => ({id: c.id, nom: typeof c.nom === 'string' ? c.nom : 'Chapitre'}));   // V111 : les chapitres de la Galerie des sons
   if(p.sonsListe && typeof p.sonsListe === 'object') o.sonsListe = p.sonsListe; if(p.sonsCaches && typeof p.sonsCaches === 'object') o.sonsCaches = p.sonsCaches;   // V122.5 : la liste des sons de Luc
@@ -7536,6 +7536,8 @@ function svgPlan(A, et, opt){ const o = opt || {}, R = A.pieces.filter(p => p.et
       s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${PLAN_COUL[r.sorte]}" stroke-width="${sw * 2.4}"/>`;
       s += f.mur === 'N' || f.mur === 'S' ? `<path d="M${a} ${b} L${a} ${b + sgn * L} A${L} ${L} 0 0 ${sgn > 0 ? 0 : 1} ${c} ${d}" fill="none" stroke="#7a5b3a" stroke-width="${sw * .5}"/>` : `<path d="M${a} ${b} L${a + sgn * L} ${b} A${L} ${L} 0 0 ${sgn > 0 ? 1 : 0} ${c} ${d}" fill="none" stroke="#7a5b3a" stroke-width="${sw * .5}"/>`; }); }
   if(o.noms !== false) R.forEach(p => { const fs = Math.max(W / 70, Math.min(p.l / Math.max(6, p.nom.length) * 1.6, p.h / 3, W / 32)), [tx, ty] = placeNom(p, R); s += `<text x="${tx}" y="${ty}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" fill="#2b2218" stroke="rgba(255,250,235,.85)" stroke-width="${fs * .18}" paint-order="stroke" pointer-events="none">${esc(p.nom)}</text>`; });
+  if(o.gestes) [['portes', 'p'], ['fenetres', 'f']].forEach(([cle, k]) => (A[cle] || []).forEach((f, i) => { const r = byId[f.piece]; if(!r || !ids.has(f.piece) || r.sorte === 'dehors') return; const [a, b, c, d] = murSeg(r, f.mur, f.d, f.largeur);
+    s += `<line data-ppo="${k}${i}" x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${PLAN.ouv === k + i ? 'rgba(200,70,30,.55)' : 'rgba(0,0,0,0)'}" stroke-width="${sw * 6}" stroke-linecap="round" style="cursor:grab"/>`; }));   // V124.93 : une porte ou une fenêtre se glisse le long des murs
   const ps = o.gestes && R.find(p => p.id === PLAN.sel); if(ps){ const r = Math.max(.35, W / 90); s += `<rect x="${ps.x}" y="${ps.y}" width="${ps.l}" height="${ps.h}" fill="none" stroke="#c8461e" stroke-width="${sw * .6}" stroke-dasharray="${sw * 2} ${sw * 1.5}" pointer-events="none"/><circle data-ppr="${esc(ps.id)}" cx="${ps.x + ps.l}" cy="${ps.y + ps.h}" r="${r}" fill="#fff" stroke="#c8461e" stroke-width="${sw * .8}" style="cursor:nwse-resize"/>`; }   // V124.75 : tirer le rond = agrandir
   return s + '</svg>'; }
 const imPlan = (A, et) => { const id = (A.images || {})[et] || (et === 0 ? A.image : ''); return id ? trouver(P.images, id) : null; };   // une peinture par étage
@@ -7555,7 +7557,7 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) retu
     <h3 class="plan-t">Le plan peint par ChatGPT</h3>
     ${im ? `<div class="plan-peint"><img alt="" src="${esc(srcImage(im))}">${svgPlan(A, PLAN.et, {etiquettes: true})}</div>` : ''}
     <button type="button" class="petit" data-plan="peindre"${PLAN.en ? ' disabled' : ''}>${PLAN.en === 'peint' ? '⏳ ChatGPT peint le plan… (environ 1 min)' : im ? '↻ Le repeindre (~0,07 $)' : '🎨 ChatGPT le peint (~0,07 $)'}</button>
-    <h3 class="plan-t">Les lieux</h3><div class="plan-l">${A.pieces.filter(p => p.etage === PLAN.et).map(p => `<div class="plan-li${PLAN.sel === p.id ? ' sel' : ''}" data-planli="${esc(p.id)}"><span class="plan-c" style="background:${PLAN_COUL[p.sorte]}"></span><b contenteditable="true" data-plannom="${esc(p.id)}">${esc(p.nom)}</b><small>${p.l} × ${p.h} m${p.chap ? '' : ' · ajouté par Claude'} · ${A.portes.filter(o => o.piece === p.id || o.vers === p.id).length} porte(s), ${A.fenetres.filter(o => o.piece === p.id).length} fenêtre(s)</small></div>`).join('')}</div>`; }
+    <h3 class="plan-t">Les lieux</h3><div class="plan-l">${A.pieces.filter(p => p.etage === PLAN.et).map(p => `<div class="plan-li${PLAN.sel === p.id ? ' sel' : ''}" data-planli="${esc(p.id)}"><span class="plan-c" style="background:${PLAN_COUL[p.sorte]}"></span><b contenteditable="true" data-plannom="${esc(p.id)}">${esc(p.nom)}</b><small>${p.l} × ${p.h} m${p.chap ? '' : ' · ajouté par Claude'} · ${A.portes.filter(o => o.piece === p.id || o.vers === p.id).length} porte(s), ${A.fenetres.filter(o => o.piece === p.id).length} fenêtre(s)${aRepeindre(p) ? (() => { const g = lieuxChatGPT().find(l => l.chap === p.chap); return ' · <span class="plan-rep">⚠ le plan a changé depuis ses images</span>' + (g ? ` <button type="button" class="petit" data-maqg="${esc(g.cle)}">↻ La repeindre</button>` : ''); })() : ''}</small></div>`).join('')}</div>`; }
 async function peindrePlan(j){ const A = j.plan; if(!A || PLAN.en) return; PLAN.en = 'peint'; rendrePlan(); const et = PLAN.et;
   try{ const svg = svgPlan(A, et, {noms: true}), img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
     const c = document.createElement('canvas'); c.width = 1536; c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#f7f0e1'; g.fillRect(0, 0, 1536, 1024); g.drawImage(img, 0, 0, 1536, 1024);
@@ -7585,6 +7587,30 @@ function dansPiece(p, x, y){ if(p.forme === 'libre' && p.contour){ let c = false
 const centreDecor = d => d.points ? [d.points.reduce((a, q) => a + q[0], 0) / d.points.length, d.points.reduce((a, q) => a + q[1], 0) / d.points.length] : [d.x + d.l / 2, d.y + d.h / 2];
 function decorsDe(A, p){ const R = A.pieces.filter(q => q.etage === p.etage && q !== p); return (A.decors || []).filter(d => { if(d.etage !== p.etage) return false; const [x, y] = centreDecor(d); if(!dansPiece(p, x, y)) return false;
   return !R.some(q => q.l * q.h < p.l * p.h && dansPiece(q, x, y)); }); }   // un décor suit la plus petite pièce où il est
+/* V124.93 (Luc, 21/12 : « Comment faire quand on met en place avec des petits décalages ? Est-ce que automatiquement il réajuste le plan ? Si par exemple on déplace des portes,
+   comment on fait ? ») : (1) une pièce glissée ou agrandie se colle au mur d'une voisine à moins de 40 cm (l'aimant) ; (2) une porte ou une fenêtre se glisse au doigt le long
+   des murs de sa pièce (elle passe d'un mur à l'autre ; la pièce d'en face est recalculée) ; (3) une pièce déjà peinte dont les ouvertures ont changé dit « à repeindre ». */
+function bordsPlan(A, p, ax){ const L = []; (A.pieces || []).forEach(q => { if(q === p || q.etage !== p.etage || q.sorte === 'dehors') return; if(ax === 'x') L.push(q.x, q.x + q.l); else L.push(q.y, q.y + q.h); }); return L; }
+function aimantBord(A, p, v, ax){ if(p.sorte === 'dehors') return null; let best = null, bd = .4; bordsPlan(A, p, ax).forEach(b => { const d = Math.abs(b - v); if(d < bd){ bd = d; best = b; } }); return best; }
+function aimantPlan(A, p, x0, y0, ddx, ddy){ if(p.sorte === 'dehors') return [ddx, ddy]; const ajuste = (v0, dd, taille, ax) => { const v = v0 + dd; let best = null, bd = .4;
+    bordsPlan(A, p, ax).forEach(b => [[b, v], [b, v + taille]].forEach(([bb, e]) => { const d = Math.abs(bb - e); if(d < bd){ bd = d; best = bb - e; } })); return best == null ? dd : +(dd + best).toFixed(2); };
+  return [ajuste(x0, ddx, p.l, 'x'), ajuste(y0, ddy, p.h, 'y')]; }
+function versDe(A, r, f){ const [a, b, c, d] = murSeg(r, f.mur, f.d, f.largeur), n = {N: [0, -1], S: [0, 1], E: [1, 0], O: [-1, 0]}[f.mur], x = (a + c) / 2 + n[0] * .3, y = (b + d) / 2 + n[1] * .3;
+  const q = (A.pieces || []).filter(t => t !== r && t.etage === r.etage && dansPiece(t, x, y)).sort((u, v) => (u.sorte === 'dehors') - (v.sorte === 'dehors') || u.l * u.h - v.l * v.h)[0]; return q ? q.id : ''; }
+document.addEventListener('pointerdown', ev => { const h = ev.target.closest && ev.target.closest('#jPlan [data-ppo]'); if(!h) return; const j = jeuCourant(), A = j && j.plan; if(!A) return;
+  const cle = h.dataset.ppo[0] === 'p' ? 'portes' : 'fenetres', f = (A[cle] || [])[+h.dataset.ppo.slice(1)], r = f && A.pieces.find(p => p.id === f.piece); if(!r) return;
+  const svg = h.ownerSVGElement, M = svg && svg.getScreenCTM(); if(!M) return; ev.preventDefault(); ev.stopPropagation(); const avant = planCopie(A), f0 = JSON.stringify([f.mur, f.d, f.vers]); let bouge = false; const cx = ev.clientX, cy = ev.clientY;
+  PLAN.ouv = h.dataset.ppo; const vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number), dessin = () => { const b = $('jPlan').querySelector('.plan-boite'); if(b) b.innerHTML = svgPlan(A, PLAN.et, {gestes: true, vb}); };
+  const mv = e => { if(Math.abs(e.clientX - cx) + Math.abs(e.clientY - cy) > 4) bouge = true; if(!bouge) return; const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(M.inverse()), x = pt.x, y = pt.y;
+    const murs = [['N', Math.abs(y - r.y), x - r.x, r.l], ['S', Math.abs(y - r.y - r.h), x - r.x, r.l], ['O', Math.abs(x - r.x), y - r.y, r.h], ['E', Math.abs(x - r.x - r.l), y - r.y, r.h]].sort((a, b) => a[1] - b[1]);
+    const [m, , le, L] = murs[0]; if(L < f.largeur + .1) return; f.mur = m; f.d = Math.max(.1, Math.min(L - f.largeur - .1, Math.round((le - f.largeur / 2) * 4) / 4)); dessin(); };
+  const fin = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', fin); PLAN.ouv = '';
+    if(bouge && JSON.stringify([f.mur, f.d, f.vers]) !== f0){ if(cle === 'portes') f.vers = versDe(A, r, f); PLAN.hist.push(avant); if(PLAN.hist.length > 40) PLAN.hist.shift(); planMaj(A); changer(true);
+      etat((cle === 'portes' ? 'La porte' : 'La fenêtre') + ' de « ' + r.nom + ' » a bougé. ↶ pour revenir.', 'ok'); }
+    rendrePlan(); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', fin); }, true);
+function aRepeindre(p){ if(!p || !p.chap || !est3D(p.chap)) return false; const c = (P.chapitres || []).find(x => x.id === p.chap); if(!c) return false; const t = planPourPiece(p.chap); if(!t) return false;
+  if(c.planSig == null){ c.planSig = t; return false; } return c.planSig !== t; }
 function verifPlan(A){ const V = [], P = A.pieces || [], nom = p => '« ' + p.nom + ' »', aire = (a, b) => Math.max(0, Math.min(a.x + a.l, b.x + b.l) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
   const ded = P.filter(p => p.sorte !== 'dehors');
   ded.forEach((a, i) => ded.slice(i + 1).forEach(b => { if(a.etage === b.etage && aire(a, b) > .6) V.push(nom(a) + ' et ' + nom(b) + ' se chevauchent'); }));
@@ -7603,8 +7629,8 @@ document.addEventListener('pointerdown', ev => { const hr = ev.target.closest &&
   const q4 = v => Math.round(v * 4) / 4, dessin = () => { const b = $('jPlan').querySelector('.plan-boite'); if(b) b.innerHTML = svgPlan(A, PLAN.et, {gestes: true, vb}); };
   if(!hr) dessin();
   const mv = e => { const dx = (e.clientX - cx) / M.a, dy = (e.clientY - cy) / M.d; if(Math.abs(e.clientX - cx) + Math.abs(e.clientY - cy) > 4) bouge = true; if(!bouge) return;
-    if(hr){ p.l = Math.max(1, q4(l0 + dx)); p.h = Math.max(1, q4(h0 + dy)); if(C0) p.contour = C0.map(([x, y]) => [+(x0 + (x - x0) * p.l / l0).toFixed(2), +(y0 + (y - y0) * p.h / h0).toFixed(2)]); }
-    else { const ddx = q4(x0 + dx) - x0, ddy = q4(y0 + dy) - y0; p.x = x0 + ddx; p.y = y0 + ddy; if(C0) p.contour = C0.map(([x, y]) => [+(x + ddx).toFixed(2), +(y + ddy).toFixed(2)]);
+    if(hr){ p.l = Math.max(1, q4(l0 + dx)); p.h = Math.max(1, q4(h0 + dy)); { const a = aimantBord(A, p, p.x + l0 + dx, 'x'), b = aimantBord(A, p, p.y + h0 + dy, 'y'); if(a != null) p.l = Math.max(1, +(a - p.x).toFixed(2)); if(b != null) p.h = Math.max(1, +(b - p.y).toFixed(2)); } if(C0) p.contour = C0.map(([x, y]) => [+(x0 + (x - x0) * p.l / l0).toFixed(2), +(y0 + (y - y0) * p.h / h0).toFixed(2)]); }
+    else { let ddx = q4(x0 + dx) - x0, ddy = q4(y0 + dy) - y0; [ddx, ddy] = aimantPlan(A, p, x0, y0, ddx, ddy, x0 + dx - (x0 + ddx), y0 + dy - (y0 + ddy)); p.x = x0 + ddx; p.y = y0 + ddy; if(C0) p.contour = C0.map(([x, y]) => [+(x + ddx).toFixed(2), +(y + ddy).toFixed(2)]);
       D.forEach(o => { o.d.x = +(o.x + ddx).toFixed(2); o.d.y = +(o.y + ddy).toFixed(2); if(o.pts) o.d.points = o.pts.map(([x, y]) => [+(x + ddx).toFixed(2), +(y + ddy).toFixed(2)]); }); }
     dessin(); };
   const fin = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', fin);
@@ -8225,6 +8251,7 @@ async function fairePieceSeule(g, avecAmb){ const j = jeuCourant(), c = (P.chapi
         pas('Claude vérifie ' + cote.replace(/^\d+\.\s*/, '').toLowerCase() + '…'); const vf = await verifierPeinture(mvB, await petitB64(b), 'un côté de la pièce'); if(vf.ok) break; def = vf.defauts; }
       neuves.push(await envoyerPrep(j, b, g.chap, g.nom + ' — ' + cote + ' — ' + base, false, [1536, 1024, 360, 240])); }
     anciennes.forEach(im => { im.ecarte = true; }); c.maq3d = S; delete MQ[g.chap]; c.l3d = c.l3d || {indices: [], objets: []}; try{ majSauts(g); }catch(er){} changer(true);
+    try{ c.planSig = planPourPiece(g.chap) || null; }catch(er){}   // V124.93 : ce que disait le plan quand la pièce a été peinte
     PIECE_EN = ''; PIECE_ETAPE = ''; etat('« ' + g.nom + ' » est en 3D : son 360° et ses 4 côtés d’après la maquette ✓', 'ok'); ouvrirPlancheG('l', g.cle);
     if(avecAmb){ await faireAmbiances(g); for(const [a] of AMB_PIECE.slice(1)) await fairePano(g, a, true); ouvrirPlancheG('l', g.cle); }
     return true; }
