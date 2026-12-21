@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 129900;
+const V_ATELIER = 130000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7440,11 +7440,15 @@ async function maqPlan(chap){ if(PLAN.maq[chap]) return PLAN.maq[chap]; const c 
       if(b.y < .1) ouv.push({type: f, mur: 1, depuis: b.x, largeur: b.l}); else if(b.y + b.h > h - .1) ouv.push({type: f, mur: 3, depuis: +(w - b.x - b.l).toFixed(2), largeur: b.l});
       else if(b.x < .1) ouv.push({type: f, mur: 4, depuis: +(h - b.y - b.h).toFixed(2), largeur: b.h}); else ouv.push({type: f, mur: 2, depuis: b.y, largeur: b.h}); });
     return PLAN.maq[chap] = {w, h, ouvertures: ouv, meubles: (d.blocs || []).filter(b => (+b.z || 0) < 1.3 && b.l > .08 && b.h > .08 && b.l * b.h > .03 && !/^(FEN|PORTE|RIDEAU|TABLEAU|BANNI|CAPE|POUTRE|LANTERNE)/.test(b.n)).map(b => ({x: b.x, y: b.y, l: b.l, h: b.h}))}; }catch(e){ return null; } }
+function planche4(srcs){ const W = 340, H = 227, c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height);   // les 4 côtés d'un lieu en une image (le serveur refuse plus de 2 Mo)
+  return Promise.all(srcs.map((u, i) => !u ? null : new Promise(ok => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try{ g.drawImage(im, (i % 2) * W, (i >> 1) * H, W - 2, H - 2); }catch(e){} ok(); }; im.onerror = () => ok(); im.src = u; setTimeout(ok, 20000); })))
+    .then(() => { try{ return c.toDataURL('image/jpeg', 0.72).split(',')[1] || ''; }catch(e){ return ''; } }); }
 async function lieuxPourPlan(){ const parts = [];
   for(const g of lieuxChatGPT()){ const mq = await maqPlan(g.chap), {C, M} = grilleLieu(g), base = ambBase(g.sorte);
     parts.push({type: 'text', text: '— Lieu « ' + g.nom + ' » (chap : ' + g.chap + ', ' + g.sorte + ')' + (mq ? ' — SA MAQUETTE EXACTE : ' + JSON.stringify({w: mq.w, h: mq.h, ouvertures: mq.ouvertures}) : '') + ' :'});
-    let k = 0; for(const c of C.slice(0, 4)){ const im = M[c + '|' + base]; if(!im) continue; const b = await refOA(srcImage(im), 448); if(b){ parts.push({type: 'text', text: 'photo ' + (++k) + ' « ' + c + ' »'}, {type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: b}}); } }
-    if(!k) parts.push({type: 'text', text: '(pas encore de photo : invente-le, dans le même esprit)'}); }
+    const srcs = C.slice(0, 4).map(c => M[c + '|' + base]).map(im => im ? srcImage(im) : ''), b = srcs.some(Boolean) ? await planche4(srcs) : '';
+    if(b) parts.push({type: 'text', text: 'ses 4 photos en une planche : en haut à gauche photo 1 « ' + (C[0] || '') + ' », en haut à droite photo 2 « ' + (C[1] || '') + ' », en bas à gauche photo 3 « ' + (C[2] || '') + ' », en bas à droite photo 4 « ' + (C[3] || '') + ' »'}, {type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: b}});
+    const k = b ? 1 : 0; if(!k) parts.push({type: 'text', text: '(pas encore de photo : invente-le, dans le même esprit)'}); }
   return parts; }
 async function dessinerPlan(j, demande){ if(PLAN.en) return; const H = histDe(j), A = j.plan;
   PLAN.en = demande ? 'Claude change le plan…' : 'Claude regarde les photos de chaque lieu et dessine le plan… (2 à 4 min)'; rendrePlan();
