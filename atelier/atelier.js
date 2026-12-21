@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 131400;
+const V_ATELIER = 131500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7437,11 +7437,13 @@ const PLAN_IA = ['Tu es l’architecte de l’atelier de jeux de Luc. Tu dessine
   'LES ESCALIERS (Luc) : un escalier est un décor « escalier » DANS une pièce (le hall, une tour, une cage d’escalier), jamais une pièce isolée qui monte dans le vide : l’escalier d’honneur fait partie du hall ; son arrivée (au bout, dans le sens où l’on monte) tombe exactement sous un palier ou une pièce du niveau au-dessus, dont le sol est libre à cet endroit. Un même escalier se retrouve au même x, y à chaque niveau qu’il dessert.',
   'LES EXTÉRIEURS (Luc) : agréables à vivre et vivants, jamais des rectangles droits : forme « libre » avec un contour souple (8 à 16 points), des allées qui serpentent (décor allee avec ses points), des massifs de fleurs, des buissons, des arbres, des bancs, une fontaine ou un bassin. Ils TOUCHENT le bâtiment (pas de vide entre le jardin et le mur). Aucune porte ni grille entre deux extérieurs : on y passe librement ; une seule porte (ou portail) là où l’on entre dans le bâtiment. Reprends ce que montrent leurs photos (ce qui borde le chemin, le parvis, le jardin).'].join('\n');
 const PLAN_COUL = {piece: '#ead9b8', couloir: '#d8cbb0', escalier: '#cdbb98', dehors: '#c9d6b4'};
-const PLAN = {et: 0, en: '', sel: '', maq: {}};
+const PLAN = {et: 0, en: '', sel: '', maq: {}, hist: [], vb: null, retirer: ''};
 function systemePlan(j){ const A = j.plan || {}, R = (A.pieces || []);
   return ['Tu es Claude, l’architecte de l’atelier de jeux de Luc. Tu parles avec Luc du PLAN DES LIEUX de son jeu « ' + j.nom + ' » (vu de dessus, montré à droite) : comment les pièces s’emboîtent, le vestibule d’entrée, les escaliers, les tours, les extérieurs, les portes et les fenêtres. Le plan reprend au maximum les pièces déjà dessinées (leurs photos) ; tout reste modifiable ensuite.',
     R.length ? 'Le plan actuel : ' + JSON.stringify({etages: A.etages, rdc: A.rdc, pieces: R.map(p => ({id: p.id, nom: p.nom, etage: p.etage, sorte: p.sorte, forme: p.forme, x: p.x, y: p.y, l: p.l, h: p.h})), portes: (A.portes || []).length, fenetres: (A.fenetres || []).length, note: A.note}) : 'Il n’y a pas encore de plan.',
     'Lieux du jeu (dans « Les images ») : ' + lieuxChatGPT().map(g => g.nom).join(', ') + '.',
+    ...(() => { const q = (A.pieces || []).find(p => p.id === PLAN.sel); return q ? ['Luc a TOUCHÉ sur le plan la pièce « ' + q.nom + ' » (id ' + q.id + ', ' + q.l + ' × ' + q.h + ' m) : quand il dit « celle-ci », « elle », c’est elle.'] : []; })(),
+    (() => { const V = verifPlan(A); return V.length ? 'Défauts vus par l’atelier : ' + V.join(' ; ') + '.' : ''; })(),
     'Réponds en français, court, avec « tu ». Quand Luc veut que le plan soit dessiné ou changé, dis en une phrase ce que tu vas faire, puis écris TOUJOURS, DANS CE MÊME MESSAGE, la consigne pour l’architecte dans <plan>…</plan> (précise : quoi, où, quelle taille ; reprends toutes les demandes de Luc). Ne dis jamais « je fais redessiner » sans la balise : sans elle, rien n’est dessiné. Claude le redessine alors d’après les photos des lieux (environ 0,40 $ ; dis-le la première fois). Sans changement demandé, pas de balise.'].join('\n'); }
 const murSeg = (r, m, d, w) => m === 'N' ? [r.x + d, r.y, r.x + d + w, r.y] : m === 'S' ? [r.x + d, r.y + r.h, r.x + d + w, r.y + r.h] : m === 'E' ? [r.x + r.l, r.y + d, r.x + r.l, r.y + d + w] : [r.x, r.y + d, r.x, r.y + d + w];
 function normPlan(S){ const n = v => Math.round((+v || 0) * 100) / 100, M = ['N', 'E', 'S', 'O'];
@@ -7472,7 +7474,7 @@ async function lieuxPourPlan(){ const parts = [];
   return parts; }
 async function dessinerPlan(j, demande){ if(PLAN.en) return; const H = histDe(j), A = j.plan;
   PLAN.en = demande ? 'Claude change le plan…' : 'Claude regarde les photos de chaque lieu et dessine le plan… (2 à 4 min)'; rendrePlan();
-  try{ const parts = [{type: 'text', text: 'Le jeu : « ' + j.nom + ' ».\nSon concept : ' + String(j.concept || '').slice(0, 1500) + '\nSon histoire : ' + String(H.histoire || j.concept || '').slice(0, 3000) + '\n\nSes lieux, déjà dessinés un par un :'}].concat(await lieuxPourPlan());
+  try{ const parts = [{type: 'text', text: 'Le jeu : « ' + j.nom + ' ».\nSon concept : ' + String(j.concept || '').slice(0, 1500) + '\nSon histoire : ' + String(H.histoire || j.concept || '').slice(0, 3000) + '\n\nSes lieux, déjà dessinés un par un :'}].concat(demande && A && (A.pieces || []).length ? [{type: 'text', text: '(leurs photos ont servi au plan actuel ; ne les redemande pas)'}] : await lieuxPourPlan());   // V124.75 : une retouche n’envoie pas les photos (~0,15 $)
     if(demande && !(A && (A.pieces || []).length)) parts.push({type: 'text', text: 'Ce que demande Luc : ' + demande});
     if(demande && A && (A.pieces || []).length) parts.push({type: 'text', text: 'Voici le plan actuel :\n```json\n' + JSON.stringify({nom: A.nom, etages: A.etages, rdc: A.rdc, pieces: A.pieces, portes: A.portes, fenetres: A.fenetres, decors: A.decors, note: A.note}) + '\n```\nChange SEULEMENT ce que demande Luc, garde tout le reste à l’identique : ' + demande});
     if(!(demande && A && (A.pieces || []).length)) parts.push({type: 'text', text: 'Dessine le plan de tous ces lieux.'});
@@ -7506,7 +7508,8 @@ function decorSvg(d, sw){ const cx = d.x + d.l / 2, cy = d.y + d.h / 2, r = Math
   return `<rect x="${d.x}" y="${d.y}" width="${d.l}" height="${d.h}" rx="${d.type === 'statue' ? r : 0}" fill="${d.type === 'haie' ? '#7fa36c' : d.type === 'cheminee' ? '#9a8a78' : '#c9b48e'}" stroke="#3b2f22" stroke-width="${sw * .5}"/>`; }
 function svgPlan(A, et, opt){ const o = opt || {}, R = A.pieces.filter(p => p.etage === et); if(!R.length) return '';
   let x0 = Math.min(...R.map(p => p.x)), y0 = Math.min(...R.map(p => p.y)), x1 = Math.max(...R.map(p => p.x + p.l)), y1 = Math.max(...R.map(p => p.y + p.h));
-  const mg = 1.2, w = x1 - x0 + 2 * mg, h = y1 - y0 + 2 * mg, W = Math.max(w, h * 1.5), Hh = W / 1.5, vx = x0 - mg - (W - w) / 2, vy = y0 - mg - (Hh - h) / 2;
+  const mg = 1.2, w = x1 - x0 + 2 * mg, h = y1 - y0 + 2 * mg; let W = Math.max(w, h * 1.5), Hh = W / 1.5, vx = x0 - mg - (W - w) / 2, vy = y0 - mg - (Hh - h) / 2;
+  if(o.vb){ [vx, vy, W, Hh] = o.vb; }   // V124.75 : pendant un geste, le cadre ne bouge pas
   const ids = new Set(R.map(p => p.id)), byId = Object.fromEntries(R.map(p => [p.id, p])), sw = Math.max(.12, W / 260);
   let s = `<svg class="plan-svg" viewBox="${vx} ${vy} ${W} ${Hh}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`;
   if(!o.etiquettes){ s += `<rect x="${vx}" y="${vy}" width="${W}" height="${Hh}" fill="#f7f0e1"/>`;
@@ -7521,6 +7524,7 @@ function svgPlan(A, et, opt){ const o = opt || {}, R = A.pieces.filter(p => p.et
       s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${PLAN_COUL[r.sorte]}" stroke-width="${sw * 2.4}"/>`;
       s += f.mur === 'N' || f.mur === 'S' ? `<path d="M${a} ${b} L${a} ${b + sgn * L} A${L} ${L} 0 0 ${sgn > 0 ? 0 : 1} ${c} ${d}" fill="none" stroke="#7a5b3a" stroke-width="${sw * .5}"/>` : `<path d="M${a} ${b} L${a + sgn * L} ${b} A${L} ${L} 0 0 ${sgn > 0 ? 1 : 0} ${c} ${d}" fill="none" stroke="#7a5b3a" stroke-width="${sw * .5}"/>`; }); }
   if(o.noms !== false) R.forEach(p => { const fs = Math.max(W / 70, Math.min(p.l / Math.max(6, p.nom.length) * 1.6, p.h / 3, W / 32)); s += `<text x="${p.x + p.l / 2}" y="${p.y + p.h / 2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" fill="#2b2218" stroke="rgba(255,250,235,.85)" stroke-width="${fs * .18}" paint-order="stroke" pointer-events="none">${esc(p.nom)}</text>`; });
+  const ps = o.gestes && R.find(p => p.id === PLAN.sel); if(ps){ const r = Math.max(.35, W / 90); s += `<rect x="${ps.x}" y="${ps.y}" width="${ps.l}" height="${ps.h}" fill="none" stroke="#c8461e" stroke-width="${sw * .6}" stroke-dasharray="${sw * 2} ${sw * 1.5}" pointer-events="none"/><circle data-ppr="${esc(ps.id)}" cx="${ps.x + ps.l}" cy="${ps.y + ps.h}" r="${r}" fill="#fff" stroke="#c8461e" stroke-width="${sw * .8}" style="cursor:nwse-resize"/>`; }   // V124.75 : tirer le rond = agrandir
   return s + '</svg>'; }
 const imPlan = (A, et) => { const id = (A.images || {})[et] || (et === 0 ? A.image : ''); return id ? trouver(P.images, id) : null; };   // une peinture par étage
 function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) return; const A = j.plan, im = A && imPlan(A, PLAN.et);
@@ -7528,7 +7532,10 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) retu
   const nb = lieuxChatGPT().length;
   if(!A || !(A.pieces || []).length){ z.innerHTML = PLAN.en ? `<p class="plan-aide">⏳ ${esc(PLAN.en)}</p>` : '<p class="plan-aide">Le plan apparaîtra ici.</p>'; return; }   // V124.67 (Luc : « le but est d'alléger au maximum ») : à droite, seulement le plan
   const E = A.etages.length > 1 ? `<div class="plan-et">${A.etages.map((n, i) => `<button type="button" class="petit${i === PLAN.et ? ' on' : ''}" data-planet="${i}">${esc(n)}</button>`).join('')}</div>` : '';
-  z.innerHTML = `${E}<div class="plan-boite">${svgPlan(A, PLAN.et)}</div>
+  const sel = A.pieces.find(p => p.id === PLAN.sel), V = verifPlan(A);
+  z.innerHTML = `${E}<div class="plan-boite">${svgPlan(A, PLAN.et, {gestes: true})}</div>
+    <div class="plan-gestes">${sel ? `<b>« ${esc(sel.nom)} »</b><small>${sel.l} × ${sel.h} m · glisse-la, tire le rond pour l’agrandir · dis à Claude ce qu’il faut changer pour elle</small><button type="button" class="petit" data-plang="retirer">${PLAN.retirer === sel.id ? '🗑 Oui, la retirer' : '🗑 Retirer'}</button><button type="button" class="petit" data-plang="lacher">✕</button>` : '<small>Touche une pièce pour la déplacer, l’agrandir, ou en parler à Claude.</small>'}${PLAN.hist.length ? '<button type="button" class="petit" data-plang="annuler">↶ Annuler mon geste</button>' : ''}</div>
+    ${V.length ? `<div class="plan-verif"><b>⚠ À corriger avant de peindre</b>${V.map(t => `<span>• ${esc(t)}</span>`).join('')}<button type="button" class="petit" data-plang="corriger"${PLAN.en ? ' disabled' : ''}>✏ Claude les corrige (~0,15 $)</button></div>` : ''}
     <p class="plan-aide">${esc(A.note)}</p>
     <div class="plan-dem">${A.avant ? '<button type="button" class="petit" data-plan="avant">↶ Le plan d’avant</button>' : ''}<button type="button" class="petit" data-plan="refaire"${PLAN.en ? ' disabled' : ''}>↻ Tout redessiner d’après les photos (~0,40 $)</button></div>
     <h3 class="plan-t">Le plan peint par ChatGPT</h3>
@@ -7553,12 +7560,47 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
   else if(k === 'avant' && j.plan && j.plan.avant){ const im = j.plan.images, im0 = j.plan.image; j.plan = Object.assign({}, j.plan.avant); if(im) j.plan.images = im; if(im0 && !j.plan.image) j.plan.image = im0; changer(true); rendrePlan(); }
   else if(k === 'peindre') peindrePlan(j); }, true);
 document.addEventListener('input', ev => { const n = ev.target.closest && ev.target.closest('#jPlan [data-plannom]'); if(!n) return; const j = jeuCourant(), p = j && j.plan && j.plan.pieces.find(x => x.id === n.dataset.plannom); if(p){ p.nom = n.textContent.trim() || p.nom; changer(false); } });
-document.addEventListener('pointerdown', ev => { const r = ev.target.closest && ev.target.closest('#jPlan [data-pp]'); if(!r) return; const j = jeuCourant(), p = j && j.plan && j.plan.pieces.find(x => x.id === r.dataset.pp); if(!p) return;
-  const svg = r.ownerSVGElement || r.closest('svg'), M = svg && svg.getScreenCTM(); if(!M) return; ev.preventDefault(); const x0 = p.x, y0 = p.y, cx = ev.clientX, cy = ev.clientY; let bouge = false; PLAN.sel = p.id;
+/* V124.75 (Luc : « un système qui permet de corriger le plan avec des gestes simples ») : toucher une pièce la choisit ; la glisser la déplace (avec son contour et ses décors) ;
+   tirer son rond l'agrandit ; « Retirer » ; « ↶ Annuler mon geste » ; Claude sait laquelle est touchée. verifPlan dit ce qui ne tient pas debout. */
+const planCopie = A => JSON.stringify({etages: A.etages, rdc: A.rdc, pieces: A.pieces, portes: A.portes, fenetres: A.fenetres, decors: A.decors, note: A.note});
+function planNoter(A){ PLAN.hist.push(planCopie(A)); if(PLAN.hist.length > 40) PLAN.hist.shift(); }
+const dansBoite = (p, x, y) => x >= p.x && x <= p.x + p.l && y >= p.y && y <= p.y + p.h;
+function dansPiece(p, x, y){ if(p.forme === 'libre' && p.contour){ let c = false; const C = p.contour; for(let i = 0, k = C.length - 1; i < C.length; k = i++){ const [xi, yi] = C[i], [xk, yk] = C[k]; if((yi > y) !== (yk > y) && x < (xk - xi) * (y - yi) / (yk - yi) + xi) c = !c; } return c; }
+  if(p.forme === 'ronde'){ const rx = p.l / 2, ry = p.h / 2, u = (x - p.x - rx) / rx, v = (y - p.y - ry) / ry; return u * u + v * v <= 1; } return dansBoite(p, x, y); }
+const centreDecor = d => d.points ? [d.points.reduce((a, q) => a + q[0], 0) / d.points.length, d.points.reduce((a, q) => a + q[1], 0) / d.points.length] : [d.x + d.l / 2, d.y + d.h / 2];
+function decorsDe(A, p){ const R = A.pieces.filter(q => q.etage === p.etage && q !== p); return (A.decors || []).filter(d => { if(d.etage !== p.etage) return false; const [x, y] = centreDecor(d); if(!dansPiece(p, x, y)) return false;
+  return !R.some(q => q.l * q.h < p.l * p.h && dansPiece(q, x, y)); }); }   // un décor suit la plus petite pièce où il est
+function verifPlan(A){ const V = [], P = A.pieces || [], nom = p => '« ' + p.nom + ' »', aire = (a, b) => Math.max(0, Math.min(a.x + a.l, b.x + b.l) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  const ded = P.filter(p => p.sorte !== 'dehors');
+  ded.forEach((a, i) => ded.slice(i + 1).forEach(b => { if(a.etage === b.etage && aire(a, b) > .6) V.push(nom(a) + ' et ' + nom(b) + ' se chevauchent'); }));
+  P.filter(p => p.sorte === 'dehors').forEach(d => ded.forEach(b => { if(b.etage === d.etage && dansPiece(d, b.x + b.l / 2, b.y + b.h / 2)) V.push(nom(d) + ' recouvre ' + nom(b)); }));
+  const haut = (A.etages || []).length - 1, fin = d => d.sens === 'N' ? [d.x + d.l / 2, d.y] : d.sens === 'S' ? [d.x + d.l / 2, d.y + d.h] : d.sens === 'E' ? [d.x + d.l, d.y + d.h / 2] : [d.x, d.y + d.h / 2];
+  (A.decors || []).filter(d => d.type === 'escalier' && d.etage < haut).forEach(d => { const [x, y] = fin(d), ou = P.find(p => p.etage === d.etage && dansPiece(p, ...centreDecor(d)));
+    if(!P.some(p => p.etage === d.etage + 1 && p.sorte !== 'dehors' && dansPiece(p, x, y))) V.push('l’escalier ' + (ou ? 'de ' + nom(ou) : '') + ' arrive dans le vide au ' + (A.etages[d.etage + 1] || 'niveau du dessus')); });
+  ded.forEach(p => { if(!(A.portes || []).some(o => o.piece === p.id || o.vers === p.id)) V.push(nom(p) + ' n’a aucune porte'); });
+  return V.slice(0, 8); }
+document.addEventListener('pointerdown', ev => { const hr = ev.target.closest && ev.target.closest('#jPlan [data-ppr]'), r = !hr && ev.target.closest && ev.target.closest('#jPlan [data-pp]'); if(!hr && !r) return; const j = jeuCourant(), A = j && j.plan, p = A && A.pieces.find(x => x.id === (hr || r).getAttribute(hr ? 'data-ppr' : 'data-pp')); if(!p) return;
+  const svg = (hr || r).ownerSVGElement || (hr || r).closest('svg'), M = svg && svg.getScreenCTM(); if(!M) return; ev.preventDefault(); ev.stopPropagation();
+  const vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number), avant = planCopie(A), x0 = p.x, y0 = p.y, l0 = p.l, h0 = p.h, C0 = p.contour ? p.contour.map(q => q.slice()) : null, cx = ev.clientX, cy = ev.clientY;
+  const D = hr ? [] : decorsDe(A, p).map(d => ({d, x: d.x, y: d.y, pts: d.points ? d.points.map(q => q.slice()) : null}));
+  let bouge = false; if(PLAN.sel !== p.id){ PLAN.sel = p.id; PLAN.retirer = ''; }
+  const q4 = v => Math.round(v * 4) / 4, dessin = () => { const b = $('jPlan').querySelector('.plan-boite'); if(b) b.innerHTML = svgPlan(A, PLAN.et, {gestes: true, vb}); };
+  if(!hr) dessin();
   const mv = e => { const dx = (e.clientX - cx) / M.a, dy = (e.clientY - cy) / M.d; if(Math.abs(e.clientX - cx) + Math.abs(e.clientY - cy) > 4) bouge = true; if(!bouge) return;
-    p.x = Math.round((x0 + dx) * 4) / 4; p.y = Math.round((y0 + dy) * 4) / 4; const b = $('jPlan').querySelector('.plan-boite'); if(b) b.innerHTML = svgPlan(j.plan, PLAN.et); };
-  const fin = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', fin); if(bouge) changer(true); rendrePlan(); };
+    if(hr){ p.l = Math.max(1, q4(l0 + dx)); p.h = Math.max(1, q4(h0 + dy)); if(C0) p.contour = C0.map(([x, y]) => [+(x0 + (x - x0) * p.l / l0).toFixed(2), +(y0 + (y - y0) * p.h / h0).toFixed(2)]); }
+    else { const ddx = q4(x0 + dx) - x0, ddy = q4(y0 + dy) - y0; p.x = x0 + ddx; p.y = y0 + ddy; if(C0) p.contour = C0.map(([x, y]) => [+(x + ddx).toFixed(2), +(y + ddy).toFixed(2)]);
+      D.forEach(o => { o.d.x = +(o.x + ddx).toFixed(2); o.d.y = +(o.y + ddy).toFixed(2); if(o.pts) o.d.points = o.pts.map(([x, y]) => [+(x + ddx).toFixed(2), +(y + ddy).toFixed(2)]); }); }
+    dessin(); };
+  const fin = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', fin);
+    if(bouge){ PLAN.hist.push(avant); if(PLAN.hist.length > 40) PLAN.hist.shift(); if(hr){ (A.portes || []).concat(A.fenetres || []).forEach(o => { if(o.piece !== p.id) return; const L = o.mur === 'N' || o.mur === 'S' ? p.l : p.h; o.d = Math.max(0, Math.min(o.d, +(L - o.largeur).toFixed(2))); }); } changer(true); }
+    rendrePlan(); };
   addEventListener('pointermove', mv); addEventListener('pointerup', fin); }, true);
+document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('#jPlan [data-plang]'); if(!a) return; ev.preventDefault(); const j = jeuCourant(), A = j && j.plan; if(!A) return; const k = a.dataset.plang;
+  if(k === 'lacher'){ PLAN.sel = ''; PLAN.retirer = ''; }
+  else if(k === 'retirer'){ if(PLAN.retirer !== PLAN.sel){ PLAN.retirer = PLAN.sel; rendrePlan(); return; } planNoter(A); const id = PLAN.sel; A.pieces = A.pieces.filter(p => p.id !== id); A.portes = (A.portes || []).filter(o => o.piece !== id && o.vers !== id); A.fenetres = (A.fenetres || []).filter(o => o.piece !== id); PLAN.sel = PLAN.retirer = ''; changer(true); etat('Pièce retirée ✓ (↶ pour la remettre)', 'ok'); }
+  else if(k === 'annuler' && PLAN.hist.length){ const o = JSON.parse(PLAN.hist.pop()); Object.assign(A, o); if(PLAN.sel && !A.pieces.some(p => p.id === PLAN.sel)) PLAN.sel = ''; changer(true); etat('Geste annulé ✓', 'ok'); }
+  else if(k === 'corriger'){ const V = verifPlan(A); if(V.length) dessinerPlan(j, 'Corrige ces défauts (et seulement eux) : ' + V.join(' ; ') + '. Un escalier est un décor DANS une pièce (le hall), son arrivée sous une pièce du niveau du dessus ; un extérieur ne recouvre jamais une pièce : il l’entoure.'); return; }
+  rendrePlan(); }, true);
 function planPourPiece(chap){ const j = jeuCourant(), A = j && j.plan; if(!A) return ''; const r = A.pieces.find(p => p.chap === chap); if(!r) return '';
   const nomDe = id => id === 'dehors' ? 'dehors' : ((A.pieces.find(p => p.id === id) || {}).nom || id), mur = Object.fromEntries(['N', 'E', 'S', 'O'].map((m, i) => [m, ((i - (r.rot || 0) / 90) % 4 + 4) % 4 + 1])), dep = o => o.mur === 'N' || o.mur === 'E' ? o.d : +((o.mur === 'S' ? r.l : r.h) - o.d - o.largeur).toFixed(2);
   const P2 = A.portes.filter(o => o.piece === r.id).map(o => ({type: 'porte', mur: mur[o.mur], depuis: dep(o), largeur: o.largeur, vers: nomDe(o.vers)}))
