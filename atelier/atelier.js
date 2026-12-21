@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 137300;
+const V_ATELIER = 137400;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -10089,7 +10089,7 @@ function rendreMed(j, z, o){ const H = histDe(j);
   if(o === 'videos'){ rendreVideosJ(z); return; }
   z.innerHTML = htmlMedOnglets(j, H, o) + (o === 'style' ? htmlMedStyle(j, H) : '<div class="dossier med-dossier" role="tabpanel">' + (H.lance ? '' : '<div class="rangee img-lancer"><button type="button" class="petit" id="iaLancer">Lancer les propositions d’images</button></div>') + htmlMedLignes(j, H, 'image') + '</div>');
   if(o === 'style') brancherMedStyle(j, z); }
-function htmlMedOnglets(j, H, o){ if(jOng !== 'videos') return '';   // V124.133 (Luc : « on peut enlever l'onglet image 44/94 faites […] le plus une image […] sert à rien ») const D = flTous(j, H), n = so => { const L = D.filter(d => d.sorte === so); return L.length ? L.filter(d => d.etat === 'choisi').length + ' / ' + L.length + ' faite' + (L.filter(d => d.etat === 'choisi').length > 1 ? 's' : '') : 'aucune'; };
+function htmlMedOnglets(j, H, o){ return '';   // V124.134 (Luc : « dans la case vidéo […] enlever la touche image […] plus une image […] sert à rien ») : plus d'onglets ni de « ＋ » ; chaque onglet du haut a sa liste   // V124.133 (Luc : « on peut enlever l'onglet image 44/94 faites […] le plus une image […] sert à rien ») const D = flTous(j, H), n = so => { const L = D.filter(d => d.sorte === so); return L.length ? L.filter(d => d.etat === 'choisi').length + ' / ' + L.length + ' faite' + (L.filter(d => d.etat === 'choisi').length > 1 ? 's' : '') : 'aucune'; };
   return '<div class="onglets-dos ouvert med-dos" role="tablist" aria-label="Les images et les vidéos">' + [['images', 'Images', n('image')]].concat(jOng === 'videos' ? [['videos', 'Vidéos', n('video')]] : [])   // V124.122 (Luc : « Dans les images, tu as encore gardé le terme vidéo, alors qu'on a la touche les vidéos »)
     .map(([k, t, sm]) => `<button type="button" role="tab" class="dos" data-fla="med" data-o="${k}" aria-selected="${k === o}">${t}<small>${esc(sm)}</small></button>`).join('') + '</div>'
     + (jOng === 'videos' ? '<div class="rangee med-ajout"><button type="button" class="petit" data-fla="mainAjout" id="medAjout">＋ Une vidéo</button></div>' : ''); }   // V109 (Luc : « UNE touche en partie haute ») : une ligne vide, image ou vidéo à choisir
