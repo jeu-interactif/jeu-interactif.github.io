@@ -1776,13 +1776,15 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 .ang-res{margin:0;max-width:none}.ang-res img{cursor:default;outline:none!important}
 
 .bat-manque div{flex-direction:column;gap:10px}.bat-refait{position:relative}.bat-refait::after{content:'⏳ ChatGPT la refait…';position:absolute;inset:0 0 28px 0;display:flex;align-items:center;justify-content:center;background:#0008;color:#fff;font-weight:600;border-radius:6px}
+
+.pl-perime{color:#ffb36b;font-weight:600;margin:0 10px;font-size:14px}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span id="marqueV">V124.150</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span id="marqueV">V124.151</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1808,7 +1810,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124150"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124151"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2130,19 +2132,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124150"></script>
-<script src="qr.js?v=124150"></script>
+<script src="../decors/manoir.js?v=124151"></script>
+<script src="qr.js?v=124151"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124150"></script>
-<script src="../moteur/sons.js?v=124150"></script>
-<script src="../moteur/parcours.js?v=124150"></script>
-<script src="../moteur/ecran.js?v=124150"></script>
-<script src="../moteur/projet.js?v=124150"></script>
-<script src="stock.js?v=124150"></script>
-<script src="../moteur/retour.js?v=124150"></script>
-<script src="../moteur/pochette.js?v=124150"></script>
-<script src="../moteur/animatique.js?v=124150"></script>
-<script src="../moteur/croquis.js?v=124150"></script>
-<script src="atelier.js?v=124150"></script>
+<script src="../moteur/enigmes.js?v=124151"></script>
+<script src="../moteur/sons.js?v=124151"></script>
+<script src="../moteur/parcours.js?v=124151"></script>
+<script src="../moteur/ecran.js?v=124151"></script>
+<script src="../moteur/projet.js?v=124151"></script>
+<script src="stock.js?v=124151"></script>
+<script src="../moteur/retour.js?v=124151"></script>
+<script src="../moteur/pochette.js?v=124151"></script>
+<script src="../moteur/animatique.js?v=124151"></script>
+<script src="../moteur/croquis.js?v=124151"></script>
+<script src="atelier.js?v=124151"></script>
 </body>
 </html>
