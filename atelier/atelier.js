@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 136800;
+const V_ATELIER = 136900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7540,7 +7540,7 @@ async function dessinerPlan(j, demande){ if(PLAN.en) return; const H = histDe(j)
     const r = String(await appelIAFlux({model: 'claude-opus-5-5', max_tokens: 48000, system: PLAN_IA, messages: [{role: 'user', content: parts}]}));
     const m = r.match(/```json\s*([\s\S]*?)```/) || [0, r.slice(r.indexOf('{'), r.lastIndexOf('}') + 1)]; let S; try{ S = normPlan(JSON.parse(m[1])); }catch(e){ throw {m: iaCoupee ? 'le plan de Claude est trop long (coupé)' : 'le plan de Claude ne se lit pas'}; }
     if(!S.pieces.length) throw {m: 'le plan de Claude est vide'};
-    const ech = A && A.echange; j.plan = Object.assign(S, ech ? {echange: ech} : {}, A && !demande ? {} : A && A.images ? {images: A.images} : {}, A && A.dehors ? {dehors: A.dehors} : {}, A ? {avant: Object.assign({}, A, {avant: undefined})} : {}); if(j.plan.avant){ delete j.plan.avant.avant; delete j.plan.avant.echange; if(!(j.plan.avant.pieces || []).length) delete j.plan.avant; } PLAN.et = S.rdc || 0; if(Array.isArray(j.plan.echange)) j.plan.echange.push({qui: 'ia', texte: '✓ Voici le plan (' + S.pieces.length + ' lieux).', plan: JSON.parse(JSON.stringify({etages: S.etages, rdc: S.rdc, pieces: S.pieces, portes: S.portes, fenetres: S.fenetres, decors: S.decors}))}); planMaj(j.plan); changer(true); if(jOng === 'plan') rendreDiscussion();
+    const ech = A && A.echange; j.plan = Object.assign(S, ech ? {echange: ech} : {}, A && !demande ? {} : A && A.images ? {images: A.images} : {}, A && A.dehors ? {dehors: A.dehors} : {}, A && A.dehorsSeul ? {dehorsSeul: A.dehorsSeul} : {}, A && A.bat3d ? {bat3d: A.bat3d} : {}, A ? {avant: Object.assign({}, A, {avant: undefined})} : {}); if(j.plan.avant){ delete j.plan.avant.avant; delete j.plan.avant.echange; if(!(j.plan.avant.pieces || []).length) delete j.plan.avant; } PLAN.et = S.rdc || 0; if(Array.isArray(j.plan.echange)) j.plan.echange.push({qui: 'ia', texte: '✓ Voici le plan (' + S.pieces.length + ' lieux).', plan: JSON.parse(JSON.stringify({etages: S.etages, rdc: S.rdc, pieces: S.pieces, portes: S.portes, fenetres: S.fenetres, decors: S.decors}))}); planMaj(j.plan); changer(true); if(jOng === 'plan') rendreDiscussion();
     etat('✓ Le plan est dessiné (' + S.pieces.length + ' lieux).' + (demande ? '' : ' Fais-le peindre étage par étage.'), 'ok'); }
   catch(e){ const t = 'Le plan n’a pas pu se faire : ' + ((e && e.m) || (e && e.pasCle ? 'il faut la clé IA' : e && e.status ? 'erreur ' + e.status : 'réessaie')) + '.'; etat(t, 'err'); if(j.plan && Array.isArray(j.plan.echange)){ j.plan.echange.push({qui: 'ia', texte: '⚠ ' + t}); changer(false); if(jOng === 'plan') rendreDiscussion(); } }
   finally { PLAN.en = ''; rendrePlan(); } }
@@ -7595,7 +7595,7 @@ function svgPlan(A, et, opt){ const o = opt || {}, R = A.pieces.filter(p => p.et
   const ps = o.gestes && R.find(p => p.id === PLAN.sel); if(ps){ const r = Math.max(.35, W / 90); s += `<rect x="${ps.x}" y="${ps.y}" width="${ps.l}" height="${ps.h}" fill="none" stroke="#c8461e" stroke-width="${sw * .6}" stroke-dasharray="${sw * 2} ${sw * 1.5}" pointer-events="none"/><circle data-ppr="${esc(ps.id)}" cx="${ps.x + ps.l}" cy="${ps.y + ps.h}" r="${r}" fill="#fff" stroke="#c8461e" stroke-width="${sw * .8}" style="cursor:nwse-resize"/>`; }   // V124.75 : tirer le rond = agrandir
   return s + '</svg>'; }
 const imPlan = (A, et) => { const id = (A.images || {})[et] || (et === 0 ? A.image : ''); return id ? trouver(P.images, id) : null; };   // une peinture par étage
-function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) return; const A = j.plan, im = A && imPlan(A, PLAN.et);
+function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) return; setTimeout(() => { const e = $('planBat3D'); if(e && j.plan && j.plan.bat3d) voir3D(e, {id: 'bat3d:' + j.plan.bat3d, glb: j.plan.bat3d, nom: 'Le bâtiment'}).catch(() => {}); }, 0); const A = j.plan, im = A && imPlan(A, PLAN.et);
   if(A && (A.pieces || []).length && !PLAN.maqOk){ PLAN.maqOk = true; Promise.all(A.pieces.filter(p => p.chap).map(p => maqPlan(p.chap))).then(() => rendrePlan()); }
   const nb = lieuxChatGPT().length;
   if(!A || !(A.pieces || []).length){ z.innerHTML = PLAN.en ? `<p class="plan-aide">⏳ ${esc(PLAN.en)}</p>` : '<p class="plan-aide">Le plan apparaîtra ici.</p>'; return; }   // V124.67 (Luc : « le but est d'alléger au maximum ») : à droite, seulement le plan
@@ -7614,6 +7614,8 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) retu
     <h3 class="plan-t">Le bâtiment vu de dehors</h3>
     ${A.dehors && Object.keys(A.dehors).length ? `<div class="plan-bat">${VUES_BAT.filter(v => A.dehors[v[0]]).map(v => { const x = trouver(P.images, A.dehors[v[0]]); return x ? `<figure><img alt="" src="${esc(srcImage(x))}"><figcaption>${esc(v[1])}</figcaption></figure>` : ''; }).join('')}</div>` : '<p class="plan-aide">Tiré du plan : chaque lieu devient un volume, avec ses toits, ses fenêtres, ses portes et les jardins autour. ChatGPT le repeint vu de dehors, pour l’image principale du jeu.</p>'}
     <div class="plan-dem"><button type="button" class="petit" data-plan="batmaq">🧱 Voir la maquette (gratuit)</button><button type="button" class="petit" data-plan="bat"${BAT.en || PLAN.en ? ' disabled' : ''}>${BAT.en ? '⏳ ' + esc(BAT.en) : (A.dehors && Object.keys(A.dehors).length ? '↻ Le repeindre' : '🏰 ChatGPT le peint') + ' (5 vues, ~0,35 $)'}</button></div>
+    ${A.dehors && A.dehors.face ? `<div class="plan-dem"><button type="button" class="petit" data-plan="bat3d"${BAT.en || PLAN.en ? ' disabled' : ''}>🧊 ${A.bat3d ? 'Le refaire' : 'Le faire'} en 3D avec Tripo (~0,28 $ de ChatGPT + des crédits Tripo)</button></div>` : ''}
+    ${A.bat3d ? '<div class="plan-3d" id="planBat3D"></div>' : ''}
     <div class="plan-bat" id="planBatMaq"></div>
     <h3 class="plan-t">Les lieux</h3><div class="plan-l">${A.pieces.filter(p => p.etage === PLAN.et).map(p => `<div class="plan-li${PLAN.sel === p.id ? ' sel' : ''}" data-planli="${esc(p.id)}"><span class="plan-c" style="background:${PLAN_COUL[p.sorte]}"></span><b contenteditable="true" data-plannom="${esc(p.id)}">${esc(p.nom)}</b><small>${p.l} × ${p.h} m${p.chap ? '' : ' · ajouté par Claude'} · ${A.portes.filter(o => o.piece === p.id || o.vers === p.id).length} porte(s), ${A.fenetres.filter(o => o.piece === p.id).length} fenêtre(s)${aRepeindre(p) ? (() => { const g = lieuxChatGPT().find(l => l.chap === p.chap); return ' · <span class="plan-rep">⚠ le plan a changé depuis ses images</span>' + (g ? ` <button type="button" class="petit" data-maqg="${esc(g.cle)}">↻ La repeindre</button>` : ''); })() : ''}</small></div>`).join('')}</div>`; }
 async function peindrePlan(j){ const A = j.plan; if(!A || PLAN.en) return; PLAN.en = 'peint'; rendrePlan(); const et = PLAN.et;
@@ -7692,6 +7694,31 @@ async function peindreBatiment(j){ const A = j.plan; if(!A || BAT.en || PLAN.en)
 async function voirMaqBat(j){ const A = j.plan; if(!A) return; const S = batMaq(A), z = $('planBatMaq'); if(!z) return; z.innerHTML = '<p class="plan-aide">⏳ La maquette…</p>';
   const L = []; for(const [k, nom] of VUES_BAT){ const c = await photoBat(S, batCam(S, k), 480, 320); L.push(`<figure><img alt="" src="${c.toDataURL('image/jpeg', .85)}"><figcaption>${esc(nom)}</figcaption></figure>`); } z.innerHTML = L.join(''); }
 window.__bat = {batMaq, batCam, photoBat};
+/* V124.129 (Luc, 21/12 : « faire passer la vue générale par Tripo ») : le bâtiment en vrai objet 3D. ChatGPT reprend d'abord ses 4 côtés peints, le bâtiment SEUL sur fond blanc
+   (Tripo veut un objet isolé : sans arbres, sans ciel), puis Tripo les assemble (face, son côté gauche = est, dos, son côté droit = ouest, comme faire3D). */
+async function batTripo(j){ const A = j.plan, D = (A && A.dehors) || {}; if(BAT.en || PLAN.en) return; if(!['face', 'est', 'dos', 'ouest'].every(k => trouver(P.images, D[k]))){ etat('Fais d’abord peindre le bâtiment vu de dehors.', 'err'); return; }
+  const ch = (P.chapitres || []).find(x => /^Les lieux \(ChatGPT\)$/.test(x.nom || '')), S0 = Object.assign({}, A.dehorsSeul || {});
+  try{ const refF = await refOA(srcImage(trouver(P.images, D.face)), 1024);
+    for(const [k, nom] of VUES_BAT.filter(v => v[0] !== 'tq')){ if(trouver(P.images, S0[k])) continue; BAT.en = 'ChatGPT isole le bâtiment : ' + nom.toLowerCase() + '…'; rendrePlan();
+      const r1 = await refOA(srcImage(trouver(P.images, D[k])), 1024), pr = 'Image 1 : ' + nom.toLowerCase() + ' d’un bâtiment' + (k !== 'face' ? ' ; image 2 : sa façade, pour qu’il reste exactement le même' : '') + '.\n'
+        + 'Redessine EXACTEMENT ce bâtiment, sous le même point de vue, mais SEUL, entier et centré, sur un fond blanc uni : enlève les arbres, les buissons, le jardin, les allées, le ciel, les collines. Garde chaque volume, chaque tour, chaque toit, chaque fenêtre, chaque porte, les matières et les couleurs, le même style aquarelle. Une vue droite, de face sur ce côté, à hauteur d’homme un peu surélevée. Aucun texte, aucune ombre au sol.';
+      const b64 = await imageOA(pr, k === 'face' ? [r1] : [r1, refF], '1536x1024', 'opaque');
+      const im = await envoyerPrep(j, b64, ch ? ch.id : '', 'Le bâtiment seul — ' + nom, false, [1536, 1024, 360, 240]); S0[k] = im.id; A.dehorsSeul = Object.assign({}, S0); changer(true); }
+    BAT.en = 'Tripo reçoit les 4 côtés…'; rendrePlan();
+    const b64 = []; for(const k of ['face', 'est', 'dos', 'ouest']) b64.push(await pngDe(trouver(P.images, S0[k]), 1024));
+    let r = await iaServeur('tripo-tache', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({images: b64})}), d = await r.json().catch(() => ({})); if(!r.ok || !d.id) throw {m: d.erreur || 'Tripo ne répond pas'};
+    const id = d.id, t0 = Date.now(); let fin = null;
+    while(Date.now() - t0 < 600000){ await new Promise(z => setTimeout(z, 5000)); r = await iaServeur('tripo-tache?id=' + encodeURIComponent(id)); d = await r.json().catch(() => ({}));
+      if(!r.ok) throw {m: d.erreur || 'Tripo ne répond pas'}; BAT.en = 'Tripo fabrique le bâtiment en 3D… ' + (d.progres || 0) + ' %'; rendrePlan();
+      if(d.etat === 'success'){ fin = d; break; } if(/failed|banned|expired|cancelled|unknown/.test(d.etat || '')) throw {m: 'Tripo n’a pas réussi (' + d.etat + ')'}; }
+    if(!fin || !fin.modele) throw {m: 'Tripo a mis trop longtemps'}; BAT.en = 'Je récupère le modèle…'; rendrePlan();
+    r = await iaServeur('tripo-modele?u=' + encodeURIComponent(fin.modele)); if(!r.ok) throw {m: 'le modèle ne se télécharge pas'}; const buf = await r.arrayBuffer();
+    let bin = ''; const u8 = new Uint8Array(buf); for(let i = 0; i < u8.length; i += 32768) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
+    const f = 'modeles/batiment-' + j.id + '-' + Date.now().toString(36) + '.glb'; await envoyer([{chemin: 'atelier/' + f, b64: btoa(bin)}], 'Atelier : le bâtiment en 3D (Tripo) le ' + quand(new Date()));
+    A.bat3d = f; GLB['bat3d:' + f] = buf; planMaj(A); changer(true); etat('✓ Le bâtiment est en 3D : fais-le tourner avec le doigt ou la souris.', 'ok'); }
+  catch(e){ etat('Le bâtiment en 3D n’a pas pu se faire : ' + ((e && e.m) || 'réessaie') + '.', 'err'); }
+  finally { BAT.en = ''; rendrePlan(); } }
+
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-plan], [data-planet], [data-planli]'); if(!a || !a.closest('#jPlan')) return; const j = jeuCourant(); if(!j) return;
   if(a.dataset.planet != null){ PLAN.et = +a.dataset.planet; rendrePlan(); return; }
   if(a.dataset.planli){ if(ev.target.closest('[contenteditable]')) return; PLAN.sel = PLAN.sel === a.dataset.planli ? '' : a.dataset.planli; rendrePlan(); return; }
@@ -7700,7 +7727,7 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
   else if(k === 'changer'){ const t = ($('planDem') || {}).innerText || ''; if(!t.trim()){ etat('Écris d’abord ce que Claude doit changer.', 'err'); return; } dessinerPlan(j, t.trim()); }
   else if(k === 'avant' && j.plan && j.plan.avant){ const im = j.plan.images, im0 = j.plan.image; j.plan = Object.assign({}, j.plan.avant); if(im) j.plan.images = im; if(im0 && !j.plan.image) j.plan.image = im0; changer(true); rendrePlan(); }
   else if(k === 'peindre') peindrePlan(j);
-  else if(k === 'bat') peindreBatiment(j); else if(k === 'batmaq') voirMaqBat(j); }, true);
+  else if(k === 'bat') peindreBatiment(j); else if(k === 'bat3d') batTripo(j); else if(k === 'batmaq') voirMaqBat(j); }, true);
 document.addEventListener('input', ev => { const n = ev.target.closest && ev.target.closest('#jPlan [data-plannom]'); if(!n) return; const j = jeuCourant(), p = j && j.plan && j.plan.pieces.find(x => x.id === n.dataset.plannom); if(p){ p.nom = n.textContent.trim() || p.nom; changer(false); } });
 /* V124.75 (Luc : « un système qui permet de corriger le plan avec des gestes simples ») : toucher une pièce la choisit ; la glisser la déplace (avec son contour et ses décors) ;
    tirer son rond l'agrandit ; « Retirer » ; « ↶ Annuler mon geste » ; Claude sait laquelle est touchée. verifPlan dit ce qui ne tient pas debout. */
