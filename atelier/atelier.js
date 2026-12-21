@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 131700;
+const V_ATELIER = 131800;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7506,6 +7506,13 @@ function decorSvg(d, sw){ const cx = d.x + d.l / 2, cy = d.y + d.h / 2, r = Math
   if(d.type === 'escalier'){ const v = d.sens === 'N' || d.sens === 'S', n = Math.max(4, Math.round((v ? d.h : d.l) / .3)); let s = `<rect x="${d.x}" y="${d.y}" width="${d.l}" height="${d.h}" fill="#d9c7a3" stroke="#3b2f22" stroke-width="${sw * .6}"/>`;
     for(let i = 1; i < n; i++){ const t = i / n; s += v ? `<line x1="${d.x}" y1="${d.y + t * d.h}" x2="${d.x + d.l}" y2="${d.y + t * d.h}" stroke="#6d5a43" stroke-width="${sw * .3}"/>` : `<line x1="${d.x + t * d.l}" y1="${d.y}" x2="${d.x + t * d.l}" y2="${d.y + d.h}" stroke="#6d5a43" stroke-width="${sw * .3}"/>`; } return s; }
   return `<rect x="${d.x}" y="${d.y}" width="${d.l}" height="${d.h}" rx="${d.type === 'statue' ? r : 0}" fill="${d.type === 'haie' ? '#7fa36c' : d.type === 'cheminee' ? '#9a8a78' : '#c9b48e'}" stroke="#3b2f22" stroke-width="${sw * .5}"/>`; }
+/* V124.77 : le nom d'un extérieur s'écrit là où il est libre (pas sur une pièce qu'il entoure) */
+function placeNom(p, R){ const c = [p.x + p.l / 2, p.y + p.h / 2]; if(p.sorte !== 'dehors') return c; const autres = R.filter(q => q !== p && q.sorte !== 'dehors');
+  const libre = (x, y) => dansPiece(p, x, y) && !autres.some(q => x > q.x - 1.5 && x < q.x + q.l + 1.5 && y > q.y - 1.5 && y < q.y + q.h + 1.5);
+  if(libre(...c)) return c; let best = null, bd = -1;
+  for(let i = 1; i < 12; i++) for(let k = 1; k < 12; k++){ const x = p.x + p.l * i / 12, y = p.y + p.h * k / 12; if(!libre(x, y)) continue;
+    const d = Math.min(...autres.map(q => Math.hypot(Math.max(q.x - x, 0, x - q.x - q.l), Math.max(q.y - y, 0, y - q.y - q.h))), 99) - Math.hypot(x - c[0], y - c[1]) * .15; if(d > bd){ bd = d; best = [x, y]; } }
+  return best || c; }
 function svgPlan(A, et, opt){ const o = opt || {}, R = A.pieces.filter(p => p.etage === et); if(!R.length) return '';
   let x0 = Math.min(...R.map(p => p.x)), y0 = Math.min(...R.map(p => p.y)), x1 = Math.max(...R.map(p => p.x + p.l)), y1 = Math.max(...R.map(p => p.y + p.h));
   const mg = 1.2, w = x1 - x0 + 2 * mg, h = y1 - y0 + 2 * mg; let W = Math.max(w, h * 1.5), Hh = W / 1.5, vx = x0 - mg - (W - w) / 2, vy = y0 - mg - (Hh - h) / 2;
@@ -7523,7 +7530,7 @@ function svgPlan(A, et, opt){ const o = opt || {}, R = A.pieces.filter(p => p.et
     A.portes.filter(f => ids.has(f.piece) && byId[f.piece].sorte !== 'dehors').forEach(f => { const r = byId[f.piece], [a, b, c, d] = murSeg(r, f.mur, f.d, f.largeur), L = f.largeur, sgn = f.mur === 'N' || f.mur === 'O' ? 1 : -1;
       s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${PLAN_COUL[r.sorte]}" stroke-width="${sw * 2.4}"/>`;
       s += f.mur === 'N' || f.mur === 'S' ? `<path d="M${a} ${b} L${a} ${b + sgn * L} A${L} ${L} 0 0 ${sgn > 0 ? 0 : 1} ${c} ${d}" fill="none" stroke="#7a5b3a" stroke-width="${sw * .5}"/>` : `<path d="M${a} ${b} L${a + sgn * L} ${b} A${L} ${L} 0 0 ${sgn > 0 ? 1 : 0} ${c} ${d}" fill="none" stroke="#7a5b3a" stroke-width="${sw * .5}"/>`; }); }
-  if(o.noms !== false) R.forEach(p => { const fs = Math.max(W / 70, Math.min(p.l / Math.max(6, p.nom.length) * 1.6, p.h / 3, W / 32)); s += `<text x="${p.x + p.l / 2}" y="${p.y + p.h / 2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" fill="#2b2218" stroke="rgba(255,250,235,.85)" stroke-width="${fs * .18}" paint-order="stroke" pointer-events="none">${esc(p.nom)}</text>`; });
+  if(o.noms !== false) R.forEach(p => { const fs = Math.max(W / 70, Math.min(p.l / Math.max(6, p.nom.length) * 1.6, p.h / 3, W / 32)), [tx, ty] = placeNom(p, R); s += `<text x="${tx}" y="${ty}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" fill="#2b2218" stroke="rgba(255,250,235,.85)" stroke-width="${fs * .18}" paint-order="stroke" pointer-events="none">${esc(p.nom)}</text>`; });
   const ps = o.gestes && R.find(p => p.id === PLAN.sel); if(ps){ const r = Math.max(.35, W / 90); s += `<rect x="${ps.x}" y="${ps.y}" width="${ps.l}" height="${ps.h}" fill="none" stroke="#c8461e" stroke-width="${sw * .6}" stroke-dasharray="${sw * 2} ${sw * 1.5}" pointer-events="none"/><circle data-ppr="${esc(ps.id)}" cx="${ps.x + ps.l}" cy="${ps.y + ps.h}" r="${r}" fill="#fff" stroke="#c8461e" stroke-width="${sw * .8}" style="cursor:nwse-resize"/>`; }   // V124.75 : tirer le rond = agrandir
   return s + '</svg>'; }
 const imPlan = (A, et) => { const id = (A.images || {})[et] || (et === 0 ? A.image : ''); return id ? trouver(P.images, id) : null; };   // une peinture par étage
