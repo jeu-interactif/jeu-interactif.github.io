@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 137500;
+const V_ATELIER = 137600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -14116,7 +14116,8 @@ if(CANAL2){ CANAL2.onmessage = ev => { const m = ev.data || {};
   if(ECRAN2) b.disabled = true; else b.onclick = () => { const w = window.open(location.pathname + '?ecran=ia', 'atelier-ia', 'width=1100,height=900'); if(!w) etat('Le navigateur a bloqué la 2e fenêtre : autorise les fenêtres pour ce site.', 'err'); };
   if(CANAL2) $('pleinBtn').before(b); }
 if(!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) $('pleinBtn').hidden = true;   // iPhone : pas de plein écran pour une page
-if(enApp) document.addEventListener('pointerdown', function premier(){ document.removeEventListener('pointerdown', premier, true); pleinEcran(true); }, true);
+if(enApp && !ECRAN2) document.addEventListener('pointerdown', function premier(){ if(DEUX2) return;   // V124.136 (Luc : « la 2e fenêtre […] se met pleine page alors que j'aurais voulu qu'elle soit là où je l'ai posée ») : pas de plein écran tout seul à deux écrans
+  document.removeEventListener('pointerdown', premier, true); pleinEcran(true); }, true);
 
 /* ---------- l'atelier comme une application ---------- */
 const K_PLUS_TARD = 'atelier-installer-plus-tard';
