@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 135200;
+const V_ATELIER = 135300;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -12952,6 +12952,9 @@ async function rendreCompteJ(){
   h += qTitre('Ses réponses');
   const lignes = LIEN_PF.map(([c, lib]) => { const e = resumePf(c, RK), d = resumePf(c, RJ); if(!e && !d) return '';
       const et = e && d ? (sansAcc(e) === sansAcc(d) ? 'ok' : 'garde') : d ? 'jeu' : 'neuf';
+      /* V124.113 (Luc, 21/12 : « il y a tellement de répétitions […] faire un tri cohérent entre ce qui est écrit ici et ce qui avait été écrit dans l'application ») : une ligne par réponse ;
+         la même dans le jeu : écrite une fois, « ✓ dans le jeu » ; différente : les deux, côte à côte */
+      if(et === 'ok') return `<div class="lien-l lien-u ok" role="row"><span class="lien-q" role="cell">${esc(lib)}</span><span class="lien-v" role="cell">${esc(e)}</span><span class="lien-e" role="cell">✓ dans le jeu</span></div>`;
       return `<div class="lien-l lien-r ${et}" role="row"><span class="lien-q" role="cell">${esc(lib)}</span><span class="lien-v" role="cell"><small>Envoyé</small>${esc(e || '—')}</span><span class="lien-v" role="cell"><small>Dans le jeu</small>${esc(d || '—')}</span></div>`; }).join('');
   h += lignes ? '<div class="lien-table lien-resume" role="table">' + lignes + '</div>' : '<p class="aide">Rien encore, ni envoyé, ni dans le jeu.</p>';
   if(!id) h += '<p class="aide">Rien d’envoyé par la personne : rattache le jeu à son compte (plus haut), ou ouvre une demande reçue (☰ ➜ Les jeux demandés par les utilisateurs).</p>';
@@ -12960,12 +12963,11 @@ async function rendreCompteJ(){
     const neuves = maj && (!o.maj || maj > o.maj);
     h += `<p class="lien-recu">${esc([recu, pris].filter(Boolean).join(' · '))}</p>` + (neuves ? `<p class="lien-neuf">✦ De nouvelles réponses sont arrivées${maj ? ' le ' + esc(dateCourte(new Date(maj).toISOString())) : ''}.</p>` : '')
       + `<div class="rangee"><button type="button" class="petit${neuves ? ' principal' : ''}" data-lc="prendre">${neuves || !o.maj ? 'Reprendre les nouvelles réponses' : 'Reprendre ses réponses'}</button></div>`;
-    const E = etatPf(j, id, k);
-    h += '<p class="lien-sous">Case par case</p><div class="lien-table" role="table">' + E.map(c => `<div class="lien-l ${c.etat}" role="row"><span class="lien-q" role="cell">${esc(c.lib)}</span><span class="lien-v" role="cell">${esc(/^g:.*:photos$/.test(c.k) ? Object.keys(JSON.parse(c.v)).length + ' photo(s)' : c.vu || c.v)}</span><span class="lien-ou" role="cell">${esc(c.ou)}</span>`
+    const E = etatPf(j, id, k).filter(c => c.etat !== 'ok');   // V124.113 : seulement les cases qui demandent un choix (le reste est déjà dit plus haut)
+    if(E.length) h += '<p class="lien-sous">À regarder</p><div class="lien-table" role="table">' + E.map(c => `<div class="lien-l ${c.etat}" role="row"><span class="lien-q" role="cell">${esc(c.lib)}</span><span class="lien-v" role="cell">${esc(/^g:.*:photos$/.test(c.k) ? Object.keys(JSON.parse(c.v)).length + ' photo(s)' : c.vu || c.v)}</span><span class="lien-ou" role="cell">${esc(c.ou)}</span>`
       + `<span class="lien-e" role="cell">${c.etat === 'ok' ? '✓ dans le jeu' : c.etat === 'neuf' ? '＋ à prendre' : '✎ ta version gardée <button type="button" class="petit" data-lc="seul" data-k="' + esc(c.k) + '">Prendre la sienne</button>'}</span></div>`).join('') + '</div>'; }
   if(cid){ const KJ = conceptDuJeu(j, k), RM = KJ.reponses, fini = !!(KJ.jeu && KJ.jeu.fini);
-    h += qTitre('Dans « Mes jeux » de la personne') + `<p class="aide">${fini ? 'Finalisé : la personne le trouve dans « Mes jeux », prêt à jouer.' : 'En cours : la personne le trouve dans « Création de jeu ».'} Ce qui part dans son compte :</p>`
-      + '<div class="lien-table lien-mj" role="table">' + LIEN_PF.map(([c, lib]) => { const v = resumePf(c, RM); return v ? `<div class="lien-l ok" role="row"><span class="lien-q" role="cell">${esc(lib)}</span><span class="lien-v" role="cell">${esc(v)}</span></div>` : ''; }).join('') + '</div>'
+    h += qTitre('Dans « Mes jeux » de la personne') + `<p class="aide">${fini ? 'Finalisé : la personne le trouve dans « Mes jeux », prêt à jouer.' : 'En cours : la personne le trouve dans « Création de jeu ».'} Ce qui part dans son compte : les réponses ci-dessus, telles qu’elles sont dans le jeu.</p>`
       + '<div class="rangee"><button type="button" class="petit" data-lc="pousser">Mettre ce jeu dans son compte</button></div>'; }
   z.innerHTML = h;
   const nom = $('lcNom'); if(nom){ nom.oninput = () => { j.origine = Object.assign({}, j.origine, {prenom: nom.textContent.trim().slice(0, 60)}); if(!j.origine.prenom) delete j.origine.prenom; changer(true); listeMenuJeux(); };
