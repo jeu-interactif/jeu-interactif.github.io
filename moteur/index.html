@@ -909,8 +909,12 @@ function styler(p, el, m, o){
     s.zIndex = String((plein ? 0 : 1000) + (+m.z || 0));
     n.classList.toggle('ec-logo-b', !!el.logo && (p.type === 'ecran' || !!p.ecranVue));   /* V104 D : le petit logo de l'écran commun (la boussole et son nom) */
     n.classList.toggle('rep-non', !repMien(p, el));   // V79 : réparti sur d'autres téléphones : pas sur celui-ci (ce qui est dessous remonte)
+    /* V124.81 (Luc : « 2 téléphones avec des plans et que les 2 joueurs n'aient pas la même pièce […] s'il n'y a qu'un seul joueur, que toutes les pièces accessibles soient sur un seul plan ») :
+       plusieurs plans du même niveau sur CE téléphone : le premier montre toutes leurs pièces, les autres se retirent */
+    let elV = el; if(el.planLieux && !edition && repMien(p, el)){ const L = (p.elements || []).filter(x => x.planLieux && !x.cote && (+x.etage || 0) === (+el.etage || 0) && repMien(p, x));
+      if(L.length > 1){ if(L[0] !== el) n.classList.add('rep-non'); else elV = Object.assign({}, el, {acces: Object.assign({}, ...L.slice(1).reverse().map(x => x.acces || {}), el.acces || {})}); } }
     if(el.type === 'bloc' && el.bloc === 'photo') interieur(n, m);   // V86 : la photo d'une énigme aussi (son intérieur)
-    if(el.type === 'image'){ contenuImage(o, el); interieur(n, m); }
+    if(el.type === 'image'){ contenuImage(o, elV); interieur(n, m); }
     else if(el.type === 'espace'){}   // V43 : seulement sa place (et ses pointillés dans l'atelier)
     else if(el.type === 'vues'){ if(window.Ecran) Ecran.vignettes(n.firstChild, {J: JEU, edition: edition || !!VOIRE, format: format()}); }   // V104 D : l'écran commun : « Les vidéos déjà vues » (grille sur l'ordinateur, colonne sur le téléphone)
     else if(el.type === 'bloc'){   // V37 : sa taille (celle du texte : 16 = comme avant), sa police, sa couleur
