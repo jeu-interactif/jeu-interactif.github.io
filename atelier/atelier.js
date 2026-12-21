@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 133600;
+const V_ATELIER = 133700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -8627,8 +8627,10 @@ function plPas(v, d){ if(PLED.on) return; const g = v.querySelector('.pl-grand')
 document.addEventListener('keydown', ev => { const v = document.getElementById('plancheVoile'); if(!v || v.hidden) return; const g = v.querySelector('.pl-grand'), ouvert = g && !g.hidden;
   if(ouvert && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')){ ev.preventDefault(); plPas(v, ev.key === 'ArrowRight' ? 1 : -1); return; }
   if(ev.key !== 'Escape') return; if(ouvert && PLED.on){ PLED.on = false; plMontrer(v, g.dataset.cur); return; } PLED.on = false; if(ouvert) g.hidden = true; else v.hidden = true; });
-{ let x0 = null; document.addEventListener('touchstart', ev => { x0 = ev.target.closest && ev.target.closest('.pl-grand') ? ev.touches[0].clientX : null; }, {passive: true});
-  document.addEventListener('touchend', ev => { if(x0 == null) return; const dx = ev.changedTouches[0].clientX - x0; x0 = null; if(Math.abs(dx) > 50){ const v = document.getElementById('plancheVoile'); if(v) plPas(v, dx < 0 ? 1 : -1); } }, {passive: true}); }
+/* V124.97 (Luc, 21/12 : « quand je réduis, je tombe sur peut-être l'image d'après […] je reste encore dans l'univers 360 ») : le doigt dans un 360° (ou une vue 3D)
+   le fait tourner ou zoomer, il ne passe jamais à l'image d'à côté ; deux doigts non plus. */
+{ let x0 = null; document.addEventListener('touchstart', ev => { x0 = ev.touches.length === 1 && ev.target.closest && ev.target.closest('.pl-grand') && !ev.target.closest('.pano, canvas') ? ev.touches[0].clientX : null; }, {passive: true});
+  document.addEventListener('touchend', ev => { if(x0 == null || ev.touches.length) { if(ev.touches.length) x0 = null; return; } const dx = ev.changedTouches[0].clientX - x0; x0 = null; if(Math.abs(dx) > 50){ const v = document.getElementById('plancheVoile'); if(v) plPas(v, dx < 0 ? 1 : -1); } }, {passive: true}); }
 /* V123.53 (Luc, 19/12 : « un essai en donnant les consignes à l'IA de l'atelier, et il faut qu'il range toutes les photos au bon endroit […] qu'il redémarre des 8 photos
    qu'on a en stock […] les tenues […] retenues dans le jeu au cas où ce jeu soit réutilisé […] en donnant uniquement la consigne qui prépare le personnage, tout arrive au bon
    endroit ») : PRÉPARER UN PERSONNAGE AVEC CHATGPT, la même méthode que Claude pour Jean, Adrien, Lise et Karine (`Méthode univers d'images.md`) :
