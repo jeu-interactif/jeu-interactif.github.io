@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 136400;
+const V_ATELIER = 136500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -13055,12 +13055,12 @@ async function rendreCompteJ(){
      ET ce qui est déjà dans le jeu (reponsesDuJeu : le jeu relu dans les cases du parcours) ; « Dans « Mes jeux » de la personne », ce sont ces mêmes éléments */
   const RJ = reponsesDuJeu(j), RK = (k && k.reponses) || {};
   h += qTitre('Ses réponses');
-  const lignes = LIEN_PF.map(([c, lib]) => { const e = resumePf(c, RK), d = resumePf(c, RJ); if(!e && !d) return '';
+  const lignes = LIEN_PF.map(([c, lib]) => { const e = resumePf(c, RK), d = resumePf(c, RJ); if(!e && !d) return `<div class="lien-l lien-u vide" role="row"><span class="lien-q" role="cell">${esc(lib)}</span><span class="lien-v" role="cell"><i>Non précisé</i></span><span class="lien-e" role="cell"></span></div>`;   // V124.125 (Luc : « s'il n'a pas renseigné, il faut marquer non précisé »)
       const et = e && d ? (sansAcc(e) === sansAcc(d) ? 'ok' : 'garde') : d ? 'jeu' : 'neuf';
       /* V124.113 (Luc, 21/12 : « il y a tellement de répétitions […] faire un tri cohérent entre ce qui est écrit ici et ce qui avait été écrit dans l'application ») : une ligne par réponse ;
          la même dans le jeu : écrite une fois, « ✓ dans le jeu » ; différente : les deux, côte à côte */
       if(et === 'ok') return `<div class="lien-l lien-u ok" role="row"><span class="lien-q" role="cell">${esc(lib)}</span><span class="lien-v" role="cell">${esc(e)}</span><span class="lien-e" role="cell">✓ dans le jeu</span></div>`;
-      return `<div class="lien-l lien-r ${et}" role="row"><span class="lien-q" role="cell">${esc(lib)}</span><span class="lien-v" role="cell"><small>Envoyé</small>${esc(e || '—')}</span><span class="lien-v" role="cell"><small>Dans le jeu</small>${esc(d || '—')}</span></div>`; }).join('');
+      return `<div class="lien-l lien-r ${et}" role="row"><span class="lien-q" role="cell">${esc(lib)}</span><span class="lien-v" role="cell"><small>Envoyé</small>${esc(e || 'Non précisé')}</span><span class="lien-v" role="cell"><small>Dans le jeu</small>${esc(d || 'Non précisé')}</span></div>`; }).join('');
   h += lignes ? '<div class="lien-table lien-resume" role="table">' + lignes + '</div>' : '<p class="aide">Rien encore, ni envoyé, ni dans le jeu.</p>';
   if(!id) h += '<p class="aide">Rien d’envoyé par la personne : rattache le jeu à son compte (plus haut), ou ouvre une demande reçue (☰ ➜ Les jeux demandés par les utilisateurs).</p>';
   else if(!k || !k.reponses) h += '<p class="aide">La personne n’a encore rien envoyé : ce qui est dans le jeu est montré ci-dessus.</p>';
@@ -13152,7 +13152,7 @@ function rendreGens(){
     + (() => { const A = P.jeux.filter(x => x !== j && (x.demandes || []).some(d => d.recu && !(j.demandes || []).some(y => y.id === d.id)));   // V122.3 (Luc : « que tu les mettes dans ta version aussi ») : les photos reçues pour un autre jeu
       return A.length ? `<p class="q-partie-t">Les photos reçues pour un autre jeu</p><p class="q-aide">Elles vont sur les personnes du même prénom ; le reste dans « Les autres photos reçues ».</p><div class="rangee">${A.map(x => `<button type="button" class="petit" data-ga="copdem:${esc(x.id)}">Prendre celles de « ${esc(x.nom || 'Sans nom')} »</button>`).join('')}</div>` : ''; })()
     + `<button type="button" class="petit gens-dem" data-ga="demander">${esc(motsPf().demTouche || 'Demander les photos à quelqu’un')}</button>`   // V104 E : la même demande que dans le parcours
-    + (Array.isArray(j.demandes) && j.demandes.length ? `<div class="gens-dems">${j.demandes.map(x => `<p class="aide">${esc(dateCourte(new Date(x.cree).toISOString()))} · ${esc((x.liste || []).map(y => y.lib).join(', '))} · ${x.recu ? (x.manques && x.manques.length ? 'une partie reçue' : 'tout est reçu ✓') : 'en attente'}</p>`).join('')}</div>` : '');
+    + (Array.isArray(j.demandes) && j.demandes.length ? `<div class="gens-dems">${j.demandes.map(x => `<p class="aide">${x.recu ? (x.manques && x.manques.length ? 'Une partie des éléments a été obtenue' : '✓ Les éléments ont été obtenus') + ' le ' + esc(dateCourte(new Date(x.cree).toISOString())) : 'Demandés le ' + esc(dateCourte(new Date(x.cree).toISOString())) + ', en attente'}.</p>`).join('')}</div>` : '');
   if(Array.isArray(j.demandes) && (j.demandes.some(x => !x.recu || !x.vu || !x.textes) || (Array.isArray(j.demAutres) && j.demAutres.length))) suivreDemAtelier(j, false);   // V122.1 : les photos restées « autres » se rangent
   z.querySelectorAll('[data-gc]').forEach(t => t.oninput = () => { const g = G[+t.closest('[data-gi]').dataset.gi]; g[t.dataset.gc] = t.value; changer(true); });
   z.onclick = ev => { const b = ev.target.closest('button'); if(!b) return; const L = b.closest('[data-gi]'), g = L ? G[+L.dataset.gi] : null;
