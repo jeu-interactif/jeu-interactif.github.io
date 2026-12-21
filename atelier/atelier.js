@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 132600;
+const V_ATELIER = 132700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -9251,7 +9251,10 @@ function poserPlanIA(j, p, x){ const A = j.plan, ex = x.id && (p.elements || [])
   const q0 = A.pieces.find(q => noms.some(t => memeNom(q.nom, t))), et = et0 >= 0 ? et0 : q0 ? q0.etage : (A.rdc || 0);
   const e = ex || {id, type: 'image', planLieux: true, image: '', etage: et, acces: {}}; if(ex){ e.acces = {}; if(e.etage !== et){ e.etage = et; e.image = ''; } } planZones(e);
   A.pieces.filter(q => q.etage === et && noms.some(t => memeNom(q.nom, t))).forEach(q => { const pa = q.chap && panoDeChap(q.chap), c = q.chap && grilleLieu({chap: q.chap, sorte: q.sorte}), im = pa || (c && c.M[c.C[0] + '|' + ambBase(q.sorte)]); e.acces[q.id] = im ? {image: im.id, pano: !!im.pano} : {}; });
-  if(!ex){ ['tel', 'pc'].forEach(f => { p.mises = p.mises || {}; p.mises[f] = p.mises[f] || {}; const M = p.mises[f], z = Object.values(M).reduce((m, w) => Math.max(m, +w.z || 0), 0) + 1; M[id] = Object.assign({}, DEF.plan[f], {z, ia: true}); });
+  if(!ex){ const autre = (p.elements || []).find(y => y.planLieux && !y.cote);   // V124.87 : un 2e plan (un autre téléphone) prend la place du 1er ; sinon une place libre, sans cacher le titre ni le texte
+    ['tel', 'pc'].forEach(f => { p.mises = p.mises || {}; p.mises[f] = p.mises[f] || {}; const M = p.mises[f], z = Object.values(M).reduce((m, w) => Math.max(m, +w.z || 0), 0) + 1, d = DEF.plan[f];
+      if(autre && M[autre.id]){ M[id] = Object.assign({}, M[autre.id], {z, ia: true}); return; }
+      const y = placeLibreIA(p, f, 0), h = Math.min(d.h, 97 - y); M[id] = Object.assign({}, d, h >= 25 ? {y, h} : {}, {z, ia: true}); });   // pas de place : la place proposée (à glisser)
   p.elements = p.elements || []; p.elements.push(e); }
   const t = Math.round(+x.telephone || 0); if(t >= 1 && t <= 8){ p.repart = p.repart || {}; p.repart[id] = [t]; } else if(ex && x.telephone === 0 && p.repart) delete p.repart[id];
   return e; }
