@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 133800;
+const V_ATELIER = 133900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7260,7 +7260,10 @@ function voirPano(g, amb, imF){ const im = imF || panoDe(g, amb), v = document.g
   G.hidden = false; const cv = G.querySelector('canvas'), gl = cv.getContext('webgl'); if(!gl){ etat('Ce navigateur ne sait pas afficher le 360°.', 'err'); return; }
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D t;uniform vec2 r;uniform float yaw,pitch,fov;void main(){vec2 p=(gl_FragCoord.xy/r)*2.-1.;p.x*=r.x/r.y;float f=tan(fov/2.);vec3 d=normalize(vec3(p.x*f,p.y*f,1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);gl_FragColor=texture2D(t,vec2(atan(d.x,d.z)/6.2831853+.5,.5-asin(clamp(d.y,-1.,1.))/3.1415926));}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D t;uniform vec2 r;uniform float yaw,pitch,fov;uniform vec3 sj[6];void main(){vec2 p=(gl_FragCoord.xy/r)*2.-1.;p.x*=r.x/r.y;float f=tan(fov/2.);vec3 d=normalize(vec3(p.x*f,p.y*f,1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);vec4 c=texture2D(t,vec2(atan(d.x,d.z)/6.2831853+.5,.5-asin(clamp(d.y,-1.,1.))/3.1415926));if(d.y<-.03){vec2 q=vec2(d.x,d.z)*(-1.6/d.y);for(int k=0;k<6;k++){if(sj[k].z>.5){float dd=length(q-sj[k].xy);float an=smoothstep(.1,.045,abs(dd-.42));c.rgb=mix(c.rgb,vec3(1.,.97,.86),an*.92);c.rgb=mix(c.rgb,vec3(1.),smoothstep(.42,.0,dd)*.16*(1.-an));}}}gl_FragColor=c;}'));
+  /* V124.99 (Luc, 21/12 : « je ne vois pas les épingles […] sur l'image ») : dans le 360° de l'atelier aussi, les ronds au sol vers les autres points de vue (centre, coins) ; les toucher y va. */
+  const solA = (u, v) => { const lo = (u - .5) * 2 * Math.PI, la = (.5 - v) * Math.PI, y = Math.sin(la); if(y > -.03) return null; const t = -1.6 / y; return [Math.cos(la) * Math.sin(lo) * t, Math.cos(la) * Math.cos(lo) * t]; };
+  const SJ = new Float32Array(18); (im.sauts || []).slice(0, 6).forEach((x, k) => { const q = solA(x.u, x.v); if(q && Math.hypot(q[0], q[1]) < 14){ SJ[k * 3] = q[0]; SJ[k * 3 + 1] = q[1]; SJ[k * 3 + 2] = 1; } });
   gl.linkProgram(pr); gl.useProgram(pr); const bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(pr, n); let yaw = 0, pitch = 0, fov = 1.2, pret = false;
@@ -7272,7 +7275,7 @@ function voirPano(g, amb, imF){ const im = imF || panoDe(g, amb), v = document.g
     yaw += dy * k; pitch += dp * k; dessin(); if(Math.abs(dy) > .0004 || Math.abs(dp) > .0004) anim = requestAnimationFrame(tour); };
   const viser = () => { Pi = Math.max(-1.45, Math.min(1.45, Pi)); if(!anim) anim = requestAnimationFrame(tour); };
   const dessin = () => { if(!pret || !cv.isConnected) return; const w = cv.clientWidth * devicePixelRatio, h = cv.clientHeight * devicePixelRatio; if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
-    gl.viewport(0, 0, w, h); gl.uniform2f(U('r'), w, h); gl.uniform1f(U('yaw'), yaw); gl.uniform1f(U('pitch'), pitch); gl.uniform1f(U('fov'), fov); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); majIx(); };
+    gl.viewport(0, 0, w, h); gl.uniform2f(U('r'), w, h); gl.uniform1f(U('yaw'), yaw); gl.uniform1f(U('pitch'), pitch); gl.uniform1f(U('fov'), fov); gl.uniform3fv(U('sj'), SJ); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); majIx(); };
   /* V124.12 (Luc : « sur la vue 360 […] ce n'est pas bien posé […] une petite modification entre le mouvement de la table et le mouvement de la bougie ») : les éléments
      ne sont plus posés PAR-DESSUS la vue, ils sont peints DANS l'image du 360° (à leur place, à leur taille, à la lumière de l'ambiance) : ils bougent exactement avec la pièce. */
   const composer = async () => { let M = est3D(g.chap) ? await maqCharge(g.chap) : null; if(M && im.coin360) M = Object.assign({}, M, {pano: im.coin360});   // V124.92 : un coin voit les objets depuis sa place
@@ -7299,7 +7302,12 @@ function voirPano(g, amb, imF){ const im = imF || panoDe(g, amb), v = document.g
   cv.onpointermove = e => { const o = pts.get(e.pointerId); if(!o) return; if(pts.size === 2){ pts.set(e.pointerId, [e.clientX, e.clientY]); const [p, q] = [...pts.values()]; fov = f0 * d0 / Math.max(10, Math.hypot(p[0] - q[0], p[1] - q[1])); lim(); return; }
     const k = fov / cv.clientHeight, dx = (e.clientX - o[0]) * k, dy = (e.clientY - o[1]) * k; pts.set(e.pointerId, [e.clientX, e.clientY]);
     if(gyro){ y0 += dx; Y -= dx; } else { Y -= dx; Pi += dy; } viser(); };
-  cv.onpointerup = cv.onpointercancel = e => pts.delete(e.pointerId); cv.onwheel = e => { e.preventDefault(); fov *= Math.exp(e.deltaY * .001); lim(); };
+  const tapSaut = e => { if(!(im.sauts || []).length) return; const R = cv.getBoundingClientRect(), px = ((e.clientX - R.left) / R.width * 2 - 1) * R.width / R.height, py = 1 - (e.clientY - R.top) / R.height * 2, f = Math.tan(fov / 2);
+    let d = [px * f, py * f, 1]; const n0 = Math.hypot(...d); d = d.map(x => x / n0); const cp = Math.cos(pitch), sp = Math.sin(pitch); d = [d[0], d[1] * cp + d[2] * sp, -d[1] * sp + d[2] * cp]; const cy = Math.cos(yaw), sy = Math.sin(yaw); d = [d[0] * cy + d[2] * sy, d[1], -d[0] * sy + d[2] * cy];
+    if(d[1] > -.03) return; const q = [d[0] * -1.6 / d[1], d[2] * -1.6 / d[1]]; let best = null, bd = .75; im.sauts.forEach(x => { const c = solA(x.u, x.v); if(!c) return; const dd = Math.hypot(q[0] - c[0], q[1] - c[1]); if(dd < bd){ bd = dd; best = x; } });
+    const t = best && trouver(P.images, best.vers); if(t && !t.ecarte) voirPano(g, String(t.nom || '').split(' — ').slice(2).join(' — ') || amb, t); };
+  let tap0 = null; cv.addEventListener('pointerdown', e => { tap0 = pts.size > 1 ? null : [e.clientX, e.clientY, Date.now()]; });
+  cv.onpointerup = cv.onpointercancel = e => { const t0 = tap0; tap0 = null; const seul = pts.size === 1; pts.delete(e.pointerId); if(e.type === 'pointerup' && seul && t0 && Math.hypot(e.clientX - t0[0], e.clientY - t0[1]) < 8 && Date.now() - t0[2] < 600) tapSaut(e); }; cv.onwheel = e => { e.preventDefault(); fov *= Math.exp(e.deltaY * .001); lim(); };
   const recentrer = () => { if(gyro && cap){ y0 = cap.yaw; } else { Y = 0; Pi = 0; } fov = 1.2; lim(); viser(); };
   G.querySelectorAll('[data-panocentre]').forEach(x => x.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); recentrer(); }));
   /* V123.87 (Luc, 20/12 : « avoir le mode plein écran quand je fais l'essai ») : la vue seule sur tout l'écran ; ⊙ et ✕ en haut à droite ; « retour » ou Échap en sort. */
