@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 136700;
+const V_ATELIER = 136800;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -616,6 +616,10 @@ const COULEURS = ['#7cc4b0', '#e8b15a', '#d98a8a', '#9fa8e0', '#c9a6e0', '#a9c98
 const FORMATS = {tel: [390, 844], pc: [1280, 800]};
 const AUTRE = {tel: 'pc', pc: 'tel'}, NOM_FORMAT = {tel: 'téléphone', pc: 'ordinateur'};
 
+const ECRAN2 = new URLSearchParams(location.search).get('ecran') === 'ia', CANAL2 = 'BroadcastChannel' in window ? new BroadcastChannel('atelier-2ecrans') : null;   // V124.128 : deux écrans
+let DEUX2 = false, RECU2 = false, PRET2 = false, tDif2 = 0;
+function diffuser2(){ if(!CANAL2 || RECU2 || !(DEUX2 || (ECRAN2 && PRET2))) return; clearTimeout(tDif2); tDif2 = setTimeout(() => CANAL2.postMessage({t: 'etat', p: JSON.stringify(P)}), 250); }
+function vue2(force){ if(!CANAL2 || ECRAN2 || !(DEUX2 || force) || RECU2) return; setTimeout(() => CANAL2.postMessage({t: 'vue', jeu: sel.jeu, jOng}), 0); }
 let P = clone(DEFAUT), cle = '', VOIX = [], onglet = 'bienvenue', format = 'tel', mode = 'modifier', nTel = 1, telsCode = '';   // V75 : nTel : les téléphones de l'essai
 const sel = {jeu: '', page: '', el: null, image: ''};
 const apercuSrc = {}, vignettes = {};   // photos tout juste ajoutées (avant que le site soit à jour) ; vignettes des dessins
@@ -2149,7 +2153,7 @@ let persoVue = 'creation';   // V104 F : « L'accès à l'application » : « L'
 const vueDe = p => p && p.espace ? 'espace' : 'creation';
 function ouvrirPerso(vue){ const v = vue === 'espace' ? 'espace' : 'creation'; const j = persoJeu(); changer(false); ouvrirJeu(PERSO_ID);
   const p0 = toutes(j).find(p => !p.cote && vueDe(p) === v); persoVue = v; if(p0 && vueDe(trouver(toutes(j), sel.page)) !== v) ouvrirPage(p0.id); else rendreCote(); fermerMenu(); }
-function ouvrirJeu(id){ memoVue(); sel.jeu = id; sel.page = ''; sel.el = null; proposerAvantV115(id); verifierSelection(); rendreCote(); choisirOnglet('page'); restaurerVue(id); }
+function ouvrirJeu(id){ memoVue(); sel.jeu = id; vue2(); sel.page = ''; sel.el = null; proposerAvantV115(id); verifierSelection(); rendreCote(); choisirOnglet('page'); restaurerVue(id); }
 /* V123.61 (Luc, 19/12 : « quand le jeu se ferme et qui se réouvre, par rapport à chacun des jeux […] on se retrouve toujours dans la même case de la sidebar […] comme j'étais sur
    les personnages […] je voudrais bien y revenir ») : pour chaque jeu, la vue où on en était (onglet, page, onglet de « Le jeu », personnage ou tableau choisi) est gardée sur
    l'appareil et reprise à l'ouverture de l'atelier et du jeu. */
@@ -6434,7 +6438,7 @@ const OBJECTIFS = [['enquete', 'Enquête criminelle', 'Un objet précieux a ét�
   ['sauver', 'Sauver quelqu’un', 'Quelqu’un a besoin d’aide : les joueurs réunissent des indices pour le retrouver à temps.']];
 let jOng = 'concept'; var medOng = {};   // V107 : l'onglet ouvert de « Les images » (style, images, vidéos), par jeu
 const J_NOMS = {compte: 'Le jeu de l’utilisateur', concept: 'Son concept', histoire: 'Création de l’histoire', style: 'Le style graphique', persosH: 'Les personnages', plan: 'Le plan des lieux', tableauxH: 'Les tableaux', enigmesH: 'Les énigmes', images: 'Les images', videos: 'Les vidéos', ligne: 'Mise en ligne'};
-function choisirJOng(k){ memoVue(); jOng = J_NOMS[k] ? k : 'concept';
+function choisirJOng(k){ memoVue(); jOng = J_NOMS[k] ? k : 'concept'; vue2();
   { const j0 = jeuCourant(); if(j0 && jOng === 'videos') medOng[j0.id] = 'videos'; else if(j0 && jOng === 'images' && medOng[j0.id] === 'videos') medOng[j0.id] = 'images'; }   // V107 : l'onglet du haut ouvre le bon des trois
   document.querySelectorAll('#jFam [data-jf]').forEach(b => { const o = b.dataset.jf === jOng; b.setAttribute('aria-selected', String(o)); b.tabIndex = o ? 0 : -1; });
   document.querySelectorAll('#p-jeu [data-jo]').forEach(d => { d.hidden = d.dataset.jo !== jOng; });
@@ -7028,9 +7032,9 @@ $('dsMicro').onclick = () => { if(dictee){ arreterDictee(); return; } if(!RECO) 
   dictee = d; try{ r.start(); }catch(e){ dictee = null; return; }
   boutonDictee('rec'); ondeDictee(d); $('dsMsg').focus(); };
 if($('dsAnnulD')) $('dsAnnulD').onclick = () => arreterDictee(true);   // V104
-function majDiscussion(){ const d = onglet === 'jeu' && (jOng === 'concept' || jOng === 'plan' || jOng === 'videos' || jOng === 'histoire' || jOng === 'enigmesH' || !!(LST && LST[jOng]) || jOng === 'images') && !!jeuCourant();   // V91 : aussi les énigmes (V92 : les personnages, les tableaux)   // V90 : sur « Le jeu », pas de téléphone ; l'histoire : l'échange au milieu
+function majDiscussion(){ const d = (ECRAN2 && !!jeuCourant()) || !DEUX2 && onglet === 'jeu' && (jOng === 'concept' || jOng === 'plan' || jOng === 'videos' || jOng === 'histoire' || jOng === 'enigmesH' || !!(LST && LST[jOng]) || jOng === 'images') && !!jeuCourant();   // V91 : aussi les énigmes (V92 : les personnages, les tableaux)   // V90 : sur « Le jeu », pas de téléphone ; l'histoire : l'échange au milieu
   if(d && mode === 'essayer') choisirMode('modifier');
-  $('app').classList.toggle('ds-on', d); $('app').classList.toggle('jeu-large', onglet === 'jeu' && !d && jOng !== 'compte' && !!jeuCourant()); $('discussion').hidden = !d;   /* V110 (Luc) : « Le jeu de l'utilisateur » dans la colonne de droite, l'aperçu au milieu */
+  $('app').classList.toggle('ds-on', d); $('app').classList.toggle('jeu-large', !DEUX2 && onglet === 'jeu' && !d && jOng !== 'compte' && !!jeuCourant()); $('discussion').hidden = !d;   /* V110 (Luc) : « Le jeu de l'utilisateur » dans la colonne de droite, l'aperçu au milieu */
   if(!d) arreterDictee(); else rendreDiscussion(); }
 $('jHistoire').addEventListener('click', ev => { const b = ev.target.closest('button'), j = jeuCourant(); if(!b || !j) return; const H = histDe(j);
   if(b.id === 'iaCopier'){ copier(demandeHistoire(j, H), 'La demande est copiée : colle-la dans ChatGPT, puis sa réponse ici.'); return; }
@@ -13815,6 +13819,7 @@ async function lireTravail(){   // le travail en cours gardé sur le site ; null
 }
 let envoye = '', tEnvoi = 0, envoiEnCours = false, dernierEnvoi = 0, tSynchro = 0;
 function prevoirEnvoi(vite){   // quelques secondes après le dernier changement (et pas plus d'un envoi toutes les 15 s)
+  diffuser2(); if(ECRAN2) return;   // V124.128 : la fenêtre de l'IA n'envoie rien sur le site : c'est la fenêtre principale qui enregistre
   if(!cle) return;
   clearTimeout(tEnvoi);
   tEnvoi = setTimeout(envoyerTravail, vite ? 0 : Math.max(4000, dernierEnvoi + 15000 - Date.now()));
@@ -14036,6 +14041,19 @@ function pleinEcran(on){
   }catch(e){}
 }
 $('pleinBtn').onclick = () => pleinEcran(!estPlein());
+/* V124.128 (Luc, 21/12 : « que l'atelier puisse s'ouvrir en 2 fenêtres […] dans un écran, j'ai l'échange avec l'IA de l'atelier, et dans l'autre, j'ai la présentation du téléphone avec les éléments sur la colonne de droite ») :
+   « ⧉ 2 écrans » ouvre une 2e fenêtre (?ecran=ia) : la conversation avec l'IA, en grand. Les deux fenêtres sont le MÊME atelier (BroadcastChannel) : chaque changement passe
+   à l'autre aussitôt ; seule la fenêtre principale enregistre sur le site. La principale garde le téléphone et la colonne de droite ; l'IA suit le jeu et l'onglet qu'on y ouvre. */
+if(ECRAN2){ $('app').classList.add('ecran-ia'); document.title = 'L’IA de l’atelier'; }
+if(CANAL2){ CANAL2.onmessage = ev => { const m = ev.data || {};
+    if(m.t === 'bonjour' && !ECRAN2){ DEUX2 = true; $('app').classList.add('deux-ecrans'); majDiscussion(); CANAL2.postMessage({t: 'etat', p: JSON.stringify(P)}); vue2(true); etat('⧉ La fenêtre de l’IA est ouverte : glisse-la sur l’autre écran.', 'ok'); }
+    else if(m.t === 'adieu' && !ECRAN2){ DEUX2 = false; $('app').classList.remove('deux-ecrans'); majDiscussion(); }
+    else if(m.t === 'etat' && typeof m.p === 'string'){ RECU2 = true; try{ const q = JSON.parse(m.p); garderEnLigne(q, P); q.enregistre = q.enregistre || P.enregistre; P = completer(q); dernier = sansDates(P); garderIci(); if(!ECRAN2) prevoirEnvoi(); rafraichir(); majDiscussion(); }catch(e){} finally { RECU2 = false; PRET2 = true; } }
+    else if(m.t === 'vue' && ECRAN2){ RECU2 = true; try{ if(m.jeu && sel.jeu !== m.jeu && trouver(P.jeux, m.jeu)) ouvrirJeu(m.jeu); if(onglet !== 'jeu') choisirOnglet('jeu'); if(m.jOng && J_NOMS[m.jOng]) choisirJOng(m.jOng); majDiscussion(); }catch(e){} finally { RECU2 = false; } } };
+  if(ECRAN2){ CANAL2.postMessage({t: 'bonjour'}); addEventListener('pagehide', () => CANAL2.postMessage({t: 'adieu'})); } }
+{ const b = document.createElement('button'); b.type = 'button'; b.className = 'petit'; b.id = 'deuxBtn'; b.textContent = ECRAN2 ? 'L’IA de l’atelier' : '⧉ 2 écrans'; b.title = 'Ouvrir la conversation avec l’IA dans une 2e fenêtre, pour l’autre écran';
+  if(ECRAN2) b.disabled = true; else b.onclick = () => { const w = window.open(location.pathname + '?ecran=ia', 'atelier-ia', 'width=1100,height=900'); if(!w) etat('Le navigateur a bloqué la 2e fenêtre : autorise les fenêtres pour ce site.', 'err'); };
+  if(CANAL2) $('pleinBtn').before(b); }
 if(!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) $('pleinBtn').hidden = true;   // iPhone : pas de plein écran pour une page
 if(enApp) document.addEventListener('pointerdown', function premier(){ document.removeEventListener('pointerdown', premier, true); pleinEcran(true); }, true);
 
