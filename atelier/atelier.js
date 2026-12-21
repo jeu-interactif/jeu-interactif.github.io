@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 129800;
+const V_ATELIER = 129900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -6865,6 +6865,7 @@ function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j
   else if(enig) acc = `<h2>Énigme ${H.enigmes.indexOf(e) + 1}${e.titre ? ' : ' + esc(e.titre) : ''}</h2><p>${q ? 'Tu as choisi « ' + esc(nomType(q)) + ' ». Dis à l’IA ce que tu veux, ou laisse-la proposer.' : 'Choisis son type à droite (« Choisir une énigme »), ou dis à l’IA ce que tu veux.'}</p>`;
   else if(LS) acc = `<h2>${LS.titre}</h2><p>${LS.acc}</p>`;
   else if(jOng === 'concept') acc = `<h2>Quel jeu veux-tu créer ?</h2><p>${esc(j.nom || 'Le jeu')} : l’IA te pose quelques questions (pour qui, quel âge, quelle ambiance…) et remplit le concept à droite.</p>`;   // V95
+  else if(jOng === 'plan') acc = '<h2>Le plan des lieux</h2><p>Dis à Claude comment tu imagines les lieux (l’entrée, les étages, les tours, le jardin…). Il dessine le plan à droite en reprenant les pièces déjà faites (leurs photos), puis ChatGPT le peint. Tout reste modifiable.</p>';
   else if(jOng === 'videos') acc = '<h2>Les vidéos</h2><p>L’IA propose les vidéos du jeu (une porte qui s’ouvre, un personnage qui parle…) et écrit la demande de chacune pour Google Flow, à droite.</p>';   // V94
   else if(jOng === 'images') acc = '<h2>Les images</h2><p>L’IA écrit la demande de chaque image pour Google Flow : les personnages (de face, de profil, le pion, en pied), les tableaux (le fond, les photos), les vidéos. Dis-lui ce que tu veux changer : elle l’écrit à droite.</p>';
   else acc = `<h2>Sur quelle histoire veux-tu travailler ?</h2><p>${esc(j.nom || 'Le jeu')} : dis à l’IA ce que tu imagines, ou choisis une façon de commencer.</p>`;
@@ -6879,7 +6880,7 @@ function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j
         ['propose', '✨ Que l’IA propose un concept', 'Elle choisit l’ambiance et l’objectif, et écrit le principe du jeu.', 'Propose-moi un concept pour ce jeu.'],
         ['synthese', '📋 La synthèse', 'Tout le jeu en clair : le concept, l’histoire, les personnages, les tableaux, les énigmes, et l’état des images et des vidéos.', ''],   // V104 (point 5)
         ['auto', '✨ L’IA finit le jeu d’elle-même', 'Elle termine tout, étape par étape, jusqu’à de vraies pages jouables et les demandes d’images et de vidéos, sans rien écraser.', '']]   // V104 (point 6)
-    : LS ? [['propose', LS.carte[0], LS.carte[1], LS.dem]] : jOng === 'images' ? [['propose', '✨ Que l’IA prépare les demandes', 'Les personnages, les tableaux, les vidéos : tout, d’après l’histoire.', IMG_DEM]] : CARTES_DS;
+    : LS ? [['propose', LS.carte[0], LS.carte[1], LS.dem]] : jOng === 'plan' ? [['propose', '✏ Que Claude dessine le plan', 'D’après les photos de chaque lieu : la salle de classe exacte, un vestibule d’entrée élégant, les étages, les extérieurs (~0,40 $).', 'Dessine le plan des lieux en reprenant au maximum les photos des pièces déjà faites (la salle de classe exacte), avec un vestibule d’entrée élégant et majestueux, les escaliers, les étages et les extérieurs déjà faits.']] : jOng === 'images' ? [['propose', '✨ Que l’IA prépare les demandes', 'Les personnages, les tableaux, les vidéos : tout, d’après l’histoire.', IMG_DEM]] : CARTES_DS;
   $('dsCartes').innerHTML = (dsCartesCour.length ? '<div class="ds-rang"><button type="button" class="ds-fl g" data-dsfl="-1" aria-label="Voir les touches à gauche" hidden>‹</button><div class="ds-defile">' + dsCartesCour.map((c, k) => `<button type="button" class="ds-carte" data-ds="${k}"><b>${c[1]}</b><span>${c[2]}</span></button>`).join('') + '</div><button type="button" class="ds-fl d" data-dsfl="1" aria-label="Voir les touches à droite" hidden>›</button></div>' : '')   // V123.89 : une seule rangée qui glisse
     + (L && !AUTO && (!vide || jOng !== 'concept') ? '<p class="ds-note ds-liens" style="grid-column:1/-1"><button type="button" class="ds-lien" data-dsl="synthese">📋 La synthèse</button><button type="button" class="ds-lien" data-dsl="auto">✨ L’IA finit le jeu d’elle-même</button></p>' : '')
     + (vide && L && !cleIA ? '<p class="ds-note" style="grid-column:1/-1">Pour parler avec l’IA ici : sa clé, dans « ⚙ Paramètres » (en bas du menu ☰).</p>' : '');
