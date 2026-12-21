@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 135100;
+const V_ATELIER = 135200;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -12340,13 +12340,13 @@ async function rendreComptes(){
   const mdpZ = '<div class="cpt-mdp" hidden><textarea rows="1" class="t1 masque" autocomplete="off" spellcheck="false" placeholder="Le nouveau mot de passe (8 signes au moins)"></textarea><button type="button" class="petit" data-cpa="mdpOk">Valider</button></div>';
   const ligne = (c, orph) => { const k = c.concept, J = orph ? [] : jeuxDe(c.id), qui = orph ? (String(c.prenom || '').trim() || 'Sans compte') : (String(c.email || '').trim() || String(c.prenom || '').trim() || 'Un compte');
     const demande = k ? `<span class="cpt-k">${esc(k.nom || 'Concept sans nom')}${k.occasion ? ' · ' + esc(k.occasion) : ''} · ${+k.photos || 0} photo(s)</span><span class="cpt-a"><button type="button" class="petit" data-cpa="creer">Créer le jeu avec</button><button type="button" class="petit" data-cpa="voir">Voir le concept</button></span>` : '<span class="cpt-k">Pas encore de jeu</span>';
-    const mail = orph ? '<span class="cpt-mail cpt-sans">—</span>' : `<span class="cpt-mail">${esc(c.email)}</span>`, mdp = orph ? '<span class="cpt-mdpc"></span>' : '<span class="cpt-mdpc"><span class="cpt-pts" aria-label="Le mot de passe (jamais affiché)">●●●●●●</span><button type="button" class="petit" data-cpa="mdp">Nouveau</button></span>';
+    const mail = orph ? '<span class="cpt-mail cpt-sans">—</span>' : `<span class="cpt-mail">${esc(c.email)}</span>`, mdp = orph ? '<span class="cpt-mdpc"></span>' : '<span class="cpt-mdpc"><span class="cpt-pts" aria-label="Le mot de passe (jamais affiché)" title="Le mot de passe n’est jamais gardé en clair : le serveur n’en garde qu’une empreinte. On ne peut pas le relire, seulement en donner un nouveau.">●●●●●●</span><button type="button" class="petit" data-cpa="mdp">Nouveau</button></span>';
     const L = (J.length ? J : [null]).map((x, i) => `<div class="cpt cpt-l${i ? ' cpt-suite' : ''}" data-cid="${esc(c.id)}" role="row"><span class="cpt-qui" role="cell">${i ? '' : esc(qui)}<small>${!i && c.cree ? esc(dateCourte(new Date(c.cree).toISOString())) : ''}</small></span>`
       + `<span class="cpt-jeu" role="cell">${x ? `<button type="button" class="cpt-ouvrir" data-cpa="ouvrir" data-j="${esc(x.id)}">${esc(x.nom || 'Sans nom')}</button><small>${finiCh(chJ(x)) ? 'finalisé' : 'en cours de création'}</small>` : demande}</span>`
       + mail + mdp + mdpZ + '<div class="cpt-vu" hidden></div></div>');
     return L.join(''); };
   const tete = '<div class="cpt cpt-tete" role="row"><span role="columnheader">La personne</span><span role="columnheader">Son jeu</span><span role="columnheader">Mail identifiant</span><span role="columnheader">Mot de passe</span></div>';
-  z.innerHTML = '<b>Les comptes créateurs</b><p>Une ligne par personne et par jeu. Toucher un jeu l’ouvre. Le mot de passe n’est jamais gardé en clair (seulement son empreinte) : on ne le relit pas, on en donne un nouveau.</p>'
+  z.innerHTML = '<b>Les comptes créateurs</b><p>Une ligne par personne et par jeu. Toucher un jeu l’ouvre.</p>'
     + ((d.comptes || []).length ? '<div class="cpt-table" role="table">' + tete + d.comptes.map(c => ligne(c, false)).join('') + '</div>' : '<p>Aucun compte pour l’instant.</p>')
     + ((d.orphelins || []).length ? '<h4>Envoyés sans compte</h4><div class="cpt-table" role="table">' + d.orphelins.map(c => ligne(c, true)).join('') + '</div>' : '');
   z.onclick = async ev => { const b = ev.target.closest('[data-cpa]'); if(!b) return; const L = b.closest('[data-cid]'), id = L.dataset.cid, a = b.dataset.cpa, c = (d.comptes || []).find(x => x.id === id);
@@ -12939,10 +12939,9 @@ async function rendreCompteJ(){
      le nom s'écrit sur place (sans case) ; le mot de passe n'est JAMAIS gardé en clair (le serveur n'en garde qu'une empreinte) : on ne le relit pas, on en donne un nouveau */
   let h = qTitre('Le compte') + `<div class="lc-l"><span class="lc-lib">Nom de l’utilisateur :</span><span class="lc-v lc-nom" id="lcNom" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom de l’utilisateur" data-ph="Son nom (ex. : Luc Marel)">${esc(o.prenom || '')}</span></div>`;
   if(cid && z.dataset.changer !== '1') h += `<div class="lc-l"><span class="lc-lib">Mail identifiant :</span><b class="lc-v lc-mail">${esc(mail || cid)}</b></div>`
-    + `<div class="lc-l"><span class="lc-lib">Mot de passe :</span><span class="lc-v lc-pts" aria-label="Le mot de passe (jamais affiché)">●●●●●●</span><button type="button" class="petit lc-nouv" data-lc="mdp">Donner un nouveau mot de passe</button></div>`
+    + `<div class="lc-l"><span class="lc-lib">Mot de passe :</span><span class="lc-v lc-pts" aria-label="Le mot de passe (jamais affiché)" title="Le mot de passe n’est jamais gardé en clair : le serveur n’en garde qu’une empreinte. On ne peut pas le relire, seulement en donner un nouveau.">●●●●●●</span><button type="button" class="petit lc-nouv" data-lc="mdp">Donner un nouveau mot de passe</button></div>`
     + `<div class="lc-mdp" hidden><textarea rows="1" class="t1 masque" id="lcMdp" autocomplete="off" spellcheck="false" placeholder="Le nouveau mot de passe (8 signes au moins)"></textarea><button type="button" class="petit" data-lc="mdpOk">Valider</button></div>`
-    + `<div class="rangee lc-chg"><button type="button" class="petit" data-lc="changer">Changer de compte</button></div>`
-    + '<p class="aide lc-note">Le mot de passe n’est jamais gardé en clair : le serveur n’en garde qu’une empreinte. On ne peut pas le relire, seulement en donner un nouveau.</p>';
+    + `<div class="rangee lc-chg"><button type="button" class="petit" data-lc="changer">Changer de compte</button></div>`;   // V124.112 (Luc : « je préférerais que ça soit vu quand le curseur passe au-dessus du mot de passe ») : la note est l'infobulle des ●●●
   else h += `<div class="lc-l lc-l-mail"><span class="lc-lib">Mail identifiant :</span><textarea rows="1" class="t1" id="lcMail" autocomplete="off" spellcheck="false" placeholder="Son adresse : son compte, ou un nouveau"></textarea></div>`
     + `<div class="rangee"><button type="button" class="petit" data-lc="lier">Rattacher à ce compte</button><button type="button" class="petit" data-lc="creer">Créer ce compte</button>${cid ? '<button type="button" class="petit" data-lc="garder">Garder le compte</button>' : ''}</div>`;
   if(LIEN_MSG) h += `<p class="aide lien-msg">${esc(LIEN_MSG)}</p>`;
