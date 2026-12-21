@@ -1608,6 +1608,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 #jPlan.plan-plein .plan-boite{height:min(74vh,calc((100vw - 60px)/1.5))}#jPlan.plan-plein .plan-boite svg{width:100%;height:100%}
 #jPlan.plan-plein .plan-peint,#jPlan.plan-plein .plan-t,#jPlan.plan-plein .plan-l,#jPlan.plan-plein [data-plan=peindre],#jPlan.plan-plein .plan-aide,#jPlan.plan-plein .plan-dem{display:none}
 .plan-grand-b{float:right;margin:0 0 4px 6px}
+
+/* V124.102 : la fenêtre « Choisir un jeu », serrée ; le menu ☰ reste ouvert à gauche (sur un grand écran) quand on y touche une touche */
+.cj-voile{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:2vh 2vw}
+.cj-boite{width:min(1100px,96vw);height:min(92vh,1000px);background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
+.cj-tete{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}.cj-tete b{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:600}
+.cj-liste{overflow-y:auto;padding:6px 16px 20px;columns:2 380px;column-gap:28px}
+.cj-liste .m-ch{break-before:auto;margin:14px 0 4px;font-size:15px;letter-spacing:.05em;color:#f3d27a;column-span:all;border-bottom:1px solid var(--line);padding-bottom:4px}
+.cj-liste .m-sch{break-inside:avoid;margin:0 0 6px}.cj-liste .m-sch-t{margin:8px 0 2px 4px;font-size:14px;font-weight:700;opacity:.9}
+.cj-liste .m-qui{margin:8px 0 1px 4px;font-size:14px;font-weight:700;opacity:.95}
+.cj-liste .menu-item{min-height:0;padding:4px 10px 4px 22px;font-size:15px;border-radius:7px;gap:8px}.cj-liste .menu-item i{width:10px;opacity:.7}
+.cj-liste .m-rien{margin:2px 0 2px 22px;font-size:13.5px;opacity:.6}
+.cj-liste .cj-etat{margin-left:auto;font-size:12px;padding:1px 8px;border-radius:9px;background:rgba(255,255,255,.08);opacity:.85;white-space:nowrap}.cj-liste .cj-etat.fini{background:rgba(120,200,150,.22)}.cj-liste .cj-etat.neuf{background:rgba(243,210,122,.25)}
+@media (min-width:1000px){body.menu-epingle .menu{inset:0 auto 0 0;width:min(320px,86vw)}body.menu-epingle .menu-fond{display:none}body.menu-epingle #app{margin-left:min(320px,86vw);width:auto}body.menu-epingle .menu-boite{box-shadow:none}}
 </style>
 <style id="tiroirsV12384">
 /* V123.84 (Luc, 20/12 : « une touche qui dépasse du côté droit. Et quand on fait glisser vers la gauche, ça fait apparaître la colonne de droite. Et inversement […] je peux travailler
@@ -1685,7 +1698,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V124.101</span></small></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span class="large">jeux interactifs · </span><span id="marqueV">V124.102</span></small></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1710,7 +1723,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124101"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124102"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -1955,16 +1968,15 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="menu-tete"><b>Atelier</b><button class="petit" id="menuFermer" aria-label="Fermer le menu">✕</button></div>
     <button type="button" class="menu-item" id="mJeux" aria-expanded="true" aria-controls="mJeuxListe"><i aria-hidden="true">🎲</i>Jeux<span class="fl" aria-hidden="true">▾</span></button>
     <div class="menu-sous" id="mJeuxListe">
+      <button type="button" class="menu-item" id="mChoisir"><i aria-hidden="true">📂</i>Choisir un jeu<small id="mChoisirNb"></small></button>
       <button type="button" class="menu-item nouveau" id="mNouveau"><i aria-hidden="true">＋</i>Nouveau jeu</button>
-      <div id="mClasse" class="m-classe"></div>
-      <div id="mListe" class="menu-sous" style="padding:0"></div>
     </div>
     <button type="button" class="menu-item" id="mCorbeille" aria-expanded="false" aria-controls="mCorbeilleListe" hidden><i aria-hidden="true">🗑</i>Jeux supprimés<small id="mCorbeilleNb"></small><span class="fl" aria-hidden="true">▾</span></button>
     <div class="menu-sous" id="mCorbeilleListe" hidden></div>
     <button type="button" class="menu-item" id="mIdees"><i aria-hidden="true">💡</i>Idées de jeux<small id="mIdeesNb"></small></button>
     <button type="button" class="menu-item" id="mAfaire" hidden><i aria-hidden="true">📋</i>Les images à faire<small id="mAfaireNb"></small></button>
     <!-- V110 (Luc, 15/12) : « L'accès à l'application », puis les galeries, puis « L'atelier » (la clé GitHub, la clé IA, le mode d'emploi, la colonne de droite) -->
-    <h3>L'accès à l'application</h3>
+    <h3>L'accès à l'application utilisateur</h3>
     <button type="button" class="menu-item" id="mEspace"><i aria-hidden="true">🧭</i>L'espace de jeu et création<small id="mUtilNb"></small></button>
     <button type="button" class="menu-item" id="mComptes"><i aria-hidden="true">👥</i>Les comptes créateurs</button>
     <h3>Les galeries</h3>
@@ -1977,6 +1989,8 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <button type="button" class="menu-item" id="mSauvegardes"><i aria-hidden="true">💾</i>Mes sauvegardes</button>
   </nav>
 </div>
+<!-- V124.102 (Luc, 21/12) : « Choisir un jeu » ouvre une grande fenêtre : les jeux publics, puis les jeux privés demandés par les utilisateurs, par personne -->
+<div class="cj-voile" id="choixJeux" hidden><div class="cj-boite" role="dialog" aria-modal="true" aria-labelledby="cjTitre"><div class="cj-tete"><b id="cjTitre">Choisir un jeu</b><button type="button" class="petit" id="cjFermer" aria-label="Fermer">✕</button></div><div id="mClasse" class="m-classe" hidden></div><div id="mListe" class="cj-liste"></div></div></div>
 <div class="ctx" id="menuCtx" role="menu" aria-label="Le menu" hidden></div>
 <div class="bulle-aide" id="bulleAide" role="tooltip" hidden><b></b><p></p></div>
 <div id="cachette" aria-hidden="true"></div>
@@ -2029,19 +2043,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124101"></script>
-<script src="qr.js?v=124101"></script>
+<script src="../decors/manoir.js?v=124102"></script>
+<script src="qr.js?v=124102"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124101"></script>
-<script src="../moteur/sons.js?v=124101"></script>
-<script src="../moteur/parcours.js?v=124101"></script>
-<script src="../moteur/ecran.js?v=124101"></script>
-<script src="../moteur/projet.js?v=124101"></script>
-<script src="stock.js?v=124101"></script>
-<script src="../moteur/retour.js?v=124101"></script>
-<script src="../moteur/pochette.js?v=124101"></script>
-<script src="../moteur/animatique.js?v=124101"></script>
-<script src="../moteur/croquis.js?v=124101"></script>
-<script src="atelier.js?v=124101"></script>
+<script src="../moteur/enigmes.js?v=124102"></script>
+<script src="../moteur/sons.js?v=124102"></script>
+<script src="../moteur/parcours.js?v=124102"></script>
+<script src="../moteur/ecran.js?v=124102"></script>
+<script src="../moteur/projet.js?v=124102"></script>
+<script src="stock.js?v=124102"></script>
+<script src="../moteur/retour.js?v=124102"></script>
+<script src="../moteur/pochette.js?v=124102"></script>
+<script src="../moteur/animatique.js?v=124102"></script>
+<script src="../moteur/croquis.js?v=124102"></script>
+<script src="atelier.js?v=124102"></script>
 </body>
 </html>

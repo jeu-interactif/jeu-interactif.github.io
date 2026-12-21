@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 134100;
+const V_ATELIER = 134200;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1409,7 +1409,8 @@ document.addEventListener('keydown', e => {
   if(!$('menuCtx').hidden){ fermerCtx(); return; }
   if(!$('confVoile').hidden){ fermerConf(); return; }
   if(!$('cleVoile').hidden){ fermerCle(); return; }
-  if(!$('menu').hidden){ fermerMenu(); return; }
+  if(!$('choixJeux').hidden){ fermerChoix(); return; }
+  if(!$('menu').hidden && !document.body.classList.contains('menu-epingle')){ fermerMenu(); return; }
   document.querySelectorAll('.liste.ouverte').forEach(l => { l._close(); l.querySelector('.liste-btn').focus(); });
 });
 function confirmer(btn, action){   // deux touches pour supprimer
@@ -2063,8 +2064,17 @@ function choisirVoix(b, muet){ b.querySelectorAll('.vx-ok').forEach(x => x.remov
 }
 
 /* ---------- le menu ☰ : les jeux, puis les galeries ---------- */
-function ouvrirMenu(){ rendreMenu(); $('menu').hidden = false; $('menuBtn').setAttribute('aria-expanded', 'true'); setTimeout(() => $('mNouveau').focus(), 30); }
-function fermerMenu(){ const bu = $('mBulle'); if(bu) bu.hidden = true; $('menu').hidden = true; $('menuBtn').setAttribute('aria-expanded', 'false'); }
+function ouvrirMenu(){ rendreMenu(); $('menu').hidden = false; $('menuBtn').setAttribute('aria-expanded', 'true'); const mb = document.querySelector('.menu-boite'); if(mb) mb.scrollTop = MENU_Y; setTimeout(() => { $('mChoisir').focus({preventScroll: true}); if(mb) mb.scrollTop = MENU_Y; }, 30); }
+function fermerMenu(){ const bu = $('mBulle'); if(bu) bu.hidden = true; const mb = document.querySelector('.menu-boite'); if(mb) MENU_Y = mb.scrollTop; $('menu').hidden = true; document.body.classList.remove('menu-epingle'); $('menuBtn').setAttribute('aria-expanded', 'false'); }
+/* V124.102 (Luc, 21/12 : « quand on touche sur une touche de la sidebar […] quand on ferme la fenêtre, la sidebar est plus au même endroit […] qu'elle reste en arrière-plan, toujours au même endroit ») :
+   sur un grand écran, toucher une touche du menu le laisse ouvert à gauche (la page se pousse à côté) ; sur le téléphone il se ferme, et se rouvre exactement où il était. */
+let MENU_Y = 0;
+function garderMenu(){ if(window.innerWidth >= 1000){ $('menu').hidden = false; document.body.classList.add('menu-epingle'); $('menuBtn').setAttribute('aria-expanded', 'true'); const bu = $('mBulle'); if(bu) bu.hidden = true; } else fermerMenu(); }
+function ouvrirChoixJeux(){ rendreClasse(); $("choixJeux").hidden = false; }
+function fermerChoix(){ $('choixJeux').hidden = true; const bu = $('mBulle'); if(bu) bu.hidden = true; }
+$("mChoisir").onclick = () => ouvrirChoixJeux();
+$('cjFermer').onclick = () => fermerChoix();
+$('choixJeux').addEventListener('click', ev => { if(ev.target === $('choixJeux')) fermerChoix(); });
 $('menuBtn').onclick = () => $('menu').hidden ? ouvrirMenu() : fermerMenu();
 $('menuFermer').onclick = fermerMenu;
 $('menuFond').onclick = fermerMenu;
@@ -2074,13 +2084,14 @@ const compte = g => g === 'images' ? P.images.filter(im => !im.sonCh).length : g
 function rendreMenu(){
   rendreClasse();   // V102 : le classement des jeux (trier, filtrer, dossiers, chercher)
   $('mGaleries').innerHTML = GALERIES.map(([g, ic, nom]) => `<button type="button" class="menu-item" data-g="${g}" aria-current="${onglet === g}"><i aria-hidden="true">${ic}</i>${nom}<small>${compte(g)}</small></button>`).join('');
-  $('mGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { if(b.dataset.g === 'images') galJeu = ''; choisirOnglet(b.dataset.g); fermerMenu(); }; });
+  $('mGaleries').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { if(b.dataset.g === 'images') galJeu = ''; choisirOnglet(b.dataset.g); garderMenu(); }; });
   $('mSauvegardes').setAttribute('aria-current', String(onglet === 'sauvegardes'));
   $('mIdees').setAttribute('aria-current', String(onglet === 'ideesJeux')); $('mIdeesNb').textContent = P.ideesJeux.length;
   $('mEspace').setAttribute('aria-current', String(estPerso(jeuCourant()) && onglet === 'page'));   /* V110 : un seul onglet « L’espace de jeu et création » */ if($('mUtilNb')) $('mUtilNb').textContent = P.utilisateurs.length || ''; $('mParam').setAttribute('aria-current', String(onglet === 'parametres'));   // V86 (V92 : ⚙ Paramètres)
   const jA = jeuCourant(), LA = jA ? emplacements(jA) : [];   // V76
   $('mAfaire').hidden = !jA; $('mAfaire').setAttribute('aria-current', String(onglet === 'afaire')); $('mAfaireNb').textContent = LA.length ? LA.filter(s => !s.im).length + ' / ' + LA.length : '';
-  rendreCorbeille();
+  rendreCorbeille(); $('mAfaire').hidden = true;   // V124.102 (Luc) : plus « Les images à faire » dans le menu
+  if($('mChoisirNb')) $('mChoisirNb').textContent = (P.jeux || []).length || '';
 }
 function persoJeu(){ if(!P.perso) P.perso = creerPerso(); return P.perso; }
 function creerPerso(){   // V94 : le questionnaire de départ : l'accueil, le jeu, les gens de la maison, les pièces (des demandes photo), merci
@@ -2150,7 +2161,7 @@ setInterval(() => { if(!sel.jeu || VUE_RESTAUREE) return; const v = {onglet, pag
 function restaurerVue(id){ const V = id && vuesJeux()[id], j = jeuCourant(); if(!V || !j || j.id !== id) return;
   try{ if(V.items && typeof V.items === 'object') Object.assign(lstSel, V.items);
     if(V.page && trouver(toutes(j), V.page)){ sel.page = V.page; sel.el = null; rendreCote(); if(V.onglet === 'page' || !V.onglet) toutRendre(); }   // V123.96 (Luc : « je retombe toujours sur la première page ») : la page reprise se montre aussi au milieu et à droite
-    if(V.onglet === 'jeu'){ choisirOnglet('jeu'); if(V.jOng) choisirJOng(V.jOng); } else if(V.onglet && V.onglet !== onglet && !['images', 'bienvenue'].includes(V.onglet)) choisirOnglet(V.onglet); }catch(e){} }
+    if(V.onglet === 'jeu'){ choisirOnglet('jeu'); if(V.jOng) choisirJOng(V.jOng); } else if(V.onglet === 'afaire' && V.onglet !== onglet) choisirOnglet(V.onglet); }catch(e){} }   // V124.102 (Luc : « si je clique sur Pour Jeano […] je retourne systématiquement sur Idées de jeux ») : une galerie, les idées, les sauvegardes, les clés ne sont pas « la vue du jeu »
 /* V115 : un jeu déjà fait par l'IA reçoit UNE fois la nouvelle mise en page (j.v115), à son ouverture : un seul pas de ↶ pour revenir comme avant */
 /* V116 (Luc, 17/12 : « Tu m'avais dit que tu faisais un nouveau jeu en parallèle […] en me laissant mon Jano 2. […] Tu as rédigé dans Jano 2 ») : plus JAMAIS de remise
    en forme toute seule à l'ouverture (finitionIA ne joue plus qu'à l'étape « pages » de « L'IA finit le jeu ») ; « Pour Jeano (2) », retouché par la V115, peut revenir tel qu'il était
@@ -2191,11 +2202,11 @@ function nouveauJeu(idee){   // V22 : depuis une idée (« En faire un jeu ») :
   etat('« ' + j.nom + ' » est créé : sa page d\'accueil est vierge.', 'ok'); setTimeout(montrerEtat, 3500);
   return j;   // V102 : creerJeuConcept s'en sert
 }
-$('mNouveau').onclick = () => { nouveauJeu(); fermerMenu(); };
-$('mSauvegardes').onclick = () => { choisirOnglet('sauvegardes'); fermerMenu(); };
-$('mIdees').onclick = () => { choisirOnglet('ideesJeux'); fermerMenu(); };
+$('mNouveau').onclick = () => { nouveauJeu(); garderMenu(); };
+$('mSauvegardes').onclick = () => { choisirOnglet('sauvegardes'); garderMenu(); };
+$('mIdees').onclick = () => { choisirOnglet('ideesJeux'); garderMenu(); };
 $('mAfaire').onclick = () => { choisirOnglet('afaire'); fermerMenu(); };   // V76
-$('mCle').onclick = () => { fermerMenu(); ouvrirCle(); };
+$('mCle').onclick = () => { garderMenu(); ouvrirCle(); };
 $('bNouveau').onclick = nouveauJeu;
 
 /* ---------- les onglets (la construction du jeu) et les galeries ---------- */
@@ -2211,7 +2222,8 @@ function fermerDessusA(){
   if(!$('menuCtx').hidden){ fermerCtx(); return true; }
   if(!$('confVoile').hidden){ fermerConf(); return true; }
   if(!$('cleVoile').hidden){ fermerCle(); return true; }
-  if(!$('menu').hidden){ fermerMenu(); return true; }
+  if(!$('choixJeux').hidden){ fermerChoix(); return true; }
+  if(!$('menu').hidden && !document.body.classList.contains('menu-epingle')){ fermerMenu(); return true; }
   const li = document.querySelector('.liste.ouverte'); if(li){ li._close(); return true; }
   const pm = document.querySelector('.pmc-voile .pmc-non'); if(pm){ pm.click(); return true; }
   const cam = document.querySelector('#flCam [data-cam=fermer]'); if(cam){ cam.click(); return true; }
@@ -9063,7 +9075,7 @@ $('paramBox').addEventListener('click', async ev => { const b = ev.target.closes
   if(b.id === 'oaRetirer'){ b.disabled = true; try{ const r = await iaServeur('openai-cle', {method: 'DELETE'}); if(r.ok){ oaSrv = {vu: true, gardee: false, fin: '', pour: cle}; etat('La clé OpenAI est retirée du serveur.', 'ok'); } }catch(e){ etat('Le serveur du jeu ne répond pas.', 'err'); } rendreParametres(); } });
 if(cle && IA_SRV) iaEtat().then(() => { try{ rendreDiscussion(); }catch(e){} });
 if(cle && IA_SRV){ oaEtat(); elEtat(); }   // V123.40 : la clé OpenAI gardée ? (les cases des personnages proposent alors ChatGPT)   // V99 : la clé gardée sur le serveur, dès l'ouverture
-$('mParam').onclick = () => { choisirOnglet('parametres'); fermerMenu(); };   // V92 ; V110 : « La clé IA », dans le chapitre « L'atelier » du menu ☰
+$('mParam').onclick = () => { choisirOnglet('parametres'); garderMenu(); };   // V92 ; V110 : « La clé IA », dans le chapitre « L'atelier » du menu ☰
 function lancerImagesHist(j, H, dest){   // chaque énigme, chaque tableau devient sa page (V104 : avec ses éléments « en attente », leur titre et leur storyboard)
   let n = 0, m = 0;
   H.enigmes.filter(e => e.titre.trim()).forEach(e => { if(creerPageEnigme(j, e)) n++; });
@@ -12138,8 +12150,8 @@ function jeuxClasses(){
    ceux-ci groupés par personne (son prénom, sinon le début de son e-mail ; « Sans compte » pour les orphelines), puis le nom du jeu demandé.
    Au survol : la date de la demande et l'e-mail. Au clic : l'espace du jeu se crée (rempli du concept, personnages et photos) ou s'ouvre.
    Clic droit : Renommer, Dupliquer, Marquer comme finalisé / Remettre en cours ; glisser un jeu d'un chapitre à l'autre. */
-const CHAPS = [['Les jeux créés en local', [['local-encours', 'Les jeux en cours de réalisation'], ['local-fini', 'Les jeux finalisés']]],   // V110 (Luc) : « Les jeux finalisés »   // V104 : les sous-titres en entier (Luc)
-               ['Les jeux demandés par les utilisateurs', [['dem-encours', 'Les jeux en cours de création'], ['dem-fini', 'Les jeux des utilisateurs finalisés']]]];
+const CHAPS = [['Les jeux publics', [['local-encours', 'Les jeux en cours de réalisation'], ['local-fini', 'Les jeux finalisés']]],   // V124.102 (Luc) : « les jeux publics », puis « les jeux privés demandés par les utilisateurs »   // V110 (Luc) : « Les jeux finalisés »   // V104 : les sous-titres en entier (Luc)
+               ['Les jeux privés demandés par les utilisateurs', [['dem-encours', 'Les jeux en cours de création'], ['dem-fini', 'Les jeux des utilisateurs finalisés']]]];
 const SOUS_CH = CHAPS.flatMap(c => c[1]);
 /* V110 (Luc, 15/12 : « d'abord le gros titre Les jeux créés en local (pas choisissable), dessous, un peu décalés à droite avec un petit point devant […] ») : partout où ces chapitres se choisissent,
    la même arborescence (liste maison, jamais de liste native) : les deux gros titres, et sous chacun ses deux sous-chapitres, décalés, un point devant ; seuls les 4 sous-chapitres se choisissent */
@@ -12167,7 +12179,14 @@ function listeMenuJeux(){   // V102 : la liste du menu ☰ (à ne pas confondre 
   const ligneJ = j => `<button type="button" class="menu-item" draggable="true" data-j="${esc(j.id)}" data-bulle="${esc(bulleJ(j))}" aria-current="${j.id === sel.jeu}"><i aria-hidden="true">•</i><span class="m-nom">${esc(j.nom || 'Sans nom')}</span>${j.enLigne ? '<small class="en-ligne">en ligne</small>' : ''}${neufJ(j) ? '<small class="m-neuf" title="De nouvelles réponses">✦</small>' : ''}<span class="m-plus" data-jm="${esc(j.id)}" role="button" aria-label="Son menu" title="Son menu"></span></button>`;
   const ligneD = d => `<button type="button" class="menu-item m-dem" data-dem="${esc(d.id)}" data-bulle="${esc(['Nouvelle demande', dateFr(d.date) ? 'demandé le ' + dateFr(d.date) : '', d.email || 'sans compte'].filter(Boolean).join(' · '))}"><i aria-hidden="true">✦</i><span class="m-nom">${esc(d.nom)}</span></button>`;
   let h = '';
-  CHAPS.forEach(([titre, S]) => { h += `<p class="m-ch">${esc(titre)}</p>`;
+  /* V124.102 (Luc, 21/12 : « Pour chacun des utilisateurs, on aura les différents jeux et une précision si c'est un jeu en cours de création ou un jeu finalisé ») */
+  const etatJ = j => finiCh(chJ(j)) ? '<small class="cj-etat fini">finalisé</small>' : '<small class="cj-etat">en cours de création</small>';
+  CHAPS.forEach(([titre, S], ci) => { h += `<p class="m-ch">${esc(titre)}</p>`;
+    if(ci === 1){ const G = new Map(), mettre = (qui, x) => { if(!G.has(qui)) G.set(qui, []); G.get(qui).push(x); };
+      P.jeux.filter(j => /^dem-/.test(chJ(j)) && vu(j)).forEach(j => mettre(quiJ(j.origine), ligneJ(j).replace('</button>', etatJ(j) + '</button>')));
+      (DEMANDES || []).filter(d => !P.jeux.some(j => j.origine && j.origine.concept === d.id) && (!q || sansAcc(d.nom + ' ' + d.email).includes(q))).forEach(d => mettre(quiJ(d), ligneD(d).replace('</button>', '<small class="cj-etat neuf">nouvelle demande</small></button>')));
+      const K = [...G.keys()].sort((a, b) => (a === 'Sans compte') - (b === 'Sans compte') || sansAcc(a).localeCompare(sansAcc(b)));
+      h += K.length ? K.map(qui => `<div class="m-sch" data-ch="dem-encours"><p class="m-qui">👤 ${esc(qui)}</p>${G.get(qui).join('')}</div>`).join('') : '<p class="m-rien">Aucun jeu ici.</p>'; return; }
     S.forEach(([k, t]) => { const J = P.jeux.filter(j => chJ(j) === k && vu(j)); let c = '';
       if(k.indexOf('dem') === 0){ const G = new Map(), mettre = (qui, x) => { if(!G.has(qui)) G.set(qui, []); G.get(qui).push(x); };
         J.forEach(j => mettre(quiJ(j.origine), ligneJ(j)));
@@ -12176,7 +12195,7 @@ function listeMenuJeux(){   // V102 : la liste du menu ☰ (à ne pas confondre 
       else c = J.map(ligneJ).join('');
       h += `<div class="m-sch" data-ch="${k}"><p class="m-sch-t">${esc(t)}</p>${c || '<p class="m-rien">Aucun jeu ici.</p>'}</div>`; }); });
   const z = $('mListe'); z.innerHTML = h;
-  z.querySelectorAll('[data-j]').forEach(b => { b.onclick = ev => { if(b.querySelector('.m-nom[contenteditable=true]')) return; const m = ev.target.closest('[data-jm]'); if(m){ ev.stopPropagation(); menuClasse(m.dataset.jm, ev.clientX, ev.clientY); return; } ouvrirJeu(b.dataset.j); fermerMenu(); };
+  z.querySelectorAll('[data-j]').forEach(b => { b.onclick = ev => { if(b.querySelector('.m-nom[contenteditable=true]')) return; const m = ev.target.closest('[data-jm]'); if(m){ ev.stopPropagation(); menuClasse(m.dataset.jm, ev.clientX, ev.clientY); return; } ouvrirJeu(b.dataset.j); fermerChoix(); garderMenu(); };
     b.oncontextmenu = ev => { ev.preventDefault(); menuClasse(b.dataset.j, ev.clientX, ev.clientY); };
     b.ondragstart = ev => { ev.dataTransfer.setData('text/x-jeu', b.dataset.j); ev.dataTransfer.effectAllowed = 'move'; }; });
   z.querySelectorAll('[data-dem]').forEach(b => { b.onclick = () => ouvrirDemande(b.dataset.dem); });
@@ -12201,9 +12220,9 @@ function mettreCh(j, ch){ if(!SOUS_CH.some(x => x[0] === ch)) return; j.classe =
   if(/^dem-/.test(ch) && !(j.origine || {}).compteId && !(j.origine || {}).concept){ fermerMenu(); voirCompteJ(j); }
   else if((j.origine || {}).compteId && cle && IA_SRV) mettreDansCompte(j).then(() => etat('« ' + (j.nom || 'Sans nom') + ' » : ' + (finiCh(ch) ? 'la personne le trouve dans « Mes jeux », prêt à jouer ✓' : 'la personne le trouve dans « Création de jeu » ✓'), 'ok'), () => {}); }   // V110 : finalisé ou remis en cours : son compte suit   // V108 : rangé dans les jeux des utilisateurs : où mettre l'adresse de son compte
 async function ouvrirDemande(id){   // une demande : son espace se crée (ou s'ouvre s'il existe déjà)
-  const j0 = P.jeux.find(j => j.origine && j.origine.concept === id); if(j0){ ouvrirJeu(j0.id); fermerMenu(); return; }
+  const j0 = P.jeux.find(j => j.origine && j.origine.concept === id); if(j0){ ouvrirJeu(j0.id); fermerChoix(); garderMenu(); return; }
   const d = (DEMANDES || []).find(x => x.id === id); let k; try{ k = await lireConcept(id); }catch(e){ etat(ditErr(e), 'err'); return; }
-  creerJeuConcept(id, k, d ? d.email : '', d ? d.date : '', d ? d.prenom : ''); fermerMenu(); }
+  creerJeuConcept(id, k, d ? d.email : '', d ? d.date : '', d ? d.prenom : ''); fermerChoix(); garderMenu(); }
 function menuClasse(id, x, y){ const j = P.jeux.find(z => z.id === id); if(!j) return; const c = chJ(j), fini = finiCh(c);
   ouvrirCtx(`<p class="ctx-titre">${esc(j.nom || 'Sans nom')}</p><button type="button" role="menuitem" data-a="nom"><i aria-hidden="true">✎</i>Renommer</button>`
     + `<button type="button" role="menuitem" data-a="dup"><i aria-hidden="true">⧉</i>Dupliquer…</button>`
@@ -13125,7 +13144,7 @@ function messageDemAtelier(j, x, fini){ const M = x.manques || [], nomA = a => {
 setInterval(() => { if(!document.hidden) photosArrivees(); }, 5*60*1000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) photosArrivees(); });
 $('mEspace').onclick = () => ouvrirPerso('espace');   // V104 F : l'espace de jeu (les pages de l'entrée) ; V110 (Luc) : « L'espace de jeu et création », un seul onglet : l'entrée puis le parcours
-$('mComptes').onclick = () => { fermerMenu(); const z = $('comptesR'); z.hidden = false; rendreComptes(); };   // V102
+$('mComptes').onclick = () => { garderMenu(); const z = $('comptesR'); z.hidden = false; rendreComptes(); };   // V102
 document.addEventListener('pointerdown', ev => { const z = $('comptesR'); if(z && !z.hidden && !z.contains(ev.target) && !ev.target.closest('#menuCtx')) z.hidden = true; }, true);
 /* ---------- Galerie des tableaux : les tableaux archivés, des idées pour plus tard ---------- */
 function rendreTableaux(){
