@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 133400;
+const V_ATELIER = 133500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -8227,7 +8227,7 @@ async function faireCoins(g){ const j = jeuCourant(); if(!j || PIECE_EN || AMB_E
         pas('Claude vérifie ' + nm + '…'); const vf = await verifierPeinture(mqB, await petitB64(b), 'un panorama 360°'); pb = b; if(vf.ok) break; def = vf.defauts; }
       pb = await panoCouture(pb); const i0 = await chargerIm('data:image/png;base64,' + pb), cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024; cv.getContext('2d').drawImage(i0, 0, 0, 2048, 1024);
       const ip = await envoyerPrep(j, cv.toDataURL('image/png').split(',')[1], g.chap, g.nom + ' — 360° depuis ' + nm + ' — ' + base, false, [2048, 1024, 360, 180]); ip.coin360 = pt; neufs.push(ip); }
-    anciens.forEach(im => { im.ecarte = true; }); majSauts(g); changer(true); PIECE_EN = ''; PIECE_ETAPE = ''; etat('« ' + g.nom + ' » : ses 4 coins en 360° ✓ (un rond au sol pour passer de l’un à l’autre)', 'ok'); ouvrirPlancheG('l', g.cle); }
+    anciens.forEach(im => { im.ecarte = true; }); majSauts(g); changer(true); PIECE_EN = ''; PIECE_ETAPE = ''; etat('« ' + g.nom + ' » : ses 4 coins en 360° ✓ (un rond au sol pour passer de l’un à l’autre)', 'ok'); ouvrirPlancheG('l', g.cle); try{ await graverTout(g); }catch(er){} }
   catch(e){ neufs.forEach(im => { im.ecarte = true; }); if(neufs.length) changer(true); PIECE_EN = ''; PIECE_ETAPE = ''; etat('« ' + g.nom + ' » : les coins n’ont pas pu être faits' + (e && e.m ? ' : ' + e.m : '') + '.', 'err'); } }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-coinsg]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
   const g = (MD_GR.l || []).find(x => x.cle === b.dataset.coinsg) || lieuxChatGPT().find(x => x.cle === b.dataset.coinsg); if(!g) return;
@@ -8258,6 +8258,7 @@ async function fairePieceSeule(g, avecAmb){ const j = jeuCourant(), c = (P.chapi
     try{ c.planSig = planPourPiece(g.chap) || null; }catch(er){}   // V124.93 : ce que disait le plan quand la pièce a été peinte
     PIECE_EN = ''; PIECE_ETAPE = ''; etat('« ' + g.nom + ' » est en 3D : son 360° et ses 4 côtés d’après la maquette ✓', 'ok'); ouvrirPlancheG('l', g.cle);
     if(avecAmb){ await faireAmbiances(g); for(const [a] of AMB_PIECE.slice(1)) await fairePano(g, a, true); ouvrirPlancheG('l', g.cle); }
+    try{ await graverTout(g); }catch(er){}
     return true; }
   catch(e){ neuves.forEach(im => { im.ecarte = true; }); if(neuves.length) changer(true); PIECE_EN = ''; PIECE_ETAPE = ''; etat('« ' + g.nom + ' » n’a pas pu être faite' + (e && e.m ? ' : ' + e.m : e && e.pasCle ? ' : la clé IA manque' : '') + '. Les anciennes images restent.', 'err'); const v = document.getElementById('plancheVoile'); if(v && !v.hidden) ouvrirPlancheG('l', g.cle); return false; } }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-maqg], [data-maqtout]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
@@ -8322,7 +8323,7 @@ async function executerPose(im, o){ const j = jeuCourant(), b = baseDe(im), M = 
     const e = await dessinDetoure(j, srcImage(b.base), o.dessin || o.nom, im.chapitre, c.nom + ' — Éléments — ' + String(o.nom || 'objet').slice(0, 40));
     c.l3d = c.l3d || {indices: [], objets: []}; (c.l3d.objets = c.l3d.objets || []).push({id: 'o3' + Date.now().toString(36), el: e.id, nom: String(o.nom || 'objet'), dessin: String(o.dessin || o.nom || ''), x: +p[0].toFixed(3), y: +p[1].toFixed(3), z: +p[2].toFixed(3), t: Math.min(3, Math.max(.12, +o.taille || .2)), mur, accroche: mur ? 'mur' : 'pose', vues: {[k]: e.id}});
     { const ob = c.l3d.objets[c.l3d.objets.length - 1], ix = o.indice && typeof o.indice === 'object' ? o.indice : null; if(ix){ const I = c.l3d.indices = c.l3d.indices || []; I.push({id: 'ix-' + ob.id, obj: ob.id, nom: ob.nom, texte: String(ix.texte || ''), x: ob.x, y: ob.y, z: ob.z, r: .15, pos: {}, ...(ix.prenable ? {prend: true} : {})}); } }   // V124.82 : l'IA de la pièce en fait un indice (prenable ou non)
-    changer(true); remontrer(im); etat('« ' + (o.nom || 'L’objet') + ' » est dans la pièce ✓ ChatGPT le dessine sur les autres côtés…', 'ok'); const n = await quatreAngles(im.chapitre, c.l3d.objets[c.l3d.objets.length - 1], false); etat('« ' + (o.nom || 'L’objet') + ' » est dans la pièce, dessiné sur ses 4 côtés ✓' + (n < 3 ? ' (un côté a raté : ouvre-le pour le refaire)' : ''), n < 3 ? 'err' : 'ok'); return true; }
+    changer(true); remontrer(im); etat('« ' + (o.nom || 'L’objet') + ' » est dans la pièce ✓ ChatGPT le dessine sur les autres côtés…', 'ok'); const n = await quatreAngles(im.chapitre, c.l3d.objets[c.l3d.objets.length - 1], false); etat('« ' + (o.nom || 'L’objet') + ' » est dans la pièce, dessiné sur ses 4 côtés ✓' + (n < 3 ? ' (un côté a raté : ouvre-le pour le refaire)' : ''), n < 3 ? 'err' : 'ok'); try{ const g = lieuxChatGPT().find(l => l.chap === im.chapitre); if(g && await graverTout(g)) remontrer(im); }catch(er){} return true; }
   catch(x){ etat('Pas peint' + (x && x.m ? ' : ' + x.m : '') + '.', 'err'); return false; } }
 async function poserObjet3D(im, demande){ etat('Je prépare la pièce en 3D…', 'ok'); const j = jeuCourant(), b = baseDe(im), M = await maqCharge(im.chapitre), c = (P.chapitres || []).find(x => x.id === im.chapitre);
   if(!j || !b || !b.base || !M || !c){ etat(!M ? 'La maquette 3D de la pièce ne se charge pas : vérifie le réseau et réessaie.' : 'Ouvre une photo d’un côté de la pièce pour y poser un élément.', 'err'); return; }
@@ -11039,6 +11040,15 @@ function boutonGraver(G, im){ const C = G.__comp, pp = [...G.querySelectorAll('p
   let b = G.querySelector('[data-panograve]'); if(!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'petit'; b.dataset.panograve = ''; pp.after(b); }
   const ok = im.jeu && im.jeu.cle === C.cle; b.textContent = ok ? '✓ Les objets sont dans le 360° du jeu' : im.jeu ? '📌 Objets changés : les remettre dans le 360° du jeu' : '📌 Poser les objets dans le 360° du jeu';
   b.disabled = ok; b.onclick = () => graverPano(G, im, b); }
+/* V124.94 (Luc, 21/12 : « tu as réussi à lui demander de mettre en place un indice sans avoir à toi intervenir directement ? ») : les objets et indices d'une pièce entrent
+   TOUT SEULS dans chacun de ses 360° (centre, ambiances, coins), après qu'elle a été peinte, après ses coins, et après qu'un objet y a été posé : plus besoin de toucher 📌. */
+async function graverTout(g){ const ch = (P.chapitres || []).find(x => x.id === g.chap); if(!ch || !ch.l3d || !(ch.l3d.objets || []).length) return false;
+  const L = (P.images || []).filter(x => x.chapitre === g.chap && !x.ecarte && (x.pano || x.coin360)); let n = 0;
+  for(const im of L){ const amb = String(im.nom || '').split(' — ').slice(2).join(' — ') || ambBase(g.sorte); const v = document.getElementById('plancheVoile'); if(!v || v.hidden){ ouvrirPlancheG('l', g.cle); await attendreMs(400); }
+    etat('« ' + g.nom + ' » : les objets entrent dans ses 360° (' + (++n) + ' sur ' + L.length + ')…', 'ok'); voirPano(g, amb, im); let b = null;
+    for(let i = 0; i < 80 && !b; i++){ await attendreMs(250); const G = document.querySelector('#plancheVoile .pl-grand'); b = G && G.querySelector('[data-panograve]'); }
+    if(!b || b.disabled) continue; b.click(); for(let i = 0; i < 240; i++){ await attendreMs(250); if(/^✓/.test(b.textContent) || !b.isConnected) break; } }
+  etat('« ' + g.nom + ' » : ses objets et indices sont dans tous ses 360° du jeu ✓', 'ok'); return true; }
 async function graverPano(G, im, b){ const C = G.__comp; if(!C || !C.cv) return; b.disabled = true; b.textContent = '⏳ J’enregistre le 360° avec ses objets…'; sablier('g' + im.id, 'Les objets entrent dans le 360° du jeu…');
   try{ const cv = C.cv, t = Date.now().toString(36), base = 'images/' + im.id + '-obj-' + t, ech = (w) => { const k = document.createElement('canvas'); k.width = w; k.height = Math.round(w * cv.height / cv.width); k.getContext('2d').drawImage(cv, 0, 0, k.width, k.height); return k; };
     const leg = (cv.width > 3072 ? ech(3072) : cv).toDataURL('image/webp', .86), F = [{chemin: 'atelier/' + base + '.webp', b64: leg.split(',')[1]}];
