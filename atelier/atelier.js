@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 133700;
+const V_ATELIER = 133800;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7363,16 +7363,22 @@ function voirPano(g, amb, imF){ const im = imF || panoDe(g, amb), v = document.g
     const a = vers(u, v); let best = null, bd = 1e9; ixL().forEach(x => { const b2 = vers(x.u, x.v), ang = Math.acos(Math.max(-1, Math.min(1, a[0]*b2[0] + a[1]*b2[1] + a[2]*b2[2]))) * 180 / Math.PI; if(ang < (x.r || 7) && ang < bd){ bd = ang; best = x; } });
     if(!best) return; box.querySelectorAll('.pano-carte').forEach(x => x.remove()); const c = document.createElement('div'); c.className = 'pano-carte'; c.innerHTML = '<b></b><p></p>';
     c.querySelector('b').textContent = '🔎 ' + best.nom; c.querySelector('p').textContent = best.texte || ''; c.onclick = x => { x.stopPropagation(); c.remove(); }; box.appendChild(c); setTimeout(() => c.remove(), 5500); });
-  window.__panoGyro = e => { if(!cv.isConnected){ window.removeEventListener('deviceorientation', window.__panoGyro); return; } if(e.alpha == null || e.beta == null || e.gamma == null) return;
+  window.__panoGyro = e => { if(!cv.isConnected) return; if(e.alpha == null || e.beta == null || e.gamma == null) return; window.__gyroVu = Date.now();
     const r = Math.PI / 180, a = e.alpha * r, b = e.beta * r, g = e.gamma * r, cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
     const dx = -(cA*sG + cG*sA*sB), dyN = -(sA*sG - cA*cG*sB), dz = -(cB*cG);   // le dos du téléphone : est, nord, haut
     const c = {yaw: Math.atan2(dx, dyN), pitch: Math.asin(Math.max(-1, Math.min(1, dz)))};
     if(!gyro){ gyro = true; y0 = c.yaw - yaw; }   // au départ, la pièce reste où elle est
     if(cap){ const d = Math.atan2(Math.sin(c.yaw - cap.yaw), Math.cos(c.yaw - cap.yaw)); if(Math.abs(d) < .004 && Math.abs(c.pitch - cap.pitch) < .004) return; }   // moins d'un quart de degré : rien
     cap = c; Y = c.yaw - y0; Pi = c.pitch; viser(); };
-  window.addEventListener('resize', dessin); }
+  window.addEventListener('resize', dessin);
+  if(window.__gyroOn) setTimeout(() => G.querySelectorAll('[data-panogyro]').forEach(x => { x.textContent = '📱 actif'; }), 0); }   // V124.97 : resté actif d'un 360° à l'autre
+/* V124.97 (Luc, 21/12 : « Parfois, quand je touche bouger le téléphone, ça reste quand même figé ») : un seul écouteur, branché une fois, qui sert toujours le 360° ouvert
+   (avant : il se débranchait dès que la planche se redessinait, et le 360° suivant restait figé) ; retoucher la touche l'arrête ; s'il ne vient rien du téléphone, on le dit. */
+function gyroRelais(e){ if(window.__gyroOn && window.__panoGyro) window.__panoGyro(e); }
 document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('[data-tour], [data-panore], [data-panogyro]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
-  if(b.hasAttribute('data-panogyro')){ try{ if(DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return; }catch(e){} window.addEventListener('deviceorientation', window.__panoGyro); b.textContent = '📱 actif'; return; }
+  if(b.hasAttribute('data-panogyro')){ try{ if(DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return; }catch(e){} if(window.__gyroOn){ window.__gyroOn = false; document.querySelectorAll('[data-panogyro]').forEach(x => { x.textContent = '📱 Bouger le téléphone'; }); return; }
+    window.removeEventListener('deviceorientation', gyroRelais); window.addEventListener('deviceorientation', gyroRelais); window.__gyroOn = true; window.__gyroVu = 0; document.querySelectorAll('[data-panogyro]').forEach(x => { x.textContent = '📱 actif'; });
+    setTimeout(() => { if(window.__gyroOn && !window.__gyroVu) etat('Le téléphone ne donne pas sa position : vérifie que « Capteurs de mouvement » est autorisé pour ce site dans Chrome (le cadenas à gauche de l’adresse).', 'err'); }, 2000); return; }
   const g = (MD_GR.l || []).find(x => x.cle === (b.dataset.tour || b.dataset.panore)), amb = b.dataset.tamb || b.dataset.panoa; if(!g) return;
   if(b.dataset.coin){ const ic = trouver(P.images, b.dataset.coin); if(ic){ voirPano(g, amb, ic); return; } }   // V124.92 : le 360° d'un coin
   if(b.dataset.tour && panoDe(g, amb)){ voirPano(g, amb); return; }
