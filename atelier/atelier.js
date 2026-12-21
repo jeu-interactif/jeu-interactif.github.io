@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 134900;
+const V_ATELIER = 135000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1048,7 +1048,7 @@ function completer0(p){
     return {id: j.id, nom: j.nom || 'Jeu', personnages: Array.isArray(j.personnages) ? j.personnages.slice() : [], enigmes: Array.isArray(j.enigmes) ? j.enigmes.slice() : [], images: Array.isArray(j.images) ? [...new Set(j.images.filter(x => idsIm.has(x)))] : [],
             adresse: j.adresse || null, enLigne: j.enLigne || null, pages: pages.length ? pages : [pageVide('Accueil')],
             cote: (tableau(j.cote) || []).map(normPage),
-            concept: typeof j.concept === 'string' ? j.concept : '', chapitre: typeof j.chapitre === 'string' ? j.chapitre : '', joueurs: Math.max(1, Math.round(+j.joueurs || 1)), prix: j.prix === 'payant' ? 'payant' : 'gratuit',
+            concept: typeof j.concept === 'string' ? j.concept : '', chapitre: typeof j.chapitre === 'string' ? j.chapitre : '', joueurs: Math.max(1, Math.round(+j.joueurs || 1)), typeJeu: ['famille', 'adulte', 'ado', 'enfant'].includes(j.typeJeu) ? j.typeJeu : '', prix: j.prix === 'payant' ? 'payant' : 'gratuit',
             ambiance: typeof j.ambiance === 'string' ? j.ambiance : '', ambianceTexte: typeof j.ambianceTexte === 'string' ? j.ambianceTexte : '', objectif: typeof j.objectif === 'string' ? j.objectif : '',   // V86 : son concept
             ...(j.histoireIA ? {histoireIA: j.histoireIA} : {}),   // V86 : « Création de l'histoire »
             ...(typeof j.style === 'string' && /^[a-z0-9-]{1,24}$/.test(j.style) ? {style: j.style} : {}),   // V107 : le style des images (validé : 🎨)
@@ -12178,7 +12178,69 @@ function rendreClasse(){
   z.hidden = true; classe.q = '';   // V104 : plus de « Chercher un jeu… » (Luc)
   listeMenuJeux(); chargerDemandes();
 }
-function listeMenuJeux(){   // V102 : la liste du menu ☰ (à ne pas confondre avec listeJeux, le menu sous le titre) ; V103 : en chapitres
+/* V124.110 (Luc, 21/12 : « un système de classement un peu par filtre […] pour chaque jeu, on dira s'il est en nouvelle demande, en cours de création ou finalisé, et un filtre en partie haute […]
+   nombre de joueurs […] type de jeu : famille, adulte, ado, enfant […] la même chose pour les jeux privés […] les utilisateurs seront aussi dans les filtres […] en une seule ligne ») :
+   deux chapitres (publics, privés), chacun avec ses filtres en haut ; une ligne par jeu : son nom, son état, ses joueurs, son type (et son utilisateur) ; état, joueurs et type se changent en les touchant */
+const TYPES_JEU = [['famille', 'Famille'], ['adulte', 'Adulte'], ['ado', 'Ado'], ['enfant', 'Enfant']];
+const K_CJF = 'atelier-choix-filtres';
+let CJF = (() => { try{ return JSON.parse(localStorage.getItem(K_CJF)) || {}; }catch(e){ return {}; } })();
+const cjf = (z, k) => ((CJF[z] || {})[k]) || '';
+const nbJ = n => n <= 1 ? '1' : n === 2 ? '2' : n <= 4 ? '3-4' : '5+';
+const FILTRES_CJ = {etat: ['L’état', [['neuf', 'Nouvelle demande'], ['encours', 'En cours de création'], ['fini', 'Finalisé']]], joueurs: ['Joueurs', [['1', '1 joueur'], ['2', '2 joueurs'], ['3-4', '3 à 4 joueurs'], ['5+', '5 joueurs et plus']]],
+  type: ['Type de jeu', TYPES_JEU.concat([['-', 'Non précisé']])], qui: ['Utilisateur', []]};
+function listeMenuJeux(){
+  const z = $('mListe'); if(!z) return;
+  const etatDe = x => x.dem ? 'neuf' : finiCh(chJ(x)) ? 'fini' : 'encours';
+  const ETAT_T = {neuf: 'nouvelle demande', encours: 'en cours de création', fini: 'finalisé'};
+  const lignes = prive => { const L = P.jeux.filter(j => /^dem-/.test(chJ(j)) === prive).map(j => ({j, qui: prive ? quiJ(j.origine) : ''}));
+    if(prive) (DEMANDES || []).filter(d => !P.jeux.some(j => j.origine && j.origine.concept === d.id)).forEach(d => L.push({dem: d, qui: quiJ(d)})); return L; };
+  const garde = (zn, x) => { const e = cjf(zn, 'etat'), n = cjf(zn, 'joueurs'), t = cjf(zn, 'type'), q = cjf(zn, 'qui');
+    if(e && etatDe(x) !== e) return false; if(x.dem) return !n && !t && (!q || q === x.qui);
+    if(n && nbJ(x.j.joueurs || 1) !== n) return false; if(t && (x.j.typeJeu || '-') !== t) return false; if(q && x.qui !== q) return false; return true; };
+  const puce = (zn, k, quis) => { const [lib, O] = FILTRES_CJ[k], v = cjf(zn, k), opts = k === 'qui' ? quis.map(q => [q, q]) : O.filter(o => zn === 'priv' || o[0] !== 'neuf');
+    const n = v ? ((opts.find(o => o[0] === v) || [v, v])[1]) : 'Tous';
+    return `<button type="button" class="cj-f${v ? ' actif' : ''}" data-cjf="${zn}:${k}">${esc(lib)} : <b>${esc(n)}</b> ▾</button>`; };
+  const ligne = (zn, x) => { const e = etatDe(x), et = `<span class="cj-c cj-etat ${e === 'fini' ? 'fini' : e === 'neuf' ? 'neuf' : ''}"${x.dem ? '' : ' data-cjc="etat"'}>${ETAT_T[e]}</span>`;
+    if(x.dem){ const d = x.dem; return `<div class="cj-l m-dem" role="button" tabindex="0" data-dem="${esc(d.id)}" data-bulle="${esc(['Nouvelle demande', dateFr(d.date) ? 'demandée le ' + dateFr(d.date) : '', d.email || 'sans compte'].filter(Boolean).join(' · '))}"><span class="cj-nom m-nom"><i>✦</i> ${esc(d.nom)}</span>${et}<span class="cj-c vide">—</span><span class="cj-c vide">—</span>${zn === 'priv' ? `<span class="cj-c cj-qui">${esc(x.qui)}</span>` : ''}</div>`; }
+    const j = x.j, n = j.joueurs || 1, t = TYPES_JEU.find(o => o[0] === j.typeJeu);
+    return `<div class="cj-l menu-item" role="button" tabindex="0" draggable="true" data-j="${esc(j.id)}" data-bulle="${esc(bulleJ(j))}" aria-current="${j.id === sel.jeu}"><span class="cj-nom m-nom">${esc(j.nom || 'Sans nom')}</span>${neufJ(j) ? '<small class="m-neuf" title="De nouvelles réponses">✦</small>' : ''}<span class="cj-jm" data-jm="${esc(j.id)}" title="Renommer, dupliquer…">⋯</span>`
+      + et + `<span class="cj-c" data-cjc="joueurs">${n} joueur${n > 1 ? 's' : ''}</span><span class="cj-c${t ? '' : ' vide'}" data-cjc="type">${t ? t[1] : 'type ?'}</span>${zn === 'priv' ? `<span class="cj-c cj-qui">${esc(x.qui)}</span>` : ''}</div>`; };
+  let h = '';
+  [['pub', 'Les jeux publics', false], ['priv', 'Les jeux privés demandés par les utilisateurs', true]].forEach(([zn, titre, prive]) => {
+    const L = lignes(prive), quis = [...new Set(L.map(x => x.qui))].sort((a, b) => (a === 'Sans compte') - (b === 'Sans compte') || sansAcc(a).localeCompare(sansAcc(b)));
+    if(cjf(zn, 'qui') && !quis.includes(cjf(zn, 'qui'))) (CJF[zn] || {}).qui = '';
+    const V = L.filter(x => garde(zn, x)), aF = ['etat', 'joueurs', 'type', 'qui'].some(k => cjf(zn, k));
+    h += `<section class="cj-zone" data-cjz="${zn}"><p class="m-ch">${esc(titre)} <small class="cj-nb">${V.length}${V.length !== L.length ? ' sur ' + L.length : ''}</small></p>`
+      + `<div class="cj-filtres">${puce(zn, 'etat')}${puce(zn, 'joueurs')}${puce(zn, 'type')}${prive ? puce(zn, 'qui', quis) : ''}${aF ? `<button type="button" class="cj-f cj-tout" data-cjtout="${zn}">✕ Tout montrer</button>` : ''}</div>`
+      + (V.length ? V.map(x => ligne(zn, x)).join('') : `<p class="m-rien">${L.length ? 'Aucun jeu avec ces filtres.' : 'Aucun jeu ici.'}</p>`) + '</section>'; });
+  z.innerHTML = h;
+  const garder = () => { try{ localStorage.setItem(K_CJF, JSON.stringify(CJF)); }catch(e){} };
+  z.querySelectorAll('[data-cjf]').forEach(b => b.onclick = ev => { const [zn, k] = b.dataset.cjf.split(':'), r = b.getBoundingClientRect();
+    const quis = k === 'qui' ? [...new Set(lignes(true).map(x => x.qui))].sort((a, c) => sansAcc(a).localeCompare(sansAcc(c))) : [];
+    const O = [['', 'Tous']].concat(k === 'qui' ? quis.map(q => [q, q]) : FILTRES_CJ[k][1].filter(o => zn === 'priv' || o[0] !== 'neuf'));
+    ouvrirCtx(O.map((o, i) => `<button type="button" role="menuitemradio" aria-checked="${cjf(zn, k) === o[0]}" data-a="${i}"><i aria-hidden="true">${cjf(zn, k) === o[0] ? '✓' : ''}</i>${esc(o[1])}</button>`).join(''), r.left, r.bottom + 4,
+      a => { fermerCtx(); CJF[zn] = Object.assign({}, CJF[zn], {[k]: O[+a][0]}); garder(); listeMenuJeux(); }); });
+  z.querySelectorAll('[data-cjtout]').forEach(b => b.onclick = () => { CJF[b.dataset.cjtout] = {}; garder(); listeMenuJeux(); });
+  const cellule = (j, k, ev) => { const zn = /^dem-/.test(chJ(j)) ? 'dem' : 'local', x = ev.clientX, y = ev.clientY;
+    const O = k === 'etat' ? [['encours', 'En cours de création'], ['fini', 'Finalisé']] : k === 'type' ? [['', 'Non précisé']].concat(TYPES_JEU) : [1, 2, 3, 4, 5, 6, 8, 10].map(n => [String(n), n + (n > 1 ? ' joueurs' : ' joueur')]);
+    const cur = k === 'etat' ? (finiCh(chJ(j)) ? 'fini' : 'encours') : k === 'type' ? (j.typeJeu || '') : String(j.joueurs || 1);
+    ouvrirCtx(O.map((o, i) => `<button type="button" role="menuitemradio" aria-checked="${cur === o[0]}" data-a="${i}"><i aria-hidden="true">${cur === o[0] ? '✓' : ''}</i>${esc(o[1])}</button>`).join(''), x, y + 4,
+      a => { fermerCtx(); const v = O[+a][0]; if(k === 'etat'){ if(v !== cur) mettreCh(j, zn + '-' + v); return; }
+        if(k === 'type') j.typeJeu = v; else j.joueurs = +v; changer(true); listeMenuJeux(); }); };
+  z.querySelectorAll('[data-j]').forEach(b => { const j = () => P.jeux.find(x => x.id === b.dataset.j);
+    b.onclick = ev => { const m = ev.target.closest('[data-jm]'); if(m){ ev.stopPropagation(); menuClasse(m.dataset.jm, ev.clientX, ev.clientY); return; }
+      const c = ev.target.closest('[data-cjc]'); if(c){ ev.stopPropagation(); const J = j(); if(J) cellule(J, c.dataset.cjc, ev); return; }
+      ouvrirJeu(b.dataset.j); fermerChoix(); garderMenu(); };
+    b.onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); b.click(); } };
+    b.oncontextmenu = ev => { ev.preventDefault(); menuClasse(b.dataset.j, ev.clientX, ev.clientY); };
+    b.ondragstart = ev => { ev.dataTransfer.setData('text/x-jeu', b.dataset.j); ev.dataTransfer.effectAllowed = 'move'; }; });
+  z.querySelectorAll('[data-dem]').forEach(b => { b.onclick = () => ouvrirDemande(b.dataset.dem); b.onkeydown = ev => { if(ev.key === 'Enter') ouvrirDemande(b.dataset.dem); }; });
+  z.querySelectorAll('[data-cjz]').forEach(c => { c.ondragover = ev => { if([...ev.dataTransfer.types].includes('text/x-jeu')){ ev.preventDefault(); c.classList.add('m-sur'); } };
+    c.ondragleave = () => c.classList.remove('m-sur');
+    c.ondrop = ev => { ev.preventDefault(); c.classList.remove('m-sur'); const j = P.jeux.find(x => x.id === ev.dataTransfer.getData('text/x-jeu')); if(j) mettreCh(j, (c.dataset.cjz === 'priv' ? 'dem' : 'local') + '-' + (finiCh(chJ(j)) ? 'fini' : 'encours')); }; });
+  bullesJ(z);
+}
+function listeMenuJeuxV103(){   // V102 : la liste du menu ☰ (à ne pas confondre avec listeJeux, le menu sous le titre) ; V103 : en chapitres
   const q = sansAcc(classe.q).trim(), vu = j => !q || sansAcc([j.nom, j.concept, occasionJ(j), (j.origine || {}).compte].join(' ')).includes(q);
   const ligneJ = j => `<button type="button" class="menu-item" draggable="true" data-j="${esc(j.id)}" data-bulle="${esc(bulleJ(j))}" aria-current="${j.id === sel.jeu}"><i aria-hidden="true">•</i><span class="m-nom">${esc(j.nom || 'Sans nom')}</span>${j.enLigne ? '<small class="en-ligne">en ligne</small>' : ''}${neufJ(j) ? '<small class="m-neuf" title="De nouvelles réponses">✦</small>' : ''}<span class="m-plus" data-jm="${esc(j.id)}" role="button" aria-label="Son menu" title="Son menu"></span></button>`;
   const ligneD = d => `<button type="button" class="menu-item m-dem" data-dem="${esc(d.id)}" data-bulle="${esc(['Nouvelle demande', dateFr(d.date) ? 'demandé le ' + dateFr(d.date) : '', d.email || 'sans compte'].filter(Boolean).join(' · '))}"><i aria-hidden="true">✦</i><span class="m-nom">${esc(d.nom)}</span></button>`;
