@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 130400;
+const V_ATELIER = 130500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1042,7 +1042,7 @@ function completer0(p){
   o.voix.reglages = (Array.isArray(o.voix.reglages) ? o.voix.reglages : []).filter(r => r && r.id && r.base).map(r => ({id: String(r.id), nom: String(r.nom || 'Ma voix'), base: String(r.base), vitesse: Math.min(1.6, Math.max(.7, +r.vitesse || 1)), hauteur: Math.min(8, Math.max(-8, +r.hauteur || 0))}));
   const idsIm = new Set(o.images.map(im => im.id));   // V31 : la sélection d'images de chaque jeu (j.images)
   const normDems = L => L.filter(x => x && typeof x.id === 'string' && /^[0-9a-f]{16}$/.test(x.id)).slice(-40).map(x => ({id: x.id, cree: +x.cree || 0, liste: (Array.isArray(x.liste) ? x.liste : []).filter(y => y && typeof y === 'object').map(y => ({id: String(y.id || ''), lib: String(y.lib || '').slice(0, 120)})),
-    recu: x.recu ? 1 : 0, vu: x.vu ? 1 : 0, ...(x.qui ? {qui: String(x.qui).slice(0, 40)} : {}), ...(x.compte ? {compte: 1} : {}), ...(Array.isArray(x.manques) ? {manques: x.manques.slice(0, 40)} : {})}));   // V122 : les demandes de photos ne se perdaient plus… elles se perdaient : gardées maintenant
+    recu: x.recu ? 1 : 0, vu: x.vu ? 1 : 0, ...(x.qui ? {qui: String(x.qui).slice(0, 40)} : {}), ...(x.compte ? {compte: 1} : {}), ...(x.textes ? {textes: 1} : {}), ...(Array.isArray(x.manques) ? {manques: x.manques.slice(0, 40)} : {})}));   // V122 : les demandes de photos ne se perdaient plus… elles se perdaient : gardées maintenant
   const normJeu = j => {
     const pages = (tableau(j.pages) || []).map(normPage);
     return {id: j.id, nom: j.nom || 'Jeu', personnages: Array.isArray(j.personnages) ? j.personnages.slice() : [], enigmes: Array.isArray(j.enigmes) ? j.enigmes.slice() : [], images: Array.isArray(j.images) ? [...new Set(j.images.filter(x => idsIm.has(x)))] : [],
@@ -12737,7 +12737,7 @@ function rendreGens(){
       return A.length ? `<p class="q-partie-t">Les photos reçues pour un autre jeu</p><p class="q-aide">Elles vont sur les personnes du même prénom ; le reste dans « Les autres photos reçues ».</p><div class="rangee">${A.map(x => `<button type="button" class="petit" data-ga="copdem:${esc(x.id)}">Prendre celles de « ${esc(x.nom || 'Sans nom')} »</button>`).join('')}</div>` : ''; })()
     + `<button type="button" class="petit gens-dem" data-ga="demander">${esc(motsPf().demTouche || 'Demander les photos à quelqu’un')}</button>`   // V104 E : la même demande que dans le parcours
     + (Array.isArray(j.demandes) && j.demandes.length ? `<div class="gens-dems">${j.demandes.map(x => `<p class="aide">${esc(dateCourte(new Date(x.cree).toISOString()))} · ${esc((x.liste || []).map(y => y.lib).join(', '))} · ${x.recu ? (x.manques && x.manques.length ? 'une partie reçue' : 'tout est reçu ✓') : 'en attente'}</p>`).join('')}</div>` : '');
-  if(Array.isArray(j.demandes) && (j.demandes.some(x => !x.recu || !x.vu) || (Array.isArray(j.demAutres) && j.demAutres.length))) suivreDemAtelier(j, false);   // V122.1 : les photos restées « autres » se rangent
+  if(Array.isArray(j.demandes) && (j.demandes.some(x => !x.recu || !x.vu || !x.textes) || (Array.isArray(j.demAutres) && j.demAutres.length))) suivreDemAtelier(j, false);   // V122.1 : les photos restées « autres » se rangent
   z.querySelectorAll('[data-gc]').forEach(t => t.oninput = () => { const g = G[+t.closest('[data-gi]').dataset.gi]; g[t.dataset.gc] = t.value; changer(true); });
   z.onclick = ev => { const b = ev.target.closest('button'); if(!b) return; const L = b.closest('[data-gi]'), g = L ? G[+L.dataset.gi] : null;
     if(b.dataset.ga === 'demander'){ ouvrirDemAtelier(j); return; }   // V104 E
@@ -12829,6 +12829,11 @@ function ouvrirDemAtelier(j, manques){   // les personnes du jeu (leurs côtés)
   setTimeout(() => { const z = $('pfaVoile'); if(z){ const t = z.querySelector('.pfa-autre'); if(t) t.oninput = () => { if(t.value.trim()) z.querySelector('[data-dc="autre"]').checked = true; };
     const l = z.querySelector('.pfa-liste'); if(l && !z.querySelector('.pfa-qui')){ const q = document.createElement('label'); q.className = 'pfa-qui'; q.innerHTML = '<span>À qui tu l’envoies (pour te prévenir quand ses photos arrivent)</span><input type="text" maxlength="40" autocomplete="off" placeholder="Son prénom">'; l.parentNode.insertBefore(q, l); } } }, 0); }   // V122
 let DEM_LIEN = '';
+function souvenirsRecus(j, x, T){ const cleDe = lib => { const l = String(lib || '').toLowerCase(), k = SOUV_J.find(q => q[1].toLowerCase() === l); return k ? k[0] : /date/.test(l) ? 'date' : /cachette/.test(l) ? 'cachette' : /objet/.test(l) ? 'objet' : /blague|souvenir/.test(l) ? 'souvenir' : /surnom|mot/.test(l) ? 'surnom' : ''; };
+  const o = j.souvenirs && typeof j.souvenirs === 'object' ? j.souvenirs : (j.souvenirs = {}); let n = 0;
+  Object.entries(T).forEach(([el, t]) => { const v = String(t || '').trim(); if(!v) return; const k = cleDe(((x.liste || []).find(l => l.id === el) || {}).lib); if(!k) return;
+    const L = Array.isArray(o[k]) ? o[k] : typeof o[k] === 'string' ? o[k].split('\n').filter(Boolean) : []; if(L.some(y => y.trim() === v)) return; o[k] = L.concat(v).slice(0, 12); n++; });
+  if(n){ etat('✓ ' + n + ' souvenir' + (n > 1 ? 's' : '') + ' de la famille reçu' + (n > 1 ? 's' : '') + ' : dans « Son concept ».', 'ok'); try{ rendreSouvJ(j); }catch(e){} } return n > 0; }
 async function suivreDemAtelier(j, vite, muet){   // ce qui est arrivé : les photos à leur place (les photos de base de la personne), puis le message (jusqu'à ce qu'il soit fermé)
   const D = Array.isArray(j.demandes) ? j.demandes : []; if(!D.length || !IA_SRV || !cle) return;
   if(demCharge) return demCharge;
@@ -12838,8 +12843,11 @@ async function suivreDemAtelier(j, vite, muet){   // ce qui est arrivé : les ph
       x.manques = s.manques || [];
       if(!s.envoye) continue;
       const deja = Object.keys(DEMPH).some(r => r.indexOf('dem:' + x.id + ':') === 0);
-      if(x.recu && deja) continue;
+      if(x.recu && deja && x.textes) continue;
       let de = 0; for(let t = 0; t < 30; t++){ let r; try{ r = await srvAtelier('/demande/photos', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({suivi: s.suivi, de})}); }catch(e){ break; }
+        if(r.textes && typeof r.textes === 'object' && Object.keys(r.textes).length){ if(souvenirsRecus(j, x, r.textes)) change = true; }   // V124.65 (Luc, 21/12 : « tout n'est pas correctement connecté ») : les souvenirs écrits par l'ami
+        if(!x.textes){ x.textes = 1; change = true; }
+        if(x.recu && deja) break;
         (r.photos || []).forEach(ph => { const ref = 'dem:' + x.id + ':' + ph.n; if(DEMPH[ref] !== ph.image) nouv++; DEMPH[ref] = ph.image; DEMLIB[ref] = ((x.liste || []).find(l => l.id === ph.element) || {}).lib || '';
           if((j.gens || []).some(y => Object.values(y.photos || {}).includes(ref))) return;   // déjà à sa place
           const autre = Array.isArray(j.demAutres) && j.demAutres.includes(ref);
@@ -12869,7 +12877,7 @@ async function photosArrivees(){ if(phEnCours || !IA_SRV || !cle) return; phEnCo
     P.graines = Array.isArray(P.graines) ? P.graines : [];   // V122.3 (Luc, 17/12 : « je voudrais que tu mettes les photos dans, pour Jeannot, l'exemple de Claude ») : une fois
     { const ex = P.jeux.find(g => g.id === 'j-exemple-jeano'), src = P.jeux.find(g => g.id === 'jmxqise5s3yr' && (g.demandes || []).some(x => x.recu || S.some(s => s && s.envoye && s.suivi && s.suivi.slice(0, 16) === x.id)));
       if(ex && src && !P.graines.includes('g-v1223-photos-jeano')){ (src.demandes || []).forEach(x => { if(!x.recu && S.some(s => s && s.envoye && s.suivi.slice(0, 16) === x.id)) x.recu = 1; }); copierDemandes(src, ex); P.graines.push('g-v1223-photos-jeano'); changer(true); try{ await suivreDemAtelier(ex, false, true); }catch(e){} } }
-    for(const j of P.jeux.slice()){ if(!Array.isArray(j.demandes) || !(j.demandes.some(x => !x.vu && !TARD_PH.has(x.id)) || (Array.isArray(j.demAutres) && j.demAutres.length))) continue;   // V122.1 : aussi pour ranger les photos restées « autres »
+    for(const j of P.jeux.slice()){ if(!Array.isArray(j.demandes) || !(j.demandes.some(x => !x.vu && !TARD_PH.has(x.id)) || j.demandes.some(x => x.recu && !x.textes) || (Array.isArray(j.demAutres) && j.demAutres.length))) continue;   // V122.1 : aussi pour ranger les photos restées « autres »
       try{ await suivreDemAtelier(j, false, true); }catch(e){ continue; }
       for(const x of j.demandes){ if(x.recu && !x.vu && !TARD_PH.has(x.id)){ while($('pfaVoile')) await new Promise(ok => setTimeout(ok, 1500)); await new Promise(ok => messageDemAtelier(j, x, ok)); } } } }
   finally{ phEnCours = false; } }
