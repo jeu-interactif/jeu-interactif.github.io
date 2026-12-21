@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 138000;
+const V_ATELIER = 138100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7621,7 +7621,7 @@ function svgPlan(A, et, opt){ const o = opt || {}, R = A.pieces.filter(p => p.et
   const ps = o.gestes && R.find(p => p.id === PLAN.sel); if(ps){ const r = Math.max(.35, W / 90); s += `<rect x="${ps.x}" y="${ps.y}" width="${ps.l}" height="${ps.h}" fill="none" stroke="#c8461e" stroke-width="${sw * .6}" stroke-dasharray="${sw * 2} ${sw * 1.5}" pointer-events="none"/><circle data-ppr="${esc(ps.id)}" cx="${ps.x + ps.l}" cy="${ps.y + ps.h}" r="${r}" fill="#fff" stroke="#c8461e" stroke-width="${sw * .8}" style="cursor:nwse-resize"/>`; }   // V124.75 : tirer le rond = agrandir
   return s + '</svg>'; }
 const imPlan = (A, et) => { const id = (A.images || {})[et] || (et === 0 ? A.image : ''); return id ? trouver(P.images, id) : null; };   // une peinture par étage
-function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); sablier('bat', BAT.en ? '🏰 ' + BAT.en : ''); if(!z || !j) return; setTimeout(() => { const e = $('planBat3D'); if(e && j.plan && j.plan.bat3d) voir3D(e, {id: 'bat3d:' + j.plan.bat3d, glb: j.plan.bat3d, nom: 'Le bâtiment'}).catch(() => {}); }, 0); const A = j.plan, im = A && imPlan(A, PLAN.et);
+function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); sablier('bat', BAT.en ? '🏰 ' + BAT.en : ''); if(!z || !j) return; setTimeout(() => { if($('angIm') && !ANGIM[j.id]) angDessiner(j, false); }, 0); const A = j.plan, im = A && imPlan(A, PLAN.et);
   if(A && (A.pieces || []).length && !PLAN.maqOk){ PLAN.maqOk = true; Promise.all(A.pieces.filter(p => p.chap).map(p => maqPlan(p.chap))).then(() => rendrePlan()); }
   const nb = lieuxChatGPT().length;
   if(!A || !(A.pieces || []).length){ z.innerHTML = PLAN.en ? `<p class="plan-aide">⏳ ${esc(PLAN.en)}</p>` : '<p class="plan-aide">Le plan apparaîtra ici.</p>'; return; }   // V124.67 (Luc : « le but est d'alléger au maximum ») : à droite, seulement le plan
@@ -7634,8 +7634,11 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); sablier('bat', BA
     ${BAT.en ? `<div class="bat-encours" role="status"><span class="bat-tour" aria-hidden="true"></span><div><b>${/Tripo|modèle/.test(BAT.en) ? 'Tripo fabrique le bâtiment en 3D' : 'ChatGPT dessine'}…</b><small>${esc(BAT.en)}</small><small>Ça se fait tout seul : environ 1 min par dessin, 3 à 5 min pour Tripo. Inutile de toucher à nouveau.</small></div></div>` : ''}
     ${A.dehors && Object.keys(A.dehors).length ? `<div class="plan-bat">${VUES_BAT.map(v => { const x = trouver(P.images, A.dehors[v[0]]); return x ? `<figure><img alt="" src="${esc(srcImage(x))}"><figcaption>${esc(v[1])}</figcaption></figure>` : `<figure class="bat-manque"><div>${BAT.en && BAT.en.includes(v[1].toLowerCase()) ? '⏳ en cours' : 'Pas encore peinte'}</div><figcaption>${esc(v[1])}</figcaption></figure>`; }).join('')}</div>` : '<p class="plan-aide">Tiré du plan : chaque lieu devient un volume, avec ses toits, ses fenêtres, ses portes et les jardins autour. ChatGPT le repeint vu de dehors, pour l’image principale du jeu.</p>'}
     <div class="plan-dem"><button type="button" class="petit" data-plan="batmaq">${MAQ_BAT[j.id] ? '🧱 Cacher la maquette' : '🧱 Voir la maquette (gratuit)'}</button><button type="button" class="petit" data-plan="bat"${BAT.en || PLAN.en ? ' disabled' : ''}>${BAT.en ? '⏳ ' + esc(BAT.en) : (() => { const m = VUES_BAT.filter(v => !trouver(P.images, (A.dehors || {})[v[0]])).length; return m === VUES_BAT.length ? '🏰 ChatGPT le peint (' + m + ' vues, ~' + (m * .07).toFixed(2).replace('.', ',') + ' $)' : m ? '🎨 Peindre ' + (m > 1 ? 'les ' + m + ' vues qui manquent' : 'la vue qui manque') + ' (~' + (m * .07).toFixed(2).replace('.', ',') + ' $)' : '↻ Le repeindre (' + VUES_BAT.length + ' vues, ~' + (VUES_BAT.length * .07).toFixed(2).replace('.', ',') + ' $)'; })()}</button></div>
-    ${A.dehors && A.dehors.face ? `<div class="plan-dem"><button type="button" class="petit" data-plan="bat3d"${BAT.en || PLAN.en ? ' disabled' : ''}>🧊 ${A.bat3d ? 'Le refaire' : 'Le faire'} en 3D avec Tripo (~0,28 $ de ChatGPT + des crédits Tripo)</button></div>` : ''}
-    ${A.bat3d ? '<div class="plan-3d" id="planBat3D"></div>' : ''}
+    <h3 class="plan-t">L’image principale : choisis l’angle</h3>
+    <p class="plan-aide">Glisse sur la maquette pour tourner autour et monter ou descendre ; la molette (ou − ＋) pour s’approcher. Le cadre en pointillés = ce que verra un téléphone, le grand cadre = l’ordinateur.</p>
+    <div class="ang-boite"><img id="angIm" alt="La maquette sous l’angle choisi" src="${ANGIM[j.id] || 'data:image/gif;base64,R0lGODlhAQABAAAAACw='}" draggable="false"><span class="ang-pc"></span><span class="ang-tel"></span></div>
+    <div class="plan-dem ang-fl"><button type="button" class="petit" data-ang="g">◀</button><button type="button" class="petit" data-ang="d">▶</button><button type="button" class="petit" data-ang="h">▲</button><button type="button" class="petit" data-ang="b">▼</button><button type="button" class="petit" data-ang="pres">＋</button><button type="button" class="petit" data-ang="loin">−</button><button type="button" class="petit" data-ang="peindre"${BAT.en || PLAN.en ? ' disabled' : ''}>🎨 ChatGPT peint cet angle (~0,07 $)</button></div>
+    ${(A.angles || []).length ? `<div class="plan-bat">${A.angles.map((x, i) => { const y = trouver(P.images, x.id); return y ? `<figure><img alt="" src="${esc(srcImage(y))}"><figcaption>${i ? 'Angle d’avant' : 'L’angle choisi'}</figcaption></figure>` : ''; }).join('')}</div>` : ''}
     <div class="plan-bat" id="planBatMaq">${MAQ_BAT[j.id] || ''}</div>`;
   if(PLAN.vue){ z.classList.remove('plan-plein');   // V124.139 (Luc : « quelle est la chronologie […] je ne sais pas ce que je dois cliquer ») : les étapes, dans l'ordre, cochées quand elles sont faites
     const nb = VUES_BAT.filter(v => trouver(P.images, (A.dehors || {})[v[0]])).length, peint = (A.etages || []).some((n, i) => imPlan(A, i));
@@ -7643,7 +7646,7 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); sablier('bat', BA
       ['Le plan peint', 'Sous chaque niveau : « ChatGPT le peint » (~0,07 $ par niveau). Il sert de modèle pour la suite.', peint],
       ['La maquette (gratuit, facultatif)', '« 🧱 Voir la maquette » : le bâtiment en blocs, tiré du plan, pour vérifier les volumes avant de payer.', false, true],
       ['Le bâtiment vu de dehors', 'ChatGPT peint la maquette sous ' + VUES_BAT.length + ' angles (~0,07 $ par vue) : ' + nb + ' / ' + VUES_BAT.length + ' faites.', nb === VUES_BAT.length],
-      ['En 3D', '« 🧊 Le faire en 3D avec Tripo » : ChatGPT isole le bâtiment sur ses 4 côtés, puis Tripo en fait un objet qu’on fait tourner.', !!A.bat3d]];
+      ['L’image principale', 'Plus bas : tourne autour de la maquette, cadre-la pour le téléphone et l’ordinateur, puis « 🎨 ChatGPT peint cet angle » (~0,07 $).', !!(A.angles || []).length]];
     z.innerHTML = E + `<ol class="bat-etapes">${ET.map(([t, d, ok, fac]) => `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${esc(t)}</b><small>${esc(d)}</small></li>`).join('')}</ol>` + BATH; return; }
   z.innerHTML = `${E}${GR}<div class="plan-boite">${svgPlan(A, PLAN.et, {gestes: true})}</div>
     <div class="plan-gestes">${sel ? `<b>« ${esc(sel.nom)} »</b><small>${sel.l} × ${sel.h} m · glisse-la, tire le rond pour l’agrandir · dis à Claude ce qu’il faut changer pour elle</small><button type="button" class="petit" data-plang="retirer">${PLAN.retirer === sel.id ? '🗑 Oui, la retirer' : '🗑 Retirer'}</button><button type="button" class="petit" data-plang="lacher">✕</button>` : '<small>Touche une pièce pour la déplacer, l’agrandir, ou en parler à Claude.</small>'}${PLAN.hist.length ? '<button type="button" class="petit" data-plang="annuler">↶ Annuler mon geste</button>' : ''}</div>
@@ -7732,7 +7735,41 @@ async function peindreBatiment(j){ const A = j.plan; if(!A || BAT.en || PLAN.en)
 const MAQ_BAT = {};   // V124.140 (Luc : « la maquette […] s'ouvre et se referme instantanément ») : gardée, la page redessinée (Tripo, ChatGPT) ne l'efface plus
 async function voirMaqBat(j){ const A = j.plan; if(!A) return; if(MAQ_BAT[j.id]){ delete MAQ_BAT[j.id]; rendrePlan(); return; } const S = batMaq(A), z = $('planBatMaq'); if(!z) return; z.innerHTML = '<p class="plan-aide">⏳ La maquette…</p>';
   const L = []; for(const [k, nom] of VUES_BAT){ const c = await photoBat(S, batCam(S, k), 480, 320); L.push(`<figure><img alt="" src="${c.toDataURL('image/jpeg', .85)}"><figcaption>${esc(nom)}</figcaption></figure>`); } MAQ_BAT[j.id] = L.join(''); const z2 = $('planBatMaq'); if(z2) z2.innerHTML = MAQ_BAT[j.id]; }
-window.__bat = {batMaq, batCam, photoBat};
+/* V124.141 (Luc, 22/12 : « le résultat de Tripo est très décevant […] ce que j'aurais voulu, c'est pouvoir l'utiliser pour choisir le bon angle […] que l'image soit assez large
+   pour pouvoir autant faire du 16/9 pour l'ordinateur que pour le téléphone portable ») : on tourne autour de la MAQUETTE (gratuite, exacte), les cadres de l'ordinateur et du
+   téléphone sont dessinés dessus ; puis ChatGPT peint exactement cet angle, en large, le bâtiment entier dans le cadre du téléphone, le décor qui remplit les côtés. Tripo n'est plus proposé. */
+const ANG = {}, ANGIM = {}; let ANGEN = 0, ANGRE = null;
+function angDe(j){ return ANG[j.id] || (ANG[j.id] = Object.assign({a: 38.5, e: 28, r: 1.25}, (j.plan && j.plan.angle) || {})); }
+function camAng(S, o){ const cx = (S.X0 + S.X1) / 2 + S.O, cy = (S.Y0 + S.Y1) / 2 + S.O, f = 62, t = Math.tan(f * Math.PI / 360), d = Math.max(S.X1 - S.X0, S.Y1 - S.Y0) / 2 / t * o.r, e = o.e * Math.PI / 180, a = o.a * Math.PI / 180, h = d * Math.cos(e);
+  return {x: cx + h * Math.sin(a), y: cy + h * Math.cos(a), z: Math.max(1.6, d * Math.sin(e)), dir: -o.a, p: -o.e, fov: f}; }
+async function angDessiner(j, rapide){ const A = j.plan; if(!A) return; if(ANGEN){ ANGRE = rapide; return; } ANGEN = 1;
+  try{ const S = batMaq(A); if(!isFinite(S.X0)) return; const c = await photoBat(S, camAng(S, angDe(j)), rapide ? 240 : 600, rapide ? 160 : 400); ANGIM[j.id] = c.toDataURL('image/jpeg', .85); const im = $('angIm'); if(im) im.src = ANGIM[j.id]; }
+  finally { ANGEN = 0; if(ANGRE != null){ const r = ANGRE; ANGRE = null; angDessiner(j, r); } } }
+function angBouger(j, da, de, dr){ const o = angDe(j); o.a = ((o.a + da + 540) % 360) - 180; o.e = Math.max(3, Math.min(80, o.e + de)); o.r = Math.max(.45, Math.min(3, o.r * dr)); }
+async function peindreAngle(j){ const A = j.plan; if(!A || BAT.en || PLAN.en) return; const S = batMaq(A); if(!isFinite(S.X0)){ etat('Le plan n’a pas encore de bâtiment.', 'err'); return; }
+  const o = Object.assign({}, angDe(j)), ch = (P.chapitres || []).find(x => /^Les lieux \(ChatGPT\)$/.test(x.nom || '')), D = A.dehors || {};
+  const st = ['face', 'tq', 'tqg', 'est', 'ouest'].map(k => trouver(P.images, D[k])).find(Boolean), imP = imPlan(A, A.rdc || 0);
+  try{ BAT.en = 'ChatGPT peint l’angle choisi (environ 1 min)…'; rendrePlan();
+    const refSt = st ? await refOA(srcImage(st), 1024) : '', refP = imP ? await refOA(srcImage(imP), 1024) : '', mq = (await photoBat(S, camAng(S, o), 1152, 768)).toDataURL('image/jpeg', .9).split(',')[1];
+    const pr = 'Images jointes : 1) la MAQUETTE 3D exacte du bâtiment entier du jeu « ' + (j.nom || '') + ' », sous l’angle choisi (des blocs : murs beiges = les murs en pierre, gradins gris foncé = les toits d’ardoise, toits en gradins pointus = toits coniques des tours, bleu = les fenêtres, brun = les portes, vert foncé = arbres, buissons et haies, vert clair = pelouse et prés, beige clair = les allées de gravier, rose = massifs de fleurs, ciel bleu)'
+      + (refSt ? ' ; 2) une vue déjà peinte de ce bâtiment : garde EXACTEMENT son allure, sa pierre, ses toits, ses fenêtres, sa végétation et sa lumière' : '') + (refP ? ' ; ' + (refSt ? 3 : 2) + ') le plan peint vu du dessus, pour comprendre le lieu' : '') + '.\n'
+      + 'Peins EXACTEMENT ce que montre la maquette, sous ce point de vue exact et à cette distance : chaque volume à sa place et à sa hauteur, chaque tour, chaque toit, chaque fenêtre et chaque porte là où elle est, les arbres, les allées et les jardins à leur place. Transforme les blocs en un vrai bâtiment élégant : pierre, encadrements, toits d’ardoise bien pentus (pas en gradins), tours à toit conique, cheminées, perron, du lierre par endroits. '
+      + 'C’est l’image principale du jeu, recadrée ensuite en 16:9 pour un ordinateur et en portrait 9:16 au milieu pour un téléphone : rien d’important dans le haut et le bas de l’image ; les jardins, les prés, les collines, la forêt au loin et le ciel remplissent les côtés. '
+      + 'Le lieu : ' + String(j.concept || '').slice(0, 300).replace(/\s+/g, ' ') + '. Style : ' + styleTexte(j) + ' Aquarelle, comme l’illustration d’un livre, lumière douce de fin d’après-midi. Aucune personne, aucun texte, aucune lettre.';
+    const b64 = await imageOA(pr, [mq, refSt, refP].filter(Boolean), '1536x1024', 'opaque');
+    const im = await envoyerPrep(j, b64, ch ? ch.id : '', 'Le bâtiment — l’angle choisi', false, [1536, 1024, 360, 240]);
+    A.angle = o; A.angles = [Object.assign({id: im.id}, o)].concat(A.angles || []); planMaj(A); changer(true); etat('✓ ChatGPT a peint l’angle choisi.', 'ok'); }
+  catch(e){ etat('ChatGPT n’a pas pu peindre cet angle : ' + ((e && e.m) || 'réessaie') + '.', 'err'); }
+  finally { BAT.en = ''; rendrePlan(); } }
+document.addEventListener('pointerdown', ev => { const im = ev.target.closest && ev.target.closest('#angIm'); if(!im) return; const j = jeuCourant(); if(!j) return; ev.preventDefault(); let x = ev.clientX, y = ev.clientY;
+  const mv = e => { angBouger(j, -(e.clientX - x) * .45, (e.clientY - y) * .3, 1); x = e.clientX; y = e.clientY; angDessiner(j, true); };
+  const fin = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', fin); angDessiner(j, false); };
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', fin); });
+document.addEventListener('wheel', ev => { if(!(ev.target.closest && ev.target.closest('#angIm'))) return; const j = jeuCourant(); if(!j) return; ev.preventDefault(); angBouger(j, 0, 0, ev.deltaY > 0 ? 1.08 : 1 / 1.08); angDessiner(j, false); }, {passive: false});
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ang]'); if(!b) return; const j = jeuCourant(); if(!j) return; const k = b.dataset.ang;
+  if(k === 'peindre'){ peindreAngle(j); return; }
+  angBouger(j, {g: 20, d: -20}[k] || 0, {h: 8, b: -8}[k] || 0, {pres: 1 / 1.15, loin: 1.15}[k] || 1); angDessiner(j, false); });
+window.__bat = {batMaq, batCam, photoBat, camAng};
 /* V124.129 (Luc, 21/12 : « faire passer la vue générale par Tripo ») : le bâtiment en vrai objet 3D. ChatGPT reprend d'abord ses 4 côtés peints, le bâtiment SEUL sur fond blanc
    (Tripo veut un objet isolé : sans arbres, sans ciel), puis Tripo les assemble (face, son côté gauche = est, dos, son côté droit = ouest, comme faire3D). */
 async function batTripo(j){ const A = j.plan, D = (A && A.dehors) || {}; if(BAT.en || PLAN.en) return; if(!['face', 'est', 'dos', 'ouest'].every(k => trouver(P.images, D[k]))){ etat('Fais d’abord peindre le bâtiment vu de dehors.', 'err'); return; }
