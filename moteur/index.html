@@ -541,7 +541,7 @@ function contenuImage(o, el){
   const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son, auto, une, el.vue360 || '', el.photo360 || '', el.planLieux ? JSON.stringify([el.zones, el.acces]) : ''])  : ap ? JSON.stringify(['apercu', ap.src || '', ap.quand || '', ap.plans.length, son, auto, une]) : 'aucune';
   if(o.cle !== cle){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
-    o.n.querySelectorAll('canvas,img,video,.anim,.ecouter,.vid-ailleurs').forEach(x => { if(x.pause) try{ x.pause(); }catch(e){} x.remove(); }); clearTimeout(o.tSon);
+    o.n.querySelectorAll('canvas,img,video,.anim,.ecouter,.vid-ailleurs,.plz').forEach(x => { if(x.pause) try{ x.pause(); }catch(e){} x.remove(); }); clearTimeout(o.tSon);
     o.cle = cle;
     const ph = el.vue360 === 'sphere' && el.photo360 && (JEU.images || {})[el.photo360];
     if(el.planLieux && im && im.src) planPoser(o, el, im.src);   // V124.63 : le plan des lieux, ses pièces accessibles
