@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 137400;
+const V_ATELIER = 137500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -6810,12 +6810,29 @@ function systemeListe(j, H, L, id){
     + (L.k === 'personnages' ? 'PAS DE SECRET DÉVOILÉ (V116, règle de Luc) : un personnage se découvre tel que les joueurs le rencontrent AU DÉBUT (qui il est, son allure, son caractère, ce qu’il montre). JAMAIS dans sa présentation, sa fiche, son texte à écouter, son rôle ni ses détails : son secret, sa culpabilité, ce qu’il cache, la solution, ni ce qu’il deviendra dans le jeu. Le mystère se dévoile seulement à la fin (l’énigme finale, la victoire).\n' : '')
     + 'JAMAIS DE DOUBLON (V114) : chaque ' + L.un.toLowerCase() + ' n’apparaît qu’UNE fois dans la liste. Un' + (L.k === 'personnages' ? ' personnage' : ' tableau') + ' qui existe déjà (même nom, ou la même personne sous un autre nom) n’est pas ajouté une 2e fois : tu l’améliores à sa place, sous son nom.\n' + AIGUILLE;
 }
-function messagesDS(L0){ const L = [];
+/* V124.135 (Luc, 22/12 : « insérer une photo […] dans l'espace de conversation de l'IA de l'atelier […] qu'il fonctionne comme toi […] qu'il comprenne pour qu'il puisse intervenir ») :
+   📎 (ou coller, ou glisser une photo sur la conversation) : les photos attendent au-dessus de la case, partent avec le message ; Claude les VOIT (blocs image).
+   Chaque photo est rangée dans la galerie (« Photos montrées à l'IA ») : le message garde seulement leur id (m.photos), l'atelier les relit pour les 4 derniers messages qui en ont. */
+const PJ = []; const PJ64 = {};
+function pjRendre(){ const z = $('dsPJ'); if(!z) return; z.hidden = !PJ.length; z.innerHTML = PJ.map((u, i) => `<span class="ds-pj-v"><img alt="" src="${u}"><button type="button" data-pjx="${i}" aria-label="Retirer cette photo">✕</button></span>`).join(''); }
+function pjAjouter(files){ [...(files || [])].filter(f => /^image\//.test(f.type)).slice(0, 6 - PJ.length).forEach(f => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
+    const k = Math.min(1, 1568 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); PJ.push(c.toDataURL('image/jpeg', .88)); pjRendre(); }; im.src = r.result; }; r.readAsDataURL(f); }); }
+function chPhotosIA(){ let c = (P.chapitres || []).find(x => x.id === 'ch-ia-photos'); if(!c){ c = {id: 'ch-ia-photos', nom: 'Photos montrées à l’IA', parent: ''}; P.chapitres.push(c); } return c.id; }
+async function pjEnvoyer(j){ const ids = []; for(const u of PJ.splice(0)){ const b64 = u.split(',')[1], im0 = await chargerIm(u), w = im0.naturalWidth, h = im0.naturalHeight, k = 360 / Math.max(w, h);
+    try{ const im = await envoyerPrep(j, b64, chPhotosIA(), 'Photo montrée à l’IA — ' + quand(new Date()), false, [w, h, Math.round(w * k), Math.round(h * k)]); im.source = 'Luc (montrée à l’IA)'; PJ64[im.id] = b64; ids.push(im.id); }catch(e){} }
+  pjRendre(); return ids; }
+async function pjCharger(L0){ const avec = (L0 || []).filter(m => m.photos && m.photos.length).slice(-4);
+  for(const m of avec) for(const id of m.photos){ if(PJ64[id]) continue; const im = trouver(P.images, id); if(im){ const b = await refOA(srcImage(im), 1568); if(b) PJ64[id] = b; } }
+  return new Set(avec); }
+function messagesDS(L0, avec){ const L = [];
   (L0 || []).forEach(m => { if(m.local) return; const role = m.qui === 'ia' ? 'assistant' : 'user';   // V104 : les messages de l'atelier (la synthèse, l'avancée de « Continuer tout seul ») ne partent pas
     const t = m.qui === 'ia' ? m.texte + (m.histoire ? '\n<histoire>' + m.histoire + '</histoire>' : '') + (m.enigme ? '\n<enigme>' + m.enigme + '</enigme>' : '') + (m.liste && m.tag ? '\n<' + m.tag + '>' + m.liste + '</' + m.tag + '>' : '')
       + (m.prop && m.prop.choix && m.prop.choisi < 0 && m.prop.etat === 'attente' ? '\n<changements>' + JSON.stringify({choix: m.prop.choix}) + '</changements>\n(Luc n’a pas encore choisi.)' : '')   // V105
       + (m.prop && (m.prop.ops || []).length ? '\n<changements>' + JSON.stringify({ops: m.prop.ops}) + '</changements>\n(' + (m.prop.choix ? 'Luc a choisi « ' + (m.prop.choix[m.prop.choisi] || {}).titre + ' ». ' : '') + ({fait: 'Luc a accepté ces changements.', refuse: 'Luc a refusé ces changements.', annule: 'Luc les a acceptés puis annulés.', attente: 'Luc n’a pas encore répondu.', echec: 'Ils n’ont pas pu se faire.'}[m.prop.etat] || '') + ')' : '') : m.texte;   // V104
-    if(!t.trim()) return; if(L.length && L[L.length - 1].role === role) L[L.length - 1].content += '\n\n' + t; else L.push({role, content: t}); });
+    const ims = avec && avec.has(m) ? (m.photos || []).filter(id => PJ64[id]).map(id => ({type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: PJ64[id]}})) : [];   // V124.135 : ses photos
+    if(!t.trim() && !ims.length) return; const blocs = ims.length ? ims.concat([{type: 'text', text: t.trim() || '(photo)'}]) : null, B = c => typeof c === 'string' ? [{type: 'text', text: c}] : c;
+    if(L.length && L[L.length - 1].role === role){ const q = L[L.length - 1]; if(blocs || typeof q.content !== 'string') q.content = B(q.content).concat(blocs || [{type: 'text', text: t}]); else q.content += '\n\n' + t; } else L.push({role, content: blocs || t}); });
   while(L.length && L[0].role !== 'user') L.shift();
   return L; }
 /* V122.6 (Luc, 17/12 : « l'IA […] me dit qu'il ne voit pas les photos […] il est marqué que Lise a des tresses rousses. Or, c'est une fille qui a les cheveux blonds longs […]
@@ -6840,8 +6857,9 @@ async function photosPersosIA(j){
 async function avecPhotosIA(M){ let ph = []; try{ ph = await photosPersosIA(jeuCourant()); }catch(e){} M = M.slice();   // V122.6 : aussi pour « L'IA finit le jeu » et les autres demandes
   const i = M.findIndex(m => m.role === 'user'); if(ph.length && i >= 0 && typeof M[i].content === 'string') M[i] = {role: 'user', content: ph.concat([{type: 'text', text: M[i].content}])}; return M; }
 async function appelDS(systeme, L0, signal, max){   // Claude, avec toute la conversation (sa mémoire) et l'état du moment (V99 : par le serveur du jeu, sinon la clé de cet appareil)
-  const M = messagesDS(L0); let ph = []; try{ ph = await photosPersosIA(jeuCourant()); }catch(e){}
-  if(ph.length && M.length && typeof M[0].content === 'string') M[0] = {role: 'user', content: ph.concat([{type: 'text', text: M[0].content}])};
+  let avec = null; try{ avec = await pjCharger(L0); }catch(e){}
+  const M = messagesDS(L0, avec); let ph = []; try{ ph = await photosPersosIA(jeuCourant()); }catch(e){}
+  if(ph.length && M.length) M[0] = {role: 'user', content: ph.concat(typeof M[0].content === 'string' ? [{type: 'text', text: M[0].content}] : M[0].content)};
   return appelIA({model: 'claude-opus-5-5', max_tokens: max || 8000, system: systeme + (ph.length ? '\n\nTu as les photos des personnes du jeu (au début de la conversation) : décris-les toujours comme elles sont sur ces photos.' : ''), messages: M}, signal);   // V110 : « L'IA finit le jeu » : 16 000
 }
 /* V95 : « Son concept » : l'IA au milieu pose ses questions (pour qui, quel âge, mystérieux, gai, épouvante…), choisit l'ambiance et l'objectif, écrit leurs textes à droite */
@@ -6886,11 +6904,12 @@ const MAJ_DS = m => m.histoire ? '↻ L’histoire générale est mise à jour.'
 const rendreSujet = () => { if(jOng === 'style'){ rendreStyleG(); rendreDiscussion(); } else if(jOng === 'plan'){ rendrePlan(); rendreDiscussion(); } else if(jOng === 'concept') rendreJeu(); else if(jOng === 'videos') rendreVideosJ(); else if(jOng === 'enigmesH') rendreEnigmesIA(); else if(jOng === 'images') rendreImagesH(); else if(LST[jOng]) rendreListeH(jOng); else rendreHistoireIA(); };
 var iaCtrl = null;   // V104 (point 2) : la réponse en cours ; un nouvel envoi l'arrête et la demande repart, avec le complément
 const CHAP_IA = id => '\n(Chapitre de l’atelier : ' + id + ')';
-async function envoyerDS(texte, auto){ const j = jeuCourant(); if(!j) return; const H = histDe(j), t = String(texte || '').trim(); if(!t) return;
+async function envoyerDS(texte, auto){ const j = jeuCourant(); if(!j) return; const H = histDe(j); let t = String(texte || '').trim(); if(!t && !(PJ.length && !auto)) return;
+  let photos = []; if(PJ.length && !auto){ $('dsEnvoi').disabled = true; etat('J’envoie ' + (PJ.length > 1 ? 'tes ' + PJ.length + ' photos' : 'ta photo') + ' à l’IA…'); try{ photos = await pjEnvoyer(j); } finally { $('dsEnvoi').disabled = false; } if(!t) t = 'Regarde ' + (photos.length > 1 ? 'ces photos' : 'cette photo') + '.'; }
   const S = sujetDS(j, H); if(!S) return; const L = S.L, id = jOng === 'enigmesH' && S.propose ? 'enigmesH-propositions' : jOng;
   if(AUTO && !auto) arreterAuto('Tu as repris la main : je m’arrête là. « L’IA finit le jeu d’elle-même » reprendra où j’en étais.');
   if(iaCtrl){ iaCtrl.abort(); iaCtrl = null; }   // compléter ou corriger pendant qu'elle réfléchit : ses deux messages partent ensemble
-  if(dictee) arreterDictee(); L.push(Object.assign({qui: 'moi', texte: t}, auto ? {auto: true} : {})); dsErreur = ''; if(!auto) $('dsMsg').value = '';
+  if(dictee) arreterDictee(); L.push(Object.assign({qui: 'moi', texte: t}, auto ? {auto: true} : {}, photos.length ? {photos} : {})); dsErreur = ''; if(!auto) $('dsMsg').value = '';
   const ctrl = iaCtrl = new AbortController(); iaEnCours = true; changer(false); rendreDiscussion();
   let va = '';
   try{ const r = await repondreIA((S.propose ? S.sys() : S.sys() + PONT_IA) + CHAP_IA(id), L, ctrl.signal, S.re, S.tag, j); if(iaCtrl !== ctrl) return;
@@ -6929,7 +6948,7 @@ function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j
   else acc = `<h2>Sur quelle histoire veux-tu travailler ?</h2><p>${esc(j.nom || 'Le jeu')} : dis à l’IA ce que tu imagines, ou choisis une façon de commencer.</p>`;
   const au = AUTO && AUTO.jeu === j.id ? `<div class="ds-auto" role="status"><span>✨ L’IA finit le jeu : ${AUTO.etape + 1} / ${ETAPES_AUTO.length} : ${esc(ETAPES_AUTO[AUTO.etape][1].toLowerCase())}…</span><button type="button" class="ds-stop" id="dsAutoStop" title="Arrêter" aria-label="Arrêter la finition"><span aria-hidden="true">■</span></button></div>` : '';   // V105 : « 3 / 8 : les tableaux… » et ■   // V104 (point 6) : où elle en est
   z.innerHTML = au + (vide ? `<div class="ds-accueil">${acc}</div>`
-    : vus.map(m => `<div class="ds-m ${m.qui === 'ia' ? 'ia' : 'moi'}"><div>${m.qui === 'ia' ? mdLeger(m.texte) : esc(m.texte)}${m.plan && m.plan.pieces ? '<div class="ds-plan">' + m.plan.etages.map((n, i) => { const v = svgPlan(m.plan, i); return v ? '<figure><figcaption>' + esc(n) + '</figcaption>' + v + '</figure>' : ''; }).join('') + '</div>' : ''}${m.qui === 'ia' && MAJ_DS(m) ? '<span class="ds-maj">' + MAJ_DS(m) + '</span>' : ''}${m.qui === 'ia' && m.reprendre != null && !AUTO && m === vus[vus.length - 1] ? '<div class="ia-prop-b"><button type="button" class="petit" data-dsrep="' + (+m.reprendre) + '">Reprendre</button></div>' : ''}${m.qui === 'ia' ? htmlProp(m, L.indexOf(m)) + (m.annul && ANNULS[m.annul] && !m.prop ? '<div class="ia-prop-b"><button type="button" class="petit" data-annul="' + L.indexOf(m) + '">↶ Annuler ce changement</button></div>' : '') : ''}</div></div>`).join(''))
+    : vus.map(m => `<div class="ds-m ${m.qui === 'ia' ? 'ia' : 'moi'}"><div>${(m.photos || []).map(id => { const im = trouver(P.images, id); return im ? `<img class="ds-m-ph" alt="" src="${esc(srcImage(im))}">` : ''; }).join('')}${m.qui === 'ia' ? mdLeger(m.texte) : esc(m.texte)}${m.plan && m.plan.pieces ? '<div class="ds-plan">' + m.plan.etages.map((n, i) => { const v = svgPlan(m.plan, i); return v ? '<figure><figcaption>' + esc(n) + '</figcaption>' + v + '</figure>' : ''; }).join('') + '</div>' : ''}${m.qui === 'ia' && MAJ_DS(m) ? '<span class="ds-maj">' + MAJ_DS(m) + '</span>' : ''}${m.qui === 'ia' && m.reprendre != null && !AUTO && m === vus[vus.length - 1] ? '<div class="ia-prop-b"><button type="button" class="petit" data-dsrep="' + (+m.reprendre) + '">Reprendre</button></div>' : ''}${m.qui === 'ia' ? htmlProp(m, L.indexOf(m)) + (m.annul && ANNULS[m.annul] && !m.prop ? '<div class="ia-prop-b"><button type="button" class="petit" data-annul="' + L.indexOf(m) + '">↶ Annuler ce changement</button></div>' : '') : ''}</div></div>`).join(''))
       + (iaEnCours ? '<div class="ds-m ia"><div class="ds-points" aria-label="L’IA écrit"><span></span><span></span><span></span></div></div>' : '')
       + (dsErreur ? `<div class="ds-m ia err" role="alert"><div>${esc(dsErreur)}${dsDernier ? '<button type="button" class="petit" id="dsReessayer">Réessayer</button>' : ''}</div></div>` : '');
   dsCartesCour = !vide || !L ? [] : prop ? [['propose', '✨ Que l’IA propose des énigmes', 'D’après le concept, l’histoire, les personnages et les tableaux ; tu choisis celles que tu gardes.', 'Propose-moi des énigmes pour ce jeu.']] : enig ? [['propose', '✨ Que l’IA propose', q ? 'Elle propose cette énigme d’après l’histoire.' : 'Elle choisit le type et propose l’énigme d’après l’histoire.', 'Propose-moi cette énigme.']]
@@ -6948,6 +6967,12 @@ function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j
 }
 $('dsFil').addEventListener('click', ev => { const b = ev.target.closest('[data-dsrep]'); if(!b || AUTO) return; const k = +b.dataset.dsrep; confirmerIA('jeu', () => continuerSeul(k)); });   // V110 : « Reprendre » « L'IA finit le jeu » à l'étape qui n'a pas pu se faire
 $('dsEnvoi').onclick = () => { if(dictee) arreterDictee(); envoyerDS($('dsMsg').value); };
+$('dsPJb').onclick = () => $('dsPJf').click(); $('dsPJf').onchange = ev => { pjAjouter(ev.target.files); ev.target.value = ''; };
+$('dsPJ').addEventListener('click', ev => { const b = ev.target.closest('[data-pjx]'); if(b){ PJ.splice(+b.dataset.pjx, 1); pjRendre(); } });
+$('dsMsg').addEventListener('paste', ev => { const f = [...((ev.clipboardData || {}).files || [])]; if(f.length){ ev.preventDefault(); pjAjouter(f); } });
+$('discussion').addEventListener('dragover', ev => { if([...(ev.dataTransfer.types || [])].includes('Files')){ ev.preventDefault(); $('discussion').classList.add('ds-depot'); } });
+$('discussion').addEventListener('dragleave', ev => { if(!ev.relatedTarget || !$('discussion').contains(ev.relatedTarget)) $('discussion').classList.remove('ds-depot'); });
+$('discussion').addEventListener('drop', ev => { if(!ev.dataTransfer.files.length) return; ev.preventDefault(); $('discussion').classList.remove('ds-depot'); pjAjouter(ev.dataTransfer.files); });
 $('dsStop').onclick = () => { const c = iaCtrl, j = jeuCourant(); if(!c) return; iaCtrl = null; iaEnCours = false; c.abort();   // V105 : ■ : arrêter la réponse de l'IA
   const S = j && sujetDS(j, histDe(j)); if(S && S.L) S.L.push({qui: 'ia', texte: 'Arrêté. Rien n’a changé.', arret: true}); changer(false); rendreSujet(); };
 $('dsMsg').addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); if(dictee) arreterDictee(); envoyerDS($('dsMsg').value); } });
