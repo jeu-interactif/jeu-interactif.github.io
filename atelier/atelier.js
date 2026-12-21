@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 138200;
+const V_ATELIER = 138300;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7635,8 +7635,8 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); sablier('bat', BA
     ${A.dehors && Object.keys(A.dehors).length ? `<div class="plan-bat">${VUES_BAT.map(v => { const x = trouver(P.images, A.dehors[v[0]]); return x ? `<figure><img alt="" src="${esc(srcImage(x))}"><figcaption>${esc(v[1])}</figcaption></figure>` : `<figure class="bat-manque"><div>${BAT.en && BAT.en.includes(v[1].toLowerCase()) ? '⏳ en cours' : 'Pas encore peinte'}</div><figcaption>${esc(v[1])}</figcaption></figure>`; }).join('')}</div>` : '<p class="plan-aide">Tiré du plan : chaque lieu devient un volume, avec ses toits, ses fenêtres, ses portes et les jardins autour. ChatGPT le repeint vu de dehors, pour l’image principale du jeu.</p>'}
     <div class="plan-dem"><button type="button" class="petit" data-plan="batmaq">${MAQ_BAT[j.id] ? '🧱 Cacher la maquette' : '🧱 Voir la maquette (gratuit)'}</button><button type="button" class="petit" data-plan="bat"${BAT.en || PLAN.en ? ' disabled' : ''}>${BAT.en ? '⏳ ' + esc(BAT.en) : (() => { const m = VUES_BAT.filter(v => !trouver(P.images, (A.dehors || {})[v[0]])).length; return m === VUES_BAT.length ? '🏰 ChatGPT le peint (' + m + ' vues, ~' + (m * .07).toFixed(2).replace('.', ',') + ' $)' : m ? '🎨 Peindre ' + (m > 1 ? 'les ' + m + ' vues qui manquent' : 'la vue qui manque') + ' (~' + (m * .07).toFixed(2).replace('.', ',') + ' $)' : '↻ Le repeindre (' + VUES_BAT.length + ' vues, ~' + (VUES_BAT.length * .07).toFixed(2).replace('.', ',') + ' $)'; })()}</button></div>
     <h3 class="plan-t">L’image principale : choisis l’angle</h3>
-    <p class="plan-aide">Glisse sur la maquette pour tourner autour et monter ou descendre ; la molette (ou − ＋) pour s’approcher. Le cadre en pointillés = ce que verra un téléphone, le grand cadre = l’ordinateur.</p>
-    <div class="ang-boite"><img id="angIm" alt="La maquette sous l’angle choisi" src="${ANGIM[j.id] || 'data:image/gif;base64,R0lGODlhAQABAAAAACw='}" draggable="false"><span class="ang-pc"></span><span class="ang-tel"></span></div>
+    <p class="plan-aide">Glisse sur la maquette pour tourner autour et monter ou descendre ; touche-la d’abord, puis la molette (ou − ＋) pour s’approcher ; touche ailleurs pour la libérer. Le cadre en pointillés = ce que verra un téléphone, le grand cadre = l’ordinateur.</p>
+    <div class="ang-boite${ANGACT ? ' actif' : ''}"><img id="angIm" alt="La maquette sous l’angle choisi" src="${ANGIM[j.id] || 'data:image/gif;base64,R0lGODlhAQABAAAAACw='}" draggable="false"><span class="ang-pc"></span><span class="ang-tel"></span></div>
     <div class="plan-dem ang-fl"><button type="button" class="petit" data-ang="g">◀</button><button type="button" class="petit" data-ang="d">▶</button><button type="button" class="petit" data-ang="h">▲</button><button type="button" class="petit" data-ang="b">▼</button><button type="button" class="petit" data-ang="pres">＋</button><button type="button" class="petit" data-ang="loin">−</button><button type="button" class="petit" data-ang="peindre"${BAT.en || PLAN.en ? ' disabled' : ''}>🎨 ChatGPT peint cet angle (~0,07 $)</button></div>
     ${(A.angles || []).length ? `<div class="plan-bat">${A.angles.map((x, i) => { const y = trouver(P.images, x.id); return y ? `<figure><img alt="" src="${esc(srcImage(y))}"><figcaption>${i ? 'Angle d’avant' : 'L’angle choisi'}</figcaption></figure>` : ''; }).join('')}</div>` : ''}
     <div class="plan-bat" id="planBatMaq">${MAQ_BAT[j.id] || ''}</div>`;
@@ -7738,7 +7738,9 @@ async function voirMaqBat(j){ const A = j.plan; if(!A) return; if(MAQ_BAT[j.id])
 /* V124.141 (Luc, 22/12 : « le résultat de Tripo est très décevant […] ce que j'aurais voulu, c'est pouvoir l'utiliser pour choisir le bon angle […] que l'image soit assez large
    pour pouvoir autant faire du 16/9 pour l'ordinateur que pour le téléphone portable ») : on tourne autour de la MAQUETTE (gratuite, exacte), les cadres de l'ordinateur et du
    téléphone sont dessinés dessus ; puis ChatGPT peint exactement cet angle, en large, le bâtiment entier dans le cadre du téléphone, le décor qui remplit les côtés. Tripo n'est plus proposé. */
-const ANG = {}, ANGIM = {}; let ANGEN = 0, ANGRE = null;
+const ANG = {}, ANGIM = {}; let ANGEN = 0, ANGRE = null, ANGACT = false;   // V124.143 (Luc : « je n'arrive pas à sortir […] la molette […] continue d'agrandir […] quand je clique ailleurs, ça débloque ») : la molette ne tourne la maquette qu'une fois touchée ; toucher ailleurs la libère
+function angActif(v){ ANGACT = v; const b = document.querySelector('.ang-boite'); if(b) b.classList.toggle('actif', v); }
+document.addEventListener('pointerdown', ev => { if(ANGACT && !(ev.target.closest && ev.target.closest('.ang-boite, [data-ang]'))) angActif(false); }, true);
 function angDe(j){ return ANG[j.id] || (ANG[j.id] = Object.assign({a: 38.5, e: 28, r: 1.25}, (j.plan && j.plan.angle) || {})); }
 function camAng(S, o){ const cx = (S.X0 + S.X1) / 2 + S.O, cy = (S.Y0 + S.Y1) / 2 + S.O, f = 62, t = Math.tan(f * Math.PI / 360), d = Math.max(S.X1 - S.X0, S.Y1 - S.Y0) / 2 / t * o.r, e = o.e * Math.PI / 180, a = o.a * Math.PI / 180, h = d * Math.cos(e);
   return {x: cx + h * Math.sin(a), y: cy + h * Math.cos(a), z: Math.max(1.6, d * Math.sin(e)), dir: -o.a, p: -o.e, fov: f}; }
@@ -7761,11 +7763,11 @@ async function peindreAngle(j){ const A = j.plan; if(!A || BAT.en || PLAN.en) re
     A.angle = o; A.angles = [Object.assign({id: im.id}, o)].concat(A.angles || []); planMaj(A); changer(true); etat('✓ ChatGPT a peint l’angle choisi.', 'ok'); }
   catch(e){ etat('ChatGPT n’a pas pu peindre cet angle : ' + ((e && e.m) || 'réessaie') + '.', 'err'); }
   finally { BAT.en = ''; rendrePlan(); } }
-document.addEventListener('pointerdown', ev => { const im = ev.target.closest && ev.target.closest('#angIm'); if(!im) return; const j = jeuCourant(); if(!j) return; ev.preventDefault(); let x = ev.clientX, y = ev.clientY;
+document.addEventListener('pointerdown', ev => { const im = ev.target.closest && ev.target.closest('#angIm'); if(!im) return; const j = jeuCourant(); if(!j) return; ev.preventDefault(); angActif(true); let x = ev.clientX, y = ev.clientY;
   const mv = e => { angBouger(j, -(e.clientX - x) * .45, (e.clientY - y) * .3, 1); x = e.clientX; y = e.clientY; angDessiner(j, true); };
   const fin = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', fin); angDessiner(j, false); };
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', fin); });
-document.addEventListener('wheel', ev => { if(!(ev.target.closest && ev.target.closest('#angIm'))) return; const j = jeuCourant(); if(!j) return; ev.preventDefault(); angBouger(j, 0, 0, ev.deltaY > 0 ? 1.08 : 1 / 1.08); angDessiner(j, false); }, {passive: false});
+document.addEventListener('wheel', ev => { if(!ANGACT || !(ev.target.closest && ev.target.closest('#angIm'))) return; const j = jeuCourant(); if(!j) return; ev.preventDefault(); angBouger(j, 0, 0, ev.deltaY > 0 ? 1.08 : 1 / 1.08); angDessiner(j, false); }, {passive: false});
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ang]'); if(!b) return; const j = jeuCourant(); if(!j) return; const k = b.dataset.ang;
   if(k === 'peindre'){ peindreAngle(j); return; }
   angBouger(j, {g: 20, d: -20}[k] || 0, {h: 8, b: -8}[k] || 0, {pres: 1 / 1.15, loin: 1.15}[k] || 1); angDessiner(j, false); });
