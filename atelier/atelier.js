@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 135600;
+const V_ATELIER = 135700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -12974,7 +12974,7 @@ async function rendreCompteJ(){
     const neuves = maj && (!o.maj || maj > o.maj);
     h += `<p class="lien-recu">${esc([recu, pris].filter(Boolean).join(' · '))}</p>` + (neuves ? `<p class="lien-neuf">✦ De nouvelles réponses sont arrivées${maj ? ' le ' + esc(dateCourte(new Date(maj).toISOString())) : ''}.</p>` : '')
       + `<div class="rangee"><button type="button" class="petit${neuves ? ' principal' : ''}" data-lc="prendre">${neuves || !o.maj ? 'Reprendre les nouvelles réponses' : 'Reprendre ses réponses'}</button></div>`;
-    const E = etatPf(j, id, k).filter(c => c.etat !== 'ok');   // V124.113 : seulement les cases qui demandent un choix (le reste est déjà dit plus haut)
+    const E = etatPf(j, id, k).filter(c => c.etat !== 'ok' && !/^s:/.test(c.k));   // V124.116 : les souvenirs ne sont plus des cases de « Son concept » (rappel dans « Les énigmes »)   // V124.113 : seulement les cases qui demandent un choix (le reste est déjà dit plus haut)
     if(E.length) h += '<p class="lien-sous">À regarder</p><div class="lien-table" role="table">' + E.map(c => `<div class="lien-l ${c.etat}" role="row"><span class="lien-q" role="cell">${esc(c.lib)}</span><span class="lien-v" role="cell">${/^g:.*:photos$/.test(c.k) ? esc(Object.keys(JSON.parse(c.v)).length + ' photo(s)') : '<small>Sa réponse</small>' + esc(c.vu || c.v) + (c.etat === 'garde' && typeof c.cur === 'string' && c.cur ? '<small>Dans le jeu (ta version)</small>' + esc(c.cur) : '')}</span><span class="lien-ou" role="cell">${esc(c.ou)}</span>`
       + `<span class="lien-e" role="cell">${c.etat === 'ok' ? '✓ dans le jeu' : c.etat === 'neuf' ? '＋ à prendre' : '✎ ta version gardée <button type="button" class="petit" data-lc="seul" data-k="' + esc(c.k) + '">Prendre la sienne</button>'}</span></div>`).join('') + '</div>'; }
   if(cid){ const KJ = conceptDuJeu(j, k), RM = KJ.reponses, fini = !!(KJ.jeu && KJ.jeu.fini);
