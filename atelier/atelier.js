@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 136900;
+const V_ATELIER = 137000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -6864,7 +6864,7 @@ function poserConcept(j, o){ let ch = false;
   const p = typeof o.principe === 'string' ? o.principe : typeof o.concept === 'string' ? o.concept : ''; if(p.trim()){ j.concept = p.trim(); ch = true; }
   return ch; }
 function sujetDS(j, H, id){   // ce dont on parle au milieu : sa conversation, sa consigne, la balise de sa réponse, ce qu'elle remplit à droite
-  id = id || (jOng === 'images' && medDe(j) === 'videos' ? 'videos' : jOng);   // V109 : dans « Les images » ➜ Vidéos, on parle des vidéos (leurs plans, leurs dialogues)
+  id = id || (jOng === 'style' ? 'images' : jOng === 'images' && medDe(j) === 'videos' ? 'videos' : jOng);   // V124.130 : sur « Le style graphique », on parle des images   // V109 : dans « Les images » ➜ Vidéos, on parle des vidéos (leurs plans, leurs dialogues)
   if(id === 'concept') return {L: H.cechange, tag: 'concept', sys: () => systemeConcept(j, H), re: /<concept>([\s\S]*?)(<\/concept>|$)/i,
     poser: x => { const o = lireJSON(x); return o && poserConcept(j, o) ? {liste: JSON.stringify(o), tag: 'concept'} : null; }, ok: () => 'Le concept est à jour ✓'};   // V95
   if(id === 'enigmesH' && (ienSel === '__prop' || !H.enigmes.length)) return {L: H.qechange, sys: () => systemeEnigListe(j, H), re: ENIGS_RE, tag: 'enigmes', propose: true,   // V104 (point 1) : les propositions d'énigmes, même sans énigme
@@ -6883,7 +6883,7 @@ function sujetDS(j, H, id){   // ce dont on parle au milieu : sa conversation, s
   return {L: H.echange, tag: 'histoire', sys: () => systemeHist(j, H), re: HIST_DEB, poser: x => { H.histoire = x; return {histoire: x}; }, ok: () => 'L’histoire est à jour ✓'};
 }
 const MAJ_DS = m => m.histoire ? '↻ L’histoire générale est mise à jour.' : m.enigme ? '↻ L’énigme est mise à jour.' : m.liste ? (m.tag === 'concept' ? '↻ Le concept est mis à jour.' : m.tag === 'videos' ? '↻ Les vidéos sont mises à jour.' : m.tag === 'personnages' ? LST.persosH.maj : m.tag === 'images' ? '↻ Les demandes d’images sont mises à jour.' : m.tag === 'plan' ? '✏ Claude dessine le plan : il arrive à droite.' : LST.tableauxH.maj) : '';
-const rendreSujet = () => { if(jOng === 'plan'){ rendrePlan(); rendreDiscussion(); } else if(jOng === 'concept') rendreJeu(); else if(jOng === 'videos') rendreVideosJ(); else if(jOng === 'enigmesH') rendreEnigmesIA(); else if(jOng === 'images') rendreImagesH(); else if(LST[jOng]) rendreListeH(jOng); else rendreHistoireIA(); };
+const rendreSujet = () => { if(jOng === 'style'){ rendreStyleG(); rendreDiscussion(); } else if(jOng === 'plan'){ rendrePlan(); rendreDiscussion(); } else if(jOng === 'concept') rendreJeu(); else if(jOng === 'videos') rendreVideosJ(); else if(jOng === 'enigmesH') rendreEnigmesIA(); else if(jOng === 'images') rendreImagesH(); else if(LST[jOng]) rendreListeH(jOng); else rendreHistoireIA(); };
 var iaCtrl = null;   // V104 (point 2) : la réponse en cours ; un nouvel envoi l'arrête et la demande repart, avec le complément
 const CHAP_IA = id => '\n(Chapitre de l’atelier : ' + id + ')';
 async function envoyerDS(texte, auto){ const j = jeuCourant(); if(!j) return; const H = histDe(j), t = String(texte || '').trim(); if(!t) return;
@@ -6924,6 +6924,7 @@ function rendreDiscussion(){ const z = $('dsFil'), j = jeuCourant(); if(!z || !j
   else if(jOng === 'concept') acc = `<h2>Quel jeu veux-tu créer ?</h2><p>${esc(j.nom || 'Le jeu')} : l’IA te pose quelques questions (pour qui, quel âge, quelle ambiance…) et remplit le concept à droite.</p>`;   // V95
   else if(jOng === 'plan'){ const nb = lieuxChatGPT().length; acc = '<h2>Le plan des lieux</h2><p>' + (nb ? 'Il y a déjà ' + nb + ' lieu' + (nb > 1 ? 'x créés' : ' créé') + '. Veux-tu que Claude dessine le plan, chaque pièce à sa place ?' : 'Dis à Claude comment tu imagines les lieux.') + '</p>'; }
   else if(jOng === 'videos') acc = '<h2>Les vidéos</h2><p>L’IA propose les vidéos du jeu (une porte qui s’ouvre, un personnage qui parle…) et écrit la demande de chacune pour Google Flow, à droite.</p>';   // V94
+  else if(jOng === 'style') acc = '<h2>Le style graphique</h2><p>Parle avec l’IA du style des images du jeu : le dessin, la palette, l’époque, la lumière. À droite, coche le style qui te plaît et écris ses détails : chaque image demandée à ChatGPT les reprend.</p>';   // V124.130
   else if(jOng === 'images') acc = '<h2>Les images</h2><p>L’IA écrit la demande de chaque image pour Google Flow : les personnages (de face, de profil, le pion, en pied), les tableaux (le fond, les photos), les vidéos. Dis-lui ce que tu veux changer : elle l’écrit à droite.</p>';
   else acc = `<h2>Sur quelle histoire veux-tu travailler ?</h2><p>${esc(j.nom || 'Le jeu')} : dis à l’IA ce que tu imagines, ou choisis une façon de commencer.</p>`;
   const au = AUTO && AUTO.jeu === j.id ? `<div class="ds-auto" role="status"><span>✨ L’IA finit le jeu : ${AUTO.etape + 1} / ${ETAPES_AUTO.length} : ${esc(ETAPES_AUTO[AUTO.etape][1].toLowerCase())}…</span><button type="button" class="ds-stop" id="dsAutoStop" title="Arrêter" aria-label="Arrêter la finition"><span aria-hidden="true">■</span></button></div>` : '';   // V105 : « 3 / 8 : les tableaux… » et ■   // V104 (point 6) : où elle en est
@@ -7032,7 +7033,7 @@ $('dsMicro').onclick = () => { if(dictee){ arreterDictee(); return; } if(!RECO) 
   dictee = d; try{ r.start(); }catch(e){ dictee = null; return; }
   boutonDictee('rec'); ondeDictee(d); $('dsMsg').focus(); };
 if($('dsAnnulD')) $('dsAnnulD').onclick = () => arreterDictee(true);   // V104
-function majDiscussion(){ const d = (ECRAN2 && !!jeuCourant()) || !DEUX2 && onglet === 'jeu' && (jOng === 'concept' || jOng === 'plan' || jOng === 'videos' || jOng === 'histoire' || jOng === 'enigmesH' || !!(LST && LST[jOng]) || jOng === 'images') && !!jeuCourant();   // V91 : aussi les énigmes (V92 : les personnages, les tableaux)   // V90 : sur « Le jeu », pas de téléphone ; l'histoire : l'échange au milieu
+function majDiscussion(){ const d = (ECRAN2 && !!jeuCourant()) || !DEUX2 && onglet === 'jeu' && (jOng === 'concept' || jOng === 'plan' || jOng === 'videos' || jOng === 'histoire' || jOng === 'enigmesH' || !!(LST && LST[jOng]) || jOng === 'images' || jOng === 'style') && !!jeuCourant();   // V124.130 (Luc : « il faut que la colonne de droite reste à droite, que l'IA reste au centre »)   // V91 : aussi les énigmes (V92 : les personnages, les tableaux)   // V90 : sur « Le jeu », pas de téléphone ; l'histoire : l'échange au milieu
   if(d && mode === 'essayer') choisirMode('modifier');
   $('app').classList.toggle('ds-on', d); $('app').classList.toggle('jeu-large', !DEUX2 && onglet === 'jeu' && !d && jOng !== 'compte' && !!jeuCourant()); $('discussion').hidden = !d;   /* V110 (Luc) : « Le jeu de l'utilisateur » dans la colonne de droite, l'aperçu au milieu */
   if(!d) arreterDictee(); else rendreDiscussion(); }
