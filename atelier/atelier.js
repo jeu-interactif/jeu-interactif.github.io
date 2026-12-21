@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 131600;
+const V_ATELIER = 131700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7444,7 +7444,7 @@ function systemePlan(j){ const A = j.plan || {}, R = (A.pieces || []);
     'Lieux du jeu (dans « Les images ») : ' + lieuxChatGPT().map(g => g.nom).join(', ') + '.',
     ...(() => { const q = (A.pieces || []).find(p => p.id === PLAN.sel); return q ? ['Luc a TOUCHÉ sur le plan la pièce « ' + q.nom + ' » (id ' + q.id + ', ' + q.l + ' × ' + q.h + ' m) : quand il dit « celle-ci », « elle », c’est elle.'] : []; })(),
     (() => { const V = verifPlan(A); return V.length ? 'Défauts vus par l’atelier : ' + V.join(' ; ') + '.' : ''; })(),
-    'Réponds en français, court, avec « tu ». Quand Luc veut que le plan soit dessiné ou changé, dis en une phrase ce que tu vas faire, puis écris TOUJOURS, DANS CE MÊME MESSAGE, la consigne pour l’architecte dans <plan>…</plan> (précise : quoi, où, quelle taille ; reprends toutes les demandes de Luc). Ne dis jamais « je fais redessiner » sans la balise : sans elle, rien n’est dessiné. Claude le redessine alors d’après les photos des lieux (environ 0,40 $ ; dis-le la première fois). Sans changement demandé, pas de balise.'].join('\n'); }
+    'Réponds en français, court, avec « tu ». Quand Luc veut que le plan soit dessiné ou changé, dis en une phrase ce que tu vas faire, puis écris TOUJOURS, DANS CE MÊME MESSAGE, la consigne pour l’architecte dans <plan>…</plan> (précise : quoi, où, quelle taille ; reprends toutes les demandes de Luc). Ne dis jamais « je fais redessiner » sans la balise : sans elle, rien n’est dessiné. Une retouche du plan existant coûte environ 0,15 $ ; un plan tout neuf d’après les photos des lieux, environ 0,40 $ (dis-le la première fois). Luc peut aussi glisser, agrandir ou retirer une pièce lui-même (gratuit) : propose-le pour un petit déplacement. Sans changement demandé, pas de balise.'].join('\n'); }
 const murSeg = (r, m, d, w) => m === 'N' ? [r.x + d, r.y, r.x + d + w, r.y] : m === 'S' ? [r.x + d, r.y + r.h, r.x + d + w, r.y + r.h] : m === 'E' ? [r.x + r.l, r.y + d, r.x + r.l, r.y + d + w] : [r.x, r.y + d, r.x, r.y + d + w];
 function normPlan(S){ const n = v => Math.round((+v || 0) * 100) / 100, M = ['N', 'E', 'S', 'O'];
   const pts = L => (Array.isArray(L) ? L : []).filter(q => Array.isArray(q) && q.length >= 2 && isFinite(+q[0]) && isFinite(+q[1])).slice(0, 40).map(q => [n(q[0]), n(q[1])]), boite = p => { const C = pts(p.contour); if(C.length >= 3 && !(+p.l > 0 && +p.h > 0)){ const X = C.map(q => q[0]), Y = C.map(q => q[1]); Object.assign(p, {x: Math.min(...X), y: Math.min(...Y), l: Math.max(...X) - Math.min(...X), h: Math.max(...Y) - Math.min(...Y)}); } return p; };
