@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 133500;
+const V_ATELIER = 133600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7615,6 +7615,16 @@ document.addEventListener('pointerdown', ev => { const h = ev.target.closest && 
   addEventListener('pointermove', mv); addEventListener('pointerup', fin); }, true);
 function aRepeindre(p){ if(!p || !p.chap || !est3D(p.chap)) return false; const c = (P.chapitres || []).find(x => x.id === p.chap); if(!c) return false; const t = planPourPiece(p.chap); if(!t) return false;
   if(c.planSig == null){ c.planSig = t; return false; } return c.planSig !== t; }
+function lieuNomme(nom){ const L = lieuxChatGPT(), t = String(nom || '').trim(); if(!t) return null; const sans = s2 => String(s2).toLowerCase().replace(/^(le |la |les |l’|l')/, '').trim();
+  return L.find(l => memeNom(l.nom, t)) || L.find(l => sans(l.nom) === sans(t)) || L.find(l => sans(l.nom).includes(sans(t)) || sans(t).includes(sans(l.nom))) || null; }
+async function mainsAtelier(j, x, g){ try{
+  if(x.op === 'ouvrir'){ if(x.quoi === 'plan'){ const b = document.querySelector('[data-jf=plan]'); if(b) b.click(); return; }
+    if(x.quoi === 'page'){ const q = (j.pages || []).concat(j.cote || []).find(y => memeNom(y.nom, x.nom || '')); if(q) ouvrirPage(q.id); return; }
+    if(g){ ouvrirPlancheG('l', g.cle); if(x.quoi === '360'){ await attendreMs(300); voirPano(g, ambBase(g.sorte)); } } return; }
+  if(x.op === 'indice_piece' && g){ ouvrirPlancheG('l', g.cle); await attendreMs(300); const {M, C} = grilleLieu(g), im = M[C[0] + '|' + ambBase(g.sorte)]; if(!im){ etat('« ' + g.nom + ' » n’a pas de photo de base.', 'err'); return; }
+    ouvrirIA3D(im); await attendreMs(200); const t = document.getElementById('ia3dTx'); if(!t) return;
+    t.value = 'Pose ' + x.quoi + (x.ou ? ', ' + x.ou : '') + '.' + (x.texte ? ' C’est un indice : « ' + x.texte + ' »' + (x.prenable === false ? ', à regarder seulement.' : ', le joueur peut le prendre.') : ''); envoyerIA3D(); }
+  }catch(e){ etat('Je n’ai pas pu le faire à l’écran : ' + (e.message || e), 'err'); } }
 function verifPlan(A){ const V = [], P = A.pieces || [], nom = p => '« ' + p.nom + ' »', aire = (a, b) => Math.max(0, Math.min(a.x + a.l, b.x + b.l) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
   const ded = P.filter(p => p.sorte !== 'dehors');
   ded.forEach((a, i) => ded.slice(i + 1).forEach(b => { if(a.etage === b.etage && aire(a, b) > .6) V.push(nom(a) + ' et ' + nom(b) + ' se chevauchent'); }));
@@ -9176,6 +9186,8 @@ function poserFilm(j, H, o){ let n = 0; o = o && typeof o === 'object' ? o : {};
 const PONT_IA = '\nLE PONT ENTRE LES ONGLETS : tu peux aussi proposer des changements AILLEURS dans le jeu (le concept, l’histoire, les personnages, les tableaux, les énigmes, le style, les images). Tu ne les fais pas : Luc les voit et les accepte. Mets-les à la toute fin, entre <changements> et </changements>, seulement ce JSON :\n'
   + '{"ops": [ … ], "contradictions": ["ce qui se contredit entre les tableaux, s’il y en a"], "risque": "si un changement est risqué (il casse une énigme, efface le travail de Luc), dis-le ici au lieu de le proposer"}\n'
   + 'CORRIGER UN PASSAGE (V110.1) : pour corriger un nom inversé, un mot ou une phrase dans un tableau, une page ou une énigme, sans tout réécrire : {"op": "corriger", "ou": "titre exact du tableau, de la page ou de l’énigme", "de": "le passage exact tel qu’il est écrit (court, quelques mots)", "vers": "le passage corrigé"} : une op par passage. Elle vaut aussi pour les personnages de la famille - ami (elle ne les renomme pas : elle remet leur nom juste dans un texte). Tu ne demandes JAMAIS à Luc de corriger lui-même : tu proposes ces ops ; un texte que tu ne vois qu’en partie se corrige ainsi, passage par passage. Si deux noms sont inversés (ex. « le professeur Adrien » au lieu de « le professeur Jean »), corrige chaque passage d’après les fiches des personnages.\n'
+  + 'TES MAINS DANS L’ATELIER (V124.96, Luc : « comme si tu avais les mains de l’atelier et moi j’étais la voix ») : {"op": "ouvrir", "quoi": "plan|piece|360|page", "nom": "nom exact du lieu ou de la page"} ouvre à l’écran le plan des lieux, la planche d’une pièce, son 360° ou une page ; '
+  + '{"op": "indice_piece", "piece": "nom exact du lieu", "quoi": "l’objet à poser, ex. : une petite clé en laiton", "ou": "où exactement, ex. : sur la marche du bas de l’escalier", "texte": "ce que le joueur apprend en le trouvant", "prenable": true} : l’IA de la pièce le pose (dans la maquette, sur toutes les photos et dans tous les 360°) ; la pièce doit avoir sa maquette 3D. Quand Luc dit « ouvre la cuisine », « montre le plan », « mets un indice ici », fais-le avec ces ops, sans lui demander de toucher l’écran. '
   + 'Les ops possibles : {"op": "renommer", "de": "ancien nom exact d’un personnage", "vers": "nouveau nom"} (l’atelier le change PARTOUT : tableaux, énigmes, demandes d’images) ; '
   + '{"op": "personnage", "nom": "nom exact", "champ": "age|role|rang|allure", "valeur": "…"} ; {"op": "ajouter_personnage", "personnage": {"nom": "…", "age": "…", "role": "…", "rang": "principal|secondaire", "allure": "…"}} ; '
   + '{"op": "preparer_personnage", "nom": "nom exact", "tenue": "sa tenue complète, précise et sobre, accordée au style du jeu ET aux tenues déjà écrites des autres personnages (même univers, mêmes matières, même palette ; ce qu’ils ont en commun, comme la cape de l’école, il l’a aussi ; vêtements, couleurs, matières, accessoires ; jamais de chapeau)"} : quand Luc demande de PRÉPARER un personnage, de faire ses images ou ses photos : l’atelier garde la tenue dans le jeu et fait avec ChatGPT ses 37 images (de face d’après ses photos de base, profils, pion des 4 côtés, 10 expressions × 3), rangées dans ses cases (environ 2,60 $, demandé à Luc avant) ; '
@@ -9188,7 +9200,7 @@ const PONT_IA = '\nLE PONT ENTRE LES ONGLETS : tu peux aussi proposer des change
   + 'Tiens compte de TOUT ce que Luc a déjà dit dans cette conversation (ses choix, ses refus, ses précisions) : ne repropose pas ce qu’il a refusé, ne le contredis pas ; si sa demande contredit ce qu’il a dit avant, dis-le et demande-lui lequel garder.\n'
   + 'LES CHOIX : quand il y a plusieurs bonnes façons de faire, ou une contradiction à trancher, propose 2 ou 3 choix : écris-les dans ta réponse, chacun sur sa ligne, « Choix 1 : … », « Choix 2 : … », et mets dans <changements>, au lieu de "ops" : "choix": [{"titre": "Choix 1 : …", "ops": [ … ]}, {"titre": "Choix 2 : …", "ops": [ … ]}]. Luc touche le choix qu’il veut, puis « Accepter ».';
 const CH_RE = /<changements>([\s\S]*?)(<\/changements>|$)/i;
-const OPS_CH = {preparer_personnage: ['nom'], renommer: ['de', 'vers'], corriger: ['ou', 'de', 'vers'], personnage: ['nom', 'champ'], ajouter_personnage: ['personnage'], precision: ['texte'], style: ['champ'], concept: ['champ'], histoire: ['valeur'],
+const OPS_CH = {ouvrir: ['quoi'], indice_piece: ['piece', 'quoi'], preparer_personnage: ['nom'], renommer: ['de', 'vers'], corriger: ['ou', 'de', 'vers'], personnage: ['nom', 'champ'], ajouter_personnage: ['personnage'], precision: ['texte'], style: ['champ'], concept: ['champ'], histoire: ['valeur'],
   tableau: ['titre', 'champ'], ajouter_tableau: ['tableau'], enigme: ['titre', 'champ'], ajouter_enigme: ['enigme'],
   texte_page: ['id', 'valeur'], storyboard: ['id', 'valeur'], touche: ['id'], ajouter_element: ['sorte'], plan: ['pieces'], enigme_page: ['enigme'], remplir_enigme: ['enigme'], ambiance: ['son'], ranger: []};
 const CHAMPS_OP = {personnage: ['age', 'role', 'rang', 'allure', 'nom'], style: ['graphique', 'palette', 'epoque', 'lumiere', 'notes'], concept: ['principe', 'ambianceTexte', 'joueurs', 'difficulte', 'genres'],
@@ -9209,6 +9221,10 @@ function validerOps(j, o, p){   // V104 : une réponse mal formée n'est jamais 
     if((x.op === 'renommer' && x.de && !persoDe(j, x.de)) || (x.op === 'personnage' && x.nom && !persoDe(j, x.nom)) || (x.op === 'precision' && x.nom && !persoDe(j, x.nom))) E.push(n + ' : le personnage « ' + (x.de || x.nom) + ' » n’est pas dans le jeu');
     if(x.op === 'tableau' && x.titre && !H.tableaux.some(t => memeNom(t.titre, x.titre)) && !(j.pages || []).some(q => memeNom(q.nom, x.titre))) E.push(n + ' : le tableau « ' + x.titre + ' » n’existe pas');
     if(x.op === 'enigme' && x.titre && !H.enigmes.some(e => memeNom(e.titre, x.titre))) E.push(n + ' : l’énigme « ' + x.titre + ' » n’existe pas');
+    if(x.op === 'ouvrir' && /^(piece|360)$/.test(x.quoi) && !lieuNomme(x.nom)) E.push(n + ' : le lieu « ' + (x.nom || '') + ' » n’existe pas (lieux : ' + lieuxChatGPT().map(l => l.nom).join(', ') + ')');
+    if(x.op === 'ouvrir' && x.quoi === 'page' && !(j.pages || []).concat(j.cote || []).some(q => memeNom(q.nom, x.nom || ''))) E.push(n + ' : la page « ' + (x.nom || '') + ' » n’existe pas');
+    if(x.op === 'ouvrir' && !/^(plan|piece|360|page)$/.test(x.quoi)) E.push(n + ' : « quoi » vaut plan, piece, 360 ou page');
+    if(x.op === 'indice_piece'){ const g = lieuNomme(x.piece); if(!g) E.push(n + ' : le lieu « ' + x.piece + ' » n’existe pas (lieux : ' + lieuxChatGPT().map(l => l.nom).join(', ') + ')'); else if(!est3D(g.chap)) E.push(n + ' : « ' + g.nom + ' » n’a pas encore sa maquette 3D (il faut d’abord la faire : environ 1,50 $)'); }
     if(x.op === 'preparer_personnage' && x.nom && !persoDe(j, x.nom)) E.push(n + ' : le personnage « ' + x.nom + ' » n’est pas dans le jeu');
     if(x.op === 'corriger' && x.ou && x.de && !corrigerDans(j, x.ou, x.de, x.vers, true)) E.push(n + ' : le passage « ' + String(x.de).slice(0, 60) + ' » n’est pas dans « ' + x.ou + ' »');   // V110.1
     const md = x.op === 'ajouter_enigme' || x.op === 'enigme_page' ? (x.enigme || {}).modele : x.op === 'enigme' && x.champ === 'modele' ? x.valeur : '';
@@ -9264,7 +9280,9 @@ function annulerIA(id){ const a = ANNULS[id]; if(!a) return false; const j = tro
 function appliquerOps(j, ops, p){   // V104 : tout ou rien : une erreur au milieu, et le jeu revient comme avant ; rend la liste claire de ce qui a changé et où
   const H = histDe(j), faits = [], avant = JSON.stringify(j), avantF = JSON.stringify(P.personnages);
   try{ ops.forEach(x => {
-    if(x.op === 'preparer_personnage'){ const h = H.personnages.find(y => memeNom(y.nom, x.nom)); if(h){ if(String(x.tenue || '').trim()) h.tenue = String(x.tenue).trim();   // V123.53 : la tenue reste dans le jeu
+    if(x.op === 'ouvrir'){ const g = lieuNomme(x.nom); setTimeout(() => mainsAtelier(j, x, g), 300); faits.push(x.quoi === 'plan' ? 'J’ouvre le plan' : x.quoi === 'page' ? 'J’ouvre la page « ' + x.nom + ' »' : 'J’ouvre « ' + (g ? g.nom : x.nom) + ' »' + (x.quoi === '360' ? ' en 360°' : '')); }
+    else if(x.op === 'indice_piece'){ const g = lieuNomme(x.piece); setTimeout(() => mainsAtelier(j, x, g), 300); faits.push('« ' + g.nom + ' » : je demande à l’IA de la pièce d’y poser ' + x.quoi + (x.texte ? ' (indice : ' + x.texte + ')' : '')); }
+    else if(x.op === 'preparer_personnage'){ const h = H.personnages.find(y => memeNom(y.nom, x.nom)); if(h){ if(String(x.tenue || '').trim()) h.tenue = String(x.tenue).trim();   // V123.53 : la tenue reste dans le jeu
         setTimeout(() => preparerPerso(j, h, true), 400); faits.push(h.nom + ' : sa tenue est gardée dans le jeu ; ChatGPT fait ses 41 images (' + PREP_COUT + '), rangées dans ses cases, ses chapitres et sa planche'); } }
     else if(x.op === 'corriger'){ const k = corrigerDans(j, x.ou, x.de, x.vers); faits.push('« ' + String(x.de).slice(0, 60) + ' » → « ' + String(x.vers).slice(0, 60) + ' » dans « ' + x.ou + ' »' + (k > 1 ? ' (' + k + ' endroits)' : '')); }   // V110.1
     else if((x.op === 'renommer' && bloqueFam(j, x.de)) || (x.op === 'personnage' && bloqueFam(j, x.nom))){ faits.push('« ' + (x.de || x.nom) + ' » est un personnage de la famille - ami : je n’y touche pas'); }   // V110 : le garde-fou, même si la demande passe
