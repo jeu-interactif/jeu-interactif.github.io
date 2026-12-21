@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 132800;
+const V_ATELIER = 132900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -8106,7 +8106,7 @@ function construireMaq(S){ const w = Math.min(40, +S.w || 8), h = Math.min(40, +
   (S.ouvertures || []).forEach(o => { gr++; const T = String(o.type || 'autre').toLowerCase(), N = String(o.nom || T).toUpperCase().slice(0, 22), mur = +o.mur || 1, L = Math.max(.1, +o.largeur || 1), H = Math.max(.1, +o.hauteur || 1.5), b0 = Math.max(0, +o.bas || 0), e = Math.max(.04, Math.min(1.2, +o.saillie || (T === 'cheminee' ? .5 : .06))), d = Math.max(0, +o.depuis || 0), c = hex(o.c, COUL_MQ[T] || COUL_MQ.autre);
     const pose = (dd, ll, ee, cc, nn, zz, hh) => { if(mur === 1) bx(nn, dd, 0, zz, ll, ee, hh, cc, gr); else if(mur === 3) bx(nn, w - dd - ll, h - ee, zz, ll, ee, hh, cc, gr); else if(mur === 2) bx(nn, w - ee, dd, zz, ee, ll, hh, cc, gr); else bx(nn, 0, h - dd - ll, zz, ee, ll, hh, cc, gr); };
     if(T === 'fenetre'){ pose(d, L, e, '#5a3d24', N, b0, H); pose(d + .07, L - .14, e + .015, c, N, b0 + .07, H - .14); pose(d + L / 2 - .03, .06, e + .03, '#5a3d24', N, b0 + .07, H - .14); }
-    else if(T === 'porte'){ pose(d - .06, L + .12, e, '#4a2e18', N, 0, Math.min(z, H + .06)); pose(d, L, e + .02, c, N, 0, H); }
+    else if(T === 'porte'){ pose(d - .06, L + .12, e, '#4a2e18', N, b0, Math.min(z - b0, H + .06)); pose(d, L, e + .02, c, N, b0, H); }   // V124.89 : une porte d'étage (bas = 4) reste à l'étage
     else pose(d, L, e, c, N, b0, H); });
   (S.meubles || []).slice(0, 220).forEach(m => { gr++; const T = String(m.type || 'bloc').toLowerCase(), N = String(m.nom || T).toUpperCase().slice(0, 22), x = +m.x || 0, y = +m.y || 0, l = Math.max(.03, +m.l || .5), p = Math.max(.03, +m.p || .5), z0 = Math.max(0, +m.z || 0), c = hex(m.c, COUL_MQ[T] || COUL_MQ.bloc), f = String(m.face || 'S').toUpperCase();
     let t = Math.max(.02, +m.t || .75); const pieds = (hp, e) => { [[x, y], [x + l - e, y], [x, y + p - e], [x + l - e, y + p - e]].forEach(([a, b]) => bx(N, a, b, z0, e, e, hp, c, gr)); };
@@ -8121,7 +8121,8 @@ function construireMaq(S){ const w = Math.min(40, +S.w || 8), h = Math.min(40, +
     else if(T === 'tapis'){ bx(N, x, y, 0, l, p, .02, c, gr); }
     else bx(N, x, y, z0, l, p, t, c, gr); });
   const dedans = q => B.some(b => q[0] > b.x - .15 && q[0] < b.x + b.l + .15 && q[1] > b.y - .15 && q[1] < b.y + b.h + .15 && q[2] > b.z && q[2] < b.z + b.t);
-  const cam = (x, y, dir, dx, dy) => { let k = 0; while(dedans([x, y, 1.6]) && k++ < 40){ x += dx * .1; y += dy * .1; } return {x: +x.toFixed(2), y: +y.toFixed(2), z: 1.6, dir, p: -4, fov: 84}; };
+  const libre = (x, y, dx, dy) => { for(let d = 0; d <= 3; d += .25) if(dedans([x + dx * d, y + dy * d, 1.6]) || dedans([x + dx * d, y + dy * d, 2.4])) return false; return true; };   // V124.88 : la vue n'est pas bouchée dans les 3 premiers mètres (le dos d'un escalier, une armoire)
+  const cam = (x, y, dir, dx, dy) => { let k = 0; const L = Math.abs(dx) ? w : h; while((dedans([x, y, 1.6]) || (!libre(x, y, dx, dy) && k * .1 < L * .6)) && k++ < 400){ x += dx * .1; y += dy * .1; } return {x: +x.toFixed(2), y: +y.toFixed(2), z: 1.6, dir, p: -4, fov: 84}; };
   return {nom: S.nom || '', w, h, z, ratio: 1.5, matieres: String(S.matieres || ''), legende: String(S.legende || ''), sol: S.sol, cotes: {1: cam(w / 2, h - .4, 0, 0, -1), 2: cam(.4, h / 2, 90, 1, 0), 3: cam(w / 2, .4, 180, 0, 1), 4: cam(w - .4, h / 2, 270, -1, 0)}, pano: centrePano(B, w, h), blocs: B}; }
 function centrePano(B, w, h){   // le point du 360° : le plus près du milieu, à 0,6 m au moins de tout meuble (pas au-dessus d'une table, pas collé à une lanterne)
   const O = B.filter(b => b.z < 2.1 && b.t > .03), dist = (x, y) => Math.min(9, ...O.map(b => Math.hypot(Math.max(b.x - x, 0, x - b.x - b.l), Math.max(b.y - y, 0, y - b.y - b.h))));
