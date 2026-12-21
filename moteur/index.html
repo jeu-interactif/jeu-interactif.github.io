@@ -210,7 +210,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 .el.rep-non{display:none!important}   /* V79 : réparti sur un autre téléphone */
 .pano-trouve{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #f3d27a;border-radius:50%;pointer-events:none;z-index:6;animation:panoTr .9s ease-out forwards}@keyframes panoTr{to{transform:scale(4);opacity:0}}
 .pano-carte{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:7;max-width:min(86%,420px);padding:12px 16px;border-radius:14px;background:rgba(20,28,26,.88);border:1px solid rgba(243,210,122,.6);color:#fff;font:15px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45);transition:opacity .5s}.pano-carte.part{opacity:0}.pano-carte b{display:block;font-size:16px;color:#f3d27a}.pano-carte p{margin:6px 0 0}.pano-carte p:empty{display:none}.pano-carte small{display:block;margin-top:6px;opacity:.7;font-size:12px}
-</style>
+.plz{position:absolute;inset:0;width:100%;height:100%;display:block}.plz-z{cursor:pointer}.plz-z rect,.plz-z ellipse{fill:rgba(255,214,120,.06);stroke:rgba(255,224,150,.95);stroke-width:5;stroke-dasharray:16 9;animation:plzb 2.6s ease-in-out infinite}.plz-z:hover rect,.plz-z:hover ellipse{fill:rgba(255,214,120,.28)}.plz-z text{fill:#fff;font-family:Georgia,serif;font-weight:600;paint-order:stroke;stroke:rgba(30,20,10,.75);stroke-width:6;pointer-events:none}@keyframes plzb{50%{stroke-opacity:.45}}.p360-img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain}</style>
 </head>
 <body>
 <div id="scene" role="main"></div>
@@ -414,6 +414,18 @@ function panoPermission(){ if(PANO.demande) return; PANO.demande = true; const D
 /* V124.52 (Luc : « on choisit la photo des 4 plans […] il y aura le logo, un joli dessin 360 degrés […] quand on clique, on tombe directement sur la page qui permet les rotations […]
    une touche recentrer en bas à droite et la touche fermer […] si on revient en arrière […] on retourne sur la page du jeu ») */
 const LOGO360 = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="rgba(10,16,15,.55)" stroke="#f3d27a" stroke-width="2.5"/><ellipse cx="32" cy="32" rx="22" ry="8" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M50 26l4 6-7 1" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="23" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="12" fill="#fff">360°</text></svg>';
+function planPoser(o, el, src){ const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'plz'); sv.setAttribute('viewBox', '0 0 1536 1024'); sv.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  const i = document.createElementNS(NS, 'image'); i.setAttribute('href', src); i.setAttribute('width', 1536); i.setAttribute('height', 1024); sv.appendChild(i);
+  (el.zones || []).forEach(z => { const a = (el.acces || {})[z.id], ph = a && a.image && (JEU.images || {})[a.image]; if(!ph || !ph.src) return;
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'plz-z'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', 'Entrer : ' + z.nom);
+    const X = z.x * 15.36, Y = z.y * 10.24, L = z.l * 15.36, H = z.h * 10.24, f = document.createElementNS(NS, z.forme === 'ronde' ? 'ellipse' : 'rect');
+    if(z.forme === 'ronde'){ f.setAttribute('cx', X + L / 2); f.setAttribute('cy', Y + H / 2); f.setAttribute('rx', L / 2); f.setAttribute('ry', H / 2); } else { f.setAttribute('x', X); f.setAttribute('y', Y); f.setAttribute('width', L); f.setAttribute('height', H); f.setAttribute('rx', 10); }
+    const t = document.createElementNS(NS, 'text'); t.setAttribute('x', X + L / 2); t.setAttribute('y', Y + H / 2); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'middle'); t.setAttribute('font-size', Math.max(22, Math.min(40, L / Math.max(6, z.nom.length) * 1.7))); t.textContent = z.nom;
+    g.appendChild(f); g.appendChild(t); g.addEventListener('click', ev => { if(edition) return; ev.stopPropagation(); if(a.pano || ph.pano) ouvrir360(ph.src, ph.indices); else ouvrirPhoto(ph.src); }); sv.appendChild(g); });
+  o.n.prepend(sv); }
+function ouvrirPhoto(src){ document.querySelectorAll('.p360-voile').forEach(x => x.remove());   // V124.63 : une photo d'une pièce du plan, en grand
+  const v = document.createElement('div'); v.className = 'p360-voile'; const im = document.createElement('img'); im.className = 'p360-img'; im.alt = ''; im.src = src; v.appendChild(im);
+  v.insertAdjacentHTML('beforeend', '<button type="button" class="p360-x" aria-label="Fermer">✕</button>'); document.body.appendChild(v); v.querySelector('.p360-x').onclick = () => v.remove(); }
 function ouvrir360(src, indices){ document.querySelectorAll('.p360-voile').forEach(x => x.remove());
   const v = document.createElement('div'); v.className = 'p360-voile'; const n = document.createElement('div'); n.className = 'p360-n'; v.appendChild(n);
   v.insertAdjacentHTML('beforeend', '<button type="button" class="p360-x" aria-label="Fermer">✕</button><button type="button" class="p360-c">⊙ Recentrer</button>');
@@ -518,13 +530,14 @@ function contenuImage(o, el){
   const son = !!(el.son && ((im && im.type === 'video') || ap) && !edition);   // V35 : une vidéo avec le son, une fois (dans l'atelier, en « Modifier » : muette, en boucle)
   const une = !son && !edition && ((!!im && im.type === 'video') || !!ap) && finAuto(pageCourante());   // V74 : sur un tableau qui se ferme tout seul, la vidéo se joue une fois (la porte s'ouvre, puis reste ouverte)
   const auto = son && videosIci();   // V58 : à plusieurs, seulement sur le téléphone des vidéos ; sur les autres, à la demande (▶)
-  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son, auto, une, el.vue360 || '', el.photo360 || ''])  : ap ? JSON.stringify(['apercu', ap.src || '', ap.quand || '', ap.plans.length, son, auto, une]) : 'aucune';
+  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son, auto, une, el.vue360 || '', el.photo360 || '', el.planLieux ? JSON.stringify([el.zones, el.acces]) : ''])  : ap ? JSON.stringify(['apercu', ap.src || '', ap.quand || '', ap.plans.length, son, auto, une]) : 'aucune';
   if(o.cle !== cle){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
     o.n.querySelectorAll('canvas,img,video,.anim,.ecouter,.vid-ailleurs').forEach(x => { if(x.pause) try{ x.pause(); }catch(e){} x.remove(); }); clearTimeout(o.tSon);
     o.cle = cle;
     const ph = el.vue360 === 'sphere' && el.photo360 && (JEU.images || {})[el.photo360];
-    if(im && im.type === 'photo' && im.src && ph && ph.src){ const i = document.createElement('img'); i.alt = ''; i.src = ph.src; i.draggable = false; o.n.prepend(i);   // V124.52 : la photo d'un côté, son logo 360°, le 360° s'ouvre en la touchant
+    if(el.planLieux && im && im.src) planPoser(o, el, im.src);   // V124.63 : le plan des lieux, ses pièces accessibles
+    else if(im && im.type === 'photo' && im.src && ph && ph.src){ const i = document.createElement('img'); i.alt = ''; i.src = ph.src; i.draggable = false; o.n.prepend(i);   // V124.52 : la photo d'un côté, son logo 360°, le 360° s'ouvre en la touchant
       const b = document.createElement('button'); b.type = 'button'; b.className = 'p360-logo'; b.setAttribute('aria-label', 'Regarder tout autour (360°)'); b.innerHTML = LOGO360; o.n.appendChild(b);
       const ouvrir = ev => { if(edition) return; ev.stopPropagation(); ouvrir360(im.src, im.indices); }; b.onclick = ouvrir; i.onclick = ouvrir; }
     else if(im && im.type === 'photo' && im.src && el.vue360) panoPoser(o, im.src, el.vue360 === 'sphere', el.vue360 === 'large', im.indices);   // V123.12 : panoramique ou 360°
@@ -2018,7 +2031,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12452';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12463';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

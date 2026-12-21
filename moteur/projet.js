@@ -19,7 +19,8 @@ const imagesTouches = p => (p.elements || []).filter(e => e.type === 'touche' &&
 const imagesVoix = p => (p.elements || []).filter(e => e.type === 'texte' && !e.cote && e.enreg).map(e => ({type: 'image', image: e.enreg}));   // V61 : la voix enregistrée d'un texte
 const imagesSons = p => (p.sons || []).map(x => x && x.son).concat([(p.transition || {}).son]).filter(v => v && !/^[ae]:/.test(v)).map(id => ({type: 'image', image: id}));   // V63 : ses fonds sonores, le son du passage
 const imagesEnvoi = p => window.Enigmes && Enigmes.imagesFen ? (p.elements || []).filter(e => e.type === 'image' && !e.cote && e.envoi).flatMap(e => [...Enigmes.imagesFen({envoi: e.envoi}, new Set())]).map(id => ({type: 'image', image: id})) : [];   // V95 : la fenêtre d'une vidéo envoyée
-const images360 = p => (p.elements || []).filter(e => e.type === 'image' && !e.cote && e.photo360).map(e => ({type: 'image', image: e.photo360}));   // V124.52 : la photo d'un côté qui ouvre le 360°
+const images360 = p => (p.elements || []).filter(e => e.type === 'image' && !e.cote && e.photo360).map(e => ({type: 'image', image: e.photo360}))
+  .concat(...(p.elements || []).filter(e => e.type === 'image' && !e.cote && e.acces).map(e => Object.values(e.acces).filter(x => x && x.image).map(x => ({type: 'image', image: x.image}))));   // V124.63 : ce qu'ouvrent les pièces du plan   // V124.52 : la photo d'un côté qui ouvre le 360°
 const imagesPage = (P, p, j) => imagesEnigme(p).concat(imagesPersos(P, p, j), imagesTouches(p), imagesVoix(p), imagesSons(p), imagesEnvoi(p), images360(p));
 // enLigne : le jeu fini (ses photos dans son dossier, sans les pages mises de côté) ; sinon : le moteur est dans moteur/, les photos de l'atelier dans ../atelier/images/
 function resoudre(P, j, enLigne, apercuSrc, opts){
