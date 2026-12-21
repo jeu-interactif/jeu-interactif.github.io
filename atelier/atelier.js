@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 132900;
+const V_ATELIER = 133000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -13542,11 +13542,18 @@ async function envoyerTravail(){
     montrerEtat();
   }
 }
+function diagLecture(pb, travail, ici, choisi){   // V124.90 : un bandeau rouge qui reste, avec la cause exacte
+  let t = '';
+  if(pb) t = 'Cet appareil n’a pas pu lire ton travail enregistré sur le site (' + pb + '). Il montre sa propre copie, peut-être ancienne.';
+  else if(travail && choisi === ici && temps(ici) > temps(travail)) t = '';
+  const old = document.getElementById('diagLecture'); if(old) old.remove(); if(!t) return;
+  const d = document.createElement('div'); d.id = 'diagLecture'; d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#7a1f1f;color:#fff;padding:12px 44px 12px 14px;border-radius:10px;font:15px/1.35 system-ui,sans-serif;box-shadow:0 4px 18px #0008';
+  d.textContent = t; const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.style.cssText = 'position:absolute;right:8px;top:8px;background:none;border:0;color:#fff;font-size:20px'; x.onclick = () => d.remove(); d.appendChild(x); document.body.appendChild(d); }
 async function synchroniser(){   // au retour sur l'atelier, ou quand la clé arrive : l'autre appareil a-t-il avancé ?
   if(!cle || envoiEnCours) return;
   tSynchro = Date.now();
   let o = null;
-  try{ o = await lireTravail(); }catch(r){ return; }
+  try{ o = await lireTravail(); }catch(r){ try{ diagLecture(r && r.status ? 'code ' + r.status + (r.status === 401 ? ' : la clé est refusée (expirée ou effacée)' : '') : 'réseau', null, null, null); }catch(e){} return; }
   if(!o || o.format !== 3){ prevoirEnvoi(true); return; }
   const q = completer(o), sq = sansDates(q), vu = lireVu();
   if(sq === sansDates(P)){ envoye = sq; marquerVu(P.modifie, P); if(ennuiEnvoi){ ennuiEnvoi = ''; montrerEtat(); } return; }
@@ -14138,8 +14145,9 @@ async function charger(){
   if(!ici) try{ if(localStorage.getItem(K_IDB)){ const b = await IDB.lire(K_BROUILLON); const o = b ? JSON.parse(b) : null; if(o && o.format === 3 && (!ici || ici.format !== 3 || temps(o) >= temps(ici))) ici = o; } }catch(e){}   // V110 : la copie d'IndexedDB, quand celle du navigateur n'a plus eu la place
   if(!ici || ici.format !== 3) ici = null;
   else if(!('modifie' in ici)) ici.modifie = AVANT_V11;   // gardé par la V10 : c'est le travail en cours de cet appareil
+  let pbLecture = cle ? '' : 'pas de clé';   // V124.90 (Luc, 21/12 : son téléphone ne montrait pas le travail de l'ordinateur, sans rien dire) : un échec de lecture se dit
   if(cle){
-    try{ travail = await lireTravail(); }catch(e){}
+    try{ travail = await lireTravail(); if(!travail) pbLecture = 'rien trouvé sur le site'; }catch(e){ pbLecture = e && e.status ? 'code ' + e.status + (e.status === 401 ? ' : la clé est refusée (expirée ou effacée)' : e.status === 403 ? ' : la clé n’a pas le droit, ou trop de demandes' : '') : 'réseau : ' + String(e && e.message || e).slice(0, 80); }
     try{ site = await lireDistant(FICHIER, 'main'); }catch(e){}
   }
   if(!site){ try{ const r = await fetch('atelier.json', {cache: 'no-store'}); if(r.ok) site = await r.json(); }catch(e){} }
@@ -14149,6 +14157,7 @@ async function charger(){
   let choisi = ici || travail || site;
   [travail, site].forEach(o => { if(o && temps(o) > temps(choisi)) choisi = o; });
   P = completer(choisi); dernier = sansDates(P); charge = true; prevoirComptes(); semerJeanoClaude();
+  try{ diagLecture(pbLecture, travail, ici, choisi); }catch(e){}
   try{   // une nouvelle version de l'atelier : une copie de sécurité du travail de cet appareil, au cas où
     const V = +($('marqueV') ? $('marqueV').textContent.replace(/\D+/g, '') : 0), v0 = +localStorage.getItem('atelier-version') || 0;
     if(V && v0 !== V){ if(ici && (ici.jeux || []).length) garderSecurite(ici, 'ton travail juste avant la V' + V); localStorage.setItem('atelier-version', String(V)); }
