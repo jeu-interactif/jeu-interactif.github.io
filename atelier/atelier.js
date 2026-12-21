@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 135900;
+const V_ATELIER = 136000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -2667,8 +2667,13 @@ $('jeuTitre').onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preve
 $('jeuNom').onclick = () => { if(titreJeuVu()) choisirOnglet('jeu'); else listeJeux(); };
 /* V124.109 (Luc, 21/12 : « sur le bandeau supérieur, on va marquer le titre du jeu […] au lieu de la touche Pour Jeano, cette touche aura comme titre Construction » ;
    « Le mot Les jeux, c'est aussi une touche qui permet de changer de jeu […] tomber sur la même page que Choisir un autre jeu ») */
-function majNomJeu(j){ j = j || jeuCourant(); const n = j ? (j.nom || 'Sans nom') : ''; $('jeuNom').textContent = 'Construction'; $('jeuNom').title = n; const m = $('marqueJeu'); if(m){ m.textContent = n; m.title = n; } document.title = n ? n + ' — Atelier' : 'Atelier — jeux interactifs'; }
+function majNomJeu(j){ j = j || jeuCourant(); const n = j ? (j.nom || 'Sans nom') : ''; $('jeuNom').textContent = 'Construction'; $('jeuNom').title = n; const m = $('marqueJeu'); if(m && document.activeElement !== m){ m.textContent = n; m.title = n + ' (touche pour le renommer)'; } document.title = n ? n + ' — Atelier' : 'Atelier — jeux interactifs'; }
 function listeJeux(){ ouvrirChoixJeux(); }
+/* V124.120 : le nom du jeu s'écrit sur le titre du bandeau (plus de grand titre à droite) */
+(() => { const m = $('marqueJeu'); if(!m) return;
+  m.oninput = () => { const j = jeuCourant(); if(!j) return; j.nom = m.textContent.replace(/\s+/g, ' ').trimStart(); changer(false); $('jNomTxt').textContent = j.nom; renommerSide && renommerSide(j); };
+  m.onkeydown = ev => { if(ev.key === 'Enter' || ev.key === 'Escape'){ ev.preventDefault(); m.blur(); } };
+  m.onblur = () => { const j = jeuCourant(); if(!j) return; const v = (j.nom || '').trim() || 'Sans nom'; if(v !== j.nom){ j.nom = v; changer(false); } majNomJeu(j); }; })();
 function listeJeuxAncienne(){
   const r = (titreJeuVu() ? $('jeuTitre') : $('jeuNom')).getBoundingClientRect();
   ouvrirCtx(P.jeux.map(j => `<button type="button" role="menuitemradio" aria-checked="${j.id === sel.jeu}" data-a="j:${esc(j.id)}"><i aria-hidden="true">${j.id === sel.jeu ? '✓' : ''}</i>${esc(j.nom || 'Sans nom')}</button>`).join('')
