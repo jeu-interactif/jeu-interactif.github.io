@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 137100;
+const V_ATELIER = 137200;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7488,7 +7488,7 @@ const PLAN_IA = ['Tu es l’architecte de l’atelier de jeux de Luc. Tu dessine
   '« rot » = la direction du plan vers laquelle REGARDE la photo 1 « Le fond » : 0 = vers le nord (le mur du fond est au nord, l’entrée au sud), 90 = vers l’est, 180 = vers le sud, 270 = vers l’ouest. Choisis rot pour que la pièce s’emboîte bien, et place ses portes et fenêtres en conséquence (photo 2 = le mur à droite quand on regarde le fond).',
   'Les meubles d’une pièce (pas pour celles qui ont une maquette donnée, ni pour les couloirs, escaliers et extérieurs ; 6 au plus, les plus gros) : dans le repère de la pièce vue depuis l’entrée : x de 0 (mur gauche, photo 4) à la largeur du mur du fond, y de 0 (mur du fond, photo 1) à la profondeur ; x, y = coin, l = largeur, h = profondeur, tels qu’on les voit sur les photos (tables, bureaux, bibliothèques, lits, cheminée, tapis…).',
   'Réponds UNIQUEMENT par UN SEUL bloc ```json``` compact (aucune explication, aucun commentaire, nombres à une décimale au plus, 40 décors au plus, une ligne par pièce) :',
-  'LES NIVEAUX (aucune limite : une maison, un château, un immeuble de dix niveaux…) : « etages » les nomme du plus BAS au plus HAUT, par ex. ["Sous-sol", "Rez-de-chaussée", "Niveau 1", "Niveau 2"] ; « etage » d’une pièce = sa place dans cette liste (0 = le plus bas) ; « rdc » = la place du rez-de-chaussée (les extérieurs y sont). Mets autant de niveaux que l’histoire en demande (caves, sous-sols, combles…).',
+  'LES NIVEAUX (aucune limite : une maison, un château, un immeuble de dix niveaux…) : « etages » les nomme du plus BAS au plus HAUT, par ex. ["Sous-sol", "Rez-de-chaussée", "Niveau 1", "Niveau 2"] ; « etage » d’une pièce = sa place dans cette liste (0 = le plus bas) ; « rdc » = la place du rez-de-chaussée (les extérieurs y sont). Mets autant de niveaux que l’histoire en demande (caves, sous-sols, combles…). Un SOUS-SOL est sous le bâtiment, jamais sous un jardin : ses murs reprennent ceux du rez-de-chaussée au-dessus, son escalier est exactement sous celui qui y descend ; il ne se voit pas de dehors.',   // V124.132 (Luc : « le sous-sol corrobore avec l'alignement des escaliers et des murs »)
   '{"nom": "…", "etages": ["Rez-de-chaussée"], "rdc": 0, "pieces": [{"id": "p1", "nom": "Le nom du lieu", "chap": "l’id du lieu donné, ou \\"\\" pour un lieu que tu ajoutes", "sorte": "piece|couloir|escalier|dehors", "forme": "rect|ronde|octogone|libre", "contour": [[0,0],[0,0]] (seulement pour « libre »), "rot": 0, "etage": 0, "x": 0, "y": 0, "l": 0, "h": 0, "sol": "…", "meubles": [{"nom": "TABLE", "x": 0, "y": 0, "l": 0, "h": 0}]}],',
   ' "portes": [{"piece": "p1", "mur": "N|E|S|O", "d": 0, "largeur": 1, "vers": "p2 ou dehors"}], "fenetres": [{"piece": "p1", "mur": "N|E|S|O", "d": 0, "largeur": 1.1}],',
   ' "decors": [{"type": "colonne|escalier|fontaine|statue|arche|cheminee|bassin|arbre|buisson|massif|haie|allee|banc", "etage": 0, "x": 0, "y": 0, "l": 0, "h": 0, "sens": "N|E|S|O (le sens où l’on MONTE)", "points": [[0,0],[0,0]] (pour allee, haie, massif : le tracé, en mètres dans le plan), "largeur": 1.8 (allee 1,2 à 3 m ; haie 0,8 m)}], "note": "en deux phrases : comment on circule"}',
@@ -7600,10 +7600,18 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) retu
   if(A && (A.pieces || []).length && !PLAN.maqOk){ PLAN.maqOk = true; Promise.all(A.pieces.filter(p => p.chap).map(p => maqPlan(p.chap))).then(() => rendrePlan()); }
   const nb = lieuxChatGPT().length;
   if(!A || !(A.pieces || []).length){ z.innerHTML = PLAN.en ? `<p class="plan-aide">⏳ ${esc(PLAN.en)}</p>` : '<p class="plan-aide">Le plan apparaîtra ici.</p>'; return; }   // V124.67 (Luc : « le but est d'alléger au maximum ») : à droite, seulement le plan
-  const E = A.etages.length > 1 ? `<div class="plan-et">${A.etages.map((n, i) => `<button type="button" class="petit${i === PLAN.et ? ' on' : ''}" data-planet="${i}">${esc(n)}</button>`).join('')}</div>` : '';
+  const E = `<div class="plan-et">${A.etages.length > 1 || A.pieces.some(p => p.sorte !== 'dehors') ? A.etages.map((n, i) => `<button type="button" class="petit${i === PLAN.et && !PLAN.vue ? ' on' : ''}" data-planet="${i}">${esc(n)}</button>`).join('') : ''}<button type="button" class="petit${PLAN.vue ? ' on' : ''}" data-planet="vue">🏰 Vue générale</button></div>`;   // V124.132 (Luc : « une touche à côté de niveau 2, vue générale […] voir le bâtiment vu de dehors et les photos »)
   const sel = A.pieces.find(p => p.id === PLAN.sel), V = verifPlan(A);
   z.classList.toggle('plan-plein', PLAN.grand);   // V124.75 : le plan en grand, pour les gestes au doigt
   const GR = `<button type="button" class="petit plan-grand-b" data-plang="grand">${PLAN.grand ? '✕ Fermer le grand plan' : '⛶ En grand'}</button>`;
+  const BATH = `
+    <h3 class="plan-t">Le bâtiment vu de dehors</h3>
+    ${A.dehors && Object.keys(A.dehors).length ? `<div class="plan-bat">${VUES_BAT.filter(v => A.dehors[v[0]]).map(v => { const x = trouver(P.images, A.dehors[v[0]]); return x ? `<figure><img alt="" src="${esc(srcImage(x))}"><figcaption>${esc(v[1])}</figcaption></figure>` : ''; }).join('')}</div>` : '<p class="plan-aide">Tiré du plan : chaque lieu devient un volume, avec ses toits, ses fenêtres, ses portes et les jardins autour. ChatGPT le repeint vu de dehors, pour l’image principale du jeu.</p>'}
+    <div class="plan-dem"><button type="button" class="petit" data-plan="batmaq">🧱 Voir la maquette (gratuit)</button><button type="button" class="petit" data-plan="bat"${BAT.en || PLAN.en ? ' disabled' : ''}>${BAT.en ? '⏳ ' + esc(BAT.en) : (() => { const m = VUES_BAT.filter(v => !trouver(P.images, (A.dehors || {})[v[0]])).length; return m === 5 ? '🏰 ChatGPT le peint (5 vues, ~0,35 $)' : m ? '🎨 Peindre ' + (m > 1 ? 'les ' + m + ' vues qui manquent' : 'la vue qui manque') + ' (~' + (m * .07).toFixed(2).replace('.', ',') + ' $)' : '↻ Le repeindre (5 vues, ~0,35 $)'; })()}</button></div>
+    ${A.dehors && A.dehors.face ? `<div class="plan-dem"><button type="button" class="petit" data-plan="bat3d"${BAT.en || PLAN.en ? ' disabled' : ''}>🧊 ${A.bat3d ? 'Le refaire' : 'Le faire'} en 3D avec Tripo (~0,28 $ de ChatGPT + des crédits Tripo)</button></div>` : ''}
+    ${A.bat3d ? '<div class="plan-3d" id="planBat3D"></div>' : ''}
+    <div class="plan-bat" id="planBatMaq"></div>`;
+  if(PLAN.vue){ z.classList.remove('plan-plein'); z.innerHTML = E + BATH; return; }
   z.innerHTML = `${E}${GR}<div class="plan-boite">${svgPlan(A, PLAN.et, {gestes: true})}</div>
     <div class="plan-gestes">${sel ? `<b>« ${esc(sel.nom)} »</b><small>${sel.l} × ${sel.h} m · glisse-la, tire le rond pour l’agrandir · dis à Claude ce qu’il faut changer pour elle</small><button type="button" class="petit" data-plang="retirer">${PLAN.retirer === sel.id ? '🗑 Oui, la retirer' : '🗑 Retirer'}</button><button type="button" class="petit" data-plang="lacher">✕</button>` : '<small>Touche une pièce pour la déplacer, l’agrandir, ou en parler à Claude.</small>'}${PLAN.hist.length ? '<button type="button" class="petit" data-plang="annuler">↶ Annuler mon geste</button>' : ''}</div>
     ${V.length ? `<div class="plan-verif"><b>⚠ À corriger avant de peindre</b>${V.map(t => `<span>• ${esc(t)}</span>`).join('')}<button type="button" class="petit" data-plang="corriger"${PLAN.en ? ' disabled' : ''}>✏ Claude les corrige (~0,15 $)</button></div>` : ''}
@@ -7612,12 +7620,7 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) retu
     <h3 class="plan-t">Le plan peint par ChatGPT</h3>
     ${im ? `<div class="plan-peint"><img alt="" src="${esc(srcImage(im))}">${svgPlan(A, PLAN.et, {etiquettes: true})}</div>` : ''}
     <button type="button" class="petit" data-plan="peindre"${PLAN.en ? ' disabled' : ''}>${PLAN.en === 'peint' ? '⏳ ChatGPT peint le plan… (environ 1 min)' : im ? '↻ Le repeindre (~0,07 $)' : '🎨 ChatGPT le peint (~0,07 $)'}</button>
-    <h3 class="plan-t">Le bâtiment vu de dehors</h3>
-    ${A.dehors && Object.keys(A.dehors).length ? `<div class="plan-bat">${VUES_BAT.filter(v => A.dehors[v[0]]).map(v => { const x = trouver(P.images, A.dehors[v[0]]); return x ? `<figure><img alt="" src="${esc(srcImage(x))}"><figcaption>${esc(v[1])}</figcaption></figure>` : ''; }).join('')}</div>` : '<p class="plan-aide">Tiré du plan : chaque lieu devient un volume, avec ses toits, ses fenêtres, ses portes et les jardins autour. ChatGPT le repeint vu de dehors, pour l’image principale du jeu.</p>'}
-    <div class="plan-dem"><button type="button" class="petit" data-plan="batmaq">🧱 Voir la maquette (gratuit)</button><button type="button" class="petit" data-plan="bat"${BAT.en || PLAN.en ? ' disabled' : ''}>${BAT.en ? '⏳ ' + esc(BAT.en) : (() => { const m = VUES_BAT.filter(v => !trouver(P.images, (A.dehors || {})[v[0]])).length; return m === 5 ? '🏰 ChatGPT le peint (5 vues, ~0,35 $)' : m ? '🎨 Peindre ' + (m > 1 ? 'les ' + m + ' vues qui manquent' : 'la vue qui manque') + ' (~' + (m * .07).toFixed(2).replace('.', ',') + ' $)' : '↻ Le repeindre (5 vues, ~0,35 $)'; })()}</button></div>
-    ${A.dehors && A.dehors.face ? `<div class="plan-dem"><button type="button" class="petit" data-plan="bat3d"${BAT.en || PLAN.en ? ' disabled' : ''}>🧊 ${A.bat3d ? 'Le refaire' : 'Le faire'} en 3D avec Tripo (~0,28 $ de ChatGPT + des crédits Tripo)</button></div>` : ''}
-    ${A.bat3d ? '<div class="plan-3d" id="planBat3D"></div>' : ''}
-    <div class="plan-bat" id="planBatMaq"></div>
+    ${BATH}
     <h3 class="plan-t">Les lieux</h3><div class="plan-l">${A.pieces.filter(p => p.etage === PLAN.et).map(p => `<div class="plan-li${PLAN.sel === p.id ? ' sel' : ''}" data-planli="${esc(p.id)}"><span class="plan-c" style="background:${PLAN_COUL[p.sorte]}"></span><b contenteditable="true" data-plannom="${esc(p.id)}">${esc(p.nom)}</b><small>${p.l} × ${p.h} m${p.chap ? '' : ' · ajouté par Claude'} · ${A.portes.filter(o => o.piece === p.id || o.vers === p.id).length} porte(s), ${A.fenetres.filter(o => o.piece === p.id).length} fenêtre(s)${aRepeindre(p) ? (() => { const g = lieuxChatGPT().find(l => l.chap === p.chap); return ' · <span class="plan-rep">⚠ le plan a changé depuis ses images</span>' + (g ? ` <button type="button" class="petit" data-maqg="${esc(g.cle)}">↻ La repeindre</button>` : ''); })() : ''}</small></div>`).join('')}</div>`; }
 async function peindrePlan(j){ const A = j.plan; if(!A || PLAN.en) return; PLAN.en = 'peint'; rendrePlan(); const et = PLAN.et;
   try{ const svg = svgPlan(A, et, {noms: true}), img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
@@ -7721,7 +7724,7 @@ async function batTripo(j){ const A = j.plan, D = (A && A.dehors) || {}; if(BAT.
   finally { BAT.en = ''; rendrePlan(); } }
 
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-plan], [data-planet], [data-planli]'); if(!a || !a.closest('#jPlan')) return; const j = jeuCourant(); if(!j) return;
-  if(a.dataset.planet != null){ PLAN.et = +a.dataset.planet; rendrePlan(); return; }
+  if(a.dataset.planet != null){ if(a.dataset.planet === 'vue') PLAN.vue = true; else { PLAN.vue = false; PLAN.et = +a.dataset.planet; } rendrePlan(); return; }
   if(a.dataset.planli){ if(ev.target.closest('[contenteditable]')) return; PLAN.sel = PLAN.sel === a.dataset.planli ? '' : a.dataset.planli; rendrePlan(); return; }
   const k = a.dataset.plan;
   if(k === 'dessiner' || k === 'refaire') dessinerPlan(j);
@@ -7777,6 +7780,7 @@ async function mainsAtelier(j, x, g){ try{
   }catch(e){ etat('Je n’ai pas pu le faire à l’écran : ' + (e.message || e), 'err'); } }
 function verifPlan(A){ const V = [], P = A.pieces || [], nom = p => '« ' + p.nom + ' »', aire = (a, b) => Math.max(0, Math.min(a.x + a.l, b.x + b.l) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
   const ded = P.filter(p => p.sorte !== 'dehors');
+  ded.filter(p => p.etage < (A.rdc || 0)).forEach(p => { const sur = ded.filter(q => q.etage === (A.rdc || 0)); if(![[.1, .1], [.9, .1], [.1, .9], [.9, .9]].every(([u, v]) => sur.some(q => dansPiece(q, p.x + p.l * u, p.y + p.h * v)))) V.push(nom(p) + ' (sous-sol) dépasse du bâtiment du dessus'); });   // V124.132
   ded.forEach((a, i) => ded.slice(i + 1).forEach(b => { if(a.etage === b.etage && aire(a, b) > .6) V.push(nom(a) + ' et ' + nom(b) + ' se chevauchent'); }));
   P.filter(p => p.sorte === 'dehors').forEach(d => ded.forEach(b => { if(b.etage === d.etage && dansPiece(d, b.x + b.l / 2, b.y + b.h / 2)) V.push(nom(d) + ' recouvre ' + nom(b)); }));
   const haut = (A.etages || []).length - 1, fin = d => d.sens === 'N' ? [d.x + d.l / 2, d.y] : d.sens === 'S' ? [d.x + d.l / 2, d.y + d.h] : d.sens === 'E' ? [d.x + d.l, d.y + d.h / 2] : [d.x, d.y + d.h / 2];
