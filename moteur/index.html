@@ -56,7 +56,9 @@ body.edition .el.espace::before{content:"⇕ Espace";font:500 calc(var(--k)*13px
 #scene.longue{overflow-y:auto;overflow-x:hidden}
 #scene.longue .fond-image{position:fixed}
 .el.image canvas,.el.image img,.el.image video{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.el.image .p360-logo{position:absolute;right:6%;bottom:6%;width:clamp(42px,14%,72px);aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;z-index:4;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5));animation:p360b 2.4s ease-in-out infinite}.p360-logo svg{width:100%;height:100%;display:block}@keyframes p360b{50%{transform:scale(1.08)}}.p360-voile{position:fixed;inset:0;z-index:9800;background:#000}.p360-n{position:absolute;inset:0}.p360-x{position:absolute;right:14px;top:14px;z-index:9;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}.p360-c{position:absolute;right:14px;bottom:14px;z-index:9;padding:10px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}.p360-voile .pano-outils{right:auto;left:14px;bottom:14px}
+.el.image .p360-logo{position:absolute;right:6%;bottom:6%;width:clamp(42px,14%,72px);aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;z-index:4;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5));animation:p360b 2.4s ease-in-out infinite}.p360-logo svg{width:100%;height:100%;display:block}@keyframes p360b{50%{transform:scale(1.08)}}.fondu .p360-x,.fondu .p360-c,.fondu .pano-outils{opacity:0;pointer-events:none;transition:opacity 1.2s ease}.fondu.outils-vus .p360-x,.fondu.outils-vus .p360-c,.fondu.outils-vus .pano-outils{opacity:1;pointer-events:auto;transition:opacity .25s ease}
+.p360-m{position:absolute;left:12px;bottom:12px;z-index:9;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.32);color:rgba(255,255,255,.85);font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.55;transition:opacity .3s}.p360-m:hover,.outils-vus>.p360-m{opacity:1}
+.p360-voile{position:fixed;inset:0;z-index:9800;background:#000}.p360-n{position:absolute;inset:0}.p360-x{position:absolute;right:14px;top:14px;z-index:9;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}.p360-c{position:absolute;right:14px;bottom:14px;z-index:9;padding:10px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}.p360-voile .pano-outils{right:auto;left:14px;bottom:14px}
 .pano{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit;background-repeat:no-repeat;touch-action:none;cursor:grab}   /* V123.12 : la vue à travers le téléphone */
 .el.image .pano.tour{background-repeat:repeat-x}
 .el.image .pano:active{cursor:grabbing}
@@ -426,10 +428,16 @@ function planPoser(o, el, src){ const NS = 'http://www.w3.org/2000/svg', sv = do
 function ouvrirPhoto(src){ document.querySelectorAll('.p360-voile').forEach(x => x.remove());   // V124.63 : une photo d'une pièce du plan, en grand
   const v = document.createElement('div'); v.className = 'p360-voile'; const im = document.createElement('img'); im.className = 'p360-img'; im.alt = ''; im.src = src; v.appendChild(im);
   v.insertAdjacentHTML('beforeend', '<button type="button" class="p360-x" aria-label="Fermer">✕</button>'); document.body.appendChild(v); v.querySelector('.p360-x').onclick = () => v.remove(); }
+/* V124.72 (Luc : « une touche sur l'écran 360 […] l'appareil photo, fermer et recentrer apparaissent pendant 3 secondes […] il s'estompe […] pour que la personne qui regarde puisse regarder correctement ») :
+   une seule petite touche ⋯ ; touchée, les outils (📷, la pochette, ⊙ Recentrer, ✕ Fermer) se montrent 3 s, puis s'estompent ; s'en servir relance les 3 s. */
+function outilsFondus(z){ if(z.querySelector(':scope > .p360-m')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'p360-m'; b.setAttribute('aria-label', 'Les touches : photo, recentrer, fermer'); b.textContent = '⋯';
+  let t = 0; const montre = () => { z.classList.add('outils-vus'); clearTimeout(t); t = setTimeout(() => z.classList.remove('outils-vus'), 3000); };
+  b.addEventListener('pointerdown', ev => ev.stopPropagation()); b.onclick = ev => { ev.stopPropagation(); if(z.classList.contains('outils-vus')){ clearTimeout(t); z.classList.remove('outils-vus'); } else montre(); };
+  z.addEventListener('click', ev => { if(ev.target.closest('.p360-x, .p360-c, .pano-outils button')) montre(); }, true); z.appendChild(b); }
 function ouvrir360(src, indices){ document.querySelectorAll('.p360-voile').forEach(x => x.remove());
   const v = document.createElement('div'); v.className = 'p360-voile'; const n = document.createElement('div'); n.className = 'p360-n'; v.appendChild(n);
   v.insertAdjacentHTML('beforeend', '<button type="button" class="p360-x" aria-label="Fermer">✕</button><button type="button" class="p360-c">⊙ Recentrer</button>');
-  document.body.appendChild(v); panoPoser({n}, src, true, false, indices);
+  document.body.appendChild(v); panoPoser({n}, src, true, false, indices); v.classList.add('fondu'); outilsFondus(v);
   v.querySelector('.p360-x').onclick = () => v.remove(); v.querySelector('.p360-c').onclick = () => { const d = n.querySelector('canvas.pano'); if(d && d.__centre) d.__centre(); };
   v.addEventListener('keydown', ev => { if(ev.key === 'Escape') v.remove(); }); }
 function panoPoser(o, src, sphere, bords, indices){   // V123.16 : bords = une photo large qui ne fait pas le tour (elle s'arrête à ses bords)
@@ -442,7 +450,7 @@ function panoPoser(o, src, sphere, bords, indices){   // V123.16 : bords = une p
      elle réapparaît à l'écran ») : 📷 prend ce qu'on voit (la vue du moment) et le range dans la pochette ; le petit dossier à côté ouvre la pochette. */
   if(sphere){ const bx = document.createElement('div'); bx.className = 'pano-outils';
     bx.innerHTML = `<button type="button" class="pano-photo" aria-label="Prendre en photo ce que je vois">📷</button><button type="button" class="pano-poch" aria-label="Ouvrir la pochette des indices">${window.Pochette ? Pochette.logo(POCH.coul || Pochette.couleurs()) : '🗂'}</button>`;
-    bx.addEventListener('pointerdown', ev => ev.stopPropagation()); o.n.appendChild(bx);
+    bx.addEventListener('pointerdown', ev => ev.stopPropagation()); o.n.appendChild(bx); if(!edition && !o.n.closest('.p360-voile')){ o.n.classList.add('fondu'); outilsFondus(o.n); }
     bx.querySelector('.pano-poch').onclick = ev => { ev.stopPropagation(); if(!edition) pochOuvrir(); };
     bx.querySelector('.pano-photo').onclick = ev => { ev.stopPropagation(); if(edition || !gl) return;
       const k = Math.min(1, 900 / Math.max(d.width, d.height)), c = document.createElement('canvas'); c.width = Math.round(d.width * k); c.height = Math.round(d.height * k);
