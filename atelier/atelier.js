@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 138500;
+const V_ATELIER = 138700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7762,14 +7762,18 @@ function camAng(S, o){ const cx = (S.X0 + S.X1) / 2 + S.O, cy = (S.Y0 + S.Y1) / 
 async function angDessiner(j, rapide){ const A = j.plan; if(!A) return; if(ANGEN){ ANGRE = rapide; return; } ANGEN = 1;
   try{ const S = batMaq(A); if(!isFinite(S.X0)) return; const c = await photoBat(S, camAng(S, angDe(j)), rapide ? 240 : 600, rapide ? 160 : 400); ANGIM[j.id] = c.toDataURL('image/jpeg', .85); const im = $('angIm'); if(im) im.src = ANGIM[j.id]; }
   finally { ANGEN = 0; if(ANGRE != null){ const r = ANGRE; ANGRE = null; angDessiner(j, r); } } }
-function angBouger(j, da, de, dr){ const o = angDe(j); o.a = ((o.a + da + 540) % 360) - 180; o.e = Math.max(3, Math.min(80, o.e + de)); o.r = Math.max(.45, Math.min(3, o.r * dr)); }
+function angBouger(j, da, de, dr){ const o = angDe(j); o.a = ((o.a + da + 540) % 360) - 180; o.e = Math.max(3, Math.min(80, o.e + de)); o.r = Math.max(.3, Math.min(12, o.r * dr)); /* V124.146 (Luc : « je suis au max de la réduction ») */ }
+function angMots(o){ const e = o.e, c = e > 45 ? 'vue presque de dessus, très plongeante' : e > 20 ? 'vue plongeante d’en haut, comme depuis un drone, à environ ' + Math.round(e) + '° au-dessus de l’horizon : on voit les toits de dessus et le sol autour' : e > 8 ? 'vue légèrement surélevée' : 'vue à hauteur d’homme';
+  const a = ((o.a % 360) + 360) % 360, cote = a < 20 || a > 340 ? 'face à la façade de l’entrée' : a < 70 ? 'de trois quarts, entre la façade et le côté droit' : a < 110 ? 'depuis le côté droit' : a < 160 ? 'de trois quarts, entre le côté droit et l’arrière' : a < 200 ? 'depuis l’arrière' : a < 250 ? 'de trois quarts, entre l’arrière et le côté gauche' : a < 290 ? 'depuis le côté gauche' : 'de trois quarts, entre le côté gauche et la façade';
+  return c + ', ' + cote + '.'; }   /* V124.147 (Luc : « l'angle que j'ai pris n'est pas l'angle qui a été dessiné ») : ChatGPT reprenait le cadrage de la vue peinte jointe */
 async function peindreAngle(j){ const A = j.plan; if(!A || BAT.en || PLAN.en) return; const S = batMaq(A); if(!isFinite(S.X0)){ etat('Le plan n’a pas encore de bâtiment.', 'err'); return; }
   const o = Object.assign({}, angDe(j)), ch = (P.chapitres || []).find(x => /^Les lieux \(ChatGPT\)$/.test(x.nom || '')), D = A.dehors || {};
   const st = ['face', 'tq', 'tqg', 'est', 'ouest'].map(k => trouver(P.images, D[k])).find(Boolean), imP = imPlan(A, A.rdc || 0);
   try{ BAT.en = 'ChatGPT peint l’angle choisi (environ 1 min)…'; rendrePlan();
     const refSt = st ? await refOA(srcImage(st), 1024) : '', refP = imP ? await refOA(srcImage(imP), 1024) : '', mq = (await photoBat(S, camAng(S, o), 1152, 768)).toDataURL('image/jpeg', .9).split(',')[1];
     const pr = 'Images jointes : 1) la MAQUETTE 3D exacte du bâtiment entier du jeu « ' + (j.nom || '') + ' », sous l’angle choisi (des blocs : murs beiges = les murs en pierre, gradins gris foncé = les toits d’ardoise, toits en gradins pointus = toits coniques des tours, bleu = les fenêtres, brun = les portes, vert foncé = arbres, buissons et haies, vert clair = pelouse et prés, beige clair = les allées de gravier, rose = massifs de fleurs, ciel bleu)'
-      + (refSt ? ' ; 2) une vue déjà peinte de ce bâtiment : garde EXACTEMENT son allure, sa pierre, ses toits, ses fenêtres, sa végétation et sa lumière' : '') + (refP ? ' ; ' + (refSt ? 3 : 2) + ') le plan peint vu du dessus, pour comprendre le lieu' : '') + '.\n'
+      + (refSt ? ' ; 2) une vue déjà peinte de ce bâtiment, prise d’un AUTRE point de vue : ne t’en sers QUE pour les matières (la pierre, les ardoises, les fenêtres, la végétation, la lumière). NE reprends PAS son cadrage, ni sa hauteur de caméra, ni son angle' : '') + (refP ? ' ; ' + (refSt ? 3 : 2) + ') le plan peint vu du dessus, pour comprendre le lieu' : '') + '.\n'
+      + 'LE POINT DE VUE vient UNIQUEMENT de l’image 1 : ' + angMots(o) + ' Le bâtiment occupe dans l’image la même place et la même taille que dans la maquette ; l’horizon est à la même hauteur. '
       + 'Peins EXACTEMENT ce que montre la maquette, sous ce point de vue exact et à cette distance : chaque volume à sa place et à sa hauteur, chaque tour, chaque toit, chaque fenêtre et chaque porte là où elle est, les arbres, les allées et les jardins à leur place. Transforme les blocs en un vrai bâtiment élégant : pierre, encadrements, toits d’ardoise bien pentus (pas en gradins), tours à toit conique, cheminées, perron, du lierre par endroits. '
       + 'C’est l’image principale du jeu, recadrée ensuite en 16:9 pour un ordinateur et en portrait 9:16 au milieu pour un téléphone : rien d’important dans le haut et le bas de l’image ; les jardins, les prés, les collines, la forêt au loin et le ciel remplissent les côtés. '
       + 'Le lieu : ' + String(j.concept || '').slice(0, 300).replace(/\s+/g, ' ') + '. Style : ' + styleTexte(j) + ' Aquarelle, comme l’illustration d’un livre, lumière douce de fin d’après-midi. Aucune personne, aucun texte, aucune lettre.';
@@ -7778,9 +7782,9 @@ async function peindreAngle(j){ const A = j.plan; if(!A || BAT.en || PLAN.en) re
     A.angle = o; A.angles = [Object.assign({id: im.id}, o)].concat(A.angles || []); planMaj(A); changer(true); etat('✓ ChatGPT a peint l’angle choisi.', 'ok'); }
   catch(e){ etat('ChatGPT n’a pas pu peindre cet angle : ' + ((e && e.m) || 'réessaie') + '.', 'err'); }
   finally { BAT.en = ''; rendrePlan(); } }
-document.addEventListener('pointerdown', ev => { const im = ev.target.closest && ev.target.closest('#angIm'); if(!im) return; const j = jeuCourant(); if(!j) return; ev.preventDefault(); angActif(true); let x = ev.clientX, y = ev.clientY;
-  const mv = e => { angBouger(j, -(e.clientX - x) * .45, (e.clientY - y) * .3, 1); x = e.clientX; y = e.clientY; angDessiner(j, true); };
-  const fin = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', fin); angDessiner(j, false); };
+document.addEventListener('pointerdown', ev => { const im = ev.target.closest && ev.target.closest('#angIm'); if(!im) return; const j = jeuCourant(); if(!j) return; ev.preventDefault(); const avant = ANGACT; angActif(true); let x = ev.clientX, y = ev.clientY, bouge = 0;
+  const mv = e => { bouge += Math.abs(e.clientX - x) + Math.abs(e.clientY - y); angBouger(j, -(e.clientX - x) * .45, (e.clientY - y) * .3, 1); x = e.clientX; y = e.clientY; angDessiner(j, true); };
+  const fin = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', fin); if(avant && bouge < 4){ angActif(false); return; } angDessiner(j, false); };   /* V124.146 (Luc : « un principe de sélectionner, désélectionner ») : toucher l'image sans glisser la libère */
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', fin); });
 document.addEventListener('wheel', ev => { if(!ANGACT || !(ev.target.closest && ev.target.closest('#angIm'))) return; const j = jeuCourant(); if(!j) return; ev.preventDefault(); angBouger(j, 0, 0, ev.deltaY > 0 ? 1.08 : 1 / 1.08); angDessiner(j, false); }, {passive: false});
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ang]'); if(!b) return; const j = jeuCourant(); if(!j) return; const k = b.dataset.ang;
