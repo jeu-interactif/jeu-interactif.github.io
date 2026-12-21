@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 131100;
+const V_ATELIER = 131300;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -6840,7 +6840,7 @@ function sujetDS(j, H, id){   // ce dont on parle au milieu : sa conversation, s
   return {L: H.echange, tag: 'histoire', sys: () => systemeHist(j, H), re: HIST_DEB, poser: x => { H.histoire = x; return {histoire: x}; }, ok: () => 'L’histoire est à jour ✓'};
 }
 const MAJ_DS = m => m.histoire ? '↻ L’histoire générale est mise à jour.' : m.enigme ? '↻ L’énigme est mise à jour.' : m.liste ? (m.tag === 'concept' ? '↻ Le concept est mis à jour.' : m.tag === 'videos' ? '↻ Les vidéos sont mises à jour.' : m.tag === 'personnages' ? LST.persosH.maj : m.tag === 'images' ? '↻ Les demandes d’images sont mises à jour.' : m.tag === 'plan' ? '✏ Claude dessine le plan : il arrive à droite.' : LST.tableauxH.maj) : '';
-const rendreSujet = () => { if(jOng === 'plan') rendrePlan(); else if(jOng === 'concept') rendreJeu(); else if(jOng === 'videos') rendreVideosJ(); else if(jOng === 'enigmesH') rendreEnigmesIA(); else if(jOng === 'images') rendreImagesH(); else if(LST[jOng]) rendreListeH(jOng); else rendreHistoireIA(); };
+const rendreSujet = () => { if(jOng === 'plan'){ rendrePlan(); rendreDiscussion(); } else if(jOng === 'concept') rendreJeu(); else if(jOng === 'videos') rendreVideosJ(); else if(jOng === 'enigmesH') rendreEnigmesIA(); else if(jOng === 'images') rendreImagesH(); else if(LST[jOng]) rendreListeH(jOng); else rendreHistoireIA(); };
 var iaCtrl = null;   // V104 (point 2) : la réponse en cours ; un nouvel envoi l'arrête et la demande repart, avec le complément
 const CHAP_IA = id => '\n(Chapitre de l’atelier : ' + id + ')';
 async function envoyerDS(texte, auto){ const j = jeuCourant(); if(!j) return; const H = histDe(j), t = String(texte || '').trim(); if(!t) return;
@@ -7442,7 +7442,7 @@ function systemePlan(j){ const A = j.plan || {}, R = (A.pieces || []);
   return ['Tu es Claude, l’architecte de l’atelier de jeux de Luc. Tu parles avec Luc du PLAN DES LIEUX de son jeu « ' + j.nom + ' » (vu de dessus, montré à droite) : comment les pièces s’emboîtent, le vestibule d’entrée, les escaliers, les tours, les extérieurs, les portes et les fenêtres. Le plan reprend au maximum les pièces déjà dessinées (leurs photos) ; tout reste modifiable ensuite.',
     R.length ? 'Le plan actuel : ' + JSON.stringify({etages: A.etages, rdc: A.rdc, pieces: R.map(p => ({id: p.id, nom: p.nom, etage: p.etage, sorte: p.sorte, forme: p.forme, x: p.x, y: p.y, l: p.l, h: p.h})), portes: (A.portes || []).length, fenetres: (A.fenetres || []).length, note: A.note}) : 'Il n’y a pas encore de plan.',
     'Lieux du jeu (dans « Les images ») : ' + lieuxChatGPT().map(g => g.nom).join(', ') + '.',
-    'Réponds en français, court, avec « tu ». Quand Luc veut que le plan soit dessiné ou changé, dis en une phrase ce que tu vas faire, puis écris la consigne pour l’architecte dans <plan>…</plan> (précise : quoi, où, quelle taille). Claude le redessine alors d’après les photos des lieux (environ 0,40 $ ; dis-le la première fois). Sans changement demandé, pas de balise.'].join('\n'); }
+    'Réponds en français, court, avec « tu ». Quand Luc veut que le plan soit dessiné ou changé, dis en une phrase ce que tu vas faire, puis écris TOUJOURS, DANS CE MÊME MESSAGE, la consigne pour l’architecte dans <plan>…</plan> (précise : quoi, où, quelle taille ; reprends toutes les demandes de Luc). Ne dis jamais « je fais redessiner » sans la balise : sans elle, rien n’est dessiné. Claude le redessine alors d’après les photos des lieux (environ 0,40 $ ; dis-le la première fois). Sans changement demandé, pas de balise.'].join('\n'); }
 const murSeg = (r, m, d, w) => m === 'N' ? [r.x + d, r.y, r.x + d + w, r.y] : m === 'S' ? [r.x + d, r.y + r.h, r.x + d + w, r.y + r.h] : m === 'E' ? [r.x + r.l, r.y + d, r.x + r.l, r.y + d + w] : [r.x, r.y + d, r.x, r.y + d + w];
 function normPlan(S){ const n = v => Math.round((+v || 0) * 100) / 100, M = ['N', 'E', 'S', 'O'];
   const pts = L => (Array.isArray(L) ? L : []).filter(q => Array.isArray(q) && q.length >= 2 && isFinite(+q[0]) && isFinite(+q[1])).slice(0, 40).map(q => [n(q[0]), n(q[1])]), boite = p => { const C = pts(p.contour); if(C.length >= 3 && !(+p.l > 0 && +p.h > 0)){ const X = C.map(q => q[0]), Y = C.map(q => q[1]); Object.assign(p, {x: Math.min(...X), y: Math.min(...Y), l: Math.max(...X) - Math.min(...X), h: Math.max(...Y) - Math.min(...Y)}); } return p; };
