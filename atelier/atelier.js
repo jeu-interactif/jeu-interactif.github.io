@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 134500;
+const V_ATELIER = 134600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -12158,7 +12158,7 @@ const SOUS_CH = CHAPS.flatMap(c => c[1]);
 function listeCh(el, val, quand){ el.classList.add('liste-arbre'); liste(el, CHAPS.flatMap(([t, S]) => [['#' + t, t]].concat(S.map(([k, n]) => [k, n]))), val, quand); }
 const chJ = j => { const c = (j.classe || {}).ch; return SOUS_CH.some(x => x[0] === c) ? c : (j.origine ? 'dem' : 'local') + '-' + (j.enLigne ? 'fini' : 'encours'); };
 const finiCh = c => /-fini$/.test(c);
-const quiJ = o => { o = o || {}; const e = String(o.compte || o.email || (o.compteId && COMPTES_M[o.compteId]) || ''); return String(o.prenom || '').trim() || (e ? e.split('@')[0] : '') || (o.compteId ? 'Un compte' : 'Sans compte'); };   // V108 : l'adresse vient du serveur (compteId)
+const quiJ = o => { o = o || {}; const e = String((o.compteId && COMPTES_M[o.compteId]) || o.compte || o.email || ''); return e || String(o.prenom || '').trim() || (o.compteId ? 'Un compte' : 'Sans compte'); };   // V124.106 (Luc : « je suis une seule même personne puisque c'est mon identifiant ») : une personne = son identifiant (son adresse), plus son prénom écrit dans un des jeux   // V108 : l'adresse vient du serveur (compteId)
 const dateFr = d => { const t = d ? new Date(d) : null; return t && !isNaN(t) ? t.toLocaleDateString('fr-FR') : ''; };
 const neufJ = j => { const o = j.origine, id = o && o.concept; return !!(id && MAJ_PF[id] && (!o.maj || MAJ_PF[id] > o.maj)); };   // V108 : de nouvelles réponses sont arrivées
 const bulleJ = j => { const o = j.origine; if(o) return [dateFr(o.date) ? 'Demandé le ' + dateFr(o.date) : '', neufJ(j) ? 'nouvelles réponses reçues le ' + dateFr(MAJ_PF[o.concept]) : '', o.compte || (o.compteId && COMPTES_M[o.compteId]) || (o.compteId ? 'un compte' : 'Sans compte')].filter(Boolean).join(' · ');
@@ -12272,7 +12272,7 @@ async function rendreComptes(){
      (son nom, le jeu, son mail identifiant, son mot de passe ●●● et « Nouveau ») ; une personne sans jeu dans l'atelier : sa demande, « Créer le jeu avec » */
   const jeuxDe = id => P.jeux.filter(x => x.origine && (x.origine.compteId === id || x.origine.concept === id));
   const mdpZ = '<div class="cpt-mdp" hidden><textarea rows="1" class="t1 masque" autocomplete="off" spellcheck="false" placeholder="Le nouveau mot de passe (8 signes au moins)"></textarea><button type="button" class="petit" data-cpa="mdpOk">Valider</button></div>';
-  const ligne = (c, orph) => { const k = c.concept, J = orph ? [] : jeuxDe(c.id), qui = String(c.prenom || (J.find(x => x.origine.prenom) || {origine: {}}).origine.prenom || '').trim() || (orph ? 'Sans compte' : String(c.email || '').split('@')[0]);
+  const ligne = (c, orph) => { const k = c.concept, J = orph ? [] : jeuxDe(c.id), qui = orph ? (String(c.prenom || '').trim() || 'Sans compte') : (String(c.email || '').trim() || String(c.prenom || '').trim() || 'Un compte');
     const demande = k ? `<span class="cpt-k">${esc(k.nom || 'Concept sans nom')}${k.occasion ? ' · ' + esc(k.occasion) : ''} · ${+k.photos || 0} photo(s)</span><span class="cpt-a"><button type="button" class="petit" data-cpa="creer">Créer le jeu avec</button><button type="button" class="petit" data-cpa="voir">Voir le concept</button></span>` : '<span class="cpt-k">Pas encore de jeu</span>';
     const mail = orph ? '<span class="cpt-mail cpt-sans">—</span>' : `<span class="cpt-mail">${esc(c.email)}</span>`, mdp = orph ? '<span class="cpt-mdpc"></span>' : '<span class="cpt-mdpc"><span class="cpt-pts" aria-label="Le mot de passe (jamais affiché)">●●●●●●</span><button type="button" class="petit" data-cpa="mdp">Nouveau</button></span>';
     const L = (J.length ? J : [null]).map((x, i) => `<div class="cpt cpt-l${i ? ' cpt-suite' : ''}" data-cid="${esc(c.id)}" role="row"><span class="cpt-qui" role="cell">${i ? '' : esc(qui)}<small>${!i && c.cree ? esc(dateCourte(new Date(c.cree).toISOString())) : ''}</small></span>`
