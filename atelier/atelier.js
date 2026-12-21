@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 135400;
+const V_ATELIER = 135500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -12472,7 +12472,7 @@ function appliquerPf(j, id, k, seul, atelier){   // V113 : atelier = ce que l'at
 }
 function etatPf(j, id, k){   // pour la table : chaque cible, sa valeur, où elle va, et où elle en est
   const pris = ((j.origine || {}).pris) || {};
-  return ciblesPf(JSON.parse(JSON.stringify(j)), id, (k && k.reponses) || {}).map(c => { const cur = c.get(); return Object.assign(c, {etat: cur === c.v ? 'ok' : cur === (pris[c.k] != null ? pris[c.k] : '') || (c.k === 'concept' && cur === '') ? 'neuf' : 'garde'}); });
+  return ciblesPf(JSON.parse(JSON.stringify(j)), id, (k && k.reponses) || {}).map(c => { const cur = c.get(), pareil = (a, b) => sansAcc(String(a == null ? '' : a)).replace(/\s+/g, ' ').trim() === sansAcc(String(b == null ? '' : b)).replace(/\s+/g, ' ').trim(); return Object.assign(c, {cur, etat: cur === c.v || pareil(cur, c.v) ? 'ok' : cur === (pris[c.k] != null ? pris[c.k] : '') || (c.k === 'concept' && cur === '') ? 'neuf' : 'garde'}); });
 }
 /* un compte pour un jeu : celui de cette adresse, ou (creer) un nouveau ; mot de passe : ☰ → Les comptes créateurs */
 async function lierCompte(j, email, creer){
@@ -12964,7 +12964,7 @@ async function rendreCompteJ(){
     h += `<p class="lien-recu">${esc([recu, pris].filter(Boolean).join(' · '))}</p>` + (neuves ? `<p class="lien-neuf">✦ De nouvelles réponses sont arrivées${maj ? ' le ' + esc(dateCourte(new Date(maj).toISOString())) : ''}.</p>` : '')
       + `<div class="rangee"><button type="button" class="petit${neuves ? ' principal' : ''}" data-lc="prendre">${neuves || !o.maj ? 'Reprendre les nouvelles réponses' : 'Reprendre ses réponses'}</button></div>`;
     const E = etatPf(j, id, k).filter(c => c.etat !== 'ok');   // V124.113 : seulement les cases qui demandent un choix (le reste est déjà dit plus haut)
-    if(E.length) h += '<p class="lien-sous">À regarder</p><div class="lien-table" role="table">' + E.map(c => `<div class="lien-l ${c.etat}" role="row"><span class="lien-q" role="cell">${esc(c.lib)}</span><span class="lien-v" role="cell">${esc(/^g:.*:photos$/.test(c.k) ? Object.keys(JSON.parse(c.v)).length + ' photo(s)' : c.vu || c.v)}</span><span class="lien-ou" role="cell">${esc(c.ou)}</span>`
+    if(E.length) h += '<p class="lien-sous">À regarder</p><div class="lien-table" role="table">' + E.map(c => `<div class="lien-l ${c.etat}" role="row"><span class="lien-q" role="cell">${esc(c.lib)}</span><span class="lien-v" role="cell">${/^g:.*:photos$/.test(c.k) ? esc(Object.keys(JSON.parse(c.v)).length + ' photo(s)') : '<small>Sa réponse</small>' + esc(c.vu || c.v) + (c.etat === 'garde' && typeof c.cur === 'string' && c.cur ? '<small>Dans le jeu (ta version)</small>' + esc(c.cur) : '')}</span><span class="lien-ou" role="cell">${esc(c.ou)}</span>`
       + `<span class="lien-e" role="cell">${c.etat === 'ok' ? '✓ dans le jeu' : c.etat === 'neuf' ? '＋ à prendre' : '✎ ta version gardée <button type="button" class="petit" data-lc="seul" data-k="' + esc(c.k) + '">Prendre la sienne</button>'}</span></div>`).join('') + '</div>'; }
   if(cid){ const KJ = conceptDuJeu(j, k), RM = KJ.reponses, fini = !!(KJ.jeu && KJ.jeu.fini);
     h += qTitre('Dans « Mes jeux » de la personne') + `<p class="aide">${fini ? 'Finalisé : la personne le trouve dans « Mes jeux », prêt à jouer.' : 'En cours : la personne le trouve dans « Création de jeu ».'} Ce qui part dans son compte : les réponses ci-dessus, telles qu’elles sont dans le jeu.</p>`
