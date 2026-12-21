@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 131500;
+const V_ATELIER = 131600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7437,7 +7437,7 @@ const PLAN_IA = ['Tu es l’architecte de l’atelier de jeux de Luc. Tu dessine
   'LES ESCALIERS (Luc) : un escalier est un décor « escalier » DANS une pièce (le hall, une tour, une cage d’escalier), jamais une pièce isolée qui monte dans le vide : l’escalier d’honneur fait partie du hall ; son arrivée (au bout, dans le sens où l’on monte) tombe exactement sous un palier ou une pièce du niveau au-dessus, dont le sol est libre à cet endroit. Un même escalier se retrouve au même x, y à chaque niveau qu’il dessert.',
   'LES EXTÉRIEURS (Luc) : agréables à vivre et vivants, jamais des rectangles droits : forme « libre » avec un contour souple (8 à 16 points), des allées qui serpentent (décor allee avec ses points), des massifs de fleurs, des buissons, des arbres, des bancs, une fontaine ou un bassin. Ils TOUCHENT le bâtiment (pas de vide entre le jardin et le mur). Aucune porte ni grille entre deux extérieurs : on y passe librement ; une seule porte (ou portail) là où l’on entre dans le bâtiment. Reprends ce que montrent leurs photos (ce qui borde le chemin, le parvis, le jardin).'].join('\n');
 const PLAN_COUL = {piece: '#ead9b8', couloir: '#d8cbb0', escalier: '#cdbb98', dehors: '#c9d6b4'};
-const PLAN = {et: 0, en: '', sel: '', maq: {}, hist: [], vb: null, retirer: ''};
+const PLAN = {et: 0, en: '', sel: '', maq: {}, hist: [], vb: null, retirer: '', grand: false};
 function systemePlan(j){ const A = j.plan || {}, R = (A.pieces || []);
   return ['Tu es Claude, l’architecte de l’atelier de jeux de Luc. Tu parles avec Luc du PLAN DES LIEUX de son jeu « ' + j.nom + ' » (vu de dessus, montré à droite) : comment les pièces s’emboîtent, le vestibule d’entrée, les escaliers, les tours, les extérieurs, les portes et les fenêtres. Le plan reprend au maximum les pièces déjà dessinées (leurs photos) ; tout reste modifiable ensuite.',
     R.length ? 'Le plan actuel : ' + JSON.stringify({etages: A.etages, rdc: A.rdc, pieces: R.map(p => ({id: p.id, nom: p.nom, etage: p.etage, sorte: p.sorte, forme: p.forme, x: p.x, y: p.y, l: p.l, h: p.h})), portes: (A.portes || []).length, fenetres: (A.fenetres || []).length, note: A.note}) : 'Il n’y a pas encore de plan.',
@@ -7533,7 +7533,9 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); if(!z || !j) retu
   if(!A || !(A.pieces || []).length){ z.innerHTML = PLAN.en ? `<p class="plan-aide">⏳ ${esc(PLAN.en)}</p>` : '<p class="plan-aide">Le plan apparaîtra ici.</p>'; return; }   // V124.67 (Luc : « le but est d'alléger au maximum ») : à droite, seulement le plan
   const E = A.etages.length > 1 ? `<div class="plan-et">${A.etages.map((n, i) => `<button type="button" class="petit${i === PLAN.et ? ' on' : ''}" data-planet="${i}">${esc(n)}</button>`).join('')}</div>` : '';
   const sel = A.pieces.find(p => p.id === PLAN.sel), V = verifPlan(A);
-  z.innerHTML = `${E}<div class="plan-boite">${svgPlan(A, PLAN.et, {gestes: true})}</div>
+  z.classList.toggle('plan-plein', PLAN.grand);   // V124.75 : le plan en grand, pour les gestes au doigt
+  const GR = `<button type="button" class="petit plan-grand-b" data-plang="grand">${PLAN.grand ? '✕ Fermer le grand plan' : '⛶ En grand'}</button>`;
+  z.innerHTML = `${E}${GR}<div class="plan-boite">${svgPlan(A, PLAN.et, {gestes: true})}</div>
     <div class="plan-gestes">${sel ? `<b>« ${esc(sel.nom)} »</b><small>${sel.l} × ${sel.h} m · glisse-la, tire le rond pour l’agrandir · dis à Claude ce qu’il faut changer pour elle</small><button type="button" class="petit" data-plang="retirer">${PLAN.retirer === sel.id ? '🗑 Oui, la retirer' : '🗑 Retirer'}</button><button type="button" class="petit" data-plang="lacher">✕</button>` : '<small>Touche une pièce pour la déplacer, l’agrandir, ou en parler à Claude.</small>'}${PLAN.hist.length ? '<button type="button" class="petit" data-plang="annuler">↶ Annuler mon geste</button>' : ''}</div>
     ${V.length ? `<div class="plan-verif"><b>⚠ À corriger avant de peindre</b>${V.map(t => `<span>• ${esc(t)}</span>`).join('')}<button type="button" class="petit" data-plang="corriger"${PLAN.en ? ' disabled' : ''}>✏ Claude les corrige (~0,15 $)</button></div>` : ''}
     <p class="plan-aide">${esc(A.note)}</p>
@@ -7575,7 +7577,8 @@ function verifPlan(A){ const V = [], P = A.pieces || [], nom = p => '« ' + p.no
   ded.forEach((a, i) => ded.slice(i + 1).forEach(b => { if(a.etage === b.etage && aire(a, b) > .6) V.push(nom(a) + ' et ' + nom(b) + ' se chevauchent'); }));
   P.filter(p => p.sorte === 'dehors').forEach(d => ded.forEach(b => { if(b.etage === d.etage && dansPiece(d, b.x + b.l / 2, b.y + b.h / 2)) V.push(nom(d) + ' recouvre ' + nom(b)); }));
   const haut = (A.etages || []).length - 1, fin = d => d.sens === 'N' ? [d.x + d.l / 2, d.y] : d.sens === 'S' ? [d.x + d.l / 2, d.y + d.h] : d.sens === 'E' ? [d.x + d.l, d.y + d.h / 2] : [d.x, d.y + d.h / 2];
-  (A.decors || []).filter(d => d.type === 'escalier' && d.etage < haut).forEach(d => { const [x, y] = fin(d), ou = P.find(p => p.etage === d.etage && dansPiece(p, ...centreDecor(d)));
+  (A.decors || []).filter(d => d.type === 'escalier' && d.etage < haut).forEach(d => { const [x, y] = fin(d), ou = P.filter(p => p.etage === d.etage && dansPiece(p, ...centreDecor(d))).sort((a, b) => a.l * a.h - b.l * b.h)[0];
+    if(ou && ou.sorte === 'dehors') return;   // un perron, dehors, ne monte pas à l’étage
     if(!P.some(p => p.etage === d.etage + 1 && p.sorte !== 'dehors' && dansPiece(p, x, y))) V.push('l’escalier ' + (ou ? 'de ' + nom(ou) : '') + ' arrive dans le vide au ' + (A.etages[d.etage + 1] || 'niveau du dessus')); });
   ded.forEach(p => { if(!(A.portes || []).some(o => o.piece === p.id || o.vers === p.id)) V.push(nom(p) + ' n’a aucune porte'); });
   return V.slice(0, 8); }
@@ -7596,7 +7599,8 @@ document.addEventListener('pointerdown', ev => { const hr = ev.target.closest &&
     rendrePlan(); };
   addEventListener('pointermove', mv); addEventListener('pointerup', fin); }, true);
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('#jPlan [data-plang]'); if(!a) return; ev.preventDefault(); const j = jeuCourant(), A = j && j.plan; if(!A) return; const k = a.dataset.plang;
-  if(k === 'lacher'){ PLAN.sel = ''; PLAN.retirer = ''; }
+  if(k === 'grand'){ PLAN.grand = !PLAN.grand; }
+  else if(k === 'lacher'){ PLAN.sel = ''; PLAN.retirer = ''; }
   else if(k === 'retirer'){ if(PLAN.retirer !== PLAN.sel){ PLAN.retirer = PLAN.sel; rendrePlan(); return; } planNoter(A); const id = PLAN.sel; A.pieces = A.pieces.filter(p => p.id !== id); A.portes = (A.portes || []).filter(o => o.piece !== id && o.vers !== id); A.fenetres = (A.fenetres || []).filter(o => o.piece !== id); PLAN.sel = PLAN.retirer = ''; changer(true); etat('Pièce retirée ✓ (↶ pour la remettre)', 'ok'); }
   else if(k === 'annuler' && PLAN.hist.length){ const o = JSON.parse(PLAN.hist.pop()); Object.assign(A, o); if(PLAN.sel && !A.pieces.some(p => p.id === PLAN.sel)) PLAN.sel = ''; changer(true); etat('Geste annulé ✓', 'ok'); }
   else if(k === 'corriger'){ const V = verifPlan(A); if(V.length) dessinerPlan(j, 'Corrige ces défauts (et seulement eux) : ' + V.join(' ; ') + '. Un escalier est un décor DANS une pièce (le hall), son arrivée sous une pièce du niveau du dessus ; un extérieur ne recouvre jamais une pièce : il l’entoure.'); return; }
