@@ -498,9 +498,9 @@ function panoPoser(o, src, sphere, bords, indices){   // V123.16 : bords = une p
       if(!best) return; const e = pochLire(), deja = (e.photos || []).some(f => f.ix === best.id);
       const R = d.getBoundingClientRect(), rond = document.createElement('div'); rond.className = 'pano-trouve'; rond.style.left = (ev.clientX - R.left) + 'px'; rond.style.top = (ev.clientY - R.top) + 'px'; o.n.appendChild(rond); setTimeout(() => rond.remove(), 900);
       const c = document.createElement('div'); c.className = 'pano-carte'; c.innerHTML = '<b></b><p></p><small></small>'; c.querySelector('b').textContent = '🔎 ' + (best.nom || 'Un indice'); c.querySelector('p').textContent = best.texte || '';
-      c.querySelector('small').textContent = deja ? 'Déjà dans ta pochette.' : 'Rangé dans ta pochette.'; c.addEventListener('pointerdown', x => x.stopPropagation()); c.onclick = x => { x.stopPropagation(); c.remove(); };
+      c.querySelector('small').textContent = !best.prend ? '📷 Prends-le en photo pour le garder.' : deja ? 'Déjà dans ta pochette.' : '🖐 Tu l’as pris : il est dans ta pochette.';   // V124.71 : seulement un indice prenable va dans la pochette c.addEventListener('pointerdown', x => x.stopPropagation()); c.onclick = x => { x.stopPropagation(); c.remove(); };
       o.n.querySelectorAll('.pano-carte').forEach(x => x.remove()); o.n.appendChild(c); setTimeout(() => c.isConnected && c.classList.add('part'), 5200); setTimeout(() => c.remove(), 5800);
-      if(!deja && gl){ const k = Math.min(1, 900 / Math.max(d.width, d.height)), cv2 = document.createElement('canvas'); cv2.width = Math.round(d.width * k); cv2.height = Math.round(d.height * k);
+      if(best.prend && !deja && gl){ const k = Math.min(1, 900 / Math.max(d.width, d.height)), cv2 = document.createElement('canvas'); cv2.width = Math.round(d.width * k); cv2.height = Math.round(d.height * k);
         try{ cv2.getContext('2d').drawImage(d, 0, 0, cv2.width, cv2.height); pochPhoto(cv2.toDataURL('image/jpeg', .82), o.n.dataset.id || '', best); }catch(x){} }
       try{ navigator.vibrate && navigator.vibrate(30); }catch(x){} };
     d.addEventListener('pointerup', fin); d.addEventListener('pointercancel', fin);
