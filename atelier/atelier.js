@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 136600;
+const V_ATELIER = 136700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -6433,12 +6433,12 @@ const OBJECTIFS = [['enquete', 'Enquête criminelle', 'Un objet précieux a ét�
   ['tresor', 'Chasse au trésor', 'Une vieille carte mène à un trésor caché : chaque énigme donne le chemin vers l’étape suivante.'],
   ['sauver', 'Sauver quelqu’un', 'Quelqu’un a besoin d’aide : les joueurs réunissent des indices pour le retrouver à temps.']];
 let jOng = 'concept'; var medOng = {};   // V107 : l'onglet ouvert de « Les images » (style, images, vidéos), par jeu
-const J_NOMS = {compte: 'Le jeu de l’utilisateur', concept: 'Son concept', histoire: 'Création de l’histoire', persosH: 'Les personnages', plan: 'Le plan des lieux', tableauxH: 'Les tableaux', enigmesH: 'Les énigmes', images: 'Les images', videos: 'Les vidéos', ligne: 'Mise en ligne'};
+const J_NOMS = {compte: 'Le jeu de l’utilisateur', concept: 'Son concept', histoire: 'Création de l’histoire', style: 'Le style graphique', persosH: 'Les personnages', plan: 'Le plan des lieux', tableauxH: 'Les tableaux', enigmesH: 'Les énigmes', images: 'Les images', videos: 'Les vidéos', ligne: 'Mise en ligne'};
 function choisirJOng(k){ memoVue(); jOng = J_NOMS[k] ? k : 'concept';
   { const j0 = jeuCourant(); if(j0 && jOng === 'videos') medOng[j0.id] = 'videos'; else if(j0 && jOng === 'images' && medOng[j0.id] === 'videos') medOng[j0.id] = 'images'; }   // V107 : l'onglet du haut ouvre le bon des trois
   document.querySelectorAll('#jFam [data-jf]').forEach(b => { const o = b.dataset.jf === jOng; b.setAttribute('aria-selected', String(o)); b.tabIndex = o ? 0 : -1; });
   document.querySelectorAll('#p-jeu [data-jo]').forEach(d => { d.hidden = d.dataset.jo !== jOng; });
-  $('jTitreFam').textContent = J_NOMS[jOng]; if(window.majFlechesJ) majFlechesJ(); majDiscussion(); if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'enigmesH'){ rendreEnigmesIA(); const j0 = jeuCourant(), H0 = j0 && histDe(j0), e0 = H0 && enigmeSel(H0); if(e0 && e0.modele && !e0.echange.length) demarrerEnigme(e0, debutEnigme(H0, e0)); } if(jOng === 'persosH'){ rendreListeH('persosH'); rendreGens(); } if(jOng === 'compte') rendreCompteJ(); if(jOng === 'tableauxH') rendreTableauxIA(); if(jOng === 'plan') rendrePlan(); if(LST && LST[jOng]) autoListe(jOng); if(jOng === 'images'){ rendreImagesH(); autoImages(); } if(jOng === 'videos'){ rendreVideosJ(); autoVideos(); } }
+  $('jTitreFam').textContent = J_NOMS[jOng]; if(window.majFlechesJ) majFlechesJ(); majDiscussion(); if(jOng === 'histoire') rendreHistoireIA(); if(jOng === 'enigmesH'){ rendreEnigmesIA(); const j0 = jeuCourant(), H0 = j0 && histDe(j0), e0 = H0 && enigmeSel(H0); if(e0 && e0.modele && !e0.echange.length) demarrerEnigme(e0, debutEnigme(H0, e0)); } if(jOng === 'persosH'){ rendreListeH('persosH'); rendreGens(); } if(jOng === 'compte') rendreCompteJ(); if(jOng === 'tableauxH') rendreTableauxIA(); if(jOng === 'plan') rendrePlan(); if(jOng === 'style') rendreStyleG(); if(LST && LST[jOng]) autoListe(jOng); if(jOng === 'images'){ rendreImagesH(); autoImages(); } if(jOng === 'videos'){ rendreVideosJ(); autoVideos(); } }
 $('jFam').onclick = ev => { const b = ev.target.closest('[data-jf]'); if(b) choisirJOng(b.dataset.jf); };
 /* V90 (Luc, 10/12 : « sur la page première de jeu, on n'a pas la flèche de gauche, on n'a pas la flèche de droite ») : les onglets de « Le jeu » ont leurs ‹ ›, comme ceux d'une page */
 (function(){ const f = $('jFam'), bo = $('jFamBoite'), G = $('jFamG'), D = $('jFamD'); let gl = null;
@@ -10040,36 +10040,33 @@ function htmlStyle(j, H){ const s = j.styleJeu || {}, PF = persosFixes(j);
   if(flStyleFerme) return h + `<p class="fl-style-resume" data-fla="style">${esc(styleTexte(j))}${PF.length ? ' · ' + PF.length + ' personnage' + (PF.length > 1 ? 's' : '') + ' décrit' + (PF.length > 1 ? 's' : '') + ' toujours pareil' : ''}</p>`;
   return h + '<div class="dossier fl-style" role="tabpanel">' + htmlStyleCorps(j, H) + '</div>'; }
 function htmlStyleCorps(j, H){ const s = j.styleJeu || {}, PF = persosFixes(j);   // V107 : le corps de la fiche du style, rangé dans l'onglet « Le style des images et vidéos »
-  let h = '<p class="aide">Chaque demande d’image ou de vidéo reprend toute seule ce style, ces détails, et la description de chaque personnage présent : tout le jeu se tient.</p>'
+  let h = '<p class="aide">Chaque demande d’image reprend toute seule ce style et ces détails (et, pour un personnage, son allure écrite dans « Les personnages ») : tout le jeu se tient.</p>'
     + STYLE_CH.map(([c, lib, ph]) => `<label class="champ"><span class="lib">${lib}</span><textarea rows="1" class="t1" data-sty="${c}" placeholder="${esc(ph)}">${esc(s[c] || '')}</textarea></label>`).join('')
-    + qTitre('Les personnages, toujours décrits pareil');
-  h += PF.length ? PF.map(x => { const h0 = H.personnages.find(y => memeNom(y.nom, x.nom)), f = fichesJeu(j).find(y => memeNom(y.nom, x.nom)), ref = flRefsPerso(j, H, x.nom).filter(p => p.source === 'personnage')[0];
-      return `<div class="fl-perso"><span class="fl-case">${ref ? flMini(ref.ref, 'image') : `<span class="fl-ic">${IC_PHOTO}</span>`}</span><label class="champ"><span class="lib">${esc(x.nom)}</span>`
-        + `<textarea rows="2" data-stp="${esc(h0 ? 'h:' + h0.id : f ? 'f:' + f.id : '')}" placeholder="Son visage, ses habits : la même description dans toutes ses images">${esc(h0 ? h0.allure : f ? (f.allure || f.photoIdee || '') : '')}</textarea>`
-        + `<small class="fl-ref">${ref ? 'Image de référence : choisie' : 'Image de référence : pas encore (sa vue « De face », dans « Les personnages »)'}</small></label></div>`; }).join('')
-    : '<p class="aide">Pas encore de personnage.</p>';
+;   // V124.127 (Luc : « c'est un doublon ») : l'allure de chaque personnage s'écrit dans « Les personnages » (Son allure), d'où elle part vers ChatGPT
   return h + `<p class="fl-t">Ce que reçoit chaque demande</p><p class="fl-recu">${esc('Style du jeu : ' + styleTexte(j) + '\n' + FORMAT_FLOW)}</p>`; }
 /* V107 (Luc, 14/12 : « des onglets en partie haute […] Le style des images et vidéos […] Images […] Vidéos ») : « Les images » de « Le jeu » en trois onglets discrets ;
    chaque image ou vidéo à faire ou faite : une ligne (son lieu, ce qu'elle doit montrer, sa page, son storyboard, sa place dans la page, sa case : pointillés ou vignette) ;
    une vidéo a aussi sa durée et sa demande pour Google Flow (modifiable). « Le style des images » et « Le style du jeu » ne font qu'un (le 1er onglet) */
 
-const medDe = j => medOng[j.id] || (jOng === 'videos' ? 'videos' : 'images');
+const medDe = j => (medOng[j.id] === 'style' ? '' : medOng[j.id]) || (jOng === 'videos' ? 'videos' : 'images');   // V124.127 : le style a son onglet, « Le style graphique »
 function rendreMed(j, z, o){ const H = histDe(j);
   if(o === 'videos'){ rendreVideosJ(z); return; }
   z.innerHTML = htmlMedOnglets(j, H, o) + (o === 'style' ? htmlMedStyle(j, H) : '<div class="dossier med-dossier" role="tabpanel">' + (H.lance ? '' : '<div class="rangee img-lancer"><button type="button" class="petit" id="iaLancer">Lancer les propositions d’images</button></div>') + htmlMedLignes(j, H, 'image') + '</div>');
   if(o === 'style') brancherMedStyle(j, z); }
 function htmlMedOnglets(j, H, o){ const D = flTous(j, H), n = so => { const L = D.filter(d => d.sorte === so); return L.length ? L.filter(d => d.etat === 'choisi').length + ' / ' + L.length + ' faite' + (L.filter(d => d.etat === 'choisi').length > 1 ? 's' : '') : 'aucune'; };
-  return '<div class="onglets-dos ouvert med-dos" role="tablist" aria-label="Les images et les vidéos">' + [['style', 'Le style des images', styleIm(j) ? styleIm(j).nom : 'à choisir'], ['images', 'Images', n('image')]].concat(jOng === 'videos' ? [['videos', 'Vidéos', n('video')]] : [])   // V124.122 (Luc : « Dans les images, tu as encore gardé le terme vidéo, alors qu'on a la touche les vidéos »)
+  return '<div class="onglets-dos ouvert med-dos" role="tablist" aria-label="Les images et les vidéos">' + [['images', 'Images', n('image')]].concat(jOng === 'videos' ? [['videos', 'Vidéos', n('video')]] : [])   // V124.122 (Luc : « Dans les images, tu as encore gardé le terme vidéo, alors qu'on a la touche les vidéos »)
     .map(([k, t, sm]) => `<button type="button" role="tab" class="dos" data-fla="med" data-o="${k}" aria-selected="${k === o}">${t}<small>${esc(sm)}</small></button>`).join('') + '</div>'
     + '<div class="rangee med-ajout"><button type="button" class="petit" data-fla="mainAjout" id="medAjout">＋ Une image</button></div>'; }   // V109 (Luc : « UNE touche en partie haute ») : une ligne vide, image ou vidéo à choisir
 function htmlMedStyle(j, H){ const x = styleIm(j);
   return '<div class="dossier med-dossier med-style" role="tabpanel">' + (x ? `<p class="med-nom">${esc(x.nom)}</p><p class="med-expl">${esc(x.flow || '')}</p>` : '<p class="med-nom vide">Pas encore choisi</p><p class="med-expl">Coche le style qui te plaît le plus : rien ne part vers Google Flow avant.</p>')
     + qTitre('Tous les styles') + '<p class="aide">Coche celui qui te plaît le plus. Touche une image pour l’agrandir.</p><div class="med-planche"></div>'
     + qTitre('Les détails du style') + htmlStyleCorps(j, H) + '</div>'; }
+/* V124.127 (Luc, 21/12 : « au lieu du titre le style des images et vidéos […] le style graphique […] une touche entre création d'histoire et les personnages […] le style graphique, les détails du style, la palette, l'époque, la lumière ») */
+function rendreStyleG(){ const j = jeuCourant(), z = $('jStyleG'); if(!j || !z) return; z.innerHTML = htmlMedStyle(j, histDe(j)); brancherMedStyle(j, z); }
 function brancherMedStyle(j, z){ const el = z.querySelector('.med-planche'); if(!el || !window.Parcours) return; Parcours.styleCSS();
   const q = P.perso && (P.perso.pages || []).flatMap(p => p.elements || []).find(e => e.type === 'styles');
   el.innerHTML = Parcours.htmlPlanche(STYLES(), q ? Parcours.fenSty(q) : Parcours.FEN_STY0, j.style || '', false);
-  Parcours.brancherPlanche(el.querySelector('.pst-planche'), id => { j.style = id; changer(false); etat('Le style des images : ' + ((styleIm(j) || {}).nom || id) + ' ✓', 'ok'); rendreFlowIci(); }); }
+  Parcours.brancherPlanche(el.querySelector('.pst-planche'), id => { j.style = id; changer(false); etat('Le style des images : ' + ((styleIm(j) || {}).nom || id) + ' ✓', 'ok'); if(jOng === 'style') rendreStyleG(); else rendreFlowIci(); }); }
 /* V109 (point 24, Luc : Google Flow coûte des crédits : « un aperçu de chaque vidéo fait par l'IA de l'application […] une animatique très courte et très simple ») :
    Claude (appelDS, la clé déjà en place : quelques centimes, aucun crédit Flow) rend une DESCRIPTION de formes (jamais du SVG), que moteur/animatique.js nettoie et dessine.
    L'aperçu se fait TOUT SEUL dès qu'une vidéo a son storyboard (apercusAuto : « Lancer les propositions », une page créée, les vidéos de l'IA ; « L'IA finit le jeu » : une étape) ;
