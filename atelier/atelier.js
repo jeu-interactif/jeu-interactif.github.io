@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 137900;
+const V_ATELIER = 138000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7633,10 +7633,10 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); sablier('bat', BA
     <h3 class="plan-t">Le bâtiment vu de dehors</h3>
     ${BAT.en ? `<div class="bat-encours" role="status"><span class="bat-tour" aria-hidden="true"></span><div><b>${/Tripo|modèle/.test(BAT.en) ? 'Tripo fabrique le bâtiment en 3D' : 'ChatGPT dessine'}…</b><small>${esc(BAT.en)}</small><small>Ça se fait tout seul : environ 1 min par dessin, 3 à 5 min pour Tripo. Inutile de toucher à nouveau.</small></div></div>` : ''}
     ${A.dehors && Object.keys(A.dehors).length ? `<div class="plan-bat">${VUES_BAT.map(v => { const x = trouver(P.images, A.dehors[v[0]]); return x ? `<figure><img alt="" src="${esc(srcImage(x))}"><figcaption>${esc(v[1])}</figcaption></figure>` : `<figure class="bat-manque"><div>${BAT.en && BAT.en.includes(v[1].toLowerCase()) ? '⏳ en cours' : 'Pas encore peinte'}</div><figcaption>${esc(v[1])}</figcaption></figure>`; }).join('')}</div>` : '<p class="plan-aide">Tiré du plan : chaque lieu devient un volume, avec ses toits, ses fenêtres, ses portes et les jardins autour. ChatGPT le repeint vu de dehors, pour l’image principale du jeu.</p>'}
-    <div class="plan-dem"><button type="button" class="petit" data-plan="batmaq">🧱 Voir la maquette (gratuit)</button><button type="button" class="petit" data-plan="bat"${BAT.en || PLAN.en ? ' disabled' : ''}>${BAT.en ? '⏳ ' + esc(BAT.en) : (() => { const m = VUES_BAT.filter(v => !trouver(P.images, (A.dehors || {})[v[0]])).length; return m === VUES_BAT.length ? '🏰 ChatGPT le peint (' + m + ' vues, ~' + (m * .07).toFixed(2).replace('.', ',') + ' $)' : m ? '🎨 Peindre ' + (m > 1 ? 'les ' + m + ' vues qui manquent' : 'la vue qui manque') + ' (~' + (m * .07).toFixed(2).replace('.', ',') + ' $)' : '↻ Le repeindre (' + VUES_BAT.length + ' vues, ~' + (VUES_BAT.length * .07).toFixed(2).replace('.', ',') + ' $)'; })()}</button></div>
+    <div class="plan-dem"><button type="button" class="petit" data-plan="batmaq">${MAQ_BAT[j.id] ? '🧱 Cacher la maquette' : '🧱 Voir la maquette (gratuit)'}</button><button type="button" class="petit" data-plan="bat"${BAT.en || PLAN.en ? ' disabled' : ''}>${BAT.en ? '⏳ ' + esc(BAT.en) : (() => { const m = VUES_BAT.filter(v => !trouver(P.images, (A.dehors || {})[v[0]])).length; return m === VUES_BAT.length ? '🏰 ChatGPT le peint (' + m + ' vues, ~' + (m * .07).toFixed(2).replace('.', ',') + ' $)' : m ? '🎨 Peindre ' + (m > 1 ? 'les ' + m + ' vues qui manquent' : 'la vue qui manque') + ' (~' + (m * .07).toFixed(2).replace('.', ',') + ' $)' : '↻ Le repeindre (' + VUES_BAT.length + ' vues, ~' + (VUES_BAT.length * .07).toFixed(2).replace('.', ',') + ' $)'; })()}</button></div>
     ${A.dehors && A.dehors.face ? `<div class="plan-dem"><button type="button" class="petit" data-plan="bat3d"${BAT.en || PLAN.en ? ' disabled' : ''}>🧊 ${A.bat3d ? 'Le refaire' : 'Le faire'} en 3D avec Tripo (~0,28 $ de ChatGPT + des crédits Tripo)</button></div>` : ''}
     ${A.bat3d ? '<div class="plan-3d" id="planBat3D"></div>' : ''}
-    <div class="plan-bat" id="planBatMaq"></div>`;
+    <div class="plan-bat" id="planBatMaq">${MAQ_BAT[j.id] || ''}</div>`;
   if(PLAN.vue){ z.classList.remove('plan-plein');   // V124.139 (Luc : « quelle est la chronologie […] je ne sais pas ce que je dois cliquer ») : les étapes, dans l'ordre, cochées quand elles sont faites
     const nb = VUES_BAT.filter(v => trouver(P.images, (A.dehors || {})[v[0]])).length, peint = (A.etages || []).some((n, i) => imPlan(A, i));
     const ET = [['Le plan', 'Claude le dessine (onglet « Le plan », par niveau) ; tu le retouches avec les doigts.', A.pieces.length > 0],
@@ -7729,8 +7729,9 @@ async function peindreBatiment(j){ const A = j.plan; if(!A || BAT.en || PLAN.en)
     etat('✓ ChatGPT a peint le bâtiment vu de dehors.', 'ok'); }
   catch(e){ etat('ChatGPT n’a pas pu peindre le bâtiment : ' + ((e && e.m) || 'réessaie') + '.', 'err'); }
   finally { BAT.en = ''; rendrePlan(); } }
-async function voirMaqBat(j){ const A = j.plan; if(!A) return; const S = batMaq(A), z = $('planBatMaq'); if(!z) return; z.innerHTML = '<p class="plan-aide">⏳ La maquette…</p>';
-  const L = []; for(const [k, nom] of VUES_BAT){ const c = await photoBat(S, batCam(S, k), 480, 320); L.push(`<figure><img alt="" src="${c.toDataURL('image/jpeg', .85)}"><figcaption>${esc(nom)}</figcaption></figure>`); } z.innerHTML = L.join(''); }
+const MAQ_BAT = {};   // V124.140 (Luc : « la maquette […] s'ouvre et se referme instantanément ») : gardée, la page redessinée (Tripo, ChatGPT) ne l'efface plus
+async function voirMaqBat(j){ const A = j.plan; if(!A) return; if(MAQ_BAT[j.id]){ delete MAQ_BAT[j.id]; rendrePlan(); return; } const S = batMaq(A), z = $('planBatMaq'); if(!z) return; z.innerHTML = '<p class="plan-aide">⏳ La maquette…</p>';
+  const L = []; for(const [k, nom] of VUES_BAT){ const c = await photoBat(S, batCam(S, k), 480, 320); L.push(`<figure><img alt="" src="${c.toDataURL('image/jpeg', .85)}"><figcaption>${esc(nom)}</figcaption></figure>`); } MAQ_BAT[j.id] = L.join(''); const z2 = $('planBatMaq'); if(z2) z2.innerHTML = MAQ_BAT[j.id]; }
 window.__bat = {batMaq, batCam, photoBat};
 /* V124.129 (Luc, 21/12 : « faire passer la vue générale par Tripo ») : le bâtiment en vrai objet 3D. ChatGPT reprend d'abord ses 4 côtés peints, le bâtiment SEUL sur fond blanc
    (Tripo veut un objet isolé : sans arbres, sans ciel), puis Tripo les assemble (face, son côté gauche = est, dos, son côté droit = ouest, comme faire3D). */
