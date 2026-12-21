@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 131900;
+const V_ATELIER = 132000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7621,7 +7621,10 @@ function planPourPiece(chap){ const j = jeuCourant(), A = j && j.plan; if(!A) re
   const P2 = A.portes.filter(o => o.piece === r.id).map(o => ({type: 'porte', mur: mur[o.mur], depuis: dep(o), largeur: o.largeur, vers: nomDe(o.vers)}))
     .concat(A.portes.filter(o => o.vers === r.id).map(o => { const s = A.pieces.find(p => p.id === o.piece); if(!s) return null; const [a, b] = murSeg(s, o.mur, o.d, o.largeur), m2 = {N: 'S', S: 'N', E: 'O', O: 'E'}[o.mur], d2 = m2 === 'N' || m2 === 'S' ? a - r.x : b - r.y, o2 = {mur: m2, d: d2, largeur: o.largeur}; return {type: 'porte', mur: mur[m2], depuis: dep(o2), largeur: o.largeur, vers: s.nom}; }).filter(Boolean));
   const F = A.fenetres.filter(o => o.piece === r.id).map(o => ({type: 'fenetre', mur: mur[o.mur], depuis: dep(o), largeur: o.largeur}));
-  return 'LE PLAN DES LIEUX (dessiné avant, il fait foi pour que toutes les pièces raccordent) : cette pièce fait w = ' + (r.rot % 180 ? r.h : r.l) + ' m (le long du mur du fond), h = ' + (r.rot % 180 ? r.l : r.h) + ' m. Ses portes et fenêtres, à garder EXACTEMENT (et aucune autre porte ni fenêtre) : ' + JSON.stringify(P2.concat(F)) + '. Si les photos montrent autre chose, c’est le plan qui gagne.'; }
+  return 'LE PLAN DES LIEUX (dessiné avant, il fait foi pour que toutes les pièces raccordent) : cette pièce fait w = ' + (r.rot % 180 ? r.h : r.l) + ' m (le long du mur du fond), h = ' + (r.rot % 180 ? r.l : r.h) + ' m. Ses portes et fenêtres, à garder EXACTEMENT (et aucune autre porte ni fenêtre) : ' + JSON.stringify(P2.concat(F)) + '. Si les photos montrent autre chose, c’est le plan qui gagne.'
+    + (r.forme && r.forme !== 'rect' ? ' Sa forme : ' + (r.forme === 'ronde' ? 'RONDE (une tour : murs en cercle)' : r.forme) + '.' : '')
+    + (() => { const D = decorsDe(A, r).filter(d => !d.points); if(!D.length) return ''; const Mn = {N: 'le mur ' + mur.N, E: 'le mur ' + mur.E, S: 'le mur ' + mur.S, O: 'le mur ' + mur.O};   // V124.80 : ce que le plan met DANS la pièce (escalier, colonnes…)
+      return ' CE QUE LE PLAN MET DANS LA PIÈCE (à faire dans la maquette, à ces places ; repère du plan : x depuis le mur ' + mur.O + ' vers le mur ' + mur.E + ', y depuis le mur ' + mur.N + ' vers le mur ' + mur.S + ', en mètres) : ' + JSON.stringify(D.map(d => ({quoi: d.type, x: +(d.x - r.x).toFixed(2), y: +(d.y - r.y).toFixed(2), l: d.l, h: d.h, ...(d.type === 'escalier' ? {monte_vers: Mn[d.sens] || d.sens} : {})}))) + '. Un escalier qui monte vers un étage est un vrai escalier d’honneur (marches, rampes) qui va jusqu’au plafond.'; })(); }
 /* V124.63 (Luc, 21/12 : « dans les tableaux, avoir accès au plan […] juste avant la touche 360 degrés, la touche plan […] mettre le plan sur l'image […] dire quelles sont les pièces accessibles […] au clic de telle pièce […]
    soit le 360, soit une des photos ») : un élément image `planLieux` : la peinture d'un niveau (e.etage), ses pièces en % de l'image (e.zones), celles où l'on entre (e.acces = {pièce: {image, pano}}) */
 const PLPZ = {p: '', e: '', piece: '', nom: ''};
