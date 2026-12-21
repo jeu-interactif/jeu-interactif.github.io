@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 135000;
+const V_ATELIER = 135100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -12201,7 +12201,7 @@ function listeMenuJeux(){
     const n = v ? ((opts.find(o => o[0] === v) || [v, v])[1]) : 'Tous';
     return `<button type="button" class="cj-f${v ? ' actif' : ''}" data-cjf="${zn}:${k}">${esc(lib)} : <b>${esc(n)}</b> ▾</button>`; };
   const ligne = (zn, x) => { const e = etatDe(x), et = `<span class="cj-c cj-etat ${e === 'fini' ? 'fini' : e === 'neuf' ? 'neuf' : ''}"${x.dem ? '' : ' data-cjc="etat"'}>${ETAT_T[e]}</span>`;
-    if(x.dem){ const d = x.dem; return `<div class="cj-l m-dem" role="button" tabindex="0" data-dem="${esc(d.id)}" data-bulle="${esc(['Nouvelle demande', dateFr(d.date) ? 'demandée le ' + dateFr(d.date) : '', d.email || 'sans compte'].filter(Boolean).join(' · '))}"><span class="cj-nom m-nom"><i>✦</i> ${esc(d.nom)}</span>${et}<span class="cj-c vide">—</span><span class="cj-c vide">—</span>${zn === 'priv' ? `<span class="cj-c cj-qui">${esc(x.qui)}</span>` : ''}</div>`; }
+    if(x.dem){ const d = x.dem; return `<div class="cj-l m-dem" role="button" tabindex="0" data-dem="${esc(d.id)}" data-bulle="${esc(['Nouvelle demande', dateFr(d.date) ? 'demandée le ' + dateFr(d.date) : '', d.email || 'sans compte'].filter(Boolean).join(' · '))}"><span class="cj-nom m-nom"><i>✦</i> ${esc(d.nom)}</span><span class="cj-jm"></span>${et}<span class="cj-c vide">—</span><span class="cj-c vide">—</span>${zn === 'priv' ? `<span class="cj-c cj-qui">${esc(x.qui)}</span>` : ''}</div>`; }
     const j = x.j, n = j.joueurs || 1, t = TYPES_JEU.find(o => o[0] === j.typeJeu);
     return `<div class="cj-l menu-item" role="button" tabindex="0" draggable="true" data-j="${esc(j.id)}" data-bulle="${esc(bulleJ(j))}" aria-current="${j.id === sel.jeu}"><span class="cj-nom m-nom">${esc(j.nom || 'Sans nom')}</span>${neufJ(j) ? '<small class="m-neuf" title="De nouvelles réponses">✦</small>' : ''}<span class="cj-jm" data-jm="${esc(j.id)}" title="Renommer, dupliquer…">⋯</span>`
       + et + `<span class="cj-c" data-cjc="joueurs">${n} joueur${n > 1 ? 's' : ''}</span><span class="cj-c${t ? '' : ' vide'}" data-cjc="type">${t ? t[1] : 'type ?'}</span>${zn === 'priv' ? `<span class="cj-c cj-qui">${esc(x.qui)}</span>` : ''}</div>`; };

@@ -1712,12 +1712,12 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 .cj-liste .m-ch .cj-nb{font-size:12px;color:var(--soft);letter-spacing:0;margin-left:6px;font-weight:500}
 .cj-filtres{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px 2px}
 .cj-f{font:500 13px Inter,system-ui,sans-serif;padding:4px 10px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--soft);cursor:pointer}.cj-f b{color:var(--text,#eee);font-weight:600}.cj-f.actif{border-color:#f3d27a;color:#f3d27a}.cj-f.actif b{color:#f3d27a}.cj-tout{border-style:dashed}
-.cj-l{display:grid;grid-template-columns:minmax(0,1fr) auto 150px 90px 80px;align-items:center;gap:8px;min-height:0;padding:4px 10px;border-radius:7px;cursor:pointer;font-size:15px;width:100%;box-sizing:border-box}
-.cj-zone[data-cjz=priv] .cj-l{grid-template-columns:minmax(0,1fr) auto 150px 90px 80px minmax(0,220px)}
+.cj-l{display:grid;grid-template-columns:minmax(0,1fr) 28px 170px 100px 90px;align-items:center;gap:8px;min-height:0;padding:4px 10px;border-radius:7px;cursor:pointer;font-size:15px;width:100%;box-sizing:border-box}
+.cj-zone[data-cjz=priv] .cj-l{grid-template-columns:minmax(0,1fr) 28px 170px 100px 90px 240px}
 .cj-l:hover{background:rgba(255,255,255,.05)}.cj-l[aria-current=true]{background:rgba(120,200,170,.16)}
 .cj-l .cj-nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cj-l.m-dem .cj-nom{font-style:italic}.cj-l .cj-nom i{color:var(--accent);font-style:normal}
 .cj-l .m-neuf{display:none}.cj-jm{opacity:.6;padding:0 6px;cursor:pointer}.cj-jm:hover{opacity:1}
-.cj-l.m-dem{grid-template-columns:minmax(0,1fr) 150px 90px 80px minmax(0,220px)}
+
 .cj-c{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cj-c[data-cjc]{cursor:pointer;border-bottom:1px dotted transparent}.cj-c[data-cjc]:hover{border-bottom-color:var(--soft);color:var(--text,#eee)}.cj-c.vide{opacity:.5}
 .cj-liste .cj-l .cj-etat{margin:0;justify-self:start}.cj-qui{font-size:12.5px}
 #menuCtx{z-index:70}
@@ -1729,7 +1729,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b>Atelier <small><span id="marqueV">V124.110</span></small><span id="marqueJeu" class="marque-jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b>Atelier <small><span id="marqueV">V124.111</span></small><span id="marqueJeu" class="marque-jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1754,7 +1754,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124110"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124111"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2074,19 +2074,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124110"></script>
-<script src="qr.js?v=124110"></script>
+<script src="../decors/manoir.js?v=124111"></script>
+<script src="qr.js?v=124111"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124110"></script>
-<script src="../moteur/sons.js?v=124110"></script>
-<script src="../moteur/parcours.js?v=124110"></script>
-<script src="../moteur/ecran.js?v=124110"></script>
-<script src="../moteur/projet.js?v=124110"></script>
-<script src="stock.js?v=124110"></script>
-<script src="../moteur/retour.js?v=124110"></script>
-<script src="../moteur/pochette.js?v=124110"></script>
-<script src="../moteur/animatique.js?v=124110"></script>
-<script src="../moteur/croquis.js?v=124110"></script>
-<script src="atelier.js?v=124110"></script>
+<script src="../moteur/enigmes.js?v=124111"></script>
+<script src="../moteur/sons.js?v=124111"></script>
+<script src="../moteur/parcours.js?v=124111"></script>
+<script src="../moteur/ecran.js?v=124111"></script>
+<script src="../moteur/projet.js?v=124111"></script>
+<script src="stock.js?v=124111"></script>
+<script src="../moteur/retour.js?v=124111"></script>
+<script src="../moteur/pochette.js?v=124111"></script>
+<script src="../moteur/animatique.js?v=124111"></script>
+<script src="../moteur/croquis.js?v=124111"></script>
+<script src="atelier.js?v=124111"></script>
 </body>
 </html>
