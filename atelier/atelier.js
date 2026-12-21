@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 130000;
+const V_ATELIER = 130100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -6681,7 +6681,7 @@ function rendreHistoireIA(){   // V88 : l'histoire générale, et l'échange ave
 /* V90 : l'espace d'échange avec l'IA (au milieu, à la place du téléphone), comme ChatGPT : l'accueil et ses deux propositions, le fil, la case, le micro.
    La mémoire : toute la conversation repart à chaque message, avec le jeu (concept, ambiance, objectif) et l'histoire telle qu'elle est (même retouchée à la main). */
 const HIST_DEB = /<histoire>([\s\S]*?)(<\/histoire>|$)/i, ENIG_DEB = /<enigme>([\s\S]*?)(<\/enigme>|$)/i;
-const sansHist = t => String(t || '').replace(/<(histoire|enigme|personnages|tableaux|images|videos|concept|aller|film)>[\s\S]*?(<\/\1>|$)/gi, '').replace(/\n{3,}/g, '\n\n').trim();
+const sansHist = t => String(t || '').replace(/<(histoire|enigme|personnages|tableaux|images|videos|concept|aller|film|plan)>[\s\S]*?(<\/\1>|$)/gi, '').replace(/\n{3,}/g, '\n\n').trim();
 var CARTES_DS = [['inventer', '✨ Inventer une histoire', 'L’IA l’invente d’après le concept du jeu ; tu la retouches en lui parlant.', 'Invente l’histoire de ce jeu.'],
   ['questions', '❓ Créer une histoire à partir de questions types', 'L’IA te pose les questions, une à la fois, et l’histoire s’écrit à droite.', 'Aide-moi à créer l’histoire en me posant les questions types, une à la fois.']];
 var dsErreur = '', dsDernier = '', dsCartesCour = [], ienSel = '', lstSel = {};
