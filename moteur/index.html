@@ -30,7 +30,8 @@ button{font:inherit;color:inherit}
 #motDirect.on{opacity:1;transform:translate(-50%,0)}   /* V51 : un autre téléphone arrive dans la partie */
 .el{position:absolute}
 .el.image{border-radius:calc(var(--k)*14px);background:transparent}
-.el.image:not(:has(img,canvas,video,.pano)){background:#08100f}   /* V124.193 : une image détourée ne montre que sa forme (Luc : « qu'il n'y ait que son personnage ») */
+.el.image:not(:has(img,canvas,video,.pano)){background:#08100f}
+.el.image.forme > img{object-fit:contain}   /* V124.194 : une photo détourée, entière dans son cadre */   /* V124.193 : une image détourée ne montre que sa forme (Luc : « qu'il n'y ait que son personnage ») */
 .el.image.plein{border-radius:0}
 body:not(.edition) .el.image.img-vide{visibility:hidden}   /* V76 : en jouant, une image pas encore choisie (sa demande attend dans « Les images à faire ») */
 /* V43 (Luc : « une photo […] pas encore générée […] on pourrait écrire ce qu'on voudrait faire de la photo ») : dans l'atelier, une image pas encore choisie dit ce qu'elle doit montrer */
@@ -391,6 +392,14 @@ function imageTouche(o, el){   // V67 : l'image d'une touche (une photo, une vid
   n.classList.toggle('avec-image', !!im); ['sur', 'sous', 'sans'].forEach(k => n.classList.toggle('it-' + k, !!im && it === k));
   if(im && it === 'sans') n.setAttribute('aria-label', el.texte || im.nom || 'Image'); else n.removeAttribute('aria-label');
 }
+/* V124.194 (Luc, 22/12 : « quand je demande la photo du personnage, je perds ses jambes […] Il ne faut pas que la photo soit coupée ») : une photo détourée (fond transparent)
+   se montre ENTIÈRE dans son cadre (contain) : le cadre n'est que sa boîte, rien n'est coupé ; une photo pleine remplit toujours son cadre (cover). */
+const FORME_VU = {};
+function formeImg(i, n){ const fin = () => { const s = i.currentSrc || i.src || '', k = s.length > 300 ? s.slice(0, 80) + s.length + s.slice(-80) : s;
+    if(!(k in FORME_VU)){ let r = false; try{ const w = 48, h = Math.max(1, Math.round(48 * i.naturalHeight / i.naturalWidth)), c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.drawImage(i, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let v = 0; for(let q = 3; q < d.length; q += 4) if(d[q] < 20) v++; r = v / (w * h) > .03; }catch(e){} FORME_VU[k] = r; }
+    if(i.isConnected && n.contains(i)) n.classList.toggle('forme', FORME_VU[k]); };
+  if(i.complete && i.naturalWidth) fin(); else i.addEventListener('load', fin, {once: true}); }
 function interieur(n, m){   /* V86 (Luc, 10/12 : « le pourcentage de la photo à l'intérieur de l'encadré […] comme un petit joystick ») : la photo agrandie dans son cadre
    (m.iz : 100 à 400 %), et la partie montrée (m.ix, m.iy : 0 à 100 %) ; le cadre ne bouge pas, rien ne dépasse (clip-path, calculé avant l'agrandissement) */
   const z = Math.max(.2, Math.min(4, (+m.iz || 100)/100)), x = m.ix == null ? 50 : Math.max(0, Math.min(100, +m.ix)), y = m.iy == null ? 50 : Math.max(0, Math.min(100, +m.iy)), s = n.style;
@@ -573,7 +582,7 @@ function contenuImage(o, el){
   if(o.cle !== cle){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
     o.n.querySelectorAll('canvas,img,video,.anim,.ecouter,.vid-ailleurs,.plz').forEach(x => { if(x.pause) try{ x.pause(); }catch(e){} x.remove(); }); clearTimeout(o.tSon);
-    o.cle = cle;
+    o.cle = cle; o.n.classList.remove('forme');
     const ph = el.vue360 === 'sphere' && el.photo360 && (JEU.images || {})[el.photo360];
     if(el.planLieux && im && im.src) planPoser(o, el, im.src);   // V124.63 : le plan des lieux, ses pièces accessibles
     else if(im && im.type === 'photo' && im.src && ph && ph.src){ const i = document.createElement('img'); i.alt = ''; i.src = ph.src; i.draggable = false; o.n.prepend(i);   // V124.52 : la photo d'un côté, son logo 360°, le 360° s'ouvre en la touchant
@@ -582,7 +591,7 @@ function contenuImage(o, el){
     else if(im && im.type === 'photo' && im.src && el.vue360 && el.vue360 !== 'sphere' && ATELIER && edition){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i);   /* V124.187 (Luc : « ce sont les bords et en plus à contresens ») : dans l'atelier, une photo panoramique se règle comme une photo (son intérieur suit le doigt) */
       const mk = document.createElement('span'); mk.className = 'pano-m'; mk.textContent = el.vue360 === 'large' ? 'Large' : 'Panoramique'; o.n.appendChild(mk); }
     else if(im && im.type === 'photo' && im.src && el.vue360) panoPoser(o, im.src, el.vue360 === 'sphere', el.vue360 === 'large', im.indices, im.sauts);   // V123.12 : panoramique ou 360°
-    else if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
+    else if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); formeImg(i, o.n); }
     else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
       const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.draggable = false;
       if(!son){ v.muted = true; v.defaultMuted = true; v.loop = !une; v.setAttribute('muted', ''); }
