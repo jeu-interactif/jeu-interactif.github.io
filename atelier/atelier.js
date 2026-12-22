@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 140600;
+const V_ATELIER = 140700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -11021,8 +11021,25 @@ function verifierAjouts(m, p, fin){ const A = m && m.prop && m.prop.etat === 'fa
   setTimeout(() => { let d = null; try{ d = $('jeu').contentDocument; }catch(e){} if(!d) return; const sc = d.querySelector('.scene, #scene') || d.body, rs = sc.getBoundingClientRect();
     const vus = A.filter(id => { const n = d.querySelector('[data-id="' + CSS.escape(id) + '"]'); if(!n) return false; const r = n.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > rs.top && r.top < rs.bottom + 4000 && getComputedStyle(n).visibility !== 'hidden'; });
     m.prop.verif = vus.length === A.length ? '✓ Ajouté sur la page, et choisi dans l’aperçu.' : '⚠ ' + (A.length - vus.length) + ' élément(s) ajouté(s) ne se voi(en)t pas dans l’aperçu : regarde « ' + (p.nom || 'la page') + ' » ou annule ↶.'; changer(false); rendreIAPage(); if(fin) fin(); }, 400); }
+/* V124.166 (Luc : « quand on est en train de travailler sur les pages de construction, ils se mettent sur la page construction […] ils suivent le lieu dans lequel il est censé insérer les éléments […]
+   quand on sera en train de faire une page […] il ne faudra pas qu'il aille dans construction ») : après « Accepter », l'atelier montre l'endroit où ça s'est fait */
+function suivreOps(j, ops, p, faits){ try{ const x = (ops || []).find(o => o && o.op !== 'ouvrir') || (ops || [])[0]; if(!x) return; const H = histDe(j);
+  if(p){ const id = (faits && faits.ajoutes && faits.ajoutes[0]) || x.id; if(sel.page !== p.id && (j.pages || []).some(q => q.id === p.id)) ouvrirPage(p.id);
+    if(id && (p.elements || []).some(e => e.id === id)){ const e = trouver(p.elements, id), g = genre(e); if(TYPES[g]) famille = g; sel.el = id; ficheOuverte = true; cleCalques = ''; rendreCalques(); rendreFiche(); const m = M(); if(m && m.choisir) setTimeout(() => m.choisir(id), 150); } return; }
+  const va = k => { if(onglet !== 'jeu') choisirOnglet('jeu'); if(jOng !== k){ try{ const T = sujetDS(j, H, k); if(T && T.L && (faits || []).length) T.L.push({qui: 'ia', texte: 'Je t’ai amené ici pour que tu voies ce qui a changé : ' + faits.slice(0, 4).join(' ; ') + '. On continue ici ?'}); }catch(e){} choisirJOng(k); changer(false); } };   // la conversation suit : la phrase arrive dans le chapitre où l'on va
+  const perso = n => { const y = (H.personnages || []).find(q => memeNom(q.nom, n) || memeNom(q.prenom || '', n)); if(y) lstSel.persosH = y.id; va('persosH'); try{ rendreListeH('persosH'); }catch(e){} };
+  const op = x.op;
+  if(['preparer_personnage', 'personnage', 'precision'].includes(op)) perso(x.nom);
+  else if(op === 'renommer') perso(x.vers); else if(op === 'ajouter_personnage') perso((x.personnage || {}).nom);
+  else if(op === 'ranger_photo'){ if(x.quoi === 'personnage') perso(x.nom); else if(x.quoi === 'lieu'){ const g = lieuNomme(x.nom); if(g) ouvrirPlancheG('l', g.cle); } else va('plan'); }
+  else if(op === 'refaire_lieu'){ const g = lieuNomme(x.nom); if(g) ouvrirPlancheG('l', g.cle); }
+  else if(op === 'peindre_plan' || op === 'vue_batiment') va('plan');
+  else if(op === 'enigme' || op === 'ajouter_enigme'){ const t = x.titre || (x.enigme || {}).titre, e = (H.enigmes || []).find(q => memeNom(q.titre, t || '')); if(e) ienSel = e.id; va('enigmesH'); }
+  else if(op === 'tableau' || op === 'ajouter_tableau'){ const t = x.titre || (x.tableau || {}).titre, e = (H.tableaux || []).find(q => memeNom(q.titre, t || '')); if(e) lstSel.tableauxH = e.id; va('tableauxH'); }
+  else if(op === 'concept' || op === 'histoire' || op === 'style') va(op);
+  }catch(e){} }
 function accepterProp(j, m, p){ if(!m || !m.prop || m.prop.etat !== 'attente') return;
-  const id = instantJeu(j); try{ m.prop.faits = appliquerOps(j, m.prop.ops, p); m.prop.etat = 'fait'; m.annul = id; etat('C’est fait ✓ : ' + m.prop.faits.length + ' changement(s)', 'ok'); }
+  const id = instantJeu(j); try{ m.prop.faits = appliquerOps(j, m.prop.ops, p); m.prop.etat = 'fait'; m.annul = id; etat('C’est fait ✓ : ' + m.prop.faits.length + ' changement(s)', 'ok'); const o0 = m.prop.ops, f0 = m.prop.faits; setTimeout(() => suivreOps(j, o0, p, f0), 250); }
   catch(e){ delete ANNULS[id]; m.prop.etat = 'echec'; m.prop.erreur = erreurClaire(e); etat(m.prop.erreur, 'err'); }
   changer(true); rendreCote(); }
 function htmlProp(m, k){ const pr = m.prop; if(!pr) return '';
