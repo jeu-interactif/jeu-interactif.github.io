@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-22T01:39:52.709Z",
-  "modifie": "2026-12-22T01:39:51.905Z",
+  "enregistre": "2026-12-22T18:35:41.337Z",
+  "modifie": "2026-12-22T18:35:40.520Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -87126,7 +87126,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T19:25:05.584Z",
-      "maj": "2026-12-19T21:09:28.176Z",
+      "maj": "2026-12-22T18:35:40.520Z",
       "gens": [
         {
           "id": "gmxqiwmqm21k",
@@ -87275,7 +87275,7 @@
         "date": "2026-12-16T19:28:17.120Z",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1797888418963,
+        "maj": 1797964539606,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "g:personnages:0:prenom": "Jean le Mystérieux",
@@ -101328,7 +101328,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1797903590247
+        "maj": 1797964540479
       }
     },
     {
@@ -101341,7 +101341,9 @@
         "pf-xj-karine",
         "pf-xj-gaspard"
       ],
-      "enigmes": [],
+      "enigmes": [
+        "q-molettes"
+      ],
       "images": [
         "i-voix-oscar",
         "s-pluie-jungle",
@@ -101940,7 +101942,16 @@
         "imxxxiqhq1z8",
         "imxxxlwjy6o0",
         "imxxxnv6b6q2",
-        "imxxyc45812w"
+        "imxxyc45812w",
+        "imxy1usar3ed",
+        "imxy14hkq3r9",
+        "imxy17a2j54p",
+        "imxyup5wu2cz",
+        "imxyuqvt35ml",
+        "imxyyj5os2ji",
+        "imxyykkzx4fv",
+        "imxyzl8hs6mc",
+        "imxyzmeve2r6"
       ],
       "adresse": null,
       "enLigne": null,
@@ -101953,16 +101964,13 @@
               "id": "fd-xj-accueil",
               "nom": "",
               "couleur": "#0b1513",
-              "image": "i-acc-brume-tel",
-              "imagePc": "i-acc-brume-tel",
+              "image": "imxyzmeve2r6",
+              "imagePc": "imxyzl8hs6mc",
               "cadre": {
-                "tel": {
-                  "x": 56,
-                  "y": 50
-                },
                 "pc": {
                   "x": 50,
-                  "y": 46
+                  "y": 46,
+                  "z": 105
                 }
               },
               "montrer": "L’image principale du jeu : la grande cour d’un vieux château d’école de magie aux tours pointues, au coucher du soleil, lumière dorée ; des grimoires volent dans le ciel comme des oiseaux ; au centre, la grande porte en bois sculpté et son heurtoir doré en forme de hibou. L’essentiel au milieu."
@@ -101979,8 +101987,7 @@
               "apparition": "lettres",
               "delai": 0.4,
               "duree": 1.6,
-              "gras": true,
-              "enreg": "imxus6t8c7hv"
+              "gras": true
             },
             {
               "id": "e-xj-acc-sous",
@@ -102005,19 +102012,47 @@
               "delai": 3.2,
               "duree": 1,
               "style": "flou"
+            },
+            {
+              "id": "emxy2mpb61eq",
+              "type": "image",
+              "image": "i-xj-adrien-face",
+              "attente": "Adrien le Mystérieux, de face",
+              "montrer": "Reprendre telle quelle la première image de la planche d’Adrien Le mystérieux (« De face ») : Adrien vu de face, garçon mince de 13 ans, cheveux bruns courts et bouclés, tête nue, grande cape bleu nuit à capuche baissée, écharpe violette délavée à franges (une simple écharpe, sans yeux ni bouche), tunique gris-brun, ceinture de cuir à boucle, à l’aquarelle. Aucun texte dans l’image. Placée au milieu de l’accueil, sous le sous-titre et au-dessus de la touche « Débutons le jeu ! »."
+            },
+            {
+              "id": "emxyzwofv427",
+              "type": "touche",
+              "texte": "Un indice ?",
+              "fonction": {
+                "type": "indice"
+              },
+              "style": "contour"
+            },
+            {
+              "id": "emxz0k7r53ux",
+              "type": "image",
+              "image": "imxuy3zom1l6",
+              "pochette": true,
+              "effet": {
+                "type": "couleurs",
+                "boucle": true
+              }
             }
           ],
           "mises": {
             "tel": {
               "e-xj-acc-titre": {
-                "x": 5,
-                "y": 2.5,
-                "l": 90,
-                "h": 9,
+                "x": 18.25,
+                "y": 3.5,
+                "l": 63.5,
+                "h": 8.5,
                 "taille": 50,
                 "align": "center",
                 "z": 2,
-                "main": true
+                "main": true,
+                "cache": false,
+                "bloque": true
               },
               "e-xj-acc-sous": {
                 "x": 10,
@@ -102027,14 +102062,48 @@
                 "taille": 24,
                 "align": "center",
                 "z": 3,
-                "main": true
+                "main": true,
+                "cache": false,
+                "bloque": true
               },
               "e-xj-acc-go": {
                 "x": 20,
                 "y": 82,
                 "l": 60,
                 "h": 8,
-                "z": 4
+                "z": 4,
+                "bloque": true
+              },
+              "emxy2mpb61eq": {
+                "x": 74,
+                "y": 67,
+                "l": 22,
+                "h": 20.5,
+                "z": 5,
+                "main": true,
+                "iy": 45.1,
+                "ix": 50.6,
+                "iz": 55,
+                "bloque": true
+              },
+              "emxyzwofv427": {
+                "x": 20,
+                "y": 84.7,
+                "l": 60,
+                "h": 6.5,
+                "z": 0,
+                "taille": 16
+              },
+              "emxz0k7r53ux": {
+                "x": 68,
+                "y": 72.378,
+                "l": 17,
+                "h": 13.65,
+                "z": 6,
+                "main": true,
+                "ix": 0,
+                "iy": 0,
+                "iz": 75
               }
             },
             "pc": {
@@ -102046,7 +102115,8 @@
                 "taille": 66,
                 "align": "center",
                 "z": 2,
-                "main": true
+                "main": true,
+                "cache": false
               },
               "e-xj-acc-sous": {
                 "x": 21.5,
@@ -102056,7 +102126,8 @@
                 "taille": 26,
                 "align": "center",
                 "z": 3,
-                "main": true
+                "main": true,
+                "cache": false
               },
               "e-xj-acc-go": {
                 "x": 63.5,
@@ -102065,6 +102136,31 @@
                 "h": 10,
                 "z": 4,
                 "main": true
+              },
+              "emxy2mpb61eq": {
+                "x": 62.5,
+                "y": 52,
+                "l": 6.5,
+                "h": 13,
+                "z": 5,
+                "ix": 56.4,
+                "iy": 84.3,
+                "main": true
+              },
+              "emxyzwofv427": {
+                "x": 35,
+                "y": 96.8,
+                "l": 30,
+                "h": 6,
+                "z": 0,
+                "taille": 17
+              },
+              "emxz0k7r53ux": {
+                "x": 30,
+                "y": 13,
+                "l": 40,
+                "h": 42,
+                "z": 6
               }
             }
           },
@@ -102075,11 +102171,7 @@
           "sons": [
             {
               "id": "snmxs4jl2k1f7",
-              "son": "a:feu"
-            },
-            {
-              "id": "snmxs4km5s56s",
-              "son": "i-voix-oscar"
+              "son": ""
             }
           ]
         },
@@ -158930,9 +159022,9 @@
             {
               "type": "texte",
               "style": "normal",
-              "texte": "Les musiques et les sons\n« Christine : « Le secret » » : par Voix « Christine » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Yara : « Bonjour, je m’appelle Adrien. » » : par Voix « Yara » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Christine : « Bonjour, je m’appelle Lise. » » : par Voix « Christine » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Dorian : « Bonjour, je suis le professeur Jean. B… » » : par Voix « Dorian » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
+              "texte": "Les musiques et les sons\n« Yara : « Bonjour, je m’appelle Adrien. » » : par Voix « Yara » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Christine : « Bonjour, je m’appelle Lise. » » : par Voix « Christine » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Dorian : « Bonjour, je suis le professeur Jean. B… » » : par Voix « Dorian » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
               "credits": "auto",
-              "creditsTexte": "Les musiques et les sons\n« Christine : « Le secret » » : par Voix « Christine » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Yara : « Bonjour, je m’appelle Adrien. » » : par Voix « Yara » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Christine : « Bonjour, je m’appelle Lise. » » : par Voix « Christine » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Dorian : « Bonjour, je suis le professeur Jean. B… » » : par Voix « Dorian » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
+              "creditsTexte": "Les musiques et les sons\n« Yara : « Bonjour, je m’appelle Adrien. » » : par Voix « Yara » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Christine : « Bonjour, je m’appelle Lise. » » : par Voix « Christine » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Dorian : « Bonjour, je suis le professeur Jean. B… » » : par Voix « Dorian » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
               "id": "e-cr-liste-mxto6gco65"
             },
             {
@@ -160156,6 +160248,116 @@
                 "ajoutes": [
                   "emxwo3bdo2d6",
                   "emxwokagg2yt"
+                ],
+                "verif": "✓ Ajouté sur la page, et choisi dans l’aperçu."
+              },
+              "annul": "a1"
+            }
+          ],
+          "pg-xj-accueil": [
+            {
+              "qui": "moi",
+              "texte": "Est-ce que tu peux m'insérer une photo au milieu de la page avec Adrien vue de face"
+            },
+            {
+              "qui": "ia",
+              "texte": "Je te propose d’ajouter au milieu de l’accueil un portrait d’Adrien de face, peint à l’aquarelle comme le reste du jeu. On le voit en buste, tête nue, cheveux bruns courts et bouclés comme sur sa photo, avec sa cape bleu nuit et son écharpe violette délavée. Il a un petit sourire malicieux, dans un halo doré de bougies, sans aucun texte. Pour garder le mystère, l’écharpe reste une simple écharpe : pas d’yeux ni de bouche dans ses plis. Le titre et le sous-titre que tu as placés ne bougent pas : le portrait se glisse dessous, au-dessus de la touche « Débutons le jeu ! ».\n\nCe portrait ajoute une image à l’accueil, qui n’avait jusqu’ici que le fond, le titre et la touche. Il reste léger s’il est de taille moyenne. Voici sa planche pour comparer.\n\nLe portrait en buste te va, ou tu le préfères en pied, de la tête aux bottes ?\n\n<montrer>personnage: Adrien Le mystérieux</montrer>\n<guider>page:Accueil|Regarde l’accueil : le portrait viendra sous le titre</guider>",
+              "prop": {
+                "ops": [
+                  {
+                    "op": "ajouter_element",
+                    "sorte": "image",
+                    "titre": "Adrien le Mystérieux, de face",
+                    "storyboard": "Portrait en buste d’Adrien le Mystérieux, vu de face, au centre, peint à l’aquarelle façon beau livre de conte : garçon mince de 13 ans, cheveux bruns foncés courts et bouclés sur le dessus, plus courts sur les côtés, quelques taches de rousseur, sans lunettes, tête nue (aucun chapeau), petit sourire malicieux et regard rêveur droit vers nous. Il porte sa grande cape bleu nuit à capuche baissée, une écharpe violette délavée à franges autour du cou (une simple écharpe, sans yeux ni bouche), une tunique gris-brun et une ceinture de cuir à boucle. Fond doux et flou d’un couloir du château éclairé à la bougie, halo doré autour de lui, poussière qui scintille. Couleurs chaudes or, miel, ambre, touches de bleu nuit et de violet délavé, ombres douces jamais noires. Aucun texte, aucune lettre dans l’image."
+                  },
+                  {
+                    "op": "ranger"
+                  }
+                ],
+                "contradictions": [],
+                "risque": "",
+                "etat": "attente"
+              }
+            },
+            {
+              "qui": "moi",
+              "texte": "Je voudrais je voudrais une photo d'Adrien au milieu de la page d'accueil"
+            },
+            {
+              "qui": "ia",
+              "texte": "Je te propose de placer un portrait d’Adrien de face au milieu de l’accueil, entre ton sous-titre et la touche « Débutons le jeu ! ». Il sera peint à l’aquarelle, en buste et bien centré. Il aura ses cheveux bruns courts et bouclés comme sur sa photo, tête nue, sa cape bleu nuit et son écharpe violette délavée. Il aura un petit sourire malicieux, dans un halo doré de bougies, sans aucun texte. Ton titre et ton sous-titre ne bougent pas.\n\nTu veux plutôt reprendre son image de face déjà peinte dans sa planche ? Dis-le-moi, et on la choisit ensemble.",
+              "photos": [
+                "i-xj-adrien-face",
+                "i-xj-adrien-droite",
+                "i-xj-adrien-gauche",
+                "i-xj-adrien-pionf",
+                "i-xj-adrien-piond",
+                "i-xj-adrien-piong",
+                "i-xj-adrien-piondr",
+                "i-xj-adrien-pensif-1",
+                "i-xj-adrien-pensif-2",
+                "i-xj-adrien-pensif-3",
+                "i-xj-adrien-inquiet-1",
+                "i-xj-adrien-inquiet-2"
+              ],
+              "planches": [
+                "Adrien Le mystérieux"
+              ],
+              "prop": {
+                "ops": [
+                  {
+                    "op": "ajouter_element",
+                    "sorte": "image",
+                    "titre": "Adrien le Mystérieux, de face",
+                    "storyboard": "Portrait en buste d’Adrien le Mystérieux, vu de face, bien au centre de l’image, peint à l’aquarelle façon beau livre de conte : garçon mince de 13 ans, cheveux bruns foncés courts et bouclés sur le dessus, plus courts sur les côtés, quelques taches de rousseur, sans lunettes, tête nue (aucun chapeau), petit sourire malicieux, regard droit vers nous. Grande cape bleu nuit à capuche baissée, écharpe violette délavée à franges autour du cou (une simple écharpe, sans yeux ni bouche), tunique gris-brun, ceinture de cuir à boucle. Fond doux et flou d’un couloir du château éclairé à la bougie, halo doré autour de lui, poussière qui scintille. Couleurs chaudes or, miel, ambre, touches de bleu nuit et de violet délavé, ombres douces jamais noires. Aucun texte, aucune lettre dans l’image."
+                  }
+                ],
+                "contradictions": [],
+                "risque": "",
+                "etat": "attente"
+              }
+            },
+            {
+              "qui": "moi",
+              "texte": "Prends la photo un"
+            },
+            {
+              "qui": "ia",
+              "texte": "Je pense que tu parles de la première image de sa planche : Adrien de face, en entier. Je te la montre pour être sûr que c’est bien celle-là.\n\nJe te propose ensuite d’ajouter une case photo au milieu de l’accueil, entre ton sous-titre et la touche « Débutons le jeu ! », qui reprend cette image telle quelle, sans en peindre une nouvelle. Je ne peux pas encore la glisser moi-même dans la case : une fois la case acceptée, tu y mets cette image depuis sa planche. Ton titre et ton sous-titre ne bougent pas.\n\nC’est bien elle que tu veux au milieu de l’accueil ?",
+              "photos": [
+                "i-xj-adrien-face",
+                "i-xj-adrien-droite",
+                "i-xj-adrien-gauche",
+                "i-xj-adrien-pionf",
+                "i-xj-adrien-piond",
+                "i-xj-adrien-piong",
+                "i-xj-adrien-piondr",
+                "i-xj-adrien-pensif-1",
+                "i-xj-adrien-pensif-2",
+                "i-xj-adrien-pensif-3",
+                "i-xj-adrien-inquiet-1",
+                "i-xj-adrien-inquiet-2"
+              ],
+              "planches": [
+                "Adrien Le mystérieux"
+              ],
+              "prop": {
+                "ops": [
+                  {
+                    "op": "ajouter_element",
+                    "sorte": "image",
+                    "titre": "Adrien le Mystérieux, de face",
+                    "storyboard": "Reprendre telle quelle la première image de la planche d’Adrien Le mystérieux (« De face ») : Adrien vu de face, garçon mince de 13 ans, cheveux bruns courts et bouclés, tête nue, grande cape bleu nuit à capuche baissée, écharpe violette délavée à franges (une simple écharpe, sans yeux ni bouche), tunique gris-brun, ceinture de cuir à boucle, à l’aquarelle. Aucun texte dans l’image. Placée au milieu de l’accueil, sous le sous-titre et au-dessus de la touche « Débutons le jeu ! »."
+                  }
+                ],
+                "contradictions": [],
+                "risque": "",
+                "etat": "fait",
+                "faits": [
+                  "« Accueil » : la photo en attente « Adrien le Mystérieux, de face »"
+                ],
+                "ajoutes": [
+                  "emxy2mpb61eq"
                 ],
                 "verif": "✓ Ajouté sur la page, et choisi dans l’aperçu."
               },
@@ -202154,6 +202356,44 @@
                 }
               ]
             }
+          },
+          {
+            "qui": "moi",
+            "texte": "Je voudrais que tu dessines La vue d'ensemble de 3/4 d'en haut côté gauche du plan général."
+          },
+          {
+            "qui": "ia",
+            "texte": "Je te propose de faire peindre la vue d'ensemble de trois quarts d'en haut, côté gauche, environ 0,07 $. Elle partira du plan actuel : le chemin monte sans coupure jusqu'aux marches, l'allée du jardin le rejoint devant le perron, et le grand arbre reste à l'écart, côté est. Touche « Accepter » et la case se remplit, sans toucher aux autres vues.\n\n\n\nUne fois peinte, regarde si la porte d'entrée se voit bien. Veux-tu ensuite qu'on passe à la maquette en blocs pour cadrer l'image principale ?",
+            "photos": [
+              "imxxumbj331g",
+              "imxxuni5we8",
+              "imxxuolja7e5",
+              "imxxupp3eu",
+              "imxxvtuof1xh"
+            ],
+            "prop": {
+              "ops": [
+                {
+                  "op": "vue_batiment",
+                  "vue": "tqg",
+                  "texte": ""
+                }
+              ],
+              "contradictions": [],
+              "risque": "",
+              "etat": "fait",
+              "faits": [
+                "« Vue d’ensemble, de trois quarts, d’en haut, côté gauche » : ChatGPT la peint (environ 1 min, ~0,07 $)"
+              ]
+            },
+            "annul": "a1"
+          },
+          {
+            "qui": "ia",
+            "texte": "Voici « Vue d’ensemble, de trois quarts, d’en haut, côté gauche » refaite. Elle te convient ? Sinon, « ↶ Celle d’avant » la remet.",
+            "photos": [
+              "imxy1usar3ed"
+            ]
           }
         ],
         "images": {
@@ -202166,7 +202406,8 @@
           "tq": "imxxuni5we8",
           "est": "imxxuolja7e5",
           "dos": "imxxupp3eu",
-          "ouest": "imxxvtuof1xh"
+          "ouest": "imxxvtuof1xh",
+          "tqg": "imxy1usar3ed"
         },
         "dehorsSeul": {
           "face": "imxxvvb7s1wx",
@@ -202176,6 +202417,30 @@
         },
         "angles": [
           {
+            "id": "imxyzl8hs6mc",
+            "a": -39.972814941406625,
+            "e": 35.2484817504883,
+            "r": 3
+          },
+          {
+            "id": "imxyyj5os2ji",
+            "a": -39.972814941406625,
+            "e": 35.2484817504883,
+            "r": 3
+          },
+          {
+            "id": "imxyuqvt35ml",
+            "a": -39.972814941406625,
+            "e": 35.2484817504883,
+            "r": 3
+          },
+          {
+            "id": "imxyup5wu2cz",
+            "a": -22.37282714843775,
+            "e": 30.1818069458008,
+            "r": 3
+          },
+          {
             "id": "imxxx3oo75qk",
             "a": -22.37282714843775,
             "e": 30.1818069458008,
@@ -202183,8 +202448,8 @@
           }
         ],
         "angle": {
-          "a": -22.37282714843775,
-          "e": 30.1818069458008,
+          "a": -39.972814941406625,
+          "e": 35.2484817504883,
           "r": 3
         },
         "bat3d": "modeles/batiment-j-exemple-jeano-mxxw04l0.glb",
@@ -203938,13 +204203,13 @@
             }
           ]
         },
-        "maj": "2026-12-22T01:31:15.680Z"
+        "maj": "2026-12-22T17:37:41.299Z"
       },
       "classe": {
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-22T01:39:51.905Z",
+      "maj": "2026-12-22T18:15:40.988Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -204092,7 +204357,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1797903591149,
+        "maj": 1797962700414,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -205425,7 +205690,8 @@
       "fichier": "images/i-acc-brume-tel.jpg",
       "sha": "f54d758c0cd186ea062c7e2d1077ba7d26130d8f",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/i-acc-brume-tel-v.jpg"
+      "vignette": "images/i-acc-brume-tel-v.jpg",
+      "pageDe": "pg-xj-accueil"
     },
     {
       "id": "i-acc-brume-pc",
@@ -206370,7 +206636,8 @@
       "fichier": "images/i-xj-adrien-explique-1.png",
       "sha": "e7aa8bfd0f55d72365a9be848f09f5344ec551a6",
       "chapitre": "ch-xj-adrien-explique",
-      "vignette": "images/i-xj-adrien-explique-1-v.png"
+      "vignette": "images/i-xj-adrien-explique-1-v.png",
+      "pageDe": "pg-xj-accueil"
     },
     {
       "id": "i-xj-adrien-explique-2",
@@ -211461,6 +211728,16 @@
       "vignette": "images/imxxx8oqpso-v.webp"
     },
     {
+      "id": "imxy1usar3ed",
+      "nom": "Le bâtiment — Vue d’ensemble, de trois quarts, d’en haut, côté gauche",
+      "type": "photo",
+      "fichier": "images/imxy1usar3ed.webp",
+      "sha": "10a951100bc2a3c85069047f2f6052f7eb355c95",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxy1usar3ed-v.webp",
+      "pageDe": "pg-xj-accueil"
+    },
+    {
       "id": "imxxo0uxm1pv",
       "nom": "Le hall — 360° — Jour",
       "type": "photo",
@@ -212106,6 +212383,84 @@
       "sha": "d654c679a4e136f8565560a5817abbb708e12660",
       "chapitre": "ch-ia-photos",
       "vignette": "images/imxxyc45812w-v.webp"
+    },
+    {
+      "id": "imxy17a2j54p",
+      "nom": "Le bâtiment — Vue d’ensemble, de trois quarts, d’en haut, côté gauche",
+      "type": "photo",
+      "fichier": "images/imxy17a2j54p.webp",
+      "sha": "27aadcdf049939073567691934c37acca640fe74",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxy17a2j54p-v.webp"
+    },
+    {
+      "id": "imxyup5wu2cz",
+      "nom": "Le bâtiment — l’angle choisi",
+      "type": "photo",
+      "fichier": "images/imxyup5wu2cz.webp",
+      "sha": "990e4b531fb321ae9ccef05831a97219c9365cb6",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxyup5wu2cz-v.webp"
+    },
+    {
+      "id": "imxyuqvt35ml",
+      "nom": "Le bâtiment — l’angle choisi",
+      "type": "photo",
+      "fichier": "images/imxyuqvt35ml.webp",
+      "sha": "420750d86651821e943ea50702b5d5897e139dce",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxyuqvt35ml-v.webp"
+    },
+    {
+      "id": "imxyyj5os2ji",
+      "nom": "Le bâtiment — l’angle choisi",
+      "type": "photo",
+      "fichier": "images/imxyyj5os2ji.webp",
+      "sha": "81288aa85b7c709c659bed0b1d4790820cc9f1aa",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxyyj5os2ji-v.webp",
+      "tel": "imxyykkzx4fv"
+    },
+    {
+      "id": "imxyykkzx4fv",
+      "nom": "Le bâtiment — l’angle choisi — pour le téléphone (très étendue)",
+      "type": "photo",
+      "fichier": "images/imxyykkzx4fv.webp",
+      "sha": "695ce7640a67a981e8412da54e7c8e8bc08d14d5",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxyykkzx4fv-v.webp",
+      "telDe": "imxyyj5os2ji",
+      "autourDe": "imxyyj5os2ji"
+    },
+    {
+      "id": "imxyzl8hs6mc",
+      "nom": "Le bâtiment — l’angle choisi",
+      "type": "photo",
+      "fichier": "images/imxyzl8hs6mc.webp",
+      "sha": "57fb4c688e3c8775acbdfb9067192d07b3c3cebc",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxyzl8hs6mc-v.webp",
+      "tel": "imxyzmeve2r6"
+    },
+    {
+      "id": "imxyzmeve2r6",
+      "nom": "Le bâtiment — l’angle choisi — pour le téléphone (très étendue)",
+      "type": "photo",
+      "fichier": "images/imxyzmeve2r6.webp",
+      "sha": "e4232fa5fae2865bf1bb720fbdaa6a6a5d949fc5",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxyzmeve2r6-v.webp",
+      "telDe": "imxyzl8hs6mc",
+      "autourDe": "imxyzl8hs6mc"
+    },
+    {
+      "id": "imxy14hkq3r9",
+      "nom": "Photo montrée à l’IA — 22/12/2026 à 02:32",
+      "type": "photo",
+      "fichier": "images/imxy14hkq3r9.webp",
+      "sha": "e2291d12e21c80e39c436996dcaedaea1787ae1d",
+      "chapitre": "ch-ia-photos",
+      "vignette": "images/imxy14hkq3r9-v.webp"
     }
   ],
   "personnages": [
@@ -213110,7 +213465,8 @@
     "g-v1248-cles",
     "g-v12416-propre",
     "g-v12481-hall-panos",
-    "g-v12484-hall-jour"
+    "g-v12484-hall-jour",
+    "g-v124208-fond-pc"
   ],
   "tableaux": [],
   "voix": {
@@ -215818,7 +216174,7 @@
     }
   ],
   "utilisateurs": [],
-  "vAtelier": 141100,
+  "vAtelier": 145200,
   "chapSons": [
     {
       "id": "cs-bruitages",
