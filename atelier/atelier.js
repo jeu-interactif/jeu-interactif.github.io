@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 143500;
+const V_ATELIER = 143600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -3613,7 +3613,9 @@ function rendreFiche(){
     if(dvid) h += `<div class="el-tv" data-fl="${esc(dvid.id)}" data-el="${esc(e.id)}">${htmlTexteVideo(dvid)}</div>`;
   }
   if(bouge && !e.planLieux) h += `<div class="oui-non"><span id="lfAnime">L'image</span><div class="seg" id="fAnime" role="group" aria-labelledby="lfAnime"></div></div>`;
-  if(imF && imF.type === 'photo' && !imF.pano && !e.planLieux && !e.vue360) h += `<div class="oui-non"><span id="lfDet">Son fond</span><div class="seg" id="fDet" role="group" aria-labelledby="lfDet"></div></div>`;   /* V124.193 : « que la forme » */
+  if(imF && imF.type === 'photo' && !imF.pano && !e.planLieux && !e.vue360) h += !imF.detoureDe && ALPHA_IM[imF.id] && FORME_EN !== e.id
+    ? '<div class="oui-non"><span>Son fond</span><span class="fond-aucun" title="Cette image a été faite sans fond : seule sa forme se voit, la page autour">Aucun : que la forme ✓</span></div>'   /* V124.195 (Luc : « je ne sais pas à quoi sert le mot garder […] ça ne marche pas ») : rien à choisir */
+    : `<div class="oui-non"><span id="lfDet">Son fond</span><div class="seg" id="fDet" role="group" aria-labelledby="lfDet"></div></div>`;   /* V124.193 : « que la forme » */
   if((!imF || imF.type === 'photo') && !e.planLieux) h += `<div class="oui-non"><span id="lf360">Sa forme</span><div class="seg" id="f360" role="group" aria-labelledby="lf360"></div></div>`;   /* V123.12 (Luc, 18/12 : « quand le téléphone tourne […] on croit qu'on la voit à partir du téléphone ») : une photo panoramique qu'on regarde en tournant le téléphone */
   if(imF && imF.type === 'video' && !e.fixe) h += `<div class="oui-non"><span id="lfSon">Le son</span><div class="seg" id="fSon" role="group" aria-labelledby="lfSon"></div></div>`;   // V35
   if(vid0V12332(e, imF)) h += `<div class="oui-non"><span id="lfDem">Elle démarre</span><div class="seg" id="fDemarre" role="group" aria-labelledby="lfDem"></div></div>`;   // V123.32
@@ -3706,9 +3708,10 @@ function rendreFiche(){
     if($('fCleT')) seg($('fCleT'), Object.entries(Enigmes.TAILLE_CLE).map(([k]) => [k, k[0].toUpperCase() + k.slice(1)]), () => (Object.entries(Enigmes.TAILLE_CLE).find(([k, l]) => l === C0().l) || [''])[0], v => poser(C => { C.l = Enigmes.TAILLE_CLE[v]; }, true));
     ['De', 'A'].forEach(q => { const n = $('fCle' + q); if(n) n.oninput = () => poser(C => { C[q === 'De' ? 'de' : 'a'] = Math.max(0, +n.value || 0); }); }); }
   if($('fFoisTxt')) $('fFoisTxt').oninput = ev => { const t = ev.target.value.replace(/\n/g, ' '); if(t.trim()) e.foisTexte = t; else delete e.foisTexte; changer(); };
+  if(imF && imF.type === 'photo' && !(imF.id in ALPHA_IM)) aDuVide(imF).then(v => { const a = document.activeElement; if(v && !imF.detoureDe && $('fDet') && !(a && a.closest && a.closest('#elFiche') && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)))) rendreFiche(); });
   if($('fDet') && imF){ const fv = () => FORME_EN === e.id ? 'en' : imF.formeGPT ? 'gpt' : (imF.detoureDe || ALPHA_IM[imF.id]) ? 'forme' : '';   // V124.193 : son fond gardé, ou que la forme (gratuit si le fond est uni ; sinon ChatGPT)
-    seg($('fDet'), (FORME_EN === e.id ? [['en', '⏳ En cours…']] : []).concat([['', 'Gardé'], ['forme', 'Que la forme'], ['gpt', 'Que la forme, par ChatGPT (~0,07 $)']]), fv, v => { if(v !== 'en' && v !== fv()) queLaForme(e, v); });
-    if(!(imF.id in ALPHA_IM)) aDuVide(imF).then(v => { const a = document.activeElement; if(v && $('fDet') && !(a && a.closest && a.closest('#elFiche') && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)))) rendreFiche(); }); }
+    seg($('fDet'), (FORME_EN === e.id ? [['en', '⏳ En cours…']] : []).concat([['', 'Fond conservé'], ['forme', 'Que la forme'], ['gpt', 'Que la forme, par ChatGPT (~0,07 $)']]), fv, v => { if(v !== 'en' && v !== fv()) queLaForme(e, v); });
+  }
   if($('f360')) seg($('f360'), [['', 'Normale'], ['large', 'Large'], ['pano', 'Panoramique'], ['sphere', '360°']], () => e.vue360 === true ? 'pano' : (e.vue360 || ''), v => { if(v) e.vue360 = v; else delete e.vue360; changer(true); rendreFiche(); });   // V123.12 : panoramique (on tourne à gauche, à droite) ou 360° (aussi le plafond et le sol)
   if($('fVidLoin')) $('fVidLoin').oninput = ev => { const pq = paramDuJeuV12334(); if(!pq) return; const t = ev.target.value.replace(/\n/g, ' '); pq.parametrage.videoAilleurs = t; changer(); if(vidLoinVu === e.id){ const m = M(); if(m && m.voirVidLoin) m.voirVidLoin(e.id, t.trim() || 'La vidéo passe sur le téléphone de'); } };
   if($('fVidLoinV')) $('fVidLoinV').onclick = () => { vidLoinVu = vidLoinVu === e.id ? '' : e.id; const m = M(), pq = paramDuJeuV12334(); if(m && m.voirVidLoin) m.voirVidLoin(vidLoinVu, (pq && String(pq.parametrage.videoAilleurs || '').trim()) || 'La vidéo passe sur le téléphone de'); rendreFiche(); };
