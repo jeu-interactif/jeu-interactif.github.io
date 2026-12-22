@@ -1952,13 +1952,20 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 /* V124.225 : les modèles donnés à ChatGPT, visibles */
 .crp-mo{width:100%;flex:none;color:#fff;font-size:13px}.crp-mo > b{display:block;margin-bottom:5px;font-weight:600;opacity:.85}.crp-mo > div{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}.crp-mo button,.crp-mo span{width:64px;border:0;background:none;color:#fff;padding:0;cursor:zoom-in;display:block}.crp-mo img{width:64px;height:84px;object-fit:contain;background:#6f7b77;border-radius:9px;display:block}.crp-mo span img{object-fit:cover}.crp-mo small{display:block;font-size:11px;line-height:1.2;margin-top:3px;opacity:.8;text-align:center}.crp-mo i{flex:1 1 150px;font-style:normal;font-size:12.500px;opacity:.75;align-self:center}
 @media (max-width:900px){.crp-mo{display:none}}
+/* V124.227 : les images entières dans leur carré ; supprimer, les photos écartées */
+#plancheVoile .pl-larges .pl-im img{object-fit:contain}.pl-pages .pl-chap small{font:600 13.500px Inter,system-ui,sans-serif}#menuCtx{z-index:70}body:has(#plancheVoile:not([hidden])) #menuCtx{z-index:9620}body:has(#plancheVoile:not([hidden])) #confVoile{z-index:9650}
+.pl-ecs{grid-column:-2/-1;cursor:pointer}.pl-ecs span{width:100%;aspect-ratio:2/3;box-sizing:border-box;border-radius:14px;background:#0c171344;border:1px solid #ffffff2e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:30px;text-align:center;padding:8px}.pl-larges .pl-ecs span{aspect-ratio:16/10}.pl-ecs b{font-size:14px;font-weight:500;line-height:1.3}.pl-ecs:hover span{background:#0c171377}
+.pl-nouv span{font-size:16px!important;opacity:.95!important;height:100%}.pl-nouv{cursor:pointer}.pl-bo{width:100%;aspect-ratio:16/10;display:grid;place-items:center;font-size:40px}.pl-bo svg{max-width:100%;max-height:100%}.pl-tenu{transform:scale(.95);transition:transform .5s;opacity:.75}
+.pl-ec-t{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:#fff;padding:10px 0 4px}.pl-ec-t b{font:600 22px 'Cormorant Garamond',serif;color:#f3d27a}.pl-ec-t span{opacity:.8;font-size:13.500px}.pl-ec-g img{opacity:.85}
+.pl-pour{position:absolute;left:6px;top:6px;background:#0c1713d9;color:#fff;border-radius:10px;padding:3px 9px;font:500 12px Inter,system-ui,sans-serif}.fd-2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:10px 0;font-size:14px}.fd-v{flex-basis:100%;display:flex;gap:10px}.fd-v button{border:1px solid #ffffff2e;background:#0c171366;color:inherit;border-radius:12px;padding:5px;cursor:pointer;width:50%}.fd-v img{width:100%;height:84px;object-fit:contain;display:block}.fd-v small{display:block;margin-top:4px;font-size:12.500px;text-align:center}
+#majB{margin-left:8px;border:1px solid #f3d27a;background:#f3d27a22;color:#f3d27a;border-radius:12px;font:600 12px Inter,system-ui,sans-serif;padding:2px 9px;cursor:pointer;vertical-align:middle}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.226</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.227</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1985,7 +1992,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <button type="button" class="repart-btn ajout-el" id="ajouterEl">＋ Ajouter</button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124226"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124227"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2309,20 +2316,20 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124226"></script>
-<script src="qr.js?v=124226"></script>
+<script src="../decors/manoir.js?v=124227"></script>
+<script src="qr.js?v=124227"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124226"></script>
-<script src="../moteur/sons.js?v=124226"></script>
-<script src="../moteur/parcours.js?v=124226"></script>
-<script src="../moteur/ecran.js?v=124226"></script>
-<script src="../moteur/projet.js?v=124226"></script>
-<script src="stock.js?v=124226"></script>
-<script src="../moteur/retour.js?v=124226"></script>
-<script src="../moteur/pochette.js?v=124226"></script>
-<script src="../moteur/animatique.js?v=124226"></script>
-<script src="../moteur/croquis.js?v=124226"></script>
-<script src="../moteur/boites.js?v=124226"></script>
-<script src="atelier.js?v=124226"></script>
+<script src="../moteur/enigmes.js?v=124227"></script>
+<script src="../moteur/sons.js?v=124227"></script>
+<script src="../moteur/parcours.js?v=124227"></script>
+<script src="../moteur/ecran.js?v=124227"></script>
+<script src="../moteur/projet.js?v=124227"></script>
+<script src="stock.js?v=124227"></script>
+<script src="../moteur/retour.js?v=124227"></script>
+<script src="../moteur/pochette.js?v=124227"></script>
+<script src="../moteur/animatique.js?v=124227"></script>
+<script src="../moteur/croquis.js?v=124227"></script>
+<script src="../moteur/boites.js?v=124227"></script>
+<script src="atelier.js?v=124227"></script>
 </body>
 </html>
