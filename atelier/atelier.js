@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 141600;
+const V_ATELIER = 141700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7046,7 +7046,7 @@ function apercuVoir(z, k, i){ const j = jeuCourant(), p = pageCourante(); if(!j 
   APERCU = {z, k, i, avant, apres: {s: JSON.stringify(j), f: JSON.stringify(P.personnages)}, vu: 'apres'}; appliquer(); rendreMiseEnPage(); X.rendre();
   briller(document.getElementById('apercu') || document.body, 'Voici ' + (i == null ? 'la proposition' : 'le choix ' + (i + 1)) + ' sur le téléphone (rien n’est gardé)', [['Comme avant', () => apercuBasc('avant')], ['Comme ça', () => apercuBasc('apres')]]); }
 function apercuBasc(v){ const A = APERCU, j = jeuCourant(); if(!A || !j) return; const x = A[v]; restaurer(j, x.s, x.f); A.vu = v; appliquer(); rendreMiseEnPage(); try{ cxListe(A.z, j).rendre(); }catch(e){} }
-function htmlApercu(z, k, i, ops){ if(z !== 'pg' || !apercuPossible(ops)) return ''; const on = APERCU && APERCU.z === z && APERCU.k === k && APERCU.i === i;
+function htmlApVoir(z, k, i, ops){ if(z !== 'pg' || !apercuPossible(ops)) return ''; const on = APERCU && APERCU.z === z && APERCU.k === k && APERCU.i === i;
   return on ? `<span class="ap-on"><button type="button" class="petit${APERCU.vu === 'avant' ? ' principal' : ''}" data-apb="avant">Avant</button><button type="button" class="petit${APERCU.vu === 'apres' ? ' principal' : ''}" data-apb="apres">Après</button><button type="button" class="petit" data-apfin="1">✕</button></span>`
     : `<button type="button" class="petit ap-voir" data-ap="${z}|${k}|${i == null ? '' : i}">👁 Le voir sur le téléphone</button>`; }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ap], [data-apb], [data-apfin]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
@@ -11132,7 +11132,7 @@ function choixInfo(j, ops){ const x = (ops || []).find(o => o && o.op !== 'ouvri
 function htmlChoixOuiNon(j, m, k, z){ const pr = m.prop, R = pr.reps || {}, oui = pr.choix.map((c, i) => R[i] === true), fini = pr.unSeul ? oui.some(Boolean) : pr.choix.every((c, i) => R[i] != null) && oui.some(Boolean);
   const I = pr.choix.map(c => choixInfo(j, c.ops)), voir = I.some(x => x.cle);
   return '<div class="cx-liste">' + pr.choix.map((c, i) => { const im = I[i].im && trouver(P.images, I[i].im);
-    return `<div class="cx-l${R[i] === true ? ' oui' : R[i] === false ? ' non' : ''}"><button type="button" class="cx-voir" data-cxvoir="${z}|${k}|${i}" title="Le montrer dans l’atelier">${im ? `<img alt="" src="${esc(vign(im))}">` : `<span class="cx-vide">${I[i].vide ? esc(I[i].vide) : (I[i].cle ? '👁' : '·')}</span>`}</button><span class="cx-t">${esc(c.titre)}${htmlApercu(z, k, i, c.ops)}</span>`
+    return `<div class="cx-l${R[i] === true ? ' oui' : R[i] === false ? ' non' : ''}"><button type="button" class="cx-voir" data-cxvoir="${z}|${k}|${i}" title="Le montrer dans l’atelier">${im ? `<img alt="" src="${esc(vign(im))}">` : `<span class="cx-vide">${I[i].vide ? esc(I[i].vide) : (I[i].cle ? '👁' : '·')}</span>`}</button><span class="cx-t">${esc(c.titre)}${htmlApVoir(z, k, i, c.ops)}</span>`
       + `<span class="cx-on"><button type="button" class="petit${R[i] === true ? ' principal' : ''}" data-cxo="${z}|${k}|${i}|1">Oui</button><button type="button" class="petit${R[i] === false ? ' on' : ''}" data-cxo="${z}|${k}|${i}|0">Non</button></span></div>`; }).join('')
     + `<div class="ia-prop-b">${voir ? `<button type="button" class="petit" data-cxtour="${z}|${k}">👁 Me les montrer dans l’atelier</button>` : ''}${fini ? `<button type="button" class="petit principal" data-cxgo="${z}|${k}">▶ Vas-y</button>` : ''}</div></div>`; }
 const cxListe = (z, j) => { const H = histDe(j); if(z === 'pg'){ const p = pageCourante(); return {L: p ? (H.pgechange[p.id] || []) : [], p, rendre: () => rendreIAPage()}; } const S = sujetDS(j, H); return {L: S ? S.L : [], p: null, rendre: () => rendreDiscussion()}; };
@@ -11164,7 +11164,7 @@ function htmlProp(m, k, z){ const pr = m.prop; if(!pr) return '';
   if((pr.contradictions || []).length) h += '<p class="ia-prop-w">⚠ Contradictions : ' + esc(pr.contradictions.join(' ; ')) + '</p>';
   if(pr.risque) h += '<p class="ia-prop-w">⚠ ' + esc(pr.risque) + '</p>';
   if(pr.erreur) h += '<p class="ia-prop-w">' + esc(pr.erreur) + '</p>';
-  if(pr.etat === 'attente' && (pr.ops || []).length) h += '<div class="ia-prop-b">' + htmlApercu(z, k, null, pr.ops) + '<button type="button" class="petit principal" data-prop-oui="' + k + '" title="Rien ne change avant ce toucher">' + esc(libAccepter(pr)) + '</button><button type="button" class="petit" data-prop-non="' + k + '">Refuser</button></div>';
+  if(pr.etat === 'attente' && (pr.ops || []).length) h += '<div class="ia-prop-b">' + htmlApVoir(z, k, null, pr.ops) + '<button type="button" class="petit principal" data-prop-oui="' + k + '" title="Rien ne change avant ce toucher">' + esc(libAccepter(pr)) + '</button><button type="button" class="petit" data-prop-non="' + k + '">Refuser</button></div>';
   if(m.annul && ANNULS[m.annul]) h += '<div class="ia-prop-b"><button type="button" class="petit" data-annul="' + k + '">↶ Annuler</button></div>';
   return h + '</div>'; }
 function resumeOp(x){ const v = s => '« ' + String(s == null ? '' : s).slice(0, 70) + (String(s || '').length > 70 ? '…' : '') + ' »';
