@@ -484,7 +484,6 @@ function panoPoser(o, src, sphere, bords, indices, sauts){   // V123.16 : bords 
   const d = document.createElement(sphere ? 'canvas' : 'div'); d.className = 'pano';
   if(!sphere) d.style.backgroundImage = 'url("' + String(src).replace(/"/g, '%22') + '")';
   o.n.prepend(d);
-  if(ATELIER){ const m = document.createElement('span'); m.className = 'pano-m'; m.textContent = sphere ? '360°' : 'Panoramique'; o.n.appendChild(m); }
   /* V123.83 (Luc, 20/12 : « quand on se déplace et qu'on peut voir un indice, eh ben, on puisse faire des photos de ce qu'on voit et que ça soit mis dans le fichier des indices,
      aussi bien sur le fichier qui est en bas à droite dans les pages que un petit logo fichier […] en bas à droite de l'image 360 degrés […] quand on clique sur cette photo,
      elle réapparaît à l'écran ») : 📷 prend ce qu'on voit (la vue du moment) et le range dans la pochette ; le petit dossier à côté ouvre la pochette. */
@@ -599,8 +598,7 @@ function contenuImage(o, el){
     else if(im && im.type === 'photo' && im.src && ph && ph.src){ const i = document.createElement('img'); i.alt = ''; i.src = ph.src; i.draggable = false; o.n.prepend(i);   // V124.52 : la photo d'un côté, son logo 360°, le 360° s'ouvre en la touchant
       const b = document.createElement('button'); b.type = 'button'; b.className = 'p360-logo'; b.setAttribute('aria-label', 'Regarder tout autour (360°)'); b.innerHTML = LOGO360; o.n.appendChild(b);
       const ouvrir = ev => { if(edition) return; ev.stopPropagation(); ouvrir360(im.src, im.indices, im.sauts); }; b.onclick = ouvrir; i.onclick = ouvrir; }
-    else if(im && im.type === 'photo' && im.src && el.vue360 && el.vue360 !== 'sphere' && ATELIER && edition){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i);   /* V124.187 (Luc : « ce sont les bords et en plus à contresens ») : dans l'atelier, une photo panoramique se règle comme une photo (son intérieur suit le doigt) */
-      const mk = document.createElement('span'); mk.className = 'pano-m'; mk.textContent = el.vue360 === 'large' ? 'Large' : 'Panoramique'; o.n.appendChild(mk); }
+    else if(im && im.type === 'photo' && im.src && el.vue360 && el.vue360 !== 'sphere' && ATELIER && edition){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i);   /* V124.187 (Luc : « ce sont les bords et en plus à contresens ») : dans l'atelier, une photo panoramique se règle comme une photo (son intérieur suit le doigt) */ }   /* V124.212 (Luc, 22/12 : « je vois même pas pourquoi on écrit le terme panoramique, large ou 360 sur la photo elle-même. Il faut enlever cette information ») : plus aucun mot posé sur la photo ; sa forme se lit dans son dossier */
     else if(im && im.type === 'photo' && im.src && el.vue360) panoPoser(o, im.src, el.vue360 === 'sphere', el.vue360 === 'large', im.indices, im.sauts);   // V123.12 : panoramique ou 360°
     else if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); formeImg(i, o.n); }
     else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
