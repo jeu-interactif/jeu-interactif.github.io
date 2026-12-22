@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 142800;
+const V_ATELIER = 142900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -2632,9 +2632,13 @@ function nouvelElement(g, X, Y){ const p = pageCourante(); if(!p) return;
     setTimeout(() => { const t = document.querySelector('#pgIA .ia-c-msg'); if(t){ t.value = g === 'objet3d' ? 'Je voudrais un objet 3D (Tripo) sur cette page : ' : 'Je voudrais une nouvelle image sur cette page : '; t.dispatchEvent(new Event('input')); t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 150); return; }
   famille = g; sel.el = null; ficheOuverte = false; cleCalques = ''; rendreMiseEnPage();
   setTimeout(() => { const b = g === 'fond' ? $('ajoutFond') : $('ajoutFam'); if(b) b.click(); }, 60); }
+function menuAjouter(X, Y){ const r = jeu.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 3;
+  ouvrirCtx('<div style="padding:4px 12px;opacity:.6;font-size:13px">＋ Créer un nouvel élément</div>' + NOUV_EL.map(([k, t]) => `<button type="button" data-a="${k}">${esc(t)}</button>`).join(''), X, Y + 4, g => { fermerCtx(); nouvelElement(g, cx, cy); }); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#ajouterEl'); if(!b) return; const r = b.getBoundingClientRect(); menuAjouter(r.left, r.top - 4 > 300 ? r.top - 380 : r.bottom); });
 function petitSous(ids, x, y){ const p = pageCourante(); if(!p) return; const L = nomsSous(p, ids), r = jeu.getBoundingClientRect(), k = r.width / (jeu.offsetWidth || 1), X = r.left + x * k, Y = r.top + y * k;
-  /* V124.185 (Luc : « on sélectionne avec la touche de gauche les éléments. Et si on fait un clic à droite, c'est là où c'est créer un nouvel élément ») */
-  ouvrirCtx('<div style="padding:4px 12px;opacity:.6;font-size:13px">＋ Créer un nouvel élément</div>' + NOUV_EL.map(([k, t]) => `<button type="button" data-a="${k}">${esc(t)}</button>`).join(''), X, Y + 4, g => { fermerCtx(); nouvelElement(g, X, Y); }); return;
+  /* V124.188 (Luc : « quand je fais un clic droit sur l'image, c'est là où je voudrais avoir les éléments qui concernent l'image que je peux piloter ») : le clic droit sur un élément : ses réglages ; sur l'espace libre : le fond ; créer passe par « ＋ Ajouter » */
+  if(ids[0]){ menuElement(ids[0], X, Y); return; }
+  { const o = L.find(q => q.k === 'fond'); if(o){ ouvrirPetit(o, X, Y); return; } } menuAjouter(X, Y); return;
   ouvrirCtx(L.map((o, i) => `<button type="button" data-a="${i}"><i aria-hidden="true">${o.k === 'fond' ? '▧' : '▢'}</i>${esc(o.nom)}${o.sous && o.sous !== o.nom ? ' <small style="opacity:.6">· ' + esc(String(o.sous).slice(0, 34)) + '</small>' : ''}</button>`).join('')
     + (ids[0] ? '<button type="button" data-a="plus"><i aria-hidden="true">⋯</i>Ses réglages (le menu d’avant)</button>' : '') + '<button type="button" data-a="nouv"><i aria-hidden="true">＋</i>Créer un nouvel élément ›</button>', X, Y + 4, a => { fermerCtx();
     if(a === 'plus'){ menuElement(ids[0], X, Y); return; }
