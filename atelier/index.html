@@ -1841,13 +1841,17 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 
 /* V124.172 : voir une proposition sur le téléphone */
 .ap-voir{display:block;margin-top:5px}.ap-on{display:flex;gap:4px;margin-top:5px}
+
+/* V124.175 (Luc : « cette touche elle passe inaperçue […] le logo refaire ») : la grande touche ChatGPT */
+.grand-ia{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 12px;padding:12px 16px;border-radius:14px;border:2px solid #f3d27a;background:linear-gradient(180deg,#2c6b5a,#1f5246);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.grand-ia:hover{filter:brightness(1.12)}.grand-ia:disabled{opacity:.5;cursor:default}.grand-ia .gi-logo{font-size:30px;line-height:1;color:#f3d27a}.grand-ia b{display:block;font-size:17px}.grand-ia small{display:block;font-size:13px;opacity:.85;margin-top:2px}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.174</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.175</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1873,7 +1877,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124174"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124175"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2195,19 +2199,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124174"></script>
-<script src="qr.js?v=124174"></script>
+<script src="../decors/manoir.js?v=124175"></script>
+<script src="qr.js?v=124175"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124174"></script>
-<script src="../moteur/sons.js?v=124174"></script>
-<script src="../moteur/parcours.js?v=124174"></script>
-<script src="../moteur/ecran.js?v=124174"></script>
-<script src="../moteur/projet.js?v=124174"></script>
-<script src="stock.js?v=124174"></script>
-<script src="../moteur/retour.js?v=124174"></script>
-<script src="../moteur/pochette.js?v=124174"></script>
-<script src="../moteur/animatique.js?v=124174"></script>
-<script src="../moteur/croquis.js?v=124174"></script>
-<script src="atelier.js?v=124174"></script>
+<script src="../moteur/enigmes.js?v=124175"></script>
+<script src="../moteur/sons.js?v=124175"></script>
+<script src="../moteur/parcours.js?v=124175"></script>
+<script src="../moteur/ecran.js?v=124175"></script>
+<script src="../moteur/projet.js?v=124175"></script>
+<script src="stock.js?v=124175"></script>
+<script src="../moteur/retour.js?v=124175"></script>
+<script src="../moteur/pochette.js?v=124175"></script>
+<script src="../moteur/animatique.js?v=124175"></script>
+<script src="../moteur/croquis.js?v=124175"></script>
+<script src="atelier.js?v=124175"></script>
 </body>
 </html>

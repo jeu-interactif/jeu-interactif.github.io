@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 141500;
+const V_ATELIER = 141600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7831,7 +7831,7 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); sablier('bat', BA
     <h3 class="plan-t">L’image principale : choisis l’angle</h3>
     <p class="plan-aide">Glisse sur la maquette pour tourner autour et monter ou descendre ; touche-la d’abord, puis la molette (ou − ＋) pour s’approcher ; touche ailleurs pour la libérer. Le cadre en pointillés = ce que verra un téléphone, le grand cadre = l’ordinateur.</p>
     <div class="ang-boite${ANGACT ? ' actif' : ''}"><img id="angIm" alt="La maquette sous l’angle choisi" src="${ANGIM[j.id] || 'data:image/gif;base64,R0lGODlhAQABAAAAACw='}" draggable="false"><span class="ang-pc"></span><span class="ang-tel"></span></div>
-    <div class="plan-dem ang-fl"><button type="button" class="petit" data-ang="g">◀</button><button type="button" class="petit" data-ang="d">▶</button><button type="button" class="petit" data-ang="h">▲</button><button type="button" class="petit" data-ang="b">▼</button><button type="button" class="petit" data-ang="pres">＋</button><button type="button" class="petit" data-ang="loin">−</button><button type="button" class="petit" data-ang="peindre"${BAT.en || PLAN.en ? ' disabled' : ''}>🎨 ChatGPT peint cet angle (~0,07 $)</button></div>
+    <div class="plan-dem ang-fl"><button type="button" class="petit" data-ang="g">◀</button><button type="button" class="petit" data-ang="d">▶</button><button type="button" class="petit" data-ang="h">▲</button><button type="button" class="petit" data-ang="b">▼</button><button type="button" class="petit" data-ang="pres">＋</button><button type="button" class="petit" data-ang="loin">−</button></div><button type="button" class="grand-ia" data-ang="peindre"${BAT.en || PLAN.en ? ' disabled' : ''}><span class="gi-logo">${(A.angles || []).length ? '↻' : '🎨'}</span><span><b>${(A.angles || []).length ? 'Refaire l’image de cet angle' : 'Peindre l’image de cet angle'}</b><small>ChatGPT, environ 1 min · ~0,07 $</small></span></button>
     ${(A.angles || []).length ? `<div class="plan-bat">${A.angles.map((x, i) => { const y = trouver(P.images, x.id); return y ? `<figure><div class="ang-boite actif ang-res"><img alt="" src="${esc(srcImage(y))}"><span class="ang-pc"></span><span class="ang-tel"></span></div><figcaption>${i ? 'Angle d’avant' : 'L’angle choisi'} — avec les cadres du téléphone et de l’ordinateur</figcaption></figure>` : ''; }).join('')}</div>` : ''}
     <div class="plan-bat" id="planBatMaq">${MAQ_BAT[j.id] || ''}</div>`;
   if(PLAN.vue){ z.classList.remove('plan-plein');   // V124.139 (Luc : « quelle est la chronologie […] je ne sais pas ce que je dois cliquer ») : les étapes, dans l'ordre, cochées quand elles sont faites
