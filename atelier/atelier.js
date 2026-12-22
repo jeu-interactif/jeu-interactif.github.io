@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 145100;
+const V_ATELIER = 145200;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -2630,25 +2630,25 @@ function nomsSous(p, ids){ const L = [], cpt = {}, num = e => { const g = genre(
   (p.fonds || []).slice().reverse().forEach((F, r) => { const i = p.fonds.length - 1 - r; L.push({k: 'fond', id: F.id, nom: F.nom || 'Fond ' + (i + 1), sous: (trouver(P.images, F.image) || {}).nom || (F.couleur ? 'couleur unie' : '')}); });
   return L; }
 /* V124.160 (Luc, 22/12 : « quand on fait un clic droit […] sur n'importe quel élément, il met le nom de l'élément ou il dit créer un nouvel élément […] fond, titre, texte, image, vidéo, 360, touche, son, énigme […] et aussi Tripo, objet 3D […] là va commencer l'échange avec l'IA ») */
-const NOUV_EL = [['fond', '▧ Un fond'], ['titre', 'T Un titre'], ['texte', '¶ Un texte'], ['image', '▣ Une image'], ['video', '▶ Une vidéo'], ['vue360', '◎ Un 360°'], ['touche', '⬭ Une touche'], ['son', '♪ Un son'], ['enigme', '🗝 Une énigme (une page)'], ['objet3d', '🧊 Un objet 3D (Tripo)']];
-function nouvelElement(g, X, Y){ const p = pageCourante(); if(!p) return;
-  if(g === 'enigme'){ const b = $('ajouterPage'); if(b) b.click(); return; }
-  if(g === 'objet3d' || g === 'imageIA'){ iaPgOuvert = true; rendreIAPage(); const z = $('pgIA'); if(z) z.scrollIntoView({block: 'start', behavior: 'smooth'});
+/* V124.211 (Luc, 22/12 : « On ne s'est pas compris pour la touche Ajouter. C'était ajouter un fond, titre, texte, image, vidéo, 360, touche, son, énigme […] ce que tu viens de marquer là, c'est ce qu'il y a
+   déjà dans la touche sur le côté gauche ») : ce menu s'appelait `menuAjouter`, comme celui des pages (« ＋ Ajouter » de la colonne de gauche), qui prenait sa place : il ne s'était jamais ouvert.
+   « ＋ Ajouter » à côté du téléphone = un élément SUR la page ouverte ; celui de gauche = une page de plus. L'énigme se choisit et se pose sur cette page. Seulement ce que la page permet. */
+const NOUV_EL = [['fond', '▧', 'Un fond'], ['titre', 'T', 'Un titre'], ['texte', '¶', 'Un texte'], ['image', '▣', 'Une image'], ['video', '▶', 'Une vidéo'], ['vue360', '◎', 'Un 360°'], ['touche', '⬭', 'Une touche'], ['son', '♪', 'Un son'], ['enigme', '🗝', 'Une énigme'], ['objet3d', '🧊', 'Un objet 3D']];
+function nouvelElement(g){ const p = pageCourante(); if(!p) return; if(PETIT) fermerPetit();
+  const droite = () => { if($('app').classList.contains('tiroirs') && !$('app').classList.contains('t-d')) $('tirD').click(); };   // petit écran : ses réglages sont dans le tiroir de droite
+  if(g === 'objet3d' || g === 'imageIA'){ iaPgOuvert = true; rendreIAPage(); droite(); const z = $('pgIA'); if(z) z.scrollIntoView({block: 'start', behavior: 'smooth'});
     setTimeout(() => { const t = document.querySelector('#pgIA .ia-c-msg'); if(t){ t.value = g === 'objet3d' ? 'Je voudrais un objet 3D (Tripo) sur cette page : ' : 'Je voudrais une nouvelle image sur cette page : '; t.dispatchEvent(new Event('input')); t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 150); return; }
-  famille = g; sel.el = null; ficheOuverte = false; cleCalques = ''; rendreMiseEnPage();
-  setTimeout(() => { const b = g === 'fond' ? $('ajoutFond') : $('ajoutFam'); if(b) b.click(); }, 60); }
-function menuAjouter(X, Y){ const r = jeu.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 3;
-  ouvrirCtx('<div style="padding:4px 12px;opacity:.6;font-size:13px">＋ Créer un nouvel élément</div>' + NOUV_EL.map(([k, t]) => `<button type="button" data-a="${k}">${esc(t)}</button>`).join(''), X, Y + 4, g => { fermerCtx(); nouvelElement(g, cx, cy); }); }
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#ajouterEl'); if(!b) return; const r = b.getBoundingClientRect(); menuAjouter(r.left, r.top - 4 > 300 ? r.top - 380 : r.bottom); });
+  famille = g; sel.el = null; ficheOuverte = false; cleCalques = ''; if(g === 'enigme') qOuvert = 'enigmes'; rendreMiseEnPage();
+  if(!['titre', 'texte', 'touche'].includes(g)) droite();   // un titre, un texte, une touche s'écrivent dans l'aperçu
+  if(g === 'enigme'){ const z = $('pgEnigme'); if(z) z.scrollIntoView({block: 'nearest', behavior: 'smooth'}); return; }
+  const b = $(g === 'fond' ? 'ajoutFond' : g === 'son' ? 'ajoutSon' : 'ajoutFam'); if(b && !b.hidden) b.click(); }   // le premier son : sa case est déjà là, à choisir
+function menuElements(X, Y){ rendreMiseEnPage(); const ok = k => { if(k === 'objet3d') return true; const b = document.querySelector('#familles [data-fam="' + k + '"]'); return !!b && !b.hidden; };
+  ouvrirCtx('<p class="ctx-titre">Ajouter sur cette page</p>' + NOUV_EL.filter(([k]) => ok(k)).map(([k, i, t]) => `<button type="button" role="menuitem" data-a="${k}"><i aria-hidden="true">${i}</i>${esc(t)}</button>`).join(''), X, Y, g => { fermerCtx(); nouvelElement(g); }); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#ajouterEl'); if(!b) return; const r = b.getBoundingClientRect(); menuElements(r.left, r.bottom + 4); });
 function petitSous(ids, x, y){ const p = pageCourante(); if(!p) return; const L = nomsSous(p, ids), r = jeu.getBoundingClientRect(), k = r.width / (jeu.offsetWidth || 1), X = r.left + x * k, Y = r.top + y * k;
   /* V124.188 (Luc : « quand je fais un clic droit sur l'image, c'est là où je voudrais avoir les éléments qui concernent l'image que je peux piloter ») : le clic droit sur un élément : ses réglages ; sur l'espace libre : le fond ; créer passe par « ＋ Ajouter » */
   if(ids[0]){ const o = L.find(q => q.id === ids[0]); if(o){ PP_TOUT = false; ouvrirPetit(o, X, Y); return; } menuElement(ids[0], X, Y); return; }   /* V124.189 : la bulle : ce que la souris ne sait pas faire ; « ⋯ » le reste */
-  { const o = L.find(q => q.k === 'fond'); if(o){ ouvrirPetit(o, X, Y); return; } } menuAjouter(X, Y); return;
-  ouvrirCtx(L.map((o, i) => `<button type="button" data-a="${i}"><i aria-hidden="true">${o.k === 'fond' ? '▧' : '▢'}</i>${esc(o.nom)}${o.sous && o.sous !== o.nom ? ' <small style="opacity:.6">· ' + esc(String(o.sous).slice(0, 34)) + '</small>' : ''}</button>`).join('')
-    + (ids[0] ? '<button type="button" data-a="plus"><i aria-hidden="true">⋯</i>Ses réglages (le menu d’avant)</button>' : '') + '<button type="button" data-a="nouv"><i aria-hidden="true">＋</i>Créer un nouvel élément ›</button>', X, Y + 4, a => { fermerCtx();
-    if(a === 'plus'){ menuElement(ids[0], X, Y); return; }
-    if(a === 'nouv'){ setTimeout(() => ouvrirCtx(NOUV_EL.map(([k, t]) => `<button type="button" data-a="${k}">${esc(t)}</button>`).join(''), X, Y + 4, g => { fermerCtx(); nouvelElement(g, X, Y); }), 30); return; }
-    const o = L[+a]; if(o) ouvrirPetit(o, X, Y); }); }
+  const o = L.find(q => q.k === 'fond'); if(o) ouvrirPetit(o, X, Y); else menuElements(X, Y); }
 function ouvrirPetit(o, X, Y){ const p = pageCourante(); if(!p) return; PETIT = {k: o.k, id: o.id, nom: o.nom};
   if(o.k === 'el'){ const e = trouver(p.elements, o.id); if(e){ const g = genre(e); if(TYPES[g] && famille !== g) famille = g; } sel.el = o.id; ficheOuverte = true; const m = M(); if(m && m.choisir) m.choisir(o.id); }
   else { famille = 'fond'; fondSel = o.id; sel.el = null; const m = M(); if(m && m.choisir) m.choisir(null); rendreCalques(); }
@@ -15343,6 +15343,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#pagesCote [data-p]', 'Une page mise de côté', 'Elle reste dans le jeu, au cas où : tu peux la modifier, mais les joueurs ne la voient pas. Clic droit : « Remettre dans le jeu ».'],
   ['#coteTitre', 'Mis de côté', 'Les pages gardées au cas où : les joueurs ne les voient pas.'],
   ['#ecranOuvrir', 'L’écran commun', 'La page de l’écran commun (une télé, une tablette, à côté des téléphones) : elle se construit comme un tableau ; les joueurs y lisent les vidéos depuis leur téléphone.'],   // V104 D
+  ['#ajouterEl', '＋ Ajouter', 'Ajoute quelque chose SUR la page ouverte : un fond, un titre, un texte, une image, une vidéo, un 360°, une touche, un son, une énigme, un objet 3D. (Une page de plus : « ＋ Ajouter » de la colonne de gauche.)'],
   ['#ajouterPage', '＋ Ajouter', 'Ajoute une page à la fin du jeu : un tableau, une énigme de la galerie (avec sa structure de départ, à remplir ou modifier), la page de paramétrage des joueurs, ou celle des personnages (présentation générale, ou un à un).'],
   ['#familles [data-fam="enigme"]', 'Énigmes', 'Les énigmes de la page : Énigme 1, Énigme 2… Chacune : l’énigme choisie, la réponse, les pièges, les indices. Son titre, sa photo, son texte sont des éléments de la page.'],   // V99
   ['#familles [data-fam="param"]', 'Paramétrage', 'Ce que les joueurs remplissent au début : combien ils sont, leurs prénoms, et sur quel téléphone joue chacun.'],
@@ -15772,7 +15773,8 @@ document.addEventListener('click', ev => { const g = ev.target.closest && ev.tar
   v = document.createElement('video'); v.className = 'gal-v'; v.playsInline = true; v.setAttribute('playsinline', ''); v.src = apercuSrc[im.id] || im.fichier; b.insertBefore(v, g);
   v.onended = () => { v.remove(); g.textContent = '▶'; }; v.play().catch(() => {}); g.textContent = '■'; }, true);
 majCleBtn(); cadrer(); brancher(); charger();
-})();
+/* V124.211 : tout ce qui suit était APRÈS la fin du programme (« })(); » ici) et n'y avait pas accès : le carré « ChatGPT peint… % », « Principal / Secondaire », le « Détail » d'une voix ne marchaient pas.
+   RÈGLE : rien après le dernier « })(); » du fichier. */
 
 /* V123.56 (Luc : « si on pouvait mettre pour chaque ligne […] 3 petits points […] on pourrait rajouter des commentaires. Comme par exemple […] voix de présentateur ») : sous ⋯, « Détail » s'écrit, gardé dans la voix (v.quoi), montré sous son nom */
 document.addEventListener('input', ev => { const i = ev.target; if(!i.dataset || !i.dataset.eldet) return; const V = elTrouveTout(i.dataset.eldet); if(!V) return;
@@ -15857,7 +15859,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
 document.addEventListener('contextmenu', ev => { if(ev.target.closest && ev.target.closest('.pl-grand .cq-3d.cq-ed')) ev.preventDefault(); }, true);   // V124.26 : clic droit maintenu sur un objet = le tourner
 /* V124.179 (Luc, 22/12 : « un peu comme ChatGPT […] qu'on voie le carré qui est en cours de formation de photos […] le pourcentage […] je peux continuer la conversation. Et dès que la photo arrive, hop, ça se place aussi bien dans notre conversation que là où il y avait le carré ») :
    chaque image que ChatGPT peint a son carré qui se forme (flou qui bouge, %), dans la conversation ouverte ; à l'arrivée, l'image s'y pose et un message la garde */
-const GENS = []; let nGen = 0;
+const GENS = []; let nGen = 0, GEN_MSG = null;
 const genPct = g => g.fin ? 100 : Math.min(97, Math.round(97 * (1 - Math.exp(-(Date.now() - g.t0) / 38000))));
 function genOu(){ const j = jeuCourant(); if(!j) return null; const H = histDe(j), p = pageCourante(), pg = iaPgOuvert && p && document.querySelector('#pgIA .ia-c-fil'); return pg ? {j, L: H.pgechange[p.id] || (H.pgechange[p.id] = []), z: 'pg'} : (() => { const S = sujetDS(j, H); return S && S.L ? {j, L: S.L, z: 'ds'} : null; })(); }
 function genCartes(){ const vifs = GENS.filter(g => !g.vu); ['#dsFil', '#pgIA .ia-c-fil'].forEach(sel => { const f = document.querySelector(sel); if(!f) return; let c = f.querySelector(':scope > .gen-zone');
@@ -15865,11 +15867,14 @@ function genCartes(){ const vifs = GENS.filter(g => !g.vu); ['#dsFil', '#pgIA .i
     c.innerHTML = vifs.map(g => g.b64 ? `<figure class="gen-c fait"><img alt="" src="data:image/png;base64,${g.b64}"><figcaption>✓ ${esc(g.nom || 'L’image est faite')}</figcaption></figure>`
       : g.err ? `<figure class="gen-c err"><div class="gen-sq"></div><figcaption>ChatGPT n’a pas pu la peindre</figcaption></figure>`
       : `<figure class="gen-c"><div class="gen-sq"><span>${genPct(g)} %</span></div><figcaption>🎨 ${esc(g.titre)} · tu peux continuer à écrire</figcaption></figure>`).join(''); });
+  { const g = GENS.find(x => !x.fin && !x.err); if(g) document.querySelectorAll('.gen-voile small').forEach(n => { n.textContent = genPct(g) + ' % · environ 1 min'; }); }
   document.querySelectorAll('.bat-refait').forEach(f => { const g = GENS.find(x => !x.fin && !x.err); f.dataset.pct = g ? '⏳ ChatGPT la refait… ' + genPct(g) + ' %' : '⏳ ChatGPT la refait…'; }); }
 setInterval(() => { if(GENS.some(g => !g.vu)) genCartes(); }, 700);
 { const io0 = imageOA; imageOA = async (prompt, refs, taille, fond) => { const g = {id: ++nGen, t0: Date.now(), titre: BAT.en ? BAT.en.replace(/\s*\(.*$/, '').replace(/…$/, '') : 'ChatGPT peint une image', ou: genOu()}; GENS.push(g); genCartes();
     try{ const b = await io0(prompt, refs, taille, fond); g.b64 = b; g.fin = Date.now(); genCartes(); setTimeout(() => { if(!g.im) genFin(g); }, 8000); return b; }
     catch(e){ g.err = true; genCartes(); setTimeout(() => { g.vu = true; genCartes(); }, 6000); throw e; } }; }
-function genFin(g){ if(g.vu) return; g.vu = true; const O = g.ou; if(O && g.im){ O.L.push({qui: 'ia', texte: 'Voici « ' + (g.im.nom || 'l’image') + ' » : elle vient d’arriver.', photos: [g.im.id]}); changer(false); if(O.z === 'pg') rendreIAPage(); else rendreDiscussion(); } genCartes(); }
+function genFin(g){ if(g.vu) return; g.vu = true; const O = g.ou; if(O && g.im){ const D = GEN_MSG; if(D && D.L === O.L && O.L[O.L.length - 1] === D.m && Date.now() - D.t < 240000){ D.m.photos.push(g.im.id); D.m.texte = 'Voici ' + D.m.photos.length + ' images : elles viennent d’arriver.'; D.t = Date.now(); }
+    else { const m = {qui: 'ia', texte: 'Voici « ' + (g.im.nom || 'l’image') + ' » : elle vient d’arriver.', photos: [g.im.id]}; O.L.push(m); GEN_MSG = {L: O.L, m, t: Date.now()}; } changer(false); if(O.z === 'pg') rendreIAPage(); else rendreDiscussion(); } genCartes(); }
 { const ep0 = envoyerPrep; envoyerPrep = (j, b64, ch, nom, pion, dims) => { const g = GENS.find(x => x.b64 === b64); if(g) g.nom = nom; const p = ep0(j, b64, ch, nom, pion, dims); p.then(im => { if(g && im){ g.im = im; genFin(g); } }).catch(() => {}); return p; }; }
 let PL_IA_GARDE = false; { const op0 = ouvrirPlanche; ouvrirPlanche = (...a) => { if(!PL_IA_GARDE) PL_IA = null; PL_IA_GARDE = false; return op0(...a); }; }
+})();   /* la fin du programme : ne rien écrire dessous */
