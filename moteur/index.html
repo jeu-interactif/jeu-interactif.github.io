@@ -1704,9 +1704,16 @@ function menu(id, x, y){   // clic droit, ou appui long sur le téléphone : l'a
   if(choisi !== id) choisir(id, true);
   rappel('quandMenu', id, x, y);
 }
+/* V124.183 (Luc, 22/12 : « des appuis longs, mais c'était pas rapide ») : au doigt, 0,4 s sans bouger ouvre la bulle, sans attendre le menu du téléphone */
+let doigtLong = null, doigtFait = 0;
+scene.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse' || !edition || typeof window.Jeu.quandSous !== 'function') return; const x = e.clientX, y = e.clientY; clearTimeout(doigtLong && doigtLong.t);
+  doigtLong = {x, y, t: setTimeout(() => { if(!doigtLong) return; const ids = []; document.elementsFromPoint(x, y).forEach(z => { const el = z.closest && z.closest('.el'); if(el && el.dataset.id && !ids.includes(el.dataset.id)) ids.push(el.dataset.id); });
+    doigtFait = Date.now(); doigtLong = null; try{ navigator.vibrate && navigator.vibrate(15); }catch(_){} if(ecrit) finirEcrire(); window.Jeu.quandSous(ids, x, y); }, 400)}; }, true);
+scene.addEventListener('pointermove', e => { if(doigtLong && Math.hypot(e.clientX - doigtLong.x, e.clientY - doigtLong.y) > 9){ clearTimeout(doigtLong.t); doigtLong = null; } }, true);
+['pointerup', 'pointercancel'].forEach(k => scene.addEventListener(k, () => { if(doigtLong){ clearTimeout(doigtLong.t); doigtLong = null; } }, true));
 scene.addEventListener('contextmenu', e => {
   if(!edition || e.target.closest('.enq-hote:not(.libre)')) return;
-  e.preventDefault();
+  e.preventDefault(); if(Date.now() - doigtFait < 1500) return;
   /* V124.158 (Luc : « faire un clic droit et si le clic droit tombe sur quelque chose, il dit le quelque chose, donc par exemple fond 1 […] texte 1 ») : l'atelier reçoit tout ce qui est sous la souris */
   if(typeof window.Jeu.quandSous === 'function'){ const ids = []; document.elementsFromPoint(e.clientX, e.clientY).forEach(x => { const el = x.closest && x.closest('.el'); if(el && el.dataset.id && !ids.includes(el.dataset.id)) ids.push(el.dataset.id); });
     if(ecrit) finirEcrire(); window.Jeu.quandSous(ids, e.clientX, e.clientY); return; }
