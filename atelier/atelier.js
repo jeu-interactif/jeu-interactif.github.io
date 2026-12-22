@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 142500;
+const V_ATELIER = 142600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1325,16 +1325,20 @@ function brancher(){
     if(fini) changer(true);
   };
   m.quandSous = (ids, x, y) => petitSous(ids, x, y);
+  m.quandDouble = (id, x, y) => { const p = pageCourante(); if(!p) return; const r = jeu.getBoundingClientRect(), k = r.width / (jeu.offsetWidth || 1), X = r.left + x * k, Y = r.top + y * k, o = nomsSous(p, [id]).find(q => q.id === id) || {k: 'el', id, nom: 'Image'};
+    ouvrirCtx(`<div style="padding:4px 12px;opacity:.6;font-size:13px">${esc(o.nom || 'Image')}</div><button type="button" data-a="mod"><i aria-hidden="true">✎</i>Modifier la photo</button><button type="button" data-a="chg"><i aria-hidden="true">🖼</i>Changer de photo</button><button type="button" data-a="reg"><i aria-hidden="true">⋯</i>Réglages</button>`, X, Y + 4, a => { fermerCtx();
+      if(a === 'reg'){ menuElement(id, X, Y); return; } ouvrirPetit(o, X, Y); if(a === 'chg') setTimeout(() => { const b = document.querySelector('#petitP [data-ppch]'); if(b) b.click(); }, 60); }); };
   /* V124.184 : un fond travaillé (sa bulle ouverte, ou l'onglet Fond) : le doigt déplace la photo dedans, deux doigts l'agrandissent */
   let fg0 = null; m.quandFondGeste = w => { const p = pageCourante(), F = fondGeste(p); if(!F) return; if(w.debut || !fg0){ fg0 = Object.assign({x: 50, y: 50, z: 100}, F.cadre && F.cadre[format]); fg0.z = +fg0.z || 100; if(w.debut) return; }
-    const z = Math.max(100, Math.min(400, Math.round(fg0.z * w.k))), v = 100 / Math.max(1, z / 100 * 0.6), c = {x: Math.max(0, Math.min(100, Math.round(fg0.x - w.dx * v))), y: Math.max(0, Math.min(100, Math.round(fg0.y - w.dy * v))), z};
+    const z = Math.max(20, Math.min(400, Math.round(fg0.z * w.k))), v = 100 / Math.max(1, z / 100 * 0.6), c = {x: Math.max(0, Math.min(100, Math.round(fg0.x - w.dx * v))), y: Math.max(0, Math.min(100, Math.round(fg0.y - w.dy * v))), z};
     const i = p.fonds.indexOf(F); m.cadrerFond(i, c.x, c.y, c.z);
     if(w.fin){ fg0 = null; const cc = cadreDe(Object.assign({}, F.cadre, {[format]: c})).cadre; if(cc) F.cadre = cc; else delete F.cadre; changer(true); if(PETIT && PETIT.k === 'fond') rendrePetit(); if(famille === 'fond' && onglet === 'page') try{ rendreFond(p); }catch(e){} } };
   m.quandInterieur = (id, w) => { const p = pageCourante(); if(!p) return; const m0 = mise(p, format, id); m0.ix = w.ix; m0.iy = w.iy; changer(true); rendreFiche(); };
   m.quandMolette = d => { if(!d) return false; const p = pageCourante(); if(!p) return false;
-    if(!PETIT){ const e = sel.el && trouver(p.elements, sel.el); if(!e || e.type !== 'image') return false; const m = mise(p, format, e.id); m.iz = Math.max(100, Math.min(400, (+m.iz || 100) + (d < 0 ? 5 : -5))); if(m.iz <= 100) delete m.iz; changer(true); rendreFiche(); return true; }
+    { const F = fondGeste(p); if(F && !(PETIT && PETIT.k === 'el')){ const z = +((F.cadre && F.cadre[format]) || {}).z || 100; petitZ(F, z + (d < 0 ? 5 : -5)); return true; } }   // V124.185 : la molette sur un fond travaillé
+    if(!PETIT){ const e = sel.el && trouver(p.elements, sel.el); if(!e || e.type !== 'image') return false; const m = mise(p, format, e.id); m.iz = Math.max(20, Math.min(400, (+m.iz || 100) + (d < 0 ? 5 : -5))); if(m.iz === 100) delete m.iz; changer(true); rendreFiche(); return true; }
     if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(!F || !F.image) return false; const z = +((F.cadre && F.cadre[format]) || {}).z || 100; petitZ(F, z + (d < 0 ? 5 : -5)); return true; }
-    const e = trouver(p.elements, PETIT.id); if(!e || e.type !== 'image') return false; const m = mise(p, format, e.id); m.iz = Math.max(100, Math.min(400, (+m.iz || 100) + (d < 0 ? 5 : -5))); if(m.iz <= 100) delete m.iz; changer(true); rendreFiche(); return true; };
+    const e = trouver(p.elements, PETIT.id); if(!e || e.type !== 'image') return false; const m = mise(p, format, e.id); m.iz = Math.max(20, Math.min(400, (+m.iz || 100) + (d < 0 ? 5 : -5))); if(m.iz === 100) delete m.iz; changer(true); rendreFiche(); return true; };
   m.quandMenu = (id, x, y) => { const r = jeu.getBoundingClientRect(), k = r.width/(jeu.offsetWidth || 1); menuElement(id, r.left + x*k, r.top + y*k); };
   m.quandStyle = (id, quoi) => { const p = pageCourante(), e = p && trouver(p.elements, id); if(e){ basculer(e, quoi); rendreFiche(); } };
   m.quandBloc = id => {   // V32 : un bloc de l'énigme touché dans l'aperçu : son dossier s'ouvre à droite
@@ -1509,7 +1513,7 @@ function majDD(d){   // une liste faite d'une rangée de choix : elle montre cel
   if((t.getAttribute('style') || '') !== st){ if(st) t.setAttribute('style', st); else t.removeAttribute('style'); }
 }
 function compacter(){   // dans la colonne de droite, une rangée de choix (un seul choisi à la fois) devient une liste déroulante ; ses touches restent les mêmes (elles font la même chose)
-  const C = $('panneau'); if(!C) return;
+  [$('panneau'), document.getElementById('petitP')].filter(Boolean).forEach(C => {   // V124.185 : aussi dans la petite fenêtre (Luc : « un carré avec le menu déroulant […] les touches que je veux éviter »)
   C.querySelectorAll('.seg, .q-chips').forEach(g => {
     if(g.classList.contains('dd-menu') || g.classList.contains('garder') || g.closest('.dd')) return;
     const bs = [...g.children].filter(b => b.tagName === 'BUTTON'); if(bs.length < 2) return;
@@ -1518,7 +1522,7 @@ function compacter(){   // dans la colonne de droite, une rangée de choix (un s
     d.innerHTML = `<button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false"><span class="dd-txt"></span>${DD_FL}</button>`;
     g.parentNode.insertBefore(d, g); d.appendChild(g); g.classList.add('dd-menu'); g.hidden = true; majDD(d);
   });
-  C.querySelectorAll('.dd.dd-auto').forEach(majDD);
+  C.querySelectorAll('.dd.dd-auto').forEach(majDD); });
 }
 document.addEventListener('click', e => {
   const t = e.target; if(!t || !t.closest) return;
@@ -2629,6 +2633,8 @@ function nouvelElement(g, X, Y){ const p = pageCourante(); if(!p) return;
   famille = g; sel.el = null; ficheOuverte = false; cleCalques = ''; rendreMiseEnPage();
   setTimeout(() => { const b = g === 'fond' ? $('ajoutFond') : $('ajoutFam'); if(b) b.click(); }, 60); }
 function petitSous(ids, x, y){ const p = pageCourante(); if(!p) return; const L = nomsSous(p, ids), r = jeu.getBoundingClientRect(), k = r.width / (jeu.offsetWidth || 1), X = r.left + x * k, Y = r.top + y * k;
+  /* V124.185 (Luc : « on sélectionne avec la touche de gauche les éléments. Et si on fait un clic à droite, c'est là où c'est créer un nouvel élément ») */
+  ouvrirCtx('<div style="padding:4px 12px;opacity:.6;font-size:13px">＋ Créer un nouvel élément</div>' + NOUV_EL.map(([k, t]) => `<button type="button" data-a="${k}">${esc(t)}</button>`).join(''), X, Y + 4, g => { fermerCtx(); nouvelElement(g, X, Y); }); return;
   ouvrirCtx(L.map((o, i) => `<button type="button" data-a="${i}"><i aria-hidden="true">${o.k === 'fond' ? '▧' : '▢'}</i>${esc(o.nom)}${o.sous && o.sous !== o.nom ? ' <small style="opacity:.6">· ' + esc(String(o.sous).slice(0, 34)) + '</small>' : ''}</button>`).join('')
     + (ids[0] ? '<button type="button" data-a="plus"><i aria-hidden="true">⋯</i>Ses réglages (le menu d’avant)</button>' : '') + '<button type="button" data-a="nouv"><i aria-hidden="true">＋</i>Créer un nouvel élément ›</button>', X, Y + 4, a => { fermerCtx();
     if(a === 'plus'){ menuElement(ids[0], X, Y); return; }
@@ -2669,7 +2675,7 @@ function rendrePetit(){ const v = document.getElementById('petitP'), p = pageCou
       + `<div class="pp-l"><span>Déplacer</span>${joy('ppm')}</div>` + (txt ? '<div class="pp-l"><span>La taille</span><div id="ppT"></div></div>' : '') + (im ? '<div class="pp-l"><span>Intérieur</span><div id="ppI"></div></div><p class="pp-aide">Maj + molette sur le téléphone : l’intérieur</p>' : '')
       + '<p class="pp-aide">Les flèches du clavier le déplacent aussi ; son rond blanc l’agrandit.</p><button type="button" class="petit" data-pptout>⋯ Tous ses réglages</button>';
     if(txt) pas($('ppT'), () => +m.taille || 18, n => { m.taille = n; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
-    if(im) pas($('ppI'), () => +m.iz || 100, n => { m.iz = n; if(!(n > 100)) delete m.iz; changer(true); }, {mini: 100, maxi: 400, saut: 5, unite: ' %'}); } }
+    if(im) pas($('ppI'), () => +m.iz || 100, n => { m.iz = n; if(n === 100) delete m.iz; changer(true); }, {mini: 20, maxi: 400, saut: 5, unite: ' %'}); } }
 function petitZ(F, z, deja){ const p = pageCourante(), c = Object.assign({x: 50, y: 50}, F.cadre && F.cadre[format]); c.z = Math.max(20, Math.min(400, Math.round(z))); const cc = cadreDe(Object.assign({}, F.cadre, {[format]: c})).cadre; if(cc) F.cadre = cc; else delete F.cadre;
   const m = M(); if(m && m.cadrerFond) m.cadrerFond(p.fonds.indexOf(F), c.x, c.y, c.z); changer(true); if(!deja) rendrePetit(); if(famille === 'fond' && onglet === 'page') try{ rendreFond(p); }catch(e){} }
 function fondGeste(p){ if(!p || !(p.fonds || []).length) return null; if(PETIT && PETIT.k === 'fond') return p.fonds.find(x => x.id === PETIT.id && x.image) || null;
@@ -3739,8 +3745,8 @@ function rendreFiche(){
     pasLH(p, e, m);   // V105 : dans le parcours, sa vraie largeur et sa vraie hauteur
   }
   if($('fI')){   /* V86 (Luc, 10/12) : « Intérieur » : la photo agrandie dans son cadre (100 % : entière) ; le joystick : la partie montrée (1 % par toucher, tenu : elle glisse) */
-    const g = () => { if(!(+m.iz > 100)) delete m.iz; if(m.ix === 50 || m.ix == null) delete m.ix; if(m.iy === 50 || m.iy == null) delete m.iy; changer(true); };
-    pas($('fI'), () => +m.iz || 100, v => { m.iz = v; g(); }, {mini: 100, maxi: 400, saut: 5, unite: ' %'});
+    const g = () => { if(+m.iz === 100 || !m.iz) delete m.iz; if(m.ix === 50 || m.ix == null) delete m.ix; if(m.iy === 50 || m.iy == null) delete m.iy; changer(true); };
+    pas($('fI'), () => +m.iz || 100, v => { m.iz = v; g(); }, {mini: 20, maxi: 400, saut: 5, unite: ' %'});
     const jz = $('fJoy'), DIR = {g: [1, 0], d: [-1, 0], h: [0, 1], b: [0, -1]}, bord = x => Math.max(0, Math.min(100, Math.round(x*10)/10));
     const lire = () => ({ix: m.ix == null ? 50 : +m.ix, iy: m.iy == null ? 50 : +m.iy, iz: +m.iz || 100});
     jz.addEventListener('pointerdown', ev => { const t = ev.target.closest('[data-icad]'), D = t && DIR[t.dataset.icad]; if(!D) return; const w = lire(), j = M();
@@ -5433,8 +5439,8 @@ function intHtml(){   // V86 : « Intérieur » et le joystick (la photo d'une �
 }
 function brancherInt(root, m, id){
   const zi = root.querySelector('[data-int]'), jz = root.querySelector('[data-joy]'); if(!zi || !jz) return;
-  const g = () => { if(!(+m.iz > 100)) delete m.iz; if(m.ix === 50 || m.ix == null) delete m.ix; if(m.iy === 50 || m.iy == null) delete m.iy; changer(true); };
-  pas(zi, () => +m.iz || 100, v => { m.iz = v; g(); }, {mini: 100, maxi: 400, saut: 5, unite: ' %'});
+  const g = () => { if(+m.iz === 100 || !m.iz) delete m.iz; if(m.ix === 50 || m.ix == null) delete m.ix; if(m.iy === 50 || m.iy == null) delete m.iy; changer(true); };
+  pas(zi, () => +m.iz || 100, v => { m.iz = v; g(); }, {mini: 20, maxi: 400, saut: 5, unite: ' %'});
   const DIR = {g: [1, 0], d: [-1, 0], h: [0, 1], b: [0, -1]}, bord = x => Math.max(0, Math.min(100, Math.round(x*10)/10));
   const lire = () => ({ix: m.ix == null ? 50 : +m.ix, iy: m.iy == null ? 50 : +m.iy, iz: +m.iz || 100});
   jz.addEventListener('pointerdown', ev => { const t = ev.target.closest('[data-icad]'), D = t && DIR[t.dataset.icad]; if(!D) return; const w = lire(), j = M();
