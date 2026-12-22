@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-21T23:15:03.247Z",
-  "modifie": "2026-12-21T23:15:02.175Z",
+  "enregistre": "2026-12-22T01:39:52.709Z",
+  "modifie": "2026-12-22T01:39:51.905Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -101328,7 +101328,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1797894900684
+        "maj": 1797903590247
       }
     },
     {
@@ -101931,7 +101931,16 @@
         "imxxvvb7s1wx",
         "imxxvw1nr2vx",
         "imxxvws8x79h",
-        "imxxvxj5t3no"
+        "imxxvxj5t3no",
+        "imxxwwp3s6z3",
+        "imxxwwsyf23h",
+        "imxxx3oo75qk",
+        "imxxx8oqpso",
+        "imxxxgu471g7",
+        "imxxxiqhq1z8",
+        "imxxxlwjy6o0",
+        "imxxxnv6b6q2",
+        "imxxyc45812w"
       ],
       "adresse": null,
       "enLigne": null,
@@ -101945,12 +101954,15 @@
               "nom": "",
               "couleur": "#0b1513",
               "image": "i-acc-brume-tel",
-              "imagePc": "i-acc-brume-pc",
+              "imagePc": "i-acc-brume-tel",
               "cadre": {
+                "tel": {
+                  "x": 56,
+                  "y": 50
+                },
                 "pc": {
                   "x": 50,
-                  "y": 0,
-                  "z": 115
+                  "y": 46
                 }
               },
               "montrer": "L’image principale du jeu : la grande cour d’un vieux château d’école de magie aux tours pointues, au coucher du soleil, lumière dorée ; des grimoires volent dans le ciel comme des oiseaux ; au centre, la grande porte en bois sculpté et son heurtoir doré en forme de hibou. L’essentiel au milieu."
@@ -159658,6 +159670,7 @@
             "pf": "personnages:0",
             "famille": true,
             "tenue": "grande cape bleu nuit à capuche, écharpe violette à franges, tunique gris-brun, ceinture de cuir à boucle, pantalon sombre, bottes de cuir lacées",
+            "prenom": "Adrien",
             "dessinsAvant": {
               "dessins": {
                 "pionF": "i-xj-adrien-pionf",
@@ -159768,7 +159781,7 @@
             "age": "46 ans",
             "role": "Il aime l’ordre, la justice et les questions difficiles.",
             "rang": "principal",
-            "allure": "Homme grand et droit, crâne chauve, petites lunettes rondes, sans barbe ; longue cape bleu nuit bordée d’un fin galon doré, broche de l’école, redingote brune boutonnée, ceinture de cuir, bottes.",
+            "allure": "Homme grand et droit, crâne chauve, petites lunettes rondes, sans barbe ; longue cape bleu nuit bordée d’un fin galon doré, broche de l’école, redingote brune boutonnée, ceinture de cuir, bottes. ; Ses lunettes sont fines et rectangulaires, à monture très légère presque invisible, comme sur sa photo : jamais rondes ni épaisses.",
             "face": "",
             "profil": "",
             "pion": "",
@@ -159867,8 +159880,57 @@
             "texte": "…"
           }
         ],
-        "cechange": [],
-        "vechange": [],
+        "cechange": [
+          {
+            "qui": "moi",
+            "texte": "Pour les lunettes du professeur Jean il faut que tu prennes les mêmes lunettes fines qui sont sur les photos"
+          }
+        ],
+        "vechange": [
+          {
+            "qui": "ia",
+            "texte": "D’accord, on laisse les personnages : il nous manque l’image principale, celle du fond de l’accueil. Je te propose qu’on passe au chapitre des images pour la faire.\n\nVoici les vues du bâtiment de dehors déjà peintes : \n\nSi les 6 vues sont bien là, on ouvre « Vue générale » dans « Le plan ». Tu tournes autour de la maquette et tu cadres l’angle dans les cadres du téléphone et de l’ordinateur. Puis « ChatGPT peint cet angle », pour environ 0,07 $. Je te conseille un angle de trois quarts, un peu d’en bas, au coucher du soleil. On verrait les tours pointues, le chemin qui monte jusqu’au perron et quelques grimoires qui volent, sans aucun texte dans l’image.\n\nEst-ce que l’une des vues te gêne encore (un chemin coupé, une tour en trop), ou on passe directement au cadrage ?"
+          },
+          {
+            "qui": "moi",
+            "texte": "Oui s'il te plaît ouvre la vue générale"
+          },
+          {
+            "qui": "ia",
+            "texte": "Je t’ouvre le plan : clique sur « Vue générale », et la maquette du château apparaît avec ses 6 vues de dehors juste en dessous.\n\nTourne autour pour la voir de **trois quarts, un peu d’en bas** : les tours pointues bien hautes, et le chemin qui monte sans coupure jusqu’au perron et à son petit parvis de terre battue. Cadre cet angle dans le cadre du téléphone *et* dans celui de l’ordinateur, pour que le château reste au milieu sur les deux écrans. Ensuite, « ChatGPT peint cet angle » (environ 0,07 $) : coucher de soleil doré, quelques grimoires qui volent, aucun texte.\n\nUne petite chose en passant : sur sa photo, le professeur Jean porte des lunettes **fines et rectangulaires**, sans monture épaisse, mais sa fiche dit encore « petites lunettes rondes ». Je te propose de corriger sa fiche comme tu l’avais demandé.\n\n\n\nTu as trouvé ton angle, ou tu veux qu’on le choisisse ensemble en regardant les vues ?\n\n\n\n(L’atelier) Je n’ai pas gardé « Professeur Jean » : c’est un personnage de la famille - ami.",
+            "photos": [
+              "imxxumbj331g",
+              "imxxuni5we8",
+              "imxxuolja7e5",
+              "imxxupp3eu",
+              "imxxvtuof1xh"
+            ],
+            "prop": {
+              "ops": [
+                {
+                  "op": "ouvrir",
+                  "quoi": "plan",
+                  "nom": "Vue générale"
+                },
+                {
+                  "op": "precision",
+                  "nom": "Professeur Jean",
+                  "texte": "Ses lunettes sont fines et rectangulaires, à monture très légère presque invisible, comme sur sa photo : jamais rondes ni épaisses."
+                }
+              ],
+              "contradictions": [
+                "La fiche du professeur Jean dit « petites lunettes rondes », alors que sa photo montre des lunettes fines et rectangulaires (et Luc a demandé les mêmes que sur la photo)."
+              ],
+              "risque": "",
+              "etat": "fait",
+              "faits": [
+                "J’ouvre le plan",
+                "Précision remontée dans la fiche de Professeur Jean : « Ses lunettes sont fines et rectangulaires, à monture très légère presque invisible, comme sur sa photo : jamais rondes ni épaisses. » (elle vaut pour toutes ses images)"
+              ]
+            },
+            "annul": "a1"
+          }
+        ],
         "pechange": [
           {
             "qui": "moi",
@@ -159926,6 +159988,21 @@
               ]
             },
             "annul": "a1"
+          },
+          {
+            "qui": "moi",
+            "texte": "Non c'est bon normalement on est on a fait l'étape des personnages on a fait le plan ce qui manque c'est la photo général celle qu'on pourrait mettre en première photo de fond"
+          },
+          {
+            "qui": "ia",
+            "texte": "D’accord, on laisse les personnages : il nous manque l’image principale, celle du fond de l’accueil. Je te propose qu’on passe au chapitre des images pour la faire.\n\nVoici les vues du bâtiment de dehors déjà peintes : \n\nSi les 6 vues sont bien là, on ouvre « Vue générale » dans « Le plan ». Tu tournes autour de la maquette et tu cadres l’angle dans les cadres du téléphone et de l’ordinateur. Puis « ChatGPT peint cet angle », pour environ 0,07 $. Je te conseille un angle de trois quarts, un peu d’en bas, au coucher du soleil. On verrait les tours pointues, le chemin qui monte jusqu’au perron et quelques grimoires qui volent, sans aucun texte dans l’image.\n\nEst-ce que l’une des vues te gêne encore (un chemin coupé, une tour en trop), ou on passe directement au cadrage ?",
+            "photos": [
+              "imxxumbj331g",
+              "imxxuni5we8",
+              "imxxuolja7e5",
+              "imxxupp3eu",
+              "imxxvtuof1xh"
+            ]
           }
         ],
         "techange": [],
@@ -160093,7 +160170,7 @@
         "palette": "Couleurs chaudes et dorées : or, miel, ambre, brun pierre, avec des touches de bleu nuit, violet délavé, vert sombre et pourpre ; ombres douces, jamais noires.",
         "epoque": "Vieux château médiéval d'école de magie, intemporel : chandelles, parchemins, bois sculpté, fer forgé, vitraux ; rien de moderne.",
         "lumiere": "Lumière douce et joyeuse de bougies et de soleil couchant, halos dorés, poussière qui scintille, rayons de lune argentés au grenier ; ambiance chaleureuse et pleine de malice.",
-        "notes": "L’objet magique d’Adrien est une vieille écharpe violette délavée, pas un chapeau. Personne ne porte de chapeau sur la tête dans les images (sauf Sire Gaspard, dans son portrait)."
+        "notes": "L’objet magique d’Adrien est une vieille écharpe violette délavée, pas un chapeau. Personne ne porte de chapeau sur la tête dans les images (sauf Sire Gaspard, dans son portrait). ; Le chemin de l'école monte sans interruption jusqu'aux marches du perron de la porte d'entrée, où la terre s'élargit doucement en un petit parvis de terre battue autour des marches ; l'allée qui fait le tour de l'école rejoint ce chemin principal devant les marches."
       },
       "genres": [
         "Logique",
@@ -191622,8 +191699,8 @@
           {
             "type": "arbre",
             "etage": 0,
-            "x": 23,
-            "y": 49,
+            "x": 38.8,
+            "y": 51.6,
             "l": 2,
             "h": 2,
             "sens": "N"
@@ -191658,12 +191735,64 @@
           {
             "type": "allee",
             "etage": 0,
-            "x": 31.5,
-            "y": 55.2,
-            "l": 1.5,
-            "h": 25.8,
+            "x": 26.2,
+            "y": 45,
+            "l": 7.6,
+            "h": 3.6,
             "sens": "N",
             "points": [
+              [
+                27.4,
+                45
+              ],
+              [
+                27.8,
+                46.6
+              ],
+              [
+                29,
+                47.6
+              ],
+              [
+                30,
+                47.8
+              ],
+              [
+                31,
+                47.6
+              ],
+              [
+                32.2,
+                46.6
+              ],
+              [
+                32.6,
+                45
+              ]
+            ],
+            "largeur": 2.7
+          },
+          {
+            "type": "allee",
+            "etage": 0,
+            "x": 29.5,
+            "y": 45,
+            "l": 4,
+            "h": 36,
+            "sens": "N",
+            "points": [
+              [
+                30,
+                45
+              ],
+              [
+                30.3,
+                47.5
+              ],
+              [
+                31.4,
+                51
+              ],
               [
                 32,
                 55.2
@@ -191703,8 +191832,8 @@
           {
             "type": "arbre",
             "etage": 0,
-            "x": 28.4,
-            "y": 71,
+            "x": 34.6,
+            "y": 61.5,
             "l": 1.8,
             "h": 1.8,
             "sens": "N"
@@ -191721,9 +191850,9 @@
           {
             "type": "buisson",
             "etage": 0,
-            "x": 28.8,
+            "x": 27.9,
             "y": 60.5,
-            "l": 1,
+            "l": 0.9,
             "h": 1,
             "sens": "N"
           },
@@ -191748,10 +191877,10 @@
           {
             "type": "allee",
             "etage": 0,
-            "x": 38,
+            "x": 31,
             "y": 29.5,
-            "l": 15,
-            "h": 26.5,
+            "l": 22.5,
+            "h": 22.5,
             "sens": "N",
             "points": [
               [
@@ -191783,16 +191912,24 @@
                 47.5
               ],
               [
-                44.5,
-                51.5
+                46.5,
+                50.8
               ],
               [
-                40.5,
-                54
+                42.5,
+                51.2
               ],
               [
-                38,
-                56
+                39,
+                49.5
+              ],
+              [
+                35,
+                48
+              ],
+              [
+                31,
+                47.4
               ]
             ],
             "largeur": 1.5
@@ -191984,7 +192121,7 @@
             "largeur": 0.8
           }
         ],
-        "note": "On monte du sud par Le chemin de l’école jusqu’au parvis, d’où l’on passe librement dans le jardin qui longe les murs de la galerie est, du bureau de Karine, de la serre et de la salle de classe, et l’on entre par l’unique portail dans Le grand hall à colonnes, au fond duquel l’escalier d’honneur monte vers le nord jusqu’au palier du Niveau 1 ; du hall, Le couloir des portraits mène à l’ouest au réfectoire, à la salle commune et à la tour Comète, et La galerie est mène à la salle de classe et au bureau de Karine, ouvert sur la serre. Au Niveau 1, le palier se prolonge par Le couloir du premier qui dessert la bibliothèque et le dortoir, la bibliothèque ouvre aussi sur le palier de la tour Comète, dont le colimaçon grimpe seul au Niveau 2, où une petite porte ouvre sur Le grenier.",
+        "note": "On monte du sud par Le chemin de l’école, bordé d’arbres et de buissons seulement sur ses côtés, sans interruption jusqu’au parvis de terre en demi-cercle au pied des marches du perron, dont l’axe est entièrement dégagé (le grand arbre se tient à l’écart, côté est), et où l’allée du jardin, venue de la serre et de la salle de classe, rejoint le chemin juste devant les marches ; on entre par l’unique portail dans le grand hall à colonnes, au fond duquel l’escalier d’honneur monte vers le nord, tandis que Le couloir des portraits mène à l’ouest au réfectoire, à la salle commune et à la tour Comète, et La galerie est à la salle de classe et au bureau de Karine, ouvert sur la serre. Au Niveau 1, le palier se prolonge par Le couloir du premier qui dessert la bibliothèque et le dortoir ; la bibliothèque ouvre aussi sur le palier de la tour Comète, dont le colimaçon grimpe seul au Niveau 2, où une petite porte ouvre sur Le grenier.",
         "echange": [
           {
             "qui": "moi",
@@ -198452,8 +198589,3605 @@
               "risque": "",
               "etat": "refuse"
             }
+          },
+          {
+            "qui": "moi",
+            "texte": "Sur la vue d'ensemble de trois quarts d'en haut côté droit le chemin s'interrompe longtemps avant les marches or il faudrait que le chemin continue vers les marches et que la terre se dissipe jusqu'à faire une s'élargir un peu autour des marches et le chemin qui est autour de l'école faudrait les faudrait qu'elle rejoignent le chemin principal",
+            "photos": [
+              "imxxwwp3s6z3",
+              "imxxwwsyf23h"
+            ]
+          },
+          {
+            "qui": "ia",
+            "texte": "Je te propose de retoucher les extérieurs du plan, environ 0,15 $. Le chemin montera sans coupure jusqu'aux marches du perron et s'élargira en terre battue autour d'elles. L'allée qui fait le tour de l'école rejoindra le chemin principal. Rien d'autre ne bouge.\n\nEnsuite, relance la vue d'ensemble de trois quarts : elle repartira du plan corrigé. Je te propose aussi une précision pour tout le jeu, pour que toutes les images respectent ce chemin.",
+            "liste": "",
+            "tag": "plan",
+            "annul": "a2",
+            "prop": {
+              "ops": [
+                {
+                  "op": "precision",
+                  "nom": "",
+                  "texte": "Le chemin de l'école monte sans interruption jusqu'aux marches du perron de la porte d'entrée, où la terre s'élargit doucement en un petit parvis de terre battue autour des marches ; l'allée qui fait le tour de l'école rejoint ce chemin principal devant les marches."
+                }
+              ],
+              "contradictions": [],
+              "risque": "",
+              "etat": "fait",
+              "faits": [
+                "Précision remontée dans « Le style du jeu » : « Le chemin de l'école monte sans interruption jusqu'aux marches du perron de la porte d'entrée, où la terre s'élargit doucement en un petit parvis de terre battue autour des marches ; l'allée qui fait le tour de l'école rejoint ce chemin principal devant les marches. » (elle vaut pour toutes les images)"
+              ]
+            }
+          },
+          {
+            "qui": "ia",
+            "texte": "✓ Voici le plan (19 lieux).",
+            "plan": {
+              "etages": [
+                "Rez-de-chaussée",
+                "Niveau 1",
+                "Niveau 2"
+              ],
+              "rdc": 0,
+              "pieces": [
+                {
+                  "id": "p1",
+                  "nom": "Le chemin de l’école",
+                  "chap": "ch-xl-chemin",
+                  "sorte": "dehors",
+                  "forme": "libre",
+                  "contour": [
+                    [
+                      27,
+                      54.5
+                    ],
+                    [
+                      32,
+                      55.2
+                    ],
+                    [
+                      37,
+                      54.5
+                    ],
+                    [
+                      37.5,
+                      58
+                    ],
+                    [
+                      36.5,
+                      63
+                    ],
+                    [
+                      38,
+                      69
+                    ],
+                    [
+                      36,
+                      75
+                    ],
+                    [
+                      36.5,
+                      81
+                    ],
+                    [
+                      27.5,
+                      81
+                    ],
+                    [
+                      27,
+                      75
+                    ],
+                    [
+                      29,
+                      69
+                    ],
+                    [
+                      27.5,
+                      63
+                    ],
+                    [
+                      28,
+                      58
+                    ]
+                  ],
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 27,
+                  "y": 54.5,
+                  "l": 11,
+                  "h": 26.5,
+                  "sol": "terre battue bordée d’herbe et de cailloux",
+                  "meubles": []
+                },
+                {
+                  "id": "p2",
+                  "nom": "Devant la porte de l’école",
+                  "chap": "ch-xl-porte",
+                  "sorte": "dehors",
+                  "forme": "libre",
+                  "contour": [
+                    [
+                      22.5,
+                      50.5
+                    ],
+                    [
+                      23,
+                      48
+                    ],
+                    [
+                      25,
+                      48
+                    ],
+                    [
+                      25,
+                      44
+                    ],
+                    [
+                      40,
+                      44
+                    ],
+                    [
+                      40,
+                      48
+                    ],
+                    [
+                      42.5,
+                      48
+                    ],
+                    [
+                      41.5,
+                      51
+                    ],
+                    [
+                      37,
+                      54.5
+                    ],
+                    [
+                      32,
+                      55.2
+                    ],
+                    [
+                      27,
+                      54.5
+                    ],
+                    [
+                      24,
+                      52.8
+                    ]
+                  ],
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 22.5,
+                  "y": 44,
+                  "l": 20,
+                  "h": 11.2,
+                  "sol": "parvis de terre battue et d’herbe",
+                  "meubles": []
+                },
+                {
+                  "id": "p3",
+                  "nom": "Le jardin de l’école",
+                  "chap": "ch-xl-jardin",
+                  "sorte": "dehors",
+                  "forme": "libre",
+                  "contour": [
+                    [
+                      35,
+                      28.4
+                    ],
+                    [
+                      44,
+                      23.5
+                    ],
+                    [
+                      52,
+                      26
+                    ],
+                    [
+                      58,
+                      37
+                    ],
+                    [
+                      56,
+                      47
+                    ],
+                    [
+                      48,
+                      56
+                    ],
+                    [
+                      40,
+                      59.5
+                    ],
+                    [
+                      37.5,
+                      58
+                    ],
+                    [
+                      37,
+                      54.5
+                    ],
+                    [
+                      41.5,
+                      51
+                    ],
+                    [
+                      42.5,
+                      48
+                    ],
+                    [
+                      48,
+                      48
+                    ],
+                    [
+                      48,
+                      38
+                    ],
+                    [
+                      40,
+                      38
+                    ],
+                    [
+                      40,
+                      36
+                    ],
+                    [
+                      40,
+                      32
+                    ],
+                    [
+                      35,
+                      32
+                    ]
+                  ],
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 35,
+                  "y": 23.5,
+                  "l": 23,
+                  "h": 36,
+                  "sol": "pelouse fleurie et allées de gravier",
+                  "meubles": []
+                },
+                {
+                  "id": "p4",
+                  "nom": "La serre",
+                  "chap": "ch-xl-la-serre",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 35,
+                  "y": 32,
+                  "l": 5,
+                  "h": 4,
+                  "sol": "dalles de terre cuite",
+                  "meubles": [
+                    {
+                      "nom": "ÉTABLI DU FOND",
+                      "x": 1.2,
+                      "y": 0.1,
+                      "l": 2.6,
+                      "h": 0.6
+                    },
+                    {
+                      "nom": "ÉTABLI GAUCHE",
+                      "x": 0.1,
+                      "y": 0.8,
+                      "l": 0.6,
+                      "h": 2.4
+                    },
+                    {
+                      "nom": "ÉTABLI DROIT",
+                      "x": 4.3,
+                      "y": 0.2,
+                      "l": 0.6,
+                      "h": 2
+                    },
+                    {
+                      "nom": "TONNEAU",
+                      "x": 0.1,
+                      "y": 3.3,
+                      "l": 0.6,
+                      "h": 0.6
+                    }
+                  ]
+                },
+                {
+                  "id": "p5",
+                  "nom": "Le hall",
+                  "chap": "ch-xl-le-hall",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 25,
+                  "y": 28.4,
+                  "l": 10,
+                  "h": 15.6,
+                  "sol": "grand dallage de pierre",
+                  "meubles": [
+                    {
+                      "nom": "HORLOGE",
+                      "x": 0.3,
+                      "y": 8,
+                      "l": 0.6,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "COFFRE",
+                      "x": 8.5,
+                      "y": 8,
+                      "l": 1.2,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "BANC GAUCHE",
+                      "x": 0.2,
+                      "y": 12.7,
+                      "l": 0.6,
+                      "h": 2
+                    },
+                    {
+                      "nom": "BANC DROIT",
+                      "x": 9.2,
+                      "y": 8.7,
+                      "l": 0.6,
+                      "h": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "p7",
+                  "nom": "Le couloir des portraits",
+                  "chap": "ch-xl-le-couloir-des-portraits",
+                  "sorte": "couloir",
+                  "forme": "rect",
+                  "rot": 90,
+                  "etage": 0,
+                  "x": 9,
+                  "y": 37.4,
+                  "l": 16,
+                  "h": 3,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p20",
+                  "nom": "La galerie est",
+                  "chap": "",
+                  "sorte": "couloir",
+                  "forme": "rect",
+                  "rot": 90,
+                  "etage": 0,
+                  "x": 35,
+                  "y": 41,
+                  "l": 5,
+                  "h": 3,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p8",
+                  "nom": "La tour Comète",
+                  "chap": "ch-xl-la-tour-comete",
+                  "sorte": "piece",
+                  "forme": "ronde",
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 9,
+                  "y": 30.4,
+                  "l": 7,
+                  "h": 7,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "LUNETTE",
+                      "x": 3,
+                      "y": 1,
+                      "l": 1,
+                      "h": 1
+                    },
+                    {
+                      "nom": "BIBLIOTHÈQUE",
+                      "x": 1.2,
+                      "y": 0.8,
+                      "l": 1.4,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "BUREAU",
+                      "x": 0.6,
+                      "y": 1.8,
+                      "l": 1,
+                      "h": 1.6
+                    },
+                    {
+                      "nom": "PUPITRE",
+                      "x": 5.2,
+                      "y": 1.6,
+                      "l": 0.9,
+                      "h": 1.4
+                    }
+                  ]
+                },
+                {
+                  "id": "p9",
+                  "nom": "Le réfectoire",
+                  "chap": "ch-xl-le-refectoire",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 16,
+                  "y": 28.9,
+                  "l": 9,
+                  "h": 8.5,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "CHEMINÉE",
+                      "x": 3.5,
+                      "y": 0,
+                      "l": 2,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "TABLE HAUTE",
+                      "x": 2.5,
+                      "y": 0.9,
+                      "l": 4,
+                      "h": 0.8
+                    },
+                    {
+                      "nom": "LONGUE TABLE GAUCHE",
+                      "x": 1.2,
+                      "y": 2.6,
+                      "l": 1.1,
+                      "h": 5
+                    },
+                    {
+                      "nom": "LONGUE TABLE DROITE",
+                      "x": 6.7,
+                      "y": 2.6,
+                      "l": 1.1,
+                      "h": 5
+                    },
+                    {
+                      "nom": "BUFFET",
+                      "x": 0.2,
+                      "y": 0.4,
+                      "l": 1,
+                      "h": 0.5
+                    }
+                  ]
+                },
+                {
+                  "id": "p10",
+                  "nom": "La salle commune",
+                  "chap": "ch-xl-la-salle-commune",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 180,
+                  "etage": 0,
+                  "x": 15,
+                  "y": 40.4,
+                  "l": 10,
+                  "h": 7.6,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "CHEMINÉE",
+                      "x": 4,
+                      "y": 0,
+                      "l": 2,
+                      "h": 0.6
+                    },
+                    {
+                      "nom": "FAUTEUILS",
+                      "x": 0.8,
+                      "y": 1,
+                      "l": 2,
+                      "h": 1
+                    },
+                    {
+                      "nom": "CANAPÉ",
+                      "x": 6.5,
+                      "y": 1,
+                      "l": 2.5,
+                      "h": 1
+                    },
+                    {
+                      "nom": "TAPIS",
+                      "x": 3,
+                      "y": 2,
+                      "l": 4,
+                      "h": 2.3
+                    },
+                    {
+                      "nom": "TABLE RONDE",
+                      "x": 6,
+                      "y": 4.3,
+                      "l": 1.6,
+                      "h": 1.6
+                    },
+                    {
+                      "nom": "PIANO",
+                      "x": 0.1,
+                      "y": 3.3,
+                      "l": 0.6,
+                      "h": 1.6
+                    }
+                  ]
+                },
+                {
+                  "id": "p11",
+                  "nom": "Le bureau de Karine",
+                  "chap": "ch-xl-le-bureau-de-karine",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 35,
+                  "y": 36,
+                  "l": 5,
+                  "h": 5,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "CHEMINÉE",
+                      "x": 1.6,
+                      "y": 0,
+                      "l": 1.4,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "BIBLIOTHÈQUE",
+                      "x": 0.2,
+                      "y": 0,
+                      "l": 1.2,
+                      "h": 0.4
+                    },
+                    {
+                      "nom": "BUREAU",
+                      "x": 1.4,
+                      "y": 1.2,
+                      "l": 2,
+                      "h": 0.9
+                    },
+                    {
+                      "nom": "FAUTEUIL",
+                      "x": 4,
+                      "y": 1.7,
+                      "l": 0.8,
+                      "h": 0.8
+                    },
+                    {
+                      "nom": "TABLE RONDE",
+                      "x": 0.2,
+                      "y": 2.6,
+                      "l": 0.9,
+                      "h": 0.9
+                    },
+                    {
+                      "nom": "COFFRE",
+                      "x": 3.8,
+                      "y": 4.4,
+                      "l": 0.9,
+                      "h": 0.5
+                    }
+                  ]
+                },
+                {
+                  "id": "p12",
+                  "nom": "La salle de classe",
+                  "chap": "ch-xl-la-salle-de-classe",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 90,
+                  "etage": 0,
+                  "x": 40,
+                  "y": 38,
+                  "l": 8,
+                  "h": 10,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p13",
+                  "nom": "Le palier de l’escalier",
+                  "chap": "",
+                  "sorte": "escalier",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 1,
+                  "x": 25,
+                  "y": 28.4,
+                  "l": 10,
+                  "h": 3.2,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p14",
+                  "nom": "Le couloir du premier",
+                  "chap": "",
+                  "sorte": "couloir",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 1,
+                  "x": 25,
+                  "y": 31.6,
+                  "l": 3,
+                  "h": 12.4,
+                  "sol": "plancher de chêne",
+                  "meubles": []
+                },
+                {
+                  "id": "p15",
+                  "nom": "La tour Comète, palier",
+                  "chap": "",
+                  "sorte": "escalier",
+                  "forme": "ronde",
+                  "rot": 0,
+                  "etage": 1,
+                  "x": 9,
+                  "y": 30.4,
+                  "l": 7,
+                  "h": 7,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p16",
+                  "nom": "Le dortoir",
+                  "chap": "ch-xl-le-dortoir",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 270,
+                  "etage": 1,
+                  "x": 16,
+                  "y": 37.4,
+                  "l": 9,
+                  "h": 8,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "ARMOIRE",
+                      "x": 3.2,
+                      "y": 0,
+                      "l": 1.6,
+                      "h": 0.6
+                    },
+                    {
+                      "nom": "BIBLIOTHÈQUE",
+                      "x": 1.6,
+                      "y": 0,
+                      "l": 1.2,
+                      "h": 0.4
+                    },
+                    {
+                      "nom": "LIT",
+                      "x": 0.1,
+                      "y": 1.5,
+                      "l": 2,
+                      "h": 1
+                    },
+                    {
+                      "nom": "LIT",
+                      "x": 0.1,
+                      "y": 4.5,
+                      "l": 2,
+                      "h": 1
+                    },
+                    {
+                      "nom": "LIT",
+                      "x": 5.9,
+                      "y": 1.5,
+                      "l": 2,
+                      "h": 1
+                    },
+                    {
+                      "nom": "LIT",
+                      "x": 5.9,
+                      "y": 4.5,
+                      "l": 2,
+                      "h": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "p17",
+                  "nom": "La bibliothèque",
+                  "chap": "ch-xl-la-bibliotheque",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 270,
+                  "etage": 1,
+                  "x": 16,
+                  "y": 28.9,
+                  "l": 9,
+                  "h": 8.5,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "BIBLIOTHÈQUE",
+                      "x": 4.2,
+                      "y": 0,
+                      "l": 2.4,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "TABLE",
+                      "x": 0.8,
+                      "y": 2,
+                      "l": 2,
+                      "h": 1.2
+                    },
+                    {
+                      "nom": "TABLE",
+                      "x": 5.7,
+                      "y": 2,
+                      "l": 2,
+                      "h": 1.2
+                    },
+                    {
+                      "nom": "TABLE",
+                      "x": 0.8,
+                      "y": 5.5,
+                      "l": 2,
+                      "h": 1.2
+                    },
+                    {
+                      "nom": "TABLE",
+                      "x": 5.7,
+                      "y": 5.5,
+                      "l": 2,
+                      "h": 1.2
+                    },
+                    {
+                      "nom": "BUREAU",
+                      "x": 5.4,
+                      "y": 8.2,
+                      "l": 1.6,
+                      "h": 0.7
+                    }
+                  ]
+                },
+                {
+                  "id": "p18",
+                  "nom": "Le haut de la tour Comète",
+                  "chap": "",
+                  "sorte": "escalier",
+                  "forme": "ronde",
+                  "rot": 0,
+                  "etage": 2,
+                  "x": 9,
+                  "y": 30.4,
+                  "l": 7,
+                  "h": 7,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p19",
+                  "nom": "Le grenier",
+                  "chap": "ch-xl-le-grenier",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 90,
+                  "etage": 2,
+                  "x": 16,
+                  "y": 28.9,
+                  "l": 9,
+                  "h": 8.5,
+                  "sol": "vieux plancher",
+                  "meubles": [
+                    {
+                      "nom": "BIBLIOTHÈQUE",
+                      "x": 1.5,
+                      "y": 0,
+                      "l": 1.5,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "COFFRE",
+                      "x": 3.5,
+                      "y": 0.3,
+                      "l": 1.5,
+                      "h": 0.7
+                    },
+                    {
+                      "nom": "MALLE",
+                      "x": 5.5,
+                      "y": 0.3,
+                      "l": 1.4,
+                      "h": 0.8
+                    },
+                    {
+                      "nom": "MEUBLE DRAPÉ",
+                      "x": 0.3,
+                      "y": 2,
+                      "l": 1.5,
+                      "h": 1.5
+                    },
+                    {
+                      "nom": "MEUBLE DRAPÉ",
+                      "x": 6.8,
+                      "y": 3,
+                      "l": 1.5,
+                      "h": 1.5
+                    }
+                  ]
+                }
+              ],
+              "portes": [
+                {
+                  "piece": "p5",
+                  "mur": "S",
+                  "d": 3.8,
+                  "largeur": 2.5,
+                  "vers": "p2"
+                },
+                {
+                  "piece": "p5",
+                  "mur": "O",
+                  "d": 9.3,
+                  "largeur": 2.4,
+                  "vers": "p7"
+                },
+                {
+                  "piece": "p5",
+                  "mur": "E",
+                  "d": 12.8,
+                  "largeur": 2,
+                  "vers": "p20"
+                },
+                {
+                  "piece": "p9",
+                  "mur": "S",
+                  "d": 3.8,
+                  "largeur": 1.4,
+                  "vers": "p7"
+                },
+                {
+                  "piece": "p10",
+                  "mur": "N",
+                  "d": 4.4,
+                  "largeur": 1.2,
+                  "vers": "p7"
+                },
+                {
+                  "piece": "p8",
+                  "mur": "S",
+                  "d": 3,
+                  "largeur": 1,
+                  "vers": "p7"
+                },
+                {
+                  "piece": "p12",
+                  "mur": "O",
+                  "d": 4.4,
+                  "largeur": 1.2,
+                  "vers": "p20"
+                },
+                {
+                  "piece": "p11",
+                  "mur": "S",
+                  "d": 1.9,
+                  "largeur": 1.2,
+                  "vers": "p20"
+                },
+                {
+                  "piece": "p11",
+                  "mur": "N",
+                  "d": 3.5,
+                  "largeur": 1.2,
+                  "vers": "p4"
+                },
+                {
+                  "piece": "p13",
+                  "mur": "S",
+                  "d": 0,
+                  "largeur": 3,
+                  "vers": "p14"
+                },
+                {
+                  "piece": "p17",
+                  "mur": "E",
+                  "d": 3.6,
+                  "largeur": 1.2,
+                  "vers": "p14"
+                },
+                {
+                  "piece": "p16",
+                  "mur": "E",
+                  "d": 3.4,
+                  "largeur": 1.2,
+                  "vers": "p14"
+                },
+                {
+                  "piece": "p15",
+                  "mur": "E",
+                  "d": 3,
+                  "largeur": 1,
+                  "vers": "p17"
+                },
+                {
+                  "piece": "p19",
+                  "mur": "O",
+                  "d": 4.4,
+                  "largeur": 1.2,
+                  "vers": "p18"
+                }
+              ],
+              "fenetres": [
+                {
+                  "piece": "p4",
+                  "mur": "N",
+                  "d": 0.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p4",
+                  "mur": "N",
+                  "d": 2,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p4",
+                  "mur": "N",
+                  "d": 3.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p4",
+                  "mur": "E",
+                  "d": 0.3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p4",
+                  "mur": "E",
+                  "d": 1.5,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p4",
+                  "mur": "E",
+                  "d": 2.6,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p5",
+                  "mur": "S",
+                  "d": 0.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p5",
+                  "mur": "S",
+                  "d": 8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p5",
+                  "mur": "N",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p5",
+                  "mur": "N",
+                  "d": 7.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p7",
+                  "mur": "N",
+                  "d": 0.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p7",
+                  "mur": "N",
+                  "d": 5.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p7",
+                  "mur": "S",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p7",
+                  "mur": "S",
+                  "d": 4,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p7",
+                  "mur": "O",
+                  "d": 0.9,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p20",
+                  "mur": "S",
+                  "d": 0.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p20",
+                  "mur": "S",
+                  "d": 3,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p8",
+                  "mur": "N",
+                  "d": 3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p8",
+                  "mur": "O",
+                  "d": 3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p9",
+                  "mur": "N",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p9",
+                  "mur": "N",
+                  "d": 6.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p9",
+                  "mur": "O",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p9",
+                  "mur": "O",
+                  "d": 6.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p10",
+                  "mur": "S",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p10",
+                  "mur": "S",
+                  "d": 7.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p10",
+                  "mur": "O",
+                  "d": 3.4,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p10",
+                  "mur": "E",
+                  "d": 4.6,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p11",
+                  "mur": "E",
+                  "d": 0.4,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p12",
+                  "mur": "S",
+                  "d": 1.1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p12",
+                  "mur": "S",
+                  "d": 3.2,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p12",
+                  "mur": "S",
+                  "d": 5.3,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p12",
+                  "mur": "N",
+                  "d": 5.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p13",
+                  "mur": "N",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p13",
+                  "mur": "N",
+                  "d": 7.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p14",
+                  "mur": "S",
+                  "d": 0.9,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p15",
+                  "mur": "N",
+                  "d": 3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p16",
+                  "mur": "O",
+                  "d": 0.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p16",
+                  "mur": "O",
+                  "d": 6.3,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p16",
+                  "mur": "S",
+                  "d": 3,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p16",
+                  "mur": "S",
+                  "d": 5.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p17",
+                  "mur": "O",
+                  "d": 0.6,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p17",
+                  "mur": "O",
+                  "d": 6.7,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p17",
+                  "mur": "N",
+                  "d": 1.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p18",
+                  "mur": "N",
+                  "d": 3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p18",
+                  "mur": "O",
+                  "d": 3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p19",
+                  "mur": "N",
+                  "d": 4,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p19",
+                  "mur": "S",
+                  "d": 4,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p19",
+                  "mur": "E",
+                  "d": 2,
+                  "largeur": 1
+                }
+              ],
+              "decors": [
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 26.4,
+                  "y": 37,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 26.4,
+                  "y": 39.5,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 26.4,
+                  "y": 42,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 32.8,
+                  "y": 37,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 32.8,
+                  "y": 39.5,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 32.8,
+                  "y": 42,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "escalier",
+                  "etage": 0,
+                  "x": 28,
+                  "y": 31.2,
+                  "l": 4,
+                  "h": 4.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "escalier",
+                  "etage": 0,
+                  "x": 28.5,
+                  "y": 44,
+                  "l": 3,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "escalier",
+                  "etage": 0,
+                  "x": 13,
+                  "y": 34,
+                  "l": 1.8,
+                  "h": 1.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "escalier",
+                  "etage": 1,
+                  "x": 13,
+                  "y": 34,
+                  "l": 1.8,
+                  "h": 1.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "escalier",
+                  "etage": 2,
+                  "x": 13,
+                  "y": 34,
+                  "l": 1.8,
+                  "h": 1.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 23,
+                  "y": 49,
+                  "l": 2,
+                  "h": 2,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 25.5,
+                  "y": 44.5,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 38.3,
+                  "y": 44.5,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "banc",
+                  "etage": 0,
+                  "x": 36.5,
+                  "y": 46.5,
+                  "l": 2,
+                  "h": 0.6,
+                  "sens": "N"
+                },
+                {
+                  "type": "allee",
+                  "etage": 0,
+                  "x": 26.2,
+                  "y": 45,
+                  "l": 7.6,
+                  "h": 3.6,
+                  "sens": "N",
+                  "points": [
+                    [
+                      27.4,
+                      45
+                    ],
+                    [
+                      27.8,
+                      46.6
+                    ],
+                    [
+                      29,
+                      47.6
+                    ],
+                    [
+                      30,
+                      47.8
+                    ],
+                    [
+                      31,
+                      47.6
+                    ],
+                    [
+                      32.2,
+                      46.6
+                    ],
+                    [
+                      32.6,
+                      45
+                    ]
+                  ],
+                  "largeur": 2.7
+                },
+                {
+                  "type": "allee",
+                  "etage": 0,
+                  "x": 29.5,
+                  "y": 45,
+                  "l": 4,
+                  "h": 36,
+                  "sens": "N",
+                  "points": [
+                    [
+                      30,
+                      45
+                    ],
+                    [
+                      30.3,
+                      47.5
+                    ],
+                    [
+                      31.4,
+                      51
+                    ],
+                    [
+                      32,
+                      55.2
+                    ],
+                    [
+                      32.5,
+                      58
+                    ],
+                    [
+                      31.5,
+                      63
+                    ],
+                    [
+                      33,
+                      69
+                    ],
+                    [
+                      31.8,
+                      75
+                    ],
+                    [
+                      32,
+                      81
+                    ]
+                  ],
+                  "largeur": 1.8
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 34.2,
+                  "y": 66,
+                  "l": 1.8,
+                  "h": 1.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 28.4,
+                  "y": 71,
+                  "l": 1.8,
+                  "h": 1.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 34.5,
+                  "y": 59,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 28.8,
+                  "y": 60.5,
+                  "l": 1,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 34,
+                  "y": 77,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "banc",
+                  "etage": 0,
+                  "x": 34.5,
+                  "y": 71.5,
+                  "l": 0.6,
+                  "h": 2,
+                  "sens": "O"
+                },
+                {
+                  "type": "allee",
+                  "etage": 0,
+                  "x": 32,
+                  "y": 29.5,
+                  "l": 21.5,
+                  "h": 22.5,
+                  "sens": "N",
+                  "points": [
+                    [
+                      40,
+                      35
+                    ],
+                    [
+                      43,
+                      32
+                    ],
+                    [
+                      47,
+                      29.5
+                    ],
+                    [
+                      51,
+                      30.5
+                    ],
+                    [
+                      53,
+                      35
+                    ],
+                    [
+                      52.5,
+                      42.5
+                    ],
+                    [
+                      49.5,
+                      47.5
+                    ],
+                    [
+                      46.5,
+                      50.8
+                    ],
+                    [
+                      42.5,
+                      51.2
+                    ],
+                    [
+                      39,
+                      49.5
+                    ],
+                    [
+                      35,
+                      48
+                    ],
+                    [
+                      32.5,
+                      47
+                    ]
+                  ],
+                  "largeur": 1.5
+                },
+                {
+                  "type": "fontaine",
+                  "etage": 0,
+                  "x": 49,
+                  "y": 37.5,
+                  "l": 3,
+                  "h": 3,
+                  "sens": "N"
+                },
+                {
+                  "type": "massif",
+                  "etage": 0,
+                  "x": 47.5,
+                  "y": 26,
+                  "l": 3.5,
+                  "h": 2.5,
+                  "sens": "N",
+                  "points": [
+                    [
+                      47.5,
+                      26
+                    ],
+                    [
+                      50.5,
+                      26
+                    ],
+                    [
+                      51,
+                      28
+                    ],
+                    [
+                      48,
+                      28.5
+                    ]
+                  ]
+                },
+                {
+                  "type": "massif",
+                  "etage": 0,
+                  "x": 54,
+                  "y": 41,
+                  "l": 2.5,
+                  "h": 6,
+                  "sens": "N",
+                  "points": [
+                    [
+                      54,
+                      43
+                    ],
+                    [
+                      55.5,
+                      41
+                    ],
+                    [
+                      56.5,
+                      44
+                    ],
+                    [
+                      55,
+                      47
+                    ]
+                  ]
+                },
+                {
+                  "type": "massif",
+                  "etage": 0,
+                  "x": 48.5,
+                  "y": 41,
+                  "l": 1.5,
+                  "h": 5,
+                  "sens": "N",
+                  "points": [
+                    [
+                      48.5,
+                      42
+                    ],
+                    [
+                      49.5,
+                      41
+                    ],
+                    [
+                      50,
+                      45
+                    ],
+                    [
+                      48.8,
+                      46
+                    ]
+                  ]
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 36.5,
+                  "y": 28.5,
+                  "l": 2,
+                  "h": 2,
+                  "sens": "N"
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 44,
+                  "y": 25.5,
+                  "l": 2,
+                  "h": 2,
+                  "sens": "N"
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 55,
+                  "y": 36,
+                  "l": 2,
+                  "h": 2,
+                  "sens": "N"
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 45,
+                  "y": 53.5,
+                  "l": 2.5,
+                  "h": 2.5,
+                  "sens": "N"
+                },
+                {
+                  "type": "banc",
+                  "etage": 0,
+                  "x": 50.3,
+                  "y": 41.2,
+                  "l": 2,
+                  "h": 0.6,
+                  "sens": "N"
+                },
+                {
+                  "type": "banc",
+                  "etage": 0,
+                  "x": 53.6,
+                  "y": 38,
+                  "l": 0.6,
+                  "h": 2,
+                  "sens": "O"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 43,
+                  "y": 48.8,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 41.5,
+                  "y": 35.5,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "haie",
+                  "etage": 0,
+                  "x": 40,
+                  "y": 47,
+                  "l": 16,
+                  "h": 12.5,
+                  "sens": "N",
+                  "points": [
+                    [
+                      40,
+                      59.5
+                    ],
+                    [
+                      48,
+                      56
+                    ],
+                    [
+                      56,
+                      47
+                    ]
+                  ],
+                  "largeur": 0.8
+                }
+              ]
+            }
+          },
+          {
+            "qui": "moi",
+            "texte": "Il y a un arbre qui cache la porte d'entrée et j'aimerais que tu puisses le décaler parce que quand on va demander la vue général je ne pourrais je risque d'avoir un arbre qui ne me permet pas de voir l'entrée",
+            "photos": [
+              "imxxyc45812w"
+            ]
+          },
+          {
+            "qui": "moi",
+            "texte": "tu en es où de ma demande ?"
+          },
+          {
+            "qui": "ia",
+            "texte": "**Où on en est :** le plan a bien été corrigé (le chemin monte jusqu'aux marches et l'allée du jardin le rejoint), mais **la vue de trois quarts n'a pas été repeinte** : rien ne se repeint tout seul. Je te propose de la corriger seule, environ 0,07 $.\n\n**Pour l'arbre :** je fais retoucher le plan pour dégager l'axe de l'entrée, environ 0,15 $. Les arbres iront sur les côtés du parvis et le long du chemin, jamais devant la porte. La maquette en blocs, qui est gratuite, suivra le plan corrigé, et l'entrée sera visible pour cadrer l'image principale.\n\n\n\nAprès ça, relance la maquette en blocs et dis-moi si l'entrée se voit bien.",
+            "photos": [
+              "imxxumbj331g",
+              "imxxuni5we8",
+              "imxxuolja7e5",
+              "imxxupp3eu",
+              "imxxvtuof1xh"
+            ],
+            "liste": "",
+            "tag": "plan",
+            "annul": "a3",
+            "prop": {
+              "ops": [
+                {
+                  "op": "vue_batiment",
+                  "vue": "tq",
+                  "texte": "Le chemin de terre ne s'interrompt plus : il monte sans coupure jusqu'aux marches du perron, où la terre s'élargit doucement en un petit parvis de terre battue en demi-cercle autour des marches ; l'allée qui fait le tour de l'école rejoint ce chemin devant les marches par une courbe douce. Aucun arbre ne cache la porte d'entrée. Ne change rien d'autre."
+                }
+              ],
+              "contradictions": [],
+              "risque": "",
+              "etat": "fait",
+              "faits": [
+                "« Vue d’ensemble, de trois quarts, d’en haut, côté droit » : ChatGPT la corrige (environ 1 min, ~0,07 $)"
+              ]
+            }
+          },
+          {
+            "qui": "moi",
+            "texte": "Est-ce que tu peux repeindre la photo qui manque"
+          },
+          {
+            "qui": "ia",
+            "texte": "Je ne vois pas tes cases de vues, donc je ne sais pas laquelle est vide. Je te propose les trois qui manquent le plus souvent : touche celle qui est vide, puis « Accepter » (environ 0,07 $).\n\nChoix 1 : la vue de derrière (le nord)\nChoix 2 : la vue de gauche (l'ouest, côté tour Comète)\nChoix 3 : la vue de trois quarts côté gauche\n\nJe dois aussi te dire une chose : dans mon dernier message, la consigne pour déplacer l'arbre n'était pas partie, donc le plan n'a pas bougé. Je la relance ici (environ 0,15 $), pour que la maquette en blocs et les vues montrent la porte dégagée.\n\n\n\nTu me dis quelle case est vide ?",
+            "photos": [
+              "imxxumbj331g",
+              "imxxuni5we8",
+              "imxxuolja7e5",
+              "imxxupp3eu",
+              "imxxvtuof1xh"
+            ],
+            "liste": "",
+            "tag": "plan",
+            "annul": "a2",
+            "prop": {
+              "ops": [],
+              "contradictions": [],
+              "risque": "",
+              "etat": "attente",
+              "choix": [
+                {
+                  "titre": "Choix 1 : peindre la vue de derrière (nord)",
+                  "ops": [
+                    {
+                      "op": "vue_batiment",
+                      "vue": "dos",
+                      "texte": ""
+                    }
+                  ]
+                },
+                {
+                  "titre": "Choix 2 : peindre la vue de gauche (ouest)",
+                  "ops": [
+                    {
+                      "op": "vue_batiment",
+                      "vue": "ouest",
+                      "texte": ""
+                    }
+                  ]
+                },
+                {
+                  "titre": "Choix 3 : peindre la vue de trois quarts côté gauche",
+                  "ops": [
+                    {
+                      "op": "vue_batiment",
+                      "vue": "tqg",
+                      "texte": ""
+                    }
+                  ]
+                }
+              ],
+              "choisi": -1
+            }
+          },
+          {
+            "qui": "ia",
+            "texte": "✓ Voici le plan (19 lieux).",
+            "plan": {
+              "etages": [
+                "Rez-de-chaussée",
+                "Niveau 1",
+                "Niveau 2"
+              ],
+              "rdc": 0,
+              "pieces": [
+                {
+                  "id": "p1",
+                  "nom": "Le chemin de l’école",
+                  "chap": "ch-xl-chemin",
+                  "sorte": "dehors",
+                  "forme": "libre",
+                  "contour": [
+                    [
+                      27,
+                      54.5
+                    ],
+                    [
+                      32,
+                      55.2
+                    ],
+                    [
+                      37,
+                      54.5
+                    ],
+                    [
+                      37.5,
+                      58
+                    ],
+                    [
+                      36.5,
+                      63
+                    ],
+                    [
+                      38,
+                      69
+                    ],
+                    [
+                      36,
+                      75
+                    ],
+                    [
+                      36.5,
+                      81
+                    ],
+                    [
+                      27.5,
+                      81
+                    ],
+                    [
+                      27,
+                      75
+                    ],
+                    [
+                      29,
+                      69
+                    ],
+                    [
+                      27.5,
+                      63
+                    ],
+                    [
+                      28,
+                      58
+                    ]
+                  ],
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 27,
+                  "y": 54.5,
+                  "l": 11,
+                  "h": 26.5,
+                  "sol": "terre battue bordée d’herbe et de cailloux",
+                  "meubles": []
+                },
+                {
+                  "id": "p2",
+                  "nom": "Devant la porte de l’école",
+                  "chap": "ch-xl-porte",
+                  "sorte": "dehors",
+                  "forme": "libre",
+                  "contour": [
+                    [
+                      22.5,
+                      50.5
+                    ],
+                    [
+                      23,
+                      48
+                    ],
+                    [
+                      25,
+                      48
+                    ],
+                    [
+                      25,
+                      44
+                    ],
+                    [
+                      40,
+                      44
+                    ],
+                    [
+                      40,
+                      48
+                    ],
+                    [
+                      42.5,
+                      48
+                    ],
+                    [
+                      41.5,
+                      51
+                    ],
+                    [
+                      37,
+                      54.5
+                    ],
+                    [
+                      32,
+                      55.2
+                    ],
+                    [
+                      27,
+                      54.5
+                    ],
+                    [
+                      24,
+                      52.8
+                    ]
+                  ],
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 22.5,
+                  "y": 44,
+                  "l": 20,
+                  "h": 11.2,
+                  "sol": "parvis de terre battue et d’herbe",
+                  "meubles": []
+                },
+                {
+                  "id": "p3",
+                  "nom": "Le jardin de l’école",
+                  "chap": "ch-xl-jardin",
+                  "sorte": "dehors",
+                  "forme": "libre",
+                  "contour": [
+                    [
+                      35,
+                      28.4
+                    ],
+                    [
+                      44,
+                      23.5
+                    ],
+                    [
+                      52,
+                      26
+                    ],
+                    [
+                      58,
+                      37
+                    ],
+                    [
+                      56,
+                      47
+                    ],
+                    [
+                      48,
+                      56
+                    ],
+                    [
+                      40,
+                      59.5
+                    ],
+                    [
+                      37.5,
+                      58
+                    ],
+                    [
+                      37,
+                      54.5
+                    ],
+                    [
+                      41.5,
+                      51
+                    ],
+                    [
+                      42.5,
+                      48
+                    ],
+                    [
+                      48,
+                      48
+                    ],
+                    [
+                      48,
+                      38
+                    ],
+                    [
+                      40,
+                      38
+                    ],
+                    [
+                      40,
+                      36
+                    ],
+                    [
+                      40,
+                      32
+                    ],
+                    [
+                      35,
+                      32
+                    ]
+                  ],
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 35,
+                  "y": 23.5,
+                  "l": 23,
+                  "h": 36,
+                  "sol": "pelouse fleurie et allées de gravier",
+                  "meubles": []
+                },
+                {
+                  "id": "p4",
+                  "nom": "La serre",
+                  "chap": "ch-xl-la-serre",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 35,
+                  "y": 32,
+                  "l": 5,
+                  "h": 4,
+                  "sol": "dalles de terre cuite",
+                  "meubles": [
+                    {
+                      "nom": "ÉTABLI DU FOND",
+                      "x": 1.2,
+                      "y": 0.1,
+                      "l": 2.6,
+                      "h": 0.6
+                    },
+                    {
+                      "nom": "ÉTABLI GAUCHE",
+                      "x": 0.1,
+                      "y": 0.8,
+                      "l": 0.6,
+                      "h": 2.4
+                    },
+                    {
+                      "nom": "ÉTABLI DROIT",
+                      "x": 4.3,
+                      "y": 0.2,
+                      "l": 0.6,
+                      "h": 2
+                    },
+                    {
+                      "nom": "TONNEAU",
+                      "x": 0.1,
+                      "y": 3.3,
+                      "l": 0.6,
+                      "h": 0.6
+                    }
+                  ]
+                },
+                {
+                  "id": "p5",
+                  "nom": "Le hall",
+                  "chap": "ch-xl-le-hall",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 25,
+                  "y": 28.4,
+                  "l": 10,
+                  "h": 15.6,
+                  "sol": "grand dallage de pierre",
+                  "meubles": [
+                    {
+                      "nom": "HORLOGE",
+                      "x": 0.3,
+                      "y": 8,
+                      "l": 0.6,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "COFFRE",
+                      "x": 8.5,
+                      "y": 8,
+                      "l": 1.2,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "BANC GAUCHE",
+                      "x": 0.2,
+                      "y": 12.7,
+                      "l": 0.6,
+                      "h": 2
+                    },
+                    {
+                      "nom": "BANC DROIT",
+                      "x": 9.2,
+                      "y": 8.7,
+                      "l": 0.6,
+                      "h": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "p7",
+                  "nom": "Le couloir des portraits",
+                  "chap": "ch-xl-le-couloir-des-portraits",
+                  "sorte": "couloir",
+                  "forme": "rect",
+                  "rot": 90,
+                  "etage": 0,
+                  "x": 9,
+                  "y": 37.4,
+                  "l": 16,
+                  "h": 3,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p20",
+                  "nom": "La galerie est",
+                  "chap": "",
+                  "sorte": "couloir",
+                  "forme": "rect",
+                  "rot": 90,
+                  "etage": 0,
+                  "x": 35,
+                  "y": 41,
+                  "l": 5,
+                  "h": 3,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p8",
+                  "nom": "La tour Comète",
+                  "chap": "ch-xl-la-tour-comete",
+                  "sorte": "piece",
+                  "forme": "ronde",
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 9,
+                  "y": 30.4,
+                  "l": 7,
+                  "h": 7,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "LUNETTE",
+                      "x": 3,
+                      "y": 1,
+                      "l": 1,
+                      "h": 1
+                    },
+                    {
+                      "nom": "BIBLIOTHÈQUE",
+                      "x": 1.2,
+                      "y": 0.8,
+                      "l": 1.4,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "BUREAU",
+                      "x": 0.6,
+                      "y": 1.8,
+                      "l": 1,
+                      "h": 1.6
+                    },
+                    {
+                      "nom": "PUPITRE",
+                      "x": 5.2,
+                      "y": 1.6,
+                      "l": 0.9,
+                      "h": 1.4
+                    }
+                  ]
+                },
+                {
+                  "id": "p9",
+                  "nom": "Le réfectoire",
+                  "chap": "ch-xl-le-refectoire",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 16,
+                  "y": 28.9,
+                  "l": 9,
+                  "h": 8.5,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "CHEMINÉE",
+                      "x": 3.5,
+                      "y": 0,
+                      "l": 2,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "TABLE HAUTE",
+                      "x": 2.5,
+                      "y": 0.9,
+                      "l": 4,
+                      "h": 0.8
+                    },
+                    {
+                      "nom": "LONGUE TABLE GAUCHE",
+                      "x": 1.2,
+                      "y": 2.6,
+                      "l": 1.1,
+                      "h": 5
+                    },
+                    {
+                      "nom": "LONGUE TABLE DROITE",
+                      "x": 6.7,
+                      "y": 2.6,
+                      "l": 1.1,
+                      "h": 5
+                    },
+                    {
+                      "nom": "BUFFET",
+                      "x": 0.2,
+                      "y": 0.4,
+                      "l": 1,
+                      "h": 0.5
+                    }
+                  ]
+                },
+                {
+                  "id": "p10",
+                  "nom": "La salle commune",
+                  "chap": "ch-xl-la-salle-commune",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 180,
+                  "etage": 0,
+                  "x": 15,
+                  "y": 40.4,
+                  "l": 10,
+                  "h": 7.6,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "CHEMINÉE",
+                      "x": 4,
+                      "y": 0,
+                      "l": 2,
+                      "h": 0.6
+                    },
+                    {
+                      "nom": "FAUTEUILS",
+                      "x": 0.8,
+                      "y": 1,
+                      "l": 2,
+                      "h": 1
+                    },
+                    {
+                      "nom": "CANAPÉ",
+                      "x": 6.5,
+                      "y": 1,
+                      "l": 2.5,
+                      "h": 1
+                    },
+                    {
+                      "nom": "TAPIS",
+                      "x": 3,
+                      "y": 2,
+                      "l": 4,
+                      "h": 2.3
+                    },
+                    {
+                      "nom": "TABLE RONDE",
+                      "x": 6,
+                      "y": 4.3,
+                      "l": 1.6,
+                      "h": 1.6
+                    },
+                    {
+                      "nom": "PIANO",
+                      "x": 0.1,
+                      "y": 3.3,
+                      "l": 0.6,
+                      "h": 1.6
+                    }
+                  ]
+                },
+                {
+                  "id": "p11",
+                  "nom": "Le bureau de Karine",
+                  "chap": "ch-xl-le-bureau-de-karine",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 0,
+                  "x": 35,
+                  "y": 36,
+                  "l": 5,
+                  "h": 5,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "CHEMINÉE",
+                      "x": 1.6,
+                      "y": 0,
+                      "l": 1.4,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "BIBLIOTHÈQUE",
+                      "x": 0.2,
+                      "y": 0,
+                      "l": 1.2,
+                      "h": 0.4
+                    },
+                    {
+                      "nom": "BUREAU",
+                      "x": 1.4,
+                      "y": 1.2,
+                      "l": 2,
+                      "h": 0.9
+                    },
+                    {
+                      "nom": "FAUTEUIL",
+                      "x": 4,
+                      "y": 1.7,
+                      "l": 0.8,
+                      "h": 0.8
+                    },
+                    {
+                      "nom": "TABLE RONDE",
+                      "x": 0.2,
+                      "y": 2.6,
+                      "l": 0.9,
+                      "h": 0.9
+                    },
+                    {
+                      "nom": "COFFRE",
+                      "x": 3.8,
+                      "y": 4.4,
+                      "l": 0.9,
+                      "h": 0.5
+                    }
+                  ]
+                },
+                {
+                  "id": "p12",
+                  "nom": "La salle de classe",
+                  "chap": "ch-xl-la-salle-de-classe",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 90,
+                  "etage": 0,
+                  "x": 40,
+                  "y": 38,
+                  "l": 8,
+                  "h": 10,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p13",
+                  "nom": "Le palier de l’escalier",
+                  "chap": "",
+                  "sorte": "escalier",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 1,
+                  "x": 25,
+                  "y": 28.4,
+                  "l": 10,
+                  "h": 3.2,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p14",
+                  "nom": "Le couloir du premier",
+                  "chap": "",
+                  "sorte": "couloir",
+                  "forme": "rect",
+                  "rot": 0,
+                  "etage": 1,
+                  "x": 25,
+                  "y": 31.6,
+                  "l": 3,
+                  "h": 12.4,
+                  "sol": "plancher de chêne",
+                  "meubles": []
+                },
+                {
+                  "id": "p15",
+                  "nom": "La tour Comète, palier",
+                  "chap": "",
+                  "sorte": "escalier",
+                  "forme": "ronde",
+                  "rot": 0,
+                  "etage": 1,
+                  "x": 9,
+                  "y": 30.4,
+                  "l": 7,
+                  "h": 7,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p16",
+                  "nom": "Le dortoir",
+                  "chap": "ch-xl-le-dortoir",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 270,
+                  "etage": 1,
+                  "x": 16,
+                  "y": 37.4,
+                  "l": 9,
+                  "h": 8,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "ARMOIRE",
+                      "x": 3.2,
+                      "y": 0,
+                      "l": 1.6,
+                      "h": 0.6
+                    },
+                    {
+                      "nom": "BIBLIOTHÈQUE",
+                      "x": 1.6,
+                      "y": 0,
+                      "l": 1.2,
+                      "h": 0.4
+                    },
+                    {
+                      "nom": "LIT",
+                      "x": 0.1,
+                      "y": 1.5,
+                      "l": 2,
+                      "h": 1
+                    },
+                    {
+                      "nom": "LIT",
+                      "x": 0.1,
+                      "y": 4.5,
+                      "l": 2,
+                      "h": 1
+                    },
+                    {
+                      "nom": "LIT",
+                      "x": 5.9,
+                      "y": 1.5,
+                      "l": 2,
+                      "h": 1
+                    },
+                    {
+                      "nom": "LIT",
+                      "x": 5.9,
+                      "y": 4.5,
+                      "l": 2,
+                      "h": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "p17",
+                  "nom": "La bibliothèque",
+                  "chap": "ch-xl-la-bibliotheque",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 270,
+                  "etage": 1,
+                  "x": 16,
+                  "y": 28.9,
+                  "l": 9,
+                  "h": 8.5,
+                  "sol": "dalles de pierre",
+                  "meubles": [
+                    {
+                      "nom": "BIBLIOTHÈQUE",
+                      "x": 4.2,
+                      "y": 0,
+                      "l": 2.4,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "TABLE",
+                      "x": 0.8,
+                      "y": 2,
+                      "l": 2,
+                      "h": 1.2
+                    },
+                    {
+                      "nom": "TABLE",
+                      "x": 5.7,
+                      "y": 2,
+                      "l": 2,
+                      "h": 1.2
+                    },
+                    {
+                      "nom": "TABLE",
+                      "x": 0.8,
+                      "y": 5.5,
+                      "l": 2,
+                      "h": 1.2
+                    },
+                    {
+                      "nom": "TABLE",
+                      "x": 5.7,
+                      "y": 5.5,
+                      "l": 2,
+                      "h": 1.2
+                    },
+                    {
+                      "nom": "BUREAU",
+                      "x": 5.4,
+                      "y": 8.2,
+                      "l": 1.6,
+                      "h": 0.7
+                    }
+                  ]
+                },
+                {
+                  "id": "p18",
+                  "nom": "Le haut de la tour Comète",
+                  "chap": "",
+                  "sorte": "escalier",
+                  "forme": "ronde",
+                  "rot": 0,
+                  "etage": 2,
+                  "x": 9,
+                  "y": 30.4,
+                  "l": 7,
+                  "h": 7,
+                  "sol": "dalles de pierre",
+                  "meubles": []
+                },
+                {
+                  "id": "p19",
+                  "nom": "Le grenier",
+                  "chap": "ch-xl-le-grenier",
+                  "sorte": "piece",
+                  "forme": "rect",
+                  "rot": 90,
+                  "etage": 2,
+                  "x": 16,
+                  "y": 28.9,
+                  "l": 9,
+                  "h": 8.5,
+                  "sol": "vieux plancher",
+                  "meubles": [
+                    {
+                      "nom": "BIBLIOTHÈQUE",
+                      "x": 1.5,
+                      "y": 0,
+                      "l": 1.5,
+                      "h": 0.5
+                    },
+                    {
+                      "nom": "COFFRE",
+                      "x": 3.5,
+                      "y": 0.3,
+                      "l": 1.5,
+                      "h": 0.7
+                    },
+                    {
+                      "nom": "MALLE",
+                      "x": 5.5,
+                      "y": 0.3,
+                      "l": 1.4,
+                      "h": 0.8
+                    },
+                    {
+                      "nom": "MEUBLE DRAPÉ",
+                      "x": 0.3,
+                      "y": 2,
+                      "l": 1.5,
+                      "h": 1.5
+                    },
+                    {
+                      "nom": "MEUBLE DRAPÉ",
+                      "x": 6.8,
+                      "y": 3,
+                      "l": 1.5,
+                      "h": 1.5
+                    }
+                  ]
+                }
+              ],
+              "portes": [
+                {
+                  "piece": "p5",
+                  "mur": "S",
+                  "d": 3.8,
+                  "largeur": 2.5,
+                  "vers": "p2"
+                },
+                {
+                  "piece": "p5",
+                  "mur": "O",
+                  "d": 9.3,
+                  "largeur": 2.4,
+                  "vers": "p7"
+                },
+                {
+                  "piece": "p5",
+                  "mur": "E",
+                  "d": 12.8,
+                  "largeur": 2,
+                  "vers": "p20"
+                },
+                {
+                  "piece": "p9",
+                  "mur": "S",
+                  "d": 3.8,
+                  "largeur": 1.4,
+                  "vers": "p7"
+                },
+                {
+                  "piece": "p10",
+                  "mur": "N",
+                  "d": 4.4,
+                  "largeur": 1.2,
+                  "vers": "p7"
+                },
+                {
+                  "piece": "p8",
+                  "mur": "S",
+                  "d": 3,
+                  "largeur": 1,
+                  "vers": "p7"
+                },
+                {
+                  "piece": "p12",
+                  "mur": "O",
+                  "d": 4.4,
+                  "largeur": 1.2,
+                  "vers": "p20"
+                },
+                {
+                  "piece": "p11",
+                  "mur": "S",
+                  "d": 1.9,
+                  "largeur": 1.2,
+                  "vers": "p20"
+                },
+                {
+                  "piece": "p11",
+                  "mur": "N",
+                  "d": 3.5,
+                  "largeur": 1.2,
+                  "vers": "p4"
+                },
+                {
+                  "piece": "p13",
+                  "mur": "S",
+                  "d": 0,
+                  "largeur": 3,
+                  "vers": "p14"
+                },
+                {
+                  "piece": "p17",
+                  "mur": "E",
+                  "d": 3.6,
+                  "largeur": 1.2,
+                  "vers": "p14"
+                },
+                {
+                  "piece": "p16",
+                  "mur": "E",
+                  "d": 3.4,
+                  "largeur": 1.2,
+                  "vers": "p14"
+                },
+                {
+                  "piece": "p15",
+                  "mur": "E",
+                  "d": 3,
+                  "largeur": 1,
+                  "vers": "p17"
+                },
+                {
+                  "piece": "p19",
+                  "mur": "O",
+                  "d": 4.4,
+                  "largeur": 1.2,
+                  "vers": "p18"
+                }
+              ],
+              "fenetres": [
+                {
+                  "piece": "p4",
+                  "mur": "N",
+                  "d": 0.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p4",
+                  "mur": "N",
+                  "d": 2,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p4",
+                  "mur": "N",
+                  "d": 3.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p4",
+                  "mur": "E",
+                  "d": 0.3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p4",
+                  "mur": "E",
+                  "d": 1.5,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p4",
+                  "mur": "E",
+                  "d": 2.6,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p5",
+                  "mur": "S",
+                  "d": 0.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p5",
+                  "mur": "S",
+                  "d": 8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p5",
+                  "mur": "N",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p5",
+                  "mur": "N",
+                  "d": 7.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p7",
+                  "mur": "N",
+                  "d": 0.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p7",
+                  "mur": "N",
+                  "d": 5.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p7",
+                  "mur": "S",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p7",
+                  "mur": "S",
+                  "d": 4,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p7",
+                  "mur": "O",
+                  "d": 0.9,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p20",
+                  "mur": "S",
+                  "d": 0.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p20",
+                  "mur": "S",
+                  "d": 3,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p8",
+                  "mur": "N",
+                  "d": 3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p8",
+                  "mur": "O",
+                  "d": 3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p9",
+                  "mur": "N",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p9",
+                  "mur": "N",
+                  "d": 6.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p9",
+                  "mur": "O",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p9",
+                  "mur": "O",
+                  "d": 6.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p10",
+                  "mur": "S",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p10",
+                  "mur": "S",
+                  "d": 7.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p10",
+                  "mur": "O",
+                  "d": 3.4,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p10",
+                  "mur": "E",
+                  "d": 4.6,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p11",
+                  "mur": "E",
+                  "d": 0.4,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p12",
+                  "mur": "S",
+                  "d": 1.1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p12",
+                  "mur": "S",
+                  "d": 3.2,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p12",
+                  "mur": "S",
+                  "d": 5.3,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p12",
+                  "mur": "N",
+                  "d": 5.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p13",
+                  "mur": "N",
+                  "d": 1,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p13",
+                  "mur": "N",
+                  "d": 7.8,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p14",
+                  "mur": "S",
+                  "d": 0.9,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p15",
+                  "mur": "N",
+                  "d": 3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p16",
+                  "mur": "O",
+                  "d": 0.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p16",
+                  "mur": "O",
+                  "d": 6.3,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p16",
+                  "mur": "S",
+                  "d": 3,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p16",
+                  "mur": "S",
+                  "d": 5.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p17",
+                  "mur": "O",
+                  "d": 0.6,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p17",
+                  "mur": "O",
+                  "d": 6.7,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p17",
+                  "mur": "N",
+                  "d": 1.5,
+                  "largeur": 1.2
+                },
+                {
+                  "piece": "p18",
+                  "mur": "N",
+                  "d": 3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p18",
+                  "mur": "O",
+                  "d": 3,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p19",
+                  "mur": "N",
+                  "d": 4,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p19",
+                  "mur": "S",
+                  "d": 4,
+                  "largeur": 1
+                },
+                {
+                  "piece": "p19",
+                  "mur": "E",
+                  "d": 2,
+                  "largeur": 1
+                }
+              ],
+              "decors": [
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 26.4,
+                  "y": 37,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 26.4,
+                  "y": 39.5,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 26.4,
+                  "y": 42,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 32.8,
+                  "y": 37,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 32.8,
+                  "y": 39.5,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "colonne",
+                  "etage": 0,
+                  "x": 32.8,
+                  "y": 42,
+                  "l": 0.8,
+                  "h": 0.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "escalier",
+                  "etage": 0,
+                  "x": 28,
+                  "y": 31.2,
+                  "l": 4,
+                  "h": 4.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "escalier",
+                  "etage": 0,
+                  "x": 28.5,
+                  "y": 44,
+                  "l": 3,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "escalier",
+                  "etage": 0,
+                  "x": 13,
+                  "y": 34,
+                  "l": 1.8,
+                  "h": 1.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "escalier",
+                  "etage": 1,
+                  "x": 13,
+                  "y": 34,
+                  "l": 1.8,
+                  "h": 1.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "escalier",
+                  "etage": 2,
+                  "x": 13,
+                  "y": 34,
+                  "l": 1.8,
+                  "h": 1.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 38.8,
+                  "y": 51.6,
+                  "l": 2,
+                  "h": 2,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 25.5,
+                  "y": 44.5,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 38.3,
+                  "y": 44.5,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "banc",
+                  "etage": 0,
+                  "x": 36.5,
+                  "y": 46.5,
+                  "l": 2,
+                  "h": 0.6,
+                  "sens": "N"
+                },
+                {
+                  "type": "allee",
+                  "etage": 0,
+                  "x": 26.2,
+                  "y": 45,
+                  "l": 7.6,
+                  "h": 3.6,
+                  "sens": "N",
+                  "points": [
+                    [
+                      27.4,
+                      45
+                    ],
+                    [
+                      27.8,
+                      46.6
+                    ],
+                    [
+                      29,
+                      47.6
+                    ],
+                    [
+                      30,
+                      47.8
+                    ],
+                    [
+                      31,
+                      47.6
+                    ],
+                    [
+                      32.2,
+                      46.6
+                    ],
+                    [
+                      32.6,
+                      45
+                    ]
+                  ],
+                  "largeur": 2.7
+                },
+                {
+                  "type": "allee",
+                  "etage": 0,
+                  "x": 29.5,
+                  "y": 45,
+                  "l": 4,
+                  "h": 36,
+                  "sens": "N",
+                  "points": [
+                    [
+                      30,
+                      45
+                    ],
+                    [
+                      30.3,
+                      47.5
+                    ],
+                    [
+                      31.4,
+                      51
+                    ],
+                    [
+                      32,
+                      55.2
+                    ],
+                    [
+                      32.5,
+                      58
+                    ],
+                    [
+                      31.5,
+                      63
+                    ],
+                    [
+                      33,
+                      69
+                    ],
+                    [
+                      31.8,
+                      75
+                    ],
+                    [
+                      32,
+                      81
+                    ]
+                  ],
+                  "largeur": 1.8
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 34.2,
+                  "y": 66,
+                  "l": 1.8,
+                  "h": 1.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 34.6,
+                  "y": 61.5,
+                  "l": 1.8,
+                  "h": 1.8,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 34.5,
+                  "y": 59,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 27.9,
+                  "y": 60.5,
+                  "l": 0.9,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 34,
+                  "y": 77,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "banc",
+                  "etage": 0,
+                  "x": 34.5,
+                  "y": 71.5,
+                  "l": 0.6,
+                  "h": 2,
+                  "sens": "O"
+                },
+                {
+                  "type": "allee",
+                  "etage": 0,
+                  "x": 31,
+                  "y": 29.5,
+                  "l": 22.5,
+                  "h": 22.5,
+                  "sens": "N",
+                  "points": [
+                    [
+                      40,
+                      35
+                    ],
+                    [
+                      43,
+                      32
+                    ],
+                    [
+                      47,
+                      29.5
+                    ],
+                    [
+                      51,
+                      30.5
+                    ],
+                    [
+                      53,
+                      35
+                    ],
+                    [
+                      52.5,
+                      42.5
+                    ],
+                    [
+                      49.5,
+                      47.5
+                    ],
+                    [
+                      46.5,
+                      50.8
+                    ],
+                    [
+                      42.5,
+                      51.2
+                    ],
+                    [
+                      39,
+                      49.5
+                    ],
+                    [
+                      35,
+                      48
+                    ],
+                    [
+                      31,
+                      47.4
+                    ]
+                  ],
+                  "largeur": 1.5
+                },
+                {
+                  "type": "fontaine",
+                  "etage": 0,
+                  "x": 49,
+                  "y": 37.5,
+                  "l": 3,
+                  "h": 3,
+                  "sens": "N"
+                },
+                {
+                  "type": "massif",
+                  "etage": 0,
+                  "x": 47.5,
+                  "y": 26,
+                  "l": 3.5,
+                  "h": 2.5,
+                  "sens": "N",
+                  "points": [
+                    [
+                      47.5,
+                      26
+                    ],
+                    [
+                      50.5,
+                      26
+                    ],
+                    [
+                      51,
+                      28
+                    ],
+                    [
+                      48,
+                      28.5
+                    ]
+                  ]
+                },
+                {
+                  "type": "massif",
+                  "etage": 0,
+                  "x": 54,
+                  "y": 41,
+                  "l": 2.5,
+                  "h": 6,
+                  "sens": "N",
+                  "points": [
+                    [
+                      54,
+                      43
+                    ],
+                    [
+                      55.5,
+                      41
+                    ],
+                    [
+                      56.5,
+                      44
+                    ],
+                    [
+                      55,
+                      47
+                    ]
+                  ]
+                },
+                {
+                  "type": "massif",
+                  "etage": 0,
+                  "x": 48.5,
+                  "y": 41,
+                  "l": 1.5,
+                  "h": 5,
+                  "sens": "N",
+                  "points": [
+                    [
+                      48.5,
+                      42
+                    ],
+                    [
+                      49.5,
+                      41
+                    ],
+                    [
+                      50,
+                      45
+                    ],
+                    [
+                      48.8,
+                      46
+                    ]
+                  ]
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 36.5,
+                  "y": 28.5,
+                  "l": 2,
+                  "h": 2,
+                  "sens": "N"
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 44,
+                  "y": 25.5,
+                  "l": 2,
+                  "h": 2,
+                  "sens": "N"
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 55,
+                  "y": 36,
+                  "l": 2,
+                  "h": 2,
+                  "sens": "N"
+                },
+                {
+                  "type": "arbre",
+                  "etage": 0,
+                  "x": 45,
+                  "y": 53.5,
+                  "l": 2.5,
+                  "h": 2.5,
+                  "sens": "N"
+                },
+                {
+                  "type": "banc",
+                  "etage": 0,
+                  "x": 50.3,
+                  "y": 41.2,
+                  "l": 2,
+                  "h": 0.6,
+                  "sens": "N"
+                },
+                {
+                  "type": "banc",
+                  "etage": 0,
+                  "x": 53.6,
+                  "y": 38,
+                  "l": 0.6,
+                  "h": 2,
+                  "sens": "O"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 43,
+                  "y": 48.8,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "buisson",
+                  "etage": 0,
+                  "x": 41.5,
+                  "y": 35.5,
+                  "l": 1.2,
+                  "h": 1,
+                  "sens": "N"
+                },
+                {
+                  "type": "haie",
+                  "etage": 0,
+                  "x": 40,
+                  "y": 47,
+                  "l": 16,
+                  "h": 12.5,
+                  "sens": "N",
+                  "points": [
+                    [
+                      40,
+                      59.5
+                    ],
+                    [
+                      48,
+                      56
+                    ],
+                    [
+                      56,
+                      47
+                    ]
+                  ],
+                  "largeur": 0.8
+                }
+              ]
+            }
           }
         ],
+        "images": {
+          "0": "imxxx8oqpso",
+          "1": "imxwm00p97ks",
+          "2": "imxwm2b3l6z3"
+        },
+        "dehors": {
+          "face": "imxxumbj331g",
+          "tq": "imxxuni5we8",
+          "est": "imxxuolja7e5",
+          "dos": "imxxupp3eu",
+          "ouest": "imxxvtuof1xh"
+        },
+        "dehorsSeul": {
+          "face": "imxxvvb7s1wx",
+          "est": "imxxvw1nr2vx",
+          "dos": "imxxvws8x79h",
+          "ouest": "imxxvxj5t3no"
+        },
+        "angles": [
+          {
+            "id": "imxxx3oo75qk",
+            "a": -22.37282714843775,
+            "e": 30.1818069458008,
+            "r": 3
+          }
+        ],
+        "angle": {
+          "a": -22.37282714843775,
+          "e": 30.1818069458008,
+          "r": 3
+        },
+        "bat3d": "modeles/batiment-j-exemple-jeano-mxxw04l0.glb",
         "avant": {
           "nom": "Pour Jeano — l’exemple de Claude",
           "etages": [
@@ -198662,6 +202396,10 @@
                 ],
                 [
                   40,
+                  36
+                ],
+                [
+                  40,
                   32
                 ],
                 [
@@ -198731,55 +202469,40 @@
               "rot": 0,
               "etage": 0,
               "x": 25,
-              "y": 36.2,
+              "y": 28.4,
               "l": 10,
-              "h": 7.8,
+              "h": 15.6,
               "sol": "grand dallage de pierre",
               "meubles": [
                 {
                   "nom": "HORLOGE",
                   "x": 0.3,
-                  "y": 0.2,
+                  "y": 8,
                   "l": 0.6,
                   "h": 0.5
                 },
                 {
                   "nom": "COFFRE",
                   "x": 8.5,
-                  "y": 0.2,
+                  "y": 8,
                   "l": 1.2,
                   "h": 0.5
                 },
                 {
                   "nom": "BANC GAUCHE",
                   "x": 0.2,
-                  "y": 4.9,
+                  "y": 12.7,
                   "l": 0.6,
                   "h": 2
                 },
                 {
                   "nom": "BANC DROIT",
                   "x": 9.2,
-                  "y": 0.9,
+                  "y": 8.7,
                   "l": 0.6,
                   "h": 2
                 }
               ]
-            },
-            {
-              "id": "p6",
-              "nom": "Les escaliers",
-              "chap": "ch-xl-les-escaliers",
-              "sorte": "escalier",
-              "forme": "rect",
-              "rot": 0,
-              "etage": 0,
-              "x": 25,
-              "y": 28.4,
-              "l": 10,
-              "h": 7.8,
-              "sol": "dalles de pierre",
-              "meubles": []
             },
             {
               "id": "p7",
@@ -199156,9 +202879,9 @@
               "meubles": [
                 {
                   "nom": "BIBLIOTHÈQUE",
-                  "x": 2.3,
+                  "x": 4.2,
                   "y": 0,
-                  "l": 4,
+                  "l": 2.4,
                   "h": 0.5
                 },
                 {
@@ -199275,22 +202998,15 @@
             },
             {
               "piece": "p5",
-              "mur": "N",
-              "d": 1,
-              "largeur": 8,
-              "vers": "p6"
-            },
-            {
-              "piece": "p5",
               "mur": "O",
-              "d": 1.5,
+              "d": 9.3,
               "largeur": 2.4,
               "vers": "p7"
             },
             {
               "piece": "p5",
               "mur": "E",
-              "d": 5,
+              "d": 12.8,
               "largeur": 2,
               "vers": "p20"
             },
@@ -199358,6 +203074,13 @@
               "vers": "p14"
             },
             {
+              "piece": "p15",
+              "mur": "E",
+              "d": 3,
+              "largeur": 1,
+              "vers": "p17"
+            },
+            {
               "piece": "p19",
               "mur": "O",
               "d": 4.4,
@@ -199415,13 +203138,13 @@
               "largeur": 1.2
             },
             {
-              "piece": "p6",
+              "piece": "p5",
               "mur": "N",
               "d": 1,
               "largeur": 1.2
             },
             {
-              "piece": "p6",
+              "piece": "p5",
               "mur": "N",
               "d": 7.8,
               "largeur": 1.2
@@ -199794,12 +203517,64 @@
             {
               "type": "allee",
               "etage": 0,
-              "x": 31.5,
-              "y": 55.2,
-              "l": 1.5,
-              "h": 25.8,
+              "x": 26.2,
+              "y": 45,
+              "l": 7.6,
+              "h": 3.6,
               "sens": "N",
               "points": [
+                [
+                  27.4,
+                  45
+                ],
+                [
+                  27.8,
+                  46.6
+                ],
+                [
+                  29,
+                  47.6
+                ],
+                [
+                  30,
+                  47.8
+                ],
+                [
+                  31,
+                  47.6
+                ],
+                [
+                  32.2,
+                  46.6
+                ],
+                [
+                  32.6,
+                  45
+                ]
+              ],
+              "largeur": 2.7
+            },
+            {
+              "type": "allee",
+              "etage": 0,
+              "x": 29.5,
+              "y": 45,
+              "l": 4,
+              "h": 36,
+              "sens": "N",
+              "points": [
+                [
+                  30,
+                  45
+                ],
+                [
+                  30.3,
+                  47.5
+                ],
+                [
+                  31.4,
+                  51
+                ],
                 [
                   32,
                   55.2
@@ -199824,7 +203599,8 @@
                   32,
                   81
                 ]
-              ]
+              ],
+              "largeur": 1.8
             },
             {
               "type": "arbre",
@@ -199883,10 +203659,10 @@
             {
               "type": "allee",
               "etage": 0,
-              "x": 38,
+              "x": 32,
               "y": 29.5,
-              "l": 15,
-              "h": 26.5,
+              "l": 21.5,
+              "h": 22.5,
               "sens": "N",
               "points": [
                 [
@@ -199918,18 +203694,27 @@
                   47.5
                 ],
                 [
-                  44.5,
-                  51.5
+                  46.5,
+                  50.8
                 ],
                 [
-                  40.5,
-                  54
+                  42.5,
+                  51.2
                 ],
                 [
-                  38,
-                  56
+                  39,
+                  49.5
+                ],
+                [
+                  35,
+                  48
+                ],
+                [
+                  32.5,
+                  47
                 ]
-              ]
+              ],
+              "largeur": 1.5
             },
             {
               "type": "fontaine",
@@ -200114,37 +203899,52 @@
                   56,
                   47
                 ]
-              ]
+              ],
+              "largeur": 0.8
             }
           ],
-          "note": "On monte du sud par Le chemin de l’école jusqu’au parvis encadré par les ailes de la salle commune et de la salle de classe, d’où l’on passe librement dans le jardin qui enveloppe l’est du château, et l’on entre par l’unique portail dans Le hall à colonnes, prolongé au fond par Les escaliers dont l’escalier d’honneur monte vers le nord jusqu’au Palier du Niveau 1 ; du hall, Le couloir des portraits mène à l’ouest au réfectoire, à la salle commune et à la tour Comète, et La galerie est mène à la salle de classe et au bureau de Karine, ouvert par une porte vitrée sur la serre. Au Niveau 1, le palier se prolonge par Le couloir du premier, galerie à balustrade au-dessus du hall qui dessert la bibliothèque et le dortoir, et seul le colimaçon de la tour Comète grimpe au Niveau 2, où une petite porte ouvre sur Le grenier."
+          "note": "On monte du sud par Le chemin de l’école, sans interruption, jusqu’au petit parvis de terre en demi-cercle au pied des marches du perron ; l’allée du jardin, qui fait le tour par la serre et la salle de classe, y rejoint le chemin par une courbe douce, et l’on entre par l’unique portail dans le grand hall à colonnes, au fond duquel l’escalier d’honneur monte vers le nord jusqu’au palier du Niveau 1 ; du hall, Le couloir des portraits mène à l’ouest au réfectoire, à la salle commune et à la tour Comète, et La galerie est mène à la salle de classe et au bureau de Karine, ouvert sur la serre. Au Niveau 1, le palier se prolonge par Le couloir du premier qui dessert la bibliothèque et le dortoir ; la bibliothèque ouvre aussi sur le palier de la tour Comète, dont le colimaçon grimpe seul au Niveau 2, où une petite porte ouvre sur Le grenier.",
+          "images": {
+            "0": "imxxx8oqpso",
+            "1": "imxwm00p97ks",
+            "2": "imxwm2b3l6z3"
+          },
+          "dehors": {
+            "face": "imxxumbj331g",
+            "tq": "imxxuni5we8",
+            "est": "imxxuolja7e5",
+            "dos": "imxxupp3eu",
+            "ouest": "imxxvtuof1xh"
+          },
+          "dehorsSeul": {
+            "face": "imxxvvb7s1wx",
+            "est": "imxxvw1nr2vx",
+            "dos": "imxxvws8x79h",
+            "ouest": "imxxvxj5t3no"
+          },
+          "bat3d": "modeles/batiment-j-exemple-jeano-mxxw04l0.glb",
+          "maj": "2026-12-21T23:44:08.966Z",
+          "angle": {
+            "a": -22.37282714843775,
+            "e": 30.1818069458008,
+            "r": 3
+          },
+          "angles": [
+            {
+              "id": "imxxx3oo75qk",
+              "a": -22.37282714843775,
+              "e": 30.1818069458008,
+              "r": 3
+            }
+          ]
         },
-        "images": {
-          "0": "imxwlxpj02km",
-          "1": "imxwm00p97ks",
-          "2": "imxwm2b3l6z3"
-        },
-        "maj": "2026-12-21T23:09:37.544Z",
-        "dehors": {
-          "face": "imxxumbj331g",
-          "tq": "imxxuni5we8",
-          "est": "imxxuolja7e5",
-          "dos": "imxxupp3eu",
-          "ouest": "imxxvtuof1xh"
-        },
-        "dehorsSeul": {
-          "face": "imxxvvb7s1wx",
-          "est": "imxxvw1nr2vx",
-          "dos": "imxxvws8x79h",
-          "ouest": "imxxvxj5t3no"
-        },
-        "bat3d": "modeles/batiment-j-exemple-jeano-mxxw04l0.glb"
+        "maj": "2026-12-22T01:31:15.680Z"
       },
       "classe": {
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-21T23:15:02.175Z",
+      "maj": "2026-12-22T01:39:51.905Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -200292,7 +204092,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1797894901211,
+        "maj": 1797903591149,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -206158,11 +209958,11 @@
       "chapitre": "ch-xl-la-salle-de-classe",
       "vignette": "images/i-xl-classe-360-maquette5-e3-v.webp",
       "jeu": {
-        "fichier": "images/i-xl-classe-360-maquette5-obj-mxwfk1p9.webp",
-        "sha": "b1d9da87c60f610666f4267c1dda0d573aa09fef",
-        "hd": "images/i-xl-classe-360-maquette5-obj-mxwfk1p9-hd.webp",
-        "shaHd": "a94c02c95e9301b13cc47742712608ba47c29aaf",
-        "cle": "[[\"o3mxvzhnux\",2.614,3.582,0.735,0.235,240,\"\",{\"1\":\"imxw3v5an691\",\"2\":\"imxw3vl2q2qp\",\"3\":\"imxw3vx1g1fd\",\"4\":\"imxw3w9691wx\"}],[\"o3mxw2157n\",6.958,3.961,0.735,0.408,182,\"modeles/o3mxw2157n-mxw92n5r.glb\",{\"1\":\"imxw46xvi1li\",\"2\":\"imxw471ow2rl\",\"3\":\"imxw4763p4kp\",\"4\":\"imxw479wa3t6\"}],[\"o3-cles\",7.608,0,1.69,0.45,315,\"\",{\"1\":\"imxw3vcus2kl\",\"2\":\"imxw3vcus2kl\",\"3\":\"imxw3vcus2kl\",\"4\":\"imxw3vcus2kl\"}]]"
+        "fichier": "images/i-xl-classe-360-maquette5-obj-mxxxo0x1.webp",
+        "sha": "99801e993c6ea897ed6d6e47bf8f417f99386ed0",
+        "hd": "images/i-xl-classe-360-maquette5-obj-mxxxo0x1-hd.webp",
+        "shaHd": "bcc2336ebf1b834466c3c7e41710715f6262367b",
+        "cle": "[[\"o3mxvzhnux\",3.206,3.979,0.735,0.235,240,\"modeles/o3mxvzhnux-mxwg2rky.glb\",{\"1\":\"imxw3v5an691\",\"2\":\"imxw3vl2q2qp\",\"3\":\"imxw3vx1g1fd\",\"4\":\"imxw3w9691wx\"}],[\"o3mxw2157n\",7.063,3.973,0.735,0.408,260,\"modeles/o3mxw2157n-mxwgldel.glb\",{\"1\":\"imxwgitef3mr\",\"2\":\"imxwgixk9564\",\"3\":\"imxwgj1lj7mi\",\"4\":\"imxwgj5pio7\"}],[\"o3-cles\",7.608,0,1.69,0.45,315,\"modeles/o3-cles-mxwgexh6.glb\",{\"1\":\"imxwgcssbl0\",\"2\":\"imxwgcwwz1bj\",\"3\":\"imxwgd0ys443\",\"4\":\"imxwgd53o3qp\"}]]"
       },
       "pano": true,
       "indices": [
@@ -206478,6 +210278,13 @@
       "sha": "31852c23cac4148912d877aed7073a2db86073df",
       "chapitre": "ch-xl-la-salle-de-classe",
       "vignette": "images/i-xl-classe-360-maquette5-bougies-e3-v.webp",
+      "jeu": {
+        "fichier": "images/i-xl-classe-360-maquette5-bougies-obj-mxxxo6zr.webp",
+        "sha": "bceb25b668961bc97d91e2642536c0c87610cd9f",
+        "hd": "images/i-xl-classe-360-maquette5-bougies-obj-mxxxo6zr-hd.webp",
+        "shaHd": "7ca51750b9ecccf28c45667e97eea7c5bf32d994",
+        "cle": "[[\"o3mxvzhnux\",3.206,3.979,0.735,0.235,240,\"modeles/o3mxvzhnux-mxwg2rky.glb\",{\"1\":\"imxw3v5an691\",\"2\":\"imxw3vl2q2qp\",\"3\":\"imxw3vx1g1fd\",\"4\":\"imxw3w9691wx\"}],[\"o3mxw2157n\",7.063,3.973,0.735,0.408,260,\"modeles/o3mxw2157n-mxwgldel.glb\",{\"1\":\"imxwgitef3mr\",\"2\":\"imxwgixk9564\",\"3\":\"imxwgj1lj7mi\",\"4\":\"imxwgj5pio7\"}],[\"o3-cles\",7.608,0,1.69,0.45,315,\"modeles/o3-cles-mxwgexh6.glb\",{\"1\":\"imxwgcssbl0\",\"2\":\"imxwgcwwz1bj\",\"3\":\"imxwgd0ys443\",\"4\":\"imxwgd53o3qp\"}]]"
+      },
       "pano": true,
       "indices": [
         {
@@ -206530,6 +210337,13 @@
       "sha": "8c5df4c363cc4758352c651e58088fb7376e71ee",
       "chapitre": "ch-xl-la-salle-de-classe",
       "vignette": "images/i-xl-classe-360-maquette5-soleil-e3-v.webp",
+      "jeu": {
+        "fichier": "images/i-xl-classe-360-maquette5-soleil-obj-mxxxojpc.webp",
+        "sha": "68b475f4532588a582a29957a62bbb5cc8fd345b",
+        "hd": "images/i-xl-classe-360-maquette5-soleil-obj-mxxxojpc-hd.webp",
+        "shaHd": "87904a3646431b46b6632e02ad4d2de3c994e4f8",
+        "cle": "[[\"o3mxvzhnux\",3.206,3.979,0.735,0.235,240,\"modeles/o3mxvzhnux-mxwg2rky.glb\",{\"1\":\"imxw3v5an691\",\"2\":\"imxw3vl2q2qp\",\"3\":\"imxw3vx1g1fd\",\"4\":\"imxw3w9691wx\"}],[\"o3mxw2157n\",7.063,3.973,0.735,0.408,260,\"modeles/o3mxw2157n-mxwgldel.glb\",{\"1\":\"imxwgitef3mr\",\"2\":\"imxwgixk9564\",\"3\":\"imxwgj1lj7mi\",\"4\":\"imxwgj5pio7\"}],[\"o3-cles\",7.608,0,1.69,0.45,315,\"modeles/o3-cles-mxwgexh6.glb\",{\"1\":\"imxwgcssbl0\",\"2\":\"imxwgcwwz1bj\",\"3\":\"imxwgd0ys443\",\"4\":\"imxwgd53o3qp\"}]]"
+      },
       "pano": true,
       "indices": [
         {
@@ -206582,6 +210396,13 @@
       "sha": "7c7484674e5ab6bfd5c21f1df5ba7059b826d3f4",
       "chapitre": "ch-xl-la-salle-de-classe",
       "vignette": "images/i-xl-classe-360-maquette5-pluie-e3-v.webp",
+      "jeu": {
+        "fichier": "images/i-xl-classe-360-maquette5-pluie-obj-mxxxosf8.webp",
+        "sha": "4d66344720445b937d4e263936344a4da5a01eab",
+        "hd": "images/i-xl-classe-360-maquette5-pluie-obj-mxxxosf8-hd.webp",
+        "shaHd": "bb817101d39f95e4bcb186e1c5c33c0fec1554fe",
+        "cle": "[[\"o3mxvzhnux\",3.206,3.979,0.735,0.235,240,\"modeles/o3mxvzhnux-mxwg2rky.glb\",{\"1\":\"imxw3v5an691\",\"2\":\"imxw3vl2q2qp\",\"3\":\"imxw3vx1g1fd\",\"4\":\"imxw3w9691wx\"}],[\"o3mxw2157n\",7.063,3.973,0.735,0.408,260,\"modeles/o3mxw2157n-mxwgldel.glb\",{\"1\":\"imxwgitef3mr\",\"2\":\"imxwgixk9564\",\"3\":\"imxwgj1lj7mi\",\"4\":\"imxwgj5pio7\"}],[\"o3-cles\",7.608,0,1.69,0.45,315,\"modeles/o3-cles-mxwgexh6.glb\",{\"1\":\"imxwgcssbl0\",\"2\":\"imxwgcwwz1bj\",\"3\":\"imxwgd0ys443\",\"4\":\"imxwgd53o3qp\"}]]"
+      },
       "pano": true,
       "indices": [
         {
@@ -207277,6 +211098,198 @@
       "calque": true
     },
     {
+      "id": "imxxxgu471g7",
+      "nom": "La salle de classe — 360° depuis le coin du fond, à gauche — Jour",
+      "type": "photo",
+      "fichier": "images/imxxxgu471g7.webp",
+      "sha": "1f75a5d9483e3c3a13d1e55f7efb1dc0e0829b9a",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxxxgu471g7-v.webp",
+      "jeu": {
+        "fichier": "images/imxxxgu471g7-obj-mxxxp0o7.webp",
+        "sha": "04fe9da847915a806075a1a72a134d55ddfea78a",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxvzhnux\",3.206,3.979,0.735,0.235,240,\"modeles/o3mxvzhnux-mxwg2rky.glb\",{\"1\":\"imxw3v5an691\",\"2\":\"imxw3vl2q2qp\",\"3\":\"imxw3vx1g1fd\",\"4\":\"imxw3w9691wx\"}],[\"o3mxw2157n\",7.063,3.973,0.735,0.408,260,\"modeles/o3mxw2157n-mxwgldel.glb\",{\"1\":\"imxwgitef3mr\",\"2\":\"imxwgixk9564\",\"3\":\"imxwgj1lj7mi\",\"4\":\"imxwgj5pio7\"}],[\"o3-cles\",7.608,0,1.69,0.45,315,\"modeles/o3-cles-mxwgexh6.glb\",{\"1\":\"imxwgcssbl0\",\"2\":\"imxwgcwwz1bj\",\"3\":\"imxwgd0ys443\",\"4\":\"imxwgd53o3qp\"}]]"
+      },
+      "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "u": 0.8831,
+          "v": 0.5934,
+          "r": 3.75
+        },
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.7999,
+          "v": 0.5342,
+          "r": 3
+        },
+        {
+          "id": "ixmxwgovxq",
+          "nom": "Indice 4",
+          "texte": "",
+          "u": 0.4389,
+          "v": 0.3858,
+          "r": 15.19
+        }
+      ]
+    },
+    {
+      "id": "imxxxiqhq1z8",
+      "nom": "La salle de classe — 360° depuis le coin du fond, à droite — Jour",
+      "type": "photo",
+      "fichier": "images/imxxxiqhq1z8.webp",
+      "sha": "6bb5cbffb7e4a83c7187354143d92175fec67bd3",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxxxiqhq1z8-v.webp",
+      "jeu": {
+        "fichier": "images/imxxxiqhq1z8-obj-mxxxp4uv.webp",
+        "sha": "376c60be8d1f888ef9bb33f82c28bbbdf0656b0b",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxvzhnux\",3.206,3.979,0.735,0.235,240,\"modeles/o3mxvzhnux-mxwg2rky.glb\",{\"1\":\"imxw3v5an691\",\"2\":\"imxw3vl2q2qp\",\"3\":\"imxw3vx1g1fd\",\"4\":\"imxw3w9691wx\"}],[\"o3mxw2157n\",7.063,3.973,0.735,0.408,260,\"modeles/o3mxw2157n-mxwgldel.glb\",{\"1\":\"imxwgitef3mr\",\"2\":\"imxwgixk9564\",\"3\":\"imxwgj1lj7mi\",\"4\":\"imxwgj5pio7\"}],[\"o3-cles\",7.608,0,1.69,0.45,315,\"modeles/o3-cles-mxwgexh6.glb\",{\"1\":\"imxwgcssbl0\",\"2\":\"imxwgcwwz1bj\",\"3\":\"imxwgd0ys443\",\"4\":\"imxwgd53o3qp\"}]]"
+      },
+      "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "u": 0.1975,
+          "v": 0.5417,
+          "r": 3
+        },
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.1028,
+          "v": 0.5867,
+          "r": 7.07
+        },
+        {
+          "id": "ix-cles-clou",
+          "nom": "Le trousseau de clés",
+          "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
+          "u": 0.445,
+          "v": 0.4878,
+          "r": 7.67
+        },
+        {
+          "id": "ixmxwgovxq",
+          "nom": "Indice 4",
+          "texte": "",
+          "u": 0.2944,
+          "v": 0.4647,
+          "r": 4.89
+        }
+      ]
+    },
+    {
+      "id": "imxxxlwjy6o0",
+      "nom": "La salle de classe — 360° depuis le coin de l’entrée, à droite — Jour",
+      "type": "photo",
+      "fichier": "images/imxxxlwjy6o0.webp",
+      "sha": "06384eba2269c013dec4bcfe9d631c55534ebed7",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxxxlwjy6o0-v.webp",
+      "jeu": {
+        "fichier": "images/imxxxlwjy6o0-obj-mxxxp8qb.webp",
+        "sha": "0f7f92620ffe3018fceda64f5312a3a03589f3d0",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxvzhnux\",3.206,3.979,0.735,0.235,240,\"modeles/o3mxvzhnux-mxwg2rky.glb\",{\"1\":\"imxw3v5an691\",\"2\":\"imxw3vl2q2qp\",\"3\":\"imxw3vx1g1fd\",\"4\":\"imxw3w9691wx\"}],[\"o3mxw2157n\",7.063,3.973,0.735,0.408,260,\"modeles/o3mxw2157n-mxwgldel.glb\",{\"1\":\"imxwgitef3mr\",\"2\":\"imxwgixk9564\",\"3\":\"imxwgj1lj7mi\",\"4\":\"imxwgj5pio7\"}],[\"o3-cles\",7.608,0,1.69,0.45,315,\"modeles/o3-cles-mxwgexh6.glb\",{\"1\":\"imxwgcssbl0\",\"2\":\"imxwgcwwz1bj\",\"3\":\"imxwgd0ys443\",\"4\":\"imxwgd53o3qp\"}]]"
+      },
+      "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "u": 0.3497,
+          "v": 0.5659,
+          "r": 3
+        },
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.5769,
+          "v": 0.5842,
+          "r": 6.88
+        },
+        {
+          "id": "ix-cles-clou",
+          "nom": "Le trousseau de clés",
+          "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
+          "u": 0.5417,
+          "v": 0.4954,
+          "r": 3
+        },
+        {
+          "id": "ixmxwgovxq",
+          "nom": "Indice 4",
+          "texte": "",
+          "u": 0.385,
+          "v": 0.4647,
+          "r": 4.89
+        }
+      ]
+    },
+    {
+      "id": "imxxxnv6b6q2",
+      "nom": "La salle de classe — 360° depuis le coin de l’entrée, à gauche — Jour",
+      "type": "photo",
+      "fichier": "images/imxxxnv6b6q2.webp",
+      "sha": "34decf68a9913e426d91b5331f62eb335fa26239",
+      "chapitre": "ch-xl-la-salle-de-classe",
+      "vignette": "images/imxxxnv6b6q2-v.webp",
+      "jeu": {
+        "fichier": "images/imxxxnv6b6q2-obj-mxxxpcei.webp",
+        "sha": "d4a48dcb3a3d8988167dcfe0da66a0ae62f3a9ec",
+        "hd": "",
+        "shaHd": null,
+        "cle": "[[\"o3mxvzhnux\",3.206,3.979,0.735,0.235,240,\"modeles/o3mxvzhnux-mxwg2rky.glb\",{\"1\":\"imxw3v5an691\",\"2\":\"imxw3vl2q2qp\",\"3\":\"imxw3vx1g1fd\",\"4\":\"imxw3w9691wx\"}],[\"o3mxw2157n\",7.063,3.973,0.735,0.408,260,\"modeles/o3mxw2157n-mxwgldel.glb\",{\"1\":\"imxwgitef3mr\",\"2\":\"imxwgixk9564\",\"3\":\"imxwgj1lj7mi\",\"4\":\"imxwgj5pio7\"}],[\"o3-cles\",7.608,0,1.69,0.45,315,\"modeles/o3-cles-mxwgexh6.glb\",{\"1\":\"imxwgcssbl0\",\"2\":\"imxwgcwwz1bj\",\"3\":\"imxwgd0ys443\",\"4\":\"imxwgd53o3qp\"}]]"
+      },
+      "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "u": 0.4496,
+          "v": 0.5881,
+          "r": 3.54
+        },
+        {
+          "id": "ix-carnet-rouge",
+          "nom": "Le carnet rouge",
+          "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
+          "u": 0.6434,
+          "v": 0.5501,
+          "r": 4.13
+        },
+        {
+          "id": "ix-cles-clou",
+          "nom": "Le trousseau de clés",
+          "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
+          "u": 0.5817,
+          "v": 0.4961,
+          "r": 3
+        },
+        {
+          "id": "ixmxwgovxq",
+          "nom": "Indice 4",
+          "texte": "",
+          "u": 0.4245,
+          "v": 0.4608,
+          "r": 5.42
+        }
+      ]
+    },
+    {
       "id": "imxwhtbwk6id",
       "nom": "Le plan — Rez-de-chaussée",
       "type": "photo",
@@ -207428,6 +211441,24 @@
       "sha": "f8efbb33d8e83639e5658f29a7a0904d66c3fc90",
       "chapitre": "ch-xl-lieux",
       "vignette": "images/imxxvxj5t3no-v.webp"
+    },
+    {
+      "id": "imxxx3oo75qk",
+      "nom": "Le bâtiment — l’angle choisi",
+      "type": "photo",
+      "fichier": "images/imxxx3oo75qk.webp",
+      "sha": "1969ff4b0fdcfe229a24d28f26c4a6ba2df2bba7",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxxx3oo75qk-v.webp"
+    },
+    {
+      "id": "imxxx8oqpso",
+      "nom": "Le plan — Rez-de-chaussée",
+      "type": "photo",
+      "fichier": "images/imxxx8oqpso.webp",
+      "sha": "319cb854fd66a6df493417a984a498c3af69a1e7",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxxx8oqpso-v.webp"
     },
     {
       "id": "imxxo0uxm1pv",
@@ -207704,18 +211735,6 @@
         "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
       },
       "pano": true,
-      "sauts": [
-        {
-          "u": 0.8976,
-          "v": 0.5986,
-          "vers": "imxxqxbso2ti"
-        },
-        {
-          "u": 0.1024,
-          "v": 0.5986,
-          "vers": "imxxqzecy1sw"
-        }
-      ],
       "indices": [
         {
           "id": "ix-o3mxwnoinv",
@@ -208000,21 +212019,7 @@
         "hd": "",
         "shaHd": null,
         "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
-      },
-      "coin360": {
-        "x": 2,
-        "y": 3.2,
-        "z": 1.6,
-        "n": 1
-      },
-      "sauts": [
-        {
-          "u": 0,
-          "v": 0.5955,
-          "vers": "imxxqzecy1sw"
-        }
-      ],
-      "indices": []
+      }
     },
     {
       "id": "imxxqvfrv6eg",
@@ -208030,21 +212035,7 @@
         "hd": "",
         "shaHd": null,
         "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
-      },
-      "coin360": {
-        "x": 8,
-        "y": 3.2,
-        "z": 1.6,
-        "n": 2
-      },
-      "sauts": [
-        {
-          "u": 0,
-          "v": 0.5955,
-          "vers": "imxxqxbso2ti"
-        }
-      ],
-      "indices": []
+      }
     },
     {
       "id": "imxxqxbso2ti",
@@ -208061,29 +212052,6 @@
         "shaHd": null,
         "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
       },
-      "coin360": {
-        "x": 8,
-        "y": 12.6,
-        "z": 1.6,
-        "n": 3
-      },
-      "sauts": [
-        {
-          "u": 0.3976,
-          "v": 0.5986,
-          "vers": "imxxovccm1gc"
-        },
-        {
-          "u": 0.4096,
-          "v": 0.5889,
-          "vers": "imxxqsca939t"
-        },
-        {
-          "u": 0.25,
-          "v": 0.583,
-          "vers": "imxxqzecy1sw"
-        }
-      ],
       "indices": [
         {
           "id": "ix-o3mxwnoinv",
@@ -208092,8 +212060,7 @@
           "u": 0.3926,
           "v": 0.5335,
           "r": 3,
-          "prend": true,
-          "cache": false
+          "prend": true
         }
       ]
     },
@@ -208111,31 +212078,34 @@
         "hd": "",
         "shaHd": null,
         "cle": "[[\"o3mxwnoinv\",3.4,6.85,0.75,0.12,0,\"\",{\"1\":\"imxwnpc754lq\",\"2\":\"imxwnpfxa6n4\",\"3\":\"imxwnpjih1h5\",\"4\":\"imxwnpmz323h\"}]]"
-      },
-      "coin360": {
-        "x": 2,
-        "y": 12.6,
-        "z": 1.6,
-        "n": 4
-      },
-      "sauts": [
-        {
-          "u": 0.6024,
-          "v": 0.5986,
-          "vers": "imxxovccm1gc"
-        },
-        {
-          "u": 0.5904,
-          "v": 0.5889,
-          "vers": "imxxqvfrv6eg"
-        },
-        {
-          "u": 0.75,
-          "v": 0.583,
-          "vers": "imxxqxbso2ti"
-        }
-      ],
-      "indices": []
+      }
+    },
+    {
+      "id": "imxxwwp3s6z3",
+      "nom": "Photo montrée à l’IA — 22/12/2026 à 00:34",
+      "type": "photo",
+      "fichier": "images/imxxwwp3s6z3.webp",
+      "sha": "37c023b36f9871b36c1f275a12cd47080987e6dc",
+      "chapitre": "ch-ia-photos",
+      "vignette": "images/imxxwwp3s6z3-v.webp"
+    },
+    {
+      "id": "imxxwwsyf23h",
+      "nom": "Photo montrée à l’IA — 22/12/2026 à 00:34",
+      "type": "photo",
+      "fichier": "images/imxxwwsyf23h.webp",
+      "sha": "d4b5e27d248a4f4ce6ce1842a8312307f8afa3d8",
+      "chapitre": "ch-ia-photos",
+      "vignette": "images/imxxwwsyf23h-v.webp"
+    },
+    {
+      "id": "imxxyc45812w",
+      "nom": "Photo montrée à l’IA — 22/12/2026 à 01:14",
+      "type": "photo",
+      "fichier": "images/imxxyc45812w.webp",
+      "sha": "d654c679a4e136f8565560a5817abbb708e12660",
+      "chapitre": "ch-ia-photos",
+      "vignette": "images/imxxyc45812w-v.webp"
     }
   ],
   "personnages": [
@@ -208613,7 +212583,7 @@
       "couleur": "#2f7a4c",
       "affiche": "",
       "voix": "siwis",
-      "allure": "Homme grand et droit, crâne chauve, petites lunettes rondes, sans barbe ; longue cape bleu nuit bordée d’un fin galon doré, broche de l’école, redingote brune boutonnée, ceinture de cuir, bottes.",
+      "allure": "Homme grand et droit, crâne chauve, petites lunettes rondes, sans barbe ; longue cape bleu nuit bordée d’un fin galon doré, broche de l’école, redingote brune boutonnée, ceinture de cuir, bottes. ; Ses lunettes sont fines et rectangulaires, à monture très légère presque invisible, comme sur sa photo : jamais rondes ni épaisses.",
       "photoIdee": "Homme grand et droit, crâne chauve, petites lunettes rondes, sans barbe ; longue cape bleu nuit bordée d’un fin galon doré, broche de l’école, redingote brune boutonnée, ceinture de cuir, bottes.",
       "enreg": "imxuvyk1f2z9"
     },
@@ -210220,6 +214190,34 @@
                 4,
                 "bougie allumée",
                 ""
+              ],
+              "imxxxgu471g7": [
+                0.8831,
+                0.5934,
+                3.75,
+                "bougie allumée",
+                ""
+              ],
+              "imxxxiqhq1z8": [
+                0.1975,
+                0.5417,
+                3,
+                "bougie allumée",
+                ""
+              ],
+              "imxxxlwjy6o0": [
+                0.3497,
+                0.5659,
+                3,
+                "bougie allumée",
+                ""
+              ],
+              "imxxxnv6b6q2": [
+                0.4496,
+                0.5881,
+                3.54,
+                "bougie allumée",
+                ""
               ]
             },
             "x": 3.206,
@@ -210299,6 +214297,34 @@
                 7.56,
                 "Le carnet rouge",
                 "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ],
+              "imxxxgu471g7": [
+                0.7999,
+                0.5342,
+                3,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ],
+              "imxxxiqhq1z8": [
+                0.1028,
+                0.5867,
+                7.07,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ],
+              "imxxxlwjy6o0": [
+                0.5769,
+                0.5842,
+                6.88,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
+              ],
+              "imxxxnv6b6q2": [
+                0.6434,
+                0.5501,
+                4.13,
+                "Le carnet rouge",
+                "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée."
               ]
             },
             "x": 7.063,
@@ -210363,6 +214389,27 @@
                 3.77,
                 "Le trousseau de clés",
                 "Trois vieilles clés en laiton pendues à un clou, près du tableau."
+              ],
+              "imxxxiqhq1z8": [
+                0.445,
+                0.4878,
+                7.67,
+                "Le trousseau de clés",
+                "Trois vieilles clés en laiton pendues à un clou, près du tableau."
+              ],
+              "imxxxlwjy6o0": [
+                0.5417,
+                0.4954,
+                3,
+                "Le trousseau de clés",
+                "Trois vieilles clés en laiton pendues à un clou, près du tableau."
+              ],
+              "imxxxnv6b6q2": [
+                0.5817,
+                0.4961,
+                3,
+                "Le trousseau de clés",
+                "Trois vieilles clés en laiton pendues à un clou, près du tableau."
               ]
             },
             "x": 7.608,
@@ -210423,6 +214470,34 @@
                 0.3695,
                 0.4521,
                 6.62,
+                "Indice 4",
+                ""
+              ],
+              "imxxxgu471g7": [
+                0.4389,
+                0.3858,
+                15.19,
+                "Indice 4",
+                ""
+              ],
+              "imxxxiqhq1z8": [
+                0.2944,
+                0.4647,
+                4.89,
+                "Indice 4",
+                ""
+              ],
+              "imxxxlwjy6o0": [
+                0.385,
+                0.4647,
+                4.89,
+                "Indice 4",
+                ""
+              ],
+              "imxxxnv6b6q2": [
+                0.4245,
+                0.4608,
+                5.42,
                 "Indice 4",
                 ""
               ]
@@ -211696,8 +215771,7 @@
               "imxxovccm1gc",
               "imxxpddq55a6",
               "imxxpebnk50r",
-              "imxxpfffg48d",
-              "imxxqxbso2ti"
+              "imxxpfffg48d"
             ],
             "prend": true
           }
@@ -211736,10 +215810,15 @@
       "nom": "Les escaliers",
       "parent": "ch-xl-lieux",
       "sorte": "piece"
+    },
+    {
+      "id": "ch-ia-photos",
+      "nom": "Photos montrées à l’IA",
+      "parent": ""
     }
   ],
   "utilisateurs": [],
-  "vAtelier": 138000,
+  "vAtelier": 141100,
   "chapSons": [
     {
       "id": "cs-bruitages",
