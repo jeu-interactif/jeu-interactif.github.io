@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-22T18:35:41.337Z",
-  "modifie": "2026-12-22T18:35:40.520Z",
+  "enregistre": "2026-12-22T23:00:32.208Z",
+  "modifie": "2026-12-22T23:00:30.647Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -251,6 +251,9 @@
         "qechange": [],
         "pgechange": {}
       },
+      "pochette": {
+        "posee": true
+      },
       "cree": "2026-12-14T09:31:50.944Z",
       "maj": "2026-12-21T21:26:59.946Z"
     },
@@ -390,6 +393,12 @@
               "duree": 1,
               "style": "plein",
               "clic": "e:cloche"
+            },
+            {
+              "id": "e-poche-pg-h-accueil",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -421,6 +430,13 @@
                 "l": 60,
                 "h": 7,
                 "taille": 20
+              },
+              "e-poche-pg-h-accueil": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -449,6 +465,13 @@
                 "l": 20,
                 "h": 8,
                 "taille": 22
+              },
+              "e-poche-pg-h-accueil": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -822,6 +845,12 @@
               "apparition": "fondu",
               "delai": 10,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pg-h-conteur",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -866,6 +895,13 @@
                 "l": 60,
                 "h": 7,
                 "taille": 19
+              },
+              "e-poche-pg-h-conteur": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -909,6 +945,13 @@
                 "l": 20,
                 "h": 7.5,
                 "taille": 20
+              },
+              "e-poche-pg-h-conteur": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -1059,6 +1102,12 @@
                   "gras": false
                 }
               }
+            },
+            {
+              "id": "e-poche-pg-h-persos",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -1153,6 +1202,13 @@
                 "l": 47,
                 "h": 36.5,
                 "taille": 13
+              },
+              "e-poche-pg-h-persos": {
+                "x": 83,
+                "y": 2,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -1246,6 +1302,13 @@
                 "l": 19.5,
                 "h": 36,
                 "taille": 14
+              },
+              "e-poche-pg-h-persos": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -1388,6 +1451,12 @@
               },
               "couleur": "#e0b860",
               "style": "contour"
+            },
+            {
+              "id": "e-poche-pg-h-porte",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -1425,6 +1494,13 @@
                 "l": 70,
                 "h": 6.5,
                 "taille": 17
+              },
+              "e-poche-pg-h-porte": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -1461,6 +1537,13 @@
                 "l": 20,
                 "h": 8,
                 "taille": 19
+              },
+              "e-poche-pg-h-porte": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -1549,6 +1632,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-alarme",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -1649,6 +1738,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-alarme": {
+                "x": 2,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -1747,6 +1843,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-alarme": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -3330,6 +3433,12 @@
               },
               "couleur": "#e0b860",
               "style": "contour"
+            },
+            {
+              "id": "e-poche-pg-h-hall",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -3367,6 +3476,13 @@
                 "l": 70,
                 "h": 6.5,
                 "taille": 17
+              },
+              "e-poche-pg-h-hall": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -3403,6 +3519,13 @@
                 "l": 20,
                 "h": 8,
                 "taille": 19
+              },
+              "e-poche-pg-h-hall": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -3520,6 +3643,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-plan",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -3667,6 +3796,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-plan": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -3813,6 +3949,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-plan": {
+                "x": 92.5,
+                "y": 45,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -5683,6 +5826,12 @@
               "apparition": "fondu",
               "delai": 5.5,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pg-h-nuits",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -5720,6 +5869,13 @@
                 "l": 70,
                 "h": 6.5,
                 "taille": 17
+              },
+              "e-poche-pg-h-nuits": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -5756,6 +5912,13 @@
                 "l": 24,
                 "h": 7,
                 "taille": 18
+              },
+              "e-poche-pg-h-nuits": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -5810,6 +5973,12 @@
               "id": "bloc-u-nav",
               "type": "bloc",
               "bloc": "u-nav"
+            },
+            {
+              "id": "e-poche-pg-h-persos-un",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -5868,6 +6037,13 @@
                 "l": 92,
                 "h": 7,
                 "taille": 15
+              },
+              "e-poche-pg-h-persos-un": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -5923,6 +6099,13 @@
                 "l": 27,
                 "h": 8,
                 "taille": 16
+              },
+              "e-poche-pg-h-persos-un": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -6102,6 +6285,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-ordre",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -6217,6 +6406,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-ordre": {
+                "x": 2,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -6331,6 +6527,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-ordre": {
+                "x": 92.5,
+                "y": 70,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -8151,6 +8354,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-temoignages",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -8258,6 +8467,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-temoignages": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -8364,6 +8580,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-temoignages": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -10190,6 +10413,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-planning",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -10297,6 +10526,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-planning": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -10403,6 +10639,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-planning": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -12193,6 +12436,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-intrus",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -12300,6 +12549,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-intrus": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -12406,6 +12662,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-intrus": {
+                "x": 2,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -14206,6 +14469,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-empreinte",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -14321,6 +14590,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-empreinte": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -14435,6 +14711,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-empreinte": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -16225,6 +16508,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-ment",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -16332,6 +16621,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-ment": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -16438,6 +16734,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-ment": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -18210,6 +18513,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-cle",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -18309,6 +18618,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-cle": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -18407,6 +18723,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-cle": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -20207,6 +20530,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-puzzle",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -20306,6 +20635,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-puzzle": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -20404,6 +20740,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-puzzle": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -22205,6 +22548,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-coffre",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -22304,6 +22653,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-coffre": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -22402,6 +22758,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-coffre": {
+                "x": 2,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -24157,6 +24520,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-pendu",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -24256,6 +24625,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-pendu": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -24354,6 +24730,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-pendu": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -26102,6 +26485,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-mots",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -26201,6 +26590,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-mots": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -26299,6 +26695,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-mots": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -28050,6 +28453,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-x-indice",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -28149,6 +28558,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-indice": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -28247,6 +28663,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-indice": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -29982,6 +30405,12 @@
               "id": "bloc-code",
               "type": "bloc",
               "bloc": "code"
+            },
+            {
+              "id": "e-poche-pg-h-x-pris",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -30058,6 +30487,13 @@
                 "h": 6.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-pris": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -30133,6 +30569,13 @@
                 "h": 6.9,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-pris": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -31957,6 +32400,12 @@
               "id": "bloc-code",
               "type": "bloc",
               "bloc": "code"
+            },
+            {
+              "id": "e-poche-pg-h-x-sol",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -32033,6 +32482,13 @@
                 "h": 6.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-sol": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -32108,6 +32564,13 @@
                 "h": 6.9,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-x-sol": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -32859,6 +33322,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-h-finale",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -32958,6 +33427,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-finale": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -33056,6 +33532,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-h-finale": {
+                "x": 2,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -33692,6 +34175,12 @@
               },
               "couleur": "#e0b860",
               "style": "contour"
+            },
+            {
+              "id": "e-poche-pg-h-fin",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -33729,6 +34218,13 @@
                 "l": 70,
                 "h": 6.5,
                 "taille": 17
+              },
+              "e-poche-pg-h-fin": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -33765,6 +34261,13 @@
                 "l": 20,
                 "h": 8,
                 "taille": 19
+              },
+              "e-poche-pg-h-fin": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           }
@@ -33884,6 +34387,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxcgbi0v1b9",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -34039,6 +34548,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxcgbi0v1b9": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -34193,6 +34709,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxcgbi0v1b9": {
+                "x": 2,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -35175,6 +35698,12 @@
               "apparition": "fondu",
               "delai": 3.8,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pgmxchsji97i8",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -35351,6 +35880,13 @@
                 "l": 60,
                 "h": 6.5,
                 "taille": 18
+              },
+              "e-poche-pgmxchsji97i8": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 22
               }
             },
             "pc": {
@@ -35542,6 +36078,13 @@
                 "l": 20,
                 "h": 8,
                 "taille": 20
+              },
+              "e-poche-pgmxchsji97i8": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 22
               }
             }
           }
@@ -35632,6 +36175,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxfc708l1f1",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -35739,6 +36288,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxfc708l1f1": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -35845,6 +36401,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxfc708l1f1": {
+                "x": 2,
+                "y": 70,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -37602,6 +38165,9 @@
         "techange": [],
         "qechange": [],
         "pgechange": {}
+      },
+      "pochette": {
+        "posee": true
       }
     },
     {
@@ -37741,6 +38307,12 @@
               "delai": 5,
               "duree": 0.8,
               "gras": true
+            },
+            {
+              "id": "e-poche-pg-b-accueil",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -37770,6 +38342,13 @@
                 "l": 60,
                 "h": 7,
                 "taille": 20
+              },
+              "e-poche-pg-b-accueil": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -37798,6 +38377,13 @@
                 "l": 20,
                 "h": 8,
                 "taille": 22
+              },
+              "e-poche-pg-b-accueil": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -38127,6 +38713,12 @@
               "type": "texte",
               "style": "normal",
               "texte": "Margot, l’apprentie, raconte : le carnet de recettes de Basile a disparu de l’étagère du fournil."
+            },
+            {
+              "id": "e-poche-pg-b-margot",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -38180,6 +38772,13 @@
                 "z": 2,
                 "taille": 16,
                 "align": "center"
+              },
+              "e-poche-pg-b-margot": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -38232,6 +38831,13 @@
                 "z": 2,
                 "taille": 20,
                 "align": "center"
+              },
+              "e-poche-pg-b-margot": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -38329,6 +38935,12 @@
               "id": "bloc-f-pf-b-pistache",
               "type": "bloc",
               "bloc": "f-pf-b-pistache"
+            },
+            {
+              "id": "e-poche-pg-b-persos",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -38423,6 +39035,13 @@
                 "l": 44.5,
                 "h": 27,
                 "taille": 13
+              },
+              "e-poche-pg-b-persos": {
+                "x": 83,
+                "y": 2,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -38516,6 +39135,13 @@
                 "l": 19.5,
                 "h": 36,
                 "taille": 14
+              },
+              "e-poche-pg-b-persos": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -38578,6 +39204,12 @@
               "id": "bloc-u-nav",
               "type": "bloc",
               "bloc": "u-nav"
+            },
+            {
+              "id": "e-poche-pg-b-persos-un",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -38636,6 +39268,13 @@
                 "l": 92,
                 "h": 7,
                 "taille": 15
+              },
+              "e-poche-pg-b-persos-un": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -38691,6 +39330,13 @@
                 "l": 27,
                 "h": 8,
                 "taille": 16
+              },
+              "e-poche-pg-b-persos-un": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -38827,6 +39473,12 @@
               "apparition": "dessous",
               "delai": 3.6,
               "duree": 0.8
+            },
+            {
+              "id": "e-poche-pg-b-rue",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -38906,6 +39558,13 @@
                 "l": 70,
                 "h": 7,
                 "taille": 19
+              },
+              "e-poche-pg-b-rue": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 9
               }
             },
             "pc": {
@@ -38981,6 +39640,13 @@
                 "l": 26,
                 "h": 8,
                 "taille": 20
+              },
+              "e-poche-pg-b-rue": {
+                "x": 92.5,
+                "y": 45,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 9
               }
             }
           },
@@ -39069,6 +39735,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-b-motpasse",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -39168,6 +39840,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-motpasse": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -39266,6 +39945,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-motpasse": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -41015,6 +41701,12 @@
               "apparition": "fondu",
               "delai": 2,
               "duree": 0.8
+            },
+            {
+              "id": "e-poche-pg-b-fournil",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -41052,6 +41744,13 @@
                 "l": 70,
                 "h": 6.5,
                 "taille": 16
+              },
+              "e-poche-pg-b-fournil": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -41088,6 +41787,13 @@
                 "l": 20,
                 "h": 8,
                 "taille": 18
+              },
+              "e-poche-pg-b-fournil": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -41176,6 +41882,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-b-cadenas",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -41275,6 +41987,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-cadenas": {
+                "x": 83,
+                "y": 70,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -41373,6 +42092,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-cadenas": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -43130,6 +43856,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-b-puzzle",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -43229,6 +43961,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-puzzle": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -43327,6 +44066,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-puzzle": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -44045,6 +44791,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-b-vitrine",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -44152,6 +44904,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-vitrine": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -44258,6 +45017,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-vitrine": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -44977,6 +45743,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-b-ardoise",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -45076,6 +45848,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-ardoise": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -45174,6 +45953,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-ardoise": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -45865,6 +46651,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-b-etapes",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -45972,6 +46764,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-etapes": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -46078,6 +46877,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-etapes": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -46810,6 +47616,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-b-temoins",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -46917,6 +47729,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-temoins": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -47023,6 +47842,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-temoins": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -47756,6 +48582,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-b-temoins-video",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -47863,6 +48695,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-temoins-video": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -47969,6 +48808,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-temoins-video": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -48693,6 +49539,12 @@
               "id": "bloc-code",
               "type": "bloc",
               "bloc": "code"
+            },
+            {
+              "id": "e-poche-pg-b-ronde",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -48769,6 +49621,13 @@
                 "h": 6.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-ronde": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -48844,6 +49703,13 @@
                 "h": 6.9,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-ronde": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -49607,6 +50473,12 @@
               "id": "bloc-code",
               "type": "bloc",
               "bloc": "code"
+            },
+            {
+              "id": "e-poche-pg-b-traces",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -49683,6 +50555,13 @@
                 "h": 6.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-traces": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -49758,6 +50637,13 @@
                 "h": 6.9,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-traces": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -50460,6 +51346,12 @@
               "apparition": "fondu",
               "delai": 5.4,
               "duree": 0.8
+            },
+            {
+              "id": "e-poche-pg-b-maison",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -50497,6 +51389,13 @@
                 "l": 70,
                 "h": 6,
                 "taille": 16
+              },
+              "e-poche-pg-b-maison": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -50533,6 +51432,13 @@
                 "l": 22,
                 "h": 8,
                 "taille": 17
+              },
+              "e-poche-pg-b-maison": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -50656,6 +51562,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-b-plan",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -50811,6 +51723,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-plan": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -50965,6 +51884,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-b-plan": {
+                "x": 2,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -51823,6 +52749,12 @@
               "apparition": "fondu",
               "delai": 3.8,
               "duree": 0.8
+            },
+            {
+              "id": "e-poche-pg-b-fin",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -51883,6 +52815,13 @@
                 "l": 42,
                 "h": 6.5,
                 "taille": 15
+              },
+              "e-poche-pg-b-fin": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 7
               }
             },
             "pc": {
@@ -51943,6 +52882,13 @@
                 "l": 18,
                 "h": 8,
                 "taille": 17
+              },
+              "e-poche-pg-b-fin": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 7
               }
             }
           }
@@ -52044,6 +52990,9 @@
         "techange": [],
         "qechange": [],
         "pgechange": {}
+      },
+      "pochette": {
+        "posee": true
       },
       "v115": true,
       "cree": "2026-12-16T22:27:59.135Z",
@@ -52153,6 +53102,12 @@
               "apparition": "fondu",
               "delai": 4,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pg-m-accueil",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -52182,6 +53137,13 @@
                 "l": 60,
                 "h": 7,
                 "taille": 20
+              },
+              "e-poche-pg-m-accueil": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -52210,6 +53172,13 @@
                 "l": 20,
                 "h": 8,
                 "taille": 22
+              },
+              "e-poche-pg-m-accueil": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -52528,6 +53497,12 @@
               "id": "emxgqgkk03y0",
               "type": "image",
               "image": ""
+            },
+            {
+              "id": "e-poche-pg-m-portail",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -52547,6 +53522,13 @@
                 "l": 89,
                 "h": 28.5,
                 "z": 1
+              },
+              "e-poche-pg-m-portail": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -52565,6 +53547,13 @@
                 "l": 40,
                 "h": 42,
                 "z": 1
+              },
+              "e-poche-pg-m-portail": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -52642,6 +53631,12 @@
               "delai": 6.5,
               "duree": 1,
               "voir": true
+            },
+            {
+              "id": "e-poche-pg-m-victor",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -52684,6 +53679,13 @@
                 "l": 60,
                 "h": 7,
                 "taille": 19
+              },
+              "e-poche-pg-m-victor": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -52725,6 +53727,13 @@
                 "l": 20,
                 "h": 7.5,
                 "taille": 20
+              },
+              "e-poche-pg-m-victor": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -52825,6 +53834,12 @@
               "id": "bloc-f-pf-malik-benali",
               "type": "bloc",
               "bloc": "f-pf-malik-benali"
+            },
+            {
+              "id": "e-poche-pg-m-invites",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -52935,6 +53950,13 @@
                 "l": 44.5,
                 "h": 40.5,
                 "taille": 13
+              },
+              "e-poche-pg-m-invites": {
+                "x": 2,
+                "y": 70,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -53044,6 +54066,13 @@
                 "l": 19.5,
                 "h": 36,
                 "taille": 14
+              },
+              "e-poche-pg-m-invites": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -53183,6 +54212,12 @@
               "apparition": "fondu",
               "delai": 2,
               "duree": 0.8
+            },
+            {
+              "id": "e-poche-pg-m-porte",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -53220,6 +54255,13 @@
                 "l": 70,
                 "h": 6.5,
                 "taille": 16
+              },
+              "e-poche-pg-m-porte": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -53255,6 +54297,13 @@
                 "l": 20,
                 "h": 7.5,
                 "taille": 17
+              },
+              "e-poche-pg-m-porte": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -53348,6 +54397,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-m-code",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -53454,6 +54509,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-code": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -53559,6 +54621,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-code": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -55302,6 +56371,12 @@
               "apparition": "fondu",
               "delai": 0.3,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pg-m-apres-code",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -55314,6 +56389,13 @@
                 "h": 9,
                 "taille": 30,
                 "align": "center"
+              },
+              "e-poche-pg-m-apres-code": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -55325,6 +56407,13 @@
                 "h": 11,
                 "taille": 52,
                 "align": "center"
+              },
+              "e-poche-pg-m-apres-code": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -55391,6 +56480,12 @@
               "apparition": "fondu",
               "delai": 5.4,
               "duree": 0.8
+            },
+            {
+              "id": "e-poche-pg-m-hall",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -55428,6 +56523,13 @@
                 "l": 70,
                 "h": 6.5,
                 "taille": 16
+              },
+              "e-poche-pg-m-hall": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -55464,6 +56566,13 @@
                 "l": 20,
                 "h": 7.5,
                 "taille": 17
+              },
+              "e-poche-pg-m-hall": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -55565,6 +56674,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-m-noir",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -55673,6 +56788,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-noir": {
+                "x": 83,
+                "y": 70,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -55780,6 +56902,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-noir": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -57693,6 +58822,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-m-ment",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -57800,6 +58935,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-ment": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -57906,6 +59048,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-ment": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -59680,6 +60829,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-m-pendu",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -59779,6 +60934,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-pendu": {
+                "x": 83,
+                "y": 70,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -59877,6 +61039,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-pendu": {
+                "x": 2,
+                "y": 70,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -61622,6 +62791,12 @@
               "apparition": "fondu",
               "delai": 3,
               "duree": 0.8
+            },
+            {
+              "id": "e-poche-pg-m-aveu",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -61666,6 +62841,13 @@
                 "l": 70,
                 "h": 6.5,
                 "taille": 16
+              },
+              "e-poche-pg-m-aveu": {
+                "x": 83,
+                "y": 2,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -61707,6 +62889,13 @@
                 "l": 20,
                 "h": 7.5,
                 "taille": 17
+              },
+              "e-poche-pg-m-aveu": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -61801,6 +62990,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-m-cle",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -61900,6 +63095,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-cle": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -61998,6 +63200,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-cle": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -63742,6 +64951,12 @@
               "apparition": "fondu",
               "delai": 0.3,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pg-m-apres-cle",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -63754,6 +64969,13 @@
                 "h": 9,
                 "taille": 30,
                 "align": "center"
+              },
+              "e-poche-pg-m-apres-cle": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -63765,6 +64987,13 @@
                 "h": 11,
                 "taille": 52,
                 "align": "center"
+              },
+              "e-poche-pg-m-apres-cle": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -63876,6 +65105,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-m-coffre",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -63999,6 +65234,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-coffre": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -64121,6 +65363,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-coffre": {
+                "x": 2,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -65891,6 +67140,12 @@
               "apparition": "fondu",
               "delai": 0.3,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pg-m-apres-coffre",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -65903,6 +67158,13 @@
                 "h": 9,
                 "taille": 30,
                 "align": "center"
+              },
+              "e-poche-pg-m-apres-coffre": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -65914,6 +67176,13 @@
                 "h": 11,
                 "taille": 52,
                 "align": "center"
+              },
+              "e-poche-pg-m-apres-coffre": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -65988,6 +67257,12 @@
               "id": "bloc-code",
               "type": "bloc",
               "bloc": "code"
+            },
+            {
+              "id": "e-poche-pg-m-veranda",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -66064,6 +67339,13 @@
                 "h": 6.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-veranda": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -66139,6 +67421,13 @@
                 "h": 6.9,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-m-veranda": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -67901,6 +69190,12 @@
               "apparition": "fondu",
               "delai": 0.3,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pg-m-apres-veranda",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -67913,6 +69208,13 @@
                 "h": 9,
                 "taille": 30,
                 "align": "center"
+              },
+              "e-poche-pg-m-apres-veranda": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -67924,6 +69226,13 @@
                 "h": 11,
                 "taille": 52,
                 "align": "center"
+              },
+              "e-poche-pg-m-apres-veranda": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -68000,6 +69309,12 @@
               "apparition": "fondu",
               "delai": 3.8,
               "duree": 0.8
+            },
+            {
+              "id": "e-poche-pg-m-minuit",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -68044,6 +69359,13 @@
                 "l": 70,
                 "h": 6.5,
                 "taille": 16
+              },
+              "e-poche-pg-m-minuit": {
+                "x": 83,
+                "y": 70,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -68086,6 +69408,13 @@
                 "l": 20,
                 "h": 7.5,
                 "taille": 17
+              },
+              "e-poche-pg-m-minuit": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -68650,6 +69979,9 @@
             }
           ]
         }
+      },
+      "pochette": {
+        "posee": true
       },
       "cree": "2026-12-14T10:10:07.141Z",
       "maj": "2026-12-15T12:40:39.947Z"
@@ -69255,6 +70587,9 @@
         "Culture et devinettes",
         "Adresse et manipulation"
       ],
+      "pochette": {
+        "posee": true
+      },
       "cree": "2026-12-13T20:52:51.490Z",
       "maj": "2026-12-16T19:25:05.593Z"
     },
@@ -69359,6 +70694,12 @@
               "apparition": "lettres",
               "delai": 0.3,
               "duree": 1.4
+            },
+            {
+              "id": "e-poche-pgmxi7ejjw1jo",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -69379,6 +70720,13 @@
                 "align": "center",
                 "y": 14,
                 "z": 2
+              },
+              "e-poche-pgmxi7ejjw1jo": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -69398,6 +70746,13 @@
                 "align": "center",
                 "y": 12,
                 "z": 2
+              },
+              "e-poche-pgmxi7ejjw1jo": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -69463,6 +70818,12 @@
               "apparition": "fondu",
               "delai": 3.3000000000000003,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pgmxqn898k5om",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -69500,6 +70861,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxqn898k5om": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -69536,6 +70904,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxqn898k5om": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -69612,6 +70987,12 @@
               "id": "bloc-f-pmxqn899m5rg",
               "type": "bloc",
               "bloc": "f-pmxqn899m5rg"
+            },
+            {
+              "id": "e-poche-pgmxqpwngp4fk",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -69682,6 +71063,13 @@
                 "l": 44.5,
                 "h": 27,
                 "taille": 13
+              },
+              "e-poche-pgmxqpwngp4fk": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -69751,6 +71139,13 @@
                 "l": 19.5,
                 "h": 36,
                 "taille": 14
+              },
+              "e-poche-pgmxqpwngp4fk": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -69861,6 +71256,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxqn898l2c",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -69969,6 +71370,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxqn898l2c": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 9
               }
             },
             "pc": {
@@ -70074,6 +71482,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxqn898l2c": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 9
               }
             }
           },
@@ -71831,6 +73246,12 @@
               "image": "",
               "attente": "Les escaliers qui tournent",
               "montrer": "Le grand hall du château éclairé à la bougie, lumière chaude et dorée ; au milieu, des escaliers en pierre qui tournent dans tous les sens, des grimoires qui volent, et tout en haut une porte avec une plaque dorée sans lettres"
+            },
+            {
+              "id": "e-poche-pgmxqn898k6rq",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -71868,6 +73289,13 @@
                 "y": 15,
                 "l": 88,
                 "h": 26
+              },
+              "e-poche-pgmxqn898k6rq": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -71904,6 +73332,13 @@
                 "y": 17,
                 "l": 44,
                 "h": 44
+              },
+              "e-poche-pgmxqn898k6rq": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -71970,6 +73405,12 @@
               "apparition": "fondu",
               "delai": 3.3000000000000003,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pgmxqn898k32l",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -72007,6 +73448,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxqn898k32l": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -72043,6 +73491,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxqn898k32l": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -72109,6 +73564,12 @@
               "apparition": "fondu",
               "delai": 3.3000000000000003,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pgmxqn898k3s",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -72146,6 +73607,13 @@
                 "y": 90,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxqn898k3s": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -72182,6 +73650,13 @@
                 "y": 87.4,
                 "l": 30,
                 "h": 9
+              },
+              "e-poche-pgmxqn898k3s": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -72242,6 +73717,12 @@
               "image": "",
               "attente": "Le professeur Jean",
               "montrer": "La salle de classe vide après le cours, bougies qui fument doucement, lumière dorée ; au milieu, un professeur grand et droit au crâne chauve, sans barbe, petites lunettes rondes, longue robe bordeaux bordée d’or au col rabattu, grimoire sous le bras, qui croise les bras d'un air sévère"
+            },
+            {
+              "id": "e-poche-pgmxqn898k2g7",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -72279,6 +73760,13 @@
                 "y": 15,
                 "l": 88,
                 "h": 26
+              },
+              "e-poche-pgmxqn898k2g7": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -72315,6 +73803,13 @@
                 "y": 17,
                 "l": 44,
                 "h": 44
+              },
+              "e-poche-pgmxqn898k2g7": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -72414,6 +73909,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxqn898q7lf",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -72513,6 +74014,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxqn898q7lf": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -72611,6 +74119,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxqn898q7lf": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -74350,6 +75865,12 @@
               "apparition": "fondu",
               "delai": 3.3000000000000003,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pgmxqn898k6ho",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -74395,6 +75916,13 @@
                 "y": 96.4,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxqn898k6ho": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 7
               }
             },
             "pc": {
@@ -74439,6 +75967,13 @@
                 "y": 114.4,
                 "l": 30,
                 "h": 9
+              },
+              "e-poche-pgmxqn898k6ho": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 7
               }
             }
           },
@@ -74538,6 +76073,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxqn898qhs",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -74637,6 +76178,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxqn898qhs": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -74735,6 +76283,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxqn898qhs": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -75407,6 +76962,12 @@
               "apparition": "fondu",
               "delai": 3.3000000000000003,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pgmxqn898k2t3",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -75444,6 +77005,13 @@
                 "y": 90,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxqn898k2t3": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 6
               }
             },
             "pc": {
@@ -75480,6 +77048,13 @@
                 "y": 92,
                 "l": 30,
                 "h": 9
+              },
+              "e-poche-pgmxqn898k2t3": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 6
               }
             }
           },
@@ -75540,6 +77115,12 @@
               "image": "",
               "attente": "Le vrai et le faux",
               "montrer": "Les marches du grand escalier de pierre à la lueur des bougies, lumière dorée ; au milieu, des parchemins et petits papiers d'indices étalés sur les marches, et en haut du mur le cadre doré du vieux chevalier qui sourit en coin"
+            },
+            {
+              "id": "e-poche-pgmxqn898l1is",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -75577,6 +77158,13 @@
                 "y": 15,
                 "l": 88,
                 "h": 26
+              },
+              "e-poche-pgmxqn898l1is": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -75613,6 +77201,13 @@
                 "y": 17,
                 "l": 44,
                 "h": 44
+              },
+              "e-poche-pgmxqn898l1is": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -75712,6 +77307,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxqn898s8e",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -75811,6 +77412,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxqn898s8e": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -75909,6 +77517,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxqn898s8e": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -76577,6 +78192,12 @@
               "apparition": "fondu",
               "delai": 2.6999999999999997,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pgmxqn898l517",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -76614,6 +78235,13 @@
                 "y": 90,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxqn898l517": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -76650,6 +78278,13 @@
                 "y": 87,
                 "l": 30,
                 "h": 9
+              },
+              "e-poche-pgmxqn898l517": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -76716,6 +78351,12 @@
               "apparition": "fondu",
               "delai": 3.3000000000000003,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pgmxqn898l5fr",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -76753,6 +78394,13 @@
                 "y": 90,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxqn898l5fr": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -76789,6 +78437,13 @@
                 "y": 87.4,
                 "l": 30,
                 "h": 9
+              },
+              "e-poche-pgmxqn898l5fr": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -76855,6 +78510,12 @@
               "apparition": "fondu",
               "delai": 3.3000000000000003,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pgmxqn898l3pb",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -76892,6 +78553,13 @@
                 "y": 90,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxqn898l3pb": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -76928,6 +78596,13 @@
                 "y": 87.4,
                 "l": 30,
                 "h": 9
+              },
+              "e-poche-pgmxqn898l3pb": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -76994,6 +78669,12 @@
               "apparition": "fondu",
               "delai": 3.3000000000000003,
               "duree": 1
+            },
+            {
+              "id": "e-poche-pgmxqn898l3lc",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -77031,6 +78712,13 @@
                 "y": 90,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxqn898l3lc": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 7
               }
             },
             "pc": {
@@ -77067,6 +78755,13 @@
                 "y": 87.4,
                 "l": 30,
                 "h": 9
+              },
+              "e-poche-pgmxqn898l3lc": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 7
               }
             }
           },
@@ -77127,6 +78822,12 @@
               "image": "",
               "attente": "L'énigme finale",
               "montrer": "Le grenier poussiéreux sous un rayon de lune et la lumière d'une bougie ; au milieu, posé sur le plancher devant la vieille malle, un petit coffret en bois ancien fermé par un cadenas doré à molettes, sans aucun texte visible"
+            },
+            {
+              "id": "e-poche-pgmxqn898l15s",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -77164,6 +78865,13 @@
                 "y": 15,
                 "l": 88,
                 "h": 26
+              },
+              "e-poche-pgmxqn898l15s": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -77200,6 +78908,13 @@
                 "y": 17,
                 "l": 44,
                 "h": 44
+              },
+              "e-poche-pgmxqn898l15s": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -77299,6 +79014,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxqn898t3wr",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -77398,6 +79119,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxqn898t3wr": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -77496,6 +79224,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxqn898t3wr": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -78118,6 +79853,12 @@
                 "type": "page",
                 "cible": "pgmxuw1az51ub"
               }
+            },
+            {
+              "id": "e-poche-pgmxqn898lso",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -78162,6 +79903,13 @@
                 "l": 36,
                 "h": 5,
                 "taille": 14
+              },
+              "e-poche-pgmxqn898lso": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 6
               }
             },
             "pc": {
@@ -78205,6 +79953,13 @@
                 "l": 12,
                 "h": 5.5,
                 "taille": 15
+              },
+              "e-poche-pgmxqn898lso": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 6
               }
             }
           },
@@ -78250,6 +80005,12 @@
                 "type": "accueil"
               },
               "id": "e-cr-rejouer-mxuw1az51ub"
+            },
+            {
+              "id": "e-poche-pgmxuw1az51ub",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -78276,6 +80037,13 @@
                 "l": 60,
                 "h": 6.5,
                 "taille": 18
+              },
+              "e-poche-pgmxuw1az51ub": {
+                "x": 80.3,
+                "y": 95.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -78301,6 +80069,13 @@
                 "l": 20,
                 "h": 8,
                 "taille": 20
+              },
+              "e-poche-pgmxuw1az51ub": {
+                "x": 85.05,
+                "y": 95.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -79329,13 +81104,7 @@
         "Adresse et manipulation"
       ],
       "pochette": {
-        "logo": {
-          "x": 87.8,
-          "y": 95.9,
-          "taille": 40,
-          "cache": false,
-          "bloque": false
-        }
+        "posee": true
       },
       "flowEtat": {
         "f-pgmxqn898k5om~fond-fdmxqn898k2fs": {
@@ -87126,7 +88895,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T19:25:05.584Z",
-      "maj": "2026-12-22T18:35:40.520Z",
+      "maj": "2026-12-22T18:36:14.940Z",
       "gens": [
         {
           "id": "gmxqiwmqm21k",
@@ -87275,7 +89044,7 @@
         "date": "2026-12-16T19:28:17.120Z",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1797964539606,
+        "maj": 1797964573991,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "g:personnages:0:prenom": "Jean le Mystérieux",
@@ -87935,6 +89704,9 @@
         "Culture et devinettes",
         "Adresse et manipulation"
       ],
+      "pochette": {
+        "posee": true
+      },
       "classe": {
         "ch": "dem-encours"
       },
@@ -88088,10 +89860,33 @@
               "vide": true
             }
           ],
-          "elements": [],
+          "elements": [
+            {
+              "id": "e-poche-pgmxm3ewl87p0",
+              "type": "image",
+              "image": "",
+              "poche": true
+            }
+          ],
           "mises": {
-            "tel": {},
-            "pc": {}
+            "tel": {
+              "e-poche-pgmxm3ewl87p0": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
+              }
+            },
+            "pc": {
+              "e-poche-pgmxm3ewl87p0": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
+              }
+            }
           }
         },
         {
@@ -88176,6 +89971,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxm3i0zk4cb",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -88275,6 +90076,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0zk4cb": {
+                "x": 83,
+                "y": 70,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -88373,6 +90181,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0zk4cb": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -89978,6 +91793,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxm3i0zm6vs",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -90077,6 +91898,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0zm6vs": {
+                "x": 83,
+                "y": 70,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -90175,6 +92003,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0zm6vs": {
+                "x": 2,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -91926,6 +93761,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxm3i0zm2cf",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -92033,6 +93874,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0zm2cf": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -92139,6 +93987,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0zm2cf": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -93925,6 +95780,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxm3i0zn2ai",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -94032,6 +95893,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0zn2ai": {
+                "x": 83,
+                "y": 45,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -94138,6 +96006,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0zn2ai": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -95914,6 +97789,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxm3i0znal",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -96013,6 +97894,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0znal": {
+                "x": 83,
+                "y": 70,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -96111,6 +97999,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0znal": {
+                "x": 2,
+                "y": 2,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -97858,6 +99753,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pgmxm3i0zn1fl",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -97957,6 +99858,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0zn1fl": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -98055,6 +99963,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pgmxm3i0zn1fl": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -99810,6 +101725,12 @@
               "fonction": {
                 "type": "suivant"
               }
+            },
+            {
+              "id": "e-poche-pgmxm3i0zo2of",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -99841,6 +101762,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo2of": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -99871,6 +101799,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo2of": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -99924,6 +101859,12 @@
               "fonction": {
                 "type": "suivant"
               }
+            },
+            {
+              "id": "e-poche-pgmxm3i0zo2d0",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -99962,6 +101903,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo2d0": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 6
               }
             },
             "pc": {
@@ -99999,6 +101947,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo2d0": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 6
               }
             }
           },
@@ -100038,6 +101993,12 @@
               "fonction": {
                 "type": "suivant"
               }
+            },
+            {
+              "id": "e-poche-pgmxm3i0zo5ri",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -100062,6 +102023,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo5ri": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -100085,6 +102053,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo5ri": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -100136,6 +102111,12 @@
               "fonction": {
                 "type": "suivant"
               }
+            },
+            {
+              "id": "e-poche-pgmxm3i0zo1c2",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -100174,6 +102155,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo1c2": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 6
               }
             },
             "pc": {
@@ -100211,6 +102199,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo1c2": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 6
               }
             }
           },
@@ -100256,6 +102251,12 @@
               "fonction": {
                 "type": "suivant"
               }
+            },
+            {
+              "id": "e-poche-pgmxm3i0zo5a9",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -100287,6 +102288,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo5a9": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -100317,6 +102325,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo5a9": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -100362,6 +102377,12 @@
               "fonction": {
                 "type": "suivant"
               }
+            },
+            {
+              "id": "e-poche-pgmxm3i0zo2do",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -100393,6 +102414,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo2do": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -100423,6 +102451,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo2do": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -100468,6 +102503,12 @@
               "fonction": {
                 "type": "suivant"
               }
+            },
+            {
+              "id": "e-poche-pgmxm3i0zo1bj",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -100499,6 +102540,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo1bj": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 5
               }
             },
             "pc": {
@@ -100529,6 +102577,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo1bj": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 5
               }
             }
           },
@@ -100582,6 +102637,12 @@
               "fonction": {
                 "type": "suivant"
               }
+            },
+            {
+              "id": "e-poche-pgmxm3i0zo5h5",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -100620,6 +102681,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo5h5": {
+                "x": 83,
+                "y": 91.37,
+                "l": 15,
+                "h": 5.63,
+                "z": 6
               }
             },
             "pc": {
@@ -100657,6 +102725,13 @@
                 "y": 81,
                 "l": 60,
                 "h": 7
+              },
+              "e-poche-pgmxm3i0zo5h5": {
+                "x": 92.5,
+                "y": 89.85,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 6
               }
             }
           },
@@ -101054,6 +103129,9 @@
           }
         ]
       },
+      "pochette": {
+        "posee": true
+      },
       "cree": "2026-12-13T19:38:16.553Z",
       "maj": "2026-12-13T19:48:01.169Z"
     },
@@ -101256,7 +103334,10 @@
         "qechange": [],
         "pgechange": {}
       },
-      "style": "aquarelle"
+      "style": "aquarelle",
+      "pochette": {
+        "posee": true
+      }
     },
     {
       "id": "jmxqq3rni5ih",
@@ -101312,6 +103393,9 @@
         "qechange": [],
         "pgechange": {}
       },
+      "pochette": {
+        "posee": true
+      },
       "v115": true,
       "classe": {
         "etat": "concept",
@@ -101328,7 +103412,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1797964540479
+        "maj": 1797980131647
       }
     },
     {
@@ -101951,7 +104035,22 @@
         "imxyyj5os2ji",
         "imxyykkzx4fv",
         "imxyzl8hs6mc",
-        "imxyzmeve2r6"
+        "imxyzmeve2r6",
+        "imxz2zwi0hw",
+        "imxz32iam2ia",
+        "imxz3olughz",
+        "imxz4kjcg4fx",
+        "imxz4lov1c0",
+        "imxz4t5wn45j",
+        "imxz4x6yn2w3",
+        "imxz4yoc7352",
+        "i-bd-prochain-cours",
+        "i-bd-classe-quatre",
+        "imxz85nzv4ze",
+        "imxz8ob6b30j",
+        "vmxzazttn7ny",
+        "imxzb3abdjl",
+        "imxzb4e8y638"
       ],
       "adresse": null,
       "enLigne": null,
@@ -101969,8 +104068,7 @@
               "cadre": {
                 "pc": {
                   "x": 50,
-                  "y": 46,
-                  "z": 105
+                  "y": 46
                 }
               },
               "montrer": "L’image principale du jeu : la grande cour d’un vieux château d’école de magie aux tours pointues, au coucher du soleil, lumière dorée ; des grimoires volent dans le ciel comme des oiseaux ; au centre, la grande porte en bois sculpté et son heurtoir doré en forme de hibou. L’essentiel au milieu."
@@ -102021,15 +104119,6 @@
               "montrer": "Reprendre telle quelle la première image de la planche d’Adrien Le mystérieux (« De face ») : Adrien vu de face, garçon mince de 13 ans, cheveux bruns courts et bouclés, tête nue, grande cape bleu nuit à capuche baissée, écharpe violette délavée à franges (une simple écharpe, sans yeux ni bouche), tunique gris-brun, ceinture de cuir à boucle, à l’aquarelle. Aucun texte dans l’image. Placée au milieu de l’accueil, sous le sous-titre et au-dessus de la touche « Débutons le jeu ! »."
             },
             {
-              "id": "emxyzwofv427",
-              "type": "touche",
-              "texte": "Un indice ?",
-              "fonction": {
-                "type": "indice"
-              },
-              "style": "contour"
-            },
-            {
               "id": "emxz0k7r53ux",
               "type": "image",
               "image": "imxuy3zom1l6",
@@ -102038,6 +104127,52 @@
                 "type": "couleurs",
                 "boucle": true
               }
+            },
+            {
+              "id": "emxz33xs35dp",
+              "type": "image",
+              "image": "imxz3olughz",
+              "boite": {
+                "forme": "cadenas",
+                "jeu": "chiffres",
+                "n": 4,
+                "teinte": "fer",
+                "sol": [
+                  "0",
+                  "7",
+                  "2",
+                  "6"
+                ],
+                "peinte": true
+              },
+              "effet": {
+                "type": "lumiere"
+              }
+            },
+            {
+              "id": "emxz35mmh2zs",
+              "type": "touche",
+              "texte": "Touche 3",
+              "fonction": {
+                "type": "rien"
+              }
+            },
+            {
+              "id": "e-poche-pg-xj-accueil",
+              "type": "image",
+              "image": "",
+              "poche": true
+            },
+            {
+              "id": "emxz9maqi78e",
+              "type": "image",
+              "image": "imxz8ob6b30j"
+            },
+            {
+              "id": "emxzaybvx4tj",
+              "type": "image",
+              "image": "",
+              "video": true
             }
           ],
           "mises": {
@@ -102068,11 +104203,11 @@
               },
               "e-xj-acc-go": {
                 "x": 20,
-                "y": 82,
+                "y": 64.5,
                 "l": 60,
                 "h": 8,
                 "z": 4,
-                "bloque": true
+                "main": true
               },
               "emxy2mpb61eq": {
                 "x": 74,
@@ -102083,27 +104218,64 @@
                 "main": true,
                 "iy": 45.1,
                 "ix": 50.6,
-                "iz": 55,
-                "bloque": true
-              },
-              "emxyzwofv427": {
-                "x": 20,
-                "y": 84.7,
-                "l": 60,
-                "h": 6.5,
-                "z": 0,
-                "taille": 16
+                "iz": 55
               },
               "emxz0k7r53ux": {
-                "x": 68,
-                "y": 72.378,
+                "x": 64.75,
+                "y": 75.187,
                 "l": 17,
                 "h": 13.65,
-                "z": 6,
+                "z": -1,
                 "main": true,
-                "ix": 0,
-                "iy": 0,
-                "iz": 75
+                "ix": 100,
+                "iy": 3.1,
+                "iz": 75,
+                "bloque": true
+              },
+              "emxz33xs35dp": {
+                "x": 15.7,
+                "y": 94.5,
+                "l": 64.3,
+                "h": 25,
+                "z": 6,
+                "main": true
+              },
+              "emxz35mmh2zs": {
+                "x": 2.85,
+                "y": 48,
+                "l": 90,
+                "h": 6.5,
+                "taille": 18,
+                "z": 8,
+                "main": true
+              },
+              "e-poche-pg-xj-accueil": {
+                "x": 73,
+                "y": 88.813,
+                "l": 22,
+                "h": 7.5,
+                "z": 9,
+                "main": true,
+                "ix": 53.1,
+                "iy": 40
+              },
+              "emxz9maqi78e": {
+                "x": 6,
+                "y": 85.022,
+                "l": 48.35,
+                "h": 15,
+                "z": 10,
+                "main": true,
+                "ix": 59.9,
+                "iy": 45.9
+              },
+              "emxzaybvx4tj": {
+                "x": 5,
+                "y": 16.043,
+                "l": 90,
+                "h": 28,
+                "z": 11,
+                "main": true
               }
             },
             "pc": {
@@ -102147,20 +104319,51 @@
                 "iy": 84.3,
                 "main": true
               },
-              "emxyzwofv427": {
-                "x": 35,
-                "y": 96.8,
-                "l": 30,
-                "h": 6,
-                "z": 0,
-                "taille": 17
-              },
               "emxz0k7r53ux": {
+                "x": 69,
+                "y": 52,
+                "l": 8,
+                "h": 18,
+                "z": 6,
+                "main": true,
+                "ix": 0,
+                "iy": 0
+              },
+              "emxz33xs35dp": {
+                "x": 35.2,
+                "y": 46.1,
+                "l": 29.5,
+                "h": 39.7,
+                "z": 7
+              },
+              "emxz35mmh2zs": {
+                "x": 38,
+                "y": 90,
+                "l": 24,
+                "h": 8,
+                "taille": 20,
+                "z": 9
+              },
+              "e-poche-pg-xj-accueil": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 10
+              },
+              "emxz9maqi78e": {
                 "x": 30,
-                "y": 13,
+                "y": 18,
                 "l": 40,
                 "h": 42,
-                "z": 6
+                "z": 11
+              },
+              "emxzaybvx4tj": {
+                "x": 30,
+                "y": 8,
+                "l": 40,
+                "h": 42,
+                "z": 12
               }
             }
           },
@@ -102174,6 +104377,145 @@
               "son": ""
             }
           ]
+        },
+        {
+          "id": "pgmxz455k37cu",
+          "nom": "La grille du domaine",
+          "fonds": [
+            {
+              "id": "fdmxz455k338y",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "imxz4t5wn45j",
+              "imagePc": "imxz4lov1c0",
+              "montrer": "Aquarelle de conte, au crépuscule doré, papier texturé, couleurs douces et chaudes (or, miel, ambre, brun pierre, touches de bleu nuit et de violet délavé), ombres douces, jamais noires. Le TIERS DU HAUT de l’image est calme et vide : un ciel de coucher de soleil en dégradé doux, du miel au violet délavé, sans aucun objet, pour poser le titre et le texte. Dans les deux tiers du bas, au milieu, en grand, vue de face : une haute grille en fer forgé à deux battants, aux volutes arrondies, fermée au milieu par une simple chaîne de fer enroulée autour des deux barreaux centraux, SANS cadenas (le milieu de la chaîne reste dégagé). Derrière la grille, au loin et en petit, le château de l’école aux tours pointues, fenêtres éclairées, au bout d’un chemin de terre qui monte. Bien visibles, bien séparés, faciles à compter, rien ne se chevauche : 3 hiboux bruns perchés sur le haut de la grille (un à gauche, un au milieu, un à droite, bien espacés) ; 2 grimoires ouverts qui volent juste au-dessus de la grille, un de chaque côté, sous le tiers calme du ciel ; 6 lanternes accrochées aux barreaux, trois sur chaque battant, à mi-hauteur : 5 allumées d’une lumière dorée et 1 éteinte, sombre et froide (sur le battant de droite) ; 4 grosses clés anciennes dorées suspendues à la grille par des rubans violets, plus bas, deux sur chaque battant, bien espacées. Au premier plan, en bas à gauche, petits et de dos, devant la grille : Adrien (13 ans, garçon mince, cheveux bruns courts et bouclés, cape bleu nuit, écharpe violette délavée à franges, tête nue) et Lise (18 ans, grande, longs cheveux blonds lisses, cape bleu nuit, écharpe moutarde à franges, tête nue), qui ne cachent aucun objet à compter. Lumière douce de fin de jour, halos dorés autour des lanternes allumées, poussière qui scintille. Aucun chapeau, aucun cadenas, aucun texte, aucun chiffre dans l’image."
+            }
+          ],
+          "elements": [
+            {
+              "id": "emxz4752m3wp",
+              "type": "texte",
+              "style": "titre",
+              "texte": "La grille du domaine",
+              "police": "elegante",
+              "couleur": "#0f1a33"
+            },
+            {
+              "id": "emxz4752n2a6",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Le soleil se couche : la grille de l’école est fermée. Sur le cadenas, une comptine est gravée :\n\n« D’abord les hiboux perchés,\npuis les grimoires envolés,\nles lanternes allumées,\net pour finir, les clés. »",
+              "couleur": "#0f1a33"
+            },
+            {
+              "id": "emxz4752nhy",
+              "type": "image",
+              "image": "imxz32iam2ia",
+              "boite": {
+                "forme": "cadenas",
+                "jeu": "chiffres",
+                "n": 4,
+                "sol": [
+                  "3",
+                  "2",
+                  "5",
+                  "4"
+                ],
+                "teinte": "or",
+                "modele": {
+                  "id": "imxz32iam2ia",
+                  "forme": "cadenas",
+                  "n": 4
+                },
+                "peinte": true,
+                "peintes": {
+                  "cadenas|4|or": "imxz32iam2ia"
+                }
+              }
+            },
+            {
+              "id": "e-poche-pgmxz455k37cu",
+              "type": "image",
+              "image": "",
+              "poche": true
+            }
+          ],
+          "mises": {
+            "tel": {
+              "emxz4752m3wp": {
+                "y": 2,
+                "z": 1,
+                "ia": true,
+                "x": 5,
+                "l": 90,
+                "h": 8,
+                "taille": 38,
+                "align": "center"
+              },
+              "emxz4752n2a6": {
+                "x": 6,
+                "y": 12,
+                "l": 88,
+                "h": 14,
+                "z": 2,
+                "ia": true,
+                "taille": 18,
+                "align": "center"
+              },
+              "emxz4752nhy": {
+                "x": 26.15,
+                "y": 73,
+                "l": 47.7,
+                "h": 18.6,
+                "z": 3,
+                "main": true
+              },
+              "e-poche-pgmxz455k37cu": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
+              }
+            },
+            "pc": {
+              "emxz4752m3wp": {
+                "y": 2,
+                "z": 1,
+                "ia": true,
+                "x": 10,
+                "l": 80,
+                "h": 10,
+                "taille": 58,
+                "align": "center"
+              },
+              "emxz4752n2a6": {
+                "x": 6,
+                "y": 14,
+                "l": 88,
+                "h": 14,
+                "z": 2,
+                "ia": true,
+                "taille": 22,
+                "align": "center"
+              },
+              "emxz4752nhy": {
+                "x": 75,
+                "y": 51,
+                "l": 21.9,
+                "h": 29.5,
+                "z": 3,
+                "main": true
+              },
+              "e-poche-pgmxz455k37cu": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
+              }
+            }
+          }
         },
         {
           "id": "pgmxs3xk6o22e",
@@ -102190,14 +104532,6 @@
           ],
           "elements": [
             {
-              "id": "emxs3ycpy5pu",
-              "type": "image",
-              "image": "i-acc-porte",
-              "video": true,
-              "montrer": "Durée : 48 s (6 plans de 8 s). Univers : vieux château médiéval d'école de magie, illustration de conte de fées peinte à la main, façon beau livre d'images ; tours pointues, escaliers de pierre, vitraux éclairés à la bougie, grimoires qui volent comme des oiseaux, chaudron qui fume à une fenêtre ; couleurs or, miel, ambre, brun pierre, touches de bleu nuit, violet délavé et pourpre ; ombres douces jamais noires ; rien de moderne. Personnages (allure fixe) : Lise, 18 ans, grande jeune fille souriante aux longs cheveux blonds, robe bleu nuit, écharpe dorée, baguette glissée derrière l'oreille. Adrien, 13 ans, garçon mince aux cheveux bruns en bataille et aux grands yeux rêveurs, robe bleu nuit un peu trop grande, écharpe violette délavée, rapiécée (l’écharpe ne bouge jamais toute seule). Plan 1 (0–8 s) : ciel d'orage, gros nuages bleu nuit et violet délavé, éclairs dorés, pluie fine qui scintille ; la caméra plonge doucement à travers les nuages ; seulement le bruit du tonnerre et de la pluie. Plan 2 (8–16 s) : on sort des nuages ; en bas, le château sur sa colline, tours pointues, fenêtres et vitraux qui brillent d'une lumière chaude et dorée malgré la pluie ; la caméra descend en spirale. Plan 3 (16–24 s) : on fait le tour du château en vol : grimoires volants qui s'abritent sous un toit, fenêtre ronde d'une tour, serre en verre, la cour pavée, chaudron qui fume derrière une fenêtre ; la caméra descend vers l'allée pavée qui mène à la grande porte. Plan 4 (24–32 s) : de face, assez loin, sur l'allée mouillée, Lise et Adrien marchent vers la porte (vers la caméra), bien reconnaissables ; Adrien retient son écharpe d'une main contre le vent. Lise : « Ça y est, Adrien, on est arrivés ! Même sous l'orage, il brille, notre château. » Adrien : « La pluie tombe, le tonnerre gronde, mais c'est le plus beau château du monde ! » Lise : « Tu parles en rimes, maintenant ? Toi qui oubliais même ta baguette ! » Plan 5 (32–40 s) : la caméra tourne lentement autour d'eux pendant qu'ils marchent, passe à côté d'eux et se place derrière ; le tonnerre s'éloigne, la pluie devient plus douce. Adrien : « Les vacances m'ont fait du bien… je t'expliquerai demain ! » Lise, en riant : « Toi, tu me caches quelque chose ! » Plan 6 (40–48 s) : de dos, Lise et Adrien devant la grande porte en bois sculpté, immense et FERMÉE ; le heurtoir doré en forme de hibou dort, les yeux clos ; une lueur dorée passe sous la porte. Lise : « La grande porte… Elle ne s'ouvre pas comme ça, tu sais. » Adrien : « Le hibou dort, parlons tout bas, pour entrer, il faut savoir quoi ! » Lise lève la main vers le heurtoir ; la porte reste fermée. Fin.",
-              "son": true
-            },
-            {
               "id": "emxs483io2z7",
               "type": "texte",
               "style": "normal",
@@ -102212,18 +104546,21 @@
               },
               "couleur": "#1b5e74",
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pgmxs3xk6o22e",
+              "type": "image",
+              "image": "",
+              "poche": true
+            },
+            {
+              "id": "emxzagc3v6ln",
+              "type": "image",
+              "image": "i-xl-classe-m5-1-jour"
             }
           ],
           "mises": {
             "tel": {
-              "emxs3ycpy5pu": {
-                "x": -0.5,
-                "y": 29.5,
-                "l": 101,
-                "h": 34,
-                "z": 0,
-                "main": true
-              },
               "emxs483io2z7": {
                 "x": 6,
                 "y": 5.5,
@@ -102240,17 +104577,25 @@
                 "h": 7,
                 "z": 2,
                 "ia": true
+              },
+              "e-poche-pgmxs3xk6o22e": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
+              },
+              "emxzagc3v6ln": {
+                "x": 5,
+                "y": 4,
+                "l": 90,
+                "h": 28,
+                "z": 4,
+                "ix": 53.1,
+                "iy": 42.8
               }
             },
             "pc": {
-              "emxs3ycpy5pu": {
-                "x": 10.5,
-                "y": 15,
-                "l": 80.5,
-                "h": 73,
-                "z": 0,
-                "main": true
-              },
               "emxs483io2z7": {
                 "x": 37.25,
                 "y": 1.5,
@@ -102267,6 +104612,20 @@
                 "h": 5.5,
                 "z": 2,
                 "main": true
+              },
+              "e-poche-pgmxs3xk6o22e": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
+              },
+              "emxzagc3v6ln": {
+                "x": 30,
+                "y": 8,
+                "l": 40,
+                "h": 42,
+                "z": 4
               }
             }
           }
@@ -102403,6 +104762,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-hibou",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -102530,6 +104895,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-hibou": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -102650,6 +105022,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-hibou": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -105982,6 +108361,12 @@
                   "h": 16.69
                 }
               ]
+            },
+            {
+              "id": "e-poche-pg-xj-porte",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -106035,6 +108420,13 @@
                 "h": 42,
                 "z": 3,
                 "main": true
+              },
+              "e-poche-pg-xj-porte": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -106087,6 +108479,13 @@
                 "h": 86,
                 "z": 3,
                 "ia": true
+              },
+              "e-poche-pg-xj-porte": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -106177,6 +108576,12 @@
               "id": "bloc-f-pf-xj-gaspard",
               "type": "bloc",
               "bloc": "f-pf-xj-gaspard"
+            },
+            {
+              "id": "e-poche-pg-xj-persos",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -106258,6 +108663,13 @@
                 "l": 43,
                 "h": 31,
                 "taille": 13
+              },
+              "e-poche-pg-xj-persos": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 4
               }
             },
             "pc": {
@@ -106335,6 +108747,13 @@
                 "l": 19.5,
                 "h": 36,
                 "taille": 14
+              },
+              "e-poche-pg-xj-persos": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 4
               }
             }
           },
@@ -106416,6 +108835,12 @@
               "delai": 3.3000000000000003,
               "duree": 1,
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pg-xj-comete",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -106453,6 +108878,13 @@
                 "h": 7,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-comete": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -106489,6 +108921,13 @@
                 "h": 9,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-comete": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -106626,6 +109065,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-ronde",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -106747,6 +109192,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-ronde": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -106867,6 +109319,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-ronde": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -109280,6 +111739,12 @@
               "delai": 3.3000000000000003,
               "duree": 1,
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pg-xj-escaliers",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -109317,6 +111782,13 @@
                 "h": 7,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-escaliers": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -109353,6 +111825,13 @@
                 "h": 9,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-escaliers": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -109490,6 +111969,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-defi",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -109611,6 +112096,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-defi": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -109731,6 +112223,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-defi": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -112111,6 +114610,12 @@
               "delai": 3.3000000000000003,
               "duree": 1,
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pg-xj-bureau",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -112148,6 +114653,13 @@
                 "h": 7,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-bureau": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -112184,6 +114696,13 @@
                 "h": 9,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-bureau": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -112321,6 +114840,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-registre",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -112442,6 +114967,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-registre": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -112562,6 +115094,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-registre": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -115179,6 +117718,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-bal",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -115356,6 +117901,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-bal": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -115532,6 +118084,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-bal": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -118201,6 +120760,12 @@
               "delai": 3.3000000000000003,
               "duree": 1,
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pg-xj-cours",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -118238,6 +120803,13 @@
                 "h": 7,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-cours": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -118274,6 +120846,13 @@
                 "h": 9,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-cours": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -118411,6 +120990,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-chaudron",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -118532,6 +121117,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-chaudron": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -118652,6 +121244,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-chaudron": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -121134,6 +123733,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-devoirs",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -121255,6 +123860,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-devoirs": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -121375,6 +123987,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-devoirs": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -123780,6 +126399,12 @@
               "delai": 3.3000000000000003,
               "duree": 1,
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pg-xj-gaspard",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -123817,6 +126442,13 @@
                 "h": 7,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-gaspard": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -123853,6 +126485,13 @@
                 "h": 9,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-gaspard": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -123990,6 +126629,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-blagues",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -124111,6 +126756,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-blagues": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -124231,6 +126883,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-blagues": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -126640,6 +129299,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-portraits",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -126761,6 +129426,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-portraits": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -126881,6 +129553,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-portraits": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -128356,6 +131035,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-grenier",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -128485,6 +131170,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-grenier": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -128613,6 +131305,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-grenier": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -131046,6 +133745,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-malle",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -131167,6 +133872,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-malle": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -131287,6 +133999,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-malle": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -133642,6 +136361,12 @@
               "delai": 3.3000000000000003,
               "duree": 1,
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pg-xj-biblio",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -133679,6 +136404,13 @@
                 "h": 7,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-biblio": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -133715,6 +136447,13 @@
                 "h": 9,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-biblio": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -133857,6 +136596,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-grimoires",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -133986,6 +136731,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-grimoires": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -134114,6 +136866,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-grimoires": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -136531,6 +139290,12 @@
               "delai": 3.3000000000000003,
               "duree": 1,
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pg-xj-miroirs",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -136568,6 +139333,13 @@
                 "h": 7,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-miroirs": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -136604,6 +139376,13 @@
                 "h": 9,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-miroirs": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -136741,6 +139520,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-miroir",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -136862,6 +139647,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-miroir": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -136982,6 +139774,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-miroir": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -139450,6 +142249,12 @@
               "delai": 3.3000000000000003,
               "duree": 1,
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pg-xj-balais",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -139487,6 +142292,13 @@
                 "h": 7,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-balais": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -139523,6 +142335,13 @@
                 "h": 9,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-balais": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -139660,6 +142479,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-match",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -139781,6 +142606,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-match": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -139901,6 +142733,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-match": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -142309,6 +145148,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-insomnie",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -142430,6 +145275,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-insomnie": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -142550,6 +145402,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-insomnie": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -144951,6 +147810,12 @@
               "delai": 3.3000000000000003,
               "duree": 1,
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pg-xj-serre",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -144988,6 +147853,13 @@
                 "h": 7,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-serre": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -145024,6 +147896,13 @@
                 "h": 9,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-serre": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -145174,6 +148053,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-mandragores",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -145303,6 +148188,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-mandragores": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -145431,6 +148323,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-mandragores": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -147919,6 +150818,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-filature",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -148040,6 +150945,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-filature": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -148160,6 +151072,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-filature": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -150573,6 +153492,12 @@
               "delai": 3.3000000000000003,
               "duree": 1,
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pg-xj-rime",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -150610,6 +153535,13 @@
                 "h": 7,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-rime": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -150646,6 +153578,13 @@
                 "h": 9,
                 "z": 1,
                 "ia": true
+              },
+              "e-poche-pg-xj-rime": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -150783,6 +153722,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-comptine",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -150904,6 +153849,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-comptine": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -151024,6 +153976,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-comptine": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -153435,6 +156394,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-histoire",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -153564,6 +156529,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-histoire": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -153692,6 +156664,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-histoire": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -156190,6 +159169,12 @@
               "id": "bloc-reponse4",
               "type": "bloc",
               "bloc": "reponse4"
+            },
+            {
+              "id": "e-poche-pg-xj-finale",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -156311,6 +159296,13 @@
                 "h": 9.5,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-finale": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 3
               }
             },
             "pc": {
@@ -156431,6 +159423,13 @@
                 "h": 10,
                 "z": 0,
                 "taille": 16
+              },
+              "e-poche-pg-xj-finale": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 3
               }
             }
           },
@@ -158902,6 +161901,12 @@
               },
               "couleur": "#1b5e74",
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pg-xj-victoire",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -158946,6 +161951,13 @@
                 "l": 36,
                 "h": 5,
                 "taille": 14
+              },
+              "e-poche-pg-xj-victoire": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 2
               }
             },
             "pc": {
@@ -158989,6 +162001,13 @@
                 "l": 12,
                 "h": 5.5,
                 "taille": 15
+              },
+              "e-poche-pg-xj-victoire": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 2
               }
             }
           },
@@ -159036,6 +162055,12 @@
               "id": "e-cr-rejouer-mxto6gco65",
               "couleur": "#1b5e74",
               "style": "flou"
+            },
+            {
+              "id": "e-poche-pgmxto6gco65",
+              "type": "image",
+              "image": "",
+              "poche": true
             }
           ],
           "mises": {
@@ -159062,6 +162087,13 @@
                 "l": 60,
                 "h": 6.5,
                 "taille": 18
+              },
+              "e-poche-pgmxto6gco65": {
+                "x": 85,
+                "y": 92.9,
+                "l": 15,
+                "h": 5.63,
+                "z": 1
               }
             },
             "pc": {
@@ -159087,6 +162119,13 @@
                 "l": 20,
                 "h": 8,
                 "taille": 20
+              },
+              "e-poche-pgmxto6gco65": {
+                "x": 93.75,
+                "y": 92.9,
+                "l": 5.5,
+                "h": 7.15,
+                "z": 1
               }
             }
           },
@@ -159795,7 +162834,8 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": ""
+            "pied": "",
+            "gid": "g-xj-adrien"
           },
           {
             "id": "pn-xj-lise",
@@ -159834,7 +162874,8 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": ""
+            "pied": "",
+            "gid": "g-xj-lise"
           },
           {
             "id": "pn-xj-jean",
@@ -159877,7 +162918,8 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": ""
+            "pied": "",
+            "gid": "g-xj-jean"
           },
           {
             "id": "pn-xj-karine",
@@ -159916,7 +162958,8 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": ""
+            "pied": "",
+            "gid": "g-xj-karine"
           },
           {
             "id": "pn-xj-chapeau",
@@ -159937,7 +162980,8 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": ""
+            "pied": "",
+            "gid": "g-xj-chapeau"
           },
           {
             "id": "pn-xj-gaspard",
@@ -159958,7 +163002,8 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": ""
+            "pied": "",
+            "gid": "g-xj-gaspard"
           }
         ],
         "vidchange": [
@@ -160021,6 +163066,14 @@
               ]
             },
             "annul": "a1"
+          },
+          {
+            "qui": "ia",
+            "texte": "Voici 2 images : elles viennent d’arriver.",
+            "photos": [
+              "imxzb3abdjl",
+              "imxzb4e8y638"
+            ]
           }
         ],
         "pechange": [
@@ -160094,6 +163147,13 @@
               "imxxuolja7e5",
               "imxxupp3eu",
               "imxxvtuof1xh"
+            ]
+          },
+          {
+            "qui": "ia",
+            "texte": "Voici « Adrien Le mystérieux — Il rêvasse » : elle vient d’arriver.",
+            "photos": [
+              "imxz8ob6b30j"
             ]
           }
         ],
@@ -160363,6 +163423,290 @@
               },
               "annul": "a1"
             }
+          ],
+          "pgmxz455k37cu": [
+            {
+              "qui": "moi",
+              "texte": "Cette page vient juste après l’accueil. Appelle-la « La grille du domaine » : Adrien et Lise arrivent devant la grille en fer forgé de l’école, au crépuscule, fermée par un gros cadenas au dragon. Construis l’énigme : le joueur trouve le code à 4 chiffres en comptant des choses dans l’image du fond (des hiboux, des lanternes allumées…), et une petite comptine lui donne l’ordre. Écris le titre, la comptine (courte), le storyboard du fond, et pose la boîte à solutions : un cadenas à chiffres."
+            },
+            {
+              "qui": "ia",
+              "texte": "C’est posé : la page s’appelle « La grille du domaine », avec sa comptine et un cadenas à 4 chiffres qui s’ouvre sur **3254** (3 hiboux, 2 grimoires, 5 lanternes allumées, 4 clés). La lanterne éteinte est un petit piège : la comptine ne compte que celles « qui brillent ». Le fond reste à peindre d’après son storyboard (environ 1 min, ~0,07 $).",
+              "prop": {
+                "ops": [
+                  {
+                    "op": "tableau",
+                    "titre": "Tableau 15",
+                    "champ": "titre",
+                    "valeur": "La grille du domaine"
+                  },
+                  {
+                    "op": "ajouter_element",
+                    "sorte": "titre",
+                    "texte": "La grille du domaine"
+                  },
+                  {
+                    "op": "ajouter_element",
+                    "sorte": "texte",
+                    "texte": "Le soleil se couche. Adrien et Lise arrivent devant la grande grille de l’école… fermée par un gros cadenas au dragon. Gravée sur le cadenas, une petite comptine :\n\n« Les hiboux qui veillent en premier,\npuis les grimoires qui volent dans l’air,\nles lanternes qui brillent, sans te tromper,\net enfin les clés du grand fer. »"
+                  },
+                  {
+                    "op": "storyboard",
+                    "id": "fond",
+                    "valeur": "Aquarelle de conte, au crépuscule doré. Au milieu, en grand : une haute grille en fer forgé à deux battants, fermée par un gros cadenas doré en forme de tête de dragon. Derrière, au loin, le château de l’école aux tours pointues, fenêtres éclairées. Bien visibles et bien séparés, faciles à compter : 3 hiboux bruns perchés en haut de la grille (un à gauche, un au milieu, un à droite) ; 2 grimoires ouverts qui volent dans le ciel orangé ; 6 lanternes accrochées aux barreaux, 5 allumées d’une lumière dorée et 1 éteinte, sombre ; 4 grosses clés anciennes dorées suspendues à la grille par des rubans. Devant la grille, de dos ou de trois quarts : Adrien (13 ans, garçon mince, cheveux bruns courts et bouclés, cape bleu nuit, écharpe violette à franges, tête nue) et Lise (18 ans, grande, longs cheveux blonds lisses, cape bleu nuit, écharpe moutarde, tête nue). Aucun chapeau, aucun texte, aucun chiffre dans l’image."
+                  },
+                  {
+                    "op": "boite",
+                    "objet": "cadenas",
+                    "signes": "chiffres",
+                    "solution": [
+                      "3",
+                      "2",
+                      "5",
+                      "4"
+                    ],
+                    "matiere": "or",
+                    "ensuite": "suivant"
+                  }
+                ],
+                "contradictions": [],
+                "risque": "",
+                "etat": "fait",
+                "choix": [
+                  {
+                    "titre": "Le tableau « Tableau 15 » : titre → « La grille du domaine »",
+                    "ops": [
+                      {
+                        "op": "tableau",
+                        "titre": "Tableau 15",
+                        "champ": "titre",
+                        "valeur": "La grille du domaine"
+                      }
+                    ]
+                  },
+                  {
+                    "titre": "Ajouter un titre « La grille du domaine »",
+                    "ops": [
+                      {
+                        "op": "ajouter_element",
+                        "sorte": "titre",
+                        "texte": "La grille du domaine"
+                      }
+                    ]
+                  },
+                  {
+                    "titre": "Ajouter un texte « Le soleil se couche. Adrien et Lise arrivent devant la grande grille d… »",
+                    "ops": [
+                      {
+                        "op": "ajouter_element",
+                        "sorte": "texte",
+                        "texte": "Le soleil se couche. Adrien et Lise arrivent devant la grande grille de l’école… fermée par un gros cadenas au dragon. Gravée sur le cadenas, une petite comptine :\n\n« Les hiboux qui veillent en premier,\npuis les grimoires qui volent dans l’air,\nles lanternes qui brillent, sans te tromper,\net enfin les clés du grand fer. »"
+                      }
+                    ]
+                  },
+                  {
+                    "titre": "Le storyboard « Aquarelle de conte, au crépuscule doré. Au milieu, en grand : une haut… »",
+                    "ops": [
+                      {
+                        "op": "storyboard",
+                        "id": "fond",
+                        "valeur": "Aquarelle de conte, au crépuscule doré. Au milieu, en grand : une haute grille en fer forgé à deux battants, fermée par un gros cadenas doré en forme de tête de dragon. Derrière, au loin, le château de l’école aux tours pointues, fenêtres éclairées. Bien visibles et bien séparés, faciles à compter : 3 hiboux bruns perchés en haut de la grille (un à gauche, un au milieu, un à droite) ; 2 grimoires ouverts qui volent dans le ciel orangé ; 6 lanternes accrochées aux barreaux, 5 allumées d’une lumière dorée et 1 éteinte, sombre ; 4 grosses clés anciennes dorées suspendues à la grille par des rubans. Devant la grille, de dos ou de trois quarts : Adrien (13 ans, garçon mince, cheveux bruns courts et bouclés, cape bleu nuit, écharpe violette à franges, tête nue) et Lise (18 ans, grande, longs cheveux blonds lisses, cape bleu nuit, écharpe moutarde, tête nue). Aucun chapeau, aucun texte, aucun chiffre dans l’image."
+                      }
+                    ]
+                  },
+                  {
+                    "titre": "Une boîte à solutions : Cadenas, 4 chiffres ; sa solution : 3, 2, 5, 4",
+                    "ops": [
+                      {
+                        "op": "boite",
+                        "objet": "cadenas",
+                        "signes": "chiffres",
+                        "solution": [
+                          "3",
+                          "2",
+                          "5",
+                          "4"
+                        ],
+                        "matiere": "or",
+                        "ensuite": "suivant"
+                      }
+                    ]
+                  }
+                ],
+                "choisi": 0,
+                "reps": {
+                  "0": true,
+                  "1": true,
+                  "2": true,
+                  "3": true,
+                  "4": true
+                },
+                "titre": "Fait : Le tableau « Tableau 15 » : titre → « La grille du domaine » ; Ajouter un titre « La grille du domaine » ; Ajouter un texte « Le soleil se couche. Adrien et Lise arrivent devant la grande grille d… » ; Le storyboard « Aquarelle de conte, au crépuscule doré. Au milieu, en grand : une haut… » ; Une boîte à solutions : Cadenas, 4 chiffres ; sa solution : 3, 2, 5, 4",
+                "faits": [
+                  "Le tableau « Tableau 15 » : titre (et sa page)",
+                  "« La grille du domaine » : un titre",
+                  "« La grille du domaine » : un texte",
+                  "« La grille du domaine » : le storyboard du fond",
+                  "« La grille du domaine » : une boîte à solutions (Cadenas, 4 chiffres) ; sa solution : 3, 2, 5, 4"
+                ]
+              },
+              "annul": "a1"
+            },
+            {
+              "qui": "moi",
+              "texte": "Très bien. Refais la comptine plus courte (4 petites lignes, avec juste une phrase d’introduction), et le storyboard du fond d’après tes règles : la grille au milieu, fermée par une simple chaîne (pas de cadenas peint : la boîte est posée dessus), les hiboux, les grimoires, les lanternes et les clés bien séparés, le haut de l’image calme pour le titre et le texte. Puis propose de le peindre."
+            },
+            {
+              "qui": "ia",
+              "texte": "C’est posé : une phrase d’introduction et une comptine en quatre petites lignes, toujours dans le même ordre (code **3254**). La lanterne éteinte reste un petit piège. Le fond est récrit : la grille au milieu, fermée par une simple chaîne, les objets à compter bien séparés, et le haut de l’image laissé calme pour le titre et le texte.\n\nJe te propose de peindre ce fond maintenant : environ 1 min, ~0,07 $.",
+              "prop": {
+                "ops": [
+                  {
+                    "op": "texte_page",
+                    "id": "emxz4752n2a6",
+                    "valeur": "Le soleil se couche : la grille de l’école est fermée. Sur le cadenas, une comptine est gravée :\n\n« D’abord les hiboux perchés,\npuis les grimoires envolés,\nles lanternes allumées,\net pour finir, les clés. »"
+                  },
+                  {
+                    "op": "storyboard",
+                    "id": "fond",
+                    "valeur": "Aquarelle de conte, au crépuscule doré, papier texturé, couleurs douces et chaudes (or, miel, ambre, brun pierre, touches de bleu nuit et de violet délavé), ombres douces, jamais noires. Le TIERS DU HAUT de l’image est calme et vide : un ciel de coucher de soleil en dégradé doux, du miel au violet délavé, sans aucun objet, pour poser le titre et le texte. Dans les deux tiers du bas, au milieu, en grand, vue de face : une haute grille en fer forgé à deux battants, aux volutes arrondies, fermée au milieu par une simple chaîne de fer enroulée autour des deux barreaux centraux, SANS cadenas (le milieu de la chaîne reste dégagé). Derrière la grille, au loin et en petit, le château de l’école aux tours pointues, fenêtres éclairées, au bout d’un chemin de terre qui monte. Bien visibles, bien séparés, faciles à compter, rien ne se chevauche : 3 hiboux bruns perchés sur le haut de la grille (un à gauche, un au milieu, un à droite, bien espacés) ; 2 grimoires ouverts qui volent juste au-dessus de la grille, un de chaque côté, sous le tiers calme du ciel ; 6 lanternes accrochées aux barreaux, trois sur chaque battant, à mi-hauteur : 5 allumées d’une lumière dorée et 1 éteinte, sombre et froide (sur le battant de droite) ; 4 grosses clés anciennes dorées suspendues à la grille par des rubans violets, plus bas, deux sur chaque battant, bien espacées. Au premier plan, en bas à gauche, petits et de dos, devant la grille : Adrien (13 ans, garçon mince, cheveux bruns courts et bouclés, cape bleu nuit, écharpe violette délavée à franges, tête nue) et Lise (18 ans, grande, longs cheveux blonds lisses, cape bleu nuit, écharpe moutarde à franges, tête nue), qui ne cachent aucun objet à compter. Lumière douce de fin de jour, halos dorés autour des lanternes allumées, poussière qui scintille. Aucun chapeau, aucun cadenas, aucun texte, aucun chiffre dans l’image."
+                  }
+                ],
+                "contradictions": [],
+                "risque": "",
+                "etat": "fait",
+                "choix": [
+                  {
+                    "titre": "Le texte « Le soleil se couche : la grille de l’école est fermée. Sur le cadenas,… »",
+                    "ops": [
+                      {
+                        "op": "texte_page",
+                        "id": "emxz4752n2a6",
+                        "valeur": "Le soleil se couche : la grille de l’école est fermée. Sur le cadenas, une comptine est gravée :\n\n« D’abord les hiboux perchés,\npuis les grimoires envolés,\nles lanternes allumées,\net pour finir, les clés. »"
+                      }
+                    ]
+                  },
+                  {
+                    "titre": "Le storyboard « Aquarelle de conte, au crépuscule doré, papier texturé, couleurs douce… »",
+                    "ops": [
+                      {
+                        "op": "storyboard",
+                        "id": "fond",
+                        "valeur": "Aquarelle de conte, au crépuscule doré, papier texturé, couleurs douces et chaudes (or, miel, ambre, brun pierre, touches de bleu nuit et de violet délavé), ombres douces, jamais noires. Le TIERS DU HAUT de l’image est calme et vide : un ciel de coucher de soleil en dégradé doux, du miel au violet délavé, sans aucun objet, pour poser le titre et le texte. Dans les deux tiers du bas, au milieu, en grand, vue de face : une haute grille en fer forgé à deux battants, aux volutes arrondies, fermée au milieu par une simple chaîne de fer enroulée autour des deux barreaux centraux, SANS cadenas (le milieu de la chaîne reste dégagé). Derrière la grille, au loin et en petit, le château de l’école aux tours pointues, fenêtres éclairées, au bout d’un chemin de terre qui monte. Bien visibles, bien séparés, faciles à compter, rien ne se chevauche : 3 hiboux bruns perchés sur le haut de la grille (un à gauche, un au milieu, un à droite, bien espacés) ; 2 grimoires ouverts qui volent juste au-dessus de la grille, un de chaque côté, sous le tiers calme du ciel ; 6 lanternes accrochées aux barreaux, trois sur chaque battant, à mi-hauteur : 5 allumées d’une lumière dorée et 1 éteinte, sombre et froide (sur le battant de droite) ; 4 grosses clés anciennes dorées suspendues à la grille par des rubans violets, plus bas, deux sur chaque battant, bien espacées. Au premier plan, en bas à gauche, petits et de dos, devant la grille : Adrien (13 ans, garçon mince, cheveux bruns courts et bouclés, cape bleu nuit, écharpe violette délavée à franges, tête nue) et Lise (18 ans, grande, longs cheveux blonds lisses, cape bleu nuit, écharpe moutarde à franges, tête nue), qui ne cachent aucun objet à compter. Lumière douce de fin de jour, halos dorés autour des lanternes allumées, poussière qui scintille. Aucun chapeau, aucun cadenas, aucun texte, aucun chiffre dans l’image."
+                      }
+                    ]
+                  }
+                ],
+                "choisi": 0,
+                "reps": {
+                  "0": true,
+                  "1": true
+                },
+                "titre": "Fait : Le texte « Le soleil se couche : la grille de l’école est fermée. Sur le cadenas,… » ; Le storyboard « Aquarelle de conte, au crépuscule doré, papier texturé, couleurs douce… »",
+                "faits": [
+                  "« La grille du domaine » : le texte « Le soleil se couche : la grille de l’école est fer… »",
+                  "« La grille du domaine » : le storyboard du fond"
+                ]
+              },
+              "annul": "a1"
+            },
+            {
+              "qui": "ia",
+              "texte": "✓ J’ai joué ta page comme un joueur : la réponse 3, 2, 5, 4 s’y trouve bien. On suit l'ordre de la comptine : 3 hiboux perchés, 2 grimoires volants, 5 lanternes allumées (la sixième, à droite, est éteinte) et 4 clés dorées, ce qui donne 3254.\n\nÀ améliorer : La lanterne éteinte tout à droite est le piège : si on compte toutes les lanternes, on obtient 6 au lieu de 5. Le gros maillon de chaîne au centre n'est pas une clé et ne compte pas."
+            },
+            {
+              "qui": "moi",
+              "texte": "Le titre et le texte se lisent mal sur le ciel rose : mets-les en bleu nuit très foncé, et le texte un peu plus grand."
+            },
+            {
+              "qui": "ia",
+              "texte": "C’est posé : le titre et le texte passent en bleu nuit très foncé, et le texte est un peu plus grand. Trois teintes à comparer : regarde-les sur le téléphone, de la plus profonde à la plus douce.\n\nChoix 1 : bleu nuit d’encre (#0f1a33)\nChoix 2 : bleu nuit profond (#141c3a)\nChoix 3 : bleu nuit un peu plus doux (#1a2547)\n\n(L’atelier) Rien n’est encore fait : dis Oui à ce que tu gardes, puis « Vas-y » (ou « Accepter »).",
+              "prop": {
+                "ops": [
+                  {
+                    "op": "allure",
+                    "id": "emxz4752m3wp",
+                    "couleur": "#0f1a33"
+                  },
+                  {
+                    "op": "allure",
+                    "id": "emxz4752n2a6",
+                    "couleur": "#0f1a33",
+                    "taille": 22
+                  }
+                ],
+                "contradictions": [],
+                "risque": "",
+                "etat": "fait",
+                "choix": [
+                  {
+                    "titre": "Choix 1 : bleu nuit d’encre (#0f1a33)",
+                    "ops": [
+                      {
+                        "op": "allure",
+                        "id": "emxz4752m3wp",
+                        "couleur": "#0f1a33"
+                      },
+                      {
+                        "op": "allure",
+                        "id": "emxz4752n2a6",
+                        "couleur": "#0f1a33",
+                        "taille": 22
+                      }
+                    ]
+                  },
+                  {
+                    "titre": "Choix 2 : bleu nuit profond (#141c3a)",
+                    "ops": [
+                      {
+                        "op": "allure",
+                        "id": "emxz4752m3wp",
+                        "couleur": "#141c3a"
+                      },
+                      {
+                        "op": "allure",
+                        "id": "emxz4752n2a6",
+                        "couleur": "#141c3a",
+                        "taille": 22
+                      }
+                    ]
+                  },
+                  {
+                    "titre": "Choix 3 : bleu nuit un peu plus doux (#1a2547)",
+                    "ops": [
+                      {
+                        "op": "allure",
+                        "id": "emxz4752m3wp",
+                        "couleur": "#1a2547"
+                      },
+                      {
+                        "op": "allure",
+                        "id": "emxz4752n2a6",
+                        "couleur": "#1a2547",
+                        "taille": 22
+                      }
+                    ]
+                  }
+                ],
+                "choisi": 0,
+                "unSeul": true,
+                "reps": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "titre": "Fait : Choix 1 : bleu nuit d’encre (#0f1a33)",
+                "faits": [
+                  "« La grille du domaine » : le titre « La grille du domaine » : la couleur des lettres",
+                  "« La grille du domaine » : « Le soleil se couche : la grille de… » : la couleur des lettres, la taille 22"
+                ]
+              },
+              "annul": "a1"
+            },
+            {
+              "qui": "ia",
+              "texte": "✓ J’ai joué ta page comme un joueur : la réponse 3, 2, 5, 4 s’y trouve bien. Dans l’ordre de la comptine : 3 hiboux perchés sur la grille (à gauche, au centre et à droite), 2 grimoires qui volent au-dessus des piliers (un à gauche, un à droite), 5 lanternes allumées (les 3 de gauche et les 2 suivantes à droite ; la 6e, tout à droite, est éteinte) et 4 clés dorées suspendues sous des rubans violets (2 à gauche, 2 à droite).\n\nÀ améliorer : La lanterne tout à droite est éteinte et ne compte donc pas (6 lanternes au total). La chaîne et le cadenas au centre de la grille ne sont pas des clés. La partie basse de la grille est en partie cachée par les deux enfants et par l’objet à code : un objet éventuel à ces endroits ne se compte pas."
+            }
           ]
         }
       },
@@ -160450,13 +163794,8 @@
         }
       ],
       "pochette": {
-        "logo": {
-          "x": 96.5,
-          "y": 92.9,
-          "taille": 40,
-          "cache": false,
-          "bloque": false
-        }
+        "posee": true,
+        "couleur": "auto"
       },
       "flowEtat": {
         "f-pg-xj-porte~el-e-xj-porte-video": {
@@ -204209,7 +207548,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-22T18:15:40.988Z",
+      "maj": "2026-12-22T23:00:30.647Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -204357,7 +207696,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1797962700414,
+        "maj": 1797980132284,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -210184,6 +213523,26 @@
       "vignette": "images/imxv06tze6yd-v.webp"
     },
     {
+      "id": "imxzb3abdjl",
+      "nom": "Devant la porte de l’école — 1. La porte — Midi",
+      "type": "photo",
+      "fichier": "images/imxzb3abdjl.webp",
+      "sha": "c33cb57482b16cb028f48e9fc870c0d503fa69a3",
+      "vignette": "images/imxzb3abdjl-v.webp",
+      "chapitre": "ch-xl-porte",
+      "source": "ChatGPT (GPT Image)"
+    },
+    {
+      "id": "imxzb4e8y638",
+      "nom": "Devant la porte de l’école — 2. Tourné à droite — Midi",
+      "type": "photo",
+      "fichier": "images/imxzb4e8y638.webp",
+      "sha": "12445a1d1eedaf9c7a6ebceef1e01b8896ad9971",
+      "vignette": "images/imxzb4e8y638-v.webp",
+      "chapitre": "ch-xl-porte",
+      "source": "ChatGPT (GPT Image)"
+    },
+    {
       "id": "i-xl-classe-360-maquette",
       "nom": "La salle de classe — 360° — Jour",
       "type": "photo",
@@ -211635,7 +214994,8 @@
       "fichier": "images/imxxumbj331g.webp",
       "sha": "19a353642f2cf004ba75f03ec506db47550bcd19",
       "chapitre": "ch-xl-lieux",
-      "vignette": "images/imxxumbj331g-v.webp"
+      "vignette": "images/imxxumbj331g-v.webp",
+      "pageDe": "pg-xj-accueil"
     },
     {
       "id": "imxxuni5we8",
@@ -212461,6 +215821,182 @@
       "sha": "e2291d12e21c80e39c436996dcaedaea1787ae1d",
       "chapitre": "ch-ia-photos",
       "vignette": "images/imxy14hkq3r9-v.webp"
+    },
+    {
+      "id": "imxz2zwi0hw",
+      "nom": "Boîte à solutions — Cadenas, 4 chiffres",
+      "type": "photo",
+      "fichier": "images/imxz2zwi0hw.webp",
+      "sha": "8a5dcf25b612e1472ce2f2d1440676be783eae89",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxz2zwi0hw-v.webp"
+    },
+    {
+      "id": "imxz32iam2ia",
+      "nom": "Boîte à solutions — Cadenas, 4 chiffres",
+      "type": "photo",
+      "fichier": "images/imxz32iam2ia.webp",
+      "sha": "535d0b319ad418e2e9f43f566a4836659ec10fb7",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxz32iam2ia-v.webp"
+    },
+    {
+      "id": "imxz3olughz",
+      "nom": "Boîte à solutions — Cadenas, 4 chiffres",
+      "type": "photo",
+      "fichier": "images/imxz3olughz.webp",
+      "sha": "28229417305d22033efe637ffddcc27e72ee57d8",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxz3olughz-v.webp"
+    },
+    {
+      "id": "imxz4kjcg4fx",
+      "nom": "La grille du domaine — le fond (téléphone)",
+      "type": "photo",
+      "fichier": "images/imxz4kjcg4fx.webp",
+      "sha": "9f62d70ba01f014d2a5b921e2cd7ddc98db5c8f1",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxz4kjcg4fx-v.webp"
+    },
+    {
+      "id": "imxz4t5wn45j",
+      "nom": "La grille du domaine — le fond (téléphone) — le décor autour (téléphone)",
+      "type": "photo",
+      "fichier": "images/imxz4t5wn45j.webp",
+      "sha": "4f286aa3b39866c4e5951704d2effe1ecd684982",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxz4t5wn45j-v.webp",
+      "autourDe": "imxz4kjcg4fx"
+    },
+    {
+      "id": "imxz4lov1c0",
+      "nom": "La grille du domaine — le fond (ordinateur)",
+      "type": "photo",
+      "fichier": "images/imxz4lov1c0.webp",
+      "sha": "fdd518613a9ff148f941fef9973cf1e50583f95a",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxz4lov1c0-v.webp",
+      "autourDe": "imxz4kjcg4fx"
+    },
+    {
+      "id": "imxz4x6yn2w3",
+      "nom": "Boîte à solutions — Cadenas, 5 chiffres",
+      "type": "photo",
+      "fichier": "images/imxz4x6yn2w3.webp",
+      "sha": "f5808123f0cf22e82b6a0bf6087b8eaa62fbdea4",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxz4x6yn2w3-v.webp"
+    },
+    {
+      "id": "imxz4yoc7352",
+      "nom": "Boîte à solutions — Fioles, 4 couleurs",
+      "type": "photo",
+      "fichier": "images/imxz4yoc7352.webp",
+      "sha": "7cbaed56ac1282d77b83419bacdc82fc1609ad99",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxz4yoc7352-v.webp"
+    },
+    {
+      "id": "i-bd-prochain-cours",
+      "nom": "Le prochain cours (Jean et Karine)",
+      "type": "video",
+      "fichier": "images/i-bd-prochain-cours.mp4",
+      "sha": "a1f9d93e362773a9c9fed445c180f35fcab194eb",
+      "affiche": "images/i-bd-prochain-cours.jpg",
+      "shaAffiche": "c85a836d59ab099e90db32abe0a30dec507e1054",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/i-bd-prochain-cours-v.jpg",
+      "sorteV": "bd",
+      "pageDe": "pg-xj-defi"
+    },
+    {
+      "id": "i-bd-classe-quatre",
+      "nom": "La salle de classe (les quatre personnages)",
+      "type": "video",
+      "fichier": "images/i-bd-classe-quatre.mp4",
+      "sha": "808740efb3ca92ef7a2269048bc842b3d5440d93",
+      "affiche": "images/i-bd-classe-quatre.jpg",
+      "shaAffiche": "96955516fcfb27979924083a686125383cd14e39",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/i-bd-classe-quatre-v.jpg",
+      "sorteV": "bd",
+      "pageDe": "pg-xj-cours"
+    },
+    {
+      "id": "vmxzazttn7ny",
+      "nom": "La vidéo BD de « Accueil »",
+      "type": "video",
+      "sorteV": "bd",
+      "chapitre": "chmxs62dge5i0",
+      "bd": {
+        "page": "pg-xj-accueil",
+        "sous": false,
+        "fond": "",
+        "fondVol": 0.35,
+        "maj": "mxzb03f3",
+        "salle": "ch-xl-porte",
+        "amb": "",
+        "gens": [],
+        "seqs": [],
+        "fil": [
+          {
+            "role": "user",
+            "content": "La salle : Devant la porte de l’école."
+          },
+          {
+            "role": "assistant",
+            "content": "La salle est Devant la porte de l’école.",
+            "vu": "C’est **Devant la porte de l’école**, telle qu’elle est dans le jeu : je ne la réinvente pas. Qui est dans la scène, et qu’est-ce qui se passe ?"
+          }
+        ],
+        "plans": [
+          {
+            "id": "pl9js13v",
+            "image": "",
+            "image2": "",
+            "vu": "",
+            "qui": "",
+            "dit": "",
+            "ton": "",
+            "expr": "",
+            "voix": "",
+            "voixDe": "",
+            "de": 0,
+            "a": 0,
+            "du": 0,
+            "cam": "doux",
+            "cadre": "",
+            "cote": "",
+            "sur": [],
+            "ins": false,
+            "mot": "",
+            "perime": false,
+            "verif": ""
+          }
+        ]
+      },
+      "fichier": "",
+      "affiche": "",
+      "shaAffiche": null
+    },
+    {
+      "id": "imxz85nzv4ze",
+      "nom": "La pochette du jeu",
+      "type": "photo",
+      "fichier": "images/imxz85nzv4ze.webp",
+      "sha": "3c6027a390b7f409a6cd4c210505631e24dcba93",
+      "chapitre": "ch-xl-lieux",
+      "vignette": "images/imxz85nzv4ze-v.webp"
+    },
+    {
+      "id": "imxz8ob6b30j",
+      "nom": "Adrien Le mystérieux — Il rêvasse",
+      "type": "photo",
+      "fichier": "images/imxz8ob6b30j.webp",
+      "sha": "f13f240a7af8a878be9581572feae795753842ed",
+      "chapitre": "ch-prep-pn-xj-adrien-crea",
+      "vignette": "images/imxz8ob6b30j-v.webp",
+      "remis": "2026-12-22T21:52:25.210Z"
     }
   ],
   "personnages": [
@@ -213466,7 +217002,8 @@
     "g-v12416-propre",
     "g-v12481-hall-panos",
     "g-v12484-hall-jour",
-    "g-v124208-fond-pc"
+    "g-v124208-fond-pc",
+    "g-v124221-bd"
   ],
   "tableaux": [],
   "voix": {
@@ -216171,10 +219708,15 @@
       "id": "ch-ia-photos",
       "nom": "Photos montrées à l’IA",
       "parent": ""
+    },
+    {
+      "id": "ch-prep-pn-xj-adrien-crea",
+      "nom": "Ses créations",
+      "parent": "ch-prep-pn-xj-adrien"
     }
   ],
   "utilisateurs": [],
-  "vAtelier": 145200,
+  "vAtelier": 146900,
   "chapSons": [
     {
       "id": "cs-bruitages",
