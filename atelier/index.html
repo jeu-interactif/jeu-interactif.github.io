@@ -1928,13 +1928,24 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 .bd-bas{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 16px 14px;background:#0c171366;color:#fff}.bd-bas .ligne-to{margin:0;min-width:0}.bd-bas .lib-to{white-space:nowrap}.bd-bas #bdFo{width:150px}.bd-bas .petit{white-space:nowrap}.bd-bas .liste-menu{bottom:100%;top:auto}.bd-v{flex:1}.bd-bas .bo-poser{flex:none;min-height:46px;padding:0 20px}.bd-st{display:flex;gap:6px;align-items:center;font-size:13.500px;cursor:pointer}.bd-mu{font-size:13px;color:#f3c98a}
 .vd-det{margin-top:12px}.vd-det > summary{cursor:pointer;padding:8px 2px;font-weight:600}.vd-det > summary small{opacity:.65}
 @media (max-width:1100px){.bd-ecran{height:auto;width:100%}.bd-c{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}.bd-c > *{flex:none}.bd-m2{order:0;overflow:visible}.bd-plans{order:1;flex-direction:row;overflow-x:auto}.bd-p{width:210px;flex:none}.bd-ia{order:2}.bd-ia .bo-fil{flex:none;max-height:40vh}.bd-2{grid-template-columns:1fr}.vd-pl .pl-pg{padding:0 10px 10px}}
+/* V124.223 : la création d'une nouvelle photo d'un personnage */
+.crp-case{cursor:pointer}.crp-plus{width:100%;aspect-ratio:2/3;box-sizing:border-box;border:2px dashed #f3d27a99;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;text-align:center;font-size:14.500px;line-height:1.3;color:#fff;background:#0c171333}.crp-plus b{font-size:30px}.crp-case:hover .crp-plus{background:#f3d27a22}.crp-case small{color:#f3d27a;font-weight:600}.crp-neuve{outline:3px solid #7fd6a8;outline-offset:3px;border-radius:12px}
+#crpVoile{z-index:9600}.crp-at{background:#22332d!important}.crp-c{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,38%) minmax(0,1fr);gap:16px;padding:12px 18px 18px}.crp-g{min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff}.crp-grande{flex:1;min-height:0;width:100%;display:grid;place-items:center;background:#6f7b77;border-radius:16px;overflow:hidden}.crp-grande img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;min-height:0}.crp-g > small{font-size:13px;opacity:.85;text-align:center}.crp-t{margin:2px 0 0;font-size:13px;opacity:.75;align-self:flex-start}.crp-es{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;width:100%;flex:none}.crp-es::-webkit-scrollbar{display:none}.crp-es button{flex:none;width:54px;height:80px;border-radius:9px;border:2px solid transparent;background:#6f7b77;padding:2px;cursor:pointer}.crp-es button[aria-pressed=true]{border-color:#7fd6a8}.crp-es img{width:100%;height:100%;object-fit:contain}.crp-g .bo-poser{flex:none;min-height:46px;width:100%}
+.crp-prop{margin-top:10px;padding:11px 13px;border-radius:12px;background:#0c171399;border:1px solid #f3d27a55}.crp-prop p{margin:5px 0 10px;font-size:14px;opacity:.85}.crp-im{margin:0;display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:#0c171399}.crp-im > button{flex:none;width:170px;height:250px;border:0;border-radius:12px;background:#6f7b77;padding:4px;cursor:zoom-in}.crp-im img{width:100%;height:100%;object-fit:contain}.crp-im figcaption{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}.crp-im figcaption b{font:600 22px 'Cormorant Garamond',serif}.crp-im figcaption p{margin:0;font-size:14px;opacity:.88}.crp-im .bo-poser{min-height:44px;padding:0 20px;flex:none}.crp-ok{color:#7fd6a8;font-weight:600}.crp-en{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;background:#0c171399}.crp-en .bat-tour{position:static;flex:none;width:30px;height:30px;margin:0;border-width:3px}
+@media (max-width:900px){.crp-c{display:flex;flex-direction:column;padding:10px}.crp-g{flex:none}.crp-grande{flex:none;height:26vh}.crp-ia{flex:1;min-height:0}.crp-im > button{width:110px;height:165px}.crp-g .bo-poser{display:none}}
+#crpVoile .pl-haut{flex-wrap:nowrap;align-items:center;height:56px;box-sizing:border-box;padding:8px 18px 4px}#crpVoile .pl-haut h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.25}#crpVoile .pl-haut button{flex:none}#crpVoile .crp-ia .bo-fil{flex:1;max-height:none;min-height:0}
+@media (max-width:900px){#crpVoile .pl-haut h2{font-size:22px}.crp-grande{height:17vh}.crp-t{display:none}.crp-es button{width:40px;height:56px}.crp-c{gap:8px}}
+/* V124.223 : les planches ne bougent plus */
+#plancheVoile .pl-haut,#vdVoile .pl-haut{flex-wrap:nowrap;align-items:center;height:56px;box-sizing:border-box;padding:8px 18px 4px}#plancheVoile .pl-haut h2,#vdVoile .pl-haut h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25;min-width:0;flex:0 1 auto}#plancheVoile .pl-haut small,#vdVoile .pl-haut small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#plancheVoile .pl-haut button,#vdVoile .pl-haut button{flex:none}
+#plancheVoile .pl-corps,#vdVoile .pl-corps{scrollbar-gutter:stable}.pl-pied{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 18px 11px;background:#2a3431;color:#fff}.pl-pied .pl-dems{margin:0!important}.pl-pied .pl-perime{margin:0 8px 0 0}
+@media (max-width:700px){#plancheVoile .pl-haut small,#vdVoile .pl-haut small{display:none}#plancheVoile .pl-haut h2,#vdVoile .pl-haut h2{flex:1;font-size:24px}}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.222</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.223</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1961,7 +1972,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <button type="button" class="repart-btn ajout-el" id="ajouterEl">＋ Ajouter</button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124222"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124223"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2285,20 +2296,20 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124222"></script>
-<script src="qr.js?v=124222"></script>
+<script src="../decors/manoir.js?v=124223"></script>
+<script src="qr.js?v=124223"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124222"></script>
-<script src="../moteur/sons.js?v=124222"></script>
-<script src="../moteur/parcours.js?v=124222"></script>
-<script src="../moteur/ecran.js?v=124222"></script>
-<script src="../moteur/projet.js?v=124222"></script>
-<script src="stock.js?v=124222"></script>
-<script src="../moteur/retour.js?v=124222"></script>
-<script src="../moteur/pochette.js?v=124222"></script>
-<script src="../moteur/animatique.js?v=124222"></script>
-<script src="../moteur/croquis.js?v=124222"></script>
-<script src="../moteur/boites.js?v=124222"></script>
-<script src="atelier.js?v=124222"></script>
+<script src="../moteur/enigmes.js?v=124223"></script>
+<script src="../moteur/sons.js?v=124223"></script>
+<script src="../moteur/parcours.js?v=124223"></script>
+<script src="../moteur/ecran.js?v=124223"></script>
+<script src="../moteur/projet.js?v=124223"></script>
+<script src="stock.js?v=124223"></script>
+<script src="../moteur/retour.js?v=124223"></script>
+<script src="../moteur/pochette.js?v=124223"></script>
+<script src="../moteur/animatique.js?v=124223"></script>
+<script src="../moteur/croquis.js?v=124223"></script>
+<script src="../moteur/boites.js?v=124223"></script>
+<script src="atelier.js?v=124223"></script>
 </body>
 </html>
