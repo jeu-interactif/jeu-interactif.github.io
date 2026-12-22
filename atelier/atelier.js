@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 139300;
+const V_ATELIER = 139400;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -6906,6 +6906,7 @@ var iaCtrl = null;   // V104 (point 2) : la réponse en cours ; un nouvel envoi 
 const CHAP_IA = id => '\n(Chapitre de l’atelier : ' + id + ')';
 /* V124.152 (Luc, 22/12 : « construire tout en échangeant avec l'IA […] dans la surface de conversation, je peux voir la planche et je peux cliquer dessus et je peux l'agrandir ») :
    l'IA montre des images DANS sa réponse avec <montrer>…</montrer> (gratuit) ; on les touche : elles s'agrandissent, ‹ › pour passer de l'une à l'autre. */
+const libManque = d => { const o = d.ou || {}, m = /^Le personnage « (.*) »$/.exec(o.lieu || ''); return m ? m[1] + ' : ' + (o.explication || d.titre) : (o.explication || d.titre) + (o.pageNom ? ' (' + o.pageNom + ')' : ''); };
 const MONTRER_RE = /<montrer>\s*([\s\S]*?)\s*<\/montrer>/gi;
 function montrerIds(j, s){ const A = j.plan, t = String(s || '').trim(), [k0, ...r] = t.split(':'), k = k0.trim().toLowerCase(), nom = r.join(':').trim(), ok = x => x && !x.ecarte;
   if(/^(personnage|planche)$/.test(k)){ const L = imagesDuPerso(nom).filter(estChatGPT); return {ids: L.slice(0, 12).map(x => x.id), planche: L.length ? nom : ''}; }
@@ -9424,7 +9425,7 @@ function bibleJeu(j){ const H = histDe(j), PF = persosFixes(j), Q = QE();
   { const I0 = ideesLuc(j); if(I0) t += '\nLES IDÉES ÉCHANGÉES AVEC LUC (ses propres mots, et ce qu’il a approuvé : blagues, rimes, manies, scènes drôles ; l’histoire, les tableaux, les vidéos, les photos et les énigmes S’EN SERVENT, rien ne s’oublie) :\n' + I0 + '\n'; }   // V118.1
   const FA = famillePerso(j); if(FA.length) t += '\nLES PERSONNAGES DE LA FAMILLE - AMI (intouchables) : ' + FA.join(', ') + '. Ce sont de vraies personnes (le compte, les réponses, les photos) : ne les renomme pas, ne les retire pas, ne change ni leur âge, ni leur rôle, ni leur allure, ni leurs photos. Les personnages inventés autour peuvent changer. SAUF quand Luc te le demande lui-même (« mets Adrien au lieu de Jean ») : alors tu le fais, et PARTOUT d’un coup (une op « renommer » : le personnage, l’histoire, les tableaux, les énigmes, les pages, le concept), sans rien oublier.\n';   // V110   // V114.1
   { const EI = (H.personnages || []).map(y => { const f = y.dessins && y.dessins.face && trouver(P.images, y.dessins.face), n = imagesDuPerso(y.nom).filter(estChatGPT).length; return '- ' + y.nom + ' : ' + (f && estChatGPT(f) ? 'DÉJÀ PRÉPARÉ avec ChatGPT (' + n + ' images, sa planche est faite ; ne propose pas de le refaire, sauf si on te le demande : une partie se refait par ✨)' : 'pas encore préparé avec ChatGPT'); });
-    try{ const Dm = flTous(j, H).filter(d => d.sorte === 'image' && d.etat !== 'choisi' && !(d.ou && d.ou.lieu)).map(d => (d.ou && d.ou.explication) || d.titre); if(Dm.length) t += '\nIMAGES QUI MANQUENT ENCORE (à dire à Luc quand il demande ce qui manque) : ' + Dm.slice(0, 40).join(' ; ') + (Dm.length > 40 ? ' ; et ' + (Dm.length - 40) + ' autres' : '') + '\n'; }catch(e){}
+    try{ const Dm = flTous(j, H).filter(d => d.sorte === 'image' && d.etat !== 'choisi').map(libManque); if(Dm.length) t += '\nIMAGES QUI MANQUENT ENCORE (à dire à Luc quand il demande ce qui manque) : ' + Dm.slice(0, 40).join(' ; ') + (Dm.length > 40 ? ' ; et ' + (Dm.length - 40) + ' autres' : '') + '\n'; }catch(e){}
     { const LP = lieuxPerimes(j); if(LP.length) t += '\nLIEUX À REFAIRE (leurs photos datent d’avant le plan et le bâtiment, elles ne raccordent pas ; dis-le à Luc et propose de les refaire : un extérieur → « 🏰 Les refaire d’après le bâtiment » dans sa planche, ~0,28 $ ; une pièce → « 🧊 Toute la pièce d’après une maquette 3D ») : ' + LP.map(g => g.nom + (g.sorte === 'dehors' ? ' (dehors)' : ' (pièce)')).join(', ') + '\n'; }
     if(EI.length) t += '\nLEURS IMAGES (ce qui est déjà fait ; regarde ici avant de proposer de préparer un personnage) :\n' + EI.join('\n') + '\n'; }   // V123.68 (Luc : « est-ce que ça veut dire qu'il ne voit pas que les photos sont déjà préparées ? »)
   { const TE = (H.personnages || []).filter(y => String(y.tenue || '').trim()); if(TE.length) t += '\nLEURS TENUES (gardées pour ce jeu ; une nouvelle tenue va avec elles : même univers, mêmes matières, même palette) :\n' + TE.map(y => '- ' + y.nom + ' : ' + String(y.tenue).trim()).join('\n') + '\n'; }   // V123.62
@@ -10617,7 +10618,7 @@ function htmlMedLignes(j, H, sorte){ const vi = sorte === 'video', D = flTous(j,
       + (ouvre ? htmlFlow(d, {voir: true}) : '') + '</div>'; };
   if(sorte === 'image'){ const gr = mdGrouper(j, D, ligne, ouv, sorte);
     const dans = new Set([].concat(...MD_GR.l.map(g => g.L || []), ...MD_GR.a.map(g => g.L || [])).map(d => d.id)), fait = d => d.etat === 'choisi';
-    const cpt3 = k => { if(k === 'p'){ const L = D.filter(d => !dans.has(d.id)); return {n: L.length, f: L.filter(fait).length, m: L.filter(d => !fait(d)).map(d => (d.ou && d.ou.explication) || d.titre)}; }
+    const cpt3 = k => { if(k === 'p'){ const L = D.filter(d => !dans.has(d.id)); return {n: L.length, f: L.filter(fait).length, m: L.filter(d => !fait(d)).map(libManque)}; }
       if(k === 'a'){ const L = [].concat(...MD_GR.a.map(g => g.L || [])); return {n: L.length, f: L.filter(fait).length}; }
       let n = 0, f = 0; MD_GR.l.forEach(g => { if(g.L){ n += g.L.length; f += g.L.filter(fait).length; } else { try{ const G = grilleLieu(g), b = ambBase(g.sorte); n += G.C.length; f += G.C.filter(c => G.M[c + '|' + b]).length; }catch(e){} } }); return {n, f}; };   /* V123.63 (Luc : « une touche les personnages, une touche les pièces et les décors, une touche les énigmes et leurs pages […] quand je touche sur les personnages, je tombe de nouveau sur cette planche ») */
     const p0 = persosPlanche()[0];
