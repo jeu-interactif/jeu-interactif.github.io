@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 144400;
+const V_ATELIER = 144500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1333,6 +1333,7 @@ function brancher(){
   let fg0 = null; m.quandFondGeste = w => { const p = pageCourante(), F = fondGeste(p); if(w.debut && p) FOND_TOUCHE = p.id;   /* V124.203 : toucher le fond y met son cadenas */ if(!F) return; if(w.debut || !fg0){ fg0 = Object.assign({x: 50, y: 50, z: 100}, F.cadre && F.cadre[format]); fg0.z = +fg0.z || 100; if(w.debut) return; }
     const z = Math.max(20, Math.min(400, Math.round(fg0.z * w.k))), v = 100 / Math.max(1, z / 100 * 0.6), c = {x: Math.max(0, Math.min(100, Math.round(fg0.x - w.dx * v))), y: Math.max(0, Math.min(100, Math.round(fg0.y - w.dy * v))), z};
     const i = p.fonds.indexOf(F); m.cadrerFond(i, c.x, c.y, c.z);
+    if(w.fin && !w.dx && !w.dy && w.k === 1){ fg0 = null; return; }   // V124.204 : un simple toucher du fond (sans le bouger) ne change rien et n'enregistre rien
     if(w.fin){ fg0 = null; const cc = cadreDe(Object.assign({}, F.cadre, {[format]: c})).cadre; if(cc) F.cadre = cc; else delete F.cadre; changer(true); if(PETIT && PETIT.k === 'fond') rendrePetit(); if(famille === 'fond' && onglet === 'page') try{ rendreFond(p); }catch(e){} } };
   m.quandInterieur = (id, w) => { const p = pageCourante(); if(!p) return; const m0 = mise(p, format, id); m0.ix = w.ix; m0.iy = w.iy; changer(true); rendreFiche(); };
   m.quandMolette = d => { if(!d) return false; const p = pageCourante(); if(!p) return false;
