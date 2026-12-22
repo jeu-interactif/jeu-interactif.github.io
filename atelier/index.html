@@ -1977,13 +1977,14 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 /* V124.230 : la touche IA des pièces et des décors */
 #liVoile{z-index:9600}#liVoile .pl-haut{flex-wrap:nowrap;align-items:center;height:56px;box-sizing:border-box;padding:8px 18px 4px}#liVoile .pl-haut h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#liVoile .crp-ia .bo-fil{flex:1;max-height:none;min-height:0}#liVoile .crp-c{grid-template-columns:minmax(300px,44%) minmax(0,1fr)}.li-gr{flex:0 1 auto!important;aspect-ratio:3/2;width:100%}.li-gr img{object-fit:cover!important}.li-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}.li-4 button{border:2px solid transparent;background:#0c171366;border-radius:10px;color:#fff;padding:3px;cursor:pointer}.li-4 button[aria-pressed=true]{border-color:#7fd6a8}.li-4 img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:7px;display:block}.li-4 i{display:grid;place-items:center;aspect-ratio:3/2;opacity:.6;font-size:12px}.li-4 small{display:block;font-size:12px;margin-top:3px}
 .li-dem{width:100%;color:#fff;font-size:13.500px}.li-dem b{display:block;margin-bottom:4px;font-weight:600;opacity:.85}.li-dem textarea{width:100%;box-sizing:border-box;field-sizing:content;min-height:40px;font-size:14px;line-height:1.4;padding:7px 10px}.li-bas{margin-top:auto;border-top:1px solid #ffffff1f;padding-top:10px}
+.fl-l{display:flex;gap:9px;align-items:center;background:#0c171366;border-radius:10px;padding:7px 10px;font-size:14px;flex-wrap:wrap}.fl-l i{font-style:normal;opacity:.6}.fl-l.ok i{color:#7fd6a8;opacity:1;font-weight:700}.fl-l span{flex:1;min-width:120px}.fl-l audio{width:100%;height:34px;order:5}.fl-l .petit{padding:3px 9px;min-height:0}.fl-non{background:#7a3d1f66;border:1px solid #ffb36b88;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.fl-d b{display:block;margin-bottom:5px}.fl-d textarea{width:100%;box-sizing:border-box;min-height:230px;font-size:13.500px;line-height:1.42;padding:9px 11px}.bv-d .bo-poser:disabled{opacity:.45;cursor:default}.bv-d > .petit{align-self:flex-start}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.230</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.231</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -2010,7 +2011,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <button type="button" class="repart-btn ajout-el" id="ajouterEl">＋ Ajouter</button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124230"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124231"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2334,20 +2335,20 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124230"></script>
-<script src="qr.js?v=124230"></script>
+<script src="../decors/manoir.js?v=124231"></script>
+<script src="qr.js?v=124231"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124230"></script>
-<script src="../moteur/sons.js?v=124230"></script>
-<script src="../moteur/parcours.js?v=124230"></script>
-<script src="../moteur/ecran.js?v=124230"></script>
-<script src="../moteur/projet.js?v=124230"></script>
-<script src="stock.js?v=124230"></script>
-<script src="../moteur/retour.js?v=124230"></script>
-<script src="../moteur/pochette.js?v=124230"></script>
-<script src="../moteur/animatique.js?v=124230"></script>
-<script src="../moteur/croquis.js?v=124230"></script>
-<script src="../moteur/boites.js?v=124230"></script>
-<script src="atelier.js?v=124230"></script>
+<script src="../moteur/enigmes.js?v=124231"></script>
+<script src="../moteur/sons.js?v=124231"></script>
+<script src="../moteur/parcours.js?v=124231"></script>
+<script src="../moteur/ecran.js?v=124231"></script>
+<script src="../moteur/projet.js?v=124231"></script>
+<script src="stock.js?v=124231"></script>
+<script src="../moteur/retour.js?v=124231"></script>
+<script src="../moteur/pochette.js?v=124231"></script>
+<script src="../moteur/animatique.js?v=124231"></script>
+<script src="../moteur/croquis.js?v=124231"></script>
+<script src="../moteur/boites.js?v=124231"></script>
+<script src="atelier.js?v=124231"></script>
 </body>
 </html>
