@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 141400;
+const V_ATELIER = 141500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7213,8 +7213,12 @@ function joint(av, t, ap){   // le raccord : une espace s'il en faut, un « - �
 function boutonDictee(etat){ const b = $('dsMicro'); if(!b) return; b.setAttribute('aria-pressed', String(etat === 'rec'));   // V104 (Luc : « comme l'application Claude ») : pendant la dictée, ✕ (annuler) à gauche, la bande de la voix, ■ (arrêter), la flèche
   b.setAttribute('aria-label', etat === 'rec' ? 'Arrêter la dictée' : 'Dicter le texte'); b.querySelector('span').textContent = etat === 'rec' ? '■' : 'Dicter';
   const x = $('dsAnnulD'); if(x) x.hidden = etat !== 'rec'; $('dsNouv').classList.toggle('ds-cache', etat === 'rec'); }
+/* V124.173 (Luc, 22/12 : « la dictée ne marche pas […] depuis ma tablette, il ne comprend rien ») : sur Android, la dictée « continue » de Chrome renvoie la phrase entière à chaque mot (« je je voudrais je voudrais une… ») :
+   une phrase à la fois (elle repart toute seule), et ce qui redit le début de la phrase d'avant n'en garde que la suite */
+const ANDROID = /Android/i.test(navigator.userAgent);
+const nouveauDicte = (d, t) => { const a = sansAccB(d.dernier || '').trim(), b = sansAccB(t).trim(); let r = t; if(a && b.startsWith(a)) r = t.trim().slice(d.dernier.trim().length); else if(a && a.startsWith(b)) r = ''; d.dernier = t; return r; };
 function placerDicte(d, t){   // une phrase comprise entre dans la case, là où est le curseur (Luc peut corriger pendant qu'il parle)
-  const c = $('dsMsg'); t = ponctuer(t); if(!t) return; d.rien = false;
+  const c = $('dsMsg'); t = ponctuer(nouveauDicte(d, t)); if(!t) return; d.rien = false;
   const p = c.selectionStart ?? c.value.length, q = c.selectionEnd ?? p, j = joint(c.value.slice(0, p), t, c.value.slice(q));
   c.value = j.v; c.setSelectionRange(j.pos, j.pos); c.dispatchEvent(new Event('input')); }
 /* V104 (Luc : « comme l'application Claude ») : la bande de la voix sur toute la largeur : une ligne de points, et des barres qui montent avec la voix (elles défilent vers la gauche) */
@@ -7239,11 +7243,11 @@ function arreterDictee(annuler){ if(!$('dsMicro')) return; const d = dictee; dic
   if(d.rien && !d.refus) etat('Je n’ai rien compris : réessaie en parlant près du micro.', 'err'); }
 $('dsMicro').onclick = () => { if(dictee){ arreterDictee(); return; } if(!RECO) return;
   const r = new RECO(), d = {r, enCours: '', refus: false, rien: true, avant: $('dsMsg').value};
-  r.lang = 'fr-FR'; r.continuous = true; r.interimResults = true;
+  r.lang = 'fr-FR'; r.continuous = !ANDROID; r.interimResults = true;
   r.onresult = ev => { if(dictee !== d) return; let en = ''; for(let i = ev.resultIndex; i < ev.results.length; i++){ const x = ev.results[i][0].transcript; if(ev.results[i].isFinal) placerDicte(d, x); else en += x; }
     d.enCours = en; $('dsVif').textContent = en.trim(); $('dsVif').hidden = !en.trim(); };
   r.onerror = ev => { if(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture'){ d.refus = true; etat('Micro refusé ou indisponible.', 'err'); arreterDictee(); } };
-  r.onend = () => { if(dictee === d){ try{ r.start(); }catch(e){ arreterDictee(); } } };   // un silence l'arrête : il repart tant qu'on n'a pas appuyé
+  r.onend = () => { if(dictee === d){ d.dernier = ''; try{ r.start(); }catch(e){ arreterDictee(); } } };   // un silence l'arrête : il repart tant qu'on n'a pas appuyé
   dictee = d; try{ r.start(); }catch(e){ dictee = null; return; }
   boutonDictee('rec'); ondeDictee(d); focusDoux($('dsMsg')); };
 if($('dsAnnulD')) $('dsAnnulD').onclick = () => arreterDictee(true);   // V104
@@ -11536,9 +11540,9 @@ async function finirTableau(){ const p = pageCourante(), j = jeuCourant(); if(!p
   finally{ if(iaPgCtrl[pid] === ctrl){ delete iaPgCtrl[pid]; changer(false); if(pageCourante() && pageCourante().id === pid) rendreIAPage(); } } }
 let dicteeC = null;   // la dictée d'une conversation compacte (une à la fois) : la phrase comprise entre dans la case, ponctuée
 function dicterDans(c, b){ if(dicteeC){ try{ dicteeC.stop(); }catch(e){} dicteeC = null; b.setAttribute('aria-pressed', 'false'); b.querySelector('span').textContent = 'Dicter'; b.title = ''; return; } if(!RECO || !c) return;
-  const r = new RECO(); r.lang = 'fr-FR'; r.continuous = true; r.interimResults = false;
-  r.onresult = ev => { for(let i = ev.resultIndex; i < ev.results.length; i++) if(ev.results[i].isFinal){ const x = joint(c.value, ponctuer(ev.results[i][0].transcript), ''); c.value = x.v; } };
-  r.onend = () => { if(dicteeC === r){ dicteeC = null; b.setAttribute('aria-pressed', 'false'); b.querySelector('span').textContent = 'Dicter'; b.title = ''; b.setAttribute('aria-label', 'Dicter le texte'); } };
+  const r = new RECO(), dd = {}; r.lang = 'fr-FR'; r.continuous = !ANDROID; r.interimResults = false;
+  r.onresult = ev => { for(let i = ev.resultIndex; i < ev.results.length; i++) if(ev.results[i].isFinal){ const t = ponctuer(nouveauDicte(dd, ev.results[i][0].transcript)); if(t){ const x = joint(c.value, t, ''); c.value = x.v; c.dispatchEvent(new Event('input')); } } };
+  r.onend = () => { if(dicteeC === r && ANDROID){ dd.dernier = ''; try{ r.start(); return; }catch(e){} } if(dicteeC === r){ dicteeC = null; b.setAttribute('aria-pressed', 'false'); b.querySelector('span').textContent = 'Dicter'; b.title = ''; b.setAttribute('aria-label', 'Dicter le texte'); } };
   dicteeC = r; try{ r.start(); }catch(e){ dicteeC = null; return; } b.setAttribute('aria-pressed', 'true'); b.querySelector('span').textContent = '■'; b.title = 'Arrêter'; b.setAttribute('aria-label', 'Arrêter la dictée'); focusDoux(c); }   // V105 : ■ (le mot dépassait du rond)
 /* ---------- les jeux supprimés (V13, Luc le 05/12) : « Retirer ce jeu » le range dans « Jeux supprimés » (menu ☰), d'où on peut le remettre ;
    l'effacer de là l'efface pour de bon. Une question avant chacun des deux. ---------- */
