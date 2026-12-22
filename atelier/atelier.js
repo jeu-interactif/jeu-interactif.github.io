@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 144700;
+const V_ATELIER = 144800;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -457,6 +457,9 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
   /* V123.19 (Luc, 19/12 : « il y a une musique de fond dans la vidéo d'accueil. Je voudrais qu'elle soit conservée pour d'autres plans. Il faut donc me la mettre dans
      la zone son avec les musiques. Il faudra un chapitre musique ») : le chapitre « Musiques » (CHAP_SONS_DEPART) reçoit la musique de la vidéo d'accueil, une fois ;
      et la page « Vidéo d'accueil » ne joue plus en plus sa musique de fond d'avant (la vidéo porte maintenant la sienne : deux musiques se superposaient) */
+  /* V124.207 : un fond dont la photo du téléphone a été changée gardait sur l'ordinateur l'image de départ (l'école dans la brume, la porte) : l'ordinateur prend la même ; une fois */
+  if(!o.graines.includes('g-v124207-fond-pc')){ o.graines.push('g-v124207-fond-pc'); const PAIRES = {'i-acc-brume-pc': 'i-acc-brume-tel', 'i-xj-porte-pc': 'i-xj-porte-tel'};
+    (o.jeux || []).forEach(j => (j.pages || []).concat(j.cote || []).forEach(p => (p.fonds || []).forEach(F => { const t = PAIRES[F.imagePc]; if(t && F.image && F.image !== t) delete F.imagePc; }))); }
   /* V123.21 (Luc, 19/12 : « Dans la page accueil, il y a une touche où il y a marqué « Tenez-vous prêt, débutons le jeu ». Il y a une couleur de fond que j'ai utilisée.
      Cette couleur-là, il faut que tu la mettes pour toutes les touches […] Qui avait une couleur de fond ») : dans « Pour Jeano — l'exemple de Claude », chaque touche
      à fond (pleine ou floue : pas les contours ni les « sans cadre »), sur les pages, les pages mises de côté et les fenêtres, prend l'allure de cette touche, une fois */
@@ -2960,6 +2963,11 @@ function sousTitre(p, e, sansFonction){   // V33 : le haut du dossier d'une touc
 let fondSorte = 'tous', fondOuvert = '';   // V57 : le fond dont la case est ouverte (ses choix dessous)
 function poserFond(p, quoi){ const F = fondCourant(p); try{ const v = format === 'pc' && F.imagePc ? F.imagePc : F.image, o = v && quoi.image !== undefined && quoi.image !== v && trouver(P.images, v); if(o) o.pageDe = p.id; }catch(e){}   /* V124.160 : l'image remplacée va dans « Les images travaillées non utilisées » de sa page */   /* V123.7 : sur l'ordinateur, un fond qui a sa propre image (16:9) change celle-là seulement */
   if(format === 'pc' && F.imagePc && quoi.image){ F.imagePc = quoi.image; delete F.vide; fondOuvert = ''; changer(true); rendreFond(p); return; }
+  /* V124.207 (Luc, 22/12 : « j'ai mis une photo nouvelle côté téléphone […] c'est toujours l'ancienne côté ordinateur. On voit toujours l'ancien château ») : une photo choisie
+     pour le fond vaut pour le téléphone ET l'ordinateur ; si elle a sa version téléphone très étendue, le téléphone prend celle-ci et l'ordinateur la peinture d'origine.
+     Une autre image pour l'ordinateur seulement : « Sur l'ordinateur : Une autre (16:9) », puis la choisir en « Ordinateur ». */
+  if(quoi.image){ const im = trouver(P.images, quoi.image), paire = im && (im.tel && trouver(P.images, im.tel) ? [im.tel, im.id] : im.telDe && trouver(P.images, im.telDe) ? [im.id, im.telDe] : null);
+    if(paire){ quoi = Object.assign({}, quoi, {image: paire[0]}); F.imagePc = paire[1]; } else delete F.imagePc; }
   if(quoi.image === '' ) delete F.imagePc; Object.assign(F, quoi); delete F.vide; delete F.commun;   /* V118 : choisir un fond détache celui de l'accueil */ fondOuvert = ''; changer(true); rendreFond(p); }   // V57 : choisi, tout se referme sur sa case
 /* V57 (Luc, 08/12 : « le fond, c'est pareil [que l'image]. Donc, je veux une case où tant que le fond n'est pas choisi dans la case, il est marqué « Choisir le fond ». Et quand on clique
    sur la case, on a la première proposition, les fonds unis ou les images […] couleur unie, on a une case dans laquelle il y a la couleur qui est dedans et on a ce petit développé […]
