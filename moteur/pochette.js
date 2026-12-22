@@ -9,7 +9,7 @@
 (function(){
 'use strict';
 const txt = (v, d) => typeof v === 'string' ? v : (d || '');
-const JEU0 = {on: true, couleur: 'auto', logo: {x: null, y: null, taille: 40, cache: false, bloque: true}, titre: 'La pochette à découverte', vide: 'Rien encore : chaque énigme résolue y ajoute ce qu’elle a fait trouver.',
+const JEU0 = {on: true, couleur: 'auto', logo: {x: null, y: null, taille: 40, cache: false, bloque: true}, titre: 'La pochette à découverte', vide: 'Rien encore : ce que tu prends viendra ici.',
   entree: 'Énigme {n} · {titre} :', tableau: 'Pris dans « {page} »', ouvrir: 'Ouvrir la pochette', geste: 'Touche-la deux fois, ou glisse-la jusqu’à la pochette.'};
 /* V110 (Luc, 15/12 : « la pochette cachait le titre […] elle ne doit rien cacher : une place libre par défaut, plus discrète ») : logo.x / logo.y vides : sa place se trouve toute seule
    (un coin libre, sans rien recouvrir) ; posée par Luc (glissée dans l'aperçu) : elle n'en bouge plus. logo.bloque : fixe à l'écran (true) ou posée dans la page (elle défile avec).
@@ -78,20 +78,19 @@ function logo(C){ return `<svg viewBox="0 0 64 52" aria-hidden="true" focusable=
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 let css = false;
 function style(){ if(css) return; css = true; const s = document.createElement('style'); s.textContent = `
-.poch-logo{position:absolute;z-index:8000;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;transform:translate(-50%,0);-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.28));opacity:.9;transition:opacity .2s}.poch-logo:hover{opacity:1}   /* V110 : plus discrète */
-body.edition .poch-logo{cursor:move;touch-action:none}
-.poch-logo svg{display:block;width:100%;height:auto}
-.poch-logo:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
-.poch-logo .poch-n{position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--pn,#f3c34a);color:var(--pt,#2b1d05);font:700 12px/20px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.poch-logo.recoit{animation:poch-recoit .9s cubic-bezier(.3,1.6,.5,1)}
-@keyframes poch-recoit{0%{transform:translate(-50%,0) scale(1)}35%{transform:translate(-50%,0) scale(1.28) rotate(-6deg)}70%{transform:translate(-50%,0) scale(.94)}100%{transform:translate(-50%,0) scale(1)}}
+.poch-el{position:absolute;inset:0;display:grid;place-items:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4));transition:transform .18s,filter .18s}
+.poch-el > svg,.poch-el > img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.poch-el .poch-n{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--pn,#f3c34a);color:var(--pt,#2b1d05);font:700 13px/22px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+body:not(.edition) .el.poche{cursor:pointer;-webkit-tap-highlight-color:transparent}body:not(.edition) .el.poche:hover > .poch-el{transform:scale(1.05)}body:not(.edition) .el.poche:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:10px}
+.poch-el.vise{transform:scale(1.28)!important;filter:drop-shadow(0 0 12px #ffe08a)}
+.poch-el.recoit{animation:poch-recoit .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes poch-recoit{0%{transform:scale(1)}35%{transform:scale(1.28) rotate(-6deg)}70%{transform:scale(.94)}100%{transform:scale(1)}}
 .poch-vole{position:fixed;z-index:8001;width:26px;height:20px;border-radius:3px;background:#fffdf5;box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
-.poch-logo.finale{opacity:1}   /* V110 : plus de cadre blanc autour */
 .poch-fen{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));background:rgba(4,8,7,.72);font:15px/1.5 Inter,system-ui,sans-serif}
 .poch-boite{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;scrollbar-width:none;border-radius:18px;background:var(--pf,#14211e);color:#f4eee2;border:2px solid var(--pb,#7cc4b0);box-shadow:0 20px 50px rgba(0,0,0,.5);padding:18px 16px 16px}
 .poch-boite::-webkit-scrollbar{display:none}
 .poch-boite h2{display:flex;align-items:center;gap:10px;margin:0 34px 12px 0;font:700 22px/1.2 "Cormorant Garamond",Georgia,serif}
-.poch-boite h2 svg{width:38px;height:auto;flex:none}
+.poch-boite h2 svg,.poch-boite h2 img{width:42px;height:auto;flex:none}
 .poch-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:inherit;font-size:18px;cursor:pointer}
 .poch-vide{margin:6px 0;opacity:.8;font-style:italic}
 .poch-e{display:flex;gap:12px;align-items:center;width:100%;margin:0 0 8px;padding:9px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.05);color:inherit;font:inherit;text-align:left;cursor:zoom-in}
@@ -103,12 +102,12 @@ body.edition .poch-logo{cursor:move;touch-action:none}
 .poch-g{position:fixed;inset:0;z-index:2147482500;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.88);color:#fff;font:16px/1.5 Inter,system-ui,sans-serif;text-align:center;cursor:zoom-out}
 .poch-g img{max-width:100%;max-height:72vh;border-radius:10px}.poch-g .poch-imgs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.poch-g .poch-imgs img{max-width:44vw;max-height:36vh}
 .poch-g p{margin:10px 0 0;font-size:18px}
-@media (prefers-reduced-motion:reduce){.poch-logo.recoit{animation:none}}`; document.head.appendChild(s); }
+@media (prefers-reduced-motion:reduce){.poch-el.recoit{animation:none}}`; document.head.appendChild(s); }
 /* la fenêtre « La pochette à découverte » ; o : {cfg, entrees, couleurs, src(id) → l'adresse d'une image, nouv : clés nouvelles, fermer} */
 function ouvrir(o){ style(); fermer(); const c = normJeu(o.cfg), C = o.couleurs || couleurs(), N = new Set(o.nouv || []), src = id => (o.src && o.src(id)) || '';
   const f = document.createElement('div'); f.className = 'poch-fen'; f.style.setProperty('--pb', C.face); f.style.setProperty('--pf', hex(rgb((h => [h[0], Math.min(.35, h[1]), .11])(hsl(rgbDe(C.trait) || [20, 30, 28])))));
   const im = (id, cl) => src(id) ? `<img src="${esc(src(id))}" alt=""${cl ? ` class="${cl}"` : ''}>` : '';
-  f.innerHTML = `<div class="poch-boite" role="dialog" aria-modal="true" aria-label="${esc(c.titre)}"><button type="button" class="poch-x" aria-label="Fermer">✕</button><h2>${logo(C)}<span>${esc(c.titre)}</span></h2>`
+  f.innerHTML = `<div class="poch-boite" role="dialog" aria-modal="true" aria-label="${esc(c.titre)}"><button type="button" class="poch-x" aria-label="Fermer">✕</button><h2>${o.dessin || logo(C)}<span>${esc(c.titre)}</span></h2>`
     + (o.entrees.length ? o.entrees.map((e, i) => `<button type="button" class="poch-e${N.has(e.cle) ? ' nouv' : ''}" data-i="${i}">${e.images && e.images.length ? `<span class="poch-imgs">${e.images.slice(0, 4).map(x => im(x)).join('')}</span>` : im(e.image)}<span><b>${esc(e.tete)}</b><span class="poch-t">${esc(e.texte)}</span></span></button>`).join('')
       : `<p class="poch-vide">${esc(c.vide)}</p>`) + '</div>';
   f.addEventListener('click', ev => { if(ev.target === f || ev.target.closest('.poch-x')){ fermer(); return; } const b = ev.target.closest('.poch-e'); if(!b) return; const e = o.entrees[+b.dataset.i]; if(!e) return;

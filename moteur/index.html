@@ -30,9 +30,9 @@ button{font:inherit;color:inherit}
 #motDirect.on{opacity:1;transform:translate(-50%,0)}   /* V51 : un autre téléphone arrive dans la partie */
 .el{position:absolute}
 .el.image{border-radius:calc(var(--k)*14px);background:transparent}
-.el.image:not(.boite):not(:has(img,canvas,video,.pano)){background:#08100f}
-.el.image.boite{background:none;overflow:visible}
-.el.image.prenable{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.poch-logo.vise{transform:scale(1.28);filter:drop-shadow(0 0 12px #ffe08a)}
+.el.image:not(.boite):not(.poche):not(:has(img,canvas,video,.pano)){background:#08100f}
+.el.image.boite,.el.image.poche{background:none;overflow:visible}
+.el.image.prenable{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .el.image.forme > img{object-fit:contain}   /* V124.194 : une photo détourée, entière dans son cadre */   /* V124.193 : une image détourée ne montre que sa forme (Luc : « qu'il n'y ait que son personnage ») */
 .el.image.plein{border-radius:0}
 body:not(.edition) .el.image.img-vide{visibility:hidden}   /* V76 : en jouant, une image pas encore choisie (sa demande attend dans « Les images à faire ») */
@@ -235,7 +235,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/ecran.js?v=12383"></script>
 <script src="/moteur/relais.js?v=12383"></script>
 <script src="/moteur/retour.js?v=12383"></script>
-<script src="/moteur/pochette.js?v=124215"></script>
+<script src="/moteur/pochette.js?v=124220"></script>
 <script src="/moteur/animatique.js?v=12383"></script>
 <script src="/moteur/croquis.js?v=12383"></script>
 <script src="/moteur/boites.js?v=124216"></script>
@@ -602,6 +602,7 @@ function boiteOuverte(el){ const E = boitesOuvertes(), p = pageCourante(); E[el.
 function boiteLoin(m, muet){ const id = String(m.g.boite), o = noeuds.get(id), E = boitesOuvertes(); if(E[id]) return; E[id] = true; pochGarder(); if(o && o.boite){ o.ouv = true; o.boite.ouvrir(true); } if(m.de && !muet) motDirect(m.de + ' a ouvert la boîte.'); }
 function contenuImage(o, el){
   if(el.boite && window.Boites){ boitePoser(o, el); return; }
+  if(el.poche && window.Pochette){ pochePoser(o, el); return; }   // V124.220
   if(o.boite){ o.boite = null; o.cle = null; o.n.classList.remove('boite'); o.n.setAttribute('role', 'img'); o.n.querySelectorAll(':scope > .bs-h').forEach(x => x.remove()); }
   const im = (JEU.images || {})[el.image] || null;
   const ap = !im && el.apercu && window.Animatique && Animatique.ok(el.apercu) ? el.apercu : null;   // V109 (point 24) : la vidéo pas encore faite : son aperçu (l'animatique) se joue à sa place
@@ -1081,7 +1082,12 @@ function lierEcran(){ if(ecranJoue()) Ecran.lier({jeu: JEU, code: ECRAN || '', s
 /* V109 (points 20 et 21) : la pochette à découverte (moteur/pochette.js) : son logo, toujours là pendant la partie dès qu'il y a une découverte (dans l'atelier : toujours,
    pour le placer) ; ses couleurs tirées du fond de la page ; une pastille compte les nouveautés ; une énigme résolue y entre (une petite animation) ; touchée : sa fenêtre.
    À plusieurs téléphones, elle est commune : une énigme trouvée par un autre (« trouve », gardé par le serveur dans « reps ») y entre aussi. */
-const POCH = {etat: {trouves: [], vus: [], quand: 0}, nouv: [], logo: null, coul: null, cle: '', moy: {}};
+/* V124.220 (Luc, 22/12) : la pochette est un élément de la page (el.poche), posé comme une photo ; plus de logo flottant. Sans elle sur la page, rien ne s'y prend. Une par téléphone : ce que CE
+   joueur a pris (et ce que les anciennes énigmes ont fait trouver à tous). POCH.logo : son dessin, s'il se voit sur ce téléphone. */
+const POCH = {etat: {trouves: [], vus: [], quand: 0}, nouv: [], coul: null, moy: {}, get logo(){ const b = [...scene.querySelectorAll('.el.poche:not(.rep-non) > .poch-el')].find(x => !x.closest('.ancienne')); return b && b.offsetWidth ? b : null; }};
+const pocheIci = () => { const p = pageCourante(); return !!(p && (p.elements || []).some(e => e.poche && !e.cote && !miseDe(p, e.id).cache && repMien(p, e))); };
+function pochePoser(o, el){ o.n.classList.add('poche'); o.n.classList.remove('img-vide', 'forme'); if(o.cle === 'poche') return; o.cle = 'poche'; o.n.querySelectorAll(':scope > img,:scope > canvas,:scope > video,:scope > .a-faire').forEach(x => x.remove()); const i = document.createElement('span'); i.className = 'poch-el'; o.n.appendChild(i);
+  o.n.setAttribute('role', 'button'); o.n.tabIndex = 0; o.n.addEventListener('click', ev => { if(edition) return; ev.stopPropagation(); pochOuvrir(); }); o.n.addEventListener('keydown', ev => { if(!edition && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); pochOuvrir(); } }); }
 const CLE_POCH = () => CLE_PARTIE + ':pochette';
 function pochLire(){ if(ATELIER) return POCH.etat; const q = +((lirePartie() || {}).quand) || 0; let e = POCH.etat;
   if(!e.lu || e.quand !== q){ try{ e = JSON.parse(localStorage.getItem(CLE_POCH())) || null; }catch(x){ e = null; } if(!e || (+e.quand || 0) !== q) e = {trouves: [], vus: [], quand: q}; if(!Array.isArray(e.photos)) e.photos = []; e.lu = true; POCH.etat = e; } return e; }
@@ -1093,15 +1099,14 @@ function pochTrouve(pid, anime){ if(!window.Pochette || !window.Enigmes || !JEU)
 function pochVu(){}   // V124.213 : une image n'entre plus toute seule dans la pochette quand on voit la page : on la prend
 /* V124.213 (Luc, 22/12 : « ça ne donne rien du tout. Je n'arrive pas à double-cliquer dessus pour que ça aille dans la pochette, ou […] mettre le doigt appuyé dessus et la faire glisser vers la
    pochette ») : une image « on peut la prendre » (el.pochette : true, elle quitte la page ; 'copie', elle y reste aussi) : touchée deux fois, ou glissée jusqu'au logo, elle vole dans la pochette ;
-   lâchée ailleurs, elle revient à sa place ; touchée une fois, un mot dit comment faire. À plusieurs, la pochette est commune (« geste » {k: 'dit', poche}). */
+   lâchée ailleurs, elle revient à sa place ; touchée une fois, un mot dit comment faire. V124.220 : chaque joueur a SA pochette (Luc) : ce qu'il prend n'est pris que sur son téléphone. */
 const pochPris = () => { const e = pochLire(); return Array.isArray(e.pris) ? e.pris : (e.pris = []); };
-const pochPrenable = el => !!(!edition && el && el.type === 'image' && !el.boite && el.pochette && el.image && !pochPris().includes(el.id));
-function pochPrendre(el, loin){ const L = pochPris(), o = noeuds.get(el.id); if(L.includes(el.id)) return; const r = o && o.n.getBoundingClientRect(), im = (JEU.images || {})[el.image]; L.push(el.id); POCH.nouv.push('e:' + el.id); pochGarder(); majPochette();
+const pochPrenable = el => !!(!edition && el && el.type === 'image' && !el.boite && !el.poche && el.pochette && el.image && !pochPris().includes(el.id) && pocheIci());
+function pochPrendre(el){ const L = pochPris(), o = noeuds.get(el.id); if(L.includes(el.id)) return; const r = o && o.n.getBoundingClientRect(), im = (JEU.images || {})[el.image]; L.push(el.id); POCH.nouv.push('e:' + el.id); pochGarder(); majPochette();
   const b = POCH.logo; if(b && r && r.width && im && im.src && !matchMedia('(prefers-reduced-motion: reduce)').matches){ const q = b.getBoundingClientRect(), f = document.createElement('img'); f.alt = ''; f.src = im.type === 'video' ? im.affiche || '' : im.src; f.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;object-fit:contain;z-index:99990;pointer-events:none;transform-origin:50% 50%`; document.body.appendChild(f);
       const dx = q.left + q.width / 2 - r.left - r.width / 2, dy = q.top + q.height / 2 - r.top - r.height / 2, k = Math.max(.06, q.width * .7 / r.width); const a = f.animate([{transform: 'none', opacity: 1}, {transform: `translate(${dx * .5}px,${dy * .5 - 50}px) scale(${(1 + k) / 2}) rotate(-6deg)`, opacity: 1, offset: .5}, {transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(8deg)`, opacity: .25}], {duration: 720, easing: 'cubic-bezier(.45,0,.4,1)'});
       a.onfinish = () => { f.remove(); b.classList.remove('recoit'); void b.offsetWidth; b.classList.add('recoit'); }; } else if(b){ b.classList.remove('recoit'); void b.offsetWidth; b.classList.add('recoit'); }
-  try{ if(!loin && navigator.vibrate) navigator.vibrate(25); }catch(e){} if(!loin && enDirect()) envoyer({t: 'geste', page: (pageCourante() || {}).id || '', g: {k: 'dit', poche: el.id}}); rendre(); }
-function pocheLoin(m, muet){ const id = String(m.g.poche), el = pages().flatMap(p => p.elements || []).find(x => x.id === id); if(!el || pochPris().includes(id)) return; pochPrendre(el, true); if(m.de && !muet) motDirect(m.de + ' a pris « ' + (el.nom || 'une image') + ' ».'); }
+  try{ if(navigator.vibrate) navigator.vibrate(25); }catch(e){} rendre(); }
 (() => { let g = null, tap = {id: '', t: 0, m: 0};
   const pres = ev => { const b = POCH.logo; if(!b) return false; const r = b.getBoundingClientRect(), d = 46; return ev.clientX > r.left - d && ev.clientX < r.right + d && ev.clientY > r.top - d && ev.clientY < r.bottom + d; };
   scene.addEventListener('pointerdown', ev => { if(edition || g || ev.button > 0) return; const n = ev.target.closest && ev.target.closest('.el.image'), p = n && pageCourante(), el = p && (p.elements || []).find(x => x.id === n.dataset.id); if(!pochPrenable(el) || ev.target.closest('button')) return;
@@ -1120,50 +1125,17 @@ const pochEntrees = () => window.Pochette ? Pochette.entrees(pages().filter(q =>
 function pochBase(p){ const F = (fondsDe(p) || [])[0] || {}, im = F.image && (JEU.images || {})[F.image], src = im ? (im.type === 'photo' ? im.src : im.type === 'video' ? im.affiche : '') : '';
   if(src){ if(POCH.moy[src] === undefined){ POCH.moy[src] = null; Pochette.moyenne(src).then(c => { POCH.moy[src] = c || couleur(F.couleur) || '#2f4a43'; majPochette(); }); } return POCH.moy[src] || couleur(F.couleur) || '#2f4a43'; }
   return couleur(F.couleur) || getComputedStyle(scene).backgroundColor || '#2f4a43'; }
-function majPochette(){ if(!window.Pochette || !JEU) return; const p = pageCourante(), cfg = Pochette.pourPage(JEU.pochette, p);   // V110 : le réglage du jeu, ou celui de la page
-  const aQ = pages().some(q => (q.type === 'enigme' || (q.elements || []).some(x => x.vue360 === 'sphere' || (x.pochette && x.image))) && !q.cote), fin = !!(p && p.type === 'enigme' && Pochette.estFinale(Enigmes.normaliser(p.enigme)));
-  const E = aQ ? pochEntrees() : [], voir = cfg.on && !cfg.logo.cache && aQ && p && !FLUXP() && ECRAN === null && !VOIRE && !MENEUR && p.type !== 'parametrage' && p.type !== 'ecran' && !enFenetre(p);   // V109 : le logo est là dès que le jeu a des énigmes (pastille vide tant que rien n'est découvert)
-  let b = POCH.logo; if(!voir){ if(b){ b.remove(); POCH.logo = null; } return; }
-  if(!b){ Pochette.style(); b = POCH.logo = document.createElement('button'); b.type = 'button'; b.className = 'poch-logo';
-    b.addEventListener('click', ev => { ev.stopPropagation(); if(edition) return; pochOuvrir(); });
-    b.addEventListener('pointerdown', ev => { if(!edition || ev.button) return; ev.preventDefault(); ev.stopPropagation();   // V110 : dans l'atelier : glissée, elle se pose là (Luc l'a placée) ; touchée, son dossier s'ouvre
-      const r0 = b.getBoundingClientRect(), x0 = ev.clientX, y0 = ev.clientY; let bouge = false; try{ b.setPointerCapture(ev.pointerId); }catch(e){}
-      const mv = e => { const dx = e.clientX - x0, dy = e.clientY - y0; if(!bouge && Math.hypot(dx, dy) < 5) return; bouge = true; b.style.left = (r0.left + r0.width/2 + dx - (b.offsetParent === scene ? scene.getBoundingClientRect().left - scene.scrollLeft : 0)) + 'px'; b.style.top = (r0.top + dy - (b.offsetParent === scene ? scene.getBoundingClientRect().top - scene.scrollTop : 0)) + 'px'; };
-      const up = e => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up);
-        if(!bouge){ if(typeof window.Jeu.quandPochette === 'function') try{ window.Jeu.quandPochette(null); }catch(x){} return; }
-        const rs = scene.getBoundingClientRect(), r = b.getBoundingClientRect(), k = v => Math.round(v*10)/10;
-        const pos = {x: k(Math.max(0, Math.min(100, (r.left + r.width/2 - rs.left)/rs.width*100))), y: k(Math.max(0, Math.min(100, (r.top - rs.top + (POCH.bloque ? 0 : scene.scrollTop))/rs.height*100)))};
-        if(typeof window.Jeu.quandPochette === 'function') try{ window.Jeu.quandPochette(pos); }catch(x){} };
-      b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); }); }
-  const parent = cfg.logo.bloque ? document.body : scene; if(b.parentNode !== parent) parent.appendChild(b); POCH.bloque = cfg.logo.bloque;
-  const C = POCH.coul = Pochette.couleurs(pochBase(p), cfg.couleur === 'auto' ? null : cfg.couleur), n = POCH.nouv.length;
-  const cle = JSON.stringify([C.face, C.dos, C.trait, n, cfg.logo, fin, cfg.ouvrir]);
-  if(POCH.cle !== cle || !b.innerHTML){ POCH.cle = cle; b.innerHTML = Pochette.logo(C) + (n ? `<span class="poch-n">${n}</span>` : ''); }
-  const w = cfg.logo.taille * (fin ? 1.2 : 1), rs = scene.getBoundingClientRect(); let x = cfg.logo.x, y = cfg.logo.y; b.dataset.libre = x === null ? '1' : '';
-  if(x === null){ const L = pochLibre(w, rs); x = L.x; y = L.y; }   // V110 : une place libre, qui ne cache rien
-  const px = rs.width*x/100, py = rs.height*y/100;
-  b.style.cssText = cfg.logo.bloque ? `position:fixed;left:${Math.round(rs.left + px)}px;top:${Math.round(rs.top + py)}px;width:${w}px;--pn:${C.pastille};--pt:${C.pastilleTxt}`
-    : `position:absolute;left:${Math.round(px + scene.scrollLeft*0)}px;top:${Math.round(py)}px;width:${w}px;--pn:${C.pastille};--pt:${C.pastilleTxt}`;
-  b.classList.toggle('finale', fin); b.dataset.face = C.face; b.setAttribute('aria-label', cfg.ouvrir + (n ? ' (' + n + ' nouveau' + (n > 1 ? 'x' : '') + ')' : '')); b.title = edition ? 'La pochette : glisse-la pour la poser, touche-la pour la régler' : cfg.ouvrir; }
-/* V110 : la place libre : le premier coin (puis le milieu d'un bord) où le logo ne recouvre aucun élément de la page ; sinon, celui qui en recouvre le moins (en % de la scène : x = son milieu, y = son haut) */
-function pochLibre(w, rs){ const h = w*52/64 + 8, m = 10, X = [[100*(rs.width - m - w/2)/rs.width, 100*m/rs.height], [100*(m + w/2)/rs.width, 100*m/rs.height], [100*(rs.width - m - w/2)/rs.width, 100*(rs.height - m - h)/rs.height], [100*(m + w/2)/rs.width, 100*(rs.height - m - h)/rs.height], [50, 100*(rs.height - m - h)/rs.height], [100*(rs.width - m - w/2)/rs.width, 45], [100*(m + w/2)/rs.width, 45]];
-  for(let y = 10; y <= 90; y += 5){ X.push([100*(rs.width - m - w/2)/rs.width, y], [100*(m + w/2)/rs.width, y]); }   /* puis tout le long des bords */
-  for(let x = 20; x <= 80; x += 10){ X.push([x, 100*m/rs.height], [x, 100*(rs.height - m - h)/rs.height]); }
-  /* ce qui se voit de chaque élément (même s'il est encore en train d'arriver) ; un texte : ses lignes écrites seulement (un titre centré laisse ses côtés libres) */
-  const R = []; [...scene.querySelectorAll('.el')].filter(e => !e.closest('.poch-logo') && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden').forEach(e => {
-    const c = e.classList.contains('texte') && (e.querySelector('.contenu') || e); let L = null;
-    if(c && c.textContent.trim()){ try{ const g = document.createRange(); g.selectNodeContents(c); L = [...g.getClientRects()]; }catch(x){} }
-    (L && L.length ? L : [e.getBoundingClientRect()]).forEach(r => { if(r.width > 2 && r.height > 2) R.push(r); }); });
-  let best = null, bs = Infinity; X.forEach(([x, y]) => { const l = rs.left + rs.width*x/100 - w/2, t = rs.top + rs.height*y/100, r = l + w, bo = t + h;
-    const s = R.reduce((a, q) => a + Math.max(0, Math.min(r, q.right) - Math.max(l, q.left))*Math.max(0, Math.min(bo, q.bottom) - Math.max(t, q.top)), 0); if(s < bs - .5){ bs = s; best = {x, y}; } });
-  return best || {x: 50, y: 2}; }
+function majPochette(){ if(!window.Pochette || !JEU) return; const L = scene.querySelectorAll('.el.poche > .poch-el'); if(!L.length) return; Pochette.style();
+  const cfg = Pochette.normJeu(JEU.pochette), c0 = JEU.pochette && JEU.pochette.image && (JEU.images || {})[JEU.pochette.image], C = POCH.coul = Pochette.couleurs(pochBase(pages()[0] || pageCourante()), cfg.couleur === 'auto' ? null : cfg.couleur), n = edition ? 0 : POCH.nouv.length, cle = JSON.stringify([C, n, c0 && c0.src, cfg.ouvrir]);
+  L.forEach(b => { if(b.dataset.c === cle) return; b.dataset.c = cle; b.innerHTML = (c0 && c0.src ? '<img alt="" draggable="false">' : Pochette.logo(C)) + (n ? `<span class="poch-n">${n}</span>` : ''); if(c0 && c0.src) b.firstChild.src = c0.src; b.style.setProperty('--pn', C.pastille); b.style.setProperty('--pt', C.pastilleTxt);
+    b.parentNode.setAttribute('aria-label', cfg.ouvrir + (n ? ' (' + n + ' nouveau' + (n > 1 ? 'x' : '') + ')' : '')); b.parentNode.title = edition ? '' : cfg.ouvrir; }); }
 function pochAnime(){ const b = POCH.logo; if(!b) return; b.classList.remove('recoit'); void b.offsetWidth; b.classList.add('recoit');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches || !b.animate) return; const r = b.getBoundingClientRect(), f = document.createElement('div'); f.className = 'poch-vole'; document.body.appendChild(f);
   const x0 = innerWidth/2 - 13, y0 = innerHeight/2 - 10, x1 = r.left + r.width/2 - 13, y1 = r.top + r.height/2 - 10;
   const a = f.animate([{transform: `translate(${x0}px,${y0}px) scale(1.6) rotate(-8deg)`, opacity: 1}, {transform: `translate(${x1}px,${y1}px) scale(.4) rotate(6deg)`, opacity: .2}], {duration: 850, easing: 'cubic-bezier(.5,0,.6,1)'});
   a.onfinish = () => f.remove(); }
-function pochOuvrir(){ if(!window.Pochette) return; const nv = POCH.nouv.slice(); POCH.nouv = []; majPochette();
-  Pochette.ouvrir({cfg: JEU.pochette, entrees: pochEntrees(), couleurs: POCH.coul || Pochette.couleurs(pochBase(pageCourante())), src: id => /^ph:/.test(id) ? ((pochLire().photos || []).find(f => 'ph:' + f.id === id) || {}).src || '' : ((JEU.images || {})[id] || {}).src || '', nouv: nv}); }
+function pochOuvrir(){ if(!window.Pochette) return; const nv = POCH.nouv.slice(); POCH.nouv = []; majPochette(); const ex = edition && pages().filter(q => !q.cote), c0 = JEU.pochette && JEU.pochette.image && (JEU.images || {})[JEU.pochette.image];   // dans l'atelier (« Voir la fenêtre ») : pleine de tout ce que le jeu peut y mettre
+  Pochette.ouvrir({cfg: JEU.pochette, dessin: c0 && c0.src ? `<img alt="" src="${escH(c0.src)}">` : '', entrees: ex ? Pochette.entrees(ex, {trouves: ex.map(q => q.id), pris: ex.flatMap(q => (q.elements || []).map(e => e.id))}, JEU.pochette, X => Enigmes.normaliser(X)) : pochEntrees(), couleurs: POCH.coul || Pochette.couleurs(pochBase(pageCourante())), src: id => /^ph:/.test(id) ? ((pochLire().photos || []).find(f => 'ph:' + f.id === id) || {}).src || '' : ((JEU.images || {})[id] || {}).src || '', nouv: nv}); }
 /* V109 (point 20) : l'énigme finale « toujours la réponse calculée » : sa bonne réponse se refait avec les résultats des énigmes du jeu, tel qu'il est */
 function finaleAuto(j){ if(!window.Pochette || !window.Enigmes) return; const L = (j.pages || []).filter(p => !p.cote); let r = null;
   L.forEach(p => { const X = p.type === 'enigme' && p.enigme; if(!X || !X.finale || X.finale.auto === false || !X.reponse) return; if(r === null) r = Pochette.reponseFinale(L, x => Enigmes.normaliser(x));
@@ -1287,7 +1259,7 @@ function suivre(t){   // une page vue sur un autre téléphone : celui-ci y va a
 }
 function recevoir(m){
   if(m.t === 'etat' && Array.isArray(m.presents)) D.pres = new Set(m.presents.map(z => +z.moi || 0).filter(Boolean));   // V83
-  if(m.t === 'etat'){ D.reps = m.reps && typeof m.reps === 'object' ? m.reps : {}; Object.keys(D.reps).forEach(pg => { const L = Array.isArray(D.reps[pg]) ? D.reps[pg] : []; L.forEach(z => { if(z && z.boite) boiteLoin({g: z}, true); else if(z && z.poche) pocheLoin({g: z}, true); }); D.reps[pg] = L.filter(z => !(z && (z.boite || z.poche))); });   /* V124.213 : les boîtes déjà ouvertes de la partie */
+  if(m.t === 'etat'){ D.reps = m.reps && typeof m.reps === 'object' ? m.reps : {}; Object.keys(D.reps).forEach(pg => { const L = Array.isArray(D.reps[pg]) ? D.reps[pg] : []; L.forEach(z => { if(z && z.boite) boiteLoin({g: z}, true); }); D.reps[pg] = L.filter(z => !(z && (z.boite || z.poche))); });   /* V124.213 : les boîtes déjà ouvertes de la partie */
     D.sts = m.sts && typeof m.sts === 'object' ? m.sts : {}; rejouerReps();
     Object.keys(D.reps).forEach(pg => { if((D.reps[pg] || []).some(z => z && z.k === 'trouve')) pochTrouve(pg, false); }); }   // V109 : la pochette commune (ce que la partie a déjà trouvé)   // V107 : et l'état partagé de chaque page   // V106 : les réponses déjà trouvées de la partie (un téléphone rechargé)
   if(m.t === 'arrive' && +m.moi > 0){ if(!D.pres) D.pres = new Set(); D.pres.add(+m.moi); }
@@ -1297,7 +1269,7 @@ function recevoir(m){
   else if(m.t === 'trouve'){ pochTrouve(m.page || '', true); if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
   else if(m.t === 'video'){ videoAilleurs(m.page || '', m.el || '', m.etat); if(m.etat === 'joue'){ VID_LOIN.fin = Date.now() + 180000; VID_LOIN.de = m.de || ''; } else { VID_LOIN.fin = 0; VID_LOIN.de = ''; } }   // V58 ; V123.34
   else if(m.t === 'indice'){ if(enq && enq.id === m.page && enq.inst && enq.inst.vote) enq.inst.vote(m); }   // V65 : un indice, avec l'accord de tous
-  else if(m.t === 'geste'){ garderGeste(m); if(m.g && m.g.boite) boiteLoin(m); else if(m.g && m.g.poche) pocheLoin(m); else if(m.g && m.g.k === 'envoi') videoRecue(m); else if(m.g && (m.g.k === 'pret' || m.g.k === 'paspret')) pretRecu(m); else if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V83 : prêt à continuer   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état   // V95 : « envoi » : une vidéo envoyée à ce téléphone
+  else if(m.t === 'geste'){ garderGeste(m); if(m.g && m.g.boite) boiteLoin(m); else if(m.g && m.g.k === 'envoi') videoRecue(m); else if(m.g && (m.g.k === 'pret' || m.g.k === 'paspret')) pretRecu(m); else if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V83 : prêt à continuer   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état   // V95 : « envoi » : une vidéo envoyée à ce téléphone
   else if(m.t === 'part'){ if(enq && enq.inst && enq.inst.part) enq.inst.part(m.moi); }
   if(m.t === 'arrive' && enq && enq.inst && enq.inst.arrive) enq.inst.arrive(m.moi);   // V106 : un téléphone revenu reprend sa place sur le plateau
   if(m.t === 'arrive' && m.prenom && !D.vus.has(m.prenom)){ D.vus.add(m.prenom); motDirect(motP('rejoint', '{prenom} a rejoint la partie.').replace(/\{prenom\}/g, m.prenom))   /* V101 : écrit dans l'atelier */; }
@@ -2146,7 +2118,7 @@ window.Jeu = {
     if(partieIci && !edition) brancher(); else couper(); rendre(); if(!edition) sonsPage(pageCourante()); },   // V82 : ses fonds sonores, selon son numéro de téléphone   // V58 : la partie en direct s'arrête aussi
   ecrire, finirEcrire, ecrit: () => ecrit,
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
-  quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null, quandZone: null, quandCarte: null, quandPartie: null, quandPochette: null
+  quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null, quandZone: null, quandCarte: null, quandPartie: null
 };
 /* V124.184 (Luc, 22/12 : « c'est la photo à l'intérieur que je réduis et que j'agrandis et que je déplace […] c'est l'inverse que je veux ») : quand l'atelier travaille un fond, le doigt (ou la souris) déplace la photo du fond, deux doigts (ou la molette) l'agrandissent ; les éléments et la page ne bougent plus */
 (() => { let on = false; const P = new Map(); let g = null;
@@ -2185,7 +2157,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=12463';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124220';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
