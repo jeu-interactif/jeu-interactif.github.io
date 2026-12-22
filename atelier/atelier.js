@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 139900;
+const V_ATELIER = 140000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1323,9 +1323,11 @@ function brancher(){
     if(fini) changer(true);
   };
   m.quandSous = (ids, x, y) => petitSous(ids, x, y);
-  m.quandMolette = d => { if(!PETIT || !d) return false; const p = pageCourante(); if(!p) return false;
+  m.quandInterieur = (id, w) => { const p = pageCourante(); if(!p) return; const m0 = mise(p, format, id); m0.ix = w.ix; m0.iy = w.iy; changer(true); rendreFiche(); };
+  m.quandMolette = d => { if(!d) return false; const p = pageCourante(); if(!p) return false;
+    if(!PETIT){ const e = sel.el && trouver(p.elements, sel.el); if(!e || e.type !== 'image') return false; const m = mise(p, format, e.id); m.iz = Math.max(100, Math.min(400, (+m.iz || 100) + (d < 0 ? 5 : -5))); if(m.iz <= 100) delete m.iz; changer(true); rendreFiche(); return true; }
     if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(!F || !F.image) return false; const z = +((F.cadre && F.cadre[format]) || {}).z || 100; petitZ(F, z + (d < 0 ? 5 : -5)); return true; }
-    const e = trouver(p.elements, PETIT.id); if(!e || e.type !== 'image') return false; const m = mise(p, format, e.id); m.iz = Math.max(100, Math.min(400, (+m.iz || 100) + (d < 0 ? 5 : -5))); if(m.iz <= 100) delete m.iz; changer(true); rendrePetit(); return true; };
+    const e = trouver(p.elements, PETIT.id); if(!e || e.type !== 'image') return false; const m = mise(p, format, e.id); m.iz = Math.max(100, Math.min(400, (+m.iz || 100) + (d < 0 ? 5 : -5))); if(m.iz <= 100) delete m.iz; changer(true); rendreFiche(); return true; };
   m.quandMenu = (id, x, y) => { const r = jeu.getBoundingClientRect(), k = r.width/(jeu.offsetWidth || 1); menuElement(id, r.left + x*k, r.top + y*k); };
   m.quandStyle = (id, quoi) => { const p = pageCourante(), e = p && trouver(p.elements, id); if(e){ basculer(e, quoi); rendreFiche(); } };
   m.quandBloc = id => {   // V32 : un bloc de l'énigme touché dans l'aperçu : son dossier s'ouvre à droite
@@ -2616,16 +2618,28 @@ function petitSous(ids, x, y){ const p = pageCourante(); if(!p) return; const L 
     + (ids[0] ? '<button type="button" data-a="plus"><i aria-hidden="true">⋯</i>Ses réglages (le menu d’avant)</button>' : ''), X, Y + 4, a => { fermerCtx();
     if(a === 'plus'){ menuElement(ids[0], X, Y); return; } const o = L[+a]; if(o) ouvrirPetit(o, X, Y); }); }
 function ouvrirPetit(o, X, Y){ const p = pageCourante(); if(!p) return; PETIT = {k: o.k, id: o.id, nom: o.nom};
-  if(o.k === 'el'){ sel.el = o.id; ficheOuverte = true; rendreCalques(); rendreFiche(); const m = M(); if(m && m.choisir) m.choisir(o.id); }
+  if(o.k === 'el'){ const e = trouver(p.elements, o.id); if(e){ const g = genre(e); if(TYPES[g] && famille !== g) famille = g; } sel.el = o.id; ficheOuverte = true; const m = M(); if(m && m.choisir) m.choisir(o.id); }
   else { famille = 'fond'; fondSel = o.id; sel.el = null; const m = M(); if(m && m.choisir) m.choisir(null); rendreCalques(); }
   let v = document.getElementById('petitP'); if(!v){ v = document.createElement('div'); v.id = 'petitP'; v.className = 'petit-p'; document.body.appendChild(v); petitBrancher(v); }
-  v.hidden = false; rendrePetit(); const r = jeu.getBoundingClientRect(), w = 300;
+  v.hidden = false; v.classList.toggle('pp-el', o.k === 'el'); v.innerHTML = '<div class="pp-h"></div><div class="pp-b"></div>'; if(o.k === 'el'){ v.querySelector('.pp-b').innerHTML = '<div class="pp-pl0"></div><div class="fiche-el" id="elFiche"></div>'; cleCalques = ''; rendreCalques(); rendreFiche(); } rendrePetit(); petitCadenas(); const r = jeu.getBoundingClientRect(), w = o.k === 'el' ? 340 : 300;
   if(!v.dataset.bouge){ v.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right + 14 > innerWidth - w ? r.left - w - 14 : r.right + 14)) + 'px'; v.style.top = Math.max(70, Math.min(innerHeight - 380, (Y || r.top) - 40)) + 'px'; } }
-function fermerPetit(){ PETIT = null; const v = document.getElementById('petitP'); if(v) v.hidden = true; }
+function fermerPetit(){ const el = PETIT && PETIT.k === 'el'; PETIT = null; const v = document.getElementById('petitP'); if(v){ v.hidden = true; v.innerHTML = ''; } const c = document.getElementById('ppLock'); if(c) c.hidden = true; if(el){ try{ cleCalques = ''; rendreCalques(); rendreFiche(); }catch(e){} } }
+/* Luc : « si je fais un clic droit dessus, la photo, en haut à droite de la photo, il y a le cadenas et je peux le débloquer directement » */
+function petitCadenas(){ let c = document.getElementById('ppLock'); if(!PETIT || PETIT.k !== 'el'){ if(c) c.hidden = true; return; }
+  if(!c){ c = document.createElement('button'); c.type = 'button'; c.id = 'ppLock'; c.className = 'pp-lock-el'; document.body.appendChild(c); c.onclick = () => { const p = pageCourante(); if(p && PETIT) basculerBloque(p, PETIT.id); rendrePetit(); petitCadenas(); };
+    setInterval(() => { if(PETIT && PETIT.k === 'el') petitCadenas(); }, 400); }
+  const p = pageCourante(), d = jeu.contentDocument, n = d && d.querySelector('.el[data-id="' + CSS.escape(PETIT.id) + '"]'); if(!p || !n){ c.hidden = true; return; }
+  const R = jeu.getBoundingClientRect(), k = R.width / (jeu.offsetWidth || 1), r = n.getBoundingClientRect(), b = !!mise(p, format, PETIT.id).bloque;
+  c.hidden = false; c.textContent = b ? '🔒' : '🔓'; c.title = b ? 'Cadenassé : toucher pour le libérer' : 'Le cadenasser'; c.classList.toggle('on', b);
+  c.style.left = (R.left + (r.right) * k - 30) + 'px'; c.style.top = (R.top + r.top * k - 14) + 'px'; }
 function rendrePetit(){ const v = document.getElementById('petitP'), p = pageCourante(); if(!v || !PETIT || !p) return;
   const blq = PETIT.k === 'fond' ? !!((p.fonds || []).find(x => x.id === PETIT.id) || {}).bloque : !!mise(p, format, PETIT.id).bloque;   /* Luc : « le cadenas […] quand il est cadenassé, on ne peut plus le changer » */
   const tete = `<div class="pp-tete" data-ppdrag><b>${esc(PETIT.nom)}</b><span><button type="button" class="pp-x pp-lock${blq ? ' on' : ''}" data-pplock title="${blq ? 'Cadenassé : toucher pour le libérer' : 'Le cadenasser : plus rien ne le change'}">${blq ? '🔒' : '🔓'}</button><button type="button" class="pp-x" data-ppx aria-label="Fermer">✕</button></span></div>`;
-  if(blq){ v.innerHTML = tete + '<p class="pp-aide">Cadenassé : on ne peut plus le changer. Touche 🔒 pour le libérer.</p>'; return; }
+  if(PETIT.k === 'el'){ const e = trouver(p.elements, PETIT.id); if(!e){ fermerPetit(); return; } const vu = f => !mise(p, f, e.id).cache;
+    v.querySelector('.pp-h').innerHTML = tete.replace('<span><button', `<span><button type="button" class="pp-x pp-vu${vu('tel') ? '' : ' off'}" data-ppvu="tel" title="${vu('tel') ? 'Montré' : 'Caché'} sur le téléphone">📱</button><button type="button" class="pp-x pp-vu${vu('pc') ? '' : ' off'}" data-ppvu="pc" title="${vu('pc') ? 'Montré' : 'Caché'} sur l’ordinateur">🖥</button><button`);
+    v.querySelector('.pp-pl0').innerHTML = e.type === 'image' ? `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${[['p', '👥 Les personnages'], ['l', '🏰 Les pièces et les décors'], ['a', '🧩 Les énigmes et leurs pages']].map(([k, t]) => `<button type="button" class="petit" data-pppl="${k}">${t}</button>`).join('')}</div>` : '';
+    v.classList.toggle('pp-bloque', blq); return; }
+  if(blq){ v.innerHTML = '<div class="pp-h">' + tete + '</div><p class="pp-aide">Cadenassé : on ne peut plus le changer. Touche 🔒 pour le libérer.</p>'; return; }
   const joy = (a) => `<span class="joy">${[['h', '▲'], ['g', '◀'], ['c', '⊙'], ['d', '▶'], ['b', '▼']].map(([d, t]) => `<button type="button" class="ot-b" data-${a}="${d}">${t}</button>`).join('')}</span>`;
   if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(!F){ fermerPetit(); return; } const c = (F.cadre && F.cadre[format]) || {};
     v.innerHTML = tete + `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${[['p', '👥 Les personnages'], ['l', '🏰 Les pièces et les décors'], ['a', '🧩 Les énigmes et leurs pages']].map(([k, t]) => `<button type="button" class="petit" data-pppl="${k}">${t}</button>`).join('')}</div>`
@@ -2643,8 +2657,9 @@ function petitZ(F, z, deja){ const p = pageCourante(), c = Object.assign({x: 50,
   const m = M(); if(m && m.cadrerFond) m.cadrerFond(p.fonds.indexOf(F), c.x, c.y, c.z); changer(true); if(!deja) rendrePetit(); if(famille === 'fond' && onglet === 'page') try{ rendreFond(p); }catch(e){} }
 function petitBrancher(v){
   v.addEventListener('click', ev => { const p = pageCourante(); if(!p || !PETIT) return; const t = ev.target;
+    if(t.closest('[data-ppvu]')){ const f = t.closest('[data-ppvu]').dataset.ppvu, m = mise(p, f, PETIT.id); m.cache = !m.cache; changer(true); rendreCalques(); rendreFiche(); rendrePetit(); return; }
     if(t.closest('[data-ppx]') && !t.closest('[data-pplock]')){ fermerPetit(); return; }
-    if(t.closest('[data-pplock]')){ if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(F){ if(F.bloque) delete F.bloque; else F.bloque = true; changer(true); } } else basculerBloque(p, PETIT.id); rendrePetit(); return; }
+    if(t.closest('[data-pplock]')){ if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(F){ if(F.bloque) delete F.bloque; else F.bloque = true; changer(true); } } else basculerBloque(p, PETIT.id); rendrePetit(); petitCadenas(); return; }
     if(t.closest('[data-ppch]')){ const z = v.querySelector('.pp-pl'); z.hidden = !z.hidden; return; }
     if(t.closest('[data-pptout]')){ const r = t.getBoundingClientRect(); menuElement(PETIT.id, r.left, r.bottom); return; }
     const pl = t.closest('[data-pppl]'); if(pl){ const k = pl.dataset.pppl, cible = Object.assign({}, PETIT);
@@ -2921,6 +2936,7 @@ function rendreGalerieFond(p){
 }
 function rendreCalques(){
   const p = pageCourante(); if(!p) return;
+  if(PETIT && PETIT.k === 'el' && sel.el !== PETIT.id){ PETIT = null; const v = document.getElementById('petitP'); if(v){ v.hidden = true; v.innerHTML = ''; } const c = document.getElementById('ppLock'); if(c) c.hidden = true; }   /* V124.159 : un autre élément choisi : la bulle se referme, son dossier revient à droite */
   const e0 = elCourant();
   if(e0 && e0.type === 'bloc' && famille !== 'chrono'){   // V37 : un bloc de l'énigme choisi : son dossier ; V38 : de la page de paramétrage aussi (la Chronologie les a tous)
     if(p.type === 'parametrage'){ pOuvert = e0.bloc; famille = 'param'; }
@@ -2966,7 +2982,7 @@ function rendreCalques(){
   const els = p.elements.filter(e => genre(e) === famille);   // numérotés dans l'ordre où on les a posés : « Image 1 » reste « Image 1 »
   const pochIci = famille === 'touche' && pochettePossible(p); if(!pochIci) pochOuv = false; else if(ficheOuverte && e0 && genre(e0) === famille) pochOuv = false;
   const ouvert = ficheOuverte && e0 && genre(e0) === famille ? e0.id : '';
-  const cle = [p.id, format, famille, pochIci ? (pochOuv ? 'P1' : 'P0') : '', els.map(e => e.id + (e.cote ? '*' : '')).join(','), sel.el || '', ouvert].join('|');
+  const cle = [p.id, format, famille, pochIci ? (pochOuv ? 'P1' : 'P0') : '', els.map(e => e.id + (e.cote ? '*' : '')).join(','), sel.el || '', ouvert, PETIT && PETIT.k === 'el' ? 'bulle' : ''].join('|');
   if(cle !== cleCalques || !box.firstChild){   // sinon on ne refait que les textes : on ne perd pas ce qu'on écrit dans le dossier
     cleCalques = cle;
     const x = ouvert ? trouver(p.elements, ouvert) : null;
@@ -2982,7 +2998,7 @@ function rendreCalques(){
           ? `<button type="button" class="oeil" data-remettre="${esc(x.id)}">↩ Remettre</button>`
           : (famille === 'titre' || famille === 'texte' || famille === 'question' || famille === 'photo' || famille === 'fiche' || famille === 'recap' || famille === 'styles' || famille === 'ami' || famille === 'carte' || famille === 'mesjeux' ? `<button type="button" class="oeil oeil-ic" data-oeil="${esc(x.id)}" aria-label="Montrer ou cacher sur la version ${NOM_FORMAT[format]}"></button>` : '')   // une image, une touche : « Sur le téléphone / Sur l'ordinateur », dans son dossier
             + '<button type="button" class="dos-suppr" id="fSuppr" title="Supprimer (ou la touche Suppr du clavier)">Supprimer</button>'}</div>
-        ${x.cote ? '' : '<div class="fiche-el" id="elFiche"></div>'}</div>` : '';
+        ${x.cote ? '' : PETIT && PETIT.k === 'el' && PETIT.id === x.id ? '<p class="pp-ici">Son dossier est ouvert dans la bulle, à côté du téléphone.</p>' : '<div class="fiche-el" id="elFiche"></div>'}</div>` : '';
     box.innerHTML = `<div class="onglets-dos${x || pochOuv ? ' ouvert' : ''}" role="tablist" aria-label="${esc(nom)}">${onglets}</div>${pochOuv ? `<div class="dossier d-poch" role="tabpanel">${pochDossier(p)}</div>` : dossier}`;
     if(pochIci){ $('pochOng').onclick = () => { pochOuv = !pochOuv; if(pochOuv){ sel.el = null; ficheOuverte = false; } cleCalques = ''; rendreCalques(); rendreFiche(); appliquer(); }; if(pochOuv) brancherPochD(box.querySelector('.d-poch'), p); }
     box.querySelectorAll('.dos[data-el]').forEach(b => { b.onclick = () => {

@@ -1737,6 +1737,10 @@ scene.addEventListener('pointerdown', e => {
   /* V100 (Luc, sur sa tablette : « quand je voulais faire défiler la page, ça déplaçait l'énigme […] je n'arrivais pas à la bloquer ») : le doigt (ou le stylet) sur un élément
      qui n'est pas choisi fait défiler l'aperçu, avec un élan ; un toucher le choisit ; un appui long (sans bouger) le prend pour le déplacer. Un élément bloqué à sa place
      ne se glisse jamais : le glisser fait défiler (doigt ou souris), il se choisit toujours pour être réglé. La souris, elle, déplace comme avant (V88 : le clic maintenu) */
+  { const o0 = noeuds.get(id); if(e.button === 0 && e.shiftKey && !bl && o0 && o0.type === 'image'){   /* V124.159 (Luc : « déplacer l'intérieur avec la souris ») : Maj + glisser une image : sa partie montrée */
+    if(!deja) choisir(id, true); const M0 = miseDe(pageCourante(), id), r = n.getBoundingClientRect(), w0 = {ix: M0.ix == null ? 50 : +M0.ix, iy: M0.iy == null ? 50 : +M0.iy, iz: +M0.iz || 100}, w = Object.assign({}, w0), b = x => Math.max(0, Math.min(100, Math.round(x * 10) / 10));
+    const mv = ev => { w.ix = b(w0.ix - (ev.clientX - e.clientX) / r.width * 100); w.iy = b(w0.iy - (ev.clientY - e.clientY) / r.height * 100); interieur(n, w); };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); rappel('quandInterieur', id, w); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); return; } }
   if(e.button === 0 && (bl || (tactile && !deja))){ defilerDoigt(e, n, {id, deja, bl, tactile}); return; }
   if(!deja) choisir(id, true);
   if(e.button > 0) return;   // le clic droit : le menu
