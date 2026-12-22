@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 143900;
+const V_ATELIER = 144000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -2668,7 +2668,7 @@ function petitCadenas(){ let c = document.getElementById('ppLock'); const p = pa
       if(PETIT) rendrePetit(); petitCadenas(); }; }
   if(!C){ c.hidden = true; return; }
   const R = jeu.getBoundingClientRect(), k = R.width / (jeu.offsetWidth || 1); let b, x, y;
-  if(C.k === 'fond'){ const F = (p.fonds || []).find(z => z.id === C.id); if(!F){ c.hidden = true; return; } b = !!F.bloque; x = R.right - 42; y = R.top + 10; }
+  if(C.k === 'fond'){ const F = (p.fonds || []).find(z => z.id === C.id); if(!F){ c.hidden = true; return; } b = !!F.bloque; x = R.right + 6; y = R.top + 4; }   /* juste à l'extérieur de l'écran : il ne cache rien du jeu */
   else { const d = jeu.contentDocument, n = d && d.querySelector('.el[data-id="' + CSS.escape(C.id) + '"]'); if(!n){ c.hidden = true; return; } const r = n.getBoundingClientRect(); b = !!mise(p, format, C.id).bloque; x = R.left + r.right * k - 30; y = R.top + r.top * k - 14; }
   c.hidden = false; c.textContent = b ? '🔒' : '🔓'; c.title = C.k === 'fond' ? (b ? 'Le fond est cadenassé : toucher pour le libérer' : 'Cadenasser le fond') : b ? 'Cadenassé : toucher pour le libérer' : 'Le cadenasser'; c.classList.toggle('on', b);
   c.style.left = x + 'px'; c.style.top = y + 'px'; }
