@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 144800;
+const V_ATELIER = 144900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -458,8 +458,8 @@ function semer(o){   // ajoutées UNE fois dans chaque atelier (o.graines) ; ens
      la zone son avec les musiques. Il faudra un chapitre musique ») : le chapitre « Musiques » (CHAP_SONS_DEPART) reçoit la musique de la vidéo d'accueil, une fois ;
      et la page « Vidéo d'accueil » ne joue plus en plus sa musique de fond d'avant (la vidéo porte maintenant la sienne : deux musiques se superposaient) */
   /* V124.207 : un fond dont la photo du téléphone a été changée gardait sur l'ordinateur l'image de départ (l'école dans la brume, la porte) : l'ordinateur prend la même ; une fois */
-  if(!o.graines.includes('g-v124207-fond-pc')){ o.graines.push('g-v124207-fond-pc'); const PAIRES = {'i-acc-brume-pc': 'i-acc-brume-tel', 'i-xj-porte-pc': 'i-xj-porte-tel'};
-    (o.jeux || []).forEach(j => (j.pages || []).concat(j.cote || []).forEach(p => (p.fonds || []).forEach(F => { const t = PAIRES[F.imagePc]; if(t && F.image && F.image !== t) delete F.imagePc; }))); }
+  if(!o.graines.includes('g-v124208-fond-pc')){ o.graines.push('g-v124208-fond-pc'); const FAM = [['i-acc-brume-tel', 'i-acc-brume-pc'], ['i-xj-porte-tel', 'i-xj-porte-pc']];   // V124.208 : chez Luc, l'ordinateur avait « i-acc-brume-tel »
+    (o.jeux || []).forEach(j => (j.pages || []).concat(j.cote || []).forEach(p => (p.fonds || []).forEach(F => { const f = FAM.find(x => x.includes(F.imagePc)); if(f && F.image && !f.includes(F.image)) delete F.imagePc; }))); }
   /* V123.21 (Luc, 19/12 : « Dans la page accueil, il y a une touche où il y a marqué « Tenez-vous prêt, débutons le jeu ». Il y a une couleur de fond que j'ai utilisée.
      Cette couleur-là, il faut que tu la mettes pour toutes les touches […] Qui avait une couleur de fond ») : dans « Pour Jeano — l'exemple de Claude », chaque touche
      à fond (pleine ou floue : pas les contours ni les « sans cadre »), sur les pages, les pages mises de côté et les fenêtres, prend l'allure de cette touche, une fois */
