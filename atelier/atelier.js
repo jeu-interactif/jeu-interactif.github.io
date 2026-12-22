@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 143000;
+const V_ATELIER = 143100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -2659,6 +2659,14 @@ function petitCadenas(){ let c = document.getElementById('ppLock'); if(!PETIT ||
   const R = jeu.getBoundingClientRect(), k = R.width / (jeu.offsetWidth || 1), r = n.getBoundingClientRect(), b = !!mise(p, format, PETIT.id).bloque;
   c.hidden = false; c.textContent = b ? '🔒' : '🔓'; c.title = b ? 'Cadenassé : toucher pour le libérer' : 'Le cadenasser'; c.classList.toggle('on', b);
   c.style.left = (R.left + (r.right) * k - 30) + 'px'; c.style.top = (R.top + r.top * k - 14) + 'px'; }
+function plancheChoix(cible, k){   /* V124.190 : les 3 planches (personnages, lieux, images des pages et énigmes) pour choisir la photo d'un élément ou d'un fond */
+      PL_CHOIX = id => { const q = pageCourante(); if(!q) return; if(cible.k === 'fond'){ poserFond(q, {image: id}); } else { const e = trouver(q.elements, cible.id); if(e){ const o = e.image && e.image !== id && trouver(P.images, e.image); if(o) o.pageDe = q.id; e.image = id; changer(true); } } etat('✓ Photo changée.', 'ok'); setTimeout(rendrePetit, 200); };
+      if(k === 'p'){ const n = persosPlanche()[0]; if(n) ouvrirPlanche(n); else { PL_CHOIX = null; etat('Aucun personnage.', 'err'); return; } }
+      else { if(k === 'l' && !(MD_GR.l || []).length) MD_GR.l = lieuxChatGPT(); if(k === 'a' && !(MD_GR.a || []).some(g => g.page)) try{ const j = jeuCourant(); MD_GR.a = pagesPlanche(j, flTous(j, histDe(j))); }catch(e){ MD_GR.a = pagesPlanche(jeuCourant(), []); } const G = MD_GR[k] || []; if(!G.length){ PL_CHOIX = null; etat('Rien ici pour le moment : ouvre une fois « Le jeu ➜ Les images ».', 'err'); return; } ouvrirPlancheG(k, G[0].cle); }
+      const w = document.getElementById('plancheVoile'); if(w) w.classList.add('pl-choix'); etat('Touche une image : elle remplace la photo.', 'ok'); }
+function nouveauDessin(nom){ iaPgOuvert = true; rendreIAPage(); const z = $('pgIA'); if(z) z.scrollIntoView({block: 'start', behavior: 'smooth'});
+  setTimeout(() => { const t = document.querySelector('#pgIA .ia-c-msg'); if(t){ t.value = 'Je voudrais un nouveau dessin' + (nom ? ' pour « ' + nom + ' »' : '') + ' : '; t.dispatchEvent(new Event('input')); t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 150); }
+const PL3 = (a) => [['p', '👥 Les personnages'], ['l', '🏰 Les pièces et les décors'], ['a', '🧩 Les images des pages et énigmes']].map(([k, t]) => `<button type="button" class="petit" data-${a}="${k}">${t}</button>`).join('') + `<button type="button" class="petit pl-neuf" data-${a}="ia">✨ Créer un nouveau dessin</button>`;
 let PP_TOUT = false;
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-pptoutv]'); if(!b) return; ev.stopPropagation(); PP_TOUT = !PP_TOUT; const v = document.getElementById('petitP'); if(v){ v.classList.toggle('pp-tout', PP_TOUT); b.classList.toggle('on', PP_TOUT); } }, true);
 function rendrePetit(){ const v = document.getElementById('petitP'), p = pageCourante(); if(!v || !PETIT || !p) return;
@@ -2666,18 +2674,18 @@ function rendrePetit(){ const v = document.getElementById('petitP'), p = pageCou
   const tete = `<div class="pp-tete" data-ppdrag><b>${esc(PETIT.nom)}</b><span><button type="button" class="pp-x pp-lock${blq ? ' on' : ''}" data-pplock title="${blq ? 'Cadenassé : toucher pour le libérer' : 'Le cadenasser : plus rien ne le change'}">${blq ? '🔒' : '🔓'}</button><button type="button" class="pp-x" data-ppx aria-label="Fermer">✕</button></span></div>`;
   if(PETIT.k === 'el'){ const e = trouver(p.elements, PETIT.id); if(!e){ fermerPetit(); return; } const vu = f => !mise(p, f, e.id).cache;
     v.classList.toggle('pp-tout', PP_TOUT); v.querySelector('.pp-h').innerHTML = tete.replace('<span><button', `<span><button type="button" class="pp-x pp-plus${PP_TOUT ? ' on' : ''}" data-pptoutv title="${PP_TOUT ? 'Cacher ce que la souris sait faire' : 'Aussi ce que la souris sait faire (largeur, hauteur, intérieur…)'}">⋯</button><button type="button" class="pp-x pp-vu${vu('tel') ? '' : ' off'}" data-ppvu="tel" title="${vu('tel') ? 'Montré' : 'Caché'} sur le téléphone">📱</button><button type="button" class="pp-x pp-vu${vu('pc') ? '' : ' off'}" data-ppvu="pc" title="${vu('pc') ? 'Montré' : 'Caché'} sur l’ordinateur">🖥</button><button`);
-    v.querySelector('.pp-pl0').innerHTML = e.type === 'image' ? `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${[['p', '👥 Les personnages'], ['l', '🏰 Les pièces et les décors'], ['a', '🧩 Les images des pages et énigmes']].map(([k, t]) => `<button type="button" class="petit" data-pppl="${k}">${t}</button>`).join('')}</div>` : '';
+    v.querySelector('.pp-pl0').innerHTML = e.type === 'image' ? `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${PL3('pppl')}</div>` : '';
     v.classList.toggle('pp-bloque', blq); return; }
   if(blq){ v.innerHTML = '<div class="pp-h">' + tete + '</div><p class="pp-aide">Cadenassé : on ne peut plus le changer. Touche 🔒 pour le libérer.</p>'; return; }
   const joy = (a) => `<span class="joy">${[['h', '▲'], ['g', '◀'], ['c', '⊙'], ['d', '▶'], ['b', '▼']].map(([d, t]) => `<button type="button" class="ot-b" data-${a}="${d}">${t}</button>`).join('')}</span>`;
   if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(!F){ fermerPetit(); return; } const c = (F.cadre && F.cadre[format]) || {};
-    v.innerHTML = tete + `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${[['p', '👥 Les personnages'], ['l', '🏰 Les pièces et les décors'], ['a', '🧩 Les images des pages et énigmes']].map(([k, t]) => `<button type="button" class="petit" data-pppl="${k}">${t}</button>`).join('')}</div>`
+    v.innerHTML = tete + `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${PL3('pppl')}</div>`
       + (F.image ? `<div class="pp-l"><span>Viser</span>${joy('ppv')}</div><div class="pp-l"><span>Intérieur</span><div id="ppInt"></div></div><div class="pp-l"><span>Le flou</span><div id="ppFlou"></div></div><p class="pp-aide">Maj + molette sur le téléphone : l’intérieur</p>` : '')
       + '<div class="pp-fx">' + htmlEffet(F, F.id) + '</div>';
     if(F.image){ pas($('ppInt'), () => +c.z || 100, z => petitZ(F, z, true), {mini: 20, maxi: 400, saut: 5, unite: ' %'});
       pas($('ppFlou'), () => +F.flou || 0, n => { if(n > 0) F.flou = n; else delete F.flou; changer(true); }, {mini: 0, maxi: 20, saut: 1, unite: ''}); } }
   else { const e = trouver(p.elements, PETIT.id); if(!e){ fermerPetit(); return; } const m = mise(p, format, e.id), txt = ['titre', 'texte', 'touche'].includes(genre(e)), im = e.type === 'image';
-    v.innerHTML = tete + (im ? `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${[['p', '👥 Les personnages'], ['l', '🏰 Les pièces et les décors'], ['a', '🧩 Les images des pages et énigmes']].map(([k, t]) => `<button type="button" class="petit" data-pppl="${k}">${t}</button>`).join('')}</div>` : '')
+    v.innerHTML = tete + (im ? `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${PL3('pppl')}</div>` : '')
       + `<div class="pp-l"><span>Déplacer</span>${joy('ppm')}</div>` + (txt ? '<div class="pp-l"><span>La taille</span><div id="ppT"></div></div>' : '') + (im ? '<div class="pp-l"><span>Intérieur</span><div id="ppI"></div></div><p class="pp-aide">Maj + molette sur le téléphone : l’intérieur</p>' : '')
       + '<p class="pp-aide">Les flèches du clavier le déplacent aussi ; son rond blanc l’agrandit.</p><button type="button" class="petit" data-pptout>⋯ Tous ses réglages</button>';
     if(txt) pas($('ppT'), () => +m.taille || 18, n => { m.taille = n; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
@@ -2694,11 +2702,7 @@ function petitBrancher(v){
     if(t.closest('[data-pplock]')){ if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(F){ if(F.bloque) delete F.bloque; else F.bloque = true; changer(true); } } else basculerBloque(p, PETIT.id); rendrePetit(); petitCadenas(); return; }
     if(t.closest('[data-ppch]')){ const z = v.querySelector('.pp-pl'); z.hidden = !z.hidden; return; }
     if(t.closest('[data-pptout]')){ const r = t.getBoundingClientRect(); menuElement(PETIT.id, r.left, r.bottom); return; }
-    const pl = t.closest('[data-pppl]'); if(pl){ const k = pl.dataset.pppl, cible = Object.assign({}, PETIT);
-      PL_CHOIX = id => { const q = pageCourante(); if(!q) return; if(cible.k === 'fond'){ poserFond(q, {image: id}); } else { const e = trouver(q.elements, cible.id); if(e){ const o = e.image && e.image !== id && trouver(P.images, e.image); if(o) o.pageDe = q.id; e.image = id; changer(true); } } etat('✓ Photo changée.', 'ok'); setTimeout(rendrePetit, 200); };
-      if(k === 'p'){ const n = persosPlanche()[0]; if(n) ouvrirPlanche(n); else { PL_CHOIX = null; etat('Aucun personnage.', 'err'); return; } }
-      else { if(k === 'l' && !(MD_GR.l || []).length) MD_GR.l = lieuxChatGPT(); if(k === 'a' && !(MD_GR.a || []).some(g => g.page)) try{ const j = jeuCourant(); MD_GR.a = pagesPlanche(j, flTous(j, histDe(j))); }catch(e){ MD_GR.a = pagesPlanche(jeuCourant(), []); } const G = MD_GR[k] || []; if(!G.length){ PL_CHOIX = null; etat('Rien ici pour le moment : ouvre une fois « Le jeu ➜ Les images ».', 'err'); return; } ouvrirPlancheG(k, G[0].cle); }
-      const w = document.getElementById('plancheVoile'); if(w) w.classList.add('pl-choix'); etat('Touche une image : elle remplace la photo.', 'ok'); return; }
+    const pl = t.closest('[data-pppl]'); if(pl && pl.dataset.pppl === 'ia'){ nouveauDessin(PETIT.nom); return; } if(pl){ plancheChoix(Object.assign({}, PETIT), pl.dataset.pppl); return; }
     const b = t.closest('[data-ppv], [data-ppm]'); if(!b) return;
     if(b.dataset.ppv){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(!F) return; const c = Object.assign({x: 50, y: 50}, F.cadre && F.cadre[format]), D = {g: [2, 0], d: [-2, 0], h: [0, 2], b: [0, -2]}[b.dataset.ppv];
       if(b.dataset.ppv === 'c'){ c.x = 50; c.y = 50; } else { c.x = Math.max(0, Math.min(100, c.x + D[0])); c.y = Math.max(0, Math.min(100, c.y + D[1])); }
@@ -3066,8 +3070,12 @@ function ouvrirChoix(p, e, oui){
   imOuvert = oui ? e.id : '';
   const c = $('imChoix'), b = $('imChoisir'); if(!c || !b) return;
   c.hidden = !oui; b.setAttribute('aria-expanded', String(!!oui)); const z = c.closest('.cph'); if(z) z.classList.toggle('ouvert', !!oui);
-  if(oui) rendreChoix(p, e);
+  if(oui && !TOUTE_GAL) c.innerHTML = '<div class="ch-pl3">' + PL3('chpl') + '<button type="button" class="lien-gal" data-chpl="gal">Toute la galerie ›</button></div>';
+  else if(oui) rendreChoix(p, e);
 }
+let TOUTE_GAL = false;
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-chpl]'); if(!b) return; const p = pageCourante(), e = p && sel.el && trouver(p.elements, sel.el); if(!e) return; const k = b.dataset.chpl;   /* V124.190 (Luc : « on devait arriver sur […] les planches à dessin […] les 3 touches ») */
+  if(k === 'gal'){ TOUTE_GAL = true; ouvrirChoix(p, e, true); TOUTE_GAL = false; return; } if(k === 'ia'){ nouveauDessin(nomLisible(e)); return; } plancheChoix({k: 'el', id: e.id}, k); });
 function rendreChoix(p, e){
   const box = $('imGalerie'); if(!box) return; const vid = genre(e) === 'video', v3 = genre(e) === 'vue360', ls = $('imSorte').closest('.oui-non'); if(ls) ls.hidden = vid || v3;   // V97 : une vidéo : les vidéos seules ; une image : les images seules
   seg($('imSorte'), [['tous', 'Toutes'], ['anime', 'Animées'], ['fixe', 'Fixes']], () => imSorte, v => { imSorte = v; rendreChoix(p, e); });
