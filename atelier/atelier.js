@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 142700;
+const V_ATELIER = 142800;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1335,7 +1335,7 @@ function brancher(){
     if(w.fin){ fg0 = null; const cc = cadreDe(Object.assign({}, F.cadre, {[format]: c})).cadre; if(cc) F.cadre = cc; else delete F.cadre; changer(true); if(PETIT && PETIT.k === 'fond') rendrePetit(); if(famille === 'fond' && onglet === 'page') try{ rendreFond(p); }catch(e){} } };
   m.quandInterieur = (id, w) => { const p = pageCourante(); if(!p) return; const m0 = mise(p, format, id); m0.ix = w.ix; m0.iy = w.iy; changer(true); rendreFiche(); };
   m.quandMolette = d => { if(!d) return false; const p = pageCourante(); if(!p) return false;
-    { const F = fondGeste(p); if(F && !(PETIT && PETIT.k === 'el')){ const z = +((F.cadre && F.cadre[format]) || {}).z || 100; petitZ(F, z + (d < 0 ? 5 : -5)); return true; } }   // V124.185 : la molette sur un fond travaillé
+    { const F = fondGeste(p); if(F && !(PETIT && PETIT.k === 'el') && !sel.el){ const z = +((F.cadre && F.cadre[format]) || {}).z || 100; petitZ(F, z + (d < 0 ? 5 : -5)); return true; } }   // V124.185 : la molette sur un fond travaillé
     if(!PETIT){ const e = sel.el && trouver(p.elements, sel.el); if(!e || e.type !== 'image') return false; const m = mise(p, format, e.id); m.iz = Math.max(20, Math.min(400, (+m.iz || 100) + (d < 0 ? 5 : -5))); if(m.iz === 100) delete m.iz; changer(true); rendreFiche(); return true; }
     if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(!F || !F.image) return false; const z = +((F.cadre && F.cadre[format]) || {}).z || 100; petitZ(F, z + (d < 0 ? 5 : -5)); return true; }
     const e = trouver(p.elements, PETIT.id); if(!e || e.type !== 'image') return false; const m = mise(p, format, e.id); m.iz = Math.max(20, Math.min(400, (+m.iz || 100) + (d < 0 ? 5 : -5))); if(m.iz === 100) delete m.iz; changer(true); rendreFiche(); return true; };
@@ -2679,7 +2679,7 @@ function rendrePetit(){ const v = document.getElementById('petitP'), p = pageCou
 function petitZ(F, z, deja){ const p = pageCourante(), c = Object.assign({x: 50, y: 50}, F.cadre && F.cadre[format]); c.z = Math.max(20, Math.min(400, Math.round(z))); const cc = cadreDe(Object.assign({}, F.cadre, {[format]: c})).cadre; if(cc) F.cadre = cc; else delete F.cadre;
   const m = M(); if(m && m.cadrerFond) m.cadrerFond(p.fonds.indexOf(F), c.x, c.y, c.z); changer(true); if(!deja) rendrePetit(); if(famille === 'fond' && onglet === 'page') try{ rendreFond(p); }catch(e){} }
 function fondGeste(p){ if(!p || !(p.fonds || []).length) return null; if(PETIT && PETIT.k === 'el') return null; if(PETIT && PETIT.k === 'fond') return p.fonds.find(x => x.id === PETIT.id && x.image) || null;
-  if(famille === 'fond' && onglet === 'page' && !document.querySelector('.app.essai')){ const F = p.fonds.find(x => x.id === fondSel) || p.fonds[0]; return F && F.image ? F : null; } return null; }
+  if(onglet === 'page' && (famille === 'fond' || (!sel.el && !PETIT)) && !document.querySelector('.app.essai')){   /* V124.187 : l'espace libre du fond le prend aussi quand rien n'est choisi */ const F = p.fonds.find(x => x.id === fondSel) || p.fonds[0]; return F && F.image ? F : null; } return null; }
 let FG_ON = false; setInterval(() => { let v = false; try{ v = !!fondGeste(pageCourante()); }catch(e){} if(v !== FG_ON){ const m = M(); if(m && m.gesteFond){ m.gesteFond(v); FG_ON = v; } } }, 300);
 function petitBrancher(v){
   v.addEventListener('click', ev => { const p = pageCourante(); if(!p || !PETIT) return; const t = ev.target;
