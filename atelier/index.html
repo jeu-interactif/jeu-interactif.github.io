@@ -1902,13 +1902,20 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 .fx-temps li::before{content:'';position:absolute;left:5px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#7cc4b0}.fx-temps li::after{content:'';position:absolute;left:8.500px;top:calc(50% + 5px);height:calc(100% - 9px);width:1.500px;background:#7cc4b055}.fx-temps li:last-child::after{display:none}
 .fx-temps .fx-fin .fx-m{font-style:italic;opacity:.8}.fx-temps .fx-fin::before{background:none;border:1.500px solid #7cc4b0;box-sizing:border-box}.fx-temps li.fx-ici{background:#7fd6a82e}.fx-temps li.fx-ici::before{background:#f3d27a;box-shadow:0 0 0 4px #f3d27a44}.fx-det{opacity:.85;border-top:1px dashed #ffffff1c;margin-bottom:6px}
 .fx-2{display:inline-flex;gap:4px}:is(#panneau,.petit-p) .fx-act button{min-height:26px;padding:0 10px;font-size:12.500px}
+/* V124.215 : l'atelier de la boîte : ses réglages à gauche, elle en grand sur le décor, l'IA à droite */
+.bo-at .pl-haut .bo-retour{margin-left:auto;margin-right:46px}.bo-at-c{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr) 370px;gap:16px;padding:14px 18px 18px}.bo-at-g{overflow-y:auto;scrollbar-width:none;padding:2px 4px}.bo-at-g::-webkit-scrollbar,.bo-fil::-webkit-scrollbar{display:none}.bo-at-g .bo-peindre,.bo-at-g .bo-l-n{display:none}
+.bo-at-m{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}.bo-scene{position:relative;flex:1;min-height:200px;border-radius:16px;overflow:hidden;background:#33473f center/cover;box-shadow:inset 0 0 90px #0009}.bo-scene .bs-h{inset:7% 9%}.bo-scene .bs-h.bs-plein,.bo-scene .bs-h.bs-flou{inset:6% 14%}
+.bo-nbl{display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;color:#fff}.bo-nbl button{width:46px;height:46px;border-radius:50%;border:1px solid #ffffff3d;background:#0c171380;color:#fff;font:600 24px 'Cormorant Garamond',serif;cursor:pointer}.bo-nbl button[aria-pressed=true]{background:#7fd6a8;color:#06201a;border-color:#7fd6a8}
+.bo-at-b{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}.bo-at-b .grand-ia{flex:1 1 280px;margin:0}.bo-poser{flex:1 1 200px;min-height:60px;border-radius:16px;border:0;background:#7fd6a8;color:#06201a;font-weight:700;font-size:17px;cursor:pointer}
+.bo-at-d{display:flex;flex-direction:column;gap:10px;min-height:0;background:#0c171366;border-radius:16px;padding:12px}.bo-fil{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:12px;color:#fff;line-height:1.5}.bo-fil .ds-accueil{margin:auto 0;opacity:.85;text-align:left;font-size:15px}.bo-fait{margin-top:7px;font-size:13.500px;color:#9fe3c0}.bo-peins{margin-top:8px}.bo-at-d .ds-boite{width:100%;box-sizing:border-box;border-radius:20px}
+@media (max-width:1100px){.bo-at-c{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none;padding:12px}.bo-at-c::-webkit-scrollbar{display:none}.bo-at-c > *{flex:none;min-height:0}.bo-at-m{order:0}.bo-at-d{order:1}.bo-at-g{order:2;overflow:visible}.bo-fil{flex:none;max-height:44vh;min-height:90px}.bo-scene{flex:none;height:38vh}.bo-at-b{flex-direction:column;align-items:stretch}.bo-at-b > *{flex:none!important}.bo-at .pl-haut .bo-retour{margin-right:0}.bo-nbl{gap:7px;font-size:14.500px}.bo-nbl button{width:42px;height:42px;flex:none}}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.214</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.215</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1935,7 +1942,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <button type="button" class="repart-btn ajout-el" id="ajouterEl">＋ Ajouter</button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124214"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124215"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2258,20 +2265,20 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124214"></script>
-<script src="qr.js?v=124214"></script>
+<script src="../decors/manoir.js?v=124215"></script>
+<script src="qr.js?v=124215"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124214"></script>
-<script src="../moteur/sons.js?v=124214"></script>
-<script src="../moteur/parcours.js?v=124214"></script>
-<script src="../moteur/ecran.js?v=124214"></script>
-<script src="../moteur/projet.js?v=124214"></script>
-<script src="stock.js?v=124214"></script>
-<script src="../moteur/retour.js?v=124214"></script>
-<script src="../moteur/pochette.js?v=124214"></script>
-<script src="../moteur/animatique.js?v=124214"></script>
-<script src="../moteur/croquis.js?v=124214"></script>
-<script src="../moteur/boites.js?v=124214"></script>
-<script src="atelier.js?v=124214"></script>
+<script src="../moteur/enigmes.js?v=124215"></script>
+<script src="../moteur/sons.js?v=124215"></script>
+<script src="../moteur/parcours.js?v=124215"></script>
+<script src="../moteur/ecran.js?v=124215"></script>
+<script src="../moteur/projet.js?v=124215"></script>
+<script src="stock.js?v=124215"></script>
+<script src="../moteur/retour.js?v=124215"></script>
+<script src="../moteur/pochette.js?v=124215"></script>
+<script src="../moteur/animatique.js?v=124215"></script>
+<script src="../moteur/croquis.js?v=124215"></script>
+<script src="../moteur/boites.js?v=124215"></script>
+<script src="atelier.js?v=124215"></script>
 </body>
 </html>

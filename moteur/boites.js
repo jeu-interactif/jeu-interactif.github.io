@@ -147,16 +147,16 @@ const F = {
 };
 
 /* ---------- la palette (rangée par signes) ---------- */
+// V124.215 (Luc : « la planche de proposition […] ne sera pas surchargée de choses équivalentes ») : chaque objet UNE fois par sorte de signes ; le nombre de réponses se demande après l'avoir touché
 const CATALOGUE = [
-  ['chiffres', 'cadenas', 3, 'laiton'], ['chiffres', 'cadenas', 4, 'laiton'], ['chiffres', 'cadenas', 5, 'fer'], ['chiffres', 'cadenas', 6, 'argent'], ['chiffres', 'coffre', 3, 'fer'], ['chiffres', 'digicode', 4, 'fer'], ['chiffres', 'digicode', 6, 'nuit'], ['chiffres', 'cryptex', 5, 'laiton'],
-  ['lettres', 'cadenas', 3, 'argent'], ['lettres', 'cryptex', 4, 'laiton'], ['lettres', 'cryptex', 5, 'argent'], ['lettres', 'cryptex', 6, 'or'], ['lettres', 'coffret', 4, 'bois'], ['lettres', 'digicode', 5, 'laiton'],
-  ['couleurs', 'fioles', 3, 'bois'], ['couleurs', 'fioles', 4, 'bois'], ['couleurs', 'fioles', 6, 'bois'], ['couleurs', 'coffret', 3, 'bois'], ['couleurs', 'coffret', 4, 'rubis'], ['couleurs', 'astres', 5, 'nuit'], ['couleurs', 'grimoire', 4, 'emeraude'], ['couleurs', 'cadenas', 4, 'nuit'],
-  ['hiero', 'tablette', 3, 'pierre'], ['hiero', 'tablette', 4, 'pierre'], ['hiero', 'tablette', 5, 'pierre'], ['hiero', 'tablette', 6, 'pierre'], ['hiero', 'cryptex', 4, 'or'], ['hiero', 'coffret', 3, 'nuit'],
-  ['magie', 'grimoire', 3, 'rubis'], ['magie', 'grimoire', 5, 'nuit'], ['magie', 'astres', 4, 'nuit'], ['magie', 'astres', 6, 'emeraude'], ['magie', 'cadenas', 4, 'or'], ['magie', 'fioles', 4, 'bois'],
-  ['runes', 'tablette', 4, 'pierre'], ['runes', 'grimoire', 4, 'fer'], ['runes', 'digicode', 4, 'pierre'],
-  ['romains', 'coffre', 4, 'nuit'], ['romains', 'astres', 5, 'laiton'], ['romains', 'tablette', 3, 'pierre'],
-  ['chiffres', 'nu', 4, 'laiton'], ['couleurs', 'nu', 4, 'fer'], ['lettres', 'nu', 5, 'ivoire']
-].map(([jeu, forme, n, teinte]) => ({id: [forme, jeu, n].join('-'), nom: F[forme].nom, jeu, forme, n, teinte: T[teinte] ? teinte : 'laiton'}));
+  ['chiffres', 'cadenas', 'laiton'], ['chiffres', 'coffre', 'fer'], ['chiffres', 'digicode', 'fer'], ['chiffres', 'cryptex', 'laiton'], ['chiffres', 'nu', 'laiton'],
+  ['lettres', 'cadenas', 'argent'], ['lettres', 'cryptex', 'or'], ['lettres', 'coffret', 'bois'], ['lettres', 'digicode', 'laiton'], ['lettres', 'nu', 'laiton'],
+  ['couleurs', 'fioles', 'bois'], ['couleurs', 'coffret', 'rubis'], ['couleurs', 'astres', 'nuit'], ['couleurs', 'grimoire', 'emeraude'], ['couleurs', 'cadenas', 'nuit'], ['couleurs', 'nu', 'fer'],
+  ['hiero', 'tablette', 'pierre'], ['hiero', 'cryptex', 'or'], ['hiero', 'coffret', 'nuit'], ['hiero', 'grimoire', 'rubis'], ['hiero', 'cadenas', 'laiton'],
+  ['magie', 'grimoire', 'nuit'], ['magie', 'astres', 'emeraude'], ['magie', 'fioles', 'bois'], ['magie', 'cadenas', 'or'], ['magie', 'coffret', 'bois'],
+  ['runes', 'tablette', 'pierre'], ['runes', 'grimoire', 'fer'], ['runes', 'digicode', 'pierre'], ['runes', 'cryptex', 'argent'],
+  ['romains', 'coffre', 'nuit'], ['romains', 'astres', 'laiton'], ['romains', 'tablette', 'pierre'], ['romains', 'cadenas', 'fer']
+].map(([jeu, forme, teinte]) => ({id: forme + '-' + jeu, nom: F[forme].nom, jeu, forme, n: forme === 'coffre' ? 3 : forme === 'astres' ? 5 : 4, teinte}));
 const PAS = {chiffres: [2, 7, 4, 1, 8, 5], lettres: [11, 20, 13, 4, 18, 0], couleurs: [1, 3, 0, 2, 4, 5], hiero: [0, 4, 7, 1, 10, 5], magie: [0, 5, 1, 3, 11, 4], runes: [9, 0, 3, 6, 10, 1], romains: [2, 6, 9, 0, 4, 11]};   // une solution de départ, variée (Luc la change)
 
 function norm(x){ const b = x && typeof x === 'object' ? clone(x) : {}; if(!F[b.forme]) b.forme = 'cadenas'; if(!JEUX[b.jeu]) b.jeu = 'chiffres'; b.n = Math.max(2, Math.min(6, Math.round(+b.n) || 4)); if(!T[b.teinte]) b.teinte = 'laiton';
@@ -242,5 +242,5 @@ const CSS = `.bs-h{position:absolute;inset:0;display:flex;align-items:center;jus
 
 window.Boites = {JEUX, TEINTES: T, FORMES: F, CATALOGUE, COUL, norm, signesDe, depart, geo, ratio, svg, monter, mot,
   signeSVG: (jeu, k, s) => `<svg viewBox="0 0 48 48" width="${s || 30}" height="${s || 30}" aria-hidden="true">${signe(jeu, k, 24, 24, 46, 'currentColor', 'sg' + (++NU))}</svg>`,
-  deCatalogue: id => { const x = CATALOGUE.find(y => y.id === id) || CATALOGUE[1]; return norm({forme: x.forme, jeu: x.jeu, n: x.n, teinte: x.teinte}); }};
+  deCatalogue: (id, n) => { const x = CATALOGUE.find(y => y.id === id) || CATALOGUE[0]; return norm({forme: x.forme, jeu: x.jeu, n: n || x.n, teinte: x.teinte}); }};
 })();
