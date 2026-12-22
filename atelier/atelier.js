@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 139700;
+const V_ATELIER = 139800;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7546,6 +7546,7 @@ const PLAN_IA = ['Tu es l’architecte de l’atelier de jeux de Luc. Tu dessine
   'd = distance (m) entre le début du mur du PLAN et le bord de l’ouverture : murs N et S depuis leur bout OUEST ; murs E et O depuis leur bout NORD. Une maquette donnée compte ses ouvertures avec mur 1 = le fond, 2 = droite, 3 = entrée, 4 = gauche, « depuis » compté depuis la gauche quand on regarde ce mur de l’intérieur : convertis-les avec rot.',
   'RÈGLES : 1) Chaque lieu donné a SA pièce (chap = son id). 2) Des pièces voisines partagent leur mur, sans se chevaucher ; une porte entre deux pièces est écrite UNE fois. 3) Ajoute vestibule, galeries, couloirs, escaliers (escalier d’honneur, colimaçon dans une tour) pour circuler comme le raconte l’histoire. 4) Fenêtres seulement sur un mur qui donne dehors (ou sur une cour). 5) Plusieurs niveaux si l’histoire le demande, chaque escalier (ou ascenseur) au même endroit à chaque niveau ; les extérieurs seulement au rez-de-chaussée. 6) Des tailles vraies, selon l’USAGE : les pièces principales du lieu sont les plus grandes (dans une école, les salles de classe ; un bureau est plus petit qu’une salle de classe) ; porte 1 à 1,4 m (portail d’entrée 2,5 m), couloir 2,5 à 4 m.',
   'LES ESCALIERS (Luc) : un escalier est un décor « escalier » DANS une pièce (le hall, une tour, une cage d’escalier), jamais une pièce isolée qui monte dans le vide : l’escalier d’honneur fait partie du hall ; son arrivée (au bout, dans le sens où l’on monte) tombe exactement sous un palier ou une pièce du niveau au-dessus, dont le sol est libre à cet endroit. Un même escalier se retrouve au même x, y à chaque niveau qu’il dessert.',
+  'LES ARBRES ET LES ENTRÉES (Luc, 22/12 : « un arbre peut cacher l’entrée ») : aucun arbre ni grand buisson devant une porte d’entrée ou un perron, ni entre une entrée et une caméra qui regarde le bâtiment de face, de trois quarts (haut gauche ou droite) ou en plongée : pas d’arbre à moins de 8 m devant une entrée ni dans l’axe de l’allée qui y mène ; les arbres vont sur les côtés, à l’écart des façades, et au fond.',
   'LES EXTÉRIEURS (Luc) : agréables à vivre et vivants, jamais des rectangles droits : forme « libre » avec un contour souple (8 à 16 points), des allées qui serpentent (décor allee avec ses points), des massifs de fleurs, des buissons, des arbres, des bancs, une fontaine ou un bassin. Ils TOUCHENT le bâtiment (pas de vide entre le jardin et le mur). Aucune porte ni grille entre deux extérieurs : on y passe librement ; une seule porte (ou portail) là où l’on entre dans le bâtiment. Reprends ce que montrent leurs photos (ce qui borde le chemin, le parvis, le jardin).'].join('\n');
 const PLAN_COUL = {piece: '#ead9b8', couloir: '#d8cbb0', escalier: '#cdbb98', dehors: '#c9d6b4'};
 const PLAN = {et: 0, en: '', sel: '', maq: {}, hist: [], vb: null, retirer: '', grand: false};
@@ -7711,7 +7712,10 @@ function batMaq(A){ const O = 100, HN = 4, B = [], rdc = A.rdc || 0, bx = (n, x,
     if(f.mur === 'N') bx(n, a, b - e, z, cc - a, e * 2, haut, c); else if(f.mur === 'S') bx(n, a, b - e, z, cc - a, e * 2, haut, c); else bx(n, a - e, b, z, e * 2, d - b, haut, c); };
   (A.fenetres || []).forEach(f => ouv(f, 1.6, 1.1, '#6f9cc4', 'FENETRE', .12));
   (A.portes || []).forEach(f => { const v = byId[f.vers]; if(v && v.sorte === 'dehors') ouv(f, 2.8, 0, '#6b4a2b', 'PORTE', .14); });
+  const entrees = (A.portes || []).filter(f => { const v = byId[f.vers], r = byId[f.piece]; return v && v.sorte === 'dehors' && r && r.sorte !== 'dehors'; }).map(f => { const [a, b, c, d] = murSeg(byId[f.piece], f.mur, f.d, f.largeur); return [(a + c) / 2, (b + d) / 2]; });
+  const devantEntree = d => entrees.some(([ex, ey]) => Math.hypot(d.x + d.l / 2 - ex, d.y + d.h / 2 - ey) < 8);   /* V124.157 (Luc : « un arbre peut cacher l'entrée ») : la maquette (et donc les peintures) n'a pas d'arbre à moins de 8 m d'une entrée */
   (A.decors || []).filter(d => d.etage === rdc || d.etage === 0).forEach(d => { const t = d.type;
+    if(t === 'arbre' && devantEntree(d)) return;
     if(t === 'arbre'){ bx('TRONC', d.x + d.l / 2 - .2, d.y + d.h / 2 - .2, 0, .4, .4, 2.6, '#6a4b30'); bx('ARBRE', d.x - .6, d.y - .6, 2.2, d.l + 1.2, d.h + 1.2, 3.4, '#4f7a3c'); bx('ARBRE', d.x, d.y, 5.4, d.l, d.h, 1.2, '#5b8645'); }
     else if(t === 'buisson') bx('BUISSON', d.x, d.y, 0, d.l, d.h, 1.1, '#5d8a48');
     else if(t === 'fontaine'){ bx('FONTAINE', d.x, d.y, 0, d.l, d.h, .6, '#a9a59c'); bx('FONTAINE', d.x + d.l * .4, d.y + d.h * .4, .6, d.l * .2, d.h * .2, 1, '#a9a59c'); }
@@ -7724,12 +7728,12 @@ function batMaq(A){ const O = 100, HN = 4, B = [], rdc = A.rdc || 0, bx = (n, x,
     if(dehors.some(p => dansPiece(p, x, y))) return [124, 158, 88]; return [150, 172, 112]; };
   return {B, sol, O, X0, X1, Y0, Y1, Hm, W: 2 * O + Math.max(X1, Y1) + 100}; }
 function batCam(S, k){ const cx = (S.X0 + S.X1) / 2 + S.O, cy = (S.Y0 + S.Y1) / 2 + S.O, lx = S.X1 - S.X0, ly = S.Y1 - S.Y0, f = 62, t = Math.tan(f * Math.PI / 360);
-  const D = (larg, prof) => larg / 2 / t * 1.18 + prof / 2;
+  const D = (larg, prof) => larg / 2 / t * 1.6 + prof / 2;   /* V124.157 (Luc : « il faut bien étendre sur les côtés ») : le bâtiment au milieu, beaucoup de décor autour */
   if(k === 'face') return {x: cx, y: cy + D(lx, ly), z: 7, dir: 0, p: -7, fov: f};
   if(k === 'dos') return {x: cx, y: cy - D(lx, ly), z: 7, dir: 180, p: -7, fov: f};
   if(k === 'est') return {x: cx + D(ly, lx), y: cy, z: 7, dir: 270, p: -7, fov: f};
   if(k === 'ouest') return {x: cx - D(ly, lx), y: cy, z: 7, dir: 90, p: -7, fov: f};
-  const d = Math.max(lx, ly) / 2 / t * 1.25; if(k === 'tqg') return {x: cx - d * .62, y: cy + d * .78, z: d * .62, dir: 38.5, p: -30, fov: f}; return {x: cx + d * .62, y: cy + d * .78, z: d * .62, dir: -38.5, p: -30, fov: f}; }
+  const d = Math.max(lx, ly) / 2 / t * 1.6; if(k === 'tqg') return {x: cx - d * .62, y: cy + d * .78, z: d * .62, dir: 38.5, p: -30, fov: f}; return {x: cx + d * .62, y: cy + d * .78, z: d * .62, dir: -38.5, p: -30, fov: f}; }
 async function photoBat(S, c0, W, H){ const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), I = g.createImageData(W, H), d = I.data, id = new Int32Array(W * H);
   const M = {w: S.W, h: S.W, z: 400, blocs: S.B}, Bc = camB(c0, W / H), Ld = [.45, .6, .66];
   S.B.forEach((b, i) => { b._i = i; const n = parseInt(b.c.slice(1), 16); b._rgb = [n >> 16 & 255, n >> 8 & 255, n & 255]; });
@@ -7755,6 +7759,7 @@ async function peindreBatiment(j, seul){ const A = j.plan; if(!A || BAT.en || PL
       const pr = 'Images jointes : 1) la MAQUETTE 3D exacte du bâtiment entier du jeu « ' + (j.nom || '') + ' », vue de dehors : ' + nom.toLowerCase() + ' (des blocs : murs beiges = les murs en pierre, gradins gris foncé = les toits d’ardoise, toits en gradins pointus = toits coniques des tours, bleu = les fenêtres, brun = les portes, vert foncé = arbres, buissons et haies, vert clair = pelouse et prés, beige clair = les allées de gravier, rose = massifs de fleurs, ciel bleu)'
         + (refSt ? ' ; 2) une vue déjà peinte du dehors de ce lieu : SEULEMENT pour le style, les matières, la pierre, la végétation, la lumière' : '') + (refP ? ' ; ' + (refSt ? 3 : 2) + ') le plan peint vu du dessus, pour comprendre le lieu' : '') + '.\n'
         + 'Peins EXACTEMENT ce que montre la maquette, sous ce point de vue exact : chaque volume à sa place et à sa hauteur, chaque tour, chaque toit, chaque fenêtre et chaque porte là où elle est, les arbres, les allées et les jardins à leur place. Transforme les blocs en un vrai bâtiment élégant et majestueux : pierre, encadrements de fenêtres, toits d’ardoise bien pentus (pas en gradins), tours à toit conique, cheminées, perron devant la porte, du lierre par endroits. '
+        + 'Le bâtiment entier au milieu, beaucoup de décor de chaque côté (l’image sera recadrée à volonté), jamais coupé au bord ; aucun arbre devant une entrée. '
         + 'Autour, le décor : les jardins du plan, puis des prés, des collines et une forêt au loin, un beau ciel. Le lieu : ' + String(j.concept || '').slice(0, 300).replace(/\s+/g, ' ') + '. Style : ' + styleTexte(j) + ' Aquarelle, comme l’illustration d’un livre, lumière douce de fin d’après-midi. Aucune personne, aucun texte, aucune lettre.';
       const RL = await refsLucOA(j, 'batiment'); const b64 = await imageOA(pr + RL.txt, [mq, refSt, refP].filter(Boolean).concat(RL.ims), '1536x1024', 'opaque');
       const im = await envoyerPrep(j, b64, ch ? ch.id : '', 'Le bâtiment — ' + nom, false, [1536, 1024, 360, 240]); D[k] = im.id; A.dehors = Object.assign({}, D); planMaj(A); changer(true); }
@@ -7798,12 +7803,12 @@ async function peindreAngle(j){ const A = j.plan; if(!A || BAT.en || PLAN.en) re
   const o = Object.assign({}, angDe(j)), ch = (P.chapitres || []).find(x => /^Les lieux \(ChatGPT\)$/.test(x.nom || '')), D = A.dehors || {};
   const st = ['face', 'tq', 'tqg', 'est', 'ouest'].map(k => trouver(P.images, D[k])).find(Boolean), imP = imPlan(A, A.rdc || 0);
   try{ BAT.en = 'ChatGPT peint l’angle choisi (environ 1 min)…'; rendrePlan();
-    const refSt = st ? await refOA(srcImage(st), 1024) : '', refP = imP ? await refOA(srcImage(imP), 1024) : '', mq = (await photoBat(S, camAng(S, o), 1152, 768)).toDataURL('image/jpeg', .9).split(',')[1];
+    const refSt = st ? await refOA(srcImage(st), 1024) : '', refP = imP ? await refOA(srcImage(imP), 1024) : '', mq = (await photoBat(S, Object.assign(camAng(S, o), {fov: 84}), 1152, 768)).toDataURL('image/jpeg', .9).split(',')[1];   /* V124.157 : la même caméra, plus large : de la place autour pour recadrer à volonté */
     const pr = 'Images jointes : 1) la MAQUETTE 3D exacte du bâtiment entier du jeu « ' + (j.nom || '') + ' », sous l’angle choisi (des blocs : murs beiges = les murs en pierre, gradins gris foncé = les toits d’ardoise, toits en gradins pointus = toits coniques des tours, bleu = les fenêtres, brun = les portes, vert foncé = arbres, buissons et haies, vert clair = pelouse et prés, beige clair = les allées de gravier, rose = massifs de fleurs, ciel bleu)'
       + (refSt ? ' ; 2) une vue déjà peinte de ce bâtiment, prise d’un AUTRE point de vue : ne t’en sers QUE pour les matières (la pierre, les ardoises, les fenêtres, la végétation, la lumière). NE reprends PAS son cadrage, ni sa hauteur de caméra, ni son angle' : '') + (refP ? ' ; ' + (refSt ? 3 : 2) + ') le plan peint vu du dessus, pour comprendre le lieu' : '') + '.\n'
       + 'LE POINT DE VUE vient UNIQUEMENT de l’image 1 : ' + angMots(o) + ' Le bâtiment occupe dans l’image la même place et la même taille que dans la maquette ; l’horizon est à la même hauteur. '
       + 'Peins EXACTEMENT ce que montre la maquette, sous ce point de vue exact et à cette distance : chaque volume à sa place et à sa hauteur, chaque tour, chaque toit, chaque fenêtre et chaque porte là où elle est, les arbres, les allées et les jardins à leur place. Transforme les blocs en un vrai bâtiment élégant : pierre, encadrements, toits d’ardoise bien pentus (pas en gradins), tours à toit conique, cheminées, perron, du lierre par endroits. '
-      + 'C’est l’image principale du jeu, recadrée ensuite en 16:9 pour un ordinateur et en portrait 9:16 au milieu pour un téléphone : rien d’important dans le haut et le bas de l’image ; les jardins, les prés, les collines, la forêt au loin et le ciel remplissent les côtés. '
+      + 'C’est l’image principale du jeu, recadrée ensuite à volonté (16:9 pour un ordinateur, portrait 9:16 pour un téléphone, plus ou moins serré) : l’image doit être TRÈS ÉTENDUE sur les côtés, le bâtiment entier au milieu avec beaucoup de décor tout autour (jardins, prés, collines, forêt au loin, ciel), jamais coupé au bord. Aucun arbre devant une entrée. '
       + 'Le lieu : ' + String(j.concept || '').slice(0, 300).replace(/\s+/g, ' ') + '. Style : ' + styleTexte(j) + ' Aquarelle, comme l’illustration d’un livre, lumière douce de fin d’après-midi. Aucune personne, aucun texte, aucune lettre.';
     const b64 = await imageOA(pr, [mq, refSt, refP].filter(Boolean), '1536x1024', 'opaque');
     const im = await envoyerPrep(j, b64, ch ? ch.id : '', 'Le bâtiment — l’angle choisi', false, [1536, 1024, 360, 240]);
