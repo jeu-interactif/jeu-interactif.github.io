@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 141300;
+const V_ATELIER = 141400;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1214,6 +1214,8 @@ function changer(direct){
 
 /* ---------- annuler, refaire : ↶ ↷ (Ctrl+Z, Ctrl+Y) ---------- */
 let histo = [], pos = -1, tNote = 0;
+/* V124.172 (Luc, 22/12 : « sur la touche dictée, il me sort systématiquement le clavier […] uniquement quand je clique sur la zone d'écriture ») : sur un écran tactile, la dictée et l'envoi ne mettent pas le curseur dans la case */
+const focusDoux = el => { if(!el) return; if(matchMedia('(pointer: coarse)').matches){ if(document.activeElement === el) el.blur(); return; } el.focus(); };
 var GEL_HISTO = 0;   // V105 : pendant que l'IA finit un tableau ou le jeu, ↶ ne note rien : toute la finition = UN pas d'annulation
 function noter(){
   clearTimeout(tNote); tNote = 0; if(GEL_HISTO) return;
@@ -7178,7 +7180,7 @@ $('dsFil').onclick = ev => { if(ev.target.id !== 'dsReessayer') return; const j 
 $('dsNouv').onclick = () => { const j = jeuCourant(); if(!j) return; const H = histDe(j), id = jOng, e = id === 'enigmesH' && enigmeSel(H), LS = LST[id], IM = id === 'images';
   demander('Nouvelle conversation', 'La conversation recommence à zéro. ' + (e ? 'L’énigme reste' : LS ? LS.titre + ' restent' : IM ? 'Les demandes d’images restent' : id === 'concept' ? 'Le concept reste' : id === 'videos' ? 'Les vidéos restent' : 'L’histoire générale reste') + ', et l’IA repart de là.', 'Recommencer', () => {
     if(e) e.echange = []; else if(LS) H[LS.fil] = []; else if(IM) H.vechange = []; else if(id === 'concept') H.cechange = []; else if(id === 'videos') H.vidchange = []; else { H.anciennes = (H.anciennes || []).concat([{quand: Date.now(), echange: H.echange}]).slice(-10); H.echange = []; }
-    dsErreur = ''; changer(false); rendreDiscussion(); $('dsMsg').focus(); }); };
+    dsErreur = ''; changer(false); rendreDiscussion(); focusDoux($('dsMsg')); }); };
 /* V91 : la dictée (comme le micro du formulaire de Luc, mais avec la reconnaissance du navigateur, en français) : un toucher démarre, un autre arrête ;
    pas d'arrêt sur un silence ; le texte s'écrit en direct, en gris, là où était le curseur (la case est figée) ; à l'arrêt, la ponctuation dite est mise
    (« virgule », « point », « à la ligne »…) et le texte se raccorde à ce qui était écrit */
@@ -7243,7 +7245,7 @@ $('dsMicro').onclick = () => { if(dictee){ arreterDictee(); return; } if(!RECO) 
   r.onerror = ev => { if(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture'){ d.refus = true; etat('Micro refusé ou indisponible.', 'err'); arreterDictee(); } };
   r.onend = () => { if(dictee === d){ try{ r.start(); }catch(e){ arreterDictee(); } } };   // un silence l'arrête : il repart tant qu'on n'a pas appuyé
   dictee = d; try{ r.start(); }catch(e){ dictee = null; return; }
-  boutonDictee('rec'); ondeDictee(d); $('dsMsg').focus(); };
+  boutonDictee('rec'); ondeDictee(d); focusDoux($('dsMsg')); };
 if($('dsAnnulD')) $('dsAnnulD').onclick = () => arreterDictee(true);   // V104
 function majDiscussion(){ const d = (ECRAN2 && !!jeuCourant()) || !DEUX2 && onglet === 'jeu' && (jOng === 'concept' || jOng === 'plan' || jOng === 'videos' || jOng === 'histoire' || jOng === 'enigmesH' || !!(LST && LST[jOng]) || jOng === 'images' || jOng === 'style') && !!jeuCourant();   // V124.130 (Luc : « il faut que la colonne de droite reste à droite, que l'IA reste au centre »)   // V91 : aussi les énigmes (V92 : les personnages, les tableaux)   // V90 : sur « Le jeu », pas de téléphone ; l'histoire : l'échange au milieu
   if(d && mode === 'essayer') choisirMode('modifier');
@@ -11537,7 +11539,7 @@ function dicterDans(c, b){ if(dicteeC){ try{ dicteeC.stop(); }catch(e){} dicteeC
   const r = new RECO(); r.lang = 'fr-FR'; r.continuous = true; r.interimResults = false;
   r.onresult = ev => { for(let i = ev.resultIndex; i < ev.results.length; i++) if(ev.results[i].isFinal){ const x = joint(c.value, ponctuer(ev.results[i][0].transcript), ''); c.value = x.v; } };
   r.onend = () => { if(dicteeC === r){ dicteeC = null; b.setAttribute('aria-pressed', 'false'); b.querySelector('span').textContent = 'Dicter'; b.title = ''; b.setAttribute('aria-label', 'Dicter le texte'); } };
-  dicteeC = r; try{ r.start(); }catch(e){ dicteeC = null; return; } b.setAttribute('aria-pressed', 'true'); b.querySelector('span').textContent = '■'; b.title = 'Arrêter'; b.setAttribute('aria-label', 'Arrêter la dictée'); c.focus(); }   // V105 : ■ (le mot dépassait du rond)
+  dicteeC = r; try{ r.start(); }catch(e){ dicteeC = null; return; } b.setAttribute('aria-pressed', 'true'); b.querySelector('span').textContent = '■'; b.title = 'Arrêter'; b.setAttribute('aria-label', 'Arrêter la dictée'); focusDoux(c); }   // V105 : ■ (le mot dépassait du rond)
 /* ---------- les jeux supprimés (V13, Luc le 05/12) : « Retirer ce jeu » le range dans « Jeux supprimés » (menu ☰), d'où on peut le remettre ;
    l'effacer de là l'efface pour de bon. Une question avant chacun des deux. ---------- */
 function supprimerJeuDemande(j){   // V88 (Luc : « Il y a la proposition renommer, par contre, il n'y a pas la proposition supprimer. Il la faudrait. »)
