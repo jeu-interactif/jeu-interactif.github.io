@@ -229,7 +229,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <p class="ver" id="ver">V123.35</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
-<script src="/moteur/enigmes.js?v=12383"></script>
+<script src="/moteur/enigmes.js?v=124214"></script>
 <script src="/moteur/sons.js?v=12383"></script>
 <script src="/moteur/parcours.js?v=12383"></script>
 <script src="/moteur/ecran.js?v=12383"></script>
@@ -1496,10 +1496,11 @@ function essayerEffet(id){   // V66 : l'atelier : l'effet visuel de cet élémen
   if(!x){ const L = fondsDe(p), i = L.findIndex(F => F && F.id === id); if(i >= 0){ x = L[i]; o = fondsO[i]; } }
   if(!o || !x) return 0;
   finFx(o); if(!x.effet) return 0;
-  o.fx = Enigmes.animerEffet(o.n, x.effet, 0, kEcran(), true);
+  const av = Math.min(4, (Enigmes.normEffet(x.effet) || {}).apres || 0)*1000;   // V124.214 : l'essai montre aussi le début (« nette pendant… »), 4 s au plus
+  o.fx = Enigmes.animerEffet(o.n, x.effet, av, kEcran(), true);
   if(!o.fx) return 0;
   const a = o.fx; a.onfinish = () => { if(o.fx === a) finFx(o); };
-  return Enigmes.dureeEffet(x.effet, true);
+  return av + Enigmes.dureeEffet(x.effet, true);
 }
 /* ---------- V63 (Luc, 08/12 : « on pourra avoir un fond sonore sur cette page. Et on pourrait avoir plusieurs fonds sonores. Les fonds sonores pourront être aussi
    avec chronologie. Et il faudra peut-être un autre son pendant la transition entre les pages ») : p.sons = [{id, son, volume, boucle, apparition, delai, duree, sortie,

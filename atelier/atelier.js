@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 145400;
+const V_ATELIER = 145500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -3493,31 +3493,55 @@ function htmlEffet(x, id){   // sa place dans un dossier ; elle se remplit toute
   if(FXC.size > 60) FXC.forEach((o, k) => { if(!document.querySelector('.fx[data-fx="' + k + '"]')) FXC.delete(k); });
   const k = 'fx' + (++fxN); FXC.set(k, {x, id}); return `<div class="fx" data-fx="${k}"></div>`;
 }
-function voirEffet(id){ clearTimeout(tFxVoir); tFxVoir = setTimeout(() => { const m = M(); if(m && m.essayerEffet) m.essayerEffet(id); }, 220); }
+/* V124.214 (Luc, 22/12 : « je ne comprends pas le terme commence après […] je sais même pas après quoi […] ça devrait être net pendant 1 seconde, flou pendant X secondes, net pendant X secondes,
+   flou pendant X secondes. Et après, on a la touche tourne en boucle ou pas […] normal pendant X secondes, s'assombrit pendant X, reste en filigrane pendant X, réapparaît en X ») : chaque effet
+   se lit de haut en bas, dans l'ordre du temps ; t : ses moments ; d : une précision (la vitesse) ; fin : comment il finit. {masculin|féminin} : un titre, une image. Pendant « ▶ Voir l'effet »,
+   le moment en cours s'allume. */
+const FX_TEMPS = {
+  disparait: {t: [['apres', '{Présent|Présente} pendant'], ['en', 'Disparaît en'], ['pendant', '{Disparu|Disparue} pendant'], ['retour', 'Réapparaît en'], ['pause', 'De nouveau {présent|présente} pendant']], fin: '{présent|présente}'},
+  flou: {nom: 'Devient {flou|floue}', t: [['apres', '{Net|Nette} pendant'], ['en', 'Devient {flou|floue} en'], ['pendant', '{Flou|Floue} pendant'], ['retour', 'Redevient {net|nette} en'], ['pause', 'De nouveau {net|nette} pendant']], fin: '{net|nette}'},
+  filigrane: {t: [['apres', '{Normal|Normale} pendant'], ['en', 'S’assombrit en'], ['pendant', 'Reste en filigrane pendant'], ['retour', 'Réapparaît en'], ['pause', 'De nouveau {normal|normale} pendant']], fin: '{normal|normale}'},
+  envers: {t: [['apres', 'Reste {normal|normale} pendant'], ['en', 'Se retourne en'], ['pendant', 'Reste à l’envers pendant'], ['retour', 'Se remet à l’endroit en'], ['pause', 'Reste {normal|normale} pendant']], fin: 'à l’endroit'},
+  couleurs: {nom: 'Change de couleur', t: [['apres', 'Reste {normal|normale} pendant'], ['en', 'Change de couleur en'], ['pendant', 'Reste {coloré|colorée} pendant'], ['retour', 'Redevient {normal|normale} en'], ['pause', 'Reste {normal|normale} pendant']], fin: '{normal|normale}'},
+  lumiere: {t: [['apres', 'Tout se voit pendant'], ['pendant', 'Seul le rond se voit pendant'], ['pause', 'Tout se voit de nouveau pendant']], d: [['tour', 'Le rond fait son tour en']], fin: 'visible en entier'},
+  clignote: {t: [['apres', '{Normal|Normale} pendant'], ['pendant', 'Clignote pendant'], ['pause', 'De nouveau {normal|normale} pendant']], d: [['tour', 'Un clignement en']], fin: '{normal|normale}'},
+  porte: {t: [['apres', 'Immobile pendant'], ['pendant', 'Tourne pendant'], ['pause', 'De nouveau immobile pendant']], d: [['tour', 'Un tour en']], fin: 'immobile'},
+  toupie: {t: [['apres', 'Immobile pendant'], ['pendant', 'Tourne pendant'], ['pause', 'De nouveau immobile pendant']], d: [['tour', 'Un tour en']], fin: 'immobile'},
+  glisse: {t: [['apres', 'Immobile pendant'], ['tour', 'Traverse l’écran en'], ['pause', 'De nouveau immobile pendant']], fin: 'à sa place'},
+  vaevient: {t: [['apres', 'Immobile pendant'], ['pendant', 'Va et vient pendant'], ['pause', 'De nouveau immobile pendant']], d: [['tour', 'Un aller-retour en']], fin: 'à sa place'},
+  tremble: {t: [['apres', 'Immobile pendant'], ['pendant', 'Tremble pendant'], ['pause', 'De nouveau immobile pendant']], fin: 'immobile'},
+  bat: {t: [['apres', 'Immobile pendant'], ['pendant', 'Bat pendant'], ['pause', 'De nouveau immobile pendant']], d: [['tour', 'Un battement en']], fin: 'immobile'},
+  flotte: {t: [['apres', 'Immobile pendant'], ['pendant', 'Flotte pendant'], ['pause', 'De nouveau immobile pendant']], d: [['tour', 'Un balancement en']], fin: 'immobile'}
+};
+const fxFem = x => ['image', 'touche'].includes(x.type), fxMot = (t, x) => String(t).replace(/\{([^|}]*)\|([^}]*)\}/g, (_, m, f) => fxFem(x) ? f : m), fxS = v => String(v).replace('.', ',') + ' s';
+function voirEffet(id){ clearTimeout(tFxVoir); tFxVoir = setTimeout(() => { const m = M(); if(m && m.essayerEffet && m.essayerEffet(id)) document.querySelectorAll('.fx.lie').forEach(z => { const o = FXC.get(z.dataset.fx); if(o && o.id === id) fxSuivre(z, o.x); }); }, 220); }
+function fxSuivre(z, x){ (z.fxT || []).forEach(clearTimeout); z.fxT = []; const fx = QE().normEffet(x.effet), D = fx && FX_TEMPS[fx.type]; if(!D) return; const allume = k => z.querySelectorAll('[data-fxe]').forEach(n => n.classList.toggle('fx-ici', n.dataset.fxe === k));   // le moment en cours, allumé
+  let t = 0; const poser = k => { const d = k === 'apres' ? Math.min(4, fx.apres) : +fx[k] || 0; if(d > 0) z.fxT.push(setTimeout(() => allume(k), t*1000)); t += d; }; poser('apres'); for(let n = 0; n < (fx.boucle ? 3 : 1); n++) D.t.slice(1).forEach(([k]) => { if(k !== 'pause' || fx.boucle) poser(k); }); z.fxT.push(setTimeout(() => allume(fx.boucle ? '' : 'fin'), t*1000), setTimeout(() => allume(''), t*1000 + 1800)); }
 function lierEffet(z){
-  z.classList.add('lie'); const o = FXC.get(z.dataset.fx), E = QE(); if(!o || !E || !E.EFFETS) return;
-  const x = o.x, fx = E.normEffet(x.effet), D = fx && E.EFFETS[fx.type], k0 = z.dataset.fx;
+  z.classList.add('lie'); const o = FXC.get(z.dataset.fx), E = QE(); if(!o || !E || !E.EFFETS) return; (z.fxT || []).forEach(clearTimeout); z.fxT = [];
+  const x = o.x, fx = E.normEffet(x.effet), D = fx && E.EFFETS[fx.type], W = fx && FX_TEMPS[fx.type], k0 = z.dataset.fx;
   let h = `<div class="ligne-to fx-l"><span class="lib-to" id="l-${k0}">Effet visuel</span><div class="fx-choix" data-lab="l-${k0}"></div></div>`;
   if(D){
-    const choix = D.p.filter(([k]) => D.o && D.o[k]), nb = D.p.filter(([k]) => !(D.o && D.o[k]) && (k !== 'pause' || fx.boucle)).concat([['apres', 'Commence après']]);
+    const choix = D.p.filter(([k]) => D.o && D.o[k]), L = W.t.filter(([k]) => k !== 'pause' || fx.boucle);
     h += '<div class="fx-r">' + choix.map(([k, lib]) => `<div class="ligne-to fx-o"><span class="lib-to" id="l-${k0}-${k}">${esc(lib)}</span><div data-fxo="${k}" data-lab="l-${k0}-${k}"></div></div>`).join('')
-      + '<div class="ligne-pas fx-n">' + nb.map(([k, lib]) => `<span class="fx-pas"><span class="lib-pas">${esc(lib)}</span><div data-fxn="${k}"></div></span>`).join('') + '</div>'
-      + `<div class="fx-act"><button type="button" class="fx-voir">▶ Voir l’effet</button><button type="button" class="fx-boucle" aria-pressed="${fx.boucle}">↻ Tourne en boucle</button></div></div>`;
+      + `<ol class="fx-temps">${L.map(([k, t]) => `<li data-fxe="${k}"><span class="fx-m">${esc(fxMot(t, x))}</span><div data-fxn="${k}"></div></li>`).join('')}<li data-fxe="fin" class="fx-fin"><span class="fx-m">${fx.boucle ? '↻ Puis ça recommence' : 'Ensuite, ' + (fxFem(x) ? 'elle' : 'il') + ' reste ' + esc(fxMot(W.fin, x))}</span></li></ol>`
+      + (W.d || []).map(([k, t]) => `<div class="fx-det"><span class="fx-m">${esc(t)}</span><div data-fxn="${k}"></div></div>`).join('')
+      + `<div class="fx-act"><button type="button" class="fx-voir">▶ Voir l’effet</button><span class="fx-2" role="group" aria-label="Une fois, ou en boucle"><button type="button" class="fx-boucle" data-b="0" aria-pressed="${!fx.boucle}">Une seule fois</button><button type="button" class="fx-boucle" data-b="1" aria-pressed="${fx.boucle}">↻ En boucle</button></span></div></div>`;
   }
   z.innerHTML = h;
   const opts = [['aucun', 'Aucun']];
-  E.FX_GROUPES.forEach(([g, t]) => { opts.push(['#' + g, t]); Object.keys(E.EFFETS).filter(k => E.EFFETS[k].g === g).forEach(k => opts.push([k, E.EFFETS[k].nom])); });
+  E.FX_GROUPES.forEach(([g, t]) => { opts.push(['#' + g, t]); Object.keys(E.EFFETS).filter(k => E.EFFETS[k].g === g).forEach(k => opts.push([k, fxMot((FX_TEMPS[k] || {}).nom || E.EFFETS[k].nom, x)])); });
   liste(z.querySelector('.fx-choix'), opts, fx ? fx.type : 'aucun', v => {
-    if(v === 'aucun') delete x.effet; else x.effet = Object.assign({type: v}, x.effet && x.effet.apres !== undefined ? {apres: x.effet.apres} : {});   // un autre effet : ses réglages de départ (l'heure du début reste)
+    if(v === 'aucun') delete x.effet; else x.effet = Object.assign({type: v}, x.effet && x.effet.apres !== undefined ? {apres: x.effet.apres} : {}, x.effet && x.effet.boucle ? {boucle: true} : {});   // un autre effet : ses réglages de départ (le début et la boucle restent)
     changer(true); lierEffet(z); if(v !== 'aucun') voirEffet(o.id);
   });
   if(!D) return;
-  const ecr = (k, v) => { x.effet = Object.assign({}, x.effet, {[k]: v}); changer(true); voirEffet(o.id); };
+  const ecr = (k, v) => { x.effet = Object.assign({}, x.effet, {[k]: v}); if(k === 'en' && x.effet.retour === undefined){ const n = z.querySelector('[data-fxn=retour]'); if(n) relier(n, 'retour'); } changer(true); voirEffet(o.id); };
+  const relier = (n, k) => pas(n, () => (E.normEffet(x.effet) || {})[k] || 0, v => ecr(k, v), {mini: k === 'tour' ? .1 : 0, maxi: k === 'tour' ? 120 : 600, saut: ['tour', 'en', 'retour'].includes(k) ? .1 : .5, unite: ' s'});
   z.querySelectorAll('[data-fxo]').forEach(n => { const k = n.dataset.fxo; liste(n, D.o[k], fx[k], v => ecr(k, v)); });
-  z.querySelectorAll('[data-fxn]').forEach(n => { const k = n.dataset.fxn, fin = k === 'tour' || k === 'en';
-    pas(n, () => (E.normEffet(x.effet) || {})[k] || 0, v => ecr(k, v), {mini: k === 'tour' ? .1 : 0, maxi: k === 'tour' ? 120 : 600, saut: fin ? .1 : .5, unite: ' s'}); });
+  z.querySelectorAll('[data-fxn]').forEach(n => relier(n, n.dataset.fxn));
   z.querySelector('.fx-voir').onclick = () => voirEffet(o.id);
-  z.querySelector('.fx-boucle').onclick = () => { const e = Object.assign({}, x.effet); if(fx.boucle) delete e.boucle; else e.boucle = true; x.effet = e; changer(true); lierEffet(z); voirEffet(o.id); };
+  z.querySelectorAll('.fx-boucle').forEach(b => { b.onclick = () => { const e = Object.assign({}, x.effet), oui = b.dataset.b === '1'; if(oui === !!fx.boucle) return; if(oui) e.boucle = true; else delete e.boucle; x.effet = e; changer(true); lierEffet(z); voirEffet(o.id); }; });
 }
 if(window.MutationObserver && $('panneau')) new MutationObserver(() => document.querySelectorAll('.fx[data-fx]:not(.lie)').forEach(lierEffet)).observe($('panneau'), {childList: true, subtree: true});
 /* V67 (Luc, 09/12 : « je n'ai pas le texte complet. Il n'est pas revenu à la ligne et je ne peux pas étendre le texte […] Il faut faire en sorte que dans cette application, les textes

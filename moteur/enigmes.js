@@ -3981,6 +3981,7 @@ function normEffet(x){   // rend null (aucun effet) ou l'effet complet, chaque r
     r[k] = k === 'tour' ? n(v, .1, 120) : n(v, 0, 600);
   });
   r.apres = x.apres !== undefined && x.apres !== null && isFinite(x.apres) ? n(x.apres, 0, 600) : FX_APRES;
+  if(r.en !== undefined) r.retour = x.retour !== undefined && x.retour !== null && x.retour !== '' && isFinite(x.retour) ? n(x.retour, 0, 600) : r.en;   // V124.214 (Luc : « réapparaît en X secondes ») : le retour a sa durée (sinon celle de l'aller)
   r.boucle = !!x.boucle;   // V67 (Luc, 09/12 : « la touche "tourne en boucle" pour permettre un effet qui se répète ») : sinon, une fois
   return r;
 }
@@ -3992,7 +3993,7 @@ function placeFx(n){   // V67 : la place d'un élément de chaque côté, jusqu'
 function kfEffet(fx, k, une, n){   // les images clés d'un tour de l'effet : {kf, T (s)} ; une : une seule fois (l'atelier le montre), sans le long repos ; n : le nœud (sa place)
   const pause = une ? .3 : fx.pause, F = 'filter', N = 'none';
   const etat = (prop, off, on) => {   // il change (en), reste (pendant), revient (en), puis repos
-    const en = fx.en, T = Math.max(.1, 2*en + fx.pendant + pause), a = en/T, b = (en + fx.pendant)/T, c = (2*en + fx.pendant)/T;
+    const en = fx.en, re = fx.retour === undefined ? en : fx.retour, T = Math.max(.1, en + re + fx.pendant + pause), a = en/T, b = (en + fx.pendant)/T, c = Math.min(1, (en + re + fx.pendant)/T);
     return {T, kf: [{[prop]: off, offset: 0, easing: 'ease-in-out'}, {[prop]: on, offset: a}, {[prop]: on, offset: b, easing: 'ease-in-out'}, {[prop]: off, offset: c}, {[prop]: off, offset: 1}]};
   };
   const boucles = () => Math.max(1, Math.round(fx.pendant/fx.tour));   // un nombre entier de tours : il finit comme il a commencé
