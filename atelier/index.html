@@ -1968,13 +1968,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 .bv-ecran{flex:none;max-height:none}.bv-ecran .bd-lire,.bv-film .bd-lire{inset:auto auto 10px 10px;margin:0;width:46px;height:46px;font-size:18px}.bv-film{max-width:640px;margin:4px 0}.bv-s{display:flex;gap:9px;align-items:center;background:#0c171366;border:1px solid #ffffff1f;border-radius:12px;padding:7px}.bv-s.on{border-color:#7fd6a8}.bv-s > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start}.bv-s small{opacity:.8;font-size:12.500px}.bv-lire{flex:none;position:relative;width:96px;height:58px;border:0;border-radius:9px;background:#12201b;overflow:hidden;padding:0;cursor:pointer}.bv-lire img{width:100%;height:100%;object-fit:cover}.bv-lire b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:20px;text-shadow:0 1px 6px #000}.bv-x{padding:3px 8px!important;min-height:0!important}.bv-neuf{background:#0c171344;border:1px dashed #ffffff33;border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.bv-neuf .bv-l{width:100%}.bv-d .bo-poser{flex:none;min-height:48px;width:100%}
 @media (max-width:1150px){.bv-c{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}.bv-c > *{flex:none;overflow:visible}.bv-at .bd-ia{order:-1;height:62vh}.bv-at .bo-fil{overflow-y:auto}}
 .bv-vx button:first-child,.bv-vx > * > button{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%}.bv-vx{min-width:0}.bv-vx *{min-width:0}.bv-film{flex:none;width:min(640px,100%);aspect-ratio:16/9;max-height:none}.bv-ed .bo-seg{justify-content:flex-start}.bv-at .bo-fil > *{flex:none}
+/* V124.229 : la pochette (choisir, créer, la checklist), le 360° */
+#pcVoile{z-index:9600}#pcVoile .pl-haut{flex-wrap:nowrap;align-items:center;height:56px;box-sizing:border-box;padding:8px 18px 4px}#pcVoile .pl-haut h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pcVoile .crp-ia .bo-fil{flex:1;max-height:none;min-height:0}#pcVoile .pl-boite{background:#22332d}
+.pc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;padding:14px 0}.pc-c{border:2px solid #ffffff1f;background:#0c171366;border-radius:16px;color:#fff;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:7px;align-items:center}.pc-c[aria-pressed=true]{border-color:#7fd6a8;background:#7fd6a822}.pc-c span{height:130px;width:100%;display:grid;place-items:center;font-size:40px}.pc-c img{max-width:100%;max-height:130px}.pc-c svg,.pc-s svg{width:110px;height:auto}.pc-s svg{width:220px}.pc-c small{font-size:13.500px;text-align:center}.pc-n{border-style:dashed;border-color:#f3d27a99}.pc-coul{display:flex;gap:8px;align-items:center;color:#fff;flex-wrap:wrap}.pc-coul button{width:30px;height:30px;border-radius:50%;border:2px solid #fff4;cursor:pointer}.pc-coul button[aria-pressed=true]{outline:3px solid #7fd6a8;outline-offset:2px}
+.pp-sous{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:4px 6px 12px}.pp-sous[hidden]{display:none}#petitP:not(.pp-tout) .po-plus{display:none!important}.po-pg{margin:8px 0}.po-pg b{font-size:13.500px;font-weight:600}.po-pg i{font-style:normal;color:#ffc48a;font-weight:500}.po-pg > div{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.po-pg button{position:relative;width:58px;height:58px;border:2px solid #ffffff22;border-radius:10px;background:#6f7b7755;padding:2px;cursor:pointer}.po-pg img{width:100%;height:100%;object-fit:contain}.po-pg button[aria-pressed=true]{border-color:#7fd6a8}.po-pg button[aria-pressed=true]::after{content:'✓';position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#7fd6a8;color:#06201a;font-size:13px;font-weight:700;display:grid;place-items:center}
+.pl-sel360{display:block;margin-bottom:7px;border:1px solid #7fd6a8;background:#7fd6a8;color:#06201a;border-radius:10px;padding:6px 9px;font:600 12.500px/1.25 Inter,system-ui,sans-serif;cursor:pointer;text-align:left}.pl-sel360.non{background:none;color:inherit;opacity:.6;border-color:#ffffff55;font-weight:500}.ch-pl3 img{width:120px;border-radius:9px;display:block}.ligne-p3 .ch-pl3{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-bottom:9px}
+#petitP .ligne-p3{display:none!important}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.228</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.229</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -2001,7 +2007,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <button type="button" class="repart-btn ajout-el" id="ajouterEl">＋ Ajouter</button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124228"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124229"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2325,20 +2331,20 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124228"></script>
-<script src="qr.js?v=124228"></script>
+<script src="../decors/manoir.js?v=124229"></script>
+<script src="qr.js?v=124229"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124228"></script>
-<script src="../moteur/sons.js?v=124228"></script>
-<script src="../moteur/parcours.js?v=124228"></script>
-<script src="../moteur/ecran.js?v=124228"></script>
-<script src="../moteur/projet.js?v=124228"></script>
-<script src="stock.js?v=124228"></script>
-<script src="../moteur/retour.js?v=124228"></script>
-<script src="../moteur/pochette.js?v=124228"></script>
-<script src="../moteur/animatique.js?v=124228"></script>
-<script src="../moteur/croquis.js?v=124228"></script>
-<script src="../moteur/boites.js?v=124228"></script>
-<script src="atelier.js?v=124228"></script>
+<script src="../moteur/enigmes.js?v=124229"></script>
+<script src="../moteur/sons.js?v=124229"></script>
+<script src="../moteur/parcours.js?v=124229"></script>
+<script src="../moteur/ecran.js?v=124229"></script>
+<script src="../moteur/projet.js?v=124229"></script>
+<script src="stock.js?v=124229"></script>
+<script src="../moteur/retour.js?v=124229"></script>
+<script src="../moteur/pochette.js?v=124229"></script>
+<script src="../moteur/animatique.js?v=124229"></script>
+<script src="../moteur/croquis.js?v=124229"></script>
+<script src="../moteur/boites.js?v=124229"></script>
+<script src="atelier.js?v=124229"></script>
 </body>
 </html>
