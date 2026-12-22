@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 139500;
+const V_ATELIER = 139600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -12470,9 +12470,10 @@ const TYPES_JEU = [['famille', 'Famille'], ['adulte', 'Adulte'], ['ado', 'Ado'],
 const K_CJF = 'atelier-choix-filtres';
 let CJF = (() => { try{ return JSON.parse(localStorage.getItem(K_CJF)) || {}; }catch(e){ return {}; } })();
 const cjf = (z, k) => ((CJF[z] || {})[k]) || '';
-const nbJ = n => n <= 1 ? '1' : n === 2 ? '2' : n <= 4 ? '3-4' : '5+';
-const FILTRES_CJ = {etat: ['L’état', [['neuf', 'Nouvelle demande'], ['encours', 'En cours de création'], ['fini', 'Finalisé']]], joueurs: ['Joueurs', [['1', '1 joueur'], ['2', '2 joueurs'], ['3-4', '3 à 4 joueurs'], ['5+', '5 joueurs et plus']]],
+const nbJ = n => n <= 1 ? '1' : n <= 4 ? String(n) : '5+';
+const FILTRES_CJ = {etat: ['L’état', [['neuf', 'Nouvelle demande'], ['encours', 'En cours de création'], ['fini', 'Finalisé']]], joueurs: ['Joueurs', [['1', '1 joueur'], ['2', '2 joueurs'], ['3', '3 joueurs'], ['4', '4 joueurs'], ['5+', '5 joueurs et plus']]],
   type: ['Type de jeu', TYPES_JEU.concat([['-', 'Non précisé']])], qui: ['Utilisateur', []]};
+let CJ_GLISSE = '', CJ_TENU = 0;
 function listeMenuJeux(){
   const z = $('mListe'); if(!z) return;
   const etatDe = x => x.dem ? 'neuf' : finiCh(chJ(x)) ? 'fini' : 'encours';
@@ -12484,20 +12485,23 @@ function listeMenuJeux(){
     if(n && nbJ(x.j.joueurs || 1) !== n) return false; if(t && (x.j.typeJeu || '-') !== t) return false; if(q && x.qui !== q) return false; return true; };
   const puce = (zn, k, quis) => { const [lib, O] = FILTRES_CJ[k], v = cjf(zn, k), opts = k === 'qui' ? quis.map(q => [q, q]) : O.filter(o => zn === 'priv' || o[0] !== 'neuf');
     const n = v ? ((opts.find(o => o[0] === v) || [v, v])[1]) : 'Tous';
-    return `<button type="button" class="cj-f${v ? ' actif' : ''}" data-cjf="${zn}:${k}">${esc(lib)} : <b>${esc(n)}</b> ▾</button>`; };
-  const ligne = (zn, x) => { const e = etatDe(x), et = `<span class="cj-c cj-etat ${e === 'fini' ? 'fini' : e === 'neuf' ? 'neuf' : ''}"${x.dem ? '' : ' data-cjc="etat"'}>${ETAT_T[e]}</span>`;
+    return `<button type="button" class="cj-f${v ? ' actif' : ''}" data-cjf="${zn}:${k}" title="${esc(lib)}"><b>${esc(n)}</b> ▾</button>`; };   /* V124.155 (Luc : « le filtre au-dessus de la colonne qui le concerne […] pas besoin de mettre le titre du filtre ») */
+  const nomCourt = n => String(n || '').replace(/^\s*jeu\s*\d+\s*[:—–-]?\s*/i, '').trim();   /* V124.155 (Luc : « on va marquer 1, 2, 3 au lieu de jeu 1, jeu 2, jeu 3 pour gagner de la place ») */
+  const ligne = (zn, x, rang) => { const e = etatDe(x), et = `<span class="cj-c cj-etat ${e === 'fini' ? 'fini' : e === 'neuf' ? 'neuf' : ''}"${x.dem ? '' : ' data-cjc="etat"'}>${ETAT_T[e]}</span>`;
     if(x.dem){ const d = x.dem; return `<div class="cj-l m-dem" role="button" tabindex="0" data-dem="${esc(d.id)}" data-bulle="${esc(['Nouvelle demande', dateFr(d.date) ? 'demandée le ' + dateFr(d.date) : '', d.email || 'sans compte'].filter(Boolean).join(' · '))}"><span class="cj-nom m-nom"><i>✦</i> ${esc(d.nom)}</span><span class="cj-jm"></span>${et}<span class="cj-c vide">—</span><span class="cj-c vide">—</span>${zn === 'priv' ? `<span class="cj-c cj-qui">${esc(x.qui)}</span>` : ''}</div>`; }
     const j = x.j, n = j.joueurs || 1, t = TYPES_JEU.find(o => o[0] === j.typeJeu);
-    return `<div class="cj-l menu-item" role="button" tabindex="0" draggable="true" data-j="${esc(j.id)}" data-bulle="${esc(bulleJ(j))}" aria-current="${j.id === sel.jeu}"><span class="cj-nom m-nom">${esc(j.nom || 'Sans nom')}</span>${neufJ(j) ? '<small class="m-neuf" title="De nouvelles réponses">✦</small>' : ''}<span class="cj-jm" data-jm="${esc(j.id)}" title="Renommer, dupliquer…">⋯</span>`
+    return `<div class="cj-l menu-item" role="button" tabindex="0" draggable="true" data-j="${esc(j.id)}" data-bulle="${esc(bulleJ(j))}" aria-current="${j.id === sel.jeu}"><span class="cj-nom m-nom"><b class="cj-num">${rang}</b>${esc(nomCourt(j.nom) || (/^\s*jeu\s*\d+\s*$/i.test(j.nom || '') ? '' : 'Sans nom'))}</span>${neufJ(j) ? '<small class="m-neuf" title="De nouvelles réponses">✦</small>' : ''}<span class="cj-jm" data-jm="${esc(j.id)}" title="Renommer, dupliquer…">⋯</span>`
       + et + `<span class="cj-c" data-cjc="joueurs">${n} joueur${n > 1 ? 's' : ''}</span><span class="cj-c${t ? '' : ' vide'}" data-cjc="type">${t ? t[1] : 'type ?'}</span>${zn === 'priv' ? `<span class="cj-c cj-qui">${esc(x.qui)}</span>` : ''}</div>`; };
   let h = '';
   [['pub', 'Les jeux publics', false], ['priv', 'Les jeux privés demandés par les utilisateurs', true]].forEach(([zn, titre, prive]) => {
     const L = lignes(prive), quis = [...new Set(L.map(x => x.qui))].sort((a, b) => (a === 'Sans compte') - (b === 'Sans compte') || sansAcc(a).localeCompare(sansAcc(b)));
     if(cjf(zn, 'qui') && !quis.includes(cjf(zn, 'qui'))) (CJF[zn] || {}).qui = '';
+    if(cjf(zn, 'joueurs') && !FILTRES_CJ.joueurs[1].some(o => o[0] === cjf(zn, 'joueurs'))) (CJF[zn] || {}).joueurs = '';
     const V = L.filter(x => garde(zn, x)), aF = ['etat', 'joueurs', 'type', 'qui'].some(k => cjf(zn, k));
-    h += `<section class="cj-zone" data-cjz="${zn}"><p class="m-ch">${esc(titre)} <small class="cj-nb">${V.length}${V.length !== L.length ? ' sur ' + L.length : ''}</small></p>`
-      + `<div class="cj-filtres">${puce(zn, 'etat')}${puce(zn, 'joueurs')}${puce(zn, 'type')}${prive ? puce(zn, 'qui', quis) : ''}${aF ? `<button type="button" class="cj-f cj-tout" data-cjtout="${zn}">✕ Tout montrer</button>` : ''}</div>`
-      + (V.length ? V.map(x => ligne(zn, x)).join('') : `<p class="m-rien">${L.length ? 'Aucun jeu avec ces filtres.' : 'Aucun jeu ici.'}</p>`) + '</section>'; });
+    let rg = 0;
+    h += `<section class="cj-zone" data-cjz="${zn}"><p class="m-ch">${esc(titre)} <small class="cj-nb">${V.length}${V.length !== L.length ? ' sur ' + L.length : ''}</small>${aF ? ` <button type="button" class="cj-f cj-tout" data-cjtout="${zn}">✕ Tout montrer</button>` : ''}</p>`
+      + `<div class="cj-tab"><div class="cj-l cj-entete"><span class="cj-nom"></span><span class="cj-jm"></span>${puce(zn, 'etat')}${puce(zn, 'joueurs')}${puce(zn, 'type')}${prive ? puce(zn, 'qui', quis) : ''}</div>`
+      + (V.length ? V.map(x => ligne(zn, x, x.dem ? '' : ++rg)).join('') : `<p class="m-rien">${L.length ? 'Aucun jeu avec ces filtres.' : 'Aucun jeu ici.'}</p>`) + '</div></section>'; });
   /* V124.121 (Luc, 21/12 : « une zone de poubelle […] juste en bas, les jeux supprimés […] toujours avec des filtres par date de suppression ») : les plus récents d'abord */
   const QF = [['', 'Tous'], ['jour', 'Aujourd’hui'], ['7', 'Les 7 derniers jours'], ['30', 'Les 30 derniers jours'], ['vieux', 'Il y a plus de 30 jours']];
   const CB = (P.corbeille || []).filter(x => x && x.jeu);
@@ -12528,12 +12532,26 @@ function listeMenuJeux(){
       a => { fermerCtx(); const v = O[+a][0]; if(k === 'etat'){ if(v !== cur) mettreCh(j, zn + '-' + v); return; }
         if(k === 'type') j.typeJeu = v; else j.joueurs = +v; changer(true); listeMenuJeux(); }); };
   z.querySelectorAll('[data-j]').forEach(b => { const j = () => P.jeux.find(x => x.id === b.dataset.j);
-    b.onclick = ev => { const m = ev.target.closest('[data-jm]'); if(m){ ev.stopPropagation(); menuClasse(m.dataset.jm, ev.clientX, ev.clientY); return; }
+    b.onclick = ev => { if(Date.now() - CJ_TENU < 700) return; const m = ev.target.closest('[data-jm]'); if(m){ ev.stopPropagation(); menuClasse(m.dataset.jm, ev.clientX, ev.clientY); return; }
       const c = ev.target.closest('[data-cjc]'); if(c){ ev.stopPropagation(); const J = j(); if(J) cellule(J, c.dataset.cjc, ev); return; }
       ouvrirJeu(b.dataset.j); fermerChoix(); garderMenu(); };
     b.onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); b.click(); } };
-    b.oncontextmenu = ev => { ev.preventDefault(); menuClasse(b.dataset.j, ev.clientX, ev.clientY); };
-    b.ondragstart = ev => { ev.dataTransfer.setData('text/x-jeu', b.dataset.j); ev.dataTransfer.effectAllowed = 'move'; }; });
+    b.oncontextmenu = ev => { ev.preventDefault(); if(Date.now() - CJ_TENU < 1500 || b.classList.contains('cj-tenu')) return; menuClasse(b.dataset.j, ev.clientX, ev.clientY); };
+    b.ondragstart = ev => { CJ_GLISSE = b.dataset.j; ev.dataTransfer.setData('text/x-jeu', b.dataset.j); ev.dataTransfer.effectAllowed = 'move'; }; b.ondragend = () => { CJ_GLISSE = ''; }; });
+  /* V124.155 (Luc : « quand on fait un appui long sur un des jeux, eh ben on peut les reclasser […] on garde la numérotation toujours le 1 en premier ») */
+  const reclasser = zone => { const ids = [...zone.querySelectorAll('.cj-l[data-j]')].map(r => r.dataset.j), pl = ids.map(id => P.jeux.findIndex(x => x.id === id)).filter(i => i >= 0).sort((a, b) => a - b);
+    if(pl.length !== ids.length) return; const J = ids.map(id => P.jeux.find(x => x.id === id)); if(pl.every((i, k) => P.jeux[i] === J[k])){ listeMenuJeux(); return; } pl.forEach((i, k) => { P.jeux[i] = J[k]; }); changer(true); listeMenuJeux(); };
+  const placerRang = (r, sur, y) => { if(!sur || sur === r || sur.parentNode !== r.parentNode) return; const b = sur.getBoundingClientRect(); sur.parentNode.insertBefore(r, y > b.top + b.height / 2 ? sur.nextSibling : sur); };
+  z.querySelectorAll('.cj-l[data-j]').forEach(r => {
+    r.addEventListener('dragover', ev => { const g = CJ_GLISSE && z.querySelector('.cj-l[data-j="' + CSS.escape(CJ_GLISSE) + '"]'); if(!g || g.parentNode !== r.parentNode) return; ev.preventDefault(); ev.stopPropagation(); placerRang(g, r, ev.clientY); });
+    r.addEventListener('drop', ev => { const g = CJ_GLISSE && z.querySelector('.cj-l[data-j="' + CSS.escape(CJ_GLISSE) + '"]'); if(!g || g.parentNode !== r.parentNode) return; ev.preventDefault(); ev.stopPropagation(); CJ_GLISSE = ''; reclasser(r.closest('.cj-zone')); });
+    let t = 0, x0 = 0, y0 = 0, actif = false;
+    r.addEventListener('touchstart', ev => { if(ev.touches.length !== 1) return; x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; clearTimeout(t);
+      t = setTimeout(() => { actif = true; CJ_TENU = Date.now(); r.classList.add('cj-tenu'); try{ navigator.vibrate && navigator.vibrate(20); }catch(e){} }, 420); }, {passive: true});
+    r.addEventListener('touchmove', ev => { const p = ev.touches[0]; if(!actif){ if(Math.hypot(p.clientX - x0, p.clientY - y0) > 9) clearTimeout(t); return; }
+      ev.preventDefault(); const sous = document.elementFromPoint(p.clientX, p.clientY), sur = sous && sous.closest('.cj-l[data-j]'); placerRang(r, sur, p.clientY); }, {passive: false});
+    const fin = () => { clearTimeout(t); if(!actif) return; actif = false; CJ_TENU = Date.now(); r.classList.remove('cj-tenu'); reclasser(r.closest('.cj-zone')); };
+    r.addEventListener('touchend', fin); r.addEventListener('touchcancel', fin); });
   z.querySelectorAll('[data-dem]').forEach(b => { b.onclick = () => ouvrirDemande(b.dataset.dem); b.onkeydown = ev => { if(ev.key === 'Enter') ouvrirDemande(b.dataset.dem); }; });
   z.querySelectorAll('[data-cjz]').forEach(c => { c.ondragover = ev => { if([...ev.dataTransfer.types].includes('text/x-jeu')){ ev.preventDefault(); c.classList.add('m-sur'); } };
     c.ondragleave = () => c.classList.remove('m-sur');
