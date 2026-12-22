@@ -29,7 +29,8 @@ button{font:inherit;color:inherit}
 #motDirect{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,12px);z-index:9500;max-width:min(92vw,520px);box-sizing:border-box;padding:9px 16px;border-radius:12px;background:#0d1715;color:#f4efe4;border:1px solid rgba(255,255,255,.16);font:15px/1.35 Inter,system-ui,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #motDirect.on{opacity:1;transform:translate(-50%,0)}   /* V51 : un autre téléphone arrive dans la partie */
 .el{position:absolute}
-.el.image{border-radius:calc(var(--k)*14px);background:#08100f}
+.el.image{border-radius:calc(var(--k)*14px);background:transparent}
+.el.image:not(:has(img,canvas,video,.pano)){background:#08100f}   /* V124.193 : une image détourée ne montre que sa forme (Luc : « qu'il n'y ait que son personnage ») */
 .el.image.plein{border-radius:0}
 body:not(.edition) .el.image.img-vide{visibility:hidden}   /* V76 : en jouant, une image pas encore choisie (sa demande attend dans « Les images à faire ») */
 /* V43 (Luc : « une photo […] pas encore générée […] on pourrait écrire ce qu'on voudrait faire de la photo ») : dans l'atelier, une image pas encore choisie dit ce qu'elle doit montrer */
