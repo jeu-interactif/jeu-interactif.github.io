@@ -318,7 +318,7 @@ function fondsPoser(L, hote, liste, sansProg){   // chaque fond couvre tout l'é
     const id = imF && (JEU.images || {})[imF] ? imF : '';
     o.n.style.background = couleur(F.couleur);
     const cad = F.cadre && F.cadre[format()];   // V59 : le cadrage de l'image, sur cette version
-    o.n.style.setProperty('--fx', cad ? cad.x + '%' : '50%'); o.n.style.setProperty('--fy', cad ? cad.y + '%' : '50%'); { const fl = Math.max(0, Math.min(20, +F.flou || 0)), z0 = cad && +cad.z > 100 ? cad.z / 100 : 1; o.n.classList.toggle('flou', fl > 0); o.n.style.setProperty('--fb', (fl * 0.6) + 'px'); o.n.style.setProperty('--fz', String(fl ? Math.max(z0, 1 + fl * 0.012) : z0)); }   // V123.19 : flou, un peu agrandi (pas de bord clair)
+    o.n.style.setProperty('--fx', cad ? cad.x + '%' : '50%'); o.n.style.setProperty('--fy', cad ? cad.y + '%' : '50%'); { const fl = Math.max(0, Math.min(20, +F.flou || 0)), z0 = cad && +cad.z > 0 ? cad.z / 100 : 1; o.n.classList.toggle('flou', fl > 0); o.n.style.setProperty('--fb', (fl * 0.6) + 'px'); o.n.style.setProperty('--fz', String(fl ? Math.max(z0, 1 + fl * 0.012) : z0)); }   // V123.19 : flou, un peu agrandi (pas de bord clair)
     o.n.hidden = !liste && edition && fondMax !== null && i > fondMax;
     contenuImage(o, {image: id});
     fondAFaire(o.n, ATELIER && !id && String(F.montrer || '').trim());   // V105 : le fond à faire se voit dans l'atelier (ce qu'il doit montrer)
