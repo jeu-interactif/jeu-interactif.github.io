@@ -1666,7 +1666,7 @@ function marques(n, id, m, plein){   // l'élément choisi : sa poignée blanche
   let pg = n.querySelector(':scope > .poignee');
   if(ch && !plein && !bl){ if(!pg){ pg = document.createElement('span'); pg.className = 'poignee'; pg.title = 'Agrandir ou rétrécir'; n.appendChild(pg); } } else if(pg) pg.remove();
   let cd = n.querySelector(':scope > .cadenas');
-  if(ch && bl){ if(!cd){ cd = document.createElement('span'); cd.className = 'cadenas'; cd.textContent = '🔒'; cd.title = 'Bloqué à sa place'; cd.setAttribute('aria-hidden', 'true'); n.appendChild(cd); } } else if(cd) cd.remove();
+  if(cd) cd.remove();   // V124.198 (Luc : « 3 cadenas […] il faut que 2 ») : plus de petit cadenas en haut à gauche ; celui de l'atelier, en haut à droite, suffit
 }
 /* ---------- l'atelier : choisir, déplacer, agrandir, écrire, le menu du clic droit ---------- */
 let geste = null, appui = 0, dernierMenu = 0, ECR = null;   // V105 : ECR : un glisser commencé sur l'élément qu'on écrit

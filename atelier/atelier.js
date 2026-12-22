@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 143800;
+const V_ATELIER = 143900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -2652,13 +2652,27 @@ function ouvrirPetit(o, X, Y){ const p = pageCourante(); if(!p) return; PETIT = 
   if(!v.dataset.bouge){ v.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right + 14 > innerWidth - w ? r.left - w - 14 : r.right + 14)) + 'px'; v.style.top = Math.max(70, Math.min(innerHeight - 380, (Y || r.top) - 40)) + 'px'; } }
 function fermerPetit(){ const el = PETIT && PETIT.k === 'el'; PETIT = null; const v = document.getElementById('petitP'); if(v){ v.hidden = true; v.innerHTML = ''; } const c = document.getElementById('ppLock'); if(c) c.hidden = true; if(el){ try{ cleCalques = ''; rendreCalques(); rendreFiche(); }catch(e){} } }
 /* Luc : « si je fais un clic droit dessus, la photo, en haut à droite de la photo, il y a le cadenas et je peux le débloquer directement » */
-function petitCadenas(){ let c = document.getElementById('ppLock'); if(!PETIT || PETIT.k !== 'el'){ if(c) c.hidden = true; return; }
-  if(!c){ c = document.createElement('button'); c.type = 'button'; c.id = 'ppLock'; c.className = 'pp-lock-el'; document.body.appendChild(c); c.onclick = () => { const p = pageCourante(); if(p && PETIT) basculerBloque(p, PETIT.id); rendrePetit(); petitCadenas(); };
-    setInterval(() => { if(PETIT && PETIT.k === 'el') petitCadenas(); }, 400); }
-  const p = pageCourante(), d = jeu.contentDocument, n = d && d.querySelector('.el[data-id="' + CSS.escape(PETIT.id) + '"]'); if(!p || !n){ c.hidden = true; return; }
-  const R = jeu.getBoundingClientRect(), k = R.width / (jeu.offsetWidth || 1), r = n.getBoundingClientRect(), b = !!mise(p, format, PETIT.id).bloque;
-  c.hidden = false; c.textContent = b ? '🔒' : '🔓'; c.title = b ? 'Cadenassé : toucher pour le libérer' : 'Le cadenasser'; c.classList.toggle('on', b);
-  c.style.left = (R.left + (r.right) * k - 30) + 'px'; c.style.top = (R.top + r.top * k - 14) + 'px'; }
+/* V124.198 (Luc, 22/12 : « 3 cadenas […] rien que pour une image […] le cadenas qui est dans la bulle, mais aussi le cadenas qui est en haut à droite, qui quand je clique sur la photo,
+   je vois le cadenas tout de suite et je peux la cliquer, la décliquer […] Et le cadenas reste en haut à droite de la photo quand je suis en train de faire le travail » ; « Pareil pour
+   le fond, pareil pour les textes, pareil pour tout ») : deux cadenas seulement : celui de la bulle, et celui-ci, en haut à droite de ce qu'on travaille (un élément choisi, sa bulle ;
+   le fond : sa bulle ou l'onglet Fond, en haut à droite de l'écran) ; le petit rond du jeu, en haut à gauche, est retiré. */
+function cibleCadenas(p){ if(!p || onglet !== 'page' || document.querySelector('.app.essai')) return null;
+  if(PETIT) return {k: PETIT.k, id: PETIT.id};
+  if(sel.el && (p.elements || []).some(e => e.id === sel.el)) return {k: 'el', id: sel.el};
+  if(famille === 'fond' && (p.fonds || []).length){ const F = p.fonds.find(x => x.id === fondSel) || p.fonds[0]; return {k: 'fond', id: F.id}; }
+  return null; }
+function petitCadenas(){ let c = document.getElementById('ppLock'); const p = pageCourante(), C = cibleCadenas(p);
+  if(!c){ c = document.createElement('button'); c.type = 'button'; c.id = 'ppLock'; c.className = 'pp-lock-el'; c.hidden = true; document.body.appendChild(c);
+    c.onclick = () => { const q = pageCourante(), D = cibleCadenas(q); if(!q || !D) return;
+      if(D.k === 'fond'){ const F = (q.fonds || []).find(x => x.id === D.id); if(F){ if(F.bloque) delete F.bloque; else F.bloque = true; changer(true); } } else basculerBloque(q, D.id);
+      if(PETIT) rendrePetit(); petitCadenas(); }; }
+  if(!C){ c.hidden = true; return; }
+  const R = jeu.getBoundingClientRect(), k = R.width / (jeu.offsetWidth || 1); let b, x, y;
+  if(C.k === 'fond'){ const F = (p.fonds || []).find(z => z.id === C.id); if(!F){ c.hidden = true; return; } b = !!F.bloque; x = R.right - 42; y = R.top + 10; }
+  else { const d = jeu.contentDocument, n = d && d.querySelector('.el[data-id="' + CSS.escape(C.id) + '"]'); if(!n){ c.hidden = true; return; } const r = n.getBoundingClientRect(); b = !!mise(p, format, C.id).bloque; x = R.left + r.right * k - 30; y = R.top + r.top * k - 14; }
+  c.hidden = false; c.textContent = b ? '🔒' : '🔓'; c.title = C.k === 'fond' ? (b ? 'Le fond est cadenassé : toucher pour le libérer' : 'Cadenasser le fond') : b ? 'Cadenassé : toucher pour le libérer' : 'Le cadenasser'; c.classList.toggle('on', b);
+  c.style.left = x + 'px'; c.style.top = y + 'px'; }
+setInterval(() => { try{ petitCadenas(); }catch(e){} }, 400);
 function plancheChoix(cible, k){   /* V124.190 : les 3 planches (personnages, lieux, images des pages et énigmes) pour choisir la photo d'un élément ou d'un fond */
       PL_CHOIX = id => { const q = pageCourante(); if(!q) return; if(cible.k === 'fond'){ poserFond(q, {image: id}); } else { const e = trouver(q.elements, cible.id); if(e){ const o = e.image && e.image !== id && trouver(P.images, e.image); if(o) o.pageDe = q.id; e.image = id; changer(true); } } etat('✓ Photo changée.', 'ok'); setTimeout(rendrePetit, 200); };
       if(k === 'p'){ const n = persosPlanche()[0]; if(n) ouvrirPlanche(n); else { PL_CHOIX = null; etat('Aucun personnage.', 'err'); return; } }
@@ -2692,8 +2706,8 @@ function rendrePetit(){ const v = document.getElementById('petitP'), p = pageCou
     if(im) pas($('ppI'), () => +m.iz || 100, n => { m.iz = n; if(n === 100) delete m.iz; changer(true); }, {mini: 20, maxi: 400, saut: 5, unite: ' %'}); } }
 function petitZ(F, z, deja){ const p = pageCourante(), c = Object.assign({x: 50, y: 50}, F.cadre && F.cadre[format]); c.z = Math.max(20, Math.min(400, Math.round(z))); const cc = cadreDe(Object.assign({}, F.cadre, {[format]: c})).cadre; if(cc) F.cadre = cc; else delete F.cadre;
   const m = M(); if(m && m.cadrerFond) m.cadrerFond(p.fonds.indexOf(F), c.x, c.y, c.z); changer(true); if(!deja) rendrePetit(); if(famille === 'fond' && onglet === 'page') try{ rendreFond(p); }catch(e){} }
-function fondGeste(p){ if(!p || !(p.fonds || []).length) return null; if(PETIT && PETIT.k === 'el') return null; if(PETIT && PETIT.k === 'fond') return p.fonds.find(x => x.id === PETIT.id && x.image) || null;
-  if(onglet === 'page' && (famille === 'fond' || (!sel.el && !PETIT)) && !document.querySelector('.app.essai')){   /* V124.187 : l'espace libre du fond le prend aussi quand rien n'est choisi */ const F = p.fonds.find(x => x.id === fondSel) || p.fonds[0]; return F && F.image ? F : null; } return null; }
+function fondGeste(p){ if(!p || !(p.fonds || []).length) return null; if(PETIT && PETIT.k === 'el') return null; if(PETIT && PETIT.k === 'fond') return p.fonds.find(x => x.id === PETIT.id && x.image && !x.bloque) || null;
+  if(onglet === 'page' && (famille === 'fond' || (!sel.el && !PETIT)) && !document.querySelector('.app.essai')){   /* V124.187 : l'espace libre du fond le prend aussi quand rien n'est choisi */ const F = p.fonds.find(x => x.id === fondSel) || p.fonds[0]; return F && F.image && !F.bloque ? F : null; } return null; }
 let FG_ON = false; setInterval(() => { let v = false; try{ v = !!fondGeste(pageCourante()); }catch(e){} if(v !== FG_ON){ const m = M(); if(m && m.gesteFond){ m.gesteFond(v); FG_ON = v; } } }, 300);
 function petitBrancher(v){
   v.addEventListener('click', ev => { const p = pageCourante(); if(!p || !PETIT) return; const t = ev.target;
