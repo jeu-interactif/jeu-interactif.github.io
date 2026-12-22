@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 146600;
+const V_ATELIER = 146700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1367,7 +1367,7 @@ function brancher(){
     const n = QE().manque(QE().normaliser(p.enigme)), e = $('qSolEtat'); if(e){ e.textContent = n ? 'Il manque ' + n + ' place' + (n > 1 ? 's' : '') + ' dans la solution.' : 'La solution est complète ✓'; e.classList.toggle('ok', !n); }
   };
   try{ brancherAideApercu(jeu.contentWindow); }catch(er){}
-  try{ const w = jeu.contentWindow; w.addEventListener('pointerdown', fermerCtx, true); w.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ fermerCtx(); if(mode === 'essayer') choisirMode('modifier'); } else if(!(m.ecrit && m.ecrit()) && !champ(ev.target)){ if(toucheSuppr(ev, true) && $('menuCtx').hidden){ if(supprimerParTouche()) ev.preventDefault(); } else toucheAnnuler(ev); } }); }catch(er){}   // V56 : Suppr (ou ⌫) dans l'aperçu
+  try{ const w = jeu.contentWindow; w.addEventListener('pointerdown', fermerCtx, true); w.addEventListener('pointerdown', () => { const n = document.activeElement; if(n && champ(n)) n.blur(); }, true);   /* V124.226 : le curseur restait dans « Écrire à l'IA » : Suppr. et les flèches n'arrivaient pas à l'élément qu'on vient de toucher */ w.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ fermerCtx(); if(mode === 'essayer') choisirMode('modifier'); } else if(!(m.ecrit && m.ecrit()) && !champ(ev.target)){ if(toucheSuppr(ev, true)){ if(supprimerParTouche()){ ev.preventDefault(); if(PETIT) fermerPetit(); etat('Supprimé. ↶ pour le remettre.', 'ok'); } } else toucheAnnuler(ev); } }); }catch(er){}   // V56 : Suppr (ou ⌫) dans l'aperçu
   appliquer();
 }
 jeu.addEventListener('load', brancher);
@@ -2598,15 +2598,18 @@ function supprimerParTouche(){   // V56 : la touche Suppr retire l'élément cho
   fermerCtx(); return true;
 }
 const toucheSuppr = (ev, retour) => (ev.key === 'Delete' || (retour && ev.key === 'Backspace')) && !ev.ctrlKey && !ev.metaKey && !ev.altKey;
+/* V124.226 (Luc, 22/12 : « la touche Suppr de mon clavier, ça ne marche pas » puis « au bout de 10 secondes, ça a marché » ; « rendre la chose moins aléatoire. Il faut que les touches fonctionnent tout le
+   temps ») : avant, Suppr et les flèches n'agissaient que si le dernier clic était sur le téléphone ; après « ＋ Ajouter », un onglet ou une touche de droite, rien. Maintenant : de partout, sauf quand on écrit dans
+   une case, qu'une fenêtre est ouverte par-dessus, ou que la touche a déjà servi à autre chose (une liste, un curseur). */
+const clavierLibre = ev => { const n = ev.target; if(ev.defaultPrevented || mode !== 'modifier' || (champ(n) && !(n.tagName === 'INPUT' && /^(checkbox|radio|button|submit|color|file)$/.test(n.type)))) return false; if(n && n.closest && n.closest('input[type=range], [role=listbox], [role=slider], #plancheVoile, #menu')) return false;
+  if(!$('confVoile').hidden || !$('cleVoile').hidden || !$('menu').hidden) return false; return ![...document.querySelectorAll('.pl-voile, .voile')].some(v => !v.hidden && v.getBoundingClientRect().width > 0); };
 document.addEventListener('keydown', ev => {   // V58 : les flèches du clavier déplacent un peu ce qui est choisi dans l'aperçu (Maj : dix fois plus), quand rien d'autre ne les prend
-  if(!/^Arrow/.test(ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey || mode !== 'modifier' || champ(ev.target) || !$('menuCtx').hidden || !$('confVoile').hidden || !$('cleVoile').hidden || !$('menu').hidden) return;
-  if(ev.target !== document.body && !ev.target.closest('#boite')) return;
+  if(!/^Arrow/.test(ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey || !clavierLibre(ev) || !$('menuCtx').hidden) return; if(ev.target.closest && ev.target.closest('[role=tab], [role=menuitem]')) return;   // d'un onglet à l'autre
   const m = M(); if(m && m.fleche && m.fleche(ev.key, ev.shiftKey)) ev.preventDefault();
 });
 document.addEventListener('keydown', ev => {   // dans l'atelier : seulement Suppr (pas la touche ⌫), et pas dans une case ni un menu
-  if(!toucheSuppr(ev, false) || champ(ev.target) || !$('menuCtx').hidden || !$('confVoile').hidden || !$('cleVoile').hidden || !$('menu').hidden) return;
-  if(ev.target !== document.body && !ev.target.closest('#boite, #calques, .onglets-dos')) return;
-  if(supprimerParTouche()) ev.preventDefault();
+  if(!toucheSuppr(ev, false) || !clavierLibre(ev)) return;
+  if(supprimerParTouche()){ ev.preventDefault(); if(PETIT) fermerPetit(); etat('Supprimé. ↶ pour le remettre.', 'ok'); }
 });
 function supprimerEl(p, e){
   p.elements.splice(p.elements.indexOf(e), 1); delete p.mises.tel[e.id]; delete p.mises.pc[e.id];
