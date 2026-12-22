@@ -1775,7 +1775,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 
 .ang-res{margin:0;max-width:none}.ang-res img{cursor:default;outline:none!important}
 
-.bat-manque div{flex-direction:column;gap:10px}.bat-refait{position:relative}.bat-refait::after{content:'⏳ ChatGPT la refait…';position:absolute;inset:0 0 28px 0;display:flex;align-items:center;justify-content:center;background:#0008;color:#fff;font-weight:600;border-radius:6px}
+.bat-manque div{flex-direction:column;gap:10px}.bat-refait{position:relative}.bat-refait::after{content:attr(data-pct);position:absolute;inset:0 0 28px 0;display:flex;align-items:center;justify-content:center;background:#0008;color:#fff;font-weight:600;border-radius:6px}
 
 .pl-perime{color:#ffb36b;font-weight:600;margin:0 10px;font-size:14px}
 
@@ -1845,13 +1845,27 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 /* V124.175 (Luc : « cette touche elle passe inaperçue […] le logo refaire ») : la grande touche ChatGPT */
 .grand-ia{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 12px;padding:12px 16px;border-radius:14px;border:2px solid #f3d27a;background:linear-gradient(180deg,#2c6b5a,#1f5246);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .grand-ia:hover{filter:brightness(1.12)}.grand-ia:disabled{opacity:.5;cursor:default}.grand-ia .gi-logo{font-size:30px;line-height:1;color:#f3d27a}.grand-ia b{display:block;font-size:17px}.grand-ia small{display:block;font-size:13px;opacity:.85;margin-top:2px}
+
+/* V124.178 : les images d'un message entières (les visages se voient), la touche de la planche sur sa ligne */
+.ds-m-phs.grille .ds-m-ph{aspect-ratio:auto;height:150px;object-fit:contain;background:rgba(255,255,255,.04)}.ds-m-pl{display:block}
+
+/* V124.179 : le carré qui se forme pendant que ChatGPT peint */
+.gen-zone{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}.gen-c{margin:0;width:220px}.gen-c img{width:100%;border-radius:12px;display:block;animation:genArr .6s ease}
+.gen-sq{position:relative;width:220px;height:220px;border-radius:12px;overflow:hidden;background:#1d2a27}.gen-sq::before{content:'';position:absolute;inset:-40%;background:radial-gradient(circle at 30% 30%,#7cc8b0 0,transparent 35%),radial-gradient(circle at 70% 60%,#f3d27a 0,transparent 35%),radial-gradient(circle at 40% 80%,#8a6fd1 0,transparent 30%);filter:blur(34px);opacity:.55;animation:genTourne 6s linear infinite}
+.gen-sq span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;text-shadow:0 2px 8px #000}
+.gen-c figcaption{font-size:13px;color:var(--soft);margin-top:5px}.gen-c.err .gen-sq::before{animation:none;opacity:.2}
+@keyframes genTourne{to{transform:rotate(360deg)}}@keyframes genArr{from{opacity:0;filter:blur(12px)}to{opacity:1;filter:none}}
+
+/* V124.180 : choisir une image montrée par l'IA */
+.ds-m-fig{margin:0;display:flex;flex-direction:column;gap:4px}.ds-m-fig figcaption{font-size:12.5px;color:var(--soft);line-height:1.2}.ds-m-ok{align-self:flex-start}
+.pl-ia-ch{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:30;display:flex;gap:12px;align-items:center;background:#0d1715ee;border:2px solid #f3d27a;border-radius:14px;padding:8px 14px;color:#fff}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.178</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.180</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1877,7 +1891,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124178"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124180"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2199,19 +2213,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124178"></script>
-<script src="qr.js?v=124178"></script>
+<script src="../decors/manoir.js?v=124180"></script>
+<script src="qr.js?v=124180"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124178"></script>
-<script src="../moteur/sons.js?v=124178"></script>
-<script src="../moteur/parcours.js?v=124178"></script>
-<script src="../moteur/ecran.js?v=124178"></script>
-<script src="../moteur/projet.js?v=124178"></script>
-<script src="stock.js?v=124178"></script>
-<script src="../moteur/retour.js?v=124178"></script>
-<script src="../moteur/pochette.js?v=124178"></script>
-<script src="../moteur/animatique.js?v=124178"></script>
-<script src="../moteur/croquis.js?v=124178"></script>
-<script src="atelier.js?v=124178"></script>
+<script src="../moteur/enigmes.js?v=124180"></script>
+<script src="../moteur/sons.js?v=124180"></script>
+<script src="../moteur/parcours.js?v=124180"></script>
+<script src="../moteur/ecran.js?v=124180"></script>
+<script src="../moteur/projet.js?v=124180"></script>
+<script src="stock.js?v=124180"></script>
+<script src="../moteur/retour.js?v=124180"></script>
+<script src="../moteur/pochette.js?v=124180"></script>
+<script src="../moteur/animatique.js?v=124180"></script>
+<script src="../moteur/croquis.js?v=124180"></script>
+<script src="atelier.js?v=124180"></script>
 </body>
 </html>
