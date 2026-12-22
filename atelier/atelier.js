@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 139800;
+const V_ATELIER = 139900;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -659,7 +659,7 @@ function normFond(x, d){   // un fond : {id, nom, couleur, image} ; celui de la 
   return Object.assign(tempsDe(x), {id: x.id || nouvelId('fd'), nom: typeof x.nom === 'string' ? x.nom : '',
           couleur: /^#[0-9a-f]{3,8}$/i.test(t.couleur || '') ? t.couleur : d.couleur, image: im || (typeof t.image === 'string' ? '' : d.image)}, x.vide === true && !im ? {vide: true} : {}, typeof x.imagePc === 'string' && x.imagePc ? {imagePc: x.imagePc} : {},   // V123.7 : le fond peut avoir une autre image sur l'ordinateur (16:9) que sur le téléphone (9:16)
 
-          cadreDe(x.cadre), x.effet && typeof x.effet === 'object' && x.effet.type ? {effet: x.effet} : {},   // V66 : son effet visuel
+          cadreDe(x.cadre), x.effet && typeof x.effet === 'object' && x.effet.type ? {effet: x.effet} : {}, x.bloque ? {bloque: true} : {},   // V66 : son effet visuel
           typeof x.montrer === 'string' && x.montrer.trim() ? {montrer: x.montrer} : {},   // V74 : ce qu'il doit montrer (gardé au rechargement)
           +x.flou > 0 ? {flou: Math.min(20, Math.round(+x.flou))} : {},   // V123.19 : son flou (0 à 20), pour que la vidéo posée dessus ressorte
           x.commun === true ? {commun: true} : {});   // V115 : le fond de l'accueil, repris sous les vidéos des tableaux
@@ -1322,6 +1322,10 @@ function brancher(){
     rendreCalques();
     if(fini) changer(true);
   };
+  m.quandSous = (ids, x, y) => petitSous(ids, x, y);
+  m.quandMolette = d => { if(!PETIT || !d) return false; const p = pageCourante(); if(!p) return false;
+    if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(!F || !F.image) return false; const z = +((F.cadre && F.cadre[format]) || {}).z || 100; petitZ(F, z + (d < 0 ? 5 : -5)); return true; }
+    const e = trouver(p.elements, PETIT.id); if(!e || e.type !== 'image') return false; const m = mise(p, format, e.id); m.iz = Math.max(100, Math.min(400, (+m.iz || 100) + (d < 0 ? 5 : -5))); if(m.iz <= 100) delete m.iz; changer(true); rendrePetit(); return true; };
   m.quandMenu = (id, x, y) => { const r = jeu.getBoundingClientRect(), k = r.width/(jeu.offsetWidth || 1); menuElement(id, r.left + x*k, r.top + y*k); };
   m.quandStyle = (id, quoi) => { const p = pageCourante(), e = p && trouver(p.elements, id); if(e){ basculer(e, quoi); rendreFiche(); } };
   m.quandBloc = id => {   // V32 : un bloc de l'énigme touché dans l'aperçu : son dossier s'ouvre à droite
@@ -2599,6 +2603,69 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
 const ENCRES_PF = [['#113e39', 'Encre'], ['#096457', 'Vert'], ['#925117', 'Brun'], ['#b87e32', 'Or'], ['#c2412d', 'Rouge'], ['#2f6fb3', 'Bleu'], ['#14201d', 'Noir'], ['#ffffff', 'Blanc']];
 const POLICES_CTX = flux => (flux ? [['georgia', 'Georgia'], ['arial', 'Arial']] : []).concat(POLICES.map(x => [x[0], x[1]]));
 const AVEC_LETTRES = ['texte', 'touche', 'question', 'photo', 'fiche', 'styles', 'carte', 'mesjeux', 'recap', 'ami'];
+/* V124.158 (Luc, 22/12 : « un mode simplifié […] sur le téléphone, faire un clic droit et si le clic droit tombe sur quelque chose, il dit le quelque chose […] fond 1 […] texte 1 […] il surbrille l'élément […]
+   le déplacer avec les flèches, l'agrandir avec la souris […] Shift et la molette, ça agrandit, ça réduit […] Intérieur 100 %, le flou […] effet visuel […] au lieu de l'image, « Choisir une autre photo » […]
+   les planches photos qui sont dans Images, dans la construction ») : le petit panneau, à côté du téléphone ; la colonne de droite reste. */
+let PETIT = null, PL_CHOIX = null;
+function nomsSous(p, ids){ const L = [], cpt = {}, num = e => { const g = genre(e), n = (p.elements || []).filter(x => genre(x) === g && !x.cote).indexOf(e) + 1; return TYPES[g][1] + (n > 0 ? ' ' + n : ''); };
+  ids.forEach(id => { const e = trouver(p.elements, id); if(e && e.type !== 'espace') L.push({k: 'el', id, nom: num(e), sous: libelle(e)}); });
+  (p.fonds || []).slice().reverse().forEach((F, r) => { const i = p.fonds.length - 1 - r; L.push({k: 'fond', id: F.id, nom: F.nom || 'Fond ' + (i + 1), sous: (trouver(P.images, F.image) || {}).nom || (F.couleur ? 'couleur unie' : '')}); });
+  return L; }
+function petitSous(ids, x, y){ const p = pageCourante(); if(!p) return; const L = nomsSous(p, ids), r = jeu.getBoundingClientRect(), k = r.width / (jeu.offsetWidth || 1), X = r.left + x * k, Y = r.top + y * k;
+  ouvrirCtx(L.map((o, i) => `<button type="button" data-a="${i}"><i aria-hidden="true">${o.k === 'fond' ? '▧' : '▢'}</i>${esc(o.nom)}${o.sous && o.sous !== o.nom ? ' <small style="opacity:.6">· ' + esc(String(o.sous).slice(0, 34)) + '</small>' : ''}</button>`).join('')
+    + (ids[0] ? '<button type="button" data-a="plus"><i aria-hidden="true">⋯</i>Ses réglages (le menu d’avant)</button>' : ''), X, Y + 4, a => { fermerCtx();
+    if(a === 'plus'){ menuElement(ids[0], X, Y); return; } const o = L[+a]; if(o) ouvrirPetit(o, X, Y); }); }
+function ouvrirPetit(o, X, Y){ const p = pageCourante(); if(!p) return; PETIT = {k: o.k, id: o.id, nom: o.nom};
+  if(o.k === 'el'){ sel.el = o.id; ficheOuverte = true; rendreCalques(); rendreFiche(); const m = M(); if(m && m.choisir) m.choisir(o.id); }
+  else { famille = 'fond'; fondSel = o.id; sel.el = null; const m = M(); if(m && m.choisir) m.choisir(null); rendreCalques(); }
+  let v = document.getElementById('petitP'); if(!v){ v = document.createElement('div'); v.id = 'petitP'; v.className = 'petit-p'; document.body.appendChild(v); petitBrancher(v); }
+  v.hidden = false; rendrePetit(); const r = jeu.getBoundingClientRect(), w = 300;
+  if(!v.dataset.bouge){ v.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right + 14 > innerWidth - w ? r.left - w - 14 : r.right + 14)) + 'px'; v.style.top = Math.max(70, Math.min(innerHeight - 380, (Y || r.top) - 40)) + 'px'; } }
+function fermerPetit(){ PETIT = null; const v = document.getElementById('petitP'); if(v) v.hidden = true; }
+function rendrePetit(){ const v = document.getElementById('petitP'), p = pageCourante(); if(!v || !PETIT || !p) return;
+  const blq = PETIT.k === 'fond' ? !!((p.fonds || []).find(x => x.id === PETIT.id) || {}).bloque : !!mise(p, format, PETIT.id).bloque;   /* Luc : « le cadenas […] quand il est cadenassé, on ne peut plus le changer » */
+  const tete = `<div class="pp-tete" data-ppdrag><b>${esc(PETIT.nom)}</b><span><button type="button" class="pp-x pp-lock${blq ? ' on' : ''}" data-pplock title="${blq ? 'Cadenassé : toucher pour le libérer' : 'Le cadenasser : plus rien ne le change'}">${blq ? '🔒' : '🔓'}</button><button type="button" class="pp-x" data-ppx aria-label="Fermer">✕</button></span></div>`;
+  if(blq){ v.innerHTML = tete + '<p class="pp-aide">Cadenassé : on ne peut plus le changer. Touche 🔒 pour le libérer.</p>'; return; }
+  const joy = (a) => `<span class="joy">${[['h', '▲'], ['g', '◀'], ['c', '⊙'], ['d', '▶'], ['b', '▼']].map(([d, t]) => `<button type="button" class="ot-b" data-${a}="${d}">${t}</button>`).join('')}</span>`;
+  if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(!F){ fermerPetit(); return; } const c = (F.cadre && F.cadre[format]) || {};
+    v.innerHTML = tete + `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${[['p', '👥 Les personnages'], ['l', '🏰 Les pièces et les décors'], ['a', '🧩 Les énigmes et leurs pages']].map(([k, t]) => `<button type="button" class="petit" data-pppl="${k}">${t}</button>`).join('')}</div>`
+      + (F.image ? `<div class="pp-l"><span>Viser</span>${joy('ppv')}</div><div class="pp-l"><span>Intérieur</span><div id="ppInt"></div></div><div class="pp-l"><span>Le flou</span><div id="ppFlou"></div></div><p class="pp-aide">Maj + molette sur le téléphone : l’intérieur</p>` : '')
+      + '<div class="pp-fx">' + htmlEffet(F, F.id) + '</div>';
+    if(F.image){ pas($('ppInt'), () => +c.z || 100, z => petitZ(F, z, true), {mini: 20, maxi: 400, saut: 5, unite: ' %'});
+      pas($('ppFlou'), () => +F.flou || 0, n => { if(n > 0) F.flou = n; else delete F.flou; changer(true); }, {mini: 0, maxi: 20, saut: 1, unite: ''}); } }
+  else { const e = trouver(p.elements, PETIT.id); if(!e){ fermerPetit(); return; } const m = mise(p, format, e.id), txt = ['titre', 'texte', 'touche'].includes(genre(e)), im = e.type === 'image';
+    v.innerHTML = tete + (im ? `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${[['p', '👥 Les personnages'], ['l', '🏰 Les pièces et les décors'], ['a', '🧩 Les énigmes et leurs pages']].map(([k, t]) => `<button type="button" class="petit" data-pppl="${k}">${t}</button>`).join('')}</div>` : '')
+      + `<div class="pp-l"><span>Déplacer</span>${joy('ppm')}</div>` + (txt ? '<div class="pp-l"><span>La taille</span><div id="ppT"></div></div>' : '') + (im ? '<div class="pp-l"><span>Intérieur</span><div id="ppI"></div></div><p class="pp-aide">Maj + molette sur le téléphone : l’intérieur</p>' : '')
+      + '<p class="pp-aide">Les flèches du clavier le déplacent aussi ; son rond blanc l’agrandit.</p><button type="button" class="petit" data-pptout>⋯ Tous ses réglages</button>';
+    if(txt) pas($('ppT'), () => +m.taille || 18, n => { m.taille = n; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
+    if(im) pas($('ppI'), () => +m.iz || 100, n => { m.iz = n; if(!(n > 100)) delete m.iz; changer(true); }, {mini: 100, maxi: 400, saut: 5, unite: ' %'}); } }
+function petitZ(F, z, deja){ const p = pageCourante(), c = Object.assign({x: 50, y: 50}, F.cadre && F.cadre[format]); c.z = Math.max(20, Math.min(400, Math.round(z))); const cc = cadreDe(Object.assign({}, F.cadre, {[format]: c})).cadre; if(cc) F.cadre = cc; else delete F.cadre;
+  const m = M(); if(m && m.cadrerFond) m.cadrerFond(p.fonds.indexOf(F), c.x, c.y, c.z); changer(true); if(!deja) rendrePetit(); if(famille === 'fond' && onglet === 'page') try{ rendreFond(p); }catch(e){} }
+function petitBrancher(v){
+  v.addEventListener('click', ev => { const p = pageCourante(); if(!p || !PETIT) return; const t = ev.target;
+    if(t.closest('[data-ppx]') && !t.closest('[data-pplock]')){ fermerPetit(); return; }
+    if(t.closest('[data-pplock]')){ if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(F){ if(F.bloque) delete F.bloque; else F.bloque = true; changer(true); } } else basculerBloque(p, PETIT.id); rendrePetit(); return; }
+    if(t.closest('[data-ppch]')){ const z = v.querySelector('.pp-pl'); z.hidden = !z.hidden; return; }
+    if(t.closest('[data-pptout]')){ const r = t.getBoundingClientRect(); menuElement(PETIT.id, r.left, r.bottom); return; }
+    const pl = t.closest('[data-pppl]'); if(pl){ const k = pl.dataset.pppl, cible = Object.assign({}, PETIT);
+      PL_CHOIX = id => { const q = pageCourante(); if(!q) return; if(cible.k === 'fond'){ poserFond(q, {image: id}); } else { const e = trouver(q.elements, cible.id); if(e){ e.image = id; changer(true); } } etat('✓ Photo changée.', 'ok'); setTimeout(rendrePetit, 200); };
+      if(k === 'p'){ const n = persosPlanche()[0]; if(n) ouvrirPlanche(n); else { PL_CHOIX = null; etat('Aucun personnage.', 'err'); return; } }
+      else { if(k === 'l' && !(MD_GR.l || []).length) MD_GR.l = lieuxChatGPT(); const G = MD_GR[k] || []; if(!G.length){ PL_CHOIX = null; etat('Rien ici pour le moment : ouvre une fois « Le jeu ➜ Les images ».', 'err'); return; } ouvrirPlancheG(k, G[0].cle); }
+      const w = document.getElementById('plancheVoile'); if(w) w.classList.add('pl-choix'); etat('Touche une image : elle remplace la photo.', 'ok'); return; }
+    const b = t.closest('[data-ppv], [data-ppm]'); if(!b) return;
+    if(b.dataset.ppv){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(!F) return; const c = Object.assign({x: 50, y: 50}, F.cadre && F.cadre[format]), D = {g: [2, 0], d: [-2, 0], h: [0, 2], b: [0, -2]}[b.dataset.ppv];
+      if(b.dataset.ppv === 'c'){ c.x = 50; c.y = 50; } else { c.x = Math.max(0, Math.min(100, c.x + D[0])); c.y = Math.max(0, Math.min(100, c.y + D[1])); }
+      const cc = cadreDe(Object.assign({}, F.cadre, {[format]: c})).cadre; if(cc) F.cadre = cc; else delete F.cadre; const m = M(); if(m && m.cadrerFond) m.cadrerFond(p.fonds.indexOf(F), c.x, c.y, c.z || 100); changer(true); return; }
+    const m = mise(p, format, PETIT.id), D = {g: [-1, 0], d: [1, 0], h: [0, -1], b: [0, 1]}[b.dataset.ppm];
+    if(b.dataset.ppm === 'c'){ m.x = Math.round((100 - (+m.l || 0)) / 2 * 10) / 10; } else { m.x = Math.round(((+m.x || 0) + D[0]) * 10) / 10; m.y = Math.round(((+m.y || 0) + D[1]) * 10) / 10; }
+    changer(true); const j = M(); if(j && j.choisir) setTimeout(() => j.choisir(PETIT && PETIT.id), 60); });
+  v.addEventListener('pointerdown', ev => { const h = ev.target.closest('[data-ppdrag]'); if(!h || ev.target.closest('button')) return; ev.preventDefault(); const r = v.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top;
+    const mv = e => { v.style.left = Math.max(0, Math.min(innerWidth - 60, e.clientX - dx)) + 'px'; v.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - dy)) + 'px'; v.dataset.bouge = '1'; };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); }); }
+document.addEventListener('click', ev => { if(!PL_CHOIX) return; const w = document.getElementById('plancheVoile'); if(!w || w.hidden || !w.contains(ev.target)) return;
+  if(ev.target.closest('[data-plx]') || ev.target === w){ PL_CHOIX = null; w.classList.remove('pl-choix'); return; }
+  const t = ev.target.closest('[data-plv]'); if(!t) return; ev.preventDefault(); ev.stopImmediatePropagation(); const f = PL_CHOIX; PL_CHOIX = null; w.hidden = true; w.classList.remove('pl-choix'); f(t.dataset.plv); }, true);
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && PETIT && !document.querySelector('.pl-voile:not([hidden])')) fermerPetit(); });
 function menuElement(id, x, y){
   const p = pageCourante(), e = p && trouver(p.elements, id); if(!e) return;
   sel.el = id;

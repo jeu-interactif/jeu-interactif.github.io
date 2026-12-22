@@ -1707,6 +1707,9 @@ function menu(id, x, y){   // clic droit, ou appui long sur le téléphone : l'a
 scene.addEventListener('contextmenu', e => {
   if(!edition || e.target.closest('.enq-hote:not(.libre)')) return;
   e.preventDefault();
+  /* V124.158 (Luc : « faire un clic droit et si le clic droit tombe sur quelque chose, il dit le quelque chose, donc par exemple fond 1 […] texte 1 ») : l'atelier reçoit tout ce qui est sous la souris */
+  if(typeof window.Jeu.quandSous === 'function'){ const ids = []; document.elementsFromPoint(e.clientX, e.clientY).forEach(x => { const el = x.closest && x.closest('.el'); if(el && el.dataset.id && !ids.includes(el.dataset.id)) ids.push(el.dataset.id); });
+    if(ecrit) finirEcrire(); window.Jeu.quandSous(ids, e.clientX, e.clientY); return; }
   const n = e.target.closest('.el'); if(!n) return;
   if(ecrit && ecrit !== n.dataset.id) finirEcrire();
   menu(n.dataset.id, e.clientX, e.clientY);
@@ -1918,6 +1921,7 @@ scene.addEventListener('pointermove', e => {   // V54 : la souris montre ce qu'e
 let zoomEnCours = null, tZoom = 0;
 scene.addEventListener('wheel', e => {   // V54 : la molette sur la photo d'une carte choisie : plus près, plus loin
   if(!edition) return;
+  if(e.shiftKey && typeof window.Jeu.quandMolette === 'function' && window.Jeu.quandMolette(e.deltaY || e.deltaX)){ e.preventDefault(); return; }   /* V124.158 : Maj + molette : l'intérieur de ce qui est choisi dans le petit panneau */
   const n = e.target.closest('.el'), q = n && choisi === n.dataset.id && partSous(n, e), fp = q && /^u?photo$/.test(q.z.dataset.part) && q.z, L = fp && fp.querySelector('img,video') && cartePg();
   if(!L) return;
   e.preventDefault();

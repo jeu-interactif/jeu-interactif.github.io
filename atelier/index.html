@@ -1801,13 +1801,21 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 
 .gal-retour{position:fixed;top:86px;right:18px;z-index:55;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 12px;border-radius:20px;border:1px solid #f3d27a;background:rgba(20,32,28,.95);color:#f3d27a;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}.gal-retour:hover{background:#24372f}.gal-retour[hidden]{display:none}
 @media (max-width:700px){.gal-retour{top:auto;bottom:16px;right:12px}}
+
+/* V124.158 : le petit panneau */
+.petit-p{position:fixed;z-index:58;width:300px;background:rgba(17,28,25,.97);border:1px solid #f3d27a66;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);padding:0 12px 12px;font-size:14px}.petit-p[hidden]{display:none}
+.pp-tete{display:flex;align-items:center;justify-content:space-between;cursor:move;padding:9px 0 7px;border-bottom:1px solid var(--line);margin-bottom:8px;user-select:none}.pp-tete b{color:#f3d27a;font-size:15px}
+.pp-x{background:none;border:0;color:var(--soft);font-size:16px;cursor:pointer}.pp-choisir{width:100%;padding:8px;border-radius:9px;border:1px dashed #f3d27a88;background:none;color:#f3d27a;font-weight:600;cursor:pointer;margin-bottom:8px}
+.pp-pl{display:flex;flex-direction:column;gap:5px;margin:-2px 0 8px}.pp-l{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}.pp-l>span{color:var(--soft)}.pp-aide{font-size:12px;color:var(--soft);margin:4px 0 8px;opacity:.8}.pp-fx{margin-top:6px}
+#plancheVoile.pl-choix .pl-voile-t,#plancheVoile.pl-choix h2::after{content:' — touche une image pour la choisir';font-size:14px;color:#f3d27a}
+.fond-ligne#fondPc small{display:block;flex-basis:100%;margin-top:4px}#fondPc{flex-wrap:wrap}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.157</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.158</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1833,7 +1841,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <div class="manque-r" id="manqueR" hidden></div>
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124157"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124158"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2155,19 +2163,19 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124157"></script>
-<script src="qr.js?v=124157"></script>
+<script src="../decors/manoir.js?v=124158"></script>
+<script src="qr.js?v=124158"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124157"></script>
-<script src="../moteur/sons.js?v=124157"></script>
-<script src="../moteur/parcours.js?v=124157"></script>
-<script src="../moteur/ecran.js?v=124157"></script>
-<script src="../moteur/projet.js?v=124157"></script>
-<script src="stock.js?v=124157"></script>
-<script src="../moteur/retour.js?v=124157"></script>
-<script src="../moteur/pochette.js?v=124157"></script>
-<script src="../moteur/animatique.js?v=124157"></script>
-<script src="../moteur/croquis.js?v=124157"></script>
-<script src="atelier.js?v=124157"></script>
+<script src="../moteur/enigmes.js?v=124158"></script>
+<script src="../moteur/sons.js?v=124158"></script>
+<script src="../moteur/parcours.js?v=124158"></script>
+<script src="../moteur/ecran.js?v=124158"></script>
+<script src="../moteur/projet.js?v=124158"></script>
+<script src="stock.js?v=124158"></script>
+<script src="../moteur/retour.js?v=124158"></script>
+<script src="../moteur/pochette.js?v=124158"></script>
+<script src="../moteur/animatique.js?v=124158"></script>
+<script src="../moteur/croquis.js?v=124158"></script>
+<script src="atelier.js?v=124158"></script>
 </body>
 </html>
