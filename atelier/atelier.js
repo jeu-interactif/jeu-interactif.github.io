@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 142200;
+const V_ATELIER = 142300;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7052,6 +7052,7 @@ const REGLES_INTUITIVES = j => '\n\nLES IMAGES DÉJÀ FAITES POUR CE JEU (en sto
   + '- Il demande de mettre / installer une image : si une case de la page attend déjà cette photo (une photo en attente), remplis-la avec poser_image ; sinon, si une image en stock convient, pose-la : {"op": "ajouter_element", "sorte": "image", "image": "<son nom exact>", "titre": "…"} (gratuit, aucune question). S’il y en a plusieurs qui conviennent (en buste, en pied…), pose la plus probable ET mets <choisir>Ou plutôt ?|nom 1|nom 2</choisir> : il voit les images et touche celle qu’il veut. Seulement si rien en stock ne convient : une photo à faire (storyboard), et dis qu’elle se peint en environ 1 min (~0,07 $).\n'
   + '- Toute question que tu poses se répond d’un seul toucher ou d’un seul coup d’œil : des choix (<changements> avec "choix", qu’il voit sur le téléphone) ou des images (<choisir>). Jamais une question ouverte à laquelle il faudrait répondre en écrivant.\n'
   + '- Une énigme avec des objets à choisir : chaque objet a son image (en stock si possible, sinon à faire) ; montre-les.\n'
+  + '- Sur une page, ce qui est gratuit (poser une image du stock, placer, une couleur, un texte) se FAIT dès ta réponse, sans « Accepter » : écris « C’est posé : … » (jamais « je te propose »), mets les autres possibilités dans <choisir> (un toucher les échange), et ne finis pas par une question.\n'
   + '- Ta réponse : 1 à 3 phrases courtes. Pas de liste d’explications, pas de leçon.\n'
   + '- Pour lui montrer un endroit de l’atelier : <guider>clé|ce qu’il doit faire</guider> (page:<nom>, personnage:<nom>, lieu:<nom>, vue_generale, maquette, angle, images, enigmes).\n';
 { const sp0 = systemePage; systemePage = (j, H, p) => sp0(j, H, p) + REGLES_INTUITIVES(j); }
@@ -7090,6 +7091,10 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
   if(b.dataset.chx){ C.reps = C.reps || {}; C.reps[+i] = v === '1'; if(v === '1') C.ims.forEach((x, n) => { if(n !== +i) C.reps[n] = false; }), C.reps.autre = false; changer(false); X.rendre(); return; }
   if(b.dataset.chxpl){ planchesSurlignees(C.ims.map(x => x.id)); return; }
   if(b.dataset.chxautre){ C.reps = {autre: true}; changer(false); X.rendre(); return; }
+  if(!C.reps.autre && z === 'pg' && m.prop){ const n0 = C.ims.findIndex((x, n) => C.reps[n] === true), nom = C.ims[n0].nom, pr = m.prop, p = pageCourante();   /* V124.182 : l'image choisie remplace tout de suite celle posée (sans repasser par l'IA) */
+    const o = (pr.ops || []).find(y => y.op === 'poser_image' || (y.op === 'ajouter_element' && y.image)), id = o && (o.op === 'poser_image' ? o.id : (pr.faits && pr.faits.ajoutes || [])[0]);
+    if(p && pr.etat === 'attente' && o){ o.image = nom; C.fait = 'Choisie : ' + nom; accepterProp(j, m, p); rendreIAPage(); appliquer(); rendreMiseEnPage(); return; }
+    if(p && pr.etat === 'fait' && id){ try{ appliquerOps(j, [{op: 'poser_image', id, image: nom}], p); }catch(e){ etat(erreurClaire(e), 'err'); return; } C.fait = 'Choisie : ' + nom; changer(true); rendreIAPage(); appliquer(); rendreMiseEnPage(); etat('✓ « ' + nom + ' » est posée.', 'ok'); return; } }
   const n = C.ims.findIndex((x, n) => C.reps[n] === true), t = C.reps.autre ? 'Aucune ne me va : refais-en une autre (dis le coût, puis lance-la).' : 'Je prends « ' + C.ims[n].nom + ' ». Vas-y.';
   C.fait = C.reps.autre ? 'Une autre, à refaire' : 'Choisie : ' + C.ims[n].nom; changer(false); X.rendre(); if(z === 'pg') envoyerPage(t); else envoyerDS(t); }, true);
 const MONTRER_RE = /<montrer>\s*([\s\S]*?)\s*<\/montrer>/gi;
@@ -11506,7 +11511,9 @@ async function envoyerPage(t){ const p = pageCourante(), j = jeuCourant(); t = S
     else { const tx = sansHist(r.rep).replace(CH_RE, '').replace(MONTRER_RE, '').replace(GUIDER_RE, '').replace(CHOISIR_RE, '').trim(), MO = montrerDans(j, r.rep), CX = choisirDans(r.rep), GU = [...r.rep.matchAll(GUIDER_RE)].map(m => m[1]);
       const PR = propDe(r.ch); if(PR && !PR.choix && PR.ops.length > 1){ PR.choix = PR.ops.map(o => ({titre: resumeOp(o), ops: [o]})); PR.choisi = -1; PR.ops = []; }   // V124.172 : jamais en bloc
       L.push(Object.assign({qui: 'ia', texte: direVrai(tx || 'Voici ma proposition.', r.ch)}, MO.ids.length ? {photos: MO.ids} : {}, MO.pl.length ? {planches: MO.pl} : {}, CX ? {choisir: CX} : {}, PR ? {prop: PR} : {}));
-      if(GU.length) setTimeout(() => { const [c, t2] = GU[0].split('|'); guider(c, t2); }, 700); } }
+      if(GU.length) setTimeout(() => { const [c, t2] = GU[0].split('|'); guider(c, t2); }, 700);
+      /* V124.182 (Luc : « je lui demande d'installer une photo, il installe la photo ») : ce qui est gratuit et sans choix se fait tout de suite (↶ Annuler reste) */
+      const mD = L[L.length - 1]; if(PR && !PR.choix && apercuPossible(PR.ops) && iaPgCtrl[pid] === ctrl){ accepterProp(j, mD, p); mD.direct = true; appliquer(); rendreMiseEnPage(); } } }
   catch(e){ if(e && e.arrete) return; iaPgErr[pid] = erreurClaire(e); }
   finally{ if(iaPgCtrl[pid] === ctrl){ delete iaPgCtrl[pid]; changer(false); if(pageCourante() && pageCourante().id === pid) rendreIAPage(); } } }
 $('pgIA').addEventListener('click', ev => { const b = ev.target.closest('button'), p = pageCourante(), j = jeuCourant(); if(!b || !p || !j) return; const H = histDe(j), L = H.pgechange[p.id] || [];
