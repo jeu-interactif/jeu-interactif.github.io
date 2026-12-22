@@ -1949,13 +1949,16 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 .pn-bande{background:#0c171399;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.pn-bande small{opacity:.65;font-weight:400}.pn-bande > div{display:flex;gap:6px;flex-wrap:wrap}.pn-bande > div button{width:74px;height:108px;border:0;border-radius:10px;background:#6f7b77;padding:3px;cursor:zoom-in}.pn-bande img{width:100%;height:100%;object-fit:contain}.pn-pj{display:block;opacity:.75;font-size:13px;font-style:normal}
 .pn-phs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#0c171399;border-radius:12px;padding:10px}.pn-phs > div{position:relative;display:flex;gap:8px;align-items:center}.pn-phs img{width:64px;height:64px;object-fit:cover;border-radius:9px}.pn-phs small{flex-basis:100%;opacity:.8;font-size:12.500px}.pn-phs small b{color:#f3d27a}.pn-ot{border:0;background:#fff2;color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer}
 @media (max-width:900px){.pn-ouvre{padding:0 11px}#pnVoile .crp-g{max-height:34vh}.pn-g .crp-grande{flex:none;min-height:0;height:16vh}#pnVoile .pl-haut h2{font-size:22px}}
+/* V124.225 : les modèles donnés à ChatGPT, visibles */
+.crp-mo{width:100%;flex:none;color:#fff;font-size:13px}.crp-mo > b{display:block;margin-bottom:5px;font-weight:600;opacity:.85}.crp-mo > div{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}.crp-mo button,.crp-mo span{width:64px;border:0;background:none;color:#fff;padding:0;cursor:zoom-in;display:block}.crp-mo img{width:64px;height:84px;object-fit:contain;background:#6f7b77;border-radius:9px;display:block}.crp-mo span img{object-fit:cover}.crp-mo small{display:block;font-size:11px;line-height:1.2;margin-top:3px;opacity:.8;text-align:center}.crp-mo i{flex:1 1 150px;font-style:normal;font-size:12.500px;opacity:.75;align-self:center}
+@media (max-width:900px){.crp-mo{display:none}}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.224</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.225</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1982,7 +1985,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <button type="button" class="repart-btn ajout-el" id="ajouterEl">＋ Ajouter</button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124224"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124225"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2306,20 +2309,20 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124224"></script>
-<script src="qr.js?v=124224"></script>
+<script src="../decors/manoir.js?v=124225"></script>
+<script src="qr.js?v=124225"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124224"></script>
-<script src="../moteur/sons.js?v=124224"></script>
-<script src="../moteur/parcours.js?v=124224"></script>
-<script src="../moteur/ecran.js?v=124224"></script>
-<script src="../moteur/projet.js?v=124224"></script>
-<script src="stock.js?v=124224"></script>
-<script src="../moteur/retour.js?v=124224"></script>
-<script src="../moteur/pochette.js?v=124224"></script>
-<script src="../moteur/animatique.js?v=124224"></script>
-<script src="../moteur/croquis.js?v=124224"></script>
-<script src="../moteur/boites.js?v=124224"></script>
-<script src="atelier.js?v=124224"></script>
+<script src="../moteur/enigmes.js?v=124225"></script>
+<script src="../moteur/sons.js?v=124225"></script>
+<script src="../moteur/parcours.js?v=124225"></script>
+<script src="../moteur/ecran.js?v=124225"></script>
+<script src="../moteur/projet.js?v=124225"></script>
+<script src="stock.js?v=124225"></script>
+<script src="../moteur/retour.js?v=124225"></script>
+<script src="../moteur/pochette.js?v=124225"></script>
+<script src="../moteur/animatique.js?v=124225"></script>
+<script src="../moteur/croquis.js?v=124225"></script>
+<script src="../moteur/boites.js?v=124225"></script>
+<script src="atelier.js?v=124225"></script>
 </body>
 </html>
