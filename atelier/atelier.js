@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 143600;
+const V_ATELIER = 143700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1530,7 +1530,7 @@ document.addEventListener('click', e => {
   if(b){ const d = b.parentNode; if(d.classList.contains('ouverte')) fermerDD(); else ouvrirDD(d); return; }
   const ec = t.closest('.voix-menu [data-ec]'); if(ec){ ecouterSon(ec, ec.dataset.ec); return; }   // V111 : ▶ : l'écouter sans le choisir
   const vx = t.closest('.voix-menu [data-vx]'); if(vx){ const dv = vx.closest('.dd-voix'), ov = dv && VOIXC.get(dv.dataset.voix);   // V123.50 : toucher = écouter ; le petit carré ✓ = la choisir
-    if(t.closest('.vx-ok') || (ov && ov.sorte === 'son')) choisirVoix(vx, true); else essayerVoix(vx, ov); return; }   // V63 : une voix : choisie et lue ; la liste reste ouverte
+    if(t.closest('.vx-ok') || (ov && ov.sorte === 'son') || vx.dataset.vx === '') choisirVoix(vx, true); else essayerVoix(vx, ov); return; }   /* V124.196 (Luc : « j'avais cliqué sur aucun et le micro était resté présent ») : « Aucune » se choisit d'un seul toucher (rien à écouter) */   // V63 : une voix : choisie et lue ; la liste reste ouverte
   const o = t.closest('.dd-menu button');
   if(o && o.closest('.dd.ot-coul')){   /* V123.11 (Luc, 18/12 : « ça ferme la palette de couleurs tout de suite […] je peux pas faire plusieurs essais ») : elle reste ouverte ; un clic ailleurs la ferme */
     const d = o.closest('.dd.ot-coul'), ti = (d.querySelector(':scope > .dd-btn') || {}).title || '', L = [...document.querySelectorAll('.dd.ot-coul')], i = L.indexOf(d);
