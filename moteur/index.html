@@ -236,7 +236,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/relais.js?v=12383"></script>
 <script src="/moteur/retour.js?v=12383"></script>
 <script src="/moteur/pochette.js?v=124220"></script>
-<script src="/moteur/animatique.js?v=12383"></script>
+<script src="/moteur/animatique.js?v=124221"></script>
 <script src="/moteur/croquis.js?v=12383"></script>
 <script src="/moteur/boites.js?v=124216"></script>
 <script>
@@ -605,11 +605,12 @@ function contenuImage(o, el){
   if(el.poche && window.Pochette){ pochePoser(o, el); return; }   // V124.220
   if(o.boite){ o.boite = null; o.cle = null; o.n.classList.remove('boite'); o.n.setAttribute('role', 'img'); o.n.querySelectorAll(':scope > .bs-h').forEach(x => x.remove()); }
   const im = (JEU.images || {})[el.image] || null;
-  const ap = !im && el.apercu && window.Animatique && Animatique.ok(el.apercu) ? el.apercu : null;   // V109 (point 24) : la vidéo pas encore faite : son aperçu (l'animatique) se joue à sa place
+  const ap = im && im.apercu && im.apercu.bd && window.Animatique ? im.apercu : !im && el.apercu && window.Animatique && Animatique.ok(el.apercu) ? el.apercu : null;   // V124.221 : une vidéo en BD se joue comme un aperçu (images, voix)
+    // V109 (point 24) : la vidéo pas encore faite : son aperçu (l'animatique) se joue à sa place
   const son = !!(el.son && ((im && im.type === 'video') || ap) && !edition);   // V35 : une vidéo avec le son, une fois (dans l'atelier, en « Modifier » : muette, en boucle)
   const une = !son && !edition && ((!!im && im.type === 'video') || !!ap) && finAuto(pageCourante());   // V74 : sur un tableau qui se ferme tout seul, la vidéo se joue une fois (la porte s'ouvre, puis reste ouverte)
   const auto = son && videosIci();   // V58 : à plusieurs, seulement sur le téléphone des vidéos ; sur les autres, à la demande (▶)
-  const cle = im ? JSON.stringify([im.type, im.src || '', im.base || '', son, auto, une, el.vue360 || '', el.photo360 || '', el.planLieux ? JSON.stringify([el.zones, el.acces]) : ''])  : ap ? JSON.stringify(['apercu', ap.src || '', ap.quand || '', ap.plans.length, son, auto, une]) : 'aucune';
+  const cle = im ? JSON.stringify([im.type, (ap && ap.quand + '|' + im.affiche) || im.src || '', im.base || '', son, auto, une, el.vue360 || '', el.photo360 || '', el.planLieux ? JSON.stringify([el.zones, el.acces]) : ''])  : ap ? JSON.stringify(['apercu', ap.src || '', ap.quand || '', ap.plans.length, son, auto, une]) : 'aucune';
   if(o.cle !== cle){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
     o.n.querySelectorAll('canvas,img,video,.anim,.ecouter,.vid-ailleurs,.plz').forEach(x => { if(x.pause) try{ x.pause(); }catch(e){} x.remove(); }); clearTimeout(o.tSon);
@@ -629,7 +630,7 @@ function contenuImage(o, el){
       if(son) parler(o, v, el, auto);
       else if(!MOINS){ v.autoplay = true; const j = v.play(); if(j && j.catch) j.catch(() => {}); }
     }
-    else if(ap){ const v = Animatique.lecteur(ap, {couvrir: true, marque: ATELIER, muted: !son, loop: !son && !une}); o.n.prepend(v);   // V109 (point 24) : comme une vidéo (parler : une fois, avec le son ; sinon en boucle)
+    else if(ap){ const v = Animatique.lecteur(ap, {couvrir: true, marque: ATELIER && !ap.bd, muted: !son, loop: !son && !une}); o.n.prepend(v);   // V109 (point 24) : comme une vidéo (parler : une fois, avec le son ; sinon en boucle)
       if(son) parler(o, v, el, auto); else if(!MOINS && (el.demarre === 'auto' || une)) v.play(); else v.premier(.6); }   // V123.32 : l'aperçu d'une vidéo à faire attend ▶ aussi
     else if(im && im.type === 'dessin'){ const c = document.createElement('canvas'); o.n.prepend(c); if(window.Manoir) o.manoir = window.Manoir.creer(c, im.reglages || {}); }
   } else if(o.manoir && im) o.manoir.regler(im.reglages || {});
@@ -2157,7 +2158,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124220';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124221';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });

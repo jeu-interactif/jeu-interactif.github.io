@@ -1917,13 +1917,24 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 .po-prend{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}.po-prend::-webkit-scrollbar{display:none}.po-prend button{flex:none;width:74px;padding:4px;border-radius:10px;border:1px solid #ffffff26;background:#0c171380;color:inherit;cursor:pointer}.po-prend img{width:100%;height:52px;object-fit:contain;display:block}.po-prend small{display:block;font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .po-auto{width:auto!important;border-radius:999px!important;padding:0 9px!important;background:none;color:inherit;font-size:12px}.po-det{margin:10px 0}.po-det summary{cursor:pointer;font-weight:600;padding:6px 0}.po-t{display:block;margin:8px 0}.po-t > span{display:block;font-size:13.500px;margin-bottom:3px}.po-t textarea{width:100%;box-sizing:border-box}.po-t small{display:block;opacity:.7;font-size:12px;margin-top:2px}.po-manque{color:#f3c98a}
 .dit-clair{margin:4px 0 8px;font-size:13px;line-height:1.4;opacity:.85}   /* V124.220 : une explication qui reste visible */
+/* V124.221 : la planche des vidéos, l'atelier de la BD */
+#vdVoile,#bdVoile{z-index:9400}.vd-pl .pl-neuf{border-color:#f3d27a!important;color:#f3d27a}.vd-pl .pl-neuf[aria-pressed=true]{background:#f3d27a;color:#23190a}.vd-pl .pl-pg{padding:0 18px 14px}.vd-n{float:right;background:#7fd6a8;color:#06201a;border-radius:999px;min-width:19px;text-align:center;font-size:12px;padding:0 5px}.vd-af{float:right;font-size:11.500px;opacity:.6;font-style:normal}.vd-h{margin:6px 0 0;font:600 27px 'Cormorant Garamond',serif;color:#fff}
+.vd-c .vd-i{position:relative;display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#14231f}.vd-c .vd-i img{width:100%;height:100%;object-fit:cover;display:block}.vd-c .vd-i i{display:grid;place-items:center;height:100%;opacity:.6;font-size:13px}.vd-c .vd-i b{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;font-size:17px;padding-left:3px;box-sizing:border-box}.vd-pl .pl-chap small{font:600 13.500px Inter,system-ui,sans-serif}.vd-pl .pl-grille{align-items:start}.vd-pl .vd-neuf{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;aspect-ratio:16/9;min-height:0;padding:10px;box-sizing:border-box;text-align:center}.vd-pl .vd-neuf span{all:unset;font-size:16px}.vd-pl .vd-neuf small{all:unset;font-size:12.500px;opacity:.75}
+.vd-aff{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}.vd-d{padding:11px 13px;border-radius:12px;border:1px dashed #ffffff38;background:#0c171355;color:#efe9da}.vd-d p{margin:5px 0 9px;font-size:13px;opacity:.78;line-height:1.4}.vd-d span{display:flex;flex-wrap:wrap;gap:6px}.vd-choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;background:#0c171399;color:#fff}
+.vd-grand{position:absolute;inset:0;z-index:5;background:#0a1210f2;display:grid;place-items:center;padding:18px}.vd-grand[hidden]{display:none}.vd-gb{position:relative;width:min(1000px,100%);display:flex;flex-direction:column;gap:10px;color:#fff}.vd-gb h3{margin:0 46px 0 0;font:600 26px 'Cormorant Garamond',serif}.vd-gb .pl-x{position:absolute;right:0;top:-4px}.vd-ecran{position:relative;aspect-ratio:16/9;width:100%;max-height:62vh;background:#000;border-radius:14px;overflow:hidden;cursor:pointer}.vd-ecran video{width:100%;height:100%;object-fit:contain;display:block}.vd-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.vd-act .bo-poser{min-height:48px}
+.bd-lire{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:24px;z-index:6;cursor:pointer;transition:opacity .3s}.bd-lire.joue{opacity:0}.vd-ecran:hover .bd-lire.joue{opacity:.55}
+.bd-at{background:#22332d!important}.bd-at .pl-haut h2{outline:none;border-radius:8px;padding:0 6px;cursor:text}.bd-at .pl-haut h2:focus{background:#fff2}.bd-c{flex:1;min-height:0;display:grid;grid-template-columns:250px minmax(0,1fr) 340px;gap:14px;padding:12px 16px 8px}.bd-plans{overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:6px}.bd-plans::-webkit-scrollbar{display:none}.bd-p{display:flex;gap:8px;align-items:center;text-align:left;padding:5px;border-radius:11px;border:1px solid #ffffff1f;background:#0c171366;color:#fff;cursor:pointer}.bd-p[aria-pressed=true]{border-color:#7fd6a8;background:#7fd6a82b}.bd-m{flex:none;width:78px;height:46px;border-radius:7px;overflow:hidden;background:#12201b;display:grid;place-items:center}.bd-m img{width:100%;height:100%;object-fit:cover}.bd-m i{font-size:11px;opacity:.6;font-style:normal}.bd-m .bat-tour{width:20px;height:20px;border-width:3px;opacity:1}.bd-t{flex:1;min-width:0}.bd-t b{display:block;font-size:12.500px}.bd-t small{display:block;font-size:11.500px;opacity:.75;line-height:1.25;max-height:2.500em;overflow:hidden}
+.bd-m2{min-width:0;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:10px}.bd-m2::-webkit-scrollbar{display:none}.bd-ecran{flex:none;width:auto;max-width:100%;height:min(38vh,46vw);align-self:center}.bd-ecran .bd-lire{inset:auto auto 12px 12px;margin:0;width:48px;height:48px;font-size:18px}.bd-p.joue{box-shadow:0 0 0 2px #f3d27a}.bd-cam{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:14px;color:#cfd8d3}.bd-ed{color:#fff}.bd-l1{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.bd-l1 span{display:flex;gap:5px;flex-wrap:wrap}.bd-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.bd-2 textarea{width:100%;box-sizing:border-box}.bd-ia{min-height:0}
+.bd-bas{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 16px 14px;background:#0c171366;color:#fff}.bd-bas .ligne-to{margin:0;min-width:270px}.bd-bas .liste-menu{bottom:100%;top:auto}.bd-v{flex:1}.bd-bas .bo-poser{flex:none;min-height:46px;padding:0 20px}.bd-st{display:flex;gap:6px;align-items:center;font-size:13.500px;cursor:pointer}.bd-mu{font-size:13px;color:#f3c98a}
+.vd-det{margin-top:12px}.vd-det > summary{cursor:pointer;padding:8px 2px;font-weight:600}.vd-det > summary small{opacity:.65}
+@media (max-width:1100px){.bd-ecran{height:auto;width:100%}.bd-c{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}.bd-c > *{flex:none}.bd-m2{order:0;overflow:visible}.bd-plans{order:1;flex-direction:row;overflow-x:auto}.bd-p{width:210px;flex:none}.bd-ia{order:2}.bd-ia .bo-fil{flex:none;max-height:40vh}.bd-2{grid-template-columns:1fr}.vd-pl .pl-pg{padding:0 10px 10px}}
 </style>
 </head>
 <body>
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.220</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.221</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -1950,7 +1961,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <button type="button" class="repart-btn ajout-el" id="ajouterEl">＋ Ajouter</button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124220"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124221"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2274,20 +2285,20 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124220"></script>
-<script src="qr.js?v=124220"></script>
+<script src="../decors/manoir.js?v=124221"></script>
+<script src="qr.js?v=124221"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124220"></script>
-<script src="../moteur/sons.js?v=124220"></script>
-<script src="../moteur/parcours.js?v=124220"></script>
-<script src="../moteur/ecran.js?v=124220"></script>
-<script src="../moteur/projet.js?v=124220"></script>
-<script src="stock.js?v=124220"></script>
-<script src="../moteur/retour.js?v=124220"></script>
-<script src="../moteur/pochette.js?v=124220"></script>
-<script src="../moteur/animatique.js?v=124220"></script>
-<script src="../moteur/croquis.js?v=124220"></script>
-<script src="../moteur/boites.js?v=124220"></script>
-<script src="atelier.js?v=124220"></script>
+<script src="../moteur/enigmes.js?v=124221"></script>
+<script src="../moteur/sons.js?v=124221"></script>
+<script src="../moteur/parcours.js?v=124221"></script>
+<script src="../moteur/ecran.js?v=124221"></script>
+<script src="../moteur/projet.js?v=124221"></script>
+<script src="stock.js?v=124221"></script>
+<script src="../moteur/retour.js?v=124221"></script>
+<script src="../moteur/pochette.js?v=124221"></script>
+<script src="../moteur/animatique.js?v=124221"></script>
+<script src="../moteur/croquis.js?v=124221"></script>
+<script src="../moteur/boites.js?v=124221"></script>
+<script src="atelier.js?v=124221"></script>
 </body>
 </html>

@@ -57,12 +57,41 @@ function style(){ if(css) return; css = true; const s = document.createElement('
 .anim .anim-st:empty{display:none}
 .anim .anim-n{position:absolute;top:6px;left:8px;padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:12px/1.5 Inter,system-ui,sans-serif;pointer-events:none}
 .anim .anim-marque{position:absolute;top:5px;right:6px;padding:0 6px;border-radius:999px;background:rgba(122,74,20,.85);color:#ffe9c7;font:600 10px/1.6 Inter,system-ui,sans-serif;letter-spacing:.04em;pointer-events:none}
+.anim-bd{background:#000}.anim-bd .bd-i{position:absolute;inset:0;width:100%;height:100%;will-change:transform,opacity;pointer-events:none}.anim-bd .bd-noir{position:absolute;inset:0;background:#000;z-index:3;pointer-events:none}.anim-bd .anim-st{z-index:4}
+.anim-bd .bd-vide{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;padding:8%;box-sizing:border-box;background:linear-gradient(135deg,#22332d,#12201b);color:#e9e2d0;text-align:center;font:500 clamp(11px,2.2vmin,16px)/1.45 Inter,system-ui,sans-serif}.anim-bd .bd-vide b{color:#f3d27a}
 .anim-recue{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:rgba(0,0,0,.82);padding:16px}
 .anim-recue .anim{width:min(94vw,760px);height:auto;aspect-ratio:16/9;border-radius:10px}
 .anim-recue button{position:absolute;top:12px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;cursor:pointer}`;
   document.head.appendChild(s); }
+/* V124.221 (Luc, 22/12 : « les vidéos en BD ») : LA SÉQUENCE BD : des images successives, la voix posée dessus, un montage doux ; les bouches ne bougent pas (skill sequence-bd).
+   A = {bd: true, sous, fondSrc, fondVol, plans: [{src, audio, dv (la durée de la voix), du (choisie), dit, vu, cam: doux | avance | recule | gauche | droite}]}. Rien n'est « rendu » en fichier : elle se joue
+   ici, comme une vidéo (mêmes play, pause, ended, currentTime…) : on change un plan, elle a changé partout. Jamais un zoom ET un déplacement ensemble. */
+const DUREE_PLAN = p => p.audio && +p.dv > 0 ? +p.dv + .3 : +p.du > 0 ? +p.du : Math.max(2.4, Math.min(9, String(p.dit || '').length / 14 + .9));
+const dureeBD = A => ((A && A.plans) || []).reduce((s, p) => s + DUREE_PLAN(p), 0);
+let MUET_SRC = ''; function silence(){ if(MUET_SRC) return MUET_SRC; const n = 1600, b = new Uint8Array(44 + n), v = new DataView(b.buffer), t = (o, s) => [...s].forEach((c, i) => { b[o + i] = c.charCodeAt(0); }); t(0, 'RIFF'); v.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); t(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44); return (MUET_SRC = URL.createObjectURL(new Blob([b], {type: 'audio/wav'}))); }
+function lecteurBD(A, o){ style(); o = o || {}; const n = document.createElement('div'); n.className = 'anim anim-bd'; n.setAttribute('role', 'img'); n.setAttribute('aria-label', o.nom || 'La vidéo');
+  const P = A.plans.length ? A.plans : [{vu: 'Pas encore de plan'}], D = P.map(DUREE_PLAN), tot = D.reduce((a, b) => a + b, 0), av = k => D.slice(0, k).reduce((a, b) => a + b, 0), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const I = P.map((p, k) => { let i; if(p.src){ i = document.createElement('img'); i.alt = ''; i.draggable = false; i.src = p.src; i.style.objectFit = o.couvrir === false ? 'contain' : 'cover'; } else { i = document.createElement('div'); i.className = 'bd-vide'; const s = document.createElement('span'); s.textContent = p.vu || 'Image à faire'; const b = document.createElement('b'); b.textContent = 'Plan ' + (k + 1); i.append(b, s); } i.classList.add('bd-i'); n.appendChild(i); return i; });
+  const noir = document.createElement('i'); noir.className = 'bd-noir'; const st = document.createElement('p'); st.className = 'anim-st'; n.append(noir, st);
+  const va = new Audio(), fo = A.fondSrc ? new Audio(A.fondSrc) : null; va.preload = 'auto'; if(fo){ fo.loop = true; fo.preload = 'auto'; }
+  let k = 0, t = 0, raf = 0, last = 0; n.muted = o.muted !== false; n.loop = !!o.loop; n.paused = true; n.ended = false; n.duration = tot; n.apercu = true;
+  const bouge = (i, p, x, T) => { if(calme || !p.src){ i.style.transform = ''; return; } let z = 1.03, dx = 0, dy = 0; const c = p.cam || 'doux'; if(c === 'avance') z = 1.02 + .1 * x; else if(c === 'recule') z = 1.12 - .1 * x; else if(c === 'gauche' || c === 'droite'){ z = 1.1; dx = (c === 'gauche' ? 1 : -1) * (3.4 - 6.8 * x); } else { z = 1.03 + .006 * Math.sin(T * 2 * Math.PI / 6); dy = .3 * Math.sin(T * 2 * Math.PI / 9); }
+    i.style.transform = `translate(${dx.toFixed(3)}%,${dy.toFixed(3)}%) scale(${z.toFixed(4)})`; };
+  const montrer = () => { const T = av(k) + t, f = k > 0 ? Math.min(1, t / .25) : 1; I.forEach((i, m) => { const vu = m === k || (m === k - 1 && f < 1); i.style.visibility = vu ? 'visible' : 'hidden'; if(vu){ i.style.opacity = m === k ? f : 1; i.style.zIndex = m === k ? 2 : 1; bouge(i, P[m], m === k ? Math.min(1, t / D[k]) : 1, T); } });
+    const fin = tot - T; noir.style.opacity = n.loop || n.fige ? 0 : T < .8 ? 1 - T / .8 : fin < .6 && k === P.length - 1 ? 1 - Math.max(0, fin) / .6 : 0; st.textContent = A.sous && P[k].dit ? P[k].dit : ''; if(fo && !n.muted) try{ fo.volume = Math.max(0, Math.min(1, (+A.fondVol || .35) * Math.min(1, T / 1.2) * Math.min(1, fin / .8))); }catch(e){} n.dataset.plan = k + 1; if(o.quand) o.quand(k, T, tot); };
+  const voix = d => { va.pause(); if(n.muted || !P[k].audio) return; va.src = P[k].audio; try{ if(d > .1) va.currentTime = d; }catch(e){} const j = va.play(); if(j && j.catch) j.catch(() => {}); };
+  const pas = now => { if(n.paused) return; if(!n.isConnected){ n.pause(); return; } t += Math.min(.25, (now - last) / 1000); last = now;
+    if(t >= D[k] && !(!n.muted && P[k].audio && !va.ended && !va.paused && t < D[k] + 5)){ if(k + 1 < P.length && !(n.seul && k >= n.seul - 1)){ k++; t = 0; voix(0); } else if(n.loop){ k = 0; t = 0; voix(0); } else { t = D[k]; montrer(); n.paused = true; n.ended = true; va.pause(); if(fo) fo.pause(); n.dispatchEvent(new Event('ended')); return; } }
+    montrer(); raf = requestAnimationFrame(pas); };
+  n.play = () => { if(n.ended){ k = n.seul ? n.seul - 1 : 0; t = 0; } n.ended = false; if(!n.paused) return Promise.resolve(); n.paused = false; n.fige = false; const partir = () => { if(n.paused) return; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(pas); n.dispatchEvent(new Event('playing')); }; montrer(); n.dispatchEvent(new Event('play'));
+    if(n.muted){ partir(); return Promise.resolve(); } if(fo){ const j = fo.play(); if(j && j.catch) j.catch(() => {}); }
+    va.src = P[k].audio || silence(); try{ if(t > .1 && P[k].audio) va.currentTime = t; }catch(e){} const j = va.play(); return (j || Promise.resolve()).then(partir, e => { if(e && e.name === 'NotAllowedError'){ n.paused = true; if(fo) fo.pause(); n.dispatchEvent(new Event('pause')); throw e; } partir(); }); };   // l'appareil refuse le son sans un toucher : le moteur montre ▶
+  n.pause = () => { if(n.paused) return; n.paused = true; cancelAnimationFrame(raf); va.pause(); if(fo) fo.pause(); n.dispatchEvent(new Event('pause')); };
+  Object.defineProperty(n, 'currentTime', {get: () => av(k) + t, set: v => { v = Math.max(0, +v || 0); k = 0; while(k < P.length - 1 && v >= D[k]){ v -= D[k]; k++; } t = Math.min(v, D[k]); n.ended = false; montrer(); if(!n.paused) voix(t); }});
+  n.aller = m => { k = Math.max(0, Math.min(P.length - 1, m)); t = 0; n.ended = false; n.fige = true; montrer(); if(!n.paused) voix(0); };
+  n.premier = () => { k = 0; t = 0; n.fige = true; montrer(); }; n.fige = true; montrer(); return n; }
 /* o : {couvrir (remplir son cadre), numero (« Plan 1 / 2 »), marque (« aperçu », dans l'atelier seulement), loop, muted} */
-function lecteur(A, o){ style(); o = o || {}; const n = document.createElement('div'); n.className = 'anim'; n.setAttribute('role', 'img'); n.setAttribute('aria-label', 'Aperçu de la vidéo');
+function lecteur(A, o){ if(A && A.bd) return lecteurBD(A, o); style(); o = o || {}; const n = document.createElement('div'); n.className = 'anim'; n.setAttribute('role', 'img'); n.setAttribute('aria-label', 'Aperçu de la vidéo');
   const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: o.couvrir ? 'xMidYMid slice' : 'xMidYMid meet', 'aria-hidden': 'true'}); n.appendChild(svg);
   const st = document.createElement('p'); st.className = 'anim-st'; n.appendChild(st);
   const nb = o.numero ? Object.assign(document.createElement('span'), {className: 'anim-n'}) : null; if(nb) n.appendChild(nb);
@@ -85,5 +114,5 @@ function lecteur(A, o){ style(); o = o || {}; const n = document.createElement('
   montrer(); return n; }
 /* une vignette (le 1er plan, un peu avancé) */
 function vignette(A){ const s = el('svg', {viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true'}); if(ok(A)) dessiner(s, A.plans[0], .6); return s; }
-window.Animatique = {version: 116, W, H, MAX, norm, ok, dessiner, lecteur, vignette, style};
+window.Animatique = {dureeBD, version: 116, W, H, MAX, norm, ok, dessiner, lecteur, vignette, style};
 })();
