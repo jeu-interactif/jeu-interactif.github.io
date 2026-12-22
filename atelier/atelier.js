@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 142900;
+const V_ATELIER = 143000;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1327,7 +1327,7 @@ function brancher(){
   m.quandSous = (ids, x, y) => petitSous(ids, x, y);
   m.quandDouble = (id, x, y) => { const p = pageCourante(); if(!p) return; const r = jeu.getBoundingClientRect(), k = r.width / (jeu.offsetWidth || 1), X = r.left + x * k, Y = r.top + y * k, o = nomsSous(p, [id]).find(q => q.id === id) || {k: 'el', id, nom: 'Image'};
     ouvrirCtx(`<div style="padding:4px 12px;opacity:.6;font-size:13px">${esc(o.nom || 'Image')}</div><button type="button" data-a="mod"><i aria-hidden="true">✎</i>Modifier la photo</button><button type="button" data-a="chg"><i aria-hidden="true">🖼</i>Changer de photo</button><button type="button" data-a="reg"><i aria-hidden="true">⋯</i>Réglages</button>`, X, Y + 4, a => { fermerCtx();
-      if(a === 'reg'){ menuElement(id, X, Y); return; } ouvrirPetit(o, X, Y); if(a === 'chg') setTimeout(() => { const b = document.querySelector('#petitP [data-ppch]'); if(b) b.click(); }, 60); }); };
+      PP_TOUT = a === 'reg'; ouvrirPetit(o, X, Y); if(a === 'chg') setTimeout(() => { const b = document.querySelector('#petitP [data-ppch]'); if(b) b.click(); }, 60); }); };
   /* V124.184 : un fond travaillé (sa bulle ouverte, ou l'onglet Fond) : le doigt déplace la photo dedans, deux doigts l'agrandissent */
   let fg0 = null; m.quandFondGeste = w => { const p = pageCourante(), F = fondGeste(p); if(!F) return; if(w.debut || !fg0){ fg0 = Object.assign({x: 50, y: 50, z: 100}, F.cadre && F.cadre[format]); fg0.z = +fg0.z || 100; if(w.debut) return; }
     const z = Math.max(20, Math.min(400, Math.round(fg0.z * w.k))), v = 100 / Math.max(1, z / 100 * 0.6), c = {x: Math.max(0, Math.min(100, Math.round(fg0.x - w.dx * v))), y: Math.max(0, Math.min(100, Math.round(fg0.y - w.dy * v))), z};
@@ -2637,7 +2637,7 @@ function menuAjouter(X, Y){ const r = jeu.getBoundingClientRect(), cx = r.left +
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#ajouterEl'); if(!b) return; const r = b.getBoundingClientRect(); menuAjouter(r.left, r.top - 4 > 300 ? r.top - 380 : r.bottom); });
 function petitSous(ids, x, y){ const p = pageCourante(); if(!p) return; const L = nomsSous(p, ids), r = jeu.getBoundingClientRect(), k = r.width / (jeu.offsetWidth || 1), X = r.left + x * k, Y = r.top + y * k;
   /* V124.188 (Luc : « quand je fais un clic droit sur l'image, c'est là où je voudrais avoir les éléments qui concernent l'image que je peux piloter ») : le clic droit sur un élément : ses réglages ; sur l'espace libre : le fond ; créer passe par « ＋ Ajouter » */
-  if(ids[0]){ menuElement(ids[0], X, Y); return; }
+  if(ids[0]){ const o = L.find(q => q.id === ids[0]); if(o){ PP_TOUT = false; ouvrirPetit(o, X, Y); return; } menuElement(ids[0], X, Y); return; }   /* V124.189 : la bulle : ce que la souris ne sait pas faire ; « ⋯ » le reste */
   { const o = L.find(q => q.k === 'fond'); if(o){ ouvrirPetit(o, X, Y); return; } } menuAjouter(X, Y); return;
   ouvrirCtx(L.map((o, i) => `<button type="button" data-a="${i}"><i aria-hidden="true">${o.k === 'fond' ? '▧' : '▢'}</i>${esc(o.nom)}${o.sous && o.sous !== o.nom ? ' <small style="opacity:.6">· ' + esc(String(o.sous).slice(0, 34)) + '</small>' : ''}</button>`).join('')
     + (ids[0] ? '<button type="button" data-a="plus"><i aria-hidden="true">⋯</i>Ses réglages (le menu d’avant)</button>' : '') + '<button type="button" data-a="nouv"><i aria-hidden="true">＋</i>Créer un nouvel élément ›</button>', X, Y + 4, a => { fermerCtx();
@@ -2659,11 +2659,13 @@ function petitCadenas(){ let c = document.getElementById('ppLock'); if(!PETIT ||
   const R = jeu.getBoundingClientRect(), k = R.width / (jeu.offsetWidth || 1), r = n.getBoundingClientRect(), b = !!mise(p, format, PETIT.id).bloque;
   c.hidden = false; c.textContent = b ? '🔒' : '🔓'; c.title = b ? 'Cadenassé : toucher pour le libérer' : 'Le cadenasser'; c.classList.toggle('on', b);
   c.style.left = (R.left + (r.right) * k - 30) + 'px'; c.style.top = (R.top + r.top * k - 14) + 'px'; }
+let PP_TOUT = false;
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-pptoutv]'); if(!b) return; ev.stopPropagation(); PP_TOUT = !PP_TOUT; const v = document.getElementById('petitP'); if(v){ v.classList.toggle('pp-tout', PP_TOUT); b.classList.toggle('on', PP_TOUT); } }, true);
 function rendrePetit(){ const v = document.getElementById('petitP'), p = pageCourante(); if(!v || !PETIT || !p) return;
   const blq = PETIT.k === 'fond' ? !!((p.fonds || []).find(x => x.id === PETIT.id) || {}).bloque : !!mise(p, format, PETIT.id).bloque;   /* Luc : « le cadenas […] quand il est cadenassé, on ne peut plus le changer » */
   const tete = `<div class="pp-tete" data-ppdrag><b>${esc(PETIT.nom)}</b><span><button type="button" class="pp-x pp-lock${blq ? ' on' : ''}" data-pplock title="${blq ? 'Cadenassé : toucher pour le libérer' : 'Le cadenasser : plus rien ne le change'}">${blq ? '🔒' : '🔓'}</button><button type="button" class="pp-x" data-ppx aria-label="Fermer">✕</button></span></div>`;
   if(PETIT.k === 'el'){ const e = trouver(p.elements, PETIT.id); if(!e){ fermerPetit(); return; } const vu = f => !mise(p, f, e.id).cache;
-    v.querySelector('.pp-h').innerHTML = tete.replace('<span><button', `<span><button type="button" class="pp-x pp-vu${vu('tel') ? '' : ' off'}" data-ppvu="tel" title="${vu('tel') ? 'Montré' : 'Caché'} sur le téléphone">📱</button><button type="button" class="pp-x pp-vu${vu('pc') ? '' : ' off'}" data-ppvu="pc" title="${vu('pc') ? 'Montré' : 'Caché'} sur l’ordinateur">🖥</button><button`);
+    v.classList.toggle('pp-tout', PP_TOUT); v.querySelector('.pp-h').innerHTML = tete.replace('<span><button', `<span><button type="button" class="pp-x pp-plus${PP_TOUT ? ' on' : ''}" data-pptoutv title="${PP_TOUT ? 'Cacher ce que la souris sait faire' : 'Aussi ce que la souris sait faire (largeur, hauteur, intérieur…)'}">⋯</button><button type="button" class="pp-x pp-vu${vu('tel') ? '' : ' off'}" data-ppvu="tel" title="${vu('tel') ? 'Montré' : 'Caché'} sur le téléphone">📱</button><button type="button" class="pp-x pp-vu${vu('pc') ? '' : ' off'}" data-ppvu="pc" title="${vu('pc') ? 'Montré' : 'Caché'} sur l’ordinateur">🖥</button><button`);
     v.querySelector('.pp-pl0').innerHTML = e.type === 'image' ? `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${[['p', '👥 Les personnages'], ['l', '🏰 Les pièces et les décors'], ['a', '🧩 Les images des pages et énigmes']].map(([k, t]) => `<button type="button" class="petit" data-pppl="${k}">${t}</button>`).join('')}</div>` : '';
     v.classList.toggle('pp-bloque', blq); return; }
   if(blq){ v.innerHTML = '<div class="pp-h">' + tete + '</div><p class="pp-aide">Cadenassé : on ne peut plus le changer. Touche 🔒 pour le libérer.</p>'; return; }
