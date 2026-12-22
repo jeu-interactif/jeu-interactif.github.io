@@ -30,7 +30,9 @@ button{font:inherit;color:inherit}
 #motDirect.on{opacity:1;transform:translate(-50%,0)}   /* V51 : un autre téléphone arrive dans la partie */
 .el{position:absolute}
 .el.image{border-radius:calc(var(--k)*14px);background:transparent}
-.el.image:not(:has(img,canvas,video,.pano)){background:#08100f}
+.el.image:not(.boite):not(:has(img,canvas,video,.pano)){background:#08100f}
+.el.image.boite{background:none;overflow:visible}
+.el.image.prenable{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.poch-logo.vise{transform:scale(1.28);filter:drop-shadow(0 0 12px #ffe08a)}
 .el.image.forme > img{object-fit:contain}   /* V124.194 : une photo détourée, entière dans son cadre */   /* V124.193 : une image détourée ne montre que sa forme (Luc : « qu'il n'y ait que son personnage ») */
 .el.image.plein{border-radius:0}
 body:not(.edition) .el.image.img-vide{visibility:hidden}   /* V76 : en jouant, une image pas encore choisie (sa demande attend dans « Les images à faire ») */
@@ -233,9 +235,10 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/ecran.js?v=12383"></script>
 <script src="/moteur/relais.js?v=12383"></script>
 <script src="/moteur/retour.js?v=12383"></script>
-<script src="/moteur/pochette.js?v=12383"></script>
+<script src="/moteur/pochette.js?v=124213"></script>
 <script src="/moteur/animatique.js?v=12383"></script>
 <script src="/moteur/croquis.js?v=12383"></script>
+<script src="/moteur/boites.js?v=124213"></script>
 <script>
 (function(){
 'use strict';
@@ -582,7 +585,24 @@ function panoPoser(o, src, sphere, bords, indices, sauts){   // V123.16 : bords 
     requestAnimationFrame(tour); };
   requestAnimationFrame(tour);
 }
+/* V124.213 (Luc, 22/12 : la boîte à solutions) : posée comme une photo (type image, el.boite) ; moteur/boites.js la dessine et la fait jouer. Ouverte, elle le reste (la pochette de la
+   partie la garde), les autres téléphones la voient s'ouvrir (« geste » {k: 'dit', boite}) ; puis elle fait ce qui est réglé (fini) : la page suivante quand TOUTES les boîtes de la page sont
+   ouvertes, une page précise, ou rien. */
+const BOITES_ETAT = {};   // où en sont ses molettes (la page redessinée ne les remet pas au départ)
+const boitesOuvertes = () => { const e = pochLire(); return e.boites && typeof e.boites === 'object' ? e.boites : (e.boites = {}); };
+function boitePoser(o, el){ const im = el.boite.peinte && el.image && (JEU.images || {})[el.image], src = im && im.src || '', ouv = !edition && !!boitesOuvertes()[el.id], cle = 'boite' + JSON.stringify([el.boite, src, edition]);
+  o.n.classList.add('boite'); o.n.classList.remove('img-vide', 'forme'); o.n.setAttribute('role', 'group'); o.n.setAttribute('aria-label', el.nom || 'La boîte à solutions');
+  if(o.cle === cle && !!o.ouv === ouv) return; if(o.cle === cle && ouv && o.boite){ o.ouv = true; o.boite.ouvrir(true); return; }   // ouverte par ce téléphone (son animation continue) ou par un autre
+  if(o.manoir){ o.manoir.arreter(); o.manoir = null; } o.n.querySelectorAll(':scope > canvas,:scope > img,:scope > video,:scope > .anim,:scope > .ecouter,:scope > .plz,:scope > .a-faire,:scope > .p360-logo').forEach(x => x.remove()); o.cle = cle; o.ouv = ouv;
+  o.boite = Boites.monter(o.n, el.boite, {src, edition, ouverte: ouv, etat: BOITES_ETAT[el.id], quandEtat: e => { BOITES_ETAT[el.id] = e; }, quandOuverte: () => boiteOuverte(el)}); }
+function boiteOuverte(el){ const E = boitesOuvertes(), p = pageCourante(); E[el.id] = true; pochGarder(); if(!p || !(p.elements || []).some(x => x.id === el.id)) return;
+  if(enDirect()) envoyer({t: 'geste', page: p.id, g: {k: 'dit', boite: el.id}});
+  const f = String(el.boite.fini || 'suivant'); if(f.indexOf('p:') === 0) agir({type: 'page', cible: f.slice(2)});
+  else if(f === 'suivant' && !(p.elements || []).some(x => x.boite && !x.cote && !miseDe(p, x.id).cache && !E[x.id])) agir({type: 'suivant'}); }
+function boiteLoin(m, muet){ const id = String(m.g.boite), o = noeuds.get(id), E = boitesOuvertes(); if(E[id]) return; E[id] = true; pochGarder(); if(o && o.boite){ o.ouv = true; o.boite.ouvrir(true); } if(m.de && !muet) motDirect(m.de + ' a ouvert la boîte.'); }
 function contenuImage(o, el){
+  if(el.boite && window.Boites){ boitePoser(o, el); return; }
+  if(o.boite){ o.boite = null; o.cle = null; o.n.classList.remove('boite'); o.n.setAttribute('role', 'img'); o.n.querySelectorAll(':scope > .bs-h').forEach(x => x.remove()); }
   const im = (JEU.images || {})[el.image] || null;
   const ap = !im && el.apercu && window.Animatique && Animatique.ok(el.apercu) ? el.apercu : null;   // V109 (point 24) : la vidéo pas encore faite : son aperçu (l'animatique) se joue à sa place
   const son = !!(el.son && ((im && im.type === 'video') || ap) && !edition);   // V35 : une vidéo avec le son, une fois (dans l'atelier, en « Modifier » : muette, en boucle)
@@ -959,6 +979,7 @@ function styler(p, el, m, o){
     else { s.left = m.x + '%'; s.top = m.y + '%'; s.width = m.l + '%'; if(el.type === 'texte'){ s.height = 'auto'; s.minHeight = m.h + '%'; } else { s.height = m.h + '%'; s.minHeight = ''; } }
     s.zIndex = String((plein ? 0 : 1000) + (+m.z || 0));
     n.classList.toggle('ec-logo-b', !!el.logo && (p.type === 'ecran' || !!p.ecranVue));   /* V104 D : le petit logo de l'écran commun (la boussole et son nom) */
+    n.classList.toggle('prenable', pochPrenable(el));   // V124.213
     n.classList.toggle('rep-non', !repMien(p, el));   // V79 : réparti sur d'autres téléphones : pas sur celui-ci (ce qui est dessous remonte)
     /* V124.81 (Luc : « 2 téléphones avec des plans et que les 2 joueurs n'aient pas la même pièce […] s'il n'y a qu'un seul joueur, que toutes les pièces accessibles soient sur un seul plan ») :
        plusieurs plans du même niveau sur CE téléphone : le premier montre toutes leurs pièces, les autres se retirent */
@@ -1064,13 +1085,33 @@ const POCH = {etat: {trouves: [], vus: [], quand: 0}, nouv: [], logo: null, coul
 const CLE_POCH = () => CLE_PARTIE + ':pochette';
 function pochLire(){ if(ATELIER) return POCH.etat; const q = +((lirePartie() || {}).quand) || 0; let e = POCH.etat;
   if(!e.lu || e.quand !== q){ try{ e = JSON.parse(localStorage.getItem(CLE_POCH())) || null; }catch(x){ e = null; } if(!e || (+e.quand || 0) !== q) e = {trouves: [], vus: [], quand: q}; if(!Array.isArray(e.photos)) e.photos = []; e.lu = true; POCH.etat = e; } return e; }
-function pochGarder(){ if(ATELIER) return; try{ const e = POCH.etat; localStorage.setItem(CLE_POCH(), JSON.stringify({trouves: e.trouves, vus: e.vus, photos: e.photos || [], quand: e.quand})); }catch(x){} }
-function pochVider(){ POCH.etat = {trouves: [], vus: [], photos: [], quand: +((lirePartie() || {}).quand) || 0, lu: true}; POCH.nouv = []; pochGarder(); }
+function pochGarder(){ if(ATELIER) return; try{ const e = POCH.etat; localStorage.setItem(CLE_POCH(), JSON.stringify({trouves: e.trouves, vus: e.vus, photos: e.photos || [], boites: e.boites || {}, pris: e.pris || [], quand: e.quand})); }catch(x){} }
+function pochVider(){ Object.keys(BOITES_ETAT).forEach(k => delete BOITES_ETAT[k]); POCH.etat = {trouves: [], vus: [], photos: [], quand: +((lirePartie() || {}).quand) || 0, lu: true}; POCH.nouv = []; pochGarder(); }
 function pochTrouve(pid, anime){ if(!window.Pochette || !window.Enigmes || !JEU) return; const e = pochLire(); if(!pid || e.trouves.includes(pid)) return;
   const p = pages().find(q => q.id === pid); if(!p || p.type !== 'enigme') return; if(Pochette.estFinale(Enigmes.normaliser(p.enigme))) return;
   e.trouves.push(pid); POCH.nouv.push('q:' + pid); pochGarder(); majPochette(); if(anime) pochAnime(); }
-function pochVu(p){ if(!p || p.type || edition || !(p.elements || []).some(el => el.type === 'image' && el.pochette && el.image)) return; const e = pochLire(); if(e.vus.includes(p.id)) return;
-  e.vus.push(p.id); p.elements.forEach(el => { if(el.type === 'image' && el.pochette && el.image) POCH.nouv.push('e:' + el.id); }); pochGarder(); }
+function pochVu(){}   // V124.213 : une image n'entre plus toute seule dans la pochette quand on voit la page : on la prend
+/* V124.213 (Luc, 22/12 : « ça ne donne rien du tout. Je n'arrive pas à double-cliquer dessus pour que ça aille dans la pochette, ou […] mettre le doigt appuyé dessus et la faire glisser vers la
+   pochette ») : une image « on peut la prendre » (el.pochette : true, elle quitte la page ; 'copie', elle y reste aussi) : touchée deux fois, ou glissée jusqu'au logo, elle vole dans la pochette ;
+   lâchée ailleurs, elle revient à sa place ; touchée une fois, un mot dit comment faire. À plusieurs, la pochette est commune (« geste » {k: 'dit', poche}). */
+const pochPris = () => { const e = pochLire(); return Array.isArray(e.pris) ? e.pris : (e.pris = []); };
+const pochPrenable = el => !!(!edition && el && el.type === 'image' && !el.boite && el.pochette && el.image && !pochPris().includes(el.id));
+function pochPrendre(el, loin){ const L = pochPris(), o = noeuds.get(el.id); if(L.includes(el.id)) return; const r = o && o.n.getBoundingClientRect(), im = (JEU.images || {})[el.image]; L.push(el.id); POCH.nouv.push('e:' + el.id); pochGarder(); majPochette();
+  const b = POCH.logo; if(b && r && r.width && im && im.src && !matchMedia('(prefers-reduced-motion: reduce)').matches){ const q = b.getBoundingClientRect(), f = document.createElement('img'); f.alt = ''; f.src = im.type === 'video' ? im.affiche || '' : im.src; f.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;object-fit:contain;z-index:99990;pointer-events:none;transform-origin:50% 50%`; document.body.appendChild(f);
+      const dx = q.left + q.width / 2 - r.left - r.width / 2, dy = q.top + q.height / 2 - r.top - r.height / 2, k = Math.max(.06, q.width * .7 / r.width); const a = f.animate([{transform: 'none', opacity: 1}, {transform: `translate(${dx * .5}px,${dy * .5 - 50}px) scale(${(1 + k) / 2}) rotate(-6deg)`, opacity: 1, offset: .5}, {transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(8deg)`, opacity: .25}], {duration: 720, easing: 'cubic-bezier(.45,0,.4,1)'});
+      a.onfinish = () => { f.remove(); b.classList.remove('recoit'); void b.offsetWidth; b.classList.add('recoit'); }; } else if(b){ b.classList.remove('recoit'); void b.offsetWidth; b.classList.add('recoit'); }
+  try{ if(!loin && navigator.vibrate) navigator.vibrate(25); }catch(e){} if(!loin && enDirect()) envoyer({t: 'geste', page: (pageCourante() || {}).id || '', g: {k: 'dit', poche: el.id}}); rendre(); }
+function pocheLoin(m, muet){ const id = String(m.g.poche), el = pages().flatMap(p => p.elements || []).find(x => x.id === id); if(!el || pochPris().includes(id)) return; pochPrendre(el, true); if(m.de && !muet) motDirect(m.de + ' a pris « ' + (el.nom || 'une image') + ' ».'); }
+(() => { let g = null, tap = {id: '', t: 0, m: 0};
+  const pres = ev => { const b = POCH.logo; if(!b) return false; const r = b.getBoundingClientRect(), d = 46; return ev.clientX > r.left - d && ev.clientX < r.right + d && ev.clientY > r.top - d && ev.clientY < r.bottom + d; };
+  scene.addEventListener('pointerdown', ev => { if(edition || g || ev.button > 0) return; const n = ev.target.closest && ev.target.closest('.el.image'), p = n && pageCourante(), el = p && (p.elements || []).find(x => x.id === n.dataset.id); if(!pochPrenable(el) || ev.target.closest('button')) return;
+    ev.preventDefault(); g = {n, el, id: ev.pointerId, x: ev.clientX, y: ev.clientY, bouge: false, z: n.style.zIndex}; try{ scene.setPointerCapture(ev.pointerId); }catch(e){} }, true);
+  scene.addEventListener('pointermove', ev => { if(!g || ev.pointerId !== g.id) return; const dx = ev.clientX - g.x, dy = ev.clientY - g.y; if(!g.bouge && Math.hypot(dx, dy) < 8) return; ev.preventDefault(); ev.stopPropagation(); g.bouge = true; g.n.style.transition = 'none'; g.n.style.zIndex = '9500'; g.n.style.translate = dx + 'px ' + dy + 'px'; g.n.style.scale = '.94'; if(POCH.logo) POCH.logo.classList.toggle('vise', pres(ev)); }, true);
+  const fin = ev => { if(!g || ev.pointerId !== g.id) return; const q = g; g = null; if(POCH.logo) POCH.logo.classList.remove('vise');
+    if(q.bouge){ ev.stopPropagation(); if(ev.type === 'pointerup' && pres(ev)){ pochPrendre(q.el); q.n.style.translate = q.n.style.scale = q.n.style.transition = ''; q.n.style.zIndex = q.z; return; } q.n.style.transition = 'translate .3s cubic-bezier(.2,.9,.3,1), scale .3s'; q.n.style.translate = '0px 0px'; q.n.style.scale = '1'; setTimeout(() => { q.n.style.translate = q.n.style.scale = q.n.style.transition = ''; q.n.style.zIndex = q.z; }, 320); return; }
+    if(ev.type !== 'pointerup') return; const t = Date.now(); if(tap.id === q.el.id && t - tap.t < 450){ clearTimeout(tap.m); tap = {id: '', t: 0, m: 0}; pochPrendre(q.el); return; }
+    clearTimeout(tap.m); tap = {id: q.el.id, t, m: setTimeout(() => { const w = window.Pochette && Pochette.normJeu(JEU.pochette).geste; if(w) motDirect(w); }, 480)}; };
+  scene.addEventListener('pointerup', fin, true); scene.addEventListener('pointercancel', fin, true); })();
 function pochPhoto(src, el, ix){ const e = pochLire(), p = pageCourante(), id = 'ph' + Date.now().toString(36); if(!Array.isArray(e.photos)) e.photos = [];
   const h = new Date(); e.photos.push(Object.assign({id, src, page: p ? p.nom || '' : '', quand: String(h.getHours()).padStart(2, '0') + 'h' + String(h.getMinutes()).padStart(2, '0')}, ix ? {indice: ix.nom || 'Un indice', texte: ix.texte || '', ix: ix.id} : {}));   // V123.91 : un indice trouvé dans un 360°
   while(e.photos.length > 30) e.photos.shift();   // la place du téléphone : les 30 dernières
@@ -1080,7 +1121,7 @@ function pochBase(p){ const F = (fondsDe(p) || [])[0] || {}, im = F.image && (JE
   if(src){ if(POCH.moy[src] === undefined){ POCH.moy[src] = null; Pochette.moyenne(src).then(c => { POCH.moy[src] = c || couleur(F.couleur) || '#2f4a43'; majPochette(); }); } return POCH.moy[src] || couleur(F.couleur) || '#2f4a43'; }
   return couleur(F.couleur) || getComputedStyle(scene).backgroundColor || '#2f4a43'; }
 function majPochette(){ if(!window.Pochette || !JEU) return; const p = pageCourante(), cfg = Pochette.pourPage(JEU.pochette, p);   // V110 : le réglage du jeu, ou celui de la page
-  const aQ = pages().some(q => (q.type === 'enigme' || (q.elements || []).some(x => x.vue360 === 'sphere')) && !q.cote), fin = !!(p && p.type === 'enigme' && Pochette.estFinale(Enigmes.normaliser(p.enigme)));
+  const aQ = pages().some(q => (q.type === 'enigme' || (q.elements || []).some(x => x.vue360 === 'sphere' || (x.pochette && x.image))) && !q.cote), fin = !!(p && p.type === 'enigme' && Pochette.estFinale(Enigmes.normaliser(p.enigme)));
   const E = aQ ? pochEntrees() : [], voir = cfg.on && !cfg.logo.cache && aQ && p && !FLUXP() && ECRAN === null && !VOIRE && !MENEUR && p.type !== 'parametrage' && p.type !== 'ecran' && !enFenetre(p);   // V109 : le logo est là dès que le jeu a des énigmes (pastille vide tant que rien n'est découvert)
   let b = POCH.logo; if(!voir){ if(b){ b.remove(); POCH.logo = null; } return; }
   if(!b){ Pochette.style(); b = POCH.logo = document.createElement('button'); b.type = 'button'; b.className = 'poch-logo';
@@ -1152,6 +1193,7 @@ function rendre0(){
   (p.elements || []).forEach(el => {
     const m = miseDe(p, el.id);
     if(m.cache || (el.type === 'bloc' && (!libre || caches.has(el.bloc)))) return;
+    if(!edition && el.pochette === true && el.type === 'image' && pochPris().includes(el.id)) return;   // V124.213 : prise, elle a quitté la page
     if(el.type === 'bloc' && (el.bloc === 'pieges' || (el.bloc === 'indices' && tI && edition))) return;   // V101 : l'annonce des pièges est une fenêtre ; le bloc des indices n'a plus de touche (en jeu : les indices reçus s'y rangent)
     if(el.voir ? !vv : vv && el.type === 'touche' && el.fonction && MENE.includes(el.fonction.type)) return;
     vus.add(el.id);
@@ -1245,7 +1287,8 @@ function suivre(t){   // une page vue sur un autre téléphone : celui-ci y va a
 }
 function recevoir(m){
   if(m.t === 'etat' && Array.isArray(m.presents)) D.pres = new Set(m.presents.map(z => +z.moi || 0).filter(Boolean));   // V83
-  if(m.t === 'etat'){ D.reps = m.reps && typeof m.reps === 'object' ? m.reps : {}; D.sts = m.sts && typeof m.sts === 'object' ? m.sts : {}; rejouerReps();
+  if(m.t === 'etat'){ D.reps = m.reps && typeof m.reps === 'object' ? m.reps : {}; Object.keys(D.reps).forEach(pg => { const L = Array.isArray(D.reps[pg]) ? D.reps[pg] : []; L.forEach(z => { if(z && z.boite) boiteLoin({g: z}, true); else if(z && z.poche) pocheLoin({g: z}, true); }); D.reps[pg] = L.filter(z => !(z && (z.boite || z.poche))); });   /* V124.213 : les boîtes déjà ouvertes de la partie */
+    D.sts = m.sts && typeof m.sts === 'object' ? m.sts : {}; rejouerReps();
     Object.keys(D.reps).forEach(pg => { if((D.reps[pg] || []).some(z => z && z.k === 'trouve')) pochTrouve(pg, false); }); }   // V109 : la pochette commune (ce que la partie a déjà trouvé)   // V107 : et l'état partagé de chaque page   // V106 : les réponses déjà trouvées de la partie (un téléphone rechargé)
   if(m.t === 'arrive' && +m.moi > 0){ if(!D.pres) D.pres = new Set(); D.pres.add(+m.moi); }
   if(m.t === 'part' && +m.moi > 0 && D.pres){ D.pres.delete(+m.moi); if(ATT){ ATT.n = telsPartie(lirePartie() || {}); ATT.oui.delete(+m.moi); if(ATT.ov) majAttente(); verifierAtt(); } }
@@ -1254,7 +1297,7 @@ function recevoir(m){
   else if(m.t === 'trouve'){ pochTrouve(m.page || '', true); if(enq && enq.id === m.page && enq.inst && enq.inst.gagneAilleurs) enq.inst.gagneAilleurs(m.prenom || '', m.titre || '', m.texte || ''); }
   else if(m.t === 'video'){ videoAilleurs(m.page || '', m.el || '', m.etat); if(m.etat === 'joue'){ VID_LOIN.fin = Date.now() + 180000; VID_LOIN.de = m.de || ''; } else { VID_LOIN.fin = 0; VID_LOIN.de = ''; } }   // V58 ; V123.34
   else if(m.t === 'indice'){ if(enq && enq.id === m.page && enq.inst && enq.inst.vote) enq.inst.vote(m); }   // V65 : un indice, avec l'accord de tous
-  else if(m.t === 'geste'){ garderGeste(m); if(m.g && m.g.k === 'envoi') videoRecue(m); else if(m.g && (m.g.k === 'pret' || m.g.k === 'paspret')) pretRecu(m); else if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V83 : prêt à continuer   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état   // V95 : « envoi » : une vidéo envoyée à ce téléphone
+  else if(m.t === 'geste'){ garderGeste(m); if(m.g && m.g.boite) boiteLoin(m); else if(m.g && m.g.poche) pocheLoin(m); else if(m.g && m.g.k === 'envoi') videoRecue(m); else if(m.g && (m.g.k === 'pret' || m.g.k === 'paspret')) pretRecu(m); else if(enq && enq.id === m.page && enq.inst && enq.inst.geste) enq.inst.geste(m); }   // V83 : prêt à continuer   // V71 : un geste sur le plateau (une flèche, une dalle), ou son état   // V95 : « envoi » : une vidéo envoyée à ce téléphone
   else if(m.t === 'part'){ if(enq && enq.inst && enq.inst.part) enq.inst.part(m.moi); }
   if(m.t === 'arrive' && enq && enq.inst && enq.inst.arrive) enq.inst.arrive(m.moi);   // V106 : un téléphone revenu reprend sa place sur le plateau
   if(m.t === 'arrive' && m.prenom && !D.vus.has(m.prenom)){ D.vus.add(m.prenom); motDirect(motP('rejoint', '{prenom} a rejoint la partie.').replace(/\{prenom\}/g, m.prenom))   /* V101 : écrit dans l'atelier */; }
@@ -1343,7 +1386,7 @@ function poserEnigme(p, libre){
 function rejouerReps(){ if(!enq || !enq.inst || !enq.inst.geste || enq.rejoue || !(D.reps || D.sts) || edition) return; enq.rejoue = true;
   if(window.Enigmes && Enigmes.rejouer) Enigmes.rejouer(enq.inst, enq.id, D.reps || {}, D.sts || {}); }   // V107 : d'abord l'état partagé, puis les réponses trouvées
 /* V107 : ce qui arrive pendant qu'on est ailleurs (ou sur la page) est gardé comme le serveur le garde : en revenant sur la page, le téléphone la retrouve où en sont les autres */
-function garderGeste(m){ const g = m.g, page = String(m.page || ''); if(!g || typeof g !== 'object' || !page) return; const z = Object.assign({}, g, {moi: +m.moi || 0});
+function garderGeste(m){ const g = m.g, page = String(m.page || ''); if(!g || typeof g !== 'object' || !page || g.boite || g.poche) return; const z = Object.assign({}, g, {moi: +m.moi || 0});
   if(g.k === 'st'){ if(!D.sts) D.sts = {}; const E = D.sts[page] || (D.sts[page] = {}); E[String(+g.sous || 0)] = z; }
   else if(g.k === 'trouve' || g.k === 'dit'){ if(!D.reps) D.reps = {}; const L = D.reps[page] || (D.reps[page] = []); L.push(z); if(L.length > 40) L.splice(0, L.length - 40); } }
 function appliquer(j){ if(!j || typeof j !== 'object') return; JEU = j; finaleAuto(j); window.ECRAN_COMMUN = j.ecran && j.ecran.on !== false && window.Ecran ? Ecran.norm(j).nom : '';   // V102 : l'écran commun du jeu (« Lancer sur l'écran commun »)
@@ -2077,7 +2120,7 @@ window.Jeu = {
   pochetteOuvrir: () => pochOuvrir(), pochetteLogo: () => { const b = POCH.logo; if(!b) return null; const r = b.getBoundingClientRect(); return {x: r.left, y: r.top, l: r.width, h: r.height, libre: b.dataset.libre === '1', fixe: b.style.position === 'fixed'}; }, pochetteVider: () => { pochVider(); majPochette(); },   /* V109 (point 23) : ce que fait « retour » (aussi la touche « ← Retour » du parcours) */
   mesure(id){ const o = noeuds.get(id), pf = o && o.n.closest('.pf'); if(!pf || !o.n.offsetWidth) return null; const W = pf.clientWidth || 1, r = v => Math.round(v*10)/10; return {l: r(o.n.offsetWidth/W*100), h: r(o.n.offsetHeight/W*100)}; },   // V105 : la taille d'un élément du parcours (en % de la largeur de la page)   // V73 : la page jouée, telle quelle (pour les essais)
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
-  edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); VOIR = null; const avant = edition; edition = !!on; if(avant && !edition && window.Enigmes && Enigmes.oublierPieges) Enigmes.oublierPieges(); document.body.classList.toggle('edition', edition); if(!edition) geste = null; else couper();   // V58 : « Modifier » : plus de partie en direct   // V104 : chaque « Essayer » : l'annonce des pièges peut revenir (une fois)
+  edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); VOIR = null; const avant = edition; edition = !!on; if(ATELIER && avant && !edition){ POCH.etat.boites = {}; POCH.etat.pris = []; Object.keys(BOITES_ETAT).forEach(k => delete BOITES_ETAT[k]); }   /* V124.213 : « Essayer » repart à neuf : boîtes fermées, images à leur place */ if(avant && !edition && window.Enigmes && Enigmes.oublierPieges) Enigmes.oublierPieges(); document.body.classList.toggle('edition', edition); if(!edition) geste = null; else couper();   // V58 : « Modifier » : plus de partie en direct   // V104 : chaque « Essayer » : l'annonce des pièges peut revenir (une fois)
     clearTimeout(tJouer); fonduSons = .3; sonsPage(!edition ? pageCourante() : null);   // V63 : « Essayer » : ses fonds sonores ; « Modifier » : le silence
     if(avant && !edition) vider(); else if(edition){ noeuds.forEach(finEntree); fondsO.forEach(finEntree); }   // « Essayer » : la page repart, chaque élément arrive à son heure
     clearTimeout(tJouerF); rendre(); finPage(pageCourante()); },   // V74 : « Essayer » : un tableau qui se ferme tout seul compte depuis maintenant
@@ -2097,7 +2140,7 @@ window.Jeu = {
   relais: () => window.RelaisEssai ? {journal: RelaisEssai.journal(), partie: D.code ? RelaisEssai.partie(D.code) : null, ici: relaisIci(), branche: !!(D.ws && D.ws.readyState === 1)} : null,   // V102 : l'aperçu de l'écran commun dans l'atelier
   ecranEtat: () => window.Ecran ? Ecran.etat() : null,
   voirParcours(k){ if(VOIRP === (k || '')) return; VOIRP = k || ''; if(JEU) rendre(); },   // V102 : l'atelier montre une fenêtre du parcours (Discuter avec l'IA, Mon espace…)
-  rejouer(){ sansEnigme(); partieIci = null; VOIR = null; couper(); rendre(); },
+  rejouer(){ if(POCH.etat){ POCH.etat.boites = {}; POCH.etat.pris = []; } Object.keys(BOITES_ETAT).forEach(k => delete BOITES_ETAT[k]); sansEnigme(); partieIci = null; VOIR = null; couper(); rendre(); },
   essaiPartie(x){ if(!ATELIER) return; if(window.Enigmes && Enigmes.oublierPieges) Enigmes.oublierPieges(); partieIci = x && typeof x === 'object' ? x : null; codeNeuf = null; D.page = ''; D.vde = ''; D.ici = ''; D.vus.clear(); sansEnigme();   // V75 (D.ici : la page jouée avant, sur un seul téléphone : la partie commence sur la page montrée) : « Essayer » sur plusieurs téléphones : la partie de celui-ci
     if(partieIci && !edition) brancher(); else couper(); rendre(); if(!edition) sonsPage(pageCourante()); },   // V82 : ses fonds sonores, selon son numéro de téléphone   // V58 : la partie en direct s'arrête aussi
   ecrire, finirEcrire, ecrit: () => ecrit,

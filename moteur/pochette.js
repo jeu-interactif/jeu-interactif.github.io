@@ -5,19 +5,19 @@
    - X.pochette (chaque énigme) : {on, texte, image, valeur, prend} : ce qu'elle apporte (texte, image : sinon son résultat), sa valeur (sinon sa bonne réponse),
      ce que l'énigme finale lui prend (« le 2e chiffre », « la 1re lettre », « tout ») ;
    - X.finale = {auto} : l'énigme finale ; sa bonne réponse se calcule (une part de chaque énigme, dans l'ordre), toujours modifiable (auto : false) ;
-   - un élément image d'un tableau : e.pochette = true : sa photo va dans la pochette quand on a vu le tableau. */
+   - un élément image d'un tableau : e.pochette = true (elle quitte la page) ou 'copie' (elle y reste aussi) : le joueur la prend (deux touchers, ou glissée jusqu'au logo : V124.213). */
 (function(){
 'use strict';
 const txt = (v, d) => typeof v === 'string' ? v : (d || '');
 const JEU0 = {on: true, couleur: 'auto', logo: {x: null, y: null, taille: 40, cache: false, bloque: true}, titre: 'La pochette à découverte', vide: 'Rien encore : chaque énigme résolue y ajoute ce qu’elle a fait trouver.',
-  entree: 'Énigme {n} · {titre} :', tableau: 'Vu dans « {page} »', ouvrir: 'Ouvrir la pochette'};
+  entree: 'Énigme {n} · {titre} :', tableau: 'Pris dans « {page} »', ouvrir: 'Ouvrir la pochette', geste: 'Touche-la deux fois, ou glisse-la jusqu’à la pochette.'};
 /* V110 (Luc, 15/12 : « la pochette cachait le titre […] elle ne doit rien cacher : une place libre par défaut, plus discrète ») : logo.x / logo.y vides : sa place se trouve toute seule
    (un coin libre, sans rien recouvrir) ; posée par Luc (glissée dans l'aperçu) : elle n'en bouge plus. logo.bloque : fixe à l'écran (true) ou posée dans la page (elle défile avec).
    L'ancienne place proposée (88 %, 4 %, 54 px) redevient « libre ». Une page peut avoir son réglage à elle (p.pochette, propre : true) : pourPage */
 function normJeu(o){ o = o && typeof o === 'object' ? o : {}; const l = o.logo && typeof o.logo === 'object' ? o.logo : {}, n = (v, a, b, d) => { const k = +v; return isFinite(k) && v !== '' && v != null ? Math.max(a, Math.min(b, Math.round(k*10)/10)) : d; };
   const ancien = +l.x === 88 && +l.y === 4, x = ancien ? null : n(l.x, 0, 100, null), y = ancien ? null : n(l.y, 0, 100, null), libre = x === null || y === null;
   return {on: o.on !== false, couleur: /^#[0-9a-f]{6}$/i.test(o.couleur || '') ? o.couleur : 'auto', logo: {x: libre ? null : x, y: libre ? null : y, taille: n(ancien && +l.taille === 54 ? null : l.taille, 24, 120, JEU0.logo.taille), cache: !!l.cache, bloque: l.bloque !== false},
-    titre: txt(o.titre, JEU0.titre), vide: txt(o.vide, JEU0.vide), entree: txt(o.entree, JEU0.entree), tableau: txt(o.tableau, JEU0.tableau), ouvrir: txt(o.ouvrir, JEU0.ouvrir)}; }
+    titre: txt(o.titre, JEU0.titre), vide: txt(o.vide, JEU0.vide), entree: txt(o.entree, JEU0.entree), tableau: txt(o.tableau, JEU0.tableau), ouvrir: txt(o.ouvrir, JEU0.ouvrir), geste: txt(o.geste, JEU0.geste)}; }
 function pourPage(o, p){ const P = p && p.pochette && typeof p.pochette === 'object' && p.pochette.propre ? p.pochette : null; if(!P) return normJeu(o);
   const J = o && typeof o === 'object' ? o : {}; return normJeu(Object.assign({}, J, {couleur: P.couleur || J.couleur, logo: Object.assign({}, J.logo || {}, P.logo || {})})); }
 function normX(c){ c = c && typeof c === 'object' ? c : {}; return {on: c.on !== false, texte: txt(c.texte), image: txt(c.image), valeur: txt(c.valeur), prend: txt(c.prend)}; }
@@ -49,10 +49,10 @@ function enigmesDe(pages, norm){ const L = []; (pages || []).forEach(p => { if(!
 const prendDe = X => { const P = normX(X && X.pochette); if(P.prend.trim()) return P.prend; return /\d/.test(resultat(X).valeur) ? 'le 1er chiffre' : 'la 1re lettre'; };   // sinon : le 1er chiffre (ou la 1re lettre)
 function reponseFinale(pages, norm){ return enigmesDe(pages, norm).filter(z => !z.finale && normX(z.X.pochette).on).map(z => partDe(resultat(z.X).valeur, prendDe(z.X))).join(''); }
 /* les entrées de la pochette : une par énigme résolue (dans l'ordre du jeu), puis les photos des tableaux vus marquées « va dans la pochette » */
-function entrees(pages, etat, cfg, norm){ const T = new Set(etat.trouves || []), V = new Set(etat.vus || []), E = [], c = normJeu(cfg); let n = 0;
+function entrees(pages, etat, cfg, norm){ const T = new Set(etat.trouves || []), V = new Set(etat.pris || []), E = [], c = normJeu(cfg); let n = 0;
   enigmesDe(pages, norm).forEach(z => { if(z.finale) return; n++; if(!T.has(z.p.id) || !normX(z.X.pochette).on) return; const r = resultat(z.X);
     E.push({cle: 'q:' + z.p.id, tete: c.entree.replace(/\{n\}/g, n).replace(/\{titre\}/g, z.X.titre || z.p.nom || ''), texte: r.texte, image: r.image, images: r.images}); });
-  (pages || []).forEach(p => { if(!p || p.type || !V.has(p.id)) return; (p.elements || []).forEach(e => { if(e.type === 'image' && e.pochette && e.image) E.push({cle: 'e:' + e.id, tete: c.tableau.replace(/\{page\}/g, p.nom || ''), texte: e.nom || '', image: e.image, images: []}); }); });
+  (pages || []).forEach(p => { if(!p) return; (p.elements || []).forEach(e => { if(e.type === 'image' && e.pochette && e.image && V.has(e.id)) E.push({cle: 'e:' + e.id, tete: c.tableau.replace(/\{page\}/g, p.nom || ''), texte: e.nom || '', image: e.image, images: []}); }); });
   (etat.photos || []).forEach(f => E.push({cle: 'ph:' + f.id, tete: f.indice ? '🔎 ' + f.indice : '📷 Ta photo' + (f.page ? ' · ' + f.page : ''), texte: f.indice ? (f.texte || '') + (f.page ? (f.texte ? ' · ' : '') + f.page : '') : f.quand ? 'Prise à ' + f.quand : '', image: 'ph:' + f.id, images: []}));   // V123.83 : les photos prises dans un 360°
   return E; }
 /* les couleurs : tirées du fond de la page (sa couleur moyenne), une teinte assortie un peu plus claire ou plus foncée, pour qu'elle se voie sans détonner */
