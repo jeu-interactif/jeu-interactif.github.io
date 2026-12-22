@@ -136,6 +136,7 @@ body.edition .el.image .ecouter{display:none}
 /* les fonds d'une page (V16 ; plusieurs en V17, Fond 1 en dessous) : une couleur, ou une image de la galerie, derrière tout le reste */
 .fond-image{position:absolute;inset:0;z-index:-1;pointer-events:none;background:#08100f;overflow:hidden}
 .fond-image{overflow:hidden}.fond-image.flou canvas,.fond-image.flou img,.fond-image.flou video{filter:blur(var(--fb,0px))}   /* V123.19 : le flou d'un fond */
+.fond-image > .f-prolonge{position:absolute;inset:-8%;z-index:0;display:none;background-repeat:no-repeat;background-size:cover;background-position:var(--fx,50%) var(--fy,50%);filter:blur(26px) saturate(1.08) brightness(.86);pointer-events:none}.fond-image.loin > .f-prolonge{display:block}.fond-image.loin > img,.fond-image.loin > video{position:relative;z-index:1;object-fit:contain;transform:scale(calc(var(--fz,1) * var(--fm,1)))}
 .fond-image canvas,.fond-image img,.fond-image video{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--fx,50%) var(--fy,50%);transform:scale(var(--fz,1));transform-origin:var(--fx,50%) var(--fy,50%)}   /* V59 : son cadrage ; V123.10 : son agrandissement (Intérieur) */
 /* V29 : en passant d'une page à l'autre, l'ancienne page reste un moment par-dessus (ses dessins bougent encore), le temps de la transition */
 .ancienne{position:fixed;inset:0;overflow:hidden;z-index:4000;isolation:isolate}
@@ -311,6 +312,16 @@ const fondsDe = p => Array.isArray(p.fonds) ? p.fonds.map(x => x || {})   // V17
 function fondAFaire(n, t){ let af = n.querySelector(':scope > .a-faire'); if(!t){ if(af) af.remove(); return; } if(!af){ af = document.createElement('div'); af.className = 'a-faire'; n.appendChild(af); }
   const b = document.createElement('b'), sp = document.createElement('span'), k = String(t).trim(); b.textContent = (VID_FOND.test(k) ? '🎬' : '📷') + ' À faire : le fond — '; sp.textContent = k.length > 70 ? k.slice(0, 70).replace(/\s+\S*$/, '') + '…' : k; b.appendChild(sp); af.replaceChildren(b); }
 const VID_FOND = /vid[ée]o|anim[ée]/i;
+/* V124.202 (Luc, 22/12 : « le fond ne doit jamais changer de dimension […] l'encadré du fond doit prendre tout le fond ») : un fond rapetissé sous 100 % garde tout l'écran :
+   autour de la photo, le même décor prolongé en flou */
+function prolonger(o){ const n = o.n, z = parseFloat(n.style.getPropertyValue('--fz')) || 1, i = n.querySelector(':scope > img'), v = !i && n.querySelector(':scope > video'), src = i ? i.src : v ? v.poster : ''; let b = n.querySelector(':scope > .f-prolonge');
+  /* le cadre reste l'écran entier : seule la photo s'éloigne, ses côtés apparaissent (avant, tout le cadre rapetissait avec le même découpage) ; --fm = de « contenue » à « couvrante » */
+  const q = i || v, nw = q ? (i ? q.naturalWidth : q.videoWidth) : 0, nh = q ? (i ? q.naturalHeight : q.videoHeight) : 0, W = n.clientWidth, H = n.clientHeight;
+  if(q && !nw && !q.dataset.fmAttend){ q.dataset.fmAttend = '1'; q.addEventListener(i ? 'load' : 'loadedmetadata', () => { delete q.dataset.fmAttend; prolonger(o); }, {once: true}); }
+  if(nw && nh && W && H){ const ai = nw / nh, ab = W / H; n.style.setProperty('--fm', String(Math.max(ai / ab, ab / ai))); }
+  if(src && z < 0.999){ if(!b){ b = document.createElement('i'); b.className = 'f-prolonge'; b.setAttribute('aria-hidden', 'true'); n.prepend(b); } const w = 'url("' + src.replace(/["\\]/g, '\\$&') + '")'; if(b.dataset.u !== w){ b.style.backgroundImage = w; b.dataset.u = w; } }
+  n.classList.toggle('loin', !!src && z < 0.999); }
+addEventListener('resize', () => { try{ fondsO.forEach(o => o && prolonger(o)); }catch(e){} });
 function fondsPoser(L, hote, liste, sansProg){   // chaque fond couvre tout l'écran : sa couleur, et son image de la galerie s'il en a une ; V97 : ou toute une fenêtre (hote)
   const A = liste || fondsO, H = hote || scene;
   while(A.length > L.length){ const o = A.pop(); if(o.manoir) o.manoir.arreter(); o.n.remove(); }
@@ -323,7 +334,7 @@ function fondsPoser(L, hote, liste, sansProg){   // chaque fond couvre tout l'é
     const cad = F.cadre && F.cadre[format()];   // V59 : le cadrage de l'image, sur cette version
     o.n.style.setProperty('--fx', cad ? cad.x + '%' : '50%'); o.n.style.setProperty('--fy', cad ? cad.y + '%' : '50%'); { const fl = Math.max(0, Math.min(20, +F.flou || 0)), z0 = cad && +cad.z > 0 ? cad.z / 100 : 1; o.n.classList.toggle('flou', fl > 0); o.n.style.setProperty('--fb', (fl * 0.6) + 'px'); o.n.style.setProperty('--fz', String(fl ? Math.max(z0, 1 + fl * 0.012) : z0)); }   // V123.19 : flou, un peu agrandi (pas de bord clair)
     o.n.hidden = !liste && edition && fondMax !== null && i > fondMax;
-    contenuImage(o, {image: id});
+    contenuImage(o, {image: id}); prolonger(o);
     fondAFaire(o.n, ATELIER && !id && String(F.montrer || '').trim());   // V105 : le fond à faire se voit dans l'atelier (ce qu'il doit montrer)
     if(id) o.n.setAttribute('role', 'img'); else { o.n.removeAttribute('role'); o.n.removeAttribute('aria-label'); }
     if(neuf && !edition && !fige() && !sansProg) programmer(o, F);   // V21 : un joueur arrive sur la page : chaque fond arrive à sa façon, à son heure
@@ -2080,7 +2091,7 @@ window.Jeu = {
   regle(i){ if(enq && enq.inst && enq.inst.regle) enq.inst.regle(i); },   // V72 : l'atelier montre cette règle des dalles dans l'aperçu   // V62 : calme, pendant qu'on l'écrit ; k vide : il s'en va
   zoneCalc,   // V62
   cadrerEl(id, w){ const o = noeuds.get(id); if(o && (o.type === 'image' || o.bloc === 'photo')) interieur(o.n, w); },   // V86 : l'intérieur d'une image, pendant qu'on tient le joystick
-  cadrerFond(i, x, y, z){ const o = fondsO[+i]; if(o){ o.n.style.setProperty('--fx', x + '%'); o.n.style.setProperty('--fy', y + '%'); if(z) o.n.style.setProperty('--fz', String(z / 100)); } },   // V63 : le cadrage d'un fond, pendant qu'on tient la flèche (rien n'est refait)
+  cadrerFond(i, x, y, z){ const o = fondsO[+i]; if(o){ o.n.style.setProperty('--fx', x + '%'); o.n.style.setProperty('--fy', y + '%'); if(z) o.n.style.setProperty('--fz', String(z / 100)); prolonger(o); } },   // V63 : le cadrage d'un fond, pendant qu'on tient la flèche (rien n'est refait)
   cadrerPart(part, v){ poserPart(part, {cx: v.cx, cy: v.cy, zoom: v.zoom}); },   // V63 : le visage d'une carte, pendant qu'on tient la flèche
   partieCarte(k){ if(!enq) return; if(k) enq.n.dataset.fpart = k; else delete enq.n.dataset.fpart; },   // V54 : l'atelier montre une partie de la fiche type   // V42 : l'atelier montre un message de l'énigme (« ▶ Voir ce message »)
   voirEcran(k){ k = k || ''; if(VOIRE === k) return; VOIRE = k; if(JEU) rendre(); },

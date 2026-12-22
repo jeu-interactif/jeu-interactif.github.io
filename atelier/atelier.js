@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 144200;
+const V_ATELIER = 144300;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1296,7 +1296,8 @@ function brancher(){
     const L = p.elements.slice().sort((a, b) => (+mise(p, format, a.id).y || 0) - (+mise(p, format, b.id).y || 0)).filter(x => x.id !== id), e = trouver(p.elements, id); if(!e) return;
     const k = avant ? L.findIndex(x => x.id === avant) : -1; L.splice(k < 0 ? L.length : k, 0, e);
     L.forEach((x, i) => ['tel', 'pc'].forEach(f => { mise(p, f, x.id).y = i*6; })); changer(true); rendreCalques(); };
-  m.quandSelection = id => { sel.el = id; if(id) ficheOuverte = true; if(id && famille === 'chrono') chrOuvert = id; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); }
+  m.quandSelection = id => { { const p0 = pageCourante(); FOND_TOUCHE = id ? '' : (p0 ? p0.id : ''); if(id && PETIT && PETIT.id !== id) fermerPetit(); }   // V124.202 : une autre chose touchée : la bulle d'avant (le fond…) se ferme, le cadenas va à ce qu'on touche
+    sel.el = id; if(id) ficheOuverte = true; if(id && famille === 'chrono') chrOuvert = id; if(onglet !== 'page') choisirOnglet('page'); else { rendreCalques(); rendreFiche(); }
     const p = pageCourante(), e = p && id ? trouver(p.elements, id) : null;
     if(e && e.type === 'bloc'){ const r = $(panneauBlocs(p)).querySelector('.q-ligne.ouvert'); if(p.type === 'personnages') voirPerso(); if(r) r.scrollIntoView({block: 'nearest', behavior: RM ? 'auto' : 'smooth'}); } };   // V37 : un bloc touché dans l'aperçu : son dossier
   brancherFenP(m);   // V97
@@ -2656,10 +2657,15 @@ function fermerPetit(){ const el = PETIT && PETIT.k === 'el'; PETIT = null; cons
    je vois le cadenas tout de suite et je peux la cliquer, la décliquer […] Et le cadenas reste en haut à droite de la photo quand je suis en train de faire le travail » ; « Pareil pour
    le fond, pareil pour les textes, pareil pour tout ») : deux cadenas seulement : celui de la bulle, et celui-ci, en haut à droite de ce qu'on travaille (un élément choisi, sa bulle ;
    le fond : sa bulle ou l'onglet Fond, en haut à droite de l'écran) ; le petit rond du jeu, en haut à gauche, est retiré. */
+/* V124.202 (Luc, 22/12 : « Le cadenas du fond est toujours apparent, même quand je suis en train de travailler sur une autre image […] qu'il apparaisse que quand je clique sur le fond » ;
+   « quand je clique sur une photo, c'est pas tout le temps que le cadenas en haut à droite de la zone photo apparaît ») : l'élément touché passe avant tout ; le cadenas du fond
+   seulement quand on vient de toucher le fond (l'espace libre, ou sa bulle) */
+let FOND_TOUCHE = '';
 function cibleCadenas(p){ if(!p || onglet !== 'page' || document.querySelector('.app.essai')) return null;
-  if(PETIT) return {k: PETIT.k, id: PETIT.id};
+  if(PETIT && PETIT.k === 'el') return {k: 'el', id: PETIT.id};
   if(sel.el && (p.elements || []).some(e => e.id === sel.el)) return {k: 'el', id: sel.el};
-  if(famille === 'fond' && (p.fonds || []).length){ const F = p.fonds.find(x => x.id === fondSel) || p.fonds[0]; return {k: 'fond', id: F.id}; }
+  if(PETIT) return {k: PETIT.k, id: PETIT.id};
+  if(FOND_TOUCHE === p.id && (p.fonds || []).length){ const F = p.fonds.find(x => x.id === fondSel) || p.fonds[0]; return {k: 'fond', id: F.id}; }
   return null; }
 function petitCadenas(){ let c = document.getElementById('ppLock'); const p = pageCourante(), C = cibleCadenas(p);
   if(!c){ c = document.createElement('button'); c.type = 'button'; c.id = 'ppLock'; c.className = 'pp-lock-el'; c.hidden = true; document.body.appendChild(c);
@@ -2694,7 +2700,7 @@ function rendrePetit(){ const v = document.getElementById('petitP'), p = pageCou
   const joy = (a) => `<span class="joy">${[['h', '▲'], ['g', '◀'], ['c', '⊙'], ['d', '▶'], ['b', '▼']].map(([d, t]) => `<button type="button" class="ot-b" data-${a}="${d}">${t}</button>`).join('')}</span>`;
   if(PETIT.k === 'fond'){ const F = (p.fonds || []).find(x => x.id === PETIT.id); if(!F){ fermerPetit(); return; } const c = (F.cadre && F.cadre[format]) || {};
     v.innerHTML = tete + `<button type="button" class="pp-choisir" data-ppch>🖼 Choisir une autre photo</button><div class="pp-pl" hidden>${PL3('pppl')}</div>`
-      + (F.image ? `<div class="pp-l"><span>Viser</span>${joy('ppv')}</div><div class="pp-l"><span>Intérieur</span><div id="ppInt"></div></div><div class="pp-l"><span>Le flou</span><div id="ppFlou"></div></div><p class="pp-aide">Maj + molette sur le téléphone : l’intérieur</p>` : '')
+      + (F.image ? `<div class="pp-l"><span>Viser</span>${joy('ppv')}</div><div class="pp-l"><span>Intérieur</span><div id="ppInt"></div></div><div class="pp-l"><span>Le flou</span><div id="ppFlou"></div></div><p class="pp-aide">Maj + molette sur le téléphone : l’intérieur</p>${htmlAutour(F)}` : '')
       + '<div class="pp-fx">' + htmlEffet(F, F.id) + '</div>';
     if(F.image){ pas($('ppInt'), () => +c.z || 100, z => petitZ(F, z, true), {mini: 20, maxi: 400, saut: 5, unite: ' %'});
       pas($('ppFlou'), () => +F.flou || 0, n => { if(n > 0) F.flou = n; else delete F.flou; changer(true); }, {mini: 0, maxi: 20, saut: 1, unite: ''}); } }
@@ -2704,8 +2710,52 @@ function rendrePetit(){ const v = document.getElementById('petitP'), p = pageCou
       + '<p class="pp-aide">Les flèches du clavier le déplacent aussi ; son rond blanc l’agrandit.</p><button type="button" class="petit" data-pptout>⋯ Tous ses réglages</button>';
     if(txt) pas($('ppT'), () => +m.taille || 18, n => { m.taille = n; changer(true); }, {mini: 8, maxi: 200, saut: 2, unite: ''});
     if(im) pas($('ppI'), () => +m.iz || 100, n => { m.iz = n; if(n === 100) delete m.iz; changer(true); }, {mini: 20, maxi: 400, saut: 5, unite: ' %'}); } }
+/* V124.202 (Luc, 22/12 : « je veux réduire et agrandir la photo qui est à l'intérieur du fond pour que la maison soit de plus en plus petite et qu'on voit les espaces extérieurs
+   de plus en plus […] le fond ne doit jamais changer de dimension […] l'encadré du fond doit prendre tout le fond ») : sous 100 %, la photo rapetisse DANS le fond, qui garde
+   tout l'écran : le moteur prolonge le décor autour (la même photo, floue) ; « ChatGPT peint le vrai décor autour » refait la photo du fond à la taille de l'écran
+   (le milieu = la photo d'origine, recollée telle quelle ; autour, peint dans le même style), puis l'intérieur revient à 100 % avec la maison à la même taille. */
+let AUTOUR_EN = '';
+function zFond(F){ return +((F.cadre && F.cadre[format]) || {}).z || 100; }
+function htmlAutour(F){ const en = AUTOUR_EN === F.id;
+  return `<p class="pp-aide pp-autour" data-autour="${esc(F.id)}"${zFond(F) < 100 || en ? '' : ' hidden'}>${en ? '<span class="bat-tour pp-tour" aria-hidden="true"></span> ChatGPT peint le décor autour… (environ 1 min)' : `Plus petite que l’écran : autour, le même décor est prolongé en flou. <button type="button" class="petit" data-ppautour="${esc(F.id)}">🎨 ChatGPT peint le vrai décor autour (~0,07 $)</button>`}</p>`; }
+function majAutour(F){ document.querySelectorAll('.pp-autour[data-autour="' + CSS.escape(F.id) + '"]').forEach(x => { x.hidden = !(zFond(F) < 100 || AUTOUR_EN === F.id); }); }
+function rangerFondC(j, im, c, nom){ const p = PREP_FILE.then(async () => {
+    const d = c.toDataURL('image/webp', 0.9), kv = Math.min(1, 360 / Math.max(c.width, c.height)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(c.width * kv)); cv.height = Math.max(1, Math.round(c.height * kv));
+    cv.getContext('2d').drawImage(c, 0, 0, cv.width, cv.height); const v = cv.toDataURL('image/webp', 0.86), id = nouvelId('i'), fichier = 'images/' + id + '.webp', fv = 'images/' + id + '-v.webp';
+    const t0 = Date.now(); while(enCours && Date.now() - t0 < 120000) await new Promise(r => setTimeout(r, 300)); enCours = true;
+    try{ const arbre = await envoyer([{chemin: 'atelier/' + fichier, b64: d.split(',')[1]}, {chemin: 'atelier/' + fv, b64: v.split(',')[1]}], 'Atelier : ' + nom + ' le ' + quand(new Date()));
+      apercuSrc[id] = d; apercuSrc[id + '#v'] = v;
+      const n = {id, nom, type: 'photo', fichier, sha: arbre[0].sha, vignette: fv, chapitre: im.chapitre || '', source: 'ChatGPT', autourDe: im.id};
+      const i0 = P.images.indexOf(im); P.images.splice(i0 >= 0 ? i0 + 1 : P.images.length, 0, n); if(!Array.isArray(j.images)) j.images = []; if(!j.images.includes(id)) j.images.push(id); return n; }
+    finally { enCours = false; } });
+  PREP_FILE = p.catch(() => {}); return p; }
+async function fondAutour(F){ const p = pageCourante(), j = jeuCourant(); if(!p || !j || AUTOUR_EN) return; const i = (p.fonds || []).indexOf(F); if(i < 0) return;
+  const f = format, idIm = f === 'pc' && F.imagePc && trouver(P.images, F.imagePc) ? F.imagePc : F.image, im = trouver(P.images, idIm); if(!im || im.type !== 'photo'){ etat('Seule une photo peut être prolongée.', 'err'); return; }
+  let d = null; try{ d = $('jeu').contentDocument; }catch(e){} const sc = d && d.querySelector('#scene'), n = sc && sc.querySelectorAll(':scope > .fond-image')[i], img = n && n.querySelector(':scope > img');
+  if(!img || !img.naturalWidth){ etat('La photo du fond n’est pas encore là : réessaie dans un instant.', 'err'); return; }
+  const B = n.getBoundingClientRect(), Rr = img.getBoundingClientRect(), c0 = (F.cadre && F.cadre[f]) || {}, fx = (c0.x ?? 50) / 100, fy = (c0.y ?? 50) / 100;
+  const k = (n.classList.contains('loin') ? Math.min : Math.max)(Rr.width / img.naturalWidth, Rr.height / img.naturalHeight), cw = img.naturalWidth * k, ch = img.naturalHeight * k, L = Rr.left + (Rr.width - cw) * fx - B.left, T = Rr.top + (Rr.height - ch) * fy - B.top;
+  const Wc = f === 'pc' ? 1536 : 1024, Hc = f === 'pc' ? 1024 : 1536, s = B.width / B.height < Wc / Hc ? Hc / B.height : Wc / B.width, ox = (Wc - B.width * s) / 2, oy = (Hc - B.height * s) / 2;
+  const X = ox + L * s, Y = oy + T * s, w = cw * s, h = ch * s;
+  if(X <= 1 && Y <= 1 && X + w >= Wc - 1 && Y + h >= Hc - 1){ etat('Rien à peindre autour : la photo remplit déjà tout le fond.'); return; }
+  AUTOUR_EN = F.id; majAutour(F); try{ rendrePetit(); }catch(e){} try{ if(famille === 'fond') rendreFond(p); }catch(e){} sablier('autour', 'ChatGPT peint le décor autour du fond (environ 1 min)…');
+  try{ const src = await chargerIm(srcImage(im)), c = document.createElement('canvas'); c.width = Wc; c.height = Hc; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, Wc, Hc); g.drawImage(src, X, Y, w, h);
+    const b = await imageOA('Image jointe : une peinture posée au milieu d’une toile plus grande ; les grandes bandes GRISES UNIES autour ne font pas partie de l’image : ce sont des vides à peindre. '
+      + 'Peins-les : prolonge le décor de la peinture tout autour, sans raccord visible, dans EXACTEMENT le même style (aquarelle), la même lumière, les mêmes couleurs, la même perspective et la même échelle : au-dessus le ciel et ses nuages, au loin les collines et la forêt, sur les côtés et au premier plan la suite de ce que montre le bord de la peinture (jardins, prés, allées, arbres, buissons, fleurs). '
+      + 'La peinture du milieu ne change PAS : chaque chose y reste à sa place, à sa taille, avec ses couleurs. Aucun nouveau bâtiment, aucun personnage, aucun texte, aucun cadre ni bordure : une seule image continue, qui remplit toute la toile.', [c.toDataURL('image/jpeg', 0.92).split(',')[1]], Wc + 'x' + Hc, 'opaque');
+    const o = await chargerIm('data:image/png;base64,' + b), r = document.createElement('canvas'); r.width = Wc; r.height = Hc; const x = r.getContext('2d'); x.drawImage(o, 0, 0, Wc, Hc);
+    const e = Math.max(6, Math.round(Math.min(w, h) * 0.025)), m = document.createElement('canvas'); m.width = Wc; m.height = Hc; const mx = m.getContext('2d');   // la photo d'origine, recollée telle quelle, bords fondus là où le décor a été peint
+    const gx = X > 1 ? X + e : X - 4 * e, gy = Y > 1 ? Y + e : Y - 4 * e, dx = X + w < Wc - 1 ? X + w - e : X + w + 4 * e, dy = Y + h < Hc - 1 ? Y + h - e : Y + h + 4 * e;
+    mx.filter = 'blur(' + Math.round(e / 2) + 'px)'; mx.fillStyle = '#fff'; mx.fillRect(gx, gy, dx - gx, dy - gy); mx.filter = 'none'; mx.globalCompositeOperation = 'source-in'; mx.drawImage(src, X, Y, w, h); x.drawImage(m, 0, 0);
+    const n2 = await rangerFondC(j, im, r, String(im.nom || 'Fond') + ' — le décor autour (' + (f === 'pc' ? 'ordinateur' : 'téléphone') + ')');
+    if(f === 'pc') F.imagePc = n2.id; else { if(!F.imagePc && F.image) F.imagePc = F.image; F.image = n2.id; }   // l'autre format garde sa photo
+    const cc = cadreDe(Object.assign({}, F.cadre, {[f]: {x: 50, y: 50}})).cadre; if(cc) F.cadre = cc; else delete F.cadre;
+    changer(true); etat('Le décor autour est peint : la photo du fond remplit tout l’écran, à 100 %. La photo d’avant reste dans la galerie.'); }
+  catch(er){ etat('ChatGPT n’a pas pu peindre le décor autour : ' + ((er && er.m) || 'erreur') + '.', 'err'); }
+  finally { AUTOUR_EN = ''; sablier('autour'); try{ rendrePetit(); }catch(e){} try{ if(famille === 'fond' && onglet === 'page') rendreFond(pageCourante()); }catch(e){} } }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ppautour]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); const p = pageCourante(), F = p && (p.fonds || []).find(x => x.id === b.dataset.ppautour); if(F) fondAutour(F); }, true);
 function petitZ(F, z, deja){ const p = pageCourante(), c = Object.assign({x: 50, y: 50}, F.cadre && F.cadre[format]); c.z = Math.max(20, Math.min(400, Math.round(z))); const cc = cadreDe(Object.assign({}, F.cadre, {[format]: c})).cadre; if(cc) F.cadre = cc; else delete F.cadre;
-  const m = M(); if(m && m.cadrerFond) m.cadrerFond(p.fonds.indexOf(F), c.x, c.y, c.z); changer(true); if(!deja) rendrePetit(); if(famille === 'fond' && onglet === 'page') try{ rendreFond(p); }catch(e){} }
+  const m = M(); if(m && m.cadrerFond) m.cadrerFond(p.fonds.indexOf(F), c.x, c.y, c.z); changer(true); majAutour(F); if(!deja) rendrePetit(); if(famille === 'fond' && onglet === 'page') try{ rendreFond(p); }catch(e){} }
 function fondGeste(p){ if(!p || !(p.fonds || []).length) return null; if(PETIT && PETIT.k === 'el') return null; if(PETIT && PETIT.k === 'fond') return p.fonds.find(x => x.id === PETIT.id && x.image && !x.bloque) || null;
   if(onglet === 'page' && (famille === 'fond' || (!sel.el && !PETIT)) && !document.querySelector('.app.essai')){   /* V124.187 : l'espace libre du fond le prend aussi quand rien n'est choisi */ const F = p.fonds.find(x => x.id === fondSel) || p.fonds[0]; return F && F.image && !F.bloque ? F : null; } return null; }
 let FG_ON = false; setInterval(() => { let v = false; try{ v = !!fondGeste(pageCourante()); }catch(e){} if(v !== FG_ON){ const m = M(); if(m && m.gesteFond){ m.gesteFond(v); FG_ON = v; } } }, 300);
@@ -2931,7 +2981,7 @@ function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossi
     const v = (F.cadre && F.cadre[format]) || {x: 50, y: 50}, b = (d, t, l) => `<button type="button" class="ot-b${d === 'c' ? '' : ' tenir'}" data-fcad="${d}" aria-label="${esc(l)}" title="${esc(l)}">${t}</button>`;
     $('fondZone').insertAdjacentHTML('beforeend', `<div class="ligne-pas q-cadrage" id="fondCadre"><span class="lib-pas">Le cadrage ${format === 'tel' ? 'sur le téléphone' : 'sur l’ordinateur'}</span>`
       + `<span class="joy" role="group" aria-label="L’image dans l’écran">${b('h', '▲', 'L’image vers le haut')}${b('g', '◀', 'L’image vers la gauche')}${b('c', '⊙', 'L’image au milieu')}${b('d', '▶', 'L’image vers la droite')}${b('b', '▼', 'L’image vers le bas')}</span>`
-      + `<span class="q-val"></span><span class="lib-pas">Intérieur</span><div id="fondInt"></div></div>`);
+      + `<span class="q-val"></span><span class="lib-pas">Intérieur</span><div id="fondInt"></div></div>`); $('fondZone').insertAdjacentHTML('beforeend', htmlAutour(F));
     /* V123.19 (Luc, 19/12 : « Pour les fonds, je n'ai pas le choix. J'aurais voulu qu'il y ait la possibilité de mettre en flou pour pouvoir accentuer la vidéo ») : le flou du fond,
        0 (net) à 20 ; le même sur le téléphone et l'ordinateur ; l'aperçu le montre tout de suite */
     $('fondZone').insertAdjacentHTML('beforeend', '<div class="ligne-pas" id="fondFlouL"><span class="lib-pas">Le flou</span><div id="fondFlou"></div><span class="q-val">' + (+F.flou ? '' : 'net') + '</span></div>');
@@ -2943,7 +2993,7 @@ function rendreFond(p){   // l'onglet Fond : Fond 1, Fond 2… (onglets de dossi
     const dire = w => { val.textContent = w.x === 50 && w.y === 50 ? 'au milieu' : Math.round(w.x) + ' % · ' + Math.round(w.y) + ' %'; };
     const garder = w => { const c = cadreDe(Object.assign({}, F.cadre, {[format]: w})).cadre; if(c) F.cadre = c; else delete F.cadre; changer(true); };
     dire(lire());
-    pas($('fondInt'), () => +lire().z || 100, v => { const w = lire(); w.z = v; garder(w); const m = M(); if(m && m.cadrerFond) m.cadrerFond(iF, w.x, w.y, v); }, {mini: 20, maxi: 400, saut: 5, unite: ' %'});
+    pas($('fondInt'), () => +lire().z || 100, v => { const w = lire(); w.z = v; garder(w); const m = M(); if(m && m.cadrerFond) m.cadrerFond(iF, w.x, w.y, v); majAutour(F); }, {mini: 20, maxi: 400, saut: 5, unite: ' %'});
     zc.addEventListener('pointerdown', ev => {
       const t = ev.target.closest('[data-fcad]'), D = t && DIR[t.dataset.fcad]; if(!D) return;
       const w = lire(), m = M();
