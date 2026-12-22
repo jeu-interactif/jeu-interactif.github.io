@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 144100;
+const V_ATELIER = 144200;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7928,7 +7928,7 @@ function rendrePlan(){ const z = $('jPlan'), j = jeuCourant(); sablier('bat', BA
     <p class="plan-aide">${esc(A.note)}</p>
     <div class="plan-dem">${A.avant ? '<button type="button" class="petit" data-plan="avant">↶ Le plan d’avant</button>' : ''}<button type="button" class="petit" data-plan="refaire"${PLAN.en ? ' disabled' : ''}>↻ Tout redessiner d’après les photos (~0,40 $)</button></div>
     <h3 class="plan-t">Le plan peint par ChatGPT</h3>
-    ${im ? `<div class="plan-peint"><img alt="" src="${esc(srcImage(im))}">${svgPlan(A, PLAN.et, {etiquettes: true})}</div>` : ''}
+    ${im ? `<div class="plan-peint${PLAN.en === 'peint' ? ' gen-cours' : ''}"><img alt="" src="${esc(srcImage(im))}">${svgPlan(A, PLAN.et, {etiquettes: true})}${PLAN.en === 'peint' ? genVoile('ChatGPT repeint le plan…') : ''}</div>` : PLAN.en === 'peint' ? `<div class="plan-peint gen-cours gen-vide">${genVoile('ChatGPT peint le plan…')}</div>` : ''}
     <button type="button" class="petit" data-plan="peindre"${PLAN.en ? ' disabled' : ''}>${PLAN.en === 'peint' ? '⏳ ChatGPT peint le plan… (environ 1 min)' : im ? '↻ Le repeindre (~0,07 $)' : '🎨 ChatGPT le peint (~0,07 $)'}</button>
     ${BATH}
     <h3 class="plan-t">Les lieux</h3><div class="plan-l">${A.pieces.filter(p => p.etage === PLAN.et).map(p => `<div class="plan-li${PLAN.sel === p.id ? ' sel' : ''}" data-planli="${esc(p.id)}"><span class="plan-c" style="background:${PLAN_COUL[p.sorte]}"></span><b contenteditable="true" data-plannom="${esc(p.id)}">${esc(p.nom)}</b><small>${p.l} × ${p.h} m${p.chap ? '' : ' · ajouté par Claude'} · ${A.portes.filter(o => o.piece === p.id || o.vers === p.id).length} porte(s), ${A.fenetres.filter(o => o.piece === p.id).length} fenêtre(s)${aRepeindre(p) ? (() => { const g = lieuxChatGPT().find(l => l.chap === p.chap); return ' · <span class="plan-rep">⚠ le plan a changé depuis ses images</span>' + (g ? ` <button type="button" class="petit" data-maqg="${esc(g.cle)}">↻ La repeindre</button>` : ''); })() : ''}</small></div>`).join('')}</div>`; }
