@@ -216,7 +216,8 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 .pano-flash{position:absolute;inset:0;background:#000;pointer-events:none;z-index:5;animation:panoFl .45s ease-out forwards}@keyframes panoFl{from{opacity:.85}to{opacity:0}}
 .pano-trouve{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #f3d27a;border-radius:50%;pointer-events:none;z-index:6;animation:panoTr .9s ease-out forwards}@keyframes panoTr{to{transform:scale(4);opacity:0}}
 .pano-carte{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:7;max-width:min(86%,420px);padding:12px 16px;border-radius:14px;background:rgba(20,28,26,.88);border:1px solid rgba(243,210,122,.6);color:#fff;font:15px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45);transition:opacity .5s}.pano-carte.part{opacity:0}.pano-carte b{display:block;font-size:16px;color:#f3d27a}.pano-carte p{margin:6px 0 0}.pano-carte p:empty{display:none}.pano-carte small{display:block;margin-top:6px;opacity:.7;font-size:12px}
-.plz{position:absolute;inset:0;width:100%;height:100%;display:block}.plz-z{cursor:pointer}.plz-z rect,.plz-z ellipse{fill:rgba(255,214,120,.06);stroke:rgba(255,224,150,.95);stroke-width:5;stroke-dasharray:16 9;animation:plzb 2.6s ease-in-out infinite}.plz-z:hover rect,.plz-z:hover ellipse{fill:rgba(255,214,120,.28)}.plz-z text{fill:#fff;font-family:Georgia,serif;font-weight:600;paint-order:stroke;stroke:rgba(30,20,10,.75);stroke-width:6;pointer-events:none}@keyframes plzb{50%{stroke-opacity:.45}}.p360-img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain}</style>
+.plz{position:absolute;inset:0;width:100%;height:100%;display:block}.plz-z{cursor:pointer}.plz-z rect,.plz-z ellipse{fill:rgba(255,214,120,.06);stroke:rgba(255,224,150,.95);stroke-width:5;stroke-dasharray:16 9;animation:plzb 2.6s ease-in-out infinite}.plz-z:hover rect,.plz-z:hover ellipse{fill:rgba(255,214,120,.28)}.plz-z text{fill:#fff;font-family:Georgia,serif;font-weight:600;paint-order:stroke;stroke:rgba(30,20,10,.75);stroke-width:6;pointer-events:none}@keyframes plzb{50%{stroke-opacity:.45}}.p360-img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain}body.geste-fond #scene,body.geste-fond #scene *{touch-action:none!important;cursor:grab!important}
+</style>
 </head>
 <body>
 <div id="scene" role="main"></div>
@@ -2068,6 +2069,21 @@ window.Jeu = {
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
   quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null, quandZone: null, quandCarte: null, quandPartie: null, quandPochette: null
 };
+/* V124.184 (Luc, 22/12 : « c'est la photo à l'intérieur que je réduis et que j'agrandis et que je déplace […] c'est l'inverse que je veux ») : quand l'atelier travaille un fond, le doigt (ou la souris) déplace la photo du fond, deux doigts (ou la molette) l'agrandissent ; les éléments et la page ne bougent plus */
+(() => { let on = false; const P = new Map(); let g = null;
+  window.Jeu.gesteFond = v => { on = !!v; document.body.classList.toggle('geste-fond', on); if(!on){ P.clear(); g = null; } };
+  const etat = () => { const L = [...P.values()]; const cx = L.reduce((a, q) => a + q.x, 0) / L.length, cy = L.reduce((a, q) => a + q.y, 0) / L.length, d = L.length > 1 ? Math.hypot(L[0].x - L[1].x, L[0].y - L[1].y) : 0; return {cx, cy, d, n: L.length}; };
+  const envoyer = fin => { if(!g || typeof window.Jeu.quandFondGeste !== 'function') return; const e = etat(), r = scene.getBoundingClientRect();
+    if(e.n !== g.n){ g.ox += g.dx; g.oy += g.dy; g.ok *= g.k; g.s = e; g.n = e.n; g.dx = g.dy = 0; g.k = 1; }
+    g.dx = (e.cx - g.s.cx) / (r.width || 1); g.dy = (e.cy - g.s.cy) / (r.height || 1); g.k = e.n > 1 && g.s.d ? e.d / g.s.d : 1;
+    window.Jeu.quandFondGeste({dx: g.ox + g.dx, dy: g.oy + g.dy, k: g.ok * g.k, fin: !!fin}); };
+  scene.addEventListener('pointerdown', ev => { if(!on || ev.button > 0) return; ev.stopPropagation(); ev.preventDefault(); try{ scene.setPointerCapture(ev.pointerId); }catch(_){}
+    P.set(ev.pointerId, {x: ev.clientX, y: ev.clientY}); if(!g){ const e = etat(); g = {s: e, n: e.n, dx: 0, dy: 0, k: 1, ox: 0, oy: 0, ok: 1}; window.Jeu.quandFondGeste && window.Jeu.quandFondGeste({debut: true, dx: 0, dy: 0, k: 1}); } else envoyer(); }, true);
+  scene.addEventListener('pointermove', ev => { if(!on || !P.has(ev.pointerId)) return; ev.stopPropagation(); ev.preventDefault(); P.set(ev.pointerId, {x: ev.clientX, y: ev.clientY}); envoyer(); }, true);
+  ['pointerup', 'pointercancel'].forEach(k => scene.addEventListener(k, ev => { if(!on || !P.has(ev.pointerId)) return; ev.stopPropagation(); envoyer(); P.delete(ev.pointerId); if(!P.size){ envoyer(true); g = null; } else { const e = etat(); g.ox += g.dx; g.oy += g.dy; g.ok *= g.k; g.dx = g.dy = 0; g.k = 1; g.s = e; g.n = e.n; } }, true));
+  ['click', 'dblclick', 'contextmenu'].forEach(k => scene.addEventListener(k, ev => { if(on){ ev.stopPropagation(); ev.preventDefault(); } }, true));
+})();
+
 function motJeu(t){ let d = $('motJeu'); if(!d){ d = document.createElement('p'); d.id = 'motJeu'; d.style.cssText = 'position:fixed;inset:auto 0 45% 0;margin:0;text-align:center;color:#9fb0aa;font:16px Inter,system-ui,sans-serif;z-index:5'; document.body.appendChild(d); } d.textContent = t; d.hidden = !t; }
 const CODE_LIEN = (() => { if(ATELIER) return ''; const m = /(?:^#|&)p=([a-z0-9]{6,24})(?=&|$)/.exec(location.hash); return m ? m[1] : ''; })();   // V51 : le code de la partie
 const VID_LIEN = (() => { if(ATELIER) return 0; const m = /(?:^#|&)v=(\d{1,2})(?=&|$)/.exec(location.hash); return m ? +m[1] : 0; })();   // V58 : le téléphone des vidéos
