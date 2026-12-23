@@ -240,7 +240,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/relais.js?v=12383"></script>
 <script src="/moteur/retour.js?v=12383"></script>
 <script src="/moteur/pochette.js?v=124232"></script>
-<script src="/moteur/animatique.js?v=124234"></script>
+<script src="/moteur/animatique.js?v=124237"></script>
 <script src="/moteur/croquis.js?v=12383"></script>
 <script src="/moteur/boites.js?v=124236"></script>
 <script>
@@ -266,6 +266,8 @@ const format = () => formatForce || (JEU && JEU.parcours && window.Parcours ? (i
 const pages = () => (JEU && Array.isArray(JEU.pages)) ? JEU.pages : [];
 const jouables = () => pages().filter(p => !p.cote && !p.hors);   // V104 E : la page de l'ami (hors parcours) non plus   // dans l'atelier, les pages mises de côté sont là, mais le jeu ne passe pas par elles
 const pageCourante = () => pages().find(p => p.id === page) || pages()[0] || null;
+/* V124.237 (Luc, 23/12 : « les indices et les objets repartent à 0 chaque jour ») : une page a son jour (p.jour) : le 360° de ce jour-là, avec ses objets et ses commentaires d'indices */
+const jourPage = () => Math.max(1, Math.round(+(pageCourante() || {}).jour || 1)), auJour = im => { if(!im) return im; const n = jourPage(); return Object.assign({}, im, Array.isArray(im.indices) ? {indices: im.indices.filter(x => (Array.isArray(x.jours) && x.jours.length ? x.jours : [1]).includes(n))} : {}, n > 1 ? {src: (im.srcJ || {})[n] || im.nu || im.src} : {}); };
 const miseDe = (p, id) => Object.assign({x: 5, y: 5, l: 50, h: 10, z: 0, taille: 18}, ((p.mises || {})[format()] || {})[id] || {});
 const couleur = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#0b1513';
 const POLICES = {elegante: '"Cormorant Garamond",Georgia,serif', simple: 'Inter,system-ui,sans-serif', gravee: 'Cinzel,Georgia,serif',
@@ -463,7 +465,7 @@ function planPoser(o, el, src){ const NS = 'http://www.w3.org/2000/svg', sv = do
     const X = z.x * 15.36, Y = z.y * 10.24, L = z.l * 15.36, H = z.h * 10.24, f = document.createElementNS(NS, z.forme === 'ronde' ? 'ellipse' : 'rect');
     if(z.forme === 'ronde'){ f.setAttribute('cx', X + L / 2); f.setAttribute('cy', Y + H / 2); f.setAttribute('rx', L / 2); f.setAttribute('ry', H / 2); } else { f.setAttribute('x', X); f.setAttribute('y', Y); f.setAttribute('width', L); f.setAttribute('height', H); f.setAttribute('rx', 10); }
     const t = document.createElementNS(NS, 'text'); t.setAttribute('x', X + L / 2); t.setAttribute('y', Y + H / 2); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'middle'); t.setAttribute('font-size', Math.max(22, Math.min(40, L / Math.max(6, z.nom.length) * 1.7))); t.textContent = z.nom;
-    g.appendChild(f); g.appendChild(t); g.addEventListener('click', ev => { if(edition) return; ev.stopPropagation(); if(a.pano || ph.pano) ouvrir360(ph.src, ph.indices, ph.sauts); else ouvrirPhoto(ph.src); }); sv.appendChild(g); });
+    g.appendChild(f); g.appendChild(t); g.addEventListener('click', ev => { if(edition) return; ev.stopPropagation(); if(a.pano || ph.pano){ const q = auJour(ph); ouvrir360(q.src, q.indices, q.sauts); } else ouvrirPhoto(ph.src); }); sv.appendChild(g); });
   o.n.prepend(sv); }
 function ouvrirPhoto(src){ document.querySelectorAll('.p360-voile').forEach(x => x.remove());   // V124.63 : une photo d'une pièce du plan, en grand
   const v = document.createElement('div'); v.className = 'p360-voile'; const im = document.createElement('img'); im.className = 'p360-img'; im.alt = ''; im.src = src; v.appendChild(im);
@@ -552,7 +554,7 @@ function panoPoser(o, src, sphere, bords, indices, sauts){   // V123.16 : bords 
       doigts.delete(ev.pointerId); if(doigts.size < 2) pince = null; if(!doigts.size){ glis = null; base = null; } if(tape && sphere && !toucherSaut(ev)) toucherIndice(ev); };
     const toucherSaut = ev => { const L = Array.isArray(sauts) ? sauts : []; if(!L.length || !gl) return false; const [u, v] = uvDe(ev.clientX, ev.clientY), q = sautSol(u, v); if(!q) return false;
       let best = null, bd = .75; L.forEach(s => { const c = sautSol(+s.u, +s.v); if(!c) return; const dd = Math.hypot(q[0] - c[0], q[1] - c[1]); if(dd < bd){ bd = dd; best = s; } }); if(!best) return false;
-      const t = (JEU.images || {})[best.vers]; if(!t || !t.src) return false;
+      const t = auJour((JEU.images || {})[best.vers]); if(!t || !t.src) return false;
       const i2 = new Image(); i2.crossOrigin = 'anonymous'; const h2 = /\.webp$/.test(t.src) && !/-hd\.webp$/.test(t.src) && maxT >= 8192 ? t.src.replace(/\.webp$/, '-hd.webp') : null;
       i2.onerror = () => { if(h2 && /-hd\.webp$/.test(i2.src)) i2.src = t.src; };
       i2.onload = () => { try{ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, i2); }catch(e){ return; } indices = t.indices || []; sauts = t.sauts || [];
@@ -617,12 +619,12 @@ function contenuImage(o, el){
   if(el.poche && window.Pochette){ pochePoser(o, el); return; }   // V124.220
   if(o.boite){ o.boite = null; o.cle = null; o.n.classList.remove('boite'); o.n.setAttribute('role', 'img'); o.n.querySelectorAll(':scope > .bs-h').forEach(x => x.remove()); }
   const im = (JEU.images || {})[el.image] || (el.vue360 && !el.image && (JEU.images || {})[el.photo360]) || null;   // V124.229 : un 360° pas encore choisi montre déjà sa photo de présentation
-  const ap = im && im.apercu && im.apercu.bd && window.Animatique ? im.apercu : !im && el.apercu && window.Animatique && Animatique.ok(el.apercu) ? el.apercu : null;   // V124.221 : une vidéo en BD se joue comme un aperçu (images, voix)
+  const ap = im && im.apercu && im.apercu.bd && window.Animatique ? (el.paroles ? Object.assign({}, im.apercu, {sous: el.paroles === 'oui'}) : im.apercu) : !im && el.apercu && window.Animatique && Animatique.ok(el.apercu) ? el.apercu : null;   // V124.221 : une vidéo en BD se joue comme un aperçu (images, voix)
     // V109 (point 24) : la vidéo pas encore faite : son aperçu (l'animatique) se joue à sa place
   const son = !!(el.son && ((im && im.type === 'video') || ap) && !edition);   // V35 : une vidéo avec le son, une fois (dans l'atelier, en « Modifier » : muette, en boucle)
   const une = !son && !edition && ((!!im && im.type === 'video') || !!ap) && finAuto(pageCourante());   // V74 : sur un tableau qui se ferme tout seul, la vidéo se joue une fois (la porte s'ouvre, puis reste ouverte)
   const auto = son && videosIci();   // V58 : à plusieurs, seulement sur le téléphone des vidéos ; sur les autres, à la demande (▶)
-  const cle = im ? JSON.stringify([im.type, (ap && ap.quand + '|' + im.affiche) || im.src || '', im.base || '', son, auto, une, el.vue360 || '', el.photo360 || '', el.planLieux ? JSON.stringify([el.zones, el.acces]) : ''])  : ap ? JSON.stringify(['apercu', ap.src || '', ap.quand || '', ap.plans.length, son, auto, une]) : 'aucune';
+  const cle = im ? JSON.stringify([el.paroles || '', im.type, (ap && ap.quand + '|' + im.affiche) || im.src || '', im.base || '', son, auto, une, el.vue360 || '', el.vue360 || el.photo360 ? jourPage() : 1, el.photo360 || '', el.planLieux ? JSON.stringify([el.zones, el.acces]) : ''])  : ap ? JSON.stringify(['apercu', ap.src || '', ap.quand || '', ap.plans.length, son, auto, une]) : 'aucune';
   if(o.cle !== cle){
     if(o.manoir){ o.manoir.arreter(); o.manoir = null; }
     o.n.querySelectorAll('canvas,img,video,.anim,.ecouter,.vid-ailleurs,.plz').forEach(x => { if(x.pause) try{ x.pause(); }catch(e){} x.remove(); }); clearTimeout(o.tSon);
@@ -631,10 +633,10 @@ function contenuImage(o, el){
     if(el.planLieux && im && im.src) planPoser(o, el, im.src);   // V124.63 : le plan des lieux, ses pièces accessibles
     else if(im && im.type === 'photo' && im.src && ph && ph.src){ const i = document.createElement('img'); i.alt = ''; i.src = ph.src; i.draggable = false; o.n.prepend(i);   // V124.52 : la photo d'un côté, son logo 360°, le 360° s'ouvre en la touchant
       const b = document.createElement('button'); b.type = 'button'; b.className = 'p360-logo'; b.setAttribute('aria-label', 'Regarder tout autour (360°)'); b.innerHTML = LOGO360; o.n.appendChild(b);
-      const ouvrir = ev => { if(edition) return; ev.stopPropagation(); SANS_PHOTO = el.appareil === false; ouvrir360(im.src, im.indices, im.sauts); }; b.onclick = ouvrir; i.onclick = ouvrir; }
+      const ouvrir = ev => { if(edition) return; ev.stopPropagation(); SANS_PHOTO = el.appareil === false; const q = auJour(im); ouvrir360(q.src, q.indices, q.sauts); }; b.onclick = ouvrir; i.onclick = ouvrir; }
     else if(im && im.src && el.vue360 && !el.image){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); }
     else if(im && im.type === 'photo' && im.src && el.vue360 && el.vue360 !== 'sphere' && ATELIER && edition){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i);   /* V124.187 (Luc : « ce sont les bords et en plus à contresens ») : dans l'atelier, une photo panoramique se règle comme une photo (son intérieur suit le doigt) */ }   /* V124.212 (Luc, 22/12 : « je vois même pas pourquoi on écrit le terme panoramique, large ou 360 sur la photo elle-même. Il faut enlever cette information ») : plus aucun mot posé sur la photo ; sa forme se lit dans son dossier */
-    else if(im && im.type === 'photo' && im.src && el.vue360 && ((SANS_PHOTO = el.appareil === false) || true)) panoPoser(o, im.src, el.vue360 === 'sphere', el.vue360 === 'large', im.indices, im.sauts);   // V123.12 : panoramique ou 360°
+    else if(im && im.type === 'photo' && im.src && el.vue360 && ((SANS_PHOTO = el.appareil === false) || true)) { const q = auJour(im); panoPoser(o, q.src, el.vue360 === 'sphere', el.vue360 === 'large', q.indices, q.sauts); }   // V123.12 : panoramique ou 360°
     else if(im && im.type === 'photo' && im.src){ const i = document.createElement('img'); i.alt = ''; i.src = im.src; i.draggable = false; o.n.prepend(i); formeImg(i, o.n); }
     else if(im && im.type === 'video' && im.src){   // V30 : en boucle, sans le son ; arrêtée sur son image d'attente si l'appareil demande moins d'animations
       const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.draggable = false;
@@ -2198,7 +2200,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124236';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124237';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
