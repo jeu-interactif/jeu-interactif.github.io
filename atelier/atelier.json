@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-23T02:31:56.966Z",
-  "modifie": "2026-12-23T02:31:56.028Z",
+  "enregistre": "2026-12-23T03:15:57.918Z",
+  "modifie": "2026-12-23T03:15:56.777Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103493,7 +103493,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1797993114448
+        "maj": 1797995756085
       }
     },
     {
@@ -104282,8 +104282,11 @@
             {
               "id": "emxzcwk0q5l",
               "type": "image",
-              "image": "",
-              "video": true
+              "image": "vmxzazttn7ny",
+              "video": true,
+              "presente": "imxzb3abdjl",
+              "montrer": "",
+              "son": true
             }
           ],
           "mises": {
@@ -104381,12 +104384,14 @@
                 "iy": 45.9
               },
               "emxzcwk0q5l": {
-                "x": 5,
-                "y": 35,
-                "l": 90,
-                "h": 28,
+                "x": 6,
+                "y": 19,
+                "l": 86.85,
+                "h": 24.5,
                 "z": 12,
-                "main": true
+                "main": true,
+                "ix": 51,
+                "iy": 63
               }
             },
             "pc": {
@@ -162327,9 +162332,9 @@
             {
               "type": "texte",
               "style": "normal",
-              "texte": "Les musiques et les sons\n« Yara : « Bonjour, je m’appelle Adrien. » » : par Voix « Yara » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Chloé - Warm, Friendly & UGC Ready : « Bonjour, je m’appelle » : par Voix « Chloé - Warm, Friendly & UGC Ready » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Dorian : « Bonjour, je suis le professeur Jean. B… » » : par Voix « Dorian » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
+              "texte": "Les musiques et les sons\n« Yara : « Bonjour, je m’appelle Adrien. » » : par Voix « Yara » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Chloé - Warm, Friendly & UGC Ready : « Bonjour, je m’appelle » : par Voix « Chloé - Warm, Friendly & UGC Ready » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Dorian : « Bonjour, je suis le professeur Jean. B… » » : par Voix « Dorian » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n« La vidéo BD de « Accueil » : le dialogue » : par Voix ElevenLabs, Abonnement ElevenLabs de Luc, ElevenLabs\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
               "credits": "auto",
-              "creditsTexte": "Les musiques et les sons\n« Yara : « Bonjour, je m’appelle Adrien. » » : par Voix « Yara » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Chloé - Warm, Friendly & UGC Ready : « Bonjour, je m’appelle » : par Voix « Chloé - Warm, Friendly & UGC Ready » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Dorian : « Bonjour, je suis le professeur Jean. B… » » : par Voix « Dorian » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
+              "creditsTexte": "Les musiques et les sons\n« Yara : « Bonjour, je m’appelle Adrien. » » : par Voix « Yara » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Chloé - Warm, Friendly & UGC Ready : « Bonjour, je m’appelle » : par Voix « Chloé - Warm, Friendly & UGC Ready » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Dorian : « Bonjour, je suis le professeur Jean. B… » » : par Voix « Dorian » (ElevenLabs), Abonnement ElevenLabs de Luc, ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n« La vidéo BD de « Accueil » : le dialogue » : par Voix ElevenLabs, Abonnement ElevenLabs de Luc, ElevenLabs\n\nCertaines musiques, images ou vidéos de ce jeu ont été créées avec l’aide d’une intelligence artificielle.",
               "id": "e-cr-liste-mxto6gco65"
             },
             {
@@ -207877,7 +207882,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-23T02:31:56.028Z",
+      "maj": "2026-12-23T03:15:56.777Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -208025,7 +208030,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1797993115169,
+        "maj": 1797995756526,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -220764,7 +220769,7 @@
     }
   ],
   "utilisateurs": [],
-  "vAtelier": 147700,
+  "vAtelier": 147800,
   "chapSons": [
     {
       "id": "cs-bruitages",
