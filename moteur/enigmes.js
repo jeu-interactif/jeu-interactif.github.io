@@ -3723,6 +3723,8 @@ function normCarte(c){
   return Object.keys(o).length ? o : null;
 }
 function carteDe(X, f){ const k = f === 'pc' ? 'pc' : 'tel', c = (X && X.carte && X.carte[k]) || {}, r = {}; PARTS_F.concat('uphoto').forEach(p => { r[p] = Object.assign({}, CARTE0[k][p], c[p] || {}); }); return r; }   // la fiche type, complète
+/* V124.251 (vu en vrai : la page des personnages montrait des capes sans têtes) : une image en hauteur, jamais recadrée à la main, se cale sur le visage */
+document.addEventListener('load', ev => { const i = ev.target; if(!i || !i.matches || !i.matches('.f-photo .f-img,.u-cadrage .u-img') || i.naturalHeight < i.naturalWidth * 1.15) return; const s = i.parentElement.style; if([40, 50].includes(parseFloat(s.getPropertyValue('--cy'))) && parseFloat(s.getPropertyValue('--cx')) === 50 && (parseFloat(s.getPropertyValue('--z')) || 1) === 1){ s.setProperty('--cy', '3%'); if(i.naturalHeight > i.naturalWidth * 1.4) s.setProperty('--z', '1.25'); } }, true);
 const cadrageCss = v => `--cx:${v.cx}%;--cy:${v.cy}%;--z:${v.zoom}`;
 function normPersos(x0){
   const x = x0 && typeof x0 === 'object' ? x0 : {};
