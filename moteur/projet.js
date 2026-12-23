@@ -32,6 +32,7 @@ function resoudre(P, j, enLigne, apercuSrc, opts){
   const ecP = j.ecran && j.ecran.page && Array.isArray(j.ecran.page.elements) ? [j.ecran.page] : [];   // V104 D : la page de l'écran commun (ses fonds, ses images)
   (enLigne ? j.pages : toutes(j)).concat(fenPf, ecP).forEach(p => imagesDuFond(p).concat(p.elements || [], imagesPage(P, p, j)).forEach(e => {
     if(e.type !== 'image' || e.cote) return;
+    if(e.boite && e.boite.d){ const D = e.boite.d, V = [D.image].concat((Array.isArray(D.items) ? D.items : []).flatMap(x => [x && x.image, x && x.son]), (Array.isArray(D.pieces) ? D.pieces : []).map(x => x && x.image)); V.filter(Boolean).forEach(id => { const x = trouver(P.images, id); if(!x || imgs[x.id]) return; if(x.type === 'photo') imgs[x.id] = photoE(x); else if(x.type === 'son') imgs[x.id] = {type: 'son', nom: x.nom, src: enLigne ? x.fichier : (AP[x.id] || x.fichier), duree: x.duree || 0}; }); }   // V124.241 : les images et les voix d'un défi
     const im = trouver(P.images, e.image); if(!im) return; if(im.type === 'video' && im.bd && !bds.includes(im)) bds.push(im);   // V124.221
     if(im.type === 'livre' && im.livre){ if(!lvs.includes(im)) lvs.push(im); imgs[im.id] = {type: 'photo', nom: im.nom, src: ''}; return; }   // V124.239 : un livre
     imgs[im.id] = im.type === 'photo' ? photoE(im)   // V123.91 : les indices d'un 360°
