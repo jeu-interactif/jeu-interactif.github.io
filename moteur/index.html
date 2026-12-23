@@ -241,7 +241,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.271</p>
+<p class="ver" id="ver">V124.272</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124251"></script>
@@ -256,7 +256,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/croquis.js?v=12383"></script>
 <script src="/moteur/boites.js?v=124243"></script>
 <script src="/moteur/defis.js?v=124270"></script>
-<script src="/moteur/jeux1.js?v=124265"></script>
+<script src="/moteur/jeux1.js?v=124272"></script>
 <script src="/moteur/jeux2.js?v=124266"></script>
 <script src="/moteur/jeux3.js?v=124266"></script>
 <script src="/moteur/jeux4.js?v=124270"></script>
@@ -2182,7 +2182,7 @@ function vignette(t){
   return o;
 }
 
-window.Jeu = {piege: (k, R) => window.Pieges && Pieges.essayer(scene, k, R, pgOpts()), _trouve: (id, nom) => ATELIER && pochPhoto('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', '', {id, nom}),   /* V124.241 : pour les essais, dans l'atelier */ 
+window.Jeu = {debords: () => { const R = []; document.querySelectorAll('#scene .el').forEach(el => { const z = el.querySelector('.gj, .gd-jeu, .bs'); if(!z || el.closest('.ancienne')) return; const r = z.getBoundingClientRect(); if(!r.width) return; const n = [...z.querySelectorAll('*')].find(x => { if(x.closest('svg') || !(x.textContent.trim() || x.tagName === 'IMG') || x.children.length) return false; const q = x.getBoundingClientRect(); return q.width > 2 && q.height > 2 && getComputedStyle(x).visibility !== 'hidden' && (q.bottom > r.bottom + 5 || q.top < r.top - 5 || q.right > r.right + 5 || q.left < r.left - 5); }); if(n) R.push({id: el.dataset.id, t: n.textContent.trim().slice(0, 40)}); }); return R; }, piege: (k, R) => window.Pieges && Pieges.essayer(scene, k, R, pgOpts()), _trouve: (id, nom) => ATELIER && pochPhoto('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', '', {id, nom}),   /* V124.241 : pour les essais, dans l'atelier */ 
   toucher(id){ if(id === FINI.id){ const b = document.querySelector('.enq-gagne .btn:not(.attend)'); if(b) b.click(); else if(!attendreTous(FINI, true)) agir(FINI.fonction); return; }   // V86
     const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el && el.fonction && !attendreTous(el)) agir(el.fonction); },   // V84 : l'essai de l'atelier : un autre téléphone touche cette touche
   voirVidLoin(id, mot){ document.querySelectorAll('.vid-loin').forEach(x => x.remove()); if(!id) return; const o = noeuds.get(id); if(!o || !o.n) return;   // V123.34 : l'atelier montre le mot « une vidéo passe ailleurs » sur la vidéo
