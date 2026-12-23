@@ -26,7 +26,9 @@ const HIERO = {
   jarre: ['M17 5H31L29 12Q41 20 37 34Q33 45 24 45Q15 45 11 34Q7 20 19 12ZM10 25H38M12 34H36', '']
 };
 const RUNES = {fehu: 'M15 45V4M15 24L35 10M15 36L35 22', uruz: 'M12 45V5L36 17V45', thurs: 'M14 4V45M14 13L34 25L14 36', ansuz: 'M15 4V45M15 4L34 16M15 17L34 29', raido: 'M13 45V4L34 15L13 26L36 45', kenaz: 'M35 6L13 25L35 44',
-  gebo: 'M9 6L39 43M39 6L9 43', wunjo: 'M15 45V4L35 15L15 26', hagal: 'M11 4V45M37 4V45M11 18L37 31', algiz: 'M24 45V4M24 25L8 7M24 25L40 7', tiwaz: 'M24 45V4M24 4L8 20M24 4L40 20', dagaz: 'M9 7V42L39 7V42Z'};
+  gebo: 'M9 6L39 43M39 6L9 43', wunjo: 'M15 45V4L35 15L15 26', hagal: 'M11 4V45M37 4V45M11 18L37 31', algiz: 'M24 45V4M24 25L8 7M24 25L40 7', tiwaz: 'M24 45V4M24 4L8 20M24 4L40 20', dagaz: 'M9 7V42L39 7V42Z',
+  /* V124.238 : 26 runes : assez pour écrire un message entier, une lettre = une rune */
+  naudiz: 'M24 4V45M12 18L36 30', isa: 'M24 4V45', jera: 'M22 7L9 20L22 33M26 16L39 29L26 42', eihwaz: 'M24 4V45M24 4L37 15M24 45L11 34', perthro: 'M12 4V45M12 4L26 17L38 5M12 45L26 32L38 44', sowilo: 'M34 4L14 18L34 31L14 45', berkano: 'M13 4V45M13 4L34 14L13 24L34 35L13 45', ehwaz: 'M9 45V5L24 19L39 5V45', mannaz: 'M9 45V5L39 25M39 45V5L9 25', laguz: 'M18 45V4L36 18', ingwaz: 'M24 6L41 25L24 44L7 25Z', othala: 'M8 45L24 27L38 14L24 4L10 14L24 27L40 45', cweorth: 'M24 45V18M24 18L10 6M24 18L38 6M24 30L10 18M24 30L38 18', ior: 'M24 4V45M10 12L38 37M38 12L10 37'};
 const MAGIE = {
   lune: ['', 'M31 4A21 21 0 1 0 44 35A17 17 0 0 1 31 4Z'], etoile: ['', 'M24 3L30 18L46 19L34 29L38 45L24 36L10 45L14 29L2 19L18 18Z'],
   soleil: ['M24 2V9M24 39V46M2 24H9M39 24H46M8 8L13 13M35 35L40 40M40 8L35 13M13 35L8 40', 'M24 13a11 11 0 1 1-.01 0Z'],
@@ -79,6 +81,8 @@ function signe(jeu, k, x, y, s, encre, u){
   const t = String(k), f = jeu === 'romains' ? s * (t.length > 3 ? .36 : t.length > 2 ? .44 : .56) : s * .78;
   return ['rgba(255,255,255,.55)', encre].map((c, i) => `<text x="${x + (i ? 0 : 1.1)}" y="${y + (i ? 0 : 1.300)}" dy=".355em" text-anchor="middle" font-family="Cinzel,'Cormorant Garamond',Georgia,serif" font-weight="700" font-size="${f}" fill="${c}">${t}</text>`).join('');
 }
+/* le même signe, sans son reflet : pour l'écrire sur une pancarte ou une page (V124.238) */
+function signeNu(jeu, k, x, y, s, encre){ const D = jeu === 'hiero' ? HIERO[k] : jeu === 'magie' ? MAGIE[k] : jeu === 'runes' && RUNES[k] ? [RUNES[k], ''] : null; if(!D) return ''; const z = s / 48; return `<g transform="translate(${x - 24 * z} ${y - 24.5 * z}) scale(${z})">${D[0] ? `<path d="${D[0]}" fill="none" stroke="${encre}" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${D.slice(1).filter(Boolean).map(d => `<path d="${d}" fill="${encre}" fill-rule="evenodd"/>`).join('')}</g>`; }
 function gemme(c, x, y, r, id){   // une pierre taillée : la couleur se lit de loin, elle brille
   const P = (q, a0) => [...Array(8)].map((_, i) => { const a = (a0 + i * 45) * Math.PI / 180; return [x + Math.cos(a) * r * q, y + Math.sin(a) * r * q]; }), A = P(.96, 22.5), B = P(.56, 22.5), pt = L => L.map(p => p.map(v => Math.round(v * 10) / 10).join(',')).join(' ');
   return `<g><defs>${rg('g' + id, [[0, eclat(c, .45)], [.55, c], [1, eclat(c, -.45)]], .36, .3)}</defs><polygon points="${pt(A)}" fill="url(#g${id})" stroke="${eclat(c, -.6)}" stroke-width="${r * .07}" stroke-linejoin="round"/>`
@@ -270,7 +274,7 @@ const CSS = `.bs-h{position:absolute;inset:0;display:flex;align-items:center;jus
 @media (prefers-reduced-motion:reduce){.bs-mob{transition:none}.bs-non,.bs-ouverte .bs{animation:none}}`;
 { const s = document.createElement('style'); s.id = 'boitesCSS'; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
 
-window.Boites = {FAUX_N, JEUX, TEINTES: T, FORMES: F, CATALOGUE, COUL, norm, signesDe, depart, geo, ratio, svg, monter, mot,
+window.Boites = {signeNu, FAUX_N, JEUX, TEINTES: T, FORMES: F, CATALOGUE, COUL, norm, signesDe, depart, geo, ratio, svg, monter, mot,
   signeSVG: (jeu, k, s) => `<svg viewBox="0 0 48 48" width="${s || 30}" height="${s || 30}" aria-hidden="true">${signe(jeu, k, 24, 24, 46, 'currentColor', 'sg' + (++NU))}</svg>`,
   deCatalogue: (id, n) => { const x = CATALOGUE.find(y => y.id === id) || CATALOGUE[0]; return norm({forme: x.forme, jeu: x.jeu, n: n || x.n, teinte: x.teinte}); }};
 })();
