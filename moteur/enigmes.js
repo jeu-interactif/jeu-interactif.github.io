@@ -2081,7 +2081,7 @@ function rendre(hote, data0, opts0){
   }
   function pasRep(calme){   // V98 : une réponse trouvée ailleurs, d'autres manquent : sa fenêtre (seulement si elle a été faite dans l'atelier)
     const W = X.fenP && X.fenP.pasrep; if(!W || !O.dessinerFen || S.fin) return; hote.querySelectorAll('.enq-gagne').forEach(x => x.remove());
-    const ov = document.createElement('div'); ov.className = 'enq-gagne enq-attente enq-pasrep enq-fenp', M = X.messages.attente, fermerP = () => ov.remove();
+    const ov = document.createElement('div'); ov.className = 'enq-gagne enq-attente enq-pasrep enq-fenp'; const M = X.messages.attente, fermerP = () => ov.remove();
     fenPOuvrir(ov, W, O, {actions: {fermer: fermerP, continuer: fermerP, valider: fermerP}}); hote.appendChild(ov);
     if(!calme){ if(M.son === 'petit') son('ok'); if(M.vibrer) vib(40); }
   }
@@ -3759,7 +3759,7 @@ function apPoser(r){ if(!window.Animatique || !r || !r.querySelectorAll) return;
   const n = Animatique.lecteur(A, {couvrir: false, muted: false, loop: false}); n.className += ' ' + d.className.replace('ap-ici', '').trim(); n.style.cssText = 'aspect-ratio:16/9;width:min(94vw,760px);max-width:100%;height:auto;max-height:60vh;background:#000;border-radius:12px;position:relative;overflow:hidden'; d.replaceWith(n); try{ n.play(); }catch(e){} }); }
 if(typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') new MutationObserver(L => { if(L.some(m => m.addedNodes.length)) apPoser(document); }).observe(document.documentElement, {childList: true, subtree: true});
 function voirVideo(im, nom){   // une vidéo de la galerie (ou une photo), en grand
-  if(!im || !im.src) return null;
+  if(!im || (!im.src && !im.apercu)) return null;   // V124.276 : une séquence BD n'a pas de fichier
   if(im.apercu && window.Animatique){ const g = voirGrand(apHtml(im, 'g-video'), nom); apPoser(g); return g; }   // V112 : l'aperçu de la vidéo à faire
   return voirGrand(im.type === 'video' ? `<video class="g-video" controls playsinline preload="auto"${im.affiche ? ` poster="${esc(im.affiche)}"` : ''} src="${esc(im.src)}"></video>` : `<img class="g-video" alt="" src="${esc(im.src)}">`, nom);
 }
