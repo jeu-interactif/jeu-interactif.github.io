@@ -193,6 +193,7 @@ body.edition .fenp-boite.fenp-zone{cursor:default}
 .fenp-voile{position:absolute;inset:0;background:rgba(5,12,10,.62);z-index:4;pointer-events:none}
 body.edition .fenp-boite{overflow:visible;cursor:move;touch-action:none;outline:calc(1.5px/var(--e,1)) dashed rgba(255,255,255,.4)}
 body.edition .fenp-boite.choisie{outline:calc(2px/var(--e,1)) solid #fff}
+.fenp-x{position:absolute;width:calc(32px/var(--e,1));height:calc(32px/var(--e,1));border-radius:50%;border:calc(2px/var(--e,1)) solid #fff;background:#13221e;color:#fff;font:600 calc(15px/var(--e,1))/1 system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;z-index:3001;box-shadow:0 2px 8px rgba(0,0,0,.5)}.fenp-x:hover{background:#2f7d64}
 .fenp-poignee{position:absolute;right:calc(-13px/var(--e,1));bottom:calc(-13px/var(--e,1));width:calc(26px/var(--e,1));height:calc(26px/var(--e,1));border-radius:50%;background:#fff;border:calc(4px/var(--e,1)) solid var(--acc);cursor:nwse-resize;touch-action:none;z-index:3000;box-sizing:border-box}
 body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/var(--e,1));width:1px;height:1px;visibility:hidden;pointer-events:none}   /* V62 : la place du rond blanc sous chaque élément : choisir un autre élément tout en bas ne fait plus remonter l'aperçu */
 .att-fen{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(5,12,10,.82);font:16px/1.5 Inter,system-ui,sans-serif;color:#ece4d6}   /* V83 : la fenêtre d'attente */
@@ -241,7 +242,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/pochette.js?v=124232"></script>
 <script src="/moteur/animatique.js?v=124234"></script>
 <script src="/moteur/croquis.js?v=12383"></script>
-<script src="/moteur/boites.js?v=124216"></script>
+<script src="/moteur/boites.js?v=124236"></script>
 <script>
 (function(){
 'use strict';
@@ -296,6 +297,9 @@ function poserBoite(p){
   const sous = pages().find(q => q.id === p.sous); fondsPoser(sous ? fondsDe(sous) : [], scene, fondsSous, true);
   const zo = !!p.zone; FENB.classList.toggle('fenp-zone', zo); if(FENB._voile) FENB._voile.hidden = zo;   // V98 : la zone d'un bloc : à sa place sur la page (elle se glisse sur la page de l'énigme)
   let pg = FENB.querySelector(':scope > .fenp-poignee'); if(zo && pg){ pg.remove(); pg = null; } else if(edition && !pg){ pg = document.createElement('span'); pg.className = 'fenp-poignee'; pg.title = 'Agrandir ou rétrécir la fenêtre'; FENB.appendChild(pg); } else if(!edition && pg) pg.remove();
+  /* V124.236 (Luc, 23/12 : « la petite croix en haut à droite à l'extérieur, mais dans la zone construction, pas quand c'est le jeu, pour pouvoir sortir de la fenêtre de l'indice ») */
+  let fx = FENB.querySelector(':scope > .fenp-x'); if(edition && ATELIER && !fx){ fx = document.createElement('button'); fx.type = 'button'; fx.className = 'fenp-x'; fx.setAttribute('aria-label', 'Sortir de cette fenêtre'); fx.title = 'Sortir de cette fenêtre'; fx.textContent = '✕'; ['pointerdown', 'pointerup', 'mousedown', 'dblclick', 'contextmenu'].forEach(k => fx.addEventListener(k, ev => ev.stopPropagation())); fx.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); rappel('quandFermerFen'); }); FENB.appendChild(fx); } else if(!(edition && ATELIER) && fx){ fx.remove(); fx = null; }
+  if(fx){ const e = parseFloat(getComputedStyle(scene).getPropertyValue('--e')) || 1, dr = (100 - B.x - B.l) / 100 * scene.clientWidth * e, ht = B.y / 100 * scene.clientHeight * e; fx.style.right = 'calc(' + -Math.max(-6, Math.min(20, dr - 2)) + 'px/var(--e,1))'; fx.style.top = 'calc(' + -Math.max(-6, Math.min(20, ht - 2)) + 'px/var(--e,1))'; }
   FENB.classList.toggle('choisie', edition && !choisi);
   return FENB;
 }
@@ -601,7 +605,8 @@ function boitePoser(o, el){ const im = el.boite.peinte && el.image && (JEU.image
   o.n.classList.add('boite'); o.n.classList.remove('img-vide', 'forme'); o.n.setAttribute('role', 'group'); o.n.setAttribute('aria-label', el.nom || 'La boîte à solutions');
   if(o.cle === cle && !!o.ouv === ouv) return; if(o.cle === cle && ouv && o.boite){ o.ouv = true; o.boite.ouvrir(true); return; }   // ouverte par ce téléphone (son animation continue) ou par un autre
   if(o.manoir){ o.manoir.arreter(); o.manoir = null; } o.n.querySelectorAll(':scope > canvas,:scope > img,:scope > video,:scope > .anim,:scope > .ecouter,:scope > .plz,:scope > .a-faire,:scope > .p360-logo').forEach(x => x.remove()); o.cle = cle; o.ouv = ouv;
-  o.boite = Boites.monter(o.n, el.boite, {src, edition, ouverte: ouv, etat: BOITES_ETAT[el.id], quandEtat: e => { BOITES_ETAT[el.id] = e; }, quandOuverte: () => boiteOuverte(el)}); }
+  o.boite = Boites.monter(o.n, el.boite, {src, edition, ouverte: ouv, etat: BOITES_ETAT[el.id], quandEtat: e => { BOITES_ETAT[el.id] = e; }, quandOuverte: () => boiteOuverte(el), taire: () => { if(window.Enigmes) Enigmes.taire(); },
+    parler: (bon, t, fin) => { const E = window.Enigmes, B = el.boite.tel || {}, s = E && bon && B.enreg && E.sonDe ? E.sonDe((JEU.images || {})[B.enreg]) : ''; return !E ? false : s ? E.jouerSon(s, fin) : t && B.voix !== '' ? E.dire(t, bon ? B.voix || 'femme' : 'femme', fin) : false; }}); }   // V124.236 : le téléphone : la personne répond
 function boiteOuverte(el){ const E = boitesOuvertes(), p = pageCourante(); E[el.id] = true; pochGarder(); if(!p || !(p.elements || []).some(x => x.id === el.id)) return;
   if(enDirect()) envoyer({t: 'geste', page: p.id, g: {k: 'dit', boite: el.id}});
   const f = String(el.boite.fini || 'suivant'); if(f.indexOf('p:') === 0) agir({type: 'page', cible: f.slice(2)});
@@ -2193,7 +2198,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124234';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124236';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
