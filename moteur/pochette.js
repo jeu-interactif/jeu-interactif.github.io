@@ -10,14 +10,14 @@
 'use strict';
 const txt = (v, d) => typeof v === 'string' ? v : (d || '');
 const JEU0 = {on: true, couleur: 'auto', logo: {x: null, y: null, taille: 40, cache: false, bloque: true}, titre: 'La pochette à découverte', vide: 'Rien encore : ce que tu prends viendra ici.',
-  entree: 'Énigme {n} · {titre} :', tableau: 'Pris dans « {page} »', ouvrir: 'Ouvrir la pochette', geste: 'Touche-la deux fois, ou glisse-la jusqu’à la pochette.'};
+  entree: 'Énigme {n} · {titre} :', tableau: 'Pris dans « {page} »', indice: 'Indice {n} · {page}', ouvrir: 'Ouvrir la pochette', geste: 'Touche-la deux fois, ou glisse-la jusqu’à la pochette.'};
 /* V110 (Luc, 15/12 : « la pochette cachait le titre […] elle ne doit rien cacher : une place libre par défaut, plus discrète ») : logo.x / logo.y vides : sa place se trouve toute seule
    (un coin libre, sans rien recouvrir) ; posée par Luc (glissée dans l'aperçu) : elle n'en bouge plus. logo.bloque : fixe à l'écran (true) ou posée dans la page (elle défile avec).
    L'ancienne place proposée (88 %, 4 %, 54 px) redevient « libre ». Une page peut avoir son réglage à elle (p.pochette, propre : true) : pourPage */
 function normJeu(o){ o = o && typeof o === 'object' ? o : {}; const l = o.logo && typeof o.logo === 'object' ? o.logo : {}, n = (v, a, b, d) => { const k = +v; return isFinite(k) && v !== '' && v != null ? Math.max(a, Math.min(b, Math.round(k*10)/10)) : d; };
   const ancien = +l.x === 88 && +l.y === 4, x = ancien ? null : n(l.x, 0, 100, null), y = ancien ? null : n(l.y, 0, 100, null), libre = x === null || y === null;
   return {on: o.on !== false, couleur: /^#[0-9a-f]{6}$/i.test(o.couleur || '') ? o.couleur : 'auto', logo: {x: libre ? null : x, y: libre ? null : y, taille: n(ancien && +l.taille === 54 ? null : l.taille, 24, 120, JEU0.logo.taille), cache: !!l.cache, bloque: l.bloque !== false},
-    titre: txt(o.titre, JEU0.titre), vide: txt(o.vide, JEU0.vide), entree: txt(o.entree, JEU0.entree), tableau: txt(o.tableau, JEU0.tableau), ouvrir: txt(o.ouvrir, JEU0.ouvrir), geste: txt(o.geste, JEU0.geste)}; }
+    titre: txt(o.titre, JEU0.titre), vide: txt(o.vide, JEU0.vide), entree: txt(o.entree, JEU0.entree), tableau: txt(o.tableau, JEU0.tableau), indice: txt(o.indice, JEU0.indice), ouvrir: txt(o.ouvrir, JEU0.ouvrir), geste: txt(o.geste, JEU0.geste)}; }
 function pourPage(o, p){ const P = p && p.pochette && typeof p.pochette === 'object' && p.pochette.propre ? p.pochette : null; if(!P) return normJeu(o);
   const J = o && typeof o === 'object' ? o : {}; return normJeu(Object.assign({}, J, {couleur: P.couleur || J.couleur, logo: Object.assign({}, J.logo || {}, P.logo || {})})); }
 function normX(c){ c = c && typeof c === 'object' ? c : {}; return {on: c.on !== false, texte: txt(c.texte), image: txt(c.image), valeur: txt(c.valeur), prend: txt(c.prend)}; }
@@ -53,6 +53,8 @@ function entrees(pages, etat, cfg, norm){ const T = new Set(etat.trouves || []),
   enigmesDe(pages, norm).forEach(z => { if(z.finale) return; n++; if(!T.has(z.p.id) || !normX(z.X.pochette).on) return; const r = resultat(z.X);
     E.push({cle: 'q:' + z.p.id, tete: c.entree.replace(/\{n\}/g, n).replace(/\{titre\}/g, z.X.titre || z.p.nom || ''), texte: r.texte, image: r.image, images: r.images}); });
   (pages || []).forEach(p => { if(!p) return; (p.elements || []).forEach(e => { if(e.type === 'image' && e.pochette && e.image && V.has(e.id)) E.push({cle: 'e:' + e.id, tete: c.tableau.replace(/\{page\}/g, p.nom || ''), texte: e.nom || '', image: e.image, images: []}); }); });
+  (pages || []).forEach(p => { const L = p && (etat.indices || {})[p.id], X0 = L && L.length ? (p.type === 'enigme' ? p.enigme : p.ind) : null; if(!X0) return; const X = norm ? norm(X0) : X0, IW = (X.fenP || {}).indices || [], im = k => { const e = ((IW[k] || {}).elements || []).find(z => z.type === 'image' && (z.presente || z.photo360 || z.image)); return e ? e.presente || e.photo360 || e.image : ''; }, pl = (X.indices || []).map((t, k) => k).filter(k => String(X.indices[k] || '').trim() || im(k));   // V124.232 (Luc : « il y aura dans la pochette l'indice 1, l'indice 2, l'indice 3 »)
+    pl.forEach((k, n) => { if(L.includes(k)) E.push({cle: 'i:' + p.id + ':' + k, tete: c.indice.replace(/\{n\}/g, n + 1).replace(/\{page\}/g, p.nom || ''), texte: String(X.indices[k] || ''), image: im(k), images: [], fen: {page: p.id, k, n: n + 1}}); }); });
   (etat.photos || []).forEach(f => E.push({cle: 'ph:' + f.id, tete: f.indice ? '🔎 ' + f.indice : '📷 Ta photo' + (f.page ? ' · ' + f.page : ''), texte: f.indice ? (f.texte || '') + (f.page ? (f.texte ? ' · ' : '') + f.page : '') : f.quand ? 'Prise à ' + f.quand : '', image: 'ph:' + f.id, images: []}));   // V123.83 : les photos prises dans un 360°
   return E; }
 /* les couleurs : tirées du fond de la page (sa couleur moyenne), une teinte assortie un peu plus claire ou plus foncée, pour qu'elle se voie sans détonner */
@@ -106,11 +108,11 @@ body:not(.edition) .el.poche{cursor:pointer;-webkit-tap-highlight-color:transpar
 /* la fenêtre « La pochette à découverte » ; o : {cfg, entrees, couleurs, src(id) → l'adresse d'une image, nouv : clés nouvelles, fermer} */
 function ouvrir(o){ style(); fermer(); const c = normJeu(o.cfg), C = o.couleurs || couleurs(), N = new Set(o.nouv || []), src = id => (o.src && o.src(id)) || '';
   const f = document.createElement('div'); f.className = 'poch-fen'; f.style.setProperty('--pb', C.face); f.style.setProperty('--pf', hex(rgb((h => [h[0], Math.min(.35, h[1]), .11])(hsl(rgbDe(C.trait) || [20, 30, 28])))));
-  const im = (id, cl) => src(id) ? `<img src="${esc(src(id))}" alt=""${cl ? ` class="${cl}"` : ''}>` : '';
+  const im = (id, cl) => src(id) && !/\.(mp4|webm|mov)(\?|$)/i.test(src(id)) ? `<img src="${esc(src(id))}" alt=""${cl ? ` class="${cl}"` : ''}>` : '';
   f.innerHTML = `<div class="poch-boite" role="dialog" aria-modal="true" aria-label="${esc(c.titre)}"><button type="button" class="poch-x" aria-label="Fermer">✕</button><h2>${o.dessin || logo(C)}<span>${esc(c.titre)}</span></h2>`
     + (o.entrees.length ? o.entrees.map((e, i) => `<button type="button" class="poch-e${N.has(e.cle) ? ' nouv' : ''}" data-i="${i}">${e.images && e.images.length ? `<span class="poch-imgs">${e.images.slice(0, 4).map(x => im(x)).join('')}</span>` : im(e.image)}<span><b>${esc(e.tete)}</b><span class="poch-t">${esc(e.texte)}</span></span></button>`).join('')
       : `<p class="poch-vide">${esc(c.vide)}</p>`) + '</div>';
-  f.addEventListener('click', ev => { if(ev.target === f || ev.target.closest('.poch-x')){ fermer(); return; } const b = ev.target.closest('.poch-e'); if(!b) return; const e = o.entrees[+b.dataset.i]; if(!e) return;
+  f.addEventListener('click', ev => { if(ev.target === f || ev.target.closest('.poch-x')){ fermer(); return; } const b = ev.target.closest('.poch-e'); if(!b) return; const e = o.entrees[+b.dataset.i]; if(!e) return; if(e.fen && o.fenetre){ fermer(); o.fenetre(e.fen); return; }   // V124.232 : un indice : sa fenêtre se rouvre
     const g = document.createElement('div'); g.className = 'poch-g'; g.setAttribute('role', 'dialog'); g.innerHTML = (e.images && e.images.length ? `<div class="poch-imgs">${e.images.map(x => im(x)).join('')}</div>` : im(e.image)) + `<p><b>${esc(e.tete)}</b><br>${esc(e.texte)}</p>`;
     g.onclick = () => g.remove(); document.body.appendChild(g); });
   document.body.appendChild(f); ouvert = f; ouvert._fin = o.fermer; setTimeout(() => { const x = f.querySelector('.poch-x'); if(x) x.focus({preventScroll: true}); }, 30); return f; }

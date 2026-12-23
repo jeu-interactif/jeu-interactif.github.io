@@ -58,7 +58,7 @@ body:not(.edition) .el.espace{visibility:hidden}
 body.edition .el.espace{pointer-events:auto;display:grid;place-items:center;border:calc(1.5px/var(--e,1)) dashed rgba(124,196,176,.75);border-radius:calc(var(--k)*8px);background:repeating-linear-gradient(135deg,rgba(124,196,176,.1) 0 8px,transparent 8px 16px);box-sizing:border-box}
 body.edition .el.espace::before{content:"⇕ Espace";font:500 calc(var(--k)*13px) Inter,system-ui,sans-serif;color:rgba(124,196,176,.95)}
 #scene.longue{overflow-y:auto;overflow-x:hidden}
-#scene.longue .fond-image{position:fixed}
+#scene.longue > .fond-image{position:fixed}   /* V124.232 : pas ceux d’une fenêtre */
 .el.image canvas,.el.image img,.el.image video{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .el.image .p360-logo{position:absolute;right:6%;bottom:6%;width:clamp(42px,14%,72px);aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;z-index:4;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5));animation:p360b 2.4s ease-in-out infinite}.p360-logo svg{width:100%;height:100%;display:block}@keyframes p360b{50%{transform:scale(1.08)}}.fondu .p360-x,.fondu .p360-c,.fondu .pano-outils{opacity:0;pointer-events:none;transition:opacity 1.2s ease}.fondu.outils-vus .p360-x,.fondu.outils-vus .p360-c,.fondu.outils-vus .pano-outils{opacity:1;pointer-events:auto;transition:opacity .25s ease}
 .p360-m{position:absolute;left:12px;bottom:12px;z-index:9;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.32);color:rgba(255,255,255,.85);font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.55;transition:opacity .3s}.p360-m:hover,.outils-vus>.p360-m{opacity:1}
@@ -232,14 +232,14 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <p class="ver" id="ver">V123.35</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
-<script src="/moteur/enigmes.js?v=124214"></script>
+<script src="/moteur/enigmes.js?v=124232"></script>
 <script src="/moteur/sons.js?v=12383"></script>
 <script src="/moteur/parcours.js?v=12383"></script>
 <script src="/moteur/ecran.js?v=12383"></script>
 <script src="/moteur/relais.js?v=12383"></script>
 <script src="/moteur/retour.js?v=12383"></script>
-<script src="/moteur/pochette.js?v=124220"></script>
-<script src="/moteur/animatique.js?v=124228"></script>
+<script src="/moteur/pochette.js?v=124232"></script>
+<script src="/moteur/animatique.js?v=124234"></script>
 <script src="/moteur/croquis.js?v=12383"></script>
 <script src="/moteur/boites.js?v=124216"></script>
 <script>
@@ -1102,7 +1102,7 @@ function pochePoser(o, el){ o.n.classList.add('poche'); o.n.classList.remove('im
 const CLE_POCH = () => CLE_PARTIE + ':pochette';
 function pochLire(){ if(ATELIER) return POCH.etat; const q = +((lirePartie() || {}).quand) || 0; let e = POCH.etat;
   if(!e.lu || e.quand !== q){ try{ e = JSON.parse(localStorage.getItem(CLE_POCH())) || null; }catch(x){ e = null; } if(!e || (+e.quand || 0) !== q) e = {trouves: [], vus: [], quand: q}; if(!Array.isArray(e.photos)) e.photos = []; e.lu = true; POCH.etat = e; } return e; }
-function pochGarder(){ if(ATELIER) return; try{ const e = POCH.etat; localStorage.setItem(CLE_POCH(), JSON.stringify({trouves: e.trouves, vus: e.vus, photos: e.photos || [], boites: e.boites || {}, pris: e.pris || [], quand: e.quand})); }catch(x){} }
+function pochGarder(){ if(ATELIER) return; try{ const e = POCH.etat; localStorage.setItem(CLE_POCH(), JSON.stringify({trouves: e.trouves, vus: e.vus, photos: e.photos || [], boites: e.boites || {}, pris: e.pris || [], indices: e.indices || {}, quand: e.quand})); }catch(x){} }
 function pochVider(){ Object.keys(BOITES_ETAT).forEach(k => delete BOITES_ETAT[k]); POCH.etat = {trouves: [], vus: [], photos: [], quand: +((lirePartie() || {}).quand) || 0, lu: true}; POCH.nouv = []; pochGarder(); }
 function pochTrouve(pid, anime){ if(!window.Pochette || !window.Enigmes || !JEU) return; const e = pochLire(); if(!pid || e.trouves.includes(pid)) return;
   const p = pages().find(q => q.id === pid); if(!p || p.type !== 'enigme') return; if(Pochette.estFinale(Enigmes.normaliser(p.enigme))) return;
@@ -1164,7 +1164,7 @@ function pochAnime(){ const b = POCH.logo; if(!b) return; b.classList.remove('re
   const a = f.animate([{transform: `translate(${x0}px,${y0}px) scale(1.6) rotate(-8deg)`, opacity: 1}, {transform: `translate(${x1}px,${y1}px) scale(.4) rotate(6deg)`, opacity: .2}], {duration: 850, easing: 'cubic-bezier(.5,0,.6,1)'});
   a.onfinish = () => f.remove(); }
 function pochOuvrir(){ if(!window.Pochette) return; const nv = POCH.nouv.slice(); POCH.nouv = []; majPochette(); const ex = edition && pages().filter(q => !q.cote), c0 = JEU.pochette && JEU.pochette.image && (JEU.images || {})[JEU.pochette.image];   // dans l'atelier (« Voir la fenêtre ») : pleine de tout ce que le jeu peut y mettre
-  Pochette.ouvrir({cfg: JEU.pochette, dessin: c0 && c0.src ? `<img alt="" src="${escH(c0.src)}">` : '', entrees: ex ? Pochette.entrees(ex, {trouves: ex.map(q => q.id), pris: ex.flatMap(q => (q.elements || []).map(e => e.id))}, JEU.pochette, X => Enigmes.normaliser(X)) : pochEntrees(), couleurs: POCH.coul || Pochette.couleurs(pochBase(pageCourante())), src: id => /^ph:/.test(id) ? ((pochLire().photos || []).find(f => 'ph:' + f.id === id) || {}).src || '' : ((JEU.images || {})[id] || {}).src || '', nouv: nv}); }
+  Pochette.ouvrir({cfg: JEU.pochette, dessin: c0 && c0.src ? `<img alt="" src="${escH(c0.src)}">` : '', entrees: ex ? Pochette.entrees(ex, {trouves: ex.map(q => q.id), pris: ex.flatMap(q => (q.elements || []).map(e => e.id)), indices: Object.fromEntries(ex.map(q => [q.id, (((q.type === 'enigme' ? q.enigme : q.ind) || {}).indices || []).map((t, k) => k)]))}, JEU.pochette, X => Enigmes.normaliser(X)) : pochEntrees(), couleurs: POCH.coul || Pochette.couleurs(pochBase(pageCourante())), src: id => /^ph:/.test(id) ? ((pochLire().photos || []).find(f => 'ph:' + f.id === id) || {}).src || '' : ((JEU.images || {})[id] || {}).src || '', fenetre: revoirIndice, nouv: nv}); }
 /* V109 (point 20) : l'énigme finale « toujours la réponse calculée » : sa bonne réponse se refait avec les résultats des énigmes du jeu, tel qu'il est */
 function finaleAuto(j){ if(!window.Pochette || !window.Enigmes) return; const L = (j.pages || []).filter(p => !p.cote); let r = null;
   L.forEach(p => { const X = p.type === 'enigme' && p.enigme; if(!X || !X.finale || X.finale.auto === false || !X.reponse) return; if(r === null) r = Pochette.reponseFinale(L, x => Enigmes.normaliser(x));
@@ -1187,7 +1187,7 @@ function rendre0(){
   unite();
   const enig = !fen && (p.type === 'enigme' || p.type === 'parametrage' || (p.type === 'personnages' && !!window.Enigmes && !!Enigmes.personnages)) && !!window.Enigmes;   // V32 : une énigme, la page de paramétrage ; V41 : la page des personnages
   const libre = enig && (p.elements || []).some(e => e.type === 'bloc');   // V37 : les blocs de l'énigme sont des éléments de la page ; V38 : ceux de la page de paramétrage aussi
-  if(enig) hoteEnigme(p, libre); else sansEnigme();
+  const ind = !fen && aInd(p); if(enig || ind) hoteEnigme(p, libre); else sansEnigme();
   const couche = fen ? FENB : libre ? enq.n : scene, caches = libre && p.type === 'enigme' ? new Set(Enigmes.normaliser(p.enigme).blocs.filter(b => b.cache).map(b => b.id)) : new Set();
   const vus = new Set(), vv = vueVoir(p);   // V64 : on est venu « voir » cette page : « Poursuivre » à la place des touches qui mènent ailleurs
   const tI = enig && (p.elements || []).some(e => e.type === 'touche' && e.fonction && e.fonction.type === 'indice');   // V101 : la touche « Un indice ? » est une touche de la page
@@ -1209,8 +1209,8 @@ function rendre0(){
   });
   noeuds.forEach((o, id) => { if(!vus.has(id)){ if(o.manoir) o.manoir.arreter(); o.n.remove(); noeuds.delete(id); } });
   zonesCSS(p);   // V62
-  if(enig) poserEnigme(p, libre);
-  if(enig) (p.elements || []).forEach(el => { if(el.type !== 'touche' || !el.fonction || el.fonction.type !== 'indice') return; const o = noeuds.get(el.id);   // V101 : sans indice, la touche « Un indice ? » ne se montre pas au joueur
+  if(enig || ind) poserEnigme(p, libre);
+  if(enig || ind) (p.elements || []).forEach(el => { if(el.type !== 'touche' || !el.fonction || el.fonction.type !== 'indice') return; const o = noeuds.get(el.id);   // V101 : sans indice, la touche « Un indice ? » ne se montre pas au joueur
     if(o) o.n.classList.add('indice');
     if(o) o.n.classList.toggle('sans-indice', !edition && !!enq && !!enq.inst && !!enq.inst.aIndices && !enq.inst.aIndices()); });
   if(libre) etendre();
@@ -1346,9 +1346,15 @@ function repMien(p, el){   // V79 : cet élément, sur ce téléphone ? V80 : pa
   if(el.type === 'bloc'){ const pre = el.bloc + '.'; return Object.keys(R).some(k => k.startsWith(pre) && E.repA(R[k], Rp, p.repartRegles)); }   // une de ses parties est ici
   return false;
 }
+/* V124.232 (Luc : « Entre boîte à solutions et la pochette […] les indices ») : un tableau ordinaire qui a ses indices (p.ind) : la demande, l'accord de tous les téléphones, les fenêtres : le code des énigmes, tel quel */
+const aInd = p => !!(p && p.ind && Array.isArray(p.ind.indices) && p.ind.indices.length && !['enigme', 'parametrage', 'personnages', 'fenetre', 'ecran'].includes(p.type) && window.Enigmes && Enigmes.normInd);
+const indRecus = pid => { const e = pochLire(), I = e.indices && typeof e.indices === 'object' ? e.indices : (e.indices = {}); return Array.isArray(I[pid]) ? I[pid] : (I[pid] = []); };
+function indDonne(pid, k, anime){ const L = indRecus(pid); if(!L.includes(k)){ L.push(k); POCH.nouv.push('i:' + pid + ':' + k); pochGarder(); majPochette(); } if(anime) pochAnime(); }
+function revoirIndice(f){ const p = pages().find(q => q.id === f.page), X0 = p && (p.type === 'enigme' ? p.enigme : p.ind); if(!X0) return; const X = Enigmes.normaliser(X0), W = (X.fenP && X.fenP.indices[f.k]) || Enigmes.fenPNeuve(X, 'indice', f.k), ov = document.createElement('div'), box = document.createElement('div'), fin = () => { ov.remove(); pochOuvrir(); };
+  Enigmes.style && Enigmes.style(); ov.className = 'enq-gagne enq-indice enq-fenp ind-revu'; box.setAttribute('role', 'dialog'); ov.appendChild(box); dessinerFen(box, W, {n: f.n, actions: {fermer: fin, continuer: fin, valider: fin}}); if(!box.querySelector('.el.touche')) ov.addEventListener('click', fin); scene.appendChild(ov); }
 function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses blocs libres, c'est la page, qui défile si elle est plus haute que l'écran
   if(enq && (enq.id !== p.id || enq.type !== p.type || enq.libre !== libre)) sansEnigme();
-  if(!enq){ const n = document.createElement('div'); n.className = 'enq-hote' + (libre ? ' libre' : ''); scene.appendChild(n); enq = {id: p.id, type: p.type, n, inst: null, libre};
+  if(!enq){ const n = document.createElement('div'); n.className = 'enq-hote' + (libre ? ' libre' : aInd(p) ? ' ind' : ''); scene.appendChild(n); enq = {id: p.id, type: p.type, n, inst: null, libre};
     n.addEventListener('scroll', () => { if(n.scrollLeft) n.scrollLeft = 0; }, {passive: true});   // V100 : la page ne défile jamais de côté (un bloc montré « au plus près » la poussait)
     if(libre && window.MutationObserver){ enq.mo = new MutationObserver(etendreBientot); enq.mo.observe(n, {childList: true, subtree: true, characterData: true}); n.addEventListener('load', etendreBientot, true); } }   // V40 : un bloc qui change (un joueur de plus, un indice) : la page suit
   return enq.n;
@@ -1371,16 +1377,17 @@ function poserEnigme(p, libre){
       agir({type: 'suivant'}); }};
   if(libre){ opts.libre = {}; noeuds.forEach(o => { if(o.type === 'bloc' && o.bloc && o.n.firstChild) opts.libre[o.bloc] = o.n.firstChild; }); }   // V37 : la boîte de chaque bloc montré
   opts.blocs = (p.elements || []).filter(e => e.type === 'bloc').map(e => e.bloc);   // V58 : les blocs de la page, même cachés (la page des joueurs d'avant : la question et le QR code restent dans « Les prénoms »)
+  const ind = aInd(p); if(ind) opts.libre = {}; opts.indDeja = edition ? 0 : indRecus(p.id).length; opts.quandIndice = (k, n, anime) => indDonne(p.id, k, anime);   // V124.232 : un indice noté va dans la pochette de ce téléphone
   opts.toucheIndice = (p.elements || []).some(e => e.type === 'touche' && e.fonction && e.fonction.type === 'indice');   // V101 : la touche « Un indice ? » est une touche de la page
   opts.dessinerFen = dessinerFen;   // V97 : les fenêtres du jeu, dessinées comme des pages
   opts.page = p.id;   // V104 : les messages des pièges, dits une fois par énigme
   opts.zoneSauf = ZONE_ED || '';   // V98 : la zone qu'on fait (l'atelier y pose ses éléments)
   opts.gens = Array.isArray(JEU.personnages) ? JEU.personnages : [];   // V41 : les fiches des personnages du jeu
-  const data = p.type === 'enigme' ? p.enigme : p.type === 'personnages' ? p.personnages : p.parametrage;
+  const data = ind ? p.ind : p.type === 'enigme' ? p.enigme : p.type === 'personnages' ? p.personnages : p.parametrage;
   hoteEnigme(p, libre);
   if(enq.inst){ enq.inst.maj(data, opts); return; }
   const E = window.Enigmes;
-  enq.inst = p.type === 'enigme' ? E.rendre(enq.n, data, opts) : p.type === 'personnages' ? E.personnages(enq.n, data, opts) : E.parametrage(enq.n, data, opts);
+  enq.inst = ind || p.type === 'enigme' ? E.rendre(enq.n, data, opts) : p.type === 'personnages' ? E.personnages(enq.n, data, opts) : E.parametrage(enq.n, data, opts);
   rejouerReps();
 }
 /* V106 : un téléphone rechargé (ou arrivé en cours de partie) retrouve les réponses déjà trouvées de la page (gardées par le serveur), sans fenêtre */
@@ -1397,13 +1404,13 @@ function appliquer(j){ if(!j || typeof j !== 'object') return; JEU = j; finaleAu
 function dessinerFen(box, W, x){
   x = x || {}; const f = format(), B = boiteDe(W), s = box.style, T = x.textes || {};
   box.classList.add('fenp-boite'); s.left = B.x + '%'; s.top = B.y + '%'; s.width = B.l + '%'; s.height = B.h + '%';
-  box.replaceChildren(); fondsPoser(fondsDe(W), box, [], true); if(!W.zone) cadreSur(box, W.cadre);   // V101 : son cadre
+  box.replaceChildren(); fondsPoser(fondsDe(W), box, [], !(x.chrono && !edition)); if(!W.zone) cadreSur(box, W.cadre);   // V101 : son cadre
   const P = Object.assign({}, W, {type: 'fenetre', n: x.n});
   (W.elements || []).forEach(el0 => {
     const m = Object.assign({x: 5, y: 5, l: 50, h: 10, z: 0, taille: 18}, ((W.mises || {})[f] || {})[el0.id] || {}); if(m.cache || (x.cacher || []).includes(el0.role)) return;
     const el = Object.assign({}, el0); if(el.role && typeof T[el.role] === 'string') el.texte = T[el.role];
     const o = noeudEl(el); if(el.type === 'texte' && el.style === 'titre' && o.n.firstChild){ const h = document.createElement('h2'); h.className = 'contenu'; o.n.replaceChild(h, o.n.firstChild); }   // un titre de fenêtre : un vrai titre (h2)
-    box.appendChild(o.n); styler(P, el, m, o);
+    box.appendChild(o.n); styler(P, el, m, o); if(x.chrono && !edition) programmer(o, el);   // V124.232 : la Chronologie d'une fenêtre d'indice
     if(el.role) o.n.classList.add('r-' + el.role);
     if(el.type === 'touche'){ const a = (el.fonction && el.fonction.type === 'fenetre' && el.fonction.action) || 'fermer'; o.n.dataset.action = a;
       o.n.addEventListener('click', ev => { ev.stopPropagation(); const A = x.actions || {}; sonTouche(el); if(a === 'rien') return; (A[a] || A.fermer || (() => {}))(ev.currentTarget); }); }
@@ -2122,7 +2129,7 @@ window.Jeu = {
   pochetteOuvrir: () => pochOuvrir(), pochetteLogo: () => { const b = POCH.logo; if(!b) return null; const r = b.getBoundingClientRect(); return {x: r.left, y: r.top, l: r.width, h: r.height, libre: b.dataset.libre === '1', fixe: b.style.position === 'fixed'}; }, pochetteVider: () => { pochVider(); majPochette(); },   /* V109 (point 23) : ce que fait « retour » (aussi la touche « ← Retour » du parcours) */
   mesure(id){ const o = noeuds.get(id), pf = o && o.n.closest('.pf'); if(!pf || !o.n.offsetWidth) return null; const W = pf.clientWidth || 1, r = v => Math.round(v*10)/10; return {l: r(o.n.offsetWidth/W*100), h: r(o.n.offsetHeight/W*100)}; },   // V105 : la taille d'un élément du parcours (en % de la largeur de la page)   // V73 : la page jouée, telle quelle (pour les essais)
   format(f){ finTransition(); formatForce = f === 'tel' || f === 'pc' ? f : null; scene.dataset.format = format(); vider(); rendre(); },
-  edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); VOIR = null; const avant = edition; edition = !!on; if(ATELIER && avant && !edition){ POCH.etat.boites = {}; POCH.etat.pris = []; Object.keys(BOITES_ETAT).forEach(k => delete BOITES_ETAT[k]); }   /* V124.213 : « Essayer » repart à neuf : boîtes fermées, images à leur place */ if(avant && !edition && window.Enigmes && Enigmes.oublierPieges) Enigmes.oublierPieges(); document.body.classList.toggle('edition', edition); if(!edition) geste = null; else couper();   // V58 : « Modifier » : plus de partie en direct   // V104 : chaque « Essayer » : l'annonce des pièges peut revenir (une fois)
+  edition(on){ finTransition(); clearTimeout(tRetour); if(!on) finirEcrire(); VOIR = null; const avant = edition; edition = !!on; if(ATELIER && avant && !edition){ POCH.etat.boites = {}; POCH.etat.pris = []; POCH.etat.indices = {}; Object.keys(BOITES_ETAT).forEach(k => delete BOITES_ETAT[k]); }   /* V124.213 : « Essayer » repart à neuf : boîtes fermées, images à leur place */ if(avant && !edition && window.Enigmes && Enigmes.oublierPieges) Enigmes.oublierPieges(); document.body.classList.toggle('edition', edition); if(!edition) geste = null; else couper();   // V58 : « Modifier » : plus de partie en direct   // V104 : chaque « Essayer » : l'annonce des pièges peut revenir (une fois)
     clearTimeout(tJouer); fonduSons = .3; sonsPage(!edition ? pageCourante() : null);   // V63 : « Essayer » : ses fonds sonores ; « Modifier » : le silence
     if(avant && !edition) vider(); else if(edition){ noeuds.forEach(finEntree); fondsO.forEach(finEntree); }   // « Essayer » : la page repart, chaque élément arrive à son heure
     clearTimeout(tJouerF); rendre(); finPage(pageCourante()); },   // V74 : « Essayer » : un tableau qui se ferme tout seul compte depuis maintenant
@@ -2142,7 +2149,7 @@ window.Jeu = {
   relais: () => window.RelaisEssai ? {journal: RelaisEssai.journal(), partie: D.code ? RelaisEssai.partie(D.code) : null, ici: relaisIci(), branche: !!(D.ws && D.ws.readyState === 1)} : null,   // V102 : l'aperçu de l'écran commun dans l'atelier
   ecranEtat: () => window.Ecran ? Ecran.etat() : null,
   voirParcours(k){ if(VOIRP === (k || '')) return; VOIRP = k || ''; if(JEU) rendre(); },   // V102 : l'atelier montre une fenêtre du parcours (Discuter avec l'IA, Mon espace…)
-  rejouer(){ if(POCH.etat){ POCH.etat.boites = {}; POCH.etat.pris = []; } Object.keys(BOITES_ETAT).forEach(k => delete BOITES_ETAT[k]); sansEnigme(); partieIci = null; VOIR = null; couper(); rendre(); },
+  rejouer(){ if(POCH.etat){ POCH.etat.boites = {}; POCH.etat.pris = []; POCH.etat.indices = {}; } Object.keys(BOITES_ETAT).forEach(k => delete BOITES_ETAT[k]); sansEnigme(); partieIci = null; VOIR = null; couper(); rendre(); },
   essaiPartie(x){ if(!ATELIER) return; if(window.Enigmes && Enigmes.oublierPieges) Enigmes.oublierPieges(); partieIci = x && typeof x === 'object' ? x : null; codeNeuf = null; D.page = ''; D.vde = ''; D.ici = ''; D.vus.clear(); sansEnigme();   // V75 (D.ici : la page jouée avant, sur un seul téléphone : la partie commence sur la page montrée) : « Essayer » sur plusieurs téléphones : la partie de celui-ci
     if(partieIci && !edition) brancher(); else couper(); rendre(); if(!edition) sonsPage(pageCourante()); },   // V82 : ses fonds sonores, selon son numéro de téléphone   // V58 : la partie en direct s'arrête aussi
   ecrire, finirEcrire, ecrit: () => ecrit,
@@ -2186,7 +2193,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124229';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124234';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
