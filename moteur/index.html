@@ -244,8 +244,9 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/animatique.js?v=124238"></script>
 <script src="/moteur/livre.js?v=124239"></script>
 <script src="/moteur/croquis.js?v=12383"></script>
-<script src="/moteur/boites.js?v=124238"></script>
-<script src="/moteur/defis.js?v=124241"></script>
+<script src="/moteur/boites.js?v=124243"></script>
+<script src="/moteur/defis.js?v=124243"></script>
+<script src="/moteur/pieges.js?v=124243"></script>
 <script>
 (function(){
 'use strict';
@@ -1183,7 +1184,11 @@ function pochOuvrir(){ if(!window.Pochette) return; const nv = POCH.nouv.slice()
 function finaleAuto(j){ if(!window.Pochette || !window.Enigmes) return; const L = (j.pages || []).filter(p => !p.cote); let r = null;
   L.forEach(p => { const X = p.type === 'enigme' && p.enigme; if(!X || !X.finale || X.finale.auto === false || !X.reponse) return; if(r === null) r = Pochette.reponseFinale(L, x => Enigmes.normaliser(x));
     if(r){ X.reponse.acceptes = [r]; if(X.reponse.clavier !== 'molettes') X.reponse.clavier = /^\d+$/.test(r) ? 'chiffres' : 'texte'; } }); }
-function rendre(){ rendre0(); try{ majPochette(); const p = pageCourante(); if(p && !edition) pochVu(p); }catch(e){} }
+/* V124.243 : les pièges de la page : lancés quand le joueur arrive dessus, arrêtés quand il s'en va ; jamais quand on modifie */
+let PG_LA = ''; const pgOpts = () => ({aller: id => { if(pages().some(q => q.id === id)) aller(id); }, boites: k => boitesPiege(k), telephones: () => { const pa = lirePartie() || {}; return new Set((pa.joueurs || []).map(j => +j.tel || 1)).size || 1; }, moi: () => +(lirePartie() || {}).moi || 1, occupe: () => [...document.querySelectorAll('.lvr, .p360-voile, [role=dialog], .enq-gagne')].some(n => n.offsetParent !== null || getComputedStyle(n).position === 'fixed' && getComputedStyle(n).display !== 'none')});
+function boitesPiege(k){ const p = pageCourante(), E = boitesOuvertes(); (p && p.elements || []).forEach(e => { const o = e.boite && noeuds.get(e.id); if(!o || E[e.id] || !window.Boites) return; const b = Boites.norm(e.boite), N = Boites.signesDe && !(Boites.GRANDES || {})[b.forme] ? Boites.signesDe(b).length : 0, a = BOITES_ETAT[e.id]; if(k === 'depart') delete BOITES_ETAT[e.id]; else if(N && !(Boites.FORMES[b.forme] || {}).clavier) BOITES_ETAT[e.id] = [...Array(b.n)].map(() => Math.floor(Math.random() * N)); else if(Array.isArray(a) && a.length){ if(b.d && (b.d.pieces || b.d.paniers)){ const L = a.map((v, i) => v >= 0 ? i : -1).filter(i => i >= 0); if(L.length) a[L[Math.floor(Math.random() * L.length)]] = -1; } else if(a.length > 2){ const i = Math.floor(Math.random() * a.length), j = (i + 1 + Math.floor(Math.random() * (a.length - 1))) % a.length; [a[i], a[j]] = [a[j], a[i]]; } } o.cle = ''; boitePoser(o, e); }); }
+function piegesPage(){ if(!window.Pieges) return; const p = pageCourante(), k = edition || !p || ecranMode() ? '' : p.id + JSON.stringify(p.pieges || ''); if(k === PG_LA) return; PG_LA = k; if(!k){ Pieges.arreter(); return; } Pieges.jouer(scene, p, pgOpts()); }
+function rendre(){ rendre0(); try{ piegesPage(); }catch(e){} try{ majPochette(); const p = pageCourante(); if(p && !edition) pochVu(p); }catch(e){} }
 function rendre0(){
   const ecM = ecranMode(); if(ecM) lierEcran();
   const p = ecM ? pageEcran() : pageCourante();
@@ -2118,7 +2123,7 @@ function vignette(t){
   return o;
 }
 
-window.Jeu = {_trouve: (id, nom) => ATELIER && pochPhoto('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', '', {id, nom}),   /* V124.241 : pour les essais, dans l'atelier */ 
+window.Jeu = {piege: (k, R) => window.Pieges && Pieges.essayer(scene, k, R, pgOpts()), _trouve: (id, nom) => ATELIER && pochPhoto('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', '', {id, nom}),   /* V124.241 : pour les essais, dans l'atelier */ 
   toucher(id){ if(id === FINI.id){ const b = document.querySelector('.enq-gagne .btn:not(.attend)'); if(b) b.click(); else if(!attendreTous(FINI, true)) agir(FINI.fonction); return; }   // V86
     const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el && el.fonction && !attendreTous(el)) agir(el.fonction); },   // V84 : l'essai de l'atelier : un autre téléphone touche cette touche
   voirVidLoin(id, mot){ document.querySelectorAll('.vid-loin').forEach(x => x.remove()); if(!id) return; const o = noeuds.get(id); if(!o || !o.n) return;   // V123.34 : l'atelier montre le mot « une vidéo passe ailleurs » sur la vidéo

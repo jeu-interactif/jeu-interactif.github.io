@@ -244,7 +244,7 @@ function monter(n, b0, o){ const b = norm(b0), L = signesDe(b), N = L.length, cl
   const juste = () => e.length === b.n && e.every((k, i) => L[k] === b.sol[i]);
   const ouvrir = vite => { if(fini) return; fini = true; h.classList.add('bs-ouverte'); const m = S.querySelector('.bs-mob'); if(m && m.dataset.ouvre) m.style.transform = m.dataset.ouvre; const v = S.querySelector('.bs-voy'); if(v) v.setAttribute('fill', '#3ec46d');
     if(!vite){ [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => clic(f, .35, .12), 120 + i * 95)); vibrer([30, 40, 60]); if(o.quandOuverte) setTimeout(o.quandOuverte, 1500); } };
-  const rate = () => { h.classList.remove('bs-non'); void h.offsetWidth; h.classList.add('bs-non'); clic(150, .22, .16); vibrer([40, 40, 40]); };
+  const rate = () => { try{ document.dispatchEvent(new CustomEvent('boite-rate')); }catch(x){} h.classList.remove('bs-non'); void h.offsetWidth; h.classList.add('bs-non'); clic(150, .22, .16); vibrer([40, 40, 40]); };
   /* V124.236 : l'appel */
   const tel = !!F[b.forme].tel, TL = b.tel || {}, qui = String(TL.qui || '').trim() || 'Quelqu’un'; let ap = null; const ecrire = x => { const z = S.querySelector('.bs-appel'); if(z) z.remove(); if(x) S.insertAdjacentHTML('beforeend', ecranAppel(g, x)); }, repos = () => ecrire(fini ? {qui, etat: '✓ Appel terminé', dit: TL.dit, rappel: true} : null);
   const raccrocher = () => { if(!ap) return; const A = ap; ap = null; clearTimeout(A.t); clearTimeout(A.t2); clearInterval(A.i); (A.sons || []).forEach(q => { try{ if(q) q.stop(); }catch(x){} }); if(o.taire) o.taire(); clic(300, .12, .1); if(A.bon && A.repondu && !fini) ouvrir(); else if(!A.bon && !fini){ e = []; g.s.forEach((_, i) => refaire(i, 0)); } repos(); };
