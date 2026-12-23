@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 151400;
+const V_ATELIER = 151500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -14630,7 +14630,7 @@ let TETE_T = '', AUTRE_T = 0, VU_T = 0, SYNC_T = Date.now(), T_MAIN = 0, GARD_PG
 /* V124.269 (23/12, 16 h 55 : deux ateliers ouverts ont enregistré à 8 secondes l'un de l'autre, le dernier a effacé l'autre) : avant d'enregistrer, la tête de la branche est relue. Un autre est passé ? Si Luc a changé quelque chose sur CET appareil
    depuis la dernière fois, c'est son travail d'ici qui gagne (on y ajoute ce que l'autre avait ajouté) ; sinon (le gardien seul a travaillé ici), c'est celui de l'autre. */
 async function autrePasse(){ let s = ''; try{ const l = await api('GET', '/git/matching-refs/heads/' + BRANCHE), x = Array.isArray(l) && l.find(y => y.ref === 'refs/heads/' + BRANCHE); s = x && x.object && x.object.sha || ''; }catch(e){ return false; } if(!s || !TETE_T || s === TETE_T) return false;
-  let o = null; try{ o = await lireTravail(); }catch(e){ return false; } if(!o || o.format !== 3) return false; const q = completer(o), sq = sansDates(q); AUTRE_T = Date.now(); if(sq === sansDates(P)){ envoye = sq; SYNC_T = Date.now(); marquerVu(P.modifie, P); return true; }
+  let o = null; try{ o = await lireTravail(); }catch(e){ return false; } if(!o || o.format !== 3) return false; if(sansJeux(o) && !sansJeux(P)) return false; const q = completer(o), sq = sansDates(q); AUTRE_T = Date.now(); if(sq === sansDates(P)){ envoye = sq; SYNC_T = Date.now(); marquerVu(P.modifie, P); return true; }
   if(T_MAIN > SYNC_T){ garderSecurite(q, 'le travail de ton autre appareil, enregistré juste avant celui de cet appareil'); if(fusionAjouts(P, q)) changer(true); return false; }
   const nf = fusionAjouts(q, clone(P)); remplacer(q); envoye = sq; SYNC_T = Date.now(); marquerVu(o.modifie, o); if(nf) changer(true); return true; }
 async function gardeSeul(){ if(Date.now() - AUTRE_T < 180000) return false; if(Date.now() - VU_T < 25000) return true; let s = ''; try{ const l = await api('GET', '/git/matching-refs/heads/' + BRANCHE), x = Array.isArray(l) && l.find(y => y.ref === 'refs/heads/' + BRANCHE); s = x && x.object && x.object.sha || ''; }catch(e){ return false; } if(!s || !TETE_T || s === TETE_T){ TETE_T = TETE_T || s; VU_T = Date.now(); return true; } if(envoiEnCours) return false; AUTRE_T = Date.now(); await synchroniser(); return false; }
@@ -14646,8 +14646,14 @@ function prevoirEnvoi(vite){   // quelques secondes après le dernier changement
   clearTimeout(tEnvoi);
   tEnvoi = setTimeout(envoyerTravail, vite ? 0 : Math.max(4000, dernierEnvoi + 15000 - Date.now()));
 }
+/* V124.275 (23/12, 23 h 09 : l'atelier, mis de côté pendant qu'il s'ouvrait, avait envoyé son état de départ, vide, par-dessus tout) : rien ne part avant que le travail gardé ait été LU ; un atelier sans aucun jeu n'écrase jamais un travail qui en a ;
+   et une copie de secours reste sur le site : une par heure (`atelier-secours`), une par jour de la semaine (`atelier-secours-0` à `-6`) */
+const sansJeux = o => !o || !Array.isArray(o.jeux) || !o.jeux.length;
+async function brancheVers(nom, sha){ try{ await api('PATCH', '/git/refs/heads/' + nom, {sha, force: true}); }catch(r){ if(r && (r.status === 404 || r.status === 422)) await api('POST', '/git/refs', {ref: 'refs/heads/' + nom, sha}); else throw r; } }
+async function copieSecours(sha){ if(sansJeux(P)) return; try{ const S = JSON.parse(localStorage.getItem('atelier-secours') || '{}'), h = Date.now(), jr = new Date().toLocaleDateString('fr-CA'); if(h - (+S.h || 0) > 3600e3){ await brancheVers('atelier-secours', sha); S.h = h; } if(S.j !== jr){ await brancheVers('atelier-secours-' + new Date().getDay(), sha); S.j = jr; } localStorage.setItem('atelier-secours', JSON.stringify(S)); }catch(e){ console.warn('secours', e); } }
 async function envoyerTravail(){
-  if(!cle) return;
+  if(!cle || !charge) return;
+  if(sansJeux(P)){ let o = null; try{ o = await lireTravail(); }catch(e){ return; } if(!sansJeux(o)){ etat('Ton travail est plus complet sur le site que dans cette page : rien n’est envoyé d’ici. Recharge la page.', 'err'); return; } }
   if(envoiEnCours){ prevoirEnvoi(); return; }
   if((+P.vAtelier || 0) > V_ATELIER){ const m = 'Une version plus récente de l’atelier a enregistré ton travail : recharge la page pour l’avoir. Rien n’est envoyé d’ici.'; if(ennuiEnvoi !== m){ ennuiEnvoi = m; etat(m, 'err'); } return; }
   P.vAtelier = V_ATELIER; if(branche !== false && TETE_T && sansDates(P) !== envoye){ envoiEnCours = true; let fini = false; try{ fini = await autrePasse(); }catch(e){ console.warn('autre appareil', e); } envoiEnCours = false; if(fini){ if(sansDates(P) !== envoye) prevoirEnvoi(); montrerEtat(); return; } }
@@ -14662,7 +14668,7 @@ async function envoyerTravail(){
       try{ await api('PATCH', '/git/refs/heads/' + BRANCHE, {sha: c.sha, force: true}); }
       catch(r){ if(r && (r.status === 404 || r.status === 422)) await api('POST', '/git/refs', {ref: 'refs/heads/' + BRANCHE, sha: c.sha}); else throw r; }
     }
-    branche = true; TETE_T = c.sha; VU_T = SYNC_T = Date.now(); envoye = s; marquerVu(copie.modifie, copie); ennuiEnvoi = '';
+    branche = true; TETE_T = c.sha; VU_T = SYNC_T = Date.now(); envoye = s; marquerVu(copie.modifie, copie); ennuiEnvoi = ''; copieSecours(c.sha);
   }catch(r){
     const avant = ennuiEnvoi; ennuiEnvoi = await raison(r);
     if(ennuiEnvoi !== avant) etat(ennuiEnvoi, 'err');
@@ -14685,7 +14691,7 @@ async function synchroniser(){   // au retour sur l'atelier, ou quand la clé ar
   tSynchro = Date.now();
   let o = null;
   try{ o = await lireTravail(); }catch(r){ try{ diagLecture(r && r.status ? 'code ' + r.status + (r.status === 401 ? ' : la clé est refusée (expirée ou effacée)' : '') : 'réseau', null, null, null); }catch(e){} return; }
-  if(!o || o.format !== 3){ prevoirEnvoi(true); return; }
+  if(!o || o.format !== 3 || (sansJeux(o) && !sansJeux(P))){ envoye = ''; prevoirEnvoi(true); return; }
   const q = completer(o), sq = sansDates(q), vu = lireVu();
   if(sq === sansDates(P)){ envoye = sq; marquerVu(P.modifie, P); if(ennuiEnvoi){ ennuiEnvoi = ''; montrerEtat(); } return; }
   if(temps(q) > temps(P)){   // le plus récent gagne ; l'autre est gardé dans « Mes sauvegardes »
@@ -15297,7 +15303,7 @@ async function charger(){
     try{ site = await lireDistant(FICHIER, 'main'); }catch(e){}
   }
   if(!site){ try{ const r = await fetch('atelier.json', {cache: 'no-store'}); if(r.ok) site = await r.json(); }catch(e){} }
-  if(travail && travail.format !== 3) travail = null;
+  if(travail && travail.format !== 3) travail = null; if(cle && sansJeux(travail)) try{ const s = await lireDistant(FICHIER, 'atelier-secours'); if(s && s.format === 3 && !sansJeux(s) && sansJeux(ici)) travail = s; }catch(e){}   // V124.275 : le travail du site est vide : la copie de secours
   if(site && site.format !== 3) site = null;
   // le plus récent gagne (à égalité : celui de cet appareil) ; ce qu'il remplace est gardé dans « Mes sauvegardes »
   let choisi = ici || travail || site;
