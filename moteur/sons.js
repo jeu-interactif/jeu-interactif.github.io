@@ -220,8 +220,9 @@ function jouer(src, o){
       if(k.g && c){ const t = c.currentTime; k.g.gain.cancelScheduledValues(t); k.g.gain.setValueAtTime(k.g.gain.value, t); k.g.gain.linearRampToValueAtTime(0, t + d); setTimeout(finir, d*1000 + 60); }
       else if(k.a && !c){ k.a.pause(); finir(); } else finir();
       if(o.fin) o.fin(); },
-    volume(v, f){ if(k.fini || !k.g || !c) return; const t = c.currentTime; k.g.gain.cancelScheduledValues(t); k.g.gain.setValueAtTime(k.g.gain.value, t); k.g.gain.linearRampToValueAtTime(Math.max(0, Math.min(1, +v)), t + Math.max(.03, +f || 0)); },
-    etat(){ return {src: k.src, fini: k.fini, gain: k.g ? k.g.gain.value : null, coupe: cp, gainCoupe: k.cg ? k.cg.gain.value : null, temps: k.a ? k.a.currentTime : null, baisse: k.baisse, fondu: fo}; }   // V111 : pour l'essai
+    pause(oui){ if(k.fini) return; k.pause = !!oui; clearTimeout(k.tp); if(oui){ if(k.g && c){ const t = c.currentTime; k.vp = k.v == null ? vol : k.v; k.g.gain.cancelScheduledValues(t); k.g.gain.setValueAtTime(k.g.gain.value, t); k.g.gain.linearRampToValueAtTime(0, t + .25); } k.tp = setTimeout(() => { if(k.pause && k.a) try{ k.a.pause(); }catch(e){} }, 280); } else { if(k.a) try{ const r = k.a.play(); if(r && r.catch) r.catch(() => {}); }catch(e){} ctrl.volume(k.v == null ? vol : k.v, .4); } },   // V124.270
+    volume(v, f){ k.v = Math.max(0, Math.min(1, +v)); if(k.pause || k.fini || !k.g || !c) return; const t = c.currentTime; k.g.gain.cancelScheduledValues(t); k.g.gain.setValueAtTime(k.g.gain.value, t); k.g.gain.linearRampToValueAtTime(Math.max(0, Math.min(1, +v)), t + Math.max(.03, +f || 0)); },
+    etat(){ return {src: k.src, fini: k.fini, pause: !!k.pause, voulu: k.v == null ? vol : k.v, gain: k.g ? k.g.gain.value : null, coupe: cp, gainCoupe: k.cg ? k.cg.gain.value : null, temps: k.a ? k.a.currentTime : null, baisse: k.baisse, fondu: fo}; }   // V111 : pour l'essai
   };
   ACTIFS.add(ctrl);
   if(!c){   // un appareil sans Web Audio : seulement les sons de la galerie
@@ -273,6 +274,10 @@ function essai(src, fin){   // l'atelier : écouter un son de la liste (une ambi
 function niveau(){ if(!ana) return 0; const d = new Float32Array(ana.fftSize); ana.getFloatTimeDomainData(d); let x = 0; for(const v of d) x += v*v; return Math.sqrt(x/d.length); }   // l'essai : on entend quelque chose ?
 const etat = () => ctx ? ctx.state : 'aucun';
 const etatBaisse = () => ({on: baisseOn(), raisons: [...raisons], medias: medias.size, gain: bus ? Math.round(bus.gain.value*1000)/1000 : 1, cible: BAISSE});   // V111 : pour l'essai
+/* V124.270 (Luc, 23/12, sur le journal des grimoires : « c'est pas un vrai son pour tourner les pages, c'est un son désagréable. Il faudrait trouver un autre son plus agréable et le donner à l'atelier pour qu'il l'ait en stock ») :
+   de petits bruits enregistrés, les mêmes partout : Sons.bruit('page'), Sons.bruit('papier') ; faux si on ne peut pas (l'appelant garde alors le sien) */
+const BRUITS = {page: '/atelier/sons/page-tourne.mp3', lente: '/atelier/sons/page-lente.mp3', papier: '/atelier/sons/papier-pose.mp3', photo: '/atelier/sons/photo-clic.mp3', ferme: '/atelier/sons/livre-ferme.mp3'}, BUF = new Map();
+function bruitage(n, v){ const c = C(); if(!c || !BRUITS[n] || BUF.get(n) === 0) return false; reveiller(); let p = BUF.get(n); if(!p){ p = fetch(BRUITS[n]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => c.decodeAudioData(b)); BUF.set(n, p); p.catch(() => BUF.set(n, 0)); } p.then(b => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = .94 + Math.random() * .12; g.gain.value = v == null ? .32 : v; s.connect(g); g.connect(sortie); s.start(); }).catch(() => {}); return true; }
 const actifs = () => [...ACTIFS].map(c => c.etat());
-window.Sons = {version: 116, AMB, EFFETS, VOLUMES, nom, jouer, essai, taireEssai, reveiller, niveau, etat, baisser, regler, etatBaisse, actifs, BAISSE, coupeDe: src => REG.get(String(src || '')) || null, normCoupe};
+window.Sons = {version: 116, bruit: bruitage, BRUITS, AMB, EFFETS, VOLUMES, nom, jouer, essai, taireEssai, reveiller, niveau, etat, baisser, regler, etatBaisse, actifs, BAISSE, coupeDe: src => REG.get(String(src || '')) || null, normCoupe};
 })();
