@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 153400;
+const V_ATELIER = 153500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -9300,7 +9300,7 @@ function envoyerPrep(j, b64, ch, nom, pion, dims){ const p = PREP_FILE.then(asyn
 /* V124.279 : une image jointe trop lourde était écartée par le serveur SANS RIEN DIRE (plus de 2,2 Mo) : ChatGPT peignait alors sans modèle et inventait la pièce. Elle est allégée ici, jamais perdue. */
 async function oaLeger(b){ b = String(b || '').replace(/^data:[^,]*,/, ''); if(b.length < 2.7e6) return b; const im = await chargerIm('data:image/' + (b[0] === '/' ? 'jpeg' : b[0] === 'U' ? 'webp' : 'png') + ';base64,' + b); let L = im.naturalWidth || im.width, H = im.naturalHeight || im.height, s = '';
   for(const [k, q] of [[1, .95], [1, .86], [.8, .86], [.6, .85]]){ const c = document.createElement('canvas'); c.width = Math.round(L * k); c.height = Math.round(H * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); s = c.toDataURL('image/webp', q).replace(/^data:[^,]*,/, ''); if(s.length < 2.7e6) return s; } throw {m: 'une image jointe est trop lourde'}; }
-async function imageOA(prompt, refs, taille, fond){ refs = await Promise.all(refs.filter(Boolean).slice(0, 6).map(oaLeger)); for(let k = 0; k < 3; k++){ try{
+async function imageOA(prompt, refs, taille, fond){ try{ const L = JSON.parse(localStorage.getItem('atelier-peintures') || '[]'); L.push(new Date().toISOString().slice(5, 19) + ' | ' + String(prompt || '').replace(/\s+/g, ' ').slice(0, 160)); localStorage.setItem('atelier-peintures', JSON.stringify(L.slice(-60))); }catch(e){} refs = await Promise.all(refs.filter(Boolean).slice(0, 6).map(oaLeger)); for(let k = 0; k < 3; k++){ try{
     const r = await iaServeur('openai-image', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({prompt, images: refs.filter(Boolean).slice(0, 6), taille, qualite: 'high', fond: fond || 'transparent'})});
     const d = await r.json().catch(() => ({})); if(r.ok && d.b64){ try{ compter('img', .08); }catch(e){} return d.b64; } if(r.status === 400 || r.status === 401 || r.status === 403) throw {m: d.erreur || 'ChatGPT refuse'}; }catch(e){ if(e && e.m) throw e; } await attendreMs(4000); }
   throw {m: 'ChatGPT ne répond pas'}; }
