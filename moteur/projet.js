@@ -58,6 +58,7 @@ function resoudre(P, j, enLigne, apercuSrc, opts){
   // dans l'aperçu, les pages mises de côté sont là aussi (pour les modifier), mais le jeu ne passe pas par elles ; le jeu fini ne les a pas
   const pages = (enLigne ? clone(j.pages) : clone(j.pages).concat(clone(j.cote || []).map(p => Object.assign(p, {cote: true}))))
     .map(p => Object.assign(p, {elements: (p.elements || []).filter(e => !e.cote)}));   // les éléments mis de côté restent dans l'atelier seulement
+  /* V124.288 : « et » ne restent jamais seuls au bout d'une ligne, ni ? ! : ; */ const typo = t => t.replace(/« /g, '«\u00a0').replace(/ (?=[»?!:;])/g, '\u00a0'); pages.forEach(p => (p.elements || []).forEach(e => { if(typeof e.texte === 'string') e.texte = typo(e.texte); if(e.boite && e.boite.d) ['critere', 'question', 'revele', 'non'].forEach(k => { if(typeof e.boite.d[k] === 'string') e.boite.d[k] = typo(e.boite.d[k]); }); }));
   pages.forEach(p => { p.repartRegles = j.repart || null; const R = p.repart || {}, bl = {}; (p.elements || []).forEach(e => { if(e.type === 'bloc' && R[e.id]) bl[e.bloc] = true; });
     if(p.enigme) p.enigme.repartir = {ou: R, regles: j.repart || null, blocs: bl}; });   // V79 : la répartition de la page, les règles du jeu ; V80 : les blocs placés entiers
   { const APX = {}; Object.values(j.flowEtat && typeof j.flowEtat === 'object' ? j.flowEtat : {}).forEach(E => { const A = E && E.apercu; if(A && A.ou && A.ou.page && A.ou.element && Array.isArray(A.plans) && A.plans.length) APX[A.ou.page + '~' + A.ou.element] = A; });

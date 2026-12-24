@@ -241,7 +241,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.287</p>
+<p class="ver" id="ver">V124.288</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124276"></script>
@@ -1307,7 +1307,7 @@ function rendre0(){
   if(garde && libre && enq && enq.n.scrollTop !== garde) enq.n.scrollTop = garde;
   let bas = 0;   // V43 : une page plus haute que l'écran (un espace l'a allongée, ou tout est en une colonne) : elle défile
   if(!libre && !fen) (p.elements || []).forEach(el => { if(!vus.has(el.id)) return; const m = miseDe(p, el.id); if(!(m.plein && el.type === 'image')) bas = Math.max(bas, (+m.y || 0) + (+m.h || 0)); });
-  scene.classList.toggle('longue', bas > 100.5);
+  scene.classList.toggle('longue', bas > 100.5); { let v = scene.querySelector(':scope > .bas-libre'); if(bas > 100.5 && JEU && JEU.visite && !edition){ if(!v){ v = document.createElement('div'); v.className = 'bas-libre'; v.style.cssText = 'position:absolute;left:0;width:1px;height:66px;pointer-events:none'; } v.style.top = bas + '%'; scene.appendChild(v); } else if(v) v.remove(); }   // V124.288 : de la place, tout en bas, pour le petit plan
   if(ecrit && !noeuds.has(ecrit)) ecrit = null;
   let v = scene.querySelector('.vide');
   if(ATELIER && !vus.size){ if(!v){ v = document.createElement('div'); v.className = 'vide'; scene.appendChild(v); } v.textContent = ''; }   // une page vide : rien d'écrit (Luc, V13 : pas de textes d'explication)
