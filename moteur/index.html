@@ -241,7 +241,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.306</p>
+<p class="ver" id="ver">V124.307</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124276"></script>
@@ -563,7 +563,7 @@ function panoPoser(o, src, sphere, bords, indices, sauts){   // V123.16 : bords 
   let ratio = 2, yaw = 0, pitch = 0, zoom = 1, base = null, glis = null, gl = null, P = null, TT = null;
   const dejaOuverts = () => { if(!gl || !TT || edition) return; const G = gl, L = indices; (Array.isArray(L) ? L : []).forEach(x => { if(x.ouv && ouvEstOuvert(x.id)) ouvPoser(G, x, TT[0], TT[1]); }); };   // V124.292 : ce que le joueur a ouvert le reste
   /* V124.281 : les ronds devant les portes (vers la pièce d'à côté), leur nom au-dessus ; une pièce encore fermée n'en a pas */
-  const sautsVus = () => (Array.isArray(sauts) ? sauts : []).filter(s => !s.piece || !window.Visite || Visite.ouverte(s.piece)), PO = {s: '', n: []}, nommer = () => { const L = edition ? [] : sautsVus().filter(s => s.nom), k = L.map(s => s.vers + s.u).join(); if(k !== PO.s){ PO.s = k; PO.n.forEach(x => x.n.remove()); PO.n = L.map(s => { const n = document.createElement('button'); n.type = 'button'; n.className = 'pano-po'; n.textContent = '→ ' + s.nom; n.addEventListener('pointerdown', ev => ev.stopPropagation()); n.onclick = ev => { ev.stopPropagation(); sauter(s); }; o.n.appendChild(n); return {n, s}; }); } if(!PO.n.length) return; const w = d.clientWidth, h = d.clientHeight, K = Math.tan(75 / zoom * Math.PI / 360), pt = -pitch * Math.PI / 180, yw = yaw * Math.PI / 180, cp = Math.cos(pt), sp = Math.sin(pt), cy = Math.cos(yw), sy = Math.sin(yw);
+  const sautsVus = () => (Array.isArray(sauts) ? sauts : []).filter(s => !s.cache && (!s.piece || !window.Visite || Visite.ouverte(s.piece))), PO = {s: '', n: []}, nommer = () => { const L = edition ? [] : sautsVus().filter(s => s.nom), k = L.map(s => s.vers + s.u).join(); if(k !== PO.s){ PO.s = k; PO.n.forEach(x => x.n.remove()); PO.n = L.map(s => { const n = document.createElement('button'); n.type = 'button'; n.className = 'pano-po'; n.textContent = '→ ' + s.nom; n.addEventListener('pointerdown', ev => ev.stopPropagation()); n.onclick = ev => { ev.stopPropagation(); sauter(s); }; o.n.appendChild(n); return {n, s}; }); } if(!PO.n.length) return; const w = d.clientWidth, h = d.clientHeight, K = Math.tan(75 / zoom * Math.PI / 360), pt = -pitch * Math.PI / 180, yw = yaw * Math.PI / 180, cp = Math.cos(pt), sp = Math.sin(pt), cy = Math.cos(yw), sy = Math.sin(yw);
     PO.n.forEach(({n, s}) => { const q = sautSol(+s.u, +s.v); if(!q){ n.hidden = true; return; } const X = q[0], Y = -.75, Z = q[1], x = X * cy + Z * sy, z2 = -X * sy + Z * cy, y = Y * cp - z2 * sp, z = Y * sp + z2 * cp; if(z > -.05){ n.hidden = true; return; } const px = (x / -z / (K * w / h) + 1) / 2 * w, py = (1 - y / -z / K) / 2 * h; n.hidden = px < 20 || px > w - 20 || py < 20 || py > h - 20; n.style.left = px + 'px'; n.style.top = py + 'px'; }); };
   let sauter = () => false;
   const doigts = new Map(); let pince = null;
@@ -580,11 +580,11 @@ function panoPoser(o, src, sphere, bords, indices, sauts){   // V123.16 : bords 
     const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); return x; };
     P = gl.createProgram();
     gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
-    gl.attachShader(P, sh(gl.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D t;uniform vec2 r;uniform float yw,pt,fv;uniform vec3 sj[10];'
+    gl.attachShader(P, sh(gl.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D t;uniform vec2 r;uniform float yw,pt,fv;uniform vec3 sj[10];float semelle(vec2 e){float y=e.y;float w=y<-.03?mix(.041,.028,smoothstep(-.1,-.03,y)):mix(.028,.051,smoothstep(-.03,.05,y));if(y>.055){float a=(y-.055)/.088;w*=a<1.?sqrt(1.-a*a):0.;}if(y<-.098){float b=(-.098-y)/.046;w*=b<1.?sqrt(1.-b*b):0.;}float x=e.x-.012*smoothstep(-.05,.09,y);return (1.-smoothstep(-.005,.006,abs(x)-w))*step(.001,w)*smoothstep(.002,.008,abs(y+.058));}float pas(vec2 l,float s){l/=s;float m=0.;for(int i=0;i<2;i++){float c=i==0?-1.:1.;vec2 e=vec2(l.x-c*.095,l.y-c*.085);float a=c*.14;e=vec2(e.x*cos(a)-e.y*sin(a),e.x*sin(a)+e.y*cos(a));e.x*=-c;m=max(m,semelle(e));}return m;}'
       + 'void main(){vec2 u=gl_FragCoord.xy/r*2.-1.;float k=tan(fv*.5);vec3 v=normalize(vec3(u.x*k*r.x/r.y,u.y*k,-1.));'
       + 'float cp=cos(pt),sp=sin(pt);v=vec3(v.x,v.y*cp+v.z*sp,-v.y*sp+v.z*cp);float cy=cos(yw),sy=sin(yw);v=vec3(v.x*cy-v.z*sy,v.y,v.x*sy+v.z*cy);'
       + 'float lo=atan(v.x,-v.z),la=asin(clamp(v.y,-1.,1.));vec4 c=texture2D(t,vec2(lo/6.2831853+.5,.5-la/3.1415927));'
-      + 'if(v.y<-.03){vec2 q=vec2(v.x,v.z)*(-1.6/v.y);for(int k=0;k<10;k++){if(sj[k].z>.5){float dd=length(q-sj[k].xy);float an=smoothstep(.1,.045,abs(dd-.42));c.rgb=mix(c.rgb,vec3(1.,.97,.86),an*.92);c.rgb=mix(c.rgb,vec3(1.),smoothstep(.42,.0,dd)*.16*(1.-an));}}}'
+      + 'if(v.y<-.03){vec2 q=vec2(v.x,v.z)*(-1.6/v.y);for(int k=0;k<10;k++){if(sj[k].z>.5){vec2 w=q-sj[k].xy;if(dot(w,w)<1.4){float D=length(sj[k].xy);vec2 av=D>.01?sj[k].xy/D:vec2(0.,1.);vec2 l=vec2(w.x*av.y-w.y*av.x,dot(w,av));float g=clamp(D/2.3,1.,2.2);float m=pas(l,g);float cl=clamp((.17-dot(c.rgb,vec3(.3,.59,.11)))*7.,0.,1.);c.rgb=mix(c.rgb,vec3(.66,.6,.5),max(0.,pas(l,g*1.13)-m)*.45*cl);c.rgb=mix(c.rgb,vec3(.025,.018,.014),m*.74);}}}}'
       + 'gl_FragColor=c;}'));
     gl.linkProgram(P); gl.useProgram(P);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
