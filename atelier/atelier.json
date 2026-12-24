@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-24T23:01:18.550Z",
-  "modifie": "2026-12-24T23:01:16.632Z",
+  "enregistre": "2026-12-24T23:10:37.410Z",
+  "modifie": "2026-12-24T23:10:36.836Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103587,7 +103587,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798152981973
+        "maj": 1798153833197
       }
     },
     {
@@ -106422,7 +106422,15 @@
         "imy25xp1zgb",
         "imy25xp1z31z",
         "imy25xp1z40b",
-        "imy25xp1z788"
+        "imy25xp1z788",
+        "imy261rmx3w61",
+        "imy261rzu1vd2",
+        "imy261sci6xl3",
+        "imy261sp43ft4",
+        "imy262da84i1",
+        "imy262da83l3",
+        "imy262da85p0",
+        "imy262da86tx"
       ],
       "adresse": null,
       "enLigne": null,
@@ -108829,11 +108837,7 @@
                     "plume lune étoile",
                     "PLUME, LUNE, ETOILE",
                     "PLUME, LUNE, ÉTOILE",
-                    "La plume, la lune, l’étoile",
-                    "plume lune girouette",
-                    "plume lune longue-vue",
-                    "encre lune étoile",
-                    "plume lune soleil"
+                    "La plume, la lune, l’étoile"
                   ]
                 },
                 "teinte": "bois",
@@ -109765,17 +109769,11 @@
             "quand": "2026-12-23T22:05:49.828Z"
           },
           "sol": {
-            "s": "dyyh9o",
+            "s": "dnyhkc",
             "ok": false,
-            "manque": "Le troisième mot, « étoile » (ce qui pique le ciel). Rien de ce qu'on voit ou entend ne le donne. Au n° 5, Lise dit « ce qui pique le ciel » en levant le doigt, mais l'image ne montre que son visage et un fond flou de bibliothèque. La girouette en étoile au sommet de la fenêtre, que l'auteur voulait montrer, n'y figure pas. Le n° 3 ne montre pas non plus la fenêtre ronde que Lise devait désigner. ",
-            "contredit": "n° 4 : la fenêtre ronde montre une pleine lune dans un ciel doré de coucher de soleil, alors que le texte lu décrit un lac, des collines, des arbres en fleurs et des oiseaux entre les nuages, et que la page 360° est en plein jour. n° 1 : Lise est au milieu d'une salle de classe (bibliothèques, tables, fenêtre carrée avec longue-vue), pas sur un palier devant la porte du dortoir, et elle ne tient p",
-            "quand": "2026-12-24T22:59:25.606Z",
-            "aussi": [
-              "plume lune girouette",
-              "plume lune longue-vue",
-              "encre lune étoile",
-              "plume lune soleil"
-            ]
+            "manque": "Le joueur doit voir ou entendre que « ce qui veille la nuit » est la lune, et que « ce qui pique le ciel » est l'étoile (la girouette en étoile en haut de la fenêtre). Or le n° 4 montre la lune sans aucune parole, le n° 3 (« quelque chose veille sur la tour toute la nuit, là-haut, dehors ») ne la désigne pas, et le n° 5 montre Lise qui pointe le doigt vers le haut sans que la girouette en étoile a",
+            "contredit": "Le n° 4 montre la lune pleine dans la fenêtre ronde, mais le texte lu décrit « un lac tranquille, des collines, des arbres en fleurs, et des oiseaux qui passent entre les nuages », ce qui contredit le ciel doré et la lune, et la page est étiquetée « Jour ». Le n° 4 montre aussi une lune sur des collines violettes, sans lac, arbres ni oiseaux. Ce n'est pas une autre réponse en soi, mais cela brouil",
+            "quand": "2026-12-24T23:10:06.023Z"
           }
         },
         {
@@ -109867,11 +109865,12 @@
                     "tapisserie du dragon",
                     "la tapisserie",
                     "tapisserie",
-                    "un passage secret",
-                    "le lit vide",
                     "la tapisserie au dragon endormi",
                     "un dragon endormi",
-                    "le dragon qui dort"
+                    "le dragon qui dort",
+                    "la tapisserie au dragon",
+                    "tapisserie au dragon",
+                    "la tapisserie du dragon endormi"
                   ]
                 },
                 "teinte": "bois",
@@ -110009,18 +110008,11 @@
             ]
           },
           "sol": {
-            "s": "9p5imw",
-            "ok": false,
+            "s": "1ch7h56",
+            "ok": true,
             "manque": "",
-            "contredit": "Le parchemin demande « ce que montre Lise au bout du couloir », mais la scène se passe dans un dortoir, sans couloir. Les images n° 1 et n° 6 montrent Lise sans bougie, alors que le texte d'auteur parle d'une bougie. Ces écarts ne changent pas la réponse. L'image n° 4 ne montre pas Lise qui désigne la tapisserie : elle a les bras le long du corps ou les mains près de la taille, et la tapisserie n'",
-            "quand": "2026-12-24T22:59:22.552Z",
-            "aussi": [
-              "un passage secret",
-              "le lit vide",
-              "la tapisserie au dragon endormi",
-              "un dragon endormi",
-              "le dragon qui dort"
-            ]
+            "contredit": "",
+            "quand": "2026-12-24T23:10:03.060Z"
           }
         },
         {
@@ -111852,9 +111844,9 @@
           "sol": {
             "s": "1yeoni6",
             "ok": false,
-            "manque": "Le code 8, 5, 4 ne peut pas se déduire de ce qu'on voit. (1) Pattes : l'image n° 5 ne montre que 5 pattes, les autres sont cachées derrière la toile. Le joueur doit savoir qu'une araignée en a 8, ce que seul l'indice dit, et aucune image n'en montre 8. (2) Chaises du premier rang : l'image n° 8 est censée montrer 4 chaises bien droites devant l'estrade, avec une chaise retournée au fond et un boca",
-            "contredit": "n° 5 : on y voit 5 pattes, pas 8, ce qui pousse vers 5 au lieu de 8. n° 7 : 5 bocaux sur l'étagère, ce qui donne bien 5. n° 8 : beaucoup de chaises (bien plus de 4) autour des tables, sans premier rang isolé de 4 chaises, donc le 4 est contredit. n° 16 : les signes sont lune, étoile, comète, soleil, ce qui est cohérent avec la réponse de l'enseigne. Mais n° 10 et n° 12 montrent Lise au milieu du h",
-            "quand": "2026-12-24T22:59:45.420Z"
+            "manque": "Le code 8, 5, 4 ne peut pas se trouver. Au n° 8, on ne voit pas les chaises du premier rang ni le bocal posé seul sur le bureau, ni la chaise retournée sur l'estrade : c'est une vue large de la classe, avec beaucoup de chaises et de tables. Le joueur ne peut donc pas compter 4 chaises au premier rang ni écarter les éléments « hors place ». Au n° 5, la toile ne montre pas clairement 5 pattes visibl",
+            "contredit": "n° 7 : l'étagère montre 5 bocaux alignés, ce qui est cohérent avec le 5. Mais au n° 8, on voit beaucoup plus de 4 chaises par table et plusieurs rangées, ce qui mène à un autre nombre que 4. Au n° 5, on ne voit que 5 pattes sur l'araignée, ce qui mène à 5 au lieu de 8 si le joueur ne sait pas qu'elle en a 8.",
+            "quand": "2026-12-24T23:10:04.363Z"
           }
         },
         {
@@ -112818,17 +112810,17 @@
             "ordre": "Seul le croquis du 360° dit quel astre va sur quel axe (I soleil, II lune, III étoile) ; aucune autre source ne donne l’ordre.",
             "niveau": "facile"
           },
-          "vu": {
-            "s": "1pkn8nt|172|e-1.png|i-xj-jean-explique-1:images/i-xj-jean-explique-1.png",
-            "dit": "on ne voit pas : Le tableau noir de l'image 360° est entièrement vide : on n'y voit ni l'équation « [lune] + [lune] + [étoile] = 14 », ni la ligne « [soleil] = [étoile] + __ », ni la poussière de craie à essuyer. ; on ne voit pas : Le planétaire de bronze et ses roues en vrac ne sont pas visibles sur le bureau du professeur, qui est vide sur l'image. ; on ne voit pas : Aucun objet des zones à toucher n'apparaît réellement sur l'image : ni l'araignée sous les poutres, ni l'étagère aux bocaux, ni les chaudrons, la cuillère, la balance, la recette tachée, le carnet rouge, le trousseau de clés, le croquis ou la bougie. Le joueur ne peut pas les repérer. ; on ne voit pas : Rien ne justifie le 5 et le 8 de la réponse. On peut seulement deviner les 5 bocaux et les 8 pattes de l'araignée, mais aucun élément visible ou entendu ne dit que ces nombres vont sur une roue du planétaire. ; on ne voit p",
-            "quand": "2026-12-24T06:40:12.029Z"
-          },
           "sol": {
             "s": "1s0magz",
             "ok": true,
             "manque": "",
             "contredit": "",
             "quand": "2026-12-24T22:59:41.491Z"
+          },
+          "vu": {
+            "s": "1pkn8nt|172|e-1.png|i-xj-jean-explique-1:images/i-xj-jean-explique-1.png",
+            "dit": "on ne voit pas : Le tableau noir de l'image 360° est entièrement vide : on n'y voit ni l'équation « [lune] + [lune] + [étoile] = 14 », ni la ligne « [soleil] = [étoile] + __ », ni la poussière de craie à essuyer. ; on ne voit pas : Le planétaire de bronze et ses roues en vrac ne sont pas visibles sur le bureau du professeur, qui est vide sur l'image. ; on ne voit pas : Aucun objet des zones à toucher n'apparaît réellement sur l'image : ni l'araignée sous les poutres, ni l'étagère aux bocaux, ni les chaudrons, la cuillère, la balance, la recette tachée, le carnet rouge, le trousseau de clés, le croquis ou la bougie. Le joueur ne peut pas les repérer. ; on ne voit pas : Rien ne justifie le 5 et le 8 de la réponse. On peut seulement deviner les 5 bocaux et les 8 pattes de l'araignée, mais aucun élément visible ou entendu ne dit que ces nombres vont sur une roue du planétaire. ; on ne voit p",
+            "quand": "2026-12-24T06:40:12.029Z"
           }
         },
         {
@@ -115114,9 +115106,9 @@
           "sol": {
             "s": "5p6pgo",
             "ok": false,
-            "manque": "Rien ne permet de placer Adrien à 20 h 45 ni de savoir que c'est lui l'élève absent : il n'apparaît dans aucune image ni voix (n° 1 à 8). Les indices renvoient à des éléments absents : le programme du bal taché (de quoi ?), la part de gâteau restée dans l'assiette, le gâteau « de la main de quelqu'un » (celui des cuisines ou un autre), la lanterne et son propriétaire. Aucune image ne les montre et",
-            "contredit": "n° 1 et n° 8 : les trois personnages (Jean, Karine, Lise) sont dans la bibliothèque, près du socle, alors que la réponse les place au réfectoire à 20 h 45. Cela concerne un autre moment (21 h), donc ce n'est pas une vraie contradiction, mais rien ne le précise. n° 3 : Jean parle en gros plan devant des étagères et des fenêtres, un décor de bibliothèque, alors qu'il dit être au réfectoire en train ",
-            "quand": "2026-12-24T22:59:55.967Z"
+            "manque": "Rien ne montre ni ne dit que Lise a reçu sa part « de la main de quelqu'un », ni qu'elle gardait l'autre part pour quelqu'un. Le programme du bal taché, le gâteau (de quel gâteau s'agit-il ?), la lanterne et la part restée dans l'assiette n'apparaissent dans aucune vidéo ni image (n° 3, 4, 6, 7). Seul Jean parle d'un élève manquant, sans le nommer. Rien ne désigne donc Adrien, et il n'y a pas non ",
+            "contredit": "Le n° 7 : Lise dit avoir vu « une lanterne filer vers la bibliothèque », ce qui la place ailleurs qu'au gâteau, et rien n'établit que la lanterne n'est pas la sienne. Le n° 3 montre Jean qui coupe le gâteau « des cuisines », alors que son témoignage du n° 4 n'identifie personne. Les plans (n° 9 et n° 10) ne portent aucune étiquette « réfectoire » ni « bibliothèque », et le n° 1 montre Karine, Jean",
+            "quand": "2026-12-24T23:10:14.481Z"
           }
         },
         {
@@ -115214,10 +115206,7 @@
                     "bleu",
                     "bleue",
                     "bleu parfait",
-                    "en bleu",
-                    "vert",
-                    "verte",
-                    "vert clair"
+                    "en bleu"
                   ]
                 },
                 "teinte": "bois",
@@ -115385,16 +115374,11 @@
             ]
           },
           "sol": {
-            "s": "vgltu8",
+            "s": "y48d65",
             "ok": false,
-            "manque": "La couleur de la potion d'Adrien. Elle devrait apparaître en bleu sur l'image n° 4 (gros plan du chaudron d'Adrien), et aucune voix ne la donne. Le dialogue n'évoque que la pincée d'étoile et les neuf tours de cuillère. L'image n° 6 est la recette de Lise, pas celle d'Adrien, et elle ne donne aucune couleur de potion. Rien ne montre que le chaudron de l'image n° 4 est celui d'Adrien, ni qu'il cont",
-            "contredit": "Image n° 4 : le chaudron montre une potion VERTE, avec des bulles claires, et non bleue, lisse et brillante. Image n° 6 : la recette porte des taches vertes, et non de la mousse qui déborde. Image n° 5 : Lise est seule face à nous, sans chaudron qui déborde, et sa recette n'est pas dans ses mains. Image n° 2 : Adrien est de face, la main dans les cheveux, et ne verse rien dans son chaudron.",
-            "quand": "2026-12-24T22:59:51.366Z",
-            "aussi": [
-              "vert",
-              "verte",
-              "vert clair"
-            ]
+            "manque": "La couleur de la potion d'Adrien n'apparaît nulle part. Au n° 4, le chaudron d'Adrien est montré de près, mais sa potion est verte, et non bleue. Aucun audio ne donne la couleur, et la recette n° 6 ne montre que des taches vertes.",
+            "contredit": "n° 4 : la potion du chaudron d'Adrien est clairement verte (liquide vert avec des bulles), ce qui mène le joueur à répondre « vert » au lieu de « bleu ». Le n° 6 montre aussi des gouttes et des taches vertes.",
+            "quand": "2026-12-24T23:10:10.097Z"
           }
         },
         {
@@ -116510,9 +116494,9 @@
           "sol": {
             "s": "x80wri",
             "ok": false,
-            "manque": "Les deux nombres effacés par la tache. Le joueur doit voir le professeur lever un doigt (ou le nombre de pincées) quand il parle d'étoile : le n° 4 ne montre que ses deux mains ouvertes, sans doigt levé. Il doit aussi voir la cuillère posée près du chaudron d'Adrien, qui garde le compte des tours : le n° 7 ne montre pas la cuillère, seulement son profil et son écharpe, et le n° 5 ne montre ni la c",
-            "contredit": "n° 4 : le professeur n'est pas sévère et ne lève aucun doigt, il explique calmement, les deux mains ouvertes, et porte une cape à bordure et broche dorées, alors que le texte parle d'une cape sombre sans broche. n° 3 : le professeur n'est pas de profil face à Lise et ne tend pas la main vers une balance, il est debout à côté d'elle, face caméra, un doigt levé, et aucune balance n'est visible. n° 1",
-            "quand": "2026-12-24T23:00:06.725Z"
+            "manque": "Les deux nombres cachés par la tache ne sont jamais montrés. Au n° 4, le professeur Jean ne lève aucun doigt : il ouvre les deux mains, et la voix dit seulement « pas une pincée de plus ». Au n° 5, Adrien tourne en comptant « six, sept, huit » (voix), mais aucune image ne montre la cuillère posée à côté de son chaudron ni le tour supplémentaire (n° 7 est un gros plan de profil, sans cuillère). Auc",
+            "contredit": "n° 4 : les deux mains ouvertes, sans doigt levé, ne donnent aucun nombre d'étoiles. n° 2 : le papier montre « 3 plumes de hibou » et « 7 gouttes de rosée », et les deux taches vertes remplacent les lignes de la pincée d'étoile et des tours de cuillère. Les textes écrits diffèrent aussi des images : le texte dit « neuf tours », tandis que Lise dit qu'Adrien a tourné « une fois de plus » après huit.",
+            "quand": "2026-12-24T23:10:15.605Z"
           }
         },
         {
@@ -117611,13 +117595,6 @@
             "s": "mh85dj|140|mages/imy14y9w2va.webp|imy16f02e78w:images/imy16f02e78w.webp",
             "dit": "on ne voit pas : Rien n'indique au joueur qu'il faut le pignon de 12 dents plutôt que celui de 10 ou de 14 : la page 3 du carnet, « Le pignon », n'a qu'un titre, sans dessin ni nombre de dents. ; on ne voit pas : La page 2 du carnet, « La grand-mère », n'a qu'un titre, sans image ni texte : elle ne donne aucune information exploitable. ; on ne voit pas : Dans le 360° de la bibliothèque, on ne voit pas d'oiseau de laiton : rien n'apparaît sur le haut des étagères, ni ailleurs, en taille lisible sur un téléphone. ; on ne voit pas : Dans le 360° de la salle commune, la manivelle noircie de suie n'est pas identifiable : le petit objet au pied de la cheminée est trop petit et indistinct pour qu'on y reconnaisse une manivelle. ; on ne voit pas : Aucune image ni aucun texte ne montre où trouver le cylindre à picots ni à quoi il ressemble, ni comment chaque pièce s'emboîte (le carnet ne montre q",
             "quand": "2026-12-24T08:33:39.821Z"
-          },
-          "sol": {
-            "s": "jvitcv",
-            "ok": false,
-            "manque": "Le plateau de velours avec les pièces de la boîte à musique (et l'oiseau que remplace le coin de page) devrait apparaître dans une image ou vidéo numérotée : il n'y en a aucun. La seule image (n° 1) montre Lise qui chuchote, sans velours, sans pièces, sans oiseau. Le carnet de Karine (le « compte des dents ») et les 360° sont censés être fouillables, on leur fait confiance. Mais l'énigme demande d",
-            "contredit": "La première image montre une salle de pierre avec une porte en bois, une lanterne et des meubles, mais ni cheminée, ni bûches, ni feu, ni bibliothèque. Cela ne confirme pas « le feu de la salle commune » du texte. L'image n° 1 montre Lise qui chuchote en main devant la bouche, alors que le texte la fait soupirer et parler normalement.",
-            "quand": "2026-12-24T23:00:01.829Z"
           }
         },
         {
@@ -118746,17 +118723,17 @@
             ],
             "quand": "2026-12-24T14:06:29.988Z"
           },
-          "vu": {
-            "s": "1i9an30.91x7x4|156|xj-karine-pensif-1.png|imy1ix7793la:images/imy1ix7793la.webp|gize6iw",
-            "dit": "on ne voit pas : La grande horloge du hall n'apparaît nulle part sur l'image 360° : on ne voit ni cadran, ni aiguilles, ni cloches, alors que le joueur doit la régler sur 8 h 15 puis y jouer la mélodie.",
-            "quand": "2026-12-24T14:05:52.955Z"
-          },
           "sol": {
             "s": "izbc64",
             "ok": true,
             "manque": "",
             "contredit": "",
             "quand": "2026-12-24T23:00:07.613Z"
+          },
+          "vu": {
+            "s": "1i9an30.91x7x4|156|xj-karine-pensif-1.png|imy1ix7793la:images/imy1ix7793la.webp|gize6iw",
+            "dit": "on ne voit pas : La grande horloge du hall n'apparaît nulle part sur l'image 360° : on ne voit ni cadran, ni aiguilles, ni cloches, alors que le joueur doit la régler sur 8 h 15 puis y jouer la mélodie.",
+            "quand": "2026-12-24T14:05:52.955Z"
           }
         },
         {
@@ -119822,10 +119799,7 @@
                     "il se remet de travers",
                     "il penche",
                     "penche",
-                    "il se penche",
-                    "il est droit",
-                    "il reste droit",
-                    "il se redresse"
+                    "il se penche"
                   ]
                 },
                 "teinte": "bois",
@@ -120020,18 +119994,6 @@
                 "qui": "Lise",
                 "dit": "Gaspard fait le malin. Ne le laisse pas gagner !"
               }
-            ]
-          },
-          "sol": {
-            "s": "roxamy",
-            "ok": false,
-            "manque": "Le moment où le professeur Jean s'éloigne et où le cadre de Gaspard penche tout seul derrière lui (n° 3). L'image n° 3 montre bien Lise de loin, mais pas le professeur qui s'éloigne vers nous ni un cadre visiblement penché. Aucune image ne montre non plus Gaspard de travers dans son cadre (n° 4 et n° 5), ni le professeur qui part sans se retourner.",
-            "contredit": "n° 2 : le professeur Jean est de face, au milieu du couloir, et ne touche pas au cadre. Il n'est pas en train de le redresser, et ses lunettes ne se voient pas. n° 3 : on voit Lise au fond près de la porte, pas le professeur qui s'éloigne, et les cadres sont droits. n° 4 : Lise est au fond, loin du portrait, et ne lui fait pas face. n° 5 : le cadre est penché, mais le portrait est celui d'un homme",
-            "quand": "2026-12-24T23:00:13.749Z",
-            "aussi": [
-              "il est droit",
-              "il reste droit",
-              "il se redresse"
             ]
           }
         },
@@ -121598,13 +121560,6 @@
                 "dit": "Tout le monde parle en même temps, ici. Recommencez !"
               }
             ]
-          },
-          "sol": {
-            "s": "v87n26",
-            "ok": false,
-            "manque": "L'ordre des portraits le long du couloir, de l'escalier jusqu'à la petite porte du bout, n'est pas montré. Le n° 4 devait glisser de portrait en portrait, mais il ne montre qu'un couloir avec des portes, des rideaux et Lise au fond, sans aucun portrait identifiable. Rien n'indique non plus où se trouvent la Dame au hibou, le Vieux Jardinier, le Mage barbu et la Petite Reine. Les nos 3 et 6 ne mont",
-            "contredit": "Le n° 1 ne montre aucun portrait de Gaspard près de l'escalier, et Lise n'est pas face à lui : elle est loin, au fond, devant une grande porte. Le n° 2 montre Lise en gros plan qui regarde ailleurs, pas vers un cadre. Le n° 3 montre Gaspard sans clin d'œil ni penché hors de son cadre, et le n° 6 montre le même portrait immobile, sans clin d'œil. Le n° 5 montre une grande porte à trois ferrures noi",
-            "quand": "2026-12-24T23:00:20.963Z"
           }
         },
         {
@@ -122411,13 +122366,6 @@
                 "dit": "La poussière du grenier se repose, toujours aussi tranquille."
               }
             ]
-          },
-          "sol": {
-            "s": "zdp7cm",
-            "ok": false,
-            "manque": "",
-            "contredit": "La lucarne est violette, avec des lattes en croix, au n° 6, et en bois brun clair au n° 7, alors que le texte du n° 7 la décrit comme « la même, fermée ». Le cadrage n'est pas non plus identique : le n° 6 est de face avec un plancher en lattes, le n° 7 montre des chevrons et un sol en dalles.",
-            "quand": "2026-12-24T23:00:22.722Z"
           }
         },
         {
@@ -123205,13 +123153,6 @@
                 "dit": "Les bougies vacillent. On dirait qu’elles rient doucement."
               }
             ]
-          },
-          "sol": {
-            "s": "1fvqgrb",
-            "ok": false,
-            "manque": "Les quatre bougies, leur hauteur et leur couleur : le joueur doit les comparer pour les ranger de la plus petite à la plus grande. Elles devraient apparaître sur la poutre dans l'image n° 2 (et n° 1). Or aucune image ne les montre : les n° 1, 2, 3 et 5 présentent la même vue du grenier de jour (fenêtre, bibliothèque, bannière bleue, malles), sans poutre ni bougies. La vidéo demandée par l'indice e",
-            "contredit": "n° 1, 2, 3 et 5 : le grenier est éclairé en plein jour, avec un paysage visible par la fenêtre, alors que le texte annonce une nuit, un rayon de lune et des bougies allumées. n° 3 : la malle n'est pas montrée en gros plan avec un cadenas à molettes de couleur, on voit une pièce entière avec deux petites malles empilées, une malle basse et une bibliothèque. Le cadenas du téléphone a des gemmes (ver",
-            "quand": "2026-12-24T23:00:21.512Z"
           }
         },
         {
@@ -124493,19 +124434,6 @@
                 "dit": "Le miroir te fait une grimace. C’est sa façon de dire : encore."
               }
             ]
-          },
-          "sol": {
-            "s": "6b8z4x",
-            "ok": false,
-            "manque": "L'image n° 5 (le miroir doré qui s'illumine et vibre) ne montre aucun son ni mouvement du cadre qui fasse penser à une sonnerie, et aucune voix ni aucun bruit ne dit que le miroir sonne ou tinte : l'audio s'arrête à n° 4 et rien n'est dit sur la fin. Le joueur ne peut donc pas voir ni entendre « il sonne ». De plus, la scène finale prévue (n° 6, Karine tourne la tête vers le miroir surpris) n'est ",
-            "contredit": "n° 5 montre un miroir isolé dans une pièce de briques, qui brille avec des traits de lumière et des ondes de chaque côté ; ce n'est pas la galerie. Les traits et ondes évoquent plutôt une lumière qui rayonne ou vibre qu'une sonnerie. n° 6 ne montre aucun miroir qui brille, seulement Karine parlant dans le couloir.",
-            "quand": "2026-12-24T23:00:28.918Z",
-            "aussi": [
-              "il brille",
-              "il s'illumine",
-              "il vibre",
-              "il s'allume"
-            ]
           }
         },
         {
@@ -125558,12 +125486,7 @@
             "ok": true,
             "manque": "",
             "contredit": "",
-            "quand": "2026-12-24T23:00:33.957Z",
-            "aussi": [
-              "globe de cristal",
-              "sphère de cristal",
-              "une boule magique"
-            ]
+            "quand": "2026-12-24T23:00:33.957Z"
           }
         },
         {
@@ -126333,13 +126256,6 @@
                 "dit": "Ah, le cinéma ! Moi aussi, je m’endors au milieu."
               }
             ]
-          },
-          "sol": {
-            "s": "ln148g",
-            "ok": false,
-            "manque": "Les images n° 3, 4 et 6 devraient montrer, dans la boule de cristal, le match revu : Adrien sur son balai qui attrape chaque balle orange, la main gauche contre l'oreille avec le bout de son écharpe violette. Or ces vignettes ne montrent que le professeur Jean et Lise sur le terrain, en vue large (n° 3) ou rapprochée (n° 4, 6). On n'y voit ni boule de cristal, ni Adrien, ni balle, ni main gauche, ",
-            "contredit": "n° 2 : le professeur ne tient aucune boule de cristal allumée, alors que le texte du dessinateur la décrit. Il a la main droite levée, ouverte, et la main gauche sur la hanche. Ses lunettes sont rondes, pas rectangulaires (n° 2 et 7). n° 5 : Lise sourit, les bras croisés, le regard levé. Elle ne fixe pas la boule, les sourcils froncés. n° 7 : le professeur sourit, fait un clin d'œil et pointe du d",
-            "quand": "2026-12-24T23:00:38.194Z"
           }
         },
         {
@@ -127235,12 +127151,7 @@
                     "la directrice",
                     "directrice Karine",
                     "la directrice Karine",
-                    "madame Karine",
-                    "Adrien",
-                    "La femme à la cape verte",
-                    "La femme en cape",
-                    "La professeure",
-                    "La sorcière"
+                    "madame Karine"
                   ]
                 },
                 "teinte": "laiton",
@@ -127391,20 +127302,6 @@
                 "qui": "Lise",
                 "dit": "Bouchez-vous les oreilles et réessayez !"
               }
-            ]
-          },
-          "sol": {
-            "s": "183nmu7",
-            "ok": false,
-            "manque": "",
-            "contredit": "Les images ne correspondent pas tout à fait au descriptif de l'auteur : en n° 6, Karine reste à l'intérieur de la serre, debout près de la grande porte du fond. On ne la voit pas sortir ni refermer la porte, et aucune image ne montre la porte de l'extérieur. En n° 4 et n° 5, il n'y a pas de tasse de thé. En n° 7, le cadenas est posé sur une fenêtre à petits carreaux, sans loquet ni porte vitrée, e",
-            "quand": "2026-12-24T23:00:50.681Z",
-            "aussi": [
-              "Adrien",
-              "La femme à la cape verte",
-              "La femme en cape",
-              "La professeure",
-              "La sorcière"
             ]
           }
         },
@@ -128181,13 +128078,6 @@
                 "dit": "Mon message est patient. Il vous attendra."
               }
             ]
-          },
-          "sol": {
-            "s": "5vskfv",
-            "ok": false,
-            "manque": "Le message codé : des signes gravés (formes de la grille) qui donneraient l'heure, et que le joueur devrait déchiffrer avec la grille de l'image n° 4. Aucune image ne montre ces signes. Le n° 4 montre seulement la grille, sans message. La vidéo où Karine boit son thé n'existe pas : on voit Karine songeuse (n° 2), les mains jointes (n° 3), droite (n° 5), mais jamais avec une tasse. Le n° 1 devrait ",
-            "contredit": "n° 1, n° 3, n° 5 et n° 6 : aucune grille à la craie n'est visible sur le mur (pierre nue, fenêtres, étagères), alors que le texte prévoit une grille cadrée en entier (n° 3), à côté de Karine (n° 5), ou effacée (n° 6). n° 3 : Karine joint les mains, elle ne tend pas la main vers une grille. n° 5 : elle n'a pas de chiffon et il n'y a pas de grille à côté d'elle. n° 6 : elle sourit, les mains jointes",
-            "quand": "2026-12-24T23:00:51.405Z"
           }
         },
         {
@@ -128979,13 +128869,6 @@
                 "dit": "Adrien se retourne. Personne. Vous l’avez échappé belle."
               }
             ]
-          },
-          "sol": {
-            "s": "1erdtvm",
-            "ok": false,
-            "manque": "L'ordre des cachettes (grand rideau rouge, armure, grande horloge, statue du hibou) n'apparaît ni dans le texte, ni dans les voix, ni sur les images. Les 5 images ne montrent que le dortoir ; aucun couloir, aucune cachette, aucun palier ni escalier du grenier. La vidéo « On le suit » à revoir, citée par l'indice 2, où la lanterne passerait devant chaque cachette l'une après l'autre, n'existe pas p",
-            "contredit": "n° 1 : Adrien est de dos et son écharpe violette n'est pas visible. n° 3 : l'écharpe violette est portée par le petit garçon de face, les bras croisés, et Lise est debout à droite, loin de la porte et bien visible, alors que le texte la dit immobile dans l'ombre près de la porte. n° 4 : Lise fait un geste de chuchotement, la main près de la bouche, et non un doigt sur les lèvres. n° 5 : la porte e",
-            "quand": "2026-12-24T23:00:58.235Z"
           }
         },
         {
@@ -129363,8 +129246,7 @@
                   "reponses": [
                     "ADRIEN",
                     "Adrien",
-                    "adrien",
-                    "minuit"
+                    "adrien"
                   ]
                 },
                 "teinte": "bois",
@@ -130016,10 +129898,7 @@
             "ok": true,
             "manque": "",
             "contredit": "",
-            "quand": "2026-12-24T23:00:59.502Z",
-            "aussi": [
-              "minuit"
-            ]
+            "quand": "2026-12-24T23:00:59.502Z"
           }
         },
         {
@@ -130812,13 +130691,6 @@
                 "dit": "Même moi, je m’y perds, et pourtant c’est mon histoire !"
               }
             ]
-          },
-          "sol": {
-            "s": "awdtr3",
-            "ok": false,
-            "manque": "Le moment « La malle ouverte » n'est cité dans aucune voix. Adrien ne parle que du bal et du grenier (n° 2) et de l'été dans la valise (n° 3). La rentrée n'est pas évoquée non plus (le n° 4 n'est qu'une plainte de l'écharpe, sans repère temporel). Le joueur n'a donc aucun moyen de savoir qu'il faut placer « La malle ouverte » et « La rentrée » dans la suite. Seule la page « La comptine de l'écharp",
-            "contredit": "Les images ne montrent pas ce que l'auteur annonçait. Aux n° 1 à 5 on ne voit pas Karine assise derrière son bureau face à Adrien qui tient l'écharpe. Au n° 1, Karine est debout dans l'encadrement de la porte, au fond, et Adrien est de dos près du bureau. Au n° 2, Adrien se gratte la tête, sans écharpe dans les mains (elle est autour de son cou). Au n° 3, il fait un geste de confidence (main près ",
-            "quand": "2026-12-24T23:01:09.194Z"
           }
         },
         {
@@ -131606,13 +131478,6 @@
                 "dit": "Une promesse se recolle avec patience. Prenez votre temps."
               }
             ]
-          },
-          "sol": {
-            "s": "mo9ik4",
-            "ok": false,
-            "manque": "Le texte de la promesse d'Adrien, qui tient sur une seule ligne et sert à recoller le milieu du puzzle. L'indice dit de regarder la vidéo où Adrien la lit à voix haute juste avant que l'écharpe la déchire. Aucune image ni aucune voix ne la donne. Au n° 2, Adrien est de dos et ne dit rien. Au n° 3, seule l'écharpe parle (« Oups ! »). Au n° 4, les morceaux ne portent que de petits traits, sans mots ",
-            "contredit": "Le n° 1 montre Adrien et Lise debout à droite, loin du bureau, et Karine seule assise à gauche. Le texte de l'auteur les place devant le bureau. Le n° 2 montre Adrien de dos devant la cheminée, alors que l'auteur le décrit face à nous et tendant un parchemin. Aucune image ne montre un parchemin ni la lecture de la promesse. Au n° 4, il n'y a que six morceaux, dont trois sans aucun trait et trois a",
-            "quand": "2026-12-24T23:01:06.581Z"
           }
         },
         {
@@ -131870,12 +131735,7 @@
             "ok": true,
             "manque": "",
             "contredit": "",
-            "quand": "2026-12-24T23:01:02.221Z",
-            "aussi": [
-              "Elle fait un clin d'œil",
-              "Elle cligne de l'œil",
-              "Elle fait un clin d'œil à Adrien"
-            ]
+            "quand": "2026-12-24T23:01:02.221Z"
           }
         },
         {
@@ -131901,9 +131761,9 @@
             {
               "type": "texte",
               "style": "normal",
-              "texte": "Ils ont contribué à ce jeu\n\nLes voix, la musique et les sons\nLes voix : 45 enregistrements, avec ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nLes images et les vidéos\nLes dessins : créés avec ChatGPT (OpenAI)\n\nLes dessins, les voix et la musique ont été réalisés avec l’aide de l’intelligence artificielle.",
+              "texte": "Ils ont contribué à ce jeu\n\nLes voix, la musique et les sons\nLes voix : 45 enregistrements, avec ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nLes dessins\nPeints avec ChatGPT (OpenAI)\n\nLes dessins, les voix et la musique ont été réalisés avec l’aide de l’intelligence artificielle.",
               "credits": "auto",
-              "creditsTexte": "Ils ont contribué à ce jeu\n\nLes voix, la musique et les sons\nLes voix : 45 enregistrements, avec ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nLes images et les vidéos\nLes dessins : créés avec ChatGPT (OpenAI)\n\nLes dessins, les voix et la musique ont été réalisés avec l’aide de l’intelligence artificielle.",
+              "creditsTexte": "Ils ont contribué à ce jeu\n\nLes voix, la musique et les sons\nLes voix : 45 enregistrements, avec ElevenLabs\n« Le Sceau de l’Éveil — à partir de 8 s » : musique créée avec Gemini (Google), une intelligence artificielle\n\nLes dessins\nPeints avec ChatGPT (OpenAI)\n\nLes dessins, les voix et la musique ont été réalisés avec l’aide de l’intelligence artificielle.",
               "id": "e-cr-liste-mxto6gco65"
             },
             {
@@ -132148,13 +132008,6 @@
                 "dit": "On ne va pas dormir dehors ! Encore un essai."
               }
             ]
-          },
-          "sol": {
-            "s": "1fpcakx",
-            "ok": false,
-            "manque": "Le joueur doit pouvoir compter, dans l'image de la grille, les hiboux perchés, les grimoires envolés, les lanternes allumées et les clés, dans l'ordre de la comptine. Les hiboux (3) et les grimoires (2) sont visibles sur l'image de la page. Aucune lanterne allumée n'apparaît nulle part : pas sur la grille, ni sur le cadenas seul (n° 1), qui n'a aucun élément à compter. Le nombre attendu, 5, n'est ",
-            "contredit": "La comptine demande les lanternes en troisième position (réponse attendue : 5), mais l'image de la page n'en montre aucune, donc 0. Le troisième chiffre ne peut donc pas être 5. Les trois autres chiffres concordent : 3 hiboux, 2 grimoires, 4 clés. Le cadenas affiche 2 5 8 1 à l'écran, ce qui n'est qu'une position de départ. Le cadenas n° 1 est vide, sans chiffres.",
-            "quand": "2026-12-24T23:01:15.507Z"
           }
         }
       ],
@@ -138904,61 +138757,6 @@
       "chantiers": [
         {
           "blanc": true,
-          "id": "chmy2049kk",
-          "titre": "Le portrait de Sire Gaspard au mur",
-          "etapes": [
-            {
-              "id": "etmy2049kk0",
-              "sorte": "objet",
-              "ou": "Le couloir des portraits",
-              "nom": "",
-              "demande": "Accroche le portrait de Sire Gaspard à la place exacte d’un des trois tableaux déjà au mur : il le couvre entièrement, même taille, même hauteur (à hauteur des yeux), même cadre de bois sombre, jamais doré brillant. Pas à la place d’un des quatre portraits de « Les portraits bavards » (la Dame au hibou, le Vieux Jardinier, le Mage barbu, la Petite Reine). La peinture montre en buste un chevalier moustachu au sourire farceur, avec un plumet rouge sur son chapeau. Le cadre est légèrement de travers, bien à plat contre le mur, sans rien devant, visible sur les photos du couloir et dans son 360°. Quand le joueur le touche, il lit : « Sire Gaspard, trois cents ans de blagues… et toujours de travers. »",
-              "etat": "fait",
-              "cote": "le mur où sont accrochés les trois tableaux",
-              "faute": "",
-              "deb": 1798143363555,
-              "dit": "J’accroche Sire Gaspard **à la place du tableau 2**, sur le mur de droite (y 6,6 → 7,4). Sur ta photo, c’est le cadre clair à mi-couloir, juste avant la petite table. Il est un peu plus large que l’ancien tableau, pour le couvrir en entier même penché. Les quatre portraits de « Les portraits bavards » ne sont pas encore posés ici, donc rien n’est caché et leur ordre reste libre. Gaspard est le seu ✓ posé et peint : Portrait de Sire Gaspard",
-              "duree": 96,
-              "cout": 0.304
-            },
-            {
-              "id": "etmy2049kk1",
-              "sorte": "brouillons",
-              "ou": "",
-              "nom": "",
-              "demande": "",
-              "etat": "fait",
-              "faute": "",
-              "deb": 1798145596440,
-              "dit": "✓ 37 images refaites, dans 38 vidéos",
-              "duree": 261,
-              "cout": 0
-            },
-            {
-              "id": "etmy206t15ub9dy",
-              "ou": "Le couloir des portraits",
-              "nom": "",
-              "demande": "x",
-              "etat": "fait",
-              "sorte": "lieu",
-              "prix": 0.5,
-              "faute": "",
-              "deb": 1798145858139,
-              "dit": "⚠ il reste : « Portrait de Sire Gaspard » Sire Gaspard est un dessin vectoriel plat aux aplats vifs et propres (chapeau prune, armure grise, visage rose), sans coups de pinceau ni vieillissement, alors qu’il doit être une vieille huile sombre ; il tranche nettement avec le portrait voisin, plus foncé. ; « Portrait de Sire Gaspard » Vu de près, un rectangle beige clair dépasse tout autour du cadre doré, comme u · corrigé : Je refais Sire Gaspard en vieille huile, comme son voisin : fond brun sombre, vernis jauni, fines craquelures, visage et cuirasse modelés, couleurs sourdes. Le cadre devient un noyer foncé sculpté, usé aux angles. Il gar ; Je remplace l’ancien Sire Gaspard par un nouveau dessin de base à sa place, sur le mur de droite, pour qu’il cache entièrement l’ancien tableau à l’ovale blanc. Le dessin est préparé pour une vieille huile, avec une vrai",
-              "duree": 237,
-              "cout": 0.548
-            }
-          ],
-          "etat": "fait",
-          "quand": "2026-12-24T20:15:40.916Z",
-          "ratees": 0,
-          "annonce": 0.3,
-          "budget": 0.7,
-          "vuA": 1798145858139,
-          "par": "2gzpughu"
-        },
-        {
-          "blanc": true,
           "id": "chmy204ac3",
           "titre": "Une règle nouvelle, vérifiée partout",
           "etapes": [
@@ -140032,139 +139830,209 @@
               "ou": "",
               "nom": "Le grenier",
               "demande": "x",
-              "etat": "attente",
+              "etat": "fait",
               "sorte": "nuit",
               "cible": [
                 "ch-xl-le-grenier"
               ],
               "prix": 0,
               "faute": "",
-              "deb": 1798152674750
+              "deb": 1798153301069,
+              "dit": "✓ ses 4 côtés, lanternes allumées, nuit aux fenêtres (gratuit) ; une vidéo passe à la nuit",
+              "duree": 14,
+              "cout": 0
             },
             {
               "id": "etmy24rw18i0u52",
               "ou": "",
               "nom": "Les témoins du bal",
               "demande": "x",
-              "etat": "attente",
+              "etat": "fait",
               "sorte": "decorv",
               "cible": [
                 "vmxzs849zfd"
               ],
-              "prix": 0
+              "prix": 0,
+              "faute": "",
+              "deb": 1798153315751,
+              "dit": "✓ elle est à jour",
+              "duree": 1,
+              "cout": 0
             },
             {
               "id": "etmy24rw18r9boy",
               "ou": "",
               "nom": "Les grimoires se réveillent",
               "demande": "x",
-              "etat": "attente",
+              "etat": "fait",
               "sorte": "decorv",
               "cible": [
                 "vmxztqscc2ue"
               ],
-              "prix": 0
+              "prix": 0,
+              "faute": "",
+              "deb": 1798153316747,
+              "dit": "✓ elle est à jour",
+              "duree": 1,
+              "cout": 0
             },
             {
               "id": "etmy24s7upkklnz",
               "ou": "",
               "nom": "Les mandragores chantent",
               "demande": "x",
-              "etat": "attente",
+              "etat": "fait",
               "sorte": "decorv",
               "cible": [
                 "vmxzualuq4pk"
               ],
-              "prix": 0
+              "prix": 0,
+              "faute": "",
+              "deb": 1798153317869,
+              "dit": "✓ elle est à jour",
+              "duree": 1,
+              "cout": 0
             },
             {
               "id": "etmy24s7upbozl4",
               "ou": "",
               "nom": "Le code de la serre",
               "demande": "x",
-              "etat": "attente",
+              "etat": "fait",
               "sorte": "decorv",
               "cible": [
                 "vmxzumk8528l"
               ],
-              "prix": 0
+              "prix": 0,
+              "faute": "",
+              "deb": 1798153319000,
+              "dit": "✓ elle est à jour",
+              "duree": 1,
+              "cout": 0
             },
             {
               "id": "etmy25b0c9974u6",
               "ou": "",
               "nom": "Le secret avoué",
               "demande": "x",
-              "etat": "attente",
+              "etat": "fait",
               "sorte": "decorv",
               "cible": [
                 "vmxzv6tx17lm"
               ],
-              "prix": 0
+              "prix": 0,
+              "faute": "",
+              "deb": 1798153320324,
+              "dit": "✓ elle est à jour",
+              "duree": 1,
+              "cout": 0
             },
             {
               "id": "etmy25ghxdrfgwl",
               "ou": "",
               "nom": "Derrière la tapisserie",
               "demande": "x",
-              "etat": "attente",
+              "etat": "fait",
               "sorte": "decorv",
               "cible": [
                 "vmxzrwtxq2a"
               ],
-              "prix": 0
+              "prix": 0,
+              "faute": "",
+              "deb": 1798153321633,
+              "dit": "✓ elle est à jour",
+              "duree": 1,
+              "cout": 0
             },
             {
               "id": "etmy25ghxdawnov",
               "ou": "",
               "nom": "Le couloir la nuit du bal",
               "demande": "x",
-              "etat": "attente",
+              "etat": "fait",
               "sorte": "decorv",
               "cible": [
                 "vmxzt9k5e4ch"
               ],
-              "prix": 0
+              "prix": 0,
+              "faute": "",
+              "deb": 1798153322791,
+              "dit": "✓ elle est à jour",
+              "duree": 1,
+              "cout": 0
             },
             {
               "id": "etmy25ob4ll3cg6",
               "ou": "",
               "nom": "Minuit à la tour Comète",
               "demande": "x",
-              "etat": "attente",
+              "etat": "fait",
               "sorte": "decorv",
               "cible": [
                 "vmxzrub7k1g4"
               ],
-              "prix": 0
+              "prix": 0,
+              "faute": "",
+              "deb": 1798153323815,
+              "dit": "✓ elle est à jour",
+              "duree": 1,
+              "cout": 0
             },
             {
               "id": "etmy25ob4l570lv",
               "ou": "",
               "nom": "Le carnet de Lise",
               "demande": "x",
-              "etat": "attente",
+              "etat": "fait",
               "sorte": "decorv",
               "cible": [
                 "vmxzu8ht51gt"
               ],
-              "prix": 0
+              "prix": 0,
+              "faute": "",
+              "deb": 1798153324905,
+              "dit": "✓ elle est à jour",
+              "duree": 1,
+              "cout": 0
             },
             {
               "id": "etmy25ob4lskz3r",
               "ou": "",
               "nom": "On le suit",
               "demande": "x",
-              "etat": "attente",
+              "etat": "fait",
               "sorte": "decorv",
               "cible": [
                 "vmxzuqol2146"
               ],
-              "prix": 0
+              "prix": 0,
+              "faute": "",
+              "deb": 1798153326026,
+              "dit": "✓ elle est à jour",
+              "duree": 1,
+              "cout": 0
+            },
+            {
+              "id": "etmy2621ijyc7ig",
+              "ou": "",
+              "nom": "Les quatre bougies",
+              "demande": "x",
+              "etat": "fait",
+              "sorte": "decorv",
+              "cible": [
+                "vmxztocl97ie"
+              ],
+              "prix": 0,
+              "faute": "",
+              "deb": 1798153327114,
+              "dit": "✓ 4 images refaites (gratuit)",
+              "duree": 13,
+              "cout": 0
             }
           ],
-          "etat": "pause",
+          "etat": "fait",
           "quand": "2026-12-24T22:19:16.185Z",
-          "vuA": 1798152674750,
+          "vuA": 1798153327114,
           "par": "2gzpughu",
           "ratees": 0
         },
@@ -140609,6 +140477,30 @@
           "vuA": 1798153156500,
           "par": "2gzpughu",
           "ratees": 0
+        },
+        {
+          "blanc": true,
+          "id": "chmy26caby",
+          "titre": "La réponse de chaque énigme se trouve vraiment",
+          "etapes": [
+            {
+              "id": "etmy26c9kuvp2mb",
+              "ou": "",
+              "nom": "",
+              "demande": "x",
+              "etat": "encours",
+              "sorte": "soluble",
+              "prix": 0.6,
+              "faute": "",
+              "deb": 1798153794821
+            }
+          ],
+          "etat": "marche",
+          "quand": "2026-12-24T23:09:52.846Z",
+          "annonce": 0.6,
+          "budget": 1,
+          "vuA": 1798153794821,
+          "par": "2gzpughu"
         }
       ],
       "pochette": {
@@ -184476,7 +184368,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-24T23:01:16.632Z",
+      "maj": "2026-12-24T23:10:36.836Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -184624,7 +184516,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798152982863,
+        "maj": 1798153834649,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -198307,7 +198199,8 @@
       "sha": "6b2b694402ce5c4d090c8d0d258c92e3f66ac044",
       "chapitre": "ch-xl-le-dortoir",
       "vignette": "images/imy25o1uo3kq3-v.webp",
-      "blender": true
+      "blender": true,
+      "bvu": 1
     },
     {
       "id": "imy25o27i7p04",
@@ -198317,7 +198210,8 @@
       "sha": "87d68fdf7514b232a8d7ae8c04e2ce8addde9586",
       "chapitre": "ch-xl-le-dortoir",
       "vignette": "images/imy25o27i7p04-v.webp",
-      "blender": true
+      "blender": true,
+      "bvu": 1
     },
     {
       "id": "i-xl-le-grenier-1",
@@ -198820,6 +198714,50 @@
         }
       ],
       "indices": []
+    },
+    {
+      "id": "imy261rmx3w61",
+      "nom": "Le grenier — 1. Le fond — Bougies",
+      "type": "photo",
+      "fichier": "images/imy261rmx3w61.webp",
+      "sha": "ed0c730229d7a66b8e425d0e024ed057802e3ccf",
+      "chapitre": "ch-xl-le-grenier",
+      "vignette": "images/imy261rmx3w61-v.webp",
+      "blender": true,
+      "bvu": 1
+    },
+    {
+      "id": "imy261rzu1vd2",
+      "nom": "Le grenier — 2. Le côté droit — Bougies",
+      "type": "photo",
+      "fichier": "images/imy261rzu1vd2.webp",
+      "sha": "c3722f4706cf854852ddd3480b3f815c6a668807",
+      "chapitre": "ch-xl-le-grenier",
+      "vignette": "images/imy261rzu1vd2-v.webp",
+      "blender": true,
+      "bvu": 1
+    },
+    {
+      "id": "imy261sci6xl3",
+      "nom": "Le grenier — 3. Le côté de l’entrée — Bougies",
+      "type": "photo",
+      "fichier": "images/imy261sci6xl3.webp",
+      "sha": "c95e4f5759005c22e573cc5ad3ed5d5b12fbd42f",
+      "chapitre": "ch-xl-le-grenier",
+      "vignette": "images/imy261sci6xl3-v.webp",
+      "blender": true,
+      "bvu": 1
+    },
+    {
+      "id": "imy261sp43ft4",
+      "nom": "Le grenier — 4. Le côté gauche — Bougies",
+      "type": "photo",
+      "fichier": "images/imy261sp43ft4.webp",
+      "sha": "02ddf70b165396ba1073abcac5dff98f562853f8",
+      "chapitre": "ch-xl-le-grenier",
+      "vignette": "images/imy261sp43ft4-v.webp",
+      "blender": true,
+      "bvu": 1
     },
     {
       "id": "i-xl-le-hall-1",
@@ -216936,10 +216874,10 @@
       "type": "video",
       "fichier": "",
       "sha": null,
-      "affiche": "images/imy1q5zwm7l3.webp",
-      "shaAffiche": "bb07a78d71ccb0a967646dd0614a5de1c7eca1ff",
+      "affiche": "images/imy262da85p0.webp",
+      "shaAffiche": "1ecf6a9da7ff119ab32850efa97ec8824e5a2a22",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imy1q5zwm7l3-v.webp",
+      "vignette": "images/imy262da85p0-v.webp",
       "bd": {
         "flow": false,
         "action": "",
@@ -216952,15 +216890,15 @@
         "sous": true,
         "fond": "",
         "fondVol": 0.35,
-        "maj": "my25wtfo",
+        "maj": "my262kx7",
         "salle": "ch-xl-le-grenier",
-        "amb": "",
+        "amb": "Bougies",
         "ajout": "",
         "genre": "enquete",
         "att": "plu6xlah",
         "attIA": "plt3f7zp",
         "obj": {},
-        "objMaj": "my25wtfo",
+        "objMaj": "my262kx7",
         "relu": "",
         "decor": {},
         "gens": [],
@@ -217004,7 +216942,7 @@
         "plans": [
           {
             "id": "plt3f7zp",
-            "image": "imy1q5o771lq",
+            "image": "imy262da84i1",
             "image2": "",
             "vu": "Le grenier vide, de nuit ; au fond, la vieille malle fermée sous la poutre et ses quatre bougies",
             "qui": "",
@@ -217026,13 +216964,13 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy1d5u6w6o4|images/imy1d5u6w6o4.webp",
+            "srcs": "imy261rmx3w61|images/imy261rmx3w61.webp",
             "net": 2,
             "prov": 2
           },
           {
             "id": "pld6g07i",
-            "image": "imy1q5u4r6i5",
+            "image": "imy262da83l3",
             "image2": "",
             "vu": "La poutre avec les quatre bougies allumées, toutes entières dans l’image, bien séparées, leurs petites flammes qui dansent",
             "qui": "",
@@ -217054,13 +216992,13 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy1d5u6w6o4|images/imy1d5u6w6o4.webp",
+            "srcs": "imy261rmx3w61|images/imy261rmx3w61.webp",
             "net": 2,
             "prov": 2
           },
           {
             "id": "plu6xlah",
-            "image": "imy1q5zwm7l3",
+            "image": "imy262da85p0",
             "image2": "",
             "vu": "La malle en entier, avec un peu de mur autour, son gros cadenas à molettes de couleur au milieu",
             "qui": "",
@@ -217082,7 +217020,7 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy1d5u6w6o4|images/imy1d5u6w6o4.webp",
+            "srcs": "imy261rmx3w61|images/imy261rmx3w61.webp",
             "net": 2,
             "prov": 2
           },
@@ -217120,7 +217058,7 @@
           },
           {
             "id": "plkf40qg",
-            "image": "imy25wp8m50y",
+            "image": "imy262da86tx",
             "image2": "",
             "vu": "Le grenier de nuit en entier, la poussière qui flotte dans le rayon de lune ; une petite voix chantonne au loin, hors de l’image, puis s’éteint",
             "qui": "Le conteur",
@@ -217142,7 +217080,7 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy1d5u6w6o4|images/imy1d5u6w6o4.webp",
+            "srcs": "imy261rmx3w61|images/imy261rmx3w61.webp",
             "net": 2,
             "prov": 2
           }
@@ -217434,14 +217372,14 @@
             "perime": false,
             "verif": "",
             "m273": 1,
+            "peint": "imy251b7r25b",
             "ex": {},
             "srcs": "imy24rlh851q1|images/imy24rlh851q1.webp",
             "croquis": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1536 1024\" width=\"1024\" height=\"683\"><defs><radialGradient id=\"bg\" cx=\"50%\" cy=\"40%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#7a5434\"/><stop offset=\"0.6\" stop-color=\"#3a2516\"/><stop offset=\"1\" stop-color=\"#140b06\"/></radialGradient><radialGradient id=\"gl\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#ffd27a\" stop-opacity=\"0.85\"/><stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"cv\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e8503f\"/><stop offset=\"1\" stop-color=\"#7a1410\"/></linearGradient><linearGradient id=\"pg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff6de\"/><stop offset=\"1\" stop-color=\"#d6be93\"/></linearGradient><linearGradient id=\"fl\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3b3029\"/><stop offset=\"1\" stop-color=\"#16110d\"/></linearGradient><linearGradient id=\"nw\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#0d1a3a\"/><stop offset=\"1\" stop-color=\"#26406e\"/></linearGradient><radialGradient id=\"ir\" cx=\"40%\" cy=\"35%\" r=\"60%\"><stop offset=\"0\" stop-color=\"#f2b640\"/><stop offset=\"1\" stop-color=\"#8a4a0c\"/></radialGradient></defs><rect width=\"1536\" height=\"1024\" fill=\"url(#bg)\"/><path d=\"M0 150H1536M0 260H1536M0 370H1536M0 480H1536M0 590H1536M0 700H1536M0 810H1536M330 150V260M560 150V260M800 150V260M1040 150V260M450 260V370M680 260V370M920 260V370M1160 260V370M330 370V480M1040 370V480M1270 370V480M450 480V590M1160 480V590M330 590V700M1040 590V700M450 700V810M920 700V810\" stroke=\"#120904\" stroke-width=\"6\" opacity=\"0.45\"/><rect y=\"850\" width=\"1536\" height=\"174\" fill=\"url(#fl)\"/><path d=\"M0 930H1536M300 850L220 1024M768 850V1024M1236 850L1316 1024\" stroke=\"#0b0806\" stroke-width=\"5\" opacity=\"0.6\"/><rect width=\"1536\" height=\"70\" fill=\"#4a2c16\"/><rect y=\"62\" width=\"1536\" height=\"14\" fill=\"#2c1a0c\"/><path d=\"M70 540V340A100 100 0 0 1 270 340V540Z\" fill=\"url(#nw)\" stroke=\"#3a2412\" stroke-width=\"14\"/><path d=\"M170 245V540M70 410H270\" stroke=\"#3a2412\" stroke-width=\"8\"/><circle cx=\"215\" cy=\"320\" r=\"22\" fill=\"#f4ecc8\" opacity=\"0.9\"/><path d=\"M40 230C90 330 80 470 60 560L30 560Z M300 230C250 330 260 470 280 560L310 560Z\" fill=\"#2e4f86\"/><rect x=\"1330\" y=\"170\" width=\"206\" height=\"680\" fill=\"#4a2a14\"/><path d=\"M1330 330H1536M1330 500H1536M1330 670H1536\" stroke=\"#2c1a0c\" stroke-width=\"14\"/><g fill=\"#6b2a1a\"><rect x=\"1350\" y=\"215\" width=\"26\" height=\"110\"/><rect x=\"1382\" y=\"225\" width=\"22\" height=\"100\" fill=\"#3d4a24\"/><rect x=\"1410\" y=\"210\" width=\"30\" height=\"115\" fill=\"#5a3a1c\"/><rect x=\"1446\" y=\"230\" width=\"24\" height=\"95\"/><rect x=\"1350\" y=\"385\" width=\"30\" height=\"110\" fill=\"#283a5a\"/><rect x=\"1386\" y=\"395\" width=\"24\" height=\"100\"/><rect x=\"1416\" y=\"380\" width=\"28\" height=\"115\" fill=\"#5a3a1c\"/><rect x=\"1352\" y=\"560\" width=\"26\" height=\"105\" fill=\"#5a3a1c\"/><rect x=\"1384\" y=\"570\" width=\"30\" height=\"95\"/></g><circle cx=\"1150\" cy=\"180\" r=\"190\" fill=\"url(#gl)\"/><path d=\"M1150 70V120\" stroke=\"#1b120a\" stroke-width=\"6\"/><path d=\"M1115 120H1185L1175 225H1125Z\" fill=\"#ffcf6a\" stroke=\"#2a1a0c\" stroke-width=\"8\"/><path d=\"M1150 120V225\" stroke=\"#2a1a0c\" stroke-width=\"6\"/><ellipse cx=\"768\" cy=\"930\" rx=\"300\" ry=\"40\" fill=\"#000\" opacity=\"0.4\"/><g transform=\"translate(768 500) rotate(-6)\"><path d=\"M250 -270C370 -430 490 -400 560 -310C460 -330 360 -290 265 -225Z\" fill=\"url(#pg)\" stroke=\"#a88a5c\" stroke-width=\"4\"/><path d=\"M262 -235C380 -360 480 -340 540 -270\" fill=\"none\" stroke=\"#a88a5c\" stroke-width=\"3\"/><path d=\"M-250 -260C-380 -420 -500 -380 -560 -290C-460 -310 -360 -270 -255 -215Z\" fill=\"url(#pg)\" stroke=\"#a88a5c\" stroke-width=\"4\"/><path d=\"M-260 -225C-380 -350 -480 -330 -540 -260\" fill=\"none\" stroke=\"#a88a5c\" stroke-width=\"3\"/><rect x=\"200\" y=\"-296\" width=\"72\" height=\"592\" rx=\"10\" fill=\"url(#pg)\"/><path d=\"M215 -280V280M232 -280V280M249 -280V280\" stroke=\"#b9a072\" stroke-width=\"3\"/><rect x=\"-270\" y=\"-318\" width=\"80\" height=\"636\" rx=\"18\" fill=\"#6a110d\"/><rect x=\"-245\" y=\"-310\" width=\"480\" height=\"620\" rx=\"24\" fill=\"url(#cv)\" stroke=\"#4a0a07\" stroke-width=\"8\"/><rect x=\"-200\" y=\"-268\" width=\"392\" height=\"536\" rx=\"14\" fill=\"none\" stroke=\"#e8b84a\" stroke-width=\"8\"/><g fill=\"#e8b84a\"><path d=\"M-245 -310H-185L-245 -250Z\"/><path d=\"M235 -310H175L235 -250Z\"/><path d=\"M-245 310H-185L-245 250Z\"/><path d=\"M235 310H175L235 250Z\"/></g><ellipse cx=\"-5\" cy=\"-80\" rx=\"112\" ry=\"96\" fill=\"#fffaf0\" stroke=\"#3a0806\" stroke-width=\"8\"/><circle cx=\"-5\" cy=\"-60\" r=\"54\" fill=\"url(#ir)\"/><circle cx=\"-5\" cy=\"-60\" r=\"26\" fill=\"#1a0c06\"/><circle cx=\"12\" cy=\"-74\" r=\"11\" fill=\"#fff\"/><path d=\"M-122 -80C-122 -220 112 -220 112 -80C55 -112 -65 -112 -122 -80Z\" fill=\"#b02a1e\" stroke=\"#3a0806\" stroke-width=\"8\"/><path d=\"M-130 -230Q-10 -300 120 -240\" fill=\"none\" stroke=\"#3a0806\" stroke-width=\"16\" stroke-linecap=\"round\"/><path d=\"M-170 110Q-5 290 160 100Q-5 160 -170 110Z\" fill=\"#3a0806\" stroke=\"#3a0806\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M-150 118Q-5 155 140 110L128 135Q-5 170 -138 140Z\" fill=\"#fff\"/><ellipse cx=\"-5\" cy=\"205\" rx=\"55\" ry=\"26\" fill=\"#e46a6a\"/><circle cx=\"-150\" cy=\"40\" r=\"30\" fill=\"#ff8a7a\" opacity=\"0.5\"/><circle cx=\"140\" cy=\"35\" r=\"30\" fill=\"#ff8a7a\" opacity=\"0.5\"/></g><g fill=\"#ffe08a\"><path d=\"M380 230l12 28 28 12-28 12-12 28-12-28-28-12 28-12z\"/><path d=\"M1180 520l9 21 21 9-21 9-9 21-9-21-21-9 21-9z\"/><path d=\"M420 700l8 18 18 8-18 8-8 18-8-18-18-8 18-8z\"/></g></svg>",
             "quoi": "Le grimoire rouge bat des pages, tout fier.",
             "livre": "",
             "tient": "",
-            "net": 2,
-            "peint": "imy251b7r25b"
+            "net": 2
           },
           {
             "id": "plak49db",
@@ -224926,14 +224864,14 @@
             "perime": false,
             "verif": "",
             "m273": 1,
+            "peint": "imy24zw5x1hx",
             "ex": {},
             "srcs": "imy20v8tw76e|images/imy20v8tw76e.webp",
             "croquis": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1536 1024\" width=\"1024\" height=\"683\"><rect width='1536' height='1024' fill='#6b4a2b'/><rect x='90' y='60' width='1356' height='904' fill='#4a2e18'/><rect x='120' y='80' width='640' height='864' fill='#e8d6a8'/><path d='M776 80 L840 80 L820 140 L850 210 L815 290 L855 370 L820 450 L860 540 L818 620 L852 700 L815 790 L845 870 L820 944 L776 944 Z' fill='#e8d6a8'/><line x1='768' y1='80' x2='768' y2='944' stroke='#8a6a3e' stroke-width='6'/><g data-net='encre'><text x='440' y='170' font-size='46' text-anchor='middle' font-family='serif'>Registre des légendes</text><text x='440' y='250' font-size='34' text-anchor='middle' font-family='serif'>Le hibou d’or de la tour Comète</text></g><g stroke='#7a5a35' stroke-width='5'><line x1='190' y1='320' x2='690' y2='320'/><line x1='190' y1='380' x2='690' y2='380'/><line x1='190' y1='440' x2='660' y2='440'/><line x1='190' y1='500' x2='690' y2='500'/><line x1='190' y1='560' x2='620' y2='560'/><line x1='190' y1='620' x2='690' y2='620'/><line x1='190' y1='680' x2='640' y2='680'/><line x1='190' y1='740' x2='690' y2='740'/><line x1='190' y1='800' x2='560' y2='800'/></g><path d='M960 200 L1110 180 L1130 260 L1080 320 L970 300 Z' fill='#e2cf9c'/><path d='M1180 470 L1330 440 L1360 560 L1220 590 Z' fill='#e2cf9c'/><path d='M940 650 L1060 620 L1110 730 L1000 780 L930 720 Z' fill='#e2cf9c'/><path d='M1240 760 L1360 740 L1380 830 L1270 860 Z' fill='#e2cf9c'/><g stroke='#7a5a35' stroke-width='4'><line x1='990' y1='230' x2='1090' y2='220'/><line x1='1200' y1='500' x2='1320' y2='480'/><line x1='960' y1='690' x2='1060' y2='670'/></g></svg>",
             "quoi": "Un vieux registre en cuir ouvert, vu bien d’au-dessus, à plat sur un bureau en bois. La page de gauche est couverte d’écriture ancienne ; la page de droite a été arrachée, il ne reste qu’une bande déchirée près de la reliure. Des morceaux de papier déchirés, avec quelques lignes d’écriture, sont éparpillés à droite sur le bureau. Les mains de Karine tiennent les bords de la couverture.",
             "livre": "Le registre des légendes",
             "tient": "Karine",
-            "net": 2,
-            "peint": "imy24zw5x1hx"
+            "net": 2
           },
           {
             "id": "plucysmv",
@@ -231110,7 +231048,8 @@
       "fichier": "images/imy1q5o771lq.webp",
       "sha": "bb07a78d71ccb0a967646dd0614a5de1c7eca1ff",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imy1q5o771lq-v.webp"
+      "vignette": "images/imy1q5o771lq-v.webp",
+      "ecarte": true
     },
     {
       "id": "imy1q5u4r6i5",
@@ -231119,7 +231058,8 @@
       "fichier": "images/imy1q5u4r6i5.webp",
       "sha": "bb07a78d71ccb0a967646dd0614a5de1c7eca1ff",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imy1q5u4r6i5-v.webp"
+      "vignette": "images/imy1q5u4r6i5-v.webp",
+      "ecarte": true
     },
     {
       "id": "imy1q5zwm7l3",
@@ -231128,7 +231068,8 @@
       "fichier": "images/imy1q5zwm7l3.webp",
       "sha": "bb07a78d71ccb0a967646dd0614a5de1c7eca1ff",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imy1q5zwm7l3-v.webp"
+      "vignette": "images/imy1q5zwm7l3-v.webp",
+      "ecarte": true
     },
     {
       "id": "imy1q64zmua",
@@ -236538,8 +236479,7 @@
       "fichier": "images/imy24zw5x1hx.webp",
       "sha": "ab1996dc77f6aa9de3d0aff514c1f375f4622b2d",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imy24zw5x1hx-v.webp",
-      "remis": 1798152971203
+      "vignette": "images/imy24zw5x1hx-v.webp"
     },
     {
       "id": "imy251b7r25b",
@@ -236548,8 +236488,7 @@
       "fichier": "images/imy251b7r25b.webp",
       "sha": "966e32460ed44244553f93de57e86127dc5c8438",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imy251b7r25b-v.webp",
-      "remis": 1798152971210
+      "vignette": "images/imy251b7r25b-v.webp"
     },
     {
       "id": "imy2541nw5ty",
@@ -236997,9 +236936,8 @@
       "type": "photo",
       "fichier": "images/imy25v2ak7ng.webp",
       "sha": "397de8634bea3bbf991381429801c77b016fe882",
-      "vignette": "images/imy25v2ak7ng-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25v2ak7ng-v.webp"
     },
     {
       "id": "imy25v4gt2fi",
@@ -237007,9 +236945,8 @@
       "type": "photo",
       "fichier": "images/imy25v4gt2fi.webp",
       "sha": "29ea1d6190870ae48ddc17933378813cf79a6dc9",
-      "vignette": "images/imy25v4gt2fi-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25v4gt2fi-v.webp"
     },
     {
       "id": "imy25v4gu3iz",
@@ -237017,9 +236954,8 @@
       "type": "photo",
       "fichier": "images/imy25v4gu3iz.webp",
       "sha": "1b44a89bd82e3dc18e3b52a159293b0ba9fbc5cd",
-      "vignette": "images/imy25v4gu3iz-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25v4gu3iz-v.webp"
     },
     {
       "id": "imy25v4gu7e7",
@@ -237027,9 +236963,8 @@
       "type": "photo",
       "fichier": "images/imy25v4gu7e7.webp",
       "sha": "e03c8404371bf3955419213f18bc8c3e6cbc6c5f",
-      "vignette": "images/imy25v4gu7e7-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25v4gu7e7-v.webp"
     },
     {
       "id": "imy25v4gu2t",
@@ -237037,9 +236972,8 @@
       "type": "photo",
       "fichier": "images/imy25v4gu2t.webp",
       "sha": "faec6eb80bf95dd837837c327debdc60bea0b002",
-      "vignette": "images/imy25v4gu2t-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25v4gu2t-v.webp"
     },
     {
       "id": "imy25vmhj4q6",
@@ -237047,9 +236981,8 @@
       "type": "photo",
       "fichier": "images/imy25vmhj4q6.webp",
       "sha": "a60d2579c54dbc2078c485cf4690eac5436a2bc1",
-      "vignette": "images/imy25vmhj4q6-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25vmhj4q6-v.webp"
     },
     {
       "id": "imy25vmhj3ii",
@@ -237057,9 +236990,8 @@
       "type": "photo",
       "fichier": "images/imy25vmhj3ii.webp",
       "sha": "98c51c1a36784e5aeb9706588c73700daa50e9b3",
-      "vignette": "images/imy25vmhj3ii-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25vmhj3ii-v.webp"
     },
     {
       "id": "imy25vmhj42v",
@@ -237067,9 +236999,8 @@
       "type": "photo",
       "fichier": "images/imy25vmhj42v.webp",
       "sha": "a4ea0a23200b45dbba001335af433d2ef880e056",
-      "vignette": "images/imy25vmhj42v-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25vmhj42v-v.webp"
     },
     {
       "id": "imy25vmhj18k",
@@ -237077,9 +237008,8 @@
       "type": "photo",
       "fichier": "images/imy25vmhj18k.webp",
       "sha": "9286ee494575cdb05a5f7aba7454cd48e3d6990d",
-      "vignette": "images/imy25vmhj18k-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25vmhj18k-v.webp"
     },
     {
       "id": "imy25vmhj2ah",
@@ -237087,9 +237017,8 @@
       "type": "photo",
       "fichier": "images/imy25vmhj2ah.webp",
       "sha": "d6f87b1183fdcad3daf618ad023d77e819b1ab1e",
-      "vignette": "images/imy25vmhj2ah-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25vmhj2ah-v.webp"
     },
     {
       "id": "imy25vytwqv",
@@ -237097,9 +237026,8 @@
       "type": "photo",
       "fichier": "images/imy25vytwqv.webp",
       "sha": "53d26972fe5a4ec100fafc87e21e489b3cd6583c",
-      "vignette": "images/imy25vytwqv-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25vytwqv-v.webp"
     },
     {
       "id": "imy25w51f2am",
@@ -237107,9 +237035,8 @@
       "type": "photo",
       "fichier": "images/imy25w51f2am.webp",
       "sha": "f23ae64939d4627f71a0c606ae5e1d7aae1162d6",
-      "vignette": "images/imy25w51f2am-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25w51f2am-v.webp"
     },
     {
       "id": "imy25wdf74ey",
@@ -237117,9 +237044,8 @@
       "type": "photo",
       "fichier": "images/imy25wdf74ey.webp",
       "sha": "3dee80e54b0e7e08a951b96b775d014e741f6d84",
-      "vignette": "images/imy25wdf74ey-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25wdf74ey-v.webp"
     },
     {
       "id": "imy25wdf776b",
@@ -237127,9 +237053,8 @@
       "type": "photo",
       "fichier": "images/imy25wdf776b.webp",
       "sha": "793f4d6588acbd5b42ce063d4f506f7b8cb81ecd",
-      "vignette": "images/imy25wdf776b-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25wdf776b-v.webp"
     },
     {
       "id": "imy25wdf73zw",
@@ -237137,9 +237062,8 @@
       "type": "photo",
       "fichier": "images/imy25wdf73zw.webp",
       "sha": "6cf8e9e09f1a093aeb2efda71fe48ecf4d455ce9",
-      "vignette": "images/imy25wdf73zw-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25wdf73zw-v.webp"
     },
     {
       "id": "imy25wdf73ih",
@@ -237147,9 +237071,8 @@
       "type": "photo",
       "fichier": "images/imy25wdf73ih.webp",
       "sha": "012d94ac94ff17599b979a7b07a140abbff94c3c",
-      "vignette": "images/imy25wdf73ih-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25wdf73ih-v.webp"
     },
     {
       "id": "imy25wdf7mx",
@@ -237157,9 +237080,8 @@
       "type": "photo",
       "fichier": "images/imy25wdf7mx.webp",
       "sha": "2663e3d1696197859cc6009e04c84745b6878ef8",
-      "vignette": "images/imy25wdf7mx-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25wdf7mx-v.webp"
     },
     {
       "id": "imy25wdf75kj",
@@ -237167,9 +237089,8 @@
       "type": "photo",
       "fichier": "images/imy25wdf75kj.webp",
       "sha": "c2f6a7abad10eb1d2563362476200a57b65b5764",
-      "vignette": "images/imy25wdf75kj-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25wdf75kj-v.webp"
     },
     {
       "id": "imy25wp8m50y",
@@ -237177,9 +237098,9 @@
       "type": "photo",
       "fichier": "images/imy25wp8m50y.webp",
       "sha": "bb07a78d71ccb0a967646dd0614a5de1c7eca1ff",
-      "vignette": "images/imy25wp8m50y-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25wp8m50y-v.webp",
+      "ecarte": true
     },
     {
       "id": "imy25ww65ry",
@@ -237187,9 +237108,8 @@
       "type": "photo",
       "fichier": "images/imy25ww65ry.webp",
       "sha": "f5f6a896434c121576d253e60a867795454e5822",
-      "vignette": "images/imy25ww65ry-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25ww65ry-v.webp"
     },
     {
       "id": "imy25ww65436",
@@ -237197,9 +237117,8 @@
       "type": "photo",
       "fichier": "images/imy25ww65436.webp",
       "sha": "b7c5cba3f76103632dd11f960518e4a300471d69",
-      "vignette": "images/imy25ww65436-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25ww65436-v.webp"
     },
     {
       "id": "imy25ww655yt",
@@ -237207,9 +237126,8 @@
       "type": "photo",
       "fichier": "images/imy25ww655yt.webp",
       "sha": "f874557b623137b3bfeb59678a834bd8f16abf26",
-      "vignette": "images/imy25ww655yt-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25ww655yt-v.webp"
     },
     {
       "id": "imy25x6j858r",
@@ -237217,9 +237135,8 @@
       "type": "photo",
       "fichier": "images/imy25x6j858r.webp",
       "sha": "34bb9a2c58a966995b693e06298511d6a6065318",
-      "vignette": "images/imy25x6j858r-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25x6j858r-v.webp"
     },
     {
       "id": "imy25x6j81h1",
@@ -237227,9 +237144,8 @@
       "type": "photo",
       "fichier": "images/imy25x6j81h1.webp",
       "sha": "35608b2b1672c5d66ea66bd6cadcfedfc8bac9ce",
-      "vignette": "images/imy25x6j81h1-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25x6j81h1-v.webp"
     },
     {
       "id": "imy25x6j85w6",
@@ -237237,9 +237153,8 @@
       "type": "photo",
       "fichier": "images/imy25x6j85w6.webp",
       "sha": "df32b77113fa41f2c1ac1bbdce1e02e1f1c4c026",
-      "vignette": "images/imy25x6j85w6-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25x6j85w6-v.webp"
     },
     {
       "id": "imy25x6j83da",
@@ -237247,9 +237162,8 @@
       "type": "photo",
       "fichier": "images/imy25x6j83da.webp",
       "sha": "ece56df4a66952906960a6761eba8f9a4d7cb659",
-      "vignette": "images/imy25x6j83da-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25x6j83da-v.webp"
     },
     {
       "id": "imy25x6j81yf",
@@ -237257,9 +237171,8 @@
       "type": "photo",
       "fichier": "images/imy25x6j81yf.webp",
       "sha": "0dc60fdc89765235dfacb24bacd0285c034e2175",
-      "vignette": "images/imy25x6j81yf-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25x6j81yf-v.webp"
     },
     {
       "id": "imy25xp1z6ov",
@@ -237267,9 +237180,8 @@
       "type": "photo",
       "fichier": "images/imy25xp1z6ov.webp",
       "sha": "5baa404ea897a0d84dfc93cd8b1371aea599c14a",
-      "vignette": "images/imy25xp1z6ov-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25xp1z6ov-v.webp"
     },
     {
       "id": "imy25xp1z2lr",
@@ -237277,9 +237189,8 @@
       "type": "photo",
       "fichier": "images/imy25xp1z2lr.webp",
       "sha": "03b40cd9b82b424d92181af2c4333a3a1d22b179",
-      "vignette": "images/imy25xp1z2lr-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25xp1z2lr-v.webp"
     },
     {
       "id": "imy25xp1zgb",
@@ -237287,9 +237198,8 @@
       "type": "photo",
       "fichier": "images/imy25xp1zgb.webp",
       "sha": "89a0eedd67f03150c2d3360f4621a2a6b9316985",
-      "vignette": "images/imy25xp1zgb-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25xp1zgb-v.webp"
     },
     {
       "id": "imy25xp1z31z",
@@ -237297,9 +237207,8 @@
       "type": "photo",
       "fichier": "images/imy25xp1z31z.webp",
       "sha": "87ddc2eca7199a69b3466355b9bcd74ca2338015",
-      "vignette": "images/imy25xp1z31z-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25xp1z31z-v.webp"
     },
     {
       "id": "imy25xp1z40b",
@@ -237307,9 +237216,8 @@
       "type": "photo",
       "fichier": "images/imy25xp1z40b.webp",
       "sha": "a9cda1a34ce720df3b9214a2799e5e47894025f2",
-      "vignette": "images/imy25xp1z40b-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25xp1z40b-v.webp"
     },
     {
       "id": "imy25xp1z788",
@@ -237317,9 +237225,44 @@
       "type": "photo",
       "fichier": "images/imy25xp1z788.webp",
       "sha": "2857573d28c458aca7416ba2119dfd94aa6e90a2",
-      "vignette": "images/imy25xp1z788-v.webp",
       "chapitre": "chmxs62dge5i0",
-      "source": "ChatGPT (GPT Image)"
+      "vignette": "images/imy25xp1z788-v.webp"
+    },
+    {
+      "id": "imy262da84i1",
+      "nom": "Les quatre bougies — plan 1",
+      "type": "photo",
+      "fichier": "images/imy262da84i1.webp",
+      "sha": "1ecf6a9da7ff119ab32850efa97ec8824e5a2a22",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imy262da84i1-v.webp"
+    },
+    {
+      "id": "imy262da83l3",
+      "nom": "Les quatre bougies — plan 2",
+      "type": "photo",
+      "fichier": "images/imy262da83l3.webp",
+      "sha": "1ecf6a9da7ff119ab32850efa97ec8824e5a2a22",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imy262da83l3-v.webp"
+    },
+    {
+      "id": "imy262da85p0",
+      "nom": "Les quatre bougies — plan 3",
+      "type": "photo",
+      "fichier": "images/imy262da85p0.webp",
+      "sha": "1ecf6a9da7ff119ab32850efa97ec8824e5a2a22",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imy262da85p0-v.webp"
+    },
+    {
+      "id": "imy262da86tx",
+      "nom": "Les quatre bougies — plan 5",
+      "type": "photo",
+      "fichier": "images/imy262da86tx.webp",
+      "sha": "1ecf6a9da7ff119ab32850efa97ec8824e5a2a22",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imy262da86tx-v.webp"
     },
     {
       "id": "imy1vbrfr6no",
@@ -266792,7 +266735,10 @@
   "serreV": 1,
   "tailleV": 1,
   "etroitV": 2,
-  "vAtelier": 156500,
+  "versV": 1,
+  "peintV": 1,
+  "fauxV": 1,
+  "vAtelier": 156600,
   "lecons": [
     "D'un plan à l'autre, chaque personnage, costume, objet et meuble doit garder la même apparence et la même place, d'après les vraies photos du lieu. Celui qui parle doit être assez proche pour qu'on lise son visage, et tourné vers celui à qui il s'adresse, avec",
     "Chaque plan doit montrer les personnages dans la posture demandée (assis, debout), à la même place d'un plan à l'autre, tournés vers celui à qui ils parlent ; et un objet vivant doit être le même objet, dans le style du jeu, porté par son propriétaire et filmé",
@@ -274935,7 +274881,5 @@
       "v116": true,
       "v117": true
     }
-  },
-  "versV": 1,
-  "peintV": 1
+  }
 }
