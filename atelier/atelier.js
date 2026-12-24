@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 156100;
+const V_ATELIER = 156200;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1047,6 +1047,7 @@ function completer0(p){
   if(!p || typeof p !== 'object') return o;
   // les anciens ateliers (V8 et avant) contenaient l'essai « L'Héritage Valmont » : on n'en reprend rien
   if(p.format !== 3) return o;
+  Object.keys(p).forEach(k => { if(/^[a-z0-9]{2,12}V$/.test(k) && typeof p[k] === 'number') o[k] = p[k]; });   // V124.322 : les marques « déjà fait une fois » (insV, tailleV…) se perdaient à la réouverture, et l'atelier refaisait les mêmes images
   o.vAtelier = +p.vAtelier || 0; if(Array.isArray(p.lecons)) o.lecons = p.lecons.map(String).slice(-40);   // V124.270 : ce que l'atelier a appris
   o.enregistre = p.enregistre || null; o.modifie = p.modifie || null; o.idees = typeof p.idees === 'string' ? p.idees : '';
   o.images = (tableau(p.images) || o.images).map(normImage);
