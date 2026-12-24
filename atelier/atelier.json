@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-23T23:49:02.591Z",
-  "modifie": "2026-12-23T23:49:01.430Z",
+  "enregistre": "2026-12-24T00:29:47.643Z",
+  "modifie": "2026-12-24T00:29:46.082Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -107671,7 +107671,7 @@
                     }
                   ]
                 },
-                "teinte": "fer",
+                "teinte": "bois",
                 "fini": "rien",
                 "jeu": "chiffres",
                 "sol": [],
@@ -108800,7 +108800,7 @@
                     0
                   ]
                 },
-                "teinte": "or",
+                "teinte": "bois",
                 "jeu": "chiffres",
                 "sol": [],
                 "n": 4
@@ -108841,7 +108841,7 @@
                     }
                   ]
                 },
-                "teinte": "or",
+                "teinte": "bois",
                 "jeu": "chiffres",
                 "sol": [],
                 "n": 3
@@ -113136,6 +113136,11 @@
                 "n": 1,
                 "comme": "La balance à potions"
               }
+            },
+            {
+              "id": "emy0qivd34tt",
+              "type": "image",
+              "image": "imxzkxfraiq"
             }
           ],
           "mises": {
@@ -113253,6 +113258,15 @@
                 "h": 62.98,
                 "z": 9,
                 "lv": 94
+              },
+              "emy0qivd34tt": {
+                "x": 27,
+                "y": 36.06,
+                "l": 46,
+                "h": 31.88,
+                "z": 10,
+                "ix": 41.5,
+                "iy": 51.1
               }
             },
             "pc": {
@@ -113362,6 +113376,13 @@
                 "l": 15.05,
                 "h": 34.92,
                 "z": 9
+              },
+              "emy0qivd34tt": {
+                "x": 41,
+                "y": 30.4,
+                "l": 18,
+                "h": 43.2,
+                "z": 10
               }
             }
           },
@@ -114833,7 +114854,7 @@
                     "il se penche"
                   ]
                 },
-                "teinte": "or",
+                "teinte": "bois",
                 "jeu": "chiffres",
                 "sol": [],
                 "n": 7
@@ -115094,7 +115115,7 @@
                     2
                   ]
                 },
-                "teinte": "or",
+                "teinte": "bois",
                 "jeu": "chiffres",
                 "sol": [],
                 "n": 4
@@ -119135,7 +119156,7 @@
                     "il tinte"
                   ]
                 },
-                "teinte": "or",
+                "teinte": "bois",
                 "jeu": "chiffres",
                 "sol": [],
                 "n": 6
@@ -120140,7 +120161,7 @@
                     "cristal"
                   ]
                 },
-                "teinte": "argent",
+                "teinte": "bois",
                 "jeu": "chiffres",
                 "sol": [],
                 "n": 5
@@ -120403,7 +120424,7 @@
                     "son echarpe"
                   ]
                 },
-                "teinte": "argent",
+                "teinte": "bois",
                 "jeu": "chiffres",
                 "sol": [],
                 "n": 9
@@ -177204,7 +177225,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-23T23:49:01.430Z",
+      "maj": "2026-12-24T00:29:46.082Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -184514,6 +184535,16 @@
       "vignette": "images/i-xl-classe-m5-2-jour-e3-v.webp",
       "indices": [
         {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "cache": false,
+          "prend": false,
+          "u": 0.4956,
+          "v": 0.6699,
+          "r": 3.37
+        },
+        {
           "id": "ix-carnet-rouge",
           "nom": "Le carnet rouge",
           "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
@@ -184611,6 +184642,16 @@
       "chapitre": "ch-xl-la-salle-de-classe",
       "vignette": "images/i-xl-classe-m5-3-jour-v.webp",
       "indices": [
+        {
+          "id": "ix-o3mxvzhnux",
+          "nom": "bougie allumée",
+          "texte": "",
+          "cache": false,
+          "prend": false,
+          "u": 0.9381,
+          "v": 0.7076,
+          "r": 3.93
+        },
         {
           "id": "ix-carnet-rouge",
           "nom": "Le carnet rouge",
@@ -212151,15 +212192,15 @@
             "obj": "o3mxvzhnux",
             "nom": "bougie allumée",
             "texte": "",
-            "x": 1.903,
-            "y": 1.348,
-            "z": 0.35,
-            "r": 0.206,
+            "x": 3.206,
+            "y": 3.979,
+            "z": 0.876,
+            "r": 0.161,
             "pos": {
               "i-xl-classe-m5-1-jour": [
-                0.2281,
+                0.228,
                 0.6068,
-                1.81,
+                2.44,
                 "bougie allumée",
                 ""
               ],
@@ -212178,43 +212219,45 @@
                 ""
               ],
               "i-xl-classe-m5-4-jour": [
-                0.6946,
-                0.5797,
-                1.51,
+                0.5019,
+                0.5388,
+                1.44,
                 "bougie allumée",
                 ""
               ],
               "i-xl-classe-360-maquette5": [
-                0.3627,
-                0.5947,
-                3,
+                0.2519,
+                0.6221,
+                4.76,
                 "bougie allumée",
                 ""
               ],
               "i-xl-classe-360-maquette5-bougies": [
-                0.3627,
-                0.5947,
-                3,
+                0.2519,
+                0.6221,
+                4.76,
                 "bougie allumée",
                 ""
               ],
               "i-xl-classe-360-maquette5-soleil": [
-                0.3627,
-                0.5947,
-                3,
+                0.2519,
+                0.6221,
+                4.76,
                 "bougie allumée",
                 ""
               ],
               "i-xl-classe-360-maquette5-pluie": [
-                0.3627,
-                0.5947,
-                3,
+                0.2519,
+                0.6221,
+                4.76,
                 "bougie allumée",
                 ""
               ]
             },
             "vus": [
               "i-xl-classe-m5-1-jour",
+              "i-xl-classe-m5-2-jour",
+              "i-xl-classe-m5-3-jour",
               "i-xl-classe-m5-4-jour",
               "i-xl-classe-360-maquette5",
               "i-xl-classe-360-maquette5-bougies",
@@ -214632,8 +214675,6 @@
         "meubles": [],
         "ouvertures": []
       },
-      "main": 1,
-      "refMain": "i-xl-la-tour-comete-1",
       "l3d": {
         "indices": [],
         "objets": [
@@ -222743,22 +222784,5 @@
       "v116": true,
       "v117": true
     }
-  },
-  "concepts": [
-    {
-      "id": "id-depart-luc",
-      "nom": "Le départ : ce qu’il ne faut pas oublier",
-      "principe": "Le héros s’en va. Quelqu’un qui tient à lui (dans une vidéo ou de vive voix) lui dit de ne pas oublier ceci, ceci et cela : les objets sont posés sur la page. Toucher un objet explique à quoi il sert, et on le voit voler vers la pochette ; à la page suivante, tous y sont. Plus tard, chaque énigme a besoin de l’un d’eux, sans le dire : un indice rappelle seulement qu’on a un sac plein d’affaires.",
-      "forme": "",
-      "genres": [
-        "Mémoire",
-        "Observation"
-      ],
-      "niveau": "facile",
-      "liee": true,
-      "note": 1,
-      "mot": "Mon idée, le 24 décembre",
-      "quand": "2026-12-24T00:30:00Z"
-    }
-  ]
+  }
 }
