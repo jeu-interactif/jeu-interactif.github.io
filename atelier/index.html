@@ -1613,6 +1613,8 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 .plan-grand-b{float:right;margin:0 0 4px 6px}
 
 /* V124.102 : la fenêtre « Choisir un jeu », serrée ; le menu ☰ reste ouvert à gauche (sur un grand écran) quand on y touche une touche */
+/* V124.323 : la fenêtre « Peindre avec ChatGPT » */
+.pei-b{width:min(860px,96vw)}.pei-l{flex:1;min-height:0;overflow-y:auto;padding:6px 26px 26px;scrollbar-width:none}.pei-l::-webkit-scrollbar{display:none}.pei-l p{color:var(--soft);font-size:14px;line-height:1.5;margin:10px 0 14px}.pei-lot{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.pei-c{flex:1;min-width:0;display:flex;align-items:center;gap:14px;background:none;border:0;color:var(--ink);font:600 17px/1.25 inherit;font-family:inherit;text-align:left;padding:4px 0;cursor:pointer}.pei-c span{min-width:0}.pei-c small{display:block;font-weight:400;font-size:13.5px;color:var(--soft);margin-top:3px}.pei-c i,.pei-i i{flex:none;width:24px;height:24px;border:1.5px solid var(--soft);border-radius:7px;display:block;position:relative}.pei-c[aria-checked=true] i,.pei-i[aria-checked=true] i{background:#7cc4b0;border-color:#7cc4b0}.pei-c[aria-checked=true] i::after,.pei-i[aria-checked=true] i::after{content:'';position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid #0b1513;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}.pei-c[aria-checked=mixed] i::after{content:'';position:absolute;left:5px;right:5px;top:9.5px;height:2.5px;background:#7cc4b0}.pei-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px;padding:4px 0 20px}.pei-i{background:none;border:0;padding:0;color:var(--soft);font:400 12.5px/1.35 inherit;font-family:inherit;text-align:left;cursor:pointer;min-width:0}.pei-i b{display:block;position:relative;aspect-ratio:3/2;border-radius:9px;overflow:hidden;background:#0d1917;margin-bottom:6px}.pei-i img{width:100%;height:100%;object-fit:cover;display:block}.pei-i em{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-style:normal;opacity:.5}.pei-i i{position:absolute;right:7px;top:7px;background:#0b1513b0}.pei-i[aria-checked=true] b{outline:2.5px solid #7cc4b0}.pei-i span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.pei-bas{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 26px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}.pei-bas b{color:var(--ink)}.pei-go{background:#7cc4b0;color:#0b1513;border:0;border-radius:11px;padding:12px 22px;font:600 16px/1 inherit;font-family:inherit;cursor:pointer}.pei-go:disabled{opacity:.45;cursor:default}@media(max-width:700px){.pei-l{padding:4px 16px 20px}.pei-bas{padding:12px 16px}.pei-g{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 .qui-b{width:min(860px,96vw)}.qui-l{flex:1;min-height:0;overflow-y:auto;padding:4px 26px 34px;scrollbar-width:none}.qui-l::-webkit-scrollbar{display:none}.qui-l h3{margin:26px 0 4px;font:600 22px/1.2 'Cormorant Garamond',Georgia,serif;color:var(--ink)}.qui-l p{margin:0 0 8px;color:var(--soft);font-size:14px}.qui-l dl{margin:0}.qui-l dl>div{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:4px 18px;padding:9px 0;border-top:1px solid var(--line)}.qui-l dt{font-weight:600}.qui-l dd{margin:0;line-height:1.45}.qui-l dd small{display:block;color:var(--soft);font-size:12px;margin-top:2px}@media(max-width:600px){.qui-l{padding:4px 16px 28px}.qui-l dl>div{grid-template-columns:1fr}}
 .cj-voile{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:2vh 2vw}
 .cj-boite{width:min(1100px,96vw);height:min(92vh,1000px);background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
@@ -2052,7 +2054,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.322</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.323</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -2079,7 +2081,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <button type="button" class="repart-btn ajout-el" id="ajouterEl">＋ Ajouter</button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124322"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124323"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2406,32 +2408,32 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124322"></script>
-<script src="qr.js?v=124322"></script>
+<script src="../decors/manoir.js?v=124323"></script>
+<script src="qr.js?v=124323"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/enigmes.js?v=124322"></script>
-<script src="../moteur/sons.js?v=124322"></script>
-<script src="../moteur/parcours.js?v=124322"></script>
-<script src="../moteur/ecran.js?v=124322"></script>
-<script src="../moteur/projet.js?v=124322"></script>
-<script src="stock.js?v=124322"></script>
-<script src="../moteur/retour.js?v=124322"></script>
-<script src="../moteur/pochette.js?v=124322"></script>
-<script src="../moteur/animatique.js?v=124322"></script>
-<script src="../moteur/livre.js?v=124322"></script>
-<script src="../moteur/croquis.js?v=124322"></script>
-<script src="../moteur/boites.js?v=124322"></script>
-<script src="../moteur/defis.js?v=124322"></script>
-<script src="../moteur/jeux1.js?v=124322"></script>
-<script src="../moteur/jeux2.js?v=124322"></script>
-<script src="../moteur/jeux3.js?v=124322"></script>
-<script src="../moteur/jeux4.js?v=124322"></script>
-<script src="../moteur/jeux5.js?v=124322"></script>
-<script src="../moteur/jeux6.js?v=124322"></script>
-<script src="../moteur/jeux7.js?v=124322"></script>
-<script src="../moteur/jeux8.js?v=124322"></script>
-<script src="../moteur/jeux9.js?v=124322"></script>
-<script src="../moteur/pieges.js?v=124322"></script>
-<script src="atelier.js?v=124322"></script>
+<script src="../moteur/enigmes.js?v=124323"></script>
+<script src="../moteur/sons.js?v=124323"></script>
+<script src="../moteur/parcours.js?v=124323"></script>
+<script src="../moteur/ecran.js?v=124323"></script>
+<script src="../moteur/projet.js?v=124323"></script>
+<script src="stock.js?v=124323"></script>
+<script src="../moteur/retour.js?v=124323"></script>
+<script src="../moteur/pochette.js?v=124323"></script>
+<script src="../moteur/animatique.js?v=124323"></script>
+<script src="../moteur/livre.js?v=124323"></script>
+<script src="../moteur/croquis.js?v=124323"></script>
+<script src="../moteur/boites.js?v=124323"></script>
+<script src="../moteur/defis.js?v=124323"></script>
+<script src="../moteur/jeux1.js?v=124323"></script>
+<script src="../moteur/jeux2.js?v=124323"></script>
+<script src="../moteur/jeux3.js?v=124323"></script>
+<script src="../moteur/jeux4.js?v=124323"></script>
+<script src="../moteur/jeux5.js?v=124323"></script>
+<script src="../moteur/jeux6.js?v=124323"></script>
+<script src="../moteur/jeux7.js?v=124323"></script>
+<script src="../moteur/jeux8.js?v=124323"></script>
+<script src="../moteur/jeux9.js?v=124323"></script>
+<script src="../moteur/pieges.js?v=124323"></script>
+<script src="atelier.js?v=124323"></script>
 </body>
 </html>
