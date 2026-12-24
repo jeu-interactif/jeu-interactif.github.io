@@ -241,7 +241,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.282</p>
+<p class="ver" id="ver">V124.283</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124276"></script>
@@ -263,6 +263,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/jeux5.js?v=124270"></script>
 <script src="/moteur/jeux6.js?v=124280"></script>
 <script src="/moteur/jeux7.js?v=124282"></script>
+<script src="/moteur/jeux8.js?v=124283"></script>
 <script src="/moteur/visite.js?v=124281"></script>
 <script src="/moteur/pieges.js?v=124243"></script>
 <script>
@@ -641,7 +642,7 @@ function boitePoser(o, el){ const im = el.boite.peinte && el.image && (JEU.image
   o.n.classList.add('boite'); o.n.classList.remove('img-vide', 'forme'); o.n.setAttribute('role', 'group'); o.n.setAttribute('aria-label', el.nom || 'La boîte à solutions');
   if(o.cle === cle && !!o.ouv === ouv) return; if(o.cle === cle && ouv && o.boite){ o.ouv = true; o.boite.ouvrir(true); return; }   // ouverte par ce téléphone (son animation continue) ou par un autre
   if(o.manoir){ o.manoir.arreter(); o.manoir = null; } o.n.querySelectorAll(':scope > canvas,:scope > img,:scope > video,:scope > .anim,:scope > .ecouter,:scope > .plz,:scope > .plz-g,:scope > .a-faire,:scope > .p360-logo').forEach(x => x.remove()); o.cle = cle; o.ouv = ouv;
-  o.boite = Boites.monter(o.n, el.boite, {src, edition, image: id => (JEU.images || {})[id] || null, son: id => { const s = (JEU.images || {})[id], E = window.Enigmes; return !s ? '' : E && E.sonDe ? E.sonDe(s) || s.src : s.src; }, poche: pocheIds, ouvrirPoche: pochOuvrir, ouverte: ouv, etat: BOITES_ETAT[el.id], quandEtat: e => { BOITES_ETAT[el.id] = e; }, quandOuverte: () => boiteOuverte(el), repondre: el.boite.ens && ensDe(pageCourante()).length > 1 ? v => ensRepond(pageCourante(), el.id, v) : null, taire: () => { if(window.Enigmes) Enigmes.taire(); },
+  o.boite = Boites.monter(o.n, el.boite, {src, edition, image: id => (JEU.images || {})[id] || null, son: id => { const s = (JEU.images || {})[id], E = window.Enigmes; return !s ? '' : E && E.sonDe ? E.sonDe(s) || s.src : s.src; }, poche: pocheIds, objet: id => (JEU.objets || {})[id] || null, ouvrirPoche: pochOuvrir, ouverte: ouv, etat: BOITES_ETAT[el.id], quandEtat: e => { BOITES_ETAT[el.id] = e; }, quandOuverte: () => boiteOuverte(el), repondre: el.boite.ens && ensDe(pageCourante()).length > 1 ? v => ensRepond(pageCourante(), el.id, v) : null, taire: () => { if(window.Enigmes) Enigmes.taire(); },
     parler: (bon, t, fin) => { const E = window.Enigmes, B = el.boite.tel || {}, s = E && bon && B.enreg && E.sonDe ? E.sonDe((JEU.images || {})[B.enreg]) : ''; return !E ? false : s ? E.jouerSon(s, fin) : t && B.voix !== '' ? E.dire(t, bon ? B.voix || 'femme' : 'femme', fin) : false; }}); }   // V124.236 : le téléphone : la personne répond
 /* V124.241 : ce que le joueur a trouvé (une image prise, un indice d'un 360°, une photo d'indice) : les pièces des mécanismes */
 const pocheIds = () => [...new Set(pochPris().concat((pochLire().photos || []).map(f => f.ix).filter(Boolean)))];
@@ -1183,7 +1184,7 @@ function pochVu(p){ const A = POCH_A; if(A.id && A.id !== p.id && A.L.length){ c
 document.addEventListener('click', ev => { if(edition || !ev.target.closest) return; const n = ev.target.closest('#scene .el.image'); if(!n || ev.target.closest('.fo-ou .fo-m, .pano-gr, .p360-m')) return; const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === n.dataset.id); if(!el || !el.image) return; if(el.pochAuto && !pochPris().includes(el.id)) pochPrendre(el); if(el.expl && (el.pochAuto || el.pochette)) pochDit(el); }, true);
 function pochDit(el){ document.querySelectorAll('.poch-dit').forEach(x => x.remove()); const im = (JEU.images || {})[el.image], c = document.createElement('div'); c.className = 'poch-dit'; c.setAttribute('role', 'status'); c.innerHTML = '<b></b><p></p>'; const t = c.querySelector('b'); t.textContent = el.nom || ''; if(!el.nom) t.remove(); c.querySelector('p').textContent = el.expl; c.onclick = () => c.remove(); document.body.appendChild(c); const fin = ev => { if(!c.isConnected){ removeEventListener('pointerdown', fin, true); return; } if(!c.contains(ev.target)){ c.remove(); removeEventListener('pointerdown', fin, true); } }; setTimeout(() => addEventListener('pointerdown', fin, true), 50); }
 /* rouvrir ce qui est dans la pochette comme sur sa page : une vidéo se rejoue, un livre se feuillette, un 360° s'ouvre */
-function pochRevoir(e){ if(!/^e:/.test(e.cle || '')) return false; const el = pages().flatMap(q => q.elements || []).find(x => x.id === e.cle.slice(2)), im = el && (JEU.images || {})[el.image]; if(!im) return false; if(im.livre && window.Livre){ Pochette.fermer(); Livre.ouvrir(Object.assign({id: el.image, nom: im.nom, couv: im.src}, im.livre), {}); return true; } if(im.type === 'video'){ Pochette.fermer(); Enigmes.voirVideo(im, im.nom || ''); return true; } if(el.vue360 || el.photo360){ const q = auJour((JEU.images || {})[el.photo360] || im); Pochette.fermer(); ouvrir360(q.src, q.indices, q.sauts); return true; } return false; }
+function pochRevoir(e){ if(e.objet && window.ObjetVue && (JEU.objets || {})[e.objet]){ ObjetVue.ouvrir(JEU.objets[e.objet], {image: id => (JEU.images || {})[id] || null}); return true; } if(!/^e:/.test(e.cle || '')) return false; const el = pages().flatMap(q => q.elements || []).find(x => x.id === e.cle.slice(2)), im = el && (JEU.images || {})[el.image]; if(!im) return false; if(im.livre && window.Livre){ Pochette.fermer(); Livre.ouvrir(Object.assign({id: el.image, nom: im.nom, couv: im.src}, im.livre), {}); return true; } if(im.type === 'video'){ Pochette.fermer(); Enigmes.voirVideo(im, im.nom || ''); return true; } if(el.vue360 || el.photo360){ const q = auJour((JEU.images || {})[el.photo360] || im); Pochette.fermer(); ouvrir360(q.src, q.indices, q.sauts); return true; } return false; }
 function pochVu0(){}   // V124.213 : une image n'entre plus toute seule dans la pochette quand on voit la page : on la prend
 /* V124.213 (Luc, 22/12 : « ça ne donne rien du tout. Je n'arrive pas à double-cliquer dessus pour que ça aille dans la pochette, ou […] mettre le doigt appuyé dessus et la faire glisser vers la
    pochette ») : une image « on peut la prendre » (el.pochette : true, elle quitte la page ; 'copie', elle y reste aussi) : touchée deux fois, ou glissée jusqu'au logo, elle vole dans la pochette ;
@@ -1234,7 +1235,7 @@ function pochPhoto(src, el, ix, r0){ if(!/iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB/.test
   const h = new Date(); e.photos.push(Object.assign({id, src, page: p ? p.nom || '' : '', quand: String(h.getHours()).padStart(2, '0') + 'h' + String(h.getMinutes()).padStart(2, '0')}, ix ? {indice: ix.nom || 'Un indice', texte: ix.texte || '', ix: ix.id} : {}));   // V123.91 : un indice trouvé dans un 360°
   while(e.photos.length > 30) e.photos.shift();   // la place du téléphone : les 30 dernières
   POCH.nouv.push('ph:' + id); try{ pochGarder(); }catch(x){} setTimeout(boitesPoche, 60); if(ATELIER){ POCH.etat = e; } majPochette(); pochAnime(); }
-const pochEntrees = () => window.Pochette ? Pochette.entrees(pages().filter(q => !q.cote), pochLire(), JEU.pochette, X => Enigmes.normaliser(X)) : [];
+const pochEntrees = () => window.Pochette ? Pochette.entrees(pages().filter(q => !q.cote), pochLire(), JEU.pochette, X => Enigmes.normaliser(X), JEU.objets) : [];
 function pochBase(p){ const F = (fondsDe(p) || [])[0] || {}, im = F.image && (JEU.images || {})[F.image], src = im ? (im.type === 'photo' ? im.src : im.type === 'video' ? im.affiche : '') : '';
   if(src){ if(POCH.moy[src] === undefined){ POCH.moy[src] = null; Pochette.moyenne(src).then(c => { POCH.moy[src] = c || couleur(F.couleur) || '#2f4a43'; majPochette(); }); } return POCH.moy[src] || couleur(F.couleur) || '#2f4a43'; }
   return couleur(F.couleur) || getComputedStyle(scene).backgroundColor || '#2f4a43'; }
