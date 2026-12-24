@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-24T00:29:47.643Z",
-  "modifie": "2026-12-24T00:29:46.082Z",
+  "enregistre": "2026-12-24T04:04:34.219Z",
+  "modifie": "2026-12-24T04:04:33.675Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103587,7 +103587,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798069740408
+        "maj": 1798085071461
       }
     },
     {
@@ -112874,6 +112874,20 @@
           "transition": {
             "type": "fondu",
             "duree": 1.5
+          },
+          "repart": {
+            "emxzshyiy4pk": [
+              4
+            ],
+            "e-xj-cours-titre": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "emxzshyiy4y7": [
+              3
+            ]
           }
         },
         {
@@ -113136,11 +113150,6 @@
                 "n": 1,
                 "comme": "La balance à potions"
               }
-            },
-            {
-              "id": "emy0qivd34tt",
-              "type": "image",
-              "image": "imxzkxfraiq"
             }
           ],
           "mises": {
@@ -113258,15 +113267,6 @@
                 "h": 62.98,
                 "z": 9,
                 "lv": 94
-              },
-              "emy0qivd34tt": {
-                "x": 27,
-                "y": 36.06,
-                "l": 46,
-                "h": 31.88,
-                "z": 10,
-                "ix": 41.5,
-                "iy": 51.1
               }
             },
             "pc": {
@@ -113376,13 +113376,6 @@
                 "l": 15.05,
                 "h": 34.92,
                 "z": 9
-              },
-              "emy0qivd34tt": {
-                "x": 41,
-                "y": 30.4,
-                "l": 18,
-                "h": 43.2,
-                "z": 10
               }
             }
           },
@@ -163905,7 +163898,7 @@
             "rot": 0,
             "etage": 0,
             "x": 25,
-            "y": 28.4,
+            "y": 28.9,
             "l": 10,
             "h": 15.6,
             "sol": "grand dallage de pierre",
@@ -164819,7 +164812,7 @@
             "type": "colonne",
             "etage": 0,
             "x": 26.4,
-            "y": 37,
+            "y": 37.5,
             "l": 0.8,
             "h": 0.8,
             "sens": "N"
@@ -164828,7 +164821,7 @@
             "type": "colonne",
             "etage": 0,
             "x": 26.4,
-            "y": 39.5,
+            "y": 40,
             "l": 0.8,
             "h": 0.8,
             "sens": "N"
@@ -164837,7 +164830,7 @@
             "type": "colonne",
             "etage": 0,
             "x": 26.4,
-            "y": 42,
+            "y": 42.5,
             "l": 0.8,
             "h": 0.8,
             "sens": "N"
@@ -164846,7 +164839,7 @@
             "type": "colonne",
             "etage": 0,
             "x": 32.8,
-            "y": 37,
+            "y": 37.5,
             "l": 0.8,
             "h": 0.8,
             "sens": "N"
@@ -164855,7 +164848,7 @@
             "type": "colonne",
             "etage": 0,
             "x": 32.8,
-            "y": 39.5,
+            "y": 40,
             "l": 0.8,
             "h": 0.8,
             "sens": "N"
@@ -164864,7 +164857,7 @@
             "type": "colonne",
             "etage": 0,
             "x": 32.8,
-            "y": 42,
+            "y": 42.5,
             "l": 0.8,
             "h": 0.8,
             "sens": "N"
@@ -164873,7 +164866,7 @@
             "type": "escalier",
             "etage": 0,
             "x": 28,
-            "y": 31.2,
+            "y": 31.7,
             "l": 4,
             "h": 4.8,
             "sens": "N"
@@ -177219,13 +177212,13 @@
             }
           ]
         },
-        "maj": "2026-12-22T17:37:41.299Z"
+        "maj": "2026-12-24T00:37:54.697Z"
       },
       "classe": {
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-24T00:29:46.082Z",
+      "maj": "2026-12-24T04:04:33.675Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -177373,7 +177366,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798069740756,
+        "maj": 1798085072549,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -183883,16 +183876,6 @@
       "vignette": "images/imxzb3abdjl-v.webp",
       "indices": [
         {
-          "id": "ix-o3mxzkp2ce0",
-          "nom": "cadenas à 4 chiffres",
-          "texte": "Un gros cadenas à quatre molettes.",
-          "u": 0.4472,
-          "v": 0.5882,
-          "r": 5.09,
-          "cache": false,
-          "prend": false
-        },
-        {
           "id": "ix-o3mxzkvqtd0",
           "nom": "pancarte des runes",
           "texte": "Quatre signes gravés gardent le cadenas.",
@@ -184535,16 +184518,6 @@
       "vignette": "images/i-xl-classe-m5-2-jour-e3-v.webp",
       "indices": [
         {
-          "id": "ix-o3mxvzhnux",
-          "nom": "bougie allumée",
-          "texte": "",
-          "cache": false,
-          "prend": false,
-          "u": 0.4956,
-          "v": 0.6699,
-          "r": 3.37
-        },
-        {
           "id": "ix-carnet-rouge",
           "nom": "Le carnet rouge",
           "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
@@ -184642,16 +184615,6 @@
       "chapitre": "ch-xl-la-salle-de-classe",
       "vignette": "images/i-xl-classe-m5-3-jour-v.webp",
       "indices": [
-        {
-          "id": "ix-o3mxvzhnux",
-          "nom": "bougie allumée",
-          "texte": "",
-          "cache": false,
-          "prend": false,
-          "u": 0.9381,
-          "v": 0.7076,
-          "r": 3.93
-        },
         {
           "id": "ix-carnet-rouge",
           "nom": "Le carnet rouge",
@@ -212027,9 +211990,7 @@
                 "Un gros cadenas à quatre molettes."
               ]
             },
-            "vus": [
-              "imxzb3abdjl"
-            ],
+            "vus": [],
             "prend": false
           },
           {
@@ -212192,15 +212153,15 @@
             "obj": "o3mxvzhnux",
             "nom": "bougie allumée",
             "texte": "",
-            "x": 3.206,
-            "y": 3.979,
-            "z": 0.876,
-            "r": 0.161,
+            "x": 1.903,
+            "y": 1.348,
+            "z": 0.35,
+            "r": 0.206,
             "pos": {
               "i-xl-classe-m5-1-jour": [
-                0.228,
+                0.2281,
                 0.6068,
-                2.44,
+                1.81,
                 "bougie allumée",
                 ""
               ],
@@ -212219,45 +212180,43 @@
                 ""
               ],
               "i-xl-classe-m5-4-jour": [
-                0.5019,
-                0.5388,
-                1.44,
+                0.6946,
+                0.5797,
+                1.51,
                 "bougie allumée",
                 ""
               ],
               "i-xl-classe-360-maquette5": [
-                0.2519,
-                0.6221,
-                4.76,
+                0.3627,
+                0.5947,
+                3,
                 "bougie allumée",
                 ""
               ],
               "i-xl-classe-360-maquette5-bougies": [
-                0.2519,
-                0.6221,
-                4.76,
+                0.3627,
+                0.5947,
+                3,
                 "bougie allumée",
                 ""
               ],
               "i-xl-classe-360-maquette5-soleil": [
-                0.2519,
-                0.6221,
-                4.76,
+                0.3627,
+                0.5947,
+                3,
                 "bougie allumée",
                 ""
               ],
               "i-xl-classe-360-maquette5-pluie": [
-                0.2519,
-                0.6221,
-                4.76,
+                0.3627,
+                0.5947,
+                3,
                 "bougie allumée",
                 ""
               ]
             },
             "vus": [
               "i-xl-classe-m5-1-jour",
-              "i-xl-classe-m5-2-jour",
-              "i-xl-classe-m5-3-jour",
               "i-xl-classe-m5-4-jour",
               "i-xl-classe-360-maquette5",
               "i-xl-classe-360-maquette5-bougies",
@@ -214714,7 +214673,7 @@
     }
   ],
   "utilisateurs": [],
-  "vAtelier": 151700,
+  "vAtelier": 151800,
   "lecons": [
     "D'un plan à l'autre, chaque personnage, costume, objet et meuble doit garder la même apparence et la même place, d'après les vraies photos du lieu. Celui qui parle doit être assez proche pour qu'on lise son visage, et tourné vers celui à qui il s'adresse, avec",
     "Chaque plan doit montrer les personnages dans la posture demandée (assis, debout), à la même place d'un plan à l'autre, tournés vers celui à qui ils parlent ; et un objet vivant doit être le même objet, dans le style du jeu, porté par son propriétaire et filmé",
@@ -214864,6 +214823,7 @@
       "i-b-voix-aveu"
     ]
   },
+  "concepts": [],
   "dossiersJeux": [],
   "perso": {
     "id": "j-perso",
