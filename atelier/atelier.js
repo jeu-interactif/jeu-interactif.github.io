@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 151700;
+const V_ATELIER = 151800;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -18210,4 +18210,6 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
 /* la boîte : « Quand c'est trouvé, le joueur gagne » */
 const gainHtml = e => e && e.boite && !(BO.vueSeule && BO.vueSeule(e.boite)) ? `<div class="champ"><span class="lib">Quand c’est trouvé, dans sa pochette</span><textarea class="t1" data-bgain="${e.id}" placeholder="Ce que le joueur gagne (il servira à la fin)">${esc(e.gain || '')}</textarea></div>` : '';
 document.addEventListener('input', ev => { const t = ev.target; if(!t || !t.dataset || !t.dataset.bgain) return; const p = pageCourante(), e = p && trouver(p.elements, t.dataset.bgain); if(!e) return; const v = t.value.slice(0, 200); if(v.trim()) e.gain = v; else delete e.gain; changer(false); });
+/* V124.278 (Luc, 24/12 : « l'atelier […] pourrait être très bien sur mon ordinateur. Donc si Blender tourne sur l'ordinateur […] moi je veux bien ») : une vue faite dans Blender, sur l'ordinateur, est peinte ici par ChatGPT (la clé reste sur le serveur du jeu ; compté comme les autres images) */
+window.__peindre = (demande, images, taille, fond) => imageOA(String(demande || ''), (images || []).map(x => String(x).replace(/^data:[^,]*,/, '')), taille || '1536x1024', fond || 'opaque');
 })();   /* la fin du programme : ne rien écrire dessous */
