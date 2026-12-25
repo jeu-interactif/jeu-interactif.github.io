@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 157000;
+const V_ATELIER = 157100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -7033,7 +7033,7 @@ function iaRanger(s0){ let [s, mob] = iaMobiles(String(s0 || '')); const F = [],
 /* V124.328 (25/12, 0 h 27) : le compte Claude avait atteint sa limite de dépense du mois ; Luc aurait lu « 400 : You have reached your specified API usage limits ». L'atelier le dit en français, garde la date, et n'appelle plus l'IA tout seul
    en attendant ; ce que Luc demande lui-même est toujours essayé (la limite a pu être relevée). */
 const PLAF_RE = /usage limits?|spend(?:ing)? limits?|credit balance/i, plafLu = () => { try{ const o = JSON.parse(localStorage.getItem('atelier-plafond') || 'null'); return o && Date.now() < o.j ? o : null; }catch(e){ return null; } }, plafNoter = m => { const d = /(20\d\d)-(\d\d)-(\d\d)/.exec(m || ''), t = new Date(), j = d ? Date.UTC(+d[1], +d[2] - 1, +d[3]) : t.getTime() + 36e5; try{ localStorage.setItem('atelier-plafond', JSON.stringify({j})); }catch(e){} }, plafOter = () => { try{ localStorage.removeItem('atelier-plafond'); }catch(e){} };
-const plafDit = () => { const o = plafLu(), q = o && o.j - Date.now() > 72e5 ? new Date(o.j).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'}).replace(/^1 /, '1er ') : ''; return 'La limite de dépense du mois est atteinte sur ton compte Claude : les IA de l’atelier sont à l’arrêt' + (q ? ' jusqu’au ' + q : '') + '. Pour continuer avant, relève cette limite dans la console Claude (console.anthropic.com, Settings, puis Limits). Rien n’est perdu : ta demande reste ici, touche « Réessayer » ensuite.'; };
+const plafDit = () => { const o = plafLu(), q = o && o.j - Date.now() > 72e5 ? new Date(o.j).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'}).replace(/^1 /, '1er ') : ''; return 'La limite de dépense du mois est atteinte sur ton compte Claude : les IA de l’atelier sont à l’arrêt' + (q ? ' jusqu’au ' + q : '') + '. Pour continuer avant, relève cette limite dans la console Claude, partie « Spending » (platform.claude.com/settings/limits). Rien n’est perdu : ta demande reste ici, touche « Réessayer » ensuite.'; };
 async function appelIA(corps, signal){ if(plafLu() && Date.now() - T_LUC > 90000) throw {status: 400, plafond: true, m: 'le quota du mois est atteint sur ton compte Claude'}; corps = iaPlace(corps); if(corps.max_tokens > 8000) return appelIAFlux(corps, signal);   // Claude : par le serveur (la clé gardée pour tous les appareils), sinon avec la clé de cet appareil ; V104 : signal (AbortController) : un nouvel envoi arrête celui en cours
   if(cle && IA_SRV){ await iaEtat(); if(iaSrv.gardee){
     let r; try{ r = await iaServeur('messages', {method: 'POST', headers: {'content-type': 'application/json', 'anthropic-version': '2026-10-21'}, body: JSON.stringify(corps), signal}); }catch(e){ if(signal && signal.aborted) throw {arrete: true}; r = null; }
@@ -19032,11 +19032,12 @@ const QUI_FAIT = [
     ['La relectrice des pages', 'Regarde la page comme sur un téléphone : trop petit, trop grand, dans le désordre.', 'o'],
     ['La gardienne de la cohérence', 'Compare ce que le texte dit et ce que la photo montre.', 'o'],
     ['La famille qui joue', 'Trois joueurs qui ne connaissent pas la réponse essaient chaque énigme et disent si elle est trop facile, trop dure ou injuste.', 's'],
-    ['L’arbitre', 'Dit si la réponse d’un joueur est la bonne.', 'h']]],
+    ['La joueuse', 'Joue chaque page finie avec les vraies images du téléphone, et dit si la réponse s’y trouve vraiment.', 's'],
+    ['L’arbitre', 'Dit si une réponse écrite autrement est quand même la bonne.', 'h']]],
   ['Les autres sociétés', '', [
-    ['ChatGPT', 'Peint toutes les images.', ''], ['ElevenLabs', 'Dit les voix et fabrique les bruits.', ''], ['Tripo', 'Met en volume un objet compliqué, un animal par exemple.', '']]],
+    ['ChatGPT', 'Peint les images, et réécoute les voix pour vérifier chaque mot.', ''], ['ElevenLabs', 'Dit les voix et fabrique les bruits.', ''], ['Tripo', 'Met en volume un objet compliqué, un animal par exemple.', '']]],
   ['Les programmes de tes ordinateurs', 'Ce ne sont pas des IA : ils ne coûtent rien.', [
-    ['Blender', 'Construit les pièces et les photographie, sur l’ordinateur du salon.', ''], ['L’agrandisseur', 'Rend les photos plus nettes.', '']]]];
+    ['Blender', 'Construit les pièces et les photographie, de jour et de nuit, sur l’ordinateur du salon.', ''], ['L’agrandisseur', 'Rend les photos plus nettes.', '']]]];
 const QUI_MOD = {o: 'Claude Opus', s: 'Claude Sonnet', h: 'Claude Haiku'};
 function ouvrirQui(){ let v = document.getElementById('quiVoile'); if(!v){ v = document.createElement('div'); v.id = 'quiVoile'; v.className = 'cj-voile'; document.body.appendChild(v); } v.innerHTML = '<div class="cj-boite qui-b" role="dialog" aria-modal="true" aria-label="Les IA de l’atelier"><div class="cj-tete"><b>Les IA de l’atelier</b><button type="button" class="petit" data-quix="1" aria-label="Fermer">✕</button></div><div class="qui-l">' + QUI_FAIT.map(([t, d, L]) => `<h3>${esc(t)}</h3>${d ? `<p>${esc(d)}</p>` : ''}<dl>${L.map(([n, q, m]) => `<div><dt>${esc(n)}</dt><dd>${esc(q)}${m ? `<small>${QUI_MOD[m]}</small>` : ''}</dd></div>`).join('')}</dl>`).join('') + '</div></div>'; v.hidden = false; const x = v.querySelector('[data-quix]'); if(x) x.focus(); }
 document.addEventListener('click', ev => { const t = ev.target; if(!t.closest) return; if(t.closest('#mQui, [data-qui]')){ ev.preventDefault(); ouvrirQui(); return; } const v = document.getElementById('quiVoile'); if(v && !v.hidden && (t === v || t.closest('[data-quix]'))) v.hidden = true; });
