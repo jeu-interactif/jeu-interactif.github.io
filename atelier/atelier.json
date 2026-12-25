@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-25T01:55:08.273Z",
-  "modifie": "2026-12-25T01:55:07.204Z",
+  "enregistre": "2026-12-25T12:08:44.058Z",
+  "modifie": "2026-12-25T12:08:42.446Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103587,7 +103587,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798163705831
+        "maj": 1798191607686
       }
     },
     {
@@ -106439,7 +106439,8 @@
         "imy26wlt665a",
         "imy26wtah2oy",
         "imy26wy20o7",
-        "imy26x2o746u"
+        "imy26x2o746u",
+        "imy1qt4m61jd"
       ],
       "adresse": null,
       "enLigne": null,
@@ -106452,14 +106453,19 @@
               "id": "fd-xj-accueil",
               "nom": "",
               "couleur": "#0b1513",
-              "image": "",
-              "imagePc": "imxyzl8hs6mc",
+              "image": "imxyykkzx4fv",
               "cadre": {
+                "tel": {
+                  "x": 50,
+                  "y": 50,
+                  "z": 110
+                },
                 "pc": {
                   "x": 50,
-                  "y": 46
+                  "y": 56
                 }
               },
+              "bloque": true,
               "montrer": "L’image principale du jeu : la grande cour d’un vieux château d’école de magie aux tours pointues, au coucher du soleil, lumière dorée ; des grimoires volent dans le ciel comme des oiseaux ; au centre, la grande porte en bois sculpté et son heurtoir doré en forme de hibou. L’essentiel au milieu."
             }
           ],
@@ -106697,10 +106703,11 @@
               },
               "e-xj-acc-go": {
                 "x": 29,
-                "y": 82.3,
+                "y": 89.425,
                 "l": 42,
                 "h": 6.2,
-                "z": 4
+                "z": 4,
+                "main": true
               },
               "emxy2mpb61eq": {
                 "x": 75.13,
@@ -106736,11 +106743,12 @@
                 "z": 9
               },
               "e-poche-pg-xj-accueil": {
-                "x": 74.5,
-                "y": 90.85,
+                "x": 90,
+                "y": 88.55,
                 "l": 5.5,
                 "h": 7.15,
-                "z": 10
+                "z": 10,
+                "main": true
               },
               "emxz9maqi78e": {
                 "x": 75.13,
@@ -107439,11 +107447,24 @@
           "nom": "Vidéo d'accueil",
           "fonds": [
             {
-              "id": "fdmxs3xk6o5ur",
+              "id": "fmy2chsen2ze",
               "nom": "",
               "couleur": "#0b1513",
-              "image": "",
-              "flou": 6
+              "image": "imxyykkzx4fv",
+              "cadre": {
+                "tel": {
+                  "x": 50,
+                  "y": 50,
+                  "z": 110
+                },
+                "pc": {
+                  "x": 50,
+                  "y": 56
+                }
+              },
+              "bloque": true,
+              "montrer": "L’image principale du jeu : la grande cour d’un vieux château d’école de magie aux tours pointues, au coucher du soleil, lumière dorée ; des grimoires volent dans le ciel comme des oiseaux ; au centre, la grande porte en bois sculpté et son heurtoir doré en forme de hibou. L’essentiel au milieu.",
+              "flou": 7
             }
           ],
           "elements": [
@@ -107505,10 +107526,13 @@
               },
               "emxzpkzi8e6": {
                 "x": 4,
-                "y": 23.45,
+                "y": 33.5,
                 "l": 92,
-                "h": 28.34,
-                "z": 5
+                "h": 29.5,
+                "z": 5,
+                "ix": 49.6,
+                "iy": 0,
+                "main": true
               }
             },
             "pc": {
@@ -109055,7 +109079,9 @@
                 "l": 88,
                 "h": 27,
                 "z": 9,
-                "ia": true
+                "ia": true,
+                "ix": 54.6,
+                "iy": 49.6
               },
               "emy1wz11x4dp": {
                 "x": 8,
@@ -134901,6 +134927,16 @@
             "qui": "moi",
             "texte": "Message de Claude, pour Luc : très bien. La suite, de la même façon (« image_video » et les ops gratuites ; un seul chantier, d’une étape « objet », pour le point 5) :\n\n1. « La boule de cristal », plans 3, 4 et 6 : dans une grande boule de cristal, Adrien (cheveux noirs bouclés, cape violette) sur son balai attrape une balle orange de la main droite ; sa main gauche tient le bout de son écharpe violette à franges collé contre son oreille. Trois moments différents, le même geste de la main gauche à chaque fois.\n2. « Les mandragores bavardes » : ajoute sur la page une image dessinée (la plaque du cadenas, en métal), avec le message gravé en trois lignes, MINUIT / MOINS / DIX, écrit seulement avec les signes de la grille à la craie, chaque signe avec ses points juste dessous : M = cœur 1 point, I = losange 3, N = cœur 2, U = croissant de lune 2, T = croissant de lune 1, O = cœur 3, S = croix 4, D = triangle 1, X = hexagone 2. Aucune lettre. Place-la entre la vidéo et le téléphone. Le premier indice : mettre la vidéo en pause quand on voit la grille à la craie.\n3. « Adrien raconte », deux répliques : « Le soir du bal, j’ai couru au grenier… et j’ai ouvert la vieille malle. En passant, j’ai fait tomber le sablier. » et « Tout l’été, je l’ai gardée dans ma valise, à la mer. Et à la rentrée, autour de mon cou ! »\n4. « Le choix de Karine », plan 2 : Adrien lit sa promesse à voix haute : « J’apprendrai par moi-même. »\n5. L’objet « Le chaudron d’Adrien », dans la salle de classe : sa potion devient d’un bleu profond, lisse et brillant, jamais verte ; le reste ne change pas.\n6. « Le soir du bal » : les trois indices que tu proposais tout à l’heure (sans programme taché, ni gâteau, ni assiette).\n7. « Le heurtoir-hibou », plan 4 : la même fenêtre ronde et sa lune, et au-dessus, bien visible, la girouette en étoile à cinq branches.\nDis le prix.",
             "t": 1798154727511
+          },
+          {
+            "qui": "moi",
+            "texte": "Message de Claude, pour Luc : laisse de côté ma demande d’avant, l’histoire passe d’abord. Luc joue cette nuit et il est déçu : on ne sent pas une histoire qui avance. Réfléchis à l’histoire du jeu entier, puis propose (ne change encore rien, ne lance aucun chantier).\n\nCe qu’il veut, avec ses mots :\n- « une histoire qui démarre soit du matin pour aller jusqu’au soir, soit de la rentrée pour aller à la fin de l’année » ; à chaque page, on doit savoir quel moment c’est.\n- « c’est dans l’histoire que les énigmes arrivent […] il faut surtout pas faire le coup de mettre des énigmes pour mettre de l’énigme » : un but, un ennui qui naît de ce qu’on fait, et l’ennui devient l’énigme.\n- la page d’après répond à la page d’avant, avec les mêmes mots pour la même chose (« La porte et ses runes » puis « La grande porte » : on ne comprend pas que c’est la même porte).\n- le texte d’une page raconte, il n’explique jamais comment trouver : la méthode va dans « Un indice ? ».\n- plus de petite question toute seule (« Que montre Lise au bout du couloir ? », « Combien de grimoires parlent à Lise ? ») : au moins huit éléments à se partager entre quatre téléphones sur chaque page à énigme.\n- les personnages bien répartis : aujourd’hui Lise parle dans 29 pages, Adrien dans 9.\n\nDonne-moi : 1. la chronologie en dix lignes (les jours, les heures, ce qu’on cherche) ; 2. les pages dans leur nouvel ordre, chacune en une ligne (le moment, le but, l’ennui, ce qu’on y gagne) ; 3. les pages à fondre ou à mettre de côté, et pourquoi. Moins de pages, mais plus riches : une quinzaine de pages à énigmes, reliées par de courtes scènes.",
+            "t": 1798165209665
+          },
+          {
+            "qui": "ia",
+            "texte": "Je te propose une histoire qui va **de la rentrée au bal de fin d’année**. Le secret d’Adrien est né au bal de l’an dernier, et il se dévoile au bal de cette année. Chaque page porte son moment, que l’on voit aussi à la fenêtre : soleil, feuilles mortes, neige, fleurs. La grande question est posée tôt par le professeur Jean : « Comment Adrien, qui faisait exploser les chaudrons, a-t-il eu vingt partout ? »\n\n**1. La chronologie**\n1. Septembre, jour de la rentrée, midi : on arrive devant la grande porte, qui s’ouvre une seule fois.\n2. Rentrée, 14 h : au premier cours, Adrien répond à tout en rimes, et Jean pose la grande question.\n3. Rentrée, le soir : on monte au dortoir de la tour Comète, gardé par le heurtoir-hibou.\n4. Rentrée, minuit : le lit d’Adrien est vide, et on se cache de la ronde de Jean.\n5. Octobre : Karine raconte la légende d’une écharpe perdue et l’histoire du sablier brisé au bal de l’an dernier.\n6. Novembre : la journée du cours de potions se termine par la boîte à musique, l’horloge muette et les guimauves.\n7. Décembre, neige : Sire Gaspard et les portraits se souviennent de la nuit du bal.\n8. Janvier et février : le grenier et sa malle vide, puis les grimoires et le miroir de la galerie.\n9. Avril : au match de balais, on voit enfin l’écharpe, puis les mandragores donnent l’heure de sortie d’Adrien.\n10. Mai et juin : la filature à 23 h 50, la rime ratée au dernier cours, et le soir du bal, l’aveu.\n\n**2. Les pages dans le nouvel ordre** (S = courte scène, E = énigme)\n- Accueil, puis Les personnages.\n- S « L’arrivée à midi » : Lise et Adrien sont devant la grande porte fermée.\n- E « La grande porte » : il faut entrer, mais un cadenas à runes bloque. On gagne le hall.\n- S « Dans le hall » : Karine accueille, les escaliers tournent, le premier cours commence.\n- E « Le premier cours » : Jean veut comprendre les vingt d’Adrien. Ses copies sont dans l’armoire à code, et le planétaire est démonté. On gagne les copies et le mot ORDRE.\n- S « Le soir de la rentrée » : Adrien monte avec nous, en rimant.\n- E « La porte du dortoir » : on veut dormir, mais le hibou exige sa formule. On gagne « Plume, lune, étoile ».\n- S « Minuit à la tour Comète » : le lit d’Adrien est vide et la lanterne de Jean approche.\n- E « Le passage du dragon » : il faut se cacher derrière la tapisserie. On gagne la lune, l’étoile et la note.\n- S « Le bureau de Karine » (octobre) : il manque une page au registre.\n- E « La légende et le sablier » : on recolle la page, qui parle d’une écharpe au grenier, puis on cherche qui manquait au gâteau du bal. On gagne « Adrien, 20 h 45 ».\n- S « Le cours de potions » (novembre) : la potion d’Adrien est bleue, celle de Lise déborde.\n- E « Le chaudron qui déborde » : la recette est tachée. On gagne 3179.\n- S « La berceuse du soir » : Karine cherche sa boîte à musique.\n- E « La boîte à musique de Karine » : des pièces ont disparu. On gagne la berceuse.\n- S « Le hall au crépuscule » : le couvre-feu approche.\n- E « L’horloge du hall » : l’horloge est muette. On gagne la note de laiton.\n- Pause au coin du feu : Lise et Adrien font griller des guimauves.\n- S « Sire Gaspard » (décembre) : il ne parle qu’à ceux qui le font rire.\n- E « Gaspard et les portraits » : on trouve la bonne blague, puis les voix dans l’ordre. On gagne « vers le grenier ».\n- S « Lise reste en bas » (janvier) : elle a peur des araignées.\n- E « Le grenier » : ce qui a changé, puis les bougies qui ouvrent la malle. On gagne une malle vide.\n- S « La bibliothèque, la nuit » (février).\n- E « Les grimoires bavards » : qui est redescendu, et où est-il allé ? On gagne « Le dortoir ».\n- S « La galerie des miroirs ».\n- E « Le miroir qui sonne » : la porte des deuxièmes années. On gagne 3202.\n- S « Le grand match » (avril).\n- E « Le film du match » : la main gauche d’Adrien. On gagne ÉCHARPE.\n- S « La serre aux mandragores » (mai).\n- E « Les mandragores bavardes » : le message codé. On gagne 23 h 50.\n- S « Minuit moins dix ».\n- E « La filature » : le suivre sans être vu, avec le carnet de Lise. On gagne l’escalier du grenier.\n- S « La rime ratée » (juin) : l’écharpe se réveille.\n- E « La comptine de l’écharpe » : le mot qui sonne faux. On gagne ADRIEN.\n- E finale « Le soir du bal » : l’histoire dans l’ordre, puis la promesse recollée. Elle rassemble ce qu’on a gagné.\n- S « Le secret avoué », avec les feux d’artifice, puis le générique.\n\nCela fait 16 énigmes. La parole est mieux partagée : Adrien parle dans 7 scènes, Karine dans 6, Jean dans 5, Lise dans 5, et Gaspard et l’écharpe arrivent plus tard.\n\n**3. À fondre ou à mettre de côté**\n- On fond « La porte et ses runes » et « La grande porte » : c’est la même porte, avec le même nom.\n- On fond « Le défi du professeur Jean » et « Le planétaire muet » : même classe, même moment. Le bulletin des « Copies d’Adrien » devient un des éléments de cette page.\n- On fond « Le registre déchiré », « Le sablier brisé » et « Le soir du bal » : c’est une seule enquête.\n- On fond « Les blagues de Sire Gaspard » et « Les portraits bavards », ainsi que « Le grenier, avant et après » et « La malle du grenier ».\n- On fond « L’histoire dans l’ordre » et « La promesse d’Adrien » dans la finale.\n- On renomme « Le cours de sortilèges » en « Le cours de potions », pour garder le même mot.\n- On met de côté « Les nuits d’Adrien » : ce qu’elle apprend, on le sait déjà. Son carnet sert dans la filature.\n- On met aussi de côté toutes les petites questions des scènes, et les quatre énigmes venues d’un autre jeu (15/02/2009, Les Hameaux, le surf, la télé). « La grille du domaine » reste de côté.\n\nRien ne change tant que tu n’as pas choisi.",
+            "t": 1798165302997
           }
         ],
         "vechange": [
@@ -184606,7 +184642,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-25T01:55:07.204Z",
+      "maj": "2026-12-25T12:08:42.446Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -184754,7 +184790,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798163706929,
+        "maj": 1798191609250,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -191121,12 +191157,16 @@
         {
           "u": 0.0046,
           "v": 0.6382,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         },
         {
           "u": 0.4615,
           "v": 0.6281,
-          "vers": "imy1w9m4a1ky"
+          "vers": "imy1w9m4a1ky",
+          "piece": "p15",
+          "nom": "La tour Comète, palier"
         }
       ],
       "indices": [
@@ -191346,7 +191386,9 @@
         {
           "u": 0.6762,
           "v": 0.7227,
-          "vers": "imy1w9m4a1ky"
+          "vers": "imy1w9m4a1ky",
+          "piece": "p15",
+          "nom": "La tour Comète, palier"
         }
       ],
       "indices": [
@@ -191483,7 +191525,9 @@
         {
           "u": 0.2901,
           "v": 0.6397,
-          "vers": "imy1w9m4a1ky"
+          "vers": "imy1w9m4a1ky",
+          "piece": "p15",
+          "nom": "La tour Comète, palier"
         }
       ],
       "indices": [
@@ -191600,7 +191644,8 @@
         {
           "u": 0.3691,
           "v": 0.7386,
-          "vers": "imy14y9w2va"
+          "vers": "imy14y9w2va",
+          "cache": 1
         },
         {
           "u": 0.375,
@@ -191620,7 +191665,9 @@
         {
           "u": 0.2046,
           "v": 0.655,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         }
       ],
       "indices": [
@@ -191737,7 +191784,8 @@
         {
           "u": 0.625,
           "v": 0.7017,
-          "vers": "imy14y9w2va"
+          "vers": "imy14y9w2va",
+          "cache": 1
         },
         {
           "u": 0.5057,
@@ -191757,7 +191805,9 @@
         {
           "u": 0.7876,
           "v": 0.6664,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         }
       ],
       "indices": [
@@ -192908,7 +192958,9 @@
         {
           "u": 0,
           "v": 0.6628,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": [
@@ -193140,7 +193192,9 @@
         {
           "u": 0.9073,
           "v": 0.67316,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": []
@@ -193302,7 +193356,9 @@
         {
           "u": 0.0853,
           "v": 0.80622,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": [
@@ -193475,7 +193531,9 @@
         {
           "u": 0.211,
           "v": 0.6713,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": [
@@ -193648,7 +193706,9 @@
         {
           "u": 0.831,
           "v": 0.657,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": []
@@ -194390,7 +194450,9 @@
         {
           "u": 0.8381,
           "v": 0.7149,
-          "vers": "imy1arf4h60d"
+          "vers": "imy1arf4h60d",
+          "piece": "p11",
+          "nom": "Le bureau de Karine"
         }
       ],
       "indices": []
@@ -194562,7 +194624,9 @@
         {
           "u": 0.8404,
           "v": 0.6386,
-          "vers": "imy1arf4h60d"
+          "vers": "imy1arf4h60d",
+          "piece": "p11",
+          "nom": "Le bureau de Karine"
         }
       ],
       "indices": []
@@ -194686,7 +194750,9 @@
         {
           "u": 0.958,
           "v": 0.81455,
-          "vers": "imy1arf4h60d"
+          "vers": "imy1arf4h60d",
+          "piece": "p11",
+          "nom": "Le bureau de Karine"
         }
       ],
       "indices": []
@@ -194810,7 +194876,10 @@
         {
           "u": 0.7659,
           "v": 0.9031,
-          "vers": "imy1arf4h60d"
+          "vers": "imy1arf4h60d",
+          "piece": "p11",
+          "nom": "Le bureau de Karine",
+          "cache": 1
         }
       ],
       "indices": []
@@ -194929,7 +194998,9 @@
         {
           "u": 0.7672,
           "v": 0.82294,
-          "vers": "imy1arf4h60d"
+          "vers": "imy1arf4h60d",
+          "piece": "p11",
+          "nom": "Le bureau de Karine"
         }
       ],
       "indices": []
@@ -195290,7 +195361,9 @@
         {
           "u": 0.968,
           "v": 0.6812,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": []
@@ -195424,7 +195497,9 @@
         {
           "u": 0.9724,
           "v": 0.81231,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": []
@@ -195573,7 +195648,10 @@
         {
           "u": 0.8238,
           "v": 0.893,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits",
+          "cache": 1
         }
       ],
       "indices": []
@@ -195715,7 +195793,10 @@
         {
           "u": 0.9757,
           "v": 0.8759,
-          "vers": "imy1vbrfr6no"
+          "vers": "imy1vbrfr6no",
+          "piece": "p20",
+          "nom": "La galerie est",
+          "cache": 1
         }
       ],
       "indices": []
@@ -195876,12 +195957,17 @@
         {
           "u": 0.9101,
           "v": 0.6855,
-          "vers": "imy1vbrfr6no"
+          "vers": "imy1vbrfr6no",
+          "piece": "p20",
+          "nom": "La galerie est"
         },
         {
           "u": 0.6947,
           "v": 0.6523,
-          "vers": "imy1gow5ff3"
+          "vers": "imy1gow5ff3",
+          "piece": "p4",
+          "nom": "La serre",
+          "cache": 1
         }
       ],
       "indices": []
@@ -195984,12 +196070,15 @@
         {
           "u": 0.0936,
           "v": 0.6329,
-          "vers": "imy1bb9uo5e0"
+          "vers": "imy1bb9uo5e0",
+          "cache": 1
         },
         {
           "u": 0.0606,
           "v": 0.6365,
-          "vers": "imy1vbrfr6no"
+          "vers": "imy1vbrfr6no",
+          "piece": "p20",
+          "nom": "La galerie est"
         }
       ],
       "indices": []
@@ -196093,12 +196182,16 @@
         {
           "u": 0.2069,
           "v": 0.8318,
-          "vers": "imy1vbrfr6no"
+          "vers": "imy1vbrfr6no",
+          "piece": "p20",
+          "nom": "La galerie est"
         },
         {
           "u": 0.5383,
           "v": 0.6589,
-          "vers": "imy1gow5ff3"
+          "vers": "imy1gow5ff3",
+          "piece": "p4",
+          "nom": "La serre"
         }
       ],
       "indices": []
@@ -196206,7 +196299,10 @@
         {
           "u": 0.8046,
           "v": 0.8616,
-          "vers": "imy1vbrfr6no"
+          "vers": "imy1vbrfr6no",
+          "piece": "p20",
+          "nom": "La galerie est",
+          "cache": 1
         }
       ],
       "indices": []
@@ -196760,22 +196856,30 @@
         {
           "u": 0.4977,
           "v": 0.571,
-          "vers": "imy1ix7793la"
+          "vers": "imy1ix7793la",
+          "piece": "p5",
+          "nom": "Le hall"
         },
         {
           "u": 0.4708,
           "v": 0.6345,
-          "vers": "imy1epx3a7gp"
+          "vers": "imy1epx3a7gp",
+          "piece": "p9",
+          "nom": "Le réfectoire"
         },
         {
           "u": 0.5237,
           "v": 0.6545,
-          "vers": "imy1quggo6il"
+          "vers": "imy1quggo6il",
+          "piece": "p10",
+          "nom": "La salle commune"
         },
         {
           "u": 0.0228,
           "v": 0.6077,
-          "vers": "imy1i6wga4uu"
+          "vers": "imy1i6wga4uu",
+          "piece": "p8",
+          "nom": "La tour Comète"
         }
       ],
       "indices": []
@@ -196965,22 +197069,30 @@
         {
           "u": 0.548,
           "v": 0.6899,
-          "vers": "imy1ix7793la"
+          "vers": "imy1ix7793la",
+          "piece": "p5",
+          "nom": "Le hall"
         },
         {
           "u": 0.9817,
           "v": 0.7818,
-          "vers": "imy1epx3a7gp"
+          "vers": "imy1epx3a7gp",
+          "piece": "p9",
+          "nom": "Le réfectoire"
         },
         {
           "u": 0.9034,
           "v": 0.7007,
-          "vers": "imy1quggo6il"
+          "vers": "imy1quggo6il",
+          "piece": "p10",
+          "nom": "La salle commune"
         },
         {
           "u": 0.9974,
           "v": 0.5542,
-          "vers": "imy1i6wga4uu"
+          "vers": "imy1i6wga4uu",
+          "piece": "p8",
+          "nom": "La tour Comète"
         }
       ],
       "indices": [
@@ -197122,22 +197234,30 @@
         {
           "u": 0.452,
           "v": 0.6899,
-          "vers": "imy1ix7793la"
+          "vers": "imy1ix7793la",
+          "piece": "p5",
+          "nom": "Le hall"
         },
         {
           "u": 0.1219,
           "v": 0.731,
-          "vers": "imy1epx3a7gp"
+          "vers": "imy1epx3a7gp",
+          "piece": "p9",
+          "nom": "Le réfectoire"
         },
         {
           "u": 0.0132,
           "v": 0.7308,
-          "vers": "imy1quggo6il"
+          "vers": "imy1quggo6il",
+          "piece": "p10",
+          "nom": "La salle commune"
         },
         {
           "u": 0.0213,
           "v": 0.5538,
-          "vers": "imy1i6wga4uu"
+          "vers": "imy1i6wga4uu",
+          "piece": "p8",
+          "nom": "La tour Comète"
         }
       ],
       "indices": [
@@ -197279,22 +197399,30 @@
         {
           "u": 0.4933,
           "v": 0.5427,
-          "vers": "imy1ix7793la"
+          "vers": "imy1ix7793la",
+          "piece": "p5",
+          "nom": "Le hall"
         },
         {
           "u": 0.48,
           "v": 0.5601,
-          "vers": "imy1epx3a7gp"
+          "vers": "imy1epx3a7gp",
+          "piece": "p9",
+          "nom": "Le réfectoire"
         },
         {
           "u": 0.501,
           "v": 0.5644,
-          "vers": "imy1quggo6il"
+          "vers": "imy1quggo6il",
+          "piece": "p10",
+          "nom": "La salle commune"
         },
         {
           "u": 0.2943,
           "v": 0.8094,
-          "vers": "imy1i6wga4uu"
+          "vers": "imy1i6wga4uu",
+          "piece": "p8",
+          "nom": "La tour Comète"
         }
       ],
       "indices": []
@@ -197425,17 +197553,23 @@
         {
           "u": 0.5094,
           "v": 0.5426,
-          "vers": "imy1ix7793la"
+          "vers": "imy1ix7793la",
+          "piece": "p5",
+          "nom": "Le hall"
         },
         {
           "u": 0.5029,
           "v": 0.5606,
-          "vers": "imy1epx3a7gp"
+          "vers": "imy1epx3a7gp",
+          "piece": "p9",
+          "nom": "Le réfectoire"
         },
         {
           "u": 0.5253,
           "v": 0.5636,
-          "vers": "imy1quggo6il"
+          "vers": "imy1quggo6il",
+          "piece": "p10",
+          "nom": "La salle commune"
         }
       ],
       "indices": []
@@ -197710,7 +197844,9 @@
         {
           "u": 0,
           "v": 0.6315,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         }
       ],
       "indices": []
@@ -197886,12 +198022,15 @@
         {
           "u": 0,
           "v": 0.6508,
-          "vers": "imy1csjy93dc"
+          "vers": "imy1csjy93dc",
+          "cache": 1
         },
         {
           "u": 0.9361,
           "v": 0.5812,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         }
       ],
       "indices": []
@@ -198014,7 +198153,8 @@
         {
           "u": 0,
           "v": 0.6508,
-          "vers": "imy1cseg76yu"
+          "vers": "imy1cseg76yu",
+          "cache": 1
         },
         {
           "u": 0.125,
@@ -198024,7 +198164,9 @@
         {
           "u": 0.0639,
           "v": 0.5812,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         }
       ],
       "indices": []
@@ -198147,7 +198289,8 @@
         {
           "u": 0.5,
           "v": 0.6508,
-          "vers": "imy1cs9qh33b"
+          "vers": "imy1cs9qh33b",
+          "cache": 1
         },
         {
           "u": 0.25,
@@ -198157,7 +198300,9 @@
         {
           "u": 0.1958,
           "v": 0.6786,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         }
       ],
       "indices": []
@@ -198275,7 +198420,8 @@
         {
           "u": 0.5,
           "v": 0.6508,
-          "vers": "imy1cp8yk5qu"
+          "vers": "imy1cp8yk5qu",
+          "cache": 1
         },
         {
           "u": 0.625,
@@ -198290,7 +198436,9 @@
         {
           "u": 0.8042,
           "v": 0.6786,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         }
       ],
       "indices": []
@@ -198459,7 +198607,9 @@
         {
           "u": 0.9657,
           "v": 0.6288,
-          "vers": "imy1wo6js6hf"
+          "vers": "imy1wo6js6hf",
+          "piece": "p18",
+          "nom": "Le haut de la tour Comète"
         }
       ],
       "indices": []
@@ -198593,7 +198743,9 @@
         {
           "u": 0.9407,
           "v": 0.5702,
-          "vers": "imy1wo6js6hf"
+          "vers": "imy1wo6js6hf",
+          "piece": "p18",
+          "nom": "Le haut de la tour Comète"
         }
       ],
       "indices": []
@@ -198742,7 +198894,9 @@
         {
           "u": 0.228,
           "v": 0.7298,
-          "vers": "imy1wo6js6hf"
+          "vers": "imy1wo6js6hf",
+          "piece": "p18",
+          "nom": "Le haut de la tour Comète"
         }
       ],
       "indices": []
@@ -198828,7 +198982,9 @@
         {
           "u": 0.7624,
           "v": 0.6472,
-          "vers": "imy1wo6js6hf"
+          "vers": "imy1wo6js6hf",
+          "piece": "p18",
+          "nom": "Le haut de la tour Comète"
         }
       ],
       "indices": []
@@ -199492,7 +199648,9 @@
         {
           "u": 0.9953,
           "v": 0.6418,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": []
@@ -199695,7 +199853,9 @@
         {
           "u": 0.9301,
           "v": 0.5785,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": []
@@ -199845,7 +200005,9 @@
         {
           "u": 0.0699,
           "v": 0.5785,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": []
@@ -200000,7 +200162,9 @@
         {
           "u": 0.2321,
           "v": 0.6508,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": []
@@ -200155,7 +200319,9 @@
         {
           "u": 0.7679,
           "v": 0.6508,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": []
@@ -204100,7 +204266,9 @@
         {
           "u": 0,
           "v": 0.6538,
-          "vers": "imy1vbrfr6no"
+          "vers": "imy1vbrfr6no",
+          "piece": "p20",
+          "nom": "La galerie est"
         }
       ]
     },
@@ -205380,7 +205548,8 @@
         {
           "u": 0.3382,
           "v": 0.5997,
-          "vers": "imy1jm4kc3a7"
+          "vers": "imy1jm4kc3a7",
+          "cache": 1
         },
         {
           "u": 0.3389,
@@ -205400,7 +205569,10 @@
         {
           "u": 0.233,
           "v": 0.6153,
-          "vers": "imy1vbrfr6no"
+          "vers": "imy1vbrfr6no",
+          "piece": "p20",
+          "nom": "La galerie est",
+          "cache": 1
         }
       ],
       "indices": [
@@ -205661,7 +205833,10 @@
         {
           "u": 0.7632,
           "v": 0.8854,
-          "vers": "imy1vbrfr6no"
+          "vers": "imy1vbrfr6no",
+          "piece": "p20",
+          "nom": "La galerie est",
+          "cache": 1
         }
       ],
       "indices": [
@@ -207169,12 +207344,16 @@
         {
           "u": 0.1802,
           "v": 0.6093,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         },
         {
           "u": 0.8947,
           "v": 0.65456,
-          "vers": "imy1vbrfr6no"
+          "vers": "imy1vbrfr6no",
+          "piece": "p20",
+          "nom": "La galerie est"
         }
       ],
       "indices": [
@@ -207385,7 +207564,9 @@
         {
           "u": 0.0227,
           "v": 0.61393,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         }
       ],
       "indices": [
@@ -207584,12 +207765,16 @@
         {
           "u": 0.2961,
           "v": 0.58876,
-          "vers": "imy1hisl863"
+          "vers": "imy1hisl863",
+          "piece": "p7",
+          "nom": "Le couloir des portraits"
         },
         {
           "u": 0.8856,
           "v": 0.7505,
-          "vers": "imy1vbrfr6no"
+          "vers": "imy1vbrfr6no",
+          "piece": "p20",
+          "nom": "La galerie est"
         }
       ],
       "indices": [
@@ -208063,7 +208248,8 @@
       "fichier": "images/imxyup5wu2cz.webp",
       "sha": "990e4b531fb321ae9ccef05831a97219c9365cb6",
       "chapitre": "ch-xl-lieux",
-      "vignette": "images/imxyup5wu2cz-v.webp"
+      "vignette": "images/imxyup5wu2cz-v.webp",
+      "pageDe": "pg-xj-accueil"
     },
     {
       "id": "imxyuqvt35ml",
@@ -208072,7 +208258,8 @@
       "fichier": "images/imxyuqvt35ml.webp",
       "sha": "420750d86651821e943ea50702b5d5897e139dce",
       "chapitre": "ch-xl-lieux",
-      "vignette": "images/imxyuqvt35ml-v.webp"
+      "vignette": "images/imxyuqvt35ml-v.webp",
+      "pageDe": "pg-xj-accueil"
     },
     {
       "id": "imxyyj5os2ji",
@@ -208082,6 +208269,7 @@
       "sha": "81288aa85b7c709c659bed0b1d4790820cc9f1aa",
       "chapitre": "ch-xl-lieux",
       "vignette": "images/imxyyj5os2ji-v.webp",
+      "pageDe": "pg-xj-accueil",
       "tel": "imxyykkzx4fv"
     },
     {
@@ -211694,7 +211882,7 @@
           "o3mxzqft840": "-go6srd",
           "o3mxzqht0c0": "-cbif4c"
         },
-        "objMaj": "my25w3gw",
+        "objMaj": "my26x215",
         "relu": "[\"ch-xl-la-salle-de-classe\",[{\"nom\":\"Professeur Jean\",\"x\":0.6,\"y\":6,\"vers\":\"nous\",\"assis\":false}],[[\"Le professeur Jean, seul dans la classe, debout contre le mur près de son armoire, redresse la bannière bleue à l’étoile un peu de travers, puis se tourne vers nous\",\"\",\"large\",\"4\",[\"Professeur Jean\"],0],[\"Le professeur Jean revient se placer à côté de sa haute armoire fermée (l’armoire à gauche de l’image) et accueille les élèves, face à nous\",\"Professeur Jean\",\"moyen\",\"1\",[\"Professeur Jean\"],[{\"nom\":\"Professeur Jean\",\"x\":1.1,\"y\":4.5,\"vers\":\"nous\"}]],[\"Le professeur Jean pose la main sur la porte de son armoire fermée\",\"Professeur Jean\",\"gros\",\"4\",[\"Professeur Jean\"],0],[\"Le professeur Jean, devant son armoire, lève les yeux et le doigt vers le haut du mur du fond\",\"Professeur Jean\",\"moyen\",\"4\",[\"Professeur Jean\"],0],[\"Sous le plafond, au milieu de l’image : la grosse araignée dans sa toile, on ne voit que 5 de ses pattes, les autres cachées derrière la toile\",\"\",\"objet\",\"1\",[],0],[\"Le professeur Jean, devant son armoire, tend le bras vers le mur du fond de la classe\",\"Professeur Jean\",\"gros\",\"4\",[\"Professeur Jean\"],0],[\"La petite étagère du mur du fond : 5 bocaux de couleur bien alignés\",\"\",\"objet\",\"1\",[],0],[\"Vue large vers le tableau : devant la marche de l’estrade, les 4 chaises bien droites du premier rang ; sur le bureau, le bocal posé tout seul ; tout au fond, sur l’estrade, la chaise retournée ; on entend le professeur Jean hors champ\",\"Professeur Jean\",\"large\",\"1\",[\"Professeur Jean\"],0],[\"Le professeur Jean, à côté de son armoire (à gauche de l’image), regarde les élèves droit dans les yeux, un doigt levé\",\"Professeur Jean\",\"gros\",\"1\",[\"Professeur Jean\"],0]]]",
         "decor": {},
         "gens": [
@@ -214845,13 +215033,14 @@
           "plan 4 : Les tables couvertes de nappes verte et rouge n'existent pas dans la salle, où toutes les tables sont en bois nu."
         ],
         "obj": {
+          "o3mxzqft840": "-go6srd",
           "o3mxzsjop50": "-4dwm16",
           "o3my0ld05v0": "vxfc4s",
           "o3my0lgxmg0": "rlnaxd",
           "o3my0lrk500": "iudtaq",
           "o3my0m0gr20": "-xdzd3l"
         },
-        "objMaj": "my24fwv8",
+        "objMaj": "my26wxd9",
         "relu": "[\"ch-xl-la-salle-de-classe\",[{\"nom\":\"Lise\",\"x\":3.8,\"y\":4.3,\"vers\":\"Adrien Le mystérieux\",\"assis\":false},{\"nom\":\"Adrien Le mystérieux\",\"x\":7.01,\"y\":4.43,\"vers\":\"Lise\",\"assis\":false},{\"nom\":\"Professeur Jean\",\"x\":5,\"y\":1.4,\"vers\":\"Lise\",\"assis\":false}],[[\"Lise, affolée, penchée sur Le chaudron de Lise posé sur la table à sa gauche, d’où déborde une épaisse mousse verte qui coule sur la table ; une main plaquée sur La recette tachée posée à côté du chaudron, l’autre main levée en l’air ; à droite, Adrien debout devant Le chaudron d’Adrien, La cuillère d’Adrien à la main ; au fond, le professeur Jean sur l’estrade, dans sa cape sombre\",\"Lise\",\"large\",\"1\",[\"Lise\",\"Adrien Le mystérieux\",\"Professeur Jean\"],0],[\"La recette tachée posée sur la table, à côté du chaudron de Lise, vue d’au-dessus, avec sa grosse tache de mousse verte\",\"\",\"objet\",\"4\",[],0],[\"le professeur Jean, dans sa cape sombre, s’arrête face à Lise, de profil, calme ; il tend la main ouverte vers La balance à potions en laiton terni posée sur la table, près du chaudron qui déborde ; Lise, de profil, le regarde\",\"Professeur Jean\",\"moyen\",\"4\",[\"Professeur Jean\",\"Lise\"],[{\"nom\":\"Professeur Jean\",\"x\":4.6,\"y\":3.6,\"vers\":\"Lise\"},{\"nom\":\"Lise\",\"x\":3.8,\"y\":4.3,\"vers\":\"Professeur Jean\"}]],[\"le professeur Jean, de face, dans sa cape sombre habituelle (la même qu’aux plans 1 et 6, sans bordure ni broche dorée), le visage sévère, sourcils froncés, lève UN seul doigt bien droit, très net, au milieu de l’image ; l’autre main le long du corps ; ses lunettes fines et rectangulaires ; l’épaule de Lise, de dos, floue au bord droit\",\"Professeur Jean\",\"gros\",\"2\",[\"Professeur Jean\"],0],[\"Adrien, rêveur, tourne sa cuillère en bois dans Le chaudron d’Adrien en comptant ; son écharpe violette à franges reste immobile\",\"Adrien Le mystérieux\",\"moyen\",\"1\",[\"Adrien Le mystérieux\"],0],[\"un jet de mousse verte jaillit du chaudron de Lise ; Lise recule en criant, tournée vers Adrien ; le professeur Jean sursaute\",\"Lise\",\"large\",\"1\",[\"Lise\",\"Adrien Le mystérieux\",\"Professeur Jean\"],[{\"nom\":\"Lise\",\"x\":4.2,\"y\":4.6,\"vers\":\"Adrien Le mystérieux\"}]],[\"la potion d’Adrien est d’un bleu parfait ; il pose sa cuillère à côté de son chaudron, sourit malicieusement à Lise et se tait, les lèvres closes ; son écharpe ne bouge pas\",\"\",\"gros\",\"1\",[\"Adrien Le mystérieux\"],0]]]",
         "decor": {},
         "gens": [
@@ -216396,7 +216585,7 @@
         "obj": {
           "o3my21q7un1": "-s5zlnd"
         },
-        "objMaj": "my25wnl2",
+        "objMaj": "my26wpv8",
         "relu": "",
         "decor": {},
         "gens": [
@@ -217034,7 +217223,7 @@
         "att": "plu6xlah",
         "attIA": "plt3f7zp",
         "obj": {},
-        "objMaj": "my262kx7",
+        "objMaj": "my26wcsn",
         "relu": "",
         "decor": {},
         "gens": [],
@@ -219635,7 +219824,7 @@
         "attIA": "plmtaeq3",
         "repSig": "plcxkrn9parleur",
         "obj": {},
-        "objMaj": "my258tzp",
+        "objMaj": "my26x6rm",
         "relu": "",
         "decor": {},
         "gens": [
@@ -220426,7 +220615,7 @@
         "att": "ple55ml2",
         "attIA": "ple55ml2",
         "obj": {},
-        "objMaj": "my25xfo6",
+        "objMaj": "my26wl4r",
         "relu": "",
         "decor": {},
         "gens": [
@@ -237703,17 +237892,24 @@
         {
           "u": 0.9904,
           "v": 0.85082,
-          "vers": "imy1ix7793la"
+          "vers": "imy1ix7793la",
+          "piece": "p5",
+          "nom": "Le hall"
         },
         {
           "u": 0.5428,
           "v": 0.82757,
-          "vers": "imy1jm4kc3a7"
+          "vers": "imy1jm4kc3a7",
+          "piece": "p12",
+          "nom": "La salle de classe"
         },
         {
           "u": 0.2257,
           "v": 0.8759,
-          "vers": "imy1arf4h60d"
+          "vers": "imy1arf4h60d",
+          "piece": "p11",
+          "nom": "Le bureau de Karine",
+          "cache": 1
         }
       ],
       "indices": []
@@ -237852,17 +238048,23 @@
         {
           "u": 0.9741,
           "v": 0.70275,
-          "vers": "imy1ix7793la"
+          "vers": "imy1ix7793la",
+          "piece": "p5",
+          "nom": "Le hall"
         },
         {
           "u": 0.7401,
           "v": 0.8522,
-          "vers": "imy1jm4kc3a7"
+          "vers": "imy1jm4kc3a7",
+          "piece": "p12",
+          "nom": "La salle de classe"
         },
         {
           "u": 0.0263,
           "v": 0.8539,
-          "vers": "imy1arf4h60d"
+          "vers": "imy1arf4h60d",
+          "piece": "p11",
+          "nom": "Le bureau de Karine"
         }
       ],
       "indices": []
@@ -237953,12 +238155,16 @@
         {
           "u": 0.0052,
           "v": 0.68107,
-          "vers": "imy1ix7793la"
+          "vers": "imy1ix7793la",
+          "piece": "p5",
+          "nom": "Le hall"
         },
         {
           "u": 0.0821,
           "v": 0.7381,
-          "vers": "imy1arf4h60d"
+          "vers": "imy1arf4h60d",
+          "piece": "p11",
+          "nom": "Le bureau de Karine"
         }
       ],
       "indices": []
@@ -238049,12 +238255,16 @@
         {
           "u": 0.5104,
           "v": 0.68085,
-          "vers": "imy1jm4kc3a7"
+          "vers": "imy1jm4kc3a7",
+          "piece": "p12",
+          "nom": "La salle de classe"
         },
         {
           "u": 0.4179,
           "v": 0.82968,
-          "vers": "imy1arf4h60d"
+          "vers": "imy1arf4h60d",
+          "piece": "p11",
+          "nom": "Le bureau de Karine"
         }
       ],
       "indices": []
@@ -238145,17 +238355,24 @@
         {
           "u": 0.7613,
           "v": 0.8684,
-          "vers": "imy1ix7793la"
+          "vers": "imy1ix7793la",
+          "piece": "p5",
+          "nom": "Le hall",
+          "cache": 1
         },
         {
           "u": 0.5504,
           "v": 0.6472,
-          "vers": "imy1jm4kc3a7"
+          "vers": "imy1jm4kc3a7",
+          "piece": "p12",
+          "nom": "La salle de classe"
         },
         {
           "u": 0.4947,
           "v": 0.7602,
-          "vers": "imy1arf4h60d"
+          "vers": "imy1arf4h60d",
+          "piece": "p11",
+          "nom": "Le bureau de Karine"
         }
       ],
       "indices": []
@@ -238269,7 +238486,9 @@
         {
           "u": 0.2208,
           "v": 0.69494,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         }
       ],
       "indices": []
@@ -238413,7 +238632,9 @@
         {
           "u": 0.0707,
           "v": 0.7999,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         }
       ],
       "indices": []
@@ -238509,7 +238730,9 @@
         {
           "u": 0.2245,
           "v": 0.59501,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         }
       ],
       "indices": []
@@ -238605,7 +238828,9 @@
         {
           "u": 0.2536,
           "v": 0.59342,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier"
         }
       ],
       "indices": []
@@ -238701,7 +238926,10 @@
         {
           "u": 0.2964,
           "v": 0.8996,
-          "vers": "imy1vy2262ck"
+          "vers": "imy1vy2262ck",
+          "piece": "p14",
+          "nom": "Le couloir du premier",
+          "cache": 1
         }
       ],
       "indices": []
@@ -238801,17 +239029,23 @@
         {
           "u": 0.503,
           "v": 0.64739,
-          "vers": "imy1vmd7b3eg"
+          "vers": "imy1vmd7b3eg",
+          "piece": "p13",
+          "nom": "Le palier de l’escalier"
         },
         {
           "u": 0.4848,
           "v": 0.604,
-          "vers": "imy14y9w2va"
+          "vers": "imy14y9w2va",
+          "piece": "p17",
+          "nom": "La bibliothèque"
         },
         {
           "u": 0.0198,
           "v": 0.6322,
-          "vers": "imy1ce3it68v"
+          "vers": "imy1ce3it68v",
+          "piece": "p16",
+          "nom": "Le dortoir"
         }
       ],
       "indices": []
@@ -238941,17 +239175,23 @@
         {
           "u": 0.5716,
           "v": 0.749,
-          "vers": "imy1vmd7b3eg"
+          "vers": "imy1vmd7b3eg",
+          "piece": "p13",
+          "nom": "Le palier de l’escalier"
         },
         {
           "u": 0.5263,
           "v": 0.835,
-          "vers": "imy14y9w2va"
+          "vers": "imy14y9w2va",
+          "piece": "p17",
+          "nom": "La bibliothèque"
         },
         {
           "u": 0.9968,
           "v": 0.5678,
-          "vers": "imy1ce3it68v"
+          "vers": "imy1ce3it68v",
+          "piece": "p16",
+          "nom": "Le dortoir"
         }
       ],
       "indices": []
@@ -239033,17 +239273,23 @@
         {
           "u": 0.4284,
           "v": 0.81787,
-          "vers": "imy1vmd7b3eg"
+          "vers": "imy1vmd7b3eg",
+          "piece": "p13",
+          "nom": "Le palier de l’escalier"
         },
         {
           "u": 0.3493,
           "v": 0.7561,
-          "vers": "imy14y9w2va"
+          "vers": "imy14y9w2va",
+          "piece": "p17",
+          "nom": "La bibliothèque"
         },
         {
           "u": 0.0266,
           "v": 0.5669,
-          "vers": "imy1ce3it68v"
+          "vers": "imy1ce3it68v",
+          "piece": "p16",
+          "nom": "Le dortoir"
         }
       ],
       "indices": []
@@ -239125,17 +239371,23 @@
         {
           "u": 0.4877,
           "v": 0.5725,
-          "vers": "imy1vmd7b3eg"
+          "vers": "imy1vmd7b3eg",
+          "piece": "p13",
+          "nom": "Le palier de l’escalier"
         },
         {
           "u": 0.4768,
           "v": 0.5586,
-          "vers": "imy14y9w2va"
+          "vers": "imy14y9w2va",
+          "piece": "p17",
+          "nom": "La bibliothèque"
         },
         {
           "u": 0.2753,
           "v": 0.7869,
-          "vers": "imy1ce3it68v"
+          "vers": "imy1ce3it68v",
+          "piece": "p16",
+          "nom": "Le dortoir"
         }
       ],
       "indices": []
@@ -239217,12 +239469,16 @@
         {
           "u": 0.5123,
           "v": 0.5725,
-          "vers": "imy1vmd7b3eg"
+          "vers": "imy1vmd7b3eg",
+          "piece": "p13",
+          "nom": "Le palier de l’escalier"
         },
         {
           "u": 0.5028,
           "v": 0.5592,
-          "vers": "imy14y9w2va"
+          "vers": "imy14y9w2va",
+          "piece": "p17",
+          "nom": "La bibliothèque"
         }
       ],
       "indices": []
@@ -239317,7 +239573,9 @@
         {
           "u": 0.7656,
           "v": 0.74177,
-          "vers": "imy14y9w2va"
+          "vers": "imy14y9w2va",
+          "piece": "p17",
+          "nom": "La bibliothèque"
         }
       ],
       "indices": []
@@ -239519,7 +239777,9 @@
         {
           "u": 0.9145,
           "v": 0.6845,
-          "vers": "imy14y9w2va"
+          "vers": "imy14y9w2va",
+          "piece": "p17",
+          "nom": "La bibliothèque"
         }
       ],
       "indices": []
@@ -239668,7 +239928,9 @@
         {
           "u": 0.8018,
           "v": 0.6425,
-          "vers": "imy14y9w2va"
+          "vers": "imy14y9w2va",
+          "piece": "p17",
+          "nom": "La bibliothèque"
         }
       ],
       "indices": []
@@ -239753,7 +240015,9 @@
         {
           "u": 0.8106,
           "v": 0.71016,
-          "vers": "imy1d5p2o1jn"
+          "vers": "imy1d5p2o1jn",
+          "piece": "p19",
+          "nom": "Le grenier"
         }
       ],
       "indices": []
@@ -239964,7 +240228,9 @@
         {
           "u": 0.9151,
           "v": 0.81018,
-          "vers": "imy1d5p2o1jn"
+          "vers": "imy1d5p2o1jn",
+          "piece": "p19",
+          "nom": "Le grenier"
         }
       ],
       "indices": []
@@ -240131,7 +240397,9 @@
         {
           "u": 0.7903,
           "v": 0.63753,
-          "vers": "imy1d5p2o1jn"
+          "vers": "imy1d5p2o1jn",
+          "piece": "p19",
+          "nom": "Le grenier"
         }
       ],
       "indices": []
@@ -240216,6 +240484,15 @@
         }
       ],
       "indices": []
+    },
+    {
+      "id": "imy1qt4m61jd",
+      "nom": "Les miroirs de Karine — plan 6",
+      "type": "photo",
+      "fichier": "images/imy1qt4m61jd.webp",
+      "sha": "4dc3d99c701c74da6f3a7fbf5d1ea18ff4856f01",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imy1qt4m61jd-v.webp"
     }
   ],
   "personnages": [
@@ -267018,7 +267295,7 @@
   "peintV": 1,
   "fauxV": 1,
   "croqV": 1,
-  "vAtelier": 157100,
+  "vAtelier": 157400,
   "lecons": [
     "D'un plan à l'autre, chaque personnage, costume, objet et meuble doit garder la même apparence et la même place, d'après les vraies photos du lieu. Celui qui parle doit être assez proche pour qu'on lise son visage, et tourné vers celui à qui il s'adresse, avec",
     "Chaque plan doit montrer les personnages dans la posture demandée (assis, debout), à la même place d'un plan à l'autre, tournés vers celui à qui ils parlent ; et un objet vivant doit être le même objet, dans le style du jeu, porté par son propriétaire et filmé",
