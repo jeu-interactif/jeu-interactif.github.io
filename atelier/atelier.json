@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-25T23:00:35.322Z",
-  "modifie": "2026-12-25T23:00:33.696Z",
+  "enregistre": "2026-12-25T23:04:33.613Z",
+  "modifie": "2026-12-25T23:04:31.805Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103587,7 +103587,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798238859785
+        "maj": 1798239639058
       }
     },
     {
@@ -184877,7 +184877,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798238860240,
+        "maj": 1798239640098,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -189163,8 +189163,7 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": "",
-            "gid": "g-xj-adrien"
+            "pied": ""
           },
           {
             "id": "pn-xj-lise",
@@ -189203,8 +189202,7 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": "",
-            "gid": "g-xj-lise"
+            "pied": ""
           },
           {
             "id": "pn-xj-jean",
@@ -189248,8 +189246,7 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": "",
-            "gid": "g-xj-jean"
+            "pied": ""
           },
           {
             "id": "pn-xj-karine",
@@ -189289,8 +189286,7 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": "",
-            "gid": "g-xj-karine"
+            "pied": ""
           },
           {
             "id": "pn-xj-chapeau",
@@ -189312,8 +189308,7 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": "",
-            "gid": "g-xj-chapeau"
+            "pied": ""
           },
           {
             "id": "pn-xj-gaspard",
@@ -189335,8 +189330,7 @@
             "face": "",
             "profil": "",
             "pion": "",
-            "pied": "",
-            "gid": "g-xj-gaspard"
+            "pied": ""
           }
         ],
         "vidchange": [],
@@ -193290,7 +193284,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-25T14:19:57.570Z",
-      "maj": "2026-12-25T22:48:14.959Z",
+      "maj": "2026-12-25T23:04:31.805Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -198833,7 +198827,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2026-12-25T23:00:33.696Z",
+      "maj": "2026-12-25T23:00:41.401Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -285047,7 +285041,7 @@
   "peintV": 1,
   "fauxV": 1,
   "croqV": 1,
-  "vAtelier": 158800,
+  "vAtelier": 158900,
   "lecons": [
     "D'un plan à l'autre, chaque personnage, costume, objet et meuble doit garder la même apparence et la même place, d'après les vraies photos du lieu. Celui qui parle doit être assez proche pour qu'on lise son visage, et tourné vers celui à qui il s'adresse, avec",
     "Chaque plan doit montrer les personnages dans la posture demandée (assis, debout), à la même place d'un plan à l'autre, tournés vers celui à qui ils parlent ; et un objet vivant doit être le même objet, dans le style du jeu, porté par son propriétaire et filmé",
