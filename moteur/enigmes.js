@@ -993,7 +993,7 @@ function crac(){   // V52 : l'écran du meneur : la dalle cède : un craquement 
 }
 function son(nom){
   try{
-    if(!sons[nom]) sons[nom] = wav(nom === 'ok' ? synthese(1.2, [[0, [1046.5], .5, .4, .25], [.12, [1318.5], .5, .4, .25], [.24, [1568], .7, .4, .35]]) : synthese(.4, [[0, [146, 155], .35, .5, 0]]));
+    if(!sons[nom]) sons[nom] = wav(nom === 'indice' ? synthese(1.9, [[0, [146.8, 293.7], 1.5, .13, 0], [.2, [220], 1.6, .12, 0]]) : nom === 'ok' ? synthese(1.6, [[0, [523.3], .9, .16, 0], [.13, [659.3], .9, .15, 0], [.26, [784], 1.1, .15, 0]])   /* V124.333 (Luc : « trop violent, il fait mal aux oreilles […] plus doux et plus grave ») */ : synthese(.4, [[0, [146, 155], .35, .5, 0]]));
     const a = new Audio(sons[nom]), p = a.play(); if(p && p.catch) p.catch(() => {});
   }catch(e){}
 }
@@ -3042,14 +3042,14 @@ function rendre(hote, data0, opts0){
     const W = X.fenP && X.fenP.indices[k];
     if(W && O.dessinerFen){   // V97 : sa fenêtre, une petite page ; {n} : son numéro ; « C'est noté » la ferme
       const tt = (roleT(W, 'titre') || '').replace(/\{n\}/g, n + 1);
-      if(!calme){ if(M.son === 'petit') son('ok'); else if(M.son === 'voix') dire([tt, t].filter(x => String(x).trim()).join('. '), M.timbre); if(M.vibrer) vib(120); }
+      if(!calme){ if(M.son === 'petit') son('indice'); else if(M.son === 'voix') dire([tt, t].filter(x => String(x).trim()).join('. '), M.timbre); if(M.vibrer) vib(40); }
       hote.querySelectorAll('.enq-gagne.enq-vote, .enq-gagne.enq-indice').forEach(x => x.remove());
       ov = document.createElement('div'); ov.className = 'enq-gagne enq-indice enq-fenp';
       const fermerW = () => { if(M.son === 'voix') taire(); ov.remove(); if(calme || O.edition) return; const av = S.ind; S.ind = Math.max(S.ind, n + 1); poserIndices(S.ind > av); donneInd(k, n); };
       const box = fenPOuvrir(ov, W, O, {n: n + 1, chrono: !calme, actions: {fermer: fermerW, continuer: fermerW, valider: fermerW}}); hote.appendChild(ov); ecouteInd(box, k);
       if(!calme) setTimeout(() => { const b = box.querySelector('.r-ok') || box.querySelector('.el.touche'); if(b && b.isConnected) b.focus({preventScroll: true}); }, 30);
       return; }
-    if(!calme){ if(M.son === 'petit') son('ok'); else if(M.son === 'voix') dire([titre, t].filter(x => String(x).trim()).join('. '), M.timbre); if(M.vibrer) vib(120); }
+    if(!calme){ if(M.son === 'petit') son('indice'); else if(M.son === 'voix') dire([titre, t].filter(x => String(x).trim()).join('. '), M.timbre); if(M.vibrer) vib(40); }
     const fermer = () => { if(M.son === 'voix') taire(); const v = ov && ov.querySelector('video.fen-media'); if(v) try{ v.pause(); }catch(er){} if(ov) ov.remove(); if(calme || O.edition) return; const av = S.ind; S.ind = Math.max(S.ind, n + 1); poserIndices(S.ind > av); donneInd(k, n); };
     ov = fenetre('enq-indice', M, `${titre.trim() ? `<h2${zk('vote.titre')}>${esc(titre)}</h2>` : ''}${med}${indSon(k) ? '<p class="ind-ec-ici"></p>' : ''}${t.trim() || (O.edition && !m) ? `<p${zk('indices.' + k)}>${esc(t)}</p>` : ''}<button class="btn note-ok" type="button"${zk('vote.note')}>${esc(X.vote.note)}</button>`,
       fenDe(X.fenetres.indice, indF(k).fen), 'indice', fermer, 'i' + k);
