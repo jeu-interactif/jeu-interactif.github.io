@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 158000;
+const V_ATELIER = 158100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -13314,7 +13314,7 @@ function dupliquerJeu(j, ch, nom, univers){
   c.classe = Object.assign({}, c.classe, {ch}); c.cree = new Date().toISOString(); delete c.maj;
   P.jeux.splice(P.jeux.indexOf(j) + 1, 0, c); changer(true); listeMenuJeux(); etat('« ' + c.nom + ' » : la copie est faite ✓', 'ok'); return c; }
 $('dupNon').onclick = () => { $('dupVoile').hidden = true; DUP = null; };
-$('dupOui').onclick = () => { if(!DUP) return; const dem = /^dem-/.test(DUP.ch), m = $('dupMail').value.trim(), u9 = !!DUP.univers, c = dupliquerJeu(DUP.j, DUP.ch, $('dupNom').value, u9); $('dupVoile').hidden = true; DUP = null; if(u9){ fermerMenu(); ouvrirJeu(c.id); choisirOnglet('jeu'); choisirJOng('histoire'); etat('« ' + c.nom + ' » est créé, avec ses personnages et ses lieux. Il commence par son récit.', 'ok'); }
+$('dupOui').onclick = () => { if(!DUP) return; const dem = /^dem-/.test(DUP.ch), m = $('dupMail').value.trim(), u9 = !!DUP.univers, c = dupliquerJeu(DUP.j, DUP.ch, $('dupNom').value, u9); $('dupVoile').hidden = true; DUP = null; if(u9){ $('choixJeux').hidden = true; fermerMenu(); ouvrirJeu(c.id); choisirOnglet('jeu'); choisirJOng('histoire'); etat('« ' + c.nom + ' » est créé, avec ses personnages et ses lieux. Il commence par son récit.', 'ok'); }
   if(dem){ if(c.origine){ c.origine = Object.assign({}, c.origine); delete c.origine.compte; }
     if(m) lierCompte(c, m, true).then(r => { LIEN_MSG = r.cree ? 'Le compte est créé. Son mot de passe : « Donner un mot de passe » (☰ ➜ Les comptes créateurs). Il ne s’affiche jamais.' : 'Le jeu est rattaché au compte.'; voirCompteJ(c); }, e => { LIEN_MSG = ditErr(e); voirCompteJ(c); });
     else etat('« ' + (c.nom || 'Sans nom') + ' » : l’adresse de son compte se met dans « Le jeu » ➜ « Le compte de l’utilisateur ».', 'ok'); }
