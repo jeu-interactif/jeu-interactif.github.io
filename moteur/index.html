@@ -242,7 +242,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.331</p>
+<p class="ver" id="ver">V124.332</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124276"></script>
@@ -2313,6 +2313,7 @@ window.Jeu = {debords: () => { const R = []; document.querySelectorAll('#scene .
   zoneCalc,   // V62
   cadrerEl(id, w){ const o = noeuds.get(id); if(o && (o.type === 'image' || o.bloc === 'photo')) interieur(o.n, w); },   // V86 : l'intérieur d'une image, pendant qu'on tient le joystick
   cadrerFond(i, x, y, z){ const o = fondsO[+i]; if(o){ o.n.style.setProperty('--fx', x + '%'); o.n.style.setProperty('--fy', y + '%'); if(z) o.n.style.setProperty('--fz', String(z / 100)); prolonger(o); } },   // V63 : le cadrage d'un fond, pendant qu'on tient la flèche (rien n'est refait)
+  courseFond(i, z){ const o = fondsO[+i], q = o && o.n.querySelector(':scope > img, :scope > video, :scope > canvas'); if(!q) return null; const W = o.n.clientWidth, H = o.n.clientHeight, w = q.naturalWidth || q.videoWidth || q.width, h = q.naturalHeight || q.videoHeight || q.height; if(!W || !H || !w || !h) return null; const k = Math.max(W / w, H / h) * (+z || 100) / 100; return [1 - w * k / W, 1 - h * k / H]; },   // V124.332 : de combien la photo du fond bouge dans l'écran (part de sa largeur, de sa hauteur) quand son cadrage va de 0 à 100 %
   cadrerPart(part, v){ poserPart(part, {cx: v.cx, cy: v.cy, zoom: v.zoom}); },   // V63 : le visage d'une carte, pendant qu'on tient la flèche
   partieCarte(k){ if(!enq) return; if(k) enq.n.dataset.fpart = k; else delete enq.n.dataset.fpart; },   // V54 : l'atelier montre une partie de la fiche type   // V42 : l'atelier montre un message de l'énigme (« ▶ Voir ce message »)
   voirEcran(k){ k = k || ''; if(VOIRE === k) return; VOIRE = k; if(JEU) rendre(); },
@@ -2332,9 +2333,10 @@ window.Jeu = {debords: () => { const R = []; document.querySelectorAll('#scene .
 (() => { let on = false; const P = new Map(); let g = null;
   window.Jeu.gesteFond = v => { on = !!v; document.body.classList.toggle('geste-fond', on); if(!on){ P.clear(); g = null; } };
   const etat = () => { const L = [...P.values()]; const cx = L.reduce((a, q) => a + q.x, 0) / L.length, cy = L.reduce((a, q) => a + q.y, 0) / L.length, d = L.length > 1 ? Math.hypot(L[0].x - L[1].x, L[0].y - L[1].y) : 0; return {cx, cy, d, n: L.length}; };
-  const envoyer = fin => { if(!g || typeof window.Jeu.quandFondGeste !== 'function') return; const e = etat(), r = scene.getBoundingClientRect();
+  /* V124.332 (Luc, 25/12 : « l'image redescend […] je ne peux pas le bloquer dans la position que je veux ») : au lâcher il n'y a plus de doigt à mesurer : la dernière place connue reste (avant, ce calcul sans doigt ne donnait rien, et le déplacement était oublié) */
+  const envoyer = fin => { if(!g || typeof window.Jeu.quandFondGeste !== 'function') return; if(P.size){ const e = etat(), r = scene.getBoundingClientRect();
     if(e.n !== g.n){ g.ox += g.dx; g.oy += g.dy; g.ok *= g.k; g.s = e; g.n = e.n; g.dx = g.dy = 0; g.k = 1; }
-    g.dx = (e.cx - g.s.cx) / (r.width || 1); g.dy = (e.cy - g.s.cy) / (r.height || 1); g.k = e.n > 1 && g.s.d ? e.d / g.s.d : 1;
+    g.dx = (e.cx - g.s.cx) / (r.width || 1); g.dy = (e.cy - g.s.cy) / (r.height || 1); g.k = e.n > 1 && g.s.d ? e.d / g.s.d : 1; }
     window.Jeu.quandFondGeste({dx: g.ox + g.dx, dy: g.oy + g.dy, k: g.ok * g.k, fin: !!fin}); };
   const surEl = ev => !!(ev.target && ev.target.closest && ev.target.closest('.el, .poignee'));   // V124.187 (Luc : « je clique sur la photo qui est devant et en fait ça fait bouger le fond ») : seul l'espace libre du fond le prend
   scene.addEventListener('pointerdown', ev => { if(!on || ev.button > 0 || (!P.size && surEl(ev))) return; ev.stopPropagation(); ev.preventDefault(); try{ scene.setPointerCapture(ev.pointerId); }catch(_){}
