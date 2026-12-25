@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Atelier">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Special+Elite&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
 /* L'atelier de Luc (V62) : l'outil qui prépare les jeux interactifs. La bibliothèque (images, personnages, voix) et les jeux :
    chaque jeu a ses pages (l'accueil, puis les tableaux), chaque page sa mise en page pour le téléphone et pour l'ordinateur.
@@ -2055,7 +2055,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
 <div class="app sans-jeu" id="app">
   <header class="tete">
     <button type="button" id="menuBtn" aria-label="Le menu : les jeux et les galeries" aria-expanded="false" aria-controls="menu"><span></span></button>
-    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.335</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
+    <div class="marque"><b><span class="marque-mot">Atelier </span><small><span id="marqueV">V124.336</span></small><span id="marqueJeu" class="marque-jeu" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Le nom du jeu"></span></b><span id="etat" role="status">Chargement…</span></div>
     <button type="button" class="petit rond" id="annulerBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>↶</button>
     <button type="button" class="petit rond" id="refaireBtn" aria-label="Refaire" title="Refaire (Ctrl+Y)" disabled>↷</button>
     <button class="petit" id="pleinBtn" aria-label="Plein écran" title="Plein écran">⛶</button>
@@ -2082,7 +2082,7 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <button type="button" class="repart-btn" id="repartBtn" aria-pressed="false" aria-label="Répartir entre les téléphones" title="Répartir entre les téléphones"></button>
     <button type="button" class="repart-btn ajout-el" id="ajouterEl">＋ Ajouter</button>
     <div class="boite" id="boite">
-      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124335"></iframe></div>
+      <div class="cadre" id="cadre"><iframe id="jeu" title="Aperçu de la page" src="../moteur/?atelier&v=124336"></iframe></div>
     </div>
     <div class="barre">
       <div class="seg" id="format" role="group" aria-label="La version"></div>
@@ -2368,7 +2368,8 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
     <label class="champ"><span class="lib">Le nouveau nom</span><textarea id="dupNom" rows="1" class="t1" autocomplete="off"></textarea></label>
     <div id="dupCpt" hidden><label class="champ"><span class="lib">L'adresse e-mail du compte de la personne</span><textarea id="dupMail" rows="1" class="t1" autocomplete="off" spellcheck="false" placeholder="Son compte, ou un nouveau"></textarea></label>
     <p class="aide">Le jeu est rattaché à ce compte (créé s'il n'existe pas). Le mot de passe : ☰ ➜ Les comptes créateurs.</p></div>
-    <p class="aide">Sans nouveau nom : le même, suivi de (1), (2)… La copie est entière ; le jeu d’origine ne change pas.</p>
+    <div class="ligne-to"><span class="lib-to">Garder</span><div class="seg" id="dupGarde" role="group" aria-label="Ce qu'on garde"><button type="button" data-dq="tout" aria-pressed="true">Tout le jeu</button><button type="button" data-dq="univers" aria-pressed="false">Ses personnages et ses lieux</button></div></div>
+    <p class="aide" id="dupAide">Sans nouveau nom : le même, suivi de (1), (2)… La copie est entière ; le jeu d’origine ne change pas.</p>
     <div class="rangee"><button class="principal" id="dupOui">Dupliquer</button><button class="second" id="dupNon">Annuler</button></div>
   </div>
 </div>
@@ -2409,33 +2410,33 @@ textarea.masque{-webkit-text-security:disc}.m-neuf{margin-left:6px;color:#e8c27a
   </div>
 </div>
 
-<script src="../decors/manoir.js?v=124335"></script>
-<script src="qr.js?v=124335"></script>
+<script src="../decors/manoir.js?v=124336"></script>
+<script src="qr.js?v=124336"></script>
 <!-- ?v= : à changer à chaque version (V40) : la page et ses programmes vont toujours ensemble, même avec une vieille copie dans le navigateur -->
-<script src="../moteur/zones.js?v=124335"></script>
-<script src="../moteur/enigmes.js?v=124335"></script>
-<script src="../moteur/sons.js?v=124335"></script>
-<script src="../moteur/parcours.js?v=124335"></script>
-<script src="../moteur/ecran.js?v=124335"></script>
-<script src="../moteur/projet.js?v=124335"></script>
-<script src="stock.js?v=124335"></script>
-<script src="../moteur/retour.js?v=124335"></script>
-<script src="../moteur/pochette.js?v=124335"></script>
-<script src="../moteur/animatique.js?v=124335"></script>
-<script src="../moteur/livre.js?v=124335"></script>
-<script src="../moteur/croquis.js?v=124335"></script>
-<script src="../moteur/boites.js?v=124335"></script>
-<script src="../moteur/defis.js?v=124335"></script>
-<script src="../moteur/jeux1.js?v=124335"></script>
-<script src="../moteur/jeux2.js?v=124335"></script>
-<script src="../moteur/jeux3.js?v=124335"></script>
-<script src="../moteur/jeux4.js?v=124335"></script>
-<script src="../moteur/jeux5.js?v=124335"></script>
-<script src="../moteur/jeux6.js?v=124335"></script>
-<script src="../moteur/jeux7.js?v=124335"></script>
-<script src="../moteur/jeux8.js?v=124335"></script>
-<script src="../moteur/jeux9.js?v=124335"></script>
-<script src="../moteur/pieges.js?v=124335"></script>
-<script src="atelier.js?v=124335"></script>
+<script src="../moteur/zones.js?v=124336"></script>
+<script src="../moteur/enigmes.js?v=124336"></script>
+<script src="../moteur/sons.js?v=124336"></script>
+<script src="../moteur/parcours.js?v=124336"></script>
+<script src="../moteur/ecran.js?v=124336"></script>
+<script src="../moteur/projet.js?v=124336"></script>
+<script src="stock.js?v=124336"></script>
+<script src="../moteur/retour.js?v=124336"></script>
+<script src="../moteur/pochette.js?v=124336"></script>
+<script src="../moteur/animatique.js?v=124336"></script>
+<script src="../moteur/livre.js?v=124336"></script>
+<script src="../moteur/croquis.js?v=124336"></script>
+<script src="../moteur/boites.js?v=124336"></script>
+<script src="../moteur/defis.js?v=124336"></script>
+<script src="../moteur/jeux1.js?v=124336"></script>
+<script src="../moteur/jeux2.js?v=124336"></script>
+<script src="../moteur/jeux3.js?v=124336"></script>
+<script src="../moteur/jeux4.js?v=124336"></script>
+<script src="../moteur/jeux5.js?v=124336"></script>
+<script src="../moteur/jeux6.js?v=124336"></script>
+<script src="../moteur/jeux7.js?v=124336"></script>
+<script src="../moteur/jeux8.js?v=124336"></script>
+<script src="../moteur/jeux9.js?v=124336"></script>
+<script src="../moteur/pieges.js?v=124336"></script>
+<script src="atelier.js?v=124336"></script>
 </body>
 </html>
