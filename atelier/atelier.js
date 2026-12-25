@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 159000;
+const V_ATELIER = 159100;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -2052,7 +2052,7 @@ const VITESSE_EL = 1.2;   // Luc : « les accélérer un peu, les mettre à 1,25
 const EL_REG0 = {speed: 1, hauteur: 0, stability: 0.45, style: 0};
 /* V124.348 (Luc, 26/12 : « des tons au-dessus, des tons en dessous, des demi-tons […] voire même des quarts de ton ») : x est en demi-tons, par pas d'un quart de ton */
 const tonDit = x => { const a = Math.abs(+x) / 2, n = Math.floor(a), q = Math.round((a - n) * 4); return !a ? 'd’origine' : (x > 0 ? '+ ' : '− ') + (n ? n + ' ton' + (n > 1 ? 's' : '') + ['', ' ¼', ' ½', ' ¾'][q] : ['', '¼ de ton', '½ ton', '¾ de ton'][q]); };
-const EL_REGS = [['speed', 'La vitesse', 0.85, 1.8, 0.05, x => x === 1 ? 'normale' : '×' + vxFmt(x, 2)], ['hauteur', 'La hauteur', -6, 6, .5, x => tonDit(x)],
+const EL_REGS = [['speed', 'La vitesse', 0.85, 1.8, 0.01, x => x === 1 ? 'normale' : '×' + vxFmt(x, 2)], ['hauteur', 'La hauteur', -6, 6, .5, x => tonDit(x)],
   ['stability', 'La régularité', 0, 1, 0.05, x => Math.round(x * 100) + ' %'], ['style', 'L’expressivité', 0, 1, 0.05, x => Math.round(x * 100) + ' %']];
 const elReg = V => Object.assign({}, EL_REG0, V && V.reg);
 function elRegHtml(V){ const R = elReg(V);
@@ -14533,7 +14533,7 @@ function alexV12355(){ const L = elListe(); let n = 0; P.graines = Array.isArray
     const w = L.find(x => x.id === v.id); if(w){ if(!w.quoi) w.quoi = v.quoi; return; }
     if(v.g === 'f') L.unshift(Object.assign({}, v)); else { const k = L.findIndex(w => w.g === 'h'); L.splice(k < 0 ? L.length : k, 0, Object.assign({}, v)); } });
   if(n) changer(false); }
-function elListe(){ if(!P.voix || typeof P.voix !== 'object') P.voix = {retenues: []}; if(!Array.isArray(P.voix.el)) P.voix.el = VOIX_EL.map(v => Object.assign({}, v)); if(Array.isArray(P.graines) && !P.graines.includes('g-voix-v348')){ P.graines.push('g-voix-v348'); VOIX_348.forEach(([id, nom, g, quoi]) => { if(!P.voix.el.some(v => v.id === id)) P.voix.el.push({id, nom, g, quoi}); }); } return P.voix.el; }
+function elListe(){ if(!P.voix || typeof P.voix !== 'object') P.voix = {retenues: []}; if(!Array.isArray(P.voix.el)) P.voix.el = VOIX_EL.map(v => Object.assign({}, v)); if(Array.isArray(P.graines) && !P.graines.includes('g-voix-v348')){ P.graines.push('g-voix-v348'); VOIX_348.forEach(([id, nom, g, quoi]) => { if(!P.voix.el.some(v => v.id === id)) P.voix.el.push({id, nom, g, quoi}); }); } if(Array.isArray(P.graines) && !P.graines.includes('g-voix-v351')){ P.graines.push('g-voix-v351'); [['5hs4q0PzlPQREPpq7uQ9', 'Léon', 'h', 'jeune, calme et sensible'], ['vqvgjNDXBhRGzlLsbOq5', 'Timothée', 'h', 'jeune, curieux, posé'], ['qCDtdqQv5bdcrgWED5k8', 'Arthur', 'h', 'jeune, voix douce'], ['Xgb3SR8idOHy8scGICeJ', 'Kevin', 'h', 'jeune, clair'], ['jfEwztGDkpbpy89xeku6', 'Steve', 'h', 'jeune, doux et calme']].forEach(([id, nom, g, quoi]) => { if(!P.voix.el.some(v => v.id === id)) P.voix.el.push({id, nom, g, quoi}); }); } return P.voix.el; }
 const VOIX_348 = [['UBXZKOKbt62aLQHhc1Jm', 'François-Louis', 'h', 'conteur, grave et posé'], ['MBIQRZjHPU6xEjGuB3b8', 'Paul K, conteur', 'h', 'conteur, chaleureux'], ['AfbuxQ9DVtS4azaxN1W7', 'Léo', 'h', 'homme, voix légère'], ['gP52hjM48hyNoVCbizxO', 'Alexandre', 'h', 'homme, calme et chaleureux'], ['f37Tyb9RuhPPJKa60pUr', 'Jérémy', 'h', 'homme, clair et posé'], ['F9KUTOne5xOKqAbIU7yg', 'Benjamin', 'h', 'homme, net, comédien'], ['RVSvUPdGobWOTgnlXLRP', 'Rudy', 'h', 'homme, expressif'], ['rgFgMEXfdGwXCYio7I0J', 'Olivier', 'h', 'homme, doux, comédien'], ['tKaoyJLW05zqV0tIH9FD', 'Gaëlle', 'f', 'femme, chaleureuse et claire'], ['WeAAwKYcS06VmXw086yZ', 'Victoria', 'f', 'femme, chaude et calme'], ['sANWqF1bCMzR6eyZbCGw', 'Marie', 'f', 'femme, expressive'], ['3fxbs2pB9bs8S6Z1N38A', 'Céline', 'f', 'femme, posée, conteuse']];
 function vxEL(){ if(!cle || !IA_SRV) return '<p class="aide">Ouvre l’atelier avec ta clé GitHub de l’atelier.</p>';
   if(!elSrv.vu){ elEtat().then(() => { if($('p-voix') && !$('p-voix').hidden) rendreVoix(); }); return '<p class="aide">…</p>'; }
