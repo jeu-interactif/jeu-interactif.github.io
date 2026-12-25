@@ -987,14 +987,14 @@ function crac(){   // V52 : l'écran du meneur : la dalle cède : un craquement 
         const b = (Math.random()*2 - 1)*(e1 + e2 + e3), choc = t > .05 ? .8*Math.sin(2*Math.PI*58*(t - .05))*Math.exp(-(t - .05)/.18) : 0;
         x = .55*x + .45*b; d[k] = .7*(.6*b + .4*x) + choc; }
       sons.crac = wav(d); }
-    const a = new Audio(sons.crac), p = a.play(); if(p && p.catch) p.catch(() => {});
+    const a = new Audio(sons.crac); if(window.Sons && Sons.suivreVolume) Sons.suivreVolume(a, 'bruits'); const p = a.play(); if(p && p.catch) p.catch(() => {});
   }catch(e){}
   vib([40, 30, 220]);
 }
 function son(nom){
   try{
     if(!sons[nom]) sons[nom] = wav(nom === 'indice' ? synthese(1.9, [[0, [146.8, 293.7], 1.5, .13, 0], [.2, [220], 1.6, .12, 0]]) : nom === 'ok' ? synthese(1.6, [[0, [523.3], .9, .16, 0], [.13, [659.3], .9, .15, 0], [.26, [784], 1.1, .15, 0]])   /* V124.333 (Luc : « trop violent, il fait mal aux oreilles […] plus doux et plus grave ») */ : synthese(.4, [[0, [146, 155], .35, .5, 0]]));
-    const a = new Audio(sons[nom]), p = a.play(); if(p && p.catch) p.catch(() => {});
+    const a = new Audio(sons[nom]); if(window.Sons && Sons.suivreVolume) Sons.suivreVolume(a, 'bruits'); const p = a.play(); if(p && p.catch) p.catch(() => {});
   }catch(e){}
 }
 
@@ -1030,7 +1030,7 @@ const baisseV = on => { try{ if(window.Sons && Sons.baisser) Sons.baisser('voix'
 function taire(){ const p = parole; parole = null; if(p) baisseV(false); if(p && p.a) try{ p.a.pause(); p.a.removeAttribute('src'); p.a.load(); }catch(e){} if(peutParler) try{ speechSynthesis.cancel(); }catch(e){} if(p && p.fin) p.fin(); }
 function jouerSon(src, fin){   // V61 : une voix enregistrée (un son de la galerie) ; fin() quand c'est fini ou arrêté
   taire(); if(!src || typeof Audio !== 'function') return false;
-  const a = new Audio(src), moi = {fin, a}; parole = moi; a.__sons = true; baisseV(true);
+  const a = new Audio(src), moi = {fin, a}; parole = moi; a.__sons = true; if(window.Sons && Sons.suivreVolume) Sons.suivreVolume(a, 'voix'); baisseV(true);
   const fini = () => { if(parole === moi){ parole = null; baisseV(false); if(fin) fin(); } };
   a.onended = fini; a.onerror = fini;
   try{ const r = a.play(); if(r && r.catch) r.catch(fini); }catch(e){ fini(); return false; }

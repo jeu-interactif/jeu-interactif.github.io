@@ -20,6 +20,12 @@ const AMB = [
   {id: 'grillons', nom: 'Les grillons, la nuit', g: 'Dehors'},
   {id: 'feu', nom: 'Le feu qui crépite', g: 'Dedans'},
   {id: 'horloge', nom: 'L’horloge (tic-tac)', g: 'Dedans'},
+  {id: 'bois', nom: 'Le vieux bois qui craque', g: 'Dedans'},
+  {id: 'pages', nom: 'Quelqu’un tourne des pages', g: 'Dedans'},
+  {id: 'lointain', nom: 'Des pas, au loin', g: 'Dedans'},
+  {id: 'vaisselle', nom: 'La vaisselle qui tinte', g: 'Dedans'},
+  {id: 'gouttes', nom: 'Des gouttes d’eau', g: 'Dedans'},
+  {id: 'bulles', nom: 'Un chaudron qui bout', g: 'Dedans'},
   {id: 'coeur', nom: 'Le cœur qui bat', g: 'Le suspense'},
   {id: 'mystere', nom: 'Une nappe de mystère', g: 'Le suspense'},
   {id: 'boite', nom: 'La boîte à musique', g: 'La musique'}
@@ -32,6 +38,22 @@ const EFFETS = [
 const VOLUMES = {doux: .35, moyen: .6, fort: .9};
 const NOMS = {}; AMB.forEach(a => { NOMS['a:' + a.id] = a.nom; }); EFFETS.forEach(a => { NOMS['e:' + a.id] = a.nom; });
 const nom = s => NOMS[s] || '';
+/* ===== V124.335 : CHAQUE SON A SON VOLUME =====
+   Luc, 25/12/2026 : « j'ai pu diminuer, mais j'ai été limité dans les portions, les niveaux de son. Je pouvais pas en continuer à descendre. Il y a le son de chacun des éléments […] je pouvais pas baisser le son de la boîte à musique de
+   Karine. Car moi, il faudrait que je puisse faire les réglages par défaut. C'est-à-dire que si dans l'atelier je teste le jeu, les volumes que je laisse, ce sont les volumes […] qui seront par défaut ».
+   Un réglage va de 0 (le silence) à 1, de 1 % en 1 % ; .8 : le volume prévu. L'oreille n'est pas une règle : le son suit le carré du réglage. Les familles : tout, mus (les fonds et les musiques d'une page), lieu (les bruits d'un lieu),
+   voix (les voix, les vidéos), jeu (ce que jouent les objets et les énigmes), bruits (les pas, les portes, les pages) ; et chaque son, par sa clé (VOLS.e). Tous les sons du jeu passent par une « porte », qui obéit tout de suite. */
+let VOLS = {f: {}, e: {}}; const PORTES_S = [], MEDIAS_S = new Set(), V0 = .8;
+const niveauDe = x => { const v = x == null || !isFinite(+x) ? V0 : Math.max(0, Math.min(1, +x)); return v < .005 ? 0 : (v / V0) * (v / V0); }, volDe = (f, e) => niveauDe(VOLS.f.tout) * niveauDe(VOLS.f[f]) * (e ? niveauDe(VOLS.e[e]) : 1);
+function porteSon(ac, f, e, vers){ e = e || ''; let p = PORTES_S.find(x => x.ac === ac && x.f === f && x.e === e && x.vers === vers); if(!p){ const g = ac.createGain(); g.gain.value = volDe(f, e); g.connect(vers); p = {ac, f, e, vers, g}; PORTES_S.push(p); } return p.g; }
+const poserMedia = m => { const v = volDe(m.f, m.e); try{ m.a.volume = Math.max(0, Math.min(1, m.base * v)); }catch(z){} };
+function suivreVolume(a, f, e, base){ if(!a) return a; for(const m of MEDIAS_S) if(m.a === a) MEDIAS_S.delete(m); const m = {a, f, e: e || '', base: base == null ? 1 : base}; MEDIAS_S.add(m); if(MEDIAS_S.size > 80) MEDIAS_S.delete(MEDIAS_S.values().next().value); poserMedia(m); return a; }
+function majVolumes(){ PORTES_S.forEach(p => { try{ const t = p.ac.currentTime, g = p.g.gain; g.cancelScheduledValues(t); g.setTargetAtTime(volDe(p.f, p.e), t, .03); }catch(z){} }); MEDIAS_S.forEach(poserMedia); try{ document.dispatchEvent(new Event('volumes')); }catch(z){} }
+const volume = (f, e) => { const v = e ? VOLS.e[e] : VOLS.f[f]; return v == null ? V0 : v; };
+function volumeRegler(f, e, v){ v = Math.max(0, Math.min(1, Math.round((+v || 0) * 100) / 100)); if(e) VOLS.e[e] = v; else VOLS.f[f] = v; majVolumes(); return v; }
+function volumes(x){ if(x === undefined) return JSON.parse(JSON.stringify(VOLS)); const net = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => k && isFinite(+v)).map(([k, v]) => [k, Math.max(0, Math.min(1, +v))])); VOLS = {f: net(x && x.f), e: net(x && x.e)}; majVolumes(); return VOLS; }
+/* une vidéo de la page suit « Les voix et les vidéos » */
+document.addEventListener('play', ev => { const v = ev.target; if(typeof HTMLVideoElement === 'function' && v instanceof HTMLVideoElement && ![...MEDIAS_S].some(m => m.a === v)) suivreVolume(v, 'voix', '', 1); }, true);
 
 let ctx = null, sortie = null, bruitB = null, ana = null, bus = null;   // V111 : bus : les musiques (elles baissent sous les vidéos et les voix)
 const BAISSE = Math.pow(10, -12/20), REG = new Map(), raisons = new Set(), medias = new Set(), ACTIFS = new Set();   // V111 : -12 dB ≈ 0,25 ; REG : src → sa coupe
@@ -116,6 +138,9 @@ function battement(out, t, g){ const f = ctx.createBiquadFilter(); f.type = 'low
   ton(f, t, 62, {d: .22, g, glisse: 38, attaque: .012}); ton(f, t + .27, 72, {d: .18, g: g*.7, glisse: 44, attaque: .01}); }
 function tictac(out, t, i){ coup(out, t, {f: i % 2 ? 2300 : 3300, q: 6, g: .9, d: .045}); ton(out, t, i % 2 ? 1500 : 2100, {d: .03, g: .12}); }
 
+let IRE = null; function echo(k, out, w){ const n = ctx.createGain(); n.connect(out); try{ if(!IRE){ const L = Math.floor(ctx.sampleRate*1.5); IRE = ctx.createBuffer(2, L, ctx.sampleRate); for(let c = 0; c < 2; c++){ const d = IRE.getChannelData(c); let y = 0; for(let i = 0; i < L; i++){ y = .55*y + .45*(Math.random()*2 - 1); d[i] = y*Math.pow(1 - i/L, 2.6); } } }
+    const v = ctx.createConvolver(), g = ctx.createGain(); v.buffer = IRE; g.gain.value = w == null ? .7 : w; n.connect(v); v.connect(g); g.connect(out); k.fins.push(() => { try{ n.disconnect(); v.disconnect(); g.disconnect(); }catch(e){} }); }catch(e){} return n; }
+function petit(n, out, v){ const c = ctx; let p = BUF.get(n); if(p === 0 || !BRUITS[n]) return; if(!p){ p = fetch(BRUITS[n]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => c.decodeAudioData(b)); BUF.set(n, p); p.catch(() => BUF.set(n, 0)); } p.then(b => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = hasard(.9, 1.08); g.gain.value = v; s.connect(g); g.connect(out); s.start(); }).catch(() => {}); }
 const AMBF = {
   vent(out, k, doux){
     const v = souffleur(k, out, {type: 'bandpass', f: 420, q: .9, g: doux ? .3 : .55});
@@ -166,6 +191,16 @@ const AMBF = {
       if(Math.random() < .06) coup(out, t + .01, {f: hasard(500, 900), q: 1.5, g: .5, d: .03}); });   // de temps en temps, une bûche qui claque
   },
   horloge(out, k){ let i = 0; rythme(k, () => 1, t => tictac(out, t, i++)); },
+  /* V124.335 (Luc, 25/12 : « Il faut aussi faire les ambiances audio. Les petits sons ») : les petits sons d'un lieu, rares et discrets, avec un peu d'écho */
+  gouttes(out, k){ const e = echo(k, out, .7), goutte = () => { const t = ctx.currentTime + .04, f = hasard(620, 1150); ton(e, t, f, {d: .1, g: hasard(.1, .24), glisse: f*1.9, attaque: .003}); if(Math.random() < .3) ton(e, t + hasard(.1, .18), f*1.25, {d: .07, g: .07, glisse: f*2.1, attaque: .003}); plus_tard(k, hasard(900, 4200), goutte); }; plus_tard(k, 500, goutte); },
+  bois(out, k){ const e = echo(k, out, .45), craque = () => { let t = ctx.currentTime + .05, p = hasard(.018, .034); const n = Math.floor(hasard(9, 26)), f = hasard(210, 520), monte = hasard(-.25, .35);   // une vieille poutre qui travaille : de tout petits chocs, de plus en plus serrés
+      for(let i = 0; i < n; i++){ const x = i/n; coup(e, t, {type: 'bandpass', f: f*(1 + monte*x), q: 9, g: .55*Math.sin(Math.PI*(x*.9 + .08)), d: .018}); t += p*hasard(.8, 1.25); p *= monte > 0 ? .985 : 1.02; } plus_tard(k, hasard(6000, 17000), craque); }; plus_tard(k, hasard(1500, 5000), craque); },
+  pages(out, k){ const tourne = () => { petit(Math.random() < .5 ? 'page' : 'lente', out, hasard(.35, .7)); plus_tard(k, hasard(6500, 16000), tourne); }; plus_tard(k, hasard(1500, 4500), tourne); },
+  vaisselle(out, k){ const e = echo(k, out, .6), tinte = () => { let t = ctx.currentTime + .04; for(let i = 0, n = Math.floor(hasard(1, 4)); i < n; i++){ const f = hasard(1500, 2900); [[1, .085, .28], [2.41, .05, .16], [4.1, .02, .09]].forEach(([r, g, d]) => ton(e, t, f*r, {d, g, attaque: .002})); t += hasard(.07, .3); } plus_tard(k, hasard(2200, 8000), tinte); }; plus_tard(k, 900, tinte); },
+  lointain(out, k){ const e = echo(k, out, .9), f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 620; f.connect(e);   // quelqu'un marche, loin ; parfois une porte
+    const passe = () => { let t = ctx.currentTime + .05; const n = Math.floor(hasard(5, 10)), arrive = Math.random() < .5; for(let i = 0; i < n; i++){ const g = .34*(arrive ? (i + 1)/n : 1 - i/n) + .04; ton(f, t, hasard(78, 96), {d: .12, g, glisse: 52, attaque: .004}); coup(f, t, {type: 'lowpass', f: 900, q: .7, g: g*.6, d: .05}); t += hasard(.5, .62); }
+      if(Math.random() < .5){ ton(f, t + .3, 70, {d: .35, g: .4, glisse: 40, attaque: .004}); coup(f, t + .3, {type: 'lowpass', f: 500, q: .7, g: .35, d: .16}); } plus_tard(k, hasard(14000, 30000), passe); }; plus_tard(k, hasard(2500, 8000), passe); },
+  bulles(out, k){ const r = souffleur(k, out, {type: 'lowpass', f: 300, g: .05}); lfo(k, .9, .02, r.gain.gain); rythme(k, () => hasard(.05, .38), t => { const f = hasard(170, 420); ton(out, t, f, {d: hasard(.05, .12), g: hasard(.05, .16), glisse: f*hasard(1.5, 2.3), attaque: .004}); }); },
   coeur(out, k){ rythme(k, () => .95, t => battement(out, t, .9)); },
   mystere(out, k){
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 330; f.Q.value = 3; f.connect(out); lfo(k, .05, 140, f.frequency);
@@ -227,11 +262,11 @@ function jouer(src, o){
   ACTIFS.add(ctrl);
   if(!c){   // un appareil sans Web Audio : seulement les sons de la galerie
     if(m || typeof Audio !== 'function') return null;
-    const a = new Audio(src); a.__sons = true; a.loop = !!o.boucle; a.volume = vol; k.a = a; if(cp && cp.debut) a.addEventListener('loadedmetadata', () => { try{ a.currentTime = cp.debut; }catch(e){} }, {once: true}); a.onended = () => { if(!k.fini){ k.fini = true; finir(); if(o.fin) o.fin(); } };
+    const a = new Audio(src); a.__sons = true; a.loop = !!o.boucle; suivreVolume(a, o.f || 'mus', o.e || src, vol); k.a = a; if(cp && cp.debut) a.addEventListener('loadedmetadata', () => { try{ a.currentTime = cp.debut; }catch(e){} }, {once: true}); a.onended = () => { if(!k.fini){ k.fini = true; finir(); if(o.fin) o.fin(); } };
     try{ const r = a.play(); if(r && r.catch) r.catch(() => {}); }catch(e){}
     return ctrl;
   }
-  const g = c.createGain(); g.gain.value = 0; g.connect(o.baisse && bus ? bus : sortie); k.g = g;   // V111 : une musique de la page passe par le bus (elle baisse sous les voix)
+  const g = c.createGain(), sp = o.pan !== undefined && c.createStereoPanner ? c.createStereoPanner() : null, vers = porteSon(c, o.f || 'mus', o.e || src, o.baisse && bus ? bus : sortie); g.gain.value = 0; if(sp){ g.connect(sp); sp.connect(vers); } else g.connect(vers); k.g = g; ctrl.pan = x => { if(sp) try{ sp.pan.setTargetAtTime(Math.max(-1, Math.min(1, +x || 0)), c.currentTime, .09); }catch(e){} };   // V111 : une musique de la page passe par le bus (elle baisse sous les voix)
   const lancer = () => {
     if(k.fini) return;
     const t = c.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.max(.04, fo));
@@ -276,13 +311,15 @@ const etat = () => ctx ? ctx.state : 'aucun';
 const etatBaisse = () => ({on: baisseOn(), raisons: [...raisons], medias: medias.size, gain: bus ? Math.round(bus.gain.value*1000)/1000 : 1, cible: BAISSE});   // V111 : pour l'essai
 /* V124.270 (Luc, 23/12, sur le journal des grimoires : « c'est pas un vrai son pour tourner les pages, c'est un son désagréable. Il faudrait trouver un autre son plus agréable et le donner à l'atelier pour qu'il l'ait en stock ») :
    de petits bruits enregistrés, les mêmes partout : Sons.bruit('page'), Sons.bruit('papier') ; faux si on ne peut pas (l'appelant garde alors le sien) */
-const BRUITS = {page: '/atelier/sons/page-tourne.mp3', lente: '/atelier/sons/page-lente.mp3', papier: '/atelier/sons/papier-pose.mp3', photo: '/atelier/sons/photo-clic.mp3', ferme: '/atelier/sons/livre-ferme.mp3', coffre: '/atelier/sons/coffre-ouvre.mp3', armoire: '/atelier/sons/armoire-ouvre.mp3', tiroir: '/atelier/sons/tiroir-ouvre.mp3'}, BUF = new Map();
-function bruitage(n, v){ const c = C(); if(!c || !BRUITS[n] || BUF.get(n) === 0) return false; reveiller(); let p = BUF.get(n); if(!p){ p = fetch(BRUITS[n]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => c.decodeAudioData(b)); BUF.set(n, p); p.catch(() => BUF.set(n, 0)); } p.then(b => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = .94 + Math.random() * .12; g.gain.value = v == null ? .32 : v; s.connect(g); g.connect(sortie); s.start(); }).catch(() => {}); return true; }
+const BRUITS = {page: '/atelier/sons/page-tourne.mp3', lente: '/atelier/sons/page-lente.mp3', papier: '/atelier/sons/papier-pose.mp3', photo: '/atelier/sons/photo-clic.mp3', ferme: '/atelier/sons/livre-ferme.mp3', coffre: '/atelier/sons/coffre-ouvre.mp3', armoire: '/atelier/sons/armoire-ouvre.mp3', tiroir: '/atelier/sons/tiroir-ouvre.mp3', porte: '/atelier/sons/armoire-ouvre.mp3'}, BUF = new Map();
+/* V124.335 : deux pas sur la pierre, une serrure qui ne cède pas : fabriqués ici */
+const FAITS = {pas(g){ const t = ctx.currentTime + .02; [0, .33].forEach((d, i) => { ton(g, t + d, 92 - i * 7, {d: .11, g: .5, glisse: 58, attaque: .004}); coup(g, t + d, {type: 'lowpass', f: 900 - i * 120, q: .7, g: .30, d: .055}); coup(g, t + d + .05, {type: 'bandpass', f: 2400, q: .9, g: .05, d: .07}); }); }, verrou(g){ const t = ctx.currentTime + .02; [0, .10, .29].forEach((d, i) => { coup(g, t + d, {type: 'bandpass', f: [1500, 950, 620][i], q: 3, g: [.5, .6, .7][i], d: .05}); ton(g, t + d, [420, 260, 150][i], {d: .07, g: .16, glisse: [260, 170, 95][i], attaque: .002}); }); }};
+function bruitage(n, v){ const c = C(); if(c && FAITS[n]){ reveiller(); const g = c.createGain(); g.gain.value = v == null ? .5 : v; g.connect(porteSon(c, 'bruits', '', sortie)); FAITS[n](g); setTimeout(() => { try{ g.disconnect(); }catch(e){} }, 1500); return true; } if(!c || !BRUITS[n] || BUF.get(n) === 0) return false; reveiller(); let p = BUF.get(n); if(!p){ p = fetch(BRUITS[n]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => c.decodeAudioData(b)); BUF.set(n, p); p.catch(() => BUF.set(n, 0)); } p.then(b => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = .94 + Math.random() * .12; g.gain.value = v == null ? .32 : v; s.connect(g); g.connect(porteSon(c, 'bruits', '', sortie)); s.start(); }).catch(() => {}); return true; }
 /* V124.310 : une petite phrase dite dans le jeu (un objet qu'on regarde) : lue par le même chemin que les bruits, donc aussi sur iPhone ; la musique baisse le temps qu'elle parle */
-function dire(src, v, fin, debut){ const c = C(), F = () => { baisser('regard', false); if(fin) fin(); }; if(!c || !src) return false; reveiller(); let vif = true, n = null; fetch(src).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => c.decodeAudioData(b)).then(b => { if(!vif) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = v == null ? 1 : v; s.connect(g); g.connect(sortie); baisser('regard', true); s.onended = F; n = s; s.start(); if(debut) debut(); }).catch(F); return {arreter(){ vif = false; if(n) try{ n.stop(); }catch(e){} else F(); }}; }
+function dire(src, v, fin, debut){ const c = C(), F = () => { baisser('regard', false); if(fin) fin(); }; if(!c || !src) return false; reveiller(); let vif = true, n = null; fetch(src).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => c.decodeAudioData(b)).then(b => { if(!vif) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = v == null ? 1 : v; s.connect(g); g.connect(porteSon(c, 'voix', '', sortie)); baisser('regard', true); s.onended = F; n = s; s.start(); if(debut) debut(); }).catch(F); return {arreter(){ vif = false; if(n) try{ n.stop(); }catch(e){} else F(); }}; }
 const actifs = () => [...ACTIFS].map(c => c.etat());
 /* V124.334 : un petit objet qui joue un air (une boîte à musique, un carillon) : ['do', 'mi', 'sol', 'do aigu'] */
 const HAUT9 = {do: 523.25, re: 587.33, mi: 659.25, fa: 698.46, sol: 783.99, la: 880, si: 987.77};
-function air(L, v){ const c = C(); if(!c || !Array.isArray(L) || !L.length) return 0; reveiller(); const g = c.createGain(); g.gain.value = v == null ? .7 : v; g.connect(sortie); const t0 = c.currentTime + .06; let t = t0; L.forEach(n => { const k = String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), f = HAUT9[(k.match(/^(do|re|mi|fa|sol|la|si)/) || [])[1]]; if(f) cloche(g, t, f * (/aigu|haut|'|2/.test(k) ? 2 : /grave|bas/.test(k) ? .5 : 1), [[1, 1], [2, .32], [3, .16], [4.2, .07]], 1.7, .26); t += .52; }); setTimeout(() => { try{ g.disconnect(); }catch(e){} }, (t - t0 + 3) * 1000); return t - t0; }
-window.Sons = {version: 117, air, bruit: bruitage, dire, BRUITS, AMB, EFFETS, VOLUMES, nom, jouer, essai, taireEssai, reveiller, niveau, etat, baisser, regler, etatBaisse, actifs, BAISSE, coupeDe: src => REG.get(String(src || '')) || null, normCoupe};
+function air(L, v){ const c = C(); if(!c || !Array.isArray(L) || !L.length) return 0; reveiller(); const g = c.createGain(); g.gain.value = v == null ? .7 : v; g.connect(porteSon(c, 'jeu', 'air', sortie)); const t0 = c.currentTime + .06; let t = t0; L.forEach(n => { const k = String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), f = HAUT9[(k.match(/^(do|re|mi|fa|sol|la|si)/) || [])[1]]; if(f) cloche(g, t, f * (/aigu|haut|'|2/.test(k) ? 2 : /grave|bas/.test(k) ? .5 : 1), [[1, 1], [2, .32], [3, .16], [4.2, .07]], 1.7, .26); t += .52; }); setTimeout(() => { try{ g.disconnect(); }catch(e){} }, (t - t0 + 3) * 1000); return t - t0; }
+window.Sons = {version: 119, volume, volumeRegler, volumes, suivreVolume, vol: volDe, sortieDe: (ac, f, e) => porteSon(ac, f, e || '', ac.destination), air, bruit: bruitage, dire, BRUITS, AMB, EFFETS, VOLUMES, nom, jouer, essai, taireEssai, reveiller, niveau, etat, baisser, regler, etatBaisse, actifs, BAISSE, coupeDe: src => REG.get(String(src || '')) || null, normCoupe};
 })();
