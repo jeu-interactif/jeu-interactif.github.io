@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 159700;
+const V_ATELIER = 159800;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -1191,7 +1191,19 @@ const marquerVu = (m, o) => { try{ localStorage.setItem(K_VU, m || ''); if(o) lo
 function casesDe(j){ const L = []; ((j.histoireIA || {}).personnages || []).forEach(x => { if(x && x.id && x.dessins) Object.keys(x.dessins).forEach(k => { if(x.dessins[k]) L.push({cle: 'd:' + j.id + '/' + x.id + '/' + k + '=' + x.dessins[k], o: x, k, v: x.dessins[k], ou: 'dessins', id: x.id}); }); });
   (j.gens || []).forEach(g => { if(g && g.id && g.photos && typeof g.photos === 'object') Object.keys(g.photos).forEach(k => { if(g.photos[k]) L.push({cle: 'g:' + j.id + '/' + g.id + '/' + k + '=' + g.photos[k], o: g, k, v: g.photos[k], ou: 'photos', id: g.id}); }); });
   return L; }
-function fusionAjouts(dest, src){ let vu; try{ vu = new Set(JSON.parse(localStorage.getItem(K_VU_IDS) || 'null') || []); }catch(e){ vu = new Set(); } if(!vu.size || !dest || !src) return 0;
+/* V124.358 (26/12, 2 h 48 : l'IA écrivait dans un atelier, Luc lisait dans un autre ; le sien a remis l'ancien livre par-dessus le nouveau, deux fois) : le livre se fusionne morceau par morceau. Chaque chapitre (c.t) et chaque partie (r.tt : gens, chemin…) porte la date
+   de son dernier vrai changement ; des deux ateliers, on garde le plus récent de chacun, et les messages des deux. */
+const RC_PARTS = ['titre', 'phrase', 'gens', 'liens', 'secret', 'conteur', 'chemin', 'etoiles', 'envies', 'tons', 'voeux', 'relu', 'fini']; let RC_BASE = {};
+const rcEmp = r => ({p: Object.fromEntries(RC_PARTS.map(k => [k, JSON.stringify(r[k] == null ? '' : r[k])])), c: Object.fromEntries((r.chapitres || []).map(c => [platB(c.titre), [c.texte, c.court || '', c.moment, c.par].join('\u0001')]))});
+function rcPoserBase(){ RC_BASE = {}; ((P && P.jeux) || []).forEach(j => { if(j && j.recit && j.recit.chapitres) RC_BASE[j.id] = rcEmp(j.recit); }); }
+function rcTimbrer(){ const j = jeuCourant(), r = j && j.recit; if(!r || !r.chapitres) return; const b = RC_BASE[j.id], n = rcEmp(r), t = Date.now(); if(b){ RC_PARTS.forEach(k => { if(n.p[k] !== b.p[k]){ r.tt = r.tt || {}; r.tt[k] = t; } }); r.chapitres.forEach(c => { const k = platB(c.titre); if(n.c[k] !== b.c[k]) c.t = t; }); } RC_BASE[j.id] = n; }
+function rcFusion(d, s){ const cl = x => JSON.parse(JSON.stringify(x)), td = d.tt || {}, ts = s.tt || {}, o = cl(d), neuf = (ts.chemin || 0) > (td.chemin || 0), B = neuf ? s : d, A = neuf ? d : s, tt = {}; RC_PARTS.forEach(k => { const m = (ts[k] || 0) > (td[k] || 0) ? s : d; if(m[k] == null) delete o[k]; else o[k] = cl(m[k]); const t = Math.max(td[k] || 0, ts[k] || 0); if(t) tt[k] = t; });
+  const pris = new Set(); o.chapitres = B.chapitres.map(c => { const x = A.chapitres.find(y => platB(y.titre) === platB(c.titre)) || A.chapitres.find(y => y.n === c.n && !B.chapitres.some(z => platB(z.titre) === platB(y.titre))); if(x) pris.add(x); return cl(x && (x.t || 0) > (c.t || 0) ? Object.assign({}, x, {n: c.n}) : c); }); A.chapitres.forEach(x => { if(!pris.has(x) && (x.t || 0) > (tt.chemin || 0) && !o.chapitres.some(c => c.n === x.n)) o.chapitres.push(cl(x)); }); o.chapitres.sort((x, y) => x.n - y.n);
+  if(Object.keys(tt).length) o.tt = tt; o.maj = [d.maj || '', s.maj || ''].sort()[1]; return o; }
+function rcFusionJeux(dest, src){ let n = 0; ((src && src.jeux) || []).forEach(js => { const jd = ((dest && dest.jeux) || []).find(x => x.id === js.id); if(!jd) return; if(js.recit && js.recit.chapitres){ const o = jd.recit && jd.recit.chapitres ? rcFusion(jd.recit, js.recit) : js.recit; if(JSON.stringify(rcEmp(o)) !== JSON.stringify(jd.recit ? rcEmp(jd.recit) : '')){ jd.recit = JSON.parse(JSON.stringify(o)); n++; } }
+    const ed = jd.histoireIA && jd.histoireIA.echange, es = js.histoireIA && js.histoireIA.echange; if(js.recit && Array.isArray(ed) && Array.isArray(es) && es.length){ const cle9 = m => m.qui + '|' + (m.t || '') + '|' + String(m.texte || '').slice(0, 80), la = new Set(ed.map(cle9)), plus = es.filter(m => m.t && !la.has(cle9(m)) && (!ed.length || m.t > (ed[0].t || 0))); if(plus.length){ jd.histoireIA.echange = ed.concat(JSON.parse(JSON.stringify(plus))).sort((x, y) => (x.t || 0) - (y.t || 0)); n++; } } }); return n; }
+function fusionAjouts(dest, src){ let nR = 0; try{ nR = rcFusionJeux(dest, src); }catch(e){ console.warn('récit', e); } return nR + fusionAjouts0(dest, src); }
+function fusionAjouts0(dest, src){ let vu; try{ vu = new Set(JSON.parse(localStorage.getItem(K_VU_IDS) || 'null') || []); }catch(e){ vu = new Set(); } if(!vu.size || !dest || !src) return 0;
   const la = new Set(idsDe(dest)), neuf = k => !vu.has(k) && !la.has(k), cl = x => JSON.parse(JSON.stringify(x)); let n = 0;
   (src.jeux || []).forEach(js => { const jd = (dest.jeux || []).find(x => x.id === js.id);
     if(!jd){ if(neuf('j:' + js.id)){ dest.jeux.push(cl(js)); n++; } return; }
@@ -14734,8 +14746,8 @@ let TETE_T = '', AUTRE_T = 0, VU_T = 0, SYNC_T = Date.now(), T_MAIN = 0, GARD_PG
    depuis la dernière fois, c'est son travail d'ici qui gagne (on y ajoute ce que l'autre avait ajouté) ; sinon (le gardien seul a travaillé ici), c'est celui de l'autre. */
 async function autrePasse(){ let s = ''; try{ const l = await api('GET', '/git/matching-refs/heads/' + BRANCHE), x = Array.isArray(l) && l.find(y => y.ref === 'refs/heads/' + BRANCHE); s = x && x.object && x.object.sha || ''; }catch(e){ return false; } if(!s || !TETE_T || s === TETE_T) return false;
   let o = null; try{ o = await lireTravail(); }catch(e){ return false; } if(!o || o.format !== 3) return false; if(sansJeux(o) && !sansJeux(P)) return false; const q = completer(o), sq = sansDates(q); AUTRE_T = Date.now(); if(sq === sansDates(P)){ envoye = sq; SYNC_T = Date.now(); marquerVu(P.modifie, P); return true; }
-  if(T_MAIN > SYNC_T){ garderSecurite(q, 'le travail de ton autre appareil, enregistré juste avant celui de cet appareil'); if(fusionAjouts(P, q)) changer(true); return false; }
-  const nf = fusionAjouts(q, clone(P)); remplacer(q); envoye = sq; SYNC_T = Date.now(); marquerVu(o.modifie, o); if(nf) changer(true); return true; }
+  if(T_MAIN > SYNC_T){ garderSecurite(q, 'le travail de ton autre appareil, enregistré juste avant celui de cet appareil'); if(fusionAjouts(P, q)){ rcPoserBase(); changer(true); try{ rcRendre(); rendreDiscussion(); }catch(e){} } return false; }
+  const nf = fusionAjouts(q, clone(P)); remplacer(q); rcPoserBase(); envoye = sq; SYNC_T = Date.now(); marquerVu(o.modifie, o); if(nf) changer(true); return true; }
 async function gardeSeul(){ if(Date.now() - AUTRE_T < 180000) return false; if(Date.now() - VU_T < 25000) return true; let s = ''; try{ const l = await api('GET', '/git/matching-refs/heads/' + BRANCHE), x = Array.isArray(l) && l.find(y => y.ref === 'refs/heads/' + BRANCHE); s = x && x.object && x.object.sha || ''; }catch(e){ return false; } if(!s || !TETE_T || s === TETE_T){ TETE_T = TETE_T || s; VU_T = Date.now(); return true; } if(envoiEnCours) return false; AUTRE_T = Date.now(); await synchroniser(); return false; }
 async function lireTravail(){   // le travail en cours gardé sur le site ; null s'il n'y en a pas encore
   const l = await api('GET', '/git/matching-refs/heads/' + BRANCHE);
@@ -14800,10 +14812,10 @@ async function synchroniser(){   // au retour sur l'atelier, ou quand la clé ar
   if(sq === sansDates(P)){ envoye = sq; marquerVu(P.modifie, P); if(ennuiEnvoi){ ennuiEnvoi = ''; montrerEtat(); } return; }
   if(temps(q) > temps(P)){   // le plus récent gagne ; l'autre est gardé dans « Mes sauvegardes »
     let nf = 0; if(P.modifie && P.modifie !== vu){ garderSecurite(P, 'ton travail sur cet appareil, remplacé par celui de ton autre appareil (plus récent)'); nf = fusionAjouts(q, clone(P)); }   // V123.2 : ce que cet appareil avait ajouté reste
-    remplacer(q); envoye = sq; SYNC_T = Date.now(); marquerVu(o.modifie, o); if(nf) changer(true); if(sansDates(P) !== envoye) prevoirEnvoi();
+    remplacer(q); rcPoserBase(); envoye = sq; SYNC_T = Date.now(); marquerVu(o.modifie, o); if(nf) changer(true); if(sansDates(P) !== envoye) prevoirEnvoi();
     etat('Repris le travail de ton autre appareil ✓', 'ok');
   } else {
-    if(q.modifie && q.modifie !== vu){ garderSecurite(q, 'le travail de ton autre appareil, remplacé par celui de cet appareil (plus récent)'); if(fusionAjouts(P, q)){ changer(true); etat('Gardé aussi ce que ton autre appareil avait ajouté ✓', 'ok'); try{ rendreMenu(); rendreCote(); }catch(e){} } }   // V123.2
+    if(q.modifie && q.modifie !== vu){ garderSecurite(q, 'le travail de ton autre appareil, remplacé par celui de cet appareil (plus récent)'); if(fusionAjouts(P, q)){ rcPoserBase(); changer(true); etat('Gardé aussi ce que ton autre appareil avait ajouté ✓', 'ok'); try{ rendreMenu(); rendreCote(); }catch(e){} } }   // V123.2
     prevoirEnvoi(true);
   }
 }
@@ -15440,7 +15452,7 @@ async function charger(){
   if(!VOIX.length) VOIX = [{id: 'siwis', nom: 'Siwis', groupe: 'jeu', fichier: null}];
   if(!sel.jeu && P.jeux.length) sel.jeu = P.jeux[0].id;
   verifierSelection(); onglet = jeuCourant() ? 'page' : 'bienvenue';
-  toutRendre(); majAnnuler(); montrerEtat(); restaurerVue(sel.jeu); vuePrete = true;
+  toutRendre(); majAnnuler(); montrerEtat(); restaurerVue(sel.jeu); vuePrete = true; rcPoserBase();
   if(repris) etat('Repris ton travail le plus récent (fait sur ton autre appareil) ✓', 'ok');
   setTimeout(photosArrivees, 2500);   // V122 : les photos arrivées depuis la dernière fois
 }
@@ -19834,8 +19846,8 @@ function rcVide(){ return {titre: '', phrase: '', conteur: {nom: '', texte: ''},
 function rcNet(r){ if(!r || typeof r !== 'object') return null; const T = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [], par = v => /^\s*cont/i.test(String(v || '')) ? 'conteur' : 'scene', c = r.conteur && typeof r.conteur === 'object' ? r.conteur : {};
   return {titre: rcTxt(r.titre, 160), phrase: rcTxt(r.phrase, 900), conteur: {nom: rcTxt(c.nom, 80), texte: rcTxt(c.texte, 5000)}, gens: T(r.gens).map(g => ({nom: rcTxt(g.nom, 80), texte: rcTxt(g.texte, 5000)})).filter(g => g.nom).slice(0, 24), liens: rcTxt(r.liens, 5000), ...(r.secret ? {secret: rcTxt(r.secret, 5000)} : {}),
     chemin: T(r.chemin).map((e, i) => Object.assign({n: Math.round(+e.n) || i + 1, titre: rcTxt(e.titre, 160), moment: rcTxt(e.moment, 160), par: par(e.par), texte: rcTxt(e.texte, 2500)}, e.choix ? {choix: rcTxt(e.choix, 240)} : {})).sort((a, b) => a.n - b.n).slice(0, 60),
-    chapitres: T(r.chapitres).map((e, i) => Object.assign({n: Math.round(+e.n) || i + 1, titre: rcTxt(e.titre, 160), moment: rcTxt(e.moment, 160), par: par(e.par), texte: rcTxt(e.texte, 40000)}, e.court ? {court: rcTxt(e.court, 4000), cs: String(e.cs || '')} : {})).filter(e => e.texte).sort((a, b) => a.n - b.n).slice(0, 60),
-    voeux: (Array.isArray(r.voeux) ? r.voeux : []).map(v => rcTxt(v, 320)).filter(Boolean).slice(0, 80), ...(r.relu && typeof r.relu === 'object' ? {relu: r.relu} : {}), maj: String(r.maj || ''), ...(r.envies ? {envies: rcTxt(r.envies, 4000)} : {}), ...(Array.isArray(r.etoiles) && r.etoiles.length ? {etoiles: etNet(r.etoiles)} : {}), ...(r.tons && typeof r.tons === 'object' && Object.keys(r.tons).length ? {tons: rcTonsNet(r.tons)} : {}), ...(r.fini ? {fini: String(r.fini)} : {})}; }
+    chapitres: T(r.chapitres).map((e, i) => Object.assign({n: Math.round(+e.n) || i + 1, titre: rcTxt(e.titre, 160), moment: rcTxt(e.moment, 160), par: par(e.par), texte: rcTxt(e.texte, 40000)}, e.court ? {court: rcTxt(e.court, 4000), cs: String(e.cs || '')} : {}, +e.t ? {t: +e.t} : {})).filter(e => e.texte).sort((a, b) => a.n - b.n).slice(0, 60),
+    voeux: (Array.isArray(r.voeux) ? r.voeux : []).map(v => rcTxt(v, 320)).filter(Boolean).slice(0, 80), ...(r.relu && typeof r.relu === 'object' ? {relu: r.relu} : {}), maj: String(r.maj || ''), ...(r.tt && typeof r.tt === 'object' ? {tt: Object.fromEntries(Object.entries(r.tt).filter(([k, v]) => +v > 0).map(([k, v]) => [k, +v]))} : {}), ...(r.envies ? {envies: rcTxt(r.envies, 4000)} : {}), ...(Array.isArray(r.etoiles) && r.etoiles.length ? {etoiles: etNet(r.etoiles)} : {}), ...(r.tons && typeof r.tons === 'object' && Object.keys(r.tons).length ? {tons: rcTonsNet(r.tons)} : {}), ...(r.fini ? {fini: String(r.fini)} : {})}; }
 const etNet = L => L.filter(e => e && typeof e === 'object' && (e.titre || e.faire)).map(e => ({id: String(e.id || nouvelId('et')), n: Math.round(+e.n) || 1, apres: rcTxt(e.apres, 260), titre: rcTxt(e.titre, 90), histoire: rcTxt(e.histoire, 700), faire: rcTxt(e.faire, 1100), quatre: (Array.isArray(e.quatre) ? e.quatre : []).map(x => rcTxt(x, 260)).filter(Boolean).slice(0, 4), jeu: rcTxt(e.jeu, 120), lieu: rcTxt(e.lieu, 90), decor: rcTxt(e.decor, 420), neuf: !!e.neuf, suite: rcTxt(e.suite, 420)})).slice(0, 60);
 const rcTonsNet = T => Object.fromEntries(Object.entries(T || {}).map(([k, L]) => [k, (Array.isArray(L) ? L : []).filter(x => x && x.texte).map(x => ({nom: rcTxt(x.nom, 40), ton: rcTxt(x.ton, 90).replace(/[\[\]]/g, ''), texte: rcTxt(x.texte, 520).replace(/\s+/g, ' ')})).slice(0, 12)]).filter(x => x[1].length));
 /* ===== V124.336 : LE RÉCIT. D'ABORD UN LIVRE, ENSUITE LES ÉNIGMES =====
@@ -20085,6 +20097,7 @@ function rcRendre(j){ j = j || jeuCourant(); const z = document.getElementById('
   if(!on){ d.innerHTML = '<h3 class="q-partie-t">📖 Le récit</h3><p class="dit-clair">Cette histoire peut s’écrire comme un vrai livre : les gens, leur passé, un conteur, des chapitres. Tu en parles avec l’IA, au milieu ; il s’écrit ici.</p><button type="button" class="petit" data-rcl="ouvrir">📖 Écrire le récit</button>'; return; }
   const a = document.activeElement; if(a && d.contains(a) && (a.isContentEditable || a.tagName === 'TEXTAREA')) return; const pg = d.querySelector('.rc-page'), sc = pg ? {q: pg.dataset.rcq, y: pg.scrollTop} : RC_SC, lv = RCV && RCV.dans ? document.getElementById('rcVoile') : null; if(lv) lv.remove(); d.innerHTML = rcHtml(j) + (rcOn(j) ? `<button type="button" class="ds-lien rc-suite" data-rcl="suite">${RC_DET.suite ? '▾' : '▸'} 🧩 Ensuite : les pages et les énigmes</button>` : '');
   rcTel(j, d, lv); const n = d.querySelector('.rc-page'), pa = n && n.closest('.panneau'); if(n && innerWidth > 899 && pa) n.style.height = Math.max(300, innerHeight - (n.getBoundingClientRect().top + pa.scrollTop) - 58) + 'px'; if(n){ if(RC_VIF && RC_VIF.id === j.id && RC_SUIT){ const v = n.querySelector('.rc-car'); if(v){ const y = v.getBoundingClientRect().bottom - n.getBoundingClientRect().top + n.scrollTop; n.scrollTop = Math.max(0, y - n.clientHeight * .82); } } else if(sc && sc.q === n.dataset.rcq) n.scrollTop = sc.y; RC_SC = {q: n.dataset.rcq, y: n.scrollTop}; } }
+{ const c0 = changer; changer = function(){ try{ if(charge) rcTimbrer(); }catch(e){ console.warn('récit', e); } return c0.apply(this, arguments); }; }
 const rcLarge = () => { const j = jeuCourant(); $('app').classList.toggle('rc-on', onglet === 'jeu' && jOng === 'histoire' && !!j && (!!rcDe(j) || rcNu(j))); };
 { const r0 = rendreHistoireIA; rendreHistoireIA = (...a) => { const r = r0(...a); try{ rcRendre(); }catch(e){ console.warn('récit', e); } return r; }; const m0 = majDiscussion; majDiscussion = (...a) => { const r = m0(...a); try{ rcLarge(); }catch(e){} return r; }; }
 /* l'IA écrit : le texte arrive dans le livre au fil des mots ; la page tourne toute seule jusqu'à lui */
