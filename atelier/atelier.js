@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 159500;
+const V_ATELIER = 159600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -2226,13 +2226,16 @@ function ouvrirJeu(id){ memoVue(); sel.jeu = id; vue2(); sel.page = ''; sel.el =
    l'appareil et reprise à l'ouverture de l'atelier et du jeu. */
 const K_VUEJ = 'atelier-vue-jeux';
 const vuesJeux = () => { try{ return JSON.parse(localStorage.getItem(K_VUEJ) || '{}') || {}; }catch(e){ return {}; } };
-let vueGardee = '';
-setInterval(() => { if(!sel.jeu || VUE_RESTAUREE) return; const v = {onglet, page: sel.page || '', jOng: onglet === 'jeu' ? jOng : '', items: Object.assign({}, lstSel)}, t = JSON.stringify(v);
+let vueGardee = '', vuePrete = false;
+/* V124.356 (Luc, 26/12, 2 h 20 : « quand on remet à jour, on ne peut pas se mettre de suite sur la touche construction du dernier jeu […] à chaque fois je tombe sur la touche accueil ») : pendant que l'atelier s'ouvrait, cette ronde écrivait déjà « accueil » par-dessus
+   l'endroit gardé. Elle attend maintenant que la vue soit reprise (vuePrete) ; et l'accueil n'est jamais un endroit où revenir : c'est « Construction », à la partie où l'on était, au même chapitre du livre */
+setInterval(() => { if(!sel.jeu || VUE_RESTAUREE || !vuePrete) return; const av = vuesJeux()[sel.jeu] || {}, v = {onglet, page: sel.page || '', jOng: onglet === 'jeu' ? jOng : av.jOng || '', items: Object.assign({}, lstSel), rc: RC_P[sel.jeu] != null ? RC_P[sel.jeu] : '', ct: !!RC_CT[sel.jeu]}, t = JSON.stringify(v);
   if(t === vueGardee) return; vueGardee = t; const M = vuesJeux(); M[sel.jeu] = v; try{ localStorage.setItem(K_VUEJ, JSON.stringify(M)); }catch(e){} }, 1500);
-function restaurerVue(id){ const V = id && vuesJeux()[id], j = jeuCourant(); if(!V || !j || j.id !== id) return;
-  try{ if(V.items && typeof V.items === 'object') Object.assign(lstSel, V.items);
+function restaurerVue(id){ const V = (id && vuesJeux()[id]) || {}, j = jeuCourant(); if(!j || j.id !== id) return; const p0 = (j.pages || [])[0], accueil = V.onglet !== 'jeu' && V.onglet !== 'afaire' && (!V.page || !trouver(toutes(j), V.page) || (p0 && V.page === p0.id));
+  try{ if(V.rc != null && V.rc !== '') RC_P[id] = V.rc; if(V.ct) RC_CT[id] = true;
+     if(V.items && typeof V.items === 'object') Object.assign(lstSel, V.items);
     if(V.page && trouver(toutes(j), V.page)){ sel.page = V.page; sel.el = null; rendreCote(); if(V.onglet === 'page' || !V.onglet) toutRendre(); }   // V123.96 (Luc : « je retombe toujours sur la première page ») : la page reprise se montre aussi au milieu et à droite
-    if(V.onglet === 'jeu'){ choisirOnglet('jeu'); if(V.jOng) choisirJOng(V.jOng); } else if(V.onglet === 'afaire' && V.onglet !== onglet) choisirOnglet(V.onglet); }catch(e){} }   // V124.102 (Luc : « si je clique sur Pour Jeano […] je retourne systématiquement sur Idées de jeux ») : une galerie, les idées, les sauvegardes, les clés ne sont pas « la vue du jeu »
+    if(V.onglet === 'jeu' || (accueil && id !== PERSO_ID)){ choisirOnglet('jeu'); choisirJOng(V.jOng || (rcDe(j) ? 'histoire' : jOng)); } else if(V.onglet === 'afaire' && V.onglet !== onglet) choisirOnglet(V.onglet); }catch(e){} }   // V124.102 (Luc : « si je clique sur Pour Jeano […] je retourne systématiquement sur Idées de jeux ») : une galerie, les idées, les sauvegardes, les clés ne sont pas « la vue du jeu »
 /* V115 : un jeu déjà fait par l'IA reçoit UNE fois la nouvelle mise en page (j.v115), à son ouverture : un seul pas de ↶ pour revenir comme avant */
 /* V116 (Luc, 17/12 : « Tu m'avais dit que tu faisais un nouveau jeu en parallèle […] en me laissant mon Jano 2. […] Tu as rédigé dans Jano 2 ») : plus JAMAIS de remise
    en forme toute seule à l'ouverture (finitionIA ne joue plus qu'à l'étape « pages » de « L'IA finit le jeu ») ; « Pour Jeano (2) », retouché par la V115, peut revenir tel qu'il était
@@ -15437,7 +15440,7 @@ async function charger(){
   if(!VOIX.length) VOIX = [{id: 'siwis', nom: 'Siwis', groupe: 'jeu', fichier: null}];
   if(!sel.jeu && P.jeux.length) sel.jeu = P.jeux[0].id;
   verifierSelection(); onglet = jeuCourant() ? 'page' : 'bienvenue';
-  toutRendre(); majAnnuler(); montrerEtat(); restaurerVue(sel.jeu);
+  toutRendre(); majAnnuler(); montrerEtat(); restaurerVue(sel.jeu); vuePrete = true;
   if(repris) etat('Repris ton travail le plus récent (fait sur ton autre appareil) ✓', 'ok');
   setTimeout(photosArrivees, 2500);   // V122 : les photos arrivées depuis la dernière fois
 }
