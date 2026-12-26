@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-25T23:04:33.613Z",
-  "modifie": "2026-12-25T23:04:31.805Z",
+  "enregistre": "2026-12-26T00:17:56.749Z",
+  "modifie": "2026-12-26T00:17:55.118Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103587,7 +103587,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798239639058
+        "maj": 1798242691423
       }
     },
     {
@@ -184729,7 +184729,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-16T23:00:00.000Z",
-      "maj": "2026-12-25T20:53:07.097Z",
+      "maj": "2026-12-26T00:17:55.118Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -184877,7 +184877,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798239640098,
+        "maj": 1798242692126,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -188895,7 +188895,7 @@
       "objectif": "secret",
       "histoireIA": {
         "n": 5,
-        "histoire": "Le lendemain du grand bal, à l’aube, Firmin, l’allumeur de bougies, raconte l’année qui vient de finir en éteignant le château. En septembre, Adrien, resté muet devant le professeur Jean en juin, revient en répondant à tout en rimes, une écharpe violette au cou. Il ne voit pas la place que Lise lui avait gardée, et la directrice Karine reconnaît l’écharpe sans rien dire. Adrien devient la vedette du réfectoire, mais il rend une copie presque blanche, et l’écharpe lui fait lancer à Jean une moquerie sur son crâne chauve. À la Toussaint, Lise l’emmène dans ses passages secrets et lui raconte la nuit de ses six ans entre les murs. Sire Gaspard sent que les rimes d’Adrien ne sont pas de lui, et Lise comprend qu’Adrien lui cache quelque chose. Karine raconte la légende d’une écharpe qui parlait pour les enfants timides. Le jour de la première neige, l’écharpe tombe et Adrien perd la voix ; Lise la ramasse, tiède et vivante, et commence à deviner. En avril, l’écharpe lui souffle une méchanceté contre Lise et sa mère devant tout le réfectoire, et il la dit. Jean confisque l’écharpe, Adrien redevient muet, et Lise ne lui parle plus. Dans son bureau, l’écharpe salue Karine, qui avoue l’avoir portée enfant et avoir laissé la malle ouverte pour Adrien ; elle refuse de l’enfermer et la lui rend. Adrien la garde dans sa poche, réapprend à parler seul aux escaliers et rapporte chaque midi les plateaux à la mère de Lise. Pendant les essayages, Jean rit enfin d’une blague de Karine, et Adrien parle à Lise avec de mauvais mots à lui ; elle lui arrange le col. La nuit avant le bal, Jean attrape Lise ; Gaspard commence à dire qui a versé l’encre dans la soupe il y a trente ans, et Firmin finit : « C’était moi. » Jean laisse partir Lise sans la punir. Au bal, Karine raconte sa propre histoire. Adrien répond à la question de juin avec ses mots, l’écharpe se tait exprès, Jean s’excuse, et Adrien dit à Lise une phrase à lui devant tout le monde ; Karine donne sa clé à Lise. En haut de la tour Comète, Lise laisse la porte fermée parce qu’Adrien le lui demande, pour qu’elle revienne, et Adrien laisse l’écharpe sur la rampe. À l’aube, Firmin trouve l’écharpe moutarde pliée sur le banc de la classe, et il éteint la bougie de Gaspard en dernier, en regardant le cadre pour la première fois.",
+        "histoire": "Le lendemain du grand bal, à l’aube, Firmin, l’allumeur de bougies, raconte l’année qui vient de finir en éteignant le château. En septembre, Adrien, resté muet devant le professeur Jean en juin, revient en répondant à tout en rimes, une écharpe violette au cou. Il ne voit pas la place que Lise lui avait gardée, et la directrice Karine reconnaît l’écharpe sans rien dire. Adrien devient la vedette du réfectoire, mais il rend une copie presque blanche, et l’écharpe lui fait lancer à Jean une moquerie sur son crâne chauve. À la Toussaint, Lise l’emmène dans ses passages secrets et lui raconte la nuit de ses six ans entre les murs ; Sire Gaspard sent que les rimes d’Adrien ne sont pas de lui, et Lise comprend qu’Adrien lui cache quelque chose. Un soir de pluie, Karine raconte la légende d’une malle du grenier qui soupire, et qu’on a trouvée ouverte en juin ; Adrien renverse son lait. Le jour de la première neige, l’écharpe tombe et Adrien perd la voix ; Lise la ramasse, tiède et vivante, et commence à deviner. En avril, l’écharpe lui souffle une méchanceté contre Lise et sa mère devant tout le réfectoire, et il la dit ; Jean confisque l’écharpe, Adrien redevient muet, et Lise ne lui parle plus. Dans son bureau, l’écharpe salue Karine, qui avoue l’avoir portée enfant et avoir laissé la malle ouverte pour Adrien ; elle refuse de l’enfermer et la lui rend. Adrien la garde dans sa poche, réapprend à parler seul aux escaliers et rapporte chaque midi les plateaux à la mère de Lise. Pendant les essayages, Jean rit enfin d’une blague de Karine, et Adrien parle à Lise avec de mauvais mots à lui ; elle lui arrange le col. La nuit avant le bal, Jean attrape Lise ; Gaspard commence à dire qui a versé l’encre dans la soupe il y a trente ans, et Firmin finit : « C’était moi. » Au bal, Karine raconte sa propre histoire, Adrien répond à la question de juin avec ses mots pendant que l’écharpe se tait exprès, Jean s’excuse, Adrien dit à Lise une phrase à lui devant tout le monde, et Karine donne sa clé à Lise. En haut de la tour Comète, Lise laisse la porte fermée parce qu’Adrien le lui demande, pour qu’elle revienne, et Adrien laisse l’écharpe sur la rampe. À l’aube, Firmin trouve l’écharpe moutarde pliée sur le banc de la classe, et il éteint la bougie de Gaspard en dernier, en regardant le cadre pour la première fois.",
         "lance": false,
         "enigmes": [],
         "echange": [
@@ -189118,6 +189118,38 @@
             },
             "annul": "a2",
             "t": 1798231998165
+          },
+          {
+            "qui": "moi",
+            "texte": "En fait dans le chapitre 6 tu donnes déjà la réponse de pourquoi Adrien un des bonnes notes et qui parle en verre plus que Karine explique à mon avis c'est pas le bon moment que ça soit plutôt",
+            "t": 1798240405915
+          },
+          {
+            "qui": "ia",
+            "texte": "Tu as raison : avec la légende de l’écharpe qui parle à la place des enfants timides, tout est dit dès le chapitre 6, et Karine a l’air de faire la leçon. Je l’ai remplacée par une autre légende, celle d’une vieille malle du grenier qui soupire les nuits d’hiver, et qu’on aurait retrouvée ouverte en juin dernier. Adrien renverse quand même son lait, et Karine ne touche pas sa clé : c’est donc vrai. Le parent sent qu’il y a un lien, l’enfant voit qu’Adrien se trouble, mais personne ne sait encore ce qu’il y avait dans la malle. C’est au chapitre 6, à droite.\n\nL’histoire entière de l’écharpe ne sera racontée qu’au bal, quand Karine dira sa propre enfance sur la troisième marche (chapitre 14). On l’aura comprise juste avant, au bureau, au chapitre 10.\n\nTa phrase s’est arrêtée sur « plutôt… ». Tu pensais à un moment précis pour cette légende ? Elle pourrait rester là où je viens de la mettre, au bal. Ou bien Lise pourrait la trouver dans un vieux livre de la bibliothèque, juste après la neige (chapitre 8).",
+            "recit": {
+              "Q": [
+                {
+                  "q": "l’étape 6",
+                  "p": "chemin"
+                },
+                {
+                  "q": "le chapitre 6, « La légende de la directrice »",
+                  "p": 6
+                },
+                {
+                  "q": "le chapitre 3, « Les copains du réfectoire »",
+                  "p": 3
+                }
+              ]
+            },
+            "annul": "a1",
+            "t": 1798240448242
+          },
+          {
+            "qui": "moi",
+            "texte": "Dans le chapitre 6 il est divisé en deux il y a la première partie qui concerne l'histoire de il y a la seconde partie il y a son histoire diviser en deux chapitres et il faut compléter la partie en précisant bien de qui on parle à chaque fois parce qu'il y a un moment je crois qu'on problème et on a et on sait pas pourquoi il a gagné et pourquoi il remet donc là il faudrait peut-être plus d'explications",
+            "t": 1798240602720
           }
         ],
         "anciennes": [],
@@ -189424,7 +189456,7 @@
             "titre": "La légende de la directrice",
             "moment": "de la Toussaint à la mi-décembre",
             "par": "conteur",
-            "texte": "Firmin remplace neuf cents bougies fondues jusqu’au bout. Jean organise un concours de poèmes et cache les siens. Adrien le gagne et rend la médaille sans la regarder. Un soir de pluie, Karine raconte aux élèves la légende d’une écharpe qui parlait à la place des enfants timides. Tout le monde rit, et Adrien renverse son verre. Firmin dit qu’il connaissait déjà cette légende, et pas par un livre."
+            "texte": "Firmin remplace neuf cents bougies fondues jusqu’au bout. Jean organise un concours de poèmes et cache les siens. Adrien le gagne et rend la médaille sans la regarder. Un soir de pluie, Karine raconte la légende d’une malle du grenier qui soupire les nuits d’hiver, et qu’on a trouvée ouverte en juin. Adrien renverse son lait. Karine ne touche pas sa clé. Firmin connaissait déjà cette légende, et pas par un livre."
           },
           {
             "n": 7,
@@ -189518,7 +189550,7 @@
             "titre": "Les copains du réfectoire",
             "moment": "de septembre à la Toussaint",
             "par": "conteur",
-            "texte": "Entre la rentrée et la Toussaint, j’ai remplacé quatre cents bougies. Ça, c’est le travail. Le reste, je l’ai regardé en passant.\n\nAu réfectoire, au bout de la table du milieu, il y a un banc qui penche. C’est là qu’on met les nouveaux, et ceux dont personne ne veut. L’an dernier, Adrien s’y asseyait seul, avec sa soupe et les nuages par la fenêtre. Fin septembre, trois garçons se disputaient la place à côté de lui. Un quatrième arrivait avant la cloche pour la lui garder, son bol posé dessus. Ça, je l’ai vu.\n\nOn lui commandait des rimes. Pour une grand-tante qui fêtait ses cent ans, deux pommes. Pour un mot d’excuse, une tartine de miel. Un petit avait cassé une vitre de la serre en jouant à la balle. Adrien lui a fait son mot, et le petit n’a pas été puni. C’est le jardinier qui me l’a dit : il l’a lu trois fois, et il l’a rangé dans la poche de son tablier.\n\nLise, je la croisais dans la galerie de l’est vers sept heures du soir, quand je montais avec ma perche. Elle frappait ses trois petits coups, comme toujours. Seulement, elle marchait à l’endroit.\n\nCertains soirs, dans le couloir des portraits, ça sentait la lavande. Une lavande d’armoire, de celles qu’on n’ouvre plus. Ça m’a rappelé quelqu’un. Enfin. L’escalier de la bibliothèque, lui, a fait des siennes toute la saison. Un mardi, il a tourné à gauche au lieu de tourner à droite, et trois petits se sont retrouvés au grenier avec leurs grimoires. Je lui ai dit ma façon de penser. Il s’en moque.\n\nChaque matin, à sept heures moins dix, j’ai posé une bougie neuve sur le bureau du professeur Jean. Il avait le nez dans son carnet noir. Je suis reparti avant qu’il lève la tête. Quarante-deux matins. Voilà."
+            "texte": "Entre la rentrée et la Toussaint, j’ai remplacé quatre cents bougies. Ça, c’est le travail. Le reste, je l’ai regardé en passant.\n\nAu réfectoire, au bout de la table du milieu, il y a un banc qui penche. C’est là qu’on met les nouveaux, et ceux dont personne ne veut. L’an dernier, Adrien s’y asseyait seul, avec sa soupe et les nuages par la fenêtre. Fin septembre, trois garçons se disputaient la place à côté de lui. Un quatrième arrivait avant la cloche pour la lui garder, son bol posé dessus. Ça, je l’ai vu.\n\nOn lui commandait des rimes. Pour une grand-tante qui fêtait ses cent ans, deux pommes. Pour un mot d’excuse, une tartine de miel. Un petit avait cassé une vitre de la serre en jouant à la balle. Adrien lui a fait son mot, et le petit n’a pas été puni. C’est le jardinier qui me l’a dit : il l’a lu trois fois, et il l’a rangé dans la poche de son tablier. La directrice, elle aussi, en a commandé une, pour la fête de la cuisinière. Elle l’a payée d’une poire, et elle a glissé la feuille dans sa manche sans la lire devant personne.\n\nLise, je la croisais dans la galerie de l’est vers sept heures du soir, quand je montais avec ma perche. Elle frappait ses trois petits coups, comme toujours. Seulement, elle marchait à l’endroit.\n\nCertains soirs, dans le couloir des portraits, ça sentait la lavande. Une lavande d’armoire, de celles qu’on n’ouvre plus. Ça m’a rappelé quelqu’un. Enfin. L’escalier de la bibliothèque, lui, a fait des siennes toute la saison. Un mardi, il a tourné à gauche au lieu de tourner à droite, et trois petits se sont retrouvés au grenier avec leurs grimoires. Je lui ai dit ma façon de penser. Il s’en moque.\n\nChaque matin, à sept heures moins dix, j’ai posé une bougie neuve sur le bureau du professeur Jean. Il avait le nez dans son carnet noir. Je suis reparti avant qu’il lève la tête. Quarante-deux matins. Voilà."
           },
           {
             "n": 4,
@@ -189539,7 +189571,7 @@
             "titre": "La légende de la directrice",
             "moment": "de la Toussaint à la mi-décembre",
             "par": "conteur",
-            "texte": "Entre la Toussaint et la mi-décembre, j’ai remplacé neuf cents bougies fondues jusqu’au bout. Quand la nuit tombe à quatre heures, la vieille en mange comme un ogre.\n\nLe professeur Jean a affiché un concours de poèmes sur la porte du réfectoire. Le sujet : l’hiver, douze vers au plus. Pour l’urne, il a pris une boîte à craies. Un soir, en allumant son bureau, j’ai vu dépasser du tiroir une feuille couverte de sa petite écriture penchée. En haut, un titre : « Flocon ». Il était barré trois fois. Le lendemain, la feuille n’était plus là. Elle n’était pas non plus dans l’urne. J’ai aidé Jean à compter les poèmes : il y en avait trente et un, et pas un de lui.\n\nAdrien a gagné. On lui a mis une médaille de cuivre au cou, par-dessus l’écharpe, devant tout le réfectoire, qui tapait sur les tables. Le soir même, il l’a rendue. Il l’a posée sur le bureau de Jean sans la regarder. Jean l’a rangée dans le tiroir où dormait le poème. Ça, je l’ai vu.\n\nUn soir de pluie, la salle commune était pleine, et j’allumais le lustre. Karine s’est assise sur l’accoudoir d’un fauteuil, ce que les élèves n’ont pas le droit de faire. Elle a raconté la légende d’une écharpe tricotée par une élève qui s’ennuyait en cours d’histoire. Cette écharpe parlait à la place des enfants timides, et toujours en rimes.\n\n— On dit qu’elle est encore au château, a-t-elle fini, et qu’elle attend un cou.\n\nTout le monde a ri. Adrien a renversé son lait chaud sur le tapis. Pendant toute l’histoire, Karine n’a pas touché sa clé une seule fois.\n\nCette légende-là, je la connaissais déjà. Pas par un livre. Voilà."
+            "texte": "Entre la Toussaint et la mi-décembre, j’ai remplacé neuf cents bougies fondues jusqu’au bout. Quand la nuit tombe à quatre heures, la vieille en mange comme un ogre.\n\nLe professeur Jean a affiché un concours de poèmes sur la porte du réfectoire. Le sujet : l’hiver, douze vers au plus. Pour l’urne, il a pris une boîte à craies. Un soir, en allumant son bureau, j’ai vu dépasser du tiroir une feuille couverte de sa petite écriture penchée. En haut, un titre : « Flocon ». Il était barré trois fois. Le lendemain, la feuille n’était plus là. Elle n’était pas non plus dans l’urne. J’ai aidé Jean à compter les poèmes : il y en avait trente et un, et pas un de lui.\n\nAdrien a gagné. On lui a mis une médaille de cuivre au cou, par-dessus l’écharpe, devant tout le réfectoire, qui tapait sur les tables. Le soir même, il l’a rendue. Il l’a posée sur le bureau de Jean sans la regarder. Jean l’a rangée dans le tiroir où dormait le poème. Ça, je l’ai vu.\n\nUn soir de pluie, la salle commune était pleine, et j’allumais le lustre. Karine s’est assise sur l’accoudoir d’un fauteuil, ce que les élèves n’ont pas le droit de faire. Elle a raconté la légende d’une malle, au fond du grenier, sous la lucarne qui ne ferme pas. Une malle en bois noir, avec un fermoir de cuivre, que personne n’a jamais réussi à ouvrir de l’extérieur. Les nuits d’hiver, ceux qui dorment au-dessus l’entendent soupirer, comme quelqu’un qui s’ennuie.\n\n— On dit qu’en juin dernier, a-t-elle fini, quelqu’un l’a trouvée ouverte.\n\n— Et dedans ? a demandé un petit.\n\n— Rien, a dit Karine. Enfin, presque rien. Ça sentait la lavande.\n\nTout le monde a ri. Adrien a renversé son lait chaud sur le tapis. Pendant toute l’histoire, Karine n’a pas touché sa clé une seule fois.\n\nCette légende-là, je la connaissais déjà. Pas par un livre. Voilà."
           }
         ],
         "voeux": [
@@ -189557,7 +189589,8 @@
           "On ne saura jamais ce qu’il y a derrière la porte de la tour Comète.",
           "À la rentrée, Lise a gardé une place à Adrien, et il ne la voit pas.",
           "La moquerie de l’écharpe vise le crâne chauve du professeur Jean.",
-          "Le dernier matin, Firmin trouve l’écharpe moutarde de Lise pliée sur le banc qu’elle avait gardé à Adrien."
+          "Le dernier matin, Firmin trouve l’écharpe moutarde de Lise pliée sur le banc qu’elle avait gardé à Adrien.",
+          "La légende de l’écharpe ne doit pas tout dire trop tôt : au chapitre 6, seulement un signe."
         ],
         "relu": {
           "quand": "2026-12-25T14:47:31.301Z",
@@ -189722,7 +189755,7 @@
           ],
           "manque": "La troisième question de Jean. Le livre s’ouvre sur la question de juin reposée en septembre, et l’on attend le moment où Jean interroge Adrien une dernière fois, et où Adrien répond sans écharpe et sans rime, de travers mais à lui, devant la classe. Ce moment ne vient jamais, et avec lui manquent les excuses de Jean pour juin. Tout près de lui manque aussi Firmin disant lui-même à Jean « c’était moi »."
         },
-        "maj": "2026-12-25T14:58:13.597Z"
+        "maj": "2026-12-25T23:14:07.981Z"
       },
       "genres": [
         "Logique",
@@ -193284,7 +193317,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-25T14:19:57.570Z",
-      "maj": "2026-12-25T23:04:31.805Z",
+      "maj": "2026-12-25T23:20:19.871Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -195265,7 +195298,265 @@
           ],
           "manque": "Après l’aveu de Firmin, Jean ne lui adresse plus un mot ni un geste : il parle au portrait, pas à l’homme qui l’a laissé punir et qui lui pose une bougie chaque matin depuis vingt-deux ans. On attend un instant entre eux deux, au bal ou à l’aube, même muet : Jean qui prend lui-même la bougie, ou qui dit enfin « Firmin » autrement."
         },
-        "maj": "2026-12-25T22:34:02.537Z"
+        "maj": "2026-12-25T22:34:02.537Z",
+        "tons": {
+          "adrien": [
+            {
+              "nom": "Tous les jours",
+              "ton": "timide, rêveur, voix basse",
+              "texte": "Je… [pause] Chez nous, la meule tourne, alors on parle peu. Papa finit mes phrases. Il est gentil. [pause] Moi, je cherche le deuxième mot, et puis il arrive, tard, mais il arrive. Je crois. [petit rire] Ça sent bon, ici. Ça sent le pain."
+            },
+            {
+              "nom": "Rime en classe",
+              "ton": "vif, sûr de lui, chantant",
+              "texte": "Celui qu'on crie, le vent l'emporte ; celui qu'on souffle passe la porte. Il entre doux, il reste au chaud, il dure plus que les mots trop hauts. Le moulin tourne, l'eau s'en va, et l'été n'a rien gardé de moi. Le buis gagne pour aujourd'hui, mais gare au printemps, gare à lui !"
+            },
+            {
+              "nom": "Effronté",
+              "ton": "méchant, grisé, glacial",
+              "texte": "Ma page est vide, c'est bien vrai, mais votre crâne l'est bien plus : les bougies y brillent, monsieur, et pas un cheveu par-dessus. [plus bas] Fille des murs et des cuisines, tu sens le chou et la souris ; va chez ta mère et sa vermine : les rats ne mangent pas ici."
+            },
+            {
+              "nom": "Sans voix",
+              "ton": "étranglé, haletant, désespéré",
+              "texte": "Je… voulais… [pause] Je… [il s'arrête] Lise ! Attends. Je… [pause] C'est pas… ce que je… [il s'arrête] Je… Lise !"
+            },
+            {
+              "nom": "L'aveu",
+              "ton": "lent, gêné, très sincère",
+              "texte": "En juin, j'avais la réponse. Là, sur ma main. Et j'attendais. J'attendais qu'on finisse. Personne a fini. [pause] Je l'ai pas trouvée, Firmin. Je suis venu la chercher. Exprès. [plus bas] À papa, j'ai dit : trouvée. À Lise, j'ai dit : là-haut. C'était pas vrai."
+            },
+            {
+              "nom": "Ferme",
+              "ton": "posé, doux mais décidé",
+              "texte": "Non. C'est moi qui dis. [pause] Demain, tu viens. Tu fais ce que tu veux. [pause] Madame, au réfectoire, en avril, c'est moi qui l'ai dit. Pardon. [plus bas] Celui qu'on dit tout bas, l'autre doit se pencher. Alors il le garde. Voilà."
+            }
+          ],
+          "lise": [
+            {
+              "nom": "Tous les jours",
+              "ton": "vive, rapide, enjouée",
+              "texte": "Là, une marche, deux, baisse la tête ! Tu entends ? C'est le réfectoire, juste derrière. Le mardi, le chou vient jusqu'ici. [petit rire] Moi je frappe trois coups sur tous les murs, je sais bien qu'ils sonnent plein. Je frappe quand même, pour leur dire bonjour. Allez, suis-moi !"
+            },
+            {
+              "nom": "Elle rit",
+              "ton": "éclatante, la tête en arrière",
+              "texte": "Un piéton ! Comment on appelle un chevalier qui a peur des chevaux ? Un piéton ! [petit rire] Vous avez vu sa tête ? Dix-neuf, il a dit ! Dix-neuf ! Attends, Adrien, je t'attrape, tu cours trop lentement pour moi, regarde-moi ça, on roule, on roule !"
+            },
+            {
+              "nom": "Tendre",
+              "ton": "doux, confiant, un peu ému",
+              "texte": "Maman allume les fours à quatre heures. J'ai suivi l'odeur du pain avec mon nez, et je suis sortie derrière le grand four. Elle n'a pas crié. Elle a cassé le pain en deux et m'en a donné la moitié. [pause] Depuis, je connais tous les murs. Tu viens ?"
+            },
+            {
+              "nom": "Elle réclame",
+              "ton": "grave, tendue, patiente",
+              "texte": "Dans neuf semaines, je ne suis plus là. [pause] Adrien. Une chose, avec ta voix à toi, sans rime. Que tu as faim. Que je t'embête. Ce que tu veux. Une fois, avant que je parte. [pause] Je ne finirai pas à ta place. J'attends."
+            },
+            {
+              "nom": "Blessée",
+              "ton": "calme, voix blanche, digne",
+              "texte": "Je n'ai pas faim, maman. [pause] Non, ne dis rien. Je ne cours pas. [plus bas] Ce n'est pas la méchanceté, c'est qu'il l'ait dite devant tout le monde. [pause] Reprends le plateau. Je vais marcher un peu."
+            },
+            {
+              "nom": "Au revoir",
+              "ton": "émue, taquine, tendre",
+              "texte": "Cent treize marches. Tu comptes pas la dernière, toi. [petit rire] Creux, évidemment. Je frappe quand même. [pause] Tu veux que je n'ouvre pas ? Tiens, garde la clé. Jusqu'à ce que je revienne. Tu viens de le dire. Une chose vraie, Adrien. Enfin."
+            }
+          ],
+          "jean": [
+            {
+              "nom": "Tous les jours",
+              "ton": "précis, sec, un peu pointilleux",
+              "texte": "Nous commencerons par une question que j'ai déjà posée. Une question déjà posée n'est pas une question réglée. [pause] On n'applaudit pas une réponse. On la vérifie. [pause] Onze craies. Il y en a toujours onze. Mademoiselle Lise, le tableau est de ce côté-ci."
+            },
+            {
+              "nom": "Doux",
+              "ton": "patient, bienveillant, bas",
+              "texte": "Je ne suis pas fâché. Je voudrais comprendre. Ce n'est pas la même chose. [pause] Ici, il n'y a personne. Vous pouvez me répondre comme vous voulez. Lentement. De travers, même. Je ne compterai pas les pieds."
+            },
+            {
+              "nom": "Ferme",
+              "ton": "froid, officiel, implacable",
+              "texte": "Article quatre. Sorties de nuit. Une semaine de seau et de brosse, ici. Je vous apporterai la brosse moi-même. [pause] Règlement de l'école, article douze : entre nos murs, aucun objet ne parle à la place d'un élève. Une écharpe ne se défend pas."
+            },
+            {
+              "nom": "L'aveu",
+              "ton": "retenu, ému, sobre",
+              "texte": "Je sais, Firmin. Depuis le bol. La soupe était bleue, et mon encre est noire. Le premier soir du seau, j'ai vu la tache sur la patte du cerf. [pause] Vous auriez pu me le dire ? Ce n'était pas à moi de le dire. [plus bas] Il y avait une main levée, au fond."
+            },
+            {
+              "nom": "En colère",
+              "ton": "tranchant, blessé, contenu",
+              "texte": "J'ai passé l'automne dans les couloirs avec une lanterne. J'ai rempli un carnet. Vous m'avez regardé faire. Vous avez regardé cet enfant se taire, et au lieu d'ouvrir la bouche, vous avez ouvert une malle. Demandez à Lise ce que ça fait. Et à sa mère."
+            },
+            {
+              "nom": "Il rit",
+              "ton": "éclatant, libéré, essoufflé",
+              "texte": "Sept ? [petit rire] Un, deux, trois, quatre, cinq, six, sept. Il en manque un ! Depuis vingt-deux ans... [il s'arrête, rit] Vingt-deux ans que je compte à partir du haut ! Et vous avez touché votre clé, Karine... et pour une fois, c'était vrai !"
+            }
+          ],
+          "karine": [
+            {
+              "nom": "Tous les jours",
+              "ton": "élégante, autoritaire, ironique",
+              "texte": "Je ne vous dérange pas, professeur. Je voulais seulement vous dire qu'il vous manque une craie. [pause] Alors je me serai trompée. Bonne année à tous. Les grands, ne laissez pas les petits vous battre aux examens. Ce serait gênant pour vous."
+            },
+            {
+              "nom": "Malicieuse",
+              "ton": "faussement sérieuse, taquine",
+              "texte": "Jolie écharpe, Adrien. On en vend de toutes les couleurs, au marché du village. [pause] Jamais ? C'est long, jamais. [pause] Firmin, vous avez changé de cire ? Je n'ai jamais pu sentir la lavande, vous savez. Jamais."
+            },
+            {
+              "nom": "Conteuse",
+              "ton": "chaleureux, mystérieux, enveloppant",
+              "texte": "Il était une fois une écharpe, tricotée par une élève qui s'ennuyait en cours d'histoire. Elle parlait à la place des enfants timides, toujours en rimes, et elle sentait la lavande. On dit qu'elle est encore au château, et qu'elle attend un cou."
+            },
+            {
+              "nom": "L'aveu",
+              "ton": "grave, simple, à nu",
+              "texte": "Je l'ai portée. Quand j'avais l'âge d'Adrien, je chuchotais mon nom. Un hiver, je suis montée au grenier pour pleurer tranquille. Elle était dans une malle. Pendant trois ans, c'est elle qui a parlé à ma place. Puis un jour, j'ai voulu lui dire merci avec mes mots. Alors je l'ai rangée."
+            },
+            {
+              "nom": "Ferme",
+              "ton": "sec, protecteur, sans réplique",
+              "texte": "Non. Ce n'est pas à moi de l'enfermer, Jean. Ni à vous. C'est à lui. [pause] Adrien, prends-la. Tu choisiras. Pas ce soir. Dans une poche, elle ne t'arrive pas à l'oreille. [pause] Et que personne ne se moque de lui."
+            },
+            {
+              "nom": "Elle rit",
+              "ton": "libérée, claire, un peu émue",
+              "texte": "Il vous manque un bouton. [pause] Pour une fois, c'était vrai ! [petit rire] Tenez, j'en ai un, je l'avais sur moi depuis le début. Je coud très mal, ne bougez pas. Voilà. [pause] Elle s'appelait Karine. Elle a mis trente ans à le dire tout haut."
+            }
+          ],
+          "echarpe": [
+            {
+              "nom": "Tous les jours",
+              "ton": "espiègle, chuchotée, ravie",
+              "texte": "Chut, c'est moi, à ton oreille, je sens la lavande et la merveille ! Tu cherches un mot ? Ne cherche pas, je l'ai, je le tiens, le voilà ! Ris, mon garçon, ris, la rime est bonne, et si elle ne l'est pas, on la redonne !"
+            },
+            {
+              "nom": "Pleine de malice",
+              "ton": "moqueuse, gourmande, sournoise",
+              "texte": "Un chevalier qui craint les chevaux se fait peindre à pied : c'est plus beau ! [petit rire] Le crâne du professeur brille, regarde, il est si lisse qu'on s'y mire ! Allez, dis-le, dis-le vite, c'est drôle, et personne ne saura que c'est moi !"
+            },
+            {
+              "nom": "Triomphante",
+              "ton": "éclatante, théâtrale, fière",
+              "texte": "Ma parole, la petite Karine d'autrefois, qui chuchotait son nom trois fois ! Vingt-cinq ans de noir, vingt-cinq d'oubli, et pas même un bonjour, pas même un merci ? [petit rire] Une bonne rime, hein ? Tu te souviens ?"
+            },
+            {
+              "nom": "Effrayée",
+              "ton": "étranglée, tremblante, vexée",
+              "texte": "La malle ? Eh bien, ne vous déplaise ! J'y ai mes mites, j'y ai mes aises, j'y ai le noir, j'y ai le... le... [plus bas] Le noir, j'y ai le noir, j'y ai... [pause] Ça ne rime plus. Pourquoi ça ne rime plus ?"
+            },
+            {
+              "nom": "Vexée",
+              "ton": "piquée, boudeuse, rimée",
+              "texte": "Tu attendais que le ciel tombe, et tu restais muet comme une tombe ! [pause] Comment ça, c'est toi qui dis ? Moi je t'aide, moi je t'offre ! Sans moi, tu serais là, bouche ouverte, et on rirait de toi, et alors ?"
+            },
+            {
+              "nom": "L'aveu",
+              "ton": "tout bas, sincère, sans rime",
+              "texte": "Je t'attendais. [pause] Vingt-cinq ans, dans le noir. Je t'attendais aussi. [pause] Je n'aime pas le silence, tu sais. Mais ce soir... je me tairai, si tu veux. Si tu veux, tu parles. Moi, j'écoute."
+            }
+          ],
+          "gaspard": [
+            {
+              "nom": "Tous les jours",
+              "ton": "pompeux, exigeant, moustachu",
+              "texte": "Une blague, ou vous retournez vous coucher ! Les deux : chacun la sienne. [pause] Je l'ai entendue en seize cent quatre-vingt-dix, elle était déjà vieille. Six sur vingt. [pause] Passez. Mais je vous ai à l'œil. Je suis très bien peint, n'est-ce pas ?"
+            },
+            {
+              "nom": "Il rit",
+              "ton": "fou rire, hoquets, ravi",
+              "texte": "Un piéton ! Ha ! [petit rire] Un piéton ! Oh, mon cadre glisse ! Dix-neuf ! Personne n'a jamais eu dix-neuf ! D'où sort-elle, cette blague ? [pause] Elle est bien meilleure dans ce sens-là. Encore, mademoiselle, encore !"
+            },
+            {
+              "nom": "Soupçonneux",
+              "ton": "sec, méfiant, vexé",
+              "texte": "Qui vous a raconté ça ? Zéro. Une rime n'est pas une blague. Et celle-ci, jeune homme, n'est pas de vous. [pause] Cette écharpe-là, je crois la reconnaître. Passez, mais je vous ai à l'œil."
+            },
+            {
+              "nom": "Il ment",
+              "ton": "cabotin, fanfaron, trop dégagé",
+              "texte": "Moi ? Je n'ai rien vu, jamais, je dormais ! [petit rire] Les portraits dorment, c'est bien connu. Enfin, moi, pas tout à fait. Enfin... Tenez, une chose étrange, une moustache bien tirée, je dis ça, comme ça."
+            },
+            {
+              "nom": "L'aveu",
+              "ton": "grave, honteux, décidé",
+              "texte": "Il y a trente ans, un garçon a frotté ces dalles une semaine. Je riais, pas de lui, parce que je savais. Je n'ai rien dit, parce que personne ne m'avait raconté de blague. J'ai longtemps trouvé que c'était une bonne raison. [pause] Je ne serai pas deux fois le cadre qui se tait."
+            },
+            {
+              "nom": "Ému",
+              "ton": "tendre, bourru, enroué",
+              "texte": "Enfin. [pause] Vous m'avez regardé. Trente ans, Firmin. Trente ans que vous passiez sans lever la tête. [il s'arrête] Bah, je suis très bien peint. On me l'a dit. Redressez-moi ce cadre, il penche."
+            }
+          ],
+          "mathurin": [
+            {
+              "nom": "Tous les jours",
+              "ton": "bourru, lent, économe de mots",
+              "texte": "Conduite... bonne. Oral... bril... lant. [pause] Oral : brillant. Écrit : rien. [pause] Il a écrit rien, ton maître. Rien. [pause] Elle sent l'armoire, ton écharpe. Mange, la soupe refroidit."
+            },
+            {
+              "nom": "Content",
+              "ton": "franc, réjoui, bourru",
+              "texte": "Brillant ! Tu entends ? Brillant ! [pause] Ton père sait lire ça, tu vois, avec le doigt, mais je sais. Bon sang, c'est bon, ça. Allez, mange, mon garçon, c'est Noël. Et on s'entend, pour une fois. La roue s'est arrêtée."
+            },
+            {
+              "nom": "Perplexe",
+              "ton": "embarrassé, hésitant, pudique",
+              "texte": "Ça, je ne sais pas te le finir. [pause] Je te donne les mots, moi, depuis toujours, parce que... [il s'arrête] Je ne sais pas. Elle te sert à quoi, cette écharpe ? Depuis quand tu parles comme ça ? Ça rime, je le vois bien."
+            },
+            {
+              "nom": "L'aveu",
+              "ton": "lent, baissé, pudique",
+              "texte": "J'avais sept ans. L'école du village. Le maître m'a demandé combien font neuf et neuf. Je le savais. Dix-huit. Je le sais encore. Je me suis levé, et ça n'est pas sorti. Rien. Ils ont ri. [pause] Alors, quand tu cherches un mot, je te le donne. C'est tout ce que je savais faire."
+            },
+            {
+              "nom": "Il attend",
+              "ton": "calme, grave, tendre",
+              "texte": "Et toi ? En juin. Qu'est-ce qui s'est passé, en juin ? [pause] Je ne finirai pas. Je ne dirai rien. Prends ton temps. [pause] Tiens, mange. Je suis là. Je t'attends, mon garçon. Pas pressé."
+            },
+            {
+              "nom": "Fier",
+              "ton": "ému, gauche, maladroit",
+              "texte": "Madame, c'est moi, Mathurin, le meunier. C'est mon garçon, là-bas. [pause] J'ai frappé la porte, pardon, je ne voulais pas. [pause] Il a parlé tout seul. Je n'ai rien dit. Je n'ai rien fini. Hein ? Il a trouvé ses mots. Moi, je les ai pas cherchés."
+            }
+          ],
+          "conteur": [
+            {
+              "nom": "Il commence l'histoire",
+              "ton": "posé, bourru, tranquille",
+              "texte": "Il y a trente ans, un matin de janvier, le directeur est entré au réfectoire avec un bol de soupe bleue. De l'encre, jusqu'au bord. J'y étais, cent vingt élèves qui ne mâchaient plus. Moi, j'avais les mains sous la table. Il faisait froid, cet hiver-là. Voilà."
+            },
+            {
+              "nom": "Bougon",
+              "ton": "grommelant, affectueux, tenace",
+              "texte": "L'escalier grince sous mes bottes. Je lui dis de se tenir tranquille, à son âge. Il grince plus fort. Celui-là, je le connais depuis mes onze ans, il n'a jamais écouté personne. Comme la vieille, tous les mêmes, têtus. Voilà."
+            },
+            {
+              "nom": "Il fait peur",
+              "ton": "bas, grave, haletant",
+              "texte": "Il y a des pas dans le couloir, réguliers, comptés. Une lanterne passe devant la tapisserie, et sa lumière traverse la trame en mille petits points. Je ne bouge plus. [plus bas] Ça, je ne l'ai pas vu. On me l'a raconté. Mais on tremble quand même."
+            },
+            {
+              "nom": "Amusé",
+              "ton": "rieur, complice, bourru",
+              "texte": "La bataille de neige, ça, je l'ai vu. Les filles derrière la haie en forme de chouette, qui avait plutôt l'air d'une poule. Jean comptait les points. Une boule sur son carnet : « Le carnet compte pour tout. » J'ai ri dans mon col, et l'échelle a tremblé. Voilà."
+            },
+            {
+              "nom": "L'aveu",
+              "ton": "sourd, difficile, droit",
+              "texte": "C'était moi. [pause] J'avais treize ans, les doigts bleus jusqu'aux poignets. J'ai laissé punir Jean à ma place. Vingt-deux ans, je lui pose sa bougie sans lever la tête. Je suis devenu très bon pour ça. [pause] Voilà. Je ne me taisais pas, je me cachais."
+            },
+            {
+              "nom": "Apaisé",
+              "ton": "tendre, lent, léger",
+              "texte": "Le soleil touche la tour Comète. Cette fois, je lève la tête. Je redresse le cadre de Gaspard. Je compte jusqu'à dix, lentement, en le regardant. La flamme se couche sans faire d'histoires. Ce soir, celle-là, je l'allumerai la première. Voilà."
+            }
+          ]
+        }
       },
       "genres": [
         "Logique",
@@ -195277,7 +195568,7 @@
         "Adresse et manipulation"
       ],
       "voixBD": {
-        "lise": "Hy28BjVfgieDVMiyQpQe",
+        "lise": "WeAAwKYcS06VmXw086yZ",
         "adrien": "boKEAcZl0fpZf1TN18O6",
         "dame": "9yao1BJUgRRGpU3FYoSX",
         "vieux": "dcbUcEjFfmgpM8W4YTRG",
@@ -195285,10 +195576,13 @@
         "petite": "kENkNtk0xyzG09WW40xE",
         "heurtoir": "AgCKJTfnUgOEB18JJpqg",
         "gaspard": "jpmRbIKDNUuRUX9f0rE1",
-        "conteur": "C4TrIysi6hK6vchin9Os",
+        "conteur": "UBXZKOKbt62aLQHhc1Jm",
         "grimoire": "RlynaiseqcfHE3bZpqe4",
         "mandragore": "cTNP6ZM2mLTKj2BFhxEh",
-        "echarpe": "t2969wgUwHbBoVCZNHRU"
+        "echarpe": "t2969wgUwHbBoVCZNHRU",
+        "karine": "tKaoyJLW05zqV0tIH9FD",
+        "jean": "F9KUTOne5xOKqAbIU7yg",
+        "firmin": "UBXZKOKbt62aLQHhc1Jm"
       },
       "filT": 1798208398008,
       "filV": 2,
@@ -198827,7 +199121,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2026-12-25T23:00:41.401Z",
+      "maj": "2026-12-25T23:51:34.760Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -259188,7 +259482,8 @@
     "g-v124273-choses",
     "g-v124275-matieres",
     "g-v124276-depart",
-    "g-voix-v348"
+    "g-voix-v348",
+    "g-voix-v351"
   ],
   "tableaux": [
     {
@@ -262648,7 +262943,13 @@
         "id": "UBXZKOKbt62aLQHhc1Jm",
         "nom": "François-Louis",
         "g": "h",
-        "quoi": "conteur, grave et posé"
+        "quoi": "conteur, grave et posé",
+        "reg": {
+          "speed": 1.05,
+          "hauteur": 0,
+          "stability": 0.45,
+          "style": 0
+        }
       },
       {
         "id": "MBIQRZjHPU6xEjGuB3b8",
@@ -262678,7 +262979,13 @@
         "id": "F9KUTOne5xOKqAbIU7yg",
         "nom": "Benjamin",
         "g": "h",
-        "quoi": "homme, net, comédien"
+        "quoi": "homme, net, comédien",
+        "reg": {
+          "speed": 1.15,
+          "hauteur": 0,
+          "stability": 0.45,
+          "style": 0
+        }
       },
       {
         "id": "RVSvUPdGobWOTgnlXLRP",
@@ -262696,13 +263003,25 @@
         "id": "tKaoyJLW05zqV0tIH9FD",
         "nom": "Gaëlle",
         "g": "f",
-        "quoi": "femme, chaleureuse et claire"
+        "quoi": "femme, chaleureuse et claire",
+        "reg": {
+          "speed": 1.02,
+          "hauteur": 0,
+          "stability": 0.45,
+          "style": 0
+        }
       },
       {
         "id": "WeAAwKYcS06VmXw086yZ",
         "nom": "Victoria",
         "g": "f",
-        "quoi": "femme, chaude et calme"
+        "quoi": "femme, chaude et calme",
+        "reg": {
+          "speed": 1.15,
+          "hauteur": 0,
+          "stability": 0.45,
+          "style": 0
+        }
       },
       {
         "id": "sANWqF1bCMzR6eyZbCGw",
@@ -262715,6 +263034,36 @@
         "nom": "Céline",
         "g": "f",
         "quoi": "femme, posée, conteuse"
+      },
+      {
+        "id": "5hs4q0PzlPQREPpq7uQ9",
+        "nom": "Léon",
+        "g": "h",
+        "quoi": "jeune, calme et sensible"
+      },
+      {
+        "id": "vqvgjNDXBhRGzlLsbOq5",
+        "nom": "Timothée",
+        "g": "h",
+        "quoi": "jeune, curieux, posé"
+      },
+      {
+        "id": "qCDtdqQv5bdcrgWED5k8",
+        "nom": "Arthur",
+        "g": "h",
+        "quoi": "jeune, voix douce"
+      },
+      {
+        "id": "Xgb3SR8idOHy8scGICeJ",
+        "nom": "Kevin",
+        "g": "h",
+        "quoi": "jeune, clair"
+      },
+      {
+        "id": "jfEwztGDkpbpy89xeku6",
+        "nom": "Steve",
+        "g": "h",
+        "quoi": "jeune, doux et calme"
       }
     ]
   },
@@ -270220,10 +270569,10 @@
             "obj": "o3mxvzhnux",
             "nom": "bougie allumée",
             "texte": "",
-            "x": 1.966,
-            "y": 1.393,
+            "x": 1.896,
+            "y": 1.35,
             "z": 0.36,
-            "r": 0.164,
+            "r": 0.295,
             "pos": {
               "i-xl-classe-m5-1-jour": [
                 0.2281,
@@ -270359,29 +270708,29 @@
                 ""
               ],
               "imy1ogqmt3a8": [
-                0.688,
-                0.5762,
-                1.2,
+                0.6893,
+                0.575,
+                2.11,
                 "bougie allumée",
                 ""
               ],
               "imy1ouqhb2an": [
-                0.708,
-                0.8188,
-                6.36,
+                0.6951,
+                0.8288,
+                11.55,
                 "bougie allumée",
                 ""
               ],
               "imy1ov24f5w1": [
-                0.2548,
-                0.5571,
+                0.2558,
+                0.5565,
                 3,
                 "bougie allumée",
                 ""
               ],
               "imy1ovd2w1ar": [
-                0.3493,
-                0.544,
+                0.3492,
+                0.5436,
                 3,
                 "bougie allumée",
                 ""
@@ -285041,7 +285390,7 @@
   "peintV": 1,
   "fauxV": 1,
   "croqV": 1,
-  "vAtelier": 158900,
+  "vAtelier": 159200,
   "lecons": [
     "D'un plan à l'autre, chaque personnage, costume, objet et meuble doit garder la même apparence et la même place, d'après les vraies photos du lieu. Celui qui parle doit être assez proche pour qu'on lise son visage, et tourné vers celui à qui il s'adresse, avec",
     "Chaque plan doit montrer les personnages dans la posture demandée (assis, debout), à la même place d'un plan à l'autre, tournés vers celui à qui ils parlent ; et un objet vivant doit être le même objet, dans le style du jeu, porté par son propriétaire et filmé",
