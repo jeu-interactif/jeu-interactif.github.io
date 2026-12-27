@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-27T23:44:16.380Z",
-  "modifie": "2026-12-27T23:44:14.749Z",
+  "enregistre": "2026-12-27T23:45:40.520Z",
+  "modifie": "2026-12-27T23:45:38.715Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103587,7 +103587,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798414438227
+        "maj": 1798415061610
       }
     },
     {
@@ -184877,7 +184877,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798414447846,
+        "maj": 1798415061980,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -193340,7 +193340,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-25T14:19:57.570Z",
-      "maj": "2026-12-27T22:17:38.339Z",
+      "maj": "2026-12-27T23:45:38.715Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -194728,11 +194728,11 @@
             }
           },
           "livre": "moment",
+          "tombe": "poussiere",
           "annonce": {
             "t": "Septembre",
             "s": "Le premier jour, huit heures, au son de la cloche : le premier cours de l’année, celui des charmes"
           },
-          "tombe": "poussiere",
           "moment": "Le premier jour de septembre, huit heures, au son de la cloche : le premier cours de l’année, celui des charmes"
         },
         {
@@ -195799,11 +195799,11 @@
             }
           },
           "livre": "moment",
+          "tombe": "feuilles",
           "annonce": {
             "t": "Octobre",
             "s": "Le dernier jeudi, l'après-midi, au cours de potions, quand la nuit tombe déjà"
           },
-          "tombe": "feuilles",
           "moment": "Le dernier jeudi d'octobre, l'après-midi, au cours de potions, quand la nuit tombe déjà"
         },
         {
@@ -197354,11 +197354,11 @@
             }
           },
           "livre": "moment",
+          "tombe": "neige",
           "annonce": {
             "t": "Décembre",
             "s": "Une nuit, à minuit, quand Firmin repasse changer les bougies d’un couloir ou deux"
           },
-          "tombe": "neige",
           "moment": "Une nuit de début décembre, à minuit, quand Firmin repasse changer les bougies d’un couloir ou deux"
         },
         {
@@ -209221,7 +209221,7 @@
               "prix": 0
             }
           ],
-          "etat": "marche",
+          "etat": "pause",
           "quand": "2026-12-27T07:12:51.749Z",
           "annonce": 31,
           "budget": 69,
@@ -212920,7 +212920,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2026-12-27T23:44:14.749Z",
+      "maj": "2026-12-27T23:44:22.880Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -219546,7 +219546,8 @@
           "u": 0.8906,
           "v": 0.6174,
           "r": 5.15,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -219568,7 +219569,8 @@
           "u": 0.7732,
           "v": 0.6629,
           "r": 3.68,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -219590,7 +219592,8 @@
           "u": 0.6638,
           "v": 0.5567,
           "r": 1.91,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -219612,7 +219615,8 @@
           "u": 0.3696,
           "v": 0.5473,
           "r": 1.76,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -219634,7 +219638,8 @@
           "u": 0.1203,
           "v": 0.7082,
           "r": 4.43,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -219816,7 +219821,8 @@
           "u": 0.884,
           "v": 0.5394,
           "r": 3,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -220007,7 +220013,8 @@
           "u": 0.046,
           "v": 0.5504,
           "r": 3,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -220199,7 +220206,8 @@
           "u": 0.3501,
           "v": 0.6052,
           "r": 4.64,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -220391,7 +220399,8 @@
           "u": 0.6958,
           "v": 0.5527,
           "r": 3,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -221571,7 +221580,8 @@
           "u": 0.4267,
           "v": 0.6423,
           "r": 3,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -221608,7 +221618,8 @@
       "chapitre": "ch-xl-la-salle-commune",
       "vignette": "images/imy1qw1r1457-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1qwj083sm",
@@ -221822,7 +221833,8 @@
           "nom": "Le couloir des portraits"
         }
       ],
-      "salle": "p10"
+      "salle": "p10",
+      "indices": []
     },
     {
       "id": "imy1qysqx2eu",
@@ -222022,7 +222034,8 @@
           "u": 0.2723,
           "v": 0.6043,
           "r": 3,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -222224,7 +222237,8 @@
           "u": 0.3929,
           "v": 0.5735,
           "r": 3,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -222417,7 +222431,8 @@
           "nom": "Le couloir des portraits"
         }
       ],
-      "salle": "p10"
+      "salle": "p10",
+      "indices": []
     },
     {
       "id": "imy1r5gqs478",
@@ -222476,7 +222491,8 @@
       "chapitre": "ch-xl-la-salle-commune",
       "vignette": "images/imy20sdhl3bw-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy20sv0o5gk",
@@ -222487,7 +222503,8 @@
       "chapitre": "ch-xl-la-salle-commune",
       "vignette": "images/imy20sv0o5gk-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy20tffg6jt",
@@ -222507,7 +222524,8 @@
           "u": 0.7571,
           "v": 0.6488,
           "r": 1.2,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -223190,7 +223208,8 @@
           "nom": "Le bureau de Karine"
         }
       ],
-      "salle": "p4"
+      "salle": "p4",
+      "indices": []
     },
     {
       "id": "imy1gule317n",
@@ -223213,7 +223232,8 @@
       "chapitre": "ch-xl-la-serre",
       "vignette": "images/imy1gurip15i-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1guwdw51n",
@@ -223236,7 +223256,8 @@
       "chapitre": "ch-xl-la-serre",
       "vignette": "images/imy1gv1vgho-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1h58dwt4",
@@ -223394,7 +223415,8 @@
           "nom": "Le bureau de Karine"
         }
       ],
-      "salle": "p4"
+      "salle": "p4",
+      "indices": []
     },
     {
       "id": "imy1h5fgk3eh",
@@ -223552,7 +223574,8 @@
           "nom": "Le bureau de Karine"
         }
       ],
-      "salle": "p4"
+      "salle": "p4",
+      "indices": []
     },
     {
       "id": "imy1h706ti8",
@@ -223710,7 +223733,8 @@
           "nom": "Le bureau de Karine"
         }
       ],
-      "salle": "p4"
+      "salle": "p4",
+      "indices": []
     },
     {
       "id": "imy1h75r3fr",
@@ -223863,7 +223887,8 @@
           "nom": "Le bureau de Karine"
         }
       ],
-      "salle": "p4"
+      "salle": "p4",
+      "indices": []
     },
     {
       "id": "imy1xnrnf6in",
@@ -223874,7 +223899,8 @@
       "chapitre": "ch-xl-la-serre",
       "vignette": "images/imy1xnrnf6in-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1xoksq7er",
@@ -223885,7 +223911,8 @@
       "chapitre": "ch-xl-la-serre",
       "vignette": "images/imy1xoksq7er-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy24rx4337r1",
@@ -224256,7 +224283,8 @@
           "nom": "Le couloir des portraits"
         }
       ],
-      "salle": "p8"
+      "salle": "p8",
+      "indices": []
     },
     {
       "id": "imy1iabn02vy",
@@ -224267,7 +224295,8 @@
       "chapitre": "ch-xl-la-tour-comete",
       "vignette": "images/imy1iabn02vy-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1idhrc6xn",
@@ -224278,7 +224307,8 @@
       "chapitre": "ch-xl-la-tour-comete",
       "vignette": "images/imy1idhrc6xn-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1idm2b79h",
@@ -224289,7 +224319,8 @@
       "chapitre": "ch-xl-la-tour-comete",
       "vignette": "images/imy1idm2b79h-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1idqsicx",
@@ -224300,7 +224331,8 @@
       "chapitre": "ch-xl-la-tour-comete",
       "vignette": "images/imy1idqsicx-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1iklgj4e3",
@@ -224420,7 +224452,8 @@
           "nom": "Le couloir des portraits"
         }
       ],
-      "salle": "p8"
+      "salle": "p8",
+      "indices": []
     },
     {
       "id": "imy1imwi32xp",
@@ -224531,7 +224564,8 @@
           "nom": "Le couloir des portraits"
         }
       ],
-      "salle": "p8"
+      "salle": "p8",
+      "indices": []
     },
     {
       "id": "imy1in9e318i",
@@ -224642,7 +224676,8 @@
           "nom": "Le couloir des portraits"
         }
       ],
-      "salle": "p8"
+      "salle": "p8",
+      "indices": []
     },
     {
       "id": "i-xl-le-bureau-de-karine-1",
@@ -224838,7 +224873,8 @@
           "nom": "La serre"
         }
       ],
-      "salle": "p11"
+      "salle": "p11",
+      "indices": []
     },
     {
       "id": "imy1b06ut6ub",
@@ -224861,7 +224897,8 @@
       "chapitre": "ch-xl-le-bureau-de-karine",
       "vignette": "images/imy1b0bro28f-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1b0fz61yk",
@@ -224872,7 +224909,8 @@
       "chapitre": "ch-xl-le-bureau-de-karine",
       "vignette": "images/imy1b0fz61yk-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1b0oj5247",
@@ -224883,7 +224921,8 @@
       "chapitre": "ch-xl-le-bureau-de-karine",
       "vignette": "images/imy1b0oj5247-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1b96jx2dd",
@@ -225050,7 +225089,8 @@
           "nom": "La serre"
         }
       ],
-      "salle": "p11"
+      "salle": "p11",
+      "indices": []
     },
     {
       "id": "imy1bay7y7dh",
@@ -225213,7 +225253,8 @@
           "nom": "La serre"
         }
       ],
-      "salle": "p11"
+      "salle": "p11",
+      "indices": []
     },
     {
       "id": "imy1bb44933e",
@@ -225371,7 +225412,8 @@
           "nom": "La serre"
         }
       ],
-      "salle": "p11"
+      "salle": "p11",
+      "indices": []
     },
     {
       "id": "imy1bb9uo5e0",
@@ -225533,7 +225575,8 @@
           "nom": "La serre"
         }
       ],
-      "salle": "p11"
+      "salle": "p11",
+      "indices": []
     },
     {
       "id": "imy20v8tw76e",
@@ -225544,7 +225587,8 @@
       "chapitre": "ch-xl-le-bureau-de-karine",
       "vignette": "images/imy20v8tw76e-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy25aq7267s1",
@@ -226180,7 +226224,8 @@
           "nom": "La tour Comète"
         }
       ],
-      "salle": "p7"
+      "salle": "p7",
+      "indices": []
     },
     {
       "id": "imy1hj47g34n",
@@ -226191,7 +226236,8 @@
       "chapitre": "ch-xl-le-couloir-des-portraits",
       "vignette": "images/imy1hj47g34n-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1hn2pc729",
@@ -226222,7 +226268,9 @@
           "texte": "Sire Gaspard, trois cents ans de blagues… et toujours de travers.",
           "u": 0.1359,
           "v": 0.4418,
-          "r": 15.63
+          "r": 15.63,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -226469,7 +226517,9 @@
           "texte": "Sire Gaspard, trois cents ans de blagues… et toujours de travers.",
           "u": 0.714,
           "v": 0.5,
-          "r": 15.92
+          "r": 15.92,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -226704,7 +226754,9 @@
           "texte": "Sire Gaspard, trois cents ans de blagues… et toujours de travers.",
           "u": 0.6601,
           "v": 0.5,
-          "r": 20
+          "r": 20,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -226931,7 +226983,8 @@
           "nom": "La tour Comète"
         }
       ],
-      "salle": "p7"
+      "salle": "p7",
+      "indices": []
     },
     {
       "id": "imy1i1e6x42b",
@@ -227156,7 +227209,8 @@
           "nom": "La tour Comète"
         }
       ],
-      "salle": "p7"
+      "salle": "p7",
+      "indices": []
     },
     {
       "id": "imy1xvl3549m",
@@ -227167,7 +227221,8 @@
       "chapitre": "ch-xl-le-couloir-des-portraits",
       "vignette": "images/imy1xvl3549m-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1xw1ku1qj",
@@ -227178,7 +227233,8 @@
       "chapitre": "ch-xl-le-couloir-des-portraits",
       "vignette": "images/imy1xw1ku1qj-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy205fzoi6",
@@ -227463,7 +227519,8 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p16"
+      "salle": "p16",
+      "indices": []
     },
     {
       "id": "imy1cfdww7l5",
@@ -227474,7 +227531,8 @@
       "chapitre": "ch-xl-le-dortoir",
       "vignette": "images/imy1cfdww7l5-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1chiuw4pg",
@@ -227485,7 +227543,8 @@
       "chapitre": "ch-xl-le-dortoir",
       "vignette": "images/imy1chiuw4pg-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1chnp32bd",
@@ -227496,7 +227555,8 @@
       "chapitre": "ch-xl-le-dortoir",
       "vignette": "images/imy1chnp32bd-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1chsex3ea",
@@ -227507,7 +227567,8 @@
       "chapitre": "ch-xl-le-dortoir",
       "vignette": "images/imy1chsex3ea-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1cp8yk5qu",
@@ -227675,7 +227736,8 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p16"
+      "salle": "p16",
+      "indices": []
     },
     {
       "id": "imy1cs9qh33b",
@@ -227843,7 +227905,8 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p16"
+      "salle": "p16",
+      "indices": []
     },
     {
       "id": "imy1cseg76yu",
@@ -228011,7 +228074,8 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p16"
+      "salle": "p16",
+      "indices": []
     },
     {
       "id": "imy1csjy93dc",
@@ -228179,7 +228243,8 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p16"
+      "salle": "p16",
+      "indices": []
     },
     {
       "id": "imy25o14d7is1",
@@ -228382,7 +228447,8 @@
           "nom": "Le haut de la tour Comète"
         }
       ],
-      "salle": "p19"
+      "salle": "p19",
+      "indices": []
     },
     {
       "id": "imy1d5u6w6o4",
@@ -228393,7 +228459,8 @@
       "chapitre": "ch-xl-le-grenier",
       "vignette": "images/imy1d5u6w6o4-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1d5zl51mf",
@@ -228404,7 +228471,8 @@
       "chapitre": "ch-xl-le-grenier",
       "vignette": "images/imy1d5zl51mf-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1d64pm4qu",
@@ -228415,7 +228483,8 @@
       "chapitre": "ch-xl-le-grenier",
       "vignette": "images/imy1d64pm4qu-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1d69js1wd",
@@ -228426,7 +228495,8 @@
       "chapitre": "ch-xl-le-grenier",
       "vignette": "images/imy1d69js1wd-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1ddus42ot",
@@ -228546,7 +228616,8 @@
           "nom": "Le haut de la tour Comète"
         }
       ],
-      "salle": "p19"
+      "salle": "p19",
+      "indices": []
     },
     {
       "id": "imy1dho5t12c",
@@ -228648,7 +228719,8 @@
           "nom": "Le haut de la tour Comète"
         }
       ],
-      "salle": "p19"
+      "salle": "p19",
+      "indices": []
     },
     {
       "id": "imy1dhxbs2bt",
@@ -228768,7 +228840,8 @@
           "nom": "Le haut de la tour Comète"
         }
       ],
-      "salle": "p19"
+      "salle": "p19",
+      "indices": []
     },
     {
       "id": "imy1di6kb38c",
@@ -228888,7 +228961,8 @@
           "nom": "Le haut de la tour Comète"
         }
       ],
-      "salle": "p19"
+      "salle": "p19",
+      "indices": []
     },
     {
       "id": "imy261rmx3w61",
@@ -229586,7 +229660,8 @@
           "nom": "Le couloir des portraits"
         }
       ],
-      "salle": "p9"
+      "salle": "p9",
+      "indices": []
     },
     {
       "id": "imy1eqxkd59p",
@@ -229621,7 +229696,8 @@
       "chapitre": "ch-xl-le-refectoire",
       "vignette": "images/imy1eugyr15j-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1eum0u6h5",
@@ -229632,7 +229708,8 @@
       "chapitre": "ch-xl-le-refectoire",
       "vignette": "images/imy1eum0u6h5-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1f48qi424",
@@ -229821,7 +229898,8 @@
           "nom": "Le couloir des portraits"
         }
       ],
-      "salle": "p9"
+      "salle": "p9",
+      "indices": []
     },
     {
       "id": "imy1f4l6a34q",
@@ -230005,7 +230083,8 @@
           "nom": "Le couloir des portraits"
         }
       ],
-      "salle": "p9"
+      "salle": "p9",
+      "indices": []
     },
     {
       "id": "imy1f4tx74hg",
@@ -230194,7 +230273,8 @@
           "nom": "Le couloir des portraits"
         }
       ],
-      "salle": "p9"
+      "salle": "p9",
+      "indices": []
     },
     {
       "id": "imy1f5toq1fq",
@@ -230383,7 +230463,8 @@
           "nom": "Le couloir des portraits"
         }
       ],
-      "salle": "p9"
+      "salle": "p9",
+      "indices": []
     },
     {
       "id": "imy20xkhw6gk",
@@ -230394,7 +230475,8 @@
       "chapitre": "ch-xl-le-refectoire",
       "vignette": "images/imy20xkhw6gk-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy20y50572z",
@@ -230405,7 +230487,8 @@
       "chapitre": "ch-xl-le-refectoire",
       "vignette": "images/imy20y50572z-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "i-xl-les-escaliers-1",
@@ -230560,7 +230643,8 @@
           "v": 0.6454,
           "vers": "imy1gdot177m"
         }
-      ]
+      ],
+      "indices": []
     },
     {
       "id": "imy1fw8tr2lv",
@@ -230571,7 +230655,8 @@
       "chapitre": "ch-xl-les-escaliers",
       "vignette": "images/imy1fw8tr2lv-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1fweni1eo",
@@ -230582,7 +230667,8 @@
       "chapitre": "ch-xl-les-escaliers",
       "vignette": "images/imy1fweni1eo-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1fwk211jx",
@@ -230593,7 +230679,8 @@
       "chapitre": "ch-xl-les-escaliers",
       "vignette": "images/imy1fwk211jx-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1fwq0v1ub",
@@ -230604,7 +230691,8 @@
       "chapitre": "ch-xl-les-escaliers",
       "vignette": "images/imy1fwq0v1ub-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1g2vo07po",
@@ -230695,7 +230783,8 @@
           "v": 0.6024,
           "vers": "imy1gdot177m"
         }
-      ]
+      ],
+      "indices": []
     },
     {
       "id": "imy1gddbh5ge",
@@ -230806,7 +230895,8 @@
           "v": 0.6024,
           "vers": "imy1gdixq2ol"
         }
-      ]
+      ],
+      "indices": []
     },
     {
       "id": "imy1gdixq2ol",
@@ -230927,7 +231017,8 @@
           "v": 0.6024,
           "vers": "imy1gdot177m"
         }
-      ]
+      ],
+      "indices": []
     },
     {
       "id": "imy1gdot177m",
@@ -231048,7 +231139,8 @@
           "v": 0.6024,
           "vers": "imy1gdixq2ol"
         }
-      ]
+      ],
+      "indices": []
     },
     {
       "id": "imxv042i355z",
@@ -231105,7 +231197,9 @@
           "texte": "Quatre signes gravés gardent le cadenas.",
           "u": 0.2497,
           "v": 0.6941,
-          "r": 9.32
+          "r": 9.32,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -231116,7 +231210,8 @@
       "fichier": "images/imxzb4e8y638.webp",
       "sha": "12445a1d1eedaf9c7a6ebceef1e01b8896ad9971",
       "chapitre": "ch-xl-porte",
-      "vignette": "images/imxzb4e8y638-v.webp"
+      "vignette": "images/imxzb4e8y638-v.webp",
+      "indices": []
     },
     {
       "id": "imxzb5hwa3h",
@@ -231135,7 +231230,8 @@
       "fichier": "images/imxzb6mp56rm.webp",
       "sha": "5d67d6cfd2b6c53dde6c30f9378339bc541fb2c7",
       "chapitre": "ch-xl-porte",
-      "vignette": "images/imxzb6mp56rm-v.webp"
+      "vignette": "images/imxzb6mp56rm-v.webp",
+      "indices": []
     },
     {
       "id": "imxzcny4g4rq",
@@ -231144,7 +231240,8 @@
       "fichier": "images/imxzcny4g4rq.webp",
       "sha": "35d0377d91e8ad04cefbac524aa530f44d8ee45a",
       "chapitre": "ch-xl-porte",
-      "vignette": "images/imxzcny4g4rq-v.webp"
+      "vignette": "images/imxzcny4g4rq-v.webp",
+      "indices": []
     },
     {
       "id": "imxzcovngu1",
@@ -234445,20 +234542,14 @@
       "bvu": 1,
       "indices": [
         {
-          "id": "ix-o3mxvzhnux",
-          "nom": "bougie allumée",
-          "texte": "",
-          "u": 0.1809,
-          "v": 0.6314,
-          "r": 15.71
-        },
-        {
           "id": "ix-carnet-rouge",
           "nom": "Le carnet rouge",
           "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
           "u": 0.9633,
           "v": 0.6357,
-          "r": 3.07
+          "r": 3.07,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-cles-clou",
@@ -234466,7 +234557,9 @@
           "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
           "u": 0.6765,
           "v": 0.4318,
-          "r": 1.2
+          "r": 1.2,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzqft840",
@@ -234474,7 +234567,9 @@
           "texte": "Tout en haut, sous les poutres, une grosse araignée guette dans sa toile. On ne voit qu’une partie de ses pattes : le reste disparaît sous un paquet de toile…",
           "u": 0.1498,
           "v": 0.4418,
-          "r": 2.05
+          "r": 2.05,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzqht0c0",
@@ -234482,7 +234577,9 @@
           "texte": "Sur la petite étagère du fond, des bocaux de couleur bien alignés, chacun à sa place.",
           "u": 0.297,
           "v": 0.4251,
-          "r": 4.11
+          "r": 4.11,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzsjop50",
@@ -234490,7 +234587,9 @@
           "texte": "Le chaudron d’Adrien : sa potion est d’un bleu parfait, lisse et brillant.",
           "u": 0.9038,
           "v": 0.6033,
-          "r": 7.49
+          "r": 7.49,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0ld05v0",
@@ -234498,7 +234597,9 @@
           "texte": "La cuillère d’Adrien. Son manche est tout entaillé.",
           "u": 0.7602,
           "v": 0.642,
-          "r": 2.26
+          "r": 2.26,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lgxmg0",
@@ -234506,7 +234607,9 @@
           "texte": "La balance du professeur Jean. Une potion se pèse avant de se cuire.",
           "u": 0.4753,
           "v": 0.4591,
-          "r": 2.88
+          "r": 2.88,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lrk500",
@@ -234514,7 +234617,9 @@
           "texte": "La recette de Lise, éclaboussée de mousse verte. Deux nombres ont disparu sous la tache…",
           "u": 0.2331,
           "v": 0.6172,
-          "r": 4.64
+          "r": 4.64,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0m0gr20",
@@ -234522,7 +234627,9 @@
           "texte": "Le chaudron de Lise : sa potion a débordé en grosse mousse verte, jusque sur la table.",
           "u": 0.1706,
           "v": 0.5499,
-          "r": 4.58
+          "r": 4.58,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my16jodp0",
@@ -234530,7 +234637,9 @@
           "texte": "Un vieux croquis à l’encre, épinglé près du tableau. Signé J.",
           "u": 0.7607,
           "v": 0.4528,
-          "r": 1.84
+          "r": 1.84,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ixmxwgovxq",
@@ -234538,7 +234647,9 @@
           "texte": "",
           "u": 0.1833,
           "v": 0.3429,
-          "r": 5.08
+          "r": 5.08,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -234794,20 +234905,14 @@
       "bvu": 1,
       "indices": [
         {
-          "id": "ix-o3mxvzhnux",
-          "nom": "bougie allumée",
-          "texte": "",
-          "u": 0.6179,
-          "v": 0.6834,
-          "r": 20
-        },
-        {
           "id": "ix-carnet-rouge",
           "nom": "Le carnet rouge",
           "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
           "u": 0.5494,
           "v": 0.5288,
-          "r": 1.38
+          "r": 1.38,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-cles-clou",
@@ -234815,7 +234920,9 @@
           "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
           "u": 0.1627,
           "v": 0.4303,
-          "r": 1.2
+          "r": 1.2,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzsjop50",
@@ -234823,7 +234930,9 @@
           "texte": "Le chaudron d’Adrien : sa potion est d’un bleu parfait, lisse et brillant.",
           "u": 0.5785,
           "v": 0.5131,
-          "r": 3.31
+          "r": 3.31,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0ld05v0",
@@ -234831,7 +234940,9 @@
           "texte": "La cuillère d’Adrien. Son manche est tout entaillé.",
           "u": 0.5537,
           "v": 0.5507,
-          "r": 1.23
+          "r": 1.23,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lgxmg0",
@@ -234839,7 +234950,9 @@
           "texte": "La balance du professeur Jean. Une potion se pèse avant de se cuire.",
           "u": 0.0515,
           "v": 0.4717,
-          "r": 4.98
+          "r": 4.98,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lrk500",
@@ -234847,7 +234960,9 @@
           "texte": "La recette de Lise, éclaboussée de mousse verte. Deux nombres ont disparu sous la tache…",
           "u": 0.6235,
           "v": 0.6317,
-          "r": 5.02
+          "r": 5.02,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0m0gr20",
@@ -234855,7 +234970,9 @@
           "texte": "Le chaudron de Lise : sa potion a débordé en grosse mousse verte, jusque sur la table.",
           "u": 0.2992,
           "v": 0.7096,
-          "r": 11.34
+          "r": 11.34,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my16jodp0",
@@ -234863,7 +234980,9 @@
           "texte": "Un vieux croquis à l’encre, épinglé près du tableau. Signé J.",
           "u": 0.2134,
           "v": 0.4525,
-          "r": 1.81
+          "r": 1.81,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -234879,20 +234998,14 @@
       "bvu": 1,
       "indices": [
         {
-          "id": "ix-o3mxvzhnux",
-          "nom": "bougie allumée",
-          "texte": "",
-          "u": 0.7395,
-          "v": 0.5841,
-          "r": 11.79
-        },
-        {
           "id": "ix-carnet-rouge",
           "nom": "Le carnet rouge",
           "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
           "u": 0.1679,
           "v": 0.5808,
-          "r": 2.2
+          "r": 2.2,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzsjop50",
@@ -234900,7 +235013,9 @@
           "texte": "Le chaudron d’Adrien : sa potion est d’un bleu parfait, lisse et brillant.",
           "u": 0.2535,
           "v": 0.5403,
-          "r": 4.57
+          "r": 4.57,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0ld05v0",
@@ -234908,7 +235023,9 @@
           "texte": "La cuillère d’Adrien. Son manche est tout entaillé.",
           "u": 0.3079,
           "v": 0.5896,
-          "r": 1.67
+          "r": 1.67,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lgxmg0",
@@ -234916,7 +235033,9 @@
           "texte": "La balance du professeur Jean. Une potion se pèse avant de se cuire.",
           "u": 0.8632,
           "v": 0.6966,
-          "r": 20
+          "r": 20,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lrk500",
@@ -234924,7 +235043,9 @@
           "texte": "La recette de Lise, éclaboussée de mousse verte. Deux nombres ont disparu sous la tache…",
           "u": 0.6893,
           "v": 0.5662,
-          "r": 3.29
+          "r": 3.29,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0m0gr20",
@@ -234932,7 +235053,9 @@
           "texte": "Le chaudron de Lise : sa potion a débordé en grosse mousse verte, jusque sur la table.",
           "u": 0.9647,
           "v": 0.5943,
-          "r": 6.45
+          "r": 6.45,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -234953,7 +235076,9 @@
           "texte": "",
           "u": 0.6896,
           "v": 0.5761,
-          "r": 2.55
+          "r": 2.55,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-carnet-rouge",
@@ -234961,7 +235086,9 @@
           "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
           "u": 0.3414,
           "v": 0.7214,
-          "r": 4.43
+          "r": 4.43,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzqht0c0",
@@ -234969,7 +235096,9 @@
           "texte": "Sur la petite étagère du fond, des bocaux de couleur bien alignés, chacun à sa place.",
           "u": 0.8026,
           "v": 0.4246,
-          "r": 4.24
+          "r": 4.24,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzsjop50",
@@ -234977,7 +235106,9 @@
           "texte": "Le chaudron d’Adrien : sa potion est d’un bleu parfait, lisse et brillant.",
           "u": 0.3142,
           "v": 0.6106,
-          "r": 7.83
+          "r": 7.83,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0ld05v0",
@@ -234985,7 +235116,9 @@
           "texte": "La cuillère d’Adrien. Son manche est tout entaillé.",
           "u": 0.4044,
           "v": 0.6357,
-          "r": 2.19
+          "r": 2.19,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lgxmg0",
@@ -234993,7 +235126,9 @@
           "texte": "La balance du professeur Jean. Une potion se pèse avant de se cuire.",
           "u": 0.8571,
           "v": 0.4656,
-          "r": 3.97
+          "r": 3.97,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lrk500",
@@ -235001,7 +235136,9 @@
           "texte": "La recette de Lise, éclaboussée de mousse verte. Deux nombres ont disparu sous la tache…",
           "u": 0.4434,
           "v": 0.5288,
-          "r": 2.3
+          "r": 2.3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0m0gr20",
@@ -235009,7 +235146,9 @@
           "texte": "Le chaudron de Lise : sa potion a débordé en grosse mousse verte, jusque sur la table.",
           "u": 0.5482,
           "v": 0.5061,
-          "r": 2.72
+          "r": 2.72,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ixmxwgovxq",
@@ -235017,7 +235156,9 @@
           "texte": "",
           "u": 0.7523,
           "v": 0.3573,
-          "r": 4.34
+          "r": 4.34,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxvzhnux",
@@ -235025,7 +235166,9 @@
           "texte": "",
           "u": 0.6896,
           "v": 0.5761,
-          "r": 2.55
+          "r": 2.55,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -235195,7 +235338,9 @@
           "texte": "",
           "u": 0.6951,
           "v": 0.8288,
-          "r": 13.74
+          "r": 13.74,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-carnet-rouge",
@@ -235203,7 +235348,9 @@
           "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
           "u": 0.8204,
           "v": 0.5319,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-cles-clou",
@@ -235211,7 +235358,9 @@
           "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
           "u": 0.7099,
           "v": 0.4955,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzqft840",
@@ -235219,7 +235368,9 @@
           "texte": "Tout en haut, sous les poutres, une grosse araignée guette dans sa toile. On ne voit qu’une partie de ses pattes : le reste disparaît sous un paquet de toile…",
           "u": 0.4125,
           "v": 0.5,
-          "r": 8.49
+          "r": 8.49,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzqht0c0",
@@ -235227,7 +235378,9 @@
           "texte": "Sur la petite étagère du fond, des bocaux de couleur bien alignés, chacun à sa place.",
           "u": 0.5912,
           "v": 0.4748,
-          "r": 16.34
+          "r": 16.34,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzsjop50",
@@ -235235,7 +235388,9 @@
           "texte": "Le chaudron d’Adrien : sa potion est d’un bleu parfait, lisse et brillant.",
           "u": 0.8319,
           "v": 0.5254,
-          "r": 3.18
+          "r": 3.18,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0ld05v0",
@@ -235243,7 +235398,9 @@
           "texte": "La cuillère d’Adrien. Son manche est tout entaillé.",
           "u": 0.8315,
           "v": 0.539,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lgxmg0",
@@ -235251,7 +235408,9 @@
           "texte": "La balance du professeur Jean. Une potion se pèse avant de se cuire.",
           "u": 0.7164,
           "v": 0.5124,
-          "r": 5.58
+          "r": 5.58,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lrk500",
@@ -235259,7 +235418,9 @@
           "texte": "La recette de Lise, éclaboussée de mousse verte. Deux nombres ont disparu sous la tache…",
           "u": 0.8948,
           "v": 0.5523,
-          "r": 3.72
+          "r": 3.72,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0m0gr20",
@@ -235267,7 +235428,9 @@
           "texte": "Le chaudron de Lise : sa potion a débordé en grosse mousse verte, jusque sur la table.",
           "u": 0.9008,
           "v": 0.5782,
-          "r": 8.8
+          "r": 8.8,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my16jodp0",
@@ -235275,7 +235438,9 @@
           "texte": "Un vieux croquis à l’encre, épinglé près du tableau. Signé J.",
           "u": 0.7159,
           "v": 0.5042,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ixmxwgovxq",
@@ -235283,7 +235448,9 @@
           "texte": "",
           "u": 0.4529,
           "v": 0.3444,
-          "r": 19.96
+          "r": 19.96,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxvzhnux",
@@ -235291,7 +235458,9 @@
           "texte": "",
           "u": 0.6951,
           "v": 0.8288,
-          "r": 13.74
+          "r": 13.74,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -235465,7 +235634,9 @@
           "texte": "",
           "u": 0.2558,
           "v": 0.557,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-carnet-rouge",
@@ -235473,7 +235644,9 @@
           "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
           "u": 0.0634,
           "v": 0.5679,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-cles-clou",
@@ -235481,7 +235654,9 @@
           "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
           "u": 0.386,
           "v": 0.4865,
-          "r": 3.24
+          "r": 3.24,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzqht0c0",
@@ -235489,7 +235664,9 @@
           "texte": "Sur la petite étagère du fond, des bocaux de couleur bien alignés, chacun à sa place.",
           "u": 0.288,
           "v": 0.4929,
-          "r": 4.73
+          "r": 4.73,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzsjop50",
@@ -235497,7 +235674,9 @@
           "texte": "Le chaudron d’Adrien : sa potion est d’un bleu parfait, lisse et brillant.",
           "u": 0.0799,
           "v": 0.545,
-          "r": 5.61
+          "r": 5.61,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0ld05v0",
@@ -235505,7 +235684,9 @@
           "texte": "La cuillère d’Adrien. Son manche est tout entaillé.",
           "u": 0.1071,
           "v": 0.5618,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lgxmg0",
@@ -235513,7 +235694,9 @@
           "texte": "La balance du professeur Jean. Une potion se pèse avant de se cuire.",
           "u": 0.2788,
           "v": 0.5107,
-          "r": 4.8
+          "r": 4.8,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lrk500",
@@ -235521,7 +235704,9 @@
           "texte": "La recette de Lise, éclaboussée de mousse verte. Deux nombres ont disparu sous la tache…",
           "u": 0.1669,
           "v": 0.5332,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0m0gr20",
@@ -235529,7 +235714,9 @@
           "texte": "Le chaudron de Lise : sa potion a débordé en grosse mousse verte, jusque sur la table.",
           "u": 0.2063,
           "v": 0.5266,
-          "r": 3.04
+          "r": 3.04,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my16jodp0",
@@ -235537,7 +235724,9 @@
           "texte": "Un vieux croquis à l’encre, épinglé près du tableau. Signé J.",
           "u": 0.4766,
           "v": 0.5197,
-          "r": 8.84
+          "r": 8.84,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ixmxwgovxq",
@@ -235545,7 +235734,9 @@
           "texte": "",
           "u": 0.2811,
           "v": 0.4658,
-          "r": 4.74
+          "r": 4.74,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxvzhnux",
@@ -235553,7 +235744,9 @@
           "texte": "",
           "u": 0.2558,
           "v": 0.557,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -235729,7 +235922,9 @@
           "texte": "",
           "u": 0.3493,
           "v": 0.544,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-carnet-rouge",
@@ -235737,7 +235932,9 @@
           "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
           "u": 0.3895,
           "v": 0.5844,
-          "r": 3.57
+          "r": 3.57,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-cles-clou",
@@ -235745,7 +235942,9 @@
           "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
           "u": 0.4578,
           "v": 0.4958,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzqht0c0",
@@ -235753,7 +235952,9 @@
           "texte": "Sur la petite étagère du fond, des bocaux de couleur bien alignés, chacun à sa place.",
           "u": 0.3707,
           "v": 0.495,
-          "r": 3.34
+          "r": 3.34,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzsjop50",
@@ -235761,7 +235962,9 @@
           "texte": "Le chaudron d’Adrien : sa potion est d’un bleu parfait, lisse et brillant.",
           "u": 0.3556,
           "v": 0.5599,
-          "r": 7.44
+          "r": 7.44,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0ld05v0",
@@ -235769,7 +235972,9 @@
           "texte": "La cuillère d’Adrien. Son manche est tout entaillé.",
           "u": 0.352,
           "v": 0.5678,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lgxmg0",
@@ -235777,7 +235982,9 @@
           "texte": "La balance du professeur Jean. Une potion se pèse avant de se cuire.",
           "u": 0.3943,
           "v": 0.5061,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lrk500",
@@ -235785,7 +235992,9 @@
           "texte": "La recette de Lise, éclaboussée de mousse verte. Deux nombres ont disparu sous la tache…",
           "u": 0.3036,
           "v": 0.5336,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0m0gr20",
@@ -235793,7 +236002,9 @@
           "texte": "Le chaudron de Lise : sa potion a débordé en grosse mousse verte, jusque sur la table.",
           "u": 0.3211,
           "v": 0.5235,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my16jodp0",
@@ -235801,7 +236012,9 @@
           "texte": "Un vieux croquis à l’encre, épinglé près du tableau. Signé J.",
           "u": 0.4847,
           "v": 0.5048,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ixmxwgovxq",
@@ -235809,7 +236022,9 @@
           "texte": "",
           "u": 0.3552,
           "v": 0.4737,
-          "r": 3.65
+          "r": 3.65,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxvzhnux",
@@ -235817,7 +236032,9 @@
           "texte": "",
           "u": 0.3493,
           "v": 0.544,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -235996,20 +236213,14 @@
       "salle": "p12",
       "indices": [
         {
-          "id": "ix-o3mxvzhnux",
-          "nom": "bougie allumée",
-          "texte": "",
-          "u": 0.4286,
-          "v": 0.5802,
-          "r": 17.26
-        },
-        {
           "id": "ix-carnet-rouge",
           "nom": "Le carnet rouge",
           "texte": "Un carnet de cuir rouge oublié sur une table. Sur la première page, une date entourée.",
           "u": 0.6461,
           "v": 0.5563,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-cles-clou",
@@ -236017,7 +236228,9 @@
           "texte": "Trois vieilles clés en laiton pendues à un clou, près du tableau.",
           "u": 0.5646,
           "v": 0.4962,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzqft840",
@@ -236025,7 +236238,9 @@
           "texte": "Tout en haut, sous les poutres, une grosse araignée guette dans sa toile. On ne voit qu’une partie de ses pattes : le reste disparaît sous un paquet de toile…",
           "u": 0.4143,
           "v": 0.5,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzqht0c0",
@@ -236033,7 +236248,9 @@
           "texte": "Sur la petite étagère du fond, des bocaux de couleur bien alignés, chacun à sa place.",
           "u": 0.4522,
           "v": 0.4934,
-          "r": 4.37
+          "r": 4.37,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3mxzsjop50",
@@ -236041,7 +236258,9 @@
           "texte": "Le chaudron d’Adrien : sa potion est d’un bleu parfait, lisse et brillant.",
           "u": 0.6411,
           "v": 0.5501,
-          "r": 6.23
+          "r": 6.23,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0ld05v0",
@@ -236049,7 +236268,9 @@
           "texte": "La cuillère d’Adrien. Son manche est tout entaillé.",
           "u": 0.6109,
           "v": 0.5726,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lgxmg0",
@@ -236057,7 +236278,9 @@
           "texte": "La balance du professeur Jean. Une potion se pèse avant de se cuire.",
           "u": 0.5078,
           "v": 0.5072,
-          "r": 3.25
+          "r": 3.25,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0lrk500",
@@ -236065,7 +236288,9 @@
           "texte": "La recette de Lise, éclaboussée de mousse verte. Deux nombres ont disparu sous la tache…",
           "u": 0.4454,
           "v": 0.5782,
-          "r": 5.52
+          "r": 5.52,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my0m0gr20",
@@ -236073,7 +236298,9 @@
           "texte": "Le chaudron de Lise : sa potion a débordé en grosse mousse verte, jusque sur la table.",
           "u": 0.4224,
           "v": 0.5425,
-          "r": 4.84
+          "r": 4.84,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my16jodp0",
@@ -236081,7 +236308,9 @@
           "texte": "Un vieux croquis à l’encre, épinglé près du tableau. Signé J.",
           "u": 0.5854,
           "v": 0.5039,
-          "r": 3
+          "r": 3,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ixmxwgovxq",
@@ -236089,7 +236318,9 @@
           "texte": "",
           "u": 0.4228,
           "v": 0.4643,
-          "r": 4.94
+          "r": 4.94,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -237582,7 +237813,9 @@
           "texte": "Quatre signes sont gravés dans la pierre de la première marche : une lune, une étoile, une comète et un soleil.",
           "u": 0.5,
           "v": 0.8081,
-          "r": 20
+          "r": 20,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my1mpx0p1",
@@ -237590,7 +237823,9 @@
           "texte": "La grande horloge s’est tue. Ses huit cloches attendent.",
           "u": 0.731,
           "v": 0.5216,
-          "r": 5.15
+          "r": 5.15,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -237612,7 +237847,8 @@
           "u": 0.3406,
           "v": 0.6058,
           "r": 1.2,
-          "prend": true
+          "prend": true,
+          "cache": false
         },
         {
           "id": "ix-o3mxzr17j20",
@@ -237620,7 +237856,9 @@
           "texte": "Quatre signes sont gravés dans la pierre de la première marche : une lune, une étoile, une comète et un soleil.",
           "u": 0.5,
           "v": 0.597,
-          "r": 8.12
+          "r": 8.12,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -237642,7 +237880,8 @@
           "u": 0.4207,
           "v": 0.9662,
           "r": 2.72,
-          "prend": true
+          "prend": true,
+          "cache": false
         },
         {
           "id": "ix-o3mxzr17j20",
@@ -237650,7 +237889,9 @@
           "texte": "Quatre signes sont gravés dans la pierre de la première marche : une lune, une étoile, une comète et un soleil.",
           "u": 0.4787,
           "v": 0.6954,
-          "r": 13.27
+          "r": 13.27,
+          "cache": false,
+          "prend": false
         },
         {
           "id": "ix-o3my1mpx0p1",
@@ -237658,7 +237899,9 @@
           "texte": "La grande horloge s’est tue. Ses huit cloches attendent.",
           "u": 0.5116,
           "v": 0.4715,
-          "r": 2.63
+          "r": 2.63,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -237671,7 +237914,8 @@
       "chapitre": "ch-xl-le-hall",
       "vignette": "images/imy1j37wq5nn-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1j3vfqdn",
@@ -237690,7 +237934,9 @@
           "texte": "Quatre signes sont gravés dans la pierre de la première marche : une lune, une étoile, une comète et un soleil.",
           "u": 0.5213,
           "v": 0.6954,
-          "r": 13.27
+          "r": 13.27,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -237835,7 +238081,8 @@
           "u": 0.9722,
           "v": 0.6091,
           "r": 3,
-          "prend": true
+          "prend": true,
+          "cache": false
         }
       ]
     },
@@ -237979,7 +238226,9 @@
           "texte": "La grande horloge s’est tue. Ses huit cloches attendent.",
           "u": 0.9372,
           "v": 0.5209,
-          "r": 4.99
+          "r": 4.99,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -238168,7 +238417,8 @@
           "u": 0.3735,
           "v": 0.5657,
           "r": 3,
-          "prend": true
+          "prend": true,
+          "cache": false
         },
         {
           "id": "ix-o3mxzr17j20",
@@ -238176,7 +238426,9 @@
           "texte": "Quatre signes sont gravés dans la pierre de la première marche : une lune, une étoile, une comète et un soleil.",
           "u": 0.4137,
           "v": 0.5765,
-          "r": 10.6
+          "r": 10.6,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -238364,7 +238616,9 @@
           "texte": "Quatre signes sont gravés dans la pierre de la première marche : une lune, une étoile, une comète et un soleil.",
           "u": 0.5863,
           "v": 0.5765,
-          "r": 10.6
+          "r": 10.6,
+          "cache": false,
+          "prend": false
         }
       ]
     },
@@ -268428,7 +268682,8 @@
           "nom": "Le bureau de Karine"
         }
       ],
-      "salle": "p20"
+      "salle": "p20",
+      "indices": []
     },
     {
       "id": "imy1vc8rn52l",
@@ -268439,7 +268694,8 @@
       "chapitre": "ch-lx-galerie-est",
       "vignette": "images/imy1vc8rn52l-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1vcstg6oj",
@@ -268462,7 +268718,8 @@
       "chapitre": "ch-lx-galerie-est",
       "vignette": "images/imy1vdd6562a-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1vdu826kh",
@@ -268639,7 +268896,8 @@
           "nom": "Le bureau de Karine"
         }
       ],
-      "salle": "p20"
+      "salle": "p20",
+      "indices": []
     },
     {
       "id": "imy1vfwi23pv",
@@ -268804,7 +269062,8 @@
           "nom": "Le bureau de Karine"
         }
       ],
-      "salle": "p20"
+      "salle": "p20",
+      "indices": []
     },
     {
       "id": "imy1vgkvk1tc",
@@ -268969,7 +269228,8 @@
           "nom": "Le bureau de Karine"
         }
       ],
-      "salle": "p20"
+      "salle": "p20",
+      "indices": []
     },
     {
       "id": "imy1vhcvn16d",
@@ -269134,7 +269394,8 @@
           "nom": "Le bureau de Karine"
         }
       ],
-      "salle": "p20"
+      "salle": "p20",
+      "indices": []
     },
     {
       "id": "imy1xxwnz7li",
@@ -269145,7 +269406,8 @@
       "chapitre": "ch-lx-galerie-est",
       "vignette": "images/imy1xxwnz7li-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1xyeyg3oa",
@@ -269156,7 +269418,8 @@
       "chapitre": "ch-lx-galerie-est",
       "vignette": "images/imy1xyeyg3oa-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1vmd7b3eg",
@@ -269290,7 +269553,8 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p13"
+      "salle": "p13",
+      "indices": []
     },
     {
       "id": "imy1vms566c0",
@@ -269313,7 +269577,8 @@
       "chapitre": "ch-lx-palier-de-l-escalier",
       "vignette": "images/imy1vohc119m-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1vosxp72o",
@@ -269336,7 +269601,8 @@
       "chapitre": "ch-lx-palier-de-l-escalier",
       "vignette": "images/imy1vozxz2s1-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1vqhknd9",
@@ -269476,7 +269742,8 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p13"
+      "salle": "p13",
+      "indices": []
     },
     {
       "id": "imy1vr9l51uy",
@@ -269616,7 +269883,8 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p13"
+      "salle": "p13",
+      "indices": []
     },
     {
       "id": "imy1vrxqr6v0",
@@ -269756,7 +270024,8 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p13"
+      "salle": "p13",
+      "indices": []
     },
     {
       "id": "imy1vsp994ci",
@@ -269896,7 +270165,8 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p13"
+      "salle": "p13",
+      "indices": []
     },
     {
       "id": "imy1y3vd95gw",
@@ -269907,7 +270177,8 @@
       "chapitre": "ch-lx-palier-de-l-escalier",
       "vignette": "images/imy1y3vd95gw-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1y4kbh2lh",
@@ -269918,7 +270189,8 @@
       "chapitre": "ch-lx-palier-de-l-escalier",
       "vignette": "images/imy1y4kbh2lh-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1vy2262ck",
@@ -270078,7 +270350,8 @@
           "nom": "Le dortoir"
         }
       ],
-      "salle": "p14"
+      "salle": "p14",
+      "indices": []
     },
     {
       "id": "imy1vyjuv4aa",
@@ -270089,7 +270362,8 @@
       "chapitre": "ch-lx-couloir-du-premier",
       "vignette": "images/imy1vyjuv4aa-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1vz1b140y",
@@ -270112,7 +270386,8 @@
       "chapitre": "ch-lx-couloir-du-premier",
       "vignette": "images/imy1vzltj56w-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1w03733w4",
@@ -270290,7 +270565,8 @@
           "nom": "Le dortoir"
         }
       ],
-      "salle": "p14"
+      "salle": "p14",
+      "indices": []
     },
     {
       "id": "imy1w26zz3ac",
@@ -270456,7 +270732,8 @@
           "nom": "Le dortoir"
         }
       ],
-      "salle": "p14"
+      "salle": "p14",
+      "indices": []
     },
     {
       "id": "imy1w2y8m7gy",
@@ -270622,7 +270899,8 @@
           "nom": "Le dortoir"
         }
       ],
-      "salle": "p14"
+      "salle": "p14",
+      "indices": []
     },
     {
       "id": "imy1w3mo03xr",
@@ -270788,7 +271066,8 @@
           "nom": "Le dortoir"
         }
       ],
-      "salle": "p14"
+      "salle": "p14",
+      "indices": []
     },
     {
       "id": "imy1ybwll3sr",
@@ -270799,7 +271078,8 @@
       "chapitre": "ch-lx-couloir-du-premier",
       "vignette": "images/imy1ybwll3sr-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1yccbwil",
@@ -270810,7 +271090,8 @@
       "chapitre": "ch-lx-couloir-du-premier",
       "vignette": "images/imy1yccbwil-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1w9m4a1ky",
@@ -270920,7 +271201,8 @@
           "nom": "La bibliothèque"
         }
       ],
-      "salle": "p15"
+      "salle": "p15",
+      "indices": []
     },
     {
       "id": "imy1wa2d5pm",
@@ -270931,7 +271213,8 @@
       "chapitre": "ch-lx-tour-comete-palier",
       "vignette": "images/imy1wa2d5pm-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1wanra5bg",
@@ -270942,7 +271225,8 @@
       "chapitre": "ch-lx-tour-comete-palier",
       "vignette": "images/imy1wanra5bg-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1wbcd36w4",
@@ -270953,7 +271237,8 @@
       "chapitre": "ch-lx-tour-comete-palier",
       "vignette": "images/imy1wbcd36w4-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1wbw193an",
@@ -270964,7 +271249,8 @@
       "chapitre": "ch-lx-tour-comete-palier",
       "vignette": "images/imy1wbw193an-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1wdqvu1q5",
@@ -271157,7 +271443,8 @@
           "nom": "La bibliothèque"
         }
       ],
-      "salle": "p15"
+      "salle": "p15",
+      "indices": []
     },
     {
       "id": "imy1wfdu91rs",
@@ -271251,7 +271538,8 @@
           "vers": "imy1wejtu1k8"
         }
       ],
-      "salle": "p15"
+      "salle": "p15",
+      "indices": []
     },
     {
       "id": "imy1ygl4l6ht",
@@ -271367,7 +271655,8 @@
           "nom": "La bibliothèque"
         }
       ],
-      "salle": "p15"
+      "salle": "p15",
+      "indices": []
     },
     {
       "id": "imy1wo6js6hf",
@@ -271496,7 +271785,8 @@
           "nom": "Le grenier"
         }
       ],
-      "salle": "p18"
+      "salle": "p18",
+      "indices": []
     },
     {
       "id": "imy1woqpu1zd",
@@ -271507,7 +271797,8 @@
       "chapitre": "ch-lx-haut-de-la-tour-comete",
       "vignette": "images/imy1woqpu1zd-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1wpbxl38n",
@@ -271518,7 +271809,8 @@
       "chapitre": "ch-lx-haut-de-la-tour-comete",
       "vignette": "images/imy1wpbxl38n-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1wpw6q5rr",
@@ -271529,7 +271821,8 @@
       "chapitre": "ch-lx-haut-de-la-tour-comete",
       "vignette": "images/imy1wpw6q5rr-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1wqfer5h7",
@@ -271540,7 +271833,8 @@
       "chapitre": "ch-lx-haut-de-la-tour-comete",
       "vignette": "images/imy1wqfer5h7-v.webp",
       "blender": true,
-      "bvu": 1
+      "bvu": 1,
+      "indices": []
     },
     {
       "id": "imy1ws4yx3tb",
@@ -271747,7 +272041,8 @@
           "nom": "Le grenier"
         }
       ],
-      "salle": "p18"
+      "salle": "p18",
+      "indices": []
     },
     {
       "id": "imy1wtqzz1xl",
@@ -271958,7 +272253,8 @@
           "nom": "Le grenier"
         }
       ],
-      "salle": "p18"
+      "salle": "p18",
+      "indices": []
     },
     {
       "id": "imy1yyc9561u",
@@ -272088,7 +272384,8 @@
           "nom": "Le grenier"
         }
       ],
-      "salle": "p18"
+      "salle": "p18",
+      "indices": []
     },
     {
       "id": "imy1qt4m61jd",
@@ -277748,8 +278045,7 @@
       "sha": "6d3d31c3ed75d4fac15781e2d3fa019e2f8d5775",
       "chapitre": "chlmy592z4m7fg",
       "vignette": "images/imy5zp0kx2ts-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5zp6jj50g",
@@ -277759,8 +278055,7 @@
       "sha": "09099ef6bba0305a49aad0c0a6df32defd81829f",
       "chapitre": "chlmy592z4m7fg",
       "vignette": "images/imy5zp6jj50g-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5zpbjy5me",
@@ -277770,8 +278065,7 @@
       "sha": "03b4fa883b4705a562bc5b58d53cc5cc223f64cf",
       "chapitre": "chlmy592z4m7fg",
       "vignette": "images/imy5zpbjy5me-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5zphk47dz",
@@ -277781,8 +278075,7 @@
       "sha": "67f4dbf284a59131eccb4f2d87375d479dbeadaa",
       "chapitre": "chlmy592z4m7fg",
       "vignette": "images/imy5zphk47dz-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5zprr45x4",
@@ -277845,8 +278138,7 @@
           "lisse": 1
         }
       ],
-      "salle": "p17",
-      "indices": []
+      "salle": "p17"
     },
     {
       "id": "imy592z4s7j8",
@@ -278669,8 +278961,7 @@
       "sha": "169fc5d220045fabdcf4c54c28cecf1ddceba78d",
       "chapitre": "chlmy592z4no7",
       "vignette": "images/imy606thq51p-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy6072b721z",
@@ -278680,8 +278971,7 @@
       "sha": "ab256526bcc8e3a3fe925df36b0499e9ade7f111",
       "chapitre": "chlmy592z4no7",
       "vignette": "images/imy6072b721z-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy607avn5lm",
@@ -278691,8 +278981,7 @@
       "sha": "f56a5e29ded5b6c356bc3cc12ff795d0b493f45a",
       "chapitre": "chlmy592z4no7",
       "vignette": "images/imy607avn5lm-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy607kko4p3",
@@ -278702,8 +278991,7 @@
       "sha": "b815b999795902979760ffdc8c1fd2cb08590e03",
       "chapitre": "chlmy592z4no7",
       "vignette": "images/imy607kko4p3-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy607wem6ws",
@@ -278738,8 +279026,7 @@
           "lisse": 1
         }
       ],
-      "salle": "p10",
-      "indices": []
+      "salle": "p10"
     },
     {
       "id": "imy592z4s7fc",
@@ -279511,8 +279798,7 @@
       "sha": "420a7ae53590b2404e71ed3ab6f0b4141520a551",
       "chapitre": "chlmy592z4p27h",
       "vignette": "images/imy60l909a9-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy60lhhw27e",
@@ -279522,8 +279808,7 @@
       "sha": "15ad5db72fa6d561f875fac20925584e6c3cd12b",
       "chapitre": "chlmy592z4p27h",
       "vignette": "images/imy60lhhw27e-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy60lqwi5zm",
@@ -279533,8 +279818,7 @@
       "sha": "a23c28ae49edd4f6b08ccb18d3e43b19cd3cb90a",
       "chapitre": "chlmy592z4p27h",
       "vignette": "images/imy60lqwi5zm-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy60m04n5k2",
@@ -279544,8 +279828,7 @@
       "sha": "3485a4ce485daecca5dff75e34477ef49713bf29",
       "chapitre": "chlmy592z4p27h",
       "vignette": "images/imy60m04n5k2-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy60ma1y5si",
@@ -279587,8 +279870,7 @@
           "lisse": 1
         }
       ],
-      "salle": "p4",
-      "indices": []
+      "salle": "p4"
     },
     {
       "id": "imy592z4s6dy",
@@ -280036,8 +280318,7 @@
       "sha": "954e21ee8c1bf14b95aa937730bc77099e8e459f",
       "chapitre": "chlmy592z4p732",
       "vignette": "images/imy60zjls2wv-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy60zo0y5cm",
@@ -280047,8 +280328,7 @@
       "sha": "2cbc418e4e8f2ff7b1435172abc56ba2bcb44858",
       "chapitre": "chlmy592z4p732",
       "vignette": "images/imy60zo0y5cm-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy60zs5a5q3",
@@ -280058,8 +280338,7 @@
       "sha": "c8994cdd75f864fd06a0c38a702bd37d6e321015",
       "chapitre": "chlmy592z4p732",
       "vignette": "images/imy60zs5a5q3-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy60zw6kva",
@@ -280069,8 +280348,7 @@
       "sha": "9f1b24f16a03a03e6a675cca031aafeac1065942",
       "chapitre": "chlmy592z4p732",
       "vignette": "images/imy60zw6kva-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy6101f339s",
@@ -280112,8 +280390,7 @@
           "lisse": 1
         }
       ],
-      "salle": "p8",
-      "indices": []
+      "salle": "p8"
     },
     {
       "id": "imy592z4s1q7",
@@ -280885,8 +281162,7 @@
       "sha": "ea2847e26b86aab70e945f2e32f005f10be4d864",
       "chapitre": "chlmy592z4p5do",
       "vignette": "images/imy623e4249w-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy623inl521",
@@ -280896,8 +281172,7 @@
       "sha": "876ee6cb6d82dbcb555c826ae8ea8cfa32efc663",
       "chapitre": "chlmy592z4p5do",
       "vignette": "images/imy623inl521-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy623n5v2yv",
@@ -280907,8 +281182,7 @@
       "sha": "3fb1197f389b7afaf034d95bb925bcc10bef9a89",
       "chapitre": "chlmy592z4p5do",
       "vignette": "images/imy623n5v2yv-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy623rwy6lx",
@@ -280918,8 +281192,7 @@
       "sha": "45fbfb625b84b229de214bb250fb88a9c995df89",
       "chapitre": "chlmy592z4p5do",
       "vignette": "images/imy623rwy6lx-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy623zpi1y7",
@@ -280982,8 +281255,7 @@
           "lisse": 1
         }
       ],
-      "salle": "p11",
-      "indices": []
+      "salle": "p11"
     },
     {
       "id": "imy592z4s1do",
@@ -282382,8 +282654,7 @@
       "chapitre": "chlmy592z4p3jp",
       "vignette": "images/imy5oh2rae8-e1-v.webp",
       "film": 1,
-      "fmaj": "2026-12-27T12:50:21.556Z",
-      "indices": []
+      "fmaj": "2026-12-27T12:50:21.556Z"
     },
     {
       "id": "imy5oh7m4ff",
@@ -282394,8 +282665,7 @@
       "chapitre": "chlmy592z4p3jp",
       "vignette": "images/imy5oh7m4ff-e1-v.webp",
       "film": 1,
-      "fmaj": "2026-12-27T12:50:26.460Z",
-      "indices": []
+      "fmaj": "2026-12-27T12:50:26.460Z"
     },
     {
       "id": "imy5ohc4z1do",
@@ -282406,8 +282676,7 @@
       "chapitre": "chlmy592z4p3jp",
       "vignette": "images/imy5ohc4z1do-e1-v.webp",
       "film": 1,
-      "fmaj": "2026-12-27T12:50:31.713Z",
-      "indices": []
+      "fmaj": "2026-12-27T12:50:31.713Z"
     },
     {
       "id": "imy5ohgfa229",
@@ -282418,8 +282687,7 @@
       "chapitre": "chlmy592z4p3jp",
       "vignette": "images/imy5ohgfa229-e1-v.webp",
       "film": 1,
-      "fmaj": "2026-12-27T12:50:36.379Z",
-      "indices": []
+      "fmaj": "2026-12-27T12:50:36.379Z"
     },
     {
       "id": "imy5ohmil1m5",
@@ -282532,8 +282800,7 @@
         }
       ],
       "salle": "p7",
-      "fmaj": "2026-12-27T12:50:42.308Z",
-      "indices": []
+      "fmaj": "2026-12-27T12:50:42.308Z"
     },
     {
       "id": "imy592z4ts9",
@@ -283323,8 +283590,7 @@
       "sha": "fb0e2021f594aca567a6381574bda40dfe3f3550",
       "chapitre": "chlmy592z4p4qx",
       "vignette": "images/imy62o6iq172-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy62oall5yb",
@@ -283334,8 +283600,7 @@
       "sha": "5fa6f197b63f4464124c07200eedd09f29147997",
       "chapitre": "chlmy592z4p4qx",
       "vignette": "images/imy62oall5yb-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy62oi4p2ci",
@@ -283345,8 +283610,7 @@
       "sha": "9ef7efbb6739e598f08aea67d8cc4a24e6f7086b",
       "chapitre": "chlmy592z4p4qx",
       "vignette": "images/imy62oi4p2ci-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy62omog768",
@@ -283356,8 +283620,7 @@
       "sha": "8a1cb858394292c943528e9bef0640858ec8b82f",
       "chapitre": "chlmy592z4p4qx",
       "vignette": "images/imy62omog768-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy62owew6qn",
@@ -283399,8 +283662,7 @@
           "lisse": 1
         }
       ],
-      "salle": "p16",
-      "indices": []
+      "salle": "p16"
     },
     {
       "id": "imy592z4t3lu",
@@ -283490,8 +283752,7 @@
           "nom": "Le haut de la tour Comète"
         }
       ],
-      "salle": "p19",
-      "indices": []
+      "salle": "p19"
     },
     {
       "id": "imy592z4tlj",
@@ -283502,8 +283763,7 @@
       "chapitre": "chlmy592z4p65r",
       "vignette": "images/imy1d5u6w6o4-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4t3bw",
@@ -283514,8 +283774,7 @@
       "chapitre": "chlmy592z4p65r",
       "vignette": "images/imy1d5zl51mf-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4t7ol",
@@ -283526,8 +283785,7 @@
       "chapitre": "chlmy592z4p65r",
       "vignette": "images/imy1d64pm4qu-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4t6q7",
@@ -283538,8 +283796,7 @@
       "chapitre": "chlmy592z4p65r",
       "vignette": "images/imy1d69js1wd-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4t6g",
@@ -283630,8 +283887,7 @@
           "nom": "Le haut de la tour Comète"
         }
       ],
-      "salle": "p19",
-      "indices": []
+      "salle": "p19"
     },
     {
       "id": "imy592z4t7of",
@@ -283722,8 +283978,7 @@
           "nom": "Le haut de la tour Comète"
         }
       ],
-      "salle": "p19",
-      "indices": []
+      "salle": "p19"
     },
     {
       "id": "imy592z4t2q1",
@@ -283814,8 +284069,7 @@
           "nom": "Le haut de la tour Comète"
         }
       ],
-      "salle": "p19",
-      "indices": []
+      "salle": "p19"
     },
     {
       "id": "imy592z4t55a",
@@ -283906,8 +284160,7 @@
           "nom": "Le haut de la tour Comète"
         }
       ],
-      "salle": "p19",
-      "indices": []
+      "salle": "p19"
     },
     {
       "id": "imy592z4th6",
@@ -284837,9 +285090,7 @@
           "texte": "Un bol de soupe bleue, encore tiède. Personne n’y a touché.",
           "u": 0.6741,
           "v": 0.5865,
-          "r": 1.25,
-          "cache": false,
-          "prend": false
+          "r": 1.25
         }
       ]
     },
@@ -284851,8 +285102,7 @@
       "sha": "9e4512306d26ca2b1997c595044a70d363198c48",
       "chapitre": "chlmy592z4q4ml",
       "vignette": "images/imy5daumz2th-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5daymy4ly",
@@ -284862,8 +285112,7 @@
       "sha": "0c48d5c6e7dcb21994a869caa9c2e0e9c7b951f4",
       "chapitre": "chlmy592z4q4ml",
       "vignette": "images/imy5daymy4ly-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5db2pg2mh",
@@ -284881,9 +285130,7 @@
           "texte": "Un bol de soupe bleue, encore tiède. Personne n’y a touché.",
           "u": 0.9821,
           "v": 0.4832,
-          "r": 1.43,
-          "cache": false,
-          "prend": false
+          "r": 1.43
         }
       ]
     },
@@ -284942,9 +285189,7 @@
           "texte": "Un bol de soupe bleue, encore tiède. Personne n’y a touché.",
           "u": 0.5027,
           "v": 0.5173,
-          "r": 3,
-          "cache": false,
-          "prend": false
+          "r": 3
         }
       ]
     },
@@ -285043,9 +285288,7 @@
           "texte": "Un bol de soupe bleue, encore tiède. Personne n’y a touché.",
           "u": 0.5027,
           "v": 0.5173,
-          "r": 3,
-          "cache": false,
-          "prend": false
+          "r": 3
         }
       ]
     },
@@ -285144,9 +285387,7 @@
           "texte": "Un bol de soupe bleue, encore tiède. Personne n’y a touché.",
           "u": 0.5027,
           "v": 0.5173,
-          "r": 3,
-          "cache": false,
-          "prend": false
+          "r": 3
         }
       ]
     },
@@ -285792,8 +286033,7 @@
       "sha": "53826b6f15e7514388292260af7017b1bac43203",
       "chapitre": "chlmy592z4q270",
       "vignette": "images/imy5m5u5k54i-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5m5yj62s2",
@@ -285803,8 +286043,7 @@
       "sha": "23e2b21d5d38d645155f690019e88e6637e3349f",
       "chapitre": "chlmy592z4q270",
       "vignette": "images/imy5m5yj62s2-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5m62i65tq",
@@ -285814,8 +286053,7 @@
       "sha": "229cf6f9f4d329e0305bf5378a34efce12bf7ca0",
       "chapitre": "chlmy592z4q270",
       "vignette": "images/imy5m62i65tq-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5m66go2nt",
@@ -285825,8 +286063,7 @@
       "sha": "2e23779639c0e0b4c579127d1831598245dd6e71",
       "chapitre": "chlmy592z4q270",
       "vignette": "images/imy5m66go2nt-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5m6bag37y",
@@ -285844,8 +286081,7 @@
           "nom": "Des pas, au loin"
         }
       ],
-      "pano": true,
-      "indices": []
+      "pano": true
     },
     {
       "id": "imy592z4t3uw",
@@ -286726,8 +286962,7 @@
       "sha": "77d802a710bf0392644d6b3afa9e7d48ca5d8ab1",
       "chapitre": "chlmy592z4p6hb",
       "vignette": "images/imy5a260c4lw-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5a2a6l4wi",
@@ -286737,8 +286972,7 @@
       "sha": "beea1a7e4262c67d6fffd24f68c04263840506b2",
       "chapitre": "chlmy592z4p6hb",
       "vignette": "images/imy5a2a6l4wi-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5a2e5n2g6",
@@ -286748,8 +286982,7 @@
       "sha": "21154d4a13a693a1bc8a8a701a9a6b00018edad2",
       "chapitre": "chlmy592z4p6hb",
       "vignette": "images/imy5a2e5n2g6-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5a2jpaod",
@@ -286759,8 +286992,7 @@
       "sha": "d0a09daef25a7220f2e5a51fc15e353997251221",
       "chapitre": "chlmy592z4p6hb",
       "vignette": "images/imy5a2jpaod-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5a2orr2aw",
@@ -286809,8 +287041,7 @@
           "lisse": 1
         }
       ],
-      "salle": "p12",
-      "indices": []
+      "salle": "p12"
     },
     {
       "id": "imy624zm6eg",
@@ -287877,9 +288108,7 @@
           "texte": "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer.",
           "u": 0.5,
           "v": 0.313,
-          "r": 1.2,
-          "cache": false,
-          "prend": false
+          "r": 1.2
         }
       ]
     },
@@ -287891,8 +288120,7 @@
       "sha": "0512952654fd0c11cd737e07b92a5313a6627633",
       "chapitre": "chlmy592z4q4wo",
       "vignette": "images/imy5idej22fl-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5idis16l",
@@ -287910,9 +288138,7 @@
           "texte": "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer.",
           "u": 0.6539,
           "v": 0.5839,
-          "r": 2.55,
-          "cache": false,
-          "prend": false
+          "r": 2.55
         }
       ]
     },
@@ -287924,8 +288150,7 @@
       "sha": "baa93d8ad6a2f00a19f62fa9cc1ebf8f63794748",
       "chapitre": "chlmy592z4q4wo",
       "vignette": "images/imy5idmyj1zu-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5idrzx3vr",
@@ -288047,9 +288272,7 @@
           "texte": "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer.",
           "u": 0.5,
           "v": 0.3973,
-          "r": 3,
-          "cache": false,
-          "prend": false
+          "r": 3
         },
         {
           "id": "ixmy60evnn0",
@@ -288057,9 +288280,7 @@
           "texte": "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer.",
           "u": 0.0473,
           "v": 0.512,
-          "r": 3,
-          "cache": false,
-          "prend": false
+          "r": 3
         }
       ]
     },
@@ -289262,8 +289483,7 @@
       "chapitre": "chlmy592z4qnt",
       "vignette": "images/imy5pe7vjf1-e1-v.webp",
       "film": 1,
-      "fmaj": "2026-12-27T12:49:54.813Z",
-      "indices": []
+      "fmaj": "2026-12-27T12:49:54.813Z"
     },
     {
       "id": "imy5pec8422l",
@@ -289274,8 +289494,7 @@
       "chapitre": "chlmy592z4qnt",
       "vignette": "images/imy5pec8422l-e1-v.webp",
       "film": 1,
-      "fmaj": "2026-12-27T12:49:59.948Z",
-      "indices": []
+      "fmaj": "2026-12-27T12:49:59.948Z"
     },
     {
       "id": "imy5peguq3m5",
@@ -289286,8 +289505,7 @@
       "chapitre": "chlmy592z4qnt",
       "vignette": "images/imy5peguq3m5-e1-v.webp",
       "film": 1,
-      "fmaj": "2026-12-27T12:50:05.007Z",
-      "indices": []
+      "fmaj": "2026-12-27T12:50:05.007Z"
     },
     {
       "id": "imy5pekxz4w0",
@@ -289298,8 +289516,7 @@
       "chapitre": "chlmy592z4qnt",
       "vignette": "images/imy5pekxz4w0-e1-v.webp",
       "film": 1,
-      "fmaj": "2026-12-27T12:50:09.797Z",
-      "indices": []
+      "fmaj": "2026-12-27T12:50:09.797Z"
     },
     {
       "id": "imy5pepk37jn",
@@ -289384,8 +289601,7 @@
         }
       ],
       "salle": "p20",
-      "fmaj": "2026-12-27T12:50:16.159Z",
-      "indices": []
+      "fmaj": "2026-12-27T12:50:16.159Z"
     },
     {
       "id": "imy592z4u71z",
@@ -289499,8 +289715,7 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p13",
-      "indices": []
+      "salle": "p13"
     },
     {
       "id": "imy592z4u50y",
@@ -289511,8 +289726,7 @@
       "chapitre": "chlmy592z4r76l",
       "vignette": "images/imy1vohc119m-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4u781",
@@ -289523,8 +289737,7 @@
       "chapitre": "chlmy592z4r76l",
       "vignette": "images/imy1vozxz2s1-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4u7e7",
@@ -289644,8 +289857,7 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p13",
-      "indices": []
+      "salle": "p13"
     },
     {
       "id": "imy592z4u679",
@@ -289765,8 +289977,7 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p13",
-      "indices": []
+      "salle": "p13"
     },
     {
       "id": "imy592z4u6gl",
@@ -289886,8 +290097,7 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p13",
-      "indices": []
+      "salle": "p13"
     },
     {
       "id": "imy592z4u1vx",
@@ -290007,8 +290217,7 @@
           "nom": "Le couloir du premier"
         }
       ],
-      "salle": "p13",
-      "indices": []
+      "salle": "p13"
     },
     {
       "id": "imy592z4u5jy",
@@ -290019,8 +290228,7 @@
       "chapitre": "chlmy592z4r76l",
       "vignette": "images/imy1y3vd95gw-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4u26f",
@@ -290031,8 +290239,7 @@
       "chapitre": "chlmy592z4r76l",
       "vignette": "images/imy1y4kbh2lh-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4u31x",
@@ -290172,8 +290379,7 @@
           "nom": "Le dortoir"
         }
       ],
-      "salle": "p14",
-      "indices": []
+      "salle": "p14"
     },
     {
       "id": "imy592z4u69i",
@@ -290184,8 +290390,7 @@
       "chapitre": "chlmy592z4r4ga",
       "vignette": "images/imy1vyjuv4aa-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4u4rh",
@@ -290196,8 +290401,7 @@
       "chapitre": "chlmy592z4r4ga",
       "vignette": "images/imy1vzltj56w-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4u7o8",
@@ -290343,8 +290547,7 @@
           "nom": "Le dortoir"
         }
       ],
-      "salle": "p14",
-      "indices": []
+      "salle": "p14"
     },
     {
       "id": "imy592z4u6w7",
@@ -290490,8 +290693,7 @@
           "nom": "Le dortoir"
         }
       ],
-      "salle": "p14",
-      "indices": []
+      "salle": "p14"
     },
     {
       "id": "imy592z4u610",
@@ -290637,8 +290839,7 @@
           "nom": "Le dortoir"
         }
       ],
-      "salle": "p14",
-      "indices": []
+      "salle": "p14"
     },
     {
       "id": "imy592z4u13n",
@@ -290784,8 +290985,7 @@
           "nom": "Le dortoir"
         }
       ],
-      "salle": "p14",
-      "indices": []
+      "salle": "p14"
     },
     {
       "id": "imy592z4u25l",
@@ -290796,8 +290996,7 @@
       "chapitre": "chlmy592z4r4ga",
       "vignette": "images/imy1ybwll3sr-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4u3p0",
@@ -290808,8 +291007,7 @@
       "chapitre": "chlmy592z4r4ga",
       "vignette": "images/imy1yccbwil-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4u2yf",
@@ -290899,8 +291097,7 @@
           "nom": "La bibliothèque"
         }
       ],
-      "salle": "p15",
-      "indices": []
+      "salle": "p15"
     },
     {
       "id": "imy592z4u3ps",
@@ -290911,8 +291108,7 @@
       "chapitre": "chlmy592z4s5su",
       "vignette": "images/imy1wa2d5pm-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4v6e4",
@@ -290923,8 +291119,7 @@
       "chapitre": "chlmy592z4s5su",
       "vignette": "images/imy1wanra5bg-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4v76w",
@@ -290935,8 +291130,7 @@
       "chapitre": "chlmy592z4s5su",
       "vignette": "images/imy1wbcd36w4-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4v7fe",
@@ -290947,8 +291141,7 @@
       "chapitre": "chlmy592z4s5su",
       "vignette": "images/imy1wbw193an-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4v61z",
@@ -291044,8 +291237,7 @@
           "nom": "La bibliothèque"
         }
       ],
-      "salle": "p15",
-      "indices": []
+      "salle": "p15"
     },
     {
       "id": "imy592z4v4iq",
@@ -291119,8 +291311,7 @@
           "vers": "imy592z4v61z"
         }
       ],
-      "salle": "p15",
-      "indices": []
+      "salle": "p15"
     },
     {
       "id": "imy592z4v54k",
@@ -291216,8 +291407,7 @@
           "nom": "La bibliothèque"
         }
       ],
-      "salle": "p15",
-      "indices": []
+      "salle": "p15"
     },
     {
       "id": "imy592z4v15r",
@@ -291326,8 +291516,7 @@
           "nom": "Le grenier"
         }
       ],
-      "salle": "p18",
-      "indices": []
+      "salle": "p18"
     },
     {
       "id": "imy592z4v2b2",
@@ -291338,8 +291527,7 @@
       "chapitre": "chlmy592z4s21b",
       "vignette": "images/imy1woqpu1zd-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4v5lm",
@@ -291350,8 +291538,7 @@
       "chapitre": "chlmy592z4s21b",
       "vignette": "images/imy1wpbxl38n-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4v4b9",
@@ -291362,8 +291549,7 @@
       "chapitre": "chlmy592z4s21b",
       "vignette": "images/imy1wpw6q5rr-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4v5vg",
@@ -291374,8 +291560,7 @@
       "chapitre": "chlmy592z4s21b",
       "vignette": "images/imy1wqfer5h7-v.webp",
       "blender": true,
-      "bvu": 1,
-      "indices": []
+      "bvu": 1
     },
     {
       "id": "imy592z4v505",
@@ -291490,8 +291675,7 @@
           "nom": "Le grenier"
         }
       ],
-      "salle": "p18",
-      "indices": []
+      "salle": "p18"
     },
     {
       "id": "imy592z4v7o6",
@@ -291601,8 +291785,7 @@
           "nom": "Le grenier"
         }
       ],
-      "salle": "p18",
-      "indices": []
+      "salle": "p18"
     },
     {
       "id": "imy592z4v76o",
@@ -291712,8 +291895,7 @@
           "nom": "Le grenier"
         }
       ],
-      "salle": "p18",
-      "indices": []
+      "salle": "p18"
     },
     {
       "id": "imy5gi41e1x0",
@@ -291801,8 +291983,7 @@
       "sha": "154d205f2696390ee301a465be4eecfe36180d4f",
       "chapitre": "ch-lx-moulin-de-cyril-la-grande-salle",
       "vignette": "images/imy5ng6da1u-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5ngann1zm",
@@ -291812,8 +291993,7 @@
       "sha": "f3cc26551f21e38e4b1939d9803d4b1693667ae2",
       "chapitre": "ch-lx-moulin-de-cyril-la-grande-salle",
       "vignette": "images/imy5ngann1zm-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5ngev3675",
@@ -291823,8 +292003,7 @@
       "sha": "65604067436dc2868ad96e82f5bb58480ed118e9",
       "chapitre": "ch-lx-moulin-de-cyril-la-grande-salle",
       "vignette": "images/imy5ngev3675-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5ngj2f4ka",
@@ -291834,8 +292013,7 @@
       "sha": "914f7fd3e127a4c1ae16c8c3b46334050b7c7091",
       "chapitre": "ch-lx-moulin-de-cyril-la-grande-salle",
       "vignette": "images/imy5ngj2f4ka-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5ngog35vq",
@@ -291868,8 +292046,7 @@
           "nom": "Des gouttes d’eau"
         }
       ],
-      "pano": true,
-      "indices": []
+      "pano": true
     },
     {
       "id": "imy5k8pql3vs",
@@ -291960,8 +292137,7 @@
       "sha": "de7e8ea0e024224aedca91178bf8f94da4a7a241",
       "chapitre": "ch-lx-passage-derriere-la-tapisserie",
       "vignette": "images/imy5vwy3z113-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5vx2zj53e",
@@ -291971,8 +292147,7 @@
       "sha": "3c66a96f3ab89ca13242a24682e69b5509178f92",
       "chapitre": "ch-lx-passage-derriere-la-tapisserie",
       "vignette": "images/imy5vx2zj53e-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5vx7ke5qy",
@@ -291982,8 +292157,7 @@
       "sha": "53ce696316b5a3ff2d7630f35a6f4e340ca470a7",
       "chapitre": "ch-lx-passage-derriere-la-tapisserie",
       "vignette": "images/imy5vx7ke5qy-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5vxbvhup",
@@ -291993,8 +292167,7 @@
       "sha": "0297f8a99a5db5b095a72e4626d420ebca3e9573",
       "chapitre": "ch-lx-passage-derriere-la-tapisserie",
       "vignette": "images/imy5vxbvhup-v.webp",
-      "film": 1,
-      "indices": []
+      "film": 1
     },
     {
       "id": "imy5vxhti5b1",
@@ -292005,8 +292178,7 @@
       "chapitre": "ch-lx-passage-derriere-la-tapisserie",
       "vignette": "images/imy5vxhti5b1-v.webp",
       "film": 1,
-      "pano": true,
-      "indices": []
+      "pano": true
     },
     {
       "id": "i-deh-orage-chemin-1",
@@ -304950,10 +305122,10 @@
             "obj": "o3mxvzhnux",
             "nom": "bougie allumée",
             "texte": "",
-            "x": 3.206,
-            "y": 4.52,
-            "z": 0.891,
-            "r": 0.883,
+            "x": 1.966,
+            "y": 1.393,
+            "z": 0.36,
+            "r": 0.164,
             "pos": {
               "i-xl-classe-m5-1-jour": [
                 0.2281,
@@ -305089,30 +305261,30 @@
                 ""
               ],
               "imy1ogqmt3a8": [
-                0.4551,
-                0.5339,
-                7.63,
+                0.688,
+                0.5762,
+                1.2,
                 "bougie allumée",
                 ""
               ],
               "imy1ouqhb2an": [
-                0.9042,
-                0.5629,
-                13.73,
+                0.708,
+                0.8188,
+                6.36,
                 "bougie allumée",
                 ""
               ],
               "imy1ov24f5w1": [
-                0.1734,
-                0.5356,
-                7.92,
+                0.2548,
+                0.5571,
+                3,
                 "bougie allumée",
                 ""
               ],
               "imy1ovd2w1ar": [
-                0.3032,
-                0.5354,
-                7.87,
+                0.3493,
+                0.544,
+                3,
                 "bougie allumée",
                 ""
               ],
@@ -305125,14 +305297,10 @@
               ]
             },
             "vus": [
-              "imy1jpafj49m",
-              "imy1odwse3sc",
-              "imy1oe8av46l",
               "imy1ogqmt3a8",
               "imy1ouqhb2an",
               "imy1ov24f5w1",
-              "imy1ovd2w1ar",
-              "imy1p4yqz7kd"
+              "imy1ovd2w1ar"
             ],
             "pres": {
               "f": "images/o3mxvzhnux-pres-my1s4xxq.webp",
@@ -378806,7 +378974,7 @@
   "peintV": 1,
   "fauxV": 1,
   "croqV": 1,
-  "vAtelier": 165700,
+  "vAtelier": 165800,
   "lecons": [
     "D'un plan à l'autre, chaque personnage, costume, objet et meuble doit garder la même apparence et la même place, d'après les vraies photos du lieu. Celui qui parle doit être assez proche pour qu'on lise son visage, et tourné vers celui à qui il s'adresse, avec",
     "Chaque plan doit montrer les personnages dans la posture demandée (assis, debout), à la même place d'un plan à l'autre, tournés vers celui à qui ils parlent ; et un objet vivant doit être le même objet, dans le style du jeu, porté par son propriétaire et filmé",
