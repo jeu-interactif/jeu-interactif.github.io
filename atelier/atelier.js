@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 165500;
+const V_ATELIER = 165600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/', COPIES = 'atelier-copies';   // V124.415 : la branche des copies datées, jamais publiée
@@ -2431,16 +2431,17 @@ function glisseur(L, de, o){
 }
 // toucher : ouvrir la page ; clic droit : son menu ; appui long : la saisir pour la glisser plus haut ou plus bas (sans bouger : son menu)
 let tirage = null, bloquerClic = 0;
-$('cote').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if(!b || Date.now() - bloquerClic < 500) return; ouvrirPage(b.dataset.p); });
+$('cote').addEventListener('click', e => { const b = e.target.closest('[data-p], [data-su]'); if(!b || Date.now() - bloquerClic < 500) return; if(b.dataset.su){ ouvrirSuite(b); return; } ouvrirPage(b.dataset.p); });
 $('cote').addEventListener('contextmenu', e => {
-  const b = e.target.closest('[data-p]'); if(!b) return;
+  const b = e.target.closest('[data-p], [data-su]'); if(!b) return;
   e.preventDefault();
   if((tirage && tirage.actif) || (e.pointerType && e.pointerType !== 'mouse')) return;   // l'appui long s'en occupe
   let x = e.clientX, y = e.clientY; if(!x && !y){ const r = b.getBoundingClientRect(); x = r.left; y = r.bottom; }
+  if(b.dataset.su){ menuSuite(b, x, y); return; }
   menuPage(b.dataset.p, x, y);
 });
 $('cote').addEventListener('pointerdown', e => {
-  const b = e.target.closest('[data-p]'); if(!b || e.button > 0) return;
+  const b = e.target.closest('[data-p], [data-su]'); if(!b || e.button > 0) return;
   const j = jeuCourant(), t = {b, id: b.dataset.p, pid: e.pointerId, x0: e.clientX, y0: e.clientY, actif: false, trier: b.parentNode === $('pages') && j && j.pages.length > 1};
   t.minuterie = setTimeout(() => {
     if(tirage !== t) return;
@@ -2462,9 +2463,9 @@ $('cote').addEventListener('pointermove', e => {
   }
   if(!t.trier) return;
   e.preventDefault();
-  if(!t.g){ const liste = $('pages'), L = [...liste.children].filter(x => x.dataset.p);   // V63 : elle suit la flèche ; les autres glissent en douceur
+  if(!t.g){ const liste = $('pages'), L = [...liste.children].filter(x => x.dataset.p || x.dataset.su);   // V63 : elle suit la flèche ; les autres glissent en douceur
     t.g = glisseur(L, L.indexOf(t.b), {axe: getComputedStyle(liste).flexDirection === 'column' ? 'y' : 'x', sc: $('cote'), x: t.x0, y: t.y0, zoom: 1.04, doigt: e.pointerType !== 'mouse',
-      fin: a => { if(!a) return; const j = jeuCourant(), avant = j.pages[0], ids = a.map(k => L[k].dataset.p);
+      fin: a => { if(!a) return; const j = jeuCourant(), avant = j.pages[0]; if(t.b.dataset.su){ rangerSuite(j, a.map(k => L[k]), t.b); return; } const ids = a.map(k => L[k].dataset.p).filter(Boolean);
         j.pages.sort((x, y) => ids.indexOf(x.id) - ids.indexOf(y.id)); pagesBougees(j, avant); }}); }
   if(Math.hypot(e.clientX - t.x0, e.clientY - t.y0) > 6) t.bouge = true;
   t.g.bouger(e.clientX, e.clientY);
@@ -2478,7 +2479,7 @@ const finTirage = e => {
   bloquerClic = Date.now();
   t.b.classList.remove('saisie'); $('pages').classList.remove('tri');
   const bouge = t.g ? t.g.poser(e.type !== 'pointerup') : false;   // V63 : elle glisse à sa place, puis l'ordre est gardé
-  if(!bouge && !t.bouge && e.type === 'pointerup') menuPage(t.id, e.clientX, e.clientY);
+  if(!bouge && !t.bouge && e.type === 'pointerup'){ if(t.b.dataset.su) menuSuite(t.b, e.clientX, e.clientY); else menuPage(t.id, e.clientX, e.clientY); }
 };
 $('cote').addEventListener('pointerup', finTirage); $('cote').addEventListener('pointercancel', finTirage);
 function pagesBougees(j, ancienne){
@@ -2536,7 +2537,7 @@ function menuPage(id, x, y){
     ${p.elements.length ? `<button type="button" role="menuitem" data-a="copier"><i aria-hidden="true">⇄</i>Reprendre la mise en page ${format === 'tel' ? 'de l\'ordinateur' : 'du téléphone'}</button>` : ''}
     ${deCote ? '' : `<hr><button type="button" role="menuitem" data-a="haut"${i <= 0 ? ' disabled' : ''}><i aria-hidden="true">↑</i>Plus tôt dans le jeu</button>
     <button type="button" role="menuitem" data-a="bas"${i >= j.pages.length - 1 ? ' disabled' : ''}><i aria-hidden="true">↓</i>Plus tard dans le jeu</button>
-    <button type="button" role="menuitem" data-a="apres"><i aria-hidden="true">＋</i>Un tableau juste après</button>${videosPage9(p).length > 1 ? '<button type="button" role="menuitem" data-a="couper"><i aria-hidden="true">✂</i>Couper cette page en deux</button>' : ''}`}
+    <button type="button" role="menuitem" data-a="apres"><i aria-hidden="true">＋</i>Un tableau juste après</button>${videosPage9(p).length > 1 ? '<button type="button" role="menuitem" data-a="couper"><i aria-hidden="true">✂</i>Couper cette page en deux</button>' : ''}${i > 0 && !p.passage ? '<button type="button" role="menuitem" data-a="annonce"><i aria-hidden="true">☾</i>Annoncer un moment avant</button>' : ''}`}
     <hr>
     ${deCote ? '<button type="button" role="menuitem" data-a="remettre"><i aria-hidden="true">↩</i>Remettre dans le jeu</button>'
              : `<button type="button" role="menuitem" data-a="cote"${off}><i aria-hidden="true">⇣</i>Mettre de côté</button>`}
@@ -2545,6 +2546,7 @@ function menuPage(id, x, y){
   ouvrirCtx(h, x, y, (a, b) => {
     if(a === 'apres'){ fermerCtx(); const q = ajouterPageDe('tableau'); if(q){ j.pages.splice(j.pages.indexOf(q), 1); j.pages.splice(j.pages.indexOf(p) + 1, 0, q); changer(true); rendreCote(); } return; }   // V124.217 : une page de plus se posait toujours à la fin (34 crans à remonter)
     if(a === 'couper'){ fermerCtx(); couperPage(j, p); return; }
+    if(a === 'annonce'){ p.passage = {t: 'Le lendemain', s: '', fx: ''}; changer(true); rendreCote(); fenAnnonce(p, x, y); return; }
     if(a === 'suppr'){ if(!b.dataset.arme){ b.dataset.arme = '1'; b.querySelector('span').textContent = 'Sûr ? Toucher encore'; return; } fermerCtx(); supprimerPage(j, p); return; }
     fermerCtx();
     if(a === 'nom') renommerPage(id);
@@ -2577,7 +2579,7 @@ MC.addEventListener('keydown', e => {
   e.preventDefault(); bs[(bs.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus();
 });
 document.addEventListener('pointerdown', e => { if(!MC.hidden && !MC.contains(e.target)) fermerCtx(); }, true);
-addEventListener('resize', fermerCtx);
+addEventListener('resize', () => { const a = document.activeElement; if(a && MC.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return; fermerCtx(); });   // V124.416 : le clavier du téléphone ne ferme pas ce qu'on écrit
 $('panneau').addEventListener('scroll', () => { if(Date.now() - ctxA > 250) fermerCtx(); }, {passive: true});
 const grasDe = e => typeof e.gras === 'boolean' ? e.gras : (e.type === 'touche' || e.style === 'titre');
 function basculer(e, quoi){ if(quoi === 'gras') e.gras = !grasDe(e); else e.italique = !e.italique; changer(true); }
@@ -20607,10 +20609,12 @@ const lpPhoto = (noms, mieux) => { for(const n of noms){ const g = lieuxChatGPT(
 const lpDe = (j, k) => toutes(j).find(p => p.livre === k);
 /* l'accueil vide d'un jeu neuf devient l'accueil du livre : il ne part pas de côté */
 function lpGarder(j){ if(!rcDe(j) || !lpPages(j).length || lpDe(j, 'accueil')) return; const p = j.pages[0]; if(p && !p.type && !(p.elements || []).length) p.livre = 'accueil'; }
+/* V124.416 (Luc, 27/12 : « qu'on ne parle pas de Adrien, qu'on parle d'une famille […] il dit simplement : moi, Firmin, je vais vous raconter ») : l'accueil ne nomme aucun personnage de l'histoire ; le conteur se présente */
+function lpAccroche(r){ const ph = (String(r.phrase || '').match(/^[\s\S]*?[.!?…](?=\s|$)/) || [''])[0].trim(), gens = (r.gens || []).map(g => String(g.nom || '').trim().split(/[\s,(]+/)[0]).filter(x => x.length > 2), nomme = gens.some(x => ph.includes(x)), c = String((r.conteur || {}).nom || '').trim().split(/[\s,(]+/)[0], C = /^[A-ZÀ-Ý][a-zà-ÿ-]{2,}$/.test(c) && !/^(Une?|Les?|La|Mon|Ma|Notre)$/.test(c) ? 'Moi, ' + c + ', je vais vous raconter.' : ''; return [nomme ? '' : ph.slice(0, 240), C].filter(Boolean).join('\n'); }
 function lpOuverture(j){ const r = rcDe(j), L = lpPages(j); if(!r || !L.length) return; const N = (r.chapitres || []).length, der = Math.max(...L.map(q => q.ch)), lieu = q => ((q.films || [])[0] || {}).lieu || '', CREME = '#f3e6c8', OR = '#e0b860';
   const met = (p, e, tel, pc) => { e.id = nouvelId('e'); p.elements.push(e); p.mises.tel[e.id] = Object.assign({z: p.elements.length}, tel); p.mises.pc[e.id] = Object.assign({z: p.elements.length}, pc); }, fond = (p, noms, m) => { const im = lpPhoto(noms.filter(Boolean), m); if(im && !p.fonds[0].image){ p.fonds[0].image = im; delete p.fonds[0].vide; if(p.fonds.length < 2) p.fonds.push(Object.assign(fondNouveau(), {nom: 'Un voile, pour lire', couleur: p.livre === 'accueil' ? '#0b080559' : '#0b080599', vide: false})); } }, titre = (t, y, k) => [{type: 'texte', style: 'titre', texte: t, police: 'elegante', couleur: CREME}, {x: 5, y, l: 90, h: 14, taille: k || 46, align: 'center'}, {x: 10, y, l: 80, h: 16, taille: (k || 46) * 1.7, align: 'center'}], texte = (t, y) => [{type: 'texte', style: 'normal', texte: t, couleur: CREME}, {x: 8, y, l: 84, h: 18, taille: 19, align: 'center'}, {x: 24, y, l: 52, h: 14, taille: 23, align: 'center'}], touche = (t, f) => [{type: 'touche', texte: t, fonction: f, couleur: OR}, {x: 20, y: 86, l: 60, h: 7}, {x: 38, y: 86, l: 24, h: 8}];
   let A = lpDe(j, 'accueil'), Q = lpDe(j, 'joueurs'), S = lpDe(j, 'suite'); if(!A){ A = pageVide('Accueil'); A.livre = 'accueil'; }
-  if(!(A.elements || []).length){ fond(A, ['Devant la porte', lieu(L[0])], 'Soir'); met(A, ...titre(r.titre || j.nom, 9)); const ph = (String(r.phrase || '').match(/^[\s\S]*?[.!?…](?=\s|$)/) || [r.phrase || ''])[0].trim(); if(ph) met(A, ...texte(ph.slice(0, 240), 64)); met(A, ...touche('Commencer', {type: 'suivant'})); }
+  if(!(A.elements || []).length){ fond(A, ['Devant la porte', lieu(L[0])], 'Soir'); met(A, ...titre(r.titre || j.nom, 9)); const ph = lpAccroche(r); if(ph) met(A, ...texte(ph, 64)); met(A, ...touche('Commencer', {type: 'suivant'})); }
   if(!Q && !(j.pages || []).some(p => p.type === 'parametrage')){ Q = pageVide('Qui joue ?'); Q.livre = 'joueurs'; Q.type = 'parametrage'; Q.parametrage = QE().normParam({titre: 'Qui joue ?', texte: 'Écrivez vos prénoms.', maxi: Math.max(4, +j.joueurs || 4), telephones: true}); assurerParam(Q); fond(Q, ['Le hall', lieu(L[0])]); }
   if(der < N){ if(!S){ S = pageVide('À suivre'); S.livre = 'suite'; met(S, ...titre('À suivre…', 30)); met(S, ...texte('', 48)); S.elements[1].suiteDe = 1; met(S, ...touche('Revenir au début', {type: 'accueil'})); } const c = r.chapitres.find(x => x.n === der + 1), e = S.elements.find(x => x.suiteDe); if(e && c) e.texte = 'Le prochain chapitre :\n« ' + String(c.titre).trim() + ' »'; fond(S, [lieu(L[L.length - 1]), 'Le hall']); }
   const X = [A, Q].filter(Boolean), Z = der < N && S ? [S] : [], hors = X.concat(S || []); if(Array.isArray(j.cote)) j.cote = j.cote.filter(p => !hors.includes(p)); const M = j.pages.filter(p => !hors.includes(p)), i = M.findIndex(p => p.credits); M.splice(i < 0 ? M.length : i, 0, ...Z); M.unshift(...X); j.pages.splice(0, j.pages.length, ...M); if(S && !Z.length) (j.cote = j.cote || []).push(S); }
@@ -20926,4 +20930,45 @@ function dehorsV124410(){ const j = trouver(P.jeux || [], 'jmy36v4fk3jc'), A = j
   if(suit.size){ (j.pages || []).forEach(p => { (p.fonds || []).forEach(F => { if(suit.has(F.image)) F.image = suit.get(F.image); if(suit.has(F.imagePc)) F.imagePc = suit.get(F.imagePc); }); (p.elements || []).forEach(e => { if(suit.has(e.image)) e.image = suit.get(e.image); }); }); const V = new Set(j.images || []); P.images.forEach(x => { if(x.bd && V.has(x.id)) (x.bd.plans || []).forEach(q => { ['image', 'image2', 'stock'].forEach(k => { if(suit.has(q[k])) q[k] = suit.get(q[k]); }); }); }); }   // les pages et les films qui montraient l'ancienne montrent la nouvelle
   const G3 = 'g-v124413-poule'; if(!P.graines.includes(G3) && trouver(P.images, 'i-deh-neige-jardin-1')){ P.graines.push(G3); (j.pages || []).filter(p => /^(La grosse poule|La ruse du buis)$/.test(p.nom)).forEach(p => (p.fonds || []).forEach(F => { if(F.image === 'i-deh-neige-jardin-1' && !F.cadre){ F.cadre = {tel: {x: 4, y: 50}}; n++; } })); }   // un téléphone debout ne montre qu'un tiers de l'image : le tiers où est la poule de buis
   if(n) changer(true); }
+/* ===== V124.416 : LA COLONNE DE GAUCHE MONTRE TOUT, DANS L'ORDRE DU JEU =====
+   (Luc, 27/12 : « quand je clique sur le matin du bol sur continuer, je tombe sur une vidéo entre les deux […] est-ce que tu peux les mettre sur la colonne de gauche dans l'ordre ? » ; « je parle de toute chose qui est à mettre dans l'ordre »)
+   Sous chaque page : les vidéos qui se jouent toutes seules (à la suite, quand ça s'ouvre, à la fin) ; avant une page : le moment annoncé (« Septembre »). Toucher : l'ouvrir ; appui long : la glisser ailleurs. */
+const SU_DIT = {apres: 'Se joue toute seule, à la suite de la vidéo de la page', boite: 'Se joue toute seule, quand l’énigme s’ouvre', fin: 'Se joue toute seule, avant de passer à la suite'};
+const suiteCourte = im => String(im && im.nom || 'Vidéo').replace(/^Ch\. ?\d+ — /, '');
+const suitesPage = p => videosPage9(p).filter(e => SU_DIT[e.moment]);
+function suiteDe(b){ const [pid, k] = String(b.dataset.su || '').split('|'), j = jeuCourant(), p = j && trouver(toutes(j), pid); return p ? {j, p, k, e: k === 'annonce' ? null : trouver(p.elements || [], k)} : null; }
+{ const r0 = rendreCote; rendreCote = function(){ const r = r0.apply(this, arguments); try{ const j = jeuCourant(); if(!j) return r; ['pages', 'pagesCote'].forEach(z => [...$(z).children].forEach(b => { const p = b.dataset.p && trouver(toutes(j), b.dataset.p); if(!p) return;
+    const faire = (k, ic, nom, titre) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'pg-suite'; x.dataset.su = p.id + '|' + k; x.title = titre; if(sel.page === p.id && sel.el === k && onglet === 'page') x.classList.add('ici'); const i = document.createElement('i'); i.className = 'ic'; i.setAttribute('aria-hidden', 'true'); i.textContent = ic; x.append(i, nom); return x; };
+    if(sel.page === p.id && onglet === 'page' && suitesPage(p).some(e => e.id === sel.el)) b.setAttribute('aria-pressed', 'false');
+    if(p.passage && String(p.passage.t || '').trim()) b.before(faire('annonce', '☾', p.passage.t, 'S’affiche quelques secondes avant « ' + (p.nom || '') + ' »'));
+    let av = b; suitesPage(p).forEach(e => { const x = faire(e.id, '▶', suiteCourte(trouver(P.images, e.image)), SU_DIT[e.moment]); av.after(x); av = x; }); })); }catch(e){ console.warn('colonne', e); } return r; }; }
+function ouvrirSuite(b){ const o = suiteDe(b); if(!o) return; const c = b.getBoundingClientRect(); if(o.k === 'annonce'){ if(sel.page !== o.p.id) ouvrirPage(o.p.id); fenAnnonce(o.p, c.left, c.bottom + 4); return; } if(!o.e) return; ouvrirPage(o.p.id); sel.el = o.e.id; famille = 'video'; ficheOuverte = true; cleCalques = ''; rendreCote(); rendrePanneau(); appliquer(); const id = o.e.id; setTimeout(() => { const m = M(); if(m && m.voirSuite && sel.el === id){ m.voirSuite(id); VS_ID = id; } }, 450); }
+let VS_ID = '';   // la vidéo montrée en grand dans l'aperçu : elle se ferme dès qu'on choisit autre chose
+function menuSuite(b, x, y){ const o = suiteDe(b); if(!o) return; const L = [...$('pages').children].filter(z => z.dataset.p || z.dataset.su), i = L.findIndex(z => z.dataset.su === b.dataset.su), va = o.j.pages.includes(o.p), an = o.k === 'annonce';
+  ouvrirCtx(`<p class="ctx-titre">${esc(an ? o.p.passage.t : suiteCourte(trouver(P.images, o.e && o.e.image)))}</p><button type="button" role="menuitem" data-a="ouvrir"><i aria-hidden="true">✎</i>Modifier</button>${va ? `<button type="button" role="menuitem" data-a="haut"${i <= 1 ? ' disabled' : ''}><i aria-hidden="true">↑</i>Plus tôt dans le jeu</button><button type="button" role="menuitem" data-a="bas"${i < 0 || i >= L.length - 1 ? ' disabled' : ''}><i aria-hidden="true">↓</i>Plus tard dans le jeu</button>` : ''}`, x, y,
+    a => { fermerCtx(); if(a === 'ouvrir'){ ouvrirSuite(b); return; } const d = a === 'haut' ? -1 : 1, me = L[i], av = JSON.stringify(ordreCote(o.j)); let k = i; for(;;){ k += d; if(k < 0 || k >= L.length) break; const M = L.filter(z => z !== me); M.splice(k, 0, me); if(rangerSuite(o.j, M, me, true) && JSON.stringify(ordreCote(o.j)) !== av) break; } suFin(o.j); }); }
+/* l'ordre du jeu, tel que la colonne le montre (sert aussi à vérifier) */
+function ordreCote(j){ return j.pages.flatMap(p => (p.passage && String(p.passage.t || '').trim() ? ['☾ ' + p.passage.t] : []).concat(p.nom || 'Sans nom', suitesPage(p).map(e => '▶ ' + suiteCourte(trouver(P.images, e.image))))); }
+const peutFinir = q => !!q && !q.type && !/^(suite|generique)$/.test(q.livre || '') && ((q.elements || []).some(e => !e.cote && (e.boite || (e.type === 'touche' && e.fonction && ['suivant', 'page'].includes(e.fonction.type)))) || !!(filDe(jeuCourant()) && filDe(jeuCourant()).pages.some(x => x.pid === q.id)));
+function suFin(j){ changer(true); rendreCote(); rendrePanneau(); appliquer(); }
+/* une vidéo ou une annonce lâchée ailleurs : une vidéo va à la fin de la page qui la précède ; une annonce, avant la page qui la suit */
+function rangerSuite(j, L, b, muet){ const o = suiteDe(b), i = L.indexOf(b); if(!o || i < 0) return false; const finir = () => { if(!muet) suFin(j); return true; }, non = m => { if(!muet){ etat(m, 'err'); rendreCote(); } return false; };
+  if(o.k === 'annonce'){ const s = L.slice(i + 1).find(z => z.dataset.p), q = s && trouver(j.pages, s.dataset.p); if(!q) return non('Un moment s’annonce avant une page : pose-le au-dessus d’une page.'); if(q === o.p) return non(''); const a = q.passage; q.passage = o.p.passage; if(a) o.p.passage = a; else delete o.p.passage; return finir(); }
+  const e = o.e, d = L.slice(0, i).reverse().find(z => z.dataset.p), q = d && trouver(j.pages, d.dataset.p); if(!e) return false; if(!peutFinir(q)) return non('Une vidéo se joue après une page : pose-la sous une page de l’histoire.');
+  if(q !== o.p){ o.p.elements = o.p.elements.filter(x => x !== e); if(Array.isArray(o.p.suite)) o.p.suite = o.p.suite.filter(k => k !== e.id); ['tel', 'pc'].forEach(f => { const A = (o.p.mises || {})[f] || {}, m = A[e.id]; delete A[e.id]; if(q.mises && q.mises[f]) q.mises[f][e.id] = Object.assign({}, m || {}); }); if(o.p.repart) delete o.p.repart[e.id]; e.moment = 'fin'; delete e.momentDe; q.elements.push(e); const im = trouver(P.images, e.image); if(im && im.bd) im.bd.page = q.id;
+    const F = filDe(j), fa = F && F.pages.find(x => x.pid === o.p.id), fb = F && F.pages.find(x => x.pid === q.id), fi = fa && im && (fa.films || []).find(f => memeNom(f.nom, im.nom)); if(fi && fb){ fa.films = fa.films.filter(f => f !== fi); fi.quand = 'fin'; (fb.films = fb.films || []).push(fi); } if(sel.el === e.id){ sel.page = q.id; } }
+  /* entre deux vidéos de la même page : l'ordre où elles sont posées */
+  const V = L.slice(L.indexOf(d) + 1), k = V.findIndex(z => z.dataset.p), ids = (k < 0 ? V : V.slice(0, k)).filter(z => !/\|annonce$/.test(z.dataset.su)).map(z => z.dataset.su.split('|')[1]), S = ids.map(x => trouver(q.elements, x)).filter(Boolean); if(S.length > 1){ const T = q.elements.filter(x => !S.includes(x)); q.elements = T.concat(S); }
+  try{ rangerMoments(o.p); rangerMoments(q); }catch(x){} return finir(); }
+/* « Septembre » : le mot, la phrase, ce qui tombe devant ; ▶ le montre */
+const AN_FX = [['', 'Rien'], ['feuilles', 'Feuilles'], ['neige', 'Neige'], ['pluie', 'Pluie'], ['petales', 'Pétales'], ['lucioles', 'Lucioles'], ['poussiere', 'Poussière'], ['brume', 'Brume']];
+function fenAnnonce(p, x, y){ const A = p.passage; if(!A) return; const voir = () => { const m = M(); if(m && m.voirAnnonce) m.voirAnnonce(clone(A)); };
+  ouvrirCtx(`<p class="ctx-titre">Avant « ${esc(p.nom || '')} »</p><input class="an-t" type="text" maxlength="60" aria-label="Le moment" value="${esc(A.t || '')}"><textarea class="an-s" rows="3" maxlength="140" aria-label="La phrase dessous" placeholder="Une phrase dessous (facultatif)">${esc(A.s || '')}</textarea><div class="an-fx" role="group" aria-label="Ce qui tombe devant">${AN_FX.map(([k, n]) => `<button type="button" data-a="fx-${k}" aria-pressed="${(A.fx || '') === k}">${n}</button>`).join('')}</div><button type="button" data-a="voir"><i aria-hidden="true">▶</i>Le voir</button><button type="button" class="danger" data-a="oter"><i aria-hidden="true">🗑</i>Ne plus l’annoncer</button>`, x, y,
+    (a, b) => { if(a === 'voir') voir(); else if(a === 'oter'){ fermerCtx(); delete p.passage; changer(true); rendreCote(); } else if(/^fx-/.test(a)){ A.fx = a.slice(3); MC.querySelectorAll('.an-fx button').forEach(z => z.setAttribute('aria-pressed', String(z === b))); changer(true); setTimeout(voir, 600); } });
+  MC.classList.add('an'); let t = 0; const dire = () => { const v = MC.querySelector('.an-t'), w = MC.querySelector('.an-s'); if(!v || p.passage !== A) return; if(v.value.trim()) A.t = v.value.trim(); A.s = w.value.trim(); const l = $('cote').querySelector('[data-su="' + p.id + '|annonce"]'); if(l && l.lastChild) l.lastChild.textContent = A.t; clearTimeout(t); t = setTimeout(() => changer(true), 500); }; MC.querySelectorAll('.an-t, .an-s').forEach(z => { z.oninput = dire; }); }
+{ const f0 = fermerCtx; fermerCtx = function(){ MC.classList.remove('an'); return f0.apply(this, arguments); }; }
+/* une autre chose touchée : la ligne de la vidéo s'éteint */
+{ const f0 = rendrePanneau; rendrePanneau = function(){ const r = f0.apply(this, arguments); try{ const k = $('cote').querySelector('.pg-suite.ici'), i = k ? k.dataset.su.split('|')[1] : ''; if(i && i !== sel.el) rendreCote(); if(VS_ID && (VS_ID !== sel.el || onglet !== 'page')){ VS_ID = ''; const m = M(); if(m && m.voirSuite) m.voirSuite(''); } }catch(e){} return r; }; }
+window.__ordre = () => { const j = jeuCourant(); return j ? ordreCote(j).join('\n') : ''; };
+setTimeout(() => { try{ rendreCote(); }catch(e){} }, 0);
 })();   /* la fin du programme : ne rien écrire dessous */
