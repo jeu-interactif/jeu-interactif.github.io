@@ -244,7 +244,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.407</p>
+<p class="ver" id="ver">V124.408</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124335"></script>
@@ -798,12 +798,16 @@ function apresBoite9(p, fini, suite, fixe){ if(edition || !p) { if(suite) suite(
   if(EL.some(e => e.moment === 'boite')) rendre(); const la = () => (pageCourante() || {}).id === p.id && !edition;
   const tour = i => { if(!la()) return; if(i < L.length){ scene9(p, L[i], () => setTimeout(() => tour(i + 1), 120)); return; } rendre(); if(aFin && !fixe) ensemble9(p, suite); else if(suite) suite(); }; setTimeout(() => tour(0), L.length ? 650 : 0); }
 /* à plusieurs : celui qui a fini attend les autres (9 s au plus), puis tout le monde avance */
-function ensemble9(p, suite){ const pa = enDirect(), n = pa ? telsPartie(pa) : 1; if(n < 2){ if(suite) suite(); return; } attendreTous(FINI, true); clearTimeout(SCN.t); if(suite) SCN.t = setTimeout(() => { if((pageCourante() || {}).id === p.id) suite(); }, 9000); }
+function ensemble9(p, suite){ const pa = enDirect(), n = pa ? telsPartie(pa) : 1; if(n < 2){ if(suite) suite(); return; } attendreTous(FINI, true); clearTimeout(SCN.t); if(suite) SCN.t = setTimeout(() => { if((pageCourante() || {}).id === p.id) suite(); }, (p.elements || []).some(e => e.moment === 'fin' && bdDe9(e) && !e.cote && !miseDe(p, e.id).cache && !repMien(p, e)) ? 120000 : 9000); }   // V124.408 : la scène de fin est chez un autre : on lui laisse le temps de la voir
+/* V124.408 : une page SANS énigme peut aussi avoir sa scène de fin : elle se joue quand on touche ce qui mène plus loin (avant, on passait par-dessus : la conclusion de Firmin, sur « Le matin du bol », n'était jamais vue). Rend faux s'il n'y a rien à jouer */
+function finAvant9(p, el, suite){ if(edition || !p || VOIR || MENEUR || SCN.vite || !el || !el.fonction || !['suivant', 'page'].includes(el.fonction.type) || boitesDe9(p).length || p.enigme) return false; if(SCN.enFin === p.id) return true;
+  const L = (p.elements || []).filter(e => e.moment === 'fin' && bdDe9(e) && ici9(p, e) && !SCN.faites.has(p.id + '|' + e.id)); if(!L.length) return false; SCN.enFin = p.id; const la = () => (pageCourante() || {}).id === p.id && !edition;
+  const tour = i => { if(!la()){ SCN.enFin = ''; return; } if(i < L.length){ scene9(p, L[i], () => setTimeout(() => tour(i + 1), 120)); return; } SCN.enFin = ''; suite(); }; tour(0); return true; }
 /* un jeu qui se partage (un document déchiré) : les morceaux vont aux téléphones de la partie, à tour de rôle ; ceux d'un absent, au premier présent */
 const PARTAGE = {dechire: 1};
 function partage9(el){ if(edition || MENEUR || !el.boite || !PARTAGE[el.boite.forme]) return null; const pa = enDirect(); if(!pa) return null; const p = pageCourante(), R = ((p && p.repart) || {})[el.id], T = [...new Set((pa.joueurs || []).map(j => +j.tel || 1))].filter(k => !R || !R.length || R.includes(k)).sort((a, b) => a - b), moi = +pa.moi || 1, la = T.filter(k => k === moi || !D.pres || [...D.pres].some(x => +x === k)); if(T.length < 2 || la.length < 2 || !la.includes(moi)) return null; const a = i => { const k = T[i % T.length]; return (la.includes(k) ? k : la[0]) === moi; }; return {cle: moi + '/' + T.join() + '/' + la.join(), a, dire: m => envoyer({t: 'geste', page: (pageCourante() || {}).id || '', g: {k: 'bx', bo: el.id, m}})}; }
 /* une page où rien n'est encore ouvert : ses scènes se jouent de nouveau (on recommence la partie) */
-function scenesNeuves(id){ if(edition) return; const q = pages().find(x => x.id === id); if(!q || q.id === (pageCourante() || {}).id) return; const E = boitesOuvertes(); if(!boitesDe9(q).some(b => E[b.id])) [...SCN.faites].forEach(k => { if(k.startsWith(q.id + '|')) SCN.faites.delete(k); }); }
+function scenesNeuves(id){ if(edition) return; const q = pages().find(x => x.id === id); if(!q || q.id === (pageCourante() || {}).id) return; SCN.enFin = ''; const E = boitesOuvertes(); if(!boitesDe9(q).some(b => E[b.id])) [...SCN.faites].forEach(k => { if(k.startsWith(q.id + '|')) SCN.faites.delete(k); }); }
 /* un objet qu'on fait tinter */
 /* V124.390 : une image qui répond au toucher : el.sonne = [{x, y, r, s}], en % de l'image (r : en % de sa largeur) ; touchée ailleurs, elle fait comme avant */
 function sonne9(o, el){ o.sonne = !edition && Array.isArray(el.sonne) && el.sonne.length ? el.sonne : null; o.n.classList.toggle('sonne', !!o.sonne); o.n.classList.toggle('sonne-tout', !!o.sonne && o.sonne.length === 1 && o.sonne[0].r > 60); if(!o.sonne || o.son9) return; o.son9 = 1; let g = null; o.n.addEventListener('pointerdown', e => { g = [e.clientX, e.clientY]; }, true);
@@ -1952,7 +1956,7 @@ scene.addEventListener('click', e => {
   if(edition) return;
   const b = e.target.closest('.el.touche'); if(!b) return;
   const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === b.dataset.id);
-  if(el){ sonTouche(el); if(!attendreTous(el)) agir(el.fonction); }
+  if(el){ sonTouche(el); if(!attendreTous(el) && !finAvant9(p, el, () => agir(el.fonction))) agir(el.fonction); }
 });
 /* ---------- V83 (Luc, 09/12 : « Pour les touches qui permettent de passer à l'étape suivante, je pense qu'il faut que tous les téléphones soient d'accord […] une fenêtre pop-up
    qui donne une petite phrase, par exemple, nous sommes heureux que vous arriviez. Et là […] en attente des autres joueurs. Et cette fenêtre pop-up, on peut lui faire une image,
@@ -1984,7 +1988,10 @@ function pretRecu(m){
 }
 function verifierAtt(){
   if(!ATT || ATT.oui.size < ATT.n) return; const a = ATT, p = pageCourante(), el = p && p.id === a.page && elAtt(p, a.el), pa = lirePartie() || {};
-  finAttente(); if(el && (+pa.moi || 1) === Math.min(...a.oui)) agir(el.fonction);   // le plus petit numéro y va : les autres suivent sa page
+  finAttente(); if(!el) return; const moi1 = (+pa.moi || 1) === Math.min(...a.oui), f9 = el === FINI && SCN.vers && SCN.vers.p === p.id ? SCN.vers.f : el.fonction;
+  /* V124.408 : une scène de fin sur cette page sans énigme : chacun la regarde, on s'attend encore une fois, puis on avance là où menait la touche */
+  if(el !== FINI && !boitesDe9(p).length && !p.enigme && (p.elements || []).some(e => e.moment === 'fin' && bdDe9(e) && !e.cote && !miseDe(p, e.id).cache) && ['suivant', 'page'].includes(el.fonction.type)){ SCN.vers = {p: p.id, f: el.fonction}; const apres = () => ensemble9(p, () => { if(moi1) agir(el.fonction); }); if(!finAvant9(p, el, apres)) apres(); return; }
+  if(moi1) agir(f9);   // le plus petit numéro y va : les autres suivent sa page
 }
 function essaiTous(el){   // V86 : l'essai de l'atelier : sous la touche qui attend, le lien pour que les autres téléphones la touchent aussi
   if(!ATELIER || !(lirePartie() || {}).essai) return; const box = document.querySelector('.enq-gagne .box'); if(!box || box.querySelector('.att-tous')) return;
@@ -1993,7 +2000,7 @@ function essaiTous(el){   // V86 : l'essai de l'atelier : sous la touche qui att
 }
 function bandeauPret(de, el){ const b = document.createElement('div'); b.className = 'att-bandeau'; b.textContent = motP('pret', '{prenom} est prêt : touchez « {touche} » pour continuer.').replace(/\{prenom\}/g, de || 'Un joueur').replace(/\{touche\}/g, el.texte || 'Continuer');   // V101 : écrit dans l'atelier
   cadreSur(b, ((lirePartie() || {}).mots || {}).cadre);   // V101 : son cadre (la page des joueurs)
-  document.querySelectorAll('.att-bandeau').forEach(x => x.remove()); document.body.appendChild(b); setTimeout(() => b.remove(), 4500); }
+  document.querySelectorAll('.att-bandeau').forEach(x => x.remove()); b.style.pointerEvents = 'none'; document.body.appendChild(b); try{ const o9 = noeuds.get(el.id), r9 = o9 && o9.n && o9.n.getBoundingClientRect(), z9 = b.getBoundingClientRect(); if(r9 && r9.height && r9.top < z9.bottom + 6 && r9.bottom > z9.top - 6 && r9.left < z9.right && r9.right > z9.left) b.style.bottom = Math.max(18, Math.round(innerHeight - r9.top + 12)) + 'px'; }catch(e){}   /* V124.408 : il couvrait la touche qu'il demande de toucher, sur le téléphone */ setTimeout(() => b.remove(), 4500); }
 function fenAttente(el, essai){   // la fenêtre d'attente de cette touche ; essai : l'atelier la montre (un clic la ferme)
   finAttente(true); const A = attenteDe(el), I = JEU.images || {}, im = A.image && I[A.image], vi = A.video && I[A.video];
   const ov = document.createElement('div'); ov.className = 'att-fen p-' + (['haut', 'bas'].includes(A.place) ? A.place : 'milieu') + (essai ? ' essai' : '');
