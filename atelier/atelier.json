@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-27T02:18:56.787Z",
-  "modifie": "2026-12-27T02:18:56.420Z",
+  "enregistre": "2026-12-27T02:24:45.741Z",
+  "modifie": "2026-12-27T02:24:44.110Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103587,7 +103587,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798337935856
+        "maj": 1798337970293
       }
     },
     {
@@ -184877,7 +184877,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798317205004,
+        "maj": 1798337971155,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -199733,7 +199733,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2026-12-27T02:18:56.420Z",
+      "maj": "2026-12-27T02:24:44.110Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -271236,10 +271236,10 @@
             "obj": "o3mxvzhnux",
             "nom": "bougie allumée",
             "texte": "",
-            "x": 1.966,
-            "y": 1.393,
+            "x": 1.896,
+            "y": 1.35,
             "z": 0.36,
-            "r": 0.164,
+            "r": 0.295,
             "pos": {
               "i-xl-classe-m5-1-jour": [
                 0.2281,
@@ -271375,29 +271375,29 @@
                 ""
               ],
               "imy1ogqmt3a8": [
-                0.688,
-                0.5762,
-                1.2,
+                0.6893,
+                0.575,
+                2.11,
                 "bougie allumée",
                 ""
               ],
               "imy1ouqhb2an": [
-                0.708,
-                0.8188,
-                6.36,
+                0.6951,
+                0.8288,
+                11.55,
                 "bougie allumée",
                 ""
               ],
               "imy1ov24f5w1": [
-                0.2548,
-                0.5571,
+                0.2558,
+                0.5565,
                 3,
                 "bougie allumée",
                 ""
               ],
               "imy1ovd2w1ar": [
-                0.3493,
-                0.544,
+                0.3492,
+                0.5436,
                 3,
                 "bougie allumée",
                 ""
