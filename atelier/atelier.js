@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 164300;
+const V_ATELIER = 164400;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -15464,7 +15464,7 @@ async function charger(){
   if(cle && envoye !== dernier) prevoirEnvoi();
   try{ const r = await fetch('voix/voix.json', {cache: 'no-cache'}); if(r.ok) VOIX = await r.json(); }catch(e){}
   if(!VOIX.length) VOIX = [{id: 'siwis', nom: 'Siwis', groupe: 'jeu', fichier: null}];
-  if(!sel.jeu && P.jeux.length) sel.jeu = P.jeux[0].id;
+  if(!sel.jeu && P.jeux.length) sel.jeu = (jeuConstruit() || P.jeux[0]).id;
   verifierSelection(); onglet = jeuCourant() ? 'page' : 'bienvenue';
   toutRendre(); majAnnuler(); montrerEtat(); restaurerVue(sel.jeu); vuePrete = true; rcPoserBase();
   if(repris) etat('Repris ton travail le plus récent (fait sur ton autre appareil) ✓', 'ok');
@@ -20825,4 +20825,11 @@ CH_SORTES.grosplans = ['📷', 'Les gros plans des films, photographiés dans la
 { const r0 = bdReparer; bdReparer = async im => { const n = await filmPres(jeuCourant(), im); return n + (await r0(im)); }; }
 window.__grosplans = async (...N) => { const j = jeuCourant(), R = []; for(const n of N){ const im = (P.images || []).find(x => x.type === 'video' && x.bd && !x.ecarte && memeNom(x.nom || '', n)); PRES_SEUL++; let k9 = 'introuvable'; try{ if(im) k9 = await filmPres(j, im, {tout: true}); }catch(z){ k9 = String((z && (z.m || z.message)) || 'arrêté'); } finally { PRES_SEUL--; } R.push(n + ' : ' + k9 + (im && im.presDit && im.presDit.length ? ' (' + im.presDit.join(' ; ') + ')' : '')); } return window.__grosDit = R; };
 ERREURS.video.push('un dessin plat, naïf, au milieu de vraies photos : dans un lieu photographié, un gros plan (un bol, des plumes, une fenêtre) est une photo de la vraie pièce, dans la même lumière ; deux plans qui se suivent n’ont pas le même cadrage');
+/* V124.404 (27/12 : « l'atelier est vide » : la fenêtre de Luc était restée sur un petit jeu d'essai pendant que les pages se faisaient dans un autre) : le jeu en construction se dit, en haut, et une touche y mène */
+function jeuConstruit(){ const L = ((P && P.jeux) || []).map(j => { const k = chPages(j.chantiers); return k && k.vuA ? {j, t: k.vuA} : null; }).filter(x => x && Date.now() - x.t < 3 * 864e5).sort((a, b) => b.t - a.t); return L.length ? L[0].j : null; }
+let CONS_NON = ''; function direConstruit(){ let d = document.getElementById('consBande'); const j = charge && !CHT && jeuConstruit(), jc = jeuCourant(), oui = j && jc !== j && CONS_NON !== j.id && !document.querySelector('.app.essai'); if(!oui){ if(d) d.remove(); return; } if(d && d.dataset.j === j.id) return; if(d) d.remove(); d = document.createElement('div'); d.id = 'consBande'; d.dataset.j = j.id; d.setAttribute('role', 'status');
+  d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:9000;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px 12px;background:#16211f;color:#f1ece0;border:1px solid #7fc8b6;border-radius:12px;padding:7px 10px 7px 16px;font:15px/1.35 system-ui,sans-serif;box-shadow:0 6px 22px #0009';
+  d.innerHTML = '<span>Les pages se construisent dans « ' + esc(j.nom || '') + ' ».' + (jc ? ' Ici, c’est « ' + esc(jc.nom || '') + ' ».' : '') + '</span><button type="button" class="petit ia3d-ok" data-cons="oui">Voir ce jeu</button><button type="button" class="petit" data-cons="non" aria-label="Fermer ce message">✕</button>'; document.body.appendChild(d); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-cons]'); if(!b) return; ev.stopPropagation(); const id = document.getElementById('consBande').dataset.j; if(b.dataset.cons === 'non') CONS_NON = id; else { ouvrirJeu(id); setTimeout(() => { choisirOnglet('page'); }, 250); } direConstruit(); }, true);
+setInterval(() => { try{ direConstruit(); }catch(e){} }, 4000);
 })();   /* la fin du programme : ne rien écrire dessous */
