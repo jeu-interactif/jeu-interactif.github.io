@@ -96,10 +96,10 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 165400;
+const V_ATELIER = 165500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
-const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
+const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/', COPIES = 'atelier-copies';   // V124.415 : la branche des copies datées, jamais publiée
 const AVANT_V11 = '2026-12-05T00:00:00.000Z';   // le travail gardé par la V10 n'a pas de date : il date d'avant la V11
 const REGLAGES_DEPART = {heure: '18h', penombre: 'va-et-vient', nuages: 'quelques', brume: 'legere', hiboux: 'quelques', perche: true};
 const DEFAUT = {   // l'atelier de départ : aucun jeu ; dans les galeries, le manoir dessiné par Claude
@@ -14856,6 +14856,13 @@ function copieDuJour(){   // V18 (Luc, 06/12 : « je ne vois pas l'intérêt de 
   try{ if(localStorage.getItem(K_JOUR) === jour) return; localStorage.setItem(K_JOUR, jour); }catch(e){ return; }
   setTimeout(() => sauvegarder(true), 1500);
 }
+/* V124.415 (Luc, 27/12 : « il faut sortir les sauvegardes et les mettre sur l'ordinateur ») : les 30 dernières copies dans une branche à part (un seul commit, remplacé : rien ne grossit, le site ne les publie pas) ;
+   le programme de l'ordinateur (outils/ranger_sauvegardes.py) les range toutes dans « Sauvegardes de l'atelier », et n'en efface jamais */
+async function envoyerCopie(nom, texte){
+  let av = []; try{ const a = await api('GET', '/git/trees/' + COPIES + '?recursive=1'); av = ((a && a.tree) || []).filter(x => x.type === 'blob' && x.path.startsWith(SAUVEGARDES)); }catch(e){ if(!(e && (e.status === 404 || e.status === 409))) throw e; }
+  const ch = SAUVEGARDES + nom + '.json', b = await api('POST', '/git/blobs', {content: versB64(texte), encoding: 'base64'});
+  const L = av.filter(x => x.path !== ch).sort((x, y) => x.path < y.path ? 1 : -1).slice(0, 29).map(x => ({path: x.path, mode: '100644', type: 'blob', sha: x.sha})).concat({path: ch, mode: '100644', type: 'blob', sha: b.sha});
+  const t = await api('POST', '/git/trees', {tree: L}), c = await api('POST', '/git/commits', {message: 'Atelier : les copies datées', tree: t.sha, parents: [], author: MOI, committer: MOI}); await brancheVers(COPIES, c.sha); }
 async function sauvegarder(auto){
   auto = auto === true;
   if(enCours){ if(auto) setTimeout(() => sauvegarder(true), 5000); return; }
@@ -14868,19 +14875,22 @@ async function sauvegarder(auto){
   if(!cle){ ici(); dernierSauve = s; etat('Sauvegardé sur cet appareil ✓', 'ok'); if(onglet === 'sauvegardes') rendreSauvegardes(); return; }
   enCours = true; etat('Sauvegarde…');
   try{
-    await envoyer([{chemin: FICHIER, texte}, {chemin: SAUVEGARDES + nom + '.json', texte}], 'Atelier : sauvegarde du ' + quand(d));
+    await envoyer([{chemin: FICHIER, texte}], 'Atelier : sauvegarde du ' + quand(d)); await envoyerCopie(nom, texte);
     dernierSauve = s; listeSite = null; etat('Sauvegardé ✓', 'ok');
   }catch(r){ ici(); dernierSauve = s; etat('Sauvegardé sur cet appareil seulement. ' + await raison(r), 'err'); }
   finally{ enCours = false; if(onglet === 'sauvegardes') rendreSauvegardes(); }
 }
 $('sauvegarder').onclick = sauvegarder;
+{ const f = $('sauvFichier'); $('sauvOuvrir').onclick = () => { f.value = ''; f.click(); };   // V124.415 : une plus ancienne, prise dans le dossier de l'ordinateur
+  f.onchange = async () => { const x = f.files && f.files[0]; if(!x) return; let texte = '', o = null; try{ texte = await x.text(); o = JSON.parse(texte); }catch(e){} if(!o || o.format !== 3 || !Array.isArray(o.jeux)){ etat('Ce fichier n’est pas une sauvegarde de l’atelier.', 'err'); return; }
+    const d = dateDuNom(x.name), n = d ? quand(d) : x.name; demander('Revenir à la sauvegarde du ' + n + ' ?', 'Elle contient ' + o.jeux.length + ' jeu' + (o.jeux.length > 1 ? 'x' : '') + '. Elle remplace ton travail d’aujourd’hui ; ↶ l’annule.', 'Revenir à celle-ci', () => { fermerConf(); revenirA({ou: 'ici', genre: 'sauvegarde', texte}, n); }); }; }
 async function rendreSauvegardes(){
-  $('sOu').textContent = cle ? 'Avec ta clé : sur ton site et sur cet appareil.' : 'Sans clé : seulement sur cet appareil.';
+  $('sOu').textContent = cle ? 'Les 30 dernières sont ici. Toutes sont sur l’ordinateur, dans le dossier « Sauvegardes de l’atelier ».' : 'Sans clé : seulement sur cet appareil.';
   const box = $('listeSauvegardes');
   if(cle && !listeSite){
-    box.innerHTML = '<p class="aide">Lecture des sauvegardes de ton site…</p>';
+    box.innerHTML = '<p class="aide">Lecture des sauvegardes…</p>';
     try{
-      const l = await api('GET', '/contents/' + SAUVEGARDES.replace(/\/$/, '') + '?ref=main');
+      const l = await api('GET', '/contents/' + SAUVEGARDES.replace(/\/$/, '') + '?ref=' + COPIES);
       listeSite = (Array.isArray(l) ? l : []).filter(f => /\.json$/.test(f.name)).map(f => ({ou: 'site', nom: f.name.replace(/\.json$/, ''), chemin: f.path}));
     }catch(r){ if(r && r.status === 404) listeSite = []; else { box.innerHTML = '<p class="aide">' + esc(await raison(r)) + '</p>'; return; } }
     if(onglet !== 'sauvegardes') return;
@@ -14890,12 +14900,12 @@ async function rendreSauvegardes(){
     .sort((a, b) => (b.d || 0) - (a.d || 0));
   if(!tout.length){ box.innerHTML = '<p class="aide">Pas encore de sauvegarde.</p>'; return; }
   const date = x => x.d && !isNaN(x.d) ? quand(x.d) : x.nom;
-  box.innerHTML = tout.map((x, i) => `<div class="sauv${x.genre === 'securite' ? ' securite' : ''}"><div class="txt"><b>${x.genre === 'securite' ? 'Copie de sécurité' : 'Sauvegarde'} du ${esc(date(x))}</b><small>${x.ou === 'site' ? 'sur ton site' : 'sur cet appareil'}${x.note ? ' · ' + esc(x.note) : ''}</small></div><button type="button" class="petit" data-i="${i}">Revenir à celle-ci</button></div>`).join('');
+  box.innerHTML = tout.map((x, i) => `<div class="sauv${x.genre === 'securite' ? ' securite' : ''}"><div class="txt"><b>${x.genre === 'securite' ? 'Copie de sécurité' : 'Sauvegarde'} du ${esc(date(x))}</b><small>${x.ou === 'site' ? 'gardée en ligne, hors du site' : 'sur cet appareil'}${x.note ? ' · ' + esc(x.note) : ''}</small></div><button type="button" class="petit" data-i="${i}">Revenir à celle-ci</button></div>`).join('');
   box.querySelectorAll('[data-i]').forEach(b => confirmer(b, () => revenirA(tout[+b.dataset.i], date(tout[+b.dataset.i]))));
 }
 async function revenirA(x, date){
   let o = null;
-  try{ o = x.ou === 'ici' ? JSON.parse(x.texte) : await lireDistant(x.chemin, 'main'); }catch(e){}
+  try{ o = x.ou === 'ici' ? JSON.parse(x.texte) : await lireDistant(x.chemin, COPIES); }catch(e){}
   if(!o || o.format !== 3){ etat('Cette sauvegarde ne s\'ouvre pas.', 'err'); return; }
   remplacer(o); P.modifie = new Date().toISOString(); garderIci(); prevoirEnvoi();
   etat('Revenu à la ' + (x.genre === 'securite' ? 'copie' : 'sauvegarde') + ' du ' + date + ' ✓ (↶ pour annuler)', 'ok');
@@ -15779,7 +15789,7 @@ const AIDES = [   // [ce qu'on vise, le titre de la bulle, l'explication (ou une
   ['#tbTitre', 'Galerie des tableaux', 'Les tableaux archivés : des idées gardées pour plus tard, pour n\'importe quel jeu. Pour archiver un tableau : clic droit sur son nom, dans la liste des pages.'],
   ['#tableaux .prendre', 'En mettre une copie', 'Ajoute une copie de ce tableau à la fin du jeu ouvert. Il reste aussi dans la galerie.'],
   ['#sTitre', 'Mes sauvegardes', 'Ton travail s\'enregistre tout seul, à chaque changement. En plus, chaque jour, l\'atelier garde une copie datée : tu peux revenir à l\'une d\'elles. ↶ ↷ défont ou refont ce que tu viens de faire.'],
-  ['#sOu', 'Où elles sont', 'Avec ta clé GitHub, ton travail et tes sauvegardes sont aussi sur ton site : tu les retrouves sur ton téléphone et sur ton ordinateur. Sans clé, seulement sur cet appareil.'],
+  ['#sOu', 'Où elles sont', 'Avec ta clé GitHub, ton travail et tes 30 dernières sauvegardes sont aussi en ligne : tu les retrouves sur ton téléphone et sur ton ordinateur. Toutes les sauvegardes, même anciennes, sont dans le dossier « Sauvegardes de l\'atelier » de l\'ordinateur. Sans clé, seulement sur cet appareil.'],
   ['#listeSauvegardes .sauv.securite', 'Copie de sécurité', 'Faite toute seule quand un travail plus récent (d\'un autre appareil) a pris la place de celui-ci.'],
   ['#listeSauvegardes .sauv', 'Une sauvegarde', '« Revenir à celle-ci » remet tout l\'atelier dans cet état (deux touches ; ↶ pour annuler).'],
   // le menu ☰
