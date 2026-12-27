@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-27T23:33:18.660Z",
-  "modifie": "2026-12-27T23:33:16.916Z",
+  "enregistre": "2026-12-27T23:44:16.380Z",
+  "modifie": "2026-12-27T23:44:14.749Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103587,7 +103587,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798411567594
+        "maj": 1798414438227
       }
     },
     {
@@ -184877,7 +184877,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798411570602,
+        "maj": 1798414447846,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -194415,15 +194415,6 @@
               "video": true,
               "son": true,
               "montrer": ""
-            },
-            {
-              "id": "emy60xa2c5vu",
-              "type": "image",
-              "image": "vmy60c3yiag",
-              "video": true,
-              "son": true,
-              "montrer": "",
-              "moment": "fin"
             }
           ],
           "mises": {
@@ -194465,13 +194456,6 @@
                 "h": 29.57,
                 "z": 5,
                 "lv": 96
-              },
-              "emy60xa2c5vu": {
-                "x": 50.5,
-                "y": 102,
-                "l": 45,
-                "h": 13.86,
-                "z": 6
               }
             },
             "pc": {
@@ -194508,13 +194492,6 @@
                 "l": 56,
                 "h": 59.73,
                 "z": 5
-              },
-              "emy60xa2c5vu": {
-                "x": 27.5,
-                "y": 102,
-                "l": 22,
-                "h": 23.47,
-                "z": 6
               }
             }
           },
@@ -194523,6 +194500,240 @@
             "emy5szwkl4tq"
           ],
           "moment": "Un matin de janvier, il y a trente ans"
+        },
+        {
+          "id": "pg-s-emy60xa2c5vu",
+          "nom": "Une chose gardée",
+          "fonds": [
+            {
+              "id": "emy60xa2c5vu-f",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "imy5ida9x19x",
+              "flou": 6
+            }
+          ],
+          "elements": [
+            {
+              "id": "emy60xa2c5vu-t",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Une chose gardée",
+              "police": "elegante"
+            },
+            {
+              "id": "emy60xa2c5vu-x",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Dans le hall, il traîne des rubans et des miettes de gâteau jusque sur la troisième marche."
+            },
+            {
+              "id": "emy60xa2c5vu-c",
+              "type": "touche",
+              "texte": "Continuer",
+              "fonction": {
+                "type": "suivant"
+              }
+            },
+            {
+              "id": "emy60xa2c5vu",
+              "type": "image",
+              "image": "vmy60c3yiag",
+              "video": true,
+              "son": true,
+              "montrer": ""
+            }
+          ],
+          "mises": {
+            "tel": {
+              "emy60xa2c5vu-t": {
+                "z": 1,
+                "ia": true,
+                "x": 5,
+                "y": 2,
+                "l": 90,
+                "h": 4.74,
+                "taille": 38,
+                "align": "center"
+              },
+              "emy60xa2c5vu-x": {
+                "z": 2,
+                "ia": true,
+                "x": 5,
+                "y": 7.94,
+                "l": 90,
+                "h": 5.45,
+                "taille": 16
+              },
+              "emy60xa2c5vu-c": {
+                "z": 3,
+                "ia": true,
+                "x": 18.5,
+                "y": 90.3,
+                "l": 63,
+                "h": 6.2
+              },
+              "emy60xa2c5vu": {
+                "x": 2,
+                "y": 27.5,
+                "l": 96,
+                "h": 29.57,
+                "z": 5
+              }
+            },
+            "pc": {
+              "emy60xa2c5vu-t": {
+                "z": 1,
+                "ia": true,
+                "x": 62,
+                "y": 4,
+                "l": 35,
+                "h": 9.15,
+                "taille": 58,
+                "align": "center"
+              },
+              "emy60xa2c5vu-x": {
+                "z": 2,
+                "ia": true,
+                "x": 62,
+                "y": 14.35,
+                "l": 35,
+                "h": 15,
+                "taille": 23
+              },
+              "emy60xa2c5vu-c": {
+                "z": 3,
+                "ia": true,
+                "x": 67.25,
+                "y": 90.3,
+                "l": 24.5,
+                "h": 6.2
+              },
+              "emy60xa2c5vu": {
+                "x": 3,
+                "y": 12.07,
+                "l": 56,
+                "h": 59.73,
+                "z": 5
+              }
+            }
+          },
+          "suite": [
+            "emy60xa2c5vu",
+            "emy60xa2c5vu-c"
+          ],
+          "moment": "Juin, à l’aube, le lendemain du bal, le jour qui monte à la grande porte"
+        },
+        {
+          "id": "pg-m-pgmy5szwkm20l",
+          "nom": "Septembre",
+          "fonds": [
+            {
+              "id": "e-m-pgmy5szwkm20l-f",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "i-deh-jour-face"
+            },
+            {
+              "id": "e-m-pgmy5szwkm20l-v",
+              "nom": "Un voile, pour lire",
+              "couleur": "#0b080585",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "id": "e-m-pgmy5szwkm20l-t",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Septembre",
+              "police": "elegante",
+              "couleur": "#f3e6c8"
+            },
+            {
+              "id": "e-m-pgmy5szwkm20l-s",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Le premier jour, huit heures, au son de la cloche : le premier cours de l’année, celui des charmes",
+              "couleur": "#f3e6c8"
+            },
+            {
+              "id": "e-m-pgmy5szwkm20l-c",
+              "type": "touche",
+              "texte": "Continuer",
+              "fonction": {
+                "type": "suivant"
+              },
+              "couleur": "#e0b860"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "e-m-pgmy5szwkm20l-t": {
+                "z": 1,
+                "x": 4,
+                "y": 9,
+                "l": 92,
+                "h": 9,
+                "taille": 58,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwkm20l-s": {
+                "z": 2,
+                "x": 6,
+                "y": 66,
+                "l": 88,
+                "h": 14,
+                "taille": 20,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwkm20l-c": {
+                "z": 3,
+                "x": 20,
+                "y": 86,
+                "l": 60,
+                "h": 7
+              }
+            },
+            "pc": {
+              "e-m-pgmy5szwkm20l-t": {
+                "z": 1,
+                "x": 10,
+                "y": 6,
+                "l": 80,
+                "h": 14,
+                "taille": 92,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwkm20l-s": {
+                "z": 2,
+                "x": 18,
+                "y": 74,
+                "l": 64,
+                "h": 11,
+                "taille": 27,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwkm20l-c": {
+                "z": 3,
+                "x": 38,
+                "y": 88,
+                "l": 24,
+                "h": 8
+              }
+            }
+          },
+          "livre": "moment",
+          "annonce": {
+            "t": "Septembre",
+            "s": "Le premier jour, huit heures, au son de la cloche : le premier cours de l’année, celui des charmes"
+          },
+          "tombe": "poussiere",
+          "moment": "Le premier jour de septembre, huit heures, au son de la cloche : le premier cours de l’année, celui des charmes"
         },
         {
           "id": "pgmy5szwkm20l",
@@ -194639,11 +194850,6 @@
                 "z": 4
               }
             }
-          },
-          "passage": {
-            "t": "Septembre",
-            "s": "Le premier jour, huit heures, au son de la cloche : le premier cours de l’année, celui des charmes",
-            "fx": "poussiere"
           },
           "moment": "Le premier jour de septembre, huit heures, au son de la cloche : le premier cours de l’année, celui des charmes"
         },
@@ -195490,6 +195696,117 @@
           "moment": "De la rentrée à la Toussaint : les midis de septembre au réfectoire, puis les soirs d’octobre, quand la nuit tombe tôt"
         },
         {
+          "id": "pg-m-pgmy5szwkv1vj",
+          "nom": "Octobre",
+          "fonds": [
+            {
+              "id": "e-m-pgmy5szwkv1vj-f",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "i-deh-orage-face"
+            },
+            {
+              "id": "e-m-pgmy5szwkv1vj-v",
+              "nom": "Un voile, pour lire",
+              "couleur": "#0b080560",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "id": "e-m-pgmy5szwkv1vj-t",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Octobre",
+              "police": "elegante",
+              "couleur": "#f3e6c8"
+            },
+            {
+              "id": "e-m-pgmy5szwkv1vj-s",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Le dernier jeudi, l'après-midi, au cours de potions, quand la nuit tombe déjà",
+              "couleur": "#f3e6c8"
+            },
+            {
+              "id": "e-m-pgmy5szwkv1vj-c",
+              "type": "touche",
+              "texte": "Continuer",
+              "fonction": {
+                "type": "suivant"
+              },
+              "couleur": "#e0b860"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "e-m-pgmy5szwkv1vj-t": {
+                "z": 1,
+                "x": 4,
+                "y": 9,
+                "l": 92,
+                "h": 9,
+                "taille": 58,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwkv1vj-s": {
+                "z": 2,
+                "x": 6,
+                "y": 66,
+                "l": 88,
+                "h": 14,
+                "taille": 20,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwkv1vj-c": {
+                "z": 3,
+                "x": 20,
+                "y": 86,
+                "l": 60,
+                "h": 7
+              }
+            },
+            "pc": {
+              "e-m-pgmy5szwkv1vj-t": {
+                "z": 1,
+                "x": 10,
+                "y": 6,
+                "l": 80,
+                "h": 14,
+                "taille": 92,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwkv1vj-s": {
+                "z": 2,
+                "x": 18,
+                "y": 74,
+                "l": 64,
+                "h": 11,
+                "taille": 27,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwkv1vj-c": {
+                "z": 3,
+                "x": 38,
+                "y": 88,
+                "l": 24,
+                "h": 8
+              }
+            }
+          },
+          "livre": "moment",
+          "annonce": {
+            "t": "Octobre",
+            "s": "Le dernier jeudi, l'après-midi, au cours de potions, quand la nuit tombe déjà"
+          },
+          "tombe": "feuilles",
+          "moment": "Le dernier jeudi d'octobre, l'après-midi, au cours de potions, quand la nuit tombe déjà"
+        },
+        {
           "id": "pgmy5szwkv1vj",
           "nom": "Le sirop de sauge",
           "fonds": [
@@ -195583,11 +195900,6 @@
                 "z": 3
               }
             }
-          },
-          "passage": {
-            "t": "Octobre",
-            "s": "Le dernier jeudi, l'après-midi, au cours de potions, quand la nuit tombe déjà",
-            "fx": "feuilles"
           },
           "moment": "Le dernier jeudi d'octobre, l'après-midi, au cours de potions, quand la nuit tombe déjà",
           "ind": {
@@ -196939,6 +197251,117 @@
           "moment": "La nuit de la Toussaint, passé minuit, entre les murs, puis l’heure de regagner les dortoirs"
         },
         {
+          "id": "pg-m-pgmy5szwl33ez",
+          "nom": "Décembre",
+          "fonds": [
+            {
+              "id": "e-m-pgmy5szwl33ez-f",
+              "nom": "",
+              "couleur": "#0b1513",
+              "image": "i-deh-neige-face"
+            },
+            {
+              "id": "e-m-pgmy5szwl33ez-v",
+              "nom": "Un voile, pour lire",
+              "couleur": "#0b080560",
+              "image": ""
+            }
+          ],
+          "elements": [
+            {
+              "id": "e-m-pgmy5szwl33ez-t",
+              "type": "texte",
+              "style": "titre",
+              "texte": "Décembre",
+              "police": "elegante",
+              "couleur": "#f3e6c8"
+            },
+            {
+              "id": "e-m-pgmy5szwl33ez-s",
+              "type": "texte",
+              "style": "normal",
+              "texte": "Une nuit, à minuit, quand Firmin repasse changer les bougies d’un couloir ou deux",
+              "couleur": "#f3e6c8"
+            },
+            {
+              "id": "e-m-pgmy5szwl33ez-c",
+              "type": "touche",
+              "texte": "Continuer",
+              "fonction": {
+                "type": "suivant"
+              },
+              "couleur": "#e0b860"
+            }
+          ],
+          "mises": {
+            "tel": {
+              "e-m-pgmy5szwl33ez-t": {
+                "z": 1,
+                "x": 4,
+                "y": 9,
+                "l": 92,
+                "h": 9,
+                "taille": 58,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwl33ez-s": {
+                "z": 2,
+                "x": 6,
+                "y": 66,
+                "l": 88,
+                "h": 14,
+                "taille": 20,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwl33ez-c": {
+                "z": 3,
+                "x": 20,
+                "y": 86,
+                "l": 60,
+                "h": 7
+              }
+            },
+            "pc": {
+              "e-m-pgmy5szwl33ez-t": {
+                "z": 1,
+                "x": 10,
+                "y": 6,
+                "l": 80,
+                "h": 14,
+                "taille": 92,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwl33ez-s": {
+                "z": 2,
+                "x": 18,
+                "y": 74,
+                "l": 64,
+                "h": 11,
+                "taille": 27,
+                "align": "center",
+                "main": true
+              },
+              "e-m-pgmy5szwl33ez-c": {
+                "z": 3,
+                "x": 38,
+                "y": 88,
+                "l": 24,
+                "h": 8
+              }
+            }
+          },
+          "livre": "moment",
+          "annonce": {
+            "t": "Décembre",
+            "s": "Une nuit, à minuit, quand Firmin repasse changer les bougies d’un couloir ou deux"
+          },
+          "tombe": "neige",
+          "moment": "Une nuit de début décembre, à minuit, quand Firmin repasse changer les bougies d’un couloir ou deux"
+        },
+        {
           "id": "pgmy5szwl33ez",
           "nom": "L’ogre de décembre",
           "fonds": [
@@ -197031,11 +197454,6 @@
                 "ia": true
               }
             }
-          },
-          "passage": {
-            "t": "Décembre",
-            "s": "Une nuit de début, à minuit, quand Firmin repasse changer les bougies d’un couloir ou deux",
-            "fx": "neige"
           },
           "moment": "Une nuit de début décembre, à minuit, quand Firmin repasse changer les bougies d’un couloir ou deux"
         },
@@ -202786,7 +203204,7 @@
             "ennui": "Un vieux silence : le matin du bol, il y a trente ans, personne n’a jamais compris, et Firmin prévient qu’il gardera une chose pour lui.",
             "texte": "Au réfectoire, on s’est demandé tout l’hiver pourquoi Jean, le plus sage de nous tous, avait fait une bêtise pareille.",
             "gain": "Le geste de Firmin, le petit chapeau de cuivre posé sur la flamme et le compte jusqu’à deux ; la bougie de Sire Gaspard gardée pour la fin ; le long gant sur la troisième marche. Tout revient au dernier matin, quand Firmin ramasse le gant et éteint enfin la bougie de Gaspard.",
-            "suite": "Firmin reprend l’année par son premier jour : le premier matin de septembre, dans la salle de classe, le professeur Jean range ses onze craies avant de dire bonjour.",
+            "suite": "On passe à la page « Une chose gardée ».",
             "enigme": "",
             "presents": [
               "Firmin",
@@ -202796,7 +203214,7 @@
             "pouces": [],
             "repliques": [],
             "relu": 1,
-            "decor": "Le réfectoire, un matin de janvier, il y a trente ans, lumière grise de neige ; puis Le hall, juin, à l’aube, le lendemain du bal, le jour qui monte à la grande porte",
+            "decor": "Le réfectoire, un matin de janvier, il y a trente ans, lumière grise de neige",
             "a_faire": [
               {
                 "sorte": "réglage",
@@ -202914,10 +203332,39 @@
                 ],
                 "ecrit": 1,
                 "fait": 1
-              },
+              }
+            ],
+            "gain_ok": 1,
+            "gain_dit": "",
+            "gain_vu": [],
+            "fait": 1
+          },
+          {
+            "id": "fi-s-emy60xa2c5vu",
+            "pid": "pg-s-emy60xa2c5vu",
+            "page": "Une chose gardée",
+            "nom": "Une chose gardée",
+            "moment": "Juin, à l’aube, le lendemain du bal, le jour qui monte à la grande porte",
+            "sorte": "scene",
+            "but": "",
+            "ennui": "",
+            "texte": "Dans le hall, il traîne des rubans et des miettes de gâteau jusque sur la troisième marche.",
+            "gain": "",
+            "suite": "Firmin reprend l’année par son premier jour : le premier matin de septembre, dans la salle de classe, le professeur Jean range ses onze craies avant de dire bonjour.",
+            "enigme": "",
+            "presents": [
+              "Firmin",
+              "Professeur Jean"
+            ],
+            "elements": [],
+            "pouces": [],
+            "repliques": [],
+            "decor": "Le hall, juin, à l’aube, le lendemain du bal, le jour qui monte à la grande porte",
+            "ch": 1,
+            "films": [
               {
                 "nom": "Ch. 1 — Une chose gardée",
-                "quand": "fin",
+                "quand": "debut",
                 "lieu": "Le hall",
                 "lumiere": "juin, à l’aube, le lendemain du bal, le jour qui monte à la grande porte",
                 "lignes": [
@@ -202987,8 +203434,7 @@
               }
             ],
             "gain_ok": 1,
-            "gain_dit": "",
-            "gain_vu": [],
+            "relu": 1,
             "fait": 1
           },
           {
@@ -208446,7 +208892,7 @@
               ],
               "prix": 1.85,
               "faute": "",
-              "deb": 1798409800542,
+              "deb": 1798414400792,
               "duree": 1803,
               "cout": 2.813,
               "dit": ""
@@ -208775,12 +209221,12 @@
               "prix": 0
             }
           ],
-          "etat": "pause",
+          "etat": "marche",
           "quand": "2026-12-27T07:12:51.749Z",
           "annonce": 31,
           "budget": 69,
-          "vuA": 1798409800542,
-          "par": "s12qjqa0",
+          "vuA": 1798414400792,
+          "par": "jndvtwxl",
           "ratees": 0
         },
         {
@@ -212474,7 +212920,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2026-12-27T23:33:16.916Z",
+      "maj": "2026-12-27T23:44:14.749Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -273160,7 +273606,7 @@
         "sigF": "",
         "pret": "",
         "livre": "",
-        "page": "pgmy5szwkk85",
+        "page": "pg-s-emy60xa2c5vu",
         "sous": true,
         "fond": "",
         "fondVol": 0.35,
@@ -275493,6 +275939,33 @@
         "gens": [],
         "seqs": [],
         "fil": [
+          {
+            "role": "user",
+            "content": "UN FILM DU LIVRE, pour la page « La place gardée » (Le premier jour de septembre, huit heures, au son de la cloche : le premier cours de l’année, celui des charmes).\nLA SALLE : « La salle de classe ». LA LUMIÈRE : un matin clair de septembre, le soleil encore bas, rasant (ambiance « Soleil »).\nLE TEXTE EST CELUI DU LIVRE, MOT POUR MOT : ne change, n’ajoute, ne retire AUCUN mot dit, garde l’ordre. Une réplique longue peut se couper en deux plans, à une ponctuation.\n1. Professeur Jean (enfin, posément) : « Bonjour. » — on voit : Le professeur Jean, sûr de lui, debout derrière son bureau\n2. Les élèves (en chœur) : « Bonjour, monsieur. » — on voit : Les bancs de la classe, vus du bureau, dans le soleil\n3. Professeur Jean (calme, précis) : « Nous commencerons par une question que j’ai déjà posée. » — on voit : Le professeur Jean, il explique, un doigt levé\n4. Le conteur (amusé) : « Au deuxième rang, quelqu’un soupira. » — on voit : Lise, souriante, qui se retient de rire\n5. Professeur Jean (sans hausser la voix) : « Une question déjà posée n’est pas une question réglée. » — on voit : Le professeur Jean, souriant, les mains croisées derrière la bougie\n6. Le conteur (grave) : « Tout le monde se souvenait de juin : Adrien debout à côté de son banc, la bouche ouverte, avec la réponse écrite à l’encre sur le dos de sa main gauche. » — on voit : Adrien, inquiet, debout à côté de son banc, le cou nu, sans écharpe, un peu plus petit, la bouche ouverte, de l’encre sur le dos de la main gauche, dans une lumière de juin\n7. Le conteur (lent, à regret) : « Lui n’avait pas sorti un son. Jean avait attendu longtemps, puis il avait dit : « Asseyez-vous. » Adrien s’était assis, et sa plume était tombée par terre. » — on voit : Une plume, de près, couchée sur le plancher\n8. Le conteur (bas) : « Ce matin-là, Jean ne regarda pas le fond de la classe. Il regarda la bougie. » — on voit : La bougie neuve, de près, sur le bureau, et derrière elle le tableau noir vide\n9. Professeur Jean (lentement, sans regarder) : « Pourquoi un charme murmuré tient-il plus longtemps qu’un charme… » — on voit : Le professeur Jean, pensif, les yeux fixés sur la bougie\n10. Adrien Le mystérieux (d’un souffle, clair) : « Celui qu’on crie, le vent l’emporte ; celui qu’on souffle passe la porte. Il entre doux, il reste au chaud, il dure plus que les mots trop hauts. » — on voit : Adrien, sûr de lui, assis au fond, près de la fenêtre\n11. Le conteur (intrigué) : « Juste avant de répondre, il avait penché la tête vers son épaule, un tout petit peu, comme quelqu’un qui écoute à une porte. » — on voit : Adrien, pensif, la tête un peu penchée vers l’épaule\n12. Le conteur (qui s’anime) : « Puis un petit du dernier rang se mit à applaudir, tout seul, et toute la classe le suivit. » — on voit : Lise, surprise, à demi retournée sur son banc\n13. Professeur Jean (sec, sans colère) : « On n’applaudit pas une réponse. On la vérifie. » — on voit : Le professeur Jean, il explique, la main à plat sur le bureau\n14. Le conteur (tout bas) : « Il ôta ses lunettes, les essuya avec le bout de sa manche et les remit. » — on voit : Le professeur Jean, surpris, les sourcils levés\n15. Professeur Jean (net) : « C’est exact. » — on voit : Le professeur Jean, pensif, de face\n16. Un élève (goguenard) : « Il a avalé un poète pendant les vacances. » — on voit : Adrien, souriant, qui rit par le nez\n17. Une élève du deuxième rang (très sérieuse) : « C’est l’air du moulin. Mon parrain, c’est l’air de la mer qui lui a fait tomber tous les cheveux. » — on voit : Le professeur Jean, pensif, son crâne qui brille au soleil\n18. Le conteur (pince-sans-rire) : « Plusieurs regards montèrent jusqu’au crâne du professeur et redescendirent très vite. » — on voit : La fenêtre de la classe, de près, le soleil qui frappe le carreau\nTA PART : la mise en place de chacun dans la salle, le cadre de chaque plan (varie : large, moyen, gros, un objet), le côté regardé, le visage de chacun choisi parmi ses dessins, et le premier plan qui montre le lieu en entier. « Le conteur » parle hors champ : on ne le voit pas, sauf si « Firmin » est écrit dans ce qu’on voit. Ceux qui n’ont pas de dessin ne se voient jamais. NE DESSINE RIEN (aucun « dessin », aucun svg) : chaque plan sans personne sera photographié dans la vraie pièce ; décris exactement ce qu’on y voit (la chose, combien, sa couleur, sur quoi elle est posée, ce qu’on devine derrière), avec « sur » vide, et jamais deux fois le même cadrage. Aucune image ne souligne un secret.\nLA SALLE : « La salle de classe ».\n(Luc n’est pas devant l’écran : décide tout toi-même, sans poser de question, et fais-le tout de suite, en entier, dans ta réponse.)"
+          },
+          {
+            "role": "assistant",
+            "content": "(pas de réponse)",
+            "vu": "Je n’ai pas pu répondre. Réessaie dans un instant."
+          },
+          {
+            "role": "user",
+            "content": "Choisis la salle toi-même, puis écris tous les plans."
+          },
+          {
+            "role": "assistant",
+            "content": "(pas de réponse)",
+            "vu": "Je n’ai pas pu répondre. Réessaie dans un instant."
+          },
+          {
+            "role": "user",
+            "content": "Choisis la salle toi-même, puis écris tous les plans."
+          },
+          {
+            "role": "assistant",
+            "content": "(pas de réponse)",
+            "vu": "Je n’ai pas pu répondre. Réessaie dans un instant."
+          },
           {
             "role": "user",
             "content": "UN FILM DU LIVRE, pour la page « La place gardée » (Le premier jour de septembre, huit heures, au son de la cloche : le premier cours de l’année, celui des charmes).\nLA SALLE : « La salle de classe ». LA LUMIÈRE : un matin clair de septembre, le soleil encore bas, rasant (ambiance « Soleil »).\nLE TEXTE EST CELUI DU LIVRE, MOT POUR MOT : ne change, n’ajoute, ne retire AUCUN mot dit, garde l’ordre. Une réplique longue peut se couper en deux plans, à une ponctuation.\n1. Professeur Jean (enfin, posément) : « Bonjour. » — on voit : Le professeur Jean, sûr de lui, debout derrière son bureau\n2. Les élèves (en chœur) : « Bonjour, monsieur. » — on voit : Les bancs de la classe, vus du bureau, dans le soleil\n3. Professeur Jean (calme, précis) : « Nous commencerons par une question que j’ai déjà posée. » — on voit : Le professeur Jean, il explique, un doigt levé\n4. Le conteur (amusé) : « Au deuxième rang, quelqu’un soupira. » — on voit : Lise, souriante, qui se retient de rire\n5. Professeur Jean (sans hausser la voix) : « Une question déjà posée n’est pas une question réglée. » — on voit : Le professeur Jean, souriant, les mains croisées derrière la bougie\n6. Le conteur (grave) : « Tout le monde se souvenait de juin : Adrien debout à côté de son banc, la bouche ouverte, avec la réponse écrite à l’encre sur le dos de sa main gauche. » — on voit : Adrien, inquiet, debout à côté de son banc, le cou nu, sans écharpe, un peu plus petit, la bouche ouverte, de l’encre sur le dos de la main gauche, dans une lumière de juin\n7. Le conteur (lent, à regret) : « Lui n’avait pas sorti un son. Jean avait attendu longtemps, puis il avait dit : « Asseyez-vous. » Adrien s’était assis, et sa plume était tombée par terre. » — on voit : Une plume, de près, couchée sur le plancher\n8. Le conteur (bas) : « Ce matin-là, Jean ne regarda pas le fond de la classe. Il regarda la bougie. » — on voit : La bougie neuve, de près, sur le bureau, et derrière elle le tableau noir vide\n9. Professeur Jean (lentement, sans regarder) : « Pourquoi un charme murmuré tient-il plus longtemps qu’un charme… » — on voit : Le professeur Jean, pensif, les yeux fixés sur la bougie\n10. Adrien Le mystérieux (d’un souffle, clair) : « Celui qu’on crie, le vent l’emporte ; celui qu’on souffle passe la porte. Il entre doux, il reste au chaud, il dure plus que les mots trop hauts. » — on voit : Adrien, sûr de lui, assis au fond, près de la fenêtre\n11. Le conteur (intrigué) : « Juste avant de répondre, il avait penché la tête vers son épaule, un tout petit peu, comme quelqu’un qui écoute à une porte. » — on voit : Adrien, pensif, la tête un peu penchée vers l’épaule\n12. Le conteur (qui s’anime) : « Puis un petit du dernier rang se mit à applaudir, tout seul, et toute la classe le suivit. » — on voit : Lise, surprise, à demi retournée sur son banc\n13. Professeur Jean (sec, sans colère) : « On n’applaudit pas une réponse. On la vérifie. » — on voit : Le professeur Jean, il explique, la main à plat sur le bureau\n14. Le conteur (tout bas) : « Il ôta ses lunettes, les essuya avec le bout de sa manche et les remit. » — on voit : Le professeur Jean, surpris, les sourcils levés\n15. Professeur Jean (net) : « C’est exact. » — on voit : Le professeur Jean, pensif, de face\n16. Un élève (goguenard) : « Il a avalé un poète pendant les vacances. » — on voit : Adrien, souriant, qui rit par le nez\n17. Une élève du deuxième rang (très sérieuse) : « C’est l’air du moulin. Mon parrain, c’est l’air de la mer qui lui a fait tomber tous les cheveux. » — on voit : Le professeur Jean, pensif, son crâne qui brille au soleil\n18. Le conteur (pince-sans-rire) : « Plusieurs regards montèrent jusqu’au crâne du professeur et redescendirent très vite. » — on voit : La fenêtre de la classe, de près, le soleil qui frappe le carreau\nTA PART : la mise en place de chacun dans la salle, le cadre de chaque plan (varie : large, moyen, gros, un objet), le côté regardé, le visage de chacun choisi parmi ses dessins, et le premier plan qui montre le lieu en entier. « Le conteur » parle hors champ : on ne le voit pas, sauf si « Firmin » est écrit dans ce qu’on voit. Ceux qui n’ont pas de dessin ne se voient jamais. NE DESSINE RIEN (aucun « dessin », aucun svg) : chaque plan sans personne sera photographié dans la vraie pièce ; décris exactement ce qu’on y voit (la chose, combien, sa couleur, sur quoi elle est posée, ce qu’on devine derrière), avec « sur » vide, et jamais deux fois le même cadrage. Aucune image ne souligne un secret.\nLA SALLE : « La salle de classe ».\n(Luc n’est pas devant l’écran : décide tout toi-même, sans poser de question, et fais-le tout de suite, en entier, dans ta réponse.)"
