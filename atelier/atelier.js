@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 163400;
+const V_ATELIER = 163500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/';
@@ -20482,7 +20482,7 @@ async function tripoModele(id, u){ let r = null; try{ localStorage.setItem('atel
    Luc, 27/12/2026, 3 h 15 : « Est-ce que tu peux commencer à faire jusqu'au 8e chapitre avec la totalité, l'histoire, les énigmes, les pages, pour qu'on ait une idée à quoi ça ressemble. » Et le 25/12 : « Il faut que ça soit bien marié. »
    Il manquait un maillon : le livre (j.recit) et ses étoiles d'un côté, le fil des pages (j.fil) de l'autre. Le METTEUR EN SCÈNE lit un chapitre et ses étoiles, et en fait les pages : les films (les mots du livre), l'enquête qui naît à cet instant, ce qu'elle fait arriver.
    q.ch = le chapitre d'une page ; q.films [{nom, quand, lieu, lumiere, lignes [{qui, dit, ton, voir}], ecrit, fait}] : chaque film est ensuite tourné par l'IA des vidéos (places, caméras), sans changer un mot. */
-const lpNet = L => (Array.isArray(L) ? L : []).filter(f => f && Array.isArray(f.lignes) && f.lignes.length).slice(0, 5).map(f => ({nom: hfT(f.nom, 80), quand: /trouv|reussi|ouvre/.test(platB(f.quand || '')) ? 'trouve' : /fin|partir|suite/.test(platB(f.quand || '')) ? 'fin' : 'debut', lieu: hfT(f.lieu, 90), lumiere: hfT(f.lumiere, 160), lignes: f.lignes.filter(l => l && (l.dit || l.voir)).slice(0, 26).map(l => ({qui: hfT(l.qui, 60), dit: String(l.dit || '').replace(/\s+/g, ' ').trim().slice(0, 600), ...(hfT(l.ton, 2) ? {ton: hfT(l.ton, 80)} : {}), ...(hfT(l.voir, 3) ? {voir: hfT(l.voir, 500)} : {})})), ...(f.ecrit ? {ecrit: 1} : {}), ...(f.fait ? {fait: 1} : {})}));
+const lpNet = L => (Array.isArray(L) ? L : []).filter(f => f && Array.isArray(f.lignes) && f.lignes.length).slice(0, 5).map(f => ({nom: hfT(f.nom, 80), quand: /trouv|reussi|ouvre/.test(platB(f.quand || '')) ? 'trouve' : /fin|partir|suite/.test(platB(f.quand || '')) ? 'fin' : 'debut', lieu: hfT(f.lieu, 90), lumiere: hfT(f.lumiere, 160), lignes: f.lignes.filter(l => l && (l.dit || l.voir)).slice(0, 26).map(l => ({qui: hfT(l.qui, 60), dit: String(l.dit || '').replace(/\s+/g, ' ').trim().slice(0, 600), ...(hfT(l.ton, 2) ? {ton: hfT(l.ton, 80)} : {}), ...(hfT(l.voir, 3) ? {voir: hfT(l.voir, 1200)} : {})})), ...(f.ecrit ? {ecrit: 1} : {}), ...(f.fait ? {fait: 1} : {})}));
 const lpSansCh = t => String(t || '').replace(/^(?:\s*ch(?:ap(?:itre)?)?\.?\s*\d+\s*[—–:-]\s*)+/i, '').trim();
 const lpPages = j => ((filDe(j) || {}).pages || []).filter(q => +q.ch > 0), lpMots = f => f.lignes.reduce((s, l) => s + l.dit.length, 0);
 /* ceux qu'on peut montrer : ils ont leurs dessins ; les autres s'entendent, ne se voient pas */
