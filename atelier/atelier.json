@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-27T02:24:45.741Z",
-  "modifie": "2026-12-27T02:24:44.110Z",
+  "enregistre": "2026-12-27T02:36:38.314Z",
+  "modifie": "2026-12-27T02:36:36.614Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103587,7 +103587,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798337970293
+        "maj": 1798338294390
       }
     },
     {
@@ -184877,7 +184877,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798337971155,
+        "maj": 1798338294817,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -193317,7 +193317,7 @@
         "ch": "dem-encours"
       },
       "cree": "2026-12-25T14:19:57.570Z",
-      "maj": "2026-12-26T15:32:38.984Z",
+      "maj": "2026-12-27T02:36:36.614Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -194670,6 +194670,33 @@
             },
             "annul": "a3",
             "t": 1798300341479
+          },
+          {
+            "qui": "moi",
+            "texte": "Message de Claude, pour Luc : UN VERS DE « FLOCON » À CHANGER. Luc a dit : « Effectivement, il faut changer le “il ne verra pas demain”. » À la relecture, quand on connaît le secret, ce vers fait penser à un enfant qui meurt.\nRemplace seulement ce deuxième vers (chapitre 18) : sept pieds exactement, une rime avec « main », dans la manière simple de Jean. Il doit dire l’idée que quelque chose passe tout près de lui sans qu’il puisse le garder, ou sans qu’il ose le dire, avec de la tendresse, jamais la mort ni la fin. À la première lecture : un flocon qui fond, un vieux professeur. À la deuxième : Lise et Adrien, qu’il croise chaque jour. Le premier vers reste, sauf si un tout petit mot doit bouger pour que les deux s’enchaînent.\nAccorde la note du secret (elle parlait de « Il ne verra pas demain »). Compte les pieds. Ne touche à rien d’autre.\nDans ta réponse, écris à Luc les deux premiers vers, tels qu’ils sont maintenant.",
+            "t": 1798338335394
+          },
+          {
+            "qui": "ia",
+            "texte": "Le deuxième vers est changé, au chapitre 18. Voici les deux premiers vers de « Flocon », tels qu’ils sont maintenant :\n\nUn flocon fond dans ma main,\nje le tiens, je n’en dis rien.\n\nSept pieds chacun : je / le / tiens / je / n’en / dis / rien. « Rien » rime avec « main », comme Jean rime : juste, sans plus. À la première lecture, c’est un vieux maître qui regarde fondre un flocon sans rien dire. Après la dernière phrase du livre, ce sont deux enfants qu’il voit passer tous les jours, et il se tait. Il n’y a plus rien qui finit ni personne qui s’en va. Les trois vers suivants s’enchaînent bien : « je n’en dis rien », puis « pas de moufle au feu ». La note du secret est accordée.\n\nEn relisant le poème entier, ce « je n’en dis rien » répond maintenant à « ceux qui ne l’ont jamais su » : est-ce que ces deux silences, au début et à la fin, te plaisent ?",
+            "recit": {
+              "Q": [
+                {
+                  "q": "la version courte du chapitre 18",
+                  "p": "18c"
+                },
+                {
+                  "q": "le chapitre 18, « Le matin »",
+                  "p": 18
+                },
+                {
+                  "q": "le secret",
+                  "p": "gens"
+                }
+              ]
+            },
+            "annul": "a1",
+            "t": 1798338360167
           }
         ],
         "anciennes": [],
@@ -195009,7 +195036,7 @@
           }
         ],
         "liens": "Adrien et Cyril : un oncle qui répond à sa place pour le protéger, un garçon qui ne supporte plus qu’on parle pour lui ; à Noël, Cyril croise les bras et attend.\nLise et Suzon : une petite élevée dans les cuisines, un pain cassé en deux ; une méchanceté en avril les blesse toutes les deux, et le premier pain du dernier matin leur sert d’au revoir.\nLise et Adrien : une grande de dernière année et un petit que personne n’écoutait ; elle seule attendait ses mots, il n’a pas vu la place qu’elle lui gardait. Ils sont amis, rien de plus, et à la fin c’est elle qui porte à son oncle ce qu’il a osé.\nLise et Cyril : ils ne se sont jamais vus avant le bal ; elle lui confie un message, il répond : « C’est comme si c’était fait. »\nLise et Karine : la clé au cou de l’une, la porte dans la tête de l’autre ; Karine sait depuis longtemps où Lise passe ses nuits, et ne l’a jamais arrêtée.\nAdrien et Jean : le silence de juin, et chacun croit que l’autre lui en veut ; une médaille rendue derrière une vitre, gardée tout le printemps, ressortie au bal.\nAdrien et Karine : une écharpe qu’elle a portée, une malle qu’elle a laissée ouverte ; elle lui laisse choisir.\nKarine et Jean : elle l’a vu innocent le soir de la soupe, a levé la main pour le dire, et aucun son n’est sorti ; lui se souvient d’une main levée au fond, sans savoir à qui elle était.\nJean et Firmin : l’un a laissé punir l’autre, l’autre l’a su dès le premier soir et l’a protégé en se taisant ; pendant vingt-deux ans, une bougie chaque matin, et aucun des deux ne lève les yeux, jusqu’à une nuit de décembre ; ensuite, deux amis.",
-        "secret": "Adrien et Lise sont frère et sœur, et ce sont les enfants de Jean et de Karine. Aucun des deux ne le sait. Le livre ne le dit jamais, pas même à la dernière page.\n\nLa règle, dite en passant au chapitre 1 : au château, jamais deux enfants de la même famille ; deux du même sang sous ce toit, ce serait trop pour la vieille. C’est pour elle que Jean et Karine ont gardé le secret : ainsi, leurs deux enfants peuvent chacun vivre au château, et personne ne doit savoir qu’ils sont frère et sœur, pas même eux. La seule façon de garder un secret, dit Jean, c’est que personne ne le sache : ils ne l’ont dit ni à Adrien ni à Lise, pour qu’aucun des deux ne puisse le trahir sans le vouloir. C’est pour cela que Lise a grandi dans les cuisines du château, chez Suzon, et Adrien au moulin, chez Cyril, jusqu’à l’âge d’entrer à l’école. Le livre ne dit jamais cette raison.\n\nDehors, de toute façon, c’est un sorcier par maison : un enfant sorcier grandit chez quelqu’un de sa famille qui ne l’est pas, et ses parents ne se nomment pas avant qu’il ait une maison à lui. Un petit qui sait où sont les siens, sa magie y va toute seule, et les casseroles se mettent à marcher.\n\nPourquoi le château fait exception (pour les énigmes et les pages du jeu) : sa magie vient des cent vingt élèves réunis sous le même toit, loin de la vie des gens. C’est pour cela que les portraits parlent, que les bêtes du château sont magiques, que les grimoires volent et que l’escalier n’écoute personne. L’été, sans les élèves, tout s’endort. Mais cette magie a sa limite : deux enfants du même sang sous ce toit, c’est trop pour la vieille. D’où la petite règle. Dehors, au milieu des non-sorciers, c’est un sorcier par maison.\n\nJean et Karine sont mari et femme depuis dix-neuf ans. Ils se sont mariés au village, sans personne de l’école. Au château, chacun a sa chambre, et ils se vouvoient devant tout le monde. Lise est née il y a dix-sept ans. Karine, jeune professeure, l’a confiée à Suzon, la cuisinière, qui n’a posé aucune question : dans les cuisines du château, une petite sorcière passe inaperçue. Adrien est né cinq ans plus tard. Deux petits du même sang dans les mêmes cuisines, la vieille ne l’aurait pas supporté, et quelqu’un aurait fini par compter. Karine l’a donc confié à son frère Cyril, meunier et pas sorcier, au moulin où elle a grandi elle-même et appris à chuchoter son nom. Une nuit de crue, le grand-père, leur père à tous les deux, a tenu la vanne jusqu’au matin, et Cyril, à douze ans, l’a tenue avec lui sans lâcher : c’est pour son courage à lui qu’ils l’ont choisi.\n\nQui le sait : Jean, Karine et Cyril. Suzon sait seulement qu’elle a promis de ne pas demander. Firmin l’a deviné seul, personne ne lui a rien dit. La nuit des six ans de Lise, à quatre heures, il a vu Karine assise au pied du mur des cuisines, les doigts écorchés : c’est elle qui avait répondu trois coups toute la nuit, sans trouver le passage. Il a vu la lumière sous sa porte s’éteindre quand Adrien passait. Il a vu qu’elle savait depuis toujours qu’un bouton manquait à la redingote de Jean. Au printemps, Adrien lui a répété la phrase du grand-père, que Firmin avait déjà entendue dans la bouche de Karine. Il garde tout cela. Le matin du départ, il voit d’où viennent les trois coups qui répondent à Lise, et il le garde aussi. Trois jours après le départ, au conseil de classe, il dit : « D’où venaient les trois coups, je le garde. Ce n’est pas à moi de le dire. » Puis il raconte seulement ce qu’il voit : Jean écrit le dernier, et sur le bulletin d’Adrien il recopie mot pour mot la phrase que Lise a dite à Cyril dans la cour, le matin du départ : « Il n’a pas attendu qu’on parle pour lui. » Le message est arrivé. Enfin, Karine signe les bulletins d’Adrien et de Lise. Les derniers mots du livre sont « là où signent les parents ».\n\nDerrière la vitre, au chapitre 9 (ce que Firmin voit sans entendre ; le livre ne le donne jamais, la famille le retrouvera dans le jeu) :\n\n— Je la veux pas, monsieur. (Adrien pousse la médaille du doigt, la main sur l’écharpe, sans pencher la tête.)\n\n— Pourquoi ? (Jean, les sourcils levés.)\n\n— C’est pas moi qui l’ai gagnée. (Adrien, les yeux sur le plancher.)\n\n— Alors je vous la garde. Le jour où ce sera vous, vous viendrez la chercher. (Jean, doucement, en rangeant la médaille dans sa redingote.)\n\n— Et si c’est jamais ? (Adrien, le menton levé.)\n\n— Jamais, c’est long. (Jean, avec un petit sourire de côté : les mots mêmes de Karine à la rentrée.)\n\nLes signes déjà dans le livre, qu’on ne comprendra qu’après :\n\n— Ch. 1 : la petite règle, dite en passant parmi d’autres : « jamais deux enfants de la même famille ». Celle-là, dit Firmin, est plus vieille que lui.\n\n— Ch. 2 : Lise garde la place derrière elle. Karine regarde l’écharpe de sa propre enfance au cou de son fils, parle du marché du village, puis dit : « Jamais. C’est long, jamais. »\n\n— Ch. 4 : Karine lève la main pour frapper à la porte de la classe, et ne frappe pas.\n\n— Ch. 5 : la lumière sous la porte de Karine s’éteint quand Adrien passe. « La nuit de ses six ans, j’ai tourné dans la vieille jusqu’à quatre heures. Je n’étais pas le seul. »\n\n— Ch. 6 : Jean veut donner à sa fille le seau qu’il a reçu lui-même, puis raye la ligne de son carnet. Gaspard lui demande comment il a tenu trente ans ; Jean : « Un secret, on ne le dit à personne. Pas même à soi. Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ? » Gaspard, qui a failli parler cent fois, répond : « Moi, je savais. C’est tout mon malheur. » Lise rit, et n’y entend que la soupe. Au ch. 19, juste avant la signature, Firmin se souvient de la question de Jean, mot pour mot : « Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ? », puis : « J’avais cru qu’il parlait de la soupe. » C’est elle qui dit, sans le dire, pourquoi Adrien et Lise ne savent rien.\n\n— Ch. 7 : Karine à la fenêtre, pendant la neige.\n\n— Ch. 8 : Cyril dit « On tient jusqu’au matin », se tait sur les parents, et signe d’un C tremblé.\n\n— Ch. 9 : derrière la vitre, Jean répond à son fils avec les mots de sa femme.\n\n— Ch. 10 : « J’y ai frappé aussi, à ton âge. » Karine laisse le couvercle levé, une deuxième fois.\n\n— Ch. 12 : « Je voulais qu’une fois toute une classe l’écoute, lui. » Le vouvoiement de Jean et Karine sonne double.\n\n— Ch. 14 : le bouton manquant « qui ne datait pas d’hier », et le bouton neuf que Karine avait dans sa poche depuis le début.\n\n— Ch. 16 : Cyril et Karine ne se saluent pas. Le regard de l’écharpe va d’Adrien à Jean, de Jean à la troisième marche, puis à Cyril. « L’an dernier, j’aurais dû attendre. » Karine à Lise, en lui donnant la clé : « Depuis tes six ans », puis « On tient jusqu’au matin ».\n\n— Ch. 17 : la clé passe de la mère à la fille, puis de la sœur au frère. Adrien aurait voulu que ses parents le voient, ce soir-là.\n\n— Ch. 18 : Cyril regarde vers le perron avant de répondre « C’est comme si c’était fait ». Trois coups répondent à ceux de Lise. L’écharpe moutarde de Lise est pliée sur le banc d’Adrien.\n\n— Ch. 18 : « Flocon », le poème de Jean, écrit en janvier pour son propre concours et laissé à Firmin sous la plus petite craie. Dix vers de sept pieds ; il finit sur « à ceux que j’ai toujours vus, / ceux que je n’ai jamais eus, / ceux qui ne l’ont jamais su ». Première lecture : un vieux maître sans enfants parle de ses élèves et d’un flocon qui fond. Après la dernière phrase du livre : il parle de Lise et d’Adrien, qu’il voit chaque jour, qu’il n’a pas élevés (la moufle, la dent, la main dans la neige), et qui ne savent pas. « Il ne verra pas demain » : Lise part le lendemain. Firmin, qui a deviné, le relit deux fois et mouche une bougie déjà éteinte.\n\n— Ch. 19 : Jean, sur le perron à vingt pas, recopie pourtant mot pour mot la phrase de Lise. Le grand C tremblé de Cyril sur le bulletin de Noël. Karine signe là où signent les parents.",
+        "secret": "Adrien et Lise sont frère et sœur, et ce sont les enfants de Jean et de Karine. Aucun des deux ne le sait. Le livre ne le dit jamais, pas même à la dernière page.\n\nLa règle, dite en passant au chapitre 1 : au château, jamais deux enfants de la même famille ; deux du même sang sous ce toit, ce serait trop pour la vieille. C’est pour elle que Jean et Karine ont gardé le secret : ainsi, leurs deux enfants peuvent chacun vivre au château, et personne ne doit savoir qu’ils sont frère et sœur, pas même eux. La seule façon de garder un secret, dit Jean, c’est que personne ne le sache : ils ne l’ont dit ni à Adrien ni à Lise, pour qu’aucun des deux ne puisse le trahir sans le vouloir. C’est pour cela que Lise a grandi dans les cuisines du château, chez Suzon, et Adrien au moulin, chez Cyril, jusqu’à l’âge d’entrer à l’école. Le livre ne dit jamais cette raison.\n\nDehors, de toute façon, c’est un sorcier par maison : un enfant sorcier grandit chez quelqu’un de sa famille qui ne l’est pas, et ses parents ne se nomment pas avant qu’il ait une maison à lui. Un petit qui sait où sont les siens, sa magie y va toute seule, et les casseroles se mettent à marcher.\n\nPourquoi le château fait exception (pour les énigmes et les pages du jeu) : sa magie vient des cent vingt élèves réunis sous le même toit, loin de la vie des gens. C’est pour cela que les portraits parlent, que les bêtes du château sont magiques, que les grimoires volent et que l’escalier n’écoute personne. L’été, sans les élèves, tout s’endort. Mais cette magie a sa limite : deux enfants du même sang sous ce toit, c’est trop pour la vieille. D’où la petite règle. Dehors, au milieu des non-sorciers, c’est un sorcier par maison.\n\nJean et Karine sont mari et femme depuis dix-neuf ans. Ils se sont mariés au village, sans personne de l’école. Au château, chacun a sa chambre, et ils se vouvoient devant tout le monde. Lise est née il y a dix-sept ans. Karine, jeune professeure, l’a confiée à Suzon, la cuisinière, qui n’a posé aucune question : dans les cuisines du château, une petite sorcière passe inaperçue. Adrien est né cinq ans plus tard. Deux petits du même sang dans les mêmes cuisines, la vieille ne l’aurait pas supporté, et quelqu’un aurait fini par compter. Karine l’a donc confié à son frère Cyril, meunier et pas sorcier, au moulin où elle a grandi elle-même et appris à chuchoter son nom. Une nuit de crue, le grand-père, leur père à tous les deux, a tenu la vanne jusqu’au matin, et Cyril, à douze ans, l’a tenue avec lui sans lâcher : c’est pour son courage à lui qu’ils l’ont choisi.\n\nQui le sait : Jean, Karine et Cyril. Suzon sait seulement qu’elle a promis de ne pas demander. Firmin l’a deviné seul, personne ne lui a rien dit. La nuit des six ans de Lise, à quatre heures, il a vu Karine assise au pied du mur des cuisines, les doigts écorchés : c’est elle qui avait répondu trois coups toute la nuit, sans trouver le passage. Il a vu la lumière sous sa porte s’éteindre quand Adrien passait. Il a vu qu’elle savait depuis toujours qu’un bouton manquait à la redingote de Jean. Au printemps, Adrien lui a répété la phrase du grand-père, que Firmin avait déjà entendue dans la bouche de Karine. Il garde tout cela. Le matin du départ, il voit d’où viennent les trois coups qui répondent à Lise, et il le garde aussi. Trois jours après le départ, au conseil de classe, il dit : « D’où venaient les trois coups, je le garde. Ce n’est pas à moi de le dire. » Puis il raconte seulement ce qu’il voit : Jean écrit le dernier, et sur le bulletin d’Adrien il recopie mot pour mot la phrase que Lise a dite à Cyril dans la cour, le matin du départ : « Il n’a pas attendu qu’on parle pour lui. » Le message est arrivé. Enfin, Karine signe les bulletins d’Adrien et de Lise. Les derniers mots du livre sont « là où signent les parents ».\n\nDerrière la vitre, au chapitre 9 (ce que Firmin voit sans entendre ; le livre ne le donne jamais, la famille le retrouvera dans le jeu) :\n\n— Je la veux pas, monsieur. (Adrien pousse la médaille du doigt, la main sur l’écharpe, sans pencher la tête.)\n\n— Pourquoi ? (Jean, les sourcils levés.)\n\n— C’est pas moi qui l’ai gagnée. (Adrien, les yeux sur le plancher.)\n\n— Alors je vous la garde. Le jour où ce sera vous, vous viendrez la chercher. (Jean, doucement, en rangeant la médaille dans sa redingote.)\n\n— Et si c’est jamais ? (Adrien, le menton levé.)\n\n— Jamais, c’est long. (Jean, avec un petit sourire de côté : les mots mêmes de Karine à la rentrée.)\n\nLes signes déjà dans le livre, qu’on ne comprendra qu’après :\n\n— Ch. 1 : la petite règle, dite en passant parmi d’autres : « jamais deux enfants de la même famille ». Celle-là, dit Firmin, est plus vieille que lui.\n\n— Ch. 2 : Lise garde la place derrière elle. Karine regarde l’écharpe de sa propre enfance au cou de son fils, parle du marché du village, puis dit : « Jamais. C’est long, jamais. »\n\n— Ch. 4 : Karine lève la main pour frapper à la porte de la classe, et ne frappe pas.\n\n— Ch. 5 : la lumière sous la porte de Karine s’éteint quand Adrien passe. « La nuit de ses six ans, j’ai tourné dans la vieille jusqu’à quatre heures. Je n’étais pas le seul. »\n\n— Ch. 6 : Jean veut donner à sa fille le seau qu’il a reçu lui-même, puis raye la ligne de son carnet. Gaspard lui demande comment il a tenu trente ans ; Jean : « Un secret, on ne le dit à personne. Pas même à soi. Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ? » Gaspard, qui a failli parler cent fois, répond : « Moi, je savais. C’est tout mon malheur. » Lise rit, et n’y entend que la soupe. Au ch. 19, juste avant la signature, Firmin se souvient de la question de Jean, mot pour mot : « Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ? », puis : « J’avais cru qu’il parlait de la soupe. » C’est elle qui dit, sans le dire, pourquoi Adrien et Lise ne savent rien.\n\n— Ch. 7 : Karine à la fenêtre, pendant la neige.\n\n— Ch. 8 : Cyril dit « On tient jusqu’au matin », se tait sur les parents, et signe d’un C tremblé.\n\n— Ch. 9 : derrière la vitre, Jean répond à son fils avec les mots de sa femme.\n\n— Ch. 10 : « J’y ai frappé aussi, à ton âge. » Karine laisse le couvercle levé, une deuxième fois.\n\n— Ch. 12 : « Je voulais qu’une fois toute une classe l’écoute, lui. » Le vouvoiement de Jean et Karine sonne double.\n\n— Ch. 14 : le bouton manquant « qui ne datait pas d’hier », et le bouton neuf que Karine avait dans sa poche depuis le début.\n\n— Ch. 16 : Cyril et Karine ne se saluent pas. Le regard de l’écharpe va d’Adrien à Jean, de Jean à la troisième marche, puis à Cyril. « L’an dernier, j’aurais dû attendre. » Karine à Lise, en lui donnant la clé : « Depuis tes six ans », puis « On tient jusqu’au matin ».\n\n— Ch. 17 : la clé passe de la mère à la fille, puis de la sœur au frère. Adrien aurait voulu que ses parents le voient, ce soir-là.\n\n— Ch. 18 : Cyril regarde vers le perron avant de répondre « C’est comme si c’était fait ». Trois coups répondent à ceux de Lise. L’écharpe moutarde de Lise est pliée sur le banc d’Adrien.\n\n— Ch. 18 : « Flocon », le poème de Jean, écrit en janvier pour son propre concours et laissé à Firmin sous la plus petite craie. Dix vers de sept pieds ; il finit sur « à ceux que j’ai toujours vus, / ceux que je n’ai jamais eus, / ceux qui ne l’ont jamais su ». Première lecture : un vieux maître sans enfants parle de ses élèves et d’un flocon qui fond. Après la dernière phrase du livre : il parle de Lise et d’Adrien, qu’il voit chaque jour, qu’il n’a pas élevés (la moufle, la dent, la main dans la neige), et qui ne savent pas. « Je le tiens, je n’en dis rien » : il les a tout près, chaque jour, et il se tait ; le dernier vers, « ceux qui ne l’ont jamais su », répond à ce silence. Firmin, qui a deviné, le relit deux fois et mouche une bougie déjà éteinte.\n\n— Ch. 19 : Jean, sur le perron à vingt pas, recopie pourtant mot pour mot la phrase de Lise. Le grand C tremblé de Cyril sur le bulletin de Noël. Karine signe là où signent les parents.",
         "chemin": [
           {
             "n": 1,
@@ -195322,10 +195349,10 @@
             "titre": "Le matin",
             "moment": "juin, à l’aube, le lendemain du bal",
             "par": "conteur",
-            "texte": "Le soleil touche le haut de la tour Comète. Il me reste une bougie, et je ne vais pas la chercher tout de suite.\n\nLes départs, je les ai vus de la cour, avant l’aube, perché sur mon échelle à éteindre les lanternes de l’allée. La directrice et le professeur Jean se tenaient sur le perron, comme pour chaque élève qui s’en va. Un petit est parti en pleurant parce qu’il voulait rester. Un autre, parce qu’il voulait partir plus vite.\n\nVers quatre heures, la charrette de Cyril est revenue du village. Le cheval était blanc de farine jusqu’aux genoux. Cyril en est descendu, le chapeau à la main. Adrien était remonté dire au revoir à l’escalier de l’est. Lise attendait sa calèche, assise sur sa malle. L’école finie, elle s’en allait vivre au milieu des gens, chez les cartographes de la capitale.\n\nElle s’est levée et elle est allée droit au meunier. J’étais à trois pas, au pied de ma lanterne.\n\n— Vous êtes son oncle. Ses parents, vous êtes le seul à les connaître.\n\nCyril a hoché la tête.\n\n— Alors dites-leur. L’an dernier, il était debout à côté de son banc, la bouche ouverte, et rien. Hier soir, devant tout le hall, il a répondu. Avec ses mots à lui, de travers. Il a dit pardon à Suzon, tout seul. Il parle aux escaliers, et ils se taisent pour l’écouter.\n\nElle a repris son souffle.\n\n— Il n’a pas attendu qu’on parle pour lui.\n\nCyril ne disait rien.\n\n— Vous leur direz ?\n\nIl a regardé par-dessus l’épaule de Lise, vers le perron. Il a gardé les yeux là un moment.\n\n— C’est comme si c’était fait.\n\n— On dit ça, au moulin ?\n\n— On dit ça.\n\nAdrien est descendu avec son sac. Il a dit « Tonton », et rien d’autre. Cyril a pris le sac.\n\n— La clé ? a demandé Lise.\n\nAdrien a ouvert la main. Elle était dedans.\n\n— Ne la perds pas.\n\nLa charrette est partie au pas. Adrien ne s’est pas retourné. Il a levé la main et l’a gardée en l’air jusqu’à la grille.\n\nLa calèche de Lise est partie la dernière. Suzon a cassé en deux le premier pain de la fournée. Elle en a tendu la moitié par la portière, et elle a gardé l’autre contre son tablier. Quand les roues ont tourné, Lise a frappé trois coups sur la portière. De quelque part, trois coups ont répondu. Elle a ri, la tête en arrière.\n\n— La vieille !\n\nJ’ai vu d’où ils venaient. Ça, je le garde. La calèche a passé la grille à cinq heures moins le quart.\n\nDans le hall, je ramasse enfin le gant de la directrice, sur la troisième marche, et je le pose devant la porte de son bureau. Les miettes, je les laisse aux souris. Dans la salle de classe, les onze craies dorment sur le bureau du professeur Jean, de la plus longue à la plus courte. Sous la plus petite, il y a une feuille pliée en deux. Dessus, de sa petite écriture penchée : « Firmin ». Dedans, « Flocon », son poème à lui. Il n’est pas barré. Je le lis debout, dans le jour qui monte.\n\nUn flocon fond dans ma main,\n\nil ne verra pas demain.\n\nPas de moufle au feu, le soir,\n\npas de dent dans un mouchoir,\n\npas de main dans ma main nue\n\nquand la neige est revenue.\n\nCe flocon, je l’ai rendu\n\nà ceux que j’ai toujours vus,\n\nceux que je n’ai jamais eus,\n\nceux qui ne l’ont jamais su.\n\nSept pieds à chaque vers : je les ai comptés sur mes doigts, comme lui. Six rimes en « u ». Il est très mauvais. Je le relis quand même, deux fois, et je mouche une bougie qui était déjà éteinte. En bas, il a ajouté une ligne : « Septembre, sept heures moins dix. Restez cinq minutes. » Je le range dans la poche de mon gilet. Sur le banc derrière celui de Lise, au bout, contre le mur, il y a une écharpe moutarde, pliée en quatre, les franges rentrées. Lise n’oublie rien. Je la laisse où elle est. Je frappe trois petits coups sur le mur, à côté. Il sonne plein. Je le savais.\n\nJe monte éteindre la lanterne de la tour Comète. Cent treize marches, la dernière compte. Sur la rampe, l’écharpe violette pend là où Adrien l’a mise. Elle a les yeux fermés. Elle ronfle, tout doucement, et je jurerais que ça rime. Je ne la touche pas. La porte du haut est fermée. Ce qu’il y a derrière, je ne l’ai jamais demandé.\n\nJe redescends au couloir des portraits. Ils dorment tous, la bouche ouverte, sauf un.\n\nCette fois, je lève la tête.\n\nSire Gaspard me regarde. Sa moustache est bien lissée, et son cadre penche encore d’un doigt, depuis décembre. Pour le redresser, il aurait fallu lever les yeux.\n\n— Enfin, dit-il.\n\n— Vous êtes très bien peint.\n\n— On me l’a dit.\n\nJe redresse le cadre. Puis je lève la perche, et le petit chapeau de cuivre descend sur la flamme. D’habitude, je compte jusqu’à deux. Ce matin, je compte jusqu’à dix, lentement, en le regardant.\n\nLa flamme se couche sans faire d’histoires. Un fil de fumée monte tout droit, passe devant la moustache et va se perdre dans le plumet. Il reste la bougie, blanche, un peu tiède, avec sa mèche noire au bout. Ce soir, celle-là, je l’allumerai la première.",
+            "texte": "Le soleil touche le haut de la tour Comète. Il me reste une bougie, et je ne vais pas la chercher tout de suite.\n\nLes départs, je les ai vus de la cour, avant l’aube, perché sur mon échelle à éteindre les lanternes de l’allée. La directrice et le professeur Jean se tenaient sur le perron, comme pour chaque élève qui s’en va. Un petit est parti en pleurant parce qu’il voulait rester. Un autre, parce qu’il voulait partir plus vite.\n\nVers quatre heures, la charrette de Cyril est revenue du village. Le cheval était blanc de farine jusqu’aux genoux. Cyril en est descendu, le chapeau à la main. Adrien était remonté dire au revoir à l’escalier de l’est. Lise attendait sa calèche, assise sur sa malle. L’école finie, elle s’en allait vivre au milieu des gens, chez les cartographes de la capitale.\n\nElle s’est levée et elle est allée droit au meunier. J’étais à trois pas, au pied de ma lanterne.\n\n— Vous êtes son oncle. Ses parents, vous êtes le seul à les connaître.\n\nCyril a hoché la tête.\n\n— Alors dites-leur. L’an dernier, il était debout à côté de son banc, la bouche ouverte, et rien. Hier soir, devant tout le hall, il a répondu. Avec ses mots à lui, de travers. Il a dit pardon à Suzon, tout seul. Il parle aux escaliers, et ils se taisent pour l’écouter.\n\nElle a repris son souffle.\n\n— Il n’a pas attendu qu’on parle pour lui.\n\nCyril ne disait rien.\n\n— Vous leur direz ?\n\nIl a regardé par-dessus l’épaule de Lise, vers le perron. Il a gardé les yeux là un moment.\n\n— C’est comme si c’était fait.\n\n— On dit ça, au moulin ?\n\n— On dit ça.\n\nAdrien est descendu avec son sac. Il a dit « Tonton », et rien d’autre. Cyril a pris le sac.\n\n— La clé ? a demandé Lise.\n\nAdrien a ouvert la main. Elle était dedans.\n\n— Ne la perds pas.\n\nLa charrette est partie au pas. Adrien ne s’est pas retourné. Il a levé la main et l’a gardée en l’air jusqu’à la grille.\n\nLa calèche de Lise est partie la dernière. Suzon a cassé en deux le premier pain de la fournée. Elle en a tendu la moitié par la portière, et elle a gardé l’autre contre son tablier. Quand les roues ont tourné, Lise a frappé trois coups sur la portière. De quelque part, trois coups ont répondu. Elle a ri, la tête en arrière.\n\n— La vieille !\n\nJ’ai vu d’où ils venaient. Ça, je le garde. La calèche a passé la grille à cinq heures moins le quart.\n\nDans le hall, je ramasse enfin le gant de la directrice, sur la troisième marche, et je le pose devant la porte de son bureau. Les miettes, je les laisse aux souris. Dans la salle de classe, les onze craies dorment sur le bureau du professeur Jean, de la plus longue à la plus courte. Sous la plus petite, il y a une feuille pliée en deux. Dessus, de sa petite écriture penchée : « Firmin ». Dedans, « Flocon », son poème à lui. Il n’est pas barré. Je le lis debout, dans le jour qui monte.\n\nUn flocon fond dans ma main,\n\nje le tiens, je n’en dis rien.\n\nPas de moufle au feu, le soir,\n\npas de dent dans un mouchoir,\n\npas de main dans ma main nue\n\nquand la neige est revenue.\n\nCe flocon, je l’ai rendu\n\nà ceux que j’ai toujours vus,\n\nceux que je n’ai jamais eus,\n\nceux qui ne l’ont jamais su.\n\nSept pieds à chaque vers : je les ai comptés sur mes doigts, comme lui. Six rimes en « u ». Il est très mauvais. Je le relis quand même, deux fois, et je mouche une bougie qui était déjà éteinte. En bas, il a ajouté une ligne : « Septembre, sept heures moins dix. Restez cinq minutes. » Je le range dans la poche de mon gilet. Sur le banc derrière celui de Lise, au bout, contre le mur, il y a une écharpe moutarde, pliée en quatre, les franges rentrées. Lise n’oublie rien. Je la laisse où elle est. Je frappe trois petits coups sur le mur, à côté. Il sonne plein. Je le savais.\n\nJe monte éteindre la lanterne de la tour Comète. Cent treize marches, la dernière compte. Sur la rampe, l’écharpe violette pend là où Adrien l’a mise. Elle a les yeux fermés. Elle ronfle, tout doucement, et je jurerais que ça rime. Je ne la touche pas. La porte du haut est fermée. Ce qu’il y a derrière, je ne l’ai jamais demandé.\n\nJe redescends au couloir des portraits. Ils dorment tous, la bouche ouverte, sauf un.\n\nCette fois, je lève la tête.\n\nSire Gaspard me regarde. Sa moustache est bien lissée, et son cadre penche encore d’un doigt, depuis décembre. Pour le redresser, il aurait fallu lever les yeux.\n\n— Enfin, dit-il.\n\n— Vous êtes très bien peint.\n\n— On me l’a dit.\n\nJe redresse le cadre. Puis je lève la perche, et le petit chapeau de cuivre descend sur la flamme. D’habitude, je compte jusqu’à deux. Ce matin, je compte jusqu’à dix, lentement, en le regardant.\n\nLa flamme se couche sans faire d’histoires. Un fil de fumée monte tout droit, passe devant la moustache et va se perdre dans le plumet. Il reste la bougie, blanche, un peu tiède, avec sa mèche noire au bout. Ce soir, celle-là, je l’allumerai la première.",
             "court": "Avant l’aube, dans la cour, Lise a parlé à Cyril, l’oncle d’Adrien. Jean et la directrice étaient sur le perron.\n\n— Dites-le à ses parents. Il n’a pas attendu qu’on parle pour lui.\n\nCyril a regardé vers le perron : « C’est comme si c’était fait. » Lise a frappé trois coups sur la portière, et trois coups ont répondu. Elle a cru que c’était la vieille.\n\nSous la plus petite craie, Jean m’avait laissé « Flocon », son poème : « À ceux que j’ai toujours vus, ceux que je n’ai jamais eus, ceux qui ne l’ont jamais su. » Il est très mauvais.\n\nDevant Gaspard, je lève la tête. « Enfin. » Je compte jusqu’à dix. Ce soir, celle-là, je l’allumerai la première.",
-            "cs": "4259.1wszuud",
-            "t": 1798300080260
+            "cs": "4760.1g78b44",
+            "t": 1798338359955
           },
           {
             "n": 19,
@@ -195664,9 +195691,9 @@
           ],
           "manque": "Après l’aveu de Firmin, Jean ne lui adresse plus un mot ni un geste : il parle au portrait, pas à l’homme qui l’a laissé punir et qui lui pose une bougie chaque matin depuis vingt-deux ans. On attend un instant entre eux deux, au bal ou à l’aube, même muet : Jean qui prend lui-même la bougie, ou qui dit enfin « Firmin » autrement."
         },
-        "maj": "2026-12-26T15:48:00.257Z",
+        "maj": "2026-12-27T02:25:59.953Z",
         "tt": {
-          "secret": 1798300080260,
+          "secret": 1798338359955,
           "chemin": 1798280611413,
           "etoiles": 1798300369586,
           "envies": 1798251909337,
@@ -199733,7 +199760,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2026-12-27T02:24:44.110Z",
+      "maj": "2026-12-27T02:32:09.183Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -271229,6 +271256,2482 @@
         "vues": 2
       },
       "planSig": "LE PLAN DES LIEUX (dessiné avant, il fait foi pour que toutes les pièces raccordent) : cette pièce fait w = 10 m (le long du mur du fond), h = 8 m. Ses portes et fenêtres, à garder EXACTEMENT (et aucune autre porte ni fenêtre) : [{\"type\":\"porte\",\"mur\":3,\"depuis\":4.4,\"largeur\":1.2,\"vers\":\"La galerie est\"},{\"type\":\"fenetre\",\"mur\":2,\"depuis\":5.7,\"largeur\":1.2},{\"type\":\"fenetre\",\"mur\":2,\"depuis\":3.6,\"largeur\":1.2},{\"type\":\"fenetre\",\"mur\":2,\"depuis\":1.5,\"largeur\":1.2},{\"type\":\"fenetre\",\"mur\":4,\"depuis\":5.5,\"largeur\":1.2}]. Si les photos montrent autre chose, c’est le plan qui gagne.",
+      "film": {
+        "fil": [
+          {
+            "qui": "luc",
+            "t": "Message de Claude, pour Luc : c’est la classe du professeur Jean, le premier matin de septembre (chapitre 2), la pièce qu’on voit le plus dans l’histoire. Relis le livre : les onze craies rangées par taille sur son bureau, la bougie neuve, l’encrier, les grimoires qui se cognent doucement au plafond, le soleil qui chauffe les vitres, la carte de botanique. C’est une vraie salle de classe où l’on fait aussi les potions. L’ordre de Jean d’un côté, les traces des élèves de l’autre. La vedette : le bureau de Jean sur son estrade, devant le tableau noir. Garde les meubles à leur place : des énigmes s’y passent déjà.",
+            "q": 1798338288192
+          },
+          {
+            "qui": "ia",
+            "t": "J’ai imaginé la classe à huit heures, un matin clair de fin d’été. Le soleil entre par les trois fenêtres de droite et vient tomber sur le bureau de Jean, sur son estrade, avec l’encrier, le carnet noir et la bougie neuve encore éteinte. Il reste une grande place libre au milieu pour les onze craies. Il y a d’un côté l’ordre du maître, de l’autre la vie des élèves : un plumier, une pomme, une chaise un peu tournée. Dans le coin de gauche, la vieille armoire des potions sent les herbes qui sèchent, et quelques grimoires dorment encore sur les poutres.",
+            "q": 1798338356955
+          },
+          {
+            "qui": "juge",
+            "t": "La pierre claire, le bois chaud des pupitres et le bleu des bannières à l'étoile composent une palette cohérente et crédible d'école de magie, et l'arche de la porte avec son balai posé a un vrai charme. À reprendre : La vedette est noyée : le bureau de Jean n'est pas dans le rayon de soleil. La tache dorée tombe à droite sur le sol, loin de lui, et le bureau reste dans une lumière plate et grise ; Le dehors ne va pas avec l'heure ni avec le plan. Les fenêtres sont blanches et plates, avec un paysage de jour neutre sans soleil bas. Pourtant la lumière chaude arrive de face sur les pupitres, sans que les vitres soient éblouies ni que les montants projettent leur ombre au sol ; Le tableau noir est vide de sens. Ses fausses lignes ondulées répétées ressemblent à un motif de texture, sans craie lisible ni trace du maître méticuleux ; Le bureau est trop neuf et trop nu pour quelqu'un qui enseigne ici depuis toujours. On n'y voit qu'une plume et une bougie minuscules, sans usure, sans livres ni fioles, et l'estrade est vide autour ; La répétition est visible et le désordre est absent. Les pupitres et chaises sont identiques, alignés au cordeau, et les mêmes pommes et livres reviennent d'un plan à l'autre. Rien ne dit cent élèves passés ni des élèves qui reviennent. Les deux capes clonées pendent côte à côte ; La lumière est sans source et plate. Les lanternes sont éteintes et le mur est uniformément éclairé, alors qu'on a le dos aux fenêtres. Il n'y a ni contre-jour, ni ombres portées des chaises, ni chaleur de matin.",
+            "q": 1798338690098,
+            "piece": "la-salle-de-classe-d561ace35d"
+          },
+          {
+            "qui": "ia",
+            "t": "J’ai fait entrer le soleil plus franc par les fenêtres de droite, droit sur le bureau de Jean, et j’ai baissé la clarté du reste pour que la pièce ait des ombres. Les murs sont redevenus d’une pierre plus brune et moins farineuse. J’ai donné au bureau une vraie chaise de maître et quelques registres, en laissant le milieu du plateau libre pour les craies du jeu, et j’ai mis un peu de vie dans les rangs : des pupitres d’usures différentes, des chaises de travers, des grimoires plus visibles aux poutres. Les patères portent maintenant les tabliers des potions plutôt que deux capes jumelles.",
+            "q": 1798338728819
+          }
+        ],
+        "tour": 1,
+        "dem": "Message de Claude, pour Luc : c’est la classe du professeur Jean, le premier matin de septembre (chapitre 2), la pièce qu’on voit le plus dans l’histoire. Relis le livre : les onze craies rangées par taille sur son bureau, la bougie neuve, l’encrier, les grimoires qui se cognent doucement au plafond, le soleil qui chauffe les vitres, la carte de botanique. C’est une vraie salle de classe où l’on fait aussi les potions. L’ordre de Jean d’un côté, les traces des élèves de l’autre. La vedette : le bureau de Jean sur son estrade, devant le tableau noir. Garde les meubles à leur place : des énigmes s’y passent déjà.",
+        "S": {
+          "w": 10,
+          "h": 8,
+          "z": 3.6,
+          "matieres": "Murs en moellons de pierre brun-gris irréguliers, sol en grandes dalles de pierre grise patinée, plafond en planches de bois brun foncé traversé de grosses poutres apparentes.",
+          "legende": "TABLE = pupitre d’écolier rustique en bois brun patiné ; CHAISE = chaise d’écolier en bois brun à dossier à barreaux ; BUREAU = bureau du maître massif en bois brun à panneaux ; ESTRADE = estrade en pierre grise ; MARCHE_ESCALIER = marche en pierre grise devant l’estrade ; TABLEAU_NOIR = grand tableau noir encadré de bois ; BIBLIOTHEQUE = bibliothèque en bois brun pleine de vieux livres reliés rouges et bruns ; ARMOIRE = armoire à deux portes en bois brun ; BANC = banc bas en bois brun ; PATERE_MURALE = planche de bois à crochets de fer avec deux capes bleu nuit suspendues ; BANNIERE = bannière bleu nuit brodée d’une étoile dorée à huit branches sur une tringle de bois ; LANTERNE = lanterne carrée en bois et verre ambré, lumière chaude ; POUTRE = grosse poutre de bois sombre ; FENETRE = fenêtre à petits carreaux en bois avec RIDEAUX de velours bleu nuit ; PORTE = porte en planches de bois brun à poignée de laiton.",
+          "ouvertures": [
+            {
+              "type": "porte",
+              "nom": "PORTE",
+              "mur": 3,
+              "depuis": 4.4,
+              "largeur": 1.2,
+              "hauteur": 2.1,
+              "bas": 0,
+              "saillie": 0.06
+            },
+            {
+              "type": "fenetre",
+              "nom": "FENETRE",
+              "mur": 2,
+              "depuis": 1.5,
+              "largeur": 1.2,
+              "hauteur": 1.6,
+              "bas": 0.9,
+              "saillie": 0.06
+            },
+            {
+              "type": "fenetre",
+              "nom": "FENETRE",
+              "mur": 2,
+              "depuis": 3.6,
+              "largeur": 1.2,
+              "hauteur": 1.6,
+              "bas": 0.9,
+              "saillie": 0.06
+            },
+            {
+              "type": "fenetre",
+              "nom": "FENETRE",
+              "mur": 2,
+              "depuis": 5.7,
+              "largeur": 1.2,
+              "hauteur": 1.6,
+              "bas": 0.9,
+              "saillie": 0.06
+            },
+            {
+              "type": "fenetre",
+              "nom": "FENETRE",
+              "mur": 4,
+              "depuis": 5.5,
+              "largeur": 1.2,
+              "hauteur": 1.6,
+              "bas": 0.9,
+              "saillie": 0.06
+            },
+            {
+              "type": "tableau",
+              "nom": "TABLEAU_NOIR",
+              "mur": 1,
+              "depuis": 3.4,
+              "largeur": 3.2,
+              "hauteur": 1.2,
+              "bas": 1.2,
+              "saillie": 0.05
+            },
+            {
+              "type": "autre",
+              "nom": "BANNIERE",
+              "mur": 1,
+              "depuis": 7.6,
+              "largeur": 0.6,
+              "hauteur": 0.9,
+              "bas": 1.6,
+              "saillie": 0.03
+            },
+            {
+              "type": "autre",
+              "nom": "BANNIERE",
+              "mur": 2,
+              "depuis": 0.5,
+              "largeur": 0.6,
+              "hauteur": 0.9,
+              "bas": 1.6,
+              "saillie": 0.03
+            },
+            {
+              "type": "autre",
+              "nom": "BANNIERE",
+              "mur": 2,
+              "depuis": 7,
+              "largeur": 0.6,
+              "hauteur": 0.9,
+              "bas": 1.6,
+              "saillie": 0.03
+            },
+            {
+              "type": "autre",
+              "nom": "BANNIERE",
+              "mur": 3,
+              "depuis": 2.6,
+              "largeur": 0.6,
+              "hauteur": 0.9,
+              "bas": 1.4,
+              "saillie": 0.03
+            },
+            {
+              "type": "autre",
+              "nom": "BANNIERE",
+              "mur": 4,
+              "depuis": 2.1,
+              "largeur": 0.6,
+              "hauteur": 0.9,
+              "bas": 1.6,
+              "saillie": 0.03
+            },
+            {
+              "type": "autre",
+              "nom": "PATERE_MURALE",
+              "mur": 4,
+              "depuis": 0.7,
+              "largeur": 1,
+              "hauteur": 0.8,
+              "bas": 0.9,
+              "saillie": 0.15
+            }
+          ],
+          "meubles": [
+            {
+              "type": "bloc",
+              "nom": "ESTRADE",
+              "x": 1.8,
+              "y": 0,
+              "l": 6.4,
+              "p": 1.8,
+              "t": 0.36,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "bloc",
+              "nom": "MARCHE_ESCALIER",
+              "x": 1.8,
+              "y": 1.8,
+              "l": 6.4,
+              "p": 0.35,
+              "t": 0.18,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "bureau",
+              "nom": "BUREAU",
+              "x": 4.2,
+              "y": 0.5,
+              "l": 1.6,
+              "p": 0.7,
+              "t": 0.8,
+              "z": 0.36,
+              "face": "S"
+            },
+            {
+              "type": "bloc",
+              "nom": "BIBLIOTHEQUE",
+              "x": 0.5,
+              "y": 0,
+              "l": 1,
+              "p": 0.35,
+              "t": 2,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "bloc",
+              "nom": "BIBLIOTHEQUE",
+              "x": 0,
+              "y": 2.7,
+              "l": 0.35,
+              "p": 0.9,
+              "t": 2,
+              "z": 0,
+              "face": "E"
+            },
+            {
+              "type": "bloc",
+              "nom": "ARMOIRE",
+              "x": 0,
+              "y": 3.9,
+              "l": 0.6,
+              "p": 1.2,
+              "t": 2.1,
+              "z": 0,
+              "face": "E"
+            },
+            {
+              "type": "banc",
+              "nom": "BANC",
+              "x": 0,
+              "y": 6.2,
+              "l": 0.4,
+              "p": 1.2,
+              "t": 0.45,
+              "z": 0,
+              "face": "E"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 1.4,
+              "y": 2.9,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 2.7,
+              "y": 2.9,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 6.1,
+              "y": 2.9,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 7.4,
+              "y": 2.9,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 1.4,
+              "y": 4.4,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 2.7,
+              "y": 4.4,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 6.1,
+              "y": 4.4,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 7.4,
+              "y": 4.4,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 1.4,
+              "y": 5.9,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 2.7,
+              "y": 5.9,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 6.1,
+              "y": 5.9,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "table",
+              "nom": "TABLE",
+              "x": 7.4,
+              "y": 5.9,
+              "l": 1.2,
+              "p": 0.6,
+              "t": 0.75,
+              "z": 0,
+              "face": "S"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 1.5,
+              "y": 3.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 2.08,
+              "y": 3.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 2.8,
+              "y": 3.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 3.38,
+              "y": 3.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 6.2,
+              "y": 3.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 6.78,
+              "y": 3.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 7.5,
+              "y": 3.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 8.08,
+              "y": 3.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 1.5,
+              "y": 5.05,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 2.08,
+              "y": 5.05,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 2.8,
+              "y": 5.05,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 3.38,
+              "y": 5.05,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 6.2,
+              "y": 5.05,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 6.78,
+              "y": 5.05,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 7.5,
+              "y": 5.05,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 8.08,
+              "y": 5.05,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 1.5,
+              "y": 6.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 2.08,
+              "y": 6.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 2.8,
+              "y": 6.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 3.38,
+              "y": 6.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 6.2,
+              "y": 6.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 6.78,
+              "y": 6.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 7.5,
+              "y": 6.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "chaise",
+              "nom": "CHAISE",
+              "x": 8.08,
+              "y": 6.55,
+              "l": 0.42,
+              "p": 0.42,
+              "t": 0.9,
+              "z": 0,
+              "face": "N"
+            },
+            {
+              "type": "suspension",
+              "nom": "LANTERNE",
+              "x": 2.85,
+              "y": 2.35,
+              "l": 0.3,
+              "p": 0.3,
+              "t": 0.45,
+              "z": 2.6,
+              "face": "S"
+            },
+            {
+              "type": "suspension",
+              "nom": "LANTERNE",
+              "x": 6.85,
+              "y": 2.35,
+              "l": 0.3,
+              "p": 0.3,
+              "t": 0.45,
+              "z": 2.6,
+              "face": "S"
+            },
+            {
+              "type": "suspension",
+              "nom": "LANTERNE",
+              "x": 2.85,
+              "y": 5.55,
+              "l": 0.3,
+              "p": 0.3,
+              "t": 0.45,
+              "z": 2.6,
+              "face": "S"
+            },
+            {
+              "type": "suspension",
+              "nom": "LANTERNE",
+              "x": 6.85,
+              "y": 5.55,
+              "l": 0.3,
+              "p": 0.3,
+              "t": 0.45,
+              "z": 2.6,
+              "face": "S"
+            },
+            {
+              "type": "poutre",
+              "nom": "POUTRE",
+              "x": 0,
+              "y": 1.5,
+              "l": 10,
+              "p": 0.25,
+              "t": 0.25,
+              "z": 3.35,
+              "face": "S"
+            },
+            {
+              "type": "poutre",
+              "nom": "POUTRE",
+              "x": 0,
+              "y": 3.1,
+              "l": 10,
+              "p": 0.25,
+              "t": 0.25,
+              "z": 3.35,
+              "face": "S"
+            },
+            {
+              "type": "poutre",
+              "nom": "POUTRE",
+              "x": 0,
+              "y": 4.7,
+              "l": 10,
+              "p": 0.25,
+              "t": 0.25,
+              "z": 3.35,
+              "face": "S"
+            },
+            {
+              "type": "poutre",
+              "nom": "POUTRE",
+              "x": 0,
+              "y": 6.3,
+              "l": 10,
+              "p": 0.25,
+              "t": 0.25,
+              "z": 3.35,
+              "face": "S"
+            },
+            {
+              "type": "chaise",
+              "face": "S",
+              "z": 0.36,
+              "nom": "CHAISE",
+              "x": 4.8,
+              "y": 0.05,
+              "l": 0.45,
+              "p": 0.45,
+              "t": 1
+            }
+          ],
+          "nom": "La salle de classe",
+          "note": "Il a fallu choisir parmi des photos qui se contredisent, et j’ai suivi le plan : une seule porte, au milieu du mur sud. Les portes vues dans les coins sur les photos 2 et 4 sont supprimées, et l’allée centrale qui mène à cette porte reste entièrement dégagée. Le mur est garde trois fenêtres et le mur ouest une seule, près de l’estrade. La patère, montrée sur deux murs différents, n’est mise qu’une fois, sur le mur ouest près du coin sud, avec le banc dessous. Les petits objets posés sur le bureau et les tables sont retirés. Les pupitres forment deux blocs de 2 × 3 tables de part et d’autre de l’allée, avec leurs chaises tournées vers le tableau.",
+          "vues": 2
+        },
+        "fiche": {
+          "titre": "La salle de classe du professeur Jean, premier matin de septembre",
+          "intention": {
+            "qui": "Le professeur Jean, qui enseigne ici depuis toujours les charmes le matin et les potions l’après-midi ; cent élèves y ont usé les pupitres avant ceux de cette année.",
+            "quand": "Le premier matin de septembre, vers huit heures, juste avant la cloche ; le soleil chauffe déjà les vitres.",
+            "ressentir": "Une rentrée tiède et dorée : l’ordre calme d’un maître méticuleux, la poussière de craie dans le rayon, et le léger désordre des élèves qui reviennent.",
+            "vedette": "Le bureau de Jean sur son estrade, devant le tableau noir, pris dans le rayon de soleil."
+          },
+          "moment": "matin",
+          "temps": "clair",
+          "saison": "ete",
+          "dehors": [
+            "jardin",
+            "parc"
+          ],
+          "etage": 1,
+          "murs": {
+            "sorte": "moellons",
+            "tons": [
+              "#6e6253",
+              "#7d705f",
+              "#5f564b",
+              "#887a68",
+              "#736653"
+            ],
+            "joint": "#968a76",
+            "voile": {
+              "coul": "#e8e2d4",
+              "force": 0.08
+            },
+            "usure": 1
+          },
+          "sol": {
+            "sorte": "dalles",
+            "tons": [
+              "#8c8a84",
+              "#7d7b75",
+              "#9a968e",
+              "#85827a"
+            ],
+            "joint": "#5e5b55"
+          },
+          "plafond": {
+            "sorte": "planches",
+            "tons": [
+              "#4a3628",
+              "#3e2e22"
+            ]
+          },
+          "meubles": {
+            "BUREAU": {
+              "modele": "panneaux",
+              "bois": "noyer",
+              "cuir": "#3f4a3a",
+              "usure": 1
+            },
+            "ESTRADE": {
+              "matiere": "pierre",
+              "pierre": "#8e8b84",
+              "usure": 2
+            },
+            "MARCHE_ESCALIER": {
+              "matiere": "pierre",
+              "pierre": "#8e8b84",
+              "usure": 2
+            },
+            "TABLEAU_NOIR": {
+              "bois": "noyer",
+              "usure": 1
+            },
+            "TABLE": {
+              "modele": "ecolier",
+              "bois": "chene_clair",
+              "usure": 2
+            },
+            "CHAISE": {
+              "modele": "barreaux",
+              "assise": "bois",
+              "bois": "chaise",
+              "usure": 2
+            },
+            "CHAISE-10": {
+              "rot": 14
+            },
+            "CHAISE-19": {
+              "rot": -18
+            },
+            "CHAISE-6": {
+              "rot": 8
+            },
+            "BIBLIOTHEQUE-1": {
+              "modele": "ouverte",
+              "contenu": "livres",
+              "bois": "noyer_clair",
+              "usure": 1
+            },
+            "BIBLIOTHEQUE-2": {
+              "modele": "fermee",
+              "contenu": [
+                "bocaux",
+                "livres"
+              ],
+              "bois": "noyer_clair",
+              "usure": 1
+            },
+            "ARMOIRE": {
+              "bois": "chene",
+              "usure": 2
+            },
+            "BANC": {
+              "bois": "pin",
+              "usure": 2
+            },
+            "PATERE_MURALE": {
+              "accroche": "tablier",
+              "tissu": "#b8ab8e:lin",
+              "bois": "noyer"
+            },
+            "BANNIERE": {
+              "tissu": "#1f2a44:velours",
+              "motif": "etoile",
+              "fil": "#b0905a"
+            },
+            "LANTERNE": {
+              "forme": "carree",
+              "allumee": false,
+              "metal": "fer_noir",
+              "coul": "#c89a4a"
+            },
+            "POUTRE": {
+              "bois": "poutre",
+              "usure": 1
+            },
+            "FENETRE": {
+              "forme": "droite",
+              "carreaux": "petits",
+              "encadrement": "pierre",
+              "pierre": "#8a8478",
+              "bois": "chene"
+            },
+            "RIDEAUX": {
+              "etat": "ouverts",
+              "tissu": "#1f2a44:velours",
+              "longueur": "sol"
+            },
+            "RIDEAUX-2": {
+              "etat": "ouverts",
+              "tissu": "#1f2a44:velours",
+              "longueur": "sol"
+            },
+            "RIDEAUX-3": {
+              "etat": "ouverts",
+              "tissu": "#1f2a44:velours",
+              "longueur": "sol"
+            },
+            "RIDEAUX-4": {
+              "etat": "ouverts",
+              "tissu": "#1f2a44:velours",
+              "longueur": "sol"
+            },
+            "PORTE": {
+              "porte": "planches",
+              "etat": "fermee",
+              "forme": "cintree",
+              "encadrement": "pierre",
+              "pierre": "#8a8478",
+              "bois": "chene",
+              "usure": 2
+            },
+            "CHAISE-25": {
+              "modele": "echelle",
+              "assise": "paille",
+              "bois": "noyer",
+              "usure": 2,
+              "rot": -8
+            },
+            "TABLE-2": {
+              "bois": "chene",
+              "usure": 1
+            },
+            "TABLE-5": {
+              "bois": "chene",
+              "usure": 2
+            },
+            "TABLE-8": {
+              "bois": "chene",
+              "usure": 1
+            },
+            "TABLE-12": {
+              "bois": "chene",
+              "usure": 2
+            },
+            "TABLE-9": {
+              "rot": 2
+            },
+            "CHAISE-3": {
+              "rot": -10
+            },
+            "CHAISE-14": {
+              "rot": 20
+            },
+            "CHAISE-22": {
+              "rot": -12
+            },
+            "CHAISE-16": {
+              "rot": 6
+            }
+          },
+          "lumieres": [
+            {
+              "source": "SOLEIL",
+              "force": 1.8,
+              "coul": "#ffd49a",
+              "mur": 2,
+              "vers": "BUREAU"
+            },
+            {
+              "source": "FENETRE",
+              "force": 0.6
+            },
+            {
+              "source": "aide",
+              "force": 0.5,
+              "pour": [
+                "BIBLIOTHEQUE-1"
+              ]
+            },
+            {
+              "source": "aide",
+              "force": 0.5,
+              "pour": [
+                "ARMOIRE"
+              ]
+            },
+            {
+              "source": "fond",
+              "force": 0.35
+            }
+          ],
+          "vie": [
+            {
+              "objet": "plume_et_encrier",
+              "sur": "BUREAU",
+              "ou": [
+                0.82,
+                0.3
+              ]
+            },
+            {
+              "objet": "carnet",
+              "sur": "BUREAU",
+              "ou": [
+                0.68,
+                0.62
+              ],
+              "rot": 4,
+              "coul": "#1c1a18"
+            },
+            {
+              "objet": "bougie",
+              "sur": "BUREAU",
+              "ou": [
+                0.3,
+                0.68
+              ],
+              "eteinte": true
+            },
+            {
+              "objet": "feuilles",
+              "sur": "BUREAU",
+              "ou": [
+                0.92,
+                0.72
+              ],
+              "n": 2
+            },
+            {
+              "objet": "pile_de_livres",
+              "sur": "POUTRE-1",
+              "ou": [
+                0.35,
+                0.5
+              ],
+              "n": 2,
+              "rot": 18
+            },
+            {
+              "objet": "livre",
+              "sur": "POUTRE-2",
+              "ou": [
+                0.62,
+                0.5
+              ],
+              "rot": -25
+            },
+            {
+              "objet": "livre_ouvert",
+              "sur": "POUTRE-3",
+              "ou": [
+                0.45,
+                0.5
+              ],
+              "rot": 30
+            },
+            {
+              "objet": "livre",
+              "sur": "POUTRE-2",
+              "ou": [
+                0.22,
+                0.5
+              ],
+              "rot": 40
+            },
+            {
+              "objet": "herbes_sechees",
+              "sur": "MUR-4",
+              "pres": "ARMOIRE",
+              "n": 3
+            },
+            {
+              "objet": "mortier",
+              "sur": "BANC",
+              "ou": [
+                0.5,
+                0.3
+              ]
+            },
+            {
+              "objet": "panier",
+              "sur": "BANC",
+              "ou": [
+                0.5,
+                0.75
+              ],
+              "dedans": "pommes"
+            },
+            {
+              "objet": "bocaux",
+              "sur": "BIBLIOTHEQUE-2",
+              "n": 4,
+              "niveau": "haut"
+            },
+            {
+              "objet": "toile_d_araignee",
+              "sur": "MUR-4",
+              "ou": [
+                0.05,
+                0
+              ]
+            },
+            {
+              "objet": "plumier",
+              "sur": "TABLE-1",
+              "ou": [
+                0.3,
+                0.3
+              ]
+            },
+            {
+              "objet": "livre",
+              "sur": "TABLE-1",
+              "ou": [
+                0.7,
+                0.4
+              ],
+              "rot": 8
+            },
+            {
+              "objet": "pommes",
+              "sur": "TABLE-6",
+              "ou": [
+                0.8,
+                0.3
+              ],
+              "n": 1
+            },
+            {
+              "objet": "feuilles",
+              "sur": "TABLE-6",
+              "ou": [
+                0.35,
+                0.5
+              ],
+              "n": 1
+            },
+            {
+              "objet": "livre",
+              "sur": "TABLE-7",
+              "ou": [
+                0.25,
+                0.4
+              ],
+              "rot": -12
+            },
+            {
+              "objet": "plumier",
+              "sur": "TABLE-10",
+              "ou": [
+                0.6,
+                0.35
+              ]
+            },
+            {
+              "objet": "feuilles",
+              "sur": "SOL",
+              "pres": "TABLE-7",
+              "n": 1
+            },
+            {
+              "objet": "pile_de_livres",
+              "sur": "TABLE-11",
+              "ou": [
+                0.2,
+                0.3
+              ],
+              "n": 2
+            },
+            {
+              "objet": "balai",
+              "sur": "SOL",
+              "pres": "PORTE"
+            },
+            {
+              "objet": "besace",
+              "sur": "MUR-3",
+              "ou": [
+                0.8,
+                0.45
+              ]
+            },
+            {
+              "objet": "pile_de_livres",
+              "sur": "BUREAU",
+              "ou": [
+                0.08,
+                0.22
+              ],
+              "n": 4,
+              "taille": 1.2
+            },
+            {
+              "objet": "sablier",
+              "sur": "BUREAU",
+              "ou": [
+                0.96,
+                0.2
+              ]
+            },
+            {
+              "objet": "cadre",
+              "sur": "MUR-1",
+              "ou": [
+                0.22,
+                0.4
+              ],
+              "taille": 1.6,
+              "sujet": "nature",
+              "numero": 12,
+              "bois": "noyer"
+            },
+            {
+              "objet": "fioles",
+              "sur": "BIBLIOTHEQUE-2",
+              "n": 3,
+              "niveau": 2,
+              "coul": "#8a7a3a"
+            },
+            {
+              "objet": "pile_de_livres",
+              "sur": "POUTRE-4",
+              "ou": [
+                0.7,
+                0.5
+              ],
+              "n": 2,
+              "rot": -15,
+              "taille": 1.3
+            },
+            {
+              "objet": "livre",
+              "sur": "POUTRE-1",
+              "ou": [
+                0.75,
+                0.5
+              ],
+              "rot": 22,
+              "taille": 1.3
+            },
+            {
+              "objet": "feuilles",
+              "sur": "SOL",
+              "pres": "TABLE-10",
+              "n": 1
+            },
+            {
+              "objet": "tablier",
+              "sur": "MUR-4",
+              "pres": "PATERE_MURALE",
+              "coul": "#9e8f74"
+            }
+          ],
+          "vues": {
+            "1": {
+              "x": 5,
+              "y": 5.2,
+              "z": 1.6,
+              "dir": 0,
+              "p": -5,
+              "fov": 66,
+              "vedette": "BUREAU"
+            },
+            "2": {
+              "x": 4.5,
+              "y": 4.1,
+              "z": 1.6,
+              "dir": 90,
+              "p": -3,
+              "fov": 70,
+              "vedette": "FENETRE-2"
+            },
+            "3": {
+              "x": 5,
+              "y": 2.5,
+              "z": 1.6,
+              "dir": 180,
+              "p": -5,
+              "fov": 70,
+              "vedette": "PORTE"
+            },
+            "4": {
+              "x": 5.3,
+              "y": 4.5,
+              "z": 1.6,
+              "dir": 270,
+              "p": -4,
+              "fov": 70,
+              "vedette": "ARMOIRE"
+            },
+            "libre-1": {
+              "x": 7.2,
+              "y": 2.6,
+              "z": 1.7,
+              "dir": 309,
+              "p": -12,
+              "fov": 60,
+              "vedette": "BUREAU"
+            },
+            "pano": {
+              "x": 5,
+              "y": 4.2,
+              "z": 1.6
+            }
+          },
+          "image": {
+            "expo": 1.8,
+            "sat": 0.94
+          }
+        },
+        "job": {
+          "id": "462c31c06e66",
+          "piece": "la-salle-de-classe-fb0c1a7a87",
+          "vues": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "final": false,
+          "q": 1798338729120
+        },
+        "vu": "la-salle-de-classe-fb0c1a7a87",
+        "note": 5,
+        "avant": [
+          {
+            "S": {
+              "w": 10,
+              "h": 8,
+              "z": 3.6,
+              "matieres": "Murs en moellons de pierre brun-gris irréguliers, sol en grandes dalles de pierre grise patinée, plafond en planches de bois brun foncé traversé de grosses poutres apparentes.",
+              "legende": "TABLE = pupitre d’écolier rustique en bois brun patiné ; CHAISE = chaise d’écolier en bois brun à dossier à barreaux ; BUREAU = bureau du maître massif en bois brun à panneaux ; ESTRADE = estrade en pierre grise ; MARCHE_ESCALIER = marche en pierre grise devant l’estrade ; TABLEAU_NOIR = grand tableau noir encadré de bois ; BIBLIOTHEQUE = bibliothèque en bois brun pleine de vieux livres reliés rouges et bruns ; ARMOIRE = armoire à deux portes en bois brun ; BANC = banc bas en bois brun ; PATERE_MURALE = planche de bois à crochets de fer avec deux capes bleu nuit suspendues ; BANNIERE = bannière bleu nuit brodée d’une étoile dorée à huit branches sur une tringle de bois ; LANTERNE = lanterne carrée en bois et verre ambré, lumière chaude ; POUTRE = grosse poutre de bois sombre ; FENETRE = fenêtre à petits carreaux en bois avec RIDEAUX de velours bleu nuit ; PORTE = porte en planches de bois brun à poignée de laiton.",
+              "ouvertures": [
+                {
+                  "type": "porte",
+                  "nom": "PORTE",
+                  "mur": 3,
+                  "depuis": 4.4,
+                  "largeur": 1.2,
+                  "hauteur": 2.1,
+                  "bas": 0,
+                  "saillie": 0.06
+                },
+                {
+                  "type": "fenetre",
+                  "nom": "FENETRE",
+                  "mur": 2,
+                  "depuis": 1.5,
+                  "largeur": 1.2,
+                  "hauteur": 1.6,
+                  "bas": 0.9,
+                  "saillie": 0.06
+                },
+                {
+                  "type": "fenetre",
+                  "nom": "FENETRE",
+                  "mur": 2,
+                  "depuis": 3.6,
+                  "largeur": 1.2,
+                  "hauteur": 1.6,
+                  "bas": 0.9,
+                  "saillie": 0.06
+                },
+                {
+                  "type": "fenetre",
+                  "nom": "FENETRE",
+                  "mur": 2,
+                  "depuis": 5.7,
+                  "largeur": 1.2,
+                  "hauteur": 1.6,
+                  "bas": 0.9,
+                  "saillie": 0.06
+                },
+                {
+                  "type": "fenetre",
+                  "nom": "FENETRE",
+                  "mur": 4,
+                  "depuis": 5.5,
+                  "largeur": 1.2,
+                  "hauteur": 1.6,
+                  "bas": 0.9,
+                  "saillie": 0.06
+                },
+                {
+                  "type": "tableau",
+                  "nom": "TABLEAU_NOIR",
+                  "mur": 1,
+                  "depuis": 3.4,
+                  "largeur": 3.2,
+                  "hauteur": 1.2,
+                  "bas": 1.2,
+                  "saillie": 0.05
+                },
+                {
+                  "type": "autre",
+                  "nom": "BANNIERE",
+                  "mur": 1,
+                  "depuis": 7.6,
+                  "largeur": 0.6,
+                  "hauteur": 0.9,
+                  "bas": 1.6,
+                  "saillie": 0.03
+                },
+                {
+                  "type": "autre",
+                  "nom": "BANNIERE",
+                  "mur": 2,
+                  "depuis": 0.5,
+                  "largeur": 0.6,
+                  "hauteur": 0.9,
+                  "bas": 1.6,
+                  "saillie": 0.03
+                },
+                {
+                  "type": "autre",
+                  "nom": "BANNIERE",
+                  "mur": 2,
+                  "depuis": 7,
+                  "largeur": 0.6,
+                  "hauteur": 0.9,
+                  "bas": 1.6,
+                  "saillie": 0.03
+                },
+                {
+                  "type": "autre",
+                  "nom": "BANNIERE",
+                  "mur": 3,
+                  "depuis": 2.6,
+                  "largeur": 0.6,
+                  "hauteur": 0.9,
+                  "bas": 1.4,
+                  "saillie": 0.03
+                },
+                {
+                  "type": "autre",
+                  "nom": "BANNIERE",
+                  "mur": 4,
+                  "depuis": 2.1,
+                  "largeur": 0.6,
+                  "hauteur": 0.9,
+                  "bas": 1.6,
+                  "saillie": 0.03
+                },
+                {
+                  "type": "autre",
+                  "nom": "PATERE_MURALE",
+                  "mur": 4,
+                  "depuis": 0.7,
+                  "largeur": 1,
+                  "hauteur": 0.8,
+                  "bas": 0.9,
+                  "saillie": 0.15
+                }
+              ],
+              "meubles": [
+                {
+                  "type": "bloc",
+                  "nom": "ESTRADE",
+                  "x": 1.8,
+                  "y": 0,
+                  "l": 6.4,
+                  "p": 1.8,
+                  "t": 0.36,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "bloc",
+                  "nom": "MARCHE_ESCALIER",
+                  "x": 1.8,
+                  "y": 1.8,
+                  "l": 6.4,
+                  "p": 0.35,
+                  "t": 0.18,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "bureau",
+                  "nom": "BUREAU",
+                  "x": 4.2,
+                  "y": 0.5,
+                  "l": 1.6,
+                  "p": 0.7,
+                  "t": 0.8,
+                  "z": 0.36,
+                  "face": "S"
+                },
+                {
+                  "type": "bloc",
+                  "nom": "BIBLIOTHEQUE",
+                  "x": 0.5,
+                  "y": 0,
+                  "l": 1,
+                  "p": 0.35,
+                  "t": 2,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "bloc",
+                  "nom": "BIBLIOTHEQUE",
+                  "x": 0,
+                  "y": 2.7,
+                  "l": 0.35,
+                  "p": 0.9,
+                  "t": 2,
+                  "z": 0,
+                  "face": "E"
+                },
+                {
+                  "type": "bloc",
+                  "nom": "ARMOIRE",
+                  "x": 0,
+                  "y": 3.9,
+                  "l": 0.6,
+                  "p": 1.2,
+                  "t": 2.1,
+                  "z": 0,
+                  "face": "E"
+                },
+                {
+                  "type": "banc",
+                  "nom": "BANC",
+                  "x": 0,
+                  "y": 6.2,
+                  "l": 0.4,
+                  "p": 1.2,
+                  "t": 0.45,
+                  "z": 0,
+                  "face": "E"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 1.4,
+                  "y": 2.9,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 2.7,
+                  "y": 2.9,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 6.1,
+                  "y": 2.9,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 7.4,
+                  "y": 2.9,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 1.4,
+                  "y": 4.4,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 2.7,
+                  "y": 4.4,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 6.1,
+                  "y": 4.4,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 7.4,
+                  "y": 4.4,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 1.4,
+                  "y": 5.9,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 2.7,
+                  "y": 5.9,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 6.1,
+                  "y": 5.9,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "table",
+                  "nom": "TABLE",
+                  "x": 7.4,
+                  "y": 5.9,
+                  "l": 1.2,
+                  "p": 0.6,
+                  "t": 0.75,
+                  "z": 0,
+                  "face": "S"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 1.5,
+                  "y": 3.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 2.08,
+                  "y": 3.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 2.8,
+                  "y": 3.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 3.38,
+                  "y": 3.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 6.2,
+                  "y": 3.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 6.78,
+                  "y": 3.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 7.5,
+                  "y": 3.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 8.08,
+                  "y": 3.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 1.5,
+                  "y": 5.05,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 2.08,
+                  "y": 5.05,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 2.8,
+                  "y": 5.05,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 3.38,
+                  "y": 5.05,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 6.2,
+                  "y": 5.05,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 6.78,
+                  "y": 5.05,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 7.5,
+                  "y": 5.05,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 8.08,
+                  "y": 5.05,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 1.5,
+                  "y": 6.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 2.08,
+                  "y": 6.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 2.8,
+                  "y": 6.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 3.38,
+                  "y": 6.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 6.2,
+                  "y": 6.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 6.78,
+                  "y": 6.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 7.5,
+                  "y": 6.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "chaise",
+                  "nom": "CHAISE",
+                  "x": 8.08,
+                  "y": 6.55,
+                  "l": 0.42,
+                  "p": 0.42,
+                  "t": 0.9,
+                  "z": 0,
+                  "face": "N"
+                },
+                {
+                  "type": "suspension",
+                  "nom": "LANTERNE",
+                  "x": 2.85,
+                  "y": 2.35,
+                  "l": 0.3,
+                  "p": 0.3,
+                  "t": 0.45,
+                  "z": 2.6,
+                  "face": "S"
+                },
+                {
+                  "type": "suspension",
+                  "nom": "LANTERNE",
+                  "x": 6.85,
+                  "y": 2.35,
+                  "l": 0.3,
+                  "p": 0.3,
+                  "t": 0.45,
+                  "z": 2.6,
+                  "face": "S"
+                },
+                {
+                  "type": "suspension",
+                  "nom": "LANTERNE",
+                  "x": 2.85,
+                  "y": 5.55,
+                  "l": 0.3,
+                  "p": 0.3,
+                  "t": 0.45,
+                  "z": 2.6,
+                  "face": "S"
+                },
+                {
+                  "type": "suspension",
+                  "nom": "LANTERNE",
+                  "x": 6.85,
+                  "y": 5.55,
+                  "l": 0.3,
+                  "p": 0.3,
+                  "t": 0.45,
+                  "z": 2.6,
+                  "face": "S"
+                },
+                {
+                  "type": "poutre",
+                  "nom": "POUTRE",
+                  "x": 0,
+                  "y": 1.5,
+                  "l": 10,
+                  "p": 0.25,
+                  "t": 0.25,
+                  "z": 3.35,
+                  "face": "S"
+                },
+                {
+                  "type": "poutre",
+                  "nom": "POUTRE",
+                  "x": 0,
+                  "y": 3.1,
+                  "l": 10,
+                  "p": 0.25,
+                  "t": 0.25,
+                  "z": 3.35,
+                  "face": "S"
+                },
+                {
+                  "type": "poutre",
+                  "nom": "POUTRE",
+                  "x": 0,
+                  "y": 4.7,
+                  "l": 10,
+                  "p": 0.25,
+                  "t": 0.25,
+                  "z": 3.35,
+                  "face": "S"
+                },
+                {
+                  "type": "poutre",
+                  "nom": "POUTRE",
+                  "x": 0,
+                  "y": 6.3,
+                  "l": 10,
+                  "p": 0.25,
+                  "t": 0.25,
+                  "z": 3.35,
+                  "face": "S"
+                }
+              ],
+              "nom": "La salle de classe",
+              "note": "Il a fallu choisir parmi des photos qui se contredisent, et j’ai suivi le plan : une seule porte, au milieu du mur sud. Les portes vues dans les coins sur les photos 2 et 4 sont supprimées, et l’allée centrale qui mène à cette porte reste entièrement dégagée. Le mur est garde trois fenêtres et le mur ouest une seule, près de l’estrade. La patère, montrée sur deux murs différents, n’est mise qu’une fois, sur le mur ouest près du coin sud, avec le banc dessous. Les petits objets posés sur le bureau et les tables sont retirés. Les pupitres forment deux blocs de 2 × 3 tables de part et d’autre de l’allée, avec leurs chaises tournées vers le tableau.",
+              "vues": 2
+            },
+            "fiche": {
+              "titre": "La salle de classe du professeur Jean, premier matin de septembre",
+              "intention": {
+                "qui": "Le professeur Jean, qui enseigne ici depuis toujours les charmes le matin et les potions l’après-midi ; cent élèves y ont usé les pupitres avant ceux de cette année.",
+                "quand": "Le premier matin de septembre, vers huit heures, juste avant la cloche ; le soleil chauffe déjà les vitres.",
+                "ressentir": "Une rentrée tiède et dorée : l’ordre calme d’un maître méticuleux, la poussière de craie dans le rayon, et le léger désordre des élèves qui reviennent.",
+                "vedette": "Le bureau de Jean sur son estrade, devant le tableau noir, pris dans le rayon de soleil."
+              },
+              "moment": "matin",
+              "temps": "clair",
+              "saison": "ete",
+              "dehors": [
+                "jardin",
+                "parc"
+              ],
+              "etage": 1,
+              "murs": {
+                "sorte": "moellons",
+                "tons": [
+                  "#7a6e60",
+                  "#8a7d6c",
+                  "#6b6155",
+                  "#958877",
+                  "#80735f"
+                ],
+                "joint": "#a89c88",
+                "voile": {
+                  "coul": "#e8e2d4",
+                  "force": 0.22
+                },
+                "usure": 1
+              },
+              "sol": {
+                "sorte": "dalles",
+                "tons": [
+                  "#8c8a84",
+                  "#7d7b75",
+                  "#9a968e",
+                  "#85827a"
+                ],
+                "joint": "#5e5b55"
+              },
+              "plafond": {
+                "sorte": "planches",
+                "tons": [
+                  "#4a3628",
+                  "#3e2e22"
+                ]
+              },
+              "meubles": {
+                "BUREAU": {
+                  "modele": "panneaux",
+                  "bois": "noyer",
+                  "cuir": "#3f4a3a",
+                  "usure": 1
+                },
+                "ESTRADE": {
+                  "matiere": "pierre",
+                  "pierre": "#8e8b84",
+                  "usure": 2
+                },
+                "MARCHE_ESCALIER": {
+                  "matiere": "pierre",
+                  "pierre": "#8e8b84",
+                  "usure": 2
+                },
+                "TABLEAU_NOIR": {
+                  "bois": "noyer",
+                  "usure": 1
+                },
+                "TABLE": {
+                  "modele": "ecolier",
+                  "bois": "chene_clair",
+                  "usure": 2
+                },
+                "CHAISE": {
+                  "modele": "barreaux",
+                  "assise": "bois",
+                  "bois": "chaise",
+                  "usure": 2
+                },
+                "CHAISE-10": {
+                  "rot": 14
+                },
+                "CHAISE-19": {
+                  "rot": -18
+                },
+                "CHAISE-6": {
+                  "rot": 8
+                },
+                "BIBLIOTHEQUE-1": {
+                  "modele": "ouverte",
+                  "contenu": "livres",
+                  "bois": "chene",
+                  "usure": 1
+                },
+                "BIBLIOTHEQUE-2": {
+                  "modele": "fermee",
+                  "contenu": [
+                    "bocaux",
+                    "livres"
+                  ],
+                  "bois": "chene",
+                  "usure": 1
+                },
+                "ARMOIRE": {
+                  "bois": "merisier",
+                  "usure": 2
+                },
+                "BANC": {
+                  "bois": "pin",
+                  "usure": 2
+                },
+                "PATERE_MURALE": {
+                  "accroche": "cape",
+                  "tissu": "#1f2a44:laine",
+                  "bois": "noyer"
+                },
+                "BANNIERE": {
+                  "tissu": "#1f2a44:velours",
+                  "motif": "etoile",
+                  "fil": "#b0905a"
+                },
+                "LANTERNE": {
+                  "forme": "carree",
+                  "allumee": false,
+                  "metal": "fer_noir",
+                  "coul": "#c89a4a"
+                },
+                "POUTRE": {
+                  "bois": "poutre",
+                  "usure": 1
+                },
+                "FENETRE": {
+                  "forme": "droite",
+                  "carreaux": "petits",
+                  "encadrement": "pierre",
+                  "pierre": "#8a8478",
+                  "bois": "chene"
+                },
+                "RIDEAUX": {
+                  "etat": "ouverts",
+                  "tissu": "#1f2a44:velours",
+                  "longueur": "sol"
+                },
+                "RIDEAUX-2": {
+                  "etat": "ouverts",
+                  "tissu": "#1f2a44:velours",
+                  "longueur": "sol"
+                },
+                "RIDEAUX-3": {
+                  "etat": "ouverts",
+                  "tissu": "#1f2a44:velours",
+                  "longueur": "sol"
+                },
+                "RIDEAUX-4": {
+                  "etat": "ouverts",
+                  "tissu": "#1f2a44:velours",
+                  "longueur": "sol"
+                },
+                "PORTE": {
+                  "porte": "planches",
+                  "etat": "fermee",
+                  "forme": "cintree",
+                  "encadrement": "pierre",
+                  "pierre": "#8a8478",
+                  "bois": "chene",
+                  "usure": 2
+                }
+              },
+              "lumieres": [
+                {
+                  "source": "SOLEIL",
+                  "force": 1.3,
+                  "coul": "#ffd9a0",
+                  "mur": 2,
+                  "vers": "BUREAU"
+                },
+                {
+                  "source": "FENETRE",
+                  "force": 0.9
+                },
+                {
+                  "source": "aide",
+                  "force": 0.5,
+                  "pour": [
+                    "BIBLIOTHEQUE-1"
+                  ]
+                },
+                {
+                  "source": "aide",
+                  "force": 0.5,
+                  "pour": [
+                    "ARMOIRE"
+                  ]
+                },
+                {
+                  "source": "fond",
+                  "force": 0.6
+                }
+              ],
+              "vie": [
+                {
+                  "objet": "plume_et_encrier",
+                  "sur": "BUREAU",
+                  "ou": [
+                    0.82,
+                    0.3
+                  ]
+                },
+                {
+                  "objet": "carnet",
+                  "sur": "BUREAU",
+                  "ou": [
+                    0.68,
+                    0.62
+                  ],
+                  "rot": 4,
+                  "coul": "#1c1a18"
+                },
+                {
+                  "objet": "bougie",
+                  "sur": "BUREAU",
+                  "ou": [
+                    0.3,
+                    0.68
+                  ],
+                  "eteinte": true
+                },
+                {
+                  "objet": "pile_de_livres",
+                  "sur": "BUREAU",
+                  "ou": [
+                    0.08,
+                    0.3
+                  ],
+                  "n": 3
+                },
+                {
+                  "objet": "feuilles",
+                  "sur": "BUREAU",
+                  "ou": [
+                    0.92,
+                    0.72
+                  ],
+                  "n": 2
+                },
+                {
+                  "objet": "cadre",
+                  "sur": "MUR-1",
+                  "ou": [
+                    0.25,
+                    0.4
+                  ],
+                  "taille": 1.4,
+                  "sujet": "nature",
+                  "numero": 3,
+                  "bois": "noyer"
+                },
+                {
+                  "objet": "pile_de_livres",
+                  "sur": "POUTRE-1",
+                  "ou": [
+                    0.35,
+                    0.5
+                  ],
+                  "n": 2,
+                  "rot": 18
+                },
+                {
+                  "objet": "livre",
+                  "sur": "POUTRE-2",
+                  "ou": [
+                    0.62,
+                    0.5
+                  ],
+                  "rot": -25
+                },
+                {
+                  "objet": "livre_ouvert",
+                  "sur": "POUTRE-3",
+                  "ou": [
+                    0.45,
+                    0.5
+                  ],
+                  "rot": 30
+                },
+                {
+                  "objet": "livre",
+                  "sur": "POUTRE-2",
+                  "ou": [
+                    0.22,
+                    0.5
+                  ],
+                  "rot": 40
+                },
+                {
+                  "objet": "herbes_sechees",
+                  "sur": "MUR-4",
+                  "pres": "ARMOIRE",
+                  "n": 3
+                },
+                {
+                  "objet": "mortier",
+                  "sur": "BANC",
+                  "ou": [
+                    0.5,
+                    0.3
+                  ]
+                },
+                {
+                  "objet": "panier",
+                  "sur": "BANC",
+                  "ou": [
+                    0.5,
+                    0.75
+                  ],
+                  "dedans": "pommes"
+                },
+                {
+                  "objet": "bocaux",
+                  "sur": "BIBLIOTHEQUE-2",
+                  "n": 4,
+                  "niveau": "haut"
+                },
+                {
+                  "objet": "toile_d_araignee",
+                  "sur": "MUR-4",
+                  "ou": [
+                    0.05,
+                    0
+                  ]
+                },
+                {
+                  "objet": "plumier",
+                  "sur": "TABLE-1",
+                  "ou": [
+                    0.3,
+                    0.3
+                  ]
+                },
+                {
+                  "objet": "livre",
+                  "sur": "TABLE-1",
+                  "ou": [
+                    0.7,
+                    0.4
+                  ],
+                  "rot": 8
+                },
+                {
+                  "objet": "pommes",
+                  "sur": "TABLE-6",
+                  "ou": [
+                    0.8,
+                    0.3
+                  ],
+                  "n": 1
+                },
+                {
+                  "objet": "feuilles",
+                  "sur": "TABLE-6",
+                  "ou": [
+                    0.35,
+                    0.5
+                  ],
+                  "n": 1
+                },
+                {
+                  "objet": "livre",
+                  "sur": "TABLE-7",
+                  "ou": [
+                    0.25,
+                    0.4
+                  ],
+                  "rot": -12
+                },
+                {
+                  "objet": "plumier",
+                  "sur": "TABLE-10",
+                  "ou": [
+                    0.6,
+                    0.35
+                  ]
+                },
+                {
+                  "objet": "feuilles",
+                  "sur": "SOL",
+                  "pres": "TABLE-7",
+                  "n": 1
+                },
+                {
+                  "objet": "pile_de_livres",
+                  "sur": "TABLE-11",
+                  "ou": [
+                    0.2,
+                    0.3
+                  ],
+                  "n": 2
+                },
+                {
+                  "objet": "balai",
+                  "sur": "SOL",
+                  "pres": "PORTE"
+                },
+                {
+                  "objet": "besace",
+                  "sur": "MUR-3",
+                  "ou": [
+                    0.8,
+                    0.45
+                  ]
+                }
+              ],
+              "vues": {
+                "1": {
+                  "x": 5,
+                  "y": 5.2,
+                  "z": 1.6,
+                  "dir": 0,
+                  "p": -5,
+                  "fov": 62,
+                  "vedette": "BUREAU"
+                },
+                "2": {
+                  "x": 4.5,
+                  "y": 4.1,
+                  "z": 1.6,
+                  "dir": 90,
+                  "p": -3,
+                  "fov": 70,
+                  "vedette": "FENETRE-2"
+                },
+                "3": {
+                  "x": 5,
+                  "y": 2.5,
+                  "z": 1.6,
+                  "dir": 180,
+                  "p": -5,
+                  "fov": 70,
+                  "vedette": "PORTE"
+                },
+                "4": {
+                  "x": 5.3,
+                  "y": 4.5,
+                  "z": 1.6,
+                  "dir": 270,
+                  "p": -4,
+                  "fov": 70,
+                  "vedette": "ARMOIRE"
+                },
+                "libre-1": {
+                  "x": 7.2,
+                  "y": 2.6,
+                  "z": 1.7,
+                  "dir": 309,
+                  "p": -12,
+                  "fov": 60,
+                  "vedette": "BUREAU"
+                },
+                "pano": {
+                  "x": 5,
+                  "y": 4.2,
+                  "z": 1.6
+                }
+              },
+              "image": {
+                "expo": 1.8,
+                "sat": 0.94
+              }
+            },
+            "vu": "la-salle-de-classe-d561ace35d"
+          }
+        ]
+      },
       "l3d": {
         "indices": [
           {
