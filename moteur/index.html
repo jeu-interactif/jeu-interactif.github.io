@@ -245,7 +245,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.421</p>
+<p class="ver" id="ver">V124.422</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124335"></script>
@@ -255,7 +255,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/relais.js?v=124335"></script>
 <script src="/moteur/retour.js?v=124335"></script>
 <script src="/moteur/pochette.js?v=124335"></script>
-<script src="/moteur/animatique.js?v=124411"></script>
+<script src="/moteur/animatique.js?v=124422"></script>
 <script src="/moteur/livre.js?v=124335"></script>
 <script src="/moteur/croquis.js?v=124335"></script>
 <script src="/moteur/boites.js?v=124335"></script>
@@ -788,7 +788,7 @@ function porteur9(p){ const L = (p.elements || []).filter(e => !e.moment && bdDe
 const suites9 = (p, el) => !el || el.moment || edition || porteur9(p) !== el ? [] : (p.elements || []).filter(e => e.moment === 'apres' && bdDe9(e) && ici9(p, e));
 const momentLa = (p, el) => { const m = el.moment; if(!m || edition || !p) return true; if(m === 'apres') return !(bdDe9(el) && porteur9(p)); if(m === 'boite'){ const E = boitesOuvertes(); return el.momentDe ? !!E[el.momentDe] : boitesDe9(p).some(b => E[b.id]); } return m === 'fin' ? SCN.fin === p.id + '|' + el.id : true; };
 /* plusieurs scènes bout à bout : un seul film, une seule barre, une seule bande son */
-function film9(p, el, ap){ if(edition || !p) return ap; if(el.moment && el.moment !== 'apres') return muet9() && !ap.sous ? Object.assign({}, ap, {sous: true, noms: true, quand: ap.quand + 's'}) : ap; const S = suites9(p, el); if(!S.length) return ap; const L = ap.plans.slice(); S.forEach(e => { const A = bdDe9(e).apercu, d = L[L.length - 1]; L[L.length - 1] = Object.assign({}, d, {plus: (+d.plus || 0) + .7}); A.plans.forEach((q, i) => L.push(i ? q : Object.assign({}, q, {fondu: .9, ins: false, du: q.du || (q.ins ? 2.2 : 0)}))); }); return Object.assign({}, ap, {plans: L, quand: [ap.quand].concat(S.map(e => bdDe9(e).apercu.quand)).join('+')}); }
+function film9(p, el, ap){ if(edition || !p) return ap; if(el.moment && el.moment !== 'apres') return muet9() && !ap.sous ? Object.assign({}, ap, {sous: true, noms: true, quand: ap.quand + 's'}) : ap; const S = suites9(p, el); if(!S.length) return ap; const L = ap.plans.slice(); S.forEach(e => { const A = bdDe9(e).apercu, d = L[L.length - 1]; L[L.length - 1] = Object.assign({}, d, {plus: (+d.plus || 0) + .7}); A.plans.forEach((q, i) => L.push(i ? q : Object.assign({}, q, {fondu: .9, ins: false, ...(e.carton && e.carton.t ? {carton: {t: String(e.carton.t).slice(0, 60), s: String(e.carton.s || '').slice(0, 80)}, pause: 1.7} : {}), du: q.du || (q.ins ? 2.2 : 0)}))); }); return Object.assign({}, ap, {plans: L, quand: [ap.quand].concat(S.map(e => bdDe9(e).apercu.quand)).join('+')}); }
 /* une scène qui se joue toute seule, en grand ; ✕ la passe */
 function scene9(p, el, apres){ const k = p.id + '|' + el.id; SCN.faites.add(k); if(el.moment === 'fin') SCN.fin = k; rendre(); const o = noeuds.get(el.id), B = o && o.vb, v = B && B.v; let fini = false, garde = 0;
   const finir = () => { if(fini) return; fini = true; clearTimeout(garde); if(o){ o.quandFerme = null; o.n.classList.remove('scn'); } if(v) try{ v.pause(); }catch(e){} if(B && B.g && B.g._met) B.g._met(false); if(el.moment === 'fin') SCN.fin = ''; apres(); };
