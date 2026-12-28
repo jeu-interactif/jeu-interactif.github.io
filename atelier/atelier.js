@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 167500;
+const V_ATELIER = 167600;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/', COPIES = 'atelier-copies';   // V124.415 : la branche des copies datées, jamais publiée
@@ -1036,6 +1036,7 @@ const imagesPage = (p, j) => (p.passage && p.passage.video ? [{type: 'image', im
 function imagesPosees(j){   // V31 : les images posées sur les pages d'un jeu (fonds compris ; pages et éléments mis de côté aussi)
   const s = new Set();
   (j.pages || []).concat(j.cote || []).forEach(p => imagesDuFond(p).concat(p.elements || [], imagesPage(p, j)).forEach(e => { if(e.type === 'image' && e.image) s.add(e.image); }));
+  (j.pages || []).concat(j.cote || []).forEach(p => (p.elements || []).forEach(e => { if(e.temoin && e.temoin.son) s.add(e.temoin.son); }));   /* V124.436 : la voix d'un témoignage est une chose de la page */
   if(j.pochette && j.pochette.image) s.add(j.pochette.image);
   [...s].forEach(id => { const v = trouver(P.images, id); if(v && v.bd) v.bd.plans.flatMap(q => [q.image, q.image2, q.voix]).concat(v.bd.fond).filter(Boolean).forEach(x => s.add(x)); });   // V124.221 : les images et les voix d'une BD posée
   return s;
@@ -13560,6 +13561,7 @@ function texteCredits(j){ const ids = [...imagesPosees(j)], ims = ids.map(id => 
   if(sons.length) L.push('Les voix, la musique et les sons', ...sons, '');
   const dess = !vues.length && ids.some(id => { const im = trouver(P.images, id); return im && (estChatGPT(im) || im.bd); }); if(dess) L.push('Les dessins', 'Peints avec ChatGPT (OpenAI)', '');
   if(vues.length) L.push('Les images et les vidéos', ...vues, '');
+  if(ids.some(id => { const im = trouver(P.images, id); return im && (im.film === 1 || im.film === 2); })) L.push('Les lieux', 'Construits et photographiés avec Blender', '');   /* V124.436 : les décors du monde film ne sont pas peints */
   if(dess || ims.some(im => PAR_IA.test(SRC(im)) || /elevenlabs/i.test(SRC(im)))) { const T = [dess || vues0.some(im => PAR_IA.test(SRC(im))) ? 'les dessins' : '', sons0.some(im => /elevenlabs/i.test(SRC(im))) ? 'les voix' : '', sons0.some(im => /gemini|lyria/i.test(SRC(im))) ? 'la musique' : ''].filter(Boolean), t = T.length > 1 ? T.slice(0, -1).join(', ') + ' et ' + T[T.length - 1] : T[0] || 'certains éléments de ce jeu'; L.push(t[0].toUpperCase() + t.slice(1) + (T.length === 1 && t === 'la musique' ? ' a été réalisée' : T.length === 1 && t === 'les voix' ? ' ont été réalisées' : ' ont été réalisés') + ' avec l’aide de l’intelligence artificielle.'); }
   return {n: ims.length, texte: L.join('\n').trim()}; }
 function assurerCredits(j){ if(!j || j.id === PERSO_ID || !Array.isArray(j.pages)) return false;
@@ -13578,7 +13580,9 @@ function assurerCredits(j){ if(!j || j.id === PERSO_ID || !Array.isArray(j.pages
   /* V124.270 (Luc : « j'arrive pas à savoir si le mot crédit, c'est celui qui est bien adapté ») : « Générique », une fois ; ce qu'il a récrit reste */
   let neuf = false; if(!pc.credits.gen){ pc.credits.gen = 1; neuf = true; if(pc.nom === 'Crédits') pc.nom = 'Générique'; (pc.elements || []).forEach(x => { if(x.type === 'texte' && x.texte === 'Crédits') x.texte = 'Générique'; }); j.pages.concat(j.cote || []).forEach(p => (p.elements || []).forEach(x => { if(x.type === 'touche' && x.texte === 'Crédits') x.texte = 'Générique'; })); }
   const e = (pc.elements || []).find(x => x.credits === 'auto');
-  if(e && e.texte === e.creditsTexte && C.texte && e.texte !== C.texte){ e.texte = C.texte; e.creditsTexte = C.texte; return true; }   // Luc ne l'a pas récrite : elle suit le jeu
+  if(e && e.texte === e.creditsTexte && C.texte && e.texte !== C.texte){ e.texte = C.texte; e.creditsTexte = C.texte;
+    const t9 = (pc.elements || []).find(x => x.type === 'touche' && /^e-cr-rejouer/.test(x.id)); if(t9) ['tel', 'pc'].forEach(f => { const m = pc.mises[f][e.id], b = pc.mises[f][t9.id]; if(!m || !b) return; const y = m.y + hTexte(e, m, f) + 4; if(b.y < y || b.y > Math.max(86, y) + 8) b.y = Math.round(Math.max(86, y) * 100) / 100; });   /* V124.436 : une liste raccourcie laissait « Rejouer » deux écrans plus bas */
+    return true; }   // Luc ne l'a pas récrite : elle suit le jeu
   if(e && e.texte !== e.creditsTexte && C.texte !== e.creditsTexte){ e.creditsNeuf = C.texte; } else if(e) delete e.creditsNeuf; if(neuf) return true;   // récrite par Luc : la liste à jour attend (« Reprendre la liste à jour »)
   return false; }
 const SIG_PF = {}; let tComptes = 0;
