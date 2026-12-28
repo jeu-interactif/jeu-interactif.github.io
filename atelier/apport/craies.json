@@ -1,0 +1,16 @@
+{"film": "Ch. 2 — La question de juin", "nom": "craies", "chapitre": "chlmy592z4p6hb",
+ "scenes": {
+  "ka": {"chap": "chlmy592z4p6hb", "amb": "Soleil", "retire": [{"objet": "bougie", "sur": "BUREAU"}, {"objet": "carnet", "sur": "BUREAU"}, {"objet": "plume_et_encrier", "sur": "BUREAU"}, {"objet": "feuilles", "sur": "BUREAU"}], "pose": [{"objet": "compte_de_craies", "sur": "BUREAU", "ou": [0.5, 0.5], "cle": "cc", "etat": "avant"}]},
+  "kb": {"chap": "chlmy592z4p6hb", "amb": "Soleil", "retire": [{"objet": "bougie", "sur": "BUREAU"}, {"objet": "carnet", "sur": "BUREAU"}, {"objet": "plume_et_encrier", "sur": "BUREAU"}, {"objet": "feuilles", "sur": "BUREAU"}], "pose": [{"objet": "compte_de_craies", "sur": "BUREAU", "ou": [0.5, 0.5], "cle": "cc", "etat": "apres"}]}
+ },
+ "photos": {
+  "k1": {"scene": "ka", "x": 5.0, "y": 1.72, "z": 1.86, "dir": 0, "p": -40, "fov": 32},
+  "k2": {"scene": "ka", "x": 5.0, "y": 0.24, "z": 1.88, "dir": 180, "p": -50, "fov": 36},
+  "k3": {"scene": "ka", "x": 5.16, "y": 1.05, "z": 1.40, "dir": 350, "p": -39, "fov": 36},
+  "k4": {"scene": "ka", "x": 5.1, "y": 1.25, "z": 1.30, "dir": 337, "p": -25, "fov": 26},
+  "k5": {"scene": "ka", "x": 5.10, "y": 0.88, "z": 1.19, "dir": 21, "p": -10, "fov": 50},
+  "k6": {"scene": "ka", "x": 5.10, "y": 1.22, "z": 1.20, "dir": 354, "p": -3, "fov": 24},
+  "k7": {"scene": "kb", "x": 5.0, "y": 0.24, "z": 1.88, "dir": 180, "p": -50, "fov": 36},
+  "k8": {"scene": "kb", "x": 5.10, "y": 1.22, "z": 1.24, "dir": 354, "p": -7, "fov": 24},
+  "k9": {"scene": "kb", "x": 5.14, "y": 1.02, "z": 1.40, "dir": 352, "p": -42, "fov": 38}
+ }, "plans": []}
