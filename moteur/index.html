@@ -245,7 +245,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.427</p>
+<p class="ver" id="ver">V124.428</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124335"></script>
@@ -259,9 +259,9 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/livre.js?v=124335"></script>
 <script src="/moteur/croquis.js?v=124335"></script>
 <script src="/moteur/boites.js?v=124335"></script>
-<script src="/moteur/defis.js?v=124347"></script>
-<script src="/moteur/jeux1.js?v=124335"></script>
-<script src="/moteur/jeux2.js?v=124423"></script>
+<script src="/moteur/defis.js?v=124428"></script>
+<script src="/moteur/jeux1.js?v=124428"></script>
+<script src="/moteur/jeux2.js?v=124428"></script>
 <script src="/moteur/jeux3.js?v=124335"></script>
 <script src="/moteur/jeux4.js?v=124335"></script>
 <script src="/moteur/jeux5.js?v=124347"></script>
@@ -270,6 +270,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/jeux8.js?v=124335"></script>
 <script src="/moteur/jeux9.js?v=124335"></script>
 <script src="/moteur/jeux10.js?v=124368"></script>
+<script src="/moteur/jeux11.js?v=124428"></script>
 <script src="/moteur/pause.js?v=124335"></script>
 <script src="/moteur/zones.js?v=124335"></script>
 <script src="/moteur/visite.js?v=124335"></script>
@@ -2506,7 +2507,7 @@ function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parco
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124414';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124428';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
