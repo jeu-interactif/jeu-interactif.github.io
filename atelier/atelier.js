@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 166600;
+const V_ATELIER = 166700;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/', COPIES = 'atelier-copies';   // V124.415 : la branche des copies datées, jamais publiée
@@ -21200,4 +21200,16 @@ const LECONS_426 = ['Une photo posée sur une page garde sa vraie forme (large, 
 window.__fiche = (ch, R) => { T_LUC = Date.now(); const c = trouver(P.chapitres || [], ch); if(!c || !R || !R.S || !R.fiche) return 'lieu ou fiche introuvable'; c.film = Object.assign({fil: [], tour: 0}, c.film || {}); c.film.S = JSON.parse(JSON.stringify(R.S)); c.film.fiche = JSON.parse(JSON.stringify(R.fiche)); c.film.note = R.note || 8; delete c.film.job; filmMsg(ch, 'ia', R.dit || 'Cette pièce a été dessinée à la main d’après le livre.'); changer(true); toutRendre(); return 'rangée : ' + c.nom; };
 /* une photo trop sombre pour un téléphone est relevée, même quand elle n'est pas l'un des quatre côtés de la pièce ; « clair: {photo: 0 à 4} » quand on doit y compter quelque chose */
 function clairAuto9(c){ const t = toileBD(200, Math.max(1, Math.round(200 * c.height / c.width))), x = t.getContext('2d', {willReadFrequently: true}); x.drawImage(c, 0, 0, t.width, t.height); const d = x.getImageData(0, 0, t.width, t.height).data, A = []; for(let i = 0; i < d.length; i += 4) A.push(.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]); A.sort((a, b) => a - b); const m = A[A.length >> 1] / 255; let k = 0; while(k < 1.6 && clairG(m, k) * 255 < CLAIR_BUT) k += .1; return +k.toFixed(1); }
+/* ===== V124.427 : un jeu dont l'écriture sort de son cadre se voit sans ouvrir la page ===== */
+/* chaque jeu d'une page est monté à l'écart, à la taille d'un téléphone, et mesuré : ce qui déborde, ce qui se recouvre, ce qui est plus haut que l'écran */
+const PLEIN9 = new Map(); function jeuxPleins(p){ const R = []; (p && p.elements || []).forEach(e => { if(!e.boite || e.cote || !boGR(e.boite) || !BO.deborde) return; const b = BO.norm(e.boite), k = JSON.stringify(b); if(!PLEIN9.has(k)){ let d = ''; try{ d = BO.deborde(b); if(!d && BO.ratio(b) < .44) d = 'il est plus haut que l’écran d’un téléphone'; }catch(z){} PLEIN9.set(k, d); } const d = PLEIN9.get(k); if(d) R.push('dans « ' + BO.FORMES[b.forme].nom + ' » : ' + d + ' (raccourcir les noms : trois à cinq mots)'); }); return R; }
+{ const i0 = inspecterPage; inspecterPage = async function(j, p){ const r = await i0(j, p), X = jeuxPleins(p); return [r].concat(X.filter(x => !String(r).includes('sort du cadre') || !x.includes('sort du cadre'))).filter(Boolean).join(' ; '); }; }
+{ const b0 = window.__batir; window.__batir = async S => { const x = await b0(S); try{ const o = JSON.parse(x), p = chPage(jeuCourant(), S.page), X = jeuxPleins(p); if(X.length) o.fautes = (o.fautes || []).concat(X); return JSON.stringify(o); }catch(z){ return x; } }; }
+window.__pleins = () => { const j = jeuCourant(), R = []; (j ? j.pages : []).forEach(p => jeuxPleins(p).forEach(t => R.push(p.nom + ' : ' + t))); return R.length ? R : 'aucun jeu ne déborde'; };
+function leconsV124427(){ const G = 'g-v124427-lecons'; P.graines = P.graines || []; if(P.graines.includes(G)) return; P.graines.push(G); const L = P.lecons = Array.isArray(P.lecons) ? P.lecons : [];
+  LECONS_427.forEach(t => { if(!L.some(x => platB(x) === platB(t))) L.push(t); }); while(L.length > 60) L.shift(); changer(true); }
+const LECONS_427 = ['Les choses à trier, à ranger ou à relier ont un nom court (trois à cinq mots) : plus long, il prend deux lignes sur un téléphone et le jeu devient plus haut que l’écran.',
+  'Dans un film raconté, une phrase de plus de huit secondes reçoit deux images : d’abord le lieu, puis le visage ou la chose dont on parle. Une phrase de moins de deux secondes (« Bonjour. ») partage l’image de sa voisine.',
+  'Une petite chose qui revient dans l’histoire (une médaille, une boîte, un ruban) se fabrique en vrai une seule fois, puis se photographie là où elle est posée ; on ne la redessine pas à chaque image.'];
+{ const r0 = rendreCote; rendreCote = function(){ try{ if(charge && !CHT) leconsV124427(); }catch(e){ console.warn('lecons', e); } return r0.apply(this, arguments); }; }
 })();   /* la fin du programme : ne rien écrire dessous */
