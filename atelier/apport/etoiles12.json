@@ -1,1 +1,1102 @@
-[{"n": 1, "apres": "je le connais depuis que j’ai onze ans, il n’a jamais écouté personne", "titre": "Coucher la vieille", "histoire": "À l’aube, le lendemain du bal, la dernière calèche est partie et le château doit s’endormir pour l’été, avec tous ceux qui l’habitent. Parler gentiment à l’escalier de l’est ne suffit pas : il n’écoute personne. Il reste la vieille méthode, les cinq sonnettes du hall, une pour chacun, dans l’ordre où ils se sont endormis.", "faire": "Le hall est vide, avec ses rubans et ses miettes. On entend le heurtoir parler au dernier cheval, un portrait gronder son voisin, Firmin raisonner l’escalier. Personne ne nous parle : on les surprend. En se racontant ce qu’on a entendu, on comprend qui s’est endormi le premier, et qui résiste encore. Quand l’ordre est juste, la poussière tombe des cinq sonnettes du hall, et l’on voit enfin la couleur de leurs cordons. Il reste à trouver quel cordon va chez qui, et quelle note chante chaque sonnette, puis à les faire tinter l’une après l’autre. À la dernière note, l’escalier de l’est pousse un grand soupir, et la vieille dort.", "enigmes": [{"nom": "Qui a fermé l’œil le premier", "forme": "ordre", "jeu": "ordre : critere « Ils ne se sont pas couchés tous en même temps. » ; items, dans le bon ordre : Les grimoires de la bibliothèque ; Le heurtoir de la grande porte ; Les portraits du couloir ; Le chat des cuisines ; L’escalier de l’est. Jugé d’un seul coup, sans dire lequel est mal placé : 120 ordres possibles.", "cherche": "dans quel ordre les cinq habitants du château se sont endormis", "reponse": "Les grimoires, le heurtoir, les portraits, le chat, l’escalier de l’est.", "donne": "L’ordre dans lequel les sonnettes doivent tinter. Et la poussière tombe des cordons : on voit leurs couleurs, sans lesquelles aucune sonnette n’est à personne.", "ecran": "Critère : « Ils ne se sont pas couchés tous en même temps. »\n\nCinq étiquettes à ranger, du premier endormi au dernier :\n- Le chat des cuisines\n- Les portraits du couloir\n- L’escalier de l’est\n- Les grimoires de la bibliothèque\n- Le heurtoir de la grande porte", "revele": "Sur les quatre téléphones, un courant d’air passe dans le hall et la poussière tombe des cinq sonnettes. Sur l’image du téléphone 1, on voit enfin la couleur de chaque cordon. De gauche à droite : la plus petite sonnette a un cordon rouge ; la moyenne, un cordon jaune ; la plus grosse, un cordon blanc ; une petite, à peine plus grande que la première, un cordon bleu ; une grosse, à peine plus petite que la plus grosse, un cordon vert. Les cinq tintent ensemble, très doucement, puis se taisent."}, {"nom": "La dernière sonnette", "forme": "melodie", "jeu": "melodie : notes sol, do, mi, la, ré ; ecoute false (la page donne les notes) ; critere « Une sonnette pour chacun, du premier endormi au dernier. »", "cherche": "quelle sonnette appartient à chacun, quelle note elle chante, et la petite musique que cela fait", "reponse": "sol, do, mi, la, ré", "donne": "Le château s’endort. L’escalier de l’est grince une dernière fois, et Firmin peut nous raconter l’année.", "ecran": "Critère : « Une sonnette pour chacun, du premier endormi au dernier. »\n\nUne rangée de petites cloches, chacune avec le nom de sa note : do, ré, mi, fa, sol, la. Cinq places vides au-dessus."}], "emmelees": "L’ordre trouvé dans la première est l’ordre de la musique de la seconde, et la poussière qui tombe découvre la couleur des cordons. La voix du heurtoir sert aux deux : elle dit qu’il s’est endormi après les livres, et elle dit en passant que sa cloche est la grosse. La voix de la dame à fraise sert aux deux : elle place les portraits entre le heurtoir et le chat, et elle parle du cordon jaune qui lui chatouille le cadre.", "genres": ["Logique", "Observation"], "minutes": 4, "elements": [{"tel": 1, "quoi": "témoignage", "qui": "le heurtoir de la grande porte", "a": "la jument de la dernière calèche", "donne": "« Va, la belle, tu es la dernière. Tant que la grille n’a pas claqué derrière toi, je veille, c’est le métier. Les livres, là-haut, ils ronflaient déjà pendant que les violons jouaient encore. Et moi, qui me sonnera ? J’ai la plus grosse cloche de la maison. Une grande porte, ça ne fait pas drelin. »", "sert": [1, 2]}, {"tel": 1, "quoi": "image", "qui": "", "a": "", "donne": "Le mur du hall, tout en haut : cinq sonnettes de service, pendues côte à côte à une planche de bois. De gauche à droite : une toute petite, une moyenne, une très grosse, une petite, une grosse. Chacune a un cordon qui monte et disparaît dans le mur. Une épaisse poussière grise couvre tout : les cinq cordons ont l’air de la même couleur.", "sert": [2]}, {"tel": 2, "quoi": "témoignage", "qui": "la dame à fraise", "a": "l’évêque, son voisin du mur d’en face", "donne": "« Fermez donc la bouche, mon ami, on dort. Le heurtoir ne salue plus les chevaux depuis un bon moment, c’est notre tour. Le chat ? Il ouvre encore toutes les portes, celui-là, on l’entend d’ici. Et ce cordon jaune qui me chatouille le cadre… Bonsoir, bonsoir. »", "sert": [1, 2]}, {"tel": 2, "quoi": "image", "qui": "", "a": "", "donne": "La bibliothèque au petit jour, les grimoires bien fermés sur leurs étagères. Derrière la plus haute rangée, un cordon bleu sort du plafond et s’accroche au dos du plus gros livre.", "sert": [2]}, {"tel": 3, "quoi": "image", "qui": "", "a": "", "donne": "Pour le plus petit : le chat des cuisines, roulé en boule sur une marche. Quand on le touche, il ronronne. Autour de son cou, il y a un cordon rouge, qui traîne jusqu’à la petite porte des cuisines.", "sert": [2]}, {"tel": 3, "quoi": "image", "qui": "", "a": "", "donne": "Pour le plus petit : la rampe de l’escalier de l’est. Un cordon vert y est enroulé, tout du long. Quand on touche une marche, elle grince, et plus on la touche, plus elle grince fort.", "sert": [2]}, {"tel": 4, "quoi": "témoignage", "qui": "Firmin", "a": "l’escalier de l’est", "donne": "« Tiens-toi tranquille, à ton âge. Le chat a renoncé, lui. Il ronfle sur ta septième marche. Il n’y a plus que toi et moi, dans toute la maison, et moi, j’ai une excuse : j’ai des bougies. »", "sert": [1]}, {"tel": 4, "quoi": "livre", "qui": "", "a": "", "donne": "« Le carnet de l’allumeur », une double page à la plume. À gauche, une rangée de cloches dessinées, de la plus grosse à la plus petite. Sous chacune, une note : do, ré, mi, sol, la. À droite, d’une vieille écriture : « Plus elle est grosse, plus elle a la voix grave. Comme mon oncle. »", "sert": [2]}], "fausse_piste": "Le chat dort sur une marche de l’escalier : on croit qu’ils dorment tous les deux. Et l’escalier est le plus grand de la maison : on lui donnerait la plus grosse cloche, mais c’est celle du heurtoir.", "solution": "1) Le heurtoir (téléphone 1) veille jusqu’au départ de la dernière calèche, et les livres ronflaient déjà pendant que les violons jouaient : les grimoires d’abord, le heurtoir ensuite. 2) La dame à fraise (téléphone 2) : le heurtoir s’est tu depuis un moment, c’est leur tour, et le chat court encore : les portraits, puis le chat. 3) Firmin (téléphone 4) : le chat ronfle, il ne reste que l’escalier : il est le dernier. Ordre : grimoires, heurtoir, portraits, chat, escalier. 4) La poussière tombe, on voit les cordons. Bleu : la bibliothèque (téléphone 2). Jaune : les portraits (téléphone 2). Rouge : le chat, vert : l’escalier (téléphone 3). Le heurtoir a la plus grosse, donc le blanc. 5) De la plus grosse à la plus petite : blanche do, verte ré, jaune mi, bleue sol, rouge la (téléphone 4). 6) Dans l’ordre du sommeil : grimoires sol, heurtoir do, portraits mi, chat la, escalier ré.", "compte": ["sans le téléphone 1 : on ne sait plus où ranger les grimoires (4 places possibles), et on ne voit pas les sonnettes : 24 musiques possibles au moins", "sans le téléphone 2 : on ne sait plus où ranger les portraits et le chat (12 ordres possibles), et le bleu et le jaune ne sont à personne", "sans le téléphone 3 : le rouge et le vert peuvent s’échanger : 2 musiques possibles", "sans le téléphone 4 : l’escalier peut dormir avant les autres (5 places), et personne ne sait quelle note chante chaque cloche : plus de 100 musiques possibles"], "pouces": [{"forme": "texte", "qui": "", "dit": "Celui qui parle à quelqu’un d’autre n’est pas encore endormi. Et il dit souvent qui dort déjà.", "montre": ""}, {"forme": "témoignage chuchoté", "qui": "Firmin", "dit": "L’escalier de l’est, je le connais depuis mes onze ans. Il a toujours été le dernier couché.", "montre": ""}, {"forme": "image de près", "qui": "", "dit": "Les cinq cordons de couleur, l’un sous l’autre, avec le petit bout de mur où chacun arrive.", "montre": "les cinq cordons et l’endroit où ils arrivent"}], "lieu": "Le hall", "neuf": false, "decor": "Le hall, déjà dessiné, à l’aube, le lendemain du bal : des rubans et des miettes sur les premières marches, la grande porte entrouverte sur un jour rose.\nÀ ajouter : en haut du mur de droite, une planche de bois sombre avec cinq sonnettes de service en laiton, de cinq tailles bien différentes (de gauche à droite : toute petite, moyenne, très grosse, petite, grosse), chacune avec un cordon qui monte dans le mur. D’abord grises de poussière ; ensuite les cordons sont rouge, jaune, blanc, bleu, vert.", "suite": "La dernière note s’éteint. L’escalier de l’est grince une fois, tout bas, et se tait. Firmin reprend sa perche : dans le couloir des portraits, ils dorment tous, la bouche ouverte. Sauf un.", "quatre": ["témoignage de le heurtoir de la grande porte : « Va, la belle, tu es la dernière. Tant que la grille n’a pas claqué derrière toi, je veille, c’est le métier. Les livres, là-haut, ils ronflaient déjà pendant que les violons jouaient encore. Et moi, qui me sonnera ? J’ai la plus grosse cloche de la maison. Une grande porte, ça ne fait pas drelin. »\nimage : Le mur du hall, tout en haut : cinq sonnettes de service, pendues côte à côte à une planche de bois. De gauche à droite : une toute petite, une moyenne, une très grosse, une petite, une grosse. Chacune a un cordon qui monte et disparaît dans le mur. Une épaisse poussière grise couvre tout : les cinq cordons ont l’air de la même couleur.", "témoignage de la dame à fraise : « Fermez donc la bouche, mon ami, on dort. Le heurtoir ne salue plus les chevaux depuis un bon moment, c’est notre tour. Le chat ? Il ouvre encore toutes les portes, celui-là, on l’entend d’ici. Et ce cordon jaune qui me chatouille le cadre… Bonsoir, bonsoir. »\nimage : La bibliothèque au petit jour, les grimoires bien fermés sur leurs étagères. Derrière la plus haute rangée, un cordon bleu sort du plafond et s’accroche au dos du plus gros livre.", "image : Pour le plus petit : le chat des cuisines, roulé en boule sur une marche. Quand on le touche, il ronronne. Autour de son cou, il y a un cordon rouge, qui traîne jusqu’à la petite porte des cuisines.\nimage : Pour le plus petit : la rampe de l’escalier de l’est. Un cordon vert y est enroulé, tout du long. Quand on touche une marche, elle grince, et plus on la touche, plus elle grince fort.", "témoignage de Firmin : « Tiens-toi tranquille, à ton âge. Le chat a renoncé, lui. Il ronfle sur ta septième marche. Il n’y a plus que toi et moi, dans toute la maison, et moi, j’ai une excuse : j’ai des bougies. »\nlivre : « Le carnet de l’allumeur », une double page à la plume. À gauche, une rangée de cloches dessinées, de la plus grosse à la plus petite. Sous chacune, une note : do, ré, mi, sol, la. À droite, d’une vieille écriture : « Plus elle est grosse, plus elle a la voix grave. Comme mon oncle. »"], "jeu": "ordre : critere « Ils ne se sont pas couchés tous en même temps. » ; items, dans le bon ordre : Les grimoires de la bibliothèque ; Le heurtoir de la grande porte ; Les portraits du couloir ; Le chat des cuisines ; L’escalier de l’est. Jugé d’un seul coup, sans dire lequel est mal placé : 120 ordres "}, {"n": 3, "apres": "un quatrième la lui gardait avant la cloche, son bol posé dessus", "titre": "Le banc qui penche", "histoire": "Un midi de septembre, trois enfants veulent chacun leur rime, et Adrien n’a que le temps d’une soupe. Ils sont assis tout de travers sur le banc qui penche, ils parlent tous à la fois, et il ne sait plus qui a demandé quoi.", "faire": "La cloche va sonner. Autour de la table, on parle fort et on se bouscule. Le plus petit regarde sous la table : on n’y voit que des souliers. Les autres surprennent des bouts de conversation : l’un se plaint d’une odeur d’écurie, l’autre balance ses jambes. On comprend à qui sont les souliers, donc qui est assis où. Quand tout le monde est assis, le banc bascule d’un coup, un genou cogne la table, les bols glissent, et les vieux numéros peints sur le bois apparaissent. Alors on cherche le dernier mot de chaque rime : ce que l’enfant de cette place a sur le cœur, et qui finit comme Adrien les finit ce midi-là. Les trois rimes tombent juste, et tout le réfectoire applaudit.", "enigmes": [{"nom": "Les souliers sous la table", "forme": "pions", "jeu": "pions : critere « On ne voit que des souliers, et le banc penche. » ; lieux : Le bout du banc, côté fenêtre ; Le milieu du banc ; L’autre bout du banc ; La chaise en face, côté fenêtre ; La chaise du milieu ; La dernière chaise. pions : Adrien Le mystérieux → Le milieu du banc ; Bastien → L’autre bout du banc ; Mathilde → La chaise en face, côté fenêtre ; Paulin → La dernière chaise. Jugé d’un seul coup : 360 façons de les asseoir.", "cherche": "qui est assis à quelle place", "reponse": "Adrien au milieu du banc, Bastien à l’autre bout du banc, Mathilde sur la chaise côté fenêtre, Paulin sur la dernière chaise.", "donne": "Le banc bascule, les bols glissent, et les numéros peints sur la table se lisent : ce sont eux qui disent à quelle rime chaque enfant a droit.", "ecran": "Critère : « On ne voit que des souliers, et le banc penche. »\n\nQuatre figurines à asseoir : Adrien, Bastien, Mathilde, Paulin.\nSix places : le bout du banc côté fenêtre ; le milieu du banc ; l’autre bout du banc ; la chaise en face, côté fenêtre ; la chaise du milieu ; la dernière chaise.", "revele": "Le banc bascule d’un coup, avec un grand « clac » : tout le monde se rattrape à la table. Sur l’image du téléphone 2, les quatre bols glissent d’une main, et l’on voit dessous de vieux numéros peints en blanc sur le bois. Devant le milieu du banc : 5. Devant l’autre bout du banc : 2. Devant la chaise côté fenêtre : 3. Devant la dernière chaise : 1. On entend Adrien compter tout bas : « Une… deux… trois… »"}, {"nom": "Trois rimes avant la cloche", "forme": "parchemin", "jeu": "Trois parchemins jugés ensemble (\"ensemble\": true), une question par téléphone, chacun avec les mêmes 6 choix dans un ordre différent : jardin, bêche, poulain, jument, chagrin, mouchoir. Parchemin 1 (téléphone 1) « La rime de la place 1 finit par… » → jardin. Parchemin 2 (téléphone 3) « La rime de la place 2 finit par… » → poulain. Parchemin 3 (téléphone 4) « La rime de la place 3 finit par… » → chagrin. Une seule erreur, et tout revient à zéro : 216 réponses possibles.", "cherche": "le dernier mot de chacune des trois rimes", "reponse": "Place 1 : jardin. Place 2 : poulain. Place 3 : chagrin.", "donne": "Adrien dit ses trois rimes d’affilée, et tout le réfectoire applaudit : il n’a plus jamais mangé seul.", "ecran": "Trois panneaux, jugés ensemble :\n« La rime de la place 1 finit par… »\n« La rime de la place 2 finit par… »\n« La rime de la place 3 finit par… »\nChoix de chaque panneau : bêche ; chagrin ; jardin ; jument ; mouchoir ; poulain."}], "emmelees": "Les panneaux ne parlent que de places, et les numéros des places sont sous les bols tant que tout le monde n’est pas assis : il faut d’abord savoir qui est assis où. Trois voix servent aux deux : Paulin parle des souliers de Bastien et des siens, et de la grand-tante qui retourne encore la terre ; Mathilde se plaint de ses pieds qui ne touchent pas par terre, et réclame son dessin ; Firmin montre la farine sous le banc, et raconte comment finissent les rimes du jour.", "genres": ["Observation", "Jeux de mots"], "minutes": 4, "elements": [{"tel": 1, "quoi": "témoignage", "qui": "Paulin", "a": "Bastien", "donne": "« Pousse tes bottines, elles sentent l’écurie. Moi, j’ai celles de mon frère, deux tailles de trop, mais ma grand-tante dit qu’on n’a jamais fini de grandir. Elle a cent ans dimanche, et tous les matins elle retourne encore la terre derrière la maison. »", "sert": [1, 2]}, {"tel": 1, "quoi": "vue 360°", "qui": "", "a": "", "donne": "Le réfectoire, qu’on regarde en tournant sur soi. La table du milieu a son banc d’un côté et trois chaises de l’autre. Une haute fenêtre éclaire un seul bout de la table. De ce côté-là, le banc est plus bas : il lui manque un morceau de pied. Personne n’est encore assis.", "sert": [1]}, {"tel": 2, "quoi": "témoignage", "qui": "Bastien", "a": "Mathilde", "donne": "« J’ai raté l’appel. Il est né à six heures, contre la grille, tout mouillé. Il voulait se lever et ses quatre pattes n’étaient pas d’accord. Je n’allais pas le laisser. Maintenant il me faut un mot d’excuse, et le professeur Jean, quand c’est écrit tout sec, il n’y croit jamais. »", "sert": [2]}, {"tel": 2, "quoi": "image", "qui": "", "a": "", "donne": "La table vue d’en haut, avec quatre bols de soupe. Un devant le milieu du banc, un devant le bout du banc le plus loin de la fenêtre, un devant la chaise près de la fenêtre, un devant la dernière chaise. Sous chaque bol, un peu de peinture blanche dépasse, mais le bol cache le reste.", "sert": [2]}, {"tel": 3, "quoi": "image", "qui": "", "a": "", "donne": "Pour le plus petit : sous la table. La lumière de la fenêtre vient de la gauche. Au fond, sous le banc : personne à gauche ; au milieu, des sabots blancs de farine, un lacet défait ; à droite, des bottines avec de la paille collée. Devant, sous les chaises : à gauche, deux petits souliers qui pendent sans toucher le sol ; au milieu, personne ; à droite, de grands souliers bâillants, bien trop longs, bourrés de papier.", "sert": [1]}, {"tel": 3, "quoi": "image", "qui": "", "a": "", "donne": "Pour le plus petit : un dessin d’enfant aux crayons de couleur, posé contre un pichet. Une calèche s’en va. Dedans, une grande fille agite la main. Sur le chemin, une toute petite fille reste debout, avec de grosses gouttes bleues sous les yeux.", "sert": [2]}, {"tel": 4, "quoi": "témoignage", "qui": "Mathilde", "a": "Paulin", "donne": "« Rends-moi mon dessin, j’ai mis une heure à faire la calèche ! Et ne dis pas que je balance le banc, je n’y suis même pas. C’est pas ma faute si mes pieds touchent pas par terre. »", "sert": [1, 2]}, {"tel": 4, "quoi": "témoignage", "qui": "Firmin", "a": "Suzon, la cuisinière", "donne": "« Le petit du moulin a encore semé sa farine sous votre banc, Suzon. Laissez, je balaierai. Hier, il finissait tout en “eau”, la soupe a failli déborder. Ce midi, c’est “in”, et pour tout le monde. Il a dit “matin”, puis “pain”, puis “coussin”, et il n’en sort plus. »", "sert": [1, 2]}], "fausse_piste": "« Bêche », « jument » et « mouchoir » disent aussi ce que les enfants ont en tête : ce sont de bonnes idées, mais elles ne finissent pas comme les rimes du jour. Et Mathilde parle du banc alors qu’elle est assise en face.", "solution": "1) Sous la table (téléphone 3) : sabots pleins de farine au milieu du banc, bottines avec de la paille à droite du banc, petits souliers qui pendent à gauche côté chaises, souliers trop grands à droite côté chaises. 2) Firmin (téléphone 4) : la farine, c’est le petit du moulin, Adrien. Paulin (téléphone 1) : l’écurie, c’est Bastien ; les souliers trop grands sont à lui. Mathilde (téléphone 4) : ses pieds ne touchent pas par terre. 3) La fenêtre est au bout où le banc est cassé (téléphone 1), et la lumière vient de la gauche : la gauche est le côté fenêtre. Donc Adrien au milieu du banc, Bastien à l’autre bout, Mathilde côté fenêtre, Paulin sur la dernière chaise. 4) Les numéros apparaissent : Paulin 1, Bastien 2, Mathilde 3. 5) Ce midi, tout finit en « in » (téléphone 4). Paulin : la grand-tante de cent ans qui retourne la terre, jardin (et pas bêche). Bastien : né contre la grille, quatre pattes, poulain (et pas jument). Mathilde : le dessin de la grande sœur qui s’en va, chagrin (et pas mouchoir).", "compte": ["sans le téléphone 1 : les bottines et les grands souliers peuvent être à Paulin ou à Bastien, et la rime de Paulin reste inconnue : 6 réponses possibles au moins", "sans le téléphone 2 : on ne lit pas les numéros des places, et on ne sait pas ce qui est né contre la grille : 6 réponses possibles", "sans le téléphone 3 : personne ne peut être assis (360 façons), et le dessin manque", "sans le téléphone 4 : on ne sait pas comment finissent les rimes : 2 mots possibles pour chacune, donc 8 réponses"], "pouces": [{"forme": "texte", "qui": "", "dit": "Sous une table, on reconnaît les gens à ce qu’ils ont traversé avant d’arriver.", "montre": ""}, {"forme": "témoignage chuchoté", "qui": "Firmin", "dit": "La farine, ça ne vient pas des cuisines. Il y en a un, ici, qui a grandi au moulin.", "montre": ""}, {"forme": "image de près", "qui": "", "dit": "Un bout de l’ardoise d’Adrien, avec trois mots barrés : « bêche », « jument », « mouchoir », et à côté « ça finit mal ».", "montre": "l’ardoise d’Adrien et ses trois mots barrés"}], "lieu": "Le réfectoire", "neuf": false, "decor": "Le réfectoire, déjà dessiné, un midi de septembre, au soleil.\nÀ ajouter : au bout de la table du milieu, côté fenêtre, le banc est plus bas d’une main : il lui manque un morceau de pied. Quatre bols de soupe sur la table, un pichet, un dessin d’enfant posé contre le pichet. Sur le bois de la table, de vieux numéros peints en blanc devant les places : 5 au milieu du banc, 2 à l’autre bout du banc, 3 devant la chaise côté fenêtre, 1 devant la dernière chaise, cachés par les bols jusqu’à ce que les places soient trouvées.", "suite": "Adrien dit ses trois rimes d’affilée. On tape sur les tables avec les cuillères. À partir de ce midi-là, on lui en commande tous les jours : deux pommes pour une grand-tante, une tartine de miel pour un mot d’excuse. En face d’Adrien, la chaise du milieu est vide : c’est là que Lise venait s’asseoir.", "quatre": ["témoignage de Paulin : « Pousse tes bottines, elles sentent l’écurie. Moi, j’ai celles de mon frère, deux tailles de trop, mais ma grand-tante dit qu’on n’a jamais fini de grandir. Elle a cent ans dimanche, et tous les matins elle retourne encore la terre derrière la maison. »\nvue 360° : Le réfectoire, qu’on regarde en tournant sur soi. La table du milieu a son banc d’un côté et trois chaises de l’autre. Une haute fenêtre éclaire un seul bout de la table. De ce côté-là, le banc est plus bas : il lui manque un morceau de pied. Personne n’est encore assis.", "témoignage de Bastien : « J’ai raté l’appel. Il est né à six heures, contre la grille, tout mouillé. Il voulait se lever et ses quatre pattes n’étaient pas d’accord. Je n’allais pas le laisser. Maintenant il me faut un mot d’excuse, et le professeur Jean, quand c’est écrit tout sec, il n’y croit jamais. »\nimage : La table vue d’en haut, avec quatre bols de soupe. Un devant le milieu du banc, un devant le bout du banc le plus loin de la fenêtre, un devant la chaise près de la fenêtre, un devant la dernière chaise. Sous chaque bol, un peu de peinture blanche dépasse, mais le bol cache le reste.", "image : Pour le plus petit : sous la table. La lumière de la fenêtre vient de la gauche. Au fond, sous le banc : personne à gauche ; au milieu, des sabots blancs de farine, un lacet défait ; à droite, des bottines avec de la paille collée. Devant, sous les chaises : à gauche, deux petits souliers qui pendent sans toucher le sol ; au milieu, personne ; à droite, de grands souliers bâillants, bien trop longs, bourrés de papier.\nimage : Pour le plus petit : un dessin d’enfant aux crayons de couleur, posé contre un pichet. Une calèche s’en va. Dedans, une grande fille agite la main. Sur le chemin, une toute petite fille reste debout, avec de grosses gouttes bleues sous les yeux.", "témoignage de Mathilde : « Rends-moi mon dessin, j’ai mis une heure à faire la calèche ! Et ne dis pas que je balance le banc, je n’y suis même pas. C’est pas ma faute si mes pieds touchent pas par terre. »\ntémoignage de Firmin : « Le petit du moulin a encore semé sa farine sous votre banc, Suzon. Laissez, je balaierai. Hier, il finissait tout en “eau”, la soupe a failli déborder. Ce midi, c’est “in”, et pour tout le monde. Il a dit “matin”, puis “pain”, puis “coussin”, et il n’en sort plus. »"], "jeu": "pions : critere « On ne voit que des souliers, et le banc penche. » ; lieux : Le bout du banc, côté fenêtre ; Le milieu du banc ; L’autre bout du banc ; La chaise en face, côté fenêtre ; La chaise du milieu ; La dernière chaise. pions : Adrien Le mystérieux → Le milieu du banc ; Bastien → L’autre bo"}, {"n": 12, "apres": "Vous avez toujours préféré.", "titre": "La voix de l’écharpe", "histoire": "Jean veut qu’on enferme l’écharpe ce soir, et il ouvre son carnet pour dire pourquoi. L’écharpe fait la morte sur le bureau de la directrice. Avant de la juger, il faut savoir ce qui vient d’elle et ce qui vient d’Adrien, et au cou de qui elle était, il y a vingt-cinq ans.", "faire": "L’écharpe est posée sur le bureau, toute molle. Chacun a retrouvé quelque chose de l’année : le carnet noir de Jean, deux images de ce midi, ce que Bastien raconte à Paulin, ce que Lise dit à Suzon. En comparant, on comprend ce qui change dans le cou d’Adrien quand ce n’est pas lui qui parle, et on rend chaque phrase à celui ou celle qui l’a dite. Vexée d’être découverte, l’écharpe se retourne, et l’on voit enfin l’étiquette cousue à son revers. Alors on ouvre les vieux registres : quel enfant portait ce numéro-là, comment il était avant elle, et combien d’hivers elle a parlé à sa place. On trouve l’enfant sur la vieille image de classe, sans son nom. C’est l’écharpe qui le dira.", "enigmes": [{"nom": "À qui est cette phrase ?", "forme": "paniers", "jeu": "paniers : critere « Jean relit son année. Tout n’est pas à la même personne. » ; paniers : « C’est l’écharpe » ; « C’est Adrien ». items : Septembre, la question du premier matin → C’est l’écharpe ; Octobre, après la cloche : tout ce qui vient après « Je… » → C’est l’écharpe ; La Toussaint, sous la tapisserie : « Et tu as pleuré ? » → C’est Adrien ; Décembre, dans la neige : le cri de guerre → C’est l’écharpe ; Février, un samedi : le poème de la neige → C’est l’écharpe ; Février, le même soir : quelques mots, derrière la vitre → C’est Adrien ; Ce midi : « Je… voulais… » → C’est Adrien ; Ce midi : la rime sur Suzon → C’est l’écharpe. Jugé d’un seul coup, sans dire laquelle est fausse : 256 façons de ranger.", "cherche": "pour chacune des huit phrases de l’année, si c’est l’écharpe ou Adrien qui l’a dite", "reponse": "L’écharpe : septembre, octobre, le cri dans la neige, le poème, la rime sur Suzon. Adrien : sous la tapisserie, derrière la vitre, et le « Je… voulais… » de ce midi.", "donne": "L’écharpe est démasquée : elle se retourne, et l’étiquette cousue à son revers se lit enfin.", "ecran": "Critère : « Jean relit son année. Tout n’est pas à la même personne. »\n\nDeux paniers : « C’est l’écharpe » ; « C’est Adrien ».\nHuit étiquettes à ranger :\n- Septembre, la question du premier matin\n- Octobre, après la cloche : tout ce qui vient après « Je… »\n- La Toussaint, sous la tapisserie : « Et tu as pleuré ? »\n- Décembre, dans la neige : le cri de guerre\n- Février, un samedi : le poème de la neige\n- Février, le même soir : quelques mots, derrière la vitre\n- Ce midi : « Je… voulais… »\n- Ce midi : la rime sur Suzon", "revele": "Sur les quatre téléphones, on entend un petit « Pff ! » de laine vexée. L’écharpe garde les yeux fermés, mais sa pointe se retourne d’un coup sec. Sur l’image du téléphone 4, on voit enfin son revers : une petite étiquette de linge, cousue au fil blanc, avec deux chiffres brodés en rouge : 47."}, {"nom": "Qui l’avait au cou ?", "forme": "enseigne", "jeu": "Trois panneaux de bois jugés ensemble (\"ensemble\": true), chacun avec 6 choix. Panneau 1 (téléphone 1) « Sur la vieille image de classe, c’est… » : la grande qui rit, au premier rang ; le garçon assis par terre ; le garçon au grand col, au milieu ; la fille à la natte, près de la fenêtre ; la petite du fond, contre le mur ; le garçon qui salue des deux mains → la petite du fond, contre le mur. Panneau 2 (téléphone 2) « Quand on faisait l’appel… » : on riait à sa place ; il fallait regarder sous le banc ; on répondait pour les autres ; on entendait chanter ; il fallait redemander, et redemander encore ; deux mains se levaient → il fallait redemander, et redemander encore. Panneau 3 (téléphone 3) « Puis l’écharpe a parlé pour cet enfant pendant… » : un hiver ; deux hivers ; trois hivers ; quatre hivers ; cinq hivers ; six hivers → trois hivers. Une seule erreur, et tout revient à zéro : 216 réponses possibles.", "cherche": "quel enfant portait l’écharpe il y a vingt-cinq ans, comment on l’entendait à l’appel avant elle, et combien d’hivers elle a parlé à sa place", "reponse": "La petite du fond, contre le mur ; il fallait redemander, et redemander encore ; trois hivers.", "donne": "L’écharpe ouvre un petit œil noir, puis l’autre. Elle regarde la directrice, et elle dit le nom de cette petite fille.", "ecran": "Trois panneaux, jugés ensemble :\n« Sur la vieille image de classe, c’est… » (la grande qui rit, au premier rang ; le garçon assis par terre ; le garçon au grand col, au milieu ; la fille à la natte, près de la fenêtre ; la petite du fond, contre le mur ; le garçon qui salue des deux mains)\n« Quand on faisait l’appel… » (on riait à sa place ; il fallait regarder sous le banc ; on répondait pour les autres ; on entendait chanter ; il fallait redemander, et redemander encore ; deux mains se levaient)\n« Puis l’écharpe a parlé pour cet enfant pendant… » (un hiver ; deux hivers ; trois hivers ; quatre hivers ; cinq hivers ; six hivers)"}], "emmelees": "Dans les vieux registres et sur l’image de classe, les enfants n’ont pas de nom, seulement un numéro de linge. Celui de l’écharpe est caché au revers, et elle ne se retourne que lorsqu’on l’a démasquée. Le carnet de Jean sert aux deux : il dit comment Adrien tenait la tête, et que tout le linge d’ici porte un numéro. La voix de Lise sert aux deux : elle se souvient d’Adrien bien droit sous la tapisserie, et elle a senti une étiquette sous ses doigts.", "genres": ["Observation", "Logique"], "minutes": 5, "elements": [{"tel": 1, "quoi": "livre", "qui": "", "a": "", "donne": "« Le carnet noir », ouvert à la fin. Une petite écriture penchée. « Septembre. Réponse exacte, la tête un peu penchée. — Octobre. “Je…”, la tête droite. Puis tout le reste d’un coup, la tête penchée. — Février, le soir. Trois fois quelques mots, la tête droite. Il regardait le plancher. — Avril. Cette écharpe est plus vieille que lui. Le linge d’ici porte toujours un numéro. »", "sert": [1, 2]}, {"tel": 1, "quoi": "image", "qui": "", "a": "", "donne": "Un vieux dessin à la plume, jauni : la même salle de classe, il y a vingt-cinq ans. Six enfants, chacun avec un numéro de linge cousu au col. Au premier rang, une grande qui rit : 12. Assis par terre, un garçon : 19. Au milieu, un garçon au grand col : 28. Près de la fenêtre, une fille à la natte : 33. Tout au fond, contre le mur, une toute petite, la main fermée sur son cou : 47. À côté de la porte, un garçon qui salue des deux mains : 51.", "sert": [2]}, {"tel": 2, "quoi": "témoignage", "qui": "Bastien", "a": "Paulin", "donne": "« T’as vu, dans la neige, quand elle est tombée ? Il est resté la bouche ouverte, tout droit, comme un poisson. Lise la lui a remise, il a penché la tête, et il a crié plus fort que nous tous. Moi, ce midi, j’étais à côté. Au début, il cherchait ses mots, le cou bien raide. Je préférais. »", "sert": [1]}, {"tel": 2, "quoi": "livre", "qui": "", "a": "", "donne": "« Registre de l’appel », vieux de vingt-cinq ans et quelques mois. « 12 : présente, elle rit déjà. 19 : sous le banc, comme hier. 28 : présent, et il répond aussi pour les absents. 33 : présente, elle chante. 47 : quoi ? Plus fort. Plus fort ! Bon, présente, je crois. 51 : présent, il lève les deux mains. »", "sert": [2]}, {"tel": 3, "quoi": "photos", "qui": "", "a": "", "donne": "Deux images de ce midi, vues du haut de l’échelle de Firmin. 1) Adrien debout devant son bol, la bouche ouverte, la tête droite. La pointe de l’écharpe pend dans son dos. 2) Adrien au même endroit, la tête penchée sur l’épaule. La pointe de l’écharpe est levée, toute raide, collée à son oreille. Derrière lui, au comptoir, Suzon a la louche en l’air.", "sert": [1]}, {"tel": 3, "quoi": "image", "qui": "", "a": "", "donne": "Une vieille affiche des prix, encadrée : « Récitation. » Une ligne par enfant, et une petite médaille dessinée pour chaque hiver gagné. 12 : une médaille. 19 : deux. 28 : quatre. 33 : cinq. 47 : trois. 51 : six. En bas, d’une autre encre : « Le 47 : trois hivers, toujours en rimes, toujours la tête penchée. Le quatrième, plus un mot. »", "sert": [2]}, {"tel": 4, "quoi": "témoignage", "qui": "Lise", "a": "Suzon", "donne": "« Il sait parler, Suzon. Sous la tapisserie, à la Toussaint, il m’a demandé si j’avais pleuré, et il me regardait bien en face. Son poème, en février, il le disait comme quelqu’un qui écoute à une porte. Je la lui ai renouée moi-même, tu te rends compte ? J’ai senti l’étiquette sous mes doigts, comme sur nos draps, et je n’ai pas regardé. »", "sert": [1, 2]}, {"tel": 4, "quoi": "image", "qui": "", "a": "", "donne": "Pour le plus petit : l’écharpe violette, étalée sur le bureau de la directrice, les yeux fermés. Quand on la touche, elle ronfle en deux temps. Près de la pointe, un petit carré blanc est cousu au revers, mais un pli le cache.", "sert": [2]}], "fausse_piste": "Les enfants qui font le plus de bruit, la grande qui rit et la fille qui chante : on croit que l’écharpe était à l’une d’elles. Elle a choisi celle qu’on n’entendait pas.", "solution": "1) Les deux images du téléphone 3 montrent ce qui change : tête droite, la pointe pend ; tête penchée, la pointe parle à son oreille. 2) Le carnet (téléphone 1) : septembre et la suite d’octobre, tête penchée, donc l’écharpe ; derrière la vitre, en février, tête droite, donc Adrien. 3) Bastien (téléphone 2) : le cri dans la neige, tête penchée, l’écharpe ; ce midi, au début, le cou raide, Adrien. Les images du téléphone 3 : la rime de ce midi, tête penchée, l’écharpe. 4) Lise (téléphone 4) : sous la tapisserie, bien en face, Adrien ; le poème, comme quelqu’un qui écoute à une porte, l’écharpe. 5) Elle se retourne : 47. 6) Sur la vieille image (téléphone 1), le 47 est la petite du fond, contre le mur. Dans le registre de l’appel (téléphone 2), il fallait lui redemander, et redemander encore. Sur l’affiche des prix (téléphone 3), le 47 a trois médailles, en rimes et la tête penchée : c’était déjà l’écharpe, pendant trois hivers.", "compte": ["sans le téléphone 1 : trois phrases sur huit ne sont à personne (8 rangements possibles), et on ne voit aucun des six enfants", "sans le téléphone 2 : le cri de la neige et le « Je… voulais… » restent douteux (4 rangements possibles), et la façon de répondre à l’appel : 6 réponses possibles", "sans le téléphone 3 : on ne sait pas ce que veut dire la tête penchée, les deux paniers peuvent s’échanger (2 rangements possibles), et le nombre d’hivers : 6 réponses possibles", "sans le téléphone 4 : la phrase de la tapisserie et le poème restent douteux (4 rangements possibles), et le numéro ne se lit pas : 6 enfants possibles"], "pouces": [{"forme": "texte", "qui": "", "dit": "Ce n’est pas sa bouche qu’il faut regarder. C’est son cou.", "montre": ""}, {"forme": "témoignage chuchoté", "qui": "Firmin", "dit": "Du haut de mon échelle, je vois ce que les autres ne voient pas. La pointe se lève, et la rime arrive juste après.", "montre": ""}, {"forme": "image de près", "qui": "", "dit": "Le revers de l’écharpe, de tout près : une étiquette de linge et ses deux chiffres rouges.", "montre": "l’étiquette 47"}], "lieu": "Le bureau de Karine", "neuf": false, "decor": "Le bureau de Karine, déjà dessiné, un soir d’avril, à la lumière des bougies, la pluie aux vitres.\nÀ ajouter : l’écharpe violette étalée sur le bureau, entre l’encrier et la petite pendule ; un carnet noir ouvert ; sur une étagère, une pile de vieux registres. Au mur, un vieux dessin de classe à la plume et une affiche de prix encadrée.", "suite": "Un petit œil s’ouvre, noir et brillant comme un pépin de pomme, puis un deuxième. Ils font le tour de la pièce, et ils s’arrêtent sur la directrice. L’écharpe se met à rire.", "quatre": ["livre : « Le carnet noir », ouvert à la fin. Une petite écriture penchée. « Septembre. Réponse exacte, la tête un peu penchée. — Octobre. “Je…”, la tête droite. Puis tout le reste d’un coup, la tête penchée. — Février, le soir. Trois fois quelques mots, la tête droite. Il regardait le plancher. — Avril. Cette écharpe est plus vieille que lui. Le linge d’ici porte toujours un numéro. »\nimage : Un vieux dessin à la plume, jauni : la même salle de classe, il y a vingt-cinq ans. Six enfants, chacun avec un numéro de linge cousu au col. Au premier rang, une grande qui rit : 12. Assis par terre, un garçon : 19. Au milieu, un garçon au grand col : 28. Près de la fenêtre, une fille à la natte : 33. Tout au fond, contre le mur, une toute petite, la main fermée sur son cou : 47. À côté de la porte, un garçon qui salue des deux mains : 51.", "témoignage de Bastien : « T’as vu, dans la neige, quand elle est tombée ? Il est resté la bouche ouverte, tout droit, comme un poisson. Lise la lui a remise, il a penché la tête, et il a crié plus fort que nous tous. Moi, ce midi, j’étais à côté. Au début, il cherchait ses mots, le cou bien raide. Je préférais. »\nlivre : « Registre de l’appel », vieux de vingt-cinq ans et quelques mois. « 12 : présente, elle rit déjà. 19 : sous le banc, comme hier. 28 : présent, et il répond aussi pour les absents. 33 : présente, elle chante. 47 : quoi ? Plus fort. Plus fort ! Bon, présente, je crois. 51 : présent, il lève les deux mains. »", "photos : Deux images de ce midi, vues du haut de l’échelle de Firmin. 1) Adrien debout devant son bol, la bouche ouverte, la tête droite. La pointe de l’écharpe pend dans son dos. 2) Adrien au même endroit, la tête penchée sur l’épaule. La pointe de l’écharpe est levée, toute raide, collée à son oreille. Derrière lui, au comptoir, Suzon a la louche en l’air.\nimage : Une vieille affiche des prix, encadrée : « Récitation. » Une ligne par enfant, et une petite médaille dessinée pour chaque hiver gagné. 12 : une médaille. 19 : deux. 28 : quatre. 33 : cinq. 47 : trois. 51 : six. En bas, d’une autre encre : « Le 47 : trois hivers, toujours en rimes, toujours la tête penchée. Le quatrième, plus un mot. »", "témoignage de Lise : « Il sait parler, Suzon. Sous la tapisserie, à la Toussaint, il m’a demandé si j’avais pleuré, et il me regardait bien en face. Son poème, en février, il le disait comme quelqu’un qui écoute à une porte. Je la lui ai renouée moi-même, tu te rends compte ? J’ai senti l’étiquette sous mes doigts, comme sur nos draps, et je n’ai pas regardé. »\nimage : Pour le plus petit : l’écharpe violette, étalée sur le bureau de la directrice, les yeux fermés. Quand on la touche, elle ronfle en deux temps. Près de la pointe, un petit carré blanc est cousu au revers, mais un pli le cache."], "jeu": "paniers : critere « Jean relit son année. Tout n’est pas à la même personne. » ; paniers : « C’est l’écharpe » ; « C’est Adrien ». items : Septembre, la question du premier matin → C’est l’écharpe ; Octobre, après la cloche : tout ce qui vient après « Je… » → C’est l’écharpe ; La Toussaint, sous la "}, {"n": 14, "apres": "Et moi, lequel je lui couds ?", "titre": "Le huitième bouton", "histoire": "Il manque un bouton à la redingote de Jean depuis vingt-deux ans, et Bertille refuse de coudre n’importe lequel. Pour le retrouver parmi trois cents, il faut savoir exactement comment il était, et la seule fiche qui le dit est enfermée dans la boîte du tailleur.", "faire": "Bertille a laissé tomber ses épingles, et tout le monde les ramasse. La vieille boîte du tailleur est fermée par cinq épingles à tête d’émail, qu’il faut pousser dans le bon ordre. On surprend Bertille qui parle à son aiguille, et Bastien qui s’est habillé tout de travers : l’ordre des épingles, c’est celui où l’on s’habille. La boîte s’ouvre sur la fiche de la redingote. Alors on cherche le huitième bouton : ses sept frères sur le devant de Jean, l’envers du drap, la règle à trous de Bertille, et une étoile toute neuve qui voudrait bien nous tromper. Quand on sait tout de lui, on fouille la boîte aux trois cents boutons : il n’y est pas. Karine le sort de sa poche.", "enigmes": [{"nom": "La boîte aux cinq épingles", "forme": "crochet", "jeu": "crochet : critere « La boîte du tailleur ne s’ouvre qu’à ceux qui savent s’habiller. » ; n 5 ; ordre [5, 3, 2, 4, 1] ; niveau 1. Les épingles sont comptées de gauche à droite : 1 chapeau, 2 gilet, 3 souliers, 4 manteau, 5 chemise. 120 ordres possibles ; un mauvais ordre fait tout remonter.", "cherche": "dans quel ordre pousser les cinq épingles", "reponse": "5, 3, 2, 4, 1 : la chemise, les souliers, le gilet, le manteau, le chapeau.", "donne": "La fiche du tailleur, qui dit en quoi le bouton du bas est différent de ses sept frères. Sans elle, on chercherait un bouton pareil aux autres, et ce serait faux deux fois.", "ecran": "Critère : « La boîte du tailleur ne s’ouvre qu’à ceux qui savent s’habiller. »\n\nCinq épingles à grosse tête, plantées en ligne dans le bord du couvercle, numérotées de 1 à 5 de gauche à droite. On les pousse du doigt, l’une après l’autre.", "revele": "Les cinq épingles rentrent, clic, clic, clic, clic, clic. Le couvercle se lève sur les quatre téléphones. Au fond, une fiche de papier bruni, écrite à la plume : « Redingote de professeur, drap brun. Huit boutons frères. Celui du bas frotte sur les bancs : le prendre une taille au-dessous, et percé d’un trou de moins. » On entend Bertille : « Ah ! Le petit dernier. »"}, {"nom": "Celui qui manque", "forme": "plaque", "jeu": "Trois plaques jugées ensemble (\"ensemble\": true), une par téléphone, chacune avec 6 choix. Plaque 1 (téléphone 3) « Dans la règle de Bertille, il passe tout juste par le trou numéro… » : 3 ; 4 ; 5 ; 6 ; 7 ; 8 → 5. Plaque 2 (téléphone 4) « Le fil le traverse par… » : un trou ; deux trous ; trois trous ; quatre trous ; cinq trous ; une boucle → trois trous. Plaque 3 (téléphone 1) « Et dessus, on voit… » : une étoile ; une comète ; une lune ; un soleil ; une tour ; un hibou → une comète. Une seule erreur, et tout revient à zéro : 216 réponses possibles.", "cherche": "la taille, les trous et le dessin du bouton qui manque", "reponse": "Trou numéro 5, trois trous, une comète.", "donne": "On sait tout de lui, et il n’est pas parmi les trois cents. Alors Karine le sort de sa poche.", "ecran": "Trois panneaux, jugés ensemble :\n« Dans la règle de Bertille, il passe tout juste par le trou numéro… » (3 ; 4 ; 5 ; 6 ; 7 ; 8)\n« Le fil le traverse par… » (un trou ; deux trous ; trois trous ; quatre trous ; cinq trous ; une boucle)\n« Et dessus, on voit… » (un hibou ; une étoile ; une tour ; une comète ; un soleil ; une lune)"}], "emmelees": "La fiche enfermée dans la boîte change deux des trois réponses : sans elle, on donnerait la taille et les trous des sept autres boutons. La voix de Bertille sert aux deux : elle dit dans quel ordre on pique, et depuis quand l’école porte l’étoile. La voix de Bastien sert aux deux : ses souliers passent avant son gilet, et son bouton neuf ne ressemble pas à ceux de Jean, plus vieux que lui.", "genres": ["Logique", "Observation"], "minutes": 4, "elements": [{"tel": 1, "quoi": "témoignage", "qui": "Bertille, la lingère", "a": "son aiguille", "donne": "« On pique comme on s’habille, ma fille : ce qui touche la peau d’abord, ce qui salue les gens en dernier. L’étoile, l’étoile… Ils nous l’ont mise partout après le grand orage, il y a quinze ans. Avant, je cousais celle que les mites ont mangée, là-haut. »", "sert": [1, 2]}, {"tel": 1, "quoi": "carte", "qui": "Professeur Jean", "a": "", "donne": "La fiche du professeur Jean, dans la pochette, avec cette phrase en plus : « Je porte la même redingote depuis le jour où je suis revenu à l’école, il y a vingt-deux ans. »", "sert": [2]}, {"tel": 2, "quoi": "image", "qui": "", "a": "", "donne": "Le bord gauche du couvercle de la boîte. Trois épingles à grosse tête d’émail. La première montre un petit chapeau. La deuxième, un gilet. La troisième, une paire de souliers.", "sert": [1]}, {"tel": 2, "quoi": "image", "qui": "", "a": "", "donne": "Le mur de la salle commune, au-dessus de la cheminée. Deux bannières y sont pendues. L’une est toute propre, avec une étoile brodée. L’autre est mangée aux mites, presque grise : on y devine une boule d’or avec une longue queue de fils, comme des cheveux au vent.", "sert": [2]}, {"tel": 3, "quoi": "témoignage", "qui": "Bastien", "a": "Paulin", "donne": "« Moi, mes souliers, c’est avant le gilet, parce qu’après on peut plus se pencher. Et le manteau par-dessus, sinon le gilet, il rentre plus. T’as vu mon bouton ? Tout neuf ! Celui du professeur, il est plus vieux que moi, et on voit même plus ce qu’il y avait dessus. »", "sert": [1, 2]}, {"tel": 3, "quoi": "photos", "qui": "", "a": "", "donne": "Trois photos sur la table de Bertille. 1) La règle à trous, en bois : des trous de plus en plus gros, du numéro 1, le plus petit, au numéro 9. Un bouton de la redingote passe tout juste dans le trou 6. 2) Le même bouton vu de dessus : l’or est poli comme un galet, on n’y voit plus rien. 3) Le bouton neuf de Bastien, brillant, avec une étoile, dans le trou 4.", "sert": [2]}, {"tel": 4, "quoi": "image", "qui": "", "a": "", "donne": "Le bord droit du couvercle de la boîte. Deux épingles à grosse tête d’émail, les deux dernières de la rangée. La première des deux montre un manteau. La toute dernière, une chemise blanche.", "sert": [1]}, {"tel": 4, "quoi": "image", "qui": "", "a": "", "donne": "Pour le plus petit : l’envers de la redingote, retournée sur une chaise. Sept boutons vus de dos, l’un sous l’autre. Dans chacun, le fil brun fait une petite croix : il passe par quatre trous. En bas, à la place du huitième, un bout de fil coupé.", "sert": [2]}], "fausse_piste": "L’étoile : elle est sur le bouton neuf de Bastien et sur la belle bannière. Mais l’école ne la porte que depuis quinze ans, et la redingote en a vingt-deux.", "solution": "1) Bertille (téléphone 1) pique comme on s’habille : la peau d’abord, le salut en dernier. La chemise d’abord, le chapeau à la fin. Bastien (téléphone 3) met ses souliers avant son gilet, et le manteau par-dessus le gilet : chemise, souliers, gilet, manteau, chapeau. 2) Sur le couvercle (téléphones 2 et 4), de gauche à droite : 1 chapeau, 2 gilet, 3 souliers, 4 manteau, 5 chemise. On pousse 5, 3, 2, 4, 1. 3) La boîte s’ouvre : le bouton du bas est une taille au-dessous, avec un trou de moins. 4) Les sept autres passent par le trou 6 (téléphone 3) : lui, par le 5. Ils ont quatre trous (téléphone 4) : lui, trois. 5) L’école porte l’étoile depuis quinze ans (téléphone 1), mais la redingote a vingt-deux ans (fiche de Jean) : il faut le dessin d’avant, celui de la bannière mangée aux mites (téléphone 2), une boule d’or avec une longue queue : une comète.", "compte": ["sans le téléphone 1 : on ne sait pas dans quel ordre on pique, et rien ne dit si c’est l’étoile ou la comète : 2 réponses possibles au moins", "sans le téléphone 2 : trois épingles sur cinq sont inconnues (6 ordres), et le dessin d’avant l’étoile aussi : 5 réponses possibles", "sans le téléphone 3 : les souliers peuvent aller à 4 places, et la taille est inconnue : 6 réponses possibles", "sans le téléphone 4 : le manteau et la chemise peuvent s’échanger, et le nombre de trous est inconnu : 5 réponses possibles"], "pouces": [{"forme": "texte", "qui": "", "dit": "Le matin, on ne met pas son chapeau avant sa chemise. Les épingles non plus.", "montre": ""}, {"forme": "témoignage chuchoté", "qui": "Bertille", "dit": "Vingt-deux ans, cette redingote. Et l’étoile, quinze. Comptez, mes petits.", "montre": ""}, {"forme": "image de près", "qui": "", "dit": "La vieille bannière mangée aux mites, de tout près : une boule d’or, et une longue queue qui file derrière.", "montre": "la bannière à la comète"}], "lieu": "La salle commune", "neuf": false, "decor": "La salle commune, déjà dessinée, un soir de juin, à la lumière des chandeliers.\nÀ ajouter : trois malles de vêtements ouvertes, un grand miroir, une longue table couverte de boutons renversés, une règle de bois à trous numérotés, et la boîte du tailleur, longue et plate, en bois sombre, avec cinq épingles à grosse tête d’émail plantées dans le bord du couvercle. Au-dessus de la cheminée, deux bannières : une neuve avec une étoile, une vieille, grise et mangée aux mites, avec une comète brodée en fil d’or.", "suite": "« Trou cinq, trois trous, une comète. » Bertille fouille ses trois cents boutons, deux fois. Il n’y est pas. « Celui-ci », dit Karine, et elle le sort de sa poche. Il est usé comme les sept autres.", "quatre": ["témoignage de Bertille, la lingère : « On pique comme on s’habille, ma fille : ce qui touche la peau d’abord, ce qui salue les gens en dernier. L’étoile, l’étoile… Ils nous l’ont mise partout après le grand orage, il y a quinze ans. Avant, je cousais celle que les mites ont mangée, là-haut. »\ncarte de Professeur Jean : La fiche du professeur Jean, dans la pochette, avec cette phrase en plus : « Je porte la même redingote depuis le jour où je suis revenu à l’école, il y a vingt-deux ans. »", "image : Le bord gauche du couvercle de la boîte. Trois épingles à grosse tête d’émail. La première montre un petit chapeau. La deuxième, un gilet. La troisième, une paire de souliers.\nimage : Le mur de la salle commune, au-dessus de la cheminée. Deux bannières y sont pendues. L’une est toute propre, avec une étoile brodée. L’autre est mangée aux mites, presque grise : on y devine une boule d’or avec une longue queue de fils, comme des cheveux au vent.", "témoignage de Bastien : « Moi, mes souliers, c’est avant le gilet, parce qu’après on peut plus se pencher. Et le manteau par-dessus, sinon le gilet, il rentre plus. T’as vu mon bouton ? Tout neuf ! Celui du professeur, il est plus vieux que moi, et on voit même plus ce qu’il y avait dessus. »\nphotos : Trois photos sur la table de Bertille. 1) La règle à trous, en bois : des trous de plus en plus gros, du numéro 1, le plus petit, au numéro 9. Un bouton de la redingote passe tout juste dans le trou 6. 2) Le même bouton vu de dessus : l’or est poli comme un galet, on n’y voit plus rien. 3) Le bouton neuf de Bastien, brillant, avec une étoile, dans le trou 4.", "image : Le bord droit du couvercle de la boîte. Deux épingles à grosse tête d’émail, les deux dernières de la rangée. La première des deux montre un manteau. La toute dernière, une chemise blanche.\nimage : Pour le plus petit : l’envers de la redingote, retournée sur une chaise. Sept boutons vus de dos, l’un sous l’autre. Dans chacun, le fil brun fait une petite croix : il passe par quatre trous. En bas, à la place du huitième, un bout de fil coupé."], "jeu": "crochet : critere « La boîte du tailleur ne s’ouvre qu’à ceux qui savent s’habiller. » ; n 5 ; ordre [5, 3, 2, 4, 1] ; niveau 1. Les épingles sont comptées de gauche à droite : 1 chapeau, 2 gilet, 3 souliers, 4 manteau, 5 chemise. 120 ordres possibles ; un mauvais ordre fait tout remonter. ; et, emm"}, {"n": 15, "apres": "Je crus qu’il avait fini.", "titre": "La poussière du grenier", "histoire": "Adrien s’est tu, au milieu de sa phrase. Depuis septembre, il raconte à tout le monde qu’il a trouvé l’écharpe. Pendant qu’il cherche ses mots, le grenier a déjà gardé la vérité : dans la poussière, et dans une bougie que quelqu’un a mouchée.", "faire": "On ne presse pas Adrien, on attend avec Firmin. Pendant ce temps, chacun regarde autour de soi : le carnet de l’allumeur, les six bougeoirs du matin de la rentrée, le plancher tout gris, la malle ouverte, le vieux cheval à bascule. On surprend Firmin qui parle à une bougie neuve, et Cyril à sa jument. On trouve l’heure exacte où quelqu’un a soufflé la bougie de la malle. Alors on la rallume, posée par terre, et sa lumière rase fait apparaître dans la poussière ce qu’on ne voyait pas : deux chemins de pas. On comprend jusqu’où il est allé la première fois, quel soir il est revenu, et comment il a marché ce soir-là.", "enigmes": [{"nom": "La bougie mouchée", "forme": "horloge", "jeu": "horloge : heure « 9 h 45 » ; critere « Une bougie s’arrête quand quelqu’un s’en va. ». 144 heures possibles.", "cherche": "à quelle heure quelqu’un a mouché la bougie de la malle", "reponse": "9 h 45 du soir.", "donne": "On sait qu’il y avait quelqu’un au grenier ce soir-là, et la bougie se rallume : posée par terre, elle éclaire la poussière de côté.", "ecran": "Critère : « Une bougie s’arrête quand quelqu’un s’en va. »\n\nUn grand cadran, avec ses deux aiguilles à tourner.", "revele": "Sur les quatre téléphones, la bougie de la malle se rallume. On la pose par terre. Sur l’image du téléphone 3, sa lumière rase le plancher, et la poussière montre deux chemins de petites bottes, partis tous les deux de l’escalier. Le premier est gris : il tourne autour des malles, s’arrête net devant deux longues marques courbes, à un pas de la malle ouverte, puis repart vers l’escalier à grandes enjambées. Le second est blanc : il va jusqu’à la malle sans un détour, et là, les deux pieds sont côte à côte."}, {"nom": "Deux chemins dans la poussière", "forme": "ardoise", "jeu": "Trois ardoises jugées ensemble (\"ensemble\": true), sorte choix, chacune avec 6 choix. Ardoise 1 (téléphone 4) « La première fois, il n’a pas dépassé… » : la lucarne ; le cheval à bascule ; le mannequin de Bertille ; le portrait emmailloté ; l’échelle ; le tas de draps → le cheval à bascule. Ardoise 2 (téléphone 1) « La seconde fois, c’était… » : le soir de la question, en juin ; le dernier soir de juin ; un soir d’août ; la veille de la rentrée ; le soir de la rentrée ; la nuit de la Toussaint → la veille de la rentrée. Ardoise 3 (téléphone 3) « Et ce soir-là, il est allé… » : à la lucarne, pour voir le moulin ; un peu partout, en fouillant ; tout droit à la malle ; se cacher derrière les draps ; jusqu’au cheval, pas plus loin ; vers une voix qui l’appelait → tout droit à la malle. Une seule erreur, et tout revient à zéro : 216 réponses possibles.", "cherche": "jusqu’où il est allé la première fois, quel soir il est revenu, et comment il a marché ce soir-là", "reponse": "Le cheval à bascule ; la veille de la rentrée ; tout droit à la malle.", "donne": "Ce n’était pas un hasard. On le sait une seconde avant qu’Adrien le dise lui-même.", "ecran": "Trois ardoises, jugées ensemble :\n« La première fois, il n’a pas dépassé… » (la lucarne ; le cheval à bascule ; le mannequin de Bertille ; le portrait emmailloté ; l’échelle ; le tas de draps)\n« La seconde fois, c’était… » (le soir de la question, en juin ; le dernier soir de juin ; un soir d’août ; la veille de la rentrée ; le soir de la rentrée ; la nuit de la Toussaint)\n« Et ce soir-là, il est allé… » (à la lucarne, pour voir le moulin ; un peu partout, en fouillant ; tout droit à la malle ; se cacher derrière les draps ; jusqu’au cheval, pas plus loin ; vers une voix qui l’appelait)"}], "emmelees": "Tant que la bougie n’est pas rallumée, le plancher du grenier est gris partout, et les deux chemins sont invisibles. Le carnet de Firmin sert aux deux : il donne l’heure où il a allumé ses bougies, et le seul soir où quelqu’un en a mouché une. Les six bougeoirs servent aux deux : on y compte les anneaux qui restent, et sur le plus long bout, il y a deux traces de doigts blancs, blanches comme le second chemin.", "genres": ["Observation", "Logique"], "minutes": 5, "elements": [{"tel": 1, "quoi": "livre", "qui": "", "a": "", "donne": "« Le carnet de l’allumeur », la page du grenier. « Six bougeoirs. — Le soir de la question, en juin : allumés à neuf heures. Au matin, rien à dire. — Le dernier soir de juin : allumés à neuf heures. Au matin, une souris. — Juillet, août : personne, pas de bougies. — La veille de la rentrée : allumés à huit heures et demie. Au matin, cinq de fondues, une de mouchée. Par qui ? — Le soir de la rentrée : allumés à huit heures. Au matin, rien à dire. »", "sert": [1, 2]}, {"tel": 1, "quoi": "témoignage", "qui": "le portrait emmailloté", "a": "le mannequin de Bertille", "donne": "« On m’a encore tourné vers le mur. J’entends tout, notez bien. Cet été, Bertille a poussé le cheval jusqu’à l’escalier, pour étendre ses draps. Il a grincé comme un vieux cheval. Et vous, vous gardez quoi, sans tête ? »", "sert": [2]}, {"tel": 2, "quoi": "témoignage", "qui": "Firmin", "a": "une bougie neuve", "donne": "« Toi, tu iras là-haut. Douze anneaux de cire, comme tes sœurs, et tu en manges un tous les quarts d’heure. Personne ne te regardera, c’est le grenier. Mais si on te souffle, je le saurai. »", "sert": [1]}, {"tel": 2, "quoi": "témoignage", "qui": "Cyril", "a": "sa jument", "donne": "« Doucement, ma vieille. L’école n’ouvre que demain. Il a sauté avant l’arrêt. De la farine jusqu’aux bottes, et pas dit bonsoir. Tout l’été, il a regardé ce toit. »", "sert": [2]}, {"tel": 3, "quoi": "vue 360°", "qui": "", "a": "", "donne": "Le grenier, qu’on regarde en tournant sur soi. Des malles, des draps, un mannequin sans tête, un portrait emmailloté, une lucarne. Sous la lucarne, une malle ouverte. Tout le plancher est couvert de poussière, grise, bien plate, partout pareille.", "sert": [2]}, {"tel": 3, "quoi": "image", "qui": "", "a": "", "donne": "Pour le plus petit : le fond de la malle, tapissé de velours. Au milieu, un creux rond et propre, de la taille d’une écharpe roulée. Quand on y touche, la poussière monte et quelqu’un éternue. Sur le bord de la malle, deux pouces blancs.", "sert": [2]}, {"tel": 4, "quoi": "image", "qui": "", "a": "", "donne": "Six bougeoirs alignés, le matin de la rentrée. Dans cinq, il ne reste qu’une flaque de cire. Dans le sixième, la bougie est encore haute : on y compte sept anneaux. Près de la mèche, elle garde la marque de deux doigts tout blancs.", "sert": [1, 2]}, {"tel": 4, "quoi": "image", "qui": "", "a": "", "donne": "Pour le plus petit : un cheval à bascule, tout près de l’escalier, sous un drap. Quand on le pousse, il se balance sur ses deux longs patins courbes, comme deux sourires. Derrière lui, deux traînées droites montrent d’où on l’a poussé : de tout près de la malle.", "sert": [2]}], "fausse_piste": "Le soir de la question, en juin : c’est ce soir-là qu’Adrien est monté pour pleurer, et l’on croit que c’est ce soir-là qu’il a pris l’écharpe. Mais il s’est arrêté devant le cheval.", "solution": "1) Le carnet (téléphone 1) : une seule fois, une bougie du grenier a été mouchée, la veille de la rentrée, et ce soir-là elles étaient allumées à huit heures et demie. 2) Une bougie du grenier a douze anneaux et en mange un par quart d’heure (téléphone 2). Il en reste sept (téléphone 4) : cinq de brûlés, cinq quarts d’heure, une heure et quart. 8 h 30 et 1 h 15 font 9 h 45. 3) La bougie rallumée montre deux chemins (téléphone 3). Le premier s’arrête devant deux longues marques courbes : les patins du cheval à bascule (téléphone 4), qui était là, tout près de la malle, avant que Bertille le pousse, cet été (téléphones 1 et 4) : la première fois, il n’a pas dépassé le cheval. 4) Le second chemin est blanc de farine : c’est quelqu’un qui arrive du moulin. Cyril le dit à sa jument (téléphone 2) : l’école n’ouvrait que le lendemain. C’est la veille de la rentrée, comme dans le carnet. 5) Ce second chemin ne tourne pas, ne fouille pas : tout droit à la malle.", "compte": ["sans le téléphone 1 : on ne sait ni l’heure où les bougies étaient allumées ni le soir où l’on en a mouché une : plus de 10 heures possibles", "sans le téléphone 2 : on ne sait pas combien de temps dure un anneau, ni combien il y en avait : plus de 10 heures possibles, et la farine ne dit plus rien", "sans le téléphone 3 : on ne voit aucun des deux chemins : 36 réponses possibles", "sans le téléphone 4 : on ne sait pas combien d’anneaux il reste : 12 heures possibles, et les marques courbes peuvent être à n’importe quel meuble"], "pouces": [{"forme": "texte", "qui": "", "dit": "Une bougie neuve et un bout de bougie : entre les deux, il y a du temps.", "montre": ""}, {"forme": "témoignage chuchoté", "qui": "Firmin", "dit": "Des chiffres, il m’en faut : huit heures et demie. C’est là que je les ai allumées, ce soir-là.", "montre": ""}, {"forme": "image de près", "qui": "", "dit": "Le bout de bougie de la malle, de tout près : sept anneaux, et deux doigts de farine.", "montre": "le bout de bougie aux sept anneaux"}], "lieu": "Le grenier", "neuf": false, "decor": "Le grenier, un soir de juin, avant la nuit : un peu de jour bleu par la lucarne ouverte, une ou deux bougies.\nÀ ajouter : sous la lucarne, la malle ouverte, vide, tapissée de velours ; six bougeoirs à différents endroits, dont un sur le bord de la malle ; un mannequin de couturière sans tête près de l’escalier ; un cheval à bascule sous un drap, près de l’escalier ; un portrait emmailloté tourné vers le mur ; une poussière épaisse sur le plancher. Quand la bougie est rallumée par terre : deux chemins de petites bottes, un gris qui tourne et s’arrête devant deux longues marques courbes, un blanc tout droit jusqu’à la malle.", "suite": "Adrien relève la tête. Il n’avait pas fini. « La veille de la rentrée, je suis revenu. » Il cherche encore. « Je l’ai pas trouvée, Firmin. Je suis venu la chercher. Exprès. »", "quatre": ["livre : « Le carnet de l’allumeur », la page du grenier. « Six bougeoirs. — Le soir de la question, en juin : allumés à neuf heures. Au matin, rien à dire. — Le dernier soir de juin : allumés à neuf heures. Au matin, une souris. — Juillet, août : personne, pas de bougies. — La veille de la rentrée : allumés à huit heures et demie. Au matin, cinq de fondues, une de mouchée. Par qui ? — Le soir de la rentrée : allumés à huit heures. Au matin, rien à dire. »\ntémoignage de le portrait emmailloté : « On m’a encore tourné vers le mur. J’entends tout, notez bien. Cet été, Bertille a poussé le cheval jusqu’à l’escalier, pour étendre ses draps. Il a grincé comme un vieux cheval. Et vous, vous gardez quoi, sans tête ? »", "témoignage de Firmin : « Toi, tu iras là-haut. Douze anneaux de cire, comme tes sœurs, et tu en manges un tous les quarts d’heure. Personne ne te regardera, c’est le grenier. Mais si on te souffle, je le saurai. »\ntémoignage de Cyril : « Doucement, ma vieille. L’école n’ouvre que demain. Il a sauté avant l’arrêt. De la farine jusqu’aux bottes, et pas dit bonsoir. Tout l’été, il a regardé ce toit. »", "vue 360° : Le grenier, qu’on regarde en tournant sur soi. Des malles, des draps, un mannequin sans tête, un portrait emmailloté, une lucarne. Sous la lucarne, une malle ouverte. Tout le plancher est couvert de poussière, grise, bien plate, partout pareille.\nimage : Pour le plus petit : le fond de la malle, tapissé de velours. Au milieu, un creux rond et propre, de la taille d’une écharpe roulée. Quand on y touche, la poussière monte et quelqu’un éternue. Sur le bord de la malle, deux pouces blancs.", "image : Six bougeoirs alignés, le matin de la rentrée. Dans cinq, il ne reste qu’une flaque de cire. Dans le sixième, la bougie est encore haute : on y compte sept anneaux. Près de la mèche, elle garde la marque de deux doigts tout blancs.\nimage : Pour le plus petit : un cheval à bascule, tout près de l’escalier, sous un drap. Quand on le pousse, il se balance sur ses deux longs patins courbes, comme deux sourires. Derrière lui, deux traînées droites montrent d’où on l’a poussé : de tout près de la malle."], "jeu": "horloge : heure « 9 h 45 » ; critere « Une bougie s’arrête quand quelqu’un s’en va. ». 144 heures possibles. ; et, emmêlé : Trois ardoises jugées ensemble (\"ensemble\": true), sorte choix, chacune avec 6 choix. Ardoise 1 (téléphone 4) « La première fois, il n’a pas dépassé… » : la lucarne ; le cheval"}, {"n": 17, "apres": "Il y eut le vent, les violons, et une de mes bougies qui crépitait dans son bougeoir.", "titre": "Ce qu’on entend d’en bas", "histoire": "Firmin est assis dans l’escalier de la tour, sa burette d’huile entre les bottes. Là-haut, Lise a mis la petite clé d’argent dans la serrure, et plus rien ne bouge. Il ne voit rien. Mais la vieille a des murs creux, et cette nuit-là, d’un bout à l’autre du château, cinq personnes ont entendu quelque chose.", "faire": "On reste assis avec Firmin, et on écoute. Pendant que le bal continue en bas, cinq personnes ont dressé l’oreille : un rire, un bruit de cuillère, de la laine, un hoquet, des pas. Chacune l’a entendu pendant une danse différente, et c’est l’ordre des danses qui remet les bruits dans l’ordre. Alors les ombres que la lanterne jette sur le mur de l’escalier prennent leur sens : on comprend ce qui est arrivé à la porte, à la clé et à l’écharpe. Ensuite seulement, on entend ce qu’ils se sont dit.", "enigmes": [{"nom": "Cinq bruits dans les murs", "forme": "audios", "jeu": "audios : critere « La vieille a des murs creux. Tout s’entend, mais pas tout en même temps. » ; items, dans le bon ordre : { t « Le rire », qui Bastien, dit « Arrête, j’ai la tête qui tourne ! T’as entendu ? Quelqu’un rigole dans le mur. Ça descend de tout là-haut jusqu’aux cuisines. » } ; { t « La petite cuillère », qui Suzon, dit « Donnez-moi la main, Bertille, et suivez la file. Vous n’avez rien entendu ? Comme une petite cuillère d’argent qu’on retire d’un bol. » } ; { t « La laine », qui la dame à fraise, dit « Ces talons ! Ils vont me décrocher. Chut, l’évêque. Là. De la laine qu’on tire. Un nœud, et puis un autre, plus têtu. » } ; { t « Le hoquet », qui Paulin, dit « C’est pas moi ! Arrête de sauter à cloche-pied, écoute. Un hoquet. Tout petit, tout aigu, comme quand on rit et qu’on pleure. » } ; { t « Les pas », qui le heurtoir, dit « Changez de cavalier, changez de cavalier, ils n’ont que ça à la bouche. Moi, j’écoute l’escalier de la tour. Ils descendent à deux, et la grande descend à reculons. » }. Jugé d’un seul coup : 120 ordres possibles.", "cherche": "dans quel ordre les cinq bruits sont venus du haut de la tour", "reponse": "Le rire, la petite cuillère, la laine, le hoquet, les pas.", "donne": "On sait ce qui est arrivé d’abord et ce qui est arrivé ensuite : les ombres du mur se rangent, et la dernière dit où sont les choses maintenant.", "ecran": "Critère : « La vieille a des murs creux. Tout s’entend, mais pas tout en même temps. »\n\nCinq voix à écouter et à ranger :\n- Le hoquet. Paulin à Mathilde : « C’est pas moi ! Arrête de sauter à cloche-pied, écoute. Un hoquet. Tout petit, tout aigu, comme quand on rit et qu’on pleure. »\n- La laine. La dame à fraise à l’évêque : « Ces talons ! Ils vont me décrocher. Chut, l’évêque. Là. De la laine qu’on tire. Un nœud, et puis un autre, plus têtu. »\n- Les pas. Le heurtoir au paillasson : « Changez de cavalier, changez de cavalier, ils n’ont que ça à la bouche. Moi, j’écoute l’escalier de la tour. Ils descendent à deux, et la grande descend à reculons. »\n- La petite cuillère. Suzon à Bertille : « Donnez-moi la main, Bertille, et suivez la file. Vous n’avez rien entendu ? Comme une petite cuillère d’argent qu’on retire d’un bol. »\n- Le rire. Bastien à Mathilde : « Arrête, j’ai la tête qui tourne ! T’as entendu ? Quelqu’un rigole dans le mur. Ça descend de tout là-haut jusqu’aux cuisines. »", "revele": "Sur les quatre téléphones, les cinq bruits repassent, l’un après l’autre, tout bas : le rire, l’argent, la laine, le hoquet, les pas. En même temps, sur le téléphone 4, un petit dessin apparaît dans le coin de chaque ombre : une bouche qui rit, une cuillère, un nœud, une larme. On sait maintenant laquelle est la première et laquelle est la dernière."}, {"nom": "Trois ombres sur le mur", "forme": "plaque", "jeu": "Trois plaques de pierre jugées ensemble (\"ensemble\": true), chacune avec 6 choix. Plaque 1 (téléphone 3) « La porte de la tour… » : s’est ouverte en grand ; s’est ouverte d’un doigt ; ne s’est pas ouverte ; a cédé d’un coup d’épaule ; s’est ouverte et refermée ; n’avait pas de serrure → ne s’est pas ouverte. Plaque 2 (téléphone 2) « La petite clé d’argent est maintenant… » : dans la serrure ; dans la poche de Lise ; dans la main d’Adrien ; au cou de la directrice ; dans la caisse de Firmin ; en bas de la tour → dans la main d’Adrien. Plaque 3 (téléphone 1) « Et l’écharpe est restée… » : au cou d’Adrien ; dans sa poche ; sur la rampe ; accrochée à la porte ; au cou de Lise ; dans la lanterne → sur la rampe. Une seule erreur, et tout revient à zéro : 216 réponses possibles.", "cherche": "ce qui est arrivé à la porte, à la clé et à l’écharpe", "reponse": "La porte ne s’est pas ouverte ; la clé est dans la main d’Adrien ; l’écharpe est sur la rampe.", "donne": "On sait ce qu’ils ont fait, là-haut. Il reste à entendre pourquoi : leurs voix redescendent enfin jusqu’à la marche de Firmin.", "ecran": "Trois plaques, jugées ensemble :\n« La porte de la tour… » (s’est ouverte en grand ; s’est ouverte d’un doigt ; ne s’est pas ouverte ; a cédé d’un coup d’épaule ; s’est ouverte et refermée ; n’avait pas de serrure)\n« La petite clé d’argent est maintenant… » (dans la serrure ; dans la poche de Lise ; dans la main d’Adrien ; au cou de la directrice ; dans la caisse de Firmin ; en bas de la tour)\n« Et l’écharpe est restée… » (au cou d’Adrien ; dans sa poche ; sur la rampe ; accrochée à la porte ; au cou de Lise ; dans la lanterne)"}], "emmelees": "Les ombres de l’escalier sont les mêmes à l’endroit et à l’envers : une clé qu’on donne ou qu’on rend, une écharpe qu’on noue ou qu’on dénoue. Seul l’ordre des bruits dit laquelle est la dernière. La voix de Firmin sert aux deux : il a reçu le rire pendant que tout le monde tournait, et il n’a pas entendu chanter la serrure. Le violoniste sert aux deux : il raconte ce qui a changé dans le programme, et il reconnaît le rire de la grande.", "genres": ["Observation", "Logique"], "minutes": 5, "elements": [{"tel": 1, "quoi": "image", "qui": "", "a": "", "donne": "L’affiche du bal, collée au pied de la tour : « Après minuit : 1. La valse. 2. La mazurka. 3. La polka. 4. Le quadrille. 5. La gavotte. Et tout le monde au lit. »", "sert": [1]}, {"tel": 1, "quoi": "image", "qui": "", "a": "", "donne": "Le haut de l’escalier de la tour, dessiné de côté. Une rampe de bois suit le mur et s’arrête une marche avant la porte. À cet endroit-là, elle est toute polie, parce que chacun y pose la main.", "sert": [2]}, {"tel": 2, "quoi": "témoignage", "qui": "le premier violon", "a": "le deuxième violon", "donne": "« Ma corde a lâché à la fin de la valse. Alors on a joué la gavotte tout de suite, elle se joue sur trois cordes. Le reste, comme sur l’affiche. Tu as entendu rire, toi aussi ? C’est la grande, celle qui frappe partout. Je reconnaîtrais ce rire dans un orage. »", "sert": [1, 2]}, {"tel": 2, "quoi": "carte", "qui": "Lise la maline", "a": "", "donne": "La fiche de Lise, dans la pochette, avec cette phrase en plus : « Quand je donne quelque chose, je le cache dans mon poing fermé. L’autre doit deviner. »", "sert": [2]}, {"tel": 3, "quoi": "image", "qui": "", "a": "", "donne": "Pour le plus petit : une vieille carte du maître à danser, avec cinq petits dessins qui bougent quand on les touche. La valse : deux danseurs tournent, tournent. La gavotte : une longue file, main dans la main. La mazurka : des talons qui claquent. La polka : on saute à cloche-pied. Le quadrille : quatre couples en carré, qui changent de cavalier.", "sert": [1]}, {"tel": 3, "quoi": "témoignage", "qui": "Firmin", "a": "sa burette d’huile", "donne": "« Le rire m’est passé par-dessus la tête pendant qu’ils tournaient, en bas. Trente ans que je l’huile, cette serrure-là. Quand elle s’ouvre, elle chante comme une grenouille. J’ai tout entendu, cette nuit. Tout, sauf la grenouille. »", "sert": [1, 2]}, {"tel": 4, "quoi": "photos", "qui": "", "a": "", "donne": "Quatre ombres sur le mur de l’escalier, dans le désordre. 1) La grande tend son poing fermé, le petit ouvre la main. 2) Le petit tire sur son cou, un poing serré, et une longue écharpe glisse de son épaule. 3) La grande a la tête en arrière, la main encore sur la clé, dans la serrure. 4) Le petit a le cou nu. Un petit anneau dépasse de son poing fermé, et quelque chose de long pend à la rampe.", "sert": [2]}, {"tel": 4, "quoi": "image", "qui": "", "a": "", "donne": "Une fenêtre du hall, vue de la tour. Derrière la vitre, huit danseurs forment un carré. Au pied de la tour, deux ombres sortent dans la cour, et l’une des deux marche à reculons.", "sert": [1]}], "fausse_piste": "L’affiche du bal : elle met la gavotte en dernier. Si on la croit, la clé d’argent ne quitte la serrure qu’après les pas dans l’escalier, et plus rien ne tient debout.", "solution": "1) L’affiche (téléphone 1) donne : valse, mazurka, polka, quadrille, gavotte. Mais une corde a lâché après la valse, et la gavotte a été jouée tout de suite (téléphone 2). Le vrai ordre : valse, gavotte, mazurka, polka, quadrille. 2) La carte du maître à danser (téléphone 3) dit ce qu’on fait dans chaque danse. Bastien a la tête qui tourne : la valse, le rire. Suzon suit la file en donnant la main : la gavotte, la petite cuillère. La dame à fraise se plaint des talons : la mazurka, la laine. Paulin fait arrêter de sauter à cloche-pied : la polka, le hoquet. Le heurtoir entend changer de cavalier : le quadrille, les pas. 3) Les ombres (téléphone 4) se rangent : la grande rit, la main sur la clé ; la clé ressort et passe de son poing (Lise tend toujours les choses dans son poing fermé, téléphone 2) dans la main du petit ; il défait ses deux nœuds ; enfin, le cou nu, il laisse l’écharpe à la rampe. 4) Firmin n’a pas entendu la serrure chanter (téléphone 3) : la porte ne s’est pas ouverte. La clé est dans la main d’Adrien : son petit anneau dépasse du poing. L’écharpe est sur la rampe, là où chacun pose la main (téléphone 1).", "compte": ["sans le téléphone 1 : les trois dernières danses peuvent s’échanger : 6 ordres possibles, et on ne sait pas ce qui dépasse sur l’ombre", "sans le téléphone 2 : on croit l’affiche, ou bien la gavotte peut être n’importe où : 5 ordres possibles, et on ne sait pas qui donne la clé à qui", "sans le téléphone 3 : on ne sait pas ce qu’on fait dans chaque danse : plus de 20 ordres possibles, et la porte a pu s’ouvrir", "sans le téléphone 4 : la clé peut être à 5 endroits et l’écharpe aussi : 25 réponses possibles"], "pouces": [{"forme": "texte", "qui": "", "dit": "Chacun dansait autre chose quand il a dressé l’oreille.", "montre": ""}, {"forme": "témoignage chuchoté", "qui": "Firmin", "dit": "L’affiche, je l’ai collée à midi. À minuit, une corde a cassé. Une affiche, ça ne sait pas ces choses-là.", "montre": ""}, {"forme": "image de près", "qui": "", "dit": "La serrure de la porte, de tout près : elle est vide, et la porte est fermée.", "montre": "la serrure vide"}], "lieu": "La tour Comète", "neuf": false, "decor": "L’escalier de la tour Comète, la nuit du bal, à la lumière d’une lanterne en haut et d’une bougie en bas.\nÀ ajouter : une rampe de bois qui suit le mur et s’arrête une marche avant la porte du haut, polie à cet endroit ; la porte de bois avec une petite serrure de fer ; au pied de la tour, une affiche de bal collée au mur ; une burette d’huile sur la marche du palier. Sur le mur arrondi, les ombres de deux personnes.", "suite": "Leurs voix redescendent. « Lise. N’ouvre pas. — Pourquoi ? — Il t’en restera une. Comme ça, tu reviendras. »", "quatre": ["image : L’affiche du bal, collée au pied de la tour : « Après minuit : 1. La valse. 2. La mazurka. 3. La polka. 4. Le quadrille. 5. La gavotte. Et tout le monde au lit. »\nimage : Le haut de l’escalier de la tour, dessiné de côté. Une rampe de bois suit le mur et s’arrête une marche avant la porte. À cet endroit-là, elle est toute polie, parce que chacun y pose la main.", "témoignage de le premier violon : « Ma corde a lâché à la fin de la valse. Alors on a joué la gavotte tout de suite, elle se joue sur trois cordes. Le reste, comme sur l’affiche. Tu as entendu rire, toi aussi ? C’est la grande, celle qui frappe partout. Je reconnaîtrais ce rire dans un orage. »\ncarte de Lise la maline : La fiche de Lise, dans la pochette, avec cette phrase en plus : « Quand je donne quelque chose, je le cache dans mon poing fermé. L’autre doit deviner. »", "image : Pour le plus petit : une vieille carte du maître à danser, avec cinq petits dessins qui bougent quand on les touche. La valse : deux danseurs tournent, tournent. La gavotte : une longue file, main dans la main. La mazurka : des talons qui claquent. La polka : on saute à cloche-pied. Le quadrille : quatre couples en carré, qui changent de cavalier.\ntémoignage de Firmin : « Le rire m’est passé par-dessus la tête pendant qu’ils tournaient, en bas. Trente ans que je l’huile, cette serrure-là. Quand elle s’ouvre, elle chante comme une grenouille. J’ai tout entendu, cette nuit. Tout, sauf la grenouille. »", "photos : Quatre ombres sur le mur de l’escalier, dans le désordre. 1) La grande tend son poing fermé, le petit ouvre la main. 2) Le petit tire sur son cou, un poing serré, et une longue écharpe glisse de son épaule. 3) La grande a la tête en arrière, la main encore sur la clé, dans la serrure. 4) Le petit a le cou nu. Un petit anneau dépasse de son poing fermé, et quelque chose de long pend à la rampe.\nimage : Une fenêtre du hall, vue de la tour. Derrière la vitre, huit danseurs forment un carré. Au pied de la tour, deux ombres sortent dans la cour, et l’une des deux marche à reculons."], "jeu": "audios : critere « La vieille a des murs creux. Tout s’entend, mais pas tout en même temps. » ; items, dans le bon ordre : { t « Le rire », qui Bastien, dit « Arrête, j’ai la tête qui tourne ! T’as entendu ? Quelqu’un rigole dans le mur. Ça descend de tout là-haut jusqu’aux cuisines. » } ; { t « La "}, {"n": 19, "apres": "Le professeur Jean écrivait le dernier. Il l’a toujours fait.", "titre": "La dernière ligne", "histoire": "C’est le conseil de classe, à la bougie. Chaque professeur écrit une ligne sur chaque bulletin, puis la sèche sur le même grand buvard, au milieu du bureau. Un courant d’air a mélangé les papiers. Avant que Jean écrive la dernière ligne de l’année, il faut rendre à chacun la sienne.", "faire": "On tient la lumière avec Firmin. Les professeurs ont écrit des phrases drôles et vraies, et les bulletins se sont mélangés : à qui est celle-là ? On a passé l’année avec eux, on les reconnaît à un cahier, à un poème, à une vieille fiole. Quand chacun a retrouvé sa ligne, le buvard s’éclaircit : il ne reste qu’une trace que personne n’a réclamée, tout en bas, de la petite écriture penchée de Jean, à l’envers, et à moitié cachée. On la reconstitue avec le vieux professeur d’histoire qui lit par-dessus son épaule, et avec Firmin, qui a déjà entendu ces mots-là. Après, on n’a plus rien à faire. On écoute.", "enigmes": [{"nom": "À qui est cette ligne ?", "forme": "paires", "jeu": "paires : critere « Un bulletin, c’est quelqu’un en une ligne. » ; niveau 2 ; paires : Bastien ↔ « A froid aux doigts. Travaille quand même. » ; Paulin ↔ « Sait que Charlemagne avait une barbe. Ne sait pas laquelle. » ; Mathilde ↔ « Ô progrès, ô progrès, ô progrès. » ; Lise ↔ « Frappe sur les murs pendant mes cours. Ils lui répondent mieux que la classe. » ; Adrien ↔ « Ne confond plus la sauge et la menthe. » ; dessous : texte « Sur le buvard, il reste une ligne que personne n’a réclamée. ». 120 façons de les associer.", "cherche": "quelle ligne va avec quel élève", "reponse": "Bastien : froid aux doigts. Paulin : la barbe de Charlemagne. Mathilde : ô progrès. Lise : les murs. Adrien : la sauge et la menthe.", "donne": "Les cinq lignes rendues s’effacent du buvard. Il en reste une sixième, sous les autres, qu’on ne pouvait pas distinguer.", "ecran": "Critère : « Un bulletin, c’est quelqu’un en une ligne. »\n\nDix cartes retournées, à retrouver deux par deux. Cinq noms : Adrien, Bastien, Lise, Mathilde, Paulin. Cinq lignes :\n- « Ô progrès, ô progrès, ô progrès. »\n- « Ne confond plus la sauge et la menthe. »\n- « A froid aux doigts. Travaille quand même. »\n- « Frappe sur les murs pendant mes cours. Ils lui répondent mieux que la classe. »\n- « Sait que Charlemagne avait une barbe. Ne sait pas laquelle. »", "revele": "Sous les cartes, on lit : « Sur le buvard, il reste une ligne que personne n’a réclamée. » Sur l’image du téléphone 1, les cinq traces rendues pâlissent et disparaissent. Il en reste une, tout en bas, d’une petite écriture penchée, à l’envers comme dans un miroir : « Il n’a pas attendu qu’… ». La suite est sous une grosse tache."}, {"nom": "La ligne de Jean", "forme": "parchemin", "jeu": "Trois parchemins jugés ensemble (\"ensemble\": true), sorte choix, chacun avec 6 choix : les trois morceaux d’une seule phrase, sur le bulletin d’Adrien. Parchemin 1 (téléphone 1) « Il n’a pas… » : voulu ; attendu ; demandé ; aimé ; supporté ; cru → attendu. Parchemin 2 (téléphone 3) « …qu’on… » : rie ; chante ; parle ; écrive ; danse ; dorme → parle. Parchemin 3 (téléphone 4) « …pour… » : rire ; elle ; nous ; lui ; rien ; demain → lui. Une seule erreur, et tout revient à zéro : 216 réponses possibles.", "cherche": "la phrase que Jean écrit sur le bulletin d’Adrien", "reponse": "Il n’a pas attendu qu’on parle pour lui.", "donne": "Jean souffle sur l’encre. La dernière ligne de l’année est écrite, et il ne reste plus qu’à écouter Firmin.", "ecran": "Trois parchemins, jugés ensemble, qui forment une seule phrase :\n« Il n’a pas… » (voulu ; attendu ; demandé ; aimé ; supporté ; cru)\n« …qu’on… » (rie ; chante ; parle ; écrive ; danse ; dorme)\n« …pour… » (rire ; elle ; nous ; lui ; rien ; demain)"}], "emmelees": "Sur le buvard, six lignes ont séché les unes par-dessus les autres, et l’on ne voit qu’un gribouillis. Il faut avoir rendu les cinq premières à leurs élèves pour lire la sixième. Le vieux professeur d’histoire sert aux deux : il regrette la grande qui faisait parler ses murs, et il lit à voix haute un bout de ce que Jean écrit. Le buvard sert aux deux : dans le gribouillis, on devine déjà qu’il y a une ligne de trop.", "genres": ["Mémoire", "Observation"], "minutes": 4, "elements": [{"tel": 1, "quoi": "image", "qui": "", "a": "", "donne": "Le grand buvard rose, au milieu du bureau. Six lignes y ont séché les unes par-dessus les autres, toutes à l’envers, comme dans un miroir. On ne lit que des bouts de mots mêlés. Une grosse tache d’encre en cache un coin.", "sert": [1, 2]}, {"tel": 1, "quoi": "livre", "qui": "", "a": "", "donne": "« Cahier d’histoire », ouvert au milieu. Quatre fois le même roi, avec quatre barbes différentes : une longue, une fourchue, une frisée, une toute petite. Au crayon, sous la dernière : « c’est peut-être elle ». Le prénom est écrit en haut : Paulin.", "sert": [1]}, {"tel": 2, "quoi": "témoignage", "qui": "la professeure de botanique", "a": "son géranium", "donne": "« Celui-là, je le regretterai. En janvier, il cassait la glace des abreuvoirs sans gants, et il revenait bêcher mes salades avec les mains toutes rouges. Et cette odeur d’écurie dans ma serre ! »", "sert": [1]}, {"tel": 2, "quoi": "image", "qui": "", "a": "", "donne": "Une feuille punaisée au mur, un des poèmes du concours qui n’ont pas gagné. Un prénom souligné trois fois, Mathilde, et dessous : « Ô flocon, ô flocon, ô flocon. » Il y a douze lignes, et elles disent toutes la même chose.", "sert": [1]}, {"tel": 3, "quoi": "témoignage", "qui": "le vieux professeur d’histoire", "a": "la professeure de botanique", "donne": "« Elle va me manquer, la grande. Mes murs ne m’ont plus rien dit depuis trois jours. Tiens, il écrit, notre Jean. Si petit ! À l’envers, je lis… “on parle”… On parle de quoi ? Il a sa manche dessus. »", "sert": [1, 2]}, {"tel": 3, "quoi": "image", "qui": "", "a": "", "donne": "Un bulletin tout neuf, vu de près. En haut, le nom de l’élève. Au milieu, une colonne pour les professeurs, et la dernière ligne de la colonne est celle du professeur Jean. Tout le reste est vide.", "sert": [2]}, {"tel": 4, "quoi": "témoignage", "qui": "Firmin", "a": "sa bougie", "donne": "« Penche-toi, toi, qu’on y voie clair. Ces mots-là, je les ai déjà entendus. Dans la cour, avant le jour, devant une charrette. La grande parlait vite, sa malle derrière elle. Et tout au bout, elle a dit “pour lui”. »", "sert": [2]}, {"tel": 4, "quoi": "image", "qui": "", "a": "", "donne": "Pour le plus petit : deux vieilles fioles sur le rebord de la fenêtre. Quand on les touche, elles font une bulle. Sur la première, une étiquette barrée : « menthe », et dessous « non, sauge ». Sur la seconde, une étiquette neuve : « sauge, sûr ». Un pouce de farine dessus, et une frange de laine violette collée dessous.", "sert": [1]}], "fausse_piste": "« Il n’a pas voulu qu’on parle pour lui » : la phrase sonne juste, et l’on croit l’avoir. Mais Jean ne note pas une envie. Il note un fait : Adrien n’a attendu personne.", "solution": "1) Le cahier aux quatre barbes est à Paulin (téléphone 1). Les mains rouges et l’odeur d’écurie : Bastien (téléphone 2). « Ô flocon, ô flocon » : Mathilde (téléphone 2). La grande qui faisait parler les murs : Lise (téléphone 3). Le pouce de farine et la frange violette sur la fiole de sauge : Adrien (téléphone 4). 2) Les cinq lignes s’effacent du buvard (téléphone 1). Il en reste une, tout en bas : la place de Jean, le dernier de la colonne (téléphone 3). À l’envers, on lit « Il n’a pas attendu qu’… ». 3) Le vieux professeur a lu « on parle » (téléphone 3). 4) Firmin a entendu la fin : « pour lui » (téléphone 4). La phrase entière : Il n’a pas attendu qu’on parle pour lui.", "compte": ["sans le téléphone 1 : Paulin peut être échangé avec un autre (2 associations possibles), et le premier mot de la phrase est inconnu : 6 réponses possibles", "sans le téléphone 2 : Bastien et Mathilde peuvent s’échanger : 2 associations possibles, et le buvard reste brouillé", "sans le téléphone 3 : on ne sait pas de qui est la ligne qui reste, et le deuxième mot est inconnu : 6 réponses possibles", "sans le téléphone 4 : le dernier mot de la phrase est inconnu : 6 réponses possibles"], "pouces": [{"forme": "texte", "qui": "", "dit": "Sur le buvard, il y a six lignes. Vous n’avez que cinq élèves.", "montre": ""}, {"forme": "témoignage chuchoté", "qui": "Firmin", "dit": "Le matin du départ, dans la cour, j’étais à trois pas. Vous aussi. Rappelez-vous ce que Lise a dit au meunier.", "montre": ""}, {"forme": "image de près", "qui": "", "dit": "Un coin du buvard dans un petit miroir : l’écriture penchée se remet à l’endroit, « Il n’a pas attendu qu’ ».", "montre": "le buvard dans un miroir"}], "lieu": "Le bureau de Karine", "neuf": false, "decor": "Le bureau de Karine, déjà dessiné, un soir de fin juin : il fait encore jour dehors, et toutes les bougies sont allumées, quatre sur le manteau de la cheminée, qui coulent de travers.\nÀ ajouter : sur le bureau, deux piles de bulletins, un grand buvard rose taché, des plumes et un encrier ; cinq chaises autour ; un escabeau près de la cheminée ; deux vieilles fioles étiquetées sur le rebord de la fenêtre ; un poème punaisé au mur.", "suite": "« C’est une observation, ça ? — C’est un fait », dit Jean. Firmin a déjà entendu ces mots-là, mot pour mot. Ensuite, on ne cherche plus rien. On écoute jusqu’à la dernière phrase.", "quatre": ["image : Le grand buvard rose, au milieu du bureau. Six lignes y ont séché les unes par-dessus les autres, toutes à l’envers, comme dans un miroir. On ne lit que des bouts de mots mêlés. Une grosse tache d’encre en cache un coin.\nlivre : « Cahier d’histoire », ouvert au milieu. Quatre fois le même roi, avec quatre barbes différentes : une longue, une fourchue, une frisée, une toute petite. Au crayon, sous la dernière : « c’est peut-être elle ». Le prénom est écrit en haut : Paulin.", "témoignage de la professeure de botanique : « Celui-là, je le regretterai. En janvier, il cassait la glace des abreuvoirs sans gants, et il revenait bêcher mes salades avec les mains toutes rouges. Et cette odeur d’écurie dans ma serre ! »\nimage : Une feuille punaisée au mur, un des poèmes du concours qui n’ont pas gagné. Un prénom souligné trois fois, Mathilde, et dessous : « Ô flocon, ô flocon, ô flocon. » Il y a douze lignes, et elles disent toutes la même chose.", "témoignage de le vieux professeur d’histoire : « Elle va me manquer, la grande. Mes murs ne m’ont plus rien dit depuis trois jours. Tiens, il écrit, notre Jean. Si petit ! À l’envers, je lis… “on parle”… On parle de quoi ? Il a sa manche dessus. »\nimage : Un bulletin tout neuf, vu de près. En haut, le nom de l’élève. Au milieu, une colonne pour les professeurs, et la dernière ligne de la colonne est celle du professeur Jean. Tout le reste est vide.", "témoignage de Firmin : « Penche-toi, toi, qu’on y voie clair. Ces mots-là, je les ai déjà entendus. Dans la cour, avant le jour, devant une charrette. La grande parlait vite, sa malle derrière elle. Et tout au bout, elle a dit “pour lui”. »\nimage : Pour le plus petit : deux vieilles fioles sur le rebord de la fenêtre. Quand on les touche, elles font une bulle. Sur la première, une étiquette barrée : « menthe », et dessous « non, sauge ». Sur la seconde, une étiquette neuve : « sauge, sûr ». Un pouce de farine dessus, et une frange de laine violette collée dessous."], "jeu": "paires : critere « Un bulletin, c’est quelqu’un en une ligne. » ; niveau 2 ; paires : Bastien ↔ « A froid aux doigts. Travaille quand même. » ; Paulin ↔ « Sait que Charlemagne avait une barbe. Ne sait pas laquelle. » ; Mathilde ↔ « Ô progrès, ô progrès, ô progrès. » ; Lise ↔ « Frappe sur les murs pe"}]
+[
+ {
+  "n": 1,
+  "apres": "je le connais depuis que j’ai onze ans, il n’a jamais écouté personne",
+  "titre": "Coucher la vieille",
+  "histoire": "À l’aube, le lendemain du bal, la dernière calèche est partie et le château doit s’endormir pour l’été, avec tous ceux qui l’habitent. Parler gentiment à l’escalier de l’est ne suffit pas : il n’écoute personne. Il reste la vieille méthode, les cinq sonnettes du hall, une pour chacun, dans l’ordre où ils se sont endormis.",
+  "faire": "Le hall est vide, avec ses rubans et ses miettes. On entend le heurtoir parler au dernier cheval, un portrait gronder son voisin, Firmin raisonner l’escalier. Personne ne nous parle : on les surprend. En se racontant ce qu’on a entendu, on comprend qui s’est endormi le premier, et qui résiste encore. Quand l’ordre est juste, la poussière tombe des cinq sonnettes du hall, et l’on voit enfin la couleur de leurs cordons. Il reste à trouver quel cordon va chez qui, et quelle note chante chaque sonnette, puis à les faire tinter l’une après l’autre. À la dernière note, l’escalier de l’est pousse un grand soupir, et la vieille dort.",
+  "enigmes": [
+   {
+    "nom": "Qui a fermé l’œil le premier",
+    "forme": "ordre",
+    "jeu": "ordre : critere « Ils ne se sont pas couchés tous en même temps. » ; items, dans le bon ordre : Les grimoires de la bibliothèque ; Le heurtoir de la grande porte ; Les portraits du couloir ; Le chat des cuisines ; L’escalier de l’est. Jugé d’un seul coup, sans dire lequel est mal placé : 120 ordres possibles.",
+    "cherche": "dans quel ordre les cinq habitants du château se sont endormis",
+    "reponse": "Les grimoires, le heurtoir, les portraits, le chat, l’escalier de l’est.",
+    "donne": "L’ordre dans lequel les sonnettes doivent tinter. Et la poussière tombe des cordons : on voit leurs couleurs, sans lesquelles aucune sonnette n’est à personne.",
+    "ecran": "Critère : « Ils ne se sont pas couchés tous en même temps. »\n\nCinq étiquettes à ranger, du premier endormi au dernier :\n- Le chat des cuisines\n- Les portraits du couloir\n- L’escalier de l’est\n- Les grimoires de la bibliothèque\n- Le heurtoir de la grande porte",
+    "revele": "Sur les quatre téléphones, un courant d’air passe dans le hall et la poussière tombe des cinq sonnettes. Sur l’image du téléphone 1, on voit enfin la couleur de chaque cordon. De gauche à droite : la plus petite sonnette a un cordon rouge ; la moyenne, un cordon jaune ; la plus grosse, un cordon blanc ; une petite, à peine plus grande que la première, un cordon bleu ; une grosse, à peine plus petite que la plus grosse, un cordon vert. Les cinq tintent ensemble, très doucement, puis se taisent."
+   },
+   {
+    "nom": "La dernière sonnette",
+    "forme": "melodie",
+    "jeu": "melodie : notes sol, do, mi, la, ré ; ecoute false (la page donne les notes) ; critere « Une sonnette pour chacun, du premier endormi au dernier. »",
+    "cherche": "quelle sonnette appartient à chacun, quelle note elle chante, et la petite musique que cela fait",
+    "reponse": "sol, do, mi, la, ré",
+    "donne": "Le château s’endort. L’escalier de l’est grince une dernière fois, et Firmin peut nous raconter l’année.",
+    "ecran": "Critère : « Une sonnette pour chacun, du premier endormi au dernier. »\n\nUne rangée de petites cloches, chacune avec le nom de sa note : do, ré, mi, fa, sol, la. Cinq places vides au-dessus."
+   }
+  ],
+  "emmelees": "L’ordre trouvé dans la première est l’ordre de la musique de la seconde, et la poussière qui tombe découvre la couleur des cordons. La voix du heurtoir sert aux deux : elle dit qu’il s’est endormi après les livres, et elle dit en passant que sa cloche est la grosse. La voix de la dame à fraise sert aux deux : elle place les portraits entre le heurtoir et le chat, et elle parle du cordon jaune qui lui chatouille le cadre.",
+  "genres": [
+   "Logique",
+   "Observation"
+  ],
+  "minutes": 4,
+  "elements": [
+   {
+    "tel": 1,
+    "quoi": "témoignage",
+    "qui": "le heurtoir de la grande porte",
+    "a": "la jument de la dernière calèche",
+    "donne": "« Va, la belle, tu es la dernière. Tant que la grille n’a pas claqué derrière toi, je veille, c’est le métier. Les livres, là-haut, ils ronflaient déjà pendant que les violons jouaient encore. Et moi, qui me sonnera ? J’ai la plus grosse cloche de la maison. Une grande porte, ça ne fait pas drelin. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 1,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Le mur du hall, tout en haut : cinq sonnettes de service, pendues côte à côte à une planche de bois. De gauche à droite : une toute petite, une moyenne, une très grosse, une petite, une grosse. Chacune a un cordon qui monte et disparaît dans le mur. Une épaisse poussière grise couvre tout : les cinq cordons ont l’air de la même couleur.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "témoignage",
+    "qui": "la dame à fraise",
+    "a": "l’évêque, son voisin du mur d’en face",
+    "donne": "« Fermez donc la bouche, mon ami, on dort. Le heurtoir ne salue plus les chevaux depuis un bon moment, c’est notre tour. Le chat ? Il ouvre encore toutes les portes, celui-là, on l’entend d’ici. Et ce cordon jaune qui me chatouille le cadre… Bonsoir, bonsoir. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "La bibliothèque au petit jour, les grimoires bien fermés sur leurs étagères. Derrière la plus haute rangée, un cordon bleu sort du plafond et s’accroche au dos du plus gros livre.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Pour le plus petit : le chat des cuisines, roulé en boule sur une marche. Quand on le touche, il ronronne. Autour de son cou, il y a un cordon rouge, qui traîne jusqu’à la petite porte des cuisines.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Pour le plus petit : la rampe de l’escalier de l’est. Un cordon vert y est enroulé, tout du long. Quand on touche une marche, elle grince, et plus on la touche, plus elle grince fort.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "témoignage",
+    "qui": "Firmin",
+    "a": "l’escalier de l’est",
+    "donne": "« Tiens-toi tranquille, à ton âge. Le chat a renoncé, lui. Il ronfle sur ta septième marche. Il n’y a plus que toi et moi, dans toute la maison, et moi, j’ai une excuse : j’ai des bougies. »",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "livre",
+    "qui": "",
+    "a": "",
+    "donne": "« Le carnet de l’allumeur », une double page à la plume. À gauche, une rangée de cloches dessinées, de la plus grosse à la plus petite. Sous chacune, une note : do, ré, mi, sol, la. À droite, d’une vieille écriture : « Plus elle est grosse, plus elle a la voix grave. Comme mon oncle. »",
+    "sert": [
+     2
+    ]
+   }
+  ],
+  "fausse_piste": "Le chat dort sur une marche de l’escalier : on croit qu’ils dorment tous les deux. Et l’escalier est le plus grand de la maison : on lui donnerait la plus grosse cloche, mais c’est celle du heurtoir.",
+  "solution": "1) Le heurtoir (téléphone 1) veille jusqu’au départ de la dernière calèche, et les livres ronflaient déjà pendant que les violons jouaient : les grimoires d’abord, le heurtoir ensuite. 2) La dame à fraise (téléphone 2) : le heurtoir s’est tu depuis un moment, c’est leur tour, et le chat court encore : les portraits, puis le chat. 3) Firmin (téléphone 4) : le chat ronfle, il ne reste que l’escalier : il est le dernier. Ordre : grimoires, heurtoir, portraits, chat, escalier. 4) La poussière tombe, on voit les cordons. Bleu : la bibliothèque (téléphone 2). Jaune : les portraits (téléphone 2). Rouge : le chat, vert : l’escalier (téléphone 3). Le heurtoir a la plus grosse, donc le blanc. 5) De la plus grosse à la plus petite : blanche do, verte ré, jaune mi, bleue sol, rouge la (téléphone 4). 6) Dans l’ordre du sommeil : grimoires sol, heurtoir do, portraits mi, chat la, escalier ré.",
+  "compte": [
+   "sans le téléphone 1 : on ne sait plus où ranger les grimoires (4 places possibles), et on ne voit pas les sonnettes : 24 musiques possibles au moins",
+   "sans le téléphone 2 : on ne sait plus où ranger les portraits et le chat (12 ordres possibles), et le bleu et le jaune ne sont à personne",
+   "sans le téléphone 3 : le rouge et le vert peuvent s’échanger : 2 musiques possibles",
+   "sans le téléphone 4 : l’escalier peut dormir avant les autres (5 places), et personne ne sait quelle note chante chaque cloche : plus de 100 musiques possibles"
+  ],
+  "pouces": [
+   {
+    "forme": "texte",
+    "qui": "",
+    "dit": "Celui qui parle à quelqu’un d’autre n’est pas encore endormi. Et il dit souvent qui dort déjà.",
+    "montre": ""
+   },
+   {
+    "forme": "témoignage chuchoté",
+    "qui": "Firmin",
+    "dit": "L’escalier de l’est, je le connais depuis mes onze ans. Il a toujours été le dernier couché.",
+    "montre": ""
+   },
+   {
+    "forme": "image de près",
+    "qui": "",
+    "dit": "Les cinq cordons de couleur, l’un sous l’autre, avec le petit bout de mur où chacun arrive.",
+    "montre": "les cinq cordons et l’endroit où ils arrivent"
+   }
+  ],
+  "lieu": "Le hall",
+  "neuf": false,
+  "decor": "Le hall, déjà dessiné, à l’aube, le lendemain du bal : des rubans et des miettes sur les premières marches, la grande porte entrouverte sur un jour rose.\nÀ ajouter : en haut du mur de droite, une planche de bois sombre avec cinq sonnettes de service en laiton, de cinq tailles bien différentes (de gauche à droite : toute petite, moyenne, très grosse, petite, grosse), chacune avec un cordon qui monte dans le mur. D’abord grises de poussière ; ensuite les cordons sont rouge, jaune, blanc, bleu, vert.",
+  "suite": "La dernière note s’éteint. L’escalier de l’est grince une fois, tout bas, et se tait. Firmin reprend sa perche : dans le couloir des portraits, ils dorment tous, la bouche ouverte. Sauf un.",
+  "quatre": [
+   "témoignage de le heurtoir de la grande porte : « Va, la belle, tu es la dernière. Tant que la grille n’a pas claqué derrière toi, je veille, c’est le métier. Les livres, là-haut, ils ronflaient déjà pendant que les violons jouaient encore. Et moi, qui me sonnera ? J’ai la plus grosse cloche de la maison. Une grande porte, ça ne fait pas drelin. »\nimage : Le mur du hall, tout en haut : cinq sonnettes de service, pendues côte à côte à une planche de bois. De gauche à droite : une toute petite, une moyenne, une très grosse, une petite, une grosse. Chacune a un cordon qui monte et disparaît dans le mur. Une épaisse poussière grise couvre tout : les cinq cordons ont l’air de la même couleur.",
+   "témoignage de la dame à fraise : « Fermez donc la bouche, mon ami, on dort. Le heurtoir ne salue plus les chevaux depuis un bon moment, c’est notre tour. Le chat ? Il ouvre encore toutes les portes, celui-là, on l’entend d’ici. Et ce cordon jaune qui me chatouille le cadre… Bonsoir, bonsoir. »\nimage : La bibliothèque au petit jour, les grimoires bien fermés sur leurs étagères. Derrière la plus haute rangée, un cordon bleu sort du plafond et s’accroche au dos du plus gros livre.",
+   "image : Pour le plus petit : le chat des cuisines, roulé en boule sur une marche. Quand on le touche, il ronronne. Autour de son cou, il y a un cordon rouge, qui traîne jusqu’à la petite porte des cuisines.\nimage : Pour le plus petit : la rampe de l’escalier de l’est. Un cordon vert y est enroulé, tout du long. Quand on touche une marche, elle grince, et plus on la touche, plus elle grince fort.",
+   "témoignage de Firmin : « Tiens-toi tranquille, à ton âge. Le chat a renoncé, lui. Il ronfle sur ta septième marche. Il n’y a plus que toi et moi, dans toute la maison, et moi, j’ai une excuse : j’ai des bougies. »\nlivre : « Le carnet de l’allumeur », une double page à la plume. À gauche, une rangée de cloches dessinées, de la plus grosse à la plus petite. Sous chacune, une note : do, ré, mi, sol, la. À droite, d’une vieille écriture : « Plus elle est grosse, plus elle a la voix grave. Comme mon oncle. »"
+  ],
+  "jeu": "ordre : critere « Ils ne se sont pas couchés tous en même temps. » ; items, dans le bon ordre : Les grimoires de la bibliothèque ; Le heurtoir de la grande porte ; Les portraits du couloir ; Le chat des cuisines ; L’escalier de l’est. Jugé d’un seul coup, sans dire lequel est mal placé : 120 ordres "
+ },
+ {
+  "n": 3,
+  "apres": "un quatrième la lui gardait avant la cloche, son bol posé dessus",
+  "titre": "Le banc qui penche",
+  "histoire": "Un midi de septembre, trois enfants veulent chacun leur rime, et Adrien n’a que le temps d’une soupe. Ils sont assis tout de travers sur le banc qui penche, ils parlent tous à la fois, et il ne sait plus qui a demandé quoi.",
+  "faire": "La cloche va sonner. Autour de la table, on parle fort et on se bouscule. Le plus petit regarde sous la table : on n’y voit que des souliers. Les autres surprennent des bouts de conversation : l’un se plaint d’une odeur d’écurie, l’autre balance ses jambes. On comprend à qui sont les souliers, donc qui est assis où. Quand tout le monde est assis, le banc bascule d’un coup, un genou cogne la table, les bols glissent, et les vieux numéros peints sur le bois apparaissent. Alors on cherche le dernier mot de chaque rime : ce que l’enfant de cette place a sur le cœur, et qui finit comme Adrien les finit ce midi-là. Les trois rimes tombent juste, et tout le réfectoire applaudit.",
+  "enigmes": [
+   {
+    "nom": "Les souliers sous la table",
+    "forme": "pions",
+    "jeu": "pions : critere « On ne voit que des souliers, et le banc penche. » ; lieux : Le bout du banc, côté fenêtre ; Le milieu du banc ; L’autre bout du banc ; La chaise en face, côté fenêtre ; La chaise du milieu ; La dernière chaise. pions : Adrien Le mystérieux → Le milieu du banc ; Bastien → L’autre bout du banc ; Mathilde → La chaise en face, côté fenêtre ; Paulin → La dernière chaise. Jugé d’un seul coup : 360 façons de les asseoir.",
+    "cherche": "qui est assis à quelle place",
+    "reponse": "Adrien au milieu du banc, Bastien à l’autre bout du banc, Mathilde sur la chaise côté fenêtre, Paulin sur la dernière chaise.",
+    "donne": "Le banc bascule, les bols glissent, et les numéros peints sur la table se lisent : ce sont eux qui disent à quelle rime chaque enfant a droit.",
+    "ecran": "Critère : « On ne voit que des souliers, et le banc penche. »\n\nQuatre figurines à asseoir : Adrien, Bastien, Mathilde, Paulin.\nSix places : le bout du banc côté fenêtre ; le milieu du banc ; l’autre bout du banc ; la chaise en face, côté fenêtre ; la chaise du milieu ; la dernière chaise.",
+    "revele": "Le banc bascule d’un coup, avec un grand « clac » : tout le monde se rattrape à la table. Sur l’image du téléphone 2, les quatre bols glissent d’une main, et l’on voit dessous de vieux numéros peints en blanc sur le bois. Devant le milieu du banc : 5. Devant l’autre bout du banc : 2. Devant la chaise côté fenêtre : 3. Devant la dernière chaise : 1. On entend Adrien compter tout bas : « Une… deux… trois… »"
+   },
+   {
+    "nom": "Trois rimes avant la cloche",
+    "forme": "parchemin",
+    "jeu": "Trois parchemins jugés ensemble (\"ensemble\": true), une question par téléphone, chacun avec les mêmes 6 choix dans un ordre différent : jardin, bêche, poulain, jument, chagrin, mouchoir. Parchemin 1 (téléphone 1) « La rime de la place 1 finit par… » → jardin. Parchemin 2 (téléphone 3) « La rime de la place 2 finit par… » → poulain. Parchemin 3 (téléphone 4) « La rime de la place 3 finit par… » → chagrin. Une seule erreur, et tout revient à zéro : 216 réponses possibles.",
+    "cherche": "le dernier mot de chacune des trois rimes",
+    "reponse": "Place 1 : jardin. Place 2 : poulain. Place 3 : chagrin.",
+    "donne": "Adrien dit ses trois rimes d’affilée, et tout le réfectoire applaudit : il n’a plus jamais mangé seul.",
+    "ecran": "Trois panneaux, jugés ensemble :\n« La rime de la place 1 finit par… »\n« La rime de la place 2 finit par… »\n« La rime de la place 3 finit par… »\nChoix de chaque panneau : bêche ; chagrin ; jardin ; jument ; mouchoir ; poulain."
+   }
+  ],
+  "emmelees": "Les panneaux ne parlent que de places, et les numéros des places sont sous les bols tant que tout le monde n’est pas assis : il faut d’abord savoir qui est assis où. Trois voix servent aux deux : Paulin parle des souliers de Bastien et des siens, et de la grand-tante qui retourne encore la terre ; Mathilde se plaint de ses pieds qui ne touchent pas par terre, et réclame son dessin ; Firmin montre la farine sous le banc, et raconte comment finissent les rimes du jour.",
+  "genres": [
+   "Observation",
+   "Jeux de mots"
+  ],
+  "minutes": 4,
+  "elements": [
+   {
+    "tel": 1,
+    "quoi": "témoignage",
+    "qui": "Paulin",
+    "a": "Bastien",
+    "donne": "« Pousse tes bottines, elles sentent l’écurie. Moi, j’ai celles de mon frère, deux tailles de trop, mais ma grand-tante dit qu’on n’a jamais fini de grandir. Elle a cent ans dimanche, et tous les matins elle retourne encore la terre derrière la maison. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 1,
+    "quoi": "vue 360°",
+    "qui": "",
+    "a": "",
+    "donne": "Le réfectoire, qu’on regarde en tournant sur soi. La table du milieu a son banc d’un côté et trois chaises de l’autre. Une haute fenêtre éclaire un seul bout de la table. De ce côté-là, le banc est plus bas : il lui manque un morceau de pied. Personne n’est encore assis.",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "témoignage",
+    "qui": "Bastien",
+    "a": "Mathilde",
+    "donne": "« J’ai raté l’appel. Il est né à six heures, contre la grille, tout mouillé. Il voulait se lever et ses quatre pattes n’étaient pas d’accord. Je n’allais pas le laisser. Maintenant il me faut un mot d’excuse, et le professeur Jean, quand c’est écrit tout sec, il n’y croit jamais. »",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "La table vue d’en haut, avec quatre bols de soupe. Un devant le milieu du banc, un devant le bout du banc le plus loin de la fenêtre, un devant la chaise près de la fenêtre, un devant la dernière chaise. Sous chaque bol, un peu de peinture blanche dépasse, mais le bol cache le reste.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Pour le plus petit : sous la table. La lumière de la fenêtre vient de la gauche. Au fond, sous le banc : personne à gauche ; au milieu, des sabots blancs de farine, un lacet défait ; à droite, des bottines avec de la paille collée. Devant, sous les chaises : à gauche, deux petits souliers qui pendent sans toucher le sol ; au milieu, personne ; à droite, de grands souliers bâillants, bien trop longs, bourrés de papier.",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Pour le plus petit : un dessin d’enfant aux crayons de couleur, posé contre un pichet. Une calèche s’en va. Dedans, une grande fille agite la main. Sur le chemin, une toute petite fille reste debout, avec de grosses gouttes bleues sous les yeux.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "témoignage",
+    "qui": "Mathilde",
+    "a": "Paulin",
+    "donne": "« Rends-moi mon dessin, j’ai mis une heure à faire la calèche ! Et ne dis pas que je balance le banc, je n’y suis même pas. C’est pas ma faute si mes pieds touchent pas par terre. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "témoignage",
+    "qui": "Firmin",
+    "a": "Suzon, la cuisinière",
+    "donne": "« Le petit du moulin a encore semé sa farine sous votre banc, Suzon. Laissez, je balaierai. Hier, il finissait tout en “eau”, la soupe a failli déborder. Ce midi, c’est “in”, et pour tout le monde. Il a dit “matin”, puis “pain”, puis “coussin”, et il n’en sort plus. »",
+    "sert": [
+     1,
+     2
+    ]
+   }
+  ],
+  "fausse_piste": "« Bêche », « jument » et « mouchoir » disent aussi ce que les enfants ont en tête : ce sont de bonnes idées, mais elles ne finissent pas comme les rimes du jour. Et Mathilde parle du banc alors qu’elle est assise en face.",
+  "solution": "1) Sous la table (téléphone 3) : sabots pleins de farine au milieu du banc, bottines avec de la paille à droite du banc, petits souliers qui pendent à gauche côté chaises, souliers trop grands à droite côté chaises. 2) Firmin (téléphone 4) : la farine, c’est le petit du moulin, Adrien. Paulin (téléphone 1) : l’écurie, c’est Bastien ; les souliers trop grands sont à lui. Mathilde (téléphone 4) : ses pieds ne touchent pas par terre. 3) La fenêtre est au bout où le banc est cassé (téléphone 1), et la lumière vient de la gauche : la gauche est le côté fenêtre. Donc Adrien au milieu du banc, Bastien à l’autre bout, Mathilde côté fenêtre, Paulin sur la dernière chaise. 4) Les numéros apparaissent : Paulin 1, Bastien 2, Mathilde 3. 5) Ce midi, tout finit en « in » (téléphone 4). Paulin : la grand-tante de cent ans qui retourne la terre, jardin (et pas bêche). Bastien : né contre la grille, quatre pattes, poulain (et pas jument). Mathilde : le dessin de la grande sœur qui s’en va, chagrin (et pas mouchoir).",
+  "compte": [
+   "sans le téléphone 1 : les bottines et les grands souliers peuvent être à Paulin ou à Bastien, et la rime de Paulin reste inconnue : 6 réponses possibles au moins",
+   "sans le téléphone 2 : on ne lit pas les numéros des places, et on ne sait pas ce qui est né contre la grille : 6 réponses possibles",
+   "sans le téléphone 3 : personne ne peut être assis (360 façons), et le dessin manque",
+   "sans le téléphone 4 : on ne sait pas comment finissent les rimes : 2 mots possibles pour chacune, donc 8 réponses"
+  ],
+  "pouces": [
+   {
+    "forme": "texte",
+    "qui": "",
+    "dit": "Sous une table, on reconnaît les gens à ce qu’ils ont traversé avant d’arriver.",
+    "montre": ""
+   },
+   {
+    "forme": "témoignage chuchoté",
+    "qui": "Firmin",
+    "dit": "La farine, ça ne vient pas des cuisines. Il y en a un, ici, qui a grandi au moulin.",
+    "montre": ""
+   },
+   {
+    "forme": "image de près",
+    "qui": "",
+    "dit": "Un bout de l’ardoise d’Adrien, avec trois mots barrés : « bêche », « jument », « mouchoir », et à côté « ça finit mal ».",
+    "montre": "l’ardoise d’Adrien et ses trois mots barrés"
+   }
+  ],
+  "lieu": "Le réfectoire",
+  "neuf": false,
+  "decor": "Le réfectoire, déjà dessiné, un midi de septembre, au soleil.\nÀ ajouter : au bout de la table du milieu, côté fenêtre, le banc est plus bas d’une main : il lui manque un morceau de pied. Quatre bols de soupe sur la table, un pichet, un dessin d’enfant posé contre le pichet. Sur le bois de la table, de vieux numéros peints en blanc devant les places : 5 au milieu du banc, 2 à l’autre bout du banc, 3 devant la chaise côté fenêtre, 1 devant la dernière chaise, cachés par les bols jusqu’à ce que les places soient trouvées.",
+  "suite": "Adrien dit ses trois rimes d’affilée. On tape sur les tables avec les cuillères. À partir de ce midi-là, on lui en commande tous les jours : deux pommes pour une grand-tante, une tartine de miel pour un mot d’excuse. En face d’Adrien, la chaise du milieu est vide : c’est là que Lise venait s’asseoir.",
+  "quatre": [
+   "témoignage de Paulin : « Pousse tes bottines, elles sentent l’écurie. Moi, j’ai celles de mon frère, deux tailles de trop, mais ma grand-tante dit qu’on n’a jamais fini de grandir. Elle a cent ans dimanche, et tous les matins elle retourne encore la terre derrière la maison. »\nvue 360° : Le réfectoire, qu’on regarde en tournant sur soi. La table du milieu a son banc d’un côté et trois chaises de l’autre. Une haute fenêtre éclaire un seul bout de la table. De ce côté-là, le banc est plus bas : il lui manque un morceau de pied. Personne n’est encore assis.",
+   "témoignage de Bastien : « J’ai raté l’appel. Il est né à six heures, contre la grille, tout mouillé. Il voulait se lever et ses quatre pattes n’étaient pas d’accord. Je n’allais pas le laisser. Maintenant il me faut un mot d’excuse, et le professeur Jean, quand c’est écrit tout sec, il n’y croit jamais. »\nimage : La table vue d’en haut, avec quatre bols de soupe. Un devant le milieu du banc, un devant le bout du banc le plus loin de la fenêtre, un devant la chaise près de la fenêtre, un devant la dernière chaise. Sous chaque bol, un peu de peinture blanche dépasse, mais le bol cache le reste.",
+   "image : Pour le plus petit : sous la table. La lumière de la fenêtre vient de la gauche. Au fond, sous le banc : personne à gauche ; au milieu, des sabots blancs de farine, un lacet défait ; à droite, des bottines avec de la paille collée. Devant, sous les chaises : à gauche, deux petits souliers qui pendent sans toucher le sol ; au milieu, personne ; à droite, de grands souliers bâillants, bien trop longs, bourrés de papier.\nimage : Pour le plus petit : un dessin d’enfant aux crayons de couleur, posé contre un pichet. Une calèche s’en va. Dedans, une grande fille agite la main. Sur le chemin, une toute petite fille reste debout, avec de grosses gouttes bleues sous les yeux.",
+   "témoignage de Mathilde : « Rends-moi mon dessin, j’ai mis une heure à faire la calèche ! Et ne dis pas que je balance le banc, je n’y suis même pas. C’est pas ma faute si mes pieds touchent pas par terre. »\ntémoignage de Firmin : « Le petit du moulin a encore semé sa farine sous votre banc, Suzon. Laissez, je balaierai. Hier, il finissait tout en “eau”, la soupe a failli déborder. Ce midi, c’est “in”, et pour tout le monde. Il a dit “matin”, puis “pain”, puis “coussin”, et il n’en sort plus. »"
+  ],
+  "jeu": "pions : critere « On ne voit que des souliers, et le banc penche. » ; lieux : Le bout du banc, côté fenêtre ; Le milieu du banc ; L’autre bout du banc ; La chaise en face, côté fenêtre ; La chaise du milieu ; La dernière chaise. pions : Adrien Le mystérieux → Le milieu du banc ; Bastien → L’autre bo"
+ },
+ {
+  "n": 12,
+  "apres": "Vous avez toujours préféré.",
+  "titre": "La voix de l’écharpe",
+  "histoire": "Jean veut qu’on enferme l’écharpe ce soir, et il ouvre son carnet pour dire pourquoi. L’écharpe fait la morte sur le bureau de la directrice. Avant de la juger, il faut savoir ce qui vient d’elle et ce qui vient d’Adrien, et au cou de qui elle était, il y a vingt-cinq ans.",
+  "faire": "L’écharpe est posée sur le bureau, toute molle. Chacun a retrouvé quelque chose de l’année : le carnet noir de Jean, deux images de ce midi, ce que Bastien raconte à Paulin, ce que Lise dit à Suzon. En comparant, on comprend ce qui change dans le cou d’Adrien quand ce n’est pas lui qui parle, et on rend chaque phrase à celui ou celle qui l’a dite. Vexée d’être découverte, l’écharpe se retourne, et l’on voit enfin l’étiquette cousue à son revers. Alors on ouvre les vieux registres : quel enfant portait ce numéro-là, comment il était avant elle, et combien d’hivers elle a parlé à sa place. On trouve l’enfant sur la vieille image de classe, sans son nom. C’est l’écharpe qui le dira.",
+  "enigmes": [
+   {
+    "nom": "À qui est cette phrase ?",
+    "forme": "paniers",
+    "jeu": "paniers : critere « Jean relit son année. Tout n’est pas à la même personne. » ; paniers : « C’est l’écharpe » ; « C’est Adrien ». items : Septembre, la question du premier matin → C’est l’écharpe ; Octobre, après la cloche : tout ce qui vient après « Je… » → C’est l’écharpe ; La Toussaint, sous la tapisserie : « Et tu as pleuré ? » → C’est Adrien ; Décembre, dans la neige : le cri de guerre → C’est l’écharpe ; Février, un samedi : le poème de la neige → C’est l’écharpe ; Février, le même soir : quelques mots, derrière la vitre → C’est Adrien ; Ce midi : « Je… voulais… » → C’est Adrien ; Ce midi : la rime sur Suzon → C’est l’écharpe. Jugé d’un seul coup, sans dire laquelle est fausse : 256 façons de ranger.",
+    "cherche": "pour chacune des huit phrases de l’année, si c’est l’écharpe ou Adrien qui l’a dite",
+    "reponse": "L’écharpe : septembre, octobre, le cri dans la neige, le poème, la rime sur Suzon. Adrien : sous la tapisserie, derrière la vitre, et le « Je… voulais… » de ce midi.",
+    "donne": "L’écharpe est démasquée : elle se retourne, et l’étiquette cousue à son revers se lit enfin.",
+    "ecran": "Critère : « Jean relit son année. Tout n’est pas à la même personne. »\n\nDeux paniers : « C’est l’écharpe » ; « C’est Adrien ».\nHuit étiquettes à ranger :\n- Septembre, la question du premier matin\n- Octobre, après la cloche : tout ce qui vient après « Je… »\n- La Toussaint, sous la tapisserie : « Et tu as pleuré ? »\n- Décembre, dans la neige : le cri de guerre\n- Février, un samedi : le poème de la neige\n- Février, le même soir : quelques mots, derrière la vitre\n- Ce midi : « Je… voulais… »\n- Ce midi : la rime sur Suzon",
+    "revele": "Sur les quatre téléphones, on entend un petit « Pff ! » de laine vexée. L’écharpe garde les yeux fermés, mais sa pointe se retourne d’un coup sec. Sur l’image du téléphone 4, on voit enfin son revers : une petite étiquette de linge, cousue au fil blanc, avec deux chiffres brodés en rouge : 47."
+   },
+   {
+    "nom": "Qui l’avait au cou ?",
+    "forme": "enseigne",
+    "jeu": "Trois panneaux de bois jugés ensemble (\"ensemble\": true), chacun avec 6 choix. Panneau 1 (téléphone 1) « Sur la vieille image de classe, c’est… » : la grande qui rit, au premier rang ; le garçon assis par terre ; le garçon au grand col, au milieu ; la fille à la natte, près de la fenêtre ; la petite du fond, contre le mur ; le garçon qui salue des deux mains → la petite du fond, contre le mur. Panneau 2 (téléphone 2) « Quand on faisait l’appel… » : on riait à sa place ; il fallait regarder sous le banc ; on répondait pour les autres ; on entendait chanter ; il fallait redemander, et redemander encore ; deux mains se levaient → il fallait redemander, et redemander encore. Panneau 3 (téléphone 3) « Puis l’écharpe a parlé pour cet enfant pendant… » : un hiver ; deux hivers ; trois hivers ; quatre hivers ; cinq hivers ; six hivers → trois hivers. Une seule erreur, et tout revient à zéro : 216 réponses possibles.",
+    "cherche": "quel enfant portait l’écharpe il y a vingt-cinq ans, comment on l’entendait à l’appel avant elle, et combien d’hivers elle a parlé à sa place",
+    "reponse": "La petite du fond, contre le mur ; il fallait redemander, et redemander encore ; trois hivers.",
+    "donne": "L’écharpe ouvre un petit œil noir, puis l’autre. Elle regarde la directrice, et elle dit le nom de cette petite fille.",
+    "ecran": "Trois panneaux, jugés ensemble :\n« Sur la vieille image de classe, c’est… » (la grande qui rit, au premier rang ; le garçon assis par terre ; le garçon au grand col, au milieu ; la fille à la natte, près de la fenêtre ; la petite du fond, contre le mur ; le garçon qui salue des deux mains)\n« Quand on faisait l’appel… » (on riait à sa place ; il fallait regarder sous le banc ; on répondait pour les autres ; on entendait chanter ; il fallait redemander, et redemander encore ; deux mains se levaient)\n« Puis l’écharpe a parlé pour cet enfant pendant… » (un hiver ; deux hivers ; trois hivers ; quatre hivers ; cinq hivers ; six hivers)"
+   }
+  ],
+  "emmelees": "Dans les vieux registres et sur l’image de classe, les enfants n’ont pas de nom, seulement un numéro de linge. Celui de l’écharpe est caché au revers, et elle ne se retourne que lorsqu’on l’a démasquée. Le carnet de Jean sert aux deux : il dit comment Adrien tenait la tête, et que tout le linge d’ici porte un numéro. La voix de Lise sert aux deux : elle se souvient d’Adrien bien droit sous la tapisserie, et elle a senti une étiquette sous ses doigts.",
+  "genres": [
+   "Observation",
+   "Logique"
+  ],
+  "minutes": 5,
+  "elements": [
+   {
+    "tel": 1,
+    "quoi": "livre",
+    "qui": "",
+    "a": "",
+    "donne": "« Le carnet noir », ouvert à la fin. Une petite écriture penchée. « Septembre. Réponse exacte, la tête un peu penchée. — Octobre. “Je…”, la tête droite. Puis tout le reste d’un coup, la tête penchée. — Février, le soir. Trois fois quelques mots, la tête droite. Il regardait le plancher. — Avril. Cette écharpe est plus vieille que lui. Le linge d’ici porte toujours un numéro. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 1,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Un vieux dessin à la plume, jauni : la même salle de classe, il y a vingt-cinq ans. Six enfants, chacun avec un numéro de linge cousu au col. Au premier rang, une grande qui rit : 12. Assis par terre, un garçon : 19. Au milieu, un garçon au grand col : 28. Près de la fenêtre, une fille à la natte : 33. Tout au fond, contre le mur, une toute petite, la main fermée sur son cou : 47. À côté de la porte, un garçon qui salue des deux mains : 51.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "témoignage",
+    "qui": "Bastien",
+    "a": "Paulin",
+    "donne": "« T’as vu, dans la neige, quand elle est tombée ? Il est resté la bouche ouverte, tout droit, comme un poisson. Lise la lui a remise, il a penché la tête, et il a crié plus fort que nous tous. Moi, ce midi, j’étais à côté. Au début, il cherchait ses mots, le cou bien raide. Je préférais. »",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "livre",
+    "qui": "",
+    "a": "",
+    "donne": "« Registre de l’appel », vieux de vingt-cinq ans et quelques mois. « 12 : présente, elle rit déjà. 19 : sous le banc, comme hier. 28 : présent, et il répond aussi pour les absents. 33 : présente, elle chante. 47 : quoi ? Plus fort. Plus fort ! Bon, présente, je crois. 51 : présent, il lève les deux mains. »",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "photos",
+    "qui": "",
+    "a": "",
+    "donne": "Deux images de ce midi, vues du haut de l’échelle de Firmin. 1) Adrien debout devant son bol, la bouche ouverte, la tête droite. La pointe de l’écharpe pend dans son dos. 2) Adrien au même endroit, la tête penchée sur l’épaule. La pointe de l’écharpe est levée, toute raide, collée à son oreille. Derrière lui, au comptoir, Suzon a la louche en l’air.",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Une vieille affiche des prix, encadrée : « Récitation. » Une ligne par enfant, et une petite médaille dessinée pour chaque hiver gagné. 12 : une médaille. 19 : deux. 28 : quatre. 33 : cinq. 47 : trois. 51 : six. En bas, d’une autre encre : « Le 47 : trois hivers, toujours en rimes, toujours la tête penchée. Le quatrième, plus un mot. »",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "témoignage",
+    "qui": "Lise",
+    "a": "Suzon",
+    "donne": "« Il sait parler, Suzon. Sous la tapisserie, à la Toussaint, il m’a demandé si j’avais pleuré, et il me regardait bien en face. Son poème, en février, il le disait comme quelqu’un qui écoute à une porte. Je la lui ai renouée moi-même, tu te rends compte ? J’ai senti l’étiquette sous mes doigts, comme sur nos draps, et je n’ai pas regardé. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Pour le plus petit : l’écharpe violette, étalée sur le bureau de la directrice, les yeux fermés. Quand on la touche, elle ronfle en deux temps. Près de la pointe, un petit carré blanc est cousu au revers, mais un pli le cache.",
+    "sert": [
+     2
+    ]
+   }
+  ],
+  "fausse_piste": "Les enfants qui font le plus de bruit, la grande qui rit et la fille qui chante : on croit que l’écharpe était à l’une d’elles. Elle a choisi celle qu’on n’entendait pas.",
+  "solution": "1) Les deux images du téléphone 3 montrent ce qui change : tête droite, la pointe pend ; tête penchée, la pointe parle à son oreille. 2) Le carnet (téléphone 1) : septembre et la suite d’octobre, tête penchée, donc l’écharpe ; derrière la vitre, en février, tête droite, donc Adrien. 3) Bastien (téléphone 2) : le cri dans la neige, tête penchée, l’écharpe ; ce midi, au début, le cou raide, Adrien. Les images du téléphone 3 : la rime de ce midi, tête penchée, l’écharpe. 4) Lise (téléphone 4) : sous la tapisserie, bien en face, Adrien ; le poème, comme quelqu’un qui écoute à une porte, l’écharpe. 5) Elle se retourne : 47. 6) Sur la vieille image (téléphone 1), le 47 est la petite du fond, contre le mur. Dans le registre de l’appel (téléphone 2), il fallait lui redemander, et redemander encore. Sur l’affiche des prix (téléphone 3), le 47 a trois médailles, en rimes et la tête penchée : c’était déjà l’écharpe, pendant trois hivers.",
+  "compte": [
+   "sans le téléphone 1 : trois phrases sur huit ne sont à personne (8 rangements possibles), et on ne voit aucun des six enfants",
+   "sans le téléphone 2 : le cri de la neige et le « Je… voulais… » restent douteux (4 rangements possibles), et la façon de répondre à l’appel : 6 réponses possibles",
+   "sans le téléphone 3 : on ne sait pas ce que veut dire la tête penchée, les deux paniers peuvent s’échanger (2 rangements possibles), et le nombre d’hivers : 6 réponses possibles",
+   "sans le téléphone 4 : la phrase de la tapisserie et le poème restent douteux (4 rangements possibles), et le numéro ne se lit pas : 6 enfants possibles"
+  ],
+  "pouces": [
+   {
+    "forme": "texte",
+    "qui": "",
+    "dit": "Ce n’est pas sa bouche qu’il faut regarder. C’est son cou.",
+    "montre": ""
+   },
+   {
+    "forme": "témoignage chuchoté",
+    "qui": "Firmin",
+    "dit": "Du haut de mon échelle, je vois ce que les autres ne voient pas. La pointe se lève, et la rime arrive juste après.",
+    "montre": ""
+   },
+   {
+    "forme": "image de près",
+    "qui": "",
+    "dit": "Le revers de l’écharpe, de tout près : une étiquette de linge et ses deux chiffres rouges.",
+    "montre": "l’étiquette 47"
+   }
+  ],
+  "lieu": "Le bureau de Karine",
+  "neuf": false,
+  "decor": "Le bureau de Karine, déjà dessiné, un soir d’avril, à la lumière des bougies, la pluie aux vitres.\nÀ ajouter : l’écharpe violette étalée sur le bureau, entre l’encrier et la petite pendule ; un carnet noir ouvert ; sur une étagère, une pile de vieux registres. Au mur, un vieux dessin de classe à la plume et une affiche de prix encadrée.",
+  "suite": "Un petit œil s’ouvre, noir et brillant comme un pépin de pomme, puis un deuxième. Ils font le tour de la pièce, et ils s’arrêtent sur la directrice. L’écharpe se met à rire.",
+  "quatre": [
+   "livre : « Le carnet noir », ouvert à la fin. Une petite écriture penchée. « Septembre. Réponse exacte, la tête un peu penchée. — Octobre. “Je…”, la tête droite. Puis tout le reste d’un coup, la tête penchée. — Février, le soir. Trois fois quelques mots, la tête droite. Il regardait le plancher. — Avril. Cette écharpe est plus vieille que lui. Le linge d’ici porte toujours un numéro. »\nimage : Un vieux dessin à la plume, jauni : la même salle de classe, il y a vingt-cinq ans. Six enfants, chacun avec un numéro de linge cousu au col. Au premier rang, une grande qui rit : 12. Assis par terre, un garçon : 19. Au milieu, un garçon au grand col : 28. Près de la fenêtre, une fille à la natte : 33. Tout au fond, contre le mur, une toute petite, la main fermée sur son cou : 47. À côté de la porte, un garçon qui salue des deux mains : 51.",
+   "témoignage de Bastien : « T’as vu, dans la neige, quand elle est tombée ? Il est resté la bouche ouverte, tout droit, comme un poisson. Lise la lui a remise, il a penché la tête, et il a crié plus fort que nous tous. Moi, ce midi, j’étais à côté. Au début, il cherchait ses mots, le cou bien raide. Je préférais. »\nlivre : « Registre de l’appel », vieux de vingt-cinq ans et quelques mois. « 12 : présente, elle rit déjà. 19 : sous le banc, comme hier. 28 : présent, et il répond aussi pour les absents. 33 : présente, elle chante. 47 : quoi ? Plus fort. Plus fort ! Bon, présente, je crois. 51 : présent, il lève les deux mains. »",
+   "photos : Deux images de ce midi, vues du haut de l’échelle de Firmin. 1) Adrien debout devant son bol, la bouche ouverte, la tête droite. La pointe de l’écharpe pend dans son dos. 2) Adrien au même endroit, la tête penchée sur l’épaule. La pointe de l’écharpe est levée, toute raide, collée à son oreille. Derrière lui, au comptoir, Suzon a la louche en l’air.\nimage : Une vieille affiche des prix, encadrée : « Récitation. » Une ligne par enfant, et une petite médaille dessinée pour chaque hiver gagné. 12 : une médaille. 19 : deux. 28 : quatre. 33 : cinq. 47 : trois. 51 : six. En bas, d’une autre encre : « Le 47 : trois hivers, toujours en rimes, toujours la tête penchée. Le quatrième, plus un mot. »",
+   "témoignage de Lise : « Il sait parler, Suzon. Sous la tapisserie, à la Toussaint, il m’a demandé si j’avais pleuré, et il me regardait bien en face. Son poème, en février, il le disait comme quelqu’un qui écoute à une porte. Je la lui ai renouée moi-même, tu te rends compte ? J’ai senti l’étiquette sous mes doigts, comme sur nos draps, et je n’ai pas regardé. »\nimage : Pour le plus petit : l’écharpe violette, étalée sur le bureau de la directrice, les yeux fermés. Quand on la touche, elle ronfle en deux temps. Près de la pointe, un petit carré blanc est cousu au revers, mais un pli le cache."
+  ],
+  "jeu": "paniers : critere « Jean relit son année. Tout n’est pas à la même personne. » ; paniers : « C’est l’écharpe » ; « C’est Adrien ». items : Septembre, la question du premier matin → C’est l’écharpe ; Octobre, après la cloche : tout ce qui vient après « Je… » → C’est l’écharpe ; La Toussaint, sous la "
+ },
+ {
+  "n": 14,
+  "apres": "Et moi, lequel je lui couds ?",
+  "titre": "Le huitième bouton",
+  "histoire": "Il manque un bouton à la redingote de Jean depuis vingt-deux ans, et Bertille refuse de coudre n’importe lequel. Pour le retrouver parmi trois cents, il faut savoir exactement comment il était, et la seule fiche qui le dit est enfermée dans la boîte du tailleur.",
+  "faire": "Bertille a laissé tomber ses épingles, et tout le monde les ramasse. La vieille boîte du tailleur est fermée par cinq épingles à tête d’émail, qu’il faut pousser dans le bon ordre. On surprend Bertille qui parle à son aiguille, et Bastien qui s’est habillé tout de travers : l’ordre des épingles, c’est celui où l’on s’habille. La boîte s’ouvre sur la fiche de la redingote. Alors on cherche le huitième bouton : ses sept frères sur le devant de Jean, l’envers du drap, la règle à trous de Bertille, et une étoile toute neuve qui voudrait bien nous tromper. Quand on sait tout de lui, on fouille la boîte aux trois cents boutons : il n’y est pas. Karine le sort de sa poche.",
+  "enigmes": [
+   {
+    "nom": "La boîte aux cinq épingles",
+    "forme": "crochet",
+    "jeu": "crochet : critere « La boîte du tailleur ne s’ouvre qu’à ceux qui savent s’habiller. » ; n 5 ; ordre [5, 3, 2, 4, 1] ; niveau 1. Les épingles sont comptées de gauche à droite : 1 chapeau, 2 gilet, 3 souliers, 4 manteau, 5 chemise. 120 ordres possibles ; un mauvais ordre fait tout remonter.",
+    "cherche": "dans quel ordre pousser les cinq épingles",
+    "reponse": "5, 3, 2, 4, 1 : la chemise, les souliers, le gilet, le manteau, le chapeau.",
+    "donne": "La fiche du tailleur, qui dit en quoi le bouton du bas est différent de ses sept frères. Sans elle, on chercherait un bouton pareil aux autres, et ce serait faux deux fois.",
+    "ecran": "Critère : « La boîte du tailleur ne s’ouvre qu’à ceux qui savent s’habiller. »\n\nCinq épingles à grosse tête, plantées en ligne dans le bord du couvercle, numérotées de 1 à 5 de gauche à droite. On les pousse du doigt, l’une après l’autre.",
+    "revele": "Les cinq épingles rentrent, clic, clic, clic, clic, clic. Le couvercle se lève sur les quatre téléphones. Au fond, une fiche de papier bruni, écrite à la plume : « Redingote de professeur, drap brun. Huit boutons frères. Celui du bas frotte sur les bancs : le prendre une taille au-dessous, et percé d’un trou de moins. » On entend Bertille : « Ah ! Le petit dernier. »"
+   },
+   {
+    "nom": "Celui qui manque",
+    "forme": "plaque",
+    "jeu": "Trois plaques jugées ensemble (\"ensemble\": true), une par téléphone, chacune avec 6 choix. Plaque 1 (téléphone 3) « Dans la règle de Bertille, il passe tout juste par le trou numéro… » : 3 ; 4 ; 5 ; 6 ; 7 ; 8 → 5. Plaque 2 (téléphone 4) « Le fil le traverse par… » : un trou ; deux trous ; trois trous ; quatre trous ; cinq trous ; une boucle → trois trous. Plaque 3 (téléphone 1) « Et dessus, on voit… » : une étoile ; une comète ; une lune ; un soleil ; une tour ; un hibou → une comète. Une seule erreur, et tout revient à zéro : 216 réponses possibles.",
+    "cherche": "la taille, les trous et le dessin du bouton qui manque",
+    "reponse": "Trou numéro 5, trois trous, une comète.",
+    "donne": "On sait tout de lui, et il n’est pas parmi les trois cents. Alors Karine le sort de sa poche.",
+    "ecran": "Trois panneaux, jugés ensemble :\n« Dans la règle de Bertille, il passe tout juste par le trou numéro… » (3 ; 4 ; 5 ; 6 ; 7 ; 8)\n« Le fil le traverse par… » (un trou ; deux trous ; trois trous ; quatre trous ; cinq trous ; une boucle)\n« Et dessus, on voit… » (un hibou ; une étoile ; une tour ; une comète ; un soleil ; une lune)"
+   }
+  ],
+  "emmelees": "La fiche enfermée dans la boîte change deux des trois réponses : sans elle, on donnerait la taille et les trous des sept autres boutons. La voix de Bertille sert aux deux : elle dit dans quel ordre on pique, et depuis quand l’école porte l’étoile. La voix de Bastien sert aux deux : ses souliers passent avant son gilet, et son bouton neuf ne ressemble pas à ceux de Jean, plus vieux que lui.",
+  "genres": [
+   "Logique",
+   "Observation"
+  ],
+  "minutes": 4,
+  "elements": [
+   {
+    "tel": 1,
+    "quoi": "témoignage",
+    "qui": "Bertille, la lingère",
+    "a": "son aiguille",
+    "donne": "« On pique comme on s’habille, ma fille : ce qui touche la peau d’abord, ce qui salue les gens en dernier. L’étoile, l’étoile… Ils nous l’ont mise partout après le grand orage, il y a quinze ans. Avant, je cousais celle que les mites ont mangée, là-haut. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 1,
+    "quoi": "carte",
+    "qui": "Professeur Jean",
+    "a": "",
+    "donne": "La fiche du professeur Jean, dans la pochette, avec cette phrase en plus : « Je porte la même redingote depuis le jour où je suis revenu à l’école, il y a vingt-deux ans. »",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Le bord gauche du couvercle de la boîte. Trois épingles à grosse tête d’émail. La première montre un petit chapeau. La deuxième, un gilet. La troisième, une paire de souliers.",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Le mur de la salle commune, au-dessus de la cheminée. Deux bannières y sont pendues. L’une est toute propre, avec une étoile brodée. L’autre est mangée aux mites, presque grise : on y devine une boule d’or avec une longue queue de fils, comme des cheveux au vent.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "témoignage",
+    "qui": "Bastien",
+    "a": "Paulin",
+    "donne": "« Moi, mes souliers, c’est avant le gilet, parce qu’après on peut plus se pencher. Et le manteau par-dessus, sinon le gilet, il rentre plus. T’as vu mon bouton ? Tout neuf ! Celui du professeur, il est plus vieux que moi, et on voit même plus ce qu’il y avait dessus. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "photos",
+    "qui": "",
+    "a": "",
+    "donne": "Trois photos sur la table de Bertille. 1) La règle à trous, en bois : des trous de plus en plus gros, du numéro 1, le plus petit, au numéro 9. Un bouton de la redingote passe tout juste dans le trou 6. 2) Le même bouton vu de dessus : l’or est poli comme un galet, on n’y voit plus rien. 3) Le bouton neuf de Bastien, brillant, avec une étoile, dans le trou 4.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Le bord droit du couvercle de la boîte. Deux épingles à grosse tête d’émail, les deux dernières de la rangée. La première des deux montre un manteau. La toute dernière, une chemise blanche.",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Pour le plus petit : l’envers de la redingote, retournée sur une chaise. Sept boutons vus de dos, l’un sous l’autre. Dans chacun, le fil brun fait une petite croix : il passe par quatre trous. En bas, à la place du huitième, un bout de fil coupé.",
+    "sert": [
+     2
+    ]
+   }
+  ],
+  "fausse_piste": "L’étoile : elle est sur le bouton neuf de Bastien et sur la belle bannière. Mais l’école ne la porte que depuis quinze ans, et la redingote en a vingt-deux.",
+  "solution": "1) Bertille (téléphone 1) pique comme on s’habille : la peau d’abord, le salut en dernier. La chemise d’abord, le chapeau à la fin. Bastien (téléphone 3) met ses souliers avant son gilet, et le manteau par-dessus le gilet : chemise, souliers, gilet, manteau, chapeau. 2) Sur le couvercle (téléphones 2 et 4), de gauche à droite : 1 chapeau, 2 gilet, 3 souliers, 4 manteau, 5 chemise. On pousse 5, 3, 2, 4, 1. 3) La boîte s’ouvre : le bouton du bas est une taille au-dessous, avec un trou de moins. 4) Les sept autres passent par le trou 6 (téléphone 3) : lui, par le 5. Ils ont quatre trous (téléphone 4) : lui, trois. 5) L’école porte l’étoile depuis quinze ans (téléphone 1), mais la redingote a vingt-deux ans (fiche de Jean) : il faut le dessin d’avant, celui de la bannière mangée aux mites (téléphone 2), une boule d’or avec une longue queue : une comète.",
+  "compte": [
+   "sans le téléphone 1 : on ne sait pas dans quel ordre on pique, et rien ne dit si c’est l’étoile ou la comète : 2 réponses possibles au moins",
+   "sans le téléphone 2 : trois épingles sur cinq sont inconnues (6 ordres), et le dessin d’avant l’étoile aussi : 5 réponses possibles",
+   "sans le téléphone 3 : les souliers peuvent aller à 4 places, et la taille est inconnue : 6 réponses possibles",
+   "sans le téléphone 4 : le manteau et la chemise peuvent s’échanger, et le nombre de trous est inconnu : 5 réponses possibles"
+  ],
+  "pouces": [
+   {
+    "forme": "texte",
+    "qui": "",
+    "dit": "Le matin, on ne met pas son chapeau avant sa chemise. Les épingles non plus.",
+    "montre": ""
+   },
+   {
+    "forme": "témoignage chuchoté",
+    "qui": "Bertille",
+    "dit": "Vingt-deux ans, cette redingote. Et l’étoile, quinze. Comptez, mes petits.",
+    "montre": ""
+   },
+   {
+    "forme": "image de près",
+    "qui": "",
+    "dit": "La vieille bannière mangée aux mites, de tout près : une boule d’or, et une longue queue qui file derrière.",
+    "montre": "la bannière à la comète"
+   }
+  ],
+  "lieu": "La salle commune",
+  "neuf": false,
+  "decor": "La salle commune, déjà dessinée, un soir de juin, à la lumière des chandeliers.\nÀ ajouter : trois malles de vêtements ouvertes, un grand miroir, une longue table couverte de boutons renversés, une règle de bois à trous numérotés, et la boîte du tailleur, longue et plate, en bois sombre, avec cinq épingles à grosse tête d’émail plantées dans le bord du couvercle. Au-dessus de la cheminée, deux bannières : une neuve avec une étoile, une vieille, grise et mangée aux mites, avec une comète brodée en fil d’or.",
+  "suite": "« Trou cinq, trois trous, une comète. » Bertille fouille ses trois cents boutons, deux fois. Il n’y est pas. « Celui-ci », dit Karine, et elle le sort de sa poche. Il est lisse comme un galet, à force d’y être.",
+  "quatre": [
+   "témoignage de Bertille, la lingère : « On pique comme on s’habille, ma fille : ce qui touche la peau d’abord, ce qui salue les gens en dernier. L’étoile, l’étoile… Ils nous l’ont mise partout après le grand orage, il y a quinze ans. Avant, je cousais celle que les mites ont mangée, là-haut. »\ncarte de Professeur Jean : La fiche du professeur Jean, dans la pochette, avec cette phrase en plus : « Je porte la même redingote depuis le jour où je suis revenu à l’école, il y a vingt-deux ans. »",
+   "image : Le bord gauche du couvercle de la boîte. Trois épingles à grosse tête d’émail. La première montre un petit chapeau. La deuxième, un gilet. La troisième, une paire de souliers.\nimage : Le mur de la salle commune, au-dessus de la cheminée. Deux bannières y sont pendues. L’une est toute propre, avec une étoile brodée. L’autre est mangée aux mites, presque grise : on y devine une boule d’or avec une longue queue de fils, comme des cheveux au vent.",
+   "témoignage de Bastien : « Moi, mes souliers, c’est avant le gilet, parce qu’après on peut plus se pencher. Et le manteau par-dessus, sinon le gilet, il rentre plus. T’as vu mon bouton ? Tout neuf ! Celui du professeur, il est plus vieux que moi, et on voit même plus ce qu’il y avait dessus. »\nphotos : Trois photos sur la table de Bertille. 1) La règle à trous, en bois : des trous de plus en plus gros, du numéro 1, le plus petit, au numéro 9. Un bouton de la redingote passe tout juste dans le trou 6. 2) Le même bouton vu de dessus : l’or est poli comme un galet, on n’y voit plus rien. 3) Le bouton neuf de Bastien, brillant, avec une étoile, dans le trou 4.",
+   "image : Le bord droit du couvercle de la boîte. Deux épingles à grosse tête d’émail, les deux dernières de la rangée. La première des deux montre un manteau. La toute dernière, une chemise blanche.\nimage : Pour le plus petit : l’envers de la redingote, retournée sur une chaise. Sept boutons vus de dos, l’un sous l’autre. Dans chacun, le fil brun fait une petite croix : il passe par quatre trous. En bas, à la place du huitième, un bout de fil coupé."
+  ],
+  "jeu": "crochet : critere « La boîte du tailleur ne s’ouvre qu’à ceux qui savent s’habiller. » ; n 5 ; ordre [5, 3, 2, 4, 1] ; niveau 1. Les épingles sont comptées de gauche à droite : 1 chapeau, 2 gilet, 3 souliers, 4 manteau, 5 chemise. 120 ordres possibles ; un mauvais ordre fait tout remonter. ; et, emm"
+ },
+ {
+  "n": 15,
+  "apres": "Je crus qu’il avait fini.",
+  "titre": "La poussière du grenier",
+  "histoire": "Adrien s’est tu, au milieu de sa phrase. Depuis septembre, il raconte à tout le monde qu’il a trouvé l’écharpe. Pendant qu’il cherche ses mots, le grenier a déjà gardé la vérité : dans la poussière, et dans une bougie que quelqu’un a mouchée.",
+  "faire": "On ne presse pas Adrien, on attend avec Firmin. Pendant ce temps, chacun regarde autour de soi : le carnet de l’allumeur, les six bougeoirs du matin de la rentrée, le plancher tout gris, la malle ouverte, le vieux cheval à bascule. On surprend Firmin qui parle à une bougie neuve, et Cyril à sa jument. On trouve l’heure exacte où quelqu’un a soufflé la bougie de la malle. Alors on la rallume, posée par terre, et sa lumière rase fait apparaître dans la poussière ce qu’on ne voyait pas : deux chemins de pas. On comprend jusqu’où il est allé la première fois, quel soir il est revenu, et comment il a marché ce soir-là.",
+  "enigmes": [
+   {
+    "nom": "La bougie mouchée",
+    "forme": "horloge",
+    "jeu": "horloge : heure « 9 h 45 » ; critere « Une bougie s’arrête quand quelqu’un s’en va. ». 144 heures possibles.",
+    "cherche": "à quelle heure quelqu’un a mouché la bougie de la malle",
+    "reponse": "9 h 45 du soir.",
+    "donne": "On sait qu’il y avait quelqu’un au grenier ce soir-là, et la bougie se rallume : posée par terre, elle éclaire la poussière de côté.",
+    "ecran": "Critère : « Une bougie s’arrête quand quelqu’un s’en va. »\n\nUn grand cadran, avec ses deux aiguilles à tourner.",
+    "revele": "Sur les quatre téléphones, la bougie de la malle se rallume. On la pose par terre. Sur l’image du téléphone 3, sa lumière rase le plancher, et la poussière montre deux chemins de petites bottes, partis tous les deux de l’escalier. Le premier est gris : il tourne autour des malles, s’arrête net devant deux longues marques courbes, à un pas de la malle ouverte, puis repart vers l’escalier à grandes enjambées. Le second est blanc : il va jusqu’à la malle sans un détour, et là, les deux pieds sont côte à côte."
+   },
+   {
+    "nom": "Deux chemins dans la poussière",
+    "forme": "ardoise",
+    "jeu": "Trois ardoises jugées ensemble (\"ensemble\": true), sorte choix, chacune avec 6 choix. Ardoise 1 (téléphone 4) « La première fois, il n’a pas dépassé… » : la lucarne ; le cheval à bascule ; le mannequin de Bertille ; le portrait emmailloté ; l’échelle ; le tas de draps → le cheval à bascule. Ardoise 2 (téléphone 1) « La seconde fois, c’était… » : le soir de la question, en juin ; le dernier soir de juin ; un soir d’août ; la veille de la rentrée ; le soir de la rentrée ; la nuit de la Toussaint → la veille de la rentrée. Ardoise 3 (téléphone 3) « Et ce soir-là, il est allé… » : à la lucarne, pour voir le moulin ; un peu partout, en fouillant ; tout droit à la malle ; se cacher derrière les draps ; jusqu’au cheval, pas plus loin ; vers une voix qui l’appelait → tout droit à la malle. Une seule erreur, et tout revient à zéro : 216 réponses possibles.",
+    "cherche": "jusqu’où il est allé la première fois, quel soir il est revenu, et comment il a marché ce soir-là",
+    "reponse": "Le cheval à bascule ; la veille de la rentrée ; tout droit à la malle.",
+    "donne": "Ce n’était pas un hasard. On le sait une seconde avant qu’Adrien le dise lui-même.",
+    "ecran": "Trois ardoises, jugées ensemble :\n« La première fois, il n’a pas dépassé… » (la lucarne ; le cheval à bascule ; le mannequin de Bertille ; le portrait emmailloté ; l’échelle ; le tas de draps)\n« La seconde fois, c’était… » (le soir de la question, en juin ; le dernier soir de juin ; un soir d’août ; la veille de la rentrée ; le soir de la rentrée ; la nuit de la Toussaint)\n« Et ce soir-là, il est allé… » (à la lucarne, pour voir le moulin ; un peu partout, en fouillant ; tout droit à la malle ; se cacher derrière les draps ; jusqu’au cheval, pas plus loin ; vers une voix qui l’appelait)"
+   }
+  ],
+  "emmelees": "Tant que la bougie n’est pas rallumée, le plancher du grenier est gris partout, et les deux chemins sont invisibles. Le carnet de Firmin sert aux deux : il donne l’heure où il a allumé ses bougies, et le seul soir où quelqu’un en a mouché une. Les six bougeoirs servent aux deux : on y compte les anneaux qui restent, et sur le plus long bout, il y a deux traces de doigts blancs, blanches comme le second chemin.",
+  "genres": [
+   "Observation",
+   "Logique"
+  ],
+  "minutes": 5,
+  "elements": [
+   {
+    "tel": 1,
+    "quoi": "livre",
+    "qui": "",
+    "a": "",
+    "donne": "« Le carnet de l’allumeur », la page du grenier. « Six bougeoirs. — Le soir de la question, en juin : allumés à neuf heures. Au matin, rien à dire. — Le dernier soir de juin : allumés à neuf heures. Au matin, une souris. — Juillet, août : personne, pas de bougies. — La veille de la rentrée : allumés à huit heures et demie. Au matin, cinq de fondues, une de mouchée. Par qui ? — Le soir de la rentrée : allumés à huit heures. Au matin, rien à dire. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 1,
+    "quoi": "témoignage",
+    "qui": "le portrait emmailloté",
+    "a": "le mannequin de Bertille",
+    "donne": "« On m’a encore tourné vers le mur. J’entends tout, notez bien. Cet été, Bertille a poussé le cheval jusqu’à l’escalier, pour étendre ses draps. Il a grincé comme un vieux cheval. Et vous, vous gardez quoi, sans tête ? »",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "témoignage",
+    "qui": "Firmin",
+    "a": "une bougie neuve",
+    "donne": "« Toi, tu iras là-haut. Douze anneaux de cire, comme tes sœurs, et tu en manges un tous les quarts d’heure. Personne ne te regardera, c’est le grenier. Mais si on te souffle, je le saurai. »",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "témoignage",
+    "qui": "Cyril",
+    "a": "sa jument",
+    "donne": "« Doucement, ma vieille. L’école n’ouvre que demain. Il a sauté avant l’arrêt. De la farine jusqu’aux bottes, et pas dit bonsoir. Tout l’été, il a regardé ce toit. »",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "vue 360°",
+    "qui": "",
+    "a": "",
+    "donne": "Le grenier, qu’on regarde en tournant sur soi. Des malles, des draps, un mannequin sans tête, un portrait emmailloté, une lucarne. Sous la lucarne, une malle ouverte. Tout le plancher est couvert de poussière, grise, bien plate, partout pareille.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Pour le plus petit : le fond de la malle, tapissé de velours. Au milieu, un creux rond et propre, de la taille d’une écharpe roulée. Quand on y touche, la poussière monte et quelqu’un éternue. Sur le bord de la malle, deux pouces blancs.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Six bougeoirs alignés, le matin de la rentrée. Dans cinq, il ne reste qu’une flaque de cire. Dans le sixième, la bougie est encore haute : on y compte sept anneaux. Près de la mèche, elle garde la marque de deux doigts tout blancs.",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Pour le plus petit : un cheval à bascule, tout près de l’escalier, sous un drap. Quand on le pousse, il se balance sur ses deux longs patins courbes, comme deux sourires. Derrière lui, deux traînées droites montrent d’où on l’a poussé : de tout près de la malle.",
+    "sert": [
+     2
+    ]
+   }
+  ],
+  "fausse_piste": "Le soir de la question, en juin : c’est ce soir-là qu’Adrien est monté pour pleurer, et l’on croit que c’est ce soir-là qu’il a pris l’écharpe. Mais il s’est arrêté devant le cheval.",
+  "solution": "1) Le carnet (téléphone 1) : une seule fois, une bougie du grenier a été mouchée, la veille de la rentrée, et ce soir-là elles étaient allumées à huit heures et demie. 2) Une bougie du grenier a douze anneaux et en mange un par quart d’heure (téléphone 2). Il en reste sept (téléphone 4) : cinq de brûlés, cinq quarts d’heure, une heure et quart. 8 h 30 et 1 h 15 font 9 h 45. 3) La bougie rallumée montre deux chemins (téléphone 3). Le premier s’arrête devant deux longues marques courbes : les patins du cheval à bascule (téléphone 4), qui était là, tout près de la malle, avant que Bertille le pousse, cet été (téléphones 1 et 4) : la première fois, il n’a pas dépassé le cheval. 4) Le second chemin est blanc de farine : c’est quelqu’un qui arrive du moulin. Cyril le dit à sa jument (téléphone 2) : l’école n’ouvrait que le lendemain. C’est la veille de la rentrée, comme dans le carnet. 5) Ce second chemin ne tourne pas, ne fouille pas : tout droit à la malle.",
+  "compte": [
+   "sans le téléphone 1 : on ne sait ni l’heure où les bougies étaient allumées ni le soir où l’on en a mouché une : plus de 10 heures possibles",
+   "sans le téléphone 2 : on ne sait pas combien de temps dure un anneau, ni combien il y en avait : plus de 10 heures possibles, et la farine ne dit plus rien",
+   "sans le téléphone 3 : on ne voit aucun des deux chemins : 36 réponses possibles",
+   "sans le téléphone 4 : on ne sait pas combien d’anneaux il reste : 12 heures possibles, et les marques courbes peuvent être à n’importe quel meuble"
+  ],
+  "pouces": [
+   {
+    "forme": "texte",
+    "qui": "",
+    "dit": "Une bougie neuve et un bout de bougie : entre les deux, il y a du temps.",
+    "montre": ""
+   },
+   {
+    "forme": "témoignage chuchoté",
+    "qui": "Firmin",
+    "dit": "Des chiffres, il m’en faut : huit heures et demie. C’est là que je les ai allumées, ce soir-là.",
+    "montre": ""
+   },
+   {
+    "forme": "image de près",
+    "qui": "",
+    "dit": "Le bout de bougie de la malle, de tout près : sept anneaux, et deux doigts de farine.",
+    "montre": "le bout de bougie aux sept anneaux"
+   }
+  ],
+  "lieu": "Le grenier",
+  "neuf": false,
+  "decor": "Le grenier, un soir de juin, avant la nuit : un peu de jour bleu par la lucarne ouverte, une ou deux bougies.\nÀ ajouter : sous la lucarne, la malle ouverte, vide, tapissée de velours ; six bougeoirs à différents endroits, dont un sur le bord de la malle ; un mannequin de couturière sans tête près de l’escalier ; un cheval à bascule sous un drap, près de l’escalier ; un portrait emmailloté tourné vers le mur ; une poussière épaisse sur le plancher. Quand la bougie est rallumée par terre : deux chemins de petites bottes, un gris qui tourne et s’arrête devant deux longues marques courbes, un blanc tout droit jusqu’à la malle.",
+  "suite": "Adrien relève la tête. Il n’avait pas fini. « La veille de la rentrée, je suis revenu. » Il cherche encore. « Je l’ai pas trouvée, Firmin. Je suis venu la chercher. Exprès. »",
+  "quatre": [
+   "livre : « Le carnet de l’allumeur », la page du grenier. « Six bougeoirs. — Le soir de la question, en juin : allumés à neuf heures. Au matin, rien à dire. — Le dernier soir de juin : allumés à neuf heures. Au matin, une souris. — Juillet, août : personne, pas de bougies. — La veille de la rentrée : allumés à huit heures et demie. Au matin, cinq de fondues, une de mouchée. Par qui ? — Le soir de la rentrée : allumés à huit heures. Au matin, rien à dire. »\ntémoignage de le portrait emmailloté : « On m’a encore tourné vers le mur. J’entends tout, notez bien. Cet été, Bertille a poussé le cheval jusqu’à l’escalier, pour étendre ses draps. Il a grincé comme un vieux cheval. Et vous, vous gardez quoi, sans tête ? »",
+   "témoignage de Firmin : « Toi, tu iras là-haut. Douze anneaux de cire, comme tes sœurs, et tu en manges un tous les quarts d’heure. Personne ne te regardera, c’est le grenier. Mais si on te souffle, je le saurai. »\ntémoignage de Cyril : « Doucement, ma vieille. L’école n’ouvre que demain. Il a sauté avant l’arrêt. De la farine jusqu’aux bottes, et pas dit bonsoir. Tout l’été, il a regardé ce toit. »",
+   "vue 360° : Le grenier, qu’on regarde en tournant sur soi. Des malles, des draps, un mannequin sans tête, un portrait emmailloté, une lucarne. Sous la lucarne, une malle ouverte. Tout le plancher est couvert de poussière, grise, bien plate, partout pareille.\nimage : Pour le plus petit : le fond de la malle, tapissé de velours. Au milieu, un creux rond et propre, de la taille d’une écharpe roulée. Quand on y touche, la poussière monte et quelqu’un éternue. Sur le bord de la malle, deux pouces blancs.",
+   "image : Six bougeoirs alignés, le matin de la rentrée. Dans cinq, il ne reste qu’une flaque de cire. Dans le sixième, la bougie est encore haute : on y compte sept anneaux. Près de la mèche, elle garde la marque de deux doigts tout blancs.\nimage : Pour le plus petit : un cheval à bascule, tout près de l’escalier, sous un drap. Quand on le pousse, il se balance sur ses deux longs patins courbes, comme deux sourires. Derrière lui, deux traînées droites montrent d’où on l’a poussé : de tout près de la malle."
+  ],
+  "jeu": "horloge : heure « 9 h 45 » ; critere « Une bougie s’arrête quand quelqu’un s’en va. ». 144 heures possibles. ; et, emmêlé : Trois ardoises jugées ensemble (\"ensemble\": true), sorte choix, chacune avec 6 choix. Ardoise 1 (téléphone 4) « La première fois, il n’a pas dépassé… » : la lucarne ; le cheval"
+ },
+ {
+  "n": 17,
+  "apres": "Il y eut le vent, les violons, et une de mes bougies qui crépitait dans son bougeoir.",
+  "titre": "Ce qu’on entend d’en bas",
+  "histoire": "Firmin est assis dans l’escalier de la tour, sa burette d’huile entre les bottes. Là-haut, Lise a mis la petite clé d’argent dans la serrure, et plus rien ne bouge. Il ne voit rien. Mais la vieille a des murs creux, et cette nuit-là, d’un bout à l’autre du château, cinq personnes ont entendu quelque chose.",
+  "faire": "On reste assis avec Firmin, et on écoute. Pendant que le bal continue en bas, cinq personnes ont dressé l’oreille : un rire, un bruit de cuillère, de la laine, un hoquet, des pas. Chacune l’a entendu pendant une danse différente, et c’est l’ordre des danses qui remet les bruits dans l’ordre. Alors les ombres que la lanterne jette sur le mur de l’escalier prennent leur sens : on comprend ce qui est arrivé à la porte, à la clé et à l’écharpe. Ensuite seulement, on entend ce qu’ils se sont dit.",
+  "enigmes": [
+   {
+    "nom": "Cinq bruits dans les murs",
+    "forme": "audios",
+    "jeu": "audios : critere « La vieille a des murs creux. Tout s’entend, mais pas tout en même temps. » ; items, dans le bon ordre : { t « Le rire », qui Bastien, dit « Arrête, j’ai la tête qui tourne ! T’as entendu ? Quelqu’un rigole dans le mur. Ça descend de tout là-haut jusqu’aux cuisines. » } ; { t « La petite cuillère », qui Suzon, dit « Donnez-moi la main, Bertille, et suivez la file. Vous n’avez rien entendu ? Comme une petite cuillère d’argent qu’on retire d’un bol. » } ; { t « La laine », qui la dame à fraise, dit « Ces talons ! Ils vont me décrocher. Chut, l’évêque. Là. De la laine qu’on tire. Un nœud, et puis un autre, plus têtu. » } ; { t « Le hoquet », qui Paulin, dit « C’est pas moi ! Arrête de sauter à cloche-pied, écoute. Un hoquet. Tout petit, tout aigu, comme quand on rit et qu’on pleure. » } ; { t « Les pas », qui le heurtoir, dit « Changez de cavalier, changez de cavalier, ils n’ont que ça à la bouche. Moi, j’écoute l’escalier de la tour. Ils descendent à deux, et la grande descend à reculons. » }. Jugé d’un seul coup : 120 ordres possibles.",
+    "cherche": "dans quel ordre les cinq bruits sont venus du haut de la tour",
+    "reponse": "Le rire, la petite cuillère, la laine, le hoquet, les pas.",
+    "donne": "On sait ce qui est arrivé d’abord et ce qui est arrivé ensuite : les ombres du mur se rangent, et la dernière dit où sont les choses maintenant.",
+    "ecran": "Critère : « La vieille a des murs creux. Tout s’entend, mais pas tout en même temps. »\n\nCinq voix à écouter et à ranger :\n- Le hoquet. Paulin à Mathilde : « C’est pas moi ! Arrête de sauter à cloche-pied, écoute. Un hoquet. Tout petit, tout aigu, comme quand on rit et qu’on pleure. »\n- La laine. La dame à fraise à l’évêque : « Ces talons ! Ils vont me décrocher. Chut, l’évêque. Là. De la laine qu’on tire. Un nœud, et puis un autre, plus têtu. »\n- Les pas. Le heurtoir au paillasson : « Changez de cavalier, changez de cavalier, ils n’ont que ça à la bouche. Moi, j’écoute l’escalier de la tour. Ils descendent à deux, et la grande descend à reculons. »\n- La petite cuillère. Suzon à Bertille : « Donnez-moi la main, Bertille, et suivez la file. Vous n’avez rien entendu ? Comme une petite cuillère d’argent qu’on retire d’un bol. »\n- Le rire. Bastien à Mathilde : « Arrête, j’ai la tête qui tourne ! T’as entendu ? Quelqu’un rigole dans le mur. Ça descend de tout là-haut jusqu’aux cuisines. »",
+    "revele": "Sur les quatre téléphones, les cinq bruits repassent, l’un après l’autre, tout bas : le rire, l’argent, la laine, le hoquet, les pas. En même temps, sur le téléphone 4, un petit dessin apparaît dans le coin de chaque ombre : une bouche qui rit, une cuillère, un nœud, une larme. On sait maintenant laquelle est la première et laquelle est la dernière."
+   },
+   {
+    "nom": "Trois ombres sur le mur",
+    "forme": "plaque",
+    "jeu": "Trois plaques de pierre jugées ensemble (\"ensemble\": true), chacune avec 6 choix. Plaque 1 (téléphone 3) « La porte de la tour… » : s’est ouverte en grand ; s’est ouverte d’un doigt ; ne s’est pas ouverte ; a cédé d’un coup d’épaule ; s’est ouverte et refermée ; n’avait pas de serrure → ne s’est pas ouverte. Plaque 2 (téléphone 2) « La petite clé d’argent est maintenant… » : dans la serrure ; dans la poche de Lise ; dans la main d’Adrien ; au cou de la directrice ; dans la caisse de Firmin ; en bas de la tour → dans la main d’Adrien. Plaque 3 (téléphone 1) « Et l’écharpe est restée… » : au cou d’Adrien ; dans sa poche ; sur la rampe ; accrochée à la porte ; au cou de Lise ; dans la lanterne → sur la rampe. Une seule erreur, et tout revient à zéro : 216 réponses possibles.",
+    "cherche": "ce qui est arrivé à la porte, à la clé et à l’écharpe",
+    "reponse": "La porte ne s’est pas ouverte ; la clé est dans la main d’Adrien ; l’écharpe est sur la rampe.",
+    "donne": "On sait ce qu’ils ont fait, là-haut. Il reste à entendre pourquoi : leurs voix redescendent enfin jusqu’à la marche de Firmin.",
+    "ecran": "Trois plaques, jugées ensemble :\n« La porte de la tour… » (s’est ouverte en grand ; s’est ouverte d’un doigt ; ne s’est pas ouverte ; a cédé d’un coup d’épaule ; s’est ouverte et refermée ; n’avait pas de serrure)\n« La petite clé d’argent est maintenant… » (dans la serrure ; dans la poche de Lise ; dans la main d’Adrien ; au cou de la directrice ; dans la caisse de Firmin ; en bas de la tour)\n« Et l’écharpe est restée… » (au cou d’Adrien ; dans sa poche ; sur la rampe ; accrochée à la porte ; au cou de Lise ; dans la lanterne)"
+   }
+  ],
+  "emmelees": "Les ombres de l’escalier sont les mêmes à l’endroit et à l’envers : une clé qu’on donne ou qu’on rend, une écharpe qu’on noue ou qu’on dénoue. Seul l’ordre des bruits dit laquelle est la dernière. La voix de Firmin sert aux deux : il a reçu le rire pendant que tout le monde tournait, et il n’a pas entendu chanter la serrure. Le violoniste sert aux deux : il raconte ce qui a changé dans le programme, et il reconnaît le rire de la grande.",
+  "genres": [
+   "Observation",
+   "Logique"
+  ],
+  "minutes": 5,
+  "elements": [
+   {
+    "tel": 1,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "L’affiche du bal, collée au pied de la tour : « Après minuit : 1. La valse. 2. La mazurka. 3. La polka. 4. Le quadrille. 5. La gavotte. Et tout le monde au lit. »",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 1,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Le haut de l’escalier de la tour, dessiné de côté. Une rampe de bois suit le mur et s’arrête une marche avant la porte. À cet endroit-là, elle est toute polie, parce que chacun y pose la main.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "témoignage",
+    "qui": "le premier violon",
+    "a": "le deuxième violon",
+    "donne": "« Ma corde a lâché à la fin de la valse. Alors on a joué la gavotte tout de suite, elle se joue sur trois cordes. Le reste, comme sur l’affiche. Tu as entendu rire, toi aussi ? C’est la grande, celle qui frappe partout. Je reconnaîtrais ce rire dans un orage. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "carte",
+    "qui": "Lise la maline",
+    "a": "",
+    "donne": "La fiche de Lise, dans la pochette, avec cette phrase en plus : « Quand je donne quelque chose, je le cache dans mon poing fermé. L’autre doit deviner. »",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Pour le plus petit : une vieille carte du maître à danser, avec cinq petits dessins qui bougent quand on les touche. La valse : deux danseurs tournent, tournent. La gavotte : une longue file, main dans la main. La mazurka : des talons qui claquent. La polka : on saute à cloche-pied. Le quadrille : quatre couples en carré, qui changent de cavalier.",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "témoignage",
+    "qui": "Firmin",
+    "a": "sa burette d’huile",
+    "donne": "« Le rire m’est passé par-dessus la tête pendant qu’ils tournaient, en bas. Trente ans que je l’huile, cette serrure-là. Quand elle s’ouvre, elle chante comme une grenouille. J’ai tout entendu, cette nuit. Tout, sauf la grenouille. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "photos",
+    "qui": "",
+    "a": "",
+    "donne": "Quatre ombres sur le mur de l’escalier, dans le désordre. 1) La grande tend son poing fermé, le petit ouvre la main. 2) Le petit tire sur son cou, un poing serré, et une longue écharpe glisse de son épaule. 3) La grande a la tête en arrière, la main encore sur la clé, dans la serrure. 4) Le petit a le cou nu. Un petit anneau dépasse de son poing fermé, et quelque chose de long pend à la rampe.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Une fenêtre du hall, vue de la tour. Derrière la vitre, huit danseurs forment un carré. Au pied de la tour, deux ombres sortent dans la cour, et l’une des deux marche à reculons.",
+    "sert": [
+     1
+    ]
+   }
+  ],
+  "fausse_piste": "L’affiche du bal : elle met la gavotte en dernier. Si on la croit, la clé d’argent ne quitte la serrure qu’après les pas dans l’escalier, et plus rien ne tient debout.",
+  "solution": "1) L’affiche (téléphone 1) donne : valse, mazurka, polka, quadrille, gavotte. Mais une corde a lâché après la valse, et la gavotte a été jouée tout de suite (téléphone 2). Le vrai ordre : valse, gavotte, mazurka, polka, quadrille. 2) La carte du maître à danser (téléphone 3) dit ce qu’on fait dans chaque danse. Bastien a la tête qui tourne : la valse, le rire. Suzon suit la file en donnant la main : la gavotte, la petite cuillère. La dame à fraise se plaint des talons : la mazurka, la laine. Paulin fait arrêter de sauter à cloche-pied : la polka, le hoquet. Le heurtoir entend changer de cavalier : le quadrille, les pas. 3) Les ombres (téléphone 4) se rangent : la grande rit, la main sur la clé ; la clé ressort et passe de son poing (Lise tend toujours les choses dans son poing fermé, téléphone 2) dans la main du petit ; il défait ses deux nœuds ; enfin, le cou nu, il laisse l’écharpe à la rampe. 4) Firmin n’a pas entendu la serrure chanter (téléphone 3) : la porte ne s’est pas ouverte. La clé est dans la main d’Adrien : son petit anneau dépasse du poing. L’écharpe est sur la rampe, là où chacun pose la main (téléphone 1).",
+  "compte": [
+   "sans le téléphone 1 : les trois dernières danses peuvent s’échanger : 6 ordres possibles, et on ne sait pas ce qui dépasse sur l’ombre",
+   "sans le téléphone 2 : on croit l’affiche, ou bien la gavotte peut être n’importe où : 5 ordres possibles, et on ne sait pas qui donne la clé à qui",
+   "sans le téléphone 3 : on ne sait pas ce qu’on fait dans chaque danse : plus de 20 ordres possibles, et la porte a pu s’ouvrir",
+   "sans le téléphone 4 : la clé peut être à 5 endroits et l’écharpe aussi : 25 réponses possibles"
+  ],
+  "pouces": [
+   {
+    "forme": "texte",
+    "qui": "",
+    "dit": "Chacun dansait autre chose quand il a dressé l’oreille.",
+    "montre": ""
+   },
+   {
+    "forme": "témoignage chuchoté",
+    "qui": "Firmin",
+    "dit": "L’affiche, je l’ai collée à midi. À minuit, une corde a cassé. Une affiche, ça ne sait pas ces choses-là.",
+    "montre": ""
+   },
+   {
+    "forme": "image de près",
+    "qui": "",
+    "dit": "La serrure de la porte, de tout près : elle est vide, et la porte est fermée.",
+    "montre": "la serrure vide"
+   }
+  ],
+  "lieu": "La tour Comète",
+  "neuf": false,
+  "decor": "L’escalier de la tour Comète, la nuit du bal, à la lumière d’une lanterne en haut et d’une bougie en bas.\nÀ ajouter : une rampe de bois qui suit le mur et s’arrête une marche avant la porte du haut, polie à cet endroit ; la porte de bois avec une petite serrure de fer ; au pied de la tour, une affiche de bal collée au mur ; une burette d’huile sur la marche du palier. Sur le mur arrondi, les ombres de deux personnes.",
+  "suite": "Leurs voix redescendent. « Lise. N’ouvre pas. — Pourquoi ? — Il t’en restera une. Comme ça, tu reviendras. »",
+  "quatre": [
+   "image : L’affiche du bal, collée au pied de la tour : « Après minuit : 1. La valse. 2. La mazurka. 3. La polka. 4. Le quadrille. 5. La gavotte. Et tout le monde au lit. »\nimage : Le haut de l’escalier de la tour, dessiné de côté. Une rampe de bois suit le mur et s’arrête une marche avant la porte. À cet endroit-là, elle est toute polie, parce que chacun y pose la main.",
+   "témoignage de le premier violon : « Ma corde a lâché à la fin de la valse. Alors on a joué la gavotte tout de suite, elle se joue sur trois cordes. Le reste, comme sur l’affiche. Tu as entendu rire, toi aussi ? C’est la grande, celle qui frappe partout. Je reconnaîtrais ce rire dans un orage. »\ncarte de Lise la maline : La fiche de Lise, dans la pochette, avec cette phrase en plus : « Quand je donne quelque chose, je le cache dans mon poing fermé. L’autre doit deviner. »",
+   "image : Pour le plus petit : une vieille carte du maître à danser, avec cinq petits dessins qui bougent quand on les touche. La valse : deux danseurs tournent, tournent. La gavotte : une longue file, main dans la main. La mazurka : des talons qui claquent. La polka : on saute à cloche-pied. Le quadrille : quatre couples en carré, qui changent de cavalier.\ntémoignage de Firmin : « Le rire m’est passé par-dessus la tête pendant qu’ils tournaient, en bas. Trente ans que je l’huile, cette serrure-là. Quand elle s’ouvre, elle chante comme une grenouille. J’ai tout entendu, cette nuit. Tout, sauf la grenouille. »",
+   "photos : Quatre ombres sur le mur de l’escalier, dans le désordre. 1) La grande tend son poing fermé, le petit ouvre la main. 2) Le petit tire sur son cou, un poing serré, et une longue écharpe glisse de son épaule. 3) La grande a la tête en arrière, la main encore sur la clé, dans la serrure. 4) Le petit a le cou nu. Un petit anneau dépasse de son poing fermé, et quelque chose de long pend à la rampe.\nimage : Une fenêtre du hall, vue de la tour. Derrière la vitre, huit danseurs forment un carré. Au pied de la tour, deux ombres sortent dans la cour, et l’une des deux marche à reculons."
+  ],
+  "jeu": "audios : critere « La vieille a des murs creux. Tout s’entend, mais pas tout en même temps. » ; items, dans le bon ordre : { t « Le rire », qui Bastien, dit « Arrête, j’ai la tête qui tourne ! T’as entendu ? Quelqu’un rigole dans le mur. Ça descend de tout là-haut jusqu’aux cuisines. » } ; { t « La "
+ },
+ {
+  "n": 19,
+  "apres": "Le professeur Jean écrivait le dernier. Il l’a toujours fait.",
+  "titre": "La dernière ligne",
+  "histoire": "C’est le conseil de classe, à la bougie. Chaque professeur écrit une ligne sur chaque bulletin, puis la sèche sur le même grand buvard, au milieu du bureau. Un courant d’air a mélangé les papiers. Avant que Jean écrive la dernière ligne de l’année, il faut rendre à chacun la sienne.",
+  "faire": "On tient la lumière avec Firmin. Les professeurs ont écrit des phrases drôles et vraies, et les bulletins se sont mélangés : à qui est celle-là ? On a passé l’année avec eux, on les reconnaît à un cahier, à un poème, à une vieille fiole. Quand chacun a retrouvé sa ligne, le buvard s’éclaircit : il ne reste qu’une trace que personne n’a réclamée, tout en bas, de la petite écriture penchée de Jean, à l’envers, et à moitié cachée. On la reconstitue avec le vieux professeur d’histoire qui lit par-dessus son épaule, et avec Firmin, qui a déjà entendu ces mots-là. Après, on n’a plus rien à faire. On écoute.",
+  "enigmes": [
+   {
+    "nom": "À qui est cette ligne ?",
+    "forme": "paires",
+    "jeu": "paires : critere « Un bulletin, c’est quelqu’un en une ligne. » ; niveau 2 ; paires : Bastien ↔ « A froid aux doigts. Travaille quand même. » ; Paulin ↔ « Sait que Charlemagne avait une barbe. Ne sait pas laquelle. » ; Mathilde ↔ « Ô progrès, ô progrès, ô progrès. » ; Lise ↔ « Frappe sur les murs pendant mes cours. Ils lui répondent mieux que la classe. » ; Adrien ↔ « Ne confond plus la sauge et la menthe. » ; dessous : texte « Sur le buvard, il reste une ligne que personne n’a réclamée. ». 120 façons de les associer.",
+    "cherche": "quelle ligne va avec quel élève",
+    "reponse": "Bastien : froid aux doigts. Paulin : la barbe de Charlemagne. Mathilde : ô progrès. Lise : les murs. Adrien : la sauge et la menthe.",
+    "donne": "Les cinq lignes rendues s’effacent du buvard. Il en reste une sixième, sous les autres, qu’on ne pouvait pas distinguer.",
+    "ecran": "Critère : « Un bulletin, c’est quelqu’un en une ligne. »\n\nDix cartes retournées, à retrouver deux par deux. Cinq noms : Adrien, Bastien, Lise, Mathilde, Paulin. Cinq lignes :\n- « Ô progrès, ô progrès, ô progrès. »\n- « Ne confond plus la sauge et la menthe. »\n- « A froid aux doigts. Travaille quand même. »\n- « Frappe sur les murs pendant mes cours. Ils lui répondent mieux que la classe. »\n- « Sait que Charlemagne avait une barbe. Ne sait pas laquelle. »",
+    "revele": "Sous les cartes, on lit : « Sur le buvard, il reste une ligne que personne n’a réclamée. » Sur l’image du téléphone 1, les cinq traces rendues pâlissent et disparaissent. Il en reste une, tout en bas, d’une petite écriture penchée, à l’envers comme dans un miroir : « Il n’a pas attendu qu’… ». La suite est sous une grosse tache."
+   },
+   {
+    "nom": "La ligne de Jean",
+    "forme": "parchemin",
+    "jeu": "Trois parchemins jugés ensemble (\"ensemble\": true), sorte choix, chacun avec 6 choix : les trois morceaux d’une seule phrase, sur le bulletin d’Adrien. Parchemin 1 (téléphone 1) « Il n’a pas… » : voulu ; attendu ; demandé ; aimé ; supporté ; cru → attendu. Parchemin 2 (téléphone 3) « …qu’on… » : rie ; chante ; parle ; écrive ; danse ; dorme → parle. Parchemin 3 (téléphone 4) « …pour… » : rire ; elle ; nous ; lui ; rien ; demain → lui. Une seule erreur, et tout revient à zéro : 216 réponses possibles.",
+    "cherche": "la phrase que Jean écrit sur le bulletin d’Adrien",
+    "reponse": "Il n’a pas attendu qu’on parle pour lui.",
+    "donne": "Jean souffle sur l’encre. La dernière ligne de l’année est écrite, et il ne reste plus qu’à écouter Firmin.",
+    "ecran": "Trois parchemins, jugés ensemble, qui forment une seule phrase :\n« Il n’a pas… » (voulu ; attendu ; demandé ; aimé ; supporté ; cru)\n« …qu’on… » (rie ; chante ; parle ; écrive ; danse ; dorme)\n« …pour… » (rire ; elle ; nous ; lui ; rien ; demain)"
+   }
+  ],
+  "emmelees": "Sur le buvard, six lignes ont séché les unes par-dessus les autres, et l’on ne voit qu’un gribouillis. Il faut avoir rendu les cinq premières à leurs élèves pour lire la sixième. Le vieux professeur d’histoire sert aux deux : il regrette la grande qui faisait parler ses murs, et il lit à voix haute un bout de ce que Jean écrit. Le buvard sert aux deux : dans le gribouillis, on devine déjà qu’il y a une ligne de trop.",
+  "genres": [
+   "Mémoire",
+   "Observation"
+  ],
+  "minutes": 4,
+  "elements": [
+   {
+    "tel": 1,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Le grand buvard rose, au milieu du bureau. Six lignes y ont séché les unes par-dessus les autres, toutes à l’envers, comme dans un miroir. On ne lit que des bouts de mots mêlés. Une grosse tache d’encre en cache un coin.",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 1,
+    "quoi": "livre",
+    "qui": "",
+    "a": "",
+    "donne": "« Cahier d’histoire », ouvert au milieu. Quatre fois le même roi, avec quatre barbes différentes : une longue, une fourchue, une frisée, une toute petite. Au crayon, sous la dernière : « c’est peut-être elle ». Le prénom est écrit en haut : Paulin.",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "témoignage",
+    "qui": "la professeure de botanique",
+    "a": "son géranium",
+    "donne": "« Celui-là, je le regretterai. En janvier, il cassait la glace des abreuvoirs sans gants, et il revenait bêcher mes salades avec les mains toutes rouges. Et cette odeur d’écurie dans ma serre ! »",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 2,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Une feuille punaisée au mur, un des poèmes du concours qui n’ont pas gagné. Un prénom souligné trois fois, Mathilde, et dessous : « Ô flocon, ô flocon, ô flocon. » Il y a douze lignes, et elles disent toutes la même chose.",
+    "sert": [
+     1
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "témoignage",
+    "qui": "le vieux professeur d’histoire",
+    "a": "la professeure de botanique",
+    "donne": "« Elle va me manquer, la grande. Mes murs ne m’ont plus rien dit depuis trois jours. Tiens, il écrit, notre Jean. Si petit ! À l’envers, je lis… “on parle”… On parle de quoi ? Il a sa manche dessus. »",
+    "sert": [
+     1,
+     2
+    ]
+   },
+   {
+    "tel": 3,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Un bulletin tout neuf, vu de près. En haut, le nom de l’élève. Au milieu, une colonne pour les professeurs, et la dernière ligne de la colonne est celle du professeur Jean. Tout le reste est vide.",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "témoignage",
+    "qui": "Firmin",
+    "a": "sa bougie",
+    "donne": "« Penche-toi, toi, qu’on y voie clair. Ces mots-là, je les ai déjà entendus. Dans la cour, avant le jour, devant une charrette. La grande parlait vite, sa malle derrière elle. Et tout au bout, elle a dit “pour lui”. »",
+    "sert": [
+     2
+    ]
+   },
+   {
+    "tel": 4,
+    "quoi": "image",
+    "qui": "",
+    "a": "",
+    "donne": "Pour le plus petit : deux vieilles fioles sur le rebord de la fenêtre. Quand on les touche, elles font une bulle. Sur la première, une étiquette barrée : « menthe », et dessous « non, sauge ». Sur la seconde, une étiquette neuve : « sauge, sûr ». Un pouce de farine dessus, et une frange de laine violette collée dessous.",
+    "sert": [
+     1
+    ]
+   }
+  ],
+  "fausse_piste": "« Il n’a pas voulu qu’on parle pour lui » : la phrase sonne juste, et l’on croit l’avoir. Mais Jean ne note pas une envie. Il note un fait : Adrien n’a attendu personne.",
+  "solution": "1) Le cahier aux quatre barbes est à Paulin (téléphone 1). Les mains rouges et l’odeur d’écurie : Bastien (téléphone 2). « Ô flocon, ô flocon » : Mathilde (téléphone 2). La grande qui faisait parler les murs : Lise (téléphone 3). Le pouce de farine et la frange violette sur la fiole de sauge : Adrien (téléphone 4). 2) Les cinq lignes s’effacent du buvard (téléphone 1). Il en reste une, tout en bas : la place de Jean, le dernier de la colonne (téléphone 3). À l’envers, on lit « Il n’a pas attendu qu’… ». 3) Le vieux professeur a lu « on parle » (téléphone 3). 4) Firmin a entendu la fin : « pour lui » (téléphone 4). La phrase entière : Il n’a pas attendu qu’on parle pour lui.",
+  "compte": [
+   "sans le téléphone 1 : Paulin peut être échangé avec un autre (2 associations possibles), et le premier mot de la phrase est inconnu : 6 réponses possibles",
+   "sans le téléphone 2 : Bastien et Mathilde peuvent s’échanger : 2 associations possibles, et le buvard reste brouillé",
+   "sans le téléphone 3 : on ne sait pas de qui est la ligne qui reste, et le deuxième mot est inconnu : 6 réponses possibles",
+   "sans le téléphone 4 : le dernier mot de la phrase est inconnu : 6 réponses possibles"
+  ],
+  "pouces": [
+   {
+    "forme": "texte",
+    "qui": "",
+    "dit": "Sur le buvard, il y a six lignes. Vous n’avez que cinq élèves.",
+    "montre": ""
+   },
+   {
+    "forme": "témoignage chuchoté",
+    "qui": "Firmin",
+    "dit": "Le matin du départ, dans la cour, j’étais à trois pas. Vous aussi. Rappelez-vous ce que Lise a dit au meunier.",
+    "montre": ""
+   },
+   {
+    "forme": "image de près",
+    "qui": "",
+    "dit": "Un coin du buvard dans un petit miroir : l’écriture penchée se remet à l’endroit, « Il n’a pas attendu qu’ ».",
+    "montre": "le buvard dans un miroir"
+   }
+  ],
+  "lieu": "Le bureau de Karine",
+  "neuf": false,
+  "decor": "Le bureau de Karine, déjà dessiné, un soir de fin juin : il fait encore jour dehors, et toutes les bougies sont allumées, quatre sur le manteau de la cheminée, qui coulent de travers.\nÀ ajouter : sur le bureau, deux piles de bulletins, un grand buvard rose taché, des plumes et un encrier ; cinq chaises autour ; un escabeau près de la cheminée ; deux vieilles fioles étiquetées sur le rebord de la fenêtre ; un poème punaisé au mur.",
+  "suite": "« C’est une observation, ça ? — C’est un fait », dit Jean. Firmin a déjà entendu ces mots-là, mot pour mot. Ensuite, on ne cherche plus rien. On écoute jusqu’à la dernière phrase.",
+  "quatre": [
+   "image : Le grand buvard rose, au milieu du bureau. Six lignes y ont séché les unes par-dessus les autres, toutes à l’envers, comme dans un miroir. On ne lit que des bouts de mots mêlés. Une grosse tache d’encre en cache un coin.\nlivre : « Cahier d’histoire », ouvert au milieu. Quatre fois le même roi, avec quatre barbes différentes : une longue, une fourchue, une frisée, une toute petite. Au crayon, sous la dernière : « c’est peut-être elle ». Le prénom est écrit en haut : Paulin.",
+   "témoignage de la professeure de botanique : « Celui-là, je le regretterai. En janvier, il cassait la glace des abreuvoirs sans gants, et il revenait bêcher mes salades avec les mains toutes rouges. Et cette odeur d’écurie dans ma serre ! »\nimage : Une feuille punaisée au mur, un des poèmes du concours qui n’ont pas gagné. Un prénom souligné trois fois, Mathilde, et dessous : « Ô flocon, ô flocon, ô flocon. » Il y a douze lignes, et elles disent toutes la même chose.",
+   "témoignage de le vieux professeur d’histoire : « Elle va me manquer, la grande. Mes murs ne m’ont plus rien dit depuis trois jours. Tiens, il écrit, notre Jean. Si petit ! À l’envers, je lis… “on parle”… On parle de quoi ? Il a sa manche dessus. »\nimage : Un bulletin tout neuf, vu de près. En haut, le nom de l’élève. Au milieu, une colonne pour les professeurs, et la dernière ligne de la colonne est celle du professeur Jean. Tout le reste est vide.",
+   "témoignage de Firmin : « Penche-toi, toi, qu’on y voie clair. Ces mots-là, je les ai déjà entendus. Dans la cour, avant le jour, devant une charrette. La grande parlait vite, sa malle derrière elle. Et tout au bout, elle a dit “pour lui”. »\nimage : Pour le plus petit : deux vieilles fioles sur le rebord de la fenêtre. Quand on les touche, elles font une bulle. Sur la première, une étiquette barrée : « menthe », et dessous « non, sauge ». Sur la seconde, une étiquette neuve : « sauge, sûr ». Un pouce de farine dessus, et une frange de laine violette collée dessous."
+  ],
+  "jeu": "paires : critere « Un bulletin, c’est quelqu’un en une ligne. » ; niveau 2 ; paires : Bastien ↔ « A froid aux doigts. Travaille quand même. » ; Paulin ↔ « Sait que Charlemagne avait une barbe. Ne sait pas laquelle. » ; Mathilde ↔ « Ô progrès, ô progrès, ô progrès. » ; Lise ↔ « Frappe sur les murs pe"
+ }
+]
