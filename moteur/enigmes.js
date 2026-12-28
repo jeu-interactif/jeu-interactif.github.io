@@ -299,7 +299,9 @@ const normMessages = m => { const x = m && typeof m === 'object' ? m : {}; retur
    les mots de ces fenêtres (X.vote) ; {prenom} : qui n'est pas d'accord ; {n} : le numéro de l'indice */
 const VOTE0 = {question: 'Un des joueurs réclame un indice. Êtes-vous d’accord ?', oui: 'Oui', non: 'Non', attente: 'On attend l’accord des autres…',
   refus: 'Pas d’indice pour l’instant.', refusDe: '{prenom} n’est pas d’accord.', titre: 'Indice {n}', note: 'C’est noté',
-  delai: 'Pas de réponse de {prenom} : on continue sans lui.', plus: 'Tu as déjà tous les indices de cette page : ils sont dans ta pochette.'};   // V106 : au bout de 60 s, celui qui ne répond pas ne compte plus
+  delai: 'Pas de réponse de {prenom} : on continue sans lui.', plus: 'Tu as déjà tous les indices de cette page : ils sont dans ta pochette.',
+  refusSol: 'Pas de solution pour l’instant : on cherche encore.'};   // V124.437 : la solution, après le dernier indice
+     // V106 : au bout de 60 s, celui qui ne répond pas ne compte plus
 const DELAI_VOTE = 60;   // V106 : secondes
 const normVote = v => { const x = v && typeof v === 'object' ? v : {}, o = {}; Object.keys(VOTE0).forEach(k => { o[k] = typeof x[k] === 'string' ? x[k] : VOTE0[k]; }); return o; };
 /* V95 (Luc, 11/12 : « toutes les fenêtres pop-up qui apparaissaient, je voulais pouvoir y avoir la possibilité de modification […] dans « Le bloc », on pourrait mettre
@@ -344,7 +346,7 @@ const normIndiceF = z0 => { const z = z0 && typeof z0 === 'object' ? z0 : {}; co
    la question, « Oui », « Non »…) sont des éléments ordinaires, marqués d'un rôle (e.role) : le jeu y met ce qui change (le numéro de l'indice, la mauvaise réponse du moment,
    qui a répondu) et l'énigme en garde le texte (X.indices, X.vote, X.reponse). Clés : demande (celui qui demande un indice), autres (ceux qui doivent répondre), bon, faux,
    attente, et indices[k] (la fenêtre de l'indice k). Sans X.fenP (un jeu d'avant), les fenêtres d'avant. */
-const FENP_CLES = ['note', 'demande', 'autres', 'refus', 'bon', 'faux', 'attente', 'pasrep', 'pieges', 'piege', 'astuce'];   // V101 : pieges (l'annonce des pièges), piege (quand un piège se déclenche), astuce (les petits messages du jeu : « Par là, on ne passe pas »…)   // V98 : pasrep (« Pour ceux qui n'ont pas répondu »)   // V98 : refus (« Si quelqu'un dit non »)
+const FENP_CLES = ['demandeSol', 'solution', 'note', 'demande', 'autres', 'refus', 'bon', 'faux', 'attente', 'pasrep', 'pieges', 'piege', 'astuce'];   // V101 : pieges (l'annonce des pièges), piege (quand un piège se déclenche), astuce (les petits messages du jeu : « Par là, on ne passe pas »…)   // V98 : pasrep (« Pour ceux qui n'ont pas répondu »)   // V98 : refus (« Si quelqu'un dit non »)
 /* V98 (Luc : « pour le bloc Un indice, je veux la possibilité de mettre un fond, un texte, une photo, une vidéo, comme partout ») : chaque bloc de l'énigme a sa zone (X.fenP.zones[bloc]),
    une petite page posée dans le bloc, derrière ce qu'il montre ; celle des indices porte la touche « Un indice ? » (rôle indice). Sans zone : le bloc d'avant */
 const ZONE0 = {x: 0, y: 0, l: 100, h: 100};
@@ -376,7 +378,7 @@ function normFenP(x){ const z = objet(x), o = {}; FENP_CLES.forEach(k => { o[k] 
   return o; }
 /* V124.232 (Luc, 22/12 : « les indices » sur n'importe quel tableau) : la partie « indices » d'une énigme, seule (p.ind) */
 function normInd(x){ const X = normaliser(Object.assign({}, x && typeof x === 'object' ? x : {}, {modele: 'simple', indices: x && Array.isArray(x.indices) ? x.indices : []})), W = X.fenP || normFenP({});
-  return Object.assign({modele: 'simple', indices: X.indices, vote: X.vote, messages: {vote: X.messages.vote, indice: X.messages.indice}, fenP: {note: W.note, demande: W.demande, autres: W.autres, refus: W.refus, indices: W.indices}}, X.indNote ? {indNote: true} : {}); }
+  return Object.assign({modele: 'simple', indices: X.indices, vote: X.vote, messages: {vote: X.messages.vote, indice: X.messages.indice}, fenP: {note: W.note, demande: W.demande, autres: W.autres, refus: W.refus, demandeSol: W.demandeSol, solution: W.solution, indices: W.indices}}, X.indNote ? {indNote: true} : {}); }
 const roleEl = (W, r) => W ? W.elements.find(e => e.role === r) || null : null;
 const roleT = (W, r) => { const e = roleEl(W, r); return e ? txt(e.texte) : null; };
 function deriverFenP(o){   // l'énigme garde le texte de ce qui est dans ses fenêtres (pour la voix qui les lit, les indices rangés en bas, l'atelier)
@@ -406,7 +408,7 @@ const TAILLE_M = {petite: .85, moyenne: 1, grande: 1.2};
 function fenPNeuve(X0, cle, k){
   if(cle === 'zone') return zoneNeuve(X0, k);   // V98
   const X = normaliser(X0), id = (cle === 'indice' ? 'fw-i' + k : 'fw-' + cle) + '-' + Math.random().toString(36).slice(2, 7);
-  const mk = cle === 'indice' ? 'indice' : cle === 'demande' || cle === 'autres' ? 'vote' : cle === 'pasrep' ? 'attente' : cle === 'pieges' ? 'indice' : cle === 'piege' || cle === 'astuce' ? 'faux' : cle, M = X.messages[mk] || normMsg(null, 'bon'), kt = TAILLE_M[M.taille] || 1;
+  const mk = cle === 'indice' ? 'indice' : cle === 'demande' || cle === 'autres' || cle === 'demandeSol' ? 'vote' : cle === 'solution' ? 'indice' : cle === 'pasrep' ? 'attente' : cle === 'pieges' ? 'indice' : cle === 'piege' || cle === 'astuce' ? 'faux' : cle, M = X.messages[mk] || normMsg(null, 'bon'), kt = TAILLE_M[M.taille] || 1;
   const W = {id, type: 'fenetre', nom: '', cle: cle === 'indice' ? 'i' + k : cle, fonds: [{id: id + '-f', nom: '', couleur: M.fond || '#13221e', image: M.image || ''}], elements: [], mises: {tel: {}, pc: {}}, boite: {}, sons: []};
   if(M.musique) W.sons.push({id: id + '-s', son: M.musique, boucle: true});
   let n = 0;
@@ -430,6 +432,21 @@ function fenPNeuve(X0, cle, k){
     touche(V.oui, 'oui', 'valider', {x: 8, y: 50, l: 40, h: 16}); touche(V.non, 'non', 'refuser', {x: 52, y: 50, l: 40, h: 16});
     texte('', 'qui', {x: 6, y: 74, l: 88, h: 16}, 14);
   }
+  else if(cle === 'demandeSol'){   // V124.437 (Luc, 28/12 : « il n'y a plus d'indices. Voulez-vous la solution ? Oui, non. »)
+    titre('Il n’y a plus d’indices. Voulez-vous la solution ?', 'titre', {x: 6, y: 8, l: 88, h: 32}, 22);
+    touche('Oui', 'oui', 'valider', {x: 8, y: 50, l: 40, h: 16}); touche('Non', 'non', 'refuser', {x: 52, y: 50, l: 40, h: 16});
+    texte('', 'qui', {x: 6, y: 74, l: 88, h: 16}, 14);
+  }
+  else if(cle === 'solution'){   // V124.437 : « la solution, et l'explication » : qui la raconte (son image), la solution, puis pourquoi ; une vidéo BD se met à la place du texte
+    const deux = (e, t, p, tt, tp) => { const o = poser(e, t, tt); Object.assign(W.mises.pc[o.id], p, tp ? {taille: tp} : {}); return o; };
+    const v = deux({type: 'image', image: '', role: 'portrait'}, {x: 3, y: 2, l: 24, h: 21}, {x: 1, y: 18, l: 31, h: 62}); v.attente = 'Celui qui l’explique';
+    deux(lettres({type: 'texte', style: 'titre', texte: 'La solution', role: 'titre'}, true), {x: 29, y: 4, l: 67, h: 9}, {x: 33, y: 6, l: 63, h: 10}, 26, 30);
+    deux(lettres({type: 'texte', style: 'normal', texte: '', role: 'par'}, false), {x: 29, y: 14, l: 67, h: 6}, {x: 33, y: 16, l: 63, h: 6}, 14, 16);
+    const s = deux(lettres({type: 'texte', style: 'normal', texte: '', role: 'texte'}, false), {x: 5, y: 24, l: 90, h: 17}, {x: 33, y: 24, l: 63, h: 18}, 15, 17); s.gras = true;
+    const x = deux(lettres({type: 'texte', style: 'normal', texte: '', role: 'explique'}, false), {x: 5, y: 42, l: 90, h: 46}, {x: 33, y: 43, l: 63, h: 41}, 15, 17); ['tel', 'pc'].forEach(f => { W.mises[f][x.id].align = 'left'; });
+    deux({type: 'touche', texte: 'J’ai compris', role: 'ok', fonction: {type: 'fenetre', action: 'fermer'}}, {x: 26, y: 90, l: 48, h: 7.5}, {x: 48, y: 88, l: 32, h: 8}, 16, 17);
+    B = {tel: {x: 3, y: 4, l: 94, h: 90}, pc: {x: 20, y: 5, l: 60, h: 90}};
+  }
   else if(cle === 'refus'){ texte(V.refus, 'refus', {x: 5, y: 10, l: 90, h: 40}, 17); texte(V.refusDe, 'refusDe', {x: 5, y: 52, l: 90, h: 36}, 15);   // V98 : « Si quelqu'un dit non » ({prenom} : qui)
     B = {tel: {x: 6, y: 7, l: 88, h: 18}, pc: {x: 30, y: 6, l: 40, h: 16}}; }
   else if(cle === 'note'){ const v = poser({type: 'image', image: '', video: true, son: true, demarre: 'auto'}, {x: 6, y: 6, l: 88, h: 52}); v.attente = 'Le personnage qui le dit'; texte('Cet indice est rangé dans votre pochette.', 'texte', {x: 6, y: 62, l: 88, h: 16}, 17); touche('Merci', 'ok', 'fermer', {x: 28, y: 82, l: 44, h: 12});   // V124.232
@@ -446,7 +463,7 @@ function fenPNeuve(X0, cle, k){
   else if(cle === 'pasrep'){ titre('Une réponse est trouvée', 'titre', {x: 6, y: 8, l: 88, h: 18}, 24); texte('Un autre joueur vient de trouver une réponse. Il en manque encore : cherchez la vôtre !', 'texte', {x: 6, y: 30, l: 88, h: 38}); touche('D’accord', 'ok', 'fermer', {x: 25, y: 76, l: 50, h: 14}); }   // V98 : « Gestion des réponses multiples » : sur les téléphones qui n'ont pas répondu
   else if(cle === 'attente'){ titre(R.attenteTitre || ATTENTE.attenteTitre, 'titre', {x: 6, y: 8, l: 88, h: 18}, 24); texte(R.attente || (X.modele === 'simple' ? 'Réponse enregistrée, en attente des autres réponses.' : ATTENTE.attente), 'texte', {x: 6, y: 30, l: 88, h: 38}); touche(R.attenteBouton || ATTENTE.attenteBouton, 'ok', 'fermer', {x: 25, y: 76, l: 50, h: 14}); }
   // « La fenêtre » de la V95-V96 : son fond, sa taille, ce qu'on y avait posé (une seule disposition : la même sur les deux versions)
-  const Fs = [cle === 'indice' || cle === 'demande' || cle === 'autres' ? X.fenetres.indice : X.fenetres[cle], cle === 'indice' && X.indicesF[k] ? X.indicesF[k].fen : null].filter(Boolean);
+  const Fs = [cle === 'indice' || cle === 'demande' || cle === 'autres' || cle === 'demandeSol' ? X.fenetres.indice : X.fenetres[cle], cle === 'indice' && X.indicesF[k] ? X.indicesF[k].fen : null].filter(Boolean);
   Fs.forEach(F => {
     if(F.fond.image){ W.fonds[0].image = F.fond.image; if(F.fond.cx !== 50 || F.fond.cy !== 50) W.fonds[0].cadre = {tel: {x: F.fond.cx, y: F.fond.cy}, pc: {x: F.fond.cx, y: F.fond.cy}}; }
     else if(F.fond.couleur) W.fonds[0].couleur = F.fond.couleur;
@@ -2006,7 +2023,7 @@ function rendre(hote, data0, opts0){
   style();
   let X = normaliser(data0), O = opts0 || {}, choisi = '', sol = false;
   // ce que le joueur a fait : gardé quand l'atelier change un texte
-  const S = {pos: [], t: 0, pion: null, temoin: 0, qui: null, quand: null, dq: null, dh: null, ind: Math.max(0, +O.indDeja || 0), rep: '', fin: false,   // V124.232 : les indices déjà reçus sur ce téléphone   // V83 : dq, dh : les réponses validées (qui, quand)
+  const S = {pos: [], t: 0, pion: null, temoin: 0, qui: null, quand: null, dq: null, dh: null, ind: Math.max(0, +O.indDeja || 0), solVu: !!O.solDeja, rep: '', fin: false,   // V124.232 : les indices déjà reçus sur ce téléphone   // V83 : dq, dh : les réponses validées (qui, quand)
              barrees: new Set(), carte: null, choix: [], desig: [], justes: '', ordre: null, osel: -1, ordreR: null, tourne: new Set(), lettres: new Set(), nErr: 0, trouve: new Set(), dits: {}, mol: null, paires: {}, pSel: -1, pJustes: '', zTrouves: new Set(), vusN: {}, ecoutes: {}, vBonus: 0, repP: [],   // V47 : les cartes écartées, la carte choisie, l'ordre des cases, les lettres essayées
              gp: null, gk: 0, gbloque: false, casses: new Set(), gvus: new Set(),   // V48 : la case du joueur, le pas du gardien, les dalles cassées, celles où il a marché
              gquoi: '', rk: 0, rn: 0, rph: 'lire', rt: 0,   // V72 : la règle du moment, sa phase (lire, encore, trouble), ses secondes ; V71 : ce qui vient d'arriver sur le plateau (pris, tombe, gagne), dit aux autres téléphones
@@ -2972,7 +2989,17 @@ function rendre(hote, data0, opts0){
   let VO = null;   // le vote en cours : {id, n, votes: {moi: oui ou non}, tous: [{moi, prenom}], moi, local, calme, nonDe}
   const joueursO = () => { const pa = O.partie; return pa && Array.isArray(pa.joueurs) ? pa.joueurs.filter(j => j && txt(j.prenom).trim()) : []; };
   const vt = (k, o) => String(X.vote[k] || '').replace(/\{(\w+)\}/g, (m, c) => o && o[c] != null ? o[c] : '');
-  function refuser(pr){   // V98 : « Si quelqu'un dit non » : sa fenêtre (X.fenP.refus), ou le message d'avant
+  /* V124.437 (Luc, 28/12) : la solution, quand tous les indices ont été donnés : on demande d'abord (« Voulez-vous la solution ? »), à tous les téléphones ; vue une fois, la touche la remontre. Elle ne répond pas à la place du joueur */
+  const solPlein = () => { const W = O.dessinerFen && X.fenP && X.fenP.solution; return !!(W && W.elements.some(e => (e.type === 'texte' && (e.role === 'texte' || e.role === 'explique') && txt(e.texte).trim()) || (e.type === 'image' && e.role !== 'portrait' && (e.image || e.presente || e.photo360)))); };
+  const estSol = n => n > 0 && n >= indicesL().length && solPlein();
+  function fenSolution(calme){ const W = X.fenP && X.fenP.solution, M = X.messages.indice; if(!W || !O.dessinerFen) return;
+    if(!calme){ if(M.son === 'petit') son('indice'); else if(M.son === 'voix') dire(['titre', 'texte', 'explique'].map(k => roleT(W, k) || '').filter(t => t.trim()).join('. '), M.timbre); if(M.vibrer) vib(40); }
+    hote.querySelectorAll('.enq-gagne.enq-vote, .enq-gagne.enq-indice').forEach(x => x.remove()); const ov = document.createElement('div'); ov.className = 'enq-gagne enq-indice enq-fenp enq-sol';
+    const f = () => { if(M.son === 'voix') taire(); ov.remove(); if(calme || O.edition) return; if(!S.solVu){ S.solVu = true; if(O.quandSol) try{ O.quandSol(); }catch(e){} } };
+    const box = fenPOuvrir(ov, W, O, {chrono: !calme, actions: {fermer: f, continuer: f, valider: f}}); hote.appendChild(ov); if(!box.querySelector('.el.touche')) ov.addEventListener('click', f);
+    if(!calme) setTimeout(() => { const b = box.querySelector('.r-ok') || box.querySelector('.el.touche'); if(b && b.isConnected) b.focus({preventScroll: true}); }, 30); }
+  function refuser(pr, deSol){   // V98 : « Si quelqu'un dit non » : sa fenêtre (X.fenP.refus), ou le message d'avant ; V124.437 : deSol : c'était la solution
+    if(deSol){ const de = pr ? vt('refusDe', {prenom: pr}) : ''; if(X.fenP && X.fenP.refus && O.dessinerFen) toastFen(hote, X.vote.refusSol, X.fenP.refus, '', O, false, {refus: X.vote.refusSol, refusDe: de}); else toast(hote, [X.vote.refusSol, de].filter(t => String(t).trim()).join(' '), true, X.messages.vote, O, '', 'vote.refusSol'); return; }
     if(X.fenP && X.fenP.refus && O.dessinerFen){ const W = X.fenP.refus, de = pr ? vt('refusDe', {prenom: pr}) : '';
       toastFen(hote, X.vote.refus, W, '', O, false, {refus: X.vote.refus, refusDe: de}); return; }
     toast(hote, refusTexte(pr), true, X.messages.vote, O, '', pr ? '' : 'vote.refus');
@@ -3013,7 +3040,7 @@ function rendre(hote, data0, opts0){
       if(m && m.type === 'video'){ const b = document.createElement('button'); b.type = 'button'; b.className = 'note-vid'; b.textContent = '▶'; b.setAttribute('aria-label', 'Revoir la vidéo de l’indice ' + (i + 1)); b.onclick = () => { taire(); voirVideo(m, ''); }; p.appendChild(b); }
       else if(m){ const g = document.createElement('img'); g.className = 'note-im'; g.alt = ''; g.src = m.src; g.onclick = () => voirVideo(m, ''); p.appendChild(g); }
       hi.appendChild(p); });
-    const b = $r('.indice'); if(b) b.hidden = S.ind >= l.length;
+    const b = $r('.indice'); if(b) b.hidden = S.ind >= l.length && !solPlein();
     if(neuf && hi.lastElementChild) hi.lastElementChild.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'});
   }
   function fenetre(cls, M, html, F, cle, fermer, propre){   // V95 : F : « La fenêtre » (son fond, ses éléments) ; cle : qui la règle dans l'atelier
@@ -3023,6 +3050,7 @@ function rendre(hote, data0, opts0){
     habiller(ov, M, O); poserFen(ov.querySelector('.box'), F, O, cle, {edition: O.edition, calme: O.edition, fermer, propre}); hote.appendChild(ov); return ov;
   }
   function montrerIndice(n, calme){   // la fenêtre de l'indice n (0 : le premier)
+    if(estSol(n)){ fenSolution(calme); return; }   // V124.437
     const e = indicesL()[n]; if(!e) return;
     if(!calme && !O.edition){ S.vBonus = (S.vBonus || 0) + 1; setTimeout(() => { if(racine.isConnected) VV().forEach(o => { if(!finiV(o.i)) zones().forEach(z => z.querySelectorAll('.bv[data-i="' + o.i + '"] .bv-fin').forEach(f => { f.outerHTML = `<button type="button" class="bv-voir" data-i="${o.i}" aria-label="Regarder la vidéo">▶</button>`; })); }); }, 50); }   // V106 : un indice rejoue la vidéo, redonne une écoute
     fenIndice(e[1], n, calme);
@@ -3066,17 +3094,17 @@ function rendre(hote, data0, opts0){
     const M = X.messages.vote, fait = v.votes[v.moi] === true && !v.local && !v.calme;   // ce téléphone a dit oui (ou il a demandé) : il attend les autres
     let h = fait ? `<h2${zk('vote.attente')}>${esc(X.vote.attente)}</h2>`
       : `<h2${zk('vote.question')}>${esc(X.vote.question)}</h2><div class="rang"><button class="btn oui" type="button"${zk('vote.oui')}>${esc(X.vote.oui)}</button><button class="btn non" type="button"${zk('vote.non')}>${esc(X.vote.non)}</button></div>`;
-    const W = X.fenP && (fait ? X.fenP.demande : X.fenP.autres);
+    const W = v.sol ? fenW(fait ? 'demande' : 'demandeSol') : X.fenP && (fait ? X.fenP.demande : X.fenP.autres);   // V124.437 : v.sol
     if(W && O.dessinerFen){   // V97 : la fenêtre de celui qui demande (il attend), ou celle des autres (« Oui », « Non ») ; qui a répondu
       const qui = v.tous.length > 1 ? v.tous.map(z => (z.prenom || '…') + ' ' + (v.votes[z.moi] === true ? '✓' : '…')).join('   ') : '';
       let ov = hote.querySelector('.enq-gagne.enq-vote'); const neuf = !ov || ov.dataset.w !== W.id;
       if(neuf){ hote.querySelectorAll('.enq-gagne.enq-vote, .enq-gagne.enq-indice').forEach(x => x.remove()); ov = document.createElement('div'); ov.className = 'enq-gagne enq-vote enq-fenp'; ov.dataset.w = W.id; hote.appendChild(ov); }
       ov.replaceChildren(); const box = fenPOuvrir(ov, W, O, {textes: {qui}, actions: {valider: () => repondre(true), refuser: () => repondre(false), fermer: () => repondre(false)}});
-      if(neuf && !fait && !v.local && !v.calme){ if(M.son === 'petit') son('ok'); else if(M.son === 'voix') dire(X.vote.question, M.timbre); if(M.vibrer) vib([60, 50, 60]); }
+      if(neuf && !fait && !v.local && !v.calme){ if(M.son === 'petit') son('ok'); else if(M.son === 'voix') dire((v.sol && roleT(W, 'titre')) || X.vote.question, M.timbre); if(M.vibrer) vib([60, 50, 60]); }
       const bo = box.querySelector('.r-oui'); if(bo && neuf && !v.calme) setTimeout(() => { if(bo.isConnected) bo.focus({preventScroll: true}); }, 30);
       return; }
     if(v.tous.length > 1) h += `<p class="vote-qui">${v.tous.map(t => `<span${v.votes[t.moi] === true ? ' class="ok"' : ''}>${esc(t.prenom || '…')} ${v.votes[t.moi] === true ? '✓' : '…'}</span>`).join('')}</p>`;
-    let ov = hote.querySelector('.enq-gagne.enq-vote');
+    let ov = hote.querySelector('.enq-gagne.enq-vote'); if(ov && !ov.querySelector('.box')){ ov.remove(); ov = null; }   // V124.437 : l'autre sorte de fenêtre était là
     const fermerV = () => repondre(false);   // V95 : une touche « Fermer la fenêtre » : comme « Non »
     if(ov){ ov.querySelector('.box').innerHTML = h; poserFen(ov.querySelector('.box'), X.fenetres.indice, O, 'indice', {edition: O.edition, calme: true, fermer: fermerV}); }   // V95 : « La fenêtre » des indices
     else{ ov = fenetre('enq-vote', M, h, X.fenetres.indice, 'indice', fermerV);
@@ -3092,6 +3120,7 @@ function rendre(hote, data0, opts0){
     const v = VO; if(!v) return;
     if(X.messages.vote.son === 'voix') taire();
     if(v.calme){ fermerVote(); return; }   // l'atelier : on la regarde seulement
+    if(v.local && v.sol){ fermerVote(); if(!oui) return; if(O.direct && O.direct({t: 'indice', etat: 'demande', n: v.n, id: Math.random().toString(36).slice(2, 12)})) return; montrerIndice(v.n); return; }   // V124.437 : il a dit oui : aux autres téléphones de répondre ; seul : tout de suite
     if(v.local){ fermerVote(); if(oui) montrerIndice(v.n); else refuser(''); return; }
     v.votes[v.moi] = !!oui; if(!oui) v.nonDe = (v.tous.find(t => t.moi === v.moi) || {}).prenom || '';
     if(O.direct) O.direct({t: 'indice', etat: oui ? 'oui' : 'non', id: v.id, n: v.n});
@@ -3100,11 +3129,12 @@ function rendre(hote, data0, opts0){
   function verifierVote(){
     const v = VO; if(!v || v.local || v.calme) return;
     const non = v.tous.find(t => v.votes[t.moi] === false) || (Object.values(v.votes).includes(false) ? {prenom: v.nonDe || ''} : null);
-    if(non){ fermerVote(); refuser(non.prenom); return; }
+    if(non){ const s = v.sol; fermerVote(); refuser(non.prenom, s); return; }
     if(v.tous.every(t => v.votes[t.moi] === true)){ const n = v.n; fermerVote(); montrerIndice(n); return; }
     fenetreVote();
   }
   function demanderIndice(){
+    if(!VO && !O.edition && estSol(S.ind)){ if(S.solVu){ fenSolution(); return; } VO = {local: true, sol: true, n: indicesL().length, votes: {}, tous: [], moi: 0}; fenetreVote(); return; }   // V124.437
     const n = S.ind; if(n >= indicesL().length && !VO && n && O.quandIndice && !O.edition && String(X.vote.plus || '').trim()){ toast(hote, X.vote.plus, true, X.messages.vote, O, '', 'vote.plus'); return; } if(n >= indicesL().length || VO) return;
     if(!O.edition && O.direct && O.direct({t: 'indice', etat: 'demande', n, id: Math.random().toString(36).slice(2, 12)})) return;   // à plusieurs téléphones : le serveur le dit à tous, à ce téléphone aussi
     if(!O.edition && joueursO().length >= 2){ VO = {local: true, n, votes: {}, tous: [], moi: 0}; fenetreVote(); return; }   // un seul téléphone pour tous : une fois
@@ -3495,6 +3525,8 @@ function rendre(hote, data0, opts0){
       if(k === 'pieges'){ annoncerP(true); return; }   // V101
       if(k === 'appel'){ appelArrive(true); return; }   // V106 : le coup de téléphone, vu dans l'atelier
       if(k === 'piege' || k === 'astuce'){ const t = roleT(fenW(k), 'texte') || ''; toastFen(hote, t, fenW(k), '', O, true, {texte: t}); return; }
+      if(k === 'solution'){ if(solPlein()) fenSolution(!!calme); return; }   // V124.437
+      if(k === 'demandeSol'){ VO = {calme: true, sol: true, n: 0, votes: {}, tous: [], moi: 0}; fenetreVote(); return; }
       if(k === 'vote'){ VO = {calme: true, n: 0, votes: {}, tous: [], moi: 0}; fenetreVote(); return; }   // V65 : la demande d'un indice
       if(k === 'indice'){ if(/^k\d+$/.test(String(i))){ const r = +String(i).slice(1), L = indicesL(), n = L.findIndex(z => z[1] === r); if(r < X.indices.length) fenIndice(r, n < 0 ? L.length : n, !!calme); return; }   // V95 : l'indice r de l'atelier (même vide)
         montrerIndice(Math.max(0, Math.min(indicesL().length - 1, +i || 0)), !!calme); return; }   // V65 : la fenêtre de l'indice
@@ -3517,7 +3549,7 @@ function rendre(hote, data0, opts0){
         const tous = (Array.isArray(m.tous) ? m.tous : []).filter(t => t && +t.moi > 0).map(t => ({moi: +t.moi, prenom: txt(t.prenom)}));
         [[de, m.de], [moi, joueursO().filter(j => (+j.tel || 1) === moi).map(j => j.prenom).join(' et ')]].forEach(([x, pr]) => { if(x > 0 && !tous.some(t => t.moi === x)) tous.push({moi: x, prenom: txt(pr)}); });
         if(VO) fermerVote();
-        VO = {id: m.id, de, n: Math.max(0, +m.n || 0), votes: {[de]: true}, tous, moi};
+        VO = {id: m.id, de, n: Math.max(0, +m.n || 0), sol: estSol(Math.max(0, +m.n || 0)), votes: {[de]: true}, tous, moi};
         const v0 = VO; clearTimeout(voteT); voteT = setTimeout(() => { if(VO !== v0 || S.fin) return;   // V106 : 60 s sans réponse : on continue sans ceux qui n'ont pas répondu
           const absents = v0.tous.filter(t => v0.votes[t.moi] !== true && v0.votes[t.moi] !== false); if(!absents.length) return;
           v0.tous = v0.tous.filter(t => !absents.includes(t)); astuce(vt('delai', {prenom: absents.map(t => t.prenom || '…').join(' et ')})); verifierVote(); }, DELAI_VOTE*1000);
