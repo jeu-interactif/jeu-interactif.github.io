@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-29T00:29:48.277Z",
-  "modifie": "2026-12-29T00:29:46.538Z",
+  "enregistre": "2026-12-29T16:21:58.073Z",
+  "modifie": "2026-12-29T16:21:57.079Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103749,7 +103749,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798500021025
+        "maj": 1798561315162
       }
     },
     {
@@ -185135,7 +185135,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798500046070,
+        "maj": 1798538053004,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -197223,7 +197223,8 @@
               "carton": {
                 "t": "La question de juin",
                 "s": "Un matin clair de septembre"
-              }
+              },
+              "cote": true
             }
           ],
           "mises": {
@@ -219231,7 +219232,7 @@
       "objectif": "secret",
       "histoireIA": {
         "n": 5,
-        "histoire": "Le lendemain du bal, à l’aube, Firmin, l’allumeur de bougies du château, raconte d’abord un matin d’il y a trente ans : le bol de soupe bleue, le jeune Jean puni sans se défendre, une petite fille muette au fond. Il dit la règle du monde, un sorcier par maison, le château seul excepté, et prévient qu’il gardera une chose pour lui. En septembre, Adrien, élevé au moulin par son oncle Cyril, répond à tout en rimes, une écharpe violette au cou, sans voir la place que Lise, élevée par Suzon la cuisinière, lui avait gardée ; l’écharpe lui fait moquer le crâne de Jean. À la Toussaint, Lise lui raconte sa nuit de six ans entre les murs et lui promet de dire un jour pourquoi elle frappe trois coups. En décembre, Gaspard raconte l’encre, Firmin finit « C’était moi. Voilà », Jean répond « Je sais, Firmin », et ils deviennent amis. À la neige, Lise renoue l’écharpe au cou d’Adrien. À Noël, Cyril raconte la vanne tenue avec le grand-père, « On tient jusqu’au matin », puis demande ce qui s’est passé en juin, et il attend. En février, Jean, qui n’a pas osé mettre son propre poème dans l’urne, trouve blanche la page d’Adrien ; Adrien dit son poème de neige, fait taire le réfectoire et gagne, puis rend la médaille à Jean le soir même, que Firmin voit sans entendre. En mars, au grenier, Karine raconte aux enfants la légende d’une malle qui soupire depuis qu’on lui a pris ce qu’elle gardait. En avril, l’écharpe souffle une méchanceté contre Lise et Suzon ; Jean la confisque, Karine lui avoue qu’elle a laissé la malle ouverte, puis rend l’écharpe à Adrien ; restée seule avec Firmin, elle lui dit qu’elle était la petite fille du fond, et que Jean le sait peut-être, mais qu’il n’a jamais voulu parler de cette journée. Au printemps, Adrien réapprend à parler seul, et aux essayages Jean, qui compte tout, découvre qu’il lui manque un bouton depuis vingt-deux ans : il rit de lui-même devant tout le monde, et Adrien, qui l’a vu se tromper sans en mourir, demande enfin pardon à Lise sans l’écharpe. Le bouton, Karine l’avait gardé dans sa poche. La nuit avant le bal, au grenier, Adrien dit à Firmin juin et le village, avoue qu’il est venu chercher l’écharpe exprès et la laisse libre. Au bal, l’écharpe se tait, Adrien répond avec ses mots et promet de ne plus s’en servir, Jean lui rend la médaille, et Karine donne sa clé à Lise. En haut de la tour Comète, Lise dit enfin pourquoi elle frappe trois coups : la nuit de ses six ans, quelqu’un lui a répondu jusqu’au matin à travers le mur, « je suis là », et depuis elle le cherche. Elle laisse la porte fermée et confie la clé à Adrien, qui laisse l’écharpe sur la rampe. À l’aube, Lise dit à Cyril « Il n’a pas attendu qu’on parle pour lui » et part en calèche ; elle frappe trois coups, et la même main que la nuit de ses six ans lui répond. Firmin l’a vue, il le garde, et il éteint enfin la bougie de Gaspard. Trois jours plus tard, au conseil de classe, Jean recopie cette phrase sur le bulletin d’Adrien, et Karine signe les bulletins d’Adrien et de Lise là où signent les parents.",
+        "histoire": "Le lendemain du bal, à l’aube, Firmin, l’allumeur de bougies du château, raconte d’abord un matin d’il y a trente ans : le bol de soupe bleue, le jeune Jean puni sans se défendre, une petite fille muette au fond. Il dit la règle du monde, un sorcier par maison, le château seul excepté, et prévient qu’il gardera une chose pour lui. En septembre, Adrien, élevé au moulin par son oncle Cyril, répond à tout en rimes, une écharpe violette au cou, sans voir la place que Lise, élevée par Suzon la cuisinière, lui avait gardée ; l’écharpe lui fait moquer le crâne de Jean. À la Toussaint, Lise lui raconte sa nuit de six ans entre les murs et lui promet de dire un jour pourquoi elle frappe trois coups. En décembre, Gaspard raconte l’encre, Firmin finit « C’était moi. Voilà », Jean répond « Je sais, Firmin », et ils deviennent amis. À la neige, Lise renoue l’écharpe au cou d’Adrien. À Noël, Cyril raconte la vanne tenue avec le grand-père, « On tient jusqu’au matin », puis demande ce qui s’est passé en juin, et il attend. En février, Jean, qui n’a pas osé mettre son propre poème dans l’urne, trouve blanche la page d’Adrien ; Adrien dit son poème de neige, fait taire le réfectoire et gagne, puis rend la médaille à Jean le soir même, que Firmin voit sans entendre. En mars, au grenier, Karine raconte aux enfants la légende d’une malle qui soupire depuis qu’on lui a pris ce qu’elle gardait. En avril, l’écharpe souffle une méchanceté contre Lise et Suzon ; Jean la confisque et la porte à Karine : ils se croient seuls et se disent « tu », Firmin, oublié dans son coin, croit à une habitude entre professeurs et directrices, et elle lui avoue qu’elle a laissé la malle ouverte, puis rend l’écharpe à Adrien ; restée seule avec Firmin, elle lui dit qu’elle était la petite fille du fond, et que Jean le sait peut-être, mais qu’il n’a jamais voulu parler de cette journée. Au printemps, Adrien réapprend à parler seul, mais il n’ose pas demander pardon à Lise. Début juin, les élèves essaient leurs tenues l’après-midi, les maîtres le soir : Jean, qui compte tout, découvre qu’il lui manque un bouton depuis vingt-deux ans, et il rit de lui-même ; ce bouton, Karine l’avait gardé dans sa poche. Le lendemain, il raconte son erreur à toute la classe, et Adrien, qui voit qu’on peut se tromper sans en mourir, demande enfin pardon à Lise sans l’écharpe. La nuit avant le bal, au grenier, Adrien dit à Firmin juin et le village, avoue qu’il est venu chercher l’écharpe exprès et la laisse libre. Au bal, l’écharpe se tait, Adrien répond avec ses mots et promet de ne plus s’en servir, Jean lui rend la médaille, et Karine donne sa clé à Lise. En haut de la tour Comète, Lise dit enfin pourquoi elle frappe trois coups : la nuit de ses six ans, quelqu’un lui a répondu jusqu’au matin à travers le mur, « je suis là », et depuis elle le cherche. Elle laisse la porte fermée et confie la clé à Adrien, qui laisse l’écharpe sur la rampe. À l’aube, Lise dit à Cyril « Il n’a pas attendu qu’on parle pour lui » et part en calèche ; elle frappe trois coups, et la même main que la nuit de ses six ans lui répond. Firmin l’a vue, il le garde, et il éteint enfin la bougie de Gaspard. Trois jours plus tard, au conseil de classe, Jean recopie cette phrase sur le bulletin d’Adrien, et Karine signe les bulletins d’Adrien et de Lise là où signent les parents.",
         "lance": false,
         "enigmes": [],
         "echange": [
@@ -220588,8 +220589,8 @@
             "texte": "Sa voix porte d’un bout à l’autre du réfectoire, et elle casse le pain en deux pour le partager. Suzon est la cuisinière du château. Elle n’est pas sorcière, et ses fourneaux s’en passent très bien. Elle y est entrée à quatorze ans pour récurer les marmites. Son premier pain était brûlé, et la cuisinière d’alors le lui a fait manger jusqu’à la dernière miette : « Un pain raté, ça se mange, ça ne se jette pas. » On lui a confié Lise toute petite. Elle n’a posé aucune question, et elle n’en pose toujours pas. Elle allume les fours à quatre heures, gronde fort, rit plus fort, goûte tout et ne s’assoit jamais. Elle ne supporte pas qu’on laisse son assiette. Cette année, elle veut que Lise parte le ventre plein, sans se retourner. Elle cache qu’elle compte déjà les matins où la cuisine sera vide. Le dernier matin, elle casse le premier pain en deux, en tend une moitié par la portière et garde l’autre contre son tablier."
           }
         ],
-        "liens": "Adrien et Cyril : un oncle qui répond à sa place pour le protéger, un garçon qui ne supporte plus qu’on parle pour lui ; à Noël, Cyril croise les bras et attend.\nLise et Suzon : une petite élevée dans les cuisines, un pain cassé en deux ; une méchanceté en avril les blesse toutes les deux, et le premier pain du dernier matin leur sert d’au revoir.\nLise et Adrien : une grande de dernière année et un petit que personne n’écoutait ; elle seule attendait ses mots, il n’a pas vu la place qu’elle lui gardait. Ils sont amis, rien de plus, et à la fin c’est elle qui porte à son oncle ce qu’il a osé.\nLise et Cyril : ils ne se sont jamais vus avant le bal ; elle lui confie un message, il répond : « C’est comme si c’était fait. »\nLise et Karine : la clé au cou de l’une, la porte dans la tête de l’autre ; Karine sait depuis longtemps où Lise passe ses nuits, et ne l’a jamais arrêtée.\nAdrien et Jean : le silence de juin, et chacun croit que l’autre lui en veut ; une médaille rendue derrière une vitre, gardée tout le printemps, ressortie au bal.\nAdrien et Karine : une écharpe qu’elle a portée, une malle qu’elle a laissée ouverte ; elle lui laisse choisir.\nKarine et Jean : elle l’a vu innocent le soir de la soupe, a levé la main pour le dire, et aucun son n’est sorti ; il est possible qu’il le sache, mais il n’a jamais voulu parler de cette journée. Elle ne l’a raconté qu’à Firmin.\nJean et Firmin : l’un a laissé punir l’autre, l’autre l’a su dès le premier soir et l’a protégé en se taisant ; pendant vingt-deux ans, une bougie chaque matin, et aucun des deux ne lève les yeux, jusqu’à une nuit de décembre ; ensuite, deux amis.",
-        "secret": "Adrien et Lise sont frère et sœur, et ce sont les enfants de Jean et de Karine. Aucun des deux ne le sait. Le livre ne le dit jamais, pas même à la dernière page.\n\nLa règle, dite en passant au chapitre 1 : au château, jamais deux enfants de la même famille ; deux du même sang sous ce toit, ce serait trop pour la vieille. C’est pour elle que Jean et Karine ont gardé le secret : ainsi, leurs deux enfants peuvent chacun vivre au château, et personne ne doit savoir qu’ils sont frère et sœur, pas même eux. La seule façon de garder un secret, dit Jean, c’est que personne ne le sache : ils ne l’ont dit ni à Adrien ni à Lise, pour qu’aucun des deux ne puisse le trahir sans le vouloir. C’est pour cela que Lise a grandi dans les cuisines du château, chez Suzon, et Adrien au moulin, chez Cyril, jusqu’à l’âge d’entrer à l’école. Le livre ne dit jamais cette raison.\n\nDehors, de toute façon, c’est un sorcier par maison : un enfant sorcier grandit chez quelqu’un de sa famille qui ne l’est pas, et ses parents ne se nomment pas avant qu’il ait une maison à lui. Un petit qui sait où sont les siens, sa magie y va toute seule, et les casseroles se mettent à marcher.\n\nPourquoi le château fait exception (pour les énigmes et les pages du jeu) : sa magie vient des cent vingt élèves réunis sous le même toit, loin de la vie des gens. C’est pour cela que les portraits parlent, que les bêtes du château sont magiques, que les grimoires volent et que l’escalier n’écoute personne. L’été, sans les élèves, tout s’endort. Mais cette magie a sa limite : deux enfants du même sang sous ce toit, c’est trop pour la vieille. D’où la petite règle. Dehors, au milieu des non-sorciers, c’est un sorcier par maison.\n\nJean et Karine sont mari et femme depuis dix-neuf ans. Ils se sont mariés au village, sans personne de l’école. Au château, chacun a sa chambre, et ils se vouvoient devant tout le monde. Lise est née il y a dix-sept ans. Karine, jeune professeure, l’a confiée à Suzon, la cuisinière, qui n’a posé aucune question : dans les cuisines du château, une petite sorcière passe inaperçue. Adrien est né cinq ans plus tard. Deux petits du même sang dans les mêmes cuisines, la vieille ne l’aurait pas supporté, et quelqu’un aurait fini par compter. Karine l’a donc confié à son frère Cyril, meunier et pas sorcier, au moulin où elle a grandi elle-même et appris à chuchoter son nom. Une nuit de crue, le grand-père, leur père à tous les deux, a tenu la vanne jusqu’au matin, et Cyril, à douze ans, l’a tenue avec lui sans lâcher : c’est pour son courage à lui qu’ils l’ont choisi.\n\nQui le sait : Jean, Karine et Cyril. Suzon sait seulement qu’elle a promis de ne pas demander. Firmin l’a deviné seul, personne ne lui a rien dit. La nuit des six ans de Lise, à quatre heures, il a vu Karine assise au pied du mur des cuisines, les doigts écorchés : c’est elle qui avait répondu trois coups toute la nuit, sans trouver le passage. Il a vu la lumière sous sa porte s’éteindre quand Adrien passait. Il a vu qu’elle savait depuis toujours qu’un bouton manquait à la redingote de Jean. Au printemps, Adrien lui a répété la phrase du grand-père, que Firmin avait déjà entendue dans la bouche de Karine. Il garde tout cela. Le matin du départ, il voit d’où viennent les trois coups qui répondent à Lise, et il le garde aussi. Trois jours après le départ, au conseil de classe, il dit : « D’où venaient les trois coups, je le garde. Ce n’est pas à moi de le dire. » Puis il raconte seulement ce qu’il voit : Jean écrit le dernier, et sur le bulletin d’Adrien il recopie mot pour mot la phrase que Lise a dite à Cyril dans la cour, le matin du départ : « Il n’a pas attendu qu’on parle pour lui. » Le message est arrivé. Enfin, Karine signe les bulletins d’Adrien et de Lise. Les derniers mots du livre sont « là où signent les parents ».\n\nDerrière la vitre, au chapitre 9 (ce que Firmin voit sans entendre ; le livre ne le donne jamais, la famille le retrouvera dans le jeu) :\n\n— Je la veux pas, monsieur. (Adrien pousse la médaille du doigt, la main sur l’écharpe, sans pencher la tête.)\n\n— Pourquoi ? (Jean, les sourcils levés.)\n\n— C’est pas moi qui l’ai gagnée. (Adrien, les yeux sur le plancher.)\n\n— Alors je vous la garde. Le jour où ce sera vous, vous viendrez la chercher. (Jean, doucement, en rangeant la médaille dans sa redingote.)\n\n— Et si c’est jamais ? (Adrien, le menton levé.)\n\n— Jamais, c’est long. (Jean, avec un petit sourire de côté : les mots mêmes de Karine à la rentrée.)\n\nLes signes déjà dans le livre, qu’on ne comprendra qu’après :\n\n— Ch. 1 : la petite règle, dite en passant parmi d’autres : « jamais deux enfants de la même famille ». Celle-là, dit Firmin, est plus vieille que lui.\n\n— Ch. 2 : Lise garde la place derrière elle. Karine regarde l’écharpe de sa propre enfance au cou de son fils, parle du marché du village, puis dit : « Jamais. C’est long, jamais. »\n\n— Ch. 4 : Karine lève la main pour frapper à la porte de la classe, et ne frappe pas.\n\n— Ch. 5 : la lumière sous la porte de Karine s’éteint quand Adrien passe. « La nuit de ses six ans, j’ai tourné dans la vieille jusqu’à quatre heures. Je n’étais pas le seul. »\n\n— Ch. 6 : Jean veut donner à sa fille le seau qu’il a reçu lui-même, puis raye la ligne de son carnet. Gaspard lui demande comment il a tenu trente ans ; Jean : « Un secret, on ne le dit à personne. Pas même à soi. Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ? » Gaspard, qui a failli parler cent fois, répond : « Moi, je savais. C’est tout mon malheur. » Lise rit, et n’y entend que la soupe. Au ch. 19, juste avant la signature, Firmin se souvient de la question de Jean, mot pour mot : « Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ? », puis : « J’avais cru qu’il parlait de la soupe. » C’est elle qui dit, sans le dire, pourquoi Adrien et Lise ne savent rien.\n\n— Ch. 7 : Karine à la fenêtre, pendant la neige.\n\n— Ch. 8 : Cyril dit « On tient jusqu’au matin », se tait sur les parents, et signe d’un C tremblé.\n\n— Ch. 9 : derrière la vitre, Jean répond à son fils avec les mots de sa femme.\n\n— Ch. 10 : « J’y ai frappé aussi, à ton âge. » Karine laisse le couvercle levé, une deuxième fois.\n\n— Ch. 12 : « Je voulais qu’une fois toute une classe l’écoute, lui. » Le vouvoiement de Jean et Karine sonne double. La main levée du matin du bol, Karine la raconte à Firmin, pas à Jean : « Il n’a jamais voulu parler de cette journée. Je commence une phrase, il essuie ses lunettes, et on parle d’autre chose. » Après la dernière page, on entend une femme qui parle de son mari. En décembre (ch. 6), Firmin demande à Jean s’il a su à qui était cette main : Jean ne répond pas, et compte les bougies.\n\n— Ch. 14 : le huitième bouton de la redingote, perdu depuis vingt-deux ans, et que Karine sort de sa poche, « lisse comme un galet, à force d’y être » : elle l’avait ramassé il y a vingt-deux ans, et gardé sur elle sans rien dire. Firmin ne demande pas pourquoi, Jean non plus. Le rire de Jean sert à l’histoire : l’homme qui ne laisse passer aucune erreur se trompe devant tout le monde et en rit, et c’est ce qui donne à Adrien le courage de demander pardon sans l’écharpe.\n\n— Ch. 16 : Cyril et Karine ne se saluent pas. Le regard de l’écharpe va d’Adrien à Jean, de Jean à la troisième marche, puis à Cyril. « L’an dernier, j’aurais dû attendre. » Karine à Lise, en lui donnant la clé : « Depuis tes six ans », puis « On tient jusqu’au matin ».\n\n— Les trois coups de Lise, d’un bout à l’autre : la nuit de ses six ans, perdue entre les murs, elle a frappé trois coups, et quelqu’un a répondu jusqu’au matin. Trois coups veulent dire « je suis là ». Elle n’a jamais su qui (c’était Karine, sa mère) ; depuis, elle frappe sur tous les murs et elle écoute, pour le retrouver. On le voit sans l’expliquer aux ch. 2, 5, 6 et 13 ; on le comprend au ch. 17 ; au ch. 18, la même main lui répond une dernière fois.\n\n— Ch. 17 : la clé passe de la mère à la fille, puis de la sœur au frère. Adrien aurait voulu que ses parents le voient, ce soir-là.\n\n— Ch. 18 : Cyril regarde vers le perron avant de répondre « C’est comme si c’était fait ». Trois coups répondent à ceux de Lise. L’écharpe moutarde de Lise est pliée sur le banc d’Adrien.\n\n— Ch. 18 : « Flocon », le poème de Jean, écrit en janvier pour son propre concours et laissé à Firmin sous la plus petite craie. Dix vers de sept pieds ; il finit sur « à ceux que j’ai toujours vus, / ceux que je n’ai jamais eus, / ceux qui ne l’ont jamais su ». Première lecture : un vieux maître sans enfants parle de ses élèves et d’un flocon qui fond. Après la dernière phrase du livre : il parle de Lise et d’Adrien, qu’il voit chaque jour, qu’il n’a pas élevés (la moufle, la dent, la main dans la neige), et qui ne savent pas. « Je le tiens, je n’en dis rien » : il les a tout près, chaque jour, et il se tait ; le dernier vers, « ceux qui ne l’ont jamais su », répond à ce silence. Firmin, qui a deviné, le relit deux fois et mouche une bougie déjà éteinte.\n\n— Ch. 19 : Jean, sur le perron à vingt pas, recopie pourtant mot pour mot la phrase de Lise. Le grand C tremblé de Cyril sur le bulletin de Noël. Karine signe là où signent les parents.",
+        "liens": "Adrien et Cyril : un oncle qui répond à sa place pour le protéger, un garçon qui ne supporte plus qu’on parle pour lui ; à Noël, Cyril croise les bras et attend.\nLise et Suzon : une petite élevée dans les cuisines, un pain cassé en deux ; une méchanceté en avril les blesse toutes les deux, et le premier pain du dernier matin leur sert d’au revoir.\nLise et Adrien : une grande de dernière année et un petit que personne n’écoutait ; elle seule attendait ses mots, il n’a pas vu la place qu’elle lui gardait. Ils sont amis, rien de plus, et à la fin c’est elle qui porte à son oncle ce qu’il a osé.\nLise et Cyril : ils ne se sont jamais vus avant le bal ; elle lui confie un message, il répond : « C’est comme si c’était fait. »\nLise et Karine : la clé au cou de l’une, la porte dans la tête de l’autre ; Karine sait depuis longtemps où Lise passe ses nuits, et ne l’a jamais arrêtée.\nAdrien et Jean : le silence de juin, et chacun croit que l’autre lui en veut ; une médaille rendue derrière une vitre, gardée tout le printemps, ressortie au bal.\nAdrien et Karine : une écharpe qu’elle a portée, une malle qu’elle a laissée ouverte ; elle lui laisse choisir.\nKarine et Jean : ils se connaissent depuis l’école ; « vous » devant tout le monde, « tu » seulement quand ils se croient seuls ; Firmin les entend parce qu’ils ont oublié qu’il était là. Elle l’a vu innocent le soir de la soupe, a levé la main pour le dire, et aucun son n’est sorti ; il est possible qu’il le sache, mais il n’a jamais voulu parler de cette journée. Elle ne l’a raconté qu’à Firmin.\nJean et Firmin : l’un a laissé punir l’autre, l’autre l’a su dès le premier soir et l’a protégé en se taisant ; pendant vingt-deux ans, une bougie chaque matin, et aucun des deux ne lève les yeux, jusqu’à une nuit de décembre ; ensuite, deux amis.",
+        "secret": "Adrien et Lise sont frère et sœur, et ce sont les enfants de Jean et de Karine. Aucun des deux ne le sait. Le livre ne le dit jamais, pas même à la dernière page.\n\nLa règle, dite en passant au chapitre 1 : au château, jamais deux enfants de la même famille ; deux du même sang sous ce toit, ce serait trop pour la vieille. C’est pour elle que Jean et Karine ont gardé le secret : ainsi, leurs deux enfants peuvent chacun vivre au château, et personne ne doit savoir qu’ils sont frère et sœur, pas même eux. La seule façon de garder un secret, dit Jean, c’est que personne ne le sache : ils ne l’ont dit ni à Adrien ni à Lise, pour qu’aucun des deux ne puisse le trahir sans le vouloir. C’est pour cela que Lise a grandi dans les cuisines du château, chez Suzon, et Adrien au moulin, chez Cyril, jusqu’à l’âge d’entrer à l’école. Le livre ne dit jamais cette raison.\n\nDehors, de toute façon, c’est un sorcier par maison : un enfant sorcier grandit chez quelqu’un de sa famille qui ne l’est pas, et ses parents ne se nomment pas avant qu’il ait une maison à lui. Un petit qui sait où sont les siens, sa magie y va toute seule, et les casseroles se mettent à marcher.\n\nPourquoi le château fait exception (pour les énigmes et les pages du jeu) : sa magie vient des cent vingt élèves réunis sous le même toit, loin de la vie des gens. C’est pour cela que les portraits parlent, que les bêtes du château sont magiques, que les grimoires volent et que l’escalier n’écoute personne. L’été, sans les élèves, tout s’endort. Mais cette magie a sa limite : deux enfants du même sang sous ce toit, c’est trop pour la vieille. D’où la petite règle. Dehors, au milieu des non-sorciers, c’est un sorcier par maison.\n\nJean et Karine sont mari et femme depuis dix-neuf ans. Ils se sont mariés au village, sans personne de l’école. Au château, chacun a sa chambre. Devant tout le monde, élèves et maîtres, ils se disent « vous ». Ils se disent « tu » seulement quand ils se croient seuls. Firmin l’entend au chapitre 12, parce qu’ils ont oublié qu’il était là, et il se l’explique de travers : une habitude entre professeurs et directrices. Et jamais on ne les voit tous les quatre, Jean, Karine, Lise et Adrien, dans un moment qui ressemble à une famille (essayer des habits, un repas, une veillée) : les enfants ne doivent rien pouvoir deviner. Lise est née il y a dix-sept ans. Karine, jeune professeure, l’a confiée à Suzon, la cuisinière, qui n’a posé aucune question : dans les cuisines du château, une petite sorcière passe inaperçue. Adrien est né cinq ans plus tard. Deux petits du même sang dans les mêmes cuisines, la vieille ne l’aurait pas supporté, et quelqu’un aurait fini par compter. Karine l’a donc confié à son frère Cyril, meunier et pas sorcier, au moulin où elle a grandi elle-même et appris à chuchoter son nom. Une nuit de crue, le grand-père, leur père à tous les deux, a tenu la vanne jusqu’au matin, et Cyril, à douze ans, l’a tenue avec lui sans lâcher : c’est pour son courage à lui qu’ils l’ont choisi.\n\nQui le sait : Jean, Karine et Cyril. Suzon sait seulement qu’elle a promis de ne pas demander. Firmin l’a deviné seul, personne ne lui a rien dit. La nuit des six ans de Lise, à quatre heures, il a vu Karine assise au pied du mur des cuisines, les doigts écorchés : c’est elle qui avait répondu trois coups toute la nuit, sans trouver le passage. Il a vu la lumière sous sa porte s’éteindre quand Adrien passait. Il a vu qu’elle savait depuis toujours qu’un bouton manquait à la redingote de Jean. Au printemps, Adrien lui a répété la phrase du grand-père, que Firmin avait déjà entendue dans la bouche de Karine. Il garde tout cela. Le matin du départ, il voit d’où viennent les trois coups qui répondent à Lise, et il le garde aussi. Trois jours après le départ, au conseil de classe, il dit : « D’où venaient les trois coups, je le garde. Ce n’est pas à moi de le dire. » Puis il raconte seulement ce qu’il voit : Jean écrit le dernier, et sur le bulletin d’Adrien il recopie mot pour mot la phrase que Lise a dite à Cyril dans la cour, le matin du départ : « Il n’a pas attendu qu’on parle pour lui. » Le message est arrivé. Enfin, Karine signe les bulletins d’Adrien et de Lise. Les derniers mots du livre sont « là où signent les parents ».\n\nDerrière la vitre, au chapitre 9 (ce que Firmin voit sans entendre ; le livre ne le donne jamais, la famille le retrouvera dans le jeu) :\n\n— Je la veux pas, monsieur. (Adrien pousse la médaille du doigt, la main sur l’écharpe, sans pencher la tête.)\n\n— Pourquoi ? (Jean, les sourcils levés.)\n\n— C’est pas moi qui l’ai gagnée. (Adrien, les yeux sur le plancher.)\n\n— Alors je vous la garde. Le jour où ce sera vous, vous viendrez la chercher. (Jean, doucement, en rangeant la médaille dans sa redingote.)\n\n— Et si c’est jamais ? (Adrien, le menton levé.)\n\n— Jamais, c’est long. (Jean, avec un petit sourire de côté : les mots mêmes de Karine à la rentrée.)\n\nLes signes déjà dans le livre, qu’on ne comprendra qu’après :\n\n— Ch. 1 : la petite règle, dite en passant parmi d’autres : « jamais deux enfants de la même famille ». Celle-là, dit Firmin, est plus vieille que lui.\n\n— Ch. 2 : Lise garde la place derrière elle. Karine regarde l’écharpe de sa propre enfance au cou de son fils, parle du marché du village, puis dit : « Jamais. C’est long, jamais. »\n\n— Ch. 4 : Karine lève la main pour frapper à la porte de la classe, et ne frappe pas.\n\n— Ch. 5 : la lumière sous la porte de Karine s’éteint quand Adrien passe. « La nuit de ses six ans, j’ai tourné dans la vieille jusqu’à quatre heures. Je n’étais pas le seul. »\n\n— Ch. 6 : Jean veut donner à sa fille le seau qu’il a reçu lui-même, puis raye la ligne de son carnet. Gaspard lui demande comment il a tenu trente ans ; Jean : « Un secret, on ne le dit à personne. Pas même à soi. Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ? » Gaspard, qui a failli parler cent fois, répond : « Moi, je savais. C’est tout mon malheur. » Lise rit, et n’y entend que la soupe. Au ch. 19, juste avant la signature, Firmin se souvient de la question de Jean, mot pour mot : « Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ? », puis : « J’avais cru qu’il parlait de la soupe. » C’est elle qui dit, sans le dire, pourquoi Adrien et Lise ne savent rien.\n\n— Ch. 7 : Karine à la fenêtre, pendant la neige.\n\n— Ch. 8 : Cyril dit « On tient jusqu’au matin », se tait sur les parents, et signe d’un C tremblé.\n\n— Ch. 9 : derrière la vitre, Jean répond à son fils avec les mots de sa femme.\n\n— Ch. 10 : « J’y ai frappé aussi, à ton âge. » Karine laisse le couvercle levé, une deuxième fois.\n\n— Ch. 12 : « Je voulais qu’une fois toute une classe l’écoute, lui. » Jean et Karine se croient seuls et se disent « tu » : « Assieds-toi, Jean. — Je préfère rester debout. — Tu as toujours préféré. » À la première lecture, deux maîtres qui se connaissent depuis l’école ; après la dernière page, un mari et sa femme. Dès qu’Adrien est là, Jean redit « madame la directrice ». Quand Karine découvre Firmin (« Vous étiez là, Firmin ? »), elle ne lui demande pas ce qu’il a entendu. La main levée du matin du bol, Karine la raconte à Firmin, pas à Jean : « Il n’a jamais voulu parler de cette journée. Je commence une phrase, il essuie ses lunettes, et on parle d’autre chose. » Après la dernière page, on entend une femme qui parle de son mari. En décembre (ch. 6), Firmin demande à Jean s’il a su à qui était cette main : Jean ne répond pas, et compte les bougies.\n\n— Ch. 14 : le huitième bouton de la redingote, perdu depuis vingt-deux ans, et que Karine sort de sa poche, « lisse comme un galet, à force d’y être » : elle l’avait ramassé il y a vingt-deux ans, et gardé sur elle sans rien dire. Firmin ne demande pas pourquoi, Jean non plus. Cela se passe le soir, sans aucun élève. Bertille est sortie, Firmin est caché par une malle : ils se disent « tu ». Bertille revient, et Karine dit « Monsieur le professeur » ; les enfants, eux, ont essayé leurs tenues l’après-midi. Le rire de Jean sert à l’histoire : le lendemain, l’homme qui ne laisse passer aucune erreur raconte la sienne à toute la classe et en rit encore, et c’est ce qui donne à Adrien le courage de demander pardon sans l’écharpe. Quand Paulin demande où était le bouton, Jean répond : « Dans une poche. » Il ne dit pas laquelle.\n\n— Ch. 16 : Cyril et Karine ne se saluent pas. Le regard de l’écharpe va d’Adrien à Jean, de Jean à la troisième marche, puis à Cyril. « L’an dernier, j’aurais dû attendre. » Karine à Lise, en lui donnant la clé : « Depuis tes six ans », puis « On tient jusqu’au matin ».\n\n— Les trois coups de Lise, d’un bout à l’autre : la nuit de ses six ans, perdue entre les murs, elle a frappé trois coups, et quelqu’un a répondu jusqu’au matin. Trois coups veulent dire « je suis là ». Elle n’a jamais su qui (c’était Karine, sa mère) ; depuis, elle frappe sur tous les murs et elle écoute, pour le retrouver. On le voit sans l’expliquer aux ch. 2, 5, 6 et 13 ; on le comprend au ch. 17 ; au ch. 18, la même main lui répond une dernière fois.\n\n— Ch. 17 : la clé passe de la mère à la fille, puis de la sœur au frère. Adrien aurait voulu que ses parents le voient, ce soir-là.\n\n— Ch. 18 : Cyril regarde vers le perron avant de répondre « C’est comme si c’était fait ». Trois coups répondent à ceux de Lise. L’écharpe moutarde de Lise est pliée sur le banc d’Adrien.\n\n— Ch. 18 : « Flocon », le poème de Jean, écrit en janvier pour son propre concours et laissé à Firmin sous la plus petite craie. Dix vers de sept pieds ; il finit sur « à ceux que j’ai toujours vus, / ceux que je n’ai jamais eus, / ceux qui ne l’ont jamais su ». Première lecture : un vieux maître sans enfants parle de ses élèves et d’un flocon qui fond. Après la dernière phrase du livre : il parle de Lise et d’Adrien, qu’il voit chaque jour, qu’il n’a pas élevés (la moufle, la dent, la main dans la neige), et qui ne savent pas. « Je le tiens, je n’en dis rien » : il les a tout près, chaque jour, et il se tait ; le dernier vers, « ceux qui ne l’ont jamais su », répond à ce silence. Firmin, qui a deviné, le relit deux fois et mouche une bougie déjà éteinte.\n\n— Ch. 19 : Jean, sur le perron à vingt pas, recopie pourtant mot pour mot la phrase de Lise. Le grand C tremblé de Cyril sur le bulletin de Noël. Karine signe là où signent les parents.",
         "chemin": [
           {
             "n": 1,
@@ -220673,7 +220674,7 @@
             "titre": "L’écharpe sur le bureau",
             "moment": "le soir même, le bureau de Karine",
             "par": "scene",
-            "texte": "Jean veut qu’on enferme l’écharpe. L’écharpe salue Karine en rimes : la directrice l’a portée, à l’âge d’Adrien, quand elle ne savait pas parler devant les autres. En juin, elle a laissé la malle ouverte pour lui. Elle rend l’écharpe à Adrien : « Tu choisiras. » Quand ils sont partis, elle dit à Firmin seul que la petite fille du fond, le matin du bol, c’était elle. Jean le sait peut-être : « Il n’a jamais voulu parler de cette journée. »"
+            "texte": "Jean et Karine ont oublié Firmin dans son coin, et ils se disent « tu » ; devant les autres, c’est toujours « vous ». Firmin croit à une habitude entre professeurs et directrices. Jean veut qu’on enferme l’écharpe. L’écharpe salue Karine en rimes : la directrice l’a portée, à l’âge d’Adrien, quand elle ne savait pas parler devant les autres. En juin, elle a laissé la malle ouverte pour lui. Elle rend l’écharpe à Adrien : « Tu choisiras. » Quand ils sont partis, elle dit à Firmin seul que la petite fille du fond, le matin du bol, c’était elle. Jean le sait peut-être : « Il n’a jamais voulu parler de cette journée. »"
           },
           {
             "n": 13,
@@ -220685,9 +220686,9 @@
           {
             "n": 14,
             "titre": "Les tenues du bal",
-            "moment": "début juin, la salle commune",
+            "moment": "début juin, la salle commune, puis la classe",
             "par": "scene",
-            "texte": "Jean, qui compte tout et ne laisse passer aucune erreur, découvre devant tout le monde qu’il lui manque un bouton depuis vingt-deux ans. Il rit de lui-même, pour la première fois depuis l’hiver de la soupe. On cherche comment était ce huitième bouton : Karine le sort de sa poche, où elle le gardait depuis tout ce temps. Adrien, qui avait si peur de se tromper devant les autres, voit qu’on peut en rire : il ose enfin demander pardon à Lise, sans l’écharpe, tout de travers. Elle lui épingle le col.",
+            "texte": "Les élèves essaient leurs tenues l’après-midi, les maîtres le soir, jamais ensemble. Adrien voudrait demander pardon à Lise, et il n’ose pas. Le soir, Jean et Karine passent les derniers. Bertille est partie chercher du fil, Firmin est derrière une malle : ils se croient seuls et se disent « tu ». Jean, qui compte tout, découvre qu’il lui manque un bouton depuis vingt-deux ans : il rit de lui-même, comme avant l’hiver de la soupe. On cherche comment était ce huitième bouton : Karine le sort de sa poche, où elle le gardait depuis tout ce temps. Le lendemain, Jean raconte son erreur à toute la classe, et il en rit encore. Adrien voit qu’on peut se tromper devant tout le monde : il demande enfin pardon à Lise, sans l’écharpe, tout de travers. Elle lui épingle le col.",
             "choix": "les tenues du bal d’Adrien, de Lise, du professeur Jean et de Karine, parmi celles qu’ils essaient"
           },
           {
@@ -220774,7 +220775,7 @@
             "par": "scene",
             "texte": "La nuit de la Toussaint, à minuit moins le quart, Lise attendait devant le cadre de Sire Gaspard, un bout de bougie à la main. C’était un bout à moi. Elle les ramassait dans ma caisse à mèches depuis qu’elle savait marcher, et je faisais semblant de ne pas le voir. Cette nuit-là, elle faisait visiter ses murs à un petit, comme à d’autres avant lui.\n\nCette nuit-là, je dormais. Ce qui suit, c’est Lise qui me l’a raconté en juin, sur les marches de la serre, très vite, comme elle raconte tout.\n\nAdrien arriva pieds nus, ses bottes à la main, la cape par-dessus sa chemise de nuit. L’écharpe était à son cou.\n\n— Tu as dix minutes de retard.\n\n— Ton mot disait minuit moins le quart, et je ne suis jamais en retard.\n\n— Tu viens de l’être.\n\nDans son cadre, Sire Gaspard ne dormait pas. Il ne dort jamais. Il lissa sa moustache, et le plumet rouge de son chapeau se dressa.\n\n— Une blague, ou vous retournez vous coucher. Les deux. Chacun la sienne.\n\nLise posa sa bougie sur le rebord du cadre.\n\n— Pourquoi les fantômes du château ne savent pas mentir ?\n\n— Je vous écoute.\n\n— Parce qu’on voit à travers.\n\nGaspard gloussa, puis se reprit.\n\n— Je l’ai entendue pour la première fois en seize cent quatre-vingt-dix. Elle était déjà vieille. Six sur vingt. Et lui ?\n\nAdrien pencha la tête.\n\n— Un chevalier qui craint les chevaux se fait peindre à pied : c’est plus beau.\n\nLe plumet retomba d’un coup. Gaspard ne riait plus.\n\n— Qui vous a raconté ça ?\n\nAdrien tortilla une frange. Il ne répondit pas.\n\n— Zéro, dit Gaspard. Une rime n’est pas une blague. Et celle-ci, jeune homme, n’est pas de vous.\n\nIl regarda l’écharpe violette comme on regarde quelqu’un qu’on croit reconnaître dans la rue.\n\n— Passez. Mais je vous ai à l’œil.\n\nÀ côté du cadre pendait une vieille tapisserie : un cerf, des chiens, des chasseurs qui n’attrapent jamais rien depuis quatre cents ans. Le cerf a une tache bleue sur la patte arrière. Lise m’a dit qu’elle y était depuis toujours, et que Suzon, la cuisinière, avait essayé de la laver au savon noir. Lise souleva la tapisserie. Derrière, il y avait une fente dans la pierre, juste assez large pour un enfant de six ans, ou une grande fille qui rentre le ventre. Ça sentait la pierre froide et la souris.\n\nLise passa la première. Elle marchait à reculons, la bougie sous le menton.\n\n— Une marche. Deux. Baisse la tête, là. Tu entends ? C’est le réfectoire, juste derrière. Le mardi, le chou vient jusqu’ici.\n\nLe passage s’élargissait un peu plus loin, et il y avait une marche plus large que les autres. Lise s’y assit et tapota la pierre à côté d’elle.\n\n— C’est ici que je me suis assise, la première fois. C’était une nuit comme celle-ci. J’avais suivi le chat des cuisines derrière la tapisserie. Ma bougie s’est éteinte. J’ai appelé, mais les murs avalent tout. J’ai compté jusqu’à mille, et puis j’ai recommencé.\n\n— Et tu as pleuré ?\n\nC’était sorti tout seul, sans rime. Adrien referma la bouche très vite.\n\n— Un peu. Pas longtemps, c’est fatigant. Et puis vers le matin, il y a eu un courant d’air. Il sentait le pain. Suzon allume les fours à quatre heures. J’ai suivi l’odeur avec mon nez, comme un chien, et je suis sortie derrière le grand four. Elle avait de la farine jusqu’aux coudes. Elle n’a pas crié. Elle a cassé le premier pain en deux et elle m’en a donné la moitié. Mes parents, je ne les connais pas. J’ai Suzon.\n\nLa nuit de ses six ans, moi, j’ai tourné dans la vieille avec ma lanterne jusqu’à quatre heures. Je n’étais pas le seul.\n\nLise souffla sur la flamme, sans l’éteindre, juste pour la voir se coucher.\n\n— Depuis, je connais tous les murs. Sauf une porte, tout en haut de la tour Comète. La clé est au cou de la directrice. Avant juin, je l’ouvrirai.\n\n— Trois coups toujours contre la pierre : qui donc t’écoute là-derrière ? dit Adrien.\n\nLise gratta la cire de sa bougie avec l’ongle.\n\n— Quelqu’un, dit-elle. Je te le dirai un jour.\n\nElle se tourna vers lui.\n\n— À ton tour.\n\nAdrien ne bougea pas.\n\n— L’an dernier, dans la cave aux pommes, tu m’as dit trois mots. « Ça sent bon. » J’ai trouvé que c’était beaucoup. Ton été. Ton « là-haut ». Pourquoi tu ne m’as pas écrit. Une chose vraie, Adrien, une seule.\n\nIl ouvrit la bouche. Lise vit sa gorge remuer, comme s’il avalait quelque chose de trop gros. Puis sa tête se pencha.\n\n— Le moulin tourne, l’eau s’en va, et l’été n’a rien gardé de moi.\n\nLise me l’a répété mot pour mot, en juin. C’était, m’a-t-elle dit, la façon la mieux tournée de ne pas lui répondre, et ça l’avait agacée tout l’hiver.\n\nIl y eut des pas dans le couloir, réguliers, comptés. Une lanterne passa devant la tapisserie, et sa lumière traversa la trame en mille petits points. Lise souffla la bougie.\n\n— Il y a quelqu’un, dit la voix du professeur Jean, tout près.\n\n— Bonsoir, professeur, dit Gaspard. Une blague, et je vous dis tout.\n\nJean ne répondit pas au portrait. Lise l’entendit respirer par le nez, deux fois.\n\n— Lavande.\n\nLes petits points de lumière descendirent jusqu’en bas de la tapisserie, là où devait être la patte du cerf, et s’y arrêtèrent. Un crayon gratta du papier. Puis les pas repartirent, du même pas qu’à l’aller.\n\nDans le couloir, Gaspard parlait tout seul, très bas.\n\n— Trente ans qu’il ne me regarde pas. Il a tort. Je suis très bien peint.\n\nDans le noir, tout près du cou d’Adrien, Lise entendit un petit rire, aigu, comme un hoquet. Adrien, lui, rit par le nez, sans bruit.\n\n— Tu as ri ?\n\nIl ne répondit pas.\n\nQuand ils ressortirent, les bougies du couloir brûlaient encore. Celles-là, je les avais allumées à six heures. Adrien remit ses bottes sans les lacer et fila vers le dortoir des garçons, la main gauche dans la poche. Au bout du couloir, il y avait encore de la lumière sous la porte du bureau de la directrice. Elle s’éteignit quand il passa devant.\n\nLise resta devant la tapisserie. Elle posa la main à plat sur le mur et ne frappa pas.",
             "court": "La nuit de la Toussaint, Lise a emmené Adrien dans ses passages. Entre les murs, elle a raconté sa nuit de six ans, perdue là jusqu’à l’odeur du pain. « Mes parents, je ne les connais pas. J’ai Suzon. » Suzon, c’est la cuisinière. Il reste une porte que Lise n’a jamais ouverte, en haut de la tour Comète. Adrien a demandé pourquoi elle frappe trois coups.\n\n— Je te le dirai un jour. À ton tour. Une chose vraie.\n\n— Le moulin tourne, l’eau s’en va, et l’été n’a rien gardé de moi.\n\nDans le couloir, la lanterne de Jean s’est arrêtée sur la tache bleue d’un cerf. Lise me l’a raconté en juin.",
-            "cs": "5775.1t8njht",
+            "cs": "5796.xs9oto",
             "t": 1798419199849
           },
           {
@@ -220784,7 +220785,7 @@
             "par": "scene",
             "texte": "Début décembre, la vieille mange ses bougies comme un ogre. La nuit tombe à quatre heures, et celles du couloir des portraits ne tiennent plus jusqu’à l’aube. Alors, à minuit, je repasse en changer un couloir ou deux, chacun son tour, ma caisse sur la hanche. Entre la Toussaint et Noël, j’en ai remplacé trois mille. Ce qui suit, je n’ai eu besoin de personne pour me le raconter.\n\nLise, je l’avais déjà croisée deux fois cette nuit-là, sans qu’elle me voie. La première, dans la galerie de l’est : une lanterne arrivait au bout, de ce pas compté que toute l’école connaît, et Lise avait disparu derrière une armure, sa bougie pincée entre deux doigts. La deuxième, au pied de l’escalier : la lanterne était passée à un mètre d’elle. Elle s’était aplatie contre le mur, sans respirer, jusqu’à ce que les pas s’éloignent. Puis elle avait filé vers le couloir des portraits, en riant tout bas dans sa manche.\n\nLise était assise par terre sous le cadre de Sire Gaspard, le dos au mur, les genoux sous le menton, son bout de bougie posé sur la dalle à côté d’elle. Elle ne m’avait pas vu. Je me suis arrêté au coin, dans l’ombre d’une armure.\n\n— Trois nuits, dit Gaspard. Trois nuits sans blague. J’ai cru que vous étiez morte.\n\n— Il y avait une lanterne dans les couloirs.\n\n— Il y a toujours une lanterne. Ma blague.\n\nLise se leva, sa bougie à la main.\n\n— Comment on appelle un chevalier qui a peur des chevaux ?\n\nLe plumet se raidit.\n\n— Je vous écoute.\n\n— Un piéton.\n\nGaspard ouvrit la bouche, la referma, puis il éclata d’un rire si fort que son cadre glissa d’un doigt sur son clou. Il riait, il s’essuyait les yeux avec son gant peint, et il riait encore. Lise riait aussi, la tête en arrière.\n\n— Dix-neuf, dit-il enfin. Personne n’a jamais eu dix-neuf. D’où sort-elle ?\n\n— De la Toussaint. C’était une méchanceté. Je l’ai retournée.\n\n— Elle est bien meilleure dans ce sens-là.\n\nLise souleva la tapisserie.\n\n— Mademoiselle.\n\nAu bout du couloir, une lanterne s’était levée. Le professeur Jean attendait là depuis je ne sais quand, adossé au mur, son carnet ouvert. Il avança, du même pas que toujours, et lut sans regarder la page.\n\n— Onze heures dix, le douze novembre. Minuit et quart, le vingt. Deux heures moins le quart, le vingt-huit.\n\nIl écrivit une ligne.\n\n— Et ce soir, minuit dix-sept.\n\nLise laissa retomber la tapisserie.\n\n— Bonsoir, monsieur.\n\n— Article quatre. Sorties de nuit. Une semaine de seau et de brosse.\n\nIl baissa sa lanterne vers les dalles.\n\n— Ici. Je vous apporterai la brosse moi-même.\n\nLise ne discuta pas. Elle regarda les dalles, le cerf, les chiens.\n\n— Professeur, dit Gaspard.\n\nJean ne leva pas les yeux vers le cadre. Il ne l’avait jamais fait.\n\n— Professeur Jean. Une blague, et je vous dis tout.\n\n— Je n’ai pas de blague.\n\n— Je sais. Vous n’en avez jamais eu. Ce soir, je n’en demande pas.\n\nLe plumet retomba tout seul. Gaspard ne tirait pas sa moustache.\n\n— Il y a trente ans, un garçon de cette école a frotté ces dalles une semaine entière. Je l’ai vu ici tous les soirs, à genoux, avec son seau et sa brosse. Je riais. Pas de lui. Je riais parce que je savais. Je n’ai rien dit, parce que personne ne m’avait raconté de blague. J’ai longtemps trouvé que c’était une bonne raison.\n\nIl regarda Lise.\n\n— Cette demoiselle m’en raconte depuis des années. Je ne la regarderai pas frotter sous mon cadre. Je ne serai pas deux fois le cadre qui se tait.\n\nJean leva sa lanterne vers le portrait. Pour la première fois, la lumière éclaira la moustache.\n\n— Taisez-vous.\n\nIl l’avait dit tout bas. Ce n’était pas sa voix de professeur.\n\n— Trente ans que je me tais, dit Gaspard. Ça ne m’a pas réussi. Le soir de la soupe, à neuf heures moins le quart, un garçon est passé ici en courant. Il avait treize ans et les doigts bleus jusqu’aux poignets. Il s’est arrêté juste là, sous moi, pour les essuyer à la tapisserie. Le cerf en a gardé une tache sur la patte arrière. Regardez. Le garçon a levé les yeux. Je l’ai regardé. Il s’appelait…\n\n— Assez, dit Jean.\n\nMa caisse était lourde. Je l’ai posée par terre. J’ai fait un pas hors de l’ombre de l’armure, ma perche à la main, et la lumière de la lanterne m’a pris les bottes.\n\n— C’était moi. Voilà.\n\nLise se retourna. Jean abaissa lentement sa lanterne. Il ne retira pas ses lunettes.\n\n— Je sais, Firmin.\n\nDans son cadre, Gaspard ouvrit la bouche et la referma. En trois cents ans, je crois que c’était la première fois qu’il ne trouvait rien à dire.\n\n— Depuis quand ? j’ai demandé.\n\nJean approcha sa lanterne du bas de la tapisserie. La tache était là, sur la patte du cerf, pas plus grande qu’un pouce.\n\n— Depuis le bol. La soupe était bleue, et mon encre est noire. Le premier soir du seau, je lavais les dalles juste ici, à genoux, et j’ai vu celle-ci. Je n’ai plus eu besoin de chercher.\n\nIl leva la main dans la lumière. Au bout de son majeur, il y avait une tache noire, comme toujours.\n\n— Ce matin-là, devant le bol, vous aviez les mains sous la table. Vos ongles sont restés bleus toute la semaine.\n\nJ’ai regardé mes mains. Je ne savais pas que quelqu’un les avait regardées.\n\n— La veille, à midi, reprit Jean, le directeur avait lu la lettre de votre mère au réfectoire. Tout haut, avec les fautes. J’étais à la table d’à côté.\n\n— Tout le monde avait ri.\n\n— Pas tout le monde.\n\nJe n’ai rien trouvé à répondre. J’ai dit la seule chose qui me venait.\n\n— Vos parents vous ont retiré de l’école.\n\n— Et mon père ne m’a pas adressé la parole de tout l’été.\n\nIl le dit sans élever la voix, comme il dit les dates.\n\n— Vous auriez pu le dire. Au directeur. À moi, après. Vingt-deux ans que vous êtes ici.\n\nJean ôta enfin ses lunettes. Il les essuya au bout de sa manche.\n\n— Au directeur, non. Et à vous… Ça, ce n’était pas à moi de le dire.\n\nIl remit ses lunettes.\n\nDans son cadre, Gaspard lissa sa moustache.\n\n— Trente ans sans en souffler mot. Moi, j’ai failli parler cent fois. Vous, jamais. Comment fait-on ?\n\n— Un secret, dit Jean, on ne le dit à personne. Pas même à soi.\n\n— À soi ? Les professeurs se parlent donc, le soir ?\n\n— Justement. On n’en fait pas une phrase. Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ?\n\nGaspard réfléchit, le plumet de travers.\n\n— Moi, je savais. C’est tout mon malheur.\n\nLise rit dans sa manche, un petit coup, et se tut aussitôt.\n\n— Il y avait une main levée, ce matin-là, dit Jean. Au fond.\n\n— Une petite fille. Je n’ai pas vu laquelle. Je regardais mes genoux. Vous l’avez su, vous ?\n\nJean ne répondit pas. Il regarda la caisse, à mes pieds, pleine de bougies blanches.\n\n— Quatre mille deux cent soixante-sept, dit-il.\n\n— Quoi ?\n\n— Les bougies. Sur mon bureau. À sept heures moins dix.\n\n— Moi, je disais quatre mille trois cents. À peu près.\n\n— À peu près n’est pas un nombre.\n\n— Je sais. Vous ne leviez jamais les yeux.\n\n— Vous seriez parti encore plus vite.\n\nJean me regarda. Puis il raya la dernière ligne de son carnet, celle de minuit dix-sept, et le glissa dans sa redingote.\n\n— Mademoiselle. Allez vous coucher. Par le couloir. Pas par les murs.\n\n— Et le seau ?\n\n— Quel seau ? Il n’y a rien dans mon carnet, ce soir.\n\nLise ne bougea pas tout de suite. Elle vint jusqu’à moi et reposa son bout de bougie dans ma caisse, avec les neuves. Puis elle s’en alla vers le dortoir des filles. Au coin du couloir, elle frappa trois coups sur le mur.\n\nJean partit dans l’autre sens. Au bout de trois pas, il s’arrêta et se retourna vers le cadre.\n\n— Vous êtes très bien peint.\n\nLe plumet rouge se dressa jusqu’en haut du cadre.\n\nPuis Jean attendit. J’ai changé la bougie de Gaspard, très vite, comme toujours. Jean s’est baissé et a pris une poignée de ma caisse. J’ai pris l’autre. Il restait la galerie de l’est et ses cent quarante bougeoirs. On les a faits à deux, sans un mot. Il tenait l’échelle. Dans notre dos, j’ai entendu Gaspard glousser.",
             "court": "Début décembre, à minuit, Lise a enfin fait rire Gaspard pour de bon. Le professeur Jean l’attendait : une semaine de seau et de brosse, dans ce couloir. Alors Gaspard a parlé sans blague.\n\n— Il y a trente ans, un garçon aux doigts bleus s’est essuyé sous mon cadre. Il s’appelait…\n\nJ’ai posé ma caisse.\n\n— C’était moi. Voilà.\n\n— Je sais, Firmin.\n\nJean l’avait compris devant le bol : la soupe était bleue, et son encre est noire. Gaspard a demandé comment il avait tenu trente ans. « Un secret, on ne le dit à personne. Pas même à soi. Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ? » Jean et moi, on a fini les bougies à deux.",
-            "cs": "7685.k1ctwr",
+            "cs": "7692.1dug57p",
             "t": 1798416164921
           },
           {
@@ -220842,10 +220843,10 @@
             "titre": "L’écharpe sur le bureau",
             "moment": "le soir même, le bureau de Karine",
             "par": "scene",
-            "texte": "Le soir même, à six heures, j’allumais le bureau de la directrice. Le professeur Jean entra sans frapper. Depuis midi, depuis la méchanceté dite à Lise et à Suzon devant tout le réfectoire, il gardait l’écharpe enroulée autour de son poing. Il la déroula sur le bureau et retira ses doigts très vite.\n\n— Article douze, dit-il. Aucun objet ne parle à la place d’un élève. Je demande qu’on l’enferme. Ce soir.\n\n— Asseyez-vous, Jean.\n\n— Je préfère rester debout.\n\n— Vous avez toujours préféré.\n\nDans un pli de laine, un petit œil s’ouvrit, noir et brillant comme un pépin de pomme, puis un deuxième. Ils firent le tour de la pièce et s’arrêtèrent sur la directrice. L’écharpe se mit à rire.\n\n— Ma parole, la petite Karine d’autrefois,\n\nqui chuchotait son nom trois fois !\n\nVingt-cinq ans de noir, vingt-cinq d’oubli,\n\net pas même un bonjour, pas même aujourd’hui ?\n\nJean regarda l’écharpe, puis la directrice.\n\n— Vous la connaissez.\n\n— Je l’ai portée, dit Karine. À l’âge d’Adrien, je ne savais pas parler devant les autres. J’ai trouvé cette écharpe dans une malle, au grenier. Pendant trois ans, elle a fait des rimes à ma place, et on m’applaudissait. Et puis un jour, j’ai voulu lui dire merci avec mes mots à moi. Je l’ai ôtée, je l’ai remise dans la malle, et je lui ai dit merci. C’est comme ça que j’ai trouvé ma voix.\n\n— Et clac, dit l’écharpe, tout bas. Le couvercle.\n\n— Et l’an dernier, en juin ? demanda Jean.\n\nKarine posa ses deux mains à plat sur le bureau.\n\n— En juin, j’ai vu Adrien debout devant toute la classe, la bouche ouverte, sans un son. Comme moi. Le soir, je suis montée au grenier et j’ai ouvert la malle. Rien de plus. J’ai laissé le couvercle levé.\n\n— Vous saviez. Depuis septembre.\n\n— Depuis le premier matin. Je voulais qu’une fois, une seule, toute une classe l’écoute, lui. Après, on a envie de recommencer avec sa propre voix.\n\n— Ce midi, toute une salle l’a écouté. Demandez à Lise ce que ça fait. Et à Suzon.\n\nKarine ne trouva rien à répondre.\n\n— Enfermez-la, dit Jean.\n\nL’écharpe ne riait plus. Elle chercha une rime, n’en trouva pas, et se roula sur elle-même, toute serrée.\n\n— Non, dit Karine. Ce n’est pas à moi de l’enfermer. Ni à vous. C’est à lui.\n\nElle ouvrit la porte. Dans le couloir, sur le banc d’en face, Adrien attendait depuis midi. À côté de lui, il y avait un bol de soupe froide. Il n’y avait pas touché. Karine plia l’écharpe et la lui tendit.\n\n— Tu choisiras. Pas ce soir. Dans une poche, elle ne t’arrive pas à l’oreille.\n\nAdrien ouvrit la bouche. Rien. Il fourra l’écharpe dans sa poche gauche et partit vers le dortoir.\n\n— Vous auriez pu me le dire en septembre, dit Jean.\n\n— Oui.\n\nIl sortit. Il me restait une bougie à allumer. Karine regardait la pluie.\n\n— Ce n’est pas la première fois que je me tais, Firmin. Le soir où quelqu’un a versé l’encre dans la soupe du directeur, Jean était à la bibliothèque. Je l’y ai vu toute la soirée. Le lendemain, au réfectoire, le directeur a demandé si quelqu’un pouvait le dire. J’ai levé la main. Je me suis levée. Rien n’est sorti. Et on a puni Jean.\n\nQuelqu’un, c’était moi. Je n’ai pas osé le dire. Mais la petite fille du fond, le matin du bol, c’était donc elle.\n\n— Et le professeur Jean ? Il le sait ?\n\n— C’est possible.\n\n— Vous ne lui avez pas demandé ?\n\n— Il n’a jamais voulu parler de cette journée. Je commence une phrase, il essuie ses lunettes, et on parle d’autre chose.\n\nMa dernière bougie était allumée, et je n’avais plus de raison de rester. Une chose me grattait, pourtant. La directrice avait ouvert la malle, d’accord. Mais un couvercle levé, ça ne met pas une écharpe autour d’un cou. Quelqu’un avait tendu la main. Qui, et quand, personne ne l’avait dit.",
-            "court": "Le soir même, Jean a posé l’écharpe sur le bureau de la directrice. Il voulait qu’on l’enferme. L’écharpe a ouvert deux petits yeux noirs, et elle a ri :\n\n— Ma parole, la petite Karine d’autrefois, qui chuchotait son nom trois fois !\n\n— Je l’ai portée, a dit Karine. À l’âge d’Adrien, je ne savais pas parler devant les autres. En juin, j’ai laissé la malle ouverte.\n\nElle a rendu l’écharpe à Adrien : « Tu choisiras. » Jean est parti en colère. Alors, à moi, elle a dit le reste. La petite fille du fond, le matin du bol, c’était elle.\n\n— Et le professeur Jean ? Il le sait ?\n\n— C’est possible. Il n’a jamais voulu parler de cette journée.",
-            "cs": "3638.havi9r",
-            "t": 1798419526380
+            "texte": "Le soir même, à six heures, j’allumais le bureau de la directrice. Le professeur Jean entra sans frapper, et sans me voir. Depuis midi, depuis la méchanceté dite à Lise et à Suzon devant tout le réfectoire, il gardait l’écharpe enroulée autour de son poing. Il referma la porte, déroula l’écharpe sur le bureau et retira ses doigts très vite.\n\n— Article douze, dit-il. Aucun objet ne parle à la place d’un élève. Je demande qu’on l’enferme. Ce soir.\n\n— Assieds-toi, Jean.\n\n— Je préfère rester debout.\n\n— Tu as toujours préféré.\n\nJ’étais dans le coin de la cheminée, la perche en l’air, et ils m’avaient oublié. Un allumeur de bougies, ça s’oublie, comme une armoire. Devant nous, c’est « vous », toujours. Je ne les avais jamais entendus se dire « tu ». J’ai pensé que ça devait être une habitude entre professeurs et directrices, quand il n’y a plus d’élèves pour les entendre. Et je n’ai plus bougé.\n\nDans un pli de laine, un petit œil s’ouvrit, noir et brillant comme un pépin de pomme, puis un deuxième. Ils firent le tour de la pièce et s’arrêtèrent sur la directrice. L’écharpe se mit à rire.\n\n— Ma parole, la petite Karine d’autrefois,\n\nqui chuchotait son nom trois fois !\n\nVingt-cinq ans de noir, vingt-cinq d’oubli,\n\net pas même un bonjour, pas même aujourd’hui ?\n\nJean regarda l’écharpe, puis la directrice.\n\n— Tu la connais.\n\n— Je l’ai portée, dit Karine. À l’âge d’Adrien, je ne savais pas parler devant les autres. J’ai trouvé cette écharpe dans une malle, au grenier. Pendant trois ans, elle a fait des rimes à ma place, et on m’applaudissait. Et puis un jour, j’ai voulu lui dire merci avec mes mots à moi. Je l’ai ôtée, je l’ai remise dans la malle, et je lui ai dit merci. C’est comme ça que j’ai trouvé ma voix.\n\n— Et clac, dit l’écharpe, tout bas. Le couvercle.\n\n— Et l’an dernier, en juin ? demanda Jean.\n\nKarine posa ses deux mains à plat sur le bureau.\n\n— En juin, j’ai vu Adrien debout devant toute la classe, la bouche ouverte, sans un son. Comme moi. Le soir, je suis montée au grenier et j’ai ouvert la malle. Rien de plus. J’ai laissé le couvercle levé.\n\n— Tu savais. Depuis septembre.\n\n— Depuis le premier matin. Je voulais qu’une fois, une seule, toute une classe l’écoute, lui. Après, on a envie de recommencer avec sa propre voix.\n\n— Ce midi, toute une salle l’a écouté. Demande à Lise ce que ça fait. Et à Suzon.\n\nKarine ne trouva rien à répondre.\n\n— Enferme-la, dit Jean.\n\nL’écharpe ne riait plus. Elle chercha une rime, n’en trouva pas, et se roula sur elle-même, toute serrée.\n\n— Non, dit Karine. Ce n’est pas à moi de l’enfermer. Ni à toi. C’est à lui.\n\nElle ouvrit la porte. Dans le couloir, sur le banc d’en face, Adrien attendait depuis midi. À côté de lui, il y avait un bol de soupe froide. Il n’y avait pas touché. Karine plia l’écharpe et la lui tendit.\n\n— Tu choisiras. Pas ce soir. Dans une poche, elle ne t’arrive pas à l’oreille.\n\nAdrien ouvrit la bouche. Rien.\n\n— Vous avez entendu madame la directrice, dit Jean.\n\nAdrien fourra l’écharpe dans sa poche gauche et partit vers le dortoir. Jean attendit de ne plus entendre ses pas.\n\n— Tu aurais pu me le dire en septembre.\n\n— Oui.\n\nIl sortit à son tour. Il me restait une bougie à allumer. La mèche crépita, et Karine se retourna d’un coup.\n\n— Vous étiez là, Firmin ?\n\n— Depuis le début, madame.\n\nElle ne me demanda pas ce que j’avais entendu. Elle regarda la pluie.\n\n— Ce n’est pas la première fois que je me tais. Le soir où quelqu’un a versé l’encre dans la soupe du directeur, Jean était à la bibliothèque. Je l’y ai vu toute la soirée. Le lendemain, au réfectoire, le directeur a demandé si quelqu’un pouvait le dire. J’ai levé la main. Je me suis levée. Rien n’est sorti. Et on a puni Jean.\n\nQuelqu’un, c’était moi. Je n’ai pas osé le dire. Mais la petite fille du fond, le matin du bol, c’était donc elle.\n\n— Et le professeur Jean ? Il le sait ?\n\n— C’est possible.\n\n— Vous ne lui avez pas demandé ?\n\n— Il n’a jamais voulu parler de cette journée. Je commence une phrase, il essuie ses lunettes, et on parle d’autre chose.\n\nMa dernière bougie était allumée, et je n’avais plus de raison de rester. Une chose me grattait, pourtant. La directrice avait ouvert la malle, d’accord. Mais un couvercle levé, ça ne met pas une écharpe autour d’un cou. Quelqu’un avait tendu la main. Qui, et quand, personne ne l’avait dit.",
+            "court": "Le soir même, Jean a posé l’écharpe sur le bureau de la directrice. Il voulait qu’on l’enferme. Ils m’avaient oublié dans mon coin, et ils se disaient « tu ». Une habitude entre maîtres, j’ai pensé. L’écharpe a ouvert deux petits yeux noirs :\n\n— Ma parole, la petite Karine d’autrefois, qui chuchotait son nom trois fois !\n\n— Je l’ai portée, a dit Karine. À l’âge d’Adrien, je ne savais pas parler devant les autres. En juin, j’ai laissé la malle ouverte.\n\nElle a rendu l’écharpe à Adrien : « Tu choisiras. » Jean est parti en colère. Alors elle m’a vu, et elle m’a dit le reste. La petite fille du fond, le matin du bol, c’était elle.\n\n— Et le professeur Jean ? Il le sait ?\n\n— C’est possible. Il n’a jamais voulu parler de cette journée.",
+            "cs": "4275.u547v4",
+            "t": 1798538082702
           },
           {
             "n": 13,
@@ -220860,12 +220861,12 @@
           {
             "n": 14,
             "titre": "Les tenues du bal",
-            "moment": "début juin, la salle commune",
+            "moment": "début juin, la salle commune, puis la classe",
             "par": "scene",
-            "texte": "Le premier jeudi de juin, trois semaines avant le bal, on essaya les tenues dans la salle commune. D’habitude, de ces soirs-là, on retient les robes. Moi, j’en retiens deux choses que personne n’attendait plus : le professeur Jean a ri, et Adrien a demandé pardon. La seconde ne serait pas arrivée sans la première.\n\nBertille, la lingère, avait ouvert ses malles. Elle a soixante-dix ans, et elle parle la bouche pleine d’épingles sans jamais en avaler une. Lise avait choisi une robe couleur de blé, avec des poches, et y avait déjà mis deux bouts de bougie. Des bouts à moi. Adrien avait pris une veste bleu nuit. Karine, une robe d’un vert de feuille neuve. Restait Jean.\n\n— Ma redingote est correcte, disait-il. Elle l’est depuis vingt-deux ans.\n\nIl faut savoir une chose sur Jean : il compte tout. Ses onze craies, les pieds d’un vers, mes bougies. Pour un à-peu-près, il reprend toute la classe. Et il faut savoir une chose sur Karine : quand elle touche la petite clé pendue à son cou, c’est qu’elle invente, pour rire. Toute l’école le sait.\n\nKarine fit le tour de Jean et toucha sa clé.\n\n— Il vous manque un bouton.\n\nTout le monde sourit. C’était encore une blague. Jean, pour le prouver, compta ses boutons devant nous, du bout de l’index, en partant du haut.\n\n— Un, deux, trois, quatre, cinq, six, sept. Sept. J’en ai toujours eu sept.\n\n— Huit, dit Karine. Regardez tout en bas.\n\nIl baissa la tête. Tout en bas, à la place du huitième, il y avait un petit trou rond et un bout de fil brun, coupé net, qui ne datait pas d’hier.\n\n— Vous avez touché votre clé, dit Jean.\n\n— Je sais. Pour une fois, c’était vrai.\n\nJean regarda le fil. L’homme qui comptait tout, et qui ne laissait passer aucune erreur à personne, se promenait depuis vingt-deux ans devant toute l’école avec un bouton en moins. Et il ne l’avait jamais su.\n\nAlors il éclata de rire. Il riait de lui. Ça commençait dans le nez, ça descendait dans la poitrine, et ses lunettes glissèrent jusqu’au bout de son nez. Il dut s’asseoir sur une malle.\n\n— Vingt-deux ans que je compte, dit-il, quand il put, et je me trompe d’un !\n\nBertille, pour la première fois de sa vie, laissa tomber ses épingles. Les petits le regardaient, la bouche ouverte. Je ne l’avais plus entendu rire depuis l’hiver de la soupe, quand on l’avait puni à ma place. Je ne savais pas que ça m’avait manqué.\n\nBertille renversa sa boîte sur la table. Il y avait là trois cents boutons, et pas deux pareils.\n\n— Et moi, lequel je lui couds ?\n\nOn chercha. On chercha si bien qu’à la fin on savait tout de lui : sa taille, ses trous, et ce qu’il y avait dessus. Il n’était pas dans la boîte.\n\n— Celui-ci, dit Karine.\n\nElle le sortit de sa poche. Il était lisse comme un galet, à force d’y être. Elle l’avait donc ramassé, il y a vingt-deux ans, et elle l’avait gardé sur elle sans rien dire. Je n’ai pas demandé pourquoi. Jean non plus. Elle le cousit elle-même, très mal, et se piqua deux fois.\n\nAdrien n’avait pas quitté Jean des yeux. Depuis septembre, il avait si peur de se tromper devant les autres qu’il laissait une écharpe parler pour lui. Et voilà que le professeur le plus sévère de l’école venait de se tromper devant tout le monde, et qu’il en riait. On pouvait donc se tromper. On n’en mourait pas.\n\nIl alla droit vers Lise, qui était debout sur un tabouret, l’ourlet plein d’épingles.\n\n— Lise. Au réfectoire. C’est ma bouche qui l’a dit. C’est moi. Pas… Moi. Pardon.\n\nIl avait les oreilles rouges jusqu’en haut. C’était tout de travers, ça ne rimait avec rien, et c’était la première fois qu’il disait une chose aussi difficile sans l’écharpe.\n\n— Voilà, dit-il.\n\nLise ne répondit pas. Elle prit une épingle et lui ferma le col, tout en haut, sous le menton.\n\n— Ton col bâillait. Tiens-toi droit.\n\nChez Lise, ça veut dire oui.\n\nAdrien resta devant le miroir, le menton levé. De sa poche gauche, une frange violette dépassait. Il ne la rentra pas, et il ne la sortit pas non plus. À elle aussi, il faudrait bien qu’il parle, avant le bal.",
-            "court": "Début juin, on a essayé les tenues du bal. Karine a touché sa petite clé, comme chaque fois qu’elle invente pour rire.\n\n— Jean, il vous manque un bouton.\n\nLui qui compte tout, il a compté. Pour une fois, c’était vrai, et depuis vingt-deux ans. Alors il a ri de lui-même, à en tomber assis sur une malle. Le bouton, Karine l’avait gardé dans sa poche.\n\nAdrien l’a vu rire. On pouvait donc se tromper devant tout le monde. Il est allé droit vers Lise.\n\n— Au réfectoire. C’est ma bouche qui l’a dit. C’est moi. Pardon.\n\nC’était de travers, et sans l’écharpe. Elle lui a épinglé le col. Chez Lise, ça veut dire oui.",
-            "cs": "3956.1mv876v",
-            "t": 1798419526380
+            "texte": "Le premier jeudi de juin, trois semaines avant le bal, on essaya les tenues dans la salle commune. Les élèves l’après-midi, les maîtres après le souper. Jamais ensemble : c’est la règle de Bertille, la lingère. On n’a pas à voir son professeur en chaussettes.\n\nL’après-midi, ce fut la foire. Bastien enfila son gilet par-dessus son manteau. Paulin disparut tout entier dans un pantalon de velours et appela au secours. Lise garda une robe couleur de blé, parce qu’elle avait des poches. Elle y mit tout de suite deux bouts de bougie. Des bouts à moi.\n\nAdrien, en veste bleu nuit, vint se planter devant elle. Depuis avril, il lui devait un pardon. Il ouvrit la bouche. Lise attendit. Moi aussi.\n\n— Non, rien, dit-il.\n\nTout le monde regardait, et il avait trop peur de le dire de travers.\n\n* * *\n\nLe soir, les élèves étaient au lit, et les maîtres vinrent à leur tour. La directrice et le professeur Jean passèrent les derniers. Karine avait choisi une robe d’un vert de feuille neuve. Jean, rien.\n\n— Ma redingote est correcte, dit-il. Elle l’est depuis vingt-deux ans.\n\nBertille haussa les épaules et partit chercher du fil. Moi, j’étais à quatre pattes derrière une malle, à ramasser les épingles de l’après-midi. Ils m’avaient encore oublié. Je le sus tout de suite : ils se disaient « tu ».\n\nIl faut savoir deux choses. Jean compte tout : ses onze craies, les pieds d’un vers, mes bougies. Et quand Karine touche la petite clé pendue à son cou, c’est qu’elle invente, pour rire.\n\nKarine fit le tour de Jean et toucha sa clé.\n\n— Il te manque un bouton.\n\n— Tu as touché ta clé, dit Jean.\n\nEt pour lui prouver que c’était une blague, il compta, du bout de l’index, en partant du haut.\n\n— Un, deux, trois, quatre, cinq, six, sept. Sept. J’en ai toujours eu sept.\n\n— Huit. Regarde tout en bas.\n\nTout en bas, à la place du huitième, il y avait un petit trou rond et un bout de fil brun, qui ne datait pas d’hier.\n\n— Pour une fois, c’était vrai, dit Karine.\n\nL’homme qui ne laisse passer aucune erreur se promenait depuis vingt-deux ans avec un bouton en moins, et il ne l’avait jamais su. Alors il éclata de rire. Il riait de lui. Ses lunettes glissèrent, et il dut s’asseoir sur une malle. La mienne.\n\n— Vingt-deux ans que je compte, dit-il, quand il put, et je me trompe d’un !\n\nJe n’avais plus entendu Jean rire depuis l’hiver de la soupe, quand on l’avait puni à ma place. Je ne savais pas que ça m’avait manqué.\n\nBertille, qui parle depuis cinquante ans la bouche pleine d’épingles, revint à ce bruit-là et les laissa toutes tomber.\n\n— Monsieur le professeur a perdu un bouton, dit Karine, très droite.\n\nDevant Bertille, le « tu » était déjà rangé.\n\nBertille renversa sur la table sa boîte à boutons. Trois cents, et pas deux pareils.\n\n— Et moi, lequel je lui couds ?\n\nOn chercha si bien qu’à la fin on savait tout de ce bouton : sa taille, ses trous, et ce qu’il y avait dessus. Il n’était pas dans la boîte.\n\n— Celui-ci, dit Karine.\n\nElle le sortit de sa poche. Il était lisse comme un galet, à force d’y être. Elle l’avait donc ramassé, il y a vingt-deux ans, et gardé sur elle sans rien dire. Je n’ai pas demandé pourquoi. Jean non plus. Elle le cousit elle-même, très mal, et se piqua deux fois.\n\n* * *\n\nLe lendemain matin, quand j’apportai la bougie neuve dans la classe, Jean était debout devant son tableau.\n\n— Hier soir, j’ai trouvé une erreur. Elle dure depuis vingt-deux ans. Elle est de moi.\n\nPlus personne ne bougea. Il raconta le bouton. Il compta jusqu’à huit devant eux, et au huitième, le rire le reprit, la craie à la main. Toute la classe rit avec lui.\n\n— Et il était où, monsieur ? demanda Paulin.\n\n— Dans une poche.\n\nIl ne dit pas laquelle.\n\nAdrien ne l’avait pas quitté des yeux. Lui, il avait si peur de se tromper devant les autres qu’il avait laissé une écharpe parler à sa place. Et voilà que le professeur le plus sévère de l’école s’était trompé, le disait à tout le monde, et en riait. On n’en mourait donc pas.\n\nIl se leva sans demander la permission et alla droit au banc de Lise. D’habitude, ça vaut une ligne dans le carnet noir. Jean ne vit rien : il rangeait ses craies. Elles étaient déjà rangées.\n\n— Lise. Au réfectoire. C’est ma bouche qui l’a dit. C’est moi. Pas… Moi. Pardon.\n\nC’était tout de travers, ça ne rimait avec rien, et il l’avait dit sans l’écharpe. Il avait les oreilles rouges jusqu’en haut.\n\nLise ne répondit pas. Une épingle de Bertille était restée plantée dans sa manche. Elle la prit et lui ferma le col, tout en haut, sous le menton.\n\n— Ton col bâillait. Tiens-toi droit.\n\nChez Lise, ça veut dire oui.\n\nDe la poche gauche d’Adrien, une frange violette dépassait. Il ne la rentra pas, et il ne la sortit pas non plus. À elle aussi, il faudrait bien qu’il parle, avant le bal.",
+            "court": "Début juin, on a essayé les tenues du bal. Les élèves l’après-midi, les maîtres le soir, jamais ensemble. Jean et Karine se croyaient seuls : moi, j’étais derrière une malle. Karine a touché sa petite clé, comme chaque fois qu’elle invente pour rire.\n\n— Jean, il te manque un bouton.\n\nLui qui compte tout, il a compté. Pour une fois, c’était vrai, depuis vingt-deux ans. Il en est tombé assis, de rire. Le bouton, Karine le gardait dans sa poche.\n\nLe lendemain, il a raconté son erreur à toute la classe, et il en riait encore. On pouvait donc se tromper. Alors Adrien s’est levé.\n\n— Lise. Au réfectoire. C’est ma bouche qui l’a dit. C’est moi. Pardon.\n\nC’était de travers, et sans l’écharpe. Elle lui a épinglé le col. Chez Lise, ça veut dire oui.",
+            "cs": "4691.1waymbx",
+            "t": 1798538082702
           },
           {
             "n": 15,
@@ -220915,7 +220916,7 @@
             "texte": "Je croyais avoir fini. Mais trois jours après le bal, à sept heures du soir, les professeurs s’assirent autour du bureau de la directrice, et j’allumai les bougies. Vingt-deux, dont les quatre de la cheminée, qui coulent toujours de travers.\n\nDehors, il faisait encore jour. Mais un conseil de classe, dans la vieille, se tient à la bougie. C’est une règle d’avant tout le monde, et personne n’a jamais demandé pourquoi. Le château était vide. Par la porte ouverte, on entendait les souris finir les miettes du hall.\n\nSur le bureau, il y avait la pile des bulletins, cent vingt, bien droite. Le professeur Jean l’avait alignée deux fois. La directrice avait repris sa robe émeraude de tous les jours. À son cou, il n’y avait plus de clé. Sa main y montait encore de temps en temps, par habitude, et redescendait.\n\nJ’allumai la dernière bougie, celle de la porte, et je pris ma caisse pour m’en aller.\n\n— Restez, Firmin, dit Jean sans lever les yeux. Il va manquer de la lumière.\n\n— Il en manque toujours, au mois de juin, dit la directrice. Asseyez-vous donc.\n\nJe m’assis sur l’escabeau, près de la cheminée, la perche entre les genoux.\n\nOn commença. La directrice prenait un bulletin et disait le nom. Chaque professeur écrivait une ligne devant, à son tour. Le professeur Jean écrivait le dernier. Il l’a toujours fait.\n\n— Bastien.\n\nLa professeure de botanique avait de la terre sous les ongles, même ce soir-là. Elle écrivit et lut tout haut :\n\n— « A froid aux doigts. Travaille quand même. »\n\n— C’est gentil, dit le vieux professeur d’histoire.\n\n— C’est vrai, dit-elle. Ça se trouve.\n\n— Paulin.\n\nLe professeur d’histoire suça le bout de sa plume.\n\n— « Sait que Charlemagne avait une barbe. Ne sait pas laquelle. »\n\nJean écrivit à son tour. On attendit.\n\n— « L’hiver n’est pas vert. Le reste, si. »\n\nLa botanique rit dans sa manche.\n\n— Mathilde.\n\nJean écrivit encore le dernier. Il lut sans changer de voix :\n\n— « Ô progrès, ô progrès, ô progrès. »\n\nCette fois, tout le monde rit. Jean, non.\n\n— Vous faites de l’humour, Jean ? dit la directrice.\n\n— Je recopie. C’est elle qui a commencé.\n\nLa directrice validait chaque bulletin d’un petit trait et de ses initiales, au bas de la colonne des professeurs. Puis elle le posait sur l’autre pile, à sa gauche, et en prenait un nouveau. Le tas de droite baissait. Le tas de gauche montait. La cire coulait de travers sur la cheminée, comme toujours.\n\nVers neuf heures, elle prit un bulletin et le garda un instant dans ses mains avant de dire le nom.\n\n— Lise.\n\n— « Connaît toutes les plantes de la serre, dit la botanique. Et un chemin pour y entrer sans passer par la porte. »\n\n— « Frappe sur les murs pendant mes cours, dit l’histoire. Ils lui répondent mieux que la classe. »\n\nJean trempa sa plume.\n\n— « Pose des questions difficiles. Ne se contente jamais d’à peu près. »\n\nIl souffla sur l’encre. La directrice posa le bulletin à part, pas sur la pile de gauche. Personne ne le remarqua.\n\n— Adrien.\n\n— « Ne confond plus la sauge et la menthe », dit la botanique.\n\n— « Dort moins que moi en classe, dit l’histoire. C’est un début. »\n\nLe bulletin arriva devant Jean. Sa plume descendit jusqu’au papier, et s’arrêta. Il la retira. Il la trempa une deuxième fois, alors qu’elle était encore pleine. Puis il écrivit, de sa petite écriture penchée, sans s’arrêter.\n\nLe professeur d’histoire se pencha et lut à l’envers, en remuant les lèvres.\n\n— « Il n’a pas attendu qu’on parle pour lui. »\n\nIl se redressa.\n\n— C’est une observation, ça ?\n\n— C’est un fait, dit Jean.\n\nLes mots de Lise au meunier, dans la cour, avant l’aube. Mot pour mot. J’étais à trois pas, je les avais entendus. Jean, lui, était sur le perron, à vingt pas.\n\nSous le bulletin d’Adrien, on avait rangé celui de Noël. La directrice le fit glisser du doigt pour le mettre de côté. Tout en bas de la page, dans la case, il y avait le grand C tout tremblé de Cyril.\n\nElle ne valida pas tout de suite. Elle posa le bulletin d’Adrien à côté de celui de Lise, bien droit, comme Jean range ses craies.\n\n— Il en reste quarante, dit le professeur d’histoire en bâillant. On ira plus vite sans moi.\n\nOn n’alla pas plus vite. On finit à onze heures. Les bulletins partiraient le lendemain, par la poste. Les autres professeurs sortirent en se plaignant de leur dos. Jean resta, et moi aussi, à moucher les mèches.\n\nJean ne disait rien. En décembre, sous le cadre de Gaspard, il avait demandé : « Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ? » Ce soir-là, j’avais cru qu’il parlait de la soupe.\n\nD’où venaient les trois coups, je le garde. Ce n’est pas à moi de le dire. Ce que j’ai vu ensuite, je vous le dis, parce que je l’ai vu. Voilà.\n\nLa directrice reprit les deux bulletins qu’elle avait mis à part. Pour ceux-là, sa plume ne s’arrêta pas au bas de la colonne des professeurs. Elle descendit un peu plus loin. Jean regardait la bougie. Personne d’autre n’était là pour voir. Moi, si.\n\nElle les a signés tout en bas de la page, là où signent les parents.",
             "court": "Trois jours après le départ, au conseil de classe, je tenais la lumière. Chaque professeur écrivait sa ligne sur chaque bulletin, et Jean, comme toujours, le dernier. Sur le bulletin d’Adrien, sa plume s’est arrêtée.\n\nPuis il a recopié, mot pour mot, la phrase de Lise à Cyril : « Il n’a pas attendu qu’on parle pour lui. » En décembre, Jean avait demandé : « Comment voulez-vous qu’on dévoile un secret qu’on ne connaît pas ? » J’avais cru qu’il parlait de la soupe. D’où venaient les trois coups, je le garde. Ce que j’ai vu, je le dis : la directrice a signé les bulletins d’Adrien et de Lise tout en bas de la page, là où signent les parents.",
             "cs": "4933.77hwn9",
-            "t": 1798299335320
+            "t": 1798538082702
           }
         ],
         "voeux": [
@@ -220982,7 +220983,9 @@
           "Au départ, Lise frappe trois coups sur la portière, trois coups répondent, elle croit que c’est la vieille ; Firmin a vu d’où.",
           "La petite règle dite en passant au chapitre 1 : au château, jamais deux enfants de la même famille ; la vraie raison du secret n’est jamais dite.",
           "Au chapitre 6, Jean dit qu’un secret, on ne le dit à personne, pas même à soi ; la phrase revient à la fin et explique, sans le dire, pourquoi Adrien et Lise ne savent rien.",
-          "On lit « Flocon », le poème de Jean, au dernier matin : à ceux que j’ai toujours vus, ceux que je n’ai jamais eus, ceux qui ne l’ont jamais su ; deux lectures, rien ne trahit le secret."
+          "On lit « Flocon », le poème de Jean, au dernier matin : à ceux que j’ai toujours vus, ceux que je n’ai jamais eus, ceux qui ne l’ont jamais su ; deux lectures, rien ne trahit le secret.",
+          "Jean et Karine se disent « tu » seulement quand ils sont rien que deux, en cachette, et « vous » devant tout le monde ; Firmin l’entend parce qu’ils ont oublié qu’il était là, et il croit à une habitude entre professeurs et directrices.",
+          "Jamais Jean et Karine avec Lise et Adrien chez la couturière, ni dans aucun moment de famille : les enfants ne peuvent pas savoir que ce sont leurs parents."
         ],
         "relu": {
           "quand": "2026-12-25T16:34:06.768Z",
@@ -221244,14 +221247,15 @@
           ],
           "manque": "Après l’aveu de Firmin, Jean ne lui adresse plus un mot ni un geste : il parle au portrait, pas à l’homme qui l’a laissé punir et qui lui pose une bougie chaque matin depuis vingt-deux ans. On attend un instant entre eux deux, au bal ou à l’aube, même muet : Jean qui prend lui-même la bougie, ou qui dit enfin « Firmin » autrement."
         },
-        "maj": "2026-12-28T01:56:43.419Z",
+        "maj": "2026-12-29T09:54:42.701Z",
         "tt": {
-          "liens": 1798416164921,
-          "secret": 1798419526380,
-          "chemin": 1798423003420,
-          "etoiles": 1798443129510,
+          "liens": 1798538082702,
+          "secret": 1798538082702,
+          "chemin": 1798538082702,
+          "etoiles": 1798538083241,
           "envies": 1798251909337,
-          "voeux": 1798300080260
+          "voeux": 1798538082702,
+          "tons": 1798537307441
         },
         "envies": "Avec les mots de Luc : « il faut que les énigmes soient en lien avec l'histoire, surtout pas des énigmes totalement détachées ».\n- Une énigme chez l'oncle Cyril, dans sa maison du moulin. C'est une pièce à dessiner : il n'est pas sorcier, mais on y sent quand même l'ambiance de sorcellerie.\n- Une énigme dans le couloir des tableaux, avec Lise.\n- Une énigme de potions, pendant le cours de potions du professeur Jean.\n- Une énigme de boules de neige, dans la bataille.\n- Éviter le professeur Jean qui rôde la nuit dans les couloirs, juste avant que Lise se fasse attraper : un petit défi où l'on se cache.\n- Retrouver ce que Jean et Adrien se sont dit derrière la vitre, le soir de la médaille : la famille reconstitue leurs phrases d'après les gestes.\n- Fouiller le grenier avec les enfants, et trouver la malle.\n- Puis d'autres idées, à toi de les trouver, aussi fortes que celles-là.",
         "etoiles": [
@@ -223083,7 +223087,7 @@
           {
             "id": "etmy6kcyah1hu",
             "n": 12,
-            "apres": "Vous avez toujours préféré.",
+            "apres": "J’ai pensé que ça devait être une habitude entre professeurs et directrices, quand il n’y a plus d’élèves pour les entendre. Et je n’ai plus bougé.",
             "titre": "La voix de l’écharpe",
             "histoire": "Jean veut qu’on enferme l’écharpe ce soir, et il ouvre son carnet pour dire pourquoi. L’écharpe fait la morte sur le bureau de la directrice. Avant de la juger, il faut savoir ce qui vient d’elle et ce qui vient d’Adrien, et au cou de qui elle était, il y a vingt-cinq ans.",
             "faire": "L’écharpe est posée sur le bureau, toute molle. Chacun a retrouvé quelque chose de l’année : le carnet noir de Jean, deux images de ce midi, ce que Bastien raconte à Paulin, ce que Lise dit à Suzon. En comparant, on comprend ce qui change dans le cou d’Adrien quand ce n’est pas lui qui parle, et on rend chaque phrase à celui ou celle qui l’a dite. Vexée d’être découverte, l’écharpe se retourne, et l’on voit enfin l’étiquette cousue à son revers. Alors on ouvre les vieux registres : quel enfant portait ce numéro-là, comment il était avant elle, et combien d’hivers elle a parlé à sa place. On trouve l’enfant sur la vieille image de classe, sans son nom. C’est l’écharpe qui le dira.",
@@ -223238,8 +223242,8 @@
             "n": 14,
             "apres": "Et moi, lequel je lui couds ?",
             "titre": "Le huitième bouton",
-            "histoire": "Il manque un bouton à la redingote de Jean depuis vingt-deux ans, et Bertille refuse de coudre n’importe lequel. Pour le retrouver parmi trois cents, il faut savoir exactement comment il était, et la seule fiche qui le dit est enfermée dans la boîte du tailleur.",
-            "faire": "Bertille a laissé tomber ses épingles, et tout le monde les ramasse. La vieille boîte du tailleur est fermée par cinq épingles à tête d’émail, qu’il faut pousser dans le bon ordre. On surprend Bertille qui parle à son aiguille, et Bastien qui s’est habillé tout de travers : l’ordre des épingles, c’est celui où l’on s’habille. La boîte s’ouvre sur la fiche de la redingote. Alors on cherche le huitième bouton : ses sept frères sur le devant de Jean, l’envers du drap, la règle à trous de Bertille, et une étoile toute neuve qui voudrait bien nous tromper. Quand on sait tout de lui, on fouille la boîte aux trois cents boutons : il n’y est pas. Karine le sort de sa poche.",
+            "histoire": "Le soir, les élèves sont au lit : c’est le tour des maîtres. Il manque un bouton à la redingote de Jean depuis vingt-deux ans, et Bertille refuse de coudre n’importe lequel. Pour le retrouver parmi trois cents, il faut savoir exactement comment il était, et la seule fiche qui le dit est enfermée dans la boîte du tailleur.",
+            "faire": "Les élèves ont essayé leurs tenues l’après-midi ; ce soir, il ne reste que les maîtres. Bertille, la lingère, a laissé tomber ses épingles, et on les ramasse avec Firmin. La vieille boîte du tailleur est fermée par cinq épingles à tête d’émail, qu’il faut pousser dans le bon ordre. On surprend Bertille qui parle à son aiguille, et l’on se souvient de Bastien, l’après-midi, habillé tout de travers : l’ordre des épingles, c’est celui où l’on s’habille. La boîte s’ouvre sur la fiche de la redingote. Alors on cherche le huitième bouton : ses sept frères sur le devant de Jean, l’envers du drap, la règle à trous de Bertille, et une étoile toute neuve qui voudrait bien nous tromper. Quand on sait tout de lui, on fouille la boîte aux trois cents boutons : il n’y est pas. Karine le sort de sa poche.",
             "quatre": [
               "témoignage de Bertille, la lingère : « On pique comme on s’habille, ma fille : ce qui touche la peau d’abord, ce qui salue les gens en dernier. L’étoile, l’étoile… Ils nous l’ont mise partout après le grand orage, il y a quinze ans. Avant, je cousais celle que les mites ont mangée, là-haut. »\ncarte de Professeur Jean : La fiche du professeur Jean, dans la pochette, avec cette phrase en plus : « Je porte la même redingote depuis le jour où je suis revenu à l’école, il y a vingt-deux ans. »",
               "image : Le bord gauche du couvercle de la boîte. Trois épingles à grosse tête d’émail. La première montre un petit chapeau. La deuxième, un gilet. La troisième, une paire de souliers.\nimage : Le mur de la salle commune, au-dessus de la cheminée. Deux bannières y sont pendues. L’une est toute propre, avec une étoile brodée. L’autre est mangée aux mites, presque grise : on y devine une boule d’or avec une longue queue de fils, comme des cheveux au vent.",
@@ -224094,12 +224098,12 @@
             {
               "nom": "En colère",
               "ton": "tranchant, blessé, contenu",
-              "texte": "J'ai passé l'automne dans les couloirs avec une lanterne. J'ai rempli un carnet. Vous m'avez regardé faire. Vous avez regardé cet enfant se taire, et au lieu d'ouvrir la bouche, vous avez ouvert une malle. Demandez à Lise ce que ça fait. Et à sa mère."
+              "texte": "J'ai passé l'automne dans les couloirs avec une lanterne. J'ai rempli un carnet. Tu m'as regardé faire. Tu as regardé cet enfant se taire, et au lieu d'ouvrir la bouche, tu as ouvert une malle. Demande à Lise ce que ça fait. Et à Suzon."
             },
             {
               "nom": "Il rit",
               "ton": "éclatant, libéré, essoufflé",
-              "texte": "Sept ? [petit rire] Un, deux, trois, quatre, cinq, six, sept. Il en manque un ! Depuis vingt-deux ans... [il s'arrête, rit] Vingt-deux ans que je compte à partir du haut ! Et vous avez touché votre clé, Karine... et pour une fois, c'était vrai !"
+              "texte": "Sept ? [petit rire] Un, deux, trois, quatre, cinq, six, sept. Il en manque un ! Depuis vingt-deux ans... [il s'arrête, rit] Vingt-deux ans que je compte, et je me trompe d'un ! Et tu as touché ta clé, Karine... et pour une fois, c'était vrai !"
             }
           ],
           "karine": [
@@ -224126,12 +224130,12 @@
             {
               "nom": "Ferme",
               "ton": "sec, protecteur, sans réplique",
-              "texte": "Non. Ce n'est pas à moi de l'enfermer, Jean. Ni à vous. C'est à lui. [pause] Adrien, prends-la. Tu choisiras. Pas ce soir. Dans une poche, elle ne t'arrive pas à l'oreille. [pause] Et que personne ne se moque de lui."
+              "texte": "Non. Ce n'est pas à moi de l'enfermer, Jean. Ni à toi. C'est à lui. [pause] Adrien, prends-la. Tu choisiras. Pas ce soir. Dans une poche, elle ne t'arrive pas à l'oreille. [pause] Et que personne ne se moque de lui."
             },
             {
               "nom": "Elle rit",
               "ton": "libérée, claire, un peu émue",
-              "texte": "Il vous manque un bouton. [pause] Pour une fois, c'était vrai ! [petit rire] Tenez, j'en ai un, je l'avais sur moi depuis le début. Je coud très mal, ne bougez pas. Voilà. [pause] Elle s'appelait Karine. Elle a mis trente ans à le dire tout haut."
+              "texte": "Il te manque un bouton. [pause] Pour une fois, c'était vrai ! [petit rire] Tiens, j'en ai un, je l'avais sur moi depuis le début. Je couds très mal, ne bouge pas. Voilà. [pause] Elle s'appelait Karine. Elle a mis trente ans à le dire tout haut."
             }
           ],
           "echarpe": [
@@ -224673,7 +224677,8 @@
             ],
             "repliques": [],
             "decor": "Le hall, déjà dessiné, à l’aube, le lendemain du bal : des rubans et des miettes sur les premières marches, la grande porte entrouverte sur un jour rose. À ajouter : en haut du mur de droite, une planche de bois sombre avec cinq sonnettes de service en laiton, de cinq tailles bien différentes (de gauche à droite : toute petite, moyenne, très grosse, petite, grosse), chacune avec un cordon qui mont",
-            "ch": 1
+            "ch": 1,
+            "fait": 1
           },
           {
             "id": "fimy5ikdhq1c4",
@@ -224961,7 +224966,8 @@
             "repliques": [],
             "decor": "Devant la porte de l’école, en plein soleil, le premier matin de septembre",
             "ch": 2,
-            "films": []
+            "films": [],
+            "fait": 1
           },
           {
             "id": "fimy6mmk0i1qp",
@@ -225271,7 +225277,8 @@
                 "fait": 1
               }
             ],
-            "decor": "Devant la porte de l’école, En plein jour, grand soleil"
+            "decor": "Devant la porte de l’école, En plein jour, grand soleil",
+            "fait": 1
           },
           {
             "id": "fimy5ikdhq3v8",
@@ -225438,7 +225445,8 @@
             "films": [],
             "gain_ok": 1,
             "gain_dit": "Les vraies craies retrouvées, Jean les recompte une à une et redresse la plus petite du bout du doigt.",
-            "gain_vu": []
+            "gain_vu": [],
+            "fait": 1
           },
           {
             "id": "fi-s-emy6nx1413cx",
@@ -225715,7 +225723,8 @@
             ],
             "gain_ok": 1,
             "gain_dit": "",
-            "gain_vu": []
+            "gain_vu": [],
+            "fait": 1
           },
           {
             "id": "fimy6qvsa56zx",
@@ -225815,7 +225824,8 @@
             "repliques": [],
             "decor": "Le réfectoire, déjà dessiné, un midi de septembre, au soleil. À ajouter : au bout de la table du milieu, côté fenêtre, le banc est plus bas d’une main : il lui manque un morceau de pied. Quatre bols de soupe sur la table, un pichet, un dessin d’enfant posé contre le pichet. Sur le bois de la table, de vieux numéros peints en blanc devant les places : 5 au milieu du banc, 2 à l’autre bout du banc,",
             "ch": 3,
-            "films": []
+            "films": [],
+            "fait": 1
           },
           {
             "id": "fi-s-emy74gex336i",
@@ -226165,7 +226175,8 @@
             ],
             "gain_ok": 1,
             "gain_dit": "Le sirop d'Adrien a pris une belle couleur ambrée, retiré du feu juste à temps.",
-            "gain_vu": []
+            "gain_vu": [],
+            "fait": 1
           },
           {
             "id": "fimy5ipxg51jw",
@@ -226521,7 +226532,8 @@
             ],
             "gain_ok": 1,
             "gain_dit": "",
-            "gain_vu": []
+            "gain_vu": [],
+            "fait": 1
           },
           {
             "id": "fimy5iv6gk5cn",
@@ -226621,7 +226633,8 @@
                 "montre": "Un bout de bougie déjà entamé, tiré d'une caisse à mèches.",
                 "dit": "Pris dans la caisse à mèches de Firmin, la nuit de la Toussaint."
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fimy5iv6gk6ls",
@@ -226834,7 +226847,8 @@
             ],
             "gain_ok": 1,
             "gain_dit": "La blague passe enfin le péage : Sire Gaspard la note six sur vingt, et le passage s'ouvre.",
-            "gain_vu": []
+            "gain_vu": [],
+            "fait": 1
           },
           {
             "id": "fimy5iv6gl2sl",
@@ -227214,7 +227228,8 @@
                 ],
                 "fait": 1
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fimy5j2ani1rm",
@@ -227265,7 +227280,8 @@
                 ],
                 "fait": 1
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fimy5j2ani73c",
@@ -227480,7 +227496,8 @@
                 ],
                 "fait": 1
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fimy5j2anjss",
@@ -227879,7 +227896,8 @@
                 ],
                 "fait": 1
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fimy5j5dsw48z",
@@ -228035,7 +228053,8 @@
                 ],
                 "fait": 1
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fimy5j5dsx7g5",
@@ -228187,7 +228206,8 @@
               }
             ],
             "ch": 7,
-            "films": []
+            "films": [],
+            "fait": 1
           },
           {
             "id": "fimy5j5dsy5n1",
@@ -228369,7 +228389,8 @@
                 ],
                 "fait": 1
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fimy5jb5by3o8",
@@ -228439,7 +228460,8 @@
                 ],
                 "fait": 1
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fimy5jb5bz2cn",
@@ -228586,7 +228608,8 @@
               }
             ],
             "ch": 8,
-            "films": []
+            "films": [],
+            "fait": 1
           },
           {
             "id": "fimy5jb5bz51t",
@@ -228859,7 +228882,8 @@
                 ],
                 "fait": 1
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fimy6srt2r29q",
@@ -229145,7 +229169,8 @@
                 ],
                 "fait": 1
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fimy6vy0s83ux",
@@ -229253,7 +229278,8 @@
             "repliques": [],
             "decor": "La salle de classe à la bougie, un soir de février, vue de la fenêtre du jardin : le bureau de Jean, une seule bougie, des copies, une feuille sous l’encrier. Dehors, le noir et la neige.",
             "ch": 9,
-            "films": []
+            "films": [],
+            "fait": 1
           },
           {
             "id": "fi-s-emy70b48s24l",
@@ -229563,7 +229589,8 @@
                 ],
                 "fait": 1
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fi-s-emy717q5422f",
@@ -229884,7 +229911,8 @@
                 ],
                 "fait": 1
               }
-            ]
+            ],
+            "fait": 1
           },
           {
             "id": "fimy6xe0bh5p8",
@@ -229993,7 +230021,8 @@
             "repliques": [],
             "decor": "Le réfectoire, un mardi d’avril sombre, la pluie aux vitres. Le grand lustre est descendu à mi-hauteur, Firmin est sur son échelle. Les cuillères sont arrêtées. Le banc qui penche est calé par un vieux grimoire.",
             "ch": 11,
-            "films": []
+            "films": [],
+            "fait": 1
           },
           {
             "id": "fi-s-emy72z22p1ym",
@@ -231912,86 +231941,99 @@
               "ou": "",
               "nom": "2. La rentrée",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "livrepage",
               "cible": [
                 2
               ],
               "prix": 0.45,
-              "faute": "le metteur en scène n’a pas rendu les pages du chapitre 2",
-              "deb": 1798339911823
+              "faute": "",
+              "deb": 1798339911823,
+              "dit": "✓ déjà faite"
             },
             {
               "id": "etmy591r1safx5g",
               "ou": "",
               "nom": "3. Les copains du réfectoire",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "livrepage",
               "cible": [
                 3
               ],
-              "prix": 0.45
+              "prix": 0.45,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy591r1sol0sr",
               "ou": "",
               "nom": "4. La première mauvaise note",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "livrepage",
               "cible": [
                 4
               ],
-              "prix": 0.45
+              "prix": 0.45,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy591r1s8a90y",
               "ou": "",
               "nom": "5. La nuit de la Toussaint",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "livrepage",
               "cible": [
                 5
               ],
-              "prix": 0.45
+              "prix": 0.45,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy591r1s27z44",
               "ou": "",
               "nom": "6. La blague que Gaspard n’a pas demandée",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "livrepage",
               "cible": [
                 6
               ],
-              "prix": 0.45
+              "prix": 0.45,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy591r1st92pz",
               "ou": "",
               "nom": "7. La première neige",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "livrepage",
               "cible": [
                 7
               ],
-              "prix": 0.45
+              "prix": 0.45,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy591r1segltg",
               "ou": "",
               "nom": "8. Noël au moulin",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "livrepage",
               "cible": [
                 8
               ],
-              "prix": 0.45
+              "prix": 0.45,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy591r1sa9hxe",
@@ -232691,33 +232733,34 @@
               "ou": "",
               "nom": "La place gardée",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5ikdhq1c4"
               ],
               "prix": 1.85,
               "faute": "",
-              "deb": 1798500032714,
+              "deb": 1798504223791,
               "duree": 1803,
               "cout": 4.697,
-              "dit": ""
+              "dit": "✓ déjà faite"
             },
             {
               "id": "etmy5jb6778pbwn",
               "ou": "",
               "nom": "Le compte du professeur",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5ikdhq3v8"
               ],
               "prix": 4.25,
-              "faute": "je n’ai pas pu lire ce que révèle la première énigme",
+              "faute": "",
               "deb": 1798389193864,
               "duree": 284,
-              "cout": 0.556
+              "cout": 0.556,
+              "dit": "✓ déjà faite"
             },
             {
               "id": "etmy5jb677p629k",
@@ -232775,186 +232818,214 @@
               "ou": "",
               "nom": "Le bout de bougie",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5iv6gk5cn"
               ],
               "prix": 0.95,
-              "faute": "l’IA n’a pas écrit les plans : Je n’ai pas pu répondre. Réessaie dans un instant.",
+              "faute": "",
               "deb": 1798389479611,
               "duree": 10,
-              "cout": 0
+              "cout": 0,
+              "dit": "✓ déjà faite"
             },
             {
               "id": "etmy5jb678li5kz",
               "ou": "",
               "nom": "Le péage de Sire Gaspard",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5iv6gk6ls"
               ],
               "prix": 4.1,
               "faute": "",
-              "deb": 1798389489671
+              "deb": 1798389489671,
+              "dit": "✓ déjà faite"
             },
             {
               "id": "etmy5jb678hvzrb",
               "ou": "",
               "nom": "La marche large",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5iv6gl2sl"
               ],
-              "prix": 2.75
+              "prix": 2.75,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5jb678190ff",
               "ou": "",
               "nom": "L’ogre de décembre",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5j2ani1rm"
               ],
-              "prix": 0.95
+              "prix": 0.95,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5jb678gvaia",
               "ou": "",
               "nom": "La lanterne qui compte ses pas",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5j2ani73c"
               ],
-              "prix": 5.16
+              "prix": 5.16,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5jb6789a0mn",
               "ou": "",
               "nom": "Quatre mille deux cent soixante-sept",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5j2anjss"
               ],
-              "prix": 3.9
+              "prix": 3.9,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5jb678e3can",
               "ou": "",
               "nom": "La grosse poule",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5j5dsw48z"
               ],
-              "prix": 1.85
+              "prix": 1.85,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5jb678b3x90",
               "ou": "",
               "nom": "La ruse du buis",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5j5dsx7g5"
               ],
-              "prix": 4.03
+              "prix": 4.03,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5jb6787js4e",
               "ou": "",
               "nom": "Le double nœud",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5j5dsy5n1"
               ],
-              "prix": 1.85
+              "prix": 1.85,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5jb678yc241",
               "ou": "",
               "nom": "Trois matins",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5jb5by3o8"
               ],
-              "prix": 0.95
+              "prix": 0.95,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5jb678fe3rb",
               "ou": "",
               "nom": "Le moulin se tait",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5jb5bz2cn"
               ],
-              "prix": 4.27
+              "prix": 4.27,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5jb678qef9g",
               "ou": "",
               "nom": "Les bras croisés",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5jb5bz51t"
               ],
-              "prix": 3.9
+              "prix": 3.9,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy62nv7cgakad",
               "ou": "",
               "nom": "Ici, il n'y a personne",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5ipxg51jw"
               ],
-              "prix": 1.85
+              "prix": 1.85,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy62nutr8brkk",
               "ou": "",
               "nom": "Le sirop de sauge",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5ipxg431e"
               ],
-              "prix": 4.15
+              "prix": 4.15,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy62nudzzi5rf",
               "ou": "",
               "nom": "Le banc qui penche",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "filel",
               "cible": [
                 "fimy5iltzprk"
               ],
-              "prix": 1.85
+              "prix": 1.85,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5jb678esumm",
@@ -233031,9 +233102,10 @@
           "quand": "2026-12-27T07:12:51.749Z",
           "annonce": 31,
           "budget": 69,
-          "vuA": 1798500032714,
-          "par": "yge0rr4b",
-          "ratees": 0
+          "vuA": 1798504223791,
+          "par": "50571l9s",
+          "ratees": 0,
+          "main": 1
         },
         {
           "blanc": true,
@@ -233045,38 +233117,43 @@
               "ou": "",
               "nom": "ch. 9, Derrière la vitre",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "livreenigme",
               "cible": [
                 "etmy3sxuca4cc"
               ],
               "prix": 0.9,
               "faute": "",
-              "deb": 1798386976210
+              "deb": 1798386976210,
+              "dit": "✓ déjà faite"
             },
             {
               "id": "etmy5z7cg23n2m6",
               "ou": "",
               "nom": "ch. 10, Ce qui soupire",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "livreenigme",
               "cible": [
                 "etmy3sxuca57q"
               ],
-              "prix": 0.9
+              "prix": 0.9,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5z7cg2l7a46",
               "ou": "",
               "nom": "ch. 11, Le double nœud",
               "demande": "x",
-              "etat": "attente",
+              "etat": "passe",
               "sorte": "livreenigme",
               "cible": [
                 "etmy3sxucajy"
               ],
-              "prix": 0.9
+              "prix": 0.9,
+              "dit": "✓ déjà faite",
+              "faute": ""
             },
             {
               "id": "etmy5z7cg2h0d5r",
@@ -236755,7 +236832,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2026-12-29T00:29:46.538Z",
+      "maj": "2026-12-29T16:21:57.079Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -343469,7 +343546,10 @@
     "g-v124434-lecons",
     "g-v124435-lecons",
     "g-v124437-lecons",
-    "g-v124439-lecons"
+    "g-v124439-lecons",
+    "g-v124440-lecons",
+    "g-v124441-lecons",
+    "g-v124442-lecons"
   ],
   "tableaux": [
     {
@@ -428584,13 +428664,8 @@
   "peintV": 1,
   "fauxV": 1,
   "croqV": 1,
-  "vAtelier": 167800,
+  "vAtelier": 168200,
   "lecons": [
-    "Une chose posée dans une pièce se photographie de près par son nom (« bougie », « miche_entamee ») ou par sa clé.",
-    "Un papier (tableau noir, carte, page de livre) garde sa vraie forme sur la page : rien de ce qui y est écrit n’est jamais coupé.",
-    "La même chose regardée par quatre téléphones : une seule image, et chacun n’y voit bien que son endroit, éclairé ; le reste est dans l’ombre. Quatre images presque pareilles, sans dire laquelle est où, ne servent à rien.",
-    "Une chose avant et après (des poids debout puis retournés, des bols qui ont glissé) se peint en deux moitiés dans UNE seule image : rien d’autre ne change de place entre les deux.",
-    "Quelqu’un qui n’a pas de dessin (un élève, une voix derrière une porte) s’entend sur la photo du lieu où il se trouve ; on ne lui invente pas un visage.",
     "Les noms posés sur les places d’un plan tiennent en trois mots : plus longs, ils se couvrent les uns les autres.",
     "Une photo posée sur une page garde sa vraie forme (large, carrée ou haute) : jamais recadrée, sinon le premier ou le dernier morceau à lire n’est plus là.",
     "Pour photographier un tout petit objet posé sur une table, l’appareil reste en dehors du meuble et on resserre l’angle ; un appareil placé au-dessus du plateau est repoussé et ne voit que le mur.",
@@ -428626,7 +428701,11 @@
     "La page « À suivre » annonce le chapitre qui vient vraiment après le dernier chapitre jouable : à changer chaque fois qu’on ajoute un chapitre.",
     "Tout le jeu avance comme le livre, films et énigmes ensemble : on découvre d’abord la chose, puis on cherche, puis quelqu’un répond. Seul un souvenir (« il y a trente ans ») se raconte quand on veut.",
     "Après le dernier indice, on peut demander la solution : chaque page d’énigme en a une, avec son explication, dite par le conteur au début du jeu, puis par un adulte de l’histoire qu’on connaît (ou par le témoin de la scène). Quand la réponse d’une énigme change, sa solution change avec elle.",
-    "Après la solution, « Visualiser la réponse » : le jeu écrit lui-même toutes les réponses de la page, puis « Continuer » mène à la suite. Personne ne reste bloqué sur une énigme ; la solution racontée et la réponse de la boîte sont donc exactement les mêmes, dans le même ordre."
+    "Après la solution, « Visualiser la réponse » : le jeu écrit lui-même toutes les réponses de la page, puis « Continuer » mène à la suite. Personne ne reste bloqué sur une énigme ; la solution racontée et la réponse de la boîte sont donc exactement les mêmes, dans le même ordre.",
+    "Des signes gravés sur une vraie image se touchent un par un, dans l’ordre (jeu « trace » avec \"image\") : leurs places sont données en % de l’image et ne bougent jamais.",
+    "Une page finie (ses films, ses boîtes, sa solution) ne se refait pas, même si elle attend encore dans une liste de travail ; un film se joue sur une seule page, celle où l’histoire en est.",
+    "Deux adultes proches (mari et femme, parents des mêmes enfants, vieux collègues) se disent « tu ». Si leur lien est un secret : « vous » devant tout le monde, « tu » seulement quand ils se croient seuls ; celui qui les entend est quelqu’un qu’ils ont oublié ou pas vu, et il se l’explique de travers, par une habitude du métier.",
+    "Avant d’écrire ou de filmer une scène : chacun a-t-il une raison ordinaire d’être là, à cette heure, avec ceux-là ? Des parents cachés ne sont jamais avec leurs enfants dans un moment de famille : les enfants ne doivent rien pouvoir deviner."
   ],
   "chapSons": [
     {
@@ -436760,7 +436839,5 @@
       "v116": true,
       "v117": true
     }
-  },
-  "partisDe": 1798504188038,
-  "partis": {}
+  }
 }
