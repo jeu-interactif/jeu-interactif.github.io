@@ -245,7 +245,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.450</p>
+<p class="ver" id="ver">V124.451</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124439"></script>
@@ -267,7 +267,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/jeux5.js?v=124347"></script>
 <script src="/moteur/jeux6.js?v=124335"></script>
 <script src="/moteur/jeux7.js?v=124335"></script>
-<script src="/moteur/jeux8.js?v=124446"></script>
+<script src="/moteur/jeux8.js?v=124451"></script>
 <script src="/moteur/jeux9.js?v=124335"></script>
 <script src="/moteur/jeux10.js?v=124439"></script>
 <script src="/moteur/jeux11.js?v=124428"></script>
@@ -275,6 +275,8 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/jeux13.js?v=124448"></script>
 <script src="/moteur/jeux14.js?v=124449"></script>
 <script src="/moteur/jeux15.js?v=124450"></script>
+<script src="/moteur/jeux16.js?v=124451"></script>
+<script src="/moteur/jeux17.js?v=124451"></script>
 <script src="/moteur/reponse.js?v=124439"></script>
 <script src="/moteur/pause.js?v=124335"></script>
 <script src="/moteur/zones.js?v=124335"></script>
@@ -424,7 +426,7 @@ function sansEnigme(){
   noeuds.forEach((o, id) => { if(enq.n.contains(o.n)){ clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); noeuds.delete(id); } });   // V37 : les blocs de l'énigme partent avec elle
   enq.n.remove(); enq = null;
 }
-function vider(){ BANDE = null; clearTimeout(tFinPage); if(window.Enigmes && Enigmes.taire) Enigmes.taire(); finirEcrire(); sansFond(); sansEnigme(); noeuds.forEach(o => { clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector('.vide'); if(v) v.remove(); }
+function vider(){ BANDE = null; clearTimeout(tFinPage); if(window.Enigmes && Enigmes.taire) Enigmes.taire(); finirEcrire(); sansFond(); sansEnigme(); noeuds.forEach(o => { clearTimeout(o.tFin); clearTimeout(o.tSon); if(o.manoir) o.manoir.arreter(); o.n.remove(); }); noeuds.clear(); const v = scene.querySelector(':scope > .vide'); if(v) v.remove(); }
 function majMicro(o, el){   // V36 (Luc, 06/12/2026 : « qu'il y ait le petit micro qui soit sur le côté ») : un texte avec une voix
   const son = el.enreg && window.Enigmes && Enigmes.sonDe ? Enigmes.sonDe((JEU.images || {})[el.enreg]) : '';   // V61 : sa voix enregistrée (un son de la galerie)
   const n = o.n, veut = !!(window.Enigmes && (son || (el.voix && Enigmes.peutParler)));
@@ -1534,7 +1536,7 @@ function rendre0(){
   const s9 = !libre && !fen ? serrer9(p, vus) : null; if(s9) bas = s9.bas; else if(!libre && !fen) (p.elements || []).forEach(el => { if(!vus.has(el.id)) return; const m = miseDe(p, el.id); if(!(m.plein && el.type === 'image')) bas = Math.max(bas, (+m.y || 0) + (+m.h || 0)); });
   scene.classList.toggle('longue', bas > 100.5); { let v = scene.querySelector(':scope > .bas-libre'); if(bas > 100.5 && JEU && JEU.visite && !edition){ if(!v){ v = document.createElement('div'); v.className = 'bas-libre'; v.style.cssText = 'position:absolute;left:0;width:1px;height:66px;pointer-events:none'; } v.style.top = bas + '%'; scene.appendChild(v); } else if(v) v.remove(); }   // V124.288 : de la place, tout en bas, pour le petit plan
   if(ecrit && !noeuds.has(ecrit)) ecrit = null;
-  let v = scene.querySelector('.vide');
+  let v = scene.querySelector(':scope > .vide');
   if(ATELIER && !vus.size){ if(!v){ v = document.createElement('div'); v.className = 'vide'; scene.appendChild(v); } v.textContent = ''; }   // une page vide : rien d'écrit (Luc, V13 : pas de textes d'explication)
   else if(v) v.remove();
   if(window.Visite && JEU) Visite.apres();
