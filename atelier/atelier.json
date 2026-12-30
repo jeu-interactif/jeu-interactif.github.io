@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-29T16:21:58.073Z",
-  "modifie": "2026-12-29T16:21:57.079Z",
+  "enregistre": "2026-12-30T01:10:24.915Z",
+  "modifie": "2026-12-30T01:10:24.084Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -103749,7 +103749,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798561315162
+        "maj": 1798593022503
       }
     },
     {
@@ -185135,7 +185135,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798538053004,
+        "maj": 1798593023396,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -236832,7 +236832,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2026-12-29T16:21:57.079Z",
+      "maj": "2026-12-30T01:10:24.084Z",
       "gens": [
         {
           "id": "g-xj-adrien",
