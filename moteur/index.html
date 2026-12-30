@@ -245,7 +245,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.452</p>
+<p class="ver" id="ver">V124.453</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124439"></script>
@@ -267,7 +267,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/jeux5.js?v=124347"></script>
 <script src="/moteur/jeux6.js?v=124335"></script>
 <script src="/moteur/jeux7.js?v=124335"></script>
-<script src="/moteur/jeux8.js?v=124451"></script>
+<script src="/moteur/jeux8.js?v=124453"></script>
 <script src="/moteur/jeux9.js?v=124335"></script>
 <script src="/moteur/jeux10.js?v=124439"></script>
 <script src="/moteur/jeux11.js?v=124428"></script>
@@ -671,12 +671,16 @@ function panoPoser(o, src, sphere, bords, indices, sauts){   // V123.16 : bords 
   i.onload = () => { ratio = i.naturalWidth / i.naturalHeight || 2; d.classList.toggle('tour', ratio >= 1.7 && !bords); if(sphere) glPret(); };
   /* V124.36 (Luc : « moi je voulais la version nette pour le téléphone ») : un 360° prend sa version nette (<nom>-hd.webp, 8192 px) partout où la carte graphique l'accepte,
      téléphone compris ; sinon (ou si elle n'existe pas) la version d'origine. */
-  let maxT = 0; try{ const g0 = document.createElement('canvas').getContext('webgl'); maxT = g0 ? g0.getParameter(g0.MAX_TEXTURE_SIZE) : 0; }catch(e){}
+  if(panoPoser.maxT == null){ panoPoser.maxT = 0; try{ const g0 = document.createElement('canvas').getContext('webgl'); if(g0){ panoPoser.maxT = g0.getParameter(g0.MAX_TEXTURE_SIZE); const x0 = g0.getExtension('WEBGL_lose_context'); if(x0) x0.loseContext(); } }catch(e){} } const maxT = panoPoser.maxT;   // V124.453 : mesuré une seule fois, et refermé
   const hdS = sphere && /\.webp$/.test(src) && !/-hd\.webp$/.test(src) && maxT >= 8192 ? src.replace(/\.webp$/, '-hd.webp') : null;
   i.onerror = () => { if(hdS && /-hd\.webp$/.test(i.src)) i.src = src; }; i.src = hdS || src;
   const norm = v => ((v % 360) + 540) % 360 - 180;
   d.__centre = () => { yaw = yw0; pitch = pt0; zoom = zm0; base = null; };   // V124.52 : « Recentrer »
-  function glPret(){ gl = d.getContext('webgl', {premultipliedAlpha: false, preserveDrawingBuffer: true}); if(!gl) return;   // V123.83 : preserveDrawingBuffer : la photo de ce qu'on voit
+  /* V124.453 : la vue 3D perdue (le navigateur n'en garde que 8 à 16) se remonte dès qu'il la rend ; en attendant, la photo à plat plutôt qu'un cadre noir */
+  if(sphere){ d.addEventListener('webglcontextlost', ev => { if(!d.isConnected) return; ev.preventDefault(); gl = null; UL = {}; d.style.opacity = 0; o.n.style.background = 'url("' + String(i.src).replace(/"/g, '%22') + '") center/cover'; }); d.addEventListener('webglcontextrestored', () => { if(!d.isConnected) return; d.style.opacity = ''; o.n.style.background = ''; UL = {}; glPret(); }); }
+  let plusTard = false;
+  function glPret(){ plusTard = !d.clientWidth && !edition && d.isConnected; if(plusTard) return;   // la part d'un autre téléphone : elle attend d'être à l'écran
+    gl = d.getContext('webgl', {premultipliedAlpha: false, preserveDrawingBuffer: true}); if(!gl) return;   // V123.83 : preserveDrawingBuffer : la photo de ce qu'on voit
     const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); return x; };
     const FRAG = (vie, po) => 'precision highp float;uniform sampler2D t;uniform vec2 r;uniform float yw,pt,fv;uniform vec3 sj[10];' + (po ? Z9.GLSL : '') + (vie ? 'uniform float tm;uniform vec3 fa[3];uniform vec3 fb[3];uniform float fh[3];uniform vec4 fc[3];uniform vec4 br[6];uniform float bq;uniform vec3 wa[4];uniform vec3 wb[4];uniform float wh[4];float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.07+vec2(3.1,1.7);a*=.5;}return s;}vec4 flam(vec2 e,float g){float y=max(e.y,0.),n=fbm(vec2(e.x*1.5+g,y*1.7-tm*1.45)),m=fbm(vec2(e.x*4.2-g,y*3.4-tm*2.7)),x=e.x+((n-.47)*1.5+(m-.47)*.7)*y*(.55+y*.6),F=0.;for(int i=0;i<5;i++){float k=float(i),c=(k-2.)*.33+.07*sin(tm*1.1+k*2.3+g),h=(.95-.20*abs(k-2.)+.13*sin(k*4.1+g*3.))*(.72+.5*ns(vec2(tm*1.9+k*7.,g+k))),w=.25+.05*sin(k*3.+g),q=(x-c)/(w*(1.-.55*min(1.,y/h)));F=max(F,(1.-y/h)*1.15-q*q*.75);}F+=(m-.5)*.55*smoothstep(.05,.5,y)*(1.-smoothstep(.45,.95,y))*smoothstep(-.20,.04,F);float a=smoothstep(.02,.34,F)*smoothstep(-.16,.03,e.y)*(1.-smoothstep(.85,1.15,y));vec3 c=mix(vec3(.80,.17,.02),vec3(1.,.47,.06),smoothstep(.06,.45,F));c=mix(c,vec3(1.,.80,.33),smoothstep(.38,.85,F));c=mix(c,vec3(1.,.95,.72),smoothstep(.8,1.2,F)*.8);return vec4(c,a*(.94-.35*y));}' : '') + 'float semelle(vec2 e){float y=e.y;float w=y<-.03?mix(.041,.028,smoothstep(-.1,-.03,y)):mix(.028,.051,smoothstep(-.03,.05,y));if(y>.055){float a=(y-.055)/.088;w*=a<1.?sqrt(1.-a*a):0.;}if(y<-.098){float b=(-.098-y)/.046;w*=b<1.?sqrt(1.-b*b):0.;}float x=e.x-.012*smoothstep(-.05,.09,y);return (1.-smoothstep(-.005,.006,abs(x)-w))*step(.001,w)*smoothstep(.002,.008,abs(y+.058));}float pas(vec2 l,float s){l/=s;float m=0.;for(int i=0;i<2;i++){float c=i==0?-1.:1.;vec2 e=vec2(l.x-c*.095,l.y-c*.085);float a=c*.14;e=vec2(e.x*cos(a)-e.y*sin(a),e.x*sin(a)+e.y*cos(a));e.x*=-c;m=max(m,semelle(e));}return m;}'
       + 'void main(){vec2 u=gl_FragCoord.xy/r*2.-1.;float k=tan(fv*.5);vec3 v=normalize(vec3(u.x*k*r.x/r.y,u.y*k,-1.));'
@@ -741,7 +745,7 @@ function panoPoser(o, src, sphere, bords, indices, sauts){   // V123.16 : bords 
     d.addEventListener('pointerup', fin); d.addEventListener('pointercancel', fin);
     d.addEventListener('wheel', ev => { if(!ici()) return; ev.preventDefault(); zoom = Math.max(1, Math.min(3, zoom * (ev.deltaY < 0 ? 1.1 : 1/1.1))); }, {passive: false}); }
   let seul4 = sphere && !edition && !voile && !nu && !matchMedia('(prefers-reduced-motion: reduce)').matches, t04 = 0; if(seul4) o.n.addEventListener('pointerdown', () => { seul4 = false; }, {capture: true, once: true});
-  const tour = () => { if(seul4 && PANO.yaw == null && !PAS && !RET){ const n4 = performance.now(); if(!t04) t04 = n4; const a4 = (n4 - t04) / 1000; yaw = yw0 + 34 * Math.sin(a4 * .15) * Math.min(1, a4 / 3); } if(!d.isConnected){ if(viv) viv.fin(); return; } if(!voile && !edition){ const R9 = d.getBoundingClientRect(); if(R9.width && (R9.bottom < -60 || R9.top > innerHeight + 60)){ if(viv) viv.loin(); requestAnimationFrame(tour); return; } } if(nu && !voile && enGrand() !== etaitGrand){ etaitGrand = enGrand(); yaw = yw0; pitch = pt0; zoom = etaitGrand ? Math.max(1, zm0 * .85) : zm0; base = glis = pince = null; doigts.clear(); }
+  const tour = () => { if(seul4 && PANO.yaw == null && !PAS && !RET){ const n4 = performance.now(); if(!t04) t04 = n4; const a4 = (n4 - t04) / 1000; yaw = yw0 + 34 * Math.sin(a4 * .15) * Math.min(1, a4 / 3); } if(!d.isConnected){ if(viv) viv.fin(); const x9 = gl && gl.getExtension('WEBGL_lose_context'); gl = null; if(x9) x9.loseContext(); return; } if(plusTard && d.clientWidth) glPret(); if(!voile && !edition){ const R9 = d.getBoundingClientRect(); if(R9.width && (R9.bottom < -60 || R9.top > innerHeight + 60)){ if(viv) viv.loin(); requestAnimationFrame(tour); return; } } if(nu && !voile && enGrand() !== etaitGrand){ etaitGrand = enGrand(); yaw = yw0; pitch = pt0; zoom = etaitGrand ? Math.max(1, zm0 * .85) : zm0; base = glis = pince = null; doigts.clear(); }
     if(PANO.yaw != null && !glis && !pince && !edition && !PAS && !RET && ici()){ if(!base) base = {a: PANO.yaw, p: PANO.pitch, yaw, pitch};   // V123.14 : la main au départ = le milieu
       const cible = base.yaw + norm(PANO.yaw - base.a), cp = Math.max(sphere ? -85 : -60, Math.min(sphere ? 85 : 60, base.pitch + PANO.pitch - base.p));
       const dy = norm(cible - yaw); if(Math.abs(dy) > .6) yaw += dy * .15;   // V123.15 : les petits tremblements ne font plus bouger la vue
