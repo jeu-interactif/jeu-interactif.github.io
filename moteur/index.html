@@ -245,17 +245,17 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.454</p>
+<p class="ver" id="ver">V124.455</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
-<script src="/moteur/enigmes.js?v=124439"></script>
+<script src="/moteur/enigmes.js?v=124455"></script>
 <script src="/moteur/sons.js?v=124335"></script>
 <script src="/moteur/parcours.js?v=124335"></script>
 <script src="/moteur/ecran.js?v=124335"></script>
 <script src="/moteur/relais.js?v=124335"></script>
 <script src="/moteur/retour.js?v=124335"></script>
 <script src="/moteur/pochette.js?v=124437"></script>
-<script src="/moteur/animatique.js?v=124454"></script>
+<script src="/moteur/animatique.js?v=124455"></script>
 <script src="/moteur/livre.js?v=124335"></script>
 <script src="/moteur/croquis.js?v=124335"></script>
 <script src="/moteur/boites.js?v=124335"></script>
@@ -352,9 +352,11 @@ function cadreSur(n, C0){ const s = n.style, E = window.Enigmes, C = C0 && E && 
 const boiteDe = W => Object.assign({x: 7, y: 24, l: 86, h: 46}, ((W && W.boite) || {})[format()] || {});
 /* V124.438 : la ponctuation française reste avec son mot (jamais un « : » seul en début de ligne) ; à l'affichage seulement : texteDe rend les espaces ordinaires quand on écrit */
 const texteVu = (p, el) => String(texteVuBrut(p, el)).replace(/ (?=[:;?!»](?:\s|[.,)]|$))/g, '\u00a0').replace(/« /g, '«\u00a0');
+function motSol9(p, el){ return !edition && el && el.type === 'touche' && el.fonction && el.fonction.type === 'indice' && enq && enq.inst && p && enq.id === p.id && enq.inst.motSol ? enq.inst.motSol() : ''; }   // V124.455 : le dernier indice donné : « La solution ? »
+function touchesSol9(){ const p = pageCourante(); if(edition || !p) return; (p.elements || []).forEach(el => { if(el.type !== 'touche' || !el.fonction || el.fonction.type !== 'indice') return; const o = noeuds.get(el.id); if(!o || !o.n.firstChild) return; const t = texteVu(p, el); if(o.texte !== t){ o.texte = t; o.n.firstChild.textContent = t; } }); }
 function texteVuBrut(p, el){   // V97 : dans une fenêtre, {n} : le numéro de l'indice ; « qui a répondu » : un exemple dans l'atelier
   if(el.tableau && p && p.type === 'ecran' && window.Ecran){ const t = Ecran.texteTableau(JEU, tableauEnCours(p)); return t || (edition || VOIRE ? el.texte || 'Le texte du tableau en cours' : ''); }   // V104 D : l'écran commun : le texte du tableau où en sont les joueurs
-  let t = el.texte || ''; if(!enFenetre(p)) return t;
+  let t = motSol9(p, el) || el.texte || ''; if(!enFenetre(p)) return t;
   if(!/carte(EnCours|Fini)$/.test(p.id || '')) t = t.replace(/\{n\}/g, String(p.n || 1));   /* V110 : la carte d'un jeu garde {n} (les étapes remplies) */
   if(el.role === 'qui' && !t.trim() && edition) t = 'Lise ✓   Paul …';
   if((el.role === 'recue' || el.role === 'refusDe') && edition) t = t.replace(/\{prenom\}/g, 'Lise');   // V98 : « … et qui » : un exemple
@@ -841,7 +843,7 @@ function porteur9(p){ const L = (p.elements || []).filter(e => !e.moment && bdDe
 const suites9 = (p, el) => !el || el.moment || edition || porteur9(p) !== el ? [] : (p.elements || []).filter(e => e.moment === 'apres' && bdDe9(e) && ici9(p, e));
 const momentLa = (p, el) => { const m = el.moment; if(!m || edition || !p) return true; if(m === 'apres') return !(bdDe9(el) && porteur9(p)); if(m === 'boite'){ const E = boitesOuvertes(); return el.momentDe ? !!E[el.momentDe] : boitesDe9(p).some(b => E[b.id]); } return m === 'fin' ? SCN.fin === p.id + '|' + el.id : true; };
 /* plusieurs scènes bout à bout : un seul film, une seule barre, une seule bande son */
-function film9(p, el, ap){ if(edition || !p) return ap; if(el.moment && el.moment !== 'apres') return muet9() && !ap.sous ? Object.assign({}, ap, {sous: true, noms: true, quand: ap.quand + 's'}) : ap; const S = suites9(p, el); if(!S.length) return ap; const L = ap.plans.slice(); S.forEach(e => { const A = bdDe9(e).apercu, d = L[L.length - 1]; L[L.length - 1] = Object.assign({}, d, {plus: (+d.plus || 0) + .7}); A.plans.forEach((q, i) => L.push(i ? q : Object.assign({}, q, {fondu: .9, ins: false, ...(e.carton && e.carton.t ? {carton: {t: String(e.carton.t).slice(0, 60), s: String(e.carton.s || '').slice(0, 80)}, pause: 1.7} : {}), du: q.du || (q.ins ? 2.2 : 0)}))); }); return Object.assign({}, ap, {plans: L, quand: [ap.quand].concat(S.map(e => bdDe9(e).apercu.quand)).join('+')}); }
+function film9(p, el, ap){ if(edition || !p) return ap; if(el.moment && el.moment !== 'apres') return muet9() && !ap.sous ? Object.assign({}, ap, {sous: true, noms: true, quand: ap.quand + 's'}) : ap; const S = suites9(p, el); if(!S.length) return ap; const L = ap.plans.slice(); S.forEach(e => { const A = bdDe9(e).apercu, d = L[L.length - 1]; L[L.length - 1] = Object.assign({}, d, {plus: (+d.plus || 0) + .7}); A.plans.forEach((q, i) => L.push(i ? q : Object.assign({}, q, {fondu: .9, ins: false, ...(e.carton && e.carton.t ? {carton: {t: String(e.carton.t).slice(0, 60), s: String(e.carton.s || '').slice(0, 80)}, pause: 2.4} : {}), du: q.du || (q.ins ? 2.2 : 0)}))); }); return Object.assign({}, ap, {plans: L, quand: [ap.quand].concat(S.map(e => bdDe9(e).apercu.quand)).join('+')}); }
 /* une scène qui se joue toute seule, en grand ; ✕ la passe */
 function scene9(p, el, apres){ const k = p.id + '|' + el.id; SCN.faites.add(k); if(el.moment === 'fin') SCN.fin = k; rendre(); const o = noeuds.get(el.id), B = o && o.vb, v = B && B.v; let fini = false, garde = 0;
   const finir = () => { if(fini) return; fini = true; clearTimeout(garde); if(o){ o.quandFerme = null; o.n.classList.remove('scn'); } if(v) try{ v.pause(); }catch(e){} if(B && B.g && B.g._met) B.g._met(false); if(el.moment === 'fin') SCN.fin = ''; apres(); };
@@ -1533,7 +1535,7 @@ function rendre0(){
   if(enig || ind) poserEnigme(p, libre);
   if(enig || ind) (p.elements || []).forEach(el => { if(el.type !== 'touche' || !el.fonction || el.fonction.type !== 'indice') return; const o = noeuds.get(el.id);   // V101 : sans indice, la touche « Un indice ? » ne se montre pas au joueur
     if(o) o.n.classList.add('indice');
-    if(o) o.n.classList.toggle('sans-indice', !edition && !!enq && !!enq.inst && !!enq.inst.aIndices && !enq.inst.aIndices()); });
+    if(o) o.n.classList.toggle('sans-indice', !edition && !!enq && !!enq.inst && !!enq.inst.aIndices && !enq.inst.aIndices()); }); touchesSol9();
   if(libre) etendre();
   if(garde && libre && enq && enq.n.scrollTop !== garde) enq.n.scrollTop = garde;
   let bas = 0;   // V43 : une page plus haute que l'écran (un espace l'a allongée, ou tout est en une colonne) : elle défile
@@ -1674,7 +1676,7 @@ const aInd = p => !!(p && p.ind && Array.isArray(p.ind.indices) && p.ind.indices
 const indRecus = pid => { const e = pochLire(), I = e.indices && typeof e.indices === 'object' ? e.indices : (e.indices = {}); return Array.isArray(I[pid]) ? I[pid] : (I[pid] = []); };
 function indDonne(pid, k, anime){ const L = indRecus(pid); if(!L.includes(k)){ L.push(k); POCH.nouv.push('i:' + pid + ':' + k); pochGarder(); majPochette(); } if(anime) pochAnime(); try{ brilleDonner(pid, k); }catch(x){} }
 function revoirIndice(f){ const p = pages().find(q => q.id === f.page), X0 = p && (p.type === 'enigme' ? p.enigme : p.ind); if(!X0) return; const X = Enigmes.normaliser(X0), W = f.k === 'sol' ? X.fenP && X.fenP.solution : (X.fenP && X.fenP.indices[f.k]) || Enigmes.fenPNeuve(X, 'indice', f.k), ov = document.createElement('div'), box = document.createElement('div'), fin = () => { ov.remove(); pochOuvrir(); };
-  if(!W) return; Enigmes.style && Enigmes.style(); ov.className = 'enq-gagne enq-indice enq-fenp ind-revu'; box.setAttribute('role', 'dialog'); ov.appendChild(box); const q9 = pageCourante(), voir9 = f.k === 'sol' && q9 && q9.id === f.page && revPeut(q9); dessinerFen(box, W, {n: f.n, cacher: voir9 ? [] : ['voir'], actions: {fermer: fin, continuer: fin, valider: fin, reponse: () => { ov.remove(); reveler(q9); }}}); if(!box.querySelector('.el.touche')) ov.addEventListener('click', fin); scene.appendChild(ov); }
+  if(!W) return; Enigmes.style && Enigmes.style(); ov.className = 'enq-gagne enq-indice enq-fenp ind-revu'; box.setAttribute('role', 'dialog'); ov.appendChild(box); const q9 = pageCourante(), voir9 = f.k === 'sol' && q9 && q9.id === f.page && revPeut(q9); dessinerFen(box, W, {n: f.n, cacher: voir9 ? ['versol'] : ['voir', 'versol'], actions: {fermer: fin, continuer: fin, valider: fin, reponse: () => { ov.remove(); reveler(q9); }}}); if(!box.querySelector('.el.touche')) ov.addEventListener('click', fin); scene.appendChild(ov); }
 function hoteEnigme(p, libre){   // la couche de l'énigme ; V37 : avec ses blocs libres, c'est la page, qui défile si elle est plus haute que l'écran
   if(enq && (enq.id !== p.id || enq.type !== p.type || enq.libre !== libre)) sansEnigme();
   if(!enq){ const n = document.createElement('div'); n.className = 'enq-hote' + (libre ? ' libre' : aInd(p) ? ' ind' : ''); scene.appendChild(n); enq = {id: p.id, type: p.type, n, inst: null, libre};
@@ -1700,7 +1702,7 @@ function poserEnigme(p, libre){
       agir({type: 'suivant'}); }};
   if(libre){ opts.libre = {}; noeuds.forEach(o => { if(o.type === 'bloc' && o.bloc && o.n.firstChild) opts.libre[o.bloc] = o.n.firstChild; }); }   // V37 : la boîte de chaque bloc montré
   opts.blocs = (p.elements || []).filter(e => e.type === 'bloc').map(e => e.bloc);   // V58 : les blocs de la page, même cachés (la page des joueurs d'avant : la question et le QR code restent dans « Les prénoms »)
-  const ind = aInd(p); if(ind) opts.libre = {}; opts.indDeja = edition ? 0 : indRecus(p.id).length; opts.quandIndice = (k, n, anime) => indDonne(p.id, k, anime); opts.solDeja = !edition && !!(pochLire().sols || {})[p.id]; opts.quandSol = () => { const e = pochLire(); e.sols = Object.assign({}, e.sols, {[p.id]: 1}); POCH.nouv.push('s:' + p.id); pochGarder(); majPochette(); pochAnime(); };   // V124.232 : un indice noté va dans la pochette de ce téléphone
+  const ind = aInd(p); if(ind) opts.libre = {}; opts.indDeja = edition ? 0 : indRecus(p.id).length; opts.quandIndice = (k, n, anime) => indDonne(p.id, k, anime); opts.quandTouche = () => setTimeout(touchesSol9, 0); opts.solDeja = !edition && !!(pochLire().sols || {})[p.id]; opts.quandSol = () => { const e = pochLire(); e.sols = Object.assign({}, e.sols, {[p.id]: 1}); POCH.nouv.push('s:' + p.id); pochGarder(); majPochette(); pochAnime(); };   // V124.232 : un indice noté va dans la pochette de ce téléphone
   opts.peutReveler = () => { const q = pageCourante(); return !!q && q.id === p.id && revPeut(q); }; opts.revele = () => { const q = pageCourante(); return !!q && q.id === p.id && !revPeut(q); }; opts.reveler = () => { const q = pageCourante(); if(!q || q.id !== p.id) return true; if(p.type === 'enigme' && !boitesDe9(q).length) return false; reveler(q); return true; };   // V124.439
   opts.toucheIndice = (p.elements || []).some(e => e.type === 'touche' && e.fonction && e.fonction.type === 'indice');   // V101 : la touche « Un indice ? » est une touche de la page
   opts.dessinerFen = dessinerFen;   // V97 : les fenêtres du jeu, dessinées comme des pages
@@ -1739,7 +1741,7 @@ function dessinerFen(box, W, x){
     if(el.type === 'touche'){ const a = (el.fonction && el.fonction.type === 'fenetre' && el.fonction.action) || 'fermer'; o.n.dataset.action = a;
       o.n.addEventListener('click', ev => { ev.stopPropagation(); const A = x.actions || {}; sonTouche(el); if(a === 'rien') return; (A[a] || A.fermer || (() => {}))(ev.currentTarget); }); }
   });
-  if((x.cacher || []).includes('voir')){ const k = box.querySelector('.r-ok'); if(k) k.style.left = (100 - parseFloat(k.style.width)) / 2 + '%'; }   // V124.439 : seule, elle revient au milieu
+  if((x.cacher || []).some(c => (c === 'voir' || c === 'versol') && (W.elements || []).some(e => e.role === c))){ const k = box.querySelector('.r-ok'); if(k) k.style.left = (100 - parseFloat(k.style.width)) / 2 + '%'; }   // V124.439 : seule, elle revient au milieu
   return box;
 }
 /* ---------- la chronologie (V21, Luc : « le fond arrive au temps 0, dès que la page s'ouvre […] l'image 2 secondes après […] on sait à quel moment ça termine ») ----------

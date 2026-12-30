@@ -300,7 +300,7 @@ const normMessages = m => { const x = m && typeof m === 'object' ? m : {}; retur
 const VOTE0 = {question: 'Un des joueurs réclame un indice. Êtes-vous d’accord ?', oui: 'Oui', non: 'Non', attente: 'On attend l’accord des autres…',
   refus: 'Pas d’indice pour l’instant.', refusDe: '{prenom} n’est pas d’accord.', titre: 'Indice {n}', note: 'C’est noté',
   delai: 'Pas de réponse de {prenom} : on continue sans lui.', plus: 'Tu as déjà tous les indices de cette page : ils sont dans ta pochette.',
-  refusSol: 'Pas de solution pour l’instant : on cherche encore.', suite: 'Continuer'};   // V124.439 : suite : la touche, quand le jeu a posé les réponses   // V124.437 : la solution, après le dernier indice
+  refusSol: 'Pas de solution pour l’instant : on cherche encore.', suite: 'Continuer', versSol: 'Voir la solution', toucheSol: 'La solution ?'};   // V124.455 : la touche du dernier indice, et celle de la page quand il n'y a plus d'indices   // V124.439 : suite : la touche, quand le jeu a posé les réponses   // V124.437 : la solution, après le dernier indice
      // V106 : au bout de 60 s, celui qui ne répond pas ne compte plus
 const DELAI_VOTE = 60;   // V106 : secondes
 const normVote = v => { const x = v && typeof v === 'object' ? v : {}, o = {}; Object.keys(VOTE0).forEach(k => { o[k] = typeof x[k] === 'string' ? x[k] : VOTE0[k]; }); return o; };
@@ -375,11 +375,24 @@ function normW(w0){
     sons: (Array.isArray(c.sons) ? c.sons : []).filter(s => s && typeof s === 'object').slice(0, 4)};
   if(c.cadre && typeof c.cadre === 'object'){ const k = normCadre(c.cadre); if(Object.keys(k).length) o.cadre = k; }   // V101 : son cadre
   if(c.voir) o.voir = true;   // V124.439
+  if(c.versol) o.versol = true;   // V124.455
   if(c.zone){ o.zone = true; o.boite = {tel: Object.assign({}, ZONE0), pc: Object.assign({}, ZONE0)}; return o; }   // V98 : une zone : la place de son bloc, sans fond imposé
   if(!o.fonds.length) o.fonds = [{id: o.id + '-f', nom: '', couleur: '#13221e', image: ''}];
   return o;
 }
-function normFenP(x){ const z = objet(x), o = {}; FENP_CLES.forEach(k => { o[k] = normW(z[k]); }); if(o.solution) solTouches(o.solution); o.indices = (Array.isArray(z.indices) ? z.indices : []).slice(0, 12).map(normW);
+/* V124.455 (Luc, 30/12) : dans la fenêtre du DERNIER indice, « Voir la solution » à côté de « C'est noté ». Ajoutée une fois (W.versol le retient : supprimée par Luc, elle ne revient pas) ;
+   un indice de plus : elle passe au nouveau dernier, avec son texte. « C'est noté », à sa place d'origine, se serre à gauche */
+const VSOL_T = {tel: {ok: {x: 4, l: 40}, vers: {x: 47, l: 49}}, pc: {ok: {x: 10, l: 36}, vers: {x: 49, l: 41}}};
+function indSolTouche(L, mot){ if(!Array.isArray(L) || !L.length) return L; const pres = (a, b) => Math.abs((+a || 0) - b) < .6, der = L.length - 1, trouve = (W, q) => W && Array.isArray(W.elements) ? W.elements.find(y => y.role === q) : null; let t = '';
+  L.forEach((W, k) => { if(!W || k === der) return; const v = trouve(W, 'versol'), ok = trouve(W, 'ok'); if(v){ t = t || txt(v.texte); W.elements.splice(W.elements.indexOf(v), 1); }
+    if(v || W.versol) ['tel', 'pc'].forEach(f => { const M = objet((W.mises || {})[f]), m = ok && M[ok.id], z = VSOL_T[f].ok; if(v) delete M[v.id]; if(m && pres(m.x, z.x) && pres(m.l, z.l)) Object.assign(m, {x: 26, l: 48}); }); delete W.versol; });
+  const W = L[der]; if(!W || !Array.isArray(W.elements)) return L; const ok = trouve(W, 'ok'); let v = trouve(W, 'versol');
+  if(!v){ if(W.versol || !ok) return L; v = Object.assign({}, ok, {id: W.id + '-es', texte: t || mot || VOTE0.versSol, role: 'versol', fonction: {type: 'fenetre', action: 'solution'}}); W.elements.push(v); }
+  W.versol = true; W.mises = W.mises || {};
+  ['tel', 'pc'].forEach(f => { const M = W.mises[f] = W.mises[f] || {}, m = ok && M[ok.id], z = VSOL_T[f], n = M[v.id]; if(!m){ if(!n) M[v.id] = {x: 26, y: 84, l: 48, h: 11, z: 0, taille: f === 'pc' ? 18 : 16}; return; }
+    if(pres(m.x, 26) && pres(m.l, 48)){ Object.assign(m, z.ok); M[v.id] = Object.assign({}, m, z.vers); } else if(!n){ const y = (+m.y || 0) + (+m.h || 11) + 1.5; M[v.id] = Object.assign({}, m, {y: y + (+m.h || 11) <= 99 ? y : Math.max(1, (+m.y || 0) - (+m.h || 11) - 1.5)}); } });
+  return L; }
+function normFenP(x, mot){ const z = objet(x), o = {}; FENP_CLES.forEach(k => { o[k] = normW(z[k]); }); if(o.solution) solTouches(o.solution); o.indices = (Array.isArray(z.indices) ? z.indices : []).slice(0, 12).map(normW); indSolTouche(o.indices, mot);
   o.zones = {}; Object.entries(objet(z.zones)).forEach(([b, W]) => { if(/^[\w-]{1,30}$/.test(b) && W && typeof W === 'object') o.zones[b] = normW(Object.assign({}, W, {zone: true})); });   // V98
   return o; }
 /* V124.232 (Luc, 22/12 : « les indices » sur n'importe quel tableau) : la partie « indices » d'une énigme, seule (p.ind) */
@@ -393,6 +406,7 @@ function deriverFenP(o){   // l'énigme garde le texte de ce qui est dans ses fe
   F.indices.forEach((W, k) => { const t = roleT(W, 'texte'); if(W && t !== null && k < o.indices.length) o.indices[k] = t; });
   if(o.pieges){ const t = roleT(F.pieges, 'texte'); if(t !== null) o.pieges.annonce = t; }   // V101 : l'annonce des pièges, dans sa fenêtre
   mettre(o.vote, 'refus', roleT(F.refus, 'refus')); mettre(o.vote, 'refusDe', roleT(F.refus, 'refusDe'));   // V98
+  mettre(o.vote, 'versSol', roleT(F.indices[F.indices.length - 1] || null, 'versol'));   // V124.455
   if(F.zones && F.zones.indices){ const t = roleT(F.zones.indices, 'indice'); if(t !== null && t.trim()) o.indiceBouton = t; }   // V98 : la touche « Un indice ? »
   mettre(o.vote, 'question', roleT(F.autres, 'titre')); mettre(o.vote, 'oui', roleT(F.autres, 'oui')); mettre(o.vote, 'non', roleT(F.autres, 'non')); mettre(o.vote, 'attente', roleT(F.demande, 'titre'));
   if(!o.reponse) return;
@@ -731,7 +745,7 @@ function normaliser(x0){
   if(o.plus.reponses.length && o.reponse){ const rx = x.reponse && typeof x.reponse === 'object' ? x.reponse : {}; Object.keys(ATTENTE).forEach(k => { if(typeof o.reponse[k] !== 'string') o.reponse[k] = typeof rx[k] === 'string' ? rx[k] : ATTENTE[k]; }); if(o.reponse.attente === ATTENTE_V0 || o.reponse.attente === 'Bravo ! Encore {n} à trouver.') o.reponse.attente = ATTENTE.attente;   /* V118 : ce qui est écrit dans l'atelier est gardé (une réponse simple le perdait) */
     const r = x.reponse && typeof x.reponse === 'object' ? x.reponse : {}; o.reponse.ensemble = r.ensemble === 'chacune' ? 'chacune' : r.ensemble === 'cadenas' ? 'cadenas' : 'toutes';   // V122 : le cadenas   // V106 ; V118.4 (Luc : « il les fallait en même temps ») : par défaut, toutes vérifiées ensemble
     Object.keys(MULTI0).forEach(k => { o.reponse[k] = typeof r[k] === 'string' ? r[k] : MULTI0[k]; }); }
-  if(x.fenP && typeof x.fenP === 'object'){ o.fenP = normFenP(x.fenP); deriverFenP(o); }   // V97 : les fenêtres, des petites pages
+  if(x.fenP && typeof x.fenP === 'object'){ o.fenP = normFenP(x.fenP, txt(objet(x.vote).versSol)); deriverFenP(o); }   // V97 : les fenêtres, des petites pages
   if(x.pochette && typeof x.pochette === 'object'){ const c = x.pochette; o.pochette = {on: c.on !== false, texte: txt(c.texte), image: txt(c.image), valeur: txt(c.valeur), prend: txt(c.prend)}; }   // V109 (point 20) : ce qu'elle apporte à la pochette
   if(x.finale && typeof x.finale === 'object') o.finale = {auto: x.finale.auto !== false};   // V109 (point 20) : l'énigme finale (sa réponse se calcule avec la pochette)
   return o;
@@ -2999,7 +3013,9 @@ function rendre(hote, data0, opts0){
   const solPlein = () => { const W = O.dessinerFen && X.fenP && X.fenP.solution; return !!(W && W.elements.some(e => (e.type === 'texte' && (e.role === 'texte' || e.role === 'explique') && txt(e.texte).trim()) || (e.type === 'image' && e.role !== 'portrait' && (e.image || e.presente || e.photo360)))); };
   const solNue = () => !solPlein() && !S.fin && !!(O.peutReveler && O.peutReveler());   // V124.439 : pas de solution écrite : on peut quand même voir la réponse, et passer à la suite
   const estSol = n => n > 0 && n >= indicesL().length && (solPlein() || solNue());
-  function fenSolution(calme){ const W = X.fenP && X.fenP.solution, M = X.messages.indice; if(!solPlein()){ if(!calme && !O.edition && solNue()){ hote.querySelectorAll('.enq-gagne.enq-vote, .enq-gagne.enq-indice').forEach(x => x.remove()); if(!O.reveler() && X.reponse) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); } return; } if(!W || !O.dessinerFen) return;
+  const motSol = () => !O.edition && !S.fin && estSol(S.ind) ? String(X.vote.toucheSol || '').trim() : '';   // V124.455 : ce que dit la touche « Un indice ? » quand il n'y a plus d'indices
+  function noterOuvert(){ if(!O.edition) hote.querySelectorAll('.enq-gagne.enq-indice').forEach(x => { const f = x._noter; x._noter = null; if(f) f(); }); }   // V124.455
+  function fenSolution(calme){ if(!calme) noterOuvert(); const W = X.fenP && X.fenP.solution, M = X.messages.indice; if(!solPlein()){ if(!calme && !O.edition && solNue()){ hote.querySelectorAll('.enq-gagne.enq-vote, .enq-gagne.enq-indice').forEach(x => x.remove()); if(!O.reveler() && X.reponse) gagne(X.reponse.gagneTitre, X.reponse.gagneTexte); } return; } if(!W || !O.dessinerFen) return;
     if(!calme){ if(M.son === 'petit') son('indice'); else if(M.son === 'voix') dire(['titre', 'texte', 'explique'].map(k => roleT(W, k) || '').filter(t => t.trim()).join('. '), M.timbre); if(M.vibrer) vib(40); }
     hote.querySelectorAll('.enq-gagne.enq-vote, .enq-gagne.enq-indice').forEach(x => x.remove()); const ov = document.createElement('div'); ov.className = 'enq-gagne enq-indice enq-fenp enq-sol';
     const f = () => { if(M.son === 'voix') taire(); ov.remove(); if(calme || O.edition) return; if(!S.solVu){ S.solVu = true; if(O.quandSol) try{ O.quandSol(); }catch(e){} } };
@@ -3041,6 +3057,7 @@ function rendre(hote, data0, opts0){
       h.appendChild(s.n); }));
   }
   function poserIndices(neuf){   // les indices déjà donnés, en bas de leur bloc (le dernier s'éclaire un instant)
+    if(O.quandTouche) try{ O.quandTouche(); }catch(e){}   // V124.455
     const hi = $r('.hints'); if(!hi) return; hi.innerHTML = '';
     const l = indicesL();
     l.slice(0, S.ind).forEach(([t, k], i) => { const p = document.createElement('p'); p.className = 'note' + (neuf && i === S.ind - 1 ? ' neuf' : ''); p.dataset.zk = 'indices.' + k; p.textContent = 'Indice ' + (i + 1) + (t.trim() ? ' : ' + t : '');
@@ -3048,7 +3065,7 @@ function rendre(hote, data0, opts0){
       if(m && m.type === 'video'){ const b = document.createElement('button'); b.type = 'button'; b.className = 'note-vid'; b.textContent = '▶'; b.setAttribute('aria-label', 'Revoir la vidéo de l’indice ' + (i + 1)); b.onclick = () => { taire(); voirVideo(m, ''); }; p.appendChild(b); }
       else if(m){ const g = document.createElement('img'); g.className = 'note-im'; g.alt = ''; g.src = m.src; g.onclick = () => voirVideo(m, ''); p.appendChild(g); }
       hi.appendChild(p); });
-    const b = $r('.indice'); if(b) b.hidden = S.ind >= l.length && !solPlein() && !solNue();
+    const b = $r('.indice'); if(b){ b.hidden = S.ind >= l.length && !solPlein() && !solNue(); if(!O.edition) b.textContent = motSol() || X.indiceBouton; }
     if(neuf && hi.lastElementChild) hi.lastElementChild.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'});
   }
   function fenetre(cls, M, html, F, cle, fermer, propre){   // V95 : F : « La fenêtre » (son fond, ses éléments) ; cle : qui la règle dans l'atelier
@@ -3071,7 +3088,7 @@ function rendre(hote, data0, opts0){
     b.addEventListener('click', ev => { ev.stopPropagation(); if(on){ taire(); fin(); return; } on = true; b.setAttribute('aria-pressed', 'true'); b.textContent = '■ ' + s.bouton;
       ecouterEnreg(image(s.enreg), s.texte, s.voix, fin); });
     const obs = new MutationObserver(() => { if(!b.isConnected){ obs.disconnect(); if(on) taire(); } }); obs.observe(hote, {childList: true, subtree: true}); }
-  function fenIndice(k, n, calme){   // V95 : l'indice k (son rang dans l'atelier), le n-ième donné : son texte, son image ou sa vidéo, dans sa fenêtre
+  function fenIndice(k, n, calme){ if(!calme) noterOuvert();   // V95 : l'indice k (son rang dans l'atelier), le n-ième donné : son texte, son image ou sa vidéo, dans sa fenêtre
     const M = X.messages.indice, titre = vt('titre', {n: n + 1}), t = String(X.indices[k] || ''), m = indMedia(k);
     const med = !m ? '' : m.apercu && window.Animatique ? apHtml(m, 'fen-media') : m.type === 'video' ? `<video class="fen-media" controls playsinline preload="auto"${m.affiche ? ` poster="${esc(m.affiche)}"` : ''} src="${esc(m.src)}"></video>` : `<img class="fen-media" alt="" src="${esc(m.src)}" draggable="false">`;
     let ov = null;
@@ -3080,25 +3097,25 @@ function rendre(hote, data0, opts0){
       const tt = (roleT(W, 'titre') || '').replace(/\{n\}/g, n + 1);
       if(!calme){ if(M.son === 'petit') son('indice'); else if(M.son === 'voix') dire([tt, t].filter(x => String(x).trim()).join('. '), M.timbre); if(M.vibrer) vib(40); }
       hote.querySelectorAll('.enq-gagne.enq-vote, .enq-gagne.enq-indice').forEach(x => x.remove());
-      ov = document.createElement('div'); ov.className = 'enq-gagne enq-indice enq-fenp';
-      const fermerW = () => { if(M.son === 'voix') taire(); ov.remove(); if(calme || O.edition) return; const av = S.ind; S.ind = Math.max(S.ind, n + 1); poserIndices(S.ind > av); donneInd(k, n); };
-      const box = fenPOuvrir(ov, W, O, {n: n + 1, chrono: !calme, actions: {fermer: fermerW, continuer: fermerW, valider: fermerW}}); hote.appendChild(ov); ecouteInd(box, k);
+      ov = document.createElement('div'); ov.className = 'enq-gagne enq-indice enq-fenp'; if(!calme) ov._noter = () => fermerW();
+      const fermerS = suite => { if(M.son === 'voix') taire(); ov.remove(); if(calme || O.edition) return; const av = S.ind; S.ind = Math.max(S.ind, n + 1); poserIndices(S.ind > av); donneInd(k, n, suite); }, fermerW = () => fermerS(), versS = !calme && !O.edition && estSol(n + 1);   // V124.455
+      const box = fenPOuvrir(ov, W, O, {n: n + 1, chrono: !calme, cacher: O.edition || versS ? [] : ['versol'], actions: {fermer: fermerW, continuer: fermerW, valider: fermerW, solution: () => fermerS(demanderIndice)}}); hote.appendChild(ov); ecouteInd(box, k);
       if(!calme) setTimeout(() => { const b = box.querySelector('.r-ok') || box.querySelector('.el.touche'); if(b && b.isConnected) b.focus({preventScroll: true}); }, 30);
       return; }
     if(!calme){ if(M.son === 'petit') son('indice'); else if(M.son === 'voix') dire([titre, t].filter(x => String(x).trim()).join('. '), M.timbre); if(M.vibrer) vib(40); }
-    const fermer = () => { if(M.son === 'voix') taire(); const v = ov && ov.querySelector('video.fen-media'); if(v) try{ v.pause(); }catch(er){} if(ov) ov.remove(); if(calme || O.edition) return; const av = S.ind; S.ind = Math.max(S.ind, n + 1); poserIndices(S.ind > av); donneInd(k, n); };
-    ov = fenetre('enq-indice', M, `${titre.trim() ? `<h2${zk('vote.titre')}>${esc(titre)}</h2>` : ''}${med}${indSon(k) ? '<p class="ind-ec-ici"></p>' : ''}${t.trim() || (O.edition && !m) ? `<p${zk('indices.' + k)}>${esc(t)}</p>` : ''}<button class="btn note-ok" type="button"${zk('vote.note')}>${esc(X.vote.note)}</button>`,
+    const versS = !calme && !O.edition && estSol(n + 1), fermerS = suite => { if(M.son === 'voix') taire(); const v = ov && ov.querySelector('video.fen-media'); if(v) try{ v.pause(); }catch(er){} if(ov) ov.remove(); if(calme || O.edition) return; const av = S.ind; S.ind = Math.max(S.ind, n + 1); poserIndices(S.ind > av); donneInd(k, n, suite); }, fermer = () => fermerS();
+    ov = fenetre('enq-indice', M, `${titre.trim() ? `<h2${zk('vote.titre')}>${esc(titre)}</h2>` : ''}${med}${indSon(k) ? '<p class="ind-ec-ici"></p>' : ''}${t.trim() || (O.edition && !m) ? `<p${zk('indices.' + k)}>${esc(t)}</p>` : ''}<button class="btn note-ok" type="button"${zk('vote.note')}>${esc(X.vote.note)}</button>${versS ? `<button class="btn ghost note-sol" type="button"${zk('vote.versSol')}>${esc(X.vote.versSol)}</button>` : ''}`,
       fenDe(X.fenetres.indice, indF(k).fen), 'indice', fermer, 'i' + k);
-    ov.querySelector('.note-ok').onclick = fermer; ecouteInd(ov, k);   // V118.1
+    ov.querySelector('.note-ok').onclick = fermer; { const s9 = ov.querySelector('.note-sol'); if(s9) s9.onclick = () => fermerS(demanderIndice); } ecouteInd(ov, k);   // V118.1
     if(!calme) setTimeout(() => { const b = ov.querySelector('.note-ok'); if(b && b.isConnected) b.focus({preventScroll: true}); }, 30);
   }
   /* V124.232 (Luc : « quand les gens diront « c'est noté », on pourrait même lancer une vidéo d'un des personnages qui dit […] cet indice sera rangé dans votre pochette ») */
-  function donneInd(k, n){ const W = X.indNote && O.dessinerFen && X.fenP && X.fenP.note; if(O.quandIndice) try{ O.quandIndice(k, n, !W); }catch(e){} if(!W) return;
-    const ov = document.createElement('div'); ov.className = 'enq-gagne enq-indice enq-fenp enq-note'; let fini = false, t = 0; const f = () => { if(fini) return; fini = true; clearTimeout(t); ov.remove(); if(O.quandIndice) try{ O.quandIndice(k, n, true); }catch(e){} };
+  function donneInd(k, n, suite){ const W = X.indNote && O.dessinerFen && X.fenP && X.fenP.note; if(O.quandIndice) try{ O.quandIndice(k, n, !W); }catch(e){} if(!W){ if(suite) suite(); return; }
+    const ov = document.createElement('div'); ov.className = 'enq-gagne enq-indice enq-fenp enq-note'; let fini = false, t = 0; const f = () => { if(fini) return; fini = true; clearTimeout(t); ov.remove(); if(O.quandIndice) try{ O.quandIndice(k, n, true); }catch(e){} if(suite) suite(); };
     const box = fenPOuvrir(ov, W, O, {n: n + 1, chrono: true, actions: {fermer: f, continuer: f, valider: f}}); hote.appendChild(ov); const V = box.querySelectorAll('video, .anim-bd'); V.forEach(v => v.addEventListener('ended', () => { t = setTimeout(f, 900); }));   // la vidéo finie : la fenêtre se ferme toute seule
     if(!box.querySelector('.el.touche')){ ov.addEventListener('click', f); if(!V.length) t = setTimeout(f, 5000); } }
   function fenetreVote(){
-    const v = VO; if(!v) return;
+    const v = VO; if(!v) return; if(!v.calme) noterOuvert();   // V124.455
     const M = X.messages.vote, fait = v.votes[v.moi] === true && !v.local && !v.calme;   // ce téléphone a dit oui (ou il a demandé) : il attend les autres
     let h = fait ? `<h2${zk('vote.attente')}>${esc(X.vote.attente)}</h2>`
       : `<h2${zk('vote.question')}>${esc(X.vote.question)}</h2><div class="rang"><button class="btn oui" type="button"${zk('vote.oui')}>${esc(X.vote.oui)}</button><button class="btn non" type="button"${zk('vote.non')}>${esc(X.vote.non)}</button></div>`;
@@ -3524,7 +3541,7 @@ function rendre(hote, data0, opts0){
   return {
     maj(d, o){ X = normaliser(d); if(o) O = o; Object.keys(FW).forEach(k => delete FW[k]); remettre(); tout(); },
     indice(){ if(!S.fin) demanderIndice(); },   // V101 : la touche « Un indice ? » de la page
-    aIndices(){ return X.indices.some((s, k) => indPlein(k)); },
+    aIndices(){ return X.indices.some((s, k) => indPlein(k)); }, motSol(){ return motSol(); },
     choisir(id){ if(boites()) return; choisi = id || ''; racine.querySelectorAll('.enq-b').forEach(x => x.classList.toggle('choisi', x.dataset.b === choisi));
       const b = choisi && racine.querySelector(`.enq-b[data-b="${choisi}"]`); if(b) b.scrollIntoView({behavior: MOINS ? 'auto' : 'smooth', block: 'nearest'}); },
     solution(on){ sol = !!on && X.modele === 'plan'; S.pion = null; tout(); if(sol){ const pl = $r('.plan'); if(pl) pl.scrollIntoView({block: 'nearest'}); } },
@@ -4130,6 +4147,6 @@ function rejouer(inst, page, reps, sts){ if(!inst || typeof inst.geste !== 'func
   const E = sts && typeof sts === 'object' && sts[page] && typeof sts[page] === 'object' ? sts[page] : {};
   Object.keys(E).forEach(k => { const g = E[k]; if(g && typeof g === 'object') try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} });
   const L = reps && Array.isArray(reps[page]) ? reps[page] : []; L.forEach(g => { try{ inst.geste({t: 'geste', page, g, moi: +g.moi || 0, rejoue: true}); }catch(e){} }); }
-window.Enigmes = {solTouches, SOL_T, normInd, VOTE0, ouvrirMalle, MALLE_SVG, normCode, normCleV, cleVideo, cleSVG, texteCode, glypheC, lettreC, CLAVIER_C, POS_CLE, TAILLE_CLE, normCoupe, LARG_FC, PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 116, apPoser, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
+window.Enigmes = {solTouches, SOL_T, indSolTouche, normInd, VOTE0, ouvrirMalle, MALLE_SVG, normCode, normCleV, cleVideo, cleSVG, texteCode, glypheC, lettreC, CLAVIER_C, POS_CLE, TAILLE_CLE, normCoupe, LARG_FC, PARTAGE, PARTAGES, SABLIER0, AGE_CHRONO, rejouer, SYMBOLES_M, SYM_M, COUL_M, DESSINS_M, MAXI_M, MAXI_PA, MAXI_Z, MAXI_SERIE, DESSINS_P, AVANCE_S, COINS_BD, RESTE0, normAppel, ENSEMBLE, MULTI0, MAXI_CODE, juste, DELAI_VOTE, oublierPieges, ANNONCE_P0, normCadre, COINS_C, ASTUCES0, TYPES_ENQ, TYPES_SOUS, sousNeuve, zoneNeuve, fenPEnvoi, allureT, normToucheE, T_ENV0, version: 116, apPoser, fenPNeuve, normW, normFenP, FENP_CLES, REGLES0, normReglesR, normListe, normRepart, normRep, repA, telIci, REGLES_D, TEXTE_R, N_R, TEMPS_R, ROLES_D, regle0, texteR, normRegles, sureR, PIEGES, PIEGES_P, ANNONCE_P, sorteP, nomP, normPieges, SORTES_C, SERIE0, ATTENTE, nouvelleSerie, MODES_O, QO, aideO, AIDES_O, numeroter, NEUFS, normBS, normBV, MAXI_V, VARS, normPlus, versions, EFFETS, FX_GROUPES, FX_P, normEffet, animerEffet, dureeEffet, VOTE0, normVote, pieceDe, OBJETS, MODELES, MODELE_NOMS, CLAVIERS, SORTES_O, MAXI_C, MAXI_O, SORTES_G, MINI_G, MAXI_G, GRILLE_RONDE, GRILLE_DALLES, normGrille, rondeG, vueG, voisinsG, sautsG, resoudreGrille, POUR, POUR_NOMS, POUR0, repartir, voisin, CADRE0, cadre0, NOMS, BLOCS, PNOMS, PBLOCS, COULEURS, PIECES, MAXI_P, MAXI_H, modele, typeDe, normaliser, manque, images, normParam, PARAM0, rendre, parametrage,
   VOIX, peutParler, dire, taire, pourDire, MICRO, jouerSon, ecouter: ecouterEnreg, sonDe, personnages, normPersos, PERSOS0, normMessages, MSG0, FNOMS, FBLOCS, voirVideo, voirGrand, fermerGrand, FEN_TYPES, FEN_EL0, FEN_MSG, placeFen, normFenEl, normFenetre, fenDe, fenVide, normIndiceF, ENVOI0, normEnvoi, imagesFen, poserFen, autresTels, menuEnvoi, motEnvoi, videoRecue, ecranLa, ECRAN_TEL, style, PARTS_F, PNOMS_F, CARTE0, normCarte, carteDe};
 })();
