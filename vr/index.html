@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Le château des sorciers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant Garamond",Georgia,serif;color:#f0e2c0;overscroll-behavior:none}
+#toile{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#noir{position:fixed;inset:0;background:#000;pointer-events:none;opacity:1}
+#dit{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translate(-50%,12px);padding:9px 26px 11px;background:linear-gradient(#f0e2c0,#d9c493);color:#3a2415;border:1px solid #7c5a34;border-radius:14px;font:600 19px Cinzel,Georgia,serif;opacity:0;transition:.5s;pointer-events:none;text-align:center;max-width:92vw}
+#dit.la{opacity:1;transform:translate(-50%,0)}
+#cpt{position:fixed;left:10px;top:10px;font:13px system-ui;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.rond{position:fixed;top:max(12px,env(safe-area-inset-top));border:1px solid #7c5a34;background:linear-gradient(#f0e2c0,#d9c493);color:#3a2415;border-radius:14px;height:44px;padding:0 16px;font:600 19px "Cormorant Garamond",Georgia,serif;cursor:pointer}
+#menu{right:12px}#entrer2{right:112px}
+[hidden]{display:none!important}
+#seuil{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%,rgba(20,12,6,.35),rgba(8,5,3,.86));transition:opacity .8s}
+#seuil.parti{opacity:0;pointer-events:none}
+#seuil h1{font:600 clamp(30px,6.4vw,58px)/1.1 Cinzel,Georgia,serif;color:#f4e7c8;text-shadow:0 2px 18px #000}
+#seuil p{font-size:clamp(18px,2.4vw,23px);max-width:34em;color:#e3d2ab;text-shadow:0 1px 8px #000}
+#seuil button{border:1px solid #8d6a3c;border-radius:16px;padding:13px 34px 15px;font:600 22px "Cormorant Garamond",Georgia,serif;cursor:pointer;background:rgba(20,12,6,.55);color:#f0e2c0;opacity:.35;pointer-events:none;transition:.6s}
+#seuil.pret button{opacity:1;pointer-events:auto}
+#seuil #entrer{background:#7a2320;border-color:#a8584c;font-size:26px}
+#seuil small{color:#bfa980;font-size:16px}
+#seuil.pret .attente{display:none}
+#livre{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.55);padding:12px}
+#livre.la{display:flex}
+.page{width:min(760px,100%);max-height:min(860px,100%);display:flex;flex-direction:column;background:linear-gradient(90deg,#e3d1a7,#f1e5c6 8%,#f1e5c6 92%,#d9c493);color:#3a2415;border:6px solid #4a2b1c;border-radius:14px;box-shadow:0 18px 60px #000}
+.page header{display:flex;gap:6px;padding:12px 14px 8px;flex-wrap:wrap}
+.page .corps{overflow-y:auto;padding:4px 22px 22px;scrollbar-width:none}.page .corps::-webkit-scrollbar{display:none}
+.page button{font:600 18px "Cormorant Garamond",Georgia,serif;color:#3a2415;background:rgba(90,58,28,.09);border:1px solid #a98a5a;border-radius:9px;padding:7px 12px 8px;cursor:pointer;min-height:40px}
+.page button.on{background:#7a2320;border-color:#7a2320;color:#f6ead0}
+.page .x{margin-left:auto;min-width:42px}
+.page h3{font:600 19px Cinzel,Georgia,serif;color:#7a2320;border-bottom:1px solid rgba(122,35,32,.35);padding:14px 0 4px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.page h3 i{font:italic 500 16px "Cormorant Garamond",Georgia,serif;color:#6d5133}
+.page p{font-size:18px;line-height:1.35;margin:7px 0}
+.lx{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px}
+.ch{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}.ch button{flex:1 1 auto}
+@media(max-width:560px){.page header{flex-wrap:nowrap;gap:5px;padding:10px 10px 6px}.page header button{padding-left:8px;padding-right:8px;font-size:16px;white-space:nowrap}.lx{grid-template-columns:1fr 1fr}.ch{gap:5px}.ch button{padding-left:8px;padding-right:8px}}
+.jg{display:flex;align-items:center;gap:8px;margin:6px 0}.jg span{flex:0 0 38%;font-size:18px}.jg b{flex:1;display:flex;gap:3px;height:26px}.jg b i{flex:1;background:rgba(90,58,28,.18);border-radius:3px;cursor:pointer}.jg b i.on{background:#7a2320}
+.casque #seuil,.casque .rond,.casque #dit{display:none}
+</style>
+</head>
+<body>
+<canvas id="toile"></canvas>
+<div id="noir"></div>
+<div id="cpt"></div>
+<button class="rond" id="entrer2" hidden>Entrer en VR</button>
+<button class="rond" id="menu">Le livre</button>
+<div id="dit"></div>
+<div id="seuil">
+  <h1>Le château des sorciers</h1>
+  <p>Poussez la porte, et promenez-vous de pièce en pièce, comme si vous y étiez.</p>
+  <button id="entrer" hidden>Entrer en VR</button>
+  <button id="ici">Entrer</button>
+  <small class="attente">Les bougies s’allument…</small>
+</div>
+<div id="livre"></div>
+<script src="/moteur/sons.js?v=124461"></script>
+<script type="module" src="./chateau.js?v=1"></script>
+</body>
+</html>
