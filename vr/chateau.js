@@ -3,8 +3,8 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js';
-const V = 1, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=2';
+const V = 2, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */
@@ -30,7 +30,7 @@ const LOIN_GL = 'vec2 tq=vMapUv*vec2(textureSize(map,0));float nv=max(0.,.5*log2
 /* de tout près, le sol peint serait flou : on y ajoute les brins d'herbe et les cailloux, photographiés d'en haut (rouge : l'herbe, vert : la terre) */
 const GRAIN_GL = '{vec2 g=vMapUv*uGn;vec3 a=texture2D(uGr,g).rgb,b=texture2D(uGr,mat2(.79,-.61,.61,.79)*g*.47).rgb;vec3 k=mix(a,b,.38);float v=smoothstep(.0,.05,diffuseColor.g-diffuseColor.r);diffuseColor.rgb*=1.+(mix(k.g,k.r,v)*2.-1.)*1.25;}\n';
 const eclaircir = (m, troue, grain) => { m.onBeforeCompile = s => { s.uniforms.uK = CLAIR; if (grain) { s.uniforms.uGr = {value: grain[0]}; s.uniforms.uGn = {value: new THREE.Vector2(grain[1], grain[2])}; s.fragmentShader = 'uniform sampler2D uGr;uniform vec2 uGn;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + GRAIN_GL); } s.fragmentShader = 'uniform float uK;\n' + s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + CLAIR_GL).replace('#include <alphatest_fragment>', (troue ? LOIN_GL : '') + '#include <alphatest_fragment>'); }; m.customProgramCacheKey = () => grain ? 'clair-grain' : troue ? 'clair-troue' : 'clair'; return m; };
-const reglerClarte = () => { const l = E.piece?.lum || 40; CLAIR.value = M.max(1, +G.clarte * borne(38 / l, .8, 1.5)); };
+const reglerClarte = () => { const l = E.piece?.lum || 40; CLAIR.value = M.max(1, +G.clarte * borne(38 / l, .8, 1.5) * (l < 15 ? 1.6 : 1)); };
 const lireBin = async url => { const r = await fetch(url); if (!r.ok) throw Error(url + ' ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
 /* un casque, un téléphone : peu de mémoire. On n'y garde que le lieu où l'on est ; celui d'à côté est seulement rapporté du site, prêt à être ouvert */
 const ANIS = M.min(8, R.capabilities.getMaxAnisotropy());
@@ -52,7 +52,8 @@ function charger(id) {
     if (J.verre && J.verre.p) { const m = poser(new THREE.Mesh(forme(J.verre), new THREE.ShaderMaterial({transparent: true, depthWrite: false, vertexColors: true, vertexShader: 'varying vec3 c;varying vec3 p;void main(){c=color;vec4 q=modelViewMatrix*vec4(position,1.);p=q.xyz;gl_Position=projectionMatrix*q;}', fragmentShader: 'varying vec3 c;varying vec3 p;void main(){vec3 n=normalize(cross(dFdx(p),dFdy(p)));float f=1.-abs(dot(n,normalize(p)));float t=.86-min(c.r,min(c.g,c.b));vec4 v=vec4(mix(c*.55,vec3(.75,.82,.9),f*f*.6),clamp(.05+f*f*.30+max(t,0.)*.9,0.,.8));float a=step(.985,c.r)*step(c.b,.62);float b=step(.9,c.g)*step(c.r,.1);v=mix(v,vec4(vec3(.80,.86,.82)*(.86+.14*f),.34+.3*f*f),b);gl_FragColor=mix(v,vec4(vec3(1.,.74,.36)*(.92+.08*(1.-f)),.78),a);}'})), J.verre); m.renderOrder = 4; }
     for (const h of J.dehors || []) { const g = new THREE.BufferGeometry(); const K = 2.2, mi = [0, 1, 2].map(k => h.pts.reduce((s, p) => s + p[k], 0) / h.pts.length); g.setAttribute('position', new THREE.Float32BufferAttribute(h.pts.map(p => [0, 1, 2].map(k => mi[k] + (p[k] - mi[k]) * K)).flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(h.uv.map(u => u.map(v => .5 + (v - .5) * K)).flat(), 2)); g.setIndex([h.f[0], h.f[1], h.f[2], h.f[0], h.f[2], h.f[3]]); const t = await image(d + h.im + '.' + ext + '?v=' + (J.v || V)); t.wrapS = THREE.MirroredRepeatWrapping; const m = new THREE.Mesh(g, eclaircir(new THREE.MeshBasicMaterial({map: t, side: THREE.DoubleSide, toneMapped: false}))); m.renderOrder = -1; grp.add(m); }
     if (!J.jour) grp.add(coffre(J));
-    J.couches = (J.pas?.c || []).map(c => vue(Uint16Array, c)); if (J.sol) { const s = J.sol, H = vue(Uint16Array, s.c); J.bas = (x, z) => { const i = borne(M.round(x / s.r), 0, s.nx - 1), j = borne(M.round(z / s.r), 0, s.ny - 1); return H[j * s.nx + i] / 100 - s.bas; }; } J.grp = grp; J.id = id; if (J.ciel) await ciel(J, d); feux(J); passages(J); c.J = J; c.octets = B.byteLength; return J;
+    J.couches = (J.pas?.c || []).map(c => vue(Uint16Array, c)); for (const [o, k] of J.tete || []) J.couches[o][k] = 0;   /* là, on se cognerait la tête */
+    if (J.sol) { const s = J.sol, H = vue(Uint16Array, s.c); J.bas = (x, z) => { const i = borne(M.round(x / s.r), 0, s.nx - 1), j = borne(M.round(z / s.r), 0, s.ny - 1); return H[j * s.nx + i] / 100 - s.bas; }; } J.grp = grp; J.id = id; if (J.ciel) await ciel(J, d); feux(J); passages(J); c.J = J; c.octets = B.byteLength; return J;
   })().catch(e => { cache.delete(id); throw e; });
   return c.p;
 }
@@ -83,6 +84,8 @@ function feux(J) {
 /* ============================================================ où l'on pose les pieds */
 const caseDe = (J, x, z) => { const P = J.pas, i = M.floor(x / P.r), j = M.floor(z / P.r); return i < 0 || j < 0 || i >= P.nx || j >= P.ny ? -1 : j * P.nx + i; };
 function solEn(J, x, z, y, tol = .3) { const k = caseDe(J, x - (J.pas.x0 || 0), z - (J.pas.z0 || 0)); let b = null; if (k >= 0) for (const c of J.couches) if (c[k]) { const h = c[k] / 100 - (J.pas.bas ?? 1); if (M.abs(h - y) <= tol && (b == null || M.abs(h - y) < M.abs(b - y))) b = h; } return b; }
+/* en arrivant, un pilier ou un meuble juste devant les yeux : on regarde du côté le plus dégagé, sans trop tourner (50° au plus) */
+function degage(J, p, cap) { if (J.jour) return cap; const loin = c => { let l = 0; for (let d = .3; d < 5; d += .1) if (solEn(J, p[0] - M.sin(c) * d, p[2] - M.cos(c) * d, p[1], 1.2) != null) l = d; else if (d - l > .3) break; return l; }; if (loin(cap) > 1.25) return cap; let m = [loin(cap), cap]; for (const a of [15, 25, 35, 50]) for (const s of [1, -1]) { const c = cap + s * a * M.PI / 180, l = loin(c); if (l > m[0] + .6) m = [l, c]; } return m[1]; }
 function pres(J, x, z, y, max = .7, tol = .5) { let m = null, dm = max; const r = J.pas.r; for (let a = -max; a <= max; a += r) for (let b = -max; b <= max; b += r) { const d = M.hypot(a, b); if (d >= dm) continue; const h = solEn(J, x + a, z + b, y, tol); if (h != null) { dm = d; m = [x + a, h, z + b]; } } return m; }
 
 /* ============================================================ les passages d'une pièce à l'autre */
@@ -116,7 +119,7 @@ async function aller(id, depuis, ou) {
   if (E.occupe || !LIEUX[id]) return; E.occupe = true; const premier = !E.piece; if (!premier) { bruit('porte'); await fondre(1, 7); }
   dire(premier ? '' : LIEUX[id].nom, 0); let J; try { J = await charger(id); } catch (e) { console.warn(e); dire('Cette pièce n’est pas encore prête.', 2600); await fondre(0); E.occupe = false; return; }
   if (E.piece) S.remove(E.piece.grp); S.add(J.grp); E.piece = J; E.ici = id; cache.get(id).vu = performance.now(); R.compile(S, cam);
-  let p = ou, cap = ou?.[3]; if (!p) { const q = J.pass.find(q => q.vers === depuis) || (depuis || J.jour ? null : J.pass[0]); if (q) { p = q.la; cap = M.atan2(-q.n[0], -q.n[1]); } else { const o = J.pano || [J.w / 2, J.h / 2, 1.6]; p = pres(J, o[0], o[1], J.jour ? o[2] - 1.6 : 0, 4, 1) || [o[0], 0, o[1]]; cap = J.cap ?? 0; } }
+  let p = ou, cap = ou?.[3]; if (!p) { const q = J.pass.find(q => q.vers === depuis) || (depuis || J.jour ? null : J.pass[0]); if (q) { p = q.la; cap = degage(J, p, M.atan2(-q.n[0], -q.n[1])); } else { const o = J.pano || [J.w / 2, J.h / 2, 1.6]; p = pres(J, o[0], o[1], J.jour ? o[2] - 1.6 : 0, 4, 1) || [o[0], 0, o[1]]; cap = J.cap ?? 0; } }
   reglerClarte(); placer(p[0], p[1], p[2], cap); ambiance(id); dire(LIEUX[id].nom, 2600); history.replaceState(null, '', '#' + id); await new Promise(f => setTimeout(f, 60)); await fondre(0, 4); E.occupe = false; oublier(); majMenu();
   if (PETIT && G.qualite !== 'haute') { setTimeout(() => { if (E.ici === id) for (const q of J.pass) rapporter(q.vers); }, 1500); return; }
   const voisin = J.pass.map(q => q.vers).filter(v => !cache.has(v))[0]; if (voisin && G.qualite !== 'legere') setTimeout(() => E.ici === id && !E.occupe && charger(voisin).then(() => { cache.get(voisin).vu = 0; oublier(); }).catch(() => {}), 2500);
