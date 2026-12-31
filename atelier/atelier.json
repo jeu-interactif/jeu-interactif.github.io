@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-30T23:58:59.341Z",
-  "modifie": "2026-12-30T23:58:54.903Z",
+  "enregistre": "2026-12-31T00:14:56.600Z",
+  "modifie": "2026-12-31T00:14:54.642Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -104736,7 +104736,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798664168460
+        "maj": 1798675147351
       }
     },
     {
@@ -186818,7 +186818,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798664169334,
+        "maj": 1798675148522,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -197381,7 +197381,19 @@
         "imyapmrxg1xr",
         "imyapmwg72ja",
         "imyapuekq6yf",
-        "imyaqc87k4sl"
+        "imyaqc87k4sl",
+        "imyassbah2p4",
+        "imyassfoj6rw",
+        "imyassk8xsh",
+        "imyassp6r1b6",
+        "imyassx6v4aw",
+        "imyast2qp1zu",
+        "imyast71750x",
+        "imyastc7813p",
+        "imyasth0i6c6",
+        "imyastp622ok",
+        "imyastu2m1lg",
+        "imyasu1p66z6"
       ],
       "adresse": null,
       "enLigne": null,
@@ -235040,7 +235052,8 @@
           "credits": {
             "auto": true,
             "gen": 1
-          }
+          },
+          "t9": 1798676095921
         }
       ],
       "cote": [
@@ -256727,7 +256740,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2026-12-30T23:58:54.903Z",
+      "maj": "2026-12-31T00:14:54.642Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -318763,10 +318776,10 @@
       "type": "video",
       "fichier": "",
       "sha": null,
-      "affiche": "images/imy9iewrk294.webp",
-      "shaAffiche": "2e09a48b4efae950aa9fe54e9af4d16c8ceea945",
+      "affiche": "images/imyassx6v4aw.webp",
+      "shaAffiche": "027ccd65c2552efa0be939270ede070fbca7e0e1",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imy9iewrk294-v.webp",
+      "vignette": "images/imyassx6v4aw-v.webp",
       "bd": {
         "sans": [
           "bougie"
@@ -318782,7 +318795,7 @@
         "sous": true,
         "fond": "",
         "fondVol": 0.35,
-        "maj": "my9if9hf",
+        "maj": "myastkxk",
         "salle": "chlmy592z4p6hb",
         "amb": "Soleil",
         "ajout": "",
@@ -318791,7 +318804,7 @@
         "attIA": "plf74x02",
         "txtOk": "Le conteur:Le premier matin de septembre, avant de dire bonjour à qui que ce soit,|Le conteur:le professeur Jean rangea ses craies par taille.|Le conteur:Il y en avait onze. Il y en a toujours onze.|Le conteur:La bougie neuve était déjà sur son bureau.|Le conteur:Je l’avais posée à sept heures moins dix, et j’étais reparti avant qu’il lève les yeux.|Le conteur:Le reste, je ne l’ai pas vu.|Le conteur:Les petites choses, celles qu’on ne raconte pas à table,|Le conteur:c’est Lise qui me les a dites, bien plus tard.|Le conteur:Elle frappa trois petits coups sur le mur, à côté de son banc.|Le conteur:Le mur sonnait plein, elle le savait depuis ses six ans.|Le conteur:Elle frappait quand même, pour lui dire bonjour.|Le conteur:Sur le banc juste derrière elle, au bout, contre le mur,|Le conteur:elle avait étalé son écharpe moutarde de tout son long, franges comprises.|Le conteur:Deux petits avaient voulu s’y asseoir. Elle leur avait dit que c’était pris.|Le conteur:Puis elle se retourna vers la porte.|Le conteur:Le petit du moulin, qui avait cinq ans de moins qu’elle,|Le conteur:était son ami depuis l’an dernier :|Le conteur:elle l’avait pris sous son aile, et ça ne se défait pas en un été.|Le conteur:Adrien, le petit du moulin, entra le dernier, quand la cloche avait fini de sonner.|Le conteur:Et autour du cou, par ce soleil qui chauffait déjà les vitres,|Le conteur:il portait une longue écharpe violette, délavée, rapiécée aux deux bouts.|Le conteur:Lise leva le bras.|Le conteur:Il lui fit un signe de tête, passa à un pas de l’écharpe moutarde sans la voir|Le conteur:et alla s’asseoir au fond, près de la fenêtre, à sa place de l’an dernier.|Le conteur:Lise reprit son écharpe,|Le conteur:la plia en quatre et la posa sur ses genoux.",
         "obj": {},
-        "objMaj": "my9if9hf",
+        "objMaj": "myastkxk",
         "relu": "[\"chlmy592z4p6hb\",[{\"nom\":\"Adrien Le mystérieux\",\"x\":4.81,\"y\":7.63,\"vers\":\"la porte\",\"assis\":false},{\"nom\":\"L’Écharpe Farceuse\",\"x\":4.81,\"y\":7.63,\"vers\":\"la porte\",\"assis\":false},{\"nom\":\"Professeur Jean\",\"x\":2.94,\"y\":4.19,\"vers\":\"\",\"assis\":false},{\"nom\":\"Lise\",\"x\":5.94,\"y\":4.19,\"vers\":\"\",\"assis\":false},{\"nom\":\"Firmin\",\"x\":2.24,\"y\":4.19,\"vers\":\"\",\"assis\":false}],[[\"La salle de classe entière, baignée de soleil, vue depuis la porte : le professeur Jean à son bureau, Firmin près de l'estrade\",\"Le conteur\",\"large\",\"1\",[\"Professeur Jean\",\"Lise\"],0],[\"Le professeur Jean, penché sur son bureau, le front plissé\",\"Le conteur\",\"moyen\",\"1\",[\"Professeur Jean\"],0],[\"Le bout de trois craies seulement, de très près, qui sortent du cadre, sur le bois ciré du bureau\",\"Le conteur\",\"objet\",\"1\",[],0],[\"Firmin, souriant, file vers la porte sur la pointe des bottes ; derrière lui, à son bureau où se dresse la bougie neuve, le professeur Jean, penché sur ses craies, ne lève pas la tête\",\"Le conteur\",\"moyen\",\"1\",[\"Firmin\",\"Professeur Jean\"],[{\"nom\":\"Firmin\",\"x\":4.8,\"y\":4,\"vers\":\"la porte\"}]],[\"Firmin, de dos, atteint la porte de la classe, vue en entier avec un peu de mur autour, et se faufile dehors\",\"Le conteur\",\"large\",\"3\",[\"Firmin\"],[{\"nom\":\"Firmin\",\"x\":5,\"y\":7.7,\"vers\":\"la porte\"}]],[\"La bougie neuve, de près, debout sur le bureau, pas encore allumée\",\"Le conteur\",\"objet\",\"1\",[],[{\"nom\":\"Firmin\",\"x\":3.5,\"y\":9.5,\"vers\":\"la porte\"}]],[\"La salle de classe au soleil, en large, côté mur de pierre : Lise à sa place au premier rang, tout près du mur\",\"Le conteur\",\"large\",\"4\",[\"Lise\",\"Professeur Jean\"],0],[\"Lise, de près, au premier rang, pensive\",\"Le conteur\",\"gros\",\"4\",[\"Lise\"],0],[\"Lise, souriante, à sa place au premier rang, tout contre le mur de pierre\",\"Le conteur\",\"moyen\",\"4\",[\"Lise\"],0],[\"La classe au soleil, en large : Lise à sa place, et à côté d'elle le mur de pierre\",\"Le conteur\",\"large\",\"4\",[\"Lise\",\"Professeur Jean\"],0],[\"Lise, de près, souriante\",\"Le conteur\",\"gros\",\"4\",[\"Lise\"],0],[\"Lise au premier rang, et juste derrière elle le banc vide, au bout, contre le mur\",\"Le conteur\",\"moyen\",\"4\",[\"Lise\"],0],[\"Une écharpe moutarde, de près, étalée de tout son long sur un banc vide, franges comprises\",\"Le conteur\",\"objet\",\"4\",[],0],[\"Lise, sûre d’elle, le menton levé, à sa place, juste devant le banc de derrière\",\"Le conteur\",\"moyen\",\"4\",[\"Lise\"],0],[\"La porte de la classe, en entier avec un peu de mur autour, dans le soleil\",\"Le conteur\",\"objet\",\"2\",[],[{\"nom\":\"Lise\",\"x\":1.7,\"y\":3.75,\"vers\":\"la porte\"}]],[\"La classe en large, côté mur de pierre : Lise, à genoux sur son banc, tournée vers la porte\",\"Le conteur\",\"large\",\"4\",[\"Lise\",\"Professeur Jean\"],0],[\"Lise, souriante, à genoux sur son banc, les yeux sur la porte\",\"Le conteur\",\"moyen\",\"4\",[\"Lise\"],0],[\"Lise, de près, sûre d’elle, les yeux toujours sur la porte\",\"Le conteur\",\"gros\",\"4\",[\"Lise\"],0],[\"Adrien, pensif, dans l’embrasure de la porte, vue en entier, sa longue écharpe autour du cou\",\"Le conteur\",\"large\",\"3\",[\"Adrien Le mystérieux\",\"Lise\"],[{\"nom\":\"Adrien Le mystérieux\",\"x\":5,\"y\":7.7,\"vers\":\"Lise\"},{\"nom\":\"L’Écharpe Farceuse\",\"x\":5,\"y\":7.7,\"vers\":\"Lise\"}]],[\"Adrien, de près, des taches de rousseur sur le nez, dans le soleil de la porte\",\"Le conteur\",\"gros\",\"3\",[\"Adrien Le mystérieux\"],0],[\"L’Écharpe Farceuse, de près, violette et délavée, rapiécée aux deux bouts, dans le soleil\",\"Le conteur\",\"gros\",\"3\",[\"L’Écharpe Farceuse\",\"Adrien Le mystérieux\"],0],[\"Lise, à genoux sur son banc, tournée vers Adrien, toute joyeuse\",\"Le conteur\",\"moyen\",\"4\",[\"Lise\"],[{\"nom\":\"Lise\",\"x\":1.7,\"y\":3.75,\"vers\":\"Adrien Le mystérieux\"}]],[\"La classe en large : Adrien longe le mur, passe tout près du banc de derrière, et traverse vers le fond, près de la fenêtre ; Lise le suit des yeux\",\"Le conteur\",\"large\",\"4\",[\"Adrien Le mystérieux\",\"L’Écharpe Farceuse\",\"Lise\"],[{\"nom\":\"Adrien Le mystérieux\",\"x\":1.2,\"y\":5.3,\"vers\":\"Lise\"},{\"nom\":\"L’Écharpe Farceuse\",\"x\":1.2,\"y\":5.3,\"vers\":\"Lise\"}]],[\"Adrien, pensif, assis au fond de la classe, près de la fenêtre ensoleillée\",\"Le conteur\",\"moyen\",\"2\",[\"Adrien Le mystérieux\",\"L’Écharpe Farceuse\"],[{\"nom\":\"Adrien Le mystérieux\",\"x\":8.3,\"y\":6.75,\"vers\":\"Professeur Jean\"},{\"nom\":\"L’Écharpe Farceuse\",\"x\":8.3,\"y\":6.75,\"vers\":\"Professeur Jean\"}]],[\"L’écharpe moutarde, pliée en quatre, posée sur des genoux couverts d’une jupe bleu nuit\",\"Le conteur\",\"objet\",\"2\",[],[{\"nom\":\"Lise\",\"x\":1.7,\"y\":3.75,\"vers\":\"Professeur Jean\"}]],[\"Lise, pensive, assise au premier rang, de nouveau tournée vers le bureau du professeur\",\"Le conteur\",\"moyen\",\"4\",[\"Lise\"],[{\"nom\":\"Lise\",\"x\":1.7,\"y\":3.75,\"vers\":\"Professeur Jean\"}]]]]",
         "decor": {},
         "gens": [
@@ -318892,9 +318905,9 @@
         "plans": [
           {
             "id": "plf74x02",
-            "image": "imy9iewrk294",
+            "image": "imyassx6v4aw",
             "image2": "",
-            "vu": "La porte ouverte : Adrien entre le dernier",
+            "vu": "La porte ouverte : Adrien entre le dernier, toute la classe est assise",
             "qui": "Le conteur",
             "dit": "Adrien, le petit du moulin, entra le dernier, quand la cloche avait fini de sonner.",
             "ton": "lent",
@@ -318908,25 +318921,32 @@
             "cam": "doux",
             "cadre": "large",
             "cote": "3",
-            "sur": [],
+            "sur": [
+              "Adrien Le mystérieux"
+            ],
             "ins": false,
             "mot": "",
             "perime": false,
             "verif": "",
             "m273": 1,
+            "v3": 1,
             "ex": {},
             "pz": {
               "Firmin": "imy58uup86wr",
               "Adrien Le mystérieux": "i-xj-adrien-pensif-1"
             },
             "srcs": "imy5a2e5n2g6|images/imy5a2e5n2g6.webp",
-            "stock": "imy9iewrk294",
+            "stock": "imyassx6v4aw",
             "net": 2,
+            "peuple": 1,
+            "deb": [
+              "Adrien Le mystérieux"
+            ],
             "verifOk": true
           },
           {
             "id": "pl6pshxo",
-            "image": "imy9if1e6613",
+            "image": "imyast2qp1zu",
             "image2": "",
             "vu": "Le soleil du matin sur les vitres de la classe",
             "qui": "Le conteur",
@@ -318948,23 +318968,26 @@
             "perime": false,
             "verif": "",
             "m273": 1,
+            "v3": 1,
             "ex": {},
             "pz": {
               "Adrien Le mystérieux": "i-xj-adrien-sur-1"
             },
             "srcs": "imy5a2e5n2g6|images/imy5a2e5n2g6.webp",
-            "stock": "imy9if1e6613",
+            "stock": "imyast2qp1zu",
             "net": 2,
+            "peuple": 1,
             "verifOk": true
           },
           {
             "id": "ply8s7bo",
-            "image": "imy65wco01i4",
+            "image": "imyast71750x",
             "image2": "",
             "vu": "De près, la longue écharpe violette au cou d’Adrien",
             "qui": "Le conteur",
             "dit": "il portait une longue écharpe violette, délavée, rapiécée aux deux bouts.",
             "ton": "étonné",
+            "cy": 24,
             "expr": "",
             "voix": "imy62ewcv3ut",
             "voixDe": "UBXZKOKbt62aLQHhc1Jm|[étonné] il portait une longue écharpe violette, délavée, rapiécée aux deux bouts.",
@@ -318975,19 +318998,25 @@
             "cam": "doux",
             "cadre": "gros",
             "cote": "3",
-            "sur": [],
+            "sur": [
+              "Adrien Le mystérieux"
+            ],
             "ins": false,
             "mot": "",
             "perime": false,
             "verif": "",
             "m273": 1,
+            "v3": 1,
             "ex": {},
             "pz": {
               "Adrien Le mystérieux": "i-xj-adrien-surpris-1"
             },
             "srcs": "imy5a2e5n2g6|images/imy5a2e5n2g6.webp",
-            "stock": "imy65wco01i4",
+            "stock": "imyast71750x",
             "net": 2,
+            "deb": [
+              "Adrien Le mystérieux"
+            ],
             "verifOk": true
           },
           {
@@ -319025,9 +319054,9 @@
           },
           {
             "id": "pl6zhf30",
-            "image": "imy9if5r64xq",
-            "image2": "",
-            "vu": "Une table et sa chaise vide, au fond, près de la fenêtre",
+            "image": "imyastc7813p",
+            "image2": "imyasth0i6c6",
+            "vu": "Une chaise vide, au fond, près de la fenêtre ; puis Adrien y est assis",
             "qui": "Le conteur",
             "dit": "et alla s’asseoir au fond, près de la fenêtre, à sa place de l’an dernier.",
             "ton": "un peu triste",
@@ -319047,13 +319076,15 @@
             "perime": false,
             "verif": "",
             "m273": 1,
+            "v3": 1,
             "ex": {},
             "pz": {
               "Adrien Le mystérieux": "i-xj-adrien-pensif-2"
             },
             "srcs": "imy5a2a6l4wi|images/imy5a2a6l4wi.webp",
-            "stock": "imy9if5r64xq",
+            "stock": "imyastc7813p",
             "net": 2,
+            "peuple": 1,
             "verifOk": true
           },
           {
@@ -323356,10 +323387,9 @@
       "chapitre": "chlmy592z4no7",
       "vignette": "images/imy9nphfi564-v.webp",
       "film": 1,
+      "pagePropre": true,
       "pano": true,
-      "salle": "p10",
-      "indices": [],
-      "pagePropre": true
+      "salle": "p10"
     },
     {
       "id": "imy592z4s7fc",
@@ -325614,6 +325644,7 @@
       "chapitre": "chlmy592z4p5do",
       "vignette": "images/imy9jr7hlh5-v.webp",
       "film": 1,
+      "pagePropre": true,
       "sons": [
         {
           "s": "a:pages",
@@ -325622,9 +325653,7 @@
         }
       ],
       "pano": true,
-      "salle": "p11",
-      "indices": [],
-      "pagePropre": true
+      "salle": "p11"
     },
     {
       "id": "imy9t75l51mz",
@@ -329168,6 +329197,7 @@
       "chapitre": "chlmy592z4p65r",
       "vignette": "images/imy9o9yvs4h2-v.webp",
       "film": 2,
+      "pagePropre": true,
       "sons": [
         {
           "s": "a:bois",
@@ -329176,9 +329206,7 @@
         }
       ],
       "pano": true,
-      "salle": "p19",
-      "indices": [],
-      "pagePropre": true
+      "salle": "p19"
     },
     {
       "id": "imyam8ml06uk",
@@ -333159,7 +333187,7 @@
       "indices": [
         {
           "id": "ixmy60evnn0",
-          "nom": "",
+          "nom": "Un indice",
           "texte": "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer.",
           "u": 0.6539,
           "v": 0.5839,
@@ -333306,7 +333334,7 @@
         },
         {
           "id": "ixmy60evnn0",
-          "nom": "",
+          "nom": "Un indice",
           "texte": "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer.",
           "u": 0.0473,
           "v": 0.512,
@@ -333685,7 +333713,7 @@
         },
         {
           "id": "ixmy60evnn0",
-          "nom": "",
+          "nom": "Un indice",
           "texte": "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer.",
           "u": 0.0473,
           "v": 0.512,
@@ -333861,7 +333889,7 @@
         },
         {
           "id": "ixmy60evnn0",
-          "nom": "",
+          "nom": "Un indice",
           "texte": "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer.",
           "u": 0.0473,
           "v": 0.512,
@@ -334056,7 +334084,7 @@
         },
         {
           "id": "ixmy60evnn0",
-          "nom": "",
+          "nom": "Un indice",
           "texte": "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer.",
           "u": 0.0473,
           "v": 0.512,
@@ -341616,10 +341644,10 @@
       "type": "video",
       "fichier": "",
       "sha": null,
-      "affiche": "images/imy9ift6f1a8.webp",
-      "shaAffiche": "2b89734a363b557301497e3d6bceda4df129e9fa",
+      "affiche": "images/imyassbah2p4.webp",
+      "shaAffiche": "2299dd166c5679c655de163d3fa95ed1dbcc3e98",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imy9ift6f1a8-v.webp",
+      "vignette": "images/imyassbah2p4-v.webp",
       "bd": {
         "flow": false,
         "action": "",
@@ -341632,14 +341660,14 @@
         "sous": true,
         "fond": "",
         "fondVol": 0.35,
-        "maj": "my9ig7dv",
+        "maj": "myasst19",
         "salle": "chlmy592z4p6hb",
         "amb": "Soleil",
         "ajout": "",
         "att": "plpv2h9z",
         "attIA": "plpv2h9z",
         "obj": {},
-        "objMaj": "my9ig7dv",
+        "objMaj": "myasst19",
         "relu": "",
         "decor": {},
         "gens": [
@@ -341684,8 +341712,8 @@
         "plans": [
           {
             "id": "plpv2h9z",
-            "image": "imy9ift6f1a8",
-            "image2": "imy6nvvyk5ax",
+            "image": "imyassbah2p4",
+            "image2": "imyassfoj6rw",
             "vu": "La directrice sourit à toute la classe, puis fait un clin d’œil",
             "qui": "Le conteur",
             "dit": "Puis elle sourit à toute la classe. Bonne année à tous. Les grands, ne laissez pas les petits vous battre aux examens. Ce serait gênant pour vous.",
@@ -341708,9 +341736,14 @@
             "perime": false,
             "verif": "",
             "m273": 1,
+            "v3": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imy9ift6f1a8",
+            "stock": "imyassbah2p4",
+            "peuple": 1,
+            "deb": [
+              "Karine"
+            ],
             "verifOk": true
           },
           {
@@ -341744,9 +341777,9 @@
           },
           {
             "id": "plg7gh0o",
-            "image": "imy9ifxot47a",
+            "image": "imyassk8xsh",
             "image2": "",
-            "vu": "La classe vue du troisième rang : au fond, Jean lève les yeux",
+            "vu": "La classe vue du fond : toutes les têtes tournées vers Jean, qui lève les yeux",
             "qui": "Le conteur",
             "dit": "Un garçon du troisième rang leva la main. Monsieur, pourquoi vous avez reposé la même question qu’en juin ?",
             "ton": "simple",
@@ -341768,9 +341801,14 @@
             "perime": false,
             "verif": "",
             "m273": 1,
+            "v3": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imy9ifxot47a",
+            "stock": "imyassk8xsh",
+            "peuple": 1,
+            "deb": [
+              "Professeur Jean"
+            ],
             "verifOk": true
           },
           {
@@ -341868,13 +341906,13 @@
           },
           {
             "id": "pl32wl59",
-            "image": "imy9ig3d262b",
+            "image": "imyassp6r1b6",
             "image2": "",
-            "vu": "Lise, au premier rang, pense à autre chose",
+            "vu": "Lise, assise au premier rang, pense à autre chose",
             "qui": "Le conteur",
             "dit": "Au premier rang, Lise ne regardait pas le tableau.",
             "ton": "plus bas",
-            "cy": 45,
+            "cy": 49,
             "expr": "",
             "voix": "imy6ipim02b7",
             "voixDe": "UBXZKOKbt62aLQHhc1Jm|[plus bas] Au premier rang, Lise ne regardait pas le tableau.",
@@ -341893,9 +341931,11 @@
             "perime": false,
             "verif": "",
             "m273": 1,
+            "v3": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imy9ig3d262b",
+            "stock": "imyassp6r1b6",
+            "peuple": 1,
             "verifOk": true
           },
           {
@@ -342583,10 +342623,10 @@
       "type": "video",
       "fichier": "",
       "sha": null,
-      "affiche": "images/imy9igamo3yt.webp",
-      "shaAffiche": "64289501b334e91bb6e9db638da5ee9e702584b8",
+      "affiche": "images/imyastp622ok.webp",
+      "shaAffiche": "11512ac203fffedaad5a6dab4e02848d46b831d3",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imy9igamo3yt-v.webp",
+      "vignette": "images/imyastp622ok-v.webp",
       "bd": {
         "flow": false,
         "action": "",
@@ -342599,14 +342639,14 @@
         "sous": true,
         "fond": "",
         "fondVol": 0.35,
-        "maj": "my9igir4",
+        "maj": "myastxsc",
         "salle": "chlmy592z4p6hb",
         "amb": "Bougies",
         "ajout": "",
         "att": "pl7na1ml",
         "attIA": "pl7na1ml",
         "obj": {},
-        "objMaj": "my9igir4",
+        "objMaj": "myastxsc",
         "relu": "",
         "decor": {},
         "gens": [
@@ -342630,7 +342670,7 @@
         "plans": [
           {
             "id": "pl7na1ml",
-            "image": "imy9igamo3yt",
+            "image": "imyastp622ok",
             "image2": "",
             "vu": "Les fenêtres de la classe : dehors, il fait déjà nuit",
             "qui": "Le conteur",
@@ -342652,14 +342692,16 @@
             "perime": false,
             "verif": "",
             "m273": 1,
+            "v3": 1,
             "ex": {},
             "srcs": "imy6k5hii6ij|images/imy6k5hii6ij.webp",
-            "stock": "imy9igamo3yt",
+            "stock": "imyastp622ok",
+            "peuple": 1,
             "verifOk": true
           },
           {
             "id": "placttho",
-            "image": "imy9igeyt3te",
+            "image": "imyastu2m1lg",
             "image2": "",
             "vu": "La classe devenue laboratoire ; Jean, au fond, devant le tableau",
             "qui": "Le conteur",
@@ -342683,9 +342725,14 @@
             "perime": false,
             "verif": "",
             "m273": 1,
+            "v3": 1,
             "ex": {},
             "srcs": "imy6k5hii6ij|images/imy6k5hii6ij.webp",
-            "stock": "imy9igeyt3te",
+            "stock": "imyastu2m1lg",
+            "peuple": 1,
+            "deb": [
+              "Professeur Jean"
+            ],
             "verifOk": true
           },
           {
@@ -342801,7 +342848,7 @@
         "sous": true,
         "fond": "",
         "fondVol": 0.35,
-        "maj": "my9igt4z",
+        "maj": "myasu6l9",
         "salle": "chlmy592z4p6hb",
         "amb": "Bougies",
         "ajout": "",
@@ -342810,7 +342857,7 @@
         "obj": {
           "o3my62689n0": "-u4jkod"
         },
-        "objMaj": "my9igt4z",
+        "objMaj": "myasu6l9",
         "relu": "",
         "decor": {},
         "gens": [
@@ -342872,7 +342919,7 @@
           },
           {
             "id": "plbxlm7t",
-            "image": "imy9igkx55ig",
+            "image": "imyasu1p66z6",
             "image2": "",
             "vu": "Firmin, de dos, voit toute la classe",
             "qui": "Le conteur",
@@ -342896,9 +342943,14 @@
             "perime": false,
             "verif": "",
             "m273": 1,
+            "v3": 1,
             "ex": {},
             "srcs": "imy6k5hii6ij|images/imy6k5hii6ij.webp",
-            "stock": "imy9igkx55ig",
+            "stock": "imyasu1p66z6",
+            "peuple": 1,
+            "deb": [
+              "Le conteur"
+            ],
             "verifOk": true
           },
           {
@@ -371256,6 +371308,126 @@
       "film": 1
     },
     {
+      "id": "imyassbah2p4",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 1",
+      "type": "photo",
+      "fichier": "images/imyassbah2p4.webp",
+      "sha": "2299dd166c5679c655de163d3fa95ed1dbcc3e98",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyassbah2p4-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyassfoj6rw",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 1 bis",
+      "type": "photo",
+      "fichier": "images/imyassfoj6rw.webp",
+      "sha": "78672657b7fe13ca6501a8dbbd53f1a15f1bab09",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyassfoj6rw-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyassk8xsh",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 3",
+      "type": "photo",
+      "fichier": "images/imyassk8xsh.webp",
+      "sha": "cfe441affa33ad8481bf04f8024534bce32ff4ca",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyassk8xsh-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyassp6r1b6",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 7",
+      "type": "photo",
+      "fichier": "images/imyassp6r1b6.webp",
+      "sha": "4acde5b18a210c4b9da65c2c1e5206964de9c477",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyassp6r1b6-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyassx6v4aw",
+      "nom": "Ch. 2 — Le dernier entre — image 1",
+      "type": "photo",
+      "fichier": "images/imyassx6v4aw.webp",
+      "sha": "027ccd65c2552efa0be939270ede070fbca7e0e1",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyassx6v4aw-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyast2qp1zu",
+      "nom": "Ch. 2 — Le dernier entre — image 2",
+      "type": "photo",
+      "fichier": "images/imyast2qp1zu.webp",
+      "sha": "08c492ed2becf2b5392ce410d6bdebf03a644864",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyast2qp1zu-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyast71750x",
+      "nom": "Ch. 2 — Le dernier entre — image 3",
+      "type": "photo",
+      "fichier": "images/imyast71750x.webp",
+      "sha": "114edba0a634b1565c9bfd2d7620dc03a43dcac5",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyast71750x-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyastc7813p",
+      "nom": "Ch. 2 — Le dernier entre — image 5",
+      "type": "photo",
+      "fichier": "images/imyastc7813p.webp",
+      "sha": "91617d4b0fbd9b0ad3ac4ed0d1031d1dbcdad2c8",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyastc7813p-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyasth0i6c6",
+      "nom": "Ch. 2 — Le dernier entre — image 5 bis",
+      "type": "photo",
+      "fichier": "images/imyasth0i6c6.webp",
+      "sha": "5a6409dd5ee49ad1f6f0d29a8b894b9c86a80ab4",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyasth0i6c6-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyastp622ok",
+      "nom": "Ch. 4 — Les fioles fument — image 1",
+      "type": "photo",
+      "fichier": "images/imyastp622ok.webp",
+      "sha": "11512ac203fffedaad5a6dab4e02848d46b831d3",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyastp622ok-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyastu2m1lg",
+      "nom": "Ch. 4 — Les fioles fument — image 2",
+      "type": "photo",
+      "fichier": "images/imyastu2m1lg.webp",
+      "sha": "fdab79d1668fc973f89ca5a0f1cb49af8b4de157",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyastu2m1lg-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyasu1p66z6",
+      "nom": "Ch. 4 — Sur le feu — image 2",
+      "type": "photo",
+      "fichier": "images/imyasu1p66z6.webp",
+      "sha": "39f200e7b882355be537e0b839d02b120c9d23a4",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyasu1p66z6-v.webp",
+      "film": 1
+    },
+    {
       "id": "imy6k5hii6ij",
       "nom": "La salle de classe — 1. Le fond — Bougies",
       "type": "photo",
@@ -371675,6 +371847,7 @@
       "vignette": "images/imy9j64uv1j0-v.webp",
       "ecarte": true,
       "film": 2,
+      "pagePropre": true,
       "sons": [
         {
           "s": "a:lointain",
@@ -371683,8 +371856,7 @@
         }
       ],
       "pano": true,
-      "salle": "p12",
-      "pagePropre": true
+      "salle": "p12"
     },
     {
       "id": "imy9tml7r51",
@@ -372188,6 +372360,7 @@
       "vignette": "images/imy9j7ndy6uv-v.webp",
       "ecarte": true,
       "film": 1,
+      "pagePropre": true,
       "sons": [
         {
           "s": "a:vaisselle",
@@ -372196,9 +372369,7 @@
         }
       ],
       "pano": true,
-      "salle": "p9",
-      "indices": [],
-      "pagePropre": true
+      "salle": "p9"
     },
     {
       "id": "imy9k72zalx",
@@ -372525,6 +372696,7 @@
       "vignette": "images/imy9m8ht0xi-v.webp",
       "ecarte": true,
       "film": 2,
+      "pagePropre": true,
       "sons": [
         {
           "s": "a:vaisselle",
@@ -372533,9 +372705,7 @@
         }
       ],
       "pano": true,
-      "salle": "p9",
-      "indices": [],
-      "pagePropre": true
+      "salle": "p9"
     },
     {
       "id": "imyaftiyz17e",
@@ -444212,7 +444382,7 @@
           },
           {
             "id": "ixmy60evnn0",
-            "nom": "",
+            "nom": "Un indice",
             "texte": "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer.",
             "r": 0.259,
             "pos": {
@@ -444220,35 +444390,35 @@
                 0.6539,
                 0.5839,
                 2.55,
-                "",
+                "Un indice",
                 "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer."
               ],
               "imy5idrzx3vr": [
                 0.0473,
                 0.512,
                 3,
-                "",
+                "Un indice",
                 "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer."
               ],
               "imy6z7nx86lk": [
                 0.0473,
                 0.512,
                 3,
-                "",
+                "Un indice",
                 "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer."
               ],
               "imy9qaxkqg7": [
                 0.0473,
                 0.512,
                 3,
-                "",
+                "Un indice",
                 "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer."
               ],
               "imyaqc87k4sl": [
                 0.0473,
                 0.512,
                 3,
-                "",
+                "Un indice",
                 "La pierre est lisse et luisante à hauteur d’épaule : depuis des années, on s’y appuie pour attendre avant d’oser entrer."
               ]
             },
@@ -447880,7 +448050,8 @@
           }
         ],
         "periodes": {}
-      }
+      },
+      "t9": 1798676095921
     },
     {
       "id": "chlmy592z4q4ml",
@@ -464084,16 +464255,8 @@
   "peintV": 1,
   "fauxV": 1,
   "croqV": 1,
-  "vAtelier": 169900,
+  "vAtelier": 170000,
   "lecons": [
-    "Le haut de la tête de celui qu’on regarde est dans le premier tiers de l’image ; quelqu’un d’assis se filme plus bas ou l’appareil penché, jamais la tête en bas avec un grand vide au-dessus.",
-    "Pendant un cours, la classe a ses élèves, toujours les mêmes aux mêmes places ; une salle n’est vide que si l’histoire dit pourquoi.",
-    "Sur trois indices, un au moins montre quelque chose : un morceau d’image de près, un croquis, un petit film, un 360°, une voix ; il ne donne pas la réponse.",
-    "Quand la chose à trouver est dans la pièce, la page donne le 360° de la pièce : on tourne, on cherche, on touche la chose et elle se voit en grand ; au moins une énigme sur trois. Le chemin écrit d’une énigme est tenu : un 360° prévu ne devient pas une photo à plat.",
-    "Celui qui passe et qui parle (un élève, un voisin) a un visage, le même dans tout le jeu ; un témoignage ne montre pas une pièce vide.",
-    "Ranger, remettre à sa place : chacun tient sa chose, avec toute la pièce autour de lui (replacer, un par téléphone, « ensemble ») ; où elle va, c’est un autre joueur qui le sait ; deux meubles se ressemblent, un détail dit lequel.",
-    "Une énigme peut se passer SUR LE PLAN d’une vraie pièce (empreintes) : la pièce du 360°, ses meubles à leur vraie place, une bougie qui montre ce qu’on ne voyait pas. Un détail du 360° (un meuble qu’on a roulé, un bougeoir éteint) y prend tout son sens.",
-    "Une piste se croise avec trois autres choses, chez trois joueurs : à QUI est la semelle (une image), QUEL JOUR elle est passée (un témoin, une matière collée dessous), et ce qu’il y avait LÀ ce jour-là.",
     "Quand l’histoire parle d’une fête, la PIÈCE est habillée pour elle (op habiller) : les bougies allumées, les portes comme ce soir-là, rien par terre. La photo ordinaire du lieu raconte un autre jour. Le nombre dit (« des centaines de bougies ») doit se voir.",
     "Un geste de l’histoire peut devenir le jeu lui-même : on PORTE le gâteau, on penche, on voit la traversée jusqu’au bout (equilibre). Ce qu’il faut faire à chaque pas ne se devine pas : il vient de ce que la première énigme a appris (qui est où) et d’une règle entendue ailleurs.",
     "Dans une foule qui bouge, donner à chacun sa façon d’avancer (l’un d’une place, l’autre de deux, un autre à reculons), et ne dire que la place du départ : les joueurs font tourner le bal eux-mêmes, moment par moment.",
@@ -472267,5 +472430,7 @@
       "v116": true,
       "v117": true
     }
-  }
+  },
+  "partisDe": 1798676093097,
+  "partis": {}
 }
