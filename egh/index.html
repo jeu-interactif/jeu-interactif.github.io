@@ -3,32 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141b2b">
+<meta name="theme-color" content="#1a1110">
 <meta name="robots" content="noindex">
 <title>Enigme Game House</title>
 <meta name="description" content="EGH : des maisons pleines d’énigmes, à visiter au casque, à visiter sur le téléphone, ou à résoudre en famille.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%231d459c'/%3E%3Crect x='4.5' y='4.5' width='55' height='55' rx='5' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Cpath d='M20 50V31a12 12 0 0 1 24 0v19z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=La+Belle+Aurore&display=swap" rel="stylesheet">
 <!-- ENIGME GAME HOUSE, EGH (01/01/2027, Luc : « un site internet qui s'appellera Enigme Game House […] les jeux qu'on est en train de faire, on peut les choisir soit en VR, soit en visite depuis
-     le téléphone, soit en jeu d'énigmes »). L'idée : chaque jeu est une maison, avec son numéro sur une plaque émaillée, et trois portes : au casque, en visite, en énigmes. Une porte éclairée s'ouvre ;
+     le téléphone, soit en jeu d'énigmes »). L'idée : chaque jeu est une maison, avec son numéro, et trois portes : au casque, en visite, en énigmes. Une porte éclairée s'ouvre ;
      une porte éteinte n'existe pas encore. L'accueil (Luc, 01/01/2027, 19 h 18 : « le titre du jeu, avec la photo du jeu […] quand on clique dessus […] le titre, la photo et les
      explications avec les 3 possibilités de jouer ») : une carte par jeu ; touchée, elle ouvre la page du jeu (#son-nom, une adresse qui se donne). Pour ajouter un jeu ou ouvrir une porte : la liste MAISONS, en bas. Les jeux « Pour Jeano » (la famille) n'y sont jamais.
      L'APPLICATION (Luc, 01/01/2027, 19 h 49 : « Il faudrait pouvoir l'installer en tant qu'application ») : son manifeste est à elle (/egh/ seulement, jamais à la racine du site) ; une porte touchée ouvre le jeu dans la page (#son-nom/visite), en plein écran, avec une petite flèche pour revenir : on ne quitte donc jamais l'application. Au casque, la porte mène tout droit au château. -->
 <style>
-:root{--nuit:#141b2b;--nuit2:#1c2538;--mur:#26314a;--craie:#eef2f8;--brume:#a8b4ca;--email:#1d459c;--email2:#2a59bd;--lampe:#f3b766;--marge:clamp(18px,4.5vw,64px);color-scheme:dark}
+:root{--nuit:#1a1110;--nuit2:#271a16;--mur:#3e2b22;--craie:#f8efe2;--brume:#cbb8a3;--braise:#e0924c;--lampe:#ffce86;--marge:clamp(18px,4.5vw,64px);color-scheme:dark}
 *{box-sizing:border-box}
 html{background:var(--nuit);-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--craie);font:400 17px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:auto}
 main,.tete,.pied{max-width:1360px;margin:0 auto;padding-left:max(var(--marge),env(safe-area-inset-left));padding-right:max(var(--marge),env(safe-area-inset-right))}
 
-/* la plaque émaillée : le bleu et le filet blanc des numéros de maison */
-.plaque{display:inline-grid;place-items:center;font:700 1em/1 'Barlow Condensed',sans-serif;color:#fff;background:linear-gradient(168deg,var(--email2),var(--email) 55%);border-radius:.18em;padding:.24em .34em .28em;box-shadow:inset 0 0 0 .07em var(--email),inset 0 0 0 .115em #fff,0 .05em .14em rgba(4,8,18,.55);font-variant-numeric:lining-nums}
+/* LE LOGO (Luc, 01/01/2027, 20 h 36) : la maison-labyrinthe, une flamme au milieu, couleur « Lanterne » ; gardés de côté : Miel et Parchemin (egh_v4.py D ou G) ; le nom « comme si c'était à la main ». Le numéro d'un jeu prend les couleurs du logo. */
+.plaque{display:inline-grid;place-items:center;min-width:1.32em;font:700 1em/1 'Barlow Condensed',sans-serif;color:var(--lampe);background:radial-gradient(circle at 50% 60%,#5a2f1d,#2a1511);border-radius:.26em;padding:.2em .3em .24em;box-shadow:inset 0 0 0 .06em #d98545,0 .05em .2em rgba(10,4,2,.6);font-variant-numeric:lining-nums}
+.marque{display:flex;align-items:center;gap:clamp(12px,3.6vw,20px)}.marque img{width:clamp(58px,16vw,76px);height:auto;border-radius:23%;box-shadow:0 0 34px -6px rgba(255,154,60,.45)}
 .tete{display:flex;align-items:center;gap:16px;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:18px}
-.tete .plaque{font-size:34px;letter-spacing:.06em}
-.tete h1{font:600 clamp(23px,6.2vw,30px)/1 'Barlow Condensed',sans-serif;letter-spacing:.005em}
+.tete h1{font:400 clamp(27px,7.9vw,44px)/1.25 'La Belle Aurore','Segoe Script',cursive;color:var(--lampe);white-space:nowrap;padding:.12em .1em 0 0;-webkit-text-stroke:.35px currentColor}
 
 /* l'accueil : une carte par jeu, sa photo et son titre */
 .accueil h2{font:600 clamp(38px,10.5vw,64px)/1 'Barlow Condensed',sans-serif;letter-spacing:-.008em}
@@ -53,7 +53,7 @@ main,.tete,.pied{max-width:1360px;margin:0 auto;padding-left:max(var(--marge),en
 .jeu h3{margin:36px 0 18px;font:600 clamp(28px,7.4vw,38px)/1 'Barlow Condensed',sans-serif}
 .portes{display:grid;gap:16px;padding-bottom:44px}
 .porte{display:grid;grid-template-columns:clamp(92px,27vw,120px) minmax(0,1fr);gap:18px;align-items:center}
-.porte .baie{position:relative;display:block;aspect-ratio:4/5;border-radius:50% 50% 6px 6px/38% 38% 4px 4px;overflow:hidden;background:#0d121e;box-shadow:0 0 0 3px var(--mur);margin:3px}
+.porte .baie{position:relative;display:block;aspect-ratio:4/5;border-radius:50% 50% 6px 6px/38% 38% 4px 4px;overflow:hidden;background:#120b09;box-shadow:0 0 0 3px var(--mur);margin:3px}
 .porte img{width:100%;height:100%;object-fit:cover;filter:brightness(.85);transition:filter .35s,transform .6s cubic-bezier(.2,.7,.2,1)}
 a.porte .baie{transition:box-shadow .3s}
 .porte strong{display:block;font:600 27px/1.05 'Barlow Condensed',sans-serif}
@@ -61,28 +61,28 @@ a.porte .baie{transition:box-shadow .3s}
 a.porte:hover .baie,a.porte:focus-visible .baie{box-shadow:0 0 0 3px var(--lampe),0 0 44px -6px rgba(243,183,102,.55)}
 a.porte:hover img,a.porte:focus-visible img{filter:brightness(1.12);transform:scale(1.035)}
 a.porte:focus-visible{outline:none}a.porte:active .baie{box-shadow:0 0 0 3px var(--lampe)}
-.fermee strong,.fermee small{color:#8592ab}
-.fermee .baie{background:linear-gradient(90deg,transparent calc(50% - 1px),#080c15 0,#080c15 calc(50% + 1px),transparent 0),repeating-linear-gradient(90deg,#1a2235 0 11px,#161d2e 11px 12px)}
+.fermee strong,.fermee small{color:#9c8673}
+.fermee .baie{background:linear-gradient(90deg,transparent calc(50% - 1px),#0e0806 0,#0e0806 calc(50% + 1px),transparent 0),repeating-linear-gradient(90deg,#2a1c17 0 11px,#21150f 11px 12px)}
 [hidden]{display:none!important}
 .pied{padding-top:20px;padding-bottom:max(36px,env(safe-area-inset-bottom));color:var(--brume);font-size:15px}
 
 /* l'application : la touche pour l'installer, et le jeu ouvert en plein écran */
 .poser{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:22px}
-.poser button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--email2);color:#fff;font:600 17px/1 Barlow,sans-serif;cursor:pointer}
-.poser button:hover{background:#3567cd}.poser p{flex:1 1 240px;max-width:52ch;color:var(--brume);font-size:16px}
-#salle{position:fixed;inset:0;z-index:20;background:#0d121e}#salle iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#sortir{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:42px;height:42px;padding:0 3px 4px 0;border:0;border-radius:50%;background:rgba(13,18,30,.62);color:#fff;font:400 30px/1 Barlow,sans-serif;cursor:pointer}#sortir:hover{background:rgba(13,18,30,.9)}
+.poser button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--braise);color:#22120b;font:600 17px/1 Barlow,sans-serif;cursor:pointer}
+.poser button:hover{background:#f0a660}.poser p{flex:1 1 240px;max-width:52ch;color:var(--brume);font-size:16px}
+#salle{position:fixed;inset:0;z-index:20;background:#120b09}#salle iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#sortir{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:42px;height:42px;padding:0 3px 4px 0;border:0;border-radius:50%;background:rgba(24,13,9,.62);color:#fff;font:400 30px/1 Barlow,sans-serif;cursor:pointer}#sortir:hover{background:rgba(24,13,9,.9)}
 body.dedans{overflow:hidden}
 
 /* au téléphone : comment ouvrir la porte du casque */
 dialog{border:0;border-radius:12px;padding:26px 24px 22px;max-width:min(430px,calc(100vw - 36px));background:var(--nuit2);color:var(--craie);box-shadow:0 30px 90px rgba(0,0,0,.6)}
-dialog::backdrop{background:rgba(7,10,18,.72)}
+dialog::backdrop{background:rgba(14,7,5,.74)}
 dialog h2{font:600 28px/1.05 'Barlow Condensed',sans-serif;margin-bottom:10px}
 dialog p+p{margin-top:10px}
 .adresse{display:block;margin:14px 0;padding:12px 14px;border-radius:8px;background:var(--nuit);font:600 clamp(17px,5vw,21px)/1.2 'Barlow Condensed',sans-serif;letter-spacing:.02em;user-select:all;overflow-wrap:anywhere}
 .touches{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .touches>*{flex:1 1 auto;min-height:46px;display:grid;place-items:center;padding:0 16px;border-radius:8px;border:0;font:600 16px/1.1 Barlow,sans-serif;cursor:pointer;background:var(--mur);color:var(--craie)}
-.touches .oui{background:var(--email2);color:#fff}
+.touches .oui{background:var(--braise);color:#22120b}
 :focus-visible{outline:3px solid var(--lampe);outline-offset:3px}
 
 @media(min-width:720px){
@@ -91,14 +91,14 @@ dialog p+p{margin-top:10px}
   .jeu .vue img{aspect-ratio:2/1}
 }
 @media(min-width:1000px){
-  .tete{padding-top:28px;padding-bottom:26px}.tete .plaque{font-size:40px}.tete h1{font-size:34px}
+  .tete{padding-top:28px;padding-bottom:26px}.tete h1{font-size:46px}
   .jeu .fiche{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px;align-items:center}.jeu .fiche .mot{margin-top:0;font-size:19px}.jeu .vue img{aspect-ratio:16/9.6}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="tete"><a class="plaque" href="#" aria-label="Tous les jeux">EGH</a><h1>Enigme Game House</h1></header>
+<header class="tete"><a class="marque" href="#" aria-label="Enigme Game House, tous les jeux"><img src="logo.svg?v=2" alt="" width="76" height="76"><h1>Enigme Game House</h1></a></header>
 <main>
   <section class="accueil" id="accueil"><h2>Les jeux</h2><div class="poser" id="poser" hidden><button type="button" id="installer">Installer l’application</button><p id="aide" hidden></p></div><div class="cartes" id="cartes"></div></section>
   <section class="jeu" id="jeu" hidden></section>
