@@ -1,7 +1,7 @@
 /* LES ÉNIGMES DU CHÂTEAU (01/01/2027, Luc : « que tu prépares les énigmes que tu as évoquées. Puis quand on rentre dans une pièce qui a une énigme, ça nous prévient qu'il y a une énigme »).
    Les objets (pierres, clés, anneaux…) sont fabriqués par outils/blender/vr/objets_vr.py : p/<lieu>/objets.json + objets.bin.gz + objets.webp.
    On les vise (à la main : 2 m ; à l'écran : le doigt ou la souris), on les prend, on les tourne, on les tire, on les pousse. Se promener reste libre, toujours. */
-import { SALLES, OBJETS, brancher } from './salles.js?v=23';
+import { SALLES, OBJETS, brancher } from './salles.js?v=24';
 
 export function creerEnigmes(X) {
   const {THREE, S, cam, joueur, E, G, MAINS} = X, M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), liss = (a, b, v) => { const t = borne((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -73,7 +73,8 @@ export function creerEnigmes(X) {
   }
   function viserDans(L, o, d, loin, main, net) {
     let m = null, dm = loin; if (!L.length) return null;
-    if (main) for (const p of L) { if (p.creux && tmp.copy(main).sub(p.g.position).projectOnPlane(p.axe).length() < p.creux) continue; if (p.zone) boite.copy(p.zone).translate(p.g.position); else { p.m.updateWorldMatrix(true, false); boite.copy(p.bo).applyMatrix4(p.m.matrixWorld); } const k = M.min(boite.distanceToPoint(main), boite.distanceToPoint(tmp.copy(main).addScaledVector(d, .22))); const e = k - 1 + main.distanceTo(p.g.position) * .02; if (k < .07 && e < dm) { dm = e; m = p; } } if (m) return {p: m, pres: true, pt: main.clone()};
+    if (main) for (const p of L) { if (p.socle) continue;   /* p.socle : ce qui porte les autres ne se prend qu'en le visant */
+      if (p.creux && tmp.copy(main).sub(p.g.position).projectOnPlane(p.axe).length() < p.creux) continue; if (p.zone) boite.copy(p.zone).translate(p.g.position); else { p.m.updateWorldMatrix(true, false); boite.copy(p.bo).applyMatrix4(p.m.matrixWorld); } const k = M.min(boite.distanceToPoint(main), boite.distanceToPoint(tmp.copy(main).addScaledVector(d, .22))); const e = k - 1 + main.distanceTo(p.g.position) * .02; if (k < .07 && e < dm) { dm = e; m = p; } } if (m) return {p: m, pres: true, pt: main.clone()};
     ray.set(o, d); ray.far = loin; for (const p of L) { const h = ray.intersectObject(p.m, false)[0]; if (h && h.distance < dm) { dm = h.distance; m = {p, pt: h.point, dist: h.distance}; } }
     if (!m && !net) for (const p of L) { if (!p.zone) continue; boite.copy(p.zone).translate(p.g.position); if (!ray.ray.intersectBox(boite, tmp)) continue; const h = tmp.distanceTo(o); if (h < dm) { dm = h; m = {p, pt: tmp.clone(), dist: h}; } }   /* une chose fine (un fil de fer) : on la prend dans la place qu'elle occupe */
     if (!m && !net) { let c = .045; for (const p of L) { if (!p.large) continue; p.m.getWorldPosition(tmp); const t = tmp2.copy(tmp).sub(o).dot(d); if (t < .1 || t > loin) continue; const e = tmp2.copy(o).addScaledVector(d, t).distanceTo(tmp); if (e / t < c) { c = e / t; m = {p, pt: tmp.clone(), dist: t}; } } }   /* une petite chose : on la vise à peu près */
@@ -89,6 +90,7 @@ export function creerEnigmes(X) {
   function porter(dt) {
     const t = A.tenu?.p.geste === 'porter' ? A.tenu : null, p = t?.p || A.porte; if (!p) return;
     if (t) { if (!t.pres && !t.libre && t.bouge < .03) return; const c = t.c; if (c.main) { suivre(p, tmp.copy(c.main).addScaledVector(c.d, t.pres ? .05 : .22), dt, 22); if (p.incline) { eM.set(borne(M.asin(c.d.y), -1.4, .9), M.atan2(-c.d.x, -c.d.z), 0, 'YXZ'); p.g.quaternion.slerp(qM.setFromEuler(eM), 1 - M.exp(-dt * 18)); } } else suivre(p, tmp.copy(c.o).addScaledVector(c.d, t.loin), dt, 20); }
+    else if (!p.occ && p.enVue) { const v = p.enVue(); suivre(p, cam.localToWorld(tmp.set(v[0], v[1], v[2])), dt, 12); }   /* p.enVue : la place de ce qu'on tient, dans l'image (même quand on se penche) */
     else if (!p.occ) { cam.getWorldPosition(tmp); tmp.addScaledVector(cam.getWorldDirection(tmp2), .66); eM.set(0, X.regard(), 0); suivre(p, tmp.add(tmp2.set(innerWidth < innerHeight ? .09 : .20, innerWidth < innerHeight ? -.32 : -.27, 0).applyEuler(eM)), dt, 12); if (p.incline) { eM.y += p.profil || 0; p.g.quaternion.slerp(qM.setFromEuler(eM), 1 - M.exp(-dt * 10)); } }
     p.enMain?.(p, dt, t);
   }
@@ -165,7 +167,7 @@ export function creerEnigmes(X) {
   /* ------------------------------------------------------------ à l'écran : la souris, le doigt */
   const PORTEE = 1.9; let dernier = null;
   const cE = r => ({o: r.origin.clone(), d: r.direction.clone(), main: null});
-  function approcher(p) { choisir(p.salle); const n = p.d || tmp2.copy(X.tete()).sub(p.pos).setY(0).normalize(), k = p.recul && innerWidth < innerHeight ? p.recul : p.ecart || .85, o = p.mire || p.pos, q = X.pres(A.J, p.pos.x + n.x * k, p.pos.z + n.z * k, E.sol, 1.2, .8); if (!q) return; X.glisserVers(q); const dx = o.x - q[0], dz = o.z - q[2]; A.regarder = {yaw: M.atan2(-dx, -dz), pitch: M.atan2(o.y - q[1] - E.oeil, M.hypot(dx, dz)), t: 0}; }
+  function approcher(p) { choisir(p.salle); const n = p.d || tmp2.copy(X.tete()).sub(p.pos).setY(0).normalize(), k = p.recul && innerWidth < innerHeight ? p.recul : p.ecart || .85, o = p.mire || p.pos, q = X.pres(A.J, p.pos.x + n.x * k, p.pos.z + n.z * k, E.sol, 1.2, .8); if (!q) return; X.glisserVers(q); const dx = o.x - q[0], dz = o.z - q[2]; A.regarder = {yaw: M.atan2(-dx, -dz), pitch: M.atan2(o.y - q[1] - E.oeil + (p.penche || 0), M.hypot(dx, dz)), t: 0}; E.pen = p.penche ? {x: q[0], z: q[2], h: p.penche, y: A.regarder.yaw} : null; }
   const mal = p => { if (!p.face) return false; const t = X.tete(), x = t.x - p.pos.x, z = t.z - p.pos.z; return (x * p.d.x + z * p.d.z) / (M.hypot(x, z) || 1) < p.face; }, loinDe = v => v.dist > (v.p.portee || PORTEE) || mal(v.p);   /* p.face : cette chose se prend d'un certain côté ; d'ailleurs, on va d'abord s'y mettre */
   function bas(r) { const v = viser(r.origin, r.direction, 7); if (!v || loinDe(v) || !['tourner', 'tirer', 'porter'].includes(v.p.geste) || A.porte && v.p.geste === 'porter') return false; dernier = v.p; A.sur = v.p; prendre(cE(r), v); return true; }   /* ce qui se tourne, ce qui se tire : on le tient tout de suite */
   function toucher(r, souris) {   /* un toucher bref : on s'approche ; la bougie y va ; puis on presse, on prend */

@@ -1005,5 +1005,94 @@ const laFontaine = {
   },
 };
 
+/* ------------------------------------------------------------ la bibliothèque : LES GRIMOIRES SIFFLENT MIEUX QUE VOUS (huit livres, cinq tailles, cinq notes : l'air est celui de la fontaine ; ceux qui ont la même taille se reconnaissent aux traces de leurs voisins) */
+const SIF9 = {depart: [7, 2, 5, 0, 3, 6, 1, 4], jeu: .0012, dit: ['« L’art de se taire ». Il siffle quand même.', '« Nuages faciles ». Il ne pèse rien. Il sent un peu le roussi.', '« Dragons de poche ». Il est tiède.', '« Chats noirs ». Un poil dépasse. Il a eu chaud.', '« Potions express ». Il est tout humide.', '« Mares et marécages ». Il goutte.', '« Balais d’autrefois ». Il a pris l’eau, et un peu de verdure.', '« Histoire générale des chaussettes perdues ». Le tome deux est perdu.']};
+const siffleurs = {
+  titre: 'Les grimoires sifflent mieux que vous', objets: 1, veille: 1,
+  indices: [
+    {t: 'Ces huit livres ne connaissent qu’un air. Ils l’ont appris par la fenêtre, un été, à force d’écouter ce que l’eau chante dans le jardin. Auriez-vous, dans votre sacoche, de quoi vous en souvenir ?'},
+    {t: 'Huit enfants dans la ronde, huit livres sur la table. Il y a des petits et des grands des deux côtés, et les grands font la grosse voix. La chouette, elle, écoute en commençant par le livre qui est contre elle.'},
+    {t: 'Deux livres de la même taille sifflent la même note. Mais chacun tient à ses voisins. Quand on passe sa vie contre une flamme ou contre une mare, cela laisse des traces, et seulement du côté où l’on se touche.', dessin(x, l, h) {
+      const e = '#5a3a1e', b = h * .47, H = k => h * (.10 + .060 * k); x.lineCap = x.lineJoin = 'round';
+      const gars = (X, k) => { const t = b - H(k) * 1.15, r = 7 + k * 1.2; x.strokeStyle = x.fillStyle = e; x.lineWidth = 5; x.beginPath(); x.arc(X, t + r, r, 0, 7); x.fill(); x.beginPath(); x.moveTo(X, t + r * 2); x.lineTo(X, b - (b - t) * .3); x.lineTo(X - 8, b); x.moveTo(X, b - (b - t) * .3); x.lineTo(X + 9, b); x.moveTo(X - 18, b - (b - t) * .42); x.lineTo(X, b - (b - t) * .58); x.lineTo(X + 18, b - (b - t) * .42); x.stroke(); };
+      const livre = (X, k, c, L = 34, B = h * .88) => { const y = B - H(k) * 1.15; x.fillStyle = c; x.strokeStyle = '#33231a'; x.lineWidth = 3; x.beginPath(); x.roundRect(X - L / 2, y, L, B - y, 3); x.fill(); x.stroke(); x.beginPath(); for (const q of [.16, .84]) { x.moveTo(X - L / 2 + 3, y + (B - y) * q); x.lineTo(X + L / 2 - 3, y + (B - y) * q); } x.stroke(); return y; };
+      [[.10, 1], [.26, 3], [.42, 5]].forEach(([u, k]) => { const X = l * u; gars(X, k); const y = livre(X, k, '#8d7a5c'); x.strokeStyle = '#a8431f'; x.lineWidth = 4; x.setLineDash([3, 8]); x.beginPath(); x.moveTo(X, b + 9); x.lineTo(X, y - 8); x.stroke(); x.setLineDash([]); });
+      const X = l * .78, L = 62, B = h * .80, k = 3.6; livre(X - L, k, '#a9b4bd', L, B); livre(X, k - .9, '#93301f', L, B); const y = livre(X + L, k, '#bd9560', L, B), y0 = B - H(k - .9) * 1.15; for (const s of [-1, 1]) { x.fillStyle = 'rgba(22,12,6,.90)'; x.beginPath(); const c = X + s * (L / 2 + 2); x.moveTo(c, B - 3); for (let i = 0; i <= 7; i++) x.lineTo(c + s * (i % 2 ? 9 : 20 + i), B - 3 - (B - y - 6) * i / 7); x.lineTo(c, y + 3); x.fill(); }
+      x.strokeStyle = '#f0d9a8'; x.lineWidth = 5; const c = (y0 + B) / 2; x.beginPath(); x.moveTo(X, c + 22); x.bezierCurveTo(X - 24, c + 14, X - 14, c - 6, X, c - 26); x.bezierCurveTo(X + 4, c - 8, X + 24, c, X, c + 22); x.stroke(); }},
+  ],
+  reponse: 'En partant de la chouette : L’art de se taire, Nuages faciles, Dragons de poche, Chats noirs, Potions express, Mares et marécages, Balais d’autrefois, Histoire générale des chaussettes perdues. Puis on touche la chouette.',
+  explication: 'L’air, c’est la ronde de la fontaine : deux, trois, un, deux, trois, quatre, trois, cinq, du plus petit danseur au plus grand. Plus un livre est grand, plus sa voix est grosse. Restent ceux qui ont la même taille. Le dragon a roussi ses deux voisins, chacun du côté où il le touchait : Nuages faciles à sa gauche, Chats noirs à sa droite. La mare a mouillé les siens : Potions express et Balais d’autrefois.',
+  entrer(C) {
+    const {P, et, N, A, THREE, M} = C, t = this, J = A.J, V = (...a) => new THREE.Vector3(...a), fini = !!N.faites.bibliotheque, L = SIF9.depart.map((_, i) => P['mob-livre-' + i]);
+    if (N.faites.fontaine && !C.a('ronde')) C.prise('ronde', true);
+    et.o ||= fini ? L.map((_, i) => i) : [...SIF9.depart]; Object.assign(t, {occ: 0, C, cou: null, hoche: 0, L}); A.porte = null;
+    if (!J.sif9) { const d = L[0].d.clone().normalize(), u = V(d.z, 0, -d.x), l = L.reduce((s, p) => s + p.q.e, 0) + SIF9.jeu * 7, i0 = SIF9.depart[0]; J.sif9 = {d, u, l, a: M.atan2(d.x, d.z), c: L[i0].pos.clone().addScaledVector(u, l / 2 - L[i0].q.e / 2)}; t.fabriquer(C, J); }
+    const S = J.sif9, c0 = S.c.clone().addScaledVector(S.u, -.05), mi = c0.clone().setY(S.c.y + .115), vue = {ecart: .56, recul: .86, penche: .36, portee: 1.7, face: .15, mire: mi}, libre = () => !t.occ;
+    t.ranger_(C, 1);
+    L.forEach((p, i) => { p.i = i; p.occ = 0; p.s = 9; p.m.position.y = 0; p.g.quaternion.identity(); p.g.scale.setScalar(1); p.g.position.copy(p.chez); Object.assign(p, vue, {geste: 'porter', pos: c0, si: libre, tape: () => t.touche(C, p), depose: (a, h) => t.depose(C, p, h), enMain: (a, dt, h) => t.enMain(C, p, dt, h), enVue: () => innerWidth < innerHeight ? [.060, -.152, -.41] : [.165, -.122, -.40]}); });
+    for (const n of ['mob-chouette', 'mob-chouette-tete']) Object.assign(P[n], vue, {geste: 'presser', pos: c0, si: libre, tape: () => t.juger(C)});
+    Object.assign(P['mob-porte-livres'], vue, {socle: 1, geste: 'presser', pos: c0, si: libre, tape: () => { if (A.porte) t.ranger(C); else C.dire('Huit livres, bien serrés. Ils retiennent leur souffle.', 3000); }});
+    Object.assign(P['mob-cahier'], {geste: 'presser', ecart: .55, recul: .70, penche: .25, portee: 1.6, si: libre, tape: () => C.lire({titre: 'Le cahier de garde d’Anselme', main: 1, c: 37, texte: '« Lundi. Madame la directrice a rangé les huit siffleurs par taille, du petit au grand. C’était très joli. Ils ont boudé toute la nuit.\nMardi. Colette dit qu’ils ne connaissent qu’un air, celui que l’eau chante dans le jardin. Les gros font la grosse voix, comme partout.\nMercredi. Ils tiennent à leurs voisins, même quand ils s’en plaignent. Il y en a qui en portent la trace.\nJeudi. J’ai éternué. Tout est tombé. La chouette n’a rien dit. Elle attend qu’ils soient en ordre pour écouter. »'})});
+    C.veilleuse();
+  },
+  /* ce que la page fait : les notes qui s'envolent, la poussière qu'ils toussent */
+  fabriquer(C, J) {
+    const {THREE, M} = C, S = J.sif9, k = document.createElement('canvas'); k.width = k.height = 64; const x = k.getContext('2d'); x.fillStyle = '#ffe6b0'; x.font = '54px Georgia, serif'; x.textAlign = 'center'; x.fillText('♪', 32, 50); const T = new THREE.CanvasTexture(k);
+    S.notes = SIF9.depart.map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: T, transparent: true, depthWrite: false, opacity: 0})); s.visible = false; s.renderOrder = 6; J.grp.add(s); return s; });
+    const n = 70, q = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) q[i] = M.random(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q, 3));
+    S.pous = new THREE.Points(g, new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {k: {value: 1}, c: {value: S.c}, u: {value: S.u}, d: {value: S.d}, l: {value: S.l}, h: {value: 900}}, vertexShader: 'uniform float k,l,h;uniform vec3 c,u,d;varying float v;void main(){vec3 r=position;float t=clamp(k*1.25-r.y*.22,0.,1.),e=1.-pow(1.-t,3.);vec3 p=c+u*(r.x-.5)*l+vec3(0.,.07+.17*r.z,0.)+d*(.01+e*(.10+.22*r.y))+vec3(0.,e*.05*(r.x-.3)-t*t*.06,0.)+u*(r.z-.5)*.16*e;v=t<=0.?0.:(1.-t);vec4 w=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*w;gl_PointSize=clamp(projectionMatrix[1][1]*(.010+.045*e*(.5+r.y))*h/max(-w.z,.2),1.,140.);}', fragmentShader: 'varying float v;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(.56,.47,.35,v*.30*smoothstep(1.,0.,r));}'})); S.pous.visible = false; S.pous.frustumCulled = false; S.pous.renderOrder = 7; S.pous.onBeforeRender = (r, s, c) => { S.pous.material.uniforms.h.value = c.viewport?.w || r.domElement.height; }; J.grp.add(S.pous);
+  },
+  /* la place de chacun : ils se serrent, de la chouette à la joue de bois */
+  ranger_(C) { const S = C.A.J.sif9; let u = -S.l / 2; for (const i of C.et.o) { const p = this.L[i]; p.chez = S.c.clone().addScaledVector(S.u, u + p.q.e / 2); u += p.q.e + SIF9.jeu; } },
+  siffler(C, i, v = .5, d = .44, dans = 0) { const {M} = C, n = this.L[i].q.note, f = FON.f[n - 1] * 2, p2 = 2 * M.PI; C.son(d, (t, b) => { const e = M.min(1, t * 26) * M.max(0, M.min(1, (d - t) * 14)), w = p2 * f * t + .5 * M.sin(p2 * 5.6 * t) * M.min(1, t * 5) + 1.1 * M.exp(-t * 30); return (M.sin(w) * .60 + M.sin(2 * w) * .06 + M.sin(w / 2) * (.34 - .06 * n) + b * (.05 + .12 * M.exp(-t * 24))) * e; }, {f: 5200, v, dans}); },
+  sauter(C, i) { const p = this.L[i], S = C.A.J.sif9, s = S.notes[i]; p.s = 0; s.visible = true; s.userData = {t: 0, x: p.g.position.clone().add(new C.THREE.Vector3(0, p.q.h + .03, 0)).addScaledVector(S.d, -.03)}; },
+  /* ------------------------------------------------------------ prendre, échanger, remettre */
+  touche(C, p) {
+    const {A} = C, h = A.porte; if (C.N.faites.bibliotheque) { this.siffler(C, p.i); this.sauter(C, p.i); C.dire(SIF9.dit[p.i], 3000); return; }
+    if (h === p) { this.ranger(C); return; } if (h) { this.echanger(C, h.i, p.i); return; } A.porte = p; p.occ = 0; p.va9 = (p.va9 || 0) + 1; C.SON.papier(); this.siffler(C, p.i, .5, .44, .12); C.dire(SIF9.dit[p.i], 3400);
+  },
+  ranger(C) { const p = C.A.porte; if (!p) return; C.A.porte = null; this.chezLui(C, p); },
+  chezLui(C, p, d = .42, haut = .05) {
+    const a = p.g.position.clone(), q = p.g.quaternion.clone(), y = p.m.position.y, e = p.g.scale.x, I = new C.THREE.Quaternion(), n = p.va9 = (p.va9 || 0) + 1; p.occ = 1; p.s = 9; p.dit9 = 0;
+    return C.anime(d, k => { if (p.va9 !== n) return; p.g.position.lerpVectors(a, p.chez, k); p.g.position.y += haut * C.M.sin(k * 3.1416); p.g.quaternion.slerpQuaternions(q, I, k); p.m.position.y = y * (1 - k); p.g.scale.setScalar(e + (1 - e) * k); }).then(() => { if (p.va9 !== n) return; p.occ = 0; p.g.position.copy(p.chez); p.g.quaternion.identity(); p.g.scale.setScalar(1); p.m.position.y = 0; C.son(.10, (t, b) => (C.M.sin(t * 150 * 6.28) * .7 + b * .2) * C.M.exp(-t * 42), {f: 900, v: .5}); });
+  },
+  echanger(C, a, b) { const o = C.et.o, i = o.indexOf(a), j = o.indexOf(b); o[i] = b; o[j] = a; C.A.porte = null; this.ranger_(C); C.garder(); C.SON.papier(); return Promise.all(this.L.map(p => p.i === a ? this.chezLui(C, p, .5, .10) : p.i === b ? this.chezLui(C, p, .5, .20) : p.g.position.distanceTo(p.chez) > 1e-4 ? this.chezLui(C, p, .4, 0) : 0)); },
+  depose(C, p, h) {
+    const {M, THREE, A} = C, S = A.J.sif9, c = h.c; let m = -1; if (C.N.faites.bibliotheque) { this.chezLui(C, p); return; }
+    if (c.main) { const w = p.g.position.clone().sub(S.c), u = w.dot(S.u), r = w.addScaledVector(S.u, -u).length(); if (r < .32 && M.abs(u) < S.l / 2 + .05) { let dm = 9; for (const q of this.L) { const e = M.abs(q.chez.clone().sub(S.c).dot(S.u) - u); if (e < dm) { dm = e; m = q.i; } } } }
+    else { const r = new THREE.Raycaster(c.o, c.d, 0, 3), v = r.intersectObjects(this.L.filter(q => q !== p).map(q => q.m), false)[0]; if (v) m = this.L.findIndex(q => q.m === v.object); }
+    if (m >= 0 && m !== p.i) this.echanger(C, p.i, m); else this.chezLui(C, p);
+  },
+  /* dans la main, il montre son dos, puis un côté, puis l'autre */
+  enMain(C, p, dt, h) {
+    const {M, THREE, A} = C, c = h?.c, d = c?.main ? c.d : C.X.cam.getWorldDirection(new THREE.Vector3()), y = M.atan2(-d.x, -d.z), E3 = (a, b) => new THREE.Quaternion().setFromEuler(new THREE.Euler(a, b, 0, 'YXZ')), k = 1 - M.exp(-dt * 11);
+    p.g.quaternion.slerp(E3(C.borne(M.asin(d.y) * (c?.main ? .8 : 1), -1.3, .6), y).multiply(E3(0, .62 * M.sin(A.T * 1.1) - A.J.sif9.a)), k); p.m.position.y += (-p.q.h * .5 - p.m.position.y) * k; p.g.scale.setScalar(p.g.scale.x + ((h ? 1 : .7) - p.g.scale.x) * k);
+    if (h && !p.dit9) { p.dit9 = 1; this.siffler(C, p.i); C.dire(SIF9.dit[p.i], 3400); }
+  },
+  /* ------------------------------------------------------------ la chouette écoute : huit notes, et l'avis à la fin */
+  hou(C) { const {M} = C; for (const [f, d, t] of [[330, .22, 0], [300, .46, .30]]) C.son(d, (s, b) => (M.sin(s * (f - 30 * s) * 6.283) * .8 + M.sin(s * f * 2 * 6.283) * .08 + b * .05) * M.sin(3.1416 * M.min(1, s / d)), {f: 1500, v: .75, dans: t}); },
+  async juger(C) {
+    const {P, et, A, N, M} = C, t = this, S = A.J.sif9, ok = () => A.P === P; if (t.occ) return; if (A.porte) t.ranger(C); t.occ = 1; t.cou = 0; t.hou(C); C.voir(P['mob-porte-livres']); await C.attendre(1.15); if (!ok()) return;
+    const o = [...et.o], air = o.every((b, i) => t.L[b].q.note === FON.air[i]), bon = air && o.every((b, i) => b === i);
+    for (let i = 0; i < 8; i++) { t.cou = .30 + i * .115; t.siffler(C, o[i]); t.sauter(C, o[i]); await C.attendre(.50); if (!ok()) return; }
+    await C.attendre(.25); if (!ok()) return;
+    if (N.faites.bibliotheque) { t.cou = null; t.hoche = 1.2; t.occ = 0; return; }
+    if (bon) {
+      t.cou = .7; for (let i = 0; i < 8; i++) { t.siffler(C, o[i], .42, .24, i * .19); t.siffler(C, o[i], .26, .24, i * .19 + .38); C.apres(i * .19, () => { if (ok()) t.sauter(C, o[i]); }); } await C.attendre(2.3); if (!ok()) return; t.cou = 0; t.hoche = 1.5; t.hou(C); C.dire('La chouette hoche la tête. Chez elle, c’est une ovation.', 3200); await C.attendre(2.4); if (!ok()) return; t.cou = null; await C.rallumer('bibliotheque'); t.occ = 0; return;
+    }
+    t.cou = M.PI * .97; for (let i = 0; i < 5; i++) C.son(.17, (s, b) => b * M.exp(-s * 24) * M.min(1, s * 90) * (.7 + .3 * M.sin(s * 900)), {type: 'bandpass', f: 700 + 130 * ((i * 3) % 5), q: .8, v: .8, dans: .05 + i * .13}); S.pous.visible = true; C.glisse(1.9, k => { S.pous.material.uniforms.k.value = k; }, () => { S.pous.visible = false; }); for (let i = 0; i < 8; i++) C.apres(.05 + .07 * i, () => { t.L[o[i]].s = 0; });
+    C.dire(air ? 'C’est bien l’air. Mais ils toussent : quelqu’un n’a pas retrouvé son voisin. La chouette attend.' : 'Ils toussent. La chouette a tourné la tête, complètement.', 4600); await C.attendre(2.4); if (!ok()) return; t.cou = null; t.occ = 0;
+  },
+  tour(C, dt) {
+    const {M, A, P} = C, S = A.J?.sif9, t = this; if (!S || !t.L) return;
+    for (const p of t.L) { if (A.porte === p || A.tenu?.p === p || p.occ) continue; p.s += dt; p.m.position.y = p.s < .32 ? .017 * M.sin(p.s / .32 * M.PI) : 0; }
+    for (const s of S.notes) if (s.visible) { const q = s.userData; q.t += dt; const k = q.t / 1.1; s.visible = k < 1; s.position.copy(q.x); s.position.y += .13 * k; s.position.addScaledVector(S.u, .014 * M.sin(k * 7)); s.scale.setScalar(.034 + .016 * k); s.material.opacity = M.min(1, k * 8) * (1 - k); }
+    /* la tête de la chouette : elle suit le visiteur des yeux, sauf quand elle écoute */
+    const g = P['mob-chouette-tete'].g, h = C.X.tete(); let c = t.cou; if (c === null) { c = M.atan2(h.x - g.position.x, h.z - g.position.z) - S.a; c -= M.round(c / (2 * M.PI)) * 2 * M.PI; c = C.borne(c, -2, 2); } t.hoche = M.max(0, t.hoche - dt); g.rotation.order = 'YXZ'; g.rotation.y += (c - g.rotation.y) * (1 - M.exp(-dt * (t.cou === null ? 2.6 : 9)));
+    const v = t.hoche > 0 ? .16 * M.max(0, M.sin(t.hoche * 11)) : 0; g.rotation.z = v * M.cos(S.a + M.PI / 2); g.rotation.x = 0;
+  },
+  async montrer(C) { const {P, A, et} = C, t = this, ok = () => A.P === P; if (t.occ) return; if (A.porte) t.ranger(C); C.voir(P['mob-porte-livres']); await C.attendre(1.3); for (let i = 0; i < 8; i++) { if (!ok()) return; if (et.o[i] !== i) { await t.echanger(C, et.o[i], i); await C.attendre(.25); } } await C.attendre(.4); if (ok()) t.juger(C); },
+};
+
 export const SALLES = {passage, grenier, comete1, dehors, serre,
-  moulin, comete2, hall, premier, dortoir, comete: rayonLune, palier: tableauVisages, commune: feuCouleur, fontaine: laFontaine, galerie: {enCours: 1}};
+  moulin, comete2, hall, premier, dortoir, comete: rayonLune, palier: tableauVisages, commune: feuCouleur, fontaine: laFontaine, bibliotheque: siffleurs, galerie: {enCours: 1}};
