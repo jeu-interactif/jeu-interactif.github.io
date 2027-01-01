@@ -1,7 +1,7 @@
 /* LES ÉNIGMES DU CHÂTEAU (01/01/2027, Luc : « que tu prépares les énigmes que tu as évoquées. Puis quand on rentre dans une pièce qui a une énigme, ça nous prévient qu'il y a une énigme »).
    Les objets (pierres, clés, anneaux…) sont fabriqués par outils/blender/vr/objets_vr.py : p/<lieu>/objets.json + objets.bin.gz + objets.webp.
    On les vise (à la main : 2 m ; à l'écran : le doigt ou la souris), on les prend, on les tourne, on les tire, on les pousse. Se promener reste libre, toujours. */
-import { SALLES, OBJETS, brancher } from './salles.js?v=25';
+import { SALLES, OBJETS, brancher } from './salles.js?v=26';
 
 export function creerEnigmes(X) {
   const {THREE, S, cam, joueur, E, G, MAINS} = X, M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), liss = (a, b, v) => { const t = borne((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -183,7 +183,7 @@ export function creerEnigmes(X) {
     const L = [], ids = Object.keys(SALLES).filter(k => prete(k) && SALLES[k].titre), id = prete(A.id) && SALLES[A.id].titre ? A.id : null;
     if (id) { const s = SALLES[id], n = N.ind[id] || 0, f = N.faites[id]; const T = []; for (let i = 0; i < M.min(n, s.indices.length); i++) T.push((i + 1) + '. ' + s.indices[i].t); const im = n && s.indices[M.min(n, s.indices.length) - 1].dessin;
       if (n > s.indices.length || f) L.push({titre: s.titre, dit: f ? 'résolue' : 'la solution', textes: [s.reponse, s.explication], touches: f ? [['en:refaire=' + id, 'La refaire']] : [['en:compris', 'J’ai compris'], ['en:montrer', 'Montrer la réponse']]});
-      else L.push({titre: s.titre, dit: 'ici même', textes: T.length ? T : ['Elle se joue dans cette pièce. Un coup de pouce, si vous en voulez un :'], dessin: im ? {f: im, h: 210} : null, touches: n < s.indices.length ? [['en:indice', n ? 'Un autre coup de pouce' : 'Un coup de pouce']] : [['en:solution', 'Voir la solution']]}); }
+      else L.push({titre: s.titre, dit: 'ici même', textes: T.length ? T : ['Elle se joue dans cette pièce. Un coup de pouce, si vous en voulez un :'], dessin: im ? {f: im, h: s.indices[M.min(n, s.indices.length) - 1].dh || 210} : null, touches: n < s.indices.length ? [['en:indice', n ? 'Un autre coup de pouce' : 'Un coup de pouce']] : [['en:solution', 'Voir la solution']]}); }
     L.push({titre: 'Les énigmes du château', textes: ids.filter(k => N.faites[k] || N.vues[k]).map(k => `${N.faites[k] ? '✓' : '✦'} ${SALLES[k].titre} (${nomSalle(k)})`).concat((n => n ? [n > 1 ? `✦ ${n} énigmes que vous n’avez pas encore trouvées` : '✦ Une énigme que vous n’avez pas encore trouvée'] : [])(ids.filter(k => !N.faites[k] && !N.vues[k]).length), (v => v.length ? [`Bougies de Firmin rallumées : ${v.length} sur ${ids.filter(k => SALLES[k].veille).length}`] : [])(ids.filter(k => SALLES[k].veille && N.faites[k])), Object.values(SALLES).some(s => s.enCours) ? ['D’autres se préparent.'] : []), serre: 1}); if (!id) L.unshift({titre: 'Ici, pas d’énigme', textes: ['Quand une pièce en cache une, le ruban vous le dit en entrant.']});
     return L;
   }
