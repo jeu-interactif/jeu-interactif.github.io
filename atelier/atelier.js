@@ -96,7 +96,7 @@ const SITE = 'https://jeu-interactif.github.io/';
 const DEPOT = 'jeu-interactif/jeu-interactif.github.io', FICHIER = 'atelier/atelier.json';
 /* V123.100 : une version plus ancienne de l'atelier (un onglet resté ouvert, une copie gardée par le navigateur) ne renvoie plus le travail par-dessus une plus récente :
    elle effaçait ce qu'elle ne connaissait pas (les indices, la pièce en 3D, la marque « 360° » des images). Chaque envoi porte `vAtelier`. */
-const V_ATELIER = 170400;
+const V_ATELIER = 170500;
 const MOI = {name: 'LucMareel', email: '203576876+LucMareel@users.noreply.github.com'};   // jamais l'adresse personnelle
 const K_CLE = 'atelier-cle', K_BROUILLON = 'atelier-brouillon', K_COURANT = 'atelier-courant', K_SAUVEGARDES = 'atelier-sauvegardes', K_VU = 'atelier-vu';
 const BRANCHE = 'atelier-travail', SAUVEGARDES = 'atelier/sauvegardes/', COPIES = 'atelier-copies';   // V124.415 : la branche des copies datées, jamais publiée
@@ -21897,4 +21897,9 @@ window.__volume = nom => { const vu = l => imagesDuPerso(nom).filter(x => !x.eca
   const j = jeuCourant(), v = j && j.voixBD || {}, k = Object.keys(v).find(x => platB(x) === platB(nom)); if(!k) manque.push('sa voix'); return {nom, pret: !manque.length, dessins: D, manque}; };
 { const LECONS_464 = ['Un personnage en volume vient de ses trois dessins (de face, profil droit, de dos), dans la même tenue et à la même taille : on les prépare d’abord, et son visage reste celui du dessin.', 'Un personnage qui marche ne glisse jamais : un pied reste posé sur le sol pendant que l’autre avance. Quand un personnage en volume parle, sa bouche suit sa voix son par son ; dans les films peints, les bouches ne bougent pas.', 'Une énigme au casque se joue avec un vrai geste de la main, dans plusieurs endroits de la pièce, et sa réponse unique est prouvée avant d’être construite.'];
   const rB = rendreCote; rendreCote = function(){ try{ if(charge && !CHT && !(P.graines = P.graines || []).includes('g-v124464-volume')){ P.graines.push('g-v124464-volume'); const L = P.lecons = P.lecons || []; LECONS_464.forEach(t => { if(!L.some(x => platB(x) === platB(t))) L.push(t); }); changer(true); } }catch(e){ console.warn('v464', e); } return rB.apply(this, arguments); }; }
+
+/* ===== V124.465 (Luc, 01/01/2027, 17 h 08, au casque : « on ne voit plus la baguette et on ne voit plus vers quoi on clique […] une touche pour pouvoir prendre les objets ») : la main se voit toujours. Même texte que le skill « jeu-au-casque », partie A5. ===== */
+{ const M9 = MODE_EMPLOI.find(x => /^Un jeu où l’on marche/.test(x[0])); if(M9) M9[1] += '\n- On voit toujours sa main et ce qu’elle vise : la baguette passe devant les panneaux, un rayon et un point montrent l’endroit, la ligne visée s’éclaire.\n- Une touche pour prendre, avec son mot (« Prendre », « Tourner », « Lire »…) : A au casque, une touche en bas à droite de l’écran, E au clavier. Elle ne trahit jamais une chose cachée.\n- Dehors, l’herbe est faite de vrais brins, jamais sur un chemin ni sous la neige.';
+  const LECONS_465 = ['Dans un jeu où l’on marche, le joueur voit toujours sa main et ce qu’elle vise, même devant un panneau ouvert ; une touche visible dit ce qu’on peut faire (prendre, tourner, lire), sans jamais trahir une chose cachée.'];
+  const rB = rendreCote; rendreCote = function(){ try{ if(charge && !CHT && !(P.graines = P.graines || []).includes('g-v124465-main')){ P.graines.push('g-v124465-main'); const L = P.lecons = P.lecons || []; LECONS_465.forEach(t => { if(!L.some(x => platB(x) === platB(t))) L.push(t); }); changer(true); } }catch(e){ console.warn('v465', e); } return rB.apply(this, arguments); }; }
 })();   /* la fin du programme : ne rien écrire dessous */
