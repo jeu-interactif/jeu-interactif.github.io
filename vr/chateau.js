@@ -3,11 +3,11 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js?v=32';
-import {creerEnigmes} from './enigmes.js?v=32';
-import {creerGens} from './gens.js?v=32';
-import {creerHerbe} from './herbe.js?v=32';
-const V = 32, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=33';
+import {creerEnigmes} from './enigmes.js?v=33';
+import {creerGens} from './gens.js?v=33';
+import {creerHerbe} from './herbe.js?v=33';
+const V = 33, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */
@@ -139,7 +139,7 @@ async function aller(id, depuis, ou) {
   dire(premier || meme ? '' : LIEUX[id].nom, 0); let J; const att = setInterval(() => { const a = cache.get(cle(id))?.av; if (a != null && !premier) dire(LIEUX[id].nom, 0, 'on y arrive… ' + M.round(a * 100) + ' %'); }, 450); try { J = await charger(id); } catch (e) { clearInterval(att); console.warn(e); dire(navigator.onLine === false ? 'Pas de réseau ici : réessayez.' : meme ? 'Le temps hésite : réessayez.' : 'La porte résiste : réessayez.', 3600); await fondre(0); E.occupe = false; return; } clearInterval(att);
   try {
   if (E.piece) S.remove(E.piece.grp); S.add(J.grp); E.piece = J; E.ici = id; const c_ = cache.get(cle(id)); if (c_) c_.vu = performance.now(); R.compile(S, cam);
-  let p = ou, cap = ou?.[3]; if (!p) { const q = J.pass.find(q => q.vers === depuis) || (depuis || J.jour ? null : J.pass[0]); if (q) { p = q.la; cap = degage(J, p, M.atan2(-q.n[0], -q.n[1])); } else { const o = J.pano || [J.w / 2, J.h / 2, 1.6]; p = pres(J, o[0], o[1], J.jour ? o[2] - 1.6 : 0, 4, 1) || [o[0], 0, o[1]]; cap = J.cap ?? 0; } }
+  let p = ou, cap = ou?.[3]; if (p && premier) p = pres(J, p[0], p[2], p[1], 4, 1.2); if (!p) { const q = J.pass.find(q => q.vers === depuis) || (depuis || J.jour ? null : J.pass[0]); if (q) { p = q.la; cap = degage(J, p, M.atan2(-q.n[0], -q.n[1])); } else { const o = J.pano || [J.w / 2, J.h / 2, 1.6]; p = pres(J, o[0], o[1], J.jour ? o[2] - 1.6 : 0, 4, 1) || [o[0], 0, o[1]]; cap = J.cap ?? 0; } }
   reglerClarte(); placer(p[0], p[1], p[2], cap); if (meme) E.pitch = haut; ambiance(id); EN.arriver(id, J); GENS.entrer(id, J); if (meme) dire(''); else { const an = EN.annonce(id); dire(LIEUX[id].nom, an ? 5200 : 2600, an); EN.sonner(id); } history.replaceState(null, '', '#' + id); await new Promise(f => setTimeout(f, 60)); await fondre(0, 4); }
   catch (e) { console.warn('en arrivant', e); await fondre(0, 4); } finally { E.occupe = false; } oublier(); majMenu();
   if (PETIT && G.qualite !== 'haute') { setTimeout(() => { if (E.ici === id) for (const q of J.pass) rapporter(q.vers); }, 1500); return; }
@@ -202,11 +202,11 @@ function lignes() {   /* ce qu'il y a dans l'onglet ouvert, sans dire comment ç
   if (MENU.onglet === 'enigmes' || MENU.onglet === 'sac') return EN.lignes(MENU.onglet);
   if (MENU.onglet === 'plan') { const l = NIVEAUX.map((n, i) => ({titre: n, lieux: Object.entries(LIEUX).filter(([k, l]) => l.niv === i && !l.cache)})).filter(n => n.lieux.length); l.splice(1, 0, {titre: 'Le temps, dehors', choix: ['saison', SAISONS]}); return l; }
   if (MENU.onglet === 'aide') return [{titre: 'Avec le casque', dessin: {f: manette9, h: 250}, textes: ['Le petit manche vers l’avant : un arc de lumière. Visez le sol ou une porte, lâchez : vous y êtes. Lui seul vous déplace.', 'La gâchette prend ce que vise la baguette : la chose s’éclaire. Gardez-la pour tenir, tourner, tirer ; lâchez pour poser. Un appui bref garde la chose en main, un autre la pose.', 'La touche A fait comme la gâchette. B, X ou Y : ce livre.', 'Vous pouvez aussi marcher pour de vrai, et vous pencher.']}, ...E.enVR ? [] : [{titre: 'Sur un ordinateur, un téléphone', textes: ['Glissez le doigt pour regarder autour de vous.', 'Gardez le doigt appuyé sans bouger : l’arc de lumière se pose au sol. Glissez, il suit votre doigt ; lâchez, vous y allez. Sur une porte, il devient bleu : lâchez, vous passez.', 'Un toucher bref sur le sol ou une porte marche aussi.', 'Devant une chose à prendre, à tourner, à lire, une touche s’affiche en bas à droite (ou la touche E).', 'Au clavier : les flèches (ou Z Q S D) pour marcher, Échap pour ce livre.']}]];
-  return [{titre: 'Ma hauteur', dit: E.enVR && E.yeux ? 'mes yeux à ' + cm(E.yeux + E.deca + G.pousse) : '', choix: ['taille', TAILLES]}, {touches: [['bas', 'Plus bas'], ['recaler', 'Mesurer à nouveau'], ['haut', 'Plus haut']]}, {titre: 'La lumière', choix: ['clarte', [['1', 'Comme en vrai'], ['1.35', 'Plus claire'], ['1.9', 'Très claire']]]}, {titre: 'Tourner', choix: ['cran', [['30', '30°'], ['45', '45°'], ['90', '90°']]]}, {titre: 'L’image', dit: 'si elle saccade : légère', choix: ['qualite', [['legere', 'Légère'], ['moyenne', 'Moyenne'], ['haute', 'Haute']]]}, {titre: 'Les sons, la manette', jauges: [...JAUGES, ['vibrations', 'Elle vibre']]}, {titre: 'Les écrits', choix: ['textes', [['0.8', 'Petits'], ['1', 'Moyens'], ['1.35', 'Grands']]]}, {rangs: [['baguette', 'La baguette', [['right', 'À droite'], ['left', 'À gauche']]], ['aide', 'Le nom des touches', [['1', 'Montré'], ['0', 'Caché']]], ['herbe', 'L’herbe', [['1', 'En brins'], ['0', 'Peinte']]], ['compteur', 'La fluidité', [['true', 'Affichée'], ['false', 'Cachée']]]]}];
+  return [{titre: 'Ma hauteur', dit: E.enVR && E.yeux ? 'mes yeux à ' + cm(E.yeux + E.deca + G.pousse) : '', choix: ['taille', TAILLES]}, {touches: [['bas', 'Plus bas'], ['recaler', 'Mesurer à nouveau'], ['haut', 'Plus haut']]}, {titre: 'La lumière', choix: ['clarte', [['1', 'Comme en vrai'], ['1.35', 'Plus claire'], ['1.9', 'Très claire']]]}, {titre: 'Tourner', choix: ['cran', [['30', '30°'], ['45', '45°'], ['90', '90°']]]}, {titre: 'L’image', dit: 'si elle saccade : légère', choix: ['qualite', [['legere', 'Légère'], ['moyenne', 'Moyenne'], ['haute', 'Haute']]]}, {titre: 'Les sons, la manette', jauges: [...JAUGES, ['vibrations', 'Elle vibre']]}, {titre: 'Les écrits', choix: ['textes', [['0.8', 'Petits'], ['1', 'Moyens'], ['1.35', 'Grands']]]}, {rangs: [['baguette', 'La baguette', [['right', 'À droite'], ['left', 'À gauche']]], ['aide', 'Le nom des touches', [['1', 'Montré'], ['0', 'Caché']]], ['herbe', 'L’herbe', [['1', 'En brins'], ['0', 'Peinte']]], ['compteur', 'La fluidité', [['true', 'Affichée'], ['false', 'Cachée']]]]}, {titre: 'La partie', dit: 'elle se garde toute seule', touches: [['neuf', motNeuf()]]}];
 }
 function presser(k) {
   const [a, b] = k.split(':'); bruit('clic');
-  if (a === 'onglet') MENU.onglet = b; else if (a === 'en') { EN.presser(b); return; } else if (a === 'fermer') return menu(false); else if (a === 'aller') { menu(false); if (b !== E.ici) aller(b, null); return; } else if (a === 'sortir') { R.xr.getSession()?.end(); return; }
+  if (a === 'onglet') MENU.onglet = b; else if (a === 'en') { EN.presser(b); return; } else if (a === 'fermer') return menu(false); else if (a === 'aller') { menu(false); if (b !== E.ici) aller(b, null); return; } else if (a === 'sortir') { R.xr.getSession()?.end(); return; } else if (a === 'neuf') toutNeuf();
   else if (a === 'bas' || a === 'haut') { G.pousse = borne(+(G.pousse + (a === 'haut' ? .05 : -.05)).toFixed(2), -.8, .8); hauteur(); } else if (a === 'recaler') { G.pousse = 0; mesurer(); }
   else if (a === 'plus' || a === 'moins') { G[b] = borne(+(G[b] + (a === 'plus' ? .1 : -.1)).toFixed(1), 0, 1); volumes(); } else if (a === 'jauge') { const [n, v] = b.split('='); G[n] = +v; volumes(); }
   else if (a in G) { G[a] = typeof DEPART[a] === 'number' ? +b : typeof DEPART[a] === 'boolean' ? b === 'true' : b; if (a === 'taille') { G.pousse = 0; mesurer(); } if (a === 'qualite') { taille(); qualiteVR(); } if (a === 'clarte') reglerClarte(); if (a === 'baguette') for (const m of MAINS) if (m.src) habiller(m); if (a === 'saison' && SONS_ORAGE[E.ici] && !AU_TEMPS.has(E.ici)) ambiance(E.ici); if (a === 'saison' && AU_TEMPS.has(E.ici) && E.piece?.id === E.ici) { garder(); const t = tete(), k = pres(E.piece, t.x, t.z, E.sol, 2, 3); menu(false); aller(E.ici, null, k ? [...k, regard()] : null); return; } }
@@ -375,14 +375,34 @@ function tour(now) {
   if (E.enVR) { E.apres?.(); if (E.piece) mainsVR(); } else if (E.piece) { marcher(dt); filet(dt); joueur.rotation.y = 0; hauteur(); { const q = E.pen, a = q && !GL && M.hypot(joueur.position.x - q.x, joueur.position.z - q.z) < .3 && M.cos(E.yaw - q.y) > .4 ? q.h : 0; if (q && !GL && !a) E.pen = null; E.bas = (E.bas || 0) + (a - (E.bas || 0)) * (1 - M.exp(-dt * 5)); } cam.position.set(0, E.oeil - E.bas, 0); cam.rotation.set(E.pitch, E.yaw, 0, 'YXZ'); suivreDoigt(dt); }
   if (E.piece) { EN.tour(dt); GENS.tour(dt, E.temps); } HERBE.tour(); boutonMain(now); { const a = !!EN.appelle() && !MENU.ouvert; if (a !== E.luit) { E.luit = a; $('#menu').classList.toggle('luit', a); } } if (now - tV > 400) { tV = now; if (SON.en.some(s => s.feu)) volumes(); }
   R.info.reset(); R.render(S, cam);
-  if (now - tIm > 1000) { E.ips = M.round(im * 1000 / (now - tIm)); im = 0; tIm = now; if (G.compteur) { const t = `${E.ips} images/s · ${M.round(R.info.render.triangles / 1000)} k`; $('#cpt').textContent = E.enVR ? '' : t; const x = CPT.x; x.clearRect(0, 0, 300, 60); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 300, 60); x.fillStyle = '#fff'; x.font = '26px sans-serif'; x.fillText(t, 12, 38); CPT.t.needsUpdate = true; } else $('#cpt').textContent = ''; CPT.m.visible = E.enVR && G.compteur; }
+  if (now - tIm > 1000) { noterPlace(); E.ips = M.round(im * 1000 / (now - tIm)); im = 0; tIm = now; if (G.compteur) { const t = `${E.ips} images/s · ${M.round(R.info.render.triangles / 1000)} k`; $('#cpt').textContent = E.enVR ? '' : t; const x = CPT.x; x.clearRect(0, 0, 300, 60); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 300, 60); x.fillStyle = '#fff'; x.font = '26px sans-serif'; x.fillText(t, 12, 38); CPT.t.needsUpdate = true; } else $('#cpt').textContent = ''; CPT.m.visible = E.enVR && G.compteur; }
 }
 
+/* ============================================================ reprendre là où l'on était (Luc, 02/01/2027 : « Il faudrait permettre de revenir là où on en était dans le jeu quand on le quitte ») : le lieu, la place et le regard sont notés chaque seconde ; les énigmes l'étaient déjà */
+const CLP = 'chateau-vr.place', PLACE = (() => { try { const o = JSON.parse(localStorage.getItem(CLP) || 'null'); return o && o.lieu in LIEUX && [o.x, o.y, o.z, o.cap].every(Number.isFinite) ? o : null; } catch (e) { return null; } })(); let dP = '', neuf9 = false;
+function noterPlace() {
+  if (neuf9 || !E.piece || E.occupe || GL || E.ici !== E.piece.id && E.piece.id || !(E.enVR || $('#seuil').classList.contains('parti'))) return; const t = E.enVR ? tete() : joueur.position, o = {lieu: E.ici, x: +t.x.toFixed(2), y: +E.sol.toFixed(2), z: +t.z.toFixed(2), cap: +(E.enVR ? regard() : E.yaw).toFixed(2)}, s = JSON.stringify(o); if (s === dP) return; dP = s;
+  try { localStorage.setItem(CLP, s); } catch (e) { /* pas de mémoire */ }
+}
+addEventListener('pagehide', noterPlace); document.addEventListener('visibilitychange', () => { if (document.hidden) noterPlace(); });
+/* d'où l'on vient : une porte d'Enigme Game House a déjà demandé « au casque » ou « en visite » ; ici on ne redemande pas (Luc, 02/01/2027 : « C'est donc une répétition ») */
+const PAR = new URLSearchParams(location.search).get('par') || '';
+function seuilDit(vr) {
+  const n = EN.combien(), suite = !!PLACE || !!n[0], nom = LIEUX[debut].nom; $('#entrer').textContent = suite ? 'Reprendre en VR' : 'Entrer en VR'; $('#ici').textContent = vr ? (suite ? 'Reprendre à l’écran' : 'Le visiter à l’écran') : suite ? 'Reprendre' : 'Entrer'; $('#ici').hidden = PAR === 'casque' && vr;
+  if (suite) { $('#phrase').textContent = `Votre partie vous attend : ${nom[0].toLowerCase() + nom.slice(1)}` + (n[0] ? `, ${n[0]} énigme${n[0] > 1 ? 's' : ''} sur ${n[1]}.` : '.'); $('#neuf').hidden = false; } try { $('#egh').hidden = window.top !== window; } catch (e) { /* dans un autre site */ }
+}
+let sur9 = 0; const motNeuf = () => performance.now() < sur9 ? 'Tout sera effacé : touchez encore' : 'Recommencer depuis le début';
+function toutNeuf() {   /* deux touchers : le second efface la place et les énigmes, jamais les réglages */
+  if (performance.now() > sur9) { sur9 = performance.now() + 6000; $('#neuf').textContent = motNeuf(); setTimeout(() => { $('#neuf').textContent = motNeuf(); majMenu(); }, 6100); return; }
+  neuf9 = true; try { localStorage.removeItem(CLP); localStorage.removeItem('chateau-vr.enigmes'); } catch (e) { /* rien */ } history.replaceState(null, '', location.pathname + location.search); location.reload();
+}
+$('#neuf').onclick = toutNeuf;
+
 /* ============================================================ l'arrivée */
-const debut = (location.hash.slice(1) in LIEUX) ? location.hash.slice(1) : 'dehors';
+const debut = (location.hash.slice(1) in LIEUX) ? location.hash.slice(1) : PLACE?.lieu || 'dehors';
 $('#entrer').onclick = entrer; $('#ici').onclick = () => { reveil(); $('#seuil').classList.add('parti'); astuce(); }; $('#menu').onclick = () => { reveil(); menu(!MENU.ouvert); };
 (async () => {
-  const vr = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false); document.body.classList.toggle('peut', vr); $('#entrer').hidden = !vr; $('#entrer2').hidden = !vr; $('#entrer2').onclick = entrer; $('#ici').textContent = vr ? 'Le visiter à l’écran' : 'Entrer';
-  taille(); R.setAnimationLoop(tour); await document.fonts?.load?.('600 30px Cinzel').catch(() => {}); await aller(debut, null); $('#seuil').classList.add('pret'); try { if (sessionStorage.getItem('chateau-vr.reprise')) { sessionStorage.removeItem('chateau-vr.reprise'); $('#seuil').classList.add('parti'); } } catch (e) { /* rien */ }
+  const vr = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false); document.body.classList.toggle('peut', vr); $('#entrer').hidden = !vr; $('#entrer2').hidden = !vr || PAR === 'visite'; $('#entrer2').onclick = entrer; if (PAR === 'visite') document.body.classList.add('visite'); else seuilDit(vr);
+  taille(); R.setAnimationLoop(tour); await document.fonts?.load?.('600 30px Cinzel').catch(() => {}); await aller(debut, null, PLACE?.lieu === debut ? [PLACE.x, PLACE.y, PLACE.z, PLACE.cap] : undefined); $('#seuil').classList.add('pret'); if (PAR === 'visite') { $('#seuil').classList.add('parti'); astuce(); } try { if (sessionStorage.getItem('chateau-vr.reprise')) { sessionStorage.removeItem('chateau-vr.reprise'); $('#seuil').classList.add('parti'); } } catch (e) { /* rien */ }
 })();
 window.__vr = {EN, GENS, HERBE, MAINS, BO, D, E, G, S, R, cam, joueur, aller, placer, menu, presser, viser, montrerArc, charger, cache, livre, menuCasque, LIEUX, THREE, solEn, pres};
