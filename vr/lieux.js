@@ -15,7 +15,7 @@ export const LIEUX = {
   serre: {nom: 'La serre', niv: 1, sons: ['a:gouttes:.5', 'a:oiseaux:.25'], liens: [[3, 4.1, 0, 'bureau']]},
   classe: {nom: 'La salle de classe', niv: 1, sons: ['a:oiseaux:.2', 'a:bois:.3'], liens: [[3, 5, 0, 'galerie']]},
   passage: {nom: 'Le passage derrière la tapisserie', niv: 1, sons: ['a:gouttes:.5', 'a:vent:.25'], liens: [[1, 1.5, 0, 'couloir'], [3, 1.5, 0, 'escaliers']]},
-  escaliers: {nom: 'Les escaliers', niv: 1, sons: ['a:vent:.3', 'a:bois:.4'], liens: [[3, 1.75, 0, 'passage'], [5, [4, 2.2, 1.2, 0, 4.4], 0, 'premier', '↑']]},
+  escaliers: {nom: 'Les escaliers', niv: 1, sons: ['a:vent:.3', 'a:bois:.4'], liens: [[3, 1.75, 0, 'passage'], [5, [4, 2.2, 1.2, 2.15, 4.4], 0, 'premier', '↑']]},
   palier: {nom: 'Le palier de l’escalier', niv: 2, sons: ['a:horloge:.25', 'a:bois:.4'], liens: [[3, 1.56, 0, 'hall']]},
   premier: {nom: 'Le couloir du premier', niv: 2, sons: ['a:bois:.5', 'a:lointain:.3'], liens: [[1, 1.5, 0, 'hall'], [4, 10.9, 0, 'dortoir'], [4, 2.6, 0, 'bibliotheque'], [2, 10.85, 0, 'escaliers']]},
   bibliotheque: {nom: 'La bibliothèque', niv: 2, sons: ['a:pages:.6', 'a:horloge:.2'], liens: [[3, 4.2, 0, 'premier'], [1, 3.5, 0, 'comete1']]},
