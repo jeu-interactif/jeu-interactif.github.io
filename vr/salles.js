@@ -801,11 +801,11 @@ const tableauVisages = {
 const FEU9 = {centre: [5, .42, .14], carte: {x: 6.75, y: 1.42, z: 2.35, a: 110}, table: [3.95, .74, 2.12], tableau: [10, 1.55, 5.165],
   clous: {flamme: [-.415, 1.370], cle: [-.330, 1.800], roue: [.015, 1.905], lune: [.360, 1.770], plume: [.440, 1.390], etoile: [.150, 1.290], feuille: [-.120, 1.690]}, juste: ['flamme', 'lune', 'cle', 'feuille', 'plume', 'roue', 'etoile'],
   poudres: [
-    {nom: 'Vert-de-gris.', c: '#4f9a80', t: [.34, 1.34, .55], f: [.20, 1.0, .38], k: 2, dit: 'Un feu vert, comme un étang.'},
-    {nom: 'Fleur de soufre.', c: '#dcc043', t: [.42, .62, 1.95], f: [.24, .42, 1.15], k: 3, dit: 'De la poudre jaune, et le feu devient bleu.'},
-    {nom: 'Sel d’Écosse.', c: '#e6d8cf', t: [1.80, .24, .20], f: [1.05, .10, .08], k: 1, dit: 'Un feu rouge, comme une joue d’hiver.'},
-    {nom: 'Sel de table.', c: '#f2efe9', t: [1.30, 1.02, .20], f: [1.1, .74, .06], k: 0, dit: 'Un feu jaune. Tout le monde a mauvaise mine.'},
-    {nom: 'Poivre.', c: '#4a4038', k: -1}],
+    {nom: 'Vert-de-gris.', c: '#4f9a80', t: [.34, 1.34, .55], f: [.20, 1.0, .38], k: 2, dit: 'Un feu vert, comme un étang.', sait: 'Le feu devient vert.'},
+    {nom: 'Fleur de soufre.', c: '#dcc043', t: [.42, .62, 1.95], f: [.24, .42, 1.15], k: 3, dit: 'De la poudre jaune, et le feu devient bleu.', sait: 'Le feu devient bleu.'},
+    {nom: 'Sel d’Écosse.', c: '#e6d8cf', t: [1.80, .24, .20], f: [1.05, .10, .08], k: 1, dit: 'Un feu rouge, comme une joue d’hiver.', sait: 'Le feu devient rouge.'},
+    {nom: 'Sel de table.', c: '#f2efe9', t: [1.30, 1.02, .20], f: [1.1, .74, .06], k: 0, dit: 'Un feu jaune. Tout le monde a mauvaise mine.', sait: 'Le feu jaunit, et la carte ne change pas.'},
+    {nom: 'Poivre.', c: '#4a4038', k: -1, sait: 'Il fait éternuer le chat. Le feu, lui, ne change pas.'}],
   lieux: {flamme: 'La salle commune.', cle: 'Le grenier.', roue: 'Le moulin.', lune: 'Le dortoir.', plume: 'La classe.', etoile: 'La tour.', feuille: 'La serre.'}};
 const feuCouleur = {
   titre: 'Le feu qui change de couleur', objets: 1, veille: 1, images: ['carte', 'encres'], json: ['carte'], teinte: FEU9.centre,
@@ -865,7 +865,8 @@ const feuCouleur = {
     { const N = 46, q = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) q[i] = M.random(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q, 3)); F.gerbe = new THREE.Points(g, new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {k: {value: 0}, a: {value: V()}, b: {value: V()}, c: {value: V(1, 1, 1)}, h: {value: 900}}, vertexShader: 'uniform float k,h;uniform vec3 a,b;varying float v;void main(){vec3 r=position;float q=clamp((k-r.x*.12)/.34,0.,1.);vec3 p=mix(a,b+vec3(r.y-.5,r.z*.3,(r.x-.5)*.3)*.5,q);p.y+=.35*q*(1.-q);float s=clamp((k-.36-r.y*.15)/.5,0.,1.);p.y+=s*(.35+.75*r.z);p.x+=s*(r.y-.5)*.5+.05*sin(s*9.+r.x*20.);v=q<.999?.55:(1.-s)*(.6+.4*sin(s*40.+r.z*30.));vec4 w=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*w;gl_PointSize=clamp(projectionMatrix[1][1]*(.006+.008*r.z)*h/max(-w.z,.3),1.5,16.);}', fragmentShader: 'uniform vec3 c;varying float v;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4((c*.8+.2)*v*smoothstep(1.,.1,r),1.);}'})); F.gerbe.frustumCulled = false; F.gerbe.renderOrder = 7; F.gerbe.onBeforeRender = (r, s, k) => { F.gerbe.material.uniforms.h.value = k.viewport?.w || r.domElement.height; }; J.grp.add(F.gerbe); }
   },
   /* ------------------------------------------------------------ la carte */
-  encres(C) { const f = C.X.FEU, k = this.feu?.k || 0, a = f.t.value.w, L = C.A.J.carte9.des.material.uniforms.v.value, v = C.M.max(0, 1 - C.liss(.25, .85, a)); L.set(k === 1 ? v : 1, k === 2 ? v : 1, k === 3 ? v : 1); },
+  /* les traits s'effacent sous les yeux : ils attendent qu'on regarde la carte (ou huit secondes) */
+  encres(C) { const q = this.feu, k = q?.k || 0, L = C.A.J.carte9.des.material.uniforms.v.value, v = q ? 1 - C.liss(.2, 1.9, q.ag || 0) * (1 - C.liss(q.d - 3, q.d - .6, q.age)) : 1; L.set(k === 1 ? v : 1, k === 2 ? v : 1, k === 3 ? v : 1); },
   piquer(C) { const {THREE, et} = C, F = C.A.J.carte9, m = new THREE.Matrix4(); F.pique.forEach((p, i) => { const k = et.e >> i & 1 ? 1 : 0; m.makeScale(k, k, k); m.setPosition(p[0], p[1], 0); F.ep.setMatrixAt(i, m); F.ef.setMatrixAt(i, m); m.setPosition(p[0] + .006, p[1] - .007, 0); F.om.setMatrixAt(i, m); }); for (const q of [F.ep, F.ef, F.om]) q.instanceMatrix.needsUpdate = true; },
   /* le trait le plus proche du doigt : on y plante une épingle, ou on la retire ; un trait effacé se pique aussi, si l'on se souvient d'où il passait */
   epingle(C) {
@@ -874,23 +875,25 @@ const feuCouleur = {
     if (m < 0) { C.dire('Le château et ses alentours, dessinés à la plume.', 2600); return; } et.e ^= 1 << m; C.garder(); this.piquer(C); C.son(.05, (s, b) => (M.sin(s * 1500 * 6.28) * .4 + b * .5) * M.exp(-s * 110), {f: 3800, v: .45});
   },
   /* ------------------------------------------------------------ les poudres */
-  touche(C, p) { const {A} = C, h = A.porte; if (h === p) { this.ranger(C); return; } if (h) this.ranger(C); A.porte = p; p.occ = 0; C.SON.metal(); C.dire(FEU9.poudres[p.i].nom, 2600); },
+  touche(C, p) { const {A} = C, h = A.porte; if (h === p) { this.ranger(C); return; } if (h) this.ranger(C); A.porte = p; p.occ = 0; C.SON.metal(); this.nommer(C, p); },
+  nommer(C, p) { const q = FEU9.poudres[p.i], s = C.et.p >> p.i & 1; C.dire(q.nom, s ? 4200 : 2600, s ? q.sait : ''); },   /* déjà jetée : on se rappelle ce qu'elle a fait */
   ranger(C) { const p = C.A.porte; if (!p) return; C.A.porte = null; this.chezLui(C, p); },
   chezLui(C, p, d = .5) { const a = p.g.position.clone(), r0 = p.g.rotation.y, r = r0 - 2 * C.M.PI * C.M.round(r0 / (2 * C.M.PI)); p.occ = 1; return C.anime(d, k => { if (C.A.porte === p || C.A.tenu?.p === p) return; p.g.position.lerpVectors(a, p.chez, k); p.g.position.y += .12 * C.M.sin(k * 3.1416); p.g.rotation.set(p.g.rotation.x * (1 - k), r * (1 - k), p.g.rotation.z * (1 - k)); }).then(() => { p.occ = 0; if (C.A.porte !== p) { p.g.rotation.set(0, 0, 0); C.SON.cran(); } }); },
   /* la cuillère garde son manche vers celui qui la tient */
-  tourne(C, p, dt, h) { const {M} = C, d = h?.c?.d, y = d && h.c.main ? M.atan2(-d.x, -d.z) : C.X.regard(), b = y - M.PI / 2; let e = b - p.g.rotation.y; e -= M.round(e / (2 * M.PI)) * 2 * M.PI; p.g.rotation.y += e * (1 - M.exp(-dt * 12)); if (h && !p.dit9) { p.dit9 = 1; C.dire(FEU9.poudres[p.i].nom, 2600); } },
+  tourne(C, p, dt, h) { const {M} = C, d = h?.c?.d, y = d && h.c.main ? M.atan2(-d.x, -d.z) : C.X.regard(), b = y - M.PI / 2; let e = b - p.g.rotation.y; e -= M.round(e / (2 * M.PI)) * 2 * M.PI; p.g.rotation.y += e * (1 - M.exp(-dt * 12)); if (h && !p.dit9) { p.dit9 = 1; this.nommer(C, p); } },
   depose(C, p, h) { p.dit9 = 0; const {THREE} = C, q = p.g.position, c = h.c, a = new THREE.Vector3(5, .5, .15); let ok; if (c.main) ok = C.M.hypot(q.x - 5, q.z - .1) < 1.35 && q.y < 1.9; else { const r = new THREE.Ray(c.o, c.d), b = new THREE.Box3(new THREE.Vector3(4.2, -.05, -.25), new THREE.Vector3(5.8, 1.25, .75)); ok = r.intersectsBox(b) && c.o.distanceTo(a) < 4.4; } if (ok) this.jeter(C, p); else this.chezLui(C, p); },
   async jeter(C, p) {
     const t = this, {P, A, X, THREE, M} = C, F = A.J.carte9, q = FEU9.poudres[p.i], ok = () => A.P === P; if (A.porte === p) A.porte = null; p.occ = 1; t.occ = 1; const a = p.g.position.clone(), r = p.g.rotation.y, g = F.gerbe, u = g.material.uniforms;
     await C.anime(.22, k => { p.g.rotation.x = 0; p.g.rotation.z = -.9 * k; p.g.position.y = a.y + .07 * k; }); if (!ok()) return; F.tas[p.i].visible = false; u.a.value.copy(p.g.position); u.b.value.set(5, .42, .22); u.c.value.set(...(q.f || [1, .8, .5])); u.k.value = 0; g.visible = true; C.glisse(1.15, k => { u.k.value = k; }, () => { g.visible = false; }); t.chezLui(C, p, .7).then(() => { F.tas[p.i].visible = true; });
     await C.attendre(.36); if (!ok()) return; C.son(1.1, (s, b) => b * M.min(1, s * 22) * M.exp(-s * 3.4) * (.75 + .25 * M.sin(s * 64)), {f: 950, v: .95});
-    if (q.k < 0) { for (let i = 0; i < 7; i++) C.son(.05, (s, b) => b * M.exp(-s * 120), {f: 5200, v: .7, dans: .1 + i * .07 + .05 * M.random()}); await C.attendre(1.0); if (!ok()) return; C.son(.55, (s, b) => s < .28 ? M.sin(s * (300 + 900 * s) * 6.28) * .22 * s * 3.5 : b * M.exp(-(s - .28) * 15), {type: 'bandpass', f: 1700, q: .5, v: .95}); await C.attendre(.8); if (!ok()) return; C.SON.miaou(.45); C.dire('Atchoum. Dans son fauteuil, le chat est indigné.', 3800); t.occ = 0; return; }
-    t.colorer(C, q); C.dire(q.dit, 3400); await C.attendre(1.35); if (!ok()) return; t.occ = 0; if (!C.N.faites.commune || q.k) C.voir(F.P.toile);
+    if (q.k < 0) { for (let i = 0; i < 7; i++) C.son(.05, (s, b) => b * M.exp(-s * 120), {f: 5200, v: .7, dans: .1 + i * .07 + .05 * M.random()}); await C.attendre(1.0); if (!ok()) return; C.son(.55, (s, b) => s < .28 ? M.sin(s * (300 + 900 * s) * 6.28) * .22 * s * 3.5 : b * M.exp(-(s - .28) * 15), {type: 'bandpass', f: 1700, q: .5, v: .95}); await C.attendre(.8); if (!ok()) return; C.SON.miaou(.45); C.et.p |= 1 << p.i; C.garder(); C.dire('Atchoum ! Le chat est indigné.', 5200, 'Mais le feu n’a pas changé de couleur, et la carte non plus.'); t.occ = 0; return; }
+    t.colorer(C, q); C.et.p |= 1 << p.i; C.garder(); C.dire(q.dit, 3400); await C.attendre(1.7); if (!ok()) return; t.occ = 0; if (C.E.enVR) C.eclairer(['toile'], 5); else C.voir(F.P.toile);
   },
   /* le feu prend la couleur, et toute la salle avec lui ; cela dure un peu plus d'une minute */
   colorer(C, q, d = 75) { const f = C.X.FEU; this.feu = {k: q.k, t: q.t, f: q.f, a0: this.feu ? .35 * f.t.value.w : 0, age: 0, d}; },
+  face(C) { const o = C.A.J.carte9.P.toile.pos, h = C.X.tete(), v = C.X.cam.getWorldDirection(new C.THREE.Vector3()), x = o.x - h.x, y = o.y - h.y, z = o.z - h.z; return (v.x * x + v.y * y + v.z * z) / (C.M.hypot(x, y, z) || 1) > .93; },
   tour(C, dt) {
-    const t = this, f = C.X.FEU, F = C.A.J?.carte9; if (!F) return; const q = t.feu; if (q) { q.age += dt; const a = C.M.max(q.a0, C.liss(0, .7, q.age)) * (1 - C.liss(q.d - 3, q.d, q.age)); f.t.value.set(...q.t, a); f.f.value.set(...q.f, a); f.e.value = 1 + 1.1 * C.M.exp(-q.age * 1.8) * C.liss(0, .12, q.age); if (q.age > q.d) { f.t.value.w = f.f.value.w = 0; f.e.value = 1; t.feu = null; } t.encres(C); }
+    const t = this, f = C.X.FEU, F = C.A.J?.carte9; if (!F) return; const q = t.feu; if (q) { q.age += dt; if (q.vu) q.ag += dt; else if (q.age > 1.5 && (q.age > 8 || t.face(C))) { q.vu = 1; q.ag = 0; if (!q.muet) C.dire('Regardez la carte.', 5200, q.k ? 'Des chemins s’effacent.' : 'Pas un seul trait n’a changé.'); } const a = C.M.max(q.a0, C.liss(0, .7, q.age)) * (1 - C.liss(q.d - 3, q.d, q.age)); f.t.value.set(...q.t, a); f.f.value.set(...q.f, a); f.e.value = 1 + 1.1 * C.M.exp(-q.age * 1.8) * C.liss(0, .12, q.age); if (q.age > q.d) { f.t.value.w = f.f.value.w = 0; f.e.value = 1; t.feu = null; } t.encres(C); }
   },
   /* ------------------------------------------------------------ la mèche */
   point(C, n, r = .050) { const [u, y] = FEU9.clous[n]; return new C.THREE.Vector3(FEU9.tableau[0] - r, y, FEU9.tableau[2] + u); },
@@ -917,7 +920,7 @@ const feuCouleur = {
   },
   async montrer(C) {
     const t = this, {P, A, et} = C, F = A.J.carte9, ok = () => A.P === P; if (C.N.faites.commune || t.occ || t.court) return; if (A.porte) t.ranger(C); t.occ = 1; et.e = 0; t.piquer(C); C.voir(F.P.toile); await C.attendre(1.3); if (!ok()) return;
-    for (const i of [2, 0, 1]) { const q = FEU9.poudres[i]; t.colorer(C, q, 60); C.dire(['Un feu vert.', 'Un feu bleu.', 'Un feu rouge.'][i], 2200); await C.attendre(1.7); if (!ok()) return; for (const [k, r] of F.K.traits.entries()) if (r.c === q.k) { et.e |= 1 << k; t.piquer(C); C.SON.cran(); await C.attendre(.34); if (!ok()) return; } await C.attendre(.7); if (!ok()) return; }
+    for (const i of [2, 0, 1]) { const q = FEU9.poudres[i]; t.colorer(C, q, 60); Object.assign(t.feu, {muet: 1, vu: 1, ag: 0}); C.dire(['Un feu vert.', 'Un feu bleu.', 'Un feu rouge.'][i], 2200); await C.attendre(2.1); if (!ok()) return; for (const [k, r] of F.K.traits.entries()) if (r.c === q.k) { et.e |= 1 << k; t.piquer(C); C.SON.cran(); await C.attendre(.34); if (!ok()) return; } await C.attendre(.7); if (!ok()) return; }
     t.feu.age = t.feu.d - 3; C.dire('Il reste les chemins de Firmin.', 3200); await C.attendre(3.4); if (!ok()) return; C.garder(); et.m = ['flamme']; t.tendre(C); C.voir(P.lampe); await C.attendre(1.3); if (!ok()) return;
     for (const n of FEU9.juste.slice(1)) { t.clou(C, n); await C.attendre(.7); if (!ok()) return; } t.occ = 0; t.allumer(C);
   },
