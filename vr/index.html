@@ -19,7 +19,7 @@ html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant 
 .rond{position:fixed;top:max(12px,env(safe-area-inset-top));border:1px solid #7c5a34;background:linear-gradient(#f0e2c0,#d9c493);color:#3a2415;border-radius:14px;height:44px;padding:0 16px;font:600 19px "Cormorant Garamond",Georgia,serif;cursor:pointer}
 #sac{left:12px}#papier{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.5);padding:12px;cursor:pointer}#papier.la{display:flex}#papier canvas{width:min(92vw,78vh,620px);height:auto;filter:drop-shadow(0 16px 40px #000)}
 #main{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(150px,20vh);display:flex;align-items:center;gap:9px;padding:11px 20px 12px 15px;border-radius:30px;border:1.5px solid #c9a25a;background:rgba(33,20,12,.88);color:#f6ead0;font:600 21px "Cormorant Garamond",Georgia,serif;cursor:pointer;z-index:4;box-shadow:0 6px 22px rgba(0,0,0,.45)}#main[hidden]{display:none}#main svg{width:26px;height:26px;color:#e9c987}#main:active{transform:scale(.96)}@media(min-width:900px){#main{bottom:34px}}.casque #main{display:none}
-#menu{right:12px}#entrer2{right:112px}
+#menu{right:12px}@keyframes luit{50%{box-shadow:0 0 0 7px rgba(255,201,40,.35),0 0 26px 6px rgba(255,201,40,.75)}}.luit{box-shadow:0 0 0 4px #ffc928,0 0 16px 3px rgba(255,201,40,.6)!important;animation:luit 1.5s infinite}#entrer2{right:112px}
 [hidden]{display:none!important}
 #seuil{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%,rgba(20,12,6,.35),rgba(8,5,3,.86));transition:opacity .8s}
 #seuil.parti{opacity:0;pointer-events:none}
@@ -67,6 +67,6 @@ html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant 
 <div id="livre"></div>
 <div id="papier"></div>
 <script src="/moteur/sons.js?v=124461"></script>
-<script type="module" src="./chateau.js?v=28"></script>
+<script type="module" src="./chateau.js?v=29"></script>
 </body>
 </html>
