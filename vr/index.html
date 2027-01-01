@@ -12,7 +12,7 @@
 html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant Garamond",Georgia,serif;color:#f0e2c0;overscroll-behavior:none}
 #toile{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 #noir{position:fixed;inset:0;background:#000;pointer-events:none;opacity:1}
-#dit{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translate(-50%,12px);padding:9px 26px 11px;background:linear-gradient(#f0e2c0,#d9c493);color:#3a2415;border:1px solid #7c5a34;border-radius:14px;font:600 19px Cinzel,Georgia,serif;opacity:0;transition:.5s;pointer-events:none;text-align:center;max-width:92vw}
+#dit{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translate(-50%,12px);padding:9px 26px 11px;background:linear-gradient(#f0e2c0,#d9c493);color:#3a2415;border:1px solid #7c5a34;border-radius:14px;font:600 19px Cinzel,Georgia,serif;opacity:0;transition:.5s;pointer-events:none;text-align:center;width:max-content;max-width:92vw;text-wrap:balance}
 #dit.la{opacity:1;transform:translate(-50%,0)}
 #cpt{position:fixed;left:10px;top:10px;font:13px system-ui;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
 .rond{position:fixed;top:max(12px,env(safe-area-inset-top));border:1px solid #7c5a34;background:linear-gradient(#f0e2c0,#d9c493);color:#3a2415;border-radius:14px;height:44px;padding:0 16px;font:600 19px "Cormorant Garamond",Georgia,serif;cursor:pointer}
@@ -23,7 +23,7 @@ html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant 
 #seuil h1{font:600 clamp(30px,6.4vw,58px)/1.1 Cinzel,Georgia,serif;color:#f4e7c8;text-shadow:0 2px 18px #000}
 #seuil p{font-size:clamp(18px,2.4vw,23px);max-width:34em;color:#e3d2ab;text-shadow:0 1px 8px #000}
 #seuil button{border:1px solid #8d6a3c;border-radius:16px;padding:13px 34px 15px;font:600 22px "Cormorant Garamond",Georgia,serif;cursor:pointer;background:rgba(20,12,6,.55);color:#f0e2c0;opacity:.35;pointer-events:none;transition:.6s}
-#seuil.pret button{opacity:1;pointer-events:auto}
+#seuil.pret:not(.parti) button{opacity:1;pointer-events:auto}
 #seuil #entrer{background:#7a2320;border-color:#a8584c;font-size:26px}
 #seuil small{color:#bfa980;font-size:16px}
 #seuil.pret .attente{display:none}
@@ -61,6 +61,6 @@ html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant 
 </div>
 <div id="livre"></div>
 <script src="/moteur/sons.js?v=124461"></script>
-<script type="module" src="./chateau.js?v=4"></script>
+<script type="module" src="./chateau.js?v=5"></script>
 </body>
 </html>
