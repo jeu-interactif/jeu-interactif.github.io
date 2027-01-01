@@ -1,7 +1,7 @@
 /* LES ÉNIGMES DU CHÂTEAU (01/01/2027, Luc : « que tu prépares les énigmes que tu as évoquées. Puis quand on rentre dans une pièce qui a une énigme, ça nous prévient qu'il y a une énigme »).
    Les objets (pierres, clés, anneaux…) sont fabriqués par outils/blender/vr/objets_vr.py : p/<lieu>/objets.json + objets.bin.gz + objets.webp.
    On les vise (à la main : 2 m ; à l'écran : le doigt ou la souris), on les prend, on les tourne, on les tire, on les pousse. Se promener reste libre, toujours. */
-import { SALLES, OBJETS, brancher } from './salles.js?v=24';
+import { SALLES, OBJETS, brancher } from './salles.js?v=25';
 
 export function creerEnigmes(X) {
   const {THREE, S, cam, joueur, E, G, MAINS} = X, M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), liss = (a, b, v) => { const t = borne((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -158,7 +158,7 @@ export function creerEnigmes(X) {
   /* ------------------------------------------------------------ dans le casque */
   const ctx = (m, o, d) => ({o: o.clone(), d: d.clone(), main: o.clone(), vib: (f, ms) => X.vibrer(m, f, ms)});
   function mainVR(m, o, d) {   /* à chaque image, pour chaque main ; vrai si la main s'occupe d'un objet (alors pas d'arc) */
-    if (PAP.ouvert) { m.obj = null; return true; } if (A.tenu && A.tenu.m === m) { bouger(ctx(m, o, d)); return true; } if (m.pris || m.arc) { m.obj = null; return false; } const v = viser(o, d, 2.2, o); if (v?.p !== m.obj?.p && v) X.vibrer(m, .15, 8); m.obj = v; return !!v;
+    if (PAP.ouvert) { m.obj = null; return true; } if (A.tenu && A.tenu.m === m) { bouger(ctx(m, o, d)); return true; } if (m.pris || m.arc) { m.obj = null; return false; } let v = viser(o, d, 2.2, o); if (!v && A.salle?.loin) { v = viser(o, d, A.salle.loin, o); if (v && !(v.p.portee > v.dist)) v = null; } if (v?.p !== m.obj?.p && v) X.vibrer(m, .15, 8); m.obj = v; return !!v;
   }
   function gachette(m, o, d) { if (fermer()) return true; if (!m.obj) return false; if (A.tenu && A.tenu.m !== m) return true; const t = prendre(ctx(m, o, d), m.obj); t.m = m; return true; }
   function gachetteFin(m) { if (A.tenu && A.tenu.m === m) { lacher(); return true; } return false; }

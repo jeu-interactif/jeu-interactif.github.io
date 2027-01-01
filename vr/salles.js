@@ -1094,5 +1094,111 @@ const siffleurs = {
   async montrer(C) { const {P, A, et} = C, t = this, ok = () => A.P === P; if (t.occ) return; if (A.porte) t.ranger(C); C.voir(P['mob-porte-livres']); await C.attendre(1.3); for (let i = 0; i < 8; i++) { if (!ok()) return; if (et.o[i] !== i) { await t.echanger(C, et.o[i], i); await C.attendre(.25); } } await C.attendre(.4); if (ok()) t.juger(C); },
 };
 
+/* ------------------------------------------------------------ la salle de classe : LA PLACE DE CHACUN (six ardoises, douze tables ; qui a écrit quoi se lit dans les mots aux parents, qui s'assoit où sur un plan dessiné depuis l'estrade, et deux élèves ont changé de place après la dictée) */
+const CLA9 = {
+  tables: [[2, 3.37, -3], [3.3, 3.22, 4], [6.7, 3.22, -5], [8, 3.22, 3], [2, 4.72, 5], [3.6, 4.775, -2], [6.85, 4.72, 2], [8, 4.72, -4], [2, 6.22, 3], [3.3, 6.33, -2], [6.85, 6.25, 4], [8, 6.22, -3]],   /* de gauche à droite, du tableau vers la porte */
+  y: .7492, lum: [1.25, .8, 1.45, 2, .66, 1, 1.9, 1.3, 1.08, 1, 1.4, 1.25], juste: [2, 5, 10, 7, 0, 9], depart: [8, 2, 4, 1, 7, 10], bureau: [5, 3, 1.5],
+  papiers: [[-.268, .137, -1.6], [.002, .143, 1.2], [.270, .136, -.8], [-.265, -.140, 1.9], [.004, -.136, -1.3], [.267, -.143, 1.4]],
+};
+const placeDeChacun = {
+  titre: 'La place de chacun', objets: 1, veille: 1, loin: 7, images: ['ardoises', 'tableau', 'lignes', 'encre', 'mots'],
+  indices: [
+    {t: 'Six élèves ont écrit la même phrase, et pas un de la même façon. Leur professeur les connaît par cœur : il a préparé un mot pour les parents de chacun. Il les a punaisés derrière vous, près de la porte.'},
+    {t: '« Ma classe, vue d’ici », dit la feuille du bureau. Mais ici, c’est où ? Elle est posée à l’endroit pour quelqu’un qui n’est pas vous. Allez voir la classe de sa place à lui, et comptez les fenêtres.'},
+    {t: 'Le plan a été dessiné avant la dictée. Depuis, deux élèves ont échangé leurs places : c’est écrit au tableau. Et s’il vous manque quelqu’un, cherchez celui qui a tout copié, même les trous.', dessin(x, l, h) {
+      const e = '#3a2415', b = '#2c4166', r = (X, Y, L, H, c) => { x.beginPath(); x.roundRect(X, Y, L, H, 4); if (c) { x.fillStyle = c; x.fill(); } x.stroke(); }; x.lineJoin = x.lineCap = 'round'; x.strokeStyle = e; x.fillStyle = e;
+      const gars = (X, Y, s = 1) => { x.lineWidth = 5; x.beginPath(); x.arc(X, Y - 30 * s, 10, 0, 7); x.fill(); x.beginPath(); x.moveTo(X, Y - 20 * s); x.lineTo(X, Y + 12 * s); x.moveTo(X - 15, Y - 6 * s); x.lineTo(X + 15, Y - 6 * s); x.stroke(); };
+      const salle = (X, tour) => { const L = l * .34, H = h * .66, Y = h * .10, S = tour ? -1 : 1, cx = X + L / 2, cy = Y + H / 2; x.lineWidth = 5; x.strokeStyle = e; x.strokeRect(X, Y, L, H); x.fillStyle = '#a9c4d6'; x.lineWidth = 3; for (const [u, v] of [[.5, -.26], [.5, .02], [.5, .30], [-.5, -.24]]) { const a = cx + S * u * L, c = cy + S * v * H; x.fillRect(a - 6, c - H * .09, 12, H * .18); x.strokeRect(a - 6, c - H * .09, 12, H * .18); } x.fillStyle = e; x.lineWidth = 3; for (let i = 0; i < 12; i++) { const u = [-.34, -.16, .16, .34][i % 4], v = [-.16, .08, .32][i >> 2], a = cx + S * u * L, c = cy + S * v * H; r(a - L * .075, c - H * .06, L * .15, H * .12, i === 7 ? '#c2703a' : '#e9d9b4'); } x.fillStyle = '#23292e'; const t = cy - S * .5 * H; x.fillRect(cx - L * .2, t - (S > 0 ? -5 : 13), L * .4, 8); x.fillStyle = e; return [cx, Y + H]; };
+      const [a, ya] = salle(l * .05, 1), [c] = salle(l * .61, 0); gars(a, ya + 46); x.lineWidth = 6; x.strokeStyle = b; x.beginPath(); x.arc(l * .5, h * .43, 30, Math.PI * .95, Math.PI * .05); x.stroke(); x.beginPath(); x.moveTo(l * .5 + 17, h * .43 - 12); x.lineTo(l * .5 + 30, h * .43 + 4); x.lineTo(l * .5 + 42, h * .43 - 14); x.stroke(); void c; }},
+  ],
+  reponse: 'Face au tableau noir. Premier rang : Barnabé à la première table de gauche, Anselme juste à droite de l’allée. Deuxième rang : Rosalie juste à gauche de l’allée, Célestine contre les fenêtres. Dernier rang : Zoé à gauche de l’allée, Hippolyte à droite. Puis on agite la clochette du bureau.',
+  explication: 'Anselme écrit trop gros pour finir. La manche de Rosalie efface derrière sa main gauche. Hippolyte est arrivé pour les deux derniers mots. Célestine dessine ses hirondelles. Barnabé a copié Rosalie, trous compris. Zoé corrige son professeur. Le plan se lit depuis l’estrade : tout y est tourné d’un demi-tour. Et depuis la dictée, Barnabé et Zoé ont échangé leurs places.',
+  entrer(C) {
+    const {P, et, N, A, THREE, M} = C, t = this, J = A.J, V = (...a) => new THREE.Vector3(...a), fini = !!N.faites.classe; et.o ||= fini ? [...CLA9.juste] : [...CLA9.depart]; Object.assign(t, {occ: 0, C, agite: 9, vers: -1, L: CLA9.juste.map((_, i) => P['ardoise-' + i])}); A.porte = null; if (!J.cla9) t.fabriquer(C, J); const F = J.cla9; Object.assign(P, F.P);
+    const libre = () => !t.occ; F.ligne.visible = false; if (fini) t.ligne(C, 3, 1);
+    t.L.forEach((p, i) => { p.i = i; p.occ = 0; p.g.scale.setScalar(1); t.poser_(C, p); F.mots[i][0].material.opacity = fini ? 0 : 1; F.mots[i][1].material.opacity = fini ? 1 : 0; Object.assign(p, {geste: 'porter', ecart: .8, si: libre, portee: 9, large: 1, tape: () => t.touche(C, p), depose: (a, h) => t.depose(C, p, h), enMain: (a, dt, h) => t.enMain(C, p, dt, h), enVue: () => innerWidth < innerHeight ? [0, -.235, -.66] : [.225, -.115, -.46]}); });
+    for (const q of F.tables) Object.assign(q, {geste: 'presser', portee: 9, si: () => !t.occ && !!A.porte, tape: () => A.porte && t.poser(C, A.porte, q.k)});
+    Object.assign(P.mots, {geste: 'presser', ecart: .74, recul: .98, portee: 1.5, face: .2, mire: V(3.10, 1.50, 8), si: libre, tape: () => C.lire({titre: 'Mots aux parents', main: 1, c: 31, texte: 'Célestine appelle chaque hirondelle par son prénom. Pour les verbes, c’est moins sûr.\n\nAnselme me demande d’écrire plus gros. Il me montre l’exemple.\n\nZoé ne fait pas de fautes. Elle fait des remarques. Elles sont justes.\n\nLa manche de Rosalie voudrait apprendre à écrire. Elle passe juste après la main gauche.\n\nBarnabé lit très bien. Surtout par-dessus les épaules.\n\nHippolyte a encore manqué le début. L’an dernier, il avait manqué septembre.'})});
+    const bur = {ecart: .80, recul: .86, penche: .26, portee: 1.75};
+    Object.assign(P.plan, bur, {geste: 'presser', si: libre, tape: () => C.lire({titre: 'Une feuille, sur le bureau', texte: 'Posée devant la chaise du professeur.', hd: 560, dessin(x, l, h) { const k = C.M.min(l / 1024, h / 760), a = t.feuille(C); const f = () => x.drawImage(a, (l - 1024 * k) / 2, 0, 1024 * k, 760 * k); if (a.complete) f(); }})});
+    for (const n of ['clochette', 'clochette-manche']) Object.assign(P[n], bur, {geste: 'presser', pos: V(5.05, 1.2, 1), si: libre, tape: () => t.sonner(C)});
+    Object.assign(F.P.tableau, {geste: 'presser', si: libre, tape: () => C.lire({titre: 'Au tableau noir', main: 1, c: 44, texte: 'Correction\n« Un sorcier poli ne lèche jamais sa baguette. »\n\nBarnabé et Zoé échangent leurs places. Tout de suite.'})});
+    t.feuille(C); C.veilleuse();
+  },
+  feuille(C) { if (!this.im) { this.im = new Image(); this.im.src = C.X.EMP + 'classe/plan.webp?v=' + C.X.V; } return this.im; },
+  /* ce que la page pose : la craie des ardoises et du tableau, l'encre du plan et des mots, les places des tables */
+  fabriquer(C, J) {
+    const {THREE, M, P} = C, im = J.im9, F = J.cla9 = {P: {}, mots: [], tables: []}, r = M.PI / 180, plan = (l, h, u0, v0, u1, v1) => { const g = new THREE.PlaneGeometry(l, h), u = g.attributes.uv; u.setXY(0, u0, v1); u.setXY(1, u1, v1); u.setXY(2, u0, v0); u.setXY(3, u1, v0); return g; };
+    const craie = (q, c = 1) => new THREE.MeshBasicMaterial({map: q, transparent: true, depthWrite: false, color: new THREE.Color(c, c, c), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4}), encre = q => new THREE.MeshBasicMaterial({map: q, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4}); for (const k in im) im[k].anisotropy = 8;
+    this.L.forEach((p, i) => { const a = []; for (let d = 0; d < 2; d++) { const k = i + 6 * d, m = new THREE.Mesh(plan(.268, .1843, (k % 4) / 4, 1 - ((k >> 2) + 1) / 3, (k % 4 + 1) / 4, 1 - (k >> 2) / 3), craie(im.ardoises, .86)); m.rotation.x = -M.PI / 2; m.position.y = .0094; m.raycast = () => {}; p.g.add(m); a.push(m); } F.mots.push(a); });
+    const ta = new THREE.Mesh(new THREE.PlaneGeometry(3.06, 1.086), craie(im.tableau, .82)); ta.position.set(5, 1.80, .0245); J.grp.add(ta); F.P.tableau = {n: 'tableau', g: ta, m: ta, su: {value: 0}, pos: new THREE.Vector3(5, 1.72, .02), d: new THREE.Vector3(0, 0, 1), bo: new THREE.Box3(new THREE.Vector3(-1.53, -.543, 0), new THREE.Vector3(1.53, .543, .01)), q: {}, vu: true, ecart: 1.66, recul: 2.75, portee: 3.2, face: .2, salle: 'classe'};
+    F.ligne = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), craie(im.lignes, .92)); F.ligne.position.set(5, 1.455, .0260); F.ligne.raycast = () => {}; J.grp.add(F.ligne);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(.300, .2227), encre(im.encre)), g = new THREE.Group(); pl.rotation.x = -M.PI / 2; g.position.copy(P.plan.pos); g.position.y += .0032; g.rotation.y = -184 * r; g.add(pl); pl.raycast = () => {}; J.grp.add(g);
+    const mo = new THREE.Group(); mo.position.set(3.10, 1.50, 8 - .0252); mo.rotation.y = M.PI; J.grp.add(mo); CLA9.papiers.forEach(([u, z, a], k) => { const m = new THREE.Mesh(plan(.228, .171, (k % 3) / 3, k < 3 ? .5 : 0, (k % 3 + 1) / 3, k < 3 ? 1 : .5), encre(im.mots)); m.position.set(u, z, 0); m.rotation.z = -a * r; m.raycast = () => {}; mo.add(m); });
+    const inv = new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false, colorWrite: false}); CLA9.tables.forEach(([x, z], k) => { const X = [2, 3.3, 6.7, 8][k % 4], Z = 3.2 + 1.5 * (k >> 2), m = new THREE.Mesh(new THREE.BoxGeometry(1.22, .07, .62), inv), q = new THREE.Group(); q.position.set(X, .735, Z); q.add(m); J.grp.add(q); const p = {n: 'table-' + k, k, g: q, m, su: {value: 0}, pos: new THREE.Vector3(x, .76, z), d: new THREE.Vector3(0, 0, 1), bo: new THREE.Box3(new THREE.Vector3(-.61, -.035, -.31), new THREE.Vector3(.61, .035, .31)), q: {}, vu: true, salle: 'classe'}; F.tables.push(p); F.P[p.n] = p; });
+    F.ou = new THREE.Mesh(new THREE.PlaneGeometry(.35, .266), new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {k: {value: 0}}, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;varying vec2 u;void main(){vec2 a=abs(u);float d=max(a.x+.0,a.y),e=smoothstep(.80,.90,d)*(1.-smoothstep(.93,1.,d));gl_FragColor=vec4(vec3(.95,.72,.40)*k*(e*.75+.10*(1.-d)),1.);}'})); F.ou.rotation.x = -M.PI / 2; F.ou.visible = false; F.ou.raycast = () => {}; J.grp.add(F.ou);
+  },
+  /* ------------------------------------------------------------ les ardoises : dans la main, sur une table */
+  lieu(C, k) { const [x, z, a] = CLA9.tables[k], {THREE, M} = C; return {p: new THREE.Vector3(x, CLA9.y, z), q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a * M.PI / 180), l: CLA9.lum[k]}; },
+  clair(C, p, l) { p.lum = l; const k = l * (p.m.userData.base9 ||= 1); p.m.material.color?.setScalar(k); for (const m of C.A.J.cla9.mots[p.i]) m.material.color.setScalar(C.M.min(1, .74 + .10 * l)); },
+  poser_(C, p) { const a = this.lieu(C, C.et.o[p.i]); p.g.position.copy(a.p); p.g.quaternion.copy(a.q); p.pos = a.p.clone(); this.clair(C, p, a.l); },
+  touche(C, p) {
+    const {A} = C, h = A.porte; if (h === p) { this.ranger(C); return; } if (h) { if (C.N.faites.classe) { this.ranger(C); return; } this.poser(C, h, C.et.o[p.i]); return; }
+    A.porte = p; p.occ = 0; p.va9 = (p.va9 || 0) + 1; C.son(.16, (t, b) => b * C.M.exp(-t * 26) * C.M.min(1, t * 120), {type: 'bandpass', f: 1500, q: .7, v: .35}); if (!C.et.vu) { C.et.vu = 1; C.dire('Une ardoise. La craie est encore fraîche.', 3000); }
+  },
+  ranger(C) { const p = C.A.porte; if (!p) return; C.A.porte = null; this.voler(C, p); },
+  toc(C, v = .5) { C.son(.12, (t, b) => (C.M.sin(t * 320 * 6.283) * .5 + C.M.sin(t * 870 * 6.283) * .25 + b * .25) * C.M.exp(-t * 46), {f: 2600, v}); },
+  /* elle file par-dessus les têtes, et se pose à plat */
+  voler(C, p, d) {
+    const {M} = C, a = p.g.position.clone(), q = p.g.quaternion.clone(), e = p.g.scale.x, l0 = p.lum || 1, z = this.lieu(C, C.et.o[p.i]), L = a.distanceTo(z.p), n = p.va9 = (p.va9 || 0) + 1; d ||= C.borne(.35 + L * .11, .4, 1.05); p.occ = 1; p.pos = z.p.clone();
+    C.son(d, (t, b) => b * M.sin(3.1416 * M.min(1, t / d)) * .5, {type: 'bandpass', f: 620, q: .9, v: .22});
+    return C.anime(d, k => { if (p.va9 !== n) return; p.g.position.lerpVectors(a, z.p, k); p.g.position.y += M.min(.5, .05 + L * .10) * M.sin(k * 3.1416); p.g.quaternion.slerpQuaternions(q, z.q, C.liss(.3, 1, k)); p.g.scale.setScalar(e + (1 - e) * k); this.clair(C, p, l0 + (z.l - l0) * k); }).then(() => { if (p.va9 !== n) return; p.occ = 0; p.g.scale.setScalar(1); this.poser_(C, p); this.toc(C); });
+  },
+  poser(C, p, k) { const {et, A} = C, o = et.o, j = o.indexOf(k), q = j >= 0 && j !== p.i ? this.L[j] : null; A.porte = null; if (C.N.faites.classe) { this.voler(C, p); return; } if (q) o[j] = o[p.i]; o[p.i] = k; C.garder(); return Promise.all([this.voler(C, p), q ? this.voler(C, q) : 0]); },
+  vise(C, h) {
+    const {M, THREE, A} = C, c = h.c, F = A.J.cla9; if (c.main) { const w = A.tenu?.p.g.position || c.main; for (const q of F.tables) if (M.abs(w.x - q.g.position.x) < .64 && M.abs(w.z - q.g.position.z) < .36 && w.y > .6 && w.y < 1.35) return q.k; }
+    const r = new THREE.Raycaster(c.main || c.o, c.d, 0, 9), v = r.intersectObjects(F.tables.map(q => q.m), false)[0]; return v ? F.tables.findIndex(q => q.m === v.object) : -1;
+  },
+  depose(C, p, h) { const k = this.vise(C, h); if (k >= 0 && !C.N.faites.classe) this.poser(C, p, k); else { C.A.porte = null; this.voler(C, p); } },
+  /* dans la main, elle se tourne vers celui qui lit ; près d'une table, elle se couche */
+  enMain(C, p, dt, h) {
+    const {M, THREE, A, X} = C, c = h?.c, k = 1 - M.exp(-dt * 12), q = new THREE.Quaternion(), w = p.g.position;
+    if (c?.main) { const n = X.tete().clone().sub(w).normalize(), z = new THREE.Vector3(0, -1, 0).addScaledVector(n, n.y).normalize(), x = n.clone().cross(z), b = C.liss(1.20, .95, w.y); q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, n, z)); const f = A.J.cla9.tables.some(t => M.abs(w.x - t.g.position.x) < .6 && M.abs(w.z - t.g.position.z) < .34) ? b : 0; if (f > 0) q.slerp(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), M.atan2(c.d.x, c.d.z) + M.PI), f); }
+    else q.copy(X.cam.getWorldQuaternion(new THREE.Quaternion())).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), M.PI / 2 - .10));
+    p.g.quaternion.slerp(q, k); this.clair(C, p, (p.lum || 1) + (1.15 - (p.lum || 1)) * k);
+  },
+  /* ------------------------------------------------------------ la clochette : la craie lit la classe, et répond */
+  ligne(C, i, k) { const m = C.A.J.cla9.ligne, g = m.geometry, p = g.attributes.position, u = g.attributes.uv, W = 1.90, H = .2036, x = -W / 2 + W * k, a = 1 - (i + 1) / 4, b = 1 - i / 4; p.setXYZ(0, -W / 2, H / 2, 0); p.setXYZ(1, x, H / 2, 0); p.setXYZ(2, -W / 2, -H / 2, 0); p.setXYZ(3, x, -H / 2, 0); u.setXY(0, 0, b); u.setXY(1, k, b); u.setXY(2, 0, a); u.setXY(3, k, a); p.needsUpdate = u.needsUpdate = true; g.computeBoundingSphere(); m.visible = k > 0; m.material.opacity = 1; },
+  async ecrire(C, i) {
+    const {P, M, THREE, A} = C, c = P.craie, t = this, ok = () => A.P === P, L = [.66, .74, .68, .68][i] * 1.9, x0 = 5 - L / 2, a = c.pos.clone(), p0 = new THREE.Vector3(x0, 1.49, .034), Q = b => new THREE.Quaternion().setFromEuler(new THREE.Euler(.5 * b, .9 * b, .75 * b)), d = 2.5;
+    await C.anime(.55, k => { c.g.position.lerpVectors(a, p0, k); c.g.position.z += .10 * M.sin(k * 3.14); c.g.quaternion.copy(Q(k)); }); if (!ok()) return;
+    for (let s = 0; s < 15; s++) C.son(.10 + .05 * M.random(), (q, b) => b * M.sin(3.14 * M.min(1, q / .12)) * (.7 + .3 * M.sin(q * 2400)), {type: 'bandpass', f: 2300 + 900 * M.random(), q: 1.6, v: .30, dans: s * d / 15 + .03 * M.random()});
+    await C.glisse(d, k => { const x = x0 + L * k; t.ligne(C, i, C.borne((x - 4.05) / 1.9 + .012, .001, 1)); c.g.position.set(x, 1.478 + .030 * M.sin(k * 74), .034 + .004 * M.max(0, M.sin(k * 31))); }); if (!ok()) return; t.ligne(C, i, 1);
+    const b = c.g.position.clone(); C.anime(.6, k => { c.g.position.lerpVectors(b, a, k); c.g.position.z += .12 * M.sin(k * 3.14); c.g.quaternion.copy(Q(1 - k)); }).then(() => t.toc(C, .2));
+  },
+  async sonner(C) {
+    const {P, et, A, N, M, THREE} = C, t = this, F = A.J.cla9, ok = () => A.P === P; if (t.occ) return; if (A.porte) t.ranger(C); t.agite = 0; for (const s of [0, .17, .34, .52, .70]) C.cloche(1480 + 30 * M.random(), .9, .26, s); if (N.faites.classe) { C.dire('Ils sont déjà assis.', 2400); return; }
+    t.occ = 1; const o = et.o, S = CLA9.juste, av = S.map((v, i) => S[i === 4 ? 5 : i === 5 ? 4 : i]), eg = s => s.every((v, i) => v === o[i]), mx = k => k - k % 4 + 3 - k % 4, my = k => (2 - (k >> 2)) * 4 + k % 4, v = eg(S) ? 3 : eg(av) ? 2 : [mx, my, k => mx(my(k))].some(f => eg(S.map(f)) || eg(av.map(f))) ? 1 : 0;
+    await C.attendre(.95); if (!ok()) return; C.voir(F.P.tableau); await C.attendre(1.15); if (!ok()) return; await t.ecrire(C, v); if (!ok()) return;
+    if (v < 3) { C.dire(['« Ce n’est pas ma classe. »', '« C’est ma classe… à l’envers. »', '« Presque. Et l’échange ? »'][v], 3600); await C.attendre(3.2); if (!ok()) return; t.occ = 0; C.glisse(1.1, k => { if (F.ligne.visible) F.ligne.material.opacity = 1 - k; }, () => { if (!t.occ) F.ligne.visible = false; F.ligne.material.opacity = 1; }); return; }
+    C.dire('« Bonjour. Asseyez-vous. »', 2600); await C.attendre(1.2); if (!ok()) return;
+    C.voir({pos: new THREE.Vector3(5, .9, 4.3), d: new THREE.Vector3(0, 0, -1), ecart: 2.85, mire: new THREE.Vector3(5, .78, 4.9)}); await C.attendre(1.5); if (!ok()) return;
+    for (let i = 0; i < 9; i++) C.son(.16, (q, b) => (b * .5 + .5 * M.sin(q * (150 + 40 * i % 90) * 6.283)) * M.exp(-q * 20) * M.min(1, q * 80), {type: 'lowpass', f: 700, v: .34, dans: i * .09 + .05 * M.random()}); await C.attendre(.9); if (!ok()) return;
+    /* l'appel : chaque ardoise se lève, vient devant nous, et répond de sa main */
+    const o0 = C.X.tete().clone(), f0 = C.X.cam.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), dr = new THREE.Vector3(-f0.z, 0, f0.x), haut = innerWidth < innerHeight && !C.E.enVR, nc = haut ? 2 : 3, nl = 6 / nc, face = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(dr, f0.clone().negate(), new THREE.Vector3(0, -1, 0)));
+    for (const [n, i] of [4, 0, 1, 3, 5, 2].entries()) {
+      const [a, b] = F.mots[i], p = t.L[i], retard = i === 2; if (retard) { await C.attendre(1.1); if (!ok()) return; } p.occ = 1; p.va9 = (p.va9 || 0) + 1; const a0 = p.g.position.clone(), q0 = p.g.quaternion.clone(), l0 = p.lum || 1, z = o0.clone().addScaledVector(f0, haut ? 1.40 : 1.18).addScaledVector(dr, (n % nc - (nc - 1) / 2) * .41); z.y += -.14 + ((nl - 1) / 2 - M.floor(n / nc)) * .315;
+      C.cloche([523.3, 587.3, 659.3, 784, 880, 1046.5][n], 1.1, .14, retard ? .35 : .7); C.son(.8, (q, x) => x * M.sin(3.1416 * M.min(1, q / .8)) * .5, {type: 'bandpass', f: 700, q: .9, v: .18});
+      C.anime(retard ? .75 : 1.05, k => { p.g.position.lerpVectors(a0, z, k); p.g.position.y += .22 * M.sin(k * 3.1416); p.g.quaternion.slerpQuaternions(q0, face, C.liss(.1, .85, k)); a.material.opacity = 1 - C.liss(.25, .5, k); b.material.opacity = C.liss(.5, .9, k); t.clair(C, p, l0 + (1.25 - l0) * k); }); await C.attendre(.62); if (!ok()) return;
+    }
+    await C.attendre(1.1); if (!ok()) return; C.dire('Ils sont tous là. Même Hippolyte.', 3200); await C.attendre(2.6); if (!ok()) return; await Promise.all(t.L.map((p, i) => C.attendre(i * .09).then(() => t.voler(C, p, 1.1)))); if (!ok()) return; await C.attendre(.4); if (!ok()) return; await C.rallumer('classe'); t.occ = 0;
+  },
+  tour(C, dt) {
+    const {M, A, P} = C, F = A.J?.cla9, t = this; if (!F || !t.L) return; t.agite += dt; const g = P.clochette.g, a = t.agite < 1.15 ? M.sin(M.min(1, t.agite / 1.15) * M.PI) : 0; g.position.y = P.clochette.pos0 ?? (P.clochette.pos0 = g.position.y); g.position.y += .10 * a; g.rotation.z = .42 * a * M.sin(t.agite * 19); const h = P['clochette-manche'].g; h.position.copy(g.position); h.quaternion.copy(g.quaternion);
+    /* la table où elle se poserait */
+    let k = -1; if (A.porte && !A.porte.occ && !t.occ) k = A.sur?.k ?? (A.sur?.i >= 0 && A.sur !== A.porte ? C.et.o[A.sur.i] : -1); if (A.tenu?.p.geste === 'porter' && (A.tenu.c.main || A.tenu.bouge > .03)) k = t.vise(C, A.tenu); const u = F.ou.material.uniforms.k, v = k >= 0 && !C.N.faites.classe ? 1 : 0; if (v) { const z = t.lieu(C, k); F.ou.position.copy(z.p); F.ou.position.y += .006; F.ou.rotation.z = CLA9.tables[k][2] * M.PI / 180; } u.value += (v - u.value) * (1 - M.exp(-dt * 12)); F.ou.visible = u.value > .02;
+  },
+  async montrer(C) { const {P, A, et, THREE} = C, t = this, ok = () => A.P === P; if (t.occ) return; if (A.porte) t.ranger(C); C.voir({pos: new THREE.Vector3(5, .9, 4.3), d: new THREE.Vector3(0, 0, -1), ecart: 2.85, mire: new THREE.Vector3(5, .78, 4.9)}); await C.attendre(1.6); for (let i = 0; i < 6; i++) { if (!ok()) return; if (et.o[i] !== CLA9.juste[i]) { await t.poser(C, t.L[i], CLA9.juste[i]); await C.attendre(.25); } } await C.attendre(.5); if (ok()) t.sonner(C); },
+};
 export const SALLES = {passage, grenier, comete1, dehors, serre,
-  moulin, comete2, hall, premier, dortoir, comete: rayonLune, palier: tableauVisages, commune: feuCouleur, fontaine: laFontaine, bibliotheque: siffleurs, galerie: {enCours: 1}};
+  moulin, comete2, hall, premier, dortoir, comete: rayonLune, palier: tableauVisages, commune: feuCouleur, fontaine: laFontaine, bibliotheque: siffleurs, classe: placeDeChacun, galerie: {enCours: 1}};
