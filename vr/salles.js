@@ -794,5 +794,131 @@ const tableauVisages = {
   },
 };
 
+/* ------------------------------------------------------------ la salle commune : LE FEU QUI CHANGE DE COULEUR (la carte de la tournée, quatre encres ; une encre s'efface dans la lumière de sa propre couleur ; il reste le chemin de Firmin, et l'on tend la mèche dans cet ordre) */
+const FEU9 = {centre: [5, .42, .14], carte: {x: 6.75, y: 1.42, z: 2.35, a: 110}, table: [3.95, .74, 2.12], tableau: [10, 1.55, 5.165],
+  clous: {flamme: [-.415, 1.370], cle: [-.330, 1.800], roue: [.015, 1.905], lune: [.360, 1.770], plume: [.440, 1.390], etoile: [.150, 1.290], feuille: [-.120, 1.690]}, juste: ['flamme', 'lune', 'cle', 'feuille', 'plume', 'roue', 'etoile'],
+  poudres: [
+    {nom: 'Vert-de-gris.', c: '#4f9a80', t: [.34, 1.34, .55], f: [.20, 1.0, .38], k: 2, dit: 'Un feu vert, comme un étang.'},
+    {nom: 'Fleur de soufre.', c: '#dcc043', t: [.42, .62, 1.95], f: [.24, .42, 1.15], k: 3, dit: 'De la poudre jaune, et le feu devient bleu.'},
+    {nom: 'Sel d’Écosse.', c: '#e6d8cf', t: [1.80, .24, .20], f: [1.05, .10, .08], k: 1, dit: 'Un feu rouge, comme une joue d’hiver.'},
+    {nom: 'Sel de table.', c: '#f2efe9', t: [1.30, 1.02, .20], f: [1.1, .74, .06], k: 0, dit: 'Un feu jaune. Tout le monde a mauvaise mine.'},
+    {nom: 'Poivre.', c: '#4a4038', k: -1}],
+  lieux: {flamme: 'La salle commune.', cle: 'Le grenier.', roue: 'Le moulin.', lune: 'Le dortoir.', plume: 'La classe.', etoile: 'La tour.', feuille: 'La serre.'}};
+const feuCouleur = {
+  titre: 'Le feu qui change de couleur', objets: 1, veille: 1, images: ['carte', 'encres'], json: ['carte'], teinte: FEU9.centre,
+  indices: [
+    {t: 'Un feu n’est pas toujours orange : il y a de quoi lui donner des couleurs, tout près de lui. Et la carte d’à côté n’a pas toujours la même tête.'},
+    {t: 'Une encre rouge ne se voit plus dans une lumière rouge ; une verte, dans une lumière verte. La suie, elle, se voit toujours. Un chemin qui s’efface n’est donc pas de la main de Firmin : une épingle, et on ne l’oublie plus.'},
+    {t: 'Un exemple, avec trois lieux et trois encres.', hd: 330, dessin(x, l, h) {
+      const w = l / 4 - 18, N = [[.22, .74], [.50, .20], [.80, .72]], T = [[0, 1, '#a33'], [1, 2, '#333'], [0, 2, '#2a7a45']], F = ['#e9dcb8', '#d2695a', '#79b98c', '#e9dcb8'];
+      x.lineCap = 'round'; for (let i = 0; i < 4; i++) { const X = i * (l / 4) + 9, Y = h * .10, H = h * .58, p = k => [X + N[k][0] * w, Y + N[k][1] * H]; x.fillStyle = F[i]; x.fillRect(X, Y, w, H); x.strokeStyle = '#6b4a2e'; x.lineWidth = 4; x.strokeRect(X, Y, w, H);
+        T.forEach(([a, b], k) => { const va = i === 1 && k === 0 || i === 2 && k === 2 || i === 3 && k !== 1; if (va) return; x.strokeStyle = '#33241a'; x.lineWidth = 6; x.beginPath(); x.moveTo(...p(a)); x.quadraticCurveTo((p(a)[0] + p(b)[0]) / 2 + 8, (p(a)[1] + p(b)[1]) / 2 + 10, ...p(b)); x.stroke(); });
+        for (let k = 0; k < 3; k++) { x.fillStyle = '#f6eedb'; x.strokeStyle = '#33241a'; x.lineWidth = 4; x.beginPath(); x.arc(...p(k), 13, 0, 7); x.fill(); x.stroke(); } }
+      ['le feu', 'feu rouge', 'feu vert', 'il reste'].forEach((t, i) => ecrire(x, t, i * l / 4 + l / 8, h * .84, 30)); }},
+  ],
+  reponse: 'La salle commune, le dortoir, le grenier, la serre, la classe, le moulin, la tour. On tend la mèche dans cet ordre, puis on touche la petite lampe.',
+  explication: 'Une encre se voit parce qu’elle est plus sombre que le papier. Éclairée par sa propre couleur, elle devient aussi claire que lui, et disparaît. Le vert-de-gris, c’est du cuivre : sa flamme est verte. Le sel d’Écosse la rend rouge, et le soufre brûle bleu. Le feu rouge efface les chemins de Basile, le vert ceux de Colette, le bleu ceux d’Anselme. Il ne reste que la suie, et un seul chemin qui passe partout une fois.',
+  entrer(C) {
+    const {P, et, N, A, THREE, X, M} = C, t = this, J = A.J, V = (...a) => new THREE.Vector3(...a), B3 = (a, b, c, d, e, f) => new THREE.Box3(V(a, b, c), V(d, e, f)), fini = !!N.faites.commune; et.e ||= 0; et.m ||= ['flamme']; if (fini) { et.m = [...FEU9.juste]; } Object.assign(t, {occ: 0, C, feu: null, court: 0}); X.FEU.t.value.set(0, 0, 0, 0); X.FEU.f.value.set(0, 0, 0, 0); X.FEU.e.value = 1;
+    if (!J.carte9) t.fabriquer(C, J); const F = J.carte9; Object.assign(P, F.P); t.encres(C); t.piquer(C); t.tendre(C); F.court.visible = false; F.gerbe.visible = false; F.lampe.visible = true;
+    const libre = () => !t.occ, d = F.P.toile.d;
+    Object.assign(F.P.toile, {geste: 'presser', ecart: 1.10, recul: 1.75, portee: 2.7, si: libre, quand: (p, c) => { t.vise = c; }, tape: () => t.epingle(C)});
+    Object.assign(P.pelote, {geste: 'presser', ecart: 1.10, recul: 1.75, portee: 2.4, mire: F.P.toile.pos, si: libre, tape: () => C.dire('Des épingles à tête noire.', 2600)});
+    Object.assign(P.lettre, {geste: 'presser', ecart: .80, recul: 1.0, portee: 2.2, si: libre, zone: B3(-.09, -.01, -.09, .09, .05, .09), tape: () => C.lire({titre: 'Un mot sur la table', main: 1, c: 34, texte: '« Aux trois qui ont gribouillé ma tournée.\nBasile a pris l’encre rouge, Colette la verte, Anselme la bleue, et ils ont ajouté leurs chemins aux miens. Ils ont bien ri. À la lueur du feu, toutes les encres se ressemblent, et le soir, je n’ai que cette lueur-là pour lire.\nMoi, j’écris à la suie, comme mon père. La suie a déjà vu tous les feux. Il n’y en a pas un qui lui fasse peur.\nJe pars de la salle commune, la mèche allumée. Je passe partout une fois, et jamais deux.\nLaissez mes épingles où elles sont. C’est pour ne pas perdre le fil.\nFirmin »'})});
+    for (const n of ['etiquettes', 'poudres']) P[n].geste = null;
+    FEU9.poudres.forEach((q, i) => { const p = P['cuil-' + i]; p.i = i; p.chez ||= p.pos.clone(); p.g.position.copy(p.chez); p.g.rotation.set(0, 0, 0); p.g.scale.setScalar(1); p.occ = 0; F.tas[i].visible = true; Object.assign(p, {geste: 'porter', ecart: .74, recul: .98, portee: 2.0, mire: V(FEU9.table[0] - .04, FEU9.table[1], FEU9.table[2]), zone: B3(-.07, -.06, -.07, .07, .05, .07), si: libre, tape: () => t.touche(C, p), depose: (a, h) => t.depose(C, p, h), enMain: (a, dt, h) => t.tourne(C, p, dt, h)}); });
+    Object.assign(F.P.atre, {geste: 'presser', ecart: 1.75, recul: 2.1, portee: 4.2, mire: V(5, .62, .1), si: libre, tape: () => { const p = A.porte; if (p) t.jeter(C, p); else C.dire(t.feu ? 'Il ronfle, tout content.' : 'Le feu crépite. Il a l’air d’avoir faim.', 2800); }});
+    const C0 = V(9.955, 1.5, FEU9.tableau[2]); P.lampe.pos.copy(C0); P.bobine.pos.copy(C0);   /* tout le tableau se regarde du même endroit, bien en face */
+    for (const n of Object.keys(FEU9.clous)) Object.assign(F.P['clou-' + n], {geste: 'presser', pos: C0, nom: n, ecart: 1.25, recul: 1.95, portee: 2.7, mire: V(9.97, 1.56, FEU9.tableau[2]), si: () => !t.occ && !t.court, tape: () => t.clou(C, n)});
+    for (const n of ['medaillons', 'clous', 'bobine']) P[n].geste = null; P.bobine.geste = 'presser'; Object.assign(P.bobine, {ecart: 1.25, recul: 1.95, portee: 2.7, mire: V(9.97, 1.56, FEU9.tableau[2]), large: 1, si: () => !t.occ && !t.court, tape: () => C.dire('Une bobine de mèche. Il en reste.', 2400)});
+    Object.assign(P.lampe, {geste: 'presser', ecart: 1.25, recul: 1.95, portee: 2.7, mire: V(9.97, 1.56, FEU9.tableau[2]), zone: B3(-.07, -.06, -.07, .07, .09, .08), si: () => !t.occ && !t.court, tape: () => t.allumer(C)});
+    C.veilleuse();
+  },
+  /* ce que la page fait : le dessin de la carte (il se multiplie sur le papier), les épingles, la mèche, les poudres dans leur cuillère, la gerbe d'étincelles */
+  fabriquer(C, J) {
+    const {THREE, X, P, M} = C, t = this, V = (...a) => new THREE.Vector3(...a), K = J.js9.carte, F = J.carte9 = {P: {}, K}, c = FEU9.carte, a = c.a * M.PI / 180, n = V(-M.sin(a), 0, M.cos(a)), te = C.teinte();
+    const piece = (k, g, m, su, pos, d) => { m.geometry.computeBoundingBox(); J.grp.add(g); return F.P[k] = {n: k, g, m, su, pos, d: V(...d), bo: m.geometry.boundingBox, q: {}, vu: true}; };
+    const nu = () => new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false, colorWrite: false}), zone = (k, x, y, z, l, h, e, d) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(l, h, e), nu()); g.position.set(x, y, z); g.add(m); return piece(k, g, m, {value: 0}, V(x, y, z), d); };
+    const uni = (co, k = 1) => X.eclaircir(new THREE.MeshBasicMaterial({color: new THREE.Color(co).multiplyScalar(k), toneMapped: false}), 0, null, null, null, null, te);
+    /* le dessin */
+    for (const k of ['carte', 'encres']) { const q = J.im9[k]; q.anisotropy = 8; } const pos = V(c.x, c.y, c.z), cad = new THREE.Group(); cad.position.copy(pos); cad.rotation.y = M.atan2(n.x, n.z); J.grp.add(cad); F.cad = cad;
+    F.des = new THREE.Mesh(new THREE.PlaneGeometry(K.W, K.H), new THREE.ShaderMaterial({transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, uniforms: {c: {value: J.im9.carte}, e: {value: J.im9.encres}, v: {value: V(1, 1, 1)}}, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D c,e;uniform vec3 v;void main(){vec3 q=texture2D(e,u).rgb*v;float d=max(texture2D(c,u).r,max(q.r,max(q.g,q.b)));gl_FragColor=vec4(mix(vec3(1.),vec3(.17,.12,.10),d),1.);}'})); F.des.position.z = .0115; F.des.renderOrder = 2; cad.add(F.des);
+    { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(K.W, K.H), nu()); g.position.copy(pos).addScaledVector(n, .013); g.rotation.y = cad.rotation.y; g.add(m); piece('toile', g, m, {value: 0}, pos.clone(), [n.x, 0, n.z]); }
+    /* chaque épingle se plante là où son trait est le plus seul */
+    const T = K.traits; F.pique = T.map((q, i) => { let m = null, dm = -1; for (let k = 2; k < q.p.length - 2; k++) for (const f of [0, .5]) { const A = [0, 1].map(j => q.p[k][j] * (1 - f) + q.p[k + 1][j] * f), d = M.min(...T.map((r, j) => j === i ? 9 : M.min(...r.p.slice(1, -1).map(b => M.hypot(b[0] - A[0], b[1] - A[1]))))) - .25 * M.abs(k + f - 6) * .02; if (d > dm) { dm = d; m = A; } } return m; });
+    const tete = new THREE.SphereGeometry(.0125, 16, 12), fut = new THREE.CylinderGeometry(.0013, .0013, .022, 6).rotateX(M.PI / 2); tete.translate(0, 0, .024); fut.translate(0, 0, .011);
+    { const q = tete.attributes.normal, k = []; for (let i = 0; i < q.count; i++) { const v = .10 + .16 * M.max(0, q.getY(i)) + 1.1 * M.max(0, q.getX(i) * -.45 + q.getY(i) * .62 + q.getZ(i) * .64) ** 26; k.push(v * .95, v * .95, v * 1.12); } tete.setAttribute('color', new THREE.Float32BufferAttribute(k, 3)); }   /* une tête de verre sombre, avec son reflet : elle se voit sous tous les feux */
+    F.ep = new THREE.InstancedMesh(tete, uni('#ffffff'), T.length); F.ep.material.vertexColors = true; F.ef = new THREE.InstancedMesh(fut, uni('#6b6560', .7), T.length); for (const q of [F.ep, F.ef]) { q.position.z = .012; q.frustumCulled = false; cad.add(q); }
+    { const g = new THREE.CircleGeometry(.0135, 18), m = new THREE.MeshBasicMaterial({color: 0x1a0f08, transparent: true, opacity: .34, depthWrite: false}); F.om = new THREE.InstancedMesh(g, m, T.length); F.om.position.z = .0122; F.om.renderOrder = 3; F.om.frustumCulled = false; cad.add(F.om); }
+    /* les poudres */
+    F.tas = FEU9.poudres.map((q, i) => { const g = new THREE.SphereGeometry(1, 20, 8, 0, 7, 0, M.PI / 2); g.scale(.0172, .0085, .0125); const m = new THREE.Mesh(g, uni(q.c, .72)); m.position.y = -.0035; P['cuil-' + i].g.add(m); return m; });
+    /* le foyer, qu'on vise de loin */
+    zone('atre', 5, .58, .12, 1.5, 1.15, .5, [0, 0, 1]);
+    /* le tableau */
+    const [bx, , bz] = FEU9.tableau; for (const [k, [u, y]] of Object.entries(FEU9.clous)) zone('clou-' + k, bx - .045, y - .05, bz + u, .06, .165, .115, [-1, 0, 0]);
+    F.mM = uni('#d8c59a', .74); F.meche = new THREE.Mesh(new THREE.BufferGeometry(), F.mM); F.meche.frustumCulled = false; J.grp.add(F.meche);
+    const fl = P.lampe.q.feu; F.lampe = X.faces([[fl[0], fl[1], fl[2], .017, .042]], X.M_FLAMME.clone(), 1); F.lueur = X.faces([[fl[0], fl[1] + .02, fl[2], .40, .40]], X.M_LUEUR.clone()); F.court = new THREE.Group(); F.cf = X.faces([[0, -.006, 0, .024, .058, .014]], X.M_FLAMME.clone(), 1); F.cl = X.faces([[0, .01, 0, .46, .46]], X.M_LUEUR.clone()); F.court.add(F.cf, F.cl); for (const q of [F.lampe, F.lueur, F.cf, F.cl]) { q.material.uniforms.t = X.temps; q.frustumCulled = false; } J.grp.add(F.lampe, F.lueur, F.court);
+    /* la gerbe : la poudre vole de la cuillère au feu, puis les étincelles montent */
+    { const N = 46, q = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) q[i] = M.random(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q, 3)); F.gerbe = new THREE.Points(g, new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {k: {value: 0}, a: {value: V()}, b: {value: V()}, c: {value: V(1, 1, 1)}, h: {value: 900}}, vertexShader: 'uniform float k,h;uniform vec3 a,b;varying float v;void main(){vec3 r=position;float q=clamp((k-r.x*.12)/.34,0.,1.);vec3 p=mix(a,b+vec3(r.y-.5,r.z*.3,(r.x-.5)*.3)*.5,q);p.y+=.35*q*(1.-q);float s=clamp((k-.36-r.y*.15)/.5,0.,1.);p.y+=s*(.35+.75*r.z);p.x+=s*(r.y-.5)*.5+.05*sin(s*9.+r.x*20.);v=q<.999?.55:(1.-s)*(.6+.4*sin(s*40.+r.z*30.));vec4 w=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*w;gl_PointSize=clamp(projectionMatrix[1][1]*(.006+.008*r.z)*h/max(-w.z,.3),1.5,16.);}', fragmentShader: 'uniform vec3 c;varying float v;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4((c*.8+.2)*v*smoothstep(1.,.1,r),1.);}'})); F.gerbe.frustumCulled = false; F.gerbe.renderOrder = 7; F.gerbe.onBeforeRender = (r, s, k) => { F.gerbe.material.uniforms.h.value = k.viewport?.w || r.domElement.height; }; J.grp.add(F.gerbe); }
+  },
+  /* ------------------------------------------------------------ la carte */
+  encres(C) { const f = C.X.FEU, k = this.feu?.k || 0, a = f.t.value.w, L = C.A.J.carte9.des.material.uniforms.v.value, v = C.M.max(0, 1 - C.liss(.25, .85, a)); L.set(k === 1 ? v : 1, k === 2 ? v : 1, k === 3 ? v : 1); },
+  piquer(C) { const {THREE, et} = C, F = C.A.J.carte9, m = new THREE.Matrix4(); F.pique.forEach((p, i) => { const k = et.e >> i & 1 ? 1 : 0; m.makeScale(k, k, k); m.setPosition(p[0], p[1], 0); F.ep.setMatrixAt(i, m); F.ef.setMatrixAt(i, m); m.setPosition(p[0] + .006, p[1] - .007, 0); F.om.setMatrixAt(i, m); }); for (const q of [F.ep, F.ef, F.om]) q.instanceMatrix.needsUpdate = true; },
+  /* le trait le plus proche du doigt : on y plante une épingle, ou on la retire ; un trait effacé se pique aussi, si l'on se souvient d'où il passait */
+  epingle(C) {
+    const {THREE, et, M, A} = C, F = A.J.carte9, c = this.vise; if (A.porte) { this.ranger(C); return; } if (!c) return; const g = F.P.toile.g, n = F.P.toile.d, k = g.position.clone().sub(c.o).dot(n) / c.d.dot(n), q = g.worldToLocal(c.o.clone().addScaledVector(c.d, k)); let m = -1, dm = .052;
+    F.K.traits.forEach((r, i) => { const e = F.pique[i]; if (et.e >> i & 1 && M.hypot(e[0] - q.x, e[1] - q.y) < .026) { m = i; dm = -1; } for (let j = 1; j < r.p.length && dm >= 0; j++) { const [x0, y0] = r.p[j - 1], [x1, y1] = r.p[j], l = (x1 - x0) ** 2 + (y1 - y0) ** 2, s = C.borne(((q.x - x0) * (x1 - x0) + (q.y - y0) * (y1 - y0)) / l, 0, 1), d = M.hypot(x0 + s * (x1 - x0) - q.x, y0 + s * (y1 - y0) - q.y); if (d < dm) { dm = d; m = i; } } });
+    if (m < 0) { C.dire('Le château et ses alentours, dessinés à la plume.', 2600); return; } et.e ^= 1 << m; C.garder(); this.piquer(C); C.son(.05, (s, b) => (M.sin(s * 1500 * 6.28) * .4 + b * .5) * M.exp(-s * 110), {f: 3800, v: .45});
+  },
+  /* ------------------------------------------------------------ les poudres */
+  touche(C, p) { const {A} = C, h = A.porte; if (h === p) { this.ranger(C); return; } if (h) this.ranger(C); A.porte = p; p.occ = 0; C.SON.metal(); C.dire(FEU9.poudres[p.i].nom, 2600); },
+  ranger(C) { const p = C.A.porte; if (!p) return; C.A.porte = null; this.chezLui(C, p); },
+  chezLui(C, p, d = .5) { const a = p.g.position.clone(), r0 = p.g.rotation.y, r = r0 - 2 * C.M.PI * C.M.round(r0 / (2 * C.M.PI)); p.occ = 1; return C.anime(d, k => { if (C.A.porte === p || C.A.tenu?.p === p) return; p.g.position.lerpVectors(a, p.chez, k); p.g.position.y += .12 * C.M.sin(k * 3.1416); p.g.rotation.set(p.g.rotation.x * (1 - k), r * (1 - k), p.g.rotation.z * (1 - k)); }).then(() => { p.occ = 0; if (C.A.porte !== p) { p.g.rotation.set(0, 0, 0); C.SON.cran(); } }); },
+  /* la cuillère garde son manche vers celui qui la tient */
+  tourne(C, p, dt, h) { const {M} = C, d = h?.c?.d, y = d && h.c.main ? M.atan2(-d.x, -d.z) : C.X.regard(), b = y - M.PI / 2; let e = b - p.g.rotation.y; e -= M.round(e / (2 * M.PI)) * 2 * M.PI; p.g.rotation.y += e * (1 - M.exp(-dt * 12)); if (h && !p.dit9) { p.dit9 = 1; C.dire(FEU9.poudres[p.i].nom, 2600); } },
+  depose(C, p, h) { p.dit9 = 0; const {THREE} = C, q = p.g.position, c = h.c, a = new THREE.Vector3(5, .5, .15); let ok; if (c.main) ok = C.M.hypot(q.x - 5, q.z - .1) < 1.35 && q.y < 1.9; else { const r = new THREE.Ray(c.o, c.d), b = new THREE.Box3(new THREE.Vector3(4.2, -.05, -.25), new THREE.Vector3(5.8, 1.25, .75)); ok = r.intersectsBox(b) && c.o.distanceTo(a) < 4.4; } if (ok) this.jeter(C, p); else this.chezLui(C, p); },
+  async jeter(C, p) {
+    const t = this, {P, A, X, THREE, M} = C, F = A.J.carte9, q = FEU9.poudres[p.i], ok = () => A.P === P; if (A.porte === p) A.porte = null; p.occ = 1; t.occ = 1; const a = p.g.position.clone(), r = p.g.rotation.y, g = F.gerbe, u = g.material.uniforms;
+    await C.anime(.22, k => { p.g.rotation.x = 0; p.g.rotation.z = -.9 * k; p.g.position.y = a.y + .07 * k; }); if (!ok()) return; F.tas[p.i].visible = false; u.a.value.copy(p.g.position); u.b.value.set(5, .42, .22); u.c.value.set(...(q.f || [1, .8, .5])); u.k.value = 0; g.visible = true; C.glisse(1.15, k => { u.k.value = k; }, () => { g.visible = false; }); t.chezLui(C, p, .7).then(() => { F.tas[p.i].visible = true; });
+    await C.attendre(.36); if (!ok()) return; C.son(1.1, (s, b) => b * M.min(1, s * 22) * M.exp(-s * 3.4) * (.75 + .25 * M.sin(s * 64)), {f: 950, v: .95});
+    if (q.k < 0) { for (let i = 0; i < 7; i++) C.son(.05, (s, b) => b * M.exp(-s * 120), {f: 5200, v: .7, dans: .1 + i * .07 + .05 * M.random()}); await C.attendre(1.0); if (!ok()) return; C.son(.55, (s, b) => s < .28 ? M.sin(s * (300 + 900 * s) * 6.28) * .22 * s * 3.5 : b * M.exp(-(s - .28) * 15), {type: 'bandpass', f: 1700, q: .5, v: .95}); await C.attendre(.8); if (!ok()) return; C.SON.miaou(.45); C.dire('Atchoum. Dans son fauteuil, le chat est indigné.', 3800); t.occ = 0; return; }
+    t.colorer(C, q); C.dire(q.dit, 3400); await C.attendre(1.35); if (!ok()) return; t.occ = 0; if (!C.N.faites.commune || q.k) C.voir(F.P.toile);
+  },
+  /* le feu prend la couleur, et toute la salle avec lui ; cela dure un peu plus d'une minute */
+  colorer(C, q, d = 75) { const f = C.X.FEU; this.feu = {k: q.k, t: q.t, f: q.f, a0: this.feu ? .35 * f.t.value.w : 0, age: 0, d}; },
+  tour(C, dt) {
+    const t = this, f = C.X.FEU, F = C.A.J?.carte9; if (!F) return; const q = t.feu; if (q) { q.age += dt; const a = C.M.max(q.a0, C.liss(0, .7, q.age)) * (1 - C.liss(q.d - 3, q.d, q.age)); f.t.value.set(...q.t, a); f.f.value.set(...q.f, a); f.e.value = 1 + 1.1 * C.M.exp(-q.age * 1.8) * C.liss(0, .12, q.age); if (q.age > q.d) { f.t.value.w = f.f.value.w = 0; f.e.value = 1; t.feu = null; } t.encres(C); }
+  },
+  /* ------------------------------------------------------------ la mèche */
+  point(C, n, r = .050) { const [u, y] = FEU9.clous[n]; return new C.THREE.Vector3(FEU9.tableau[0] - r, y, FEU9.tableau[2] + u); },
+  /* la corde : un tour autour de chaque clou, tendue de l'un à l'autre ; le bout qui reste pend jusqu'à la bobine */
+  trajet(C, L) { const {THREE, M} = C, P = []; L.forEach((n, i) => { const c = this.point(C, n), s = i ? this.point(C, L[i - 1]) : null; if (!s) { for (let k = 0; k <= 8; k++) { const a = k / 8 * 2 * M.PI; P.push(c.clone().add(new THREE.Vector3(.002 * k / 8, .0068 * M.cos(a), .0068 * M.sin(a)))); } return; } const d = c.clone().sub(s), e = new THREE.Vector3(0, -d.z, d.y).normalize().multiplyScalar(.0068); for (let k = 1; k <= 14; k++) { const q = s.clone().addScaledVector(d, k / 14).add(e); q.y -= .010 * M.sin(k / 14 * M.PI); P.push(q); } const a0 = M.atan2(e.z, e.y); for (let k = 1; k <= 8; k++) { const a = a0 + k / 8 * 2 * M.PI; P.push(c.clone().add(new THREE.Vector3(.002 * k / 8, .0068 * M.cos(a), .0068 * M.sin(a)))); } }); return P; },
+  tendre(C) {
+    const {THREE, et, M, A} = C, F = A.J.carte9, P = this.trajet(C, et.m); F.trajet = P.length; if (et.m.length < 7) { const a = P[P.length - 1], b = new THREE.Vector3(FEU9.tableau[0] - .050, 1.187, FEU9.tableau[2] + .004), l = a.distanceTo(b); for (let k = 1; k <= 18; k++) { const s = k / 18, q = a.clone().lerp(b, s); q.y -= (.05 + .10 * l) * 4 * s * (1 - s); q.y = M.max(q.y, 1.118); q.x += .004 * M.sin(s * 3.14); P.push(q); } }
+    F.ligne = P; const r = .0034, c = 6, p = [], ix = []; P.forEach((q, i) => { const t = (P[i + 1] || q).clone().sub(P[i - 1] || q).normalize(), u = new THREE.Vector3(1, 0, 0).cross(t).normalize(), v = t.clone().cross(u); for (let k = 0; k < c; k++) { const a = k / c * 2 * M.PI; p.push(q.x + r * (u.x * M.cos(a) + v.x * M.sin(a)), q.y + r * (u.y * M.cos(a) + v.y * M.sin(a)), q.z + r * (u.z * M.cos(a) + v.z * M.sin(a))); if (i) { const n = (i - 1) * c, m = i * c, e = (k + 1) % c; ix.push(n + k, m + k, n + e, n + e, m + k, m + e); } } });
+    F.meche.geometry.dispose(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); F.meche.geometry = g; F.meche.material.side = THREE.DoubleSide;
+  },
+  clou(C, n) {
+    const {et, A, M} = C, L = et.m, t = this; if (A.porte) t.ranger(C); if (C.N.faites.commune) { C.dire(FEU9.lieux[n], 2400); return; } const k = L.indexOf(n);
+    if (k >= 0 && k === L.length - 1 && k) { L.pop(); t.tendre(C); C.garder(); C.SON.cran(); return; } if (k === 0 && L.length === 1) { C.dire('La mèche est nouée à ce clou.', 2600); return; } if (k >= 0) { C.SON.bloque(); C.dire('La mèche passe déjà par là.', 2600); return; }
+    L.push(n); t.tendre(C); C.garder(); C.son(.16, (s, b) => (M.sin(s * (150 + 60 * M.exp(-s * 30)) * 6.28) * .5 + b * .12) * M.exp(-s * 26), {f: 1500, v: .55});
+  },
+  /* la petite flamme court toujours jusqu'au bout ; rien n'est dit avant */
+  async allumer(C) {
+    const t = this, {P, et, A, M} = C, F = A.J.carte9, ok = () => A.P === P; if (A.porte) t.ranger(C); if (C.N.faites.commune) { C.dire('Elle brûle toujours, celle-là.', 2400); return; } if (et.m.length < 7) { C.dire('La mèche n’est pas encore tendue partout.', 3000); return; }
+    t.court = 1; const L = F.ligne.slice(0, F.trajet), s = [0]; for (let i = 1; i < L.length; i++) s.push(s[i - 1] + L[i].distanceTo(L[i - 1])); const l = s[s.length - 1], c = F.court, fl = P.lampe.q.feu, o = L[0], v = new C.THREE.Vector3(...fl); let j = 1, der = 0; const g = FEU9.clous, noeuds = et.m.map(n => t.point(C, n));
+    C.voir(P.lampe); c.visible = true; c.scale.setScalar(1); c.position.copy(v); C.SON.allume(); await C.anime(.5, k => c.position.lerpVectors(v, o, k)); if (!ok()) return; const ix = F.meche.geometry.index.array, brule = n => F.meche.geometry.setDrawRange(n * 36, 1e9);
+    await C.anime(5.2, k => { const d = k * l; while (j < L.length - 1 && s[j] < d) j++; const q = (d - s[j - 1]) / (s[j] - s[j - 1] || 1); c.position.lerpVectors(L[j - 1], L[j], C.borne(q, 0, 1)); c.position.x -= .006; brule(j - 1); while (der < 7 && c.position.distanceTo(noeuds[der]) < .02) { C.cloche(1180, .5, .05); der++; } }); if (!ok()) return;
+    if (et.m.join() !== FEU9.juste.join()) { await C.attendre(.5); if (!ok()) return; C.SON.souffle(); await C.anime(.5, k => c.scale.setScalar(M.max(.001, 1 - k))); if (!ok()) return; c.visible = false; et.m = ['flamme']; t.tendre(C); C.garder(); C.dire('La flamme hésite, et s’éteint. Il faudra retendre la mèche.', 4600); t.court = 0; return; }
+    const w = P['veilleuse-cire'].q.feu, a = c.position.clone(), b = new C.THREE.Vector3(...w); C.dire('La tournée est faite.', 3000); await C.anime(1.1, k => { c.position.lerpVectors(a, b, k); c.position.x -= .10 * M.sin(k * 3.1416); }); if (!ok()) return; c.visible = false; t.tendre(C); await C.rallumer('commune'); t.court = 0;
+  },
+  async montrer(C) {
+    const t = this, {P, A, et} = C, F = A.J.carte9, ok = () => A.P === P; if (C.N.faites.commune || t.occ || t.court) return; if (A.porte) t.ranger(C); t.occ = 1; et.e = 0; t.piquer(C); C.voir(F.P.toile); await C.attendre(1.3); if (!ok()) return;
+    for (const i of [2, 0, 1]) { const q = FEU9.poudres[i]; t.colorer(C, q, 60); C.dire(['Un feu vert.', 'Un feu bleu.', 'Un feu rouge.'][i], 2200); await C.attendre(1.7); if (!ok()) return; for (const [k, r] of F.K.traits.entries()) if (r.c === q.k) { et.e |= 1 << k; t.piquer(C); C.SON.cran(); await C.attendre(.34); if (!ok()) return; } await C.attendre(.7); if (!ok()) return; }
+    t.feu.age = t.feu.d - 3; C.dire('Il reste les chemins de Firmin.', 3200); await C.attendre(3.4); if (!ok()) return; C.garder(); et.m = ['flamme']; t.tendre(C); C.voir(P.lampe); await C.attendre(1.3); if (!ok()) return;
+    for (const n of FEU9.juste.slice(1)) { t.clou(C, n); await C.attendre(.7); if (!ok()) return; } t.occ = 0; t.allumer(C);
+  },
+};
+
 export const SALLES = {passage, grenier, comete1, dehors, serre,
-  moulin, comete2, hall, premier, dortoir, comete: rayonLune, palier: tableauVisages, galerie: {enCours: 1}};
+  moulin, comete2, hall, premier, dortoir, comete: rayonLune, palier: tableauVisages, commune: feuCouleur, galerie: {enCours: 1}};
