@@ -733,5 +733,66 @@ const rayonLune = {
   },
 };
 
+/* ------------------------------------------------------------ le palier : LE TABLEAU À TROIS VISAGES (six lames, trois faces chacune : le jour, la neige, la nuit ; chaque lame est à quelqu'un, et montre le château comme il l'a vu en arrivant) */
+const LAM9 = {x: 4.07, y: 1.56, z: 3.2 - .135, pas: .225, h: .90, l: .2088, juste: [2, 0, 1, 0, 2, 1], dit: ['le jour', 'la neige', 'la nuit'],
+  med: ['Un petit canard bleu, sur de la porcelaine.', 'Une cloche, peinte en bleu.', 'Une roue, peinte en bleu.', 'Un poisson, peint en bleu.', 'Un cheval. Il a l’air de bonne humeur.', 'Une couronne, peinte en bleu.'],
+  clous: ['Une louche de cuivre. Sur le manche, on a gravé : « Pas touche. »', 'Une ardoise d’élève. Des petits bâtons à la craie, rangés par cinq.', 'Une vieille épée. Elle a surtout servi à couper du fromage.', 'Un petit sac de toile. Il en tombe encore un peu de farine.', 'Un cornet pour mieux entendre. Il sert pour les sourds, et pour les timides.', 'Une petite lanterne. La poignée est usée par une main d’enfant.']};
+const tableauVisages = {
+  titre: 'Le tableau à trois visages', objets: 1, veille: 1, images: ['visages', 'lueurs'],
+  indices: [
+    {t: 'Sous chaque lame, il y a un petit dessin bleu. Ces six dessins-là sont aussi ailleurs sur le palier, et quelqu’un y a accroché quelque chose.'},
+    {t: 'Le tableau s’appelle « Le premier regard ». Le vieux portier a noté l’arrivée de chacun dans son registre. Il ne dit jamais le temps qu’il faisait ; mais on n’éponge pas une marche au soleil, et on ne cherche pas l’ombre la nuit.'},
+    {t: 'Un exemple, du début à la fin : la couronne.', hd: 300, dessin(x, l, h) {
+      const y = h * .40, P = [l * .12, l * .37, l * .62, l * .87], med = (cx, cy, r) => { x.fillStyle = '#f4efe2'; x.strokeStyle = '#8a6a34'; x.lineWidth = 5; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.stroke(); x.strokeStyle = '#2b3f74'; x.lineWidth = 5; x.beginPath(); [[-.42, .3], [-.46, -.28], [-.22, 0], [0, -.42], [.22, 0], [.46, -.28], [.42, .3], [-.42, .3]].forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](cx + a * r * 1.3, cy + b * r * 1.3)); x.stroke(); };
+      x.lineJoin = x.lineCap = 'round'; x.fillStyle = '#6b4a2e'; x.fillRect(P[0] - 42, y - 96, 84, 130); x.fillStyle = '#8fa6c8'; x.fillRect(P[0] - 34, y - 88, 68, 80); med(P[0], y + 12, 20); med(P[1], y - 62, 26); x.strokeStyle = '#2a211b'; x.lineWidth = 6; x.beginPath(); x.moveTo(P[1], y - 30); x.lineTo(P[1], y - 18); x.stroke(); x.strokeStyle = '#a5552c'; x.lineWidth = 8; x.beginPath(); x.moveTo(P[1], y - 16); x.lineTo(P[1], y + 44); x.stroke(); x.fillStyle = '#a5552c'; x.beginPath(); x.arc(P[1] + 12, y + 46, 22, 0, Math.PI); x.fill();
+      x.fillStyle = '#fbf5e4'; x.strokeStyle = '#4a3527'; x.lineWidth = 4; for (const s of [-1, 0]) { x.beginPath(); x.rect(P[2] + s * 58, y - 62, 58, 92); x.fill(); x.stroke(); } x.lineWidth = 3; for (let i = 0; i < 5; i++) for (const s of [-1, 0]) { x.beginPath(); x.moveTo(P[2] + s * 58 + 9, y - 46 + i * 15); x.lineTo(P[2] + s * 58 + (i === 4 ? 32 : 49), y - 46 + i * 15); x.stroke(); }
+      x.fillStyle = '#5f7398'; x.fillRect(P[3] - 48, y - 72, 96, 104); x.fillStyle = '#eef2f8'; x.fillRect(P[3] - 48, y + 6, 96, 26); for (const [a, b] of [[-30, -50], [4, -58], [30, -38], [-12, -26], [20, -8], [-34, -6]]) { x.beginPath(); x.arc(P[3] + a, y + b, 5, 0, 7); x.fill(); }
+      x.strokeStyle = '#8e1f1c'; x.lineWidth = 6; for (let i = 0; i < 3; i++) { const a = (P[i] + P[i + 1]) / 2 + (i === 1 ? -14 : 4); x.beginPath(); x.moveTo(a - 26, y - 16); x.lineTo(a + 22, y - 16); x.moveTo(a + 8, y - 30); x.lineTo(a + 24, y - 16); x.lineTo(a + 8, y - 2); x.stroke(); }
+      ecrire(x, 'la lame', P[0], h * .74, 28); ecrire(x, 'la louche', P[1], h * .74, 28); ecrire(x, 'Suzon éponge', P[2], h * .74, 28); ecrire(x, 'la neige', P[3], h * .74, 28); }},
+  ],
+  reponse: 'De gauche à droite : la nuit, le jour, la neige, le jour, la nuit, la neige. Puis on sonne.',
+  explication: 'Le canard, c’est Firmin : des fenêtres allumées et des grenouilles, c’est une nuit d’été. La cloche, c’est Cyril, qui cherchait l’ombre. La roue, c’est Karine, qui soufflait dans ses doigts. Le poisson, c’est Jean : les fenêtres sont noires quand il fait jour, et il y en a bien dix-sept. Le cheval, c’est Sire Gaspard, qui a peur des chevaux et que suivait une étoile. La couronne, c’est Suzon et la neige de ses sabots.',
+  entrer(C) {
+    const {P, et, N, A, THREE, X, M} = C, t = this, J = A.J, V = (...a) => new THREE.Vector3(...a), B3 = (a, b, c, d, e, f) => new THREE.Box3(V(a, b, c), V(d, e, f)), fini = !!N.faites.palier, T3 = 2 * M.PI / 3, ok = () => !t.occ; et.v ||= fini ? [...LAM9.juste] : [0, 2, 0, 1, 1, 0]; Object.assign(t, {occ: 0, C, k: fini ? 6 : 0});
+    if (!J.lames9) t.fabriquer(C, J); const F = J.lames9; Object.assign(P, F.P);
+    F.L.forEach((p, i) => { Object.assign(p, {geste: 'tourner', axe: V(0, 1, 0), centre: p.g.position.clone(), plateau: .09, cran: T3, val: et.v[i] * T3, ecart: 1.45, recul: 2.3, portee: 2.7, mire: p.pos, si: () => !t.occ && !N.faites.palier, montre: q => { q.g.rotation.y = q.val; t.eclaire(C, q); }, lache: q => { const v = ((M.round(q.val / T3) % 3) + 3) % 3; if (v !== et.v[i]) { et.v[i] = v; C.son(.12, (s, b) => (M.sin(s * 190 * 6.28) * .7 + b * .25) * M.exp(-s * 38), {f: 1100, v: .6}); C.garder(); } }, tape: q => C.crante(q, 1)}); p.kc = et.v[i]; p.pret = 1; p.montre(p); });
+    F.med.forEach((p, i) => Object.assign(p, {geste: 'presser', ecart: .72, recul: .80, portee: 1.3, mire: V(p.pos.x, 1.22, p.pos.z), si: ok, tape: () => C.dire(LAM9.med[i], 2600)}));
+    F.clou.forEach((p, i) => Object.assign(p, {geste: 'presser', ecart: .85, recul: .95, portee: 1.5, si: ok, tape: () => C.dire(LAM9.clous[i], 4200)}));
+    const L = ['« Sire Gaspard, chevalier. À pied.\nIl jure qu’une étoile l’a suivi depuis le pont. Il a pendu son épée, puis demandé un autre clou : le dessin ne lui plaisait pas.\nSuzon, pour les marmites.\nElle a tapé ses sabots contre la marche, longtemps. Il a fallu éponger. Elle a pris la louche, et personne n’a osé la lui reprendre.\nJean, élève.\nAvant d’entrer, il a compté les fenêtres noires, et tenu ses comptes sur son ardoise. »', '« Cyril, pour la farine.\nIl s’est endormi à l’ombre du grand if. On a rentré le sac. Le garçon, on l’a laissé dormir.\nKarine, élève.\nElle a soufflé son nom, puis dans ses doigts. Pour les doigts, j’avais le poêle. Pour le nom, il a fallu le cornet.\nFirmin, élève.\nIl ne voulait plus entrer : il regardait toutes ces fenêtres allumées. Les grenouilles criaient si fort que j’ai dû crier aussi. Je lui ai mis une lanterne dans la main. Depuis, il ne veut plus faire que ça. »'];
+    F.page.forEach((p, i) => Object.assign(p, {geste: 'presser', ecart: .66, recul: .78, portee: 1.5, mire: V(P.registre.pos.x, 1.05, P.registre.pos.z), si: ok, tape: () => C.lire({titre: i ? 'Le registre du portier, à droite' : 'Le registre du portier, à gauche', c: 38, main: 1, texte: L[i]})}));
+    const s = P.sonnette; Object.assign(s, {geste: 'presser', large: 1, ecart: 1.45, recul: 2.3, portee: 2.7, mire: V(s.pos.x, 1.42, s.pos.z), zone: B3(-.06, -.01, -.06, .06, .10, .06), si: ok, tape: () => t.sonner(C)}); P['sonnette-bouton'].geste = null;
+    F.lueur.material.uniforms.k.value = t.k; F.lueur.visible = fini; C.veilleuse();
+  },
+  /* la page fait les lames : trois côtés peints, deux bouts de bois ; puis les endroits qu'on peut toucher */
+  fabriquer(C, J) {
+    const {THREE, X, P, M} = C, t = this, V = (...a) => new THREE.Vector3(...a), L9 = LAM9, map = J.im9.visages, F = J.lames9 = {P: {}, L: [], med: [], clou: [], page: []}, T3 = 2 * M.PI / 3, r = L9.l / (2 * M.sqrt(3)), c = L9.l / 2, rab = (1 - L9.l / L9.pas) / 2, C0 = V(L9.x, L9.y, 3.2 - .198); map.anisotropy = 8;
+    const piece = (n, g, m, su, pos, d) => { m.geometry.computeBoundingBox(); J.grp.add(g); return F.P[n] = {n, g, m, su, pos, d: V(...d), bo: m.geometry.boundingBox, q: {}, vu: true}; };
+    for (let i = 0; i < 6; i++) {
+      const p = [], u = [], co = [], ix = [], q = a => [M.sin(a), M.cos(a)], tri = []; for (let f = 0; f < 3; f++) { const a = M.PI - f * T3, [nx, nz] = q(a), dx = -(-nz), dz = -nx, k = p.length / 3; /* la droite de celui qui regarde : devant × haut */ const Dx = nz, Dz = -nx; tri.push([nx * r - Dx * c, nz * r - Dz * c]); for (const [s, y] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { p.push(nx * r + Dx * c * s, y * L9.h / 2, nz * r + Dz * c * s); u.push((i + (s < 0 ? rab : 1 - rab)) / 6, 1 - (f + (y > 0 ? 0 : 1)) / 3); co.push(1, 1, 1); } ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+      for (const y of [1, -1]) { const k = p.length / 3; for (const [a, b] of tri) { p.push(a, y * L9.h / 2, b); u.push((i + .5) / 6, .36); co.push(.25, .16, .10); } ix.push(...(y > 0 ? [k, k + 1, k + 2] : [k, k + 2, k + 1])); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(co, 3)); g.setIndex(ix); const su = {value: 0}, m = new THREE.Mesh(g, X.eclaircir(new THREE.MeshBasicMaterial({map, vertexColors: true, side: THREE.DoubleSide, toneMapped: false}), 0, null, null, {get value() { return su.value * .35; }})), G = new THREE.Group(); G.position.set(L9.x + (2.5 - i) * L9.pas, L9.y, L9.z); G.add(m); F.L.push(piece('lame-' + i, G, m, su, C0, [0, 0, -1]));
+    }
+    const zone = (n, x, y, z, l, h, e, d) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(l, h, e), new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false, colorWrite: false})); g.position.set(x, y, z); g.add(m); return piece(n, g, m, {value: 0}, V(x, y, z), d); };
+    for (let i = 0; i < 6; i++) { F.med.push(zone('med-' + i, L9.x + (2.5 - i) * L9.pas, 1.054, 2.972, .10, .095, .02, [0, 0, -1])); F.clou.push(zone('clou-' + i, 8.30 - (i - 2.5) * .245, 1.56, 3.12, .22, .36, .12, [0, 0, -1])); }
+    for (const s of [-1, 1]) F.page.push(zone('page-' + (s < 0 ? 'g' : 'd'), 2.74 + s * .108, 1.045, .375, .205, .15, .29, [0, 0, 1]));
+    F.lueur = new THREE.Mesh(new THREE.PlaneGeometry(6 * L9.pas, L9.h).rotateY(M.PI), new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {d: {value: J.im9.lueurs}, k: {value: 0}, t: X.temps}, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D d;uniform float k,t;void main(){float i=floor(u.x*6.),f=fract(u.x*6.);gl_FragColor=vec4(texture2D(d,u).rgb*vec3(1.,.80,.46)*clamp(k-i,0.,1.)*step(.036,f)*step(f,.964)*(.80+.03*sin(t*7.+i*2.)),1.);}'})); F.lueur.position.set(L9.x, L9.y, 3.2 - .2012); F.lueur.renderOrder = 3; J.grp.add(F.lueur);
+  },
+  /* la lumière vient des fenêtres d'en face : une face qui se détourne s'assombrit */
+  eclaire(C, p) { const {M} = C, a = p.m.geometry.attributes.color; for (let f = 0; f < 3; f++) { const n = -M.cos(M.PI - f * 2 * M.PI / 3 + p.val), v = .22 + .72 * M.max(0, n); for (let k = 0; k < 4; k++) a.setXYZ(f * 4 + k, v, v * .985, v * .95); } a.needsUpdate = true; },
+  ding(C) { const b = C.P['sonnette-bouton']; [[1760, 2.2, .13, .05], [3540, 1.4, .06, .05], [5290, .8, .03, .055]].forEach(q => C.cloche(...q)); C.SON.cran(); return C.anime(.26, k => { b.g.position.y = b.pos.y - .006 * C.M.sin(k * 3.1416); }); },
+  async sonner(C) {
+    const t = this, {P, et, A, N, M} = C, F = A.J.lames9, ok = () => A.P === P; if (t.occ) return; t.occ = 1; await t.ding(C); if (!ok()) return; if (N.faites.palier) { C.dire('Personne ne vient : ils sont tous arrivés.', 3000); t.occ = 0; return; }
+    await C.attendre(.5); if (!ok()) return; if (et.v.join() === LAM9.juste.join()) return t.arrives(C);
+    C.SON.bloque(); await C.anime(.9, k => F.L.forEach((p, i) => { p.g.rotation.y = p.val + .09 * M.sin(k * 30 + i) * (1 - k); })); if (!ok()) return; F.L.forEach(p => p.montre(p)); C.dire(et.v.every(v => v === et.v[0]) ? 'C’est beau. Mais ils ne sont pas tous arrivés le même jour.' : 'Les lames frissonnent. Quelqu’un ne reconnaît pas le château.', 4600); t.occ = 0;
+  },
+  async arrives(C) {
+    const t = this, {P, A} = C, F = A.J.lames9, ok = () => A.P === P; C.garder(); C.voir(F.L[0]); await C.attendre(.9); if (!ok()) return; F.lueur.visible = true; for (let i = 0; i < 6; i++) { C.cloche([392, 440, 523.3, 587.3, 659.3, 784][i], 2.6, .12); await C.anime(.55, k => { F.lueur.material.uniforms.k.value = i + k; }); if (!ok()) return; } C.dire('À chaque fenêtre, une lumière. Tout le monde est arrivé.', 4200); await C.attendre(2.8); if (!ok()) return; await C.rallumer('palier'); t.occ = 0;
+  },
+  async montrer(C) {
+    const t = this, {P, A, et} = C, F = A.J.lames9, ok = () => A.P === P; if (C.N.faites.palier || t.occ) return; t.occ = 1; C.voir(F.L[0]); await C.attendre(1.5); if (!ok()) return;
+    for (let i = 0; i < 6; i++) { const v = LAM9.juste[i], n = (v - et.v[i] + 3) % 3; if (n) { C.crante(F.L[i], n === 2 ? -1 : 1); await C.attendre(.75); if (!ok()) return; } } C.voir(P.sonnette); await C.attendre(1.4); if (!ok()) return; t.occ = 0; t.sonner(C);
+  },
+};
+
 export const SALLES = {passage, grenier, comete1, dehors, serre,
-  moulin, comete2, hall, premier, dortoir, comete: rayonLune, galerie: {enCours: 1}};
+  moulin, comete2, hall, premier, dortoir, comete: rayonLune, palier: tableauVisages, galerie: {enCours: 1}};
