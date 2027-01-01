@@ -3,10 +3,10 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js?v=16';
-import {creerEnigmes} from './enigmes.js?v=16';
-import {creerGens} from './gens.js?v=16';
-const V = 16, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=17';
+import {creerEnigmes} from './enigmes.js?v=17';
+import {creerGens} from './gens.js?v=17';
+const V = 17, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */
@@ -47,9 +47,9 @@ async function image(url, o = {}) {
 }
 const EMP = Q.get('p') || './p/';
 /* LE DEHORS A PLUSIEURS TEMPS (31/12/2026, Luc : « J'avais pourtant vu l'extérieur sous la neige ») : chacun a son dossier, dehors-neige, dehors-nuit… ; on choisit dans le livre */
-const SAISONS = [['ete', 'L’été'], ['neige', 'La neige'], ['orage', 'L’orage'], ['nuit', 'La nuit']], cle = id => id === 'dehors' && G.saison !== 'ete' && SAISONS.some(q => q[0] === G.saison) ? 'dehors-' + G.saison : id;
-function charger(id) {
-  const ou_ = cle(id); if (cache.has(ou_)) return cache.get(ou_).p;
+const SAISONS = [['ete', 'L’été'], ['neige', 'La neige'], ['orage', 'L’orage'], ['nuit', 'La nuit']], AU_TEMPS = new Set(['dehors', 'hall']), cle = (id, s = G.saison) => AU_TEMPS.has(id) && s !== 'ete' && SAISONS.some(q => q[0] === s) ? id + '-' + s : id;   /* ces lieux-là existent sous quatre temps */
+function charger(id, temps__) {
+  const ou_ = cle(id, temps__); if (cache.has(ou_)) return cache.get(ou_).p;
   const c = {id: ou_, t: 0, vu: performance.now(), av: 0}; cache.set(ou_, c);
   c.p = (async () => {
     const d = EMP + ou_ + '/', J = await prendre(d + 'piece.json?v=' + V, r => r.json()), B = await lireBin(d + 'forme.bin.gz?v=' + (J.v || V)), grp = new THREE.Group(), ext = J.ext || 'webp'; c.av = .4; const part_ = .58 / (J.lots.length + J.lots.filter(l => l.ne).length + (J.dehors || []).length || 1), fait_ = t => { c.av += part_; return t; };
@@ -130,22 +130,22 @@ function tourner(a) { const t = tete(), dx = joueur.position.x - t.x, dz = joueu
 function hauteur() { joueur.position.y = E.sol + (E.enVR ? E.deca + G.pousse : 0); if (!E.enVR) E.oeil = (G.taille === 'vrai' ? 1.62 : +G.taille / 100 - .11) + G.pousse; }
 function mesurer() { if (!E.enVR) { hauteur(); return; } E.yeux = tete().y - joueur.position.y; const v = E.yeux > .2 && E.yeux < 2.4 ? E.yeux : 0; E.deca = G.taille !== 'vrai' ? +G.taille / 100 - .11 - v : v < .6 ? 1.62 - v : 0; hauteur(); }
 async function aller(id, depuis, ou) {
-  if (E.occupe || !LIEUX[id]) return; E.occupe = true; const premier = !E.piece; if (!premier) { bruit('porte'); await fondre(1, 7); }
-  dire(premier ? '' : LIEUX[id].nom, 0); let J; const att = setInterval(() => { const a = cache.get(cle(id))?.av; if (a != null && !premier) dire(LIEUX[id].nom, 0, 'on y arrive… ' + M.round(a * 100) + ' %'); }, 450); try { J = await charger(id); } catch (e) { clearInterval(att); console.warn(e); dire(navigator.onLine === false ? 'Pas de réseau ici : réessayez.' : 'La porte résiste : réessayez.', 3600); await fondre(0); E.occupe = false; return; } clearInterval(att);
+  if (E.occupe || !LIEUX[id]) return; E.occupe = true; const premier = !E.piece, meme = !premier && !!ou && E.ici === id, haut = E.pitch; if (!premier) { if (!meme) bruit('porte'); await fondre(1, meme ? 5 : 7); }
+  dire(premier || meme ? '' : LIEUX[id].nom, 0); let J; const att = setInterval(() => { const a = cache.get(cle(id))?.av; if (a != null && !premier) dire(LIEUX[id].nom, 0, 'on y arrive… ' + M.round(a * 100) + ' %'); }, 450); try { J = await charger(id); } catch (e) { clearInterval(att); console.warn(e); dire(navigator.onLine === false ? 'Pas de réseau ici : réessayez.' : meme ? 'Le temps hésite : réessayez.' : 'La porte résiste : réessayez.', 3600); await fondre(0); E.occupe = false; return; } clearInterval(att);
   try {
   if (E.piece) S.remove(E.piece.grp); S.add(J.grp); E.piece = J; E.ici = id; const c_ = cache.get(cle(id)); if (c_) c_.vu = performance.now(); R.compile(S, cam);
   let p = ou, cap = ou?.[3]; if (!p) { const q = J.pass.find(q => q.vers === depuis) || (depuis || J.jour ? null : J.pass[0]); if (q) { p = q.la; cap = degage(J, p, M.atan2(-q.n[0], -q.n[1])); } else { const o = J.pano || [J.w / 2, J.h / 2, 1.6]; p = pres(J, o[0], o[1], J.jour ? o[2] - 1.6 : 0, 4, 1) || [o[0], 0, o[1]]; cap = J.cap ?? 0; } }
-  reglerClarte(); placer(p[0], p[1], p[2], cap); ambiance(id); EN.arriver(id, J); GENS.entrer(id, J); const an = EN.annonce(id); dire(LIEUX[id].nom, an ? 5200 : 2600, an); EN.sonner(id); history.replaceState(null, '', '#' + id); await new Promise(f => setTimeout(f, 60)); await fondre(0, 4); }
+  reglerClarte(); placer(p[0], p[1], p[2], cap); if (meme) E.pitch = haut; ambiance(id); EN.arriver(id, J); GENS.entrer(id, J); if (meme) dire(''); else { const an = EN.annonce(id); dire(LIEUX[id].nom, an ? 5200 : 2600, an); EN.sonner(id); } history.replaceState(null, '', '#' + id); await new Promise(f => setTimeout(f, 60)); await fondre(0, 4); }
   catch (e) { console.warn('en arrivant', e); await fondre(0, 4); } finally { E.occupe = false; } oublier(); majMenu();
   if (PETIT && G.qualite !== 'haute') { setTimeout(() => { if (E.ici === id) for (const q of J.pass) rapporter(q.vers); }, 1500); return; }
   const voisin = J.pass.map(q => q.vers).filter(v => !cache.has(cle(v)))[0]; if (voisin && G.qualite !== 'legere') setTimeout(() => E.ici === id && !E.occupe && charger(voisin).then(() => { const v = cache.get(cle(voisin)); if (v) v.vu = 0; oublier(); }).catch(() => {}), 2500);
 }
-const RAP = new Set(); async function rapporter(id) { id = cle(id); if (RAP.has(id)) return; RAP.add(id); try { const d = EMP + id + '/', J = await (await fetch(d + 'piece.json?v=' + V)).json(), v = '?v=' + (J.v || V); for (const f of ['forme.bin.gz', ...[...J.lots, ...(J.dehors || [])].map(l => l.im + '.' + (J.ext || 'webp'))]) await (await fetch(d + f + v)).arrayBuffer(); } catch (e) { RAP.delete(id); } }
+const RAP = new Set(); async function rapporter(id, s) { id = cle(id, s); if (RAP.has(id)) return; RAP.add(id); try { const d = EMP + id + '/', J = await (await fetch(d + 'piece.json?v=' + V)).json(), v = '?v=' + (J.v || V); for (const f of ['forme.bin.gz', ...[...J.lots, ...(J.dehors || [])].map(l => l.im + '.' + (J.ext || 'webp'))]) await (await fetch(d + f + v)).arrayBuffer(); } catch (e) { RAP.delete(id); } }
 async function sauter(p, cap) { if (E.occupe) return; E.occupe = true; await fondre(1, 14); placer(p[0], p[1], p[2], cap); bruit('pas'); await fondre(0, 10); E.occupe = false; }
 
 /* ============================================================ les sons (moteur/sons.js : fabriqués par le code) */
-const SONS_ORAGE = {comete2: ['a:gouttes:.6', 'a:vent:.7'], moulin: ['a:gouttes:.75', 'a:vent:.35', 'a:bois:.5']}, SONS_DEHORS = {neige: ['a:vent:.55'], nuit: ['a:grillons:.55', 'a:chouettes:.4'], orage: ['a:vent:.6', 'a:gouttes:.35', 'a:oiseaux:.2']}, SON = {en: []}; const sons = () => window.Sons;
-function ambiance(id) { for (const s of SON.en) { try { s.o.arreter(1.2); } catch (e) { /* déjà fini */ } } SON.en = []; if (!E.touche || !sons()) return; const L = [...(id === 'dehors' && SONS_DEHORS[G.saison] || G.saison === 'orage' && SONS_ORAGE[id] || LIEUX[id].sons || [])]; if (E.piece.feux?.some(f => f.etat !== 'eteint')) L.push('a:feu:.9'); for (const q of L) { const [a, b, v] = q.split(':'), base = +v; try { SON.en.push({base, feu: b === 'feu', o: sons().jouer(a + ':' + b, {volume: 0, fondu: .1})}); } catch (e) { console.warn(e); } } volumes(); }
+const SONS_TEMPS = {hall: {neige: ['a:vent:.38'], nuit: ['a:grillons:.22', 'a:chouettes:.2']}}, SONS_ORAGE = {hall: ['a:gouttes:.5', 'a:vent:.5'], comete2: ['a:gouttes:.6', 'a:vent:.7'], moulin: ['a:gouttes:.75', 'a:vent:.35', 'a:bois:.5']}, SONS_DEHORS = {neige: ['a:vent:.55'], nuit: ['a:grillons:.55', 'a:chouettes:.4'], orage: ['a:vent:.6', 'a:gouttes:.35', 'a:oiseaux:.2']}, SON = {en: []}; const sons = () => window.Sons;
+function ambiance(id) { for (const s of SON.en) { try { s.o.arreter(1.2); } catch (e) { /* déjà fini */ } } SON.en = []; if (!E.touche || !sons()) return; const L = [...(id === 'dehors' && SONS_DEHORS[G.saison] || SONS_TEMPS[id]?.[G.saison] || G.saison === 'orage' && SONS_ORAGE[id] || LIEUX[id].sons || [])]; if (E.piece.feux?.some(f => f.etat !== 'eteint')) L.push('a:feu:.9'); for (const q of L) { const [a, b, v] = q.split(':'), base = +v; try { SON.en.push({base, feu: b === 'feu', o: sons().jouer(a + ':' + b, {volume: 0, fondu: .1})}); } catch (e) { console.warn(e); } } volumes(); }
 function volumes() { for (const s of SON.en) { let d = 1; if (s.feu && E.piece?.feux?.length) { const t = tete(); d = M.max(...E.piece.feux.map(f => 1 / (1 + ((t.x - f.x) ** 2 + (t.z - f.y) ** 2) * .22))); } try { s.o.volume(s.base * d * G.volume * G.lieu, .4); } catch (e) { /* rien */ } } }
 let AC; function bruit(n) { if (!E.touche || !(G.volume * G.bruits)) return; AC ||= new (window.AudioContext || window.webkitAudioContext)(); const v = G.volume * G.bruits, t = AC.currentTime, s = AC.createBufferSource(), l = {porte: 1.1, pas: .5, clic: .05, tour: .09}[n] || .1, b = AC.createBuffer(1, AC.sampleRate * l, AC.sampleRate), D = b.getChannelData(0), sr = AC.sampleRate;
   for (let i = 0; i < D.length; i++) { const x = i / sr; if (n === 'pas') { for (const d of [0, .22]) if (x > d) D[i] += (M.random() * 2 - 1) * M.exp(-(x - d) * 38) * .5 + M.sin((x - d) * 520) * M.exp(-(x - d) * 45) * .6; } else if (n === 'porte') D[i] = (M.random() * 2 - 1) * .05 * M.exp(-x * 3) + (M.sin(x * (820 + 260 * M.sin(x * 7)) * 1.4) > .93 ? .16 : 0) * M.exp(-x * 2.4) + (x > .72 ? M.sin(x * 420) * M.exp(-(x - .72) * 26) * .7 : 0); else D[i] = M.sin(x * 5200) * M.exp(-x * 120) * .3; }
@@ -204,7 +204,7 @@ function presser(k) {
   if (a === 'onglet') MENU.onglet = b; else if (a === 'en') { EN.presser(b); return; } else if (a === 'fermer') return menu(false); else if (a === 'aller') { menu(false); if (b !== E.ici) aller(b, null); return; } else if (a === 'sortir') { R.xr.getSession()?.end(); return; }
   else if (a === 'bas' || a === 'haut') { G.pousse = borne(+(G.pousse + (a === 'haut' ? .05 : -.05)).toFixed(2), -.8, .8); hauteur(); } else if (a === 'recaler') { G.pousse = 0; mesurer(); }
   else if (a === 'plus' || a === 'moins') { G[b] = borne(+(G[b] + (a === 'plus' ? .1 : -.1)).toFixed(1), 0, 1); volumes(); } else if (a === 'jauge') { const [n, v] = b.split('='); G[n] = +v; volumes(); }
-  else if (a in G) { G[a] = typeof DEPART[a] === 'number' ? +b : typeof DEPART[a] === 'boolean' ? b === 'true' : b; if (a === 'taille') { G.pousse = 0; mesurer(); } if (a === 'qualite') { taille(); qualiteVR(); } if (a === 'clarte') reglerClarte(); if (a === 'saison' && SONS_ORAGE[E.ici]) ambiance(E.ici); if (a === 'saison' && E.ici === 'dehors' && E.piece?.id === 'dehors') { garder(); const t = tete(), k = pres(E.piece, t.x, t.z, E.sol, 2, 3); menu(false); aller('dehors', null, k ? [...k, regard()] : null); return; } }
+  else if (a in G) { G[a] = typeof DEPART[a] === 'number' ? +b : typeof DEPART[a] === 'boolean' ? b === 'true' : b; if (a === 'taille') { G.pousse = 0; mesurer(); } if (a === 'qualite') { taille(); qualiteVR(); } if (a === 'clarte') reglerClarte(); if (a === 'saison' && SONS_ORAGE[E.ici] && !AU_TEMPS.has(E.ici)) ambiance(E.ici); if (a === 'saison' && AU_TEMPS.has(E.ici) && E.piece?.id === E.ici) { garder(); const t = tete(), k = pres(E.piece, t.x, t.z, E.sol, 2, 3); menu(false); aller(E.ici, null, k ? [...k, regard()] : null); return; } }
   garder(); majMenu();
 }
 /* — à l'écran : une page de livre — */
@@ -316,7 +316,7 @@ function marcher(dt) {
 function reveil() { if (E.touche) return; E.touche = true; try { sons()?.reveiller?.(); } catch (e) { /* rien */ } if (E.ici) ambiance(E.ici); }
 
 /* ============================================================ les énigmes (enigmes.js : les gestes ; salles.js : chaque pièce) */
-const EN = creerEnigmes({EMP, THREE, S, cam, joueur, E, G, MAINS, V, LIEUX, BO, lireBin, image, eclaircir, ecriteau, rouleau, ROUGE, ENCRE, POL, TITRE, dire, tete, regard, majMenu, menu, bougeoir, vibrer, pres, solEn, faces, M_FLAMME, M_LUEUR, temps, bruit, glisserVers: p => glisserVers(p), ouvrir: o => { MENU.onglet = o; menu(true); }, temps_: s => { if (E.ici !== 'dehors') { G.saison = s; garder(); majMenu(); ambiance(E.ici); return Promise.resolve(); } const t = tete(), k = pres(E.piece, t.x, t.z, E.sol, 2, 3); G.saison = s; garder(); majMenu(); return aller('dehors', null, k ? [...k, regard()] : null); }, son: () => { if (!E.touche || !(G.volume * G.bruits)) return null; AC ||= new (window.AudioContext || window.webkitAudioContext)(); return AC; }});
+const EN = creerEnigmes({EMP, THREE, S, cam, joueur, E, G, MAINS, V, LIEUX, BO, lireBin, image, eclaircir, ecriteau, rouleau, ROUGE, ENCRE, POL, TITRE, dire, tete, regard, majMenu, menu, bougeoir, vibrer, pres, solEn, faces, M_FLAMME, M_LUEUR, temps, bruit, glisserVers: p => glisserVers(p), ouvrir: o => { MENU.onglet = o; menu(true); }, avance: (id, s) => PETIT && G.qualite !== 'haute' ? rapporter(id, s) : charger(id, s), temps_: async s => { while (E.occupe) await new Promise(f => setTimeout(f, 60)); if (!AU_TEMPS.has(E.ici)) { G.saison = s; garder(); majMenu(); ambiance(E.ici); return; } const t = tete(), k = pres(E.piece, t.x, t.z, E.sol, 2, 3); G.saison = s; garder(); majMenu(); return aller(E.ici, null, k ? [...k, regard()] : null); }, son: () => { if (!E.touche || !(G.volume * G.bruits)) return null; AC ||= new (window.AudioContext || window.webkitAudioContext)(); return AC; }});
 const GENS = creerGens({THREE, V, G, E, cam, prendre, lireBin, image, solEn, dire, son: () => { if (!E.touche) return null; AC ||= new (window.AudioContext || window.webkitAudioContext)(); return AC; }});
 
 /* ============================================================ la boucle */
