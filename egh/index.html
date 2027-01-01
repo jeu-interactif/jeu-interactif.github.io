@@ -100,10 +100,10 @@ dialog p+p{margin-top:10px}
 <body>
 <header class="tete"><a class="plaque" href="#" aria-label="Tous les jeux">EGH</a><h1>Enigme Game House</h1></header>
 <main>
-  <section class="accueil" id="accueil"><h2>Les jeux</h2><p>Choisissez un jeu pour le découvrir.</p><div class="poser" id="poser" hidden><button type="button" id="installer">Installer l’application</button><p id="aide" hidden></p></div><div class="cartes" id="cartes"></div></section>
+  <section class="accueil" id="accueil"><h2>Les jeux</h2><div class="poser" id="poser" hidden><button type="button" id="installer">Installer l’application</button><p id="aide" hidden></p></div><div class="cartes" id="cartes"></div></section>
   <section class="jeu" id="jeu" hidden></section>
 </main>
-<footer class="pied">Chaque jeu est une maison, avec trois portes : au casque, en visite, en énigmes.</footer>
+<div class="pied" aria-hidden="true"></div>
 
 <div id="salle" hidden><iframe id="cadre" title="Le jeu" allow="autoplay; fullscreen; microphone; gyroscope; accelerometer; xr-spatial-tracking"></iframe><button type="button" id="sortir" aria-label="Quitter le jeu" title="Quitter le jeu">‹</button></div>
 
