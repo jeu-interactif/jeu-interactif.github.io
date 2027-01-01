@@ -3,11 +3,11 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js?v=34';
-import {creerEnigmes} from './enigmes.js?v=34';
-import {creerGens} from './gens.js?v=34';
-import {creerHerbe} from './herbe.js?v=34';
-const V = 34, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=35';
+import {creerEnigmes} from './enigmes.js?v=35';
+import {creerGens} from './gens.js?v=35';
+import {creerHerbe} from './herbe.js?v=35';
+const V = 35, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */
@@ -360,6 +360,7 @@ function marcher(dt) {
 /* la touche « retour » du téléphone : elle referme le papier ou le livre ; sinon elle demande avant de quitter (dans un cadre, c'est la page des jeux qui demande) */
 function retour9() { if (EN.lu) { EN.fermer(); return true; } if (MENU.ouvert) { menu(false); return true; } return false; }
 addEventListener('message', ev => { if (ev.origin === location.origin && ev.data?.t === 'retour') ev.source.postMessage({t: 'retourFait', id: ev.data.id, ok: retour9()}, location.origin); });
+let veille9 = null; const ouvert9 = () => !E.enVR && (!!EN.lu || MENU.ouvert); function veiller9() { const o = ouvert9(); if (o && !veille9) veille9 = window.Retour?.veiller?.(() => { veille9 = null; retour9(); }) || {finir() {}}; else if (!o && veille9) { veille9.finir(); veille9 = null; } }   /* le livre, une feuille : « retour » les ferme, et l'on est dans la pièce */
 function gardeRetour() { let seul = false; try { seul = window.top === window; } catch (e) { /* un autre site */ } if (!seul || !window.Retour) return; Retour.garder(() => { if (E.ici) history.replaceState(history.state, '', '#' + E.ici); if (Retour.ouvert()) Retour.demander(); else if (!retour9()) Retour.demander({titre: 'Quitter le château ?', quand: ok => { if (ok) { noterPlace(); Retour.partir(); } }}); }); }
 function reveil() { if (E.touche) return; E.touche = true; gardeRetour(); try { sons()?.reveiller?.(); } catch (e) { /* rien */ } if (E.ici) ambiance(E.ici); }
 
@@ -377,7 +378,7 @@ function tour(now) {
   let o = N.o; if (E.enVR && E.piece && !E.occupe) { const t = tete(), J = E.piece, x0 = J.pas.x0 || 0, z0 = J.pas.z0 || 0, d = M.max(x0 - t.x, z0 - t.z, t.x - x0 - J.pas.nx * J.pas.r, t.z - z0 - J.pas.ny * J.pas.r); o = M.max(o, borne(d * 6 + .3, 0, 1)); }
   voile.visible = E.enVR && o > .001; voile.material.uniforms.o.value = o; noir.style.opacity = E.enVR ? 0 : N.o; if (RUB.m.visible && now > finRub) RUB.m.visible = false;
   if (E.enVR) { E.apres?.(); if (E.piece) mainsVR(); } else if (E.piece) { marcher(dt); filet(dt); joueur.rotation.y = 0; hauteur(); { const q = E.pen, a = q && !GL && M.hypot(joueur.position.x - q.x, joueur.position.z - q.z) < .3 && M.cos(E.yaw - q.y) > .4 ? q.h : 0; if (q && !GL && !a) E.pen = null; E.bas = (E.bas || 0) + (a - (E.bas || 0)) * (1 - M.exp(-dt * 5)); } cam.position.set(0, E.oeil - E.bas, 0); cam.rotation.set(E.pitch, E.yaw, 0, 'YXZ'); suivreDoigt(dt); }
-  if (E.piece) { EN.tour(dt); GENS.tour(dt, E.temps); } HERBE.tour(); boutonMain(now); { const a = !!EN.appelle() && !MENU.ouvert; if (a !== E.luit) { E.luit = a; $('#menu').classList.toggle('luit', a); } } if (now - tV > 400) { tV = now; if (SON.en.some(s => s.feu)) volumes(); }
+  veiller9(); if (E.piece) { EN.tour(dt); GENS.tour(dt, E.temps); } HERBE.tour(); boutonMain(now); { const a = !!EN.appelle() && !MENU.ouvert; if (a !== E.luit) { E.luit = a; $('#menu').classList.toggle('luit', a); } } if (now - tV > 400) { tV = now; if (SON.en.some(s => s.feu)) volumes(); }
   R.info.reset(); R.render(S, cam);
   if (now - tIm > 1000) { noterPlace(); E.ips = M.round(im * 1000 / (now - tIm)); im = 0; tIm = now; if (G.compteur) { const t = `${E.ips} images/s · ${M.round(R.info.render.triangles / 1000)} k`; $('#cpt').textContent = E.enVR ? '' : t; const x = CPT.x; x.clearRect(0, 0, 300, 60); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 300, 60); x.fillStyle = '#fff'; x.font = '26px sans-serif'; x.fillText(t, 12, 38); CPT.t.needsUpdate = true; } else $('#cpt').textContent = ''; CPT.m.visible = E.enVR && G.compteur; }
 }

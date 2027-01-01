@@ -116,7 +116,7 @@ dialog p+p{margin-top:10px}
   <div class="touches"><button id="fermer">Fermer</button><a class="oui" id="plutot" href="#">Visiter ici, sans casque</a></div>
 </dialog>
 
-<script src="/moteur/retour.js?v=117"></script>
+<script src="/moteur/retour.js?v=118"></script>
 <script>
 /* une maison : id (son adresse, #id), n (son numéro), nom, vue (sa photo), mot (une phrase, sur la carte), dit (ses explications), portes : casque | visite | enigmes = {vers, im, note}. Une porte absente est éteinte. */
 const MAISONS = [
@@ -141,7 +141,7 @@ $('#cartes').innerHTML = MAISONS.map((m, i) => `<a class="carte" href="#${m.id}"
 let haut = 0, avant = null, vr = false, joue9 = '', quitte9 = false;
 /* la touche « retour » du téléphone, dans un jeu (Luc, 02/01/2027) : d'abord au jeu (il referme son livre, revient à sa page d'avant) ; sinon on demande */
 const demander9 = oui => Retour.demander({quand: oui});
-function retour9() { if (Retour.ouvert()) { Retour.demander(); return; } const la = joue9, rester = () => history.pushState(null, '', la); Retour.versCadre($('#cadre'), () => demander9(ok => { if (ok) { const but = '#' + la.slice(1).split('/')[0]; if (location.hash !== but) history.pushState(null, '', but); quitte9 = true; montrer(); } else rester(); }), rester); }
+function retour9() { if (Retour.ouvert()) { Retour.demander(); return; } const la = joue9, rester = () => Retour.revenir(() => location.hash === la || joue9 !== la, () => history.pushState(null, '', la)); Retour.versCadre($('#cadre'), () => demander9(ok => { if (ok) { const but = '#' + la.slice(1).split('/')[0]; if (location.hash !== but) history.pushState(null, '', but); quitte9 = true; montrer(); } else rester(); }), rester); }
 function montrer() {
   if (joue9 && !$('#salle').hidden && location.hash !== joue9 && !quitte9) { retour9(); return; } quitte9 = false;
   const [id, k] = location.hash.slice(1).split('/'), m = MAISONS.find(q => q.id === id), J = $('#jeu'), p = m?.portes[k]; if (m && !avant) haut = scrollY;
