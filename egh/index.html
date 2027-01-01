@@ -75,6 +75,7 @@ a.porte:focus-visible{outline:none}a.porte:active .baie{box-shadow:0 0 0 3px var
 body.dedans{overflow:hidden}
 
 /* au téléphone : comment ouvrir la porte du casque */
+#retourVoile{--rv-titre:'Barlow Condensed',sans-serif}#retourVoile h2{font-size:32px}
 dialog{border:0;border-radius:12px;padding:26px 24px 22px;max-width:min(430px,calc(100vw - 36px));background:var(--nuit2);color:var(--craie);box-shadow:0 30px 90px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(14,7,5,.74)}
 dialog h2{font:600 28px/1.05 'Barlow Condensed',sans-serif;margin-bottom:10px}
@@ -115,6 +116,7 @@ dialog p+p{margin-top:10px}
   <div class="touches"><button id="fermer">Fermer</button><a class="oui" id="plutot" href="#">Visiter ici, sans casque</a></div>
 </dialog>
 
+<script src="/moteur/retour.js?v=117"></script>
 <script>
 /* une maison : id (son adresse, #id), n (son numéro), nom, vue (sa photo), mot (une phrase, sur la carte), dit (ses explications), portes : casque | visite | enigmes = {vers, im, note}. Une porte absente est éteinte. */
 const MAISONS = [
@@ -136,12 +138,16 @@ const vue = (m, tard) => `<span class="vue"><img src="${m.vue[0]}" alt="${m.vue[
 const porte = (m, k) => { const p = m.portes[k]; return p ? `<li><a class="porte" data-k="${k}" data-vers="${p.vers}" href="#${m.id}/${k}"><span class="baie"><img src="${p.im}" alt="" width="600" height="1000"></span><span><strong>${NOMS[k]}</strong><small>${p.note}</small></span></a></li>` : `<li><div class="porte fermee"><span class="baie"></span><span><strong>${NOMS[k]}</strong><small>Pas encore pour ce jeu.</small></span></div></li>`; };
 $('#cartes').innerHTML = MAISONS.map((m, i) => `<a class="carte" href="#${m.id}">${vue(m, i > 1)}<span class="dit"><strong>${m.nom}</strong><span>${m.mot}</span></span></a>`).join('');
 /* l'accueil, ou la page d'un jeu : c'est l'adresse qui le dit, le bouton « retour » du téléphone marche donc tout seul */
-let haut = 0, avant = null, vr = false;
+let haut = 0, avant = null, vr = false, joue9 = '', quitte9 = false;
+/* la touche « retour » du téléphone, dans un jeu (Luc, 02/01/2027) : d'abord au jeu (il referme son livre, revient à sa page d'avant) ; sinon on demande */
+const demander9 = oui => Retour.demander({quand: oui});
+function retour9() { if (Retour.ouvert()) { Retour.demander(); return; } const la = joue9, rester = () => history.pushState(null, '', la); Retour.versCadre($('#cadre'), () => demander9(ok => { if (ok) { const but = '#' + la.slice(1).split('/')[0]; if (location.hash !== but) history.pushState(null, '', but); quitte9 = true; montrer(); } else rester(); }), rester); }
 function montrer() {
+  if (joue9 && !$('#salle').hidden && location.hash !== joue9 && !quitte9) { retour9(); return; } quitte9 = false;
   const [id, k] = location.hash.slice(1).split('/'), m = MAISONS.find(q => q.id === id), J = $('#jeu'), p = m?.portes[k]; if (m && !avant) haut = scrollY;
   /* un jeu ouvert : dans la page, en plein écran ; le bouton « retour » du téléphone le referme */
   if (p) { if (k === 'casque' && vr) { location.href = p.vers; return; } if ($('#salle').hidden || $('#cadre').dataset.vers !== p.vers) { $('#cadre').dataset.vers = p.vers; $('#cadre').contentWindow.location.replace(p.vers); } } else if (!$('#salle').hidden) { $('#cadre').dataset.vers = ''; $('#cadre').contentWindow.location.replace('about:blank'); }
-  $('#salle').hidden = !p; document.body.classList.toggle('dedans', !!p); if (p) $('#cadre').focus(); if (m && avant === m) return;
+  $('#salle').hidden = !p; joue9 = p ? location.hash : ''; document.body.classList.toggle('dedans', !!p); if (p) $('#cadre').focus(); if (m && avant === m) return;
   $('#accueil').hidden = !!m; J.hidden = !m; document.title = m ? m.nom + ' · Enigme Game House' : 'Enigme Game House';
   if (m) { J.innerHTML = `<a class="retour" href="#">‹ Tous les jeux</a><h2 class="nom" tabindex="-1">${m.nom}</h2><div class="fiche">${vue(m)}<div class="mot">${m.dit.map(t => `<p>${t}</p>`).join('')}</div></div><h3>Trois façons de jouer</h3><ul class="portes">${Object.keys(NOMS).map(k => porte(m, k)).join('')}</ul>`; scrollTo(0, 0); if (avant !== null) J.querySelector('.nom').focus({preventScroll: true}); } else if (avant) scrollTo(0, haut);
   avant = m || undefined;
@@ -150,7 +156,7 @@ addEventListener('hashchange', montrer); montrer();
 /* la porte du casque : dans un casque elle s'ouvre ; ailleurs, on dit comment faire */
 const D = document.querySelector('#casque'); navigator.xr?.isSessionSupported?.('immersive-vr').then(v => { vr = v; }).catch(() => {});
 document.addEventListener('click', e => { const a = e.target.closest('a[data-k="casque"]'); if (a && !vr) { e.preventDefault(); document.querySelector('#plutot').href = a.getAttribute('href').replace(/casque$/, 'visite'); D.showModal(); } else if (a) { e.preventDefault(); location.href = a.dataset.vers; } if (e.target === D || e.target.id === 'fermer' || e.target.id === 'plutot') D.close(); });
-$('#sortir').onclick = () => { if (dedans9) history.back(); else location.hash = '#' + location.hash.slice(1).split('/')[0]; };
+$('#sortir').onclick = () => demander9(ok => { if (!ok) return; quitte9 = true; if (dedans9) history.back(); else location.hash = '#' + location.hash.slice(1).split('/')[0]; });
 let dedans9 = 0; document.addEventListener('click', e => { if (e.target.closest('a[href*="/"]')) dedans9 = 1; });   /* entré depuis la page du jeu : la flèche fait « retour » ; arrivé tout droit par une adresse : elle mène à la page du jeu */
 /* installer l'application : la touche quand le téléphone le propose ; sinon, on dit où la trouver. Déjà installée : rien */
 const appli = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true, tel = /android|iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /mac/i.test(navigator.platform), ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /mac/i.test(navigator.platform), casque9 = /oculusbrowser|quest/i.test(navigator.userAgent);

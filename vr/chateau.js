@@ -3,11 +3,11 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js?v=33';
-import {creerEnigmes} from './enigmes.js?v=33';
-import {creerGens} from './gens.js?v=33';
-import {creerHerbe} from './herbe.js?v=33';
-const V = 33, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=34';
+import {creerEnigmes} from './enigmes.js?v=34';
+import {creerGens} from './gens.js?v=34';
+import {creerHerbe} from './herbe.js?v=34';
+const V = 34, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */
@@ -140,7 +140,7 @@ async function aller(id, depuis, ou) {
   try {
   if (E.piece) S.remove(E.piece.grp); S.add(J.grp); E.piece = J; E.ici = id; const c_ = cache.get(cle(id)); if (c_) c_.vu = performance.now(); R.compile(S, cam);
   let p = ou, cap = ou?.[3]; if (p && premier) p = pres(J, p[0], p[2], p[1], 4, 1.2); if (!p) { const q = J.pass.find(q => q.vers === depuis) || (depuis || J.jour ? null : J.pass[0]); if (q) { p = q.la; cap = degage(J, p, M.atan2(-q.n[0], -q.n[1])); } else { const o = J.pano || [J.w / 2, J.h / 2, 1.6]; p = pres(J, o[0], o[1], J.jour ? o[2] - 1.6 : 0, 4, 1) || [o[0], 0, o[1]]; cap = J.cap ?? 0; } }
-  reglerClarte(); placer(p[0], p[1], p[2], cap); if (meme) E.pitch = haut; ambiance(id); EN.arriver(id, J); GENS.entrer(id, J); if (meme) dire(''); else { const an = EN.annonce(id); dire(LIEUX[id].nom, an ? 5200 : 2600, an); EN.sonner(id); } history.replaceState(null, '', '#' + id); await new Promise(f => setTimeout(f, 60)); await fondre(0, 4); }
+  reglerClarte(); placer(p[0], p[1], p[2], cap); if (meme) E.pitch = haut; ambiance(id); EN.arriver(id, J); GENS.entrer(id, J); if (meme) dire(''); else { const an = EN.annonce(id); dire(LIEUX[id].nom, an ? 5200 : 2600, an); EN.sonner(id); } history.replaceState(history.state, '', '#' + id); await new Promise(f => setTimeout(f, 60)); await fondre(0, 4); }
   catch (e) { console.warn('en arrivant', e); await fondre(0, 4); } finally { E.occupe = false; } oublier(); majMenu();
   if (PETIT && G.qualite !== 'haute') { setTimeout(() => { if (E.ici === id) for (const q of J.pass) rapporter(q.vers); }, 1500); return; }
   const voisin = J.pass.map(q => q.vers).filter(v => !cache.has(cle(v)))[0]; if (voisin && G.qualite !== 'legere') setTimeout(() => E.ici === id && !E.occupe && charger(voisin).then(() => { const v = cache.get(cle(voisin)); if (v) v.vu = 0; oublier(); }).catch(() => {}), 2500);
@@ -357,7 +357,11 @@ function marcher(dt) {
   if (GL) { GL.t += dt / GL.d; const k = M.min(1, GL.t), e = k * k * (3 - 2 * k); joueur.position.x = GL.a.x + (GL.b[0] - GL.a.x) * e; joueur.position.z = GL.a.z + (GL.b[2] - GL.a.z) * e; E.sol = GL.y + (GL.b[1] - GL.y) * e; if (k === 1) GL = null; }
   if (TC.size && !E.occupe && !MENU.ouvert) { if (TC.has('g')) E.yaw += dt * 1.9; if (TC.has('d')) E.yaw -= dt * 1.9; const av = (TC.has('z') ? 1 : 0) - (TC.has('s') ? 1 : 0), co = (TC.has('f') ? 1 : 0) - (TC.has('q') ? 1 : 0); if (av || co) { const v = dt * 2.4, dx = (-M.sin(E.yaw) * av + M.cos(E.yaw) * co) * v, dz = (-M.cos(E.yaw) * av - M.sin(E.yaw) * co) * v, J = E.piece, essai = (x, z) => { const h = solEn(J, joueur.position.x + x, joueur.position.z + z, E.sol, .32); if (h == null) return false; joueur.position.x += x; joueur.position.z += z; E.sol += (h - E.sol) * M.min(1, dt * 12); return true; }; if (!essai(dx, dz) && !essai(dx, 0) && !essai(0, dz)) { const q = J.pass.find(q => M.hypot(q.x - joueur.position.x, q.z - joueur.position.z) < q.l / 2 + .5 && M.abs(q.b - E.sol) < .8 && dx * q.n[0] + dz * q.n[1] < -v * .5); if (q) aller(q.vers, E.ici); } } }
 }
-function reveil() { if (E.touche) return; E.touche = true; try { sons()?.reveiller?.(); } catch (e) { /* rien */ } if (E.ici) ambiance(E.ici); }
+/* la touche « retour » du téléphone : elle referme le papier ou le livre ; sinon elle demande avant de quitter (dans un cadre, c'est la page des jeux qui demande) */
+function retour9() { if (EN.lu) { EN.fermer(); return true; } if (MENU.ouvert) { menu(false); return true; } return false; }
+addEventListener('message', ev => { if (ev.origin === location.origin && ev.data?.t === 'retour') ev.source.postMessage({t: 'retourFait', id: ev.data.id, ok: retour9()}, location.origin); });
+function gardeRetour() { let seul = false; try { seul = window.top === window; } catch (e) { /* un autre site */ } if (!seul || !window.Retour) return; Retour.garder(() => { if (E.ici) history.replaceState(history.state, '', '#' + E.ici); if (Retour.ouvert()) Retour.demander(); else if (!retour9()) Retour.demander({titre: 'Quitter le château ?', quand: ok => { if (ok) { noterPlace(); Retour.partir(); } }}); }); }
+function reveil() { if (E.touche) return; E.touche = true; gardeRetour(); try { sons()?.reveiller?.(); } catch (e) { /* rien */ } if (E.ici) ambiance(E.ici); }
 
 /* ============================================================ les énigmes (enigmes.js : les gestes ; salles.js : chaque pièce) */
 const EN = creerEnigmes({EMP, THREE, S, R, cam, joueur, E, G, MAINS, V, LIEUX, BO, lireBin, image, eclaircir, ecriteau, rouleau, ROUGE, ENCRE, POL, TITRE, dire, tete, regard, majMenu, menu, bougeoir, vibrer, pres, solEn, faces, M_FLAMME, M_LUEUR, FEU, temps, bruit, glisserVers: p => glisserVers(p), gens: () => GENS, enMenu: () => MENU.ouvert, TEMPS: k => SAISONS.find(q => q[0] === k)?.[1] || k, ouvrir: o => { MENU.onglet = o; menu(true); }, avance: (id, s) => PETIT && G.qualite !== 'haute' ? rapporter(id, s) : charger(id, s), temps_: async s => { while (E.occupe) await new Promise(f => setTimeout(f, 60)); if (!AU_TEMPS.has(E.ici)) { G.saison = s; garder(); majMenu(); ambiance(E.ici); return; } const t = tete(), k = pres(E.piece, t.x, t.z, E.sol, 2, 3); G.saison = s; garder(); majMenu(); return aller(E.ici, null, k ? [...k, regard()] : null); }, son: () => { if (!E.touche || !(G.volume * G.bruits)) return null; AC ||= new (window.AudioContext || window.webkitAudioContext)(); return AC; }});

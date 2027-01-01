@@ -30,7 +30,13 @@ html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant 
 #seuil #entrer{background:#7a2320;border-color:#a8584c;font-size:26px}
 #seuil #neuf{background:none;border:0;padding:8px 14px;font-size:19px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;color:#d9c49a}
 #seuil #egh{position:absolute;left:18px;top:18px;padding:8px 10px;color:#d9c49a;font-size:19px;text-decoration:none}
-.visite #seuil h1,.visite #seuil p,.visite #seuil button{display:none}
+.visite #seuil button{display:none}
+.sablier{width:58px;height:81px;display:block;margin:0 auto 10px;overflow:visible}.sablier .verre{fill:none;stroke:#e8d6ae;stroke-width:1.8;opacity:.9}.sablier .bois{fill:#9a6a3c}.sablier .s1,.sablier .s2,.sablier .filet{fill:#e0b36a}
+.sablier .tourne{transform-origin:30px 42px;animation:sbt 5s cubic-bezier(.6,0,.4,1) infinite}.sablier .s1{animation:sb1 5s linear infinite}.sablier .s2{animation:sb2 5s linear infinite}.sablier .filet{animation:sbf 5s linear infinite}
+@keyframes sbt{0%,84%{transform:rotate(0)}100%{transform:rotate(180deg)}}@keyframes sb1{0%{transform:translateY(0)}82%,100%{transform:translateY(25px)}}@keyframes sb2{0%{transform:translateY(28px)}82%,100%{transform:translateY(0)}}@keyframes sbf{0%,80%{opacity:1}82%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.sablier .tourne{animation:none}}
+body:has(#seuil:not(.parti)) .rond{visibility:hidden}
+#retourVoile{--rv-police:"Cormorant Garamond",Georgia,serif;--rv-titre:Cinzel,Georgia,serif;--rv-fond:#f1e4c3;--rv-encre:#3a2413;--rv-creux:#ddc99b;--rv-oui:#7a2320;--rv-surOui:#f6ead0}#retourVoile p,#retourVoile button{font-size:21px}
 #seuil small{color:#bfa980;font-size:16px}
 #seuil.pret .attente{display:none}
 #livre{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.55);padding:12px}
@@ -67,11 +73,12 @@ html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant 
   <button id="ici">Entrer</button>
   <button id="neuf" hidden>Recommencer depuis le début</button>
   <a id="egh" href="/egh/" hidden>‹ Enigme Game House</a>
-  <small class="attente">Les bougies s’allument…</small>
+  <div class="attente"><svg class="sablier" viewBox="0 0 60 84" aria-hidden="true"><defs><clipPath id="sbh"><path d="M15.5 12C15.5 28 27 33 29 42H31C33 33 44.500 28 44.500 12Z"/></clipPath><clipPath id="sbb"><path d="M29 42C27 51 15.500 56 15.500 72H44.500C44.500 56 33 51 31 42Z"/></clipPath></defs><g class="tourne"><g clip-path="url(#sbh)"><rect class="s1" x="12" y="18" width="36" height="25"/></g><g clip-path="url(#sbb)"><path class="s2" d="M12 76V60Q30 49 48 60V76Z"/></g><rect class="filet" x="29.300" y="41" width="1.400" height="30"/><path class="verre" d="M14 11C14 28 26 33 28 42C26 51 14 56 14 73M46 11C46 28 34 33 32 42C34 51 46 56 46 73"/><path class="bois" d="M8 5h44a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 72h44a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Z"/></g></svg><small>Les bougies s’allument…</small></div>
 </div>
 <div id="livre"></div>
 <div id="papier"></div>
+<script src="/moteur/retour.js?v=117"></script>
 <script src="/moteur/sons.js?v=124461"></script>
-<script type="module" src="./chateau.js?v=33"></script>
+<script type="module" src="./chateau.js?v=34"></script>
 </body>
 </html>

@@ -74,7 +74,7 @@ body.en-jeu .ver{display:none}
 <p class="ver">V116</p>
 <script src="/moteur/croquis.js?v=124335"></script>
 <script src="/moteur/projet.js?v=124461"></script>
-<script src="/moteur/retour.js?v=124335"></script>
+<script src="/moteur/retour.js?v=117"></script>
 <script>
 (function(){
 'use strict';
@@ -125,12 +125,12 @@ function fermer(){
   pleinEcran = false;
 }
 $('liste').addEventListener('click', e => { const c = e.target.closest('[data-j]'); if(c) ouvrir(c.dataset.j); });
-$('quitter').onclick = () => { fermer(); try{ history.replaceState(history.state, '', location.pathname + location.search); }catch(x){} };   // V109 : ‹ ramène à la liste, sans toucher à l'historique
+$('quitter').onclick = () => Retour.demander({quand: ok => { if(!ok) return; fermer(); try{ history.replaceState(history.state, '', location.pathname + location.search); }catch(x){} }});   /* Luc, 02/01/2027 : on demande avant de quitter */   // V109 : ‹ ramène à la liste, sans toucher à l'historique
 const lien = () => { const [h, ...r] = location.hash.slice(1).split('&'), e = (r.find(x => x.indexOf('e=') === 0) || '').slice(2), p = ((r.find(x => x.indexOf('p=') === 0) || '').slice(2).match(/^[a-z0-9]{6,24}$/) || [''])[0]; let id = '', m = ''; try{ id = decodeURIComponent(h || ''); m = decodeURIComponent((r.find(x => x.indexOf('meneur=') === 0) || '').slice(7)); }catch(x){} const v = ((r.find(x => x.indexOf('v=') === 0) || '').slice(2).match(/^\d{1,2}$/) || [''])[0]; return {id, e, p, m, v}; };   // V58 : &v=<le téléphone des vidéos>   // V46 : #<jeu>&e=<les joueurs> ; V51 : &p=<la partie>
 /* V109 (point 23) : « retour » ne ferme jamais l'application : dans un jeu, il est passé au moteur (qui ferme ce qui est ouvert, ou revient à la page d'avant) ;
    le moteur à sa 1re page : la liste des jeux ; sur la liste : un petit mot (l'accueil du téléphone pour quitter) */
 addEventListener('hashchange', () => { const {id, e, p, m, v} = lien(); if(id && P && Projet.trouver(P.jeux, id)) ouvrir(id, true, e, p, m, v); else if(!id && enJeu) fermer(); });   // V109 : un lien « #<jeu> » suivi sur cette page ouvre le jeu (avant : par popstate)
-if(window.Retour) Retour.garder(() => { if(enJeu) Retour.versCadre($('cadre'), () => $('quitter').click()); else Retour.avis(); });
+if(window.Retour) Retour.garder(() => { if(Retour.ouvert()) Retour.demander(); else if(enJeu) Retour.versCadre($('cadre'), () => $('quitter').click()); else Retour.avis(); });
 addEventListener('keydown', e => { if(e.key === 'Escape' && enJeu && !document.fullscreenElement) $('quitter').click(); });
 // installer l'application (plus les barres de Chrome en haut)
 let invite = null, installee = false, tard = false;
