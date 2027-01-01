@@ -7,13 +7,15 @@
 <meta name="robots" content="noindex">
 <title>Enigme Game House</title>
 <meta name="description" content="EGH : des maisons pleines d’énigmes, à visiter au casque, à visiter sur le téléphone, ou à résoudre en famille.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%231d459c'/%3E%3Crect x='4.5' y='4.5' width='55' height='55' rx='5' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Cpath d='M20 50V31a12 12 0 0 1 24 0v19z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- ENIGME GAME HOUSE, EGH (01/01/2027, Luc : « un site internet qui s'appellera Enigme Game House […] les jeux qu'on est en train de faire, on peut les choisir soit en VR, soit en visite depuis
      le téléphone, soit en jeu d'énigmes »). L'idée : chaque jeu est une maison, avec son numéro sur une plaque émaillée, et trois portes : au casque, en visite, en énigmes. Une porte éclairée s'ouvre ;
      une porte éteinte n'existe pas encore. L'accueil (Luc, 01/01/2027, 19 h 18 : « le titre du jeu, avec la photo du jeu […] quand on clique dessus […] le titre, la photo et les
-     explications avec les 3 possibilités de jouer ») : une carte par jeu ; touchée, elle ouvre la page du jeu (#son-nom, une adresse qui se donne). Pour ajouter un jeu ou ouvrir une porte : la liste MAISONS, en bas. Les jeux « Pour Jeano » (la famille) n'y sont jamais. -->
+     explications avec les 3 possibilités de jouer ») : une carte par jeu ; touchée, elle ouvre la page du jeu (#son-nom, une adresse qui se donne). Pour ajouter un jeu ou ouvrir une porte : la liste MAISONS, en bas. Les jeux « Pour Jeano » (la famille) n'y sont jamais.
+     L'APPLICATION (Luc, 01/01/2027, 19 h 49 : « Il faudrait pouvoir l'installer en tant qu'application ») : son manifeste est à elle (/egh/ seulement, jamais à la racine du site) ; une porte touchée ouvre le jeu dans la page (#son-nom/visite), en plein écran, avec une petite flèche pour revenir : on ne quitte donc jamais l'application. Au casque, la porte mène tout droit au château. -->
 <style>
 :root{--nuit:#141b2b;--nuit2:#1c2538;--mur:#26314a;--craie:#eef2f8;--brume:#a8b4ca;--email:#1d459c;--email2:#2a59bd;--lampe:#f3b766;--marge:clamp(18px,4.5vw,64px);color-scheme:dark}
 *{box-sizing:border-box}
@@ -64,6 +66,14 @@ a.porte:focus-visible{outline:none}a.porte:active .baie{box-shadow:0 0 0 3px var
 [hidden]{display:none!important}
 .pied{padding-top:20px;padding-bottom:max(36px,env(safe-area-inset-bottom));color:var(--brume);font-size:15px}
 
+/* l'application : la touche pour l'installer, et le jeu ouvert en plein écran */
+.poser{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:22px}
+.poser button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--email2);color:#fff;font:600 17px/1 Barlow,sans-serif;cursor:pointer}
+.poser button:hover{background:#3567cd}.poser p{flex:1 1 240px;max-width:52ch;color:var(--brume);font-size:16px}
+#salle{position:fixed;inset:0;z-index:20;background:#0d121e}#salle iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#sortir{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:42px;height:42px;padding:0 3px 4px 0;border:0;border-radius:50%;background:rgba(13,18,30,.62);color:#fff;font:400 30px/1 Barlow,sans-serif;cursor:pointer}#sortir:hover{background:rgba(13,18,30,.9)}
+body.dedans{overflow:hidden}
+
 /* au téléphone : comment ouvrir la porte du casque */
 dialog{border:0;border-radius:12px;padding:26px 24px 22px;max-width:min(430px,calc(100vw - 36px));background:var(--nuit2);color:var(--craie);box-shadow:0 30px 90px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(7,10,18,.72)}
@@ -90,17 +100,19 @@ dialog p+p{margin-top:10px}
 <body>
 <header class="tete"><a class="plaque" href="#" aria-label="Tous les jeux">EGH</a><h1>Enigme Game House</h1></header>
 <main>
-  <section class="accueil" id="accueil"><h2>Les jeux</h2><p>Choisissez un jeu pour le découvrir.</p><div class="cartes" id="cartes"></div></section>
+  <section class="accueil" id="accueil"><h2>Les jeux</h2><p>Choisissez un jeu pour le découvrir.</p><div class="poser" id="poser" hidden><button type="button" id="installer">Installer l’application</button><p id="aide" hidden></p></div><div class="cartes" id="cartes"></div></section>
   <section class="jeu" id="jeu" hidden></section>
 </main>
 <footer class="pied">Chaque jeu est une maison, avec trois portes : au casque, en visite, en énigmes.</footer>
+
+<div id="salle" hidden><iframe id="cadre" title="Le jeu" allow="autoplay; fullscreen; microphone; gyroscope; accelerometer; xr-spatial-tracking"></iframe><button type="button" id="sortir" aria-label="Quitter le jeu" title="Quitter le jeu">‹</button></div>
 
 <dialog id="casque">
   <h2>Cette porte s’ouvre avec un casque</h2>
   <p>Mettez votre casque Meta Quest, ouvrez son navigateur et écrivez cette adresse :</p>
   <span class="adresse">jeu-interactif.github.io/egh</span>
   <p>Puis touchez encore « Au casque ». Rien à installer, aucun compte.</p>
-  <div class="touches"><button id="fermer">Fermer</button><a class="oui" id="plutot" href="/vr/">Visiter ici, sans casque</a></div>
+  <div class="touches"><button id="fermer">Fermer</button><a class="oui" id="plutot" href="#">Visiter ici, sans casque</a></div>
 </dialog>
 
 <script>
@@ -121,20 +133,33 @@ const MAISONS = [
     portes: {enigmes: {vers: '/moteur/?jouer=j-minuit', im: 'i/minuit-e.webp', note: 'Sept énigmes, sur le téléphone ou l’ordinateur.'}}}];
 const NOMS = {casque: 'Au casque', visite: 'En visite', enigmes: 'En énigmes'}, $ = q => document.querySelector(q);
 const vue = (m, tard) => `<span class="vue"><img src="${m.vue[0]}" alt="${m.vue[1]}" width="1600" height="940"${tard ? ' loading="lazy"' : ''}><span class="plaque" aria-hidden="true">${m.n}</span></span>`;
-const porte = (m, k) => { const p = m.portes[k]; return p ? `<li><a class="porte" data-k="${k}" href="${p.vers}"><span class="baie"><img src="${p.im}" alt="" width="600" height="1000"></span><span><strong>${NOMS[k]}</strong><small>${p.note}</small></span></a></li>` : `<li><div class="porte fermee"><span class="baie"></span><span><strong>${NOMS[k]}</strong><small>Pas encore pour ce jeu.</small></span></div></li>`; };
+const porte = (m, k) => { const p = m.portes[k]; return p ? `<li><a class="porte" data-k="${k}" data-vers="${p.vers}" href="#${m.id}/${k}"><span class="baie"><img src="${p.im}" alt="" width="600" height="1000"></span><span><strong>${NOMS[k]}</strong><small>${p.note}</small></span></a></li>` : `<li><div class="porte fermee"><span class="baie"></span><span><strong>${NOMS[k]}</strong><small>Pas encore pour ce jeu.</small></span></div></li>`; };
 $('#cartes').innerHTML = MAISONS.map((m, i) => `<a class="carte" href="#${m.id}">${vue(m, i > 1)}<span class="dit"><strong>${m.nom}</strong><span>${m.mot}</span></span></a>`).join('');
 /* l'accueil, ou la page d'un jeu : c'est l'adresse qui le dit, le bouton « retour » du téléphone marche donc tout seul */
-let haut = 0, avant = null;
+let haut = 0, avant = null, vr = false;
 function montrer() {
-  const m = MAISONS.find(q => '#' + q.id === location.hash), J = $('#jeu'); if (m && !avant) haut = scrollY;
+  const [id, k] = location.hash.slice(1).split('/'), m = MAISONS.find(q => q.id === id), J = $('#jeu'), p = m?.portes[k]; if (m && !avant) haut = scrollY;
+  /* un jeu ouvert : dans la page, en plein écran ; le bouton « retour » du téléphone le referme */
+  if (p) { if (k === 'casque' && vr) { location.href = p.vers; return; } if ($('#salle').hidden || $('#cadre').dataset.vers !== p.vers) { $('#cadre').dataset.vers = p.vers; $('#cadre').contentWindow.location.replace(p.vers); } } else if (!$('#salle').hidden) { $('#cadre').dataset.vers = ''; $('#cadre').contentWindow.location.replace('about:blank'); }
+  $('#salle').hidden = !p; document.body.classList.toggle('dedans', !!p); if (p) $('#cadre').focus(); if (m && avant === m) return;
   $('#accueil').hidden = !!m; J.hidden = !m; document.title = m ? m.nom + ' · Enigme Game House' : 'Enigme Game House';
   if (m) { J.innerHTML = `<a class="retour" href="#">‹ Tous les jeux</a><h2 class="nom" tabindex="-1">${m.nom}</h2><div class="fiche">${vue(m)}<div class="mot">${m.dit.map(t => `<p>${t}</p>`).join('')}</div></div><h3>Trois façons de jouer</h3><ul class="portes">${Object.keys(NOMS).map(k => porte(m, k)).join('')}</ul>`; scrollTo(0, 0); if (avant !== null) J.querySelector('.nom').focus({preventScroll: true}); } else if (avant) scrollTo(0, haut);
   avant = m || undefined;
 }
 addEventListener('hashchange', montrer); montrer();
 /* la porte du casque : dans un casque elle s'ouvre ; ailleurs, on dit comment faire */
-const D = document.querySelector('#casque'); let vr = false; navigator.xr?.isSessionSupported?.('immersive-vr').then(v => { vr = v; }).catch(() => {});
-document.addEventListener('click', e => { const a = e.target.closest('a[data-k="casque"]'); if (a && !vr) { e.preventDefault(); document.querySelector('#plutot').href = a.getAttribute('href'); D.showModal(); } if (e.target === D || e.target.id === 'fermer') D.close(); });
+const D = document.querySelector('#casque'); navigator.xr?.isSessionSupported?.('immersive-vr').then(v => { vr = v; }).catch(() => {});
+document.addEventListener('click', e => { const a = e.target.closest('a[data-k="casque"]'); if (a && !vr) { e.preventDefault(); document.querySelector('#plutot').href = a.getAttribute('href').replace(/casque$/, 'visite'); D.showModal(); } else if (a) { e.preventDefault(); location.href = a.dataset.vers; } if (e.target === D || e.target.id === 'fermer' || e.target.id === 'plutot') D.close(); });
+$('#sortir').onclick = () => { if (dedans9) history.back(); else location.hash = '#' + location.hash.slice(1).split('/')[0]; };
+let dedans9 = 0; document.addEventListener('click', e => { if (e.target.closest('a[href*="/"]')) dedans9 = 1; });   /* entré depuis la page du jeu : la flèche fait « retour » ; arrivé tout droit par une adresse : elle mène à la page du jeu */
+/* installer l'application : la touche quand le téléphone le propose ; sinon, on dit où la trouver. Déjà installée : rien */
+const appli = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true, tel = /android|iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /mac/i.test(navigator.platform), ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /mac/i.test(navigator.platform), casque9 = /oculusbrowser|quest/i.test(navigator.userAgent);
+let invite = null; const proposer = t => { const b = !!invite; $('#installer').hidden = !b; $('#aide').hidden = b || !t; if (t) $('#aide').textContent = t; $('#poser').hidden = appli() || casque9 || !b && !t; };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; proposer(); });
+$('#installer').onclick = async () => { if (!invite) return; const i = invite; invite = null; i.prompt(); let c = {}; try { c = await i.userChoice; } catch (e) {} proposer(c.outcome === 'accepted' ? 'C’est installé : EGH est avec vos autres applications.' : 'Pour l’installer plus tard : le menu ⋮ de Chrome, puis « Installer l’application ».'); };
+addEventListener('appinstalled', () => { invite = null; proposer('C’est installé : EGH est avec vos autres applications.'); });
+if (!appli()) { if (ios) proposer('Pour l’installer comme une application : touchez « Partager », puis « Sur l’écran d’accueil ».'); else if (tel) setTimeout(() => { if (!invite) proposer('Pour l’installer comme une application : ouvrez cette page dans Chrome, puis le menu ⋮ et « Installer l’application ». Si « Ouvrir EGH » est proposé, elle l’est déjà.'); }, 5000); }
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
 </body>
 </html>
