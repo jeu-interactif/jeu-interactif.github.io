@@ -3,10 +3,10 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js?v=18';
-import {creerEnigmes} from './enigmes.js?v=18';
-import {creerGens} from './gens.js?v=18';
-const V = 18, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=19';
+import {creerEnigmes} from './enigmes.js?v=19';
+import {creerGens} from './gens.js?v=19';
+const V = 19, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */
@@ -317,7 +317,7 @@ function marcher(dt) {
 function reveil() { if (E.touche) return; E.touche = true; try { sons()?.reveiller?.(); } catch (e) { /* rien */ } if (E.ici) ambiance(E.ici); }
 
 /* ============================================================ les énigmes (enigmes.js : les gestes ; salles.js : chaque pièce) */
-const EN = creerEnigmes({EMP, THREE, S, cam, joueur, E, G, MAINS, V, LIEUX, BO, lireBin, image, eclaircir, ecriteau, rouleau, ROUGE, ENCRE, POL, TITRE, dire, tete, regard, majMenu, menu, bougeoir, vibrer, pres, solEn, faces, M_FLAMME, M_LUEUR, temps, bruit, glisserVers: p => glisserVers(p), ouvrir: o => { MENU.onglet = o; menu(true); }, avance: (id, s) => PETIT && G.qualite !== 'haute' ? rapporter(id, s) : charger(id, s), temps_: async s => { while (E.occupe) await new Promise(f => setTimeout(f, 60)); if (!AU_TEMPS.has(E.ici)) { G.saison = s; garder(); majMenu(); ambiance(E.ici); return; } const t = tete(), k = pres(E.piece, t.x, t.z, E.sol, 2, 3); G.saison = s; garder(); majMenu(); return aller(E.ici, null, k ? [...k, regard()] : null); }, son: () => { if (!E.touche || !(G.volume * G.bruits)) return null; AC ||= new (window.AudioContext || window.webkitAudioContext)(); return AC; }});
+const EN = creerEnigmes({EMP, THREE, S, R, cam, joueur, E, G, MAINS, V, LIEUX, BO, lireBin, image, eclaircir, ecriteau, rouleau, ROUGE, ENCRE, POL, TITRE, dire, tete, regard, majMenu, menu, bougeoir, vibrer, pres, solEn, faces, M_FLAMME, M_LUEUR, temps, bruit, glisserVers: p => glisserVers(p), ouvrir: o => { MENU.onglet = o; menu(true); }, avance: (id, s) => PETIT && G.qualite !== 'haute' ? rapporter(id, s) : charger(id, s), temps_: async s => { while (E.occupe) await new Promise(f => setTimeout(f, 60)); if (!AU_TEMPS.has(E.ici)) { G.saison = s; garder(); majMenu(); ambiance(E.ici); return; } const t = tete(), k = pres(E.piece, t.x, t.z, E.sol, 2, 3); G.saison = s; garder(); majMenu(); return aller(E.ici, null, k ? [...k, regard()] : null); }, son: () => { if (!E.touche || !(G.volume * G.bruits)) return null; AC ||= new (window.AudioContext || window.webkitAudioContext)(); return AC; }});
 const GENS = creerGens({THREE, V, G, E, cam, prendre, lireBin, image, solEn, dire, son: () => { if (!E.touche) return null; AC ||= new (window.AudioContext || window.webkitAudioContext)(); return AC; }});
 
 /* ============================================================ la boucle */
