@@ -3,10 +3,10 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js?v=15';
-import {creerEnigmes} from './enigmes.js?v=15';
-import {creerGens} from './gens.js?v=15';
-const V = 15, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=16';
+import {creerEnigmes} from './enigmes.js?v=16';
+import {creerGens} from './gens.js?v=16';
+const V = 16, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */
@@ -144,7 +144,7 @@ const RAP = new Set(); async function rapporter(id) { id = cle(id); if (RAP.has(
 async function sauter(p, cap) { if (E.occupe) return; E.occupe = true; await fondre(1, 14); placer(p[0], p[1], p[2], cap); bruit('pas'); await fondre(0, 10); E.occupe = false; }
 
 /* ============================================================ les sons (moteur/sons.js : fabriqués par le code) */
-const SONS_ORAGE = {moulin: ['a:gouttes:.75', 'a:vent:.35', 'a:bois:.5']}, SONS_DEHORS = {neige: ['a:vent:.55'], nuit: ['a:grillons:.55', 'a:chouettes:.4'], orage: ['a:vent:.6', 'a:gouttes:.35', 'a:oiseaux:.2']}, SON = {en: []}; const sons = () => window.Sons;
+const SONS_ORAGE = {comete2: ['a:gouttes:.6', 'a:vent:.7'], moulin: ['a:gouttes:.75', 'a:vent:.35', 'a:bois:.5']}, SONS_DEHORS = {neige: ['a:vent:.55'], nuit: ['a:grillons:.55', 'a:chouettes:.4'], orage: ['a:vent:.6', 'a:gouttes:.35', 'a:oiseaux:.2']}, SON = {en: []}; const sons = () => window.Sons;
 function ambiance(id) { for (const s of SON.en) { try { s.o.arreter(1.2); } catch (e) { /* déjà fini */ } } SON.en = []; if (!E.touche || !sons()) return; const L = [...(id === 'dehors' && SONS_DEHORS[G.saison] || G.saison === 'orage' && SONS_ORAGE[id] || LIEUX[id].sons || [])]; if (E.piece.feux?.some(f => f.etat !== 'eteint')) L.push('a:feu:.9'); for (const q of L) { const [a, b, v] = q.split(':'), base = +v; try { SON.en.push({base, feu: b === 'feu', o: sons().jouer(a + ':' + b, {volume: 0, fondu: .1})}); } catch (e) { console.warn(e); } } volumes(); }
 function volumes() { for (const s of SON.en) { let d = 1; if (s.feu && E.piece?.feux?.length) { const t = tete(); d = M.max(...E.piece.feux.map(f => 1 / (1 + ((t.x - f.x) ** 2 + (t.z - f.y) ** 2) * .22))); } try { s.o.volume(s.base * d * G.volume * G.lieu, .4); } catch (e) { /* rien */ } } }
 let AC; function bruit(n) { if (!E.touche || !(G.volume * G.bruits)) return; AC ||= new (window.AudioContext || window.webkitAudioContext)(); const v = G.volume * G.bruits, t = AC.currentTime, s = AC.createBufferSource(), l = {porte: 1.1, pas: .5, clic: .05, tour: .09}[n] || .1, b = AC.createBuffer(1, AC.sampleRate * l, AC.sampleRate), D = b.getChannelData(0), sr = AC.sampleRate;

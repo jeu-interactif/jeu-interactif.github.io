@@ -1,7 +1,7 @@
 /* LES ÉNIGMES DU CHÂTEAU (01/01/2027, Luc : « que tu prépares les énigmes que tu as évoquées. Puis quand on rentre dans une pièce qui a une énigme, ça nous prévient qu'il y a une énigme »).
    Les objets (pierres, clés, anneaux…) sont fabriqués par outils/blender/vr/objets_vr.py : p/<lieu>/objets.json + objets.bin.gz + objets.webp.
    On les vise (à la main : 2 m ; à l'écran : le doigt ou la souris), on les prend, on les tourne, on les tire, on les pousse. Se promener reste libre, toujours. */
-import { SALLES, OBJETS, brancher } from './salles.js?v=15';
+import { SALLES, OBJETS, brancher } from './salles.js?v=16';
 
 export function creerEnigmes(X) {
   const {THREE, S, cam, joueur, E, G, MAINS} = X, M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), liss = (a, b, v) => { const t = borne((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -34,7 +34,7 @@ export function creerEnigmes(X) {
   /* un bruit qui dure (l'eau sur la roue) : on en règle la force à chaque image ; il se tait quand on sort */
   const flux = {}; const coule = (n, f, fr = 600) => { const ac = X.son(); if (!ac) return; let o = flux[n]; if (!o) { if (f < .02) return; const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), D = b.getChannelData(0); let l = 0; for (let i = 0; i < D.length; i++) { l = l * .8 + (M.random() * 2 - 1) * .2; D[i] = l * 2.4; } const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; q.type = 'lowpass'; q.Q.value = .6; g.gain.value = 0; s.connect(q).connect(g).connect(ac.destination); s.start(); o = flux[n] = {q, g, ac}; } o.g.gain.setTargetAtTime(f * G.volume * G.bruits, o.ac.currentTime, .25); o.q.frequency.setTargetAtTime(fr, o.ac.currentTime, .3); };
   /* ce qu'on voit par les fenêtres, quand le temps a changé dehors : d'autres images, ou celles de la pièce */
-  const vitres = async L => { const J = A.J; for (const [i, m] of (J?.vitres9 || []).entries()) { m.userData.im ||= m.material.map; const u = L?.[i % L.length]; if (m.userData.u === (u || '')) continue; m.userData.u = u || ''; const t = u ? await X.image(X.EMP + u + '?v=' + X.V) : m.userData.im; if (u) { t.wrapS = THREE.MirroredRepeatWrapping; (J.jeter ||= []).push(t); } if (m.userData.u === (u || '')) { m.material.map = t; m.material.needsUpdate = true; } } };
+  const vitres = async (L, teinte) => { const J = A.J; for (const [i, m] of (J?.vitres9 || []).entries()) { m.userData.im ||= m.material.map; const u = L?.[i % L.length]; if (m.userData.u === (u || '')) continue; m.userData.u = u || ''; const t = u ? await X.image(X.EMP + u + '?v=' + X.V) : m.userData.im; if (u) { t.wrapS = THREE.MirroredRepeatWrapping; (J.jeter ||= []).push(t); } if (m.userData.u === (u || '')) { m.material.map = t; m.material.color.set(u && teinte || 0xffffff); m.material.needsUpdate = true; } } };
 
   /* ------------------------------------------------------------ les objets d'une pièce : fabriqués, rapportés, posés à leur place */
   /* un objet du dehors n'a pas de lumière peinte : la page l'éclaire d'après le temps qu'il fait (ciel, sol, soleil ou lune) ; f : au fond d'un puits, il fait noir */
@@ -148,7 +148,7 @@ export function creerEnigmes(X) {
   /* ------------------------------------------------------------ à l'écran : la souris, le doigt */
   const PORTEE = 1.9; let dernier = null;
   const cE = r => ({o: r.origin.clone(), d: r.direction.clone(), main: null});
-  function approcher(p) { const n = p.d || tmp2.copy(X.tete()).sub(p.pos).setY(0).normalize(), q = X.pres(A.J, p.pos.x + n.x * .85, p.pos.z + n.z * .85, E.sol, 1.2, .8); if (!q) return; X.glisserVers(q); const dx = p.pos.x - q[0], dz = p.pos.z - q[2]; A.regarder = {yaw: M.atan2(-dx, -dz), pitch: M.atan2(p.pos.y - q[1] - E.oeil, M.hypot(dx, dz)), t: 0}; }
+  function approcher(p) { const n = p.d || tmp2.copy(X.tete()).sub(p.pos).setY(0).normalize(), k = p.recul && innerWidth < innerHeight ? p.recul : .85, q = X.pres(A.J, p.pos.x + n.x * k, p.pos.z + n.z * k, E.sol, 1.2, .8); if (!q) return; X.glisserVers(q); const dx = p.pos.x - q[0], dz = p.pos.z - q[2]; A.regarder = {yaw: M.atan2(-dx, -dz), pitch: M.atan2(p.pos.y - q[1] - E.oeil, M.hypot(dx, dz)), t: 0}; }
   const mal = p => { if (!p.face) return false; const t = X.tete(), x = t.x - p.pos.x, z = t.z - p.pos.z; return (x * p.d.x + z * p.d.z) / (M.hypot(x, z) || 1) < p.face; }, loinDe = v => v.dist > PORTEE || mal(v.p);   /* p.face : cette chose se prend d'un certain côté ; d'ailleurs, on va d'abord s'y mettre */
   function bas(r) { const v = viser(r.origin, r.direction, 7); if (!v || loinDe(v) || !['tourner', 'tirer', 'porter'].includes(v.p.geste) || A.porte && v.p.geste === 'porter') return false; dernier = v.p; A.sur = v.p; prendre(cE(r), v); return true; }   /* ce qui se tourne, ce qui se tire : on le tient tout de suite */
   function toucher(r, souris) {   /* un toucher bref : on s'approche ; la bougie y va ; puis on presse, on prend */
