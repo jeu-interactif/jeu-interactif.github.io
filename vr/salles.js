@@ -40,6 +40,7 @@ export const OBJETS = {
   'plaque-ciel': {de: 'moulin', nom: 'La plaque au ciel', texte: 'La farine est restée dans les traits. Sept étoiles, et le fil qui les relie ; l’une d’elles est plus grosse que les autres. Aucun nom, aucune explication : rien qu’un morceau de ciel.', court: 'Du cuivre, et sept étoiles de farine reliées par un fil. L’une est plus grosse que les autres.', hd: 360, dessin: (x, l, h) => { x.save(); x.translate(l / 2, h / 2); x.fillStyle = '#7f6a52'; x.fillRect(-130, -168, 260, 336); x.fillStyle = 'rgba(96,134,116,.35)'; for (let i = 0; i < 22; i++) { x.beginPath(); x.ellipse(-116 + (i * 73 % 232), -150 + (i * 97 % 300), 10 + i * 7 % 24, 7 + i * 5 % 15, i, 0, 7); x.fill(); } x.strokeStyle = x.fillStyle = '#f4ecdb'; x.lineWidth = 2; x.strokeRect(-109, -147, 218, 294); const k = 2100; x.lineWidth = 3; for (const [a, b] of LIENS) { x.beginPath(); x.moveTo(CIEL[a][0] * k, CIEL[a][1] * k); x.lineTo(CIEL[b][0] * k, CIEL[b][1] * k); x.stroke(); } CIEL.forEach(([a, b], i) => { x.beginPath(); x.arc(a * k, b * k, i === 3 ? 13 : 8, 0, 7); x.fill(); }); x.restore(); }},
   comete: {de: 'comete2', nom: 'La nuit de la comète', texte: 'Une petite boule de lumière, et sa queue, droite comme une aiguille. Elle ne bouge pas. Tout autour du verre, douze traits.', court: 'La comète, telle qu’on l’a vue dans le verre, et les douze traits autour.', mot: 'Dans la sacoche : la nuit de la comète', hd: 420, dessin: (x, l, h) => { x.save(); x.translate(l / 2, h / 2); const R = 188; x.fillStyle = '#a5854f'; x.beginPath(); x.arc(0, 0, R + 18, 0, 7); x.fill(); x.fillStyle = '#0d1730'; x.beginPath(); x.arc(0, 0, R - 8, 0, 7); x.fill(); x.strokeStyle = '#2a1a0c'; x.lineCap = 'round'; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, g = i % 3 === 0; x.lineWidth = g ? 7 : 4; x.beginPath(); x.moveTo((R - 4) * Math.sin(a), -(R - 4) * Math.cos(a)); x.lineTo((R + (g ? 14 : 6)) * Math.sin(a), -(R + (g ? 14 : 6)) * Math.cos(a)); x.stroke(); } x.fillStyle = '#e9e6d8'; CIEL.forEach(([a, b], i) => { if (i === 3) return; x.beginPath(); x.arc((a - CIEL[3][0]) * 1500, (b - CIEL[3][1]) * 1500, 4.5, 0, 7); x.fill(); }); x.rotate(Math.PI * 7 / 6); const g = x.createLinearGradient(0, 0, 0, -R * .92); g.addColorStop(0, 'rgba(232,243,255,.95)'); g.addColorStop(1, 'rgba(180,208,250,.15)'); x.fillStyle = g; x.beginPath(); x.moveTo(-6, 0); x.quadraticCurveTo(-13, -R * .5, -4, -R * .92); x.lineTo(4, -R * .92); x.quadraticCurveTo(13, -R * .5, 6, 0); x.fill(); const q = x.createRadialGradient(0, 0, 0, 0, 0, 30); q.addColorStop(0, '#fff'); q.addColorStop(.35, 'rgba(226,240,255,.9)'); q.addColorStop(1, 'rgba(180,208,250,0)'); x.fillStyle = q; x.beginPath(); x.arc(0, 0, 30, 0, 7); x.fill(); x.restore(); }},
   'lettre-firmin': {de: 'hall', nom: 'La lettre de Firmin', texte: '« Si tu lis ceci, c’est qu’elle sonne de nouveau.\nC’est moi qui ai brouillé les anneaux et poussé les verrous. Une horloge pareille ne se répare pas avec des outils : il faut avoir ouvert toutes les portes, et s’être demandé quel temps il faisait.\nMaintenant, tourne le grand anneau. Le château te suivra.\nFirmin »', court: '« …Maintenant, tourne le grand anneau. Le château te suivra. » L’écriture de Firmin, entière cette fois.', main: 1, c: 40, mot: 'Le grand anneau tourne, à présent'},
+  grelot: {de: 'premier', nom: 'Un grelot', texte: 'Un petit grelot de laiton, et un bout de ruban rouge. Le ruban est plein de poils roux. Quand on le secoue, tout le couloir l’entend.', court: 'Un grelot de laiton au bout d’un ruban rouge, plein de poils roux.', mot: 'Dans la sacoche : le grelot', hd: 300, dessin: (x, l, h) => { x.save(); x.translate(l / 2, h * .58); x.lineCap = 'round'; x.strokeStyle = '#8e1f1c'; x.lineWidth = 17; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(0, -96); x.bezierCurveTo(s * 50, -150, s * 120, -128, s * 168, -60 - 30 * s); x.stroke(); } const g = x.createRadialGradient(-30, -34, 8, 0, 0, 96); g.addColorStop(0, '#e0c48a'); g.addColorStop(.5, '#a98145'); g.addColorStop(1, '#5d411d'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 88, 0, 7); x.fill(); x.strokeStyle = '#6d4e26'; x.lineWidth = 9; x.beginPath(); x.moveTo(-88, -2); x.quadraticCurveTo(0, 22, 88, -2); x.stroke(); x.lineWidth = 8; x.beginPath(); x.arc(0, -96, 15, 0, 7); x.stroke(); x.strokeStyle = '#1d130a'; x.lineWidth = 9; x.beginPath(); x.moveTo(0, 84); x.lineTo(0, 34); x.stroke(); x.beginPath(); x.moveTo(-58, 56); x.quadraticCurveTo(0, 30, 58, 56); x.stroke(); x.fillStyle = '#1d130a'; for (const [a, b] of [[0, 32], [-60, 57], [60, 57]]) { x.beginPath(); x.arc(a, b, 9, 0, 7); x.fill(); } x.restore(); }},
 };
 
 /* ------------------------------------------------------------ le passage secret : LA FLAMME QUI PENCHE */
@@ -539,5 +540,120 @@ const hall = {
   },
 };
 
+/* ------------------------------------------------------------ le couloir du premier : LE CHAT SORTI DE SON CADRE (il a marché de toile en toile, les pattes pleines de la peinture d'où il venait) */
+const TOILES = {   /* l'intérieur de chaque cadre : mur (1 = est, -1 = ouest), x, z0, z1, y0, y1 */
+  chat: {s: 1, r: [2.972, 1.458, 2.042, 1.508, 2.342], nu: 'chat-vide', avec: 'chat', dit: 'Un escalier, un fil de laine. Et personne au bout du fil.', tinte: ''},
+  dispute: {s: 1, r: [2.972, 3.758, 4.442, 1.458, 2.342], nu: 'dispute-pattes', avec: 'dispute-pattes-chat', dit: 'Ils se disputaient si fort qu’ils se sont endormis.', tinte: 'Le grelot tinte devant le juge.'},
+  hibou: {s: 1, r: [2.972, 6.158, 6.742, 1.508, 2.342], nu: 'hibou-pattes', avec: 'hibou-pattes-chat', dit: 'Un hibou de pierre. Il en a vu d’autres.', tinte: 'Le grelot tinte devant le hibou.'},
+  nuit: {s: 1, r: [2.972, 9.458, 10.142, 1.458, 2.342], nu: 'nuit-pattes', avec: 'nuit-pattes-chat', dit: 'La tour, et l’herbe humide.', tinte: 'Le grelot tinte devant la tour.'},
+  potager: {s: -1, r: [.028, 4.058, 4.642, 1.508, 2.342], nu: 'potager-pattes', avec: 'potager-pattes-chat', dit: 'Les choux de Suzon. Quelqu’un a marché dans la plate-bande.', tinte: 'Le grelot tinte devant les choux.'},
+  portrait: {s: -1, r: [.028, 7.258, 7.942, 1.458, 2.342], dit: 'Il regarde ailleurs. C’était son métier.', tinte: 'Le grelot tinte devant le surveillant. Il regarde ailleurs.'},
+};
+const RETOUR = ['dispute', 'potager', 'nuit', 'hibou', 'potager', 'chat'];
+/* une patte de chat, pour le coup de pouce */
+const patte = (x, X, Y, r, c, a = 0) => { x.save(); x.translate(X, Y); x.rotate(a); x.fillStyle = c; x.beginPath(); x.ellipse(0, r * .30, r * .62, r * .50, 0, 0, 7); x.fill(); for (const [u, v] of [[-.72, -.18], [-.28, -.62], [.28, -.62], [.72, -.18]]) { x.beginPath(); x.ellipse(u * r, v * r, r * .22, r * .29, u * .5, 0, 7); x.fill(); } x.restore(); };
+const premier = {
+  titre: 'Le chat sorti de son cadre', objets: 1, veille: 1, images: ['chat-vide', 'chat', 'dispute-pattes', 'dispute-pattes-chat', 'hibou-pattes', 'hibou-pattes-chat', 'nuit-pattes', 'nuit-pattes-chat', 'potager-pattes', 'potager-pattes-chat'],
+  indices: [
+    {t: 'Firmin dit de Moustache : « Il ne fait jamais deux pas sans en laisser la preuve. Un chat qui traverse une peinture fraîche ne s’essuie pas les pattes. »'},
+    {t: 'La couleur des pattes ne dit pas où il va : elle dit d’où il sort. Il a perdu son grelot bien avant, là où il aime dormir : dans la laine.'},
+    {t: 'Ce qu’il avait sous les pattes. Pour le ramener, on repart de l’endroit où les traces s’arrêtent, et on défait son chemin, toile après toile, jusqu’au cadre vide.', hd: 210, dessin(x, l, h) {
+      const y = h * .44; x.lineCap = 'round'; x.lineJoin = 'round'; [['#3f9a4a', 'les choux'], ['#b9b4a6', 'la pierre'], ['#3d6fc4', 'la nuit']].forEach(([c, n], i) => { const X = l * (.17 + .33 * i); x.strokeStyle = '#4a3527'; x.lineWidth = 4; x.strokeRect(X - 92, y - 62, 92, 112);
+        x.lineWidth = 4; if (i === 0) for (const [a, b] of [[-66, 20], [-26, 20], [-46, -14]]) { x.fillStyle = '#5f8d4c'; x.beginPath(); x.arc(X + a, y + b, 17, 0, 7); x.fill(); x.beginPath(); x.arc(X + a, y + b, 8, .4, 4.4); x.stroke(); }
+        if (i === 1) { x.fillStyle = '#c9c4b6'; x.beginPath(); x.moveTo(X - 70, y + 34); x.lineTo(X - 70, y - 22); x.lineTo(X - 62, y - 44); x.lineTo(X - 46, y - 32); x.lineTo(X - 30, y - 44); x.lineTo(X - 22, y - 22); x.lineTo(X - 22, y + 34); x.closePath(); x.fill(); x.stroke(); for (const a of [-57, -35]) { x.beginPath(); x.arc(X + a, y - 14, 7, 0, 7); x.stroke(); } }
+        if (i === 2) { x.fillStyle = '#31456e'; x.fillRect(X - 89, y - 59, 86, 106); x.fillStyle = '#f3e7c6'; x.beginPath(); x.arc(X - 50, y - 14, 20, 0, 7); x.fill(); x.fillStyle = '#31456e'; x.beginPath(); x.arc(X - 41, y - 19, 18, 0, 7); x.fill(); }
+        patte(x, X + 34, y + 24, 19, c, 1.2); patte(x, X + 66, y - 8, 19, c, 1.2); patte(x, X + 100, y + 20, 19, c, 1.2); ecrire(x, n, X - 46, h - 6, 28); }); }},
+  ],
+  reponse: 'Le grelot est dans le panier à laine. On le fait tinter devant le juge et l’évêque, les choux, la tour, le hibou, encore les choux, et enfin devant le cadre vide.',
+  explication: 'Le fil de laine montre qu’il est d’abord passé par les choux. Des pattes vertes arrivent chez le hibou : il venait des choux. Des pattes blanches arrivent à la tour : il venait de la pierre. Des pattes bleues reviennent aux choux : il venait de la nuit. Et des pattes vertes, encore, s’arrêtent sur les genoux du juge. « Rentre toujours par où il est parti » : il suffit de l’appeler en remontant ses traces.',
+  entrer(C) {
+    const {P, et, N, A, THREE, X} = C, t = this, J = A.J, V = (...a) => new THREE.Vector3(...a), B3 = (a, b, c, d, e, f) => new THREE.Box3(V(a, b, c), V(d, e, f)), fini = !!N.faites.premier; et.suite ||= []; t.occ = 0; t.cligne = 4; t.ou = null;
+    for (const n in TOILES) { const T = TOILES[n], [x, z0, z1, y0, y1] = T.r; if (P['t-' + n]) continue; const g = new THREE.Group(), L = z1 - z0, H = y1 - y0, su = {value: 0}, plan = (map, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(L, H).rotateY(-T.s * Math.PI / 2), map ? X.eclaircir(new THREE.MeshBasicMaterial({map, toneMapped: false}), 0, null, null, su) : new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false})); m.position.x = -T.s * k; return m; };
+      g.position.set(x, (y0 + y1) / 2, (z0 + z1) / 2); const q = plan(T.nu && J.im9[T.nu], 0); g.add(q); q.geometry.computeBoundingBox(); let a = null; if (T.avec) { a = plan(J.im9[T.avec], .0015); a.material.transparent = true; a.material.opacity = 0; a.visible = false; a.renderOrder = 1; g.add(a); } J.grp.add(g); P['t-' + n] = {n: 't-' + n, g, m: q, a, su, pos: g.position.clone(), d: V(-T.s, 0, 0), bo: q.geometry.boundingBox, q: {}, vu: true}; }
+    for (const n in TOILES) { const p = P['t-' + n]; t.chat(p, fini && n === 'chat' ? 1 : 0); Object.assign(p, {geste: 'presser', portee: 1.45, ecart: 1.0, recul: 1.25, si: () => !t.occ, tape: () => t.toucher(C, n)}); }
+    /* deux yeux, dans le noir, au bord de la dispute : ils clignent */
+    if (!P.yeux) { const g = new THREE.Group(), q = new THREE.Mesh(new THREE.PlaneGeometry(.078, .024).rotateY(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0x060403})); q.geometry.computeBoundingBox(); g.position.set(2.9700, 1.526, 4.351); g.add(q); J.grp.add(g); P.yeux = {n: 'yeux', g, m: q, su: {value: 0}, pos: g.position.clone(), d: V(-1, 0, 0), bo: q.geometry.boundingBox, q: {}, vu: true}; } P.yeux.g.visible = fini;
+    /* les plaques : on les lit de près */
+    const LU = {chat: '« Moustache.\nNe vient qu’au grelot.\nRentre toujours\npar où il est parti. »', dispute: '« Le juge et l’évêque »', hibou: '« Le veilleur de pierre »', nuit: '« La tour, minuit passé »', potager: '« Les choux de Suzon »', portrait: '« Feu le surveillant général.\nN’a jamais rien vu passer. »'};
+    for (const n in LU) Object.assign(P['plaque-' + n], {geste: 'presser', large: 1, portee: 1.45, ecart: .8, recul: .9, zone: B3(-.02, -.03, -.25, .02, .03, .25), si: () => !t.occ, tape: () => C.lire({titre: 'Une plaque de laiton', c: 46, texte: LU[n]})});
+    /* le chat noir du banc */
+    if (!P.noir) { const g = new THREE.Group(), q = new THREE.Mesh(new THREE.BoxGeometry(.30, .14, .30), new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false})); q.geometry.computeBoundingBox(); g.position.set(.21, .51, 5.70); g.add(q); J.grp.add(g); P.noir = {n: 'noir', g, m: q, su: {value: 0}, pos: g.position.clone(), d: V(1, 0, 0), bo: q.geometry.boundingBox, q: {}, vu: true}; }
+    Object.assign(P.noir, {geste: 'presser', si: () => !t.occ, tape: () => { C.SON.ronron(); C.dire('Il dort. Celui-là n’est jamais sorti d’un tableau.', 3600); }});
+    /* le grelot */
+    const gr = P.grelot; C.montrer(gr, !C.a('grelot')); gr.g.position.copy(gr.pos); gr.g.rotation.set(0, 0, 0); gr.g.scale.setScalar(1); Object.assign(gr, {large: 1, geste: C.a('grelot') ? null : 'presser', si: () => !t.occ, tape: () => { C.SON.grelot(); C.versSac(gr, () => { gr.g.position.copy(gr.pos); C.prise('grelot'); }); }});
+    C.veilleuse();
+  },
+  chat(p, k) { if (!p?.a) return; p.a.visible = k > .004; p.a.material.opacity = k; },
+  toucher(C, n) {
+    const t = this, {N, et} = C; if (N.faites.premier) { if (n === 'chat') { C.SON.ronron(); C.dire('Il dort. Il a l’air de n’avoir jamais bougé.', 3400); } else C.dire(TOILES[n].dit, 3200); return; }
+    if (!C.en('grelot')) { C.dire(TOILES[n].dit, 3200); return; } t.tinter(C, n);
+  },
+  /* on sort le grelot, on le secoue devant la toile ; le même son partout ; rien n'est dit avant le cadre vide */
+  async tinter(C, n) {
+    const t = this, {P, et, A, M} = C, p = P['t-' + n], g = P.grelot, T = TOILES[n]; if (t.occ) return; t.occ = 1; const c = p.pos.clone().addScaledVector(p.d, .40); c.y = M.max(1.18, C.X.tete().y - .30); g.g.position.copy(c); g.g.scale.setScalar(1.5); g.geste = null; C.montrer(g, true); C.SON.grelot();
+    await C.anime(.95, k => { const a = M.sin(k * 3.1416) * .55; g.g.rotation.set(M.sin(k * 41) * a, 0, M.sin(k * 47 + 1) * a); g.g.position.y = c.y + M.sin(k * 37) * .008 * a; }); C.montrer(g, false); g.g.scale.setScalar(1); if (A.P !== P) return;
+    et.suite.push(n); et.suite = et.suite.slice(-9); C.garder(); if (n !== 'chat') { C.dire(T.tinte, 2200); t.occ = 0; return; }
+    const S_ = et.suite.join(); et.suite = []; C.garder(); await C.attendre(.7); if (S_.endsWith('potager,nuit,hibou,potager,chat')) return t.rentrer(C); C.dire('Rien. Pas même une moustache.', 3200); t.occ = 0;
+  },
+  /* il revient, toile après toile */
+  async rentrer(C) {
+    const t = this, {P, A, M} = C, ok = () => A.P === P; t.occ = 1; P.yeux.g.visible = true; C.SON.miaou(.25); await C.attendre(.5);
+    for (const [i, n] of RETOUR.entries()) { const p = P['t-' + n]; C.voir(p); await C.attendre(i ? .55 : .95); if (!ok()) return; C.SON.miaou(.35 + .11 * i); await C.anime(.30, k => t.chat(p, k)); if (!ok()) return; if (i === RETOUR.length - 1) break; await C.attendre(.75); if (!ok()) return; await C.anime(.25, k => t.chat(p, 1 - k)); if (!ok()) return; }
+    C.SON.ronron(); C.employer('grelot'); C.dire('Moustache est rentré. Il a repris son grelot.', 3600); await C.attendre(2.4); if (!ok()) return; await C.rallumer('premier'); t.occ = 0;
+  },
+  tour(C, dt) { const t = this, y = C.P.yeux; if (!y || C.N.faites.premier || t.occ === 1 && y.g.visible && t.cligne < 0) return; t.cligne -= dt; const q = t.cligne; y.g.visible = q < 0 && q > -.15 || q < -.30 && q > -.42; if (q < -.42) t.cligne = 3.5 + 5 * C.M.random(); },
+  async montrer(C) {
+    const t = this, {P, A} = C, ok = () => A.P === P; if (C.N.faites.premier || t.occ) return; if (!C.a('grelot')) { C.voir(P.grelot); await C.attendre(1.3); if (!ok()) return; C.SON.grelot(); C.montrer(P.grelot, false); P.grelot.geste = null; C.prise('grelot', 1); await C.attendre(.6); } C.et.suite = [];
+    for (const n of RETOUR) { C.voir(P['t-' + n]); await C.attendre(1.25); if (!ok()) return; await t.tinter(C, n); if (!ok()) return; await C.attendre(.35); }
+  },
+};
+
+/* ------------------------------------------------------------ le dortoir : LES VEILLEUSES (chaque cordon change sa lampe et celles que le fil relie ; trois seulement doivent rester allumées) */
+const FIL = [['1', 1.75, 1.35, 'le Poisson'], ['2', 1.75, 3.60, 'le Héron'], ['3', 1.75, 6.10, 'le médaillon nu'], ['6', 6.25, 6.10, 'le Cheval'], ['5', 6.25, 3.60, 'la Grenouille'], ['4', 6.25, 1.35, 'le Canard']], VEILLE = [0, 1, 1, 0, 1, 0];
+const voisines = i => [i - 1, i, i + 1].filter(k => k >= 0 && k < 6);
+const dortoir = {
+  titre: 'Les veilleuses', objets: 1, veille: 1, lampes: {p: FIL.map(l => [l[1], 2.14, l[2]]), c: [1.55, 1.0, .5]},
+  indices: [
+    {t: 'Firmin note tout pendant sa ronde. Ce soir, il a laissé son cahier ouvert près de sa bougie, à côté de la porte.'},
+    {t: 'Il ne donne pas de noms. Mais un livre resté ouvert, des chaussures qui manquent, un médaillon où rien n’est gravé : cela se voit, d’un lit à l’autre. Et un fil court au plafond : aucune veilleuse n’est toute seule.'},
+    {t: 'Le fil du plafond, vu d’en haut. Un cordon tiré change sa lampe, et celles qui la touchent sur le fil : les éteintes s’allument, les allumées s’éteignent.', hd: 300, dessin(x, l, h) {
+      const Q = [[.22, .14], [.22, .48], [.22, .82], [.52, .82], [.52, .48], [.52, .14]].map(([a, b]) => [l * a, h * b]); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#6b5133'; x.lineWidth = 6; x.beginPath(); Q.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); x.stroke();
+      Q.forEach(([a, b], i) => { const k = i === 3, v = i === 2 || i === 4; x.beginPath(); x.arc(a, b, 28, 0, 7); x.fillStyle = v || k ? '#f0b85a' : '#e6d9bb'; x.fill(); x.strokeStyle = k ? '#8e1f1c' : '#4a3527'; x.lineWidth = k ? 8 : 5; x.stroke(); });
+      const [a, b] = Q[3]; x.strokeStyle = '#8e1f1c'; x.lineWidth = 7; x.beginPath(); x.moveTo(a + 118, b); x.lineTo(a + 48, b); x.moveTo(a + 66, b - 16); x.lineTo(a + 46, b); x.lineTo(a + 66, b + 16); x.stroke(); ecrire(x, 'celui-ci', a + 190, b + 11, 32); ecrire(x, 'et ses deux voisines', a + 176, h * .48 + 11, 32); }},
+  ],
+  reponse: 'Trois veilleuses restent allumées : le Héron, la Grenouille et le médaillon nu. En partant du noir, on tire le Poisson, le Héron, le médaillon nu et le Cheval, puis la cloche près de la porte.',
+  explication: 'Le Héron n’a pas fini sa page : son livre est ouvert sur son lit. La Grenouille est dehors : devant son coffre, il n’y a pas de bottes. Le nouveau n’a pas encore choisi sa bête : rien n’est gravé sur son médaillon. Les trois autres dorment. Et comme chaque cordon change aussi les lampes voisines, il en faut quatre pour n’en laisser que trois.',
+  entrer(C) {
+    const {P, et, N, A, THREE, X, M} = C, t = this, J = A.J, V = (...a) => new THREE.Vector3(...a), B3 = (a, b, c, d, e, f) => new THREE.Box3(V(a, b, c), V(d, e, f)), fini = !!N.faites.dortoir; et.l ||= fini ? [...VEILLE] : [0, 0, 0, 0, 0, 0]; t.k = et.l.map(Number); t.occ = 0; t.C = C;
+    if (!J.lueurs9) { J.lueurs9 = X.faces(FIL.map(l => [l[1], 2.145, l[2], 1, 1]), X.M_LUEUR.clone()); J.lueurs9.material.uniforms.t = X.temps; J.grp.add(J.lueurs9); }
+    for (const [i, [n, x]] of FIL.entries()) { const v = P['verre-' + n], p = P['cordon-' + n]; if (!v.feu) { v.feu = new THREE.Mesh(v.m.geometry, new THREE.MeshBasicMaterial({color: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false})); v.feu.renderOrder = 2; v.g.add(v.feu); } v.geste = null;
+      const mont = q => { q.g.position.y = q.pos.y - (q.val || 0); }; Object.assign(p, {geste: 'tirer', axe: V(0, -1, 0), min: 0, max: .085, val: 0, arme: 0, large: 1, ecart: 1.0, recul: 1.15, mire: V(x, 1.56, p.pos.z), zone: B3(-.06, -.64, -.06, .06, -.44, .06), si: () => !t.occ, montre: mont, pendant: q => { if (q.val > .058 && !q.arme) { q.arme = 1; t.tirer(C, i); } }, lache: q => t.remonte(C, q), tape: async q => { if (q.va) return; q.va = 1; const a = q.val || 0; await C.anime(.14, k => { q.val = a + (.075 - a) * k; mont(q); }); t.tirer(C, i); await t.remonte(C, q); q.va = 0; }}); mont(p); }
+    const c = P.cloche; Object.assign(c, {geste: 'tirer', axe: V(0, -1, 0), min: 0, max: .05, val: 0, arme: 0, large: 1, ecart: 1.0, recul: 1.15, mire: V(c.pos.x, 1.52, c.pos.z), zone: B3(-.06, -.50, -.06, .06, 0, .06), si: () => !t.occ, montre: q => { q.g.position.y = q.pos.y - q.val * .2; q.g.rotation.x = -q.val * 3; }, pendant: q => { if (q.val > .032 && !q.arme) { q.arme = 1; t.sonner(C); } }, lache: q => { q.val = 0; q.arme = 0; q.g.position.y = q.pos.y; if (!t.occ) q.g.rotation.x = 0; }, tape: () => t.sonner(C)});
+    Object.assign(P.cahier, {geste: 'presser', large: 1, ecart: .72, recul: .8, si: () => !t.occ, tape: () => C.lire({titre: 'Le cahier de ronde', c: 35, main: 1, texte: '« Dix heures du soir.\nL’un finit sa page. Il la finit toujours au petit jour.\nL’un est sorti malgré la pluie, et ses bottes avec lui.\nLe dernier est arrivé ce matin. Il n’a pas encore choisi sa bête. Il m’a dit trois fois qu’il n’avait pas peur du noir.\nÀ ces trois-là, je laisse la lumière. Les autres dorment mieux sans.\nPuis je sonne, tout doucement. »'})});
+    const b = P['bottes-5']; b.d = V(-1, 0, 0); b.ecart = 1.35; b.recul = 1.5; b.mire = V(b.pos.x, .18, b.pos.z); C.montrer(b, fini); t.peindre(C); C.veilleuse();
+  },
+  remonte(C, q) { const a = q.val || 0; q.arme = 0; return C.anime(.22, k => { q.val = a * (1 - k); q.montre(q); }); },
+  tirer(C, i) { const t = this, {et, P} = C; C.SON.cran(); et.l = et.l.map((v, k) => voisines(i).includes(k) ? 1 - v : v); C.garder(); C.apres(.12, () => C.SON.allume()); for (const k of voisines(i)) if (k !== i) { const q = P['cordon-' + FIL[k][0]]; if (!q.va) { q.va = 1; C.apres(.14, () => C.anime(.34, a => { q.g.position.y = q.pos.y - .018 * C.M.sin(a * 3.1416); }).then(() => { q.va = 0; q.g.position.y = q.pos.y; })); } } },
+  /* les lampes montent et baissent doucement vers ce qu'elles doivent être */
+  peindre(C) { const t = this, L = C.lampes(), w = C.A.J.lueurs9, q = w.geometry.attributes.t2, T = C.A.T; t.k.forEach((k, i) => { const v = C.P['verre-' + FIL[i][0]], s = k * (.95 + .03 * C.M.sin(T * 7.3 + i * 2) + .02 * C.M.sin(T * 12.1 + i)); L.i.value[i] = s; v.feu.visible = k > .01; v.feu.material.color.setRGB(.95 * s, .66 * s, .36 * s); q.array[i * 2] = q.array[i * 2 + 1] = k > .01 ? .95 * k : 0; }); q.needsUpdate = true; },
+  tour(C, dt) { const t = this; if (!C.et.l) return; C.et.l.forEach((v, i) => { const e = v - t.k[i]; t.k[i] = C.M.abs(e) < .004 ? v : t.k[i] + e * (1 - C.M.exp(-dt * 7)); }); t.peindre(C); },
+  tinte(C) { const c = C.P.cloche, {M} = C; for (let i = 0; i < 5; i++) for (const [f, d, v] of [[932, 2.6, .17], [1871, 1.5, .07], [2790, .8, .035]]) C.cloche(f, d, v * M.pow(.74, i), .05 + i * .34); return new Promise(r => C.glisse(2.4, k => { c.g.rotation.x = -M.sin(k * 2.4 * 9.24) * .34 * M.exp(-k * 2.9); }, r)); },
+  /* rien n'est dit avant la cloche */
+  async sonner(C) {
+    const t = this, {P, et, A, N, M} = C, ok = () => A.P === P; if (t.occ) return; t.occ = 1; await t.tinte(C); P.cloche.g.rotation.x = 0; if (!ok()) return; if (N.faites.dortoir) { C.dire('Quelqu’un se retourne dans son lit. Doucement…', 3000); t.occ = 0; return; }
+    if (et.l.join() === VEILLE.join()) return t.dormir(C);
+    if (!et.l.some(Boolean)) { C.dire('Il fait noir. Trop noir : quelqu’un renifle.', 3600); t.occ = 0; return; }
+    C.dire('On tousse, on chuchote : personne ne dort. Et la cloche a secoué le fil.', 4600); for (let i = 0; i < 6; i++) if (et.l[i]) { et.l[i] = 0; C.SON.cran(); await C.attendre(.26); if (!ok()) return; } C.garder(); t.occ = 0;
+  },
+  async dormir(C) {
+    const t = this, {P, A, M} = C, ok = () => A.P === P, b = P['bottes-5']; C.SON.souffle(); C.dire('Plus un bruit. Ils dorment.', 3000); await C.attendre(1.5); if (!ok()) return; C.SON.souffle(); await C.attendre(1.5); if (!ok()) return; C.SON.grince(); await C.attendre(.9); if (!ok()) return; C.dire('La porte grince. Des pas mouillés.', 3000);
+    for (let i = 0; i < 7; i++) C.son(.16, (q, n) => (n * .8 * M.exp(-q * 34) + n * .5 * M.exp(-M.pow((q - .07) * 42, 2)) + M.sin(q * 88 * 6.28) * M.exp(-q * 40) * .8), {f: 1500, v: .30 + .05 * i, dans: i * .36}); await C.attendre(1.2); if (!ok()) return; C.voir(b); await C.attendre(1.5); if (!ok()) return; C.SON.bloque(); C.montrer(b, true); await C.attendre(.35); C.SON.bloque(); C.dire('La Grenouille est rentrée. Ses bottes aussi.', 3800); await C.attendre(2.8); if (!ok()) return; await C.rallumer('dortoir'); t.occ = 0;
+  },
+  async montrer(C) {
+    const t = this, {P, A, et} = C, ok = () => A.P === P; if (C.N.faites.dortoir || t.occ) return; C.voir(P.cahier); await C.attendre(1.6); if (!ok()) return; let m = null; for (let s = 0; s < 64; s++) { const l = [...et.l]; let n = 0; for (let i = 0; i < 6; i++) if (s >> i & 1) { n++; for (const k of voisines(i)) l[k] = 1 - l[k]; } if (l.join() === VEILLE.join() && (!m || n < m.length)) m = [0, 1, 2, 3, 4, 5].filter(i => s >> i & 1); }
+    for (const i of m) { const p = P['cordon-' + FIL[i][0]]; C.voir(p); await C.attendre(1.3); if (!ok()) return; C.dire('On tire ' + FIL[i][3] + '.', 2200); p.tape(p); await C.attendre(1.1); if (!ok()) return; } C.voir(P.cloche); await C.attendre(1.4); if (ok()) t.sonner(C);
+  },
+};
+
 export const SALLES = {passage, grenier, comete1, dehors, serre,
-  moulin, comete2, hall, dortoir: {enCours: 1}};
+  moulin, comete2, hall, premier, dortoir, comete: {enCours: 1}};
