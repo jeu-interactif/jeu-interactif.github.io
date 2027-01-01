@@ -101,6 +101,7 @@ export const AIDES = {
     },
   },
   hall: {
+    pres9: [5, 2.2, 14], court9: 'la grande horloge',
     but: 'La grande horloge du hall est muette depuis des années. Firmin l’a fermée lui-même, avec trois petites clés, et il les a cachées dans le château. Il attend quelqu’un d’assez curieux pour la remettre en route.',
     etapes: C => { const K = ['flocon', 'eclair', 'lune'], o = C.et.ouv || {}; return [['Trouver les trois petites clés', K.every(k => C.a('cle-' + k))], ['Ouvrir les trois serrures', K.every(k => o[k])], ['Tourner les deux disques au bon endroit'], ['Lancer le balancier']]; },
     gain: 'l’horloge repart, et dehors le temps change avec elle',
@@ -110,6 +111,15 @@ export const AIDES = {
       const {et} = C, t = A_(C); if (et.fait || t.suite || t.fetant || t.bat) return null; const S = D.COINS.map(q => q[0]).filter(s => !et.ouv[s]); if (S.length) { const s = S.find(s => C.a('cle-' + s)); if (s) return {p: ['serrure-' + s], t: 'Une clé de la sacoche va ici', r: 20 + S.length}; const [v, d] = {flocon: ['couloir', 'La première clé : derrière la tapisserie du couloir'], lune: ['premier', 'Une petite clé attend au grenier'], eclair: ['dehors', 'Une petite clé dort au fond du puits']}[S.includes('flocon') ? 'flocon' : S[0]]; return {va: v, t: d, r: 30 + S.length}; }
       if (et.t !== 0) return {p: ['mob-temps'], t: 'Ce jour-là, il faisait soleil : le soleil sous la bougie', r: 8}; if (et.h !== 5) return {p: ['mob-heures'], t: 'Le VII devant la queue de la comète', r: 6}; return {p: ['mob-balancier'], t: 'Lancez le balancier', r: 1};
     },
+  },
+  derniere: {
+    but: 'Vous les avez toutes rallumées. Merci. Mais quand le vent a tout soufflé, les plaques de mon porte-bougies sont tombées, et je ne sais plus quelle flamme vient de quelle pièce. Rendez à chacune la sienne, et nous allumerons la dernière. F.',
+    etapes: C => [['Pendre les huit plaques, chacune sous sa flamme', !!C.et.o && C.et.o.every(v => v < 10)], ['Prendre une allumette, au bout de l’auge', C.et.all], ['Allumer la grande bougie, tout en haut']],
+    gain: 'la nuit, le château, et toutes ses fenêtres allumées',
+    pres9: [6.9, 12.2, 2.2], court9: 'le porte-bougies',
+    cles: P => Object.keys(P).filter(n => /^plaque-\d$/.test(n) && P[n].geste === 'porter').concat('boite'),
+    indices: [{t: 'Deux plaques sont restées pendues. Regardez leurs flammes, et rappelez-vous ce qui s’est passé dans ces deux pièces.'}, {t: 'Une flamme prend les manières de sa pièce. Approchez la main de chacune : elle réagit. Laquelle dort ? Laquelle a un secret ? Laquelle a trois visages ?'}],
+    guide(C, lu) { const t = A_(C), {et, A, P} = C; if (t.occ || C.N.faites.derniere || t.attend(C.N)) return null; const h = main(C); if (h === P.allumette) return {p: ['flamme-10'], t: 'La grande, tout en haut', r: 1}; const F = k => et.o[k] !== k, L = [...Array(10).keys()].filter(F); if (h && h.k != null) return F(h.k) ? {p: ['flamme-' + h.k], t: 'Sa flamme est celle-ci', r: 2 * L.length} : {p: ['auge'], t: 'Reposez-la', r: 2 * L.length + 1}; if (!L.length) return {p: ['boite'], t: 'Prenez une allumette', r: 2}; const k = L.find(q => et.o[q] >= 10) ?? L[0]; void lu; void A; return {p: ['plaque-' + k], t: et.o[k] < 10 ? 'Celle-ci n’est pas chez elle' : 'Prenez cette plaque', r: 2 * L.length + 1}; },
   },
   premier: {
     but: 'Moustache, le chat du tableau, est sorti de son cadre. Depuis, il se promène de toile en toile et met des pattes partout. Il faut le ramener chez lui.',

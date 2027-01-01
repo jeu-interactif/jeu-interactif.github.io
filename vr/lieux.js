@@ -5,7 +5,7 @@
    L'arrivée se fait devant la porte d'en face : celle du lieu d'arrivée qui ramène ici. */
 export const NIVEAUX = ['Dehors', 'Rez-de-chaussée', 'Premier étage', 'Sous les toits'];
 export const LIEUX = {
-  hall: {nom: 'Le hall', niv: 1, sons: ['a:horloge:.35', 'a:bois:.4'], liens: [[4, 10.5, 0, 'couloir'], [2, 13.8, 0, 'galerie'], [3, 5.05, 0, 'dehors'], [1, 4.5, 4, 'palier'], [4, 7, 4, 'premier']]},
+  hall: {nom: 'Le hall', niv: 1, sons: ['a:horloge:.35', 'a:bois:.4'], liens: [[4, 10.5, 0, 'couloir'], [2, 13.8, 0, 'galerie'], [3, 5.05, 0, 'dehors'], [2, 1.35, 4, 'palier'], [4, 7, 4, 'premier']]},
   couloir: {nom: 'Le couloir des portraits', niv: 1, sons: ['a:bois:.5', 'a:lointain:.4'], liens: [[1, 1.5, 0, 'hall'], [4, 4.5, 0, 'refectoire'], [2, 5, 0, 'commune'], [4, 12.5, 0, 'comete'], [2, 7.5, 0, 'passage']]},
   galerie: {nom: 'La galerie est', niv: 1, sons: ['a:bois:.4'], liens: [[3, 1.5, 0, 'hall'], [1, 2, 0, 'classe'], [4, 2.5, 0, 'bureau']]},
   refectoire: {nom: 'Le réfectoire', niv: 1, sons: ['a:vaisselle:.35'], liens: [[3, 4.5, 0, 'couloir']]},
