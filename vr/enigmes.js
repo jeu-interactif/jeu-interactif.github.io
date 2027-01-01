@@ -1,11 +1,11 @@
 /* LES ÉNIGMES DU CHÂTEAU (01/01/2027, Luc : « que tu prépares les énigmes que tu as évoquées. Puis quand on rentre dans une pièce qui a une énigme, ça nous prévient qu'il y a une énigme »).
    Les objets (pierres, clés, anneaux…) sont fabriqués par outils/blender/vr/objets_vr.py : p/<lieu>/objets.json + objets.bin.gz + objets.webp.
    On les vise (à la main : 2 m ; à l'écran : le doigt ou la souris), on les prend, on les tourne, on les tire, on les pousse. Se promener reste libre, toujours. */
-import { SALLES, OBJETS } from './salles.js?v=11';
+import { SALLES, OBJETS, brancher } from './salles.js?v=12';
 
 export function creerEnigmes(X) {
   const {THREE, S, cam, joueur, E, G, MAINS} = X, M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), liss = (a, b, v) => { const t = borne((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-  const CLE = 'chateau-vr.enigmes', N = (() => { try { return JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { return {}; } })(); N.sac ||= []; N.faites ||= {}; N.ind ||= {}; N.vues ||= {}; N.et ||= {};
+  const CLE = 'chateau-vr.enigmes', N = (() => { try { return JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { return {}; } })(); N.sac ||= []; N.faites ||= {}; N.ind ||= {}; N.vues ||= {}; N.et ||= {}; brancher(N);
   const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(N)); } catch (e) { /* tant pis */ } };
   const A = {salle: null, P: {}, J: null, id: null, tenu: null, sur: null, T: 0, suite: [], regarder: null};   /* la pièce où l'on est : sa règle du jeu, ses objets, ce qu'on tient */
   const prete = id => SALLES[id] && !SALLES[id].enCours;
@@ -23,6 +23,10 @@ export function creerEnigmes(X) {
     metal: () => { cloche(2100, .5, .07); cloche(3170, .35, .05, .05); },
     cran: () => son(.07, t => (M.sin(t * 2300 * 6.28) * .4 + M.sin(t * 760 * 6.28) * .6) * M.exp(-t * 95), {v: .5}),
     bloque: () => son(.16, (t, b) => M.sin(t * 240 * 6.28) * M.exp(-t * 42) * .7 + b * .2 * M.exp(-t * 70), {f: 1400, v: .6}),
+    allume: () => { son(.5, (t, b) => b * (M.exp(-t * 26) * .9 + .35 * M.exp(-t * 5) * (.6 + .4 * M.sin(t * 70))), {type: 'bandpass', f: 3400, q: .6, v: .6}); son(.5, (t, b) => b * M.sin(M.min(1, t / .5) * 3.14) * .5, {f: 700, v: .5, dans: .14}); },
+    drap: () => son(1.3, (t, b) => b * M.sin(M.min(1, t / 1.3) * 3.14) * (.55 + .45 * M.sin(t * 21 + M.sin(t * 13) * 2)) * .8, {type: 'bandpass', f: 1500, q: .5, v: .7}),
+    grince: () => son(.8, (t, b) => (M.sin(t * (210 + 90 * M.sin(t * 7)) * 6.28) * .3 + b * .12) * M.sin(M.min(1, t / .8) * 3.14), {type: 'bandpass', f: 900, q: 1.4, v: .5}),
+    serrure: () => { son(.09, t => M.sin(t * 900 * 6.28) * M.exp(-t * 60), {v: .5}); son(.16, t => (M.sin(t * 420 * 6.28) + .5 * M.sin(t * 1330 * 6.28)) * M.exp(-t * 34), {v: .6, dans: .22}); },
     souffle: () => son(.9, (t, b) => b * M.sin(M.min(1, t / .9) * 3.14) * .8, {type: 'bandpass', f: 700, q: .9, v: .6}),
   };
   let air = null; const courant = f => { const ac = X.son(); if (!ac) return; if (!air) { if (f < .02) return; const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), D = b.getChannelData(0); let l = 0; for (let i = 0; i < D.length; i++) { l = l * .92 + (M.random() * 2 - 1) * .08; D[i] = l * 3.5; } const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; q.type = 'bandpass'; q.Q.value = 2.2; g.gain.value = 0; s.connect(q).connect(g).connect(ac.destination); s.start(); air = {q, g, ac}; } air.g.gain.setTargetAtTime(f * .55 * G.volume * G.bruits, air.ac.currentTime, .12); air.q.frequency.setTargetAtTime(380 + 900 * f, air.ac.currentTime, .15); };
@@ -33,7 +37,7 @@ export function creerEnigmes(X) {
     for (const p of O.parts) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(B, p.p[0], p.p[1]), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(B, p.uv[0], p.uv[1]), 2, true)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(B, p.i[0], p.i[1]), 1)); g.computeBoundingSphere(); g.computeBoundingBox();
       const su = {value: 0}, m = new THREE.Mesh(g, X.eclaircir(new THREE.MeshBasicMaterial({map, toneMapped: false}), 0, null, ne, su)), G_ = new THREE.Group(); G_.position.set(...p.pivot); G_.add(m); J.grp.add(G_); P[p.n] = {n: p.n, g: G_, m, su, pos: V3(...p.pivot), d: p.d ? V3(...p.d) : P[p.de]?.d || null, bo: g.boundingBox, q: p, vu: true}; }
     const ds = Object.values(P).filter(p => p.d); for (const p of Object.values(P)) if (!p.d) p.d = (ds.sort((a, b) => a.pos.distanceTo(p.pos) - b.pos.distanceTo(p.pos))[0]?.d || V3(0, 1, 0)).clone();   /* une petite chose posée sur une autre regarde du même côté qu'elle */
-    (J.jeter ||= []).push(map, ne); J.objets = P;
+    (J.jeter ||= []).push(map, ne); J.objets = P; if (O.durs?.length) { J.durs = (J.durs || []).concat(O.durs); const g = J.pas, r = g.r, m = .24; for (const q of O.durs) for (let y = 0; y < g.ny; y++) for (let x = 0; x < g.nx; x++) { const X0 = (g.x0 || 0) + (x + .5) * r, Z0 = (g.z0 || 0) + (y + .5) * r; if (X0 > q[0] - m && X0 < q[2] + m && Z0 > q[1] - m && Z0 < q[3] + m) for (const c of J.couches) { const k = y * g.nx + x, h = c[k] / 100 - (g.bas ?? 1); if (c[k] && h > q[4] - .3 && h < q[5]) c[k] = 0; } } }   /* une table neuve : on ne marche plus à sa place */
   }
   const montrer = (p, oui) => { p.vu = oui; p.g.visible = oui; };
   const pas = (p, k) => p.g.position.copy(p.pos).addScaledVector(p.d, k);   /* le long de sa direction : 0 = comme fabriqué */
@@ -47,18 +51,20 @@ export function creerEnigmes(X) {
   const actif = p => p.vu && p.geste && (!p.si || p.si());
   function viser(o, d, loin, main) {
     if (!A.salle) return null; let m = null, dm = loin; const L = Object.values(A.P).filter(actif); if (!L.length) return null;
-    if (main) for (const p of L) { p.m.updateWorldMatrix(true, false); boite.copy(p.bo).applyMatrix4(p.m.matrixWorld); const k = M.min(boite.distanceToPoint(main), boite.distanceToPoint(tmp.copy(main).addScaledVector(d, .22))); if (k < .07 && k - 1 < dm) { dm = k - 1; m = p; } } if (m) return {p: m, pres: true, pt: main.clone()};
+    if (main) for (const p of L) { if (p.zone) boite.copy(p.zone).translate(p.g.position); else { p.m.updateWorldMatrix(true, false); boite.copy(p.bo).applyMatrix4(p.m.matrixWorld); } const k = M.min(boite.distanceToPoint(main), boite.distanceToPoint(tmp.copy(main).addScaledVector(d, .22))); if (k < .07 && k - 1 < dm) { dm = k - 1; m = p; } } if (m) return {p: m, pres: true, pt: main.clone()};
     ray.set(o, d); ray.far = loin; for (const p of L) { const h = ray.intersectObject(p.m, false)[0]; if (h && h.distance < dm) { dm = h.distance; m = {p, pt: h.point, dist: h.distance}; } }
+    if (!m) for (const p of L) { if (!p.zone) continue; boite.copy(p.zone).translate(p.g.position); if (!ray.ray.intersectBox(boite, tmp)) continue; const h = tmp.distanceTo(o); if (h < dm) { dm = h; m = {p, pt: tmp.clone(), dist: h}; } }   /* une chose fine (un fil de fer) : on la prend dans la place qu'elle occupe */
     if (!m) { let c = .045; for (const p of L) { if (!p.large) continue; p.m.getWorldPosition(tmp); const t = tmp2.copy(tmp).sub(o).dot(d); if (t < .1 || t > loin) continue; const e = tmp2.copy(o).addScaledVector(d, t).distanceTo(tmp); if (e / t < c) { c = e / t; m = {p, pt: tmp.clone(), dist: t}; } } }   /* une petite chose : on la vise à peu près */
     return m;
   }
   /* l'angle autour d'un axe, l'avancée le long d'un axe : d'après la main (tout près) ou d'après ce qu'elle vise */
   const rep = p => { const a = p.axe.clone().normalize(), u = M.abs(a.y) < .9 ? V3(0, 1, 0).cross(a).normalize() : V3(1, 0, 0), v = a.clone().cross(u); return {a, u, v, c: p.centre ? p.centre.clone() : p.pos.clone()}; };
-  const ou = (c, t) => { const {a, u, v, c: o} = t.r; let q; if (t.pres) q = c.main.clone(); else { const k = c.d.dot(a); if (M.abs(k) > .12) { const l = o.clone().sub(c.o).dot(a) / k; q = l > 0 ? c.o.clone().addScaledVector(c.d, M.min(l, 6)) : null; } if (!q) q = c.o.clone().addScaledVector(c.d, o.distanceTo(c.o)); } q.sub(o); return M.atan2(q.dot(v), q.dot(u)); };
+  const ou = (c, t) => { const {a, u, v, c: o} = t.r; let q; if (t.p.plateau) { const w = t.cote ||= V3(-(o.z - c.o.z), 0, o.x - c.o.x).normalize(), l = tmp2.copy(o).sub(t.pres ? X.tete() : c.o).length(); q = t.pres ? c.main.clone() : c.o.clone().addScaledVector(c.d, l); return q.sub(o).dot(w) / (t.p.plateau * (t.pres ? .6 : 1)); }   /* un plateau : de gauche à droite, comme un tour de potier */
+    if (t.pres) q = c.main.clone(); else { const k = c.d.dot(a); if (M.abs(k) > .12) { const l = o.clone().sub(c.o).dot(a) / k; q = l > 0 ? c.o.clone().addScaledVector(c.d, M.min(l, 6)) : null; } if (!q) q = c.o.clone().addScaledVector(c.d, o.distanceTo(c.o)); } q.sub(o); return M.atan2(q.dot(v), q.dot(u)); };
   const loin_ = (c, t) => { const {a, c: o} = t.r; if (t.pres) return c.main.clone().sub(o).dot(a); const w = o.clone().sub(c.o), b = a.dot(c.d), e = 1 - b * b; return e < .02 ? c.d.y * 2 : (b * w.dot(c.d) - w.dot(a)) / e; };
   function prendre(c, v) {   /* c : {o, d, main (ou null), vib} ; v : ce qu'on vise */
     const p = v.p, t = {p, pres: v.pres, c, bouge: 0, t: performance.now()}; c.vib?.(.35, 18);
-    if (p.geste === 'tourner') { t.r = rep(p); t.a = ou(c, t); } else if (p.geste === 'tirer') { t.r = rep(p); t.a = loin_(c, t); t.v0 = p.val || 0; } else if (p.geste === 'presser') p.quand?.(p, c);
+    if (p.geste === 'tourner') { t.r = rep(p); if (p.plateau && t.pres) { const h = X.tete(); t.cote = V3(-(t.r.c.z - h.z), 0, t.r.c.x - h.x).normalize(); } t.a = ou(c, t); } else if (p.geste === 'tirer') { t.r = rep(p); t.a = loin_(c, t); t.v0 = p.val || 0; } else if (p.geste === 'presser') p.quand?.(p, c);
     A.tenu = t; return t;
   }
   function bouger(c) {
@@ -93,8 +99,8 @@ export function creerEnigmes(X) {
   const ecran = X.bougeoir(); ecran.g.visible = false; cam.add(ecran.g); const repos = V3(-.20, -.27, -.52), vise = V3(), bo = V3(), pen = V3();
   const B = {vers: null, f: 0, mort: 0}; function bougie(dt) {
     const s = A.salle, vr = E.enVR && MAINS.find(m => m.src && m.bougeoir), b = vr ? vr.bougeoir : ecran; ecran.g.visible = !E.enVR && !!s?.bougie && !!E.piece; if (ecran.g.visible) { const p = B.vers; vise.copy(repos); if (innerWidth < innerHeight) vise.set(-.11, -.30, -.52); if (p && p.pos.distanceTo(X.tete()) < 2.1) { cam.worldToLocal(vise.copy(p.pos).addScaledVector(p.d, .15).add(tmp.set(-M.cos(E.yaw) * .17, -.15, M.sin(E.yaw) * .17))); } ecran.g.position.lerp(vise, 1 - M.exp(-dt * 5)); ecran.g.quaternion.setFromEuler(new THREE.Euler(-E.pitch, 0, 0)); }
-    const la = vr || ecran.g.visible; if (!la) { X.BO.i.value = 0; if (air) courant(0); return; } b.g.localToWorld(bo.set(0, .135, 0)); X.BO.p.value.copy(bo); pen.set(0, 0, 0); let f = 0; if (s?.air) f = s.air(bo, pen, A) || 0;
-    const t = A.T, v = M.sin(t * 9.1) * .5 + M.sin(t * 14.7 + 1) * .3 + M.sin(t * 23 + 2) * .2, h = .05 + .5 * M.min(1, M.abs(f)); pen.x += v * h * .10; pen.z += M.cos(t * 11.3) * h * .08; B.mort = M.max(0, B.mort - dt); const vie = B.mort > 0 ? liss(.5, 0, B.mort) * .9 + .1 * (B.mort < .5) : 1; b.pen.value.lerp(pen, 1 - M.exp(-dt * 9)); b.vie.value = vie * (1 - .22 * M.min(1, M.abs(f))); X.BO.i.value = (s?.bougie ? 1 : 0) * vie * (1 + v * (.05 + .10 * M.abs(f)) - .22 * M.min(1, M.abs(f))); courant(M.min(1, M.abs(f)) * (vie > .5 ? 1 : 0));
+    const q = s?.lumiere?.(C_, dt); if (q) { X.BO.p.value.copy(q.p); X.BO.i.value = q.i; } if (!vr && !ecran.g.visible) { if (!q) X.BO.i.value = 0; if (air) courant(0); return; }   /* une bougie posée dans la pièce (lumiere) passe avant celle qu'on porte */ b.g.localToWorld(bo.set(0, .135, 0)); if (!q) X.BO.p.value.copy(bo); pen.set(0, 0, 0); let f = 0; if (s?.air) f = s.air(bo, pen, A) || 0;
+    const t = A.T, v = M.sin(t * 9.1) * .5 + M.sin(t * 14.7 + 1) * .3 + M.sin(t * 23 + 2) * .2, h = .05 + .5 * M.min(1, M.abs(f)); pen.x += v * h * .10; pen.z += M.cos(t * 11.3) * h * .08; B.mort = M.max(0, B.mort - dt); const vie = B.mort > 0 ? liss(.5, 0, B.mort) * .9 + .1 * (B.mort < .5) : 1; b.pen.value.lerp(pen, 1 - M.exp(-dt * 9)); b.vie.value = vie * (1 - .22 * M.min(1, M.abs(f))); if (!q) X.BO.i.value = (s?.bougie ? 1 : 0) * vie * (1 + v * (.05 + .10 * M.abs(f)) - .22 * M.min(1, M.abs(f))); courant(M.min(1, M.abs(f)) * (vie > .5 ? 1 : 0));
   }
 
   /* ------------------------------------------------------------ entrer, sortir, le temps qui passe */
@@ -106,7 +112,7 @@ export function creerEnigmes(X) {
     bougie(dt); A.salle?.tour?.(C_, dt); for (const p of Object.values(A.P)) { const b = p === A.sur || p === A.tenu?.p ? .75 + .25 * M.sin(A.T * 5) : p.appel ? .25 + .2 * M.sin(A.T * 2.4) : 0; p.su.value += (b - p.su.value) * M.min(1, dt * 10); }
     if (A.regarder && !E.enVR) { const r = A.regarder; r.t += dt; const k = 1 - M.exp(-dt * 6); let d = r.yaw - E.yaw; d -= M.round(d / (2 * M.PI)) * 2 * M.PI; E.yaw += d * k; E.pitch += (r.pitch - E.pitch) * k; if (r.t > 1.1) A.regarder = null; }
   }
-  const C_ = {THREE, A, N, B, E, G, V3, M, borne, liss, S, SON, X, get P() { return A.P; }, get et() { return A.et; }, garder, montrer, pas, glisse, apres, anime, attendre, gagner, prise, versSac, lire, voir: p => { if (!E.enVR) approcher(p); }, a: a_, crante, regler, dire: X.dire, son, cloche};
+  const C_ = {THREE, A, N, B, E, G, V3, M, borne, liss, S, SON, X, get P() { return A.P; }, get et() { return A.et; }, garder, montrer, pas, glisse, apres, anime, attendre, gagner, prise, versSac, lire, voir: p => { if (!E.enVR) approcher(p); }, a: a_, crante, regler, dire: X.dire, son, cloche, majSac};
 
   /* ------------------------------------------------------------ dans le casque */
   const ctx = (m, o, d) => ({o: o.clone(), d: d.clone(), main: o.clone(), vib: (f, ms) => X.vibrer(m, f, ms)});
@@ -140,6 +146,6 @@ export function creerEnigmes(X) {
     L.push({titre: 'Les énigmes du château', textes: ids.map(k => N.faites[k] ? `✓ ${SALLES[k].titre} (${nomSalle(k)})` : N.vues[k] ? `✦ ${SALLES[k].titre} (${nomSalle(k)})` : '✦ Une énigme que vous n’avez pas encore trouvée').concat(Object.values(SALLES).some(s => s.enCours) ? ['D’autres se préparent.'] : []), serre: 1}); if (!id) L.unshift({titre: 'Ici, pas d’énigme', textes: ['Quand une pièce en cache une, le ruban vous le dit en entrant.']});
     return L;
   }
-  function presser(k) { const [a, b] = k.split('='); if (a === 'indice') { N.ind[A.id] = (N.ind[A.id] || 0) + 1; SON.papier(); } else if (a === 'solution') N.ind[A.id] = SALLES[A.id].indices.length + 1; else if (a === 'compris') { X.menu(false); return; } else if (a === 'montrer') { X.menu(false); A.salle?.montrer?.(C_); return; } else if (a === 'revoir') { X.menu(false); const o = OBJETS[b]; lire({titre: o.nom, texte: o.texte, dessin: o.dessin, hd: o.hd, main: o.main, c: o.c}); return; } else if (a === 'refaire') { delete N.faites[b]; N.et[b] = {}; N.ind[b] = 0; N.sac = N.sac.filter(n => OBJETS[n].de !== b); garder(); X.menu(false); if (A.id === b) arriver(b, A.J); return; } garder(); X.majMenu(); }
+  function presser(k) { const [a, b] = k.split('='); if (a === 'indice') { N.ind[A.id] = (N.ind[A.id] || 0) + 1; SON.papier(); } else if (a === 'solution') N.ind[A.id] = SALLES[A.id].indices.length + 1; else if (a === 'compris') { X.menu(false); return; } else if (a === 'montrer') { X.menu(false); A.salle?.montrer?.(C_); return; } else if (a === 'revoir') { X.menu(false); const o = OBJETS[b]; lire({titre: o.nom, texte: o.texte, dessin: o.dessin, hd: o.hd, main: o.main, c: o.c}); return; } else if (a === 'refaire') { delete N.faites[b]; N.ind[b] = 0; for (const q of [b, ...(SALLES[b].avec || [])]) { N.et[q] = {}; N.sac = N.sac.filter(n => OBJETS[n].de !== q); } garder(); X.menu(false); if (A.id === b) arriver(b, A.J); return; } garder(); X.majMenu(); }
   return {preparer, arriver, annonce, sonner: id => { if (prete(id) && SALLES[id].titre && !N.faites[id]) SON.annonce(); }, tour, mainVR, gachette, gachetteFin, surVR, bas, toucher, survol, tire, haut: lacher, fermer, lignes, presser, majSac, SON, A, N, C: C_, get lu() { return PAP.ouvert; }, marque: id => !prete(id) || !SALLES[id].titre ? '' : N.faites[id] ? ' ✓' : N.vues[id] ? ' ✦' : ''};
 }
