@@ -1,11 +1,11 @@
 /* LES ÉNIGMES DU CHÂTEAU (01/01/2027, Luc : « que tu prépares les énigmes que tu as évoquées. Puis quand on rentre dans une pièce qui a une énigme, ça nous prévient qu'il y a une énigme »).
    Les objets (pierres, clés, anneaux…) sont fabriqués par outils/blender/vr/objets_vr.py : p/<lieu>/objets.json + objets.bin.gz + objets.webp.
    On les vise (à la main : 2 m ; à l'écran : le doigt ou la souris), on les prend, on les tourne, on les tire, on les pousse. Se promener reste libre, toujours. */
-import { SALLES, OBJETS, brancher } from './salles.js?v=14';
+import { SALLES, OBJETS, brancher } from './salles.js?v=15';
 
 export function creerEnigmes(X) {
   const {THREE, S, cam, joueur, E, G, MAINS} = X, M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), liss = (a, b, v) => { const t = borne((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-  const CLE = 'chateau-vr.enigmes', N = (() => { try { return JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { return {}; } })(); N.sac ||= []; N.faites ||= {}; N.ind ||= {}; N.vues ||= {}; N.et ||= {}; brancher(N);
+  const CLE = 'chateau-vr.enigmes', N = (() => { try { return JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { return {}; } })(); N.sac ||= []; N.faites ||= {}; N.ind ||= {}; N.vues ||= {}; N.et ||= {}; N.mis ||= {}; brancher(N);
   const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(N)); } catch (e) { /* tant pis */ } };
   const A = {salle: null, P: {}, J: null, id: null, tenu: null, sur: null, T: 0, suite: [], regarder: null};   /* la pièce où l'on est : sa règle du jeu, ses objets, ce qu'on tient */
   const prete = id => SALLES[id] && !SALLES[id].enCours;
@@ -30,6 +30,11 @@ export function creerEnigmes(X) {
     souffle: () => son(.9, (t, b) => b * M.sin(M.min(1, t / .9) * 3.14) * .8, {type: 'bandpass', f: 700, q: .9, v: .6}),
   };
   let air = null; const courant = f => { const ac = X.son(); if (!ac) return; if (!air) { if (f < .02) return; const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), D = b.getChannelData(0); let l = 0; for (let i = 0; i < D.length; i++) { l = l * .92 + (M.random() * 2 - 1) * .08; D[i] = l * 3.5; } const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; q.type = 'bandpass'; q.Q.value = 2.2; g.gain.value = 0; s.connect(q).connect(g).connect(ac.destination); s.start(); air = {q, g, ac}; } air.g.gain.setTargetAtTime(f * .55 * G.volume * G.bruits, air.ac.currentTime, .12); air.q.frequency.setTargetAtTime(380 + 900 * f, air.ac.currentTime, .15); };
+
+  /* un bruit qui dure (l'eau sur la roue) : on en règle la force à chaque image ; il se tait quand on sort */
+  const flux = {}; const coule = (n, f, fr = 600) => { const ac = X.son(); if (!ac) return; let o = flux[n]; if (!o) { if (f < .02) return; const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), D = b.getChannelData(0); let l = 0; for (let i = 0; i < D.length; i++) { l = l * .8 + (M.random() * 2 - 1) * .2; D[i] = l * 2.4; } const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; q.type = 'lowpass'; q.Q.value = .6; g.gain.value = 0; s.connect(q).connect(g).connect(ac.destination); s.start(); o = flux[n] = {q, g, ac}; } o.g.gain.setTargetAtTime(f * G.volume * G.bruits, o.ac.currentTime, .25); o.q.frequency.setTargetAtTime(fr, o.ac.currentTime, .3); };
+  /* ce qu'on voit par les fenêtres, quand le temps a changé dehors : d'autres images, ou celles de la pièce */
+  const vitres = async L => { const J = A.J; for (const [i, m] of (J?.vitres9 || []).entries()) { m.userData.im ||= m.material.map; const u = L?.[i % L.length]; if (m.userData.u === (u || '')) continue; m.userData.u = u || ''; const t = u ? await X.image(X.EMP + u + '?v=' + X.V) : m.userData.im; if (u) { t.wrapS = THREE.MirroredRepeatWrapping; (J.jeter ||= []).push(t); } if (m.userData.u === (u || '')) { m.material.map = t; m.material.needsUpdate = true; } } };
 
   /* ------------------------------------------------------------ les objets d'une pièce : fabriqués, rapportés, posés à leur place */
   /* un objet du dehors n'a pas de lumière peinte : la page l'éclaire d'après le temps qu'il fait (ciel, sol, soleil ou lune) ; f : au fond d'un puits, il fait noir */
@@ -108,9 +113,9 @@ export function creerEnigmes(X) {
   voileP?.addEventListener('click', () => { if (performance.now() - PAP.quand > 400) fermer(); });   /* le toucher qui vient d'ouvrir la feuille ne la referme pas */
 
   /* ------------------------------------------------------------ la sacoche : ce qu'on a trouvé, gardé pour plus tard */
-  const a_ = n => N.sac.includes(n), prise = (n, sans) => { if (!a_(n)) N.sac.push(n); garder(); majSac(); const o = OBJETS[n]; if (o && !sans) lire({titre: o.nom, texte: o.texte, dessin: o.dessin, hd: o.hd, main: o.main, c: o.c}, () => X.dire(o.mot || 'Dans la sacoche', 2600)); };
+  const sac_ = () => N.sac.filter(n => OBJETS[n] && !N.mis[n]), employer = n => { N.mis[n] = A.id; garder(); majSac(); }, a_ = n => N.sac.includes(n), prise = (n, sans) => { if (!a_(n)) N.sac.push(n); garder(); majSac(); const o = OBJETS[n]; if (o && !sans) lire({titre: o.nom, texte: o.texte, dessin: o.dessin, hd: o.hd, main: o.main, c: o.c}, () => X.dire(o.mot || 'Dans la sacoche', 2600)); };
   function versSac(p, fin) { const a = p.g.position.clone(); p.geste = null; p.su.value = 0; anime(.55, k => { const t = X.tete(), r = X.regard(), b = tmp.set(t.x - M.sin(r) * .35, t.y - .35, t.z - M.cos(r) * .35); p.g.position.lerpVectors(a, b, k); p.g.scale.setScalar(1 - .5 * k); }).then(() => { montrer(p, false); p.g.scale.setScalar(1); fin?.(); }); }
-  const bSac = document.querySelector('#sac'); function majSac() { if (bSac) { bSac.hidden = !N.sac.length || E.enVR; bSac.textContent = 'La sacoche · ' + N.sac.length; } } bSac?.addEventListener('click', () => { X.ouvrir('sac'); });
+  const bSac = document.querySelector('#sac'); function majSac() { if (bSac) { const k = sac_().length; bSac.hidden = !k || E.enVR; bSac.textContent = 'La sacoche · ' + k; } } bSac?.addEventListener('click', () => { X.ouvrir('sac'); });
 
   /* ------------------------------------------------------------ la bougie qu'on porte : elle éclaire les murs, elle penche au moindre souffle */
   const ecran = X.bougeoir(); ecran.g.visible = false; cam.add(ecran.g); const repos = V3(-.20, -.27, -.52), vise = V3(), bo = V3(), pen = V3();
@@ -121,7 +126,7 @@ export function creerEnigmes(X) {
   }
 
   /* ------------------------------------------------------------ entrer, sortir, le temps qui passe */
-  function arriver(id, J) { A.tenu = null; A.porte = null; A.suite = A.suite.filter(s => s.J === J); A.salle = prete(id) ? SALLES[id] : null; A.J = J; A.id = id; A.P = J.objets || {}; A.sur = null; B.vers = null; A.regarder = null; if (A.salle) { N.et[id] ||= {}; A.et = N.et[id]; A.salle.entrer?.(C_); N.vues[id] = 1; garder(); } majSac(); }
+  function arriver(id, J) { for (const n in flux) coule(n, 0); A.tenu = null; A.porte = null; A.suite = A.suite.filter(s => s.J === J); A.salle = prete(id) ? SALLES[id] : null; A.J = J; A.id = id; A.P = J.objets || {}; A.sur = null; B.vers = null; A.regarder = null; if (A.salle) { N.et[id] ||= {}; A.et = N.et[id]; A.salle.entrer?.(C_); N.vues[id] = 1; garder(); } majSac(); }
   const annonce = id => !prete(id) || !SALLES[id].titre ? '' : N.faites[id] ? '✓ Énigme résolue : ' + SALLES[id].titre : '✦ Une énigme vous attend ici';
   function gagner(id, sans) { if (N.faites[id]) return; N.faites[id] = 1; garder(); if (!sans) SON.gagne(); X.majMenu(); }
   function tour(dt) {
@@ -129,7 +134,7 @@ export function creerEnigmes(X) {
     bougie(dt); porter(dt); A.salle?.tour?.(C_, dt); for (const p of Object.values(A.P)) { const b = p === A.sur || p === A.tenu?.p ? .75 + .25 * M.sin(A.T * 5) : p.appel ? .25 + .2 * M.sin(A.T * 2.4) : 0; p.su.value += (b - p.su.value) * M.min(1, dt * 10); }
     if (A.regarder && !E.enVR) { const r = A.regarder; r.t += dt; const k = 1 - M.exp(-dt * 6); let d = r.yaw - E.yaw; d -= M.round(d / (2 * M.PI)) * 2 * M.PI; E.yaw += d * k; E.pitch += (r.pitch - E.pitch) * k; if (r.t > 1.1) A.regarder = null; }
   }
-  const C_ = {THREE, A, N, B, E, G, V3, M, borne, liss, S, SON, X, get P() { return A.P; }, get et() { return A.et; }, garder, montrer, pas, glisse, apres, anime, attendre, gagner, prise, versSac, lire, voir: p => { if (!E.enVR) approcher(p); }, a: a_, crante, regler, dire: X.dire, son, cloche, majSac};
+  const C_ = {THREE, A, N, B, E, G, V3, M, borne, liss, S, SON, X, get P() { return A.P; }, get et() { return A.et; }, garder, montrer, pas, glisse, apres, anime, attendre, gagner, prise, versSac, lire, voir: p => { if (!E.enVR) approcher(p); }, a: a_, en: n => a_(n) && !N.mis[n], employer, crante, regler, dire: X.dire, son, cloche, coule, vitres, majSac};
 
   /* ------------------------------------------------------------ dans le casque */
   const ctx = (m, o, d) => ({o: o.clone(), d: d.clone(), main: o.clone(), vib: (f, ms) => X.vibrer(m, f, ms)});
@@ -155,7 +160,7 @@ export function creerEnigmes(X) {
   /* ------------------------------------------------------------ dans le livre : où l'on en est, un coup de pouce, la solution */
   const nomSalle = id => X.LIEUX[id]?.nom || id;
   function lignes(onglet) {
-    if (onglet === 'sac') return N.sac.length ? N.sac.map(n => ({titre: OBJETS[n].nom, textes: [OBJETS[n].court || OBJETS[n].texte], touches: [['en:revoir=' + n, 'La regarder']]})) : [{titre: 'La sacoche', textes: ['Elle est vide. Ce que vous trouverez s’y rangera tout seul.']}];
+    if (onglet === 'sac') return sac_().length ? sac_().map(n => ({titre: OBJETS[n].nom, textes: [OBJETS[n].court || OBJETS[n].texte], touches: [['en:revoir=' + n, 'La regarder']]})) : [{titre: 'La sacoche', textes: ['Elle est vide. Ce que vous trouverez s’y rangera tout seul.']}];
     const L = [], ids = Object.keys(SALLES).filter(k => prete(k) && SALLES[k].titre), id = prete(A.id) && SALLES[A.id].titre ? A.id : null;
     if (id) { const s = SALLES[id], n = N.ind[id] || 0, f = N.faites[id]; const T = []; for (let i = 0; i < M.min(n, s.indices.length); i++) T.push((i + 1) + '. ' + s.indices[i].t); const im = n && s.indices[M.min(n, s.indices.length) - 1].dessin;
       if (n > s.indices.length || f) L.push({titre: s.titre, dit: f ? 'résolue' : 'la solution', textes: [s.reponse, s.explication], touches: f ? [['en:refaire=' + id, 'La refaire']] : [['en:compris', 'J’ai compris'], ['en:montrer', 'Montrer la réponse']]});
@@ -163,6 +168,6 @@ export function creerEnigmes(X) {
     L.push({titre: 'Les énigmes du château', textes: ids.map(k => N.faites[k] ? `✓ ${SALLES[k].titre} (${nomSalle(k)})` : N.vues[k] ? `✦ ${SALLES[k].titre} (${nomSalle(k)})` : '✦ Une énigme que vous n’avez pas encore trouvée').concat(Object.values(SALLES).some(s => s.enCours) ? ['D’autres se préparent.'] : []), serre: 1}); if (!id) L.unshift({titre: 'Ici, pas d’énigme', textes: ['Quand une pièce en cache une, le ruban vous le dit en entrant.']});
     return L;
   }
-  function presser(k) { const [a, b] = k.split('='); if (a === 'indice') { N.ind[A.id] = (N.ind[A.id] || 0) + 1; SON.papier(); } else if (a === 'solution') N.ind[A.id] = SALLES[A.id].indices.length + 1; else if (a === 'compris') { X.menu(false); return; } else if (a === 'montrer') { X.menu(false); A.salle?.montrer?.(C_); return; } else if (a === 'revoir') { X.menu(false); const o = OBJETS[b]; lire({titre: o.nom, texte: o.texte, dessin: o.dessin, hd: o.hd, main: o.main, c: o.c}); return; } else if (a === 'refaire') { delete N.faites[b]; N.ind[b] = 0; for (const q of [b, ...(SALLES[b].avec || [])]) { N.et[q] = {}; N.sac = N.sac.filter(n => OBJETS[n].de !== q); } garder(); X.menu(false); if (A.id === b) arriver(b, A.J); return; } garder(); X.majMenu(); }
-  return {preparer, arriver, annonce, sonner: id => { if (prete(id) && SALLES[id].titre && !N.faites[id]) SON.annonce(); }, tour, mainVR, gachette, gachetteFin, surVR, bas, toucher, survol, tire, haut: lacher, fermer, lignes, presser, majSac, SON, A, N, C: C_, get lu() { return PAP.ouvert; }, marque: id => !prete(id) || !SALLES[id].titre ? '' : N.faites[id] ? ' ✓' : N.vues[id] ? ' ✦' : ''};
+  function presser(k) { const [a, b] = k.split('='); if (a === 'indice') { N.ind[A.id] = (N.ind[A.id] || 0) + 1; SON.papier(); } else if (a === 'solution') N.ind[A.id] = SALLES[A.id].indices.length + 1; else if (a === 'compris') { X.menu(false); return; } else if (a === 'montrer') { X.menu(false); A.salle?.montrer?.(C_); return; } else if (a === 'revoir') { X.menu(false); const o = OBJETS[b]; lire({titre: o.nom, texte: o.texte, dessin: o.dessin, hd: o.hd, main: o.main, c: o.c}); return; } else if (a === 'refaire') { delete N.faites[b]; N.ind[b] = 0; for (const q of [b, ...(SALLES[b].avec || [])]) { N.et[q] = {}; N.sac = N.sac.filter(n => OBJETS[n].de !== q); for (const n in N.mis) if (N.mis[n] === q || OBJETS[n]?.de === q) delete N.mis[n]; } garder(); X.menu(false); if (A.id === b) arriver(b, A.J); return; } garder(); X.majMenu(); }
+  return {sac: sac_, preparer, arriver, annonce, sonner: id => { if (prete(id) && SALLES[id].titre && !N.faites[id]) SON.annonce(); }, tour, mainVR, gachette, gachetteFin, surVR, bas, toucher, survol, tire, haut: lacher, fermer, lignes, presser, majSac, SON, A, N, C: C_, get lu() { return PAP.ouvert; }, marque: id => !prete(id) || !SALLES[id].titre ? '' : N.faites[id] ? ' ✓' : N.vues[id] ? ' ✦' : ''};
 }
