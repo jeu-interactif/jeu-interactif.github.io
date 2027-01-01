@@ -3,13 +3,14 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js?v=10';
-import {creerEnigmes} from './enigmes.js?v=10';
-const V = 10, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=11';
+import {creerEnigmes} from './enigmes.js?v=11';
+import {creerGens} from './gens.js?v=11';
+const V = 11, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */
-const PETIT = /OculusBrowser|Quest|Android|iPhone|iPad|Mobile/i.test(navigator.userAgent), DEPART = {volume: .8, lieu: .8, bruits: .8, vibrations: .8, cran: 45, taille: 'vrai', pousse: 0, qualite: /iPhone|iPad|Mobile/i.test(navigator.userAgent) && !/OculusBrowser|Quest/i.test(navigator.userAgent) ? 'legere' : 'moyenne', textes: 1, compteur: false, clarte: '1.35', saison: 'ete'};
+const PETIT = /OculusBrowser|Quest|Android|iPhone|iPad|Mobile/i.test(navigator.userAgent), DEPART = {volume: .8, lieu: .8, bruits: .8, voix: .9, vibrations: .8, cran: 45, taille: 'vrai', pousse: 0, qualite: /iPhone|iPad|Mobile/i.test(navigator.userAgent) && !/OculusBrowser|Quest/i.test(navigator.userAgent) ? 'legere' : 'moyenne', textes: 1, compteur: false, clarte: '1.35', saison: 'ete'};
 const CLE = 'chateau-vr.reglages', G = {...DEPART};
 try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); for (const k in DEPART) if (typeof lu[k] === typeof DEPART[k]) G[k] = lu[k]; } catch (e) { /* pas de mémoire : on garde le départ */ }
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(G)); } catch (e) { /* rien */ } };
@@ -134,7 +135,7 @@ async function aller(id, depuis, ou) {
   try {
   if (E.piece) S.remove(E.piece.grp); S.add(J.grp); E.piece = J; E.ici = id; const c_ = cache.get(cle(id)); if (c_) c_.vu = performance.now(); R.compile(S, cam);
   let p = ou, cap = ou?.[3]; if (!p) { const q = J.pass.find(q => q.vers === depuis) || (depuis || J.jour ? null : J.pass[0]); if (q) { p = q.la; cap = degage(J, p, M.atan2(-q.n[0], -q.n[1])); } else { const o = J.pano || [J.w / 2, J.h / 2, 1.6]; p = pres(J, o[0], o[1], J.jour ? o[2] - 1.6 : 0, 4, 1) || [o[0], 0, o[1]]; cap = J.cap ?? 0; } }
-  reglerClarte(); placer(p[0], p[1], p[2], cap); ambiance(id); EN.arriver(id, J); const an = EN.annonce(id); dire(LIEUX[id].nom, an ? 5200 : 2600, an); EN.sonner(id); history.replaceState(null, '', '#' + id); await new Promise(f => setTimeout(f, 60)); await fondre(0, 4); }
+  reglerClarte(); placer(p[0], p[1], p[2], cap); ambiance(id); EN.arriver(id, J); GENS.entrer(id, J); const an = EN.annonce(id); dire(LIEUX[id].nom, an ? 5200 : 2600, an); EN.sonner(id); history.replaceState(null, '', '#' + id); await new Promise(f => setTimeout(f, 60)); await fondre(0, 4); }
   catch (e) { console.warn('en arrivant', e); await fondre(0, 4); } finally { E.occupe = false; } oublier(); majMenu();
   if (PETIT && G.qualite !== 'haute') { setTimeout(() => { if (E.ici === id) for (const q of J.pass) rapporter(q.vers); }, 1500); return; }
   const voisin = J.pass.map(q => q.vers).filter(v => !cache.has(cle(v)))[0]; if (voisin && G.qualite !== 'legere') setTimeout(() => E.ici === id && !E.occupe && charger(voisin).then(() => { const v = cache.get(cle(voisin)); if (v) v.vu = 0; oublier(); }).catch(() => {}), 2500);
@@ -190,7 +191,7 @@ const partir = r => { if (!r) return; if (r.porte) aller(r.porte.vers, E.ici); e
 
 /* ============================================================ le menu : le plan du château, les réglages, comment faire (le même dans le casque et à l'écran) */
 const MENU = {ouvert: false, onglet: 'plan'}, ONGLETS = () => [['plan', 'Le château'], ['enigmes', 'Les énigmes'], ...(EN.N.sac.length ? [['sac', 'La sacoche']] : []), ['reglages', 'Réglages'], ['aide', 'Comment faire']];
-const JAUGES = [['volume', 'Tous les sons'], ['lieu', 'Le bruit des lieux'], ['bruits', 'Les pas, les portes']];
+const JAUGES = [['volume', 'Tous les sons'], ['lieu', 'Le bruit des lieux'], ['bruits', 'Les pas, les portes'], ['voix', 'Les voix']];
 const cm = v => v.toFixed(2).replace('.', ',') + ' m';
 function lignes() {   /* ce qu'il y a dans l'onglet ouvert, sans dire comment ça se dessine */
   if (MENU.onglet === 'enigmes' || MENU.onglet === 'sac') return EN.lignes(MENU.onglet);
@@ -316,6 +317,7 @@ function reveil() { if (E.touche) return; E.touche = true; try { sons()?.reveill
 
 /* ============================================================ les énigmes (enigmes.js : les gestes ; salles.js : chaque pièce) */
 const EN = creerEnigmes({THREE, S, cam, joueur, E, G, MAINS, V, LIEUX, BO, lireBin, image, eclaircir, ecriteau, rouleau, ROUGE, ENCRE, POL, TITRE, dire, tete, regard, majMenu, menu, bougeoir, vibrer, pres, solEn, faces, M_FLAMME, M_LUEUR, temps, bruit, glisserVers: p => glisserVers(p), ouvrir: o => { MENU.onglet = o; menu(true); }, son: () => { if (!E.touche || !(G.volume * G.bruits)) return null; AC ||= new (window.AudioContext || window.webkitAudioContext)(); return AC; }});
+const GENS = creerGens({THREE, V, G, E, cam, prendre, lireBin, image, solEn, dire, son: () => { if (!E.touche) return null; AC ||= new (window.AudioContext || window.webkitAudioContext)(); return AC; }});
 
 /* ============================================================ la boucle */
 let avant = performance.now(), im = 0, tIm = avant, tV = 0; const CPT = ecriteau(300, 60); CPT.m.visible = false; cam.add(CPT.m); CPT.m.position.set(-.35, -.42, -1.4);
@@ -325,7 +327,7 @@ function tour(now) {
   let o = N.o; if (E.enVR && E.piece && !E.occupe) { const t = tete(), J = E.piece, x0 = J.pas.x0 || 0, z0 = J.pas.z0 || 0, d = M.max(x0 - t.x, z0 - t.z, t.x - x0 - J.pas.nx * J.pas.r, t.z - z0 - J.pas.ny * J.pas.r); o = M.max(o, borne(d * 6 + .3, 0, 1)); }
   voile.visible = E.enVR && o > .001; voile.material.uniforms.o.value = o; noir.style.opacity = E.enVR ? 0 : N.o; if (RUB.m.visible && now > finRub) RUB.m.visible = false;
   if (E.enVR) { E.apres?.(); if (E.piece) mainsVR(); } else if (E.piece) { marcher(dt); filet(dt); joueur.rotation.y = 0; hauteur(); cam.position.set(0, E.oeil, 0); cam.rotation.set(E.pitch, E.yaw, 0, 'YXZ'); suivreDoigt(dt); }
-  if (E.piece) EN.tour(dt); if (now - tV > 400) { tV = now; if (SON.en.some(s => s.feu)) volumes(); }
+  if (E.piece) { EN.tour(dt); GENS.tour(dt, E.temps); } if (now - tV > 400) { tV = now; if (SON.en.some(s => s.feu)) volumes(); }
   R.info.reset(); R.render(S, cam);
   if (now - tIm > 1000) { E.ips = M.round(im * 1000 / (now - tIm)); im = 0; tIm = now; if (G.compteur) { const t = `${E.ips} images/s · ${M.round(R.info.render.triangles / 1000)} k`; $('#cpt').textContent = E.enVR ? '' : t; const x = CPT.x; x.clearRect(0, 0, 300, 60); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 300, 60); x.fillStyle = '#fff'; x.font = '26px sans-serif'; x.fillText(t, 12, 38); CPT.t.needsUpdate = true; } else $('#cpt').textContent = ''; CPT.m.visible = E.enVR && G.compteur; }
 }
@@ -337,4 +339,4 @@ $('#entrer').onclick = entrer; $('#ici').onclick = () => { reveil(); $('#seuil')
   const vr = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false); document.body.classList.toggle('peut', vr); $('#entrer').hidden = !vr; $('#entrer2').hidden = !vr; $('#entrer2').onclick = entrer; $('#ici').textContent = vr ? 'Le visiter à l’écran' : 'Entrer';
   taille(); R.setAnimationLoop(tour); await document.fonts?.load?.('600 30px Cinzel').catch(() => {}); await aller(debut, null); $('#seuil').classList.add('pret'); try { if (sessionStorage.getItem('chateau-vr.reprise')) { sessionStorage.removeItem('chateau-vr.reprise'); $('#seuil').classList.add('parti'); } } catch (e) { /* rien */ }
 })();
-window.__vr = {EN, BO, D, E, G, S, R, cam, joueur, aller, placer, menu, presser, viser, montrerArc, charger, cache, livre, menuCasque, LIEUX, THREE, solEn, pres};
+window.__vr = {EN, GENS, BO, D, E, G, S, R, cam, joueur, aller, placer, menu, presser, viser, montrerArc, charger, cache, livre, menuCasque, LIEUX, THREE, solEn, pres};
