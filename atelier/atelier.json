@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2026-12-31T00:14:56.600Z",
-  "modifie": "2026-12-31T00:14:54.642Z",
+  "enregistre": "2027-01-01T02:21:43.076Z",
+  "modifie": "2027-01-01T02:21:41.359Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -104736,7 +104736,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798675147351
+        "maj": 1798745748270
       }
     },
     {
@@ -186818,7 +186818,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798675148522,
+        "maj": 1798745750814,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -197393,7 +197393,25 @@
         "imyasth0i6c6",
         "imyastp622ok",
         "imyastu2m1lg",
-        "imyasu1p66z6"
+        "imyasu1p66z6",
+        "imyav4vu22gh",
+        "imyav515g6wt",
+        "imyav56cr7ml",
+        "imyav5dkt6m2",
+        "imyav5ioo5fr",
+        "imyav5p055ru",
+        "imyav5u2h3zd",
+        "imyav612j7ha",
+        "imyav66gmoa",
+        "imyav6dd54al",
+        "imyavahk58k",
+        "imyavan1337n",
+        "imyavarq51mi",
+        "imyavaydh6m0",
+        "imyavb3pl1u8",
+        "imyavbaxj210",
+        "imyavbg5s220",
+        "imycd9ssb57w"
       ],
       "adresse": null,
       "enLigne": null,
@@ -206495,6 +206513,12 @@
               "nom": "",
               "couleur": "#0b1513",
               "image": "imy6k5hii6ij",
+              "cadre": {
+                "tel": {
+                  "x": 50.2,
+                  "y": 67.6
+                }
+              },
               "flou": 6
             }
           ],
@@ -207058,18 +207082,18 @@
               "boite": {
                 "forme": "plaque",
                 "d": {
-                  "question": "« La blague de Lise, celle… »",
+                  "question": "« Une blague, et vite. Laquelle me racontez-vous ? »",
                   "sorte": "choix",
                   "bouton": "Valider",
                   "faux": "Gaspard lève les yeux au plafond. On recommence tout.",
                   "reponses": [],
                   "choix": [
-                    "du chat des cuisines",
-                    "de la foire du bourg",
-                    "des fantômes du château",
-                    "du moine et sa cloche",
-                    "de l’escalier de l’est",
-                    "des vitraux de l’église"
+                    "celle du chat des cuisines",
+                    "celle de la foire du bourg",
+                    "celle des fantômes du château",
+                    "celle du moine et sa cloche",
+                    "celle de l’escalier de l’est",
+                    "celle des vitraux de l’église"
                   ],
                   "bons": [
                     2
@@ -207093,7 +207117,7 @@
               "boite": {
                 "forme": "plaque",
                 "d": {
-                  "question": "« Sa bougie, elle la pose… »",
+                  "question": "« Et votre bougie, où me la posez-vous ? »",
                   "sorte": "choix",
                   "bouton": "Valider",
                   "faux": "Gaspard lève les yeux au plafond. On recommence tout.",
@@ -207101,7 +207125,7 @@
                   "choix": [
                     "dans le gantelet de l’armure",
                     "sur le côté du cadre",
-                    "sur la dalle, à ses pieds",
+                    "sur la dalle, par terre",
                     "en haut du cadre, près du plumet",
                     "dans le bougeoir de fer",
                     "sur le rebord du bas du cadre"
@@ -207129,7 +207153,7 @@
               "boite": {
                 "forme": "plaque",
                 "d": {
-                  "question": "« Et Gaspard lui donnera… »",
+                  "question": "« Et elle vaut combien, votre blague ? Sur vingt. »",
                   "sorte": "choix",
                   "bouton": "Valider",
                   "faux": "Gaspard lève les yeux au plafond. On recommence tout.",
@@ -235052,8 +235076,7 @@
           "credits": {
             "auto": true,
             "gen": 1
-          },
-          "t9": 1798676095921
+          }
         }
       ],
       "cote": [
@@ -256740,7 +256763,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2026-12-31T00:14:54.642Z",
+      "maj": "2027-01-01T02:21:41.359Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -320653,10 +320676,10 @@
       "type": "video",
       "fichier": "",
       "sha": null,
-      "affiche": "images/imy6p0xx169g.webp",
-      "shaAffiche": "05c9966bb49f905a40a2c0648860d124312f9a32",
+      "affiche": "images/imyavahk58k.webp",
+      "shaAffiche": "41b20aa52da20eb0cc20ea9624e48ca0abaffeb8",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imy6p0xx169g-v.webp",
+      "vignette": "images/imyavahk58k-v.webp",
       "bd": {
         "flow": false,
         "action": "",
@@ -320669,7 +320692,7 @@
         "sous": true,
         "fond": "",
         "fondVol": 0.35,
-        "maj": "my9ipkjm",
+        "maj": "myawgl1g",
         "salle": "chlmy592z4p3jp",
         "amb": "Bougies",
         "ajout": "",
@@ -320678,7 +320701,7 @@
         "obj": {
           "o3my21q7un1": "-8zjul5"
         },
-        "objMaj": "my9ipkjm",
+        "objMaj": "myawgl1g",
         "relu": "",
         "decor": {},
         "gens": [
@@ -320764,13 +320787,14 @@
         "plans": [
           {
             "id": "plr8mk1g",
-            "image": "imy6p0xx169g",
-            "image2": "imy9ipgup20a",
-            "vu": "Minuit moins le quart, dans le couloir des portraits : Lise attend",
+            "image": "imyavahk58k",
+            "image2": "imyavan1337n",
+            "vu": "Lise attend devant le portrait de Sire Gaspard, un bout de bougie allumé à la main",
             "qui": "Le conteur",
             "dit": "La nuit de la Toussaint, à minuit moins le quart, Lise attendait devant le cadre de Sire Gaspard, un bout de bougie à la main.",
             "ton": "lent, à mi-voix",
             "cy2": 50,
+            "k2": 0.55,
             "expr": "",
             "voix": "imy6kk7fh13y",
             "voixDe": "UBXZKOKbt62aLQHhc1Jm|[lent, à mi-voix] La nuit de la Toussaint, à minuit moins le quart, Lise attendait devant le cadre de Sire Gaspard, un bout de bougie à la main.",
@@ -320781,9 +320805,7 @@
             "cam": "doux",
             "cadre": "large",
             "cote": "",
-            "sur": [
-              "Lise"
-            ],
+            "sur": [],
             "ins": false,
             "mot": "",
             "perime": false,
@@ -320791,17 +320813,18 @@
             "m273": 1,
             "ex": {},
             "srcs": "imy5oh2rae8|images/imy5oh2rae8-e1.webp",
-            "stock": "imy6p0xx169g",
+            "stock": "imyavahk58k",
             "verifOk": true
           },
           {
             "id": "plwuw9r3",
-            "image": "imy6p16wj38b",
-            "image2": "imy6p1aus6bv",
-            "vu": "Des bouts de bougie, à Firmin",
+            "image": "imyavarq51mi",
+            "image2": "imyavaydh6m0",
+            "vu": "Toute petite, elle pioche dans la caisse à mèches et Firmin fait semblant de ne rien voir ; puis Firmin dort près du poêle",
             "qui": "Le conteur",
             "dit": "C’était un bout à moi. Elle les ramassait dans ma caisse à mèches depuis qu’elle savait marcher, et je faisais semblant de ne pas le voir. Cette nuit-là, je dormais.",
             "ton": "bourru, un peu fier",
+            "k2": 0.8,
             "expr": "",
             "voix": "imy6kk7fh13y",
             "voixDe": "UBXZKOKbt62aLQHhc1Jm|[bourru, un peu fier] C’était un bout à moi. Elle les ramassait dans ma caisse à mèches depuis qu’elle savait marcher, et je faisais semblant de ne pas le voir. Cette nuit-là, je dormais.",
@@ -320820,14 +320843,14 @@
             "m273": 1,
             "ex": {},
             "srcs": "imy5oh2rae8|images/imy5oh2rae8-e1.webp",
-            "stock": "imy6p16wj38b",
+            "stock": "imyavarq51mi",
             "verifOk": true
           },
           {
             "id": "plg8bl3h",
-            "image": "i-deh-jour-jardin-1",
-            "image2": "imy6p1f517e8",
-            "vu": "En juin, dans le jardin, Lise a tout raconté à Firmin, très vite",
+            "image": "imyavb3pl1u8",
+            "image2": "",
+            "vu": "En juin, assis sur les marches de la serre, Lise raconte et Firmin écoute",
             "qui": "Le conteur",
             "dit": "Ce qui suit, c’est Lise qui me l’a raconté en juin, sur les marches de la serre, très vite, comme elle raconte tout.",
             "ton": "comme on prévient",
@@ -320852,17 +320875,18 @@
             "m273": 1,
             "ex": {},
             "srcs": "imy5oh2rae8|images/imy5oh2rae8-e1.webp",
-            "stock": "i-deh-jour-jardin-1",
+            "stock": "imyavb3pl1u8",
             "verifOk": true
           },
           {
             "id": "plndv6lb",
-            "image": "imy73nz137dj",
-            "image2": "imy6p1mx51k6",
-            "vu": "Ses bottes, posées près de la lanterne ; puis Adrien, l’écharpe au cou",
+            "image": "imyavbaxj210",
+            "image2": "imyavbg5s220",
+            "vu": "Adrien marche pieds nus, ses bottes à la main ; puis son visage, l’écharpe violette au cou",
             "qui": "Le conteur",
             "dit": "Adrien arriva pieds nus, ses bottes à la main, la cape par-dessus sa chemise de nuit. L’écharpe était à son cou.",
             "ton": "en confidence",
+            "k2": 0.73,
             "expr": "",
             "voix": "imy6kk7fh13y",
             "voixDe": "UBXZKOKbt62aLQHhc1Jm|[en confidence] Adrien arriva pieds nus, ses bottes à la main, la cape par-dessus sa chemise de nuit. L’écharpe était à son cou.",
@@ -320873,9 +320897,7 @@
             "cam": "doux",
             "cadre": "objet",
             "cote": "",
-            "sur": [
-              "Adrien Le mystérieux"
-            ],
+            "sur": [],
             "ins": false,
             "mot": "",
             "perime": false,
@@ -320883,12 +320905,13 @@
             "m273": 1,
             "ex": {},
             "srcs": "imy5oh2rae8|images/imy5oh2rae8-e1.webp",
-            "stock": "imy73nz137dj",
+            "stock": "imyavbaxj210",
             "verifOk": true
           }
         ]
       },
-      "sorteV": "bd"
+      "sorteV": "bd",
+      "t9": 1798769916131
     },
     {
       "id": "imy62po3e5qj",
@@ -341644,10 +341667,10 @@
       "type": "video",
       "fichier": "",
       "sha": null,
-      "affiche": "images/imyassbah2p4.webp",
-      "shaAffiche": "2299dd166c5679c655de163d3fa95ed1dbcc3e98",
+      "affiche": "images/imyav4vu22gh.webp",
+      "shaAffiche": "d23c7e1bc01356d22aa8f51f7cc8c2698a8ede2c",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imyassbah2p4-v.webp",
+      "vignette": "images/imyav4vu22gh-v.webp",
       "bd": {
         "flow": false,
         "action": "",
@@ -341660,14 +341683,14 @@
         "sous": true,
         "fond": "",
         "fondVol": 0.35,
-        "maj": "myasst19",
+        "maj": "myawgk9a",
         "salle": "chlmy592z4p6hb",
         "amb": "Soleil",
         "ajout": "",
         "att": "plpv2h9z",
         "attIA": "plpv2h9z",
         "obj": {},
-        "objMaj": "myasst19",
+        "objMaj": "myawgk9a",
         "relu": "",
         "decor": {},
         "gens": [
@@ -341712,12 +341735,13 @@
         "plans": [
           {
             "id": "plpv2h9z",
-            "image": "imyassbah2p4",
-            "image2": "imyassfoj6rw",
-            "vu": "La directrice sourit à toute la classe, puis fait un clin d’œil",
+            "image": "imyav4vu22gh",
+            "image2": "imyav515g6wt",
+            "vu": "La directrice sourit à toute la classe, à la porte ; puis elle plaisante avec les grands",
             "qui": "Le conteur",
             "dit": "Puis elle sourit à toute la classe. Bonne année à tous. Les grands, ne laissez pas les petits vous battre aux examens. Ce serait gênant pour vous.",
             "ton": "léger",
+            "k2": 0.42,
             "expr": "",
             "voix": "imy6ipim02b7",
             "voixDe": "UBXZKOKbt62aLQHhc1Jm|[léger] Puis elle sourit à toute la classe. Bonne année à tous. Les grands, ne laissez pas les petits vous battre aux examens. Ce serait gênant pour vous.",
@@ -341728,9 +341752,7 @@
             "cam": "doux",
             "cadre": "moyen",
             "cote": "",
-            "sur": [
-              "Karine"
-            ],
+            "sur": [],
             "ins": false,
             "mot": "",
             "perime": false,
@@ -341739,16 +341761,18 @@
             "v3": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imyassbah2p4",
+            "stock": "imyav4vu22gh",
             "peuple": 1,
             "deb": [
               "Karine"
             ],
-            "verifOk": true
+            "verifOk": true,
+            "app9": 180,
+            "corr": "les deux élèves assis au premier plan sont à l’envers : Karine entre par la porte du fond, dans leur dos. Leur corps, leur chaise et leur table regardent vers nous ; on voit leur visage de face, et ils tournent seulement un peu la tête vers elle"
           },
           {
             "id": "plbdosdp",
-            "image": "imy6nw0bd5kj",
+            "image": "imyav56cr7ml",
             "image2": "",
             "vu": "La porte de la classe, refermée",
             "qui": "Le conteur",
@@ -341772,14 +341796,14 @@
             "m273": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imy6nw0bd5kj",
+            "stock": "imyav56cr7ml",
             "verifOk": true
           },
           {
             "id": "plg7gh0o",
-            "image": "imyassk8xsh",
+            "image": "imyav5dkt6m2",
             "image2": "",
-            "vu": "La classe vue du fond : toutes les têtes tournées vers Jean, qui lève les yeux",
+            "vu": "La classe vue du fond : un garçon lève haut la main, Jean le regarde",
             "qui": "Le conteur",
             "dit": "Un garçon du troisième rang leva la main. Monsieur, pourquoi vous avez reposé la même question qu’en juin ?",
             "ton": "simple",
@@ -341804,7 +341828,7 @@
             "v3": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imyassk8xsh",
+            "stock": "imyav5dkt6m2",
             "peuple": 1,
             "deb": [
               "Professeur Jean"
@@ -341813,7 +341837,7 @@
           },
           {
             "id": "ply16v0e",
-            "image": "imy6nwalp4ap",
+            "image": "imyav5ioo5fr",
             "image2": "",
             "vu": "Jean sourit jusqu’aux oreilles et ne répond pas",
             "qui": "Le conteur",
@@ -341840,18 +341864,19 @@
             "m273": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imy6nwalp4ap",
+            "stock": "imyav5ioo5fr",
             "verifOk": true
           },
           {
             "id": "pldr8dse",
-            "image": "imy6nwf562nh",
-            "image2": "imy6nwj8y6ib",
-            "vu": "Le petit carnet noir ouvert sur le bureau ; puis Jean, qui ne montre rien à personne",
+            "image": "imyav5p055ru",
+            "image2": "imyav5u2h3zd",
+            "vu": "Jean ouvre un petit carnet noir ; puis sa main y écrit une seule ligne, l’autre la cache",
             "qui": "Le conteur",
             "dit": "Il sortit de sa redingote un petit carnet noir, l’ouvrit à une page neuve et y écrivit une ligne, une seule, sans la montrer à personne.",
             "ton": "mystérieux",
             "cy2": 0,
+            "k2": 0.52,
             "expr": "",
             "voix": "imy6ipim02b7",
             "voixDe": "UBXZKOKbt62aLQHhc1Jm|[mystérieux] Il sortit de sa redingote un petit carnet noir, l’ouvrit à une page neuve et y écrivit une ligne, une seule, sans la montrer à personne.",
@@ -341870,14 +341895,14 @@
             "m273": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imy6nwf562nh",
+            "stock": "imyav5p055ru",
             "verifOk": true
           },
           {
             "id": "pl03ou9w",
-            "image": "imy6nwnyx4zh",
+            "image": "imyav612j7ha",
             "image2": "",
-            "vu": "Jean, de dos, écrit au tableau noir",
+            "vu": "Jean, de dos, écrit la date à la craie au tableau noir",
             "qui": "Le conteur",
             "dit": "Puis il prit la plus longue craie et écrivit la date au tableau.",
             "ton": "tranquille",
@@ -341901,14 +341926,14 @@
             "m273": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imy6nwnyx4zh",
+            "stock": "imyav612j7ha",
             "verifOk": true
           },
           {
             "id": "pl32wl59",
-            "image": "imyassp6r1b6",
+            "image": "imyav66gmoa",
             "image2": "",
-            "vu": "Lise, assise au premier rang, pense à autre chose",
+            "vu": "Lise, assise au premier rang, regarde ailleurs",
             "qui": "Le conteur",
             "dit": "Au premier rang, Lise ne regardait pas le tableau.",
             "ton": "plus bas",
@@ -341934,15 +341959,15 @@
             "v3": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imyassp6r1b6",
+            "stock": "imyav66gmoa",
             "peuple": 1,
             "verifOk": true
           },
           {
             "id": "plm1y0th",
-            "image": "imy6nwx644m8",
+            "image": "imyav6dd54al",
             "image2": "",
-            "vu": "Le dessous de la table, dans l’ombre, là où elle frappe trois petits coups",
+            "vu": "Sous la table, la main de Lise toque contre le bois",
             "qui": "Le conteur",
             "dit": "Sous le banc, sa main frappa trois petits coups contre le bois, tout doucement, comme pour savoir s’il sonnait creux.",
             "ton": "en confidence",
@@ -341964,12 +341989,13 @@
             "m273": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imy6nwx644m8",
+            "stock": "imyav6dd54al",
             "verifOk": true
           }
         ]
       },
-      "sorteV": "bd"
+      "sorteV": "bd",
+      "t9": 1798769916131
     },
     {
       "id": "vmy6ipn6pt9",
@@ -352770,6 +352796,7 @@
       "sha": "75d1c1d12b3dfb6b5edae28469a2a4353ccbd2a2",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy6nw0bd5kj-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -352790,6 +352817,7 @@
       "sha": "d21004d47583fd80d7e44ab1fa1f989ee6dcf3cf",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy6nwalp4ap-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -352800,6 +352828,7 @@
       "sha": "ea6befb790c13e26d89a478eb806a987db63f9fe",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy6nwf562nh-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -352810,6 +352839,7 @@
       "sha": "4b53636bf4bfe1f82ea535bbcc0628fe511a26a2",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy6nwj8y6ib-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -352820,6 +352850,7 @@
       "sha": "756259430ac92aa8798e159b50d4f665890de236",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy6nwnyx4zh-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -352840,6 +352871,7 @@
       "sha": "5ce800de4876d8dc1eff133b2014d96f9f55cd2c",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy6nwx644m8-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -354370,6 +354402,7 @@
       "sha": "05c9966bb49f905a40a2c0648860d124312f9a32",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy6p0xx169g-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -354390,6 +354423,7 @@
       "sha": "61d6198c8b0409a7d2e873e88db172ac97e5648c",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy6p16wj38b-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -354400,6 +354434,7 @@
       "sha": "f3102d61be9340e9381706e12d5b3dfe09c800d9",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy6p1aus6bv-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -354410,6 +354445,7 @@
       "sha": "0a09613547d309f0fb678201fcebb1441f44aea7",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy6p1f517e8-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -354430,6 +354466,7 @@
       "sha": "09c6f3ef8d6fa1c0d0d72f29ea3c41be72851f6b",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy6p1mx51k6-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -363220,6 +363257,7 @@
       "sha": "da47865dfbb6ddd4f2f10d523e477bcc51db7244",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy73nz137dj-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -363670,6 +363708,7 @@
       "sha": "e14cad301850f6fcc20f6cd9199292f1058aa489",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imy9ipgup20a-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -371315,6 +371354,7 @@
       "sha": "2299dd166c5679c655de163d3fa95ed1dbcc3e98",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imyassbah2p4-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -371325,6 +371365,7 @@
       "sha": "78672657b7fe13ca6501a8dbbd53f1a15f1bab09",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imyassfoj6rw-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -371335,6 +371376,7 @@
       "sha": "cfe441affa33ad8481bf04f8024534bce32ff4ca",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imyassk8xsh-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -371345,6 +371387,7 @@
       "sha": "4acde5b18a210c4b9da65c2c1e5206964de9c477",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imyassp6r1b6-v.webp",
+      "ecarte": true,
       "film": 1
     },
     {
@@ -371426,6 +371469,193 @@
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imyasu1p66z6-v.webp",
       "film": 1
+    },
+    {
+      "id": "imyav4vu22gh",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 1 peinte",
+      "type": "photo",
+      "fichier": "images/imyav4vu22gh.webp",
+      "sha": "d23c7e1bc01356d22aa8f51f7cc8c2698a8ede2c",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyav4vu22gh-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyav515g6wt",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 1b peinte",
+      "type": "photo",
+      "fichier": "images/imyav515g6wt.webp",
+      "sha": "9fa75653794306cf1f8767da7aa5d39a33c08592",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyav515g6wt-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyav56cr7ml",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 2 peinte",
+      "type": "photo",
+      "fichier": "images/imyav56cr7ml.webp",
+      "sha": "b0d67619b39e1ca4e0632fe053ae63af5800ef41",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyav56cr7ml-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyav5dkt6m2",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 3 peinte",
+      "type": "photo",
+      "fichier": "images/imyav5dkt6m2.webp",
+      "sha": "5d6f56d0150aca03232357e65e0473759e369b9e",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyav5dkt6m2-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyav5ioo5fr",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 4 peinte",
+      "type": "photo",
+      "fichier": "images/imyav5ioo5fr.webp",
+      "sha": "4bb92696084cbb515e899e1edbc494bed31bf651",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyav5ioo5fr-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyav5p055ru",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 5 peinte",
+      "type": "photo",
+      "fichier": "images/imyav5p055ru.webp",
+      "sha": "34b9e2e57445bdf7d017f58b56a4aa22f1ef634d",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyav5p055ru-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyav5u2h3zd",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 5b peinte",
+      "type": "photo",
+      "fichier": "images/imyav5u2h3zd.webp",
+      "sha": "dc53ae0f4a3bcc6d57e5b5f4e7a32931175fa635",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyav5u2h3zd-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyav612j7ha",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 6 peinte",
+      "type": "photo",
+      "fichier": "images/imyav612j7ha.webp",
+      "sha": "a7c351ac02e70a3accfd4be10e6397784e56451d",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyav612j7ha-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyav66gmoa",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 7 peinte",
+      "type": "photo",
+      "fichier": "images/imyav66gmoa.webp",
+      "sha": "81cb598c924a178912438ff001ce0c93ecbcee2a",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyav66gmoa-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyav6dd54al",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 8 peinte",
+      "type": "photo",
+      "fichier": "images/imyav6dd54al.webp",
+      "sha": "b700d2222f450e45dcb83654c3e7a68bcf892d19",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyav6dd54al-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyavahk58k",
+      "nom": "Ch. 5 — Minuit moins le quart — image 1 peinte",
+      "type": "photo",
+      "fichier": "images/imyavahk58k.webp",
+      "sha": "41b20aa52da20eb0cc20ea9624e48ca0abaffeb8",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyavahk58k-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyavan1337n",
+      "nom": "Ch. 5 — Minuit moins le quart — image 1b peinte",
+      "type": "photo",
+      "fichier": "images/imyavan1337n.webp",
+      "sha": "85663a79be99cf07f05f3775465c3d7a64723b1e",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyavan1337n-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyavarq51mi",
+      "nom": "Ch. 5 — Minuit moins le quart — image 2 peinte",
+      "type": "photo",
+      "fichier": "images/imyavarq51mi.webp",
+      "sha": "ad78bb8566ca6966bdf56f01fab7a72a40c56062",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyavarq51mi-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyavaydh6m0",
+      "nom": "Ch. 5 — Minuit moins le quart — image 2b peinte",
+      "type": "photo",
+      "fichier": "images/imyavaydh6m0.webp",
+      "sha": "ea8853431071585d09c74d5d6bb1def32568b8d1",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyavaydh6m0-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyavb3pl1u8",
+      "nom": "Ch. 5 — Minuit moins le quart — image 3 peinte",
+      "type": "photo",
+      "fichier": "images/imyavb3pl1u8.webp",
+      "sha": "2f1763da170642769424278cda5e8d3d84577a23",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyavb3pl1u8-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyavbaxj210",
+      "nom": "Ch. 5 — Minuit moins le quart — image 4 peinte",
+      "type": "photo",
+      "fichier": "images/imyavbaxj210.webp",
+      "sha": "07a65670352c4f0512e47cf8990dee4bcbdaf1c4",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyavbaxj210-v.webp",
+      "film": 1,
+      "repeint": 1
+    },
+    {
+      "id": "imyavbg5s220",
+      "nom": "Ch. 5 — Minuit moins le quart — image 4b peinte",
+      "type": "photo",
+      "fichier": "images/imyavbg5s220.webp",
+      "sha": "e20c21622c76e8314922a98cfe1e7cd4bfd8fcde",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyavbg5s220-v.webp",
+      "film": 1,
+      "repeint": 1
     },
     {
       "id": "imy6k5hii6ij",
@@ -372259,6 +372489,17 @@
       ],
       "salle": "p12",
       "indices": []
+    },
+    {
+      "id": "imycd9ssb57w",
+      "nom": "La classe vue de l’estrade, les élèves assis (brouillon)",
+      "type": "photo",
+      "fichier": "images/imycd9ssb57w.webp",
+      "sha": "7cad56256cb164af1f4e595fada0ede39c5cf3aa",
+      "vignette": "images/imycd9ssb57w-v.webp",
+      "chapitre": "chlmy592z4p6hb",
+      "source": "Blender, style film",
+      "film": 3
     },
     {
       "id": "imy6qm7pd73w",
@@ -375723,7 +375964,9 @@
     "g-v124455-lecons",
     "g-v124457-lecons",
     "g-v124459-lecons",
-    "g-v124460-propres"
+    "g-v124460-propres",
+    "g-v124461-somme",
+    "g-v124462-sens"
   ],
   "tableaux": [
     {
@@ -448050,8 +448293,7 @@
           }
         ],
         "periodes": {}
-      },
-      "t9": 1798676095921
+      }
     },
     {
       "id": "chlmy592z4q4ml",
@@ -464255,8 +464497,82 @@
   "peintV": 1,
   "fauxV": 1,
   "croqV": 1,
-  "vAtelier": 170000,
+  "vAtelier": 170200,
   "lecons": [
+    "Un indice qu’il faut reconnaître (une étoile, un objet, un signe) se voit aussi net, en grand et au milieu dans une image, un paquet de photos ou un 360° : jamais seulement flou au fond d’un plan de vidéo.",
+    "Quand le joueur répare ou remet en marche une machine de l’histoire, il la voit entière, en 3D, et c’est sur elle qu’il pose les pièces : jamais des roues seules, sans la machine.",
+    "Quand une page a deux serrures, aucune phrase d’un témoin ne doit pouvoir s’appliquer aux deux : l’indice d’une serrure ne laisse aucun doute sur celle qu’il concerne.",
+    "Une phrase qui invite à regarder (une vue, un feu, un objet) ne décrit que ce que l’image montre vraiment : jamais un détail absent de l’image.",
+    "Quand une image manque dans une vidéo (un personnage, un objet, un portrait), on pose la chose dans le lieu puis on refait seulement les images : on ne réécrit jamais la vidéo.",
+    "Quand un personnage parle à un âge différent de sa voix habituelle (souvenir d'enfance), il faut lui donner une voix de cet âge. Et une phrase très courte doit dire clairement de qui ou de quoi elle parle, car l'auditeur ne peut pas relire.",
+    "À l’oreille, un pronom ou un « celle-là » doit renvoyer sans doute possible au dernier nom entendu. Sinon, on nomme la chose, car l’auditeur ne peut ni relire ni deviner d’après l’image.",
+    "Des vidéos qui se suivent sans énigme, sans autre mois ni autre chapitre tiennent sur une seule page et passent bout à bout ; deux minutes et demie au plus avant que la famille joue de nouveau.",
+    "Un chapitre change quelque chose pour quelqu’un et on comprend pourquoi il existe. Si quelqu’un rit, pleure ou se tait, la raison est claire. Sinon, on le réécrit plus court.",
+    "Un geste qui revient dans l’histoire a un seul sens, dit simplement une fois, semé tôt et payé à la fin.",
+    "Quand on raconte l’enfance de quelqu’un, on montre le lieu, la chose ou la place vide, jamais son dessin d’adulte.",
+    "Changer le livre oblige à relire tout ce qui en dépend : versions courtes, étapes, secret, énigmes et films déjà parlés.",
+    "Les films d’un même lieu et de la même lumière partagent leurs photos : mêmes endroits d’où l’on regarde, mêmes objets posés ; jamais la même photo deux fois dans un film.",
+    "Dehors, les vues déjà faites (la porte, le chemin, le jardin, dans la bonne saison) servent telles quelles comme lieu : on s’en approche, les gens y ont les pieds sur le sol et leur taille se compte d’après la porte.",
+    "Une énigme peut arriver dehors, avant même d’entrer : le lieu ferme, refuse ou attend quelque chose, et c’est la première petite épreuve de la journée.",
+    "Un signe, un clou, un arbre à toucher se touche sur la vraie photo du lieu (le tracé sur une photo), pas sur un plateau à part.",
+    "Dans deux énigmes emmêlées, la même chose peut servir deux fois autrement : d’abord son rang, ensuite son nombre exact ; ainsi une erreur passée inaperçue à la première se découvre à la seconde.",
+    "Toutes les photos d’une même pièce, dans la même lumière, se prennent d’avance pour tous ses films : elles restent en réserve et ne se refont pas.",
+    "Un personnage se pose dans la pièce en mètres (à l’est, au sud), à sa vraie taille, puis la caméra s’approche de lui : la tête n’est jamais coupée ni collée au bord, les pieds touchent le sol, il regarde celui à qui il parle.",
+    "Une image sur deux au moins montre ce que dit la phrase (une chose, un geste, un lieu) et non celui qui raconte ; jamais deux fois de suite la même personne seule.",
+    "Un portrait qui vit a ses humeurs peintes d’avance, dans son vrai cadre et sur son vrai mur (il rit, se vexe, devient grave, reste sans voix) ; quand il ne doit pas rire, on ne montre jamais celle où il rit.",
+    "La tenue de chacun est celle de l’histoire à ce moment-là (bottes à la main, pieds nus, chemise de nuit, écharpe de l’autre), et elle reste la même d’une image à l’autre.",
+    "Des signes gravés sur une vraie image se touchent un par un, dans l’ordre (jeu « trace » avec \"image\") : leurs places sont données en % de l’image et ne bougent jamais.",
+    "Une chose posée dans une pièce se photographie de près par son nom (« bougie », « miche_entamee ») ou par sa clé.",
+    "Un papier (tableau noir, carte, page de livre) garde sa vraie forme sur la page : rien de ce qui y est écrit n’est jamais coupé.",
+    "La même chose regardée par quatre téléphones : une seule image, et chacun n’y voit bien que son endroit, éclairé ; le reste est dans l’ombre. Quatre images presque pareilles, sans dire laquelle est où, ne servent à rien.",
+    "Une chose avant et après (des poids debout puis retournés, des bols qui ont glissé) se peint en deux moitiés dans UNE seule image : rien d’autre ne change de place entre les deux.",
+    "Les noms posés sur les places d’un plan tiennent en trois mots : plus longs, ils se couvrent les uns les autres.",
+    "Une photo posée sur une page garde sa vraie forme (large, carrée ou haute) : jamais recadrée, sinon le premier ou le dernier morceau à lire n’est plus là.",
+    "Pour photographier un tout petit objet posé sur une table, l’appareil reste en dehors du meuble et on resserre l’angle ; un appareil placé au-dessus du plateau est repoussé et ne voit que le mur.",
+    "Un plan ne dit jamais « à gauche » ou « à droite » d’une chose que deux téléphones regardent de deux côtés : on dit « au bout de la ligne », « près de la plus longue ».",
+    "Les choses à trier, à ranger ou à relier ont un nom court (trois à cinq mots) : plus long, il prend deux lignes sur un téléphone et le jeu devient plus haut que l’écran.",
+    "Dans un film raconté, une phrase de plus de sept secondes reçoit deux images : d’abord le lieu, puis le visage ou la chose dont on parle. Une phrase de moins de deux secondes (« Bonjour. ») partage l’image de sa voisine.",
+    "Une petite chose qui revient dans l’histoire (une médaille, une boîte, un ruban) se fabrique en vrai une seule fois, puis se photographie là où elle est posée ; on ne la redessine pas à chaque image.",
+    "Un jeu ne corrige jamais pas à pas et ne dit jamais combien de réponses sont bonnes : on répond en entier, puis tout est jugé d’un coup. Sinon on trouve en essayant.",
+    "Un même lieu vu de deux façons fait une bonne énigme : un plafond dessiné couché est à l’envers du plancher vu de dessus ; une seule chose qui traverse les deux (un tuyau, une cheminée) dit dans quel sens tourner le dessin.",
+    "Ce que les joueurs trouvent fait arriver la suite de l’histoire : ils ont rejoué les pas de quelqu’un dans l’escalier, et c’est cette personne qui monte. On ne dit pas que c’est elle.",
+    "Tout ce qu’une vue à 360° doit montrer se VOIT depuis le milieu de la pièce : avant de poser une chose, regarder ce qui est entre elle et ce point (un meuble la cacherait). Deux choses qui se ressemblent (deux malles) portent deux noms différents, d’après ce qu’on voit dessus.",
+    "La langue est un terrain de jeu : des mots qui ne riment avec rien, un mot qui en cache un autre, une phrase qu’on entend autrement. On les dit tout haut, en famille ; les fausses pistes ont une vraie preuve quelque part (une rime griffonnée au crayon), jamais un simple « non ».",
+    "La feuille où l’on note les nuits, les jours ou les bruits emploie des petits signes sans légende : chaque témoin ne connaît qu’une des nuits, et c’est en croisant qu’on sait quel signe est quoi.",
+    "Un mot à trouver ne s’écrit pas toujours dans une case : quand le jeu a déjà ses trois questions à écrire, on tourne des lettres, une par une, sous la phrase de l’histoire (« Jean récrit : »). Le mot se cherche pareil, et le geste change.",
+    "Quand deux images portent le même nom, vérifier de ses yeux que celle de la page est du même monde que les autres (même lumière, même peinture) : une vieille photo d’un autre jeu casse tout l’univers.",
+    "La phrase qui amène un jeu (« Jean récrit : ») arrive avec lui et se lit juste au-dessus de lui, jamais en haut de la page : on doit voir ensemble ce qu’on demande et ce qu’on touche.",
+    "Un titre barré, un mot effacé ou brûlé ne se devine jamais en regardant mieux : seule sa silhouette reste (deux grandes lettres, puis des petites) ; le mot se prouve ailleurs.",
+    "Le moment d’une page de l’histoire dit son mois (« Le premier samedi de février, à midi ») dès que le mois change : l’atelier pose alors tout seul la page « Février » devant elle. Sans ce mot, le temps qui passe ne se voit pas.",
+    "Le texte du haut d’une page se pose sur une partie sombre et calme du fond (un plafond, un toit, un mur dans l’ombre), jamais sur une fenêtre ou un ciel clair : l’atelier fait glisser l’image tout seul, mais une vue dont tout le haut est clair est à éviter comme fond.",
+    "Les films d’une page se listent dans l’ordre du livre, et la page les joue dans cet ordre. Une scène où quelqu’un parle à un personnage ne passe jamais avant la scène où ce personnage arrive : relire le chapitre et la page suivante avant de placer un film.",
+    "Dans un film, deux images de suite ne sont jamais presque pareilles (même cadre, même personne, même visage) : la deuxième montre la chose dont on parle, le geste de près, ou l’autre personne. L’atelier compare les images et le dit.",
+    "Un papier garde ce qu’il porte d’un plan à l’autre : une copie presque blanche ne devient jamais une page pleine d’écriture parce qu’on la voit de plus loin.",
+    "Une image à changer se peint toujours à partir de l’image jointe ; si elle manque, rien n’est peint. On regarde le résultat avant de s’en servir.",
+    "Dehors, la lumière d’un film est la plus proche de l’heure dite dans l’histoire : un matin clair ne devient jamais un orage.",
+    "Aucune tête n’est coupée : le zoom lent du film rogne jusqu’à 5 % de chaque côté, et l’atelier part du haut quand une tête est près du bord. Un visage tout en bas (la phrase écrite le couvre) ou à moitié sorti se recompose.",
+    "Le cadre d’un film a toujours la forme de ses images (3 sur 2), sur le téléphone et sur l’ordinateur, surtout quand un autre film de la page devient le premier.",
+    "Sur l’ordinateur, une page qui a un film et des documents se lit en deux colonnes : le film et les documents à gauche, le titre, la phrase et les jeux à droite ; jamais tout empilé d’un seul côté.",
+    "Une image presque noire ne sert à rien : une chose dans l’ombre se photographie avec une lanterne à côté d’elle.",
+    "Un film coupé, réuni ou corrigé se réécoute phrase par phrase : chaque phrase écrite est bien celle qu’on entend.",
+    "L’indication donnée à une voix est un ou deux adjectifs (« doux, amusé »), jamais une phrase (« il s’arrête ») : la voix la lirait tout haut ; « un secret qu’on partage » a été lu tout haut.",
+    "Une image d’un film peut réunir la question de l’un et la réponse de l’autre : chacun garde sa propre voix. Avant de garder un film, on l’écoute en entier : qui parle, un début dit deux fois, un dernier mot coupé.",
+    "La page « À suivre » annonce le chapitre qui vient vraiment après le dernier chapitre jouable : à changer chaque fois qu’on ajoute un chapitre.",
+    "Tout le jeu avance comme le livre, films et énigmes ensemble : on découvre d’abord la chose, puis on cherche, puis quelqu’un répond. Seul un souvenir (« il y a trente ans ») se raconte quand on veut.",
+    "Après le dernier indice, on peut demander la solution : chaque page d’énigme en a une, avec son explication, dite par le conteur au début du jeu, puis par un adulte de l’histoire qu’on connaît (ou par le témoin de la scène). Quand la réponse d’une énigme change, sa solution change avec elle.",
+    "Après la solution, « Visualiser la réponse » : le jeu écrit lui-même toutes les réponses de la page, puis « Continuer » mène à la suite. Personne ne reste bloqué sur une énigme ; la solution racontée et la réponse de la boîte sont donc exactement les mêmes, dans le même ordre.",
+    "Une page finie (ses films, ses boîtes, sa solution) ne se refait pas, même si elle attend encore dans une liste de travail ; un film se joue sur une seule page, celle où l’histoire en est.",
+    "Deux adultes proches (mari et femme, parents des mêmes enfants, vieux collègues) se disent « tu ». Si leur lien est un secret : « vous » devant tout le monde, « tu » seulement quand ils se croient seuls ; celui qui les entend est quelqu’un qu’ils ont oublié ou pas vu, et il se l’explique de travers, par une habitude du métier.",
+    "Avant d’écrire ou de filmer une scène : chacun a-t-il une raison ordinaire d’être là, à cette heure, avec ceux-là ? Des parents cachés ne sont jamais avec leurs enfants dans un moment de famille : les enfants ne doivent rien pouvoir deviner.",
+    "Dans un récit, une petite phrase seule comme « La mienne. » ou « Un bout à moi. » laisse le lecteur chercher de quoi et de qui on parle : dire la chose en entier, ou l’enlever si elle n’apporte rien.",
+    "Le haut de la tête de celui qu’on regarde est dans le premier tiers de l’image ; quelqu’un d’assis se filme plus bas ou l’appareil penché, jamais la tête en bas avec un grand vide au-dessus.",
+    "Pendant un cours, la classe a ses élèves, toujours les mêmes aux mêmes places ; une salle n’est vide que si l’histoire dit pourquoi.",
+    "Sur trois indices, un au moins montre quelque chose : un morceau d’image de près, un croquis, un petit film, un 360°, une voix ; il ne donne pas la réponse.",
+    "Quand la chose à trouver est dans la pièce, la page donne le 360° de la pièce : on tourne, on cherche, on touche la chose et elle se voit en grand ; au moins une énigme sur trois. Le chemin écrit d’une énigme est tenu : un 360° prévu ne devient pas une photo à plat.",
+    "Celui qui passe et qui parle (un élève, un voisin) a un visage, le même dans tout le jeu ; un témoignage ne montre pas une pièce vide.",
+    "Ranger, remettre à sa place : chacun tient sa chose, avec toute la pièce autour de lui (replacer, un par téléphone, « ensemble ») ; où elle va, c’est un autre joueur qui le sait ; deux meubles se ressemblent, un détail dit lequel.",
+    "Une énigme peut se passer SUR LE PLAN d’une vraie pièce (empreintes) : la pièce du 360°, ses meubles à leur vraie place, une bougie qui montre ce qu’on ne voyait pas. Un détail du 360° (un meuble qu’on a roulé, un bougeoir éteint) y prend tout son sens.",
+    "Une piste se croise avec trois autres choses, chez trois joueurs : à QUI est la semelle (une image), QUEL JOUR elle est passée (un témoin, une matière collée dessous), et ce qu’il y avait LÀ ce jour-là.",
     "Quand l’histoire parle d’une fête, la PIÈCE est habillée pour elle (op habiller) : les bougies allumées, les portes comme ce soir-là, rien par terre. La photo ordinaire du lieu raconte un autre jour. Le nombre dit (« des centaines de bougies ») doit se voir.",
     "Un geste de l’histoire peut devenir le jeu lui-même : on PORTE le gâteau, on penche, on voit la traversée jusqu’au bout (equilibre). Ce qu’il faut faire à chaque pas ne se devine pas : il vient de ce que la première énigme a appris (qui est où) et d’une règle entendue ailleurs.",
     "Dans une foule qui bouge, donner à chacun sa façon d’avancer (l’un d’une place, l’autre de deux, un autre à reculons), et ne dire que la place du départ : les joueurs font tourner le bal eux-mêmes, moment par moment.",
@@ -464270,19 +464586,18 @@
     "Pour montrer qu’une pièce a changé, on montre LA MÊME pièce, prise du MÊME endroit, avec la MÊME lumière : seules les choses changent. Plusieurs changements ont une raison ordinaire, dite ailleurs ; ce qui reste sans raison raconte l’histoire.",
     "Un papier qui décrit une pièce (une liste cochée, un inventaire, une lettre) se relit devant la VRAIE photo de cette pièce : ce qu’il dit parti n’y est plus, ce qu’il dit resté s’y voit.",
     "Deux vues d’une pièce à comparer (avant, maintenant) : chaque différence qu’on voit est expliquée quelque part, sauf celles qu’il faut trouver. On les compte sur les photos avant d’écrire la réponse.",
-    "La voix doit dire exactement le texte : on n’entend pas bien le texte (un mot sur deux seulement).",
     "Ce que la phrase nomme est ce que l’image montre, exactement : une feuille pliée n’est pas une enveloppe cachetée, une écharpe n’est pas une machine. On relit la phrase devant l’image faite, pas devant le brouillon.",
     "Quelqu’un debout sur une estrade ou une marche est plus haut que les autres : la caméra se règle sur sa vraie hauteur, sinon sa tête est coupée.",
     "Un mot tout seul (« Enfin. ») est parfois dit deux fois par la voix : on l’écoute, et on coupe le premier.",
     "Quand le dernier chapitre est joué, le jeu se termine par une vraie page « Fin », jamais par « À suivre ».",
     "Le dernier geste d’un film (une bougie qu’on éteint, une porte qu’on ferme) se VOIT : la dernière image montre le geste fini, et elle reste. On regarde la toute fin du film dans le jeu, pas seulement sa planche.",
     "Un objet de la pièce se reconnaît au premier coup d’œil, de loin et en petit. Un grand rectangle lisse avec une tache au milieu ressemble à un ordinateur : du papier est mince, un coin se relève, les taches sont partout, on voit les lignes écrites.",
-    "Pendant un cours, tous les élèves sont assis à leur place et regardent leur professeur : on les voit de dos quand on regarde vers le tableau, de face quand on regarde vers la porte. Personne n’est debout sans que la phrase le dise ; deux camarades qui chuchotent restent assis, l’un tourné vers l’autre.",
+    "Pendant un cours, tous les élèves sont assis à leur place, le corps vers le tableau comme leur chaise : on les voit de dos quand on regarde vers le tableau, de face quand on regarde vers la porte. Personne n’est debout sans que la phrase le dise ; deux camarades qui chuchotent restent assis et penchés, la tête tournée l’un vers l’autre.",
     "Un repas se voit : des gens assis des deux côtés des tables, la nourriture devant eux, quelqu’un qui sert. Ceux dont parle l’histoire mangent assis, face à face, à des tailles proches, la tête et les épaules entières dans l’image.",
     "Celui qui parle à quelqu’un est tourné vers lui, de profil ou de trois quarts, jamais vers l’appareil.",
     "Un meuble qui ne sert qu’à une scène (une échelle, un escabeau) n’est dans la pièce que pour cette scène, jamais au milieu du passage dans toutes les autres.",
     "Ce que le joueur peut faire se voit au moment où il en a besoin. À la fin du dernier indice, « Voir la solution » est à côté de « C’est noté », et la touche de la page dit « La solution ? ». Une possibilité cachée derrière un geste que rien n’annonce n’existe pas pour le joueur.",
-    "Les personnages sont mis DANS la pièce en 3D, jamais collés sur une photo : on donne leur place en mètres, leur siège et vers qui ils sont tournés, puis on photographie. Leur angle suit alors la table, leurs pieds sont par terre, la table les cache comme il faut.",
+    "Les personnages sont mis DANS la pièce en 3D, jamais collés sur une photo : on donne leur place en mètres, leur siège et vers qui ils sont tournés, puis on photographie. Leur angle suit alors la table, leurs pieds sont par terre, la table les cache comme il faut. Cette photo donne les places ; toute l’image est ensuite repeinte.",
     "Dans un repas ou une classe filmés de biais, chacun est vu de biais aussi : si la table a un angle et que les gens sont de face, l’image est fausse.",
     "Un 360° est là pour qu’on y découvre des choses : trois au moins, vraiment posées dans la pièce, qui s’ouvrent en grand quand on les touche. Une énigme mélange : des choses dans la pièce, des photos sur la page, une voix, un papier.",
     "Quand la page se passe pendant un cours ou un repas, le 360° montre la salle PLEINE (op habiller, \"eleves\": true), et les choses à trouver sont sur les tables, entre les gens, chacune avec sa \"cle\".",
@@ -464296,7 +464611,13 @@
     "Quelqu’un va s’asseoir : une image de la place vide, puis la même image avec lui à cette place.",
     "Quelqu’un est assis à la place d’un vrai siège de la pièce : une chaise, un banc, un tabouret, un fauteuil, un coffre, une malle ou une marche d’escalier ; ses jambes vont sous sa table.",
     "Deux personnes assises face à face : l’appareil reste toujours du même côté de la table, de profil ou par-dessus l’épaule, jamais de l’autre côté.",
-    "Jamais une tête juste sous une lanterne (elle est brûlée) ; une feuille que l’histoire dit vide est vraiment vide (\"etat\": \"blanche\")."
+    "Jamais une tête juste sous une lanterne (elle est brûlée) ; une feuille que l’histoire dit vide est vraiment vide (\"etat\": \"blanche\").",
+    "Une image de film où l’on voit quelqu’un se fait en deux temps : la photo de la maquette donne le lieu, les meubles et les places ; puis ChatGPT repeint TOUTE l’image, avec la planche de chaque personne (en pied et visage de près), la phrase, le geste écrit en mots et la lumière d’une image déjà peinte.",
+    "Une petite tête dans un plan large sort parfois en dessin animé : on ne refait pas l’image, on demande de ne corriger QUE la tête, avec le modèle à côté.",
+    "Quand une phrase a deux images, la seconde arrive au mot qu’elle montre, pas au milieu par habitude : écouter la phrase, compter où tombe le mot.",
+    "Une question d’énigme se pose maintenant, à la famille, par quelqu’un de l’histoire (« Où me posez-vous votre bougie ? ») ; jamais comme un contrôle sur ce qu’un personnage va faire dans la vidéo d’après.",
+    "Une règle nouvelle s’ajoute aux autres. Avant de changer une façon de faire, relire ce que Luc a déjà validé : rien de validé ne se perd.",
+    "Quelqu’un d’assis a toujours le corps dans le sens de sa chaise, où que soit l’appareil : on tourne autour de lui, lui ne bouge pas. Si quelqu’un arrive derrière, il tourne la tête, jamais le corps : un corps qui se retourne à 180 degrés n’est pas un mouvement humain."
   ],
   "chapSons": [
     {
@@ -472431,6 +472752,6 @@
       "v117": true
     }
   },
-  "partisDe": 1798676093097,
+  "partisDe": 1798745739461,
   "partis": {}
 }
