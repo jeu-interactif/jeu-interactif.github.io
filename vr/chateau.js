@@ -3,9 +3,9 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js?v=7';
-import {creerEnigmes} from './enigmes.js?v=7';
-const V = 7, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=8';
+import {creerEnigmes} from './enigmes.js?v=8';
+const V = 8, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */
@@ -118,6 +118,7 @@ const N = {o: 1, but: 1, v: 6, fin: null};
 const fondre = (but, v = 6) => N.o === but ? Promise.resolve() : new Promise(f => { N.fin?.(); N.but = but; N.v = v; N.fin = f; });
 const tete = () => { const p = new THREE.Vector3(); cam.getWorldPosition(p); return p; }, regard = () => { const d = new THREE.Vector3(); cam.getWorldDirection(d); return M.atan2(-d.x, -d.z); };
 function placer(x, y, z, cap) {   /* la tête au-dessus de ce point ; cap : vers où l'on regarde (0 = nord) */
+  GL = null;   /* un glissement commencé dans la pièce d'avant ne continue jamais dans celle-ci (Luc, 01/01/2027 : « ça a bloqué à la salle Comète » : il finissait dans le mur) */
   if (cap != null) { if (E.enVR) tourner(cap - regard()); else { E.yaw = cap; E.pitch = 0; } }
   if (E.enVR) { joueur.updateMatrixWorld(true); const t = tete(); joueur.position.x += x - t.x; joueur.position.z += z - t.z; } else { joueur.position.x = x; joueur.position.z = z; }
   E.sol = y; hauteur();
@@ -129,9 +130,11 @@ function mesurer() { if (!E.enVR) { hauteur(); return; } E.yeux = tete().y - jou
 async function aller(id, depuis, ou) {
   if (E.occupe || !LIEUX[id]) return; E.occupe = true; const premier = !E.piece; if (!premier) { bruit('porte'); await fondre(1, 7); }
   dire(premier ? '' : LIEUX[id].nom, 0); let J; const att = setInterval(() => { const a = cache.get(cle(id))?.av; if (a != null && !premier) dire(LIEUX[id].nom, 0, 'on y arrive… ' + M.round(a * 100) + ' %'); }, 450); try { J = await charger(id); } catch (e) { clearInterval(att); console.warn(e); dire(navigator.onLine === false ? 'Pas de réseau ici : réessayez.' : 'La porte résiste : réessayez.', 3600); await fondre(0); E.occupe = false; return; } clearInterval(att);
+  try {
   if (E.piece) S.remove(E.piece.grp); S.add(J.grp); E.piece = J; E.ici = id; const c_ = cache.get(cle(id)); if (c_) c_.vu = performance.now(); R.compile(S, cam);
   let p = ou, cap = ou?.[3]; if (!p) { const q = J.pass.find(q => q.vers === depuis) || (depuis || J.jour ? null : J.pass[0]); if (q) { p = q.la; cap = degage(J, p, M.atan2(-q.n[0], -q.n[1])); } else { const o = J.pano || [J.w / 2, J.h / 2, 1.6]; p = pres(J, o[0], o[1], J.jour ? o[2] - 1.6 : 0, 4, 1) || [o[0], 0, o[1]]; cap = J.cap ?? 0; } }
-  reglerClarte(); placer(p[0], p[1], p[2], cap); ambiance(id); EN.arriver(id, J); const an = EN.annonce(id); dire(LIEUX[id].nom, an ? 5200 : 2600, an); EN.sonner(id); history.replaceState(null, '', '#' + id); await new Promise(f => setTimeout(f, 60)); await fondre(0, 4); E.occupe = false; oublier(); majMenu();
+  reglerClarte(); placer(p[0], p[1], p[2], cap); ambiance(id); EN.arriver(id, J); const an = EN.annonce(id); dire(LIEUX[id].nom, an ? 5200 : 2600, an); EN.sonner(id); history.replaceState(null, '', '#' + id); await new Promise(f => setTimeout(f, 60)); await fondre(0, 4); }
+  catch (e) { console.warn('en arrivant', e); await fondre(0, 4); } finally { E.occupe = false; } oublier(); majMenu();
   if (PETIT && G.qualite !== 'haute') { setTimeout(() => { if (E.ici === id) for (const q of J.pass) rapporter(q.vers); }, 1500); return; }
   const voisin = J.pass.map(q => q.vers).filter(v => !cache.has(cle(v)))[0]; if (voisin && G.qualite !== 'legere') setTimeout(() => E.ici === id && !E.occupe && charger(voisin).then(() => { const v = cache.get(cle(voisin)); if (v) v.vu = 0; oublier(); }).catch(() => {}), 2500);
 }
@@ -284,9 +287,12 @@ function arcDoigt() {
   const l = pA.distanceTo(pB); pC.copy(pA).lerp(pB, .5); pC.y = M.max(pC.y, pA.y - .1) + .16 + .09 * M.min(l, 9); const pts = []; for (let k = 0; k <= 26; k++) { const s = k / 26, u = 1 - s; pts.push(new THREE.Vector3(u * u * pA.x + 2 * u * s * pC.x + s * s * pB.x, u * u * pA.y + 2 * u * s * pC.y + s * s * pB.y, u * u * pA.z + 2 * u * s * pC.z + s * s * pB.z)); } montrerArc({r, pts}, true);
 }
 const finDoigt = () => { clearTimeout(D.tient); if (D.arc) finArc(); D.arc = 0; D.r = D.vu = null; };
+/* le téléphone oublie parfois de dire qu'un doigt est parti (capture d'écran, autre application) : on le lâche nous-mêmes */
+const lache = () => { finDoigt(); if (D.en) { D.en = 0; EN.haut(); } D.on = 0; }; addEventListener('blur', lache); document.addEventListener('visibilitychange', () => { lache(); avant = performance.now(); });
 const rayon = ev => { rc.setFromCamera(new THREE.Vector2(ev.clientX / innerWidth * 2 - 1, 1 - ev.clientY / innerHeight * 2), cam); return rc.ray; };
 T.addEventListener('contextmenu', ev => ev.preventDefault());
-T.addEventListener('pointerdown', ev => { reveil(); if (D.on && ev.pointerId !== D.id) { finDoigt(); D.b = 99; return; } if (ev.button > 0) return; D.id = ev.pointerId; D.x = D.x0 = ev.clientX; D.y = D.y0 = ev.clientY; D.t = performance.now(); D.b = 0; D.on = 1; D.doigt = ev.pointerType !== 'mouse'; T.setPointerCapture(ev.pointerId); clearTimeout(D.tient); D.en = E.piece && !E.enVR && !E.occupe && EN.bas(rayon(ev)); if (D.en) { finArc(); return; } D.tient = setTimeout(() => { if (!D.on || D.b > 12 || E.enVR || E.occupe || !E.piece || MENU.ouvert) return; D.arc = 1; GL = null; $('#dit').classList.remove('la'); vib(18); bruit('clic'); arcDoigt(); astuce(1); }, TIENT); });
+T.addEventListener('webglcontextlost', ev => { ev.preventDefault(); dire('Une seconde, je rallume les lumières…', 0); try { sessionStorage.setItem('chateau-vr.reprise', '1'); } catch (e) { /* rien */ } setTimeout(() => location.reload(), 900); });
+T.addEventListener('pointerdown', ev => { reveil(); if (D.on && ev.pointerId !== D.id) { if (!ev.isPrimary) { finDoigt(); D.b = 99; return; } lache(); } if (ev.button > 0) return; D.id = ev.pointerId; D.x = D.x0 = ev.clientX; D.y = D.y0 = ev.clientY; D.t = performance.now(); D.b = 0; D.on = 1; D.doigt = ev.pointerType !== 'mouse'; T.setPointerCapture(ev.pointerId); clearTimeout(D.tient); D.en = E.piece && !E.enVR && !E.occupe && EN.bas(rayon(ev)); if (D.en) { finArc(); return; } D.tient = setTimeout(() => { if (!D.on || D.b > 12 || E.enVR || E.occupe || !E.piece || MENU.ouvert) return; D.arc = 1; GL = null; $('#dit').classList.remove('la'); vib(18); bruit('clic'); arcDoigt(); astuce(1); }, TIENT); });
 T.addEventListener('pointermove', ev => { if (!E.piece || E.enVR) return; if (D.on) { if (ev.pointerId !== D.id) return; const dx = ev.clientX - D.x, dy = ev.clientY - D.y; D.b = M.max(D.b, M.hypot(ev.clientX - D.x0, ev.clientY - D.y0)); D.x = ev.clientX; D.y = ev.clientY; if (D.en) { EN.tire(rayon(ev)); return; } if (D.arc) { D.neuf = 1; return; } if (D.b > (D.doigt ? 9 : 5)) { const s = cam.fov * M.PI / 180 / innerHeight; E.yaw += dx * s; E.pitch = borne(E.pitch + dy * s, -1.45, 1.45); finArc(); } } else if (ev.pointerType === 'mouse' && !MENU.ouvert) { if (EN.survol(rayon(ev))) { finArc(); T.style.cursor = 'pointer'; return; } D.v = versSol(ev); montrerArc({r: D.v, pts: []}, false); T.style.cursor = D.v ? 'pointer' : 'grab'; } });
 const yAller = r => { if (!r || E.occupe) return; if (r.porte) aller(r.porte.vers, E.ici); else glisserVers(recul(r.p)); };
 T.addEventListener('pointerup', ev => { if (ev.pointerId !== D.id) return; if (D.en) { D.en = 0; D.on = 0; EN.haut(); return; } if (D.arc) { if (D.neuf) arcDoigt(); const r = D.r; finDoigt(); D.on = 0; yAller(r); return; } finDoigt(); if (D.on && D.b < 9 && E.piece && !E.enVR && !E.occupe && !EN.toucher(rayon(ev), !D.doigt)) yAller(versSol(ev)); D.on = 0; });
@@ -300,6 +306,7 @@ T.addEventListener('wheel', ev => { ev.preventDefault(); cam.fov = borne(cam.fov
 let GL = null; const glisserVers = p => { GL = {a: joueur.position.clone(), b: p, y: E.sol, t: 0, d: borne(M.hypot(p[0] - joueur.position.x, p[2] - joueur.position.z) / 5, .25, 2.4)}; bruit('pas'); };
 const TC = new Set(), CL = {ArrowUp: 'z', ArrowDown: 's', ArrowLeft: 'g', ArrowRight: 'd', KeyW: 'z', KeyS: 's', KeyA: 'q', KeyD: 'f'};
 addEventListener('keydown', ev => { if (ev.code === 'Escape' || ev.code === 'KeyM') { menu(!MENU.ouvert); return; } if (CL[ev.code]) { TC.add(CL[ev.code]); GL = null; reveil(); } }); addEventListener('keyup', ev => TC.delete(CL[ev.code])); addEventListener('blur', () => TC.clear());
+let horsSol = 0; function filet(dt) { const J = E.piece, p = joueur.position; if (GL || E.occupe || solEn(J, p.x, p.z, E.sol, .7) != null || pres(J, p.x, p.z, E.sol, .3, .7)) { horsSol = 0; return; } if ((horsSol += dt) < .4) return; horsSol = 0; const q = pres(J, p.x, p.z, E.sol, 3, 1.5) || J.pass[0]?.la; if (q) placer(q[0], q[1], q[2], null); }
 function marcher(dt) {
   if (GL) { GL.t += dt / GL.d; const k = M.min(1, GL.t), e = k * k * (3 - 2 * k); joueur.position.x = GL.a.x + (GL.b[0] - GL.a.x) * e; joueur.position.z = GL.a.z + (GL.b[2] - GL.a.z) * e; E.sol = GL.y + (GL.b[1] - GL.y) * e; if (k === 1) GL = null; }
   if (TC.size && !E.occupe && !MENU.ouvert) { if (TC.has('g')) E.yaw += dt * 1.9; if (TC.has('d')) E.yaw -= dt * 1.9; const av = (TC.has('z') ? 1 : 0) - (TC.has('s') ? 1 : 0), co = (TC.has('f') ? 1 : 0) - (TC.has('q') ? 1 : 0); if (av || co) { const v = dt * 2.4, dx = (-M.sin(E.yaw) * av + M.cos(E.yaw) * co) * v, dz = (-M.cos(E.yaw) * av - M.sin(E.yaw) * co) * v, J = E.piece, essai = (x, z) => { const h = solEn(J, joueur.position.x + x, joueur.position.z + z, E.sol, .32); if (h == null) return false; joueur.position.x += x; joueur.position.z += z; E.sol += (h - E.sol) * M.min(1, dt * 12); return true; }; if (!essai(dx, dz) && !essai(dx, 0) && !essai(0, dz)) { const q = J.pass.find(q => M.hypot(q.x - joueur.position.x, q.z - joueur.position.z) < q.l / 2 + .5 && M.abs(q.b - E.sol) < .8 && dx * q.n[0] + dz * q.n[1] < -v * .5); if (q) aller(q.vers, E.ici); } } }
@@ -316,7 +323,7 @@ function tour(now) {
   if (N.o !== N.but) { const s = M.sign(N.but - N.o); N.o = borne(N.o + s * dt * N.v, 0, 1); if (s > 0 ? N.o >= N.but : N.o <= N.but) { N.o = N.but; const f = N.fin; N.fin = null; f?.(); } }
   let o = N.o; if (E.enVR && E.piece && !E.occupe) { const t = tete(), J = E.piece, x0 = J.pas.x0 || 0, z0 = J.pas.z0 || 0, d = M.max(x0 - t.x, z0 - t.z, t.x - x0 - J.pas.nx * J.pas.r, t.z - z0 - J.pas.ny * J.pas.r); o = M.max(o, borne(d * 6 + .3, 0, 1)); }
   voile.visible = E.enVR && o > .001; voile.material.uniforms.o.value = o; noir.style.opacity = E.enVR ? 0 : N.o; if (RUB.m.visible && now > finRub) RUB.m.visible = false;
-  if (E.enVR) { E.apres?.(); if (E.piece) mainsVR(); } else if (E.piece) { marcher(dt); joueur.rotation.y = 0; hauteur(); cam.position.set(0, E.oeil, 0); cam.rotation.set(E.pitch, E.yaw, 0, 'YXZ'); suivreDoigt(dt); }
+  if (E.enVR) { E.apres?.(); if (E.piece) mainsVR(); } else if (E.piece) { marcher(dt); filet(dt); joueur.rotation.y = 0; hauteur(); cam.position.set(0, E.oeil, 0); cam.rotation.set(E.pitch, E.yaw, 0, 'YXZ'); suivreDoigt(dt); }
   if (E.piece) EN.tour(dt); if (now - tV > 400) { tV = now; if (SON.en.some(s => s.feu)) volumes(); }
   R.info.reset(); R.render(S, cam);
   if (now - tIm > 1000) { E.ips = M.round(im * 1000 / (now - tIm)); im = 0; tIm = now; if (G.compteur) { const t = `${E.ips} images/s · ${M.round(R.info.render.triangles / 1000)} k`; $('#cpt').textContent = E.enVR ? '' : t; const x = CPT.x; x.clearRect(0, 0, 300, 60); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 300, 60); x.fillStyle = '#fff'; x.font = '26px sans-serif'; x.fillText(t, 12, 38); CPT.t.needsUpdate = true; } else $('#cpt').textContent = ''; CPT.m.visible = E.enVR && G.compteur; }
@@ -327,6 +334,6 @@ const debut = (location.hash.slice(1) in LIEUX) ? location.hash.slice(1) : 'deho
 $('#entrer').onclick = entrer; $('#ici').onclick = () => { reveil(); $('#seuil').classList.add('parti'); astuce(); }; $('#menu').onclick = () => { reveil(); menu(!MENU.ouvert); };
 (async () => {
   const vr = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false); document.body.classList.toggle('peut', vr); $('#entrer').hidden = !vr; $('#entrer2').hidden = !vr; $('#entrer2').onclick = entrer; $('#ici').textContent = vr ? 'Le visiter à l’écran' : 'Entrer';
-  taille(); R.setAnimationLoop(tour); await document.fonts?.load?.('600 30px Cinzel').catch(() => {}); await aller(debut, null); $('#seuil').classList.add('pret');
+  taille(); R.setAnimationLoop(tour); await document.fonts?.load?.('600 30px Cinzel').catch(() => {}); await aller(debut, null); $('#seuil').classList.add('pret'); try { if (sessionStorage.getItem('chateau-vr.reprise')) { sessionStorage.removeItem('chateau-vr.reprise'); $('#seuil').classList.add('parti'); } } catch (e) { /* rien */ }
 })();
 window.__vr = {EN, BO, D, E, G, S, R, cam, joueur, aller, placer, menu, presser, viser, montrerArc, charger, cache, livre, menuCasque, LIEUX, THREE, solEn, pres};
