@@ -1,75 +1,438 @@
 {
 "quoi": "Les petites choses qu'on peut prendre, regarder et reposer (Luc, 02/01/2027). Pour chacune : son nom, son bruit, puis ce qu'on lit en la prenant (une phrase par objet de la même sorte, à tour de rôle). Rien ici ne sert à une énigme : jamais un chiffre, un ordre, un lieu.",
 "choses": {
-"livre": ["Un livre", "papier", "Quelqu'un a corné la page du goûter.", "Il sent la cire et la pomme.", "Un élève a écrit « barbant » dans la marge. Un autre a répondu « pas du tout »."],
-"pile_de_livres": ["Des livres", "papier", "Empruntés pour une nuit. Il y a onze ans.", "Celui du dessous sert surtout à tenir les autres.", "Personne n'a jamais lu le troisième.", "Ils attendent qu'on les range. Ils ont l'habitude.", "Une miette de tarte marque la page. C'est du propre."],
-"livre_ouvert": ["Un livre ouvert", "papier", "Le lecteur est parti au milieu d'une phrase.", "Une tache de thé en forme de canard.", "L'encre a pâli. L'auteur aussi, sans doute."],
-"lettre": ["Une lettre", "papier", "Le cachet n'est pas brisé. On ne lit pas le courrier des autres."],
-"feuilles": ["Des feuilles", "papier", "Un devoir commencé trois fois, jamais fini.", "Beaucoup de ratures, et un petit dragon dans le coin.", "La dernière ligne dit : « suite demain ».", "Une écriture penchée, pressée d'aller dîner."],
-"rouleaux": ["Des parchemins", "papier", "Le ruban est noué si serré que tout le monde a renoncé.", "Ils se déroulent toujours au mauvais moment.", "De vieilles factures de bougies."],
-"carnet": ["Un carnet", "papier", "La liste des bêtises à ne plus faire. Elle est longue.", "Fermé par une lanière, et par un nœud très compliqué.", "Le crayon a été mâchonné."],
-"plume_et_encrier": ["Une plume et son encrier", "cran", "Attention aux manches.", "L'oie n'a jamais réclamé sa plume.", "L'encre est encore fraîche."],
-"plumier": ["Un plumier", "cran", "Deux plumes, un crayon, et un trognon de pomme.", "Un prénom gravé dessous, puis barré."],
-"loupe": ["Une loupe", "metal", "Votre doigt, en très grand.", "Elle a surtout servi à chercher d'autres loupes."],
-"sablier": ["Un sablier", "cran", "Le temps de cuire un œuf. Ou de rater une potion.", "Le sable colle un peu les jours de pluie."],
-"pendulette": ["Une petite horloge", "metal", "Elle avance. Elle est pressée de rentrer."],
-"boite": ["Une boîte", "cran", "Vide. Elle a gardé l'odeur des biscuits.", "Des boutons, un bout de ficelle, un marron."],
-"coffret": ["Un coffret", "cran", "Sa serrure est plus vieille que le château."],
-"cire_a_cacheter": ["De la cire", "cran", "Elle a fondu sur les doigts de plusieurs générations."],
-"tasse": ["Une tasse", "verre", "Le thé est froid. La conversation a été longue.", "Une trace de moustache sur le bord.", "Encore tiède. Il n'est pas loin.", "Trois sucres. Quelqu'un avait du chagrin."],
-"theiere": ["Une théière", "verre", "Elle siffle faux, mais elle siffle.", "On ne la lave pas, on la rince. C'est la règle.", "Il en reste pour une tasse."],
-"bol": ["Un bol", "verre", "Léché jusqu'au fond."],
-"assiette": ["Une assiette", "verre", "Propre, à une miette près."],
-"assiettes": ["Des assiettes", "verre", "Une de trop vers la droite et c'est le drame."],
-"couverts": ["Des couverts", "metal", "La fourchette a une dent de travers."],
-"soupiere": ["Une soupière", "verre", "Elle a vu passer beaucoup de poireaux."],
-"marmite": ["Une marmite", "metal", "Lourde. Et encore, elle est vide."],
-"casserole": ["Une casserole", "metal", "On s'y voit la tête en bas."],
-"cruche": ["Une cruche", "verre", "Elle goutte depuis toujours."],
-"pichet": ["Un pichet", "metal", "Du jus de pomme. Enfin, c'en était."],
-"verre": ["Un verre", "verre", "Un fond de sirop, et une moucheronne très heureuse.", "Il tinte joliment. Une seule fois."],
-"bouteille": ["Une bouteille", "verre", "Le bouchon a résisté à tout le monde."],
-"chope": ["Une chope", "cran", "Elle appartient à quelqu'un qui a de grandes mains."],
-"gobelet": ["Un gobelet", "metal", "Cabossé, donc aimé."],
-"pain": ["Un pain", "cran", "La croûte chante un peu."],
-"fromage": ["Un fromage", "cran", "Il sent plus fort que son âge."],
-"pommes": ["Des pommes", "cran", "L'une d'elles a été croquée, puis reposée côté mur.", "Du verger. Un peu vertes, très fières.", "Elles brillent : on les a frottées sur une manche."],
-"poires": ["Des poires", "cran", "Mûres aujourd'hui. Demain, trop tard."],
-"chataignes": ["Des châtaignes", "cran", "Ramassées avec les gants de quelqu'un d'autre."],
-"oeufs": ["Des œufs", "cran", "Doucement."],
-"panier": ["Un panier", "cran", "Tressé un jour de pluie. L'anse penche.", "Un chat a dormi dedans. On le sent, et on le voit.", "Il grince quand on le soulève."],
-"citrouille": ["Une citrouille", "cran", "Elle refuse de se changer en quoi que ce soit."],
-"tarte": ["Une tarte", "cran", "La part qui manque n'a laissé aucun témoin."],
-"torchon": ["Un torchon", "drap", "Propre depuis mardi.", "Il a séché beaucoup de larmes et trois chiens."],
-"pot_de_miel": ["Un pot de miel", "verre", "La cuillère ne veut plus en sortir."],
-"bocal": ["Un bocal", "verre", "L'étiquette dit « surtout pas »."],
-"bocaux": ["Des bocaux", "verre", "Des herbes, des graines, et quelque chose qui a bougé. Non. Si ?", "Rangés par couleur, parce que c'est plus joli."],
-"fiole": ["Une fiole", "verre", "On ne goûte pas."],
-"fioles": ["Des fioles", "verre", "Secouées, elles changent d'humeur.", "La verte sent la menthe. La rouge aussi, hélas."],
-"mortier": ["Un mortier", "cran", "Un reste de thym, et beaucoup d'énervement."],
-"balance": ["Une balance", "metal", "Elle hésite toujours un peu."],
-"cafetiere": ["Une cafetière", "metal", "Réservée aux professeurs. Et à ceux qui se lèvent avant eux."],
-"bouquet": ["Un bouquet", "verre", "Cueilli ce matin, sans demander.", "Il manque une marguerite : quelqu'un a voulu savoir.", "L'eau a été changée. On s'occupe bien de lui."],
-"pot_de_fleurs": ["Une plante", "verre", "On lui parle tous les jours. Elle écoute très bien."],
-"coussin": ["Un coussin", "drap", "Il a gardé la forme de quelqu'un.", "Trois plumes s'échappent. Elles ont raison."],
-"couverture_pliee": ["Une couverture", "drap", "Pliée en huit, comme on l'apprend ici.", "Elle gratte, mais elle tient chaud."],
-"pelote": ["Une pelote de laine", "drap", "Ce sera une écharpe. Ou une chaussette très longue.", "Le chat la regarde. Vous le regardez. Personne ne bouge."],
-"violon": ["Un violon", "cran", "Il lui manque une corde, et un musicien."],
-"flute": ["Une flûte", "cran", "Trois notes justes. Le reste vient avec l'âge.", "On en joue le soir, sous la couverture."],
-"jouet_de_bois": ["Un petit cheval de bois", "cran", "Il a gagné toutes ses courses."],
-"toupie": ["Une toupie", "cran", "Elle tourne encore un peu, si on y croit."],
-"globe": ["Un globe", "cran", "Il manque deux pays. On les a cherchés partout.", "Il grince en passant l'équateur."],
-"longue_vue": ["Une longue-vue", "metal", "On y voit très bien la poussière.", "Les étoiles sont là-haut, même le jour."],
-"cloche": ["Une clochette", "metal", "Tout le monde se lève. Trop tard, c'était pour rire."],
-"broc_et_cuvette": ["Un broc et sa cuvette", "verre", "L'eau est glacée. C'est exprès, paraît-il.", "Derrière les oreilles aussi."],
-"valise": ["Une valise", "cran", "Jamais tout à fait défaite."],
-"arrosoir": ["Un arrosoir", "metal", "Percé au bon endroit."],
-"pierres": ["Des pierres", "pierre", "L'une d'elles est juste un caillou, mais on n'a rien dit.", "Froides, même près du feu."],
-"bottes": ["Des bottes", "cran", "Encore un peu de neige dans la gauche.", "Deux pieds gauches ? Non. Presque."],
-"sabots": ["Des sabots", "cran", "On l'entend venir de loin, celui-là.", "De la paille dedans : c'est plus chaud."],
-"craies": ["Des craies", "cran", "Cassées net, toujours au même endroit."],
-"chat_endormi": ["Un chat", "ronron", "Il dort. Il a entrouvert un œil, il l'a refermé.", "Il ronronne. Ne bougez plus.", "Il rêve. Une patte court toute seule."]
+"livre": [
+"Un livre",
+"papier",
+"Quelqu'un a corné la page du goûter.",
+"Il sent la cire et la pomme.",
+"Un élève a écrit « barbant » dans la marge. Un autre a répondu « pas du tout »."
+],
+"pile_de_livres": [
+"Des livres",
+"papier",
+"Empruntés pour une nuit. Il y a onze ans.",
+"Celui du dessous sert surtout à tenir les autres.",
+"Personne n'a jamais lu le troisième.",
+"Ils attendent qu'on les range. Ils ont l'habitude.",
+"Une miette de tarte marque la page. C'est du propre."
+],
+"livre_ouvert": [
+"Un livre ouvert",
+"papier",
+"Le lecteur est parti au milieu d'une phrase.",
+"Une tache de thé en forme de canard.",
+"L'encre a pâli. L'auteur aussi, sans doute."
+],
+"lettre": [
+"Une lettre",
+"papier",
+"Le cachet n'est pas brisé. On ne lit pas le courrier des autres."
+],
+"feuilles": [
+"Des feuilles",
+"papier",
+"Un devoir commencé trois fois, jamais fini.",
+"Beaucoup de ratures, et un petit dragon dans le coin.",
+"La dernière ligne dit : « suite demain ».",
+"Une écriture penchée, pressée d'aller dîner."
+],
+"rouleaux": [
+"Des parchemins",
+"papier",
+"Le ruban est noué si serré que tout le monde a renoncé.",
+"Ils se déroulent toujours au mauvais moment.",
+"De vieilles factures de bougies."
+],
+"carnet": [
+"Un carnet",
+"papier",
+"La liste des bêtises à ne plus faire. Elle est longue.",
+"Fermé par une lanière, et par un nœud très compliqué.",
+"Le crayon a été mâchonné."
+],
+"plume_et_encrier": [
+"Une plume et son encrier",
+"cran",
+"Attention aux manches.",
+"L'oie n'a jamais réclamé sa plume.",
+"L'encre est encore fraîche."
+],
+"plumier": [
+"Un plumier",
+"cran",
+"Deux plumes, un crayon, et un trognon de pomme.",
+"Un prénom gravé dessous, puis barré."
+],
+"loupe": [
+"Une loupe",
+"metal",
+"Votre doigt, en très grand.",
+"Elle a surtout servi à chercher d'autres loupes."
+],
+"sablier": [
+"Un sablier",
+"cran",
+"Le temps de cuire un œuf. Ou de rater une potion.",
+"Le sable colle un peu les jours de pluie."
+],
+"pendulette": [
+"Une petite horloge",
+"metal",
+"Elle avance. Elle est pressée de rentrer."
+],
+"boite": [
+"Une boîte",
+"cran",
+"Vide. Elle a gardé l'odeur des biscuits.",
+"Des boutons, un bout de ficelle, un marron."
+],
+"coffret": [
+"Un coffret",
+"cran",
+"Sa serrure est plus vieille que le château."
+],
+"cire_a_cacheter": [
+"De la cire",
+"cran",
+"Elle a fondu sur les doigts de plusieurs générations."
+],
+"tasse": [
+"Une tasse",
+"verre",
+"Le thé est froid. La conversation a été longue.",
+"Une trace de moustache sur le bord.",
+"Encore tiède. Il n'est pas loin.",
+"Trois sucres. Quelqu'un avait du chagrin."
+],
+"theiere": [
+"Une théière",
+"verre",
+"Elle siffle faux, mais elle siffle.",
+"On ne la lave pas, on la rince. C'est la règle.",
+"Il en reste pour une tasse."
+],
+"bol": [
+"Un bol",
+"verre",
+"Léché jusqu'au fond."
+],
+"assiette": [
+"Une assiette",
+"verre",
+"Propre, à une miette près."
+],
+"assiettes": [
+"Des assiettes",
+"verre",
+"Une de trop vers la droite et c'est le drame."
+],
+"couverts": [
+"Des couverts",
+"metal",
+"La fourchette a une dent de travers."
+],
+"soupiere": [
+"Une soupière",
+"verre",
+"Elle a vu passer beaucoup de poireaux."
+],
+"marmite": [
+"Une marmite",
+"metal",
+"Lourde. Et encore, elle est vide."
+],
+"casserole": [
+"Une casserole",
+"metal",
+"On s'y voit la tête en bas."
+],
+"cruche": [
+"Une cruche",
+"verre",
+"Elle goutte depuis toujours."
+],
+"pichet": [
+"Un pichet",
+"metal",
+"Du jus de pomme. Enfin, c'en était."
+],
+"verre": [
+"Un verre",
+"verre",
+"Un fond de sirop, et une moucheronne très heureuse.",
+"Il tinte joliment. Une seule fois."
+],
+"bouteille": [
+"Une bouteille",
+"verre",
+"Le bouchon a résisté à tout le monde."
+],
+"chope": [
+"Une chope",
+"cran",
+"Elle appartient à quelqu'un qui a de grandes mains."
+],
+"gobelet": [
+"Un gobelet",
+"metal",
+"Cabossé, donc aimé."
+],
+"pain": [
+"Un pain",
+"cran",
+"La croûte chante un peu."
+],
+"fromage": [
+"Un fromage",
+"cran",
+"Il sent plus fort que son âge."
+],
+"pommes": [
+"Des pommes",
+"cran",
+"L'une d'elles a été croquée, puis reposée côté mur.",
+"Du verger. Un peu vertes, très fières.",
+"Elles brillent : on les a frottées sur une manche."
+],
+"poires": [
+"Des poires",
+"cran",
+"Mûres aujourd'hui. Demain, trop tard."
+],
+"chataignes": [
+"Des châtaignes",
+"cran",
+"Ramassées avec les gants de quelqu'un d'autre."
+],
+"oeufs": [
+"Des œufs",
+"cran",
+"Doucement."
+],
+"panier": [
+"Un panier",
+"cran",
+"Tressé un jour de pluie. L'anse penche.",
+"Un chat a dormi dedans. On le sent, et on le voit.",
+"Il grince quand on le soulève."
+],
+"citrouille": [
+"Une citrouille",
+"cran",
+"Elle refuse de se changer en quoi que ce soit."
+],
+"tarte": [
+"Une tarte",
+"cran",
+"La part qui manque n'a laissé aucun témoin."
+],
+"torchon": [
+"Un torchon",
+"drap",
+"Propre depuis mardi.",
+"Il a séché beaucoup de larmes et trois chiens."
+],
+"pot_de_miel": [
+"Un pot de miel",
+"verre",
+"La cuillère ne veut plus en sortir."
+],
+"bocal": [
+"Un bocal",
+"verre",
+"L'étiquette dit « surtout pas »."
+],
+"bocaux": [
+"Des bocaux",
+"verre",
+"Des herbes, des graines, et quelque chose qui a bougé. Non. Si ?",
+"Rangés par couleur, parce que c'est plus joli."
+],
+"fiole": [
+"Une fiole",
+"verre",
+"On ne goûte pas."
+],
+"fioles": [
+"Des fioles",
+"verre",
+"Secouées, elles changent d'humeur.",
+"La verte sent la menthe. La rouge aussi, hélas."
+],
+"mortier": [
+"Un mortier",
+"cran",
+"Un reste de thym, et beaucoup d'énervement."
+],
+"balance": [
+"Une balance",
+"metal",
+"Elle hésite toujours un peu."
+],
+"cafetiere": [
+"Une cafetière",
+"metal",
+"Réservée aux professeurs. Et à ceux qui se lèvent avant eux."
+],
+"bouquet": [
+"Un bouquet",
+"verre",
+"Cueilli ce matin, sans demander.",
+"Il manque une marguerite : quelqu'un a voulu savoir.",
+"L'eau a été changée. On s'occupe bien de lui."
+],
+"pot_de_fleurs": [
+"Une plante",
+"verre",
+"On lui parle tous les jours. Elle écoute très bien."
+],
+"coussin": [
+"Un coussin",
+"drap",
+"Il a gardé la forme de quelqu'un.",
+"Trois plumes s'échappent. Elles ont raison."
+],
+"couverture_pliee": [
+"Une couverture",
+"drap",
+"Pliée en huit, comme on l'apprend ici.",
+"Elle gratte, mais elle tient chaud."
+],
+"pelote": [
+"Une pelote de laine",
+"drap",
+"Ce sera une écharpe. Ou une chaussette très longue.",
+"Le chat la regarde. Vous le regardez. Personne ne bouge."
+],
+"violon": [
+"Un violon",
+"cran",
+"Il lui manque une corde, et un musicien."
+],
+"flute": [
+"Une flûte",
+"cran",
+"Trois notes justes. Le reste vient avec l'âge.",
+"On en joue le soir, sous la couverture."
+],
+"jouet_de_bois": [
+"Un petit cheval de bois",
+"cran",
+"Il a gagné toutes ses courses."
+],
+"toupie": [
+"Une toupie",
+"cran",
+"Elle tourne encore un peu, si on y croit."
+],
+"globe": [
+"Un globe",
+"cran",
+"Il manque deux pays. On les a cherchés partout.",
+"Il grince en passant l'équateur."
+],
+"longue_vue": [
+"Une longue-vue",
+"metal",
+"On y voit très bien la poussière.",
+"Les étoiles sont là-haut, même le jour."
+],
+"cloche": [
+"Une clochette",
+"metal",
+"Tout le monde se lève. Trop tard, c'était pour rire."
+],
+"broc_et_cuvette": [
+"Un broc et sa cuvette",
+"verre",
+"L'eau est glacée. C'est exprès, paraît-il.",
+"Derrière les oreilles aussi."
+],
+"valise": [
+"Une valise",
+"cran",
+"Jamais tout à fait défaite."
+],
+"arrosoir": [
+"Un arrosoir",
+"metal",
+"Percé au bon endroit."
+],
+"pierres": [
+"Des pierres",
+"pierre",
+"L'une d'elles est juste un caillou, mais on n'a rien dit.",
+"Froides, même près du feu."
+],
+"bottes": [
+"Des bottes",
+"cran",
+"Encore un peu de neige dans la gauche.",
+"Deux pieds gauches ? Non. Presque."
+],
+"sabots": [
+"Des sabots",
+"cran",
+"On l'entend venir de loin, celui-là.",
+"De la paille dedans : c'est plus chaud."
+],
+"craies": [
+"Des craies",
+"cran",
+"Cassées net, toujours au même endroit."
+],
+"chat_endormi": [
+"Un chat",
+"ronron",
+"Il dort. Il a entrouvert un œil, il l'a refermé.",
+"Il ronronne. Ne bougez plus.",
+"Il rêve. Une patte court toute seule."
+]
 },
-"reste": ["chat_endormi"],
-"pas": {"dortoir": ["tasse_lise", "livre_lise", "chat"]}
+"reste": [
+"chat_endormi"
+],
+"pas": {
+"dortoir": [
+"tasse_lise",
+"livre_lise",
+"chat"
+]
+},
+"cles": {
+"commune": {
+"FAUTEUIL-2/livre_ouvert": "livre"
+}
+},
+"pieces": {
+"commune": [
+{
+"objet": "buche",
+"cle": "buche-0",
+"sur": "buches",
+"b": [
+4.07,
+0.166,
+0.93,
+4.53,
+0.265,
+1.04
+]
+},
+{
+"objet": "buche",
+"cle": "buche-1",
+"sur": "buches",
+"b": [
+4.07,
+0.092,
+0.89,
+4.53,
+0.188,
+0.99
+]
+}
+]
+}
 }
