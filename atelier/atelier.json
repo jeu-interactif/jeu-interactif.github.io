@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2027-01-01T02:21:43.076Z",
-  "modifie": "2027-01-01T02:21:41.359Z",
+  "enregistre": "2027-01-02T04:10:36.827Z",
+  "modifie": "2027-01-02T04:10:31.936Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -104736,7 +104736,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798745748270
+        "maj": 1798833043787
       }
     },
     {
@@ -186818,7 +186818,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798745750814,
+        "maj": 1798833047312,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -186851,7 +186851,13 @@
           "e:souvenir:0:titre": "Le souvenir : J'ai surfé un an sur la vague",
           "e:souvenir:0:souhait": "Un souvenir ou une blague de la famille (venu du parcours) : « J'ai surfé un an sur la vague ». En faire une énigme.",
           "e:objet:0:titre": "L’objet : La télé ! Les chargeurs de téléphone !",
-          "e:objet:0:souhait": "Un objet précieux de la maison (venu du parcours) : « La télé ! Les chargeurs de téléphone ! ». Le retrouver, ou s’en servir pour une énigme."
+          "e:objet:0:souhait": "Un objet précieux de la maison (venu du parcours) : « La télé ! Les chargeurs de téléphone ! ». Le retrouver, ou s’en servir pour une énigme.",
+          "ambianceTexte": "Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
+          "g:personnages:0:age": "13 ans",
+          "g:personnages:1:prenom": "Lise",
+          "g:personnages:3:prenom": "Karine",
+          "g:personnages:3:age": "40 ans",
+          "g:personnages:2:prenom": "Professeur Jean"
         }
       }
     },
@@ -197411,7 +197417,12 @@
         "imyavb3pl1u8",
         "imyavbaxj210",
         "imyavbg5s220",
-        "imycd9ssb57w"
+        "imycd9ssb57w",
+        "imycdbr0h5hn",
+        "imycde3m97nn",
+        "imycdgby146h",
+        "imycdkrud316",
+        "imyce82kp57r"
       ],
       "adresse": null,
       "enLigne": null,
@@ -256763,7 +256774,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2027-01-01T02:21:41.359Z",
+      "maj": "2027-01-02T04:10:31.936Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -320910,8 +320921,7 @@
           }
         ]
       },
-      "sorteV": "bd",
-      "t9": 1798769916131
+      "sorteV": "bd"
     },
     {
       "id": "imy62po3e5qj",
@@ -341667,10 +341677,10 @@
       "type": "video",
       "fichier": "",
       "sha": null,
-      "affiche": "images/imyav4vu22gh.webp",
-      "shaAffiche": "d23c7e1bc01356d22aa8f51f7cc8c2698a8ede2c",
+      "affiche": "images/imyce82kp57r.webp",
+      "shaAffiche": "a790f999c5c8ba7bc0111e02fe9dc2b9619abb93",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imyav4vu22gh-v.webp",
+      "vignette": "images/imyce82kp57r-v.webp",
       "bd": {
         "flow": false,
         "action": "",
@@ -341683,7 +341693,7 @@
         "sous": true,
         "fond": "",
         "fondVol": 0.35,
-        "maj": "myawgk9a",
+        "maj": "myce86pl",
         "salle": "chlmy592z4p6hb",
         "amb": "Soleil",
         "ajout": "",
@@ -341735,13 +341745,13 @@
         "plans": [
           {
             "id": "plpv2h9z",
-            "image": "imyav4vu22gh",
+            "image": "imyce82kp57r",
             "image2": "imyav515g6wt",
-            "vu": "La directrice sourit à toute la classe, à la porte ; puis elle plaisante avec les grands",
+            "vu": "La classe vue de l’estrade : la directrice ouvre la porte du fond et sourit ; les élèves, assis, tournent la tête vers elle ; puis elle plaisante avec les grands",
             "qui": "Le conteur",
             "dit": "Puis elle sourit à toute la classe. Bonne année à tous. Les grands, ne laissez pas les petits vous battre aux examens. Ce serait gênant pour vous.",
             "ton": "léger",
-            "k2": 0.42,
+            "k2": 0.5,
             "expr": "",
             "voix": "imy6ipim02b7",
             "voixDe": "UBXZKOKbt62aLQHhc1Jm|[léger] Puis elle sourit à toute la classe. Bonne année à tous. Les grands, ne laissez pas les petits vous battre aux examens. Ce serait gênant pour vous.",
@@ -341757,18 +341767,18 @@
             "mot": "",
             "perime": false,
             "verif": "",
+            "corr": "les deux élèves assis au premier plan sont à l’envers : Karine entre par la porte du fond, dans leur dos. Leur corps, leur chaise et leur table regardent vers nous ; on voit leur visage de face, et ils tournent seulement un peu la tête vers elle",
             "m273": 1,
             "v3": 1,
             "ex": {},
             "srcs": "imy5a260c4lw|images/imy5a260c4lw.webp",
-            "stock": "imyav4vu22gh",
+            "stock": "imyce82kp57r",
+            "app9": 180,
             "peuple": 1,
             "deb": [
               "Karine"
             ],
-            "verifOk": true,
-            "app9": 180,
-            "corr": "les deux élèves assis au premier plan sont à l’envers : Karine entre par la porte du fond, dans leur dos. Leur corps, leur chaise et leur table regardent vers nous ; on voit leur visage de face, et ils tournent seulement un peu la tête vers elle"
+            "verifOk": true
           },
           {
             "id": "plbdosdp",
@@ -341994,8 +342004,7 @@
           }
         ]
       },
-      "sorteV": "bd",
-      "t9": 1798769916131
+      "sorteV": "bd"
     },
     {
       "id": "vmy6ipn6pt9",
@@ -371478,6 +371487,7 @@
       "sha": "d23c7e1bc01356d22aa8f51f7cc8c2698a8ede2c",
       "chapitre": "chmxs62dge5i0",
       "vignette": "images/imyav4vu22gh-v.webp",
+      "ecarte": true,
       "film": 1,
       "repeint": 1
     },
@@ -372496,10 +372506,61 @@
       "type": "photo",
       "fichier": "images/imycd9ssb57w.webp",
       "sha": "7cad56256cb164af1f4e595fada0ede39c5cf3aa",
-      "vignette": "images/imycd9ssb57w-v.webp",
       "chapitre": "chlmy592z4p6hb",
-      "source": "Blender, style film",
-      "film": 3
+      "vignette": "images/imycd9ssb57w-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imycdbr0h5hn",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 1 repeinte, la classe se retourne",
+      "type": "photo",
+      "fichier": "images/imycdbr0h5hn.webp",
+      "sha": "bf784db5386a6a1b39be1eb2efecb9ec31963e91",
+      "chapitre": "chlmy592z4p6hb",
+      "vignette": "images/imycdbr0h5hn-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imycde3m97nn",
+      "nom": "La classe vue de l’estrade, avec Lise et Adrien (brouillon)",
+      "type": "photo",
+      "fichier": "images/imycde3m97nn.webp",
+      "sha": "de722565de009f32d8aeb3a3579d43ed570f2ce2",
+      "chapitre": "chlmy592z4p6hb",
+      "vignette": "images/imycde3m97nn-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imycdgby146h",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 1 repeinte, avec Lise et Adrien",
+      "type": "photo",
+      "fichier": "images/imycdgby146h.webp",
+      "sha": "cfba139b1e9ec0d95534d3a32e8ad8ef09b8f8c0",
+      "chapitre": "chlmy592z4p6hb",
+      "vignette": "images/imycdgby146h-v.webp",
+      "ecarte": true,
+      "film": 1
+    },
+    {
+      "id": "imycdkrud316",
+      "nom": "Ch. 2 — Une ligne dans le carnet — image 1 repeinte, têtes à 75 degrés",
+      "type": "photo",
+      "fichier": "images/imycdkrud316.webp",
+      "sha": "0dd7c21915a4ae88377bc57d3d527e78a09e5e75",
+      "chapitre": "chlmy592z4p6hb",
+      "vignette": "images/imycdkrud316-v.webp",
+      "ecarte": true,
+      "film": 1
+    },
+    {
+      "id": "imyce82kp57r",
+      "nom": "Ch. 2 - Une ligne dans le carnet - image 1, tous tournés vers Karine",
+      "type": "photo",
+      "fichier": "images/imyce82kp57r.webp",
+      "sha": "a790f999c5c8ba7bc0111e02fe9dc2b9619abb93",
+      "chapitre": "chlmy592z4p6hb",
+      "vignette": "images/imyce82kp57r-v.webp",
+      "film": 1
     },
     {
       "id": "imy6qm7pd73w",
@@ -375966,7 +376027,12 @@
     "g-v124459-lecons",
     "g-v124460-propres",
     "g-v124461-somme",
-    "g-v124462-sens"
+    "g-v124462-sens",
+    "g-v124463-tete",
+    "g-v124464-volume",
+    "g-v124465-main",
+    "g-v124466-gachette",
+    "g-v124467-createur"
   ],
   "tableaux": [
     {
@@ -464497,7 +464563,7 @@
   "peintV": 1,
   "fauxV": 1,
   "croqV": 1,
-  "vAtelier": 170200,
+  "vAtelier": 170600,
   "lecons": [
     "Un indice qu’il faut reconnaître (une étoile, un objet, un signe) se voit aussi net, en grand et au milieu dans une image, un paquet de photos ou un 360° : jamais seulement flou au fond d’un plan de vidéo.",
     "Quand le joueur répare ou remet en marche une machine de l’histoire, il la voit entière, en 3D, et c’est sur elle qu’il pose les pièces : jamais des roues seules, sans la machine.",
@@ -464617,7 +464683,28 @@
     "Quand une phrase a deux images, la seconde arrive au mot qu’elle montre, pas au milieu par habitude : écouter la phrase, compter où tombe le mot.",
     "Une question d’énigme se pose maintenant, à la famille, par quelqu’un de l’histoire (« Où me posez-vous votre bougie ? ») ; jamais comme un contrôle sur ce qu’un personnage va faire dans la vidéo d’après.",
     "Une règle nouvelle s’ajoute aux autres. Avant de changer une façon de faire, relire ce que Luc a déjà validé : rien de validé ne se perd.",
-    "Quelqu’un d’assis a toujours le corps dans le sens de sa chaise, où que soit l’appareil : on tourne autour de lui, lui ne bouge pas. Si quelqu’un arrive derrière, il tourne la tête, jamais le corps : un corps qui se retourne à 180 degrés n’est pas un mouvement humain."
+    "Quelqu’un d’assis a toujours le corps dans le sens de sa chaise, où que soit l’appareil : on tourne autour de lui, lui ne bouge pas. Si quelqu’un arrive derrière, il tourne la tête, jamais le corps : un corps qui se retourne à 180 degrés n’est pas un mouvement humain.",
+    "Un vrai corps assis se tourne de 20 degrés sur sa chaise et la tête de 75 degrés au plus : quand quelqu’un entre derrière des élèves, ils le regardent tous, et on voit encore un œil, le nez et la joue de chacun.",
+    "Une salle de classe pendant un cours montre ses élèves, les héros assis parmi eux, et sur chaque table occupée un livre ou un cahier ouvert, une plume et son encrier.",
+    "Quand une seule personne est fausse dans une image déjà bonne, on garde l’image et on ne remplace que cette personne : tout repeindre abîme ce qui était juste.",
+    "Un personnage en volume vient de ses trois dessins (de face, profil droit, de dos), dans la même tenue et à la même taille : on les prépare d’abord, et son visage reste celui du dessin.",
+    "Un personnage qui marche ne glisse jamais : un pied reste posé sur le sol pendant que l’autre avance. Quand un personnage en volume parle, sa bouche suit sa voix son par son ; dans les films peints, les bouches ne bougent pas.",
+    "Une énigme au casque se joue avec un vrai geste de la main, dans plusieurs endroits de la pièce, et sa réponse unique est prouvée avant d’être construite.",
+    "Dans un jeu où l’on marche, le joueur voit toujours sa main et ce qu’elle vise, même devant un panneau ouvert ; une touche visible dit ce qu’on peut faire (prendre, tourner, lire), sans jamais trahir une chose cachée.",
+    "Dans un jeu où l’on marche au casque, un bouton ne fait qu’une seule chose : le petit manche déplace, la gâchette prend. Un geste raté ne déplace jamais le joueur, et le jeu lui dit en un mot ce qu’il faut faire.",
+    "Dans un jeu où l’on marche, chaque énigme dit en entrant son histoire (qui a besoin de nous, pourquoi maintenant), ses étapes dans l’ordre et ce qu’on y gagne, jamais la méthode ; aucun gros rond jaune ne dit où aller : la chose s’éclaire un peu seulement si le joueur demande de l’aide.",
+    "Un nombre dit dans une énigme se compte à l’œil : si l’on écrit « quatre bols », on voit quatre bols, pas sept. Un endroit nommé se reconnaît à une chose bien visible, à hauteur des yeux ou au sol, et un mot du lieu dit laquelle. Jamais deux unités à convertir sans le dire.",
+    "Un jeu dit dès le début jusqu’où l’on va : ce qui s’est passé, ce qu’on attend du joueur, la scène qui l’attend au bout. Chaque énigme en rapproche, et cela se compte.",
+    "Deux énigmes dans le même lieu ne se mélangent jamais : chaque chose est près de la sienne, aucun texte de l’une ne nomme l’endroit de l’autre, et l’on voit toujours chez laquelle on est.",
+    "La chose la plus importante d’un lieu se voit la première : dans l’axe, en hauteur, avec un beau décor autour, jamais dans un coin.",
+    "Tant qu’un jeu n’est pas public, son accueil propose Joueur ou Créateur ; le mode créateur explique chaque page pas à pas : ce que le joueur fait, ce qu’il doit comprendre, et la chose éclairée.",
+    "Une énigme est bonne quand on peut l’expliquer en étapes : pour chaque chose de la page, une phrase dit ce qu’elle apprend ; une chose dont on ne sait rien dire est de trop, un pas qu’on ne peut montrer manque sur la page.",
+    "Une partie commencée se reprend là où on l’a laissée ; recommencer au début demande d’abord.",
+    "Un choix déjà fait ne se redemande jamais à l’écran suivant.",
+    "Le joueur ne change jamais un réglage du jeu pour résoudre une énigme (la saison, l’heure, la lumière) : c’est une chose de l’histoire qui le fait, et on l’apprend ailleurs, dans une leçon ou un livre.",
+    "Un livre de l’histoire ressemble à un vrai livre de cours : des faits, un dessin, un tableau ; ni mode d’emploi, ni poésie, ni ligne inutile.",
+    "Une chose utile est rangée à un endroit crédible, parmi d’autres qui ne servent à rien ; rien ne traîne par terre sans raison, et ce qui ressemble à un objet peut se prendre.",
+    "Chaque geste répond clairement, même un mauvais : ce qu’il a changé, ou qu’il n’a rien changé, et pourquoi."
   ],
   "chapSons": [
     {
@@ -472752,6 +472839,6 @@
       "v117": true
     }
   },
-  "partisDe": 1798745739461,
+  "partisDe": 1798863036312,
   "partis": {}
 }
