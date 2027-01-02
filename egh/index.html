@@ -63,6 +63,8 @@ a.porte:hover img,a.porte:focus-visible img{filter:brightness(1.12);transform:sc
 a.porte:focus-visible{outline:none}a.porte:active .baie{box-shadow:0 0 0 3px var(--lampe)}
 .fermee strong,.fermee small{color:#9c8673}
 .fermee .baie{background:linear-gradient(90deg,transparent calc(50% - 1px),#0e0806 0,#0e0806 calc(50% + 1px),transparent 0),repeating-linear-gradient(90deg,#2a1c17 0 11px,#21150f 11px 12px)}
+/* tant qu'un jeu n'est pas public : joueur ou créateur (Luc, 02/01/2027) */
+.mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:18px 0 4px}.mode div{display:flex;border-radius:8px;overflow:hidden;background:var(--mur)}.mode button{min-height:46px;padding:0 20px;border:0;background:none;color:var(--craie);font:600 17px/1 Barlow,sans-serif;cursor:pointer}.mode button.on{background:var(--braise);color:#22120b}.mode p{flex:1 1 220px;color:var(--brume);font-size:16px;margin:0}
 [hidden]{display:none!important}
 .pied{padding-top:20px;padding-bottom:max(36px,env(safe-area-inset-bottom));color:var(--brume);font-size:15px}
 
@@ -120,7 +122,7 @@ dialog p+p{margin-top:10px}
 <script>
 /* une maison : id (son adresse, #id), n (son numéro), nom, vue (sa photo), mot (une phrase, sur la carte), dit (ses explications), portes : casque | visite | enigmes = {vers, im, note}. Une porte absente est éteinte. */
 const MAISONS = [
-  {id: 'la-derniere-bougie', n: 1, nom: 'La dernière bougie', vue: ['i/chateau.webp', 'Le château sous la neige, la nuit, toutes ses fenêtres allumées'],
+  {id: 'la-derniere-bougie', n: 1, brouillon: 1, nom: 'La dernière bougie', vue: ['i/chateau.webp', 'Le château sous la neige, la nuit, toutes ses fenêtres allumées'],
     mot: 'Une école de sorciers, une famille et beaucoup de secrets.',
     dit: ['Chaque soir, Firmin allume les bougies du château. Il a tout vu, tout entendu, et il va vous raconter une année d’école, de la rentrée au bal. Tout, sauf un secret.', 'Poussez les portes, fouillez les pièces, aidez ceux que vous rencontrez : chaque énigme résolue rapproche de la dernière bougie.'],
     portes: {casque: {vers: '/vr/?par=casque', im: 'i/casque.webp', note: 'Vous marchez dans le château, avec un casque Meta Quest. On prend les choses à la main, et presque chaque pièce cache une énigme.'}, visite: {vers: '/vr/?par=visite', im: 'i/visite.webp', note: 'Le même château et les mêmes énigmes, sur le téléphone ou l’ordinateur. On avance au doigt.'}, enigmes: {vers: '/moteur/?jouer=jmy36v4fk3jc', im: 'i/enigmes.webp', note: 'Toute l’histoire, page après page : des films, des pièces à fouiller, des énigmes. Seul, ou à plusieurs, jusqu’à quatre téléphones.'}}},
@@ -137,6 +139,10 @@ const NOMS = {casque: 'Au casque', visite: 'En visite', enigmes: 'En énigmes'},
 const vue = (m, tard) => `<span class="vue"><img src="${m.vue[0]}" alt="${m.vue[1]}" width="1600" height="940"${tard ? ' loading="lazy"' : ''}><span class="plaque" aria-hidden="true">${m.n}</span></span>`;
 const porte = (m, k) => { const p = m.portes[k]; return p ? `<li><a class="porte" data-k="${k}" data-vers="${p.vers}" href="#${m.id}/${k}"><span class="baie"><img src="${p.im}" alt="" width="600" height="1000"></span><span><strong>${NOMS[k]}</strong><small>${p.note}</small></span></a></li>` : `<li><div class="porte fermee"><span class="baie"></span><span><strong>${NOMS[k]}</strong><small>Pas encore pour ce jeu.</small></span></div></li>`; };
 $('#cartes').innerHTML = MAISONS.map((m, i) => `<a class="carte" href="#${m.id}">${vue(m, i > 1)}<span class="dit"><strong>${m.nom}</strong><span>${m.mot}</span></span></a>`).join('');
+/* joueur ou créateur : le créateur a, dans le jeu, chaque étape expliquée et de quoi noter un problème ; public, le jeu n'a plus ce choix (retirer « brouillon ») */
+const mode9 = () => { try { return localStorage.getItem('egh.mode') === 'createur' ? 'createur' : 'joueur'; } catch (e) { return 'joueur'; } }, MODE9 = () => { const c = mode9(); return `<div class="mode"><div>${[['joueur', 'Joueur'], ['createur', 'Créateur']].map(([k, t]) => `<button type="button" data-mode="${k}"${k === c ? ' class="on"' : ''} aria-pressed="${k === c}">${t}</button>`).join('')}</div><p>${c === 'createur' ? 'Chaque étape expliquée, et de quoi noter un problème.' : 'Le jeu, comme le verront les autres.'}</p></div>`; };
+const vers9 = (m, p) => p.vers + (m?.brouillon ? '&mode=' + mode9() : '');
+document.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b) return; try { localStorage.setItem('egh.mode', b.dataset.mode); } catch (er) { /* rien */ } const o = b.closest('.mode'); o.outerHTML = MODE9(); document.querySelector(`.mode [data-mode=${b.dataset.mode}]`).focus(); });
 /* l'accueil, ou la page d'un jeu : c'est l'adresse qui le dit, le bouton « retour » du téléphone marche donc tout seul */
 let haut = 0, avant = null, vr = false, joue9 = '', quitte9 = false;
 /* la touche « retour » du téléphone, dans un jeu (Luc, 02/01/2027) : d'abord au jeu (il referme son livre, revient à sa page d'avant) ; sinon on demande */
@@ -146,16 +152,16 @@ function montrer() {
   if (joue9 && !$('#salle').hidden && location.hash !== joue9 && !quitte9) { retour9(); return; } quitte9 = false;
   const [id, k] = location.hash.slice(1).split('/'), m = MAISONS.find(q => q.id === id), J = $('#jeu'), p = m?.portes[k]; if (m && !avant) haut = scrollY;
   /* un jeu ouvert : dans la page, en plein écran ; le bouton « retour » du téléphone le referme */
-  if (p) { if (k === 'casque' && vr) { location.href = p.vers; return; } if ($('#salle').hidden || $('#cadre').dataset.vers !== p.vers) { $('#cadre').dataset.vers = p.vers; $('#cadre').contentWindow.location.replace(p.vers); } } else if (!$('#salle').hidden) { $('#cadre').dataset.vers = ''; $('#cadre').contentWindow.location.replace('about:blank'); }
+  if (p) { const v9 = vers9(m, p); if (k === 'casque' && vr) { location.href = v9; return; } if ($('#salle').hidden || $('#cadre').dataset.vers !== v9) { $('#cadre').dataset.vers = v9; $('#cadre').contentWindow.location.replace(v9); } } else if (!$('#salle').hidden) { $('#cadre').dataset.vers = ''; $('#cadre').contentWindow.location.replace('about:blank'); }
   $('#salle').hidden = !p; joue9 = p ? location.hash : ''; document.body.classList.toggle('dedans', !!p); if (p) $('#cadre').focus(); if (m && avant === m) return;
   $('#accueil').hidden = !!m; J.hidden = !m; document.title = m ? m.nom + ' · Enigme Game House' : 'Enigme Game House';
-  if (m) { J.innerHTML = `<a class="retour" href="#">‹ Tous les jeux</a><h2 class="nom" tabindex="-1">${m.nom}</h2><div class="fiche">${vue(m)}<div class="mot">${m.dit.map(t => `<p>${t}</p>`).join('')}</div></div><h3>Trois façons de jouer</h3><ul class="portes">${Object.keys(NOMS).map(k => porte(m, k)).join('')}</ul>`; scrollTo(0, 0); if (avant !== null) J.querySelector('.nom').focus({preventScroll: true}); } else if (avant) scrollTo(0, haut);
+  if (m) { J.innerHTML = `<a class="retour" href="#">‹ Tous les jeux</a><h2 class="nom" tabindex="-1">${m.nom}</h2><div class="fiche">${vue(m)}<div class="mot">${m.dit.map(t => `<p>${t}</p>`).join('')}</div></div>${m.brouillon ? MODE9() : ''}<h3>Trois façons de jouer</h3><ul class="portes">${Object.keys(NOMS).map(k => porte(m, k)).join('')}</ul>`; scrollTo(0, 0); if (avant !== null) J.querySelector('.nom').focus({preventScroll: true}); } else if (avant) scrollTo(0, haut);
   avant = m || undefined;
 }
 addEventListener('hashchange', montrer); montrer();
 /* la porte du casque : dans un casque elle s'ouvre ; ailleurs, on dit comment faire */
 const D = document.querySelector('#casque'); navigator.xr?.isSessionSupported?.('immersive-vr').then(v => { vr = v; }).catch(() => {});
-document.addEventListener('click', e => { const a = e.target.closest('a[data-k="casque"]'); if (a && !vr) { e.preventDefault(); document.querySelector('#plutot').href = a.getAttribute('href').replace(/casque$/, 'visite'); D.showModal(); } else if (a) { e.preventDefault(); location.href = a.dataset.vers; } if (e.target === D || e.target.id === 'fermer' || e.target.id === 'plutot') D.close(); });
+document.addEventListener('click', e => { const a = e.target.closest('a[data-k="casque"]'); if (a && !vr) { e.preventDefault(); document.querySelector('#plutot').href = a.getAttribute('href').replace(/casque$/, 'visite'); D.showModal(); } else if (a) { e.preventDefault(); location.href = a.dataset.vers + (MAISONS.find(q => '#' + q.id + '/casque' === a.getAttribute('href'))?.brouillon ? '&mode=' + mode9() : ''); } if (e.target === D || e.target.id === 'fermer' || e.target.id === 'plutot') D.close(); });
 $('#sortir').onclick = () => demander9(ok => { if (!ok) return; quitte9 = true; if (dedans9) history.back(); else location.hash = '#' + location.hash.slice(1).split('/')[0]; });
 let dedans9 = 0; document.addEventListener('click', e => { if (e.target.closest('a[href*="/"]')) dedans9 = 1; });   /* entré depuis la page du jeu : la flèche fait « retour » ; arrivé tout droit par une adresse : elle mène à la page du jeu */
 /* installer l'application : la touche quand le téléphone le propose ; sinon, on dit où la trouver. Déjà installée : rien */

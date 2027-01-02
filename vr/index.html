@@ -37,7 +37,10 @@ html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant 
 @media(prefers-reduced-motion:reduce){.sablier .tourne{animation:none}}
 body:has(#seuil:not(.parti)) .rond{visibility:hidden}
 #retourVoile{--rv-police:"Cormorant Garamond",Georgia,serif;--rv-titre:Cinzel,Georgia,serif;--rv-fond:#f1e4c3;--rv-encre:#3a2413;--rv-creux:#ddc99b;--rv-oui:#7a2320;--rv-surOui:#f6ead0}#retourVoile p,#retourVoile button{font-size:21px}
-#seuil small{color:#bfa980;font-size:16px}
+#seuil small{color:#d8c49a;font-size:16px;text-shadow:0 1px 8px #000,0 0 3px #000}
+#qui{display:flex;flex-direction:column;align-items:center;gap:7px;margin:2px 0 4px}#qui[hidden]{display:none}#qui div{display:flex;border:1px solid #8d6a3c;border-radius:14px;overflow:hidden}#seuil #qui button{border:0;border-radius:0;padding:9px 24px 11px;font-size:20px;background:rgba(20,12,6,.55);color:#cdb98e}#seuil #qui button.on{background:#e6d5ae;color:#3a2415}.visite #qui{display:none}
+#crea{position:fixed;left:50%;transform:translateX(-50%);top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:7px;height:42px;padding:0 15px 2px 12px;border-radius:21px;border:1.5px solid #c9a25a;background:rgba(33,20,12,.86);color:#f6ead0;font:600 18px "Cormorant Garamond",Georgia,serif;white-space:nowrap;cursor:pointer;z-index:3}#crea[hidden],.casque #crea{display:none}#crea svg{width:19px;height:19px}
+.page p.fort{font-size:21px;font-weight:600;line-height:1.3}.page textarea{display:block;width:100%;margin:8px 0 2px;padding:10px 12px;border:1px solid #a98a5a;border-radius:9px;background:rgba(255,250,235,.6);color:#3a2415;font:500 19px/1.35 "Cormorant Garamond",Georgia,serif;resize:none}.page textarea::placeholder{color:#8a7048;font-style:italic}.page .gr button{text-align:left}
 #seuil.pret .attente{display:none}
 #livre{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.55);padding:12px}
 #livre.la{display:flex}
@@ -48,7 +51,7 @@ body:has(#seuil:not(.parti)) .rond{visibility:hidden}
 .page button.on{background:#7a2320;border-color:#7a2320;color:#f6ead0}
 .page .x{margin-left:auto;min-width:42px}
 .page h3{font:600 19px Cinzel,Georgia,serif;color:#7a2320;border-bottom:1px solid rgba(122,35,32,.35);padding:14px 0 4px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.page h3 i{font:italic 500 16px "Cormorant Garamond",Georgia,serif;color:#6d5133}
+.page h3 i{white-space:nowrap;font:italic 500 16px "Cormorant Garamond",Georgia,serif;color:#6d5133}
 .page p{font-size:18px;line-height:1.35;margin:7px 0}
 .lx{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px}
 .ch{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}.ch button{flex:1 1 auto}
@@ -65,11 +68,13 @@ body:has(#seuil:not(.parti)) .rond{visibility:hidden}
 <button class="rond" id="menu">Le livre</button>
 <button id="sac" hidden aria-label="La sacoche"><img src="s/sac-i.webp" alt=""><b></b></button>
 <button id="rejouer" hidden></button>
+<button id="crea" hidden aria-label="Le mode créateur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19 4 20ZM14.500 6l3.500 3.500"/></svg><span>Créateur</span></button>
 <button id="main" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-.5V6a1.5 1.5 0 0 1 3 0v6m0-2.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4.3 15a1.6 1.6 0 0 1 2.4-2.1L8 14"/></svg><span></span></button>
 <div id="dit"></div>
 <div id="seuil">
   <h1>Le château des sorciers</h1>
   <p id="phrase">Firmin, l’allumeur de bougies, cherche un apprenti. Poussez la porte : ce sera vous.</p>
+  <div id="qui"><div><button data-m="joueur">Joueur</button><button data-m="createur">Créateur</button></div><small id="quidit"></small></div>
   <button id="entrer" hidden>Entrer en VR</button>
   <button id="ici">Entrer</button>
   <button id="neuf" hidden>Recommencer depuis le début</button>
@@ -80,6 +85,6 @@ body:has(#seuil:not(.parti)) .rond{visibility:hidden}
 <div id="papier"></div>
 <script src="/moteur/retour.js?v=118"></script>
 <script src="/moteur/sons.js?v=124461"></script>
-<script type="module" src="./chateau.js?v=39"></script>
+<script type="module" src="./chateau.js?v=40"></script>
 </body>
 </html>
