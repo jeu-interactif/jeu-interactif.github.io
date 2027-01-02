@@ -1,11 +1,11 @@
 /* LES ÉNIGMES DU CHÂTEAU (01/01/2027, Luc : « que tu prépares les énigmes que tu as évoquées. Puis quand on rentre dans une pièce qui a une énigme, ça nous prévient qu'il y a une énigme »).
    Les objets (pierres, clés, anneaux…) sont fabriqués par outils/blender/vr/objets_vr.py : p/<lieu>/objets.json + objets.bin.gz + objets.webp.
    On les vise (à la main : 2 m ; à l'écran : le doigt ou la souris), on les prend, on les tourne, on les tire, on les pousse. Se promener reste libre, toujours. */
-import { SALLES, OBJETS, brancher } from './salles.js?v=38';
-import { DONNEES } from './salles.js?v=38';
-import { AIDES, LETTRE9 } from './guides.js?v=38';
-import { creerChoses } from './choses.js?v=38';
-import { creerBesace } from './besace.js?v=38';
+import { SALLES, OBJETS, brancher } from './salles.js?v=39';
+import { DONNEES } from './salles.js?v=39';
+import { AIDES, LETTRE9 } from './guides.js?v=39';
+import { creerChoses } from './choses.js?v=39';
+import { creerBesace } from './besace.js?v=39';
 for (const k in AIDES) { const {indices, ...q} = AIDES[k]; Object.assign(SALLES[k], q); if (indices) SALLES[k].indices = [...indices, ...SALLES[k].indices.slice(indices.length)]; }
 
 export function creerEnigmes(X) {
