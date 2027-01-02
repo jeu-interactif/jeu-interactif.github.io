@@ -9,7 +9,8 @@ const A_ = C => C.A.salle, main = C => C.A.tenu?.p.geste === 'porter' ? C.A.tenu
 
 export const AIDES = {
   refectoire: {
-    but: '« Je file au moulin, il n’y a plus de pain. Les élèves descendent dans un instant, et la soupe n’est pas servie. Faites-le pour moi : quatre bols à la table des petits, quatre à celle des grands. Tout est dans la grosse cruche, sur le buffet. »\nSuzon',
+    qui: 'Suzon', merci: 'Et pas une goutte à côté !',
+    but: '« C’est toi, l’apprenti de Firmin ? Tu tombes bien. Je file au moulin, il n’y a plus de pain. Les élèves descendent dans un instant, et la soupe n’est pas servie. Fais-le pour moi : quatre bols à la table des petits, quatre à celle des grands. Tout est dans la grosse cruche, sur le buffet. »\nSuzon',
     etapes: C => { const {v, ou} = C.et, q = v?.[0] === 4 && v[1] === 4; return [['Mesurer quatre bols dans une cruche, et quatre dans une autre', q], ['Porter une cruche à chaque table', q && ou[0] > 2 && ou[1] > 2], ['Sonner le triangle : ils descendront']]; },
     gain: 'la bougie du réfectoire',
     cles: () => ['cruche-0', 'cruche-1', 'cruche-2'],
@@ -31,7 +32,8 @@ export const AIDES = {
 
   /* ------------------------------------------------------------ toutes les autres (le tronc commun : chaque énigme dit son but en entrant, et la lumière sait toujours montrer la suite) */
   passage: {
-    but: 'Une des trois petites clés de la grande horloge est cachée ici, derrière les pierres. C’est Firmin qui l’y a mise. Il ne veut pas dire lesquelles pousser, mais il a prévenu : ce passage respire, et une bougie le sent.',
+    qui: 'Firmin',
+    but: '« Une leçon du métier, apprenti : une bougie sent ce que nous ne sentons pas. J’ai caché ici, derrière les pierres, une des trois petites clés de ma grande horloge. Je ne te dirai pas lesquelles pousser. Mais ce passage respire, et ta bougie le sait. »\nFirmin',
     etapes: (C, lu) => [['Lire les mots gravés dans le mur', lu('inscription')], ['Approcher la bougie des pierres qui portent un dessin', A_(C).mis?.length > 0], ['Pousser les trois bonnes, dans l’ordre']],
     gain: 'la clé au flocon, pour l’horloge du hall',
     cles: P => ['inscription', ...Object.keys(P).filter(n => n.startsWith('pierre-'))],
@@ -39,7 +41,8 @@ export const AIDES = {
     guide(C, lu, D) { if (!lu('inscription')) return {p: ['inscription'], t: 'Il y a des mots gravés dans ce mur', r: 9}; const m = A_(C).mis || []; if (m.some((s, i) => s !== D.SUITE[i])) return null; const n = D.SUITE[m.length]; return n ? {p: ['pierre-' + n], t: 'La flamme est attirée par celle-ci : poussez-la', r: 6 - m.length} : null; },
   },
   grenier: {
-    but: 'Une des trois petites clés de la grande horloge est ici, sous les toits, dans un coffret fermé. La clé de ce coffret pend ailleurs, au milieu de beaucoup d’autres, et personne ne sait plus laquelle c’est.',
+    qui: 'Firmin',
+    but: '« Une des trois petites clés de ma grande horloge est ici, sous les toits, dans un coffret fermé. La clé du coffret pend ailleurs, au milieu de beaucoup d’autres, et je ne sais plus laquelle c’est. Toi, tu as de bons yeux. »\nFirmin',
     etapes: C => { const {et} = C, k = C.a('cle-tour'); return [['Tirer le grand drap et allumer la bougie', et.drap && et.feu], ['Former l’ombre d’une clé, avec les trois fils de fer', k], ['Retrouver cette clé au tableau de Firmin, dans la tour', k], ['Ouvrir le coffret']]; },
     gain: 'la clé à la lune, pour l’horloge du hall',
     cles: P => ['drap', 'bougie', 'tour-anneau', 'tour-tige', 'tour-dents', 'coffret'].filter(n => P[n]?.vu),
@@ -49,7 +52,8 @@ export const AIDES = {
   comete1: {guide(C, lu, D) { const {N, et} = C, g = N.et.grenier; if (N.faites.grenier || !g?.ang || g.ang.some(a => a) || !g.feu) return null; return et.cle === D.LA_CLE ? {va: 'comete2', t: 'Et maintenant, au grenier', r: 2} : {p: [D.LA_CLE], t: 'Celle-ci ressemble à l’ombre', r: 3}; }},
   dehors: {
     court9: 'le puits', nom: 'le puits du jardin', pres9: [42.7, 22.2, 3],
-    but: 'Une des trois petites clés de la grande horloge est au fond du puits. Pour la remonter, il faut tourner la manivelle. Mais quelqu’un a bloqué le treuil avec trois anneaux gravés, et il est reparti sans rien dire.',
+    qui: 'Cyril',
+    but: '« L’apprenti ! Par ici. Quelqu’un a bloqué le treuil du puits avec trois anneaux gravés, et il est reparti sans rien dire. Je n’ai plus une goutte d’eau au moulin. Débloque-le-moi. Et regarde bien ce qui remonte : on dit qu’une petite clé de l’horloge dort au fond. »\nCyril',
     etapes: (C, lu) => [['Lire l’ardoise du puits', lu('ardoise')], ['Découvrir qui est passé ici le dernier, et par où', lu('neige')], ['Mettre les trois anneaux sur les bons dessins'], ['Tourner la manivelle']],
     gain: 'la clé à l’éclair, pour l’horloge du hall',
     cles: () => ['anneau-1', 'anneau-2', 'anneau-3', 'manivelle', 'ardoise'],
@@ -64,7 +68,8 @@ export const AIDES = {
     },
   },
   serre: {
-    but: 'Trois plantes se sont endormies, et la professeure de botanique s’inquiète. L’une d’elles garde quelque chose dans sa terre. Elle ne le rendra que si elles se réveillent toutes ensemble.',
+    qui: 'La professeure de botanique',
+    but: '« Trois de mes plantes se sont endormies, et je m’inquiète. L’une d’elles garde quelque chose dans sa terre. Elle ne le rendra que si elles se réveillent toutes ensemble. Je te les confie, apprenti. »\nLa professeure de botanique',
     etapes: (C, lu) => [['Lire le carnet de botanique', lu('carnet')], ['Porter chaque plante au coin qu’elle préfère'], ['Donner à boire à chacune, ni trop ni trop peu'], ['Sonner la clochette']],
     gain: 'une plaque de cuivre, qui servira au moulin',
     cles: () => ['pot-etoile', 'pot-trompette', 'pot-plume', 'arrosoir', 'carnet', 'clochette'],
@@ -76,7 +81,8 @@ export const AIDES = {
     },
   },
   moulin: {
-    but: 'La plaque de cuivre de la serre porte un dessin, mais ses traits sont trop fins pour l’œil. Il faudrait les remplir d’une farine très, très fine. Cyril n’en a plus : il faut la moudre.',
+    qui: 'Cyril',
+    but: '« Montre-moi cette plaque de cuivre… Il y a un dessin dedans, mais ses traits sont trop fins pour l’œil. Il faudrait les remplir d’une farine très, très fine. Je n’en ai plus. La meule est là : à toi de la moudre. »\nCyril',
     etapes: C => { const {et} = C; return [['Réparer la vanne et ouvrir l’eau', et.volant && et.eau > 0], ['Moudre la farine la plus fine'], ['La verser sur la plaque de cuivre']]; },
     gain: 'un morceau de ciel, qui servira en haut de la tour',
     cles: P => ['vanne', 'volant', 'manette', 'sac-orge', 'sac-sarrasin', 'sac-ble', 'crochet', 'bol'].filter(n => P[n]?.vu),
@@ -90,7 +96,8 @@ export const AIDES = {
     },
   },
   comete2: {
-    but: 'Une nuit, il y a très longtemps, une comète est passée au-dessus de la tour. Celui qui l’a vue a laissé une lettre à Firmin : elle reviendra au même endroit du ciel. Il faut savoir où regarder.',
+    qui: 'Firmin',
+    but: '« Une nuit, il y a très longtemps, une comète est passée au-dessus de cette tour. Celui qui l’a vue m’a laissé une lettre : elle reviendra au même endroit du ciel. Mes yeux sont fatigués, apprenti. Trouve où il faut regarder. »\nFirmin',
     etapes: (C, lu) => [['Lire la lettre, sur la petite table', lu('lettre')], ['Trouver l’endroit du ciel : un nombre et une lettre'], ['Y pointer la lunette, et regarder dans le verre']],
     gain: 'la comète, qui dira comment régler l’horloge du hall',
     cles: () => ['molette-az', 'molette-h', 'mob-globe', 'pendule', 'lettre'],
@@ -102,7 +109,8 @@ export const AIDES = {
   },
   hall: {
     pres9: [5, 2.2, 14], court9: 'la grande horloge',
-    but: 'La grande horloge du hall est muette depuis des années. Firmin l’a fermée lui-même, avec trois petites clés, et il les a cachées dans le château. Il attend quelqu’un d’assez curieux pour la remettre en route.',
+    qui: 'Firmin',
+    but: '« Ma grande horloge est muette depuis des années. Je l’ai fermée moi-même, avec trois petites clés, et je les ai cachées dans le château. J’attendais un apprenti assez curieux pour la remettre en route. »\nFirmin',
     etapes: C => { const K = ['flocon', 'eclair', 'lune'], o = C.et.ouv || {}; return [['Trouver les trois petites clés', K.every(k => C.a('cle-' + k))], ['Ouvrir les trois serrures', K.every(k => o[k])], ['Tourner les deux disques au bon endroit'], ['Lancer le balancier']]; },
     gain: 'l’horloge repart, et dehors le temps change avec elle',
     cles: () => ['serrure-flocon', 'serrure-eclair', 'serrure-lune', 'mob-balancier'],
@@ -113,7 +121,8 @@ export const AIDES = {
     },
   },
   derniere: {
-    but: 'Vous les avez toutes rallumées. Merci. Mais quand le vent a tout soufflé, les plaques de mon porte-bougies sont tombées, et je ne sais plus quelle flamme vient de quelle pièce. Rendez à chacune la sienne, et nous allumerons la dernière. F.',
+    qui: 'Firmin',
+    but: '« Tu les as toutes rallumées. Mais quand le vent a tout soufflé, les plaques de mon porte-bougies sont tombées, et je ne sais plus quelle flamme vient de quelle pièce. Rends à chacune la sienne. Ensuite nous allumerons la dernière, et tu ne seras plus mon apprenti. »\nFirmin',
     etapes: C => [['Pendre les huit plaques, chacune sous sa flamme', !!C.et.o && C.et.o.every(v => v < 10)], ['Prendre une allumette, au bout de l’auge', C.et.all], ['Allumer la grande bougie, tout en haut']],
     gain: 'la nuit, le château, et toutes ses fenêtres allumées',
     pres9: [6.9, 12.2, 2.2], court9: 'le porte-bougies',
@@ -122,7 +131,8 @@ export const AIDES = {
     guide(C, lu) { const t = A_(C), {et, A, P} = C; if (t.occ || C.N.faites.derniere || t.attend(C.N)) return null; const h = main(C); if (h === P.allumette) return {p: ['flamme-10'], t: 'La grande, tout en haut', r: 1}; const F = k => et.o[k] !== k, L = [...Array(10).keys()].filter(F); if (h && h.k != null) return F(h.k) ? {p: ['flamme-' + h.k], t: 'Sa flamme est celle-ci', r: 2 * L.length} : {p: ['auge'], t: 'Reposez-la', r: 2 * L.length + 1}; if (!L.length) return {p: ['boite'], t: 'Prenez une allumette', r: 2}; const k = L.find(q => et.o[q] >= 10) ?? L[0]; void lu; void A; return {p: ['plaque-' + k], t: et.o[k] < 10 ? 'Celle-ci n’est pas chez elle' : 'Prenez cette plaque', r: 2 * L.length + 1}; },
   },
   escaliers: {
-    but: 'Firmin ne monte plus par ici : ses genoux. Mais quelque chose l’attend dans la dixième marche, derrière une petite porte qui ne s’ouvre qu’à son pas. Faites monter ses vieux souliers à sa place, un pied après l’autre, comme lui.',
+    qui: 'Firmin',
+    but: '« Je ne monte plus par là : mes genoux. Mais quelque chose m’attend dans la dixième marche, derrière une petite porte qui ne s’ouvre qu’à mon pas. Fais monter mes vieux souliers à ma place, un pied après l’autre, comme moi. »\nFirmin',
     etapes: (C, lu) => [['Lire la carte, au pied de l’escalier', lu('carte')], ['Savoir où Firmin pose les pieds, et où il ne les pose jamais', lu('mot-suzon') && lu('carnet')], ['Mener les deux souliers jusqu’à la dixième marche']],
     gain: 'ce que cache la petite porte',
     cles: () => ['soulier-g', 'soulier-d', 'carte'],
@@ -130,7 +140,8 @@ export const AIDES = {
     guide(C, lu) { const t = A_(C), {et} = C; if (t.occ || C.N.faites.escaliers || !et.ch) return null; const h = main(C), B = t.BON; if (!h) for (const [n, m, r] of [['carte', 'Lisez la carte, au pied de l’escalier', 20], ['mot-suzon', 'Un mot de Suzon parle de ces souliers', 18], ['carnet', 'Quelqu’un écoute l’escalier, la nuit', 16]]) if (!lu(n)) return {p: [n], t: m, r}; const i = et.ch.findIndex((q, k) => q[0] !== B[k][0] || q[1] !== B[k][1]), n = et.ch.length, r = 2 * (B.length - n); if (i >= 0 && (i < n - 1 || et.ch[i][0] !== B[i][0])) return {p: ['paillasson'], t: 'Ce n’est pas son chemin : reposez-les en bas', r: 13}; const [f, k] = B[i >= 0 ? i : n]; if (h && h.f === f) return {p: ['marche-' + k], t: 'Posez-le ici', r: r - 1}; if (h) return {p: ['paillasson'], t: 'C’est à l’autre pied', r: r + 1}; return {p: ['soulier-' + f], t: f === 'g' ? 'Le soulier gauche, celui de la cire' : 'Le soulier droit, celui qui est propre', r}; },
   },
   galerie: {
-    but: 'Il est minuit. Trois élèves remontent de la cuisine, et frappent à la double porte. Ils n’osent pas entrer : quelqu’un veille encore, par ici. Leur guetteur s’est endormi. Prenez sa place, et répondez-leur dans leur code.',
+    qui: 'Trois élèves, derrière la double porte',
+    but: '« Psst ! C’est nous. On remonte de la cuisine. On n’ose pas entrer : quelqu’un veille encore, par ici, et notre guetteur s’est endormi. Toi, l’apprenti, prends sa place. Regarde, et réponds-nous dans notre code. »\nTrois élèves, derrière la double porte',
     etapes: (C, lu) => [['Lire le mot laissé au guetteur', lu('mot')], ['Trouver leur code', C.a('code-toc')], ['Savoir qui veille encore, derrière chaque porte', lu('pas-bureau') && lu('pas-classe')], ['Le leur dire avec les deux heurtoirs, puis ouvrir le judas']],
     gain: 'ce qu’ils rapportent de la cuisine',
     cles: () => ['anneau', 'main', 'mot'],
@@ -138,7 +149,8 @@ export const AIDES = {
     guide(C, lu) { const t = A_(C), co = C.et.co || '', B = t.BON; if (t.occ || C.N.faites.galerie) return null; if (!co) for (const [n, m, r, ok] of [['mot', 'Un mot attend le guetteur', 20], ['code', 'Leur code est ici, au troisième rang', 18, C.a('code-toc')], ['pas-bureau', 'Regardez par terre, devant cette porte', 16], ['pas-classe', 'Et devant celle-ci', 14]]) if (!(ok || lu(n))) return {p: [n], t: m, r}; if (!co && !lu('ecoute9')) return {p: ['anneau', 'main'], t: 'Ils vont frapper : regardez lequel saute', r: 12}; if (co === B) return {p: ['volet'], t: 'Tout est dit : ouvrez le judas', r: 2}; if (!B.startsWith(co)) return {p: ['volet'], t: 'Ce n’est pas ça : ouvrez le judas pour recommencer', r: 11}; return {p: [B[co.length] === 'n' ? 'anneau' : 'main'], t: co.length < 3 ? 'D’abord, qui veille derrière la porte la plus proche' : 'Ensuite, qui veille derrière celle du fond', r: 10 - co.length}; },
   },
   premier: {
-    but: 'Moustache, le chat du tableau, est sorti de son cadre. Depuis, il se promène de toile en toile et met des pattes partout. Il faut le ramener chez lui.',
+    qui: 'Gaspard, le peintre', merci: 'Il a encore de la peinture sur les moustaches.',
+    but: '« Moustache, le chat de mon tableau, est sorti de son cadre. Depuis, il se promène de toile en toile et met des pattes partout. Moi, je suis peint : je ne peux pas lui courir après. Ramène-le chez lui, apprenti. »\nGaspard, le peintre',
     etapes: C => [['Retrouver son grelot', C.a('grelot')], ['Suivre ses traces, de toile en toile'], ['Le faire rentrer dans son cadre']],
     gain: 'la bougie du couloir',
     cles: P => ['grelot', 't-chat'].filter(n => P[n]?.vu && P[n].geste),
@@ -146,7 +158,8 @@ export const AIDES = {
     guide(C, lu, D) { const t = A_(C), S = C.et.suite || [], R = D.RETOUR; if (t.occ) return null; if (!C.a('grelot')) return {p: ['grelot'], t: 'Quelque chose brille dans la laine', r: 20}; let m = 0; for (let k = Math.min(S.length, R.length - 1); k > 0; k--) if (S.slice(-k).join() === R.slice(0, k).join()) { m = k; break; } return {p: ['t-' + R[m]], t: m ? 'Il est passé par là, juste avant' : 'Ses dernières traces sont ici : faites tinter le grelot', r: 12 - m}; },
   },
   dortoir: {
-    but: 'C’est l’heure de dormir. Trois élèves ont besoin d’une veilleuse ce soir ; les trois autres dorment mieux dans le noir. Firmin sait lesquels, mais il est déjà reparti faire sa ronde.',
+    qui: 'Firmin', merci: 'Bonne nuit à tous.',
+    but: '« C’est l’heure de dormir. Trois élèves ont besoin d’une veilleuse ce soir ; les trois autres dorment mieux dans le noir. Un bon allumeur sait toujours lesquels. Montre-moi que tu le seras. »\nFirmin',
     etapes: (C, lu) => [['Lire le cahier de Firmin', lu('cahier')], ['Trouver les trois élèves qui ont besoin de lumière'], ['Allumer leurs veilleuses, et elles seules'], ['Tirer la cloche, près de la porte']],
     gain: 'la bougie du dortoir',
     cles: P => [...Object.keys(P).filter(n => n.startsWith('cordon-')), 'cahier', 'cloche'],
@@ -154,7 +167,8 @@ export const AIDES = {
     guide(C, lu, D) { const {et} = C, t = A_(C); if (t.occ || C.N.faites.dortoir) return null; if (!lu('cahier')) return {p: ['cahier'], t: 'Lisez le cahier de Firmin', r: 20}; let m = null; for (let s = 0; s < 64; s++) { const l = [...et.l].map(Number), L = []; for (let i = 0; i < 6; i++) if (s >> i & 1) { L.push(i); for (const k of D.voisines(i)) l[k] = 1 - l[k]; } if (l.join() === D.VEILLE.join() && (!m || L.length < m.length)) m = L; } if (!m) return null; return m.length ? {p: ['cordon-' + D.FIL[m[0]][0]], t: 'Tirez ce cordon', r: 2 + m.length} : {p: ['cloche'], t: 'Trois lumières, les bonnes : sonnez', r: 1}; },
   },
   comete: {
-    but: 'Une nuit, Firmin a vu passer une comète, tout seul. La pierre ronde de cette tour peut la montrer encore, si la lune vient l’éclairer. Il y a des miroirs pour ça, mais ils sont tous de travers.',
+    qui: 'Firmin', merci: 'Elle est aussi belle que cette nuit-là.',
+    but: '« Une nuit, j’ai vu passer une comète, tout seul. La pierre ronde de cette tour peut la montrer encore, si la lune vient l’éclairer. Il y a des miroirs pour ça, mais ils sont tous de travers. J’aimerais bien la revoir. »\nFirmin',
     etapes: (C, lu) => [['Lire ce que Firmin a vu', lu('lettre')], ['Regarder la copie corrigée', lu('copie')], ['Tourner les miroirs, pour mener la lune jusqu’à la pierre ronde']],
     gain: 'la bougie de la tour',
     cles: P => [...Object.keys(P).filter(n => n.startsWith('miroir-')), 'lettre'],
@@ -162,7 +176,8 @@ export const AIDES = {
     guide(C, lu) { const t = A_(C), {P} = C; if (t.occ || C.N.faites.comete || !t.vers) return null; if (!lu('lettre')) return {p: ['lettre'], t: 'Lisez le mot de Firmin', r: 20}; if (!lu('copie')) return {p: ['copie'], t: 'Regardez la copie corrigée', r: 18}; const O = [0, 4, 3, 5]; for (let k = 0; k < 4; k++) { const v = k < 3 ? t.L[O[k + 1]] : P.pierre; if (t.vers[O[k]] !== v) return {p: [t.L[O[k]].n], ou: [[v.pos.x, v.pos.y, v.pos.z]], t: k < 3 ? 'Tournez ce miroir : la lumière doit aller à l’autre' : 'Et de là, sur la pierre ronde', r: 8 - k}; } return null; },
   },
   palier: {
-    but: 'Ce tableau s’appelle « Le premier regard » : il montre le château comme chacun l’a vu en arrivant. Quelqu’un a joué avec ses six lames, et tout est mélangé.',
+    qui: 'Karine', merci: 'C’est bien ainsi que je l’ai vu, moi aussi.',
+    but: '« Ce tableau s’appelle « Le premier regard » : il montre le château comme chacun l’a vu en arrivant. Un élève a joué avec ses six lames, et tout est mélangé. Peux-tu le remettre comme il était ? »\nKarine',
     etapes: (C, lu) => [['Lire le registre du vieux portier', lu('page-g') && lu('page-d')], ['Trouver à qui est chaque lame'], ['Tourner chacune : le jour, la nuit ou la neige'], ['Sonner']],
     gain: 'la bougie du palier',
     cles: () => ['lame-0', 'lame-1', 'lame-2', 'lame-3', 'lame-4', 'lame-5', 'sonnette'],
@@ -170,7 +185,8 @@ export const AIDES = {
     guide(C, lu, D) { const t = A_(C), {et} = C; if (t.occ || C.N.faites.palier) return null; if (!lu('page-g')) return {p: ['page-g'], t: 'Lisez le registre du portier', r: 20}; if (!lu('page-d')) return {p: ['page-d'], t: 'Il y a une autre page, à droite', r: 18}; const J = D.LAM9.juste, i = J.findIndex((v, k) => et.v[k] !== v); return i >= 0 ? {p: ['lame-' + i], t: ['Ici, il faut le jour', 'Ici, il faut la neige', 'Ici, il faut la nuit'][J[i]], r: 2 + J.filter((v, k) => et.v[k] !== v).length} : {p: ['sonnette'], t: 'Le tableau est juste : sonnez', r: 1}; },
   },
   commune: {
-    but: 'Chaque soir, Firmin suit sa carte pour allumer ses bougies. Trois élèves y ont ajouté de faux chemins, pour rire. Depuis, il ne retrouve plus le sien. Et le feu s’est endormi.',
+    qui: 'Firmin', merci: 'Voilà mon chemin.',
+    but: '« Chaque soir, je suis ma carte pour allumer mes bougies. Trois élèves y ont ajouté de faux chemins, pour rire. Depuis, je ne retrouve plus le mien. Et le feu s’est endormi. À toi, apprenti. »\nFirmin',
     etapes: (C, lu) => [['Lire le mot de Firmin, sur la table', lu('lettre')], ['Ranimer le feu', C.et.b > 0], ['Lire la leçon d’alchimie, sur le fauteuil', lu('livre')], ['Repérer les faux chemins, à la lumière du feu'], ['Tendre la mèche sur le vrai, de lieu en lieu'], ['Allumer la mèche']],
     gain: 'la bougie de la salle commune',
     cles: C => C?.et?.b ? ['toile', 'cuil-2', 'lampe', 'lettre', 'livre'] : ['buche-0', 'lettre', 'livre', 'toile'],
@@ -186,7 +202,8 @@ export const AIDES = {
   },
   fontaine: {
     court9: 'la fontaine',
-    but: 'Autrefois, la fontaine chantait une ronde, et les enfants dansaient autour. Elle en a perdu l’air. Il est resté gravé dans la pierre, tout autour de l’eau.',
+    qui: 'Colette', merci: 'Elle chante !',
+    but: '« Autrefois, la fontaine chantait une ronde, et les enfants dansaient autour. Elle en a perdu l’air. Il est resté gravé dans la pierre, tout autour de l’eau. Tu veux bien le lui rendre ? »\nColette',
     etapes: (C, lu) => [['Lire le cahier de Colette, sur le banc devant la fontaine', lu('cahier')], ['Trouver les huit notes, sur le bord de la fontaine'], ['Les jouer sur les grenouilles de bronze, dans l’ordre']],
     gain: 'la bougie du jardin, et un air qui servira à la bibliothèque',
     cles: () => ['cahier', 'grenouille-1', 'grenouille-2', 'grenouille-3', 'grenouille-4', 'grenouille-5'],
@@ -194,7 +211,8 @@ export const AIDES = {
     guide(C, lu, D) { const t = A_(C), {et, G} = C; if (t.occ || C.N.faites.fontaine) return null; if (G.saison === 'neige') return {livre: 'ete', t: 'L’hiver, la fontaine dort : il faut l’été', r: 40}; if (!lu('cahier')) return {p: ['cahier'], t: 'Le cahier de la ronde est sur ce banc', r: 30}; if (!et.pot) return {p: ['pot'], t: 'Poussez ce pot : il cache un enfant', r: 28}; const n = t.mode === 'souffle' ? t.n || [] : [], a = D.FON.air; if (n.some((k, i) => k !== a[i])) return {p: ['tortue'], t: 'La tortue efface tout : recommencez', r: 20}; return {p: ['grenouille-' + a[n.length]], t: n.length ? 'Puis celle-ci' : 'La chanson commence par celle-ci', r: 12 - n.length}; },
   },
   bibliotheque: {
-    but: 'On a rangé les huit livres siffleurs par taille. C’était très joli, mais ils ont boudé toute la nuit. Ils ne se calmeront que lorsqu’ils pourront siffler leur air.',
+    qui: 'Rosalie', merci: 'Enfin du calme !',
+    but: '« J’ai rangé les huit livres siffleurs par taille. C’était très joli, mais ils ont boudé toute la nuit. Ils ne se calmeront que lorsqu’ils pourront siffler leur air. Aide-moi, s’il te plaît, apprenti. »\nRosalie',
     etapes: (C, lu) => [['Lire le cahier, sur la table', lu('mob-cahier')], ['Apprendre leur air, dans le jardin', C.a('ronde')], ['Ranger les huit livres dans le bon ordre'], ['Toucher la chouette : elle écoute']],
     gain: 'la bougie de la bibliothèque',
     cles: P => Object.keys(P).filter(n => /^mob-livre-\d$/.test(n)).slice(0, 6).concat('mob-chouette'),
@@ -202,7 +220,8 @@ export const AIDES = {
     guide(C, lu) { const t = A_(C), {et} = C, h = main(C); if (t.occ || C.N.faites.bibliotheque) return null; if (!h && !lu('mob-cahier')) return {p: ['mob-cahier'], t: 'Lisez le cahier de garde', r: 30}; if (!h && !C.a('ronde')) return {va: 'premier', t: 'Leur air s’apprend au jardin, à la fontaine', r: 28}; const i = et.o.findIndex((b, k) => b !== k); if (i < 0) return h ? {p: ['mob-porte-livres'], t: 'Reposez-le', r: 2} : {p: ['mob-chouette'], t: 'L’air est juste : touchez la chouette', r: 1}; const r = 2 + 2 * et.o.filter((b, k) => b !== k).length; return !h ? {p: [t.L[i].n], t: 'Prenez ce livre', r} : h.i === i ? {p: [t.L[et.o[i]].n], t: 'Sa place est ici', r: r - 1} : {p: ['mob-porte-livres'], t: 'Reposez-le', r: r + 1}; },
   },
   classe: {
-    but: 'Le professeur a ramassé les ardoises de la dictée, et il les a reposées n’importe où. Ses élèves vont revenir : chacun doit retrouver la sienne, à sa place.',
+    qui: 'Jean', merci: 'Personne n’a rien vu. Merci.',
+    but: '« J’ai ramassé les ardoises de la dictée, et je les ai reposées n’importe où. Mes élèves vont revenir : chacun doit retrouver la sienne, à sa place. Je compte sur toi, apprenti. Et sur ta discrétion. »\nJean',
     etapes: (C, lu) => [['Trouver à qui est chaque ardoise'], ['Trouver où chacun est assis'], ['Poser les six ardoises sur les bonnes tables'], ['Agiter la clochette du bureau']],
     gain: 'la bougie de la salle de classe',
     cles: () => ['ardoise-0', 'ardoise-1', 'ardoise-2', 'ardoise-3', 'ardoise-4', 'ardoise-5', 'clochette'],
@@ -210,7 +229,8 @@ export const AIDES = {
     guide(C, lu, D) { const t = A_(C), {et} = C, h = main(C); if (t.occ || C.N.faites.classe) return null; if (!h) for (const [i, [n, d]] of [['mots', 'Lisez les mots aux parents'], ['plan', 'Regardez la feuille du bureau'], ['tableau', 'Lisez le tableau noir']].entries()) if (!lu(n)) return {p: [n], t: d, r: 30 - i}; const J = D.CLA9.juste, L = [0, 1, 2, 3, 4, 5].filter(i => et.o[i] !== J[i]), i = h && L.includes(h.i) ? h.i : L[0]; if (i == null) return h ? {p: ['table-' + et.o[h.i]], t: 'Reposez-la à sa place', r: 2} : {p: ['clochette'], t: 'Chacun a la sienne : agitez la clochette', r: 1}; const r = 3 + 2 * L.length; return !h ? {p: ['ardoise-' + i], t: 'Prenez cette ardoise', r} : h.i === i ? {p: ['table-' + J[i]], t: 'Sa place est ici', r: r - 1} : {p: ['table-' + et.o[h.i]], t: 'Celle-ci est déjà bien : reposez-la', r: r + 1}; },
   },
   bureau: {
-    but: 'Karine garde sur son bureau un coffret à secrets. Tout le monde voudrait savoir ce qu’il y a dedans. Il n’a pas de serrure : il s’ouvre par des gestes, faits dans le bon ordre.',
+    qui: 'Karine', merci: 'Des mains patientes, en effet.',
+    but: '« Il y a un coffret à secrets sur mon bureau. Il n’a pas de serrure : il s’ouvre par des gestes, faits dans le bon ordre. Firmin dit que tu as des mains patientes. Voyons cela. »\nKarine',
     etapes: (C, lu) => [['Trouver et lire les cinq lettres', [0, 1, 2, 3, 4].every(i => lu('mob-lettre-' + i))], ['Pousser les bonnes baguettes, dans le bon ordre'], ['Appuyer sur la rosace']],
     gain: 'la bougie du bureau, et ce que cache le coffret',
     cles: () => ['mob-coffret', 'mob-lettre-0', 'mob-lettre-1', 'mob-lettre-2', 'mob-lettre-3', 'mob-lettre-4'],
@@ -220,4 +240,4 @@ export const AIDES = {
 };
 
 /* la lettre de Firmin : elle dit, une fois pour toutes, ce qui s'est passé et jusqu'où l'on va */
-export const LETTRE9 = {titre: 'Un mot de Firmin', texte: 'Un courant d’air a traversé le château, et toutes mes bougies se sont éteintes. La grande horloge du hall, elle, ne sonne plus depuis longtemps. Tout seul, je n’y arriverai pas.\n\nDans chaque pièce, il y a quelqu’un à aider, ou quelque chose à réparer. À chaque fois, une bougie se rallume, ou l’horloge se rapproche de son heure.\n\nQuand elles brûleront toutes, venez me retrouver dans le hall. Il restera la dernière.\n\nFirmin'};
+export const LETTRE9 = {titre: 'Un mot de Firmin', texte: 'Te voilà donc, toi qu’on m’envoie comme apprenti. Je m’appelle Firmin, et j’allume les bougies du château. À partir de ce soir, je te prends sous mon aile.\n\nUn courant d’air a soufflé toutes mes flammes, et la grande horloge ne sonne plus. Dans chaque pièce, quelqu’un t’appellera. Le métier, c’est cela : quand on t’appelle, tu y vas.\n\nRends service à chacun, et les bougies se rallumeront. Ensuite, viens me retrouver dans le hall. Il restera la dernière.\n\nFirmin'};

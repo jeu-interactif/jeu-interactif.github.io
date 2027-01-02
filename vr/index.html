@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Le château des sorciers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=La+Belle+Aurore&family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant Garamond",Georgia,serif;color:#f0e2c0;overscroll-behavior:none}
@@ -17,7 +17,7 @@ html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant 
 #dit.la{opacity:1;transform:translate(-50%,0)}
 #cpt{position:fixed;left:10px;top:10px;font:13px system-ui;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
 .rond{position:fixed;top:max(12px,env(safe-area-inset-top));border:1px solid #7c5a34;background:linear-gradient(#f0e2c0,#d9c493);color:#3a2415;border-radius:14px;height:44px;padding:0 16px;font:600 19px "Cormorant Garamond",Georgia,serif;cursor:pointer}
-#sac{left:12px}#papier{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.5);padding:12px;cursor:pointer}#papier.la{display:flex}#papier canvas{width:min(92vw,78vh,620px);height:auto;filter:drop-shadow(0 16px 40px #000)}
+#sac{position:fixed;left:10px;top:max(8px,env(safe-area-inset-top));height:74px;padding:0;border:0;background:none;cursor:pointer;z-index:3}#sac img{height:100%;width:auto;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}#sac b{position:absolute;right:-9px;bottom:2px;min-width:25px;height:25px;border-radius:13px;background:#7a2320;border:1.5px solid #e9d9b4;color:#f6ead0;font:600 17px/22px "Cormorant Garamond",Georgia,serif;text-align:center}.cadre #sac{top:72px}.casque #sac{display:none}body:has(#seuil:not(.parti)) #sac{visibility:hidden}.visite #entrer2{display:none}@media(max-width:560px){#entrer2{display:none}}#livre{overflow:hidden}.besace{position:relative;flex:none;width:min(97vw,calc(95dvh*var(--r)))}.besace.sac-h{width:min(138vw,calc(104dvh*var(--r)))}.besace>img{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 40px #000)}.besace .fond{position:absolute;inset:0}.besace .ob{position:absolute;filter:brightness(.94) drop-shadow(0 7px 7px rgba(0,0,0,.7));padding:0;border:0;background:none;cursor:pointer;transition:scale .16s,filter .16s}.besace .ob canvas{display:block;width:100%;height:100%}.besace .ob:hover,.besace .ob:focus-visible,.besace .ob:active{scale:1.10;filter:brightness(1.14) drop-shadow(0 0 9px #ffdf9a);outline:0;z-index:2}.besace .x{position:fixed;right:14px;top:max(66px,calc(env(safe-area-inset-top) + 58px));width:46px;height:46px;border-radius:50%;border:1.5px solid #c9a25a;background:rgba(33,20,12,.9);color:#f6ead0;font-size:21px;cursor:pointer}#papier{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.5);padding:12px;cursor:pointer}#papier.la{display:flex}#papier canvas{width:min(92vw,78vh,620px);height:auto;filter:drop-shadow(0 16px 40px #000)}
 #main{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(150px,20vh);display:flex;align-items:center;gap:9px;padding:11px 20px 12px 15px;border-radius:30px;border:1.5px solid #c9a25a;background:rgba(33,20,12,.88);color:#f6ead0;font:600 21px "Cormorant Garamond",Georgia,serif;cursor:pointer;z-index:4;box-shadow:0 6px 22px rgba(0,0,0,.45)}#main[hidden]{display:none}#rejouer{position:fixed;left:50%;transform:translateX(-50%);bottom:max(142px,calc(env(safe-area-inset-bottom) + 116px));padding:10px 24px 12px;border-radius:30px;border:1.5px solid #c9a25a;background:rgba(33,20,12,.9);color:#f6ead0;font:600 21px "Cormorant Garamond",Georgia,serif;cursor:pointer;z-index:4;white-space:nowrap;box-shadow:0 6px 22px rgba(0,0,0,.45)}#rejouer[hidden],.casque #rejouer{display:none}#rejouer:active{transform:translateX(-50%) scale(.96)}#main svg{width:26px;height:26px;color:#e9c987}#main:active{transform:scale(.96)}@media(min-width:900px){#main{bottom:34px}}.casque #main{display:none}
 #menu{right:12px}@keyframes luit{50%{box-shadow:0 0 0 7px rgba(255,201,40,.35),0 0 26px 6px rgba(255,201,40,.75)}}.luit{box-shadow:0 0 0 4px #ffc928,0 0 16px 3px rgba(255,201,40,.6)!important;animation:luit 1.5s infinite}#entrer2{right:112px}
 [hidden]{display:none!important}
@@ -63,13 +63,13 @@ body:has(#seuil:not(.parti)) .rond{visibility:hidden}
 <div id="cpt"></div>
 <button class="rond" id="entrer2" hidden>Entrer en VR</button>
 <button class="rond" id="menu">Le livre</button>
-<button class="rond" id="sac" hidden>La sacoche</button>
+<button id="sac" hidden aria-label="La sacoche"><img src="s/sac-i.webp" alt=""><b></b></button>
 <button id="rejouer" hidden></button>
 <button id="main" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-.5V6a1.5 1.5 0 0 1 3 0v6m0-2.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4.3 15a1.6 1.6 0 0 1 2.4-2.1L8 14"/></svg><span></span></button>
 <div id="dit"></div>
 <div id="seuil">
   <h1>Le château des sorciers</h1>
-  <p id="phrase">Poussez la porte, et promenez-vous de pièce en pièce, comme si vous y étiez.</p>
+  <p id="phrase">Firmin, l’allumeur de bougies, cherche un apprenti. Poussez la porte : ce sera vous.</p>
   <button id="entrer" hidden>Entrer en VR</button>
   <button id="ici">Entrer</button>
   <button id="neuf" hidden>Recommencer depuis le début</button>
@@ -80,6 +80,6 @@ body:has(#seuil:not(.parti)) .rond{visibility:hidden}
 <div id="papier"></div>
 <script src="/moteur/retour.js?v=118"></script>
 <script src="/moteur/sons.js?v=124461"></script>
-<script type="module" src="./chateau.js?v=37"></script>
+<script type="module" src="./chateau.js?v=38"></script>
 </body>
 </html>

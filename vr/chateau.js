@@ -3,11 +3,11 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js?v=37';
-import {creerEnigmes} from './enigmes.js?v=37';
-import {creerGens} from './gens.js?v=37';
-import {creerHerbe} from './herbe.js?v=37';
-const V = 37, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=38';
+import {creerEnigmes} from './enigmes.js?v=38';
+import {creerGens} from './gens.js?v=38';
+import {creerHerbe} from './herbe.js?v=38';
+const V = 38, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */
@@ -25,7 +25,7 @@ const E = {ici: null, piece: null, yaw: 0, pitch: 0, oeil: 1.6, deca: 0, sol: 0,
 const finesse = () => ({legere: .8, moyenne: 1, haute: 1.25})[G.qualite] || 1;
 /* le téléphone qu'on tourne donne parfois ses nouvelles mesures en retard : on mesure l'image elle-même, et on la remesure à chaque instant (suivreEcran) ; un doigt posé avant de tourner ne compte plus */
 const EC = {l: 0, h: 0}; function taille() { const l = R.domElement.clientWidth || innerWidth, h = R.domElement.clientHeight || innerHeight; if (E.enVR) return; if (EC.l && l > h !== EC.l > EC.h) lache(); EC.l = l; EC.h = h; R.setPixelRatio(M.min(devicePixelRatio || 1, 2) * M.min(1, finesse())); R.setSize(l, h, false); cam.aspect = l / h; cam.fov = l < h ? 88 : 68; cam.updateProjectionMatrix(); }
-addEventListener('resize', taille); const suivreEcran = () => { const t = R.domElement; if (!E.enVR && t.clientWidth && (t.clientWidth !== EC.l || t.clientHeight !== EC.h)) taille(); };
+addEventListener('resize', () => { taille(); if (MENU.ouvert && MENU.onglet === 'sac') menuEcran(); }); try { if (window !== window.parent) document.documentElement.classList.add('cadre'); } catch (e) { document.documentElement.classList.add('cadre'); }   /* dans la page EGH, une flèche « ‹ » occupe le coin en haut à gauche */ const suivreEcran = () => { const t = R.domElement; if (!E.enVR && t.clientWidth && (t.clientWidth !== EC.l || t.clientHeight !== EC.h)) taille(); };
 
 /* ============================================================ une pièce : la charger, la montrer, l'oublier */
 const cache = new Map(), CLAIR = {value: 1.35}, CLAIR_GL = 'gl_FragColor.rgb*=uK/(1.+gl_FragColor.rgb*(uK-1.));';
@@ -214,7 +214,7 @@ function presser(k) {
 }
 /* — à l'écran : une page de livre — */
 function menuEcran() {
-  const o = $('#livre'), e = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), T = (k, t, on, c = '') => `<button data-k="${e(k)}" class="${on ? 'on ' : ''}${c}${k === EN.appelle() ? ' luit' : ''}">${e(t)}</button>`; o.classList.toggle('la', MENU.ouvert && !E.enVR); if (!MENU.ouvert) return;
+  const o = $('#livre'), e = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), T = (k, t, on, c = '') => `<button data-k="${e(k)}" class="${on ? 'on ' : ''}${c}${k === EN.appelle() ? ' luit' : ''}">${e(t)}</button>`; o.classList.toggle('la', MENU.ouvert && !E.enVR); if (!MENU.ouvert) return; if (MENU.onglet === 'sac' && EN.sac().length) { EN.besace.ecran(o, innerWidth < innerHeight ? 'sac-h' : 'sac-l'); return; }
   const corps = lignes().map(l => `<section>${l.titre ? `<h3>${e(l.titre)}${l.dit ? `<i>${e(l.dit)}</i>` : ''}</h3>` : ''}` + (l.lieux ? `<div class="lx">${l.lieux.map(([k, q]) => T('aller:' + k, q.nom + EN.marque(k), k === E.ici)).join('')}</div>` : '') + (l.textes ? l.textes.map(t => `<p${l.serre ? ' style="margin:2px 0"' : ''}>${e(t)}</p>`).join('') : '') + (l.dessin ? '<canvas class="ds" width="620" height="' + l.dessin.h * 620 / 510 + '"></canvas>' : '') + (l.rangs ? l.rangs.map(([k, t, O]) => `<div class="rg"><span>${e(t)}</span>${O.map(([v, t_]) => T(k + ':' + v, t_, String(G[k]) === v)).join('')}</div>`).join('') : l.choix ? `<div class="ch">${l.choix[1].map(([v, t]) => T(l.choix[0] + ':' + v, t, String(G[l.choix[0]]) === v)).join('')}</div>` : l.touches ? `<div class="ch">${l.touches.map(([v, t]) => T(v, t)).join('')}</div>` : !l.jauges ? '' : l.jauges.map(([k, t]) => `<div class="jg"><span>${e(t)}</span>${T('moins:' + k, '−')}<b data-j="${k}">${Array.from({length: 10}, (_, i) => `<i class="${i < M.round(G[k] * 10) ? 'on' : ''}" data-k="jauge:${k}=${(i + 1) / 10}"></i>`).join('')}</b>${T('plus:' + k, '+')}</div>`).join('')) + '</section>').join('');
   const y = o.querySelector('.corps')?.scrollTop || 0; o.innerHTML = `<div class="page"><header>${ONGLETS().map(([k, t]) => T('onglet:' + k, t, MENU.onglet === k)).join('')}<button data-k="fermer" class="x" aria-label="Fermer">✕</button></header><div class="corps">${corps}</div></div>`; o.querySelector('.corps').scrollTop = y; { const D_ = lignes().filter(l => l.dessin); o.querySelectorAll('canvas.ds').forEach((c, i) => D_[i] && D_[i].dessin.f(c.getContext('2d'), c.width, c.height)); }
 }
@@ -222,9 +222,10 @@ $('#livre').addEventListener('click', ev => { const b = ev.target.closest('[data
 /* — dans le casque : le même livre, ouvert devant soi — */
 const LV = {l: 1200, h: 820}, livre = ecriteau(LV.l, LV.h); livre.m.scale.setScalar(.9); livre.m.visible = false; livre.m.renderOrder = 60; S.add(livre.m); livre.z = [];
 function menuCasque() {
-  livre.m.visible = MENU.ouvert && E.enVR; if (!livre.m.visible) return; const x = livre.x, {l, h} = LV; livre.z = []; x.clearRect(0, 0, l, h); x.fillStyle = '#4a2b1c'; x.beginPath(); x.roundRect(0, 0, l, h, 26); x.fill(); x.strokeStyle = '#8d6a3c'; x.lineWidth = 4; x.beginPath(); x.roundRect(10, 10, l - 20, h - 20, 20); x.stroke();
-  for (const s of [0, 1]) { const a = 24 + s * (l / 2 - 24), g = x.createLinearGradient(a, 0, a + l / 2 - 24, 0); g.addColorStop(s ? 0 : 1, '#b59a68'); g.addColorStop(s ? .1 : .9, '#e6d5ae'); g.addColorStop(s ? 1 : 0, '#f1e5c6'); x.fillStyle = g; x.fillRect(a, 24, l / 2 - 24, h - 48); }
+  livre.m.visible = MENU.ouvert && E.enVR; if (!livre.m.visible) return; const x = livre.x, {l, h} = LV; livre.z = []; x.clearRect(0, 0, l, h); const bes = MENU.onglet === 'sac' && EN.sac().length; if (!bes) { x.fillStyle = '#4a2b1c'; x.beginPath(); x.roundRect(0, 0, l, h, 26); x.fill(); x.strokeStyle = '#8d6a3c'; x.lineWidth = 4; x.beginPath(); x.roundRect(10, 10, l - 20, h - 20, 20); x.stroke();
+  for (const s of [0, 1]) { const a = 24 + s * (l / 2 - 24), g = x.createLinearGradient(a, 0, a + l / 2 - 24, 0); g.addColorStop(s ? 0 : 1, '#b59a68'); g.addColorStop(s ? .1 : .9, '#e6d5ae'); g.addColorStop(s ? 1 : 0, '#f1e5c6'); x.fillStyle = g; x.fillRect(a, 24, l / 2 - 24, h - 48); } }
   const T = (k, t, X, Y, L, H, on, c = 25) => { livre.z.push([k, X, Y, L, H]); const s = MAINS.some(m => m.sur === k); x.beginPath(); x.roundRect(X, Y, L, H, 10); x.fillStyle = on ? ROUGE : s ? 'rgba(222,160,58,.72)' : 'rgba(90,58,28,.10)'; x.fill(); x.lineWidth = s ? 5 : 1.5; x.strokeStyle = s ? '#c98a1e' : on ? ROUGE : BORD; x.stroke(); if (k === EN.appelle()) { x.lineWidth = 9; x.strokeStyle = '#ffc928'; x.beginPath(); x.roundRect(X - 4, Y - 4, L + 8, H + 8, 13); x.stroke(); } x.fillStyle = on ? '#f6ead0' : ENCRE; x.textAlign = 'center'; x.textBaseline = 'middle'; let q = c; do x.font = `600 ${q}px ${POL}`; while (x.measureText(t).width > L - 14 && --q > 13); x.fillText(t, X + L / 2, Y + H / 2 + 1); };
+  if (bes) { const Z = EN.besace.casque(x, l, h, MAINS.find(m => m.sur)?.sur); if (Z) livre.z.push(...Z); if (!EN.besace.la('sac-l') && !menuCasque.att) { menuCasque.att = 1; EN.besace.tout('sac-l').then(() => { menuCasque.att = 0; if (MENU.ouvert && EN.besace.la('sac-l')) menuCasque(); }); } for (const [k, t, Y] of [['fermer', 'Fermer', 60], ['onglet:plan', 'Le livre', 124]]) { x.fillStyle = '#e6d5ae'; x.beginPath(); x.roundRect(l - 176, Y, 164, 52, 10); x.fill(); T(k, t, l - 176, Y, 164, 52, 0, 28); } livre.t.needsUpdate = true; return; }
   ONGLETS().forEach(([k, t], i, L) => { const w = 740 / M.max(4, L.length); T('onglet:' + k, t, 50 + i * w, 44, w - 8, 48, MENU.onglet === k, 25); }); T('sortir', 'Quitter le casque', l - 400, 44, 200, 48, 0, 23); T('fermer', 'Fermer', l - 188, 44, 138, 48, 0, 25);
   const Tt = (t, X, Y, L, d) => { x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = ROUGE; x.font = `600 27px ${TITRE}`; x.fillText(t, X, Y); if (d) { x.textAlign = 'right'; x.fillStyle = '#6d5133'; x.font = `italic 500 26px ${POL}`; x.fillText(d, X + L, Y); } x.strokeStyle = 'rgba(122,35,32,.4)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X, Y + 9); x.lineTo(X + L, Y + 9); x.stroke(); };
   const C = [[54, 510], [l / 2 + 32, 510]], bas = h - 46; let co = 0, y = 140; const hTx = (q, L, ecrit, X, Y) => { x.font = `500 ${q.serre ? 26 : 28}px ${POL}`; let y0 = Y; for (const t of q.textes) { let li = ''; y0 += q.serre ? 2 : 8; for (const m of t.split(' ')) { if (x.measureText(li + m).width > L) { if (ecrit) x.fillText(li, X, y0 + 16); y0 += 31; li = ''; } li += m + ' '; } if (ecrit) x.fillText(li, X, y0 + 16); y0 += q.serre ? 33 : 39; } return y0 - Y; };
