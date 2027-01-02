@@ -1,12 +1,12 @@
 /* LES ÉNIGMES DU CHÂTEAU (01/01/2027, Luc : « que tu prépares les énigmes que tu as évoquées. Puis quand on rentre dans une pièce qui a une énigme, ça nous prévient qu'il y a une énigme »).
    Les objets (pierres, clés, anneaux…) sont fabriqués par outils/blender/vr/objets_vr.py : p/<lieu>/objets.json + objets.bin.gz + objets.webp.
    On les vise (à la main : 2 m ; à l'écran : le doigt ou la souris), on les prend, on les tourne, on les tire, on les pousse. Se promener reste libre, toujours. */
-import { SALLES, OBJETS, brancher } from './salles.js?v=40';
-import { DONNEES } from './salles.js?v=40';
-import { AIDES, LETTRE9 } from './guides.js?v=40';
-import { creerChoses } from './choses.js?v=40';
-import { creerBesace } from './besace.js?v=40';
-import { creerChaleur } from './chaleur.js?v=40';
+import { SALLES, OBJETS, brancher } from './salles.js?v=41';
+import { DONNEES } from './salles.js?v=41';
+import { AIDES, LETTRE9 } from './guides.js?v=41';
+import { creerChoses } from './choses.js?v=41';
+import { creerBesace } from './besace.js?v=41';
+import { creerChaleur } from './chaleur.js?v=41';
 for (const k in AIDES) { const {indices, ...q} = AIDES[k]; Object.assign(SALLES[k], q); if (indices) SALLES[k].indices = [...indices, ...SALLES[k].indices.slice(indices.length)]; }
 
 export function creerEnigmes(X) {
@@ -99,7 +99,7 @@ export function creerEnigmes(X) {
   function porter(dt) {
     { const p = A.tenu?.p.chose ? A.tenu.p : A.porte?.chose ? A.porte : null; if (p) { CH.suivre(p, A.tenu?.p === p && !A.tenu.tourne ? A.tenu : null, dt); return; } }
     const t = A.tenu?.p.geste === 'porter' ? A.tenu : null, p = t?.p || A.porte; if (!p) return;
-    if (t) { if (!t.pres && !t.libre && t.bouge < .03) return; const c = t.c; if (c.main) { suivre(p, tmp.copy(c.main).addScaledVector(c.d, t.pres ? .05 : .22), dt, 22); if (p.incline) { eM.set(borne(M.asin(c.d.y), -1.4, .9), M.atan2(-c.d.x, -c.d.z), 0, 'YXZ'); p.g.quaternion.slerp(qM.setFromEuler(eM), 1 - M.exp(-dt * 18)); } } else suivre(p, tmp.copy(c.o).addScaledVector(c.d, t.loin), dt, 20); }
+    if (t) { if (!t.pres && !t.libre && t.bouge < .03) return; const c = t.c; if (c.main) { suivre(p, tmp.copy(c.main).addScaledVector(c.d, t.pres ? p.bras || .05 : .22), dt, 22); if (p.incline) { eM.set(borne(M.asin(c.d.y), -1.4, .9), M.atan2(-c.d.x, -c.d.z), 0, 'YXZ'); p.g.quaternion.slerp(qM.setFromEuler(eM), 1 - M.exp(-dt * 18)); } } else suivre(p, tmp.copy(c.o).addScaledVector(c.d, t.loin), dt, 20); }
     else if (!p.occ && p.enVue) { const v = p.enVue(); suivre(p, cam.localToWorld(tmp.set(v[0], v[1], v[2])), dt, 12); }   /* p.enVue : la place de ce qu'on tient, dans l'image (même quand on se penche) */
     else if (!p.occ) { cam.getWorldPosition(tmp); tmp.addScaledVector(cam.getWorldDirection(tmp2), .66); eM.set(0, X.regard(), 0); suivre(p, tmp.add(tmp2.set(innerWidth < innerHeight ? .09 : .20, innerWidth < innerHeight ? -.32 : -.27, 0).applyEuler(eM)), dt, 12); if (p.incline) { eM.y += p.profil || 0; p.g.quaternion.slerp(qM.setFromEuler(eM), 1 - M.exp(-dt * 10)); } }
     p.enMain?.(p, dt, t);

@@ -1,7 +1,7 @@
 /* LA CHALEUR, ET LE TEMPS QU'IL FAIT (02/01/2027, Luc : « Pour le puits, on voit les traces en hiver et on peut bouger les anneaux en été. Il faudrait un coup de baguette magique avec la leçon quelque part pour faire du feu ou de la chaleur, par exemple dans la serre, une plante qui produit beaucoup de chaleur »).
    Une énigme n'envoie plus jamais changer la saison dans le livre : chaque temps vient d'une CHOSE du monde. La boule à neige du puits fait neiger ; l'anneau du cadran solaire fait la nuit et le jour ; les baromètres du moulin et de la tour font l'orage et le ciel clair ; et le sort de chaleur, appris dans la serre, fond la glace.
    ANNEXES : des choses posées dans un lieu sans y être une énigme (annexe : le lieu où elles sont). Elles ne changent ni le titre, ni le compte, ni l'énigme en cours. */
-import { SALLES, OBJETS, OUTILS9, PUITS } from './salles.js?v=40';
+import { SALLES, OBJETS, OUTILS9, PUITS } from './salles.js?v=41';
 const M = Math, {ligne9, ENCRE9, BRUN9} = OUTILS9, RAD = M.PI / 180, TOUT = 6 * M.PI;
 const dors = ms => new Promise(f => setTimeout(f, ms));
 

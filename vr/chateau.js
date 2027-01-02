@@ -3,12 +3,12 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js?v=40';
-import {creerEnigmes} from './enigmes.js?v=40';
-import {creerGens} from './gens.js?v=40';
-import {creerHerbe} from './herbe.js?v=40';
-import {creerCreateur, PUBLIC} from './createur.js?v=40';
-const V = 40, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=41';
+import {creerEnigmes} from './enigmes.js?v=41';
+import {creerGens} from './gens.js?v=41';
+import {creerHerbe} from './herbe.js?v=41';
+import {creerCreateur, PUBLIC} from './createur.js?v=41';
+const V = 41, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */

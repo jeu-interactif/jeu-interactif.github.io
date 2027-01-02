@@ -62,12 +62,13 @@ export const PAS9 = {
     {e: 3, q: 'Lancer le balancier.', c: 'L’horloge repart, et le temps du dehors change avec elle.', o: ['mob-balancier']},
   ],
   commune: [
-    {e: 0, q: 'Lire le mot de Firmin, sur la table.', c: 'Trois élèves ont ajouté de faux chemins à sa carte, chacun avec son encre.', o: ['lettre']},
+    {e: 0, q: 'Lire le mot de Firmin, épinglé sous la carte.', c: 'Trois élèves ont ajouté de faux chemins à sa carte, chacun avec son encre.', o: ['lettre']},
     {e: 1, q: 'Mettre une bûche dans le feu.', c: 'Le feu s’éteint : une poudre jetée trop tôt ne donne qu’une couleur pâle, et un mot le dit.'},
     {e: 2, q: 'Lire la leçon d’alchimie, sur le fauteuil.', c: 'Elle dit quelles poudres colorent une flamme, et pourquoi une encre disparaît dans une lumière de sa couleur.'},
-    {e: 3, q: 'Jeter une poudre, et regarder la carte pendant sept secondes.', c: 'Le sel d’Écosse fait une flamme rouge et efface les chemins de Basile ; le vert-de-gris, une verte, ceux de Colette ; le soufre, une bleue, ceux d’Anselme. Le sel de table et le poivre n’effacent rien.', o: ['poudres']},
-    {e: 4, q: 'Tendre la mèche : salle commune, dortoir, grenier, serre, classe, moulin, tour.', c: 'Il ne reste que les traits de suie. Un seul chemin passe partout une fois.', o: ['pelote']},
-    {e: 5, q: 'Allumer la mèche avec la petite lampe.', c: 'La flamme court le long du vrai chemin, et la bougie de la pièce se rallume.', o: ['lampe']},
+    {e: 3, q: 'Porter trois pots de la bibliothèque à la tablette, près du feu.', c: 'La leçon dit lesquels : le vert-de-gris, la fleur de soufre et le sel d’Écosse. Les cinq autres ne changent rien.', o: ['pot-0', 'pot-1', 'pot-2']},
+    {e: 4, q: 'Plonger une cuillère dans un pot, jeter la pincée, et regarder la carte pendant sept secondes.', c: 'Le sel d’Écosse fait une flamme rouge et efface les chemins de Basile ; le vert-de-gris, une verte, ceux de Colette ; le soufre, une bleue, ceux d’Anselme. Le sel de table, le poivre, la cannelle, le sucre et la craie n’effacent rien.', o: ['cuil-0']},
+    {e: 5, q: 'Tendre la mèche : salle commune, dortoir, grenier, serre, classe, moulin, tour.', c: 'Il ne reste que les traits de suie. Un seul chemin passe partout une fois.', o: ['pelote']},
+    {e: 6, q: 'Allumer la mèche avec la petite lampe.', c: 'La flamme court le long du vrai chemin, et la bougie de la pièce se rallume.', o: ['lampe']},
   ],
   refectoire: [
     {q: 'Lire les deux mots de Suzon : l’un près de sa vaisselle, l’autre près des cruches.', c: 'Ils permettent de passer des bols aux cerises dessinées sur les cruches : huit, cinq et trois.', o: ['mot-assiettes', 'mot-cruche']},
