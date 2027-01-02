@@ -245,7 +245,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.466</p>
+<p class="ver" id="ver">V124.467</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124455"></script>
@@ -258,6 +258,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 <script src="/moteur/animatique.js?v=124461"></script>
 <script src="/moteur/livre.js?v=124335"></script>
 <script src="/moteur/croquis.js?v=124335"></script>
+<script src="/moteur/createur.js?v=124467"></script>
 <script src="/moteur/boites.js?v=124335"></script>
 <script src="/moteur/defis.js?v=124439"></script>
 <script src="/moteur/jeux1.js?v=124433"></script>
@@ -725,7 +726,7 @@ function panoPoser(o, src, sphere, bords, indices, sauts){   // V123.16 : bords 
       const h2 = /\.webp$/.test(t.src) && !/-hd\.webp$/.test(t.src) && maxT >= 8192 ? t.src.replace(/\.webp$/, '-hd.webp') : ''; if(h2){ const i3 = new Image(); i3.crossOrigin = 'anonymous'; i3.onload = () => { if(srcC !== t.src || !d.isConnected || !gl) return; try{ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, i3); TT = [i3.naturalWidth, i3.naturalHeight]; dejaOuverts(); }catch(z){} }; i3.src = h2; } };
     sauter = s => { if(!gl) return false; if(PAS) return true; const t = auJour((JEU.images || {})[s.vers]); if(!t || !t.src) return false; bruit9('pas', .5); return partir(s, t, false); };
     passer = p => { if(!gl || PAS) return true; const t = auJour((JEU.images || {})[p.vers]); if((p.piece && window.Visite && !Visite.ouverte(p.piece)) || !t || !t.src){ bruit9('verrou', .5); lieu9('« ' + p.nom + ' » : la porte est fermée à clé, pour l’instant.', true); return true; } bruit9('porte', .5); if(p.photo){ voirDehors(t.src, p.nom); return true; } return partir(p, t, true); };
-    d.__zones = () => ({V: vueIci(), D: {indices, sauts: sautsVus(), portes}, src: srcC, salle, passe: !!PAS, viser: (y, p, z) => { yaw = y; pitch = p; zoom = z || 1; base = null; RET = null; }});
+    d.__zones = () => ({V: vueIci(), D: {indices, sauts: sautsVus(), portes}, src: srcC, salle, passe: !!PAS, viser: (y, p, z) => { seul4 = false; yaw = y; pitch = p; zoom = z || 1; base = null; RET = null; }});
     if(!nu) d.addEventListener('pointermove', ev => { if(ev.pointerType === 'mouse' && !doigts.size) souris = ouDoigt(ev); }); d.addEventListener('pointerleave', () => { souris = null; });
     /* V123.91 (Luc, 20/12 : « installe les indices dans le 360° ») : un indice est un point de l'image (u, v) ; le joueur qui le touche le trouve : une carte, et il va dans la pochette. */
     const uvDe = (sx, sy) => { const R = d.getBoundingClientRect(), w = R.width, h = R.height, ux = (sx - R.left) / w * 2 - 1, uy = 1 - (sy - R.top) / h * 2, k = Math.tan(75 / zoom * Math.PI / 360);
@@ -1252,7 +1253,7 @@ let CAM = null;
 const HIST = {retour: false, pile: []};
 const histActif = () => !ATELIER && !edition && ECRAN === null && !MENEUR;
 function histPlus(){}   // V104 : l'appareil photo le prévenait ; la garde n'en a plus besoin
-const DESSUS = [['.el.vid-grand', '.vid-gr'], ['.p360-voile', '.p360-x'], ['.pmc-voile', '.pmc-non'], ['.poch-g', ''], ['.enq-grand', '.g-x'], ['.pf-grand', '[data-g=fer]'], ['.poch-fen', '.poch-x'], ['.enq-gagne.enq-indice', 'button']];
+const DESSUS = [['#cr9v', '[data-c=fermer]'], ['.el.vid-grand', '.vid-gr'], ['.p360-voile', '.p360-x'], ['.pmc-voile', '.pmc-non'], ['.poch-g', ''], ['.enq-grand', '.g-x'], ['.pf-grand', '[data-g=fer]'], ['.poch-fen', '.poch-x'], ['.enq-gagne.enq-indice', 'button']];
 function fermerDessus(){
   if(CAM){ CAM.annuler(); return true; }
   for(const [s, x] of DESSUS){ const L = document.querySelectorAll(s), n = L[L.length - 1]; if(n){ const b = x ? n.querySelector(x) : null; if(b){ b.click(); return true; } n.remove(); return true; } }
@@ -1490,7 +1491,7 @@ function finaleAuto(j){ if(!window.Pochette || !window.Enigmes) return; const L 
 let PG_LA = ''; const pgOpts = () => ({aller: id => { if(pages().some(q => q.id === id)) aller(id); }, boites: k => boitesPiege(k), telephones: () => { const pa = lirePartie() || {}; return new Set((pa.joueurs || []).map(j => +j.tel || 1)).size || 1; }, moi: () => +(lirePartie() || {}).moi || 1, occupe: () => [...document.querySelectorAll('.lvr, .p360-voile, [role=dialog], .enq-gagne')].some(n => n.offsetParent !== null || getComputedStyle(n).position === 'fixed' && getComputedStyle(n).display !== 'none')});
 function boitesPiege(k){ const p = pageCourante(), E = boitesOuvertes(); (p && p.elements || []).forEach(e => { const o = e.boite && noeuds.get(e.id); if(!o || E[e.id] || !window.Boites) return; const b = Boites.norm(e.boite), N = Boites.signesDe && !(Boites.GRANDES || {})[b.forme] ? Boites.signesDe(b).length : 0, a = BOITES_ETAT[e.id]; if(k === 'depart') delete BOITES_ETAT[e.id]; else if(N && !(Boites.FORMES[b.forme] || {}).clavier) BOITES_ETAT[e.id] = [...Array(b.n)].map(() => Math.floor(Math.random() * N)); else if(Array.isArray(a) && a.length){ if(b.d && (b.d.pieces || b.d.paniers)){ const L = a.map((v, i) => v >= 0 ? i : -1).filter(i => i >= 0); if(L.length) a[L[Math.floor(Math.random() * L.length)]] = -1; } else if(a.length > 2){ const i = Math.floor(Math.random() * a.length), j = (i + 1 + Math.floor(Math.random() * (a.length - 1))) % a.length; [a[i], a[j]] = [a[j], a[i]]; } } o.cle = ''; boitePoser(o, e); }); }
 function piegesPage(){ if(!window.Pieges) return; const p = pageCourante(), k = edition || !p || ecranMode() ? '' : p.id + JSON.stringify(p.pieges || ''); if(k === PG_LA) return; PG_LA = k; if(!k){ Pieges.arreter(); return; } Pieges.jouer(scene, p, pgOpts()); }
-function rendre(){ rendre0(); try{ piegesPage(); }catch(e){} try{ majPochette(); const p = pageCourante(); if(p && !edition) pochVu(p); }catch(e){} try{ attend9(pageCourante()); }catch(e){} try{ revTouche(); }catch(e){} try{ tombe9(pageCourante()); }catch(e){} }
+function rendre(){ rendre0(); try{ piegesPage(); }catch(e){} try{ majPochette(); const p = pageCourante(); if(p && !edition) pochVu(p); }catch(e){} try{ attend9(pageCourante()); }catch(e){} try{ revTouche(); }catch(e){} try{ tombe9(pageCourante()); }catch(e){} try{ if(window.Createur && !MENEUR) Createur.apres(); }catch(e){ console.warn('créateur', e); } }
 /* V124.414 : l'énigme de cette page n'est pas encore faite : on peut quand même voir la suite */
 function attend9(p){ let b = document.getElementById('attend9'); const L = jouables(), i = L.indexOf(p), on = !edition && !MENEUR && p && p.attend9 && !boitesDe9(p).length && i >= 0 && i < L.length - 1; if(b && (!on || b.dataset.p !== p.id)){ b.remove(); b = null; } if(!on || b) return; b = document.createElement('button'); b.type = 'button'; b.id = 'attend9'; b.dataset.p = p.id; b.textContent = 'Continuer'; if(p.attend9 === 'enigme'){ const s = document.createElement('small'); s.textContent = 'l’énigme viendra ici'; b.appendChild(s); } b.onclick = () => { const f = {type: 'suivant'}; if(!finAvant9(p, {fonction: f}, () => agir(f))) agir(f); }; document.body.appendChild(b); }
 function rendre0(){
@@ -1899,7 +1900,20 @@ function sonTransition(tr){ const src = tr && srcSonore(tr.son); if(src && windo
 const K_ICI_PF = 'parcours-ici';
 function garderIciPf(id){ if(JOUER !== 'j-perso' || edition || ATELIER) return; try{ sessionStorage.setItem(K_ICI_PF, JSON.stringify({id, quand: Date.now()})); }catch(e){} }   // cet onglet seulement (rechargé, ou rouvert par le téléphone) : un lien ouvert ailleurs part du début
 function iciPf(){ if(JOUER !== 'j-perso' || edition || ATELIER) return ''; let nav = ''; try{ nav = (performance.getEntriesByType('navigation')[0] || {}).type || ''; }catch(e){} if(!document.wasDiscarded && nav !== 'reload' && nav !== 'back_forward') return '';   /* la page rouverte par le téléphone, ou rechargée (pas un lien ouvert de nouveau) */ try{ const o = JSON.parse(sessionStorage.getItem(K_ICI_PF) || 'null'); return o && o.id && Date.now() - o.quand < 6 * 3600e3 && !/^pp-ami/.test(o.id) ? o.id : ''; }catch(e){ return ''; } }
-function montrer(id){ scenesNeuves(id); garderIciPf(id); finirEcrire(); if(ATT && ATT.page && ATT.page !== id) finAttente(); if(VOIR && id !== VOIR.cible) VOIR = null; if(window.Enigmes && Enigmes.fermerGrand) Enigmes.fermerGrand(); if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
+/* ---------- V124.467 : LE MODE CRÉATEUR (moteur/createur.js) ET REPRENDRE SA PARTIE ----------
+   (Luc, 02/01/2027, 0 h 18 : « Il faudrait permettre de revenir là où on en était dans le jeu quand on le quitte et qu'on retourne dedans. Actuellement, je suis obligé de repartir à 0 à chaque fois ») :
+   la page où l'on est se garde (ICI9) ; sur l'accueil, une touche « Reprendre ma partie » arrive à côté de celle qui commence ; recommencer demande d'abord. Arrivé au bout du jeu, il n'y a plus rien à reprendre. */
+let CR9A = false;   // dans l'atelier : « Créateur », pendant qu'on essaie
+const CLE_ICI9 = () => CLE_PARTIE + ':ici', iciPeut9 = () => !ATELIER && !MENEUR && !edition && !ecranMode() && JOUER !== 'j-perso' && !FLUXP();
+function iciGarder9(id){ if(!iciPeut9()) return; const L = jouables(), i = L.findIndex(q => q.id === id); if(i < 1 || L[i].type === 'parametrage') return; try{ if(i === L.length - 1) localStorage.removeItem(CLE_ICI9()); else localStorage.setItem(CLE_ICI9(), JSON.stringify({id, quand: Date.now()})); }catch(e){} }
+function iciLire9(j){ if(!iciPeut9()) return ''; try{ const o = JSON.parse(localStorage.getItem(CLE_ICI9()) || 'null'); return o && o.id && ((j || JEU || {}).pages || []).some(q => q.id === o.id && !q.cote && !q.hors) ? o.id : ''; }catch(e){ return ''; } }
+function iciPoser9(j){ const id = !REJOINT && iciLire9(j); if(id && window.Createur) try{ Createur.reprendre(j, id, true); }catch(e){ console.warn('reprendre', e); } }
+function refaire9(p){ if(!p) return; const E = boitesOuvertes(), e = pochLire(); (p.elements || []).forEach(x => { if(x.boite){ delete E[x.id]; delete BOITES_ETAT[x.id]; } }); delete ENS[p.id]; REV = null; SCN.fin = ''; [...SCN.faites].forEach(k => { if(k.startsWith(p.id + '|')) SCN.faites.delete(k); }); if(e.indices) delete e.indices[p.id]; if(e.sols) delete e.sols[p.id]; e.trouves = (e.trouves || []).filter(x => x !== p.id); pochGarder(); sansEnigme(); vider(); rendre(); }
+function createur9(){ if(!window.Createur) return; const m = new URLSearchParams(location.search).get('mode') || '', mode = ATELIER ? (CR9A ? 'createur' : 'joueur') : /^(joueur|createur)$/.test(m) ? m : '';
+  Createur.brancher({mode, choisi: !!mode, version: (($('ver') || {}).textContent || ''), jeu: () => JEU, page: () => pageCourante(), jouables, aller: id => { if(pages().some(q => q.id === id)) aller(id); }, edition: () => edition, edite: () => ATELIER, noeud: id => (noeuds.get(id) || {}).n || (enq && enq.n.querySelector('[data-id="' + id + '"], [data-bloc="' + id.replace(/^bloc-/, '') + '"]')) || null,
+    permis: () => !!JEU && !JEU.publie && !MENEUR && !REJOINT && !ecranMode() && JOUER !== 'j-perso' && !FLUXP() && (JOUER !== '' || (ATELIER && CR9A)), peutReveler: p => revPeut(p) && !!boitesDe9(p).length && !!(window.Boites && Boites.repondre), reveler, refaire: refaire9, dire: motDirect,
+    finie: p => boitesDe9(p).length ? pageFinie(p) : (pochLire().trouves || []).includes(p.id), quandNote: L => { if(typeof window.Jeu.quandNote === 'function') window.Jeu.quandNote(L); }, quandGuide: (pid, G) => { if(typeof window.Jeu.quandGuide === 'function') window.Jeu.quandGuide(pid, G); }, quandMode: v => { if(ATELIER){ CR9A = v === 'createur'; if(typeof window.Jeu.quandCreateur === 'function') window.Jeu.quandCreateur(CR9A); } }}); }
+function montrer(id){ scenesNeuves(id); garderIciPf(id); iciGarder9(id); finirEcrire(); if(ATT && ATT.page && ATT.page !== id) finAttente(); if(VOIR && id !== VOIR.cible) VOIR = null; if(window.Enigmes && Enigmes.fermerGrand) Enigmes.fermerGrand(); if(pages().some(p => p.id === id)) page = id; else if(pages()[0]) page = pages()[0].id; rendre(); }
 /* ---------- passer d'une page à l'autre (V29, Luc : « on clique et soudain, la page devient trouble et elle se retransforme en une autre page ») ----------
    chaque page a sa transition (p.transition : {type, duree}), jouée quand on la quitte (aller). L'ancienne page passe dans une couche
    au-dessus (.ancienne : ses dessins continuent de bouger), la nouvelle se pose dessous, puis l'une se change en l'autre. */
@@ -1998,6 +2012,8 @@ function agir(f){
   if(FLUXP() && Parcours.agir(f, ctxP(cur))) return;   // V102 : Télécharger les réponses, Envoyer, Passer
   if(VOIR && cur && VOIR.cible === cur.id && (f.type === 'revenir' || f.type === 'suivant')){ const de = VOIR.de; VOIR = null; if(pages().some(p => p.id === de)) aller(de); else if(ps[i + 1]) aller(ps[i + 1].id); return; }   // V64 : « Poursuivre » : là d'où l'on venait
   if(f.type === 'voir'){ if(f.cible && cur && f.cible !== cur.id && pages().some(p => p.id === f.cible)){ VOIR = {cible: f.cible, de: cur.id}; aller(f.cible); } return; }   // V64 : aller la voir, puis revenir
+  if(f.type === 'reprendre'){ const id = iciLire9() || f.cible; if(id && pages().some(p => p.id === id)){ pleinEcran(); if(enDirect()) brancher(); aller(id); } return; }   // V124.467
+  if(i === 0 && !f.sur9 && window.Retour && Retour.demander && iciLire9() && ['demarrer', 'suivant', 'page'].includes(f.type)){ Retour.demander({titre: 'Recommencer au début ?', texte: 'La partie en cours sera oubliée, avec tout ce qu’elle a déjà trouvé.', oui: 'Recommencer', non: 'Annuler', quand: ok => { if(!ok) return; try{ localStorage.removeItem(CLE_ICI9()); }catch(e){} pochVider(); agir(Object.assign({}, f, {sur9: 1})); }}); return; }
   if(f.type === 'demarrer'){ SCN.faites.clear(); PASSES.clear(); pleinEcran(); if(!enDirect()) pochVider(); if(ps[1]) aller(ps[1].id); }   // V109 : une partie neuve : la pochette vide
   else if(f.type === 'page' && f.cible && pages().some(p => p.id === f.cible)) aller(f.cible);
   else if(f.type === 'suivant' && ps[i + 1]) aller(ps[i + 1].id);
@@ -2486,6 +2502,7 @@ window.Jeu = {debords: () => { const R = []; document.querySelectorAll('#scene .
     if(!el || !o || !E || !E.allureT) return; if(E.style) E.style(); const env = E.normEnvoi(el.envoi), a = document.createElement('div'); a.className = 'env-acts env-voir'; a.style.pointerEvents = 'none';
     ['reecouter', 'envoyer'].concat(window.ECRAN_COMMUN ? ['ecran'] : []).forEach(k => { const x = document.createElement('span'), al = E.allureT(env.t[k]);   /* V104 D : « Lire sur l'écran commun » */ x.className = al.cls; x.style.cssText = al.style; x.dataset.envt = k; const s = document.createElement('span'); s.className = 'contenu'; s.textContent = (k === 'reecouter' ? '↻ ' : '') + env[k]; x.appendChild(s); a.appendChild(x); });
     o.n.appendChild(a); },
+  createur(on){ if(!ATELIER) return; CR9A = !!on; createur9(); if(!on && window.Createur) Createur.fermer(); if(JEU) rendre(); if(on && window.Createur) Createur.ouvrir('pas'); }, notesCreateur: () => window.Createur ? Createur.notes() : [],   // V124.467
   voirAttente(id){ const p = pageCourante(), el = p && (p.elements || []).find(x => x.id === id); if(el) fenAttente(el, true); },   // V83 : l'atelier montre la fenêtre d'attente d'une touche
   version: 116, dessinerFen, appliquer, montrer, vignette, jouer, essayerTransition, essayerEffet, sonTouche, lien: lienRejoindre, fleche,   // V58 : les flèches du clavier (aussi depuis l'atelier)   // V46 : le lien du QR code des autres téléphones
   voirFond(i){ const v = i === null || i === undefined ? null : +i; if(v === fondMax) return; fondMax = v; if(JEU) rendre(); },   // V32 : rien à refaire si c'est déjà ça (une énigme garde ce que fait le joueur)   // l'atelier : ne montrer que jusqu'au fond ouvert
@@ -2524,7 +2541,7 @@ window.Jeu = {debords: () => { const R = []; document.querySelectorAll('#scene .
     if(partieIci && !edition) brancher(); else couper(); rendre(); if(!edition) sonsPage(pageCourante()); },   // V82 : ses fonds sonores, selon son numéro de téléphone   // V58 : la partie en direct s'arrête aussi
   ecrire, finirEcrire, ecrit: () => ecrit,
   echelle(k){ document.documentElement.style.setProperty('--e', k || 1); },
-  quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null, quandZone: null, quandCarte: null, quandPartie: null
+  quandChange: null, quandSelection: null, quandPage: null, quandTexte: null, quandMenu: null, quandStyle: null, quandBloc: null, quandSolution: null, quandZone: null, quandCarte: null, quandPartie: null, quandNote: null, quandGuide: null, quandCreateur: null
 };
 /* V124.184 (Luc, 22/12 : « c'est la photo à l'intérieur que je réduis et que j'agrandis et que je déplace […] c'est l'inverse que je veux ») : quand l'atelier travaille un fond, le doigt (ou la souris) déplace la photo du fond, deux doigts (ou la molette) l'agrandissent ; les éléments et la page ne bougent plus */
 (() => { let on = false; const P = new Map(); let g = null;
@@ -2560,11 +2577,12 @@ function meneur(j){   // V52 : l'écran du meneur : l'énigme du plateau, avec l
   if(!pm || pm.type !== 'enigme' || !pm.enigme || pm.enigme.modele !== 'grille'){ motJeu('Cette énigme n’est pas (encore) dans le jeu : réessaie dans quelques minutes.'); return; }
   page = MENEUR; appliquer(j);
 }
-function demarrer(j){ if(MENEUR) return meneur(j); appliquer(j); if(window.Parcours && Parcours.ami && Parcours.ami() && FLUXP() && pages().some(p => p.id === 'pp-ami')){ montrer('pp-ami'); return; }   /* V104 E : le lien de l'ami (#photos=…) : sa page */ { const r = iciPf(); if(r && pages().some(p => p.id === r) && pages()[0] && r !== pages()[0].id){ montrer(r); return; } }   /* V118.2 : là où l'on était */ const pa = enDirect(); if(REJOINT || (pa && Date.now() - (+pa.quand || 0) < 6*3600e3)) brancher();   // V51 : une partie de moins de 6 h reprend là où en sont les autres (page rechargée)
+function demarrer(j){ if(MENEUR) return meneur(j); iciPoser9(j); appliquer(j); if(window.Parcours && Parcours.ami && Parcours.ami() && FLUXP() && pages().some(p => p.id === 'pp-ami')){ montrer('pp-ami'); return; }   /* V104 E : le lien de l'ami (#photos=…) : sa page */ { const r = iciPf(); if(r && pages().some(p => p.id === r) && pages()[0] && r !== pages()[0].id){ montrer(r); return; } }   /* V118.2 : là où l'on était */ const pa = enDirect(); if(REJOINT || (pa && Date.now() - (+pa.quand || 0) < 6*3600e3)) brancher();   // V51 : une partie de moins de 6 h reprend là où en sont les autres (page rechargée)
   if(!REJOINT) return; const pp = pages().find(p => p.type === 'parametrage'); if(pp) montrer(pp.id); }
+createur9();
 if(JOUER){   // V45 : le projet, fait ici d'après le travail le plus récent de l'atelier (moteur/projet.js), sans rien y écrire
   motJeu('Le jeu arrive…');
-  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124461';
+  const s = document.createElement('script'); s.src = '/moteur/projet.js?v=124467';
   s.onload = () => Projet.charger().then(P => { const j = P && (JOUER === 'j-perso' && window.Parcours ? Parcours.migrer(P.perso) : Projet.trouver(P.jeux, JOUER));   // V102 : le parcours du jeu personnalisé (son lien public)
     if(!j){ motJeu(P ? 'Ce jeu n’est plus dans l’atelier.' : 'Le jeu ne se charge pas : le réseau est-il là ?'); return; }
     motJeu(''); document.title = (JOUER === 'j-perso' && window.Parcours ? Parcours.norm(j).textes.marque : j.nom) || document.title;   /* V104 F : « Énigmaison » */ demarrer(Object.assign({format: 3}, Projet.resoudre(P, j, false, {}))); });
