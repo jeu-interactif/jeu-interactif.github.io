@@ -14,7 +14,7 @@ html,body{height:100%;background:#0b0806;overflow:hidden;font-family:"Cormorant 
 #noir{position:fixed;inset:0;background:#000;pointer-events:none;opacity:1}
 #dit{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translate(-50%,12px);padding:9px 26px 11px;background:linear-gradient(#f0e2c0,#d9c493);color:#3a2415;border:1px solid #7c5a34;border-radius:14px;font:600 19px Cinzel,Georgia,serif;opacity:0;transition:.5s;pointer-events:none;text-align:center;width:max-content;max-width:92vw;text-wrap:balance}
 #dit small{display:block;font:600 19px "Cormorant Garamond",Georgia,serif;color:#7a2320;margin-top:1px}
-#dit.la{opacity:1;transform:translate(-50%,0)}
+#dit.la{opacity:1;transform:translate(-50%,0)}body:has(#livre.la):not(:has(#livre .page)) #dit{opacity:0}
 #cpt{position:fixed;left:10px;top:10px;font:13px system-ui;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
 .rond{position:fixed;top:max(12px,env(safe-area-inset-top));border:1px solid #7c5a34;background:linear-gradient(#f0e2c0,#d9c493);color:#3a2415;border-radius:14px;height:44px;padding:0 16px;font:600 19px "Cormorant Garamond",Georgia,serif;cursor:pointer}
 #sac{position:fixed;left:10px;top:max(8px,env(safe-area-inset-top));height:74px;padding:0;border:0;background:none;cursor:pointer;z-index:3}#sac img{height:100%;width:auto;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}#sac b{position:absolute;right:-9px;bottom:2px;min-width:25px;height:25px;border-radius:13px;background:#7a2320;border:1.5px solid #e9d9b4;color:#f6ead0;font:600 17px/22px "Cormorant Garamond",Georgia,serif;text-align:center}.cadre #sac{top:72px}.casque #sac{display:none}body:has(#seuil:not(.parti)) #sac{visibility:hidden}.visite #entrer2{display:none}@media(max-width:560px){#entrer2{display:none}}#livre{overflow:hidden}.besace{position:relative;flex:none;width:min(97vw,calc(95dvh*var(--r)))}.besace.sac-h{width:min(138vw,calc(104dvh*var(--r)))}.besace>img{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 40px #000)}.besace .fond{position:absolute;inset:0}.besace .ob{position:absolute;filter:brightness(.94) drop-shadow(0 7px 7px rgba(0,0,0,.7));padding:0;border:0;background:none;cursor:pointer;transition:scale .16s,filter .16s}.besace .ob canvas{display:block;width:100%;height:100%}.besace .ob:hover,.besace .ob:focus-visible,.besace .ob:active{scale:1.10;filter:brightness(1.14) drop-shadow(0 0 9px #ffdf9a);outline:0;z-index:2}.besace .x{position:fixed;right:14px;top:max(66px,calc(env(safe-area-inset-top) + 58px));width:46px;height:46px;border-radius:50%;border:1.5px solid #c9a25a;background:rgba(33,20,12,.9);color:#f6ead0;font-size:21px;cursor:pointer}#papier{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.5);padding:12px;cursor:pointer}#papier.la{display:flex}#papier canvas{width:min(92vw,78vh,620px);height:auto;filter:drop-shadow(0 16px 40px #000)}
@@ -85,6 +85,6 @@ body:has(#seuil:not(.parti)) .rond{visibility:hidden}
 <div id="papier"></div>
 <script src="/moteur/retour.js?v=118"></script>
 <script src="/moteur/sons.js?v=124461"></script>
-<script type="module" src="./chateau.js?v=41"></script>
+<script type="module" src="./chateau.js?v=42"></script>
 </body>
 </html>

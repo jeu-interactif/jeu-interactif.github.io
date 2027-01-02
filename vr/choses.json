@@ -388,6 +388,54 @@
 "Il dort. Il a entrouvert un œil, il l'a refermé.",
 "Il ronronne. Ne bougez plus.",
 "Il rêve. Une patte court toute seule."
+],
+"balai": [
+"Un balai",
+"cran",
+"Il ne vole pas. On a essayé.",
+"Il a poussé plus de miettes que de poussière.",
+"Debout dans son coin, il écoute tout."
+],
+"seau": [
+"Un seau",
+"metal",
+"Vide. L'anse chante un peu.",
+"Il a passé la nuit sous une fuite. Il en est très fier.",
+"Il sent le savon noir et le lundi matin."
+],
+"corde": [
+"Une corde",
+"cran",
+"Un nœud de marin, fait par quelqu'un qui n'a jamais vu la mer.",
+"Solide. On ne demande pas pourquoi on le sait."
+],
+"lanterne": [
+"Une lanterne",
+"metal",
+"La mèche est noire. Elle a fini sa nuit.",
+"Une mouche dort contre la vitre."
+],
+"saladier": [
+"Un saladier",
+"verre",
+"Il a connu de très grandes salades."
+],
+"miche_entamee": [
+"Un pain entamé",
+"cran",
+"Le quignon est toujours le premier à disparaître.",
+"Coupé de travers, par quelqu'un de pressé.",
+"Encore tendre. Plus pour longtemps."
+],
+"outils": [
+"Des outils",
+"metal",
+"Les manches ont pris la forme d'une main."
+],
+"sac": [
+"Un sac",
+"drap",
+"Du terreau. Il pèse son poids de printemps."
 ]
 },
 "reste": [
@@ -397,8 +445,21 @@
 "dortoir": [
 "tasse_lise",
 "livre_lise",
-"chat"
-]
+"chat",
+"bottes",
+"sabots"
+],
+"refectoire": [
+"bol",
+"cruche",
+"pichet",
+"soupiere",
+"marmite"
+],
+"moulin": [
+"bol",
+"soupiere"
+, "boite", "bocaux", "pot_de_miel"]
 },
 "cles": {
 "commune": {
@@ -433,6 +494,23 @@
 0.99
 ]
 }
+]
+},
+"hors": {
+"classe": [
+"SOL/feuilles"
+],
+"escaliers": [
+"SOL/tasse"
+],
+"refectoire": [
+"SOL/livre"
+],
+"bureau": [
+"SOL/pile_de_livres"
+],
+"serre": [
+"SOL/arrosoir"
 ]
 }
 }

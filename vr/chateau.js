@@ -3,12 +3,12 @@
    Les pièces viennent de la fabrique de décors (Blender), allégées et « cuites » par outils/blender/vr/vr.py : p/<lieu>/piece.json, forme.bin.gz, images.
    Confort (les règles déjà éprouvées au casque) : on se téléporte, on tourne par crans, jamais de mouvement imposé, un court noir entre deux pièces. */
 import * as THREE from 'https://esm.sh/three@0.170.0';
-import {LIEUX, NIVEAUX} from './lieux.js?v=41';
-import {creerEnigmes} from './enigmes.js?v=41';
-import {creerGens} from './gens.js?v=41';
-import {creerHerbe} from './herbe.js?v=41';
-import {creerCreateur, PUBLIC} from './createur.js?v=41';
-const V = 41, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
+import {LIEUX, NIVEAUX} from './lieux.js?v=42';
+import {creerEnigmes} from './enigmes.js?v=42';
+import {creerGens} from './gens.js?v=42';
+import {creerHerbe} from './herbe.js?v=42';
+import {creerCreateur, PUBLIC} from './createur.js?v=42';
+const V = 42, $ = q => document.querySelector(q), M = Math, borne = (v, a, b) => M.min(b, M.max(a, v)), Q = new URLSearchParams(location.search);
 THREE.ColorManagement.enabled = false;
 
 /* ============================================================ les réglages du joueur, gardés sur l'appareil */
@@ -244,7 +244,7 @@ function menuCasque() {
   livre.t.needsUpdate = true;
 }
 function majMenu() { menuEcran(); menuCasque(); }
-function menu(o) { MENU.ouvert = o; if (o && EN.appelle()) MENU.onglet = 'plan'; if (MENU.onglet === 'createur' && !CR.on()) MENU.onglet = 'plan'; if (o && E.enVR) { const t = tete(), a = regard(); livre.m.position.set(t.x - M.sin(a) * .95, t.y - .12, t.z - M.cos(a) * .95); livre.m.rotation.set(-.12, a, 0, 'YXZ'); E.yeux = t.y - joueur.position.y; } majMenu(); }
+function menu(o) { MENU.ouvert = o; if (o ? EN.appelle() : MENU.onglet === 'sac') MENU.onglet = 'plan';   /* la sacoche n'a pas d'onglets : refermée, le menu rouvre le livre */ if (MENU.onglet === 'createur' && !CR.on()) MENU.onglet = 'plan'; if (o && E.enVR) { const t = tete(), a = regard(); livre.m.position.set(t.x - M.sin(a) * .95, t.y - .12, t.z - M.cos(a) * .95); livre.m.rotation.set(-.12, a, 0, 'YXZ'); E.yeux = t.y - joueur.position.y; } majMenu(); }
 const rc = new THREE.Raycaster();
 function surLivre(o, d) { if (!livre.m.visible) return null; rc.set(o, d); const h = rc.intersectObject(livre.m)[0]; if (!h) return null; const X = h.uv.x * LV.l, Y = (1 - h.uv.y) * LV.h, z = livre.z.filter(q => X >= q[1] && X <= q[1] + q[3] && Y >= q[2] && Y <= q[2] + q[4]).pop(); return {h, k: z?.[0] || null}; }
 
