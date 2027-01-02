@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "enregistre": "2027-01-02T04:10:36.827Z",
-  "modifie": "2027-01-02T04:10:31.936Z",
+  "enregistre": "2027-01-02T11:45:46.720Z",
+  "modifie": "2027-01-02T11:45:44.996Z",
   "jeux": [
     {
       "id": "jmxb0rf8j2s9",
@@ -104736,7 +104736,7 @@
         "pris": {
           "nom": "Essai de Claude"
         },
-        "maj": 1798833043787
+        "maj": 1798887466870
       }
     },
     {
@@ -186818,7 +186818,7 @@
         "prenom": "Luc Mareel",
         "compteId": "c-0ef37c015f2fe41a",
         "concept": "c-0ef37c015f2fe41a",
-        "maj": 1798833047312,
+        "maj": 1798887468203,
         "pris": {
           "concept": "L’ambiance : Un vieux château d’école de magie aux tours pointues, avec des couloirs éclairés à la bougie et des escaliers en pierre qui tournent dans tous les sens. Des couleurs chaudes et dorées, des grimoires qui volent, des chaudrons qui bouillonnent et des portraits aux mines rigolotes qui grimacent. Une lumière douce et joyeuse, comme dans un conte plein de malice.",
           "style": "aquarelle",
@@ -197422,7 +197422,14 @@
         "imycde3m97nn",
         "imycdgby146h",
         "imycdkrud316",
-        "imyce82kp57r"
+        "imyce82kp57r",
+        "imyeaw0si3gg",
+        "imyeaw55v6da",
+        "imyeaw9da7et",
+        "imyeawdkc3qx",
+        "imyeawhz1581",
+        "imyeawm4w7ex",
+        "imyeawq5h4rk"
       ],
       "adresse": null,
       "enLigne": null,
@@ -256774,7 +256781,7 @@
         "ch": "local-encours"
       },
       "cree": "2026-12-25T16:12:17.840Z",
-      "maj": "2027-01-02T04:10:31.936Z",
+      "maj": "2027-01-02T11:45:44.996Z",
       "gens": [
         {
           "id": "g-xj-adrien",
@@ -315927,10 +315934,10 @@
       "type": "video",
       "fichier": "",
       "sha": null,
-      "affiche": "images/imy62ez4l4xz.webp",
-      "shaAffiche": "7ae3c5a5b99fb9a54e56269dba4d7e33fdd1e241",
+      "affiche": "images/imyeaw0si3gg.webp",
+      "shaAffiche": "8c701275358717a16aa1157fab93a2f48d0bb497",
       "chapitre": "chmxs62dge5i0",
-      "vignette": "images/imy62ez4l4xz-v.webp",
+      "vignette": "images/imyeaw0si3gg-v.webp",
       "bd": {
         "flow": false,
         "action": "",
@@ -315943,7 +315950,7 @@
         "sous": true,
         "fond": "",
         "fondVol": 0.35,
-        "maj": "my6kt074",
+        "maj": "myeayao5",
         "salle": "chlmy592z4q4ml",
         "amb": "Neige",
         "ajout": "",
@@ -315954,7 +315961,7 @@
         "obj": {
           "o3my5zdec00": "gl71pb"
         },
-        "objMaj": "my6kt074",
+        "objMaj": "myeawuc2",
         "relu": "[\"chlmy592z4q4ml\",[{\"nom\":\"Professeur Jean\",\"x\":7.4,\"y\":0.7,\"vers\":\"nous\",\"assis\":false}],[[\"Le réfectoire en entier, côté de la grande porte ouverte sur le couloir, lumière grise d’un matin de neige\",\"Le conteur\",\"large\",\"3\",[],0],[\"La grande porte du réfectoire, cadrée en entier avec un peu de mur autour, ouverte sur le couloir gris\",\"Le conteur\",\"moyen\",\"3\",[],0],[\"Le bol, de près, posé sur une table de bois : une soupe bleu d’encre, pleine jusqu’au bord\",\"Le conteur\",\"objet\",\"\",[],0],[\"Les longues tables vues de haut, couvertes de bols de soupe, les cuillères immobiles dedans\",\"Le conteur\",\"objet\",\"\",[],0],[\"Le réfectoire, le long des tables, vide, dans la lumière grise\",\"Le conteur\",\"large\",\"4\",[],0],[\"Sur une table, de près : des plumes rangées de la plus longue à la plus courte, à côté d’un encrier noir\",\"Le conteur\",\"objet\",\"\",[],0],[\"Le bol bleu au bord de la table, de près, un mince filet de vapeur au-dessus\",\"Le directeur\",\"objet\",\"\",[],0],[\"Le bois d’une longue table, de près, avec de vieilles traces d’encre dans le grain\",\"Le conteur\",\"objet\",\"\",[],0],[\"Une rangée de bols sur la longue table, tous pleins, que personne ne touche\",\"Le directeur\",\"objet\",\"\",[],0],[\"Le bol bleu de tout près : la surface lisse et sombre de la soupe\",\"Le conteur\",\"objet\",\"1\",[],0],[\"Une grande fenêtre du réfectoire, givrée jusqu’en haut, la neige derrière\",\"Professeur Jean\",\"gros\",\"1\",[],0],[\"Les longues tables alignées jusqu’au fond de la salle, sous les grandes fenêtres grises\",\"Le conteur\",\"large\",\"4\",[],0],[\"Les tables et les bancs, plus près, dans la lumière grise des fenêtres\",\"Le conteur\",\"moyen\",\"4\",[],0],[\"Le fond du réfectoire, dans l’ombre\",\"Le conteur\",\"large\",\"1\",[],0],[\"Le dernier banc au fond, de près, dans l’ombre\",\"Le conteur\",\"gros\",\"1\",[],0],[\"Les grandes fenêtres du réfectoire, blanches de givre ; dehors, la neige tombe\",\"Le conteur\",\"large\",\"1\",[],0],[\"Un seau de bois et une brosse, de près, posés sur des dalles de pierre mouillées\",\"Le conteur\",\"objet\",\"3\",[],0],[\"Les grandes fenêtres grises du réfectoire, la neige qui tombe dehors\",\"Le conteur\",\"large\",\"1\",[],0],[\"Professeur Jean, adulte, en redingote boutonnée, debout près d’une grande fenêtre du réfectoire, pensif\",\"Le conteur\",\"moyen\",\"1\",[\"Professeur Jean\"],0],[\"Le réfectoire vide, les bancs rangés sous les tables\",\"Le conteur\",\"large\",\"4\",[],0],[\"Les tables vides et les bancs rangés, plus près, dans la lumière grise\",\"Le conteur\",\"moyen\",\"4\",[],0],[\"Le rebord d’une grande fenêtre, de près, la neige qui monte dessus\",\"Le conteur\",\"gros\",\"1\",[],0]]]",
         "decor": {},
         "gens": [
@@ -316012,7 +316019,7 @@
         "plans": [
           {
             "id": "plx17sme",
-            "image": "imy62ez4l4xz",
+            "image": "imyeaw0si3gg",
             "image2": "",
             "vu": "Le réfectoire en entier du côté de l’entrée : la grande porte de bois fermée, la bibliothèque, les capes aux patères, dans la lumière grise d’un matin de neige",
             "qui": "Le conteur",
@@ -316035,14 +316042,15 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x36bf5cf|images/imy5x36bf5cf.webp",
-            "stock": "imy62ez4l4xz",
+            "srcs": "imyagrmct7ml|images/imyagrmct7ml.webp",
+            "stock": "imyeaw0si3gg",
             "net": 2,
+            "app9": 180,
             "verifOk": true
           },
           {
             "id": "plws9r79",
-            "image": "imy62f7bc1e6",
+            "image": "imyeaw55v6da",
             "image2": "",
             "vu": "La grande porte de bois du réfectoire, fermée, cadrée en entier avec un peu de mur de pierre autour, lumière grise de neige ; personne",
             "qui": "Le conteur",
@@ -316065,8 +316073,8 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x36bf5cf|images/imy5x36bf5cf.webp",
-            "stock": "imy62f7bc1e6",
+            "srcs": "imyagrmct7ml|images/imyagrmct7ml.webp",
+            "stock": "imyeaw55v6da",
             "net": 2,
             "verifOk": true
           },
@@ -316095,14 +316103,14 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x324a77a|images/imy5x324a77a.webp",
+            "srcs": "imyagrhrs49m|images/imyagrhrs49m.webp",
             "stock": "imy62gx054ob",
             "net": 2,
             "verifOk": true
           },
           {
             "id": "plqc0wr2",
-            "image": "imy62fbha7g7",
+            "image": "imyeaw9da7et",
             "image2": "",
             "vu": "La longue table du côté droit avec ses bols posés, les bancs devant, personne ; la lumière grise de neige",
             "qui": "Le conteur",
@@ -316125,14 +316133,14 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x324a77a|images/imy5x324a77a.webp",
-            "stock": "imy62fbha7g7",
+            "srcs": "imyagrhrs49m|images/imyagrhrs49m.webp",
+            "stock": "imyeaw9da7et",
             "net": 2,
             "verifOk": true
           },
           {
             "id": "plcoozar",
-            "image": "imy62ffml575",
+            "image": "imyeawdkc3qx",
             "image2": "imy62fk1i2br",
             "vu": "Le réfectoire, le long des tables, vide, dans la lumière grise",
             "qui": "Le conteur",
@@ -316155,9 +316163,10 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x3ab3743|images/imy5x3ab3743.webp",
-            "stock": "imy62ffml575",
+            "srcs": "imyagrqtd6e1|images/imyagrqtd6e1.webp",
+            "stock": "imyeawdkc3qx",
             "net": 2,
+            "app9": 160,
             "verifOk": true
           },
           {
@@ -316184,7 +316193,7 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x324a77a|images/imy5x324a77a.webp",
+            "srcs": "imyagrhrs49m|images/imyagrhrs49m.webp",
             "stock": "imy62h1413be",
             "net": 2,
             "verifOk": true
@@ -316213,14 +316222,14 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x2xvjmc|images/imy5x2xvjmc.webp",
+            "srcs": "imyagrbxp2ty|images/imyagrbxp2ty.webp",
             "stock": "imy62h5924eg",
             "net": 2,
             "verifOk": true
           },
           {
             "id": "pls51vde",
-            "image": "imy62fzzf1uy",
+            "image": "imyeawhz1581",
             "image2": "imy62g3yc78x",
             "vu": "Les longues tables alignées jusqu’au fond de la salle, sous les grandes fenêtres grises",
             "qui": "Le conteur",
@@ -316243,9 +316252,10 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x3ab3743|images/imy5x3ab3743.webp",
-            "stock": "imy62fzzf1uy",
+            "srcs": "imyagrqtd6e1|images/imyagrqtd6e1.webp",
+            "stock": "imyeawhz1581",
             "net": 2,
+            "app9": 315,
             "verifOk": true
           },
           {
@@ -316273,7 +316283,7 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x2xvjmc|images/imy5x2xvjmc.webp",
+            "srcs": "imyagrbxp2ty|images/imyagrbxp2ty.webp",
             "stock": "imy62g85wdl",
             "net": 2,
             "verifOk": true
@@ -316303,14 +316313,14 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x2xvjmc|images/imy5x2xvjmc.webp",
+            "srcs": "imyagrbxp2ty|images/imyagrbxp2ty.webp",
             "stock": "imy62gc6l165",
             "net": 2,
             "verifOk": true
           },
           {
             "id": "pl8dk38s",
-            "image": "imy62h90n7cv",
+            "image": "imyeawm4w7ex",
             "image2": "",
             "vu": "Les grandes fenêtres du réfectoire, blanches de givre ; dehors, la neige tombe",
             "qui": "Le conteur",
@@ -316333,8 +316343,8 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x2xvjmc|images/imy5x2xvjmc.webp",
-            "stock": "imy62h90n7cv",
+            "srcs": "imyagrbxp2ty|images/imyagrbxp2ty.webp",
+            "stock": "imyeawm4w7ex",
             "net": 2,
             "verifOk": true
           },
@@ -316363,7 +316373,7 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x36bf5cf|images/imy5x36bf5cf.webp",
+            "srcs": "imyagrmct7ml|images/imyagrmct7ml.webp",
             "stock": "imy62ggk47or",
             "net": 2,
             "verifOk": true
@@ -316393,14 +316403,14 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x2xvjmc|images/imy5x2xvjmc.webp",
+            "srcs": "imyagrbxp2ty|images/imyagrbxp2ty.webp",
             "stock": "imy6j6ee24hp",
             "net": 2,
             "verifOk": true
           },
           {
             "id": "pl02kirt",
-            "image": "imy62gor13r",
+            "image": "imyeawq5h4rk",
             "image2": "",
             "vu": "Le réfectoire vide, les bancs rangés sous les tables",
             "qui": "Le conteur",
@@ -316423,9 +316433,10 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x3ab3743|images/imy5x3ab3743.webp",
-            "stock": "imy62gor13r",
+            "srcs": "imyagrqtd6e1|images/imyagrqtd6e1.webp",
+            "stock": "imyeawq5h4rk",
             "net": 2,
+            "app9": 30,
             "verifOk": true
           },
           {
@@ -316453,7 +316464,7 @@
             "verif": "",
             "m273": 1,
             "ex": {},
-            "srcs": "imy5x3ab3743|images/imy5x3ab3743.webp",
+            "srcs": "imyagrqtd6e1|images/imyagrqtd6e1.webp",
             "stock": "imy62gsut5i1",
             "net": 2,
             "verifOk": true
@@ -341700,7 +341711,7 @@
         "att": "plpv2h9z",
         "attIA": "plpv2h9z",
         "obj": {},
-        "objMaj": "myawgk9a",
+        "objMaj": "myce86pl",
         "relu": "",
         "decor": {},
         "gens": [
@@ -371668,6 +371679,76 @@
       "repeint": 1
     },
     {
+      "id": "imyeaw0si3gg",
+      "nom": "Ch. 1 — La soupe bleue — image 1",
+      "type": "photo",
+      "fichier": "images/imyeaw0si3gg.webp",
+      "sha": "8c701275358717a16aa1157fab93a2f48d0bb497",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyeaw0si3gg-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyeaw55v6da",
+      "nom": "Ch. 1 — La soupe bleue — image 2",
+      "type": "photo",
+      "fichier": "images/imyeaw55v6da.webp",
+      "sha": "ab8b8d3f436aa9ad3b9278cca4bbbcfb93e4ad1f",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyeaw55v6da-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyeaw9da7et",
+      "nom": "Ch. 1 — La soupe bleue — image 4",
+      "type": "photo",
+      "fichier": "images/imyeaw9da7et.webp",
+      "sha": "c531dc4cccfb554bb1bfac1dd59e263f4a6a4eed",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyeaw9da7et-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyeawdkc3qx",
+      "nom": "Ch. 1 — La soupe bleue — image 5",
+      "type": "photo",
+      "fichier": "images/imyeawdkc3qx.webp",
+      "sha": "3f2509b8317b01d273aedff466b02c1ed5789fe1",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyeawdkc3qx-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyeawhz1581",
+      "nom": "Ch. 1 — La soupe bleue — image 8",
+      "type": "photo",
+      "fichier": "images/imyeawhz1581.webp",
+      "sha": "34855e72d4d2c257950ad4a0f6a774b757db8a4b",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyeawhz1581-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyeawm4w7ex",
+      "nom": "Ch. 1 — La soupe bleue — image 11",
+      "type": "photo",
+      "fichier": "images/imyeawm4w7ex.webp",
+      "sha": "a019dba62a5a95f7f690961c5f56e03e7ed20ba7",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyeawm4w7ex-v.webp",
+      "film": 1
+    },
+    {
+      "id": "imyeawq5h4rk",
+      "nom": "Ch. 1 — La soupe bleue — image 14",
+      "type": "photo",
+      "fichier": "images/imyeawq5h4rk.webp",
+      "sha": "2c95f286cb3a4d9ee70d5d8774a9eb14073c226e",
+      "chapitre": "chmxs62dge5i0",
+      "vignette": "images/imyeawq5h4rk-v.webp",
+      "film": 1
+    },
+    {
       "id": "imy6k5hii6ij",
       "nom": "La salle de classe — 1. Le fond — Bougies",
       "type": "photo",
@@ -376032,7 +376113,9 @@
     "g-v124464-volume",
     "g-v124465-main",
     "g-v124466-gachette",
-    "g-v124467-createur"
+    "g-v124467-createur",
+    "g-v124469-levres",
+    "g-v124470-cou"
   ],
   "tableaux": [
     {
@@ -464563,7 +464646,7 @@
   "peintV": 1,
   "fauxV": 1,
   "croqV": 1,
-  "vAtelier": 170600,
+  "vAtelier": 171000,
   "lecons": [
     "Un indice qu’il faut reconnaître (une étoile, un objet, un signe) se voit aussi net, en grand et au milieu dans une image, un paquet de photos ou un 360° : jamais seulement flou au fond d’un plan de vidéo.",
     "Quand le joueur répare ou remet en marche une machine de l’histoire, il la voit entière, en 3D, et c’est sur elle qu’il pose les pièces : jamais des roues seules, sans la machine.",
@@ -464704,7 +464787,9 @@
     "Le joueur ne change jamais un réglage du jeu pour résoudre une énigme (la saison, l’heure, la lumière) : c’est une chose de l’histoire qui le fait, et on l’apprend ailleurs, dans une leçon ou un livre.",
     "Un livre de l’histoire ressemble à un vrai livre de cours : des faits, un dessin, un tableau ; ni mode d’emploi, ni poésie, ni ligne inutile.",
     "Une chose utile est rangée à un endroit crédible, parmi d’autres qui ne servent à rien ; rien ne traîne par terre sans raison, et ce qui ressemble à un objet peut se prendre.",
-    "Chaque geste répond clairement, même un mauvais : ce qu’il a changé, ou qu’il n’a rien changé, et pourquoi."
+    "Chaque geste répond clairement, même un mauvais : ce qu’il a changé, ou qu’il n’a rien changé, et pourquoi.",
+    "Les lèvres d’un personnage en volume se contrôlent de tout près, sur un petit film de la bouche seule : fermée, à peine ouverte, grande ouverte, arrondie, souriante ; jamais un trait ni une découpe entre les deux lèvres.",
+    "Le cou d’un personnage en volume se regarde la tête droite, puis tournée un peu et beaucoup, des deux côtés : le haut suit la tête, le bas reste dans le col, sans ligne à sa base ni bout de vêtement peint sur la peau."
   ],
   "chapSons": [
     {
@@ -472839,6 +472924,6 @@
       "v117": true
     }
   },
-  "partisDe": 1798863036312,
+  "partisDe": 1798890346150,
   "partis": {}
 }
