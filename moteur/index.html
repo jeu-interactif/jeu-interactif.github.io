@@ -245,7 +245,7 @@ body.edition .el::after{content:"";position:absolute;left:0;bottom:calc(-14px/va
 </head>
 <body>
 <div id="scene" role="main"></div>
-<p class="ver" id="ver">V124.467</p>
+<p class="ver" id="ver">V124.468</p>
 <script src="/decors/manoir.js?v=12383"></script>
 <script src="/atelier/qr.js?v=12383"></script>
 <script src="/moteur/enigmes.js?v=124455"></script>
@@ -1140,7 +1140,8 @@ function etendre(){
     if(!c.offsetHeight) return;
     const k = n.clientHeight/c.offsetHeight, besoin = Math.ceil(c.scrollHeight*k);
     if(besoin > n.clientHeight + 1){ x.plus = (besoin - n.clientHeight)/H*100; n.style.height = besoin + 'px'; }
-    else if(repIci){ const cr = c.getBoundingClientRect(), bas = [...c.querySelectorAll('*')].filter(e => e.offsetParent && e.getClientRects().length && e.getBoundingClientRect().height < cr.height*.9 && !e.querySelector('.card, button, p, h2, h3')).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom - cr.top), 0), b2 = Math.ceil(bas*k + 8);
+    else if(repIci || (o.bloc === 'joueurs' && !edition)){ const cr = c.getBoundingClientRect(),   /* V124.468 : la place des prénoms est prévue pour six joueurs ; à un ou deux, « C'est parti » restait caché sous le bas de l'écran */
+      bas = [...c.querySelectorAll('*')].filter(e => e.offsetParent && e.getClientRects().length && e.getBoundingClientRect().height < cr.height*.9 && !e.querySelector('.card, button, p, h2, h3')).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom - cr.top), 0), b2 = Math.ceil(bas*k + 8);
       if(bas > 0 && b2 < n.clientHeight - 4){ x.plus = (b2 - n.clientHeight)/H*100; n.style.height = b2 + 'px'; } }   // V84 : un bloc dont une partie est ailleurs (deux témoignages sur cinq) : il rétrécit, ce qui est dessous remonte
   });
   L.forEach(x => { x.o.plus = x.plus || 0; x.o.m = x.m; });
